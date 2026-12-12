@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:PredictiveInsightSensor.native_value CMP_BOUND 27dd2bb8",
+  "killed_by": "tests/entities.py",
+  "old": "            if solar_red < 0.8:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sensor): CMP_BOUND (`if solar_red <= 0.8:`) fails the `mutpin:` check of tests/entities.py that drives this branch; NULL mutant survived."
+}

@@ -1,0 +1,8 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge.step CMP_BOUND 79f82f21",
+  "due": "2027-01-11",
+  "old": "        if heat.quantum is None or cap * (obs.temp_drop - obs.standby_k) <= heat.quantum:",
+  "owner": "debt:D3-s3",
+  "reason": "Gap at float equality only (CMP_BOUND, `<=` to `<`): the arms differ only when a fall's beyond-standby booking equals the counter's smallest step exactly, a product of the tank capacity and a temperature difference against a counter's own step. tests/features.py's #3769 block drives both strict sides: a 0.01 kWh step under every booking (held) and a 5 kWh step over it ('coarse', booked as without the counter); R11-RECUT-dhw-charge-heat's fixer drive over that block: SURVIVED.",
+  "verdict": "gap"
+}

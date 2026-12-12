@@ -26,13 +26,16 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 from .drift import utc_elapsed_seconds
 from .const import (
     EXTERNAL_HEAT_FORECAST_MAX_HOURS,
+    TEMPERATURE_UNIT_TO_C,
     WATER_SPECIFIC_HEAT,
     WOOD_TANK_MIN_MARGIN,
 )
+from .inputs import normalize_power_kw
 from .payload import ExternalHeat, ExternalHeatView
 from .pump_signals import PumpSignals
 
@@ -42,6 +45,35 @@ _LOGGER = logging.getLogger(__name__)
 #: by more than ``WOOD_TANK_MIN_MARGIN``: the clamped law would read that as
 #: a full share (R11-D12-wood-plant W1a).
 _NO_MIX = "valve outlet hotter than the wood tank top"
+
+
+#: A flue probe above this reads a fire burning, degC.
+EXTERNAL_HEAT_FLUE_ON_C = 30.0
+#: A power sensor in the slot reads "on" above this, kW: over a boiler's
+#: reported standby draw (31 W, #4001), under any firing boiler's minimum
+#: modulation.
+EXTERNAL_HEAT_POWER_ON_KW = 0.1
+
+
+def reading_of(value: float, unit: Any) -> bool | None:
+    """The external-heat slot's number read as on/off by its unit (#4001,
+    Markus8510), ``None`` where the unit names nothing this slot can read.
+
+    ``value`` is ``InputReader.read``'s, already in model units. A
+    temperature is degC whatever the sensor's unit, and is the flue test. A
+    power unit is converted to kW and reads on above
+    ``EXTERNAL_HEAT_POWER_ON_KW``. No unit reads 1 as on and any other number
+    as a flue probe: a unitless wattage cannot be told from a unitless probe.
+    An energy or other unit is ``None``.
+    """
+    if unit is None:
+        # A 0/1 flag: 0 is off by the flue test too, so only 1 needs a branch.
+        return value == 1.0 or value > EXTERNAL_HEAT_FLUE_ON_C
+    if (unit := str(unit).strip()) in TEMPERATURE_UNIT_TO_C:
+        return value > EXTERNAL_HEAT_FLUE_ON_C
+    # A power unit in kW, or None for an energy or other unit.
+    kw = normalize_power_kw(value, unit)
+    return None if kw is None else kw > EXTERNAL_HEAT_POWER_ON_KW
 
 
 def wood_mean_temperature(

@@ -95,7 +95,7 @@ import threading
 import time
 import tokenize
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -835,6 +835,31 @@ def ratchet_refusal(base_count: int | None, unpinned: list[dict]) -> int | None:
     return 1 if len(unpinned) > base_count else None
 
 
+# The one-way total (carry of 2026-12-05): the stock's unpinned total is also
+# a committed cap in tests/mutation_budgets.json that may only fall. The
+# base-relative ratchet above refuses growth against the merge base; this cap
+# keeps what the pin-down batches and the drain pushes drained from coming
+# back across merges, and `--record-total` writes it down, never up.
+TOTAL_CAP = "max_unpinned_sites"
+
+
+def total_cap_refusal(budgets: dict, unpinned: list[dict],
+                      base_cap: int | None = None) -> str | None:
+    """Why this head breaks the total cap, or None.
+
+    Refused: a missing or non-integer cap (a removed cap is no cap), more
+    unpinned sites than it allows, or a cap above the base's."""
+    cap = budgets.get(TOTAL_CAP)
+    if isinstance(cap, bool) or not isinstance(cap, int) or cap < 0:
+        return f"{TOTAL_CAP}={cap!r} is not a count of sites"
+    if base_cap is not None and cap > base_cap:
+        return f"{TOTAL_CAP} rose from {base_cap} at the base to {cap}: it may only fall"
+    if len(unpinned) > cap:
+        return (f"{len(unpinned)} unpinned site(s) against {TOTAL_CAP}={cap}: "
+                f"pin or triage the excess")
+    return None
+
+
 def ratchet_base(scope: str, base: str) -> str | None:
     """The ref the ratchet compares against: the gate's, or HEAD^1 at HEAD.
 
@@ -1496,17 +1521,20 @@ def load_survivors(path: Path | None = None) -> dict[str, dict]:
     return {a: e for a, e in record.items() if isinstance(e, dict)}
 
 
-def record_survivors(pins_dir: str, run: str, unpinned: list[dict],
-                     path: Path | None = None) -> bool:
+def record_survivors(pins_dir: str, run: str, since: str,
+                     unpinned: list[dict], path: Path | None = None) -> bool:
     """Rewrite the record from a merged `--drain` measurement; True if it changed.
 
     `unpinned` is the inventory the push writes onto, after its kills were
     applied. A row stays only while its anchor is unpinned on the same `old`
-    text (a pin, a triage or an edit retires it). A night's survivor is
-    added only on that condition, so one measured on a line main has since
-    edited is not written. A row already held keeps the run that first
-    measured it, so a re-applied or re-drawn survivor rewrites nothing. No
-    `survived.json` -- a night that measured nothing -- changes nothing.
+    text (a pin, a triage or an edit retires it, its `owner` with it). A
+    night's survivor is added only on that condition, so one measured on a
+    line main has since edited is not written. A row already held is kept
+    whole: the run that first measured it, its `since` and the `owner` a
+    seat routed it to. So a re-applied or re-drawn survivor rewrites
+    nothing. A new row gets `since` (the run's date, `YYYY-MM-DD`) and no
+    owner, which `routing_problems` ages. No `survived.json` -- a night that
+    measured nothing -- changes nothing.
     """
     d = Path(pins_dir)
     try:
@@ -1520,7 +1548,8 @@ def record_survivors(pins_dir: str, run: str, unpinned: list[dict],
               if (a, e.get("old")) in live}
     for anchor, old in survived.items():
         if (anchor, old) in live and anchor not in record:
-            record[anchor] = {"old": old, "run": str(run), "head": head}
+            record[anchor] = {"old": old, "run": str(run), "head": head,
+                              "since": since}
     text = survivors_text(record)
     try:
         if path.read_text() == text:
@@ -1529,6 +1558,272 @@ def record_survivors(pins_dir: str, run: str, unpinned: list[dict],
         pass
     path.write_text(text)
     return True
+
+
+# ------------------------------------------------------- survivor routing
+#
+# The target is every site classified (tvofi, 2026-12-05): killed and pinned,
+# equivalent with its reason, or an accepted gap -- a known missing test with
+# an owner and a date. A register row and a `gap` row therefore carry `owner`,
+# one of three disjoint forms (first character `R`, `i`, `d`): a roster
+# group's bare ID, `issue:<N>`, or `debt:D3-s<k>` for the D3 finder seat whose
+# scope covers the row's module. A gap row also carries `due`, the last day
+# its time box stands; a register row carries `since`, the date the nightly
+# first recorded it. Routing assigns these and nothing else: no reader of a
+# count or a draw (`unpinned_sites`, `disposition_matches`, `drain_pool`) reads
+# them, and a verdict, its reason and its `old` pin stay a seat's own
+# (ci-autofix.md).
+OWNER_GROUP = re.compile(r"R[0-9]+-[A-Za-z0-9-]+\Z")
+OWNER_ISSUE = re.compile(r"issue:[1-9][0-9]*\Z")
+OWNER_DEBT = re.compile(r"debt:D3-(s[0-9]+)\Z")
+# Two missed daily routing passes: a row the night just recorded (age 0) is
+# never red, one three days old is still not, a fourth day is.
+ROUTING_AGE_DAYS = 3
+SCOPES_REL = "dev/audit/config/scopes.json"
+ROSTER_REF_GLOB = "refs/heads/handoff/audit-r*-roster"
+
+
+def _iso_day(value: object) -> date | None:
+    """`YYYY-MM-DD` as a date, else None: `fromisoformat` alone also takes
+    the basic (`20261209`) and week (`2026-W50-1`) forms, which the two dash
+    positions refuse."""
+    if not (isinstance(value, str) and value[4:5] == value[7:8] == "-"):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+_CHECK_SCOPES: list = []
+
+
+def _check_scopes():
+    """tools/audit/check_scopes.py, loaded once: the one resolver of a seat's
+    `files` globs and `rest`."""
+    if not _CHECK_SCOPES:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "check_scopes", ROOT / "tools/audit/check_scopes.py")
+        cs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cs)
+        _CHECK_SCOPES.append(cs)
+    return _CHECK_SCOPES[0]
+
+
+def debt_seat_covers(seat: str, module: str, scopes: dict | None = None) -> bool:
+    """True when D3 finder seat `seat` owns `module` in scopes.json.
+
+    The seat's blocks resolve as `check_scopes.py` resolves them (`resolver`,
+    `rest` included), against the one-file tree `[module]`: a file outside the
+    D3 universe, or named only by another seat, is no seat's debt here.
+    """
+    d3 = (scopes or json.loads((ROOT / SCOPES_REL).read_text()))["D3"]
+    _uni, files_of = _check_scopes().resolver(d3, [module])
+    return any(module in files_of(b) for b in d3["seats"].get(seat, []))
+
+
+def owner_problem(owner: object, module: str) -> str | None:
+    """Why `owner` is outside the offline grammar for a site in `module`."""
+    if owner is None:
+        return "no owner -- an accepted gap names who owes its killing check"
+    if not isinstance(owner, str):
+        return f"owner {owner!r} is not a string"
+    if OWNER_GROUP.match(owner) or OWNER_ISSUE.match(owner):
+        return None
+    seat = OWNER_DEBT.match(owner)
+    if seat is None:
+        return (f"owner {owner!r} is none of a roster group's bare ID, "
+                "issue:<N> or debt:D3-s<k>")
+    if not debt_seat_covers(seat.group(1), module):
+        return (f"owner {owner!r}: D3 seat {seat.group(1)} in {SCOPES_REL} "
+                f"does not cover {module}")
+    return None
+
+
+def routing_problems(triage: dict, register: dict, today: date | None = None,
+                     live: dict | None = None) -> list[str]:
+    """Every unrouted, misrouted or expired survivor, one sentence each.
+
+    Offline (every lane, `today` None): a gap row with no valid `owner` or
+    `due`, a routing key on an equivalent row, a malformed register `owner`
+    or `since`. Graded on a date (Nightly and `--routing`): a register row
+    unowned past ROUTING_AGE_DAYS, a gap row past its `due` -- never on the
+    pull-request lane, where a date passes without a diff. `live` (the live
+    roster groups, `live_groups`) also refuses a bare-ID owner no live group
+    holds, and refuses itself when empty, so liveness never passes vacuously.
+    """
+    out: list[str] = []
+    if live is not None and not live:
+        out.append("the live roster group list is empty: no group owner "
+                   "can be checked")
+    for key, entry in sorted(triage.items()):
+        if not isinstance(entry, dict):
+            continue
+        module = key.split(":", 1)[0]
+        owner, due = entry.get("owner"), entry.get("due")
+        if entry.get("verdict") != "gap":
+            held = [k for k in ("owner", "due", "since") if k in entry]
+            if held:
+                out.append(f"{key}: {', '.join(held)} on a "
+                           f"{entry.get('verdict')} verdict -- only an "
+                           "accepted gap is owned and dated")
+            continue
+        if (why := owner_problem(owner, module)) is not None:
+            out.append(f"{key}: gap verdict: {why}")
+        day = _iso_day(due)
+        if day is None:
+            out.append(f"{key}: gap verdict with due {due!r}, not a "
+                       "YYYY-MM-DD date -- an accepted gap is time-boxed")
+        elif today is not None and day < today:
+            out.append(f"{key}: gap past due {due} (owner {owner}) -- pin "
+                       "the site or re-route it")
+        if live and isinstance(owner, str) and OWNER_GROUP.match(owner) \
+                and owner not in live:
+            out.append(f"{key}: owner {owner} is no live roster group -- "
+                       "re-route its residual")
+    for key, entry in sorted(register.items()):
+        module = key.split(":", 1)[0]
+        owner, since = entry.get("owner"), entry.get("since")
+        if owner is not None and (why := owner_problem(owner, module)):
+            out.append(f"{key}: {why}")
+        day = _iso_day(since)
+        if since is not None and day is None:
+            out.append(f"{key}: since {since!r} is not a YYYY-MM-DD date")
+        if today is not None and owner is None:
+            if day is None:
+                out.append(f"{key}: unrouted, and with no since its age is "
+                           "unknowable")
+            elif day > today:
+                out.append(f"{key}: unrouted, since {since} is after "
+                           f"{today}: its age is unknowable")
+            elif (today - day).days > ROUTING_AGE_DAYS:
+                out.append(f"{key}: unrouted since {since}, past "
+                           f"{ROUTING_AGE_DAYS} days")
+        if live and isinstance(owner, str) and OWNER_GROUP.match(owner) \
+                and owner not in live:
+            out.append(f"{key}: owner {owner} is no live roster group -- "
+                       "re-route it")
+    return out
+
+
+def suggest_owner(anchor: str, live: dict | None) -> str:
+    """A proposal for `--routing`, never a write: the first live group whose
+    files or brief name the site, else the D3 seat covering its module."""
+    module = anchor.split(":", 1)[0]
+    for group, names in sorted((live or {}).items()):
+        if module in names or anchor in names:
+            return group
+    for seat in ("s1", "s2", "s3"):
+        if debt_seat_covers(seat, module):
+            return f"debt:D3-{seat}"
+    return "?"
+
+
+def live_groups(repo: Path | None = None, remote: str = "origin") -> dict:
+    """{group: [its files and the anchors its brief names]} for every
+    `carry_receivable` group of the newest round roster on `remote`.
+
+    The round is the highest N of `ROSTER_REF_GLOB` on the remote; that ref
+    is fetched and its newest `wave-r<N>-groups.json` read (`roster_lib`).
+    A remote with no such ref, a failed fetch or an unreadable roster raise
+    ValueError naming the cause; an empty result is returned for the caller
+    -- `nightly_routing`, `routing_problems` -- to refuse.
+    """
+    repo = repo or ROOT
+    sys.path.insert(0, str(ROOT / "tools/audit/seat"))
+    import roster_lib
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", *args], cwd=repo, capture_output=True,
+                              text=True)
+    ls = git("ls-remote", remote, ROSTER_REF_GLOB)
+    rounds = sorted((int(m.group(1)), m.group(0)) for m in re.finditer(
+        r"refs/heads/handoff/audit-r(\d+)-roster", ls.stdout))
+    if ls.returncode or not rounds:
+        raise ValueError(f"no {ROSTER_REF_GLOB} on {remote}: "
+                         f"{(ls.stderr or ls.stdout).strip()[:200]}")
+    ref = rounds[-1][1]
+    tracking = f"refs/remotes/{remote}/{ref[len('refs/heads/'):]}"
+    got = git("fetch", "-q", remote, f"+{ref}:{tracking}")
+    if got.returncode:
+        raise ValueError(f"fetching {ref} from {remote} failed: "
+                         f"{got.stderr.strip()[:200]}")
+    try:
+        roster = roster_lib.show_roster(str(repo), tracking)
+    except (roster_lib.RosterNotFound, ValueError) as exc:
+        raise ValueError(f"no roster readable at {ref}: {exc}") from None
+    out: dict[str, list[str]] = {}
+    for g in roster.get("groups", []):
+        if isinstance(g, dict) and g.get("group") and \
+                roster_lib.carry_receivable(g):
+            brief = str(g.get("brief", ""))
+            names = [f for f in g.get("files") or [] if isinstance(f, str)]
+            out[g["group"]] = names + [a for a in re.findall(
+                rf"{re.escape(PKG)}[^\s`'\"]+ [A-Z_]+ [0-9a-f]{{8}}", brief)]
+    return out
+
+
+def nightly_routing(today: str, repo: Path | None = None,
+                    remote: str = "origin", triage: dict | None = None,
+                    register: dict | None = None) -> int:
+    """The Nightly's routing grade: `live_groups` from `remote`, then
+    `routing_report` on `today` over this checkout's ledger and record
+    (`triage`, `register` override them). 1 with the cause printed when the
+    live list cannot be read or is empty, so liveness is never graded
+    against nothing."""
+    try:
+        live = live_groups(repo, remote)
+    except ValueError as exc:
+        print(f"LIVE GROUPS UNREADABLE: {exc}")
+        return 1
+    if not live:
+        print("LIVE GROUPS EMPTY: the newest round roster has no "
+              "carry_receivable group")
+        return 1
+    day = _iso_day(today)
+    if day is None:
+        print(f"ROUTING DATE {today!r} is not a YYYY-MM-DD date")
+        return 1
+    print(f"LIVE GROUPS: {len(live)}")
+    return routing_report(
+        load_budgets().get("survivor_triage", {}) if triage is None else triage,
+        load_survivors() if register is None else register, day, live)
+
+
+def head_day() -> date:
+    """HEAD's committer date in UTC: a board read of one head always grades
+    the same day."""
+    stamp = (_git_or_none("log", "-1", "--format=%ct", "HEAD") or "").strip()
+    return datetime.fromtimestamp(int(stamp), timezone.utc).date()
+
+
+def routing_report(triage: dict, register: dict, today: date,
+                   live: dict | None) -> int:
+    """`--routing`: the summary line, one line per unrouted or expired row,
+    every refusal; 1 on any refusal."""
+    gaps = {k: e for k, e in triage.items()
+            if isinstance(e, dict) and e.get("verdict") == "gap"}
+    unrouted = {k: e for k, e in register.items() if e.get("owner") is None}
+    overdue = [k for k, e in unrouted.items()
+               if (d := _iso_day(e.get("since"))) is None
+               or not 0 <= (today - d).days <= ROUTING_AGE_DAYS]
+    expired = {k: e for k, e in gaps.items()
+               if (d := _iso_day(e.get("due"))) is not None and d < today}
+    print(f"MUTATION ROUTING @{today}: {len(register)} open, "
+          f"{len(register) - len(unrouted)} routed, {len(unrouted)} unrouted "
+          f"({len(overdue)} past {ROUTING_AGE_DAYS} d), {len(gaps)} gap, "
+          f"{sum(1 for e in gaps.values() if e.get('owner') is None)} gap "
+          f"unowned, {len(expired)} gap past due")
+    for k, e in sorted(unrouted.items()):
+        print(f"  UNROUTED {k} since {e.get('since')} -> "
+              f"{suggest_owner(k, live)}")
+    for k, e in sorted(expired.items()):
+        print(f"  EXPIRED {k} due {e['due']} owner {e.get('owner')}")
+    problems = routing_problems(triage, register, today, live)
+    for p in problems:
+        print(f"    - {p}")
+    return 1 if problems else 0
 
 
 def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
@@ -1555,6 +1850,20 @@ def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
     anchors round-robin, so the n shards are disjoint and their union is the
     unsharded slice at that cap -- one seed's walk of the stock, in n runners.
     """
+    if shard is not None:
+        cap *= shard[1]
+    pool: list[dict] = []
+    for group in drain_order(unpinned, closures, allow, seed, survived):
+        if len(pool) + len(group) <= cap:
+            pool.extend(group)
+    return pool if shard is None else pin_shard(pool, *shard)
+
+
+def drain_order(unpinned: list[dict], closures: dict, allow: list[str],
+                seed: int, survived: dict | None = None) -> list[list[dict]]:
+    """The stock's drivable anchors in the order a drain walks them: each
+    whole anchor's sites carrying its `drivers`, ordered by a hash of (seed,
+    anchor), an anchor the survivor record holds on its `old` text last."""
     by_anchor: dict[str, list[dict]] = {}
     for s in unpinned:
         by_anchor.setdefault(s["anchor"], []).append(s)
@@ -1567,16 +1876,94 @@ def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
 
     order = sorted(by_anchor, key=lambda a: (measured(a), hashlib.sha1(
         f"{seed}:{a}".encode()).hexdigest()))
-    if shard is not None:
-        cap *= shard[1]
-    pool: list[dict] = []
+    out = []
     for anchor in order:
         group = by_anchor[anchor]
         drivers = drivers_for(group[0]["file"], closures, allow)
-        if not drivers or len(pool) + len(group) > cap:
+        if drivers:
+            out.append([dict(s, drivers=drivers) for s in group])
+    return out
+
+
+# The night's drain plan (owner order, 2026-12-02). Each shard used to run
+# every driver's baseline and null control before its first mutant -- about
+# 69 of its 270 minutes on run 47457229117 -- and drew --max sites a shard, of
+# which about one in six was evaluated. One `--make-plan` runner now pays the
+# baselines once and deals the night's anchors by their measured cost; a shard
+# given `--plan` drives its slice against those baselines. No plan, or one for
+# another head, and a shard draws and baselines exactly as before.
+PLAN_NAME = "plan.json"
+
+
+def anchor_cost(group: list[dict], seconds: dict[str, float],
+                reaches: dict[str, dict | None]) -> float:
+    """What `drive_pool` charges an anchor at admission: every site's sweep
+    over its shared drivers at `seconds`, less each pair its traced baseline
+    shows cannot kill (`reach_skip`, drive_pool's `free`)."""
+    return sum(seconds.get(s, 0.0) for m in group for s in m["drivers"]
+               if s not in EXCLUSIVE
+               and not (reaches.get(s) and reach_skip(reaches[s], m)))
+
+
+def plan_slices(groups: list[list[dict]], shards: int, capacity_s: float,
+                longest_s: float, seconds: dict[str, float],
+                reaches: dict[str, dict | None]
+                ) -> tuple[list[list[str]], list[float]]:
+    """Deal whole anchors, in drain order, to the least-loaded of `shards`
+    while its load stays within `capacity_s` (one shard's budget times its
+    workers, drive_pool's `overruns` spread). An anchor that fits no shard, or
+    holds a run longer than `longest_s` (the budget, which no worker splits),
+    is left for a later night. Returns each shard's anchors and charged
+    seconds."""
+    slices: list[list[str]] = [[] for _ in range(shards)]
+    loads = [0.0] * shards
+    for group in groups:
+        cost = anchor_cost(group, seconds, reaches)
+        runs = [seconds.get(s, 0.0) for s in group[0]["drivers"]]
+        k = min(range(shards), key=loads.__getitem__)
+        if loads[k] + cost > capacity_s or max(runs, default=0.0) > longest_s:
             continue
-        pool.extend(dict(s, drivers=drivers) for s in group)
-    return pool if shard is None else pin_shard(pool, *shard)
+        slices[k].append(group[0]["anchor"])
+        loads[k] += cost
+    return slices, loads
+
+
+def write_plan(out: Path, head: str, slices: list[list[str]],
+               loads: list[float], baseline: dict[str, "ScriptRun"],
+               reaches: dict[str, dict | None]) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / PLAN_NAME).write_text(json.dumps({
+        "head": head, "slices": slices, "cost_s": [round(c) for c in loads],
+        "baselines": {s: [r.rc, r.failed, round(r.seconds, 1)]
+                      for s, r in sorted(baseline.items())},
+        "reaches": reaches}, sort_keys=True) + "\n")
+
+
+def load_plan(path: str | None, head: str,
+              shard: tuple[int, int] | None) -> tuple[dict | None, str]:
+    """(plan, "") for a plan of this head cut into this shard count, else
+    (None, why): the shard then draws and baselines as with no plan."""
+    if not path or shard is None:
+        return None, "no --plan"
+    try:
+        plan = json.loads(Path(path).read_text())
+        ok = (plan["head"] == head and len(plan["slices"]) == shard[1]
+              and isinstance(plan["baselines"], dict)
+              and isinstance(plan["reaches"], dict))
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, f"{path} is absent or unreadable"
+    if not ok:
+        return None, (f"{path} is for head {str(plan.get('head'))[:10]} in "
+                      f"{len(plan.get('slices') or [])} shard(s), not this "
+                      f"head in {shard[1]}")
+    return plan, ""
+
+
+def plan_pool(plan: dict, k: int, groups: list[list[dict]]) -> list[dict]:
+    """Shard `k`'s sites, in the plan's order; an anchor the stock no longer
+    holds unpinned on this tree is simply absent."""
+    by_anchor = {g[0]["anchor"]: g for g in groups}
+    return [m for a in plan["slices"][k - 1] for m in by_anchor.get(a, [])]
 
 
 def write_drain(out: Path, entries: dict, head: str,
@@ -2392,14 +2779,37 @@ def null_edit(tree: Path, null: dict):
     measuring nothing.
     """
     path = tree / null["file"]
-    original = path.read_text()
-    lines = original.splitlines(True)
+    lines = path.read_text().splitlines(True)
     lines[null["line"] - 1] = null["new"] + "\n"
-    path.write_text("".join(lines))
+    with source_swapped(path, "".join(lines)):
+        yield path
+
+
+@contextlib.contextmanager
+def source_swapped(path: Path, text: str):
+    """`path` holding `text`, its original restored on exit, and its cached
+    bytecode dropped at both writes.
+
+    A `.pyc` is validated on its source's size and whole-second mtime. So a
+    same-width mutant written in the second its tree last ran executes the
+    cached original, and the restored original, run by a lazy baseline right
+    after, executes the mutant. CI's shard 1 read `features_inputs.py`'s
+    baseline red that way (R11-MUTATION-TABLE-BASELINE). Dropping the file's
+    own `.pyc` also covers a driver's `python3 -I` child, which ignores
+    PYTHONDONTWRITEBYTECODE, and keeps every other module's cache warm.
+    """
+    original = path.read_text()
+    _write_dropping_bytecode(path, text)
     try:
         yield path
     finally:
-        path.write_text(original)
+        _write_dropping_bytecode(path, original)
+
+
+def _write_dropping_bytecode(path: Path, text: str) -> None:
+    path.write_text(text)
+    for pyc in (path.parent / "__pycache__").glob(path.stem + ".*.pyc"):
+        pyc.unlink(missing_ok=True)
 
 
 def clone_tree(dest: Path) -> Path:
@@ -3889,6 +4299,19 @@ def main(argv: list[str] | None = None) -> int:
                          "write what it killed to OUT_DIR for "
                          "mutation-ledger-push; the ledger here is untouched "
                          "and survivors are listed in OUT_DIR/survivors.txt")
+    ap.add_argument("--make-plan", metavar="OUT_DIR",
+                    help="with --scope full, --shards and --budget-minutes: "
+                         "run every drain driver's traced baseline and the "
+                         "null control once, then deal the night's anchors "
+                         "to the shards by measured cost (plan_slices) and "
+                         "write OUT_DIR/plan.json for each shard's --plan")
+    ap.add_argument("--shards", type=int, metavar="N",
+                    help="with --make-plan: how many shards the plan deals")
+    ap.add_argument("--plan", metavar="PATH",
+                    help="with --drain and --shard: drive the slice a "
+                         "--make-plan of this head dealt this shard, against "
+                         "its baselines; absent or for another head, the "
+                         "shard draws and baselines as without it")
     ap.add_argument("--pool-seconds", metavar="PATH",
                     help="a prior nightly's persisted pool measurement "
                          "(pool_seconds), read to seed each driver's bound from "
@@ -3911,6 +4334,10 @@ def main(argv: list[str] | None = None) -> int:
                          "nothing, and drives a triaged or pinned site too -- "
                          "the step a human takes on that report, which "
                          "--pin-killed (diff-added sites only) cannot")
+    ap.add_argument("--record-total", action="store_true",
+                    help=f"write the unpinned total as {TOTAL_CAP} in "
+                         "tests/mutation_budgets.json and exit; refuses a "
+                         "raise (total_cap_refusal)")
     ap.add_argument("--normalize", action="store_true",
                     help="rewrite the ledger into its canonical form -- "
                          "content-anchored keys, sorted maps, no committed "
@@ -3926,6 +4353,19 @@ def main(argv: list[str] | None = None) -> int:
                          "main's ledger and carry the branch's own rows onto "
                          "it (BASE = the old merge base, HEAD = the branch "
                          "before the merge); refuses a row both changed")
+    ap.add_argument("--routing", action="store_true",
+                    help="the survivor-routing board read: open, routed and "
+                         "gap counts, one UNROUTED or EXPIRED line per row "
+                         "with a proposed owner, and every refusal "
+                         "(routing_problems) graded on --today; exit 1 on "
+                         "any, and exit")
+    ap.add_argument("--today", metavar="YYYY-MM-DD",
+                    help="with --routing: the reference date (default: "
+                         "HEAD's committer date, UTC)")
+    ap.add_argument("--live-groups", metavar="FILE",
+                    help="with --routing: a JSON {group: [names]} of the live "
+                         "roster groups (`live_groups`); a bare-ID owner no "
+                         "live group holds is refused")
     ap.add_argument("--selftest-pin-drive", action="store_true",
                     help="run the pin-equality oracle and the split's "
                          "timing pair on a synthetic fixture "
@@ -3951,10 +4391,20 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         print(f"--shard {args.shard}: {exc}")
         return 2
+    if args.make_plan and (args.scope != "full" or not args.shards
+                           or args.budget_minutes is None or args.drain
+                           or args.pin_killed):
+        print("--make-plan plans the --drain shards: use it with --scope "
+              "full, --shards and --budget-minutes, without --drain")
+        return 2
+    if args.plan and not (args.drain and args.shard):
+        print("--plan is one shard's slice: use it with --drain and --shard")
+        return 2
     if args.record and args.budget_minutes is not None:
         print("--record sets a cap from a whole pool: not with --budget-minutes")
         return 2
-    deadline = (None if args.budget_minutes is None
+    # --make-plan's budget is the shards' it plans for, not its own clock.
+    deadline = (None if args.budget_minutes is None or args.make_plan
                 else time.monotonic() + 60 * args.budget_minutes)
     if args.carry_rows:
         carried, clash = carry_rows(*args.carry_rows)
@@ -3974,6 +4424,15 @@ def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(line_buffering=True)
 
     budgets = load_budgets()
+    if args.routing:
+        today = _iso_day(args.today) if args.today else head_day()
+        if today is None:
+            print(f"--today {args.today!r} is not a YYYY-MM-DD date")
+            return 2
+        live = (json.loads(Path(args.live_groups).read_text())
+                if args.live_groups else None)
+        return routing_report(budgets.get("survivor_triage", {}),
+                              load_survivors(), today, live)
     if args.list:
         rows = listed_sites(args.list, budgets)
         for site, loose in rows:
@@ -4004,12 +4463,15 @@ def main(argv: list[str] | None = None) -> int:
     cap = float(budgets["max_survivor_fraction"][args.scope])
     # The survivor triage (#1217): recorded equivalence marks are audit
     # measurements pinned to the line text they were made on. A malformed one
-    # moves the fraction, so the run refuses before any baseline cost.
+    # moves the fraction, so the run refuses before any baseline cost. So does
+    # an accepted gap with no owner or no due date, and a routing key where no
+    # row may hold one (`routing_problems`, offline half: no date graded here).
     triage = budgets.get("survivor_triage", {})
-    problems = triage_problems(triage)
+    problems = triage_problems(triage) + routing_problems(triage,
+                                                          load_survivors())
     if problems:
-        print("MUTATION TABLE REFUSED -- survivor_triage in "
-              f"{BUDGETS.name} is malformed:")
+        print("MUTATION TABLE REFUSED -- survivor_triage or "
+              f"{SURVIVORS_REL} is malformed or unrouted:")
         for p in problems:
             print(f"    - {p}")
         return 1
@@ -4042,7 +4504,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     added = added_unpinned(unpinned, base_sites or [], diff_sides(rbase))
     if ((ratchet_refusal(base_count, unpinned) == 1 or added)
-            and not (args.pin_killed or args.drain or args.anchor)):
+            and not (args.pin_killed or args.drain or args.anchor
+                     or args.make_plan)):
         for k, s in added_keys(added):
             print(f"    ADDED UNPINNED {k}: {s['old'].strip()[:72]}")
         print(f"MUTATION TABLE REFUSED -- {len(unpinned)} unpinned site(s) "
@@ -4056,6 +4519,28 @@ def main(argv: list[str] | None = None) -> int:
               f"records every one a driver kills.")
         for s in sorted(unpinned, key=lambda m: (m["file"], m["line"]))[:20]:
             print(f"    {triage_key(s)}: {s['old'].strip()[:72]}")
+        return 1
+    base_caps = load_budgets_at(rbase) if rbase else None
+    over = total_cap_refusal(budgets, unpinned,
+                             base_caps.get(TOTAL_CAP) if base_caps else None)
+    if args.record_total:
+        # A first record (no cap yet) or a fall is written; anything else
+        # the cap refuses is refused here too.
+        if (over and TOTAL_CAP in budgets
+                and not over.startswith(f"{len(unpinned)} unpinned")):
+            print(f"RECORD TOTAL REFUSED -- {over}")
+            return 1
+        if isinstance(budgets.get(TOTAL_CAP), int) and len(unpinned) > budgets[TOTAL_CAP]:
+            print(f"RECORD TOTAL REFUSED -- {len(unpinned)} would raise "
+                  f"{TOTAL_CAP}={budgets[TOTAL_CAP]}; it may only fall")
+            return 1
+        budgets[TOTAL_CAP] = len(unpinned)
+        write_budgets(budgets)
+        print(f"RECORDED {TOTAL_CAP}={len(unpinned)}")
+        return 0
+    if over and not (args.pin_killed or args.drain or args.anchor
+                     or args.make_plan):
+        print(f"MUTATION TABLE REFUSED -- {over}")
         return 1
     print(f"  {len(unpinned)} unpinned site(s) of {len(sites)} candidate "
           f"sites, {base_count} at the ratchet base {rbase}; the ledger agrees "
@@ -4088,6 +4573,7 @@ def main(argv: list[str] | None = None) -> int:
             if why_skip:
                 allow.remove(s)
                 print(f"  SKIP {s} ({why_skip})")
+    plan = None
     if args.pin_killed:
         pin_head = _rev(ROOT, "HEAD") or ""
         if args.scope == "changed":
@@ -4135,16 +4621,37 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         files = [ROOT / pool[0]["file"]]
         print(f"ANCHOR -- {len(pool)} site(s) of {args.anchor}")
+    elif args.make_plan:
+        pool = [m for g in drain_order(unpinned, closures, allow, args.seed,
+                                       load_survivors()) for m in g]
+        whole = pool
+        print(f"DRAIN PLAN -- {len(pool)} drivable of {len(unpinned)} "
+              f"unpinned site(s) under --seed {args.seed}, for {args.shards} "
+              f"shard(s) of {args.budget_minutes:g} minutes")
+        if not pool:
+            print("\nDRAIN PLAN: nothing drivable; no plan written")
+            return 0
     elif args.drain:
         shard = parse_shard(args.shard)
         # The null control is the night's, drawn from the whole slice as in
         # --pin-killed: a shard whose files hold no whole-line comment is not
         # refused for a run-level artifact.
         survived = load_survivors()
-        whole = drain_pool(unpinned, closures, allow, args.seed,
-                           args.max * (shard[1] if shard else 1), survived=survived)
-        pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard,
-                          survived=survived)
+        plan, why = load_plan(args.plan, _rev(ROOT, "HEAD") or "", shard)
+        if plan is not None:
+            pool = whole = plan_pool(plan, shard[0], drain_order(
+                unpinned, closures, allow, args.seed, survived))
+            print(f"  plan: {len(pool)} site(s) dealt this shard, at "
+                  f"{plan['cost_s'][shard[0] - 1]} s of charged sweep; "
+                  f"baselines and null control from the plan")
+        else:
+            if args.plan:
+                print(f"  plan: not used ({why}); drawing as without one")
+            whole = drain_pool(unpinned, closures, allow, args.seed,
+                               args.max * (shard[1] if shard else 1),
+                               survived=survived)
+            pool = drain_pool(unpinned, closures, allow, args.seed, args.max,
+                              shard, survived=survived)
         print(f"DRAIN{f' SHARD {args.shard}' if shard else ''} -- {len(pool)} "
               f"of {len(unpinned)} unpinned site(s), whole anchors under "
               f"--seed {args.seed}, to drive; {len(survived)} recorded "
@@ -4160,7 +4667,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     rng = random.Random(args.seed)
-    if not (args.pin_killed or args.drain or args.anchor):
+    if not (args.pin_killed or args.drain or args.anchor or args.make_plan):
         # A pull request draws only from the lines it wrote (`changed_lines`).
         touched = changed_lines(args.base) if args.scope == "changed" else None
         # The costly-pin cap binds the PR lane, whose lazy settles it bounds;
@@ -4200,13 +4707,16 @@ def main(argv: list[str] | None = None) -> int:
     # trees (`drive_baselines`), so it is never a process beside them, and its
     # stress.py run is EXCLUSIVE like any other (#1565).
     null = null_for(whole)
-    if null is None:
+    if plan is not None:
+        print("  null control: run by the plan's runner over every driver")
+    elif null is None:
         print("\nMUTATION TABLE REFUSED -- no full-line comment in any file "
               "in the pool, so the run has no null control and no verdict "
               "can be told apart from a driver reacting to the diff itself")
         return 1
-    print(f"  null control: {triage_key(null)}, a comment-only edit every "
-          f"driver in play must let survive")
+    else:
+        print(f"  null control: {triage_key(null)}, a comment-only edit every "
+              f"driver in play must let survive")
 
     work = Path(tempfile.mkdtemp(prefix="mutation-table-"))
     made: list[Path] = []
@@ -4271,19 +4781,39 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {s}: baseline and null control deferred until a mutant "
                   f"run of it is red")
         null_runs: dict[str, ScriptRun] = {}
-        baseline = drive_baselines([s for s in needed
-                                    if s not in deferred and s not in lazy],
-                                   jobs, run_baseline,
-                                   null_run=run_null, null_out=null_runs)
-        verdict = baseline_refusal(baseline, args.scope)
-        if verdict is not None:
-            return verdict
-        refusal = null_control_refusal(
-            triage_key(null), null_control_verdict(null_runs, baseline))
-        if refusal:
-            print(refusal)
-            return 1
-        print(f"  null control {triage_key(null)} survived every driver")
+        if plan is not None:
+            # The plan's runner refused or wrote these on this very head.
+            baseline = {s: ScriptRun(*plan["baselines"][s]) for s in needed}
+            reaches.update((s, plan["reaches"].get(s)) for s in needed)
+            own_s.update((s, r.seconds) for s, r in baseline.items())
+        else:
+            baseline = drive_baselines([s for s in needed
+                                        if s not in deferred and s not in lazy],
+                                       jobs, run_baseline,
+                                       null_run=run_null, null_out=null_runs)
+            verdict = baseline_refusal(baseline, args.scope)
+            if verdict is not None:
+                return verdict
+            refusal = null_control_refusal(
+                triage_key(null), null_control_verdict(null_runs, baseline))
+            if refusal:
+                print(refusal)
+                return 1
+            print(f"  null control {triage_key(null)} survived every driver")
+        if args.make_plan:
+            groups = drain_order(unpinned, closures, allow, args.seed,
+                                 load_survivors())
+            slices, loads = plan_slices(
+                groups, args.shards, 60 * args.budget_minutes * jobs,
+                60 * args.budget_minutes, own_s, reaches)
+            write_plan(Path(args.make_plan), _rev(ROOT, "HEAD") or "",
+                       slices, loads, baseline, reaches)
+            for k, (sl, c) in enumerate(zip(slices, loads), 1):
+                print(f"DRAIN PLAN SHARD {k}/{args.shards} -- "
+                      f"{sum(len(g) for g in groups if g[0]['anchor'] in sl)}"
+                      f" site(s) in {len(sl)} anchor(s), {c:.0f} s of "
+                      f"charged sweep of {60 * args.budget_minutes * jobs:.0f}")
+            return 0
 
         def settle_on(w: int, s: str) -> int | None:
             """A deferred or lazy driver's baseline and null run on tree `w`."""
@@ -4361,22 +4891,19 @@ def main(argv: list[str] | None = None) -> int:
                 reach_skipped.append((triage_key(mut), s))
                 outcomes[(id(mut), s)] = False
                 return False
-            path = trees[w] / mut["file"]
-            original = path.read_text()
             rows = {p: p.read_text() for p in
                     (trees[w] / rows_at / r for r in hidden[id(mut)])
                     if p.is_file()}
-            path.write_text(mutated[id(mut)])
-            for p in rows:
-                p.unlink()
-            try:
-                extra_args, extra_env = drive_spec(s, ref)
-                limit = driver_timeout(args.timeout, own_s.get(s, 0.0))
-                run = run_script(s, trees[w], limit, extra_args, extra_env)
-            finally:
-                path.write_text(original)
-                for p, text in rows.items():
-                    p.write_text(text)
+            with source_swapped(trees[w] / mut["file"], mutated[id(mut)]):
+                for p in rows:
+                    p.unlink()
+                try:
+                    extra_args, extra_env = drive_spec(s, ref)
+                    limit = driver_timeout(args.timeout, own_s.get(s, 0.0))
+                    run = run_script(s, trees[w], limit, extra_args, extra_env)
+                finally:
+                    for p, text in rows.items():
+                        p.write_text(text)
             if not run.timed_out:
                 # The budget's cost estimate: the dearest run seen.
                 seconds[s] = max(seconds.get(s, 0.0), run.seconds)
@@ -4421,10 +4948,11 @@ def main(argv: list[str] | None = None) -> int:
         # nightly restores (the `mutation-ledger` artifact carries a copy too).
         # A write that fails must not mask the run's own verdict, so it is
         # warned, not raised.
-        if args.drain:
+        if args.drain or args.make_plan:
             try:
                 write_pool_seconds({**prior_pool, **measured_pool},
-                                   Path(args.drain) / POOL_SECONDS_NAME,
+                                   Path(args.drain or args.make_plan)
+                                   / POOL_SECONDS_NAME,
                                    _rev(ROOT, "HEAD") or "")
             except OSError as exc:
                 print(f"  pool_seconds: not persisted ({exc})", file=sys.stderr)

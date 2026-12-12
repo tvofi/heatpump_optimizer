@@ -29,7 +29,9 @@ RUN. `run` holds `S/beatd/beatd.lock` (a second run exits 75, `ALREADY
 RUNNING`). Each job runs on its own thread, in its own process group, under
 `S/beatd/<job>.lock` (held elsewhere: `outcome=locked`). At timeout_s the group
 gets SIGTERM, and SIGKILL 10 s later unless it has emptied, even when its
-leader exited on the SIGTERM (`outcome=timeout`). A class job holds
+leader exited on the SIGTERM (`outcome=timeout`); a group that refuses the
+signal (macOS answers EPERM for one whose leader is a zombie) counts as
+emptied, so the instance still ends with its PASS line. A class job holds
 `S/beatd/<class>.lock` for its whole run and waits at most class_wait_s for it,
 then records `outcome=busy`; its timeout_s clock starts once it holds the lock,
 so a wait never shortens its run (PASS `dur` still counts from before the wait). A lock file holds its owner's pid while held and
@@ -296,8 +298,8 @@ def kill_group(pgid: int, at: float) -> None:
             os.killpg(pgid, 0)
             time.sleep(0.1)
         os.killpg(pgid, signal.SIGKILL)
-    except ProcessLookupError:  # the group is empty
-        pass
+    except (ProcessLookupError, PermissionError):  # empty, or unsignalable: macOS EPERM
+        pass  # killed the pulse loop thread on 2026-12-03 (P-R11-BEATD-KILLPG-EPERM)
 
 
 def next_start(kind: str, prev: float, start: float, end: float, interval_s: float) -> float:
@@ -884,6 +886,64 @@ def case3(prog, w):
             nl_ok and nl_gone and "rc=-9 " in nl_p[0] and graced(nl_p)}
 
 
+def case3e(prog, w):
+    """(a)3e P-R11-BEATD-KILLPG-EPERM: os.killpg(pgid, 0) raising PermissionError inside
+    kill_group (macOS, a group whose leader is a zombie) ends the timed-out instance
+    with its PASS and the job's loop thread schedules it again. In-process, on prog's
+    own Beat, with only killpg's signal-0 probe stubbed; the TERM and KILL stay real.
+    Null control: the same arm raising ProcessLookupError, the pre-fix catch."""
+    import importlib.util
+    import shutil
+    import types
+
+    def arm(label: str, exc: type) -> tuple[int, bool]:
+        spec = importlib.util.spec_from_file_location(f"beatd_{label}_{os.getpid()}", prog)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        real = mod.os
+
+        class Os(types.ModuleType):
+            def __getattr__(self, k):
+                return getattr(real, k)
+
+            @staticmethod
+            def killpg(pgid, sig):
+                if sig == 0:
+                    raise exc(1, "stub")
+                return real.killpg(pgid, sig)
+        mod.os = Os("os")
+        s = w / f"s3e-{label}"
+        (s / "beatd").mkdir(parents=True)
+        b = mod.Beat(s, {"version": 1, "jobs": []}, s, shutil.which("git") or "git")
+        b.once = True  # no fresh(): the restart check would act on the checkout holding prog
+        err: list[BaseException] = []
+
+        def loop():
+            try:
+                b.loop(_job(label, ["/bin/sleep", "300"], timeout_s=1, interval_s=0), False)
+            except BaseException as e:  # the defect: the loop thread dies with it
+                err.append(e)
+        t = threading.Thread(target=loop, daemon=True)
+        t.start()
+        end = time.monotonic() + 30
+        while t.is_alive() and len(_passes(s, label)) < 2 and time.monotonic() < end:
+            time.sleep(0.1)
+        b.stop.set()
+        t.join(15)
+        for p in list(b.procs.values()):
+            try:
+                real.killpg(p.pid, signal.SIGKILL)
+            except OSError:
+                pass
+        p = _passes(s, label)
+        return len(p), not err and all(x.endswith("outcome=timeout") for x in p)
+    n, ok = arm("eperm", PermissionError)
+    n0, ok0 = arm("esrch", ProcessLookupError)
+    return {"an EPERM group probe ends the instance with PASS and the loop runs it again":
+            n >= 2 and ok,
+            "null: an ESRCH group probe does the same": n0 >= 2 and ok0}
+
+
 def case4(prog, w):
     """(a)4 a slow job does not delay a fast one; null: the fast job alone runs as often."""
     s = w / "s4"
@@ -1365,7 +1425,7 @@ def case9(prog, w):
     return res
 
 
-CASES = {"1": case1, "2": case2, "3": case3, "4": case4, "5": case5, "6": case6,
+CASES = {"1": case1, "2": case2, "3": case3, "3e": case3e, "4": case4, "5": case5, "6": case6,
          "6b": case6_beat, "7": case7, "7c": case7_cli, "8": case8, "9": case9}
 
 # One predicate change per case: (file, anchor, replacement, case, the check it must break).
@@ -1404,6 +1464,10 @@ MUTANTS = {
     "m3_no_heartbeat": (
         "beatd", "elif hb and now - beat >= hb:", "elif False:", "3",
         "a heartbeat job journals RUNNING past elapsed=0"),
+    "m3e_kill_group_eperm_uncaught": (
+        "beatd", "    except (ProcessLookupError, PermissionError):  # empty, or unsignalable",
+        "    except ProcessLookupError:  # empty, or unsignalable", "3e",
+        "an EPERM group probe ends the instance with PASS and the loop runs it again"),
     "m4_watch_as_periodic": (
         "beatd", '(end if kind == "watch" else max(prev, start))', "max(prev, start)", "4",
         "a watch job restarts interval_s after its instance ends"),

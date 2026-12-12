@@ -1902,6 +1902,20 @@ def launch_detached(argv: "list[str]", state: Path) -> "tuple[int, str]":
     return 0, f"rc {p.poll()}: {tail[:200]}"
 
 
+def detach(argv: "list[str]", log: Path) -> str:
+    """Start <argv> in its own session, stdin DEVNULL, stdout and stderr appended
+    to <log>, no other fd inherited: never a PIPE, on which `Train._run` would
+    wait for EOF. "" once started, else why."""
+    try:
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with open(log, "a") as fh:
+            subprocess.Popen(argv, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=fh, stderr=subprocess.STDOUT,
+                             start_new_session=True, close_fds=True)
+    except OSError as e:
+        return f"{e.__class__.__name__}: {e}"
+    return ""
+
+
 def is_draft(t: "Train", pr: int) -> bool:
     return t.out("gh", "pr", "view", str(pr), "--repo", t.repo, "--json", "isDraft", "--jq", ".isDraft") == "true"
 
@@ -2161,12 +2175,13 @@ def wire_quiet(a, opts: dict) -> None:
 BASELINE_JOBS = 6  # completed same-name runs the one-job pulse takes its p50 and max from
 
 
-def one_job_pulse(runs, now: float) -> "str | None":
+def one_job_pulse(runs, now: float, history=()) -> "str | None":
     """`CI waits on 1 job: <name> <e>m of p50 <p>m / max <m>m (normal)` when exactly
     one run of the listing is unfinished, else None. The baseline is the p50 and
     max duration of the last BASELINE_JOBS completed runs of the same name in the
-    SAME listing (no extra API call); a name with none completed prints
-    `no baseline`. Elapsed over the max reads `over max`, never a verdict to
+    listing and `history` (a proof wait passes the check runs of earlier proofs,
+    `Train.proof_history`: a proof's own listing never holds a completed run of
+    its one slow job); a name with none completed prints `no baseline`. Elapsed over the max reads `over max`, never a verdict to
     cancel (2026-11-11: two near-complete 2173-3623 s python jobs were cancelled
     as hung)."""
     runs = list(runs or ())
@@ -2186,8 +2201,8 @@ def one_job_pulse(runs, now: float) -> "str | None":
         a, b = ts(r.get("started_at")), ts(r.get("completed_at"))
         return None if a is None or b is None else b - a
 
-    done = sorted((r for r in runs if r.get("name") == name and r.get("status") == "completed"
-                   and secs(r) is not None), key=lambda r: r.get("completed_at") or "")
+    done = sorted((r for r in [*history, *runs] if r.get("name") == name and r.get("status") == "completed"
+                   and secs(r) is not None), key=lambda r: r.get("completed_at") or "")  # mut:history
     durs = sorted(secs(r) for r in done[-BASELINE_JOBS:])
     start = ts(job.get("started_at"))
     if start is None:
@@ -2208,7 +2223,8 @@ class Train:
                  approval_carry: bool = False, main_moved_tries: int = 0,
                  bot_prs: bool = False, pre_flight: bool = False,
                  free_holders: bool = False, critical=None, outside=None, hotfix=None,
-                 clock: "callable" = time.monotonic, wall: "callable" = time.time, stamp: bool = False) -> None:
+                 clock: "callable" = time.monotonic, wall: "callable" = time.time, stamp: bool = False,
+                 detach=None) -> None:
         self.repo, self.state, self.mandate, self.role = repo, state, mandate, role
         if base != "main" and not base.startswith("batch/"):
             raise ValueError(f"--base {base}: main, or a batch/ rehearsal base")
@@ -2224,6 +2240,12 @@ class Train:
         self.sleep, self.log, self.clock = sleep, log, clock
         self.wall = wall  # epoch seconds: the infra re-run's due time is a reset_epoch (V142)
         self.run = self._reads_retried(_jq_checked(self.run) if run and _JQ_CHECK else self.run)
+        # R11-TRAIN-THROUGHPUT: postmerge's queue state Q is the beat's S
+        # ($HPO_STATE_DIR, postmerge.queue_state's rule), never `state`; the
+        # drain is started detached (`detach`, read at the call: the self-test's
+        # `_self_test` replaces it with a recorder, so no fixture spawns a drain).
+        self.queue_state = Path(os.environ.get("HPO_STATE_DIR") or Path.home() / ".local/state/hpo")
+        self.detach = detach
         # `batch --skip-bad` only: a per-entry Stop is skipped and reported
         # rather than stopping the train. Default (False) stays fail-fast.
         self.skip_bad = skip_bad
@@ -2612,6 +2634,19 @@ class Train:
         code, par = self.run(["git", "rev-parse", f"{sha.group(1)}^1"])
         return (par.strip(), sha.group(1)) if code == 0 and is_sha(par.strip()) else None
 
+    def proof_history(self) -> "list[dict]":
+        """The check runs of the last BASELINE_JOBS completed proof runs (ci.yml on a
+        `batch/` branch): one runs listing and one check-run read per proof. []
+        on any failed read: the pulse then says `no baseline`, as before."""
+        code, o = self.run(["gh", "api", f"repos/{self.repo}/actions/workflows/ci.yml/runs?status=completed&per_page=50",
+                            "--jq", '.workflow_runs[] | select(.head_branch | startswith("batch/")) | .head_sha'])
+        if code:
+            return []
+        out: list = []
+        for h in list(dict.fromkeys(w for w in o.split() if is_sha(w)))[:BASELINE_JOBS]:
+            out += self._check_runs(h) or []
+        return out
+
     def _check_runs(self, h: str) -> "list[dict] | None":
         """One paged read of the check runs at <h>, parsed; None on a failed
         or unparseable read (wait_ci's fetch, shared with main_green's
@@ -2795,6 +2830,7 @@ class Train:
         held: list = []
         settle = 0
         k, deferring, last_def = 0, [], 0
+        hist = None  # a proof wait's baseline, read at its first beat (`proof_history`)
         while k < self.polls or (last_def and not deferring and k <= last_def + 2) or self._sibling_in_deadline(deferring):
             k += 1
             deferring = []
@@ -2868,7 +2904,9 @@ class Train:
                     done = sum(c.get("status") == "completed" for c in runs or ())
                 self.log(f"beat: waiting {what} (poll {k}, t+{int(now - start)}s, "
                          f"required: {req}, concluded: {done}/{req})")
-                pulse = one_job_pulse(runs, self.wall())
+                if hist is None:
+                    hist = self.proof_history() if (beat or "").startswith("proof ") else []
+                pulse = one_job_pulse(runs, self.wall(), hist)
                 if pulse:
                     self.log(pulse)
                 due = now + HEARTBEAT_SECONDS
@@ -3889,11 +3927,23 @@ class Train:
 
     def post_merge(self, pr: int) -> None:
         """The post-merge bookkeeping, by `postmerge.py` (the record-issue line, the
-        roster stage, the state docs, main's suite state). Its OWED lines are
-        logged and never undo or stop the merge; the tool itself opens the
-        ledger's `postmerge-owed` event for a step that failed."""
-        code, o = self.run([sys.executable, "-I", tool("postmerge"), str(pr), "--repo", self.repo,
-                            "--state-dir", str(self.state)])  # mut:postmerge
+        roster stage, main's suite state), off the merge path: the merge is
+        spooled (`--defer`) under the queue state and a detached `drain` runs
+        it, so the next entry never waits on the roster write
+        (R11-TRAIN-THROUGHPUT). A spool refusal runs the synchronous form, as
+        before: its OWED lines are logged and never undo or stop the merge; the
+        tool itself opens the ledger's `postmerge-owed` event for a step that
+        failed."""
+        pm, q = [sys.executable, "-I", tool("postmerge")], str(self.queue_state)
+        code, o = self.run([*pm, str(pr), "--repo", self.repo, "--queue-state", q, "--defer"])  # mut:postmerge
+        if code == 0:
+            self.log(f"#{pr} postmerge SPOOLED")
+            why = (self.detach or detach)([*pm, "drain", "--queue-state", q], self.queue_state / "postmerge.drain.log")
+            if why:
+                self.log(f"#{pr} postmerge drain not started ({why}); the beat's postmerge-drain row drains it")
+            return
+        self.log(f"#{pr} postmerge spool refused (rc={code}: {o.strip()[-160:]}); running it now")
+        code, o = self.run([*pm, str(pr), "--repo", self.repo, "--queue-state", q])
         for ln in o.splitlines()[-6:]:
             if ln.startswith(("OWED", "set-stage owed", "main ")):
                 self.log(f"#{pr} {ln}")
@@ -4119,8 +4169,9 @@ class Train:
             self.held = False
             self.log(f"NOT held: the hold ref was refused (rc={code}: {said.strip()[-160:]})")
             return
+        if method == "POST":  # a create, or a crashed train's take-over; a refresh is silent  # mut:holdlog
+            self.log(f"TRAIN HOLD {HOLD_REF} {sha[:8]}: the record beat waits")
         self.held = True
-        self.log(f"TRAIN HOLD {HOLD_REF} {sha[:8]}: the record beat waits")
 
     def hold_release(self) -> None:
         """Delete the hold ref at the closing line, so the record beat resumes.
@@ -4904,19 +4955,28 @@ class Train:
         item["grade_held"] = tree
         raise MainMoved("grade", why + "; recarry and wait CI")
 
-    def settle(self, tag: str, base: str, kept: list[dict], req: list[str]) -> tuple[list[dict], list[str], list[dict]]:
+    def settle(self, tag: str, base: str, kept: list[dict], req: list[str],
+               pushed=None) -> tuple[list[dict], list[str], list[dict]]:
         """The entries whose proof is green, their proofs, and the entries dropped
-        to go serial. B: two or more are proved; D: one merges unproved."""
+        to go serial. B: two or more are proved; D: one merges unproved.
+        `pushed` (batch: the serial entries' pre-approval, once) runs right after
+        the first proof's push, before its wait, so the approvals' `CI review`
+        runs start beside the proof's jobs; with no proof (D, or nothing to
+        prove) it runs before the return, ahead of any merge (R11-TRAIN-THROUGHPUT 3a)."""
         dropped: list[dict] = []
         n = 0
         while True:
             kept, proofs, conflicted = self.build(base, kept)
             dropped += conflicted
             if len(kept) < 2:
+                if pushed:
+                    pushed()
                 return kept, proofs, dropped
             n += 1
             branch = f"batch/{tag}-{n}"
             self.launch(branch, proofs[-1])
+            if pushed:
+                pushed()  # mut:pushfirst
             red = self.wait_ci(proofs[-1], only=req, beat=f"proof {branch}")
             self.log(f"proof batch/{tag}-{n} {proofs[-1][:8]} red={red}")
             if "TIMEOUT" in red:
@@ -5476,11 +5536,17 @@ class Train:
                         if s.step == "main" or not self.skip_bad:
                             raise
                         self.skip(a["pr"], s.step, s.why, s.cls, skipped_head(s, a))
-            if self.real and serial:
+            once: list = []
+
+            def pushed() -> None:
+                # P628's batch-start approvals, once per batch, after the proof push
+                if once or not (self.real and serial):
+                    return
+                once.append(1)
                 skipped = {s["pr"] for s in self.skipped[mine:]}
                 self.pre_approve([a for a in serial if a["pr"] not in skipped],
                                  len(entries) > len(serial), head_req)
-            kept, proofs, dropped = self.settle(tag, base, [a for a in entries if not a["route"]], req)
+            kept, proofs, dropped = self.settle(tag, base, [a for a in entries if not a["route"]], req, pushed)
             lone = kept[0]["pr"] if len(kept) == 1 else None  # the unproved merge, by number
             if lone:
                 self.log(f"#{kept[0]['pr']} D: a batch of one merges at its verdicted head, unproved; "
@@ -5670,7 +5736,12 @@ def sweep(t: Train, train_argv: "list[str]", add=train_add, ledger_log: "str | N
     return 0
 
 
+_DETACHED: list = []  # the self-test's record of each detached start: (argv, log)
+
+
 def _self_test() -> int:
+    global detach
+    detach = lambda argv, log: _DETACHED.append((list(argv), str(log))) and ""  # noqa: E731
     global _JQ_CHECK
     _JQ_CHECK = True
     sys.path.insert(0, str(ROOT / "tests"))
@@ -6047,6 +6118,17 @@ def _self_test() -> int:
     check("elapsed past the max reads over max, a name with no completed run reads no baseline",
           one_job_pulse(hist + [live], 50000 + 4000).endswith("(over max)")
           and one_job_pulse([live], 50000 + 600) == "CI waits on 1 job: codeql / Analyze (python) 10m, no baseline")
+    check("3b: a proof's own listing holds no completed run of its one slow job; the earlier proofs' "
+          "check runs (history) give the p50/max baseline",
+          one_job_pulse([live], 50000 + 2460, hist) == "CI waits on 1 job: codeql / Analyze (python) 41m of p50 47m / max 60m (normal)"
+          and one_job_pulse([live], 50000 + 2460, ()) == "CI waits on 1 job: codeql / Analyze (python) 41m, no baseline")
+    t_h = Train("o/r", Path("."), None, "", (), 1, sleep=lambda s: None, log=lambda ln: None, polls=1,
+                run=lambda argv, cwd=ROOT, stdin=None: (0, "\n".join(["a" * 40, "b" * 40, "a" * 40] + [c * 40 for c in "cdefg"])))
+    t_h._check_runs = lambda h: [{"name": "x", "sha": h}]
+    got = [r["sha"][0] for r in t_h.proof_history()]
+    t_h.run = lambda argv, cwd=ROOT, stdin=None: (1, "HTTP 502")
+    check("3b: proof_history reads the check runs of the last six distinct proof heads, [] on a failed listing",
+          got == list("abcdef") and t_h.proof_history() == [])
     check("null control: two unfinished jobs print no such line, and none unfinished neither",
           one_job_pulse(hist + [live, jr("tests", "queued", 50000)], 51000) is None
           and one_job_pulse(hist, 51000) is None)
@@ -7316,16 +7398,35 @@ def _self_test() -> int:
     check("after a merge the train runs postmerge.py once, for the merged pull request and its state dir",
           rc == 1 and not pm(calls) and (lambda r: r[0] == 0 and len(pm(r[2])) == 1
                                          and pm(r[2])[0][3:5] == ["7", "--repo"])(go({})))
+    _DETACHED.clear()
+    rc, lines, calls = go({})
+    q = os.environ.get("HPO_STATE_DIR") or str(Path.home() / ".local/state/hpo")
+    check("1 defer: the merge spools its bookkeeping under Q ($HPO_STATE_DIR, never the train's state dir), "
+          "logs SPOOLED and starts the drain detached -- no postmerge step runs on the merge path",
+          rc == 0 and [a[3:] for a in pm(calls)] == [["7", "--repo", "o/r", "--queue-state", q, "--defer"]]
+          and "#7 postmerge SPOOLED" in lines
+          and _DETACHED == [([sys.executable, "-I", tool("postmerge"), "drain", "--queue-state", q],
+                             str(Path(q) / "postmerge.drain.log"))])
+
+    pm_seen: list = []  # the wrapper answers postmerge itself, so the fake's call list never holds it
+
     def owed_pm(base_run):
         def run(argv, cwd=ROOT, stdin=None):
             if any("postmerge.py" in a for a in argv):
+                pm_seen.append(list(argv))
+                if "--defer" in argv:
+                    return 2, "postmerge #7 NOT SPOOLED: [Errno 28] No space left on device"
                 return 1, "OWED record: the #201 comment was refused\nset-stage owed R10-X " + "e" * 40
             return base_run(argv, cwd=cwd, stdin=stdin)
         return run
+    _DETACHED.clear()
     rc, lines, calls = go({}, wrap=owed_pm)
-    check("an owed post-merge step is logged and never undoes the merge: rc 0, the OWED line in the log, "
-          "the merge made", rc == 0 and merged(calls) and any(ln.startswith("#7 OWED record:") for ln in lines)
-          and any(ln.startswith("#7 set-stage owed R10-X ") for ln in lines))
+    check("1 defer null control: a spool refusal runs postmerge synchronously; an owed post-merge step is logged "
+          "and never undoes the merge: rc 0, the OWED line in the log, the merge made, no drain started",
+          rc == 0 and merged(calls) and any(ln.startswith("#7 OWED record:") for ln in lines)
+          and any(ln.startswith("#7 set-stage owed R10-X ") for ln in lines)
+          and any(ln.startswith("#7 postmerge spool refused (rc=2") for ln in lines)
+          and [a[-1] for a in pm_seen] == ["--defer", q] and not _DETACHED)
     # train-b5, #2290: eight silent refusals. Each is now logged in GitHub's
     # words, the stop names the last, and a base-moved refusal is recovered.
     REF = (1, "X Pull request tvofi/r#7 is not mergeable: the merge commit cannot be cleanly created.")
@@ -7509,6 +7610,8 @@ def _self_test() -> int:
           and commits[0] < creates[0] < merges[0] < deletes[0] < done[0]
           and "TRAIN HOLD refs/heads/train-hold" in " ".join(lines)
           and "TRAIN HOLD released" in lines)
+    check("3b: TRAIN HOLD is logged at the hold's creation only: every later refresh is silent",
+          len(commits) >= 2 and sum(ln.startswith("TRAIN HOLD refs/heads/train-hold ") for ln in lines) == 1)
     w = {"hold_sha": "f" * 40,
          "runs": [{"name": "fast", "status": "completed", "conclusion": "failure", "started_at": "1"}]}
     rc, lines, calls = go(w)
@@ -11704,6 +11807,13 @@ def _batch_self_test(check) -> None:
           "before the batch entry's merge, and its turn posts nothing (`already, at this head`)",
           w["rc"] == 0 and sorted(w["merged"]) == [1, 2] and pre is not None and m1 is not None and pre < m1
           and any(x.startswith("#2 approved (already, at this head") for x in ln))
+    w = go({1: {"a.txt": "A\n"}, 2: {"b.txt": "B\n"}, 3: {".github/workflows/t.yml": "x\n"}}, base="main",
+           setup=lambda w: w.update(strict="false", on_log=lambda ln: ln.startswith("#3 pre-approved at batch start")
+                                    and w.setdefault("pushed_at_pre", len(w["pushed"]))))
+    pre = [x for x in w["lines"] if x.startswith("#3 pre-approved at batch start")]
+    check("3a: the batch's serial pre-approval runs after the proof push (beside the proof's jobs), once, "
+          "and the batch still lands",
+          w["rc"] == 0 and sorted(w["merged"]) == [1, 2, 3] and w.get("pushed_at_pre") == 1 and len(pre) == 1)
     w = go(two, base="main", skip_bad=True, clock=ticking(),
            setup=lambda w: (gated(["red", "green"])(w), w.update(on_log=lambda ln: ln.startswith("SKIP #2")
                                                                   and w["heads"].update({2: "f" * 40}))))

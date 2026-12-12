@@ -17,6 +17,14 @@ name: Dependency graph
 #   (pip, npm, actions); red when the graph and the tree differ. The alerts
 #   arm is a seat's (`depgraph.py check --repo`): GITHUB_TOKEN cannot read
 #   Dependabot alerts.
+# * the daily run submits too, after check has read the graph (r11-hotfix-
+#   depgraph-stale). A push event is delivered once: merge 084d325e
+#   (2026-12-07 19:12Z), the only lock-touching push of that week, started no
+#   run of this file while every other push workflow at it ended
+#   startup_failure, so the graph kept the 2026-11-30 snapshot and check was
+#   red from 12-08 on. Submitting daily bounds a lost push to one red check,
+#   repaired in the same run; check runs first so it still measures what the
+#   last submission left.
 #
 # A push by GITHUB_TOKEN triggers no workflow, but every merge to main is
 # pushed by an account or an App (dependabot-automerge.yml arms auto-merge
@@ -41,27 +49,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  submit:
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Submit the pip locks' snapshot
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          python3 -I tools/pr/depgraph.py snapshot --sha "$GITHUB_SHA" --ref "$GITHUB_REF" \
-            --job-id "$GITHUB_RUN_ID" > "$RUNNER_TEMP/snapshot.json"
-          gh api -X POST "repos/${GITHUB_REPOSITORY}/dependency-graph/snapshots" \
-            --input "$RUNNER_TEMP/snapshot.json"
-
   check:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
@@ -80,3 +67,25 @@ jobs:
           set -euo pipefail
           gh api "repos/${GITHUB_REPOSITORY}/dependency-graph/sbom" > "$RUNNER_TEMP/sbom.json"
           python3 -I tools/pr/depgraph.py check --sbom "$RUNNER_TEMP/sbom.json"
+
+  submit:
+    needs: check
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Submit the pip locks' snapshot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 -I tools/pr/depgraph.py snapshot --sha "$GITHUB_SHA" --ref "$GITHUB_REF" \
+            --job-id "$GITHUB_RUN_ID" > "$RUNNER_TEMP/snapshot.json"
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/dependency-graph/snapshots" \
+            --input "$RUNNER_TEMP/snapshot.json"

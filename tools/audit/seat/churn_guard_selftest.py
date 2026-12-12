@@ -291,6 +291,92 @@ def cases(cg) -> "dict[str, bool]":
     res.update(self_test_reader(cg))
     res.update(self_test_ci_priority())
     res.update(self_test_replay(cg))
+    res.update(self_test_backoff(cg))
+    return res
+
+
+def self_test_backoff(cg) -> "dict[str, bool]":
+    """A rate-limit refusal (R11-CI-RATE-BUDGET-P2): the reset read once, no read before it, the next
+    pass held with zero calls; any other failure is today's UNREADABLE line; a pass at the reset reads."""
+    res = {}
+    NOT_BEFORE = "not_before"  # the memory's key, literal: the persisted format a renamed constant must not move
+    utc = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))  # noqa: E731
+    primary = "{\"message\":\"API rate limit exceeded for user ID 1.\"}\ngh: API rate limit exceeded for user ID 1. (HTTP 403)\n"
+    refusals = {"a primary-limit 403": (primary, 900), "a 429": ("gh: HTTP 429\n", 900),
+                "a secondary-limit 403": ("gh: You have exceeded a secondary rate limit. (HTTP 403)\n", 60)}
+    others = {"a permission 403": "gh: Resource not accessible by integration (HTTP 403)\n",
+              "a 404": "gh: Not Found (HTTP 404)\n", "a 502": "gh: HTTP 502\n",
+              "a transport error": 'Get "https://api.github.com/x": net/http: timeout\n', "no output": ""}
+
+    def fake(answer, rc=1):
+        calls, reset = [], int(time.time()) + 900
+
+        def run(argv, cwd=None):
+            calls.append(argv)
+            if argv == ["gh", "api", "rate_limit"]:
+                return 0, json.dumps({"resources": {"core": {"limit": 5000, "remaining": 0, "reset": reset}}})
+            return rc, answer
+        return run, calls
+
+    def scan(run, mem_path, now=NOW):
+        lines = []
+        rc = cg.scan("o/r", "/no/checkout", str(mem_path), "origin/main", now, run,
+                     lambda: (lambda: [], lambda r: None), lines.append)
+        return rc, lines
+    with tempfile.TemporaryDirectory() as d:
+        for name, (text, wait) in refusals.items():
+            mem = Path(d) / f"m-{len(res)}.json"
+            mem.write_text(json.dumps({"checks": {"x": []}, "prs": {"7": {"ep": 1, "flagged": False}}}))
+            run, calls = fake(text)
+            rc, lines = scan(run, mem)
+            kept = json.loads(mem.read_text())
+            until = kept.get(NOT_BEFORE, 0)
+            res[f"backoff: {name} on the open pull requests is one UNREADABLE line naming the reset, rc 2"] = (
+                rc == 2 and len(lines) == 1
+                and lines[0] == f"churn: UNREADABLE open pull requests: rate limited, no read before {utc(until)}")
+            res[f"backoff: {name} reads rate_limit at most once and nothing after it"] = (
+                calls[:1] != [] and calls[0][:2] == ["gh", "api"] and "/pulls?" in calls[0][2]
+                and calls[1:] in ([], [["gh", "api", "rate_limit"]]))
+            res[f"backoff: {name} persists not-before = now + {wait} s, the memory otherwise kept"] = (
+                wait - 2 <= until - NOW <= wait + 1 and {k: v for k, v in kept.items() if k != NOT_BEFORE}
+                == {"checks": {"x": []}, "prs": {"7": {"ep": 1, "flagged": False}}})
+            run2, calls2 = fake(text)
+            rc2, lines2 = scan(run2, mem, NOW + wait - 5)
+            res[f"backoff: after {name}, a pass before the reset is one held line and zero calls"] = (
+                rc2 == 2 and calls2 == [] and lines2 == [f"churn: UNREADABLE held: rate limited, no read before {utc(until)}"]
+                and json.loads(mem.read_text()) == kept)
+        for name, text in others.items():
+            mem = Path(d) / f"o-{len(res)}.json"
+            run, calls = fake(text)
+            rc, lines = scan(run, mem)
+            res[f"backoff null: {name} is today's UNREADABLE line, no rate_limit read, no memory"] = (
+                rc == 2 and len(lines) == 1 and lines[0].startswith("churn: UNREADABLE open pull requests: rc=1 ")
+                and "rate limited" not in lines[0] and len(calls) == 1 and not mem.exists())
+        body = json.dumps([{"title": "gh: API rate limit exceeded for user ID 1. (HTTP 403)"}])
+        run, calls = fake(body, rc=0)
+        res["backoff null: a page read with rc 0 whose body quotes a rate-limit status line is read, not refused"] = (
+            cg.gh_pages(run, "p?", "w") == json.loads(body) and len(calls) == 1)
+        run, calls = fake(primary)
+        try:
+            cg.check_reds("o/r", sha(1), {}, run)
+            got = None
+        except cg.Unreadable as e:  # an Unreadable that is no RateLimited fails the case, never crashes it
+            got = (str(e), 899 <= getattr(e, "wait_s", -1) <= 900)
+        res["backoff: a refused check-runs read raises RateLimited naming it, rate_limit read once"] = (
+            got == (f"check-runs {sha(1)[:12]}: rate limited", True) and len(calls) == 2)
+        real, seen = cg.read_world, []
+        cg.read_world = lambda *a: (seen.append(a), {"reds": REDS, "prs": [mk(n=7, verdicts=blocks(3))]})[1]
+        try:
+            for when, name in ((NOW + 100, "exactly at the reset"), (NOW + 101, "past the reset")):
+                mem = Path(d) / f"r-{len(res)}.json"
+                mem.write_text(json.dumps({NOT_BEFORE: NOW + 100}))
+                rc, lines = scan(lambda *a, **k: (1, ""), mem, when)
+                res[f"backoff: a pass {name} reads, levels and clears not-before"] = (
+                    rc == 0 and len(seen) == 1 and (lines or [""])[0].startswith("LEVEL CHURN #7 ")
+                    and NOT_BEFORE not in json.loads(mem.read_text()))
+                seen.clear()
+        finally:
+            cg.read_world = real
     return res
 
 
@@ -681,6 +767,18 @@ MUTANTS = {
                "action: an add that fails owes front-owed add-rc<k> and is tried again next pass (n8)"),
     "tried_pair": ("        if pair in tried:\n            return tails\n", "",
                    "action: a second pass at the same (n, head40) adds nothing"),
+    "rate_classify": ("        raise RateLimited(what, wait)\n", "        pass\n",
+                      "backoff: a primary-limit 403 on the open pull requests is one UNREADABLE line naming the reset, rc 2"),
+    "rate_reset_arith": ("until = now + e.wait_s", "until = now",
+                         "backoff: after a primary-limit 403, a pass before the reset is one held line and zero calls"),
+    "rate_held": ("    if now < held:", "    if False:",
+                  "backoff: after a 429, a pass before the reset is one held line and zero calls"),
+    "rate_held_boundary": ("    if now < held:", "    if now <= held:",
+                           "backoff: a pass exactly at the reset reads, levels and clears not-before"),
+    "rate_cleared": ("held = mem.pop(NOT_BEFORE, now)", "held = mem.get(NOT_BEFORE, now)",
+                     "backoff: a pass past the reset reads, levels and clears not-before"),
+    "rate_persisted": ("        save(memory, dict(mem, **{NOT_BEFORE: until}))\n", "",
+                       "backoff: after a secondary-limit 403, a pass before the reset is one held line and zero calls"),
 }
 
 

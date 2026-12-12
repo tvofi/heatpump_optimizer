@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:classify_space_steps GUARD_OFF 6db9f7d9",
+  "old": "    if n_steps == 0:",
+  "reason": "Probe result (design step P): with the `n_steps == 0` return disabled, the classifier computes the cut and `idle_codes(0, ...)` and loops `range(0)`, returning the same empty list. Measured: the check `classify_space_steps(empty arrays, n_steps=0) == []` (tests/guard_pins.py, 6db9f7d9) passes on the mutant, so no input separates them; the guard only skips work. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}

@@ -8,6 +8,10 @@
   over its `ledger.max_units` of `text_ledger.py` units, a D6 document or a
   D5 comment carrier (a suffix `text_ledger.D5_SUFFIXES` reads) neither
   measured nor named `static`, and a ledger dimension drawing no `classify`.
+  The cap is the default run's, read at the round's baseline: `--self-test`
+  reads each cap as its dimension's largest seat plus one and pins the cap at
+  its boundary, so headroom two merges spend never reddens a pull request
+  (`dev/audit/rca/instrument-selftest-main-red.md`).
   `--round N` adds decision 0018's start evaluation: an accepted card holds
   the start only if its `gates_finders` is true; one that gates no finder and
   is unmerged prints `PARALLEL <card>`. `--round N --open-cards` prints P3's

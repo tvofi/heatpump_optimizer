@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._max_pump_rise CMP_BOUND 9f0fd699",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if capacity <= 1e-6:",
+  "reason": "CMP_BOUND (`if capacity < 1e-6:`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator 9f0fd699 a 1e-6 kWh/K tank has no rise' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

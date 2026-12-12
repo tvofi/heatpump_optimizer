@@ -18,6 +18,10 @@ The spans here:
 - R11-OUTSIDE-START-APPROACH (#3907): a run's first steps draw what the
   pump draws (``approach``, ``runs.received``, ``draw_range``).
 
+- R11-D12-CAUSE-LANGUAGE-POLICY (#3798): each failure class's translation key
+  and placeholder values, through ``price_model``, ``comfort_band`` and
+  ``solve_gate`` (with the store's and the pump arbiter's repairs).
+
 The span 'R11 seam actuation writes' (#3897) drives each write rail the step
 tick added, at its own branch, through ``pump_arbiter`` and ``freq_control``.
 """
@@ -560,8 +564,8 @@ R.check(
 # stopped compressor left the tank flat, and R1 read the release as part of a
 # run an idle step continued. Design: design/R11-OUTSIDE-DHW-SHORT-CHARGE
 # 4e70edba68. R1 cuts a hot-water run at its entry from a stop (after an idle
-# step, or step 0 of a stopped plan); its exit side and R2 read today's run.
-# Every number is invented.
+# step, or step 0 of a stopped plan) and, since carry 0af54cf3 (design note d6),
+# at its exit into an idle step; R2 reads today's run. Every number is invented.
 def _sc_leg(space_kw, dhw_kw, step, first="dhw", before=_ds_legs.IDLE, stopped=False):
     rule = _ds_legs.LegRule(first, None, 0.0, 10.0, before, stopped)
     return " ".join(f"{d}:{m:g}" for d, m in _ds_legs.plan_legs(space_kw, dhw_kw, 0.5, rule)[step])
@@ -571,16 +575,43 @@ _sc_cases = {
     "after an idle step": _sc_leg([0, 0, 0, 1], [0, 1.5, 0, 0.5], 3),
     "control, no hot water before": _sc_leg([0, 0, 0, 1], [0, 0, 0, 0.5], 3),
     "null, a continuing charge": _sc_leg([0, 0, 0, 1], [0, 1.5, 1.5, 0.5], 3),
-    "space first, idle after": _sc_leg([0, 1, 0, 0], [0, 0.5, 0, 0], 1, first="space"),
 }
 R.check(
     "#3805 (Bankaifan): a split step's hot-water leg entered from an idle step is served dhw_min (10), not the "
     "5 min an idle step's mode time made of it; null control, a leg continuing a charge keeps 5; control, no "
-    "earlier hot water lengthens it either way; a hot-water share after heating in its own step, an idle step "
-    "right of it, keeps today's 5 (the exit side is not cut)",
+    "earlier hot water lengthens it either way",
     _sc_cases == {"after an idle step": "dhw:10 space:5", "control, no hot water before": "dhw:10 space:5",
-                  "null, a continuing charge": "dhw:5 space:10", "space first, idle after": "space:10 dhw:5"},
+                  "null, a continuing charge": "dhw:5 space:10"},
     str(_sc_cases),
+)
+# Carry 0af54cf3 (design note d6): a hot-water share entered from running heating and
+# followed by an idle step is a charge the stop ends. Bankaifan's recording (#3529,
+# comment 7556716141, 2026-12-05 to 07) holds four charges entered from running
+# heating; the supply passed the tank 1.5, 7 and 14.5 min after the entry, and the fourth,
+# 3 min long, never passed it (dev/audit/harnesses/dhw_short_charge.py series). So R1
+# cuts the run at its exit into an idle step too.
+_sc_exit = {
+    "space first, idle after": _sc_leg([0, 1, 0, 0], [0, 0.5, 0, 0], 1, first="space"),
+    "space first, idle then hot water": _sc_leg([0, 1, 0, 0], [0, 0.5, 0, 1], 1, first="space"),
+    "step 0 from running heating, idle after": _sc_leg([1, 0, 0, 0], [0.5, 0, 0, 0], 0, first="space",
+                                                       before=_ds_legs.SPACE),
+    "control, heating after": _sc_leg([0, 1, 1, 0], [0, 0.5, 0, 0], 1, first="space"),
+    "control, the plan's end": _sc_leg([0, 0, 0, 1], [0, 0, 0, 0.5], 3, first="space"),
+    "null, a continuing charge": _sc_leg([0, 1, 0, 0], [0, 0.5, 1, 0], 1, first="space"),
+    "unchanged, hot water first": _sc_leg([1, 1, 0, 0], [0, 0.5, 0, 0], 1),
+}
+R.check(
+    "carry 0af54cf3 (Bankaifan's recording): a hot-water share after heating in its own step, an idle step "
+    "right of it, is served dhw_min (10), not the 5 min the idle step's mode time made of it, also with hot "
+    "water again after the stop and at step 0 from running heating; controls, heating after it, or the plan's "
+    "end with nothing known right of it, lengthen it by the 5 min it lacks either way; null control, a charge continuing into the next step keeps 5; hot water first after heating (its "
+    "exit is the step's own heating leg) keeps today's 10 at both",
+    _sc_exit == {"space first, idle after": "space:5 dhw:10", "space first, idle then hot water": "space:5 dhw:10",
+                 "step 0 from running heating, idle after": "space:5 dhw:10",
+                 "control, heating after": "space:5 dhw:10", "control, the plan's end": "space:5 dhw:10",
+                 "null, a continuing charge": "space:10 dhw:5",
+                 "unchanged, hot water first": "dhw:10 space:5"},
+    str(_sc_exit),
 )
 # R2 reads the whole heating run, not one cut at its entry: a space-first leg after an idle step
 # continues the heating run before it (15 + 15 + 9 min), so N = 10 keeps it between hot water.
@@ -2836,7 +2867,7 @@ for _sa_name, _sa_p, _sa_kw in _SA_ROWS:
         f"plan ({_sa_name})",
         _sa_ra is not None and _sa_s1.published is not None and _sa_s0.published is not None
         and np.allclose(_sa_s1.published, _sa_walked(_sa_s1, _sa_ra, _sa_pm))
-        and not np.allclose(_sa_s1.published, _sa_walked(_sa_s1, None, _sa_pm))
+        and (not np.any(_sa_s1.space) or not np.allclose(_sa_s1.published, _sa_walked(_sa_s1, None, _sa_pm)))
         and np.allclose(_sa_s0.published, _sa_walked(_sa_s0, None, _sa_pm))
         and float(np.max(_sa_s1.published)) <= _sa_pm + 1e-9
         and (all(_sa_s1.arms + _sa_s0.arms) if _sa_kw.get("branch") else not any(_sa_s1.arms + _sa_s0.arms))
@@ -2844,6 +2875,14 @@ for _sa_name, _sa_p, _sa_kw in _SA_ROWS:
         f"published {None if _sa_s1.published is None else np.round(_sa_s1.published[:8], 3)} shipped "
         f"{np.round(_sa_s1.space[:8], 3)} arms {_sa_s1.arms}",
     )
+# The all-off arm ships only on the combi store's row, where it scores lower than every descended
+# arm: its lower bound is then the shipped plan, so the approach moves no draw (D0-s3-02, D12).
+_sa_off_rows = sorted(name for name, (*_, s1, s0) in _sa_plants.items() if not np.any(s1.space))
+R.check(
+    "the all-off plan ships on the combi store's row alone, at its lower bound, and every other row draws (D0-s3-02)",
+    _sa_off_rows == ["combi hot-water store"],
+    f"{_sa_off_rows}",
+)
 
 # Unengaged (no start price, levels unclamped) the multi-start descends on the
 # true objective and its batch twin, both on the received draw: the batch is the
@@ -3256,6 +3295,89 @@ R.check(
     f"{len(_ret_previous.quarter_days_seen)} window {_RET_WINDOW}",
 )
 
+R.section("firewood's estimated cost against the planned saving (R11-OWNER-WOOD-COST-SAVING)")
+# Owner ruling 2026-12-02: the planned saving subtracts each heat source's
+# planned fuel (``optimizer._planned_fuel_sek``); wood's is its price per kWh
+# times the free-heat series the kernel saw. The objective never weighs it, so
+# the plan is the unpriced one; without a price, or without a fire forecast,
+# the saving is the base's bit for bit. Both solve paths: space-only and the
+# hot-water joint solve.
+import dataclasses as _wc_dc  # noqa: E402
+
+from profiles import DT as _WC_DT, house as _wc_house, prices as _wc_prices  # noqa: E402
+from profiles import solve_inputs as _wc_inputs, weather as _wc_weather  # noqa: E402
+
+_WcState, _WC_WOOD = _dsp_om.ThermalState, _dsp_om.WOOD_SOURCE
+
+_WC_START = datetime(2026, 1, 15)
+_WC_HOURS = 6
+
+
+def _wc_solve(dhw: bool, price: float | None, fire: bool = True):
+    """One six-hour solve with a two-hour fading burn (``fire``), wood priced
+    at ``price`` per kWh or unpriced; (result, the burn's kWh)."""
+    cfg = _wc_house(two_zone=False, dhw=dhw)
+    params = _dsp_om.ThermalParameters.from_config(cfg)
+    params.dhw_enabled = dhw
+    opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(params), _dsp_om.OptimizationConfig(
+        horizon_hours=_WC_HOURS, time_step_minutes=15, target_temp=cfg["target_temperature"],
+        min_temp=cfg["min_temperature"], max_temp=cfg["max_temperature"]))
+    n = int(_WC_HOURS / _WC_DT)
+    outdoor, wind, rain, solar = (np.asarray(a, dtype=float)[:n] for a in _wc_weather("winter_cold", _WC_START))
+    burn = int(2.0 / _WC_DT)
+    ext = np.array([8.0 * (1.0 - i / burn) if i < burn else 0.0 for i in range(n)]) if fire else None
+    state = _WcState(
+        room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(outdoor[0]),
+        upper_floor_temperature=21.0, lower_floor_temperature=21.0, dhw_temperature=50.0,
+        dhw_hours_since_legionella=20.0, buffer_tank_temperature=40.0)
+    inputs = _wc_inputs(
+        initial_state=state, prices=np.asarray(_wc_prices("winter_typical", _WC_START), dtype=float)[:n],
+        outdoor_temps=outdoor, wind_speeds=wind, precipitation=rain, solar_radiation=solar,
+        start_time=_WC_START, external_heat_kw=ext)
+    if price is not None:
+        inputs = _wc_dc.replace(inputs, forecast=_wc_dc.replace(inputs.forecast, fuel_sek_per_kwh={_WC_WOOD: price}))
+    return opt.optimize(inputs=inputs), (float(np.sum(ext)) * _WC_DT if fire else 0.0)
+
+
+_wc_h = SimpleNamespace(external_heat_kw=np.full(4, 2.0), dt=0.25)
+_wc_planned = tuple(_dsp_om._planned_fuel_sek(SimpleNamespace(**vars(_wc_h), fuel_sek_per_kwh=costs))
+                    for costs in (None, {_WC_WOOD: None}, {"gas": 1.0}, {_WC_WOOD: 0.5}))
+R.check(
+    "planned fuel lists only a priced, registered supplier: no price, a None price or an unregistered source plan none",
+    _wc_planned == ({}, {}, {}, {_WC_WOOD: 0.5 * 8.0 * 0.25}),
+    repr(_wc_planned),
+)
+
+for _wc_dhw in (False, True):
+    _wc_path = "hot-water joint solve" if _wc_dhw else "space-only solve"
+    (_wc_base, _wc_kwh), (_wc_p1, _), (_wc_p2, _) = (_wc_solve(_wc_dhw, p) for p in (None, 0.5, 1.0))
+    _wc_drop1 = _wc_base.predicted_savings - _wc_p1.predicted_savings
+    _wc_drop2 = _wc_base.predicted_savings - _wc_p2.predicted_savings
+    R.check(
+        f"{_wc_path}: a priced fire lowers the planned saving by price x the burn's kWh, "
+        "and doubling the price doubles the drop",
+        _wc_kwh > 0 and abs(_wc_drop1 - 0.5 * _wc_kwh) < 1e-9 and abs(_wc_drop2 - 2.0 * _wc_drop1) < 1e-9
+        and _wc_p1.fuel_cost == {_WC_WOOD: 0.5 * _wc_kwh},
+        f"kWh {_wc_kwh} drops {_wc_drop1} {_wc_drop2} fuel {_wc_p1.fuel_cost}",
+    )
+    R.check(
+        f"{_wc_path}: the firewood price moves no plan: schedules and objective equal the unpriced solve's",
+        _wc_p2.power_schedule == _wc_base.power_schedule
+        and _wc_p2.dhw_power_schedule == _wc_base.dhw_power_schedule
+        and _wc_p2.objective_value == _wc_base.objective_value
+        and _wc_p2.predicted_cost == _wc_base.predicted_cost,
+        f"{_wc_p2.objective_value} vs {_wc_base.objective_value}",
+    )
+    (_wc_cold, _), (_wc_cold_priced, _) = (_wc_solve(_wc_dhw, p, fire=False) for p in (None, 0.5))
+    R.check(
+        f"{_wc_path}: no price, or a price with no fire forecast, keeps the saving bit for bit",
+        _wc_base.fuel_cost == {} and _wc_cold.fuel_cost == {}
+        and _wc_cold_priced.fuel_cost == {_WC_WOOD: 0.0}
+        and _wc_cold_priced.predicted_savings == _wc_cold.predicted_savings,
+        f"{_wc_cold_priced.predicted_savings!r} vs {_wc_cold.predicted_savings!r}",
+    )
+
+
 R.section("The descent's capacity threshold (R11-HOTFIX-SOLVE-COST)")
 # A descent (optimizer._descent_pair) prices the capacity threshold as a
 # softplus DESCENT_HINGE_KW wide (tariff.threshold_excess); the objective a
@@ -3477,7 +3599,7 @@ R.check(
     "the branched solve scores the operand and the unpriced arm exactly as each runs alone, "
     "descends once from the first call's starts, one descent and its result per single-arm stage call, "
     "and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)",
-    _sco_scored == [_sco_of["operand"], _sco_of["unpriced"]]
+    _sco_scored[:2] == [_sco_of["operand"], _sco_of["unpriced"]] and len(_sco_scored) == 3  # then the all-off arm
     and sum(n > 2 for n, *_ in _sco_calls) == 1
     and all(plans == (2 if arm == "both" else 1) and res for _, arm, plans, res in _sco_calls)
     and {arm for _, arm, *_ in _sco_calls} == {"both", "operand", "unpriced"}
@@ -3503,7 +3625,10 @@ def _sco_lo_through(arm, first):
     _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
     _sco_lo_opt._combi_dhw_fraction = f"fraction {arm}"
     kept = getattr(_sco_om, "_arm_state", lambda o: (o._space_avail, o._dhw_requirement))(_sco_lo_opt)
-    return SimpleNamespace(objective_value={"both": 3.0, "operand": 1.0, "unpriced": 2.0}[arm], arm=arm, kept=kept)
+    return SimpleNamespace(objective_value=_sco_lo_scores[arm], arm=arm, kept=kept, dhw_shortfall_k=0.0)
+
+
+_sco_lo_scores = {"off": 4.0, "both": 3.0, "operand": 1.0, "unpriced": 2.0}
 
 
 _sco_lo = getattr(_sco_om, "_lowest_arm", None)
@@ -3519,12 +3644,28 @@ R.check(
     "fraction, the lowest ships with its own, and an unbranched solve runs the both arm alone "
     "(R11-SEAM-solver-coopt, R11-SEAM-combi-split)",
     _sco_lo is not None
-    and [a for a, *_ in _sco_lo_entries] == ["both", "operand", "unpriced"]
+    and [a for a, *_ in _sco_lo_entries] == ["off", "both", "operand", "unpriced"]
     and all(entry[1:] == ("entry avail", "entry requirement", "entry fraction") for entry in _sco_lo_entries)
     and _sco_lo_branched.arm == "operand"
     and _sco_lo_state == ("avail operand", "requirement operand", "fraction operand")
-    and [a for a, *_ in _sco_lo_seen] == ["both"] and _sco_lo_plain.arm == "both",
+    and [a for a, *_ in _sco_lo_seen] == ["off", "both"] and _sco_lo_plain.arm == "both",
     f"{_sco_lo_entries} {_sco_lo_state} {_sco_lo_seen}",
+)
+# The all-off arm (D0-s3-02) runs first, outside the both arm's ``first`` cache,
+# and ships only where it scores lower than every descended arm by the 1e-9 tie
+# margin: on a tie the descended plan ships, with its own state restored.
+_sco_lo_off = []
+for _sco_lo_scores["off"] in (0.5, 1.0, 1.0 - 2e-9):
+    _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = "entry avail", "entry requirement"
+    _sco_lo_seen.clear()
+    _sco_lo_off.append((_sco_lo(_sco_lo_opt, _sco_lo_through, True).arm, _sco_lo_opt._space_avail,
+                        _sco_lo(_sco_lo_opt, _sco_lo_through, False).arm))
+_sco_lo_scores["off"] = 4.0
+R.check(
+    "the all-off arm ships, with its own state, only where it scores lower than every descended arm by more "
+    "than the 1e-9 tie margin; a tie ships the descended plan (D0-s3-02)",
+    _sco_lo_off == [("off", "avail off", "off"), ("operand", "avail operand", "off"), ("off", "avail off", "off")],
+    f"{_sco_lo_off}",
 )
 # The same on a combi store's solve. The flux exchange inside ``_co_optimize``
 # sets the fraction, so each arm leaves its own; the published fraction and the
@@ -3690,6 +3831,40 @@ R.check(
     _sco_box == {"both": [[0.0, 2.5, 0.75], [0.0, 2.0, 0.5]], "operand": [[0.0, 2.5, 0.75]],
                  "unpriced": [[0.0, 2.0, 0.5]]},
     f"{_sco_box}",
+)
+
+R.section("R11-D17-lower-setpoint-max: the published lower-zone set-point stays at or below max_temperature")
+# The published lower-zone set-point was min_temp + p_norm * (span + 1.0), so
+# a full-power step published it 1.0 K above max_temperature. Cells: zones
+# {one, two} x lower emitter {floor, radiators} (radiator_power_fraction 0
+# and 1) x max_temperature {default, raised}, power swept below, across and
+# past the band. Null arms: one zone publishes no zone set-points; the upper
+# spans [min_temp, max_temp].
+_zs_bad = []
+for _zs_two in (False, True):
+    for _zs_frac in (0.0, 1.0):
+        for _zs_max in (_dsp_om.OptimizationConfig().max_temp, _dsp_om.OptimizationConfig().max_temp + 2.0):
+            _zs_cfg = _dsp_om.OptimizationConfig(max_temp=_zs_max)
+            _zs_up, _zs_lo = _dsp_om.HeatPumpOptimizer(
+                _dsp_om.ThermalModel(_dsp_om.ThermalParameters(
+                    min_electrical_power=1.0, max_electrical_power=6.0,
+                    two_zone_enabled=_zs_two, radiator_power_fraction=_zs_frac,
+                )),
+                _zs_cfg,
+            )._zone_setpoints(np.linspace(0.0, 7.0, 15))
+            _zs_ok = (
+                (_zs_up, _zs_lo) == ([], []) if not _zs_two else
+                max(_zs_lo) == _zs_max
+                and min(_zs_lo) == _zs_cfg.min_temp
+                and (_zs_up[0], _zs_up[-1]) == (_zs_cfg.min_temp, _zs_max)
+            )
+            if not _zs_ok:
+                _zs_bad.append((_zs_two, _zs_frac, _zs_max, _zs_up, _zs_lo))
+R.check(
+    "R11-D17-lower-setpoint-max: the published lower-zone set-point never "
+    "exceeds max_temperature and reaches it at full power; one zone publishes none",
+    not _zs_bad,
+    f"{_zs_bad}",
 )
 
 R.section("D14-s3-02: the solve an unload cancels, and the forecast both solve builds hand the solve")
@@ -3903,5 +4078,2212 @@ R.check(
     and {v for k, v in _mb_ceil.items() if k[1] == 531.0} == {70.0, 45.0},
     f"{_mb_ceil}",
 )
+
+
+R.section("R11-OUTSIDE-RUNS-RESIDUE: the commit stage re-solves only what can move, and revalues nothing")
+# ``_resolved_runs`` driven directly on a three-step box with a quadratic
+# objective, the batch twin counting the points it values (row 0 of each
+# batch is the point itself, ``_fd_rows``). A candidate whose runs box fixes
+# every level (a fixed-speed install: floor and ceiling one level) has nothing
+# to re-solve; the winner's polish starts where its run stopped, a point that
+# run already valued.
+_orr_target = np.array([2.5, 0.0, 4.0])
+
+
+def _orr_scope(valued):
+    def objective(x, *_a):
+        return float(np.sum((np.asarray(x, float) - _orr_target) ** 2))
+
+    def batch(rows, *_a):
+        rows = np.asarray(rows, float)
+        valued.append(rows[0].tobytes())
+        return np.sum((rows - _orr_target) ** 2, axis=1)
+
+    return [(0.0, 5.0)] * 3, objective, batch, None
+
+
+def _orr_resolve(p_min, p_max, plans):
+    params = _dsp_om.ThermalParameters()
+    params.min_electrical_power, params.max_electrical_power = p_min, p_max
+    opt = _DspOpt(_dsp_om.ThermalModel(params), _DspCfg(clamp_planned_levels=True, cycling_cost=0.3))
+    valued, runs_on = [], []
+    real_run = _dsp_om._lbfgsb_run
+
+    def run(*args, **kwargs):
+        runs_on.append([tuple(b) for b in args[3]])
+        return real_run(*args, **kwargs)
+
+    _dsp_om._lbfgsb_run = run
+    try:
+        out = _dsp_om._resolved_runs(opt, None, 300, [(np.array(x, float), _orr_scope(valued)) for x in plans])
+    finally:
+        _dsp_om._lbfgsb_run = real_run
+    return out, valued, runs_on
+
+
+_orr_fixed, _orr_fixed_valued, _orr_fixed_runs = _orr_resolve(5.0, 5.0, [[5.0, 0.0, 5.0], [0.0, 0.0, 5.0]])
+R.check(
+    "a candidate whose runs box fixes every level is not re-solved: on a fixed-speed "
+    "install's two candidates no L-BFGS-B run starts and the stage has nothing to add (None)",
+    _orr_fixed is None and not _orr_fixed_runs and not _orr_fixed_valued,
+    f"result {_orr_fixed}, runs {_orr_fixed_runs}, points valued {len(_orr_fixed_valued)}",
+)
+_orr_mixed, _orr_mixed_valued, _orr_mixed_runs = _orr_resolve(1.0, 5.0, [[2.0, 0.0, 3.0], [1.0, 0.0, 0.0]])
+_orr_repeats = len(_orr_mixed_valued) - len(set(_orr_mixed_valued))
+R.check(
+    "a modulating install's candidates are each re-solved once, inside their own runs box, "
+    "and the winner's polish values no point its run already valued",
+    len(_orr_mixed_runs) == 3 and _orr_mixed_runs[0] == _orr_mixed_runs[2] and _orr_repeats == 0
+    and _orr_mixed is not None and np.allclose(_orr_mixed[1], [2.5, 0.0, 4.0], atol=1e-4),
+    f"runs {len(_orr_mixed_runs)} boxes {_orr_mixed_runs}, repeated points {_orr_repeats}, "
+    f"result {None if _orr_mixed is None else _orr_mixed[1].round(6).tolist()}",
+)
+
+# The stage that reads it: an engaged fixed-speed solve, 5.5 kW floor and
+# ceiling, start price 0.3, no hot water. Each relaxed plan is committed
+# through ``_best_runs``. It ships its lowest-scoring candidate when the
+# re-solve has nothing to add, and never falls back to the projection on that None.
+_orr_real_best, _orr_real_rr = _dsp_om._best_runs, _dsp_om._resolved_runs
+_orr_best_calls, _orr_rr_none = [], []
+
+
+def _orr_best(*args):
+    try:
+        out = _orr_real_best(*args)
+    except Exception as err:  # noqa: BLE001 - recorded: the check reads it
+        _orr_best_calls.append(repr(err))
+        raise
+    _orr_best_calls.append("ok")
+    return out
+
+
+def _orr_rr(*args):
+    out = _orr_real_rr(*args)
+    _orr_rr_none.append(out is None)
+    return out
+
+
+_orr_params = _dsp_om.ThermalParameters()
+_orr_params.min_electrical_power = _orr_params.max_electrical_power = 5.5
+_orr_params.dhw_enabled, _orr_params.buffer_tank_volume, _orr_params.mixing_valve_mode = False, 750.0, "none"
+_orr_steps = np.arange(96)
+_orr_out = 2.0 + 3.0 * np.sin(2 * np.pi * (_orr_steps - 50) / 96.0)
+_dsp_om._best_runs, _dsp_om._resolved_runs = _orr_best, _orr_rr
+try:
+    _DspOpt(_dsp_om.ThermalModel(_orr_params), _DspCfg(clamp_planned_levels=True, cycling_cost=0.3)).optimize(inputs=solve_inputs(
+        initial_state=_dsp_om.ThermalState(
+            room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
+            slab_temperature=21.0, outdoor_temperature=float(_orr_out[0]), buffer_tank_temperature=30.0,
+            dhw_temperature=50.0),
+        prices=1.3 + 0.9 * np.sin(2 * np.pi * (_orr_steps - 30) / 96.0), outdoor_temps=_orr_out,
+        start_time=datetime(2026, 1, 10, tzinfo=UTC)))
+finally:
+    _dsp_om._best_runs, _dsp_om._resolved_runs = _orr_real_best, _orr_real_rr
+R.check(
+    "an engaged fixed-speed solve commits through the stage with nothing to re-solve: every "
+    "_best_runs call returns, and on each the re-solve had no level to move (None)",
+    bool(_orr_best_calls) and set(_orr_best_calls) == {"ok"}
+    and all(_orr_rr_none) and len(_orr_rr_none) == len(_orr_best_calls),
+    f"_best_runs {_orr_best_calls}, re-solve None {_orr_rr_none}",
+)
+
+R.section("R11-D12-CAUSE-LANGUAGE-POLICY: each failure class keys its own sentence, digits only (#3798)")
+# Every known failure class driven through its producer and read for its key
+# and placeholder VALUES in every catalogue; tests/features_surface.py's #3798
+# span holds the barrier over the marked templates. Fixtures built here.
+import string as _cl_string  # noqa: E402
+import re as _cl_re  # noqa: E402
+from pathlib import Path as _ClPath  # noqa: E402
+import heatpump_optimizer as _cl_integ  # noqa: E402
+from harness import ha_setup_entry as _cl_setup_entry  # noqa: E402
+
+_CL_PKG = _ClPath("custom_components/heatpump_optimizer")
+_CL_DOCS = {_p.name: json.loads(_p.read_text(encoding="utf-8"))
+            for _p in [_CL_PKG / "strings.json", *sorted((_CL_PKG / "translations").glob("*.json"))]}
+_CL_MARK = {"strings.json": "technical detail", "en.json": "technical detail",
+            "sv.json": "teknisk detalj", "de.json": "technisches Detail",
+            "da.json": "teknisk detalje", "nb.json": "teknisk detalj", "fi.json": "tekninen tieto"}
+
+
+def _cl_fields(message):
+    return {f for _, f, _, _ in _cl_string.Formatter().parse(message) if f}
+
+
+def _cl_templates(docs):
+    """{key: {file: text}} over every exception message and issue description."""
+    out = {}
+    for name, doc in docs.items():
+        for sec, field in (("exceptions", "message"), ("issues", "description")):
+            for key, v in (doc.get(sec) or {}).items():
+                if isinstance(v, dict) and isinstance(v.get(field), str):
+                    out.setdefault(key, {})[name] = v[field]
+    return out
+
+
+def _cl_marked(key, slot):
+    """Whether every catalogue writes '<its mark>: {slot}' in ``key``'s text."""
+    texts = _CL_TPL.get(key, {})
+    return len(texts) == len(_CL_DOCS) and all(f"{_CL_MARK[n]}: {{{slot}}}" in t for n, t in texts.items())
+
+
+def _cl_seed_prices(hass, entity_id="sensor.prices", hours=48, base=0.5):
+    """A Nord-Pool-style sensor with ``hours`` fresh hourly rows."""
+    now = _sa_dt.now().replace(minute=0, second=0, microsecond=0)
+    hass.states.set(entity_id, FakeState(str(base), attributes={"raw_today": [
+        {"start": (now + timedelta(hours=h)).isoformat(), "value": round(base + 0.1 * (h % 4), 3)}
+        for h in range(hours)]}))
+
+# -- R11-D12-CAUSE-LANGUAGE-POLICY (#3798, option A): every known failure class
+# is driven through its producer and read for its key and placeholder VALUES.
+# A key that exists, filled with English, passes a check of names alone, so a
+# known class's values must hold no letter (an entity id and the pump's two
+# state values excepted); the raw fallback's slot must be marked.
+import aiohttp as _cl_aiohttp  # noqa: E402
+import logging as _cl_logging  # noqa: E402
+from datetime import timezone as _cl_tz  # noqa: E402
+from heatpump_optimizer import comfort_band as _cl_band, const as _cl_const  # noqa: E402
+from heatpump_optimizer import price_model as _cl_pm, pump_arbiter as _cl_pump  # noqa: E402
+from heatpump_optimizer import solve_gate as _cl_gate, store as _cl_store  # noqa: E402
+from heatpump_optimizer import coordinator as _cl_cmod  # noqa: E402
+
+_CL_TPL = _cl_templates(_CL_DOCS)
+_CL_LETTER = _cl_re.compile(r"[^\W\d_]")
+
+
+def _cl_rendered(key, ph):
+    """Why ``key`` filled with ``ph`` is not one placeholder set in every catalogue ("" when it is)."""
+    texts = _CL_TPL.get(key, {})
+    if set(texts) != set(_CL_DOCS):
+        return f"{key} in {sorted(texts)}"
+    bad = [n for n, t in texts.items() if _cl_fields(t) != set(ph)]
+    return f"{key}: {bad} name {[sorted(_cl_fields(texts[n])) for n in bad]}, given {sorted(ph)}" if bad else ""
+
+
+class _ClResp:
+    def __init__(self, status, payload):
+        self.status, self._payload = status, payload
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def json(self):
+        return self._payload
+
+
+class _ClSession:
+    def __init__(self, *replies):
+        self.replies = list(replies)
+
+    def post(self, *args, **kwargs):
+        return _ClResp(*self.replies.pop(0))
+
+
+_CL_TIB = {_cl_const.CONF_TIBBER_TOKEN: "t"}
+_CL_ENT = {_cl_const.CONF_PRICE_SOURCE: _cl_const.PRICE_SOURCE_ENTITY, _cl_const.CONF_PRICE_ENTITY: "sensor.p"}
+_cl_err = {"errors": [{"message": "x"}]}
+_cl_nohome = {"data": {"viewer": {"homes": []}}}
+_CL_CASES = (
+    # (label, config, session replies, entity state, verdict, class, placeholders, the English text byte for byte)
+    ("no token", {}, (), None, "fail", "no_token", {}, "No Tibber token configured"),
+    ("401", _CL_TIB, ((401, None),), None, "reauth", "auth", {"status": "401"},
+     "Tibber refused the token (HTTP 401); reauthentication started"),
+    ("403 on the fallback query", _CL_TIB, ((200, None), (403, None)), None, "reauth", "auth", {"status": "403"},
+     "Tibber refused the token (HTTP 403); reauthentication started"),
+    ("500", _CL_TIB, ((500, None),), None, "fail", "http_status", {"status": "500"}, "Tibber API error: 500"),
+    ("503 on the fallback query", _CL_TIB, ((200, _cl_nohome), (503, None)), None, "fail", "http_status",
+     {"status": "503"}, "No homes found in Tibber data"),
+    ("no data", _CL_TIB, ((200, None), (200, None)), None, "fail", "no_prices", {}, "Tibber API returned no data"),
+    ("no homes", _CL_TIB, ((200, _cl_nohome), (200, _cl_nohome)), None, "fail", "no_homes", {},
+     "No homes found in Tibber data"),
+    ("no usable rows", _CL_TIB, ((200, {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {
+        "today": [{"total": "x"}]}}}]}}}),) * 2, None, "fail", "no_prices", {}, "Tibber returned no usable price rows"),
+    ("API errors", _CL_TIB, ((200, _cl_err), (200, _cl_err)), None, "fail", "raw",
+     {"error": "Tibber API errors: [{'message': 'x'}]"}, "Tibber API errors: [{'message': 'x'}]"),
+    ("entity unconfigured", {_cl_const.CONF_PRICE_SOURCE: _cl_const.PRICE_SOURCE_ENTITY}, (), None, "fail",
+     "entity_empty", {}, "Price entity is empty"),
+    ("entity empty", _CL_ENT, (), None, "fail", "entity_empty", {}, "Price entity is empty"),
+    ("entity unavailable", _CL_ENT, (), FakeState("unavailable", attributes={}), "fail", "entity_empty", {},
+     "Price entity is empty"),
+    ("entity state, no attributes", _CL_ENT, (), FakeState("1.0", attributes={}), "fail",
+     "entity_no_series", {}, "Price entity published no today/tomorrow series"),
+    ("entity no series", _CL_ENT, (), FakeState("1.0", attributes={"unit_of_measurement": "SEK/kWh"}), "fail",
+     "entity_no_series", {}, "Price entity published no today/tomorrow series"),
+    ("entity no usable row", _CL_ENT, (), FakeState("1.0", attributes={"raw_today": [{"value": "x"}]}), "fail",
+     "entity_no_series", {}, "Price entity published no today/tomorrow series"),
+)
+_cl_price_bad = []
+for _cl_label, _cl_cfg, _cl_replies, _cl_state, _cl_verdict, _cl_kind, _cl_ph, _cl_text in _CL_CASES:
+    _cl_v, _cl_f = _asyncio.run(_cl_pm.pull_prices(_ClSession(*_cl_replies), _cl_cfg, _cl_state))
+    _cl_key = "tibber_auth_failed" if _cl_kind == "auth" else f"tibber_fetch_failed{_cl_f.price_suffix}"
+    _cl_got = (_cl_v, _cl_f.kind, _cl_f.price_placeholders(), str(_cl_f))
+    _cl_why = [w for w in (
+        "" if _cl_got == (_cl_verdict, _cl_kind, _cl_ph, _cl_text) else f"got {_cl_got!r}",
+        _cl_rendered(_cl_key, _cl_ph),
+        "" if _cl_kind == "auth" else _cl_rendered(f"price_feed_stale{_cl_f.price_suffix}", _cl_ph),
+        "" if _cl_kind == "raw" or not any(_CL_LETTER.search(v) for v in _cl_ph.values())
+        else f"letters in {_cl_ph}",
+    ) if w]
+    if _cl_why:
+        _cl_price_bad.append(f"{_cl_label}: {'; '.join(_cl_why)}")
+R.check(
+    "every price failure class keys its own sentence in every language, digits only, its English kept "
+    f"byte for byte for the log ({len(_CL_CASES)} producers, Tibber and entity) (#3798)",
+    not _cl_price_bad and len({c[5] for c in _CL_CASES}) == 8,  # network: driven below
+    "; ".join(_cl_price_bad),
+)
+_cl_net = [(type(e).__name__, _cl_pm.fetch_error(e, "d").kind) for e in (
+    _cl_aiohttp.ClientConnectionError("x"), TimeoutError(), _cl_aiohttp.ServerTimeoutError("x"), ValueError("x"))]
+R.check(
+    "a network fault and a timeout are the network class; any other exception stays raw, its text marked",
+    _cl_net == [("ClientConnectionError", "network"), ("TimeoutError", "network"),
+                ("ServerTimeoutError", "network"), ("ValueError", "raw")]
+    and not _cl_rendered("tibber_fetch_failed_network", {})
+    and _cl_marked("tibber_fetch_failed", "error") and _cl_marked("price_feed_stale", "error"),
+    f"{_cl_net}",
+)
+
+# The coordinator's latch: a class reaches the raised UpdateFailed and, while
+# the last prices still cover now, the bridged repair under the same issue id.
+_cl_ehass = FakeHass()
+_cl_seed_prices(_cl_ehass)
+_cl_entry = _DsFakeEntry(data={"price_source": "entity", "price_entity": "sensor.prices",
+                               "weather_entity": "weather.home"})
+_asyncio.run(_cl_setup_entry(_cl_integ, _cl_ehass, _cl_entry))
+_cl_coord = _cl_entry.runtime_data
+
+
+def _cl_latch(failure, *, covered, auth=False):
+    _cl_ehass.issues = []
+    _cl_coord._tibber_outage_cycles = 0
+    _cl_saved = _cl_coord._known_prices_for
+    _cl_coord._known_prices_for = lambda steps: [1.0] if covered else []
+    try:
+        _cl_coord._tibber_fetch_failed(failure, auth=auth)
+        raised = None
+    except Exception as err:  # noqa: BLE001 - the raised error is the reading
+        raised = err
+    finally:
+        _cl_coord._known_prices_for = _cl_saved
+        _cl_coord._tibber_reauth_started = True  # no reauth flow from the probe
+    stale = [i[2] for i in _cl_ehass.issues if i[1] == "price_feed_stale"]
+    return (type(raised).__name__ if raised else None, getattr(raised, "translation_key", None),
+            dict(getattr(raised, "translation_placeholders", None) or {}), str(raised) if raised else None,
+            [(k.get("translation_key"), k.get("translation_placeholders")) for k in stale])
+
+
+_cl_homes = _cl_pm.PriceFailure("No homes found in Tibber data", _cl_pm.NO_HOMES)
+_cl_raw = _cl_pm.PriceFailure("Tibber API errors: x")
+_cl_auth = _cl_pm.PriceFailure("Tibber refused the token (HTTP 401); reauthentication started", _cl_pm.AUTH, 401)
+_cl_latched = {
+    "uncovered": _cl_latch(_cl_homes, covered=False),
+    "covered": _cl_latch(_cl_homes, covered=True),
+    "raw uncovered": _cl_latch(_cl_raw, covered=False),
+    "raw covered": _cl_latch(_cl_raw, covered=True),
+    "auth": _cl_latch(_cl_auth, covered=True, auth=True),
+}
+R.check(
+    "the outage latch raises a known class under its own key with no prose, bridges it under its own "
+    "repair key, and keeps the raw text only in the marked fallback; a refused token raises {status} (#3798)",
+    _cl_latched == {
+        "uncovered": ("UpdateFailed", "tibber_fetch_failed_no_homes", {}, "No homes found in Tibber data", []),
+        "covered": (None, None, {}, None, [("price_feed_stale_no_homes", {})]),
+        "raw uncovered": ("UpdateFailed", "tibber_fetch_failed", {"error": "Tibber API errors: x"},
+                          "Tibber API errors: x", []),
+        "raw covered": (None, None, {}, None, [("price_feed_stale", {"error": "Tibber API errors: x"})]),
+        "auth": ("ConfigEntryAuthFailed", "tibber_auth_failed", {"status": "401"},
+                 "Tibber refused the token (HTTP 401); reauthentication started", []),
+    },
+    f"{_cl_latched}",
+)
+
+
+async def _cl_fetch_raising(err):
+    _cl_saved = _cl_cmod.pull_prices
+
+    async def _raise(*args, **kwargs):
+        if isinstance(err, tuple):  # a scripted verdict, not an exception
+            return err
+        raise err
+    _cl_cmod.pull_prices = _raise
+    try:
+        return _cl_latch_async(await _cl_try(_cl_coord._fetch_tibber_prices()))
+    finally:
+        _cl_cmod.pull_prices = _cl_saved
+
+
+async def _cl_try(coro):
+    try:
+        await coro
+    except Exception as err:  # noqa: BLE001 - the raised error is the reading
+        return err
+    return None
+
+
+def _cl_latch_async(err):
+    return (type(err).__name__ if err else None, getattr(err, "translation_key", None),
+            dict(getattr(err, "translation_placeholders", None) or {}))
+
+
+_cl_coord._tibber_outage_cycles = 0
+_cl_saved_known = _cl_coord._known_prices_for
+_cl_coord._known_prices_for = lambda steps: []
+try:
+    _cl_fetched = {name: _asyncio.run(_cl_fetch_raising(err)) for name, err in (
+        ("timeout", TimeoutError()), ("client", _cl_aiohttp.ClientConnectionError("refused")),
+        ("other", RuntimeError("boom")), ("fail", ("fail", _cl_homes)), ("reauth", ("reauth", _cl_auth)))}
+finally:
+    _cl_coord._known_prices_for = _cl_saved_known
+    _cl_coord._tibber_outage_cycles = 0
+R.check(
+    "a timeout or a client error out of the fetch raises the network sentence; another exception the "
+    "marked raw text; a failed or refused pull reaches the latch with its class (#3798)",
+    _cl_fetched == {
+        "timeout": ("UpdateFailed", "tibber_fetch_failed_network", {}),
+        "client": ("UpdateFailed", "tibber_fetch_failed_network", {}),
+        "other": ("UpdateFailed", "tibber_fetch_failed", {"error": "Unexpected error fetching prices: boom"}),
+        "fail": ("UpdateFailed", "tibber_fetch_failed_no_homes", {}),
+        "reauth": ("ConfigEntryAuthFailed", "tibber_auth_failed", {"status": "401"}),
+    },
+    f"{_cl_fetched}",
+)
+
+
+class _ClGateCoord:
+    """What async_optimize_now reads of a coordinator whose refresh failed with ``key``."""
+
+    mode = _cl_const.MODE_AUTO
+    last_update_success = False
+
+    def __init__(self, key):
+        self.last_exception = type("E", (Exception,), {"translation_key": key})()
+
+    async def async_refresh(self):
+        return None
+
+
+_cl_gated = {k: _asyncio.run(_cl_gate.async_optimize_now(_ClGateCoord(k))) for k in (
+    "tibber_fetch_failed", "tibber_fetch_failed_no_homes", "tibber_fetch_failed_network", "update_failed", None)}
+R.check(
+    "every price failure class reads as no prices to Optimize now, any other failure as a failed solve (#3798)",
+    _cl_gated == {"tibber_fetch_failed": "no_prices", "tibber_fetch_failed_no_homes": "no_prices",
+                  "tibber_fetch_failed_network": "no_prices", "update_failed": "solve_failed",
+                  None: "solve_failed"},
+    f"{_cl_gated}",
+)
+
+# The store's two producers and the pump's unheld write: digits, an entity id
+# and two state values in the repair; the log line keeps its bytes.
+_cl_hass = FakeHass()
+_cl_hass.issues = []
+_cl_records = []
+
+
+class _ClTap(_cl_logging.Handler):
+    def emit(self, record):
+        _cl_records.append(record.getMessage())
+
+
+_cl_tap = _ClTap()
+for _cl_log in (_cl_store._LOGGER, _cl_pump._LOGGER):
+    _cl_log.addHandler(_cl_tap)
+
+
+class _ClStore:
+    key = "heatpump_optimizer_x"
+    _issue_hass = _cl_hass
+
+
+class _ClStoreY(_ClStore):
+    key = _store_key = "heatpump_optimizer_y"
+    _major = 1
+    _surface_version = _cl_store.QuarantiningStore._surface_version
+
+
+try:
+    _cl_store.QuarantiningStore._surface_version(_ClStore(), "store_version_newer",
+                                                 "it was saved by a newer release than this one")
+    try:  # the mismatch through its producer, the migration hook
+        _asyncio.run(_cl_store.QuarantiningStore._async_migrate_func(_ClStoreY(), 3, 0, {}))
+    except NotImplementedError:
+        pass
+    finally:
+        _cl_store._NEWER_ON_DISK.discard(_ClStoreY._store_key)
+
+    # The second miss of a space write, through ``hold``: the reading helpers are
+    # stubbed so only the miss bookkeeping and the repair's placeholders run.
+    _cl_t0 = datetime(2026, 1, 5, tzinfo=_cl_tz.utc)
+
+    class _ClPumpCoord:
+        hass = _cl_hass
+
+        def arbiter_inputs(self):
+            return SimpleNamespace(config={})
+
+    _cl_pc = _ClPumpCoord()
+    _cl_held = _cl_pump.state_for(_cl_pc)
+    _cl_held.written, _cl_held.misses = {"space_setpoint": (23.0, _cl_t0)}, {"space_setpoint": 1}
+    _cl_saved_pump = (_cl_pump._observed, _cl_pump._slot_entity, _cl_pump._differs, _cl_pump._clamp_cut)
+    _cl_pump._observed = lambda inp, slot: 21.5
+    _cl_pump._slot_entity = lambda config, slot: "number.pump_space"
+    _cl_pump._differs = lambda slot, observed, value: True
+    _cl_pump._clamp_cut = lambda *args: False
+    try:
+        _cl_pump.hold(_cl_pc, _cl_t0 + timedelta(hours=1))
+    finally:
+        _cl_pump._observed, _cl_pump._slot_entity, _cl_pump._differs, _cl_pump._clamp_cut = _cl_saved_pump
+finally:
+    for _cl_log in (_cl_store._LOGGER, _cl_pump._LOGGER):
+        _cl_log.removeHandler(_cl_tap)
+_cl_repairs = [(i[1], i[2].get("translation_key"), i[2].get("translation_placeholders")) for i in _cl_hass.issues]
+R.check(
+    "a newer store and a version mismatch each key their own sentence with digits; an unheld pump write "
+    "fills the entity id and its two values; every log line keeps its English (#3798)",
+    _cl_repairs == [
+        ("store_version_heatpump_optimizer_x", "store_version_newer", {"store": "heatpump_optimizer_x"}),
+        ("store_version_heatpump_optimizer_y", "store_version",
+         {"store": "heatpump_optimizer_y", "stored": "3", "reads": "1"}),
+        ("pump_write_ignored", "pump_write_ignored",
+         {"entity": "number.pump_space", "observed": "21.5", "value": "23.0"}),
+    ]
+    and not any(_cl_rendered(k, ph) for _, k, ph in _cl_repairs)
+    and _cl_records == [
+        "heatpump_optimizer_x: it was saved by a newer release than this one; no migration reads it, so its "
+        "loader starts afresh",
+        "heatpump_optimizer_y: it was saved at version 3 and this release reads 1; no migration reads it, so its "
+        "loader starts afresh",
+        "Pump duty: the pump does not hold a write, number.pump_space: 21.5 (set by the optimizer: 23.0); retrying",
+    ],
+    f"{_cl_repairs} {[_cl_rendered(k, ph) for _, k, ph in _cl_repairs]} {_cl_records}",
+)
+
+# The comfort band: each of the six variants, on the weekday band and on a
+# configured weekend and holiday pair; an absent pair adds nothing (null).
+_CL_BASE = {"target_temperature": 21.0, "min_temperature": 19.0, "max_temperature": 23.0,
+            "comfort_temp_day": 21.0, "comfort_temp_night": 19.0, "day_start_hour": 6, "day_end_hour": 22}
+_cl_wk = {_cl_const.CONF_COMFORT_TEMP_DAY_WEEKEND: 25.0, _cl_const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 26.0,
+          _cl_const.CONF_DAY_START_HOUR_WEEKEND: 9, _cl_const.CONF_DAY_END_HOUR_WEEKEND: 8}
+_cl_hol = {_cl_const.CONF_HOLIDAY_COMFORT_DAY: 18.0, _cl_const.CONF_HOLIDAY_COMFORT_NIGHT: 17.0,
+           _cl_const.CONF_HOLIDAY_DAY_START_HOUR: 7, _cl_const.CONF_HOLIDAY_DAY_END_HOUR: 21}
+_CL_BAND_CASES = (
+    ("weekday min above target", {"min_temperature": 22.0}, ("min_above_target", {"minimum": "22", "target": "21"})),
+    ("weekday max below target", {"target_temperature": 24.5}, ("max_below_target", {"maximum": "23", "target": "24.5"})),
+    ("weekday night above day", {"comfort_temp_night": 22.0}, ("night_above_day", {"night": "22", "day": "21"})),
+    ("weekday empty day", {"day_start_hour": 22, "day_end_hour": 6}, ("day_window_empty", {"start": "22", "end": "6"})),
+    ("weekday day outside", {"comfort_temp_day": 23.5},
+     ("day_outside_band", {"value": "23.5", "minimum": "19", "maximum": "23"})),
+    ("weekday night outside", {"comfort_temp_night": 18.0, "min_temperature": 18.5, "target_temperature": 21.0},
+     ("night_outside_band", {"value": "18", "minimum": "18.5", "maximum": "23"})),
+    ("weekend pair", _cl_wk, ("night_above_day", {"night": "26", "day": "25"})),
+    ("holiday pair", _cl_hol, ("day_outside_band", {"value": "18", "minimum": "19", "maximum": "23"})),
+)
+_cl_band_bad, _cl_band_counts = [], {}
+for _cl_label, _cl_upd, (_cl_var, _cl_nums) in _CL_BAND_CASES:
+    _cl_found = _cl_band.violations(_cl_upd, _CL_BASE)
+    _cl_ph = _cl_band.numbers(_cl_found)
+    _cl_band_counts[_cl_label] = len(_cl_found)
+    _cl_want = {**_cl_nums, "count": str(len(_cl_found))}
+    for _cl_family in ("comfort_band", "comfort_band_contradiction"):
+        _cl_k = _cl_band.variant_key(_cl_found, _cl_family)
+        _cl_why = [w for w in (
+            "" if (_cl_k, _cl_ph) == (f"{_cl_family}_{_cl_var}", _cl_want) else f"got {(_cl_k, _cl_ph)!r}",
+            _cl_rendered(_cl_k, _cl_ph or {}),
+            "" if not any(_CL_LETTER.search(v) for v in (_cl_ph or {}).values()) else "letters",
+        ) if w]
+        if _cl_why:
+            _cl_band_bad.append(f"{_cl_label}/{_cl_family}: {'; '.join(_cl_why)}")
+R.check(
+    "each comfort contradiction, on the weekday band and a weekend and holiday pair, keys its variant in "
+    "both families with digits and the count; the log message keeps every finding (#3798)",
+    not _cl_band_bad and {c[2][0] for c in _CL_BAND_CASES} == {
+        "min_above_target", "max_below_target", "night_above_day", "day_window_empty", "day_outside_band",
+        "night_outside_band"}
+    and _cl_band_counts["weekend pair"] == 4
+    and _cl_band.describe(_cl_band.violations(_cl_wk, _CL_BASE)).count("; ") == 3,
+    f"{_cl_band_bad} counts {_cl_band_counts}",
+)
+_cl_real_violations = _cl_band.violations
+_cl_band.violations = lambda candidate, current: _cl_real_violations({"target_temperature": 24.5}, _CL_BASE)
+try:
+    _cl_ehass.issues = []
+    _cl_coord._config_notices._raised.clear()
+    _cl_coord._audit_comfort_band()
+finally:
+    _cl_band.violations = _cl_real_violations
+_cl_contra = [(i[2].get("translation_key"), i[2].get("translation_placeholders")) for i in _cl_ehass.issues
+              if i[1] == "comfort_band_contradiction"]
+R.check(
+    "a stored contradiction raises its variant's repair under the one issue id, digits and the count (#3798)",
+    _cl_contra == [("comfort_band_contradiction_max_below_target", {"maximum": "23", "target": "24.5", "count": "1"})],
+    f"{_cl_contra}",
+)
+R.check(
+    "null control: a consistent band, and absent weekend and holiday pairs, raise no variant and no numbers",
+    _cl_band.violations({}, _CL_BASE) == [] and _cl_band.numbers([]) is None
+    and _cl_band.variant_key([], "comfort_band") is None,
+    f"{_cl_band.violations({}, _CL_BASE)}",
+)
+
+# --- R11-OUTSIDE-DHW-RESTART-HEATING-CUT: the duty the pump serves --------
+# Outside report #3529 (Bankaifan): a charge the pump began on its own after a
+# restart was cut by the first plan's heating write. Design 073fa554da: an
+# optional actual-duty role. Times are the contributor's replay in UTC.
+from dataclasses import dataclass as _rc_dataclass, replace as _rc_dc_replace  # noqa: E402
+
+# No product import of its own: the span's home is read from the product modules it imports.
+_rc_pm, _rc_ps, _RcReader = _sa_pa.pump_mode, _ds_mod.pump_signals, _sa_pa.InputReader
+_RC_HD = _rc_pm.MODE_HEAT_DHW
+_RC_DAY = datetime(2026, 12, 7, tzinfo=UTC)
+
+
+def _rc_t(hms):
+    h, m, sec = (int(x) for x in hms.split(":"))
+    return _RC_DAY + timedelta(hours=h, minutes=m, seconds=sec)
+
+
+_RC_PLAN = SimpleNamespace(timestamps=[_rc_t("11:45:00"), _rc_t("12:00:00")], power_schedule=[1.5, 1.5],
+                           dhw_power_schedule=[0.0, 0.0], optimal_setpoints=[21.0, 21.0])
+_RC_CHARGE = ("dhw", _rc_t("11:51:45"))
+
+
+def _rc_rec(mode=_RC_HD, at="11:42:17", previous=None):
+    """The record after the restart's baseline write (Heating + DHW at 11:42:17)."""
+    rec = _ds_mod._Record(None, None)
+    rec.leg = (mode, _rc_t(at), previous)
+    return rec
+
+
+def _rc_served(rec, hms, observed, duty="space", cfg=_ML_ON, plan=_RC_PLAN):
+    now = _rc_t(hms)
+    i = 0 if now < plan.timestamps[-1] else len(plan.timestamps) - 1
+    return _ds_mod.served_leg(rec, plan, i, duty, now, _DsConfig.from_mapping(cfg), 15.0, observed)
+
+
+def _rc_inp(options):
+    arb = _DsArb()
+    arb.hass = FakeHass({"select.pump_mode": FakeState("Heating + DHW", attributes={"options": list(options)}),
+                         "sensor.freq": FakeState("40")})
+    return arb.arbiter_inputs()
+
+
+def _rc_run(options):
+    """m1a/m1b: each pass's served duty and the mode written, at 11:54:13, 11:55:13 and 11:56:13."""
+    rec, inp, out = _rc_rec(), _rc_inp(options), []
+    for hms, observed in (("11:54:13", _RC_CHARGE), ("11:55:13", ("idle", _rc_t("11:54:45"))),
+                          ("11:56:13", ("idle", _rc_t("11:54:45")))):
+        served = _rc_served(rec, hms, observed)
+        mode = _sa_pa._mode_for(inp, served)
+        if mode != rec.leg[0]:
+            _ds_mod.note_mode_write(rec, _rc_t(hms), rec.leg[0], mode, _ds_mod.SwitchContext())
+        out.append((hms, served, mode, rec.leg[1].strftime("%H:%M:%S"), rec.leg_observed))
+    return out
+
+
+_rc_m1b = _rc_run(_DS_OPTS)
+_rc_m1a = _rc_run(("Heating", "Heating + DHW"))
+R.check(
+    "#3529 m1b (Bankaifan): DHW only is written at 11:54:13 for the charge observed since 11:51:45, "
+    "and Heating at the first pass after the sensor left hot water",
+    _rc_m1b == [("11:54:13", "dhw", _ML_D, "11:51:45", True), ("11:55:13", "space", _ML_H, "11:55:13", False),
+                ("11:56:13", "space", _ML_H, "11:55:13", False)],
+    str(_rc_m1b),
+)
+R.check(
+    "#3529 m1a (Bankaifan): with no DHW-only option, Heating + DHW stays written at 11:54:13 and Heating "
+    "follows at 11:55:13",
+    _rc_m1a == [("11:54:13", "dhw", _RC_HD, "11:42:17", False), ("11:55:13", "space", _ML_H, "11:55:13", False),
+                ("11:56:13", "space", _ML_H, "11:55:13", False)],
+    str(_rc_m1a),
+)
+_rc_null = [_rc_served(_rc_rec(), "11:54:13", None), _rc_served(_rc_rec(), "11:54:13", ("idle", _rc_t("11:50:00")))]
+R.check(
+    "#3529 m0/m4 null control: unmapped, or a pump reading idle, the step's heating passes at 11:54:13 as at the base",
+    _rc_null == ["space", "space"],
+    str(_rc_null),
+)
+
+
+def _rc_kept(observed_at, leg_observed, hms="11:56:00", cfg=_ML_ON):
+    """A DHW-only leg from 11:51:45, kept from the role (``leg_observed``) or the plan's own."""
+    rec = _rc_rec(_ML_D, "11:51:45", None if leg_observed else _ML_H)
+    rec.leg_observed = leg_observed
+    return _rc_served(rec, hms, observed_at, cfg=cfg)
+
+
+_rc_bound = {
+    "defrost holds": _rc_kept(("defrost", _rc_t("11:55:00")), True),
+    "unread holds": _rc_kept(None, True),
+    "space releases": _rc_kept(("space", _rc_t("11:55:00")), True),
+    "idle releases": _rc_kept(("idle", _rc_t("11:55:00")), True),
+    "hot water past dhw_min releases": _rc_kept(_RC_CHARGE, True, hms="12:01:45"),
+    "hot water under dhw_min holds": _rc_kept(_RC_CHARGE, True, hms="12:01:44"),
+    "m5 own leg, idle": _rc_kept(("idle", _rc_t("11:55:00")), False),
+    "m5 own leg, space": _rc_kept(("space", _rc_t("11:55:00")), False),
+}
+R.check(
+    "#3529 m2/m5/s4: a leg kept from the role holds through a defrost or no reading, ends on space or idle, and "
+    "at dhw_min under hot water; a leg the plan wrote keeps today's rule",
+    _rc_bound == {"defrost holds": "dhw", "unread holds": "dhw", "space releases": "space", "idle releases": "space",
+                  "hot water past dhw_min releases": "space", "hot water under dhw_min holds": "dhw",
+                  "m5 own leg, idle": "dhw", "m5 own leg, space": "dhw"},
+    str(_rc_bound),
+)
+_rc_short = SimpleNamespace(timestamps=[_rc_t("11:45:00"), _rc_t("12:00:00")], power_schedule=[0.0, 1.5],
+                            dhw_power_schedule=[1.5, 0.0], optimal_setpoints=[21.0, 21.0])
+_rc_m3 = {
+    "long hot water": _rc_served(_rc_rec(), "11:45:00", ("space", _rc_t("11:40:00")), duty="dhw", plan=_rc_short),
+    "short hot water": _rc_served(_rc_rec(), "11:52:00", ("space", _rc_t("11:40:00")), duty="dhw", plan=_rc_short),
+    "future start": _rc_served(_rc_rec(), "11:54:13", ("dhw", _rc_t("11:58:00"))),
+    # Unguarded, heating from 11:58 would keep the 8-min rest of hot water out, as "short hot water" does.
+    "future start, short hot water": _rc_served(_rc_rec(), "11:52:00", ("space", _rc_t("11:58:00")), duty="dhw",
+                                                plan=_rc_short),
+    "m8 dhw_min 0": _rc_served(_rc_rec(), "11:54:13", _RC_CHARGE, cfg={**_ML_ON, "mode_leg_dhw_min_minutes": 0}),
+}
+R.check(
+    "#3529 m3/m8: observed heating has no mode before it and keeps 0 min, so a 15-min hot-water step is entered "
+    "and an 8-min rest is not; a start ahead of now, or dhw_min 0, keeps nothing",
+    _rc_m3 == {"long hot water": "dhw", "short hot water": "space", "future start": "space",
+               "future start, short hot water": "dhw", "m8 dhw_min 0": "space"},
+    str(_rc_m3),
+)
+# s1: a planned hot-water step the pump is already serving is the plan's own leg: not backdated, not bound.
+_rc_s1 = _rc_rec()
+_rc_s1_duty = _rc_served(_rc_s1, "11:54:13", _RC_CHARGE, duty="dhw")
+_ds_mod.note_mode_write(_rc_s1, _rc_t("11:54:13"), _RC_HD, _ML_D, _ds_mod.SwitchContext())
+R.check(
+    "#3529 m5/s1: a planned hot-water step under an observed charge is the plan's leg, stamped at its write and "
+    "not marked as kept from the role",
+    _rc_s1_duty == "dhw" and _rc_s1.leg == (_ML_D, _rc_t("11:54:13"), _RC_HD) and not _rc_s1.leg_observed,
+    f"{_rc_s1_duty} {_rc_s1.leg} {_rc_s1.leg_observed}",
+)
+
+
+def _rc_episode(observed, wanted):
+    """A restart's empty leg record, the select last written Heating: does the DHW-only write open an episode?"""
+    rec = _ds_mod._Record(None, None)
+    rec.loaded, rec.signal.tracker.settled = True, True
+    served = _rc_served(rec, "11:54:13", observed, duty=wanted)
+    ctx = _ds_mod.SwitchContext(supply_on=True, plan_control=True, target_demand=True, plan_stays=True,
+                                source_leg_s=3600.0)
+    _ds_mod.note_mode_write(rec, _rc_t("11:54:13"), _ML_H, _ML_D, ctx)
+    return served, rec.learner.episode is not None
+
+
+_rc_eps = {"kept from the role": _rc_episode(_RC_CHARGE, "space"), "null, the plan's own": _rc_episode(None, "dhw")}
+R.check(
+    "#3529 (note r2): a Heating to DHW write keeping a charge observed under way opens no learner episode; null "
+    "control, the same write for a planned hot-water step opens one",
+    _rc_eps == {"kept from the role": ("dhw", False), "null, the plan's own": ("dhw", True)},
+    str(_rc_eps),
+)
+_rc_dflt = _ds_mod.DutySwitchLearner()
+_rc_dflt.mode_write(_rc_t("11:54:13"), _ML_H, _ML_D, True, _ds_mod.SwitchContext(
+    supply_on=True, plan_control=True, target_demand=True, plan_stays=True, source_leg_s=3600.0))
+R.check(
+    "#3529: a mode write whose caller names no origin opens its episode as before the role existed",
+    _rc_dflt.episode is not None,
+)
+_rc_edge = {"start this instant": _rc_served(_rc_rec(), "11:54:13", ("dhw", _rc_t("11:54:13"))),
+            "start 1 s ahead": _rc_served(_rc_rec(), "11:54:13", ("dhw", _rc_t("11:54:14")))}
+R.check(
+    "#3529: a charge observed from this very instant is kept (age 0); null control, a start 1 s ahead of now is none",
+    _rc_edge == {"start this instant": "dhw", "start 1 s ahead": "space"},
+    str(_rc_edge),
+)
+_rc_stale = _rc_rec()
+_rc_served(_rc_stale, "11:54:13", _RC_CHARGE)
+_ds_mod.note_mode_write(_rc_stale, _rc_t("11:54:14"), _RC_HD, _ML_D, _ds_mod.SwitchContext())
+R.check(
+    "#3529: a kept charge's mark is read only by its own pass's write: one a second later starts its leg at the "
+    "write, unmarked",
+    _rc_stale.leg == (_ML_D, _rc_t("11:54:14"), _RC_HD) and not _rc_stale.leg_observed,
+    str(_rc_stale.leg),
+)
+
+
+@_rc_dataclass
+class _RcState:
+    dhw_charge_under_way: bool = False
+
+
+def _rc_flag(duty, running, mode=None):
+    signals = _rc_ps.PumpSignals() if mode is None else _rc_ps.PumpSignals(mode=_rc_pm.MODES[mode], mode_observed=True)
+    return _rc_ps.with_dhw_under_way(_RcState(), signals, running, {}, duty).dhw_charge_under_way
+
+
+_rc_flags = {
+    "hot water, stopped": _rc_flag("dhw", False), "heating, running": _rc_flag("space", True),
+    "idle, running": _rc_flag("idle", True), "defrost under DHW only (s3)": _rc_flag("defrost", True, _ML_D),
+    "null, none under Heating + DHW": _rc_flag(None, True, _RC_HD), "null, none": _rc_flag(None, True),
+}
+R.check(
+    "#3529 consumer 1: an observed duty decides the charge flag alone; a defrost, or no reading, keeps today's "
+    "inference",
+    _rc_flags == {"hot water, stopped": True, "heating, running": False, "idle, running": False,
+                  "defrost under DHW only (s3)": True, "null, none under Heating + DHW": False, "null, none": True},
+    str(_rc_flags),
+)
+_rc_sf_rec = _ds_mod._Record(None, None)
+_rc_sf = {label: _ds_mod.solve_fields(_rc_sf_rec, _RcState(), _rc_ps.PumpSignals(mode=_rc_pm.MODES[_RC_HD], mode_observed=True),
+                                      {"power": 0.0, "dhw_power": 0.0}, observed)["state"].dhw_charge_under_way
+          for label, observed in (("charge observed", _RC_CHARGE), ("null, none", None))}
+R.check(
+    "#3529: a scheduled solve's charge flag reads the observed charge with no plan step under way; null control, "
+    "none observed reads the planned draw, none",
+    _rc_sf == {"charge observed": True, "null, none": False},
+    str(_rc_sf),
+)
+_rc_now = _rc_t("11:54:13")
+
+
+def _rc_coord_charge(duty, dhw_enabled):
+    """The coordinator's scheduled-solve record: its charge flag, the role reading ``duty`` since 2 min ago."""
+    c = _t2_coord()
+    getattr(c, "_ctx", c)._thermal_params.dhw_enabled = dhw_enabled
+    now = _sa_pss(_sa_dt.now())
+    c._current_action = {**c._current_action, "power": 0.0, "dhw_power": 0.0}
+    c._pump_signals = _rc_dc_replace(c._pump_signals, duty=duty, duty_since=now - timedelta(minutes=2))
+    return c._solve_record(now, c._forecast_arrays(now)).inputs.state.dhw_charge_under_way
+
+
+_rc_cc = {"charge observed": _rc_coord_charge("dhw", True), "m9 no hot water planned": _rc_coord_charge("dhw", False),
+          "null, none": _rc_coord_charge(None, True)}
+R.check(
+    "#3529: the coordinator hands a scheduled solve the observed charge where hot water is planned; null controls, "
+    "m9 and no reading hand none",
+    _rc_cc == {"charge observed": True, "m9 no hot water planned": False, "null, none": False},
+    str(_rc_cc),
+)
+
+
+def _rc_read(state, config=None, stamp=_rc_t("11:51:45"), reported=_rc_now):
+    states = {} if state is None else {"sensor.op": FakeState(state, last_updated=stamp, last_reported=reported)}
+    cfg = {"heat_pump_duty_entity": "sensor.op"} if config is None else config
+    reader = _RcReader(FakeHass(states), cfg, now=lambda: _rc_now)
+    return _rc_ps.read(reader), reader
+
+
+_rc_sig, _rc_hr = _rc_read("hot_water")
+_rc_reads = {
+    "hot_water": (_rc_sig.duty, _rc_sig.duty_since),
+    "no_request": _rc_read("no_request")[0].duty, "unknown word": _rc_read("cooling")[0].duty,
+    "stale": _rc_read("hot_water", stamp=_rc_t("11:00:00"), reported=_rc_t("11:00:00"))[0].duty, "unmapped": _rc_read("hot_water", config={})[0].duty,
+    "gate on": _rc_ps.observed_duty(_rc_sig.duty, _rc_sig.duty_since, True),
+    "m9 gate off": _rc_ps.observed_duty(_rc_sig.duty, _rc_sig.duty_since, False),
+}
+_rc_unknown = [d["problem"] for d in _rc_read("cooling")[1].health.details()]
+R.check(
+    "#3529: the role reads hot_water with its last_changed and no_request as idle; an unknown word, a stale or an "
+    "unmapped entity is no reading; m9, no hot water planned, hands none on; payload declares every key shown",
+    _rc_reads == {"hot_water": ("dhw", _rc_t("11:51:45")), "no_request": "idle", "unknown word": None,
+                  "stale": None, "unmapped": None, "gate on": ("dhw", _rc_t("11:51:45")), "m9 gate off": None}
+    and _rc_unknown == ["unknown_value"] and "duty" not in _rc_read(None, config={})[0].as_dict()
+    and _rc_sig.as_dict()["duty"] == "dhw" and set(_rc_sig.as_dict()) <= set(_rc_ps.HeatPumpSignals.__annotations__),
+    f"{_rc_reads} {_rc_unknown}",
+)
+_rc_words = {w: _rc_pm.served_duty(w) for w in ("hot_water", "DHW", "Heating", "space heating", "heat", "Defrosting",
+                                                 "defrost", "idle", "no_request", "standby", "cooling", "", None)}
+R.check(
+    "#3529: the role's vocabulary folds case and separators; cooling, an empty state and None name no duty",
+    _rc_words == {"hot_water": "dhw", "DHW": "dhw", "Heating": "space", "space heating": "space", "heat": "space",
+                  "Defrosting": "defrost", "defrost": "defrost", "idle": "idle", "no_request": "idle",
+                  "standby": "idle", "cooling": None, "": None, None: None},
+    str(_rc_words),
+)
+def _rc_share(duty_state, dhw_enabled, config_key=True):
+    """``_share`` at the wall clock (the arbiter's reader has no other), the role reading since 2 min ago."""
+    now = _sa_dt.utcnow()
+    arb = _DsArb({**_ML_ON, **({"heat_pump_duty_entity": "sensor.op"} if config_key else {})})
+    arb.hass = FakeHass({"select.pump_mode": FakeState("Heating + DHW", attributes={"options": list(_DS_OPTS)}),
+                         "sensor.freq": FakeState("40"),
+                         "sensor.op": FakeState(duty_state, last_updated=now - timedelta(minutes=2), last_reported=now)})
+    arb.plan = SimpleNamespace(timestamps=[now - timedelta(minutes=5), now + timedelta(minutes=10)],
+                               power_schedule=[1.5, 1.5], dhw_power_schedule=[0.0, 0.0], optimal_setpoints=[21.0] * 2)
+    if dhw_enabled is not None:  # None: a params object that does not say, as a harness's
+        arb.params.dhw_enabled = dhw_enabled
+    return _sa_pa._share(arb, arb.arbiter_inputs(), "space", now)
+
+
+_rc_shares = {"hot water": _rc_share("hot_water", True), "m9 no hot water planned": _rc_share("hot_water", False),
+              "unmapped": _rc_share("hot_water", True, config_key=False), "idle": _rc_share("no_request", True),
+              "params silent on hot water": _rc_share("hot_water", None)}
+R.check(
+    "#3529: the arbiter's share reads the role each pass and keeps a 2-min-old charge against a heating step; "
+    "null controls, m9 (no hot water planned, or params that do not say), unmapped or idle serve heating",
+    _rc_shares == {"hot water": "dhw", "m9 no hot water planned": "space", "unmapped": "space", "idle": "space",
+                   "params silent on hot water": "space"},
+    str(_rc_shares),
+)
+
+R.section("R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source in the objective")
+# -- R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source
+# inside the objective. A source with a cost prices its heat in both objective
+# twins, caps the terminal refill and is replayed; the reference never sees it.
+import math as _hs_math  # noqa: E402
+from dataclasses import replace as _hs_replace  # noqa: E402
+
+# Read through the optimizer, which imports each: the span's seam is the plan's.
+_hs_WS, _hs_Src = _dsp_om.WeatherSeries, _dsp_om.SecondSource
+_hs_vs = SimpleNamespace(priced_source=_dsp_om.priced_source, end_price=_dsp_om.end_price)
+
+_HS_N = 48
+# A fuel price inside the pump's own heat-price range on this forecast, so the
+# plan mixes the two. At 0.3 the plan leaves the source idle and its fuel is
+# solver residue, 2e-6 on one BLAS kernel and 0.0 on another (#4202).
+_HS_MID_COST = 0.1
+_hs_steps = np.arange(_HS_N)
+_hs_out = -5.0 + 3.0 * np.sin(2 * np.pi * _hs_steps / 96.0)
+_hs_prices = 1.0 + 0.8 * np.sin(2 * np.pi * (_hs_steps - 30) / 96.0)
+
+
+def _hs_opt():
+    p = _dsp_om.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=750.0)
+    p.mixing_valve_target = 21.0
+    return _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(p), _dsp_om.OptimizationConfig())
+
+
+def _hs_state():
+    return _dsp_om.ThermalState(
+        room_temperature=20.5, slab_temperature=21.0, upper_floor_temperature=20.5,
+        lower_floor_temperature=20.5, outdoor_temperature=-5.0, buffer_tank_temperature=35.0)
+
+
+def _hs_series(cost, cap=_hs_math.inf):
+    return _dsp_om.ForecastSeries(
+        prices=_hs_prices, outdoor_temps=_hs_out,
+        second_source=None if cap is None else _hs_Src(
+            capacity_kw=np.full(_HS_N, cap), design_spread_k=5.0),
+        source_cost=None if cost is None else np.full(_HS_N, cost))
+
+
+def _hs_solve(cost, cap=_hs_math.inf):
+    return _hs_opt().optimize(inputs=_dsp_om.SolveInputs(
+        state=_hs_state(), forecast=_hs_series(cost, cap),
+        start_time=datetime(2026, 1, 10, tzinfo=UTC)))
+
+
+_hs_off = _hs_solve(None, None)
+_hs_free = _hs_solve(0.0)
+_hs_dear = _hs_solve(50.0)
+R.check(
+    "part 2: the source's fuel is priced inside the objective: free fuel runs the pump zero kWh, "
+    "fuel dearer than any pump heat leaves the source idle and the pump running (#4001)",
+    sum(_hs_free.power_schedule) == 0.0 and sum(_hs_free.source_kw_schedule) > 0.0
+    and sum(_hs_dear.power_schedule) > 0.0 and _hs_dear.source_fuel_cost < 0.01,
+    f"free pump {sum(_hs_free.power_schedule)} source {sum(_hs_free.source_kw_schedule or [0])}; "
+    f"dear pump {sum(_hs_dear.power_schedule)} fuel {_hs_dear.source_fuel_cost}",
+)
+_hs_nocost = _hs_solve(None)
+R.check(
+    "part 2 null control: no source, or a source with no cost, is the solve without one: "
+    "same plan bit for bit, no fuel and no source schedule (#4001)",
+    _hs_nocost.power_schedule == _hs_off.power_schedule
+    and _hs_nocost.objective_value == _hs_off.objective_value
+    and _hs_off.source_kw_schedule is None and _hs_off.source_fuel_cost is None
+    and _hs_nocost.source_fuel_cost is None
+    and _hs_vs.priced_source(_hs_Src(capacity_kw=np.zeros(_HS_N), design_spread_k=5.0), np.ones(_HS_N), _HS_N) == (None, None),
+)
+
+# The scalar objective and its batch twin, captured on the solve's own horizon.
+_hs_h = []
+_hs_real_space_only = _dsp_om.HeatPumpOptimizer._optimize_space_only
+
+
+def _hs_capture(self, h):
+    _hs_h.append(h)
+    return _hs_real_space_only(self, h)
+
+
+_dsp_om.HeatPumpOptimizer._optimize_space_only = _hs_capture
+try:
+    _hs_cap_opt = _hs_opt()
+    _hs_mid = _hs_cap_opt.optimize(inputs=_dsp_om.SolveInputs(
+        state=_hs_state(), forecast=_hs_series(_HS_MID_COST), start_time=datetime(2026, 1, 10, tzinfo=UTC)))
+finally:
+    _dsp_om.HeatPumpOptimizer._optimize_space_only = _hs_real_space_only
+_hs_hz = _hs_h[0]
+_, _hs_obj, _hs_objb, _hs_paid = _hs_cap_opt._solve_objectives(_hs_hz)
+R.check(
+    "part 2: the fuel is never in predicted_cost, which stays the electricity the plan buys (#4001)",
+    sum(_hs_mid.power_schedule) > 0.0 and _hs_mid.source_fuel_cost > 0.1
+    and _hs_mid.predicted_cost == float(_hs_paid(np.asarray(_hs_mid.power_schedule)))
+    and _hs_free.predicted_cost == 0.0
+    and abs(_hs_mid.source_fuel_cost - _HS_MID_COST * 0.25 * _hs_math.fsum(_hs_mid.source_kw_schedule)) < 1e-9,
+    f"pump {sum(_hs_mid.power_schedule)} fuel {_hs_mid.source_fuel_cost} predicted {_hs_mid.predicted_cost}",
+)
+_hs_rng = np.random.default_rng(4001)
+_hs_mat = _hs_rng.uniform(0.0, 3.0, size=(6, _HS_N))
+_hs_mat[0] = 0.0
+_hs_rows = [_hs_obj(row) for row in _hs_mat]
+_hs_batch = _hs_objb(_hs_mat)
+_hs_hz_off = _hs_replace(_hs_hz, second_source=None, source_cost=None)
+_, _hs_obj_off, _, _ = _hs_cap_opt._solve_objectives(_hs_hz_off)
+R.check(
+    "part 2: the batch twin equals the scalar objective bit for bit per row with the source priced, "
+    "and the source moves the objective of a schedule that leaves heat to it (#4001)",
+    all(a == b for a, b in zip(_hs_rows, _hs_batch.tolist()))
+    and _hs_obj(_hs_mat[0]) != _hs_obj_off(_hs_mat[0]),
+    f"scalar {_hs_rows} batch {_hs_batch.tolist()}",
+)
+
+# The terminal cap: a deficit is bought back at most at the source's price.
+_hs_tc_opt = _hs_opt()
+_hs_tc_args = (_hs_prices, _hs_out)
+_hs_tc_plain = _hs_tc_opt._terminal_cost(*_hs_tc_args)[0]
+_hs_tc_cheap = _hs_tc_opt._terminal_cost(*_hs_tc_args, source_price=0.01)[0]
+_hs_tc_dear = _hs_tc_opt._terminal_cost(*_hs_tc_args, source_price=1e6)[0]
+_hs_cold = [np.full(3, 15.0)] * 5
+R.check(
+    "part 2: the terminal refill is capped at the source's price where it is cheaper, "
+    "and unchanged where it is dearer (#4001)",
+    0.0 < _hs_tc_cheap(*_hs_cold) < _hs_tc_plain(*_hs_cold)
+    and _hs_tc_dear(*_hs_cold) == _hs_tc_plain(*_hs_cold)
+    and _hs_vs.end_price(_hs_hz.second_source, _hs_hz.source_cost) == _HS_MID_COST
+    and _hs_vs.end_price(None, None) is None,
+    f"cheap {_hs_tc_cheap(*_hs_cold)} plain {_hs_tc_plain(*_hs_cold)}",
+)
+
+# The replay and the reference.
+_hs_zero = np.zeros(_HS_N)
+_hs_rp = [
+    _hs_tc_opt._replay_end_state(_hs_state(), _hs_zero, _hs_WS.from_horizon(hz), 0.25)
+    for hz in (_hs_hz_off, _hs_hz)]
+_hs_ws_on = _hs_WS.from_horizon(_hs_hz)
+_hs_ws_off = _hs_WS.from_horizon(_hs_hz_off)
+_hs_bl_on = _hs_tc_opt._compute_baseline_power(_hs_ws_on, _hs_state(), 0.25)
+_hs_bl_off = _hs_tc_opt._compute_baseline_power(_hs_ws_off, _hs_state(), 0.25)
+R.check(
+    "part 2: the plan's end state is replayed with the source's heat, and the savings reference "
+    "is the pump alone: no reference path reads the source (#4001)",
+    _hs_rp[1].room_temperature > _hs_rp[0].room_temperature
+    and _hs_ws_on.second_source is _hs_hz.second_source
+    and np.array_equal(_hs_bl_on[0], _hs_bl_off[0])
+    and _hs_bl_on[1].room_temperature == _hs_bl_off[1].room_temperature,
+    f"replay {_hs_rp[0].room_temperature} -> {_hs_rp[1].room_temperature}",
+)
+_hs_ps_cost = np.full(_HS_N, 0.4)
+_hs_ps_cost[0] = np.nan
+_hs_ps_cost[-1] = 0.7
+_hs_ps, _hs_pc = _hs_vs.priced_source(
+    _hs_Src(capacity_kw=np.full(_HS_N - 2, 0.5), design_spread_k=5.0), _hs_ps_cost[:-3], _HS_N)
+_hs_end_cap = np.full(_HS_N, 2.0)
+_hs_end_cap[-1] = 0.0
+# A capacity reading below zero is a source that is off on that step, published as 0 kW.
+_hs_neg_cap = np.full(_HS_N, 1.5)
+_hs_neg_cap[2] = -3.0
+_hs_neg = _hs_vs.priced_source(_hs_Src(capacity_kw=_hs_neg_cap, design_spread_k=5.0), np.full(_HS_N, 0.4), _HS_N)[0]
+# A cost below zero is no price: that step carries no capacity and no fuel, and
+# a source priced below zero on every step is no source.
+_hs_negc_cost = np.full(_HS_N, 0.4)
+_hs_negc_cost[4] = -1.0
+_hs_negc, _hs_negc_c = _hs_vs.priced_source(
+    _hs_Src(capacity_kw=np.full(_HS_N, 1.5), design_spread_k=5.0), _hs_negc_cost, _HS_N)
+_hs_negc_all = _hs_vs.priced_source(
+    _hs_Src(capacity_kw=np.full(_HS_N, 1.5), design_spread_k=5.0), np.full(_HS_N, -1.0), _HS_N)
+R.check(
+    "part 2: a step with no cost, or past the forecast, carries no source capacity and no cost; "
+    "a capacity below zero is published as none, a cost below zero carries no capacity and no fuel; "
+    "the terminal cap reads the last step's cost, and only where the source is on there (#4001)",
+    _hs_ps is not None and _hs_ps.capacity_kw[0] == 0.0 and _hs_pc[0] == 0.0
+    and _hs_neg.capacity_kw[2] == 0.0 and _hs_neg.capacity_kw[3] == 1.5
+    and _hs_negc.capacity_kw[4] == 0.0 and _hs_negc_c[4] == 0.0
+    and _hs_negc.capacity_kw[5] == 1.5 and _hs_negc_c[5] == 0.4
+    and _hs_negc_all == (None, None)
+    and _hs_ps.capacity_kw[1] == 0.5 and _hs_pc[1] == 0.4
+    and not _hs_ps.capacity_kw[_HS_N - 3:].any() and not _hs_pc[_HS_N - 3:].any()
+    and _hs_vs.end_price(_hs_Src(capacity_kw=np.full(_HS_N, 2.0), design_spread_k=5.0), _hs_ps_cost) == 0.7
+    and _hs_vs.end_price(_hs_Src(capacity_kw=_hs_end_cap, design_spread_k=5.0), _hs_ps_cost) is None,
+    f"capacity {_hs_ps and _hs_ps.capacity_kw[:3]} cost {_hs_pc}",
+)
+
+# The hot-water path publishes the source's schedule and fuel like the space path.
+_hs_dp = _dsp_om.ThermalParameters(
+    mixing_valve_mode="manual", buffer_tank_volume=750.0, dhw_enabled=True, dhw_tank_volume=200.0)
+_hs_dp.mixing_valve_target = 21.0
+_hs_dhw = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_hs_dp), _dsp_om.OptimizationConfig()).optimize(
+    inputs=_dsp_om.SolveInputs(
+        state=_dsp_om.ThermalState(
+            room_temperature=20.5, slab_temperature=21.0, upper_floor_temperature=20.5,
+            lower_floor_temperature=20.5, outdoor_temperature=-5.0, buffer_tank_temperature=35.0,
+            dhw_temperature=48.0, dhw_hours_since_legionella=20.0),
+        forecast=_hs_series(0.0), start_time=datetime(2026, 1, 10, tzinfo=UTC)))
+R.check(
+    "part 2: the hot-water solve path publishes the source's kW schedule and its fuel (#4001)",
+    _hs_dhw.dhw_power_schedule != [] and _hs_dhw.source_kw_schedule is not None
+    and sum(_hs_dhw.source_kw_schedule) > 0.0 and _hs_dhw.source_fuel_cost == 0.0,
+    f"dhw {sum(_hs_dhw.dhw_power_schedule)} source {_hs_dhw.source_kw_schedule and sum(_hs_dhw.source_kw_schedule)}",
+)
+# D12 matrix over the plant axes part 2 reaches (owner order 2026-12-04/05):
+# layout (one zone / two zones), valve mode, tank volume at its range, emitter
+# spread, and PV surplus. Per row: a zero-capacity source is the solve without
+# one bit for bit (the null), and free fuel never plans more pump kWh than off.
+_hs_mx = {}
+for _hs_tz in (False, True):
+    for _hs_mode in ("manual", "smart_write"):
+        for _hs_l in (100.0, 750.0, 3000.0):
+            for _hs_pv in (None, np.full(24, 1.0)):
+                _hs_mp = _dsp_om.ThermalParameters(
+                    mixing_valve_mode=_hs_mode, buffer_tank_volume=_hs_l, two_zone_enabled=_hs_tz,
+                    emitter_design_delta_t=15.0 if _hs_tz else 5.0)
+                _hs_mp.mixing_valve_target = 21.0
+                _hs_mcfg = _dsp_om.OptimizationConfig()
+
+                def _hs_m(cap, cost, _p=_hs_mp, _c=_hs_mcfg, _pv=_hs_pv):
+                    return _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_p), _c).optimize(
+                        inputs=_dsp_om.SolveInputs(
+                            state=_hs_state(), start_time=datetime(2026, 1, 10, tzinfo=UTC),
+                            forecast=_dsp_om.ForecastSeries(
+                                prices=_hs_prices[:24], outdoor_temps=_hs_out[:24], pv_surplus=_pv,
+                                second_source=None if cap is None else _hs_Src(
+                                    capacity_kw=np.full(24, cap), design_spread_k=5.0),
+                                source_cost=None if cost is None else np.full(24, cost))))
+                _hs_m_off, _hs_m_zero, _hs_m_free = _hs_m(None, None), _hs_m(0.0, 0.0), _hs_m(_hs_math.inf, 0.0)
+                _hs_mx[(_hs_tz, _hs_mode, _hs_l, _hs_pv is not None)] = (
+                    _hs_m_zero.power_schedule == _hs_m_off.power_schedule
+                    and _hs_m_zero.objective_value == _hs_m_off.objective_value
+                    and _hs_m_zero.source_kw_schedule is None,
+                    sum(_hs_m_free.power_schedule) <= sum(_hs_m_off.power_schedule) + 1e-9,
+                )
+R.check(
+    "part 2 D12 matrix: on every layout, valve mode, tank volume and PV row a zero-capacity source "
+    "is the solve without one bit for bit, and free fuel never plans more pump kWh (#4001)",
+    len(_hs_mx) == 24 and all(a and b for a, b in _hs_mx.values()),
+    f"{ {k: v for k, v in _hs_mx.items() if not all(v)} }",
+)
+import subprocess as _hs_sp  # noqa: E402
+R.check(
+    "part 2: the hot-water planner reads no source (pricing pump hot water against it is part 5) (#4001)",
+    _hs_sp.run(["git", "grep", "-n", "second_source", "--",
+                "custom_components/heatpump_optimizer/dhw_planner.py"],
+               capture_output=True, text=True).stdout == "",
+)
+
+R.section("hot-water approach learned per install (R11-OUTSIDE-DHW-APPROACH-LEARNER, Bankaifan #3529)")
+# Bankaifan's 60 s series (#3529, comment 7556716141), cut by dev/audit/harnesses/dhw_short_charge.py.
+import bisect as _ap_bisect  # noqa: E402
+from pathlib import Path as _ApPath  # noqa: E402
+
+from heatpump_optimizer import dhw_approach as _ap  # noqa: E402
+from heatpump_optimizer.const import COMBI_TANK_PRESETS as _AP_PRESETS  # noqa: E402
+from heatpump_optimizer.inputs import InputReader as _ApReader  # noqa: E402
+
+_AP_FIX = json.loads((_ApPath(__file__).resolve().parents[1] / "dev" / "audit" / "harnesses" / "dhw_short_charge"
+                      / "contrib-2026-12-05-to-07.json").read_text())
+_AP_MODE, _AP_SUP, _AP_TANK = "sensor.e_7ed5f45e6c", "sensor.heat_pump_supply_temp", "sensor.dhw_temp"
+_AP_MIN = timedelta(minutes=1)
+_AP_CFG = SimpleNamespace(mode_leg_heat_min_minutes=10.0, mode_leg_dhw_min_minutes=10.0)
+_AP_S = _ap.Sample
+_AP_PASSES = (_AP_S(14.5, True, False), _AP_S(15.5, True, True), _AP_S(1.5, True, False), _AP_S(7.0, True, False))
+
+
+def _ap_rows(entity):
+    return [(datetime.fromisoformat(r[0]), float(r[1])) for r in _AP_FIX["states"][entity]]
+
+
+def _ap_at(rows, t):
+    """The row in force at ``t``: its value and its age in minutes, as a polling source reports it."""
+    i = _ap_bisect.bisect_right([r[0] for r in rows], t) - 1
+    return (rows[i][1], (t - rows[i][0]).total_seconds() / 60.0) if i >= 0 else (None, None)
+
+
+def _ap_charges():
+    """Each run of the operating-mode sensor in hot water: entry and exit."""
+    out, entry = [], None
+    for row in _AP_FIX["states"][_AP_MODE]:
+        t = datetime.fromisoformat(row[0])
+        if row[1] == "hot_water" and entry is None:
+            entry = t
+        elif row[1] != "hot_water" and entry is not None:
+            out.append((entry, t))
+            entry = None
+    return out
+
+
+class _ApStore:
+    saved = None
+
+    async def async_save(self, data):
+        self.saved = data
+
+
+def _ap_ctx(t, sup, tank, **over):
+    s, sa = _ap_at(sup, t)
+    k, ka = _ap_at(tank, t)
+    return _ds_mod.SwitchContext(**{"supply_c": s, "supply_age_min": sa, "supply_polls": True, "tank_c": k,
+                                    "tank_age_min": ka, "tank_polls": True, **over})
+
+
+def _ap_drive(sup=None, served=10.0, rec=None, **over):
+    """Every fixture charge through note_mode_write and a note_pass each minute, as the arbiter drives them."""
+    sup, tank = sup or _ap_rows(_AP_SUP), _ap_rows(_AP_TANK)
+    if rec is None:
+        rec = _ds_mod._Record(None, _ApStore())
+        rec.loaded, rec.served_dhw_min = True, served
+    for entry, exit_ in _ap_charges():
+        _ds_mod.note_mode_write(rec, entry, _ML_H, _ML_D, _ap_ctx(entry, sup, tank, **over))
+        t = entry + _AP_MIN
+        while t < exit_:
+            _asyncio.run(_ds_mod.note_pass(rec, t, _ap_ctx(t, sup, tank, **over)))
+            t += _AP_MIN
+        _ds_mod.note_mode_write(rec, exit_, _ML_D, _ML_H, _ap_ctx(exit_, sup, tank, **over))
+    return rec
+
+
+_ap_rec = _ap_drive()
+_ap_got = _ap_rec.learner.approach
+_ap_series = (14.5, 15.5, 1.5, 7.0)  # dhw_short_charge.py series, the passed charges
+_ap_rule = _ds_legs.entry_rule(_ds_legs.DEFAULT_RULE, _AP_CFG, _ds_legs.IDLE, False, _ap_got.minutes)
+_ap_base = _ds_legs.entry_rule(_ds_legs.DEFAULT_RULE, _AP_CFG, _ds_legs.IDLE, False)
+R.check(
+    "the fixture's charges, driven on the 1-min tick, keep the four passes within one tick of the series and tally "
+    "the two short legs; the estimate is 10.75 within one tick and serves the hot-water leg it; null: no approach "
+    "serves the configured 10",
+    len(_ap_got.samples) == 4 and _ap_got.short == 2 and all(s.passed for s in _ap_got.samples)
+    and all(abs(s.minutes - m) <= 1.0 for s, m in zip(_ap_got.samples, _ap_series))
+    and abs(_ap_got.minutes - 10.75) <= 1.0 and _ap_rule.dhw_min == _ap_got.minutes > 10.0
+    and len(_ap_rec.store.saved["dhw_approach"]["samples"]) == 4
+    and _ap_base.dhw_min == 10.0,
+    f"{_ap_got} {_ap_got.minutes} {_ap_rule} {_ap_base}",
+)
+_ap_table = (_ap.estimate(_AP_PASSES, False), _ap.estimate(_AP_PASSES[:1] + _AP_PASSES[2:], False),
+             _ap.estimate((*_AP_PASSES, _AP_S(10.75, False, False)), False),
+             _ap.estimate((*_AP_PASSES[2:], *(_AP_S(10.75, False, False),) * 3), False),
+             _ap.estimate((_AP_S(5.0, True, False), _AP_S(6.0, True, False), *(_AP_S(9.0, False, False),) * 2), False))
+R.check(
+    "the product-limit median of the design's table: the passes give 10.75 (the midpoint at survival 0.5), without "
+    "15.5 they give 7.0, one leg censored at 10.75 lifts it to 14.5, two passes beside three such legs give 10.75; "
+    "survival reaching 0.5 exactly at the last pass reads the largest kept duration, 9",
+    _ap_table == (10.75, 7.0, 14.5, 10.75, 9.0), str(_ap_table),
+)
+
+
+def _ap_run(at, latch=True, steps=14):
+    """From the passes, append legs censored at ``at`` minutes (or at the minimum served, ``None``)."""
+    a = _ap.Approach(_AP_PASSES)
+    a.raised = a.minutes > 0.0
+    seq = [a.minutes]
+    for _ in range(steps):
+        served = max(10.0, seq[-1]) if at is None else at
+        a.book_leg(served, False, False, served)
+        a.raised = a.raised and latch
+        seq.append(a.minutes)
+    return seq
+
+
+_ap_latched, _ap_served, _ap_unlatched = _ap_run(10.75), _ap_run(None), _ap_run(10.75, latch=False)
+R.check(
+    "once raised, legs cut at the learned minimum before the pass never undo the raise: appending legs censored at "
+    "10.75 past every pass's eviction holds the estimate at or above 10.75, as the design's sequence",
+    _ap_latched == [10.75] + [14.5] * 6 + [15.0] + [10.75] * 7 and min(_ap_latched) >= 10.75, str(_ap_latched),
+)
+R.check(
+    "the gate's own control: the same run with the raised flag cleared at each step reaches 0 at the 10th append",
+    _ap_unlatched[10] == 0.0 and all(v > 0.0 for v in _ap_unlatched[:10]), str(_ap_unlatched),
+)
+R.check(
+    "legs censored at the minimum served each time climb to the cap and stay there: a frozen supply that never "
+    "passes reads as a long approach, bounded by one plan step",
+    _ap_served == [10.75, 14.5, 14.5] + [15.0] * 12 and max(_ap_served) <= _ds_legs.LEG_MIN_MAX_MINUTES,
+    str(_ap_served),
+)
+R.check(
+    "eviction lowers by design: the 15.5 pass leaving the window drops the estimate from 15.0 to 10.75",
+    _ap_latched[7:9] == [15.0, 10.75], str(_ap_latched[6:10]),
+)
+_ap_short = _ap.Approach(_AP_PASSES)
+_ap_short_before = _ap_short.minutes
+_ap_short.book_leg(4.0, False, False, 10.0)
+R.check(
+    "a leg censored below the minimum it was served is tallied, not kept, and leaves the estimate unchanged",
+    _ap_short.short == 1 and len(_ap_short.samples) == 4 and _ap_short.minutes == _ap_short_before,
+    f"{_ap_short}",
+)
+_ap_fresh = _ap.Approach()
+for _ in range(3):
+    _ap_fresh.book_leg(12.0, False, False, 10.0)
+R.check(
+    "a fresh install never raises from censored evidence alone: three long legs without a pass read 0 and set no "
+    "flag; null control, one pass among them raises",
+    _ap_fresh.minutes == 0.0 and not _ap_fresh.raised
+    and _ap.estimate((*_ap_fresh.samples, _AP_S(9.0, True, False)), False) > 0.0,
+    f"{_ap_fresh}",
+)
+
+# The stamp a comparison is taken at (carries r1, r4).
+_ap_five = []
+for _ap_row in _ap_rows(_AP_SUP):
+    if not _ap_five or _ap_row[0] - _ap_five[-1][0] >= timedelta(minutes=5):
+        _ap_five.append(_ap_row)
+_ap_slow = _ap_drive(_ap_five).learner.approach
+R.check(
+    "a supply reporting every 5 min closes each charge at its first report above the tank: never before the 1-min "
+    "close, at most 5 min after it",
+    len(_ap_slow.samples) == 4
+    and all(0.0 <= s.minutes - f.minutes <= 5.0 for s, f in zip(_ap_slow.samples, _ap_got.samples)),
+    f"{_ap_slow}",
+)
+_ap_ep = _ap.Episode(_DS_T0, False, 10.0)
+_ap_when = _DS_T0 + timedelta(minutes=3)
+_ap_stamps = {
+    "polling, stamped before entry": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, 4.0, True), (45.0, 3.5, True)),
+    "polling, stamped at entry": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, 3.0, True), (45.0, 3.0, True)),
+    "polling, stamped after entry": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, 1.0, True), (45.0, 0.0, True)),
+    "on-change supply, held": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, 40.0, False), (45.0, 0.5, True)),
+    "on-change tank falls below a held supply": _ap.passed_minutes(
+        _ap_ep, _ap_when, (50.0, 4.0, True), (45.0, 30.0, False)),
+    "age ahead of the clock": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, -1.0, True), (45.0, 0.0, True)),
+    "supply at the tank": _ap.passed_minutes(_ap_ep, _ap_when, (45.0, 0.0, True), (45.0, 0.0, True)),
+}
+R.check(
+    "a comparison of polling readings both stamped before entry is no close; one stamped after closes at the "
+    "later stamp; an "
+    "on-change source is current at the tick, so its report or the tank's fall closes there; an unknowable age "
+    "or supply at the tank does not close",
+    _ap_stamps == {"polling, stamped before entry": None, "polling, stamped at entry": None,
+                   "polling, stamped after entry": 3.0,
+                   "on-change supply, held": 3.0, "on-change tank falls below a held supply": 3.0,
+                   "age ahead of the clock": None, "supply at the tank": None},
+    str(_ap_stamps),
+)
+
+
+def _ap_one(first=None, later=None, **ctx):
+    """One episode opened at T0 with supply below the tank, a pass at +1 min with ``later``, then supply above."""
+    rec = _ds_mod._Record(None, _ApStore())
+    rec.loaded, rec.served_dhw_min = True, 10.0
+    base = {"supply_c": 30.0, "supply_age_min": 0.0, "supply_polls": True, "tank_c": 45.0, "tank_age_min": 0.0,
+            "tank_polls": True}
+    _ds_mod.note_mode_write(rec, _DS_T0, _ML_H, _ML_D, _ds_mod.SwitchContext(**{**base, **ctx, **(first or {})}))
+    opened = rec.approach_ep is not None
+    _asyncio.run(_ds_mod.note_pass(rec, _DS_T0 + _AP_MIN, _ds_mod.SwitchContext(**{**base, **ctx, **(later or {})})))
+    _asyncio.run(_ds_mod.note_pass(rec, _DS_T0 + 2 * _AP_MIN, _ds_mod.SwitchContext(
+        **{**base, **ctx, **(later or {}), "supply_c": 50.0})))
+    return opened, rec.learner.approach.samples, rec.approach_ep
+
+
+_ap_cases = {
+    "reference": _ap_one(),
+    "feedback loop moved": _ap_one(later={"loop_moved": True}),
+    "electric heat lit": _ap_one(later={"electric_heat": True}),
+    "electric heat lit as supply passes": _ap_one(later={"electric_heat": True, "supply_c": 50.0}),
+    "defrost": _ap_one(later={"defrosting": True}),
+    "not plan control": _ap_one(later={"plan_control": False}),
+    "supply off": _ap_one(later={"supply_on": False}),
+    "combi turned on": _ap_one(later={"combi": True}),
+}
+_ap_case_shape = {k: (v[0], len(v[1]), v[2] is None) for k, v in _ap_cases.items()}
+R.check(
+    "the episode void set: the power-feedback loop keeps the episode, which closes passed; electric heat, defrost, "
+    "a non-plan mode, supply off or a combi store drop it unbooked; void_cause still names feedback_loop",
+    _ap_case_shape == {"reference": (True, 1, True), "feedback loop moved": (True, 1, True),
+                       "electric heat lit": (True, 0, True), "electric heat lit as supply passes": (True, 0, True),
+                       "defrost": (True, 0, True),
+                       "not plan control": (True, 0, True), "supply off": (True, 0, True),
+                       "combi turned on": (True, 0, True)}
+    and _ds_mod.SwitchContext(loop_moved=True).void_cause() == "feedback_loop",
+    str(_ap_case_shape),
+)
+_ap_opens = {
+    "supply at the tank": _ap_one(first={"supply_c": 45.0})[0],
+    "no supply reading": _ap_one(first={"supply_c": None})[0],
+    "no tank reading": _ap_one(first={"tank_c": None})[0],
+    "combi store": _ap_one(combi=True)[0],
+    "boost held": _ap_one(first={"boost_held": True})[0],
+}
+_ap_off = _ds_mod._Record(None, _ApStore())
+_ap_off.loaded = True
+_ds_mod.note_mode_write(_ap_off, _DS_T0, _ML_H, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
+_ap_unloaded = _ds_mod._Record(None, _ApStore())
+_ap_unloaded.served_dhw_min = 10.0
+_ds_mod.note_mode_write(_ap_unloaded, _DS_T0, _ML_H, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
+_ap_resend = _ds_mod._Record(None, _ApStore(), leg=(_ML_D, _DS_T0, _ML_H))
+_ap_resend.loaded, _ap_resend.served_dhw_min = True, 10.0
+_ds_mod.note_mode_write(_ap_resend, _DS_T0, _ML_D, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
+R.check(
+    "no episode opens with supply at or above the tank, a reading absent, a combi store, a void cause, the "
+    "hot-water minimum off (0 served), a store not loaded, or a re-send of hot water",
+    _ap_opens == dict.fromkeys(_ap_opens, False) and _ap_off.approach_ep is None
+    and _ap_unloaded.approach_ep is None and _ap_resend.approach_ep is None,
+    f"{_ap_opens} {_ap_off.approach_ep} {_ap_unloaded.approach_ep} {_ap_resend.approach_ep}",
+)
+
+
+def _ap_kept(stamp):
+    """Hot water written over a charge the actual-duty role kept since T0 - 2 min, at a pass stamped ``stamp``."""
+    rec = _ds_mod._Record(None, _ApStore(), leg=(_ML_H, _DS_T0 - 30 * _AP_MIN, None))
+    rec.loaded, rec.served_dhw_min = True, 10.0
+    rec.observed_keep = ("dhw", _DS_T0 - 2 * _AP_MIN, stamp)
+    _ds_mod.note_mode_write(rec, _DS_T0, _ML_H, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
+    return rec.approach_ep is not None, rec.leg_observed
+
+
+_ap_keeps = {"kept at this pass": _ap_kept(_DS_T0), "kept at an earlier pass": _ap_kept(_DS_T0 - _AP_MIN)}
+R.check(
+    "a hot-water write keeping a charge the pump started (the #3529 observed leg) opens no approach episode; "
+    "the same write with the keep stamped at another pass opens one",
+    _ap_keeps == {"kept at this pass": (False, True), "kept at an earlier pass": (True, False)},
+    str(_ap_keeps),
+)
+_ap_det = _DsArb(_ML_ON)
+_ap_det_rec = _ds_mod.record_for(_ap_det)
+_ap_det_rec.loaded, _ap_det_rec.served_dhw_min = True, 10.0
+_ds_mod.note_mode_write(_ap_det_rec, _DS_T0, _ML_H, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
+_ap_det_open = _ap_det_rec.approach_ep is not None
+_ds_mod.detach(_ap_det)
+R.check(
+    "detaching the record drops an open approach episode uncounted, as it drops the switch episode",
+    _ap_det_open and _ap_det_rec.approach_ep is None and not _ap_det_rec.learner.approach.samples,
+    f"{_ap_det_open} {_ap_det_rec.approach_ep}",
+)
+_ap_left = _ds_mod._Record(None, _ApStore())
+_ap_left.loaded, _ap_left.served_dhw_min = True, 10.0
+_ap_lctx = _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0, supply_polls=True, supply_age_min=0.0)
+_ds_mod.note_mode_write(_ap_left, _DS_T0, _ML_H, _ML_D, _ap_lctx)
+_ds_mod.note_mode_write(_ap_left, _DS_T0 + timedelta(minutes=12), _ML_D, _ML_H, _ap_lctx)
+_ap_zero = _ds_mod._Record(None, _ApStore())
+_ap_zero.loaded, _ap_zero.served_dhw_min = True, 10.0
+_ds_mod.note_mode_write(_ap_zero, _DS_T0, _ML_H, _ML_D, _ap_lctx)
+_ds_mod.note_mode_write(_ap_zero, _DS_T0, _ML_D, _ML_H, _ap_lctx)
+R.check(
+    "a mode write leaving hot water books the open episode censored at its duration and closes it; one leaving "
+    "at the entry's instant is tallied short of its minimum",
+    _ap_left.learner.approach.samples == (_AP_S(12.0, False, False),) and _ap_left.approach_ep is None
+    and _ap_zero.learner.approach.short == 1 and _ap_zero.dirty,
+    f"{_ap_left.learner.approach} {_ap_zero.learner.approach}",
+)
+
+
+def _ap_parity(approach, combi=False, cfg=None):
+    """The solve's rule and the arbiter's from one planner_fields call, with a learned approach."""
+    c = _DsArb(_ML_ON)
+    rec = _ds_mod.record_for(c)
+    rec.loaded, rec.combi = True, combi
+    rec.learner = _ds_mod.DutySwitchLearner(approach=approach)
+    cfg = cfg or _DsConfig.from_mapping(c._config)
+    solve = _ml_om._leg_rule(SimpleNamespace(config=_ml_om.OptimizationConfig(**_ds_mod.planner_fields(c, cfg))))
+    return solve, _ds_mod.leg_rule(rec, cfg), rec.served_dhw_min
+
+
+_ap_par = {"learned": _ap_parity(_ap.Approach(_AP_PASSES, True)), "empty": _ap_parity(_ap.Approach()),
+           "combi": _ap_parity(_ap.Approach(_AP_PASSES, True), combi=True),
+           "minimum off": _ap_parity(_ap.Approach(_AP_PASSES, True), cfg=SimpleNamespace(
+               mode_leg_heat_min_minutes=10.0, mode_leg_dhw_min_minutes=0.0))}
+R.check(
+    "planner and arbiter read one latched approach: equal LegRules, the hot-water minimum raised to 10.75 and "
+    "served as such; null controls, an empty record, a combi store and a minimum of 0 serve what they serve today",
+    all(s == a for s, a, _ in _ap_par.values())
+    and [(v[0].dhw_min, v[2]) for v in _ap_par.values()] == [(10.75, 10.75), (10.0, 10.0), (10.0, 10.0), (0.0, 0.0)]
+    and all(v[0].heat_min == 10.0 for v in _ap_par.values()),
+    str({k: (v[0].dhw_min, v[1].dhw_min, v[2]) for k, v in _ap_par.items()}),
+)
+_ap_full = _ds_mod.DutySwitchLearner(approach=_ap.Approach(_AP_PASSES, True, 2))
+_ap_back = _ds_mod.DutySwitchLearner.from_record(json.loads(json.dumps(_ap_full.stored_record())))
+_ap_old = _ds_mod.DutySwitchLearner().stored_record()
+_ap_bad = [_ds_mod.DutySwitchLearner.from_record({**_ap_old, "dhw_approach": bad}).approach for bad in (
+    {"samples": [], "short": 0}, {"samples": [[1.0, True]], "raised": False, "short": 0},
+    {"samples": [[-1.0, True, False]], "raised": False, "short": 0}, {"samples": [], "raised": 1, "short": 0},
+    {"samples": [[float("nan"), True, False]], "raised": False, "short": 0},
+    {"samples": [[1.0, True, False]] * 11, "raised": False, "short": 0}, "x",
+    {"samples": [[0.0, False, False]], "raised": False, "short": 0},
+    {"samples": [[1440.5, False, False]], "raised": False, "short": 0},
+    {"samples": [], "raised": True, "short": 10**9 + 1})]
+_ap_edges = [_ap.Approach.from_stored(doc) for doc in (
+    {"samples": [[1440.0, False, False]], "raised": False, "short": 0},
+    {"samples": [[1.0, True, False]] * 10, "raised": True, "short": 0},
+    {"samples": [], "raised": True, "short": 10**9})]
+R.check(
+    "the samples and the raised flag survive the store; a record without the key (every older one) reads empty, "
+    "flag clear, and writes no key; a malformed or out-of-bound key (a 0-min or 1440.5-min leg, 11 samples) reads "
+    "empty and keeps the directions; the bounds themselves (1440 min, 10 samples, tallies of 0 and 1e9) load",
+    _ap_back == _ap_full and "dhw_approach" not in _ap_old
+    and _ds_mod.DutySwitchLearner.from_record(_ap_old) == _ds_mod.DutySwitchLearner()
+    and all(b == _ap.Approach() for b in _ap_bad)
+    and [len(e.samples) for e in _ap_edges] == [1, 10, 0] and _ap_edges[1].raised and _ap_edges[2].short == 10**9,
+    f"{_ap_back.approach} {_ap_bad} {_ap_edges}",
+)
+_ap_pub = (_ds_mod.DutySwitchLearner().published(_DS_T0), _ap_full.published(_DS_T0))
+R.check(
+    "the compressor-starts sensor publishes the estimate, the kept count and the short tally once a leg is booked; "
+    "an install with none publishes no new key",
+    _ap_pub == ({}, {"dhw_approach_minutes": 10.75, "dhw_approach_kept": 4, "dhw_approach_short": 2}),
+    str(_ap_pub),
+)
+
+
+def _ap_inputs(supply, tank, params=None):
+    """approach_inputs over states with units, through the arbiter's InputReader."""
+    hass = FakeHass({"sensor.sup": FakeState(supply[0], attributes={"unit_of_measurement": supply[1]}),
+                     "sensor.tank": FakeState(tank[0], attributes={"unit_of_measurement": tank[1]})})
+    reader = _ApReader(hass, {"heat_pump_supply_temp_entity": "sensor.sup", "dhw_temp_entity": "sensor.tank"})
+    return _ds_mod.approach_inputs(reader, params or SimpleNamespace(combi_tank_active=False))
+
+
+_ap_hass = FakeHass({"sensor.sup": FakeState("30.0", attributes={"unit_of_measurement": "°C"})})
+_ap_hass.states.get("sensor.sup").last_updated = _DS_T0
+_ap_hass.states.get("sensor.sup").last_reported = _DS_T0 + timedelta(minutes=1)
+_ap_seen = _ds_mod.approach_inputs(_ApReader(_ap_hass, {"heat_pump_supply_temp_entity": "sensor.sup"}),
+                                   SimpleNamespace(combi_tank_active=False))
+_ap_quiet = _ap_inputs(("30.0", "°C"), ("45.0", "°C"))
+R.check(
+    "a source seen re-reporting reads as polling and one that reports on change does not; an unconfigured DHW probe "
+    "reads no value and no polling",
+    _ap_seen["supply_polls"] is True and _ap_seen["tank_polls"] is False and _ap_seen["tank_c"] is None
+    and _ap_quiet["supply_polls"] is False and _ap_quiet["tank_polls"] is False,
+    f"{_ap_seen} {_ap_quiet}",
+)
+_ap_units = {u: _ap_inputs(v, ("45.0", "°C")) for u, v in (
+    ("°C", ("30.0", "°C")), ("°F", ("86.0", "°F")), ("K", ("303.15", "K")))}
+R.check(
+    "the supply and the tank are read in °C through InputReader.read whatever their units: a supply in °F or K "
+    "beside a tank in °C gives the same readings as all-°C",
+    all(abs(v["supply_c"] - 30.0) < 1e-6 and v["tank_c"] == 45.0 for v in _ap_units.values()),
+    str({u: (v["supply_c"], v["tank_c"]) for u, v in _ap_units.items()}),
+)
+
+
+def _ap_params(volume, preset):
+    return _DspTP(dhw_combi_tank_enabled=True, dhw_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=volume,
+                  combi_dhw_effectiveness=preset.effectiveness, combi_potable_volume_l=preset.potable_volume_l)
+
+
+_ap_combi = {key: (_ap_inputs(("30.0", "°C"), ("45.0", "°C"), _ap_params(750.0, p))["combi"],
+                   _ap_inputs(("30.0", "°C"), ("45.0", "°C"), _ap_params(35.0, p))["combi"])
+             for key, p in _AP_PRESETS.items()}
+R.check(
+    "each combi preset with its store active reads combi, so no episode opens and the latch is 0; the same preset "
+    "with no buffer store reads as the reference",
+    _ap_combi == dict.fromkeys(_AP_PRESETS, (True, False)), str(_ap_combi),
+)
+
+
+# --- heat price per plan step (#4167, requested by rasenschachmatt) -----------
+R.section("the plan publishes each step's heat price: its price over the COP it planned (#4167)")
+
+from plants import (  # noqa: E402
+    _HP_MAP, _HP_STEPS, _HP_T0, _HpDhwPlanner, _HpTM, _HpTP, _hp, _hp_coord, _hp_learned_derate, _hp_mode,
+    _hp_replace, _hp_sim_cops, _hp_solve, _hp_weather,
+)
+
+
+_hp_hum = np.full(96, 92.0)
+_hp_cases = {
+    "nameplate law": _hp_solve(),
+    "performance map": _hp_solve(_HpTP.from_config({"heat_pump_cop_map": _HP_MAP})),
+    "learned scale 0.8": _hp_solve(cop_scale=0.8),
+    "valve, flow-priced COP": _hp_solve(mixing_valve_mode="manual", cop_flow_carnot=True),
+    "two zones": _hp_solve(two_zone_enabled=True),
+    "humidity forecast": _hp_solve(humidity=_hp_hum, ambient_humidity=None),
+    "humidity forecast, learned defrost derate": _hp_solve(
+        humidity=_hp_hum, ambient_humidity=None, defrost_derate=_hp_learned_derate()),
+}
+_hp_mismatch = {}
+for _hp_name, (_hp_m, _hp_r, _hp_w) in _hp_cases.items():
+    _hp_h = _hp_hum if _hp_name.startswith("humidity forecast") else None
+    for _hp_i in _HP_STEPS:
+        _hp_flow, _hp_seen = _hp_sim_cops(_hp_m, _hp_r, _hp_w, _hp_i, _hp_h)
+        if not _hp_seen or (_hp_flow, _hp_r.space_cop[_hp_i]) != _hp_seen[0]:
+            _hp_mismatch[(_hp_name, _hp_i)] = (_hp_r.space_cop[_hp_i], _hp_seen[:1])
+R.check(
+    "each published space COP is the first COP the simulator prices that step at, under every COP source,"
+    " a valve, two zones and a humidity forecast (#4167)",
+    not _hp_mismatch and all(len(r.space_cop) == 96 for _m, r, _w in _hp_cases.values()),
+    str(_hp_mismatch),
+)
+_hp_np = _hp_cases["nameplate law"][1].space_cop
+R.check(
+    "a humidity forecast moves the published space COP only through a learned defrost derate: with one it"
+    " differs from the nameplate law, without one it equals it (#4201 verdict 56ec2387; null control)",
+    _hp_cases["humidity forecast, learned defrost derate"][1].space_cop != _hp_np
+    and _hp_cases["humidity forecast"][1].space_cop == _hp_np,
+    str({k: _hp_cases[k][1].space_cop[:2] for k in ("nameplate law", "humidity forecast",
+                                                     "humidity forecast, learned defrost derate")}),
+)
+R.check(
+    "the COP source moves the published COP: map, learned scale and flow-priced valve each differ from the"
+    " nameplate law (#4167 perturbation)",
+    all(_hp_cases[k][1].space_cop != _hp_np for k in ("performance map", "learned scale 0.8", "valve, flow-priced COP")),
+    str({k: v[1].space_cop[:2] for k, v in _hp_cases.items()}),
+)
+
+# Sub-steps: a small store behind a valve splits each step; the published
+# figure is the first sub-step's, and the residual against the step mean is
+# measured here, not asserted away.
+_hp_sm, _hp_sr, _hp_sw = _hp_solve(mixing_valve_mode="manual", cop_flow_carnot=True, buffer_tank_volume=20.0)
+_hp_nsub = _hp_sm._substeps_and_loss(float(_hp_sw[1][0]), float(_hp_sw[2][0]), 0.25)[0]
+_hp_res = []
+for _hp_i in _HP_STEPS:
+    _hp_flow, _hp_seen = _hp_sim_cops(_hp_sm, _hp_sr, _hp_sw, _hp_i)
+    _hp_cops = [c for _f, c in _hp_seen]
+    _hp_res.append(((_hp_flow, _hp_sr.space_cop[_hp_i]) == _hp_seen[0], abs(_hp_cops[0] - sum(_hp_cops) / len(_hp_cops))))
+print(f"  heat price sub-steps: n_sub={_hp_nsub}, max |first - mean| COP={max(r for _e, r in _hp_res):.4f}")
+R.check(
+    "with sub-steps the published COP is the first sub-step's (#4167)",
+    _hp_nsub > 1 and all(e for e, _r in _hp_res),
+    f"n_sub={_hp_nsub} {_hp_res}",
+)
+
+_hp_dm, _hp_dr, _hp_dw = _hp_solve(dhw_enabled=True)
+_hp_prof = _HpDhwPlanner(_hp_dm, _DspCfg(horizon_hours=24, time_step_minutes=15), None, None)._dhw_cop_profile(
+    np.asarray(_hp_dr.outdoor_temps), np.asarray(_hp_dr.dhw_temp_trajectory[:-1]), None)
+R.check(
+    "the published hot-water COP is the planner's own profile at the published tank trajectory (#4167)",
+    len(_hp_dr.dhw_cop) == 96 and _hp_dr.dhw_cop == [float(c) for c in _hp_prof],
+    f"{_hp_dr.dhw_cop[:3]} vs {list(_hp_prof[:3])}",
+)
+_hp_combi = _hp_solve(dhw_enabled=True, dhw_combi_tank_enabled=True, combi_potable_volume_l=2.0, mixing_valve_mode="manual", buffer_tank_volume=300.0)[1]
+R.check(
+    "no hot-water channel publishes no hot-water COP; a combi store publishes none either (#4167)",
+    _hp_np and _hp_cases["nameplate law"][1].dhw_cop == []
+    and _hp.dhw_cops(None, np.zeros(4), None, np.full(5, 50.0), 0.3) == []
+    and _hp.dhw_cops(None, np.zeros(4), None, None, None) == []
+    and _hp_combi.combi_dhw_fraction is not None and _hp_combi.dhw_cop == [] and len(_hp_combi.space_cop) == 96,
+    f"{_hp_cases['nameplate law'][1].dhw_cop[:2]} combi={_hp_combi.combi_dhw_fraction} {_hp_combi.dhw_cop[:2]}",
+)
+R.check(
+    "a throttled plan without a tank trajectory publishes no space COP, never a guessed flow (#4167)",
+    _hp.space_cops(_hp_cases["valve, flow-priced COP"][0], np.zeros(3), [None] * 3, None) == []
+    and len(_hp.space_cops(_hp_cases["nameplate law"][0], np.zeros(3), [None] * 3, None)) == 3,
+    "",
+)
+
+_hp_dplan = _HpDhwPlanner(_hp_dm, _DspCfg(horizon_hours=24, time_step_minutes=15), None, None)
+R.check(
+    "a tank trajectory exactly one entry per step is enough for both channels' COPs (#4167)",
+    len(_hp.space_cops(_hp_cases["valve, flow-priced COP"][0], np.zeros(4), [None] * 4, np.full(4, 40.0))) == 4
+    and len(_hp.dhw_cops(_hp_dplan, np.zeros(4), None, np.full(4, 50.0), None)) == 4,
+    "",
+)
+
+_hp_g = _hp.heat_prices([2.0, -0.5, 0.0, None, 1.0, 1.0, 1.0], [4.0, 2.0, 3.0, 3.0, float("nan"), 0.0], 8, False)
+R.check(
+    "heat price: price over COP to 3 decimals, sign kept; None on a missing price, a non-finite or"
+    " non-positive COP, and past either list (#4167)",
+    _hp_g == [0.5, -0.25, 0.0, None, None, None, None, None]
+    and _hp.heat_prices([1.0, 1.0], [3.0, 0.5], 2, False) == [0.333, 2.0],
+    str(_hp_g),
+)
+R.check(
+    "while the pump reads cooling every heat price is None (#4167)",
+    _hp.heat_prices([1.0, 2.0], [3.0, 3.0], 2, True) == [None, None],
+    "",
+)
+
+# Views: the rows carry the finished price; the coordinator divides nothing else.
+_hp_c = _hp_coord()
+_hp_v = _hp_c._build_plan_views(_hp_dr)
+_hp_rows = _hp_v["space_plan"]["forecast"], _hp_v["dhw_plan"]["forecast"]
+R.check(
+    "each space and hot-water forecast row carries price over that channel's planned COP (#4167)",
+    [r["heat_price"] for r in _hp_rows[0]] == [round(p / c, 3) for p, c in zip(_hp_dr.prices, _hp_dr.space_cop)]
+    and [r["heat_price"] for r in _hp_rows[1]] == [round(p / c, 3) for p, c in zip(_hp_dr.prices, _hp_dr.dhw_cop)],
+    str([r["heat_price"] for r in _hp_rows[0][:3]]),
+)
+_hp_nodhw = _hp_c._build_plan_views(_hp_cases["nameplate law"][1])
+_hp_short = _hp_c._build_plan_views(_hp_replace(_hp_dr, price_known=[False] * 10, pv_surplus=[1.0] * 10))
+R.check(
+    "past a short price_known or pv_surplus list a row reads known and no surplus, never an error (#4167 views fold)",
+    [r["price_known"] for r in _hp_short["space_plan"]["forecast"]] == [False] * 10 + [True] * 86
+    and [r["pv_surplus"] for r in _hp_short["space_plan"]["forecast"]] == [1.0] * 10 + [None] * 86
+    and [r["price_known"] for r in _hp_short["dhw_plan"]["forecast"]] == [False] * 10 + [True] * 86,
+    "",
+)
+R.check(
+    "without a hot-water channel the hot-water rows' heat price is None and the space rows' is valued (#4167)",
+    all(r["heat_price"] is None for r in _hp_nodhw["dhw_plan"]["forecast"])
+    and all(r["heat_price"] is not None for r in _hp_nodhw["space_plan"]["forecast"]),
+    "",
+)
+# Through the published payload, so the caller's cooling read is what is pinned.
+_hp_c._optimization_result = _hp_dr
+_hp_heat = _hp_c._build_data_dict()
+_hp_c._pump_signals = _hp_replace(_hp_c._pump_signals, mode=_hp_mode.capability("cooling"))
+_hp_cool = _hp_c._build_data_dict()
+R.check(
+    "while the pump's mode reads cooling, no published row carries a heat price; heating mode does (#4167)",
+    _hp_mode.capability("cooling").cooling
+    and all(r["heat_price"] is None for k in ("space_plan", "dhw_plan") for r in _hp_cool[k]["forecast"])
+    and all(r["heat_price"] is not None for k in ("space_plan", "dhw_plan") for r in _hp_heat[k]["forecast"]),
+    str([r["heat_price"] for r in _hp_cool["space_plan"]["forecast"][:3]]),
+)
+
+# Price source: steps priced from the learned prior are valued like any other;
+# negative prices keep their sign.
+_hp_known = [True] * 32 + [False] * 64
+_hp_pm, _hp_pr, _hp_pw = _hp_solve(price_known=_hp_known)
+_hp_pv = _hp_coord()._build_plan_views(_hp_pr)["space_plan"]["forecast"]
+R.check(
+    "a step priced from the learned prior carries a heat price, marked by its row's price_known (#4167)",
+    all(r["heat_price"] is not None for r in _hp_pv) and [r["price_known"] for r in _hp_pv] == _hp_known,
+    "",
+)
+_hp_sun = np.where(np.arange(96) % 96 >= 40, 3.0, 0.0) * (np.arange(96) < 64)
+_hp_vm, _hp_vr, _hp_vw = _hp_solve(pv_surplus=_hp_sun)
+_hp_vv = _hp_coord()._build_plan_views(_hp_vr)["space_plan"]["forecast"]
+_hp_cov = [(r, p, c) for r, p, c in zip(_hp_vv, _hp_vr.prices, _hp_vr.space_cop) if (r["pv_surplus"] or 0) > 0]
+R.check(
+    "a step PV surplus covers carries the import price over its COP, not the export price (#4167)",
+    len(_hp_cov) == 24 and all(r["heat_price"] == round(p / c, 3) for r, p, c in _hp_cov),
+    str([(r["pv_surplus"], r["heat_price"]) for r, _p, _c in _hp_cov[:3]]),
+)
+_hp_nm, _hp_nr, _hp_nw = _hp_solve(profile="summer_negative")
+_hp_nv = _hp_coord()._build_plan_views(_hp_nr)["space_plan"]["forecast"]
+R.check(
+    "a negative price gives a negative heat price (#4167)",
+    any(p < 0 for p in _hp_nr.prices)
+    and all((r["heat_price"] < 0) == (p < 0) for r, p in zip(_hp_nv, _hp_nr.prices) if p != 0),
+    str([(p, r["heat_price"]) for r, p in zip(_hp_nv, _hp_nr.prices)][:4]),
+)
+
+# The view divides the unrounded plan price, not the row's 2-decimal one: a
+# price 0.0049 off a cent moves the 3-decimal quotient on some step.
+_hp_fine = _hp_replace(_hp_dr, prices=[p + 0.0049 for p in _hp_dr.prices])
+_hp_fv = _hp_coord()._build_plan_views(_hp_fine)["space_plan"]["forecast"]
+_hp_fine_rows = list(zip(_hp_fv, _hp_fine.prices, _hp_fine.space_cop))
+R.check(
+    "a row's heat price divides the plan's unrounded price, not the row's rounded one (#4201 price_rounded_view)",
+    all(r["heat_price"] == round(p / c, 3) for r, p, c in _hp_fine_rows)
+    and any(round(p / c, 3) != round(r["price"] / c, 3) for r, p, c in _hp_fine_rows),
+    str([(r["price"], p, r["heat_price"]) for r, p, c in _hp_fine_rows[:3]]),
+)
+
+# --- D12 combination matrix of the heat price's COP inputs (#4201 verdict 56ec2387) ---
+# Rule: the installs are every combination (2^k) of the
+# dev/audit/config/supported_installs.json axes whose `present` config moves a
+# ThermalParameters field. Each is crossed with every optional COP input the
+# plan's laws read. Those inputs are the COP source (nameplate, a map declaring
+# defrost, one declaring none, a learned scale, a weather-curve lift with a
+# learned bias), the defrost derate (none, learned) and humidity (absent,
+# configured ambient, forecast). The rest reach no COP, asserted below: axes,
+# control levels and invariants moving no parameter; PV surplus, price source
+# and sign, and cooling act on the price side, pinned by the checks above.
+R.section("D12: the published COPs over every supported install crossed with each optional COP input (#4201)")
+
+import dataclasses as _hpx_dc  # noqa: E402
+import itertools as _hpx_it  # noqa: E402
+from pathlib import Path as _HpxPath  # noqa: E402
+
+from heatpump_optimizer import const as _hpx_const, mixing_valve as _hpx_mv  # noqa: E402
+
+_hpx_reg = json.loads((_HpxPath(__file__).resolve().parents[1] / "dev/audit/config/supported_installs.json").read_text())
+
+
+def _hpx_cfg(keys):
+    return {getattr(_hpx_const, k): v for k, v in keys.items()}
+
+
+_hpx_base = _HpTP.from_config({})
+_hpx_reach = [a for a in _hpx_reg["axes"] if _HpTP.from_config(_hpx_cfg(a["present"])) != _hpx_base]
+_hpx_inert = ([_hpx_cfg(a["present"]) for a in _hpx_reg["axes"] if a not in _hpx_reach]
+              + [_hpx_cfg(a.get("absent_also", {})) for a in _hpx_reg["axes"]]
+              + [_hpx_cfg(v) for v in _hpx_reg["control"]["levels"].values()]
+              + [_hpx_cfg(v) for v in _hpx_reg["invariant"]])
+R.check(
+    "census precondition: every supported-install axis, control level and invariant either moves a"
+    " ThermalParameters field and is crossed below, or moves none and so reaches no COP (#4201)",
+    {a["id"] for a in _hpx_reach} >= {"dhw", "valve", "buffer", "two_zone"}
+    and all(_HpTP.from_config(c) == _hpx_base for c in _hpx_inert),
+    str([a["id"] for a in _hpx_reach]),
+)
+
+_hpx_out, _hpx_wind, _hpx_rain, _hpx_sun = _hp_weather("winter_cold", _HP_T0)
+_hpx_n = len(_hpx_out)
+_hpx_buf = np.linspace(35.0, 45.0, _hpx_n + 1)
+_hpx_dhw_t = np.linspace(45.0, 55.0, _hpx_n + 1)
+_hpx_der = _hp_learned_derate()
+_hpx_map = _HpTP.from_config({"heat_pump_cop_map": _HP_MAP}).cop_map
+_HPX_SRC = {
+    "nameplate": ({}, {}),
+    "map, defrost declared": ({"heat_pump_cop_map": _HP_MAP}, {}),
+    "map, no defrost": ({"heat_pump_cop_map": _HP_MAP}, {"cop_map": _hpx_dc.replace(_hpx_map, includes_defrost=False)}),
+    "learned scale 0.8": ({}, {"cop_scale": 0.8}),
+    "curve lift, learned bias 15 K": ({_hpx_const.CONF_FLOW_CURVE_COP_ENABLED: True}, {"flow_curve_bias": 15.0}),
+}
+_HPX_HUM = {"absent": (None, None), "ambient": (92.0, None), "forecast": (None, np.full(_hpx_n, 92.0))}
+_HPX_DER = {"none": None, "learned": _hpx_der}
+_hpx_cells, _hpx_disagree = {}, []
+for _hpx_bits in _hpx_it.product((0, 1), repeat=len(_hpx_reach)):
+    _hpx_ic = {}
+    for _b, _a in zip(_hpx_bits, _hpx_reach):
+        if _b:
+            _hpx_ic.update(_hpx_cfg(_a["present"]))
+    for _hpx_s, (_hpx_sc, _hpx_sf) in _HPX_SRC.items():
+        _hpx_p0 = _HpTP.from_config({**_hpx_ic, **_hpx_sc})
+        for (_hpx_d, _hpx_dv), (_hpx_h, (_hpx_amb, _hpx_fc)) in _hpx_it.product(_HPX_DER.items(), _HPX_HUM.items()):
+            _hpx_m = _HpTM(_hpx_dc.replace(_hpx_p0, defrost_derate=_hpx_dv, ambient_humidity=_hpx_amb, **_hpx_sf))
+            _hpx_hs = [None if _hpx_fc is None else float(_hpx_fc[i]) for i in range(_hpx_n)]
+            _hpx_sp = _hp.space_cops(_hpx_m, _hpx_out, _hpx_hs, _hpx_buf)
+            _hpx_flow = _hpx_mv.is_throttling(_hpx_m.params.mixing_valve_mode)
+            for _i in _HP_STEPS:
+                _res = SimpleNamespace(buffer_temp_trajectory=list(_hpx_buf) if _hpx_flow else [],
+                                       room_temp_trajectory=[21.0] * _hpx_n, slab_temp_trajectory=[22.0] * _hpx_n,
+                                       power_schedule=[3.0] * _hpx_n)
+                _f, _seen = _hp_sim_cops(_hpx_m, _res, (_hpx_out, _hpx_wind, _hpx_rain, _hpx_sun), _i, _hpx_fc)
+                if not _seen or _seen[0] != (_f, _hpx_sp[_i]):
+                    _hpx_disagree.append((_hpx_bits, _hpx_s, _hpx_d, _hpx_h, _i))
+            _hpx_dh = _hp.dhw_cops(_HpDhwPlanner(_hpx_m, _DspCfg(horizon_hours=24, time_step_minutes=15), None, None),
+                                   _hpx_out, _hpx_fc, _hpx_dhw_t, None) if _hpx_m.params.dhw_enabled else []
+            _hpx_cells[(_hpx_bits, _hpx_s, _hpx_d, _hpx_h)] = (
+                _hpx_sp, _hp.space_cops(_hpx_m, _hpx_out, _hpx_hs, _hpx_buf + 5.0), _hpx_dh)
+_hpx_ax = {a["id"]: j for j, a in enumerate(_hpx_reach)}
+print(f"  D12 heat-price matrix: {len(_hpx_reach)} install axes -> {2 ** len(_hpx_reach)} installs x"
+      f" {len(_HPX_SRC)} COP sources x {len(_HPX_DER)} derates x {len(_HPX_HUM)} humidities = {len(_hpx_cells)} cells")
+R.check(
+    "in every cell each published space COP is the first COP the simulator prices that step at (#4201)",
+    len(_hpx_cells) == 2 ** len(_hpx_reach) * len(_HPX_SRC) * len(_HPX_DER) * len(_HPX_HUM) and not _hpx_disagree,
+    str(_hpx_disagree[:4]),
+)
+
+
+def _hpx_flip(kind, flips, expect):
+    """Per cell, the cells ``flips(cell)`` names (one input flipped); the count whose space COP (``kind`` 0)
+    or hot-water COP (``kind`` 2) moved, and the pairs where moving disagrees with ``expect(cell, other)``."""
+    bad, moved = [], 0
+    for key, cell in _hpx_cells.items():
+        for other in flips(key):
+            got = cell[kind] != _hpx_cells[other][kind]
+            moved += got
+            if got != expect(key, other):
+                bad.append((key, other))
+    return moved, bad
+
+
+def _hpx_reads_derate(key):
+    return key[2] == "learned" and key[1] != "map, defrost declared"
+
+
+_hpx_rows = []
+for _name, _kind, _flips, _expect in (
+    ("humidity (ambient or forecast, against absent) moves the space COP iff a learned derate is read"
+     " (not under a map declaring defrost)", 0,
+     lambda k: [(k[0], k[1], k[2], h) for h in ("ambient", "forecast")] if k[3] == "absent" else [],
+     lambda k, o: _hpx_reads_derate(k)),
+    ("a learned derate moves the space COP iff humidity is present and the law reads it", 0,
+     lambda k: [(k[0], k[1], "learned", k[3])] if k[2] == "none" else [],
+     lambda k, o: o[3] != "absent" and o[1] != "map, defrost declared"),
+    ("each COP source moves the space COP from the nameplate law; the curve lift only off a valve, whose tank"
+     " is the flow", 0,
+     lambda k: [(k[0], s, k[2], k[3]) for s in _HPX_SRC if s != "nameplate"] if k[1] == "nameplate" else [],
+     lambda k, o: not (o[1].startswith("curve") and k[0][_hpx_ax["valve"]])),
+    ("a throttling valve moves the space COP", 0,
+     lambda k: [(tuple(1 if j == _hpx_ax["valve"] else b for j, b in enumerate(k[0])),) + k[1:]]
+     if not k[0][_hpx_ax["valve"]] else [],
+     lambda k, o: True),
+    ("humidity moves the hot-water COP iff a learned derate is read", 2,
+     lambda k: [(k[0], k[1], k[2], h) for h in ("ambient", "forecast")]
+     if k[3] == "absent" and k[0][_hpx_ax["dhw"]] else [],
+     lambda k, o: _hpx_reads_derate(k)),
+    ("a map or scale moves the hot-water COP; the curve lift does not, the tank is its flow", 2,
+     lambda k: [(k[0], s, k[2], k[3]) for s in _HPX_SRC if s != "nameplate"]
+     if k[1] == "nameplate" and k[0][_hpx_ax["dhw"]] else [],
+     lambda k, o: not o[1].startswith("curve")),
+    ("null control: a buffer tank, wood, two zones or a hot-water tank never moves the space COP", 0,
+     lambda k: [(tuple(1 if j == _hpx_ax[a] else b for j, b in enumerate(k[0])),) + k[1:]
+                for a in ("buffer", "wood", "two_zone", "dhw") if a in _hpx_ax and not k[0][_hpx_ax[a]]],
+     lambda k, o: False),
+):
+    _moved, _bad = _hpx_flip(_kind, _flips, _expect)
+    _hpx_rows.append((_name, _moved, _bad))
+    R.check(f"D12 row: {_name} (#4201)", not _bad, f"moved {_moved}; mismatches {_bad[:3]}")
+_hpx_bt = [(k, c[0] != c[1]) for k, c in _hpx_cells.items()]
+R.check(
+    "D12 row: the planned tank temperature moves the space COP iff a throttling valve makes it the flow (#4201)",
+    all(m == bool(k[0][_hpx_ax["valve"]]) for k, m in _hpx_bt),
+    f"moved {sum(m for _k, m in _hpx_bt)} of {len(_hpx_bt)}",
+)
+R.check(
+    "D12 row: a hot-water tank publishes a hot-water COP on every install with one, none without (#4201)",
+    all((len(c[2]) == _hpx_n) == bool(k[0][_hpx_ax["dhw"]]) for k, c in _hpx_cells.items()),
+    "",
+)
+
+R.section("R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk")
+
+# caps's first guard is an early-out: on each of its boundaries the walk would
+# find nothing below nameplate and return None anyway, so the None alone cannot
+# see a moved bound (`>` for `>=`, `<` for `<=`). The guard owns that the step
+# grid is never built, so spy on `utc_step_starts`; a negative horizon, which
+# the walk would refuse (np.full), must be None as well.
+from zoneinfo import ZoneInfo as _SmbZone  # noqa: E402
+
+from heatpump_optimizer import silent_mode as _smb_sm  # noqa: E402
+from heatpump_optimizer.dhw_schedule import parse_windows as _smb_parse  # noqa: E402
+
+_smb_eve = datetime(2026, 1, 15, 20, 0, tzinfo=_SmbZone("Europe/Stockholm"))
+_smb_grid_seen: list[int] = []
+_smb_grid_real = _smb_sm.utc_step_starts
+
+
+def _smb_grid_spy(*args, **kwargs):
+    _smb_grid_seen.append(1)
+    return _smb_grid_real(*args, **kwargs)
+
+
+_smb_bound_cases = {
+    "fraction exactly 1.0": (96, 1.0, 5.0),
+    "nameplate exactly 0.0": (96, 0.7, 0.0),
+    "horizon exactly 0 steps": (0, 0.7, 5.0),
+    "horizon of -1 steps": (-1, 0.7, 5.0),
+}
+_smb_bound_out: dict[str, str] = {}
+_smb_sm.utc_step_starts = _smb_grid_spy
+try:
+    for _smb_bk, (_smb_bn, _smb_bf, _smb_bp) in _smb_bound_cases.items():
+        _smb_grid_seen.clear()
+        try:
+            _smb_br = repr(_smb_sm.caps(_smb_eve, _smb_bn, 0.25,
+                                        _smb_parse("22:00-06:00"), _smb_bf, _smb_bp))
+        except Exception as _smb_be:  # noqa: BLE001 -- the mutant's raise is the reading
+            _smb_br = type(_smb_be).__name__
+        _smb_bound_out[_smb_bk] = f"{_smb_br}, grids built {len(_smb_grid_seen)}"
+finally:
+    _smb_sm.utc_step_starts = _smb_grid_real
+R.check(
+    "on each bound of the first guard caps returns None before building the step grid",
+    all(v == "None, grids built 0" for v in _smb_bound_out.values()),
+    f"{_smb_bound_out}",
+)
+
+# ===========================================================================
+R.section("The all-off arm prices its hot water at its own walk (R11-NIGHTLY-COLD-RANK P2, #4183)")
+# design/r11-nightly-cold-rank 5c457b70: on a coil the all-off arm (D0-s3-02) ships only its own
+# self-priced loop build, priced at W(S, D) (_walk_inputs), or is withdrawn. Each row is the P1
+# fixture under the spies above; "forced" ranks the all-off arm in (_better_objective returns its
+# right argument, the all-off arm ranked last), the reviewer's forced predicate on #4183.
+from plants import (  # noqa: E402
+    _wf_mod,
+    _wf_tm,
+    _wf_mk,
+    _WF_START,
+    _WF_SC,
+    _WfPlanner,
+    _WF_ADOPT_ATOL,
+    _WF_WOOD_CAP_K,
+    _WF_DRAW_CAP_KW,
+    _wf_window,
+    _wf_one,
+    _wf_pair,
+    _wf_verdict,
+    _wf_real_sim,
+    _wf_real_red,
+    _wf_real_pd,
+    _wf_real_build,
+    _wf_real_joint,
+    _wf_real_lowest,
+    _wf_applied,
+    _wf_pd,
+    _wf_builds,
+    _wf_joints,
+    _wf_walks,
+    _wf_shipped,
+    _wf_sim_spy,
+    _wf_red_spy,
+    _wf_pd_spy,
+    _wf_build_spy,
+    _wf_joint_spy,
+    _wf_lowest_spy,
+)
+from heatpump_optimizer.runs import Approach as _CrApproach  # noqa: E402
+_cr_ext = np.zeros(len(_wf_mk(**_WF_SC["wood_coil"])["prices"]))
+_cr_ext[:96] = 8.0 * (1.0 - np.arange(min(96, _cr_ext.size)) / 96.0)  # P1's fade-8 kW heat, as tests/features_model.py
+_cr_real_avoid, _cr_real_loop = _wf_mod._avoid_priced_switches, _wf_mod._published_walk
+_cr_rec: dict = {}
+
+
+def _cr_avoid_spy(*a, **k):
+    _cr_rec["avoid_arms"].append(sys._getframe(1).f_locals.get("arm"))
+    return _cr_real_avoid(*a, **k)
+
+
+def _cr_loop_spy(*a):
+    out = _cr_real_loop(*a)
+    if a[7] == "off" and a[8] is not None:  # the all-off arm on a coil: its self-pricing loop's result
+        _cr_rec["loops"].append(out)
+    return out
+
+
+def _cr_fc_spy(self, h, *a, **k):
+    _cr_rec.setdefault("hp", (self, h))
+    return _cr_real_fc(self, h, *a, **k)
+
+
+_cr_real_fc = _WfPlanner._dhw_coil_wood_forecast
+
+
+def _cr_scope_spy(*a, **k):
+    caller = sys._getframe(1)
+    if caller.f_code.co_name == "_solve_space" and caller.f_locals.get("arm") == "off":
+        _cr_rec["off_scopes"].append((a[2] is caller.f_locals["init_base"], caller.f_locals["warm_start"] is not None))
+    return _cr_real_scope(*a, **k)
+
+
+_cr_real_scope = _wf_mod._space_scope
+
+
+def _cr_better_spy(left, right):
+    _cr_rec["ranked"].append((left, right))
+    return right if _cr_rec["force"] else _wf_real_better(left, right)
+
+
+_wf_real_better = _wf_mod._better_objective
+
+
+import dataclasses  # noqa: E402
+
+
+def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=(), pins=None, approach=None,
+              blocked=False, gate=None):
+    """One wood_coil solve with the P1 fade-8 kW heat, every record spied; the row's verdict and records."""
+    sc = dict(_WF_SC["wood_coil"])
+    sc["config_overrides"] = {**sc["config_overrides"], **(config or {})}
+    sc["state_overrides"] = {**sc["state_overrides"], **(state or {})}
+    b = _wf_mk(**sc, opt_overrides=opt, param_overrides=params)
+    for rows in (_wf_applied, _wf_pd, _wf_builds, _wf_joints, _wf_walks, _wf_shipped):
+        rows.clear()
+    _cr_rec.clear()
+    _cr_rec.update(avoid_arms=[], loops=[], ranked=[], joint_space=[], off_scopes=[], force=force, gate=gate)
+    patches = [
+        (_wf_tm.ThermalModel, "simulate_trajectory_with_dhw", _wf_sim_spy), (_wf_tm, "dhw_coil_draw_reduction", _wf_red_spy),
+        (_WfPlanner, "_dhw_planner_draws", _wf_pd_spy), (_WfPlanner, "_build_dhw_requirements", _wf_build_spy),
+        (_wf_mod, "_realize_joint", _wf_joint_spy), (_wf_mod, "_lowest_arm", _wf_lowest_spy),
+        (_wf_mod, "_avoid_priced_switches", _cr_avoid_spy), (_wf_mod, "_published_walk", _cr_loop_spy),
+        (_wf_mod, "_better_objective", _cr_better_spy), (_WfPlanner, "_dhw_coil_wood_forecast", _cr_fc_spy),
+        (_wf_mod, "_space_scope", _cr_scope_spy), *extra,
+    ]
+    saved = [(o, n, getattr(o, n)) for o, n, _ in patches]
+    try:
+        for o, n, v in patches:
+            setattr(o, n, v)
+        res = b["optimizer"].optimize(inputs=dataclasses.replace(solve_inputs(
+            initial_state=b["state"], prices=b["prices"], outdoor_temps=b["outdoor"], wind_speeds=b["wind"],
+            precipitation=b["rain"], solar_radiation=b["solar"], start_time=_WF_START, external_heat_kw=_cr_ext,
+            space_pins=pins, space_blocked=blocked), approach=approach))
+    finally:
+        for o, n, v in saved:
+            setattr(o, n, v)
+    shipped = _wf_shipped[-1]
+    p, walk, _, _, why = _wf_pair(_wf_builds, _wf_joints, _wf_walks, shipped)
+    ok = _wf_verdict(_wf_builds, _wf_joints, _wf_walks, shipped, len(np.asarray(res.dhw_power_schedule)))
+    return SimpleNamespace(res=res, shipped=shipped, p=p, walk=walk, ok=ok, why=why, builds=list(_wf_builds),
+                           joints=list(_wf_joints), store=b["optimizer"].model.params.buffer_is_store, **_cr_rec)
+
+
+def _cr_site(row):
+    return None if row.p is None else row.p.site
+
+
+def _cr_loop_builds(row):
+    return sum(x.site == "_published_walk" for x in row.builds)
+
+
+# T1: forced, the all-off arm ships its loop's last build, both P1 caps hold, and the published DHW floor
+# is that build's requirement (outer-plan-fields). Red at 45822d096a: 0.0622 K / 5.8e-4 kW, P = the entry build.
+# The hot-water gate is held open here (orchestrator ruling 2026-12-12 14:02Z): on this fixture it fires, the
+# row after this one.
+_cr1 = _cr_solve(extra=[(_wf_mod, "_off_breaches_hot_water", lambda off, descended: False)])
+R.check("T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps",
+        _cr1.ok[:2] == (True, True) and _cr_site(_cr1) == "_published_walk"
+        and _cr1.shipped.kept[1] is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None
+        and _cr1.store,
+        f"{_cr1.ok[2]}; loops {len(_cr1.loops)}; buffer a store {_cr1.store}")
+_cr_ib = {"w": [], "a": [], "base": []}
+_cr_pgw, _cr_aw, _cr_ss = (_wf_mod._price_guess_weights, _wf_mod.HeatPumpOptimizer._anticipatory_weights,
+                           _wf_mod.HeatPumpOptimizer._solve_space)
+
+
+def _cr_ib_spy(store, real):
+    def spy(*args, **kwargs):
+        out = real(*args, **kwargs)
+        _cr_ib[store].append(np.array(out, dtype=float))
+        return out
+    return spy
+
+
+def _cr_ss_spy(self, dhw_plan, warm_start, h, p_max, init_base, *args, **kwargs):
+    shape = _cr_ib["w"][-1] * _cr_ib["a"][-1] if _cr_ib["w"] and _cr_ib["a"] else None
+    _cr_ib["base"].append((np.array(init_base, dtype=float), p_max, self.model.params.min_electrical_power, shape))
+    return _cr_ss(self, dhw_plan, warm_start, h, p_max, init_base, *args, **kwargs)
+
+
+# The all-off arm stands undescended at its initial guess, so the guess band is behaviour, not a solver hint.
+# Every space solve starts inside [0.5 p_min, 0.8 p_max]. At a 2 kW floor the unbanded shape falls under it on
+# this fixture, so the band is exercised rather than met by the inputs alone.
+_cr_solve(params={"min_electrical_power": 2.0},
+          extra=[(_wf_mod, "_price_guess_weights", _cr_ib_spy("w", _cr_pgw)),
+                 (_wf_mod.HeatPumpOptimizer, "_anticipatory_weights", _cr_ib_spy("a", _cr_aw)),
+                 (_wf_mod.HeatPumpOptimizer, "_solve_space", _cr_ss_spy)])
+_cr_ib_base, _cr_ib_pmax, _cr_ib_pmin, _cr_ib_shape = _cr_ib["base"][0] if _cr_ib["base"] else (np.zeros(0), 0, 0, None)
+_cr_ib_raw = np.zeros(0) if _cr_ib_shape is None else _cr_ib_pmax * 0.6 * _cr_ib_shape
+_cr_ib_lo, _cr_ib_hi = 0.5 * _cr_ib_pmin, 0.8 * _cr_ib_pmax
+R.check("every space solve starts inside the guess band [0.5 p_min, 0.8 p_max], which the fixture's shape leaves",
+        len(_cr_ib["base"]) > 0 and _cr_ib_raw.shape == _cr_ib_base.shape
+        and bool(np.any((_cr_ib_raw < _cr_ib_lo) | (_cr_ib_raw > _cr_ib_hi)))
+        and all(bool(np.all((b >= 0.5 * pn - 1e-12) & (b <= 0.8 * pm + 1e-12))) for b, pm, pn, _ in _cr_ib["base"]),
+        f"solves {len(_cr_ib['base'])}; band [{_cr_ib_lo:.3f}, {_cr_ib_hi:.3f}]; "
+        f"raw [{float(np.min(_cr_ib_raw, initial=np.inf)):.3f}, {float(np.max(_cr_ib_raw, initial=-np.inf)):.3f}]")
+
+
+# T1 under the hot-water gate: the all-off arm's walk falls more than 0.05 K under its own requirement and the
+# descended arm's stays within it, so the gate withdraws the converged all-off arm and the descended arm ships.
+def _cr_gate_spy(off, descended):
+    out = _cr_real_gate(off, descended)
+    _cr_rec["gate"].append((off.dhw_shortfall_k, descended.dhw_shortfall_k, out))
+    return out
+
+
+_cr_real_gate = _wf_mod._off_breaches_hot_water
+_cr1g = _cr_solve(extra=[(_wf_mod, "_off_breaches_hot_water", _cr_gate_spy)], gate=[])
+R.check("T1 under the hot-water gate: the converged all-off arm, under its own hot-water requirement beside a "
+        "descended arm within it, is withdrawn and the descended arm ships",
+        [g for *_, g in _cr1g.gate] == [True] and _cr1g.gate[0][1] <= 0.05 < _cr1g.gate[0][0]
+        and len(_cr1g.loops) == 1 and _cr1g.loops[0] is not None and _cr_site(_cr1g) != "_published_walk",
+        f"gate (off K, descended K, withdrawn) {_cr1g.gate}; site {_cr_site(_cr1g)}")
+# T1 on the D12 buffer axis: the same coil house with no buffer volume.
+_cr1nb = _cr_solve(config={"buffer_tank_volume": 0.0})
+R.check("T1 with no buffer volume: the coil's forced all-off arm ships its self-priced build within both P1 caps",
+        _cr1nb.ok[:2] == (True, True) and _cr_site(_cr1nb) == "_published_walk"
+        and len(_cr1nb.loops) == 1 and _cr1nb.loops[0] is not None and not _cr1nb.store,
+        f"{_cr1nb.ok[2]}; loops {len(_cr1nb.loops)}; buffer a store {_cr1nb.store}")
+
+# T2: priced stops and a start price; the all-off arm makes no priced-switch candidate (no :492 build).
+_cr2 = _cr_solve(opt={"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0),
+                      "duty_switch_off_seconds": (501.0, 0.0)})
+R.check("T2: with priced stops the all-off arm on a coil runs no priced-switch candidate and ships its loop build",
+        _cr2.ok[:2] == (True, True) and _cr_site(_cr2) == "_published_walk"
+        and "off" not in _cr2.avoid_arms and _cr2.avoid_arms,
+        f"{_cr2.ok[2]}; priced-switch arms {_cr2.avoid_arms}")
+
+
+# T3: the loop's build alternates two schedules, so its walk never repeats: the arm is withdrawn, never
+# ranked, and the descended arm ships within P1's caps.
+def _cr_flip(planner, h, p_max, **k):
+    plan, requirement = _cr_real_build(planner, h, p_max, **k)
+    if sys._getframe(1).f_code.co_name == "_published_walk":
+        _cr_rec["flips"] = _cr_rec.get("flips", 0) + 1
+        plan = dataclasses.replace(plan, schedule=plan.schedule * (_cr_rec["flips"] % 2))
+    return plan, requirement
+
+
+_cr_real_build = _wf_mod._dhw_build
+_cr3 = _cr_solve(extra=[(_wf_mod, "_dhw_build", _cr_flip)])
+R.check("T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships",
+        _cr3.loops == [None] and all(None not in pair for pair in _cr3.ranked)
+        and _cr3.ok[:2] == (True, True) and _cr_site(_cr3) != "_published_walk",
+        f"{_cr3.ok[2]}; loops {_cr3.loops}; ranked {len(_cr3.ranked)}")
+
+# T5: clamped (compressor_modulation=on_off): the walk reads the projected pair, and the loop prices and
+# converges there. The planner books hot water at levels, so D~ = D at p_min 1, 2 and 3 kW. The arm's scope
+# keeps space inside the band too. So W moves the pair through the received heat: here a learned run entry
+# (4 kW for an hour) on a forced-on space run. Non-vacuity: the walk's pair (H, D~) is more than 1e-3 kW
+# from the published _realize_joint call's input (S, D).
+def _cr_joint_spy(*a, **k):
+    out = _wf_joint_spy(*a, **k)
+    _cr_rec["joint_space"].append((a[1], out))
+    return out
+
+
+_cr5_pins = np.full(len(_cr_ext), np.nan)
+_cr5_pins[8:40] = 0.5
+_cr5 = _cr_solve(opt={"clamp_planned_levels": True}, pins=_cr5_pins, extra=[(_wf_mod, "_realize_joint", _cr_joint_spy)],
+                 approach=_CrApproach(np.full(4, 4.0), np.zeros(0), 0.0, 0.25))
+_cr5_in = [(sp, d, out) for (d, out), (sp, _) in zip(_cr5.joints, _cr5.joint_space) if out[1] is _cr5.shipped.dhw]
+_cr5_moved = max((float(np.max(np.abs(np.r_[_cr5.shipped.heat - sp, out[1] - d]))) for sp, d, out in _cr5_in), default=0.0)
+R.check("T5: on a clamped install the all-off arm's build is priced at the realised pair its walk reads",
+        _cr5_moved > 1e-3 and _cr5.ok[:2] == (True, True) and _cr_site(_cr5) == "_published_walk"
+        and _cr5.shipped.kept[1] is _cr5.p.requirement,
+        f"{_cr5.ok[2]}; max |W - (S, D)| {_cr5_moved:.4f} kW over {len(_cr5_in)} published joint(s)")
+
+# T6: the coil configured, its top wood probe stale or missing. external_heat.wood_mean_temperature returns None
+# whatever the bottom reads (external_heat.py:79-94 at merge base dc0facbae7; 47-62 at 7544061f). The two-tank
+# reader in coordinator.py (6586-6599 at dc0facbae7) then sets wood_tank_temperature None: the single-tank
+# abstraction. The arm takes the coil-absent path: no loop, the priced-switch
+# candidate kept, no coil read on the published walk.
+for _cr6_bottom in ({}, {"wood_tank_bottom_entity": "sensor.wood_bottom"}):
+    _cr6 = _cr_solve(state={"wood_tank_temperature": None}, config=_cr6_bottom,
+                     opt={"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0),
+                          "duty_switch_off_seconds": (501.0, 0.0)})
+    R.check(f"T6: a coil with no wood reading ({'bottom probe' if _cr6_bottom else 'no bottom probe'}) "
+            "runs no self-pricing loop and keeps the priced-switch candidate",
+            not _cr6.loops and _cr_loop_builds(_cr6) == 0 and "off" in _cr6.avoid_arms
+            and _cr6.walk is not None and not np.any(np.isfinite(_cr6.walk.read)),
+            f"loops {len(_cr6.loops)}; loop builds {_cr_loop_builds(_cr6)}; priced-switch arms {_cr6.avoid_arms}; "
+            f"applied {len(_cr6.walk.applied) if _cr6.walk is not None else None}")
+
+# T7: the pump's mode reads cool (or DHW), so space is blocked (``space_blocked``, a unit that heats no rooms).
+# The all-off arm still converges at its own walk and, forced, ships within P1's caps. Unforced it ties
+# the descended arm, which ships the entry build at main's own gap: item zero-power-builds, not this arm.
+_cr7 = _cr_solve(force=False, blocked=True)
+_cr7f = _cr_solve(blocked=True)
+R.check("T7: with space blocked by the pump's mode the coil's all-off arm converges and, forced, ships in P1's caps",
+        len(_cr7.loops) == 1 and _cr7.loops[0] is not None and _cr7f.ok[:2] == (True, True)
+        and _cr_site(_cr7f) == "_published_walk" and not np.any(np.asarray(_cr7f.res.power_schedule) > 0),
+        f"forced {_cr7f.ok[2]}; natural {_cr7.ok[2]}")
+
+
+# The all-off arm's scope is taken at the solve's initial guess even where _co_optimize's re-plan hands
+# it a warm start, so the re-plan's score and the arm's first are scored on one availability vector.
+_cr_scopes = [x for row in (_cr1, _cr2, _cr3, _cr5, _cr7, _cr7f) for x in row.off_scopes]
+R.check("the all-off arm scopes every space solve at the initial guess, a re-plan's warm start included",
+        bool(_cr_scopes) and all(at_init for at_init, _ in _cr_scopes) and any(w for _, w in _cr_scopes),
+        f"off-arm scopes (at init_base, warm start handed): {_cr_scopes}")
+
+
+# The coil-present predicate is read once per arm: at T1's and T6's horizons the forecast is None or not
+# alike at no plan, at the entry pair and with every level raised by 0.5 kW.
+def _cr_stable(row):
+    planner, h = row.hp
+    entry = np.asarray(row.builds[0].schedule, dtype=float)
+    pairs = ((None, None), (np.zeros_like(entry), entry), (np.full_like(entry, 0.5), entry + 0.5))
+    return [_cr_real_fc(planner, h, *pair) is None for pair in pairs]
+
+
+R.check("the all-off arm's coil-present predicate is stable over the plans one solve walks",
+        _cr_stable(_cr1) == [False] * 3 and _cr_stable(_cr6) == [True] * 3,
+        f"T1 {_cr_stable(_cr1)}, T6 {_cr_stable(_cr6)}")
+
+
+# The loop over stubs. A build whose schedule follows the wood it is priced at never repeats its walk, and
+# the arm is withdrawn after the design's three rounds, read as a literal so a moved ``_SELF_PRICED_ROUNDS``
+# reads red. A fixed build, unlike the incoming plan, converges in the round after it first appears and
+# ships that round's build, never the incoming plan's requirement.
+def _cr_stub_loop(moves):
+    calls = []
+    opt = SimpleNamespace(_dhw_requirement="incoming")
+    planner = SimpleNamespace(
+        _dhw_coil_wood_forecast=lambda h, heat, dhw: dhw + 1.0,
+        _build_dhw_requirements=lambda h, **k: (
+            calls.append(k) or SimpleNamespace(schedule=k["wood_temps"] if moves else np.ones(4)), f"r{len(calls)}"))
+    h = SimpleNamespace(power_caps_extra=None, dhw_blocked=None, off_steps=None)
+    real_walk = _wf_mod._walk_inputs
+    _wf_mod._walk_inputs = lambda o, space, dhw, p_max: (space, np.asarray(dhw, float), space)
+    try:
+        out = _cr_real_loop(opt, h, planner, lambda d, w: (np.zeros(4), "optimal", 0.0), None, 6.0,
+                            (np.zeros(4), np.zeros(4), "optimal"), "off", np.zeros(4))
+    finally:
+        _wf_mod._walk_inputs = real_walk
+    return out, len(calls), opt._dhw_requirement
+
+
+_cr_mv, _cr_fx = _cr_stub_loop(True), _cr_stub_loop(False)
+R.check("the self-pricing loop withdraws a walk that does not repeat and ships its own converged build",
+        _cr_mv[0] is None and _cr_mv[1] == 3
+        and _cr_fx[0] is not None and _cr_fx[1] == 2 and _cr_fx[2] == "r2",
+        f"moving {_cr_mv[1:]} {_cr_mv[0] is None}; fixed {_cr_fx[1:]}")
+
+# The hot-water gate and the shortfall it reads, on hand-built values. The ruling's bound is 0.05 K: the
+# all-off arm strictly over it, the descended arm at or under it. The walk's initial tank is dropped only when
+# the walk is longer than the requirement. An absent or empty input, or a walk over it, reads 0.0.
+_cr_k = _wf_mod._dhw_shortfall_k
+_cr_gate = [_cr_real_gate(SimpleNamespace(dhw_shortfall_k=o), SimpleNamespace(dhw_shortfall_k=d))
+            for o, d in ((0.06, 0.0), (0.05, 0.0), (0.06, 0.05), (0.06, 0.06), (0.04, 0.0))]
+_cr_short = [_cr_k(None, [40.0]), _cr_k([50.0], None), _cr_k([50.0], []), _cr_k([], [40.0]),
+             _cr_k([50.0, 50.0], [49.0, 50.0]), _cr_k([50.0, 50.0], [40.0, 49.0, 50.5]),
+             _cr_k([50.0, 50.0], [40.0, 49.0, 50.0, 30.0]), _cr_k([50.0, 50.0, 50.0], [49.0, 50.0]),
+             _cr_k([50.0, 50.0], [60.0, 60.0, 60.0])]
+R.check("the hot-water gate withdraws only an all-off arm over 0.05 K beside a descended arm at or under it, "
+        "and the shortfall reads the planned steps alone",
+        _cr_gate == [True, False, True, False, False] and _cr_short == [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0],
+        f"gate {_cr_gate}; shortfall {_cr_short}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

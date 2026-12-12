@@ -13,7 +13,7 @@ the only fall beyond standby is the charge-start dip (DHW_CHARGE_DIP_MAX_K's
             reading then climbs while heated
   long_b  : charge of 60 min, the 4 K dip reaches the SECOND heated sample, the
             reading then climbs while heated
-Standby in the trace follows the learner's own _standby_rate, so standby books 0.
+Standby in the trace follows the learner's own standby.at, so standby books 0.
 
 Metric (one line): booked_kwh = sum of every DrawStats occurrence (closed reservoirs
 plus the open one) after the trace, kWh; identity 0 (tol 0.05 kWh); key: the
@@ -83,7 +83,7 @@ def trace(shape, learner, t0, T0):
         heating = heat_on[0] <= k <= heat_on[1]
         rows.append((t, T, heating))
         # evolve to next sample
-        sb = learner._standby_rate(T) * (dt.total_seconds() / 3600.0)
+        sb = learner.standby.at(T) * (dt.total_seconds() / 3600.0)
         nxt = T - sb
         if shape in ("long_a", "unplanned", "draw_then_charge") and k == 1:
             nxt -= 4.0          # the dip (the draw) lands at the first heated sample (k=2)

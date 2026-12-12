@@ -32,6 +32,7 @@ import io
 import os
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -73,7 +74,7 @@ def source(get, repo, run_id, pr, base, stop, sleep=time.sleep, now=time.monoton
     if owns_codeql(me, pr):
         while True:                                # a listing under load lags: poll it settled, as the other path does
             jobs = _jobs(get, repo, me["id"])
-            if settled(jobs):
+            if settled(jobs, me.get("run_started_at")):
                 return me, jobs
             if now() + POLL_S > stop:
                 raise Fail(f"this run's codeql jobs were not listed finished after {WAIT_MAX_S} s")
@@ -95,23 +96,41 @@ def source(get, repo, run_id, pr, base, stop, sleep=time.sleep, now=time.monoton
         sleep(POLL_S)
 
 
-def carried_over(j):
-    """A job a partial re-run lists from the earlier attempt: completed `success` and no `steps` key at all.
-    Its analysis ran and uploaded then, and the listing no longer carries the step row; an empty or
-    lagging `steps` list is not this (the row is there, or the leg is mid-write)."""
-    return j.get("status") == "completed" and j.get("conclusion") == "success" and "steps" not in j
+def _instant(stamp):
+    """An API timestamp as an aware datetime; None when absent, unreadable or without a zone."""
+    try:
+        t = datetime.fromisoformat(stamp) if isinstance(stamp, str) else None
+    except ValueError:
+        return None
+    return t if t is not None and t.tzinfo is not None else None
 
 
-def analysis(j):
+def carried_over(j, run_started=None):
+    """A job a partial re-run lists from an earlier attempt, completed `success`: its analysis ran and uploaded
+    then. GitHub lists it under the run's current `run_attempt`, with `steps: []` and the earlier attempt's
+    `started_at` (runs 48272629671 attempts 3-4, 48023103397 attempts 3-4), so it is known by a `started_at`
+    before `run_started` (the run's `run_started_at`, which a re-run resets), or by no `steps` key at all.
+    A current-attempt job starts at or after `run_started`: with an empty or lagging `steps` list it is
+    mid-write. A stamp absent or unreadable on either side carries nothing over (fail closed)."""
+    if j.get("status") != "completed" or j.get("conclusion") != "success":
+        return False
+    if "steps" not in j:
+        return True
+    began, attempt_began = _instant(j.get("started_at")), _instant(run_started)
+    return began is not None and attempt_began is not None and began < attempt_began
+
+
+def analysis(j, run_started=None):
     """The conclusion of a job's analysis step: its row's, `success` for a carried-over job, else None."""
-    if carried_over(j):
+    if carried_over(j, run_started):
         return "success"
     return next((s.get("conclusion") for s in j.get("steps") or [] if s["name"] == STEP), None)
 
 
-def settled(jobs):
+def settled(jobs, run_started=None):
     """Every codeql job listed completed, and each either skipped outright or with its analysis step concluded:
-    a leg whose step row lags reads as stood down in `legs_uploaded`, and goes unread."""
+    a leg whose step row lags reads as stood down in `legs_uploaded`, and goes unread. `run_started` is the
+    listed run's `run_started_at` (`carried_over`)."""
     by = {j["name"]: j for j in jobs}
     for n in CODEQL:
         j = by.get(n)
@@ -119,17 +138,17 @@ def settled(jobs):
             return False
         if j.get("conclusion") in ("skipped", "cancelled"):
             continue
-        if not analysis(j):
+        if not analysis(j, run_started):
             return False
     return True
 
 
-def legs_uploaded(jobs):
+def legs_uploaded(jobs, run_started=None):
     """Step 2."""
     out = []
     for j in jobs:
         name = j["name"]
-        if name in CODEQL and analysis(j) == "success":
+        if name in CODEQL and analysis(j, run_started) == "success":
             out.append(name[name.index("(") + 1:-1])
     return sorted(out)
 
@@ -149,7 +168,7 @@ def run(get, repo, run_id, pr, base, base_repeats, sleep=time.sleep, now=time.mo
     kw = dict(sleep=sleep, now=now)
     stop = now() + WAIT_MAX_S                      # one bound over steps 1 and 4
     s, jobs = source(get, repo, run_id, pr, base, stop, **kw)
-    legs = legs_uploaded(jobs)
+    legs = legs_uploaded(jobs, s.get("run_started_at"))
     sha = title_sha(s.get("display_title") or "")
     if not sha:
         raise Fail(f"run {s['id']}: its title carries no sha=")
@@ -349,6 +368,50 @@ def self_test() -> int:
               for st in ([], [{"name": STEP, "conclusion": None}])))
     check("24 null: a step-less job still in progress is unsettled",
           not settled([dict(j, status="in_progress") for j in bare]))
+    # 25-27: the codeql rows of real partial re-run listings (jobs API, filter=latest), each beside its attempt's
+    # run_started_at (actions/runs/<id>/attempts/<n>); verdict/4199 b89e9769 evidence/ holds the three marked *
+    real = {  # (run, attempt): (run_started_at, [(job id, leg, job run_attempt, started_at, completed_at)])
+        (48272629671, 3): ("2026-12-09T11:06:14Z", [  # * run48272629671-attempt3-jobs.json
+            (148247557699, "python", 3, "2026-12-09T09:40:24Z", "2026-12-09T09:43:08Z"),
+            (148247558697, "javascript-typescript", 3, "2026-12-09T09:41:38Z", "2026-12-09T09:42:59Z"),
+            (148247631093, "actions", 3, "2026-12-09T09:41:38Z", "2026-12-09T09:42:27Z")]),
+        (48272629671, 4): ("2026-12-09T11:36:18Z", [  # * run48272629671-attempt4-jobs-latest.json
+            (148265301362, "actions", 4, "2026-12-09T09:41:38Z", "2026-12-09T09:42:27Z"),
+            (148265354774, "python", 4, "2026-12-09T09:40:24Z", "2026-12-09T09:43:08Z"),
+            (148265361404, "javascript-typescript", 4, "2026-12-09T09:41:38Z", "2026-12-09T09:42:59Z")]),
+        (48023103397, 3): ("2026-12-08T23:56:23Z", [  # * run48023103397-attempt3-jobs.json
+            (147919889717, "python", 3, "2026-12-08T08:50:05Z", "2026-12-08T08:52:07Z"),
+            (147919947329, "actions", 3, "2026-12-08T08:50:05Z", "2026-12-08T08:50:57Z"),
+            (147919974527, "javascript-typescript", 3, "2026-12-08T08:50:05Z", "2026-12-08T08:51:29Z")]),
+        (48023103397, 4): ("2026-12-09T02:37:46Z", [
+            (147999151505, "python", 4, "2026-12-08T08:50:05Z", "2026-12-08T08:52:07Z"),
+            (147999151658, "actions", 4, "2026-12-08T08:50:05Z", "2026-12-08T08:50:57Z"),
+            (147999206740, "javascript-typescript", 4, "2026-12-08T08:50:05Z", "2026-12-08T08:51:29Z")]),
+    }
+    # the attempt those legs really ran in: they start after its run_started_at, their step rows present
+    ran = ("2026-12-09T09:39:25Z", [
+        (148195888307, "python", 2, "2026-12-09T09:40:24Z", "2026-12-09T09:43:08Z"),
+        (148195888378, "actions", 2, "2026-12-09T09:41:38Z", "2026-12-09T09:42:27Z"),
+        (148195888384, "javascript-typescript", 2, "2026-12-09T09:41:38Z", "2026-12-09T09:42:59Z")])
+
+    def rows(listed, st=()):
+        return [{"id": i, "name": f"codeql / Analyze ({leg})", "run_attempt": a, "status": "completed",
+                 "conclusion": "success", "started_at": b, "completed_at": c, "steps": list(st)} for i, leg, a, b, c in listed]
+
+    def own(started, listed, attempt):
+        return go(world(A.THREE, plant, live, runs={100: dict(code, run_attempt=attempt, run_started_at=started)},
+                        run_jobs={100: listed}))
+    every = sorted(n[n.index("(") + 1:-1] for n in CODEQL)
+    got = {k: (settled(rows(v[1]), v[0]), legs_uploaded(rows(v[1]), v[0]), own(v[0], rows(v[1]), k[1])) for k, v in real.items()}
+    check("25 the real re-run listings: legs started before the attempt are carried over, settled, all read, pass",
+          all(g == (True, every, one) for g in got.values()), f" ({got!r})")
+    got = (own(ran[0], rows(ran[1]), 2), own(ran[0], rows(ran[1], steps(True)), 2))
+    check("26 null: the legs' own attempt, step rows emptied (mid-write), FAILs at the bound; with its rows, passes",
+          str(got[0]).startswith("FAIL this run's codeql") and got[1] == one, f" ({got!r})")
+    k = (48023103397, 4)                           # all three legs started 08:50:05Z: the equal case is exact
+    got = [own(rs, rows(real[k][1]), 4) for rs in (None, "", "02:37", "2026-12-09T02:37:46", min(r[3] for r in real[k][1]))]
+    check("27 null: a run_started_at absent, unreadable, zoneless or equal to the legs' start carries nothing over: FAILs",
+          all(str(g).startswith("FAIL this run's codeql") for g in got), f" ({got!r})")
     print(f"codescan_wait self-test: {n} checks, {bad} failed")
     return 1 if bad else 0
 

@@ -21,8 +21,11 @@ payload is rendered by the same `publish_seat` as the flag path's --publish, so 
 is that path's byte for byte, and is published, with its prompt, on origin as
 `dispatch/<role>-<topic>` (PAYLOAD.json, PROMPT.md); the one line printed is that
 ref name. A published payload's event is a stub, never the prompt itself (the
-runner echoes the event; R10-FLY-CACHE-PROMPTS): the seat line, the footer ban,
-and the commit holding PROMPT.md, pinned by SHA, never by the moving ref. The
+runner echoes the event; R10-FLY-CACHE-PROMPTS): the role's block (`_role_block`:
+the footer ban, setup, identity, role file and pack, byte-identical for every seat of
+the role, R11-PROMPT-CACHE), SEAT_MARKER, the seat line, and the commit holding
+PROMPT.md, pinned by SHA, never by the moving ref; PROMPT.md is the seat's own text
+below the marker (`seat_text`), so stub block and PROMPT.md are the whole prompt. The
 prompt is committed first, alone, and PAYLOAD.json on top of it, since a commit
 cannot name its own SHA. --publish
 does the same on the flag path, to `dispatch/<role>-<topic>`, else
@@ -222,11 +225,64 @@ def resolve_model(role: str, group: dict, *, carry_only: bool = False, record_pr
     raise Refusal(f"{group.get('group')} rules no model for its {role} (roster model.{key}): pass --model")
 
 
+SEAT_WHO = {"reviewer": "CLOUD REVIEWER", "fixer": "CLOUD FIXER", "probe": "CLOUD PROBE",
+            "designer": "CLOUD DESIGNER", "design-reviewer": "CLOUD DESIGN REVIEWER"}
+
+#: The line ending a role's constant block (R11-PROMPT-CACHE, tvofi 2026-12-09). A prompt
+#: cache prefix is shared only while the request is byte-identical from its start, so every
+#: event opens with the block `_role_block` builds from the role alone (the footer ban, the
+#: setup and identity, the role file and the policy pack it reads first, the role's standing
+#: lines) and only after this line names the seat: its PR, head, nonce, topic, key and brief.
+SEAT_MARKER = "----- Above: the same for every seat of this role. Below: this seat's own text. -----"
+
+#: The role file each role reads, the second thing after its pack (the setup line's).
+ROLE_READ = {
+    "reviewer": "Role: read dev/governance/roles/fix-review.md and its rules from main, and follow them exactly.",
+    "fixer": ("Role: read dev/governance/roles/fixer.md from main, and follow it exactly, in a worktree of your "
+              "own cut from origin/main."),
+    "designer": "Role: read dev/governance/roles/designer.md from main, and follow it exactly. Write no production code.",
+    "design-reviewer": ("Role: read dev/governance/roles/design-review.md from main, and follow it exactly. Rerun "
+                        "nothing; there is no code."),
+    "probe": "Role: a read-only probe; change no tracked file and send no code to any ref.",
+}
+
+
+def _role_block(role: str) -> str:
+    """The text every seat of `role` opens with, byte for byte, ending in SEAT_MARKER: it
+    reads no seat input (no repo, PR, head, nonce, topic or brief), so two seats of one
+    role fired within the cache lifetime share it as a cached prefix, and the pack the
+    setup line renders at one main sha extends it."""
+    pin = (f"Before any commit, pin the seat identity: `git config user.name {SEAT_NAME} && git config "
+           f"user.email {SEAT_EMAIL}`. ") if role in COMMITTING_ROLES else ""
+    setup = ("Setup: `git fetch --unshallow --tags origin`. " + pin + "The session-start `toolchain:` line "
+             "says whether venv-ci's python3 is on PATH: on REFUSE, start each Bash call with "
+             "`eval \"$(bash .claude/hooks/session-start.sh --env-lines)\"`. Then run "
+             f"`{SETUP_CHECK}`, and on REFUSE {STOP_CHANNEL}, stated below, holding its line, and start no work. "
+             "Heavy work may still run in the background, with Monitor and no timeout. " + WAIT_LINE)
+    if role in PACK_ROLE:
+        setup += (f" Read your policy once, verbatim, before anything below: `python3 -I tools/policy/role_pack.py "
+                  f"render {PACK_ROLE[role]} --out $HOME/role-pack.md`, then that file in place of your role "
+                  "contract and INSTRUMENTS.md; on REFUSE read those files as before.")
+    lines = [f"{SEAT_WHO[role]} seat. Never send push notifications. " + FOOTER_BAN, setup, ROLE_READ[role]]
+    if role in ("fixer", "reviewer"):
+        lines += [KERNELS_LINE, FOREGROUND_LINE]
+    if role in OWED_REDS_ROLES:
+        lines.append(OWED_REDS_LINE)
+    lines += [f"Never work around a hook or a refusal; {STOP_CHANNEL}.", FRUGAL_LINE, SEAT_MARKER]
+    return "\n".join(lines) + "\n"
+
+
+def seat_text(text: str) -> str:
+    """The per-seat text of a rendered event or prompt: what follows SEAT_MARKER's line,
+    which is what a published PROMPT.md holds (the stub carries the block); a text with no
+    marker is returned whole."""
+    head, sep, tail = text.partition("\n" + SEAT_MARKER + "\n")
+    return tail if sep else text
+
+
 def _seat_line(role: str, repo: str, pr: str, head: str, topic: str, nonce: str) -> str:
-    who = {"reviewer": "CLOUD REVIEWER", "fixer": "CLOUD FIXER", "probe": "CLOUD PROBE",
-           "designer": "CLOUD DESIGNER", "design-reviewer": "CLOUD DESIGN REVIEWER"}[role]
     subject = f"PR #{pr} of {repo}, at head {head}" if pr else f"{repo}, topic {topic}, at head {head}"
-    first = f"{who} seat for {subject}."
+    first = f"{SEAT_WHO[role]} seat for {subject}."
     if nonce:
         first += f" Bus nonce: {nonce}."
     return first + " Never send push notifications."
@@ -238,25 +294,15 @@ def _pointer(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, r
     trigger, so the whole prompt there was paid for several times over; PROMPT.md is
     paid once. `pin` is a SHA, never `ref`: a re-dispatch moves the ref, and a
     running seat's brief may not move with it."""
-    return (_seat_line(role, repo, pr, head, topic, nonce) + " " + FOOTER_BAN + "\n"
+    return (_role_block(role) + _seat_line(role, repo, pr, head, topic, nonce) + "\n"
             f"Your full brief is PROMPT.md at commit {pin} of {ref} (`git fetch origin {pin} && "
-            f"git show {pin}:PROMPT.md`); read it first and follow it exactly.\n")
+            f"git show {pin}:PROMPT.md`); read it once the setup line above is done, and follow it exactly: "
+            "it states your stop channel.\n")
 
 
 def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, brief: str,
             design: str = "", reviewed_head: str = "", verdict: tuple = ()) -> str:
-    first = _seat_line(role, repo, pr, head, topic, nonce) + " " + FOOTER_BAN
-    pin = (f"Before any commit, pin the seat identity: `git config user.name {SEAT_NAME} && git config "
-           f"user.email {SEAT_EMAIL}`. ") if role in COMMITTING_ROLES else ""
-    setup = ("Setup: `git fetch --unshallow --tags origin`. " + pin + "The session-start `toolchain:` line "
-             "says whether venv-ci's python3 is on PATH: on REFUSE, start each Bash call with "
-             "`eval \"$(bash .claude/hooks/session-start.sh --env-lines)\"`. Then run "
-             f"`{SETUP_CHECK}`, and on REFUSE {STOP_CHANNEL}, stated below, holding its line, and start no work. "
-             "Heavy work may still run in the background, with Monitor and no timeout. " + WAIT_LINE)
-    if role in PACK_ROLE:
-        setup += (f" Read your policy once, verbatim: `python3 -I tools/policy/role_pack.py render "
-                  f"{PACK_ROLE[role]} --out $HOME/role-pack.md`, then that file in place of your role "
-                  "contract and INSTRUMENTS.md; on REFUSE read those files as before.")
+    first = _seat_line(role, repo, pr, head, topic, nonce)
     if role == "reviewer":
         # DISPATCH AT THE HANDOFF (Carry 0): no pull request exists yet, so the reviewer reads the
         # body at handoff-body/<topic>, renders no packet and waits on no CI, and returns its
@@ -289,15 +335,14 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
                    f"If the review is not complete then, push `Fix review: blocked {head} ci-wait: <the last "
                    "classify line>` as below.\n")
         body = (
-            "Role: read dev/governance/roles/fix-review.md and its rules from main, and follow them "
-            f"exactly. Fetch the {'handoff' if at_handoff else 'PR'} head with `git fetch origin {head}`; " + where +
+            f"Fetch the {'handoff' if at_handoff else 'PR'} head with `git fetch origin {head}`; " + where +
             (f"This is a later round over the reviewed head {reviewed_head}: its scope is the packet's "
              "`## Review scope` line, the delta and the previous verdict's findings when it reads `delta`, "
              "widened only to the exact already-reviewed code a production (custom_components/) delta puts "
              "at non-obvious risk that CI would not detect, the verdict naming path and risk; an "
              "instrument, test, policy or body delta never widens it (fix-review.md step 12). " if reviewed_head else "") +
             "Verify each claim adversarially: mutate the fix and check the tests fail, and check "
-            "every figure in the body at this head. " + KERNELS_LINE + " Check that it merges with origin/main "
+            "every figure in the body at this head. Check that it merges with origin/main "
             "(`git merge-tree --write-tree origin/main <head>`); block on main only when that reports a "
             "conflict, never on a head that is behind main but merges cleanly (the train re-proves it on "
             "the current main). " + wait_ci +
@@ -332,11 +377,10 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"pushes `Fix review: blocked {head} seat-refused: <the refusing line>`; never end your turn while "
             "a background poll runs. After the push, read the ref back with "
             f"`git ls-remote origin refs/heads/probe/{ref_key}-{nonce.strip()[:8]}`, and push again if it does "
-            "not print your commit. " + FOREGROUND_LINE)
+            "not print your commit.")
     elif role == "fixer":
         body = (
-            "Role: read dev/governance/roles/fixer.md from main, and follow it exactly, "
-            f"in a worktree of your own cut from origin/main. Fetch {head} for the base you were given.\n"
+            f"Fetch {head} for the base you were given.\n"
             f"Output: push each verified step, fast-forward only, to refs/heads/{WIP_NS}/{topic} before "
             f"any wait on a background run, so an idle container loses nothing; never step-push to "
             f"handoff/{topic}, whose move updates the pull request. Hand off at your first clean "
@@ -363,11 +407,10 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             "the relay folds the carries and re-runs body_push.sh. A refusal you cannot repair from the body "
             "stops the same way. Push nothing "
             "else, open no pull request and write no delivery row. A return push carries only your own "
-            "result: no system-file dumps, no environment output. " + KERNELS_LINE + " " + FOREGROUND_LINE)
+            "result: no system-file dumps, no environment output.")
     elif role == "designer":
         body = (
-            "Role: read dev/governance/roles/designer.md from main, and follow it exactly. The base "
-            f"is {head} (`git fetch origin {head}`); name it in the note. Write no production code.\n"
+            f"The base is {head} (`git fetch origin {head}`); name it in the note.\n"
             f"Output: write the note as design.md in a directory of your own and run `bash "
             f"tools/audit/seat/bus.sh push-design {topic} <design.md>`, which pushes "
             f"refs/heads/design/{topic}; that push is the return signal, and the design/{topic} tip "
@@ -381,10 +424,9 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
                f"on top of design/{topic}, and do not restart." if verdict else ""))
     elif role == "design-reviewer":
         body = (
-            "Role: read dev/governance/roles/design-review.md from main, and follow it exactly. "
             f"Review the design at refs/heads/design/{topic}, SHA {design}: "
             f"`git fetch origin {design}` and open a detached worktree there. The base the note names "
-            f"is judged against {head}. Rerun nothing; there is no code.\n"
+            f"is judged against {head}.\n"
             f"Output: write verdict.md, whose first line is exactly `Design review: approve {design}` or "
             f"`Design review: revise {design} <class>` (the class is lower-case letters and dashes), "
             f"and run `bash tools/audit/seat/bus.sh push-design-verdict {topic} <verdict.md>`, which "
@@ -397,19 +439,15 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             + (round_context(topic, design, verdict) if verdict else ""))
     else:
         body = (
-            "Role: a read-only probe. Measure what the brief below asks against the tree at "
-            f"{head} (`git fetch origin {head}`); change no tracked file and send no code to any ref.\n"
+            "Measure what the brief below asks against the tree at "
+            f"{head} (`git fetch origin {head}`).\n"
             f"Output: write your result as a body file and run `bash tools/audit/seat/body_push.sh "
             f"{topic} <result.md>`, which pushes refs/heads/handoff-body/{topic}; that push is the "
             "return signal. A return push carries only your own result tokens. Your stop channel: a stop (a "
             "refusal, a hook, a setup REFUSE, an environment failure, a question) writes that body holding the "
             "refusing command and its last lines, and pushes it the same way.")
-    if role in OWED_REDS_ROLES:
-        body += "\n" + OWED_REDS_LINE
     refs = f"your return refs and refs/heads/{WIP_NS}/{topic} and refs/heads/{WIP_NS}/{topic}-body" if role == "fixer" else "your return refs"
-    tail = (f"Never write to any branch except {refs}. Never work around a hook or a refusal; "
-            f"{STOP_CHANNEL}.")
-    text = "\n".join([first, setup, body, tail, FRUGAL_LINE]) + "\n"
+    text = _role_block(role) + "\n".join([first, body, f"Never write to any branch except {refs}."]) + "\n"
     if brief:
         text += "\nBrief (snapshotted when this payload was rendered):\n" + brief.rstrip("\n") + "\n"
     return text
@@ -420,8 +458,8 @@ def render(role: str, head: str, *, env_id: str, model: str, repo: str, pr: str 
            design: str = "", pin: str = "", reviewed_head: str = "", verdict: tuple = (),
            group: str = "") -> dict:
     """The payload; with `publish_ref`, its event is the stub naming PROMPT.md at commit
-    `pin` of that ref (`publish_seat`). The event's first line, the stub's or the whole
-    prompt's, ends with the seat key (`token_ledger.header`: `group`, the role, the model,
+    `pin` of that ref (`publish_seat`). Either opens with the role's block (`_role_block`), and
+    the seat line after SEAT_MARKER, the stub's or the whole prompt's, ends with the seat key (`token_ledger.header`: `group`, the role, the model,
     the seat's dispatch name), which the token ledger keys the seat's usage by: every cloud
     seat is fired with a `render` event, so no cloud dispatch path writes an unkeyed one."""
     if role not in ROLES:
@@ -450,14 +488,15 @@ def render(role: str, head: str, *, env_id: str, model: str, repo: str, pr: str 
         raise Refusal("a published seat's stub needs the 40-hex commit holding its PROMPT.md")
     text = (_pointer(role, repo, pr, head, topic, nonce, publish_ref, pin) if publish_ref
             else _prompt(role, repo, pr, head, topic, nonce, brief, design, reviewed_head, verdict))
-    # The key ends the first line of the event, stub or whole prompt alike: the event is the
+    # The key ends the seat line, the first after SEAT_MARKER, of the event, stub or whole prompt alike: the event is the
     # seat's first user message, the one line token_ledger.read_transcript reads it from.
     try:
         key = token_ledger.header(group=group, role=role, model=model, seat=f"{role}-{topic or 'rev-' + pr}")
     except token_ledger.Refusal as e:
         raise Refusal(str(e))
-    first, _, rest = text.partition("\n")  # the first line's end: line 2 stays the setup line
-    text = f"{first} {key}\n{rest}"
+    block, rest = text[:len(text) - len(seat_text(text))], seat_text(text)
+    first, _, rest = rest.partition("\n")  # the seat line's end: the block above it stays byte-identical
+    text = f"{block}{first} {key}\n{rest}"
     payload = {"job_config": {"ccr": {
         "environment_id": env_id,
         "session_context": {
@@ -689,12 +728,14 @@ def dispatch_ref(role: str, topic: str, pr: str) -> str:
 
 
 def publish_seat(repo_dir: str, ref: str, role: str, head: str, **args) -> dict:
-    """Publish the seat's whole prompt as PROMPT.md on `ref`, then the payload firing it
-    on top; return that payload, whose event is the stub pinning the prompt's commit.
+    """Publish the seat's own text (`seat_text`: the prompt below SEAT_MARKER, its first
+    line the keyed seat line `cloud_relay.sh` reads) as PROMPT.md on `ref`, then the payload
+    firing it on top; return that payload, whose event is the stub pinning the prompt's
+    commit and carrying the role's block, so the stub and PROMPT.md are the whole prompt.
     The prompt renders first, so every `render` refusal, the host-path one on the
     published PROMPT.md included, pushes nothing; the stub adds only a ref, which
     `_tip` judges before its first read."""
-    prompt = render(role, head, **args)["job_config"]["ccr"]["events"][0]["data"]["message"]["content"]
+    prompt = seat_text(render(role, head, **args)["job_config"]["ccr"]["events"][0]["data"]["message"]["content"])
     payload = render(role, head, **args, publish_ref=ref, pin=_snapshot(repo_dir, ref, prompt))
     _publish(repo_dir, ref, {"PAYLOAD.json": json.dumps(payload), "PROMPT.md": prompt})
     return payload
@@ -1232,6 +1273,10 @@ def _group_checks(check) -> None:
             git(work, "fetch", "-q", str(origin), "refs/heads/" + line)
             return git(work, "show", "FETCH_HEAD:" + name)
 
+        def whole(line):  # the prompt a published seat reads: its stub's block, then PROMPT.md
+            stub = json.loads(fetched(line, "PAYLOAD.json"))["job_config"]["ccr"]["events"][0]["data"]["message"]["content"]
+            return stub[:len(stub) - len(seat_text(stub))] + fetched(line, "PROMPT.md")
+
         line = dispatch()
         check("a group dispatch prints one short line, the ref name",
               line == "dispatch/fixer-r10-x" and "\n" not in line and " " not in line)
@@ -1262,7 +1307,7 @@ def _group_checks(check) -> None:
         check("a design reviewer with no design/<group> to review is refused, for that reason",
               reason("R10-BIG", "design-reviewer") == "no design/r10-big on origin to review")
         ref = dispatch("R10-BIG", "designer")
-        dtext = fetched(ref, "PROMPT.md")
+        dtext = whole(ref)
         check("a designer's ref is dispatch/designer-<group>, pins the base SHA and names its contract",
               ref == "dispatch/designer-r10-big" and tip in dtext
               and "dev/governance/roles/designer.md" in dtext)
@@ -1274,7 +1319,7 @@ def _group_checks(check) -> None:
               "design-verdict/" not in dtext)
         git(work, "push", "-q", "origin", f"{tip}:refs/heads/design/r10-big")
         rref = dispatch("R10-BIG", "design-reviewer")
-        rtext = fetched(rref, "PROMPT.md")
+        rtext = whole(rref)
         check("a design reviewer pins the design tip and the base, names its contract and its one ref",
               rref == "dispatch/design-reviewer-r10-big" and f"Design review: approve {tip}" in rtext
               and tip in rtext and "dev/governance/roles/design-review.md" in rtext
@@ -1370,15 +1415,18 @@ def _group_checks(check) -> None:
               pin and f"of {line} (`git fetch origin {pin} && git show {pin}:PROMPT.md`)" in ptr
               and "FETCH_HEAD" not in ptr and git(work, "show", f"{pin}:PROMPT.md") == msg
               and git(work, "rev-parse", "FETCH_HEAD^").strip() == pin)
-        check("the stub keeps the seat line and the footer ban inline; PROMPT.md is the whole prompt",
-              ptr.startswith("CLOUD FIXER seat for owner/name, topic r10-x, at head " + tip + ".")
-              and FOOTER_BAN in ptr and msg.startswith("CLOUD FIXER") and msg not in ptr)
-        check("the stub payload is far smaller than the prompt: under 1 KB whole less its seat key, the brief absent, "
+        check("the stub opens with the fixer's block (the footer ban in it) and then the seat line; PROMPT.md is the "
+              "seat's own text, opening with the same seat line (cloud_relay.sh reads its first line)",
+              ptr.startswith(_role_block("fixer")) and FOOTER_BAN in ptr
+              and seat_text(ptr).startswith("CLOUD FIXER seat for owner/name, topic r10-x, at head " + tip + ".")
+              and msg.startswith("CLOUD FIXER seat for owner/name, topic r10-x") and msg not in ptr)
+        check("the stub's own text is far smaller than the prompt: under 1 KB less its seat key, the brief absent, "
               "the SHA present",
-              len(fetched(line, "PAYLOAD.json")) - len(" " + (token_ledger.HEADER.search(ptr) or re.search("$", ptr)).group(0))
+              len(seat_text(ptr)) - len(" " + (token_ledger.HEADER.search(ptr) or re.search("$", ptr)).group(0))
               < 1024 < len(msg) and "Fix the thing" not in ptr and pin in ptr)
-        check("without --publish the flag path is unchanged: the whole prompt in its event, nothing published",
-              rc0 == 0 and content(plain.getvalue()) == msg)
+        check("without --publish the flag path is unchanged: the whole prompt in its event, nothing published; it is "
+              "the stub's block and PROMPT.md, byte for byte (R11-PROMPT-CACHE)",
+              rc0 == 0 and content(plain.getvalue()) == _role_block("fixer") + msg)
         check("the roster brief is inlined and the roster tip is the head",
               "Fix the thing in tools/x.py." in msg and tip in msg)
         check("a group with no carry, consumer or enumeration renders its brief and `After:` alone (the null control)",
@@ -1386,13 +1434,13 @@ def _group_checks(check) -> None:
                                                               "Legacy.\n\nAfter: none\n"))
         # CARRY 4 (tvofi 2026-11-01 card 2): the live consumers and the class enumeration, generated.
         ptext = fetched(dispatch("R10-PROD"), "PROMPT.md")
-        pkey = token_ledger.parse_header(ptext.splitlines()[0])
+        pkey = token_ledger.parse_header(ptext.splitlines()[0])  # PROMPT.md is the seat text: line 1 is the seat line
         pstub = content(fetched("dispatch/fixer-r10-prod", "PAYLOAD.json"))
         check("a group seat's prompt keys it, on its first line, by group, role, model and dispatch name, and its "
               "stub, the seat's first user message, ends its first line with the same key (R11-PRE-TOKEN-LEDGER; "
               "review/3898: the stub carried none)",
               pkey is not None and (pkey["group"], pkey["role"], pkey["seat"]) == ("R10-PROD", "fixer", "fixer-r10-prod")
-              and token_ledger.parse_header(pstub.splitlines()[0]) == pkey)
+              and token_ledger.parse_header(seat_text(pstub).splitlines()[0]) == pkey)
         check("a fixer's brief lists the live consumers (after-edged and file-sharing) as the only valid Carry targets, not the done one",
               "Valid `Carry:` targets (live consumers of R10-PROD: groups after it or sharing its files): R10-CONS, R10-SHARE\n" in ptext
               and "R10-DONEC" not in ptext.split("Valid `Carry:` targets")[1])
@@ -2063,9 +2111,49 @@ def self_test() -> int:
           and "role_pack.py" not in prompts["probe"])
     check("the fixer reads its role file, not CLAUDE.md, which the harness already loaded",
           "dev/governance/roles/fixer.md" in prompts["fixer"] and "CLAUDE.md" not in prompts["fixer"])
-    check("every role's prompt ends its first line with its seat key: the role, the model, the dispatch name",
-          all(token_ledger.parse_header(t.splitlines()[0]) == {"group": "-", "role": r, "dimension": "-", "model": "m-1",
+    check("every role's prompt ends its seat line, the first after the marker, with its seat key: the role, the "
+          "model, the dispatch name",
+          all(token_ledger.parse_header(seat_text(t).splitlines()[0]) == {"group": "-", "role": r, "dimension": "-", "model": "m-1",
                                                                  "seat": f"{r}-t-1"} for r, t in prompts.items()))
+    # R11-PROMPT-CACHE: two seats of one role share the event's bytes up to and including the
+    # marker line and differ only after it, whatever the seat inputs; a role-constant edit
+    # moves that prefix for every seat of its role and for no other role (the null control).
+    def seats(role: str) -> list:
+        a = dict(env_id="env_x", model="m-1", repo="owner/name", pr="7", topic="t-1", nonce="abc123", brief="One.\n",
+                 design=head)
+        b = dict(env_id="env_y", model="m-2", repo="other/repo", pr="" if role != "reviewer" else "81",
+                 topic="u-2", nonce="def456", brief="Two.\n", design="f" * 40, group="G-2")
+        h2 = "fedcba9876543210" * 2 + "fedcba98"
+        ev = lambda h, kw, **x: render(role, h, **kw, **x)["job_config"]["ccr"]["events"][0]["data"]["message"]["content"]
+        return [(ev(head, a), ev(h2, b)), (ev(head, a, publish_ref="dispatch/x-1", pin=head),
+                                           ev(h2, b, publish_ref="dispatch/y-2", pin=h2))]
+
+    def shared(x: str, y: str) -> int:
+        return next((i for i, (c, d) in enumerate(zip(x, y)) if c != d), min(len(x), len(y)))
+
+    def block_end(t: str) -> int:  # 0 where the marker is missing, which the checks below then fail on
+        at = t.find("\n" + SEAT_MARKER + "\n")
+        return at + len(SEAT_MARKER) + 2 if at >= 0 else 0
+    pairs = {r: seats(r) for r in ROLES}
+    check("two seats of one role, every role, whole prompt and stub alike, share every byte up to and including "
+          "the marker line, and first differ in the seat line right after it (R11-PROMPT-CACHE)",
+          all(x[:block_end(x)] == y[:block_end(y)] == _role_block(r)
+              and block_end(x) <= shared(x, y) < x.index("\n", block_end(x))
+              for r, ps in pairs.items() for x, y in ps))
+    check("and the five roles' blocks are five distinct texts, each with the marker line once, last",
+          len({_role_block(r) for r in ROLES}) == len(ROLES)
+          and all(_role_block(r).count(SEAT_MARKER) == 1 and _role_block(r).endswith(SEAT_MARKER + "\n") for r in ROLES))
+    moved = {}
+    for r in ROLES:
+        kept = ROLE_READ[r]
+        ROLE_READ[r] = kept + " (edited)"
+        try:
+            moved[r] = {q: [shared(x, x0) < block_end(x0) for (x, _), (x0, _) in zip(seats(q), pairs[q])] for q in ROLES}
+        finally:
+            ROLE_READ[r] = kept
+    check("null control: a role-constant edit (its ROLE_READ line) moves the prefix before the marker of every seat "
+          "of that role, whole prompt and stub, and of no other role's",
+          all(moved[r][q] == [q == r, q == r] for r in ROLES for q in ROLES))
     gen = "Part 1 of 2: build carries 0-4; the others are later parts dispatched at this part's handoff; answer none of them"
     check("a hand brief re-dispatching a split part inherits the part line its ref's prompt held (R11-PRE-TOOLCHAIN-PIN "
           "repair a546de28d0), once",
@@ -2207,13 +2295,16 @@ def self_test() -> int:
         pin = "fedcba9876543210" * 2 + "fedcba98"
         ptr = render(role, head, **base, **a, publish_ref=ref, pin=pin)["job_config"]["ccr"]["events"][0][
             "data"]["message"]["content"]
-        check(f"a published {role}'s event is a stub: the seat line, the footer ban and PROMPT.md at the pinned SHA",
-              ptr.startswith(_seat_line(role, "owner/name", a["pr"], head, a["topic"], a["nonce"]))
+        check(f"a published {role}'s event is a stub: the role's block (the footer ban in it), the seat line and "
+              "PROMPT.md at the pinned SHA",
+              ptr.startswith(_role_block(role))
+              and seat_text(ptr).startswith(_seat_line(role, "owner/name", a["pr"], head, a["topic"], a["nonce"]))
               and f"git fetch origin {pin} && git show {pin}:PROMPT.md" in ptr and f"of {ref} " in ptr
               and sum(FOOTER_BAN in x for x in ptr.splitlines()) == 1 and len(ptr) < len(prompts[role]))
         whole = render(role, head, **base, **a)["job_config"]["ccr"]["events"][0]["data"]["message"]["content"]
-        check(f"a published {role}'s stub ends its first line with the seat key its whole prompt carries",
-              token_ledger.parse_header(ptr.splitlines()[0]) == token_ledger.parse_header(whole.splitlines()[0])
+        check(f"a published {role}'s stub ends its seat line with the seat key its whole prompt carries there",
+              token_ledger.parse_header(seat_text(ptr).splitlines()[0])
+              == token_ledger.parse_header(seat_text(whole).splitlines()[0])
               is not None)
         check(f"a published {role} with no 40-hex pin is refused", refused(role, publish_ref=ref, pin="")
               and refused(role, publish_ref=ref, pin=ref) and not refused(role, publish_ref=ref, pin=pin))

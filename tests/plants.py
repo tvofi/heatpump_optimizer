@@ -1,6 +1,6 @@
 """Shared fixture plants of tests/features.py and the seam scripts (R11-ARBITER-PLANT).
 
-Every statement below moved here byte-identical from tests/features.py; each extraction appends its statements in their order there.
+Every statement below moved here byte-identical from tests/features.py or a seam script; each extraction appends its statements in their order there.
 Nothing here runs a check, reads `R`, or patches a production module at import.
 """
 from __future__ import annotations
@@ -845,3 +845,275 @@ def _hsr_opt(cost, clamp, p_min, loss=0.4):
     params.dhw_enabled, params.house_heat_loss_scale = False, loss
     return _hsr_om.HeatPumpOptimizer(
         _HsrTM(params), _hsr_om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost))
+
+
+# R11-D12-no-indoor-house: the no-indoor coordinator rig, read by the inputs and actuation seams.
+import asyncio as _nh_aio  # noqa: E402
+from harness import FakeEntry as _NhEntry, FakeHass as _NhHass, FakeState as _NhState  # noqa: E402
+from homeassistant.util import dt as _nh_dt  # noqa: E402
+from heatpump_optimizer import coordinator as _nh_cm  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationResult as _NhResult  # noqa: E402
+from heatpump_optimizer.const import CONF_ROOM_TEMPERATURE_ENTITIES as _NH_KEY  # noqa: E402
+
+#: The rig's instant and solve: floor 19.0, day target 21.0 at noon.
+_NH_NOW = datetime(2026, 2, 1, 12, 0, 0, tzinfo=UTC)
+
+
+def _nh_await(c, method):
+    """Run one coordinator coroutine at _NH_NOW; keep what escaped it on ``c._nh_err``."""
+    _nh_dt.freeze(_NH_NOW)
+    c._nh_err = None
+    try:
+        _nh_aio.run(getattr(c, method)())
+    except Exception as err:  # noqa: BLE001
+        c._nh_err = err
+    finally:
+        _nh_dt.freeze(None)
+    return c
+
+
+def _nh_plan(room, upper=(), start=_NH_NOW):
+    """A previous plan carrying room (and floor) trajectories from ``start``."""
+    n = len(room)
+    return _NhResult(
+        power_schedule=[0.0] * n, room_temp_trajectory=list(room), slab_temp_trajectory=list(room),
+        timestamps=[start + timedelta(minutes=15 * i) for i in range(n)], prices=[0.0] * n,
+        predicted_cost=0.0, baseline_cost=0.0, predicted_savings=0.0, savings_percentage=0.0,
+        optimal_setpoints=list(room), status="optimal",
+        upper_temp_trajectory=list(upper), lower_temp_trajectory=list(upper),
+    )
+
+
+
+def _nh_cycle(indoor=None, rooms=None, *, stale=False, two_zone=False, plan=None, outdoor=5.0, **config):
+    """One ``_update_current_state`` at _NH_NOW; ``indoor`` None leaves the slot unmapped."""
+    states = {"sensor.outdoor": _NhState(f"{outdoor}", unit="°C", last_updated=_NH_NOW)}
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", **config}
+    if indoor is not None:
+        cfg["indoor_temp_entity"] = "sensor.indoor"
+        states["sensor.indoor"] = _NhState(
+            f"{indoor}", unit="°C", last_updated=_NH_NOW - timedelta(days=30 if stale else 0))
+    if rooms is not None:
+        cfg[_NH_KEY] = list(rooms)
+        for entity, temp in rooms.items():
+            states[entity] = _NhState("heat", last_updated=_NH_NOW, attributes={
+                "current_temperature": temp, "temperature": 22.0, "hvac_action": "heating"})
+    c = _nh_cm.HeatPumpOptimizerCoordinator(
+        _NhHass(states), _NhEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **cfg}))
+    c._snapshots_loaded = True
+    if two_zone:
+        getattr(c, "_ctx", c)._thermal_params.two_zone_enabled = True
+    c._optimization_result = plan
+    _nh_await(c, "_update_current_state")
+    s = getattr(c, "_ctx", c)._current_state
+    c._nh = (s.room_temperature, s.upper_floor_temperature, c._reading_ok(_nh_cm.CONF_INDOOR_TEMP_ENTITY))
+    return c
+
+
+_NH_ROOMS_COLD = {"climate.a": 17.0, "climate.b": 17.5}
+_NH_ROOMS_WARM = {"climate.a": 22.5, "climate.b": 23.0}
+
+# --- heat price per plan step (#4167): the solve and COP-spy fixtures the plan seam's heat-price
+# and D12 COP-input spans share
+from heatpump_optimizer import optimizer as _dsp_om  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _DspOpt, OptimizationConfig as _DspCfg  # noqa: E402
+from profiles import solve_inputs  # noqa: E402
+
+from dataclasses import replace as _hp_replace  # noqa: E402
+
+from profiles import prices as _hp_prices, weather as _hp_weather  # noqa: E402
+
+# Reached through the optimizer, whose published plan this block pins.
+_hp = _dsp_om.heat_price
+_HpDhwPlanner, _HpState, _HpTM, _HpTP = _dsp_om.DhwPlanner, _dsp_om.ThermalState, _dsp_om.ThermalModel, _dsp_om.ThermalParameters
+_hp_mode = _sa_pa.pump_mode
+from heatpump_optimizer.defrost import DefrostDerate as _HpDerate  # noqa: E402
+
+_HP_T0 = datetime(2025, 1, 13)
+_HP_MAP = "-7 2 7\n35 2.0 3.0 4.0\n55 1.5 2.2 3.0\n"
+_HP_STEPS = (0, 7, 40, 95)
+
+
+def _hp_solve(params=None, profile="winter_typical", price_known=None, humidity=None, pv_surplus=None, **fields):
+    """One 24 h solve of a default house with ``fields`` on its parameters."""
+    base = params if params is not None else _HpTP()
+    model = _HpTM(_hp_replace(base, **fields))
+    opt = _DspOpt(model, _DspCfg(horizon_hours=24, time_step_minutes=15))
+    out, wind, rain, sun = _hp_weather("winter_cold", _HP_T0)
+    state = _HpState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]),
+                     dhw_temperature=48.0, buffer_tank_temperature=40.0)
+    res = opt.optimize(inputs=solve_inputs(
+        initial_state=state, prices=_hp_prices(profile, _HP_T0), outdoor_temps=out, wind_speeds=wind,
+        precipitation=rain, solar_radiation=sun, start_time=_HP_T0, price_known=price_known,
+        humidity=humidity, pv_surplus=pv_surplus))
+    return model, res, (out, wind, rain, sun)
+
+
+def _hp_sim_cops(model, res, weather, i, humidity=None):
+    """The COPs ``simulate_step`` prices step ``i``'s heat at, from the plan's own start-of-step state.
+
+    Those are the calls whose flow is that state's tank behind a valve, or no flow without one.
+    Other calls, such as a capacity bound's, price no step heat."""
+    out, wind, rain, sun = weather
+    buf = res.buffer_temp_trajectory[i] if res.buffer_temp_trajectory else 40.0
+    state = _HpState(room_temperature=res.room_temp_trajectory[i], slab_temperature=res.slab_temp_trajectory[i],
+                     outdoor_temperature=float(out[i]), buffer_tank_temperature=buf)
+    seen = []
+    law = model.compute_cop
+
+    flow = buf if res.buffer_temp_trajectory else None
+
+    def spy(*a, **k):
+        cop = law(*a, **k)
+        if (k.get("flow_temp") is None) == (flow is None):
+            seen.append((k.get("flow_temp"), cop))
+        return cop
+
+    model.compute_cop = spy
+    try:
+        model.simulate_step(state, res.power_schedule[i], float(out[i]), float(wind[i]), float(rain[i]),
+                            float(sun[i]), humidity=None if humidity is None else float(humidity[i]))
+    finally:
+        del model.compute_cop
+    return flow, seen
+
+
+def _hp_coord():
+    return Coord(FakeHass({}), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
+
+
+def _hp_learned_derate():
+    """A defrost derate learned in the humid frosting band the winter_cold profile spans (-17 to -3 degC,
+    90 % humidity), past its trust ramp; the dry bucket keeps no evidence, so no humidity reads no derate."""
+    derate = _HpDerate()
+    for t in (-17.0, -12.0, -8.0, -3.0):
+        for _ in range(30):
+            derate.observe(t, 90.0, 0.75)
+    return derate
+import sys  # noqa: E402
+import heatpump_optimizer.optimizer as _wf_mod  # noqa: E402
+import heatpump_optimizer.thermal_model as _wf_tm  # noqa: E402
+from golden import make as _wf_mk, START as _WF_START, SCENARIOS as _WF_SC  # noqa: E402
+from heatpump_optimizer.dhw_planner import DhwPlanner as _WfPlanner  # noqa: E402
+from profiles import solve_inputs  # noqa: E402
+
+_WF_ADOPT_ATOL = 1e-4  # _co_optimize's adoption tolerance, the replan vs the entry schedule
+_WF_WOOD_CAP_K = 0.05
+_WF_DRAW_CAP_KW = 2e-4
+
+
+def _wf_window(calls, start, end):
+    """The credited draws of one build: the one _dhw_planner_draws call made
+    between its start and end, else None (no call, or several)."""
+    inside = calls[start:end]
+    return inside[0] if len(inside) == 1 else None
+
+
+def _wf_one(found, what):
+    """The single member of ``found`` (by identity), or the refusal naming it."""
+    uniq = list({id(x): x for x in found}.values())
+    if len(uniq) != 1:
+        return None, f"{len(uniq)} {what} (ran on nothing / ambiguous)"
+    return uniq[0], None
+
+
+def _wf_pair(builds, joints, walks, shipped):
+    """(P, walk, B, Q, refusal): the build that priced the published plan."""
+    walk, why = _wf_one([w for w in walks if w.out is shipped.walk], "published walks")
+    if why:
+        return None, None, None, None, why
+    dhw_in, why = _wf_one([d for d, out in joints if out[1] is shipped.dhw], "published joint inputs")
+    if why:
+        return None, walk, None, None, why
+    b, why = _wf_one([x for x in builds if x.schedule is dhw_in], "published builds")
+    if why:
+        return None, walk, None, None, why
+    q = [x for x in builds if x.requirement is shipped.kept[1]]
+    q = q[0] if len(q) == 1 else None
+    p = b
+    if (q is not None and np.shape(q.schedule) == np.shape(b.schedule)
+            and np.allclose(q.schedule, b.schedule, atol=_WF_ADOPT_ATOL)):
+        p = q
+    return p, walk, b, q, None
+
+
+def _wf_verdict(builds, joints, walks, shipped, n):
+    """(wood ok, draws ok, detail) of the two checks over one solve's records."""
+    p, walk, b, q, why = _wf_pair(builds, joints, walks, shipped)
+    if why:
+        return False, False, why
+    wood = None if p.wood is None else np.asarray(p.wood, dtype=float)
+    read = np.asarray(walk.read, dtype=float)
+    m = min(wood.size, read.size) if wood is not None else 0
+    gap = float(np.max(np.abs(wood[:m] - read[:m]))) if m else float("nan")
+    applied = np.asarray(walk.applied, dtype=float)
+    cred = None if p.credited is None else np.asarray(p.credited, dtype=float)
+    dm = min(cred.size, applied.size) if cred is not None else 0
+    dgap = float(np.max(np.abs(cred[:dm] - applied[:dm]))) if dm else float("nan")
+    site = f"P={p.site} B={b.site} Q={q.site if q is not None else None}"
+    return (
+        m > 1 and gap <= _WF_WOOD_CAP_K,
+        dm > 1 and applied.size == n and dgap <= _WF_DRAW_CAP_KW,
+        f"max |priced - published coil read| {gap:.4f} K over {m} steps; "
+        f"max |credited - applied| {dgap:.6f} kW over {dm} steps ({applied.size} coil calls); {site}",
+    )
+
+
+# The live solve: the tests/golden.py wood_coil scenario with a fading external
+# heat, every record spied where production makes it.
+_wf_real_sim = _wf_tm.ThermalModel.simulate_trajectory_with_dhw
+_wf_real_red = _wf_tm.dhw_coil_draw_reduction
+_wf_real_pd = _WfPlanner._dhw_planner_draws
+_wf_real_build = _WfPlanner._build_dhw_requirements
+_wf_real_joint = _wf_mod._realize_joint
+_wf_real_lowest = _wf_mod._lowest_arm
+_wf_applied: list = []
+_wf_pd: list = []
+_wf_builds: list = []
+_wf_joints: list = []
+_wf_walks: list = []
+_wf_shipped: list = []
+
+
+def _wf_sim_spy(self, *a, **k):
+    if k.get("coil_wood_read") is None:
+        n = len(k["space_power_schedule"] if "space_power_schedule" in k else a[1])
+        k["coil_wood_read"] = np.full(n, np.nan)
+    _wf_applied.clear()
+    out = _wf_real_sim(self, *a, **k)
+    _wf_walks.append(SimpleNamespace(out=out, read=k["coil_wood_read"], applied=list(_wf_applied)))
+    return out
+
+
+def _wf_red_spy(*a, **k):
+    out = _wf_real_red(*a, **k)
+    _wf_applied.append(out[0])
+    return out
+
+
+def _wf_pd_spy(self, raw, wood):
+    out = _wf_real_pd(self, raw, wood)
+    _wf_pd.append(np.array(out, dtype=float, copy=True))
+    return out
+
+
+def _wf_build_spy(self, *a, **k):
+    start = len(_wf_pd)
+    out = _wf_real_build(self, *a, **k)
+    caller = sys._getframe(2).f_code.co_name  # _dhw_build's caller: the build site
+    _wf_builds.append(SimpleNamespace(
+        schedule=out[0].schedule, requirement=out[1], wood=k.get("wood_temps"),
+        credited=_wf_window(_wf_pd, start, len(_wf_pd)), site=caller))
+    return out
+
+
+def _wf_joint_spy(*a, **k):
+    out = _wf_real_joint(*a, **k)
+    _wf_joints.append((k["dhw"] if "dhw" in k else a[2], out))
+    return out
+
+
+def _wf_lowest_spy(*a, **k):
+    out = _wf_real_lowest(*a, **k)
+    _wf_shipped.append(out)
+    return out

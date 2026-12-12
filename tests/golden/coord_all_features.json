@@ -617,6 +617,7 @@
    "slots": [],
    "type": null
   },
+  "wood_fuel_sek_per_kwh": null,
   "dhw_legionella_cycle_active": true
  },
  "forecast_outdoor": [
@@ -2195,6 +2196,7 @@
     "plan_replay": null,
     "receipts": [],
     "saving_includes_wood": true,
+    "saving_wood_cost": "not_counted",
     "savings_months": [],
     "waiting_for": "settled_savings_month"
    },

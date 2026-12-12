@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:_mean RETURN_DEL a9af2d38",
+  "killed_by": "tests/features.py",
+  "old": "    return mean if mean[\"count\"] >= 1 else None  # the first fold writes 1",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+}

@@ -558,6 +558,8 @@ def _walk(r: dict) -> "list[dict] | None":
     if not isinstance(jobs, list):
         raise _refusal(f"{kind} push run {r.get('id')} carries no jobs list; "
                        "--gather-runs embeds them (fail closed)")
+    if not jobs and r.get("conclusion") == "startup_failure":
+        return None  # the workflow never started: no job ran, no tests work
     counted = ((lambda n: n.startswith(TESTS_JOB_PREFIX)) if kind == "CI"
                else (lambda n: True))
     ran = [j for j in jobs if j.get("completed_at")]
@@ -664,6 +666,25 @@ def run_chain(r: dict) -> "list[str] | None":
     return chain[::-1]
 
 
+def _jobs_pages(text: str, url: str) -> list:
+    """The jobs of every page `gh api --paginate` printed back to back, each
+    page a whole `{"jobs": [...]}` document. Read the pages, never `--jq
+    '.jobs[]'`: that printed nothing for a run with no jobs (a startup_failure
+    run, 47899994413), the same bytes as a failed read, and main's ci-ratchet
+    went red on that run at 924ae2c5 and 2d1d24a48c. A page that does not
+    parse or carries no jobs list refuses (fail closed)."""
+    jobs, dec, i = [], json.JSONDecoder(), 0
+    while (i := len(text) - len(text[i:].lstrip())) < len(text):  # i: the next page's first byte
+        try:
+            page, i = dec.raw_decode(text, i)
+        except json.JSONDecodeError as e:
+            raise _refusal(f"gh api {url} printed an unparseable jobs page ({e}) (fail closed)")
+        if not isinstance(page, dict) or not isinstance(page.get("jobs"), list):
+            raise _refusal(f"gh api {url} printed a page with no jobs list (fail closed)")
+        jobs += page["jobs"]
+    return jobs
+
+
 def gather_runs(out_file, *, repo=None, runner=None, window: int = PUSH_WINDOW, sleep=None) -> int:
     """The ci-ratchet job's runs.json: the newest `window` (PUSH_WINDOW when
     grading) push runs of ci.yml and the pre-umbrella tests.yml together, each
@@ -694,8 +715,7 @@ def gather_runs(out_file, *, repo=None, runner=None, window: int = PUSH_WINDOW, 
     runs = sorted(runs, key=lambda r: r.get("created_at") or "", reverse=True)[:window]
     for r in runs:
         if run_kind(r) is not None:
-            r["jobs"] = [json.loads(x) for x in api(
-                "--paginate", "--jq", ".jobs[]", JOBS_URL.format(repo=repo, run=r["id"])).splitlines() if x.strip()]
+            r["jobs"] = _jobs_pages(api("--paginate", url := JOBS_URL.format(repo=repo, run=r["id"])), url)
     Path(out_file).write_text(json.dumps({"workflow_runs": runs}))
     print(f"push runs: {len(runs)} ({sum(run_kind(r) == 'CI' for r in runs)} CI)")
     return len(runs)
@@ -1263,8 +1283,8 @@ def self_test() -> int:
             reads.append(argv)
             url = argv[-1]
             if "/jobs?" in url:
-                return subprocess.CompletedProcess(argv, 0, json.dumps(
-                    {"name": "tests / fast (3.14)", "completed_at": "2026-10-22T09:00:00Z"}) + "\n", "")
+                return subprocess.CompletedProcess(argv, 0, json.dumps({"total_count": 1, "jobs": [
+                    {"name": "tests / fast (3.14)", "completed_at": "2026-10-22T09:00:00Z"}]}), "")
             wf = url.split("/workflows/")[1].split("/")[0]
             return subprocess.CompletedProcess(argv, 0, json.dumps({"workflow_runs": listings[wf]}), "")
         n, msg = safe(lambda: gather_runs(f, repo="o/r", runner=gh))
@@ -1306,6 +1326,46 @@ def self_test() -> int:
         msg = refused(lambda: gather_runs(f, repo="o/r", runner=gh_404, sleep=naps.append))
         ck("null control: a 404 refuses after one read, no sleep",
            len(gone) == 1 and not naps and "HTTP 404" in msg, msg or "no refusal")
+        # Main red at 924ae2c5 and 2d1d24a48c (jobs 147614999783, 147714004842): run
+        # 47899994413 concluded startup_failure, its jobs read answered this page,
+        # and `--jq '.jobs[]'` turned it into no output, read as a failed read.
+        none_page = json.dumps({"total_count": 0, "jobs": []})
+
+        def gh_pages(body, rc=0, err=""):
+            def fake(argv, **kw):
+                if "/jobs?" in argv[-1] and argv[-1].endswith("/runs/1/jobs?per_page=100"):
+                    out = body
+                    if "--jq" in argv and rc == 0:  # gh's own `.jobs[]`: one line per job, none for none
+                        out = "".join(json.dumps(j) + "\n" for j in json.loads(body)["jobs"])
+                    return subprocess.CompletedProcess(argv, rc, out, err)
+                return gh(argv, **kw)
+            return fake
+        n, msg = safe(lambda: gather_runs(f, repo="o/r", runner=gh_pages(none_page), sleep=lambda _s: None))
+        got = {r["id"]: r["jobs"] for r in json.loads(f.read_text())["workflow_runs"] if "jobs" in r} if n else {}
+        ck("a run whose jobs read answers an empty jobs list gathers with no jobs (not a failed read)",
+           n == 16 and got.get(1) == [] and len(got) == 16, msg or f"n={n}")
+        two = json.dumps({"jobs": [{"name": "a"}]}) + json.dumps({"jobs": [{"name": "b"}]}) + "\n"
+        n, msg = safe(lambda: gather_runs(f, repo="o/r", runner=gh_pages(two), sleep=lambda _s: None))
+        got = {r["id"]: r["jobs"] for r in json.loads(f.read_text())["workflow_runs"] if "jobs" in r} if n else {}
+        ck("every page --paginate prints back to back is read, in order",
+           [j["name"] for j in got.get(1, [])] == ["a", "b"], msg or f"got {got.get(1)}")
+        for label, body, rc, err, want in (
+                ("an empty body", "", 0, "", "gh printed nothing"),
+                ("a whitespace-only body", " \n", 0, "", "gh printed nothing"),
+                ("a truncated page", none_page[:-3], 0, "", "unparseable jobs page"),
+                ("a page with no jobs list", json.dumps({"message": "x"}), 0, "", "no jobs list"),
+                ("a 404", "", 1, "gh: Not Found (HTTP 404)", "HTTP 404")):
+            msg = refused(lambda: gather_runs(f, repo="o/r", runner=gh_pages(body, rc, err), sleep=lambda _s: None))
+            ck(f"null: {label} on a jobs read still refuses by name", want in msg and "runs/1/jobs" in msg,
+               msg or "no refusal")
+        sf = {"id": 7, "path": ".github/workflows/ci.yml", "status": "completed", "jobs": []}
+        walked, msg = safe(lambda: _walk({**sf, "conclusion": "startup_failure"}))
+        ck("a startup_failure CI run with no jobs is out of the window (it did no tests work)",
+           walked is None and not msg, msg or f"walked {walked}")
+        for c in ("failure", "success", None):
+            msg = refused(lambda: _walk({**sf, "conclusion": c}))
+            ck(f"null: a {c} CI run with no jobs still refuses", "fail closed" in msg and "push run 7" in msg,
+               msg or "no refusal")
 
     # --- runner queue is not work (main red, CI job 121295715608) ----------
     # Run 40225415246, its timeline as the jobs API gave it (minutes from the

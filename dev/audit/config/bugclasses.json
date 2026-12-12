@@ -5351,6 +5351,22 @@
         "dev/audit/rca/R11-RCA-SELFTEST-TABLE-DRIFT.md"
       ]
     },
+    "instrument-selftest-main-red": {
+      "class": "R11-SELFTEST-LIVE-CAP-RACE",
+      "level": "class",
+      "subject": "instrument-self-tests red on main and every open pull request: a D5 seat's text units, a sum two merges each fit, passed ledger.max_units (8 instances 2026-11-26..12-09, 2 on main)",
+      "trigger": "owner order 2026-12-09: recurring main red on instrument-self-tests owes an RCA and a permanent countermeasure",
+      "date": "2026-12-10",
+      "status": "proposed",
+      "parts_missing": [],
+      "process_state": "(c) every pull request ran the steps and they passed; a per-head run cannot measure a sum over the merge of two heads",
+      "countermeasure": "elimination: check_scopes.py --self-test reads hermetic caps and pins the cap at its boundary; owner_only_channel.py's SCOPES arm lifts the caps; the committed cap is read at the round's baseline only",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/instrument-selftest-main-red.md",
+      "doc": [
+        "dev/audit/rca/instrument-selftest-main-red.md"
+      ]
+    },
     "R10-RCA-FEATURES-WEEKEND-CLOCK": {
       "class": null,
       "level": "instance-or-process",
@@ -6843,6 +6859,46 @@
     ],
     "rca": [
       "R11-RCA-SELFTEST-TABLE-DRIFT"
+    ],
+    "rules": [],
+    "rca_planned": [],
+    "trigger": {
+      "per_round": false,
+      "cross_round": false,
+      "barriered_any": false,
+      "class_rca_on_record": true
+    }
+  },
+  "R11-SELFTEST-LIVE-CAP-RACE": {
+    "kind": "instrument",
+    "mechanism": "A per-pull-request self-test asserts a sum over the tree against a committed cap: check_scopes.py --self-test's live arms and owner_only_channel.py's SCOPES arm refused the live scopes whenever a D5 seat's text_ledger units passed ledger.max_units, so two pull requests each inside the headroom merged over it (#4146 +10 and #4197 +6 on 4490 of 4500) and main and every later head went red on a breach no diff introduced",
+    "rounds": [],
+    "instances": [],
+    "per_round": {},
+    "total": 0,
+    "max_per_round": 0,
+    "detector": "python3 -I tools/audit/check_scopes.py --repo <checkout> --ref <baseline>: `over ledger.max_units N: <seat> holds M units`, run by .claude/workflows/audit-find.js Prepare at the round's baseline",
+    "detector_idea": null,
+    "barrier": "tools/audit/check_scopes.py --self-test reads hermetic_caps (each ledger cap its dimension's largest seat at the tree plus one) and pins the cap at its boundary instead; dev/audit/harnesses/owner_only_channel.py's SCOPES arm lifts the caps it does not test; the committed cap is read only by the default invocation at the round's baseline",
+    "status": "barriered",
+    "nearest_existing": "R11-SELFTEST-TABLE-ADDITIONS",
+    "mechanism_difference": "R11-SELFTEST-TABLE-ADDITIONS is a set a merge adds to that the table lags; here a sum two merges each fit spends a shared cap, so no head is red until both land",
+    "aliases": [
+      "D5 seat over ledger.max_units reddens instrument-self-tests"
+    ],
+    "non_round_note": "Process defect from dev/audit/rca/instrument-selftest-main-red.md, not an audit finding, not counted in total. Instances: the D5 re-cuts and the cap raise of scopes.json from 2026-11-26 to 2026-12-09.",
+    "non_round_instances": [
+      "7df39f349a",
+      "#3872",
+      "d65faa1998",
+      "d9a364219b",
+      "a20ca56b80",
+      "7d28869eee",
+      "#4182",
+      "037b184326"
+    ],
+    "rca": [
+      "instrument-selftest-main-red"
     ],
     "rules": [],
     "rca_planned": [],

@@ -48,3 +48,26 @@
   section alone as a page, for a round with no plan yet. The file is named on
   the page by its checkout-relative path, never a host path. Its mutants are
   the `phases-*` entries of `dev/audit/harnesses/r10_plan_page_mutants.py`.
+- Layout and token capacity (tvofi 2026-12-07): a compact header first (the
+  closure as a stat tile, beside the closure without pauses and the critical
+  path's length and slack), then the capacity strip, then the swimlanes; the
+  counts, phases, issues chart, flow and every table follow. Self-contained:
+  system font stacks, no external font or CDN. Tables have sticky headers,
+  zebra rows and hover, numbers right-aligned in tabular figures. When
+  plan.json carries `capacity` (`replan.py --capacity`), the page shades each
+  pause across the lanes with its reason, draws the capacity strip (the
+  account per run window, the pauses, every reset, the measured burn and the
+  instant it spends the account) and a Capacity allocation section: the
+  groups a pause cuts, the groups that wait for the next window, and with
+  `--group-costs` the per-window table (budget, overhead, estimated p50 and
+  p90, what is left) and the cost model's per-class prior, recent, blended
+  and sample count with its scale. Without `capacity` none of these render.
+  Null control for the layout: `dev/audit/harnesses/r11_plan_page_inventory.py`
+  before against after misses only the removed external font link.
+- Swimlanes on a phone and across pauses (tvofi 2026-12-07): the chart is
+  never drawn narrower than its own width (so no lane is under 24 px) nor
+  under `LANE_MIN_PX_PER_HOUR` px per hour; a narrower screen scrolls the
+  timeline. A group's bar is one rect per `segments` entry `replan.py` writes
+  under `--capacity`, so work the plan moved past a pause leaves a gap there,
+  and the occupancy line counts only those segments; a plan without segments
+  draws one rect per group.

@@ -25,6 +25,14 @@ a 20 C house and a 30 C tank, unless a row says otherwise.
 
 The control for the share arm is its perturbation: a law not reading the
 spread or the hold would print one value across each row.
+
+    priced  part 2 (R11-OUTSIDE-HYBRID-SOURCE-P2): the solve with the source's fuel
+            at 0, 0.1, 0.3, 1 and 3 per kWh of heat, prices 1.0 +- 0.8 over the day.
+            Per row the objective of the shipped plan, of pump-never (zeros) and of
+            the request's rule (the pump at its maximum where price / COP is below
+            the fuel's cost, off elsewhere), each scored by the solve's own
+            objective, with the pump kWh and source kWh of the plan. ``off`` is the
+            solve with no source, the null: its objective is the mode-off one.
 """
 
 import math
@@ -109,3 +117,43 @@ for label, two_zone in (("single", False), ("two-zone", True)):
         print(f"cap {label} {cap:>4}: source {float(sc[7].sum()) * 0.25:7.3f} kWh, "
               f"max {float(sc[7].max()):.3f} kW, room {float(sc[0][-1]):.3f} C")
     print(f"cap {label} none: room {float(none[0][-1]):.3f} C")
+
+
+# -- priced: part 2's objective against pump-never and the request's rule.
+from datetime import datetime, timezone  # noqa: E402
+
+from heatpump_optimizer import optimizer as om  # noqa: E402
+
+_PRICES = 1.0 + 0.8 * np.sin(2 * np.pi * (np.arange(N) - 30) / 96.0)
+_captured = []
+_real = om.HeatPumpOptimizer._optimize_space_only
+
+
+def _capture(self, h):
+    _captured.append(h)
+    return _real(self, h)
+
+
+om.HeatPumpOptimizer._optimize_space_only = _capture
+for label, two_zone in (("single", False), ("two-zone", True)):
+    for cost in (None, 0.0, 0.1, 0.3, 1.0, 3.0):
+        p = params(two_zone)
+        opt = om.HeatPumpOptimizer(ThermalModel(p), om.OptimizationConfig())
+        src = None if cost is None else vs.SecondSource(capacity_kw=np.full(N, math.inf), design_spread_k=5.0)
+        state = ThermalState(room_temperature=20.0, slab_temperature=22.0, upper_floor_temperature=20.0,
+                             lower_floor_temperature=20.0, buffer_tank_temperature=30.0, outdoor_temperature=OUT)
+        res = opt.optimize(inputs=om.SolveInputs(
+            state=state, start_time=datetime(2026, 1, 10, tzinfo=timezone.utc),
+            forecast=om.ForecastSeries(prices=_PRICES, outdoor_temps=np.full(N, OUT), second_source=src,
+                                       source_cost=None if cost is None else np.full(N, cost))))
+        h = _captured[-1]
+        _, objective, _, _ = opt._solve_objectives(h)
+        cop = opt.model.compute_cop(OUT)
+        rule = np.where(_PRICES / cop < (math.inf if cost is None else cost), p.max_electrical_power, 0.0)
+        plan = float(objective(np.asarray(res.power_schedule)))
+        never, ruled = float(objective(np.zeros(N))), float(objective(rule))
+        print(f"priced {label} {'off' if cost is None else cost:>4}: plan {plan:9.3f} never {never:9.3f} "
+              f"rule {ruled:9.3f} plan<=never {plan <= never} plan<=rule {plan <= ruled}; "
+              f"pump {sum(res.power_schedule) * 0.25:6.2f} kWh source "
+              f"{0.0 if res.source_kw_schedule is None else sum(res.source_kw_schedule) * 0.25:6.2f} kWh")
+om.HeatPumpOptimizer._optimize_space_only = _real

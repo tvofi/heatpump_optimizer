@@ -179,8 +179,8 @@ class SystemIdentificationButton(_OptimizerButtonBase):
             raise ServiceValidationError(
                 f"System identification was not armed for {self._entry.entry_id}: {refused}",
                 translation_domain=DOMAIN,
-                translation_key="system_identification_not_armed",
-                translation_placeholders={"entry_ids": self._entry.entry_id, "reason": refused},
+                translation_key=f"system_identification_not_armed_{refused.key}",
+                translation_placeholders={"entry_ids": self._entry.entry_id, **refused.values},
             )
 
 

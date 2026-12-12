@@ -671,20 +671,20 @@ def main() -> int:
         lambda: boost_mod.block_release_reason(_Coord(cold), "space", NOW, cold)
         == boost_mod.RELEASE_COLD,
     )
-    rail = SimpleNamespace(state=SimpleNamespace(
+    rail = _snap(state=SimpleNamespace(
         outdoor_temperature=arb.COLD_RAIL_C, room_temperature=18.0,
-    ), plan_stale=False, plan=plan)
-    below = SimpleNamespace(state=SimpleNamespace(
+    ), plan=plan)
+    below = _snap(state=SimpleNamespace(
         outdoor_temperature=arb.COLD_RAIL_C - 0.1, room_temperature=18.0,
-    ), plan_stale=False, plan=plan)
+    ), plan=plan)
     check(
         "the cold rail is strict below its threshold",
         lambda: arb.block_cold_lease(rail, NOW) is False
         and arb.block_cold_lease(below, NOW) is True,
     )
-    missing = SimpleNamespace(state=SimpleNamespace(
+    missing = _snap(state=SimpleNamespace(
         outdoor_temperature=-11.0, room_temperature=None,
-    ), plan_stale=False, plan=plan)
+    ), plan=plan)
     check(
         "a missing room below the rail counts",
         lambda: arb.block_cold_lease(missing, NOW) is True,
@@ -898,9 +898,8 @@ def main() -> int:
         "a DHW block turns both into space",
         lambda: arb._without_block(dhw_only_block, "both", NOW) == "space",
     )
-    equal = SimpleNamespace(
+    equal = _snap(
         state=SimpleNamespace(outdoor_temperature=-11.0, room_temperature=21.0),
-        plan_stale=False,
         plan=SimpleNamespace(timestamps=[NOW], optimal_setpoints=[21.0]),
     )
     check(

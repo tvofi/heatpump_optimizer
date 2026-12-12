@@ -1012,7 +1012,7 @@ def _due_inside_horizon(coord: Any) -> bool:
 def _window_open(snap: Any, now: datetime) -> bool:
     holidays = away_mode.holiday_dates(
         getattr(snap, "hass", None), getattr(getattr(snap, "config", None), "holiday_calendar_entity", None), now)
-    windows = windows_in_force(snap.params, snap.plan, now, holidays)
+    windows = windows_in_force(snap.params, snap.plan, now, holidays, binding=True)
     return hour_in_windows(now.hour + now.minute / 60.0, windows)
 
 
@@ -1034,7 +1034,7 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
 
 
 def _space_floor(snap: Any, now: datetime, resume: bool = False) -> str | None:
-    room = getattr(snap.state, "room_temperature", None)
+    room = snap.room_c()
     room_k = RESUME_ROOM_K if resume else 0.0
     if (
         room is not None

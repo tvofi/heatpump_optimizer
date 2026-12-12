@@ -166,7 +166,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, off_restore, pump_mode, quiet_windows
+from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, off_restore, pump_mode, pump_signals, quiet_windows
 from .const import (
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
@@ -217,7 +217,6 @@ from .thermal_model import (
     flow_setpoint_driven,
     flow_setpoint_for_level,
     modulation_floor_flow_c,
-    on_threshold_kw,
     plan_step_runs,
     planned_draw_runs,
 )
@@ -367,6 +366,12 @@ class ArbiterInputs:
     draw: Any = None
     #: The outdoor reading the frost hold judges, °C (``frost_hold.outdoor_reading``); ``None`` is none.
     outdoor_c: float | None = None
+    #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
+    house_measured: bool = True
+
+    def room_c(self) -> float | None:
+        """The room the rails judge, °C; ``None`` is unknown, as a stand-in is (R11-D12-no-indoor-house)."""
+        return getattr(self.state, "room_temperature", None) if self.house_measured else None
 
 
 _NIGHT_SLOTS = tuple(_NIGHT_KEYS)
@@ -1449,35 +1454,33 @@ def _without_block(coord: Any, duty: str | None, now: datetime) -> str | None:
 
 
 def block_cold_lease(inp: ArbiterInputs, now: datetime, room_k: float = 0.0, outdoor_k: float = 0.0) -> bool:
-    """Whether the cold rail would hand space heat back.
-
-    Outdoor below :data:`COLD_RAIL_C` and the room below the plan's
-    temperature for this step — the pair :func:`_leased` consults, without
-    the lease timer. An unknown room or plan while it is that cold counts,
-    so a block cannot keep space heat off on a missing reading. The ``_k``
-    margins raise both: the resume test of ``boost.hold_off``.
-    """
+    """Whether the cold rail would hand space heat back: outdoor below :data:`COLD_RAIL_C`
+    and :func:`_below_plan`, without :func:`_leased`'s timer, so a block cannot keep space heat off on a missing reading.
+    The ``_k`` margins raise both: the resume test of ``boost.hold_off``."""
     outdoor = getattr(inp.state, "outdoor_temperature", None)
     if outdoor is None or float(outdoor) >= COLD_RAIL_C + outdoor_k:
         return False
-    room = getattr(inp.state, "room_temperature", None)
-    planned = _planned_room(None if inp.plan_stale else inp.plan, now)
-    if room is None or planned is None:
-        return True
-    return float(room) < float(planned) + room_k
+    return _below_plan(inp, None if inp.plan_stale else inp.plan, now, room_k)
+
+
+def _below_plan(inp: ArbiterInputs, plan: Any, now: datetime, room_k: float = 0.0) -> bool:
+    """The room under ``plan``'s set-point plus ``room_k`` for this step; an unknown room or plan counts as under."""
+    room, planned = inp.room_c(), _planned_room(plan, now)
+    return room is None or planned is None or float(room) < float(planned) + room_k
 
 
 def ran_kw(inp: ArbiterInputs) -> float:
     """The MEASURED draw above which this step's ledger row counts a run.
 
-    The meter's question, owned by ``thermal_model.on_threshold_kw`` and not
-    the plan's: this reads the pass's measured draw
-    (``ArbiterInputs.measured_power_kw``), so half the modulation
-    floor is the right separator, and the plan's own running rule (which the
-    duty above takes) would count a standby draw as a run. One formula answered
-    both until R9 D12-s2-01; the two names are what keeps them apart.
+    The meter's question, owned by ``draw_range.meter_on_kw`` and not the
+    plan's: this reads the pass's measured draw
+    (``ArbiterInputs.measured_power_kw``), so half the modulation floor,
+    raised over the learned idle draw of ``ArbiterInputs.draw``, is the right
+    separator, and the plan's own running rule (which the duty above takes)
+    would count a standby draw as a run. One formula answered both until R9
+    D12-s2-01; the two names are what keeps them apart.
     """
-    return on_threshold_kw(inp.thermal.params)
+    return draw_range.meter_on_kw(inp.draw, inp.thermal.params)
 
 
 def _leased(inp: ArbiterInputs, held: ArbiterState, duty: str | None, now: datetime) -> str | None:
@@ -1493,10 +1496,7 @@ def _leased(inp: ArbiterInputs, held: ArbiterState, duty: str | None, now: datet
     cap = COLD_LEASE_MINUTES if cold else LEASE_MINUTES
     if now - held.dhw_since <= timedelta(minutes=cap):
         return duty
-    room = getattr(inp.state, "room_temperature", None)
-    planned = _planned_room(inp.plan, now)
-    warm = room is not None and planned is not None and float(room) >= float(planned)
-    return duty if warm else None
+    return None if _below_plan(inp, inp.plan, now) else duty
 
 
 def _differs(slot: str, observed: Any, value: Any) -> bool:
@@ -1559,7 +1559,7 @@ def hold(coord: Any, now: datetime) -> None:
         held.misses[slot] = held.misses.get(slot, 0) + 1
         if held.misses[slot] > 1:
             entity = _slot_entity(inp.config, slot)
-            _not_held(coord, held, slot, f"{entity}: {observed} (set by the optimizer: {value})", now)
+            _not_held(coord, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
 
 
 def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
@@ -1581,10 +1581,11 @@ def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
         and not _cut_of(held.feedback, record[0], observed)
 
 
-def _not_held(coord: Any, held: ArbiterState, slot: str, detail: str, now: datetime) -> None:
-    """A rewrite did not hold either: warn, and send it again in a few minutes."""
+def _not_held(coord: Any, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
+    """A rewrite did not hold either: warn, and send it again in a few minutes (#3798: ``seen`` fills the repair)."""
     held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))
-    _LOGGER.warning("Pump duty: the pump does not hold a write, %s; retrying", detail)
+    _LOGGER.warning("Pump duty: the pump does not hold a write, %s: %s (set by the optimizer: %s); retrying",
+                    seen["entity"], seen["observed"], seen["value"])
     issues.create_issue(
         coord.hass,
         DOMAIN,
@@ -1592,7 +1593,7 @@ def _not_held(coord: Any, held: ArbiterState, slot: str, detail: str, now: datet
         is_fixable=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key=ISSUE_IGNORED,
-        translation_placeholders={"detail": detail},
+        translation_placeholders=seen,
     )
 
 
@@ -1695,7 +1696,7 @@ def _report_write(
     duty_ledger.note_write(held, now, slot, str(_slot_entity(inp.config, slot)), mode, reason)
     target = pump_mode.SINGLE_DUTY.get(mode)
     if command is not None and target is not None and inp.plan is not None:
-        room, tank = getattr(inp.state, "room_temperature", None), getattr(inp.state, "dhw_temperature", None)
+        room, tank = inp.room_c(), getattr(inp.state, "dhw_temperature", None)  # a stand-in house is no demand
         planned = _planned_room(inp.plan, now)
         context = replace(
             context,
@@ -1728,6 +1729,7 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
         loop_moved=held.feedback is not None and held.feedback.sent_c is not None,
         mode_written_at=mode[1] if mode else None,
         last_write_at=max((at for _value, at in held.written.values()), default=None),
+        **duty_switch.approach_inputs(_reader(inp.hass, inp.config), inp.params),
     )
 
 
@@ -1989,7 +1991,8 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
             or any(held.active(c, now) or held.block_in_force(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
         return duty
     return duty_switch.served_leg(
-        duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES)
+        duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES,
+        pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)))
 
 
 def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:
