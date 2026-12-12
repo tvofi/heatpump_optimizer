@@ -1103,16 +1103,12 @@ async def _replay_interval(
 async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
     """``_close_fabric_interval``; on two zones with no lower-floor sensor, the new baseline's lower zone the model's.
 
-    The room-temperature stand-in opened every replay cold of that zone and the house scale learnt the heat
-    it did not pass up as loss: the interval's own replay carries it (``carried_lower_zone``). Its readers are
-    the house learner and a heat counter's span, which opens at this baseline (``_async_learn_heat_span``);
-    with no room to read (``learner_room_unread``: no indoor entity, two zones reading no room list) neither
-    folds, so nothing is replayed.
+    The room stand-in opened every replay cold of that zone, learnt as house loss: the replay carries it (``carried_lower_zone``)
+    for its readers, the house learner and a counter span opened here, neither folding without a room (``learner_room_unread``).
     """
     ctx, opening = _ctx_of(coord), coord._last_house_sample
     interval: FabricInterval | None = coord._close_fabric_interval()
-    if (opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity
-            and learner_room_unread(ctx._config) is None):
+    if opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
         end = interval and await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h,
                                                   "Lower zone carry", _interval_measured_heat_kw(coord))
         coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end)
