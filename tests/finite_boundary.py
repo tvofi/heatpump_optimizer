@@ -277,6 +277,7 @@ def _healthy_payloads() -> dict[str, dict]:
         from heatpump_optimizer import boost, away
         run(boost.persist(coord))
         run(away.persist_override(coord, coord._away_state))
+        run(boost.set_hybrid_source(coord, {"hybrid_source_enabled": True}, enabled=False, manual=True))
     except Exception as exc:  # pragma: no cover - diagnostic only
         print("note: boost/away persist skipped: %r" % (exc,))
     try:
@@ -1339,6 +1340,8 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     coord._away_state.override_active = True
     coord._away_state.override_return_iso = (_A4_NOW + _dt.timedelta(hours=20)).isoformat()
     run(away.persist_override(coord, coord._away_state))
+    # Both hybrid flags off their defaults, so a loader keeping either default is seen.
+    run(boost.set_hybrid_source(coord, {"hybrid_source_enabled": True}, enabled=False, manual=True))
     arbiter = importlib.import_module("heatpump_optimizer.pump_arbiter")
     # Every slot the record holds, so each (value, at) declaration is swept.
     record = importlib.import_module("heatpump_optimizer.arbiter_record")
