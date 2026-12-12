@@ -543,6 +543,41 @@ def hour_in_windows(hour: float, windows: list[Window]) -> bool:
     return False
 
 
+def step_aligned(windows: list[Window], step_minutes: float) -> list[Window]:
+    """``windows`` as a plan on a ``step_minutes`` grid binds them (#4242).
+
+    The plan tests membership at each step's start, so a window opening
+    between two boundaries ("13:40") would first bind at the next one (13:45)
+    and its ready temperature land after the time typed. Each start moves
+    back to the boundary at or before it; the end stays. A start already on
+    the grid is kept as given, so such a schedule plans as before, bit for
+    bit. The planner, its countdown and the published in-window flag all
+    read windows through here, so none of them can say a window opens at a
+    different time than the plan heats for.
+    """
+    step = int(round(step_minutes))
+    if step <= 0:
+        return list(windows)
+    aligned: list[Window] = []
+    for start, end in windows:
+        minute = int(round(start * 60.0))
+        aligned.append((start, end) if minute % step == 0 else ((minute - minute % step) / 60.0, end))
+    return aligned
+
+
+def opening_in_step(hour: float, step_hours: float, windows: list[Window]) -> float:
+    """The first hour of the step ``[hour, hour + step_hours)`` inside one of ``windows``.
+
+    ``hour`` itself when it is inside one, else the earliest start in the step:
+    the time a window ``step_aligned`` binds from this step was typed to open.
+    ``hour`` when no window opens in the step.
+    """
+    h = hour % 24.0
+    if hour_in_windows(h, windows):
+        return h
+    return min((start for start, _ in windows if h < start < h + step_hours), default=h)
+
+
 def overlap_fraction(
     hour_start: float, hour_end: float, windows: list[Window]
 ) -> float:
@@ -657,9 +692,11 @@ def is_valid_spec(spec: str) -> bool:
 
 #: The shortest window the config flow accepts, in minutes: one planning
 #: step. The optimizer plans on a 15-minute grid and tests window membership
-#: at each step's start (``hour_in_windows``). A window shorter than a
-#: step can sit between two starts and bind nothing at all: "06:05-06:06"
-#: was accepted and then changed no plan (audit D4-08, #171). Kept equal to
+#: at each step's start, after ``step_aligned`` has moved each start back to
+#: the boundary at or before it, so a stored shorter window (one typed before
+#: this refusal, or written by hand) binds the step it opens in. It was
+#: refused at entry because it once sat between two starts and bound nothing:
+#: "06:05-06:06" was accepted and changed no plan (audit D4-08, #171). Kept equal to
 #: ``OptimizationConfig.time_step_minutes``; tests/entities.py pins the two
 #: together, since this module cannot import the optimizer.
 MIN_WINDOW_MINUTES = 15

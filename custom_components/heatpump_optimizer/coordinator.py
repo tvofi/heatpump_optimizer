@@ -387,6 +387,7 @@ from .dhw_schedule import (
     overlap_fraction,
     parse_weekly_windows,
     parse_windows,
+    step_aligned,
     windows_in_force,
 )
 from .optimizer import (
@@ -5906,10 +5907,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
     def _dhw_effective_windows(self, days: int = 0) -> list[Any]:
-        """Demand windows the optimizer plans against, today or ``days`` on (``windows_in_force``)."""
+        """Demand windows the optimizer plans against, today or ``days`` on (``windows_in_force``),
+        each opening at the plan step it binds from (``step_aligned``, #4242)."""
         ctx, now = getattr(self, "_ctx", self), dt_util.now()
         holidays = away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, now)
-        return windows_in_force(ctx._thermal_params, self._optimization_result, now, holidays, days)
+        return step_aligned(
+            windows_in_force(ctx._thermal_params, self._optimization_result, now, holidays, days),
+            PLAN_STEP_MINUTES,
+        )
 
     def _dhw_in_demand_window(self) -> bool:
         """Whether hot water is required right now."""

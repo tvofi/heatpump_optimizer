@@ -58532,6 +58532,231 @@ R.check(
 )
 
 
+# -- #4242: a window opening between two plan steps binds at the boundary at
+# or before it. The plan tests membership at each step's start, so a window
+# typed 13:40 first bound the 13:45 step and its ready temperature landed on
+# the 13:45 boundary: hot water up to 14 minutes after the time typed, against
+# configuration.md's "heated in the cheapest hours before each period". The
+# windows now pass through `dhw_schedule.step_aligned` (each start moved back
+# to the step boundary at or before it) in the planner, its countdown and the
+# coordinator's published in-window flag and countdown. Every row of the
+# D12 matrix in dev/audit/intake/4242/TRIAGE.md is driven below.
+import dataclasses as _dl_dc
+import datetime as _dl_dt
+from zoneinfo import ZoneInfo as _DlZone
+from heatpump_optimizer.dhw_schedule import (
+    ERROR_TOO_SHORT as _dl_short, opening_in_step as _dl_opening,
+    parse_windows as _dl_parse, spec_problem as _dl_problem,
+    step_aligned as _dl_aligned,
+)
+from heatpump_optimizer.optimizer import _step_clock as _dl_clock
+
+_DL_T0 = _dl_dt.datetime(2026, 12, 4, 6, 0)  # a Friday, naive
+_DL_N = 96
+
+
+_DL_DUE = ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-5.0,
+    dhw_temperature=48.0, dhw_hours_since_legionella=400.0,
+    buffer_tank_temperature=40.0)
+
+
+def _dl_plan(spec, *, t0=_DL_T0, edit=None, holidays=frozenset(), state=None):
+    """One `_build_dhw_requirements` from `t0`: a Friday's 24 h at 15 min."""
+    cfg = _grad_house(two_zone=False, dhw=True)
+    cfg["dhw_windows"] = spec
+    params = ThermalParameters.from_config(cfg)
+    if edit:
+        params = _dl_dc.replace(params, **edit)
+    opt = _PvOpt(ThermalModel(params), _PvOptCfg(
+        horizon_hours=24, time_step_minutes=15,
+        target_temp=21.0, min_temp=17.0, max_temp=23.0))
+    starts, hours = _dl_clock(t0, _DL_N, 0.25)
+    prices = np.where((hours >= 13.75) & (hours < 14.5), 0.35, 1.2)
+    plan, _ = _dhw_planner(opt)._build_dhw_requirements(
+        _dhw_horizon(
+            prices=prices, outdoor=np.full(_DL_N, -5.0), n=_DL_N, dt=0.25,
+            step_hours=hours, start_time=t0, state=state,
+            step_weekdays=np.array(
+                [(starts[0] - _dl_dt.timedelta(minutes=15)).weekday()]
+                + [s.weekday() for s in starts]),
+            holiday_flags=(np.array([False] + [s.date() in holidays for s in starts])
+                           if holidays else None),
+        ),
+        p_max=4.0,
+    )
+    return plan, [s.strftime("%H:%M") for s in starts]
+
+
+def _dl_first(plan, labels):
+    """(first in-window step, the step carrying the ready temperature)."""
+    win = [labels[i] for i in np.nonzero(plan.in_window)[0]]
+    ready = [labels[i] for i in np.nonzero(plan.ready_temps)[0]]
+    return win, ready
+
+
+def _dl_same(a, b):
+    """The plan fields a window's binding decides, compared exactly. Not the
+    charge schedule: the draw profile reads the window as typed (water is drawn
+    from 23:50, not 23:45, `_windowed_draw_pattern`), so a floored spec moves
+    predicted draws and with them the charges, as it should."""
+    return (np.array_equal(a.in_window, b.in_window)
+            and np.array_equal(a.floor_temps, b.floor_temps)
+            and np.array_equal(a.ready_temps, b.ready_temps)
+            and a.legionella_step == b.legionella_step
+            and a.next_window_in_hours == b.next_window_in_hours)
+
+
+# Row 2: the off-grid window. Its first in-window step is 13:30 and the ready
+# temperature sits on the 13:15 step's end, the 13:30 boundary.
+_dl_off, _dl_lab = _dl_plan("13:40-13:55")
+_dl_win, _dl_ready = _dl_first(_dl_off, _dl_lab)
+R.check(
+    "#4242 row 2: a 13:40 window binds the 13:30 step and is ready by 13:30, "
+    "the boundary at or before the time typed",
+    _dl_win == ["13:30", "13:45"] and _dl_ready == ["13:15"],
+    f"in-window steps {_dl_win}, ready on {_dl_ready} (at the defect: "
+    "['13:45'] and ['13:30'], ready on the 13:45 boundary)",
+)
+# Row 1 (null control) and the equivalence every off-grid row is held to: a
+# window plans exactly as its start floored to the step does. The aligned
+# window `13:30-13:55` is on the grid, so it planned so before the fix too.
+_dl_rows = {
+    "2 flat": ("13:40-13:55", "13:30-13:55", {}, frozenset(), _DL_T0),
+    "4 weekday selector": ("Fr 13:40-13:55", "Fr 13:30-13:55", {}, frozenset(), _DL_T0),
+    "5 per-weekday override": (
+        "07:00-09:00", "07:00-09:00",
+        {"dhw_day_windows": [None] * 4 + [_dl_parse("13:40-13:55")] + [None] * 2},
+        frozenset(), _DL_T0),
+    "6 wraps midnight": ("23:50-00:10", "23:45-00:10", {}, frozenset(), _DL_T0),
+    "7 legionella due": ("13:40-13:55", "13:30-13:55",
+                         {"dhw_legionella_enabled": True}, _DL_DUE, _DL_T0),
+    "9 spring-forward day": ("03:40-03:55", "03:30-03:55", {}, frozenset(),
+                             _dl_dt.datetime(2026, 3, 29, 0, 0, tzinfo=_DlZone("Europe/Stockholm"))),
+}
+_dl_eq = {}
+for _dl_k, (_dl_a, _dl_b, _dl_e, _dl_h, _dl_t) in _dl_rows.items():
+    _dl_st = _dl_h if isinstance(_dl_h, ThermalState) else None
+    _dl_pa, _dl_la = _dl_plan(_dl_a, edit=_dl_e, t0=_dl_t, state=_dl_st)
+    if _dl_k == "5 per-weekday override":
+        _dl_pb, _ = _dl_plan(_dl_b, t0=_dl_t, edit={
+            "dhw_day_windows": [None] * 4 + [_dl_parse("13:30-13:55")] + [None] * 2})
+    else:
+        _dl_pb, _ = _dl_plan(_dl_b, edit=_dl_e, t0=_dl_t, state=_dl_st)
+    _dl_eq[_dl_k] = (_dl_same(_dl_pa, _dl_pb), _dl_first(_dl_pa, _dl_la), _dl_pa)
+R.check(
+    "#4242 rows 2, 4-7, 9: each off-grid window plans exactly as its start "
+    "floored to the 15-minute step (floors, ready, mask, legionella step, "
+    "countdown)",
+    all(v[0] for v in _dl_eq.values()) and len(_dl_eq) == 6,
+    f"{ {k: v[0] for k, v in _dl_eq.items()} }",
+)
+R.check(
+    "#4242 rows 6 and 9: the midnight window is ready by 23:45, the "
+    "spring-forward one binds the local 03:30 step",
+    _dl_eq["6 wraps midnight"][1][0][:3] == ["23:45", "00:00"]
+    and _dl_eq["6 wraps midnight"][1][1][:1] == ["23:30"]
+    and _dl_eq["9 spring-forward day"][1][0][:1] == ["03:30"],
+    f"midnight {_dl_eq['6 wraps midnight'][1]}, DST {_dl_eq['9 spring-forward day'][1]}",
+)
+_dl_leg = _dl_eq["7 legionella due"][2]
+R.check(
+    "#4242 row 7: the legionella run is due in that rig (the row's own precondition)",
+    _dl_leg.legionella_due and _dl_leg.legionella_step is not None,
+    f"due={_dl_leg.legionella_due} step={_dl_leg.legionella_step}",
+)
+# Row 3: no tank sensor. The coordinator then keeps the state's own tank value
+# (`ThermalState.dhw_temperature`'s default until a reading lands) and the
+# binding is read from the schedule alone, so that plan binds the same step.
+_dl_nos, _ = _dl_plan("13:40-13:55", state=ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-5.0,
+    dhw_hours_since_legionella=20.0, buffer_tank_temperature=40.0))
+R.check(
+    "#4242 row 3: with no tank reading the plan still binds 13:30",
+    _dl_first(_dl_nos, _dl_lab) == (["13:30", "13:45"], ["13:15"]),
+    f"{_dl_first(_dl_nos, _dl_lab)}",
+)
+# Row 8: on a holiday whose tier holds only the morning, the window is not in
+# force; the alignment adds no step to a day that has no window.
+_dl_hol, _ = _dl_plan("13:40-13:55", holidays=frozenset({_DL_T0.date()}),
+                      edit={"dhw_holiday_windows": _dl_parse("07:00-09:00")})
+R.check(
+    "#4242 row 8: a holiday tier without the window leaves 13:30 out of any window",
+    _dl_first(_dl_hol, _dl_lab)[0] == ["07:00", "07:15", "07:30", "07:45",
+                                       "08:00", "08:15", "08:30", "08:45"],
+    f"{_dl_first(_dl_hol, _dl_lab)}",
+)
+# Row 10: a window shorter than one step. The form refuses it at entry, as
+# before; a stored one (typed before that refusal, or by hand) now binds the
+# step it opens in instead of possibly none.
+_dl_short_plan, _ = _dl_plan("13:40-13:50")
+R.check(
+    "#4242 row 10: a 10-minute window is refused at entry and, stored, binds "
+    "from 13:30",
+    _dl_problem("13:40-13:50") == _dl_short
+    and _dl_first(_dl_short_plan, _dl_lab) == (["13:30", "13:45"], ["13:15"]),
+    f"verdict {_dl_problem('13:40-13:50')!r}, plan {_dl_first(_dl_short_plan, _dl_lab)}",
+)
+# The countdown agrees with the plan: from 06:00 the 13:40 window opens at
+# 13:30, 7.5 h, where the plan's floor starts.
+R.check(
+    "#4242: the plan's next-window countdown is to the step the window binds "
+    "from (7.5 h to 13:30, not 7.67 h to 13:40)",
+    _dl_off.next_window_in_hours == 7.5,
+    f"{_dl_off.next_window_in_hours!r}",
+)
+# A learned per-window quantile is keyed by the window as typed; the window's
+# opening is read inside the 13:30 step, so the table is still found.
+_dl_stats, _ = _dl_plan("13:40-13:55", edit={
+    "dhw_window_ready_energy": {"13:40-13:55": (0.0, 8)}})
+R.check(
+    "#4242: the learned draw for '13:40-13:55' (none, over 8 events) still sets "
+    "that window's ready temperature when it binds from 13:30",
+    0.0 < float(_dl_stats.ready_temps[_dl_lab.index("13:15")])
+    < float(_dl_off.ready_temps[_dl_lab.index("13:15")]),
+    f"with stats {float(_dl_stats.ready_temps[_dl_lab.index('13:15')]):.2f}, "
+    f"without {float(_dl_off.ready_temps[_dl_lab.index('13:15')]):.2f}",
+)
+# The predicate's domain, enumerated: every minute of the day as a start, with
+# an on-grid and an off-grid end. A start on the grid comes back as the same
+# tuple; one off it moves back less than one step, onto the grid.
+_dl_bad = []
+for _dl_m in range(24 * 60):
+    for _dl_end in (_dl_m / 60.0 + 0.25, min(24.0, _dl_m / 60.0 + 7 / 60)):
+        _dl_w = (_dl_m / 60.0, _dl_end)
+        (_dl_s, _dl_e2), = _dl_aligned([_dl_w], 15.0)
+        _dl_ok = (_dl_e2 == _dl_end and (
+            (_dl_s, _dl_e2) == _dl_w if _dl_m % 15 == 0
+            else (round(_dl_s * 60) % 15 == 0 and 0 < _dl_w[0] - _dl_s < 0.25)))
+        if not _dl_ok:
+            _dl_bad.append((_dl_w, (_dl_s, _dl_e2)))
+R.check(
+    "#4242: `step_aligned` over 2880 windows (every start minute, two ends): "
+    "on-grid starts unchanged, off-grid starts floored to the step",
+    not _dl_bad,
+    f"{len(_dl_bad)} wrong: {_dl_bad[:4]}",
+)
+R.check(
+    "#4242: `opening_in_step` reads the typed start inside a step, the step's "
+    "own hour inside a window, and the hour when nothing opens",
+    _dl_opening(13.5, 0.25, _dl_parse("13:40-13:55")) == 13 + 40 / 60
+    and _dl_opening(13.75, 0.25, _dl_parse("13:40-13:55")) == 13.75
+    and _dl_opening(12.0, 0.25, _dl_parse("13:40-13:55")) == 12.0
+    and _dl_opening(13.5, 0.25, _dl_parse("13:50-14:00, 13:40-13:45")) == 13 + 40 / 60,
+    "",
+)
+# The coordinator's published flag and countdown read `_dhw_effective_windows`,
+# which now answers with the plan's binding.
+_dl_coord, _dl_cw = _t6_windows("13:40-13:55")
+R.check(
+    "#4242: the coordinator's windows (in-window flag, countdown) open at the "
+    "step the plan binds from",
+    not isinstance(_dl_cw, Exception)
+    and [(float(a), float(b)) for a, b in _dl_cw] == [(13.5, 13 + 55 / 60)],
+    f"{_dl_cw!r}",
+)
+
+
 # -- `_contract_comparison`: the fixed-price arm, and what `cheapest` means --
 def _t6_contract(fixed, *, kwh=100.0, sek=150.0):
     """One month of metered spot, settled under a contract priced `fixed`."""

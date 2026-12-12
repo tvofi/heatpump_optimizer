@@ -38,7 +38,9 @@ from .dhw_schedule import (
     format_windows,
     hour_in_windows,
     hours_until_next_window,
+    opening_in_step,
     parse_windows,
+    step_aligned,
     windows_for_day,
 )
 from .dhw_start import dhw_start_temps, place_startable, startable_steps
@@ -87,13 +89,14 @@ def _dhw_windows_at(
 
 def _dhw_next_window_hours(
     start: datetime, hours_mod: np.ndarray, weekdays: np.ndarray | None, windows: list[Window],
-    params: ThermalParameters, holiday_flags: np.ndarray | None,
+    params: ThermalParameters, holiday_flags: np.ndarray | None, dt: float,
 ) -> float | None:
     """Hours to the next demand window in the day's windows (D17-s3-51), never the flat union.
 
     Today's are the ones ``in_window[0]`` tests (entry 1); tomorrow's the first step past
     midnight's, else, on a horizon ending first, the next weekday's with no holiday tier.
-    ``start`` is step 0's instant, which the countdown is measured from in its zone.
+    ``start`` is step 0's instant, which the countdown is measured from in its zone. A window
+    opens where the plan binds it, at the ``dt`` step boundary at or before its start (#4242).
     """
     if not len(hours_mod):
         return None  # no step to read a day from
@@ -104,7 +107,8 @@ def _dhw_next_window_hours(
     else:
         nxt = None if weekdays is None else [cyclic_span(int(d), int(d) + 1, 7)[-1] for d in weekdays[1:2]]
         tomorrow = _dhw_windows_at(params, nxt, 0, windows, None)
-    return hours_until_next_window(start, today, tomorrow)
+    minutes = dt * 60.0
+    return hours_until_next_window(start, step_aligned(today, minutes), step_aligned(tomorrow, minutes))
 
 
 # How far either side of a contended step space heating may look for spare
@@ -893,11 +897,17 @@ class DhwPlanner:
         def day(index: int) -> list[Window]:
             return _dhw_windows_at(params, step_weekdays, index, windows, holiday_flags)
 
+        # A step is in a window when the window opens by the step's end: the
+        # starts move back to the boundary at or before them (#4242), so a
+        # 13:40 window is ready by 13:30 rather than by 13:45.
+        step_minutes = dt * 60.0
         in_window = np.array(
-            [hour_in_windows(float(h), day(i + 1)) for i, h in enumerate(hours_mod)], dtype=bool
+            [hour_in_windows(float(h), step_aligned(day(i + 1), step_minutes)) for i, h in enumerate(hours_mod)],
+            dtype=bool,
         )
         prev_in_window = np.array(
-            [hour_in_windows(float(h) - dt, day(i)) for i, h in enumerate(hours_mod)], dtype=bool
+            [hour_in_windows(float(h) - dt, step_aligned(day(i), step_minutes)) for i, h in enumerate(hours_mod)],
+            dtype=bool,
         )
         window_starts = np.where(in_window & ~prev_in_window)[0].tolist()
 
@@ -924,7 +934,8 @@ class DhwPlanner:
             # is computed, so the two can never diverge.
             stats = params.dhw_window_ready_energy
             if stats:
-                label = draw_window_label(float(hours_mod[start_idx]), windows)
+                opening = opening_in_step(float(hours_mod[start_idx]), dt, day(start_idx + 1))
+                label = draw_window_label(opening, windows)
                 entry = stats.get(label)
                 if entry is not None:
                     try:
@@ -1248,7 +1259,7 @@ class DhwPlanner:
             mask = whole_charges(self.charge_runs, schedule, mask)
             schedule = np.where(mask, 0.0, schedule)
 
-        next_window = _dhw_next_window_hours(h.start_time, hours_mod, step_weekdays, windows, params, holiday_flags)
+        next_window = _dhw_next_window_hours(h.start_time, hours_mod, step_weekdays, windows, params, holiday_flags, dt)
 
         # A manual plan overrides *timing* last, after the economics and the
         # external-heat suppression, because it expresses the user's explicit
