@@ -1,3 +1,4 @@
 1797109765 INIT r11-ciproxy-4226-6cf204ee
 1797109768 CKPT ciproxy 4226 @6cf204ee: gate, self-tests, structure, lints, owed-reds run; RESULT pushed to ciproxy/4226-6cf204ee, VERDICT PASS snapshot cc26fa077442
 1797109772 DONE ciproxy 4226 @6cf204ee: VERDICT PASS pushed to ciproxy/4226-6cf204ee
+1797116705 CKPT merged worktree built; gate run.sh rc=0; selftests 84 steps rc=0; structure, policy and brief lint rc=0 snapshot 4d3556ce5a63
