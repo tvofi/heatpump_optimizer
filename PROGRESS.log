@@ -4,3 +4,4 @@
 1797116158 HB alive
 1797116608 CKPT breach cost split into dhw_breach_cost; structure re-recorded down; rerunning features/stress/plan snapshot b08af37de04c
 1797116762 HB alive
+1797117220 CKPT stress 123/123, features_plan 267/267 green; features.py running snapshot 7160e911baae
