@@ -1,0 +1,7 @@
+  MODE: SCOPED -- 4 script(s) run, 37 scoped out.
+ALL 473 checks PASSED
+ModuleNotFoundError: No module named 'homeassistant'
+RESULT doc_swallowed_prose_lines=0 count
+RESULT doc_orphaned_table_rows=0 count
+RESULT doc_misrendered_lines=0 count
+ALL 112 HARNESS HEADER CHECKS PASSED
