@@ -144,6 +144,22 @@ def _within_ceiling(requirement: Any, max_temp: Any) -> tuple[np.ndarray, np.nda
     return np.minimum(np.asarray(requirement, dtype=float), ceiling), ceiling
 
 
+def shortfall_price(prices: np.ndarray) -> float:
+    """What one kelvin of hot water short at one step costs, in ``prices``' currency: far above any
+    real electricity cost, so a plan buys a shortfall only as a last resort (the cost LP's slack)."""
+    return 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
+
+
+def hot_water_breach_cost(requirement: np.ndarray, temps: np.ndarray, prices: np.ndarray) -> float:
+    """A walk's hot-water shortfall at ``shortfall_price``: each step short of ``requirement`` by
+    more than ``SHORTFALL_K`` pays its gap, K, as the cost LP's slack does; ``temps`` starts at the
+    initial tank temperature. Zero where every step holds the requirement."""
+    req = np.asarray(requirement, dtype=float)
+    gaps = req - np.asarray(temps, dtype=float)[1 : req.size + 1]
+    short = gaps[gaps > SHORTFALL_K]
+    return shortfall_price(prices) * float(np.sum(short)) if short.size else 0.0
+
+
 def _forced_off_with(
     forced_off: np.ndarray | None, off_steps: Any, n_steps: int
 ) -> np.ndarray:
@@ -1447,12 +1463,9 @@ class DhwPlanner:
         for _ in range(2):
             energy_max = np.maximum(cop * heat_per_cop_kw(params, p_dhw_max) * dt, 1e-9)
             # Shortfall slack keeps the program feasible when the requirement
-            # simply cannot be met (cold start, undersized pump); it is priced
-            # far above any real electricity cost so it is only ever used as a
-            # last resort.
-            shortfall_price = 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
+            # simply cannot be met (cold start, undersized pump).
             objective = np.concatenate(
-                [prices / cop, np.full(n_steps, shortfall_price)]
+                [prices / cop, np.full(n_steps, shortfall_price(prices))]
                 + ([premium * dt] if premium is not None else [])
             )
 

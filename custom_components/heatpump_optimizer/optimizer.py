@@ -64,7 +64,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .dhw_charges import ChargeRuns
-from .dhw_planner import DhwPlanner
+from .dhw_planner import DhwPlanner, hot_water_breach_cost
 from .drift import utc_step_starts
 from .entry_config import EntryConfig
 from .manual_plan import _pin_is_free
@@ -6035,14 +6035,18 @@ class HeatPumpOptimizer:
             )
             # The achieved objective, for candidate comparison across valve
             # schedules and descent arms; in combi, at the published walk's flux.
+            # Plus the walk's hot-water shortfall at the cost LP's slack price: a
+            # combi arm draining the store under its requirement must not rank on
+            # electricity alone (R11-D0-COMBI-DHW-BREACH-PRICE).
+            kept = _arm_state(self)
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
-                kept=_arm_state(self), objective_value=float(objective(
+                kept=kept, objective_value=float(objective(
                     space, dhw,
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)
                     if self.model.params.dhw_store.combi else None,
                     self._space_avail,
-                )))
+                )) + hot_water_breach_cost(kept[1], walk[4], prices) * self.config.price_weight)
 
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
