@@ -1,3 +1,4 @@
 1797086676 INIT r11-outside-cop-source-p2-4175-repair
 1797086686 HB alive
 1797086699 CKPT worktree at 6e684980; verdict read snapshot b4ddcdc4cca7
+1797086940 CKPT killing check committed snapshot e16b42640c40
