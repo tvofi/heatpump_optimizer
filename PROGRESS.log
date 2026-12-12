@@ -2,3 +2,4 @@
 1797072158 HB alive
 1797072172 CKPT derive running; body fetched snapshot 193749f26360
 1797072762 HB alive
+1797073344 CKPT entities.py closure trace still running (20 min) snapshot 022615716a97
