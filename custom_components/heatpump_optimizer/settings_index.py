@@ -165,7 +165,7 @@ def index(
     home = {"latitude": hass.config.latitude, "longitude": hass.config.longitude}
     (shown,) = redacted({"settings": printed}, [*sources, printed, home]).values()
     values = [value for line in shown for value in line.values()]
-    return [s._replace(value=_text(value)) for s, value in zip(found, values, strict=True)]
+    return [s._replace(value=_text(value)) for s, value in zip(found, values)]
 
 
 def matches(settings: Sequence[Setting], text: str) -> list[Setting]:
