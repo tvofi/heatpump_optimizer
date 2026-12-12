@@ -15,3 +15,4 @@
 1796986458 DONE stopped on CMD 1 STOP; seat-stopped return pushed, no review judgment
 1797080788 HB alive
 1797081392 HB alive
+1797081567 CKPT M1 killed; M2 coordinator observe_water meter/power revert survives features_inputs; running features.py M2+null snapshot d74d2d470a80
