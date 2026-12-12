@@ -2708,7 +2708,7 @@ def _hw_step(*args):
 
 
 async def _hw_interval(coord, *args):
-    _hw_calls.append((args[5], "replay"))
+    _hw_calls.append((args[4], "replay"))
     return await _hw_real[1](coord, *args)
 
 

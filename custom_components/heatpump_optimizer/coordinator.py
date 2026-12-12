@@ -226,6 +226,7 @@ from .fabric_learning import (
     HOUSE_LOSS_ALPHA,
     HeatLossLearned,
     LEARNER_TRUST_REGION as _LEARNER_TRUST_REGION,
+    carried_lower_zone,
     fold_buffer_cooling,
     fold_house_heat_loss,
     fold_internal_gains,
@@ -1073,7 +1074,6 @@ async def _replay_interval(
     coord: Any,
     previous_state: Any,
     previous_power: float,
-    outdoor: float,
     previous_time: datetime,
     dt_h: float,
     label: str,
@@ -1081,18 +1081,17 @@ async def _replay_interval(
 ) -> Any:
     """Replay the elapsed interval through the model, or None if it failed.
 
-    The house heat-loss scale and the lower floor's ratio replay the same
-    interval through the same model on the same inputs and differ only in the
-    temperature they read off the prediction, so the replay is one function;
-    ``heat_kw`` is what the interval delivered (:func:`_interval_measured_heat_kw`,
-    or a counter span's), and ``label`` names the learner in the debug line a
-    failed simulation leaves. The inputs, the house meter among them, are read here, on the loop;
-    :func:`_replay_step` runs in the process worker.
+    Every fabric replay (both learners, the slab estimate, the lower zone's carry) runs one
+    interval from ``previous_state``, its outdoor reading included, through the same model;
+    ``heat_kw`` is what the interval delivered (:func:`_interval_measured_heat_kw`, or a
+    counter span's), and ``label`` names the caller in a failed simulation's debug line.
+    The inputs, the house meter among them, are read here, on the loop; :func:`_replay_step`
+    runs in the process worker.
     """
     try:
         return await _await_off_loop(
             coord.hass, _replay_step, coord._thermal_model, previous_state,
-            previous_power, outdoor, coord._current_weather(), dt_h,
+            previous_power, previous_state.outdoor_temperature, coord._current_weather(), dt_h,
             previous_time.hour + previous_time.minute / 60.0,
             heat_kw, coord._flow_bias.house_heat_kw,
         )
@@ -1101,20 +1100,18 @@ async def _replay_interval(
         return None
 
 
-async def _carry_lower_zone(coord: Any, opening: Any, interval: FabricInterval | None) -> FabricInterval | None:
-    """The new fabric baseline's lower zone, where no lower-floor sensor is configured on two zones.
+async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
+    """``_close_fabric_interval``; on two zones with no lower-floor sensor, the new baseline's lower zone the model's.
 
-    The state holds the room temperature there, so every replay opened the lower zone cold of
-    the floor it models and the house scale learnt the heat it did not pass up as loss
-    (R11-D12-TWOZONE-NO-LOWER-LEARNER). The interval's own replay carries the model's lower
-    zone to the baseline the next interval opens at; no replay, the opening's value holds.
+    The room-temperature stand-in opened every replay cold of that zone and the house scale learnt the heat
+    it did not pass up as loss: the interval's own replay carries it (``carried_lower_zone``).
     """
-    ctx = _ctx_of(coord)
-    if opening is None or not ctx._thermal_params.two_zone_enabled or ctx._config.lower_floor_temp_entity:
-        return interval
-    end = interval and await _replay_interval(coord, interval.state, interval.power, interval.state.outdoor_temperature,
-                                              interval.start, interval.dt_h, "Lower zone carry", _interval_measured_heat_kw(coord))
-    coord._last_house_sample = replace(coord._last_house_sample, lower_floor_temperature=(end or opening).lower_floor_temperature)
+    ctx, opening = _ctx_of(coord), coord._last_house_sample
+    interval = coord._close_fabric_interval()
+    if opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity:
+        end = interval and await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h,
+                                                  "Lower zone carry", _interval_measured_heat_kw(coord))
+        coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end)
     return interval
 
 
@@ -1139,7 +1136,7 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) ->
         space_served=a.observed or signals.space_heat or not signals.mode_observed,
     )
     if kw is not None and prior_at is not None and 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS and (state := await _replay_interval(
-        coord, prior, kw, prior.outdoor_temperature, prior_at, dt_h, "Slab estimate",
+        coord, prior, kw, prior_at, dt_h, "Slab estimate",
         _interval_measured_heat_kw(coord),
     )) is not None:
         return float(state.slab_temperature)
@@ -1208,8 +1205,7 @@ async def _replay_fabric(coord: Any, interval: FabricInterval, heat_kw: float | 
     basis before it runs (:func:`_async_earn_heat_basis`).
     """
     await _async_earn_heat_basis(coord, heat_kw)
-    return await _replay_interval(coord, interval.state, interval.power, interval.state.outdoor_temperature,
-                                  interval.start, interval.dt_h, label, heat_kw)
+    return await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h, label, heat_kw)
 
 
 async def _async_learn_heat_span(coord: Any, clean: dict[str, bool]) -> None:
@@ -5606,10 +5602,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _close_fabric_interval(self) -> FabricInterval | None:
         """Close the elapsed interval for both fabric learners; advance the baseline.
 
-        The one place the baseline moves, before either learner reads it, so
-        neither compares the current state against itself whatever order they
-        run in. ``None`` -- no sample this cycle for either -- without a
-        baseline, without a trustworthy power, or outside the interval bounds.
+        The one place it moves (``FabricInterval``). ``None`` -- no sample this cycle
+        for either -- without a baseline or a trustworthy power, or outside the interval bounds.
 
         The action that governed the elapsed interval is the one in
         ``_current_action`` *right now*: the learners run before this cycle's
@@ -5617,12 +5611,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         the previous cycle -- exactly the interval being replayed. The old
         snapshot taken a cycle earlier was one action further back, and under
         bang-bang price scheduling that off-by-one injected a spurious residual
-        an order of magnitude above the learning signal. Measured where a meter
-        exists (v4.0.5): replaying the *commanded* power attributed every
-        delivery shortfall to the heat loss coefficient, and a configured meter
-        that is stale or contaminated leaves nothing trustworthy to replay --
-        a skipped interval loses convergence, a wrong power replayed corrupts
-        a persisted parameter.
+        an order of magnitude above the learning signal. The power is
+        ``_interval_space_power``'s (v4.0.5), whose ``None`` skips the interval:
+        a skipped one loses convergence, a wrong power replayed corrupts a persisted parameter.
         """
         now = dt_util.now()
         previous_state, previous_time = self._last_house_sample, self._last_house_sample_time
@@ -5652,10 +5643,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         the aperture's error into the heat loss, at a value that looks
         converged.
 
-        The Newton step: predicted room change is linear in UA with slope
-        ``-(T_room - T_out)·Δt / C_room``, so a residual of ``e`` degrees
-        implies ``ΔUA = -e·C_room / (ΔT·Δt)``, a multiplicative scale on the
-        configured coefficient, the right shape for two zones with one indoor
+        The Newton step is :func:`fold_house_heat_loss`'s, a multiplicative scale on
+        the configured coefficient: the right shape for two zones with one indoor
         sensor. ``interval`` is the one ``_close_fabric_interval`` closed for
         both fabric learners, or a closed counter span with its measured
         ``span_heat_kw``, whose gates held on every cycle
@@ -5743,8 +5732,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return log_skip(clean, "house heat loss", "sunlit interval")
         self._fold_internal_gains(previous_time, previous_state, residual, dt_h)
 
-        # Current effective coefficient, i.e. what actually produced the
-        # prediction, so the Newton step is taken about the right point.
         step = fold_house_heat_loss(self._house_heat_loss_scale, params, residual, delta_t, dt_h)
         if step is None:
             return clean
@@ -5768,15 +5755,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def _async_learn_interval(self, prior: ThermalState, *, slab_unsensed: bool) -> float | None:
         """The elapsed interval's learners; the slab seed.
 
-        The interval is closed once, by ``_close_fabric_interval``, before either
-        fabric learner (#2249): both replay the same window, so their order
-        decides only which fit sees the other's update first. Closing it advances
-        the baseline, so its time is read first. ``slab_unsensed``: the slab
-        advanced from ``prior`` (`_propagated_slab`), else ``None``. A heat
-        counter's span folds last, on every learner's gates (#2261).
+        The interval is closed once, before either fabric learner (``FabricInterval``,
+        #2249); closing it advances the baseline, so its time is read first.
+        ``slab_unsensed``: the slab advanced from ``prior`` (`_propagated_slab`), else
+        ``None``. A heat counter's span folds last, on every learner's gates (#2261).
         """
-        prior_at, opening = self._last_house_sample_time, self._last_house_sample
-        interval = await _carry_lower_zone(self, opening, self._close_fabric_interval())
+        prior_at = self._last_house_sample_time
+        interval = await _closed_carrying_lower_zone(self)
         clean = {"lower": await self._async_learn_lower_floor_loss(interval)}
         clean["house"] = await self._async_learn_house_heat_loss(interval)
 
@@ -6535,12 +6520,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._floor_return_temp = floor_return.value
             slab_seed.seed(self._thermal_model, state, floor_return.value, self._pump_signals)
 
-        # The lower zone's room temperature: only a real thermometer carries
-        # information about it. The floor return is a WATER temperature,
-        # typically 3-9 K above the air, so it drives the slab estimate above
-        # and never stands in here; without a lower-floor thermometer the room
-        # temperature does (the last-resort seed below), and a repair issue
-        # says so.
+        # The lower zone: only a thermometer carries information about it (the floor return is
+        # WATER, 3-9 K above the air, and seeds the slab above). Without one the room temperature
+        # stands in (the last-resort seed below; a repair issue says so), and on two zones the
+        # learners' baseline carries the model's (``_closed_carrying_lower_zone``).
         lower_floor = reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY)
         if lower_floor.ok:
             state.lower_floor_temperature = lower_floor.value
