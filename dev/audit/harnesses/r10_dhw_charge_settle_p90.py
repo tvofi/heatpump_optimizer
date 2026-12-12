@@ -92,7 +92,7 @@ def run(
     learner.async_save_draws = _noop
     learner.async_save_profile = _noop
     true_rate = 0.3
-    learner.cooling_rate = rate if rate is not None else true_rate
+    learner.standby.rate = rate if rate is not None else true_rate
     dl.dt_util = types.SimpleNamespace(now=lambda: clock[0])
 
     rng = np.random.default_rng(SEED)
@@ -122,7 +122,7 @@ def run(
     out = {
         "usage_points": usage_points[0],
         "profile_h7": round(learner.hourly_profile[7], 4),
-        "cooling_rate": round(learner.cooling_rate, 4),
+        "cooling_rate": round(learner.standby.rate, 4),
     }
     for label in labels_for(params.dhw_demand_windows):
         q = stats.quantile(label, 0.9)
