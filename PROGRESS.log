@@ -4,3 +4,4 @@
 1797083416 HB alive
 1797084011 CKPT mutants done; D12 row 11 (two zones, lower-floor sensor absent) untested; kernels running snapshot 875f1cb8c296
 1797084020 HB alive
+1797084233 DONE verdict pushed: blocked class-open d12 row 11 (two zones, lower-floor sensor absent) at 38c1f10d; probe/rev-4251-da1ee0fb 3af00f5c
