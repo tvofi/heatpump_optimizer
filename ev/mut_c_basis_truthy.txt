@@ -1,0 +1,2 @@
+MUTANT c_basis_truthy rc=137 fails=1 KILLED
+      FAIL  COP-SOURCE-CARD: null control: the nameplate law's rows carry no map words, and an unknown basis reads as the nameplate

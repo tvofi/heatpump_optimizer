@@ -1,0 +1,2 @@
+MUTANT c_alarm_guard rc=137 fails=1 KILLED
+      FAIL  COP-SOURCE-CARD: under a map with learning off a standing alarm still reads as the alarm

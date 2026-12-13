@@ -1,0 +1,5 @@
+MUTANT c_value rc=137 fails=6 KILLED
+      FAIL  COP-SOURCE-CARD: with learning off under a map every meter row is the map's stated reading at its scale (en)
+      FAIL  COP-SOURCE-CARD: with learning off under a map every meter row is the map's stated reading at its scale (sv)
+      FAIL  COP-SOURCE-CARD: with learning off under a map every meter row is the map's stated reading at its scale (de)
+      FAIL  COP-SOURCE-CARD: with learning off under a map every meter row is the map's stated reading at its scale (fi)
