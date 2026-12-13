@@ -584,7 +584,7 @@ def _self_test_reds(check, tmp: Path, repo: Path) -> None:
     check("reds: a merge subject naming no pull request reads unread: the row stays and the count is whole",
           got[0].startswith("gate_reds 4 (main 2, heads 2) caused {}; cause unread 3; uncleared 1")
           and " cause unread (main red since run 11, whose subject names no pull request)" in row(got, 12))
-    own, topic_grammar.MERGE_SUBJECT = topic_grammar.MERGE_SUBJECT, re.compile(r"^Merge PR #(\d+) from (\S+)")
+    own, topic_grammar.MERGE_SUBJECT = topic_grammar.MERGE_SUBJECT, re.compile(r"^Merged #(\d+) into (\S+)")
     try:  # the cause reads topic_grammar's grammar at call time: a variant owner pattern names no pull request
         moved = lines(spell, listed, subj)
     finally:
