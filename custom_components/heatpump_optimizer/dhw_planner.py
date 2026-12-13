@@ -360,10 +360,8 @@ class _Horizon(Protocol):
 class _PlannerConfig(Protocol):
     """The optimizer settings the planner prices and sizes blocks with."""
 
-    @property
-    def pv_export_price(self) -> float: ...
-    @property
-    def clamp_planned_levels(self) -> bool: ...
+    pv_export_price: float
+    clamp_planned_levels: bool
 
 
 class DhwPlanner:
