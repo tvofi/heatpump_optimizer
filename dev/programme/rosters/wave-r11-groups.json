@@ -19133,7 +19133,9 @@
    "carry": [],
    "group": "R11-OUTSIDE-WOOD-MASONRY-HEATER-P2",
    "size": "M",
-   "issues": [],
+   "issues": [
+    4244
+   ],
    "fixes": [],
    "after": [
     "R11-OUTSIDE-WOOD-MASONRY-HEATER"
