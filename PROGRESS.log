@@ -1,2 +1,3 @@
 1797172630 INIT r11-d0-solver-basins-p2-optc-r2-4240-freeze
 1797172733 CKPT netting commit 6c0ff30c49, M1/M2 killed snapshot c5652bd32489
+1797174662 DONE handoff cb572230e2: features.py netted to 106242, merged main 98f4f5e892, prepr rc=0
