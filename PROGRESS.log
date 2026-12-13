@@ -1,1 +1,2 @@
 1797145058 INIT r11-ciproxy-4254-fcfb461f
+1797160387 DONE ciproxy 4254 fcfb461f: VERDICT FAIL (run.sh structure FAILED; prepr self-test 4 FAIL); result ref pushed
