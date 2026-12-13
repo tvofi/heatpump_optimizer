@@ -36,6 +36,10 @@ group. A split adds `-p<N>` partway through the work, so a join keyed on the exa
               case composes what it composed before.
   branch_topic / part_topic  a branch less one `handoff/` or `fix/` (a topic holds no slash), and
               a topic's part `<base>-p<N>`, never a second suffix on a topic that carries one.
+  MERGE_SUBJECT  GitHub's merge-commit subject `Merge pull request #<n> from <owner>/<head>`: group 1
+              the PR number, group 2 the head branch (slashes kept, `fix/<t>` reads through pr_topic).
+              merge_train.py's blast-replay and round_metrics.py's merge rows both read it here, one
+              definition, so the two readers cannot diverge (agreement.mjs reads a copy as unregistered).
   case_twins  the held refs a name collides with ignoring case, ancestors counted (`fix/a` against
               `Fix/b`); `resolve` reads a name in either case until the old spelling is archived,
               and refuses when origin holds it in two. `census` lists every colliding set on origin;
@@ -52,6 +56,7 @@ import sys
 
 PART = re.compile(r"(.+)-p\d+")
 TOPIC = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # bus.sh topic_ok, cloud_dispatch.dispatch_ref
+MERGE_SUBJECT = re.compile(r"^Merge pull request #(\d+) from [^/\s]+/(\S+)")
 
 
 def ref_topic(group_id: str) -> str:
@@ -323,6 +328,11 @@ def self_test() -> int:
        and cli_in(["case-twins", "refs/heads/design/r10-x"], "1\trefs/heads/design/r10-x\n") == ("", 0))
     ck("TOPIC: letters, digits, . _ - and no slash or leading dash",
        [bool(TOPIC.fullmatch(t)) for t in ("r11-a.b_c", "fix/a", "-a", "")] == [True, False, False, False])
+    ck("MERGE_SUBJECT: number and head (slashes kept) of a GitHub merge subject; a squash subject, an owner-less "
+       "head and a space in the owner do not match", [(m[1], m[2]) if (m := MERGE_SUBJECT.match(s)) else None for s in (
+           "Merge pull request #12 from o/fix/a-pr", "Merge pull request #3 from o/b extra", "Fix x (#12)",
+           "Merge pull request #12 from fix", "Merge pull request #12 from o p/b", " Merge pull request #1 from o/b")]
+       == [("12", "fix/a-pr"), ("3", "b"), None, None, None, None])
     ck("ref-topic CLI prints the lower-case topic, rc 0", cli_in(["ref-topic", "R11-A"], "") == ("r11-a\n", 0))
     ck("census CLI: one line per colliding set and the count, rc 0; a free set counts 0",
        cli_in(["census"], "1\trefs/heads/a/X\n2\trefs/heads/a/x\n")
