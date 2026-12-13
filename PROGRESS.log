@@ -3,3 +3,4 @@
 1797180932 HB alive
 1797181239 CKPT T3 reproduced bitwise: numpy AVX512_SKX dispatch disabled gives CI's 1.1728 K snapshot 11f2ec83c93d
 1797181536 HB alive
+1797181543 DONE BLOCKED 6d20f7c8: T3 red = descended arm coil pricing (zero-power-builds) under non-AVX512 numpy dispatch; question to orchestrator
