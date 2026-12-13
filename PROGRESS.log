@@ -1,3 +1,4 @@
 1797139863 INIT r11-ciproxy-4252-40689c63
 1797140836 CKPT gate and self-tests running at HEAD 40689c63; structure, policy_lint, brief_lint, owed-reds, closure no-copies done snapshot 28fc0e2e1b6b
 1797144024 CKPT all 82 selected self-tests rc=0 after rerun of 5 env-failed waiter steps; gate RC=0; about to publish RESULT snapshot 7c0caf20538b
+1797144050 DONE ciproxy-4252-40689c63: VERDICT PASS at head 40689c63; ref ciproxy/4252-40689c63 pushed (ca317bab)
