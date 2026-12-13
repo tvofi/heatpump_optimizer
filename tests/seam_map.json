@@ -220,6 +220,7 @@
   "async_restore_learned_snapshot": "learning",
   "async_run_optimization": "core",
   "async_set_away": "core",
+  "async_set_hybrid_source": "core",
   "async_set_mode": "core",
   "async_set_target_temperature": "core",
   "async_shutdown": "core",
