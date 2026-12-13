@@ -3,3 +3,4 @@
 1797170831 CKPT self-tests at head, m1, m2, ci-red, ci-green started snapshot a3a8b4e6e03d
 1797170841 HB alive
 1797171445 HB alive
+1797171615 CKPT M1 M2 killed; ci-red reproduced snapshot 30ed37adb5c4
