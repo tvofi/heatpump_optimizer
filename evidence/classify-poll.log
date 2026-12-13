@@ -1,20 +1,24 @@
-08:24:02 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:25:14 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:26:26 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:27:38 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:28:50 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:30:02 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:31:14 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:32:26 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:33:38 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:34:50 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:36:02 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:37:14 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:38:26 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:39:39 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:40:51 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:42:03 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:43:15 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:44:27 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:45:39 rc=3 WAIT 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none
-08:46:53 rc=1 INTRODUCED Show the loop ledger reading unread on an empty or partial ledger and each read on a recorded one
+WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:26:57Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:28:14Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:29:31Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:30:48Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:32:06Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:33:23Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:34:40Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:35:57Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:37:14Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:38:31Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:39:48Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:41:05Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:42:22Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:43:40Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:44:57Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:46:14Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:47:31Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:48:48Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:50:05Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+10:51:22Z rc=3 WAIT ca6512d33d0ca3faa350165d07087c3d5b410d0e pending: gate red: none
+FINAL rc=3
