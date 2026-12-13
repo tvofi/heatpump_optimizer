@@ -1,0 +1,3 @@
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/coordinator.py:5387 -- no result in the body for the line restored to its base text ('modelled_cop, commanded, electrical_kw, heat_kw, self._cop_scale if re'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/coordinator.py:5405 -- no result in the body for the line restored to its base text ('self._observe_cop_health(float(observed_cop), cop_curve_dhw)'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE: FAIL -- 9 changed production file(s); rule A 0, B 0, C 9 (17 line revert(s), 0 hand-owed)
