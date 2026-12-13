@@ -404,9 +404,9 @@ Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-D3-PINS-solver 7f048d78 solar fraction divisor floor
   ok   R11-D3-PINS-solver 4c7e2963 rain threshold is strict
   ok   R11-D3-PINS-solver 9644a454 rain intensity saturates
-  FAIL R11-D3-PINS-solver deb28126 0.1 kW steps not logged active
-  FAIL R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours
-  FAIL R11-D3-PINS-solver ed5e3ec5 0.1 kW steps count no pre-heat
+  ok   R11-D3-PINS-solver deb28126 0.1 kW steps not logged active
+  ok   R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours
+  ok   R11-D3-PINS-solver ed5e3ec5 0.1 kW steps count no pre-heat
   ok   R11-D3-PINS-solver a66e1077 required now is the ready level in a window
   ok   R11-D3-PINS-solver f56e3474 released space step reported
   ok   R11-D3-PINS-solver 1721e50b released hot-water step reported
@@ -607,12 +607,13 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-optimizer df43b236 1e-6 kW surplus consumes nothing
   ok   R11-MUTPIN-optimizer cb686f74 long plan read on the surplus overlap
   ok   R11-MUTPIN-optimizer 8d062eb9 demand window requires the ready target
-  FAIL R11-MUTPIN-optimizer ac159d7b 0.1 kW floor blocks are not planned hours
-  FAIL R11-MUTPIN-optimizer 24899d07 0.1 kW floor blocks are not pre-heat hours
+  ok   R11-MUTPIN-optimizer ac159d7b 0.1 kW floor blocks are not planned hours
+  ok   R11-MUTPIN-optimizer 24899d07 0.1 kW floor blocks are not pre-heat hours
   ok   R11-MUTPIN-optimizer 495d6b24 wood tank settles at its maximum
   ok   R11-MUTPIN-optimizer 384d6fb8 tank rated under the flow reference keeps its rating
   ok   R11-MUTPIN-optimizer 36d40b7b short outdoor series holds its last
   ok   R11-MUTPIN-optimizer 40f9510e smoothed displace stays in its band
   ok   R11-MUTPIN-optimizer 3b62d281 empty plan is the idle action
 
-5 of 602 GUARD PIN CHECKS FAILED
+ALL 602 GUARD PIN CHECKS PASSED
+rc=0
