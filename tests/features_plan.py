@@ -5180,7 +5180,7 @@ for _hs_k, _hs_txt in _hs_maps.items():
     _hs_mo.model.params.cop_map = _dsp_om.ThermalParameters.from_config(
         {"heat_pump_cop_map": _hs_txt, "heat_pump_cop_map_includes_defrost": True}).cop_map
     _hs_tcm[_hs_k] = (_hs_mo._terminal_cost(*_hs_tc_args)[0](*_hs_cold),
-                      _hs_mo._terminal_cost(*_hs_tc_args, source_price=0.4)[0](*_hs_cold),
+                      _hs_mo._terminal_cost(*_hs_tc_args, source_price=0.1)[0](*_hs_cold),
                       _hs_mo.model.params.cop_map is not None)
 R.check(
     "part 3b map-on fixture (carry 2b6ab7c0): the terminal refill follows the COP map, and one source "

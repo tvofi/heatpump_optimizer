@@ -1922,8 +1922,8 @@ INPUT_MAX_AGE_MINUTES[CONF_INDOOR_HUMIDITY_ENTITY] = 120.0
 # The hybrid second heat source (#4001, Markus8510; hybrid_source.py): the
 # mode, the entity saying the source is enabled for the season, whether it owns
 # hot water, its cost per kWh of heat (a number, and an entity that wins while
-# fresh), its most kW (absent: uncapped), the temperature it holds its section
-# at (absent: it tops the flow up to the curve), and the emitters' design
+# fresh), its most kW (0: uncapped), the temperature it holds its section at
+# (0: it tops the flow up to the curve), and the emitters' design
 # flow-to-return spread: about 5 K under a floor, the default, 10 K radiators.
 CONF_HYBRID_SOURCE_ENABLED: Final = "hybrid_source_enabled"
 CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: Final = "hybrid_source_availability_entity"

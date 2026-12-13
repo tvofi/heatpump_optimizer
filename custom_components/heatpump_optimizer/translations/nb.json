@@ -1017,8 +1017,8 @@
               "hybrid_source_cost": "Kostnaden per kWh varme",
               "hybrid_source_cost_entity": "Kostnadsentitet (valgfri)",
               "hybrid_source_availability_entity": "Sesongbryter (valgfri)",
-              "hybrid_source_capacity_kw": "Største varmeeffekt (valgfri)",
-              "hybrid_source_hold_temp": "Temperatur den holder sin del på (valgfri)",
+              "hybrid_source_capacity_kw": "Største varmeeffekt",
+              "hybrid_source_hold_temp": "Temperatur den holder sin del på",
               "hybrid_source_design_spread": "Varmekretsens dimensjonerende temperaturfall",
               "hybrid_source_owns_dhw": "Den lager varmtvannet"
             },
@@ -1027,8 +1027,8 @@
               "hybrid_source_cost": "Brenselspris per levert kWh varme, kildens virkningsgrad medregnet. Brukes når ingen kostnadsentitet er valgt eller den ikke er oppdatert nylig.",
               "hybrid_source_cost_entity": "En sensor eller et tall med kostnaden per kWh varme; så lenge den er fersk, gjelder den foran tallet over.",
               "hybrid_source_availability_entity": "På betyr at kilden er aktiv for sesongen, ikke at brenneren går. Ikke valgt betyr alltid tilgjengelig; utilgjengelig eller ukjent betyr ikke tilgjengelig.",
-              "hybrid_source_capacity_kw": "Ikke satt betyr at kilden dekker hele behovet.",
-              "hybrid_source_hold_temp": "Temperaturen kilden holder sin del av kretsen på. Ikke satt: den løfter bare turvannet opp til varmekurven.",
+              "hybrid_source_capacity_kw": "0 betyr at kilden dekker hele behovet.",
+              "hybrid_source_hold_temp": "Temperaturen kilden holder sin del av kretsen på. 0: den løfter bare turvannet opp til varmekurven.",
               "hybrid_source_design_spread": "Tur minus retur i dimensjoneringspunktet: omtrent 5 K for gulvvarme, 10 K for radiatorer.",
               "hybrid_source_owns_dhw": "På når kilden, ikke varmepumpen, varmer varmtvannet mens den er tilgjengelig."
             }

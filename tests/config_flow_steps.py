@@ -3230,7 +3230,14 @@ async def entity_clear_survives_the_flow_manager():
         # The set-point limit sensors render only for a water unit, a field
         # of the same page.
         seed[config_flow.CONF_SPACE_SETPOINT_UNIT] = "return"
+        # The hybrid source's block (#4001) is refused beside wood and without a
+        # valve (D7), so its slots are driven under their own gate.
+        hybrid = {row.key for row in rows if row.group == "hybrid"}
+        hybrid_seed = {**seed, config_flow.CONF_WOOD_FURNACE_ENABLED: False,
+                       config_flow.CONF_HYBRID_SOURCE_ENABLED: True, config_flow.CONF_MIXING_VALVE_MODE: "manual"}
+        wood_seed = seed
         for key in keys:
+            seed = hybrid_seed if key in hybrid else wood_seed
             flow, entry, _ = fresh_options(pre_options=seed)
             shown = await getattr(flow, f"async_step_{step}")(None)
             schema = shown["data_schema"]
@@ -4745,14 +4752,15 @@ async def options_cross_page_save_scope():
 # page, with the null control that an ungrouped page gains nothing.
 # ---------------------------------------------------------------------------
 
-#: The wood block is the only ``when``-gated block in the registry, and it is
-#: revealed by this toggle. Seeded so the pages below cover those rows too;
+#: The wood block is revealed by its toggle, and the hybrid source's block
+#: (#4001) by its own. Seeded so the pages below cover those rows too;
 #: without it eight of the building page's fields never render and the
 #: assertions pass over a smaller tree than the flow really has. The per-day
 #: block (#1260) reveals on its own toggle the same way, and so do the heat
 #: curve's kind persistent rows on their stored kind.
 REGISTRY_SEED = {
     const.CONF_WOOD_FURNACE_ENABLED: True,
+    const.CONF_HYBRID_SOURCE_ENABLED: True,
     const.CONF_DHW_WINDOWS_BY_DAY: True,
     const.CONF_HEAT_CURVE_TARGET_KIND: const.HEAT_CURVE_KIND_PERSISTENT,
     # A water space set-point reveals its lift and ceiling.
@@ -8575,7 +8583,7 @@ PAGE_REJECTIONS = {
     "hot_water": ({const.CONF_DHW_ENABLED: True}, {const.CONF_DHW_WINDOWS: "nonsense"}),
     "hot_water_tank": ({}, {const.CONF_DHW_DISINFECTION_MODE: FREQ_MODE_CONTROL}),
     "building": (
-        {const.CONF_WOOD_FURNACE_ENABLED: True},
+        {const.CONF_WOOD_FURNACE_ENABLED: True, const.CONF_HYBRID_SOURCE_ENABLED: True},
         {
             const.CONF_WOOD_FURNACE_ENABLED: True,
             const.CONF_MIXING_VALVE_WRITE_TARGET_KIND: "flow",
@@ -8592,7 +8600,7 @@ PAGE_FIXES = {
     "comfort": COMFORT_PAGE_ANSWERS,
     "hot_water": HOT_WATER_PAGE_ANSWERS,
     "hot_water_tank": {const.CONF_DHW_DISINFECTION_MODE: "observe"},
-    "building": {const.CONF_WOOD_FURNACE_ENABLED: True},
+    "building": {const.CONF_WOOD_FURNACE_ENABLED: True, const.CONF_HYBRID_SOURCE_ENABLED: False},
     "grid": GRID_PEAK_ANSWERS,
     "grid_connection": {const.CONF_SILENT_MODE_WINDOWS: ""},
     "grid_fees": GRID_FEES_ANSWERS,
@@ -8605,7 +8613,7 @@ def _page_stored_entities(step, base):
     rows = [
         row
         for row in config_flow._page_rows(
-            step, {**base, const.CONF_WOOD_FURNACE_ENABLED: True}
+            step, {**base, const.CONF_WOOD_FURNACE_ENABLED: True, const.CONF_HYBRID_SOURCE_ENABLED: True}
         )
         if row.default is config_flow._STORED
     ]

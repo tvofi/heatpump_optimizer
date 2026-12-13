@@ -1017,8 +1017,8 @@
               "hybrid_source_cost": "Dens pris pr. kWh varme",
               "hybrid_source_cost_entity": "Prisentitet (valgfri)",
               "hybrid_source_availability_entity": "Sæsonkontakt (valgfri)",
-              "hybrid_source_capacity_kw": "Dens største varmeydelse (valgfri)",
-              "hybrid_source_hold_temp": "Temperatur den holder sin del på (valgfri)",
+              "hybrid_source_capacity_kw": "Dens største varmeydelse",
+              "hybrid_source_hold_temp": "Temperatur den holder sin del på",
               "hybrid_source_design_spread": "Varmekredsens dimensionerende temperaturfald",
               "hybrid_source_owns_dhw": "Den laver det varme vand"
             },
@@ -1027,8 +1027,8 @@
               "hybrid_source_cost": "Brændselspris pr. leveret kWh varme, kildens virkningsgrad medregnet. Bruges, når ingen prisentitet er valgt, eller den ikke er opdateret for nylig.",
               "hybrid_source_cost_entity": "En sensor eller et tal med prisen pr. kWh varme; så længe den er frisk, gælder den før tallet ovenfor.",
               "hybrid_source_availability_entity": "Til betyder, at kilden er aktiv i sæsonen, ikke at brænderen kører. Ikke valgt betyder altid tilgængelig; utilgængelig eller ukendt betyder ikke tilgængelig.",
-              "hybrid_source_capacity_kw": "Ikke angivet betyder, at kilden dækker hele behovet.",
-              "hybrid_source_hold_temp": "Temperaturen kilden holder sin del af kredsen på. Ikke angivet: den løfter kun fremløbet op til varmekurven.",
+              "hybrid_source_capacity_kw": "0 betyder, at kilden dækker hele behovet.",
+              "hybrid_source_hold_temp": "Temperaturen kilden holder sin del af kredsen på. 0: den løfter kun fremløbet op til varmekurven.",
               "hybrid_source_design_spread": "Fremløb minus retur i dimensioneringspunktet: omkring 5 K for gulvvarme, 10 K for radiatorer.",
               "hybrid_source_owns_dhw": "Til, når kilden og ikke varmepumpen opvarmer det varme vand, mens den er tilgængelig."
             }

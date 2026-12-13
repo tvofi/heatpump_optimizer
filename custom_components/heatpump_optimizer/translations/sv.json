@@ -1017,8 +1017,8 @@
               "hybrid_source_cost": "Dess kostnad per kWh värme",
               "hybrid_source_cost_entity": "Kostnadsentitet (valfri)",
               "hybrid_source_availability_entity": "Säsongsbrytare (valfri)",
-              "hybrid_source_capacity_kw": "Dess största värmeeffekt (valfri)",
-              "hybrid_source_hold_temp": "Temperatur den håller sin del vid (valfri)",
+              "hybrid_source_capacity_kw": "Dess största värmeeffekt",
+              "hybrid_source_hold_temp": "Temperatur den håller sin del vid",
               "hybrid_source_design_spread": "Radiatorkretsens dimensionerande temperaturfall",
               "hybrid_source_owns_dhw": "Den gör varmvattnet"
             },
@@ -1027,8 +1027,8 @@
               "hybrid_source_cost": "Bränslepris per levererad kWh värme, källans verkningsgrad inräknad. Används när ingen kostnadsentitet är vald eller den inte uppdaterats nyligen.",
               "hybrid_source_cost_entity": "En sensor eller ett tal med kostnaden per kWh värme; så länge den är färsk gäller den före talet ovan.",
               "hybrid_source_availability_entity": "På betyder att källan är aktiv för säsongen, inte att brännaren är tänd. Ej vald betyder alltid tillgänglig; otillgänglig eller okänd betyder inte tillgänglig.",
-              "hybrid_source_capacity_kw": "Ej satt betyder att källan täcker allt behov.",
-              "hybrid_source_hold_temp": "Temperaturen källan håller sin del av kretsen vid. Ej satt: den toppar bara framledningen upp till värmekurvan.",
+              "hybrid_source_capacity_kw": "0 betyder att källan täcker allt behov.",
+              "hybrid_source_hold_temp": "Temperaturen källan håller sin del av kretsen vid. 0: den toppar bara framledningen upp till värmekurvan.",
               "hybrid_source_design_spread": "Framledning minus retur vid dimensionerande punkt: cirka 5 K för golvvärme, 10 K för radiatorer.",
               "hybrid_source_owns_dhw": "På när källan, inte värmepumpen, värmer varmvattnet medan den är tillgänglig."
             }

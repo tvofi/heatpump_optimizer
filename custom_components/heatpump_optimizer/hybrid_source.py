@@ -168,8 +168,9 @@ def source_step(config: Mapping[str, Any] | None, flags: HybridFlags, reading: A
     """The source as the kernel takes it; ``None`` unless :func:`offered` and available on ``reading``."""
     if not offered(config) or _reason(config, flags, cooling, reading) is not None:
         return None
-    capacity, hold = _finite(config.get(CONF_HYBRID_SOURCE_CAPACITY_KW)), config.get(CONF_HYBRID_SOURCE_HOLD_TEMP)
-    return SourceStep(capacity if capacity is not None and capacity > 0.0 else math.inf, _finite(hold),
+    capacity, hold = (_finite(config.get(key, 0.0)) or 0.0 for key in (CONF_HYBRID_SOURCE_CAPACITY_KW,
+                                                                      CONF_HYBRID_SOURCE_HOLD_TEMP))
+    return SourceStep(capacity if capacity > 0.0 else math.inf, hold if hold > 0.0 else None,
                       float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K)))
 
 

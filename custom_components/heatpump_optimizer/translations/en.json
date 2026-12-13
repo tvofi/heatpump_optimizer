@@ -1017,8 +1017,8 @@
               "hybrid_source_cost": "Its cost per kWh of heat",
               "hybrid_source_cost_entity": "Cost entity (optional)",
               "hybrid_source_availability_entity": "Season switch (optional)",
-              "hybrid_source_capacity_kw": "Its most heat output (optional)",
-              "hybrid_source_hold_temp": "Temperature it holds its section at (optional)",
+              "hybrid_source_capacity_kw": "Its most heat output",
+              "hybrid_source_hold_temp": "Temperature it holds its section at",
               "hybrid_source_design_spread": "Emitters' design flow-to-return spread",
               "hybrid_source_owns_dhw": "It makes the hot water"
             },
@@ -1027,8 +1027,8 @@
               "hybrid_source_cost": "Fuel price per kWh of heat delivered, the source's efficiency included. Used while no cost entity is set or it has not updated recently.",
               "hybrid_source_cost_entity": "A sensor or number holding the cost per kWh of heat; while it is fresh it wins over the number above.",
               "hybrid_source_availability_entity": "On means the source is enabled for the season, not that the burner is firing. Not set means always available; unavailable or unknown means not available.",
-              "hybrid_source_capacity_kw": "Not set means the source covers any demand.",
-              "hybrid_source_hold_temp": "The temperature the source keeps its part of the circuit at. Not set: it only tops the flow up to the heating curve.",
+              "hybrid_source_capacity_kw": "0 means the source covers any demand.",
+              "hybrid_source_hold_temp": "The temperature the source keeps its part of the circuit at. 0: the source only tops the flow up to the heating curve.",
               "hybrid_source_design_spread": "Flow minus return at the design point: about 5 K for floor heating, 10 K for radiators.",
               "hybrid_source_owns_dhw": "On when the source, not the heat pump, heats the hot water while it is available."
             }

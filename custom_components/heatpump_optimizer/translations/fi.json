@@ -1017,8 +1017,8 @@
               "hybrid_source_cost": "Sen hinta lämpö-kWh:lta",
               "hybrid_source_cost_entity": "Hintaentiteetti (valinnainen)",
               "hybrid_source_availability_entity": "Kausikytkin (valinnainen)",
-              "hybrid_source_capacity_kw": "Sen suurin lämpöteho (valinnainen)",
-              "hybrid_source_hold_temp": "Lämpötila, jossa se pitää osuutensa (valinnainen)",
+              "hybrid_source_capacity_kw": "Sen suurin lämpöteho",
+              "hybrid_source_hold_temp": "Lämpötila, jossa se pitää osuutensa",
               "hybrid_source_design_spread": "Lämmityspiirin mitoituslämpötilaero meno–paluu",
               "hybrid_source_owns_dhw": "Se lämmittää käyttöveden"
             },
@@ -1027,8 +1027,8 @@
               "hybrid_source_cost": "Polttoaineen hinta toimitettua lämpö-kWh:ta kohti, lähteen hyötysuhde mukaan lukien. Käytetään, kun hintaentiteettiä ei ole valittu tai se ei ole päivittynyt äskettäin.",
               "hybrid_source_cost_entity": "Anturi tai luku, jossa on hinta lämpö-kWh:lta; tuoreena se ohittaa yllä olevan luvun.",
               "hybrid_source_availability_entity": "Päällä tarkoittaa, että lähde on käytössä tällä kaudella, ei että poltin palaa. Valitsematta tarkoittaa aina käytettävissä; ei saatavilla tai tuntematon tarkoittaa ei käytettävissä.",
-              "hybrid_source_capacity_kw": "Asettamatta tarkoittaa, että lähde kattaa koko tarpeen.",
-              "hybrid_source_hold_temp": "Lämpötila, jossa lähde pitää oman osansa piiristä. Asettamatta: se vain nostaa menoveden lämpökäyrään.",
+              "hybrid_source_capacity_kw": "0 tarkoittaa, että lähde kattaa koko tarpeen.",
+              "hybrid_source_hold_temp": "Lämpötila, jossa lähde pitää oman osansa piiristä. 0: se vain nostaa menoveden lämpökäyrään.",
               "hybrid_source_design_spread": "Meno miinus paluu mitoituspisteessä: noin 5 K lattialämmitykselle, 10 K pattereille.",
               "hybrid_source_owns_dhw": "Päällä, kun lähde eikä lämpöpumppu lämmittää käyttöveden lähteen ollessa käytettävissä."
             }

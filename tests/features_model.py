@@ -3328,4 +3328,34 @@ R.check(
     f"got={_hb_iv}",
 )
 
+
+# Carries 0(3) and 1 row 12 (from #4147): the generic source reads as no wood.
+from heatpump_optimizer.wood_fuel import wood_furnace_on as _hb_wood_on  # noqa: E402
+
+_HB_WOOD = {**_HB_V, _hb_c.CONF_WOOD_FURNACE_ENABLED: True, _hb_c.CONF_EXTERNAL_HEAT_ENABLED: True,
+            _hb_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top"}
+
+
+def _hb_wood_sites(**cfg):
+    c = _hy_coord_of(**cfg)
+    p = c._thermal_params
+    return (_hb_wood_on(c._config), c._external_heat_config().enabled, p.two_tank_modelled, p.topology_layout)
+
+
+_hb_ws = {
+    "hybrid": _hb_wood_sites(**_HB_ON),
+    "hybrid, two zones": _hb_wood_sites(**_HB_ON, **{_hb_c.CONF_TWO_ZONE_MODE: "on"}),
+    "wood": _hb_wood_sites(**_HB_WOOD),
+    "wood, hybrid keys stored": _hb_wood_sites(**_HB_WOOD, **{k: v for k, v in _HB_ON.items() if k.startswith("hybrid")}),
+}
+R.check(
+    "the hybrid source is no wood (carries 0(3), 1 row 12 of #4147): wood_furnace_on stays false, the "
+    "external-heat detector stays off and no wood tank is modelled; null on a wood install: the same "
+    "four sites read alike with the hybrid keys stored beside it",
+    _hb_ws["hybrid"] == (False, False, False, "single_tank_valve")
+    and _hb_ws["hybrid, two zones"] == (False, False, False, "single_tank_valve")
+    and _hb_ws["wood"] == _hb_ws["wood, hybrid keys stored"] and _hb_ws["wood"][:2] == (True, True),
+    f"{_hb_ws}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

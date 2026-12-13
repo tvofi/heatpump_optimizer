@@ -1180,8 +1180,8 @@ first is on and saved.
 | Its cost per kWh of heat | none | 0–10 per kWh, in your price currency | The fuel price per kWh of heat delivered, the source's efficiency included: oil at 15 per litre, about 10 kWh per litre and 90 % efficiency is 15 / (10 × 0.9) ≈ 1.67 per kWh. With neither this nor a fresh cost entity, the source is not planned. |
 | Cost entity (optional) | none | a `sensor` or `input_number` | Wins over the number above while it has updated within the last 26 hours; after that the number prices the source. |
 | Season switch (optional) | none | a `binary_sensor`, `switch` or `input_boolean` | On means the source is enabled for the season, not that the burner is firing; how long it has held its state does not matter. Not set means always available. Off, unavailable or unknown means not available, and the plan is the heat pump's alone. |
-| Its most heat output (optional) | none | 0.5–100 kW | Not set: the source covers any demand. |
-| Temperature it holds its section at (optional) | none | 25–90 °C | Not set: the source only tops the flow up to the heating curve. Set it when the source keeps its part of the circuit at a fixed temperature; the pump's share then falls at the same tank temperature. A source that heats the whole tank leaves the pump nothing to plan. |
+| Its most heat output | 0 kW | 0–100 kW, 0.5 steps | 0 means the source covers any demand. |
+| Temperature it holds its section at | 0 °C | 0–90 °C | 0: the source only tops the flow up to the heating curve. Set it when the source keeps its part of the circuit at a fixed temperature; the pump's share then falls at the same tank temperature. A source that heats the whole tank leaves the pump nothing to plan. |
 | Emitters' design flow-to-return spread | 5 K | 2–30 K | Flow minus return at the design point: about 5 K for floor heating, 10 K for radiators. It sets how much of the emitters' heat the tank can supply before the source lifts the rest. |
 | It makes the hot water | off | on/off | On when the source, not the heat pump, heats the hot water while it is available. |
 
