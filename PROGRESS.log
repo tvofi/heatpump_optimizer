@@ -1,3 +1,4 @@
 1797147100 INIT r11-outside-hybrid-source-p3b-mergemain2
 1797147110 HB alive
 1797147274 CKPT merged origin/main 2c6ade6f, coordinator.py resolved snapshot 0f3ea8b174b6
+1797147679 CKPT harnesses, P3B tests, golden drift, pin, probes done; gate running snapshot d81ea654cdc6
