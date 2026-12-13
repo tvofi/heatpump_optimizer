@@ -32,3 +32,4 @@
 1797150033 HB alive
 1797150344 DONE returned merge 163be342 pending-ci gate on probe/rev-4254-f83df4f6
 1797174131 HB alive
+1797174473 CKPT mutants on _dhw_shortfall_k killed; equivalence fuzz 1e6 ok snapshot 190e91072cb8
