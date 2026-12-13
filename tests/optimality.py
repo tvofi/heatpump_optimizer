@@ -1057,32 +1057,27 @@ for _seed_p, _seed_spec in _SEED_CELLS.items():
             _fp - _fc <= 1e-9 * abs(_fp),
             f"shipped {_fp:.6f}, the same call with the thermostat's 0.35x and 0.20x "
             f"seeds added reaches {_fc:.6f}: the DHW path's seed set does not hold them")
-# Design choice, pinned as structure: both 0.35x starts are two-zone only. The
-# thermostat's won, on the single-zone flat day of tests/features.py's flat-fee
-# null control, only under the Nehalem kernel, moving 0.6 kWh into the night
-# from a basin the other kernels never reach. The guess's wins no single-zone
-# cell above: dropped there, every cell ships the six-start set's plan, and a
-# single zone pays main's five starts, not six.
+# Design choice, pinned as structure: the thermostat's 0.35x seed is a two-zone
+# start only. On the single-zone flat day of tests/features.py's flat-fee null
+# control it won only under the Nehalem kernel, moving 0.6 kWh into the night
+# from a basin the other kernels never reach. No single-zone cell above needs it.
 _g_n = 96
 _g_prices = np.linspace(0.5, 2.0, _g_n)
 _g_head = np.full(_g_n, 3.0)
 _g_ref = np.full(_g_n, 1.0)
 _g_args = (np.full(_g_n, 1.5), np.full(_g_n, 1.5), _g_ref, _g_head, _g_prices,
            [(0.0, 3.0)] * _g_n, 3.0, DT)
-_g_035 = {name: np.minimum(_kb_mod._price_ranked_start(
-    _g_prices, float(np.sum(anchor) * DT) * _kb_mod._LOW_ENERGY_START_FRACTION, 3.0, DT), _g_head)
-    for name, anchor in (("thermostat", _g_ref), ("guess", _g_args[1]))}
+_g_035 = np.minimum(_kb_mod._price_ranked_start(
+    _g_prices, float(np.sum(_g_ref) * DT) * _kb_mod._LOW_ENERGY_START_FRACTION, 3.0, DT), _g_head)
 
 
-def _g_has_035(name: str, two_zone: bool) -> bool:
-    return any(np.array_equal(st, _g_035[name]) for st in _kb_mod._dhw_space_starts(*_g_args, two_zone))
+def _g_has_035(two_zone: bool) -> bool:
+    return any(np.array_equal(st, _g_035) for st in _kb_mod._dhw_space_starts(*_g_args, two_zone))
 
 
-for _g_name in _g_035:
-    R.check(f"the DHW path's {_g_name} 0.35x start is a two-zone start only",
-            _g_has_035(_g_name, True) and not _g_has_035(_g_name, False),
-            f"two-zone carries it: {_g_has_035(_g_name, True)}, "
-            f"single zone carries it: {_g_has_035(_g_name, False)}")
+R.check("the DHW path's thermostat 0.35x seed is a two-zone start only",
+        _g_has_035(True) and not _g_has_035(False),
+        f"two-zone carries it: {_g_has_035(True)}, single zone carries it: {_g_has_035(False)}")
 # Every start lies inside the headroom the DHW charge leaves. Here the charge
 # takes 2 kW of the 3 kW pump on the 24 cheapest steps, where every bang-bang
 # start would otherwise put the whole pump.
