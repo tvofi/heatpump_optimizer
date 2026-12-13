@@ -24,3 +24,4 @@
 1797148204 INIT r11-rev-4254
 1797148221 HB alive
 1797148229 CKPT setup done, role pack read snapshot d4b5d7079b4c
+1797148494 CKPT budget measured; polling classify snapshot 8da4bac0e572
