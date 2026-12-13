@@ -406,14 +406,14 @@ def observed_duty(duty: str | None, since: datetime | None, dhw_enabled: bool) -
     return (duty, since) if dhw_enabled and duty is not None else None
 
 
-def own_charge(duty: str | None, dhw_enabled: bool) -> bool:
-    """Whether the pump runs a hot-water charge of its own on an install that plans none.
+def own_charge(reader: Any, dhw_enabled: bool) -> bool:
+    """Whether the pump runs a hot-water charge of its own on an install that plans none (#4243).
 
-    ``dhw_enabled`` False and the actual-duty role (:func:`read_duty`) reading
-    ``dhw``: a mode or a hot-water set-point the plan's heating writes would
-    end a charge the integration never asked for (#4243).
+    ``dhw_enabled`` False, and only then the actual-duty role read
+    (:func:`read_duty`) through ``reader``: ``dhw``, a charge the integration
+    never asked for.
     """
-    return not dhw_enabled and duty == "dhw"
+    return dhw_enabled is False and read_duty(reader)[0] == "dhw"
 
 
 def read_duty(reader: Any) -> tuple[str | None, datetime | None]:

@@ -2062,9 +2062,10 @@ R.check(
 
 R.section("R11-OUTSIDE-DHW-EVIDENCE-P3 (#4243, outside report): the duty role beyond the step ledger")
 # Carry fdea0996: an install planning no hot water (dhw_enabled False) whose pump
-# charges hot water itself. Its heating step writes neither the Heating mode nor
-# the hot-water gate while the actual-duty role reads that charge; every other
-# row writes what it wrote at the merge base.
+# charges hot water itself. While the actual-duty role reads that charge its
+# heating step writes the row a held disinfection writes (Heating + DHW where
+# offered, the configured hot-water set-point), never Heating or the hot-water
+# gate; every other row writes what it wrote at the merge base.
 from types import SimpleNamespace  # noqa: E402
 from homeassistant.util import dt as _ep_dt  # noqa: E402
 from harness import FakeEntry as _EpEntry  # noqa: E402
@@ -2079,16 +2080,17 @@ _ML_H, _ML_D, _ML_HD = pump_mode.MODE_HEAT, pump_mode.MODE_DHW, pump_mode.MODE_H
 class _EpCoord:
     """The arbiter's coordinator surface ``desired`` reads: a hass, an entry, the pass's inputs."""
 
-    def __init__(self, hass, config, params):
+    def __init__(self, hass, config, params, disinfecting=False):
         self.hass, self.entry = hass, _EpEntry(entry_id=f"ep{id(self)}")
         self.inp = _ep_pa.ArbiterInputs(
             hass=hass, config=config, mode="auto", plan=None, plan_stale=False, entry_released=False,
             state=SimpleNamespace(outdoor_temperature=2.0, room_temperature=20.0, dhw_temperature=45.0),
             thermal=SimpleNamespace(params=params), params=params, action={"heat_pump_on": True},
-            measured_power_kw=None, disinfecting=False, defrosting=None)
+            measured_power_kw=None, disinfecting=disinfecting, defrosting=None)
 
 
-def _ep_row(duty_state, dhw_enabled, options=_EP_OPTS, config_key=True, served="space", frost=False):
+def _ep_row(duty_state, dhw_enabled, options=_EP_OPTS, config_key=True, served="space", frost=False,
+            disinfecting=False):
     """``desired``'s (mode, hot-water set-point) for a ``served`` pass, the role reading ``duty_state``."""
     now = _ep_dt.utcnow()
     params = SimpleNamespace(dhw_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
@@ -2100,40 +2102,36 @@ def _ep_row(duty_state, dhw_enabled, options=_EP_OPTS, config_key=True, served="
                      "sensor.op": FakeState(duty_state, last_updated=now - timedelta(minutes=2), last_reported=now)})
     config = {"pump_duty_mode": "control", "heat_pump_mode_entity": "select.pump_mode",
               "dhw_setpoint_entity": "number.dhw", **({"heat_pump_duty_entity": "sensor.op"} if config_key else {})}
-    coord = _EpCoord(hass, config, params)
+    coord = _EpCoord(hass, config, params, disinfecting)
     cmd = _ep_pa.desired(coord, coord.inp, served, now, frost=frost)
     return cmd.mode, cmd.dhw_setpoint
 
-_EP_HD_ONLY = ("Heating + DHW",)
-_ep_rows = {
-    "own charge, Heating offered": _ep_row("hot_water", False),
-    "own charge, Heating + DHW only": _ep_row("hot_water", False, _EP_HD_ONLY),
-    "null: hot water planned": _ep_row("hot_water", True),
-    "null: hot water planned, Heating + DHW only": _ep_row("hot_water", True, _EP_HD_ONLY),
-    "null: role reads heating": _ep_row("heating", False),
-    "null: role reads idle": _ep_row("no_request", False),
-    "null: role reads defrost": _ep_row("defrost", False),
-    "null: role unmapped": _ep_row("hot_water", False, config_key=False),
-    "null: params silent": _ep_row("hot_water", None),
-    "null: frost hold": _ep_row("hot_water", False, frost=True),
-    "null: a hot-water pass": _ep_row("hot_water", False, served="dhw"),
+_EP_HD_ONLY, _EP_NO_HD = ("Heating + DHW",), ("Heating", "DHW")
+_ep_sel = {"all three": _EP_OPTS, "Heating + DHW only": _EP_HD_ONLY, "no Heating + DHW": _EP_NO_HD}
+_ep_own = {k: _ep_row("hot_water", False, o) for k, o in _ep_sel.items()}
+_ep_dis = {k: _ep_row("heating", False, o, disinfecting=True) for k, o in _ep_sel.items()}
+_ep_base = {k: _ep_row("heating", False, o) for k, o in _ep_sel.items()}
+_ep_null = {
+    "hot water planned": _ep_row("hot_water", True), "role reads idle": _ep_row("no_request", False),
+    "role reads defrost": _ep_row("defrost", False), "role unmapped": _ep_row("hot_water", False, config_key=False),
+    "params silent": _ep_row("hot_water", None),
 }
-_ep_base = _ep_row("heating", False)
-_ep_base_hd = _ep_row("heating", False, _EP_HD_ONLY)
+_ep_frost = (_ep_row("hot_water", False, frost=True), _ep_row("heating", False, frost=True, disinfecting=True))
+_ep_dhw = (_ep_row("hot_water", False, served="dhw"), _ep_row("heating", False, served="dhw"))
 R.check(
-    "carry fdea0996 (#4243): with dhw_enabled False and the role reading hot water, the heating pass writes no "
-    "mode and no hot-water gate, on a select offering Heating and on one offering only Heating + DHW (which "
-    "lowers the gate); null controls (hot water planned, the role reading heating, idle or defrost, the role "
-    "unmapped, params that do not say, a frost hold, a hot-water pass) write what the role reading heating writes",
-    _ep_rows["own charge, Heating offered"] == (None, None)
-    and _ep_rows["own charge, Heating + DHW only"] == (None, None)
-    and _ep_base[0] == _ML_H and _ep_base_hd[0] == _ML_HD and _ep_base_hd[1] is not None
-    and all(v == _ep_base for k, v in _ep_rows.items()
-            if k.startswith("null") and "Heating + DHW only" not in k and "hot-water pass" not in k)
-    and _ep_rows["null: hot water planned, Heating + DHW only"] == _ep_base_hd
-    and _ep_rows["null: a hot-water pass"][0] == _ML_D,
-    f"{_ep_rows} base={_ep_base} base_hd={_ep_base_hd}",
+    "carry fdea0996 (#4243): with dhw_enabled False and the role reading hot water, the heating pass writes what "
+    "a held disinfection writes on each of 3 selects (Heating + DHW and the configured set-point; no mode where "
+    "Heating + DHW is not offered), never Heating or the lowered gate the base writes; a frost hold likewise; "
+    "null controls (hot water planned, the role reading idle or defrost, unmapped, params that do not say) "
+    "write the role-reading-heating row, and a hot-water pass is unchanged",
+    _ep_own == _ep_dis and _ep_own["all three"][0] == _ML_HD and _ep_own["no Heating + DHW"][0] is None
+    and _ep_base["all three"][0] == _ML_H and _ep_base["Heating + DHW only"][0] == _ML_HD
+    and _ep_base["Heating + DHW only"][1] != _ep_own["Heating + DHW only"][1]
+    and all(v == _ep_base["all three"] for v in _ep_null.values())
+    and _ep_frost[0] == _ep_frost[1] and _ep_dhw[0] == _ep_dhw[1] and _ep_dhw[0][0] == _ML_D,
+    f"own={_ep_own} dis={_ep_dis} base={_ep_base} null={_ep_null} frost={_ep_frost} dhw={_ep_dhw}",
 )
+
 # Carry 886c2ffb: the metered heat's duty dwell reads the actual-duty role first,
 # as duty_ledger.dhw_evidence does; unread, the mode select as before.
 _EP_T0 = datetime(2026, 1, 12, 2, 0, tzinfo=UTC)
@@ -2206,13 +2204,26 @@ R.check(
     f"{_ep_cycle('dhw')} {_ep_cycle(None)}",
 )
 
-_ep_pred = {(d, e): _ep_ps.own_charge(d, e) for d in ("dhw", "space", "idle", "defrost", None) for e in (False, True)}
+class _EpReader:
+    """A reader whose duty role reads ``duty``, counting the reads."""
+
+    def __init__(self, text):
+        self.reads, self.text = 0, text
+        self.hass = FakeHass({"sensor.op": FakeState(text)} if text else {})
+
+    def read_state(self, key, valid):
+        self.reads += 1
+        return SimpleNamespace(ok=self.text is not None and valid(self.text), text=self.text, entity_id="sensor.op")
+
+
+_ep_rd = {(t, e): _EpReader(t) for t in ("hot_water", "heating", "no_request", "defrost", None) for e in (False, True)}
+_ep_pred = {k: _ep_ps.own_charge(r, k[1]) for k, r in _ep_rd.items()}
 R.check(
-    "carry fdea0996: pump_signals.own_charge is the role reading dhw on an install planning no hot water, "
-    "and nothing else of the 10 (duty x dhw_enabled) cells",
-    [k for k, v in _ep_pred.items() if v] == [("dhw", False)],
+    "carry fdea0996: pump_signals.own_charge is the role reading dhw on an install planning no hot water, and "
+    "nothing else of the 10 (role reading x dhw_enabled) cells; an install planning hot water never reads the role",
+    [k for k, v in _ep_pred.items() if v] == [("hot_water", False)]
+    and all(r.reads == 0 for k, r in _ep_rd.items() if k[1]),
     str(_ep_pred),
 )
-
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
