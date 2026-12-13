@@ -1,37 +1,28 @@
-Fix review: blocked bc888b2a3e65d4aa75610d114d4d296cabcc09f8 harness: restart arm models a Home Assistant stop as an unload, which upstream never performs
+Fix review: merge 9d9e273325d76a9ec64985d20c5f7889f0d734a1
 
-bus-nonce: 9ba46fbccd3af050d6bdd31476d0ea54
+bus-nonce: ff64a89b5ec3d00528e1899a594618b1
+pending-ci: gate
 
-Round: first.
+Note: stale-title: the PR title still reads "A restart or reload no longer hands the pump select back"; the body asks the opener to retitle to the reload-only claim, which the head's tests, docs and docstrings already state. Carry: dismissed: paperwork the opener applies at merge (C5), no code owed
+Note: figure: the body's null-control line says the "#3529 (ssss|dddd): a Home Assistant restart unloads nothing" checks "pass at the base too". With production at the merge base they FAIL, because of their reload null-control conjunct (`_rb_tl[3] == ["pump_arbiter_row"]`; the base reload writes Heating + DHW). Their restart half holds at the base: no row written, the row unchanged. Carry: dismissed: wording of a figure, the measured restart behaviour matches the body
 
-## Block
-
-The PR claims a Home Assistant restart is fixed, but the checks that prove it run against a restart Home Assistant never produces.
-
-- **What upstream does.** In venv-ha's `homeassistant/config_entries.py` (2026.12.0), `ConfigEntries._async_shutdown` (lines 2458-2462, listening on `EVENT_HOMEASSISTANT_STOP`) only calls `entry.async_shutdown()`. That method (line 1098) only runs `async_cancel_retry_setup()`. A stop does not call `async_unload_entry`. Evidence: `ev/upstream_stop_does_not_unload.txt`.
-- **What the tests do.** `tests/features_actuation.py` `_rb_scn` defines its `restart` arm as "unload, then a new process". Every restart check depends on that injected unload: "ruling B: across a Home Assistant restart the persisted deferral keeps the plan's mode", the 8 `D12 cell ... & restart=restart` cells, the night-register restart check and the restart-remove check. At the base they fail only because of the injected unload.
-- **The real path, measured.** `ev/probe_true_restart.py` is my copy of `_rb_scn` plus one arm, `truerestart`: no unload, then a new hass, a new entry and a setup over the same store. It writes no row at the base production (`ec99a2d6cf`) and none at the head, for both ssss and dddd (`ev/probe_true_restart.out`). Measured that way, the PR's restart checks show nothing about a real restart, at either end.
-- **What follows.** The body's cause ("After a restart the select read Heating + DHW because of the unload's own hand-back") cannot explain a Heating + DHW reading after a real Home Assistant restart. Two readings are possible:
-  - The contributor's CSV restarts were Home Assistant restarts. Then the restart half of the defect has a cause this PR has not measured, and the title's "A restart ... no longer hands the pump select back" is unproven.
-  - They were integration reloads. Then the restart arm, the docs and the docstring are wrong.
-
-  The finder's harness (the CSV replay) has not landed (body `## Friction`), so the head does not settle which.
-- **Owed.** Two things:
-  - A restart arm that drives the upstream stop (no unload), with the base reading that shows whether the CSV's restart symptom reproduces. Where it does, the cause and a check that fails at the base. Where it does not, the restart claims are dropped from the title, `docs/configuration.md` ("or at the next start after Home Assistant stops"), and `off_restore.py`'s new "Unload grace" sentence ("A Home Assistant stop defers too: its timer dies with the process, and the next start's setup decides").
-  - The persisted deferral still has a real use: an unload whose 300 s timer is still pending when Home Assistant stops. A check or the body should name that case as the scope of the restart rule.
-
-## Findings
-
-- The "a Home Assistant stop included" premise appears on main before this PR, in `__init__.py`'s unload comment, `room_record.py:92` and `docs/heat-curve.md:217,290`, and upstream does not support it. Carry: dismissed: pre-existing on main and outside this diff; the re-cut owed above decides the one sentence this PR adds, and a seat with a live group on the unload seam takes the rest
+Round: second (a delta round over bc888b2a3e65d4aa75610d114d4d296cabcc09f8).
 
 ## Evidence
 
-- Head measured: `bc888b2a3e65d4aa75610d114d4d296cabcc09f8`, the PR's live head (REST `pulls/4265`). Merge base: `ec99a2d6cf`. `git merge-tree --write-tree origin/main <head>` exits 0: no conflict.
-- `PYTHONPATH=tests/hastub python3 tests/features_actuation.py` at the head prints `ALL 171 FEATURE CHECKS (ACTUATION SEAM) PASSED`. At the authored code head `f38caa0ba9` it prints `ALL 165 ...`, which is the body's figure; main's merge adds the other 6. Log: `ev/features_actuation_head.log`.
-- Base null: the head's tests run with production restored to `ec99a2d6cf` print `FAIL #3529 (ssss)`, then `FAIL #3529 (dddd)`, then `AttributeError: ... 'UNLOAD_GRACE_S'`, as the body says (`ev/features_actuation_baseprod.log`).
-- Mutation (step 1): `register_release(ROW, _release_row)` without `keeps=` turns 14 checks red, including both #3529 rows (`ev/mutant_row_without_keeps.log`). The reload fix is not vacuous.
-- `vacuous_probe.py --head HEAD --base ec99a2d6cf --body <PR body>` prints `VACUOUS-PROBE: PASS -- 3 changed production file(s); rule A 0, B 0, C 0`.
-- Step 5: `VERSION`, `manifest.json`, `RELEASE_NOTES.md` and both claim files are untouched in the three-dot diff.
-- Reload path: judged sound. Removal runs `async_expire` before `async_forget`. Disable is final through `disabled_by`, which upstream sets before the reload (`async_set_disabled_by`). The double unload pass arms one timer. A setup that fails before `runtime_data` is set leaves the timer to hand back through `LetGo`.
-- CI: `merge_train.py classify <head> --pr 4265` printed `WAIT ... pending: gate red: none` on every poll, 23:21 to 23:24 UTC (`ev/classify.log`). The packet's earlier `gate` failure reads as superseded. CI did not settle my verdict, which is a block.
-- Comms: `seat_comms.sh` init, heartbeat and ckpt ran, and no command arrived.
+- Scope: delta. `review_carry.py bc888b2a3e 9d9e273325` prints `FRESH-REVIEW`. The PR's own delta is `c5622fd5f3` and `b9cc2874c4` over `1d2418c78b` (`ev/own_delta.diff`). The two later merges of origin/main, `029ce17ef9` and `9d9e273325`, have an empty `git show --remerge-diff`: git resolved both, with no hand resolution (`ev/remerge.txt`). In production the delta changes only `off_restore.py` docstrings, so the review is not widened.
+- Previous block, owed item 1 (a restart arm that drives upstream's stop, with its base reading): resolved. Upstream venv-ha `config_entries.py:1098-1107` and `:2458-2462` match the stub's new `ConfigEntry.async_shutdown` / `async_cancel_retry_setup` bodies. `tests/harness.py` `ha_stop` calls them, and `_rb_scn`'s `restart` arm no longer unloads. The new contract "a Home Assistant stop only cancels the entry's setup retry: no unload, runtime_data kept" is `ok` on both providers: `ALL 91 contracts PASSED` (stub) and `ALL 71 contracts PASSED` (venv-ha) (`ev/ha_contract_stub.log`, `ev/ha_contract_venvha.log`). For the base reading I ran the head's tests with production from the merge base `0670a3b6a6`, tolerating the two names the base lacks (`ev/baseprod_test_patch.diff`). The `restart` arm writes no row at the base: in all 8 `D12 cell ... restart=restart` cells it is `ok`, and the #3529 restart rows' restart half shows `restart (('Heating', '50'), [], ('Heating', '50'), ...)` (`ev/features_actuation_baseprod.log`). The restart symptom does not reproduce, so the restart claims leave `docs/configuration.md` and `off_restore.py`'s docstrings, as the verdict asked.
+- Previous block, owed item 2 (the persisted deferral's real use named): resolved. The `unload-stop` arm runs an unload, then `ha_stop` inside the window, then the new process. With base production, ruling B's persisted-deferral check, the removal-after-stop check and the `unload-stop` D12 cells with a mode entity present all FAIL. At the head they pass.
+- The previous verdict's one Finding (the pre-existing "a Home Assistant stop included" sentences on main) stays dismissed. The delta does not touch them, and no added sentence contradicts them.
+- Head: `PYTHONPATH=tests/hastub python3 tests/features_actuation.py` prints `ALL 194 FEATURE CHECKS (ACTUATION SEAM) PASSED`, which matches the body (`ev/features_actuation_head.log`).
+- Mutation (step 1), the repair's own lines, each killed:
+  - harness `restart` arm unloading again (`kind not in ("none", "loss")`): `2 of 194 FEATURE CHECKS (ACTUATION SEAM) FAILED`, the two "#3529 ... a Home Assistant restart unloads nothing" rows (`ev/mutant_restart_arm_unloads.log`).
+  - `off_restore.py` `if held.deferred:` -> `if False:` (both sites): `3 of 194 ... FAILED`. These are the in-window null control, ruling B's unload-stop check and the unload-stop night-register check, so the unload-stop arm reads the store (`ev/mutant_deferred_never_saved.log`).
+  - stub `async_shutdown` also deleting `runtime_data`: `1 of 91 contracts FAILED`, the new stop contract (`ev/mutant_stub_stop_drops_runtime.log`).
+- The round note's vacuous probe at the head, against merge base `0670a3b6a6`, prints `VACUOUS-PROBE: PASS -- 3 changed production file(s); rule A 0, B 0, C 0 (4 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.log`).
+- D12 (step 6): the restart axis now carries `reload|restart|unload-stop|loss` over the three mode/DHW/duty-entity pairs. That is 32 cells, all `ok` at the head. The new value is enumerated and checked, and no reachable row is missing.
+- Step 5: `VERSION`, `manifest.json`, `RELEASE_NOTES.md` and both claim files are untouched in the three-dot diff against `0670a3b6a6`. The three-dot diff changes no `*_budgets.json` and no `tests/closures.json`.
+- Step 13: `git merge-tree --write-tree origin/main 9d9e273325` exits 0, so there is no conflict.
+- `tests/features_actuation.py` runs on the stub provider only (`.github/actions/nightly-ha` runs `tests/nightly_ha.py`, `ha_floor.py` and `typing_ruler.py`). `FakeEntry` borrows upstream's `async_cancel_retry_setup`, which under venv-ha would read `_async_cancel_retry_setup`, but no lane runs it there.
+- CI: `merge_train.py classify 9d9e273325 --pr 4265` polled every ~60 s from 04:23 to 04:54 UTC printed `WAIT 9d9e273325d76a9ec64985d20c5f7889f0d734a1 pending: gate red: none` (rc 3) each time (`ev/classify.log`). Still running at return: `tests / arch-instrument`, `tests / closures`, `tests / coverage`, `tests / mutation`. An earlier `gate` run (id 150928790118) failed at 04:21Z; classify reads it as superseded (`red: none`). Hence `pending-ci: gate`.
+- Comms: `seat_comms.sh` init, heartbeat and ckpt ran. No command arrived.
