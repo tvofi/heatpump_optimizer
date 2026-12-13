@@ -80,7 +80,10 @@ from homeassistant.util import dt as dt_util
 from . import heat_curve
 from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_hold, fault_log, flow_anchor, frost_hold
 from . import pump_arbiter, replay_doc, room_record
-from .const import CONF_COP_SCALE, CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID
+from .const import (
+    CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_RETURN_ENTITY, CONF_COP_SCALE, CONF_HOLIDAY_CALENDAR_ENTITY,
+    CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
+)
 from .drift import stored_age_seconds
 from .inputs import OUTRANKS_STALE, describe_problem, health_summary
 from .thermal_model import probe_install
@@ -94,14 +97,23 @@ from .payload import LearningView
 
 _LOGGER = logging.getLogger(__name__)
 
+#: The options holding the household's away entities. The presence picker admits
+#: a binary_sensor, which away.py reads by a presence device class or as a generic
+#: away toggle, and either can follow one person; PRIVATE_ENTITY_ID keys on the
+#: domain and keeps every other binary_sensor, so these go by key, and the keyed
+#: passes then remove each value wherever else it appears.
+AWAY_ENTITY_KEYS = frozenset({
+    CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_RETURN_ENTITY, CONF_HOLIDAY_CALENDAR_ENTITY})
+
 #: Keys whose values never leave the instance, at any depth: the Tibber
 #: credential, the location (``LOCATION_KEYS``), and the entry name, which is
 #: free text the user typed and
 #: which nothing outside the config flow's entry title reads. Redacting
 #: ``name`` at any depth is deliberate even though it is a common key --
 #: blanking an internal label a future summary adds is a far cheaper failure
-#: than publishing a household name, and a privacy control fails safe.
-TO_REDACT = {CONF_TIBBER_TOKEN, CONF_NAME, *LOCATION_KEYS}
+#: than publishing a household name, and a privacy control fails safe. The away
+#: options' entities go by key whatever their domain (``AWAY_ENTITY_KEYS``).
+TO_REDACT = {CONF_TIBBER_TOKEN, CONF_NAME, *LOCATION_KEYS, *AWAY_ENTITY_KEYS}
 
 #: The input watchdog's published keys (the coordinator's input health view).
 INPUT_KEYS = (

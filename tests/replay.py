@@ -1444,7 +1444,7 @@ def sanitiser_checks(paths: list[Path]) -> list[tuple[str, bool, str]]:
     res.append(("control:sanitise_clears",
                 not export.violations(export.sanitise(raw, conf, dropped), conf),
                 f"dropped {len(dropped)} value(s)"))
-    return res + leak_probes() + tibber_price_checks() + recorder_checks() + mask_checks() + leak_copy_checks() + cut_day_checks()
+    return res + leak_probes() + tibber_price_checks() + away_toggle_checks() + recorder_checks() + mask_checks() + leak_copy_checks() + cut_day_checks()
 
 
 #: The review of #1508's leak probe (the first eleven): shapes of private data a recorder
@@ -1678,6 +1678,39 @@ def tibber_price_checks() -> list[tuple[str, bool, str]]:
                 all(t.startswith("the Tibber price source") and a not in t and b not in t
                     for t in said), " | ".join(said)))
     return res
+
+
+def away_toggle_checks() -> list[tuple[str, bool, str]]:
+    """A binary_sensor chosen as the away toggle leaves the export only by its role
+    (``mask_ids``): its id, which can follow one person, appears nowhere in the
+    document, while its readings are carried under ``binary_sensor.away_presence``."""
+    import export
+    import synthesize
+
+    toggle = "binary_sensor.annas_phone_home"
+    series, data = synthesize._series, synthesize.ENTRY_DATA
+    synthesize.ENTRY_DATA = {**data, "away_presence_entity": toggle}
+
+    def patched(series=series):
+        out = series()
+        out[toggle] = [(synthesize.DAY + timedelta(hours=h), "on" if h % 2 else "off", {})
+                       for h in range(-1, 24)]
+        return out
+
+    synthesize._series = patched
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            db = synthesize.write_install(Path(tmp))
+            with contextlib.redirect_stderr(io.StringIO()):
+                payload = export.build_export(
+                    Path(tmp), db, 1, (synthesize.DAY + timedelta(days=1)).date().isoformat(),
+                    None, [], None)
+        text = json.dumps(payload)
+        return [("away_toggle:export_carries_role_not_id",
+                 "annas_phone" not in text and "binary_sensor.away_presence" in text,
+                 f"id present={'annas_phone' in text}")]
+    finally:
+        synthesize._series, synthesize.ENTRY_DATA = series, data
 
 
 # --- the recorder a ``recorder: db_url`` names, and the masked document --------

@@ -1095,6 +1095,24 @@ R.check(
     and _check_download(street_replay) == [],
     str(street["debug"]["manifest"].get("replay")),
 )
+# The away option's entity, whatever its domain, leaves no copy of its id: the
+# presence picker admits a binary_sensor, which away.py reads either by a
+# presence/occupancy device class or as a generic away toggle, and either can
+# follow one person, while PRIVATE_ENTITY_ID keys on the domain and keeps every
+# other binary_sensor. A binary_sensor under another option (the wood furnace's
+# heat input) is the over-redaction control: it still reaches the download.
+_AWAY_TOGGLE, _WOOD_ON = "binary_sensor.annas_phone_home", "binary_sensor.wood_burner_on"
+_away_kw = {"plant_entry": {"away_presence_entity": _AWAY_TOGGLE,
+                            "external_heat_entity": _WOOD_ON}}
+_away_dl = asyncio.run(_replay_download(**_away_kw))
+_away_blob = json.dumps(_away_dl, default=str)
+R.check(
+    "a binary_sensor chosen as the away toggle leaves the download redacted wherever it sat, "
+    "while another option's binary_sensor survives",
+    _AWAY_TOGGLE not in _away_blob and _WOOD_ON in _away_blob
+    and _away_dl["config"]["away_presence_entity"] == diagnostics_mod.REDACTED,
+    f"download={_AWAY_TOGGLE in _away_blob} control={_WOOD_ON in _away_blob}",
+)
 no_price = asyncio.run(_replay_download(price_source="tibber"))
 R.check(
     "with the Tibber source and no price sensor the replay half is refused as the export "

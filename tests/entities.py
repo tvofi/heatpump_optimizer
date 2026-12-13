@@ -28568,8 +28568,10 @@ R.check(
 # The rule is keyed on the domain, so a picker that admits a domain it does
 # not cover publishes that id. The domains are the ones whose entity follows one person
 # (``away.interpret_presence`` reads person and device_tracker alike) or is a
-# calendar; a binary_sensor the same picker admits is a room's occupancy
-# sensor, kept. The census refuses when it no longer finds a picker for each
+# calendar. A binary_sensor the same picker admits, read by a presence device
+# class or as a generic away toggle, can follow one person too, but the domain
+# rule would drop every binary_sensor id and trace column; the away options are
+# redacted by key instead (``diagnostics.AWAY_ENTITY_KEYS``). The census refuses when it no longer finds a picker for each
 # domain, so a reader that stopped seeing the selectors cannot pass it empty.
 _HH_DOMAINS = ("person", "device_tracker", "calendar")
 _hh_pickers = [
@@ -28582,11 +28584,13 @@ _hh_pickers = [
 ]
 _hh_uncovered = [(key, domain) for key, domain in _hh_pickers
                  if not const.PRIVATE_ENTITY_ID.fullmatch(f"{domain}.someone")]
+_hh_unkeyed = sorted({key for key, _ in _hh_pickers} - _diag_mod.AWAY_ENTITY_KEYS)
 R.check(
     "every option picker admitting a person, device tracker or calendar is covered by "
-    "PRIVATE_ENTITY_ID",
-    {domain for _, domain in _hh_pickers} == set(_HH_DOMAINS) and not _hh_uncovered,
-    f"pickers {_hh_pickers}; uncovered {_hh_uncovered}",
+    "PRIVATE_ENTITY_ID, and its key is redacted whatever entity it holds",
+    {domain for _, domain in _hh_pickers} == set(_HH_DOMAINS) and not _hh_uncovered
+    and not _hh_unkeyed,
+    f"pickers {_hh_pickers}; uncovered {_hh_uncovered}; unkeyed {_hh_unkeyed}",
 )
 R.check(
     "UX-7: the over-redaction control -- an ordinary sensor id survives beside them",
