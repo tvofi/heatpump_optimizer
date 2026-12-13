@@ -28,7 +28,7 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(_ROOT, "tests"))
 sys.path.insert(0, os.path.join(_ROOT, "custom_components"))
 
-from homeassistant.config_entries import ConfigEntryState
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 
 UTC = timezone.utc
@@ -569,11 +569,17 @@ class FakeEntry:
         # handlers act only on LOADED entries, so a test that calls one must
         # have gone through that path rather than ``async_setup_entry`` alone.
         self.state = ConfigEntryState.NOT_LOADED
+        # Upstream's ``disabled_by``: None on an enabled entry.
+        self.disabled_by = None
         self._on_unload = []
         # The names of the background tasks handed to the entry, in order.
         self.background_tasks: list[str] = []
         # Reauth flows the entry was asked to start (D10-s1-03).
         self.reauth_starts = 0
+
+    # Home Assistant's stop calls these, the stub's (upstream's) bodies: no unload.
+    async_shutdown = ConfigEntry.async_shutdown
+    async_cancel_retry_setup = ConfigEntry.async_cancel_retry_setup
 
     def add_update_listener(self, listener):
         return lambda: None
@@ -687,6 +693,18 @@ async def ha_unload_entry(integration, hass, entry) -> bool:
             delattr(entry, "runtime_data")
         entry.state = ConfigEntryState.NOT_LOADED
     return ok
+
+
+def ha_stop(hass) -> None:
+    """Stop Home Assistant the way its entry manager sees it (2026.12.0).
+
+    ``ConfigEntries._async_shutdown``, listening on ``EVENT_HOMEASSISTANT_STOP``,
+    calls each entry's ``async_shutdown``, which only cancels a setup retry:
+    ``async_unload_entry`` never runs, and the process ends with each entry's
+    stores as they were. ``tests/ha_contract.py`` pins the upstream half.
+    """
+    for entry in hass.config_entries.entries:
+        entry.async_shutdown()
 
 
 def minutes_ago(minutes: float, now: datetime | None = None) -> datetime:
