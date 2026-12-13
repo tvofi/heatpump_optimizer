@@ -28,7 +28,11 @@ The brief's carries, each built here:
 
 ## Head
 
-`1cb0f971b0476b0d9c70bcce5105cead71447c38`, branch `fix/r11-outside-hybrid-source-p3b` cut from origin/main `9352f485a7d5c7ee8696ae7fe5b5a55fdaf3ffa1` (the merge base; `git merge-tree --write-tree origin/main HEAD` rc 0), measured 2026-12-13T03:00Z to 2026-12-13T04:43Z (`date -u`).
+`b0f762b8ad4c6440d804cc7f3e521ed19371c237`, origin/main `cf026a6036ad478fb278d07a6069dfb5e679d285` (v10.4.4 and #4256) merged (`git merge --no-edit origin/main`, commit `bcacf50029`) into `1cb0f971b0476b0d9c70bcce5105cead71447c38`, which was cut from `9352f485a7d5c7ee8696ae7fe5b5a55fdaf3ffa1`; the new merge base is `cf026a6036`. Merged and measured 2026-12-13T05:50Z to 2026-12-13T07:22Z (`date -u`); figures below not marked as re-taken describe `1cb0f971`.
+
+Conflicts resolved: `strings.json` and the six translations keep both sides' config error keys (the five `hybrid_*` refusals, then #4256's `no_setting_found`), valid JSON; `tests/golden/claimed_drift.txt` is main's file with main's own #4244 `config_flow` claim replaced by this branch's, under `claims-for: 10.4.4`; `tests/golden/config_flow.json` re-recorded (`golden.py --record --only config_flow`), because #4244's find index now also lists the `hybrid_source_*` fields (plain 216 -> 217 options, seeded 241 -> 249, none removed); `tests/structure_budgets.json` is the ledger driver's sum and equals the measured rows.
+
+Repairs past the merge, each a red at the head the scoped gate or its prelude read: `hybrid_source.replay` renamed `replay_kwh` (`6c947713e9`; `python3 tests/closure.py no-copies` read `COPY-CLAIMED` against `tests/boost_drift_replay.py` and `tests/debug_collect.py` already at `1cb0f971`, and passes at the head); the two hybrid read-only census slots in `tests/features.py` on one `dict.fromkeys` line (`228dabad3f`; `tests/entities.py`'s freeze read 106246 lines over the frozen 106244 already at `1cb0f971`; `ALL 3076 ENTITY CHECKS PASSED` at the head, with the #1526 census block `ALL 2 FEATURES BLOCK PASSED`); the hybrid pair added to `tests/config_flow_steps.py`'s `_PREDICATE_PAIRS` (`0b284aa208`; #4244's census read `unflipped 1 of 9` after the merge, `ALL 881 checks PASSED` with it, the failing run being its null control).
 
 ## Mutation proof
 
@@ -47,7 +51,9 @@ The failing test first: the head's `tests/features_model.py` against the merge b
 
 ## Null control
 
-Mode unconfigured (the D12 null): every solve fixture is byte-identical to the merge base (`GOLDEN_MODE=drift GOLDEN_REF=9352f485a7 python3 tests/golden.py`: `NO UNCLAIMED DRIFT: 56 scenario(s) checked`); only `config_flow`, the options catalogue, moves (claimed). The solve's forecast carries no source field and no hybrid reading is recorded, with a season switch still stored (check "mode unconfigured, a season switch still stored"); the D7 refusal adds no error (rows "unconfigured, valve none", "unconfigured, wood"); the wood sites read alike with the hybrid keys stored beside a wood install (check "the hybrid source is no wood"). `enumerate.py d12-installs --markdown` at the merge base printed the block docs/setup.md held, with no hybrid row.
+Mode unconfigured (the D12 null): every solve fixture is byte-identical to the merge base (`GOLDEN_MODE=drift GOLDEN_REF=9352f485a7 python3 tests/golden.py`: `NO UNCLAIMED DRIFT: 56 scenario(s) checked`; re-taken after the merge at `228dabad3f`, `PYTHONPATH=tests/hastub python3 tests/golden.py` against origin/main `cf026a6036`: `NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main`, `NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes`); only `config_flow`, the options catalogue, moves (claimed). The solve's forecast carries no source field and no hybrid reading is recorded, with a season switch still stored (check "mode unconfigured, a season switch still stored"); the D7 refusal adds no error (rows "unconfigured, valve none", "unconfigured, wood"); the wood sites read alike with the hybrid keys stored beside a wood install (check "the hybrid source is no wood"). `enumerate.py d12-installs --markdown` at the merge base printed the block docs/setup.md held, with no hybrid row.
+
+`GATE_SCOPE=auto ./tests/run.sh` at `6c947713e9` (`MODE: SCOPED -- 39 script(s) run, 2 scoped out`) read two reds: `tests/config_flow_steps.py` (repaired above) and `tests/golden.py`, which run.sh runs as `GOLDEN_MODE=strict` against the committed fixtures: 55 `DIFF` scenarios at the head and 55 at origin/main `cf026a6036` (`GOLDEN_MODE=strict GOLDEN_REF=origin/main python3 tests/golden.py` there, the control), so the strict red is this box's BLAS build and the comparison is drift mode (CLAUDE.md rule 3), quoted above.
 
 ## Figures
 
@@ -82,7 +88,7 @@ A grid fee reaches the solve inside the prices, which the price rows carry; `Opt
 
 ## Raise justification
 
-`tests/structure.py`, after payments (1) to (4) below, read `FAIL class_excess_loc 16840 > 16828 (+12)` and `FAIL module_excess_loc 21620 > 21561 (+59)`; recorded with `--allow-regression`, the reason in commit `c77cc2d9b6`'s message, with `max_class_loc` recorded down 7542 -> 7533. Two later deletions were recorded down as improvements (a redundant guard in the replay hook; a set member the config-flow census proved unneeded): the budgets at the head are `class_excess_loc` 16838 (+10 over main's 16828), `module_excess_loc` 21617 (+56 over 21561), `max_class_loc` 7533 (-9). Under mandate 6893738184 (scope all, until 2026-12-15T12:00Z).
+`tests/structure.py`, after payments (1) to (4) below, read `FAIL class_excess_loc 16840 > 16828 (+12)` and `FAIL module_excess_loc 21620 > 21561 (+59)`; recorded with `--allow-regression`, the reason in commit `c77cc2d9b6`'s message, with `max_class_loc` recorded down 7542 -> 7533. Two later deletions were recorded down as improvements (a redundant guard in the replay hook; a set member the config-flow census proved unneeded): the budgets at 1cb0f971 were `class_excess_loc` 16838 (+10 over its base's 16828), `module_excess_loc` 21617 (+56 over 21561), `max_class_loc` 7533 (-9). After the merge of origin/main `cf026a6036` the ledger driver summed both sides and `python3 tests/structure.py` at the head measures each row at its record: `class_excess_loc` 16835 (+10 over main's 16825), `module_excess_loc` 21589 (+56 over 21533), `max_class_loc` 7533 (main 7542); the raise is unchanged by the merge. Under mandate 6893738184 (scope all, until 2026-12-15T12:00Z).
 
 Payments tried: (1) the source's resolution and both entity reads moved from `coordinator.py` into `hybrid_source.py`, taken (class_excess_loc +43 -> +18, module_excess_loc +102 -> +68); (2) no hybrid function handed the coordinator, taken (`coord_footprint` +16 -> +7 at that step); (3) two version-history comments in the coordinator's constructor condensed, each keeping its rationale, taken (max_class_loc +4 -> -9); (4) the `const.py` block's prose moved into `hybrid_source.py`'s docstring, taken (module +59 -> +53 at that step; the deployment-shape repair later added six); (5) the keys left in `hybrid_source.py` to spare `const.py`, not taken (two modules read them); (6) `_replay_interval` reused with a worker-function parameter, taken and then reverted (`tests/deployment_shape.py`: "every worker call site resolved to an object"); (7) condensing other modules' measurement prose (`const.py`'s cycling-cost note and its peers), not taken: it carries measurements, not history. The remaining lines are the eight option rows and their imports in `config_flow.py`, the eight keys in `const.py`, and the coordinator's two hooks.
 Architecture score: dS -0.0052 WORSENS
@@ -93,40 +99,11 @@ Architecture score: dS -0.0052 WORSENS
 
 ## Unpinned sites
 
-Each is killed by `tests/features_model.py` in the diff's mutation run above (`EXIT 0`, none survived), so each is pinned by `mutation-autofix` once the pull request runs `tests / mutation`; the two `freeze_fields` pins whose lines moved into `_reason` are deleted by hand, as `ci_predict.py` instructs, for autofix to pin afresh:
-
-- `custom_components/heatpump_optimizer/config_flow.py:3909 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/coordinator.py:1067 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/coordinator.py:1067 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/coordinator.py:1081 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:132 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:146 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:150 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:156 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:156 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:160 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:162 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:168 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:170 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:170 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:170 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:175 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:179 CMP_BOUND*2`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:189 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:195 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:208 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:208 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:243 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:244 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:264 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:264 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:265 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/hybrid_source.py:265 CMP_BOUND`: pinned by `mutation-autofix`
+None at the head: `python3 tests/mutation_table.py --pin-killed --base origin/main` at `0b284aa208` read `PIN KILLED -- 28 new unpinned site(s) against cf026a6036ad478fb278d07a6069dfb5e679d285 to drive` and ended `PIN KILLED: 28 pinned, 0 left unpinned`, 26 killed by `tests/features_model.py` and two (`coordinator.py:1067 BOOLOP`, `coordinator.py:1081 RETURN_DEL`) by `tests/typing_ruler.py`, its null control `config_flow.py:292 NULL_COMMENT` surviving every driver; the pins are commit `b0f762b8ad`. The two `freeze_fields` pins whose lines moved into `_reason` were deleted at `12b69a67c6`.
 
 ## Red checks
 
-- `tests / mutation` (predicted by `prepr.sh` step 6d: the 27 unpinned sites above): red until `mutation-autofix` pins them, which every site's kill in the diff's mutation run (`EXIT 0`) lets it do. The cheaper detector is the one that predicted it, `tools/pr/ci_predict.py` inside `prepr.sh`, seconds per run; the repair is the bot's by `ci-autofix.md`, so no countermeasure is owed.
-- `budget-raise-gate` (predicted by `prepr.sh`: `class_excess_loc: 16828 -> 16838 (a cap went up)`, and `module_excess_loc`): red until an approving review at the head, the owner's or an agent's under mandate 6893738184 citing `## Raise justification` below. It is the gate working as decision 0013 designs it, not a defect; the cheaper detector is `tests/structure.py` before the push, which read the rise and led to the payments listed, so no countermeasure exists or is owed.
+- `budget-raise-gate` (predicted by `prepr.sh`: `class_excess_loc: 16825 -> 16835 (a cap went up)`, and `module_excess_loc` 21533 -> 21589): red until an approving review at the head, the owner's or an agent's under mandate 6893738184 citing `## Raise justification` below. It is the gate working as decision 0013 designs it, not a defect; the cheaper detector is `tests/structure.py` before the push, which read the rise and led to the payments listed, so no countermeasure exists or is owed.
 
 ## Forward-carry
 
@@ -135,6 +112,8 @@ Each is killed by `tests/features_model.py` in the diff's mutation run above (`E
 - The hybrid freeze rows now raise on a delivering interval; design 558aa60aa6's dr3-loop (the outlet, return and flow fits printed with and without source delivery) and n6 (away recovery hours with the source) are surface prints of P3C; lands in `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-OUTSIDE-HYBRID-SOURCE-P3C
 
 ## Friction
+
+- brief: contradiction: PROMPT.md's standing terms name git identity `tvofi`; the fire text binding every fixer seat pins `hpo-fixer`, which this seat's merge and repair commits carry, as 1cb0f971's do. Carry: dismissed: the seat-wide fire text followed, the two stated here
 
 - brief: contradiction: the brief says `tests/golden/config_flow.json` is "claimed and never re-recorded"; `golden.py` in drift mode refuses a stale committed float-free fixture whatever the claim file says (`1 COMMITTED FIXTURE(S) ARE STALE`, "A float-free fixture (config_flow) can be recorded on any machine"), and CLAUDE.md rule 3 restricts the no-re-record rule to value-bearing fixtures. Re-recorded with `golden.py --record --only config_flow` and claimed, as #4159 did. Carry: dismissed: the gate's rule followed, the departure stated here
 - brief: cost: the brief's line budget is "about 400"; `git diff --shortstat` over `custom_components` and `docs` reads `15 files changed, 493 insertions(+), 57 deletions(-)`, of which the six translation files and `strings.json` are 210 (203+/7-) lines and the card's labels 12, all per-language copies. No split separates an option from its strings (`tests/entities.py` refuses an untranslated field). Carry: dismissed: no sound split exists
