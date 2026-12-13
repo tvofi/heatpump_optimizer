@@ -5,3 +5,4 @@
 1797124566 HB alive
 1797124777 CKPT proofs done: ci_predict 5->0 failed, agreement unregistered 1->0, PROOF x2; gate running snapshot 7e43c360d34a
 1797125170 HB alive
+1797125461 DONE returned: handoff/r11-train-throughput-p2-4261-agreement f58f6025, body 2e32fc99
