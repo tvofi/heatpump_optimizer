@@ -38,9 +38,9 @@ setup one.
 R9-UX-7 (#1795) adds what the published payload says about the last cycle:
 the last diagnosis, the input states, a plan summary (counts and totals, no
 per-step series) and the learning view. Two kinds of entity id are an
-exception to "ids are kept": a ``person.*`` id names a member of the
-household and a ``calendar.*`` id a family calendar, and the away and
-holiday options hold them. They are redacted wherever they appear, inside a
+exception to "ids are kept": a ``person.*`` or ``device_tracker.*`` id names
+a member of the household and a ``calendar.*`` id a family calendar, and the
+away and holiday options hold them (``PRIVATE_ENTITY_ID``). They are redacted wherever they appear, inside a
 message string too, because an input problem echoes the id it is about.
 
 R10-DIAG-REDACT: a keyed pass removes a value only under its key, and D15's
@@ -118,7 +118,7 @@ INPUT_KEYS = (
 
 
 def _without_private_ids(value: Any) -> Any:
-    """``value`` with every person and calendar entity id redacted, at any depth."""
+    """``value`` with every ``PRIVATE_ENTITY_ID`` entity id redacted, at any depth."""
     if isinstance(value, str):
         return PRIVATE_ENTITY_ID.sub(REDACTED, value)
     if isinstance(value, Mapping):

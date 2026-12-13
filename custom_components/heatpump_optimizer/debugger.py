@@ -23,13 +23,14 @@ The bundle's replay half (#2271) is an ``hpo-replay/1`` document built at
 download time: the collection's own window, at most ``REPLAY_SPAN``, read
 through the recorder's history API in the recorder's executor, through the one
 allowlist and sanitiser ``tools/replay/export.py`` uses (``replay_doc``). A
-person or calendar entity is left out of it, as diagnostics redacts their ids.
+household member's or calendar entity is left out of it, as diagnostics redacts
+their ids (``PRIVATE_ENTITY_ID``).
 A window too large for the inline cap gives way to the newest shorter one that
 fits (``REPLAY_SPANS``); the manifest says which ran, or why there is none.
 
 The minute trace (R10-DRAW-MAP-EVIDENCE part F) is what the replay half cannot
-carry for a whole week: once a minute, each input the entry maps (person and
-calendar left out) and, where the arbiter publishes one, its pass record, one
+carry for a whole week: once a minute, each input the entry maps (household
+members and calendars left out) and, where the arbiter publishes one, its pass record, one
 text column per config key per day, an empty cell when unchanged. A number
 leaves at two decimals, the replay half's coordinate precision; text only from
 an on/off or selector entity, and only as ``replay_doc.text_ok`` passes it. It
@@ -252,8 +253,8 @@ def _parsed(text: str) -> Any:
 # -- the minute trace (part F): one column per config key, one block per day --
 def trace_columns(config: Mapping[str, Any]) -> dict[str, str]:
     """Column key -> entity id for every value of ``config`` spelled as an entity id:
-    its config key, ``key[i]`` inside a list, ``key/sub`` inside a mapping. A person
-    or a calendar is never one (``_public``), so no column reads either."""
+    its config key, ``key[i]`` inside a list, ``key/sub`` inside a mapping. A household
+    member or a calendar is never one (``_public``), so no column reads either."""
     out: dict[str, str] = {}
 
     def walk(node: Any, key: str) -> None:
@@ -585,7 +586,7 @@ def replay_window(started_at: datetime | None, now: datetime) -> tuple[datetime,
 
 
 def _public(node: Any) -> Any:
-    """``node`` with every value naming a person or a calendar, and every location
+    """``node`` with every value naming a household member or a calendar, and every location
     key (``LOCATION_KEYS``), dropped, at any depth."""
     if isinstance(node, str):
         return None if PRIVATE_ENTITY_ID.search(node) else node
@@ -604,8 +605,8 @@ def registry_rows(registry: Any) -> list[dict[str, Any]]:
 
 
 def replay_entities(entry: dict[str, Any], registry: list[dict[str, Any]]) -> dict[str, Any]:
-    """What the replay half reads for ``entry``: its configuration with no person or
-    calendar in it, the inputs that names, what it publishes, and the Tibber price
+    """What the replay half reads for ``entry``: its configuration with no household
+    member or calendar in it, the inputs that names, what it publishes, and the Tibber price
     sensors to choose from when it fetches its own prices."""
     data, options = _public(entry["data"]), _public(entry["options"])
     config = {**data, **options}
