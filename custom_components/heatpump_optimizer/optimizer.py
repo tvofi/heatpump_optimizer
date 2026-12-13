@@ -430,7 +430,7 @@ def _dhw_build(
 ) -> tuple[Any, np.ndarray]:
     """One hot-water build, with what every pass of a solve hands the planner.
 
-    The external ceiling goes per step (``dhw_planner._dhw_run_levels``): a
+    The external ceiling goes per step (``dhw_charges.run_levels``): a
     step it leaves no running level is off for hot water, through the same
     forced-off door as a quiet window's OFF steps (#1910), and the rest bound
     the block by their minimum. The mode's block rides every build (#1747): a
