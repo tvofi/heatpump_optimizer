@@ -9442,6 +9442,7 @@ _PREDICATE_PAIRS = {
     "curve sink": ({const.CONF_HEAT_CURVE_DISPLACE_ENTITY: "number.curve_displace"},
                    {const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None, const.CONF_ECL110_DISPLACE_SET_TOPIC: "",
                     const.CONF_ECL110_COMMAND_TOPIC: ""}),
+    "hybrid source": ({const.CONF_HYBRID_SOURCE_ENABLED: True}, {const.CONF_HYBRID_SOURCE_ENABLED: False}),
 }
 
 
