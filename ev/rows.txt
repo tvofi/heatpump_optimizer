@@ -1,0 +1,22 @@
+step keys: ['dirs', 'files', 'git', 'index', 'objects', 'probes', 'run_sha']
+ADDED dependency-graph-census dirs dev/audit/rca/r11-class-open-axis measured-in: 49127794534
+ADDED dependency-graph-census dirs tests/mutation_ledger/killed_by/hybrid_source.py measured-in: 49127794534
+ADDED dependency-graph-census dirs tests/mutation_ledger/killed_by/settings_index.py measured-in: 49127794534
+ADDED dependency-graph-census dirs tests/mutation_ledger/survivor_triage/flow_lift.py measured-in: 49127794534
+ADDED dependency-graph-census dirs tests/mutation_ledger/survivor_triage/settings_index.py measured-in: 49127794534
+ADDED policy-lint-mutants probes dev/audit/rca/r11-class-open-axis/.gitattributes measured-in: 49127794534
+ADDED prepr dirs dev/audit/rca/r11-class-open-axis measured-in: 49127794534
+ADDED prepr dirs tests/mutation_ledger/killed_by/hybrid_source.py measured-in: 49127794534
+ADDED prepr dirs tests/mutation_ledger/killed_by/settings_index.py measured-in: 49127794534
+ADDED prepr dirs tests/mutation_ledger/survivor_triage/flow_lift.py measured-in: 49127794534
+ADDED prepr dirs tests/mutation_ledger/survivor_triage/settings_index.py measured-in: 49127794534
+ADDED regret-oracle files custom_components/heatpump_optimizer/hybrid_source.py measured-in: 49127794534
+ADDED self-tests-outside-seat dirs tests/mutation_ledger/killed_by/hybrid_source.py measured-in: 49127794534
+ADDED self-tests-outside-seat dirs tests/mutation_ledger/killed_by/settings_index.py measured-in: 49127794534
+ADDED self-tests-outside-seat dirs tests/mutation_ledger/survivor_triage/flow_lift.py measured-in: 49127794534
+ADDED self-tests-outside-seat dirs tests/mutation_ledger/survivor_triage/settings_index.py measured-in: 49127794534
+ADDED temp-or-machine-path probes tests/mutation_ledger/killed_by/hybrid_source.py/.gitattributes measured-in: 49127794534
+ADDED temp-or-machine-path probes tests/mutation_ledger/killed_by/settings_index.py/.gitattributes measured-in: 49127794534
+ADDED temp-or-machine-path probes tests/mutation_ledger/survivor_triage/flow_lift.py/.gitattributes measured-in: 49127794534
+ADDED temp-or-machine-path probes tests/mutation_ledger/survivor_triage/settings_index.py/.gitattributes measured-in: 49127794534
+TOTAL added=20 steps=6 unmeasured-or-nonlist=0 dropped=0
