@@ -1,0 +1,9 @@
+no mode entity: own charge: (None, 48.0, None)
+no mode entity: disinfection: (None, 48.0, None)
+no mode entity: base (role heating): (None, 30.0, None)
+flow unit: own charge: ('HEATDHW', 48.0, 55.0)
+flow unit: disinfection: ('HEATDHW', 48.0, 55.0)
+flow unit: base: ('heat', 48.0, 55.0)
+cooling select: own charge: (None, None, None)
+cooling select: base: (None, None, None)
+D12-PROBE PASS
