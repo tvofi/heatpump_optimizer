@@ -38,6 +38,4 @@ Open groups whose after-edges are all done (or absent); wave-ordered:
 - R11-OUTSIDE-HYBRID-SOURCE-P3B (wave 1, 1 satisfied edge(s))
 - R11-OUTSIDE-RESTART-BASELINE-WRITE (wave 1, 0 satisfied edge(s))
 - R11-OUTSIDE-SETTINGS-FIND (wave 1, 0 satisfied edge(s))
-- R11-OUTSIDE-SOLAR-FORECAST-SENSOR (wave 1, 0 satisfied edge(s))
-- R11-OWNER-SCENARIO-SAVINGS (wave 1, 0 satisfied edge(s))
 - R11-TRAIN-THROUGHPUT-P2 (wave 1, 0 satisfied edge(s))
