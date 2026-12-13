@@ -1,0 +1,12 @@
+  say what moved and why.
+
+  Run this, and commit the result with this change:
+
+      python3 tests/structure.py --record
+
+  Then say in the COMMIT message which rows moved and why -- the
+  history of main keeps a commit message, never a PR body.
+
+1 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED
+Nothing here is a violation. Run the command above, commit the
+table with this change, and say in the commit which rows moved.

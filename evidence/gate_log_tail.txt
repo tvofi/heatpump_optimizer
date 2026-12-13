@@ -1,0 +1,3 @@
+19005:2026-12-13T05:30:32.5244050Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+19029:2026-12-13T05:30:34.7292854Z FAIL run(s) [49071561408] at this head are still being judged; their gate decides
+19030:2026-12-13T05:30:34.7439953Z ##[error]Process completed with exit code 1.
