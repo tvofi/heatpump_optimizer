@@ -1,46 +1,48 @@
-CodeQL completed success
-arch-score / arch-score completed success
-arch-score / arch-score completed success
-budget-raise-gate / budget-raise-gate completed success
-budget-raise-gate / budget-raise-gate completed success
-cancel-superseded completed success
-cancel-superseded completed success
-codeql / Analyze (actions) completed success
-codeql / Analyze (javascript-typescript) completed success
-codeql / Analyze (python) completed success
-codeql completed skipped
-gate completed failure
-governance / env-matrix completed success
-governance / instrument-self-tests completed success
-governance / policy-docs completed success
-governance / record completed skipped
-governance / wave-script completed success
-governance completed skipped
-hassfest / hassfest completed success
-hassfest completed skipped
-kernel-points completed skipped
-kernel-points completed skipped
-pr-contract completed skipped
-prelude completed success
-prelude completed success
-sweep-self completed skipped
-tests / arch-instrument completed success
-tests / briefs completed success
-tests / browser completed success
-tests / claims-autofix completed skipped
-tests / closure-scope completed success
-tests / closures completed success
-tests / closures-autofix completed skipped
-tests / coverage in_progress null
-tests / fast (3.14, 1/4) completed success
-tests / fast (3.14, 2/4) completed success
-tests / fast (3.14, 3/4) completed success
-tests / fast (3.14, 4/4) completed success
-tests / mutation in_progress null
-tests / nightly-ha completed skipped
-tests / nightly-status completed success
-tests / replay completed skipped
-tests / typing completed success
-tests completed skipped
-validate / validate-hacs completed success
-validate completed skipped
+CodeQL completed success 2026-12-13T16:43:09Z
+arch-score / arch-score completed success 2026-12-13T16:44:23Z
+arch-score / arch-score completed success 2026-12-13T16:44:47Z
+budget-raise-gate / budget-raise-gate completed success 2026-12-13T16:43:17Z
+budget-raise-gate / budget-raise-gate completed success 2026-12-13T16:43:33Z
+cancel-superseded completed success 2026-12-13T16:41:10Z
+cancel-superseded completed success 2026-12-13T16:41:11Z
+codeql / Analyze (actions) completed success 2026-12-13T16:43:13Z
+codeql / Analyze (javascript-typescript) completed success 2026-12-13T16:43:37Z
+codeql / Analyze (python) completed success 2026-12-13T16:44:39Z
+codeql completed skipped 2026-12-13T16:42:06Z
+gate completed failure 2026-12-13T16:46:09Z
+governance / env-matrix completed success 2026-12-13T16:51:16Z
+governance / instrument-self-tests completed success 2026-12-13T17:18:14Z
+governance / policy-docs completed success 2026-12-13T16:51:09Z
+governance / record completed skipped 2026-12-13T16:42:18Z
+governance / wave-script completed success 2026-12-13T16:43:49Z
+governance completed skipped 2026-12-13T16:42:06Z
+hassfest / hassfest completed success 2026-12-13T16:42:49Z
+hassfest completed skipped 2026-12-13T16:42:06Z
+kernel-points completed skipped 2026-12-13T16:42:06Z
+kernel-points completed skipped 2026-12-13T16:42:18Z
+pr-contract completed skipped 2026-12-13T16:44:47Z
+prelude completed success 2026-12-13T16:42:06Z
+prelude completed success 2026-12-13T16:42:18Z
+sweep-self completed skipped 2026-12-13T16:46:09Z
+tests / arch-instrument completed success 2026-12-13T16:46:45Z
+tests / briefs completed success 2026-12-13T16:44:28Z
+tests / browser completed success 2026-12-13T16:49:43Z
+tests / claims-autofix completed success 2026-12-13T17:03:12Z
+tests / closure-scope completed success 2026-12-13T16:43:43Z
+tests / closures completed success 2026-12-13T17:09:48Z
+tests / closures-autofix completed skipped 2026-12-13T17:09:48Z
+tests / coverage in_progress null null
+tests / fast (3.14, 1/4) completed success 2026-12-13T16:57:12Z
+tests / fast (3.14, 2/4) completed success 2026-12-13T16:58:27Z
+tests / fast (3.14, 3/4) completed failure 2026-12-13T17:01:49Z
+tests / fast (3.14, 4/4) completed success 2026-12-13T16:48:44Z
+tests / mutation completed success 2026-12-13T17:22:17Z
+tests / mutation-autofix completed skipped 2026-12-13T17:22:17Z
+tests / mutation-pins completed skipped 2026-12-13T17:22:17Z
+tests / nightly-ha completed skipped 2026-12-13T16:43:43Z
+tests / nightly-status completed success 2026-12-13T16:42:37Z
+tests / replay completed skipped 2026-12-13T16:43:43Z
+tests / typing completed success 2026-12-13T16:45:24Z
+tests completed skipped 2026-12-13T16:42:06Z
+validate / validate-hacs completed success 2026-12-13T16:42:56Z
+validate completed skipped 2026-12-13T16:42:06Z
