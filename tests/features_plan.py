@@ -6186,6 +6186,31 @@ R.check(
     f"{_bp_co}",
 )
 
+# _hot_water_better walks each side's realized plan and weighs its breach at price_weight. A clamped install's
+# 0.2 kW of hot water, under the 0.53 kW floor, walks as its projection. A candidate scoring 1.5 lower whose
+# breach is 1 more is refused at price_weight 2.0. Null: at 1.0 it is adopted.
+def _bp_better(weight):
+    o = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(min_electrical_power=0.53)),
+                                  _dsp_om.OptimizationConfig(clamp_planned_levels=True, price_weight=weight))
+    walked, space, dhw = [], np.array([1.0, 1.0, 0.0, 0.0]), np.array([0.2, 2.0, 0.0, 0.0])
+    h = SimpleNamespace(initial_state=None, step_hours=None, dt=1.0, valve_targets=None, prices=None)
+    with _sa_mk.patch.object(_dsp_om.WeatherSeries, "from_horizon", lambda h: None), \
+            _sa_mk.patch.object(_DspTM, "simulate_trajectory_with_dhw",
+                                lambda self, **k: walked.append(k["dhw_power_schedule"]) or (None,) * 8), \
+            _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", lambda requirement, tank, prices: requirement):
+        verdict = _dsp_om._hot_water_better(o, h, None, (0.0, space, dhw, 0.0), (-1.5, space, dhw, 1.0))
+    real = _dsp_om._realize_joint(True, space, dhw, 0.53, o.model.params.max_electrical_power)[1]
+    return verdict, len(walked) == 2 and not np.array_equal(real, dhw) and all(np.array_equal(w, real) for w in walked)
+
+
+_bp_w2, _bp_w1 = _bp_better(2.0), _bp_better(1.0)
+R.check(
+    "_hot_water_better walks the realized plan and weighs the breach at price_weight: refused at 2.0, adopted at "
+    "1.0 (null)",
+    _bp_w2 == (False, True) and _bp_w1 == (True, True),
+    f"weight 2.0 {_bp_w2} weight 1.0 {_bp_w1}",
+)
+
 # D12, the mixing-valve axis on a separate store: a smart-write valve over a 750 l buffer, which is a store,
 # draws optimize's valve hold candidate. At -10 C the fixed target's walk falls short of the requirement and
 # the hold schedule's holds: priced, the dearer hold candidate ships; null: unpriced, the fixed target does.
