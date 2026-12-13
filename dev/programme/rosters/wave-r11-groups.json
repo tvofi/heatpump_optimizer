@@ -18276,7 +18276,7 @@
    },
    "after": [],
    "carry": [
-    "From r11-d12-cause-language-policy-4222-dest, body item 720c1c69: `supply_hold.py` passes `pump_mode.ModeCapability.label`, a hard-coded English name (`pump_mode.py` `label=\"Cooling\"`, `\"Heating\"`, `\"Hot water only\"`, ...), as `{mode}` into the sv and de text of `pump_mode_cooling` and `pump_mode_cooling_kept` (#3798's class: untranslated text spliced into a translated template). The design routed it here as a fixer confirmation; it is not this group's price, store, pump-write or comfort seam. Measured by the two greps in Figures; null control: the `{mode}` slot's value is a Python literal, not a state or an entity id, so no language but en renders it in its own words. Carry: R11-SEAM-MODE-LABEL-SPLICE (items 720c1c69)"
+    "From r11-d12-cause-language-policy-4222-dest, body item 720c1c69: `supply_hold.py` passes `pump_mode.ModeCapability.label`, a hard-coded English name (`pump_mode.py` `label=\"Cooling\"`, `\"Heating\"`, `\"Hot water only\"`, ...), as `{mode}` into the sv and de text of `pump_mode_cooling` and `pump_mode_cooling_kept` (#3798's class: untranslated text spliced into a translated template). The design routed it here as a fixer confirmation; it is not this group's price, store, pump-write or comfort seam. Measured by the two greps in Figures; null control: the `{mode}` slot's value is a Python literal, not a state or an entity id, so no language but en renders it in its own words. Carry: R11-SEAM-MODE-LABEL-SPLICE (items 720c1c69) [implemented: ac7f830f4aab2ca4a7e998a5e2ae616fd4ca82b3]"
    ],
    "wave": 1,
    "group": "R11-SEAM-MODE-LABEL-SPLICE",
