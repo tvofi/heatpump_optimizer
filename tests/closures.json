@@ -4870,6 +4870,7 @@
    "dev/audit/rounds/round11/D12-survey-p3/curve_learner_no_surface.py",
    "dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py",
    "dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py",
+   "dev/audit/rounds/round11/D12-survey-p3/peak_guard_lever.py",
    "dev/audit/rounds/round11/D12-survey-p3/silent_cap_onoff.py",
    "dev/audit/rounds/round3/D0/arms_decomposition.py",
    "dev/audit/rounds/round3/D0/budget_slack.py",
@@ -6281,6 +6282,8 @@
    "dev/audit/harnesses/d907_kernel_band.py",
    "dev/audit/harnesses/dependabot_stale_hash.py",
    "dev/audit/harnesses/dhw_approach_learned.py",
+   "dev/audit/harnesses/dhw_duty_entity.py",
+   "dev/audit/harnesses/dhw_echoed_mode.py",
    "dev/audit/harnesses/dhw_entry_from_stop.py",
    "dev/audit/harnesses/dhw_short_charge.py",
    "dev/audit/harnesses/drain_admission_probe.py",
@@ -8043,7 +8046,7 @@
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 45.7
+   "seconds": 39.3
   },
   "tests/features_model.py": {
    "rc": 0,
