@@ -4431,6 +4431,30 @@ async def residual_statement_branches():
         f"errors={refused.get('errors')} refused={refused_options!r} saved={str(saved)[:200]}",
     )
     await recover(refused_flow, "entities_metering", dict(SAVE_CLOSE))
+    # R11-OUTSIDE-COP-SOURCE part 2 (#4002, Markus8510): a COP sensor with
+    # neither a power meter nor a heat counter is refused
+    # (``flow_meter.cop_entity_needs_power``); saved beside a power meter it saves.
+    _cop_save = {const.CONF_COP_ENTITY: "sensor.cop", **SAVE_CLOSE}
+    refused_flow, refused_entry, _ = fresh_options()
+    await refused_flow.async_step_entities_metering(None)
+    refused = await submit(refused_flow, "entities_metering", _cop_save)
+    refused_options = dict(refused_entry.options)
+    flow, _, _ = fresh_options()
+    await flow.async_step_entities_metering(None)
+    saved = await submit(flow, "entities_metering", {const.CONF_POWER_ENTITY: "sensor.hp_power", **_cop_save})
+    check(
+        "opt_entities_metering",
+        "error",
+        "a COP sensor without a power meter or a heat counter is refused and saves nothing; "
+        "saved beside a power meter it saves (null control)",
+        shows(refused, "entities_metering")
+        and (refused.get("errors") or {}).get("base") == "cop_entity_needs_power"
+        and const.CONF_COP_ENTITY not in refused_options
+        and saved.get("type") == "create_entry"
+        and (saved.get("data") or {}).get(const.CONF_COP_ENTITY) == "sensor.cop",
+        f"errors={refused.get('errors')} refused={refused_options!r} saved={str(saved)[:200]}",
+    )
+    await recover(refused_flow, "entities_metering", dict(SAVE_CLOSE))
     # R11-OWNER-FLOW-METER-HEAT-P2 (f): behind a valve the house probes pre-fill
     # from the valve outlet and the floor return; the browser posts the pre-fill
     # back untouched, and without a house flow sensor neither is stored.
@@ -4764,14 +4788,15 @@ REGISTRY_SEED = {
     const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl110/displace/set",
 }
 #: The render check's seed: a power switch also reveals the frost hold's two
-#: rows, a mode select the no-cooling-circuit row, and an ECL110 command topic
-#: the curve learner's row. Kept apart, as the clearable roster needs both
-#: pickers offered undefaulted.
+#: rows, a mode select the no-cooling-circuit row, an ECL110 command topic
+#: the curve learner's row, and a COP sensor its source and hot-water rows.
+#: Kept apart, as the clearable roster needs the pickers offered undefaulted.
 REGISTRY_RENDER_SEED = {
     **REGISTRY_SEED,
     const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp",
     const.CONF_HEAT_PUMP_MODE_ENTITY: "select.hp_mode",
     const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set",
+    const.CONF_COP_ENTITY: "sensor.cop",
 }
 
 
@@ -9464,6 +9489,7 @@ _PREDICATE_PAIRS = {
     "curve sink": ({const.CONF_HEAT_CURVE_DISPLACE_ENTITY: "number.curve_displace"},
                    {const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None, const.CONF_ECL110_DISPLACE_SET_TOPIC: "",
                     const.CONF_ECL110_COMMAND_TOPIC: ""}),
+    "COP sensor": ({const.CONF_COP_ENTITY: "sensor.hp_cop"}, {const.CONF_COP_ENTITY: None}),
     "guard lever": ({const.CONF_DHW_ENABLED: True},
                     {const.CONF_DHW_ENABLED: False, const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None,
                      const.CONF_ECL110_DISPLACE_SET_TOPIC: "", const.CONF_ECL110_COMMAND_TOPIC: ""}),
