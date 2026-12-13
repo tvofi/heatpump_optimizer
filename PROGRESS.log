@@ -5,3 +5,4 @@
 1797161532 CKPT fix + tests written for carries 0-4; running features_plan and harnesses at head snapshot 1be44641960a
 1797162093 HB alive
 1797162818 HB alive
+1797162907 CKPT fix committed 4665cc445b; goldens and mutation proofs next snapshot 807aebcd2c26
