@@ -6031,8 +6031,7 @@ class HeatPumpOptimizer:
         _time_mod.sleep(0.002)
 
         def arm_through(arm: str, first: list[Any] | None) -> SimpleNamespace | None:
-            """One descent arm through every stage call, the hot-water re-plans and the published walk; the
-            all-off arm on a coil prices its hot water at its own walk, or is withdrawn (``None``)."""
+            """One descent arm through every stage call, the hot-water re-plans and the published walk."""
             space_of = partial(solve_space, arm=arm)
             space, status, best_score = space_of(optimal_dhw, None, first=first)
             space, dhw, status = self._co_optimize(
