@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/root/wt/tests/plan_view.py", line 32, in <module>
+    r = opt.optimize(inputs=solve_inputs(
+        initial_state=st,
+    ...<5 lines>...
+        start_time=START,
+    ))
+  File "/root/wt/custom_components/heatpump_optimizer/optimizer.py", line 4804, in optimize
+    result = _solve(self._warm_start_starts(n_steps), branch=_first_solve_branches(
+        self, space_pins, dhw_pins, repair_caps is not None))
+  File "/root/wt/custom_components/heatpump_optimizer/optimizer.py", line 4796, in _solve
+    return self._optimize_with_dhw(horizon, planner)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/root/wt/custom_components/heatpump_optimizer/optimizer.py", line 6056, in _optimize_with_dhw
+    shipped = _lowest_arm(self, arm_through, h.branch_descents)
+  File "/root/wt/custom_components/heatpump_optimizer/optimizer.py", line 2157, in _lowest_arm
+    shipped = shipped if off is None or _off_breaches_hot_water(off, shipped) else _better_objective(shipped, off)
+                                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/root/wt/custom_components/heatpump_optimizer/optimizer.py", line 2196, in _off_breaches_hot_water
+    return bool(off.dhw_shortfall_k > _OFF_DHW_SHORTFALL_K >= descended.dhw_shortfall_k)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'NoneType' and 'float'
