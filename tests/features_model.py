@@ -3297,12 +3297,26 @@ def _hb_interval(tank, flags=None, interval=True, **cfg):
         _hy._FLAGS[c] = flags
     state = _HbState(room_temperature=20.5, slab_temperature=21.0, upper_floor_temperature=20.5,
                      lower_floor_temperature=20.5, outdoor_temperature=-5.0, buffer_tank_temperature=tank)
-    start = datetime(2026, 1, 10, 3, 0, tzinfo=UTC)
-    asyncio.run(_hy_cm._observe_hybrid_interval(
-        c, _hy_cm.FabricInterval(state, start, start + timedelta(minutes=15), 0.25, 1.5) if interval else None))
+    start = datetime(2026, 1, 10, 3, 30, tzinfo=UTC)
+    real, hours = _hy_cm._await_off_loop, []
+
+    async def _seen(hass, fn, *args):
+        hours.append(args[6])  # the replay's hour of day
+        return await real(hass, fn, *args)
+
+    _hy_cm._await_off_loop = _seen
+    try:
+        asyncio.run(_hy_cm._observe_hybrid_interval(
+            c, _hy_cm.FabricInterval(state, start, start + timedelta(minutes=15), 0.25, 1.5) if interval else None))
+    finally:
+        _hy_cm._await_off_loop = real
     f = _hy_cm._freeze_facts(c)
     seen = _hy.observed(c).interval
+    _HB_HOURS.update(hours)
     return (f.hybrid_source, f.hybrid_store_charge, None if seen is None else seen[0] > 0.0)
+
+
+_HB_HOURS: set[float] = set()
 
 
 _hb_iv = {
@@ -3327,8 +3341,8 @@ R.check(
     "curve neither; a source holding its section above the tank delivers; with no replay while "
     "available (no interval, or a refused layout the kernel cannot model) the space row fails closed; "
     "disabled replays nothing and raises nothing; manual freezes without a replay; a third of a kWh "
-    "delivered and a fifth charged each raise their row",
-    _hb_iv == _HB_IV_WANT
+    "delivered and a fifth charged each raise their row; the replay runs at the interval's hour (03:30)",
+    _hb_iv == _HB_IV_WANT and _HB_HOURS == {3.5}
     and _hy_ff(_HY_CFG, interval=(0.3, 0.2)) == {"hybrid_source": True, "hybrid_store_charge": True, "hybrid_owns_dhw": False},
     f"got={_hb_iv} small={_hy_ff(_HY_CFG, interval=(0.3, 0.2))}",
 )

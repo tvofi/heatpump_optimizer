@@ -1062,8 +1062,6 @@ async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None) 
     """The executed interval replayed with the source it ran under, for the hybrid freeze rows
     (design 558aa60aa6 section 4a); no replay leaves it unknown, which fails closed."""
     ctx, replayed = _ctx_of(coord), None
-    if not hybrid_source.configured(ctx._config):
-        return
     step = hybrid_source.source_step(ctx._config, hybrid_source.flags_of(coord), hybrid_source.observed(coord).reading,
                                      cooling=bool(coord._pump_signals.mode.cooling))
     if step is not None and interval is not None:
