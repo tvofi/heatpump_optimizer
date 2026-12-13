@@ -159,9 +159,13 @@ def index(
     # One single-key map per line, so the key pass redacts a ``TO_REDACT``
     # line whatever the source of its value, and the value pass removes what
     # those lines and the home coordinates hold from every other line.
+    # The value pass rewrites keys as well as values, so a private value that
+    # is part of a key (an entry name ``comfort``) renames it: both reads are
+    # by position, never by a key that may not survive.
     home = {"latitude": hass.config.latitude, "longitude": hass.config.longitude}
-    shown = redacted({"settings": printed}, [*sources, printed, home])["settings"]
-    return [s._replace(value=_text(shown[i][s.key])) for i, s in enumerate(found)]
+    (shown,) = redacted({"settings": printed}, [*sources, printed, home]).values()
+    values = [value for line in shown for value in line.values()]
+    return [s._replace(value=_text(value)) for s, value in zip(found, values)]
 
 
 def matches(settings: Sequence[Setting], text: str) -> list[Setting]:

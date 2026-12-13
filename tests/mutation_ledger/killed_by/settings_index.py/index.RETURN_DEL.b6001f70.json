@@ -1,6 +1,6 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/settings_index.py:index RETURN_DEL e4126ae4",
+  "anchor": "custom_components/heatpump_optimizer/settings_index.py:index RETURN_DEL b6001f70",
   "killed_by": "tests/config_flow_steps.py",
-  "old": "    return [s._replace(value=_text(shown[i][s.key])) for i, s in enumerate(found)]",
+  "old": "    return [s._replace(value=_text(value)) for s, value in zip(found, values)]",
   "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
 }
