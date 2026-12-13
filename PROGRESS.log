@@ -14,3 +14,4 @@
 1797127647 HB alive
 1797128301 DONE verdict merge d74d57981b pending-ci gate pushed probe/rev-4252-48b35e34 7210cc50c2
 1797140794 HB alive
+1797141017 CKPT delta reviewed: main merges only, union resolution in features_model; mutants running snapshot 1dcaffc858a4
