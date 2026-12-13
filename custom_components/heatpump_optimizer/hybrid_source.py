@@ -1,11 +1,19 @@
-"""The hybrid second heat source's state: its two switches, their store and its availability.
+"""The hybrid second heat source: its switches and store, its availability, its options' D7
+refusals, the solve's source fields and the interval replay's facts.
 
 Outside request #4001 (Markus8510), design 558aa60aa6 section 3. Pure: the
 flags live in a per-coordinator side table, written only through
 ``coordinator.async_set_hybrid_source``; ``boost.py`` persists and restores
 them with the session's other held switches, so this module reaches no
-Home Assistant import. Nothing here reads an entity: the caller passes the
-reading.
+Home Assistant import. The entities are read through the caller's
+``InputReader``.
+
+The keys (``const.py``): the mode; the entity saying the source is enabled for
+the season; whether it owns hot water; its cost per kWh of heat, a number and
+an entity that wins while fresh; its most kW (0: uncapped); the temperature it
+holds its section at (0: it tops the flow up to the curve); and the emitters'
+design flow-to-return spread (design 4f7c96badd D2, D6), all on the options
+flow's plumbing page.
 """
 from __future__ import annotations
 

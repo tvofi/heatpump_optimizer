@@ -1061,13 +1061,21 @@ def _replay_step(
 async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None) -> None:
     """The executed interval replayed with the source it ran under, for the hybrid freeze rows
     (design 558aa60aa6 section 4a); no replay leaves it unknown, which fails closed."""
-    ctx = _ctx_of(coord)
-    if hybrid_source.configured(ctx._config):
-        step = hybrid_source.source_step(ctx._config, hybrid_source.flags_of(coord), hybrid_source.observed(coord).reading,
-                                         cooling=bool(coord._pump_signals.mode.cooling))
-        hybrid_source.observe(coord, interval=None if step is None or interval is None else await _replay_interval(
-            coord, interval.state, interval.power, interval.state.outdoor_temperature, interval.start,
-            interval.dt_h, "Hybrid source", _interval_measured_heat_kw(coord), step, fn=_hybrid_replay))
+    ctx, replayed = _ctx_of(coord), None
+    if not hybrid_source.configured(ctx._config):
+        return
+    step = hybrid_source.source_step(ctx._config, hybrid_source.flags_of(coord), hybrid_source.observed(coord).reading,
+                                     cooling=bool(coord._pump_signals.mode.cooling))
+    if step is not None and interval is not None:
+        try:
+            replayed = await _await_off_loop(
+                coord.hass, _hybrid_replay, coord._thermal_model, interval.state, interval.power,
+                interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
+                interval.start.hour + interval.start.minute / 60.0, _interval_measured_heat_kw(coord),
+                coord._flow_bias.house_heat_kw, step)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Hybrid source learning simulation failed: %s", err)
+    hybrid_source.observe(coord, interval=replayed)
 
 
 def _hybrid_replay(model: ThermalModel, *args: Any) -> tuple[float, float]:
@@ -1100,8 +1108,6 @@ async def _replay_interval(
     dt_h: float,
     label: str,
     heat_kw: float | None,
-    *source: Any,
-    fn: Callable[..., Any] | None = None,
 ) -> Any:
     """Replay the elapsed interval through the model, or None if it failed.
 
@@ -1111,14 +1117,14 @@ async def _replay_interval(
     ``heat_kw`` is what the interval delivered (:func:`_interval_measured_heat_kw`,
     or a counter span's), and ``label`` names the learner in the debug line a
     failed simulation leaves. The inputs, the house meter among them, are read here, on the loop;
-    ``fn`` (:func:`_replay_step`, or the hybrid source's ``source`` replay) runs in the process worker.
+    :func:`_replay_step` runs in the process worker.
     """
     try:
         return await _await_off_loop(
-            coord.hass, fn or _replay_step, coord._thermal_model, previous_state,
+            coord.hass, _replay_step, coord._thermal_model, previous_state,
             previous_power, outdoor, coord._current_weather(), dt_h,
             previous_time.hour + previous_time.minute / 60.0,
-            heat_kw, coord._flow_bias.house_heat_kw, *source,
+            heat_kw, coord._flow_bias.house_heat_kw,
         )
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("%s learning simulation failed: %s", label, err)
@@ -3874,19 +3880,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             f"{DOMAIN}_{entry.entry_id}_thermal_learning",
         )
         # #12: a weeks-scale COP baseline per 3 °C bucket, fed only outside
-        # the frost band, and a slow CUSUM on the relative shortfall.
-        #
-        # v5.3.0: keyed by (bucket, which curve the sample was judged
-        # against), not by bucket alone. ``_cop_reference_curve`` made
-        # ``observed_cop`` curve-dependent — a hot-water interval is measured
-        # against the DHW curve, which the model itself prices 8-20 % below
-        # the space curve at the same outdoor temperature. Feeding both into
-        # one baseline compares two different quantities: the shortfall of a
-        # perfectly healthy pump then reads as the gap between the curves,
-        # the one-sided CUSUM accumulates it, and the owner is told his
-        # compressor has degraded. In the committed ``shoulder`` fixture 38
-        # of 96 steps are space-only and 30 are DHW-only, so this is the
-        # ordinary plan shape rather than an edge case.
+        # the frost band, and a slow CUSUM on the relative shortfall. Keyed by
+        # (bucket, the curve the sample was judged against): a hot-water
+        # interval is measured against the DHW curve, priced 8-20 % below the
+        # space curve, so one baseline for both reads the gap between the
+        # curves as a degraded compressor (the committed ``shoulder`` fixture
+        # has 38 of 96 steps space-only and 30 DHW-only).
         self._cop_baseline: dict[tuple[int, bool | str], list[float]] = {}
         self._cop_health_cusum = Cusum(
             threshold=COP_HEALTH_THRESHOLD, drift=COP_HEALTH_DRIFT, side=1
@@ -4003,17 +4002,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # --- Closed-loop accuracy (item 11) --------------------------------
         self._accuracy = AccuracyTracker()
-        # v5.2.0: the same machinery, keyed to the hot-water tank instead of
-        # the room. A SECOND INSTANCE rather than a per-channel key threaded
-        # through AccuracyTracker: the lead-time record is already
-        # self-contained (file a promise, score it when it matures, ask
-        # sigma), so a separate tracker reuses the bucketing, the admission
-        # window, the EWMA rate and the persistence format exactly as
-        # written, and adds no branch to any of them. Only its lead record
-        # is fed — the one-step `samples` deque stays empty, because the
-        # tank has no realised power or cost column of its own to settle,
-        # and `trust()`/`temperature_mae()` are the room model's judgement,
-        # not the tank's.
+        # The same machinery for the hot-water tank: a second instance, not a
+        # channel key threaded through AccuracyTracker, so its bucketing,
+        # admission window, EWMA and persistence are reused unbranched. Only
+        # its lead record is fed: the tank has no realised power or cost to
+        # settle, and `trust()`/`temperature_mae()` judge the room model.
         self._dhw_accuracy = AccuracyTracker()
         self._pending_prediction: dict[str, Any] | None = None
         self._accuracy_store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
