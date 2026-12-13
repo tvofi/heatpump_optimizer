@@ -12,3 +12,4 @@
 1797142788 HB alive
 1797142840 CKPT packet rendered; delta read snapshot ff8eb35d1cb8
 1797143112 CKPT structure/archscore re-derived; kernels+env_drift running snapshot e02992926a3a
+1797143374 CKPT kernels green, env_drift clean; waiting CI snapshot 6a0aea01c406
