@@ -5,3 +5,4 @@
 1797122772 HB alive
 1797122831 CKPT setup done, packet rendered snapshot 5b54f142e35e
 1797123037 CKPT introduced red confirmed: agreement_py --restore base ok, head/merged 3 unrestored snapshot 607214c49306
+1797123043 INBOX acked through 2
