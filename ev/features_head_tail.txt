@@ -1,0 +1,5 @@
+ALL 6489 FEATURE CHECKS PASSED
+
+real	20m8.935s
+user	16m40.873s
+sys	0m8.677s

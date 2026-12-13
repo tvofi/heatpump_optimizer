@@ -1,0 +1,4 @@
+19510:2026-12-13T15:05:42.6811695Z   cpu      AMD EPYC 7763 64-Core Processor
+19630:2026-12-13T15:35:21.2885193Z   [15:35:21] FAILED python3 tests/features_plan.py (481s)
+28321:2026-12-13T15:40:16.3550984Z   FAIL T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships  [max |priced - published coil read| 1.1728 K over 96 steps; max |credited - applied| 0.009930 kW over 96 steps (96 coil calls); P=_cr_flip B=_cr_flip Q=_cr_flip; loops [None]; ranked 0]
+28331:2026-12-13T15:40:16.3554152Z 1 of 305 FEATURE CHECKS (PLAN SEAM) FAILED
