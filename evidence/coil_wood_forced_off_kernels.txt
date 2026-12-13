@@ -1,9 +1,0 @@
-shipped space sum 0.0 shortfall 0.5756076872190761
-wood PASS draws PASS max |priced - published coil read| 0.0000 K over 96 steps; max |credited - applied| 0.000000 kW over 96 steps (96 coil calls); P=_published_walk B=_published_walk Q=_published_walk
-shipped space sum 0.0 shortfall 0.5756076872190761
-wood PASS draws PASS max |priced - published coil read| 0.0000 K over 96 steps; max |credited - applied| 0.000000 kW over 96 steps (96 coil calls); P=_published_walk B=_published_walk Q=_published_walk
-shipped space sum 0.0 shortfall 0.5756076872190761
-wood PASS draws PASS max |priced - published coil read| 0.0000 K over 96 steps; max |credited - applied| 0.000000 kW over 96 steps (96 coil calls); P=_published_walk B=_published_walk Q=_published_walk
-shipped space sum 0.0 shortfall 0.5756076872190761
-wood PASS draws PASS max |priced - published coil read| 0.0000 K over 96 steps; max |credited - applied| 0.000000 kW over 96 steps (96 coil calls); P=_published_walk B=_published_walk Q=_published_walk
-cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none

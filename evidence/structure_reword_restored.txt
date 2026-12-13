@@ -1,0 +1,3 @@
+RESULT class_excess_loc=16800 count
+RESULT module_excess_loc=21561 count
+2 STRUCTURE BUDGET(S) BREACHED
