@@ -452,6 +452,11 @@ def _dhw_build(
     )
 
 
+def _switch_ban(opt: HeatPumpOptimizer, shipped: np.ndarray) -> np.ndarray:
+    """The steps hot water is banned from because heating there makes a priced switch (``duty_legs.switch_ban``)."""
+    return duty_legs.switch_ban(shipped, _priced_stops(opt), _duty_floor(opt), _leg_rule(opt))
+
+
 def _avoid_priced_switches(
     opt: HeatPumpOptimizer,
     h: _Horizon,
@@ -460,6 +465,7 @@ def _avoid_priced_switches(
     objective: Callable[..., float],
     p_max: float,
     incumbent: tuple[np.ndarray, np.ndarray, str],
+    wood_temps: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, str]:
     """Try one hot-water plan placed where no priced switch follows it.
 
@@ -471,6 +477,9 @@ def _avoid_priced_switches(
     incumbent holds its. A refused candidate leaves the incumbent's
     requirement and availability in place. Not on a combi store, whose
     hot-water plan is a feasibility repair and never a scored candidate.
+    The candidate is built at ``wood_temps``, the coil read of the walk the
+    incumbent publishes (:func:`_self_priced_descent`), else at the zero-power
+    forecast.
     """
     space, dhw, _ = incumbent
     stops = _priced_stops(opt)
@@ -482,10 +491,10 @@ def _avoid_priced_switches(
     if kept_requirement is None or not duty_legs.switch_weight(shipped, tank, stops, p_max, floor, _leg_rule(opt)) > 0:
         return incumbent
     try:
-        ban = duty_legs.switch_ban(shipped, stops, floor, _leg_rule(opt))
+        ban = _switch_ban(opt, shipped)
         plan, requirement = _dhw_build(
             planner, h, p_max,
-            wood_temps=planner._dhw_coil_wood_forecast(h), placement_ban=ban,
+            wood_temps=planner._dhw_coil_wood_forecast(h) if wood_temps is None else wood_temps, placement_ban=ban,
         )
         forced_on = (
             np.zeros(ban.shape, dtype=bool) if h.dhw_pins is None
@@ -2205,11 +2214,14 @@ def _published_walk(
     """An arm's published (space, dhw, heat, status): past the priced-switch candidate, at W. The all-off arm on
     a coil (an entry ``wood`` forecast) builds at the coil read of its last walk inputs and re-scopes until W
     repeats, so the build it ships, its own last, is priced at the pair it publishes. If W does not repeat within
-    the rounds it returns ``None``: the arm is withdrawn, never ranked (D0-s3-02)."""
+    the rounds it returns ``None``: the arm is withdrawn, never ranked (D0-s3-02). A descended arm on a coil
+    prices itself the same way, but is never withdrawn (:func:`_self_priced_descent`)."""
     space, dhw, status = plan
-    if arm != _OFF or wood is None:
+    if wood is None:
         space, dhw, status = _avoid_priced_switches(opt, h, planner, space_of, objective, p_max, plan)
         return (*_walk_inputs(opt, space, dhw, p_max), status)
+    if arm != _OFF:
+        return _self_priced_descent(opt, h, planner, space_of, objective, p_max, plan)
     walked = _walk_inputs(opt, space, dhw, p_max)
     for _ in range(_SELF_PRICED_ROUNDS):
         built, requirement = _dhw_build(
@@ -2220,6 +2232,59 @@ def _published_walk(
             opt._dhw_requirement = requirement
             return (*walked, status)
     return None
+
+
+def _hot_water_pinned(opt: HeatPumpOptimizer, p_max: float, space: np.ndarray, dhw: np.ndarray) -> np.ndarray:
+    """The steps where space heating sits hard against the ceiling hot water left it: it wanted more power than
+    it could have, so its unconstrained demand there is at least the full compressor."""
+    headroom = duty_legs.space_headroom(p_max, dhw, opt._space_avail, _duty_floor(opt))
+    return (dhw > 1e-6) & (space >= headroom - 1e-3)
+
+
+def _self_priced_rounds(
+    opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, space_of: Callable[..., Any], p_max: float,
+    plan: tuple[np.ndarray, np.ndarray, str], ban: np.ndarray | None,
+) -> SimpleNamespace:
+    """A descended arm's self-pricing rounds from ``plan``: each builds hot water at the coil read of the last
+    walk inputs W (``ban`` held), re-solves space warm and re-takes W, until W repeats or the rounds run out. The
+    last round is returned with its score, requirement and W; ``opt._dhw_requirement`` is set to it."""
+    space, dhw, status = plan
+    walked = _walk_inputs(opt, space, dhw, p_max)
+    for _ in range(_SELF_PRICED_ROUNDS):
+        built, requirement = _dhw_build(
+            planner, h, p_max, space_demand=np.where(_hot_water_pinned(opt, p_max, space, dhw), p_max, space),
+            wood_temps=planner._dhw_coil_wood_forecast(h, walked[2], walked[1]), placement_ban=ban)
+        space, status, score = space_of(built.schedule, space)
+        dhw = built.schedule
+        prior, walked = walked, _walk_inputs(opt, space, dhw, p_max)
+        if np.allclose(walked[1], prior[1], atol=1e-4) and np.allclose(walked[2], prior[2], atol=1e-6):
+            break
+    else:
+        _LOGGER.debug("Descended hot water unconverged after %d rounds: W moved %.6f kW", _SELF_PRICED_ROUNDS,
+                      float(max(np.max(np.abs(walked[1] - prior[1])), np.max(np.abs(walked[2] - prior[2])))))
+    opt._dhw_requirement = requirement
+    return SimpleNamespace(score=score, space=space, dhw=dhw, status=status, requirement=requirement,
+                           draw_rates=built.draw_rates, walked=walked, avail=opt._space_avail)
+
+
+def _self_priced_descent(
+    opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, space_of: Callable[..., Any], objective: Callable[..., float],
+    p_max: float, plan: tuple[np.ndarray, np.ndarray, str],
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, str]:
+    """A descended arm's published (space, dhw, heat, status) on a coil: its own last self-priced round, never
+    withdrawn (the both arm is the solve's fallback). The priced-switch candidate is built at that round's coil
+    read; adopted, it re-prices itself with its ban held, and ships only where it still ranks lower."""
+    kept = _self_priced_rounds(opt, h, planner, space_of, p_max, plan, None)
+    incumbent = (kept.space, kept.dhw, kept.status)
+    candidate = _avoid_priced_switches(opt, h, planner, space_of, objective, p_max, incumbent,
+                                       wood_temps=planner._dhw_coil_wood_forecast(h, kept.walked[2], kept.walked[1]))
+    if candidate is not incumbent:
+        moved = _self_priced_rounds(opt, h, planner, space_of, p_max, candidate, _switch_ban(opt, kept.walked[0]))
+        if _hot_water_better(opt, h, moved.draw_rates, (kept.score, kept.space, kept.dhw, kept.requirement),
+                             (moved.score, moved.space, moved.dhw, moved.requirement)):
+            return (*moved.walked, moved.status)
+    opt._space_avail, opt._dhw_requirement = kept.avail, kept.requirement
+    return (*kept.walked, kept.status)
 
 
 def _better_objective(left: Any, right: Any) -> Any:
@@ -4274,12 +4339,7 @@ class HeatPumpOptimizer:
         side's net flux into it (``combi_space_net_kw``, R10-COMBI-TANK), the flux exchange.
         """
         try:
-            headroom = duty_legs.space_headroom(
-                p_max, dhw_power, self._space_avail, _duty_floor(self))
-            # Where space heating sits hard against the ceiling hot water left
-            # it, it wanted more power than it could have; its unconstrained
-            # demand there is at least the full compressor.
-            pinned = (dhw_power > 1e-6) & (space_power >= headroom - 1e-3)
+            pinned = _hot_water_pinned(self, p_max, space_power, dhw_power)
             wood_temps = planner._dhw_coil_wood_forecast(h, space_power, dhw_power)
             coil_replan = False
             if wood_temps is not None:
