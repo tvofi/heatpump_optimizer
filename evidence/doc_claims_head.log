@@ -81,7 +81,7 @@
   ok   no reader doc claims the entity prefix follows the entry name
 
 -- README requirements vs manifest.json (#1537)
-/tmp/tmp.bBJJoD5weS/wt/tests/doc_claims.py:131: DeprecationWarning: 'maxsplit' is passed as positional argument
+/root/wt-4276/tests/doc_claims.py:131: DeprecationWarning: 'maxsplit' is passed as positional argument
   return [re.split(r"[<>=!~\[]", r, 1)[0].strip() for r in manifest["requirements"]]
   ok   manifest.json still pins requirements (anchor)
   ok   README still has a Requirements section (anchor)
@@ -556,9 +556,9 @@
   ok   wear.py says wear is free of Home Assistant imports, and it imports without it (D5-s3-01)
   ok   a module importing no Home Assistant itself imports without it, but for ADR-002's named glue-reached set (D7-s1-06)
   ok   every entry of ADR-002's glue-reached set still needs Home Assistant (a cleared entry leaves the set)
-  RESULT base=e5dc86418049 files=229 long_units_base=2264 long_units_head=2265
+  RESULT base=2757ee47d54e files=229 long_units_base=2263 long_units_head=2262
   ok   comment ratchet self-test (40-word rule, per-file and total compares, --text-only arms)
-  FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE custom_components/heatpump_optimizer/coordinator.py: long units 77 -> 78; new: "Floored at ``CAPACITY_FLOOR_FRACTION`` of nameplate and at a clamped pump's ``run_floor_kw`` (a ..."; REFUSE custom_components/heatpump_optimizer/dhw_charges.py: long units 0 -> 1; new: "A step capped under the floor (clamped) or under that lowest level ..."; REFUSE scope total: long units 2264 -> 2265]
+  ok   no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)
 
 -- fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
   ok   every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes
@@ -631,12 +631,12 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
 No weather forecast available — using current conditions. Predictive optimization will be limited.
 Optimization failed: planted solve failure
 Traceback (most recent call last):
-  File "/tmp/tmp.bBJJoD5weS/wt/custom_components/heatpump_optimizer/coordinator.py", line 6268, in async_run_optimization
+  File "/root/wt-4276/custom_components/heatpump_optimizer/coordinator.py", line 6268, in async_run_optimization
     record = self._solve_record(solve_now, horizon)
-  File "/tmp/tmp.bBJJoD5weS/wt/tests/doc_claims.py", line 5953, in <lambda>
+  File "/root/wt-4276/tests/doc_claims.py", line 5953, in <lambda>
     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
                                           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.bBJJoD5weS/wt/tests/doc_claims.py", line 5953, in <genexpr>
+  File "/root/wt-4276/tests/doc_claims.py", line 5953, in <genexpr>
     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
 RuntimeError: planted solve failure
   ok   the observable reads false when the solve raises (its null control)
@@ -646,4 +646,5 @@ RuntimeError: planted solve failure
   ok   a gate its module no longer references is red (null control)
   ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
 
-1 of 473 checks FAILED
+ALL 473 checks PASSED
+rc=0

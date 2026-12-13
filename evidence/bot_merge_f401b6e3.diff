@@ -1,0 +1,47 @@
+commit f401b6e3942f42b543e6dc4f9b0f9f4f009908b5
+Merge: ec0ef573f3 2757ee47d5
+Author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+Date:   Sun Dec 13 17:36:46 2026 +0000
+
+    ci: merge main
+
+diff --cc tests/closures.json
+index 7ebea27c8a,4e9e680edb..b785afa6fe
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@@ -6572,8 -6570,8 +6572,9 @@@
+     "dev/audit/harnesses/r11_cop_map.py",
+     "dev/audit/harnesses/r11_cop_source.py",
+     "dev/audit/harnesses/r11_cycle_p2_mutants.py",
++    "dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py",
+     "dev/audit/harnesses/r11_d0_solver_basins.py",
+ +   "dev/audit/harnesses/r11_d12_clamped_floor.py",
+     "dev/audit/harnesses/r11_d12_idle_floor.py",
+     "dev/audit/harnesses/r11_dead_state_mutants.sh",
+     "dev/audit/harnesses/r11_denominator_planted.py",
+diff --cc tests/structure_budgets.json
+index 6deed25a35,a294dda89e..07b01965b8
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@@ -1,5 -1,5 +1,5 @@@
+  {
+-  "class_excess_loc": 16774,
+ - "class_excess_loc": 16759,
+++ "class_excess_loc": 16755,
+   "const_modules_over_50": 4,
+   "coordinator_attrs": 133,
+   "coordinator_multiassigned_attrs": 100,
+@@@ -16,9 -16,9 +16,9 @@@
+   "max_method_loc": 361,
+   "methods_over_150": 14,
+   "methods_over_200": 6,
+-  "module_excess_loc": 21580,
+ - "module_excess_loc": 21597,
+ - "name_kept_members": 38,
+++ "module_excess_loc": 21596,
+ + "name_kept_members": 37,
+-  "recorded_at": "3a96a0182ae717f38b73eef2bdaf41647175c013",
++  "recorded_at": "72445a43ec218bdd3660a3439ce779401a98119b",
+   "seam_cut_total": 415,
+   "unloaded_package_imports": 0
+  }
