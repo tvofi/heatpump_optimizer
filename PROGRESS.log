@@ -82,3 +82,4 @@
 1797151186 HB alive
 1797151301 DONE verdict merge c9c2ead7 pushed to probe/rev-4154-55864a61 (pending-ci closures, coverage)
 1797158938 HB alive
+1797159290 CKPT delta checks done: diff, claims, golden, budgets, archscore, vacuous probe, mutant; waiting env_drift + CI snapshot 9007d7df9a85
