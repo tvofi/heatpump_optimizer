@@ -2675,6 +2675,38 @@ async def options_advanced_pages():
         and config_flow.ThermalParameters.from_config({**BASE_ENTRY_DATA, **saved}).combi_tank_active,
         f"options={saved}",
     )
+    # The pre-fill compares with the STORED type: numbers edited under a kept
+    # type stand, and a change back to the default type writes its preset.
+    combi_store = {
+        const.CONF_DHW_ENABLED: True,
+        const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_MANUAL,
+        const.CONF_BUFFER_TANK_VOLUME: 504.0,
+        const.CONF_DHW_COMBI_TANK_ENABLED: True,
+        const.CONF_DHW_COMBI_TANK_TYPE: "external_station",
+    }
+    combi_saves = {}
+    for kind in ("external_station", const.DEFAULT_DHW_COMBI_TANK_TYPE):
+        flow, entry, _ = fresh_options(combi_store)
+        await flow.async_step_building(None)
+        await submit(flow, "building", {
+            **BUILDING_PAGE_ANSWERS, **combi_store, const.CONF_DHW_COMBI_TANK_TYPE: kind,
+            const.CONF_COMBI_DHW_EFFECTIVENESS: 0.6, const.CONF_COMBI_POTABLE_VOLUME_L: 12.0})
+        # Read as the model does: a value equal to an unstored default is omitted.
+        combi_saves[kind] = (entry.options.get(const.CONF_DHW_COMBI_TANK_TYPE),
+                             entry.options.get(const.CONF_COMBI_DHW_EFFECTIVENESS,
+                                               const.DEFAULT_COMBI_DHW_EFFECTIVENESS),
+                             entry.options.get(const.CONF_COMBI_POTABLE_VOLUME_L,
+                                               const.DEFAULT_COMBI_POTABLE_VOLUME_L))
+    preset = const.COMBI_TANK_PRESETS[const.DEFAULT_DHW_COMBI_TANK_TYPE]
+    check(
+        "opt_building",
+        "happy",
+        "a kept combi type keeps its edited numbers; a changed one writes its preset (#3225)",
+        combi_saves == {"external_station": ("external_station", 0.6, 12.0),
+                        const.DEFAULT_DHW_COMBI_TANK_TYPE: (const.DEFAULT_DHW_COMBI_TANK_TYPE,
+                                                            preset.effectiveness, preset.potable_volume_l)},
+        f"saved={combi_saves}",
+    )
 
     flow, entry, _ = fresh_options()
     await flow.async_step_building(None)
@@ -2752,6 +2784,23 @@ async def options_advanced_pages():
         f"{result.get('type')}/{result.get('step_id')} "
         f"enabled={entry.options.get(const.CONF_WOOD_FURNACE_ENABLED)!r}",
     )
+    # The block is judged over the submit merged onto the stored config: a
+    # stored probe rendered it on, so emptying that probe with no toggle in
+    # the submit keeps the block on as the explicit flag, the probe cleared.
+    flow, entry, _ = fresh_options(
+        pre_options={const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top"}
+    )
+    await flow.async_step_building(None)
+    result = await submit(flow, "building", {const.CONF_WOOD_TANK_VOLUME: 600.0})
+    check(
+        "opt_building",
+        "happy",
+        "emptying the probe that rendered the wood block saves the block on as the explicit flag",
+        shows_menu(result, "advanced")
+        and entry.options.get(const.CONF_WOOD_FURNACE_ENABLED) is True
+        and entry.options.get(const.CONF_WOOD_TANK_TOP_ENTITY) is None,
+        f"options={dict(entry.options)}",
+    )
     flow, entry, _ = fresh_options(
         pre_options={const.CONF_WOOD_FURNACE_ENABLED: True}
     )
@@ -2817,6 +2866,36 @@ async def options_advanced_pages():
         and entry.options.get(const.CONF_HOUSE_THERMAL_MASS) == stored_mass + 2.0,
         f"preset={entry.options.get(const.CONF_BUILDING_PRESET_ENABLED)!r}",
     )
+    # The zones page saves through the thermal sequence too (its own row of
+    # ``_SAVES``): a zone value the questionnaire derives, edited here,
+    # disarms it, and the sequence's part-load refusal holds on this page.
+    # Design choice: the refusal is judged on the submit, whichever page.
+    flow, entry, _ = fresh_options({const.CONF_BUILDING_PRESET_ENABLED: True})
+    await flow.async_step_thermal_model_zones(None)
+    result = await submit(flow, "thermal_model_zones", {const.CONF_UPPER_FLOOR_THERMAL_MASS: 7.5})
+    check(
+        "opt_thermal_model_zones",
+        "happy",
+        "editing a derived zone value on the zones page disarms the questionnaire",
+        shows_menu(result, "advanced")
+        and entry.options.get(const.CONF_BUILDING_PRESET_ENABLED) is False
+        and entry.options.get(const.CONF_UPPER_FLOOR_THERMAL_MASS) == 7.5,
+        f"options={dict(entry.options)}",
+    )
+    flow, entry, _ = fresh_options()
+    await flow.async_step_thermal_model_zones(None)
+    result = await submit(flow, "thermal_model_zones", {const.CONF_UPPER_FLOOR_THERMAL_MASS: 7.5,
+                                                        const.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: 1.0})
+    check(
+        "opt_thermal_model_zones",
+        "error",
+        "a part-load derate past its band's limit refuses the zones page's save",
+        shows(result, "thermal_model_zones")
+        and result.get("errors") == {const.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: "partload_derate_above_limit"}
+        and not entry.options,
+        f"errors={result.get('errors')} options={dict(entry.options)}",
+    )
+    await recover(flow, "thermal_model_zones", {const.CONF_UPPER_FLOOR_THERMAL_MASS: 7.5, **SAVE_CLOSE})
     # The performance map (#4002, Markus8510): a malformed map is refused on
     # its field at save and nothing is stored; a valid one saves as typed.
     flow, entry, _ = fresh_options()
