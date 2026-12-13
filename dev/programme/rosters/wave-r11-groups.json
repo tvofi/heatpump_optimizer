@@ -19372,6 +19372,55 @@
     "Moved from R11-D12-TWOZONE-NO-LOWER-LEARNER carry 0 (0-based, roster deabcbed5f) on the orchestrator's ruling of 2026-12-13 (carries route to live groups): #4252 merged at 9761df93bf and no live group owns the house-learner lower-zone seam. Re-measure at your merge base. Text verbatim:\n\nMoved from R11-D12-no-indoor-lower-floor carry 0 (0-based, roster at 2026-12-10T20:25Z) by the CARRY-ONLY-OPEN routing; re-measure at your merge base. Text verbatim:\n\nFrom r11-d12-no-indoor-lower-floor, body item 9d280c72: Lead measured, holds, not built here: with the indoor entity mapped and no lower-floor sensor on a two-zone model, the house learner's `house_heat_loss_scale` drifts to 0.8138 / 0.8104 / 0.8086 at P=1.15 / 1.29 / 1.43 over 96 cycles (the harness's `CELL indoor_no_lower ... house_scale=` field, `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py --power P | grep CELL`), identical at the merge base and at the head; null control, the lower-floor sensor mapped (arm indoor), holds 0.9998 / 1.0000 / 1.0000; the power perturbation leaves it at 0.81 throughout. Suspected cause, unverified: with no lower sensor `_update_current_state` sets the lower zone to the room temperature (`state.lower_floor_temperature = state.room_temperature`), the replay starts the lower zone there, and the true lower floor is about 0.8-1.0 K warmer (harness `true_lower` against `true_upper`). Its fix is not a gate on `learner_room_unread` (the indoor entity is mapped and the house is measured): freezing the house learner on every two-zone install without a lower sensor, or carrying the modelled lower zone between cycles, is a product choice, so by the brief it goes to the designer before building. Re-measure at the receiving stage's merge base with the same harness and arm. Carry: R11-D12-no-indoor-lower-floor (pending orchestrator ruling: designer routing) (items 9d280c72)",
     "Moved from R11-D12-TWOZONE-NO-LOWER-LEARNER carry 1 (0-based, roster deabcbed5f) on the orchestrator's ruling of 2026-12-13 (carries route to live groups): #4252 merged at 9761df93bf and no live group owns the house-learner lower-zone seam. Re-measure at your merge base. Text verbatim:\n\nIssue #3760 (class N-confounded-learner), wired here 2026-12-12 by the route-audit seat: the groups that held its findings are closed (R11-SEAM-learners merged as pull request 3933; R11-RECUT-cop-ask-band refused 2026-12-04 on the owner's ruling, which this carry does not reopen), so the public plan page listed it under no open group. This group's own finding, the house learner's heat-loss scale absorbing a lower zone the model sets to the room temperature, is an instance of the class, and the issue's sweep names coordinator._async_learn_lower_floor_loss (via _interval_measured_heat_kw) as another in this group's file. After your fix, at your merge base, run the class enumerator and probe the issue body names (sweep_N_confounded_learner.py with its controls; probe_N_unobserved_dhw.py). They are not on main at dc0facbae7: locate them as R11-CLOSEOUT-CLEANUP carry 21 says, or re-derive the check from the body's instance list. A class reading 0 with its controls holding closes once its root-cause record exists (RCA: owed; dev/governance/rules/defect-root-cause.md). A residual instance outside this group's seam routes to the live group of its seam or to a new group of this round, never to round 12."
    ]
+  },
+  {
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "wave": 1,
+   "fixture": false,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "group": "R11-ZERO-POWER-BUILDS-T3",
+   "size": "L",
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [
+    "optimizer.py"
+   ],
+   "owner_gate": null,
+   "findings": [],
+   "source": "programme",
+   "hotfix": true,
+   "hotfix_by": {
+    "rule": "owner-called",
+    "evidence": "tvofi 2026-12-13 ~19:1xZ, relayed by the orchestrator: \"I want you to fix t3\" (main red: T3 tests/features_plan.py, run 49127794534 job 151124550979)"
+   },
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "tests/features_plan.py",
+    "tests/features_model.py",
+    "tests/golden/claimed_drift.txt"
+   ],
+   "enumeration": "grep -n \"_dhw_coil_wood_forecast\\|def _co_optimize\" custom_components/heatpump_optimizer/optimizer.py",
+   "architect_note": "Cut 2026-12-13 by standing-dispatch-20261213r on the orchestrator's relay of the owner order \"I want you to fix t3\" (exempts the low-usage no-new-groups order for this item only). Critical path: main red. Owner group none. Designer first (0014), then design review, then the fixer on opus.",
+   "brief": "Designer first (decision 0014; designer.md): L group, no approved design, no live owner of the `_co_optimize` seam (R11-SEAM-SOLVER-COOPT is done). Source: BLOCKED.md at 6d20f7c8 (fixer-r11-hotfix-features-plan-t3, base e5dc8641); read it in full (`git show 6d20f7c8:BLOCKED.md`). Findings carried from it: (1) T3 (tests/features_plan.py) has been red since #4183 (3a96a018) introduced it, not since #4275; identical figures at 3a96a018, 98f4f5e8, e5dc8641; CI run 49127794534 job 151124550979 prints them. (2) The trigger is numpy's CPU SIMD dispatch, not BLAS or a dependency version: red on AMD EPYC 7763 (no AVX512), green on AVX512 runners; OPENBLAS_CORETYPE alone moves the gap only within the cap (SkylakeX 0.0000, Sandybridge 0.0002, Haswell 0.0164, Nehalem 0.0430 K); cloud-setup.sh --kernels cannot see this axis. (3) The failing arm is the descended (both) arm; T3's off-arm withdrawal is correct (off arm withdrawn, unforced with real _better_objective, and stubbed: all 1.1728 K, P=_co_optimize). (4) tests/features_model.py's merged P1 live checks (coil wood temps priced = published; credited draws = applied) are red under the same dispatch and stay green on CI only while shard 4 draws an AVX512 CPU. (5) Mechanism: HeatPumpOptimizer._co_optimize (optimizer.py) builds the coil replan at planner._dhw_coil_wood_forecast(h, space_power, dhw_power), the pre-replan pair, then adopts it on score with candidate_space, a new space descent; the published walk reads the coil under candidate_space, so the gap is how far the re-descent moved the space plan. Reproduce (about 45 s per tree): lines 1-61 of tests/features_plan.py plus its section \"The all-off arm prices its hot water at its own walk ...\" up to the `# T5: clamped` comment, run from tests/ with PYTHONPATH=hastub:., once plain and once with NPY_DISABLE_CPU_FEATURES=\"X86_V4 AVX512F AVX512CD AVX512VPOPCNTDQ AVX512VL AVX512BW AVX512DQ AVX512VNNI AVX512IFMA AVX512VBMI AVX512VBMI2 AVX512BITALG AVX512FP16 AVX512BF16 AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR GFNI VPCLMULQDQ VAES\". Null controls: AVX512 dispatch on 0.0164 K / 0.000084 kW (pass); off 1.1728 K / 0.009930 kW (fail); cap 0.05 K. The fix must pass under both NPY settings. Folds in roster carry 6 and carry 9 of R11-NIGHTLY-COLD-RANK, item zero-power-builds (design.md:116 at 5c457b70): the entry build (:5909) and descended builds (:492, lines at 45822d096a) priced at zero-power / pre-replan wood; const-8 wood_coil fixture reaches it at main, 1.5657 K / 0.013257 kW. Design questions BLOCKED.md leaves open: a self-pricing replan adopted only when converged vs a bounded gap vs more rounds vs a different fallback, given the both arm is the solve's fallback (no withdrawal) and the entry-build fallback is itself mispriced. Constraints: do not weaken or loosen T3 or the features_model.py P1 checks; do not pin numpy dispatch (NPY_DISABLE_CPU_FEATURES) in CI; the fix holds on every CPU dispatch, checked under both NPY settings; coil goldens may move: claim them in tests/golden/claimed_drift.txt per CLAUDE.md rule 3, never re-record.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "overlap admitted (R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-D0-GUESS-ENERGY-SEED, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2, R11-COLD-RANK-BOUND-REMEASURE): owner order 2026-12-13 'I want you to fix t3'; root of main's T3 red (BLOCKED.md 6d20f7c8); overlap with not-started optimizer.py groups admitted: _co_optimize coil replan only"
+   }
   }
  ]
 }
