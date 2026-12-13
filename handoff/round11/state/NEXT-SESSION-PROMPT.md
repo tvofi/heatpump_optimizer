@@ -13,10 +13,8 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
-- R11-SEAM-docs (stage carries-open, branch `handoff/r11-seam-docs`): `git fetch origin handoff/r11-seam-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-COP-SOURCE-P2 (stage in-progress, branch `fix/r11-outside-cop-source-p2`): `git fetch origin fix/r11-outside-cop-source-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-tank-ambient-entity (stage in-progress, branch `fix/r11-d12-tank-ambient-entity`): `git fetch origin fix/r11-d12-tank-ambient-entity && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-MUTATION-SURVIVOR-ROUTING (stage carries-open, branch `fix/r11-mutation-survivor-routing`): `git fetch origin fix/r11-mutation-survivor-routing && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-peak-guard-lever (stage in-progress, branch `fix/r11-d12-peak-guard-lever`): `git fetch origin fix/r11-d12-peak-guard-lever && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-clamped-caps (stage in-progress, branch `fix/r11-d12-clamped-caps`): `git fetch origin fix/r11-d12-clamped-caps && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-NIGHTLY-COLD-RANK (stage in-progress, branch `fix/r11-nightly-slow-lane`): `git fetch origin fix/r11-nightly-slow-lane && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -24,15 +22,13 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-D0-SOLVER-BASINS-P2 (stage in-progress, branch `fix/r11-d0-solver-basins-p2-optc-r2`): `git fetch origin fix/r11-d0-solver-basins-p2-optc-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-TWOZONE-NO-LOWER-LEARNER (stage in-progress, branch `fix/r11-d12-twozone-no-lower-learner`): `git fetch origin fix/r11-d12-twozone-no-lower-learner && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-HYBRID-SOURCE-P3 (stage in-progress, branch `fix/r11-outside-hybrid-source-p3a`): `git fetch origin fix/r11-outside-hybrid-source-p3a && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-SEAM-MODE-LABEL-SPLICE (stage in-progress, branch `fix/r11-seam-mode-label-splice`): `git fetch origin fix/r11-seam-mode-label-splice && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-SETTINGS-FIND (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D0-COMBI-DHW-BREACH-PRICE (stage in-progress, branch `fix/r11-d0-combi-dhw-breach-price`): `git fetch origin fix/r11-d0-combi-dhw-breach-price && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-DHW-EVIDENCE-P2 (stage in-progress, branch `fix/r11-outside-dhw-evidence-p2`): `git fetch origin fix/r11-outside-dhw-evidence-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-RESTART-BASELINE-WRITE (stage in-progress, branch `fix/r11-outside-restart-baseline-write`): `git fetch origin fix/r11-outside-restart-baseline-write && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-HOTFIX-CODEQL-REDOS-74 (stage in-progress, branch `fix/r11-hotfix-codeql-redos-74`): `git fetch origin fix/r11-hotfix-codeql-redos-74 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-EVAL-REV7 (stage in-progress, branch `fix/r11-eval-rev7`): `git fetch origin fix/r11-eval-rev7 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-D0-COMBI-DHW-BREACH-PRICE, R11-D0-SOLVER-BASINS-P2, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-D12-clamped-caps, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-EVAL-REV7, R11-HOTFIX-CODEQL-REDOS-74, R11-MUTATION-SURVIVOR-ROUTING, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-DHW-EVIDENCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-RESTART-BASELINE-WRITE, R11-OUTSIDE-SETTINGS-FIND, R11-OWNER-SCENARIO-SAVINGS, R11-SEAM-MODE-LABEL-SPLICE, R11-SEAM-docs, R11-TRAIN-THROUGHPUT-P2
+Ready next (after-edges satisfied; nothing open constrains them): R11-D0-COMBI-DHW-BREACH-PRICE, R11-D0-SOLVER-BASINS-P2, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-D12-clamped-caps, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-HOTFIX-CODEQL-REDOS-74, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-DHW-EVIDENCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-RESTART-BASELINE-WRITE, R11-OUTSIDE-SETTINGS-FIND, R11-OWNER-SCENARIO-SAVINGS, R11-TRAIN-THROUGHPUT-P2
 
 ## Resume steps
 
