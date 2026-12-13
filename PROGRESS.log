@@ -1,3 +1,4 @@
 1797137187 INIT r11-ciproxy-4258-c6ee3caf
 1797137190 HB alive
 1797137190 CKPT gate, self-tests and lints run; writing RESULT.md snapshot 7df605eab1fc
+1797137227 DONE ciproxy 4258 at c6ee3caf: VERDICT FAIL (stress red under overlap; owner-only and verdict-bus flaked under load, reruns pass); ref pushed
