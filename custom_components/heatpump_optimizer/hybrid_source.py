@@ -150,7 +150,7 @@ def refusal(config: Mapping[str, Any] | None) -> str | None:
     return _LAYOUT_REFUSALS.get(layout) or (REFUSED_WITH_WOOD if wood_furnace_on(config) else None)
 
 
-def offered(config: Mapping[str, Any] | None) -> bool:
+def offered(config: Mapping[str, Any] | None) -> TypeGuard[Mapping[str, Any]]:
     """The mode plans on this configuration: configured and allowed on its plant (D7); the
     supported-installs table's gate (``dev/audit/config/supported_installs.json``)."""
     return configured(config) and refusal(config) is None
