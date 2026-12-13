@@ -10528,7 +10528,7 @@ _armed = {
 }
 
 
-def _thermal_save(overrides):
+def _expert_page_posted_save(overrides):
     """Post the expert page back the way the browser does, and return the save.
 
     Through ``_submission``, never a hand-built dict. The distinction is the
@@ -10558,7 +10558,7 @@ def _thermal_save(overrides):
 # nothing. The browser still posts every pre-filled field, so "was a derived
 # key submitted?" is true here -- and answering that question instead of
 # "did a derived value change?" is what made this a regression.
-_noop = _thermal_save({})
+_noop = _expert_page_posted_save({})
 R.check(
     "a no-op Submit leaves the derivation exactly as it was",
     const.CONF_BUILDING_PRESET_ENABLED not in _noop,
@@ -10571,7 +10571,7 @@ R.check(
     f"a no-op Submit altered something: {_noop!r}",
 )
 
-_same = _thermal_save(
+_same = _expert_page_posted_save(
     {const.CONF_HOUSE_THERMAL_MASS: _single_derived[const.CONF_HOUSE_THERMAL_MASS]}
 )
 R.check(
@@ -10580,7 +10580,7 @@ R.check(
     f"saved {_same!r}",
 )
 
-_unrelated = _thermal_save({const.CONF_HEAT_PUMP_MAX_POWER: 9.0})
+_unrelated = _expert_page_posted_save({const.CONF_HEAT_PUMP_MAX_POWER: 9.0})
 R.check(
     "editing a field the questionnaire does not own leaves it armed",
     _unrelated.get(const.CONF_HEAT_PUMP_MAX_POWER) == 9.0
@@ -10588,7 +10588,7 @@ R.check(
     f"saved {_unrelated!r}",
 )
 
-_override = _thermal_save({const.CONF_HOUSE_THERMAL_MASS: 4.5})
+_override = _expert_page_posted_save({const.CONF_HOUSE_THERMAL_MASS: 4.5})
 R.check(
     "changing a derived value switches the derivation off, so the value keeps",
     _override.get(const.CONF_HOUSE_THERMAL_MASS) == 4.5
@@ -10739,6 +10739,18 @@ for _lang, _texts in (("strings", strings), *files.items()):
         and set(_texts["selector"]["dhw_disinfection_mode"]["options"])
         == {"observe", "control"}
         and "disinfection_control_needs_entity" in _texts["options"]["error"],
+    )
+# R11-D12-peak-guard-lever: the guard's two levers each act under a condition,
+# and its row is offered only where one exists. Read language-free: every
+# catalogue names the curve lever's output (its ECL110 topic) and carries
+# strings.json's sentence count. The pre-fix text did neither.
+_pg_src = strings["options"]["step"]["grid_connection"]["data_description"]["peak_guard_enabled"]
+for _lang, _texts in (("strings", strings), *files.items()):
+    _pg_text = _texts["options"]["step"]["grid_connection"]["data_description"]["peak_guard_enabled"]
+    R.check(
+        f"{_lang}: the peak guard's description states each lever's condition",
+        "ECL110" in _pg_text and _pg_text.count(". ") == _pg_src.count(". "),
+        _pg_text[:120],
     )
 
 base_keys = all_keys(strings)
@@ -46402,7 +46414,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,
         ("coordinator.py", "_async_load_manual_plan"): 1,
         ("coordinator.py", "_async_load_thermal_learning"): 1,
-        ("coordinator.py", "_async_setup_peak_guard"): 1,
+        ("power_guard.py", "warn_if_dormant"): 1,
         ("coordinator.py", "async_restore_learned_snapshot"): 1,
         # R10-FACTORY-RESET: one line per reset the user asked for, applied
         # or refused by Home Assistant's unload.
