@@ -84,7 +84,7 @@ def _load_module():
     pkg.__path__ = [SRC]
     sys.modules["hpo"] = pkg
 
-    for name in ("const", "drift", "open_meteo"):
+    for name in ("const", "drift", "replay_doc", "open_meteo"):
         spec = importlib.util.spec_from_file_location(
             f"hpo.{name}", os.path.join(SRC, f"{name}.py")
         )
@@ -565,9 +565,11 @@ class _FakeSession:
     def __init__(self, responses):
         self._responses = list(responses)
         self.calls = []
+        self.params = []
 
     def get(self, url, params=None, timeout=None):
         self.calls.append(url)
+        self.params.append(params)
         item = self._responses.pop(0)
         if isinstance(item, BaseException):
             raise item
@@ -630,6 +632,18 @@ hourly_body = {
     "relative_humidity_2m": [80.0, 80.0, 75.0, 70.0, 65.0, 68.0],
     "snowfall": [0.0, 0.0, 0.0, 0.1, 0.0, 0.0],
 }
+# Both requests send the coordinate at two places, the ceiling for one leaving
+# the install (replay_doc.MAX_COORDINATE_DECIMALS), never the six it was given.
+_point_client = om.OpenMeteoSolar(hass=None, latitude=12.345678, longitude=-45.678912)
+_point_session = _FakeSession([_FakeResponse(500), _FakeResponse(500)])
+run(_point_client._fetch_forecast(_point_session))
+run(_point_client._fetch_observed(_point_session))
+_point_sent = [(p["latitude"], p["longitude"]) for p in _point_session.params]
+check(
+    "the forecast and satellite requests send the coordinate at two decimal places",
+    _point_sent == [("12.35", "-45.68"), ("12.35", "-45.68")],
+    repr(_point_sent),
+)
 fc2 = om.OpenMeteoSolar(hass=None, latitude=60.061, longitude=16.995)
 hourly_series = run(fc2._fetch_forecast(_FakeSession([_FakeResponse(200, {"hourly": hourly_body})])))
 check(
