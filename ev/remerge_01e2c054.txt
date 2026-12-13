@@ -1,0 +1,34 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 16825 + both deltas = 16778
+  module_excess_loc: 21533 + both deltas = 21534
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1717 entries)
+  re-run the gate that owns this file before pushing
+commit 01e2c054a452048a458a4ceec23783ceea29db8c
+Merge: fcfb461f92 2c6ade6f92
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Dec 13 08:34:32 2026 +0100
+
+    merge main 2c6ade6f into fix/r11-d0-combi-dhw-breach-price: clean with the merge drivers (structure_budgets and closures through the ledger driver); structure: record class_excess_loc 16778 -> 16775 (the merged tree measures three lines better than the driver's sum)
+
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index b30c393a26..457b2aa00f 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16778,
++ "class_excess_loc": 16775,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -18,7 +18,7 @@
+  "methods_over_200": 6,
+  "module_excess_loc": 21534,
+  "name_kept_members": 38,
+- "recorded_at": "bc53152a0b9a5c84f50ba6a9a71d51afa8dca753",
++ "recorded_at": "f5c94d305a971694f941fb62f3e16fc38a76fc2e",
+  "seam_cut_total": 415,
+  "unloaded_package_imports": 0
+ }
