@@ -44,6 +44,9 @@ _LOGGER = logging.getLogger(__name__)
 
 SPACE = "space"
 DHW = "dhw"
+#: A duty that makes no heat (the actual-duty role's ``idle`` or ``defrost``):
+#: observed, and weighted by neither share.
+NO_HEAT = "no_heat"
 
 #: Refresh drift tolerated in the close: Home Assistant schedules a refresh
 #: after the previous one ends, so the cadence is the interval plus the
@@ -208,9 +211,9 @@ class ModeDwell:
                 return None
             if seg.duty == SPACE:
                 space += _hours(hi, lo)
-            else:
+            elif seg.duty == DHW:
                 dhw += _hours(hi, lo)
-        return space, dhw
+        return (space, dhw) if space + dhw > 0.0 else None
 
     def prune(self, before: datetime) -> None:
         """Drop the segments that end before ``before``; the one covering it stays."""
@@ -221,8 +224,16 @@ class ModeDwell:
         del self.segments[:keep]
 
 
-def observed_duty(mode_key: str | None, live: bool) -> str | None:
-    """The single duty a live mode read names, else ``None`` (unobserved)."""
+def observed_duty(mode_key: str | None, live: bool, served: str | None = None) -> str | None:
+    """The single duty this cycle's reads name, else ``None`` (unobserved).
+
+    The actual-duty role's reading (``served``, ``pump_signals.read_duty``)
+    decides first, as ``duty_ledger.dhw_evidence`` reads it (#4243): the
+    pump's own report, where a mode select may show the optimizer's write;
+    ``idle`` and ``defrost`` are :data:`NO_HEAT`. Unread, a live mode read.
+    """
+    if served is not None:
+        return {"space": SPACE, "dhw": DHW}.get(served, NO_HEAT)
     return {MODE_HEAT: SPACE, MODE_DHW: DHW}.get(mode_key or "") if live else None
 
 
@@ -469,10 +480,12 @@ class HeatEnergyMeter:
     _step: tuple[float, float] | None = None
 
     def observe_mode(
-        self, at: datetime, mode_key: str | None, live: bool, changed_at: datetime | None
+        self, at: datetime, mode_key: str | None, live: bool, changed_at: datetime | None,
+        served: str | None = None, served_since: datetime | None = None,
     ) -> None:
-        """Fold this cycle's mode read into the dwell: its key, whether it was read live, and when it changed."""
-        self.dwell.observe(at, observed_duty(mode_key, live), changed_at)
+        """Fold this cycle's duty into the dwell (:func:`observed_duty`): the actual-duty role's
+        ``served`` since ``served_since`` where it read, else the mode's key, read live or not, since ``changed_at``."""
+        self.dwell.observe(at, observed_duty(mode_key, live, served), changed_at if served is None else served_since)
 
     def observe_cycle(
         self, at: datetime, signals: Any, heat: Any, elec_kwh: float | None, cadence_min: float,
@@ -480,8 +493,8 @@ class HeatEnergyMeter:
     ) -> None:
         """This cycle's mode and counter reads (#2261), as the coordinator holds them.
 
-        ``signals`` is the pump's ``PumpSignals`` (a mode read live,
-        ``mode_live``, is observed), ``heat`` the heat counter's reading (its
+        ``signals`` is the pump's ``PumpSignals`` (its actual-duty role's
+        ``duty`` where it read, else a mode read live, ``mode_live``, is observed), ``heat`` the heat counter's reading (its
         value only when it read, configured when it names an entity),
         ``cadence_min`` the optimization interval in minutes, ``bounds_h`` the
         interval learners' sample bounds and ``params`` the thermal parameters
@@ -491,7 +504,7 @@ class HeatEnergyMeter:
         element or pump heater on, the heat :meth:`dhw_heat_step` reads.
         """
         self.tank_c = (self.tank_c[1], tank_c)
-        self.observe_mode(at, signals.mode.key, signals.mode_live, signals.mode_changed_at)
+        self.observe_mode(at, signals.mode.key, signals.mode_live, signals.mode_changed_at, signals.duty, signals.duty_since)
         last, last_at, heat_kwh = self.heat.last, self.heat.last_at, heat.value if heat.ok else None
         self.observe_counters(
             at, heat_kwh, elec_kwh, configured=bool(heat.entity_id),
