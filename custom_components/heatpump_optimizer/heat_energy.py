@@ -90,9 +90,12 @@ class CounterDelta:
     last: float | None = None
     last_at: datetime | None = None
     quantum: float | None = None
+    #: This cycle's step from the read before it, kWh; ``None`` unread, first or backwards.
+    step: float | None = None
 
     def observe(self, kwh: float | None, at: datetime) -> None:
         """Fold one read; ``None`` (unread this cycle) leaves the counter as it was."""
+        self.step = None if kwh is None or self.last is None or kwh < self.last else kwh - self.last
         if kwh is None:
             return
         if self.last is not None and kwh > self.last:
@@ -513,6 +516,19 @@ class HeatEnergyMeter:
         (kwh, hours), a = self._step, self.attribution(plan_split)
         return HeatStep(kwh * self.booked_dhw_share(plan_split), kwh * dhw_share(a) if a.observed else kwh,
                         hours, self.heat.quantum)
+
+    @property
+    def span_turned(self) -> bool:
+        """A span (re)opened at this cycle's read: the one before it, if any, closed or was refused."""
+        return self._opened
+
+    def cycle_elec_kwh(self, power_kw: float | None) -> float | None:
+        """This cycle's electricity, kWh: the power reading over the cycle's
+        window, else the electric counter's step; ``None`` with neither."""
+        prev, now = self.cycle
+        if power_kw is not None and prev is not None and now is not None:
+            return power_kw * _hours(now, prev)
+        return self.elec.step
 
     def unplanned_charge(self, plan_split: tuple[float, float]) -> bool:
         """This cycle's interval, on ``plan_split``, was a charge the plan never asked for."""
