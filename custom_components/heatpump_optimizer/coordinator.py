@@ -244,7 +244,6 @@ from . import comfort_band
 from . import draw_range
 from . import heat_energy, heat_price
 from . import hybrid_source, learning_freeze
-from .const import CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY
 from . import heat_curve
 from . import mixing_valve
 from . import off_restore
@@ -1059,57 +1058,21 @@ def _replay_step(
     )
 
 
-def _replay_source_step(model: ThermalModel, *args: Any) -> tuple[float, float]:
-    """:func:`_replay_step` with the hybrid source: the interval's source kWh and the kWh
-    it charged into the store (the emitters drew less than the source gave, D2's
-    negative store share), read off the kernel's step ledgers in the worker."""
-    _replay_step(model, *args)
-    source_kwh = model._step_source_kw * args[4]
-    return source_kwh, max(0.0, source_kwh - model._step_emitter_kwh)
-
-
-def _hybrid_step(coord: Any) -> Any:
-    """The hybrid source's ``SourceStep`` while it is configured, allowed on this plant and available."""
-    ctx = _ctx_of(coord)
-    refused = hybrid_source.refusal(ctx._config, layout=ctx._thermal_params.topology_layout,
-                                    wood=wood_furnace_on(ctx._config))
-    return hybrid_source.source_step(ctx._config, hybrid_source.flags_of(coord), refused=refused,
-                                     cooling=bool(coord._pump_signals.mode.cooling),
-                                     reading=hybrid_source.observed(coord).reading)
-
-
-def _hybrid_forecast(coord: Any, n: int) -> dict[str, Any]:
-    """The solve's source fields (#4001, design 4f7c96badd D6), read on the loop; none unconfigured.
-
-    The availability entity is a season switch that rarely changes state, so
-    its age is no staleness, as the fault flag's is not; the cost entity wins
-    while fresh, else the entered number."""
-    cfg = _ctx_of(coord)._config
-    if not hybrid_source.configured(cfg):
-        return {}
-    reader = entry_reader(coord.hass, cfg, now=dt_util.utcnow)
-    avail, cost = CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY
-    hybrid_source.observe(coord, reading=reader.read_bool(avail, max_age_minutes=UNBOUNDED) if cfg.get(avail) else None)
-    price = hybrid_source.cost_per_kwh(cfg, reader.read(cost) if cfg.get(cost) else None)
-    return hybrid_source.forecast(_hybrid_step(coord), price, n)
-
-
 async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None) -> None:
-    """The executed interval replayed with the source it ran under, for the hybrid freeze
-    rows (design 558aa60aa6 section 4a); no replay leaves it unknown, which fails closed."""
-    if not hybrid_source.configured(_ctx_of(coord)._config):
-        return
-    replayed, step = None, _hybrid_step(coord)
-    if step is not None and interval is not None:
-        try:
-            replayed = await _await_off_loop(
-                coord.hass, _replay_source_step, coord._thermal_model, interval.state, interval.power,
-                interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
-                interval.start.hour + interval.start.minute / 60.0, _interval_measured_heat_kw(coord),
-                coord._flow_bias.house_heat_kw, step)
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("hybrid source replay failed: %s", err)
-    hybrid_source.observe(coord, interval=replayed)
+    """The executed interval replayed with the source it ran under, for the hybrid freeze rows
+    (design 558aa60aa6 section 4a); no replay leaves it unknown, which fails closed."""
+    ctx = _ctx_of(coord)
+    if hybrid_source.configured(ctx._config):
+        step = hybrid_source.source_step(coord, ctx._config, ctx._thermal_params.topology_layout,
+                                         cooling=bool(coord._pump_signals.mode.cooling))
+        hybrid_source.observe(coord, interval=None if step is None or interval is None else await _replay_interval(
+            coord, interval.state, interval.power, interval.state.outdoor_temperature, interval.start,
+            interval.dt_h, "Hybrid source", _interval_measured_heat_kw(coord), step, fn=_hybrid_replay))
+
+
+def _hybrid_replay(model: ThermalModel, *args: Any) -> tuple[float, float]:
+    """:func:`_replay_step` with the source, through ``hybrid_source.replay``: the worker's job."""
+    return hybrid_source.replay(_replay_step, model, *args)
 
 
 class FabricInterval(NamedTuple):
@@ -1137,6 +1100,8 @@ async def _replay_interval(
     dt_h: float,
     label: str,
     heat_kw: float | None,
+    *source: Any,
+    fn: Callable[..., Any] | None = None,
 ) -> Any:
     """Replay the elapsed interval through the model, or None if it failed.
 
@@ -1146,14 +1111,14 @@ async def _replay_interval(
     ``heat_kw`` is what the interval delivered (:func:`_interval_measured_heat_kw`,
     or a counter span's), and ``label`` names the learner in the debug line a
     failed simulation leaves. The inputs, the house meter among them, are read here, on the loop;
-    :func:`_replay_step` runs in the process worker.
+    ``fn`` (:func:`_replay_step`, or the hybrid source's ``source`` replay) runs in the process worker.
     """
     try:
         return await _await_off_loop(
-            coord.hass, _replay_step, coord._thermal_model, previous_state,
+            coord.hass, fn or _replay_step, coord._thermal_model, previous_state,
             previous_power, outdoor, coord._current_weather(), dt_h,
             previous_time.hour + previous_time.minute / 60.0,
-            heat_kw, coord._flow_bias.house_heat_kw,
+            heat_kw, coord._flow_bias.house_heat_kw, *source,
         )
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("%s learning simulation failed: %s", label, err)
@@ -6240,7 +6205,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             start_time=solve_now,
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
             forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)},
-                                    _hybrid_forecast(self, n)),
+                                    hybrid_source.forecast(self, ctx._config, entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
+                                                           n, params.topology_layout, cooling=bool(self._pump_signals.mode.cooling))),
             limits=SolveLimits(
                 space_pins=space_pins,
                 dhw_pins=dhw_pins,
