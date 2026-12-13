@@ -1,0 +1,5 @@
+RESULT functions_cc_over_15=25 count
+RESULT module_excess_loc=21593 count
+  ok   functions_cc_over_15 25 <= 25
+  ok   module_excess_loc 21593 <= 21593
+STRUCTURE RATCHET PASSED
