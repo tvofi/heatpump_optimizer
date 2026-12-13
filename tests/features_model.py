@@ -2798,6 +2798,24 @@ R.check(
 )
 
 
+# R11-D12-TWOZONE-LEARNER-P2: a setup (a restart, a reload) closes its first interval on the
+# room stand-in, since nothing persists the carried lower zone. Replayed from it, the carry
+# took the lower zone's time constant to forget the cold start, and the house scale booked the
+# gap as loss meanwhile (0.89 after 12 h at the finder's 1.43 kW, back at 1.0 after 4 days).
+# The first carried interval now opens at the model's lower zone at rest.
+_tl_setup = {
+    "two-zone, no lower sensor": _tl_loop(24, lower_sensor=False),
+    "two-zone, lower sensor (null)": _tl_loop(24, lower_sensor=True),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: over a setup's first 12 h with no lower-floor sensor the house scale "
+    "holds at the plant's 1.0, as the mapped sensor's row does, and the baseline's lower zone is the true one",
+    all(abs(v[0] - 1.0) < 0.01 for v in _tl_setup.values())
+    and abs(_tl_setup["two-zone, no lower sensor"][1] - _tl_setup["two-zone, no lower sensor"][2]) < 0.05,
+    "\n".join(f"{k}: scale {v[0]:.4f} baseline lower {v[1]:.3f} true {v[2]:.3f}" for k, v in _tl_setup.items()),
+)
+
+
 # The D12 matrix of the carry (zones x lower-floor sensor x indoor x floor return x heat
 # meter x interval), one closed interval each: who is carried, from what, and the interval
 # both learners replay handed on unchanged. ``_replay_interval`` is spied; the replay itself
