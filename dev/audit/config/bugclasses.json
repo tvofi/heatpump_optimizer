@@ -5883,6 +5883,24 @@
         "dev/audit/rca/R11-RCA-3729-OPEN-AXIS.md"
       ]
     },
+    "R11-RCA-CLASS-OPEN-AXIS-D12": {
+      "class": null,
+      "level": "instance-or-process",
+      "subject": "17 class-open axis blocks (d12 or language) on 15 PRs over 2026-12-05..12-12, 26.4 h/day of lead time; read: #4222 (predicate filters sv/de while the claim names six languages, blocked twice), #4251 (carried row 11 restated as another cell), #4252 (reach traced on inputs, not on readers of the state the diff writes)",
+      "trigger": "bottleneck alarm 2026-12-12 16:28Z: class-open 3 of 9 blocks, all axis unenumerated",
+      "date": "2026-12-12",
+      "status": "proposed",
+      "parts_missing": [
+        "not built (tooling freeze, round-end triage): P-R11-D12-CELL-LEDGER (matrix as an enumerate.py d12-cells --ledger join, carried rows by cell id), P-R11-LANG-SUBSET-LINE (advisory diff-scoped prepr line), P-R11-WRITER-READERS (one clause in designer.md step 5 and fixer.md step 17)"
+      ],
+      "process_state": "(c): every body carried a D12 matrix and named a rule, each reviewer blocked the axis once; the matrix is prose never joined to d12-cells (the --ledger join runs only in the finder lane), a predicate's set is never compared with the claim's, and reach is traced on inputs only",
+      "countermeasure": "proposed: the brief's axis-naming check measured 0 of 3 and refused; cell ledger (1 of 3 read, 0.86 s a run), language-subset line (2 of 17 blocks, 1 line on 18 shadow heads, 0.19 against 4.1 h/day), writer-readers clause (1 of 3, 0.17 h/day); shadow measure blocks.py per day over round 12 against 2.2 axis blocks/day",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R11-RCA-CLASS-OPEN-AXIS-D12.md",
+      "doc": [
+        "dev/audit/rca/R11-RCA-CLASS-OPEN-AXIS-D12.md"
+      ]
+    },
     "R11-RCA-BOTMERGE-ROW": {
       "class": "N-postreview-merge-red",
       "level": "instance-or-process",
