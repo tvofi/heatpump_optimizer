@@ -1681,6 +1681,7 @@ from heatpump_optimizer import boost as _boost_mod
 _store_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
+    _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
 _listed_suffixes = set(
     _re.findall(r"heatpump_optimizer_<entry id>_(\w+)", _removal_text)
@@ -1690,7 +1691,7 @@ R.check(
     _store_suffixes and _listed_suffixes == _store_suffixes,
     f"documented {sorted(_listed_suffixes)}, code keeps {sorted(_store_suffixes)}",
 )
-_store_count_word = {10: "ten", 12: "twelve"}.get(len(_store_suffixes), str(len(_store_suffixes)))
+_store_count_word = {10: "ten", 12: "twelve", 13: "thirteen"}.get(len(_store_suffixes), str(len(_store_suffixes)))
 R.check(
     "the README's store-file count is the census, not a carried ten",
     f"in {_store_count_word} files" in _removal_text,
@@ -2828,16 +2829,16 @@ R.check(
     and isinstance(_blind_coord._current_action, dict),
 )
 R.section("S1 hub refs via _ctx (#377)")
-_raw = vars(_blind_coord)
+_raw_view = vars(_blind_coord)
 R.check(
     "the four write-once hubs are not raw instance attributes",
-    "_config" not in _raw
-    and "_thermal_params" not in _raw
-    and "_current_state" not in _raw
-    and "_opt_config" not in _raw,
+    "_config" not in _raw_view
+    and "_thermal_params" not in _raw_view
+    and "_current_state" not in _raw_view
+    and "_opt_config" not in _raw_view,
     "raw leftover: " + ", ".join(
         k for k in ("_config", "_thermal_params", "_current_state", "_opt_config")
-        if k in _raw
+        if k in _raw_view
     ),
 )
 import ast as _ast_s1
@@ -5255,6 +5256,8 @@ _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY"
     "read through EntryConfig")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
+    "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
+                        "EntryConfig gains them with the options that offer them (#4001 part 3b)",
     "away.py": "config_from_mapping builds AwayConfig, the away subsystem's own parsed "
                "object; _migrate_helpers pops keys off the stored options it rewrites",
     "debugger.py": "the collector switch is an options-only flag, read from the entry's own "
@@ -9783,10 +9786,11 @@ for _step in options._MENU_LABELS:
     if not _sresult.get("menu_options"):
         _odd_outcomes.append(f"{_step}: menu without menu_options")
         continue
-    if _step in ("setup_overview", "factory_reset"):
-        # The one read-only page: back to the menu with nothing written. And
-        # the factory reset (R10-FACTORY-RESET): untouched, it is unconfirmed,
-        # which is the menu back with nothing written -- its null control.
+    if _step in ("setup_overview", "factory_reset", "find_setting", "all_settings"):
+        # The read-only pages: back to the menu with nothing written. The
+        # overview, and the find and text pages (#4244), whose empty submit
+        # returns the first menu. And the factory reset (R10-FACTORY-RESET):
+        # untouched, it is unconfirmed, the menu back with nothing written.
         if _sf._entry.options or _sf.hass.config_entries.updated:
             _unwritten_menus.append(_step)
         continue
@@ -9875,15 +9879,15 @@ R.section("Option page schemas")
 # broke: a field whose default does not satisfy its own selector fails only
 # when the user leaves it alone, so clicking through the flow by hand can miss
 # it entirely.
-_pages = _render_option_pages(options)
+_option_pages = _render_option_pages(options)
 
 R.check(
     "every menu page renders a schema",
-    set(_pages) == set(options._MENU_LABELS),
-    str(set(_pages) ^ set(options._MENU_LABELS)),
+    set(_option_pages) == set(options._MENU_LABELS),
+    str(set(_option_pages) ^ set(options._MENU_LABELS)),
 )
 
-for step, schema in sorted(_pages.items()):
+for step, schema in sorted(_option_pages.items()):
     ok, detail = _defaults_survive_their_own_selectors(schema)
     R.check(f"the {step} page can be submitted untouched", ok, detail)
 
@@ -9893,7 +9897,7 @@ for step, schema in sorted(_pages.items()):
 # "required key not provided @ data['name']".
 _legacy = sorted(
     f"{step}.{key}"
-    for step, schema in _pages.items()
+    for step, schema in _option_pages.items()
     for key, sel in _entity_selectors(schema)
     if "domain" in sel.config or "device_class" in sel.config
 )
@@ -9905,7 +9909,7 @@ R.check(
 
 _unfiltered = sorted(
     f"{step}.{key}"
-    for step, schema in _pages.items()
+    for step, schema in _option_pages.items()
     for key, sel in _entity_selectors(schema)
     if not sel.config.get("filter")
 )
@@ -9919,7 +9923,7 @@ R.check(
 # plumbing, not a detector setting, so the option lives beside the wood tank it
 # depends on -- since v4.0.0 that is the combined heating-system page. The
 # wood-furnace toggle (#463) hides the coil until the furnace is on.
-_building_fields = _schema_keys(_pages["building"])
+_building_fields = _schema_keys(_option_pages["building"])
 R.check(
     "the wood-furnace toggle is on the building page even when off",
     const.CONF_WOOD_FURNACE_ENABLED in _building_fields,
@@ -9979,17 +9983,17 @@ _WIDE_PAGES = (
 _ungrouped_wide = [
     step
     for step in _WIDE_PAGES
-    if not any(_nested_schema(value) for _key, value in _pages[step].schema.items())
+    if not any(_nested_schema(value) for _key, value in _option_pages[step].schema.items())
 ]
 R.check(
     "the ten wide options pages group their fields with section()",
     not _ungrouped_wide,
     ", ".join(_ungrouped_wide),
 )
-_entities_nested = list(_entity_selectors(_pages["entities"]))
+_entities_nested = list(_entity_selectors(_option_pages["entities"]))
 _entities_one_level = [
     (getattr(key, "schema", key), value)
-    for key, value in _pages["entities"].schema.items()
+    for key, value in _option_pages["entities"].schema.items()
     if isinstance(value, config_flow.selector.EntitySelector)
 ]
 R.check(
@@ -11423,7 +11427,7 @@ def _collect_flow_form(flow_name, result):
             _flow_sections.add((flow_name, step, path[0]))
 
 
-for step, schema in _pages.items():
+for step, schema in _option_pages.items():
     _collect_flow_form("options", {"step_id": step, "data_schema": schema})
 _collect_flow_form("options", _wood_on_form)
 for _row in config_flow._OPTION_FIELDS:
@@ -11485,15 +11489,15 @@ R.check(
 )
 for _cat_name, _cat in _catalogues.items():
     for _kind, _what in (("data", "label"), ("data_description", "description")):
-        _raw = sorted(
+        _raw_view = sorted(
             f"{flow}.{step}.{'sections.' + path[0] + '.' if path else ''}{_kind}.{key}"
             for flow, step, path, key in _flow_fields
             if (_frontend_flow_text(_cat, flow, step, path, _kind, key) or key) == key
         )
         R.check(
             f"every flow field has a {_what} where the frontend looks, in {_cat_name}",
-            not _raw,
-            f"{len(_raw)} of {len(_flow_fields)} render the raw key: " + ", ".join(_raw[:6]),
+            not _raw_view,
+            f"{len(_raw_view)} of {len(_flow_fields)} render the raw key: " + ", ".join(_raw_view[:6]),
         )
     _raw_sections = sorted(
         f"{flow}.{step}.sections.{name}"
@@ -12640,6 +12644,10 @@ R.check(
 )
 
 switches = collect(switch_mod)
+# #4001: the hybrid source's two switches, added only with the mode configured.
+_hy_fc = FakeCoordinator(DATA)
+_hy_fc._config = {"hybrid_source_enabled": True}  # effective_config parses the entry config, not the payload
+hybrid_switches = [s for s in collect(switch_mod, coordinator=_hy_fc) if s._attr_translation_key.startswith("hybrid_")]
 R.check(
     "the switch platform adds the optimizer, away, boost, block and external-heat override switches",
     len(switches) == 7,
@@ -14612,7 +14620,7 @@ _named_entities = (
     [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
-    + [("switch", s) for s in switches]
+    + [("switch", s) for s in (*switches, *hybrid_switches)]
     + [("datetime", d) for d in dt_entities]
     + [("climate", c) for c in climates]
 )
@@ -15806,7 +15814,7 @@ R.check(
     len(
         [
             k
-            for k in _pages["heat_curve"].schema
+            for k in _option_pages["heat_curve"].schema
             if str(getattr(k, "schema", k)).startswith("ecl110")
         ]
     )

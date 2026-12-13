@@ -2611,6 +2611,386 @@ R.check(
 )
 
 
+R.section("R11-OUTSIDE-RESTART-BASELINE-WRITE: a reload keeps the plan's mode until the first plan (#3529, ruling B)")
+# #3529: after a reload the mode select read Heating + DHW for the 11-12 minutes
+# before the first solve. The writer was the unload's hand-back of the row
+# (off_restore -> pump_arbiter._release_row), not a start-up write. The owner's
+# ruling "B" (tvofi, 2026-12-12) defers that hand-back by off_restore's unload
+# grace: a setup inside it into a plan mode under duty control keeps the row
+# armed; removal, disable, the window's end and any other setup hand it back.
+# Each scenario drives the real ``async_unload_entry`` / ``async_setup_entry``
+# (tests/harness.py's manager halves) over the arbiter plant of tests/plants.py,
+# every call applied to the state machine as the device would.
+import heatpump_optimizer as _rb_integ  # noqa: E402
+from harness import ha_setup_entry as _rb_setup, ha_stop as _rb_stop, ha_unload_entry as _rb_unload  # noqa: E402
+from homeassistant.helpers import storage as _rb_storage  # noqa: E402
+from plants import (  # noqa: E402
+    _R11AR_IDS, _R11AR_T0, _r11ar_config, _r11ar_coord, _r11ar_drive, _r11ar_hass, _r11ar_plan, _r11ar_settle,
+)
+
+from heatpump_optimizer import off_restore as _rb_or  # noqa: E402
+from heatpump_optimizer.const import MODE_OFF as _RB_OFF  # noqa: E402
+
+_RB_ROW = ("select.pump_mode", "number.dhw_set")
+#: The GCHV night registers (D16-s3-01) and what each reads before the optimizer's first write.
+_RB_NIGHT = {"number.hp_night_mode_start_hour": "21", "number.hp_night_mode_start_minute": "0",
+             "number.hp_night_mode_end_hour": "5", "number.hp_night_mode_end_minute": "0"}
+_RB_FLAG = "binary_sensor.hp_night_mode_frequency_reduction_active"
+
+
+def _rb_prices(hass):
+    """The entity price source, 48 hourly rows from the frozen clock: setup refreshes offline."""
+    hour = _ca_dt.now().replace(minute=0, second=0, microsecond=0)
+    rows = [{"start": (hour + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]
+    hass.states.set("sensor.prices", FakeState("0.5", attributes={"raw_today": rows}))
+
+
+def _rb_cfg(select=True, dhw=True, duty_entity=False, duty="control", night=False):
+    """The plant's config over the D12 axes the row reaches: the mode select, hot water, the actual-duty role."""
+    cfg = {**_r11ar_config(duty=duty), "price_source": "entity", "price_entity": "sensor.prices",
+           "dhw_enabled": dhw}
+    if not select:
+        cfg.pop("heat_pump_mode_entity")
+    if dhw:
+        cfg["dhw_temp_entity"] = "sensor.dhw"
+    if duty_entity:
+        cfg["heat_pump_duty_entity"] = "sensor.duty"
+    if night:  # a silent window over a capacity-limited flag: the arbiter holds the night registers
+        cfg.update(heat_pump_capacity_limited_entity=_RB_FLAG, quiet_silent_windows="22:00-06:00",
+                   silent_mode_fraction=0.7)
+    return cfg
+
+
+def _rb_row(hass):
+    return tuple(hass.states.get(e).state for e in _RB_ROW)
+
+
+def _rb_row_writes(calls):
+    return [(d.get("entity_id"), d.get("option", d.get("value"))) for _do, _s, d in calls
+            if (d or {}).get("entity_id") in _RB_ROW]
+
+
+async def _rb_plant(duties, **axes):
+    """(hass, entry, coord, row after the plan's first pass); the duty sensor reads the pump charging hot water."""
+    hass = _r11ar_hass()
+    hass.states.set("sensor.dhw", FakeState("44.0", unit="°C"))
+    hass.states.set("sensor.duty", FakeState("hot water"))
+    hass.states.set(_RB_FLAG, FakeState("off"))
+    for eid, v in _RB_NIGHT.items():
+        hass.states.set(eid, FakeState(v, attributes={"min": 0, "max": 59 if eid.endswith("minute") else 23}))
+    entry = FakeEntry(data=_rb_cfg(**axes), entry_id=f"rb_{next(_R11AR_IDS)}")
+    c = _r11ar_coord(hass, entry)
+    await _r11ar_drive(c, duties=duties, idle=False)
+    _rb_prices(hass)
+    return hass, entry, c, _rb_row(hass)
+
+
+async def _rb_pass(c, duties, after):
+    """One cycle of the set-up coordinator at T0+2: ``plan`` a fresh plan, ``stale`` one four hours old,
+    ``off`` the stored Off landed (the stub never runs the store loads the coordinator spawns)."""
+    from heatpump_optimizer.const import MODE_AUTO
+    c._mode = _RB_OFF if after == "off" else MODE_AUTO
+    c._optimization_result = _r11ar_plan(duties)
+    c._current_action = {"heat_pump_on": True, "displace_value": 0.0, "valve_target": 22.0}
+    _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=2))
+    c._last_optimization = _R11AR_T0 - timedelta(hours=4 if after == "stale" else 0)
+    await c._apply_action()
+
+
+async def _rb_scn(duties="ssssssss", kind="reload", duty_after=None, after=None, **axes):
+    """(row before, row writes from the unload through ``kind``, row after, armed keys, timers left, entry id).
+
+    ``kind`` is the restart. ``reload``: unload, then setup. ``restart``: Home Assistant stops, which
+    unloads nothing (tests/harness.py's ``ha_stop``), then a new process: a new hass and entry object and
+    a setup over the same store. ``unload-stop``: an unload, then that stop inside its grace window, then
+    the new process. ``expire``: unload, then the grace timer fires.
+    ``remove`` and ``disable`` as named. ``loss``: the pump unavailable for one pass, no unload.
+    ``none``: no unload, the null control. ``duty_after`` is the duty mode the setup takes, and
+    ``after`` a cycle of the set-up coordinator (:func:`_rb_pass`).
+    """
+    hass, entry, c, before = await _rb_plant(duties, **axes)
+    if kind == "disable":
+        entry.disabled_by = "user"
+    calls = []
+    if kind not in ("none", "loss", "restart"):
+        await _rb_unload(_rb_integ, hass, entry)
+        calls += _r11ar_settle(hass)
+    if kind in ("reload", "restart", "unload-stop"):
+        if duty_after is not None:
+            entry.data["pump_duty_mode"] = duty_after
+        if kind != "reload":  # the entry manager holds the entry; its stop runs no unload
+            hass.config_entries.entries.append(entry)
+            _rb_stop(hass)
+            old, hass = hass, _r11ar_hass()
+            for st in ("sensor.dhw", "sensor.duty", "sensor.prices", _RB_FLAG, *_RB_ROW, *_RB_NIGHT):
+                hass.states.set(st, old.states.get(st))
+            entry = FakeEntry(data=dict(entry.data), entry_id=entry.entry_id)
+        if kind != "reload" and after == "remove":  # removed before any setup in the new process
+            await _rb_integ.async_remove_entry(hass, entry)
+            after = None
+        else:
+            await _rb_setup(_rb_integ, hass, entry)
+        calls += _r11ar_settle(hass)
+        if after == "unload":  # a second reload's unload: the deferral is armed afresh
+            await _rb_unload(_rb_integ, hass, entry)
+            calls += _r11ar_settle(hass)
+        elif after is not None:
+            await _rb_pass(entry.runtime_data, duties, after)
+            calls += _r11ar_settle(hass)
+    elif kind == "expire":
+        for _delay, action in list(getattr(hass, "timers", [])):
+            if _delay == _rb_or.UNLOAD_GRACE_S:
+                await action(_R11AR_T0)
+        calls += _r11ar_settle(hass)
+    elif kind == "remove":
+        await _rb_integ.async_remove_entry(hass, entry)
+        calls += _r11ar_settle(hass)
+    elif kind == "loss":  # the pump's connection drops for a pass and returns: no unload at all
+        held = {e: hass.states.get(e) for e in _RB_ROW}
+        for e in _RB_ROW:
+            hass.states.set(e, FakeState("unavailable", attributes=dict(held[e].attributes)))
+        await _rb_pass(c, duties, "plan")
+        calls += _r11ar_settle(hass)
+        for e in _RB_ROW:
+            hass.states.set(e, held[e])
+        await _rb_pass(c, duties, "plan")
+        calls += _r11ar_settle(hass)
+    timers = [d for d, _a in getattr(hass, "timers", []) if d == _rb_or.UNLOAD_GRACE_S]
+    night = {e: hass.states.get(e).state for e in _RB_NIGHT}
+    return before, _rb_row_writes(calls), _rb_row(hass), _rb_or.diagnostics(entry)["armed"], timers, entry.entry_id, night
+
+
+def _rb_run(*a, **k):
+    try:
+        return _asyncio.run(_rb_scn(*a, **k))
+    except Exception as err:  # noqa: BLE001 - a check on a missing symbol fails by name
+        return err
+    finally:
+        _ca_dt.freeze(None)
+
+
+_RB_HD = "Heating + DHW"
+for _rb_d in ("ssssssss", "dddddddd"):
+    _rb_r, _rb_n = _rb_run(_rb_d), _rb_run(_rb_d, kind="none")
+    R.check(
+        f"#3529 ({_rb_d[:4]}): a reload ends with the select on the plan's mode, never {_RB_HD}, and the "
+        "row armed for the first plan; null control: with no unload the select reads the same",
+        not isinstance(_rb_r, BaseException) and not isinstance(_rb_n, BaseException)
+        and _rb_r[1] == [] and _rb_r[2] == _rb_r[0] == _rb_n[2] and _rb_r[2][0] != _RB_HD
+        and "pump_arbiter_row" in _rb_r[3] and _rb_r[4] == [],
+        f"reload {_rb_r!r} / none {_rb_n!r}",
+    )
+
+# The window's other ends: removal and disable at once, an unload with no setup at the expiry.
+_rb_rm, _rb_dis, _rb_exp, _rb_held = (_rb_run("dddddddd", kind=k) for k in ("remove", "disable", "expire", "unload"))
+R.check(
+    f"ruling B: a removal hands the row back at once ({_RB_HD}, the configured 50), leaves no timer and drops "
+    "the entry's off-restore record",
+    not isinstance(_rb_rm, BaseException) and _rb_rm[2] == (_RB_HD, "50") and _rb_rm[4] == []
+    and f"heatpump_optimizer_{_rb_rm[5]}_off_restore" not in _rb_storage._DISK,
+    f"{_rb_rm!r}",
+)
+R.check(
+    f"ruling B: a disable hands the row back at the unload itself ({_RB_HD}, 50), arming no timer",
+    not isinstance(_rb_dis, BaseException) and _rb_dis[2] == (_RB_HD, "50") and _rb_dis[4] == []
+    and ("select.pump_mode", _RB_HD) in _rb_dis[1],
+    f"{_rb_dis!r}",
+)
+R.check(
+    f"ruling B: an unload with no setup hands the row back when the grace window expires ({_RB_HD}, 50)",
+    not isinstance(_rb_exp, BaseException) and _rb_exp[2] == (_RB_HD, "50") and _rb_exp[3] == []
+    and _rb_exp[4] == [],
+    f"{_rb_exp!r}",
+)
+_rb_held_rec = "" if isinstance(_rb_held, BaseException) else _rb_storage._DISK.get(
+    f"heatpump_optimizer_{_rb_held[5]}_off_restore", "")
+R.check(
+    "null control: inside the window, before it expires, the unload alone writes no row, arms one "
+    f"timer of {_rb_or.UNLOAD_GRACE_S:.0f} s and persists the deferral beside the armed row",
+    not isinstance(_rb_held, BaseException) and _rb_held[1] == [] and _rb_held[2] == _rb_held[0]
+    and _rb_held[4] == [_rb_or.UNLOAD_GRACE_S] and "deferred" in _rb_held_rec and "pump_arbiter_row" in _rb_held_rec,
+    f"{_rb_held!r} {_rb_held_rec}",
+)
+
+# A setup the ruling does not keep: under duty observe or duty off the setup hands the row back.
+for _rb_lbl in ("observe", "off"):
+    _rb_x = _rb_run("dddddddd", duty_after=_rb_lbl)
+    R.check(
+        f"ruling B: a reload into duty {_rb_lbl} hands the row back at the setup ({_RB_HD}, 50), no timer left",
+        not isinstance(_rb_x, BaseException) and _rb_x[2] == (_RB_HD, "50") and _rb_x[4] == []
+        and "pump_arbiter_row" not in _rb_x[3],
+        f"{_rb_x!r}",
+    )
+
+
+class _RbRuntime:
+    """A runtime whose arbiter reads ``mode`` under ``duty``: what ``_retakes`` decides on."""
+
+    def __init__(self, mode, duty):
+        self.inp = SimpleNamespace(mode=mode, config={"pump_duty_mode": duty})
+
+    def arbiter_inputs(self):
+        return self.inp
+
+
+_rb_keeps = {(m, d): _ca_pa._retakes(SimpleNamespace(runtime_data=_RbRuntime(m, d)))
+             for m in ("auto", _RB_OFF) for d in ("control", "observe", "off")}
+R.check(
+    "ruling B: only a plan mode under duty control keeps the row (pump_arbiter._retakes); Off, observe and "
+    "duty off do not; null control: an entry with no runtime keeps nothing",
+    _rb_keeps == {("auto", "control"): True, **{k: False for k in _rb_keeps if k != ("auto", "control")}}
+    and _ca_pa._retakes(SimpleNamespace()) is False,
+    f"{_rb_keeps}",
+)
+
+# Operation mode Off: the setup may decide before the stored Off lands, which it reads in a spawned load;
+# either way Off's first cycle hands the kept row back (off_restore.async_cycle).
+_rb_off = _rb_run("dddddddd", after="off")
+R.check(
+    f"ruling B: a reload into Off hands the row back by Off's first cycle at the latest ({_RB_HD}, 50)",
+    not isinstance(_rb_off, BaseException) and _rb_off[2] == (_RB_HD, "50") and "pump_arbiter_row" not in _rb_off[3],
+    f"{_rb_off!r}",
+)
+
+# The first plan retakes the pump; the stale-plan hand-back (D16-s1-04) is unchanged by the deferral.
+_rb_take, _rb_stale = _rb_run("dddddddd", after="plan"), _rb_run("dddddddd", after="stale")
+R.check(
+    f"ruling B: after a kept reload the first plan retakes the pump on the plan's mode, writing no {_RB_HD}; "
+    f"null control (D16-s1-04): a stale plan in its place gets the baseline row ({_RB_HD})",
+    not isinstance(_rb_take, BaseException) and not isinstance(_rb_stale, BaseException)
+    and ("select.pump_mode", _RB_HD) not in _rb_take[1] and _rb_take[2][0] == "DHW (Hot Water)"
+    and _rb_stale[2][0] == _RB_HD,
+    f"{_rb_take!r} / {_rb_stale!r}",
+)
+
+# A Home Assistant restart runs no unload: upstream's stop is ConfigEntry.async_shutdown (tests/ha_contract.py).
+# So there is no hand-back to defer, and the next start writes no row, at the merge base as at this head. The
+# keys the plan's pass armed stay armed. The null control is the reload, whose unload hands the rest back.
+def _rb_armed_disk(r):
+    """The armed keys of the scenario's persisted off-restore record, as the next process reads them."""
+    import json
+    raw = "{}" if isinstance(r, BaseException) else _rb_storage._DISK.get(f"heatpump_optimizer_{r[5]}_off_restore", "{}")
+    return sorted(json.loads(raw).get("armed", {}))
+
+
+for _rb_d in ("ssssssss", "dddddddd"):
+    _rb_tr, _rb_tl = _rb_run(_rb_d, kind="restart"), _rb_run(_rb_d)
+    R.check(
+        f"#3529 ({_rb_d[:4]}): a Home Assistant restart unloads nothing, so its next start writes no row and the "
+        "select reads the plan's mode, the row and the space set-point still armed in the record; null control: a reload's unload leaves only the row armed",
+        not isinstance(_rb_tr, BaseException) and not isinstance(_rb_tl, BaseException)
+        and _rb_tr[1] == [] and _rb_tr[2] == _rb_tr[0] and _rb_tr[4] == []
+        and {"pump_arbiter_row", "pump_arbiter_space"} <= set(_rb_armed_disk(_rb_tr)) and _rb_tl[3] == ["pump_arbiter_row"],
+        f"restart {_rb_tr!r} / reload {_rb_tl!r}",
+    )
+
+# The restart the persisted deferral serves: an unload whose window is still open when Home Assistant stops.
+# Its timer dies with the process; the deferral read from the store is the next start's setup's to end.
+_rb_rs, _rb_rs_obs = _rb_run("dddddddd", kind="unload-stop"), _rb_run("dddddddd", kind="unload-stop", duty_after="observe")
+R.check(
+    "ruling B: an unload whose window is still open when Home Assistant stops: the persisted deferral keeps the "
+    f"plan's mode for the next start's plan-mode setup; null control: set up under duty observe it hands the row "
+    f"back ({_RB_HD}, 50)",
+    not isinstance(_rb_rs, BaseException) and not isinstance(_rb_rs_obs, BaseException)
+    and _rb_rs[1] == [] and _rb_rs[2] == _rb_rs[0] and _rb_rs[2][0] != _RB_HD
+    and _rb_rs_obs[2] == (_RB_HD, "50"),
+    f"{_rb_rs!r} / {_rb_rs_obs!r}",
+)
+# The D12 matrix (tools/audit/enumerate.py d12-cells --pairs): the mode select mapped (CONF_HEAT_PUMP_MODE_ENTITY),
+# hot water (CONF_DHW_TEMP_ENTITY with dhw_enabled), the actual-duty role (CONF_HEAT_PUMP_DUTY_ENTITY, #4223's
+# sensor reading the pump's own charge) x the restart kind. Each cell: the restart writes no row and leaves it as
+# the plan's pass left it; null control: the same plant unloaded with no setup is handed back at the expiry,
+# exactly when the plan's pass had displaced the row.
+_rb_cells = {}
+for _rb_sel in (True, False):
+    for _rb_dhw in (True, False):
+        for _rb_de in (True, False):
+            _rb_ax = {"select": _rb_sel, "dhw": _rb_dhw, "duty_entity": _rb_de}
+            _rb_ctl = _rb_run("dddddddd", kind="expire", **_rb_ax)
+            for _rb_kind in ("reload", "restart", "unload-stop", "loss"):
+                _rb_c = _rb_run("dddddddd", kind=_rb_kind, **_rb_ax)
+                _rb_ok = (not isinstance(_rb_c, BaseException) and not isinstance(_rb_ctl, BaseException)
+                          and ("select.pump_mode", _RB_HD) not in _rb_c[1] and _rb_c[2] == _rb_c[0]
+                          and _rb_ctl[3] == [] and (_rb_ctl[2] != _rb_ctl[0]) == bool(_rb_ctl[1]))
+                _rb_cells[(_rb_sel, _rb_dhw, _rb_de, _rb_kind)] = (_rb_ok, _rb_c, _rb_ctl)
+for (_rb_sel, _rb_dhw, _rb_de, _rb_kind), (_rb_ok, _rb_c, _rb_ctl) in _rb_cells.items():
+    R.check(
+        f"D12 cell CONF_HEAT_PUMP_MODE_ENTITY={'present' if _rb_sel else 'absent'} & "
+        f"CONF_DHW_TEMP_ENTITY={'present' if _rb_dhw else 'absent'} & "
+        f"CONF_HEAT_PUMP_DUTY_ENTITY={'present' if _rb_de else 'absent'} & restart={_rb_kind}: no row written, "
+        "the row as the plan left it; null control: unloaded alone, handed back at the expiry",
+        _rb_ok, f"{_rb_c!r} / control {_rb_ctl!r}",
+    )
+# The setup's hand-back reads the arbiter's persisted record first: after an unload-stop into observe the night
+# registers go back to what they read before the first write (D16-s3-01's night_before, pump_arbiter._load).
+_rb_nt, _rb_nt_null = (_rb_run("dddddddd", kind=k, night=True, duty_after="observe") for k in ("unload-stop", "reload"))
+R.check(
+    "ruling B: started under duty observe after a stop inside the window, the setup hands the night registers "
+    "back to 21:00-05:00 from the "
+    "persisted record; null control: the same hand-back after an in-process reload",
+    not isinstance(_rb_nt, BaseException) and not isinstance(_rb_nt_null, BaseException)
+    and _rb_nt[6] == _RB_NIGHT == _rb_nt_null[6] and _rb_nt[2] == (_RB_HD, "50"),
+    f"{_rb_nt!r} / {_rb_nt_null!r}",
+)
+
+# A removal with no runtime in the process (after a stop inside the window, before any setup) writes nothing and
+# keeps the row named for async_forget's warning; a second reload's unload arms its own window.
+_rb_rmr, _rb_twice = _rb_run("dddddddd", kind="unload-stop", after="remove"), _rb_run("dddddddd", after="unload")
+R.check(
+    "ruling B: a removal after a stop inside the window, with no runtime to write through, writes no row and leaves the row "
+    f"as the plan left it; null control: a second reload's unload arms a fresh {_rb_or.UNLOAD_GRACE_S:.0f} s window",
+    not isinstance(_rb_rmr, BaseException) and not isinstance(_rb_twice, BaseException)
+    and _rb_rmr[1] == [] and _rb_rmr[2] == _rb_rmr[0] and _rb_twice[1] == [] and _rb_twice[4] == [_rb_or.UNLOAD_GRACE_S],
+    f"{_rb_rmr!r} / {_rb_twice!r}",
+)
+R.check(
+    "ruling B: the grace window is five minutes, a third of a plan step: a reload's setup skips the cold solve "
+    "and lands well inside it",
+    _rb_or.UNLOAD_GRACE_S == 300.0, f"{_rb_or.UNLOAD_GRACE_S}",
+)
+# The registry's contract, on a release of its own. The unload defers it. The expiry hands it the unload's config
+# and a LetGo carrying the runtime the unload let go of. A setup it keeps leaves it armed; any other gets the entry.
+async def _rb_registry(keep, end):
+    calls, key = [], "_rb_release"
+
+    async def release(_hass, owner, config, reason):
+        calls.append((type(owner).__name__, getattr(owner, "runtime_data", None), config, reason))
+        return True
+    _rb_or.register_release(key, release, keeps=lambda _entry: keep)
+    try:
+        hass, entry = FakeHass(), FakeEntry(data={}, entry_id=f"rb_reg_{next(_R11AR_IDS)}")
+        entry.runtime_data = "old runtime"
+        await _rb_or.async_arm(hass, entry, {}, key)
+        await _rb_or.async_unload(hass, entry, {"at": "unload"}, final=False)
+        deferred = list(calls)
+        entry.runtime_data = "new runtime"
+        await (_rb_or.async_expire(hass, entry) if end == "expire" else _rb_or.async_setup(hass, entry, {"at": "setup"}))
+        return deferred, calls, _rb_or.diagnostics(entry)["armed"]
+    finally:
+        for table in (_rb_or._RELEASES, _rb_or._STALE, _rb_or._COOLING_RESTORES, _rb_or._KEEPS):
+            table.pop(key, None)
+
+
+_rb_reg = {(k, e): _asyncio.run(_rb_registry(k, e)) for k, e in ((True, "expire"), (True, "setup"), (False, "setup"))}
+R.check(
+    "off_restore's grace on a release of its own: the unload calls nothing; the expiry hands it the unload's config "
+    "and a LetGo carrying the runtime the unload let go of; a setup it keeps leaves it armed; null control: a setup "
+    "it refuses hands it the entry itself with the setup's config",
+    _rb_reg[(True, "expire")] == ([], [("LetGo", "old runtime", {"at": "unload"}, "unload")], [])
+    and _rb_reg[(True, "setup")] == ([], [], ["_rb_release"])
+    and _rb_reg[(False, "setup")] == ([], [("FakeEntry", "new runtime", {"at": "setup"}, "unload")], []),
+    f"{_rb_reg}",
+)
+
+_rb_pending = {r[5] for r in (_rb_held, _rb_twice) if not isinstance(r, BaseException)}  # no setup followed
+_rb_disk = [k for k in _rb_storage._DISK if k.endswith("_off_restore") and "deferred" in _rb_storage._DISK[k]
+            and len(_rb_pending) == 2 and not any(f"_{p}_" in k for p in _rb_pending)]
+R.check(
+    "ruling B: no off-restore record is left naming a deferral once each scenario's setup, expiry or "
+    "removal has run, the two unloads no setup followed apart (the key is written only while one is pending)",
+    _rb_disk == [], f"{_rb_disk}",
+)
+
 
 R.section("R11-SEAM-MODE-LABEL-SPLICE: a repair names the pump's mode in the user's language")
 # ``ModeCapability.label`` is English, written for the log. A repair that
