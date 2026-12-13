@@ -1,0 +1,18 @@
+ custom_components/heatpump_optimizer/coordinator.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 7a7d3b3e7f..9eb78f6d6d 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -1110,7 +1110,7 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
+     """
+     ctx, opening = _ctx_of(coord), coord._last_house_sample
+     interval: FabricInterval | None = coord._close_fabric_interval()
+-    if opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
++    if opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity:
+         end = interval and await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h,
+                                                   "Lower zone carry", _interval_measured_heat_kw(coord))
+         coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end)
+rc=1
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor and an indoor entity carry the baseline's lower zone -- the interval's replay end, whatever else is mapped (floor return, power, thermal power, heat counter, room list, buffer, valve, DHW, wood, emitters, cooling), the house meter's heat replayed; with no interval (a gap, an unread power entity) or a failed replay the opening's holds; the first close, one zone, a mapped lower sensor and no indoor entity, a room list or not (no reader), keep the stand-in and replay nothing; every row hands on the interval it closed  [one zone, no lower sensor: (21.0, 0, True, None)
+1 of 176 FEATURE CHECKS (MODEL SEAM) FAILED

@@ -1,0 +1,8 @@
+COPY-CLAIMED: tests/debug_collect.py defines 'kept', which is production's slab_seed.kept
+
+1 test-file symbol(s) share a name with production.
+A test must import the production symbol, not re-implement
+it: an assertion against a copy fails when the copy changes,
+not when production does. See tests/README.md -- 'import the
+real thing'.
+##[error]Process completed with exit code 1.

@@ -1,0 +1,18 @@
+ custom_components/heatpump_optimizer/coordinator.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 7a7d3b3e7f..2ed3816c70 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -1221,7 +1221,7 @@ async def _async_learn_heat_span(coord: Any, clean: dict[str, bool]) -> None:
+     meter = heat_energy.meter_of(coord)
+     split = coord._commanded_split()
+     modelled_cop = coord._thermal_model.compute_cop(ctx._current_state.outdoor_temperature)
+-    close = heat_energy.close_span(meter, clean, split, coord._last_house_sample, coord._last_house_sample_time,
++    close = heat_energy.close_span(meter, clean, split, replace(coord._last_house_sample, lower_floor_temperature=ctx._current_state.lower_floor_temperature) if coord._last_house_sample is not None else None, coord._last_house_sample_time,
+                                    modelled_cop, COP_REFUSED_UNALIGNED, FabricInterval)
+     # The span's own evidence; its cycles' facts are already ANDed into ``clean``.
+     if frozen := learning_freeze.reason(learning_freeze.Facts(), (), learning_freeze.Sample.SPACE_HEAT,
+rc=1
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: a heat counter's span opened on two zones with no lower-floor sensor anchors at the carried lower zone (the replay's end, else the opening's), the baseline the learners read; a mapped lower sensor and one zone anchor at the read state  [two-zone, no lower sensor, heat counter: (21.0, 22.4)
+1 of 176 FEATURE CHECKS (MODEL SEAM) FAILED

@@ -1,0 +1,18 @@
+ custom_components/heatpump_optimizer/coordinator.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 7a7d3b3e7f..a2bdac28ad 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -1093,7 +1093,7 @@ async def _replay_interval(
+     try:
+         return await _await_off_loop(
+             coord.hass, _replay_step, coord._thermal_model, previous_state,
+-            previous_power, previous_state.outdoor_temperature, coord._current_weather(), dt_h,
++            previous_power, _ctx_of(coord)._current_state.outdoor_temperature, coord._current_weather(), dt_h,
+             previous_time.hour + previous_time.minute / 60.0,
+             heat_kw, coord._flow_bias.house_heat_kw,
+         )
+rc=1
+  FAIL every fabric replay (the carry, a learner, the slab) reads the opening state's outdoor, -9, not the current -5  [[-5.0, -5.0, -5.0]]
+1 of 176 FEATURE CHECKS (MODEL SEAM) FAILED
