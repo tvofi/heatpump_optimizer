@@ -931,7 +931,8 @@ writes, at every 15-minute plan step:
   returns — unless the room is already at or above the step's planned room
   temperature, when a warm house needs no space heat. A stale plan, comfort
   mode, a system-identification experiment and unloading the integration
-  all get the fallback row, the space set-point apart (see below). A boost switch adds its own duty to the plan's
+  all get the fallback row, the space set-point apart, and an unload after a
+  short wait (see below). A boost switch adds its own duty to the plan's
   step: *Boost Space Heating* alone writes *Heating*, *DHW Boost* alone
   writes *DHW (Hot Water)*, and a step that also wants the other duty
   writes *Heating + DHW*. Boost mode writes *Heating + DHW*, and a
@@ -975,7 +976,14 @@ writes, at every 15-minute plan step:
   power switch and the circulation pumps back on, and writes the compressor
   frequency and the mixing-valve target back to what they read before the
   optimizer's first write; one that read nothing then is still written, and is
-  left as the optimizer set it. Only what the optimizer wrote is written back, once;
+  left as the optimizer set it. An unload waits five minutes before it writes
+  the mode and the hot-water set-point back: when the integration is set up
+  again within them (a reload, or the next start when Home Assistant stops
+  inside them), in any mode but Off and with pump duty on control, both stay as the last plan set them until
+  the first new plan takes over, so a reload does not switch the pump to
+  heating both circuits for the minutes before that plan. Removing or disabling
+  the integration writes them back at once, and so does a setup in observe or
+  duty off, or one in Off by its first update. Only what the optimizer wrote is written back, once;
   a write-back that fails is tried again every cycle while the optimizer stays
   off. When the plan goes stale and the optimizer stops actuating, the power
   switch, the frequency, the valve target and the space circulation pump are

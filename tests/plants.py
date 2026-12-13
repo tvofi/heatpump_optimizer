@@ -648,14 +648,15 @@ def _dhw_ctx(*, prices, outdoor, n, dt, c_dhw, p_dhw_max, params,
         max_lead_steps=max_lead_steps, tank_exo_kw=tank_exo_kw)
 
 
-def _pa_unload(coord):
+def _pa_unload(coord, final=True):
     """The unload as ``async_unload_entry`` runs it: the restore, which writes the baseline
     row back (ADR-004), the arbiter's release (``async_shutdown``), which writes nothing,
-    then the restore once more behind the released latch."""
+    then the restore once more behind the released latch. ``final`` is a disable's unload;
+    any other defers the row by the unload grace (owner ruling "B", #3529)."""
     coord.entry.runtime_data = coord
-    _pa_aio.run(_pa_orr.async_restore(coord.hass, coord.entry, coord._config, "unload"))
+    _pa_aio.run(_pa_orr.async_unload(coord.hass, coord.entry, coord._config, final=final))
     _pa_aio.run(_pa.release(coord))
-    _pa_aio.run(_pa_orr.async_restore(coord.hass, coord.entry, coord._config, "unload"))
+    _pa_aio.run(_pa_orr.async_unload(coord.hass, coord.entry, coord._config, final=final))
 
 
 def _pa_enter_off(coord):
