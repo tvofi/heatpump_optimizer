@@ -4,3 +4,4 @@
 1797185245 CKPT failing test committed snapshot 1001c5b620a9
 1797185323 HB alive
 1797185927 HB alive
+1797186363 CKPT slab propagation fix + seed, tests green, structure payments pending snapshot 057a249f81d7
