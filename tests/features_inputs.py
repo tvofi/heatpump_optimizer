@@ -2226,4 +2226,25 @@ R.check(
     str(_ep_pred),
 )
 
+# The modulation floor's set-point (pump_arbiter._floor_on_c, which inlines the former _or_hold):
+# the floor where modulation_floor_flow_c names one, the rated hold as the entity's target on no inlet read.
+_ep_fp = SimpleNamespace(min_electrical_power=1.0, max_electrical_power=5.0)
+_ep_fcfg = {"pump_duty_mode": "control", "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
+_ep_finp = _ep_pa.ArbiterInputs(
+    hass=FakeHass({"number.flow": FakeState("35", attributes={"min": 20, "max": 55, "step": 1})}), config=_ep_fcfg,
+    mode="auto", plan=None, plan_stale=False, entry_released=False,
+    state=SimpleNamespace(outdoor_temperature=2.0, room_temperature=20.0, dhw_temperature=45.0),
+    thermal=SimpleNamespace(params=_ep_fp), params=_ep_fp, action={}, measured_power_kw=None, disinfecting=False,
+    defrosting=None)
+_ep_floor = {c: _ep_pa._floor_on_c(_ep_finp, c) for c in (None, 25.0, 40.0)}
+_ep_hold = _ep_pa._as_target(_ep_fcfg, _ep_pa.FLOW_HOLD_C)
+R.check(
+    "the modulation floor's set-point is modulation_floor_flow_c's where it names one (inlets 25 and 40 C, "
+    "neither the hold) and the rated hold on no inlet read",
+    _ep_floor[None] == _ep_hold
+    and all(_ep_floor[c] == _ep_pa.modulation_floor_flow_c(c, _ep_pa._gate_c(_ep_finp), _ep_pa._floor_lift_k(_ep_finp))
+            != _ep_hold for c in (25.0, 40.0)),
+    f"{_ep_floor} hold={_ep_hold}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
