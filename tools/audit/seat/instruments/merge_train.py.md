@@ -126,7 +126,8 @@
   conflicting with main is never ranked. A spool drain is then walked onto
   main+A1+A2... (`Train.drain_batches`, `blast_batch`): an entry conflicting
   with the accumulated tip is logged `BLAST LEFT #<pr>` with the paths and
-  becomes the next batch. Any failed read is `BLAST unread`: arrival order and
+  becomes the next batch; one conflicting with main itself is not walked and
+  keeps its tier place in the first batch. Any failed read is `BLAST unread`: arrival order and
   one batch, as before. `blast-replay --since ISO --until ISO --watch N,...`
   (read-only) replays a window's main moves under the realized order and the
   blast order and prints each watched PR's re-merges (a move adding a path
