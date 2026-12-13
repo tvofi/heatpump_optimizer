@@ -1,0 +1,6 @@
+  ok   the bot's step: drift is the only absorber, and the absorbed table is kept on a push wherever the drift step wrote one
+  ok   the committed table names no landed retired path (160 retired; named: [])
+  ok   the live job parses (143 steps) and its gating is consistent
+  ok   the live job settles the index in an untraced step before its first traced one
+selftest_scope self-test: 185 checks, 0 failed
+rc=0
