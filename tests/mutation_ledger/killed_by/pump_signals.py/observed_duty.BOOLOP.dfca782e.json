@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:observed_duty BOOLOP dfca782e",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return (duty, since) if dhw_enabled and duty is not None else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return (duty, since) if dhw_enabled or duty is not None else None`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

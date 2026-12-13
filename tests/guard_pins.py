@@ -92,9 +92,9 @@ def _idle_cooling_learned() -> bool:
         learner.last_temp_sample = 55.0
         learner.last_sample_time = now - timedelta(hours=1)
         learner.heating_since_sample = False
-        before = learner.cooling_samples
+        before = learner.standby.samples
         asyncio.run(learner.async_learn_dynamics(53.0))
-        return learner.cooling_samples > before
+        return learner.standby.samples > before
     finally:
         dt_util.freeze(None)
 
@@ -277,7 +277,7 @@ def _draw_folded_only_without_external_heat() -> bool:
             return None
 
         learner.async_save_draws = _no_save
-        learner.cooling_rate = 0.3
+        learner.standby.rate = 0.3
         # 07:00 lies in the stock morning window; a 2 °C drop in 15 min at
         # 55 °C is well beyond standby.
         now = datetime(2026, 1, 15, 7, 0, tzinfo=timezone.utc)
@@ -3277,7 +3277,7 @@ def _lrn_cop_scale(electrical_kw):
     c._apply_cop_scale(1.0)
     # An inferred sample (the default config has no heat meter, which would refuse it first).
     with mock.patch.object(coordinator_mod, "probe_install",
-                           lambda cfg: SimpleNamespace(cop_sample=lambda h, d: False)):
+                           lambda cfg: SimpleNamespace(cop_sample=lambda h, d: False, cop_sensor=False)):
         c._fold_cop_evidence(3.0, electrical_kw, None, (3.0, False, None))
     return round(float(c._cop_scale), 6)
 
@@ -3533,7 +3533,8 @@ def _lrn_pin_cd6eee1c():
 
 # _on_power_event: the meter listener's weighted fold and the guard's billed line.
 def _lrn_power(tariff, events, peaks=()):
-    c = _lrn_coord()
+    # The ECL110 /set topic is the guard's lever (R11-D12-peak-guard-lever).
+    c = _lrn_coord(ecl110_displace_set_topic="ecl110/displace/set")
     t0 = datetime(2026, 7, 15, 12, 0, tzinfo=timezone.utc)
     tracker = tariff_mod.PeakTracker()
     if peaks:
@@ -3633,7 +3634,7 @@ def _lrn_pin_df697cc0():
 
 
 def _lrn_curve(margin, bias):
-    c = _lrn_coord(_LRN_ROOMS, curve_learning_enabled=True)
+    c = _lrn_coord(_LRN_ROOMS, curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
     lr = c._curve_learner
     lr.bias, lr.comfortable_days, lr.resets = bias, 5, 0
     with mock.patch.object(coordinator_mod, "worst_zone_margin_k", lambda temps, floor: margin), \
@@ -7936,7 +7937,7 @@ def main() -> int:
     R.check(
         "an idle interval teaches the tank cooling rate",
         _idle_cooling_learned(),
-        "async_learn_cooling must run when the tank was not heated",
+        "StandbyCooling.async_learn must run when the tank was not heated",
     )
     R.check(
         "a wood-coil install captions the hot-water tank",

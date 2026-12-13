@@ -1681,6 +1681,7 @@ from heatpump_optimizer import boost as _boost_mod
 _store_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
+    _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
 _listed_suffixes = set(
     _re.findall(r"heatpump_optimizer_<entry id>_(\w+)", _removal_text)
@@ -1690,7 +1691,7 @@ R.check(
     _store_suffixes and _listed_suffixes == _store_suffixes,
     f"documented {sorted(_listed_suffixes)}, code keeps {sorted(_store_suffixes)}",
 )
-_store_count_word = {10: "ten", 12: "twelve"}.get(len(_store_suffixes), str(len(_store_suffixes)))
+_store_count_word = {10: "ten", 12: "twelve", 13: "thirteen"}.get(len(_store_suffixes), str(len(_store_suffixes)))
 R.check(
     "the README's store-file count is the census, not a carried ten",
     f"in {_store_count_word} files" in _removal_text,
@@ -2828,16 +2829,16 @@ R.check(
     and isinstance(_blind_coord._current_action, dict),
 )
 R.section("S1 hub refs via _ctx (#377)")
-_raw = vars(_blind_coord)
+_raw_view = vars(_blind_coord)
 R.check(
     "the four write-once hubs are not raw instance attributes",
-    "_config" not in _raw
-    and "_thermal_params" not in _raw
-    and "_current_state" not in _raw
-    and "_opt_config" not in _raw,
+    "_config" not in _raw_view
+    and "_thermal_params" not in _raw_view
+    and "_current_state" not in _raw_view
+    and "_opt_config" not in _raw_view,
     "raw leftover: " + ", ".join(
         k for k in ("_config", "_thermal_params", "_current_state", "_opt_config")
-        if k in _raw
+        if k in _raw_view
     ),
 )
 import ast as _ast_s1
@@ -4041,6 +4042,10 @@ def _p2_registry(sources):
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
+                 "pump_signals.py::read_duty":
+                     "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
+                     "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
+                     "from, which a re-reported 'hot_water' resets",
                  # R10-HEAT-METER: where a mode split falls, never an age.
                  "pump_signals.py::read":
                      "carries the live mode's last_changed as the instant its "
@@ -4901,7 +4906,7 @@ R.check(
 )
 # Null controls: the pre-fix countdown, a flat set returned and tested by a
 # caller, and a parameter carrying it into an instant test each fail alone.
-_FW_FIXED = "next_window = _dhw_next_window_hours(h.start_time, hours_mod, step_weekdays, windows, params, holiday_flags)"
+_FW_FIXED = "next_window = _dhw_next_window_hours(h.start_time, hours_mod, step_weekdays, windows, params, holiday_flags, dt)"
 _fw_plants = {
     "pre-fix countdown": _P2_SOURCES["dhw_planner.py"].replace(
         _FW_FIXED, "next_window = hours_until_next_window(\n"
@@ -5251,6 +5256,8 @@ _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY"
     "read through EntryConfig")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
+    "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
+                        "EntryConfig gains them with the options that offer them (#4001 part 3b)",
     "away.py": "config_from_mapping builds AwayConfig, the away subsystem's own parsed "
                "object; _migrate_helpers pops keys off the stored options it rewrites",
     "debugger.py": "the collector switch is an options-only flag, read from the entry's own "
@@ -9779,10 +9786,11 @@ for _step in options._MENU_LABELS:
     if not _sresult.get("menu_options"):
         _odd_outcomes.append(f"{_step}: menu without menu_options")
         continue
-    if _step in ("setup_overview", "factory_reset"):
-        # The one read-only page: back to the menu with nothing written. And
-        # the factory reset (R10-FACTORY-RESET): untouched, it is unconfirmed,
-        # which is the menu back with nothing written -- its null control.
+    if _step in ("setup_overview", "factory_reset", "find_setting", "all_settings"):
+        # The read-only pages: back to the menu with nothing written. The
+        # overview, and the find and text pages (#4244), whose empty submit
+        # returns the first menu. And the factory reset (R10-FACTORY-RESET):
+        # untouched, it is unconfirmed, the menu back with nothing written.
         if _sf._entry.options or _sf.hass.config_entries.updated:
             _unwritten_menus.append(_step)
         continue
@@ -9871,15 +9879,15 @@ R.section("Option page schemas")
 # broke: a field whose default does not satisfy its own selector fails only
 # when the user leaves it alone, so clicking through the flow by hand can miss
 # it entirely.
-_pages = _render_option_pages(options)
+_option_pages = _render_option_pages(options)
 
 R.check(
     "every menu page renders a schema",
-    set(_pages) == set(options._MENU_LABELS),
-    str(set(_pages) ^ set(options._MENU_LABELS)),
+    set(_option_pages) == set(options._MENU_LABELS),
+    str(set(_option_pages) ^ set(options._MENU_LABELS)),
 )
 
-for step, schema in sorted(_pages.items()):
+for step, schema in sorted(_option_pages.items()):
     ok, detail = _defaults_survive_their_own_selectors(schema)
     R.check(f"the {step} page can be submitted untouched", ok, detail)
 
@@ -9889,7 +9897,7 @@ for step, schema in sorted(_pages.items()):
 # "required key not provided @ data['name']".
 _legacy = sorted(
     f"{step}.{key}"
-    for step, schema in _pages.items()
+    for step, schema in _option_pages.items()
     for key, sel in _entity_selectors(schema)
     if "domain" in sel.config or "device_class" in sel.config
 )
@@ -9901,7 +9909,7 @@ R.check(
 
 _unfiltered = sorted(
     f"{step}.{key}"
-    for step, schema in _pages.items()
+    for step, schema in _option_pages.items()
     for key, sel in _entity_selectors(schema)
     if not sel.config.get("filter")
 )
@@ -9915,7 +9923,7 @@ R.check(
 # plumbing, not a detector setting, so the option lives beside the wood tank it
 # depends on -- since v4.0.0 that is the combined heating-system page. The
 # wood-furnace toggle (#463) hides the coil until the furnace is on.
-_building_fields = _schema_keys(_pages["building"])
+_building_fields = _schema_keys(_option_pages["building"])
 R.check(
     "the wood-furnace toggle is on the building page even when off",
     const.CONF_WOOD_FURNACE_ENABLED in _building_fields,
@@ -9975,17 +9983,17 @@ _WIDE_PAGES = (
 _ungrouped_wide = [
     step
     for step in _WIDE_PAGES
-    if not any(_nested_schema(value) for _key, value in _pages[step].schema.items())
+    if not any(_nested_schema(value) for _key, value in _option_pages[step].schema.items())
 ]
 R.check(
     "the ten wide options pages group their fields with section()",
     not _ungrouped_wide,
     ", ".join(_ungrouped_wide),
 )
-_entities_nested = list(_entity_selectors(_pages["entities"]))
+_entities_nested = list(_entity_selectors(_option_pages["entities"]))
 _entities_one_level = [
     (getattr(key, "schema", key), value)
-    for key, value in _pages["entities"].schema.items()
+    for key, value in _option_pages["entities"].schema.items()
     if isinstance(value, config_flow.selector.EntitySelector)
 ]
 R.check(
@@ -10732,6 +10740,18 @@ for _lang, _texts in (("strings", strings), *files.items()):
         == {"observe", "control"}
         and "disinfection_control_needs_entity" in _texts["options"]["error"],
     )
+# R11-D12-peak-guard-lever: the guard's two levers each act under a condition,
+# and its row is offered only where one exists. Read language-free: every
+# catalogue names the curve lever's output (its ECL110 topic) and carries
+# strings.json's sentence count. The pre-fix text did neither.
+_pg_src = strings["options"]["step"]["grid_connection"]["data_description"]["peak_guard_enabled"]
+for _lang, _texts in (("strings", strings), *files.items()):
+    _pg_text = _texts["options"]["step"]["grid_connection"]["data_description"]["peak_guard_enabled"]
+    R.check(
+        f"{_lang}: the peak guard's description states each lever's condition",
+        "ECL110" in _pg_text and _pg_text.count(". ") == _pg_src.count(". "),
+        _pg_text[:120],
+    )
 
 base_keys = all_keys(strings)
 for name, data in files.items():
@@ -11419,7 +11439,7 @@ def _collect_flow_form(flow_name, result):
             _flow_sections.add((flow_name, step, path[0]))
 
 
-for step, schema in _pages.items():
+for step, schema in _option_pages.items():
     _collect_flow_form("options", {"step_id": step, "data_schema": schema})
 _collect_flow_form("options", _wood_on_form)
 for _row in config_flow._OPTION_FIELDS:
@@ -11481,15 +11501,15 @@ R.check(
 )
 for _cat_name, _cat in _catalogues.items():
     for _kind, _what in (("data", "label"), ("data_description", "description")):
-        _raw = sorted(
+        _raw_view = sorted(
             f"{flow}.{step}.{'sections.' + path[0] + '.' if path else ''}{_kind}.{key}"
             for flow, step, path, key in _flow_fields
             if (_frontend_flow_text(_cat, flow, step, path, _kind, key) or key) == key
         )
         R.check(
             f"every flow field has a {_what} where the frontend looks, in {_cat_name}",
-            not _raw,
-            f"{len(_raw)} of {len(_flow_fields)} render the raw key: " + ", ".join(_raw[:6]),
+            not _raw_view,
+            f"{len(_raw_view)} of {len(_flow_fields)} render the raw key: " + ", ".join(_raw_view[:6]),
         )
     _raw_sections = sorted(
         f"{flow}.{step}.sections.{name}"
@@ -12004,7 +12024,7 @@ _ut_planted["services.py"] = _UT_PY["services.py"].replace(
 _ut_planted["debugger.py"] = _UT_PY["debugger.py"].replace('translation_key="debug_collect_inactive"',
                                                            'translation_key="planted_unknown_key"')
 _ut_planted["coordinator.py"] = _UT_PY["coordinator.py"].replace(
-    '_raise_update_failed("update_failed", f"Error updating data: {err}"',
+    '_raise_update_failed("update_failed", f"Error updating data; technical detail: {err}"',
     '_raise_update_failed("update_failed", f"Planted: nothing was changed: {err}"', 1)
 R.check("null control: the factory reset's merge-base fallback ('nothing was changed'), a key the catalogue lacks and "
         "a planted message passed through _raise_update_failed are three findings",
@@ -12636,6 +12656,10 @@ R.check(
 )
 
 switches = collect(switch_mod)
+# #4001: the hybrid source's two switches, added only with the mode configured.
+_hy_fc = FakeCoordinator(DATA)
+_hy_fc._config = {"hybrid_source_enabled": True}  # effective_config parses the entry config, not the payload
+hybrid_switches = [s for s in collect(switch_mod, coordinator=_hy_fc) if s._attr_translation_key.startswith("hybrid_")]
 R.check(
     "the switch platform adds the optimizer, away, boost, block and external-heat override switches",
     len(switches) == 7,
@@ -14608,7 +14632,7 @@ _named_entities = (
     [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
-    + [("switch", s) for s in switches]
+    + [("switch", s) for s in (*switches, *hybrid_switches)]
     + [("datetime", d) for d in dt_entities]
     + [("climate", c) for c in climates]
 )
@@ -15802,7 +15826,7 @@ R.check(
     len(
         [
             k
-            for k in _pages["heat_curve"].schema
+            for k in _option_pages["heat_curve"].schema
             if str(getattr(k, "schema", k)).startswith("ecl110")
         ]
     )
@@ -17602,8 +17626,9 @@ _band_issues = [
 R.check(
     "a stored contradiction raises a repair issue instead",
     len(_band_issues) == 1
-    and _band_issues[0][2].get("translation_key") == "comfort_band_contradiction"
-    and "23" in _band_issues[0][2]["translation_placeholders"]["problem"],
+    # #3798: the first contradiction's own variant, its numbers as digits.
+    and _band_issues[0][2].get("translation_key") == "comfort_band_contradiction_max_below_target"
+    and _band_issues[0][2]["translation_placeholders"].get("maximum") == "23",
     str(_band_issues),
 )
 # Same reload shape as the lower-floor notice: correcting the band writes
@@ -24551,6 +24576,46 @@ R.check(
     f"matrices {_NHA_MATRICES}; {len(_NHA_RESOLVE)} resolve step(s); "
     f"hacs.json floor {_hacs_floor}",
 )
+# The typing job checks against the lock's homeassistant pin; only the stable
+# arm runs a release for real. The pin stays on the latest stable release
+# (tvofi, 2026-12-06, option B). The stable arm refuses a pin behind the
+# release its image resolves to. The latest stable is read by that arm's own
+# resolver: the image's io.hass.version label, which the change gate keys on.
+# So the check adds no network read. An unresolved version warns and passes,
+# never a red on a registry failure alone. A pin ahead of
+# the image (the moving tag not yet re-pushed) passes.
+_tr_spec = _cig_util.spec_from_file_location("typing_ruler", "tests/typing_ruler.py")
+_typing_ruler_mod = _cig_util.module_from_spec(_tr_spec)
+_tr_spec.loader.exec_module(_typing_ruler_mod)
+_TR_LOCK = "x==1 \\\n    --hash=sha256:00\nhomeassistant==2026.11.3 \\\n    --hash=sha256:11\n"
+_TR_CASES = {
+    "2026.12.2": "behind", "2026.11.4": "behind", "2027.1.0": "behind",
+    "2026.11.3": "ok", "2026.11.2": "ok", "2025.12.9": "ok",
+    "": "unread", "2026.12.0b1": "unread", "stable": "unread", "2026.12": "unread",
+}
+_TR_GOT = {_v: _typing_ruler_mod.stable_pin_status(_TR_LOCK, _v)[0] for _v in _TR_CASES}
+_TR_NOPIN = _typing_ruler_mod.stable_pin_status("x==1\n", "2026.12.2")[0]
+_TR_CLI = {
+    _v: subprocess.run([sys.executable, "tests/typing_ruler.py", "--stable-ha", _v],
+                       capture_output=True, text=True).returncode
+    for _v in ("9999.1.0", "",
+               _typing_ruler_mod.lock_pins(_typing_ruler_mod.LOCK.read_text())["homeassistant"])
+}
+_NHA_TYPING = [s for s in _NHA_STEPS if "tests/typing_ruler.py --stable-ha" in s]
+R.check(
+    "a typing pin behind the latest stable Home Assistant is refused by the stable arm, "
+    "and an unresolved stable version never reddens it",
+    _TR_GOT == _TR_CASES and _TR_NOPIN == "behind"
+    and list(_TR_CLI.values()) == [1, 0, 0]
+    and len(_NHA_TYPING) == 1
+    and "STABLE_HA: ${{ steps.tag.outputs.version }}" in _NHA_TYPING[0]
+    and '--stable-ha "$STABLE_HA"' in _NHA_TYPING[0]
+    and "inputs.image == 'stable'" in _NHA_TYPING[0]
+    and "inputs.resolve-only != 'true'" in _NHA_TYPING[0]
+    and "!cancelled()" in _NHA_TYPING[0],
+    f"statuses {_TR_GOT}; a lock with no pin -> {_TR_NOPIN}; CLI exits {_TR_CLI}; "
+    f"{len(_NHA_TYPING)} stable-arm pin step(s)",
+)
 # A script another script drives in a subprocess reaches the table only
 # through its driver's fold: a change to it re-derives the driver and the
 # child, never every closure (R9-F10.9; this pinned `full` until then).
@@ -27183,6 +27248,47 @@ R.check(
     "twelve names (valve_storage_smart_write doubles as a SENSITIVE "
     "fixture, so one claim-file entry carries it); a thirteenth name in "
     "the constant breaks this set equality and is an unruled widening",
+)
+# The #4183 set (orchestrator ruling (a), mandate 6893738184, pending owner
+# confirmation) is code-declared: `_may_drift` carries it with no claim-file
+# line. Leaves are the red job's printed figures (run 48285807490, job
+# 148244150213, SkylakeX kernel); coord_minimal is the null control, and a
+# judged key still fails on the exempted name.
+_rc4183_base = {"lower_temp_trajectory": [19.155866, 19.057738, 18.581655],
+                "power_schedule": [1.267173], "predicted_cost": 49.544821,
+                "prices": [0.1]}
+_rc4183_moved = {"lower_temp_trajectory": [19.155867, 19.057739, 18.581656],
+                 "power_schedule": [1.267176], "predicted_cost": 49.544822,
+                 "prices": [0.1]}
+
+
+def _rc4183_unclaimed(name, moved):
+    """Unclaimed drifts judge_drift counts for one fixture, this tree's may-drift."""
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        return _env_drift.judge_drift(
+            {name: moved}, {name: _rc4183_base}, {},
+            _env_drift._may_drift("."), "ref")[0]
+
+
+R.check(
+    "may-drift carries the #4183 code-declared mover, with no claim-file line",
+    set(_env_drift.RUNNER_CONDITIONAL_4183) == {"confidence_margins"}
+    and "confidence_margins" in _env_drift._may_drift(".")
+    and "confidence_margins" in _env_drift._may_drift(tempfile.gettempdir())
+    and "confidence_margins" not in Path(_env_drift.CLAIM_FILE).read_text()
+    and "confidence_margins" not in Path(_env_drift.CARD_CLAIM_FILE).read_text()
+    and _rc4183_unclaimed("confidence_margins", _rc4183_moved) == 0
+    and _rc4183_unclaimed("coord_minimal", _rc4183_moved) == 1
+    and _rc4183_unclaimed(
+        "confidence_margins", dict(_rc4183_moved, prices=[0.2])) == 1
+    and (_env_drift.may_drift_error(
+        _env_drift._may_drift("."), {"confidence_margins": ["r"]}) or "")
+    .startswith("CLAIMED AND MAY-DRIFT"),
+    "a second name in the constant is an unruled widening; the red job's "
+    "plan leaves pass only on the named fixture, a judged key still fails, "
+    "and a claim naming it is refused",
 )
 R.check(
     "and refuses every fixture whose floats DO travel",
@@ -33170,7 +33276,7 @@ steps:
       python3 tests/coverage_ratchet.py \
         --coverage "$RUNNER_TEMP/coverage/coverage.json"
 
-  - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+  - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
     if: ${{ !cancelled() && steps.changed.outputs.governance == 'true' }}
     with:
       node-version: "22"
@@ -38196,7 +38302,9 @@ R.check(
 # an inline `sys.path` insert plus import; a measured script's closure, not
 # scanned; `import a.b`, `from a import b` and `import_module("a.b")`; and
 # `from .. import c` resolved from the importer's own directory, where no
-# scanned module's directory holds `c`. Then the literals: a `/` chain, a path
+# scanned module's directory holds `c`. Also `import pkg2`, a package whose
+# `__init__.py` is the only route to the module it imports (#4138's carried
+# survivor: `_resolve` without its `__init__.py` candidate). Then the literals: a `/` chain, a path
 # handed to `open`, the tail of a tracked path, a bare file name beside a
 # scanned module, and a directory of files, read as its glob and searched for
 # imports. A lane whose job the workflow lacks is refused. The tree index scans
@@ -38208,7 +38316,8 @@ try:
             "run.py": 'from pathlib import Path\nROOT = Path(__file__).parent\n'
                       'A = ROOT / "data" / "a.json"\nB = open("cfg/b.txt")\nC = ROOT / "cases"\n'
                       'D = open("deep/conf.yaml")\nE = ROOT / "lib2"\nimport helper2\n'
-                      'from pkg.deep import x\n',
+                      'from pkg.deep import x\nimport pkg2\n',
+            "pkg2/__init__.py": "import via_init\n", "via_init.py": "",
             "pkg/deep/x.py": 'import other.mod_a\nfrom .. import up\nN = open("near.txt")\n'
                              'import importlib\nD = importlib.import_module("dyn.mod")\n',
             "other/mod_a.py": "", "dyn/mod.py": "", "pkg/up.py": "", "pkg/deep/near.txt": "", "lib2/helper2.py": "",
@@ -38240,7 +38349,7 @@ try:
         _ngd_got[0] == ({"run.py", "m.py", "m_dep.txt", "lib/helper.py", "data/a.json", "cfg/b.txt",
                          "etc/deep/conf.yaml", "lib2/helper2.py", "pkg/deep/x.py", "other/mod_a.py",
                          "dyn/mod.py",
-                         "pkg/up.py", "pkg/deep/near.txt"},
+                         "pkg/up.py", "pkg/deep/near.txt", "pkg2/__init__.py", "via_init.py"},
                         ["cases/*", "lib2/*"]),
         _ngd_got[1] == _ngd_got[0],
         len(_ngd_scans),
@@ -38251,7 +38360,7 @@ except Exception as _ngd_exc:  # noqa: BLE001 -- one red check, never a partial 
     _NG_DERIVE = [f"{type(_ngd_exc).__name__}: {_ngd_exc}"]
 R.check(
     "the gate's read derivation follows each rule it states, scanning each module once per tree",
-    _NG_DERIVE[:4] == [True, True, 7, True],
+    _NG_DERIVE[:4] == [True, True, 9, True],
     "(every rule's read derived; the same on a second lane; modules scanned for both; "
     f"a lane with no job refused; the reads) -> {_NG_DERIVE}",
 )
@@ -46346,7 +46455,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,
         ("coordinator.py", "_async_load_manual_plan"): 1,
         ("coordinator.py", "_async_load_thermal_learning"): 1,
-        ("coordinator.py", "_async_setup_peak_guard"): 1,
+        ("power_guard.py", "warn_if_dormant"): 1,
         ("coordinator.py", "async_restore_learned_snapshot"): 1,
         # R10-FACTORY-RESET: one line per reset the user asked for, applied
         # or refused by Home Assistant's unload.

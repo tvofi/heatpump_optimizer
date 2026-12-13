@@ -18,6 +18,7 @@ refuses in cooling then lands without a second cycle.
 from __future__ import annotations
 
 import asyncio as _asyncio
+import logging
 import sys
 from datetime import datetime, timedelta
 from types import SimpleNamespace
@@ -1622,6 +1623,196 @@ R.check(
 )
 
 
+# R11-D12-METER-STANDBY-RESIDUAL: the meter's running threshold reads the
+# learned idle draw (carry 0 of R11-D12-idle-floor, body item 2606d5c3).
+from heatpump_optimizer import running_signal as _ms_rs  # noqa: E402
+from heatpump_optimizer import wear as _ms_wear  # noqa: E402
+from heatpump_optimizer.thermal_model import on_threshold_kw as _ms_on_kw  # noqa: E402
+
+
+def _ms_draw(idle_kw):
+    """A window with ``MIN_IDLE`` idle readings at ``idle_kw``, or none."""
+    d = _mr_dr.DrawRange()
+    for _ in range(_mr_dr.MIN_IDLE if idle_kw is not None else 0):
+        d.observe_idle(idle_kw)
+    return d
+
+
+def _ms_params(min_kw):
+    return SimpleNamespace(min_electrical_power=min_kw, max_electrical_power=6.0)
+
+
+#: (configured minimum, learned idle) -> (threshold kW, running class of
+#: 0.15, 0.40, 0.45 kW and of a draw at the minimum or 0.5 kW where unset).
+_MS_MATRIX = {
+    (0.5, None): (0.25, [False, True, True, True]),
+    (0.5, 0.1): (0.25, [False, True, True, True]),
+    (0.5, 0.4): (0.5, [False, False, False, True]),
+    (0.5, 0.6): (0.5, [False, False, False, True]),
+    (0.8, None): (0.4, [False, True, True, True]),
+    (0.8, 0.1): (0.4, [False, True, True, True]),
+    (0.8, 0.4): (0.5, [False, False, False, True]),
+    (0.8, 0.8): (0.8, [False, False, False, True]),
+    (1.5, None): (0.75, [False, False, False, True]),
+    (1.5, 0.1): (0.75, [False, False, False, True]),
+    (1.5, 0.4): (0.75, [False, False, False, True]),
+    (0.0, None): (0.1, [True, True, True, True]),
+    (0.0, 0.1): (0.1, [True, True, True, True]),
+    (0.0, 0.4): (0.1, [True, True, True, True]),
+    (0.0, 2.0): (0.1, [True, True, True, True]),
+}
+_ms_seen = {}
+for (_ms_min, _ms_idle) in _MS_MATRIX:
+    _ms_thr = _mr_dr.meter_on_kw(_ms_draw(_ms_idle), _ms_params(_ms_min))
+    _ms_seen[(_ms_min, _ms_idle)] = (round(_ms_thr, 6), [
+        _ms_wear.compressor_running(None, kw, _ms_thr, False) for kw in (0.15, 0.4, 0.45, _ms_min or 0.5)])
+R.check(
+    "the meter's running threshold over configured minimum {0.5, 0.8, 1.5 kW, unset} x learned "
+    "idle {absent, 0.1 kW, 0.4 kW, at or over the minimum}: a 0.40 kW standby learned as idle is no "
+    "run on a 0.5 or 0.8 kW minimum (threshold IDLE_MARGIN x idle = 0.5 kW), an idle learned at or "
+    "over the minimum is capped there, so a draw at the minimum still runs (the claim's scope: a set "
+    "minimum); with no minimum nothing caps the raise, so none is taken (verdict/4226 9dfb3559); null: with no idle learned, one under the threshold's margin, or no "
+    "minimum, the threshold is on_threshold_kw bit for bit, and a 1.5 kW minimum reads as before",
+    _ms_seen == _MS_MATRIX
+    and all(_mr_dr.meter_on_kw(_ms_draw(i), _ms_params(m)) == _ms_on_kw(_ms_params(m))
+            for (m, i) in _MS_MATRIX if i is None or m in (0.0, 1.5) or (m, i) in ((0.5, 0.1), (0.8, 0.1)))
+    and _mr_dr.meter_on_kw(None, _ms_params(0.8)) == _ms_on_kw(_ms_params(0.8)),
+    f"{_ms_seen}",
+)
+
+
+def _ms_folded(min_kw, kw, plan_idle):
+    """(learned idle, threshold, ``kw`` counted a run) after ``MIN_IDLE`` folds of
+    ``kw`` with the plan asking nothing: held at the gate on a flow set-point, or
+    marked ``plan_idle`` (every other surface)."""
+    d, p = _mr_dr.DrawRange(), _ms_params(min_kw)
+    span = _mr_dr.Span(0.0, 300.0, plan_idle=True) if plan_idle else None
+    for _ in range(_mr_dr.MIN_IDLE):
+        _mr_dr.fold(d, kw, (0.0, 0.0), p, frozen=False, distorted=False, defrost=False,
+                    command=None if plan_idle else _SW_GATE, span=span)
+    thr = _mr_dr.meter_on_kw(d, p)
+    return d.idle_kw(), round(thr, 6), _ms_wear.compressor_running(None, kw, thr, False)
+
+
+#: (minimum: none 0.0 / 0.8 / the default 1.0, metered kW: a pump running on its own
+#: 2.0 / a standby 0.4, plan_idle surface) -> what ``_ms_folded`` returns.
+_MS_FOLD = {
+    (0.0, 2.0, False): (2.0, 0.1, True),
+    (0.0, 0.4, False): (0.4, 0.1, True),
+    (0.0, 2.0, True): (None, 0.1, True),
+    (0.0, 0.4, True): (None, 0.1, True),
+    (0.8, 2.0, False): (2.0, 0.8, True),
+    (0.8, 0.4, False): (0.4, 0.5, False),
+    (0.8, 2.0, True): (None, 0.4, True),
+    (0.8, 0.4, True): (0.4, 0.5, False),
+    (1.0, 2.0, False): (2.0, 1.0, True),
+    (1.0, 0.4, False): (0.4, 0.5, False),
+    (1.0, 2.0, True): (None, 0.5, True),
+    (1.0, 0.4, True): (0.4, 0.5, False),
+}
+_ms_fold_seen = {row: _ms_folded(*row) for row in _MS_FOLD}
+R.check(
+    "census of the learned threshold through fold over minimum {none, 0.8 kW, default 1.0 kW} x "
+    "surface {flow set-point held at the gate, plan_idle} x meter {pump running on its own at "
+    "2.0 kW, 0.4 kW standby}: a pump running on its own is counted on every row, at no minimum too, "
+    "where the gate learner takes its draw as idle (verdict/4226 9dfb3559); a 0.4 kW standby is no "
+    "run wherever a minimum bounds the raise; null: at no minimum the threshold is on_threshold_kw",
+    _ms_fold_seen == _MS_FOLD
+    and all(t == _ms_on_kw(_ms_params(m)) for (m, _k, _s), (_i, t, _r) in _ms_fold_seen.items() if m == 0.0),
+    f"{_ms_fold_seen}",
+)
+
+# D12 scope of the standby claim (verdict/4226 9dfb3559, narrowed): the cells are
+# `enumerate.py d12-cells --pairs`'s `pair pump_duty_mode=* & space_setpoint_unit=*`
+# lines, built from the same const tuples the enumerator's population reads. The
+# claim holds at a SET minimum under every gate state; minimum unset is out of
+# scope, and its arm below is the null control measuring what the code does there.
+from heatpump_optimizer.thermal_model import flow_setpoint_driven as _ms_driven  # noqa: E402
+
+_MS_CELLS = [(d, u) for d in _pi_c.PUMP_DUTY_MODES for u in _pi_c.SPACE_SETPOINT_UNITS]
+
+
+def _ms_cell(duty, unit, min_kw, asked, kw):
+    """(gate surface, learned idle, threshold, ``kw`` counted a run) after ``MIN_IDLE``
+    folds of ``kw`` on the enumerated cell: on a flow set-point surface held at the gate
+    or written above it (``asked``), elsewhere the plan asking nothing or space."""
+    gate = _ms_driven({"pump_duty_mode": duty, "space_setpoint_unit": unit})
+    d, p = _mr_dr.DrawRange(), _ms_params(min_kw)
+    for _ in range(_mr_dr.MIN_IDLE):
+        _mr_dr.fold(d, kw, (1.0, 0.0) if asked else (0.0, 0.0), p, frozen=False, distorted=False, defrost=False,
+                    command=(_SW_MID if asked else _SW_GATE) if gate else None,
+                    span=None if gate else _mr_dr.Span(0.0, 300.0, plan_idle=True))
+    thr = _mr_dr.meter_on_kw(d, p)
+    return gate, d.idle_kw(), round(thr, 6), _ms_wear.compressor_running(None, kw, thr, False)
+
+
+_ms_cells = {(c, m, a, kw): _ms_cell(*c, m, a, kw) for c in _MS_CELLS for m in (0.8, 1.0, 0.0)
+             for a in (False, True) for kw in (0.4, 2.0)}
+_ms_set = {k: v for k, v in _ms_cells.items() if k[1] > 0.0}
+_ms_unset = {k: v for k, v in _ms_cells.items() if k[1] == 0.0}
+R.check(
+    "the standby claim's D12 scope, over enumerate.py's 9 pump_duty_mode x space_setpoint_unit pair "
+    "cells x gate state {held or plan idle, written above the gate or plan asking}: at a set minimum "
+    "(0.8, 1.0 kW) a 2.0 kW draw counts on every cell, the threshold never passes the minimum, and a "
+    "0.4 kW standby learned as idle is no run on every cell whose surface learns it",
+    len(_MS_CELLS) == 9 and {g for g, *_ in _ms_cells.values()} == {True, False}
+    and all(r and t <= k[1] for k, (_g, _i, t, r) in _ms_set.items() if k[3] == 2.0)
+    and all(not r for k, (_g, i, _t, r) in _ms_set.items() if k[3] == 0.4 and i == 0.4)
+    and sum(1 for k, (_g, i, _t, _r) in _ms_set.items() if k[3] == 0.4 and i == 0.4) == 9 * 2,
+    f"{_ms_set}",
+)
+R.check(
+    "null control, minimum unset (out of the claim's scope, carried): on every enumerated cell and "
+    "gate state the threshold is on_threshold_kw (0.1 kW), so a pump running on its own at 2.0 kW "
+    "while the gate is held counts though its draw is learned as idle, and a 0.4 kW standby also counts",
+    all(t == _ms_on_kw(_ms_params(0.0)) and r for (_g, _i, t, r) in _ms_unset.values())
+    and all(i == 2.0 for (c, _m, a, kw), (g, i, _t, _r) in _ms_unset.items() if g and not a and kw == 2.0)
+    and any(g for (g, *_r) in _ms_unset.values()),
+    f"{_ms_unset}",
+)
+
+def _ms_signal(extra, idle_kw, reading_kw="0.4"):
+    """The start counter's running class of one meter reading, read through the
+    coordinator's own ``running_signal.source`` wiring, with ``idle_kw`` learned
+    into the coordinator's window."""
+    hass = FakeHass({"sensor.p": FakeState(reading_kw, unit="kW"), "sensor.hz": FakeState("0")})
+    coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_power_entity": "sensor.p",
+                                        "heat_pump_min_power": 0.8, **extra}))
+    for _ in range(_mr_dr.MIN_IDLE if idle_kw is not None else 0):
+        coord._accuracy.draw.observe_idle(idle_kw)
+    reader = _ms_rs.signal_for(coord).reader
+    return None if reader is None else _ms_wear.compressor_running(*reader())
+
+
+R.check(
+    "the coordinator's start-counter signal on a meter install (0.8 kW minimum) reads the learned "
+    "idle: a 0.40 kW standby is no run once 0.40 kW is learned, and a 0.8 kW draw still is; null: "
+    "with no idle learned it reads running, as before; a frequency sensor's class (0 Hz, stopped) "
+    "ignores the idle, and an install with neither source has no reader",
+    _ms_signal({}, 0.4) is False and _ms_signal({}, 0.4, "0.8") is True
+    and _ms_signal({}, None) is True
+    and _ms_signal({"compressor_freq_sensor": "sensor.hz"}, 0.4) is False
+    and _ms_signal({"compressor_freq_sensor": "sensor.hz"}, None) is False
+    and _ms_signal({"heat_pump_power_entity": None}, 0.4) is None,
+    f"{_ms_signal({}, 0.4)} {_ms_signal({}, None)} {_ms_signal({'heat_pump_power_entity': None}, 0.4)}",
+)
+
+
+def _ms_ran(idle_kw, min_kw=0.8):
+    inp = SimpleNamespace(draw=_ms_draw(idle_kw), thermal=SimpleNamespace(params=_ms_params(min_kw)))
+    return _mr_pa.ran_kw(inp)
+
+
+R.check(
+    "the pump-duty arbiter's ledger threshold is the same one: ran_kw is 0.5 kW over a learned "
+    "0.40 kW idle on a 0.8 kW minimum, so a 0.40 kW standby books no run; null: no idle learned "
+    "keeps on_threshold_kw (0.4 kW), and a 1.5 kW minimum keeps 0.75 kW",
+    _ms_ran(0.4) == 0.5 and _ms_ran(None) == 0.4 and _ms_ran(0.4, 1.5) == 0.75
+    and _ms_ran(None, 1.5) == _ms_on_kw(_ms_params(1.5)),
+    f"{_ms_ran(0.4)} {_ms_ran(None)} {_ms_ran(0.4, 1.5)}",
+)
+
+
 def _sw_level_pass(minute, level, written, drawn=2.0, duty="space", origin="sweep"):
     return _mr_dc_replace(_mr_pass(minute, written=written, drawn=drawn, level=level, duty=duty, origin=origin),
                           band_low_kw=1.0, band_high_kw=4.0)
@@ -2314,6 +2505,199 @@ R.check(
 
 
 
+R.section("R11-D12-peak-guard-lever: the peak guard latches only with a lever, and always feeds the tariff")
+# The guard holds back exactly two things: the hot-water plan
+# (``peak_guard_active``) and the displace nudge, which reaches only the ECL110
+# topics and the heat-curve entity. With neither it would latch and publish
+# ``peak_guard_suppressing`` while nothing is held back, so it never engages
+# (``power_guard.has_lever``, ``GuardState.lever``). It still registers
+# wherever a meter exists: the listener is also the capacity-tariff
+# tracker's only time-weighted feed (``_on_power_event``'s fold, #7).
+from heatpump_optimizer.power_guard import GuardState as _pg_Guard
+from heatpump_optimizer.power_guard import MIN_EVENT_SPACING_S as _PG_SPACING
+from heatpump_optimizer.power_guard import has_lever as _pg_has_lever
+from plants import _t2_coord as _pg_coord
+
+
+def _pg_listeners(coord):
+    """The listeners the guard's own setup adds (the running signal listens from construction)."""
+    before = list(getattr(coord.hass, "state_listeners", []))
+    _asyncio.run(coord._async_setup_peak_guard())
+    return [e for e in getattr(coord.hass, "state_listeners", []) if e not in before]
+
+
+# The D12 matrix: DHW {absent, present} x curve surface {none, ECL110 set,
+# ECL110 legacy, number offset, persistent} x meter {absent, present}, every
+# row through the real construction and registration.
+_PG_SURFACES = {
+    "none": {},
+    "ecl110_set": {"ecl110_displace_set_topic": "ecl110/displace/set"},
+    "ecl110_legacy": {"ecl110_command_topic": "ecl110/command"},
+    "number_offset": {"heat_curve_displace_entity": "number.curve_off", "heat_curve_target_kind": "offset"},
+    "persistent": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "persistent"},
+}
+_PG_DHW = {"absent": {}, "present": {"dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.dhw"}}
+_PG_METER = {"absent": {}, "present": {"house_power_entity": "sensor.house_power"}}
+_pg_wrong = []
+for _sn, _sk in _PG_SURFACES.items():
+    for _dn, _dk in _PG_DHW.items():
+        for _mn, _mk in _PG_METER.items():
+            _cfg = {**_sk, **_dk, **_mk}
+            _lever = _sn != "none" or _dn == "present"
+            _c = _pg_coord(peak_guard_enabled=True, **_cfg)
+            _got = len(_pg_listeners(_c)) == 1
+            if _got != (_mn == "present") or _c._peak_guard.lever is not _lever \
+                    or _pg_has_lever(_cfg) is not _lever:
+                _pg_wrong.append((_sn, _dn, _mn, _got, _c._peak_guard.lever))
+R.check(
+    "the guard registers wherever a meter exists, lever or not, over all 20 D12 rows",
+    not _pg_wrong,
+    f"wrong rows (surface, dhw, meter, registered, lever): {_pg_wrong}",
+)
+R.check(
+    "an explicit dhw_enabled False with a tank volume is no lever; an empty topic is none",
+    not _pg_has_lever({"dhw_enabled": False, "dhw_tank_volume": 200.0, "ecl110_displace_set_topic": ""}),
+)
+R.check(
+    "the dormant reasons name the meter first, then the lever",
+    _pg_Guard(lever=False).dormant_reason(None) == "no power meter configured"
+    and "nothing to hold back" in (_pg_Guard(lever=False).dormant_reason("sensor.m") or "")
+    and _pg_Guard(lever=True).dormant_reason("sensor.m") is None,
+)
+
+# Two over-fuse events through the real handler: a 16 A single-phase fuse is
+# 3.68 kW and a steady 6.5 kW house is projected over it. With the ECL110
+# lever the second event engages (the null); without a lever nothing latches.
+_pg_event = SimpleNamespace(data={"new_state": FakeState("6500", unit="W")})
+
+
+def _pg_two_events(**lever):
+    c = _pg_coord(peak_guard_enabled=True, house_power_entity="sensor.house_power",
+                  main_fuse_amperes=16.0, main_fuse_phases=1, **lever)
+    c._on_power_event(_pg_event)
+    c._peak_guard._last_event = None  # past the throttle
+    c._guard_last_fold -= timedelta(seconds=_PG_SPACING + 1)
+    c._on_power_event(_pg_event)
+    return c
+
+
+_pg_on = _pg_two_events(ecl110_displace_set_topic="ecl110/displace/set")
+_pg_off = _pg_two_events()
+R.check(
+    "with a lever two over-fuse events engage the guard and the state flag the solver reads",
+    _pg_on._peak_guard.suppressing is True and _pg_on._current_state.peak_guard_active is True,
+    f"suppressing {_pg_on._peak_guard.suppressing}",
+)
+R.check(
+    "without a lever the same two events engage nothing and publish no suppression",
+    _pg_off._peak_guard.suppressing is False
+    and _pg_off._current_state.peak_guard_active is False
+    and not _pg_off._peak_guard.evidence,
+    f"suppressing {_pg_off._peak_guard.suppressing}, evidence {_pg_off._peak_guard.evidence}",
+)
+
+# The peak-tariff axis the registration reaches (D12): tariff {off, on} x
+# guard {off, on} x meter {absent, present} x lever {absent, present}, 16
+# rows. Each row runs the registration, then three over-fuse meter readings
+# delivered as live HA delivers them -- only to a registered listener -- and
+# one per-cycle tick. Every row: the capacity tracker observes the meter
+# exactly where the tariff is on (the listener's weighted fold where it is
+# registered, the tick everywhere), and a lever-less guard publishes nothing.
+_PG_TARIFF_KW = (6.5, 7.0, 6.0)
+
+
+def _pg_tariff_row(tariff, guard, meter, lever):
+    cfg = {"main_fuse_amperes": 16.0, "main_fuse_phases": 1}
+    if tariff:
+        cfg["peak_tariff_enabled"] = True
+    if meter:
+        cfg["house_power_entity"] = "sensor.house_power"
+    if lever:
+        cfg["ecl110_displace_set_topic"] = "ecl110/displace/set"
+    c = _pg_coord(peak_guard_enabled=guard, **cfg)
+    registered = len(_pg_listeners(c)) == 1
+    t = c._peak_tracker
+    before = t._window_samples
+    for kw in _PG_TARIFF_KW:
+        if registered:
+            c._peak_guard._last_event = None  # past the throttle
+            if c._guard_last_fold is not None:
+                c._guard_last_fold -= timedelta(seconds=_PG_SPACING + 1)
+            c._on_power_event(SimpleNamespace(data={"new_state": FakeState(str(kw * 1000), unit="W")}))
+    fed = t._window_samples - before
+    c._measured_house_power = 6.5 if meter else None
+    c._track_realised_peak()
+    ticked = t._window_samples - before - fed
+    return registered, fed, ticked, c._peak_guard.suppressing, c._current_state.peak_guard_active
+
+
+_pg_tariff_rows = {
+    (tn, gn, mn, ln): _pg_tariff_row(tn == "on", gn == "on", mn == "present", ln == "present")
+    for tn in ("off", "on") for gn in ("off", "on")
+    for mn in ("absent", "present") for ln in ("absent", "present")
+}
+_pg_tariff_wrong = []
+for (tn, gn, mn, ln), (reg, fed, ticked, sup, active) in _pg_tariff_rows.items():
+    want_reg = gn == "on" and mn == "present"
+    want_fed = len(_PG_TARIFF_KW) if want_reg and tn == "on" else 0
+    want_tick = 1 if tn == "on" else 0
+    want_sup = want_reg and ln == "present"
+    if (reg, fed, ticked, sup, active) != (want_reg, want_fed, want_tick, want_sup, want_sup):
+        _pg_tariff_wrong.append(((tn, gn, mn, ln), (reg, fed, ticked, sup, active)))
+R.check(
+    "over all 16 peak-tariff D12 rows the tracker observes the meter wherever the tariff is on, "
+    "the listener feeds it wherever a meter and the guard exist, and no lever-less row engages",
+    not _pg_tariff_wrong,
+    f"wrong rows ((tariff, guard, meter, lever), (registered, event samples, tick samples, "
+    f"suppressing, peak_guard_active)): {_pg_tariff_wrong}",
+)
+R.check(
+    "the reviewer's row (tariff on, guard on, meter present, no lever) keeps all three weighted "
+    "meter samples and publishes no suppression",
+    _pg_tariff_rows[("on", "on", "present", "absent")] == (True, 3, 1, False, False),
+    f"{_pg_tariff_rows[('on', 'on', 'present', 'absent')]}",
+)
+
+# A lever-less install still names why the guard stays dormant, once, at setup.
+_pg_log = []
+_pg_handler = logging.Handler()
+_pg_handler.emit = lambda rec: _pg_log.append(rec.getMessage())
+for _pg_name in ("heatpump_optimizer.power_guard", "custom_components.heatpump_optimizer.power_guard"):
+    logging.getLogger(_pg_name).addHandler(_pg_handler)
+try:
+    _pg_listeners(_pg_coord(peak_guard_enabled=True, house_power_entity="sensor.house_power"))
+finally:
+    for _pg_name in ("heatpump_optimizer.power_guard", "custom_components.heatpump_optimizer.power_guard"):
+        logging.getLogger(_pg_name).removeHandler(_pg_handler)
+R.check(
+    "a lever-less install with a meter registers and warns that the guard stays dormant",
+    any("nothing to hold back" in m and "stays dormant" in m for m in _pg_log),
+    f"log {_pg_log}",
+)
+
+# The pure guard: a lever-less GuardState reports no change on crossing
+# projections, so the coordinator neither publishes nor spawns a transition;
+# the same projections engage a guard with a lever (the null).
+_PG_T0 = datetime(2026, 1, 15, 7, 3, tzinfo=UTC)
+
+
+def _pg_changes(lever):
+    g = _pg_Guard(lever=lever)
+    return [g.update(_PG_T0 + timedelta(seconds=20 * i), "w", 9.0, 4.0, 0.0, floor_hold=False)
+            for i in range(3)], g.suppressing
+
+
+R.check(
+    "a GuardState built without the flag has a lever, so every direct user engages as before",
+    _pg_Guard().lever is True,
+)
+R.check(
+    "a lever-less guard reports no change and never engages on crossing projections",
+    _pg_changes(False) == ([False, False, False], False) and _pg_changes(True) == ([False, True, False], True),
+    f"lever-less {_pg_changes(False)}, with a lever {_pg_changes(True)}",
+)
+
+
 R.section("R11-SEAM-product-text: the diagnose button's refusal carries no worker text (#3798)")
 # The button's twin of the diagnose_interval action's check in
 # tests/features_surface.py. When the worker cannot run the diagnosis, the
@@ -2419,6 +2803,494 @@ R.check(
     and ("select", "select_option", "Heating + DHW") in _mp_warm_below,
     f"at {_mp_warm_at} / below {_mp_warm_below}",
 )
+
+
+R.section("R11-OUTSIDE-RESTART-BASELINE-WRITE: a reload keeps the plan's mode until the first plan (#3529, ruling B)")
+# #3529: after a reload the mode select read Heating + DHW for the 11-12 minutes
+# before the first solve. The writer was the unload's hand-back of the row
+# (off_restore -> pump_arbiter._release_row), not a start-up write. The owner's
+# ruling "B" (tvofi, 2026-12-12) defers that hand-back by off_restore's unload
+# grace: a setup inside it into a plan mode under duty control keeps the row
+# armed; removal, disable, the window's end and any other setup hand it back.
+# Each scenario drives the real ``async_unload_entry`` / ``async_setup_entry``
+# (tests/harness.py's manager halves) over the arbiter plant of tests/plants.py,
+# every call applied to the state machine as the device would.
+import heatpump_optimizer as _rb_integ  # noqa: E402
+from harness import ha_setup_entry as _rb_setup, ha_stop as _rb_stop, ha_unload_entry as _rb_unload  # noqa: E402
+from homeassistant.helpers import storage as _rb_storage  # noqa: E402
+from plants import (  # noqa: E402
+    _R11AR_IDS, _R11AR_T0, _r11ar_config, _r11ar_coord, _r11ar_drive, _r11ar_hass, _r11ar_plan, _r11ar_settle,
+)
+
+from heatpump_optimizer import off_restore as _rb_or  # noqa: E402
+from heatpump_optimizer.const import MODE_OFF as _RB_OFF  # noqa: E402
+
+_RB_ROW = ("select.pump_mode", "number.dhw_set")
+#: The GCHV night registers (D16-s3-01) and what each reads before the optimizer's first write.
+_RB_NIGHT = {"number.hp_night_mode_start_hour": "21", "number.hp_night_mode_start_minute": "0",
+             "number.hp_night_mode_end_hour": "5", "number.hp_night_mode_end_minute": "0"}
+_RB_FLAG = "binary_sensor.hp_night_mode_frequency_reduction_active"
+
+
+def _rb_prices(hass):
+    """The entity price source, 48 hourly rows from the frozen clock: setup refreshes offline."""
+    hour = _ca_dt.now().replace(minute=0, second=0, microsecond=0)
+    rows = [{"start": (hour + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]
+    hass.states.set("sensor.prices", FakeState("0.5", attributes={"raw_today": rows}))
+
+
+def _rb_cfg(select=True, dhw=True, duty_entity=False, duty="control", night=False):
+    """The plant's config over the D12 axes the row reaches: the mode select, hot water, the actual-duty role."""
+    cfg = {**_r11ar_config(duty=duty), "price_source": "entity", "price_entity": "sensor.prices",
+           "dhw_enabled": dhw}
+    if not select:
+        cfg.pop("heat_pump_mode_entity")
+    if dhw:
+        cfg["dhw_temp_entity"] = "sensor.dhw"
+    if duty_entity:
+        cfg["heat_pump_duty_entity"] = "sensor.duty"
+    if night:  # a silent window over a capacity-limited flag: the arbiter holds the night registers
+        cfg.update(heat_pump_capacity_limited_entity=_RB_FLAG, quiet_silent_windows="22:00-06:00",
+                   silent_mode_fraction=0.7)
+    return cfg
+
+
+def _rb_row(hass):
+    return tuple(hass.states.get(e).state for e in _RB_ROW)
+
+
+def _rb_row_writes(calls):
+    return [(d.get("entity_id"), d.get("option", d.get("value"))) for _do, _s, d in calls
+            if (d or {}).get("entity_id") in _RB_ROW]
+
+
+async def _rb_plant(duties, **axes):
+    """(hass, entry, coord, row after the plan's first pass); the duty sensor reads the pump charging hot water."""
+    hass = _r11ar_hass()
+    hass.states.set("sensor.dhw", FakeState("44.0", unit="°C"))
+    hass.states.set("sensor.duty", FakeState("hot water"))
+    hass.states.set(_RB_FLAG, FakeState("off"))
+    for eid, v in _RB_NIGHT.items():
+        hass.states.set(eid, FakeState(v, attributes={"min": 0, "max": 59 if eid.endswith("minute") else 23}))
+    entry = FakeEntry(data=_rb_cfg(**axes), entry_id=f"rb_{next(_R11AR_IDS)}")
+    c = _r11ar_coord(hass, entry)
+    await _r11ar_drive(c, duties=duties, idle=False)
+    _rb_prices(hass)
+    return hass, entry, c, _rb_row(hass)
+
+
+async def _rb_pass(c, duties, after):
+    """One cycle of the set-up coordinator at T0+2: ``plan`` a fresh plan, ``stale`` one four hours old,
+    ``off`` the stored Off landed (the stub never runs the store loads the coordinator spawns)."""
+    from heatpump_optimizer.const import MODE_AUTO
+    c._mode = _RB_OFF if after == "off" else MODE_AUTO
+    c._optimization_result = _r11ar_plan(duties)
+    c._current_action = {"heat_pump_on": True, "displace_value": 0.0, "valve_target": 22.0}
+    _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=2))
+    c._last_optimization = _R11AR_T0 - timedelta(hours=4 if after == "stale" else 0)
+    await c._apply_action()
+
+
+async def _rb_scn(duties="ssssssss", kind="reload", duty_after=None, after=None, **axes):
+    """(row before, row writes from the unload through ``kind``, row after, armed keys, timers left, entry id).
+
+    ``kind`` is the restart. ``reload``: unload, then setup. ``restart``: Home Assistant stops, which
+    unloads nothing (tests/harness.py's ``ha_stop``), then a new process: a new hass and entry object and
+    a setup over the same store. ``unload-stop``: an unload, then that stop inside its grace window, then
+    the new process. ``expire``: unload, then the grace timer fires.
+    ``remove`` and ``disable`` as named. ``loss``: the pump unavailable for one pass, no unload.
+    ``none``: no unload, the null control. ``duty_after`` is the duty mode the setup takes, and
+    ``after`` a cycle of the set-up coordinator (:func:`_rb_pass`).
+    """
+    hass, entry, c, before = await _rb_plant(duties, **axes)
+    if kind == "disable":
+        entry.disabled_by = "user"
+    calls = []
+    if kind not in ("none", "loss", "restart"):
+        await _rb_unload(_rb_integ, hass, entry)
+        calls += _r11ar_settle(hass)
+    if kind in ("reload", "restart", "unload-stop"):
+        if duty_after is not None:
+            entry.data["pump_duty_mode"] = duty_after
+        if kind != "reload":  # the entry manager holds the entry; its stop runs no unload
+            hass.config_entries.entries.append(entry)
+            _rb_stop(hass)
+            old, hass = hass, _r11ar_hass()
+            for st in ("sensor.dhw", "sensor.duty", "sensor.prices", _RB_FLAG, *_RB_ROW, *_RB_NIGHT):
+                hass.states.set(st, old.states.get(st))
+            entry = FakeEntry(data=dict(entry.data), entry_id=entry.entry_id)
+        if kind != "reload" and after == "remove":  # removed before any setup in the new process
+            await _rb_integ.async_remove_entry(hass, entry)
+            after = None
+        else:
+            await _rb_setup(_rb_integ, hass, entry)
+        calls += _r11ar_settle(hass)
+        if after == "unload":  # a second reload's unload: the deferral is armed afresh
+            await _rb_unload(_rb_integ, hass, entry)
+            calls += _r11ar_settle(hass)
+        elif after is not None:
+            await _rb_pass(entry.runtime_data, duties, after)
+            calls += _r11ar_settle(hass)
+    elif kind == "expire":
+        for _delay, action in list(getattr(hass, "timers", [])):
+            if _delay == _rb_or.UNLOAD_GRACE_S:
+                await action(_R11AR_T0)
+        calls += _r11ar_settle(hass)
+    elif kind == "remove":
+        await _rb_integ.async_remove_entry(hass, entry)
+        calls += _r11ar_settle(hass)
+    elif kind == "loss":  # the pump's connection drops for a pass and returns: no unload at all
+        held = {e: hass.states.get(e) for e in _RB_ROW}
+        for e in _RB_ROW:
+            hass.states.set(e, FakeState("unavailable", attributes=dict(held[e].attributes)))
+        await _rb_pass(c, duties, "plan")
+        calls += _r11ar_settle(hass)
+        for e in _RB_ROW:
+            hass.states.set(e, held[e])
+        await _rb_pass(c, duties, "plan")
+        calls += _r11ar_settle(hass)
+    timers = [d for d, _a in getattr(hass, "timers", []) if d == _rb_or.UNLOAD_GRACE_S]
+    night = {e: hass.states.get(e).state for e in _RB_NIGHT}
+    return before, _rb_row_writes(calls), _rb_row(hass), _rb_or.diagnostics(entry)["armed"], timers, entry.entry_id, night
+
+
+def _rb_run(*a, **k):
+    try:
+        return _asyncio.run(_rb_scn(*a, **k))
+    except Exception as err:  # noqa: BLE001 - a check on a missing symbol fails by name
+        return err
+    finally:
+        _ca_dt.freeze(None)
+
+
+_RB_HD = "Heating + DHW"
+for _rb_d in ("ssssssss", "dddddddd"):
+    _rb_r, _rb_n = _rb_run(_rb_d), _rb_run(_rb_d, kind="none")
+    R.check(
+        f"#3529 ({_rb_d[:4]}): a reload ends with the select on the plan's mode, never {_RB_HD}, and the "
+        "row armed for the first plan; null control: with no unload the select reads the same",
+        not isinstance(_rb_r, BaseException) and not isinstance(_rb_n, BaseException)
+        and _rb_r[1] == [] and _rb_r[2] == _rb_r[0] == _rb_n[2] and _rb_r[2][0] != _RB_HD
+        and "pump_arbiter_row" in _rb_r[3] and _rb_r[4] == [],
+        f"reload {_rb_r!r} / none {_rb_n!r}",
+    )
+
+# The window's other ends: removal and disable at once, an unload with no setup at the expiry.
+_rb_rm, _rb_dis, _rb_exp, _rb_held = (_rb_run("dddddddd", kind=k) for k in ("remove", "disable", "expire", "unload"))
+R.check(
+    f"ruling B: a removal hands the row back at once ({_RB_HD}, the configured 50), leaves no timer and drops "
+    "the entry's off-restore record",
+    not isinstance(_rb_rm, BaseException) and _rb_rm[2] == (_RB_HD, "50") and _rb_rm[4] == []
+    and f"heatpump_optimizer_{_rb_rm[5]}_off_restore" not in _rb_storage._DISK,
+    f"{_rb_rm!r}",
+)
+R.check(
+    f"ruling B: a disable hands the row back at the unload itself ({_RB_HD}, 50), arming no timer",
+    not isinstance(_rb_dis, BaseException) and _rb_dis[2] == (_RB_HD, "50") and _rb_dis[4] == []
+    and ("select.pump_mode", _RB_HD) in _rb_dis[1],
+    f"{_rb_dis!r}",
+)
+R.check(
+    f"ruling B: an unload with no setup hands the row back when the grace window expires ({_RB_HD}, 50)",
+    not isinstance(_rb_exp, BaseException) and _rb_exp[2] == (_RB_HD, "50") and _rb_exp[3] == []
+    and _rb_exp[4] == [],
+    f"{_rb_exp!r}",
+)
+_rb_held_rec = "" if isinstance(_rb_held, BaseException) else _rb_storage._DISK.get(
+    f"heatpump_optimizer_{_rb_held[5]}_off_restore", "")
+R.check(
+    "null control: inside the window, before it expires, the unload alone writes no row, arms one "
+    f"timer of {_rb_or.UNLOAD_GRACE_S:.0f} s and persists the deferral beside the armed row",
+    not isinstance(_rb_held, BaseException) and _rb_held[1] == [] and _rb_held[2] == _rb_held[0]
+    and _rb_held[4] == [_rb_or.UNLOAD_GRACE_S] and "deferred" in _rb_held_rec and "pump_arbiter_row" in _rb_held_rec,
+    f"{_rb_held!r} {_rb_held_rec}",
+)
+
+# A setup the ruling does not keep: under duty observe or duty off the setup hands the row back.
+for _rb_lbl in ("observe", "off"):
+    _rb_x = _rb_run("dddddddd", duty_after=_rb_lbl)
+    R.check(
+        f"ruling B: a reload into duty {_rb_lbl} hands the row back at the setup ({_RB_HD}, 50), no timer left",
+        not isinstance(_rb_x, BaseException) and _rb_x[2] == (_RB_HD, "50") and _rb_x[4] == []
+        and "pump_arbiter_row" not in _rb_x[3],
+        f"{_rb_x!r}",
+    )
+
+
+class _RbRuntime:
+    """A runtime whose arbiter reads ``mode`` under ``duty``: what ``_retakes`` decides on."""
+
+    def __init__(self, mode, duty):
+        self.inp = SimpleNamespace(mode=mode, config={"pump_duty_mode": duty})
+
+    def arbiter_inputs(self):
+        return self.inp
+
+
+_rb_keeps = {(m, d): _ca_pa._retakes(SimpleNamespace(runtime_data=_RbRuntime(m, d)))
+             for m in ("auto", _RB_OFF) for d in ("control", "observe", "off")}
+R.check(
+    "ruling B: only a plan mode under duty control keeps the row (pump_arbiter._retakes); Off, observe and "
+    "duty off do not; null control: an entry with no runtime keeps nothing",
+    _rb_keeps == {("auto", "control"): True, **{k: False for k in _rb_keeps if k != ("auto", "control")}}
+    and _ca_pa._retakes(SimpleNamespace()) is False,
+    f"{_rb_keeps}",
+)
+
+# Operation mode Off: the setup may decide before the stored Off lands, which it reads in a spawned load;
+# either way Off's first cycle hands the kept row back (off_restore.async_cycle).
+_rb_off = _rb_run("dddddddd", after="off")
+R.check(
+    f"ruling B: a reload into Off hands the row back by Off's first cycle at the latest ({_RB_HD}, 50)",
+    not isinstance(_rb_off, BaseException) and _rb_off[2] == (_RB_HD, "50") and "pump_arbiter_row" not in _rb_off[3],
+    f"{_rb_off!r}",
+)
+
+# The first plan retakes the pump; the stale-plan hand-back (D16-s1-04) is unchanged by the deferral.
+_rb_take, _rb_stale = _rb_run("dddddddd", after="plan"), _rb_run("dddddddd", after="stale")
+R.check(
+    f"ruling B: after a kept reload the first plan retakes the pump on the plan's mode, writing no {_RB_HD}; "
+    f"null control (D16-s1-04): a stale plan in its place gets the baseline row ({_RB_HD})",
+    not isinstance(_rb_take, BaseException) and not isinstance(_rb_stale, BaseException)
+    and ("select.pump_mode", _RB_HD) not in _rb_take[1] and _rb_take[2][0] == "DHW (Hot Water)"
+    and _rb_stale[2][0] == _RB_HD,
+    f"{_rb_take!r} / {_rb_stale!r}",
+)
+
+# A Home Assistant restart runs no unload: upstream's stop is ConfigEntry.async_shutdown (tests/ha_contract.py).
+# So there is no hand-back to defer, and the next start writes no row, at the merge base as at this head. The
+# keys the plan's pass armed stay armed. The null control is the reload, whose unload hands the rest back.
+def _rb_armed_disk(r):
+    """The armed keys of the scenario's persisted off-restore record, as the next process reads them."""
+    import json
+    raw = "{}" if isinstance(r, BaseException) else _rb_storage._DISK.get(f"heatpump_optimizer_{r[5]}_off_restore", "{}")
+    return sorted(json.loads(raw).get("armed", {}))
+
+
+for _rb_d in ("ssssssss", "dddddddd"):
+    _rb_tr, _rb_tl = _rb_run(_rb_d, kind="restart"), _rb_run(_rb_d)
+    R.check(
+        f"#3529 ({_rb_d[:4]}): a Home Assistant restart unloads nothing, so its next start writes no row and the "
+        "select reads the plan's mode, the row and the space set-point still armed in the record; null control: a reload's unload leaves only the row armed",
+        not isinstance(_rb_tr, BaseException) and not isinstance(_rb_tl, BaseException)
+        and _rb_tr[1] == [] and _rb_tr[2] == _rb_tr[0] and _rb_tr[4] == []
+        and {"pump_arbiter_row", "pump_arbiter_space"} <= set(_rb_armed_disk(_rb_tr)) and _rb_tl[3] == ["pump_arbiter_row"],
+        f"restart {_rb_tr!r} / reload {_rb_tl!r}",
+    )
+
+# The restart the persisted deferral serves: an unload whose window is still open when Home Assistant stops.
+# Its timer dies with the process; the deferral read from the store is the next start's setup's to end.
+_rb_rs, _rb_rs_obs = _rb_run("dddddddd", kind="unload-stop"), _rb_run("dddddddd", kind="unload-stop", duty_after="observe")
+R.check(
+    "ruling B: an unload whose window is still open when Home Assistant stops: the persisted deferral keeps the "
+    f"plan's mode for the next start's plan-mode setup; null control: set up under duty observe it hands the row "
+    f"back ({_RB_HD}, 50)",
+    not isinstance(_rb_rs, BaseException) and not isinstance(_rb_rs_obs, BaseException)
+    and _rb_rs[1] == [] and _rb_rs[2] == _rb_rs[0] and _rb_rs[2][0] != _RB_HD
+    and _rb_rs_obs[2] == (_RB_HD, "50"),
+    f"{_rb_rs!r} / {_rb_rs_obs!r}",
+)
+# The D12 matrix (tools/audit/enumerate.py d12-cells --pairs): the mode select mapped (CONF_HEAT_PUMP_MODE_ENTITY),
+# hot water (CONF_DHW_TEMP_ENTITY with dhw_enabled), the actual-duty role (CONF_HEAT_PUMP_DUTY_ENTITY, #4223's
+# sensor reading the pump's own charge) x the restart kind. Each cell: the restart writes no row and leaves it as
+# the plan's pass left it; null control: the same plant unloaded with no setup is handed back at the expiry,
+# exactly when the plan's pass had displaced the row.
+_rb_cells = {}
+for _rb_sel in (True, False):
+    for _rb_dhw in (True, False):
+        for _rb_de in (True, False):
+            _rb_ax = {"select": _rb_sel, "dhw": _rb_dhw, "duty_entity": _rb_de}
+            _rb_ctl = _rb_run("dddddddd", kind="expire", **_rb_ax)
+            for _rb_kind in ("reload", "restart", "unload-stop", "loss"):
+                _rb_c = _rb_run("dddddddd", kind=_rb_kind, **_rb_ax)
+                _rb_ok = (not isinstance(_rb_c, BaseException) and not isinstance(_rb_ctl, BaseException)
+                          and ("select.pump_mode", _RB_HD) not in _rb_c[1] and _rb_c[2] == _rb_c[0]
+                          and _rb_ctl[3] == [] and (_rb_ctl[2] != _rb_ctl[0]) == bool(_rb_ctl[1]))
+                _rb_cells[(_rb_sel, _rb_dhw, _rb_de, _rb_kind)] = (_rb_ok, _rb_c, _rb_ctl)
+for (_rb_sel, _rb_dhw, _rb_de, _rb_kind), (_rb_ok, _rb_c, _rb_ctl) in _rb_cells.items():
+    R.check(
+        f"D12 cell CONF_HEAT_PUMP_MODE_ENTITY={'present' if _rb_sel else 'absent'} & "
+        f"CONF_DHW_TEMP_ENTITY={'present' if _rb_dhw else 'absent'} & "
+        f"CONF_HEAT_PUMP_DUTY_ENTITY={'present' if _rb_de else 'absent'} & restart={_rb_kind}: no row written, "
+        "the row as the plan left it; null control: unloaded alone, handed back at the expiry",
+        _rb_ok, f"{_rb_c!r} / control {_rb_ctl!r}",
+    )
+# The setup's hand-back reads the arbiter's persisted record first: after an unload-stop into observe the night
+# registers go back to what they read before the first write (D16-s3-01's night_before, pump_arbiter._load).
+_rb_nt, _rb_nt_null = (_rb_run("dddddddd", kind=k, night=True, duty_after="observe") for k in ("unload-stop", "reload"))
+R.check(
+    "ruling B: started under duty observe after a stop inside the window, the setup hands the night registers "
+    "back to 21:00-05:00 from the "
+    "persisted record; null control: the same hand-back after an in-process reload",
+    not isinstance(_rb_nt, BaseException) and not isinstance(_rb_nt_null, BaseException)
+    and _rb_nt[6] == _RB_NIGHT == _rb_nt_null[6] and _rb_nt[2] == (_RB_HD, "50"),
+    f"{_rb_nt!r} / {_rb_nt_null!r}",
+)
+
+# A removal with no runtime in the process (after a stop inside the window, before any setup) writes nothing and
+# keeps the row named for async_forget's warning; a second reload's unload arms its own window.
+_rb_rmr, _rb_twice = _rb_run("dddddddd", kind="unload-stop", after="remove"), _rb_run("dddddddd", after="unload")
+R.check(
+    "ruling B: a removal after a stop inside the window, with no runtime to write through, writes no row and leaves the row "
+    f"as the plan left it; null control: a second reload's unload arms a fresh {_rb_or.UNLOAD_GRACE_S:.0f} s window",
+    not isinstance(_rb_rmr, BaseException) and not isinstance(_rb_twice, BaseException)
+    and _rb_rmr[1] == [] and _rb_rmr[2] == _rb_rmr[0] and _rb_twice[1] == [] and _rb_twice[4] == [_rb_or.UNLOAD_GRACE_S],
+    f"{_rb_rmr!r} / {_rb_twice!r}",
+)
+R.check(
+    "ruling B: the grace window is five minutes, a third of a plan step: a reload's setup skips the cold solve "
+    "and lands well inside it",
+    _rb_or.UNLOAD_GRACE_S == 300.0, f"{_rb_or.UNLOAD_GRACE_S}",
+)
+# The registry's contract, on a release of its own. The unload defers it. The expiry hands it the unload's config
+# and a LetGo carrying the runtime the unload let go of. A setup it keeps leaves it armed; any other gets the entry.
+async def _rb_registry(keep, end):
+    calls, key = [], "_rb_release"
+
+    async def release(_hass, owner, config, reason):
+        calls.append((type(owner).__name__, getattr(owner, "runtime_data", None), config, reason))
+        return True
+    _rb_or.register_release(key, release, keeps=lambda _entry: keep)
+    try:
+        hass, entry = FakeHass(), FakeEntry(data={}, entry_id=f"rb_reg_{next(_R11AR_IDS)}")
+        entry.runtime_data = "old runtime"
+        await _rb_or.async_arm(hass, entry, {}, key)
+        await _rb_or.async_unload(hass, entry, {"at": "unload"}, final=False)
+        deferred = list(calls)
+        entry.runtime_data = "new runtime"
+        await (_rb_or.async_expire(hass, entry) if end == "expire" else _rb_or.async_setup(hass, entry, {"at": "setup"}))
+        return deferred, calls, _rb_or.diagnostics(entry)["armed"]
+    finally:
+        for table in (_rb_or._RELEASES, _rb_or._STALE, _rb_or._COOLING_RESTORES, _rb_or._KEEPS):
+            table.pop(key, None)
+
+
+_rb_reg = {(k, e): _asyncio.run(_rb_registry(k, e)) for k, e in ((True, "expire"), (True, "setup"), (False, "setup"))}
+R.check(
+    "off_restore's grace on a release of its own: the unload calls nothing; the expiry hands it the unload's config "
+    "and a LetGo carrying the runtime the unload let go of; a setup it keeps leaves it armed; null control: a setup "
+    "it refuses hands it the entry itself with the setup's config",
+    _rb_reg[(True, "expire")] == ([], [("LetGo", "old runtime", {"at": "unload"}, "unload")], [])
+    and _rb_reg[(True, "setup")] == ([], [], ["_rb_release"])
+    and _rb_reg[(False, "setup")] == ([], [("FakeEntry", "new runtime", {"at": "setup"}, "unload")], []),
+    f"{_rb_reg}",
+)
+
+_rb_pending = {r[5] for r in (_rb_held, _rb_twice) if not isinstance(r, BaseException)}  # no setup followed
+_rb_disk = [k for k in _rb_storage._DISK if k.endswith("_off_restore") and "deferred" in _rb_storage._DISK[k]
+            and len(_rb_pending) == 2 and not any(f"_{p}_" in k for p in _rb_pending)]
+R.check(
+    "ruling B: no off-restore record is left naming a deferral once each scenario's setup, expiry or "
+    "removal has run, the two unloads no setup followed apart (the key is written only while one is pending)",
+    _rb_disk == [], f"{_rb_disk}",
+)
+
+
+R.section("R11-SEAM-MODE-LABEL-SPLICE: a repair names the pump's mode in the user's language")
+# ``ModeCapability.label`` is English, written for the log. A repair that
+# passes it as a placeholder splices that English into every translated
+# sentence (#3798's class). The census drives each repair that names a mode,
+# for every mode it can name. Each goes through its production path: the
+# supply gate, the cycle's cooling pass, the coordinator's expiry check. It
+# renders the raised key with its placeholders in every shipped catalogue.
+# Its preconditions are asserted: each site raised its issue for each mode,
+# and the mode sets are read from ``pump_mode.MODES``, not listed here.
+import json as _ml_json  # noqa: E402
+import re as _ml_re  # noqa: E402
+from dataclasses import replace as _ml_replace  # noqa: E402
+from pathlib import Path as _MlPath  # noqa: E402
+
+from heatpump_optimizer.coordinator import pump_signals as _ml_ps  # noqa: E402
+
+_ML_PKG = _MlPath(_ca_sh.__file__).parent
+_ML_CATS = {lang: _ml_json.loads((_ML_PKG / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
+            for lang in ("en", *TRANSLATED_LANGS)}
+_ML_COOLING = [m for m in _ca_pm.MODES.values() if m.cooling]
+_ML_EVERY = [*_ca_pm.MODES.values(), _ca_pm.FULL_CAPABILITY, None]  # None: no mode reported yet
+
+
+def _ml_raised(hass, issue_id):
+    """The (translation key, placeholders) ``issue_id`` was raised with, or None."""
+    got = [i[2] for i in getattr(hass, "issues", []) if i[1] == issue_id]
+    return (got[-1].get("translation_key"), dict(got[-1].get("translation_placeholders") or {})) if got else None
+
+
+async def _ml_cooling(mode):
+    """The supply gate asked for heat with the mode reading ``mode`` and no return option."""
+    hass, coord = _ca_coord(mode.options[0], option=False)
+    await _ca_cycle(coord)
+    return _ml_raised(hass, _ca_sh.ISSUE_COOLING)
+
+
+async def _ml_kept(mode):
+    """The cycle's cooling pass, the select still reading ``mode`` ECHO_GRACE_S after a return."""
+    hass, coord = _ca_coord(mode.options[0], ack=False)
+    held = _ca_pa.state_for(coord)
+    coord._pump_signals = SimpleNamespace(**{**vars(coord._pump_signals), "mode": mode})
+    for minute in (0, _ca_pa.ECHO_GRACE_S / 60):
+        _ca_dt.freeze(_CA_T0 + timedelta(minutes=minute))
+        try:
+            await _ca_sh.cycle_pass(coord.entry, held, coord.arbiter_inputs(), coord._pump_signals)
+        finally:
+            _ca_dt.freeze(None)
+    return _ml_raised(hass, _ca_sh.ISSUE_RETURN)
+
+
+async def _ml_unreadable(mode):
+    """The coordinator's expiry check, the last mode the entity reported being ``mode``."""
+    hass, coord = _ca_coord("Heating")
+    coord._pump_mode_last_good = mode
+    coord._pump_signals = _ml_replace(coord._pump_signals, mode_source=_ml_ps.MODE_SOURCE_EXPIRED)
+    coord._check_pump_mode_expired()
+    return _ml_raised(hass, "pump_mode_unreadable")
+
+
+def _ml_render(text, placeholders):
+    """``text`` with each placeholder filled, as the frontend fills it; an unfilled one stays."""
+    return _ml_re.sub(r"\{(\w+)\}", lambda m: str(placeholders.get(m.group(1), m.group(0))), text)
+
+
+def _ml_census(site, modes):
+    """Per mode: (its label, {lang: rendered title + description}), or the reason the site raised nothing."""
+    out = {}
+    for mode in modes:
+        label = (mode or _ca_pm.FULL_CAPABILITY).label
+        row = label if mode is not None else f"{label} (none reported)"
+        got = _ca_run(site(mode))
+        if not isinstance(got, tuple):
+            out[row] = f"raised nothing: {got!r}"
+            continue
+        key, placeholders = got
+        out[row] = label, {
+            lang: _ml_render(" ".join(cat.get("issues", {}).get(key or "", {}).get(f, "<no key>")
+                                      for f in ("title", "description")), placeholders)
+            for lang, cat in _ML_CATS.items()}
+    return out
+
+
+_ML_SITES = (("pump_mode_cooling", _ml_cooling, _ML_COOLING), ("pump_mode_cooling_kept", _ml_kept, _ML_COOLING),
+             ("pump_mode_unreadable", _ml_unreadable, _ML_EVERY))
+R.check("census preconditions: the cooling repairs name two modes, the unreadable one every mode and the fallback, "
+        "and sv and de are among the shipped languages",
+        len(_ML_COOLING) == 2 and len(_ML_EVERY) == len(_ca_pm.MODES) + 2 and {"sv", "de"} <= set(TRANSLATED_LANGS),
+        f"{[m.label for m in _ML_COOLING]} {TRANSLATED_LANGS}")
+for _ml_name, _ml_site, _ml_modes in _ML_SITES:
+    _ml_got = _ml_census(_ml_site, _ml_modes)
+    _ml_silent = {k: v for k, v in _ml_got.items() if not isinstance(v, tuple)}
+    R.check(f"{_ml_name}: raised for every mode it can name", not _ml_silent, f"{_ml_silent}")
+    _ml_rendered = {k: v for k, v in _ml_got.items() if isinstance(v, tuple)}
+    _ml_spliced = sorted((lang, label) for label, texts in _ml_rendered.values() for lang, text in texts.items()
+                         if (lang != "en" and _ml_re.search(rf"\b{_ml_re.escape(label)}\b", text))
+                         or "<no key>" in text or _ml_re.search(r"\{\w+\}", text))
+    R.check(f"{_ml_name}: every shipped language but en renders each mode's notice in its own words: "
+            "no English mode name, no missing text, no unfilled placeholder (en included)", not _ml_spliced and bool(_ml_rendered), f"{_ml_spliced}")
+    _ml_same = sorted(lang for lang in TRANSLATED_LANGS
+                      if len({texts[lang] for _l, texts in _ml_rendered.values()}) != len({_l for _l, _t in _ml_rendered.values()}))
+    R.check(f"{_ml_name}: each language's notice differs between any two modes", not _ml_same, f"{_ml_same}")
+    _ml_en = {texts["en"].replace(f'"{label}"', '"<mode>"') for label, texts in _ml_rendered.values()}
+    R.check(f"{_ml_name}: en names each mode by its label, quoted, in one shared sentence",
+            len(_ml_en) == 1 and all(f'"{label}"' in texts["en"] for label, texts in _ml_rendered.values()),
+            f"{sorted(_ml_en)[:2]}")
 
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

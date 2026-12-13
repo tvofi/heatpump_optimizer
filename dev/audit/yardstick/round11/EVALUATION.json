@@ -447,6 +447,10 @@
    "verdict": "keep",
    "evidence": "Not run on a push to main: `python3 -I -c \"import sys; sys.path.insert(0,'tools/ci'); import prelude; print(sorted(prelude.workset('code','')))\"` -> ['codeql', 'governance', 'hassfest', 'tests', 'validate'], so main's push runs do not read it, and a count of its failed jobs there is an absence, not a yield. NO-READ: its reds on pull-request heads and their causes; the record that would read them is each merged pull request head's check runs (`commits/<sha>/check-runs`), which D13's required output 4 takes per check-run name. NO-READ: cost (runner seconds per merge: R11-PRE-ROUND-METRICS) and the split of its reds by cause (no red carries its cause: card E11-N-GATE-CAUSE). Cost read: `git show a39627da59:.github/workflows/kernel-points.yml | wc -l` -> 110 lines (`git show v7.0.0:.github/workflows/kernel-points.yml | wc -l` -> 0); `git log --first-parent --oneline v7.0.0..v10.0.0 -- .github/workflows/kernel-points.yml | wc -l` -> 3 merges touched it in round 10's window."
   },
+  ".github/workflows/main-cancel.yml": {
+   "verdict": "keep",
+   "evidence": "Triggered on a push to main as its own workflow, never a job of the CI workflow's `gate`: `python3 -I -c \"import sys; sys.path.insert(0,'tools/ci'); import prelude; print(sorted(prelude.workset('code','')))\"` -> ['codeql', 'governance', 'hassfest', 'tests', 'validate'], and its header states the step always exits 0, so a count of its reds is an absence, not a yield. NO-READ: cost (runner seconds per merge: `round_metrics.py`'s `runner_s` line, fed by no tracked record of the window) and the split of its reds by cause (no red carries its cause: card E11-N-GATE-CAUSE). It was added by 91f6e91bea (pull request 3899): `git merge-base --is-ancestor 91f6e91bea v10.0.0` -> rc 1, after the graded window, so no round-10 run read it. Cost read: `wc -l .github/workflows/main-cancel.yml` at cd983524fb -> 47 lines (`git show v7.0.0:.github/workflows/main-cancel.yml` -> absent); `git log --first-parent --oneline v7.0.0..v10.0.0 -- .github/workflows/main-cancel.yml | wc -l` -> 0."
+  },
   ".github/workflows/marketplace.yml": {
    "verdict": "keep",
    "evidence": "Not called by the CI workflow on a push to main, so the window's push runs do not read it. NO-READ: cost (runner seconds per merge: R11-PRE-ROUND-METRICS) and the split of its reds by cause (no red carries its cause: card E11-N-GATE-CAUSE). Its reds on pull-request heads are unread at this seat (one job listing per run). Cost read: `git show a39627da59:.github/workflows/marketplace.yml | wc -l` -> 33 lines (`git show v7.0.0:.github/workflows/marketplace.yml | wc -l` -> 0); `git log --first-parent --oneline v7.0.0..v10.0.0 -- .github/workflows/marketplace.yml | wc -l` -> 1 merges touched it in round 10's window."
@@ -470,6 +474,10 @@
   ".github/workflows/release.yml": {
    "verdict": "keep",
    "evidence": "Not called by the CI workflow on a push to main, so the window's push runs do not read it. NO-READ: cost (runner seconds per merge: R11-PRE-ROUND-METRICS) and the split of its reds by cause (no red carries its cause: card E11-N-GATE-CAUSE). Its reds on pull-request heads are unread at this seat (one job listing per run). Cost read: `git show a39627da59:.github/workflows/release.yml | wc -l` -> 293 lines (`git show v7.0.0:.github/workflows/release.yml | wc -l` -> 172); `git log --first-parent --oneline v7.0.0..v10.0.0 -- .github/workflows/release.yml | wc -l` -> 3 merges touched it in round 10's window."
+  },
+  ".github/workflows/selftest-absorb.yml": {
+   "verdict": "keep",
+   "evidence": "Triggered by `workflow_run` on a CI completion on main or on handoff/selftest-absorb, and by dispatch; not in the CI workflow's push workset (`prelude.workset('code','')` -> ['codeql', 'governance', 'hassfest', 'tests', 'validate']). Its program `tools/audit/seat/selftest_absorb.py` is graded on its own guide's row. NO-READ: cost (runner seconds per merge: `round_metrics.py`'s `runner_s` line, fed by no tracked record of the window) and the split of its reds by cause (no red carries its cause: card E11-N-GATE-CAUSE). It was added by 1b4070dfd4 (pull request 3972): `git merge-base --is-ancestor 1b4070dfd4 v10.0.0` -> rc 1, after the graded window, so no round-10 run read it. Cost read: `wc -l .github/workflows/selftest-absorb.yml` at cd983524fb -> 130 lines (`git show v7.0.0:.github/workflows/selftest-absorb.yml` -> absent); `git log --first-parent --oneline v7.0.0..v10.0.0 -- .github/workflows/selftest-absorb.yml | wc -l` -> 0."
   },
   ".github/workflows/tests.yml": {
    "verdict": "change",
@@ -574,6 +582,10 @@
    "verdict": "change",
    "evidence": "`python3 dev/audit/rounds/round11/evaluation/dimension_read.py --repo . --ref a39627da59 --round 10 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row D9: 3 judged, 2 stand (2 classed bug), 2 in a roster group at stage done (0 standing ids are in no group's `findings`, so removed is a floor); coverage rows 3 over 2 steps, depth {'deep': 3}, steps no seat ran deep: -, rows carrying examined/universe: 0. `python3 dev/audit/rounds/round11/evaluation/escapes.py --repo . --ref a39627da59 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` over `dev/audit/rounds/round11/evaluation/escapes_hand.tsv` (the by-hand read 0018 section 3 allows): 0 escapes in the window in this brief's territory. In the brief: the method's two steps name their universes in prose (`every coordinator collection`, `every entity's attributes`, `each DHW planning loop`) and no command prints them, as D1's `Enumerate every persisted payload` does not; its three round-10 rows carry no denominator. Cost: NO-READ (its seats' tokens and wall clock: no ledger keys a seat by dimension; builder R11-PRE-TOKEN-LEDGER); the brief is 62 lines.",
    "card": "E11-D9"
+  },
+  "dev/governance/dimensions/DX0.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (judged findings that stand, escapes it owns, coverage of its universe) is unread: no round has run this dimension, and an owner-only dimension's findings reach no tracked record (CLAUDE.md, `What the repository may carry`), so the read is the owner's own, outside the tree. `python3 dev/audit/rounds/round11/evaluation/dimension_read.py --repo . --ref cd983524fb --round 10 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` prints no DX0 row. The brief was added by e893cd3d1e (pull request 3739): `git merge-base --is-ancestor e893cd3d1e v10.0.0` -> rc 1, after the graded window. Cost: NO-READ for its seats' tokens and wall clock (a cloud seat's ledger row prints unread on the host: `token_ledger.py`'s guide); its standing cost is five seats per round (`python3 -I tools/audit/check_scopes.py --repo . --ref cd983524fb --round 11` row `ok DX0 mode=cells seats=5 universe=1`) and a brief of 58 lines (`wc -l`). Its contents are not quoted here."
   },
   "dev/governance/roles/COMMON.md": {
    "verdict": "change",
@@ -771,6 +783,10 @@
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/check_scopes.py` 926 lines (142 at the window's start), 4 merges touched it in the window, 5 roster group(s) name it, 0 of them hotfix. Re-run: `python3 tools/audit/check_scopes.py --repo . --ref 13cbe48de4` -> rc 0, `coverage tracked=11218 in_universe=1596 excluded=9622 unclassified=0`; at a39627da59 -> rc 0, tracked=11244, unclassified=0; `--population` -> LEVELS 195, PAIRS 18696, NO-READ AXES 2; `--round 11` -> rc 1 with 2 gaps before this evaluation."
   },
+  "tools/audit/seat/instruments/churn_guard.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/churn_guard.py` 497 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by ed907cfb5e (pull request 4127): `git merge-base --is-ancestor ed907cfb5e v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/seat/churn_guard.py --self-test` at cd983524fb -> `churn_guard self-test: 159 checks, 0 failed`, rc 0."
+  },
   "tools/audit/seat/instruments/ci-watch.sh.md": {
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/ci-watch.sh` 361 lines (244 at the window's start), 6 merges touched it in the window, 1 roster group(s) name it, 0 of them hotfix."
@@ -791,6 +807,14 @@
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/ci_probe.py` 612 lines (0 at the window's start), 3 merges touched it in the window, 1 roster group(s) name it, 0 of them hotfix."
   },
+  "tools/audit/seat/instruments/ci_rerun.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/ci_rerun.py` 328 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by 3a98735a7e (pull request 3846): `git merge-base --is-ancestor 3a98735a7e v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/seat/ci_rerun.py --self-test` at cd983524fb -> `ci_rerun self-test: 21 checks, 0 failed`, rc 0."
+  },
+  "tools/audit/seat/instruments/ci_supersede.sh.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/ci_supersede.sh` 74 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by 3a98735a7e (pull request 3846): `git merge-base --is-ancestor 3a98735a7e v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `bash tools/audit/seat/ci_supersede.sh --self-test` at cd983524fb -> `ci_supersede self-test: 6 checks, 0 failed`, rc 0."
+  },
   "tools/audit/seat/instruments/closeout.py.md": {
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/closeout.py` 802 lines (0 at the window's start), 3 merges touched it in the window, 1 roster group(s) name it, 0 of them hotfix."
@@ -810,6 +834,10 @@
   "tools/audit/seat/instruments/codeql-triage-poll.sh.md": {
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/codeql-triage-poll.sh` 27 lines (27 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix."
+  },
+  "tools/audit/seat/instruments/corpus_mirror.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/corpus_mirror.py` 1818 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by 99a4010e47 (pull request 3679): `git merge-base --is-ancestor 99a4010e47 v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/seat/corpus_mirror.py --self-test` at cd983524fb -> `corpus_mirror self-test: ok (with mutants)`, rc 0."
   },
   "tools/audit/seat/instruments/daemonize.py.md": {
    "verdict": "keep",
@@ -879,6 +907,10 @@
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/pr/head_note.py` 96 lines (0 at the window's start), 1 merges touched it in the window, 1 roster group(s) name it, 0 of them hotfix."
   },
+  "tools/audit/seat/instruments/head_ready.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/head_ready.py` 208 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by 17c0fdfc79 (pull request 4027): `git merge-base --is-ancestor 17c0fdfc79 v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/seat/head_ready.py --self-test` at cd983524fb -> `head_ready self-test: 13 checks, 0 failed`, rc 0."
+  },
   "tools/audit/seat/instruments/heartbeat.sh.md": {
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/heartbeat.sh` 118 lines (0 at the window's start), 3 merges touched it in the window, 1 roster group(s) name it, 0 of them hotfix."
@@ -890,6 +922,10 @@
   "tools/audit/seat/instruments/judge_batch.py.md": {
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/judge_batch.py` 432 lines (432 at the window's start), 1 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix."
+  },
+  "tools/audit/seat/instruments/leak_detectors.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/leak_detectors.py` 287 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by 99a4010e47 (pull request 3679): `git merge-base --is-ancestor 99a4010e47 v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/leak_detectors.py --self-test` at cd983524fb -> `leak_detectors self-test: ok (with mutants)`, rc 0."
   },
   "tools/audit/seat/instruments/ledger.py.md": {
    "verdict": "keep",
@@ -955,6 +991,10 @@
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/owed_unactioned.py` 478 lines (0 at the window's start), 7 merges touched it in the window, 9 roster group(s) name it, 0 of them hotfix."
   },
+  "tools/audit/seat/instruments/owner_only.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/owner_only.py` 896 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by 99a4010e47 (pull request 3679): `git merge-base --is-ancestor 99a4010e47 v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/seat/owner_only.py --self-test` at cd983524fb -> `owner_only self-test: ok (with mutants)`, rc 0."
+  },
   "tools/audit/seat/instruments/plan_audit.py.md": {
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/plan_audit.py` 692 lines (0 at the window's start), 2 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix."
@@ -1007,6 +1047,10 @@
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/probe_bridge.py` 267 lines (0 at the window's start), 2 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix."
   },
+  "tools/audit/seat/instruments/product_reads.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/product_reads.py` 1023 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by 54cb721164 (pull request 3665): `git merge-base --is-ancestor 54cb721164 v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/product_reads.py --self-test` at cd983524fb -> `SELF-TEST passed (86 arms)`, rc 0."
+  },
   "tools/audit/seat/instruments/proof_watch.py.md": {
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/proof_watch.py` 869 lines (675 at the window's start), 9 merges touched it in the window, 5 roster group(s) name it, 1 of them hotfix."
@@ -1038,6 +1082,10 @@
   "tools/audit/seat/instruments/ref_privacy.py.md": {
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/ref_privacy.py` 1393 lines (0 at the window's start), 26 merges touched it in the window, 17 roster group(s) name it, 3 of them hotfix."
+  },
+  "tools/audit/seat/instruments/regret_oracle.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/regret_oracle.py` 707 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by 33b1e089bc (pull request 3704): `git merge-base --is-ancestor 33b1e089bc v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/regret_oracle.py --self-test` at cd983524fb -> `SELF-TEST passed (64 arms)`, rc 0."
   },
   "tools/audit/seat/instruments/remerge_main.sh.md": {
    "verdict": "keep",
@@ -1100,9 +1148,21 @@
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/seat_venv.sh` 341 lines (281 at the window's start), 6 merges touched it in the window, 2 roster group(s) name it, 0 of them hotfix."
   },
+  "tools/audit/seat/instruments/selftest_absorb.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/selftest_absorb.py` 1301 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by 24e3f37620 (pull request 3834): `git merge-base --is-ancestor 24e3f37620 v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/seat/selftest_absorb.py --self-test` at cd983524fb -> `selftest_absorb self-test: 112 checks, 0 failed`, rc 0."
+  },
   "tools/audit/seat/instruments/selftest_wiring.py.md": {
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/selftest_wiring.py` 304 lines (0 at the window's start), 3 merges touched it in the window, 6 roster group(s) name it, 1 of them hotfix."
+  },
+  "tools/audit/seat/instruments/session_yield.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/session_yield.py` 549 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by d33d125f6d (pull request 3955): `git merge-base --is-ancestor d33d125f6d v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/seat/session_yield.py --self-test` at cd983524fb -> `session_yield self-test: 22 passed, 0 failed`, rc 0."
+  },
+  "tools/audit/seat/instruments/shell_hazard.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/shell_hazard.py` 260 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by a57433c661 (pull request 3639): `git merge-base --is-ancestor a57433c661 v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/seat/shell_hazard.py --self-test` at cd983524fb -> `shell_hazard self-test: ok`, rc 0."
   },
   "tools/audit/seat/instruments/shims_seat-gh.md": {
    "verdict": "keep",
@@ -1147,6 +1207,14 @@
   "tools/audit/seat/instruments/tmp_paths.py.md": {
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: no refusal is logged with its outcome, and no roster group builds that log (card E11-N-INSTRUMENT-YIELD). Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref a39627da59 --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/tmp_paths.py` 378 lines (366 at the window's start), 6 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix."
+  },
+  "tools/audit/seat/instruments/token_ledger.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/token_ledger.py` 340 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by 8f22a3b284 (pull request 3906): `git merge-base --is-ancestor 8f22a3b284 v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/seat/token_ledger.py --self-test` at cd983524fb -> `token_ledger self-test: 18 passed, 0 failed`, rc 0."
+  },
+  "tools/audit/seat/instruments/toolchain.py.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is unread: the guide landed after the graded window, so no round has run with it, and the refusal-with-outcome read card E11-N-INSTRUMENT-YIELD names (`tools/audit/seat/session_yield.py` over a round's seat transcripts) has no tracked record: the cloud class prints NO-READ on the host, and this seat holds no host transcripts. Cost read: `python3 dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref cd983524fb --start v7.0.0 --end v10.0.0 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` row: `tools/audit/seat/toolchain.py` 280 lines (0 at the window's start), 0 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix. The guide was added by 2d7161a4b7 (pull request 3654): `git merge-base --is-ancestor 2d7161a4b7 v10.0.0` -> rc 1, after v10.0.0, so it is an object of objective.json at origin/main cd983524fb and not at the graded SHA a39627da59. `python3 -I tools/audit/seat/toolchain.py --self-test` at cd983524fb -> `toolchain self-test: 50 checks, 0 failed`, rc 0."
   },
   "tools/audit/seat/instruments/train.sh.md": {
    "verdict": "keep",
@@ -1568,7 +1636,8 @@
    "decision": "accepted",
    "ruling": "tvofi: \"Wait for both (Recommended)\" (planted-defect recall and two-finder overlap gate the finders). Given: tvofi, 2026-11-15, decision card (AskUserQuestion) in the round-11 orchestrator session, logged verbatim in the orchestrator sweep record.",
    "gates_finders": true,
-   "paths_note": "tools/audit/seat/round_metrics.py added at revision 4: it is the enumerator that reads `closure_slip` and `unexamined` (0018 section 2's builder R11-PRE-ROUND-METRICS put both there), and pull request 3658, which builds those two reads, changes only it among the tools. Planted-defect recall and the two-finder overlap are on main in tools/audit/seat/plant_recall.py and finder_overlap.py (2e7bced82e, pull request 3612). scorecard.py and the roster stay: pull request 3657 changes scorecard.py."
+   "paths_note": "tools/audit/seat/round_metrics.py added at revision 4: it is the enumerator that reads `closure_slip` and `unexamined` (0018 section 2's builder R11-PRE-ROUND-METRICS put both there), and pull request 3658, which builds those two reads, changes only it among the tools. Planted-defect recall and the two-finder overlap are on main in tools/audit/seat/plant_recall.py and finder_overlap.py (2e7bced82e, pull request 3612). scorecard.py and the roster stay: pull request 3657 changes scorecard.py.",
+   "merged": "5854e4f69e361d841d7590ae0f868eea6758655f"
   },
   "E11-N-NULL-REVIEWER": {
    "paths": [
@@ -2159,5 +2228,29 @@
    "objects": "objective.json's globs at c82f014a63 match no other unrowed object: check_scopes.py names only D16.md and D17.md."
   },
   "review_owed": "The objects differ from those at the review sha 83dc948818, so check_scopes.py refuses the review (`at review sha 83dc9488180379b859042b5f24b87d94a5a02c95 is missing or graded other objects than this record`) until the evaluation reviewer, a second seat the orchestrator dispatches at this revision's handoff head, approves at a commit holding these rows; a delta review of this revision is owed. This seat does not clear it."
+ },
+ "revision_7": {
+  "of": "cd983524fb22e34b93f3c1b56491194a10caefcb",
+  "by": "fixer-r11-eval-rev7 (evaluator seat, revision 7)",
+  "why": "`python3 tools/audit/check_scopes.py --repo . --round 11` at cd983524fb printed 31 gaps: 17 objects with no verdict (added after revision 4 by the merges each row names), 12 round-10 objective terms whose builder (R11-READS-RESIDUE, stage done, merged as pull request 3816; R11-PRE-ROUND-METRICS, done, 3612; R11-PRE-TOKEN-LEDGER, done, 3906) the roster at the ref cannot hand a build, the review sha, and card E11-N-P744-SCOPE unmerged. No existing verdict, card `decision`, `ruling` or `gates_finders` moves.",
+  "changes": {
+   "objects": "17 rows added, each `keep` on a NO-READ yield with its cost read and its command; none is a change or a remove, so no card is added. objective.json's globs at the ref match no other unrowed object.",
+   "cards.E11-N-P744-SCOPE.merged": "5854e4f69e (pull request 3658, R11-PRE-ROUND-METRICS part 3), the later of 3657 (2c911234e1) and 3658 on main's first-parent line, as review note Q1 directs. `git diff --name-only 5854e4f69e^1 5854e4f69e` names tools/audit/seat/round_metrics.py, one of the card's paths; `closure_slip` and `unexamined` first appear in that script's docstring at this merge.",
+   "dev/audit/yardstick/round10/OBJECTIVE.json.terms.*.builder": {
+    "regret": "R11-READS-RESIDUE -> card:E11-N-INTAKE-BUILDER; the read is on main: tools/audit/regret_oracle.py (pull request 3704, 33b1e089bc)",
+    "operation": "R11-READS-RESIDUE -> card:E11-N-INTAKE-BUILDER; the read is on main: tools/audit/product_reads.py `operation` (pull request 3665, 54cb721164)",
+    "generality": "R11-READS-RESIDUE -> card:E11-N-INTAKE-BUILDER; the read is on main: tools/audit/product_reads.py `generality` (pull request 3665, 54cb721164)",
+    "unowned": "R11-READS-RESIDUE -> card:E11-N-INTAKE-BUILDER",
+    "escapes": "R11-READS-RESIDUE -> card:E11-N-INTAKE-BUILDER",
+    "injected": "R11-READS-RESIDUE -> card:E11-INJECTED",
+    "coverage": "R11-READS-RESIDUE -> card:E11-N-INTAKE-BUILDER",
+    "product_green": "R11-PRE-ROUND-METRICS -> card:E11-SCORECARD; the read is on main: tools/audit/seat/round_metrics.py `product_green` (pull request 3644, d4968fe08b)",
+    "lead_time": "R11-PRE-ROUND-METRICS -> card:E11-N-P744-SCOPE; the read is on main: tools/audit/seat/round_metrics.py `lead_time` (pull request 3644, d4968fe08b)",
+    "closure_slip": "R11-PRE-ROUND-METRICS -> card:E11-N-P744-SCOPE; the read is on main: tools/audit/seat/round_metrics.py `closure_slip` (pull request 3658, 5854e4f69e)",
+    "unexamined": "R11-PRE-ROUND-METRICS -> card:E11-N-P744-SCOPE; the read is on main: tools/audit/seat/round_metrics.py `unexamined` (pull request 3658, 5854e4f69e)"
+   },
+   "dev/audit/yardstick/round10/OBJECTIVE.json.terms.tokens_per_change.builder": "untouched: R11-PRE-TOKEN-LEDGER (done, pull request 3906 built tools/audit/seat/token_ledger.py; round_metrics.py's `tokens` line, 3644, reads it) is no group the roster can hand a build, no card of this record names the term, and check_scopes.py reads no done form."
+  },
+  "review_owed": "The objects differ from those at the review sha 83dc948818, so check_scopes.py refuses the review until the evaluation reviewer approves at a commit holding these rows; this seat does not write the reviewer's field."
  }
 }

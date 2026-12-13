@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_approach_write CMP_BOUND 1d1320bb",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if (entering and rec.served_dhw_min > 0.0 and not ctx.approach_void() and ctx.supply_c is not None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if (entering and rec.served_dhw_min >= 0.0 and not ctx.approach_void() and ctx.supply_c is not None`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

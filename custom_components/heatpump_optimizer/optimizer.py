@@ -159,15 +159,6 @@ def _duty_floor(opt: HeatPumpOptimizer) -> float | None:
     )
 
 
-def _published_levels(
-    clamp: bool, power: np.ndarray, p_min: float, p_max: float
-) -> np.ndarray:
-    """The schedule that ships: identity unless the install cannot duty-cycle."""
-    return (
-        project_planned_levels(power, p_min, p_max) if clamp else power
-    )
-
-
 def _realize_draw(
     clamp: bool,
     space: np.ndarray,
@@ -175,9 +166,10 @@ def _realize_draw(
     p_min: float,
     p_max: float,
 ) -> tuple[np.ndarray, np.ndarray | None]:
-    """Space and, when present, DHW at the power the write surface can deliver."""
+    """Space and, when present, DHW at the power the write surface can deliver: identity unless the install
+    cannot duty-cycle."""
     if dhw is None:
-        return _published_levels(clamp, space, p_min, p_max), None
+        return (project_planned_levels(space, p_min, p_max) if clamp else space), None
     return _realize_joint(clamp, space, dhw, p_min, p_max)
 
 
@@ -222,8 +214,8 @@ def _charge_runs(opt: HeatPumpOptimizer, running: bool) -> ChargeRuns | None:
 #: (:func:`_descent_pair`): without the start term, and without the
 #: duty-switch term as well.
 _RELAXED, _UNPRICED = "relaxed", "unpriced"
-#: A stage call's descent arms beside ``_UNPRICED`` (:func:`_relaxed_plans`).
-_BOTH, _OPERAND = "both", "operand"
+#: A stage call's descent arms beside ``_UNPRICED`` (:func:`_relaxed_plans`), and the undescended all-off arm.
+_BOTH, _OPERAND, _OFF = "both", "operand", "off"
 
 
 def _first_solve_branches(opt: HeatPumpOptimizer, space_pins: Any, dhw_pins: Any, repairs_caps: bool) -> bool:
@@ -302,7 +294,8 @@ def _leg_rule(opt: HeatPumpOptimizer) -> duty_legs.LegRule:
     """The leg rule the arbiter serves a both step by: the latched pairs and the minimum legs this solve prices."""
     return duty_legs.entry_rule(duty_legs.leg_rule(
         _priced_stops(opt) or (0.0, 0.0), duty_legs.priced_pair(opt.config.duty_switch_off_seconds),
-        opt.config.duty_switch_unlatched), opt.config, opt.config.duty_leg_before, opt.config.duty_leg_stopped)
+        opt.config.duty_switch_unlatched), opt.config, opt.config.duty_leg_before, opt.config.duty_leg_stopped,
+        opt.config.dhw_approach_minutes)
 
 
 def _stop_availability(
@@ -484,10 +477,7 @@ def _avoid_priced_switches(
     if stops is None or not opt.config.start_price > 0 or opt.model.params.dhw_store.combi:
         return incumbent
     floor = _duty_floor(opt)
-    shipped, tank = _realize_joint(
-        opt.config.clamp_planned_levels, space, dhw,
-        opt.model.params.min_electrical_power, p_max,
-    )
+    shipped, tank, _ = _walk_inputs(opt, space, dhw, p_max)
     kept_avail, kept_requirement = opt._space_avail, opt._dhw_requirement
     if kept_requirement is None or not duty_legs.switch_weight(shipped, tank, stops, p_max, floor, _leg_rule(opt)) > 0:
         return incumbent
@@ -2153,16 +2143,73 @@ def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> 
 
 
 def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None], Any], branch: bool) -> Any:
-    """The both arm ``through`` every stage call and, on a ``branch``, the lower of it
-    and each arm alone, ties to the both arm (today's solve), its ``_arm_state``
-    restored (R11-SEAM-solver-coopt): published, at most each arm's alone."""
+    """Runs the all-off arm, outside the ``first`` cache, then the both arm ``through`` every stage call and, on
+    a ``branch``, each arm alone. The lowest ships, its ``_arm_state`` restored; ties go to a descended arm, among
+    them to the both arm, and a withdrawn all-off arm is not ranked (R11-SEAM-solver-coopt, D0-s3-02)."""
     entry, first = _arm_state(opt), list[Any]() if branch else None
+    off = through(_OFF, None)
+    _arm_state(opt, entry)
     shipped = through(_BOTH, first)
     for arm in (_OPERAND, _UNPRICED) if first else ():
         _arm_state(opt, entry)
         shipped = _better_objective(shipped, through(arm, first))
+    shipped = shipped if off is None or _off_breaches_hot_water(off, shipped) else _better_objective(shipped, off)
     _arm_state(opt, shipped.kept)
     return shipped
+
+
+def _walk_inputs(opt: HeatPumpOptimizer, space: np.ndarray, dhw: np.ndarray, p_max: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """W(S, D): the levels :func:`_realize_joint` ships and the space heat the walk receives through the
+    vector the adopted solve scored with, never a rebuilt one (:func:`_shipped_and_received`)."""
+    space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, opt.model.params.min_electrical_power, p_max)
+    return space, dhw, _shipped_and_received(opt, space, dhw, opt._space_avail)[2]
+
+
+def _dhw_shortfall_k(requirement: Any, trajectory: Any) -> float:
+    """The worst shortfall, K, of a DHW trajectory under its per-step requirement; 0.0 where it never falls
+    under or either is absent. As the space trajectory, index 0 is the initial tank, not a planned one."""
+    if requirement is None or trajectory is None or len(trajectory) == 0:
+        return 0.0
+    req, planned = np.asarray(requirement, dtype=float), np.asarray(trajectory, dtype=float)
+    planned = planned[1:] if planned.size > req.size else planned
+    steps = min(planned.size, req.size)
+    return float(np.max(np.clip(req[:steps] - planned[:steps], 0.0, None))) if steps > 0 else 0.0
+
+
+_OFF_DHW_SHORTFALL_K = 0.05  #: the combi flux-exchange check's bound on a shipped plan's hot-water shortfall
+
+
+def _off_breaches_hot_water(off: SimpleNamespace, descended: SimpleNamespace) -> bool:
+    """Whether the all-off arm ``off`` is withdrawn on hot water: its published DHW walk falls more than
+    ``_OFF_DHW_SHORTFALL_K`` under its own requirement and the ``descended`` arm's stays within it. Where both
+    fall under, the objective ranks them (orchestrator ruling 2026-12-12 14:02Z)."""
+    return bool(off.dhw_shortfall_k > _OFF_DHW_SHORTFALL_K >= descended.dhw_shortfall_k)
+
+_SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price itself at its own walk
+
+
+def _published_walk(
+    opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, space_of: Callable[..., Any], objective: Callable[..., float],
+    p_max: float, plan: tuple[np.ndarray, np.ndarray, str], arm: str, wood: np.ndarray | None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, str] | None:
+    """An arm's published (space, dhw, heat, status): past the priced-switch candidate, at W. The all-off arm on
+    a coil (an entry ``wood`` forecast) builds at the coil read of its last walk inputs and re-scopes until W
+    repeats, so the build it ships, its own last, is priced at the pair it publishes. If W does not repeat within
+    the rounds it returns ``None``: the arm is withdrawn, never ranked (D0-s3-02)."""
+    space, dhw, status = plan
+    if arm != _OFF or wood is None:
+        space, dhw, status = _avoid_priced_switches(opt, h, planner, space_of, objective, p_max, plan)
+        return (*_walk_inputs(opt, space, dhw, p_max), status)
+    walked = _walk_inputs(opt, space, dhw, p_max)
+    for _ in range(_SELF_PRICED_ROUNDS):
+        built, requirement = _dhw_build(
+            planner, h, p_max, space_demand=space, wood_temps=planner._dhw_coil_wood_forecast(h, walked[2], walked[1]))
+        space, status, _ = space_of(built.schedule, None)
+        prior, walked = walked, _walk_inputs(opt, space, built.schedule, p_max)
+        if np.allclose(walked[1], prior[1], atol=1e-4) and np.allclose(walked[2], prior[2], atol=1e-6):
+            opt._dhw_requirement = requirement
+            return (*walked, status)
+    return None
 
 
 def _better_objective(left: Any, right: Any) -> Any:
@@ -2174,15 +2221,10 @@ def _better_objective(left: Any, right: Any) -> Any:
     return left
 
 
-
 def _lower_bound_start(bounds: list[tuple[float, float]]) -> np.ndarray:
-    """The all-off start: every step at its lower bound (D0-s3-02).
-
-    Zero where a step is free, a forced-on pin's running floor where one
-    holds. Every other start buys energy, so without this one a day whose
-    optimum is to buy none -- negative prices on a storage plant, a house
-    the wood tank already carries -- is reached only if a descent finds it.
-    """
+    """The all-off plan, every step at its lower bound: zero where free, a forced-on pin's floor where one
+    holds (D0-s3-02). Every other start buys energy, so a day whose optimum buys none (negative prices
+    on a storage plant, a house the wood tank carries) is reached only if a descent finds it."""
     return np.array([low for low, _ in bounds], dtype=float)
 
 
@@ -2371,6 +2413,13 @@ def idle_codes(
     codes[_padded(caps, n) <= threshold] = REASON_IDLE_FUSE
     codes[_padded(other, n) > threshold] = REASON_IDLE_OTHER
     return list(codes.tolist())
+
+
+def _idle_caps(caps: np.ndarray | None, floor: float | None) -> np.ndarray | None:
+    """``caps`` as the idle classifiers read them: a cap under a clamped
+    pump's ``floor`` leaves no level to run at, so it reads 0 (``idle_fuse``)."""
+    under = runs.off_under_floor(None, caps, floor)
+    return caps if under is None or caps is None else np.where(under, 0.0, caps)
 
 
 def _heating_draws(
@@ -2577,6 +2626,7 @@ def _dhw_reason_list(
     legionella_step: int | None,
     floors: np.ndarray | None,
     surplus: np.ndarray | None,
+    caps: np.ndarray | None,
 ) -> list[str]:
     """Hot-water reasons for a result, including when the caller has no windows.
 
@@ -2596,7 +2646,7 @@ def _dhw_reason_list(
                 dhw_power, window, ready_arr, legionella_step, n,
                 idle=IdleContext(
                     prices=h.prices, level=dhw_temps, floor=floors,
-                    surplus=surplus, other=space_power, caps=h.power_caps_extra,
+                    surplus=surplus, other=space_power, caps=caps,
                 ),
             ),
             h.dhw_pins,
@@ -2859,11 +2909,12 @@ class OptimizationConfig:
     duty_switch_off_seconds: tuple[float, float] = (0.0, 0.0)
     duty_switch_unlatched: tuple[bool, bool] = (False, False)
     #: The minimum mode legs (``duty_legs.LegRule``), minutes, 0 off, the
-    #: leg code the pump is in as the solve starts, and whether it is stopped.
+    #: leg code the pump is in as the solve starts, whether it is stopped, and the approach.
     mode_leg_heat_min_minutes: float = 0.0
     mode_leg_dhw_min_minutes: float = 0.0
     duty_leg_before: int = 0
     duty_leg_stopped: bool = False
+    dhw_approach_minutes: float = 0.0
 
     # --- Capacity tariff (item 8) --------------------------------------
     #: Currency per kW of new monthly peak, already divided by the number of
@@ -4094,7 +4145,6 @@ class HeatPumpOptimizer:
         diverge; what is specific to hot water arrives through the optional
         arguments.
         """
-        import time
 
         room_temps, slab_temps, upper_temps, lower_temps = trajectories
         total_power = (
@@ -4106,6 +4156,7 @@ class HeatPumpOptimizer:
         grid = self._grid_report(total_power, baseline_load, h.dt, h.start_time, h.compressor_running)
         upper_setpoints, lower_setpoints = self._zone_setpoints(space_power)
         room = upper_temps if self.model.params.two_zone_enabled else room_temps
+        idle_caps = _idle_caps(h.power_caps_extra, _duty_floor(self))
         source_report = fuel_report(h.source_cost, source_kw, h.dt)
 
         return OptimizationResult(
@@ -4128,7 +4179,7 @@ class HeatPumpOptimizer:
             fuel_cost=fuel_cost,
             optimal_setpoints=self._power_to_setpoints(space_power, room_temps[:-1]),
             status=status,
-            solve_time_ms=(time.monotonic() - h.t_start) * 1000,
+            solve_time_ms=(_time_mod.monotonic() - h.t_start) * 1000,
             displace_schedule=self._power_to_displace_schedule(
                 space_power, h.outdoor_temps, h.forecast
             ),
@@ -4162,7 +4213,7 @@ class HeatPumpOptimizer:
                         self._pv_surplus,
                         h.n_steps,
                         other=dhw_power,
-                        caps=h.power_caps_extra,
+                        caps=idle_caps,
                     ), room, h.temp_min_bounds, h.room_lifts),
                     h.space_pins,
                 ),
@@ -4171,7 +4222,7 @@ class HeatPumpOptimizer:
             space_drivers=slot_drivers.space_drivers(h, room, self.model.params.max_electrical_power),
             dhw_reasons=_dhw_reason_list(
                 h, space_power, dhw_power, dhw_temps, dhw_in_window, dhw_ready,
-                dhw_legionella_step, dhw_floors, self._pv_surplus,
+                dhw_legionella_step, dhw_floors, self._pv_surplus, idle_caps,
             ),
             price_known=self._price_known_list(h.n_steps),
             projected_peak_kw=grid["peak_kw"],
@@ -4573,9 +4624,8 @@ class HeatPumpOptimizer:
         declining to run. Both default to False, which is byte-for-byte the
         previous behaviour.
         """
-        import time
 
-        t_start = time.monotonic()
+        t_start = _time_mod.monotonic()
         initial_state, start_time = inputs.state, inputs.start_time
         series, limits = inputs.forecast, inputs.limits
         prices, outdoor_temps = series.prices, series.outdoor_temps
@@ -4587,7 +4637,9 @@ class HeatPumpOptimizer:
         power_caps_extra = limits.power_caps_extra
         min_temp_margins, min_temp_floors = limits.min_temp_margins, limits.min_temp_floors
         space_blocked, dhw_blocked = limits.space_blocked, limits.dhw_blocked
-        off_steps, quiet_actions = limits.off_steps, limits.quiet_actions
+        # A cap under a clamped pump's floor is an Off step (the ceiling wins).
+        off_steps = runs.off_under_floor(limits.off_steps, power_caps_extra, _duty_floor(self))
+        quiet_actions = limits.quiet_actions
 
         n_steps = min(len(prices), len(outdoor_temps), self.config.n_steps)
         dt = self.config.dt_hours
@@ -5022,12 +5074,12 @@ class HeatPumpOptimizer:
         throttling = mixing_valve.is_throttling(
             self.model.params.mixing_valve_mode
         )
+        p_max = self.model.params.max_electrical_power
         power_caps: np.ndarray | None = None
         caps_extra_arr: np.ndarray | None = None
-        if throttling or power_caps_extra is not None or space_blocked:
-            power_caps = np.full(
-                n_steps, self.model.params.max_electrical_power
-            )
+        off_mask = _padded_mask(off_steps, n_steps)
+        if throttling or power_caps_extra is not None or space_blocked or off_mask is not None:
+            power_caps = np.full(n_steps, p_max)
         if space_blocked:
             # The mode gate rides the space-heating ceiling rather than being
             # a mechanism of its own: ``power_caps`` is already the one place
@@ -5035,36 +5087,20 @@ class HeatPumpOptimizer:
             # the fuse guard and the buffer cap by minimum, and — unlike a
             # pin — nothing in this function can relax it.
             power_caps = np.zeros(n_steps, dtype=float)
-        off_mask = _padded_mask(off_steps, n_steps)
         if off_mask is not None:
             # #1910 (D1): a quiet Off window's space half rides the SAME
             # array, as a deliberate zero at exactly its own steps. The zero
             # is not floored — refusing to plan is the point of the window —
             # and it survives the elementwise minimum below because the
             # extra caps are clipped to >= 0.
-            if power_caps is None:
-                power_caps = np.full(
-                    n_steps, self.model.params.max_electrical_power
-                )
+            assert power_caps is not None
             power_caps = np.where(off_mask, 0.0, power_caps)
         if power_caps_extra is not None:
-            # The branch above ran for this same condition, so the ceiling
-            # exists; the minimum below is against a real array.
+            # The ceiling exists (built above for this same condition); a
+            # short series is padded at nameplate.
             assert power_caps is not None
-            extra = np.clip(
-                np.asarray(power_caps_extra, dtype=float), 0.0, None
-            )
-            if extra.size < n_steps:
-                extra = np.concatenate(
-                    [
-                        extra,
-                        np.full(
-                            n_steps - extra.size,
-                            self.model.params.max_electrical_power,
-                        ),
-                    ]
-                )
-            caps_extra_arr = extra[:n_steps]
+            extra = np.clip(np.asarray(power_caps_extra, dtype=float)[:n_steps], 0.0, None)
+            caps_extra_arr = np.pad(extra, (0, n_steps - extra.size), constant_values=p_max)
             power_caps = np.minimum(power_caps, caps_extra_arr)
         return throttling, power_caps, caps_extra_arr
 
@@ -5119,22 +5155,8 @@ class HeatPumpOptimizer:
             # without it a hot-water block leaves no number anywhere saying
             # how badly the tank fell short, and "the tank went cold and the
             # plan never said so" is the same failure the space figure exists
-            # to prevent. Worst shortfall against the tank's own per-step
-            # requirement, in °C; zero when the tank coasted through anyway.
-            requirement = self._dhw_requirement
-            dhw_trajectory = result.dhw_temp_trajectory
-            shortfall = 0.0
-            if requirement is not None and dhw_trajectory:
-                req = np.asarray(requirement, dtype=float)
-                planned = np.asarray(dhw_trajectory, dtype=float)
-                # Same convention as the space trajectory: index 0 is the
-                # initial tank temperature, not a planned one.
-                planned = planned[1:] if planned.size > req.size else planned
-                steps = min(planned.size, req.size)
-                if steps > 0:
-                    shortfall = float(
-                        np.max(np.clip(req[:steps] - planned[:steps], 0.0, None))
-                    )
+            # to prevent (``_dhw_shortfall_k``).
+            shortfall = _dhw_shortfall_k(self._dhw_requirement, result.dhw_temp_trajectory)
             result.predictive_info["dhw_floor_breach_c"] = round(shortfall, 3)
 
         _publish_quiet_actions(result, quiet_actions, n_steps)
@@ -5157,22 +5179,20 @@ class HeatPumpOptimizer:
         one, the both arm's, gives ``arm``'s plan and that result, no descent.
         """
         dt, prices = h.dt, h.prices
-        guess = init_base if warm_start is None else warm_start
+        guess = init_base if warm_start is None or arm == _OFF else warm_start
         rescope = partial(
             _space_scope, self, h, dhw_plan=dhw_plan, p_max=p_max,
             objective=objective, objective_batch=objective_batch)
         headroom, scope = rescope(guess)
         bounds, objective, objective_batch, _ = scope
+        if arm == _OFF:  # the all-off arm stands undescended at its scope's own objective (D0-s3-02)
+            return (off := _lower_bound_start(bounds)), "optimal", float(objective(off, dhw_plan))
         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
         guess = self._seed_pinned_guess(guess, bounds)
-        # A warm start is a genuinely good lead, so keep it first; the
-        # extra structural candidates only matter on the initial solve.
-        # The low-energy seed rides along for the same R1-D0-01 reason as
-        # in the space-only path: without it every candidate anchors to
-        # the same total energy and arbitrage days refine into one basin.
-        starts = [guess]
-        if h.extra_starts:
-            starts = list(h.extra_starts) + starts
+        # A warm start is a good lead, so it goes first; the structural candidates matter only on the initial solve.
+        # The low-energy seed rides along as in the space-only path (R1-D0-01): without it every
+        # candidate anchors to one total energy and arbitrage days refine into one basin.
+        starts = [*(h.extra_starts or ()), guess]
         if warm_start is None:
             energy = float(np.sum(np.minimum(init_base, headroom)) * dt)
             starts.append(
@@ -5192,7 +5212,6 @@ class HeatPumpOptimizer:
                     headroom,
                 )
             )
-            starts.append(_lower_bound_start(bounds))
         descent = _descent_pair(self, objective, objective_batch)[0]
         try:
             if first:
@@ -5348,7 +5367,7 @@ class HeatPumpOptimizer:
         )
         if refused is None:
             return False
-        changed = False
+        changed, floor = False, _duty_floor(self)
         for i in np.nonzero(refused > 1e-9)[0]:
             # The shared marginal-COP helper (v4.0.5): this loop was the one
             # optimizer site already converting at the dynamics' flow-derated
@@ -5365,6 +5384,8 @@ class HeatPumpOptimizer:
             # Slightly under, or float noise re-trips the same step and burns
             # a repair round confirming it.
             new_cap = max(0.0, allowed) * 0.999
+            if runs.off_under_floor(None, [new_cap], floor) is not None:
+                new_cap = 0.0  # under a clamped pump's floor: the step is off
             if new_cap < float(power_caps[i]) - 1e-9:
                 power_caps[i] = new_cap
                 changed = True
@@ -5675,7 +5696,6 @@ class HeatPumpOptimizer:
 
     def _optimize_space_only(self, h: _Horizon) -> OptimizationResult:
         """Optimize space heating only (no DHW)."""
-        import time
 
         # Unpacked rather than accessed through ``h`` throughout: the body is
         # dense numpy, and ``h.prices * h.dt`` forty times over reads far worse
@@ -5764,9 +5784,7 @@ class HeatPumpOptimizer:
                 self._floor_l1_scale = 1.0
             return cands[:first] + [moved] + cands[first:]
 
-        if h.extra_starts:
-            starts = list(h.extra_starts) + starts
-
+        starts = [*(h.extra_starts or ()), *starts]
         try:
             result = _multi_start_minimize(
                 descent, starts, bounds, maxiter=200,
@@ -5817,7 +5835,7 @@ class HeatPumpOptimizer:
         fuel_cost = _planned_fuel_sek(h)
         savings = baseline_cost - predicted_cost - deferred_cost - sum(fuel_cost.values())
 
-        t_elapsed = (time.monotonic() - t_start) * 1000
+        t_elapsed = (_time_mod.monotonic() - t_start) * 1000
         _LOGGER.info(
             "Optimization completed in %.0fms: cost=%.2f, baseline=%.2f, "
             "savings=%.1f%%, solar_reduction=%.2f, wind_factor=%.2f",
@@ -5919,7 +5937,6 @@ class HeatPumpOptimizer:
         The heat pump can allocate power to space OR DHW, with total
         constrained by max capacity.
         """
-        import time
         # See ``_optimize_space_only`` for why the context is unpacked.
         initial_state, prices, dt, n_steps = (
             h.initial_state, h.prices, h.dt, h.n_steps
@@ -5949,8 +5966,8 @@ class HeatPumpOptimizer:
         # the only reason to run the pump is to be ready for the *next* window
         # — and the energy-cost term then decides *when* that happens.
         self._combi_dhw_fraction = None  # until this solve's flux exchange settles one
-        dhw_plan, self._dhw_requirement = _dhw_build(
-            planner, h, p_max, wood_temps=planner._dhw_coil_wood_forecast(h))
+        entry_wood = planner._dhw_coil_wood_forecast(h)
+        dhw_plan, self._dhw_requirement = _dhw_build(planner, h, p_max, wood_temps=entry_wood)
 
         dhw_floor_temps = dhw_plan.floor_temps
         dhw_ready_temps = dhw_plan.ready_temps
@@ -5984,10 +6001,7 @@ class HeatPumpOptimizer:
         )
 
         # Initial guess: space heating inversely proportional to price.
-        init_base = p_max * 0.6 * _price_guess_weights(prices)
-        for i in range(n_steps):
-            init_base[i] *= anticipatory_weights[i]
-        init_base = np.clip(init_base, p_min * 0.5, p_max * 0.8)
+        init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights, p_min * 0.5, p_max * 0.8)
 
         def solve_space(
             dhw_plan: np.ndarray, warm_start: np.ndarray | None,
@@ -6011,9 +6025,9 @@ class HeatPumpOptimizer:
         # stage below. Timing only: yield the GIL for a moment so the event
         # loop schedules pending work before the heaviest part of the solve
         # begins (see _multi_start_minimize). No effect on any result.
-        time.sleep(0.002)
+        _time_mod.sleep(0.002)
 
-        def arm_through(arm: str, first: list[Any] | None) -> SimpleNamespace:
+        def arm_through(arm: str, first: list[Any] | None) -> SimpleNamespace | None:
             """One descent arm through every stage call, the hot-water re-plans and the published walk."""
             space_of = partial(solve_space, arm=arm)
             space, status, best_score = space_of(optimal_dhw, None, first=first)
@@ -6021,12 +6035,10 @@ class HeatPumpOptimizer:
                 h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
                 solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
             )
-            space, dhw, status = _avoid_priced_switches(
-                self, h, planner, space_of, objective, p_max, (space, dhw, status))
-            space, dhw = _realize_joint(self.config.clamp_planned_levels, space, dhw, p_min, p_max)
-            # Received through the vector the adopted solve scored with, never a
-            # rebuilt one; the schedule and the achieved objective keep the level.
-            heat = _shipped_and_received(self, space, dhw, self._space_avail)[2]
+            if (published := _published_walk(
+                    self, h, planner, space_of, objective, p_max, (space, dhw, status), arm, entry_wood)) is None:
+                return None
+            space, dhw, heat, status = published
             end: list[ThermalState] = []
             walk = self.model.simulate_trajectory_with_dhw(
                 initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw,
@@ -6037,7 +6049,8 @@ class HeatPumpOptimizer:
             # schedules and descent arms; in combi, at the published walk's flux.
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
-                kept=_arm_state(self), objective_value=float(objective(
+                kept=_arm_state(self), dhw_shortfall_k=_dhw_shortfall_k(self._dhw_requirement, walk[4]),
+                objective_value=float(objective(
                     space, dhw,
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)
                     if self.model.params.dhw_store.combi else None,
@@ -6082,7 +6095,7 @@ class HeatPumpOptimizer:
         fuel_cost = _planned_fuel_sek(h)
         savings = baseline_cost - predicted_cost - deferred_cost - sum(fuel_cost.values())
 
-        t_elapsed = (time.monotonic() - t_start) * 1000
+        t_elapsed = (_time_mod.monotonic() - t_start) * 1000
 
         dhw_active_steps = int(np.sum(optimal_dhw > 0.1))
         _LOGGER.info(

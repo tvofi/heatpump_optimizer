@@ -1,3 +1,98 @@
+## v10.4.5
+
+**Patch stamp: 6 merges since v10.4.4: find any setting from the options menu, the pump select is no longer handed back to Heating + DHW on a restart, hot-water duty is read from a running signal, and fixes for two-zone, clamped and peak-guard setups.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4256 The options menu can find a setting by name and show all settings as text, each value next to the page that holds it, in all six shipped languages (#4244, requested by joonas141).
+- #4265 A restart or reload no longer hands the heat pump's operating-mode select back to Heating + DHW: the unload defers that hand-back for five minutes, and a setup of the same entry inside that window keeps control. Removing or disabling the integration still hands it back at once (#3529, reported by Bankaifan).
+- #4258 Hot-water duty is read from a running signal, not from the operating-mode select alone (#4243, reported by nickles-lee).
+- #4252 Two-zone installs with an indoor sensor but no lower-floor sensor carry the modelled lower zone between intervals, so they no longer book false heat loss.
+- #4179 On a clamped (on/off) install, a power cap below the pump's minimum power now turns the pump off at that step and reports the shortfall, instead of running it above the cap.
+- #4155 The peak guard options are offered only where the guard has something to act on (hot water enabled, or a heat-curve output configured); without one, the guard no longer latches and setup logs why it is dormant.
+
+## v10.4.4
+
+**Patch stamp: 9 merges since v10.4.3: the floor-slab heat estimate is kept across a restart, and repair notes name the heat pump's mode in the user's language.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4251 The floor-slab heat estimate is kept across a restart or reload in its own store file, advanced toward the room temperature over the time Home Assistant was offline; a record older than the slab's response time, or stamped ahead of the clock, is refused and the usual seed is taken. A floor-return reading is ignored while the mapped space circulation pump reads off (#4239, reported by magdalenapavelkova).
+- #4247 A repair note that names the heat pump's mode (cooling, cooling kept, mode unreadable) now names it in the user's language in all six shipped languages, instead of an English word inside a translated sentence.
+- #4249 Hybrid second heat source, part 3a: its state, its two switches ("Second Heat Source" and "Second Heat Source Manual Control"), their store and the learning-freeze rows. Nothing in this part is reachable yet: no option enables the mode until a later part (#4001, requested by Markus8510).
+
+### Evidence, tests and tooling
+
+- #4268 A test-local name in the diagnostics collection test is renamed so it no longer shadows a production name, restoring main's closures check.
+- #4255 Root-cause record for D12 setup matrices written in prose rather than joined to the enumerated set they claim, with its probes.
+- #4269 The CI self-test closure table absorbs the self-test reads measured on main's push runs.
+- #4266 Delivery record: rows for #4247, #4249, #4251, #4255, #4264 and #4268.
+- #4270 Delivery record: row for #4269.
+- #4264 Round-11 evaluation revision 7 grades the objects added since the last review and repoints stale builders.
+
+## v10.4.3
+
+**Patch stamp: 6 merges since v10.4.2: a hot-water window binds from the step it opens in, the meter's running threshold clears the learned idle draw, and the heat-curve learner stays off when nothing applies its bias.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4253 A hot-water window that opens between two 15-minute boundaries (for example 13:40-13:55) now binds from the step it opens in, so the tank is ready by the time typed instead of up to 14 minutes after (#4242, reported by nickles-lee).
+- #4226 The meter's running threshold is raised above the learned idle draw (capped at the configured minimum), so a pump whose standby draws more than half its minimum is no longer counted as running and no longer books a start on every standby/run transition.
+- #4159 The heat-curve learner collects no evidence and moves no bias unless a sink applies it (an ECL110 command topic or the curve entity); with none stored it no longer publishes a bias nothing applies or logs one as applied.
+
+### Evidence, tests and tooling
+
+- #4250 The nightly Home Assistant run checks the typing pin against the latest stable Home Assistant and refuses a pin behind it; an unreadable stable version only warns.
+- #4260 The owner-only probe exempts the local session-messaging token by its exact name.
+- #4257 The merge-main bot leaves a head that holds a merge verdict untouched, so the head stays on its verdict until its merge turn.
+
+## v10.4.2
+
+**Patch stamp: 6 merges since v10.4.1: the hot-water leg minimum is raised by an approach time learned per install, and failure messages are translated into the user's language instead of splicing English text.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4224 The optimizer learns, per install, how long the pump takes to bring the supply temperature up to the tank at the start of a hot-water charge, and raises the hot-water leg minimum by that approach so a short charge is not cut before it delivers heat (#3529). It rides the existing hot-water leg minimum: with *mode_leg_dhw_min_minutes* at 0 it stays off, and there is no new setting. An install that never learns an approach behaves as before.
+- #4222 Known failure causes (update failed, Tibber sign-in and fetch failures and the like) are shown as a sentence in the user's language (en, sv, de, da, fi, nb) with the numbers or entity ids filled in, instead of splicing the English cause into a translated message. An unrecognised cause keeps its English text behind a fixed "technical detail" mark (#3798).
+
+### Evidence, tests and tooling
+
+- #4248 The staleness guard on input readings is pinned by tests at every place the coordinator reads one, so a stale hot-water, buffer, power or energy reading can no longer reach the plan as current unnoticed.
+- #4203 The governance self-test job on main runs inside its time limit.
+- #4234 Main's measured self-test reads are absorbed into the scoped-CI table.
+- #4235 Delivery-status rows recorded for the previous window's merges.
+
+## v10.4.1
+
+**Patch stamp: 8 merges since v10.4.0: a hot-water charge the pump starts after a restart is no longer cut by the first heating write, the hot-water draw learner books each charge episode by the heat counter, the lower setpoint stays within the maximum temperature, and a refused what-if never shows server English.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4223 A hot-water charge the pump started on its own after a restart is no longer cut by the first plan's heating write (#3529). A new optional input, *Duty under way*, takes the pump's operating-state sensor; with *Pump duty control* at Control and hot water planned, such a charge is kept for the shortest hot-water leg and ends as soon as the sensor leaves hot water. Installs without the sensor behave as before.
+- #4173 The hot-water draw learner books each charge episode's draw by the heat counter's energy balance, so the start dip of a charge the plan never flagged is no longer learned as a draw (#3769). Without a heat counter that sees hot water it books as before.
+- #4148 On two-zone plants the published lower-zone setpoint (`lower_floor_setpoint`) no longer reads up to 1.0 K above the configured maximum temperature; both zones map the one power schedule onto the minimum-to-maximum range. Display only: the plan and the values written to the pump do not change.
+- #4237 A refused what-if simulation never shows the server's English text in the card (#3798); a solve failure with no message is refused like every other solve failure, in the user's language.
+
+### Documentation
+
+- #4246 `docs/configuration.md` gains *A mode select you built yourself*: how a mode `select` built in ESPHome or a template is read today (part 1 of 2 for #4243).
+
+### Evidence, tests and tooling
+
+- #4241 The dependency graph is submitted on the daily run too, after its check, so a lost push event costs at most one red check.
+- #4231 Every mutation site in `comfort_band.py` is killed and pinned by boundary tests.
+- #4245 The owner replay CPU budget is re-derived over the two solver changes that raised it, and the replay job's time limit moves to 79 minutes.
+
 ## v10.4.0
 
 **Minor stamp: 3 merges since v10.3.1: the optimizer carries a priced second heat source (the first part of the hybrid-source request, #4001), a refused system-identification cause shown in the user's language, and the feature tests back under their frozen size.**

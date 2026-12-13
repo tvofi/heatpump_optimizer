@@ -610,7 +610,10 @@ for _step in OPTIONS._MENU_LABELS:
     _h = getattr(OPTIONS, f"async_step_{_step}", None)
     if _h is None:
         continue
-    _flow = OPTIONS(FakeEntry(data={const.CONF_TIBBER_TOKEN: "t"}))
+    # A heat-curve output is the peak guard's lever: without one the
+    # grid_connection page offers neither guard row (R11-D12-peak-guard-lever).
+    _flow = OPTIONS(FakeEntry(data={const.CONF_TIBBER_TOKEN: "t",
+                                    const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl110/displace/set"}))
     _flow.hass = FakeHass()
     _sch = asyncio.run(_h(_flow, None)).get("data_schema")
     if _sch is None:
@@ -1039,10 +1042,11 @@ _store_suffixes = sorted(
                    _STORE_SRC))
 )
 _readme_stores = sorted(set(re.findall(r"heatpump_optimizer_<entry id>_([a-z_]+)", README)))
-eq("C82", "README.md:Removal", "every entry keeps its learners and ledgers in twelve "
+_readme_count = re.search(r"learners and ledgers in (\w+) files", README).group(1)
+eq("C82", "README.md:Removal", f"every entry keeps its learners and ledgers in {_readme_count} "
    "files under .storage/, named", CMD, _readme_stores, _store_suffixes)
-eq("C83", "README.md:Removal", "the count in that sentence is twelve", CMD,
-   12, len(_store_suffixes))
+eq("C83", "README.md:Removal", f"the count in that sentence is {_readme_count}", CMD,
+   _NUM_WORD[_readme_count], len(_store_suffixes))
 _frontend_src = (PKG / "frontend.py").read_text()
 from heatpump_optimizer import frontend as _frontend  # noqa: E402
 eq("C84", "README.md:Removal", "the registered Lovelace resource is "
@@ -1338,7 +1342,11 @@ for _step, _sch in PAGES.items():
         if type(_v).__name__ != "SelectSelector":
             continue
         _key = str(getattr(_marker, "schema", _marker))
-        _vals = [o["value"] if isinstance(o, dict) else o for o in _v.config.get("options")]
+        # An option given as {value, label} carries its own label, translated
+        # where it is built (the find page's settings, #4244); only a bare
+        # value needs a selector translation.
+        _vals = [o for o in _v.config.get("options") if not (isinstance(o, dict) and o.get("label"))]
+        _vals = [o["value"] if isinstance(o, dict) else o for o in _vals]
         _tr = STRINGS["selector"].get(_v.config.get("translation_key") or "", {}).get(
             "options", {})
         _untr = [x for x in _vals if x not in _tr]
