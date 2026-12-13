@@ -20928,8 +20928,8 @@ R.check(
 
 # The lead across midnight reads TOMORROW's windows: the VVC pre-heat and the
 # published hours to the next window. "Tu 00:10-00:40": Monday 23:55 is 15
-# minutes before Tuesday's window; Tuesday 23:55 is before no window at all
-# (Wednesday has none), where the flat every-day union pre-heated.
+# minutes before Tuesday's window, 5 before the step it binds from (#4242);
+# Tuesday 23:55 is before no window (Wednesday has none), where the flat union pre-heated.
 _d17_mid = Coord(FakeHass({}), _d17_entry(data={
     "tibber_token": "x", "weather_entity": "weather.home",
     "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
@@ -20944,7 +20944,7 @@ with _d17_mock.patch.object(_d17_dt_util, "now", lambda: _D17_MON2355):
     _d17_next = _d17_mid._dhw_next_window_in_hours()
 R.check(
     "the VVC lead and the next-window hours read tomorrow's windows across midnight (D17-s3-51)",
-    _d17_vvc == {"mon": True, "tue": False} and _d17_next == 0.25
+    _d17_vvc == {"mon": True, "tue": False} and _d17_next == 0.08
     and _ps.vvc_should_run_at(_D17_MON2355, None, 20)[0],
     f"vvc {_d17_vvc} next window {_d17_next!r} h at Monday 23:55",
 )
@@ -39943,8 +39943,8 @@ for _lang_file in ("strings.json", *SHIPPED_CATALOGUES):
     _ex_doc = _json.loads((_PKG_DIR / _lang_file).read_text(encoding="utf-8"))
     R.check(
         f"the mode-unreadable notice is translated in {_lang_file}",
-        "pump_mode_unreadable" in _ex_doc.get("issues", {})
-        and "{hours}" in _ex_doc["issues"]["pump_mode_unreadable"]["description"],
+        all("{hours}" in _ex_doc.get("issues", {}).get(f"pump_mode_unreadable_{_m.text_key}", {}).get("description", "")
+            for _m in (*pump_mode.MODES.values(), pump_mode.FULL_CAPABILITY)),
     )
 
 # D3-05: everything checked above is the *pure* signal-reading side of an
@@ -39978,7 +39978,7 @@ _pme_raised = [
 R.check(
     "an expired pump-mode source actually raises the repair issue end-to-end",
     len(_pme_raised) == 1
-    and _pme_raised[0][2].get("translation_key") == "pump_mode_unreadable"
+    and _pme_raised[0][2].get("translation_key") == "pump_mode_unreadable_unknown"
     and _pme_coord._pump_mode_expired_notice is True,
     f"got issues={_pme_raised}; a no-op'd _check_pump_mode_expired would "
     "leave the user with no warning that the mode entity died",
@@ -71639,15 +71639,15 @@ R.check(
 from heatpump_optimizer.dhw_planner import _dhw_next_window_hours as _sw_next_window  # noqa: E402
 
 _sw_next_empty = _sw_try(lambda: _sw_next_window(
-    datetime(2026, 6, 10), np.array([]), None, _sw_normal, _sw_wparams, None,
+    datetime(2026, 6, 10), np.array([]), None, _sw_normal, _sw_wparams, None, 0.25,
 ))
 _sw_next_repeat = _sw_try(lambda: _sw_next_window(
     datetime(2026, 6, 10, 10, 30), np.array([10.5, 10.5, 10.75]), None, _sw_normal, _sw_wparams,
-    np.array([False, False, True]),
+    np.array([False, False, True]), 0.25,
 ))
 _sw_next_wrap = _sw_try(lambda: _sw_next_window(
     datetime(2026, 6, 10, 23, 30), np.array([23.5, 23.75, 0.0, 0.25]), None, _sw_normal, _sw_wparams,
-    np.array([False, False, False, True]),
+    np.array([False, False, False, True]), 0.25,
 ))
 R.check(
     "the next DHW window on an empty horizon is None, and a repeated hour reads tomorrow "
@@ -74195,9 +74195,7 @@ R.check(
 # reads. The null arm is the two thresholds disagreeing on purpose -- the same
 # 0.15 kW step the plan books as running is below what a meter sample proves,
 # which is the whole reason one formula could not answer both.
-_f24_meter = _f24_NS(
-    thermal=_f24_NS(params=_f24_NS(min_electrical_power=0.4))
-)
+_f24_meter = _f24_NS(draw=None, thermal=_f24_NS(params=_f24_NS(min_electrical_power=0.4)))  # draw: ArbiterInputs' default
 R.check(
     "R9-F2.4 P2 (null arm): the meter's threshold is unchanged -- half the "
     "modulation floor -- and is not the plan's",
@@ -86356,7 +86354,7 @@ def _rp_refreeze(second_plan):
         (t0 + timedelta(minutes=13), second_plan or first, "space", 0.6),
         (t0 + timedelta(minutes=15), second_plan or first, "idle", 0.0),
     ):
-        _rp_pa._observe(held, _RP_NS(config={}, plan=plan, state=_RP_NS(dhw_temperature=None),
+        _rp_pa._observe(held, _RP_NS(config={}, plan=plan, state=_RP_NS(dhw_temperature=None), draw=None,
                                      thermal=_RP_NS(params=_rp_refreeze_params),
                                      measured_power_kw=kw), duty, when)
     return held.log[-1]
@@ -93096,15 +93094,16 @@ R.check(
     and _ds_mod.record_for(_ds_open_c).learner.directions["dhw_space"].void == 0,
     f"{_ds_open_before}",
 )
-_ds_reader = _ds_rs.source(_ds_c.hass, _DsConfig.from_mapping(_ds_c._config), lambda: _ds_c.params, lambda kw: False)
+_ds_reader = _ds_rs.source(_ds_c.hass, _DsConfig.from_mapping(_ds_c._config),
+                           lambda: _r10do_draw.meter_on_kw(None, _ds_c.params), lambda kw: False)
 _ds_words = []
 for _ds_word in ("unavailable", "unknown", "abc", "", "0", "0.5", "1", "40"):
     _ds_c.hass.states.set("sensor.freq", FakeState(_ds_word))
     _ds_words.append(_ds_run(*_ds_reader[1]()))
 _ds_meter = _DsArb({"compressor_freq_sensor": None, "heat_pump_power_entity": "sensor.kw"})
 _ds_meter.hass.states.set("sensor.kw", FakeState("0.4", unit="kW"))
-_ds_meter_reader = _ds_rs.source(_ds_meter.hass, _DsConfig.from_mapping(_ds_meter._config), lambda: _ds_meter.params,
-                                 lambda kw: False)
+_ds_meter_reader = _ds_rs.source(_ds_meter.hass, _DsConfig.from_mapping(_ds_meter._config),
+                                 lambda: _r10do_draw.meter_on_kw(None, _ds_meter.params), lambda kw: False)
 _ds_meter_low = _ds_run(*_ds_meter_reader[1]())
 _ds_meter.hass.states.set("sensor.kw", FakeState("0.6", unit="kW"))
 R.check(

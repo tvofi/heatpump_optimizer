@@ -1664,9 +1664,6 @@ def blast_batch(onto, main: str, heads: dict, ranked) -> "tuple[list, str, dict]
     return batch, tip, left
 
 
-MERGE_SUBJECT = re.compile(r"^Merge pull request #(\d+) from [^/\s]+/(\S+)")
-
-
 def blast_replay(run, since: str, until: str, watch: "list[int]", out=print) -> dict:
     """`blast-replay`: <watch>'s re-merges and lost merge verdicts over the main
     moves in [since, until], under the realized order (what drain_order landed)
@@ -1684,6 +1681,7 @@ def blast_replay(run, since: str, until: str, watch: "list[int]", out=print) -> 
     Returns {"old": {pr: [re-merges, lost]}, "new": ..., "seq_old", "seq_new"}."""
     import churn_guard
     import roster_lib
+    import topic_grammar  # the merge-subject grammar's one owner, shared with round_metrics.merge_rows
     when = lambda iso: datetime.datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()  # noqa: E731
 
     def git(*a: str) -> str:
@@ -1698,7 +1696,7 @@ def blast_replay(run, since: str, until: str, watch: "list[int]", out=print) -> 
         sha, ct, *par = meta.split()
         if float(ct) < t0:
             break
-        mm = MERGE_SUBJECT.match(subj)
+        mm = topic_grammar.MERGE_SUBJECT.match(subj)
         if float(ct) <= t1:
             moves.append({"sha": sha, "t": float(ct), "pr": int(mm[1]) if mm and len(par) > 1 else None,
                           "branch": mm[2] if mm else None, "head": par[1] if len(par) > 1 else sha})
@@ -8173,6 +8171,17 @@ def _blast_replay_cases() -> "dict[str, bool]":
             except Exception as e:
                 print(f"  blast_replay fixture raised: {e}")
                 got = {}
+            if not shared:  # the subject grammar is topic_grammar's: a variant owner pattern reaches blast_replay
+                import topic_grammar
+                own, topic_grammar.MERGE_SUBJECT = topic_grammar.MERGE_SUBJECT, re.compile(r"^Merge PR #(\d+) from (\S+)")
+                try:  # no subject matches, so both merges read as moves with no PR: kept slots, never [1, 2]
+                    moved = blast_replay(run, "2005-01-01T00:00:00Z", "2100-01-01T00:00:00Z", [3], out=lambda s: None)
+                    res["replay-owner"] = [type(n) for n in moved.get("seq_old", [])] == [str, str]
+                except Exception as e:
+                    print(f"  blast_replay owner fixture raised: {e}")
+                    res["replay-owner"] = False
+                finally:
+                    topic_grammar.MERGE_SUBJECT = own
             if shared:  # #1 breaks the watched #3 in either order; the blast order lands #2 first
                 res["replay"] = (got.get("seq_old") == [1, 2] and got.get("seq_new") == [2, 1]
                                  and got.get("old") == {3: [1, 1]} and got.get("new") == {3: [1, 1]})
@@ -8204,6 +8213,9 @@ def _blast_self_test(check, real_blast_live) -> None:
           "lands #2 first", rep.get("replay", False))
     check("BLAST replay null: no PR shares a file, so the blast order is the realized one, counts equal",
           rep.get("replay-null", False))
+    check("BLAST replay subject: blast_replay reads topic_grammar's merge-subject grammar, shared with "
+          "round_metrics; a variant owner pattern matching no subject leaves no PR move (null: the replay cases)",
+          rep.get("replay-owner", False))
     mark = "# mut" + ":"
     src = Path(__file__).resolve().read_text().split("\n")
     def fence(body, i):  # the blast term crosses the tier fence: it becomes the outer key
