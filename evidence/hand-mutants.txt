@@ -1,0 +1,16 @@
+== M1 own pattern copy in gate_reds cause
+FAIL  reds: the merge-subject grammar is topic_grammar's, shared with round_metrics and merge_train: a variant owner pattern reads unread, the owner's own reads #41 (null control)
+loop_ledger self-test: 1 failed
+rc=1
+== M2 fix reverted (round_metrics.SUBJECT)
+AttributeError: module 'round_metrics' has no attribute 'SUBJECT'
+rc=1
+== M3 self-test restore of owner pattern dropped
+FAIL  reds: the merge-subject grammar is topic_grammar's, shared with round_metrics and merge_train: a variant owner pattern reads unread, the owner's own reads #41 (null control)
+FAIL  reds: a derived word the cause test refuses reads unread, never the word
+FAIL  reds: main's red spell outranks a green run at the same head_sha
+FAIL  reds: a main run red at an earlier attempt and unconcluded at its latest joins no red spell: uncleared, never the spell's pull request
+loop_ledger self-test: 4 failed
+rc=1
+== NULL unmutated
+loop_ledger self-test: 0 failed

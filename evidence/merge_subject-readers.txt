@@ -1,0 +1,7 @@
+      6 tests/delivery_status.py
+      4 tools/audit/seat/loop_ledger.py
+      3 tools/audit/seat/merge_train.py
+      1 tools/audit/seat/round_metrics.py
+      2 tools/audit/seat/round_metrics_selftest.py
+      4 tools/audit/seat/topic_grammar.py
+      3 tools/release/stamp.py

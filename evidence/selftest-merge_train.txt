@@ -404,7 +404,7 @@
   ok   P436 barrier: each of the 9 planted deferral-blind readers, planted in each of 4 modules, refuses a red gate (BlindRead, or TypeError for no busy) -- passed: []
   ok   P436 barrier null: a FINAL read from each FINAL_READERS frame is read, not refused -- refused: []
   ok   P436 barrier: every FINAL_READERS key names a function in its file -- stale: []
-  ok   carry 2 (c): no module under tools/ naming merge_train holds a direct classify(.., FINAL) outside FINAL_READERS or an empty Busy() outside BUSY_MINTERS (38 modules scanned) -- []
+  ok   carry 2 (c): no module under tools/ naming merge_train holds a direct classify(.., FINAL) outside FINAL_READERS or an empty Busy() outside BUSY_MINTERS (39 modules scanned) -- []
   ok   carry 2 (c): a planted direct FINAL read (bare and as mt.classify(busy=mt.FINAL), in a method) and an empty Busy() in unregistered frames are each found by the scan -- ['tools/audit/seat/proof_watch.py:3 reader classify(.., FINAL)', 'tools/audit/seat/proof_watch.py:6 T.read classify(.., FINAL)', 'tools/audit/seat/proof_watch.py:8 mint Busy()']
   ok   carry 2 (c) null: the same spellings in registered frames, and a non-empty Busy anywhere, are not found
   ok   carry 2 (b): an unreadable ci.yml listing is no reading (None), never an empty Busy, and the red gate stays red in classify_at
@@ -558,8 +558,6 @@
   ok   carry 2: job_log passes the flag first, reads without it only where gh does not know the flag, and returns None for a read that fails otherwise (one call, no retry)
   ok   carry 2 null: through the same reader, a gate red on a non-infra job is never re-run
   ok   V142 blocking null: a gate that does not qualify is not re-run and main stops red as today
-/home/user/wt/dev/audit/rounds/round6/D11/fix/codeowners_gap.py:931: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
-  ("find -exec", _run("find tools -name '*.sh' -exec {} \;")),
   ok   batch null control: two clean pull requests are proved once and both merge, the base's tree equal to P_i after each
   ok   the proof is pushed to batch/<tag>-1 and every DISPATCH workflow runs on that branch
   ok   batch announces itself in its FIRST line -- tag, pid, base, the queue's PRs -- before any blocking call, so a daemonized launch is attributable from the log's first line
@@ -981,7 +979,4 @@ roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11
   ok     mutant blast-hard (put): the blast case goes red
   ok     mutant blast-tip (put): the batch case goes red
 merge_train self-test: 952 checks, 0 failed
-
-real	1m30.533s
-user	0m48.624s
-sys	0m13.989s
+rc=0

@@ -1,14 +1,14 @@
 ########## counting-rule self-check ##########
   ok   84 counting rules hold
 ########## classes over 300 LOC (evidence; max_class_loc is the row) ##########
-  custom_components/heatpump_optimizer/coordinator.py:3528-11056  7529 LOC  242 methods  HeatPumpOptimizerCoordinator
+  custom_components/heatpump_optimizer/coordinator.py:3528-11049  7522 LOC  242 methods  HeatPumpOptimizerCoordinator
   custom_components/heatpump_optimizer/optimizer.py:3594-6836  3243 LOC  56 methods  HeatPumpOptimizer
   custom_components/heatpump_optimizer/dhw_planner.py:367-2199  1833 LOC  23 methods  DhwPlanner
   custom_components/heatpump_optimizer/thermal_model.py:3097-4869  1773 LOC  36 methods  ThermalModel
   custom_components/heatpump_optimizer/sysid.py:1787-2799  1013 LOC  19 methods  SystemIdentification
   custom_components/heatpump_optimizer/thermal_model.py:203-1149  947 LOC  39 methods  ThermalParameters
-  custom_components/heatpump_optimizer/config_flow.py:3367-4137  771 LOC  41 methods  HeatPumpOptimizerOptionsFlow
-  custom_components/heatpump_optimizer/config_flow.py:2655-3346  692 LOC  24 methods  HeatPumpOptimizerConfigFlow
+  custom_components/heatpump_optimizer/config_flow.py:3368-4138  771 LOC  41 methods  HeatPumpOptimizerOptionsFlow
+  custom_components/heatpump_optimizer/config_flow.py:2656-3347  692 LOC  24 methods  HeatPumpOptimizerConfigFlow
   custom_components/heatpump_optimizer/legionella.py:167-822  656 LOC  22 methods  LegionellaGuard
   custom_components/heatpump_optimizer/defrost.py:209-661  453 LOC  12 methods  DefrostDerate
   custom_components/heatpump_optimizer/dhw_learning.py:367-781  415 LOC  17 methods  DhwProfileLearner
@@ -17,7 +17,7 @@
   custom_components/heatpump_optimizer/tariff.py:200-516  317 LOC  10 methods  PeakTracker
   custom_components/heatpump_optimizer/external_heat.py:257-567  311 LOC  13 methods  ExternalHeatDetector
   custom_components/heatpump_optimizer/draw_range.py:437-745  309 LOC  21 methods  DrawRange
-  class_excess_loc = 16811 (every class's span past 300, summed; the coordinator's 630 helper lines count in its span)
+  class_excess_loc = 16804 (every class's span past 300, summed; the coordinator's 630 helper lines count in its span)
 
 ########## monster methods: top 10 of 14 over 150 LOC ##########
   custom_components/heatpump_optimizer/sysid.py:2268-2628  361 LOC  identify
@@ -81,6 +81,7 @@
   custom_components/heatpump_optimizer/early_cutoff.py: 3
   custom_components/heatpump_optimizer/flow_limit.py: 3
   custom_components/heatpump_optimizer/freq_control.py: 3
+  custom_components/heatpump_optimizer/power_guard.py: 3
   custom_components/heatpump_optimizer/room_history.py: 3
   custom_components/heatpump_optimizer/solve_gate.py: 3
   custom_components/heatpump_optimizer/supply_hold.py: 3
@@ -234,7 +235,7 @@
   seam_cut_total = 415
 
 ########## RESULT lines ##########
-RESULT class_excess_loc=16811 count
+RESULT class_excess_loc=16804 count
 RESULT const_modules_over_50=4 count
 RESULT coordinator_attrs=133 count
 RESULT coordinator_multiassigned_attrs=100 count
@@ -247,18 +248,18 @@ RESULT functions_cc_over_25=6 count
 RESULT import_cycle_modules=0 count
 RESULT in_function_copies=10 count
 RESULT max_cc=44 count
-RESULT max_class_loc=7529 count
+RESULT max_class_loc=7522 count
 RESULT max_method_loc=361 count
 RESULT methods_over_150=14 count
 RESULT methods_over_200=6 count
-RESULT module_excess_loc=21530 count
+RESULT module_excess_loc=21524 count
 RESULT name_kept_members=38 count
 RESULT seam_cut_total=415 count
 RESULT unloaded_package_imports=0 count
 RESULT thread_factor=1.0 ratio
 
-########## ratchet vs structure_budgets.json (recorded_at a331d3f6988c) ##########
-  ok   class_excess_loc 16811 <= 16811
+########## ratchet vs structure_budgets.json (recorded_at f5c94d305a97) ##########
+  ok   class_excess_loc 16804 <= 16804
   ok   const_modules_over_50 4 <= 4
   ok   coordinator_attrs 133 <= 133
   ok   coordinator_multiassigned_attrs 100 <= 100
@@ -271,11 +272,11 @@ RESULT thread_factor=1.0 ratio
   ok   import_cycle_modules 0 <= 0
   ok   in_function_copies 10 <= 10
   ok   max_cc 44 <= 44
-  ok   max_class_loc 7529 <= 7529
+  ok   max_class_loc 7522 <= 7522
   ok   max_method_loc 361 <= 361
   ok   methods_over_150 14 <= 14
   ok   methods_over_200 6 <= 6
-  ok   module_excess_loc 21530 <= 21530
+  ok   module_excess_loc 21524 <= 21524
   ok   name_kept_members 38 <= 38
   ok   seam_cut_total 415 <= 415
   ok   unloaded_package_imports 0 <= 0
