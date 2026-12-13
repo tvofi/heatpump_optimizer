@@ -125,15 +125,14 @@ step is 15. The power switch has its own one-minute tick, armed by the
 cycle's first switch write whatever the option says (:func:`supply_tick`).
 
 **Observe keeps a ledger**, in observe and in control: per 15-minute step,
-the planned duty against what the pump did, read from what the integration
-already reads -- the measured electrical draw (running or not), the mode
-select (DHW only) and the tank temperature, closed into one verdict per
-step by :mod:`duty_ledger`. The last
-:func:`~.arbiter_record.log_steps` steps and their counts are in the diagnostics, kept on the
-record across a restart; the last closed step is the duty step sensor's state
-(:data:`DUTY_STEP_SIGNAL`). It is what decides whether control is worth turning on:
-``delivered`` over the other verdicts is how often the pump already does
-what the plan wanted.
+the planned duty against what the pump did, read from the measured
+electrical draw (running or not), the tank temperature and the hot-water
+evidence :func:`duty_ledger.dhw_evidence` ranks, closed into one verdict
+per step by :mod:`duty_ledger`. The last :func:`~.arbiter_record.log_steps`
+steps and their counts are in the diagnostics, kept on the record across a
+restart; the last closed step is the duty step sensor's state
+(:data:`DUTY_STEP_SIGNAL`). Whether control is worth turning on is decided by
+``delivered`` over the other verdicts: how often the pump already does what the plan wanted.
 
 **A latched fault suspends control** (:mod:`fault_hold`): while the pump's
 fault alarm holds, a pass writes nothing, an unload leaves the baseline row
@@ -193,8 +192,8 @@ from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
 from .inputs import (
-    InputReader, SetpointGrid, delivers_to, read_setpoint, setpoint_grid, setpoint_range_c,
-    write_setpoint_c,
+    InputReader, SetpointGrid, delivers_to, read_dhw_running, read_setpoint, reads_back, setpoint_grid,
+    setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
@@ -1511,8 +1510,8 @@ def _differs(slot: str, observed: Any, value: Any) -> bool:
 def _observed(inp: ArbiterInputs, slot: str) -> Any:
     """The reading, or ``None`` when there is none: an unavailable select is not a mode."""
     entity = _slot_entity(inp.config, slot)
+    raw = getattr(inp.hass.states.get(entity) if entity else None, "state", None)
     if slot in _NIGHT_KEYS:
-        raw = getattr(inp.hass.states.get(entity) if entity else None, "state", None)
         if raw is None:
             return None
         try:
@@ -1520,10 +1519,8 @@ def _observed(inp: ArbiterInputs, slot: str) -> Any:
         except (TypeError, ValueError):
             return None
     if slot == "mode":
-        raw = getattr(inp.hass.states.get(entity) if entity else None, "state", None)
         return raw if pump_mode.resolve(raw) is not None else None
     if slot == "silent":
-        raw = getattr(inp.hass.states.get(entity) if entity else None, "state", None)
         if raw == "on":
             return True
         if raw == "off":
@@ -1831,11 +1828,14 @@ async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -
 def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: datetime,
              faulted: bool = False) -> dict[str, Any] | None:
     """Fold this pass into the step ledger (:func:`duty_ledger.observe`) with what it read."""
-    power = inp.measured_power_kw
-    mode = pump_mode.resolve(getattr(_slot_state(inp, "mode"), "state", None))
+    power, entities = inp.measured_power_kw, _entities(inp.config)
+    echo = pump_mode.resolve(getattr(_slot_state(inp, "mode"), "state", None)) == pump_mode.MODE_DHW
+    evidence = duty_ledger.dhw_evidence(pump_signals.read_duty(_reader(inp.hass, inp.config))[0],
+                                        read_dhw_running(inp.hass, entities["dhw_setpoint"]), echo,
+                                        reads_back(inp.hass, entities["mode"]))
     return duty_ledger.observe(held, inp, duty, now, ran=None if power is None else float(power) >= ran_kw(inp),
-                               dhw_mode=mode == pump_mode.MODE_DHW, start_below=_dhw_start_below_c(inp), faulted=faulted,
-                               frost=held.frost_holding)
+                               dhw_mode=evidence, dhw_echo=echo, start_below=_dhw_start_below_c(inp),
+                               faulted=faulted, frost=held.frost_holding)
 
 
 async def _save_closed_row(held: ArbiterState, hass: Any, entry: Any, row: dict[str, Any] | None) -> None:
