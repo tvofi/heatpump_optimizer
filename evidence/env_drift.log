@@ -1,9 +1,9 @@
 ==========================================================================
 DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing origin/main from scratch
-  key       efe94bd51e0e636d12646b008d8eefef4f2b7987db819f459b793a8647859f24
-  entry     /root/.cache/heatpump_optimizer/drift-baseline/efe94bd51e0e636d12646b008d8eefef4f2b7987db819f459b793a8647859f24.json
-    baseline_commit  9e99c45716cc
-    baseline_tree    97bc269c8ffd
+  key       07d7fbe5df080a17663a4dfa3045da4871fe5a9a4c2ace3e428e7563f2b88499
+  entry     /root/.cache/heatpump_optimizer/drift-baseline/07d7fbe5df080a17663a4dfa3045da4871fe5a9a4c2ace3e428e7563f2b88499.json
+    baseline_commit  efe1b434c5c7
+    baseline_tree    e453a9e934d6
     cache_format     391552c099c1
     driver_sha256    f986f99533ba
     environment      6c0b911d7e89
@@ -17,7 +17,7 @@ DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing origin/main from 
 ==========================================================================
   captured 56 scenarios from branch
   captured 56 scenarios from baseline
-  cached   the origin/main baseline under key efe94bd51e0e636d in /root/.cache/heatpump_optimizer/drift-baseline/efe94bd51e0e636d12646b008d8eefef4f2b7987db819f459b793a8647859f24.json
+  cached   the origin/main baseline under key 07d7fbe5df080a17 in /root/.cache/heatpump_optimizer/drift-baseline/07d7fbe5df080a17663a4dfa3045da4871fe5a9a4c2ace3e428e7563f2b88499.json
 
 ########## committed fixtures: staleness (#347) ##########
   56 fixture(s) compared against this tree's capture; 1 of them float-free and compared exactly.
