@@ -66783,7 +66783,7 @@ R.check(
 # ---- B4 (D16-s3-03): unload under a held disinfection ----
 async def _r11ar_hold_scn(hold):
     hass, entry, c, _written = await _r11ar_plant(disinfect=hold)
-    before = hass.states.get("number.dhw_set").state
+    before, entry.disabled_by = hass.states.get("number.dhw_set").state, "user"  # final: no grace (ruling B, #3529)
     await _r11ar_integ.async_unload_entry(hass, entry)
     _r11ar_settle(hass)
     return before, hass.states.get("number.dhw_set").state, c
@@ -66792,7 +66792,7 @@ async def _r11ar_hold_scn(hold):
 _r11ar_held = _r11ar_try(_r11ar_aio.run, _r11ar_hold_scn(True))
 _r11ar_free = _r11ar_try(_r11ar_aio.run, _r11ar_hold_scn(False))
 R.check(
-    "D16-s3-03: unloaded while the integration holds the pump's disinfection (the arbiter raised the tank "
+    "D16-s3-03: disabled (a final unload) while the integration holds the pump's disinfection (the arbiter raised the tank "
     "to the cycle target 60), the tank set-point reads the configured 50 afterwards",
     _r11ar_ok(_r11ar_held, lambda r: r[0] == "60" and r[1] == "50"),
     f"{_r11ar_held[:2] if not isinstance(_r11ar_held, BaseException) else _r11ar_held!r}",
@@ -91991,8 +91991,8 @@ def _fz_handback(fault, how):
     c.hass.services.calls.clear()
     _sa_dt.freeze(_PA_T0 + timedelta(minutes=2))
     try:
-        if how == "unload":
-            _pa_unload(c)
+        if how in ("disable", "reload"):
+            _pa_unload(c, final=how == "disable")
             return _fz_row_writes(c), _fz.held(c.entry)
         _pa_enter_off(c)
         at_change = _fz_row_writes(c)
@@ -92002,9 +92002,9 @@ def _fz_handback(fault, how):
         _sa_dt.freeze(None)
 
 
-_fz_unl, _fz_unl_null = _fz_handback(True, "unload"), _fz_handback(False, "unload")
-R.check("unload under the hold writes no baseline row, and drops the latch", _fz_unl == ([], False), f"{_fz_unl}")
-R.check("null control: unload with no fault writes the baseline row", bool(_fz_unl_null[0]), f"{_fz_unl_null}")
+_fz_unl, _fz_unl_null, _fz_unl_rl = _fz_handback(True, "disable"), _fz_handback(False, "disable"), _fz_handback(False, "reload")
+R.check("a disable's unload under the hold writes no baseline row, and drops the latch", _fz_unl == ([], False), f"{_fz_unl}")
+R.check("null control: a disable's unload with no fault writes the baseline row; a reload's defers it (ruling B, #3529)", bool(_fz_unl_null[0]) and _fz_unl_rl[0] == [], f"{_fz_unl_null} / {_fz_unl_rl}")
 
 
 def _fz_reunload(consult):

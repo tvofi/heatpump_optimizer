@@ -44,6 +44,17 @@ cleared is restored through the writer it registered.
 edit adopted), and each consumer may keep a small persisted mapping of its own
 in the same record (:func:`async_consumer_state`), which a restore leaves alone.
 
+**Unload grace** (owner ruling, tvofi, 2026-12-12, "B", on #3529; narrowing
+ADR-004's hand-back at unload). A release registered with ``keeps`` is not
+handed back by an unload at once: :func:`async_unload` defers it by
+:data:`UNLOAD_GRACE_S`, the deferral persisted beside the armed set. A setup of
+the same entry inside the window (:func:`async_setup`) for which ``keeps``
+answers True cancels it and leaves the key armed, so a reload never writes the
+pump's baseline between two plans; a setup ``keeps`` refuses, the window's
+expiry and :func:`async_expire` (a removal) hand it back. A disable is final at
+the unload itself. An unload still deferred when Home Assistant stops loses its
+timer with the process; the persisted deferral leaves the next start's setup to decide.
+
 **Restore.** One write per armed consumer, bypassing the consumer's own write
 policy (its latch, its rate guard), and counted. A failure is latched and
 keeps the consumer armed, so the next off or unload tries again; it never
@@ -60,6 +71,7 @@ from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.event import async_call_later
 
 from .const import DOMAIN, MODE_OFF
 from .log_latch import log_held
@@ -71,6 +83,12 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 OFF_RESTORE_STORE_VERSION = 1
+
+#: How long an unload holds back a ``keeps`` release for the setup that follows
+#: (:func:`async_unload`). A reload's setup skips the cold solve and lands in
+#: seconds; five minutes also covers a slow host's first refresh, while a pump
+#: left by a reload that never sets up is handed back within one plan step.
+UNLOAD_GRACE_S = 300.0
 
 
 @dataclass(frozen=True)
@@ -115,6 +133,20 @@ _RELEASES: dict[str, Release] = {}
 _STALE: dict[str, bool] = {}
 #: Consumer key -> whether the pump's mode reading cooling restores it too.
 _COOLING_RESTORES: dict[str, bool] = {}
+#: Release key -> its ``keeps(entry)``, for a release an unload defers (:func:`async_unload`).
+_KEEPS: dict[str, Callable[[Any], bool]] = {}
+
+
+@dataclass(frozen=True)
+class LetGo:
+    """What a release is handed in place of the entry once the unload's runtime is gone.
+
+    At the grace window's expiry or a removal Home Assistant has deleted the
+    entry's ``runtime_data``; this carries the one the unload let go of.
+    """
+
+    entry_id: str
+    runtime_data: Any
 
 
 def register_consumer(
@@ -132,11 +164,16 @@ def register_consumer(
         _WRITERS[key] = write
 
 
-def register_release(key: str, release: Release) -> None:
-    """Make ``key`` restorable by ``release``, which owns what it writes and to which entities."""
+def register_release(key: str, release: Release, *, keeps: Callable[[Any], bool] | None = None) -> None:
+    """Make ``key`` restorable by ``release``, which owns what it writes and to which entities.
+
+    ``keeps``: an unload defers this release, and a setup it answers True for keeps the key armed.
+    """
     _RELEASES[key] = release
     _STALE[key] = False
     _COOLING_RESTORES[key] = False
+    if keeps is not None:
+        _KEEPS[key] = keeps
 
 
 @dataclass
@@ -156,6 +193,10 @@ class _Held:
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     #: Keys whose restore is in flight: not restored twice, and not written over.
     busy: set[str] = field(default_factory=set)
+    #: Keys an unload deferred (:func:`async_unload`), persisted as ``deferred``.
+    deferred: set[str] = field(default_factory=set)
+    #: The deferral's timer cancel, its config and the runtime the unload let go of.
+    grace: tuple[Callable[[], None], Any, Any] | None = None
 
 
 _RECORDS: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, _Held] = WeakKeyDictionary()
@@ -177,6 +218,9 @@ async def _armed_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
             armed = raw.get("armed")
             if isinstance(armed, Mapping):
                 held.armed = {str(k): _entry_of(v) for k, v in armed.items()}
+            deferred = raw.get("deferred")
+            if isinstance(deferred, list):
+                held.deferred = {str(k) for k in deferred}
             state = raw.get("state")
             if isinstance(state, Mapping):
                 held.consumers = {str(k): dict(v) for k, v in state.items() if isinstance(v, Mapping)}
@@ -197,6 +241,8 @@ async def _save(held: _Held) -> None:
     data: dict[str, Any] = {"armed": dict(held.armed)}
     if held.consumers:  # a neutral consumer's record keeps #3299's one key (I4)
         data["state"] = held.consumers
+    if held.deferred:  # a record with nothing deferred is unchanged
+        data["deferred"] = sorted(held.deferred)
     await save_held(
         held.store, "the off-restore store", lambda: held.store.async_save(data),
     )  # a store failure never blocks a write
@@ -313,13 +359,14 @@ async def _land(
 
 async def async_restore(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str,
-    *, only: Mapping[str, bool] | None = None,
+    *, only: Mapping[str, bool] | None = None, let_go: Any = None,
 ) -> int:
     """Restore every armed consumer; the number of restores that landed.
 
     Called on the transition into ``MODE_OFF``, from ``async_unload_entry``
     and by :func:`async_cycle`; ``only`` keeps it to the keys it maps to
-    True. In registration order, one attempt per key, a key
+    True; ``let_go``, a runtime the unload let go of, is handed to a
+    release as a :class:`LetGo`. In registration order, one attempt per key, a key
     whose restore is in flight left to that restore; saved only when the
     armed set changed. A consumer no longer configured is disarmed
     unwritten: its entity is no longer the optimizer's to write.
@@ -331,7 +378,7 @@ async def async_restore(
             continue
         held.busy.add(key)
         try:
-            sent += await _restore_key(hass, entry, config, held, key, reason)
+            sent += await _restore_key(hass, entry, config, held, key, reason, let_go)
         finally:
             held.busy.discard(key)
     held.restores += sent
@@ -343,6 +390,7 @@ async def async_restore(
 
 async def _restore_key(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, held: _Held, key: str, reason: str,
+    let_go: Any = None,
 ) -> bool:
     """One armed key's restore; True when it landed and the key is disarmed."""
     baseline = held.armed[key]
@@ -357,13 +405,71 @@ async def _restore_key(
     release = _RELEASES.get(key)
     try:
         # A release answering False still owes a write: armed, and tried again next cycle.
-        done = release is None or await release(hass, entry, config, reason)
+        owner = entry if let_go is None else LetGo(entry.entry_id, let_go)
+        done = release is None or await release(hass, owner, config, reason)
     except Exception as err:  # noqa: BLE001 - a restore never raises into off or unload
         done = not log_held(entry, f"off_restore_{key}", True, "Release of %s on %s failed: %s", key, reason, err)
     if done:
         held.armed.pop(key)
         log_held(entry, f"off_restore_{key}", False)
     return done and release is not None
+
+
+async def async_unload(
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, *, final: bool,
+) -> None:
+    """``async_unload_entry``'s restore: every armed key, the ``keeps`` releases deferred unless ``final``.
+
+    A deferred key stays armed and is named in the persisted record; a timer
+    hands it back after :data:`UNLOAD_GRACE_S` unless a setup takes it first.
+    Called twice by one unload, the deferral is armed once.
+    """
+    held = await _armed_record(hass, entry)
+    defer = set() if final else {k for k in _KEEPS if k in held.armed}
+    await async_restore(hass, entry, config, "unload", only={k: k not in defer for k in held.armed})
+    if defer and held.grace is None:
+        async def _due(_now: Any) -> None:
+            await async_expire(hass, entry)
+        held.grace = (async_call_later(hass, UNLOAD_GRACE_S, _due), config, getattr(entry, "runtime_data", None))
+    if defer - held.deferred:
+        held.deferred |= defer
+        await _save(held)
+
+
+async def _end_grace(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> tuple[set[str], Any]:
+    """Cancel the deferral: the armed keys it held back, and its (config, runtime) or None."""
+    held = await _armed_record(hass, entry)
+    keys, grace = held.deferred & set(held.armed), held.grace
+    held.grace = None
+    if grace is not None:
+        grace[0]()
+    if held.deferred:
+        held.deferred = set()
+        await _save(held)
+    return keys, None if grace is None else grace[1:]
+
+
+async def async_expire(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
+    """The grace window's end, or a removal: hand the deferred keys back now, through the let-go runtime.
+
+    With no runtime in this process (a removal after a stop inside the window) nothing can be
+    written; :func:`async_forget` names what stays armed.
+    """
+    keys, grace = await _end_grace(hass, entry)
+    if keys and grace is not None:
+        await async_restore(hass, entry, grace[0], "unload", only={k: True for k in keys}, let_go=grace[1])
+
+
+async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
+    """``async_setup_entry``, its runtime set: end a deferral, keeping each key its ``keeps`` answers True for.
+
+    The rest are handed back now through the new runtime, as the unload would
+    have; the deferral read from the store covers a Home Assistant stop inside the window.
+    """
+    keys, _grace = await _end_grace(hass, entry)
+    back = {k: True for k in keys if k not in _KEEPS or not _KEEPS[k](entry)}
+    if back:
+        await async_restore(hass, entry, config, "unload", only=back)
 
 
 async def async_cycle(
