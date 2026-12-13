@@ -43,7 +43,7 @@ OPT = "custom_components/heatpump_optimizer/optimizer.py"
 # the scan refuses when the tree no longer carries it verbatim.
 BLOCK = '''    return _unique_starts([
         guess, ranked(energy), headroom * 0.5, ranked(energy * _LOW_ENERGY_START_FRACTION),
-        _lower_bound_start(bounds), *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),) if two_zone else ()),
+        *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),) if two_zone else ()),
         ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION)])'''
 # (name, expression, the zone condition production already puts on it)
 STARTS = (
@@ -51,7 +51,6 @@ STARTS = (
     ("bang", "ranked(energy)", None),
     ("half", "headroom * 0.5", None),
     ("guess035", "ranked(energy * _LOW_ENERGY_START_FRACTION)", None),
-    ("off", "_lower_bound_start(bounds)", None),
     ("ref035", "ranked(ref_kwh * _LOW_ENERGY_START_FRACTION)", "two_zone"),
     ("ref020", "ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION)", None),
 )

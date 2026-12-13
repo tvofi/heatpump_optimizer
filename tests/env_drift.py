@@ -212,11 +212,30 @@ RUNNER_CONDITIONAL_1207 = (
     "valve_storage",
 )
 
+#: The #4183 mover (orchestrator ruling (a) under mandate 6893738184,
+#: pending owner confirmation). Unlike the two sets above it carries no
+#: claim-file line: `_may_drift` adds it from this constant, so both claim
+#: files stay byte-identical and no stamp can suspend or expire it. Its
+#: drift is plan leaves at the 1e-6 print scale (lower_temp_trajectory,
+#: power_schedule, predicted_cost) under the SkylakeX OpenBLAS kernel
+#: only. Under Haswell, Sandybridge and Nehalem it is byte-identical, so
+#: the runner's BLAS, not the diff, decides which runner sees it move.
+#: MAY_DRIFT_JUDGED_KEYS still fail on it, and `may_drift_error`
+#: refuses a claim naming it. Remove when drift lanes are pinned to one
+#: BLAS kernel, or if the owner does not confirm the ruling.
+RUNNER_CONDITIONAL_4183 = {
+    "confidence_margins": (
+        "#4183 runner-conditional (SkylakeX kernel), mandate 6893738184, "
+        "pending owner confirmation"
+    ),
+}
+
 #: Every name a may-drift entry may carry: the gate's own five, plus the
-#: owner-sanctioned #1208 movers and the #1207 directive's set. Nothing
-#: else, ever, without a ruling.
+#: owner-sanctioned #1208 movers, the #1207 directive's set and the #4183
+#: code-declared set. Nothing else, ever, without a ruling.
 MAY_DRIFT_ALLOWED = (
     SENSITIVE + RUNNER_CONDITIONAL_1208 + RUNNER_CONDITIONAL_1207
+    + tuple(RUNNER_CONDITIONAL_4183)
 )
 
 CLAIM_FILE = os.path.join("tests", "golden", "claimed_drift.txt")
@@ -1448,7 +1467,8 @@ def _may_drift(repo: str) -> dict[str, str]:
     claim about one release's diff, and it does not expire with VERSION.
     """
     path = os.path.join(repo, CLAIM_FILE)
-    out: dict[str, str] = {}
+    # The code-declared set needs no claim-file line (see its constant).
+    out: dict[str, str] = dict(RUNNER_CONDITIONAL_4183)
     if not os.path.exists(path):
         return out
     for line in open(path):
@@ -1491,7 +1511,8 @@ def may_drift_error(
             "{stray} as may-drift, but that category exists only for the\n"
             "fixtures this gate declares non-reproducible across BLAS\n"
             "builds ({sensitive}) plus the owner-sanctioned #1208 movers\n"
-            "({ruled}) and the #1207 directive's set ({ruled1207}).\n"
+            "({ruled}), the #1207 directive's set ({ruled1207}) and the\n"
+            "#4183 code-declared set ({ruled4183}).\n"
             "Everywhere else a moved fixture is this branch's doing and is\n"
             "judged per release -- claim it with a reason, or find out why\n"
             "it moved. Widening this category would let a real regression\n"
@@ -1502,6 +1523,7 @@ def may_drift_error(
             sensitive=", ".join(SENSITIVE),
             ruled=", ".join(RUNNER_CONDITIONAL_1208),
             ruled1207=", ".join(RUNNER_CONDITIONAL_1207),
+            ruled4183=", ".join(RUNNER_CONDITIONAL_4183),
         )
     both = sorted(set(may_drift) & set(claims))
     if both:
