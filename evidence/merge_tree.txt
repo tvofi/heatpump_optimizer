@@ -1,8 +1,2 @@
-ceecf4146d36c687987e74284da1a9336ec28272
-tests/golden/claimed_drift.txt
-
-Auto-merging tests/closures.json
-Auto-merging tests/golden/claimed_drift.txt
-CONFLICT (content): Merge conflict in tests/golden/claimed_drift.txt
-Auto-merging tests/structure_budgets.json
-rc=1 origin/main=cf026a6036ad478fb278d07a6069dfb5e679d285 head=e4523fb01ef11c4fa62e828865f0caa83367abb3
+2a5ba32614a8718e8797c04a3197c7fc63dd4d1c
+rc=0 origin/main=f5c94d305a971694f941fb62f3e16fc38a76fc2e

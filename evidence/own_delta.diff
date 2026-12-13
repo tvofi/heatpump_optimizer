@@ -1,0 +1,84 @@
+== own three-dot diff, old head e4523fb0 on 9352f485
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+index 44722ffbc9..e4088ad559 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -67,6 +67,12 @@
+ # v10.4.3: hot-water window binds from its opening step, meter threshold clears learned idle draw, curve learner needs a sink. The stamp empties the list; the
+ # next branch restates its own footprint, claims included.
+ #
++# R11-D0-SOLVER-BASINS-P2 (D0-s1-01): the DHW path's first space solve seeds on
++# the reference thermostat's energy (0.35x, 0.20x) in place of the smooth guess,
++# so these installs' plans reach another basin. Objective at merge base -> head:
++#
++away_setback  # DHW first-solve seeds; objective 90.746806 -> 90.494591, down
++mild_windy_rain  # DHW first-solve seeds; objective 29.904430 -> 29.900871, down
+ # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+ # (option (a)): the move's margin is inside the noise band (objective rel
+ # -1.2171e-03, deterministic on one box), so which runner sees it move is the
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index bb8d52418a..8265083518 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16828,
++ "class_excess_loc": 16806,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -16,9 +16,9 @@
+  "max_method_loc": 361,
+  "methods_over_150": 14,
+  "methods_over_200": 6,
+- "module_excess_loc": 21561,
++ "module_excess_loc": 21559,
+  "name_kept_members": 38,
+- "recorded_at": "cd983524fb22e34b93f3c1b56491194a10caefcb",
++ "recorded_at": "9352f485a7d5c7ee8696ae7fe5b5a55fdaf3ffa1",
+  "seam_cut_total": 415,
+  "unloaded_package_imports": 0
+ }
+== own three-dot diff, head 2711397ffed89d6dc3d406a525fc0f7bafe71daf on f5c94d30
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+index 8a5dd309cc..c53c12c7d9 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -67,7 +67,13 @@
+ # v10.4.4: slab estimate kept across restart, localized pump-mode repairs. The stamp empties the list; the
+ # next branch restates its own footprint, claims included.
+ #
+-config_flow # R11-OUTSIDE-SETTINGS-FIND (#4244): the first menu gains the find and the text pages (two _OPTION_PAGES rows), so _menu.init grows from 9 to 11 entries and the plain and seeded renders each gain the two steps: find_setting, a select of every indexed setting with custom_value, and all_settings, an empty schema; every moved leaf is "present on one side only", ADDED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture reads either page, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
++#
++# R11-D0-SOLVER-BASINS-P2 (D0-s1-01): the DHW path's first space solve seeds on
++# the reference thermostat's energy (0.35x, 0.20x) in place of the smooth guess,
++# so these installs' plans reach another basin. Objective at merge base -> head:
++#
++away_setback  # DHW first-solve seeds; objective 90.746806 -> 90.494591, down
++mild_windy_rain  # DHW first-solve seeds; objective 29.904430 -> 29.900871, down
+ # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+ # (option (a)): the move's margin is inside the noise band (objective rel
+ # -1.2171e-03, deterministic on one box), so which runner sees it move is the
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 989a790b35..fe59bfbe28 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16825,
++ "class_excess_loc": 16803,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -16,9 +16,9 @@
+  "max_method_loc": 361,
+  "methods_over_150": 14,
+  "methods_over_200": 6,
+- "module_excess_loc": 21533,
++ "module_excess_loc": 21531,
+  "name_kept_members": 38,
+- "recorded_at": "cd983524fb22e34b93f3c1b56491194a10caefcb",
++ "recorded_at": "9352f485a7d5c7ee8696ae7fe5b5a55fdaf3ffa1",
+  "seam_cut_total": 415,
+  "unloaded_package_imports": 0
+ }
