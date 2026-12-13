@@ -1,0 +1,2 @@
+WINDOW 2026-11-01..2026-12-04T00:00Z 33.00 d: verdicts 668, blocked heads 231, class-open 36, axis 0
+WAITS closed 0 sum 0.0 h median 0.0 h; open 0 accrued 0.0 h; total 0.0 h = 0.0 h/day
