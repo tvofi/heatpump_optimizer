@@ -2,3 +2,4 @@
 1797134045 INIT r11-d12-twozone-no-lower-learner-4252-mergemain
 1797134052 HB alive
 1797134128 CKPT merged origin/main; features_model resolved 185 pass snapshot 8cdf0f6bf425
+1797134510 CKPT gates: features_model 185, harness identical, PROOFs at merged head; run.sh in flight snapshot a60f84a48a35
