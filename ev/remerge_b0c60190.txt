@@ -1,0 +1,123 @@
+Merge origin/main 72445a43 into fix/r11-d0-combi-dhw-breach-price
+
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/optimizer.py
+index 90eaf30d7c..20844958e6 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -2159,7 +2159,6 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
+     return shipped
+ 
+ 
+-<<<<<<< ff596c5388 (Merge the #4254 budget repair handoff 5df62481 into the PR head 3ea80467)
+ def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incumbent: tuple[Any, ...], candidate: tuple[Any, ...]) -> bool:
+     """Whether ``candidate`` ranks below ``incumbent``, each ``(score, space, hot water, requirement)``, on
+     ``_better_objective``'s sum: the score plus the priced shortfall of its realized plan's tank walk."""
+@@ -2172,7 +2171,8 @@ def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incu
+             valve_targets=h.valve_targets)[4]
+         return score + hot_water_breach_cost(requirement, tank, h.prices) * opt.config.price_weight
+     return total(*candidate) < total(*incumbent) - 1e-9
+-=======
++
++
+ def _walk_inputs(opt: HeatPumpOptimizer, space: np.ndarray, dhw: np.ndarray, p_max: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+     """W(S, D): the levels :func:`_realize_joint` ships and the space heat the walk receives through the
+     vector the adopted solve scored with, never a rebuilt one (:func:`_shipped_and_received`)."""
+@@ -2183,12 +2183,7 @@ def _walk_inputs(opt: HeatPumpOptimizer, space: np.ndarray, dhw: np.ndarray, p_m
+ def _dhw_shortfall_k(requirement: Any, trajectory: Any) -> float:
+     """The worst shortfall, K, of a DHW trajectory under its per-step requirement; 0.0 where it never falls
+     under or either is absent. As the space trajectory, index 0 is the initial tank, not a planned one."""
+-    if requirement is None or trajectory is None or len(trajectory) == 0:
+-        return 0.0
+-    req, planned = np.asarray(requirement, dtype=float), np.asarray(trajectory, dtype=float)
+-    planned = planned[1:] if planned.size > req.size else planned
+-    steps = min(planned.size, req.size)
+-    return float(np.max(np.clip(req[:steps] - planned[:steps], 0.0, None))) if steps > 0 else 0.0
++    return 0.0 if requirement is None or trajectory is None else float(np.max(hot_water_gaps(requirement, trajectory), initial=0.0))
+ 
+ 
+ _OFF_DHW_SHORTFALL_K = 0.05  #: the combi flux-exchange check's bound on a shipped plan's hot-water shortfall
+@@ -2225,7 +2220,6 @@ def _published_walk(
+             opt._dhw_requirement = requirement
+             return (*walked, status)
+     return None
+->>>>>>> 72445a43ec (Merge pull request #4275 from tvofi/dependabot/pip/tests/pip-6da0410b40)
+ 
+ 
+ def _better_objective(left: Any, right: Any) -> Any:
+@@ -5161,16 +5155,8 @@ class HeatPumpOptimizer:
+             # without it a hot-water block leaves no number anywhere saying
+             # how badly the tank fell short, and "the tank went cold and the
+             # plan never said so" is the same failure the space figure exists
+-<<<<<<< ff596c5388 (Merge the #4254 budget repair handoff 5df62481 into the PR head 3ea80467)
+-            # to prevent. Worst shortfall against the tank's own per-step
+-            # requirement, in °C; zero when the tank coasted through anyway.
+-            requirement, dhw_trajectory = self._dhw_requirement, result.dhw_temp_trajectory
+-            gaps = hot_water_gaps(requirement, dhw_trajectory) if requirement is not None and dhw_trajectory else np.zeros(0)
+-            shortfall = float(np.max(np.clip(gaps, 0.0, None))) if gaps.size else 0.0
+-=======
+             # to prevent (``_dhw_shortfall_k``).
+             shortfall = _dhw_shortfall_k(self._dhw_requirement, result.dhw_temp_trajectory)
+->>>>>>> 72445a43ec (Merge pull request #4275 from tvofi/dependabot/pip/tests/pip-6da0410b40)
+             result.predictive_info["dhw_floor_breach_c"] = round(shortfall, 3)
+ 
+         _publish_quiet_actions(result, quiet_actions, n_steps)
+@@ -6011,12 +5997,7 @@ class HeatPumpOptimizer:
+         )
+ 
+         # Initial guess: space heating inversely proportional to price.
+-<<<<<<< ff596c5388 (Merge the #4254 budget repair handoff 5df62481 into the PR head 3ea80467)
+-        init_base = p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights
+-        init_base = np.clip(init_base, p_min * 0.5, p_max * 0.8)
+-=======
+         init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights, p_min * 0.5, p_max * 0.8)
+->>>>>>> 72445a43ec (Merge pull request #4275 from tvofi/dependabot/pip/tests/pip-6da0410b40)
+ 
+         def solve_space(
+             dhw_plan: np.ndarray, warm_start: np.ndarray | None,
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+remerge CONFLICT (content): Merge conflict in tests/features_plan.py
+index ff7691ab44..895953802e 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -3632,14 +3632,10 @@ def _sco_lo_through(arm, first):
+     _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
+     _sco_lo_opt._combi_dhw_fraction = f"fraction {arm}"
+     kept = getattr(_sco_om, "_arm_state", lambda o: (o._space_avail, o._dhw_requirement))(_sco_lo_opt)
+-<<<<<<< ff596c5388 (Merge the #4254 budget repair handoff 5df62481 into the PR head 3ea80467)
+-    return SimpleNamespace(objective_value={"both": 3.0, "operand": 1.0, "unpriced": 2.0}[arm], dhw_breach_cost=0.0, arm=arm, kept=kept)
+-=======
+-    return SimpleNamespace(objective_value=_sco_lo_scores[arm], arm=arm, kept=kept, dhw_shortfall_k=0.0)
++    return SimpleNamespace(objective_value=_sco_lo_scores[arm], dhw_breach_cost=0.0, arm=arm, kept=kept, dhw_shortfall_k=0.0)
+ 
+ 
+ _sco_lo_scores = {"off": 4.0, "both": 3.0, "operand": 1.0, "unpriced": 2.0}
+->>>>>>> 72445a43ec (Merge pull request #4275 from tvofi/dependabot/pip/tests/pip-6da0410b40)
+ 
+ 
+ _sco_lo = getattr(_sco_om, "_lowest_arm", None)
+@@ -6194,7 +6190,6 @@ R.check(
+     f"{_smb_bound_out}",
+ )
+ 
+-<<<<<<< ff596c5388 (Merge the #4254 budget repair handoff 5df62481 into the PR head 3ea80467)
+ R.section("R11-D0-COMBI-DHW-BREACH-PRICE: the score candidates rank on prices the walk's hot-water shortfall")
+ 
+ from datetime import timezone as _bp_tz  # noqa: E402
+@@ -6557,7 +6552,8 @@ R.check(
+     and _bp_h1[0][4] == "hold" and len(_bp_h0) == 1 and _bp_h0[0][4] == "fixed",
+     f"priced {_bp_h1} unpriced {_bp_h0}",
+ )
+-=======
++
++
+ # ===========================================================================
+ R.section("The all-off arm prices its hot water at its own walk (R11-NIGHTLY-COLD-RANK P2, #4183)")
+ # design/r11-nightly-cold-rank 5c457b70: on a coil the all-off arm (D0-s3-02) ships only its own
+@@ -6898,6 +6894,5 @@ R.check("the hot-water gate withdraws only an all-off arm over 0.05 K beside a d
+         "and the shortfall reads the planned steps alone",
+         _cr_gate == [True, False, True, False, False] and _cr_short == [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0],
+         f"gate {_cr_gate}; shortfall {_cr_short}")
+->>>>>>> 72445a43ec (Merge pull request #4275 from tvofi/dependabot/pip/tests/pip-6da0410b40)
+ 
+ sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
