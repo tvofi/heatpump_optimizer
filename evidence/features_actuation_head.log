@@ -212,7 +212,21 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   ruling B: after a kept reload the first plan retakes the pump on the plan's mode, writing no Heating + DHW; null control (D16-s1-04): a stale plan in its place gets the baseline row (Heating + DHW)
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-  ok   ruling B: across a Home Assistant restart the persisted deferral keeps the plan's mode for a plan-mode setup; null control: restarted under duty observe the setup hands the row back (Heating + DHW, 50)
+  ok   #3529 (ssss): a Home Assistant restart unloads nothing, so its next start writes no row and the select reads the plan's mode, the row and the space set-point still armed in the record; null control: a reload's unload leaves only the row armed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   #3529 (dddd): a Home Assistant restart unloads nothing, so its next start writes no row and the select reads the plan's mode, the row and the space set-point still armed in the record; null control: a reload's unload leaves only the row armed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   ruling B: an unload whose window is still open when Home Assistant stops: the persisted deferral keeps the plan's mode for the next start's plan-mode setup; null control: set up under duty observe it hands the row back (Heating + DHW, 50)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -231,36 +245,71 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=present & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=present & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=present & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=reload: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=restart: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
+  ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=unload-stop: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
   ok   D12 cell CONF_HEAT_PUMP_MODE_ENTITY=absent & CONF_DHW_TEMP_ENTITY=absent & CONF_HEAT_PUMP_DUTY_ENTITY=absent & restart=loss: no row written, the row as the plan left it; null control: unloaded alone, handed back at the expiry
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-  ok   ruling B: restarted under duty observe, the setup hands the night registers back to 21:00-05:00 from the persisted record; null control: the same hand-back after an in-process reload
+  ok   ruling B: started under duty observe after a stop inside the window, the setup hands the night registers back to 21:00-05:00 from the persisted record; null control: the same hand-back after an in-process reload
 Removed with pump_arbiter_row still armed: what it wrote keeps the optimizer's value
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-  ok   ruling B: a removal after a restart, with no runtime to write through, writes no row and leaves the row as the plan left it; null control: a second reload's unload arms a fresh 300 s window
+  ok   ruling B: a removal after a stop inside the window, with no runtime to write through, writes no row and leaves the row as the plan left it; null control: a second reload's unload arms a fresh 300 s window
   ok   ruling B: the grace window is five minutes, a third of a plan step: a reload's setup skips the cold solve and lands well inside it
   ok   off_restore's grace on a release of its own: the unload calls nothing; the expiry hands it the unload's config and a LetGo carrying the runtime the unload let go of; a setup it keeps leaves it armed; null control: a setup it refuses hands it the entry itself with the setup's config
   ok   ruling B: no off-restore record is left naming a deferral once each scenario's setup, expiry or removal has run, the two unloads no setup followed apart (the key is written only while one is pending)
 
-ALL 171 FEATURE CHECKS (ACTUATION SEAM) PASSED
+-- R11-SEAM-MODE-LABEL-SPLICE: a repair names the pump's mode in the user's language
+  ok   census preconditions: the cooling repairs name two modes, the unreadable one every mode and the fallback, and sv and de are among the shipped languages
+Pump duty: the pump's mode reads Cooling while asked for heat; leaving it alone
+Pump duty: the pump's mode reads Cooling and hot water while asked for heat; leaving it alone
+  ok   pump_mode_cooling: raised for every mode it can name
+  ok   pump_mode_cooling: every shipped language but en renders each mode's notice in its own words: no English mode name, no missing text, no unfilled placeholder (en included)
+  ok   pump_mode_cooling: each language's notice differs between any two modes
+  ok   pump_mode_cooling: en names each mode by its label, quoted, in one shared sentence
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+  ok   pump_mode_cooling_kept: raised for every mode it can name
+  ok   pump_mode_cooling_kept: every shipped language but en renders each mode's notice in its own words: no English mode name, no missing text, no unfilled placeholder (en included)
+  ok   pump_mode_cooling_kept: each language's notice differs between any two modes
+  ok   pump_mode_cooling_kept: en names each mode by its label, quoted, in one shared sentence
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Cooling) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Heating) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Hot water only) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Cooling and hot water) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Heating and hot water) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Unknown) has stopped acting and the plan is back to assuming full capability
+The heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (unknown) has stopped acting and the plan is back to assuming full capability
+  ok   pump_mode_unreadable: raised for every mode it can name
+  ok   pump_mode_unreadable: every shipped language but en renders each mode's notice in its own words: no English mode name, no missing text, no unfilled placeholder (en included)
+  ok   pump_mode_unreadable: each language's notice differs between any two modes
+  ok   pump_mode_unreadable: en names each mode by its label, quoted, in one shared sentence
+
+ALL 194 FEATURE CHECKS (ACTUATION SEAM) PASSED
+rc=0

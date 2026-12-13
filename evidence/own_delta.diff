@@ -1,0 +1,275 @@
+diff --git a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
+index fab82b4c0d..c1ceaa7eaf 100644
+--- a/custom_components/heatpump_optimizer/off_restore.py
++++ b/custom_components/heatpump_optimizer/off_restore.py
+@@ -52,8 +52,8 @@ the same entry inside the window (:func:`async_setup`) for which ``keeps``
+ answers True cancels it and leaves the key armed, so a reload never writes the
+ pump's baseline between two plans; a setup ``keeps`` refuses, the window's
+ expiry and :func:`async_expire` (a removal) hand it back. A disable is final at
+-the unload itself. A Home Assistant stop defers too: its timer dies with the
+-process, and the next start's setup decides.
++the unload itself. An unload still deferred when Home Assistant stops loses its
++timer with the process; the persisted deferral leaves the next start's setup to decide.
+ 
+ **Restore.** One write per armed consumer, bypassing the consumer's own write
+ policy (its latch, its rate guard), and counted. A failure is latched and
+@@ -452,7 +452,7 @@ async def _end_grace(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -
+ async def async_expire(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
+     """The grace window's end, or a removal: hand the deferred keys back now, through the let-go runtime.
+ 
+-    With no runtime in this process (a removal after a restart) nothing can be
++    With no runtime in this process (a removal after a stop inside the window) nothing can be
+     written; :func:`async_forget` names what stays armed.
+     """
+     keys, grace = await _end_grace(hass, entry)
+@@ -464,7 +464,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
+     """``async_setup_entry``, its runtime set: end a deferral, keeping each key its ``keeps`` answers True for.
+ 
+     The rest are handed back now through the new runtime, as the unload would
+-    have; the deferral read from the store covers a Home Assistant restart.
++    have; the deferral read from the store covers a Home Assistant stop inside the window.
+     """
+     keys, _grace = await _end_grace(hass, entry)
+     back = {k: True for k in keys if k not in _KEEPS or not _KEEPS[k](entry)}
+diff --git a/docs/configuration.md b/docs/configuration.md
+index c9224183e1..f46591e328 100644
+--- a/docs/configuration.md
++++ b/docs/configuration.md
+@@ -948,8 +948,8 @@ writes, at every 15-minute plan step:
+   optimizer's first write; one that read nothing then is still written, and is
+   left as the optimizer set it. An unload waits five minutes before it writes
+   the mode and the hot-water set-point back: when the integration is set up
+-  again within them (a reload), or at the next start after Home Assistant
+-  stops, in any mode but Off and with pump duty on control, both stay as the last plan set them until
++  again within them (a reload, or the next start when Home Assistant stops
++  inside them), in any mode but Off and with pump duty on control, both stay as the last plan set them until
+   the first new plan takes over, so a reload does not switch the pump to
+   heating both circuits for the minutes before that plan. Removing or disabling
+   the integration writes them back at once, and so does a setup in observe or
+diff --git a/tests/features_actuation.py b/tests/features_actuation.py
+index c19c03da8d..1210ed4876 100644
+--- a/tests/features_actuation.py
++++ b/tests/features_actuation.py
+@@ -2622,7 +2622,7 @@ R.section("R11-OUTSIDE-RESTART-BASELINE-WRITE: a reload keeps the plan's mode un
+ # (tests/harness.py's manager halves) over the arbiter plant of tests/plants.py,
+ # every call applied to the state machine as the device would.
+ import heatpump_optimizer as _rb_integ  # noqa: E402
+-from harness import ha_setup_entry as _rb_setup, ha_unload_entry as _rb_unload  # noqa: E402
++from harness import ha_setup_entry as _rb_setup, ha_stop as _rb_stop, ha_unload_entry as _rb_unload  # noqa: E402
+ from homeassistant.helpers import storage as _rb_storage  # noqa: E402
+ from plants import (  # noqa: E402
+     _R11AR_IDS, _R11AR_T0, _r11ar_config, _r11ar_coord, _r11ar_drive, _r11ar_hass, _r11ar_plan, _r11ar_settle,
+@@ -2700,8 +2700,10 @@ async def _rb_pass(c, duties, after):
+ async def _rb_scn(duties="ssssssss", kind="reload", duty_after=None, after=None, **axes):
+     """(row before, row writes from the unload through ``kind``, row after, armed keys, timers left, entry id).
+ 
+-    ``kind`` is the restart. ``reload``: unload, then setup. ``restart``: unload, then a new process,
+-    a new entry object and hass over the same store. ``expire``: unload, then the grace timer fires.
++    ``kind`` is the restart. ``reload``: unload, then setup. ``restart``: Home Assistant stops, which
++    unloads nothing (tests/harness.py's ``ha_stop``), then a new process: a new hass and entry object and
++    a setup over the same store. ``unload-stop``: an unload, then that stop inside its grace window, then
++    the new process. ``expire``: unload, then the grace timer fires.
+     ``remove`` and ``disable`` as named. ``loss``: the pump unavailable for one pass, no unload.
+     ``none``: no unload, the null control. ``duty_after`` is the duty mode the setup takes, and
+     ``after`` a cycle of the set-up coordinator (:func:`_rb_pass`).
+@@ -2710,18 +2712,20 @@ async def _rb_scn(duties="ssssssss", kind="reload", duty_after=None, after=None,
+     if kind == "disable":
+         entry.disabled_by = "user"
+     calls = []
+-    if kind not in ("none", "loss"):
++    if kind not in ("none", "loss", "restart"):
+         await _rb_unload(_rb_integ, hass, entry)
+         calls += _r11ar_settle(hass)
+-    if kind in ("reload", "restart"):
++    if kind in ("reload", "restart", "unload-stop"):
+         if duty_after is not None:
+             entry.data["pump_duty_mode"] = duty_after
+-        if kind == "restart":
++        if kind != "reload":  # the entry manager holds the entry; its stop runs no unload
++            hass.config_entries.entries.append(entry)
++            _rb_stop(hass)
+             old, hass = hass, _r11ar_hass()
+             for st in ("sensor.dhw", "sensor.duty", "sensor.prices", _RB_FLAG, *_RB_ROW, *_RB_NIGHT):
+                 hass.states.set(st, old.states.get(st))
+             entry = FakeEntry(data=dict(entry.data), entry_id=entry.entry_id)
+-        if kind == "restart" and after == "remove":  # removed before any setup in the new process
++        if kind != "reload" and after == "remove":  # removed before any setup in the new process
+             await _rb_integ.async_remove_entry(hass, entry)
+             after = None
+         else:
+@@ -2859,11 +2863,34 @@ R.check(
+     f"{_rb_take!r} / {_rb_stale!r}",
+ )
+ 
+-# A Home Assistant restart: the timer dies with the process; the persisted deferral is the next setup's.
+-_rb_rs, _rb_rs_obs = _rb_run("dddddddd", kind="restart"), _rb_run("dddddddd", kind="restart", duty_after="observe")
++# A Home Assistant restart runs no unload: upstream's stop is ConfigEntry.async_shutdown (tests/ha_contract.py).
++# So there is no hand-back to defer, and the next start writes no row, at the merge base as at this head. The
++# keys the plan's pass armed stay armed. The null control is the reload, whose unload hands the rest back.
++def _rb_armed_disk(r):
++    """The armed keys of the scenario's persisted off-restore record, as the next process reads them."""
++    import json
++    raw = "{}" if isinstance(r, BaseException) else _rb_storage._DISK.get(f"heatpump_optimizer_{r[5]}_off_restore", "{}")
++    return sorted(json.loads(raw).get("armed", {}))
++
++
++for _rb_d in ("ssssssss", "dddddddd"):
++    _rb_tr, _rb_tl = _rb_run(_rb_d, kind="restart"), _rb_run(_rb_d)
++    R.check(
++        f"#3529 ({_rb_d[:4]}): a Home Assistant restart unloads nothing, so its next start writes no row and the "
++        "select reads the plan's mode, the row and the space set-point still armed in the record; null control: a reload's unload leaves only the row armed",
++        not isinstance(_rb_tr, BaseException) and not isinstance(_rb_tl, BaseException)
++        and _rb_tr[1] == [] and _rb_tr[2] == _rb_tr[0] and _rb_tr[4] == []
++        and {"pump_arbiter_row", "pump_arbiter_space"} <= set(_rb_armed_disk(_rb_tr)) and _rb_tl[3] == ["pump_arbiter_row"],
++        f"restart {_rb_tr!r} / reload {_rb_tl!r}",
++    )
++
++# The restart the persisted deferral serves: an unload whose window is still open when Home Assistant stops.
++# Its timer dies with the process; the deferral read from the store is the next start's setup's to end.
++_rb_rs, _rb_rs_obs = _rb_run("dddddddd", kind="unload-stop"), _rb_run("dddddddd", kind="unload-stop", duty_after="observe")
+ R.check(
+-    "ruling B: across a Home Assistant restart the persisted deferral keeps the plan's mode for a plan-mode "
+-    f"setup; null control: restarted under duty observe the setup hands the row back ({_RB_HD}, 50)",
++    "ruling B: an unload whose window is still open when Home Assistant stops: the persisted deferral keeps the "
++    f"plan's mode for the next start's plan-mode setup; null control: set up under duty observe it hands the row "
++    f"back ({_RB_HD}, 50)",
+     not isinstance(_rb_rs, BaseException) and not isinstance(_rb_rs_obs, BaseException)
+     and _rb_rs[1] == [] and _rb_rs[2] == _rb_rs[0] and _rb_rs[2][0] != _RB_HD
+     and _rb_rs_obs[2] == (_RB_HD, "50"),
+@@ -2880,7 +2907,7 @@ for _rb_sel in (True, False):
+         for _rb_de in (True, False):
+             _rb_ax = {"select": _rb_sel, "dhw": _rb_dhw, "duty_entity": _rb_de}
+             _rb_ctl = _rb_run("dddddddd", kind="expire", **_rb_ax)
+-            for _rb_kind in ("reload", "restart", "loss"):
++            for _rb_kind in ("reload", "restart", "unload-stop", "loss"):
+                 _rb_c = _rb_run("dddddddd", kind=_rb_kind, **_rb_ax)
+                 _rb_ok = (not isinstance(_rb_c, BaseException) and not isinstance(_rb_ctl, BaseException)
+                           and ("select.pump_mode", _RB_HD) not in _rb_c[1] and _rb_c[2] == _rb_c[0]
+@@ -2894,22 +2921,23 @@ for (_rb_sel, _rb_dhw, _rb_de, _rb_kind), (_rb_ok, _rb_c, _rb_ctl) in _rb_cells.
+         "the row as the plan left it; null control: unloaded alone, handed back at the expiry",
+         _rb_ok, f"{_rb_c!r} / control {_rb_ctl!r}",
+     )
+-# The setup's hand-back reads the arbiter's persisted record first: after a restart into observe the night
++# The setup's hand-back reads the arbiter's persisted record first: after an unload-stop into observe the night
+ # registers go back to what they read before the first write (D16-s3-01's night_before, pump_arbiter._load).
+-_rb_nt, _rb_nt_null = (_rb_run("dddddddd", kind=k, night=True, duty_after="observe") for k in ("restart", "reload"))
++_rb_nt, _rb_nt_null = (_rb_run("dddddddd", kind=k, night=True, duty_after="observe") for k in ("unload-stop", "reload"))
+ R.check(
+-    "ruling B: restarted under duty observe, the setup hands the night registers back to 21:00-05:00 from the "
++    "ruling B: started under duty observe after a stop inside the window, the setup hands the night registers "
++    "back to 21:00-05:00 from the "
+     "persisted record; null control: the same hand-back after an in-process reload",
+     not isinstance(_rb_nt, BaseException) and not isinstance(_rb_nt_null, BaseException)
+     and _rb_nt[6] == _RB_NIGHT == _rb_nt_null[6] and _rb_nt[2] == (_RB_HD, "50"),
+     f"{_rb_nt!r} / {_rb_nt_null!r}",
+ )
+ 
+-# A removal with no runtime in the process (after a restart, before any setup) writes nothing and keeps the
+-# row named for async_forget's warning; a second reload's unload arms its own window.
+-_rb_rmr, _rb_twice = _rb_run("dddddddd", kind="restart", after="remove"), _rb_run("dddddddd", after="unload")
++# A removal with no runtime in the process (after a stop inside the window, before any setup) writes nothing and
++# keeps the row named for async_forget's warning; a second reload's unload arms its own window.
++_rb_rmr, _rb_twice = _rb_run("dddddddd", kind="unload-stop", after="remove"), _rb_run("dddddddd", after="unload")
+ R.check(
+-    "ruling B: a removal after a restart, with no runtime to write through, writes no row and leaves the row "
++    "ruling B: a removal after a stop inside the window, with no runtime to write through, writes no row and leaves the row "
+     f"as the plan left it; null control: a second reload's unload arms a fresh {_rb_or.UNLOAD_GRACE_S:.0f} s window",
+     not isinstance(_rb_rmr, BaseException) and not isinstance(_rb_twice, BaseException)
+     and _rb_rmr[1] == [] and _rb_rmr[2] == _rb_rmr[0] and _rb_twice[1] == [] and _rb_twice[4] == [_rb_or.UNLOAD_GRACE_S],
+diff --git a/tests/ha_contract.py b/tests/ha_contract.py
+index 2911817bec..47d1cd2b5d 100644
+--- a/tests/ha_contract.py
++++ b/tests/ha_contract.py
+@@ -1479,6 +1479,28 @@ def _disabled_by_keyword():
+     assert param.default is None and param.kind is inspect.Parameter.KEYWORD_ONLY
+ 
+ 
++@contract(
++    "homeassistant.config_entries.ConfigEntry",
++    "a Home Assistant stop only cancels the entry's setup retry: no unload, runtime_data kept",
++    cite="config_entries.py -- ConfigEntries._async_shutdown (EVENT_HOMEASSISTANT_STOP) calls "
++    "`entry.async_shutdown()`, whose body is `self.async_cancel_retry_setup()`",
++)
++def _stop_does_not_unload():
++    from homeassistant.config_entries import ConfigEntry
++
++    calls = []
++
++    class Probe:  # any other attribute the stop read would raise AttributeError
++        runtime_data = "kept"
++
++        def async_cancel_retry_setup(self):
++            calls.append("cancel")
++
++    probe = Probe()
++    ConfigEntry.async_shutdown(probe)
++    assert calls == ["cancel"] and probe.runtime_data == "kept"
++
++
+ @contract(
+     "homeassistant.config_entries.ConfigFlow",
+     "an advanced marker is dropped unless the flow shows advanced options",
+diff --git a/tests/harness.py b/tests/harness.py
+index 233c1a84a3..3409007b11 100644
+--- a/tests/harness.py
++++ b/tests/harness.py
+@@ -28,7 +28,7 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ sys.path.insert(0, os.path.join(_ROOT, "tests"))
+ sys.path.insert(0, os.path.join(_ROOT, "custom_components"))
+ 
+-from homeassistant.config_entries import ConfigEntryState
++from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+ from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+ 
+ UTC = timezone.utc
+@@ -577,6 +577,10 @@ class FakeEntry:
+         # Reauth flows the entry was asked to start (D10-s1-03).
+         self.reauth_starts = 0
+ 
++    # Home Assistant's stop calls these, the stub's (upstream's) bodies: no unload.
++    async_shutdown = ConfigEntry.async_shutdown
++    async_cancel_retry_setup = ConfigEntry.async_cancel_retry_setup
++
+     def add_update_listener(self, listener):
+         return lambda: None
+ 
+@@ -691,6 +695,18 @@ async def ha_unload_entry(integration, hass, entry) -> bool:
+     return ok
+ 
+ 
++def ha_stop(hass) -> None:
++    """Stop Home Assistant the way its entry manager sees it (2026.12.0).
++
++    ``ConfigEntries._async_shutdown``, listening on ``EVENT_HOMEASSISTANT_STOP``,
++    calls each entry's ``async_shutdown``, which only cancels a setup retry:
++    ``async_unload_entry`` never runs, and the process ends with each entry's
++    stores as they were. ``tests/ha_contract.py`` pins the upstream half.
++    """
++    for entry in hass.config_entries.entries:
++        entry.async_shutdown()
++
++
+ def minutes_ago(minutes: float, now: datetime | None = None) -> datetime:
+     return (now or datetime.now(UTC)) - timedelta(minutes=minutes)
+ 
+diff --git a/tests/hastub/homeassistant/config_entries.py b/tests/hastub/homeassistant/config_entries.py
+index f78aba21af..c524c17244 100644
+--- a/tests/hastub/homeassistant/config_entries.py
++++ b/tests/hastub/homeassistant/config_entries.py
+@@ -100,6 +100,16 @@ class ConfigEntry(Generic[_DataT]):
+         self.disabled_by = disabled_by
+         self.state = ConfigEntryState.NOT_LOADED
+ 
++    def async_shutdown(self) -> None:
++        """Home Assistant is stopping (``ConfigEntries._async_shutdown``): upstream's body, a retry cancelled.
++
++        No unload runs: ``runtime_data``, the state and what the integration stored stay as they were.
++        """
++        self.async_cancel_retry_setup()
++
++    def async_cancel_retry_setup(self) -> None:
++        """The stub schedules no setup retry, so there is none to cancel."""
++
+     @property
+     def supports_reconfigure(self) -> bool:
+         """Whether this entry's handler carries a reconfigure step.
