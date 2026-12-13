@@ -21,14 +21,13 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-TRAIN-THROUGHPUT-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D0-SOLVER-BASINS-P2 (stage in-progress, branch `fix/r11-d0-solver-basins-p2-optc-r2`): `git fetch origin fix/r11-d0-solver-basins-p2-optc-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-TWOZONE-NO-LOWER-LEARNER (stage in-progress, branch `fix/r11-d12-twozone-no-lower-learner`): `git fetch origin fix/r11-d12-twozone-no-lower-learner && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-OUTSIDE-HYBRID-SOURCE-P3 (stage in-progress, branch `fix/r11-outside-hybrid-source-p3a`): `git fetch origin fix/r11-outside-hybrid-source-p3a && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-SETTINGS-FIND (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D0-COMBI-DHW-BREACH-PRICE (stage in-progress, branch `fix/r11-d0-combi-dhw-breach-price`): `git fetch origin fix/r11-d0-combi-dhw-breach-price && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-DHW-EVIDENCE-P2 (stage in-progress, branch `fix/r11-outside-dhw-evidence-p2`): `git fetch origin fix/r11-outside-dhw-evidence-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-RESTART-BASELINE-WRITE (stage in-progress, branch `fix/r11-outside-restart-baseline-write`): `git fetch origin fix/r11-outside-restart-baseline-write && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-HOTFIX-CODEQL-REDOS-74 (stage in-progress, branch `fix/r11-hotfix-codeql-redos-74`): `git fetch origin fix/r11-hotfix-codeql-redos-74 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-D0-COMBI-DHW-BREACH-PRICE, R11-D0-SOLVER-BASINS-P2, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-D12-clamped-caps, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-HOTFIX-CODEQL-REDOS-74, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-DHW-EVIDENCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-RESTART-BASELINE-WRITE, R11-OUTSIDE-SETTINGS-FIND, R11-OWNER-SCENARIO-SAVINGS, R11-TRAIN-THROUGHPUT-P2
+Ready next (after-edges satisfied; nothing open constrains them): R11-D0-COMBI-DHW-BREACH-PRICE, R11-D0-SOLVER-BASINS-P2, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-D12-clamped-caps, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-HOTFIX-CODEQL-REDOS-74, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-DHW-EVIDENCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-RESTART-BASELINE-WRITE, R11-OUTSIDE-SETTINGS-FIND, R11-OWNER-SCENARIO-SAVINGS, R11-TRAIN-THROUGHPUT-P2
 
 ## Resume steps
 
