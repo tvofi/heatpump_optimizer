@@ -31,6 +31,17 @@ The option text (`strings.json`, `translations/en.json`, `de.json`, `sv.json`, `
 
 ## Head
 
+`563c941a414e4cb1d1661442d44416a645100da1` merges origin/main `8938c1bc22` (VERSION 10.4.3, the stamp that emptied the claim list) into the previous head `00ee011b5b4fd8215da293cdc90757f51bdfd879`, which GitHub read `DIRTY` (`date -u` 2026-12-13T04:48Z). No production or test-script line changed; `tests/closures.json` and `tests/structure_budgets.json` merged by their drivers, everything else automatically. One hand-resolved hunk (the delta reviewer reads exactly this):
+
+- `tests/golden/claimed_drift.txt`: the claimnotes driver refused (`CONFLICTING CLAIMS` on `config_flow`: this branch carried main's earlier R11-D12-curve-learner-surface line beside its own, and main's 10.4.3 stamp removed it). Resolved to main's file byte-for-byte (`claims-for: 10.4.3`, equal to VERSION) plus this branch's one `config_flow` claim line, reason text unchanged; the curve-learner line is main's released diff and is not claimed here. `golden.py --record --only config_flow` at the merged tree left `config_flow.json` byte-identical to the auto-merged file, and `git diff origin/main -- tests/golden/config_flow.json` is exactly the two removed leaves `peak_guard_enabled` and `peak_guard_margin_kw` (18 lines, no `curve_learning` line).
+
+Proof at `563c941a41`: `GATE_SCOPE=auto ./tests/run.sh` printed `MODE: SCOPED -- 31 script(s) run, 10 scoped out.`; the run reached the session's 30-minute background bound inside `tests/entities.py`, with 16 scripts reported (15 ok, `tests/golden.py` FAILED in exact mode: the host-float case recorded under `## Red checks`), so the 17 scope.run scripts it had not reported were run one by one with `PYTHONPATH=tests/hastub`, each rc 0 (`block_duty`, `boost_duration`, `config_flow_steps`, `cycle_lane`, `debug_collect`, `deployment_shape`, `doc_claims`, `entities`, `finite_boundary`, `guard_pins`, `harness_headers`, `manual_plan`, `solar_alignment`, `typing_ruler`, `wood_advisor`, `md_tables.mjs`; `structure.py` below). `GOLDEN_MODE=drift GOLDEN_REF=origin/main PYTHONPATH=tests/hastub python3 tests/golden.py` and `PYTHONPATH=tests/hastub python3 tests/env_drift.py --all`: each `NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main`, `NO STALE FIXTURE: 56 committed fixture(s)`, rc 0. `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`, no row re-recorded. `python3 tests/closure.py no-copies`: `no test file defines a symbol production also defines`. `python3 tests/mutation_table.py --pin-killed --base origin/main`: `PIN KILLED -- 0 new unpinned site(s) against 8938c1bc22`, `PIN KILLED: nothing to pin`.
+
+Vacuous probe (round note) at `563c941a41`: rule A 0, B 0, C 1: the coordinator line revert moved by main's merge, re-run at its new line (`vacuous_probe.py --spec-out`, then `tools/audit/seat/mutant_run.py --spec <spec> --cmd <check>`, copy-tree):
+- `coordinator.py:3940 LINE_REVERT` (`GuardState(lever=has_lever(self._ctx._config))` -> `GuardState()`): `KILLED` by `env PYTHONPATH=tests/hastub python3 tests/features_actuation.py`, null `SURVIVED NULL`. The two `config_flow.py:1930`/`1931` reverts did not move and stand as recorded below.
+
+`00ee011b5b4fd8215da293cdc90757f51bdfd879` merges the authored code head `255dfee77d68c2b297d3e25d3d251e27f92bc780` and then merges origin/main `cd983524fb` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
+
 `255dfee77d68c2b297d3e25d3d251e27f92bc780` merges origin/main `cd983524fb` (VERSION 10.4.2) into the previous head `d9bc1600f91a96485531deca14c1d196a123240c`, which GitHub read `DIRTY` on two files (`date -u` 2026-12-12T21:09Z). No production or test-script line changed; everything else merged automatically (`tests/closures.json` and `tests/structure_budgets.json` by their drivers; `tests/golden/config_flow.json` auto-merged, both sides' removed leaves). Hand-resolved hunks (the delta reviewer reads exactly these):
 
 - `docs/setup.md`, the generated supported-installs block: main added the `Learned heat-curve correction` row with footnote [3], renumbering the rest; this branch added the `Live peak guard` row and its footnote. Resolved by taking main's block and re-running its generator (`python3 tools/audit/enumerate.py d12-installs --markdown`), spliced verbatim between the markers: main's footnotes [1]-[7] unchanged, this branch's row and footnote as [8], text unchanged.
@@ -277,6 +288,7 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
 
 
 
