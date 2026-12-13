@@ -9072,7 +9072,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         p_max = float(ctx._thermal_params.max_electrical_power)
         if p_max <= 0.1:
             return None
-        floor = max(CAPACITY_FLOOR_FRACTION * p_max, min(run_floor_kw or 0.0, p_max))
+        floor = max(CAPACITY_FLOOR_FRACTION * p_max, run_floor_kw or 0.0)  # np.clip reads a floor over p_max as p_max
         caps = np.full(len(outdoor_temps), p_max, dtype=float)
         model = model or self._thermal_model
         for i, outdoor in enumerate(outdoor_temps):

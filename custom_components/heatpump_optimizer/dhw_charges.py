@@ -104,7 +104,7 @@ def run_levels(
     and the 0.1 kW planning floor still wins below it.
     """
     lowest = max(0.15, p_min * 0.6)
-    off = runs.off_under_floor(off_steps, caps, min(p_min, p_max) if clamped else lowest)
+    off = runs.off_under_floor(off_steps, caps, p_min if clamped else lowest)
     run = max(0.1, p_max * 0.8)
     usable = np.asarray([] if caps is None else caps, dtype=float)
     if off is not None:
