@@ -1,0 +1,9 @@
+  FAIL precedence: the climate's reading overrules the select; without it a select that reads back decides, one that does not is no evidence  [TypeError: dhw_evidence() takes 3 positional arguments but 4 were given]
+  FAIL precedence: the actual-duty role's reading overrules the climate and the select: dhw True; space, defrost and idle False, whatever the others read  [TypeError: dhw_evidence() takes 3 positional arguments but 4 were given]
+  FAIL row 12 duty hot_water: delivered with the hot-water minutes under a readback, an assumed_state and a climate-off select, also with a climate idle, no mode select or no DHW set-point  [predicate false]
+  FAIL row 13 duty heating: a readback select showing DHW no longer closes delivered (#4243): space-instead with no hot-water minutes, under each select, over a climate heating and with no DHW set-point  [predicate false]
+  FAIL row 13 a flat tank at both ends under duty heating is space-instead, a tank rise still delivered  [predicate false]
+  FAIL row 14 duty idle (no_request) or defrost on a run: not hot water, space-instead, under each select  [predicate false]
+  FAIL row 15 null control: the sensor fresh at 29 min is read, stale past its 30 min age is not  [predicate false]
+  FAIL rows 12-13 on space and idle steps: duty heating delivers a space step on an assumed DHW echo, duty hot_water makes it dhw-instead on a Heating select; an idle step that ran on duty heating is space-instead  [predicate false]
+8 of 282 BLOCK DUTY CHECKS FAILED

@@ -1,0 +1,16 @@
+RESULT planned=both select=Heating_+_DHW assumed=False duty=None actual=space verdict=delivered dhw_min=0
+RESULT planned=both select=DHW_(Hot_Water) assumed=False duty=None actual=dhw verdict=delivered dhw_min=15
+RESULT planned=both select=Heating_+_DHW assumed=True duty=None actual=None verdict=unknown dhw_min=0
+RESULT planned=both select=DHW_(Hot_Water) assumed=True duty=None actual=None verdict=unknown dhw_min=0
+RESULT planned=both select=Heating_+_DHW assumed=False duty=hot_water actual=dhw verdict=delivered dhw_min=15
+RESULT planned=both select=DHW_(Hot_Water) assumed=False duty=hot_water actual=dhw verdict=delivered dhw_min=15
+RESULT planned=both select=Heating_+_DHW assumed=True duty=hot_water actual=dhw verdict=delivered dhw_min=15
+RESULT planned=both select=DHW_(Hot_Water) assumed=True duty=hot_water actual=dhw verdict=delivered dhw_min=15
+RESULT planned=both select=Heating_+_DHW assumed=False duty=heating actual=space verdict=delivered dhw_min=0
+RESULT planned=both select=DHW_(Hot_Water) assumed=False duty=heating actual=space verdict=delivered dhw_min=0
+RESULT planned=both select=Heating_+_DHW assumed=True duty=heating actual=space verdict=delivered dhw_min=0
+RESULT planned=both select=DHW_(Hot_Water) assumed=True duty=heating actual=space verdict=delivered dhw_min=0
+RESULT planned=both select=Heating_+_DHW assumed=False duty=defrost actual=space verdict=delivered dhw_min=0
+RESULT planned=both select=DHW_(Hot_Water) assumed=False duty=defrost actual=space verdict=delivered dhw_min=0
+RESULT planned=both select=Heating_+_DHW assumed=True duty=defrost actual=space verdict=delivered dhw_min=0
+RESULT planned=both select=DHW_(Hot_Water) assumed=True duty=defrost actual=space verdict=delivered dhw_min=0

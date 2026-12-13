@@ -1,0 +1,4 @@
+head []: VERDICT mode_alone_decides=yes control_flat=no-rise
+head [--duty heating]: VERDICT mode_alone_decides=no control_flat=space-instead
+head [--duty hot_water --assumed]: VERDICT mode_alone_decides=yes control_flat=no-rise
+head [--assumed]: VERDICT mode_alone_decides=no control_flat=no-rise
