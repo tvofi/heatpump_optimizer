@@ -1,7 +1,0 @@
-NULL|2135|shipped = shipped|shipped = shipped
-off-never-ranked|2135|else _better_objective(shipped, off)|else shipped
-avail-not-kept|5162|self._space_avail = scope[3]|pass
-initial-tank-kept|2153|planned = planned[1:] if|planned = planned if
-gate-ge-to-gt|2165|_OFF_DHW_SHORTFALL_K >= descended|_OFF_DHW_SHORTFALL_K > descended
-loop-requirement-not-set|2189|opt._dhw_requirement = requirement|pass
-self-loop-all-arms|2179|if arm != _OFF or wood is None:|if wood is None:

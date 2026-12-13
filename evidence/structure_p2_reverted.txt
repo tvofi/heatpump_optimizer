@@ -1,0 +1,3 @@
+RESULT class_excess_loc=16802 count
+RESULT module_excess_loc=21559 count
+Architecture score: dS +0.0000 NULL

@@ -1,0 +1,6 @@
+  class_excess_loc = 16825 (every class's span past 300, summed; the coordinator's 620 helper lines count in its span)
+RESULT class_excess_loc=16825 count
+RESULT module_excess_loc=21533 count
+  ok   class_excess_loc 16825 <= 16825
+  ok   module_excess_loc 21533 <= 21533
+STRUCTURE RATCHET PASSED
