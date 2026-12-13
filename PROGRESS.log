@@ -5,3 +5,4 @@
 1797184313 INBOX acked through 1
 1797184675 CKPT guard pins + ratchet committed f55d4caa snapshot 8804dd40f1ab
 1797184917 HB alive
+1797185410 CKPT features_model kernel matrix running; mutation_table pin running snapshot 1ac8ff098e5d
