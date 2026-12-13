@@ -26,3 +26,4 @@
 1797148229 CKPT setup done, role pack read snapshot d4b5d7079b4c
 1797148494 CKPT budget measured; polling classify snapshot 8da4bac0e572
 1797148825 HB alive
+1797148836 CKPT re-running 7 shifted line reverts; 3 killed snapshot 542299e963a4
