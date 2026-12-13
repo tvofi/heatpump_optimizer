@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 049aff0278..0c6bb8c85b 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -5210,7 +5210,7 @@ class HeatPumpOptimizer:
+         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
+         guess = self._seed_pinned_guess(guess, bounds)
+         # A warm start is a genuinely good lead and the only start.
+-        starts = [*(h.extra_starts or ()), *([guess] if warm_start is not None else _dhw_space_starts(
++        starts = [*([guess] if warm_start is not None else _dhw_space_starts(
+             guess, init_base, reference_power, headroom, prices, p_max, dt, self.model.params.two_zone_enabled))]
+         descent = _descent_pair(self, objective, objective_batch)[0]
+         try:
