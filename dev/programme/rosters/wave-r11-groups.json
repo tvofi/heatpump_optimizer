@@ -18991,6 +18991,47 @@
     "next_step": "fixer (opus, cloud) published from origin/main",
     "note": "cut 2026-12-12 by standing-dispatch-20261212c on the owner's order; overlap admitted (R11-DX0-OWNER-ACTS): owner order 2026-12-12, a separate security-control change merged only on the owner review; R11-DX0-OWNER-ACTS is not started and keeps its own scope"
    }
+  },
+  {
+   "group": "R11-OWNER-SCENARIO-SAVINGS",
+   "lane": "C",
+   "kind": "feature",
+   "class": "product",
+   "severity": "low",
+   "size": "L",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "files": [],
+   "source": "user",
+   "architect_note": "Cut on the owner's ask of 2026-12-13 (relayed by the orchestrator). Design first: designer on opus, output design/R11-OWNER-SCENARIO-SAVINGS, then design review. Named R11-OWNER-SCENARIO-SAVINGS (user-facing \"Scenario savings\") on the owner's final naming of 2026-12-13, before landing.",
+   "brief": "Owner item, design first (designer.md, decision 0014). Owner ask (tvofi, 2026-12-13): an opt-in scenario savings column (user-facing name \"Scenario savings\") of hypothetical savings for each month on the card's savings tab. Offered (off by default) during initial setup, configurable later in the options/config flow, and toggleable directly on the card's savings tab. The column is fed by one of two sources: (a) a configurable price-scenario template this group builds, with several hypothetical scenarios (for example a flat price, a scaled or offset copy of the actual day-ahead series, or a user-supplied price entity), or (b) the owner's public integration ha-nuclear-whatif (https://github.com/tvofi/ha-nuclear-whatif), which publishes hypothetical Nordic day-ahead prices. Hypothetical savings are computed by re-pricing each month's actual consumption and plan under the scenario prices, with the same savings definition the tab already uses. User documentation describes both sources, the setup/config/card toggles, and what the column does and does not mean. NEUTRALITY (owner, binding): the nuclear integration is one selectable price scenario, never an opinion; nothing in code, strings, docs, the PR or commits states or implies a view on it (CLAUDE.md 'What the repository may carry'); it is described only by what it provides. GENERALIZATION (owner 12-04): the design carries a D12 combination matrix (single/two-zone, DHW/combi/none, price feeds incl. none, missing scenario entity, partial months) and a null control: with the option off, the tab, store and diagnostics are byte-identical to today. The existing what-if code and strings (const.py, coordinator.py, R11-D4-WHATIF-REFUSED-TEXT) are an unrelated feature: do not reuse or extend them, and choose names, keys and strings that cannot be confused with them.",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-owner-scenario-savings",
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "designer (opus, cloud) -> design/R11-OWNER-SCENARIO-SAVINGS, then design review",
+    "note": "cut 2026-12-13 by standing-dispatch-20261212e on the owner's ask relayed by the orchestrator"
+   }
   }
  ]
 }
