@@ -1622,6 +1622,196 @@ R.check(
 )
 
 
+# R11-D12-METER-STANDBY-RESIDUAL: the meter's running threshold reads the
+# learned idle draw (carry 0 of R11-D12-idle-floor, body item 2606d5c3).
+from heatpump_optimizer import running_signal as _ms_rs  # noqa: E402
+from heatpump_optimizer import wear as _ms_wear  # noqa: E402
+from heatpump_optimizer.thermal_model import on_threshold_kw as _ms_on_kw  # noqa: E402
+
+
+def _ms_draw(idle_kw):
+    """A window with ``MIN_IDLE`` idle readings at ``idle_kw``, or none."""
+    d = _mr_dr.DrawRange()
+    for _ in range(_mr_dr.MIN_IDLE if idle_kw is not None else 0):
+        d.observe_idle(idle_kw)
+    return d
+
+
+def _ms_params(min_kw):
+    return SimpleNamespace(min_electrical_power=min_kw, max_electrical_power=6.0)
+
+
+#: (configured minimum, learned idle) -> (threshold kW, running class of
+#: 0.15, 0.40, 0.45 kW and of a draw at the minimum or 0.5 kW where unset).
+_MS_MATRIX = {
+    (0.5, None): (0.25, [False, True, True, True]),
+    (0.5, 0.1): (0.25, [False, True, True, True]),
+    (0.5, 0.4): (0.5, [False, False, False, True]),
+    (0.5, 0.6): (0.5, [False, False, False, True]),
+    (0.8, None): (0.4, [False, True, True, True]),
+    (0.8, 0.1): (0.4, [False, True, True, True]),
+    (0.8, 0.4): (0.5, [False, False, False, True]),
+    (0.8, 0.8): (0.8, [False, False, False, True]),
+    (1.5, None): (0.75, [False, False, False, True]),
+    (1.5, 0.1): (0.75, [False, False, False, True]),
+    (1.5, 0.4): (0.75, [False, False, False, True]),
+    (0.0, None): (0.1, [True, True, True, True]),
+    (0.0, 0.1): (0.1, [True, True, True, True]),
+    (0.0, 0.4): (0.1, [True, True, True, True]),
+    (0.0, 2.0): (0.1, [True, True, True, True]),
+}
+_ms_seen = {}
+for (_ms_min, _ms_idle) in _MS_MATRIX:
+    _ms_thr = _mr_dr.meter_on_kw(_ms_draw(_ms_idle), _ms_params(_ms_min))
+    _ms_seen[(_ms_min, _ms_idle)] = (round(_ms_thr, 6), [
+        _ms_wear.compressor_running(None, kw, _ms_thr, False) for kw in (0.15, 0.4, 0.45, _ms_min or 0.5)])
+R.check(
+    "the meter's running threshold over configured minimum {0.5, 0.8, 1.5 kW, unset} x learned "
+    "idle {absent, 0.1 kW, 0.4 kW, at or over the minimum}: a 0.40 kW standby learned as idle is no "
+    "run on a 0.5 or 0.8 kW minimum (threshold IDLE_MARGIN x idle = 0.5 kW), an idle learned at or "
+    "over the minimum is capped there, so a draw at the minimum still runs (the claim's scope: a set "
+    "minimum); with no minimum nothing caps the raise, so none is taken (verdict/4226 9dfb3559); null: with no idle learned, one under the threshold's margin, or no "
+    "minimum, the threshold is on_threshold_kw bit for bit, and a 1.5 kW minimum reads as before",
+    _ms_seen == _MS_MATRIX
+    and all(_mr_dr.meter_on_kw(_ms_draw(i), _ms_params(m)) == _ms_on_kw(_ms_params(m))
+            for (m, i) in _MS_MATRIX if i is None or m in (0.0, 1.5) or (m, i) in ((0.5, 0.1), (0.8, 0.1)))
+    and _mr_dr.meter_on_kw(None, _ms_params(0.8)) == _ms_on_kw(_ms_params(0.8)),
+    f"{_ms_seen}",
+)
+
+
+def _ms_folded(min_kw, kw, plan_idle):
+    """(learned idle, threshold, ``kw`` counted a run) after ``MIN_IDLE`` folds of
+    ``kw`` with the plan asking nothing: held at the gate on a flow set-point, or
+    marked ``plan_idle`` (every other surface)."""
+    d, p = _mr_dr.DrawRange(), _ms_params(min_kw)
+    span = _mr_dr.Span(0.0, 300.0, plan_idle=True) if plan_idle else None
+    for _ in range(_mr_dr.MIN_IDLE):
+        _mr_dr.fold(d, kw, (0.0, 0.0), p, frozen=False, distorted=False, defrost=False,
+                    command=None if plan_idle else _SW_GATE, span=span)
+    thr = _mr_dr.meter_on_kw(d, p)
+    return d.idle_kw(), round(thr, 6), _ms_wear.compressor_running(None, kw, thr, False)
+
+
+#: (minimum: none 0.0 / 0.8 / the default 1.0, metered kW: a pump running on its own
+#: 2.0 / a standby 0.4, plan_idle surface) -> what ``_ms_folded`` returns.
+_MS_FOLD = {
+    (0.0, 2.0, False): (2.0, 0.1, True),
+    (0.0, 0.4, False): (0.4, 0.1, True),
+    (0.0, 2.0, True): (None, 0.1, True),
+    (0.0, 0.4, True): (None, 0.1, True),
+    (0.8, 2.0, False): (2.0, 0.8, True),
+    (0.8, 0.4, False): (0.4, 0.5, False),
+    (0.8, 2.0, True): (None, 0.4, True),
+    (0.8, 0.4, True): (0.4, 0.5, False),
+    (1.0, 2.0, False): (2.0, 1.0, True),
+    (1.0, 0.4, False): (0.4, 0.5, False),
+    (1.0, 2.0, True): (None, 0.5, True),
+    (1.0, 0.4, True): (0.4, 0.5, False),
+}
+_ms_fold_seen = {row: _ms_folded(*row) for row in _MS_FOLD}
+R.check(
+    "census of the learned threshold through fold over minimum {none, 0.8 kW, default 1.0 kW} x "
+    "surface {flow set-point held at the gate, plan_idle} x meter {pump running on its own at "
+    "2.0 kW, 0.4 kW standby}: a pump running on its own is counted on every row, at no minimum too, "
+    "where the gate learner takes its draw as idle (verdict/4226 9dfb3559); a 0.4 kW standby is no "
+    "run wherever a minimum bounds the raise; null: at no minimum the threshold is on_threshold_kw",
+    _ms_fold_seen == _MS_FOLD
+    and all(t == _ms_on_kw(_ms_params(m)) for (m, _k, _s), (_i, t, _r) in _ms_fold_seen.items() if m == 0.0),
+    f"{_ms_fold_seen}",
+)
+
+# D12 scope of the standby claim (verdict/4226 9dfb3559, narrowed): the cells are
+# `enumerate.py d12-cells --pairs`'s `pair pump_duty_mode=* & space_setpoint_unit=*`
+# lines, built from the same const tuples the enumerator's population reads. The
+# claim holds at a SET minimum under every gate state; minimum unset is out of
+# scope, and its arm below is the null control measuring what the code does there.
+from heatpump_optimizer.thermal_model import flow_setpoint_driven as _ms_driven  # noqa: E402
+
+_MS_CELLS = [(d, u) for d in _pi_c.PUMP_DUTY_MODES for u in _pi_c.SPACE_SETPOINT_UNITS]
+
+
+def _ms_cell(duty, unit, min_kw, asked, kw):
+    """(gate surface, learned idle, threshold, ``kw`` counted a run) after ``MIN_IDLE``
+    folds of ``kw`` on the enumerated cell: on a flow set-point surface held at the gate
+    or written above it (``asked``), elsewhere the plan asking nothing or space."""
+    gate = _ms_driven({"pump_duty_mode": duty, "space_setpoint_unit": unit})
+    d, p = _mr_dr.DrawRange(), _ms_params(min_kw)
+    for _ in range(_mr_dr.MIN_IDLE):
+        _mr_dr.fold(d, kw, (1.0, 0.0) if asked else (0.0, 0.0), p, frozen=False, distorted=False, defrost=False,
+                    command=(_SW_MID if asked else _SW_GATE) if gate else None,
+                    span=None if gate else _mr_dr.Span(0.0, 300.0, plan_idle=True))
+    thr = _mr_dr.meter_on_kw(d, p)
+    return gate, d.idle_kw(), round(thr, 6), _ms_wear.compressor_running(None, kw, thr, False)
+
+
+_ms_cells = {(c, m, a, kw): _ms_cell(*c, m, a, kw) for c in _MS_CELLS for m in (0.8, 1.0, 0.0)
+             for a in (False, True) for kw in (0.4, 2.0)}
+_ms_set = {k: v for k, v in _ms_cells.items() if k[1] > 0.0}
+_ms_unset = {k: v for k, v in _ms_cells.items() if k[1] == 0.0}
+R.check(
+    "the standby claim's D12 scope, over enumerate.py's 9 pump_duty_mode x space_setpoint_unit pair "
+    "cells x gate state {held or plan idle, written above the gate or plan asking}: at a set minimum "
+    "(0.8, 1.0 kW) a 2.0 kW draw counts on every cell, the threshold never passes the minimum, and a "
+    "0.4 kW standby learned as idle is no run on every cell whose surface learns it",
+    len(_MS_CELLS) == 9 and {g for g, *_ in _ms_cells.values()} == {True, False}
+    and all(r and t <= k[1] for k, (_g, _i, t, r) in _ms_set.items() if k[3] == 2.0)
+    and all(not r for k, (_g, i, _t, r) in _ms_set.items() if k[3] == 0.4 and i == 0.4)
+    and sum(1 for k, (_g, i, _t, _r) in _ms_set.items() if k[3] == 0.4 and i == 0.4) == 9 * 2,
+    f"{_ms_set}",
+)
+R.check(
+    "null control, minimum unset (out of the claim's scope, carried): on every enumerated cell and "
+    "gate state the threshold is on_threshold_kw (0.1 kW), so a pump running on its own at 2.0 kW "
+    "while the gate is held counts though its draw is learned as idle, and a 0.4 kW standby also counts",
+    all(t == _ms_on_kw(_ms_params(0.0)) and r for (_g, _i, t, r) in _ms_unset.values())
+    and all(i == 2.0 for (c, _m, a, kw), (g, i, _t, _r) in _ms_unset.items() if g and not a and kw == 2.0)
+    and any(g for (g, *_r) in _ms_unset.values()),
+    f"{_ms_unset}",
+)
+
+def _ms_signal(extra, idle_kw, reading_kw="0.4"):
+    """The start counter's running class of one meter reading, read through the
+    coordinator's own ``running_signal.source`` wiring, with ``idle_kw`` learned
+    into the coordinator's window."""
+    hass = FakeHass({"sensor.p": FakeState(reading_kw, unit="kW"), "sensor.hz": FakeState("0")})
+    coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_power_entity": "sensor.p",
+                                        "heat_pump_min_power": 0.8, **extra}))
+    for _ in range(_mr_dr.MIN_IDLE if idle_kw is not None else 0):
+        coord._accuracy.draw.observe_idle(idle_kw)
+    reader = _ms_rs.signal_for(coord).reader
+    return None if reader is None else _ms_wear.compressor_running(*reader())
+
+
+R.check(
+    "the coordinator's start-counter signal on a meter install (0.8 kW minimum) reads the learned "
+    "idle: a 0.40 kW standby is no run once 0.40 kW is learned, and a 0.8 kW draw still is; null: "
+    "with no idle learned it reads running, as before; a frequency sensor's class (0 Hz, stopped) "
+    "ignores the idle, and an install with neither source has no reader",
+    _ms_signal({}, 0.4) is False and _ms_signal({}, 0.4, "0.8") is True
+    and _ms_signal({}, None) is True
+    and _ms_signal({"compressor_freq_sensor": "sensor.hz"}, 0.4) is False
+    and _ms_signal({"compressor_freq_sensor": "sensor.hz"}, None) is False
+    and _ms_signal({"heat_pump_power_entity": None}, 0.4) is None,
+    f"{_ms_signal({}, 0.4)} {_ms_signal({}, None)} {_ms_signal({'heat_pump_power_entity': None}, 0.4)}",
+)
+
+
+def _ms_ran(idle_kw, min_kw=0.8):
+    inp = SimpleNamespace(draw=_ms_draw(idle_kw), thermal=SimpleNamespace(params=_ms_params(min_kw)))
+    return _mr_pa.ran_kw(inp)
+
+
+R.check(
+    "the pump-duty arbiter's ledger threshold is the same one: ran_kw is 0.5 kW over a learned "
+    "0.40 kW idle on a 0.8 kW minimum, so a 0.40 kW standby books no run; null: no idle learned "
+    "keeps on_threshold_kw (0.4 kW), and a 1.5 kW minimum keeps 0.75 kW",
+    _ms_ran(0.4) == 0.5 and _ms_ran(None) == 0.4 and _ms_ran(0.4, 1.5) == 0.75
+    and _ms_ran(None, 1.5) == _ms_on_kw(_ms_params(1.5)),
+    f"{_ms_ran(0.4)} {_ms_ran(None)} {_ms_ran(0.4, 1.5)}",
+)
+
+
 def _sw_level_pass(minute, level, written, drawn=2.0, duty="space", origin="sweep"):
     return _mr_dc_replace(_mr_pass(minute, written=written, drawn=drawn, level=level, duty=duty, origin=origin),
                           band_low_kw=1.0, band_high_kw=4.0)
@@ -2419,6 +2609,114 @@ R.check(
     and ("select", "select_option", "Heating + DHW") in _mp_warm_below,
     f"at {_mp_warm_at} / below {_mp_warm_below}",
 )
+
+
+
+R.section("R11-SEAM-MODE-LABEL-SPLICE: a repair names the pump's mode in the user's language")
+# ``ModeCapability.label`` is English, written for the log. A repair that
+# passes it as a placeholder splices that English into every translated
+# sentence (#3798's class). The census drives each repair that names a mode,
+# for every mode it can name. Each goes through its production path: the
+# supply gate, the cycle's cooling pass, the coordinator's expiry check. It
+# renders the raised key with its placeholders in every shipped catalogue.
+# Its preconditions are asserted: each site raised its issue for each mode,
+# and the mode sets are read from ``pump_mode.MODES``, not listed here.
+import json as _ml_json  # noqa: E402
+import re as _ml_re  # noqa: E402
+from dataclasses import replace as _ml_replace  # noqa: E402
+from pathlib import Path as _MlPath  # noqa: E402
+
+from heatpump_optimizer.coordinator import pump_signals as _ml_ps  # noqa: E402
+
+_ML_PKG = _MlPath(_ca_sh.__file__).parent
+_ML_CATS = {lang: _ml_json.loads((_ML_PKG / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
+            for lang in ("en", *TRANSLATED_LANGS)}
+_ML_COOLING = [m for m in _ca_pm.MODES.values() if m.cooling]
+_ML_EVERY = [*_ca_pm.MODES.values(), _ca_pm.FULL_CAPABILITY, None]  # None: no mode reported yet
+
+
+def _ml_raised(hass, issue_id):
+    """The (translation key, placeholders) ``issue_id`` was raised with, or None."""
+    got = [i[2] for i in getattr(hass, "issues", []) if i[1] == issue_id]
+    return (got[-1].get("translation_key"), dict(got[-1].get("translation_placeholders") or {})) if got else None
+
+
+async def _ml_cooling(mode):
+    """The supply gate asked for heat with the mode reading ``mode`` and no return option."""
+    hass, coord = _ca_coord(mode.options[0], option=False)
+    await _ca_cycle(coord)
+    return _ml_raised(hass, _ca_sh.ISSUE_COOLING)
+
+
+async def _ml_kept(mode):
+    """The cycle's cooling pass, the select still reading ``mode`` ECHO_GRACE_S after a return."""
+    hass, coord = _ca_coord(mode.options[0], ack=False)
+    held = _ca_pa.state_for(coord)
+    coord._pump_signals = SimpleNamespace(**{**vars(coord._pump_signals), "mode": mode})
+    for minute in (0, _ca_pa.ECHO_GRACE_S / 60):
+        _ca_dt.freeze(_CA_T0 + timedelta(minutes=minute))
+        try:
+            await _ca_sh.cycle_pass(coord.entry, held, coord.arbiter_inputs(), coord._pump_signals)
+        finally:
+            _ca_dt.freeze(None)
+    return _ml_raised(hass, _ca_sh.ISSUE_RETURN)
+
+
+async def _ml_unreadable(mode):
+    """The coordinator's expiry check, the last mode the entity reported being ``mode``."""
+    hass, coord = _ca_coord("Heating")
+    coord._pump_mode_last_good = mode
+    coord._pump_signals = _ml_replace(coord._pump_signals, mode_source=_ml_ps.MODE_SOURCE_EXPIRED)
+    coord._check_pump_mode_expired()
+    return _ml_raised(hass, "pump_mode_unreadable")
+
+
+def _ml_render(text, placeholders):
+    """``text`` with each placeholder filled, as the frontend fills it; an unfilled one stays."""
+    return _ml_re.sub(r"\{(\w+)\}", lambda m: str(placeholders.get(m.group(1), m.group(0))), text)
+
+
+def _ml_census(site, modes):
+    """Per mode: (its label, {lang: rendered title + description}), or the reason the site raised nothing."""
+    out = {}
+    for mode in modes:
+        label = (mode or _ca_pm.FULL_CAPABILITY).label
+        row = label if mode is not None else f"{label} (none reported)"
+        got = _ca_run(site(mode))
+        if not isinstance(got, tuple):
+            out[row] = f"raised nothing: {got!r}"
+            continue
+        key, placeholders = got
+        out[row] = label, {
+            lang: _ml_render(" ".join(cat.get("issues", {}).get(key or "", {}).get(f, "<no key>")
+                                      for f in ("title", "description")), placeholders)
+            for lang, cat in _ML_CATS.items()}
+    return out
+
+
+_ML_SITES = (("pump_mode_cooling", _ml_cooling, _ML_COOLING), ("pump_mode_cooling_kept", _ml_kept, _ML_COOLING),
+             ("pump_mode_unreadable", _ml_unreadable, _ML_EVERY))
+R.check("census preconditions: the cooling repairs name two modes, the unreadable one every mode and the fallback, "
+        "and sv and de are among the shipped languages",
+        len(_ML_COOLING) == 2 and len(_ML_EVERY) == len(_ca_pm.MODES) + 2 and {"sv", "de"} <= set(TRANSLATED_LANGS),
+        f"{[m.label for m in _ML_COOLING]} {TRANSLATED_LANGS}")
+for _ml_name, _ml_site, _ml_modes in _ML_SITES:
+    _ml_got = _ml_census(_ml_site, _ml_modes)
+    _ml_silent = {k: v for k, v in _ml_got.items() if not isinstance(v, tuple)}
+    R.check(f"{_ml_name}: raised for every mode it can name", not _ml_silent, f"{_ml_silent}")
+    _ml_rendered = {k: v for k, v in _ml_got.items() if isinstance(v, tuple)}
+    _ml_spliced = sorted((lang, label) for label, texts in _ml_rendered.values() for lang, text in texts.items()
+                         if (lang != "en" and _ml_re.search(rf"\b{_ml_re.escape(label)}\b", text))
+                         or "<no key>" in text or _ml_re.search(r"\{\w+\}", text))
+    R.check(f"{_ml_name}: every shipped language but en renders each mode's notice in its own words: "
+            "no English mode name, no missing text, no unfilled placeholder (en included)", not _ml_spliced and bool(_ml_rendered), f"{_ml_spliced}")
+    _ml_same = sorted(lang for lang in TRANSLATED_LANGS
+                      if len({texts[lang] for _l, texts in _ml_rendered.values()}) != len({_l for _l, _t in _ml_rendered.values()}))
+    R.check(f"{_ml_name}: each language's notice differs between any two modes", not _ml_same, f"{_ml_same}")
+    _ml_en = {texts["en"].replace(f'"{label}"', '"<mode>"') for label, texts in _ml_rendered.values()}
+    R.check(f"{_ml_name}: en names each mode by its label, quoted, in one shared sentence",
+            len(_ml_en) == 1 and all(f'"{label}"' in texts["en"] for label, texts in _ml_rendered.values()),
+            f"{sorted(_ml_en)[:2]}")
 
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

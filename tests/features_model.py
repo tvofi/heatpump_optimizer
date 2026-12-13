@@ -38,6 +38,7 @@ import numpy as np
 from harness import FakeEntry, FakeHass, FakeState, Results
 
 from heatpump_optimizer import const as _tr_const
+from heatpump_optimizer import battery as _tr_bat
 from heatpump_optimizer import config_flow as _tr_cf
 from heatpump_optimizer import cop_law as _cm_law
 from heatpump_optimizer import entry_config as _tr_ec
@@ -494,7 +495,8 @@ def _nl_coord(opening, now, *, indoor=False, two_zone=False, **config):
     """A coordinator one interval (0.5 h to _NL_T1) after a baseline at which the list
     read ``opening``; it reads ``now`` at _NL_T1. The house is the whole mean, as
     ``house_level`` writes it, else 20.9 (the indoor reading, or a stand-in)."""
-    cfg = {"outdoor_temp_entity": "sensor.outdoor", "curve_learning_enabled": True, **(_NL_TWO_ZONE if two_zone else {}), **config}
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", "curve_learning_enabled": True,
+           "ecl110_displace_set_topic": "ecl/set", **(_NL_TWO_ZONE if two_zone else {}), **config}
     if indoor:
         cfg["indoor_temp_entity"] = "sensor.indoor"
     if now:
@@ -1368,6 +1370,60 @@ def _tr_fixed_ambients():
     return counts
 
 
+def _tr_literal_ambient_sites(tree):
+    """Line of every tank loss coefficient (``*_heat_loss_coefficient``, ``ua_kw_per_c``) paired with a
+    literal ambient in ``tree``: in one call beside an ``*ambient*`` keyword holding a number, or in
+    one product with a difference whose subtrahend is a number. The attribute readers above cannot
+    see a room written as ``20.0``."""
+    def is_loss(node):
+        return isinstance(node, ast.Attribute) and (node.attr.endswith("heat_loss_coefficient")
+                                                    or node.attr == "ua_kw_per_c")
+
+    def is_num(node):
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+            node = node.operand
+        return isinstance(node, ast.Constant) and type(node.value) in (int, float)
+
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            if any(is_loss(v) for v in list(node.args) + [k.value for k in node.keywords]) and any(
+                    k.arg and "ambient" in k.arg and is_num(k.value) for k in node.keywords):
+                found.append(node.lineno)
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+            if any(is_loss(a) and isinstance(b, ast.BinOp) and isinstance(b.op, ast.Sub) and is_num(b.right)
+                   for a, b in ((node.left, node.right), (node.right, node.left))):
+                found.append(node.lineno)
+    return sorted(found)
+
+
+# The predicate's own domain: each pairing shape it must catch, and each it must not.
+_TR_LIT_CORPUS = {
+    "S(loss_kw_per_c=p.buffer_tank_heat_loss_coefficient, ambient_temperature=20.0)": True,
+    "S(s.ua_kw_per_c, ambient=20)": True,
+    "S(\n  loss=p.wood_tank_heat_loss_coefficient,\n  room_ambient_c=-5.5)": True,
+    "q = p.buffer_tank_heat_loss_coefficient * (t - 20.0)": True,
+    "q = (t - 20) * store.ua_kw_per_c": True,
+    "S(loss_kw_per_c=p.buffer_tank_heat_loss_coefficient, ambient_temperature=p.buffer_room_temp)": False,
+    "S(loss_kw_per_c=0.0, ambient_temperature=20.0)": False,
+    "S(loss_kw_per_c=p.wood_tank_heat_loss_coefficient, ambient_temperature=True)": False,
+    "q = p.buffer_tank_heat_loss_coefficient * (t - p.tank_room_temp)": False,
+    "q = p.buffer_tank_heat_loss_coefficient * (20.0 - t)": False,
+}
+_tr_lit_wrong = {src: want for src, want in _TR_LIT_CORPUS.items()
+                 if bool(_tr_literal_ambient_sites(ast.parse(src))) != want}
+R.check("the literal-room rule catches every pairing shape in its corpus and nothing else", not _tr_lit_wrong,
+        f"{_tr_lit_wrong}")
+
+
+def _tr_literal_ambients():
+    """``[(module, line)]`` of every literal-room pairing in the production package."""
+    return [(path.stem, line) for path in sorted(_TR_PKG.glob("*.py"))
+            for line in _tr_literal_ambient_sites(ast.parse(path.read_text()))]
+
+
+R.check("no tank loss coefficient is paired with a literal room: every one reads its tank's room",
+        not _tr_literal_ambients(), f"{_tr_literal_ambients()}")
 R.check("the fixed ambient name survives only as the default's definition, its delta and its alias",
         _tr_fixed_ambients() == {("const", "DHW_COOLING_REFERENCE_AMBIENT_TEMP"): 3},
         f"{_tr_fixed_ambients()}")
@@ -1571,6 +1627,15 @@ def _tr_sweep(room):
     return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
 
 
+def _tr_battery(room, plant="two zones, valve, wood tank", **fields):
+    """The thermal-battery view's ``{tank: standing loss kW}``, its discharge rate and parameters; tanks at 50/55/70 °C."""
+    params = _tr_params(room, **{**_TR_PLANTS[plant], "dhw_enabled": True, **fields})
+    view = _tr_bat.build(params, _tr_state(params.wood_tank_configured), comfort_min=20.0, comfort_max=22.0,
+                         dhw_min=40.0, dhw_max=60.0, cop=3.0, slab_max=27.0)
+    losses = {c.name: c.standing_loss_kw for c in view.components if c.loss_kw_per_c and "floor" not in c.name}
+    return losses, view.discharge_rate_kw, params
+
+
 def _tr_buffer_learn(room):
     coord = _tr_coord(room, f"trb{room}")
     rates = []
@@ -1640,6 +1705,7 @@ _TR_DRIVERS = {
     ("coordinator", "HeatPumpOptimizerCoordinator._dhw_setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r), "less"),
+    ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
 }
 # No hot-water tank: the sweep reads no room (it answers nothing). Stored or
 # seeded learner state reads none either: a rate learned before the option was
@@ -1786,6 +1852,7 @@ _TR_FOLLOWS = {
     ("optimizer", "HeatPumpOptimizer._buffer_charge_ceiling.net"),
     ("sysid", "_held_state"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"),
+    ("battery", "build"),
 }
 for _tr_r in (_TR_PROBE8, _TR_PROBE20):
     _tr_p[_tr_r] = _tr_params(_tr_r)
@@ -1828,6 +1895,35 @@ _tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f
               ({}, _TR_PLANTS["two zones, valve, combi"])]
 R.check("the separate hot-water store keeps the 20 °C number under an 8 °C probe; the combi store, the buffer, takes it",
         _tr_stores == [20.0, 8.0], f"{_tr_stores}")
+
+# The thermal-battery view publishes each tank's standing loss, which feeds its
+# discharge rate, autonomy and round-trip efficiency. Each tank loses to the air
+# the model gives it, never to a fixed 20 °C. The buffer (a combi store is the
+# buffer) reads ``buffer_room_temp``. The separate hot-water tank reads its
+# store's room, and the wood tank ``tank_room_temp``.
+_tr_bv = {r: _tr_battery(r) for r in (None, 20.0, 8.0, _TR_PROBE20, _TR_PROBE8, ("probe", -10.0))}
+_tr_bv_room = {k: {"buffer_tank": p.buffer_room_temp, "dhw_tank": p.dhw_store.ambient_c,
+                   "wood_tank": p.tank_room_temp} for k, (_l, _t, p) in _tr_bv.items()}
+_tr_bv_want = {k: {"buffer_tank": p.buffer_tank_heat_loss_coefficient * (50.0 - _tr_bv_room[k]["buffer_tank"]),
+                   "dhw_tank": p.dhw_store.ua_kw_per_c * (55.0 - _tr_bv_room[k]["dhw_tank"]),
+                   "wood_tank": p.wood_tank_heat_loss_coefficient * (70.0 - _tr_bv_room[k]["wood_tank"])}
+               for k, (_l, _t, p) in _tr_bv.items()}
+R.check("the battery view's buffer, hot-water and wood tanks each lose to the room the model gives that tank",
+        all(_tr_bv[k][0] == _tr_bv_want[k] for k in _tr_bv)
+        and [_tr_bv_room[k]["buffer_tank"] for k in (8.0, _TR_PROBE8, ("probe", -10.0))] == [8.0, 8.0, -10.0]
+        and [_tr_bv_room[_TR_PROBE8][t] for t in ("dhw_tank", "wood_tank")] == [20.0, 20.0],
+        f"{ {k: v[0] for k, v in _tr_bv.items()} }")
+_tr_bv_unset = _tr_battery(None)[0]
+_tr_bv_moved = {k: sorted(t for t in _tr_bv_unset if _tr_bv[k][0][t] > _tr_bv_unset[t]) for k in (8.0, _TR_PROBE8)}
+R.check("an 8 °C number raises every tank's loss; an 8 °C probe the buffer's alone; at 20 °C either is no change, bit for bit",
+        _tr_bv_moved == {8.0: ["buffer_tank", "dhw_tank", "wood_tank"], _TR_PROBE8: ["buffer_tank"]}
+        and _tr_bv[20.0][:2] == _tr_bv[_TR_PROBE20][:2] == _tr_bv[None][:2],
+        f"{_tr_bv_moved}")
+_tr_bv_combi = {r: _tr_battery(r, "two zones, valve, combi")[0] for r in (None, _TR_PROBE20, _TR_PROBE8)}
+R.check("combi: the one store, the buffer, follows the probe; no separate hot-water tank is counted beside it",
+        _tr_bv_combi[_TR_PROBE8]["buffer_tank"] > _tr_bv_combi[None]["buffer_tank"]
+        and _tr_bv_combi[_TR_PROBE20] == _tr_bv_combi[None] and "dhw_tank" not in _tr_bv_combi[None],
+        f"{_tr_bv_combi}")
 
 
 
@@ -1911,7 +2007,10 @@ def _tr_mx(buffer, probe, number, secondary, dhw, season):
     walks = (model.simulate_trajectory(st, np.zeros(_TR_W), _tr_weather, step_hours=hours),
              model.simulate_trajectory_batch(st, np.zeros((1, _TR_W)), _tr_weather, step_hours=hours),
              model.simulate_trajectory_with_dhw(st, np.zeros(_TR_W), np.zeros(_TR_W), _tr_weather,
-                                                step_hours=hours, dhw_draw_rates=np.zeros(_TR_W)))
+                                                step_hours=hours, dhw_draw_rates=np.zeros(_TR_W)),
+             {c.name: (c.ambient_temperature, c.standing_loss_kw) for c in _tr_bat.build(
+                 model.params, st, comfort_min=20.0, comfort_max=22.0, dhw_min=40.0, dhw_max=60.0,
+                 cop=3.0, slab_max=27.0).components if c.name.endswith("_tank")})
     return model.params, walks
 
 
@@ -1933,6 +2032,11 @@ for (_b, _pr, _n, _sc, _d, _se), (_tr_mp, _tr_mw) in _tr_mx.items():
         _tr_why.append(f"combi active {_tr_cs}")
     if _tr_mp.dhw_store.ambient_c != (_tr_room if _tr_cs else _tr_number):
         _tr_why.append(f"store {_tr_mp.dhw_store.ambient_c}")
+    # The battery view's tanks: the buffer (the combi store) in the probe's air, the rest in the number's.
+    _tr_vw = {"buffer_tank": _tr_room, "dhw_tank": _tr_number, "wood_tank": _tr_number}
+    if any(amb != _tr_vw[t] for t, (amb, _loss) in _tr_mw[3].items()) or (
+            "buffer_tank" in _tr_mw[3]) != _tr_mp.buffer_is_store:
+        _tr_why.append(f"battery view rooms {_tr_mw[3]}")
     if _pr != "live":
         if not _tr_same(_tr_mw, _tr_twin):
             _tr_why.append("an unusable or absent probe moved the plan")
@@ -1942,6 +2046,11 @@ for (_b, _pr, _n, _sc, _d, _se), (_tr_mp, _tr_mw) in _tr_mx.items():
         _tr_hw = (_tr_mw[2][4][-1] - _tr_twin[2][4][-1]) * _tr_way
         if _b == "present" and not (_tr_buf > 1e-6 and _tr_bat > 1e-6):
             _tr_why.append(f"buffer moved {_tr_buf}, batch {_tr_bat}")
+        _tr_vloss = {t: v[1] - _tr_twin[3][t][1] for t, v in _tr_mw[3].items()}
+        if _b == "present" and not -_tr_way * _tr_vloss["buffer_tank"] > 1e-6:
+            _tr_why.append(f"the battery view's buffer loss moved {_tr_vloss}")
+        if any(v != 0.0 for t, v in _tr_vloss.items() if t != "buffer_tank"):
+            _tr_why.append(f"a battery view tank beside the buffer moved {_tr_vloss}")
         if _b == "absent" and not _tr_same(_tr_mw[:2], _tr_twin[:2]):
             _tr_why.append("an unmodelled buffer moved")
         if _tr_cs and not _tr_hw > 1e-6:
@@ -1950,9 +2059,65 @@ for (_b, _pr, _n, _sc, _d, _se), (_tr_mp, _tr_mw) in _tr_mx.items():
             _tr_why.append(f"a {_d} hot-water store moved {_tr_hw}")
     if _tr_why:
         _tr_mxbad[(_b, _pr, _n, _sc, _d, _se)] = _tr_why
-R.check(f"every one of the {len(_TR_MX_ROWS)} D12 rows: the probe moves the buffer and a combi store its air's way, "
+R.check(f"every one of the {len(_TR_MX_ROWS)} D12 rows: the probe moves the buffer and a combi store its air's way, battery view included, "
         "the rest never; no probe or an unusable one is the number, bit for bit",
         len(_TR_MX_ROWS) == 2 * 3 * 2 * 2 * 3 * 2 and not _tr_mxbad, f"{_tr_mxbad}")
+
+# R11-D12-curve-learner-surface (D12 survey pass 3, P3-G6): the curve bias reaches the
+# plant only through heat_curve.publish's sinks, so with none stored the learner
+# collects no evidence, a stored bias is not loaded, and the option row is not offered.
+# The matrix crosses four axes, every cell driven. Surface: none, ECL110 set, ECL110
+# legacy, number offset, input_number offset, persistent. Learning: on, off. Room list:
+# absent, mapped. Stored bias: 0 (no evidence) or BIAS_MIN (on the clamp). The state
+# topic alone is a read, no sink, so it is a second "none" row.
+from harness import FakeState as _ClsState  # noqa: E402
+from heatpump_optimizer.curve_learning import BIAS_MIN as _CLS_BIAS_MIN  # noqa: E402
+
+_CLS_SURFACES = {
+    "none": {},
+    "state_topic_only": {"ecl110_state_topic": "ecl/state"},
+    "ecl110_set": {"ecl110_displace_set_topic": "ecl/set"},
+    "ecl110_legacy": {"ecl110_command_topic": "ecl/cmd"},
+    "number_offset": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "offset"},
+    "input_number_offset": {"heat_curve_displace_entity": "input_number.curve", "heat_curve_target_kind": "offset"},
+    "persistent": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "persistent"},
+}
+_CLS_SINKLESS = ("none", "state_topic_only")
+_CLS_ROOMS = {
+    "absent": ({}, {}),
+    "mapped": ({"room_temperature_entities": ["climate.r1"]},
+               {"climate.r1": _ClsState("heat", attributes={"current_temperature": 22.5, "temperature": 21.0})}),
+}
+
+
+def _cls_cell(surface, learning, rooms, stored):
+    extra_cfg, extra_states = _CLS_ROOMS[rooms]
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+           "curve_learning_enabled": learning, **_CLS_SURFACES[surface], **extra_cfg}
+    c = Coord(FakeHass({"sensor.indoor": _ClsState("22.5"), **extra_states}), FakeEntry(data=cfg))
+    c._learning_frozen = lambda *keys, **_kw: None
+    c._load_t4b_learners({"curve_learner": {"bias": stored}})  # the store loader's and the snapshot restore's parser
+    c._current_state.room_temperature = 22.5
+    c._track_curve_comfort(_tr_dt.now().replace(hour=12))
+    offered = any(row.key == "curve_learning_enabled"
+                  for row in _tr_cf._page_rows("learning_features", dict(c._ctx._config.raw)))
+    return {"tracked": c._curve_day != "", "bias": c._curve_learner.bias, "offered": offered}
+
+
+_cls_cells = {(s, l, r, b): _cls_cell(s, l, r, b) for s in _CLS_SURFACES for l in (True, False)
+              for r in _CLS_ROOMS for b in (0.0, _CLS_BIAS_MIN)}
+_cls_wrong = {
+    k: v for k, v in _cls_cells.items()
+    if v != {"tracked": k[1] and k[0] not in _CLS_SINKLESS,
+             "bias": 0.0 if k[0] in _CLS_SINKLESS else k[3],
+             "offered": k[0] not in _CLS_SINKLESS}
+}
+R.check(
+    "the curve learner runs, keeps a stored bias and is offered only where a displace sink exists "
+    "(R11-D12-curve-learner-surface)",
+    len(_cls_cells) == 56 and not _cls_wrong,
+    f"{len(_cls_cells)} cells; wrong {_cls_wrong}",
+)
 
 R.section("the diagnosis's finite, no-op and threshold guards (R11-MUTPIN-diagnosis)")
 
