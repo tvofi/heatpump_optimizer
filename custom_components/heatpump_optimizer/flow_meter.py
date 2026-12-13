@@ -24,6 +24,8 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+import numpy as np
+
 from . import const, mixing_valve
 from .flow_lift import read_water_temps
 from .heat_energy import SPACE, observed_duty
@@ -312,6 +314,12 @@ def cop_evidence(
             return observed, cop_scale * commanded_kw / electrical_kw
         observed_cop = heat_kw / electrical_kw
     return observed_cop, cop_scale * observed_cop / modelled_cop
+
+
+def cop_scale_step(cop_scale: float, target_scale: float, alpha: float, max_step: float) -> float:
+    """One EWMA step of ``cop_scale`` toward ``cop_evidence``'s target at ``alpha``, clipped to ``max_step`` of the scale."""
+    step = cop_scale * max_step
+    return float(np.clip((1.0 - alpha) * cop_scale + alpha * target_scale, cop_scale - step, cop_scale + step))
 
 
 def space_reference_cop(
