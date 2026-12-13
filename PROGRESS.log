@@ -8,3 +8,4 @@
 1797151051 HB alive
 1797151655 HB alive
 1797152477 CKPT self-tests done (85 steps, 1 flaky FAIL verdict-bus, rerun clean); gate run in progress snapshot 9b19574557aa
+1797152558 DONE ciproxy-4154 c9c2ead7: VERDICT FAIL (verdict-bus selftest 1 batch failure, passes on rerun); result pushed to ciproxy/4154-c9c2ead7
