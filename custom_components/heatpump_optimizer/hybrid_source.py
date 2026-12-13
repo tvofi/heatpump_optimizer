@@ -199,7 +199,7 @@ def forecast(config: Mapping[str, Any], flags: HybridFlags, reader: Any, n_steps
             "source_cost": np.full(n_steps, cost)}, reading
 
 
-def replay(step: Callable[..., Any], model: Any, *args: Any) -> tuple[float, float]:
+def replay_kwh(step: Callable[..., Any], model: Any, *args: Any) -> tuple[float, float]:
     """The interval replay with the source (``step(model, *args)``, the coordinator's
     ``_replay_step``, ``args[4]`` the hours): its source kWh and the kWh it charged into the
     store, where the emitters drew less than it gave (D2's negative store share)."""
