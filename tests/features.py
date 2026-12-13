@@ -98834,6 +98834,32 @@ R.check(
     _dsp_g_dear[0] is _dsp_g_incumbent and _dsp_g_dear[1] is _dsp_leg_req
     and _dsp_g_dear[2] is _dsp_g_avail and _dsp_g_dear[3] == 1,
 )
+# The candidate also ranks with its tank walk's priced shortfall (``_hot_water_better``). With the planner's
+# shortfall reading zero, a candidate scoring 1.0 lower whose walk falls further under its requirement than
+# the incumbent's is refused. Null: the price zeroed, it is adopted. The fixture asserts the walks differ.
+from unittest import mock as _dsp_mock  # noqa: E402
+
+_dsp_g_walks = []
+_dsp_g_real_cost = _dsp_om.hot_water_breach_cost
+
+
+def _dsp_g_cost(*a):
+    _dsp_g_walks.append(_dsp_g_real_cost(*a))
+    return _dsp_g_walks[-1]
+
+
+with _dsp_mock.patch.object(_dsp_om, "hot_water_breach_cost", _dsp_g_cost):
+    _dsp_g_priced = _dsp_g_run(-1.0, shortfall=lambda *a: (None, np.zeros(96), None))
+with _dsp_mock.patch.object(_dsp_om, "hot_water_breach_cost", lambda *a: 0.0):
+    _dsp_g_free = _dsp_g_run(-1.0, shortfall=lambda *a: (None, np.zeros(96), None))
+R.check(
+    "a candidate scoring lower whose tank walk breaches further than the incumbent's is refused on its priced "
+    "shortfall, the incumbent's requirement and availability put back (null: unpriced, it is adopted)",
+    len(_dsp_g_walks) == 2 and _dsp_g_walks[0] > _dsp_g_walks[1] + 1.0
+    and _dsp_g_priced[0] is _dsp_g_incumbent and _dsp_g_priced[1] is _dsp_leg_req
+    and _dsp_g_priced[2] is _dsp_g_avail and _dsp_g_free[0] is not _dsp_g_incumbent,
+    f"walk costs {_dsp_g_walks}, free adopted {_dsp_g_free[0] is not _dsp_g_incumbent}",
+)
 _dsp_g_bare = _dsp_g_run(-1e9, shortfall=lambda *a: (None, np.zeros(96), None), requirement=False)
 R.check(
     "an incumbent with no requirement to hold a candidate to gets no candidate: "
