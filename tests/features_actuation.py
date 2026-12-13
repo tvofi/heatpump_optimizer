@@ -2622,7 +2622,7 @@ R.section("R11-OUTSIDE-RESTART-BASELINE-WRITE: a reload keeps the plan's mode un
 # (tests/harness.py's manager halves) over the arbiter plant of tests/plants.py,
 # every call applied to the state machine as the device would.
 import heatpump_optimizer as _rb_integ  # noqa: E402
-from harness import ha_setup_entry as _rb_setup, ha_unload_entry as _rb_unload  # noqa: E402
+from harness import ha_setup_entry as _rb_setup, ha_stop as _rb_stop, ha_unload_entry as _rb_unload  # noqa: E402
 from homeassistant.helpers import storage as _rb_storage  # noqa: E402
 from plants import (  # noqa: E402
     _R11AR_IDS, _R11AR_T0, _r11ar_config, _r11ar_coord, _r11ar_drive, _r11ar_hass, _r11ar_plan, _r11ar_settle,
@@ -2700,8 +2700,10 @@ async def _rb_pass(c, duties, after):
 async def _rb_scn(duties="ssssssss", kind="reload", duty_after=None, after=None, **axes):
     """(row before, row writes from the unload through ``kind``, row after, armed keys, timers left, entry id).
 
-    ``kind`` is the restart. ``reload``: unload, then setup. ``restart``: unload, then a new process,
-    a new entry object and hass over the same store. ``expire``: unload, then the grace timer fires.
+    ``kind`` is the restart. ``reload``: unload, then setup. ``restart``: Home Assistant stops, which
+    unloads nothing (tests/harness.py's ``ha_stop``), then a new process: a new hass and entry object and
+    a setup over the same store. ``unload-stop``: an unload, then that stop inside its grace window, then
+    the new process. ``expire``: unload, then the grace timer fires.
     ``remove`` and ``disable`` as named. ``loss``: the pump unavailable for one pass, no unload.
     ``none``: no unload, the null control. ``duty_after`` is the duty mode the setup takes, and
     ``after`` a cycle of the set-up coordinator (:func:`_rb_pass`).
@@ -2710,18 +2712,20 @@ async def _rb_scn(duties="ssssssss", kind="reload", duty_after=None, after=None,
     if kind == "disable":
         entry.disabled_by = "user"
     calls = []
-    if kind not in ("none", "loss"):
+    if kind not in ("none", "loss", "restart"):
         await _rb_unload(_rb_integ, hass, entry)
         calls += _r11ar_settle(hass)
-    if kind in ("reload", "restart"):
+    if kind in ("reload", "restart", "unload-stop"):
         if duty_after is not None:
             entry.data["pump_duty_mode"] = duty_after
-        if kind == "restart":
+        if kind != "reload":  # the entry manager holds the entry; its stop runs no unload
+            hass.config_entries.entries.append(entry)
+            _rb_stop(hass)
             old, hass = hass, _r11ar_hass()
             for st in ("sensor.dhw", "sensor.duty", "sensor.prices", _RB_FLAG, *_RB_ROW, *_RB_NIGHT):
                 hass.states.set(st, old.states.get(st))
             entry = FakeEntry(data=dict(entry.data), entry_id=entry.entry_id)
-        if kind == "restart" and after == "remove":  # removed before any setup in the new process
+        if kind != "reload" and after == "remove":  # removed before any setup in the new process
             await _rb_integ.async_remove_entry(hass, entry)
             after = None
         else:
@@ -2859,11 +2863,34 @@ R.check(
     f"{_rb_take!r} / {_rb_stale!r}",
 )
 
-# A Home Assistant restart: the timer dies with the process; the persisted deferral is the next setup's.
-_rb_rs, _rb_rs_obs = _rb_run("dddddddd", kind="restart"), _rb_run("dddddddd", kind="restart", duty_after="observe")
+# A Home Assistant restart runs no unload: upstream's stop is ConfigEntry.async_shutdown (tests/ha_contract.py).
+# So there is no hand-back to defer, and the next start writes no row, at the merge base as at this head. The
+# keys the plan's pass armed stay armed. The null control is the reload, whose unload hands the rest back.
+def _rb_armed_disk(r):
+    """The armed keys of the scenario's persisted off-restore record, as the next process reads them."""
+    import json
+    raw = "{}" if isinstance(r, BaseException) else _rb_storage._DISK.get(f"heatpump_optimizer_{r[5]}_off_restore", "{}")
+    return sorted(json.loads(raw).get("armed", {}))
+
+
+for _rb_d in ("ssssssss", "dddddddd"):
+    _rb_tr, _rb_tl = _rb_run(_rb_d, kind="restart"), _rb_run(_rb_d)
+    R.check(
+        f"#3529 ({_rb_d[:4]}): a Home Assistant restart unloads nothing, so its next start writes no row and the "
+        "select reads the plan's mode, the row and the space set-point still armed in the record; null control: a reload's unload leaves only the row armed",
+        not isinstance(_rb_tr, BaseException) and not isinstance(_rb_tl, BaseException)
+        and _rb_tr[1] == [] and _rb_tr[2] == _rb_tr[0] and _rb_tr[4] == []
+        and {"pump_arbiter_row", "pump_arbiter_space"} <= set(_rb_armed_disk(_rb_tr)) and _rb_tl[3] == ["pump_arbiter_row"],
+        f"restart {_rb_tr!r} / reload {_rb_tl!r}",
+    )
+
+# The restart the persisted deferral serves: an unload whose window is still open when Home Assistant stops.
+# Its timer dies with the process; the deferral read from the store is the next start's setup's to end.
+_rb_rs, _rb_rs_obs = _rb_run("dddddddd", kind="unload-stop"), _rb_run("dddddddd", kind="unload-stop", duty_after="observe")
 R.check(
-    "ruling B: across a Home Assistant restart the persisted deferral keeps the plan's mode for a plan-mode "
-    f"setup; null control: restarted under duty observe the setup hands the row back ({_RB_HD}, 50)",
+    "ruling B: an unload whose window is still open when Home Assistant stops: the persisted deferral keeps the "
+    f"plan's mode for the next start's plan-mode setup; null control: set up under duty observe it hands the row "
+    f"back ({_RB_HD}, 50)",
     not isinstance(_rb_rs, BaseException) and not isinstance(_rb_rs_obs, BaseException)
     and _rb_rs[1] == [] and _rb_rs[2] == _rb_rs[0] and _rb_rs[2][0] != _RB_HD
     and _rb_rs_obs[2] == (_RB_HD, "50"),
@@ -2880,7 +2907,7 @@ for _rb_sel in (True, False):
         for _rb_de in (True, False):
             _rb_ax = {"select": _rb_sel, "dhw": _rb_dhw, "duty_entity": _rb_de}
             _rb_ctl = _rb_run("dddddddd", kind="expire", **_rb_ax)
-            for _rb_kind in ("reload", "restart", "loss"):
+            for _rb_kind in ("reload", "restart", "unload-stop", "loss"):
                 _rb_c = _rb_run("dddddddd", kind=_rb_kind, **_rb_ax)
                 _rb_ok = (not isinstance(_rb_c, BaseException) and not isinstance(_rb_ctl, BaseException)
                           and ("select.pump_mode", _RB_HD) not in _rb_c[1] and _rb_c[2] == _rb_c[0]
@@ -2894,22 +2921,23 @@ for (_rb_sel, _rb_dhw, _rb_de, _rb_kind), (_rb_ok, _rb_c, _rb_ctl) in _rb_cells.
         "the row as the plan left it; null control: unloaded alone, handed back at the expiry",
         _rb_ok, f"{_rb_c!r} / control {_rb_ctl!r}",
     )
-# The setup's hand-back reads the arbiter's persisted record first: after a restart into observe the night
+# The setup's hand-back reads the arbiter's persisted record first: after an unload-stop into observe the night
 # registers go back to what they read before the first write (D16-s3-01's night_before, pump_arbiter._load).
-_rb_nt, _rb_nt_null = (_rb_run("dddddddd", kind=k, night=True, duty_after="observe") for k in ("restart", "reload"))
+_rb_nt, _rb_nt_null = (_rb_run("dddddddd", kind=k, night=True, duty_after="observe") for k in ("unload-stop", "reload"))
 R.check(
-    "ruling B: restarted under duty observe, the setup hands the night registers back to 21:00-05:00 from the "
+    "ruling B: started under duty observe after a stop inside the window, the setup hands the night registers "
+    "back to 21:00-05:00 from the "
     "persisted record; null control: the same hand-back after an in-process reload",
     not isinstance(_rb_nt, BaseException) and not isinstance(_rb_nt_null, BaseException)
     and _rb_nt[6] == _RB_NIGHT == _rb_nt_null[6] and _rb_nt[2] == (_RB_HD, "50"),
     f"{_rb_nt!r} / {_rb_nt_null!r}",
 )
 
-# A removal with no runtime in the process (after a restart, before any setup) writes nothing and keeps the
-# row named for async_forget's warning; a second reload's unload arms its own window.
-_rb_rmr, _rb_twice = _rb_run("dddddddd", kind="restart", after="remove"), _rb_run("dddddddd", after="unload")
+# A removal with no runtime in the process (after a stop inside the window, before any setup) writes nothing and
+# keeps the row named for async_forget's warning; a second reload's unload arms its own window.
+_rb_rmr, _rb_twice = _rb_run("dddddddd", kind="unload-stop", after="remove"), _rb_run("dddddddd", after="unload")
 R.check(
-    "ruling B: a removal after a restart, with no runtime to write through, writes no row and leaves the row "
+    "ruling B: a removal after a stop inside the window, with no runtime to write through, writes no row and leaves the row "
     f"as the plan left it; null control: a second reload's unload arms a fresh {_rb_or.UNLOAD_GRACE_S:.0f} s window",
     not isinstance(_rb_rmr, BaseException) and not isinstance(_rb_twice, BaseException)
     and _rb_rmr[1] == [] and _rb_rmr[2] == _rb_rmr[0] and _rb_twice[1] == [] and _rb_twice[4] == [_rb_or.UNLOAD_GRACE_S],
@@ -2962,6 +2990,113 @@ R.check(
     "removal has run, the two unloads no setup followed apart (the key is written only while one is pending)",
     _rb_disk == [], f"{_rb_disk}",
 )
+
+
+R.section("R11-SEAM-MODE-LABEL-SPLICE: a repair names the pump's mode in the user's language")
+# ``ModeCapability.label`` is English, written for the log. A repair that
+# passes it as a placeholder splices that English into every translated
+# sentence (#3798's class). The census drives each repair that names a mode,
+# for every mode it can name. Each goes through its production path: the
+# supply gate, the cycle's cooling pass, the coordinator's expiry check. It
+# renders the raised key with its placeholders in every shipped catalogue.
+# Its preconditions are asserted: each site raised its issue for each mode,
+# and the mode sets are read from ``pump_mode.MODES``, not listed here.
+import json as _ml_json  # noqa: E402
+import re as _ml_re  # noqa: E402
+from dataclasses import replace as _ml_replace  # noqa: E402
+from pathlib import Path as _MlPath  # noqa: E402
+
+from heatpump_optimizer.coordinator import pump_signals as _ml_ps  # noqa: E402
+
+_ML_PKG = _MlPath(_ca_sh.__file__).parent
+_ML_CATS = {lang: _ml_json.loads((_ML_PKG / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
+            for lang in ("en", *TRANSLATED_LANGS)}
+_ML_COOLING = [m for m in _ca_pm.MODES.values() if m.cooling]
+_ML_EVERY = [*_ca_pm.MODES.values(), _ca_pm.FULL_CAPABILITY, None]  # None: no mode reported yet
+
+
+def _ml_raised(hass, issue_id):
+    """The (translation key, placeholders) ``issue_id`` was raised with, or None."""
+    got = [i[2] for i in getattr(hass, "issues", []) if i[1] == issue_id]
+    return (got[-1].get("translation_key"), dict(got[-1].get("translation_placeholders") or {})) if got else None
+
+
+async def _ml_cooling(mode):
+    """The supply gate asked for heat with the mode reading ``mode`` and no return option."""
+    hass, coord = _ca_coord(mode.options[0], option=False)
+    await _ca_cycle(coord)
+    return _ml_raised(hass, _ca_sh.ISSUE_COOLING)
+
+
+async def _ml_kept(mode):
+    """The cycle's cooling pass, the select still reading ``mode`` ECHO_GRACE_S after a return."""
+    hass, coord = _ca_coord(mode.options[0], ack=False)
+    held = _ca_pa.state_for(coord)
+    coord._pump_signals = SimpleNamespace(**{**vars(coord._pump_signals), "mode": mode})
+    for minute in (0, _ca_pa.ECHO_GRACE_S / 60):
+        _ca_dt.freeze(_CA_T0 + timedelta(minutes=minute))
+        try:
+            await _ca_sh.cycle_pass(coord.entry, held, coord.arbiter_inputs(), coord._pump_signals)
+        finally:
+            _ca_dt.freeze(None)
+    return _ml_raised(hass, _ca_sh.ISSUE_RETURN)
+
+
+async def _ml_unreadable(mode):
+    """The coordinator's expiry check, the last mode the entity reported being ``mode``."""
+    hass, coord = _ca_coord("Heating")
+    coord._pump_mode_last_good = mode
+    coord._pump_signals = _ml_replace(coord._pump_signals, mode_source=_ml_ps.MODE_SOURCE_EXPIRED)
+    coord._check_pump_mode_expired()
+    return _ml_raised(hass, "pump_mode_unreadable")
+
+
+def _ml_render(text, placeholders):
+    """``text`` with each placeholder filled, as the frontend fills it; an unfilled one stays."""
+    return _ml_re.sub(r"\{(\w+)\}", lambda m: str(placeholders.get(m.group(1), m.group(0))), text)
+
+
+def _ml_census(site, modes):
+    """Per mode: (its label, {lang: rendered title + description}), or the reason the site raised nothing."""
+    out = {}
+    for mode in modes:
+        label = (mode or _ca_pm.FULL_CAPABILITY).label
+        row = label if mode is not None else f"{label} (none reported)"
+        got = _ca_run(site(mode))
+        if not isinstance(got, tuple):
+            out[row] = f"raised nothing: {got!r}"
+            continue
+        key, placeholders = got
+        out[row] = label, {
+            lang: _ml_render(" ".join(cat.get("issues", {}).get(key or "", {}).get(f, "<no key>")
+                                      for f in ("title", "description")), placeholders)
+            for lang, cat in _ML_CATS.items()}
+    return out
+
+
+_ML_SITES = (("pump_mode_cooling", _ml_cooling, _ML_COOLING), ("pump_mode_cooling_kept", _ml_kept, _ML_COOLING),
+             ("pump_mode_unreadable", _ml_unreadable, _ML_EVERY))
+R.check("census preconditions: the cooling repairs name two modes, the unreadable one every mode and the fallback, "
+        "and sv and de are among the shipped languages",
+        len(_ML_COOLING) == 2 and len(_ML_EVERY) == len(_ca_pm.MODES) + 2 and {"sv", "de"} <= set(TRANSLATED_LANGS),
+        f"{[m.label for m in _ML_COOLING]} {TRANSLATED_LANGS}")
+for _ml_name, _ml_site, _ml_modes in _ML_SITES:
+    _ml_got = _ml_census(_ml_site, _ml_modes)
+    _ml_silent = {k: v for k, v in _ml_got.items() if not isinstance(v, tuple)}
+    R.check(f"{_ml_name}: raised for every mode it can name", not _ml_silent, f"{_ml_silent}")
+    _ml_rendered = {k: v for k, v in _ml_got.items() if isinstance(v, tuple)}
+    _ml_spliced = sorted((lang, label) for label, texts in _ml_rendered.values() for lang, text in texts.items()
+                         if (lang != "en" and _ml_re.search(rf"\b{_ml_re.escape(label)}\b", text))
+                         or "<no key>" in text or _ml_re.search(r"\{\w+\}", text))
+    R.check(f"{_ml_name}: every shipped language but en renders each mode's notice in its own words: "
+            "no English mode name, no missing text, no unfilled placeholder (en included)", not _ml_spliced and bool(_ml_rendered), f"{_ml_spliced}")
+    _ml_same = sorted(lang for lang in TRANSLATED_LANGS
+                      if len({texts[lang] for _l, texts in _ml_rendered.values()}) != len({_l for _l, _t in _ml_rendered.values()}))
+    R.check(f"{_ml_name}: each language's notice differs between any two modes", not _ml_same, f"{_ml_same}")
+    _ml_en = {texts["en"].replace(f'"{label}"', '"<mode>"') for label, texts in _ml_rendered.values()}
+    R.check(f"{_ml_name}: en names each mode by its label, quoted, in one shared sentence",
+            len(_ml_en) == 1 and all(f'"{label}"' in texts["en"] for label, texts in _ml_rendered.values()),
+            f"{sorted(_ml_en)[:2]}")
 
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

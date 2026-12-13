@@ -52,8 +52,8 @@ the same entry inside the window (:func:`async_setup`) for which ``keeps``
 answers True cancels it and leaves the key armed, so a reload never writes the
 pump's baseline between two plans; a setup ``keeps`` refuses, the window's
 expiry and :func:`async_expire` (a removal) hand it back. A disable is final at
-the unload itself. A Home Assistant stop defers too: its timer dies with the
-process, and the next start's setup decides.
+the unload itself. An unload still deferred when Home Assistant stops loses its
+timer with the process; the persisted deferral leaves the next start's setup to decide.
 
 **Restore.** One write per armed consumer, bypassing the consumer's own write
 policy (its latch, its rate guard), and counted. A failure is latched and
@@ -452,7 +452,7 @@ async def _end_grace(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -
 async def async_expire(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
     """The grace window's end, or a removal: hand the deferred keys back now, through the let-go runtime.
 
-    With no runtime in this process (a removal after a restart) nothing can be
+    With no runtime in this process (a removal after a stop inside the window) nothing can be
     written; :func:`async_forget` names what stays armed.
     """
     keys, grace = await _end_grace(hass, entry)
@@ -464,7 +464,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     """``async_setup_entry``, its runtime set: end a deferral, keeping each key its ``keeps`` answers True for.
 
     The rest are handed back now through the new runtime, as the unload would
-    have; the deferral read from the store covers a Home Assistant restart.
+    have; the deferral read from the store covers a Home Assistant stop inside the window.
     """
     keys, _grace = await _end_grace(hass, entry)
     back = {k: True for k in keys if k not in _KEEPS or not _KEEPS[k](entry)}

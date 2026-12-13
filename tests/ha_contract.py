@@ -1480,6 +1480,28 @@ def _disabled_by_keyword():
 
 
 @contract(
+    "homeassistant.config_entries.ConfigEntry",
+    "a Home Assistant stop only cancels the entry's setup retry: no unload, runtime_data kept",
+    cite="config_entries.py -- ConfigEntries._async_shutdown (EVENT_HOMEASSISTANT_STOP) calls "
+    "`entry.async_shutdown()`, whose body is `self.async_cancel_retry_setup()`",
+)
+def _stop_does_not_unload():
+    from homeassistant.config_entries import ConfigEntry
+
+    calls = []
+
+    class Probe:  # any other attribute the stop read would raise AttributeError
+        runtime_data = "kept"
+
+        def async_cancel_retry_setup(self):
+            calls.append("cancel")
+
+    probe = Probe()
+    ConfigEntry.async_shutdown(probe)
+    assert calls == ["cancel"] and probe.runtime_data == "kept"
+
+
+@contract(
     "homeassistant.config_entries.ConfigFlow",
     "an advanced marker is dropped unless the flow shows advanced options",
     cite="data_entry_flow.py -- add_suggested_values_to_schema's `# Exclude advanced field`",

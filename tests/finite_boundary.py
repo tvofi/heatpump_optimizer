@@ -279,6 +279,7 @@ def _healthy_payloads() -> dict[str, dict]:
         from heatpump_optimizer import boost, away
         run(boost.persist(coord))
         run(away.persist_override(coord, coord._away_state))
+        run(boost.set_hybrid_source(coord, {"hybrid_source_enabled": True}, enabled=False, manual=True))
     except Exception as exc:  # pragma: no cover - diagnostic only
         print("note: boost/away persist skipped: %r" % (exc,))
     try:
@@ -302,6 +303,7 @@ def _healthy_payloads() -> dict[str, dict]:
     run(off_restore._save(_off))
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
+    run(_save_slab_state(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     disk = {k: json.loads(v) for k, v in _storage._DISK.items()}
@@ -530,6 +532,18 @@ async def _load_fault_log(coord):
     await fault_log.async_setup(coord.hass, coord.entry, EntryConfig.from_mapping(_FAULT_LOG_CONFIG))
 
 
+async def _load_slab_state(coord):
+    """The slab record's one reader, the first seed, installed as the first cycle installs it (#4239)."""
+    ctx = _coord_mod._ctx_of(coord)
+    state = ctx._current_state
+    state.slab_temperature = await coord.slab_keep.async_first_seed(_dt_util.now(), state, ctx._thermal_params)
+
+
+async def _save_slab_state(coord):
+    """Seed both fields: the live slab noted now, which the first note writes (#4239)."""
+    await coord.slab_keep.async_note_cycle(_coord_mod._ctx_of(coord)._current_state.slab_temperature, _dt_util.now())
+
+
 async def _save_fault_log(coord):
     """Seed every field: two closed rows (one late, one with no code), the tally and an open row."""
     from heatpump_optimizer import fault_log
@@ -558,6 +572,7 @@ LOADERS = {
     "dhw_legionella": lambda c: c._legionella.async_load(),
     "boost": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_session(c, c._adopt_away_override, c._config, c._entity_state),
     "away": lambda c: __import__("heatpump_optimizer.away", fromlist=["x"]).restore_override(c, c._adopt_away_override, c._config, c._entity_state),
+    "hybrid_source": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_session(c, c._adopt_away_override, {**c._config, "hybrid_source_enabled": True}, c._entity_state),
     "pump_duty": lambda c: __import__("heatpump_optimizer.pump_arbiter", fromlist=["x"])._load(c),
     "duty_switch": lambda c: (lambda m: m._load(m.record_for(c)))(__import__("heatpump_optimizer.duty_switch", fromlist=["x"])),
     "notifier": _load_notifier,
@@ -565,6 +580,7 @@ LOADERS = {
     "off_restore": lambda c: __import__("heatpump_optimizer.off_restore", fromlist=["x"])._armed_record(c.hass, c.entry),
     "room_history": lambda c: (lambda m: m._load(m._record_for(c)))(__import__("heatpump_optimizer.room_record", fromlist=["x"])),
     "fault_log": _load_fault_log,
+    "slab_state": _load_slab_state,
 }
 
 R.check(
@@ -1344,6 +1360,8 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     coord._away_state.override_active = True
     coord._away_state.override_return_iso = (_A4_NOW + _dt.timedelta(hours=20)).isoformat()
     run(away.persist_override(coord, coord._away_state))
+    # Both hybrid flags off their defaults, so a loader keeping either default is seen.
+    run(boost.set_hybrid_source(coord, {"hybrid_source_enabled": True}, enabled=False, manual=True))
     arbiter = importlib.import_module("heatpump_optimizer.pump_arbiter")
     # Every slot the record holds, so each (value, at) declaration is swept.
     record = importlib.import_module("heatpump_optimizer.arbiter_record")
@@ -1366,6 +1384,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(off._save(held))
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
+    run(_save_slab_state(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     disk = {k: json.loads(v) for k, v in _storage._DISK.items()}
@@ -1637,6 +1656,7 @@ def _with_instants(payload, when, zone):
 #: opts out, fails the arm: an exemption is reviewed, never inferred.
 LEAD_OPT_OUTS = {
     "away": "the user-set return time; no system maximum exists",
+    "hybrid_source": "two user switches and no instant: nothing to bound",
     "notifier": "a manual plan's expiry, the owner's instant, is a key; bounding it rewrites the key",
 }
 
@@ -2042,6 +2062,7 @@ def _a6_savers():
         "dhw_legionella": lambda c: c._legionella.async_save(),
         "boost": lambda c: mod("boost").persist(c),
         "away": lambda c: mod("away").persist_override(c, c._away_state),
+        "hybrid_source": lambda c: mod("boost").set_hybrid_source(c, {"hybrid_source_enabled": True}),
         "pump_duty": lambda c: mod("pump_arbiter")._persist(c),
         "duty_switch": lambda c: mod("duty_switch")._persist(mod("duty_switch").record_for(c)),
         "notifier": _save_notifier,
@@ -2049,6 +2070,7 @@ def _a6_savers():
         "off_restore": lambda c: mod("off_restore")._save(mod("off_restore")._RECORDS[c.entry]),
         "room_history": lambda c: mod("room_record")._persist(mod("room_record")._record_for(c)),
         "fault_log": lambda c: mod("fault_log")._save(mod("fault_log")._RECORDS[c.entry]),
+        "slab_state": _save_slab_state,
     }
 
 
