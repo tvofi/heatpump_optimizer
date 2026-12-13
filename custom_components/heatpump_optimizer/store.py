@@ -636,6 +636,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "armed/*/entity_id": _TEXT._replace(whole=_ARMED), "armed/*/value": _R._replace(whole=_ARMED),
     },
     "away": {"active": _FLAG, "return_time": _AT0, "migrated_helpers": _FLAG},
+    "hybrid_source": {"enabled": _FLAG, "manual": _FLAG},
     "pump_duty": {
         # Each written slot is one (value, at) record: ``load_record`` keeps
         # the pair whole or drops it, a value without its time being no write.
@@ -686,6 +687,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
            for leaf in ("samples/#/1", "samples/#/2", "raised")},
         "dhw_approach/short": Domain("int", 0, 10**9, whole=_APPROACH),
     },
+    # slab_keep.py: the last slab estimate and the instant it held (#4239).
+    "slab_state": {"slab_c": _R, "at": _AT},
     # room_history.py: comma-joined centi-unit columns, one per room and field and
     # one per house field; ``room_history.loaded`` checks each cell's range and length.
     "room_history": {
