@@ -34,6 +34,7 @@ from .const import (
     TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
 )
 from .inputs import UNBOUNDED
+from .thermal_model import ThermalParameters
 from .valve_store import SecondSource, SourceStep
 from .wood_fuel import wood_furnace_on
 
@@ -128,16 +129,23 @@ def observe(coord: Any, **fields: Any) -> None:
     _OBSERVED[coord] = replace(observed(coord), **fields)
 
 
-def refusal(config: Mapping[str, Any] | None, *, layout: str, wood: bool) -> str | None:
+def refusal(config: Mapping[str, Any] | None) -> str | None:
     """D7: why a configured mode cannot run on this plant, as an error key; ``None`` where it can.
 
-    ``layout`` is ``ThermalParameters.topology_layout``; ``wood`` is the wood
-    furnace group on. A stored mode that a later change refuses is inert.
+    The layout is the one the model resolves (``ThermalParameters.topology_layout``);
+    the wood furnace group refuses on any. A stored mode a later change refuses is inert.
     """
     if not configured(config):
         return None
-    drawn = TOPOLOGY_SLAB_SHUNT if config.get(CONF_TOPOLOGY_LAYOUT) == TOPOLOGY_SLAB_SHUNT else layout
-    return _LAYOUT_REFUSALS.get(drawn) or (REFUSED_WITH_WOOD if wood else None)
+    drawn = config.get(CONF_TOPOLOGY_LAYOUT)
+    layout = drawn if drawn == TOPOLOGY_SLAB_SHUNT else ThermalParameters.from_config(dict(config)).topology_layout
+    return _LAYOUT_REFUSALS.get(layout) or (REFUSED_WITH_WOOD if wood_furnace_on(config) else None)
+
+
+def offered(config: Mapping[str, Any] | None) -> bool:
+    """The mode plans on this configuration: configured and allowed on its plant (D7); the
+    supported-installs table's gate (``dev/audit/config/supported_installs.json``)."""
+    return configured(config) and refusal(config) is None
 
 
 def _finite(value: Any) -> float | None:
@@ -156,20 +164,16 @@ def cost_per_kwh(config: Mapping[str, Any], reading: Any = None) -> float | None
     return None
 
 
-def source_step(
-    config: Mapping[str, Any] | None, flags: HybridFlags, reading: Any, layout: str, *, cooling: bool,
-) -> SourceStep | None:
-    """The source as the kernel takes it; ``None`` unconfigured, refused on this plant
-    (``layout``: ``ThermalParameters.topology_layout``) or unavailable on ``reading``."""
-    if (not configured(config) or refusal(config, layout=layout, wood=wood_furnace_on(config)) is not None
-            or _reason(config, flags, cooling, reading) is not None):
+def source_step(config: Mapping[str, Any] | None, flags: HybridFlags, reading: Any, *, cooling: bool) -> SourceStep | None:
+    """The source as the kernel takes it; ``None`` unless :func:`offered` and available on ``reading``."""
+    if not offered(config) or _reason(config, flags, cooling, reading) is not None:
         return None
     capacity, hold = _finite(config.get(CONF_HYBRID_SOURCE_CAPACITY_KW)), config.get(CONF_HYBRID_SOURCE_HOLD_TEMP)
     return SourceStep(capacity if capacity is not None and capacity > 0.0 else math.inf, _finite(hold),
                       float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K)))
 
 
-def forecast(config: Mapping[str, Any], flags: HybridFlags, reader: Any, n_steps: int, layout: str, *,
+def forecast(config: Mapping[str, Any], flags: HybridFlags, reader: Any, n_steps: int, *,
              cooling: bool) -> tuple[dict[str, Any], Any]:
     """``ForecastSeries``' source fields for a solve, the source held across the horizon at its
     cost (D6) or none, and the availability reading they rest on. ``reader`` is an
@@ -180,7 +184,7 @@ def forecast(config: Mapping[str, Any], flags: HybridFlags, reader: Any, n_steps
     avail, priced = config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY), config.get(CONF_HYBRID_SOURCE_COST_ENTITY)
     reading = reader.read_bool(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, max_age_minutes=UNBOUNDED) if avail else None
     cost = cost_per_kwh(config, reader.read(CONF_HYBRID_SOURCE_COST_ENTITY) if priced else None)
-    step = source_step(config, flags, reading, layout, cooling=cooling)
+    step = source_step(config, flags, reading, cooling=cooling)
     if step is None or cost is None:
         return {}, reading
     return {"second_source": SecondSource(capacity_kw=np.full(n_steps, step.capacity_kw),

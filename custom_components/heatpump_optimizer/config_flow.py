@@ -1861,7 +1861,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_WOOD_FURNACE_EFFICIENCY, DEFAULT_WOOD_FURNACE_EFFICIENCY, _number(10, 95, 1, '%', slider=True), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_LIGHTING_LEAD_MINUTES, DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _number(0, 240, 15, 'min', slider=True), when=wood_furnace_on, group="wood"),
     _F("building", CONF_HYBRID_SOURCE_ENABLED, False, bool, group="hybrid"),
-    _F("building", CONF_HYBRID_SOURCE_COST, _STORED, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh")), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_COST, _SUGGESTED, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh")), when=hy.configured, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_COST_ENTITY, _STORED, _entity_of(['sensor', 'input_number']), when=hy.configured, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, _STORED, _entity_of(['binary_sensor', 'switch', 'input_boolean']), when=hy.configured, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_CAPACITY_KW, _STORED, _number(0.5, 100, 0.5, 'kW'), when=hy.configured, group="hybrid"),
@@ -3904,7 +3904,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         if merged.get(CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
             # #3225: judged by the model's own predicate, never a copy of it.
             errors[CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
-        if refused := hy.refusal(merged, layout=params.topology_layout, wood=wood_furnace_on(merged)):
+        if refused := hy.refusal(merged):
             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
         return errors
 

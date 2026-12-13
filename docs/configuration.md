@@ -1165,6 +1165,34 @@ window ahead of the first of them in `lighting_start` and `lighting_end`.
 Both are empty on a day with no cheaper window. The
 [wood notification blueprint](automations.md#blueprints) sends them to a phone.
 
+#### Second heat source (boiler)
+
+For a boiler, pellet stove or district-heat exchanger in series on the heating
+flow after the buffer tank. The plan then buys heat from the heat pump only
+where that heat is cheaper than the source's, and leaves the rest to the
+source. The integration never switches the source: it plans the pump, and the
+source tops the flow up as it does today. The settings below render once the
+first is on and saved.
+
+| Setting | Default | Range | What it does |
+|---|---|---|---|
+| A priced second heat source heats the house | off | on/off | Refused, with its own message, without a throttling mixing valve, with the floor slab fed straight from the tank, on the two-tank layout, with a shunt on the slab circuit, and together with the wood furnace: the source's heat is modelled on one tank behind a valve only. A stored source that a later change refuses plans nothing. Turning it on adds the *Second Heat Source* and *Manual Control* switches. |
+| Its cost per kWh of heat | none | 0–10 per kWh, in your price currency | The fuel price per kWh of heat delivered, the source's efficiency included: oil at 15 per litre, about 10 kWh per litre and 90 % efficiency is 15 / (10 × 0.9) ≈ 1.67 per kWh. With neither this nor a fresh cost entity, the source is not planned. |
+| Cost entity (optional) | none | a `sensor` or `input_number` | Wins over the number above while it has updated within the last 26 hours; after that the number prices the source. |
+| Season switch (optional) | none | a `binary_sensor`, `switch` or `input_boolean` | On means the source is enabled for the season, not that the burner is firing; how long it has held its state does not matter. Not set means always available. Off, unavailable or unknown means not available, and the plan is the heat pump's alone. |
+| Its most heat output (optional) | none | 0.5–100 kW | Not set: the source covers any demand. |
+| Temperature it holds its section at (optional) | none | 25–90 °C | Not set: the source only tops the flow up to the heating curve. Set it when the source keeps its part of the circuit at a fixed temperature; the pump's share then falls at the same tank temperature. A source that heats the whole tank leaves the pump nothing to plan. |
+| Emitters' design flow-to-return spread | 5 K | 2–30 K | Flow minus return at the design point: about 5 K for floor heating, 10 K for radiators. It sets how much of the emitters' heat the tank can supply before the source lifts the rest. |
+| It makes the hot water | off | on/off | On when the source, not the heat pump, heats the hot water while it is available. |
+
+The source is not an external heat source: do not map the boiler as the stove
+or flue sensor above, which would read its heat as free. While the source
+may be heating unmodelled (manual control on, or the season switch unknown)
+and while it delivers heat, the learners that read the house's response
+hold their values, so on a house the boiler heats most of the winter they
+learn only in the hours the heat pump carries alone. Under cooling the source
+is not planned.
+
 ### Building type and emitters
 
 The same six questions as the setup questionnaire, plus the structural

@@ -86,6 +86,7 @@ whenever it and the code disagree, so it cannot fall behind a release.
 | Mixing-valve recommendation | yes | needs mixing valve | yes | yes | yes | yes | yes | yes | yes | — |
 | Wood furnace planning and cheaper-window advice | yes | yes | yes | needs wood or secondary heat | yes | yes | yes | yes | yes | — |
 | Savings figure counts wood's heat [7] | yes | yes | yes | needs wood or secondary heat | yes | yes | yes | yes | yes | — |
+| Second heat source (boiler) planned against its fuel price [8] | yes | needs mixing valve | yes | not with wood or secondary heat | yes | yes | yes | yes | yes | needs the second heat source turned on |
 | Plan starts from the measured room temperature | yes | yes | yes | yes | yes | needs indoor sensor | yes | yes | yes | — |
 | House heat-loss learner | yes | yes | yes | yes | yes | needs indoor sensor | yes | yes | yes | — |
 | Room thermometers and room lift | yes | yes | yes | yes | yes | yes | needs room list | yes | yes | — |
@@ -104,6 +105,8 @@ whenever it and the code disagree, so it cannot fall behind a release.
 [6] A buffer counts as a store with a throttling mixing valve and at least 100 L; a smaller tank is still modelled, not planned around.
 
 [7] Where wood is configured, the saving counts the heat wood delivered and does not deduct what the firewood cost.
+
+[8] A boiler, pellet stove or district-heat exchanger in series on the heating flow after the buffer tank, behind a throttling valve on one tank; the integration never switches it.
 <!-- end supported-installs -->
 
 ## Adding the integration
