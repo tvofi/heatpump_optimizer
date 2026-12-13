@@ -1,0 +1,104 @@
+[
+ {
+  "name": "config_flow.py:3506:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "                cleaned, current) or cop_entity_needs_power(cleaned, current)",
+  "new": "                cleaned, current)"
+ },
+ {
+  "name": "coordinator.py:1245:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        coord._measured_cop.refusal = close.refusal or (None if coord._measured_power is not None else MeasuredCop.judge_floor(close.asked_kw, close.elec_kw, ctx._thermal_params, coord._accuracy.draw)) or coord._fold_cop_evidence(close.asked_kw, close.elec_kw, close.heat_kw, coord._cop_reference_curve(close.reference), observed_cop=coord._flow_bias.span_cop)",
+  "new": "        coord._measured_cop.refusal = close.refusal or (None if coord._measured_power is not None else MeasuredCop.judge_floor(close.asked_kw, close.elec_kw, ctx._thermal_params, coord._accuracy.draw)) or coord._fold_cop_evidence(close.asked_kw, close.elec_kw, close.heat_kw, coord._cop_reference_curve(close.reference))"
+ },
+ {
+  "name": "coordinator.py:3362:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        {\"outdoor_c\": 3 * band, \"hot_water\": cop_law.hot_water_curve(curve), \"samples\": int(entry[1])}",
+  "new": "        {\"outdoor_c\": 3 * band, \"hot_water\": curve is True, \"samples\": int(entry[1])}"
+ },
+ {
+  "name": "coordinator.py:5324:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        params, measured_heat, priced = ctx._thermal_params, probe_install(ctx._config).reads_cop, self._cop_scale",
+  "new": "        params, measured_heat, priced = ctx._thermal_params, probe_install(ctx._config).measured_heat, self._cop_scale"
+ },
+ {
+  "name": "coordinator.py:5359:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if not observed and (refusal := self._measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)):",
+  "new": "        if heat_kw is None and (refusal := self._measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)):"
+ },
+ {
+  "name": "coordinator.py:5361:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        return self._fold_cop_evidence(commanded, row.drawn_kw, heat_kw, row.reference, observed_cop=cop)",
+  "new": "        return self._fold_cop_evidence(commanded, row.drawn_kw, heat_kw, row.reference)"
+ },
+ {
+  "name": "coordinator.py:5379:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if (measured := install.cop_sample(observed_cop if install.cop_sensor else heat_kw, bool(cop_curve_dhw))) is None:",
+  "new": "        if (measured := probe_install(_ctx_of(self)._config).cop_sample(heat_kw, bool(cop_curve_dhw))) is None:"
+ },
+ {
+  "name": "coordinator.py:5380:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            return COP_REFUSED_NO_COP if install.cop_sensor else COP_REFUSED_NO_HEAT",
+  "new": "            return COP_REFUSED_NO_HEAT"
+ },
+ {
+  "name": "coordinator.py:5387:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            modelled_cop, commanded, electrical_kw, heat_kw, self._cop_scale if read_scale is None else read_scale, observed_cop",
+  "new": "            modelled_cop, commanded, electrical_kw, heat_kw, self._cop_scale if read_scale is None else read_scale"
+ },
+ {
+  "name": "coordinator.py:5405:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            self._observe_cop_health(float(observed_cop), cop_curve_dhw, install.cop_sensor)",
+  "new": "            self._observe_cop_health(float(observed_cop), cop_curve_dhw)"
+ },
+ {
+  "name": "coordinator.py:7773:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                estimated=install.cop_estimated, sensor=install.cop_sensor,",
+  "new": "                estimated=install.heat_estimated or install.power_estimated,"
+ },
+ {
+  "name": "coordinator.py:9174:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        self, observed_cop: float, dhw_curve: bool = False, sensor: bool = False",
+  "new": "        self, observed_cop: float, dhw_curve: bool = False"
+ },
+ {
+  "name": "flow_meter.py:326:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/flow_meter.py",
+  "old": "    model: Any, outdoor_c: float, observed: bool, supply_c: float | None",
+  "new": "    model: Any, outdoor_c: float, heat_kw: float | None, supply_c: float | None"
+ },
+ {
+  "name": "flow_meter.py:340:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/flow_meter.py",
+  "old": "    if not observed or supply_c is None:",
+  "new": "    if heat_kw is None or supply_c is None:"
+ },
+ {
+  "name": "flow_meter.py:347:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/flow_meter.py",
+  "old": "    meter: Any = None, power_kw: float | None = None, cooling: bool = False,",
+  "new": "    cooling: bool = False,"
+ },
+ {
+  "name": "thermal_model.py:1393:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "        if reading is None:",
+  "new": "        if heat_kw is None:"
+ },
+ {
+  "name": "thermal_model.py:1394:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "            return None if self.cop_sensor or (self.measured_heat and not self.heat_counter) else False",
+  "new": "            return None if self.measured_heat and not self.heat_counter else False"
+ }
+]
