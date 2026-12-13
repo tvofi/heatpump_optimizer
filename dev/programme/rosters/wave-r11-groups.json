@@ -18123,9 +18123,9 @@
     "From r11-outside-hybrid-source-p3a-4249-repair, body item 99e30e0d: Residual: the verdict's equivalent mutants at this part \u2014 `availability_reason` checking stale after unknown, `freeze_fields` passing `stale=False`, and `restore_session` adopting with the mode unconfigured \u2014 survive. Any `InputReading` with `stale` set also has `problem` set, so `ok` is False and stale and unknown give the same `_UNMODELLED` outcome. Nothing reads an unconfigured adopt. They stop being equivalent once P3B reads the reason string. Carry: R11-OUTSIDE-HYBRID-SOURCE-P3 (items 99e30e0d)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-outside-hybrid-source-p3a",
-    "commit": "751b441b8fb8fc353c0f822e2b55f35096576b9c",
+    "commit": "9352f485a7d5c7ee8696ae7fe5b5a55fdaf3ffa1",
     "last_step": null,
     "next_step": "cloud fixer (opus) from design 558aa60aa6 section 6 at origin/main; re-measure the moved carries first",
     "note": "cut 2026-12-11 by standing-dispatch on the orchestrator ruling (option 1): #4202 shipped parts 2 and E only; plan deviation, group split; overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT): part 3 of outside #4001 split from R11-OUTSIDE-HYBRID-SOURCE-P2 (#4202 shipped parts 2 and E only); shares coordinator.py/config_flow.py with P2, which closes in the same batch",
