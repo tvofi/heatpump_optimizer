@@ -7,3 +7,4 @@
 1797162818 HB alive
 1797162907 CKPT fix committed 4665cc445b; goldens and mutation proofs next snapshot 807aebcd2c26
 1797163423 HB alive
+1797163695 CKPT harness + closures committed 67281e7527; drawn mutants and body in progress snapshot 131cb882abdb
