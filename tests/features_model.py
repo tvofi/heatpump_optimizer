@@ -2896,8 +2896,12 @@ def _hy_read(ok, flag, stale=False):
     return SimpleNamespace(ok=ok, flag=flag, stale=stale)
 
 
-def _hy_ff(cfg, reading=None, flags=_HY_F(), cooling=False):
-    return _hy.freeze_fields(cfg, flags, cooling=cooling, reading=reading)
+#: part 3b: an available source whose interval replay modelled no heat; ``None`` is no replay.
+_HY_IDLE = (0.0, 0.0)
+
+
+def _hy_ff(cfg, reading=None, flags=_HY_F(), cooling=False, interval=_HY_IDLE):
+    return _hy.freeze_fields(cfg, flags, cooling=cooling, reading=reading, interval=interval)
 
 
 _HY_FF = {
@@ -2911,14 +2915,17 @@ _HY_FF = {
     "cooling": (_hy_ff(_HY_DHW, cooling=True), (False, False)),
     "disabled": (_hy_ff(_HY_DHW, flags=_HY_F(enabled=False)), (False, False)),
     "manual": (_hy_ff(_HY_DHW, flags=_HY_F(manual=True)), (True, False)),
+    "available, not replayed (3b)": (_hy_ff(_HY_DHW, interval=None), (True, True)),
+    "off, not replayed (3b)": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, False), interval=None), (False, False)),
 }
 _hy_ff_bad = {k: got for k, (got, (src, dhw)) in _HY_FF.items()
-              if got != {"hybrid_source": src, "hybrid_owns_dhw": dhw}}
+              if got != {"hybrid_source": src, "hybrid_store_charge": False, "hybrid_owns_dhw": dhw}}
 R.check(
     "the hybrid facts: manual, an unknown or unusable entity and a stale one raise the space row "
     "(r2: stale frozen apart from a definite off); off, disabled and cooling raise nothing; the "
     "source owns hot water only while available and flagged; an unconfigured mode adds no field; "
-    "a mapped entity with no reading yet is unknown (fail closed until part 3b reads it)",
+    "a mapped entity with no reading yet is unknown (fail closed), and so is an available source "
+    "whose interval was not replayed (part 3b)",
     not _hy_ff_bad and _hy_ff({}) == {} and _hy_ff({**_HY_MAP}) == {},
     f"bad={_hy_ff_bad}",
 )
@@ -2934,6 +2941,7 @@ def _hy_ask(kind, flags=None, states=None, key=_hy_cm.CONF_INDOOR_TEMP_ENTITY, *
     c = _hy_coord_of(states, **cfg)
     if flags is not None:
         _hy._FLAGS[c] = flags
+    _hy.observe(c, interval=_HY_IDLE)  # part 3b: replayed, nothing modelled
     return c._learning_frozen(key, sample=kind)
 
 
@@ -2983,6 +2991,7 @@ def _hy_cooling_facts(mode, flags=None, **cfg):
     if flags is not None:
         _hy._FLAGS[c] = flags
     c._pump_signals = replace(c._pump_signals, mode=mode, mode_observed=True)
+    _hy.observe(c, interval=_HY_IDLE)  # part 3b: replayed, nothing modelled
     f = _hy_cm._freeze_facts(c)
     return f.hybrid_source, f.hybrid_owns_dhw
 
@@ -3141,6 +3150,182 @@ R.check(
         ("HybridManualSwitch", "hybrid_manual", ["hybrid", "manual"]),
         ("HybridSourceSwitch", "hybrid_source", ["hybrid", "source"])],
     f"off={_hy_switches({})} on={_hy_switches(_HY_CFG)}",
+)
+
+
+# R11-OUTSIDE-HYBRID-SOURCE-P3B (part 3b of #4001, Markus8510; design 558aa60aa6
+# sections 3 to 5): the options, the D7 refusals, the cost and availability
+# reads that reach ForecastSeries, and the interval replay filling the facts.
+import json  # noqa: E402
+import math  # noqa: E402
+
+from heatpump_optimizer import const as _hb_c  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _HbState  # noqa: E402
+
+_HB_V = {_hb_c.CONF_MIXING_VALVE_MODE: "manual", _hb_c.CONF_BUFFER_TANK_VOLUME: 750.0}
+_HB_ON = {**_HY_CFG, **_HB_V, "hybrid_source_cost": 0.5}
+_HB_TWO = {**_HB_V, _hb_c.CONF_TWO_ZONE_MODE: "on"}
+_HB_WT = {_hb_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top"}
+
+
+def _hb_refused(submit, current=None):
+    errors = asyncio.run(_tr_cf.HeatPumpOptimizerOptionsFlow._plumbing_errors(None, submit, current or {}))
+    return errors.get("hybrid_source_enabled")
+
+
+_hb_d7 = {
+    "single tank valve": _hb_refused({**_HY_CFG, **_HB_V}),
+    "smart_read valve": _hb_refused({**_HY_CFG, _hb_c.CONF_MIXING_VALVE_MODE: "smart_read"}),
+    "two zones on": _hb_refused({**_HY_CFG, **_HB_TWO}),
+    "two zones auto": _hb_refused({**_HY_CFG, **_HB_V, _hb_c.CONF_TWO_ZONE_MODE: "auto"}),
+    "valve none": _hb_refused({**_HY_CFG, _hb_c.CONF_MIXING_VALVE_MODE: "none"}),
+    "valve absent": _hb_refused(dict(_HY_CFG)),
+    "direct slab": _hb_refused({**_HY_CFG, **_HB_TWO, _hb_c.CONF_TOPOLOGY_LAYOUT: _hb_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB}),
+    "two tank": _hb_refused({**_HY_CFG, **_HB_TWO, **_HB_WT}),
+    "slab shunt drawn": _hb_refused({**_HY_CFG, **_HB_V, _hb_c.CONF_TOPOLOGY_LAYOUT: _hb_c.TOPOLOGY_SLAB_SHUNT}),
+    "wood group, one tank": _hb_refused({**_HY_CFG, **_HB_V, _hb_c.CONF_WOOD_FURNACE_ENABLED: True}),
+    "wood probe, wood off": _hb_refused({**_HY_CFG, **_HB_TWO, **_HB_WT, _hb_c.CONF_WOOD_FURNACE_ENABLED: False}),
+    "stored mode, valve removed": _hb_refused({_hb_c.CONF_MIXING_VALVE_MODE: "none"}, {**_HY_CFG, **_HB_V}),
+    "unconfigured, valve none": _hb_refused({_hb_c.CONF_MIXING_VALVE_MODE: "none"}),
+    "unconfigured, wood": _hb_refused({**_HB_V, _hb_c.CONF_WOOD_FURNACE_ENABLED: True}),
+}
+_HB_D7_WANT = {
+    "single tank valve": None, "smart_read valve": None, "two zones on": None, "two zones auto": None,
+    "valve none": "hybrid_needs_valve", "valve absent": "hybrid_needs_valve", "direct slab": "hybrid_direct_slab",
+    "two tank": "hybrid_two_tank", "slab shunt drawn": "hybrid_slab_shunt", "wood group, one tank": "hybrid_with_wood",
+    "wood probe, wood off": None, "stored mode, valve removed": "hybrid_needs_valve",
+    "unconfigured, valve none": None, "unconfigured, wood": None,
+}
+_hb_langs = {f.stem: json.loads(f.read_text())["options"] for f in (Path(__file__).resolve().parents[1] / "custom_components/heatpump_optimizer/translations").glob("*.json")}
+_hb_untranslated = sorted(
+    (lang, k) for lang, o in _hb_langs.items()
+    for k in [*_HB_D7_WANT.values(), *[r.key for r in _tr_cf._OPTION_FIELDS if r.group == "hybrid"]]
+    if k is not None and k not in o["error"] and k not in o["step"]["building"]["sections"]["hybrid"]["data"])
+R.check(
+    "D7 on the options flow's plumbing page: the mode is accepted on single_tank_valve, single- or "
+    "two-zone, and refused with its own error key on no valve, the direct-fed slab, the two-tank layout, "
+    "a drawn slab shunt and the wood group, also when a later save removes the valve under a stored "
+    "mode; unconfigured adds no error (D12 null); every key is translated in all six languages",
+    _hb_d7 == _HB_D7_WANT and not _hb_untranslated and sorted(_hb_langs) == ["da", "de", "en", "fi", "nb", "sv"],
+    f"got={_hb_d7} untranslated={_hb_untranslated}",
+)
+
+_HB_NEW = _tr_dt.utcnow()
+_HB_OLD = _HB_NEW - timedelta(days=2)
+
+
+def _hb_record(states=None, flags=None, cooling=False, **cfg):
+    from heatpump_optimizer.plan_step import plan_step_start as _pss
+    c = _hy_coord_of(states, **cfg)
+    if flags is not None:
+        _hy._FLAGS[c] = flags
+    if cooling:
+        c._pump_signals = replace(c._pump_signals, mode=_hy_pm.MODES[_hy_pm.MODE_COOL], mode_observed=True)
+    now, z = _pss(_tr_dt.now()), np.zeros(8)
+    horizon = _hy_cm.ForecastArrays(np.ones(8), z, z, z, z, np.ones(8, dtype=bool), z)
+    f = c._solve_record(now, horizon).inputs.forecast
+    n = len(horizon.prices)
+    if f.second_source is None:
+        return None if f.source_cost is None else "cost without source", n
+    src = f.second_source
+    return (float(src.capacity_kw[0]) if n else None, src.hold_temp_c, src.design_spread_k,
+            None if not n else float(f.source_cost[0]), len(src.capacity_kw) == len(f.source_cost) == n), n
+
+
+_HB_AV = {"hybrid_source_availability_entity": "input_boolean.boiler"}
+_HB_CE = {"hybrid_source_cost_entity": "sensor.oil_price"}
+_hb_rec = {
+    "priced, unmapped": _hb_record(**_HB_ON),
+    "capacity, hold, spread": _hb_record(**_HB_ON, hybrid_source_capacity_kw=12.0, hybrid_source_hold_temp=55.0,
+                                         hybrid_source_design_spread=10.0),
+    "season on": _hb_record({"input_boolean.boiler": FakeState("on")}, **_HB_ON, **_HB_AV),
+    "season on, two days unchanged": _hb_record({"input_boolean.boiler": FakeState("on", last_updated=_HB_OLD)}, **_HB_ON, **_HB_AV),
+    "season off": _hb_record({"input_boolean.boiler": FakeState("off")}, **_HB_ON, **_HB_AV),
+    "season unknown": _hb_record({"input_boolean.boiler": FakeState("unknown")}, **_HB_ON, **_HB_AV),
+    "season entity missing": _hb_record(**_HB_ON, **_HB_AV),
+    "cost entity fresh": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_NEW)}, **_HB_ON, **_HB_CE),
+    "cost entity stale": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_OLD)}, **_HB_ON, **_HB_CE),
+    "cost entity below zero": _hb_record({"sensor.oil_price": FakeState("-0.2", last_updated=_HB_NEW)}, **_HB_ON, **_HB_CE),
+    "cost entity only, fresh": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_NEW)},
+                                          **{**_HB_ON, "hybrid_source_cost": None}, **_HB_CE),
+    "no cost": _hb_record(**{**_HB_ON, "hybrid_source_cost": None}),
+    "disabled": _hb_record(flags=_HY_F(enabled=False), **_HB_ON),
+    "manual": _hb_record(flags=_HY_F(manual=True), **_HB_ON),
+    "cooling": _hb_record(cooling=True, **_HB_ON),
+    "no valve (carry 9c9c21e3)": _hb_record(**{**_HB_ON, _hb_c.CONF_MIXING_VALVE_MODE: "none"}),
+    "wood group": _hb_record(**_HB_ON, wood_furnace_enabled=True),
+    "unconfigured": _hb_record(**{**_HB_ON, "hybrid_source_enabled": False}),
+}
+_hb_n = _hb_rec["priced, unmapped"][1]
+_hb_src = (math.inf, None, 5.0, 0.5, True)
+_HB_REC_WANT = {
+    "priced, unmapped": _hb_src, "capacity, hold, spread": (12.0, 55.0, 10.0, 0.5, True),
+    "season on": _hb_src, "season on, two days unchanged": _hb_src, "season off": None, "season unknown": None,
+    "season entity missing": None, "cost entity fresh": (math.inf, None, 5.0, 0.8, True), "cost entity stale": _hb_src,
+    "cost entity below zero": _hb_src, "cost entity only, fresh": (math.inf, None, 5.0, 0.8, True),
+    "no cost": None, "disabled": None, "manual": None, "cooling": None, "no valve (carry 9c9c21e3)": None,
+    "wood group": None, "unconfigured": None,
+}
+R.check(
+    "the scheduled solve's forecast carries the source held across the horizon at the entered or the "
+    "fresh entity's cost: no source while the season switch is off, unknown or missing, without a cost, "
+    "disabled, manual, cooling, on a refused layout (no valve passes no second_source: verdict "
+    "a53e831ab7 finding 1) or with the wood group; a stale or negative cost entity falls back to the "
+    "number; a season switch unchanged for two days still reads on, a cost entity two days old is stale (D6)",
+    _hb_n == 8 and {k: v for k, (v, _) in _hb_rec.items()} == _HB_REC_WANT,
+    f"n={_hb_n} got={ {k: v for k, (v, _) in _hb_rec.items()} }",
+)
+_hb_null = _hy_coord_of(**_HB_V)
+_hb_now = _tr_dt.now()
+_hb_z = np.zeros(8)
+_hb_null_f = _hb_null._solve_record(_hb_now, _hy_cm.ForecastArrays(
+    np.ones(8), _hb_z, _hb_z, _hb_z, _hb_z, np.ones(8, dtype=bool), _hb_z)).inputs.forecast
+R.check(
+    "mode unconfigured: the solve's forecast has no source fields and the coordinator reads no hybrid "
+    "entity (no side-table entry), field for field the base's forecast (D12 null control)",
+    _hb_null_f.second_source is None and _hb_null_f.source_cost is None and _hb_null not in _hy._OBSERVED,
+    f"{_hb_null_f.second_source} {_hb_null_f.source_cost}",
+)
+
+
+def _hb_interval(tank, flags=None, interval=True, **cfg):
+    c = _hy_coord_of(**{**_HB_ON, **cfg})
+    if flags is not None:
+        _hy._FLAGS[c] = flags
+    state = _HbState(room_temperature=20.5, slab_temperature=21.0, upper_floor_temperature=20.5,
+                     lower_floor_temperature=20.5, outdoor_temperature=-5.0, buffer_tank_temperature=tank)
+    start = datetime(2026, 1, 10, 3, 0, tzinfo=UTC)
+    asyncio.run(_hy_cm._observe_hybrid_interval(
+        c, _hy_cm.FabricInterval(state, start, start + timedelta(minutes=15), 0.25, 1.5) if interval else None))
+    f = _hy_cm._freeze_facts(c)
+    seen = _hy.observed(c).interval
+    return (f.hybrid_source, f.hybrid_store_charge, None if seen is None else seen[0] > 0.0)
+
+
+_hb_iv = {
+    "tank 15, under the return": _hb_interval(15.0),
+    "tank 28, between return and curve": _hb_interval(28.0),
+    "tank 70, above the curve": _hb_interval(70.0),
+    "hold 60, tank 40": _hb_interval(40.0, hybrid_source_hold_temp=60.0),
+    "no interval": _hb_interval(28.0, interval=False),
+    "disabled": _hb_interval(15.0, _HY_F(enabled=False)),
+    "manual": _hb_interval(70.0, _HY_F(manual=True)),
+    "no valve, available": _hb_interval(15.0, **{_hb_c.CONF_MIXING_VALVE_MODE: "none"}),
+}
+_HB_IV_WANT = {
+    "tank 15, under the return": (True, True, True), "tank 28, between return and curve": (True, False, True),
+    "tank 70, above the curve": (False, False, False), "hold 60, tank 40": (True, False, True),
+    "no interval": (True, False, None), "disabled": (False, False, None), "manual": (True, False, None),
+    "no valve, available": (True, False, None),
+}
+R.check(
+    "the executed interval is replayed with the source it ran under: modelled source heat raises the "
+    "space row, a tank under the return (negative store share) the store-charge row, a tank above the "
+    "curve neither; a source holding its section above the tank delivers; with no replay while "
+    "available (no interval, or a refused layout the kernel cannot model) the space row fails closed; "
+    "disabled replays nothing and raises nothing; manual freezes without a replay",
+    _hb_iv == _HB_IV_WANT,
+    f"got={_hb_iv}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

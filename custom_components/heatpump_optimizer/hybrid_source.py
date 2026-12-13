@@ -9,17 +9,42 @@ reading.
 """
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any, TypeGuard
 from weakref import WeakKeyDictionary
 
+import numpy as np
 
-#: The mode's keys (part 3b offers them): the mode, the entity saying the
-#: source is enabled for the season, and whether the source owns hot water.
-CONF_HYBRID_SOURCE_ENABLED = "hybrid_source_enabled"
-CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY = "hybrid_source_availability_entity"
-CONF_HYBRID_SOURCE_OWNS_DHW = "hybrid_source_owns_dhw"
+from .const import (
+    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
+    CONF_HYBRID_SOURCE_CAPACITY_KW,
+    CONF_HYBRID_SOURCE_COST,
+    CONF_HYBRID_SOURCE_COST_ENTITY,
+    CONF_HYBRID_SOURCE_DESIGN_SPREAD,
+    CONF_HYBRID_SOURCE_ENABLED,
+    CONF_HYBRID_SOURCE_HOLD_TEMP,
+    CONF_HYBRID_SOURCE_OWNS_DHW,
+    CONF_TOPOLOGY_LAYOUT,
+    DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+    TOPOLOGY_NO_VALVE,
+    TOPOLOGY_SLAB_SHUNT,
+    TOPOLOGY_TWO_TANK_4WAY,
+    TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
+)
+from .valve_store import SecondSource, SourceStep
+
+#: D7: the series lift is modelled on ``single_tank_valve`` only; each other
+#: layout is refused with its own error key. ``slab_shunt`` never resolves (the
+#: model falls back from it), so its refusal reads the drawn key.
+_LAYOUT_REFUSALS = {
+    TOPOLOGY_NO_VALVE: "hybrid_needs_valve",
+    TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: "hybrid_direct_slab",
+    TOPOLOGY_TWO_TANK_4WAY: "hybrid_two_tank",
+    TOPOLOGY_SLAB_SHUNT: "hybrid_slab_shunt",
+}
+REFUSED_WITH_WOOD = "hybrid_with_wood"
 
 HYBRID_STORE_VERSION = 1
 
@@ -46,6 +71,19 @@ class HybridFlags:
 
 
 _FLAGS: WeakKeyDictionary[Any, HybridFlags] = WeakKeyDictionary()
+
+
+@dataclass(frozen=True)
+class Observed:
+    """What the coordinator last read for the mode: the availability entity's
+    reading at the last solve, and the executed interval's modelled source kWh
+    and store charge kWh from its replay (``None``: not replayed)."""
+
+    reading: Any = None
+    interval: tuple[float, float] | None = None
+
+
+_OBSERVED: WeakKeyDictionary[Any, Observed] = WeakKeyDictionary()
 
 
 def configured(config: Mapping[str, Any] | None) -> TypeGuard[Mapping[str, Any]]:
@@ -78,6 +116,64 @@ def changed(flags: HybridFlags, enabled: bool | None, manual: bool | None) -> Hy
                    manual=flags.manual if manual is None else bool(manual))
 
 
+def observed(coord: Any) -> Observed:
+    """``coord``'s last reading and replayed interval."""
+    return _OBSERVED.get(coord, Observed())
+
+
+def observe(coord: Any, **fields: Any) -> None:
+    """Record a new reading or replayed interval for ``coord``."""
+    _OBSERVED[coord] = replace(observed(coord), **fields)
+
+
+def refusal(config: Mapping[str, Any] | None, *, layout: str, wood: bool) -> str | None:
+    """D7: why a configured mode cannot run on this plant, as an error key; ``None`` where it can.
+
+    ``layout`` is ``ThermalParameters.topology_layout``; ``wood`` is the wood
+    furnace group on. A stored mode that a later change refuses is inert.
+    """
+    if not configured(config):
+        return None
+    drawn = TOPOLOGY_SLAB_SHUNT if config.get(CONF_TOPOLOGY_LAYOUT) == TOPOLOGY_SLAB_SHUNT else layout
+    return _LAYOUT_REFUSALS.get(drawn) or (REFUSED_WITH_WOOD if wood else None)
+
+
+def _finite(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value)
+
+
+def cost_per_kwh(config: Mapping[str, Any], reading: Any = None) -> float | None:
+    """D6: the cost entity's value while fresh, else the entered number; ``None`` with neither
+    (the mode is inert for that solve). A value below zero is no price."""
+    for value in (reading.value if reading is not None and reading.ok else None,
+                  config.get(CONF_HYBRID_SOURCE_COST)):
+        if (cost := _finite(value)) is not None and cost >= 0.0:
+            return cost
+    return None
+
+
+def source_step(
+    config: Mapping[str, Any] | None, flags: HybridFlags, *, refused: str | None, cooling: bool, reading: Any = None,
+) -> SourceStep | None:
+    """The source while available, as the kernel takes it; ``None`` unconfigured, refused or unavailable."""
+    if not configured(config) or refused is not None or _reason(config, flags, cooling, reading) is not None:
+        return None
+    capacity, hold = _finite(config.get(CONF_HYBRID_SOURCE_CAPACITY_KW)), config.get(CONF_HYBRID_SOURCE_HOLD_TEMP)
+    return SourceStep(capacity if capacity is not None and capacity > 0.0 else math.inf, _finite(hold),
+                      float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K)))
+
+
+def forecast(step: SourceStep | None, cost: float | None, n_steps: int) -> dict[str, Any]:
+    """``ForecastSeries``' source fields: the step held across the horizon (D6), or none."""
+    if step is None or cost is None:
+        return {}
+    return {"second_source": SecondSource(capacity_kw=np.full(n_steps, step.capacity_kw),
+                                          hold_temp_c=step.hold_temp_c, design_spread_k=step.design_spread_k),
+            "source_cost": np.full(n_steps, cost)}
+
+
 def payload(flags: HybridFlags) -> dict[str, bool]:
     """The stored record (``store.DOMAINS["hybrid_source"]``)."""
     return {"enabled": flags.enabled, "manual": flags.manual}
@@ -106,23 +202,32 @@ def availability_reason(
     return None if state else REASON_OFF
 
 
+def _reason(config: Mapping[str, Any], flags: HybridFlags, cooling: bool, reading: Any) -> str | None:
+    """:func:`availability_reason` over the availability entity's ``InputReading`` (``read_bool``)."""
+    return availability_reason(
+        flags, cooling=cooling, mapped=bool(config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY)),
+        state=reading.flag if reading is not None and reading.ok else None,
+        stale=reading is not None and reading.stale)
+
+
 def freeze_fields(
     config: Mapping[str, Any] | None, flags: HybridFlags, *, cooling: bool, reading: Any = None,
+    interval: tuple[float, float] | None = None,
 ) -> dict[str, bool]:
     """The hybrid ``learning_freeze.Facts`` fields; none with the mode unconfigured.
 
-    ``reading`` is the availability entity's ``InputReading`` (``read_bool``).
-    A mapped entity with no reading is unknown, so the learners fail closed
-    until part 3b's entity read passes one.
+    ``reading`` is the availability entity's reading; a mapped entity with no
+    reading is unknown, so the learners fail closed. ``interval`` is the
+    executed interval's replayed (source kWh, store charge kWh); while the
+    source is available and no replay exists, it may have delivered, so the
+    space row fails closed too.
     """
     if not configured(config):
         return {}
-    mapped = bool(config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY))
-    reason = availability_reason(
-        flags, cooling=cooling, mapped=mapped,
-        state=reading.flag if reading is not None and reading.ok else None,
-        stale=reading is not None and reading.stale)
+    reason = _reason(config, flags, cooling, reading)
+    delivered, charged = (math.inf, 0.0) if interval is None else interval
     return {
-        "hybrid_source": reason in _UNMODELLED,
+        "hybrid_source": reason in _UNMODELLED or (reason is None and delivered > 0.0),
+        "hybrid_store_charge": reason is None and charged > 0.0,
         "hybrid_owns_dhw": reason is None and bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),
     }

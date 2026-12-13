@@ -1010,6 +1010,29 @@
               "wood_type": "The billed species. Mixed is the default."
             }
           },
+          "hybrid": {
+            "name": "Second heat source (boiler)",
+            "data": {
+              "hybrid_source_enabled": "A priced second heat source heats the house",
+              "hybrid_source_cost": "Its cost per kWh of heat",
+              "hybrid_source_cost_entity": "Cost entity (optional)",
+              "hybrid_source_availability_entity": "Season switch (optional)",
+              "hybrid_source_capacity_kw": "Its most heat output (optional)",
+              "hybrid_source_hold_temp": "Temperature it holds its section at (optional)",
+              "hybrid_source_design_spread": "Emitters' design flow-to-return spread",
+              "hybrid_source_owns_dhw": "It makes the hot water"
+            },
+            "data_description": {
+              "hybrid_source_enabled": "A boiler, pellet stove or district-heat exchanger in series on the heating flow after the buffer tank. The plan buys heat from the pump only where it is cheaper than the source; the integration never switches the source. Needs a throttling mixing valve with one tank and no wood furnace. Save, then reopen this page for its settings.",
+              "hybrid_source_cost": "Fuel price per kWh of heat delivered, the source's efficiency included. Used while no cost entity is set or it has not updated recently.",
+              "hybrid_source_cost_entity": "A sensor or number holding the cost per kWh of heat; while it is fresh it wins over the number above.",
+              "hybrid_source_availability_entity": "On means the source is enabled for the season, not that the burner is firing. Not set means always available; unavailable or unknown means not available.",
+              "hybrid_source_capacity_kw": "Not set means the source covers any demand.",
+              "hybrid_source_hold_temp": "The temperature the source keeps its part of the circuit at. Not set: it only tops the flow up to the heating curve.",
+              "hybrid_source_design_spread": "Flow minus return at the design point: about 5 K for floor heating, 10 K for radiators.",
+              "hybrid_source_owns_dhw": "On when the source, not the heat pump, heats the hot water while it is available."
+            }
+          },
           "circulation": {
             "name": "Circulation pump",
             "data": {
@@ -1798,7 +1821,12 @@
       "heat_curve_out_of_range": "That entity reads a value outside its own declared range, so it cannot be displaced safely. Check the entity in its integration first.",
       "heat_curve_entity_in_use": "The heat-curve offset entity is already written by the optimizer for another purpose (a set-point, the valve, the compressor or the mode). Choose a different entity for one of them.",
       "too_many_rooms": "At most 32 room thermometers can be listed.",
-      "too_many_fault_text_entities": "At most 4 fault text entities can be listed."
+      "too_many_fault_text_entities": "At most 4 fault text entities can be listed.",
+      "hybrid_needs_valve": "The second heat source needs a throttling mixing valve between the buffer tank and the heating circuit.",
+      "hybrid_direct_slab": "The second heat source is not modelled with the floor slab fed straight from the tank. Choose the single-tank valve layout or turn the source off.",
+      "hybrid_two_tank": "The second heat source is not modelled on the two-tank layout. Choose the single-tank valve layout or turn the source off.",
+      "hybrid_slab_shunt": "The second heat source is not modelled with a shunt on the slab circuit. Choose the single-tank valve layout or turn the source off.",
+      "hybrid_with_wood": "The second heat source and the wood furnace cannot both be on. Turn one of them off."
     },
     "abort": {
       "factory_reset_done": "Reset done. The integration has reloaded and is planning again. To undo the reset, run the Restore learned snapshot action.",

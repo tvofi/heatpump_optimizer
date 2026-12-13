@@ -1010,6 +1010,29 @@
               "wood_type": "Den fakturerte treslaget. Blandet er standard."
             }
           },
+          "hybrid": {
+            "name": "Ekstra varmekilde (kjel)",
+            "data": {
+              "hybrid_source_enabled": "En priset ekstra varmekilde varmer huset",
+              "hybrid_source_cost": "Kostnaden per kWh varme",
+              "hybrid_source_cost_entity": "Kostnadsentitet (valgfri)",
+              "hybrid_source_availability_entity": "Sesongbryter (valgfri)",
+              "hybrid_source_capacity_kw": "Største varmeeffekt (valgfri)",
+              "hybrid_source_hold_temp": "Temperatur den holder sin del på (valgfri)",
+              "hybrid_source_design_spread": "Varmekretsens dimensjonerende temperaturfall",
+              "hybrid_source_owns_dhw": "Den lager varmtvannet"
+            },
+            "data_description": {
+              "hybrid_source_enabled": "En kjel, pelletsovn eller fjernvarmeveksler i serie på turvannet etter akkumulatortanken. Planen kjøper varme fra pumpen bare der den er billigere enn kilden; integrasjonen styrer aldri kilden. Krever en strupende shuntventil med én tank og ingen vedfyring. Lagre og åpne siden igjen for innstillingene.",
+              "hybrid_source_cost": "Brenselspris per levert kWh varme, kildens virkningsgrad medregnet. Brukes når ingen kostnadsentitet er valgt eller den ikke er oppdatert nylig.",
+              "hybrid_source_cost_entity": "En sensor eller et tall med kostnaden per kWh varme; så lenge den er fersk, gjelder den foran tallet over.",
+              "hybrid_source_availability_entity": "På betyr at kilden er aktiv for sesongen, ikke at brenneren går. Ikke valgt betyr alltid tilgjengelig; utilgjengelig eller ukjent betyr ikke tilgjengelig.",
+              "hybrid_source_capacity_kw": "Ikke satt betyr at kilden dekker hele behovet.",
+              "hybrid_source_hold_temp": "Temperaturen kilden holder sin del av kretsen på. Ikke satt: den løfter bare turvannet opp til varmekurven.",
+              "hybrid_source_design_spread": "Tur minus retur i dimensjoneringspunktet: omtrent 5 K for gulvvarme, 10 K for radiatorer.",
+              "hybrid_source_owns_dhw": "På når kilden, ikke varmepumpen, varmer varmtvannet mens den er tilgjengelig."
+            }
+          },
           "circulation": {
             "name": "Sirkulasjonspumpe",
             "data": {
@@ -1798,7 +1821,12 @@
       "heat_curve_out_of_range": "Den entiteten leser en verdi utenfor sitt eget deklarerte område, så den kan ikke forskyves trygt. Sjekk entiteten i integrasjonen sin først.",
       "heat_curve_entity_in_use": "Entiteten for varmekurveforskyvning skrives allerede av optimalisereren til et annet formål (et settpunkt, ventilen, kompressoren eller modusen). Velg en annen entitet for en av dem.",
       "too_many_rooms": "Høyst 32 romtermometre kan listes.",
-      "too_many_fault_text_entities": "Høyst 4 feiltekst-entiteter kan listes."
+      "too_many_fault_text_entities": "Høyst 4 feiltekst-entiteter kan listes.",
+      "hybrid_needs_valve": "Den ekstra varmekilden krever en strupende shuntventil mellom akkumulatortanken og varmekretsen.",
+      "hybrid_direct_slab": "Den ekstra varmekilden er ikke modellert med gulvplaten matet rett fra tanken. Velg oppsettet med én tank og ventil eller slå av kilden.",
+      "hybrid_two_tank": "Den ekstra varmekilden er ikke modellert i totanksoppsettet. Velg oppsettet med én tank og ventil eller slå av kilden.",
+      "hybrid_slab_shunt": "Den ekstra varmekilden er ikke modellert med en shunt på gulvkretsen. Velg oppsettet med én tank og ventil eller slå av kilden.",
+      "hybrid_with_wood": "Den ekstra varmekilden og vedfyringen kan ikke begge være på. Slå av en av dem."
     },
     "abort": {
       "factory_reset_done": "Tilbakestillingen er ferdig. Integrasjonen har lastet på nytt og planlegger igjen. For å angre tilbakestillingen, kjør handlingen Gjenopprett lært øyeblikksbilde.",

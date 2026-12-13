@@ -504,6 +504,18 @@ from . import (
     topology,
 )
 from .wood_fuel import wood_furnace_on
+from . import hybrid_source as hy
+from .const import (
+    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
+    CONF_HYBRID_SOURCE_CAPACITY_KW,
+    CONF_HYBRID_SOURCE_COST,
+    CONF_HYBRID_SOURCE_COST_ENTITY,
+    CONF_HYBRID_SOURCE_DESIGN_SPREAD,
+    CONF_HYBRID_SOURCE_ENABLED,
+    CONF_HYBRID_SOURCE_HOLD_TEMP,
+    CONF_HYBRID_SOURCE_OWNS_DHW,
+    DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+)
 from .entry_config import placed
 from . import cop_law
 from .flow_meter import house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
@@ -1848,6 +1860,14 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_WOOD_PRICE_SEK_M3, _SUGGESTED, _ByHass(lambda hass, cur: _money(10000, 10, hass, cur, "/m³")), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_FURNACE_EFFICIENCY, DEFAULT_WOOD_FURNACE_EFFICIENCY, _number(10, 95, 1, '%', slider=True), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_LIGHTING_LEAD_MINUTES, DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _number(0, 240, 15, 'min', slider=True), when=wood_furnace_on, group="wood"),
+    _F("building", CONF_HYBRID_SOURCE_ENABLED, False, bool, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_COST, _STORED, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh")), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_COST_ENTITY, _STORED, _entity_of(['sensor', 'number', 'input_number']), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, _STORED, _entity_of(['binary_sensor', 'switch', 'input_boolean']), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_CAPACITY_KW, _STORED, _number(0.5, 100, 0.5, 'kW'), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_HOLD_TEMP, _STORED, _number(25, 90, 1, '°C'), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, _number(2, 30, 0.5, 'K'), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_OWNS_DHW, False, bool, when=hy.configured, group="hybrid"),
     _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(['switch', 'input_boolean']), group="circulation"),
     # -- thermal_model
     _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone),
@@ -3865,7 +3885,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
     async def _plumbing_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
-        """The write-target kind (#398) and the flow-curve lift (#1067), validated."""
+        """The write-target kind (#398), the flow-curve lift (#1067) and the hybrid source's layout (D7), validated."""
         errors: dict[str, str] = {}
         merged = {**current, **submit}
         params = ThermalParameters.from_config(merged)
@@ -3884,6 +3904,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         if merged.get(CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
             # #3225: judged by the model's own predicate, never a copy of it.
             errors[CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
+        if refused := hy.refusal(merged, layout=params.topology_layout, wood=wood_furnace_on(merged)):
+            errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
         return errors
 
     def _building_finish(self, cleaned: dict[str, Any], merged: dict[str, Any]) -> dict[str, Any]:

@@ -1010,6 +1010,29 @@
               "wood_type": "Vedslaget du betalar för. Blandved är förvalet."
             }
           },
+          "hybrid": {
+            "name": "Extra värmekälla (panna)",
+            "data": {
+              "hybrid_source_enabled": "En prissatt extra värmekälla värmer huset",
+              "hybrid_source_cost": "Dess kostnad per kWh värme",
+              "hybrid_source_cost_entity": "Kostnadsentitet (valfri)",
+              "hybrid_source_availability_entity": "Säsongsbrytare (valfri)",
+              "hybrid_source_capacity_kw": "Dess största värmeeffekt (valfri)",
+              "hybrid_source_hold_temp": "Temperatur den håller sin del vid (valfri)",
+              "hybrid_source_design_spread": "Radiatorkretsens dimensionerande temperaturfall",
+              "hybrid_source_owns_dhw": "Den gör varmvattnet"
+            },
+            "data_description": {
+              "hybrid_source_enabled": "En panna, pelletskamin eller fjärrvärmeväxlare i serie på framledningen efter ackumulatortanken. Planen köper värme från pumpen bara där den är billigare än källan; integrationen styr aldrig källan. Kräver en strypande shuntventil med en tank och ingen vedpanna. Spara och öppna sidan igen för inställningarna.",
+              "hybrid_source_cost": "Bränslepris per levererad kWh värme, källans verkningsgrad inräknad. Används när ingen kostnadsentitet är vald eller den inte uppdaterats nyligen.",
+              "hybrid_source_cost_entity": "En sensor eller ett tal med kostnaden per kWh värme; så länge den är färsk gäller den före talet ovan.",
+              "hybrid_source_availability_entity": "På betyder att källan är aktiv för säsongen, inte att brännaren är tänd. Ej vald betyder alltid tillgänglig; otillgänglig eller okänd betyder inte tillgänglig.",
+              "hybrid_source_capacity_kw": "Ej satt betyder att källan täcker allt behov.",
+              "hybrid_source_hold_temp": "Temperaturen källan håller sin del av kretsen vid. Ej satt: den toppar bara framledningen upp till värmekurvan.",
+              "hybrid_source_design_spread": "Framledning minus retur vid dimensionerande punkt: cirka 5 K för golvvärme, 10 K för radiatorer.",
+              "hybrid_source_owns_dhw": "På när källan, inte värmepumpen, värmer varmvattnet medan den är tillgänglig."
+            }
+          },
           "circulation": {
             "name": "Cirkulationspump",
             "data": {
@@ -1798,7 +1821,12 @@
       "heat_curve_out_of_range": "Den entiteten visar ett värde utanför sitt eget angivna intervall, så den kan inte förskjutas säkert. Kontrollera entiteten i dess integration först.",
       "heat_curve_entity_in_use": "Entiteten för värmekurvans förskjutning skrivs redan av optimeraren för ett annat syfte (ett börvärde, ventilen, kompressorn eller driftläget). Välj en annan entitet för en av dem.",
       "too_many_rooms": "Högst 32 rumstermometrar kan anges.",
-      "too_many_fault_text_entities": "Högst 4 feltextentiteter kan anges."
+      "too_many_fault_text_entities": "Högst 4 feltextentiteter kan anges.",
+      "hybrid_needs_valve": "Den extra värmekällan kräver en strypande shuntventil mellan ackumulatortanken och värmekretsen.",
+      "hybrid_direct_slab": "Den extra värmekällan modelleras inte med golvplattan matad direkt från tanken. Välj layouten med en tank och ventil eller stäng av källan.",
+      "hybrid_two_tank": "Den extra värmekällan modelleras inte i tvåtankslayouten. Välj layouten med en tank och ventil eller stäng av källan.",
+      "hybrid_slab_shunt": "Den extra värmekällan modelleras inte med en shunt på golvkretsen. Välj layouten med en tank och ventil eller stäng av källan.",
+      "hybrid_with_wood": "Den extra värmekällan och vedpannan kan inte båda vara på. Stäng av en av dem."
     },
     "abort": {
       "factory_reset_done": "Återställningen är klar. Integrationen har laddats om och planerar igen. Kör åtgärden Återställ inlärd ögonblicksbild för att ångra återställningen.",

@@ -1919,6 +1919,25 @@ INPUT_MAX_AGE_MINUTES[CONF_THERMAL_POWER_ENTITY] = 30.0
 # forever, so it gets the reader's indoor-scale limit.
 INPUT_MAX_AGE_MINUTES[CONF_INDOOR_HUMIDITY_ENTITY] = 120.0
 
+# The hybrid second heat source (#4001, Markus8510; hybrid_source.py): the
+# mode, the entity saying the source is enabled for the season, whether it owns
+# hot water, its cost per kWh of heat (a number, and an entity that wins while
+# fresh), its most kW (absent: uncapped), the temperature it holds its section
+# at (absent: it tops the flow up to the curve), and the emitters' design
+# flow-to-return spread: about 5 K under a floor, the default, 10 K radiators.
+CONF_HYBRID_SOURCE_ENABLED: Final = "hybrid_source_enabled"
+CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: Final = "hybrid_source_availability_entity"
+CONF_HYBRID_SOURCE_OWNS_DHW: Final = "hybrid_source_owns_dhw"
+CONF_HYBRID_SOURCE_COST: Final = "hybrid_source_cost"
+CONF_HYBRID_SOURCE_COST_ENTITY: Final = "hybrid_source_cost_entity"
+CONF_HYBRID_SOURCE_CAPACITY_KW: Final = "hybrid_source_capacity_kw"
+CONF_HYBRID_SOURCE_HOLD_TEMP: Final = "hybrid_source_hold_temp"
+CONF_HYBRID_SOURCE_DESIGN_SPREAD: Final = "hybrid_source_design_spread"
+DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K: Final = 5.0
+# A fuel price is published about daily: a day and two hours of slack, after
+# which the entered number prices the source (design 4f7c96badd D6).
+INPUT_MAX_AGE_MINUTES[CONF_HYBRID_SOURCE_COST_ENTITY] = 26 * 60.0
+
 # The limits above are for a source that polls: one seen re-reporting an
 # unchanged value, whose silence therefore means it stopped. A source that
 # reports only on change writes nothing while its value holds, so its age
