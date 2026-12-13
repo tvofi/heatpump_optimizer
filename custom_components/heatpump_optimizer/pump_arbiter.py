@@ -83,10 +83,9 @@ row is configured (#1911). Inside a silent window it is held on; outside
 one, off; a boost releases it for the boost and it is held again after.
 An install with no silent rows never has it written. An Off window adds
 no write of its own: those steps are the idle row, and the power switch
-is not one of them. Switching the optimizer off writes nothing to it and
-undoes nothing, so a switch it turned on stays on. The reading that write causes
-keeps the learners off the interval, and it is not a further cap on the
-plan: the window's ceiling is the solve's.
+is not one of them. Off and unload hand it back with the row (below). The
+reading that write causes keeps the learners off the interval, and it is
+not a further cap on the plan: the window's ceiling is the solve's.
 
 **Its own writes are not evidence.** A mode the arbiter wrote must not reach
 the next solve as "the pump cannot heat" (:func:`own`), or a DHW-only step
@@ -100,32 +99,25 @@ read the pump before the record agrees (v6.6.12).
 :data:`COLD_LEASE_MINUTES` below :data:`COLD_RAIL_C` outdoors, while the
 house is below the plan's room temperature for the step. A house at or
 above it needs no space heat, so the lease does not hand the pump's own
-space thermostat a warm house (tvofi, v6.6.12). A stale or
-missing plan, comfort, an experiment and the end of the lease all get
-the baseline row above, and so do turning the optimizer off and unloading,
-the space set-point apart (:func:`_release_row`). A boost adds its duty to the plan step's (Boost Space Heating alone is
+space thermostat a warm house (tvofi, v6.6.12). A stale or missing plan,
+comfort, an experiment and the end of the lease all get the baseline row
+above. A boost adds its duty to the plan step's (Boost Space Heating alone is
 space only, DHW boost alone hot water only), and the global boost mode is
 both (:func:`_planned_duty`).
 
-**Off restores the space set-point** (tvofi, 2026-11-07, "Arbiter too",
-retracting 2026-09-26's "off writes nothing" for this slot). Before its first
-write the arbiter arms :mod:`off_restore` (:data:`CONSUMER`), which captures
-the entity's reading, persisted, as the person's baseline and writes it back
-on the change into Off and on every unload, a reload and a Home Assistant
-stop included (the hook's one rule). A reading equal to the arbiter's own
-last write is never captured: the baseline row's own target is, and the write
-is sent (:func:`_arm_space`). What a person sets while
-the optimizer is off is captured at the next arm; one set between writes is
-adopted as the baseline (:func:`_edited`), bounded to the entity's own
-range, and, while active, still written over.
-
 **Off and unload hand everything back** (D16 owner ruling, tvofi,
-2026-11-15: each written entity is returned to its baseline once; ADR-004).
-The power switch arms :data:`SUPPLY` before an off write and is restored to
-on, on a stale plan too; the mode, the hot-water set-point and the silent
-switch arm :data:`ROW` before a write and are restored by
-:func:`_release_row`, the baseline row with the cycle flags cleared. The
-switch registers first: the row is not written while it reads off.
+2026-11-15: each written entity is returned to its baseline once; ADR-004;
+the space set-point since tvofi, 2026-11-07, "Arbiter too"). The space
+set-point arms :data:`CONSUMER` before its first write, capturing the
+reading, persisted, as the person's baseline (:func:`_arm_space`); one a
+person sets while the optimizer is off is captured at the next arm, one set
+between writes is adopted within the entity's range (:func:`_edited`). The
+power switch arms :data:`SUPPLY` before an off write and is restored to on,
+on a stale plan too; the mode, the hot-water set-point and the silent switch
+arm :data:`ROW` before a write and are restored by :func:`_release_row`, the
+baseline row with the cycle flags cleared. The switch registers first: the
+row is not written while it reads off. An unload defers the row by
+:mod:`off_restore`'s unload grace (:func:`_retakes`).
 
 It acts at step boundaries: a one-minute tick (only while the option is not
 off) re-derives the step, since the solve runs every 30 minutes and a plan
@@ -482,12 +474,14 @@ def own(coord: Any, signals: Any) -> Any:
     is what the flag is for, and the reading is not a plan block: the
     window's ceiling is already the solve's, and this flag adds none.
     """
-    inp = coord.arbiter_inputs()
-    if duty_mode(inp.config) != DUTY_CONTROL or inp.mode == MODE_OFF:
-        return signals
-    if signals.mode.key not in _OWN_MODES:
+    if not _controls(coord.arbiter_inputs()) or signals.mode.key not in _OWN_MODES:
         return signals
     return replace(signals, mode_owned=True)
+
+
+def _controls(inp: ArbiterInputs) -> bool:
+    """The arbiter holds the pump: duty control, the optimizer in a plan mode."""
+    return inp.mode != MODE_OFF and duty_mode(inp.config) == DUTY_CONTROL
 
 
 def _slot_state(inp: ArbiterInputs, slot: str) -> Any:
@@ -1892,11 +1886,10 @@ async def apply(coord: Any, now: datetime | None = None) -> None:
 
 async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: str, now: datetime,
                      faulted: bool = False) -> None:
-    if inp.mode == MODE_OFF or mode != DUTY_CONTROL:
-        # Off writes nothing here: the baseline row and the space set-point's
-        # baseline are written back by off_restore (tvofi, 2026-11-15; ROW,
-        # CONSUMER), at the mode change and from the cycle until they land.
-        # What is left of the record is dropped here.
+    if not _controls(inp):
+        # Off writes nothing here: off_restore writes ROW and CONSUMER back at the mode
+        # change and from the cycle until they land (tvofi, 2026-11-15); what is left
+        # of the record is dropped here.
         if held.written or held.retry or held.space_before is not None:
             # A pending retry dies with control, and so does its warning.
             _forget(held)
@@ -2251,9 +2244,9 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
 async def release(coord: Any) -> None:
     """Unload: let go of the listeners and save the record; nothing is written.
 
-    The unload's restore (:mod:`off_restore`) has written the baseline row
-    and the space set-point's baseline back already, unless a latched fault
-    (:mod:`fault_hold`) held it; the latch and its repair go here.
+    The unload's restore (:mod:`off_restore`) has written the space set-point's
+    baseline back, and the row unless deferred or held by a latched fault
+    (:mod:`fault_hold`); the latch and its repair go here.
     """
     release_listeners(coord)
     held = state_for(coord)
@@ -2288,6 +2281,7 @@ async def _release_row(_hass: Any, entry: Any, _config: Any, reason: str) -> boo
     coord = getattr(entry, "runtime_data", None)
     if coord is None or (reason == "unload" and fault_hold.unload_holds(coord.entry)):
         return False
+    await _load(coord)  # a setup's hand-back runs before the new runtime's first pass
     inp, held, now = coord.arbiter_inputs(), state_for(coord), dt_util.now()
     if reason != "unload" and _pump_off(inp, held):
         return False
@@ -2303,6 +2297,12 @@ async def _release_row(_hass: Any, entry: Any, _config: Any, reason: str) -> boo
     if held.loaded:
         await _persist(coord)
     return True
+
+
+def _retakes(entry: Any) -> bool:
+    """A setup in the unload grace keeps :data:`ROW` for its first plan where it :func:`_controls` (#3529)."""
+    coord = getattr(entry, "runtime_data", None)
+    return coord is not None and _controls(coord.arbiter_inputs())
 
 
 def release_listeners(coord: Any) -> None:
@@ -2398,7 +2398,7 @@ def _space_restored(entry: Any, _entity_id: str, _value: float) -> None:
 
 
 off_restore.register_consumer(SUPPLY, _supply_restorer, stale=True)
-off_restore.register_release(ROW, _release_row)
+off_restore.register_release(ROW, _release_row, keeps=_retakes)
 off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint_c)
 
 
