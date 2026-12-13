@@ -1771,6 +1771,33 @@ R.check(
     f"{_ms_unset}",
 )
 
+
+def _ms_bound(min_kw, idle_kw, top_kw):
+    """Carry f25536b5's probe: the window's learned floor and running low end. The draws are ``MIN_IDLE``
+    idle readings at ``idle_kw``, then 96 runs asked at the minimum (1.0 kW where unset) drawing 0.8 kW to
+    0.8 + ``top_kw``. It also gives the threshold a cap at that low end would give where no minimum is set."""
+    d, p = _ms_draw(idle_kw), _ms_params(min_kw)
+    for i in range(96):
+        d.observe(0.8 + top_kw * (i % 12) / 11, min_kw or 1.0, min_kw, 6.0)
+    seen = d.observed()
+    low = None if seen is None else seen[0]
+    capped = max(_ms_on_kw(p), min(_mr_dr.IDLE_MARGIN * idle_kw, min_kw or (low or 0.0)))
+    return d.floor_kw, low, capped
+
+
+_ms_b = {(m, i, t): _ms_bound(m, i, t) for m in (0.0, 0.8) for i, t in ((2.0, 2.2), (2.0, 3.4), (0.4, 2.2))}
+R.check(
+    "carry f25536b5, minimum unset has no learned bound: the floor learner never sets one (its evidence band is "
+    "AGREE_TOLERANCE around a floor in force of 0), and the window's running low end, read only above "
+    "IDLE_MARGIN x the idle it would bound, is absent or above that raise where a pump's own 2.0 kW run is the "
+    "learned idle, so a cap at it loses that run; null: at a 0.8 kW minimum the floor learner learns 1.0 kW",
+    all(v[0] is None for k, v in _ms_b.items() if k[0] == 0.0)
+    and _ms_b[(0.0, 2.0, 2.2)][1] is None
+    and _ms_b[(0.0, 2.0, 3.4)][1] > _mr_dr.IDLE_MARGIN * 2.0 and _ms_b[(0.0, 2.0, 3.4)][2] > 2.0
+    and _ms_b[(0.8, 0.4, 2.2)][0] == 1.0,
+    str(_ms_b),
+)
+
 def _ms_signal(extra, idle_kw, reading_kw="0.4"):
     """The start counter's running class of one meter reading, read through the
     coordinator's own ``running_signal.source`` wiring, with ``idle_kw`` learned
