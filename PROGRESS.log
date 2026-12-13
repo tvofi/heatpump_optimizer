@@ -34,3 +34,4 @@
 1797141132 CKPT review done: blocking on semantic main conflict (#4244 x has_lever) snapshot 5892223d210a
 1797141196 DONE verdict pushed: blocked main-conflict (probe/rev-4155-b9b3210e 9582b3a5c0)
 1797143953 HB alive
+1797144467 CKPT delta review checks done; waiting env_drift and CI snapshot 7757243aa911
