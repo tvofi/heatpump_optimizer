@@ -1,0 +1,67 @@
+87c87
+< @@ -5588,10 +5601,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -5590,10 +5603,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+100c100
+< @@ -5599,12 +5610,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -5601,12 +5612,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+116c116
+< @@ -5634,10 +5642,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -5636,10 +5644,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+129c129
+< @@ -5725,8 +5731,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -5727,8 +5733,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+138c138
+< @@ -5750,15 +5754,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -5752,15 +5756,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+159c159
+< @@ -6512,12 +6514,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -6514,12 +6516,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+341c341
+< @@ -6591,6 +6591,7 @@
+---
+> @@ -6622,6 +6622,7 @@
+352c352
+< @@ -2765,7 +2765,7 @@ def _hw_step(*args):
+---
+> @@ -2768,7 +2768,7 @@ def _hw_step(*args):
+361c361
+< @@ -2816,4 +2816,286 @@ _hw_first = _hw_host._sysid.samples[0]
+---
+> @@ -2819,6 +2819,289 @@ _hw_first = _hw_host._sysid.samples[0]
+647c647,650
+<  sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
+---
+> +
+>  # R11-OUTSIDE-HYBRID-SOURCE-P3 (part 3a of #4001, Markus8510; design 558aa60aa6
+>  # sections 3 and 4a): the hybrid source's freeze rows, flags and availability.
+>  # Nothing offers the mode before part 3b, so each check drives it by constructed config.
+695c698
+< @@ -244,6 +244,7 @@
+---
+> @@ -245,6 +245,7 @@
+708,709c711,712
+< - "class_excess_loc": 16836,
+< + "class_excess_loc": 16833,
+---
+> - "class_excess_loc": 16828,
+> + "class_excess_loc": 16825,
+717,718c720,721
+< - "max_class_loc": 7552,
+< + "max_class_loc": 7539,
+---
+> - "max_class_loc": 7542,
+> + "max_class_loc": 7529,
+722c725
+<   "module_excess_loc": 21569,
+---
+>   "module_excess_loc": 21561,
+724c727
+< - "recorded_at": "edae518476f1ae787407ca818df01437cad956bb",
+---
+> - "recorded_at": "cd983524fb22e34b93f3c1b56491194a10caefcb",
