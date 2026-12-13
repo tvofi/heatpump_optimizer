@@ -1,0 +1,159 @@
+==========================================================================
+DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing 72445a43ec from scratch
+  key       a8850016ee77715ad233850b54ad59ef472305301b3d57c42f5d8a8f0b84e346
+  entry     /root/.cache/heatpump_optimizer/drift-baseline/a8850016ee77715ad233850b54ad59ef472305301b3d57c42f5d8a8f0b84e346.json
+    baseline_commit  6b0e361a73a5
+    baseline_tree    74dbeed47f90
+    cache_format     391552c099c1
+    driver_sha256    948cdb945bd6
+    environment      6c0b911d7e89
+    interpreter      2c0d5a52c59a
+    mode             5cf7504d9781
+    numeric_probe    554d2f4cd907
+    numpy_build      706d9da04a53
+    packages         a9c7fbf15750
+    platform         442a8de2c85b
+    sensitive        541346c5f2b4
+==========================================================================
+  captured 56 scenarios from branch
+  captured 56 scenarios from baseline
+  cached   the 72445a43ec baseline under key a8850016ee77715a in /root/.cache/heatpump_optimizer/drift-baseline/a8850016ee77715ad233850b54ad59ef472305301b3d57c42f5d8a8f0b84e346.json
+
+########## committed fixtures: staleness (#347) ##########
+  56 fixture(s) compared against this tree's capture; 1 of them float-free and compared exactly.
+
+  values (reported, never failed): 55 fixture(s), 35701 leaf/leaves differ from the committed files in value alone.
+  A float-bearing fixture can only be re-recorded honestly in the environment
+  that records them all; a dev box would poison it. Nothing here is failed on.
+  no committed fixture is stale
+  CLAIMED away_setback: 425 leaves moved (DHW first-solve seeds; objective 90.746806 -> 90.494591, down)
+         away_setback.compressor_starts: 11 vs 10
+         away_setback.deferred_energy_cost: 30.106719 vs 30.540083
+         away_setback.dhw_reasons[19]: 'idle_other_channel' vs 'idle_coasting'
+  ok    building_preset is byte-identical to 72445a43ec here
+  ok    capacity_curve is byte-identical to 72445a43ec here
+  ok    capacity_tariff is byte-identical to 72445a43ec here
+  may-drift capacity_tariff_15min: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  may-drift confidence_margins: did not move here (#4183 runner-conditional (SkylakeX kernel), mandate 6893738184, pending owner confirmation)
+  ok    config_flow is byte-identical to 72445a43ec here
+  ok    cool_rainy_summer is byte-identical to 72445a43ec here
+  ok    coord_all_features is byte-identical to 72445a43ec here
+  ok    coord_dhw is byte-identical to 72445a43ec here
+  ok    coord_grid_fee is byte-identical to 72445a43ec here
+  ok    coord_minimal is byte-identical to 72445a43ec here
+  ok    coord_two_zone is byte-identical to 72445a43ec here
+  ok    cop_scale_learned is byte-identical to 72445a43ec here
+  may-drift cycling_cost: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    dhw_cold_tank is byte-identical to 72445a43ec here
+  ok    dhw_large_tank is byte-identical to 72445a43ec here
+  ok    dhw_learned_windows is byte-identical to 72445a43ec here
+  ok    dhw_schedule_off is byte-identical to 72445a43ec here
+  MAY-DRIFT direct_flow_carnot: 652 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), widened)
+         direct_flow_carnot.deferred_energy_cost: 31.123069 vs 32.650816
+         direct_flow_carnot.dhw_heating_cost: 8.950532 vs 8.921001
+         direct_flow_carnot.dhw_power_schedule[7]: 0.0 vs 0.623437
+         direct_flow_carnot.dhw_power_schedule[14]: 0.0 vs 0.775525
+         direct_flow_carnot.dhw_power_schedule[15]: 0.6 vs 0.0
+         direct_flow_carnot.dhw_power_schedule[16]: 1.082417 vs 0.0
+         direct_flow_carnot.dhw_power_schedule[19]: 0.0 vs 0.6
+         direct_flow_carnot.dhw_power_schedule[21]: 0.603728 vs 0.0
+         direct_flow_carnot.dhw_power_schedule[27]: 1.573345 vs 2.4
+         direct_flow_carnot.dhw_power_schedule[61]: 1.296825 vs 1.46255
+  may-drift everything_on: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  ok    external_heat_active is byte-identical to 72445a43ec here
+  ok    extreme_prices is byte-identical to 72445a43ec here
+  may-drift flat_prices: did not move here (#1208 polish-every-candidate, owner ruling #1208 comment 208bed25)
+  MAY-DRIFT fuse_guard: 450 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+         fuse_guard.compressor_starts: 6 vs 5
+         fuse_guard.deferred_energy_cost: 34.818566 vs 34.704649
+         fuse_guard.dhw_reasons[40]: 'idle_other_channel' vs 'idle_coasting'
+         fuse_guard.dhw_reasons[41]: 'idle_other_channel' vs 'idle_coasting'
+         fuse_guard.dhw_reasons[42]: 'idle_other_channel' vs 'idle_coasting'
+         fuse_guard.dhw_reasons[43]: 'idle_other_channel' vs 'idle_coasting'
+         fuse_guard.dhw_reasons[44]: 'idle_other_channel' vs 'idle_coasting'
+         fuse_guard.dhw_reasons[45]: 'idle_other_channel' vs 'idle_coasting'
+         fuse_guard.dhw_reasons[46]: 'idle_other_channel' vs 'idle_coasting'
+         fuse_guard.dhw_reasons[47]: 'idle_other_channel' vs 'idle_coasting'
+  ok    horizon_48h is byte-identical to 72445a43ec here
+  ok    horizon_6h is byte-identical to 72445a43ec here
+  ok    legionella_due is byte-identical to 72445a43ec here
+  ok    legionella_due_low_setpoint is byte-identical to 72445a43ec here
+  ok    legionella_off is byte-identical to 72445a43ec here
+  CLAIMED mild_windy_rain: 421 leaves moved (DHW first-solve seeds; objective 29.904430 -> 29.900871, down)
+         mild_windy_rain.deferred_energy_cost: 6.552368 vs 6.588149
+         mild_windy_rain.dhw_reasons[2]: 'idle_coasting' vs 'idle_other_channel'
+         mild_windy_rain.dhw_reasons[3]: 'idle_coasting' vs 'idle_other_channel'
+  may-drift narrow_band: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    negative_prices is byte-identical to 72445a43ec here
+  ok    peak_masked is byte-identical to 72445a43ec here
+  may-drift precip_snow: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    price_risk is byte-identical to 72445a43ec here
+  may-drift shoulder: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  MAY-DRIFT shoulder_two_zone: 446 leaves moved (#1208 polish-every-candidate, third name)
+         shoulder_two_zone.compressor_starts: 8 vs 9
+         shoulder_two_zone.deferred_energy_cost: 4.02512 vs 4.097682
+         shoulder_two_zone.dhw_reasons[11]: 'idle_coasting' vs 'idle_other_channel'
+         shoulder_two_zone.displace_schedule[13]: -17.5 vs -18.4
+         shoulder_two_zone.displace_schedule[14]: -16.2 vs -17.3
+         shoulder_two_zone.displace_schedule[15]: -14.0 vs -14.6
+         shoulder_two_zone.displace_schedule[16]: -9.0 vs -10.3
+         shoulder_two_zone.displace_schedule[17]: -4.3 vs -5.4
+         shoulder_two_zone.displace_schedule[18]: -0.5 vs -1.4
+         shoulder_two_zone.displace_schedule[19]: 2.7 vs 2.0
+  ok    start_above_band is byte-identical to 72445a43ec here
+  CLAIMED start_below_band: 201 leaves moved (#4183 P2 (R11-NIGHTLY-COLD-RANK): the DHW solve runs the all-off plan as an undescended arm of _lowest_arm, ranked last against the descended plan, in place of main's fifth start, which the descent refined. Direction, origin/main dc0facbae7 vs head in one environment (env_drift.py --all): compressor_starts 5 -> 4, deferred_energy_cost -13.581852 -> -13.579716.; DHW first-solve seeds over #4183's all-off arm (merge of 72445a43ec); objective 6099.807169 -> 6099.806487, down)
+         start_below_band.deferred_energy_cost: -13.579716 vs -13.579749
+         start_below_band.displace_schedule[53]: 9.1 vs 9.2
+         start_below_band.displace_schedule[54]: 4.4 vs 4.5
+  ok    summer_dhw_only is byte-identical to 72445a43ec here
+  MAY-DRIFT tariff_plus_two_zone: 767 leaves moved (#1207 keep-gate (2e-2 -> 2e-5),)
+         tariff_plus_two_zone.deferred_energy_cost: 10.946829 vs 9.83877
+         tariff_plus_two_zone.displace_schedule[0]: -3.2 vs -2.6
+         tariff_plus_two_zone.displace_schedule[1]: -0.2 vs -0.5
+         tariff_plus_two_zone.displace_schedule[2]: 2.3 vs 1.3
+         tariff_plus_two_zone.displace_schedule[3]: 4.4 vs 2.7
+         tariff_plus_two_zone.displace_schedule[4]: 5.9 vs 4.5
+         tariff_plus_two_zone.displace_schedule[5]: 7.2 vs 5.9
+         tariff_plus_two_zone.displace_schedule[6]: 7.4 vs 6.3
+         tariff_plus_two_zone.displace_schedule[7]: 8.4 vs 7.4
+         tariff_plus_two_zone.displace_schedule[8]: 9.3 vs 7.8
+  may-drift valve_storage: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to)
+  ok    valve_storage_flat_prices is byte-identical to 72445a43ec here
+  ok    valve_storage_low_target is byte-identical to 72445a43ec here
+  ok    valve_storage_small_tank is byte-identical to 72445a43ec here
+  may-drift valve_storage_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift valve_upper_direct_slab: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  ok    wide_band is byte-identical to 72445a43ec here
+  ok    winter_single_dhw is byte-identical to 72445a43ec here
+  ok    winter_single_no_dhw is byte-identical to 72445a43ec here
+  MAY-DRIFT winter_two_zone_dhw: 567 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), owner)
+         winter_two_zone_dhw.deferred_energy_cost: 17.692447 vs 17.022958
+         winter_two_zone_dhw.dhw_reasons[87]: 'idle_other_channel' vs 'idle'
+         winter_two_zone_dhw.dhw_reasons[88]: 'idle_other_channel' vs 'idle_coasting'
+         winter_two_zone_dhw.displace_schedule[20]: 16.8 vs 16.4
+         winter_two_zone_dhw.displace_schedule[21]: 15.3 vs 14.5
+         winter_two_zone_dhw.displace_schedule[22]: 14.1 vs 13.2
+         winter_two_zone_dhw.displace_schedule[23]: 12.8 vs 12.2
+         winter_two_zone_dhw.displace_schedule[24]: 12.0 vs 11.9
+         winter_two_zone_dhw.displace_schedule[25]: 11.3 vs 11.9
+         winter_two_zone_dhw.displace_schedule[26]: 10.8 vs 11.9
+  may-drift winter_two_zone_no_dhw: did not move here (#1208 polish-every-candidate, owner)
+  may-drift wood_coil: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+
+5 MAY-DRIFT SCENARIO(S) MOVED, plan only
+These fixtures are non-reproducible across BLAS builds; only
+diffs outside MAY_DRIFT_JUDGED_KEYS are exempt. Plan drift
+is printed rather than judged:
+  direct_flow_carnot: #1207 keep-gate (2e-2 -> 2e-5), widened
+  fuse_guard: #1207 keep-gate (2e-2 -> 2e-5), widened to the
+  shoulder_two_zone: #1208 polish-every-candidate, third name
+  tariff_plus_two_zone: #1207 keep-gate (2e-2 -> 2e-5),
+  winter_two_zone_dhw: #1207 keep-gate (2e-2 -> 2e-5), owner
+Read the leaf diffs above. Never re-record them on a
+machine where golden.py already reports them as DIFF.
+
+NO UNCLAIMED DRIFT: 56 scenario(s) checked against 72445a43ec
+NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes
+rc=0

@@ -1,0 +1,168 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 16804 + both deltas = 16752
+  module_excess_loc: 21524 + both deltas = 21544
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1721 entries)
+  re-run the gate that owns this file before pushing
+commit a97a364178f836c5c8c1abe7116b68bed77ca83f
+Merge: 4d1ad0698d 72445a43ec
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Dec 13 13:24:30 2026 +0000
+
+    Merge origin/main 72445a43ec into fix/r11-d0-solver-basins-p2-optc-r2
+    
+    optimizer.py: main (#4183) runs the all-off plan as _lowest_arm's own
+    undescended arm and drops it from the DHW path's first space starts; the
+    branch builds those starts in _dhw_space_starts. Kept both: the helper
+    keeps the branch's guess, bang-bang, half-headroom, 0.35x and thermostat
+    seeds, loses the all-off start and with it its unused bounds parameter;
+    the start list takes main's one-expression extra_starts form; main's
+    one-line init_base sits under the branch's moved baseline call.
+    tests/features.py: _ss_run passes main's obj and the branch's reference;
+    the cold-start check pins four starts, the thermostat 0.20x seed last, no
+    all-off start, and main's cold == warm reading. The two duty-switch
+    replays filter the all-off arm at index 8, since the branch's
+    reference_power argument moved arm from 7.
+    tests/optimality.py and dev/audit/harnesses/r11_dhw_start_drop_scan.py
+    follow the helper's dropped bounds parameter and all-off start.
+
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/optimizer.py
+index 7fa01ef4ac..049aff0278 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -2272,12 +2272,11 @@ def _space_only_starts(
+ 
+ 
+ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power: np.ndarray,
+-                      headroom: np.ndarray, prices: np.ndarray, bounds: list[tuple[float, float]],
+-                      p_max: float, dt: float, two_zone: bool) -> list[np.ndarray]:
++                      headroom: np.ndarray, prices: np.ndarray, p_max: float, dt: float, two_zone: bool) -> list[np.ndarray]:
+     """The DHW path's first space multi-start set, the guess first, each inside ``headroom``.
+ 
+-    The guess's energy anchors a bang-bang start, half the headroom, the 0.35x
+-    start (R1-D0-01) and the all-off start (D0-s3-02). The reference's energy anchors a 0.20x
++    The guess's energy anchors a bang-bang start, half the headroom and the 0.35x
++    start (R1-D0-01); the all-off plan is ``_lowest_arm``'s own arm (D0-s3-02). The reference's energy anchors a 0.20x
+     seed and, two-zone only, a 0.35x one; without them two-zone winter days shipped 0.758 and
+     0.231 above them (D0-s1-01). A single zone's 0.35x seed won no cell measured.
+     The guess stays: dropped, a priced-stops day at -8 degC shipped a worse
+@@ -2290,7 +2289,7 @@ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power:
+     ref_kwh = float(np.sum(np.minimum(reference_power[: len(headroom)], headroom)) * dt)
+     return _unique_starts([
+         guess, ranked(energy), headroom * 0.5, ranked(energy * _LOW_ENERGY_START_FRACTION),
+-        _lower_bound_start(bounds), *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),) if two_zone else ()),
++        *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),) if two_zone else ()),
+         ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION)])
+ 
+ 
+@@ -5210,37 +5209,9 @@ class HeatPumpOptimizer:
+             return (off := _lower_bound_start(bounds)), "optimal", float(objective(off, dhw_plan))
+         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
+         guess = self._seed_pinned_guess(guess, bounds)
+-<<<<<<< 4d1ad0698d (Merge remote-tracking branch 'origin/main' into fix/r11-d0-solver-basins-p2-optc-r2)
+         # A warm start is a genuinely good lead and the only start.
+-        starts = [guess] if warm_start is not None else _dhw_space_starts(
+-            guess, init_base, reference_power, headroom, prices, bounds, p_max, dt, self.model.params.two_zone_enabled)
+-        if h.extra_starts:
+-            starts = list(h.extra_starts) + starts
+-=======
+-        # A warm start is a good lead, so it goes first; the structural candidates matter only on the initial solve.
+-        # The low-energy seed rides along as in the space-only path (R1-D0-01): without it every
+-        # candidate anchors to one total energy and arbitrage days refine into one basin.
+-        starts = [*(h.extra_starts or ()), guess]
+-        if warm_start is None:
+-            energy = float(np.sum(np.minimum(init_base, headroom)) * dt)
+-            starts.append(
+-                np.minimum(
+-                    _price_ranked_start(prices, energy, p_max, dt), headroom
+-                )
+-            )
+-            starts.append(headroom * 0.5)
+-            starts.append(
+-                np.minimum(
+-                    _price_ranked_start(
+-                        prices,
+-                        energy * _LOW_ENERGY_START_FRACTION,
+-                        p_max,
+-                        dt,
+-                    ),
+-                    headroom,
+-                )
+-            )
+->>>>>>> 72445a43ec (Merge pull request #4275 from tvofi/dependabot/pip/tests/pip-6da0410b40)
++        starts = [*(h.extra_starts or ()), *([guess] if warm_start is not None else _dhw_space_starts(
++            guess, init_base, reference_power, headroom, prices, p_max, dt, self.model.params.two_zone_enabled))]
+         descent = _descent_pair(self, objective, objective_batch)[0]
+         try:
+             if first:
+diff --git a/tests/features.py b/tests/features.py
+remerge CONFLICT (content): Merge conflict in tests/features.py
+index 5b2c4d6ac2..08bc8bfcb7 100644
+--- a/tests/features.py
++++ b/tests/features.py
+@@ -38729,11 +38729,7 @@ def _ss_run(dhw, warm=None, h=None, stub=_ss_stub, obj=_ss_obj):
+             np.asarray(dhw, dtype=float),
+             None if warm is None else np.asarray(warm, dtype=float),
+             _SsNS(**vars(h if h is not None else _ss_h), dt=_ss_dt, prices=_ss_prices),
+-<<<<<<< 4d1ad0698d (Merge remote-tracking branch 'origin/main' into fix/r11-d0-solver-basins-p2-optc-r2)
+-            _ss_pmax, _ss_init, _ss_init, _ss_obj, _ss_batch,
+-=======
+-            _ss_pmax, _ss_init, obj, _ss_batch,
+->>>>>>> 72445a43ec (Merge pull request #4275 from tvofi/dependabot/pip/tests/pip-6da0410b40)
++            _ss_pmax, _ss_init, _ss_init, obj, _ss_batch,
+         )
+     finally:
+         _ss_mod._multi_start_minimize = _ss_real
+@@ -38802,24 +38798,16 @@ R.check(
+ )
+ 
+ _ss_cold, _, _ = _ss_run([0.0, 0.0, 0.0])
+-<<<<<<< 4d1ad0698d (Merge remote-tracking branch 'origin/main' into fix/r11-d0-solver-basins-p2-optc-r2)
+ # The guess is half the headroom (`_unique_starts` keeps one); one zone takes the thermostat's 0.20x seed, not its 0.35x one.
+ _ss_deep = _ss_mod._price_ranked_start(_ss_prices, float(np.sum(_ss_init)) * _ss_dt * _ss_mod._DEEP_LOW_ENERGY_START_FRACTION, _ss_pmax, _ss_dt)
+-_ss_st = [list(st) for st in _ss_calls[0]["starts"]] if _ss_calls else None
++_ss_st, _ss_off = ([list(st) for st in _ss_calls[0]["starts"]], [lo for lo, _ in _ss_calls[0]["bounds"]]) if _ss_calls else ([], None)
++_ss_warm = _ss_run([0.0, 0.0, 0.0], warm=_ss_init)[0]
+ R.check(
+-    "the first solve (no warm start) adds the structural seeds, the all-off "
+-    "start (D0-s3-02) and, last, the thermostat's 0.20x seed (D0-s1-01)",
+-    len(_ss_calls) == 1 and len(_ss_st) == 5 and [low for low, _ in _ss_calls[0]["bounds"]] in _ss_st and _ss_st[-1] == list(_ss_deep),
+-    f"starts={_ss_st} — one start means the warm-start gate was inverted and the D0-01 seeds never ran; no all-zero start means the all-off start was dropped",
+-=======
+-_ss_cold_starts, _ss_warm = _ss_calls[0]["starts"] if _ss_calls else [], _ss_run([0.0, 0.0, 0.0], warm=_ss_init)[0]
+-R.check(
+-    "the first solve (no warm start) adds the three structural seeds and neither descends nor ranks the all-off plan, "
+-    "which _lowest_arm runs as an arm of its own (D0-s3-02)",
+-    len(_ss_cold_starts) == 4 and list(_ss_cold) == [6.0] * 3 == list(_ss_warm) and not any(
+-        list(s) == [lo for lo, _ in _ss_calls[0]["bounds"]] for s in _ss_cold_starts),
+-    f"nstarts={len(_ss_cold_starts)} cold {list(_ss_cold)} warm {list(_ss_warm)}; 1: gate inverted, 5: all-off descended",
+->>>>>>> 72445a43ec (Merge pull request #4275 from tvofi/dependabot/pip/tests/pip-6da0410b40)
++    "the first solve (no warm start) adds the structural seeds and, last, the thermostat's 0.20x seed (D0-s1-01), "
++    "and neither descends nor ranks the all-off plan, which _lowest_arm runs as an arm of its own (D0-s3-02)",
++    len(_ss_st) == 4 and _ss_st[-1] == list(_ss_deep) and list(_ss_cold) == [6.0] * 3 == list(_ss_warm)
++    and _ss_off not in _ss_st,
++    f"starts={_ss_st} cold {list(_ss_cold)} warm {list(_ss_warm)}; one start: gate inverted, an all-zero start: all-off descended",
+ )
+ 
+ _ss_pin_h = _SsNS(
+@@ -98980,7 +98968,7 @@ _DSP_E_STARTS = {
+ 
+ 
+ def _dsp_e_solve(seen, start):
+-    args = next(a for a in seen.solves if a[7:8] != (_dsp_om._OFF,))  # a descended arm's solve, not the all-off arm's
++    args = next(a for a in seen.solves if a[8:9] != (_dsp_om._OFF,))  # a descended arm's solve, not the all-off arm's
+     power, status, score = seen.opt._solve_space(_dsp_e_tank, start, *args[2:])
+     return power, status, score, float(args[6](start, _dsp_e_tank))
+ 
+@@ -99713,7 +99701,7 @@ _dsp_marked = np.full(96, 0.5)
+ _dsp_real_commit = _dsp_om._commit_runs
+ _dsp_om._commit_runs = lambda _opt, _h, scope, relaxed, *_rest: (relaxed[0], (*scope[:3], _dsp_marked))
+ try:
+-    _dsp_e.opt._solve_space(*next(a for a in _dsp_e.solves if a[7:8] != (_dsp_om._OFF,)))
++    _dsp_e.opt._solve_space(*next(a for a in _dsp_e.solves if a[8:9] != (_dsp_om._OFF,)))
+ finally:
+     _dsp_om._commit_runs = _dsp_real_commit
+ R.check(

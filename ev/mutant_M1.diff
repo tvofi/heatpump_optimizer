@@ -1,0 +1,4 @@
+5213c5213
+<         starts = [*(h.extra_starts or ()), *([guess] if warm_start is not None else _dhw_space_starts(
+---
+>         starts = [*(h.extra_starts or ()), *([guess] if True else _dhw_space_starts(

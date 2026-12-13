@@ -1,0 +1,26 @@
+2026-12-13T14:25:08.5525197Z   ok   synthetic-dhw-only.json: unit
+2026-12-13T14:25:08.5525435Z   ok   synthetic-dhw-only.json: no_default
+2026-12-13T14:25:08.5525682Z   ok   synthetic-dhw-only.json: agreement
+2026-12-13T14:25:08.5525919Z   ok   synthetic-dhw-only.json: cycle
+2026-12-13T14:25:08.5526157Z   ok   synthetic-dhw-only.json: not_frozen
+2026-12-13T14:25:08.5526388Z   ok   synthetic-dhw-only.json: away
+2026-12-13T14:25:08.5526749Z   FAIL synthetic-dhw-only.json: cycle_cost  [1 offender(s): cpu_ratio 2.151 over its budget 2.084]
+2026-12-13T14:25:08.5527192Z   ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle cpu
+2026-12-13T14:25:08.5527580Z   ok   synthetic-dhw-only.json: the cpu arm doubles the whole span cpu_ratio times
+2026-12-13T14:25:08.5527963Z   ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle memory
+2026-12-13T14:25:08.5528307Z   ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle loop
+2026-12-13T14:25:08.5528702Z   ok   synthetic-dhw-only.json: the loop arm doubles the whole span loop_cpu_ratio times
+2026-12-13T14:25:08.5529048Z   ok   AWAY_COVERED names committed fixtures
+2026-12-13T14:25:08.5529367Z   ok   the doubled-cost arms are skipped on committed fixtures only, never all
+2026-12-13T14:25:08.5529733Z 
+2026-12-13T14:25:08.5529818Z replay lane wall time 1572.2 s
+2026-12-13T14:25:08.5530096Z   ok   lane wall time within the pull-request replay job's headroom
+2026-12-13T14:25:08.5530298Z 
+2026-12-13T14:25:08.5530388Z 1 of 206 replay checks FAILED
+2026-12-13T14:25:08.6323078Z ##[error]Process completed with exit code 1.
+2026-12-13T14:25:08.6443550Z Post job cleanup.
+2026-12-13T14:25:08.7114955Z [command]/usr/bin/git version
+2026-12-13T14:25:08.7148423Z git version 2.56.1
+2026-12-13T14:25:08.7174162Z Temporarily overriding HOME='/home/runner/work/_temp/bf1872fe-deaf-49f4-8eb1-fcdf8cfc1bd3' before making global git config changes
+2026-12-13T14:25:08.7175076Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-13T14:25:08.7178446Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
