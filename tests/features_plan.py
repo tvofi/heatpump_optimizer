@@ -6129,8 +6129,9 @@ R.check(
 
 
 def _bp_rank(plant, out_c, clamp, priced=True):
-    """``plant`` at ``out_c``: per ``_co_optimize`` call whether it scored its re-planned hot-water candidate and
-    adopted it (the plan it returned is not the incumbent's), and the valve hold ranking's sides (objective,
+    """``plant`` at ``out_c``: per ``_co_optimize`` call whether it scored its re-planned hot-water candidate,
+    adopted it (the plan it returned is not the incumbent's) and, refused, left the requirement it entered with
+    (``None`` adopted), and the valve hold ranking's sides (objective,
     ``dhw_breach_cost``) with the side taken; ``priced=False`` zeroes the price."""
     opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(**{
         "min_electrical_power": 0.53, "max_electrical_power": 3.0, "dhw_enabled": True, "dhw_tank_volume": 200.0,
@@ -6139,9 +6140,10 @@ def _bp_rank(plant, out_c, clamp, priced=True):
     coopt, holds = [], []
 
     def co(h, **kw):
-        scored = []
+        scored, entry = [], opt._dhw_requirement
         got = real_co(h, **{**kw, "solve_space": lambda *a, **k: scored.append(1) or kw["solve_space"](*a, **k)})
-        coopt.append((bool(scored), got[1] is not kw["dhw_power"]))
+        adopted = got[1] is not kw["dhw_power"]
+        coopt.append((bool(scored), adopted, None if adopted else opt._dhw_requirement is entry))
         return got
 
     def derive(*a, **k):
@@ -6171,14 +6173,16 @@ def _bp_rank(plant, out_c, clamp, priced=True):
 # walk's priced shortfall (_hot_water_score). A weak 1.5 kW pump at 0 C, levels free: the candidate scores
 # lower on electricity but its walk falls under the requirement where the incumbent's holds, and it is
 # refused. A 120 l tank at -10 C, levels clamped: the candidate scores higher but holds where the incumbent
-# falls short, and it is adopted. Null: the price zeroed reverses both. Each row asserts it scored a candidate.
+# falls short, and it is adopted. Null: the price zeroed reverses both. Each row asserts it scored a candidate;
+# a refusal leaves the requirement the call entered with.
 _bp_weak = {"max_electrical_power": 1.5, "min_electrical_power": 0.4}
 _bp_co = [(_bp_rank(plant, out_c, clamp)[0][:1], _bp_rank(plant, out_c, clamp, priced=False)[0][:1])
           for plant, out_c, clamp in ((_bp_weak, 0.0, False), ({"dhw_tank_volume": 120.0}, -10.0, True))]
 R.check(
     "_co_optimize ranks its re-planned hot-water candidate with each walk's priced shortfall: a cheaper plan that "
-    "breaches is refused, a dearer one that holds is adopted (null: unpriced, both reverse)",
-    _bp_co == [([(True, False)], [(True, True)]), ([(True, True)], [(True, False)])],
+    "breaches is refused, a dearer one that holds is adopted, a refusal keeps the entry requirement (null: unpriced, "
+    "both reverse)",
+    _bp_co == [([(True, False, True)], [(True, True, None)]), ([(True, True, None)], [(True, False, True)])],
     f"{_bp_co}",
 )
 
