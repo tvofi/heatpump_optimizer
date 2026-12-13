@@ -1,0 +1,9 @@
+  ok   a run whose OWN conclusion is not a passing one is FAILED, whatever its jobs say
+  ok   a failed lane is superseded only by a NEWER in-flight run that concluded the same job green; every other arm stays FAILED
+  ok   main fetches the in-flight run's jobs and grades with them: a superseded failure exits 0, a newer failed or unreadable lane stays FAILED, and a green concluded run fetches nothing
+  FAIL every pinned grader given a token runs its own copy under the Actions token on the pull request  [seams=['.claude/workflows/budget_raise_gate.py', '.claude/workflows/field_coverage.mjs', '.claude/workflows/policy_lint.mjs', '.claude/workflows/policy_lint_envmatrix.mjs', 'tests/nightly_status.py', 'tools/audit/seat/gh_read_run.py', 'tools/ci/codescan_wait.py', 'tools/ci/gate.py', 'tools/ci/prelude.py'] unarmed=['.claude/workflows/field_coverage.mjs', '.claude/workflows/policy_lint.mjs'] stale exemptions=[] arm mismatch=graders-head-copy.steps[5].uses ('actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce' != 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1'): arm the grader in graders-head-copy and in _PT_JOB_CANON together, or give it a reason in _PT_EXEMPT]
+  FAIL and any edit to the arm's job, or to what reaches it, disarms it (null control)  [mismatch at head: graders-head-copy.steps[5].uses ('actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce' != 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1'); still armed under: []]
+  ok   after a floor-FAIL re-validation each coverage ledger holds one row per script and no `reused` row
+  ok   a red script whose output has no FAIL line still names its reason
+  ok   run_script returns the stdout whose FAIL line names the red check (#1134)
+2 of 3084 ENTITY CHECKS FAILED
