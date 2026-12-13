@@ -746,6 +746,13 @@ INERT_EXCEPT = (
     # INERT, this file joins the recorded closure, so a carry-rule edit selects
     # tests/entities.py.
     "tools/audit/seat/review_carry.py",
+    # R11-TRAIN-THROUGHPUT-P2 (#4261): tests/entities.py opens churn_guard.py and
+    # its self-test, measured beside the blast rank that reads `parse_verdict` and
+    # `standing` (CI's closures job 150924306758 at 8ba549d5: UNDER-SCOPED on both,
+    # closures-autofix skip-merge-failed, INERT and read). Same route as
+    # review_carry.py: tools/audit/seat/ stays INERT, these join the recorded closure.
+    "tools/audit/seat/churn_guard.py",
+    "tools/audit/seat/churn_guard_selftest.py",
     # R9-RO-6: the device-fixture scripts moved under tools/devices/, which is
     # INERT. tests/entities.py and tests/features.py import them, so an edit
     # selects those scripts. Left inside the prefix they would be declared

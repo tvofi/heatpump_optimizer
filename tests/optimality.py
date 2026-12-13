@@ -1065,8 +1065,7 @@ _g_n = 96
 _g_prices = np.linspace(0.5, 2.0, _g_n)
 _g_head = np.full(_g_n, 3.0)
 _g_ref = np.full(_g_n, 1.0)
-_g_args = (np.full(_g_n, 1.5), np.full(_g_n, 1.5), _g_ref, _g_head, _g_prices,
-           [(0.0, 3.0)] * _g_n, 3.0, DT)
+_g_args = (np.full(_g_n, 1.5), np.full(_g_n, 1.5), _g_ref, _g_head, _g_prices, 3.0, DT)
 _g_035 = np.minimum(_kb_mod._price_ranked_start(
     _g_prices, float(np.sum(_g_ref) * DT) * _kb_mod._LOW_ENERGY_START_FRACTION, 3.0, DT), _g_head)
 
