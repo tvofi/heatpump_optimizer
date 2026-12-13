@@ -1,3 +1,4 @@
 1797130951 INIT r11-d0-solver-basins-p2-optc-r2-4240-repair2
 1797130962 HB alive
 1797131096 CKPT started from PR head 69316e64; measuring single-zone payments snapshot f144cb75e583
+1797131414 CKPT single-zone five-start payment (V1) committed 43cc987ec8; kernels+drift running snapshot f40c8f812fa4
