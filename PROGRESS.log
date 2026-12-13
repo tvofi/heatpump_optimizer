@@ -4,3 +4,4 @@
 1796830443 CKPT mutants killed; coil-wood defect reproduced under forced cold-rank on 4 kernels snapshot 28a30c36d477
 1796830703 DONE verdict pushed: blocked 7544061ff4 defect (cold all-off rank breaks coil-wood agreement) at probe/rev-4183-32fd139c dbd4fe73c0
 1797120038 HB alive
+1797120172 CKPT setup done; packet rendered; head moved by main merge only (CARRY) snapshot 918b52df4c94
