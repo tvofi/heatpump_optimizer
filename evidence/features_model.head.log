@@ -75,6 +75,8 @@
   ok   zone emitters: the floor-loop return slot is named by the lower answer (96 rows)
 
 -- every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)
+  ok   the literal-room rule catches every pairing shape in its corpus and nothing else
+  ok   no tank loss coefficient is paired with a literal room: every one reads its tank's room
   ok   the fixed ambient name survives only as the default's definition, its delta and its alias
   ok   the option reads into the parameters and the hot-water store; unset is the 20 °C reference room
   ok   the options flow asks for the room once, on the heat-storage page, -10..35 °C, default the reference room
@@ -105,10 +107,14 @@
   ok   a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit
   ok   the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer
   ok   the separate hot-water store keeps the 20 °C number under an 8 °C probe; the combi store, the buffer, takes it
+  ok   the battery view's buffer, hot-water and wood tanks each lose to the room the model gives that tank
+  ok   an 8 °C number raises every tank's loss; an 8 °C probe the buffer's alone; at 20 °C either is no change, bit for bit
+  ok   combi: the one store, the buffer, follows the probe; no separate hot-water tank is counted beside it
   ok   under 60 °C air the charge ceiling takes no gain from it, closing at the pump's own 50 °C; a 20 °C room's loss closes it lower
   ok   the buffer's room is the sensor's usable reading, else the number; the other tanks keep the number throughout
   ok   null control: with no sensor configured the parameters carry no reading and read the 20 °C reference room
-  ok   every one of the 144 D12 rows: the probe moves the buffer and a combi store its air's way, the rest never; no probe or an unusable one is the number, bit for bit
+  ok   every one of the 144 D12 rows: the probe moves the buffer and a combi store its air's way, battery view included, the rest never; no probe or an unusable one is the number, bit for bit
+  ok   the curve learner runs, keeps a stored bias and is offered only where a displace sink exists (R11-D12-curve-learner-surface)
 
 -- the diagnosis's finite, no-op and threshold guards (R11-MUTPIN-diagnosis)
   ok   an infinite realised value is skipped: no contribution, a finite unexplained term
@@ -199,6 +205,14 @@
   ok   the house meter's kW reaches a fabric learner's replay step as given
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
+  ok   each hybrid freeze row refuses exactly D8's kinds (never CEILING or DELIVERED_RATIO) and ranks after every shared reason and after away and away recovery, so a sensor reason is never masked; it ranks before the unplanned-charge evidence
+  ok   availability is the enabled flag AND the mapped entity: unmapped is always, off is off, unknown and stale are their own reasons, cooling is unavailable; a disabled source wins over manual, manual over cooling; the defaults are enabled and not manual
+  ok   the hybrid facts: manual, an unknown or unusable entity and a stale one raise the space row (r2: stale frozen apart from a definite off); off, disabled and cooling raise nothing; the source owns hot water only while available and flagged; an unconfigured mode adds no field; a mapped entity with no reading yet is unknown (fail closed until part 3b reads it)
+  ok   on a real coordinator the hybrid rows read the flags and the mapping: manual and a mapped entity with no reading yet freeze the space kinds, a disabled source does not, the ceiling ask is admitted, a draw is refused only while the source owns hot water and is available; with the indoor key absent manual still freezes the space kinds; with the mode unconfigured a set flag changes nothing (D12 null)
+  ok   mode unconfigured: the coordinator's freeze facts equal the base's field for field, every hybrid field false (D12 null control)
+  ok   on a real coordinator the pump's observed cooling mode reaches the hybrid facts: a source owning hot water, or a mapped entity not yet read, raises its row in heating and nothing in either cooling mode; manual raises the space row in every mode (manual outranks cooling)
+  ok   the flags persist across a restart through async_set_hybrid_source; a fresh, predating, unreadable or non-mapping store restores the defaults field by field; an unconfigured mode neither writes nor restores (no file is created); a toggle made while the restore is pending waits for it and is not overwritten by it
+  ok   each hybrid switch writes its own flag through async_set_hybrid_source and reads it back; both switches read their own flag at every state, the two where enabled and manual differ included; the switch publishes its state at once without awaiting the refresh, the setter's default refresh runs once
+  ok   the two hybrid switches exist only with the mode configured, each under its own translation key and registry key
 
-ALL 177 FEATURE CHECKS (MODEL SEAM) PASSED
-rc=0
+ALL 192 FEATURE CHECKS (MODEL SEAM) PASSED

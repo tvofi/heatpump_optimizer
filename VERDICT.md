@@ -1,42 +1,36 @@
-Fix review: blocked e78875523b95d679bea36f6c2c8833ebeb428534 class-open: axis buffer standing-loss reader unenumerated (e.g. battery.build buffer_tank ambient_temperature=20.0)
+Fix review: merge 40f7fe76bbd2b61dc369df692651a45885a84e5c
 
-bus-nonce: b99802dd13c682beef8ba89d506d972c
+bus-nonce: 13b4e201d7dfce56e5ba9d41eae88ad0
+pending-ci: gate, tests / closures, tests / coverage, tests / mutation
 
-Round: the first verdict on this PR. The packet reads `Review scope: full`: no verdict or probe ref names the reviewed head 3eff333865ee768be7f4c19164962594814d40dd, so there is no earlier finding to resolve and the whole three-dot diff was reviewed.
+## Scope
 
-## Block
+Round: a later round, scoped to the delta (fix-review.md step 12; orchestrator ruling 2026-12-13, --past-three) from the reviewed head b02e4ceab2b51281f65d295282629b902233273e. The block at e78875523b raised one class-open axis, the battery buffer standing-loss reader. In the PR's own diff, b02e4cea and 40f7fe76 differ in one thing: commit 47c4f3ccd3 (battery.py, three `ambient_temperature=` arguments; tests/features_model.py, a literal-room census plus battery-view checks) and 18dddbef6e (wording of a test comment). Everything else between the two heads comes from main merges: `ci: merge main` commits and tvofi merges of origin/main whose resolutions carry main only. The PR-own diff hunks for coordinator, optimizer, thermal_model, strings, translations, budgets and closures move only by line offset or by main's own figures. No other axis is reopened.
 
-The body claims "Every buffer standing-loss reader takes it in place of `tank_room_temp`." The enumeration rule it names, `_tr_readers` and the follow-set AST rule in tests/features_model.py, finds readers of the attributes `tank_room_temp`, `buffer_room_temp` and `buffer_room_current`. It cannot see a buffer standing loss taken against a literal.
-
-custom_components/heatpump_optimizer/battery.py, `build`, adds the `buffer_tank` StorageComponent with `loss_kw_per_c=params.buffer_tank_heat_loss_coefficient` and `ambient_temperature=20.0` (line 364). `StorageComponent.standing_loss_kw` is `loss_kw_per_c * (temperature - ambient_temperature)`. That standing loss feeds `discharge_rate_kw`, `hours_of_autonomy` and the round-trip efficiency, and is published as a component attribute of the thermal-battery sensors (coordinator.py:10869 `battery_view.build`; sensor.py `thermal_battery`).
-
-Reachable on every install with the buffer as a store (`buffer_is_store`) and the new probe configured, combi included, since the combi store is this component (battery.py's comment at line 322). This is the outdoor or unheated-space buffer the feature exists for. The body names no residue category for it.
-
-Measured with the reviewer's instrument ev/battery_probe.py (the reviewer's, not the finder's), a 300 L two-zone buffer with a throttling valve at 50 °C, at this head:
-- no probe, number unset: battery buffer loss 0.08078 kW; the model's loss 0.080780 kW
-- probe live at -10 °C: battery buffer loss 0.08078 kW (unmoved); the model's loss 0.161561 kW
-- number 8 °C, no probe: battery buffer loss 0.08078 kW (unmoved); the model's loss 0.113093 kW
-
-The published view stays at a 20 °C room while the plan prices the probe's air. The fix belongs in `battery.build`: the `buffer_tank` component's ambient becomes `params.buffer_room_temp`. Add a check that drives it with the probe live, plus its null control, a probe at 20 °C that leaves it bitwise unchanged. Widen the enumeration rule so that a `*_heat_loss_coefficient` paired with a literal ambient is caught.
-
-The same function's `dhw_tank` (line 335) and `wood_tank` (line 383) components also take a literal 20.0 rather than `tank_room_temp`. That is outside this PR's buffer claim (the number axis, from the predecessor R11-D12-tank-ambient) and is carried under `## Findings`. It is the same function and the same edit.
-
-## Findings
-
-- Follow-up: battery.py `build`'s `dhw_tank` and `wood_tank` components take their standing loss against a literal 20.0 °C, not `ThermalParameters.tank_room_temp`. The published thermal-battery loss and autonomy for a cellar or outbuilding tank ignore the "Tank room temperature" option. ev/battery_probe.py shows the literal on the buffer row; the same constant sits at battery.py:335 and :383. This is a D12 gap of R11-D12-tank-ambient (done) that its census rule could not see. It is routed to this group because the block above returns it to its fixer with the same function open. Carry: R11-D12-tank-ambient-entity
+**class-open (battery buffer standing-loss reader) resolved? yes.**
 
 ## Evidence
 
-- RESULT head: e78875523b95d679bea36f6c2c8833ebeb428534 (ev/HEAD.txt); the PR's live head read by REST is the same SHA.
-- RESULT merge: `git merge-tree --write-tree origin/main e78875523b` rc 0, no conflict.
-- RESULT tests at head: `PYTHONPATH=tests/hastub python3 tests/features_model.py`: ALL 177 FEATURE CHECKS (MODEL SEAM) PASSED, rc 0 (ev/features_model.head.log); `tests/features_inputs.py`: ALL 75 FEATURE CHECKS (inputs) PASSED.
-- RESULT the reviewer's targeted mutants on the new edge (ev/mutants.txt), each killed by tests/features_model.py:
-  - M1, dropping the `room.ok` guard in `_live_sensor_fields`: fails "the buffer's room is the sensor's usable reading, else the number", on the stale row.
-  - M2, dropping the `INPUT_MAX_AGE_MINUTES` row: KeyError.
-  - M3, dropping the `INPUT_PLAUSIBLE_RANGE_C` row: fails on the -127 °C row.
-  - tests/features_inputs.py stays green under all three; the model seam is the pin.
-- RESULT the round note's vacuous probe (`proto/vacuous-probe`, `--head HEAD --base <merge-base> --body <PR body>`): FAIL, rule C 5. These are the line reverts coordinator.py:4320, :5576 and optimizer.py:1374, :3844, :6272: main's merges moved them off the line numbers the body proves (ev/vacuous_probe.txt). The reviewer re-drew all five at this head with `mutant_run.py --probe --diff <merge-base>...HEAD --mutant '<site> LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_model.py'`. Each printed `PROOF ... killed by tests/features_model.py ... green on the head and on an inert edit` (ev/line_reverts.txt), so this is not a mutation-vacuous block. Note: stale-proof-lines: the body's PROOF line numbers for those five sites predate the 34f1196f9e merge.
-- RESULT the class enumeration: every remaining `tank_room_temp` reader was checked. dhw_learning.py:304 and :331 (the standby learner) are separate-tank only: coordinator.py:6672 skips `async_learn_dynamics` under combi. thermal_model.py:2144 is the separate store, and :2353 and :2420 are the wood tank, all by design. The one unenumerated buffer seam is battery.py, under `## Block`.
-- RESULT budget raise: class_excess_loc +1 and module_excess_loc +15, under the mandate the body cites (RULINGS.md, scope all). Not judged further: the block above will move the code. A fix in battery.build is a one-token edit and adds no lines.
-- CI: `merge_train.py classify e78875523b --pr 4154` printed `WAIT ... pending: gate red: none` at each read (ev/classify.txt). The review closes on a code block, so CI was not awaited. owed-reds set: tests / mutation, tests / typing, validate / validate-hacs (none red at the read).
-- VERSION, manifest version and the RELEASE_NOTES heading are untouched by the three-dot diff.
+- Delta production change: `battery.build` now takes `dhw_tank` against `store.ambient_c`, `buffer_tank` against `params.buffer_room_temp` and `wood_tank` against `params.tank_room_temp`, where all three were `20.0`. Every `ambient_temperature=` in battery.py now reads a model value: building against outdoor, slab against room, then the three tanks (ev/battery_ambient_sites.txt, 7 sites).
+- The finder's harness for this axis is ev/finder_battery_probe.py, the blocking reviewer's instrument from probe/rev-4154-b99802dd, unmodified, git hash-object 5e873b0e. I ran it against `git archive` of each tree (ev/finder_battery_probe.out). At e78875523b the battery buffer loss stays 0.08078 kW under a live -10 °C probe (the model gives 0.161561) and under an 8 °C number (the model gives 0.113093). At 40f7fe76 the battery equals the model in all three rows: 0.08078 / 0.161561 / 0.113093. The harness moves under its own perturbation.
+- The D12 row driven: the matrix check "every one of the 144 D12 rows: the probe moves the buffer and a combi store its air's way, battery view included, the rest never; no probe or an unusable one is the number, bit for bit". It passes at the head and fails under each battery mutant below.
+- Check that fails at the base and passes at the head: `PYTHONPATH=tests/hastub python3 tests/features_model.py` prints `ALL 192 FEATURE CHECKS (MODEL SEAM) PASSED` at 40f7fe76 (ev/features_model.head.log). With battery.py's three lines restored to e7887552's `20.0` it exits 1 with 9 FAILs (ev/mutant_battery_ALL.log). Among them are the literal-room census `[('battery', 328), ('battery', 349), ('battery', 376)]`, the AST-reader census `[('battery', 'build')]`, the probe-follow set, the per-tank room check, the combi check and the 144-row D12 matrix.
+- Mutation proof, one line at a time, each restored afterwards and the tree clean (`git status --short` empty):
+  - battery.py:335 `store.ambient_c` -> `20.0`: rc=1. Killed by the behavioural checks "the battery view's buffer, hot-water and wood tanks each lose to the room the model gives that tank", "an 8 °C number raises every tank's loss ..." (`8.0: ['buffer_tank', 'wood_tank']`, dhw_tank missing) and the D12 matrix, as well as the AST census (ev/mutant_battery_store.ambient_c.log).
+  - battery.py:364 `params.buffer_room_temp` -> `20.0`: rc=1, 7 FAILs, among them the probe-follow check and "combi: the one store, the buffer, follows the probe" (ev/mutant_battery_params.buffer_room_temp.log).
+  - battery.py:383 `params.tank_room_temp` -> `20.0`: rc=1, killed by the per-tank, 8 °C-number and D12 checks (ev/mutant_battery_params.tank_room_temp.log).
+  - Each mutant is killed by a check that fails for the reason the fix states: the tank no longer loses to its model room. The literal-room census is not the only thing killing them.
+- Class rule: `_tr_literal_ambient_sites` covers every tank loss coefficient paired with a literal ambient, in a call or in a product. Its corpus check covers 5 shapes it must catch and 5 it must not. Run over the package at the head it returns nothing, which matches the diff. The fixed-ambient-name census (`DHW_COOLING_REFERENCE_AMBIENT_TEMP` count 3) still passes. Together with the attribute-reader census, these are the rules the body names. I found no standing-loss seam outside them.
+- Null control: with the option unset (number 20, no probe) and a 20 °C probe, the battery view is bit-identical to unset ("at 20 °C either is no change, bit for bit" passes). The finder's harness row 1 reads 0.08078 at both ends. The delta touches no fixture or claim file. `config_flow` remains the only claim, carried from the rounds already passed.
+- Kernels: `cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/features_model.py`: `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (ev/kernels.log).
+- Vacuous probe (proto/vacuous-probe, base = merge-base 8938c1bc22, body = the live PR body) printed rule A 0, B 0, C 2 (ev/vacuous_probe.txt): coordinator.py:4323 and :5579, code the merge verdicts already passed and the delta does not touch. The body's PROOF lines name them at :4320 and :5576, the line numbers before the later main merges shifted them. I measured both at this head. Restoring :5579 to `tank_room_temp` fails "a live buffer-room probe moves exactly the buffer's readers ..." and the probe-follow set (ev/line_revert_coordinator_5579.log). Restoring :4323 to `"dhw_inlet_current": inlet,` stops the script with `NameError: name 'inlet' is not defined` (ev/line_revert_coordinator_4323.tail.log), the kind of kill the body's `## Mutation proof` already disqualifies as proof. Neither is a survivor, so this is paperwork (Note below), not a mutation-vacuous block.
+- Claims: `python3 tests/env_drift.py --all` at the head: `NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main`, `NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes`, rc=0 (ev/env_drift.log).
+- Merge with main: `git merge-tree --write-tree origin/main 40f7fe76` exits 0, tree e135f57cfb (ev/merge_tree.txt).
+- VERSION, manifest version and RELEASE_NOTES.md: no change in the three-dot diff.
+- Structure: `tests/structure.py` at the head prints `STRUCTURE RATCHET PASSED`. The budget raise (class_excess_loc +1, module_excess_loc +15, max_class_loc -5 against the merge base) is the same size as at b02e4cea, where the merge verdicts already passed it. The battery delta changes three lines in place and adds no lines to battery.py. The raise's approval goes through budget-raise-gate.
+- CI: `merge_train.py classify 40f7fe76... --pr 4154` polled 25 times between 04:02 and 04:33 UTC, at least 60 s apart; every run printed `WAIT 40f7fe76bbd2b61dc369df692651a45885a84e5c pending: gate red: none` (ev/classify.log). Contexts still running at the last read are listed on the `pending-ci:` line. The required `gate` shows a 03:58 `failure` with no output while classify reads it as pending, and budget-raise-gate is red: that is the approval the raise owes, for the owner. `owed-reds` printed tests / mutation, tests / typing and validate / validate-hacs; none of them is red at this head (typing and validate-hacs succeeded, mutation is still running). No `## Red checks` answer is owed now.
+
+## Notes
+
+- Note: figure-stale: the body quotes `ALL 182 FEATURE CHECKS (MODEL SEAM) PASSED` and `9 of 182 ... FAILED`. At 40f7fe76, after the main merges, the count is 192. The 9 FAILs over the base's production re-derive exactly.
+- Note: proof-line-stale: the body's PROOF lines for coordinator.py (:4320, :5576) sit three lines above where they are now (:4323, :5579), so `vacuous_probe.py` on the live body prints rule C 2. Both are measured killed above.
