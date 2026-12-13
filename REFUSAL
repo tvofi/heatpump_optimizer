@@ -1,5 +1,5 @@
-CARRY-MISSING R11-OUTSIDE-DHW-EVIDENCE-P2 body item 886c2ffb: not in its brief or carries: "- `heat_energy.HeatEnergy.observe_mode` (`heat_energy.py:472`) and the flow meter's duty (`flow_mete"
-CARRY-LANDED: 1 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
+review_packet: REFUSE structure: tests/structure.py refuses the head merged with main: head does not merge cleanly with origin/main: ['100644 53a81315bc9e04ce10a9360b1b61a17acd7f715f 1\ttests/features.py', '100644 0e1f7618bc294317f3d32c7780ba6039b178148d 2\ttests/features.py']
+review-packet handoff: no group at 63d10c0a6b68, 0 live, 0 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
