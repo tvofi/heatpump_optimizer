@@ -2062,16 +2062,19 @@ R.check(
 
 R.section("R11-OUTSIDE-DHW-EVIDENCE-P3 (#4243, outside report): the duty role beyond the step ledger")
 # Carry fdea0996: an install planning no hot water (dhw_enabled False) whose pump
-# charges hot water itself. While the actual-duty role reads that charge its
-# heating step writes the row a held disinfection writes (Heating + DHW where
-# offered, the configured hot-water set-point), never Heating or the hot-water
-# gate; every other row writes what it wrote at the merge base.
+# charges hot water itself. While the actual-duty role reads that charge, its
+# heating step writes the row a held disinfection writes: Heating + DHW where
+# offered, and the configured hot-water set-point. It never writes Heating or
+# the hot-water gate. Every other row writes what it wrote at the merge base.
 from types import SimpleNamespace  # noqa: E402
 from homeassistant.util import dt as _ep_dt  # noqa: E402
 from harness import FakeEntry as _EpEntry  # noqa: E402
 from heatpump_optimizer import heat_energy as _ep_he  # noqa: E402
 from heatpump_optimizer import pump_arbiter as _ep_pa  # noqa: E402
 from heatpump_optimizer import pump_signals as _ep_ps  # noqa: E402
+import asyncio as _ep_aio  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
+from plants import _PA_T0, _PA_TUYA, _PaCoord  # noqa: E402
 
 _EP_OPTS = ("Heating", "DHW", "Heating + DHW")
 _ML_H, _ML_D, _ML_HD = pump_mode.MODE_HEAT, pump_mode.MODE_DHW, pump_mode.MODE_HEAT_DHW
@@ -2090,21 +2093,27 @@ class _EpCoord:
 
 
 def _ep_row(duty_state, dhw_enabled, options=_EP_OPTS, config_key=True, served="space", frost=False,
-            disinfecting=False):
-    """``desired``'s (mode, hot-water set-point) for a ``served`` pass, the role reading ``duty_state``."""
+            disinfecting=False, mode_entity=True, sel_state="Heating + DHW", flow=False):
+    """``desired``'s (mode, hot-water set-point, space set-point) for a ``served`` pass, the role reading
+    ``duty_state``; ``mode_entity`` False configures no mode select, ``flow`` a flow-unit space set-point."""
     now = _ep_dt.utcnow()
     params = SimpleNamespace(dhw_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
                              max_electrical_power=5.0)
     if dhw_enabled is not None:  # None: a params object that does not say
         params.dhw_enabled = dhw_enabled
-    hass = FakeHass({"select.pump_mode": FakeState("Heating + DHW", attributes={"options": list(options)}),
-                     "number.dhw": FakeState("50", attributes={"min": 20, "max": 60, "step": 1}),
-                     "sensor.op": FakeState(duty_state, last_updated=now - timedelta(minutes=2), last_reported=now)})
-    config = {"pump_duty_mode": "control", "heat_pump_mode_entity": "select.pump_mode",
-              "dhw_setpoint_entity": "number.dhw", **({"heat_pump_duty_entity": "sensor.op"} if config_key else {})}
-    coord = _EpCoord(hass, config, params, disinfecting)
+    states = {"number.dhw": FakeState("50", attributes={"min": 20, "max": 60, "step": 1}),
+              "sensor.op": FakeState(duty_state, last_updated=now - timedelta(minutes=2), last_reported=now)}
+    config = {"pump_duty_mode": "control", "dhw_setpoint_entity": "number.dhw",
+              **({"heat_pump_duty_entity": "sensor.op"} if config_key else {})}
+    if mode_entity:
+        states["select.pump_mode"] = FakeState(sel_state, attributes={"options": list(options)})
+        config["heat_pump_mode_entity"] = "select.pump_mode"
+    if flow:
+        states["number.flow"] = FakeState("35", attributes={"min": 20, "max": 55, "step": 1})
+        config.update(space_setpoint_entity="number.flow", space_setpoint_unit="flow")
+    coord = _EpCoord(FakeHass(states), config, params, disinfecting)
     cmd = _ep_pa.desired(coord, coord.inp, served, now, frost=frost)
-    return cmd.mode, cmd.dhw_setpoint
+    return cmd.mode, cmd.dhw_setpoint, cmd.space_setpoint
 
 _EP_HD_ONLY, _EP_NO_HD = ("Heating + DHW",), ("Heating", "DHW")
 _ep_sel = {"all three": _EP_OPTS, "Heating + DHW only": _EP_HD_ONLY, "no Heating + DHW": _EP_NO_HD}
@@ -2130,6 +2139,61 @@ R.check(
     and all(v == _ep_base["all three"] for v in _ep_null.values())
     and _ep_frost[0] == _ep_frost[1] and _ep_dhw[0] == _ep_dhw[1] and _ep_dhw[0][0] == _ML_D,
     f"own={_ep_own} dis={_ep_dis} base={_ep_base} null={_ep_null} frost={_ep_frost} dhw={_ep_dhw}",
+)
+
+# Carry fdea0996: the D12 rows beyond the mode select's options (review of 6d93d2af).
+# Each own charge (role hot water, dhw_enabled False) sits beside a held disinfection,
+# the role reading heating, and its null row (dhw_enabled True, the merge base's write).
+_EP_COOL = ("Heating", "Cooling", "DHW", "Heating + DHW")
+_ep_d12 = {
+    axis: {"own": _ep_row("hot_water", False, **kw), "disinfection": _ep_row("heating", False, disinfecting=True, **kw),
+           "role heating": _ep_row("heating", False, **kw), "null": _ep_row("hot_water", True, **kw)}
+    for axis, kw in {"no mode select": {"mode_entity": False}, "flow-unit space set-point": {"flow": True},
+                     "cooling select": {"options": _EP_COOL, "sel_state": "Cooling"}}.items()
+}
+R.check(
+    "carry fdea0996 D12 rows: with no mode select the own charge writes the disinfection's (None, 48, None), "
+    "not the lowered gate; on a flow-unit space set-point it writes (Heating + DHW, 48, 55) where heating "
+    "writes Heating; on a cooling select it writes nothing; each null row (hot water planned) is the base's",
+    _ep_d12["no mode select"]["own"] == _ep_d12["no mode select"]["disinfection"] == (None, 48.0, None)
+    and _ep_d12["no mode select"]["null"] == _ep_d12["no mode select"]["role heating"] == (None, 30.0, None)
+    and _ep_d12["flow-unit space set-point"]["own"] == _ep_d12["flow-unit space set-point"]["disinfection"]
+    == (_ML_HD, 48.0, 55.0)
+    and _ep_d12["flow-unit space set-point"]["null"] == _ep_d12["flow-unit space set-point"]["role heating"]
+    == (_ML_H, 48.0, 55.0)
+    and all(v == (None, None, None) for v in _ep_d12["cooling select"].values()),
+    str(_ep_d12),
+)
+
+
+def _ep_lead(duty_state, dhw_enabled):
+    """The mode ``_lead_mode`` writes on a switch-on into a heating step, the role reading ``duty_state``."""
+    real = _ep_dt.utcnow()  # the role's age is read on the wall clock, not the frozen one
+    coord = _PaCoord(_PA_TUYA, duties="ssss")
+    coord.hass.states.set("switch.hp", FakeState("off", last_updated=_PA_T0 - timedelta(hours=1)))
+    coord.hass.states.set("sensor.op", FakeState(duty_state, last_updated=real - timedelta(minutes=2),
+                                                 last_reported=real))
+    coord._config = EntryConfig.from_mapping({
+        "pump_duty_mode": "control", "heat_pump_mode_entity": "select.pump_mode",
+        "dhw_setpoint_entity": "number.dhw_set", "space_setpoint_entity": "number.water_set",
+        "space_setpoint_unit": "flow", "heat_pump_switch_entity": "switch.hp",
+        "heat_pump_duty_entity": "sensor.op", "mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0})
+    coord._thermal_params.dhw_enabled = dhw_enabled
+    _ep_dt.freeze(_PA_T0)
+    try:
+        _ep_aio.run(_ep_pa._lead_mode(coord, True))
+    finally:
+        _ep_dt.freeze(None)
+    return [data.get("option") for _d, _s, data in coord.hass.services.calls]
+
+
+_ep_ld = {k: _ep_lead(*k) for k in (("hot_water", False), ("heating", False), ("hot_water", True))}
+R.check(
+    "carry fdea0996 D12 row: the switch-on lead write (_lead_mode -> _mode_for) into a heating step under the "
+    "own charge writes Heating + DHW on Tuya; null: the role reading heating, and hot water planned, write Heating",
+    _ep_ld == {("hot_water", False): ["Heating + DHW"], ("heating", False): ["Heating"],
+               ("hot_water", True): ["Heating"]},
+    str(_ep_ld),
 )
 
 # Carry 886c2ffb: the metered heat's duty dwell reads the actual-duty role first,
