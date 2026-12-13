@@ -1,0 +1,80 @@
+[
+ {
+  "name": "key-ready-term",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "return (sum(1 for b in hard if prs[b].get(\"state\") in (\"ready\", \"near\")),  # mut:blast-key",
+  "new": "return (0,  # mut:blast-key"
+ },
+ {
+  "name": "near-at-head",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "        if v[1] == head:\n            return \"near\"",
+  "new": "        if v[1] == head:\n            return \"open\""
+ },
+ {
+  "name": "near-not-merge",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "        if not v or v[0] != \"merge\":\n            return \"open\"",
+  "new": "        if not v:\n            return \"open\""
+ },
+ {
+  "name": "hard-no-clean",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "if tip and clean[b] and onto(tip, prs[b][\"head\"])[0] is None:",
+  "new": "if tip and onto(tip, prs[b][\"head\"])[0] is None:"
+ },
+ {
+  "name": "cands-no-record",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "if n in prs and not record_pr(prs[n][\"files\"])",
+  "new": "if n in prs"
+ },
+ {
+  "name": "cands-no-mainclean",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "                 and oracle.onto(main, heads[n])[0] is not None]",
+  "new": "                 ]"
+ },
+ {
+  "name": "deps-sign",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "-int(prs[n].get(\"dependents\") or 0))",
+  "new": "int(prs[n].get(\"dependents\") or 0))"
+ },
+ {
+  "name": "soft-drop",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "len(hard), len(inter[n][\"soft\"]),",
+  "new": "len(hard), 0,"
+ },
+ {
+  "name": "batches-revert",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "        w = self.blast_last if len(order) > 1 else None",
+  "new": "        w = None"
+ },
+ {
+  "name": "onto-fail-clean",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "            if code not in (0, 1) or not lines or not is_sha(lines[0]):",
+  "new": "            if not lines or not is_sha(lines[0]):"
+ },
+ {
+  "name": "carry-always-near",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "return \"near\" if review_carry.classify(str(ROOT), v[1], head, main)[0] == \"CARRY\" else \"open\"",
+  "new": "return \"near\""
+ },
+ {
+  "name": "carry-except-near",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "        except Exception:\n            return \"open\"\n\n    def queue_take",
+  "new": "        except Exception:\n            return \"near\"\n\n    def queue_take"
+ },
+ {
+  "name": "base-filter-drop",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "                                  and w[\"onto\"](w[\"main\"], w[\"heads\"][int(e[\"pr\"])])[0] is not None])  # mut:blast-base",
+  "new": "                                  ])  # mut:blast-base"
+ }
+]
