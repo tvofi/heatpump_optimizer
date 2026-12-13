@@ -15,3 +15,4 @@
 1797141823 CKPT census repair committed 57c8ed32; body drafted; scoped gate running snapshot 26aacf889d39
 1797141828 INBOX acked through 2
 1797141862 HB alive
+1797142359 DONE returned: handoff/r11-outside-cop-source-p2-4175-mergemain-r2 57c8ed32, body 1a7972a5 (-r2 per CMD 2)
