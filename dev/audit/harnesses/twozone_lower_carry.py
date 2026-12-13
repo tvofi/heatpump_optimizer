@@ -11,12 +11,15 @@ commanded --power, outdoor -3 C, dark 0.5 h cycles; the indoor sensor reads the 
 floor and the interval's start slab is the true one (an oracle slab, both arms alike).
 Arms: ``lower`` maps a lower-floor sensor reading the truth (the null control);
 ``no_lower`` maps none, the finder's ``indoor_no_lower`` cell
-(dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py).
+(dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py); ``no_lower_no_indoor`` maps
+neither, where no learner reads the carry and it replays nothing.
 
 Each arm prints one CELL line: the learned ``house_scale`` (a perfectly informed learner owes
 --truth-scale), the fabric baseline's lower zone (``coord._last_house_sample``) beside the true
-one, and the carry's mean wall time per call (``coordinator._carry_lower_zone``; ``-`` where
-the tree has no carry). Perturbation: --truth-scale 1.2 or 0.8 moves both arms' house_scale
+one, the carry's mean wall time per cycle and its count of replays
+(``coordinator._closed_carrying_lower_zone``, timed whole, the interval's close included, and
+``coordinator._replay_interval`` calls labelled ``Lower zone carry``; ``-`` where the tree has no
+carry). Perturbation: --truth-scale 1.2 or 0.8 moves both arms' house_scale
 toward it, which a learner frozen on the no_lower arm (the losing alternative) cannot follow.
 """
 import asyncio
@@ -49,7 +52,8 @@ from heatpump_optimizer.thermal_model import ThermalState  # noqa: E402
 logging.disable(logging.CRITICAL)
 OUT, DT = -3.0, 0.5
 spent = []
-_carry = getattr(C, "_carry_lower_zone", None)
+replays = []
+_carry, _replay = getattr(C, "_closed_carrying_lower_zone", None), C._replay_interval
 if _carry is not None:
     async def _timed(*a, **k):
         t0 = time.perf_counter()
@@ -57,16 +61,23 @@ if _carry is not None:
             return await _carry(*a, **k)
         finally:
             spent.append(time.perf_counter() - t0)
-    C._carry_lower_zone = _timed
+
+    async def _counted(coord, *a):
+        if "Lower zone carry" in a:
+            replays.append(1)
+        return await _replay(coord, *a)
+    C._closed_carrying_lower_zone, C._replay_interval = _timed, _counted
 
 
 def read(hass, entity, value):
     hass.states.set(entity, FakeState(str(round(value, 3)), attributes={"unit_of_measurement": "°C"}))
 
 
-def arm(name, lower):
-    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+def arm(name, lower, indoor=True):
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home",
            "outdoor_temp_entity": "sensor.outdoor", "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0}
+    if indoor:
+        cfg["indoor_temp_entity"] = "sensor.indoor"
     if lower:
         cfg["lower_floor_temp_entity"] = "sensor.lower"
     hass = FakeHass()
@@ -82,6 +93,7 @@ def arm(name, lower):
     truth = replace(truth, room_temperature=truth.upper_floor_temperature)
     t = dt_util.now().replace(hour=1, minute=0, second=0, microsecond=0)
     spent.clear()
+    replays.clear()
     prev = None
     for _ in range(N):
         read(hass, "sensor.outdoor", OUT)
@@ -100,7 +112,7 @@ def arm(name, lower):
         truth = replace(truth, room_temperature=truth.upper_floor_temperature)
         t += timedelta(hours=DT)
     dt_util.freeze(None)
-    carry = f"{1e3 * sum(spent) / len(spent):.3f}ms/{len(spent)}" if spent else "-"
+    carry = f"{1e3 * sum(spent) / len(spent):.3f}ms/{len(spent)}\treplays={len(replays)}" if spent else "-"
     print(f"CELL {name}\thouse_scale={coord._house_heat_loss_scale:.4f}\ttruth_scale={SCALE}"
           f"\tbaseline_lower={coord._last_house_sample.lower_floor_temperature:.3f}"
           f"\ttrue_lower={truth.lower_floor_temperature:.3f}\ttrue_upper={truth.upper_floor_temperature:.3f}"
@@ -109,3 +121,4 @@ def arm(name, lower):
 
 arm("lower", True)
 arm("no_lower", False)
+arm("no_lower_no_indoor", False, indoor=False)

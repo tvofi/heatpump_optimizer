@@ -15121,7 +15121,7 @@ _FR_THERMAL_KEYS, _FR_ACC_KEYS = dict(_FR_VOID)["thermal_learning"], dict(_FR_VO
 _FR_DATA = dict(_ra_house(two_zone=True), name="My pump", indoor_temp_entity="sensor.indoor",
                 lower_floor_temp_entity="sensor.lower", outdoor_temp_entity="sensor.outdoor",
                 dhw_temp_entity="sensor.dhw", price_source="entity", price_entity="sensor.price",
-                main_fuse_amperes=20, upper_floor_emitter="radiator")
+                main_fuse_amperes=20, upper_floor_emitter="radiator", ecl110_displace_set_topic="ecl/set")
 _FR_OPTS = {"comfort_weight": 3.0, "target_temperature": 22.5, "price_weight": 2.0,
             "heat_pump_cop_nominal": 3.9, "dhw_setpoint": 58.0, "freq_control_mode": "observe"}
 #: The wiring the body lists, key by key: the reset keeps exactly these.
@@ -20928,8 +20928,8 @@ R.check(
 
 # The lead across midnight reads TOMORROW's windows: the VVC pre-heat and the
 # published hours to the next window. "Tu 00:10-00:40": Monday 23:55 is 15
-# minutes before Tuesday's window; Tuesday 23:55 is before no window at all
-# (Wednesday has none), where the flat every-day union pre-heated.
+# minutes before Tuesday's window, 5 before the step it binds from (#4242);
+# Tuesday 23:55 is before no window (Wednesday has none), where the flat union pre-heated.
 _d17_mid = Coord(FakeHass({}), _d17_entry(data={
     "tibber_token": "x", "weather_entity": "weather.home",
     "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
@@ -20944,7 +20944,7 @@ with _d17_mock.patch.object(_d17_dt_util, "now", lambda: _D17_MON2355):
     _d17_next = _d17_mid._dhw_next_window_in_hours()
 R.check(
     "the VVC lead and the next-window hours read tomorrow's windows across midnight (D17-s3-51)",
-    _d17_vvc == {"mon": True, "tue": False} and _d17_next == 0.25
+    _d17_vvc == {"mon": True, "tue": False} and _d17_next == 0.08
     and _ps.vvc_should_run_at(_D17_MON2355, None, 20)[0],
     f"vvc {_d17_vvc} next window {_d17_next!r} h at Monday 23:55",
 )
@@ -24337,7 +24337,7 @@ R.check(
     "with the flag off the installer's curve is published untouched",
     _c2b._ecl110_current_displace == 5.0,
 )
-_c2c = _t2_coord(curve_learning_enabled=True)
+_c2c = _t2_coord(curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
 _c2c._current_state.room_temperature = 21.5
 _c2c._track_curve_comfort(datetime(2026, 1, 15, 12, 0, tzinfo=UTC))
 _c2c._current_state.room_temperature = 20.2
@@ -24371,7 +24371,7 @@ _cp4._internal_gains_profile = [0.3] * 24
 _cp4._internal_gains_profile[19] = 0.8
 _cp4._curve_learner.bias = -1.2
 _t4b_payload = _cp4._thermal_learning_payload()
-_cq4 = _t2_coord()
+_cq4 = _t2_coord(ecl110_displace_set_topic="ecl/set")  # a curve bias is loaded only beside a sink
 
 
 async def _fake_t4b_load(_p=_t4b_payload):
@@ -24468,7 +24468,7 @@ R.check(
 
 # #2's evidence collection stands down when the floor it reads is not the
 # floor being enforced: away setbacks and frozen learners both fake a miss.
-_c2e = _t2_coord(curve_learning_enabled=True)
+_c2e = _t2_coord(curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
 _c2e._curve_learner.bias = -1.0
 _c2e._away_state.active = True
 _c2e._current_state.room_temperature = 15.0  # deep in the away setback
@@ -24479,7 +24479,7 @@ R.check(
     "the tracker reads the normal floor; away lowers it only inside the "
     "solve envelope",
 )
-_c2f = _t2_coord(curve_learning_enabled=True)
+_c2f = _t2_coord(curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
 _c2f._curve_learner.bias = -1.0
 _c2f._vent_cusum.tripped = True
 _c2f._current_state.room_temperature = 15.0
@@ -30983,7 +30983,7 @@ R.check(
         type(e).__name__ == "UpdateFailed"
         and (e.translation_domain, e.translation_key) == ("heatpump_optimizer", "update_failed")
         and e.translation_placeholders == {"error": "boom"}
-        and str(e) == "Error updating data: boom"
+        and str(e) == "Error updating data; technical detail: boom"
         for e in _fr_wrapped
     ),
     repr([(type(e).__name__, getattr(e, "translation_key", None)) for e in _fr_wrapped]),
@@ -31138,7 +31138,7 @@ R.check(
 )
 _tib._tibber_outage_cycles = 0
 _tib._prices = _pf_rows((-1, 0, 1, 2))
-_pf_raised = _pf_fetch("reauth", "token refused")
+_pf_raised = _pf_fetch("reauth", _pf_mod.PriceFailure("token refused", "auth", 401))
 R.check(
     "null control: a refused token fails the update although prices still cover now, and raises no price_feed_stale repair",
     type(_pf_raised).__name__ == "ConfigEntryAuthFailed" and "price_feed_stale" not in _pf_issue_ids(),
@@ -31369,7 +31369,7 @@ R.check(
         and _cauth[c][4] >= 1
         for c in (401, 403)
     )
-    and _cauth[500] == (None, False, "UpdateFailed", "tibber_fetch_failed", 0),
+    and _cauth[500] == (None, False, "UpdateFailed", "tibber_fetch_failed_http_status", 0),
     f"{_cauth}",
 )
 _cauth_first = _outage_cycle_coord()
@@ -39943,8 +39943,8 @@ for _lang_file in ("strings.json", *SHIPPED_CATALOGUES):
     _ex_doc = _json.loads((_PKG_DIR / _lang_file).read_text(encoding="utf-8"))
     R.check(
         f"the mode-unreadable notice is translated in {_lang_file}",
-        "pump_mode_unreadable" in _ex_doc.get("issues", {})
-        and "{hours}" in _ex_doc["issues"]["pump_mode_unreadable"]["description"],
+        all("{hours}" in _ex_doc.get("issues", {}).get(f"pump_mode_unreadable_{_m.text_key}", {}).get("description", "")
+            for _m in (*pump_mode.MODES.values(), pump_mode.FULL_CAPABILITY)),
     )
 
 # D3-05: everything checked above is the *pure* signal-reading side of an
@@ -39978,7 +39978,7 @@ _pme_raised = [
 R.check(
     "an expired pump-mode source actually raises the repair issue end-to-end",
     len(_pme_raised) == 1
-    and _pme_raised[0][2].get("translation_key") == "pump_mode_unreadable"
+    and _pme_raised[0][2].get("translation_key") == "pump_mode_unreadable_unknown"
     and _pme_coord._pump_mode_expired_notice is True,
     f"got issues={_pme_raised}; a no-op'd _check_pump_mode_expired would "
     "leave the user with no warning that the mode entity died",
@@ -42625,7 +42625,8 @@ _ET_KEYS = {
                                            "selector_without_range", "invalid_range", "empty_range")},
     # #1910 (SW-1), #3798: the overlap refusal, one key per window kind.
     **{f"quiet_windows_overlap_{k}": {"window", "other", "day"} for k in ("hot_water", "silent")},
-    "apply_schedule_comfort_band_violation": {"violations"},
+    **{f"comfort_band_{v}": {*ph, "count"} for v, ph in (  # #3798: the first contradiction's variant, digits, count
+        ("min_above_target", ("minimum", "target")), ("max_below_target", ("maximum", "target")), ("night_above_day", ("night", "day")), ("day_window_empty", ("start", "end")), ("day_outside_band", ("value", "minimum", "maximum")), ("night_outside_band", ("value", "minimum", "maximum")))},
     "apply_schedule_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "manual_plan_invalid_expires_at": {"expires_at"},
     # #3798: ManualPlanError's reasons, filled from the caller's own values.
@@ -42646,15 +42647,14 @@ _ET_KEYS = {
     "simulate_plan_invalid_wood_slots": {"entry_ids"}, "simulate_plan_wood_fuel_not_ready": {"entry_ids"},
     "simulate_plan_failed": {"entry_ids"}, "diagnose_interval_failed": {"entry_ids"},
     "restore_learned_snapshot_no_snapshot": {"entry_ids"}, "restore_learned_snapshot_no_refit": {"entry_ids"},
-    "set_temperature_comfort_band_violation": {"violations"},
     # #1546: the coordinator's UpdateFailed raises, through _raise_update_failed.
     "process_worker_unusable": {"cycles"},
     # The worker read deadline (a silent worker is reaped, not waited on).
     "process_worker_timeout": {"minutes"},
     "update_failed": {"error"},
-    "tibber_fetch_failed": {"error"},
+    "tibber_fetch_failed": {"error"}, "tibber_fetch_failed_http_status": {"status"}, **{f"tibber_fetch_failed_{k}": set() for k in ("no_token", "no_prices", "no_homes", "network", "entity_empty", "entity_no_series")},  # #3798
     # D10-s1-03: the refused token, through _raise_auth_failed.
-    "tibber_auth_failed": {"error"},
+    "tibber_auth_failed": {"status"},
     "debug_collect_inactive": {"entry_id"},
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
     "factory_reset_not_applied": {"entry_id"},
@@ -42840,7 +42840,7 @@ _et_check(
     _et_call(
         _et_hass, "apply_schedule", {"day_start_hour": 22, "day_end_hour": 6}
     ),
-    "apply_schedule_comfort_band_violation",
+    "comfort_band_day_window_empty",
 )
 _et_check(
     "apply_schedule with a deadband-less hot water minimum raises a translatable error",
@@ -43091,7 +43091,7 @@ except _ET_HAE as err:
 _et_check(
     "climate.set_temperature outside the comfort band raises a translatable error",
     _et_err,
-    "set_temperature_comfort_band_violation",
+    "comfort_band_max_below_target",
 )
 
 # The translations themselves: same key set in every file, each message
@@ -53535,7 +53535,7 @@ _T2_CURVE_GATE_CFG = {
     "indoor_temp_entity": "sensor.indoor",
     "outdoor_temp_entity": "sensor.outdoor",
     "dhw_tank_volume": 180.0,
-    "curve_learning_enabled": True,
+    "curve_learning_enabled": True, "ecl110_displace_set_topic": "ecl/set",
     "heat_pump_defrost_entity": "sensor.defrost",
 }
 
@@ -53922,7 +53922,7 @@ from homeassistant.util import dt as _t2_dt  # noqa: E402
 
 
 def _t2_room_readers(**config):
-    c = _t2_coord(curve_learning_enabled=True, **config)
+    c = _t2_coord(curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set", **config)
     c._learning_frozen = lambda *keys, **_kw: None
     c._mode = "auto"
     now = datetime(2026, 1, 21, 6, 0, tzinfo=UTC)
@@ -53962,7 +53962,7 @@ R.check(
     f"{_wzm((20.0, None, float('nan'), 19.5), 19.0)!r}, "
     f"{_wzm((None, float('nan')), 19.0)!r}",
 )
-_t2_nan_zones = _t2_coord(curve_learning_enabled=True, indoor_temp_entity="sensor.indoor")
+_t2_nan_zones = _t2_coord(curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set", indoor_temp_entity="sensor.indoor")
 _t2_nan_zones._learning_frozen = lambda *keys, **_kw: None
 _t2_nan_zones._current_state = _dc_replace(
     _t2_nan_zones._current_state, room_temperature=float("nan"),
@@ -64597,7 +64597,7 @@ R.check(
 )
 
 # _track_curve_comfort folds YESTERDAY's worst margin when a new day starts.
-_p8s_cc = _Coord(_FakeHass(), _FakeEntry(data={**_P8_CFG, "curve_learning_enabled": True}))
+_p8s_cc = _Coord(_FakeHass(), _FakeEntry(data={**_P8_CFG, "curve_learning_enabled": True, "ecl110_displace_set_topic": "ecl/set"}))
 _p8s_cc._learning_frozen = lambda key, **_kw: None
 _p8s_days = []
 _p8s_cc._curve_learner = _p8s_ns(
@@ -71639,15 +71639,15 @@ R.check(
 from heatpump_optimizer.dhw_planner import _dhw_next_window_hours as _sw_next_window  # noqa: E402
 
 _sw_next_empty = _sw_try(lambda: _sw_next_window(
-    datetime(2026, 6, 10), np.array([]), None, _sw_normal, _sw_wparams, None,
+    datetime(2026, 6, 10), np.array([]), None, _sw_normal, _sw_wparams, None, 0.25,
 ))
 _sw_next_repeat = _sw_try(lambda: _sw_next_window(
     datetime(2026, 6, 10, 10, 30), np.array([10.5, 10.5, 10.75]), None, _sw_normal, _sw_wparams,
-    np.array([False, False, True]),
+    np.array([False, False, True]), 0.25,
 ))
 _sw_next_wrap = _sw_try(lambda: _sw_next_window(
     datetime(2026, 6, 10, 23, 30), np.array([23.5, 23.75, 0.0, 0.25]), None, _sw_normal, _sw_wparams,
-    np.array([False, False, False, True]),
+    np.array([False, False, False, True]), 0.25,
 ))
 R.check(
     "the next DHW window on an empty horizon is None, and a repeated hour reads tomorrow "
@@ -74195,9 +74195,7 @@ R.check(
 # reads. The null arm is the two thresholds disagreeing on purpose -- the same
 # 0.15 kW step the plan books as running is below what a meter sample proves,
 # which is the whole reason one formula could not answer both.
-_f24_meter = _f24_NS(
-    thermal=_f24_NS(params=_f24_NS(min_electrical_power=0.4))
-)
+_f24_meter = _f24_NS(draw=None, thermal=_f24_NS(params=_f24_NS(min_electrical_power=0.4)))  # draw: ArbiterInputs' default
 R.check(
     "R9-F2.4 P2 (null arm): the meter's threshold is unchanged -- half the "
     "modulation floor -- and is not the plan's",
@@ -86356,7 +86354,7 @@ def _rp_refreeze(second_plan):
         (t0 + timedelta(minutes=13), second_plan or first, "space", 0.6),
         (t0 + timedelta(minutes=15), second_plan or first, "idle", 0.0),
     ):
-        _rp_pa._observe(held, _RP_NS(config={}, plan=plan, state=_RP_NS(dhw_temperature=None),
+        _rp_pa._observe(held, _RP_NS(config={}, plan=plan, state=_RP_NS(dhw_temperature=None), draw=None,
                                      thermal=_RP_NS(params=_rp_refreeze_params),
                                      measured_power_kw=kw), duty, when)
     return held.log[-1]
@@ -93096,15 +93094,16 @@ R.check(
     and _ds_mod.record_for(_ds_open_c).learner.directions["dhw_space"].void == 0,
     f"{_ds_open_before}",
 )
-_ds_reader = _ds_rs.source(_ds_c.hass, _DsConfig.from_mapping(_ds_c._config), lambda: _ds_c.params, lambda kw: False)
+_ds_reader = _ds_rs.source(_ds_c.hass, _DsConfig.from_mapping(_ds_c._config),
+                           lambda: _r10do_draw.meter_on_kw(None, _ds_c.params), lambda kw: False)
 _ds_words = []
 for _ds_word in ("unavailable", "unknown", "abc", "", "0", "0.5", "1", "40"):
     _ds_c.hass.states.set("sensor.freq", FakeState(_ds_word))
     _ds_words.append(_ds_run(*_ds_reader[1]()))
 _ds_meter = _DsArb({"compressor_freq_sensor": None, "heat_pump_power_entity": "sensor.kw"})
 _ds_meter.hass.states.set("sensor.kw", FakeState("0.4", unit="kW"))
-_ds_meter_reader = _ds_rs.source(_ds_meter.hass, _DsConfig.from_mapping(_ds_meter._config), lambda: _ds_meter.params,
-                                 lambda kw: False)
+_ds_meter_reader = _ds_rs.source(_ds_meter.hass, _DsConfig.from_mapping(_ds_meter._config),
+                                 lambda: _r10do_draw.meter_on_kw(None, _ds_meter.params), lambda kw: False)
 _ds_meter_low = _ds_run(*_ds_meter_reader[1]())
 _ds_meter.hass.states.set("sensor.kw", FakeState("0.6", unit="kW"))
 R.check(
@@ -93488,7 +93487,7 @@ R.check(
     "none of them, and the running signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
     and sorted(set(_ds_plan_uses)) == ["planner_fields", "record_for", "solve_fields", "solved_fields"]
-    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "attach", "detach",
+    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "attach", "detach",
                      "note_mode_write", "note_pass", "planner_fields", "record_for",
                      "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}

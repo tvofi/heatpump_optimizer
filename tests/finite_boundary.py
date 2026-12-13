@@ -231,6 +231,8 @@ def _build_coord() -> HeatPumpOptimizerCoordinator:
         const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
         const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
         const.CONF_DHW_TANK_VOLUME: 180.0,
+        # A displace sink: without one the stored curve learner is not loaded.
+        const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set",
     }
     return HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
 
@@ -289,6 +291,10 @@ def _healthy_payloads() -> dict[str, dict]:
     from heatpump_optimizer import duty_switch
     duty_switch.record_for(coord).learner.directions["dhw_space"].book(
         _dt.datetime(2026, 1, 1, 12, 0, 0, tzinfo=_dt.timezone.utc), True, 480.0)
+    # The learned hot-water approach's record (R11-OUTSIDE-DHW-APPROACH-LEARNER): samples, flag, tally.
+    from heatpump_optimizer import dhw_approach
+    duty_switch.record_for(coord).learner.approach = dhw_approach.Approach(
+        (dhw_approach.Sample(12.0, True, False),), True, 1)
     run(duty_switch._persist(duty_switch.record_for(coord)))
     from heatpump_optimizer import off_restore
     _off = run(off_restore._armed_record(coord.hass, coord.entry))
@@ -296,6 +302,7 @@ def _healthy_payloads() -> dict[str, dict]:
     run(off_restore._save(_off))
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
+    run(_save_slab_state(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     disk = {k: json.loads(v) for k, v in _storage._DISK.items()}
@@ -524,6 +531,18 @@ async def _load_fault_log(coord):
     await fault_log.async_setup(coord.hass, coord.entry, EntryConfig.from_mapping(_FAULT_LOG_CONFIG))
 
 
+async def _load_slab_state(coord):
+    """The slab record's one reader, the first seed, installed as the first cycle installs it (#4239)."""
+    ctx = _coord_mod._ctx_of(coord)
+    state = ctx._current_state
+    state.slab_temperature = await coord.slab_keep.async_first_seed(_dt_util.now(), state, ctx._thermal_params)
+
+
+async def _save_slab_state(coord):
+    """Seed both fields: the live slab noted now, which the first note writes (#4239)."""
+    await coord.slab_keep.async_note_cycle(_coord_mod._ctx_of(coord)._current_state.slab_temperature, _dt_util.now())
+
+
 async def _save_fault_log(coord):
     """Seed every field: two closed rows (one late, one with no code), the tally and an open row."""
     from heatpump_optimizer import fault_log
@@ -559,6 +578,7 @@ LOADERS = {
     "off_restore": lambda c: __import__("heatpump_optimizer.off_restore", fromlist=["x"])._armed_record(c.hass, c.entry),
     "room_history": lambda c: (lambda m: m._load(m._record_for(c)))(__import__("heatpump_optimizer.room_record", fromlist=["x"])),
     "fault_log": _load_fault_log,
+    "slab_state": _load_slab_state,
 }
 
 R.check(
@@ -1348,6 +1368,8 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(arbiter._persist(coord))
     duty = importlib.import_module("heatpump_optimizer.duty_switch")
     duty.record_for(coord).learner.directions["dhw_space"].book(t0, True, 480.0)
+    approach = importlib.import_module("heatpump_optimizer.dhw_approach")
+    duty.record_for(coord).learner.approach = approach.Approach((approach.Sample(12.0, True, False),), True, 1)
     run(duty._persist(duty.record_for(coord)))
     off = importlib.import_module("heatpump_optimizer.off_restore")
     held = run(off._armed_record(coord.hass, coord.entry))
@@ -1358,6 +1380,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(off._save(held))
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
+    run(_save_slab_state(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     disk = {k: json.loads(v) for k, v in _storage._DISK.items()}
@@ -2041,6 +2064,7 @@ def _a6_savers():
         "off_restore": lambda c: mod("off_restore")._save(mod("off_restore")._RECORDS[c.entry]),
         "room_history": lambda c: mod("room_record")._persist(mod("room_record")._record_for(c)),
         "fault_log": lambda c: mod("fault_log")._save(mod("fault_log")._RECORDS[c.entry]),
+        "slab_state": _save_slab_state,
     }
 
 
@@ -3080,10 +3104,11 @@ def _version_arm(by_name) -> None:
         reads.append(self)
         return await real_load(self)
 
-    def _surfaced(coord, key: str) -> tuple[bool, bool]:
+    def _surfaced(coord, key: str, newer: bool) -> tuple[bool, bool]:
         warned = any(lvl >= logging.WARNING and key in msg for lvl, msg in seen)
         issued = any(
-            kw.get("translation_key") == "store_version"
+            # #3798: a newer document's sentence is its own key; an older one keeps store_version.
+            kw.get("translation_key") == ("store_version_newer" if newer else "store_version")
             and kw.get("translation_placeholders", {}).get("store") == key
             for _d, _i, kw in getattr(coord.hass, "issues", None) or []
         )
@@ -3146,7 +3171,7 @@ def _version_arm(by_name) -> None:
                     asyncio.run(st.async_save(healthy))
                     if key not in _storage._DISK:
                         overwritten.append(f"{name}@reload:unsaved")
-                warned, issued = _surfaced(coord, key)
+                warned, issued = _surfaced(coord, key, lag < 0)
                 # One below a store with its own migration is that migration's,
                 # no mismatch: it surfaces nothing. features.py pins what it migrates to.
                 migrated = lag == 1 and type(stores[key])._async_migrate_func is not (
