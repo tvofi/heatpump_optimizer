@@ -32,3 +32,4 @@
 1797119135 DONE verdict merge 00ee011b5b (pending-ci: gate) pushed to probe/rev-4155-7ec08ed1 58be6711d5
 1797140773 HB alive
 1797141132 CKPT review done: blocking on semantic main conflict (#4244 x has_lever) snapshot 5892223d210a
+1797141196 DONE verdict pushed: blocked main-conflict (probe/rev-4155-b9b3210e 9582b3a5c0)
