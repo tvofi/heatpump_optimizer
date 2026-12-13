@@ -1519,6 +1519,18 @@ R.check(
     f"{_cs_read}",
 )
 
+# The scale's EWMA step (``flow_meter.cop_scale_step``, the COP fold's tail): the clip is a share of the
+# scale, so at scale 2 one sample moves it 0.1 either way; the in-band step is the plain EWMA (null).
+from heatpump_optimizer.flow_meter import cop_scale_step as _cs_step  # noqa: E402
+
+_cs_steps = (_cs_step(2.0, 4.0, 0.1, 0.05), _cs_step(2.0, 0.0, 0.1, 0.05), _cs_step(2.0, 2.5, 0.1, 0.05))
+R.check(
+    "the COP scale's step is clipped to max_step times the scale, not max_step itself: at scale 2 a "
+    "far target moves it to 2.1 or 1.9; null control, a target in band takes the plain EWMA step to 2.05",
+    all(abs(got - want) < 1e-12 for got, want in zip(_cs_steps, (2.1, 1.9, 2.05))),
+    f"{_cs_steps}",
+)
+
 
 R.section("#3769 R11-RECUT-dhw-charge-heat: a charge the plan never flagged, read by its metered heat")
 

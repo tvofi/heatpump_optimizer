@@ -345,7 +345,7 @@ from .freq_control import (
     resolve_reading,
 )
 from .flow_lift import FlowCurveBias, curve_supply_temp
-from .flow_meter import cop_evidence, learns_cop, observe_water, replay_freeze, space_reference_cop
+from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop
 from .power_guard import GuardState, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import HELD_BY, Freeze, FreezeRecord, LearnerInputs, log_skip, learner_progress, snapshot_rates
@@ -5376,17 +5376,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if not np.isfinite(observed_cop) or observed_cop <= 0.1:
             return COP_REFUSED_OBSERVED
 
-        alpha = COP_LEARNING_ALPHA
-        new_scale = (1.0 - alpha) * self._cop_scale + alpha * target_scale
-        max_step = self._cop_scale * COP_LEARNING_MAX_STEP
-        new_scale = float(
-            np.clip(
-                new_scale,
-                self._cop_scale - max_step,
-                self._cop_scale + max_step,
-            )
-        )
-        self._apply_cop_scale(new_scale)
+        self._apply_cop_scale(cop_scale_step(self._cop_scale, target_scale, COP_LEARNING_ALPHA, COP_LEARNING_MAX_STEP))
         self._cop_samples += 1
         _LOGGER.debug(
             "Learned COP: commanded %.2f kW drew %.2f kW, implying COP %.2f "

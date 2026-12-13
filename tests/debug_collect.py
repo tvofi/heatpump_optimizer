@@ -123,11 +123,11 @@ R.check(
     and kept_sample["accuracy_sample"]["predicted_cost"] == 1.0,
     f"absent={absent} empty={empty_sample} listed={listed} kept={kept_sample}",
 )
-kept = debugger._kept({"rows": [1, good]}, "rows", NEEDS)
+kept_ring = debugger._kept({"rows": [1, good]}, "rows", NEEDS)
 R.check(
     "a stored item that is not a dict is dropped and does not stop the ring loading",
-    kept == [good],
-    str(kept),
+    kept_ring == [good],
+    str(kept_ring),
 )
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
@@ -1640,15 +1640,15 @@ async def _clean_download(value_pass):
         _value_pass_restore(saved)
 
 
-def _leaves(node, path=""):
+def _walk_leaves(node, path=""):
     """``(path, key or value)`` for every key and every leaf of ``node``."""
     if isinstance(node, dict):
         for key, value in node.items():
             yield f"{path}.{key}", key
-            yield from _leaves(value, f"{path}.{key}")
+            yield from _walk_leaves(value, f"{path}.{key}")
     elif isinstance(node, (list, tuple)):
         for i, value in enumerate(node):
-            yield from _leaves(value, f"{path}[{i}]")
+            yield from _walk_leaves(value, f"{path}[{i}]")
     else:
         yield path, node
 
@@ -1659,7 +1659,7 @@ def _private(text):
 
 def _carrying(download):
     """Every path of ``download`` whose key or value still holds a private value."""
-    return sorted({path for path, leaf in _leaves(download) if _private(leaf)})
+    return sorted({path for path, leaf in _walk_leaves(download) if _private(leaf)})
 
 
 planted_dl = asyncio.run(_planted_download())
@@ -1690,8 +1690,8 @@ R.check(
     _carrying(planted_dl) == [],
     "; ".join(_carrying(planted_dl)),
 )
-_untouched = {(path, repr(leaf)) for path, leaf in _leaves(planted_dl)}
-_moved = [path for path, leaf in _leaves(planted_open)
+_untouched = {(path, repr(leaf)) for path, leaf in _walk_leaves(planted_dl)}
+_moved = [path for path, leaf in _walk_leaves(planted_open)
           if not _private(path) and not _private(leaf) and (path, repr(leaf)) not in _untouched]
 R.check(
     "the null control: every field of the planted download that holds no private value "
