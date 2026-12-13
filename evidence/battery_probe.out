@@ -1,0 +1,3 @@
+no probe, number unset (20)      buffer_room_temp=  20.0  battery buffer loss={'buffer_tank': 0.08078}  model loss=0.080780
+probe live -10 C                 buffer_room_temp= -10.0  battery buffer loss={'buffer_tank': 0.08078}  model loss=0.161561
+number 8 C, no probe             buffer_room_temp=   8.0  battery buffer loss={'buffer_tank': 0.08078}  model loss=0.113093

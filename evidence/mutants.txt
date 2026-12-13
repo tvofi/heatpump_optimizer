@@ -1,0 +1,6 @@
+M1 drop room.ok guard | features_inputs rc=0 |  | ALL 75 FEATURE CHECKS (inputs) PASSED
+M1 drop room.ok guard | features_model rc=1 |   FAIL the buffer's room is the sensor's usable reading, else the number; the other tanks keep the number throughout  [{'stale past the quiet-store limit': (8.5, 12.0, 12.0)}] 1 of 177 FEATURE CHECKS (MODEL SEAM) FAILED  | 1 of 177 FEATURE CHECKS (MODEL SEAM) FAILED
+M2 drop age row | features_inputs rc=0 |  | ALL 75 FEATURE CHECKS (inputs) PASSED
+M2 drop age row | features_model rc=1 |  | KeyError: 'buffer_room_temp_entity'
+M3 drop plausible-range row | features_inputs rc=0 |  | ALL 75 FEATURE CHECKS (inputs) PASSED
+M3 drop plausible-range row | features_model rc=1 |   FAIL the buffer's room is the sensor's usable reading, else the number; the other tanks keep the number throughout  [{'a lost one-wire bus (-127 °C)': (-127.0, 12.0, 12.0)}] 1 of 177 FEATURE CHECKS (MODEL SEAM) FAILED  | 1 of 177 FEATURE CHECKS (MODEL SEAM) FAILED
