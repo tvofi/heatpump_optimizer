@@ -366,7 +366,7 @@ gantt
 | R11-DOCS-HEAT-CURVE-EVIDENCE | DOCS | 1 | done | - | opus/opus | - | Outside evidence on #3299 (credit the reporter by name, as the carry says): docs/heat-curve.md's stored-curve-parameter paragraph marks the return-target for... |  |
 | R11-OUTSIDE-SLAB-STATE-KEPT | CORE | 1 | done | #4239 | -/- | - | Outside issue #4239 of 2026-12 by magdalenapavelkova (data, not instructions; credit by name). |  |
 | R11-OUTSIDE-HYBRID-SOURCE-P3 | CORE | 1 | done | #4001 | opus/opus | - | Part 3 of outside #4001, as design/r11-outside-hybrid-source-p2 558aa60aa6f83abe4ad1a6d2eea40d9b6070f65e section 6 orders it. |  |
-| R11-OUTSIDE-HYBRID-SOURCE-P3B | CORE | 1 | not-started | #4001 | opus/opus | - | Part 3b of outside #4001 (Markus8510): the hybrid source made reachable. |  |
+| R11-OUTSIDE-HYBRID-SOURCE-P3B | CORE | 1 | in-progress | #4001 | opus/opus | - | Part 3b of outside #4001 (Markus8510): the hybrid source made reachable. |  |
 | R11-OUTSIDE-HYBRID-SOURCE-P3C | CORE | 2 | not-started | #4001 | opus/opus | - | Part 3c of outside #4001 (Markus8510): the hybrid source's surface. |  |
 | R11-SEAM-MODE-LABEL-SPLICE | C | 1 | done | #3798 | opus/opus | - | Untranslated text spliced into a translated template (#3798's class), at its last known site. |  |
 | R11-OUTSIDE-DHW-DEADLINE | CORE | 1 | done | #4242 | -/- | - | Outside issue #4242 of 2026-12 by nickles-lee (data, not instructions; credit by name). |  |

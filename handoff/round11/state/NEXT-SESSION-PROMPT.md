@@ -19,6 +19,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-TRAIN-THROUGHPUT-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D0-SOLVER-BASINS-P2 (stage in-progress, branch `fix/r11-d0-solver-basins-p2-optc-r2`): `git fetch origin fix/r11-d0-solver-basins-p2-optc-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-TWOZONE-NO-LOWER-LEARNER (stage carries-open, branch `fix/r11-d12-twozone-no-lower-learner`): `git fetch origin fix/r11-d12-twozone-no-lower-learner && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-OUTSIDE-HYBRID-SOURCE-P3B (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-SETTINGS-FIND (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-AI-SETUP-ASSISTANT (stage in-progress, branch `fix/r11-ai-setup-assistant`): `git fetch origin fix/r11-ai-setup-assistant && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D0-COMBI-DHW-BREACH-PRICE (stage in-progress, branch `fix/r11-d0-combi-dhw-breach-price`): `git fetch origin fix/r11-d0-combi-dhw-breach-price && git worktree add --detach $SEAT/wt FETCH_HEAD`
