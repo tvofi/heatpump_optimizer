@@ -1,2 +1,3 @@
 1797148578 INIT r11-ciproxy-4154-c9c2ead7
 1797148588 HB alive
+1797148593 CKPT setup and PR head verified (LIVE=HEAD c9c2ead7); starting merged worktree snapshot 3ad6608bdf9e
