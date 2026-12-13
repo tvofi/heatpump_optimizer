@@ -1,0 +1,2 @@
+  FAIL config_entries.ConfigEntry: a Home Assistant stop only cancels the entry's setup retry: no unload, runtime_data kept  [AttributeError: 'Probe' object has
+1 of 91 contracts FAILED
