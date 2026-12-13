@@ -692,7 +692,7 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
 | Space backup heater | none | a flag entity | On while the pump's own electric backup heater runs in the space heating circuit. Those kilowatts are not the compressor, so the optimizer stops reading the meter as an efficiency measurement while it is on — but the heat still counts, because it is real heat into the house. Worth filling in mainly on a pump that publishes no power meter, where there is otherwise no way to notice the element at all. |
 | Hot water tank booster | none | a flag entity | On while the electric heater in the hot water tank runs. Treated like the backup heater above, and each switch-on is also recorded as a hot water rescue: if those recur and you have turned on immersion feedback, the plan starts heating the tank a little earlier. |
 | Capacity limited (night mode) | none | a flag entity | On while the pump runs at a reduced compressor speed — night or silent mode on most units. Efficiency and capacity are not learned from those intervals, because what the machine shows then is the cap's. Cost and heat accounting still use the measured power: a speed-capped compressor draws exactly what the meter says. |
-| Duty under way | none | a `sensor` / `select` / `input_select` | The pump's operating-state sensor: the duty it serves this minute — heating, hot water (`hot_water`), defrost or idle (`no_request`). With **Pump duty control** at Control and hot water planned, a hot-water charge the pump started on its own (after a restart, say) is kept for the shortest hot-water leg instead of being cut by the next heating write, and is let go as soon as the sensor leaves hot water. Left empty, the optimizer judges the duty from the mode it wrote. |
+| Duty under way | none | a `sensor` / `select` / `input_select` | The pump's operating-state sensor: the duty it serves this minute — heating, hot water (`hot_water`), defrost or idle (`no_request`). With **Pump duty control** at Control and hot water planned, a hot-water charge the pump started on its own (after a restart, say) is kept for the shortest hot-water leg instead of being cut by the next heating write, and is let go as soon as the sensor leaves hot water. It also decides what the duty ledger counts as a hot-water run (see *A mode select that shows its own write*). Left empty, the optimizer judges the duty from the mode it wrote. |
 | Supply (flow) water temperature | none | a `temperature` sensor | The water the pump is sending out to the heating system. The optimizer learns how far your system's supply runs from the model's own weather curve (an installer offset, or a curve set steeper or flatter than the model's). On its own that offset is recorded only. It changes plans and costs only when *Price the supply temperature lift* on **Heating system and heat storage** is on; otherwise the learned COP scale still absorbs the extra lift of hotter water. Most useful on a system with no buffer tank, where the pump feeds the radiators or floor loops directly. |
 | Return water temperature | none | a `temperature` sensor | The water coming back to the pump. **Check which pipe this is.** See the note below. |
 
@@ -1102,21 +1102,36 @@ decide how well.
   `optimistic`, in Home Assistant or in ESPHome, shows the option last
   selected, not the mode the pump reports. The optimizer then reads its own
   write back in two places:
-  - The ledger above takes a hot-water run from the mode. With the **Hot water
-    tank temperature sensor** read at a step's start and at its end, a tank
-    that did not rise still closes a hot-water step *no-rise*. With the tank
-    missing at either end, a hot-water step on which the power entity read the
-    pump running closes *delivered*, whatever the pump made, and the minutes
-    the mode read hot water are the minutes hot water was selected.
+  - The ledger above takes a hot-water run from the **Duty under way**
+    sensor first: while it reads, *hot water* is a hot-water run and heating,
+    defrost or idle is not, whatever the select or the thermostat shows. A
+    sensor that is stale, unavailable or reads a word the optimizer does not
+    know is not read. Next comes the pump's own hot-water thermostat: a
+    `climate` set as the **Heat pump DHW set-point
+    entity** that reports what it is doing (*heating*, *idle* or *off*) says
+    whether hot water is being made, and one whose mode is *off* says it is
+    not, whatever the select shows. With neither reading, a select that Home
+    Assistant marks as showing an assumed state (a Home Assistant template
+    select set to `optimistic`) is not taken as a sign either way: a
+    hot-water step on which the pump ran then closes *unknown*, or *no-rise*
+    when the **Hot water tank temperature sensor** read the tank at the
+    step's start and end and it did not rise, and its minutes are not
+    counted as hot-water minutes. Heating and idle steps are scored from
+    the select as it shows.
+  - An ESPHome select set to `optimistic` is not marked that way, so with no
+    duty sensor or hot-water thermostat reading, a hot-water step with the tank missing at
+    either end still closes *delivered* whenever the power entity read the
+    pump running, whatever the pump made. A tank that rose decides either
+    way.
   - Holding what it wrote compares the select with the write, so a mode the
     pump did not take is not written again, and the repair *The heat pump does
     not hold a setting the optimizer wrote* is never raised for the mode. A
     change made on the select itself still shows, and is written back.
 
-  The remedy today is a tank sensor that reads at every step's edges. A
-  hot-water thermostat set as the **Heat pump DHW set-point entity** is
-  written its set-point only: whether it reads heat or off, or what it reports
-  it is doing, is not taken as a sign that hot water is being made.
+  The remedy is a **Duty under way** sensor, a hot-water thermostat that
+  reports what it is doing, set as the **Heat pump DHW set-point entity**,
+  or a tank sensor that reads at every step's edges. Only the thermostat's set-point is ever written; its
+  mode and what it reports are read, never changed.
 
 #### A pump that reports a fault
 
