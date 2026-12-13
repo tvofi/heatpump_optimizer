@@ -1,3 +1,4 @@
 1797178966 INIT r11-outside-cop-source-card
 1797178974 HB alive
 1797179578 HB alive
+1797179606 CKPT failing tests written (13 red at base); sensor+card fix applied; green runs in flight snapshot b3f993042c45
