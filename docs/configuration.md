@@ -931,7 +931,8 @@ writes, at every 15-minute plan step:
   returns — unless the room is already at or above the step's planned room
   temperature, when a warm house needs no space heat. A stale plan, comfort
   mode, a system-identification experiment and unloading the integration
-  all get the fallback row, the space set-point apart (see below). A boost switch adds its own duty to the plan's
+  all get the fallback row, the space set-point apart, and an unload after a
+  short wait (see below). A boost switch adds its own duty to the plan's
   step: *Boost Space Heating* alone writes *Heating*, *DHW Boost* alone
   writes *DHW (Hot Water)*, and a step that also wants the other duty
   writes *Heating + DHW*. Boost mode writes *Heating + DHW*, and a
@@ -975,7 +976,14 @@ writes, at every 15-minute plan step:
   power switch and the circulation pumps back on, and writes the compressor
   frequency and the mixing-valve target back to what they read before the
   optimizer's first write; one that read nothing then is still written, and is
-  left as the optimizer set it. Only what the optimizer wrote is written back, once;
+  left as the optimizer set it. An unload waits five minutes before it writes
+  the mode and the hot-water set-point back: when the integration is set up
+  again within them (a reload, or the next start when Home Assistant stops
+  inside them), in any mode but Off and with pump duty on control, both stay as the last plan set them until
+  the first new plan takes over, so a reload does not switch the pump to
+  heating both circuits for the minutes before that plan. Removing or disabling
+  the integration writes them back at once, and so does a setup in observe or
+  duty off, or one in Off by its first update. Only what the optimizer wrote is written back, once;
   a write-back that fails is tried again every cycle while the optimizer stays
   off. When the plan goes stale and the optimizer stops actuating, the power
   switch, the frequency, the valve target and the space circulation pump are
@@ -1388,7 +1396,7 @@ opt-in learners are on **Advanced learning features**.
 | Plan around immersion heater use | off | on/off | Repeated immersion use raises the hot-water planning margin so the heat pump gets there first. It also declares the immersion element: when the power meter reads more than the compressor's nameplate can draw, the excess books as its own ledger line. With this off and neither pump heater flag on, nothing books as resistive heat, because the meter alone cannot tell an element from a compressor over its configured nameplate. |
 | Tell snow from rain in the forecast | off | on/off | Rain soaks the envelope and raises heat loss; snow does not. Needs the Open-Meteo connection. |
 | Assume less sun after heavy snowfall | off | on/off | Halves modelled solar gain for two days after heavy snowfall. Deliberately crude. |
-| Plan within measured heat pump capacity | off | on/off | Learns how much heat the pump has actually delivered at each outdoor temperature. It can only trim optimism — at least 60 % of nameplate always stays available. |
+| Plan within measured heat pump capacity | off | on/off | Learns how much heat the pump has actually delivered at each outdoor temperature. It can only trim optimism — at least 60 % of nameplate always stays available. On an on/off compressor whose minimum power is above that ceiling the pump cannot run under it, so the plan keeps the pump off at those steps and reports the shortfall. |
 | Learn how much sun the windows really admit | off | on/off | Scales solar gain against sunny-hour prediction errors, clamped between 0.3× and 2× the configured value. |
 | Learn the household's daily heat rhythm | off | on/off | Learns a per-hour internal-gains profile from dark-hour prediction errors, tethered to the configured value. |
 | Learn a correction to the heat curve | off | on/off | Shown when *Heat curve control* stores an *Offset command topic*, a *Legacy JSON command topic* or a *Heat-curve offset entity*: without one, nothing would apply the correction. Learns a standing correction from days that held comfort with room to spare — clamped, and snapping back to the installer's curve on any comfort miss. It can only cool an over-hot curve, never heat. |
@@ -1399,11 +1407,11 @@ opt-in learners are on **Advanced learning features**.
 |---|---|---|---|
 | Main fuse size | 0 A | 0–125 | From your grid contract. **0 means unconfigured**, which keeps the fuse advisor and the fuse guard dormant; the headroom sensor then follows the capacity-tariff peak alone and is unavailable without a capacity tariff — there is no safe default to guess. |
 | Phases | 3 | 1–3 | Nearly every Swedish house is 3-phase. |
-| Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold. |
+| Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold. On an on/off compressor whose minimum power is above the cap, the plan keeps the pump off at those steps and reports the shortfall the same way. |
 | Live peak guard | off | on/off | Watches the power meter and, when the current metering window is projected to set a new billed peak, holds back electric hot water and nudges the heat curve down for the rest of that window. Needs a power meter. |
 | Peak guard margin | 0.5 kW | 0.0–3.0, 0.1 steps | How far below the billed threshold the guard starts acting. Larger catches more peaks and intervenes more often. |
 | Pump's own night-mode schedule | empty | time frames, like the hot water ones | When the pump's own silent or night mode caps the compressor, for example `22:00-06:00`; day selectors such as `weekend 23:00-08:00` work too. The schedule lives in the pump's controller, where the optimizer cannot read it, so without this the plan counts on full power in those hours and may buy cheap night quarters the pump will not use. Distinct from the card's Silent windows, which are your wish about noise. A frame shorter than one 15-minute planning step is refused. Leave empty to plan without it. |
-| Power kept in silent mode | 1.0 | 0.6–1.0, 0.05 steps | The share of the pump's maximum electrical power it still runs at inside that schedule. Inside those hours the plan's power ceiling is this share of the maximum; where the fuse cap or the measured capacity limit is lower, the lower one applies. 1.0 caps nothing. The range stops at 0.6, the same floor as *Plan within measured heat pump capacity*, so this can trim the plan but never leave the house without heat. The *Capacity limited (night mode)* sensor slot is the other half: it keeps the learners off the capped intervals, while this schedule tells the plan about the hours ahead. |
+| Power kept in silent mode | 1.0 | 0.6–1.0, 0.05 steps | The share of the pump's maximum electrical power it still runs at inside that schedule. Inside those hours the plan's power ceiling is this share of the maximum; where the fuse cap or the measured capacity limit is lower, the lower one applies. 1.0 caps nothing. The range stops at 0.6, the same floor as *Plan within measured heat pump capacity*, so on a pump that can run below its minimum this can trim the plan but never leave the house without heat. On an on/off compressor whose minimum power is above the ceiling the pump stays off inside those hours: the plan reports the shortfall and heats hot water outside them. The *Capacity limited (night mode)* sensor slot is the other half: it keeps the learners off the capped intervals, while this schedule tells the plan about the hours ahead. |
 
 ### Transfer fees and contract
 

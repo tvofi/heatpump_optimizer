@@ -83,6 +83,7 @@ class ConfigEntry(Generic[_DataT]):
         domain: str | None = None,
         unique_id: str | None = None,
         title: str = "",
+        disabled_by: str | None = None,
     ) -> None:
         self.data = data or {}
         self.options = options or {}
@@ -94,7 +95,20 @@ class ConfigEntry(Generic[_DataT]):
         self.domain = domain
         self.unique_id = unique_id
         self.title = title
+        # Upstream's keyword, None on an enabled entry; a disable sets it
+        # before the unload it causes (``async_set_disabled_by``).
+        self.disabled_by = disabled_by
         self.state = ConfigEntryState.NOT_LOADED
+
+    def async_shutdown(self) -> None:
+        """Home Assistant is stopping (``ConfigEntries._async_shutdown``): upstream's body, a retry cancelled.
+
+        No unload runs: ``runtime_data``, the state and what the integration stored stay as they were.
+        """
+        self.async_cancel_retry_setup()
+
+    def async_cancel_retry_setup(self) -> None:
+        """The stub schedules no setup retry, so there is none to cancel."""
 
     @property
     def supports_reconfigure(self) -> bool:
