@@ -3,3 +3,4 @@
 1797114377 CKPT review done: block on drain_batches unguarded failure + survivors snapshot 3609fbdd29cb
 1797114454 DONE verdict pushed: blocked unguarded-failure, probe/rev-4261-d078a541 678beb97
 1797122772 HB alive
+1797122831 CKPT setup done, packet rendered snapshot 5b54f142e35e
