@@ -1,3 +1,4 @@
 1797135513 INIT r11-ciproxy-4265-9d9e2733
 1797136222 CKPT gate run.sh and selftests running; structure, policy_lint, brief_lint, owed-reds, closure no-copies rc=0 snapshot 4ff10d1dca43
 1797140728 CKPT all step-3 checks finished; writing RESULT snapshot 514aa7d4395c
+1797140754 DONE ciproxy-4265-9d9e2733 VERDICT PASS pushed to ciproxy/4265-9d9e2733
