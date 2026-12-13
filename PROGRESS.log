@@ -27,3 +27,4 @@
 1797142083 DONE verdict merge e4523fb0 pushed to probe/rev-4240-05223ee8 (6574b2cf)
 1797143584 HB alive
 1797143710 CKPT delta read: claim file + structure ledger; merge-tree clean; claims-only ok; waiting env_drift and CI snapshot 2b41857de2be
+1797143986 CKPT env_drift --all ok at f5c94d30; drafting verdict; waiting CI snapshot 8de955ea4350
