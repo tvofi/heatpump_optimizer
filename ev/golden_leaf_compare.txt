@@ -1,0 +1,17 @@
+main-only 12
+  /grid_connection/peak_guard_enabled/config
+  /grid_connection/peak_guard_enabled/default
+  /grid_connection/peak_guard_enabled/required
+  /grid_connection/peak_guard_enabled/selector
+  /grid_connection/peak_guard_margin_kw/config/max
+  /grid_connection/peak_guard_margin_kw/config/min
+  /grid_connection/peak_guard_margin_kw/config/mode
+  /grid_connection/peak_guard_margin_kw/config/step
+  /grid_connection/peak_guard_margin_kw/config/unit_of_measurement
+  /grid_connection/peak_guard_margin_kw/default
+  /grid_connection/peak_guard_margin_kw/required
+  /grid_connection/peak_guard_margin_kw/selector
+head-only 0
+changed 1
+  /find_setting/setting/config/options
+  options main-minus-head ['grid_connection/peak_guard_enabled', 'grid_connection/peak_guard_margin_kw'] head-minus-main []
