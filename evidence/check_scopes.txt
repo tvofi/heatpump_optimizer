@@ -1,0 +1,9 @@
+== base cd983524fb
+FAIL start evaluation round=11: 31 gap(s), 12 card(s) beside the finders
+17
+12
+== head
+FAIL start evaluation round=11: 2 gap(s), 12 card(s) beside the finders
+   dev/audit/yardstick/round10/OBJECTIVE.json term tokens_per_change builder R11-CLOSEOUT-CLEANUP is no group the roster at the ref can still hand a build, and no card
+   dev/audit/yardstick/round11/EVALUATION.json at review sha 83dc9488180379b859042b5f24b87d94a5a02c95 is missing or graded other objects than this record
+SELF-TEST passed (every perturbed scope refused)
