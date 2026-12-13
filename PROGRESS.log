@@ -12,3 +12,5 @@
 1797194199 CKPT fix drafted; T3 green both NPY settings snapshot a2231a8efee1
 1797194384 HB alive
 1797194989 HB alive
+1797195799 HB alive
+1797195799 CKPT fix + tests committed efdd62c4; T3/P1 green both NPY; ratchet +14 owed snapshot 9bc5debf35eb
