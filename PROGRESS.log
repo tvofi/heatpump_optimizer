@@ -17,3 +17,4 @@
 1797141525 HB alive
 1797141871 CKPT p1 page save table committed 1c9ece2e5b, scoped gate next snapshot 32de91148623
 1797142129 HB alive
+1797142326 CKPT head 6089b4e8d8 pushed to handoff-wip; gate + LINE_REVERT probes running snapshot 2ed2d5847bfe
