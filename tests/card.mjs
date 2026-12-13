@@ -13893,11 +13893,11 @@ check("without an indoor reading the corner now label is absent",
         copCodes.length > 0 && missing.length === 0, `${copCodes.length} codes; missing ${missing.join(",")}`);
     }
 
-    // R11-OUTSIDE-COP-SOURCE-CARD (rasenschachmatt on #4013): under a map
-    // (`cop.basis`) the COP reading says the map is in force and that what is
-    // learned is one correction factor on it; with learning off it is a stated
-    // reading of the map, never a wait. Rows: meter none, electric only, heat
-    // metered, estimated inputs, the COP sensor, and a watched COP.
+    // R11-OUTSIDE-COP-SOURCE-CARD (rasenschachmatt on #4013). Under a map
+    // (`cop.basis`) the COP reading says the map is in force. What is learned
+    // is one correction factor on it. With learning off it is a stated reading
+    // of the map, never a wait. Rows: meter none, electric only, heat metered,
+    // estimated inputs, the COP sensor, and a watched COP.
     const S = fn("STRINGS");
     const unq = (h) => h.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
     const copRowIn = (cop, lang) => unq(rowOf(modelOf(modelStates({ cop }), lang), "cop"));
