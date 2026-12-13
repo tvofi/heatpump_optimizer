@@ -1,0 +1,2 @@
+ok   mutant killed: plan cache on a gone ref (by 'plan history: a round with no state ref')
+round_metrics self-test: ok (with mutants)
