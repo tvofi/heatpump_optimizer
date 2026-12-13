@@ -3244,7 +3244,9 @@ _hb_rec = {
     "season unknown": _hb_record({"input_boolean.boiler": FakeState("unknown")}, **_HB_ON, **_HB_AV),
     "season entity missing": _hb_record(**_HB_ON, **_HB_AV),
     "cost entity fresh": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_NEW)}, **_HB_ON, **_HB_CE),
-    "cost entity stale": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_OLD)}, **_HB_ON, **_HB_CE),
+    "cost entity stale": _hb_record({"sensor.oil_price": FakeState(
+        "0.8", last_updated=_HB_OLD - timedelta(days=1), last_reported=_HB_OLD)}, **_HB_ON, **_HB_CE),
+    "cost entity quiet, on change": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_OLD)}, **_HB_ON, **_HB_CE),
     "cost entity below zero": _hb_record({"sensor.oil_price": FakeState("-0.2", last_updated=_HB_NEW)}, **_HB_ON, **_HB_CE),
     "cost entity only, fresh": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_NEW)},
                                           **{**_HB_ON, "hybrid_source_cost": None}, **_HB_CE),
@@ -3263,7 +3265,7 @@ _hb_src = (math.inf, None, 5.0, 0.5, True)
 _HB_REC_WANT = {
     "priced, unmapped": _hb_src, "capacity, hold, spread": (12.0, 55.0, 10.0, 0.5, True),
     "season on": _hb_src, "season on, two days unchanged": _hb_src, "season off": None, "season unknown": None,
-    "season entity missing": None, "cost entity fresh": (math.inf, None, 5.0, 0.8, True), "cost entity stale": _hb_src,
+    "season entity missing": None, "cost entity fresh": (math.inf, None, 5.0, 0.8, True), "cost entity stale": _hb_src, "cost entity quiet, on change": (math.inf, None, 5.0, 0.8, True),
     "cost entity below zero": _hb_src, "cost entity only, fresh": (math.inf, None, 5.0, 0.8, True),
     "no cost": None, "free fuel": (math.inf, None, 5.0, 0.0, True), "capacity 0.5 kW": (0.5, None, 5.0, 0.5, True),
     "disabled": None, "manual": None, "cooling": None, "no valve (carry 9c9c21e3)": None,
@@ -3274,7 +3276,7 @@ R.check(
     "fresh entity's cost: no source while the season switch is off, unknown or missing, without a cost, "
     "disabled, manual, cooling, on a refused layout (no valve passes no second_source: verdict "
     "a53e831ab7 finding 1) or with the wood group; a stale or negative cost entity falls back to the "
-    "number; a season switch unchanged for two days still reads on, a cost entity two days old is stale (D6)",
+    "number; a season switch unchanged for two days still reads on, a re-reporting cost entity two days past its last report is stale while one reporting only on change is not (D6)",
     _hb_n == 8 and {k: v for k, (v, _) in _hb_rec.items()} == _HB_REC_WANT,
     f"n={_hb_n} got={ {k: v for k, (v, _) in _hb_rec.items()} }",
 )

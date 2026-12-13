@@ -1929,8 +1929,7 @@ CONF_HYBRID_SOURCE_CAPACITY_KW: Final = "hybrid_source_capacity_kw"
 CONF_HYBRID_SOURCE_HOLD_TEMP: Final = "hybrid_source_hold_temp"
 CONF_HYBRID_SOURCE_DESIGN_SPREAD: Final = "hybrid_source_design_spread"
 DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K: Final = 5.0  # an underfloor circuit's; radiators about 10
-# A fuel price is published about daily: a day and two hours, then the number (D6).
-INPUT_MAX_AGE_MINUTES[CONF_HYBRID_SOURCE_COST_ENTITY] = 26 * 60.0
+INPUT_MAX_AGE_MINUTES[CONF_HYBRID_SOURCE_COST_ENTITY] = 26 * 60.0  # a daily fuel price, plus two hours (D6)
 
 # The limits above are for a source that polls: one seen re-reporting an
 # unchanged value, whose silence therefore means it stopped. A source that
@@ -1946,6 +1945,7 @@ INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
     CONF_POWER_ENTITY: math.inf,  # 0 W through an idle spell
     CONF_ENERGY_ENTITY: math.inf,  # a counter holds while the pump idles
     CONF_HEAT_ENERGY_ENTITY: math.inf,  # and so does the heat it delivered
+    CONF_HYBRID_SOURCE_COST_ENTITY: math.inf,  # a price helper reports only when the price changes
     CONF_HOUSE_POWER_ENTITY: math.inf,  # a quiet circuit holds its reading
     CONF_HEAT_PUMP_MODE_ENTITY: math.inf,  # changes only when the mode does
     # Water at rest stays inside its report threshold, and flow holds 0 while
