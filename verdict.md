@@ -1,33 +1,45 @@
-Design review: revise 2649cad5ed654fa593d3fd773860a18a037f777a architecture-unsound
+Design review: approve c71b3447206dcd6bce2649fb0b8984a9b2893a06
 
-Round 2 of at most 3. I read design.md at 2649cad5 from a detached worktree and the code at the named base 5c7dbfa9. `git diff --stat d6c5338c..5c7dbfa9` over the ten modules, objective.json and seam_map.json prints nothing, so the round-1 symbol checks still hold. Steps 1-6 run. I reran nothing, because there is no code. The vacuous probe was not run either: the design ref has no code head.
+Round 3 of at most 3. I read design.md at c71b3447 from a detached worktree. I read the code at base 5c7dbfa9 and the config-flow shape at #4271's head b783d212, as the orchestrator decision of 2026-12-13 directs. Steps 1-6 run. I reran nothing, because there is no code. The vacuous probe was not run: the design ref has no code head.
 
-## Revise point (1)
+## Round-2 point (1), answered
 
-1. design.md:19-33 (payment P1) and :195 ("No `after` edge"). This is step 5: two designs claim one seam. Design R11-AI-SETUP-ASSISTANT was approved at c2f7dd7b (design-verdict 4ff78a55), and its part 1 is open as PR #4271 (head b783d212, "the page save table"). That PR rewrites the same lines P1 spends. It removes `check` from `_registry_step` and from `_page`. It moves every page's check into a `_SAVES` table in config_flow.py. It turns `async_step_heat_curve` into `_registry_step("heat_curve")`, with `"heat_curve": partial(_registry_save, check=lambda flow, submit, stored: _heat_curve_errors(flow.hass, submit, stored))` as a table row (`git diff $(git merge-base origin/main b783d212) b783d212 -- custom_components/heatpump_optimizer/config_flow.py`). So P1's hass keyword on `_registry_step` and its heat_curve conversion conflict with #4271's mechanism. P1's measured saving of 3 lines is also the same duplication #4271 already deletes and books as its own payment (design R11-AI-SETUP-ASSISTANT, "Cost in CF"). Whichever lands second cannot claim it. That leaves the config_flow.py +3 with no planned payment, the exact gap the round-1 point was raised for. Fix wanted:
-   - name R11-AI-SETUP-ASSISTANT as an `after` edge;
-   - bind the solar_pv save check as one `_SAVES` row whose check reaches `flow.hass`, the way #4271's heat_curve row does, with the check function staying in the PV-forecast module;
-   - drop P1;
-   - recount config_flow.py's additions against #4271's shape (field row, `_SAVES` row, imports);
-   - name a payment that improves the code, re-measured at a merge base that contains #4271, with its `Architecture score: dS`. If none exists, state the budget-raise case under the owner ruling of 2026-12-13, listing each payment tried and its dS, and mark it `decision: owner`.
+- `after` edge: named (design.md:13-16, :244). It matches the orchestrator decision of 2026-12-13 quoted in this seat's overlay: "this group goes after R11-AI-SETUP-ASSISTANT; the roster edge is applied ... its fixer starts from main once #4271 merges."
+- `_SAVES` row: at b783d212, config_flow.py:4066 is `"solar_pv": _registry_save,` and :4061 is the heat_curve `partial(_registry_save, check=lambda flow, submit, stored: ...(flow.hass, ...))` form the design copies (design.md:21-26). `_PageCheck` (config_flow.py:2027 at b783d212) takes `(flow, submit, stored)`. The check stays in the PV-forecast module, takes `hass` and imports nothing from config_flow.py. `async_step_solar_pv = _registry_step("solar_pv")` (:3913) is unchanged.
+- P1 is dropped. `_registry_step` and heat_curve are left to #4271.
+- config_flow.py is +3 on #4271's shape. `git diff 5c7dbfa9...b783d212 --stat` (three-dot) touches config_flow.py, mutation-ledger entries and structure_budgets.json only, so coordinator.py, pv.py, const.py and replay_doc.py read as on main. The note's claim holds.
+- Payment (P2, P3):
+  - P2 moves the step-0 meter overwrite, the baseline default and the summary out of `_pv_forecast` (coordinator.py:9525-9549 at the base) into a pure pv.py function. These are the PV model's rules.
+  - P3: `_pv_production` is written at coordinator.py:3964, :9532 and :9537, and read only inside `_pv_forecast` (:9538, :9540, :9547-9548). Outside custom_components it appears only in doc_claims.py:5163's regex. No diagnostics, sensor or www reader exists. Making it a local deletes a redundant attribute.
+  - The note books `Architecture score: dS +0.0196 IMPROVES` for both.
 
-## Decisions open
+## Owner ruling 2026-12-13 ("it can only go somewhere else if architecturally sound")
 
-- decision: orchestrator. The ordering between this group and R11-AI-SETUP-ASSISTANT: whether this group waits behind #4271 as point 1 assumes, or the reverse with #4271 rebased over P1. Routed in this first round on the new seam; it is not a revise point. Point 1's fix assumes the approved design keeps the seam.
+- Nothing leaves config_flow.py or const.py. The save check is new code, and it is placed in its owner, the PV-forecast module, which owns the attribute contract. The key and its `INPUT_MAX_AGE_MINUTES` entry stay in const.py (:327 table; the per-key additions sit at :1825, beside `CONF_PV_PRODUCTION_ENTITY`'s 30 min).
+- The `DEFAULT_PV_*` move is refused as made only to fit (design.md:50-52). That refusal is correct.
+- The only move is P2, coordinator.py to pv.py: the concern's owner, dS reads no worse (+0.0196), and the PV rules sit with the PV model, which is sounder. P3 is a deletion, not a move.
+- No budget raise is planned. The fallback (design.md:47-49) stops before pushing and lists P2, P3 and the const.py payments tried, each with its dS, under `decision: orchestrator (mandate)` for mandate 6893738184 (scope all). The overlay rules that correct.
 
 ## Checked and holding
 
-- Owner ruling 2026-12-13, for the code that stays out of config_flow.py and const.py:
-  - The save check was never in config_flow.py. It is placed in its owner, the PV-forecast module, which owns the attribute contract.
-  - The key and its age entry stay in const.py beside `INPUT_MAX_AGE_MINUTES` (const.py:327).
-  - The refusal to move the `DEFAULT_PV_*` defaults into pv.py is sound: config_flow.py and entry_config.py would then import a model module only for defaults.
-  - No move is made only to fit.
-- coordinator.py: moving the step-0 overwrite, the baseline default and the summary of `_pv_forecast` (coordinator.py:9525-9549) into a pure function in pv.py puts them with the PV model that owns them. The net loss larger than 2 is planned, not measured. The note's fallback (stop and ask the owner before pushing if `module_excess_loc` rises) is CLAUDE.md rule 2's.
-- Round-1 carries g1-g6 are answered in the note: grid passed down from `_forecast_arrays` with keyword-optional parameters that keep guard_pins.py:5757 and :6079 valid; replay_doc.py's two pieces stated once; snow-damping row; meter `peak_kw > 0`; sample coverage; mW.
-- D12 matrix: a row for every d12 cell the round-1 review enumerated, plus the snow, `peak_kw` 0 and meter rows. The population registration is owed, and the note says so. No battery and no third-party provider is a cell.
-- Sibling sites: `_pv_surplus_series`/`_pv_forecast` are called from coordinator.py:7201 and :7275 and from guard_pins.py only. They are all covered.
+- Seam (step 1): no new coordinator method. `_pv_forecast` stays the only caller. The irradiance path, solar gain and snow damping code are unchanged. The symbols the note cites resolve at the base: `log_held` (log_latch.py:28), `utc_step_starts` (drift.py:76), `POWER_UNIT_TO_KW` incl. `mW` (const.py:214-218), `ENERGY_UNIT_TO_KWH` (const.py:264), `ATTRIBUTE_SHAPES`/`clean_value`/`sanitise`/`mapped_entities` (replay_doc.py:318/234/370/498), `entry_config._entities` (:91), `entry_reader`/`InputReader` (inputs.py:1084/1101).
+- Lazy reader: the guard_pins.py:6076-6083 stub host has `_pv_config`, `_pv_measured_production`, `_baseline_house_load` and `_opt_config`, and no `hass` or `_config`. With the zero-argument factory and keyword-optional grid parameters, it and `_inp_pv` (:5752-5758) run unchanged.
+- Shape vs finding (step 2): every behaviour changed is the brief's requirement. P2 and P3 change no behaviour with the key unset, because `peak_kw <= 0` still returns zeros before the meter is read.
+- Sibling sites (step 3): `forecast_production_kw`, `_pv_forecast`, `_pv_summary`, `_pv_production` and `surplus_kw(` all sit in coordinator.py and pv.py. The `"solar_pv"` rows at b783d212 are the page row (:1583), the fields (:1916-1921) and the `_SAVES` row (:4066), all covered. `doc_claims.py:5163` and the three `_pv_forecast` killed_by entries are re-pointed and re-earned (design.md:216-219). The D12 matrix (design.md:192-211) has a row for every cell the brief lists, plus snow, `peak_kw` 0, the meter with `peak_kw` 0 and the stub host. Battery and third-party provider are stated as no cell. The `objective.json` registration is owed, with an enumerate check.
+- Evidence (step 4): every feature row's failing test fails today, because the key is not read. The null control is every golden byte-identical with no claim line, plus a new scenario that sets the key and is recorded under claim-files.md. The mutation targets include the factory-call mutant against guard_pins.py:6079 and the dropped `check=` against config_flow_steps.py. Translations: en, fi, sv, de, da, nb is the full shipped set.
+- Sibling designs (step 5): open design refs touching pv.py, `_pv_forecast`, solar_pv or replay_doc.py:
+  - R11-AI-SETUP-ASSISTANT (c2f7dd7b) marks `pv_system_efficiency` as a suggest row. It is sequenced before this group and does not touch the new row.
+  - R11-OUTSIDE-SETTINGS-FIND (8896db90, approved) indexes `_OPTION_FIELDS` and picks up the new row through the registry.
+  - R11-PRE-PRODUCT-READS and R11-SEAM-money hit only in passing (rolling grid; a replay_doc.py comment repoint). Neither claims this seam.
+- Cost (step 6): 4 production modules edited, one new module, strings and six translations. That fits L.
+
+## Decisions open
+
+- None blocking. The ordering is settled by the orchestrator decision quoted above. The reporter's sensor shape is a question through the orchestrator, carried at design.md:258-259. If the answer fits no accepted spelling, the note is revised before the fixer builds the parser.
 
 ## Notes for the fixer (carried, not revise points)
 
-- design.md:42-45: measure coordinator.py's net with `python3 tests/structure.py` before handoff. The new reader construction, the module call, the merge call and the two grid parameters may absorb the 10 or so lines moved out. Carry: R11-OUTSIDE-SOLAR-FORECAST-SENSOR (item r2a)
-- design.md:117: a 1440 min age for a forecast entity refreshed a few times a day is a design choice. Pin it with a test at the boundary, as for the other `INPUT_MAX_AGE_MINUTES` entries. Carry: R11-OUTSIDE-SOLAR-FORECAST-SENSOR (item r2b)
+- design.md:40-46: both dS figures read +0.0196, the second measured with a stub PV-forecast module. Re-run `tools/audit/archscore/` before and after on the real module and state its dS in the body. A worse reading is CLAUDE.md rule 2's stop, not a push. Carry: R11-OUTSIDE-SOLAR-FORECAST-SENSOR (item r3a)
+- design.md:54-55: the merge of 5c7dbfa9+b783d212 reads `class_excess_loc` 3 over before this group's change. Re-measure from main after #4271 merges, and book this group's numbers as deltas from there. Carry: R11-OUTSIDE-SOLAR-FORECAST-SENSOR (item r3b)
+- design.md:79-82: the new list key holds entity ids. Confirm diagnostics' `_without_private_ids` treats a tuple-valued `*_entities` key as it treats `room_temperature_entities`, and pin it in tests/replay.py or the diagnostics test. Carry: R11-OUTSIDE-SOLAR-FORECAST-SENSOR (item r3c)
+- r2a, r2b, g1-g6 stay bound as the note lists (design.md:249-255). Carry: R11-OUTSIDE-SOLAR-FORECAST-SENSOR
