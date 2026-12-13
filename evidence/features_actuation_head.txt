@@ -1,2 +1,0 @@
-  ok   carry f25536b5, minimum unset has no learned bound: the floor learner never sets one (its evidence band is AGREE_TOLERANCE around a floor in force of 0), and the window's running low end, read 
-ALL 205 FEATURE CHECKS (ACTUATION SEAM) PASSED

@@ -1,30 +1,36 @@
-Fix review: blocked 6d93d2af7989a9ae911011d0378ab58e7eca9c68 class-open: axis d12 unenumerated (e.g. no mode select x own charge)
+Fix review: merge 68bbcc65d4d90601f722db3e62197157471cc5d1
 
-bus-nonce: ec7e80e809d1933047ab05d12610b2a6
+bus-nonce: 82bb6901e122a2c60e5f782a656af76b
+pending-ci: gate
 
-Round: first review of #4281 (no `--reviewed-head`), at head 6d93d2af7989a9ae911011d0378ab58e7eca9c68.
+Round: second review of #4281. This is a delta review over the reviewed head 6d93d2af7989a9ae911011d0378ab58e7eca9c68, whose verdict was `blocked class-open: axis d12 unenumerated`.
 
-## Block
+## Scope
 
-The owner order in ROUND-NOTES (D12 combination matrix, every reachable row tested) and fix-review.md step 6: fdea0996 changes an actuator write, so it reaches the D12 control-surface and cooling axes. Three reachable rows are missing from the body's matrix or are untested in the tree:
-
-- **No mode select (an install with only a hot-water set-point entity) x own charge.** This row is not in the matrix. Every `_ep_row` configures `heat_pump_mode_entity`. At the head the row writes `(None, 48.0, None)`, the same as a held disinfection, where the base writes the lowered gate `(None, 30.0, None)` (`ev/d12probe_head.txt`). The behaviour is right, but no check pins it.
-- **A flow-unit space set-point (`space_setpoint_unit: flow`) x own charge.** This row is not in the matrix either. No `_ep_row` configures a space set-point entity. At the head it writes `('HEATDHW', 48.0, 55.0)`, as a held disinfection does; the base writes `('heat', 48.0, 55.0)`. Not pinned.
-- **Cooling select x own charge.** The matrix marks this row "unchanged by construction", but no check drives it. At the head it writes `(None, None, None)`, the same as the base. Not pinned.
-- **The switch-on lead write (`_lead_mode` -> `_mode_for`) x own charge.** The body says this path is covered "as well", but no check drives it. My mutant removing `_disinfecting` from `_mode_for` (`pump_arbiter.py:1351`) leaves `tests/features_inputs.py` at `ALL 102 FEATURE CHECKS (inputs) PASSED` (`ev/mutant_M16_mode_for_no_disinfecting.txt`), because `desired` applies `_disinfecting` before it calls `_mode_for`.
-
-To clear: add these rows to the fdea0996 check (or its own check) with their null rows, and list them in the body's D12 table. My probe, `ev/reviewer_d12probe.py`, built by the reviewer and not the finder's harness, already shows the head's behaviour is correct on each row. So the fix is tests only, with no production change expected.
+The delta 6d93d2af..68bbcc65 changes tests only: tests/features_inputs.py, a comment split in tests/features_actuation.py, and 8 new tests/mutation_ledger/killed_by pins from the bot. It changes no file under custom_components/, so the review is not widened (fix-review.md step 12).
 
 ## Evidence
 
-- RESULT head: the worktree measured was at 6d93d2af7989a9ae911011d0378ab58e7eca9c68, the PR's live head per the REST pulls API (`ev/HEAD.txt`).
-- RESULT roles-current: `git diff $(merge-base)...origin/main -- dev/governance/roles/` printed nothing.
-- RESULT merge: `git merge-tree --write-tree origin/main <head>` rc=0, no conflict (`ev/merge_tree.txt`).
-- RESULT mutation proof: all 15 targeted mutants on the changed production lines are killed by `tests/features_inputs.py`, each failing the check that names its reason (`ev/mutants_features_inputs.txt`, driver `ev/reviewer_mutants.py`). That covers metered_run reverted, observe_water dropping the role, shares else/no-None/>=0, observed_duty ignoring the role or mapping NO_HEAT to None, observe_mode ignoring served_since, observe_cycle dropping the role, `_disinfecting` reverted to the base, the dhw_enabled default flipped, own_charge ignoring dhw_enabled / always False / any non-space, and `_floor_on_c` always returning the hold.
-- RESULT vacuous-probe: `VACUOUS-PROBE: PASS -- 4 changed production file(s); rule A 0, B 0, C 0 (5 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.txt`).
-- RESULT tests at head: `ALL 102 FEATURE CHECKS (inputs) PASSED`; `ALL 205 FEATURE CHECKS (ACTUATION SEAM) PASSED`, including the f25536b5 check.
-- RESULT structure: head `module_excess_loc 21593 <= 21593`, `functions_cc_over_15 25 <= 25`; the merge base 2757ee47d5 reads 21597. The -4 comes from inlining the single-caller `_or_hold` and matches the 21597 -> 21593 budget move, so it is earned. No raise.
-- RESULT version: VERSION, the manifest, RELEASE_NOTES.md, tests/golden/ and both claim files are untouched in the three-dot diff.
-- RESULT finder's harness: the packet names none. The checks the PR adds and my D12 probe are the fixer's and the reviewer's instruments respectively.
-- RESULT CI: `merge_train.py classify ... --pr 4281` read `WAIT ... pending: gate red: none` at every poll from 18:18 to 18:27 UTC (`ev/classify.log`). The `gate` failure at 18:14 reads `FAIL run(s) [49144973095] at this head are still being judged; their gate decides`: a premature gate pass, not a code red. `tests / mutation` is red, and the body's `## Red checks` names it as the hand-deleted stale pins that mutation-autofix re-pins (ci-autofix.md).
-- RESULT figures that do not match this head: the Null control section quotes `ALL 101 FEATURE CHECKS (inputs) PASSED`, but the head prints 102 (the Figures section has 102). Figures quotes `module_excess_loc` 21577 against 21581, but the head after the main merge reads 21593 against 21593. The delta of -4 still holds.
+- RESULT head: the PR's live head per the REST pulls API is 68bbcc65d4d90601f722db3e62197157471cc5d1, which is the head measured, in a detached worktree (`ev/HEAD.txt`). The PR is open and mergeable=true.
+- RESULT merge: `git merge-tree --write-tree origin/main 68bbcc65` rc=0, no conflict (`ev/merge_tree.txt`).
+- RESULT previous block closed: each of the four rows the 6d93d2af block named is now driven by a check, with its null row (dhw_enabled True):
+  - no mode select x own charge: `carry fdea0996 D12 rows`;
+  - flow-unit space set-point x own charge: the same check;
+  - cooling select x own charge: the same check, driven through `desired`;
+  - the switch-on lead write (`_lead_mode` -> `_mode_for`) x own charge: `carry fdea0996 D12 row: the switch-on lead write`, driven on `plants._PaCoord`.
+- RESULT tests at head: `PYTHONPATH=tests/hastub python3 tests/features_inputs.py` prints `ALL 104 FEATURE CHECKS (inputs) PASSED` (`ev/head_features_inputs.log`).
+- RESULT fix reverted (null control): the head's tests run against the merge base 2757ee47d5's custom_components/ (`ev/reverted_features_inputs.log`).
+  - Both new checks FAIL.
+  - The values match the body's Null control figures exactly: no mode select own (None, 30.0, None); flow unit own ('heat', 48.0, 55.0); cooling all (None, None, None); lead write own ['Heating'].
+  - Every null row equals its value at the head. The checks read the fix, not the fixture.
+- RESULT mutation proof (my own hand-applied mutants at the head; each run fails the D12 checks and the head restored after each):
+  - `_disinfecting` drops the own_charge term (`ev/mut_drop_own_term.log`): both D12 checks FAIL.
+  - `own_charge` `== "dhw"` changed to `!= "dhw"` (`ev/mut_duty_cmp.log`): both D12 checks FAIL.
+  - `_disinfecting` `duty == "space"` changed to `"dhw"` (`ev/mut_duty_space.log`): both D12 checks FAIL.
+  - The body's M18, `if cooling_mode(inp):` changed to `if False:` (`ev/mut_M18.log`): FAILs the D12 rows check, `1 of 104`.
+  - The body's M16 (my previous mutant), `_mode_for` with no `_disinfecting` (`ev/mut_M16.log`): FAILs the lead-write check, `1 of 104`. At 6d93d2af this mutant survived.
+- RESULT bot pin: c57ccc5f "ci: pin killed mutants" is the merge's first parent. All 8 of its killed_by JSON files are blob-identical at 68bbcc65 (checked file by file). The merge adds only 4bad0506's side and resolves no conflict.
+- RESULT vacuous-probe at head vs merge base: `VACUOUS-PROBE: PASS -- 4 changed production file(s); rule A 0, B 0, C 0 (5 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.txt`).
+- RESULT version: VERSION, the manifest, RELEASE_NOTES.md, tests/golden/ and both claim files are untouched in the three-dot diff. dev/governance/roles/ is unchanged on main since the merge base.
+- RESULT finder's harness: the packet names none. The D12 checks are the fixer's; the mutants above are the reviewer's.
+- RESULT CI: `merge_train.py classify 68bbcc65... --pr 4281` read `WAIT 68bbcc65d4d90601f722db3e62197157471cc5d1 pending: gate red: none` at every poll from 19:44 to 20:15 UTC (`ev/classify.log`), so the verdict carries `pending-ci: gate`. At 20:11 the check-runs API showed only `tests / coverage` and `tests / closures` still running. `tests / mutation` had finished without failing. The one `failure` was the early premature `gate` conclusion, which classify discounts (red: none).
