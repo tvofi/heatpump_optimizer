@@ -3331,11 +3331,14 @@ EOF
   # tree: body_push's review packet runs tests/structure.py on each zz-lint head
   # merged with it, so a host checkout over a budget (a PR's merge ref) refused
   # every body push the block expects to land (r11-hotfix-prepr-selftest-zzlint).
+  # The table is breached first (class_excess_loc 0), so every host takes the
+  # over-budget path and the re-record is exercised wherever this runs.
   PDX=$(mktemp -d)
   (throwaway_git_clone -q --shared . "$PDX/r" && cd "$PDX/r" \
     && $G checkout -q --detach && $G checkout -q -b pfork \
     && git update-ref refs/remotes/origin/main pfork \
     && cp "$OLDPWD/tools/pr/ci_predict.py" tools/pr/ci_predict.py \
+    && python3 -c "import json,pathlib as P;p=P.Path('tests/structure_budgets.json');t=json.loads(p.read_text());t['class_excess_loc']=0;s=json.dumps(t);p.write_text(s);P.Path('$PDX/breached.json').write_text(s)" \
     && python3 tests/structure.py --record --allow-regression="prepr self-test fixture: the host tree's ratchet verdict is not under test" \
     && $G add -A && $G commit -qm predictor --allow-empty \
     && git update-ref refs/remotes/origin/main HEAD \
@@ -3377,6 +3380,8 @@ EOF
     && python3 -c "import pathlib as P;p=P.Path('custom_components/heatpump_optimizer/away.py');t=p.read_text();o='    return stored_instant(value, dt_util.DEFAULT_TIME_ZONE)\\n';assert o in t;p.write_text(t.replace(o,o[:-1]+' or None\\n'))" \
     && $G commit -qam pstale \
     && $G checkout -q -b pstaleun pstale && echo "# a comment" >> tests/wood_advisor.py && $G commit -qam pstaleun) >/dev/null 2>&1
+  python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1]))['class_excess_loc'] != 0)" "$PDX/breached.json" 2>/dev/null
+  st $? 0 "the fixture's origin/main is cut from a breached budget table, so its re-record runs on every host (the body_push block's precondition)"
   predict_at() { (cd "$PDX/r" && git checkout -q "$1" && predict_line origin/main 2>&1 >/dev/null; echo "rc=$?"); }
   got=$(predict_at pnull); st "$(tail -1 <<<"$got")" rc=0 "6d stays quiet on a comment in a selectable script (null control)"
   got=$(predict_at porphan); grep -q 'PREDICT tests / fast (3.14) .*UNCLASSIFIED custom_components/heatpump_optimizer/zz_planted.py' <<<"$got"
