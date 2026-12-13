@@ -1,0 +1,4 @@
+31acef601d plain 214 []
+31acef601d seeded 241 []
+HEAD plain 215 ['building/hybrid_source_enabled']
+HEAD seeded 249 ['building/hybrid_source_enabled', 'building/hybrid_source_cost', 'building/hybrid_source_cost_entity', 'building/hybrid_source_availability_entity', 'building/hybrid_source_capacity_kw', 'building/hybrid_source_hold_temp', 'building/hybrid_source_design_spread', 'building/hybrid_source_owns_dhw']

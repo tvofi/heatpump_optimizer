@@ -1,0 +1,29 @@
+== features_model
+  ok   carried_lower_zone moves the baseline's lower zone alone: to the replay's end, else the opening's
+
+ALL 191 FEATURE CHECKS (MODEL SEAM) PASSED
+== features_plan
+  ok   on each bound of the first guard caps returns None before building the step grid
+
+ALL 289 FEATURE CHECKS (PLAN SEAM) PASSED
+== config_flow_steps
+RESULT duplicate_aborts=1
+
+ALL 882 checks PASSED
+== structure
+  ok   methods_over_150 14 <= 14
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 21580 <= 21580
+  ok   name_kept_members 38 <= 38
+  ok   seam_cut_total 415 <= 415
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+== env_drift
+  may-drift wood_two_tank_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+
+NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main
+NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes
+== no-copies
+closure: no test file defines a symbol production also defines
+DONE
