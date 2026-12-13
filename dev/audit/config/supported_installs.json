@@ -92,6 +92,7 @@
   ],
   "not_user_facing": {
     "day_overrides_enabled": "an option toggle on the hot-water page (per-day windows), not an install axis",
+    "configured": "the hybrid source block's render gate (hybrid_source.configured): its own toggle on the same page, which the hybrid row names as also_needs",
     "_single_zone": "the inverse of two_zone_from_config, which the two-zone row reads",
     "_heat_curve_persistent": "a kind of the curve entity (stored parameter) the curve row already gates; the kind changes write limits, not availability",
     "<lambda> no_cooling_circuit": "the cooling-circuit field's gate is an unnamed lambda on the mode entity; cooling holds the space writers at run time (the pump's mode reading cooling), which no install key decides, so no row can cite it"

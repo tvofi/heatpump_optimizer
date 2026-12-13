@@ -3249,6 +3249,8 @@ _hb_rec = {
     "cost entity only, fresh": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_NEW)},
                                           **{**_HB_ON, "hybrid_source_cost": None}, **_HB_CE),
     "no cost": _hb_record(**{**_HB_ON, "hybrid_source_cost": None}),
+    "free fuel": _hb_record(**{**_HB_ON, "hybrid_source_cost": 0.0}),
+    "capacity 0.5 kW": _hb_record(**_HB_ON, hybrid_source_capacity_kw=0.5),
     "disabled": _hb_record(flags=_HY_F(enabled=False), **_HB_ON),
     "manual": _hb_record(flags=_HY_F(manual=True), **_HB_ON),
     "cooling": _hb_record(cooling=True, **_HB_ON),
@@ -3263,7 +3265,8 @@ _HB_REC_WANT = {
     "season on": _hb_src, "season on, two days unchanged": _hb_src, "season off": None, "season unknown": None,
     "season entity missing": None, "cost entity fresh": (math.inf, None, 5.0, 0.8, True), "cost entity stale": _hb_src,
     "cost entity below zero": _hb_src, "cost entity only, fresh": (math.inf, None, 5.0, 0.8, True),
-    "no cost": None, "disabled": None, "manual": None, "cooling": None, "no valve (carry 9c9c21e3)": None,
+    "no cost": None, "free fuel": (math.inf, None, 5.0, 0.0, True), "capacity 0.5 kW": (0.5, None, 5.0, 0.5, True),
+    "disabled": None, "manual": None, "cooling": None, "no valve (carry 9c9c21e3)": None,
     "wood group": None, "unconfigured": None,
 }
 R.check(
@@ -3275,14 +3278,14 @@ R.check(
     _hb_n == 8 and {k: v for k, (v, _) in _hb_rec.items()} == _HB_REC_WANT,
     f"n={_hb_n} got={ {k: v for k, (v, _) in _hb_rec.items()} }",
 )
-_hb_null = _hy_coord_of(**_HB_V)
+_hb_null = _hy_coord_of({"input_boolean.boiler": FakeState("on")}, **_HB_V, **_HB_AV)
 _hb_now = _tr_dt.now()
 _hb_z = np.zeros(8)
 _hb_null_f = _hb_null._solve_record(_hb_now, _hy_cm.ForecastArrays(
     np.ones(8), _hb_z, _hb_z, _hb_z, _hb_z, np.ones(8, dtype=bool), _hb_z)).inputs.forecast
 R.check(
-    "mode unconfigured: the solve's forecast has no source fields and no hybrid entity reading is "
-    "recorded, field for field the base's forecast (D12 null control)",
+    "mode unconfigured, a season switch still stored: the solve's forecast has no source fields and no "
+    "hybrid entity reading is recorded, field for field the base's forecast (D12 null control)",
     _hb_null_f.second_source is None and _hb_null_f.source_cost is None and _hy.observed(_hb_null) == _hy.Observed(),
     f"{_hb_null_f.second_source} {_hb_null_f.source_cost}",
 )
@@ -3356,6 +3359,33 @@ R.check(
     and _hb_ws["hybrid, two zones"] == (False, False, False, "single_tank_valve")
     and _hb_ws["wood"] == _hb_ws["wood, hybrid keys stored"] and _hb_ws["wood"][:2] == (True, True),
     f"{_hb_ws}",
+)
+
+
+
+def _hb_wiring():
+    """The two coordinator hooks: the solve build records the season switch's reading, and the
+    interval learner replaces the replayed interval (here with none: no baseline yet)."""
+    c = _hy_coord_of({"input_boolean.boiler": FakeState("off")}, **_HB_ON, **_HB_AV)
+    before = _hy_cm._freeze_facts(c).hybrid_source
+    z = np.zeros(8)
+    c._solve_record(_tr_dt.now(), _hy_cm.ForecastArrays(np.ones(8), z, z, z, z, np.ones(8, dtype=bool), z))
+    after = (_hy.observed(c).reading.flag, _hy_cm._freeze_facts(c).hybrid_source)
+    _hy.observe(c, interval=(1.0, 0.0))
+    asyncio.run(c._async_learn_interval(c._ctx._current_state, slab_unsensed=False))
+    return before, after, _hy.observed(c).interval
+
+
+_hb_wire = _hb_wiring()
+_hb_ec = _tr_ec.EntryConfig.from_mapping({})
+R.check(
+    "the coordinator's two hooks: a mapped season switch reads unknown (frozen) until a solve reads it "
+    "off (not frozen); the interval learner replaces the replayed interval (none without a baseline); "
+    "EntryConfig parses the four numbers to the form's defaults (0, 0, 5 K, none)",
+    _hb_wire == (True, (False, False), None)
+    and (_hb_ec.hybrid_source_capacity_kw, _hb_ec.hybrid_source_hold_temp, _hb_ec.hybrid_source_design_spread,
+         _hb_ec.hybrid_source_cost) == (0.0, 0.0, 5.0, None),
+    f"{_hb_wire} {_hb_ec.hybrid_source_capacity_kw, _hb_ec.hybrid_source_hold_temp}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

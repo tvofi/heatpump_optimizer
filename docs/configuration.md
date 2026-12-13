@@ -1165,9 +1165,7 @@ window ahead of the first of them in `lighting_start` and `lighting_end`.
 Both are empty on a day with no cheaper window. The
 [wood notification blueprint](automations.md#blueprints) sends them to a phone.
 
-#### Second heat source (boiler)
-
-For a boiler, pellet stove or district-heat exchanger in series on the heating
+**Second heat source (boiler).** For a boiler, pellet stove or district-heat exchanger in series on the heating
 flow after the buffer tank. The plan then buys heat from the heat pump only
 where that heat is cheaper than the source's, and leaves the rest to the
 source. The integration never switches the source: it plans the pump, and the

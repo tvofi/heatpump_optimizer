@@ -165,11 +165,9 @@ def _finite(value: Any) -> float | None:
 def cost_per_kwh(config: Mapping[str, Any], reading: Any = None) -> float | None:
     """D6: the cost entity's value while fresh, else the entered number; ``None`` with neither
     (the mode is inert for that solve). A value below zero is no price."""
-    for value in (reading.value if reading is not None and reading.ok else None,
-                  config.get(CONF_HYBRID_SOURCE_COST)):
-        if (cost := _finite(value)) is not None and cost >= 0.0:
-            return cost
-    return None
+    costs = (_finite(v) for v in (reading.value if reading is not None and reading.ok else None,
+                                  config.get(CONF_HYBRID_SOURCE_COST)))
+    return next((cost for cost in costs if cost is not None and cost >= 0.0), None)
 
 
 def source_step(config: Mapping[str, Any] | None, flags: HybridFlags, reading: Any, *, cooling: bool) -> SourceStep | None:
