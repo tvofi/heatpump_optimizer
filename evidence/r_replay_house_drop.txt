@@ -1,0 +1,3 @@
+replay_house_drop KILLED rc=1
+  FAIL the interval replay hands the house meter's kW to the step as given
+  FAIL the replayed interval with a house flow meter present or absent, on one zone and two: the step receives the meter's kW and its emitte

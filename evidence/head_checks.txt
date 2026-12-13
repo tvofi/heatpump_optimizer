@@ -1,29 +1,47 @@
-== features_model
-  ok   carried_lower_zone moves the baseline's lower zone alone: to the replay's end, else the opening's
-
-ALL 191 FEATURE CHECKS (MODEL SEAM) PASSED
-== features_plan
-  ok   on each bound of the first guard caps returns None before building the step grid
-
-ALL 289 FEATURE CHECKS (PLAN SEAM) PASSED
-== config_flow_steps
-RESULT duplicate_aborts=1
-
-ALL 882 checks PASSED
-== structure
-  ok   methods_over_150 14 <= 14
-  ok   methods_over_200 6 <= 6
-  ok   module_excess_loc 21580 <= 21580
-  ok   name_kept_members 38 <= 38
-  ok   seam_cut_total 415 <= 415
-  ok   unloaded_package_imports 0 <= 0
-
-STRUCTURE RATCHET PASSED
-== env_drift
-  may-drift wood_two_tank_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
-
-NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main
-NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes
-== no-copies
-closure: no test file defines a symbol production also defines
-DONE
+CodeQL completed success
+arch-score / arch-score completed success
+arch-score / arch-score completed success
+budget-raise-gate / budget-raise-gate completed failure
+budget-raise-gate / budget-raise-gate completed failure
+cancel-superseded completed success
+cancel-superseded completed success
+codeql / Analyze (actions) completed success
+codeql / Analyze (javascript-typescript) completed success
+codeql / Analyze (python) completed success
+codeql completed skipped
+gate completed failure
+governance / env-matrix completed success
+governance / instrument-self-tests completed success
+governance / policy-docs completed success
+governance / record completed skipped
+governance / wave-script completed success
+governance completed skipped
+hassfest / hassfest completed success
+hassfest completed skipped
+kernel-points completed skipped
+kernel-points completed skipped
+pr-contract completed skipped
+prelude completed success
+prelude completed success
+sweep-self completed skipped
+tests / arch-instrument completed success
+tests / briefs completed success
+tests / browser completed success
+tests / claims-autofix completed success
+tests / closure-scope completed success
+tests / closures completed success
+tests / closures-autofix completed skipped
+tests / coverage in_progress null
+tests / fast (3.14, 1/4) completed failure
+tests / fast (3.14, 2/4) completed success
+tests / fast (3.14, 3/4) completed success
+tests / fast (3.14, 4/4) completed success
+tests / mutation in_progress null
+tests / nightly-ha (floor) completed success
+tests / nightly-ha (stable) completed success
+tests / nightly-status completed success
+tests / replay completed failure
+tests / typing completed success
+tests completed skipped
+validate / validate-hacs completed success
+validate completed skipped
