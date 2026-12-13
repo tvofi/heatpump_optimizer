@@ -3294,32 +3294,42 @@ R.check(
 )
 
 
-def _hb_interval(tank, flags=None, interval=True, **cfg):
+def _hb_replayed(tank, flags=None, interval=True, heat=None, house=None, **cfg):
+    """The coordinator after ``_observe_hybrid_interval`` replayed one 15-minute interval from
+    ``tank``; ``heat`` is the heat meter's interval kW (``_interval_measured_heat_kw``),
+    ``house`` the house flow meter's (``_flow_bias.house_heat_kw``), ``None`` each meter absent."""
     c = _hy_coord_of(**{**_HB_ON, **cfg})
     if flags is not None:
         _hy._FLAGS[c] = flags
+    c._flow_bias.house_heat_kw = house
     state = _HbState(room_temperature=20.5, slab_temperature=21.0, upper_floor_temperature=20.5,
                      lower_floor_temperature=20.5, outdoor_temperature=-5.0, buffer_tank_temperature=tank)
     start = datetime(2026, 1, 10, 3, 30, tzinfo=UTC)
-    real, hours = _hy_cm._await_off_loop, []
+    real, meter = _hy_cm._await_off_loop, _hy_cm._interval_measured_heat_kw
 
     async def _seen(hass, fn, *args):
-        hours.append(args[6])  # the replay's hour of day
+        _HB_HOURS.add(args[6])  # the replay's hour of day
+        _HB_METERS.append(args[7:9])  # the heat and house meters the step received
         return await real(hass, fn, *args)
 
-    _hy_cm._await_off_loop = _seen
+    _hy_cm._await_off_loop, _hy_cm._interval_measured_heat_kw = _seen, lambda _c: heat
     try:
         asyncio.run(_hy_cm._observe_hybrid_interval(
             c, _hy_cm.FabricInterval(state, start, start + timedelta(minutes=15), 0.25, 1.5) if interval else None))
     finally:
-        _hy_cm._await_off_loop = real
+        _hy_cm._await_off_loop, _hy_cm._interval_measured_heat_kw = real, meter
+    return c
+
+
+def _hb_interval(tank, flags=None, interval=True, **cfg):
+    c = _hb_replayed(tank, flags, interval, **cfg)
     f = _hy_cm._freeze_facts(c)
     seen = _hy.observed(c).interval
-    _HB_HOURS.update(hours)
     return (f.hybrid_source, f.hybrid_store_charge, None if seen is None else seen[0] > 0.0)
 
 
 _HB_HOURS: set[float] = set()
+_HB_METERS: list[tuple[float | None, float | None]] = []
 
 
 _hb_iv = {
@@ -3348,6 +3358,106 @@ R.check(
     _hb_iv == _HB_IV_WANT and _HB_HOURS == {3.5}
     and _hy_ff(_HY_CFG, interval=(0.3, 0.2)) == {"hybrid_source": True, "hybrid_store_charge": True, "hybrid_owns_dhw": False},
     f"got={_hb_iv} small={_hy_ff(_HY_CFG, interval=(0.3, 0.2))}",
+)
+
+
+# D12 rows of the replayed interval (review a0466dec): the zone axis and the two meters the
+# replay reads. The kernel's own curve places each tank, so a row is the law, not a literal.
+_HB_ONE, _HB_2Z = {}, {_hb_c.CONF_TWO_ZONE_MODE: "on"}
+_HB_ZONES = {"one zone": _HB_ONE, "two zones on": _HB_2Z, "auto, no zone key": {_hb_c.CONF_TWO_ZONE_MODE: "auto"},
+             "auto, a zone key": {_hb_c.CONF_TWO_ZONE_MODE: "auto", _hb_c.CONF_RADIATOR_POWER_FRACTION: 0.4}}
+
+
+def _hb_curve(**cfg):
+    """The curve the valve holds on the fixture's interval, degC: the flow the source lifts to
+    (``hold_temp_c`` unset), from the kernel's own law for the layout ``cfg`` resolves to."""
+    m = _hy_coord_of(**{**_HB_ON, **cfg})._thermal_model
+    p, (wind, rain) = m.params, (0.0, 0.0)
+    if p.two_zone_enabled:
+        return float(_hy_vs.two_zone_flow_set(p, None, -5.0, m._zone_loss(wind, rain)))
+    u = m.effective_heat_loss_coefficient(p.heat_loss_coefficient, wind, rain)
+    return float(_hy_vs.valve_flow_set(p, None, -5.0, u, _hy_vs.valve_ua(p)))
+
+
+def _hb_cells(**cfg):
+    """(two-zone kernel, curve, per tank row: (space row, store row, replayed kWh)): under every
+    return (15), between return and curve (curve - 1 K) and above the curve (curve + 0.5 K)."""
+    curve, out = _hb_curve(**cfg), []
+    for tank in (15.0, curve - 1.0, curve + 0.5):
+        c = _hb_replayed(tank, **cfg)
+        f = _hy_cm._freeze_facts(c)
+        out.append((f.hybrid_source, f.hybrid_store_charge, _hy.observed(c).interval))
+    return _hy_coord_of(**{**_HB_ON, **cfg})._thermal_params.two_zone_enabled, curve, out
+
+
+_hb_zc = {k: _hb_cells(**v) for k, v in _HB_ZONES.items()}
+_hb_zr = {k: (two, [r[:2] for r in rows]) for k, (two, _, rows) in _hb_zc.items()}
+_hb_kwh28 = {k: _hy.observed(_hb_replayed(28.0, **v)).interval for k, v in (("one", _HB_ONE), ("two", _HB_2Z))}
+R.check(
+    "the replayed interval on each zone layout (one / two on / auto): the source lifts each circuit "
+    "to its own kernel's curve, so a tank under the return raises both rows, one between return and "
+    "curve the space row only, one above the curve neither, on two zones as on one; auto without a "
+    "zone key replays the one-zone figures exactly and auto with one the two-zone figures; the "
+    "two-zone curve sits below 28 C and the one-zone curve above it, so a 28 C tank delivers source "
+    "heat on one zone and none on two (review a0466dec's (2.8156, 0.0) against (0.0, 0.0))",
+    all(rows == [(True, True), (True, False), (False, False)] for _, rows in _hb_zr.values())
+    and [two for two, _ in _hb_zr.values()] == [False, True, False, True]
+    and all(r[2][0] > 0.0 for _, _, rows in _hb_zc.values() for r in rows[:2])
+    and all(r[2] == (0.0, 0.0) for _, _, rows in _hb_zc.values() for r in rows[2:])
+    and _hb_zc["auto, no zone key"] == _hb_zc["one zone"] and _hb_zc["auto, a zone key"] == _hb_zc["two zones on"]
+    and _hb_zc["two zones on"][1] < 28.0 < _hb_zc["one zone"][1]
+    and _hb_kwh28["one"][0] > 0.0 and _hb_kwh28["two"] == (0.0, 0.0),
+    f"{_hb_zc} 28C={_hb_kwh28}",
+)
+
+_HB_SMALL = {_hb_c.CONF_BUFFER_TANK_VOLUME: 10.0}
+
+
+def _hb_heat_rows(**cfg):
+    """Source kWh at tank 24 C for no heat meter, then 0, 2 and 8 kW measured."""
+    return [_hy.observed(_hb_replayed(24.0, heat=h, **cfg)).interval[0] for h in (None, 0.0, 2.0, 8.0)]
+
+
+_HB_METERS.clear()
+_hb_heat = {(z, v): _hb_heat_rows(**zc, **vc) for z, zc in (("one", _HB_ONE), ("two", _HB_2Z))
+            for v, vc in (("750 L", {}), ("10 L", _HB_SMALL))}
+_hb_heat_seen = list(_HB_METERS)
+R.check(
+    "the replayed interval with a heat meter present or absent, on one zone and two: the step "
+    "receives the meter's kW as the pump's heat (absent: None, the draw times the COP); behind a "
+    "750 L tank the energy bound is slack, so the source's share, set by the tank against the curve "
+    "and return, moves by no bit; behind 10 L the bound binds, so more measured pump heat leaves the "
+    "source less to give (0 > 2 > 8 kW, strictly), and no meter differs from a metered 0 kW",
+    all(len(set(r)) == 1 for (z, v), r in _hb_heat.items() if v == "750 L")
+    and all(r[1] > r[2] > r[3] > 0.0 and r[0] != r[1] for (z, v), r in _hb_heat.items() if v == "10 L")
+    and [m[0] for m in _hb_heat_seen] == [None, 0.0, 2.0, 8.0] * 4,
+    f"{_hb_heat} seen={_hb_heat_seen}",
+)
+
+
+def _hb_house_rows(**cfg):
+    """(source kWh, store charge kWh) under every return (15 C) and between return and curve
+    (curve - 1 K), for no house meter, then 1 and 4 kW metered."""
+    tanks = (15.0, _hb_curve(**cfg) - 1.0)
+    return [[_hy.observed(_hb_replayed(t, house=h, **cfg)).interval for h in (None, 1.0, 4.0)] for t in tanks]
+
+
+_HB_METERS.clear()
+_hb_house = {z: _hb_house_rows(**zc) for z, zc in (("one", _HB_ONE), ("two", _HB_2Z))}
+_hb_house_seen = [m[1] for m in _HB_METERS]
+R.check(
+    "the replayed interval with a house flow meter present or absent, on one zone and two: the step "
+    "receives the meter's kW and its emitters deliver it, so under the return the source's kWh less "
+    "what it charged into the store is the metered kW times the 0.25 h; the source scales with the "
+    "metered delivery (4 kW gives four times 1 kW's kWh) and keeps each row's sign: the store-charge "
+    "row raised under the return only; absent, the unmetered row of the zone check",
+    all(abs((s - q) - h * 0.25) < 1e-3 and q > 0.0
+        for rows in _hb_house.values() for (s, q), h in zip(rows[0][1:], (1.0, 4.0)))
+    and all(abs(r[2][0] - 4.0 * r[1][0]) < 1e-3 * r[2][0] and r[1][0] > 0.0 and r[1][1] == r[2][1] == 0.0
+            for r in (rows[1] for rows in _hb_house.values()))
+    and _hb_house["one"][0][0] == _hb_zc["one zone"][2][0][2] and _hb_house["two"][1][0] == _hb_zc["two zones on"][2][1][2]
+    and _hb_house_seen == [None, 1.0, 4.0] * 4,
+    f"{_hb_house} seen={_hb_house_seen}",
 )
 
 
