@@ -2006,7 +2006,10 @@ jobs:
             'tools/audit/seat/ci_priority.py' \
             'tools/audit/seat/ci_rerun.py' \
             'tools/audit/seat/head_ready.py' \
+            'tools/audit/seat/churn_guard.py' \
+            'tools/audit/seat/churn_guard_selftest.py' \
             'tools/audit/seat/merge_train.py' \
+            'tools/audit/seat/review_carry.py' \
             'tools/audit/seat/queue_pre_flight.py' \
             'tools/audit/seat/ref_privacy.py' \
             'tools/audit/seat/record_row.py' \

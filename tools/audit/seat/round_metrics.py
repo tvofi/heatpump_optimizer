@@ -106,7 +106,6 @@ WEEK_S = 7 * 86400
 JOB_FETCH_MAX = 400
 MERGES_MIN = 200  # merges.tsv keeps at least the newest 200, so scorecard's last-50 windows read
 ROSTER_PATHS = ("dev/programme/rosters/", ".claude/workflows/")
-SUBJECT = re.compile(r"^Merge pull request #(\d+) from [^/\s]+/(\S+)")
 ADDED = re.compile(r'^\+\s*"group":\s*"([^"]+)"')
 TSV = ("sha", "pr", "ct", "class", "tokens", "group", "entered")
 DAY_S = 86400
@@ -471,7 +470,9 @@ def plan_history(repo: Path, n: int, cache: dict) -> dict:
 
 def merge_rows(repo: Path, since: float, old: list[dict], groups: list[dict], entered: dict) -> list[dict]:
     sys.path.insert(0, str(HERE.parent))
+    sys.path.insert(0, str(HERE))
     import machinery_ratchet as mr
+    import topic_grammar  # the merge-subject grammar's one owner, shared with merge_train.blast_replay
     cached = {r["sha"]: r["class"] for r in old}
     by_pr = {}
     for g in groups:
@@ -485,7 +486,7 @@ def merge_rows(repo: Path, since: float, old: list[dict], groups: list[dict], en
         sha, parents, ct, subj = ln.split("\t", 3)
         if int(ct) < since and i >= MERGES_MIN:
             break
-        m = SUBJECT.match(subj)
+        m = topic_grammar.MERGE_SUBJECT.match(subj)
         pr, branch = (int(m[1]), m[2]) if m else (None, "")
         cls = cached.get(sha) or mr.diff_stats(str(repo), parents.split()[0], sha)["kind"]
         grp = group_of(pr, branch, by_pr, names)
