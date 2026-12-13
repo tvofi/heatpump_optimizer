@@ -3905,6 +3905,244 @@ R.check(
     f"mismatched fields {_uf_bad}; steps {len(_uf_h.prices)}",
 )
 
+# --- R11-D12-clamped-caps: a per-step cap under p_min on a clamped install ----
+# On a clamped (on/off) install a step whose composed cap sits under the
+# compressor's floor is off for both channels, and the cost is reported
+# through power_cap_breach_c: the ceiling wins (design/r11-d12-clamped-caps).
+# Every row below solves the golden house (no wall clock) at p_min 3.0, p_max
+# 3.5; the cap is 2.1 kW unless a row says otherwise. Each D12 axis the
+# change reaches is one row; cooling and the control surfaces do not reach it.
+import golden as _cc_golden  # noqa: E402
+from profiles import solve_inputs as _cc_inputs  # noqa: E402
+from heatpump_optimizer import const as _cc_c  # noqa: E402
+from heatpump_optimizer import runs as _cc_runs  # noqa: E402
+from heatpump_optimizer import silent_mode as _cc_silent  # noqa: E402
+
+_CC_PMIN, _CC_PMAX, _CC_CAP = 3.0, 3.5, 2.1
+_CC_VALVE = {_cc_c.CONF_MIXING_VALVE_MODE: "smart_write", _cc_c.CONF_MIXING_VALVE_TARGET: 22.0}
+
+
+def _cc_solve(cap=_CC_CAP, *, dhw=True, clamp=True, pmin=_CC_PMIN, two_zone=False, cfg=None,
+              state=None, pins=None, ext=None, humidity=None, weather="winter_cold"):
+    """One golden solve; ``cap`` a kW scalar for every step, an array, or None."""
+    sc = _cc_golden.make(
+        dhw=dhw, two_zone=two_zone, weather_profile=weather,
+        config_overrides={"buffer_tank_volume": 0.0, **(cfg or {})},
+        opt_overrides={"clamp_planned_levels": clamp},
+        param_overrides={"min_electrical_power": pmin, "max_electrical_power": _CC_PMAX},
+        state_overrides=state)
+    n = len(sc["prices"])
+    caps = None if cap is None else (np.full(n, float(cap)) if np.isscalar(cap) else np.asarray(cap, dtype=float))
+    seen = {}
+    opt = sc["optimizer"]
+    real_repair = opt._repair_throttled_buffer_caps
+
+    def repair(weather_, init, result, power_caps, *a, **k):
+        out = real_repair(weather_, init, result, power_caps, *a, **k)
+        seen["repair"] = np.array(power_caps, dtype=float)
+        return out
+
+    opt._repair_throttled_buffer_caps = repair
+    res = opt.optimize(inputs=_cc_inputs(
+        initial_state=sc["state"], prices=sc["prices"], outdoor_temps=sc["outdoor"],
+        wind_speeds=sc["wind"], precipitation=sc["rain"], solar_radiation=sc["solar"],
+        start_time=_cc_golden.START, power_caps_extra=caps, dhw_pins=pins,
+        external_heat_kw=ext, humidity=humidity))
+    space = np.asarray(res.power_schedule, dtype=float)
+    dhw_kw = np.asarray(res.dhw_power_schedule or np.zeros_like(space), dtype=float)
+    total = space + dhw_kw
+    cap_v = np.full(n, np.inf) if caps is None else caps
+    return SimpleNamespace(
+        res=res, space=space, dhw=dhw_kw, total=total, caps=cap_v, n=n, sc=sc,
+        over=int(np.sum(total > cap_v + 1e-3)),
+        sub=int(np.sum((total > 1e-6) & (total < pmin - 1e-3))),
+        breach=res.predictive_info.get("power_cap_breach_c"),
+        repair=seen.get("repair"))
+
+
+def _cc_holds(row, name):
+    """The ruling's three facts on a capped clamped row: under every cap, never
+    in (0, p_min), and the shortfall reported."""
+    R.check(
+        f"clamped caps {name}: space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported",
+        row.over == 0 and row.sub == 0 and row.breach is not None and float(row.breach) > 0.0,
+        f"over={row.over} sub={row.sub} breach={row.breach} max={float(row.total.max()):.3f}",
+    )
+
+
+# The predicate's unit rows (runs.py): identity on no floor, no caps or no
+# sub-floor step; the union; a short mask padded to the caps' length.
+_cc_off = np.array([True, False, False])
+R.check(
+    "clamped caps: the Off-mask predicate returns its own argument when there is no floor, no cap or no sub-floor step",
+    _cc_runs.off_under_floor(_cc_off, [1.0, 1.0, 1.0], None) is _cc_off
+    and _cc_runs.off_under_floor(_cc_off, None, 3.0) is _cc_off
+    and _cc_runs.off_under_floor(_cc_off, [3.0, 3.5, 3.0], 3.0) is _cc_off
+    and _cc_runs.off_under_floor(None, [3.0, 3.5], 3.0) is None,
+)
+R.check(
+    "clamped caps: a cap within float noise of the floor, or exactly 1e-9 under it, is not under it",
+    _cc_runs.off_under_floor(None, [3.0 - 1e-12], 3.0) is None
+    and _cc_runs.off_under_floor(None, [3.0 - 1e-9], 3.0) is None
+    and _cc_runs.off_under_floor(None, [3.0 - 2e-9], 3.0) is not None,
+)
+R.check(
+    "clamped caps: a cap under the floor joins the Off mask; a short mask is padded, never truncated",
+    _cc_runs.off_under_floor(_cc_off, [3.5, 2.1, 3.5, 2.9999], 3.0).tolist() == [True, True, False, True]
+    and _cc_runs.off_under_floor(None, [2.1, 3.0], 3.0).tolist() == [True, False]
+    and _cc_runs.off_under_floor(np.array([False, False, False, True]), [2.1], 3.0).tolist() == [True, False, False, True],
+    str(_cc_runs.off_under_floor(_cc_off, [3.5, 2.1, 3.5, 2.9999], 3.0)),
+)
+
+# Matrix A's source axis: the silent window, the fuse guard and the capacity
+# envelope each produce the cap through their own production code.
+_cc_c0 = _cc_solve()
+_cc_holds(_cc_c0, "C0 (control: DHW, no buffer, all-day cap)")
+R.check(
+    "clamped caps C0: an all-day sub-floor cap plans no hot water at all",
+    float(_cc_c0.dhw.sum()) == 0.0, f"{float(_cc_c0.dhw.sum()) * 0.25:.3f} kWh",
+)
+_cc_holds(_cc_solve(dhw=False), "C0 without DHW")
+_cc_silent_caps = _cc_silent.caps(_cc_golden.START, 96, 0.25, _cc_silent.parse_windows("00:00-23:59"), 0.6, _CC_PMAX)
+_cc_holds(_cc_solve(_cc_silent_caps), "silent-sourced (silent_mode.caps, fraction 0.6)")
+_cc_fuse = _DsConfig.from_mapping({_cc_c.CONF_MAIN_FUSE_A: 9.13, _cc_c.CONF_MAIN_FUSE_PHASES: 1}).fuse_kw()
+_cc_holds(_cc_solve(np.clip(np.full(96, _cc_fuse), 0.0, None)), f"fuse-sourced ({_cc_fuse:.2f} kW, one phase)")
+_cc_env_host = SimpleNamespace(
+    _config=SimpleNamespace(capacity_curve_enabled=True),
+    _thermal_params=SimpleNamespace(max_electrical_power=_CC_PMAX),
+    _capacity_envelope={b: (0.5, 10_000) for b in range(-20, 20)},
+)
+_cc_env_row = _cc_golden.make(param_overrides={"min_electrical_power": _CC_PMIN, "max_electrical_power": _CC_PMAX})
+_cc_env_caps = Coord._capacity_caps(_cc_env_host, _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model)
+_cc_holds(_cc_solve(_cc_env_caps), "envelope-sourced (_capacity_caps on its floor)")
+
+# The modulation and floor axes: a pump that can duty-cycle, or whose floor is
+# under the cap, keeps planning the capped steps (the predicate's floor is None
+# or nothing is under it).
+_cc_mod = _cc_solve(clamp=False)
+R.check(
+    "clamped caps: a modulating pump keeps running at the capped steps, under the cap (null row)",
+    _cc_mod.over == 0 and float(_cc_mod.space.sum()) > 1.0, f"over={_cc_mod.over} space={float(_cc_mod.space.sum()):.3f}",
+)
+_cc_low = _cc_solve(pmin=1.2)
+R.check(
+    "clamped caps: a clamped pump whose floor is under the cap keeps running at it (null row)",
+    _cc_low.over == 0 and _cc_low.sub == 0 and float(_cc_low.space.sum()) > 1.0,
+    f"over={_cc_low.over} sub={_cc_low.sub} space={float(_cc_low.space.sum()):.3f}",
+)
+
+# A negative external cap is no cap below zero: it reads as 0, so the space
+# ceiling the solve sees is never under 0 (the builder clips it).
+_cc_neg_steps = np.arange(96) < 4
+_cc_neg = _cc_solve(np.where(_cc_neg_steps, -1.0, _CC_PMAX), clamp=False)
+_cc_neg_caps = _cc_neg.sc["optimizer"]._build_space_power_caps(96, np.where(_cc_neg_steps, -1.0, _CC_PMAX), False)[1]
+R.check(
+    "clamped caps: a negative external cap reads as 0 in the space ceiling, and the plan stays at 0 there",
+    _cc_neg_caps is not None and float(_cc_neg_caps.min()) == 0.0
+    and float(np.abs(_cc_neg.space[:4]).max()) <= 1e-9,
+    f"ceiling min={None if _cc_neg_caps is None else float(_cc_neg_caps.min())} space[:4]={_cc_neg.space[:4].tolist()}",
+)
+
+# The D12 axes (Matrix B): mixing valve, buffer, zones, secondary heat,
+# optional sensors, emitters, combi store.
+_cc_holds(_cc_solve(cfg=_CC_VALVE), "V1 (mixing valve throttling)")
+_cc_holds(_cc_solve(cfg={**_CC_VALVE, "buffer_tank_volume": 200.0}), "V2 (valve + 200 L buffer)")
+_cc_holds(_cc_solve(cfg={"buffer_tank_volume": 200.0}), "B1 (200 L buffer, no valve)")
+_cc_holds(_cc_solve(two_zone=True), "Z1 (two zones)")
+_cc_holds(_cc_solve(ext=np.full(96, 1.0)), "X1 (secondary heat, 1 kW)")
+_cc_holds(_cc_solve(humidity=np.full(96, 85.0)), "S1 (humidity sensor present)")
+_cc_holds(_cc_solve(cfg={
+    _cc_c.CONF_BUILDING_PRESET_ENABLED: True, _cc_c.CONF_BUILDING_STRUCTURE: "concrete_slab",
+    _cc_c.CONF_BUILDING_ERA: "1980_2005", _cc_c.CONF_BUILDING_FOUNDATION: "none",
+    _cc_c.CONF_UPPER_EMITTER: "floor", _cc_c.CONF_LOWER_EMITTER: "floor"}), "E1 (floor emitters, slab preset)")
+_cc_holds(_cc_solve(cfg={_cc_c.CONF_DHW_COMBI_TANK_ENABLED: True}), "K1 (combi DHW store)")
+
+# V3: the throttled-buffer repair lowers a cap under p_min after the Off door
+# has read the caps; with no external cap at all, such a step is off too.
+_cc_v3_cfg = {**_CC_VALVE, "buffer_tank_volume": 50.0, _cc_c.CONF_BUFFER_MAX_TEMP: 45.0}
+_cc_v3 = _cc_solve(None, cfg=_cc_v3_cfg, state={"buffer_tank_temperature": 44.5}, weather="winter_mild")
+_cc_v3_rep = _cc_v3.repair
+R.check(
+    "clamped caps V3: a repaired buffer cap is 0 or at least p_min, and the plan stays under it, none in (0, p_min)",
+    _cc_v3_rep is not None
+    and not bool(np.any((_cc_v3_rep > 1e-9) & (_cc_v3_rep < _CC_PMIN - 1e-9)))
+    and int(np.sum(_cc_v3.space > _cc_v3_rep[: _cc_v3.n] + 1e-3)) == 0 and _cc_v3.sub == 0,
+    "repair=None" if _cc_v3_rep is None else
+    f"sub-floor repaired={int(np.sum((_cc_v3_rep > 1e-9) & (_cc_v3_rep < _CC_PMIN - 1e-9)))} "
+    f"over-repair={int(np.sum(_cc_v3.space > _cc_v3_rep[: _cc_v3.n] + 1e-3))} sub={_cc_v3.sub}",
+)
+R.check(
+    "clamped caps V3: the row reaches the repair's zeroing (not vacuous)",
+    _cc_v3_rep is not None and bool(np.any(_cc_v3_rep <= 1e-9)),
+    "no repaired cap reads 0" if _cc_v3_rep is not None else "repair not run",
+)
+# V4 (null): where the pump's floor is under every repaired cap, the floor
+# zeroes nothing the repair lowered.
+_cc_v4 = _cc_solve(None, pmin=1.2, cfg=_cc_v3_cfg, state={"buffer_tank_temperature": 44.5}, weather="winter_mild")
+R.check(
+    "clamped caps V4: at p_min 1.2 the same throttled buffer repair zeroes no cap (null row)",
+    _cc_v4.repair is not None and bool(np.all(_cc_v4.repair > 1e-9)),
+    "repair=None" if _cc_v4.repair is None else f"min repaired={float(_cc_v4.repair.min()):.3f}",
+)
+
+# L0/L1: the anti-legionella cycle moves out of capped steps; with none left
+# it is not placed, and with no cap it is (the control).
+_cc_leg = {_cc_c.CONF_DHW_LEGIONELLA_ENABLED: True, _cc_c.CONF_DHW_LEGIONELLA_INTERVAL_DAYS: 7}
+_cc_l1 = _cc_solve(cfg=_cc_leg, state={"dhw_hours_since_legionella": 7 * 24 - 8.0})
+_cc_l0 = _cc_solve(None, cfg=_cc_leg, state={"dhw_hours_since_legionella": 7 * 24 - 8.0})
+_cc_l1_info, _cc_l0_info = _cc_l1.res.predictive_info, _cc_l0.res.predictive_info
+R.check(
+    "clamped caps L1: no anti-legionella cycle is placed when every step is capped under p_min; L0 places it uncapped",
+    _cc_l1_info.get("dhw_legionella_step_hour") is None and _cc_l1.over == 0
+    and _cc_l0_info.get("dhw_legionella_due") is True and _cc_l0_info.get("dhw_legionella_step_hour") is not None,
+    f"L1 hour={_cc_l1_info.get('dhw_legionella_step_hour')} over={_cc_l1.over}; "
+    f"L0 due={_cc_l0_info.get('dhw_legionella_due')} hour={_cc_l0_info.get('dhw_legionella_step_hour')}",
+)
+
+# F1: a manual DHW force-on pin loses to a sub-floor cap; at a cap of p_min
+# (the control) the same pin is planned. Steps 40-43: a pin in the first two
+# hours ships nothing even uncapped (the design's F-note), so it would pin nothing.
+_cc_pins = np.full(96, np.nan)
+_cc_pins[40:44] = 1.0
+_cc_pin_steps = (np.arange(96) >= 40) & (np.arange(96) < 44)
+_cc_f1 = _cc_solve(cap=np.where(_cc_pin_steps, _CC_CAP, _CC_PMAX), pins=_cc_pins)
+_cc_f0 = _cc_solve(cap=np.where(_cc_pin_steps, _CC_PMIN, _CC_PMAX), pins=_cc_pins)
+R.check(
+    "clamped caps F1: a DHW force-on pin at a sub-floor cap step ships no hot water there and the shortfall is reported; at p_min it runs",
+    float(_cc_f1.dhw[40:44].sum()) == 0.0 and _cc_f1.over == 0 and _cc_f1.breach is not None
+    and float(_cc_f0.dhw[40:44].sum()) > 0.0,
+    f"F1 dhw@pin={float(_cc_f1.dhw[40:44].sum()):.3f} over={_cc_f1.over} breach={_cc_f1.breach}; "
+    f"F0 dhw@pin={float(_cc_f0.dhw[40:44].sum()):.3f}",
+)
+
+# P1/P2: a partial window (the first 32 steps): hot water is re-bought outside
+# it and the tank reports no floor breach.
+_cc_part = np.where(np.arange(96) < 32, _CC_CAP, _CC_PMAX)
+_cc_p1 = _cc_solve(_cc_part)
+R.check(
+    "clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, no tank-floor breach",
+    _cc_p1.over == 0 and _cc_p1.sub == 0 and float(_cc_p1.dhw[:32].sum()) == 0.0
+    and float(_cc_p1.dhw[32:].sum()) > 0.0 and _cc_p1.res.predictive_info.get("dhw_floor_breach_c") is None,
+    f"over={_cc_p1.over} sub={_cc_p1.sub} dhw_in={float(_cc_p1.dhw[:32].sum()):.3f} "
+    f"dhw_out={float(_cc_p1.dhw[32:].sum()):.3f} floor_breach={_cc_p1.res.predictive_info.get('dhw_floor_breach_c')}",
+)
+_cc_p2 = _cc_solve(_cc_part, dhw=False)
+R.check(
+    "clamped caps P2: a partial window without DHW keeps space under the cap and off the band's gap",
+    _cc_p2.over == 0 and _cc_p2.sub == 0, f"over={_cc_p2.over} sub={_cc_p2.sub}",
+)
+
+# The reason a capped step publishes: no room under the cap reads as the fuse's.
+_cc_reasons = _cc_c0.res.space_reasons
+_cc_dreasons = _cc_c0.res.dhw_reasons
+R.check(
+    "clamped caps: a step capped under p_min publishes idle_fuse on both channels",
+    all(r == "idle_fuse" for r in _cc_reasons[:96]) and all(r == "idle_fuse" for r in _cc_dreasons[:96]),
+    f"space={sorted(set(_cc_reasons))} dhw={sorted(set(_cc_dreasons))}",
+)
+
+
+
 R.section("R11-MUTPIN-battery: the virtual battery's empty-store guards and the slab ceiling's clamp")
 
 # The battery view divides by a store's usable span, its stored energy and its

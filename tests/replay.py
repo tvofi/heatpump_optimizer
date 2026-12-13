@@ -527,11 +527,15 @@ COST_DETECTION = 2.0
 #: draws had moved from 383.1-455.5 to 527.4-612.3 (R11-RED-4174-BISECT).
 #: Every draw projected through the three owner cuts, sqrt(2) x the geometric
 #: midpoint is 802.1 (floor 401.1); ``loop_cpu_ratio`` 0.2275.
+#: Job 146685971237 (run 47819551238, ref_ms 24.22) read cpu_ratio 601.6347
+#: on the clamped-caps head, where a cap under the floor is an Off step: inside
+#: those draws, so the rule over the table including it returns the same two.
 #: Owner ``cpu_ratio`` re-derived by the same rule for b392e366cd, the fourth
 #: owner cut: the two-zone DHW path's first space solve runs seven starts, not
 #: five (D0-s1-01). Every draw projected through the four owner cuts spans
 #: 653.4-867.5, and sqrt(2) x its geometric midpoint is 1064.7 (floor 532.3);
-#: ``loop_cpu_ratio`` stays 0.2275.
+#: ``loop_cpu_ratio`` stays 0.2275. Job 146685971237's draw, before this
+#: cut's ``from``, projects to 798.6: inside that span, so the same two.
 COST_BUDGETS: dict[str, dict[str, float]] = {
     "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
     "owner-2026-10-30-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
