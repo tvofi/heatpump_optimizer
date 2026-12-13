@@ -3327,11 +3327,16 @@ EOF
   # comment in a selectable script) must stay quiet, and each red the
   # predictor names is planted alone on its own branch and must trip it with
   # its own PREDICT line -- R9-RO-11's perturbation, one arm per class.
+  # The fixture's origin/main re-records tests/structure_budgets.json at its own
+  # tree: body_push's review packet runs tests/structure.py on each zz-lint head
+  # merged with it, so a host checkout over a budget (a PR's merge ref) refused
+  # every body push the block expects to land (r11-hotfix-prepr-selftest-zzlint).
   PDX=$(mktemp -d)
   (throwaway_git_clone -q --shared . "$PDX/r" && cd "$PDX/r" \
     && $G checkout -q --detach && $G checkout -q -b pfork \
     && git update-ref refs/remotes/origin/main pfork \
     && cp "$OLDPWD/tools/pr/ci_predict.py" tools/pr/ci_predict.py \
+    && python3 tests/structure.py --record --allow-regression="prepr self-test fixture: the host tree's ratchet verdict is not under test" \
     && $G add -A && $G commit -qm predictor --allow-empty \
     && git update-ref refs/remotes/origin/main HEAD \
     && $G checkout -q -b pnull && echo "# a comment" >> tests/wood_advisor.py && $G commit -qam pnull \
