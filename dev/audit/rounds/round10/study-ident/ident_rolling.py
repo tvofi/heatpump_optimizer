@@ -70,7 +70,8 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa:
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
 
 DT = 0.25
-LAT = 60.1
+#: The synthetic site: the tree's placeholder latitude.
+LAT = 59.33
 START = datetime(2026, 9, 1, 0, 0)
 
 #: name -> (UA truth / prior, aperture truth / model, mass factor)
