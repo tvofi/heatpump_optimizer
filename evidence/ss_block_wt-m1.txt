@@ -1,0 +1,17 @@
+
+=== features block ===
+
+-- #224 stage 3 — solve_space answers for itself, off the hot loop
+  ok   without DHW the clip is the compressor ceiling, not the solver's 9 kW
+  ok   a DHW block eats the compressor; space cannot keep p_max there
+  ok   power_caps bound space alone and do not also subtract the DHW block
+  ok   power_caps_extra is a total cap, so the DHW block is subtracted twice
+  ok   the extra-cap arm is silent when power_caps_extra is None
+  ok   a warm start is the only candidate; the structural seeds stay off
+  FAIL the first solve (no warm start) adds the structural seeds and, last, the thermostat's 0.20x seed (D0-s1-01), and neither descends nor ranks the all-off plan, which _lowest_arm runs as an arm of its own (D0-s3-02)  [starts=[[np.float64(3.0), np.float64(3.0), np.float64(3.0)]] cold [np.float64(6.0), np.float64(6.0), np.float64(6.0)] warm [np.float64(6.0), np.float64(6.0), np.float64(6.0)]; one start: gate inverted, an all-zero start: all-off descended]
+  ok   a forced-on pin raises the lower bound; a forced-off pin shuts the step
+  ok   a solver exception returns the clipped guess, not a raised error
+  ok   the stubbed solver is handed the DHW schedule as args, not as a bound
+
+1 of 10 FEATURES BLOCK FAILED
+ss rc=1
