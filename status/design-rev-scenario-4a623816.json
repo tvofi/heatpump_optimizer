@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "246a435334ddaa71bd24918306694712",
-  "updated_at": "2026-12-13T23:02:05Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/design-verdict/r11-owner-scenario-savings"
+  ],
+  "updated_at": "2026-12-13T23:13:32Z",
+  "note": "Design review: revise 4a623816ffd772232b047fa194f3802deb4ae870 architecture-unsound"
 }
