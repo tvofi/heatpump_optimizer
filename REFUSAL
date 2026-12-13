@@ -1,0 +1,5 @@
+review_packet: REFUSE structure: tests/structure.py refuses the head merged with main: table with this change, and say in the commit which rows moved.
+review-packet handoff: no group at 22fcf21673d0, 0 live, 0 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
