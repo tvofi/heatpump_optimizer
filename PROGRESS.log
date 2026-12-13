@@ -2,3 +2,4 @@
 1797140770 CKPT worktree at ef77efa7 snapshot 5d8d8f4b07c5
 1797142434 CKPT blocks fixed, kernels green, mutants killed snapshot 9ad075ba2277
 1797142842 CKPT body drafted; replay A/B running snapshot 35f1c966be04
+1797143224 CKPT body linted; waiting doc_claims/entities/gate snapshot 9e9a088e6146
