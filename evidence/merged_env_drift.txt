@@ -1,0 +1,6 @@
+nor called stale here: config_flow
+Only the five sensitive fixtures are captured without
+--all; run with --all (as CI does) to judge the rest.
+
+NO UNCLAIMED DRIFT: 5 scenario(s) checked against origin/main
+NO STALE FIXTURE: 5 committed fixture(s) still match what this tree computes
