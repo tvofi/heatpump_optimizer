@@ -1,3 +1,0 @@
-  ok   the modulation floor's set-point is modulation_floor_flow_c's where it names one (inlets 25 and 40 C, neither the hold) and the rated hold on no inlet read
-
-ALL 102 FEATURE CHECKS (inputs) PASSED
