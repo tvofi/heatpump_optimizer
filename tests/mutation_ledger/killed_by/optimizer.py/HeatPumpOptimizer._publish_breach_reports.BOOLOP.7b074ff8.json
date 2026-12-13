@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports BOOLOP 7b074ff8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            gaps = hot_water_gaps(requirement, dhw_trajectory) if requirement is not None and dhw_trajectory else np.zeros(0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`gaps = hot_water_gaps(requirement, dhw_trajectory) if requirement is not None or dhw_trajectory else np.zeros(0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
