@@ -21,3 +21,4 @@
 1797147642 HB alive
 1797148248 HB alive
 1797148825 DONE returned: handoff 8c2bbc25, 11/11 mutants killed, prepr clean
+1797148896 DONE resume fire: prior fire already returned (handoff 8c2bbc25, body 2b9b9a0b); deleted the undeleted step ref, no new work
