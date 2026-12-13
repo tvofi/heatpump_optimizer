@@ -1,0 +1,45 @@
+
+=== clamped caps and floor spans ===
+  ok   clamped caps: the Off-mask predicate returns its own argument when there is no floor, no cap or no sub-floor step
+  ok   clamped caps: a cap within float noise of the floor, or exactly 1e-9 under it, is not under it
+  ok   clamped caps: a cap under the floor joins the Off mask; a short mask is padded, never truncated
+  ok   clamped caps C0 (control: DHW, no buffer, all-day cap): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps C0: an all-day sub-floor cap plans no hot water at all
+  ok   clamped caps C0 without DHW: space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps silent-sourced (silent_mode.caps, fraction 0.6): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps fuse-sourced (2.10 kW, one phase): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps envelope-sourced (_capacity_caps on its floor): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps: a modulating pump keeps running at the capped steps, under the cap (null row)
+  ok   clamped caps: a clamped pump whose floor is under the cap keeps running at it (null row)
+  ok   clamped caps: a negative external cap reads as 0 in the space ceiling, and the plan stays at 0 there
+  ok   clamped caps V1 (mixing valve throttling): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps V2 (valve + 200 L buffer): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps B1 (200 L buffer, no valve): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps Z1 (two zones): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps X1 (secondary heat, 1 kW): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps S1 (humidity sensor present): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps E1 (floor emitters, slab preset): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps K1 (combi DHW store): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps V3: a repaired buffer cap is 0 or at least p_min, and the plan stays under it, none in (0, p_min)
+  ok   clamped caps V3: the row reaches the repair's zeroing (not vacuous)
+  ok   clamped caps V4: at p_min 1.2 the same throttled buffer repair zeroes no cap (null row)
+  ok   clamped caps L1: no anti-legionella cycle is placed when every step is capped under p_min; L0 places it uncapped
+  ok   clamped caps F1: a DHW force-on pin at a sub-floor cap step ships no hot water there and the shortfall is reported; at p_min it runs
+  ok   clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, no tank-floor breach
+  ok   clamped caps P2: a partial window without DHW keeps space under the cap and off the band's gap
+  ok   clamped caps: a step capped under p_min publishes idle_fuse on both channels
+  ok   clamped floor: the envelope cap is floored at a clamped pump's p_min (3.0), at 0.6 of nameplate (2.1) with no floor handed in, and a floor over nameplate caps nothing
+  ok   clamped floor: with no floor handed in, a 1.5 kW nameplate's envelope is floored at 0.6 of it (0.9 kW)
+  ok   clamped floor: under the envelope floored at p_min the clamped pump keeps heating, under the cap, none in (0, p_min)
+  ok   clamped floor: the scheduled solve hands the optimizer the envelope floored at p_min on an on/off compressor, and at 0.6 of nameplate on a modulating one (null)
+  ok   clamped floor: the hot-water run levels read their domain right (10 rows)
+  ok   clamped floor: one step capped at 0.0 (clamped=True, p_min 3.0) leaves the hot-water energy within one step's charge of the uncapped plan, nothing at the capped step
+  ok   clamped floor: one step capped at 0.0 (clamped=False, p_min 3.0) leaves the hot-water energy within one step's charge of the uncapped plan, nothing at the capped step
+  ok   clamped floor: one step capped at 0.0 (clamped=False, p_min 1.2) leaves the hot-water energy within one step's charge of the uncapped plan, nothing at the capped step
+
+ALL 36 CLAMPED SPANS PASSED
+
+real	0m54.866s
+user	0m47.059s
+sys	0m0.304s
+rc=0
