@@ -16,3 +16,4 @@
 1797140753 HB alive
 1797140992 CKPT merged main cf026a60; prepr re-running snapshot bc2fab458aa1
 1797141357 HB alive
+1797141760 DONE returned: handoff f7652e1832, body c27cb2457b; wip ref delete refused 403 by proxy
