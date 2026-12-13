@@ -661,6 +661,12 @@ def replay_document(
 _OVER_CAP = "over the inline cap at every window tried"
 
 
+def _unread(err: Exception) -> str:
+    """Why the replay half is missing, by the error's class alone: its text can
+    carry the entity ids the recorder was asked for, which the bundle masks."""
+    return f"the recorder could not be read: {type(err).__name__}"
+
+
 def _fits(bundle: dict[str, Any], limit: int) -> bool:
     return download_bytes(bundle) + DOWNLOAD_HEADROOM_BYTES <= limit
 
@@ -964,7 +970,7 @@ class DebugCollector:
             except replay_doc.Refused as err:
                 bundle["manifest"]["replay"] = str(err)
             except Exception as err:  # noqa: BLE001 - diagnostics never breaks
-                bundle["manifest"]["replay"] = f"the recorder could not be read: {err!r}"
+                bundle["manifest"]["replay"] = _unread(err)
         return bundle
 
     async def _async_history(
@@ -988,7 +994,7 @@ class DebugCollector:
                 include_start_time_state=True, significant_changes_only=False,
             )) if entity_ids else {}
         except Exception as err:  # noqa: BLE001 - diagnostics never breaks
-            return None, f"the recorder could not be read: {err!r}"
+            return None, _unread(err)
         build = partial(replay_document, wants, registry, history,
                         time_zone=self._hass.config.time_zone, schema=instance.schema_version,
                         conf=replay_doc.conf_keys(vars(const)))

@@ -140,11 +140,16 @@ tibber_price_candidates, mapped_entities = _doc.tibber_price_candidates, _doc.ma
 
 
 def choose_price_entity(config: dict, registry: list[dict], recorded) -> str:
-    """``replay_doc.choose_price_entity``, its refusal this command's exit."""
+    """``replay_doc.choose_price_entity``, its refusal this command's exit with
+    the candidates listed: the refusal names none, and this terminal is the
+    person's own, who picks ``--price-entity`` from them."""
     try:
         return _doc.choose_price_entity(config, registry, recorded)
     except _doc.Refused as err:
-        raise SystemExit(str(err)) from None
+        listed = ", ".join(
+            f"{c}{'' if recorded(c) else ' (no numeric state in the window)'}"
+            for c in tibber_price_candidates(registry)) or "none"
+        raise SystemExit(f"{err}, one of: {listed}") from None
 
 
 def entry_keys(*candidates: Path) -> frozenset[str]:

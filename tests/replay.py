@@ -1659,7 +1659,25 @@ def tibber_price_checks() -> list[tuple[str, bool, str]]:
                                                "price_entity": "sensor.nordpool_kwh_se3_sek"}),
             lambda o: o.startswith("None rows=")),
     }
-    return [(f"tibber_price:{name}", ok(out), out) for name, (out, ok) in cases.items()]
+    res = [(f"tibber_price:{name}", ok(out), out) for name, (out, ok) in cases.items()]
+    # The refusal itself names no candidate, two homes undecided or one home
+    # unrecorded: the debug bundle carries its text (``debug.manifest.replay``),
+    # and a Tibber price sensor's id is derived from the home's address. Only
+    # the export's exit lists them (``two_homes_refused`` above, the control).
+    import export
+
+    reg = [{"entity_id": r[0], "platform": "tibber", "unique_id": r[1],
+            "translation_key": r[2]} for r in both]
+    said = []
+    for rows, recorded in ((reg, lambda eid: True), (reg[:1], lambda eid: False)):
+        try:
+            said.append(f"chose {export._doc.choose_price_entity({}, rows, recorded)}")
+        except export._doc.Refused as err:
+            said.append(str(err))
+    res.append(("tibber_price:refusal_names_no_candidate",
+                all(t.startswith("the Tibber price source") and a not in t and b not in t
+                    for t in said), " | ".join(said)))
+    return res
 
 
 # --- the recorder a ``recorder: db_url`` names, and the masked document --------

@@ -1412,14 +1412,15 @@ except replay_doc.Refused as err:
     _none_chosen = err
 R.check(
     "with two live Tibber homes the entry's own price_entity decides, and without one "
-    "the choice is refused with both candidates listed",
+    "the choice is refused by count, naming neither candidate (the bundle carries the "
+    "text; tests/replay.py pins the export's exit listing both)",
     replay_doc.choose_price_entity({"price_entity": "sensor.price_home2"}, _homes,
                                    lambda e: True) == "sensor.price_home2"
     and replay_doc.choose_price_entity({"price_entity": "sensor.price_home2"}, _homes,
                                        lambda e: e.endswith("home1")) == "sensor.price_home1"
     and isinstance(_none_chosen, replay_doc.Refused)
     and "found 2 usable of 2" in str(_none_chosen)
-    and "sensor.price_home1, sensor.price_home2" in str(_none_chosen),
+    and "price_home" not in str(_none_chosen),
     repr(_none_chosen),
 )
 
@@ -2778,7 +2779,7 @@ R.check(
 
 
 def _boom_doc(*_a, **_k):
-    raise RuntimeError("history broke")
+    raise RuntimeError("history broke reading sensor.price_home1")
 
 
 _saved_doc = debugger.replay_document
@@ -2800,10 +2801,10 @@ async def _no_entry():
 _bare = asyncio.run(_no_entry())
 R.check(
     "a replay half that fails to build leaves the manifest saying the recorder could not "
-    "be read and the bundle fitted without it; with no entry the bundle is not fitted "
-    "and has no replay half",
+    "be read, by the error's class and not its text (which named an id), and the bundle "
+    "fitted without it; with no entry the bundle is not fitted and has no replay half",
     _broke["replay"] is None
-    and _broke["manifest"]["replay"] == "the recorder could not be read: RuntimeError('history broke')"
+    and _broke["manifest"]["replay"] == "the recorder could not be read: RuntimeError"
     and _bare["replay"] is None and _bare["manifest"]["replay"] is None
     and _bare["manifest"]["dropped"] == [],
     f"{_broke['manifest'].get('replay')} {_bare['manifest'].get('replay')}",
