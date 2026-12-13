@@ -9459,6 +9459,7 @@ _PREDICATE_PAIRS = {
     "curve sink": ({const.CONF_HEAT_CURVE_DISPLACE_ENTITY: "number.curve_displace"},
                    {const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None, const.CONF_ECL110_DISPLACE_SET_TOPIC: "",
                     const.CONF_ECL110_COMMAND_TOPIC: ""}),
+    "COP sensor": ({const.CONF_COP_ENTITY: "sensor.hp_cop"}, {const.CONF_COP_ENTITY: None}),
 }
 
 
