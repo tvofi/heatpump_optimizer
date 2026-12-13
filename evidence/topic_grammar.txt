@@ -1,0 +1,2 @@
+  ok   a held upper-case ref refuses its lower-case twin, read from a real origin in a case-sensitive directory
+topic_grammar self-test: ok

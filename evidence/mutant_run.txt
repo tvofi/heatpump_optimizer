@@ -1,0 +1,12 @@
+mutant_run: per-mutant timeout 249s = max(60, 3 x max(no recorded script, this host's baseline 82.8s))
+SURVIVED NULL
+SURVIVED key-ready-term
+SURVIVED near-at-head
+SURVIVED near-not-merge
+SURVIVED hard-no-clean
+SURVIVED cands-no-record
+SURVIVED cands-no-mainclean
+SURVIVED deps-sign
+SURVIVED soft-drop
+KILLED batches-revert
+SURVIVED onto-fail-clean
