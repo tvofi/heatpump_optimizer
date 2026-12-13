@@ -30,6 +30,9 @@ REASON_UNPLANNED_CHARGE = "unplanned_charge"
 REASON_AT_RUNNING_FLOOR = "at_running_floor"
 REASON_CHARGE_OPEN = "charge_open"
 REASON_ASK_IGNORED = "ask_ignored"
+REASON_HYBRID_SOURCE = "hybrid_source"
+REASON_HYBRID_STORE_CHARGE = "hybrid_store_charge"
+REASON_HYBRID_OWNS_DHW = "hybrid_owns_dhw"
 
 
 class Sample(enum.Enum):
@@ -80,6 +83,12 @@ class Facts:
     tail: str | None = None
     away: bool = False
     away_recovery: bool = False
+    #: ``hybrid_source``: the source delivers, manual control is on, or its availability is unknown or stale
+    hybrid_source: bool = False
+    #: ``hybrid_source``: the modelled source charge into a store is above zero
+    hybrid_store_charge: bool = False
+    #: ``hybrid_source``: the source owns hot water and is available
+    hybrid_owns_dhw: bool = False
 
 
 @dataclass(frozen=True)
@@ -111,6 +120,12 @@ def space_heat(metered: bool) -> Sample:
 _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]], ...] = (
     (REASON_AWAY, _AWAY_KINDS, lambda f, e: f.away),
     (REASON_AWAY_RECOVERY, frozenset({Sample.COMFORT}), lambda f, e: f.away_recovery),
+    # A second heat source (#4001): heat the pump did not supply, so every
+    # kind with the house's response in it idles (design 558aa60aa6 4a, D8).
+    (REASON_HYBRID_SOURCE, frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT,
+                                      Sample.METERED_SPACE_HEAT}), lambda f, e: f.hybrid_source),
+    (REASON_HYBRID_STORE_CHARGE, frozenset({Sample.PLANT}), lambda f, e: f.hybrid_store_charge),
+    (REASON_HYBRID_OWNS_DHW, frozenset({Sample.TANK_DRAW}), lambda f, e: f.hybrid_owns_dhw),
     (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT}),
      lambda f, e: e.unplanned_charge),
     (REASON_AT_RUNNING_FLOOR, frozenset({Sample.CEILING}), lambda f, e: e.at_running_floor),
