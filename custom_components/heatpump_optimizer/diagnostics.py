@@ -158,6 +158,18 @@ def _without_values(value: Any, private: frozenset[str]) -> Any:
     return REDACTED if str(value) in private else value
 
 
+def redacted(payload: dict[str, Any], sources: Any) -> dict[str, Any]:
+    """``payload`` through every pass an export takes: person and calendar ids,
+    each ``TO_REDACT`` key at any depth, then every value ``sources`` holds
+    under such a key wherever else it appears. The one composition the
+    download and the settings text (``settings_index``) share, so the two
+    cannot redact differently."""
+    out: dict[str, Any] = _without_values(
+        async_redact_data(_without_private_ids(payload), TO_REDACT),
+        frozenset(_private_values(sources)))
+    return out
+
+
 def _over_age(problem: Any) -> bool:
     """Whether this problem's re-based age has passed its own published limit.
 
@@ -413,12 +425,10 @@ async def async_get_config_entry_diagnostics(
     # summary starts carrying is covered without a second decision here --
     # the debug bundle's payload snapshots and store documents included. The
     # value pass then finds what they removed under any other key.
-    private = frozenset(_private_values([dict(entry.data), dict(entry.options)]))
+    sources = [dict(entry.data), dict(entry.options)]
 
     def redact(payload: dict[str, Any]) -> dict[str, Any]:
-        redacted: dict[str, Any] = _without_values(
-            async_redact_data(_without_private_ids(payload), TO_REDACT), private)
-        return redacted
+        return redacted(payload, sources)
 
     # Every key but the debug bundle, redacted first: the passes are idempotent,
     # so the last one over the whole file cannot grow what is measured here.
