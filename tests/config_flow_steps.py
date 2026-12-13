@@ -4360,11 +4360,17 @@ async def residual_statement_branches():
         ({const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_onoff, const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00"}, {"f": "silent_mode_under_floor"}),
         ({const.CONF_SILENT_MODE_WINDOWS: ""}, {**_sf_onoff, const.CONF_SILENT_MODE_FRACTION: 0.6}, {}),
     )
+    # The slack's boundary: a floor exactly 1e-9 over the ceiling (asserted, not assumed) is float
+    # noise and no refusal; at any closer slack, or with <=, it would be refused.
+    _sf_at = config_flow.silent_mode.ceiling_kw(0.6, 3.5) + 1e-9
+    _sf_rows += (({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_onoff, const.CONF_HEAT_PUMP_MIN_POWER: _sf_at}, {}),)
     _sf_bad = [i for i, (saved, current, want) in enumerate(_sf_rows) if _sf(saved, current, "f") != want]
+    _sf_bad += [] if _sf_at - 1e-9 == config_flow.silent_mode.ceiling_kw(0.6, 3.5) else ["the boundary row's precondition"]
     check(
         "opt_grid_connection", "happy",
         f"the silent-floor rule reads its whole domain right ({len(_sf_rows)} rows: the boundary, the "
-        "fraction floor, the uncapped fraction, the legacy key both ways, either half stored, a cleared window)",
+        "fraction floor, the uncapped fraction, the legacy key both ways, either half stored, a cleared window, "
+        "the slack's edge)",
         not _sf_bad, f"wrong rows {_sf_bad}",
     )
 

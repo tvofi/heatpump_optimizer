@@ -4161,6 +4161,15 @@ R.check(
     f"floor={None if _cf_env_floor is None else float(_cf_env_floor.min())} "
     f"none={None if _cc_env_caps is None else float(_cc_env_caps.min())} high={_cf_env_high}",
 )
+# A small nameplate (1.5 kW) with no floor handed in: the envelope keeps 0.6 of it, 0.9 kW.
+_cf_env_small = Coord._capacity_caps(SimpleNamespace(
+    _config=SimpleNamespace(capacity_curve_enabled=True), _thermal_params=SimpleNamespace(max_electrical_power=1.5),
+    _capacity_envelope=_cc_env_host._capacity_envelope), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model)
+R.check(
+    "clamped floor: with no floor handed in, a 1.5 kW nameplate's envelope is floored at 0.6 of it (0.9 kW)",
+    _cf_env_small is not None and abs(float(_cf_env_small.min()) - 0.9) < 1e-9,
+    f"min={None if _cf_env_small is None else float(_cf_env_small.min())}",
+)
 _cf_env_row = _cc_solve(_cf_env_floor)
 R.check(
     "clamped floor: under the envelope floored at p_min the clamped pump keeps heating, under the cap, none in (0, p_min)",
@@ -4214,7 +4223,9 @@ _cf_rows = (
      _cf_lv(3.5, 3.0, True, [0.0, 0.0], None), (2.8, 1.8, [True, True])),
     ("a quiet window's off step keeps its place, its cap not read",
      _cf_lv(3.5, 1.2, False, [3.5, 0.9], np.array([False, True])), (2.8, 0.72, [False, True])),
-    ("a cap at the planning floor: run 0.1", _cf_lv(3.5, 0.0, False, [0.15, 3.5], None), (0.15, 0.15, None)),
+    ("a cap at the lowest level bounds the run there", _cf_lv(3.5, 0.0, False, [0.15, 3.5], None), (0.15, 0.15, None)),
+    ("a 0.2 kW nameplate runs at 0.8 of it, over the 0.1 kW planning floor", _cf_lv(0.2, 0.0, False, None, None), (0.16, 0.15, None)),
+    ("a clamped 0.05 kW floor under a 0.07 kW cap: the 0.1 kW planning floor wins", _cf_lv(0.2, 0.05, True, [0.07, 3.5], None), (0.1, 0.1, None)),
 )
 
 
