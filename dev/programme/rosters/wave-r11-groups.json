@@ -16689,7 +16689,8 @@
     "branch": null,
     "note": "owner order 2026-12-12 (tvofi: \"start that half\"): carry items 8ffdacdb and 8f089ac0 (blast-rank batch order) built now, exempt from the freeze and the cap; fixer fired 20:29Z, topic r11-train-throughput-p2-blast-rank; other carries stay held",
     "pr": 4261,
-    "commit": "980d2c9e39bd8dd39fad03c5fccc84233b8b01cd"
+    "commit": "980d2c9e39bd8dd39fad03c5fccc84233b8b01cd",
+    "next_step": "none: #4261 merged at 980d2c9e39bd8dd39fad03c5fccc84233b8b01cd"
    }
   },
   {
