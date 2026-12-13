@@ -1,16 +1,28 @@
 ==========================================================================
 DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing origin/main from scratch
-  key       6fd208f2e9c5872d0f172bba9e00ba2dbde8bd057528ae82a942d63c092b5cdc
-  entry     /root/.cache/heatpump_optimizer/drift-baseline/6fd208f2e9c5872d0f172bba9e00ba2dbde8bd057528ae82a942d63c092b5cdc.json
+  key       fde9ae5b92a750d1cb692ddf0fd4a56dafadaf94add0aa7931f390f3535aa003
+  entry     /root/.cache/heatpump_optimizer/drift-baseline/fde9ae5b92a750d1cb692ddf0fd4a56dafadaf94add0aa7931f390f3535aa003.json
+    baseline_commit  47e8213e4643
+    baseline_tree    f587114ae1a3
+    cache_format     391552c099c1
+    driver_sha256    948cdb945bd6
+    environment      6c0b911d7e89
+    interpreter      2c0d5a52c59a
+    mode             5cf7504d9781
+    numeric_probe    554d2f4cd907
+    numpy_build      706d9da04a53
+    packages         805216f11c05
+    platform         442a8de2c85b
+    sensitive        541346c5f2b4
 ==========================================================================
   captured 56 scenarios from branch
   captured 56 scenarios from baseline
-  cached   the origin/main baseline under key 6fd208f2e9c5872d in /root/.cache/heatpump_optimizer/drift-baseline/6fd208f2e9c5872d0f172bba9e00ba2dbde8bd057528ae82a942d63c092b5cdc.json
+  cached   the origin/main baseline under key fde9ae5b92a750d1 in /root/.cache/heatpump_optimizer/drift-baseline/fde9ae5b92a750d1cb692ddf0fd4a56dafadaf94add0aa7931f390f3535aa003.json
 
 ########## committed fixtures: staleness (#347) ##########
   56 fixture(s) compared against this tree's capture; 1 of them float-free and compared exactly.
 
-  values (reported, never failed): 55 fixture(s), 35777 leaf/leaves differ from the committed files in value alone.
+  values (reported, never failed): 55 fixture(s), 35787 leaf/leaves differ from the committed files in value alone.
   A float-bearing fixture can only be re-recorded honestly in the environment
   that records them all; a dev box would poison it. Nothing here is failed on.
   no committed fixture is stale
@@ -76,4 +88,4 @@ DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing origin/main from 
 
 NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main
 NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes
-rc=0
+exit=0
