@@ -630,6 +630,8 @@
         "description": "Välj vilken grupp av inställningar du vill ändra. Givare, husets fysik och styrningens hårdvara ligger under Avancerade inställningar.",
         "menu_options": {
           "setup_overview": "Ditt system, som det är inställt",
+          "find_setting": "Hitta en inställning",
+          "all_settings": "Alla inställningar som text",
           "comfort": "Komfort och temperaturer",
           "hot_water": "Varmvatten",
           "tuning": "Besparing kontra komfort",
@@ -666,6 +668,20 @@
       "setup_overview": {
         "title": "Ditt system, som det är inställt",
         "description": "Vad optimeraren tror att ditt system är, utifrån nuvarande inställningar. En tom plats visas tom med avsikt — det är en givare den här anläggningen skulle kunna använda men inte har.\n\n{setup_summary}"
+      },
+      "find_setting": {
+        "title": "Hitta en inställning",
+        "description": "Skriv ett ord ur en inställnings namn, eller välj inställningen i listan. Sidorna med en träff listas med de inställningar som matchar; välj en för att öppna den.",
+        "data": {
+          "setting": "Inställning"
+        },
+        "data_description": {
+          "setting": "Välj en inställning, eller skriv en del av dess namn eller beskrivning. Lämna tomt för att gå tillbaka till menyn."
+        }
+      },
+      "all_settings": {
+        "title": "Alla inställningar som text",
+        "description": "Varje inställning på inställningssidorna och dess nuvarande värde, en rad var, grupperade per sida. Markera blocket för att kopiera det. Pristoken, postens namn, platsen och person- eller kalenderentiteter är dolda, som i Ladda ned diagnostik, som är sättet att kopiera alla inställningar där det är krångligt att markera text. Inget sparas på den här sidan.\n\n{settings_text}"
       },
       "entities": {
         "title": "Givare och entiteter",
@@ -1826,7 +1842,8 @@
       "hybrid_direct_slab": "Den extra värmekällan modelleras inte med golvplattan matad direkt från tanken. Välj layouten med en tank och ventil eller stäng av källan.",
       "hybrid_two_tank": "Den extra värmekällan modelleras inte i tvåtankslayouten. Välj layouten med en tank och ventil eller stäng av källan.",
       "hybrid_slab_shunt": "Den extra värmekällan modelleras inte med en shunt på golvkretsen. Välj layouten med en tank och ventil eller stäng av källan.",
-      "hybrid_with_wood": "Den extra värmekällan och vedpannan kan inte båda vara på. Stäng av en av dem."
+      "hybrid_with_wood": "Den extra värmekällan och vedpannan kan inte båda vara på. Stäng av en av dem.",
+      "no_setting_found": "Ingen inställning matchar texten. Prova ett annat ord, eller välj en i listan."
     },
     "abort": {
       "factory_reset_done": "Återställningen är klar. Integrationen har laddats om och planerar igen. Kör åtgärden Återställ inlärd ögonblicksbild för att ångra återställningen.",

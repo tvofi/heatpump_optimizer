@@ -630,6 +630,8 @@
         "description": "Wähle die Einstellungsgruppe, die du ändern möchtest. Sensoren, Gebäudephysik und Steuerungshardware findest du unter „Erweiterte Einstellungen“.",
         "menu_options": {
           "setup_overview": "Deine Anlage, wie konfiguriert",
+          "find_setting": "Einstellung finden",
+          "all_settings": "Alle Einstellungen als Text",
           "comfort": "Komfort und Temperaturen",
           "hot_water": "Warmwasser",
           "tuning": "Einsparung oder Komfort",
@@ -666,6 +668,20 @@
       "setup_overview": {
         "title": "Deine Anlage, wie konfiguriert",
         "description": "Was der Optimierer aus der aktuellen Konfiguration über deine Anlage annimmt. Ein leerer Platz wird absichtlich als leer angezeigt – es ist ein Sensor, den diese Anlage nutzen könnte und nicht hat.\n\n{setup_summary}"
+      },
+      "find_setting": {
+        "title": "Einstellung finden",
+        "description": "Gib ein Wort aus dem Namen einer Einstellung ein oder wähle die Einstellung aus der Liste. Die Seiten mit einem Treffer werden mit den passenden Einstellungen aufgelistet; wähle eine, um sie zu öffnen.",
+        "data": {
+          "setting": "Einstellung"
+        },
+        "data_description": {
+          "setting": "Wähle eine Einstellung oder gib einen Teil ihres Namens oder ihrer Beschreibung ein. Leer lassen, um zum Menü zurückzukehren."
+        }
+      },
+      "all_settings": {
+        "title": "Alle Einstellungen als Text",
+        "description": "Jede Einstellung der Einstellungsseiten mit ihrem aktuellen Wert, je eine Zeile, nach Seite gruppiert. Markiere den Block, um ihn zu kopieren. Der Preis-Token, der Name des Eintrags, der Standort sowie Personen- und Kalender-Entitäten sind ausgeblendet, wie beim Herunterladen der Diagnosedaten, mit dem sich alle Einstellungen kopieren lassen, wenn das Markieren von Text umständlich ist. Auf dieser Seite wird nichts gespeichert.\n\n{settings_text}"
       },
       "entities": {
         "title": "Sensoren und Entitäten",
@@ -1826,7 +1842,8 @@
       "hybrid_direct_slab": "Der zweite Wärmeerzeuger ist mit direkt aus dem Speicher versorgtem Estrich nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
       "hybrid_two_tank": "Der zweite Wärmeerzeuger ist im Zwei-Speicher-Layout nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
       "hybrid_slab_shunt": "Der zweite Wärmeerzeuger ist mit einer Mischergruppe im Estrichkreis nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
-      "hybrid_with_wood": "Der zweite Wärmeerzeuger und der Holzofen können nicht beide eingeschaltet sein. Schalte einen davon aus."
+      "hybrid_with_wood": "Der zweite Wärmeerzeuger und der Holzofen können nicht beide eingeschaltet sein. Schalte einen davon aus.",
+      "no_setting_found": "Keine Einstellung passt zu diesem Text. Versuche ein anderes Wort oder wähle eine aus der Liste."
     },
     "abort": {
       "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernten Snapshot wiederherstellen“ aus.",

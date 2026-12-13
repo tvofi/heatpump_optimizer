@@ -630,6 +630,8 @@
         "description": "Vælg den gruppe indstillinger, du vil ændre. Sensorer, bygningsfysik og styringshardware findes under Avancerede indstillinger.",
         "menu_options": {
           "setup_overview": "Dit system, som det er konfigureret",
+          "find_setting": "Find en indstilling",
+          "all_settings": "Alle indstillinger som tekst",
           "comfort": "Komfort og temperaturer",
           "hot_water": "Varmt vand",
           "tuning": "Besparelse eller komfort",
@@ -666,6 +668,20 @@
       "setup_overview": {
         "title": "Dit system, som det er konfigureret",
         "description": "Hvad optimeringen mener, dit system er, ud fra den nuværende konfiguration. En tom plads vises bevidst som tom — det er en sensor, som denne opsætning kunne bruge og ikke har.\n\n{setup_summary}"
+      },
+      "find_setting": {
+        "title": "Find en indstilling",
+        "description": "Skriv et ord fra en indstillings navn, eller vælg indstillingen på listen. Siderne med et match vises med de indstillinger, der passer; vælg en for at åbne den.",
+        "data": {
+          "setting": "Indstilling"
+        },
+        "data_description": {
+          "setting": "Vælg en indstilling, eller skriv en del af dens navn eller beskrivelse. Lad feltet være tomt for at gå tilbage til menuen."
+        }
+      },
+      "all_settings": {
+        "title": "Alle indstillinger som tekst",
+        "description": "Hver indstilling på indstillingssiderne og dens nuværende værdi, én linje hver, grupperet efter side. Markér blokken for at kopiere den. Pristoken, postens navn, placeringen og person- eller kalenderenheder er skjult, som i Download diagnosticering, som er måden at kopiere alle indstillinger på, hvor det er besværligt at markere tekst. Intet gemmes på denne side.\n\n{settings_text}"
       },
       "entities": {
         "title": "Sensorer og entiteter",
@@ -1826,7 +1842,8 @@
       "hybrid_direct_slab": "Den ekstra varmekilde er ikke modelleret med gulvpladen forsynet direkte fra tanken. Vælg layoutet med én tank og ventil, eller slå kilden fra.",
       "hybrid_two_tank": "Den ekstra varmekilde er ikke modelleret i layoutet med to tanke. Vælg layoutet med én tank og ventil, eller slå kilden fra.",
       "hybrid_slab_shunt": "Den ekstra varmekilde er ikke modelleret med en shunt på gulvkredsen. Vælg layoutet med én tank og ventil, eller slå kilden fra.",
-      "hybrid_with_wood": "Den ekstra varmekilde og brændefyret kan ikke begge være tændt. Slå en af dem fra."
+      "hybrid_with_wood": "Den ekstra varmekilde og brændefyret kan ikke begge være tændt. Slå en af dem fra.",
+      "no_setting_found": "Ingen indstilling passer til teksten. Prøv et andet ord, eller vælg en på listen."
     },
     "abort": {
       "factory_reset_done": "Nulstillingen er udført. Integrationen er genindlæst og planlægger igen. For at fortryde nulstillingen skal du køre handlingen Gendan indlært snapshot.",
