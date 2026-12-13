@@ -102,7 +102,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I drops the script's directory
 import roster_lib  # noqa: E402
-import round_metrics  # noqa: E402  the producer of --runs's directory: its reader, clock and merge subject
+import round_metrics  # noqa: E402  the producer of --runs's directory: its reader and clock
+import topic_grammar  # noqa: E402  the merge-subject grammar's one owner, shared with round_metrics and merge_train
 from scorecard import escape_sets  # noqa: E402  line E's two sets are the escapes
 
 ESCAPE_FIELDS = ("found_by", "owned_by", "caused_by")
@@ -337,7 +338,7 @@ def gate_reds(d: Path, subject) -> "tuple[list[dict], int] | None":
         if op is EDGE:
             return UNREAD, "main red at the first main run read, no green main run read before it"
         if op is not None:
-            m = round_metrics.SUBJECT.match(subject(op.get("head_sha")) or "")
+            m = topic_grammar.MERGE_SUBJECT.match(subject(op.get("head_sha")) or "")
             return (f"#{m.group(1)}", f"main red since run {op['id']}") if m else (
                 UNREAD, f"main red since run {op['id']}, whose subject names no pull request")
         later = [x for x in runs if _when(x) > _when(r) and green.get(x["id"])]
@@ -583,6 +584,15 @@ def _self_test_reds(check, tmp: Path, repo: Path) -> None:
     check("reds: a merge subject naming no pull request reads unread: the row stays and the count is whole",
           got[0].startswith("gate_reds 4 (main 2, heads 2) caused {}; cause unread 3; uncleared 1")
           and " cause unread (main red since run 11, whose subject names no pull request)" in row(got, 12))
+    own, topic_grammar.MERGE_SUBJECT = topic_grammar.MERGE_SUBJECT, re.compile(r"^Merge PR #(\d+) from (\S+)")
+    try:  # the cause reads topic_grammar's grammar at call time: a variant owner pattern names no pull request
+        moved = lines(spell, listed, subj)
+    finally:
+        topic_grammar.MERGE_SUBJECT = own
+    check("reds: the merge-subject grammar is topic_grammar's, shared with round_metrics and merge_train: a variant "
+          "owner pattern reads unread, the owner's own reads #41 (null control)",
+          " cause unread (main red since run 11, whose subject names no pull request)" in row(moved, 12)
+          and " cause #41 (main red since run 11)" in row(lines(spell, listed, subj), 12))
     got = lines(spell, listed, {**subj, M: "Merge pull request #0 from o/fix/x"})
     check("reds: a derived word the cause test refuses reads unread, never the word",
           " cause unread (derived #0 is no caused_by cause)" in row(got, 11) and "{#" not in got[0])
