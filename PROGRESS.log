@@ -4,3 +4,4 @@
 1797142375 HB alive
 1797142461 CKPT gates: config_flow_steps, golden config_flow, structure, no-copies, pin-killed, vacuous probe done; entities/env_drift running snapshot de813ac4e338
 1797142980 HB alive
+1797143177 DONE handed off c3ae6725 (merged main, guard-lever census pair, config_flow re-recorded+claimed)
