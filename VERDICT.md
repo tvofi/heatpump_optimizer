@@ -1,26 +1,53 @@
-Fix review: merge a7a566c4ebbff11c139cc8dc15d5e85da292334b
+Fix review: merge db4c8c6ffa8d763f12c9871a87c9eb0aba245133
 
-bus-nonce: b65df40a37e805e295808af803ea0001
-pending-ci: gate
+bus-nonce: 894f1756850d7661049b63b712be8c36
 
 ## Scope
 
-Delta re-review (fix-review.md step 12; packet `## Review scope: delta` over 1ace291d7b). At least the third round: earlier verdicts at 81b547365806 and 1ace291d7b. The delta is a merge of origin/main 2c6ade6f (#4252, #4179). Once main's own changes are taken out, the resolution differs from git's automatic merge in exactly one file: `git merge-tree --write-tree 2c6ade6f 1ace291d` (ledger driver: `LEDGER-MERGE: resolved` for structure_budgets.json and closures.json) differs from a7a566c4's tree only in `tests/structure_budgets.json`, with `class_excess_loc` 16815 -> 16812 and `recorded_at` changed (`ev/resolution_vs_automerge.txt`). The delta changes no production code of the PR's own, so the review is not widened.
+This is a delta re-review under fix-review.md step 12, at least the fourth round. Earlier verdicts were given at 81b547365806, 1ace291d7b and a7a566c4 (merge, nonce b65df40a). `review_carry.py a7a566c4 db4c8c6f` prints FRESH-REVIEW because 3ffa64bc is not git's automatic merge. The delta merges origin/main 5c7dbfa97d (the v10.4.5 stamp, #4155 and #4258). I took main's own changes out by comparing git's automatic merge of 3ffa64bc's parents (`git merge-tree --write-tree a7a566c4 5c7dbfa97d`, tree eb9dcf9ed5, which keeps the conflict markers) with 3ffa64bc's tree. They differ in exactly five files (`ev/resolution_vs_automerge.diff`):
+- coordinator.py imports: both sides are kept. The flow_meter import has this branch's `cop_scale_step, learns_cop`, and the power_guard import has #4155's `has_lever`. All three are used: lines 3957, 4647, 5298 and 5392.
+- tests/config_flow_steps.py `_PREDICATE_PAIRS`: both "COP sensor" and "guard lever" are kept.
+- tests/golden/claimed_drift.txt: only this branch's `config_flow` claim is kept, under the stamp's emptied list. The plain figure is corrected from 216 -> 218 to 214 -> 216.
+- tests/golden/config_flow.json: re-recorded.
+- tests/structure_budgets.json: `class_excess_loc` is 16805 (the ledger driver wrote 16802).
 
-Raise: no-payment-exists -- measured at this head against origin/main 2c6ade6f (`python3 tests/structure.py` at both, `ev/structure.txt`, `ev/structure_main.txt`): `class_excess_loc` 16811 -> 16812 (+1; main's recorded budget is 16814, so the recorded row falls by 2 against main) and `module_excess_loc` 21530 -> 21565 (+35). These are the +1 and +35 that the previous verdict justified at 1ace291d7b (16825 -> 16826, 21533 -> 21568), and main's merge leaves both deltas unchanged. `max_class_loc` is 7529 at both main and the head, so it is not raised. The previous verdict's payments (1)-(12) and its hunt for a missed payment stand: the delta adds no code.
+The delta's only production change is the import hunk. It adds no behaviour, and an import that resolves wrong fails at the first call, which CI's lanes reach. So the review is not widened.
+
+Raise lines, for approval under mandate 6893738184. Each was measured by `python3 tests/structure.py` at the head and at origin/main 5c7dbfa97d (`ev/structure_head.txt`, `ev/structure_main_5c7dbfa9.txt`):
+- Raise: `class_excess_loc` 16804 -> 16805 (+1).
+- Raise: `module_excess_loc` 21524 -> 21559 (+35).
+- `max_class_loc` is 7522 at both, so it is not raised.
+- These are the same +1 and +35 that the earlier verdicts judged at 1ace291d7b and a7a566c4 (no-payment-exists there). The delta adds no code, so no new payment exists.
+- The body's `## Raise justification` carries these merged-tree figures, and its payment (7) carries `Architecture score: dS +0.0012`.
 
 ## Evidence
 
-- RESULT structure at head (`python3 tests/structure.py`, rc 0): `class_excess_loc=16812`, `max_class_loc=7529`, `module_excess_loc=21565`, each `ok` against its recorded budget. Every recorded budget equals the value measured at the head.
-- RESULT budgets vs origin/main (`ev/main_budgets.json`): the only rows that differ are `class_excess_loc` 16814 -> 16812 and `module_excess_loc` 21530 -> 21565, plus `recorded_at`. No row other than the justified +35 rises above main's value. Main's tree measures 16811 / 7529 / 21530, and structure.py on main reports `1 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED` (its 3-line class headroom). That headroom is why the driver's sum of 16815 overshot and 559c4ba6 records the measured 16812. Earned by the tree, not by the instrument.
-- RESULT claim files: `git diff 1ace291d a7a566c4 -- tests/golden/claimed_drift.txt tests/golden/card_claimed_drift.txt tests/golden/config_flow.json` is empty. The branch's `config_flow` claim is unchanged and main's merge did not touch the file. `env_drift.py --claims-only origin/main`: `claims hygiene: origin/main ok`.
-- RESULT VERSION, manifest and RELEASE_NOTES: no diff against origin/main.
-- RESULT `git merge-tree --write-tree origin/main a7a566c4`: rc 0, no conflict. merge-base = origin/main = 2c6ade6f.
-- RESULT vacuous_probe (proto/vacuous-probe) at a7a566c4 against base 2c6ade6f with the live body: `FAIL -- rule A 0, B 0, C 9`. Each of the 9 C lines is a coordinator.py site the body already records as KILLED, but at the old line numbers. Main's #4179 added 13 lines above them, so every site moved by exactly 13: 1232->1245, 3349->3362, 5311->5324, 5346->5359, 5348->5361, 5366->5379, 5367->5380, 5374->5387, 5392->5405. Against its prior base f5c94d305a, the same probe at 1ace291d with the same body prints `PASS ... C 0` (`ev/vacuous_probe_prior.txt`). I re-ran all 9 reverts at this head, each applied alone to the probe's spec text (`ev/vacuous_spec.json`) and then restored. Each is KILLED by `PYTHONPATH=tests/hastub python3 tests/features_inputs.py` (1 to 8 of 96 checks failed; `ev/mut_shifted.txt`). The unmutated head passes: `ALL 96 FEATURE CHECKS (inputs) PASSED`. Not mutation-vacuous.
-- RESULT owed reds (`merge_train.py owed-reds`, `ev/owed_reds.txt`) and live check-runs at the head (`ev/checks.txt`): the one completed red is `budget-raise-gate / budget-raise-gate`. It is the raise's approval, which comes after this verdict and is answered by the Raise line above, as at 1ace291d7b.
-- RESULT CI wait: `merge_train.py classify a7a566c4ebbff11c139cc8dc15d5e85da292334b --pr 4175` polled 07:39Z-08:10Z, at least 60 s apart; every read was `WAIT a7a566c4ebbff11c139cc8dc15d5e85da292334b pending: gate red: none` (rc 3), so the verdict carries `pending-ci: gate`. Still in progress at 08:09Z: tests / fast (3.14, 3/4), tests / coverage, tests / closures, tests / mutation. PR head re-read at 08:10Z: still a7a566c4.
-- RESULT prior findings: none of them is broken by this delta. The resolution touches only the ratchet record.
+- RESULT resolution: compared with git's automatic merge, the hand resolution keeps both sides of each conflict hunk (`ev/resolution_vs_automerge.diff`).
+- RESULT mutants on the resolved hunks: 4 of 4 are KILLED (`ev/mutants.txt`).
+  - Deleting the "guard lever" pair: `[unflipped 1 of 11]`, `1 of 881 checks FAILED`.
+  - Deleting the "COP sensor" pair: `[unflipped 2 of 11]`.
+  - Dropping `has_lever` from the import: `NameError` in tests/features_inputs.py.
+  - Dropping `cop_scale_step, learns_cop` from the import: `NameError: name 'learns_cop'`.
+- RESULT golden: `golden.py --record --only config_flow` at the head leaves `tests/golden/config_flow.json` byte-identical.
+- RESULT the claim's figures (`ev/find_setting_counts.txt`), counted against origin/main's golden:
+  - Plain `find_setting` options go 214 -> 216, adding `heat_pump_cop_entity` and `cop_learning_enabled`.
+  - Seeded options go 241 -> 245, adding all four keys.
+  - None are removed.
+  - The claim text matches. The pre-merge head a7a566c4 read 218/245.
+- RESULT claim files: `git diff origin/main db4c8c6f -- tests/golden/claimed_drift.txt tests/golden/card_claimed_drift.txt` adds only this branch's `config_flow` line. `env_drift.py --claims-only origin/main` prints `claims hygiene: origin/main ok`. `PYTHONPATH=tests/hastub python3 tests/env_drift.py --all` (rc 0) prints `NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main` and `NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes` (`ev/env_drift_all.txt`).
+- RESULT structure: every recorded budget equals the head's measurement (`STRUCTURE RATCHET PASSED`). Against main's file, only `class_excess_loc`, `module_excess_loc` and `recorded_at` move.
+- RESULT VERSION, the manifest and the RELEASE_NOTES heading show no diff against origin/main.
+- RESULT `git merge-tree --write-tree origin/main(980d2c9e39) db4c8c6f` exits rc 0.
+- RESULT vacuous_probe (proto/vacuous-probe) at the head, base 5c7dbfa97d, with the live body: `PASS -- rule A 0, B 0, C 0 (17 line revert(s))`. This resolves the previous verdict's stale line-number note.
+- RESULT CI: `merge_train.py classify db4c8c6f --pr 4175` exits rc 4, APPROVAL-OWED (`ev/classify.txt`). Its only red is the budget raise's approval, so the head is judged GREEN.
+- RESULT live check-runs at the head (`ev/checks.txt`): the completed reds are `budget-raise-gate / budget-raise-gate` and `gate`. Both are in the owed set (`ev/owed_reds.txt`), and the body's `## Red checks` answers both. The PR head was re-read as db4c8c6f before the verdict.
+- RESULT head moved after measurement. At 12:25Z the PR head became ee93e82788849007b1d5bc881b4b1a2d36b7d618 (`ci: merge main`, github-actions), which merges origin/main 3a96a0182a (#4183) into db4c8c6f.
+  - Its tree bb4787744f equals `git merge-tree --write-tree db4c8c6f 3a96a0182a`, the drivers' automatic merge. That merge's output includes `MERGE-CLAIM: resolved` for claimed_drift.txt (a union keeping #4183's `start_below_band` and this branch's `config_flow`) and the ledger rows 16778 / 21581.
+  - The PR's own diff (`git diff 3a96a018 ee93e827` against `git diff 5c7dbfa9 db4c8c6f`) is unchanged: 73 files, +1243/-154 at both. It differs only in claim-file context and in the budget base, and the deltas are still +1 and +35.
+  - `review_carry.py db4c8c6f ee93e827` prints `CARRY` (`0 of 1 branch-only commit(s) are non-merge`). An earlier run against a stale origin/main printed FRESH-REVIEW.
+  - This verdict therefore carries to ee93e827 under step 12 if CI is GREEN there; a red never carries. Every number above was taken at db4c8c6f, and none was re-taken at ee93e827.
+- RESULT D12: the delta adds no behaviour on any D12 axis. The matrix reviewed at a7a566c4 stands.
 
 ## Findings
 
-- Note: stale-figure: after the merge of main 2c6ade6f, the body's LINE_REVERT records cite coordinator.py line numbers that are 13 lines short (`coordinator.py:1232` ... `:5392`). As a result, vacuous_probe rule C cannot match them and prints 9 UNMEASURED lines. I re-measured all 9 at a7a566c4 and each is KILLED by tests/features_inputs.py. Only the body figures are wrong, so this is paperwork, not a code defect. Carry: dismissed: a body line-number shift caused by main's merge; every mutant re-measured KILLED at this head (ev/mut_shifted.txt)
+- Note: recorded-at: `tests/structure_budgets.json` keeps the branch's `recorded_at` 2c6ade6f, not main's f5c94d305a. Every row equals the merged-tree measurement, so this is bookkeeping only. Carry: dismissed: the stamp re-records recorded_at; no row is affected
