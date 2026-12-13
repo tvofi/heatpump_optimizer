@@ -18721,7 +18721,7 @@
     "commit": "a331d3f6988c0b5738ed975c3dce9c477e4c4af2",
     "last_step": null,
     "pr": 4258,
-    "next_step": "fixer (opus, cloud) at origin/main after #4223 merges",
+    "next_step": "none: #4258 merged at a331d3f6",
     "note": "cut 2026-12-12 by standing-dispatch-20261212 from R11-OUTSIDE-DHW-EVIDENCE carry 0; design approved (no designer); overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OUTSIDE-SETTINGS-FIND): orch-ruling-2026-12-12-dhw-evidence-c0-option-a"
    },
    "carry": [
