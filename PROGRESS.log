@@ -2,3 +2,4 @@
 1797120431 HB alive
 1797120571 CKPT structure recorded and committed snapshot 77b282ad5409
 1797121035 HB alive
+1797121409 CKPT line-revert proofs re-run at new head; gate running snapshot 46ee8ecc92c8
