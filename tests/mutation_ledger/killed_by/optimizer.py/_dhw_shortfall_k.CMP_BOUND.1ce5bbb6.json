@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_dhw_shortfall_k CMP_BOUND 1ce5bbb6",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return float(np.max(np.clip(req[:steps] - planned[:steps], 0.0, None))) if steps > 0 else 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return float(np.max(np.clip(req[:steps] - planned[:steps], 0.0, None))) if steps >= 0 else 0.0`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}
