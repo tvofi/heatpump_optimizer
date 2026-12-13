@@ -5,3 +5,4 @@
 1797117960 DONE returned: blocked harness (restart arm models HA stop as unload) on probe/rev-4265-9ba46fbc d502e7ee
 1797135835 HB alive
 1797135836 CKPT packet rendered; delta under review snapshot bc76b5689811
+1797135982 CKPT mutants a/b/c killed; base reading done; waiting CI snapshot 81f905ee7504
