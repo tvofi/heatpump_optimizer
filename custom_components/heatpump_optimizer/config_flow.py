@@ -2539,8 +2539,8 @@ def _omit_unstored_computed(
 #: the Tibber token could not be shown equivalent, and the initial flow
 #: always stores it; the set-point limit sensors are read only in a running
 #: feedback loop, which no idle refresh reaches; the emitter answers reach the
-#: setup diagram only when given; the hybrid source's two entities, two
-#: numbers and hot-water flag are read only with that mode on. ``tests/config_flow_steps.py``
+#: setup diagram only when given; the hybrid source's two entities and its
+#: hot-water flag are read only with that mode on. ``tests/config_flow_steps.py``
 #: derives this whole set and fails when it moves.
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
@@ -2549,7 +2549,6 @@ _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
     CONF_TIBBER_TOKEN, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HYBRID_SOURCE_OWNS_DHW,
-    CONF_HYBRID_SOURCE_CAPACITY_KW, CONF_HYBRID_SOURCE_HOLD_TEMP,
 })
 
 
