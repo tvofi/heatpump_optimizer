@@ -815,3 +815,4 @@
 # carry a may-drift entry whose judged key, baseline_cost, it cannot excuse, so
 # those five are suspended above for this release. Direction per fixture,
 # baseline_cost base -> head:
+config_flow # R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): the building page gains the hybrid section (hybrid_source_enabled always, its seven other fields while the mode is on) and the seed opens its gate; six leaves are "present on one side only", ADDED at this head (golden.py drift vs the merge base). Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow), as #4159 did. Every solve fixture is byte-identical to the merge base (golden.py drift), which is the null.

@@ -1096,6 +1096,10 @@
   "house_power_entity": "sensor.seed_house_power_entity",
   "house_return_temp_entity": "sensor.seed_house_return_temp_entity",
   "house_supply_temp_entity": "sensor.seed_house_supply_temp_entity",
+  "hybrid_source_availability_entity": "sensor.seed_hybrid_source_availability_entity",
+  "hybrid_source_cost_entity": "sensor.seed_hybrid_source_cost_entity",
+  "hybrid_source_enabled": true,
+  "hybrid_source_owns_dhw": true,
   "immersion_feedback_enabled": true,
   "indoor_humidity_entity": "sensor.seed_indoor_humidity_entity",
   "indoor_temp_entity": "sensor.seed_indoor_temp_entity",
@@ -1307,6 +1311,92 @@
       "default": "'internal_coil'",
       "required": "Optional",
       "selector": "SelectSelector"
+     }
+    },
+    "required": "str",
+    "selector": "section"
+   },
+   "hybrid": {
+    "config": {
+     "collapsed": "True"
+    },
+    "default": null,
+    "fields": {
+     "hybrid_source_availability_entity": {
+      "config": {
+       "filter": "[{'domain': ['binary_sensor', 'switch', 'input_boolean']}]"
+      },
+      "default": "'sensor.seed_hybrid_source_availability_entity'",
+      "required": "Optional",
+      "selector": "EntitySelector"
+     },
+     "hybrid_source_capacity_kw": {
+      "config": {
+       "max": "100",
+       "min": "0",
+       "mode": "'box'",
+       "step": "'any'",
+       "unit_of_measurement": "'kW'"
+      },
+      "default": "0.0",
+      "required": "Optional",
+      "selector": "NumberSelector"
+     },
+     "hybrid_source_cost": {
+      "config": {
+       "max": "10",
+       "min": "0",
+       "mode": "'box'",
+       "step": "'any'",
+       "unit_of_measurement": "'SEK/kWh'"
+      },
+      "default": null,
+      "required": "Optional",
+      "selector": "NumberSelector"
+     },
+     "hybrid_source_cost_entity": {
+      "config": {
+       "filter": "[{'domain': ['sensor', 'input_number']}]"
+      },
+      "default": "'sensor.seed_hybrid_source_cost_entity'",
+      "required": "Optional",
+      "selector": "EntitySelector"
+     },
+     "hybrid_source_design_spread": {
+      "config": {
+       "max": "30",
+       "min": "2",
+       "mode": "'box'",
+       "step": "'any'",
+       "unit_of_measurement": "'K'"
+      },
+      "default": "5.0",
+      "required": "Optional",
+      "selector": "NumberSelector"
+     },
+     "hybrid_source_enabled": {
+      "config": null,
+      "default": "True",
+      "required": "Optional",
+      "selector": "type"
+     },
+     "hybrid_source_hold_temp": {
+      "config": {
+       "max": "90",
+       "min": "0",
+       "mode": "'box'",
+       "step": "'any'",
+       "unit_of_measurement": "'\u00b0C'"
+      },
+      "default": "0.0",
+      "required": "Optional",
+      "selector": "NumberSelector"
+     },
+     "hybrid_source_owns_dhw": {
+      "config": null,
+      "default": "True",
+      "required": "Optional",
+      "selector": "type"
      }
     },
     "required": "str",
@@ -4330,6 +4420,22 @@
      "default": "'internal_coil'",
      "required": "Optional",
      "selector": "SelectSelector"
+    }
+   },
+   "required": "str",
+   "selector": "section"
+  },
+  "hybrid": {
+   "config": {
+    "collapsed": "True"
+   },
+   "default": null,
+   "fields": {
+    "hybrid_source_enabled": {
+     "config": null,
+     "default": "False",
+     "required": "Optional",
+     "selector": "type"
     }
    },
    "required": "str",
