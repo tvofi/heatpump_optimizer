@@ -10,3 +10,4 @@
 1797182852 HB alive
 1797183245 CKPT body drafted; prepr scoped + golden drift running snapshot 485ed94cb7d9
 1797183457 HB alive
+1797184040 DONE returned: handoff/r11-outside-dhw-evidence-p3 9ae804603e, handoff-body 722b36c46e; step-ref delete refused by proxy (403)
