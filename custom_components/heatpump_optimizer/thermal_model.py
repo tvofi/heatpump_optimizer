@@ -1330,10 +1330,12 @@ class InstallCapability:
     entity, a heat counter (fold e) or ``flow_heat``: the flow meter with both
     water probes and neither of those (``flow_meter``). ``heat_counter`` is the heat counter
     alone and ``electric_counter`` the electric counter its span divides by.
-    ``heat_estimated`` and ``power_estimated``: the heat and the electrical
-    figure a COP divides are a vendor's model, not a meter; ``heat_sees_dhw``:
-    the heat reading covers the hot-water circuit (``cop_measured``).
-    (a), (c), (d) and (e) all read this probe.
+    ``heat_sees_dhw``: the heat reading covers the hot-water circuit.
+    ``cop_sensor``: a COP entity (#4002), the COP evidence alone where set.
+    ``cop_estimated``: that evidence is a vendor's model, not a meter (the
+    sensor's source, else the heat's or the power's); ``cop_sees_dhw``: it
+    covers the hot-water circuit (the sensor's own flag, else
+    ``heat_sees_dhw``). (a), (c), (d) and (e) all read this probe.
     """
 
     writes: frozenset[str]
@@ -1343,33 +1345,39 @@ class InstallCapability:
     flow_heat: bool = False
     heat_counter: bool = False
     electric_counter: bool = False
-    heat_estimated: bool = False
-    power_estimated: bool = False
     heat_sees_dhw: bool = False
     on_off: bool = False
+    cop_sensor: bool = False
+    cop_estimated: bool = False
+    cop_sees_dhw: bool = False
 
     def cop_electric(self) -> bool:
         """An electrical figure a COP divides by: a heat counter's span reads
         the electric counter, every other reading the power entity (#2262)."""
         return self.electric_counter if self.heat_counter else self.measured_power
 
+    @property
+    def reads_cop(self) -> bool:
+        """The COP is read, off a heat reading or a COP sensor, never inferred from the plan's ask."""
+        return self.measured_heat or self.cop_sensor
+
     def cop_measured(self, dhw: bool) -> bool:
         """Heat over electricity on this install is a measured COP.
 
         Both sides metered, neither a vendor's model: estimated heat over
         estimated power is the vendor's own fitted COP, and either one alone is
-        the model on that side. A hot-water interval also needs a heat reading
-        declared to see that circuit. The interval's own heat reading is the
-        caller's to check: this is what the install can measure at all.
+        the model on that side; a COP sensor's ratio is its own. A hot-water
+        interval also needs evidence declared to see that circuit. The
+        interval's own reading is the caller's to check: this is what the
+        install can measure at all.
         """
-        return (
-            self.measured_heat
-            and self.cop_electric()
-            and not (self.heat_estimated or self.power_estimated)
-            and (self.heat_sees_dhw or not dhw)
+        return bool(
+            (self.cop_sensor or self.measured_heat and self.cop_electric())
+            and not self.cop_estimated
+            and (self.cop_sees_dhw or not dhw)
         )
 
-    def cop_sample(self, heat_kw: float | None, dhw: bool) -> bool | None:
+    def cop_sample(self, reading: float | None, dhw: bool) -> bool | None:
         """Whether one folded interval is a measured COP (R10-HOTFIX-COP-UNMEASURED).
 
         ``True`` for an interval's heat reading where this install measures
@@ -1379,10 +1387,11 @@ class InstallCapability:
         estimated power should be good enough and better than nothing though
         so retain that"). ``None`` -- refuse -- for a configured thermal power
         that read no heat, unavailable or negative: a missing input, never an
-        inference.
+        inference. ``reading`` is the heat, or a COP sensor's COP where one is
+        configured, which a missing reading refuses alike.
         """
-        if heat_kw is None:
-            return None if self.measured_heat and not self.heat_counter else False
+        if reading is None:
+            return None if self.cop_sensor or (self.measured_heat and not self.heat_counter) else False
         return self.cop_measured(dhw)
 
     def can_duty_cycle(self) -> bool:
@@ -1446,6 +1455,8 @@ def probe_install(config: Any) -> InstallCapability:
     freq_entity = bool(cfg.get(const.CONF_COMPRESSOR_FREQ_ENTITY))
     metered = bool(cfg.get(const.CONF_HEAT_ENERGY_ENTITY) or cfg.get(const.CONF_THERMAL_POWER_ENTITY))
     flow_heat = not metered and all(cfg.get(key) for key in FLOW_HEAT_KEYS)
+    heat_sees_dhw = bool(cfg.get(const.CONF_HEAT_METER_SEES_DHW, const.DEFAULT_HEAT_METER_SEES_DHW))
+    cop_entity = cfg.get(const.CONF_COP_ENTITY)
     return InstallCapability(
         writes=frozenset(filter(None, (
             "switch" if cfg.get(const.CONF_HEAT_PUMP_SWITCH_ENTITY) else None,
@@ -1466,15 +1477,16 @@ def probe_install(config: Any) -> InstallCapability:
         flow_heat=flow_heat,
         heat_counter=bool(cfg.get(const.CONF_HEAT_ENERGY_ENTITY)),
         electric_counter=bool(cfg.get(const.CONF_ENERGY_ENTITY)),
-        # A counter outranks the entity on its side, and is read as metered.
-        heat_estimated=not cfg.get(const.CONF_HEAT_ENERGY_ENTITY) and _estimated(
-            cfg.get(const.CONF_THERMAL_POWER_SOURCE, const.DEFAULT_METER_SOURCE),
-            cfg.get(const.CONF_THERMAL_POWER_ENTITY)),
-        power_estimated=not cfg.get(const.CONF_HEAT_ENERGY_ENTITY) and _estimated(
-            cfg.get(const.CONF_POWER_SOURCE, const.DEFAULT_METER_SOURCE),
-            cfg.get(const.CONF_POWER_ENTITY)),
-        heat_sees_dhw=bool(cfg.get(const.CONF_HEAT_METER_SEES_DHW, const.DEFAULT_HEAT_METER_SEES_DHW)),
+        heat_sees_dhw=heat_sees_dhw,
         on_off=declared_modulation(cfg) is False,
+        cop_sensor=bool(cop_entity),
+        # A COP sensor answers alone; else a counter outranks the entity on its side, and is read as metered.
+        cop_estimated=_estimated(cfg.get(const.CONF_COP_SOURCE, const.DEFAULT_METER_SOURCE), cop_entity) if cop_entity else (
+            not cfg.get(const.CONF_HEAT_ENERGY_ENTITY) and (
+                _estimated(cfg.get(const.CONF_THERMAL_POWER_SOURCE, const.DEFAULT_METER_SOURCE),
+                           cfg.get(const.CONF_THERMAL_POWER_ENTITY))
+                or _estimated(cfg.get(const.CONF_POWER_SOURCE, const.DEFAULT_METER_SOURCE), cfg.get(const.CONF_POWER_ENTITY)))),
+        cop_sees_dhw=bool(cfg.get(const.CONF_COP_SEES_DHW, heat_sees_dhw)) if cop_entity else heat_sees_dhw,
     )
 
 
