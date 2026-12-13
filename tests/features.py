@@ -15701,6 +15701,7 @@ _FR_STORES = {
     "manual_plan": "kept: the user's own override",
     "away": "kept: the user's own override",
     "boost": "kept: the user's own override",
+    "hybrid_source": "kept: the user's own switches",
     "dhw_legionella": "kept: the last disinfection, a safety fact",
     "notifier": "kept: which notices were sent",
     "pump_duty": "kept: what was last written to the pump, and the duty ledger's closed steps",
@@ -39943,8 +39944,8 @@ for _lang_file in ("strings.json", *SHIPPED_CATALOGUES):
     _ex_doc = _json.loads((_PKG_DIR / _lang_file).read_text(encoding="utf-8"))
     R.check(
         f"the mode-unreadable notice is translated in {_lang_file}",
-        "pump_mode_unreadable" in _ex_doc.get("issues", {})
-        and "{hours}" in _ex_doc["issues"]["pump_mode_unreadable"]["description"],
+        all("{hours}" in _ex_doc.get("issues", {}).get(f"pump_mode_unreadable_{_m.text_key}", {}).get("description", "")
+            for _m in (*pump_mode.MODES.values(), pump_mode.FULL_CAPABILITY)),
     )
 
 # D3-05: everything checked above is the *pure* signal-reading side of an
@@ -39978,7 +39979,7 @@ _pme_raised = [
 R.check(
     "an expired pump-mode source actually raises the repair issue end-to-end",
     len(_pme_raised) == 1
-    and _pme_raised[0][2].get("translation_key") == "pump_mode_unreadable"
+    and _pme_raised[0][2].get("translation_key") == "pump_mode_unreadable_unknown"
     and _pme_coord._pump_mode_expired_notice is True,
     f"got issues={_pme_raised}; a no-op'd _check_pump_mode_expired would "
     "leave the user with no warning that the mode entity died",
@@ -52098,12 +52099,10 @@ _RC2_ROWS += [
     (_rc2_button.DebugFinalizeButton, "async_press", (), ("mode", "auto"), None),
 ]
 # The base is not constructed. The four duty switches above are the rows.
-_RC2_EXEMPT = {
-    (_S.TimedDutySwitch, "async_turn_on"):
-        "rows: BoostDhwSwitch, BoostSpaceSwitch, BlockDhwSwitch, BlockSpaceSwitch",
-    (_S.TimedDutySwitch, "async_turn_off"):
-        "rows: BoostDhwSwitch, BoostSpaceSwitch, BlockDhwSwitch, BlockSpaceSwitch",
-}
+_RC2_EXEMPT = {(cls, a): why for cls, why in (
+    (_S.TimedDutySwitch, "rows: BoostDhwSwitch, BoostSpaceSwitch, BlockDhwSwitch, BlockSpaceSwitch"),
+    (_S.HybridSourceSwitch, "#4001: the toggle, restart and restore-race checks in tests/features_model.py"),
+) for a in ("async_turn_on", "async_turn_off")}
 # The coordinator's own setters, which the services call with a refresh: each
 # is reached through a row above or says where its state lives.
 _RC2_SETTERS = {
@@ -52111,6 +52110,7 @@ _RC2_SETTERS = {
         "holds what the press set",
     "async_set_mode": "rows: the switch and thermostat mode actions",
     "async_set_away": "rows: the away switch and the return time",
+    "async_set_hybrid_source": "#4001: the hybrid source checks in tests/features_model.py",
     "async_set_target_temperature": "row: the thermostat target, via entry options",
     "async_apply_manual_plan": "saves the plan before it asks for the refresh",
     "async_clear_manual_plan": "saves the clear before it asks for the refresh",
