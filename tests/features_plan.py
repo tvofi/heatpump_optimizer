@@ -6273,9 +6273,9 @@ R.check(
 )
 
 # D12, the mixing-valve axis on a separate store: a smart-write valve over a 750 l buffer, which is a store,
-# draws optimize's valve hold candidate. A separate store's own walk sits on SHORTFALL_K's edge (at -10 C the
-# fixed target breached by 0.11 K beyond it under Haswell and held under SkylakeX), so at -5 C, where both walks
-# hold, the fixed target's walk is charged one step 1 K beyond it: priced, the dearer hold candidate that holds
+# draws optimize's valve hold candidate. A separate store's own walk sits on SHORTFALL_K's edge. At -10 C the
+# fixed target breached 0.11 K beyond it under Haswell and held under SkylakeX. So at -5 C, where both walks
+# hold, the fixed target's walk is charged one step 1 K beyond it. Priced, the dearer hold candidate that holds
 # ships; null: unpriced, the fixed target does.
 _bp_sw = {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write"}
 _bp_h1 = _bp_rank(_bp_sw, -5.0, True, fixed_gap_k=1.0)[1]
