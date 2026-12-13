@@ -113,7 +113,11 @@ def section() -> None:
     exec(compile(code, path, "exec"), {"__name__": "__main__", "__file__": path})
 
 
-#: The separate-store plants ``candidates`` drives (the fix review's ``coopt_probe.py`` rows, verdict/4254).
+_WOOD = {"two_zone_enabled": True, "buffer_tank_volume": 200.0, "mixing_valve_mode": "manual", "mixing_valve_target": 21.0,
+         "wood_tank_configured": True, "wood_tank_volume": 500.0, "dhw_enabled": True, "dhw_tank_volume": 200.0,
+         "dhw_wood_coil_enabled": True, "topology_layout_override": "two_tank_4way"}
+#: The separate-store plants ``candidates`` drives: the fix review's ``coopt_probe.py`` rows (verdict/4254), then a
+#: wood-tank coil (``dhw_coil_active``, wood at 60 degC), whose re-plan reads the space plan's wood trajectory.
 CANDIDATE_ROWS = (
     ("separate store, no buffer", {"dhw_enabled": True, "dhw_tank_volume": 200.0}),
     ("separate store, 750 l buffer behind a valve",
@@ -124,6 +128,8 @@ CANDIDATE_ROWS = (
     ("separate store, small 120 l tank", {"dhw_enabled": True, "dhw_tank_volume": 120.0}),
     ("separate store, weak 1.5 kW pump",
      {"dhw_enabled": True, "dhw_tank_volume": 200.0, "max_electrical_power": 1.5, "min_electrical_power": 0.4}),
+    ("wood coil, two-tank 4-way", _WOOD),
+    ("wood coil, two-tank 4-way, 120 l tank", {**_WOOD, "dhw_tank_volume": 120.0}),
 )
 
 
@@ -173,7 +179,8 @@ def candidates() -> None:
                 opt = om.HeatPumpOptimizer(om.ThermalModel(om.ThermalParameters(**{**_MOD, **plant})),
                                            om.OptimizationConfig(clamp_planned_levels=clamp))
                 n = opt.config.n_steps
-                state = om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=out_c)
+                state = om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=out_c,
+                                        wood_tank_temperature=60.0 if plant.get("wood_tank_configured") else None)
                 log.clear()
                 opt.optimize(inputs=solve_inputs(
                     initial_state=state, prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
