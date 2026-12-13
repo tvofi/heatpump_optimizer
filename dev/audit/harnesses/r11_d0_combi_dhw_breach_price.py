@@ -12,6 +12,7 @@ adds them) and their published walk's worst hot-water shortfall, then the plan t
 
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py [--unpriced]
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py section
+    PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py candidates
 
 ``section`` runs tests/features_plan.py's header (everything before its first ``R.section``) and then its
 R11-D0-COMBI-DHW-BREACH-PRICE section alone, exiting with that section's ``R.close``: the killing check of
@@ -21,6 +22,10 @@ Run from a tree's root: the modules come from that tree, so the same file run fr
 at another commit measures that commit. ``--unpriced`` makes ``optimizer.hot_water_breach_cost`` return
 0.0 (the null control; a tree without it is unchanged): rows where no arm's walk falls more than 0.05 K
 under its requirement print the same ``shipped`` digest priced and unpriced, and at the merge base.
+
+``candidates`` drives ``_co_optimize``'s re-planned hot-water candidate on the separate-store rows
+(``CANDIDATE_ROWS``) and prints, per row, the decision production made beside the priced one; its own
+docstring states the line.
 
 Per row: ``solve <i> arm <score> short_k <K>`` per arm each ``_lowest_arm`` call ran, then ``shipped
 <sha256[:16] of the space and hot-water schedules' tobytes()> solve <i> short_k <K> predicted_cost
@@ -104,9 +109,81 @@ def section() -> None:
     exec(compile(code, path, "exec"), {"__name__": "__main__", "__file__": path})
 
 
+#: The separate-store plants ``candidates`` drives (the fix review's ``coopt_probe.py`` rows, verdict/4254).
+CANDIDATE_ROWS = (
+    ("separate store, no buffer", {"dhw_enabled": True, "dhw_tank_volume": 200.0}),
+    ("separate store, 750 l buffer behind a valve",
+     {"dhw_enabled": True, "dhw_tank_volume": 200.0, "buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}),
+    ("separate store, two zones, buffer behind a valve",
+     {"dhw_enabled": True, "dhw_tank_volume": 200.0, "two_zone_enabled": True, "buffer_tank_volume": 750.0,
+      "mixing_valve_mode": "manual"}),
+    ("separate store, small 120 l tank", {"dhw_enabled": True, "dhw_tank_volume": 120.0}),
+    ("separate store, weak 1.5 kW pump",
+     {"dhw_enabled": True, "dhw_tank_volume": 200.0, "max_electrical_power": 1.5, "min_electrical_power": 0.4}),
+)
+
+
+def candidates() -> None:
+    """Per separate-store row, 0 and -10 degC, levels clamped and not: what ``_co_optimize`` did with its
+    re-planned hot-water candidate (``adopted`` reads the plan it returned) beside each side's score and the
+    priced shortfall of its tank walk at the raw powers (``hot_water_breach_cost`` x ``price_weight``, the
+    harness's own walk, the same for both sides). ``priced`` is the decision that sum makes; ``AGREES`` or
+    ``DIFFERS`` compares it with what production did."""
+    from heatpump_optimizer.dhw_planner import hot_water_breach_cost
+    real = om.HeatPumpOptimizer._co_optimize
+    log: list[str] = []
+
+    def breach(self, h, space, dhw, req, rates):
+        walk = self.model.simulate_trajectory_with_dhw(
+            initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw,
+            weather=om.WeatherSeries.from_horizon(h), step_hours=h.step_hours, dt_hours=h.dt,
+            dhw_draw_rates=rates, valve_targets=h.valve_targets)
+        return hot_water_breach_cost(req, walk[4], h.prices) * self.config.price_weight
+
+    def spied(self, h, **kw):
+        seen, req_in = {}, np.array(self._dhw_requirement, dtype=float)
+
+        def spy(*a, **k):
+            out = kw["solve_space"](*a, **k)
+            seen["cand"], seen["req"] = (np.asarray(a[0], dtype=float), out), np.array(self._dhw_requirement, dtype=float)
+            return out
+        got = real(self, h, **{**kw, "solve_space": spy})
+        if "cand" not in seen:
+            log.append("  co_optimize: no scored candidate")
+            return got
+        replanned, (cand_space, _status, score) = seen["cand"]
+        rates = kw["draw_rates"]
+        b_in = breach(self, h, np.asarray(kw["space_power"], dtype=float), np.asarray(kw["dhw_power"], dtype=float),
+                      req_in, rates)
+        b_c = breach(self, h, np.asarray(cand_space, dtype=float), replanned, seen["req"], rates)
+        adopted = bool(np.array_equal(np.asarray(got[1], dtype=float), replanned))
+        priced = score + b_c < kw["best_score"] + b_in - 1e-9
+        log.append(f"  incumbent {kw['best_score']:.4f} breach {b_in:.4f} | candidate {score:.4f} breach {b_c:.4f}"
+                   f" | adopted {adopted} priced {priced} {'AGREES' if adopted == priced else 'DIFFERS'}")
+        return got
+
+    om.HeatPumpOptimizer._co_optimize = spied
+    for out_c in (0.0, -10.0):
+        for name, plant in CANDIDATE_ROWS:
+            for clamp in (True, False):
+                opt = om.HeatPumpOptimizer(om.ThermalModel(om.ThermalParameters(**{**_MOD, **plant})),
+                                           om.OptimizationConfig(clamp_planned_levels=clamp))
+                n = opt.config.n_steps
+                state = om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=out_c)
+                log.clear()
+                opt.optimize(inputs=solve_inputs(
+                    initial_state=state, prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
+                    outdoor_temps=np.full(n, out_c), start_time=datetime(2026, 1, 10, tzinfo=timezone.utc)))
+                print(f"{name} at {out_c:g} degC clamp={clamp}")
+                print("\n".join(log) or "  co_optimize: not called")
+
+
 def main(argv: list[str]) -> None:
     if argv[:1] == ["section"]:
         section()
+        return
+    if argv[:1] == ["candidates"]:
+        candidates()
         return
     if "--unpriced" in argv and hasattr(om, "hot_water_breach_cost"):
         om.hot_water_breach_cost = lambda *a: 0.0

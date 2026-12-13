@@ -466,7 +466,8 @@ def _avoid_priced_switches(
     Where the block sits is combinatorial, so it is taken by candidate and
     score, as ``_co_optimize`` takes its own: hot water is banned from the
     steps whose heating would make the switch, and the plan is adopted only
-    if it scores lower on the same objective, keeps off every banned step a
+    if it scores lower on the same objective plus its walk's priced hot-water
+    shortfall (``_hot_water_score``), keeps off every banned step a
     manual pin does not force on, and holds its own requirement wherever the
     incumbent holds its. A refused candidate leaves the incumbent's
     requirement and availability in place. Not on a combi store, whose
@@ -517,7 +518,9 @@ def _avoid_priced_switches(
         ):
             base = float(objective(space, dhw, None, kept_avail))
             candidate_space, candidate_status, score = solve_space(plan.schedule, space)
-            if score < base - 1e-9:
+            if _hot_water_score(opt, h, score, (candidate_space, plan.schedule), requirement, plan.draw_rates) < (
+                _hot_water_score(opt, h, base, (space, dhw), kept_requirement, plan.draw_rates) - 1e-9
+            ):
                 opt._dhw_requirement = requirement
                 return candidate_space, plan.schedule, candidate_status
     except Exception as err:  # noqa: BLE001 - a candidate is optional: the incumbent stands
@@ -2156,6 +2159,26 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
         shipped = _better_objective(shipped, through(arm, first))
     _arm_state(opt, shipped.kept)
     return shipped
+
+
+def _priced_breach(opt: HeatPumpOptimizer, requirement: Any, temps: Any, prices: np.ndarray) -> float:
+    """A tank walk's ``hot_water_breach_cost``, at the objective's ``price_weight``."""
+    return hot_water_breach_cost(requirement, temps, prices) * opt.config.price_weight
+
+
+def _hot_water_score(
+    opt: HeatPumpOptimizer, h: _Horizon, score: float, plan: tuple[np.ndarray, np.ndarray],
+    requirement: Any, draw_rates: np.ndarray | None,
+) -> float:
+    """``score`` plus the priced shortfall of the tank walk the realized ``plan`` (space, hot water)
+    leaves against ``requirement``: what ``_better_objective`` ranks, for a candidate with no walk yet."""
+    space, dhw = _realize_joint(opt.config.clamp_planned_levels, *plan,
+                                opt.model.params.min_electrical_power, opt.model.params.max_electrical_power)
+    walk = opt.model.simulate_trajectory_with_dhw(
+        initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw,
+        weather=WeatherSeries.from_horizon(h), step_hours=h.step_hours, dt_hours=h.dt,
+        dhw_draw_rates=draw_rates, valve_targets=h.valve_targets)
+    return score + _priced_breach(opt, requirement, walk[4], h.prices)
 
 
 def _better_objective(left: Any, right: Any) -> Any:
@@ -4200,7 +4223,7 @@ class HeatPumpOptimizer:
         can be priced and the tank re-planned around it.
 
         The second plan is adopted **only if it scores better on the same
-        objective**, so this pass can never make the plan worse — which is what
+        objective plus its walk's priced hot-water shortfall** (``_hot_water_score``), so this pass can never make the plan worse — which is what
         makes a single extra iteration safe rather than something that needs to
         run to convergence. The wood-tank coil (#400) re-plans here against
         the solved space heating's wood trajectory; no compressor pin required.
@@ -4228,6 +4251,7 @@ class HeatPumpOptimizer:
             if not bool(np.any(pinned)) and not coil_replan:
                 return space_power, dhw_power, status
 
+            kept_avail, kept_requirement = self._space_avail, self._dhw_requirement
             replanned_plan, self._dhw_requirement = _dhw_build(
                 planner, h, p_max,
                 space_demand=np.where(pinned, p_max, space_power),
@@ -4237,13 +4261,15 @@ class HeatPumpOptimizer:
             if np.allclose(replanned, dhw_power, atol=1e-4):
                 return space_power, dhw_power, status
 
-            kept_avail = self._space_avail
             candidate_space, candidate_status, score = solve_space(
                 replanned, space_power
             )
-            if score < best_score - 1e-9:
+            # Two hot-water plans: each ranks with its walk's priced shortfall.
+            if _hot_water_score(self, h, score, (candidate_space, replanned), self._dhw_requirement, draw_rates) < (
+                _hot_water_score(self, h, best_score, (space_power, dhw_power), kept_requirement, draw_rates) - 1e-9
+            ):
                 return candidate_space, replanned, candidate_status
-            self._space_avail = kept_avail
+            self._space_avail, self._dhw_requirement = kept_avail, kept_requirement
         except Exception as err:  # pragma: no cover - defensive
             _LOGGER.debug("DHW/space co-optimization pass skipped: %s", err)
             # The plan returned is the pre-exchange one, so no exchange round's
@@ -6015,7 +6041,7 @@ class HeatPumpOptimizer:
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)
                     if self.model.params.dhw_store.combi else None,
                     self._space_avail,
-                )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, walk[4], prices) * self.config.price_weight)
+                )), dhw_breach_cost=_priced_breach(self, self._dhw_requirement, walk[4], prices))
 
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
