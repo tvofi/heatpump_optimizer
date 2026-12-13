@@ -1,0 +1,5 @@
+wood FAIL draws FAIL max |priced - published coil read| 0.0622 K over 96 steps; max |credited - applied| 0.000580 kW over 96 steps (96 coil calls); P=_optimize_with_dhw B=_optimize_with_dhw Q=_co_optimize
+wood FAIL draws FAIL max |priced - published coil read| 0.0622 K over 96 steps; max |credited - applied| 0.000580 kW over 96 steps (96 coil calls); P=_optimize_with_dhw B=_optimize_with_dhw Q=_co_optimize
+wood FAIL draws FAIL max |priced - published coil read| 0.0622 K over 96 steps; max |credited - applied| 0.000580 kW over 96 steps (96 coil calls); P=_optimize_with_dhw B=_optimize_with_dhw Q=_co_optimize
+wood FAIL draws FAIL max |priced - published coil read| 0.0622 K over 96 steps; max |credited - applied| 0.000580 kW over 96 steps (96 coil calls); P=_optimize_with_dhw B=_optimize_with_dhw Q=_co_optimize
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on SkylakeX Haswell Sandybridge Nehalem; not run none
