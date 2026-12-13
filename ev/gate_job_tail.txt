@@ -1,0 +1,4 @@
+.9142011Z Removing includeIf entries pointing to credentials config files
+2026-12-13T00:38:27.9148636Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-13T00:38:27.9183629Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-13T00:38:27.9685566Z Cleaning up orphan processes

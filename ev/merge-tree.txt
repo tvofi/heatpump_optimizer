@@ -1,0 +1,40 @@
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/arch_score_head.py: merged as a set (167 entries)
+  closures.tests/block_duty.py: merged as a set (151 entries)
+  closures.tests/boost_drift_replay.py: merged as a set (128 entries)
+  closures.tests/boost_duration.py: merged as a set (140 entries)
+  closures.tests/card.mjs: merged as a set (146 entries)
+  closures.tests/card_drift.mjs: merged as a set (144 entries)
+  closures.tests/config_flow_steps.py: merged as a set (171 entries)
+  closures.tests/cycle_lane.py: merged as a set (127 entries)
+  closures.tests/debug_collect.py: merged as a set (140 entries)
+  closures.tests/deployment_shape.py: merged as a set (166 entries)
+  closures.tests/doc_claims.py: merged as a set (331 entries)
+  closures.tests/entities.py: merged as a set (649 entries)
+  closures.tests/env_drift.py: merged as a set (236 entries)
+  closures.tests/features.py: merged as a set (188 entries)
+  closures.tests/features_actuation.py: merged as a set (151 entries)
+  closures.tests/features_cycle.py: merged as a set (125 entries)
+  closures.tests/features_inputs.py: merged as a set (127 entries)
+  closures.tests/features_model.py: merged as a set (161 entries)
+  closures.tests/features_plan.py: merged as a set (157 entries)
+  closures.tests/features_surface.py: merged as a set (166 entries)
+  closures.tests/finite_boundary.py: merged as a set (154 entries)
+  closures.tests/golden.py: merged as a set (238 entries)
+  closures.tests/guard_pins.py: merged as a set (129 entries)
+  closures.tests/harness_headers.py: merged as a set (453 entries)
+  closures.tests/manual_plan.py: merged as a set (147 entries)
+  closures.tests/plan_view.py: merged as a set (132 entries)
+  closures.tests/solar_alignment.py: merged as a set (126 entries)
+  closures.tests/structure.py: merged as a set (123 entries)
+  closures.tests/typing_ruler.py: merged as a set (123 entries)
+  closures.tests/wood_advisor.py: merged as a set (132 entries)
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.md
+  dev/audit/rounds/round4/D6/claims.md: merged by tools/merge/d6_register.py merge_md
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.json
+  dev/audit/rounds/round4/D6/claims.json: merged by tools/merge/d6_register.py merge_json
+  re-run the gate that owns this file before pushing
+aa06ca295c84e4b5442fe4e1b8fb9f0f5ee06901
+rc=0
