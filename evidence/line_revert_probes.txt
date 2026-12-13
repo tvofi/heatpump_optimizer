@@ -1,0 +1,5 @@
+PROOF custom_components/heatpump_optimizer/optimizer.py:2600 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:4168 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:4177 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:5340 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+done
