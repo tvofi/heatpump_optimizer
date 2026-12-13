@@ -1,0 +1,71 @@
+commit d02d7b9ca95be4ad78f8514863b1d4f098e16bc9
+Merge: 77f775cd3a 2c6ade6f92
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Dec 13 08:25:17 2026 +0100
+
+    merge main 2c6ade6f into fix/r11-d12-peak-guard-lever: docs/configuration.md keeps main's fuse-cap row (#4179's on/off compressor sentence) and this branch's live peak guard row (offered only with a hot-water or heat-curve lever); structure: record class_excess_loc 16807 -> 16804 (the merged tree measures three lines better than the driver's sum)
+
+diff --cc docs/configuration.md
+index b6ce558dbc,53ebe603e3..a07a47e785
+--- a/docs/configuration.md
++++ b/docs/configuration.md
+@@@ -1406,11 -1406,11 +1406,11 @@@ opt-in learners are on **Advanced learn
+  |---|---|---|---|
+  | Main fuse size | 0 A | 0–125 | From your grid contract. **0 means unconfigured**, which keeps the fuse advisor and the fuse guard dormant; the headroom sensor then follows the capacity-tariff peak alone and is unavailable without a capacity tariff — there is no safe default to guess. |
+  | Phases | 3 | 1–3 | Nearly every Swedish house is 3-phase. |
+- | Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold. |
++ | Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold. On an on/off compressor whose minimum power is above the cap, the plan keeps the pump off at those steps and reports the shortfall the same way. |
+ -| Live peak guard | off | on/off | Watches the power meter and, when the current metering window is projected to set a new billed peak, holds back electric hot water and nudges the heat curve down for the rest of that window. Needs a power meter. |
+ +| Live peak guard | off | on/off | Watches the power meter and, when the current metering window is projected to set a new billed peak, holds back what it can for the rest of that window: electric hot water when the plan heats water, and a nudge down of the heat curve when a heat-curve output (an ECL110 topic or a heat-curve entity) is configured. Offered only where at least one of the two exists. Needs a power meter. |
+  | Peak guard margin | 0.5 kW | 0.0–3.0, 0.1 steps | How far below the billed threshold the guard starts acting. Larger catches more peaks and intervenes more often. |
+  | Pump's own night-mode schedule | empty | time frames, like the hot water ones | When the pump's own silent or night mode caps the compressor, for example `22:00-06:00`; day selectors such as `weekend 23:00-08:00` work too. The schedule lives in the pump's controller, where the optimizer cannot read it, so without this the plan counts on full power in those hours and may buy cheap night quarters the pump will not use. Distinct from the card's Silent windows, which are your wish about noise. A frame shorter than one 15-minute planning step is refused. Leave empty to plan without it. |
+- | Power kept in silent mode | 1.0 | 0.6–1.0, 0.05 steps | The share of the pump's maximum electrical power it still runs at inside that schedule. Inside those hours the plan's power ceiling is this share of the maximum; where the fuse cap or the measured capacity limit is lower, the lower one applies. 1.0 caps nothing. The range stops at 0.6, the same floor as *Plan within measured heat pump capacity*, so this can trim the plan but never leave the house without heat. The *Capacity limited (night mode)* sensor slot is the other half: it keeps the learners off the capped intervals, while this schedule tells the plan about the hours ahead. |
++ | Power kept in silent mode | 1.0 | 0.6–1.0, 0.05 steps | The share of the pump's maximum electrical power it still runs at inside that schedule. Inside those hours the plan's power ceiling is this share of the maximum; where the fuse cap or the measured capacity limit is lower, the lower one applies. 1.0 caps nothing. The range stops at 0.6, the same floor as *Plan within measured heat pump capacity*, so on a pump that can run below its minimum this can trim the plan but never leave the house without heat. On an on/off compressor whose minimum power is above the ceiling the pump stays off inside those hours: the plan reports the shortfall and heats hot water outside them. The *Capacity limited (night mode)* sensor slot is the other half: it keeps the learners off the capped intervals, while this schedule tells the plan about the hours ahead. |
+  
+  ### Transfer fees and contract
+  
+diff --cc tests/closures.json
+index 1cfe7bed9e,5fdf5c85f3..28322a2117
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@@ -4859,7 -4861,7 +4861,8 @@@
+     "dev/audit/rounds/round11/D12-survey-p3/curve_learner_no_surface.py",
+     "dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py",
+     "dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py",
+ +   "dev/audit/rounds/round11/D12-survey-p3/peak_guard_lever.py",
++    "dev/audit/rounds/round11/D12-survey-p3/silent_cap_onoff.py",
+     "dev/audit/rounds/round3/D0/arms_decomposition.py",
+     "dev/audit/rounds/round3/D0/budget_slack.py",
+     "dev/audit/rounds/round3/D0/coopt_gate.py",
+diff --cc tests/structure_budgets.json
+index d64d3065dc,e41b430837..5b2ed618e2
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@@ -1,5 -1,5 +1,5 @@@
+  {
+-  "class_excess_loc": 16818,
+ - "class_excess_loc": 16814,
+++ "class_excess_loc": 16804,
+   "const_modules_over_50": 4,
+   "coordinator_attrs": 133,
+   "coordinator_multiassigned_attrs": 100,
+@@@ -12,13 -12,13 +12,13 @@@
+   "import_cycle_modules": 0,
+   "in_function_copies": 10,
+   "max_cc": 44,
+-  "max_class_loc": 7535,
+ - "max_class_loc": 7529,
+++ "max_class_loc": 7522,
+   "max_method_loc": 361,
+   "methods_over_150": 14,
+   "methods_over_200": 6,
+-  "module_excess_loc": 21527,
+ - "module_excess_loc": 21530,
+++ "module_excess_loc": 21524,
+   "name_kept_members": 38,
+-  "recorded_at": "cd983524fb22e34b93f3c1b56491194a10caefcb",
+ - "recorded_at": "884ac91c80b41cb9b7d40d73830bf97e43f94684",
+++ "recorded_at": "f5c94d305a971694f941fb62f3e16fc38a76fc2e",
+   "seam_cut_total": 415,
+   "unloaded_package_imports": 0
+  }
