@@ -1077,8 +1077,8 @@ async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None) 
 
 
 def _hybrid_replay(model: ThermalModel, *args: Any) -> tuple[float, float]:
-    """:func:`_replay_step` with the source, through ``hybrid_source.replay``: the worker's job."""
-    return hybrid_source.replay(_replay_step, model, *args)
+    """:func:`_replay_step` with the source, through ``hybrid_source.replay_kwh``: the worker's job."""
+    return hybrid_source.replay_kwh(_replay_step, model, *args)
 
 
 class FabricInterval(NamedTuple):
