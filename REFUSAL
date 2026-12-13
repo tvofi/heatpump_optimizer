@@ -1,8 +1,5 @@
-CARRY-MISSING R11-D12-clamped-floor body item a07f7669: not in its brief or carries: "- Carry 0: built. `_capacity_caps` floors the envelope at a clamped pump's p_min (env-unit, env-wire"
-CARRY-MISSING R11-D12-clamped-floor body item d47a4d8f: not in its brief or carries: '- Carry 1: built. The silent-mode step refuses a fraction whose ceiling is under a declared on/off c'
-CARRY-MISSING R11-D12-clamped-floor body item e2712166: not in its brief or carries: '- Carry 2: built. `run_levels` reads the cap per step (dhw-one0: clamped 65.25 → 12.00 kWh, modulati'
-CARRY-MISSING R11-D12-clamped-floor body item d527b022: not in its brief or carries: '- Carry 4: built (the same item as Carry 0, body item b6a62853). Carry: R11-D12-clamped-floor'
-CARRY-LANDED: 4 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
+review_packet: REFUSE structure: tests/structure.py refuses the head merged with main: head does not merge cleanly with origin/main: ['100644 df249a67fe8f2caa95ce8672cd9333f9931cc2a8 1\tcustom_components/heatpump_optimizer/config_flow.py', '100644 59ccf5b85086890f43c9b1d51396737887e6f812 2\tcustom_components/heatpump_optimizer/config_flow.py']
+review-packet handoff: no group at 66de01d588c6, 0 live, 0 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
