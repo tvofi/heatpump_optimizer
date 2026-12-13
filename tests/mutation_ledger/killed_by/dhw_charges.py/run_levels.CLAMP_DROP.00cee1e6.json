@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:run_levels CLAMP_DROP 00cee1e6",
+  "killed_by": "tests/stress.py",
+  "old": "        run = max(0.1, min(run, float(np.min(usable))))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`run = (0.1)`) took tests/stress.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}
