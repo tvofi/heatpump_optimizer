@@ -24,7 +24,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import duty_ledger, duty_switch, narrative, pump_arbiter, room_history, room_record
 from . import topology
-from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE
+from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE, COP_REFUSED_LEARNING_OFF
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
@@ -1777,9 +1777,20 @@ class ObservedCOPSensor(
         cop = payload_number(model.compute_cop(data.get("outdoor_temperature", 5.0)))
         return None if cop is None else round(cop, 2)
 
+    def _learning_off(self) -> bool:
+        """The COP learner is turned off (#4002): nothing will fold, so nothing is awaited."""
+        return bool(self._data().get("cop_refusal") == COP_REFUSED_LEARNING_OFF)
+
+    @property
+    def native_value(self) -> float | None:
+        # A latch from before the switch is no reading of now (rasenschachmatt on #4013).
+        return None if self._learning_off() else super().native_value
+
     @property
     def _waiting_for(self) -> str | None:
         data = self._data()
+        if self._learning_off():
+            return None
         if not data.get("measured_power_available"):
             return "measured_power_entity"
         if data.get("cop_observability") == COP_ESTIMATED:

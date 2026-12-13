@@ -13892,6 +13892,59 @@ check("without an indoor reading the corner now label is absent",
       check(`UX-HEALTH E: every published COP code has its own ${lang} words`,
         copCodes.length > 0 && missing.length === 0, `${copCodes.length} codes; missing ${missing.join(",")}`);
     }
+
+    // R11-OUTSIDE-COP-SOURCE-CARD (rasenschachmatt on #4013): under a map
+    // (`cop.basis`) the COP reading says the map is in force and that what is
+    // learned is one correction factor on it; with learning off it is a stated
+    // reading of the map, never a wait. Rows: meter none, electric only, heat
+    // metered, estimated inputs, the COP sensor, and a watched COP.
+    const S = fn("STRINGS");
+    const unq = (h) => h.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+    const copRowIn = (cop, lang) => unq(rowOf(modelOf(modelStates({ cop }), lang), "cop"));
+    const meterRows = {
+      none: { cop_observability: "no_electric_meter" },
+      electric_only: { cop_observability: "not_measurable" },
+      heat_metered: { cop_observability: "heat_metered", watched_buckets: 3 },
+      estimated_inputs: { cop_observability: "estimated_inputs" },
+      cop_sensor: { cop_observability: "sensor", watched_buckets: 3 },
+      unwatched: { watched_buckets: 0, cop_refusal: "duty_floor" },
+    };
+    for (const lang of Object.keys(S)) {
+      const on = Object.entries(meterRows).filter(([, over]) =>
+        !copRowIn({ scale: 0.97, samples: 12, alarm: false, watched_buckets: 2, basis: "map", ...over }, lang)
+          .includes(S[lang]["health.cop_map_learns"])).map(([k]) => k);
+      check(`COP-SOURCE-CARD: with learning on under a map every meter row says the map is in force and one factor is learned (${lang})`,
+        on.length === 0 && !!S[lang]["health.cop_map_learns"], `missing on ${on.join(",")}`);
+      const offRows = Object.entries(meterRows).map(([k, over]) => [k, copRowIn({ scale: 1.1, samples: 12, alarm: false,
+        watched_buckets: 0, basis: "map", ...over, cop_refusal: "cop_learning_off" }, lang)]);
+      const offBad = offRows.filter(([, r]) => !r.includes(S[lang]["health.cop_map_fixed"])
+        || !r.includes(S[lang]["health.model_cop_map"].replace("{v}", "1.10"))
+        || r.includes(S[lang]["health.cop_map_learns"]) || r.includes(S[lang]["health.cop_reason_cop_learning_off"])).map(([k]) => k);
+      check(`COP-SOURCE-CARD: with learning off under a map every meter row is the map's stated reading at its scale (${lang})`,
+        offBad.length === 0 && !!S[lang]["health.cop_map_fixed"], `bad on ${offBad.join(",")}`);
+    }
+    // A map's alarm keeps its alarm, and says the map too.
+    const mapAlarm = copRowIn({ scale: 0.8, alarm: true, watched_buckets: 3, basis: "map" });
+    check("COP-SOURCE-CARD: under a map an alarm stays an alarm and names the map",
+      /Below its own history/.test(mapAlarm) && mapAlarm.includes(S.en["health.cop_map_learns"]), mapAlarm);
+    // Null control: on the nameplate law (`basis` absent) no row gains a map word,
+    // learning off keeps its own words, and a basis other than "map" reads as the nameplate.
+    const plate = [...Object.values(meterRows), { cop_refusal: "cop_learning_off", watched_buckets: 0 }].map((over) =>
+      [copRowIn({ scale: 0.97, alarm: false, watched_buckets: 2, ...over }),
+        copRowIn({ scale: 0.97, alarm: false, watched_buckets: 2, basis: "zz_other", ...over })]);
+    check("COP-SOURCE-CARD: null control: the nameplate law's rows carry no map words, and an unknown basis reads as the nameplate",
+      plate.every(([a, b]) => a === b && !a.includes(S.en["health.cop_map_learns"]) && !a.includes("Your map"))
+      && plate[plate.length - 1][0].includes(S.en["health.cop_reason_cop_learning_off"]), JSON.stringify(plate.map(([a]) => a.slice(-160))));
+    // The learning row: an observed-COP sensor that states learning off (no
+    // `waiting_for`) is no wait, so no COP row sits under "Still learning".
+    const offSt = modelStates({ cop: { scale: 1.1, watched_buckets: 0, basis: "map", cop_refusal: "cop_learning_off" } });
+    offSt[`${PFX}_learning_observed_cop`] = { state: "unknown", last_updated: "t1",
+      attributes: { waiting_for: null, last_refusal: "cop_learning_off" } };
+    const offPage = pageOf(mkHealth(offSt).html());
+    const waitSt = modelStates({ cop: { scale: 1.1, watched_buckets: 0, basis: "map", cop_refusal: "duty_floor" } });
+    const waitPage = pageOf(mkHealth(waitSt).html());
+    check("COP-SOURCE-CARD: learning off leaves no COP row under Still learning; a waiting sensor keeps it (null)",
+      !/Heat pump COP<span class="fact-sub">/.test(offPage) && /Heat pump COP<span class="fact-sub">[^<]*ran too little/.test(waitPage));
   }
 
   // Items 4 and 7, and #2809/#2815: Show lands on this entry's entities;
