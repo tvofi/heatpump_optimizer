@@ -13,3 +13,4 @@
 1797165242 HB alive
 1797165846 HB alive
 1797166568 HB alive
+1797166885 DONE returned: handoff/r11-d12-clamped-floor 07f647f5, body 97420c7b; carries 0,1,2,4 built, 3 measured and dismissed; handoff-wip ref delete refused by the proxy (points at the same tip)
