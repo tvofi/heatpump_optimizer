@@ -147,7 +147,12 @@ from .const import (
     CONF_SLAB_THERMAL_MASS,
     CONF_SLAB_HEAT_TRANSFER,
     CONF_HEAT_PUMP_COP_NOMINAL,
+    CONF_COP_ENTITY,
+    CONF_COP_LEARNING_ENABLED,
     CONF_COP_MAP,
+    CONF_COP_SEES_DHW,
+    CONF_COP_SOURCE,
+    DEFAULT_COP_LEARNING_ENABLED,
     CONF_COP_MAP_INCLUDES_DEFROST,
     DEFAULT_COP_MAP,
     DEFAULT_COP_MAP_INCLUDES_DEFROST,
@@ -507,7 +512,7 @@ from . import (
 from .wood_fuel import wood_furnace_on
 from .entry_config import placed
 from . import cop_law
-from .flow_meter import house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
+from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
 from .thermal_model import (
     ThermalParameters,
     dhw_enabled_from_config,
@@ -1684,6 +1689,9 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities_metering", CONF_ENERGY_ENTITY, _STORED, _entity_of('sensor', 'energy'), group="meters"),
     _F("entities_metering", CONF_HEAT_ENERGY_ENTITY, _STORED, _entity_of('sensor', 'energy'), group="meters"),
     _F("entities_metering", CONF_HEAT_METER_SEES_DHW, DEFAULT_HEAT_METER_SEES_DHW, selector.BooleanSelector(), group="meters"),
+    _F("entities_metering", CONF_COP_ENTITY, _STORED, _entity_of('sensor'), group="meters"),  # #4002: the COP evidence alone
+    _F("entities_metering", CONF_COP_SOURCE, DEFAULT_METER_SOURCE, _select(_METER_SOURCES, "meter_source"), when=lambda c: bool(c.get(CONF_COP_ENTITY)), group="meters"),
+    _F("entities_metering", CONF_COP_SEES_DHW, _Computed(lambda cur, hass: cur.get(CONF_HEAT_METER_SEES_DHW, DEFAULT_HEAT_METER_SEES_DHW)), selector.BooleanSelector(), when=lambda c: bool(c.get(CONF_COP_ENTITY)), group="meters"),
     _F("entities_metering", CONF_HOUSE_POWER_ENTITY, _STORED, _entity_of('sensor', 'power'), group="meters"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY, _STORED, _entity_of('number'), group="compressor"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_SENSOR, _STORED, _entity_of('sensor', 'frequency'), group="compressor"),
@@ -1837,6 +1845,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("thermal_model", CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, _SUGGESTED, _number(0, MAX_HEAT_PUMP_COP_PARTLOAD_DERATE, 0.01)),
     _F("thermal_model", CONF_COP_MAP, _Suggested(DEFAULT_COP_MAP), _multiline_text()),
     _F("thermal_model", CONF_COP_MAP_INCLUDES_DEFROST, _Suggested(DEFAULT_COP_MAP_INCLUDES_DEFROST), selector.BooleanSelector()),
+    _F("thermal_model", CONF_COP_LEARNING_ENABLED, _Suggested(DEFAULT_COP_LEARNING_ENABLED), selector.BooleanSelector()),
     # -- thermal_model_zones
     _F("thermal_model_zones", CONF_TWO_ZONE_MODE, _Suggested(TWO_ZONE_MODE_AUTO), _select(list(TWO_ZONE_MODES), 'two_zone_mode'), group="mode"),
     _F("thermal_model_zones", CONF_UPPER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones"),
@@ -2639,12 +2648,12 @@ async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dic
     user emptied (``_clear_absent``, judged over the submit merged onto the
     stored config, so a block the same submit turns off still clears its own
     slots; a page with no ``_STORED`` row has nothing to null), refuse with
-    ``check`` and the three shared refusals, shape what is saved with ``finish``."""
+    ``check`` and the four shared refusals, shape what is saved with ``finish``."""
     merged = {**stored, **flat}
     cleaned = _clear_absent(flat, step, merged)
     errors = await check(flow, cleaned, stored) if check is not None else {}
     if errors := errors or _written_entity_collision(merged) or needs_probes(cleaned, stored) or house_meter_refusal(
-            cleaned, stored):
+            cleaned, stored) or cop_entity_needs_power(cleaned, stored):
         return errors, cleaned
     return {}, house_meter_page(cleaned if finish is None else finish(cleaned, merged, stored), stored)
 
