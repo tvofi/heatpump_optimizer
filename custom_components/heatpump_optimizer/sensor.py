@@ -1757,12 +1757,8 @@ class MeasuredPowerSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimiz
 class ObservedCOPSensor(
     _PayloadNumberMixin, _WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase
 ):
-    """COP derived from measured electrical input, not from the nameplate curve.
-
-    Every plan is priced through COP, so an error here is an error in every
-    cost the integration reports. With a measured power entity it stops being
-    an assumption and becomes an observable.
-    """
+    """COP derived from measured electrical input, not from the nameplate curve; with
+    COP learning off (#4002) nothing folds, so it awaits nothing and shows no latch."""
 
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
@@ -1777,19 +1773,14 @@ class ObservedCOPSensor(
         cop = payload_number(model.compute_cop(data.get("outdoor_temperature", 5.0)))
         return None if cop is None else round(cop, 2)
 
-    def _learning_off(self) -> bool:
-        """The COP learner is turned off (#4002): nothing will fold, so nothing is awaited."""
-        return bool(self._data().get("cop_refusal") == COP_REFUSED_LEARNING_OFF)
-
     @property
-    def native_value(self) -> float | None:
-        # A latch from before the switch is no reading of now (rasenschachmatt on #4013).
-        return None if self._learning_off() else super().native_value
+    def native_value(self) -> float | None:  # a latch from before the switch is no reading of now
+        return None if self._data().get("cop_refusal") == COP_REFUSED_LEARNING_OFF else super().native_value
 
     @property
     def _waiting_for(self) -> str | None:
         data = self._data()
-        if self._learning_off():
+        if data.get("cop_refusal") == COP_REFUSED_LEARNING_OFF:
             return None
         if not data.get("measured_power_available"):
             return "measured_power_entity"
@@ -1810,10 +1801,9 @@ class ObservedCOPSensor(
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         data = self._data()
-        _cop = CONF_COP_SCALE
         return {
             "waiting_for": self._waiting_for,
-            _cop: data.get(_cop),
+            CONF_COP_SCALE: data.get(CONF_COP_SCALE),
             "cop_samples": data.get("cop_samples"),
             # The latch outlives every later refusal, so its time is part of
             # the reading; the refusal is the latest interval's own code
@@ -1821,9 +1811,7 @@ class ObservedCOPSensor(
             "measured_at": data.get("measured_cop_at"),
             "last_refusal": data.get("cop_refusal"),
             "observability": data.get("cop_observability"),
-            # The same curve the Estimated COP sensor publishes, so observed
-            # and modelled can be compared side by side. The previous source,
-            # current_action["cop"], is a key nothing ever writes.
+            # The modelled curve at the payload's outdoor reading, beside the observed COP.
             "modelled_cop": self._modelled_cop(data),
             "defrost_derate": data.get("defrost_derate"),
             "defrost_samples": data.get("defrost_samples"),
