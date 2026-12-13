@@ -1,8 +1,0 @@
-roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
-BLAST-REPLAY 2026-12-12T00:00:00Z .. 2026-12-12T20:18:03Z: 18 main moves, base 86376ab448
-ORDER old 2a800b87 #4241 #4148 #4246 #4173 #4231 #4223 #4237 #4245 06ec32cd #4234 #4224 #4235 #4203 #4248 #4222 a794834e #4257
-ORDER new 2a800b87 #4223 #4224 #4246 #4231 #4241 #4148 #4173 #4237 06ec32cd #4245 #4222 #4235 #4203 #4248 #4234 a794834e #4257
-PR #4154 head 45579077: old re-merges=1 verdicts-lost=1; new re-merges=1 verdicts-lost=1
-PR #4179 head d5f41cff: old re-merges=1 verdicts-lost=1; new re-merges=1 verdicts-lost=1
-PR #4224 head 383de318: old re-merges=2 verdicts-lost=2; new re-merges=1 verdicts-lost=1
-PR #4222 head ea271c3c: old re-merges=2 verdicts-lost=2; new re-merges=1 verdicts-lost=1

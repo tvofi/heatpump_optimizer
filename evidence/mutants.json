@@ -58,5 +58,23 @@
   "file": "tools/audit/seat/merge_train.py",
   "old": "            if code not in (0, 1) or not lines or not is_sha(lines[0]):",
   "new": "            if not lines or not is_sha(lines[0]):"
+ },
+ {
+  "name": "carry-always-near",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "return \"near\" if review_carry.classify(str(ROOT), v[1], head, main)[0] == \"CARRY\" else \"open\"",
+  "new": "return \"near\""
+ },
+ {
+  "name": "carry-except-near",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "        except Exception:\n            return \"open\"\n\n    def queue_take",
+  "new": "        except Exception:\n            return \"near\"\n\n    def queue_take"
+ },
+ {
+  "name": "base-filter-drop",
+  "file": "tools/audit/seat/merge_train.py",
+  "old": "                                  and w[\"onto\"](w[\"main\"], w[\"heads\"][int(e[\"pr\"])])[0] is not None])  # mut:blast-base",
+  "new": "                                  ])  # mut:blast-base"
  }
 ]

@@ -7,10 +7,19 @@ What changed:
   - Readers reused: `churn_guard.parse_verdict`, `review_carry.classify`, `record_pr` and `churn_guard.standing` (which applies `roster_lib.dispatch_rank`).
   - A record PR is never ranked, and neither is a PR that already conflicts with main.
 - `Train.drain_batches` (called from `queue_take`) walks the order onto main+A1+A2... (`blast_batch`). An entry that conflicts with the accumulated tip is logged `BLAST LEFT` and becomes the next batch.
+- An entry that conflicts with main itself conflicts with every tip, so `drain_batches` does not walk it. It keeps its tier place in the first batch rather than moving behind lower tiers (the verdict's finding at 8ba549d5).
 - A failed read is logged `BLAST unread` and falls back to today's arrival order in one batch.
 - `blast-replay` (read-only) is the control below.
 
 ## Head
+
+`63d4de3282c864a1f18aaa03d788ab1997ceac92` merges the authored code head `f351a6f352d17391fd8335a98ce482430c6de781`.
+
+`8c2bbc25fac17d33b7365e0dfe2859dca3e66431` (the repair seat for verdict/4261, measured 2026-12-13T05:43Z to 07:50Z at origin/main `0670a3b6a6`) adds three commits to the PR's live head `8ba549d547e23cf2f9fb2f69db964e1b94dc1f05`. The live head was confirmed by REST `pulls/4261` before the work started. `git merge-tree --write-tree origin/main HEAD` exits 0, so origin/main was not merged in.
+- `0915e33a29`: adds `_blast_cases` fixtures that kill the eight rules the verdict found unpinned, and the `drain_batches` change for the verdict's finding (below).
+- `5ec095c3fd`: the instrument page's sentence for that change.
+- `8c2bbc25fa`: `tools/audit/seat/churn_guard.py` and `churn_guard_selftest.py` join `tests/entities.py`'s recorded closure (`tests/closure.py`'s INERT exceptions plus `tests/closures.json`). This repairs the `tests / closures` red under Red checks.
+The mutant table, the self-test count and the instrument self-tests below were measured at `5ec095c3fd`. `8c2bbc25fa` changes only `tests/closure.py` and `tests/closures.json`, which none of them reads.
 
 `8ba549d547e23cf2f9fb2f69db964e1b94dc1f05` merges the authored code head `f58f6025df93042cf9e22f0c97d542bb43c52314`.
 
@@ -28,6 +37,29 @@ What changed:
 
 ## Mutation proof
 
+Answer to `blocked 8ba549d5 mutation-vacuous`. I ran the reviewer's driver at `5ec095c3fd`: `python3 tools/audit/seat/mutant_run.py --spec mutants.json --cmd 'python3 tools/audit/seat/merge_train.py --self-test'`. `mutants.json` is the verdict's `evidence/mutants.json` (all 10 mutants) plus `blast-base`, which reverts this repair's `drain_batches` filter. Per-mutant timeout 258 s.
+
+| mutant | result | the self-test check that goes red |
+|---|---|---|
+| NULL | SURVIVED | none (the null control) |
+| key-ready-term | KILLED | `BLAST states` (#1's first key term is 1 and 2 over the near/ready verdict sets) and `BLAST key` |
+| near-at-head | KILLED | `BLAST states`: a `merge` verdict at #2's live head reads near |
+| near-not-merge | KILLED | `BLAST states`: a `blocked` verdict at #3's live head stays open |
+| hard-no-clean | KILLED | `BLAST base`: #9 conflicts with main2, so it is soft to #7, never hard |
+| cands-no-record | KILLED | `BLAST base`: the record PR #10 keeps `(inf,)` |
+| cands-no-mainclean | KILLED | `BLAST base`: #9 keeps `(inf,)` and is not in `inter` |
+| deps-sign | KILLED | `BLAST key`: with hard and soft equal, more dependents ranks first |
+| soft-drop | KILLED | `BLAST key`: with hard equal, less soft overlap ranks first |
+| batches-revert | KILLED | `BLAST batch` / `BLAST queue_take` (already killed at 8ba549d5) |
+| onto-fail-clean | KILLED | `BLAST onto`: merge-tree exit 128 with a 40-hex first line raises; exit 1 is the conflict |
+| blast-base | KILLED | `BLAST base batch`: a priority #9 that conflicts with main stays first in batch 1 (`[[9, 7]]`) |
+
+Result: 11 of 11 killed, and the null survived. `blast-base` is also an in-tree mutant in `_blast_self_test` (`walk_all`, owed `base-batch`), and its self-test line reports red.
+
+The `review_carry.classify` path is driven by `BLAST near carry`. It calls `Train._near` directly with a `merge` verdict at an older head and a stub `review_carry`: CARRY gives near; REVIEW, a raise or no verdict ref gives open. In the world fixture the stub's `ls-remote` answers `refs/heads/verdict/<n>` with real verdict commits in the throwaway repository, so `churn_guard.parse_verdict` runs on their subjects.
+
+Before this repair, at 8ba549d5:
+
 Four source mutants live in the self-test (`_blast_self_test`). Each loads `merge_train.py` with one marked line replaced, then runs the cases through that module. Each one turns the case named for it red:
 - `blast-fence` (fence): the blast key moved outside the tier tuple. The fence case goes red: a priority or critical-path #1 no longer drains first.
 - `blast-fence` (drop): the blast term dropped. The order case goes red: arrival order comes back.
@@ -43,6 +75,9 @@ Repair (item B), both through the tracked driver with a spec mutant that puts ea
 
 ## Null control
 
+- This repair: the reviewer's NULL mutant survives at `5ec095c3fd` (table above). Every pre-existing `BLAST` case still passes, including "null", "order", "fence", "batch" and "take". The new fixtures add #9, #10 and main2 to the throwaway repository only for the new cases (`world(..., base=, verdicts=)`). Earlier cases still read `range(1, 9)` on the original main.
+- The finding's change leaves every entry that merges clean onto main walked exactly as before. Only an entry for which `onto(main, head)` is None is affected, and the memoised oracle already asked that pair in `blast_world`.
+
 - Blast fixture (`_blast_cases` "null"): heads that share no file drain in the same order, and as the same single batch, as a Train with no blast read. Tried on three arrival orders.
 - Replay fixture (`_blast_replay_cases` "replay-null"): no PR shares a file, so the blast sequence equals the realized one ([#1, #2]) and the counts are equal (0 and 0).
 - The dependents term is the only one that can reorder heads which share no file. The fixture sets it equal.
@@ -56,6 +91,19 @@ Repair (item B), both through the tracked driver with a spec mutant that puts ea
 - Each reader's new check also asserts its unpatched read: the owner's own pattern gives `round_metrics` the heads `fix/g-b-p2`, `fix/other`, and `blast_replay` PR moves `[1, 2]` (the existing `replay-null` case).
 
 ## Figures
+
+This repair, at `5ec095c3fd`, origin/main `0670a3b6a6`, 2026-12-13T05:43Z:
+- `python3 tools/audit/seat/merge_train.py --self-test`: `merge_train self-test: 951 checks, 0 failed`. That is the 945 from before, plus six new `BLAST` checks (states, near carry, base, base batch, key, onto) and one in-tree mutant line (`blast-base`).
+- Mutant driver: 11 of 11 killed, NULL survived (table under Mutation proof).
+- `python3 -I tools/ci/selftest_scope.py select --base 8ba549d547`: `MODE: SCOPED -- 46 step(s) run`. I ran each selected step's `run:` script from `governance.yml` with `bash -eo pipefail`, and 41 passed. The other five (beatd, open-pr, pr-args, update-pr, prepr) are waiters on the job's `launch` step, so I ran their self-test commands directly: all five passed (`beatd`, `open_pr.sh`, `pr_args.sh`, `update_pr.sh` and `prepr.sh --self-test`, each exit 0). Against the merge base, the PR's own diff selects `MODE: FULL` (governance.yml changed), which is CI's.
+- `python3 tests/structure.py`: STRUCTURE RATCHET PASSED.
+- `python3 tests/closure.py no-copies` at the head: `COPY-CLAIMED: tests/debug_collect.py defines 'kept'`. This is inherited from the PR's base `884ac91c80`: main fixed it in `4bcd628c71`, and at origin/main the check prints `closure: no test file defines a symbol production also defines`. The PR does not touch either file, and CI's merge ref carries main's fix.
+- `python3 tests/closure.py select --diff 884ac91c80`: `MODE: SCOPED -- 3 script(s) run, 38 scoped out` (unchanged). `GATE_SCOPE=auto ./tests/run.sh` at `5ec095c3fd`: `MODE: SCOPED -- 3 script(s) run, 38 scoped out`, `6 TEST SCRIPT(S) PASSED; 37 SCOPED OUT AND NOT RUN`, rc 0.
+- At `8c2bbc25fa` the gate scope is `MODE: FULL -- every test script runs, nothing is scoped out`, because `tests/closure.py` is a gate file. That suite is CI's (fixer.md step 5), so it was not reproduced here. `python3 tests/structure.py` at `8c2bbc25fa`: STRUCTURE RATCHET PASSED.
+- `python3 tests/mutation_table.py --pin-killed --base origin/main`: `PIN KILLED: nothing to pin`.
+- Vacuous probe (`proto/vacuous-probe`, `--head HEAD`): `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0`.
+
+Before this repair:
 
 - `python3 tools/audit/seat/merge_train.py --self-test` at the repair head: 945 checks, 0 failed (944 before plus `BLAST replay subject`).
 - `python3 -I tools/audit/seat/round_metrics.py --self-test` at the repair head: `round_metrics self-test: ok (with mutants)`; `python3 tools/audit/seat/topic_grammar.py --self-test`: `ok`, with the new `MERGE_SUBJECT` case (six subjects: two match, four do not).
@@ -76,7 +124,13 @@ Repair (item B), both through the tracked driver with a spec mutant that puts ea
 
 ## Red checks
 
+- `tests / closures` (CI run 49064453578, at `8ba549d5`): `UNDER-SCOPED: tests/entities.py really reads 2 file(s) the committed closure does not list: tools/audit/seat/churn_guard.py, tools/audit/seat/churn_guard_selftest.py`. `closures-autofix` reported `skip-merge-failed`, so the repair did not happen. Repaired in this head by `./tests/derive_closures.sh --single tests/entities.py` (`./tests/derive_closures.sh --single tests/entities.py --out-dir D`, then `python3 tests/closure.py merge --in-dir D --partial --allow-failures`, which printed `updated 1 closure(s)`, `tests/entities.py 650 files`). The recording's one failed check was `every tracked file is either measured or deliberately classified [... churn_guard.py, churn_guard_selftest.py]`, which only this merge can satisfy, so the committed `rc` is the measured 1, as in `32e30f6f4d`. At `8c2bbc25fa`, `PYTHONPATH=tests/hastub python3 tests/entities.py` prints `ALL 3074 ENTITY CHECKS PASSED`, exit 0, and the classification check that failed during recording now passes. Cheaper detector: prepr's closures step, which predicts this red. It was skipped under `PREPR_SKIP_CLOSURES=1` (owner ruling), and a single re-derive of `tests/entities.py` took 38 minutes here (06:15 to 06:53Z). No new detector was built; that skip is the standing cost the ruling accepts.
+- `governance / env-matrix` (CI run 49064453578, at `8ba549d5`): the `pr` arm reported `MUTANTS: the entry point exited 1 on the corpus as it stands`, and the log truncates the first refusal. It does not reproduce from the tree. `node tools/policy/policy_lint_envmatrix.mjs <tree> <dir> <head>` exits 0 at `8ba549d5` and at `5ec095c3fd` alike, and the check is green on origin/main (`cf026a6036`). The finding: no cheaper detector exists for this red, because the local run of the same driver is that detector and it is green at both heads. CI at the new head is the authority.
 - `code-scanning alert 74 (py/redos)`: main's own, open on main (9352f485) and on every open pull request's merge ref. It flags `_SP_ONLY_SLOTS` at tests/features_surface.py:3213, introduced by #4222 (d1ba9b9e, 2026-12-10); this pull request does not touch that file. Its fix is group R11-HOTFIX-CODEQL-REDOS-74 (owner order 2026-12-12). Cheaper detector: CodeQL on the pull request that introduced the pattern (#4222); that cause is the hotfix group's to record, and nothing in this diff can detect or clear it.
+
+## Verdict finding
+
+Fixed in code, not by changing the page's sentence. A priority, front or hotfix entry that already conflicts with main used to land in the second batch, behind every lower tier. `Train.drain_batches` now walks only entries with `onto(main, head)` not None. An entry that conflicts with main keeps its place in the first batch, as it did before the blast rank, and the train repairs it there. The page now says so: "one conflicting with main itself is not walked and keeps its tier place in the first batch". Pinned by `BLAST base batch` and the in-tree and spec mutant `blast-base`.
 
 ## Forward-carry
 
@@ -91,5 +145,6 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
 
 

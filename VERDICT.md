@@ -1,40 +1,40 @@
-Fix review: blocked 8ba549d547e23cf2f9fb2f69db964e1b94dc1f05 mutation-vacuous: key-ready-term near-at-head near-not-merge hard-no-clean cands-no-record cands-no-mainclean deps-sign soft-drop onto-fail-clean
+Fix review: blocked 63d4de3282c864a1f18aaa03d788ab1997ceac92 introduced-red: governance / instrument-self-tests: loop_ledger.py --self-test crashes on round_metrics.SUBJECT, which item B deleted
 
-bus-nonce: 39514c41a5297ee49fc621b11c9448d5
-
-Round 1 (first review of #4261; no earlier verdict at any head).
+bus-nonce: c0c095f605706a760466c778d7f1396d
 
 ## Block
 
-The four mutants the body names (`blast-fence` x2, `blast-hard`, `blast-tip`) and the fix revert are killed. Eight further rules the body states as behaviour have no check that fails when they are removed. I ran the tracked driver at the head: `mutant_run.py --spec ev/mutants.json --cmd 'python3 tools/audit/seat/merge_train.py --self-test'` (output in `ev/mutant_run.txt`). It killed 1 of 10 spec mutants (`batches-revert`). These survived; every one is a line `tools/audit/seat/merge_train.py` adds:
+`merge_train.py classify 63d4de3282c864a1f18aaa03d788ab1997ceac92 --pr 4261` exits 1 (RED) with `INTRODUCED Show the loop ledger reading unread on an empty or partial ledger and each read on a recorded one` (`ev/classify.txt`). Under fix-review.md step 11, `classify --pr`'s INTRODUCED is the rule's `instrument-self-tests` block. The defect is in code, and it reproduces from the tree:
 
-- `key-ready-term`: the first element of `blast_key` (hard blast over "ready"/"near" PRs) replaced by `0`. The body says the key "counts hard blast over ready and near-ready PRs, then hard blast over all open PRs". No fixture has a hard-blasted PR whose state is not "ready", so that first element always equals `len(hard)`.
-- `near-at-head`: in `Train._near`, a newest `merge` verdict at the live head returns "open" instead of "near".
-- `near-not-merge`: in `Train._near`, the `v[0] != "merge"` test is dropped, so a `blocked` verdict reads as "near". The `_blast_cases` ls-remote stub answers no `verdict/*` ref, so `_near` always leaves through `not vtip`. Neither the parse_verdict path nor the `review_carry.classify` path the body names runs in any check.
-- `hard-no-clean`: `clean[b] and` is removed from the HARD predicate in `blast_sets`. The body defines HARD as PRs that "merge clean onto main but conflict on main+A". No fixture head conflicts with main.
-- `cands-no-record`: `not record_pr(...)` is removed from `blast_world`'s candidate filter. The body says "A record PR is never ranked"; no fixture has a record PR.
-- `cands-no-mainclean`: `oracle.onto(main, heads[n])[0] is not None` is removed from that filter. The body says a PR "that already conflicts with main" is never ranked.
-- `deps-sign`: the sign of the dependents term in `blast_key` is flipped. The body itself says the fixture sets dependents equal, so "roster dependents unblocked (more first)" is unpinned.
-- `soft-drop`: the soft term in `blast_key` is replaced by `0`. The body says the key orders by "then soft overlap". In the order fixture the hard counts already decide every pair.
-- `onto-fail-clean`: the `code not in (0, 1)` guard in `BlastOracle.onto` is dropped. The docstring says it "never reads a failure as clean". This one is probably near-equivalent, because git's error output seldom starts with a 40-hex line. It is listed because the driver reported it.
+- Item B (`f58f6025df`, already in the reviewed head `8ba549d5`) deletes `round_metrics.SUBJECT` and moves the pattern to `topic_grammar.MERGE_SUBJECT`. The body names two readers, `merge_train.blast_replay` and `round_metrics.merge_rows`. There is a third, which item B does not repoint: `tools/audit/seat/loop_ledger.py:340`, `m = round_metrics.SUBJECT.match(...)`, inside `gate_reds`'s `cause`. That is the instrument's own read path, not only its self-test.
+- At the head, `python3 -I tools/audit/seat/loop_ledger.py --self-test` exits 1 with `AttributeError: module 'round_metrics' has no attribute 'SUBJECT'` (`ev/loop_ledger-head.txt`). The CI job `governance / instrument-self-tests` (job 150991781519) fails on the same traceback (`ev/instrument-self-tests.loop-ledger.log`). At origin/main, `round_metrics.SUBJECT` exists (`a331d3f6`, line 109).
+- After the head, `grep -rn 'round_metrics\.SUBJECT'` returns only that line. The repair is to read `topic_grammar.MERGE_SUBJECT` there, which is the same pattern. A self-test check that fails on a reader's own copy would fit the agreement the item exists for, and so would an enumeration of the deleted symbol's readers in the body.
 
-To repair: add fixtures that kill each of these, or delete the rule. For example: a hard-blasted PR in each of the states ready, near and open; a `verdict/<n>` ref answered by the stub, both `merge` at the head and `blocked`; a head that conflicts with main; a record-PR head; unequal dependents; equal hard blast with unequal soft overlap.
+Everything else in the delta passes; see Evidence. A head that only repoints `loop_ledger.py` would be reviewed as its delta.
 
-## Findings
+## Notes
 
-- A priority, front or hotfix entry that already conflicts with main is first in `drain_order`. But `drain_batches` walks the order from main, so `blast_batch` leaves that entry out (`onto(main, head)` is None) and moves it into the second batch, behind every lower tier. This contradicts "Inside each of those tiers, never across them" on the instrument page. I found it by reading the code, not by a run. The train cannot land such an entry without a repair in either order, so the cost may be nil. The re-cut should either keep a left-out entry ahead of lower tiers or say on the instrument page that it does not. Carry: dismissed: returned to the fixer with this block; the re-cut of this PR settles it.
+- Note: figure: the body's `merge_train self-test: 951 checks, 0 failed` "945 ... plus six new BLAST checks ... and one in-tree mutant line" adds up to 952, and I measure `952 checks, 0 failed` at the head (`ev/selftest-head.txt`).
+- Note: root-cause-unanswered: `governance / instrument-self-tests` is not in `owed-reds`, so no `## Red checks` answer is owed. The body's Figures section says `selftest_scope.py select --base 8ba549d547` selected 46 steps and that each one passed. Against the base, `loop-ledger`'s step would read `round_metrics.py`, which item B changed. A run of `selftest_scope.py` against the merge base before handoff would have shown this red more cheaply than CI.
 
 ## Evidence
 
-- Head reviewed: `8ba549d547e23cf2f9fb2f69db964e1b94dc1f05` (`ev/HEAD.txt`), the PR's live head by REST `pulls/4261`, authored by `hpo-author[bot]`. Merge base `884ac91c80b41cb9b7d40d73830bf97e43f94684`. `fix-review.md` is unchanged between the merge base and origin/main.
-- Merge check: `git merge-tree --write-tree origin/main <head>` exits 0, so the head merges clean.
-- `python3 tools/audit/seat/merge_train.py --self-test` at the head: `945 checks, 0 failed`, 83.7 s (`ev/selftest-head.txt`). This matches the body's 945. Its four built-in mutants report red.
-- Vacuous probe (`proto/vacuous-probe`): `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0`. The probe reads only production files, and this diff changes none, so it did not cover the instrument code blocked above.
-- `round_metrics.py --self-test`: `ok (with mutants)`. `topic_grammar.py --self-test`: `ok`.
-- `agreement_py.py --restore`: `28 closure file(s), 28 covered ..., 0 missing`. `--run`: `AGREEMENT ok`. Both match the body's item A and item B figures at the head.
-- `tests/closure.py select --diff 884ac91c80`: `MODE: SCOPED -- 3 script(s) run, 38 scoped out`, which matches the body. `env_drift.py --claims-only origin/main`: `claims hygiene: origin/main ok`. Neither claim file is touched.
-- `VERSION`, the manifest version and the `RELEASE_NOTES.md` heading are untouched.
-- `blast-replay --since 2026-12-12T00:00:00Z --until 2026-12-12T20:18:03Z --watch 4154,4179,4224,4222`, re-run at the head against current origin: 18 main moves. Per PR, old then new: #4154 1/1 then 1/1, #4179 1/1 then 1/1, #4224 2/2 then 1/1, #4222 2/2 then 1/1. That is 6 and 6 under the old order, 4 and 4 under the blast order, which re-derives the body's figures exactly (`ev/blast-replay.txt`). I did not re-derive the calibration count (16 absorbs).
-- D12 matrix: the diff touches neither `custom_components/` nor `www/`, so no D12 axis is reached.
-- CI at the head: the last `merge_train.py classify` line is `WAIT 8ba549d547e23cf2f9fb2f69db964e1b94dc1f05 pending: gate red: none` (`ev/classify.txt`, `ev/classify-poll.log`). The check-runs listing shows `gate` and `governance / env-matrix` completed `failure`, and others still running (`ev/check-runs.txt`). The block above stands on code and tests alone, whatever CI concludes. Re-read owed reds at the next head.
-- The review packet's `head-ready` refusal came from a GraphQL read this session cannot make. I read live state over REST instead.
+- Round 2 of #4261: a delta review over the reviewed head `8ba549d547e23cf2f9fb2f69db964e1b94dc1f05` (fix-review.md step 12). Head reviewed: `63d4de3282c864a1f18aaa03d788ab1997ceac92` (`ev/HEAD.txt`). REST `pulls/4261` gives this as the live head, authored by `hpo-author[bot]`. `dev/governance/roles/` is unchanged between the merge base `a331d3f698` and origin/main.
+- The delta contains the fixer's `0915e33a29`, `5ec095c3fd` and `8c2bbc25fa`; the main merge `5a0a2ad5b3`; `f351a6f352`; and the head merge `63d4de3282`. For the merge `5a0a2ad5b3`, `git merge-tree --write-tree 8c2bbc25 a331d3f6` gives tree `e7319356d1`, which is the commit's own tree, so it is git's resolution with no hand edits. The ledger driver resolved `tests/closures.json`. The PR's own diff against `a331d3f6` touches nothing under `custom_components/` or `www/`, so the review does not widen, and no D12 axis is reached.
+- Merge check: `git merge-tree --write-tree origin/main <head>` exits 0 (`ev/merge-tree.txt`).
+- The previous verdict's block (mutation-vacuous) is resolved. I ran the tracked driver at the head: `mutant_run.py --spec ev/mutants.json --cmd 'python3 tools/audit/seat/merge_train.py --self-test'` (`ev/mutant_run.txt`). The spec is the previous verdict's 10 mutants plus three of mine: `carry-always-near` (`_near` ignores `review_carry.classify`), `carry-except-near` (`_near`'s exception path returns near) and `base-filter-drop` (the new `drain_batches` base filter removed). Result: `SURVIVED NULL` and 13 of 13 KILLED.
+- The previous verdict's finding is resolved in code. `Train.drain_batches` now walks only entries with `onto(main, head)` not None, so a base-conflicting priority entry stays first in batch 1. This is pinned by `BLAST base batch`, by the in-tree mutant `blast-base` and by my `base-filter-drop`. The instrument page says the same. The extra `onto(main, head)` call reads the memoised oracle. It is no new failure exposure, because `blast_batch` already called `onto` from main for every walked entry.
+- `python3 tools/audit/seat/merge_train.py --self-test` at the head: `merge_train self-test: 952 checks, 0 failed` (`ev/selftest-head.txt`).
+- `tests/closures.json`: the closure of `tests/entities.py` goes from 648 to 650 at `8c2bbc25`. It adds `tools/audit/seat/churn_guard.py` and `churn_guard_selftest.py` and removes nothing. At the head it is exactly main's set plus those two (652). The recording's `rc` is 1. The body says why: the classification check that failed while recording is the one only this merge can satisfy, and `32e30f6f4d` is the precedent. Because nothing was removed, a truncated read cannot under-scope this closure.
+- `tests/structure_budgets.json`: `class_excess_loc` goes from 16814 to 16811, with `recorded_at` set to `a331d3f6`. `python3 tests/structure.py` at the head reports `class_excess_loc = 16811` and `STRUCTURE RATCHET PASSED` (`ev/structure.txt`). The head has no production delta against `a331d3f6`, so 16811 is main's own measure, and the move is a downward re-record of it, not one this PR earned or gamed (step 14).
+- `python3 tests/closure.py select --diff a331d3f6` gives `MODE: FULL` (`ev/closure-select.txt`), because the PR changes `tests/closure.py`, a gate file. That suite belongs to CI. `env_drift.py --claims-only origin/main`: `claims hygiene: origin/main ok`. Neither claim file is touched. `VERSION`, the manifest version and the `RELEASE_NOTES.md` heading are untouched by the PR's own diff.
+- Vacuous probe (`proto/vacuous-probe`, base `a331d3f6`): `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0` (`ev/vacuous-probe.txt`).
+- Owed reds: the set is in `ev/owed-reds.txt`. The live check-runs are in `ev/check-runs.txt`, and the `classify --pr` polls are in `ev/classify-poll.log`.
+- The review packet's `head-ready` refusal came from a GraphQL read, which this session cannot make. I read live state over REST instead.
+- CI at the head: the last classify line is `RED 63d4de3282c864a1f18aaa03d788ab1997ceac92 pending: gate red: none introduced: 1`. The `gate` context reads failure while `tests / closures`, `tests / coverage` and `tests / arch-instrument` are still in progress (`ev/check-runs.txt`, read 08:47Z).
+
+RESULT mutants killed=13 survived=0 null=survived
+RESULT selftest merge_train checks=952 failed=0
+RESULT loop_ledger selftest rc=1 (AttributeError round_metrics.SUBJECT)
+RESULT merge-tree origin/main rc=0
+RESULT classify rc=1 RED introduced=1

@@ -1,1 +1,0 @@
-agreement_py restore: 28 closure file(s), 28 covered by the wave-script restore list, 0 missing

@@ -558,7 +558,7 @@
   ok   carry 2: job_log passes the flag first, reads without it only where gh does not know the flag, and returns None for a read that fails otherwise (one call, no retry)
   ok   carry 2 null: through the same reader, a gate red on a non-infra job is never re-run
   ok   V142 blocking null: a gate that does not qualify is not re-run and main stops red as today
-/root/wt/dev/audit/rounds/round6/D11/fix/codeowners_gap.py:931: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+/home/user/wt/dev/audit/rounds/round6/D11/fix/codeowners_gap.py:931: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
   ("find -exec", _run("find tools -name '*.sh' -exec {} \;")),
   ok   batch null control: two clean pull requests are proved once and both merge, the base's tree equal to P_i after each
   ok   the proof is pushed to batch/<tag>-1 and every DISPATCH workflow runs on that branch
@@ -963,6 +963,12 @@ roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11
   ok   BLAST queue_take: a spool drained between batches lands as the blast batches, after the batch still to run (null: no blast read is the one batch of arrival order)
   ok   BLAST null: heads sharing no file drain in the order and the one batch of no blast read
   ok   BLAST unread: a failed read is None and logged, arrival order inside each tier
+  ok   BLAST states: #1's first key term counts #2/#3 ready or near (`merge` at the live head), never open or `blocked` (0, 1, 2 over three verdict sets)
+  ok   BLAST near carry: a `merge` verdict at an older head is near only when review_carry.classify answers CARRY; REVIEW, a raise or no verdict ref is open
+  ok   BLAST base: a head conflicting with the base is no candidate and soft to #7, never hard; a record PR is no candidate; both keep (inf,)
+  ok   BLAST base batch: a priority entry conflicting with the base stays first in the first batch
+  ok   BLAST key: hard over ready/near, then hard, then soft, then more dependents first
+  ok   BLAST onto: a failing merge-tree exit raises, whatever it prints; exit 1 is the conflict
 roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
 roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
 roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
@@ -971,6 +977,11 @@ roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11
   ok   BLAST replay subject: blast_replay reads topic_grammar's merge-subject grammar, shared with round_metrics; a variant owner pattern matching no subject leaves no PR move (null: the replay cases)
   ok     mutant blast-fence (fence): the fence case goes red
   ok     mutant blast-fence (drop): the order case goes red
+  ok     mutant blast-base (walk_all): the base-batch case goes red
   ok     mutant blast-hard (put): the blast case goes red
   ok     mutant blast-tip (put): the batch case goes red
-merge_train self-test: 945 checks, 0 failed
+merge_train self-test: 952 checks, 0 failed
+
+real	1m30.533s
+user	0m48.624s
+sys	0m13.989s
