@@ -2,3 +2,4 @@
 1797138126 HB alive
 1797138181 CKPT absorb PR confirmed; running verify snapshot a637c2d0f914
 1797138731 HB alive
+1797139204 DONE verdict merge 49003f02 pushed to probe/rev-4269-fe3632e0 (pending-ci: gate)
