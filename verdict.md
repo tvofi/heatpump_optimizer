@@ -1,32 +1,33 @@
-Design review: revise 1f76cda741e3d59bba38a2662ea2762ce06556a3 product-tradeoff-regression
+Design review: approve 1c412a80cda9fcb9c40b640f0364766f6e7b8041
 
-Reviewed from a detached worktree at 1f76cda741; code read at base 448d4ad113.
+Round 2, delta review (`git diff 1f76cda741 1c412a80 -- design.md`) from a detached worktree at 1c412a80; code read at base 448d4ad113. No full re-review: no named reason.
 
-## Revise points
+## Prior revise point
 
-1. product-tradeoff-regression: design.md "Shape" / "Sibling sites" row optimizer.py:2216 / "Data flow" claim the all-off arm is unchanged ("off arm unchanged", "loop, no descent; unconverged -> None (as today)"). Two parts of the shape change it on a coil, and no finding names that change:
-   (a) Deleting the coil replan in `_co_optimize` (optimizer.py:4283-4288, coil half of :4293) applies to every arm: `arm_through` (optimizer.py:6027-6031) calls `_co_optimize` on `_OFF` too, so the off arm's loop seed becomes the entry pair (S0, D0) where today it can be the adopted coil and pin replan.
-   (b) The shared helper builds at `space_demand=np.where(pinned(S, D), p_max, S)`. The off arm's loop builds at `space_demand=space` today (optimizer.py:2216). On `_OFF`, S is `_lower_bound_start` (optimizer.py:5188-5189), so `pinned` (optimizer.py:4282) is true on every hot-water step where `space_headroom` (duty_legs.py:401-414) is at or under 1e-3, i.e. every step DHW takes at the ceiling. Each off-arm round's build therefore changes.
-   The off arm is the arm whose withdrawal BLOCKED.md finding (3) rules correct, and `_off_breaches_hot_water` (optimizer.py:2195) reads its shortfall. Fix wanted, either of:
-   - keep the off arm byte-identical: the coil-branch deletion and the `pinned` mask apply on descended arms only, the off arm keeps `space_demand=S` and today's `_co_optimize` pass, and an off-arm byte-identity row on a coil fixture is added (T3's off-arm figures and withdrawal unchanged, under both NPY settings); or
-   - name the off-arm change, say why it must move with the fix, and add its evidence: a T3 off-arm withdrawal row under both NPY settings, and off-arm coil goldens added to the claim plan, which today names only the descended arms.
+1. product-tradeoff-regression: resolved by the verdict's first fix. At the base `_published_walk` (optimizer.py:2210) routes `arm == _OFF and wood is not None` to the loop at :2212-2221 (`space_demand=space`, `space_of(..., None)`, None when unconverged) and calls `_avoid_priced_switches` only on the other branch (:2211). The note leaves `_co_optimize` (:4276-4318) and `arm_through` (:6025-6031) unedited, so the off arm's seed is unchanged (1a). It confines the `pinned` mask and the new loops to `_BOTH`/`_OPERAND`/`_UNPRICED` with a coil, so the off arm's build is unchanged (1b). The new off-arm byte-identity row (D12 matrix, "coil, off arm"), under both NPY settings, and the `pinned`-on-`_OFF` mutant pin it. The claim plan limits moved goldens to descended coil arms and treats an off-arm move as a defect.
 
-## Decisions routed
+## Prior fixer notes
 
-- decision: orchestrator: serial order against R11-COLD-RANK-BOUND-REMEASURE (not-started, hot file optimizer.py, seam `_off_breaches_hot_water`, the off-arm withdrawal bound). The note says "Serial position: first; no after edge" without naming it. Its bound reads the off arm's published walk, which this group's loop produces.
+- switch-comparator: addressed in the shape. Loop A runs first and sets `opt._dhw_requirement`, which `_avoid_priced_switches` reads as `kept_requirement` (:481). The candidate is built at `forecast(W_A)`. It has its own row and mutant.
+- combi-row-unreachable: addressed. The row is now combi byte-identity only, with thermal_model.py:320-325 cited.
+- spike-shape-remeasure: carried by the note to the fixer (Evidence, second bullet). The spike figures are labelled as reachability evidence only.
+
+## Decision routed in round 1, now ruled
+
+- Serial order: stated in the note's "Hot files, serial position, carries" ("orchestrator ruling 2026-12-13": R11-ZERO-POWER-BUILDS-T3 first, R11-COLD-RANK-BOUND-REMEASURE takes `after:` and re-measures at its merge-base). No `design/r11-cold-rank-bound-remeasure` ref exists on origin, so no design in flight claims the seam.
+
+## Owner constraints, checked in the note
+
+T3 and the features_model.py P1 checks are not weakened, and they are the failing tests. NPY dispatch pinning in CI is refused (Alternatives). Every evidence row runs under both NPY settings. Goldens are claimed in tests/golden/claimed_drift.txt and never re-recorded.
 
 ## Notes for the fixer (carried, not revise points)
 
-- The priced-switch candidate on a descended coil arm is still adopted by `_hot_water_better` against the incumbent's `kept_requirement` (optimizer.py:480-519), which is the entry build's requirement priced at zero power. The note's own `_co_optimize` argument says a mispriced incumbent is not a valid comparator. State why that comparison is sound here, or price the incumbent at W before comparing. Carry: R11-ZERO-POWER-BUILDS-T3 (item switch-comparator)
-- The D12 row "combi store | ... the loop runs if coil present" cannot be reached: `combi_tank_active` requires `not self.dhw_coil_active` (thermal_model.py:320-325). The row is the combi path's byte-identity only, and it pins nothing about the loop. Carry: R11-ZERO-POWER-BUILDS-T3 (item combi-row-unreachable)
-- The spike's figures are for a shape without the `pinned` mask, without the carried `ban` and without the switch candidate. The T3 and P1 figures and the non-convergence residual (0.0038-0.0166 K) must be re-measured on the shape as built, under both NPY settings, before they are cited. Carry: R11-ZERO-POWER-BUILDS-T3 (item spike-shape-remeasure)
+- The note says `_avoid_priced_switches` gains a `wood_temps` keyword and a fourth return slot, and that "both of its call sites are inside `_published_walk`". Those are the production call sites. Tests also call it directly and unpack or compare its return: tests/features.py:98794 and :99266, and tests/features_plan.py:6528. Two spies forward positional arguments only and would raise on a keyword: tests/features_plan.py:6502 (`lambda *a: ... real(*a)`) and `_cr_avoid_spy` (features_plan.py:6666). tests/features.py is not in the note's hot-file list. Either keep the existing 3-tuple and positional signature, for example with an inner function that returns the ban which the existing name wraps, or add tests/features.py to the hot files and update those rows without changing what they assert. Carry: R11-ZERO-POWER-BUILDS-T3 (item avoid-signature-test-sites)
+- In loop B, the candidate was adopted by `_hot_water_better` against loop A, but loop B's last round ships without being compared against loop A again. Either state why loop B, with the ban held, cannot rank worse than loop A's last round, or keep loop A's result when loop B's last round ranks worse (`_hot_water_better`, the same comparator). Add a row either way. Carry: R11-ZERO-POWER-BUILDS-T3 (item loopB-no-recompare)
+- tests/features_model.py:2149 records `_avoid_priced_switches` as a P1 producer (`_wf_rec(..., "_avoid_priced_switches")`). When the candidate is adopted, the shipped build becomes loop B's last round, so the P1 pairing (`_wf_pair`) has to name that build and not the candidate. Confirm that the P1 checks pair the shipped build on the priced-stops coil row. Carry: R11-ZERO-POWER-BUILDS-T3 (item p1-pair-loopB)
 
 ## Checked without a point
 
-- Owning seam: solver-coopt functions only, all in optimizer.py; the four `_dhw_coil_wood_forecast(` sites (optimizer.py:488, 2216, 4283, 5965) match the tree.
-- Evidence plan: T3 and P1 are red at the base with AVX512 off; the const-8 row is red at the base on any dispatch; the harness is BLOCKED.md's; the null control (AVX512 on) moves; the claim file named is tests/golden/claimed_drift.txt.
-- Sibling designs: R11-SEAM-solver-coopt, R11-DHW-CANDIDATE-STAGE, R11-D12-clamped-caps and R11-OUTSIDE-HONEST-STARTS-RUNS are done in the roster at ad0be4b9. r11-nightly-cold-rank is carries-open, and this group receives its carries.
-- Cost: six hot files, which fits size L.
+- The owning seam is unchanged and narrower. The only production edits are `_published_walk` and `_avoid_priced_switches` in optimizer.py.
+- Cost: the same six hot files, plus the carried tests/features.py question. Each descended coil arm now costs up to 2 x `_SELF_PRICED_ROUNDS` rounds, gated by the D9 medians, with a stop and no raise. This fits size L.
 - vacuous_probe.py was not run: there is no code (design-review.md).
-
-TOKENS input_tokens=51 output_tokens=14623 cache_creation_input_tokens=75924 cache_read_input_tokens=2446342 turns=27
