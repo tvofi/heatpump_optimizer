@@ -5541,14 +5541,18 @@ class Train:
         """`drain_order`'s entries as batches: the order walked onto the base
         (`blast_batch`) is one batch, and the entries conflicting with its
         accumulated tip are the next, logged `BLAST LEFT` with the paths, so
-        main moves once per batch no member of which breaks another. No blast
-        world read is the one batch of today."""
+        main moves once per batch no member of which breaks another. An entry
+        conflicting with the base itself stays in the first batch at its place.
+        No blast world read is the one batch of today."""
         order = self.drain_order(added)
         w = self.blast_last if len(order) > 1 else None
         if not w:
             return [order] if order else []
+        # an entry conflicting with the base itself conflicts with every tip:
+        # it is not walked, so it keeps its place in its tier, never moved behind a lower one
         _, _, left = blast_batch(w["onto"], w["main"], w["heads"],
-                                 [int(e["pr"]) for e in order if int(e["pr"]) in w["heads"]])
+                                 [int(e["pr"]) for e in order if int(e["pr"]) in w["heads"]
+                                  and w["onto"](w["main"], w["heads"][int(e["pr"])])[0] is not None])  # mut:blast-base
         for n, files in left.items():
             self.log(f"BLAST LEFT #{n}: conflicts with the batch tip in {', '.join(files[:4]) or '(unnamed)'}; next batch")
         return [b for b in ([e for e in order if int(e["pr"]) not in left],
@@ -8026,6 +8030,7 @@ def _blast_cases(m, real_blast_live=None) -> "dict[str, bool]":
             return subprocess.run(["git", *a], cwd=d, env=env, check=True, capture_output=True, text=True).stdout
 
         def write(path: str, text: str) -> None:
+            Path(d, path).parent.mkdir(parents=True, exist_ok=True)
             Path(d, path).write_text(text)
         x = [str(i) for i in range(1, 10)]
         for path, text in (("x.txt", "\n".join(x) + "\n"), ("y.txt", "y\n"), ("v.json", "0\n"),
@@ -8040,7 +8045,8 @@ def _blast_cases(m, real_blast_live=None) -> "dict[str, bool]":
             git("checkout", "-q", "-b", f"b{n}", main)
             for path, text in edits.items():
                 write(path, text)
-            git("commit", "-qam", f"pr {n}")
+            git("add", "-A")
+            git("commit", "-qm", f"pr {n}")
             git("checkout", "-q", "main")
             return git("rev-parse", f"b{n}").strip()
         line = lambda **kw: "\n".join(kw.get(f"l{i}", v) for i, v in enumerate(x, 1)) + "\n"  # noqa: E731
@@ -8048,23 +8054,31 @@ def _blast_cases(m, real_blast_live=None) -> "dict[str, bool]":
                  3: branch(3, {"x.txt": line(l8="C")}), 4: branch(4, {"y.txt": "d\n"}),
                  5: branch(5, {"v.json": "5\n"}), 6: branch(6, {"v.json": "6\n"}),
                  7: branch(7, {"z.txt": "7\n"}), 8: branch(8, {"w.txt": "8\n"})}
+        # main2 adds q.txt; #9 adds its own q.txt (so it conflicts with main2) and edits #7's z.txt;
+        # #10 changes only a programme record (`record_pr`)
+        more = {9: branch(9, {"q.txt": "9\n", "z.txt": "9\n"}), 10: branch(10, {"dev/programme/HANDOVER.md": "r\n"})}
+        main2 = branch(0, {"q.txt": "m\n"})
+        tree = git("rev-parse", f"{main}^{{tree}}").strip()
+        verdict = lambda kind, n: git("commit-tree", tree, "-m", f"Fix review: {kind} {heads[n]}").strip()  # noqa: E731
 
-        def world(open_prs):
+        def world(open_prs, base=None, verdicts=None):
+            every = {**heads, **more}
             def run(argv, cwd=ROOT, stdin=None):
                 if argv[:3] == ["gh", "pr", "list"]:
-                    return 0, json.dumps([{"number": n, "headRefOid": heads[n], "headRefName": f"b{n}"}
+                    return 0, json.dumps([{"number": n, "headRefOid": every[n], "headRefName": f"b{n}"}
                                           for n in open_prs])
                 if argv[:2] == ["git", "ls-remote"]:
-                    return 0, f"{main}\trefs/heads/main\n"
+                    return 0, f"{base or main}\trefs/heads/main\n" + "".join(
+                        f"{v}\trefs/heads/verdict/{n}\n" for n, v in (verdicts or {}).items())
                 if argv[:2] == ["git", "fetch"]:
                     return 0, ""
                 p = subprocess.run(argv, cwd=d, env=env, capture_output=True, text=True)
                 return p.returncode, p.stdout + p.stderr
             return run
 
-        def train(open_prs, blast=True, cp=()):
+        def train(open_prs, blast=True, cp=(), base=None, verdicts=None):
             box = []
-            t = m.Train("o/r", Path(d), None, "", (), 1, run=world(open_prs), log=box.append,
+            t = m.Train("o/r", Path(d), None, "", (), 1, run=world(open_prs, base, verdicts), log=box.append,
                         critical=lambda it: it["pr"] in cp, outside=lambda it: False, hotfix=lambda it: False,
                         blast=(lambda e: t.blast_world({int(q["pr"]) for q in e})) if blast else (lambda e: None))
             t.cp_read, t.box = ({"groups": []}, set()), box
@@ -8108,7 +8122,44 @@ def _blast_cases(m, real_blast_live=None) -> "dict[str, bool]":
             "null": lambda: all([[e["pr"] for e in b] for b in train(range(1, 9)).drain_batches(ents(*q))]
                                 == [[e["pr"] for e in b] for b in train(range(1, 9), blast=False).drain_batches(ents(*q))]
                                 == [list(q)] for q in ((8, 4, 7), (7, 8, 4), (4, 7, 2))),
+            # #1 hard-blasts #2 and #3: the key's first term counts those ready or near (a `merge`
+            # verdict at the live head), never one open or `blocked` at its head
+            "states": lambda: states(),
+            # a `merge` verdict at an older head is near only when review_carry.classify carries it
+            "carry": lambda: carry(),
+            # on main2: #9 conflicts with the base, so it is no candidate and soft to #7, never hard;
+            # the record #10 is no candidate; both keep the bare (inf,) key
+            "base": lambda: base_case(),
+            # a priority #9 that conflicts with the base stays first in the first batch
+            "base-batch": lambda: [[e["pr"] for e in b] for b in
+                                   train((7, 8, 9), base=main2).drain_batches(ents(7, 9, prio=(9,)))] == [[9, 7]],
         }
+
+        def states():
+            got = []
+            for ready, vs, want in (({1}, {}, ("open", "open", 0)),
+                                    ({1}, {2: verdict("merge", 2), 3: verdict("blocked", 3)}, ("near", "open", 1)),
+                                    ({1, 2}, {3: verdict("merge", 3)}, ("ready", "near", 2))):
+                w = train(range(1, 9), verdicts=vs).blast_world(ready)
+                got.append((w["prs"][2]["state"], w["prs"][3]["state"], w["keys"][1][0]) == want
+                           and w["keys"][1][1] == 2)
+            return all(got)
+
+        def carry():
+            import churn_guard
+            t, vt = train(range(1, 9)), verdict("merge", 4)
+            rc = lambda out: type("RC", (), {"classify": staticmethod(out)})  # noqa: E731
+            def boom(*a):
+                raise RuntimeError("undecidable")
+            return (t._near(2, heads[2], vt, main, churn_guard, rc(lambda *a: ("CARRY", "", 0, []))) == "near"
+                    and t._near(2, heads[2], vt, main, churn_guard, rc(lambda *a: ("REVIEW", "", 1, []))) == "open"
+                    and t._near(2, heads[2], vt, main, churn_guard, rc(boom)) == "open"
+                    and t._near(2, heads[2], None, main, churn_guard, rc(boom)) == "open")
+
+        def base_case():
+            w = train((7, 8, 9, 10), base=main2).blast_world({7, 9, 10})
+            return (w["inter"][7] == {"hard": [], "soft": [9]} and set(w["inter"]) == {7}
+                    and w["keys"][9] == w["keys"][10] == (float("inf"),) and w["keys"][7] == (0, 0, 1, 0))
         for name, case in cases.items():
             try:
                 res[name] = bool(case())
@@ -8118,6 +8169,21 @@ def _blast_cases(m, real_blast_live=None) -> "dict[str, bool]":
             t = train((1, 2))
             t.run = lambda argv, cwd=ROOT, stdin=None: (1, "gh: network down")
             res["unread"] = (real_blast_live(t, ents(1, 2)) is None and any("BLAST unread" in s for s in t.box))
+    # the key's terms, in order: hard over ready/near, hard over all, soft, dependents (more first)
+    st = {1: "open", 2: "open", 3: "ready", 4: "near"}
+    prs = {**{n: {"state": s} for n, s in st.items()}, **{n: {} for n in range(10, 15)}, 15: {"dependents": 2}}
+    inter = {10: {"hard": [1, 2], "soft": []}, 11: {"hard": [3], "soft": []}, 12: {"hard": [4], "soft": []},
+             13: {"hard": [1], "soft": [2, 3]}, 14: {"hard": [1], "soft": [2]}, 15: {"hard": [1], "soft": [2]}}
+    k = {n: m.blast_key(n, prs, inter) for n in inter}
+    res["key"] = k[10] < k[11] == k[12] and k[14] < k[13] and k[15] < k[14]
+    # a failed merge-tree is never read as a merge or a conflict, whatever it prints
+    def rc(code):
+        return lambda argv, cwd=ROOT, stdin=None: (code, "a" * 40 + "\nx.txt\n")
+    try:
+        m.BlastOracle(rc(128)).onto("t", "h")
+        res["onto-fail"] = False
+    except RuntimeError:
+        res["onto-fail"] = m.BlastOracle(rc(1)).onto("t", "h") == (None, ["x.txt"])
     return res
 
 
@@ -8208,6 +8274,17 @@ def _blast_self_test(check, real_blast_live) -> None:
     check("BLAST null: heads sharing no file drain in the order and the one batch of no blast read",
           got.get("null", False))
     check("BLAST unread: a failed read is None and logged, arrival order inside each tier", got.get("unread", False))
+    check("BLAST states: #1's first key term counts #2/#3 ready or near (`merge` at the live head), never open "
+          "or `blocked` (0, 1, 2 over three verdict sets)", got.get("states", False))
+    check("BLAST near carry: a `merge` verdict at an older head is near only when review_carry.classify "
+          "answers CARRY; REVIEW, a raise or no verdict ref is open", got.get("carry", False))
+    check("BLAST base: a head conflicting with the base is no candidate and soft to #7, never hard; a record "
+          "PR is no candidate; both keep (inf,)", got.get("base", False))
+    check("BLAST base batch: a priority entry conflicting with the base stays first in the first batch",
+          got.get("base-batch", False))
+    check("BLAST key: hard over ready/near, then hard, then soft, then more dependents first", got.get("key", False))
+    check("BLAST onto: a failing merge-tree exit raises, whatever it prints; exit 1 is the conflict",
+          got.get("onto-fail", False))
     rep = _blast_replay_cases()
     check("BLAST replay: #1 re-merges the watched #3 once, its verdict lost, in either order; the blast order "
           "lands #2 first", rep.get("replay", False))
@@ -8229,7 +8306,9 @@ def _blast_self_test(check, real_blast_live) -> None:
         def put(body, i):
             body[i] = body[i][:len(body[i]) - len(body[i].lstrip())] + repl
         return put
-    mutants = (("blast-fence", fence, "fence"), ("blast-fence", drop, "order"),
+    def walk_all(body, i):  # an entry conflicting with the base is walked, so left behind lower tiers
+        body[i] = body[i].replace(' and w["onto"](w["main"], w["heads"][int(e["pr"])])[0] is not None]', "]")
+    mutants = (("blast-fence", fence, "fence"), ("blast-fence", drop, "order"), ("blast-base", walk_all, "base-batch"),
                ("blast-hard", line("if tip and clean[b] and False:"), "blast"),
                ("blast-tip", line("if new is None and False:"), "batch"))
     for name, edit, owed in mutants:
