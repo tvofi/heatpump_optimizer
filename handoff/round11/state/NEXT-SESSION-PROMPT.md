@@ -15,6 +15,7 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-OUTSIDE-COP-SOURCE-P2 (stage in-progress, branch `fix/r11-outside-cop-source-p2`): `git fetch origin fix/r11-outside-cop-source-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-tank-ambient-entity (stage in-progress, branch `fix/r11-d12-tank-ambient-entity`): `git fetch origin fix/r11-d12-tank-ambient-entity && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D12-clamped-floor (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-NIGHTLY-COLD-RANK (stage carries-open, branch `fix/r11-nightly-slow-lane`): `git fetch origin fix/r11-nightly-slow-lane && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-TRAIN-THROUGHPUT-P2 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-D0-SOLVER-BASINS-P2 (stage in-progress, branch `fix/r11-d0-solver-basins-p2-optc-r2`): `git fetch origin fix/r11-d0-solver-basins-p2-optc-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
