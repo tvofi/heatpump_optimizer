@@ -466,7 +466,7 @@ def _avoid_priced_switches(
     Where the block sits is combinatorial, so it is taken by candidate and
     score, as ``_co_optimize`` takes its own: hot water is banned from the
     steps whose heating would make the switch, and the plan is adopted only
-    if it scores lower on the same objective, keeps off every banned step a
+    if it ranks lower (``_hot_water_better``), keeps off every banned step a
     manual pin does not force on, and holds its own requirement wherever the
     incumbent holds its. A refused candidate leaves the incumbent's
     requirement and availability in place. Not on a combi store, whose
@@ -515,9 +515,10 @@ def _avoid_priced_switches(
             not np.any(plan.schedule[ban & ~forced_on] > 0)
             and first_short(plan.schedule, requirement, unheld)[1] is None
         ):
-            base = float(objective(space, dhw, None, kept_avail))
+            kept = float(objective(space, dhw, None, kept_avail)), space, dhw, kept_requirement
             candidate_space, candidate_status, score = solve_space(plan.schedule, space)
-            if score < base - 1e-9:
+            if _hot_water_better(opt, h, plan.draw_rates, kept,
+                                 (score, candidate_space, plan.schedule, requirement)):
                 opt._dhw_requirement = requirement
                 return candidate_space, plan.schedule, candidate_status
     except Exception as err:  # noqa: BLE001 - a candidate is optional: the incumbent stands
@@ -2156,6 +2157,20 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
         shipped = _better_objective(shipped, through(arm, first))
     _arm_state(opt, shipped.kept)
     return shipped
+
+
+def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incumbent: tuple[Any, ...], candidate: tuple[Any, ...]) -> bool:
+    """Whether ``candidate`` ranks below ``incumbent``, each ``(score, space, hot water, requirement)``, on
+    ``_better_objective``'s sum: the score plus the priced shortfall of its realized plan's tank walk."""
+    def total(score: float, space: Any, dhw: Any, requirement: Any) -> float:
+        p = opt.model.params
+        space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, p.min_electrical_power, p.max_electrical_power)
+        tank = opt.model.simulate_trajectory_with_dhw(
+            initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, dt_hours=h.dt,
+            weather=WeatherSeries.from_horizon(h), step_hours=h.step_hours, dhw_draw_rates=draw_rates,
+            valve_targets=h.valve_targets)[4]
+        return score + hot_water_breach_cost(requirement, tank, h.prices) * opt.config.price_weight
+    return total(*candidate) < total(*incumbent) - 1e-9
 
 
 def _better_objective(left: Any, right: Any) -> Any:
@@ -4199,13 +4214,11 @@ class HeatPumpOptimizer:
         into dearer ones. Now that the space profile is known, that contention
         can be priced and the tank re-planned around it.
 
-        The second plan is adopted **only if it scores better on the same
-        objective**, so this pass can never make the plan worse — which is what
-        makes a single extra iteration safe rather than something that needs to
-        run to convergence. The wood-tank coil (#400) re-plans here against
-        the solved space heating's wood trajectory; no compressor pin required.
-        A combi store re-plans against the solved space side's net flux into
-        it (``combi_space_net_kw``, R10-COMBI-TANK), the flux exchange.
+        The second plan is adopted **only if it ranks better** (``_hot_water_better``), so this pass
+        can never make the plan worse, which makes a single extra iteration safe rather than something
+        to run to convergence. The wood-tank coil (#400) re-plans here against the solved space heating's
+        wood trajectory; no compressor pin required. A combi store re-plans against the solved space
+        side's net flux into it (``combi_space_net_kw``, R10-COMBI-TANK), the flux exchange.
         """
         try:
             headroom = duty_legs.space_headroom(
@@ -4228,6 +4241,7 @@ class HeatPumpOptimizer:
             if not bool(np.any(pinned)) and not coil_replan:
                 return space_power, dhw_power, status
 
+            kept_avail, kept_requirement = self._space_avail, self._dhw_requirement
             replanned_plan, self._dhw_requirement = _dhw_build(
                 planner, h, p_max,
                 space_demand=np.where(pinned, p_max, space_power),
@@ -4237,13 +4251,11 @@ class HeatPumpOptimizer:
             if np.allclose(replanned, dhw_power, atol=1e-4):
                 return space_power, dhw_power, status
 
-            kept_avail = self._space_avail
-            candidate_space, candidate_status, score = solve_space(
-                replanned, space_power
-            )
-            if score < best_score - 1e-9:
+            candidate_space, candidate_status, score = solve_space(replanned, space_power)
+            if _hot_water_better(self, h, draw_rates, (best_score, space_power, dhw_power, kept_requirement),
+                                 (score, candidate_space, replanned, self._dhw_requirement)):
                 return candidate_space, replanned, candidate_status
-            self._space_avail = kept_avail
+            self._space_avail, self._dhw_requirement = kept_avail, kept_requirement
         except Exception as err:  # pragma: no cover - defensive
             _LOGGER.debug("DHW/space co-optimization pass skipped: %s", err)
             # The plan returned is the pre-exchange one, so no exchange round's
@@ -4823,15 +4835,12 @@ class HeatPumpOptimizer:
         # to: lower the curve to the comfort floor between charging and the
         # price peak and the tank holds its heat for when it is worth most.
         #
-        # The schedule is a derived candidate, not a rule: it is guessed from
-        # the structure of the solved plan, re-solved in full, and adopted
-        # only if it beats the fixed target on the same objective -- exactly
-        # `_co_optimize`'s discipline, and what makes a heuristic safe here.
-        # At flat prices no candidate is even proposed, which is the null
-        # control. Gated on smart_write (no other mode can actuate it), on
-        # the tank being a real store, and away from manual pins -- the
-        # pin-safety loop above has already finished, and a hand-pinned day
-        # is not the day to get clever with the valve.
+        # The schedule is a derived candidate, not a rule: guessed from the solved plan's structure,
+        # re-solved in full, and adopted only if it ranks below the fixed target (``_better_objective``),
+        # which makes a heuristic safe here. At flat prices no candidate is proposed: the null control.
+        # Gated on smart_write (no other mode can actuate it), on the tank being a real store, and away
+        # from manual pins: the pin-safety loop above has finished, and a hand-pinned day is not the day
+        # to get clever with the valve.
         if (
             self.model.params.mixing_valve_mode == mixing_valve.MODE_SMART_WRITE
             and self.model.params.buffer_is_store
@@ -4843,16 +4852,12 @@ class HeatPumpOptimizer:
                 np.asarray(result.power_schedule), prices, temp_min_bounds
             )
             if schedule is not None:
-                fixed_objective = result.objective_value
                 valve_targets = schedule
                 candidate = _solve()
                 if _better_objective(result, candidate) is candidate:
+                    _LOGGER.debug("Valve hold schedule adopted: objective %.3f -> %.3f",
+                                  result.objective_value, candidate.objective_value)
                     result = candidate
-                    _LOGGER.debug(
-                        "Valve hold schedule adopted: objective %.3f -> %.3f",
-                        fixed_objective,
-                        candidate.objective_value,
-                    )
                 else:
                     valve_targets = None
 

@@ -3746,15 +3746,20 @@ def _svd_opt(n=4, **params):
 
 
 def _svd_coopt(space0, dhw0, score):
-    """(re-plan asked for, re-plan adopted) from _co_optimize on a 4-step plan, 5 kW ceiling, best score 10."""
+    """(re-plan asked for, re-plan adopted) from _co_optimize on a 4-step plan, 5 kW ceiling, best score 10; each
+    side's tank walk breaches nothing, so ``_hot_water_better`` ranks the scores alone."""
     import heatpump_optimizer.optimizer as om
     built, new = [], np.array([0.0, 1.0, 0.0, 0.0])
     planner = SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: None)
+    h = SimpleNamespace(initial_state=None, step_hours=None, dt=1.0, valve_targets=None, prices=None)
     with mock.patch.object(om.duty_legs, "space_headroom", lambda *a: np.full(4, 5.0)), \
             mock.patch.object(om, "_dhw_build", lambda *a, **k: (
-                built.append(1) or SimpleNamespace(schedule=new), None)):
+                built.append(1) or SimpleNamespace(schedule=new), None)), \
+            mock.patch.object(om.WeatherSeries, "from_horizon", lambda h: None), \
+            mock.patch.object(ThermalModel, "simulate_trajectory_with_dhw", lambda self, **k: (None,) * 8), \
+            mock.patch.object(om, "hot_water_breach_cost", lambda *a: 0.0):
         out = _svd_opt(dhw_enabled=True)._co_optimize(
-            None, space_power=np.array([space0, 1.0, 1.0, 1.0]), dhw_power=np.array([dhw0, 0.0, 0.0, 0.0]),
+            h, space_power=np.array([space0, 1.0, 1.0, 1.0]), dhw_power=np.array([dhw0, 0.0, 0.0, 0.0]),
             status="ok", best_score=10.0, solve_space=lambda r, s: (s, "cand", score), p_max=5.0,
             planner=planner)
     return bool(built), bool(np.array_equal(out[1], new))
