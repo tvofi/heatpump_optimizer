@@ -17906,7 +17906,7 @@
     "commit": "9761df93bf4bff5b0a038d251c831424216e480d",
     "last_step": null,
     "pr": 4252,
-    "next_step": "fixer (opus, cloud): size M, decision 0014 takes no design without a fixer-raised departure (orchestrator 2026-12-12T10:54Z); fixer published dispatch/fixer-r11-d12-twozone-no-lower-learner 2026-12-12; brief carries the D12 combination matrix and its null control",
+    "next_step": "none: #4252 merged at 9761df93bf4bff5b0a038d251c831424216e480d",
     "note": "cut 2026-12-10 by standing-dispatch on the orchestrator's CARRY-ONLY-OPEN order: R11-D12-no-indoor-lower-floor (#4216 merged) carry 0 needs a designer and no live group owns this seam; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D3-PINS-ok-value): design-first lead on the two-zone lower-floor seam; coordinator.py and features_inputs.py shared with merged R11-D12-no-indoor-lower-floor only"
    },
    "carry": [
@@ -18580,7 +18580,8 @@
     "branch": null,
     "note": "outside #4244 follow-up comment 7650663069, triaged at handoff-body/outside-4244b-triage; overlap admitted (R11-DOCS-SCREENSHOTS, R11-CI-NIGHTLY-HA-TYPED, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-SEAM-MODE-LABEL-SPLICE, R11-OUTSIDE-WOOD-MASONRY-HEATER): outside #4244 follow-up comment (joonas141): a new seam no live group owns, triage cfaf9754",
     "pr": 4256,
-    "commit": "cf026a6036ad478fb278d07a6069dfb5e679d285"
+    "commit": "cf026a6036ad478fb278d07a6069dfb5e679d285",
+    "next_step": "none: #4256 merged at cf026a6036ad478fb278d07a6069dfb5e679d285"
    }
   },
   {
