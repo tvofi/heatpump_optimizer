@@ -13927,6 +13927,22 @@ check("without an indoor reading the corner now label is absent",
     const mapAlarm = copRowIn({ scale: 0.8, alarm: true, watched_buckets: 3, basis: "map" });
     check("COP-SOURCE-CARD: under a map an alarm stays an alarm and names the map",
       /Below its own history/.test(mapAlarm) && mapAlarm.includes(S.en["health.cop_map_learns"]), mapAlarm);
+    // DHW axis: the COP reading is one learner over both duties, so an install
+    // with no tank reads the same COP row as one with a tank, map on or off.
+    const noTank = (cop) => {
+      const st = modelStates({ cop, tank_cooling: null });
+      delete st[DEFAULT_DHW];
+      st[DEFAULT_SPACE].attributes.setup_topology.dhw = false;
+      return unq(rowOf(modelOf(st), "cop"));
+    };
+    const dhwRows = [{ cop_refusal: "cop_learning_off", watched_buckets: 0 }, { watched_buckets: 2 }].map((over) => {
+      const cop = { scale: 1.1, alarm: false, basis: "map", ...over };
+      return [noTank(cop), copRowIn(cop)];
+    });
+    check("COP-SOURCE-CARD: DHW none and a tank read the same map COP row, learning off and on",
+      dhwRows.every(([a, b]) => a === b && a.includes("Your map") === b.includes("Your map") && a.length > 0)
+      && dhwRows[0][0].includes(S.en["health.cop_map_fixed"]) && dhwRows[1][0].includes(S.en["health.cop_map_learns"]),
+      JSON.stringify(dhwRows));
     // An alarm latched before learning was turned off is still an alarm, never the map's quiet reading.
     const offAlarm = copRowIn({ scale: 0.8, alarm: true, watched_buckets: 3, basis: "map", cop_refusal: "cop_learning_off" });
     check("COP-SOURCE-CARD: under a map with learning off a standing alarm still reads as the alarm",
