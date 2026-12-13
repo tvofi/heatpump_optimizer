@@ -118,6 +118,16 @@ def git_cases(m, tests: Path, r: dict) -> None:
             [(5, "production", "G-B", T0 + 2 * H), (7, "machinery", "G-PR", T0 + 2 * H)]
         r["merges: a cached class is not re-derived"] = \
             m.merge_rows(repo, T0, [{"sha": rows[0]["sha"], "class": "record"}], groups, {})[0]["class"] == "record"
+        import re
+        tg = sys.modules["topic_grammar"]  # merge_rows reads the subject grammar from its one owner at call time
+        own, tg.MERGE_SUBJECT = tg.MERGE_SUBJECT, re.compile(r"^Merge pull request #(\d+) from (\S+)")
+        try:
+            moved = [x["tokens"] for x in m.merge_rows(repo, T0, [], groups, {})]
+        finally:
+            tg.MERGE_SUBJECT = own
+        r["merges: the subject grammar is topic_grammar's, shared with merge_train: a variant owner pattern moves "
+          "the rows' branch, the owner's own reads the head (null control)"] = \
+            moved == ["o/fix/g-b-p2", "o/fix/other"] and [x["tokens"] for x in rows] == ["fix/g-b-p2", "fix/other"]
         w = m.round_window(repo, 2, T0 + 9 * H)
         r["window: an open round runs from its opening tag to now"] = w == (float(T0 + 2 * H), float(T0 + 9 * H), "open")
         r["window: a closed round runs from its opening tag to its own"] = \
@@ -477,4 +487,5 @@ def run(path: Path, mutants: bool, tests: Path) -> int:
 
 if __name__ == "__main__":  # a mutant copy runs its cases only: argv is the tests dir and tools/audit
     sys.path.insert(0, sys.argv[2])
+    sys.path.append(str(Path(sys.argv[2]) / "seat"))  # topic_grammar, merge_rows' subject grammar; after the copy's own dir
     sys.exit(run(Path(__file__).with_name("round_metrics.py"), False, Path(sys.argv[1])))

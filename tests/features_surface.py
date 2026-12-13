@@ -3210,7 +3210,13 @@ R.check(
                                     "        h(translation_key='k', translation_placeholders={'w': why})\n"}, _SP_DOCS)
     == ["x.py:6 k:{w}"],
 )
-_SP_ONLY_SLOTS = _sp_re.compile(r"^[\s\W]*(\{\w+\}[\s\W]*)+$")
+_SP_SLOT = _sp_re.compile(r"\{\w+\}")
+
+
+def _sp_only_slots(text):
+    """At least one {name} placeholder, and no word character outside them: one sub and one
+    search, no nested quantifier for catalogue text to backtrack through (CodeQL #74)."""
+    return bool(_SP_SLOT.search(text)) and not _sp_re.search(r"\w", _SP_SLOT.sub("", text))
 
 
 def _sp_bare_templates(docs):
@@ -3218,7 +3224,7 @@ def _sp_bare_templates(docs):
     language marks: English prose spliced whole into them reads in the wrong language."""
     marked = {k for k, _ in _sp_marked(docs)}
     return sorted(f"{n}:{k}" for k, texts in _sp_templates(docs).items() if k not in marked
-                  for n, t in texts.items() if n not in ("strings.json", "en.json") and _SP_ONLY_SLOTS.match(t))
+                  for n, t in texts.items() if n not in ("strings.json", "en.json") and _sp_only_slots(t))
 
 
 R.check(
@@ -3232,6 +3238,31 @@ R.check(
     "null control: the bare-template rule refuses a restored {violations} template",
     "de.json:comfort_band_min_above_target" in _sp_bare_templates(_sp_bare),
     f"{_sp_bare_templates(_sp_bare)}",
+)
+# CodeQL #74 (py/redos): the rule reads catalogue text; its cost stays linear in it.
+import time as _sp_time  # noqa: E402
+
+_sp_slow = {}
+for _sp_tail in ("", "x"):
+    _sp_redos = _fl_json.loads(_fl_json.dumps(_SP_DOCS))
+    _sp_redos["de.json"]["exceptions"].setdefault("comfort_band_min_above_target", {})["message"] = (
+        "{{0}}" * 5000 + _sp_tail)
+    _sp_t0 = _sp_time.monotonic()
+    _sp_hit = "de.json:comfort_band_min_above_target" in _sp_bare_templates(_sp_redos)
+    _sp_slow[_sp_tail or "bare"] = (_sp_hit, round(_sp_time.monotonic() - _sp_t0, 3))
+_SP_ONLY_SLOTS_CASES = {"{a}": True, " {{a}}: {b_1}.": True, "": False, " — :": False, "{}": False,
+                        "{a} b": False, "{a{b}}": False, "x{a}": False}
+R.check(
+    "the bare-template predicate needs a {name} placeholder and no word character outside "
+    "every one: blank, punctuation-only, empty-brace, prose-beside and nested-name texts are not bare",
+    {t: _sp_only_slots(t) for t in _SP_ONLY_SLOTS_CASES} == _SP_ONLY_SLOTS_CASES,
+    f"{ {t: _sp_only_slots(t) for t in _SP_ONLY_SLOTS_CASES} }",
+)
+R.check(
+    "the bare-template rule answers 5000 nested placeholders, and the same ending in a word "
+    "character, within 0.2 s each, flagging only the first (CodeQL #74)",
+    _sp_slow["bare"][0] and not _sp_slow["x"][0] and max(t for _, t in _sp_slow.values()) < 0.2,
+    f"{_sp_slow}",
 )
 # Every shipped translation is a seam of the rule, not a literal pair: each one,
 # its comfort_band_contradiction description made bare, is refused by name.

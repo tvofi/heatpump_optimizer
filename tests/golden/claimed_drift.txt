@@ -62,12 +62,12 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.4.4
+# claims-for: 10.4.5
 #
-# v10.4.4: slab estimate kept across restart, localized pump-mode repairs. The stamp empties the list; the
+# v10.4.5: find a setting, restart hand-back grace, DHW running signal, two-zone, clamped and peak-guard fixes. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-config_flow # R11-D12-peak-guard-lever: the grid_connection page offers the peak guard's two rows (peak_guard_enabled, peak_guard_margin_kw) only where the guard has a lever (hot water or a heat-curve output, power_guard.has_lever); the fixture's install has neither, so both leaves leave the grid_connection renders and the find page's options (find_setting's grid_connection/peak_guard_enabled and grid_connection/peak_guard_margin_kw), "present on one side only", REMOVED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture enables the guard, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
+start_below_band  # #4183 P2 (R11-NIGHTLY-COLD-RANK): the DHW solve runs the all-off plan as an undescended arm of _lowest_arm, ranked last against the descended plan, in place of main's fifth start, which the descent refined. Direction, origin/main dc0facbae7 vs head in one environment (env_drift.py --all): compressor_starts 5 -> 4, deferred_energy_cost -13.581852 -> -13.579716.
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
