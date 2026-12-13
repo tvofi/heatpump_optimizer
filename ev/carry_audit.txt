@@ -1,0 +1,18 @@
+NOTE body item fe229690: dismissed:closed by this diff
+NOTE body item d8763f9c: dismissed:the fee solve's basin is the solver's local-descent class, which the round's solver seam owns, and no check edit is owed
+NOTE body item 4ce7dd02: dismissed:R11-SEAM-solver-coopt's recorded scope, unmoved by this diff
+NOTE body item 619827e7: dismissed:closed by this diff
+NOTE body item e36e58d5: dismissed:`_lowest_arm` ships the lowest arm on every branched cycle the scan reads
+NOTE body item 54637350: R11-D0-GUESS-ENERGY-SEED: R11-D0-GUESS-ENERGY-SEED resolved on origin/handoff/audit-r11-roster
+NOTE body item 6a04e8c8: dismissed:the next owner-budget re-derivation reads the cut, which `COST_CUTS` already routes
+NOTE body item ac1c9e34: dismissed:`pr-contract` reads the pull request's author, not a commit's
+NOTE body item 617885f0: dismissed:the brief's command line, not a tree defect
+NOTE body item c4aec288: dismissed:the author of a merge commit reaches no check; `pr-contract` reads the pull request's author
+NOTE body item 61216e50: dismissed:`ci-autofix.md`'s `mutation-autofix` pins killed sites after the push
+NOTE body item 6b92a0e5: dismissed:the brief's command line, not a tree defect
+NOTE body item 098fe74e: dismissed:`tests / mutation` above already routes the 6 sites to mutation-autofix
+NOTE body item ecac4c8e: dismissed:the control is the intended route, and its cost is one full run
+NOTE body item 51fa200d: dismissed:the hand mutants are under `## Mutation proof
+NOTE body item 30314ada: dismissed:`ci-autofix.md`'s `mutation-autofix` pins the killed sites after the push
+NOTE review 0 item e1366326: dismissed:inert main line that stamp.py deletes at the next stamp; no gate reads it
+CARRY-AUDIT: 17 finding item(s): 17 routed, 0 unrouted, 0 bad destination(s)
