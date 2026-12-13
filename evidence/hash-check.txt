@@ -1,0 +1,15 @@
+tests/requirements-ci.txt idna==3.21 pinned=2 pypi=2 not-on-pypi=0
+tests/requirements-typing.txt acme==5.11.0 pinned=2 pypi=2 not-on-pypi=0
+tests/requirements-typing.txt boto3==1.44.22 pinned=2 pypi=2 not-on-pypi=0
+tests/requirements-typing.txt botocore==1.44.22 pinned=2 pypi=2 not-on-pypi=0
+tests/requirements-typing.txt cryptography==51.0.1 pinned=62 pypi=62 not-on-pypi=0
+tests/requirements-typing.txt habluetooth==7.3.0 pinned=60 pypi=60 not-on-pypi=0
+tests/requirements-typing.txt httpcore2==2.18.1 pinned=2 pypi=2 not-on-pypi=0
+tests/requirements-typing.txt httpx2==2.18.1 pinned=2 pypi=2 not-on-pypi=0
+tests/requirements-typing.txt idna==3.21 pinned=2 pypi=2 not-on-pypi=0
+tests/requirements-typing.txt numpy-typing-compat==20261209.2.6 pinned=2 pypi=2 not-on-pypi=0
+tests/requirements-typing.txt python-slugify==9.2.1 pinned=2 pypi=2 not-on-pypi=0
+tests/requirements-typing.txt regex==2026.12.8 pinned=114 pypi=114 not-on-pypi=0
+tests/requirements-typing.txt sqlalchemy==2.1.10 pinned=72 pypi=72 not-on-pypi=0
+tests/requirements-typing.txt uv==0.13.13 pinned=19 pypi=19 not-on-pypi=0
+tests/requirements-typing.txt zeroconf==0.154.1 pinned=71 pypi=71 not-on-pypi=0
