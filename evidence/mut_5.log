@@ -175,8 +175,8 @@ Persisted price shape hold a bin outside what the learner writes; clipped to [0.
   ok   R11-SEAM-cycle-reporting-p2 205660ee two-tank keys in the thermal view
   ok   R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
   ok   R11-SEAM-cycle-reporting-p2 3304e65b zero-step result publishes empty plans
-  ok   R11-SEAM-cycle-reporting-p2 79db73ec 0.1 kW nameplate is not capped
-  ok   R11-SEAM-cycle-reporting-p2 9c82d861 capacity 1e-9 kW under nameplate caps nothing
+  FAIL R11-SEAM-cycle-reporting-p2 79db73ec 0.1 kW nameplate is not capped
+  FAIL R11-SEAM-cycle-reporting-p2 9c82d861 capacity 1e-9 kW under nameplate caps nothing
   ok   R11-SEAM-cycle-reporting-p2 134126ee 0.2 kWh and one priced hour are scored
   ok   R11-SEAM-cycle-reporting-p2 b7623a64 mean spot 0.01 is a free day
   ok   R11-SEAM-cycle-reporting-p2 29bad645 sweep cost tie keeps the cooler setpoint
@@ -404,7 +404,7 @@ Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-D3-PINS-solver 7f048d78 solar fraction divisor floor
   ok   R11-D3-PINS-solver 4c7e2963 rain threshold is strict
   ok   R11-D3-PINS-solver 9644a454 rain intensity saturates
-  FAIL R11-D3-PINS-solver deb28126 0.1 kW steps not logged active
+  ok   R11-D3-PINS-solver deb28126 0.1 kW steps not logged active
   ok   R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours
   ok   R11-D3-PINS-solver ed5e3ec5 0.1 kW steps count no pre-heat
   ok   R11-D3-PINS-solver a66e1077 required now is the ready level in a window
@@ -615,5 +615,4 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-optimizer 40f9510e smoothed displace stays in its band
   ok   R11-MUTPIN-optimizer 3b62d281 empty plan is the idle action
 
-1 of 602 GUARD PIN CHECKS FAILED
-rc=1
+2 of 602 GUARD PIN CHECKS FAILED

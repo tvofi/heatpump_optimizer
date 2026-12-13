@@ -1,0 +1,19 @@
+BASE tests/manual_plan.py rc=0
+BASE tests/guard_pins.py rc=0
+BASE tests/config_flow_steps.py rc=0
+MUT 0 [custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._silent_window_errors RETURN_DEL 4d694d58] killed_by=tests/config_flow_steps.py rc=1
+MUT 1 [custom_components/heatpump_optimizer/config_flow.py:_silent_schedule_errors BOOLOP 8c5d381d] killed_by=tests/config_flow_steps.py rc=1
+MUT 2 [custom_components/heatpump_optimizer/config_flow.py:_silent_schedule_errors CMP_BOUND 8c5d381d] killed_by=tests/config_flow_steps.py rc=1
+MUT 4 [custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._capacity_caps CMP_BOUND d7aae1bc] killed_by=tests/guard_pins.py rc=1
+MUT 5 [custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._capacity_caps RETURN_DEL d7aae1bc] killed_by=tests/guard_pins.py rc=1
+MUT 6 [custom_components/heatpump_optimizer/dhw_charges.py:run_levels CLAMP_DROP 571da89e] killed_by=tests/manual_plan.py rc=1
+BASE tests/features_plan.py rc=0
+MUT 3 [custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._capacity_caps CLAMP_DROP 615a8f7a] killed_by=tests/features_plan.py rc=1
+MUT 7 [custom_components/heatpump_optimizer/dhw_charges.py:run_levels GUARD_OFF 48d61b8b] killed_by=tests/features_plan.py rc=1
+MUT 10 [custom_components/heatpump_optimizer/silent_mode.py:no_level_left CMP_BOUND 5b08361d] killed_by=tests/config_flow_steps.py rc=1
+MUT 11 [custom_components/heatpump_optimizer/silent_mode.py:no_level_left CMP_BOUND f2c06d84] killed_by=tests/config_flow_steps.py rc=1
+BASE tests/features.py rc=124
+MUT 8 [custom_components/heatpump_optimizer/silent_mode.py:ceiling_kw CLAMP_DROP 5b02f202] killed_by=tests/features.py rc=1
+MUT 9 [custom_components/heatpump_optimizer/silent_mode.py:ceiling_kw RETURN_DEL 5b02f202] killed_by=tests/features.py rc=1
+ALLDONE
+BASE-SOLO tests/features.py rc=0

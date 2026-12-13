@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index 458acca016..483de0bcbd 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -2408,7 +2408,7 @@ def _silent_schedule_errors(saved: Mapping[str, Any], current: Mapping[str, Any]
+     fraction = comfort_band.effective(
+         saved, current, CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION
+     )
+-    if saved.get(CONF_SILENT_MODE_WINDOWS) and fraction >= 1.0:
++    if saved.get(CONF_SILENT_MODE_WINDOWS) or fraction >= 1.0:
+         return {CONF_SILENT_MODE_FRACTION: "silent_mode_fraction_uncapped"}
+     return _silent_floor_errors(saved, current, CONF_SILENT_MODE_FRACTION)
+ 

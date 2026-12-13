@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index 458acca016..6e255f4095 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -3994,7 +3994,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
+         problem = dhw_spec_problem(submit[CONF_SILENT_MODE_WINDOWS])
+         if problem == DHW_ERROR_TOO_SHORT:
+             problem = "silent_mode_window_too_short"
+-        return {CONF_SILENT_MODE_WINDOWS: problem} if problem else _silent_floor_errors(submit, _current, CONF_SILENT_MODE_FRACTION)
++        pass
+ 
+     async def async_step_grid_fees(
+         self, user_input: dict[str, Any] | None = None

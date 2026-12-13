@@ -1,48 +1,42 @@
-CodeQL	completed	success	151188287047
-arch-score / arch-score	completed	success	151188055742
-arch-score / arch-score	completed	success	151188062292
-budget-raise-gate / budget-raise-gate	completed	success	151188055352
-budget-raise-gate / budget-raise-gate	completed	success	151188062171
-cancel-superseded	completed	success	151187588310
-cancel-superseded	completed	success	151187589564
-codeql	completed	skipped	151188063603
-codeql / Analyze (actions)	completed	success	151188055543
-codeql / Analyze (javascript-typescript)	completed	success	151188055536
-codeql / Analyze (python)	completed	success	151188055651
-gate	completed	failure	151188847058
-governance	completed	skipped	151188063720
-governance / env-matrix	completed	success	151188055392
-governance / instrument-self-tests	completed	success	151188055524
-governance / policy-docs	completed	success	151188055431
-governance / record	completed	skipped	151188057327
-governance / wave-script	completed	success	151188055522
-hassfest	completed	skipped	151188064212
-hassfest / hassfest	completed	success	151188055393
-kernel-points	completed	skipped	151188056105
-kernel-points	completed	skipped	151188064138
-pr-contract	completed	skipped	151188848656
-prelude	completed	success	151187588536
-prelude	completed	success	151187589227
-sweep-self	completed	skipped	151189940886
-tests	completed	skipped	151188064020
-tests / arch-instrument	completed	success	151188663373
-tests / briefs	completed	success	151188055627
-tests / browser	completed	success	151188663447
-tests / claims-autofix	completed	skipped	151200430047
-tests / closure-scope	completed	success	151188055659
-tests / closures	in_progress	null	151188663437
-tests / coverage	in_progress	null	151188663382
-tests / fast (3.14, 1/4)	completed	success	151188663406
-tests / fast (3.14, 2/4)	completed	success	151188663353
-tests / fast (3.14, 3/4)	completed	success	151188663407
-tests / fast (3.14, 4/4)	completed	success	151188663430
-tests / mutation	completed	failure	151188055629
-tests / mutation-pins (1)	in_progress	null	151188571205
-tests / mutation-pins (2)	in_progress	null	151188571158
-tests / mutation-pins (3)	in_progress	null	151188571212
-tests / nightly-ha	completed	skipped	151188664581
-tests / nightly-status	completed	success	151188055678
-tests / replay	completed	success	151188663431
-tests / typing	completed	success	151188663448
-validate	completed	skipped	151188063336
-validate / validate-hacs	completed	success	151188055703
+CodeQL	completed	success	151215391804
+arch-score / arch-score	completed	success	151215170688
+budget-raise-gate / budget-raise-gate	completed	success	151215170735
+cancel-superseded	completed	success	151214791930
+codeql / Analyze (actions)	completed	success	151215170843
+codeql / Analyze (javascript-typescript)	completed	success	151215170762
+codeql / Analyze (python)	completed	success	151215170752
+gate	completed	success	151237448604
+governance / env-matrix	completed	success	151215170771
+governance / instrument-self-tests	completed	success	151215170723
+governance / policy-docs	completed	success	151215170732
+governance / record	completed	skipped	151215172591
+governance / wave-script	completed	success	151215170755
+hassfest / hassfest	completed	success	151215170698
+kernel-points	completed	skipped	151215172517
+pr-contract / pr-contract	completed	success	151236871540
+prelude	completed	success	151214791718
+sweep-self	completed	success	151237779982
+tests / arch-instrument	completed	success	151215584557
+tests / briefs	completed	success	151215170722
+tests / browser	completed	success	151215584796
+tests / ci-ratchet	completed	skipped	151233071362
+tests / claims-autofix	completed	skipped	151225347130
+tests / closure-scope	completed	success	151215170790
+tests / closures	completed	success	151215584594
+tests / closures-autofix	completed	skipped	151233072045
+tests / coverage	completed	success	151215584562
+tests / coverage-ratchet	completed	success	151231408419
+tests / fast (3.14, 1/4)	completed	success	151215584655
+tests / fast (3.14, 2/4)	completed	success	151215584588
+tests / fast (3.14, 3/4)	completed	success	151215584585
+tests / fast (3.14, 4/4)	completed	success	151215584572
+tests / graders-head-copy	completed	success	151231408443
+tests / lane-proofs	completed	success	151231408447
+tests / mutation	completed	success	151215170764
+tests / mutation-autofix	completed	skipped	151236872240
+tests / mutation-pins	completed	skipped	151236872758
+tests / nightly-ha	completed	skipped	151215585858
+tests / nightly-status	completed	success	151215170780
+tests / replay	completed	success	151215584645
+tests / typing	completed	success	151215584583
+validate / validate-hacs	completed	success	151215170604
