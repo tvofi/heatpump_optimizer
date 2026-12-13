@@ -6775,12 +6775,13 @@ R.check("T2: with priced stops the all-off arm on a coil runs no priced-switch c
 
 
 # T3: the loop's build alternates two schedules, so its walk never repeats: the arm is withdrawn, never
-# ranked, and the descended arm ships within P1's caps.
+# ranked, and the descended arm ships within P1's caps. The first round's build is the zeroed one. Priced, the
+# all-off arm's _co_optimize adopts the plan the loop then builds, which would repeat at round one.
 def _cr_flip(planner, h, p_max, **k):
     plan, requirement = _cr_real_build(planner, h, p_max, **k)
     if sys._getframe(1).f_code.co_name == "_published_walk":
         _cr_rec["flips"] = _cr_rec.get("flips", 0) + 1
-        plan = dataclasses.replace(plan, schedule=plan.schedule * (_cr_rec["flips"] % 2))
+        plan = dataclasses.replace(plan, schedule=plan.schedule * ((_cr_rec["flips"] + 1) % 2))
     return plan, requirement
 
 
