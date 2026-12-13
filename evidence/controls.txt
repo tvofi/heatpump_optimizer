@@ -1,0 +1,10 @@
+merge-base ec99a2d6cf23aa24a81d8753db11a57144be346f
+dev/audit/yardstick/round10/OBJECTIVE.json
+dev/audit/yardstick/round11/EVALUATION.json
+dev/programme/delivery/4264.md
+1
+(ruling keys added above)
+VERSION/manifest/notes/0018/objective.json untouched rc=0
+merge-tree rc=0
+FAIL start evaluation round=11: 3 gap(s), 12 card(s) beside the finders
+   dev/audit/yardstick/round11/EVALUATION.json has no keep/change/remove verdict for tools/audit/seat/instruments/toolchain.py.md
