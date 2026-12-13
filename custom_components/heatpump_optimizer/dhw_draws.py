@@ -38,7 +38,7 @@ from typing import Any
 
 import numpy as np
 
-from .dhw_schedule import Window, format_clock
+from .dhw_schedule import Window, binding_windows, format_clock
 
 #: Occurrence totals kept per window — about six weeks of daily windows.
 MAX_EVENTS_PER_WINDOW = 40
@@ -164,13 +164,18 @@ class DrawStats:
         return stats
 
 
-def window_label(hour: float, windows: list[Window]) -> str:
-    """The label of the demand window ``hour`` falls in, or ""."""
-    for start, end in windows:
+def window_label(hour: float, windows: list[Window], step_hours: float | None = None) -> str:
+    """The label of the demand window ``hour`` falls in, or "".
+
+    With ``step_hours`` a window is entered from the start of the step it opens
+    in, as the plan binds it (``binding_windows``); the label stays the one typed.
+    """
+    bound = windows if step_hours is None else binding_windows(windows, step_hours)
+    for (start, end), (opens, _) in zip(windows, bound):
         if end > start:
-            inside = start <= hour < end
+            inside = opens <= hour < end
         else:  # wraps midnight
-            inside = hour >= start or hour < end
+            inside = hour >= opens or hour < end
         if inside:
             return f"{format_clock(start)}-{format_clock(end)}"
     return ""

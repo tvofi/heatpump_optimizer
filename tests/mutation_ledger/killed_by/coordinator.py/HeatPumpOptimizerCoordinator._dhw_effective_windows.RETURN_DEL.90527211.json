@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_effective_windows RETURN_DEL 90527211",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return windows_in_force(ctx._thermal_params, self._optimization_result, now, holidays, days, binding=True)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
