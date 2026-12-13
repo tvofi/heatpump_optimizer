@@ -123,11 +123,11 @@ R.check(
     and kept_sample["accuracy_sample"]["predicted_cost"] == 1.0,
     f"absent={absent} empty={empty_sample} listed={listed} kept={kept_sample}",
 )
-kept_rows = debugger._kept({"rows": [1, good]}, "rows", NEEDS)
+kept_ring = debugger._kept({"rows": [1, good]}, "rows", NEEDS)
 R.check(
     "a stored item that is not a dict is dropped and does not stop the ring loading",
-    kept_rows == [good],
-    str(kept_rows),
+    kept_ring == [good],
+    str(kept_ring),
 )
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
