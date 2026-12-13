@@ -1,36 +1,31 @@
-Fix review: blocked 381e25c576ce7464eea61e22bcebd11911d0e500 class-open: peak_guard_enabled option text in translations da fi nb still states both levers unconditionally
+Fix review: blocked 2513cf10b13a8fd16e749a99a72d9acb2912690e main-conflict: merged with origin/main cf026a6036 the head fails golden config_flow and config_flow_steps (has_lever is a when-predicate #4244's census does not flip)
 
-bus-nonce: b183223769c7e8de4192275da8a9aa9f
+bus-nonce: b9b3210ecaf96a667dc12d148164f659
 
 ## Scope
 
-Round 3. This is a later round over the reviewed head e0def7fccd666fa549b066abbc02eef549bf3751. `review_carry.py` prints FRESH-REVIEW: 11c99c9baa is not the automatic merge of its parents (ev/review_carry.txt). The delta is three merges of main (d1516e22da, 381e25c576, through 11c99c9baa). The PR's own three-dot diff covers the same 30 files at both heads. Its +/- lines are identical apart from `tests/structure_budgets.json`, which the LEDGER-MERGE driver rebased onto main's newer values with the same payments (-7, -7, -6) and `recorded_at` a5dbe3d3a0. That commit is reachable from the head (ev/own_diff_reviewed.diff, ev/own_diff_head.diff). The hand-resolved paths of 11c99c9baa (`docs/automations.md`, `tests/golden/claimed_drift.txt`) carry the same lines at the head as at the reviewed head. `claims-for: 10.3.1` equals `VERSION`.
+This is round 6 of this PR's review, a later round over the reviewed head 00ee011b5b4fd8215da293cdc90757f51bdfd879 with scope `delta` (packet `## Review scope`, fix-review.md step 12). `review_carry.py 00ee011b5b 2513cf10b1` prints `FRESH-REVIEW`: 563c941a41 resolves `tests/golden/claimed_drift.txt` by hand. The delta is two merges of main (563c941a41 and 2513cf10b1) plus 015efcaa82, which merges the first.
 
-I widen to one production path, because the main merge puts reviewed functionality at a non-obvious risk that CI would not detect. The merge brings `custom_components/heatpump_optimizer/translations/da.json`, `fi.json` and `nb.json` (7b47841300 and later), which are new to this branch.
+The PR's own lines, each head against its own merge base (cd983524fb and 0670a3b6a6), differ only in `tests/structure_budgets.json`. That file was re-based onto main's values with the same movement as before: `class_excess_loc` and `max_class_loc` -7, `module_excess_loc` -6 (ev/own_lines_compare.txt, 12 lines). `custom_components/`, `dev/`, `tools/` and `docs/` have 0 differing lines. Main's production changes in the delta touch no peak-guard, `power_guard`, `has_lever` or `grid_connection` line, so nothing widens the scope.
 
 ## Block
 
-- The fix's own claim (body: "The option text (`strings.json`, `translations/en.json`, `de.json`, `sv.json` ...) now names each lever with the condition it acts under and that the row is offered only where one exists") now covers three of the six shipped languages at this head.
-- In `da.json`, `fi.json` and `nb.json`, line 1501 (`options.step.grid_connection` `data_description.peak_guard_enabled`) still carries the pre-fix sentence (ev/peak_guard_text_head.txt):
-  - da: "holdes elektrisk varmt vand tilbage, og varmekurven skubbes ned"
-  - fi: "pidättää sähköistä lämmintä vettä ja painaa lämmityskäyrää alas"
-  - nb: "holder tilbake elektrisk varmtvann og skyver varmekurven ned"
-- In each, the guard holds back hot water and nudges the curve unconditionally, and the text omits the offered-only-with-a-lever condition. This is the inaccuracy the PR corrects in en/de/sv. A DHW-only or curve-only install that shows the row in those languages reads a lever it does not have.
-- The text is on `custom_components/`, so it blocks and is not a note (fix-review.md, C5).
-- No check compares option text across languages. That is why CI would not detect this.
-- Repair: carry the en text's meaning into da/fi/nb line 1501. The keys are already present. No code change.
+- Block (semantic conflict with main, tests): `git merge-tree --write-tree origin/main 2513cf10b1` (origin/main cf026a6036, i.e. #4256/#4244 on top of the v10.4.4 stamp) exits 1. The only textual conflict is `tests/golden/claimed_drift.txt`, and the claim driver prints `MERGE-CLAIM: refused` because the claims are filed under different `claims-for:` stamps (branch 10.4.3, main 10.4.4). Resolving only that file is not enough. I merged in a worktree and kept this branch's `config_flow` claim line, dropping #4244's line, which was released in v10.4.4. Two checks then fail on the merged tree, and both pass on origin/main alone:
+  - `tests/config_flow_steps.py`: `1 of 876 checks FAILED`, namely `FAIL the pairs flip every when-predicate the registry carries (none unflipped)  [unflipped 1 of 9]` (ev/merged_config_flow_steps.txt). Main reads `ALL 875 checks PASSED` (ev/main_config_flow_steps.txt). The registry's when-predicates go from 8 on main to 9 merged, and the added one is `power_guard.has_lever` (ev/when_predicates.txt). #4244's `_PREDICATE_PAIRS` has no pair that flips it: its `curve sink` pair leaves hot water on, so `has_lever` holds on both sides.
+  - `tests/golden.py --only config_flow`: `1 of 1 GOLDEN SCENARIOS CHANGED` on `find_setting.setting.config.options` (ev/merged_golden_config_flow.txt). Main reads `ALL 1 GOLDEN SCENARIOS UNCHANGED` (ev/main_golden_config_flow.txt). The auto-merged fixture still lists `grid_connection/peak_guard_enabled` and `grid_connection/peak_guard_margin_kw` among #4244's find options. This PR's `has_lever` predicate hides both rows on the fixture's lever-less install, which is the PR's intended behaviour, so the fixture itself is stale.
+  - Owed (the fixer's, after merging main): add a `_PREDICATE_PAIRS` row that flips `has_lever` (for example hot water off with no curve sink, against hot water on), so the census and the index, text and find views cover the peak-guard rows. Then re-record `config_flow` and restate one combined `config_flow` claim under `claims-for: 10.4.4` describing both moves. A hand-resolution of the claim file alone, as the previous round's note directed, would turn the train red on these two checks.
 
 ## Findings
 
-- Friction: `review_packet.py` reports `head-ready ... classify unreadable` because GraphQL is unavailable in cloud sessions. `merge_train.py classify` reads the head over REST. Carry: dismissed: known cloud-session instrument noise, no change owed by this PR
+- Friction: `review_packet.py` refuses `head-ready ... classify unreadable` because GraphQL is unavailable in cloud sessions. `merge_train.py classify` reads the head over REST and was used instead. Carry: dismissed: known cloud-session instrument noise, recorded in earlier rounds; no change owed by this PR
 
 ## Evidence
 
-- RESULT previous verdict's findings: its one note (figure-stale, `config_flow_steps.py` count) was dismissed there and owes nothing here.
-- RESULT merge: `git merge-tree --write-tree origin/main 381e25c576ce7464eea61e22bcebd11911d0e500` rc 0 at origin/main 9fcab2c0e8, the head's own merge base (ev/merge_tree.txt).
-- RESULT VERSION, manifest version and RELEASE_NOTES.md heading: the three-dot diff over them is empty (ev/version_untouched.txt).
-- RESULT head: the PR API reports head 381e25c576ce7464eea61e22bcebd11911d0e500 (ev/HEAD.txt).
-- RESULT classify at the verdict: `WAIT 381e25c576ce7464eea61e22bcebd11911d0e500 pending: gate red: none`, rc 3 (ev/classify1.txt).
-  - This is a block, so I did not wait for CI.
-  - No owed red was read at this head (ev/owed.txt holds the set).
-- Not re-run this round: the production fix lines (`power_guard.py`, `coordinator.py`, `config_flow.py`) are byte-identical to the reviewed head. The previous round's mutants, the finder's harness, the D12 matrix and the kernels results stand for those lines. None was re-taken here.
+- RESULT previous verdict at 00ee011b5b: `merge`, with `pending-ci: gate`. Its claim-conflict note is superseded by the block above: main has since moved to 10.4.4 and #4244. Its one Friction was dismissed and owes nothing.
+- RESULT mutation at the head, in a worktree: `tests/features_actuation.py` unmutated prints `ALL 153 FEATURE CHECKS (ACTUATION SEAM) PASSED` (ev/features_actuation_head.txt). With `has_lever` changed to `return True` it prints `6 of 153 FEATURE CHECKS (ACTUATION SEAM) FAILED`, among them the 20-row and 16-row D12 matrices and the reviewer's row (ev/features_actuation_mutant_has_lever_true.txt). The mutant was restored.
+- RESULT vacuous probe (round note), at the head against 0670a3b6a6: `VACUOUS-PROBE: PASS -- 3 changed production file(s); rule A 0, B 0, C 0 (3 line revert(s), 0 hand-owed)` (ev/vacuous_probe.txt).
+- RESULT merged tree: `env_drift.py` (five sensitive fixtures) prints `NO UNCLAIMED DRIFT: 5` and `NO STALE FIXTURE: 5` (ev/merged_env_drift.txt). This does not cover `config_flow`, which the strict golden comparison above reads.
+- RESULT VERSION, manifest version and RELEASE_NOTES.md heading: the three-dot diff is empty (ev/version_untouched.txt, 0 bytes).
+- RESULT D12: the delta reaches no new axis.
+- RESULT head: the PR API reports head 2513cf10b13a8fd16e749a99a72d9acb2912690e and `mergeable_state: dirty` (ev/HEAD.txt).
+- RESULT CI at the head: the check-runs API reads `gate` completed failure (job 150942069506, 05:11 UTC), with `tests / closures`, `tests / coverage` and `tests / mutation` still in progress. `merge_train.py classify --pr 4155` printed `WAIT 2513cf10b13a8fd16e749a99a72d9acb2912690e pending: gate red: none` (rc 3) at each poll (ev/classify.log). This block does not rest on CI.
