@@ -27,23 +27,16 @@ sweep-self completed skipped
 tests / arch-instrument completed success
 tests / briefs completed success
 tests / browser completed success
-tests / ci-ratchet completed skipped
 tests / claims-autofix completed skipped
 tests / closure-scope completed success
-tests / closures completed failure
-tests / closures-autofix completed success
-tests / coverage completed success
-tests / coverage-ratchet completed success
+tests / closures completed success
+tests / closures-autofix completed skipped
+tests / coverage in_progress null
 tests / fast (3.14, 1/4) completed success
 tests / fast (3.14, 2/4) completed success
 tests / fast (3.14, 3/4) completed success
 tests / fast (3.14, 4/4) completed success
-tests / graders-head-copy completed success
-tests / lane-proofs completed success
-tests / mutation completed failure
-tests / mutation-autofix in_progress null
-tests / mutation-pins (1) completed success
-tests / mutation-pins (2) completed success
+tests / mutation in_progress null
 tests / nightly-ha completed skipped
 tests / nightly-status completed success
 tests / replay completed skipped

@@ -1,7 +1,0 @@
-19174:2026-12-13T08:05:46.6446217Z     ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:2648 RETURN_DEL: return {}, house_meter_page(cleaned if finish is None else finish(cleane
-19175:2026-12-13T08:05:46.6447317Z     ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:2660 RETURN_DEL: return {}, saved
-19176:2026-12-13T08:05:46.6448225Z     ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:2667 GUARD_OFF: if saved.get(CONF_BUILDING_PRESET_ENABLED):
-19177:2026-12-13T08:05:46.6449147Z     ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:2669 RETURN_DEL: return {}, saved
-19178:2026-12-13T08:05:46.6450155Z     ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3402 BOOLOP: return await flow._page(step_id, user_input, placeholders=placeholders a
-19179:2026-12-13T08:05:46.6451525Z     ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3814 RETURN_DEL: return _combi_preset_fill(HeatPumpOptimizerOptionsFlow._building_wood_fl
-19180:2026-12-13T08:05:46.6454054Z MUTATION TABLE REFUSED -- 489 unpinned site(s) against 483 at the ratchet base a331d3f6988c0b5738ed975c3dce9c477e4c4af2, 6 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound
