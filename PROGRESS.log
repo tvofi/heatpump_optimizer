@@ -20,3 +20,4 @@
 1797197687 HB alive
 1797198292 HB alive
 1797198896 HB alive
+1797199841 DONE blocked: D9 replay over budget (986 vs 802) + module_excess_loc +14; BLOCKED.md at handoff-wip 4ae7c149, code at handoff 3cc86564
