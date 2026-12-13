@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_meter.py:observe_water BOOLOP 11f65291",
+  "killed_by": "tests/features_inputs.py",
+  "old": "                     counter and meter.span_turned)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`counter or meter.span_turned)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
