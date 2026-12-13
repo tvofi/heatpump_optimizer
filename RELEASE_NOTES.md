@@ -1,3 +1,24 @@
+## v10.4.4
+
+**Patch stamp: 9 merges since v10.4.3: the floor-slab heat estimate is kept across a restart, and repair notes name the heat pump's mode in the user's language.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4251 The floor-slab heat estimate is kept across a restart or reload in its own store file, advanced toward the room temperature over the time Home Assistant was offline; a record older than the slab's response time, or stamped ahead of the clock, is refused and the usual seed is taken. A floor-return reading is ignored while the mapped space circulation pump reads off (#4239, reported by magdalenapavelkova).
+- #4247 A repair note that names the heat pump's mode (cooling, cooling kept, mode unreadable) now names it in the user's language in all six shipped languages, instead of an English word inside a translated sentence.
+- #4249 Hybrid second heat source, part 3a: its state, its two switches ("Second Heat Source" and "Second Heat Source Manual Control"), their store and the learning-freeze rows. Nothing in this part is reachable yet: no option enables the mode until a later part (#4001, requested by Markus8510).
+
+### Evidence, tests and tooling
+
+- #4268 A test-local name in the diagnostics collection test is renamed so it no longer shadows a production name, restoring main's closures check.
+- #4255 Root-cause record for D12 setup matrices written in prose rather than joined to the enumerated set they claim, with its probes.
+- #4269 The CI self-test closure table absorbs the self-test reads measured on main's push runs.
+- #4266 Delivery record: rows for #4247, #4249, #4251, #4255, #4264 and #4268.
+- #4270 Delivery record: row for #4269.
+- #4264 Round-11 evaluation revision 7 grades the objects added since the last review and repoints stale builders.
+
 ## v10.4.3
 
 **Patch stamp: 6 merges since v10.4.2: a hot-water window binds from the step it opens in, the meter's running threshold clears the learned idle draw, and the heat-curve learner stays off when nothing applies its bias.**
