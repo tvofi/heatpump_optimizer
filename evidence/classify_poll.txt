@@ -1,0 +1,6 @@
+20:00:24 rc=3 WAIT ddaa547f289ce76f38c6fa9fe60150315fa2f95e pending: gate red: none
+20:01:55 rc=3 WAIT ddaa547f289ce76f38c6fa9fe60150315fa2f95e pending: gate red: none
+20:03:27 rc=3 WAIT ddaa547f289ce76f38c6fa9fe60150315fa2f95e pending: gate red: none
+20:04:59 rc=3 WAIT ddaa547f289ce76f38c6fa9fe60150315fa2f95e pending: gate red: none
+20:06:30 rc=3 WAIT ddaa547f289ce76f38c6fa9fe60150315fa2f95e pending: gate red: none
+20:08:01 rc=3 WAIT ddaa547f289ce76f38c6fa9fe60150315fa2f95e pending: gate red: none
