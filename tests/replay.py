@@ -1927,6 +1927,20 @@ def recorder_checks() -> list[tuple[str, bool, str]]:
                     "neither SQLite nor" in bad
                     and not any(c in bad for c in (_CANARY_KEY, _CANARY_USER, "core-mariadb", "ftp:"))
                     and bad == plain, bad[-200:]))
+        # A password holding a URL delimiter, raw as SQLAlchemy's grammar admits
+        # (password: anything up to the first `@`), reaches the driver whole and
+        # is printed nowhere: urlsplit would end the host at it and print the rest
+        # as a port. A delimiter-free password is the control.
+        for name, key in (("slash", "Kq7/zrT2vB"), ("hash", "Kq7#zrT2vB"),
+                          ("query", "Kq7?zrT2vB"), ("plain", "Kq7zrT2vBx")):
+            try:
+                delim, said = _export_mariadb(fake, tmp, db_url=_DB_URL.replace(_CANARY_KEY, key))
+            except ValueError as err:
+                delim, said = None, f"uncaught {err}"
+            res.append((f"recorder:db_url_password_with_delimiter_read:{name}",
+                        delim is not None and fake.kwargs.get("password") == key
+                        and fake.kwargs.get("host") == "core-mariadb"
+                        and "zrT2" not in said, "password fragment printed or not passed whole"))
         flag, _ = _export_mariadb(fake, tmp, db_url=_DB_URL.replace("homeassistant", "hadb"))
         res.append(("recorder:db_url_flag_read", flag is not None
                     and fake.kwargs.get("database") == "hadb", str(fake.kwargs.get("database"))))
