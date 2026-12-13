@@ -71,3 +71,4 @@
 1797135722 HB alive
 1797136381 DONE verdict merge 40f7fe76 pending-ci pushed probe/rev-4154-13b4e201 68074b70
 1797142201 HB alive
+1797142527 CKPT delta reviewed: fixture identical, claim correct; waiting env_drift+CI snapshot f557395fa61a
