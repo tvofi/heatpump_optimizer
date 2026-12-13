@@ -4405,11 +4405,11 @@ R.check("an accepted floor-return reading after a restart reads two merges from 
         and abs(_sk_sensed_after["reload"] - _sk_merge) < 1e-9, f"slab {_sk_sensed_after}")
 
 
-# R11-OUTSIDE-COP-SOURCE-CARD (rasenschachmatt on #4013): with the COP learner
-# turned off (#4002) nothing will ever fold, so no precondition is missing: the
-# observed-COP sensor is available with no observed value and states the switch
-# as its refusal, on every meter class, and a latch from before the switch is
-# not shown as a reading of now. The null control is the same rows with the
+# R11-OUTSIDE-COP-SOURCE-CARD (rasenschachmatt on #4013). With the COP learner
+# turned off (#4002) nothing will ever fold, so no precondition is missing. On
+# every meter class the observed-COP sensor is available with no observed value
+# and states the switch as its refusal. A latch from before the switch is not
+# shown as a reading of now. The null control is the same rows with the
 # learner on: a learner refusal still waits, and a heat-metered latch reads.
 R.section("R11-OUTSIDE-COP-SOURCE-CARD: the observed-COP sensor with COP learning off")
 from heatpump_optimizer import sensor as _lo_sensor  # noqa: E402
