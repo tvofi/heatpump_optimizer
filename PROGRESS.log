@@ -5,3 +5,4 @@
 1797185323 HB alive
 1797185927 HB alive
 1797186363 CKPT slab propagation fix + seed, tests green, structure payments pending snapshot 057a249f81d7
+1797186515 DONE BLOCKED: structure raise question (class/module excess +22/+23, seam_cut +1); code at 15b2439986 on handoff-wip
