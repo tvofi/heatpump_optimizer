@@ -1,0 +1,13 @@
+separate store, no wood (null) draws: planner sum 31.320 raw sum 31.320 equal True
+  incumbent: breach with plan.draw_rates 985.256 | with raw draws 985.256 | max tank diff 0.000 K | min tank 37.86 vs 37.86
+  switch-pass build: breach with plan.draw_rates 985.256 | with raw draws 985.256 | max tank diff 0.000 K | min tank 37.86 vs 37.86
+wood coil 200 l, wood 60 degC draws: planner sum 31.320 raw sum 31.320 equal True
+  incumbent: breach with plan.draw_rates 2375.353 | with raw draws 2375.353 | max tank diff 0.000 K | min tank 41.33 vs 41.33
+  switch-pass build: breach with plan.draw_rates 2375.353 | with raw draws 2375.353 | max tank diff 0.000 K | min tank 41.33 vs 41.33
+wood coil 120 l, wood 60 degC draws: planner sum 31.320 raw sum 31.320 equal True
+  incumbent: breach with plan.draw_rates 370.273 | with raw draws 370.273 | max tank diff 0.000 K | min tank 34.08 vs 34.08
+  switch-pass build: breach with plan.draw_rates 370.273 | with raw draws 370.273 | max tank diff 0.000 K | min tank 34.08 vs 34.08
+wood coil 200 l, wood 75 degC draws: planner sum 31.320 raw sum 31.320 equal True
+  incumbent: breach with plan.draw_rates 0.000 | with raw draws 0.000 | max tank diff 0.000 K | min tank 37.76 vs 37.76
+  switch-pass build: breach with plan.draw_rates 0.000 | with raw draws 0.000 | max tank diff 0.000 K | min tank 37.76 vs 37.76
+rc=0

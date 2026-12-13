@@ -1,0 +1,4 @@
+  _solve_failures: coordinator:_note_solve_failure
+RESULT module_excess_loc=21565 count
+  ok   module_excess_loc 21565 <= 21565
+STRUCTURE RATCHET PASSED
