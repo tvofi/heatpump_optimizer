@@ -39,7 +39,7 @@ D12 (designer.md step 5; the design's null control 2, part 1 alone): the change 
 - `python3 tests/structure.py`: class_excess_loc 16825 -> 16689 and module_excess_loc 21533 -> 21466, re-recorded in the two commits; every other metric unchanged.
 - `python3 tools/audit/archscore/score.py --diff cf026a6036`: `Architecture score: dS +0.0000 NULL`.
 - `PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py`: `ALL 881 checks PASSED`.
-- `python3 tests/closure.py select --diff cf026a6036`: `MODE: SCOPED -- 19 script(s) run, 22 scoped out`; at 6089b4e8d8 (production identical at the head) `arch_score_head`, `block_duty`, `boost_duration`, `config_flow_steps`, `deployment_shape`, `doc_claims`, `entities` and `env_drift` exit 0 under `PYTHONPATH=tests/hastub`, and `GOLDEN_MODE=drift python3 tests/golden.py` at the head prints `NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main`; the `features*`, `finite_boundary`, `harness_headers`, `manual_plan` and `typing_ruler` runs are left to CI.
+- `python3 tests/closure.py select --diff cf026a6036`: `MODE: SCOPED -- 19 script(s) run, 22 scoped out`; at 6089b4e8d8 (production identical at the head) all 19 exit 0 under `PYTHONPATH=tests/hastub` (`tests/golden.py` with `GOLDEN_MODE=drift`), and `GOLDEN_MODE=drift python3 tests/golden.py` at the head prints `NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main`.
 
 Architecture score: dS +0.0000 NULL (shape_copies 29 at both ends after the placeholder fold).
 
