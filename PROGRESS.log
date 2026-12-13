@@ -3,3 +3,4 @@
 1797153202 CKPT merge committed 074ff7c0 snapshot 7c529dedfe1c
 1797153439 CKPT budgets recorded snapshot 16ac373e891c
 1797153713 HB alive
+1797153894 CKPT env_drift --all clean; gate running snapshot 85d7b0fa9475
