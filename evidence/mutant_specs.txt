@@ -1,0 +1,14 @@
+M1-revert-1671|coordinator.py|1671|fuel_sek_per_kwh=fuel_sek_per_kwh, **(source or {}),|fuel_sek_per_kwh=fuel_sek_per_kwh,
+M2-revert-6203|coordinator.py|6203|wood_fuel_sek_per_kwh(ctx._config)}, source),|wood_fuel_sek_per_kwh(ctx._config)}),
+M3-no-interval-hook|coordinator.py|5781|await _observe_hybrid_interval(self, interval)|pass
+M4-no-reading-observe|coordinator.py|6197|hybrid_source.observe(self, reading=reading)|pass
+M5-refusal-guard-off|config_flow.py|3882|if refused := hy.refusal(merged):|if False:
+M6-store-charge-false|hybrid_source.py|265|"hybrid_store_charge": reason is None and charged > 0.0,|"hybrid_store_charge": False,
+M7-delivered-row-drop|hybrid_source.py|264| or (reason is None and delivered > 0.0)|
+M8-clamp-drop|hybrid_source.py|209|max(0.0, source_kwh - model._step_emitter_kwh)|source_kwh - model._step_emitter_kwh
+M9-negative-cost|hybrid_source.py|172|cost is not None and cost >= 0.0|cost is not None
+M10-slab-shunt-drawn|hybrid_source.py|151|if drawn == TOPOLOGY_SLAB_SHUNT else|if False else
+M11-avail-unbounded|hybrid_source.py|194|, max_age_minutes=UNBOUNDED)|)
+M12-fail-closed-none|hybrid_source.py|263|(math.inf, 0.0) if interval is None|(0.0, 0.0) if interval is None
+M13-onchange-cost-inf|const.py|1948|CONF_HYBRID_SOURCE_COST_ENTITY: math.inf,|
+M14-cost-entity-wins|hybrid_source.py|170|reading.value if reading is not None and reading.ok else None|None
