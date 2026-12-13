@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/silent_mode.py b/custom_components/heatpump_optimizer/silent_mode.py
+index 3b6fffd9b2..0651ff6fc1 100644
+--- a/custom_components/heatpump_optimizer/silent_mode.py
++++ b/custom_components/heatpump_optimizer/silent_mode.py
+@@ -90,7 +90,7 @@ def caps(
+ def ceiling_kw(fraction: float, p_max: float) -> float:
+     """The electrical ceiling inside a silent window, in kW: ``fraction`` of
+     nameplate ``p_max``, never under ``CAPACITY_FLOOR_FRACTION`` of it."""
+-    return max(float(fraction), CAPACITY_FLOOR_FRACTION) * float(p_max)
++    return (float(fraction)) * float(p_max)
+ 
+ 
+ def no_level_left(config: Mapping[str, Any]) -> bool:
