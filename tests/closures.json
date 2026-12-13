@@ -2657,6 +2657,8 @@
    "tools/audit/round4/D11/governance_cost.py",
    "tools/audit/seat/bare_array.py",
    "tools/audit/seat/beat_jobs.py",
+   "tools/audit/seat/churn_guard.py",
+   "tools/audit/seat/churn_guard_selftest.py",
    "tools/audit/seat/ci_pause.py",
    "tools/audit/seat/ci_priority.py",
    "tools/audit/seat/ci_rerun.py",
@@ -7953,7 +7955,7 @@
    "seconds": 67.5
   },
   "tests/entities.py": {
-   "rc": 0,
+   "rc": 1,
    "seconds": 2481.5
   },
   "tests/env_drift.py": {
