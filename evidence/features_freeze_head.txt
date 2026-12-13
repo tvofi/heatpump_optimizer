@@ -1,1 +1,2 @@
-python3 dev/audit/harnesses/features_freeze.py --record    # re-write the manifest
+FEATURES FREEZE: HOLDS (0 refusal(s))
+106242 tests/features.py

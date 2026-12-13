@@ -1,0 +1,13 @@
+diff --git a/tests/features.py b/tests/features.py
+index 2ee4abb2d2..f38705c910 100644
+--- a/tests/features.py
++++ b/tests/features.py
+@@ -70999,7 +70999,7 @@ _P6_READ_ONLY = {
+         "external_heat_entity", "heat_pump_backup_heater_entity",
+         "heat_pump_capacity_limited_entity", "heat_pump_defrost_entity",
+         "heat_pump_dhw_booster_entity", "heat_pump_fault_entity",
+-        "heat_pump_online_entity", "hybrid_source_availability_entity",
++        "heat_pump_online_entity",
+     )},
+     **{key: "the pump's own start hysteresis, read_temperature_delta_k reads it" for key in (
+         hp_const.CONF_SPACE_HYSTERESIS_ENTITY, hp_const.CONF_DHW_HYSTERESIS_ENTITY,
