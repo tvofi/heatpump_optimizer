@@ -4,3 +4,4 @@
 1797142842 CKPT body drafted; replay A/B running snapshot 35f1c966be04
 1797143224 CKPT body linted; waiting doc_claims/entities/gate snapshot 9e9a088e6146
 1797143819 CKPT prepr clean at 85400708; awaiting entities+golden snapshot 2b2acd7763e1
+1797144258 DONE returned: handoff 854007085f, body ec6c10e637
