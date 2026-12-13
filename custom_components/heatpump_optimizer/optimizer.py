@@ -2159,7 +2159,7 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
     return shipped
 
 
-def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incumbent: tuple, candidate: tuple) -> bool:
+def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incumbent: tuple[Any, ...], candidate: tuple[Any, ...]) -> bool:
     """Whether ``candidate`` ranks below ``incumbent``, each ``(score, space, hot water, requirement)``, on
     ``_better_objective``'s sum: the score plus the priced shortfall of its realized plan's tank walk."""
     def total(score: float, space: Any, dhw: Any, requirement: Any) -> float:
