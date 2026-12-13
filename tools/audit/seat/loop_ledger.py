@@ -790,6 +790,9 @@ MUTANTS = {
     "found_by on main alone": (' if x["main"] else "")', ")", "reds: found_by ci-main on a main row"),
     "subject of a missing commit": ("if r is not None and r.returncode == 0 else None", "if r is not None else None",
                                     "reds: git_subject reads"),
+    "own subject copy": ("topic_grammar.MERGE_SUBJECT.match(subject(",
+                         're.compile(r"^Merge pull request #(\\d+) from [^/\\s]+/(\\S+)").match(subject(',
+                         "reds: the merge-subject grammar is topic_grammar's"),
 }
 _MUTANT_RUN = ("import runpy, sys; p, *dirs = sys.argv[1:]; sys.path[:0] = dirs; "
                "sys.argv = [p, '--self-test', '--no-mutants']; runpy.run_path(p, run_name='__main__')")
