@@ -1,0 +1,5 @@
+16648219195 selftest-closures 75848 false 884ac91c80b41cb9b7d40d73830bf97e43f94684
+16686441270 selftest-closures 75997 false e5dc864180498dc38d105172055287418fed6427
+47344bc34541fbe57e7a4322737ae55c577c70adfaf8a85c87ab2fd10fea324b  /tmp/tmp.DsA99MaI6T/regen.json
+47344bc34541fbe57e7a4322737ae55c577c70adfaf8a85c87ab2fd10fea324b  /tmp/tmp.DsA99MaI6T/head.json
+cmp: BYTE-IDENTICAL
