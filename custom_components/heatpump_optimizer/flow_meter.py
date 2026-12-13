@@ -28,7 +28,7 @@ import numpy as np
 
 from . import const, mixing_valve
 from .flow_lift import read_water_temps
-from .heat_energy import SPACE, observed_duty
+from .heat_energy import DHW, SPACE, observed_duty
 from .thermal_model import FLOW_HEAT_KEYS, UNMETERED_POWER_FREEZE, ThermalParameters, probe_install
 
 _LOGGER = logging.getLogger(__name__)
@@ -54,7 +54,8 @@ def metered_run(running: bool | None, duty: str | None, sees_dhw: bool) -> str |
 
     ``running``: the compressor's settled class (``running_signal.running_now``),
     ``None`` unknown. ``duty``: the observed duty (``heat_energy.observed_duty``),
-    ``None`` for a combined or unobserved mode. ``sees_dhw``: the meter sits
+    ``None`` for a combined or unobserved mode,
+    :data:`heat_energy.NO_HEAT` for an idle or defrosting pump: both unknown here. ``sees_dhw``: the meter sits
     before the hot-water diverter (``CONF_HEAT_METER_SEES_DHW``).
 
     Stopped is :data:`RUN_STOPPED`: no heat, at any circulation. Running on a
@@ -69,7 +70,7 @@ def metered_run(running: bool | None, duty: str | None, sees_dhw: bool) -> str |
         return RUN_STOPPED
     if sees_dhw or duty == SPACE:
         return RUN_METERED
-    return None if duty is None else RUN_UNSEEN
+    return RUN_UNSEEN if duty == DHW else None
 
 
 def needs_probes(page: Any, current: Any) -> dict[str, str]:
@@ -357,7 +358,7 @@ def observe_water(
     COP sensor replaces.
     """
     temps = read_water_temps(reader)
-    duty = None if signals is None else observed_duty(signals.mode.key, signals.mode_live)
+    duty = None if signals is None else observed_duty(signals.mode.key, signals.mode_live, signals.duty)
     run = metered_run(running, duty, probe_install(config).heat_sees_dhw)
     bias.observe_temps(
         temps[0], heat_output_kw=read_heat_output_kw(reader, config, temps, run),
