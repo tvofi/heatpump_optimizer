@@ -6796,12 +6796,16 @@ _lo_view = {
         ("heat_metered", {"cop_observability": "heat_metered"}),
         ("estimated_inputs", {"cop_observability": "estimated_inputs"}),
         ("no_sample_yet", {"measured_cop": None}),
+        ("learning_on", {"cop_observability": "heat_metered", "cop_refusal": None}),
     )
 }
+_lo_want = {m: (True, None, None, "cop_learning_off") for m in _lo_view}
+_lo_want["learning_on"] = (True, 2.4, None, None)  # null control: learning on shows its latch
 R.check(
     "with COP learning off the observed-COP sensor waits for nothing and states "
-    "the switch, on every meter class, never a perpetual wait or a stale latch",
-    _lo_view == {m: (True, None, None, "cop_learning_off") for m in _lo_view},
+    "the switch, on every meter class, never a perpetual wait or a stale latch; "
+    "with it on a heat-metered latch still reads (null control)",
+    _lo_view == _lo_want,
     f"{_lo_view!r}",
 )
 
