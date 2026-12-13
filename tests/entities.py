@@ -6779,6 +6779,32 @@ R.check(
     f"{_cg_view!r}",
 )
 
+# R11-OUTSIDE-COP-SOURCE-CARD (rasenschachmatt on #4013): with the COP learner
+# turned off (#4002) nothing will ever fold, so no precondition is missing: the
+# sensor is available with no observed value, stating the off switch as its
+# refusal, on every meter class, and a latch from before the switch is not
+# shown as a reading of now. The null control is the check above: the same
+# meter classes with a learner refusal still wait.
+_lo_view = {
+    meter: (lambda e: (e.available, e.native_value, e.extra_state_attributes.get("waiting_for"),
+                       e.extra_state_attributes.get("last_refusal")))(
+        sensor.ObservedCOPSensor(FakeCoordinator({
+            **DATA, "measured_cop": 2.4, "cop_refusal": "cop_learning_off", **over}), ENTRY))
+    for meter, over in (
+        ("none", {"measured_power_available": False, "measured_cop": None}),
+        ("electric_only", {"cop_observability": "not_measurable"}),
+        ("heat_metered", {"cop_observability": "heat_metered"}),
+        ("estimated_inputs", {"cop_observability": "estimated_inputs"}),
+        ("no_sample_yet", {"measured_cop": None}),
+    )
+}
+R.check(
+    "with COP learning off the observed-COP sensor waits for nothing and states "
+    "the switch, on every meter class, never a perpetual wait or a stale latch",
+    _lo_view == {m: (True, None, None, "cop_learning_off") for m in _lo_view},
+    f"{_lo_view!r}",
+)
+
 # R10-COP-GATE part 5 (A): the observed-COP sensor is unavailable exactly when
 # the install is not measurable, so Home Assistant hides its attributes from
 # the card; the model status sensor's ``cop`` row carries the same three keys
