@@ -101,6 +101,8 @@ import logging  # noqa: E402
 import pathlib  # noqa: E402
 import re  # noqa: E402
 import sys  # noqa: E402
+from functools import partial  # noqa: E402
+from unittest.mock import patch  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(
@@ -1844,6 +1846,43 @@ async def options_fault_text_list():
         key in entry2.options and entry2.options[key] is None,
         f"options={entry2.options.get(key, 'absent')!r}",
     )
+
+
+async def page_save_table():
+    """Every options page saves through its one row of ``_SAVES``, and a page
+    writes what that row returns, nothing else (R11-AI-SETUP-ASSISTANT p1)."""
+    R.section("options: every page's save is one row of the save table")
+    saves = config_flow._SAVES
+    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"}
+    R.check("the save table holds one row per registry page but the pre-fill page's own sequence",
+            set(saves) == pages, f"extra={sorted(set(saves) - pages)} missing={sorted(pages - set(saves))}")
+    calls = []
+
+    async def row(_flow, step, flat, stored, *, refuse=False):
+        calls.append((step, dict(flat), dict(stored)))
+        return ({"base": "probe"}, {const.CONF_PRICE_WEIGHT: 9.0}) if refuse else ({}, {**flat, const.CONF_PRICE_WEIGHT: 7.0})
+
+    for refuse in (False, True):
+        flow, entry, _ = fresh_options()
+        before = dict(entry.options)
+        with patch.dict(saves, {"tuning": partial(row, refuse=refuse)}):
+            result = await flow.async_step_tuning({"weights": {const.CONF_PRICE_WEIGHT: 3.0}})
+        step, flat, stored = calls[-1]
+        R.check("the page hands its row the step, the flattened submit and the stored config",
+                step == "tuning" and flat == {const.CONF_PRICE_WEIGHT: 3.0} and stored == {**entry.data, **before},
+                f"{calls[-1]!r}")
+        if refuse:
+            R.check("a refusing row writes nothing and re-renders its own second item with its errors",
+                    dict(entry.options) == before and result.get("errors") == {"base": "probe"}
+                    and schema_default(result, const.CONF_PRICE_WEIGHT) == 9.0, f"{result.get('errors')!r}")
+            with patch.dict(saves, {"tuning": row}):  # the same flow, recovered (the census below)
+                closed = await flow.async_step_tuning({"weights": {const.CONF_PRICE_WEIGHT: 3.0},
+                                                       config_flow.CONF_AFTER_SAVE: config_flow.AFTER_SAVE_CLOSE})
+            R.check("the refused flow saves once its row accepts",
+                    (closed.get("data") or {}).get(const.CONF_PRICE_WEIGHT) == 7.0, f"{closed!r}"[:300])
+        else:
+            R.check("an accepting row's output is what the page saves",
+                    entry.options.get(const.CONF_PRICE_WEIGHT) == 7.0, f"{dict(entry.options)!r}")
 
 
 async def options_menus():
@@ -6772,7 +6811,7 @@ async def nightly_a5_after_migration_fits_every_page():
     R.check(
         "the migration stores the window as the whole number the grid page's save stores",
         type(current.get(window)) is int and current.get(window) == config_flow._peak_window_as_int(
-            {window: before.get(window)}, {})[window],
+            {window: before.get(window)}, {}, {})[window],
         f"stored {current.get(window)!r}",
     )
     shown_pages = []
@@ -9795,6 +9834,7 @@ async def main() -> int:
     comfort_band_edges()
     await reauth_round_trip()
     await seam_config_one_place()
+    await page_save_table()
     await options_menus()
     await options_walk()
     await options_advanced_pages()
