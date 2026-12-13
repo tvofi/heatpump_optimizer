@@ -2,3 +2,4 @@
 1797162445 HB alive
 1797162449 CKPT selftests all rc=0 after runner fixes; gate run.sh rc=0; writing RESULT.md
 1797162491 CKPT RESULT pushed to ciproxy/4175-db4c8c6f at db9483868d; VERDICT PASS
+1797162495 DONE ciproxy-4175-db4c8c6f: VERDICT PASS (head db4c8c6f, result ref pushed)
