@@ -66,14 +66,19 @@ def note_write(held: Any, at: datetime, slot: str, entity_id: str, value: Any, r
                   plan_step_start(at).isoformat())
 
 
-def dhw_evidence(climate: bool | None, mode_dhw: bool, reads_back: bool) -> bool | None:
+def dhw_evidence(served: str | None, climate: bool | None, mode_dhw: bool, reads_back: bool) -> bool | None:
     """Whether this pass made hot water, ``None`` with no evidence (#4243).
 
-    The DHW climate's reading (``inputs.read_dhw_running``) overrules the
-    mode select, which may show the optimizer's own write. Without it, the
-    select's mode decides when its state is the device's reading; a select
-    that shows what it was told is no evidence.
+    The actual-duty role's live reading (``pump_signals.read_duty``) decides
+    first: the pump's own report of the duty it serves, ``dhw`` yes and
+    ``space``, ``defrost`` or ``idle`` no. Unread, the DHW climate's reading
+    (``inputs.read_dhw_running``) overrules the mode select, which may show
+    the optimizer's own write. Without either, the select's mode decides when
+    its state is the device's reading; a select that shows what it was told
+    is no evidence.
     """
+    if served is not None:
+        return served == "dhw"
     if climate is not None:
         return climate
     return mode_dhw if reads_back else None

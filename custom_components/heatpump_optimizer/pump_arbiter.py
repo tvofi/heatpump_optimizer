@@ -133,15 +133,14 @@ step is 15. The power switch has its own one-minute tick, armed by the
 cycle's first switch write whatever the option says (:func:`supply_tick`).
 
 **Observe keeps a ledger**, in observe and in control: per 15-minute step,
-the planned duty against what the pump did, read from what the integration
-already reads -- the measured electrical draw (running or not), the mode
-select (DHW only) and the tank temperature, closed into one verdict per
-step by :mod:`duty_ledger`. The last
-:func:`~.arbiter_record.log_steps` steps and their counts are in the diagnostics, kept on the
-record across a restart; the last closed step is the duty step sensor's state
-(:data:`DUTY_STEP_SIGNAL`). It is what decides whether control is worth turning on:
-``delivered`` over the other verdicts is how often the pump already does
-what the plan wanted.
+the planned duty against what the pump did, read from the measured
+electrical draw (running or not), the tank temperature and the hot-water
+evidence :func:`duty_ledger.dhw_evidence` ranks, closed into one verdict
+per step by :mod:`duty_ledger`. The last :func:`~.arbiter_record.log_steps`
+steps and their counts are in the diagnostics, kept on the record across a
+restart; the last closed step is the duty step sensor's state
+(:data:`DUTY_STEP_SIGNAL`). Whether control is worth turning on is decided by
+``delivered`` over the other verdicts: how often the pump already does what the plan wanted.
 
 **A latched fault suspends control** (:mod:`fault_hold`): while the pump's
 fault alarm holds, a pass writes nothing, an unload leaves the baseline row
@@ -217,7 +216,6 @@ from .thermal_model import (
     flow_setpoint_driven,
     flow_setpoint_for_level,
     modulation_floor_flow_c,
-    on_threshold_kw,
     plan_step_runs,
     planned_draw_runs,
 )
@@ -1473,14 +1471,15 @@ def _below_plan(inp: ArbiterInputs, plan: Any, now: datetime, room_k: float = 0.
 def ran_kw(inp: ArbiterInputs) -> float:
     """The MEASURED draw above which this step's ledger row counts a run.
 
-    The meter's question, owned by ``thermal_model.on_threshold_kw`` and not
-    the plan's: this reads the pass's measured draw
-    (``ArbiterInputs.measured_power_kw``), so half the modulation
-    floor is the right separator, and the plan's own running rule (which the
-    duty above takes) would count a standby draw as a run. One formula answered
-    both until R9 D12-s2-01; the two names are what keeps them apart.
+    The meter's question, owned by ``draw_range.meter_on_kw`` and not the
+    plan's: this reads the pass's measured draw
+    (``ArbiterInputs.measured_power_kw``), so half the modulation floor,
+    raised over the learned idle draw of ``ArbiterInputs.draw``, is the right
+    separator, and the plan's own running rule (which the duty above takes)
+    would count a standby draw as a run. One formula answered both until R9
+    D12-s2-01; the two names are what keeps them apart.
     """
-    return on_threshold_kw(inp.thermal.params)
+    return draw_range.meter_on_kw(inp.draw, inp.thermal.params)
 
 
 def _leased(inp: ArbiterInputs, held: ArbiterState, duty: str | None, now: datetime) -> str | None:
@@ -1837,7 +1836,8 @@ def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: date
     """Fold this pass into the step ledger (:func:`duty_ledger.observe`) with what it read."""
     power, entities = inp.measured_power_kw, _entities(inp.config)
     echo = pump_mode.resolve(getattr(_slot_state(inp, "mode"), "state", None)) == pump_mode.MODE_DHW
-    evidence = duty_ledger.dhw_evidence(read_dhw_running(inp.hass, entities["dhw_setpoint"]), echo,
+    evidence = duty_ledger.dhw_evidence(pump_signals.read_duty(_reader(inp.hass, inp.config))[0],
+                                        read_dhw_running(inp.hass, entities["dhw_setpoint"]), echo,
                                         reads_back(inp.hass, entities["mode"]))
     return duty_ledger.observe(held, inp, duty, now, ran=None if power is None else float(power) >= ran_kw(inp),
                                dhw_mode=evidence, dhw_echo=echo, start_below=_dhw_start_below_c(inp),

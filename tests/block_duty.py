@@ -1947,20 +1947,30 @@ def _dhw_evidence() -> None:
 
     check("precedence: the climate's reading overrules the select; without it a select that reads back decides, "
           "one that does not is no evidence",
-          lambda: [pick(c, m, b) for c in (True, False) for m in (True, False) for b in (True, False)]
+          lambda: [pick(None, c, m, b) for c in (True, False) for m in (True, False) for b in (True, False)]
           == [True] * 4 + [False] * 4
-          and [pick(None, m, b) for m in (True, False) for b in (True, False)] == [True, None, False, None])
+          and [pick(None, None, m, b) for m in (True, False) for b in (True, False)] == [True, None, False, None])
+    check("precedence: the actual-duty role's reading overrules the climate and the select: dhw True; space, "
+          "defrost and idle False, whatever the others read",
+          lambda: [pick(d, c, m, b) for d in ("dhw", "space", "defrost", "idle") for c in (True, False, None)
+                   for m in (True, False) for b in (True, False)] == [True] * 12 + [False] * 36)
 
     t0 = datetime(2026, 12, 5, 10, 0, tzinfo=UTC)
     params = ThermalParameters()
 
     def step(planned="dhw", *, select="DHW (Hot Water)", assumed=False, dhw="number", tank=(40.0, None),
-             kw=2.0):
+             kw=2.0, duty=None, duty_age_min=0):
         """One step, passes at 0, 1, 5, 10 and 14 min, closed by a pass at 15: its closed row.
 
-        ``dhw`` is the DHW set-point entity: ``number``, ``none``, or a climate ``(state, action)``."""
+        ``dhw`` is the DHW set-point entity: ``number``, ``none``, or a climate ``(state, action)``.
+        ``duty`` is the actual-duty sensor's state (``heat_pump_duty_entity``), ``None`` unconfigured, last
+        reported ``duty_age_min`` minutes before the wall clock the reader's age gate reads."""
         states = {}
         config = {"pump_duty_mode": "observe"}
+        if duty is not None:
+            seen = datetime.now(UTC) - timedelta(minutes=duty_age_min)
+            states["sensor.duty"] = FakeState(duty, last_updated=seen, last_reported=seen)
+            config["heat_pump_duty_entity"] = "sensor.duty"
         if select is not None:
             attrs = {"options": list(pump_mode.MODES), **({"assumed_state": True} if assumed else {})}
             states["select.mode"] = FakeState(select, attributes=attrs)
@@ -2052,6 +2062,44 @@ def _dhw_evidence() -> None:
           lambda: got(step("space", select="Heating", dhw=("heat", "heating"))) == ("dhw", "dhw-instead"))
     check("null control for row 11: with a number as the DHW set-point the same space step on a Heating select is delivered",
           lambda: got(step("space", select="Heating")) == ("space", "delivered"))
+    # Rows 12-15: the actual-duty sensor (heat_pump_duty_entity, #4223), each crossed with the readback select,
+    # the assumed_state select and the climate-off evidence. Cells: `pair CONF_HEAT_PUMP_DUTY_ENTITY=present &
+    # CONF_HEAT_PUMP_MODE_ENTITY=present|absent` and `pair CONF_DHW_SETPOINT_ENTITY=present|absent &
+    # CONF_HEAT_PUMP_DUTY_ENTITY=present`; the sensor absent is rows 1-11 (the null control).
+    evidences = ({}, {"assumed": True}, {"dhw": ("off", None)})
+    check("row 12 duty hot_water: delivered with the hot-water minutes under a readback, an assumed_state and a "
+          "climate-off select, also with a climate idle, no mode select or no DHW set-point",
+          lambda: [got(step(duty="hot_water", **e)) for e in evidences] == [("dhw", "delivered")] * 3
+          and [step(duty="hot_water", **e)["dhw_min"] for e in evidences] == [15] * 3
+          and got(step(duty="hot_water", dhw=("heat", "idle"))) == ("dhw", "delivered")
+          and got(step(duty="hot_water", select=None)) == ("dhw", "delivered")
+          and got(step(duty="hot_water", dhw="none", assumed=True)) == ("dhw", "delivered"))
+    check("row 13 duty heating: a readback select showing DHW no longer closes delivered (#4243): space-instead "
+          "with no hot-water minutes, under each select, over a climate heating and with no DHW set-point",
+          lambda: [got(step(duty="heating", **e)) for e in evidences] == [("space", "space-instead")] * 3
+          and [step(duty="heating", **e)["dhw_min"] for e in evidences] == [0] * 3
+          and got(step(duty="heating", dhw=("heat", "heating"))) == ("space", "space-instead")
+          and got(step(duty="heating", dhw="none")) == ("space", "space-instead"))
+    check("row 13 a flat tank at both ends under duty heating is space-instead, a tank rise still delivered",
+          lambda: got(step(duty="heating", tank=flat)) == ("space", "space-instead")
+          and got(step(duty="heating", assumed=True, tank=rose)) == ("dhw", "delivered"))
+    check("row 14 duty idle (no_request) or defrost on a run: not hot water, space-instead, under each select",
+          lambda: [got(step(duty=d, **e)) for d in ("no_request", "defrost") for e in evidences]
+          == [("space", "space-instead")] * 6)
+    check("row 15 duty stale, unavailable or a word the vocabulary does not hold: unread, so each select closes "
+          "as with no sensor (rows 2, 4, 5)",
+          lambda: [got(step(duty=d, duty_age_min=a, **e)) for d, a in (("hot_water", 120), ("heating", 120),
+                                                                         ("unavailable", 0), ("pumping", 0))
+                   for e in evidences]
+          == [("dhw", "delivered"), (None, "unknown"), ("space", "space-instead")] * 4)
+    check("row 15 null control: the sensor fresh at 29 min is read, stale past its 30 min age is not",
+          lambda: got(step(duty="heating", duty_age_min=29)) == ("space", "space-instead")
+          and got(step(duty="heating", duty_age_min=31)) == ("dhw", "delivered"))
+    check("rows 12-13 on space and idle steps: duty heating delivers a space step on an assumed DHW echo, duty "
+          "hot_water makes it dhw-instead on a Heating select; an idle step that ran on duty heating is space-instead",
+          lambda: got(step("space", assumed=True, duty="heating")) == ("space", "delivered")
+          and got(step("space", select="Heating", duty="hot_water")) == ("dhw", "dhw-instead")
+          and got(step("idle", assumed=True, duty="heating")) == ("space", "space-instead"))
 
 
 def _ledger_kept() -> None:

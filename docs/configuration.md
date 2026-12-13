@@ -261,7 +261,7 @@ the saving comes from.
 | Hot water used per day | 150 L/day | 50–1500 | As on [Hot water tank and inlet](#hot-water-tank-and-inlet). |
 | Tank heat loss | 0.3 °C/h | 0.05–3.0, 0.05 steps | As on [Hot water tank and inlet](#hot-water-tank-and-inlet). |
 | Only plan hot water for set times | on | on/off | As on [Hot water](#hot-water). |
-| When you need hot water | `06:00-08:30, 17:00-22:00` | 24-hour times, comma separated | The tank is heated in the cheapest hours before each period. Each period must be at least 15 minutes — one planning step; a shorter one can fall between two steps and never take effect. Leave empty to let the integration learn your habits from actual usage. |
+| When you need hot water | `06:00-08:30, 17:00-22:00` | 24-hour times, comma separated | The tank is heated in the cheapest hours before each period. Each period must be at least 15 minutes, and one starting between quarter hours applies from the quarter hour before it. A set time is written as a short period, as on [Hot water](#hot-water). Leave empty to let the integration learn your habits from actual usage. |
 | Let the tank cool to | 20 °C | 10–55 | As on [Hot water](#hot-water). |
 | Run an anti-legionella cycle | on | on/off | As on [Hot water](#hot-water). |
 | Anti-legionella temperature | 60 °C | 55–70 | The temperature each cycle heats the tank to; 60 °C is the default, not a recommendation. Take the value from local guidance or your installer. This applies only while a cycle is running: if it is above the charge limit above, the tank goes above that limit for the cycle and at no other time. |
@@ -397,7 +397,7 @@ advanced pages.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Only plan hot water for set times | on | on/off | Off keeps the tank hot around the clock, which costs noticeably more. |
-| When you need hot water | `06:00-08:30, 17:00-22:00` | 24-hour times, comma separated | The tank is heated in the cheapest hours before each period. Each period must be at least 15 minutes. Leave empty to let the integration learn your habits from actual usage. |
+| When you need hot water | `06:00-08:30, 17:00-22:00` | 24-hour times, comma separated | The tank is heated in the cheapest hours before each period, so it is at the hot water temperature you need, plus what the period is expected to use, when the period starts. The plan works in 15-minute steps: a period starting between two, such as 10:40, applies from the step it falls in (10:30), so the tank is ready by the time typed. Each period must be at least 15 minutes, one planning step. For hot water by a set time, write a short period starting on the quarter hour at or before it, such as `Fr 10:30-10:45` for a 10:40 shower on Fridays: the tank must be ready when it starts, and outside the periods only *Let the tank cool to* applies. Leave empty to let the integration learn your habits from actual usage. |
 | Holiday hot-water windows | empty | same grammar | Used on days the holiday calendar is on, instead of weekday/weekend. Leave empty to keep the ordinary schedule. |
 | Customize by weekday | off | on/off | Reveals seven fields, one per weekday, below the ordinary ones. |
 | Monday | empty | 24-hour times, comma separated | Hot-water times for Mondays only. Leave empty to inherit. |
@@ -662,7 +662,7 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
 | Space backup heater | none | a flag entity | On while the pump's own electric backup heater runs in the space heating circuit. Those kilowatts are not the compressor, so the optimizer stops reading the meter as an efficiency measurement while it is on — but the heat still counts, because it is real heat into the house. Worth filling in mainly on a pump that publishes no power meter, where there is otherwise no way to notice the element at all. |
 | Hot water tank booster | none | a flag entity | On while the electric heater in the hot water tank runs. Treated like the backup heater above, and each switch-on is also recorded as a hot water rescue: if those recur and you have turned on immersion feedback, the plan starts heating the tank a little earlier. |
 | Capacity limited (night mode) | none | a flag entity | On while the pump runs at a reduced compressor speed — night or silent mode on most units. Efficiency and capacity are not learned from those intervals, because what the machine shows then is the cap's. Cost and heat accounting still use the measured power: a speed-capped compressor draws exactly what the meter says. |
-| Duty under way | none | a `sensor` / `select` / `input_select` | The pump's operating-state sensor: the duty it serves this minute — heating, hot water (`hot_water`), defrost or idle (`no_request`). With **Pump duty control** at Control and hot water planned, a hot-water charge the pump started on its own (after a restart, say) is kept for the shortest hot-water leg instead of being cut by the next heating write, and is let go as soon as the sensor leaves hot water. Left empty, the optimizer judges the duty from the mode it wrote. |
+| Duty under way | none | a `sensor` / `select` / `input_select` | The pump's operating-state sensor: the duty it serves this minute — heating, hot water (`hot_water`), defrost or idle (`no_request`). With **Pump duty control** at Control and hot water planned, a hot-water charge the pump started on its own (after a restart, say) is kept for the shortest hot-water leg instead of being cut by the next heating write, and is let go as soon as the sensor leaves hot water. It also decides what the duty ledger counts as a hot-water run (see *A mode select that shows its own write*). Left empty, the optimizer judges the duty from the mode it wrote. |
 | Supply (flow) water temperature | none | a `temperature` sensor | The water the pump is sending out to the heating system. The optimizer learns how far your system's supply runs from the model's own weather curve (an installer offset, or a curve set steeper or flatter than the model's). On its own that offset is recorded only. It changes plans and costs only when *Price the supply temperature lift* on **Heating system and heat storage** is on; otherwise the learned COP scale still absorbs the extra lift of hotter water. Most useful on a system with no buffer tank, where the pump feeds the radiators or floor loops directly. |
 | Return water temperature | none | a `temperature` sensor | The water coming back to the pump. **Check which pipe this is.** See the note below. |
 
@@ -1064,11 +1064,15 @@ decide how well.
   `optimistic`, in Home Assistant or in ESPHome, shows the option last
   selected, not the mode the pump reports. The optimizer then reads its own
   write back in two places:
-  - The ledger above takes a hot-water run from the pump's own hot-water
-    thermostat first: a `climate` set as the **Heat pump DHW set-point
+  - The ledger above takes a hot-water run from the **Duty under way**
+    sensor first: while it reads, *hot water* is a hot-water run and heating,
+    defrost or idle is not, whatever the select or the thermostat shows. A
+    sensor that is stale, unavailable or reads a word the optimizer does not
+    know is not read. Next comes the pump's own hot-water thermostat: a
+    `climate` set as the **Heat pump DHW set-point
     entity** that reports what it is doing (*heating*, *idle* or *off*) says
     whether hot water is being made, and one whose mode is *off* says it is
-    not, whatever the select shows. With no such reading, a select that Home
+    not, whatever the select shows. With neither reading, a select that Home
     Assistant marks as showing an assumed state (a Home Assistant template
     select set to `optimistic`) is not taken as a sign either way: a
     hot-water step on which the pump ran then closes *unknown*, or *no-rise*
@@ -1077,7 +1081,7 @@ decide how well.
     counted as hot-water minutes. Heating and idle steps are scored from
     the select as it shows.
   - An ESPHome select set to `optimistic` is not marked that way, so with no
-    hot-water thermostat reading, a hot-water step with the tank missing at
+    duty sensor or hot-water thermostat reading, a hot-water step with the tank missing at
     either end still closes *delivered* whenever the power entity read the
     pump running, whatever the pump made. A tank that rose decides either
     way.
@@ -1086,9 +1090,9 @@ decide how well.
     not hold a setting the optimizer wrote* is never raised for the mode. A
     change made on the select itself still shows, and is written back.
 
-  The remedy is a hot-water thermostat that reports what it is doing, set
-  as the **Heat pump DHW set-point entity**, or a tank sensor that reads at
-  every step's edges. Only the thermostat's set-point is ever written; its
+  The remedy is a **Duty under way** sensor, a hot-water thermostat that
+  reports what it is doing, set as the **Heat pump DHW set-point entity**,
+  or a tank sensor that reads at every step's edges. Only the thermostat's set-point is ever written; its
   mode and what it reports are read, never changed.
 
 #### A pump that reports a fault
@@ -1371,7 +1375,7 @@ opt-in learners are on **Advanced learning features**.
 | Plan within measured heat pump capacity | off | on/off | Learns how much heat the pump has actually delivered at each outdoor temperature. It can only trim optimism — at least 60 % of nameplate always stays available. |
 | Learn how much sun the windows really admit | off | on/off | Scales solar gain against sunny-hour prediction errors, clamped between 0.3× and 2× the configured value. |
 | Learn the household's daily heat rhythm | off | on/off | Learns a per-hour internal-gains profile from dark-hour prediction errors, tethered to the configured value. |
-| Learn a correction to the heat curve | off | on/off | Learns a standing correction from days that held comfort with room to spare — clamped, and snapping back to the installer's curve on any comfort miss. It can only cool an over-hot curve, never heat. |
+| Learn a correction to the heat curve | off | on/off | Shown when *Heat curve control* stores an *Offset command topic*, a *Legacy JSON command topic* or a *Heat-curve offset entity*: without one, nothing would apply the correction. Learns a standing correction from days that held comfort with room to spare — clamped, and snapping back to the installer's curve on any comfort miss. It can only cool an over-hot curve, never heat. |
 
 ### Fuse and peak guards
 

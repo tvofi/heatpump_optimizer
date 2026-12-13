@@ -2,5 +2,5 @@
   "anchor": "custom_components/heatpump_optimizer/duty_ledger.py:dhw_evidence RETURN_DEL da91d89a",
   "killed_by": "tests/block_duty.py",
   "old": "    return mode_dhw if reads_back else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=7."
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=9."
 }

@@ -1,3 +1,39 @@
+## v10.4.3
+
+**Patch stamp: 6 merges since v10.4.2: a hot-water window binds from the step it opens in, the meter's running threshold clears the learned idle draw, and the heat-curve learner stays off when nothing applies its bias.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4253 A hot-water window that opens between two 15-minute boundaries (for example 13:40-13:55) now binds from the step it opens in, so the tank is ready by the time typed instead of up to 14 minutes after (#4242, reported by nickles-lee).
+- #4226 The meter's running threshold is raised above the learned idle draw (capped at the configured minimum), so a pump whose standby draws more than half its minimum is no longer counted as running and no longer books a start on every standby/run transition.
+- #4159 The heat-curve learner collects no evidence and moves no bias unless a sink applies it (an ECL110 command topic or the curve entity); with none stored it no longer publishes a bias nothing applies or logs one as applied.
+
+### Evidence, tests and tooling
+
+- #4250 The nightly Home Assistant run checks the typing pin against the latest stable Home Assistant and refuses a pin behind it; an unreadable stable version only warns.
+- #4260 The owner-only probe exempts the local session-messaging token by its exact name.
+- #4257 The merge-main bot leaves a head that holds a merge verdict untouched, so the head stays on its verdict until its merge turn.
+
+## v10.4.2
+
+**Patch stamp: 6 merges since v10.4.1: the hot-water leg minimum is raised by an approach time learned per install, and failure messages are translated into the user's language instead of splicing English text.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4224 The optimizer learns, per install, how long the pump takes to bring the supply temperature up to the tank at the start of a hot-water charge, and raises the hot-water leg minimum by that approach so a short charge is not cut before it delivers heat (#3529). It rides the existing hot-water leg minimum: with *mode_leg_dhw_min_minutes* at 0 it stays off, and there is no new setting. An install that never learns an approach behaves as before.
+- #4222 Known failure causes (update failed, Tibber sign-in and fetch failures and the like) are shown as a sentence in the user's language (en, sv, de, da, fi, nb) with the numbers or entity ids filled in, instead of splicing the English cause into a translated message. An unrecognised cause keeps its English text behind a fixed "technical detail" mark (#3798).
+
+### Evidence, tests and tooling
+
+- #4248 The staleness guard on input readings is pinned by tests at every place the coordinator reads one, so a stale hot-water, buffer, power or energy reading can no longer reach the plan as current unnoticed.
+- #4203 The governance self-test job on main runs inside its time limit.
+- #4234 Main's measured self-test reads are absorbed into the scoped-CI table.
+- #4235 Delivery-status rows recorded for the previous window's merges.
+
 ## v10.4.1
 
 **Patch stamp: 8 merges since v10.4.0: a hot-water charge the pump starts after a restart is no longer cut by the first heating write, the hot-water draw learner books each charge episode by the heat counter, the lower setpoint stays within the maximum temperature, and a refused what-if never shows server English.**
