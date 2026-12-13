@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from datetime import datetime
 from typing import Any, NamedTuple
+from weakref import WeakSet
 
 import numpy as np
 
@@ -116,6 +117,11 @@ def learned_zone_temperature(
     if params.two_zone_enabled:
         return state.upper_floor_temperature
     return state.room_temperature
+
+
+#: The coordinators whose baseline holds a lower zone a replay carried; nothing keeps it across a setup,
+#: so until one has, the carry opens at ``ThermalModel.lower_zone_at_rest`` (R11-D12-TWOZONE-LEARNER-P2).
+LOWER_ZONE_CARRIED: WeakSet[Any] = WeakSet()
 
 
 def carried_lower_zone(baseline: ThermalState, opening: ThermalState, end: ThermalState | None) -> ThermalState:

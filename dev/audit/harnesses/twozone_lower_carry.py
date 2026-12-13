@@ -2,7 +2,7 @@
 """R11-D12-TWOZONE-NO-LOWER-LEARNER: the house scale on two zones with no lower-floor sensor.
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/twozone_lower_carry.py \
-        [--power 1.43] [--cycles 96] [--truth-scale 1.0] [--restart-every K] [--warmup-from P0] [--no-oracle-slab]
+        [--power 1.43] [--cycles 96] [--truth-scale 1.0] [--restart-every K] [--warmup-from P0] [--no-oracle-slab] [--power-entity]
 
 A closed loop of the real ``HeatPumpOptimizerCoordinator._update_current_state`` on a
 two-zone plant stepped by a frozen copy of the coordinator's own ThermalModel (its
@@ -27,8 +27,10 @@ replaces the coordinator every K cycles by a fresh one holding the learnt ``_hou
 and ``_house_heat_loss_samples`` (a Home Assistant restart: what the thermal store restores, nothing
 else); --warmup-from P0 starts the plant at its steady state under P0 kW, then commands --power, so
 the lower zone is out of rest at the first close; --no-oracle-slab leaves the interval's start slab
-the tree's own estimate (an unsensed slab). Each CELL also prints ``min_scale``, the house scale's
-farthest point from --truth-scale over the run.
+the tree's own estimate (an unsensed slab), which with no solve and no power entity never moves from
+its first seed (room + 1 K); --power-entity maps a power entity reading --power kW, so the tree
+advances that slab (``coordinator._propagated_slab``). Each CELL also prints ``min_scale``, the house
+scale's farthest point from --truth-scale over the run, and the published slab beside the true one.
 """
 import asyncio
 import copy
@@ -49,6 +51,7 @@ def opt(n, d):
 
 
 P, N, SCALE = opt("--power", 1.43), int(opt("--cycles", 96)), opt("--truth-scale", 1.0)
+POWER_ENT = "--power-entity" in argv
 RESTART, P0, ORACLE = int(opt("--restart-every", 0)), opt("--warmup-from", P), "--no-oracle-slab" not in argv
 sys.argv = sys.argv[:1]
 import logging  # noqa: E402
@@ -89,6 +92,8 @@ def arm(name, lower, indoor=True):
         cfg["indoor_temp_entity"] = "sensor.indoor"
     if lower:
         cfg["lower_floor_temp_entity"] = "sensor.lower"
+    if POWER_ENT:
+        cfg["heat_pump_power_entity"] = "sensor.power"
     hass = FakeHass()
 
     def setup(learnt=None):
@@ -115,6 +120,8 @@ def arm(name, lower, indoor=True):
         if RESTART and i and i % RESTART == 0:
             coord = setup(coord)
         read(hass, "sensor.outdoor", OUT)
+        if POWER_ENT:
+            hass.states.set("sensor.power", FakeState(str(P), attributes={"unit_of_measurement": "kW"}))
         read(hass, "sensor.indoor", truth.upper_floor_temperature)
         if lower:
             read(hass, "sensor.lower", truth.lower_floor_temperature)
@@ -135,7 +142,7 @@ def arm(name, lower, indoor=True):
     print(f"CELL {name}\thouse_scale={coord._house_heat_loss_scale:.4f}\ttruth_scale={SCALE}"
           f"\tbaseline_lower={coord._last_house_sample.lower_floor_temperature:.3f}"
           f"\ttrue_lower={truth.lower_floor_temperature:.3f}\ttrue_upper={truth.upper_floor_temperature:.3f}"
-          f"\tcarry={carry}\tpower={P}\tcycles={N}\tmin_scale={worst:.4f}"
+          f"\tslab={coord._ctx._current_state.slab_temperature:.3f}\ttrue_slab={truth.slab_temperature:.3f}\tcarry={carry}\tpower={P}\tcycles={N}\tmin_scale={worst:.4f}"
           f"\trestart_every={RESTART}\twarmup_from={P0}\toracle_slab={ORACLE}")
 
 

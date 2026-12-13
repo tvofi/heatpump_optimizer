@@ -2746,12 +2746,18 @@ def _tl_read(c, entity, value):
     c.hass.states.set(entity, _TlState(str(round(value, 3)), attributes={"unit_of_measurement": "\u00b0C"}))
 
 
-def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0):
-    """``(house scale, baseline lower, true lower)`` after ``cycles`` real cycles at steady state."""
+def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0, slab_sensed=True):
+    """``(house scale, baseline lower, true lower)`` after ``cycles`` real cycles at steady state.
+
+    ``slab_sensed=False``: no oracle slab; a power entity reads the commanded kW, so the tree's own
+    estimate advances the slab (``_propagated_slab``).
+    """
     cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
            "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0}
     if lower_sensor:
         cfg["lower_floor_temp_entity"] = "sensor.lower"
+    if not slab_sensed:
+        cfg["heat_pump_power_entity"] = "sensor.power"
     c = _t2_coord(**cfg)
     truth_model = _tl_copy.deepcopy(c._thermal_model)
     truth_model.params = replace(truth_model.params, house_heat_loss_scale=truth_scale)
@@ -2768,8 +2774,10 @@ def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0):
             _tl_read(c, "sensor.indoor", truth.upper_floor_temperature)
             if lower_sensor:
                 _tl_read(c, "sensor.lower", truth.lower_floor_temperature)
+            if not slab_sensed:
+                c.hass.states.set("sensor.power", _TlState(str(_TL_P), attributes={"unit_of_measurement": "kW"}))
             _nl_dt.freeze(t)
-            if c._last_house_sample is not None and prev is not None:  # an oracle slab, every row alike
+            if slab_sensed and c._last_house_sample is not None and prev is not None:  # an oracle slab
                 c._last_house_sample = replace(c._last_house_sample, slab_temperature=prev.slab_temperature)
             c._current_action = {"power": _TL_P}
             _nl_aio.run(c._update_current_state())
@@ -2807,6 +2815,21 @@ _tl_setup = {
     "two-zone, no lower sensor": _tl_loop(24, lower_sensor=False),
     "two-zone, lower sensor (null)": _tl_loop(24, lower_sensor=True),
 }
+# And with the slab the tree's own estimate (no floor-return sensor, a power entity read): the slab's
+# replay opened at the room stand-in, so the slab settled about 1 K cold, the carried lower zone with it,
+# and the house scale booked it (0.90 after 4 days); it opens at the learners' opening lower zone now.
+_tl_slab = {
+    "two-zone, no lower sensor, slab estimated": _tl_loop(192, lower_sensor=False, slab_sensed=False),
+    "two-zone, lower sensor, slab estimated (null)": _tl_loop(192, lower_sensor=True, slab_sensed=False),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: with the slab estimated (power entity, no floor return) and no lower-floor "
+    "sensor the house scale holds at the plant's 1.0 over 96 h, as the mapped sensor's row does",
+    all(abs(v[0] - 1.0) < 0.01 for v in _tl_slab.values())
+    and abs(_tl_slab["two-zone, no lower sensor, slab estimated"][1]
+            - _tl_slab["two-zone, no lower sensor, slab estimated"][2]) < 0.15,
+    "\n".join(f"{k}: scale {v[0]:.4f} baseline lower {v[1]:.3f} true {v[2]:.3f}" for k, v in _tl_slab.items()),
+)
 R.check(
     "R11-D12-TWOZONE-LEARNER-P2: over a setup's first 12 h with no lower-floor sensor the house scale "
     "holds at the plant's 1.0, as the mapped sensor's row does, and the baseline's lower zone is the true one",
@@ -2841,7 +2864,8 @@ def _tl_carry(*, two_zone=True, lower=False, indoor=True, opened=True, gap_h=0.5
     if indoor:
         cfg["indoor_temp_entity"] = "sensor.indoor"
     c = _t2_coord(**cfg)
-    c._lower_zone_carried = carried
+    if carried:
+        _nl_cm.LOWER_ZONE_CARRIED.add(c)
     c._current_action, c._measured_power = {"power": 2.0}, measured_kw  # the power entity's read, kW
     c._current_state = replace(_NL_STATE, lower_floor_temperature=20.6)  # the opening's (an earlier carry)
     if opened:
@@ -2967,6 +2991,59 @@ R.check(
     all(abs(e) < 1e-6 and g > 0.5 for _, g, e in _tl_rest_err),
     str(_tl_rest_err),
 )
+# R11-D12-TWOZONE-LEARNER-P2: the slab estimate's replay (``_propagated_slab``, slab unsensed) opens at the
+# learners' opening lower zone: the carried one (20.6), a setup's rest value, a mapped sensor's snapshot; the
+# cycle's state (21.0, the stand-in) only with no interval. One real ``_async_learn_interval`` per row.
+def _tl_slab_open(*, carried=True, **config):
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", "indoor_temp_entity": "sensor.indoor", **config}
+    if config.pop("two_zone", True):
+        cfg.update(upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+    cfg.pop("two_zone", None)
+    c = _t2_coord(**cfg)
+    if carried:
+        _nl_cm.LOWER_ZONE_CARRIED.add(c)
+    c._current_action = {"power": 2.0}
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=20.6 if carried else _NL_STATE.room_temperature)
+    _nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
+    try:
+        c._close_fabric_interval()
+    finally:
+        _nl_dt.freeze(None)
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)
+    opened, real = [], (_nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw)
+
+    async def spy(coord, state, power, start, dt_h, label, heat_kw):
+        if label == "Slab estimate":
+            opened.append(state.lower_floor_temperature)
+        return None
+
+    _nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw = spy, lambda *a, **k: 2.0
+    try:
+        _nl_at(c, lambda: _nl_aio.run(c._async_learn_interval(c._current_state, slab_unsensed=True)))
+    finally:
+        _nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw = real
+    return opened
+
+
+_tl_slab_rows = {
+    "two-zone, no lower sensor": _tl_slab_open(),
+    "two-zone, no lower sensor, setup's first": _tl_slab_open(carried=False),
+    "two-zone, no lower sensor, no interval (power entity unread)": _tl_slab_open(heat_pump_power_entity="sensor.power"),
+    "two-zone, lower sensor": _tl_slab_open(lower_floor_temp_entity="sensor.lower"),
+    "one zone": _tl_slab_open(two_zone=False),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: the slab estimate's replay opens at the learners' opening lower zone -- the "
+    "carried 20.6, a setup's rest value, a mapped sensor's snapshot -- and at the cycle's state only with no interval",
+    _tl_slab_rows == {
+        "two-zone, no lower sensor": [20.6], "two-zone, no lower sensor, setup's first": [_tl_rest],
+        "two-zone, no lower sensor, no interval (power entity unread)": [21.0],
+        "two-zone, lower sensor": [20.6], "one zone": [20.6],
+    },
+    "\n".join(f"{k}: {v}" for k, v in _tl_slab_rows.items()),
+)
+
+
 # The carry's second reader: a heat counter's span (re)opened this cycle anchors at the learners'
 # baseline (``HeatEnergyMeter.settle``), so its replay opens from the carried lower zone, as the
 # per-cycle learners' does. One real ``_async_learn_interval`` per row, the counter's first read

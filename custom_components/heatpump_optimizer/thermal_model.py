@@ -4149,23 +4149,17 @@ class ThermalModel:
         ) / p.lower_floor_thermal_mass
         return dT_upper, dT_lower, dT_slab
 
-    def lower_zone_at_rest(
-        self, state: ThermalState, wind_speed: float, precipitation: float, hour_of_day: float,
-    ) -> float:
-        """The lower zone at which its own rate is zero, the upper zone, slab and outdoor held at ``state``'s, °C.
+    def lower_zone_at_rest(self, state: ThermalState, wind_speed: float, precipitation: float, hour_of_day: float) -> float:
+        """The lower zone, °C, whose own rate is zero with ``state``'s upper zone, slab and outdoor: a house at rest's.
 
-        The model's estimate of a lower zone nothing measures, at rest: exact for a house in steady state,
-        the room temperature's 1 K cold bias gone elsewhere (R11-D12-TWOZONE-LEARNER-P2). The rate
-        :meth:`_two_zone_rates` returns is affine in that zone with a slope set by its couplings, which the
-        configured ranges keep non-zero, so two evaluations solve it with no second copy of the balance.
+        Not the room stand-in's 1 K cold (R11-D12-TWOZONE-LEARNER-P2). :meth:`_two_zone_rates` is affine in it,
+        sloped by its couplings (non-zero in every configured range), so two evaluations solve it.
         """
         def rate(lower: float) -> float:
-            return float(self._two_zone_rates(
-                state.upper_floor_temperature, lower, state.slab_temperature, state.outdoor_temperature,
-                0.0, 0.0, *self._zone_loss(wind_speed, precipitation), state.solar_radiation, hour_of_day)[1])
-
-        at, rate_at = state.upper_floor_temperature, rate(state.upper_floor_temperature)
-        return at - rate_at / (rate(at + 1.0) - rate_at)
+            return float(self._two_zone_rates(state.upper_floor_temperature, lower, state.slab_temperature, state.outdoor_temperature,
+                                              0.0, 0.0, *self._zone_loss(wind_speed, precipitation), state.solar_radiation, hour_of_day)[1])
+        at = state.upper_floor_temperature
+        return at - rate(at) / (rate(at + 1.0) - rate(at))
 
     def _substeps_and_loss(
         self, wind_speed: float, precipitation: float, dt_hours: float,
