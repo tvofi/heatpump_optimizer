@@ -1,8 +1,9 @@
-review_carry: 2711397ff -> b18479828  main=origin/main
-  branch-only commits: 4
-  why: f773db66b24170e0b3b71d31a1b4c21aa2e6257b is not the automatic merge of its parents
-  f773db66b  Merge remote-tracking branch 'origin/main' into work
-  5c2e08034  structure: record class_excess_loc 16792 -> 16789 at the merge with origin/main 2c6ade6f
-  531a88ff0  Merge commit '5c2e08034bc553ec5820b8b338f79e75878bbe47' into fix/r11-d0-solver-basins-p2-optc-r2
-  b18479828  Merge remote-tracking branch 'origin/main' into fix/r11-d0-solver-basins-p2-optc-r2
+review_carry: b18479828 -> 4d8fa991a  main=origin/main
+  branch-only commits: 5
+  why: a97a364178f836c5c8c1abe7116b68bed77ca83f is not the automatic merge of its parents
+  4d1ad0698  Merge remote-tracking branch 'origin/main' into fix/r11-d0-solver-basins-p2-optc-r2
+  a97a36417  Merge origin/main 72445a43ec into fix/r11-d0-solver-basins-p2-optc-r2
+  9b3a17765  structure: re-record class_excess_loc 16752 -> 16758 and module_excess_loc 21544 -> 21546 at the merge of origin/main 72445a43ec
+  f1b9880ec  claim: start_below_band moves at the merge of origin/main 72445a43ec
+  4d8fa991a  Merge the #4240 merge-main handoff f1b9880e into the PR head 4d1ad069
 review_carry: FRESH-REVIEW

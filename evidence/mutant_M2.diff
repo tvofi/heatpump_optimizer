@@ -1,0 +1,4 @@
+2291c2291
+<         guess, ranked(energy), headroom * 0.5, ranked(energy * _LOW_ENERGY_START_FRACTION),
+---
+>         guess, ranked(energy), headroom * 0.5, ranked(energy * _LOW_ENERGY_START_FRACTION), headroom * 0.0,
