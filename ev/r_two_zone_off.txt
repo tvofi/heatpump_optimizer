@@ -1,0 +1,15 @@
+two_zone_off KILLED rc=1
+  FAIL R11-D12-no-indoor-lower-floor: two zones and a lower-floor sensor learn the ratio with an indoor entity, a list or not, and freeze no
+  FAIL hybrid source in the kernel, single- and two-zone: zero capacity is the source off bit for bit; an uncapped source books heat and war
+  FAIL hybrid source, D12 rows: a combi store's hot-water flux travels with the source through the scalar step and the batch twin to the bit
+  FAIL two-zone valve batch twin at the store's floor: a store just above the coldest zone with the pump off gives the emitters nothing, bit
+  FAIL in an 8 °C room the batch twin still equals the scalar walk's buffer and wood tank, bit for bit  [['two zones, no valve', 'two zones
+  FAIL a colder room ends every modelled buffer colder; the unmodelled one-zone tank is untouched  [{'one zone, no valve': 0.0, 'one zone, v
+  FAIL a colder room ends the wood tank colder  [{20.0: np.float64(70.0), 8.0: np.float64(70.0)}]
+  FAIL every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)  [{('thermal_model', '_valve
+  FAIL the wood temps the DHW planner prices the coil at are the published plan's  [max |priced - published coil read| 0.8550 K over 96 step
+  FAIL and the draws it credits are the draws the published plan's coil applies, step by step  [max |priced - published coil read| 0.8550 K 
+  FAIL hybrid source on, two zones: the store's and the source's heat sum to the metered mean, the source booked  [m0=0.8337 src0=0.0000 m1=
+  FAIL hybrid source on, two zones: the forced pass's store delivery (lift_delivery) plus _step_source_kw equals house_heat_kw, read apart f
+  FAIL the replayed interval on each zone layout (one / two on / auto): the source lifts each circuit to its own kernel's curve, so a tank u
+  FAIL the replayed interval with a house flow meter present or absent, on one zone and two: the step receives the meter's kW and its emitte

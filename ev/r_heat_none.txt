@@ -1,0 +1,2 @@
+heat_none KILLED rc=1
+  FAIL the replayed interval with a heat meter present or absent, on one zone and two: the step receives the meter's kW as the pump's heat (
