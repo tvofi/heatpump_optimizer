@@ -430,22 +430,17 @@ def _dhw_build(
 ) -> tuple[Any, np.ndarray]:
     """One hot-water build, with what every pass of a solve hands the planner.
 
-    The block honours an external ceiling through one scalar, the horizon's
-    minimum -- the same conservative, never-over-the-line approximation the
-    fuse guard's cap already makes. A quiet silent window's cap therefore
-    bounds every block the same way (#1910); its OFF steps are per-step,
-    through the forced-off door where the energy is re-bought elsewhere. The
-    mode's block rides every build (#1747): a replan without it plans hot
-    water the mode cannot make, and masks the breach.
+    The external ceiling goes per step (``dhw_planner._dhw_run_levels``): a
+    step it leaves no running level is off for hot water, through the same
+    forced-off door as a quiet window's OFF steps (#1910), and the rest bound
+    the block by their minimum. The mode's block rides every build (#1747): a
+    replan without it plans hot water the mode cannot make, and masks the
+    breach.
     """
     return planner._build_dhw_requirements(
         h,
         p_max=p_max,
-        p_run_cap=(
-            float(np.min(h.power_caps_extra))
-            if h.power_caps_extra is not None
-            else None
-        ),
+        run_caps=h.power_caps_extra,
         blocked=h.dhw_blocked,
         off_steps=h.off_steps,
         **extra,

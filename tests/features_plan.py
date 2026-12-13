@@ -4141,6 +4141,134 @@ R.check(
     f"space={sorted(set(_cc_reasons))} dhw={sorted(set(_cc_dreasons))}",
 )
 
+# --- R11-D12-clamped-floor: the clamped install's floor in the cap sources ---
+# The same golden house (p_min 3.0, p_max 3.5). (a) The capacity envelope is
+# floored at a clamped pump's p_min, so it trims but never switches the pump
+# off; a modulating pump's envelope keeps its CAPACITY_FLOOR_FRACTION floor
+# (null). (b) The hot-water block reads the cap per step: a step capped under
+# its lowest running level is off for hot water, the rest bound it, so one
+# step at 0.0 no longer re-rates every block. (c) On a clamped install the
+# block runs at p_min or above: 0.8 of 3.5 kW is 2.8 kW, under the floor.
+from heatpump_optimizer import dhw_charges as _cf_dch, dhw_planner as _cf_dp  # noqa: E402
+from heatpump_optimizer.plan_step import plan_step_start as _cf_pss  # noqa: E402
+
+_cf_env_floor = Coord._capacity_caps(_cc_env_host, _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model, _CC_PMIN)
+_cf_env_high = Coord._capacity_caps(_cc_env_host, _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model, 5.0)
+R.check(
+    "clamped floor: the envelope cap is floored at a clamped pump's p_min (3.0), at 0.6 of nameplate "
+    "(2.1) with no floor handed in, and a floor over nameplate caps nothing",
+    _cf_env_floor is not None and float(_cf_env_floor.min()) == _CC_PMIN
+    and _cc_env_caps is not None and abs(float(_cc_env_caps.min()) - _CC_CAP) < 1e-9 and _cf_env_high is None,
+    f"floor={None if _cf_env_floor is None else float(_cf_env_floor.min())} "
+    f"none={None if _cc_env_caps is None else float(_cc_env_caps.min())} high={_cf_env_high}",
+)
+_cf_env_row = _cc_solve(_cf_env_floor)
+R.check(
+    "clamped floor: under the envelope floored at p_min the clamped pump keeps heating, under the cap, none in (0, p_min)",
+    _cf_env_row.over == 0 and _cf_env_row.sub == 0 and float(_cf_env_row.space.sum()) > 1.0,
+    f"over={_cf_env_row.over} sub={_cf_env_row.sub} space={float(_cf_env_row.space.sum()):.3f}",
+)
+
+
+def _cf_coord(modulation):
+    """A live coordinator on a learned envelope (every bucket at 0.1 kW
+    thermal), 48 hours of flat price and weather: the scheduled solve's road."""
+    states = {"sensor.indoor": FakeState("21.0", unit="°C"), "sensor.outdoor": FakeState("-5.0", unit="°C")}
+    coord = Coord(FakeHass(states), _DsFakeEntry(data={
+        "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+        "outdoor_temp_entity": "sensor.outdoor", _cc_c.CONF_CAPACITY_CURVE_ENABLED: True,
+        _cc_c.CONF_COMPRESSOR_MODULATION: modulation, _cc_c.CONF_HEAT_PUMP_MIN_POWER: _CC_PMIN,
+        _cc_c.CONF_HEAT_PUMP_MAX_POWER: _CC_PMAX}))
+    t0 = _sa_dt.now().replace(minute=0, second=0, microsecond=0) - timedelta(hours=1)
+    coord._prices = [{"total": 1.0, "starts_at": (t0 + timedelta(hours=h)).isoformat(), "level": "NORMAL"} for h in range(48)]
+    coord._weather_forecast = [{"datetime": (t0 + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
+                                "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
+    coord._solar_radiation_forecast = [0.0] * 48
+    coord._capacity_envelope = {b: [0.1, 10] for b in range(-20, 20)}
+    now = _sa_dt.now()
+    return coord._solve_record(_cf_pss(now), coord._forecast_arrays(now)).inputs.limits.power_caps_extra
+
+
+_cf_onoff_caps, _cf_mod_caps = _cf_coord(_cc_c.COMPRESSOR_MODULATION_ON_OFF), _cf_coord(_cc_c.COMPRESSOR_MODULATION_MODULATING)
+R.check(
+    "clamped floor: the scheduled solve hands the optimizer the envelope floored at p_min on an on/off "
+    "compressor, and at 0.6 of nameplate on a modulating one (null)",
+    _cf_onoff_caps is not None and abs(float(np.min(_cf_onoff_caps)) - _CC_PMIN) < 1e-9
+    and _cf_mod_caps is not None and abs(float(np.min(_cf_mod_caps)) - _CC_CAP) < 1e-9,
+    f"on_off={None if _cf_onoff_caps is None else float(np.min(_cf_onoff_caps))} "
+    f"modulating={None if _cf_mod_caps is None else float(np.min(_cf_mod_caps))}",
+)
+
+# (b) and (c): the run levels' unit rows, then the solve.
+_cf_lv = _cf_dch.run_levels
+_cf_rows = (
+    ("modulating, no cap: 0.8 and 0.6 of the floor, the mask untouched (null)",
+     _cf_lv(3.5, 3.0, False, None, None), (2.8, 1.8, None)),
+    ("clamped, no cap: the block at the floor, planned down to 0.6 of it", _cf_lv(3.5, 3.0, True, None, None), (3.0, 1.8, None)),
+    ("clamped, a floor under 0.8: run 0.8", _cf_lv(3.5, 1.2, True, None, None), (2.8, 0.72, None)),
+    ("a floor over nameplate is read at nameplate", _cf_lv(3.5, 4.0, True, None, None), (3.5, 2.4, None)),
+    ("modulating, caps: a step under the lowest level is off, the rest bound the run",
+     _cf_lv(3.5, 3.0, False, [3.5, 0.0, 2.0, 1.0], None), (2.0, 1.8, [False, True, False, True])),
+    ("clamped, caps: a step under the floor is off, the floor still the run",
+     _cf_lv(3.5, 3.0, True, [3.5, 2.1, 3.2], None), (3.2, 1.8, [False, True, False])),
+    ("every step capped off: the mask is all off, the run unbounded by them",
+     _cf_lv(3.5, 3.0, True, [0.0, 0.0], None), (3.0, 1.8, [True, True])),
+    ("a quiet window's off step keeps its place, its cap not read",
+     _cf_lv(3.5, 1.2, False, [3.5, 0.9], np.array([False, True])), (2.8, 0.72, [False, True])),
+    ("a cap at the planning floor: run 0.1", _cf_lv(3.5, 0.0, False, [0.15, 3.5], None), (0.15, 0.15, None)),
+)
+
+
+def _cf_same(got, want):
+    return (abs(got[0] - want[0]) < 1e-9 and abs(got[1] - want[1]) < 1e-9
+            and ((got[2] is None) if want[2] is None else (got[2] is not None and list(map(bool, got[2])) == want[2])))
+
+
+_cf_bad = [(name, got) for name, got, want in _cf_rows if not _cf_same(got, want)]
+R.check(
+    f"clamped floor: the hot-water run levels read their domain right ({len(_cf_rows)} rows)",
+    not _cf_bad, f"wrong: {_cf_bad}",
+)
+
+
+def _cf_dhw(clamp, pmin, zero_step):
+    """The golden solve, uncapped or with one step capped at 0.0; the planner's own plans recorded."""
+    seen = []
+    real = _cf_dp.DhwPlanner._build_dhw_requirements
+
+    def spy(self, *a, **k):
+        out = real(self, *a, **k)
+        seen.append(np.array(out[0].schedule, dtype=float))
+        return out
+
+    caps = None if zero_step is None else np.where(np.arange(96) == zero_step, 0.0, _CC_PMAX)
+    _cf_dp.DhwPlanner._build_dhw_requirements = spy
+    try:
+        row = _cc_solve(caps, clamp=clamp, pmin=pmin)
+    finally:
+        _cf_dp.DhwPlanner._build_dhw_requirements = real
+    return row, seen
+
+
+for _cf_clamp, _cf_pmin in ((True, _CC_PMIN), (False, _CC_PMIN), (False, 1.2)):
+    _cf_free, _ = _cf_dhw(_cf_clamp, _cf_pmin, None)
+    _cf_one, _ = _cf_dhw(_cf_clamp, _cf_pmin, 50)
+    _cf_e0, _cf_e1 = float(_cf_free.dhw.sum()) * 0.25, float(_cf_one.dhw.sum()) * 0.25
+    R.check(
+        f"clamped floor: one step capped at 0.0 (clamped={_cf_clamp}, p_min {_cf_pmin}) leaves the hot-water "
+        "energy within one step's charge of the uncapped plan, nothing at the capped step",
+        abs(_cf_e1 - _cf_e0) <= _CC_PMAX * 0.25 + 1e-6 and float(_cf_one.dhw[50]) == 0.0 and _cf_one.over == 0,
+        f"uncapped {_cf_e0:.2f} kWh, one step at 0.0 {_cf_e1:.2f} kWh, dhw@50={float(_cf_one.dhw[50]):.3f}",
+    )
+_cf_clamped, _cf_plans = _cf_dhw(True, _CC_PMIN, None)
+_cf_top = [float(p.max()) for p in _cf_plans if float(p.max()) > 1e-6]
+R.check(
+    "clamped floor: on a clamped install the planner's hot-water blocks run at p_min (0.8 of nameplate, "
+    "2.8 kW, is under it), and the solve ships hot water",
+    bool(_cf_top) and min(_cf_top) >= _CC_PMIN - 1e-6 and float(_cf_clamped.dhw.sum()) > 0.0,
+    f"top level per plan={_cf_top} dhw={float(_cf_clamped.dhw.sum()) * 0.25:.2f} kWh",
+)
+
 
 
 R.section("R11-MUTPIN-battery: the virtual battery's empty-store guards and the slab ceiling's clamp")

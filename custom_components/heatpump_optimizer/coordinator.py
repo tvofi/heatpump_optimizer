@@ -6172,7 +6172,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # SAME channel as the fuse guard — elementwise minimum, never a
         # second cap mechanism — judged on this solve's own model.
         env_caps = self._capacity_caps(
-            horizon.outdoor_temps, horizon.humidity, ThermalModel(params)
+            horizon.outdoor_temps, horizon.humidity, ThermalModel(params),
+            params.min_electrical_power if config.clamp_planned_levels else None,
         )
         if env_caps is not None:
             caps = env_caps if caps is None else np.minimum(caps, env_caps)
@@ -9053,15 +9054,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         entry[0] = max(thermal_kw, float(entry[0]) * (CAPACITY_FORGET if nameplate else 1.0))
         entry[1] = int(entry[1]) + int(nameplate)
     def _capacity_caps(
-        self, outdoor_temps: np.ndarray, humidity: Any = None, model: Any = None
+        self, outdoor_temps: np.ndarray, humidity: Any = None, model: Any = None, run_floor_kw: float | None = None
     ) -> np.ndarray | None:
         """#17's per-step electrical ceiling from the learned envelope.
 
         Each step's COP is priced at its forecast ``humidity`` (R8-P3).
         Composes through T2's ``power_caps_extra`` channel — never a new
-        one. Floored at ``CAPACITY_FLOOR_FRACTION`` of nameplate: a starved
-        house at −15 °C is this program's worst failure mode, so the cap
-        may trim optimism but can never take the pump away. Buckets still
+        one. Floored at ``CAPACITY_FLOOR_FRACTION`` of nameplate and at a clamped
+        pump's ``run_floor_kw`` (a cap under it is off): a starved house at −15 °C
+        is this program's worst failure mode, so the cap may trim optimism but can never take the pump away. Buckets still
         under ``CAPACITY_MIN_SAMPLES`` cap nothing. Returns None when no
         bucket caps anything.
         """
@@ -9071,9 +9072,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         p_max = float(ctx._thermal_params.max_electrical_power)
         if p_max <= 0.1:
             return None
-        floor = CAPACITY_FLOOR_FRACTION * p_max
+        floor = max(CAPACITY_FLOOR_FRACTION * p_max, min(run_floor_kw or 0.0, p_max))
         caps = np.full(len(outdoor_temps), p_max, dtype=float)
-        any_cap = False
         model = model or self._thermal_model
         for i, outdoor in enumerate(outdoor_temps):
             entry = self._capacity_envelope.get(int(np.floor(outdoor / 3.0)))
@@ -9084,8 +9084,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             cap_i = float(np.clip(power_for_heat_per_cop_kw(model.params, float(entry[0]) / cop_i), floor, p_max))
             if cap_i < p_max - 1e-9:
                 caps[i] = cap_i
-                any_cap = True
-        return caps if any_cap else None
+        return caps if bool(np.any(caps < p_max)) else None
     def _fold_solar_aperture(
         self, previous_state: ThermalState, residual: float, dt_h: float
     ) -> None:

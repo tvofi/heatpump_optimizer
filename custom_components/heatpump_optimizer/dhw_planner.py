@@ -29,7 +29,7 @@ from scipy.optimize import linprog
 
 from . import pv
 from .const import DHW_QUANTILE_MIN_EVENTS
-from .dhw_charges import SHORTFALL_K, ChargeRuns, commit_charges, whole_charges
+from .dhw_charges import SHORTFALL_K, ChargeRuns, commit_charges, run_levels, whole_charges
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
     FULL_DAY,
@@ -969,7 +969,7 @@ class DhwPlanner:
         *,
         p_max: float,
         space_demand: np.ndarray | None = None,
-        p_run_cap: float | None = None,
+        run_caps: np.ndarray | None = None,
         blocked: bool = False,
         off_steps: np.ndarray | None = None,
         wood_temps: np.ndarray | None = None,
@@ -1023,20 +1023,13 @@ class DhwPlanner:
         )
         tank_exo_kw = store.space_flux(tank_exo_kw)
 
-        # The pump serves DHW as an on/off block, not a trickle, so the planner
-        # allocates at a realistic run power and never below the level at which
-        # the pump would actually be considered running. An external total-power
-        # cap (fuse guard, shadow solves) bounds the block too — otherwise a
-        # DHW slot alone could blow through the very limit the cap encodes.
-        # Two accepted approximations: the cap is the horizon's *minimum*
-        # (a single low-headroom step throttles every block — conservative,
-        # never over the line), and the 0.1 kW planning floor still wins
-        # below it, because a fuse leaving under 100 W for hot water is not
-        # a plan, it is an infeasibility the breach report already states.
-        p_dhw_run = max(0.1, min(p_max * 0.8, p_max))
-        if p_run_cap is not None:
-            p_dhw_run = max(0.1, min(p_dhw_run, float(p_run_cap)))
-        min_run_power = min(p_dhw_run, max(0.15, self.model.params.min_electrical_power * 0.6))
+        # An external per-step cap (fuse guard, envelope, silent window) bounds
+        # the block too, or a DHW slot alone could blow through the very limit
+        # the cap encodes; a step it leaves no running level is off for hot water.
+        p_dhw_run, min_run_power, off_steps = run_levels(
+            p_max, params.min_electrical_power,
+            self.config.clamp_planned_levels, run_caps, off_steps,
+        )
 
         # What a DHW block actually costs per kWh at each step, with the
         # surplus-covered fraction at the export price. Everything below that
