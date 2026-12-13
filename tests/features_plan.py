@@ -6042,6 +6042,7 @@ for _bp_name, _bp_plant in (
     ("separate store, no buffer", {}),
     ("separate store, 750 l buffer behind a valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}),
     ("combi enabled, no buffer", {**_bp_combi, "buffer_tank_volume": 0.0}),
+    ("separate store, 750 l buffer, smart-write valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write"}),
 ):
     _bp_rc1, _, _bp_r1 = _bp_solve(_bp_plant)
     _bp_rc0, _, _bp_r0 = _bp_solve(_bp_plant, priced=False)
@@ -6122,8 +6123,76 @@ R.check(
 R.check(
     "the result carries its walk's priced hot-water shortfall: positive on the breaching combi plan, 0.0 where "
     "every step holds and off a hot-water solve",
-    _bp_cr1.dhw_breach_cost > 0.0 and _bp_held == [0.0, 0.0, 0.0, 0.0],
+    _bp_cr1.dhw_breach_cost > 0.0 and _bp_held == [0.0, 0.0, 0.0, 0.0, 0.0],
     f"combi {_bp_cr1.dhw_breach_cost} held {_bp_held}",
+)
+
+
+def _bp_rank(plant, out_c, clamp, priced=True):
+    """``plant`` at ``out_c``: per ``_co_optimize`` call whether it scored its re-planned hot-water candidate and
+    adopted it (the plan it returned is not the incumbent's), and the valve hold ranking's sides (objective,
+    ``dhw_breach_cost``) with the side taken; ``priced=False`` zeroes the price."""
+    opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(**{
+        "min_electrical_power": 0.53, "max_electrical_power": 3.0, "dhw_enabled": True, "dhw_tank_volume": 200.0,
+        **plant})), _dsp_om.OptimizationConfig(clamp_planned_levels=clamp))
+    real_co, real_derive, real_better, seen = opt._co_optimize, opt._derive_hold_schedule, _dsp_om._better_objective, {}
+    coopt, holds = [], []
+
+    def co(h, **kw):
+        scored = []
+        got = real_co(h, **{**kw, "solve_space": lambda *a, **k: scored.append(1) or kw["solve_space"](*a, **k)})
+        coopt.append((bool(scored), got[1] is not kw["dhw_power"]))
+        return got
+
+    def derive(*a, **k):
+        got = real_derive(*a, **k)
+        seen["proposed"] = got is not None
+        return got
+
+    def better(left, right):
+        got = real_better(left, right)
+        if seen.get("proposed") and not holds and isinstance(right, _dsp_om.OptimizationResult):
+            holds.append((left.objective_value, left.dhw_breach_cost, right.objective_value, right.dhw_breach_cost,
+                          "hold" if got is right else "fixed"))
+        return got
+    opt._co_optimize, opt._derive_hold_schedule = co, derive
+    n = opt.config.n_steps
+    with _sa_mk.patch.object(_dsp_om, "_better_objective", better), \
+            _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", _dsp_om.hot_water_breach_cost if priced
+                                else (lambda *a: 0.0)):
+        opt.optimize(inputs=solve_inputs(
+            initial_state=_dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=out_c),
+            prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n), outdoor_temps=np.full(n, out_c),
+            start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc)))
+    return coopt, holds
+
+
+# _co_optimize's re-planned hot-water plan on a separate store is a second hot-water plan, ranked with its
+# walk's priced shortfall (_hot_water_score). A weak 1.5 kW pump at 0 C, levels free: the candidate scores
+# lower on electricity but its walk falls under the requirement where the incumbent's holds, and it is
+# refused. A 120 l tank at -10 C, levels clamped: the candidate scores higher but holds where the incumbent
+# falls short, and it is adopted. Null: the price zeroed reverses both. Each row asserts it scored a candidate.
+_bp_weak = {"max_electrical_power": 1.5, "min_electrical_power": 0.4}
+_bp_co = [(_bp_rank(plant, out_c, clamp)[0][:1], _bp_rank(plant, out_c, clamp, priced=False)[0][:1])
+          for plant, out_c, clamp in ((_bp_weak, 0.0, False), ({"dhw_tank_volume": 120.0}, -10.0, True))]
+R.check(
+    "_co_optimize ranks its re-planned hot-water candidate with each walk's priced shortfall: a cheaper plan that "
+    "breaches is refused, a dearer one that holds is adopted (null: unpriced, both reverse)",
+    _bp_co == [([(True, False)], [(True, True)]), ([(True, True)], [(True, False)])],
+    f"{_bp_co}",
+)
+
+# D12, the mixing-valve axis on a separate store: a smart-write valve over a 750 l buffer, which is a store,
+# draws optimize's valve hold candidate. At -10 C the fixed target's walk falls short of the requirement and
+# the hold schedule's holds: priced, the dearer hold candidate ships; null: unpriced, the fixed target does.
+_bp_sw = {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write"}
+_bp_h1, _bp_h0 = _bp_rank(_bp_sw, -10.0, True)[1], _bp_rank(_bp_sw, -10.0, True, priced=False)[1]
+R.check(
+    "separate store under a smart-write valve: the hold candidate ranks with each side's breach cost, the dearer "
+    "hold that holds ships over the fixed target that breaches (null: unpriced, the fixed target ships)",
+    len(_bp_h1) == 1 and _bp_h1[0][1] > 0.0 == _bp_h1[0][3] and _bp_h1[0][2] > _bp_h1[0][0]
+    and _bp_h1[0][4] == "hold" and len(_bp_h0) == 1 and _bp_h0[0][4] == "fixed",
+    f"priced {_bp_h1} unpriced {_bp_h0}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

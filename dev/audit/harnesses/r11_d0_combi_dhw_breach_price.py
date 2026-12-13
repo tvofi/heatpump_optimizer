@@ -13,6 +13,7 @@ adds them) and their published walk's worst hot-water shortfall, then the plan t
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py [--unpriced]
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py section
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py candidates
+    PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py hold
 
 ``section`` runs tests/features_plan.py's header (everything before its first ``R.section``) and then its
 R11-D0-COMBI-DHW-BREACH-PRICE section alone, exiting with that section's ``R.close``: the killing check of
@@ -25,7 +26,8 @@ under its requirement print the same ``shipped`` digest priced and unpriced, and
 
 ``candidates`` drives ``_co_optimize``'s re-planned hot-water candidate on the separate-store rows
 (``CANDIDATE_ROWS``) and prints, per row, the decision production made beside the priced one; its own
-docstring states the line.
+docstring states the line. ``hold`` drives ``optimize``'s smart-write valve hold candidate on every store
+kind (``HOLD_ROWS``), priced and with the price zeroed.
 
 Per row: ``solve <i> arm <score> short_k <K>`` per arm each ``_lowest_arm`` call ran, then ``shipped
 <sha256[:16] of the space and hot-water schedules' tobytes()> solve <i> short_k <K> predicted_cost
@@ -178,12 +180,81 @@ def candidates() -> None:
                 print("\n".join(log) or "  co_optimize: not called")
 
 
+_SW_STORE = {"dhw_enabled": True, "dhw_tank_volume": 200.0, "buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write"}
+#: The smart-write rows ``hold`` drives: a buffer that is a store (``buffer_is_store``) draws ``optimize``'s
+#: valve hold candidate; a 35 l buffer is none, and a space-only solve carries no hot-water breach.
+HOLD_ROWS = (
+    ("separate store, 750 l buffer, smart_write", _SW_STORE),
+    ("separate store, two zones, 750 l buffer, smart_write", {**_SW_STORE, "two_zone_enabled": True}),
+    ("separate store, small 120 l tank, 750 l buffer, smart_write", {**_SW_STORE, "dhw_tank_volume": 120.0}),
+    ("separate store, weak 1.5 kW pump, 750 l buffer, smart_write",
+     {**_SW_STORE, "max_electrical_power": 1.5, "min_electrical_power": 0.4}),
+    ("combi store, 504 l buffer, smart_write", {**_COMBI, "buffer_tank_volume": 504.0}),
+    ("space only, 750 l buffer, smart_write", {**_SW_STORE, "dhw_enabled": False}),
+    ("separate store, 35 l buffer (not a store), smart_write", {**_SW_STORE, "buffer_tank_volume": 35.0}),
+)
+
+
+def hold() -> None:
+    """Per ``HOLD_ROWS`` row at 0 and -10 degC, levels clamped: whether ``optimize`` drew its valve hold
+    candidate, each side of that ranking (``_better_objective``'s first call on two ``OptimizationResult``
+    after ``_derive_hold_schedule`` proposed one) as objective and ``dhw_breach_cost``, the side it took, and
+    whether the published schedules are byte-identical with ``hot_water_breach_cost`` returning 0.0."""
+    real_better, real_derive = om._better_objective, om.HeatPumpOptimizer._derive_hold_schedule
+
+    def run(plant, out_c, priced):
+        seen: dict = {}
+
+        def derive(self, *a, **k):
+            got = real_derive(self, *a, **k)
+            seen["proposed"] = got is not None
+            return got
+
+        def better(left, right):
+            got = real_better(left, right)
+            if seen.get("proposed") and "hold" not in seen and isinstance(left, om.OptimizationResult) \
+                    and isinstance(right, om.OptimizationResult):
+                seen["hold"] = (left.objective_value, left.dhw_breach_cost, right.objective_value,
+                                right.dhw_breach_cost, "hold" if got is right else "fixed")
+            return got
+        opt = om.HeatPumpOptimizer(om.ThermalModel(om.ThermalParameters(**{**_MOD, **plant})),
+                                   om.OptimizationConfig(clamp_planned_levels=True))
+        n = opt.config.n_steps
+        state = om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=out_c)
+        saved = om.hot_water_breach_cost
+        om._better_objective, om.HeatPumpOptimizer._derive_hold_schedule = better, derive
+        om.hot_water_breach_cost = saved if priced else (lambda *a: 0.0)
+        try:
+            res = opt.optimize(inputs=solve_inputs(
+                initial_state=state, prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
+                outdoor_temps=np.full(n, out_c), start_time=datetime(2026, 1, 10, tzinfo=timezone.utc)))
+        finally:
+            om._better_objective, om.HeatPumpOptimizer._derive_hold_schedule = real_better, real_derive
+            om.hot_water_breach_cost = saved
+        dhw = np.asarray(res.dhw_power_schedule if res.dhw_power_schedule is not None else [], dtype=float)
+        return seen, np.asarray(res.power_schedule, dtype=float).tobytes() + dhw.tobytes()
+
+    for out_c in (0.0, -10.0):
+        for name, plant in HOLD_ROWS:
+            seen, blob = run(plant, out_c, True)
+            _, blob0 = run(plant, out_c, False)
+            if "hold" in seen:
+                fo, fb, ho, hb, took = seen["hold"]
+                ranked = f"fixed {fo:.4f} breach {fb:.4f} | hold {ho:.4f} breach {hb:.4f} | took {took}"
+            else:
+                ranked = f"hold candidate proposed {seen.get('proposed', False)}, not ranked"
+            print(f"{name} at {out_c:g} degC: {ranked} | priced==unpriced {blob == blob0}")
+
+
 def main(argv: list[str]) -> None:
     if argv[:1] == ["section"]:
         section()
         return
     if argv[:1] == ["candidates"]:
         candidates()
+        return
+    if argv[:1] == ["hold"]:
+        hold()
         return
     if "--unpriced" in argv and hasattr(om, "hot_water_breach_cost"):
         om.hot_water_breach_cost = lambda *a: 0.0
