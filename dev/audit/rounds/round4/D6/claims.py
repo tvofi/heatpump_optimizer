@@ -610,7 +610,10 @@ for _step in OPTIONS._MENU_LABELS:
     _h = getattr(OPTIONS, f"async_step_{_step}", None)
     if _h is None:
         continue
-    _flow = OPTIONS(FakeEntry(data={const.CONF_TIBBER_TOKEN: "t"}))
+    # A heat-curve output is the peak guard's lever: without one the
+    # grid_connection page offers neither guard row (R11-D12-peak-guard-lever).
+    _flow = OPTIONS(FakeEntry(data={const.CONF_TIBBER_TOKEN: "t",
+                                    const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl110/displace/set"}))
     _flow.hass = FakeHass()
     _sch = asyncio.run(_h(_flow, None)).get("data_schema")
     if _sch is None:

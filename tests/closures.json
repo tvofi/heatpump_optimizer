@@ -4863,6 +4863,7 @@
    "dev/audit/rounds/round11/D12-survey-p3/curve_learner_no_surface.py",
    "dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py",
    "dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py",
+   "dev/audit/rounds/round11/D12-survey-p3/peak_guard_lever.py",
    "dev/audit/rounds/round11/D12-survey-p3/silent_cap_onoff.py",
    "dev/audit/rounds/round3/D0/arms_decomposition.py",
    "dev/audit/rounds/round3/D0/budget_slack.py",
@@ -8038,7 +8039,7 @@
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 45.7
+   "seconds": 39.3
   },
   "tests/features_model.py": {
    "rc": 0,
