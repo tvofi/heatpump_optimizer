@@ -1,51 +1,52 @@
-Fix review: blocked 9ab696b61328496cbb209f7e0d8e518fb92ad02f tests-red: features freeze refuses tests/features.py 106243 lines over the merged manifest's 106242 (tests / fast (3.14, 1/4))
+Fix review: merge ba3bdb83d9a54e3dfc1ac367a6bfe29fc89d0b5b
 
-bus-nonce: 97dcba82f568ef21d3faa3e113f21218
+bus-nonce: 7ccb4e362b2fb3570a5a05ef6f48ee5a
+pending-ci: gate
 
-Round 2 (delta review over afbf95c9df0747a048cabc725d68617ca5fec6d9, whose verdict a0466dec blocked on `class-open: axis d12 unenumerated (e.g. replayed interval on two zones on)`).
+Round 3: a delta review over 9ab696b61328496cbb209f7e0d8e518fb92ad02f, whose verdict blocked on `tests-red`: the features freeze refused `tests/features.py` at 106243 lines, one above the merged manifest's 106242.
 
 ## Scope
 
-The packet's `## Review scope` reads `delta`. The PR's own diff changed in two files only, compared three-dot at each head: `tests/features_model.py` (commit b0cb797f, tests only) and `tests/structure_budgets.json`. The rest of `git diff afbf95c9df 9ab696b613` is main's merges (#4183, #4261), resolved as plain merges. The delta has no production (`custom_components/`) change, so the review does not widen.
+The packet's `## Review scope` reads `delta`. The delta has three commits:
+- `3efff1e266`: the fixer's merge of origin/main `98f4f5e892` (#4175). Git conflicted only in three test files: `tests/config_flow_steps.py`, `tests/golden/claimed_drift.txt` and `tests/golden/config_flow.json`. The ledger driver resolved `tests/structure_budgets.json`. The production files in #4175 (`config_flow.py`, `coordinator.py`, `strings.json`, the translations) merged as plain merges, with no hand resolution (`git show --remerge-diff 3efff1e266`).
+- `a265e030f9`: a change to `tests/features.py` only.
+- `ba3bdb83d9`: a no-ff merge whose tree equals `a265e030f9`'s tree (`ef4955cc4b`), so it adds no change.
 
-## Block
+This PR's own delta has no production (`custom_components/`) change, so the review does not widen.
 
-The head's main merge leaves a required test red. `tests / fast (3.14, 1/4)` (job 151086588836) fails `tests/entities.py` with `4 of 3084 ENTITY CHECKS FAILED`. The failures are the features freeze and its three null controls, which read the same refusal: `lines: tests/features.py has 106243 lines, above the 106242 tests/features_frozen_budgets.json records` (`ev/ci_fast1_failures.txt`). `tests / fast (3.14)` is in the `merge_train.py owed-reds` set.
+## Block resolved (r2, tests-red)
 
-Reproduced at the head: `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/features_freeze.py --check` prints `FEATURES FREEZE: REFUSED (1 refusal(s))` (`ev/features_freeze_head.txt`).
+- `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/features_freeze.py --check` at the head prints `FEATURES FREEZE: HOLDS (0 refusal(s))`. `tests/features.py` has 106242 lines (`ev/features_freeze_head.txt`).
+- `tests/features_frozen_budgets.json` is unchanged in the delta, so the manifest was not raised.
+- `PYTHONPATH=tests/hastub python3 tests/entities.py` prints `ALL 3084 ENTITY CHECKS PASSED`. That includes the freeze check and its null controls (`ev/entities_freeze_lines.txt`).
+- `PYTHONPATH=tests/hastub python3 tests/features.py` prints `ALL 6489 FEATURE CHECKS PASSED` (`ev/features_head_tail.txt`).
 
-Cause, from the line counts at each commit:
-- At `afbf95c9df` and at `b0cb797fe3`, `tests/features.py` and the manifest were both 106244, so the check passed.
-- Main's 5557bb4c2e (#4183) re-recorded the manifest down to 106242, the line count of main's own tree.
-- The merge took main's 106242. This PR's `tests/features.py` lines leave the merged file at 106243.
+## Findings
 
-The check names three ways to clear it: net the growth out, move the test to a seam script, or raise `lines` through `budget-raise-gate`. The fixer picks one. A raise needs the same mandate or approval route as the other raises.
-
-The r1 block itself (d12 zone and meter rows) is resolved; see below. A re-review after the repair is a delta review over this head.
-
-## Block resolved (r1, a0466dec)
-
-- The zone axis is enumerated and tested. Check "the replayed interval on each zone layout (one / two on / auto)" drives `_observe_hybrid_interval` and both freeze rows for four layouts: one zone, two zones on, auto without a zone key and auto with one. Each layout runs at three tank cells placed by its own kernel's curve. The null control is asserted inside the check: auto without a zone key equals the one-zone figures exactly. The check also pins the r1 probe's 28 C divergence as intended behaviour: source heat on one zone, `(0.0, 0.0)` on two.
-- The heat-meter row is enumerated and tested on one zone and two, behind a 750 L tank and a 10 L tank. The meter absent (`None`) is the null row. The check asserts that the step receives exactly what the meter reads.
-- The house-flow-meter row is enumerated and tested on one zone and two. The meter absent is the null row and must equal the zone check's unmetered figure. The metered rows must satisfy the energy identity (source less store charge = metered kW × 0.25 h).
-- The body's D12 matrix carries all three rows (BODY lines 137-139).
+- Note: root-cause-unanswered: tests / fast (3.14): `tests / fast (3.14, 3/4)` (job 151115318357) went red at this head after the body was written, so the body does not answer it. It fails `tests/features_plan.py` with `1 of 305 FEATURE CHECKS (PLAN SEAM) FAILED`, on "T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships" (`max |priced - published coil read| 1.1728 K over 96 steps`; `ev/ci_fast3_failures.txt`). The runner was an AMD EPYC 7763. Main's push run of the same shard at `98f4f5e892` was green on an EPYC 9V45. T3 is main's check: it came from #4183 by 1ec3eb4d25, and this PR does not change it. The check drives `optimizer.py`, which reads no `hybrid_source` key. This PR's `entry_config.py` adds only four fields that default to off. The failure did not reproduce: `cloud-setup.sh --kernels python3 tests/features_plan.py` reads `ran SkylakeX Haswell Sandybridge Nehalem; red on none` at the head (305 checks) and at main (303) (`ev/plan_head_kernels.txt`, `ev/plan_main_kernels.txt`). OPENBLAS_CORETYPE=Zen loads the Haswell kernel here. This red is in the owed set, and the relay refuses this verdict while it stands. A re-run at this head decides whether it is nondeterministic. Carry: dismissed: not reproduced at head or main under any of the four kernel classes; main's check, not reachable from this PR's diff; the relay's red refusal and a re-run at this head decide
 
 ## Evidence
 
-- Head measured: `9ab696b61328496cbb209f7e0d8e518fb92ad02f` (`ev/HEAD.txt`), the live head by REST `pulls/4273`. Merge base `3a96a0182a`. `git merge-tree --write-tree origin/main <head>` exits 0, so the head merges cleanly (`ev/merge_tree.txt`).
-- `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty. In the three-dot diff, `VERSION`, `manifest.json` and `RELEASE_NOTES.md` are untouched.
-- At the head, `PYTHONPATH=tests/hastub python3 tests/features_model.py` prints `ALL 194 FEATURE CHECKS (MODEL SEAM) PASSED` (191 at r1, plus the three new checks; `ev/features_model_head.txt`). `python3 tests/structure.py` prints `STRUCTURE RATCHET PASSED`.
-- Reviewer's targeted mutants (driver `ev/mutant_driver.sh`; results `ev/r_*.txt`, log tails `ev/mut_*.log`). Each ran in a fresh worktree at the head against `tests/features_model.py`, and all 5 were KILLED. Each failed the new check for the reason that check states:
-  - `heat_none`: `_observe_hybrid_interval` passes `None` instead of `_interval_measured_heat_kw(coord)`. Only the heat-meter check fails.
-  - `house_none`: it passes `None` instead of `coord._flow_bias.house_heat_kw`. Only the house-meter check fails.
-  - `meters_swapped`: the two meter arguments are swapped. The heat-meter and house-meter checks fail.
-  - `replay_house_drop`: `_replay_step` passes `house_heat_kw=None`. The house-meter check fails, plus the existing check "the interval replay hands the house meter's kW to the step as given".
-  - `two_zone_off`: in `thermal_model.py`, `simulate_step`'s `if self.params.two_zone_enabled:` is replaced by `False`. 14 checks fail, the new zone and house checks among them.
-  - The first two mutants survived every check at r1 and are killed only by the new checks, so the repair is not vacuous.
-- `vacuous_probe.py` (proto/vacuous-probe) at the head: `VACUOUS-PROBE: PASS -- 5 changed production file(s); rule A 0, B 0, C 0 (2 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.txt`).
-- The raise is unchanged from r1, against main's newer base. Three-dot at the head: `class_excess_loc` 16777 -> 16787 (+10) and `module_excess_loc` 21546 -> 21602 (+56). At r1 it was 16804 -> 16814 and 21524 -> 21580. `score.py --diff 3a96a0182a HEAD`: `Architecture score: dS -0.0052 WORSENS (inadmissible: coord_footprint 2488->2497)`, the same as r1 and the body (`ev/archscore.txt`). The delta adds no production line, so r1's reading of payments (1) to (7) stands.
-- Carry: the one routed carry, R11-OUTSIDE-HYBRID-SOURCE-P3C (item 9cdf6c3d, r1's residual), reads as resolved on `origin/handoff/audit-r11-roster` (packet `carry_audit`: 7 routed, 0 unrouted).
-- Figures not re-derived by the reviewer: the curve values 31.22 C (one zone) and 27.65 C (two zones) in the body and commit message. The zone check asserts only that the two-zone curve is below 28 C and the one-zone curve above it, and it passes.
-- CI: `merge_train.py classify 9ab696b613 --pr 4273` read `WAIT 9ab696b61328496cbb209f7e0d8e518fb92ad02f pending: gate red: none` (rc 3) on every poll from 13:39 to 14:16 UTC (`ev/classify_poll.txt`). `tests / mutation` and `tests / coverage` were still running, so classify had not yet judged the reds below. The live check-runs at the head are in `ev/head_checks.txt`.
-- `budget-raise-gate` is red, as the body's `## Red checks` predicts, until the raise is approved.
-- `tests / replay` (job 151086588814) is red: `FAIL synthetic-dhw-only.json: cycle_cost [1 offender(s): cpu_ratio 2.261 over its budget 2.084]`, `1 of 206 replay checks FAILED` (`ev/ci_replay_failures.txt`). This is a CPU-time ratio on a runner, and the delta adds no production line. It is not part of this block. Whether it reproduces is for the next CI run at the repaired head.
+- Head measured: `ba3bdb83d9a54e3dfc1ac367a6bfe29fc89d0b5b` (`ev/HEAD.txt`), the live head by REST `pulls/4273`.
+- Merge base and origin/main are both `98f4f5e892`. `git merge-tree --write-tree origin/main <head>` exits 0 (`ev/merge_tree.txt`).
+- `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty.
+- `VERSION`, `manifest.json` and `RELEASE_NOTES.md` are untouched in the three-dot diff.
+- Reclassification (`a265e030f9`): it moves rows only. It removes the `dict.fromkeys` entry and adds `hybrid_source_cost_entity` to the "a measurement InputReader reads" group and `hybrid_source_availability_entity` to the "a status flag read as on or off" group. The production code matches each new group: `hybrid_source.py:192-193` reads availability through `reader.read_bool` and cost through `reader.read`.
+- Reviewer's mutants on the reclassification, each run as a full `tests/features.py` in a fresh worktree at the head (`ev/mutant_avail.diff`, `ev/mutant_cost.diff`; output in `ev/mutants_reclass.txt`). Both were KILLED, for the reason the check states:
+  - Dropping `hybrid_source_availability_entity` from its group fails "every slot accepting a commandable domain is a driven writer or a named reading" with `unclassified ['hybrid_source_availability_entity']`. The census null control fails too.
+  - Dropping `hybrid_source_cost_entity` fails the same check with `unclassified ['hybrid_source_cost_entity']`.
+- Hand-resolved hunks of `3efff1e266`, checked against #4175:
+  - `tests/config_flow_steps.py` `_PREDICATE_PAIRS` keeps both the "hybrid source" and the "COP sensor" rows. `tests/config_flow_steps.py` prints `ALL 887 checks PASSED` (`ev/cfsteps.txt`).
+  - `tests/golden/config_flow.json` carries both sides. Keys `heat_pump_cop_entity` / `cop_learning_enabled` appear 9 / 7 times, as on main, and `hybrid_source_*` is present. `golden.py --only config_flow` prints `ALL 1 GOLDEN SCENARIOS UNCHANGED` (`ev/golden_cf.txt`).
+  - `tests/golden/claimed_drift.txt` keeps this branch's `config_flow` line and drops #4175's, which is what the driver's `MERGE-CLAIM: refused` asks for. Its counts were re-derived from the fixture: the find_setting options are plain 216 -> 217 and seeded 245 -> 253, from main `98f4f5e892` to the head, matching the claim.
+  - `env_drift.py --all` prints `NO UNCLAIMED DRIFT: 56 scenario(s)` and `NO STALE FIXTURE` (`ev/env_drift_tail.txt`).
+- Structure, re-derived at the head: main `98f4f5e892` records `class_excess_loc` 16778 and `module_excess_loc` 21581, and the head records 16788 (+10) and 21637 (+56), as the body states. `python3 tests/structure.py` prints `STRUCTURE RATCHET PASSED` (`ev/structure.txt`).
+- Architecture score: `score.py --diff 98f4f5e892 HEAD` prints `Architecture score: dS -0.0052 WORSENS (inadmissible: coord_footprint 2486->2495)`. The dS and the +9 match the body. The body's absolute `2488->2497` was taken against an older base. The mandate approval is the orchestrator's, owed at this head.
+- Carry: item 9cdf6c3d (R11-OUTSIDE-HYBRID-SOURCE-P3C) has the same item id as at r2, so its text is unchanged. It reads as resolved on `origin/handoff/audit-r11-roster` (packet `carry_audit`: 7 routed, 0 unrouted).
+- `vacuous_probe.py` (proto/vacuous-probe) against base `98f4f5e892` prints `VACUOUS-PROBE: PASS -- 5 changed production file(s); rule A 0, B 0, C 0` (`ev/vacuous_probe.txt`).
+- D12: the delta adds no production line. r1's matrix, which the r2 verdict confirmed, stands.
+- CI (`ev/classify_poll.txt`, `ev/head_checks.txt`): `merge_train.py classify ba3bdb83d9 --pr 4273` read `WAIT ba3bdb83d9a54e3dfc1ac367a6bfe29fc89d0b5b pending: gate red: none` (rc 3) on every poll from 15:09 to 16:04 UTC. The verdict is returned with `pending-ci: gate`.
+  - `tests / fast (3.14, 3/4)` is red; see `## Findings`.
+  - `budget-raise-gate` is red, as the body's `## Red checks` predicts, until the raise is approved.
+  - `gate` (job 151115373567) is the edit-event gate. It defers: `FAIL run(s) [49124909240] at this head are still being judged`.
+  - `tests / replay` is red with `FAIL synthetic-dhw-only.json: cycle_cost [cpu_ratio 2.489 over its budget 2.084]` (`ev/ci_replay_failures.txt`). The same CPU-ratio check was red at r2. `tests / replay` is not in the `merge_train.py owed-reds` set, so it is neither answered nor a block.
