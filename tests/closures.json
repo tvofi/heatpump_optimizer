@@ -2680,6 +2680,8 @@
    "tools/audit/round4/D11/governance_cost.py",
    "tools/audit/seat/bare_array.py",
    "tools/audit/seat/beat_jobs.py",
+   "tools/audit/seat/churn_guard.py",
+   "tools/audit/seat/churn_guard_selftest.py",
    "tools/audit/seat/ci_pause.py",
    "tools/audit/seat/ci_priority.py",
    "tools/audit/seat/ci_rerun.py",
@@ -6600,6 +6602,7 @@
    "dev/audit/harnesses/r11_kernel_step_agree.py",
    "dev/audit/harnesses/r11_main_cancel_mutants.py",
    "dev/audit/harnesses/r11_money_currency_precedence.py",
+   "dev/audit/harnesses/r11_nightly_cold_rank_p2.py",
    "dev/audit/harnesses/r11_nightly_gate_block.py",
    "dev/audit/harnesses/r11_nightly_gate_replay.py",
    "dev/audit/harnesses/r11_no_indoor_learners.py",
@@ -8025,7 +8028,7 @@
    "seconds": 67.5
   },
   "tests/entities.py": {
-   "rc": 0,
+   "rc": 1,
    "seconds": 2481.5
   },
   "tests/env_drift.py": {
