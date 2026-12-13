@@ -18409,7 +18409,7 @@
    ],
    "fixes": [],
    "after": [
-    "R11-OUTSIDE-HYBRID-SOURCE-P3C",
+    "R11-OUTSIDE-HYBRID-SOURCE-P3B",
     "R11-D12-TWOZONE-NO-LOWER-LEARNER"
    ],
    "files": [
@@ -18466,7 +18466,8 @@
    "resume": {
     "stage": "not-started",
     "branch": null,
-    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D3-PINS-ok-value, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-SEAM-MODE-LABEL-SPLICE): outside #4244, a new seam no live group owns (a room-side heat release from a fired masonry mass, its input slot and its learner handling); ordered behind R11-OUTSIDE-HYBRID-SOURCE-P3C and R11-D12-TWOZONE-NO-LOWER-LEARNER by after-edges; the other not-started holders of coordinator.py, thermal_model.py, optimizer.py, the options files and docs/configuration.md edit other functions and order by hot-file merge"
+    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D3-PINS-ok-value, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-SEAM-MODE-LABEL-SPLICE): outside #4244, a new seam no live group owns (a room-side heat release from a fired masonry mass, its input slot and its learner handling); ordered behind R11-OUTSIDE-HYBRID-SOURCE-P3C and R11-D12-TWOZONE-NO-LOWER-LEARNER by after-edges; the other not-started holders of coordinator.py, thermal_model.py, optimizer.py, the options files and docs/configuration.md edit other functions and order by hot-file merge",
+    "next_step": "fixer after P3B merges; if P3C merges first, re-read it per designer.md step 9; else P3C rebases"
    }
   },
   {
