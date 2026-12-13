@@ -103,7 +103,7 @@
     "pairs": 18696,
     "no_read_axes": 2
    },
-   "lead": "defects the owner's install could not have shown: 11 of the 26 in-window rows of the hand ledger were reported by an outside install"
+   "lead": "defects the reporting install could not have shown: 11 of the 26 in-window rows of the hand ledger were reported by an outside install"
   },
   "unowned": {
    "record": "absent",
@@ -296,7 +296,7 @@
   },
   {
    "clause": "0018 section 1 table, D3, D4 and D15 enumerators (`tests/mutation_table.py --scope full`, `node tests/card_browser.mjs`, `tools/replay/debug_replay.py --bundle`)",
-   "why": "Not re-run by this seat: the full mutation table is the nightly's job, the card lane is a heavy suite, and the seat holds no bundle. Each is NO-READ here with the record that reads it: the Nightly workflow's mutation lane, the card lane of main's CI run at the graded SHA, and the owner's bundle for D15. D6's and D7's (`tests/doc_claims.py`, `tests/structure.py`) were re-run in this revision and are in those rows; `tools/audit/archscore/score.py --diff` against decision 0015's target was not run."
+   "why": "Not re-run by this seat: the full mutation table is the nightly's job, the card lane is a heavy suite, and the seat holds no bundle. Each is NO-READ here with the record that reads it: the Nightly workflow's mutation lane, the card lane of main's CI run at the graded SHA, and the live bundle for D15. D6's and D7's (`tests/doc_claims.py`, `tests/structure.py`) were re-run in this revision and are in those rows; `tools/audit/archscore/score.py --diff` against decision 0015's target was not run."
   },
   {
    "clause": "0018 section 6, Refuses: `an evaluator and reviewer that are one name under case and punctuation, or either the orchestrator`",
@@ -1309,7 +1309,7 @@
    "proposal": "Change the brief: step 1's universe becomes every state of `tests/card_drift.mjs --list` times every language the population prints, and step 1 gains the input the Health-tab escape shows it did not drive: the released build's card rendered in a real Home Assistant frontend; step 2 gains a value of the wrong physical kind typed into each numeric option. Each escape row of the hand ledger names the step and the input.",
    "term": "`escapes` owned by D4: 2 in round 10's window by the hand read, toward 0; `coverage` of D4: counts 0 today (0018 section 2: a step reporting no denominator counts 0; 0 of 3 round-10 rows carry one), toward a read share",
    "null_control": "`python3 dev/audit/rounds/round11/evaluation/dimension_read.py --repo . --ref a39627da59 --round 10 --roster cbd6d9185166:dev/programme/rosters/wave-r10-groups.json` on round 10's reports prints 0 rows with examined/universe for every dimension, this one included: a brief left unchanged keeps printing 0; the escapes ledger's row count for a dimension whose step gains no input does not move",
-   "cost": "The brief's own lines (48 today) and one policy pull request under the owner's review; the seats' token cost is NO-READ until R11-PRE-TOKEN-LEDGER lands. No figure for round 11's work is given here. A real Home Assistant frontend is an environment the brief says no seat has (`There is no Home Assistant frontend locally`): the input costs standing one up, or a recorded render from the owner's install, which this card does not price.",
+   "cost": "The brief's own lines (48 today) and one policy pull request under the owner's review; the seats' token cost is NO-READ until R11-PRE-TOKEN-LEDGER lands. No figure for round 11's work is given here. A real Home Assistant frontend is an environment the brief says no seat has (`There is no Home Assistant frontend locally`): the input costs standing one up, or a recorded render from a live install, which this card does not price.",
    "finder_critical": "yes: it changes this dimension's brief, which its finder seats run from",
    "already_ruled": "tvofi, 2026-11-13: every dimension covers its whole scope each round with a reported denominator (roster group R10-DIMENSIONS-FULL-COVERAGE; carries 174 to 178 on R11-INTAKE-R10-RESIDUE name the brief edits decision 0018 owes; card E11-COMMON reports that no group builds the denominator rule itself). The round-end triage (dev/programme/triage/r10-round-end.md (pull request 3609; on main at 26dbf7c43e, after the graded SHA), P768) lists carries 173, 175, 177 and 178 as not instrument work and does not rule them. This card agrees with the ruling and adds the per-brief step and input.",
    "decision": "accepted",
@@ -1912,8 +1912,8 @@
     "after": "candidate write sites at the graded SHA; 6 of the 7 unowned items of the hand ledger are defects"
    },
    "terms.generality.lead": {
-    "before": "the owner's install could not have shown: 13 of the 31 in-window rows of the hand ledger were reported",
-    "after": "the owner's install could not have shown: 11 of the 26 in-window rows of the hand ledger were reported"
+    "before": "the reporting install could not have shown: 13 of the 31 in-window rows of the hand ledger were reported",
+    "after": "the reporting install could not have shown: 11 of the 26 in-window rows of the hand ledger were reported"
    },
    "terms.unowned.by_hand.value": {
     "before": "9",

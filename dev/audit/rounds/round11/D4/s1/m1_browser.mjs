@@ -128,8 +128,8 @@ const bigStates = () => {
     st[`sensor.zz_probe_${String(i).padStart(3, "0")}`] = { state: "20.0",
       attributes: { unit_of_measurement: "°C", friendly_name: `Probe ${String(i).padStart(3, "0")}` } };
   }
-  st["sensor.vedpanna_temperatur_temperature"] = { state: "71.2", attributes: { unit_of_measurement: "°C", friendly_name: "Vedpanna temperatur" } };
-  st["sensor.vedpanna_temperatur_temperature_2"] = { state: "48.9", attributes: { unit_of_measurement: "°C", friendly_name: "Vedpanna temperatur" } };
+  st["sensor.example"] = { state: "71.2", attributes: { unit_of_measurement: "°C", friendly_name: "Example sensor" } };
+  st["sensor.example_2"] = { state: "48.9", attributes: { unit_of_measurement: "°C", friendly_name: "Example sensor" } };
   return st;
 };
 const advisorStates = (cands) => {
@@ -210,7 +210,7 @@ const STATES = [
   S("advisor_empty", { states: advisorStates([]), steps: page("advisor") }),
   S("layout_editing_dragged", { states: setupStates(layoutCatalogTopo()), steps: [...page("setup"), ["clickSel", ".layout-edit-toggle"], ["x:layoutDrag"]] }),
   S("layout_editing_tidy", { states: setupStates(layoutCatalogTopo()), steps: [...page("setup"), ["clickSel", ".layout-edit-toggle"], ["x:layoutDrag"], ["clickSel", ".layout-tidy"]] }),
-  S("picker_open_filtered", { states: setupStates(qaTopologies().base, bigStates()), steps: [...page("setup"), ["picker", "vedpanna"]] }),
+  S("picker_open_filtered", { states: setupStates(qaTopologies().base, bigStates()), steps: [...page("setup"), ["picker", "example"]] }),
   S("wood_alert", { states: woodFuelStates({ cheaper: true, show_whatif: true, ready: true, slots: [] }) }),
   S("wood_lane", { states: woodFuelStates({ cheaper: false, show_whatif: true, ready: true, slots: [{ start: t0, end: t1, source: "detected" }] }) }),
   S("wood_whatif", { states: woodFuelStates({ cheaper: false, show_whatif: true, ready: true, slots: [] }), config: wi, steps: [["cardClick"]] }),

@@ -16669,7 +16669,7 @@ class SetupPage {
    *    list, which on a large install simply hid the user's own probe with
    *    no way to reach it.
    *  - Every option shows the entity id next to the friendly name.
-   *    Auto-generated names collide ("Vedpanna temperatur" twice, one of
+   *    Auto-generated names collide ("Example sensor" twice, one of
    *    them silently `..._2`), and a list of identical labels is a list
    *    nobody can choose from.
    */

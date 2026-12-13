@@ -4,7 +4,7 @@
   "step": "D15.M5",
   "title": "Replay judge no_default fires on the optimal-setpoint sensor at the configured max_temperature",
   "severity": "low",
-  "claim": "On the owner's replay window (hours 7-9) tests/replay.py:inv_no_default reports sensor ...optimal_setpoint=21.0 as a leaked ThermalState default although the value is the action's setpoint clamped at the configured max_temperature (21.0 in the replay entry), because SETPOINT_KEYS exempts only valve_target_recommendation; with the setpoint sensor's keys added to SETPOINT_KEYS the offender count goes 1 -> 0.",
+  "claim": "On the recorded replay window (hours 7-9) tests/replay.py:inv_no_default reports sensor ...optimal_setpoint=21.0 as a leaked ThermalState default although the value is the action's setpoint clamped at the configured max_temperature (21.0 in the replay entry), because SETPOINT_KEYS exempts only valve_target_recommendation; with the setpoint sensor's keys added to SETPOINT_KEYS the offender count goes 1 -> 0.",
   "mechanism": "inv_no_default flags any temperature equal to a ThermalState default that no input read, unless the sensor's translation key is in SETPOINT_KEYS and the configured value equals it. CurrentSetpointSensor (keys current_setpoint/optimal_setpoint) publishes current_action.setpoint, which is bounded by min/max_temperature; at the bound it equals a config value that happens to equal room_temperature's default, which the module's own comment names for the valve target and leaves open for this sensor.",
   "evidence": {
     "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round11/D15/s2/m5_judges.py --bundle <owner download> --from-hours 7 --hours 2 --offenders 4",

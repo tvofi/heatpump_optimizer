@@ -211,7 +211,7 @@ Two findings, both measured, and they pull apart:
 2. **The alarm tvofi saw is not reproduced by that defect** in the tested
    envelope (single-zone, perfect forecast): the temperature-bias statistic
    stays an order of magnitude inside its 0.5 °C band. For the alarm to
-   have fired, tvofi's install must carry an amplifier outside this
+   have fired, a live install must carry an amplifier outside this
    envelope — the leading untested candidates are a two-zone house (the
    learner's own comments describe a 1.5 K zone split injecting +0.53 K of
    systematic residual, `coordinator.py:4790`), real forecast error, or
@@ -336,7 +336,7 @@ as a medium PR against `accuracy.py`/`coordinator.py`/`sensor.py`/the card;
 the refit is ~60 lines and already measured.
 
 **Follow-up measurement (not a fix):** the two-zone boost arm, to establish
-or refute whether the alarm firing on tvofi's install is explained by the
+or refute whether the alarm firing on a live install is explained by the
 zone-split amplifier; harness extension of `boost_drift_replay.py`
 (two-zone config, upper-floor sensor).
 

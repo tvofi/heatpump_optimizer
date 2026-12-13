@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export recorded days from a Home Assistant install for the replay lane.
 
-Run on the owner's own Home Assistant box. It reads, and only reads:
+Run on the install's own Home Assistant box. It reads, and only reads:
 
 * the recorder's database (the ``states``, ``states_meta``,
   ``state_attributes`` and ``schema_changes`` tables of the current schema;

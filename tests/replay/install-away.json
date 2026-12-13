@@ -2,18 +2,18 @@
  "controls": {
   "away": [
    [
-    "2026-10-30T15:42:54.058467+00:00",
+    "2026-10-30T15:45:00+00:00",
     true,
     "2026-10-31T19:00:00+00:00"
    ],
    [
-    "2026-10-30T18:39:25.778625+00:00",
+    "2026-10-30T18:45:00+00:00",
     false,
     null
    ]
   ],
   "reloads": [
-   "2026-10-30T15:44:00+00:00"
+   "2026-10-30T15:45:00+00:00"
   ]
  },
  "entry": {
@@ -80,10 +80,7 @@
    "buffer_max_temperature": 56.0,
    "buffer_tank_temp_entity": "sensor.buffer_tank_temp",
    "buffer_tank_volume": 500.0,
-   "building_era": "1960_1980",
-   "building_foundation": "crawlspace",
    "building_preset_enabled": false,
-   "building_structure": "timber_crawlspace",
    "capacity_curve_enabled": true,
    "comfort_learning_enabled": true,
    "comfort_temp_day": 19.5,
@@ -159,7 +156,6 @@
    "heat_pump_return_temp_entity": "sensor.floor_return_temp",
    "heat_pump_supply_temp_entity": "sensor.heat_pump_supply_temp",
    "heat_pump_switch_entity": "switch.heat_pump_switch",
-   "heated_area_m2": 140.0,
    "holiday_calendar_entity": null,
    "holiday_dhw_windows": "",
    "house_heat_loss_coefficient": 0.12,
@@ -223,8 +219,8 @@
    "solar_forecast_source": "open_meteo",
    "solar_heat_gain_coefficient": 0.6,
    "solar_location": {
-    "latitude": 60.06,
-    "longitude": 17.0
+    "latitude": 59.33,
+    "longitude": 18.06
    },
    "solar_orientation_factor": 0.7,
    "solar_radiation_entity": null,

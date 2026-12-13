@@ -139,7 +139,7 @@ Not verified:
 - the boost ceiling path. Boost's write goes through the same `_write` →
   `_held_back` (`:1502` at main), so the same refusal reaches it, but no boost
   was driven;
-- the owner's install itself.
+- a live install.
 
 ### Which side moved
 
@@ -278,7 +278,7 @@ v7.0.0, 2026-10-14, to now).
 |---|---|---|
 | released exposure | v7.1.12 stamp (2026-11-12T10:48Z) to 2026-11-13T16:30Z, about 30 h and counting; the fix is not released | tag date, `date -u` |
 | affected installs | every Control install with a space set-point entity, upgraded with reading equal to record, which is the steady state `hold` enforces | code-read; the install count is not known |
-| user harm | the pump holds the last write, the gate on an idle install: the owner's house at 16 °C at 0 °C outdoors | the brief's report; not re-measured |
+| user harm | the pump holds the last write, the gate on an idle install: the house cools well below its comfort band in cold weather | the brief's report; not re-measured |
 | programme cost | a hotfix fixer, its review, this seat, a stamp: at least about 6 h | estimate; no fix PR existed to time |
 
 **P(recurrence).** No measured class frequency exists. The round's record

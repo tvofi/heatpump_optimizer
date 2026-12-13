@@ -72,9 +72,9 @@ ARMS = {
     # name: (fixture, hours or None for the whole window, open learner gates)
     "synthetic": ("synthetic-dhw-only.json", 6.0, False),
     "synthetic-learner": ("synthetic-dhw-only.json", 6.0, True),
-    "owner": ("owner-2026-10-30-away.json", 2.0, False),
-    "owner-1h": ("owner-2026-10-30-away.json", 1.0, False),
-    "owner-learner": ("owner-2026-10-30-away.json", 2.0, True),
+    "owner": ("install-away.json", 2.0, False),
+    "owner-1h": ("install-away.json", 1.0, False),
+    "owner-learner": ("install-away.json", 2.0, True),
     # The day, then what a user does beside it: the config-entry diagnostics
     # download, every button press, every options page rendered.
     "synthetic-surfaces": ("synthetic-dhw-only.json", 2.0, False),

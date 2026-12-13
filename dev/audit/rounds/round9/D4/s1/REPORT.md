@@ -80,8 +80,8 @@ Null control: 1280 px en and every mid-chart opening, 0.
 
 `SetupPage.pickerModel` labels every option "friendly - entity_id" precisely so colliding auto-names can be told apart,
 but the `<select size=8>` sits in a pop-up capped at `max-width: 90%`, and a Chromium listbox neither wraps nor scrolls
-sideways. At 375 px (box 190 px) both vedpanna options show "Vedpanna temperatur - sensor.v"; at 768 px (322 px)
-"... - sensor.vedpanna_temperatur_te"; the `_2` that separates them is never visible. `option_indistinct_pairs=8`
+sideways. At 375 px (box 190 px) both example options show "Example sensor - sensor.e"; at 768 px (322 px)
+"... - sensor.example"; the `_2` that separates them is never visible. `option_indistinct_pairs=8`
 (375/768 x light/dark x en/sv) -> 0 under `picker_wrap` (`.sp-select option { white-space: normal; overflow-wrap: anywhere }`).
 Null control: 1280 px, 0. Assign writes the configuration and reloads the integration.
 

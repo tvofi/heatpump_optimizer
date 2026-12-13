@@ -1738,7 +1738,7 @@ R.check(
 
 # -- #2814, P119: the download says when it was taken, and how old each part is --
 # The payload's ``plan_age_minutes`` is the plan's age when the payload was
-# built; the owner's bundle read 0.8 for a plan 14 minutes old at the export.
+# built; the live bundle read 0.8 for a plan 14 minutes old at the export.
 # The finished collection's rows are as old as the collection's end, which the
 # manifest did not say: ``days`` is the configured length.
 from heatpump_optimizer import drift  # noqa: E402

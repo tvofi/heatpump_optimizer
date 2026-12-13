@@ -143,7 +143,7 @@ LOCALTUYA = {
     "device_id": "bf1234567890abcdef12",
     #: Hand-shaped, and the reason is the decision W1067-G7b-2 records: a
     #: localtuya device is whatever its user configured. This one is the
-    #: owner's own pump by its DP numbers -- the case a DP-keyed table would
+    #: a live install's pump by its DP numbers -- the case a DP-keyed table would
     #: be tempted by, and still cannot prove the firmware of.
     "entities": [
         {"domain": "switch", "dp": 1, "name": "Power"},

@@ -19762,7 +19762,7 @@
     "a": "text.setup-title",
     "at": "Heat pump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 3.55,
     "oy": 10.02
    },
@@ -19770,7 +19770,7 @@
     "a": "text.setup-title",
     "at": "Heat pump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 3.55,
     "oy": 2.1
    },
@@ -19778,7 +19778,7 @@
     "a": "tspan",
     "at": "Heat pump…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 6.26,
     "oy": 7.86
    },
@@ -19786,7 +19786,7 @@
     "a": "tspan.setup-value",
     "at": "not configured",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 66.15,
     "oy": 7.86
    },
@@ -19802,7 +19802,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.19
    },
@@ -19810,7 +19810,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 5.69
    },
@@ -19818,7 +19818,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.31
    },
@@ -19826,7 +19826,7 @@
     "a": "text.setup-slot.extra",
     "at": "stores up to 70 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 7.86
    },
@@ -45007,7 +45007,7 @@
     "a": "text.setup-title",
     "at": "Värmepump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 9.73,
     "oy": 10.02
    },
@@ -45015,7 +45015,7 @@
     "a": "text.setup-title",
     "at": "Värmepump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 9.73,
     "oy": 2.1
    },
@@ -45023,7 +45023,7 @@
     "a": "tspan.setup-value",
     "at": "inte konfigurerad",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 77.05,
     "oy": 7.86
    },
@@ -45039,7 +45039,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.19
    },
@@ -45047,7 +45047,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 5.69
    },
@@ -45055,7 +45055,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.31
    },
@@ -45063,7 +45063,7 @@
     "a": "text.setup-slot.extra",
     "at": "lagrar upp till 70 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 7.86
    },
@@ -70300,7 +70300,7 @@
     "a": "text.setup-title",
     "at": "Heat pump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 3.55,
     "oy": 10.02
    },
@@ -70308,7 +70308,7 @@
     "a": "text.setup-title",
     "at": "Heat pump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 3.55,
     "oy": 2.1
    },
@@ -70316,7 +70316,7 @@
     "a": "tspan",
     "at": "Heat pump…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 6.26,
     "oy": 7.86
    },
@@ -70324,7 +70324,7 @@
     "a": "tspan.setup-value",
     "at": "not configured",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 66.15,
     "oy": 7.86
    },
@@ -70340,7 +70340,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.19
    },
@@ -70348,7 +70348,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 5.69
    },
@@ -70356,7 +70356,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.31
    },
@@ -70364,7 +70364,7 @@
     "a": "text.setup-slot.extra",
     "at": "stores up to 70 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 7.86
    },
@@ -95311,7 +95311,7 @@
     "a": "text.setup-title",
     "at": "Värmepump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 9.73,
     "oy": 10.02
    },
@@ -95319,7 +95319,7 @@
     "a": "text.setup-title",
     "at": "Värmepump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 9.73,
     "oy": 2.1
    },
@@ -95327,7 +95327,7 @@
     "a": "tspan.setup-value",
     "at": "inte konfigurerad",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 77.05,
     "oy": 7.86
    },
@@ -95343,7 +95343,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.19
    },
@@ -95351,7 +95351,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 5.69
    },
@@ -95359,7 +95359,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.31
    },
@@ -95367,7 +95367,7 @@
     "a": "text.setup-slot.extra",
     "at": "lagrar upp till 70 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 7.86
    },
@@ -118924,7 +118924,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 110.8,
     "oy": 9.96
    },
@@ -118932,7 +118932,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 110.8,
     "oy": 5.04
    },
@@ -118940,7 +118940,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 107.28,
     "oy": 4.93
    },
@@ -118948,7 +118948,7 @@
     "a": "tspan.setup-value",
     "at": "47.5 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 38.98,
     "oy": 4.93
    },
@@ -118964,7 +118964,7 @@
     "a": "text.setup-title",
     "at": "Lower floor (slab)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 8.84
    }
@@ -141974,7 +141974,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 147.28,
     "oy": 9.96
    },
@@ -141982,7 +141982,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 147.28,
     "oy": 5.04
    },
@@ -141990,7 +141990,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 107.28,
     "oy": 4.93
    },
@@ -141998,7 +141998,7 @@
     "a": "tspan.setup-value",
     "at": "47.5 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 38.98,
     "oy": 4.93
    },
@@ -142014,7 +142014,7 @@
     "a": "text.setup-title",
     "at": "Nedervåning (platta)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 8.84
    }
@@ -165490,7 +165490,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 110.8,
     "oy": 9.96
    },
@@ -165498,7 +165498,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 110.8,
     "oy": 5.04
    },
@@ -165506,7 +165506,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 107.28,
     "oy": 4.93
    },
@@ -165514,7 +165514,7 @@
     "a": "tspan.setup-value",
     "at": "47.5 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 38.98,
     "oy": 4.93
    },
@@ -165530,7 +165530,7 @@
     "a": "text.setup-title",
     "at": "Lower floor (slab)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 8.84
    }
@@ -188846,7 +188846,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 147.28,
     "oy": 9.96
    },
@@ -188854,7 +188854,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 147.28,
     "oy": 5.04
    },
@@ -188862,7 +188862,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 107.28,
     "oy": 4.93
    },
@@ -188870,7 +188870,7 @@
     "a": "tspan.setup-value",
     "at": "47.5 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 38.98,
     "oy": 4.93
    },
@@ -188886,7 +188886,7 @@
     "a": "text.setup-title",
     "at": "Nedervåning (platta)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 8.84
    }
@@ -211035,7 +211035,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 10.14
    },
@@ -211043,7 +211043,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 12.86
    },
@@ -211075,7 +211075,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 10.14
    },
@@ -211083,7 +211083,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 12.86
    }
@@ -233052,7 +233052,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 10.14
    },
@@ -233060,7 +233060,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 12.86
    },
@@ -233092,7 +233092,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 10.14
    },
@@ -233100,7 +233100,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 12.86
    }
@@ -255173,7 +255173,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 10.14
    },
@@ -255181,7 +255181,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 12.86
    },
@@ -255213,7 +255213,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 10.14
    },
@@ -255221,7 +255221,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 12.86
    }
@@ -277478,7 +277478,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 10.14
    },
@@ -277486,7 +277486,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 12.86
    },
@@ -277518,7 +277518,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 10.14
    },
@@ -277526,7 +277526,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 12.86
    }
@@ -303802,7 +303802,7 @@
     "a": "text.setup-title",
     "at": "Heat pump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 3.55,
     "oy": 4.08
    },
@@ -303810,7 +303810,7 @@
     "a": "text.setup-title",
     "at": "Heat pump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 3.55,
     "oy": 8.03
    },
@@ -303818,7 +303818,7 @@
     "a": "tspan",
     "at": "Heat pump…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 6.26,
     "oy": 1.92
    },
@@ -303826,7 +303826,7 @@
     "a": "tspan.setup-value",
     "at": "not configured",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 66.15,
     "oy": 1.92
    },
@@ -303842,7 +303842,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 10.12
    },
@@ -303850,7 +303850,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 10
    },
@@ -303858,7 +303858,7 @@
     "a": "text.setup-slot.extra",
     "at": "stores up to 70 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 1.92
    },
@@ -331135,7 +331135,7 @@
     "a": "text.setup-title",
     "at": "Värmepump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 9.73,
     "oy": 4.08
    },
@@ -331143,7 +331143,7 @@
     "a": "text.setup-title",
     "at": "Värmepump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 9.73,
     "oy": 8.03
    },
@@ -331151,7 +331151,7 @@
     "a": "tspan.setup-value",
     "at": "inte konfigurerad",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 77.05,
     "oy": 1.92
    },
@@ -331167,7 +331167,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 10.12
    },
@@ -331175,7 +331175,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 10
    },
@@ -331183,7 +331183,7 @@
     "a": "text.setup-slot.extra",
     "at": "lagrar upp till 70 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 1.92
    },
@@ -358396,7 +358396,7 @@
     "a": "text.setup-title",
     "at": "Heat pump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 3.55,
     "oy": 4.08
    },
@@ -358404,7 +358404,7 @@
     "a": "text.setup-title",
     "at": "Heat pump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 3.55,
     "oy": 8.03
    },
@@ -358412,7 +358412,7 @@
     "a": "tspan",
     "at": "Heat pump…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 6.26,
     "oy": 1.92
    },
@@ -358420,7 +358420,7 @@
     "a": "tspan.setup-value",
     "at": "not configured",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 66.15,
     "oy": 1.92
    },
@@ -358436,7 +358436,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 10.12
    },
@@ -358444,7 +358444,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 10
    },
@@ -358452,7 +358452,7 @@
     "a": "text.setup-slot.extra",
     "at": "stores up to 70 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 1.92
    },
@@ -385495,7 +385495,7 @@
     "a": "text.setup-title",
     "at": "Värmepump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 9.73,
     "oy": 4.08
    },
@@ -385503,7 +385503,7 @@
     "a": "text.setup-title",
     "at": "Värmepump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 9.73,
     "oy": 8.03
    },
@@ -385511,7 +385511,7 @@
     "a": "tspan.setup-value",
     "at": "inte konfigurerad",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 77.05,
     "oy": 1.92
    },
@@ -385527,7 +385527,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 10.12
    },
@@ -385535,7 +385535,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 10
    },
@@ -385543,7 +385543,7 @@
     "a": "text.setup-slot.extra",
     "at": "lagrar upp till 70 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 1.92
    },
@@ -410492,7 +410492,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.75,
     "oy": 1.11
    },
@@ -410508,7 +410508,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 110.8,
     "oy": 4.03
    },
@@ -410516,7 +410516,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 110.8,
     "oy": 10.97
    },
@@ -410532,7 +410532,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 1.11
    },
@@ -410540,7 +410540,7 @@
     "a": "text.setup-title",
     "at": "Lower floor (slab)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 2.91
    }
@@ -435262,7 +435262,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.75,
     "oy": 1.11
    },
@@ -435278,7 +435278,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 147.28,
     "oy": 4.03
    },
@@ -435286,7 +435286,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 147.28,
     "oy": 10.97
    },
@@ -435302,7 +435302,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 1.11
    },
@@ -435310,7 +435310,7 @@
     "a": "text.setup-title",
     "at": "Nedervåning (platta)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 2.91
    }
@@ -459752,7 +459752,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.75,
     "oy": 1.11
    },
@@ -459768,7 +459768,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 110.8,
     "oy": 4.03
    },
@@ -459776,7 +459776,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 110.8,
     "oy": 10.97
    },
@@ -459792,7 +459792,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 1.11
    },
@@ -459800,7 +459800,7 @@
     "a": "text.setup-title",
     "at": "Lower floor (slab)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 2.91
    }
@@ -484432,7 +484432,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.75,
     "oy": 1.11
    },
@@ -484448,7 +484448,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 147.28,
     "oy": 4.03
    },
@@ -484456,7 +484456,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 147.28,
     "oy": 10.97
    },
@@ -484472,7 +484472,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 1.11
    },
@@ -484480,7 +484480,7 @@
     "a": "text.setup-title",
     "at": "Nedervåning (platta)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 2.91
    }
@@ -509179,7 +509179,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 5.52
    },
@@ -509187,7 +509187,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 16.47
    },
@@ -509219,7 +509219,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 5.52
    },
@@ -509227,7 +509227,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 16.47
    }
@@ -534068,7 +534068,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 5.52
    },
@@ -534076,7 +534076,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 16.47
    },
@@ -534108,7 +534108,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 5.52
    },
@@ -534116,7 +534116,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 16.47
    }
@@ -559013,7 +559013,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 5.52
    },
@@ -559021,7 +559021,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 16.47
    },
@@ -559053,7 +559053,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 5.52
    },
@@ -559061,7 +559061,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 16.47
    }
@@ -584136,7 +584136,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 5.52
    },
@@ -584144,7 +584144,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 16.47
    },
@@ -584176,7 +584176,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 5.52
    },
@@ -584184,7 +584184,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 16.47
    }
@@ -609640,7 +609640,7 @@
     "a": "text.setup-title",
     "at": "Heat pump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 3.55,
     "oy": 10.02
    },
@@ -609648,7 +609648,7 @@
     "a": "text.setup-title",
     "at": "Heat pump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 3.55,
     "oy": 2.1
    },
@@ -609656,7 +609656,7 @@
     "a": "tspan",
     "at": "Heat pump…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 6.26,
     "oy": 7.86
    },
@@ -609664,7 +609664,7 @@
     "a": "tspan.setup-value",
     "at": "not configured",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 66.15,
     "oy": 7.86
    },
@@ -609680,7 +609680,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.19
    },
@@ -609688,7 +609688,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 5.69
    },
@@ -609696,7 +609696,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.31
    },
@@ -609704,7 +609704,7 @@
     "a": "text.setup-slot.extra",
     "at": "stores up to 70 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 7.86
    },
@@ -634885,7 +634885,7 @@
     "a": "text.setup-title",
     "at": "Värmepump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 9.73,
     "oy": 10.02
    },
@@ -634893,7 +634893,7 @@
     "a": "text.setup-title",
     "at": "Värmepump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 9.73,
     "oy": 2.1
    },
@@ -634901,7 +634901,7 @@
     "a": "tspan.setup-value",
     "at": "inte konfigurerad",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 77.05,
     "oy": 7.86
    },
@@ -634917,7 +634917,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.19
    },
@@ -634925,7 +634925,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 5.69
    },
@@ -634933,7 +634933,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.31
    },
@@ -634941,7 +634941,7 @@
     "a": "text.setup-slot.extra",
     "at": "lagrar upp till 70 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 7.86
    },
@@ -660178,7 +660178,7 @@
     "a": "text.setup-title",
     "at": "Heat pump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 3.55,
     "oy": 10.02
    },
@@ -660186,7 +660186,7 @@
     "a": "text.setup-title",
     "at": "Heat pump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 3.55,
     "oy": 2.1
    },
@@ -660194,7 +660194,7 @@
     "a": "tspan",
     "at": "Heat pump…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 6.26,
     "oy": 7.86
    },
@@ -660202,7 +660202,7 @@
     "a": "tspan.setup-value",
     "at": "not configured",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 66.15,
     "oy": 7.86
    },
@@ -660218,7 +660218,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.19
    },
@@ -660226,7 +660226,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 5.69
    },
@@ -660234,7 +660234,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.31
    },
@@ -660242,7 +660242,7 @@
     "a": "text.setup-slot.extra",
     "at": "stores up to 70 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 7.86
    },
@@ -685189,7 +685189,7 @@
     "a": "text.setup-title",
     "at": "Värmepump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 9.73,
     "oy": 10.02
    },
@@ -685197,7 +685197,7 @@
     "a": "text.setup-title",
     "at": "Värmepump",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 9.73,
     "oy": 2.1
    },
@@ -685205,7 +685205,7 @@
     "a": "tspan.setup-value",
     "at": "inte konfigurerad",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 77.05,
     "oy": 7.86
    },
@@ -685221,7 +685221,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.19
    },
@@ -685229,7 +685229,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 5.69
    },
@@ -685237,7 +685237,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 4.31
    },
@@ -685245,7 +685245,7 @@
     "a": "text.setup-slot.extra",
     "at": "lagrar upp till 70 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 41.74,
     "oy": 7.86
    },
@@ -708802,7 +708802,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 110.8,
     "oy": 9.96
    },
@@ -708810,7 +708810,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 110.8,
     "oy": 5.04
    },
@@ -708818,7 +708818,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 107.28,
     "oy": 4.93
    },
@@ -708826,7 +708826,7 @@
     "a": "tspan.setup-value",
     "at": "47.5 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 38.98,
     "oy": 4.93
    },
@@ -708842,7 +708842,7 @@
     "a": "text.setup-title",
     "at": "Lower floor (slab)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 8.84
    }
@@ -731852,7 +731852,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 147.28,
     "oy": 9.96
    },
@@ -731860,7 +731860,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 147.28,
     "oy": 5.04
    },
@@ -731868,7 +731868,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 107.28,
     "oy": 4.93
    },
@@ -731876,7 +731876,7 @@
     "a": "tspan.setup-value",
     "at": "47.5 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 38.98,
     "oy": 4.93
    },
@@ -731892,7 +731892,7 @@
     "a": "text.setup-title",
     "at": "Nedervåning (platta)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 8.84
    }
@@ -755368,7 +755368,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 110.8,
     "oy": 9.96
    },
@@ -755376,7 +755376,7 @@
     "a": "text.setup-title",
     "at": "Buffer tank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 110.8,
     "oy": 5.04
    },
@@ -755384,7 +755384,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 107.28,
     "oy": 4.93
    },
@@ -755392,7 +755392,7 @@
     "a": "tspan.setup-value",
     "at": "47.5 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 38.98,
     "oy": 4.93
    },
@@ -755408,7 +755408,7 @@
     "a": "text.setup-title",
     "at": "Lower floor (slab)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 8.84
    }
@@ -778724,7 +778724,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 147.28,
     "oy": 9.96
    },
@@ -778732,7 +778732,7 @@
     "a": "text.setup-title",
     "at": "Ackumulatortank (750 L)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 147.28,
     "oy": 5.04
    },
@@ -778740,7 +778740,7 @@
     "a": "tspan",
     "at": "Buffer tank temper…",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 107.28,
     "oy": 4.93
    },
@@ -778748,7 +778748,7 @@
     "a": "tspan.setup-value",
     "at": "47.5 °C",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 38.98,
     "oy": 4.93
    },
@@ -778764,7 +778764,7 @@
     "a": "text.setup-title",
     "at": "Nedervåning (platta)",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 5.73,
     "oy": 8.84
    }
@@ -800913,7 +800913,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 10.14
    },
@@ -800921,7 +800921,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 12.86
    },
@@ -800953,7 +800953,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 10.14
    },
@@ -800961,7 +800961,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 12.86
    }
@@ -822930,7 +822930,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 10.14
    },
@@ -822938,7 +822938,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 12.86
    },
@@ -822970,7 +822970,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 10.14
    },
@@ -822978,7 +822978,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 12.86
    }
@@ -845051,7 +845051,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 10.14
    },
@@ -845059,7 +845059,7 @@
     "a": "tspan.setup-value",
     "at": "unavailable",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 12.86
    },
@@ -845091,7 +845091,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 10.14
    },
@@ -845099,7 +845099,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 12.86
    }
@@ -867356,7 +867356,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 10.14
    },
@@ -867364,7 +867364,7 @@
     "a": "tspan.setup-value",
     "at": "otillgänglig",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.17,
     "oy": 12.86
    },
@@ -867396,7 +867396,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 10.14
    },
@@ -867404,7 +867404,7 @@
     "a": "tspan",
     "at": "Indoor temperature",
     "b": "option",
-    "bt": "Vedpanna temperatur — sensor.vedpanna_temperatur_temperature",
+    "bt": "Example sensor — sensor.example",
     "ox": 13.16,
     "oy": 12.86
    }
