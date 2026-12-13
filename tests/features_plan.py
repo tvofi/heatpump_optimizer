@@ -6129,10 +6129,10 @@ R.check(
 
 
 def _bp_rank(plant, out_c, clamp, priced=True):
-    """``plant`` at ``out_c``: per ``_co_optimize`` call whether it scored its re-planned hot-water candidate,
-    adopted it (the plan it returned is not the incumbent's) and, refused, left the requirement it entered with
-    (``None`` adopted), and the valve hold ranking's sides (objective,
-    ``dhw_breach_cost``) with the side taken; ``priced=False`` zeroes the price."""
+    """``plant`` at ``out_c``, two lists. Per ``_co_optimize`` call: whether it scored its re-planned hot-water
+    candidate, whether it adopted it (the returned plan is not the incumbent's), and, on a refusal, whether the
+    requirement it entered with stands (``None`` once adopted). Per valve hold ranking: each side's objective
+    and ``dhw_breach_cost``, and the side taken. ``priced=False`` zeroes the price."""
     opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(**{
         "min_electrical_power": 0.53, "max_electrical_power": 3.0, "dhw_enabled": True, "dhw_tank_volume": 200.0,
         **plant})), _dsp_om.OptimizationConfig(clamp_planned_levels=clamp))

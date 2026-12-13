@@ -14,6 +14,7 @@ adds them) and their published walk's worst hot-water shortfall, then the plan t
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py section
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py candidates
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py hold
+    PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py switch
 
 ``section`` runs tests/features_plan.py's header (everything before its first ``R.section``) and then its
 R11-D0-COMBI-DHW-BREACH-PRICE section alone, exiting with that section's ``R.close``: the killing check of
@@ -27,7 +28,8 @@ under its requirement print the same ``shipped`` digest priced and unpriced, and
 ``candidates`` drives ``_co_optimize``'s re-planned hot-water candidate on the separate-store rows
 (``CANDIDATE_ROWS``) and prints, per row, the decision production made beside the priced one; its own
 docstring states the line. ``hold`` drives ``optimize``'s smart-write valve hold candidate on every store
-kind (``HOLD_ROWS``), priced and with the price zeroed.
+kind (``HOLD_ROWS``), priced and with the price zeroed. ``switch`` runs the ``tests/features.py`` block that drives
+``_avoid_priced_switches``, exiting with its close.
 
 Per row: ``solve <i> arm <score> short_k <K>`` per arm each ``_lowest_arm`` call ran, then ``shipped
 <sha256[:16] of the space and hot-water schedules' tobytes()> solve <i> short_k <K> predicted_cost
@@ -246,6 +248,18 @@ def hold() -> None:
             print(f"{name} at {out_c:g} degC: {ranked} | priced==unpriced {blob == blob0}")
 
 
+def switch() -> int:
+    """``tests/features.py``'s R10-DUTY-SWITCH-PLANNER-PRICE block through ``tools/audit/seat/features_block.py``,
+    with the two imports it borrows from earlier blocks: the killing check of ``_avoid_priced_switches``' ranking."""
+    import os
+    import subprocess
+    pre = "from dataclasses import replace as _dhw_store_with\nfrom types import SimpleNamespace"
+    return subprocess.call(
+        [sys.executable, "tools/audit/seat/features_block.py", "--prelude", pre,
+         "from types import SimpleNamespace as _DspNS", 'R.section("R11-OUTSIDE-HONEST-STARTS-RUNS'],
+        env={**os.environ, "PYTHONPATH": "tests/hastub"})
+
+
 def main(argv: list[str]) -> None:
     if argv[:1] == ["section"]:
         section()
@@ -253,6 +267,8 @@ def main(argv: list[str]) -> None:
     if argv[:1] == ["candidates"]:
         candidates()
         return
+    if argv[:1] == ["switch"]:
+        sys.exit(switch())
     if argv[:1] == ["hold"]:
         hold()
         return
