@@ -49,3 +49,4 @@
 1797176018 CKPT freeze holds 106242, structure ok, merge-tree clean; features + mutants and entities running snapshot 488ad11afb57
 1797176180 HB alive
 1797176784 HB alive
+1797177057 CKPT local checks done: entities 3084 pass, features 6489 pass, M1/M2 killed; waiting CI snapshot 6e9aaf3a0d95
