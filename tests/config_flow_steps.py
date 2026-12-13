@@ -9330,7 +9330,7 @@ def options_catalogue(lang):
     return flat
 
 
-def settings_of(flow, translations=None):
+def index_of(flow, translations=None):
     """``settings_index.index`` over this flow's entry, as the two steps call it."""
     entry = flow._entry
     return settings_index.index(
@@ -9396,7 +9396,7 @@ async def options_settings_index_generic():
     for name, cfg in [*installs.items(), ("bare_options", None)]:
         flow = bare_options() if cfg is None else fresh_options(pre_options=cfg)[0]
         try:
-            settings = settings_of(flow)
+            settings = index_of(flow)
             for page in indexed:
                 shown = rendered_keys(await getattr(flow, f"async_step_{page}")(None)) - transient.get(page, set())
                 listed = {s.key for s in settings if s.step == page}
@@ -9431,6 +9431,9 @@ _PREDICATE_PAIRS = {
     "heat curve": ({const.CONF_HEAT_CURVE_TARGET_KIND: const.HEAT_CURVE_KIND_PERSISTENT},
                    {const.CONF_HEAT_CURVE_TARGET_KIND: "offset"}),
     "day windows": ({const.CONF_DHW_WINDOWS_BY_DAY: True}, {const.CONF_DHW_WINDOWS_BY_DAY: False}),
+    "curve sink": ({const.CONF_HEAT_CURVE_DISPLACE_ENTITY: "number.curve_displace"},
+                   {const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None, const.CONF_ECL110_DISPLACE_SET_TOPIC: "",
+                    const.CONF_ECL110_COMMAND_TOPIC: ""}),
 }
 
 
@@ -9453,7 +9456,7 @@ async def options_settings_index_predicates():
             form = await flow.async_step_find_setting(None)
             found = {o["value"].split("/", 1)[1]
                      for o in form["data_schema"].schema[settings_index.FIND_FIELD].config["options"]}
-            views.append(({s.key for s in settings_of(flow)}, set(lines), found))
+            views.append(({s.key for s in index_of(flow)}, set(lines), found))
         if not moved or not all(keys <= v for v in views[0]) or any(keys & v for v in views[1]):
             wrong[axis] = sorted(keys)
     check("opt_all_settings", "happy",
@@ -9471,7 +9474,7 @@ async def options_find_setting():
 async def _find_setting_walk():
     flow, entry, hass = fresh_options()
     before = (dict(entry.data), dict(entry.options))
-    settings = settings_of(flow)
+    settings = index_of(flow)
     shown = await flow.async_step_find_setting(None)
     check("opt_find_setting", "happy", "the find page is a form whose one field is a select taking free text",
           shows(shown, "find_setting")
@@ -9542,9 +9545,17 @@ async def options_all_settings():
                  for marker, _w in _presented_fields((await getattr(buffered, f"async_step_{page}")(None))["data_schema"])
                  if (getattr(marker, "description", None) or {}).get("suggested_value") == "sensor.buffer_probe"
                  for key in [str(marker)] if key != const.CONF_BUFFER_TANK_TEMP_ENTITY}
-    values = {s.key: s.value for s in settings_of(buffered)}
+    values = {s.key: s.value for s in index_of(buffered)}
     check("opt_all_settings", "happy", "a slot showing a probe suggestion reads empty (the suggestion is shown on its page)",
           suggested and all(values.get(k) == "" for k in suggested), f"{suggested} -> {[values.get(k) for k in suggested]}")
+    # A stored empty value is no setting: its line reads what the page
+    # pre-fills, as an unset key does (settings_index._raw's empty branch).
+    unset = {s.key: s.value for s in index_of(fresh_options()[0])}[const.CONF_PEAK_TARIFF_WINDOW]
+    emptied = {repr(empty): {s.key: s.value for s in index_of(
+        fresh_options(pre_options={const.CONF_PEAK_TARIFF_WINDOW: empty})[0])}[const.CONF_PEAK_TARIFF_WINDOW]
+        for empty in ("", [], {})}
+    check("opt_all_settings", "happy", "a stored empty value reads the pre-filled default, as an unset key does",
+          unset != "" and set(emptied.values()) == {unset}, f"unset {unset!r} -> {emptied}")
 
 
 async def options_settings_index_languages():
@@ -9553,7 +9564,7 @@ async def options_settings_index_languages():
     off = {}
     for lang in ("en", *TRANSLATED_LANGS):
         catalogue = options_catalogue(lang)
-        settings = settings_of(flow, catalogue)
+        settings = index_of(flow, catalogue)
         base = f"component.{const.DOMAIN}.options.step."
         bad = [s.key for s in settings
                if s.page != catalogue.get(f"{base}{s.step}.title")
@@ -9569,9 +9580,9 @@ async def options_settings_index_languages():
     check("opt_all_settings", "happy", "in every shipped language each label and page title is that catalogue's",
           not off, str(off))
     catalogue = options_catalogue("fi")
-    first = settings_of(flow, catalogue)[0]
+    first = index_of(flow, catalogue)[0]
     dropped = {k: v for k, v in catalogue.items() if not k.endswith(f".data.{first.key}")}
-    fallen = settings_of(flow, dropped)[0]
+    fallen = index_of(flow, dropped)[0]
     check("opt_all_settings", "happy", "a missing label falls back to the key, never raising",
           fallen.label == first.key and first.label != first.key)
     failing = await with_catalogue(RuntimeError("no catalogue"), lambda: flow.async_step_all_settings(None))
@@ -9592,7 +9603,7 @@ async def options_settings_index_private():
         text = text_lines(await flow.async_step_all_settings(None))[0]
         form = await flow.async_step_find_setting(None)
         labels = " ".join(o["label"] for o in form["data_schema"].schema[settings_index.FIND_FIELD].config["options"])
-        return text, labels, " ".join(s.value for s in settings_of(flow))
+        return text, labels, " ".join(s.value for s in index_of(flow))
 
     flow, entry, _ = fresh_options(pre_options={
         const.CONF_TIBBER_TOKEN: token, const.CONF_AWAY_PRESENCE_ENTITY: person,
@@ -9619,6 +9630,28 @@ async def options_settings_index_private():
     check("opt_all_settings", "happy",
           "no token, entry name, person id, stored location or home coordinate is printed, short or long",
           not leaks, str(leaks))
+    # The value pass renames a key holding a private value: an entry name that
+    # is part of an option key, or of the payload's own key, still opens both
+    # pages, each value read back unchanged. The name above, part of no key,
+    # is the null control.
+    plain = {s.key: s.value for s in index_of(fresh_options()[0])}
+    misread = {}
+    for part in ("comfort", "pump_power", "heat_pump", "settings"):
+        flow, entry, _ = fresh_options()
+        entry.data = {**entry.data, "name": part}
+        try:
+            await flow.async_step_all_settings(None)
+            await flow.async_step_find_setting(None)
+            values = {s.key: s.value for s in index_of(flow)}
+        except KeyError as err:
+            misread[part] = repr(err)
+            continue
+        renamed = [key for key in plain if part in key]
+        if not renamed and part != "settings" or any(values[key] != plain[key] for key in renamed):
+            misread[part] = {key: (plain[key], values[key]) for key in renamed}
+    check("opt_all_settings", "happy",
+          "an entry name inside a key opens both pages and reads every value back by position",
+          not misread, str(misread))
     # Decision 7's "next source": a default computed from hass or from a
     # redacted key, printed under an ordinary key on another line. With the
     # solar row removed, the home coordinates reach the private set only as
@@ -9655,7 +9688,7 @@ async def options_settings_index_perturbed():
     config_flow._OPTION_FIELDS = tuple(r for r in real if r is not dropped)
     try:
         cut_text, cut_lines = text_lines(await flow.async_step_all_settings(None))
-        cut_keys = {s.key for s in settings_of(flow) if s.step == "comfort"}
+        cut_keys = {s.key for s in index_of(flow) if s.step == "comfort"}
     finally:
         config_flow._OPTION_FIELDS = real
     check("opt_all_settings", "happy", "a row dropped from the registry leaves the index and the text",
@@ -9677,7 +9710,7 @@ async def options_settings_text_layout():
     base = f"component.{const.DOMAIN}.options.step."
     menu_of = {p.step: p.menu for p in config_flow._OPTION_PAGES}
     want, page, section = [], None, None
-    for s in settings_of(flow, catalogue):
+    for s in index_of(flow, catalogue):
         if s.step != page:
             page, section = s.step, None
             title = catalogue[f"{base}{s.step}.title"]
@@ -9726,7 +9759,7 @@ async def options_settings_index_optional_slots():
             for page in {r.step for r in config_flow._OPTION_FIELDS if r.key == key}:
                 shown |= rendered_keys(await getattr(flow, f"async_step_{page}")(None))
             _t, lines = text_lines(await flow.async_step_all_settings(None))
-            values = [s.value for s in settings_of(flow) if s.key == key]
+            values = [s.value for s in index_of(flow) if s.key == key]
             rows[arm] = (key in shown, key in lines, values)
         want_absent = (rows["absent"][0], rows["absent"][0], [""] if rows["absent"][0] else [])
         want_mapped = (rows["mapped"][0], rows["mapped"][0],

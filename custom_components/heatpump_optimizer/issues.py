@@ -40,9 +40,10 @@ def set_issue(
     """Raise or clear one repair: the writer every pure finding feeds.
 
     Its ``translation_key`` is its ``issue_id`` unless one is named (a
-    variant of the issue's text), its severity a warning;
-    called each cycle, since creating an existing issue updates it and
-    deleting an absent one does nothing.
+    variant of the issue's text, such as one text per value a placeholder
+    would splice untranslated). Its severity is a warning; it is called
+    each cycle, since creating an existing issue updates it and deleting
+    an absent one does nothing.
     """
     if not raise_it:
         clear_issue(hass, issue_id)
