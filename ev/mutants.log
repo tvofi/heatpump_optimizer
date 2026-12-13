@@ -1,0 +1,26 @@
+BASELINE
+
+ALL 887 checks PASSED
+MUTANT zones_row script=tests/config_flow_steps.py rc=1
+  FAIL editing a derived zone value on the zones page disarms the questionnaire  [options={'building_preset_enabled': True, 'upper_floor_thermal_mass': 7.5}]
+  FAIL a part-load derate past its band's limit refuses the zones page's save  [errors=None options={'upper_floor_thermal_mass': 7.5, 'heat_pump_cop_partload_derate': 1.0}]
+RESULT flow_checks_covered=673/675 checks
+2 of 887 checks FAILED
+MUTANT combi_stored_empty script=tests/config_flow_steps.py rc=1
+  FAIL a kept combi type keeps its edited numbers; a changed one writes its preset (#3225)  [saved={'external_station': ('external_station', 0.75, 0.0), 'internal_coil': ('internal_coil', 0.6, 12.0)}]
+RESULT flow_checks_covered=674/675 checks
+1 of 887 checks FAILED
+MUTANT wood_flag_skipped script=tests/config_flow_steps.py rc=1
+  FAIL emptying the probe that rendered the wood block saves the block on as the explicit flag  [options={'wood_tank_top_entity': None, 'wood_tank_volume': 600.0, 'valve_outlet_temp_entity': None}]
+RESULT flow_checks_covered=674/675 checks
+1 of 887 checks FAILED
+MUTANT combi_skip_fill script=tests/config_flow_steps.py rc=1
+  FAIL a combi tank over the buffer store is saved, and a changed type writes its preset (#3225)  [options={'dhw_enabled': True, 'mixing_valve_mode': 'manual', 'buffer_tank_volume': 504.0, 'wood_furnace_enabled': False, 'wood_tank_volume': 600.0, 'dhw_wood_coil_enabled': True, 'dhw_combi_tank_enabled': True, 'dhw_combi_tank_type': 'external_station', 'combi_potable_volume_l': 40.0}]
+  FAIL a kept combi type keeps its edited numbers; a changed one writes its preset (#3225)  [saved={'external_station': ('external_station', 0.6, 12.0), 'internal_coil': ('internal_coil', 0.6, 12.0)}]
+RESULT flow_checks_covered=673/675 checks
+2 of 887 checks FAILED
+MUTANT combi_merged script=tests/config_flow_steps.py rc=1
+  FAIL a combi tank over the buffer store is saved, and a changed type writes its preset (#3225)  [options={'dhw_enabled': True, 'mixing_valve_mode': 'manual', 'buffer_tank_volume': 504.0, 'wood_furnace_enabled': False, 'wood_tank_volume': 600.0, 'dhw_wood_coil_enabled': True, 'dhw_combi_tank_enabled': True, 'dhw_combi_tank_type': 'external_station', 'combi_potable_volume_l': 40.0}]
+  FAIL a kept combi type keeps its edited numbers; a changed one writes its preset (#3225)  [saved={'external_station': ('external_station', 0.6, 12.0), 'internal_coil': ('internal_coil', 0.6, 12.0)}]
+RESULT flow_checks_covered=673/675 checks
+2 of 887 checks FAILED
