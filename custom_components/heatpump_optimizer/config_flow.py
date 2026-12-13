@@ -3389,17 +3389,17 @@ class HeatPumpOptimizerConfigFlow(
 
 
 def _registry_step(
-    step_id: str,
+    step_id: str, placeholders: Callable[[HomeAssistant, dict[str, Any]], Mapping[str, str]] | None = None
 ) -> Callable[[HeatPumpOptimizerOptionsFlow, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
-    """The step method of a page that is ``_page`` alone, with no placeholder.
-    What the page shows and says is the registry's (``_OPTION_PAGES``,
-    ``_OPTION_FIELDS``) and its translations'; how it saves is its row of
-    ``_SAVES``."""
+    """The step method of a page that is ``_page`` alone. What the page shows
+    and says is the registry's (``_OPTION_PAGES``, ``_OPTION_FIELDS``), its
+    translations' and ``placeholders``' (from ``hass`` and the stored config);
+    how it saves is its row of ``_SAVES``."""
 
     async def step(
         flow: HeatPumpOptimizerOptionsFlow, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        return await flow._page(step_id, user_input)
+        return await flow._page(step_id, user_input, placeholders=placeholders and placeholders(flow.hass, flow._current))
 
     return step
 
@@ -3734,11 +3734,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
     ) -> dict[str, str]:
         return _band_errors(submit, current)
 
-    async def async_step_hot_water(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """When hot water is needed and how hot it has to be."""
-        return await self._page("hot_water", user_input, placeholders=_WINDOW_PLACEHOLDERS)
+    # When hot water is needed and how hot it has to be.
+    async_step_hot_water = _registry_step("hot_water", lambda _hass, _stored: _WINDOW_PLACEHOLDERS)
 
     async def _hot_water_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
@@ -3856,30 +3853,18 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
 
     async_step_tuning = _registry_step("tuning")
 
-    async def async_step_heat_curve(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Heat-curve offset control: ECL110 over MQTT, or a number entity."""
-        return await self._page("heat_curve", user_input)
+    # Heat-curve offset control: ECL110 over MQTT, or a number entity.
+    async_step_heat_curve = _registry_step("heat_curve")
 
-    async def async_step_building_preset(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Describe the building in terms a homeowner can actually answer.
+    # The building in terms a homeowner can answer: what the house is made of,
+    # roughly when it was built and what the heat comes out of, from which
+    # ``_preset_save`` derives the kWh/°C nobody knows. Enabled, it overwrites
+    # the numbers on *House and heating system*, which stays available for
+    # anyone with a real energy declaration.
+    async_step_building_preset = _registry_step("building_preset")
 
-        The numeric thermal page asks for kWh/°C, which nobody knows. This page
-        asks what the house is made of, roughly when it was built and what the
-        heat comes out of, then derives the physics. Enabling it overwrites the
-        numeric values on the *House and heating system* page, which stays
-        available for anyone with a real energy declaration.
-        """
-        return await self._page("building_preset", user_input)
-
-    async def async_step_grid(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Peak capacity tariff hours and pricing."""
-        return await self._page("grid", user_input, placeholders=_fee_placeholders(self.hass, self._current))
+    # Peak capacity tariff hours and pricing.
+    async_step_grid = _registry_step("grid", _fee_placeholders)
 
     async def _peak_tariff_errors(
         self, submit: dict[str, Any], _current: dict[str, Any]
@@ -3911,11 +3896,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             problem = "silent_mode_window_too_short"
         return {} if problem is None else {CONF_SILENT_MODE_WINDOWS: problem}
 
-    async def async_step_grid_fees(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Transfer fees and contract shadow price."""
-        return await self._page("grid_fees", user_input, placeholders=_fee_placeholders(self.hass, self._current))
+    # Transfer fees and contract shadow price.
+    async_step_grid_fees = _registry_step("grid_fees", _fee_placeholders)
 
     async def _grid_fee_errors(
         self, submit: dict[str, Any], _current: dict[str, Any]
