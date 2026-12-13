@@ -64,8 +64,7 @@ SECRET_TEXT = (
 # names let eleven constructed leaks through (review of #1508). Three parts:
 #
 # * entry keys: the integration's own ``CONF_*`` names, parsed from the
-#   installed ``const.py`` -- so the list cannot drift from the release --
-#   less ``SETUP_ANSWER_NAMES``;
+#   installed ``const.py`` -- so the list cannot drift from the release;
 # * attribute keys: the ones the integration reads off an input's state
 #   (unit, device class, options, the weather and price series, the away
 #   calendar's span) plus the few published ones the replay compares;
@@ -131,23 +130,13 @@ class Refused(ValueError):
     """A document that may not be written, and why."""
 
 
-#: The quick-setup answers that describe the building. ``presets`` derives the
-#: entry's thermal parameters from them in the setup and options flows, and the
-#: entry keeps those parameters; nothing else acts on the answers, so a replay
-#: needs none of them, and together they describe a house.
-SETUP_ANSWER_NAMES = frozenset({"CONF_BUILDING_ERA", "CONF_BUILDING_STRUCTURE",
-                                "CONF_BUILDING_FOUNDATION", "CONF_HEATED_AREA"})
-
-
 def conf_keys(const: Mapping[str, object]) -> frozenset[str]:
     """The entry allowlist: the string each ``CONF_*`` name of a loaded ``const``
-    module's namespace is bound to, less ``SETUP_ANSWER_NAMES``. The integration
-    passes its own; the export loads the installed ``const.py`` and passes that
-    (#2271: the line pattern it used before missed the two values wrapped onto a
-    second line)."""
+    module's namespace is bound to. The integration passes its own; the export
+    loads the installed ``const.py`` and passes that (#2271: the line pattern it
+    used before missed the two values wrapped onto a second line)."""
     return frozenset(value for name, value in const.items()
-                     if name.startswith("CONF_") and name not in SETUP_ANSWER_NAMES
-                     and isinstance(value, str))
+                     if name.startswith("CONF_") and isinstance(value, str))
 
 
 def tibber_price_candidates(registry: list[Json]) -> list[str]:

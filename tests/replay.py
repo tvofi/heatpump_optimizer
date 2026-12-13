@@ -1422,16 +1422,26 @@ DATED_NAME = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 def fixture_identity_offenders(name: str, fixture: dict) -> list[str]:
     """What ties a committed fixture to one household: a date in its name (the
-    name is quoted wherever the fixture is cited), and an entry location other
+    name is quoted wherever the fixture is cited), an entry location other
     than ``PLACEHOLDER_LOCATION``, which the export keeps to two decimals
-    whoever's install it is (replace it before committing a real day)."""
+    whoever's install it is, and a quick-setup answer describing the building
+    other than the questionnaire's own default
+    (``config_flow._QUESTIONNAIRE_DEFAULTS``). The export keeps the answers --
+    ``presets.house_grade`` grades against them -- so a real day has both
+    replaced before it is committed."""
+    from heatpump_optimizer.config_flow import _QUESTIONNAIRE_DEFAULTS
+
     out = [f"{name}: a date in the name"] if DATED_NAME.search(name) else []
     entry = fixture.get("entry") or {}
     for section in ("data", "options"):
-        loc = (entry.get(section) or {}).get("solar_location")
+        values = entry.get(section) or {}
+        loc = values.get("solar_location")
         if loc is not None and (not isinstance(loc, dict) or (
                 loc.get("latitude"), loc.get("longitude")) != PLACEHOLDER_LOCATION):
             out.append(f"{name}: entry.{section}.solar_location is not the placeholder")
+        out += [f"{name}: entry.{section}.{key} is not the questionnaire default"
+                for key, default in _QUESTIONNAIRE_DEFAULTS.items()
+                if key in values and values[key] != default]
     return out
 
 
@@ -1454,11 +1464,13 @@ def sanitiser_checks(paths: list[Path]) -> list[tuple[str, bool, str]]:
                     f"{len(events)} away event(s)"))
         wrong = fixture_identity_offenders(path.name, json.loads(path.read_text()))
         res.append((f"fixture_identity:{path.name}", not wrong, "; ".join(wrong)))
-    # The null control: a dated name and a location off the placeholder are named.
+    # The null control: a dated name, a location off the placeholder and a
+    # building answer off the questionnaire default are each named.
     off = fixture_identity_offenders(
         "install-" + "2026-01-02" + "-away.json",
-        {"entry": {"options": {"solar_location": {"latitude": 59.0, "longitude": 18.06}}}})
-    res.append(("control:fixture_identity_names_both", len(off) == 2, "; ".join(off)))
+        {"entry": {"options": {"solar_location": {"latitude": 59.0, "longitude": 18.06},
+                               "building_era": "pre_1960"}}})
+    res.append(("control:fixture_identity_names_each", len(off) == 3, "; ".join(off)))
     # The null control: an unsanitised payload is refused by the same rules.
     raw = {"format": export.FORMAT, "entry": {"data": {"tibber_token": "abc123xyz",
            "solar_location": {"latitude": 59.334591}}, "options": {}},
@@ -1511,12 +1523,6 @@ LEAK_PROBES = {
     # a text state, and free text in an entry key the allowlist keeps.
     "state_street_number": {"state": "Exempelgatan 12B"},
     "entry_free_text": {"ecl110_state_topic": "Anna Exempel"},
-    # The quick-setup answers describing the building, under the integration's
-    # own keys: no cycle acts on them (``replay_doc.SETUP_ANSWER_NAMES``), and
-    # together they describe a house.
-    "entry_building_answers": {"building_era": "pre_1960", "building_structure": "masonry",
-                               "building_foundation": "heated_basement",
-                               "heated_area_m2": 187.25},
 }
 PROBE_ENTITY = "sensor.heat_pump_power"
 
