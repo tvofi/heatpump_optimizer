@@ -1,7 +1,0 @@
-256:                ambient_temperature=state.outdoor_temperature,
-267:                ambient_temperature=state.outdoor_temperature,
-279:                ambient_temperature=state.outdoor_temperature,
-319:            ambient_temperature=state.room_temperature,
-335:                ambient_temperature=store.ambient_c,
-364:                ambient_temperature=params.buffer_room_temp,
-383:                ambient_temperature=params.tank_room_temp,
