@@ -6128,11 +6128,13 @@ R.check(
 )
 
 
-def _bp_rank(plant, out_c, clamp, priced=True):
+def _bp_rank(plant, out_c, clamp, priced=True, fixed_gap_k=0.0):
     """``plant`` at ``out_c``, two lists. Per ``_co_optimize`` call: whether it scored its re-planned hot-water
     candidate, whether it adopted it (the returned plan is not the incumbent's), and, on a refusal, whether the
     requirement it entered with stands (``None`` once adopted). Per valve hold ranking: each side's objective
-    and ``dhw_breach_cost``, and the side taken. ``priced=False`` zeroes the price."""
+    and ``dhw_breach_cost``, and the side taken. ``priced=False`` zeroes the price. ``fixed_gap_k`` adds the
+    price of one step that many K beyond SHORTFALL_K to every walk priced before the hold candidate is
+    derived: the fixed target's, whose arms all carry it alike."""
     opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(**{
         "min_electrical_power": 0.53, "max_electrical_power": 3.0, "dhw_enabled": True, "dhw_tank_volume": 200.0,
         **plant})), _dsp_om.OptimizationConfig(clamp_planned_levels=clamp))
@@ -6157,11 +6159,14 @@ def _bp_rank(plant, out_c, clamp, priced=True):
             holds.append((left.objective_value, left.dhw_breach_cost, right.objective_value, right.dhw_breach_cost,
                           "hold" if got is right else "fixed"))
         return got
+    def cost(requirement, tank, prices):
+        planted = 0.0 if seen.get("proposed") is not None else fixed_gap_k * _bp_dp.shortfall_price(prices)
+        return real_cost(requirement, tank, prices) + planted
+    real_cost = _dsp_om.hot_water_breach_cost
     opt._co_optimize, opt._derive_hold_schedule = co, derive
     n = opt.config.n_steps
     with _sa_mk.patch.object(_dsp_om, "_better_objective", better), \
-            _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", _dsp_om.hot_water_breach_cost if priced
-                                else (lambda *a: 0.0)):
+            _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", cost if priced else (lambda *a: 0.0)):
         opt.optimize(inputs=solve_inputs(
             initial_state=_dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=out_c),
             prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n), outdoor_temps=np.full(n, out_c),
@@ -6211,11 +6216,70 @@ R.check(
     f"weight 2.0 {_bp_w2} weight 1.0 {_bp_w1}",
 )
 
+# _avoid_priced_switches (the switch pass) ranks its candidate with the same sum. The horizon and planner are
+# the ones optimize hands the pass on a priced install (hot water to heating stops the compressor); the
+# incumbent heats right after the afternoon charge, so the pass bans that charge and re-plans it. With the
+# planner's shortfall reading zero, a candidate scoring 1.0 lower whose walk falls further under its
+# requirement than the incumbent's is refused. Null: the price zeroed, it is adopted. The fixture asserts the
+# switch it prices, the charge it bans and that the walks differ.
+def _bp_switch_fixture():
+    params = _DspTP(min_electrical_power=1.5, max_electrical_power=5.5, dhw_enabled=True, buffer_tank_volume=750.0)
+    opt = _DspOpt(_DspTM(params), _DspCfg(clamp_planned_levels=False, cycling_cost=0.3))
+    opt.config.duty_switch_stop_probability, opt.config.duty_switch_off_seconds = (1.0, 0.0), (501.0, 0.0)
+    real, seen, n = _dsp_om._avoid_priced_switches, [], opt.config.n_steps
+    with _sa_mk.patch.object(_dsp_om, "_avoid_priced_switches", lambda *a: seen.append(a[1:3] + a[5:6]) or real(*a)):
+        opt.optimize(inputs=solve_inputs(
+            initial_state=_dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0),
+            prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n), outdoor_temps=np.full(n, 0.0),
+            start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc)))
+    h, planner, p_max = seen[0]
+    plan, requirement = _dsp_om._dhw_build(planner, h, p_max, wood_temps=planner._dhw_coil_wood_forecast(h))
+    space, dhw = np.zeros(n), np.asarray(plan.schedule, float)
+    space[68:70] = 3.0
+    return opt, h, planner, p_max, (space, dhw, "optimal"), requirement
+
+
+_bp_sw_opt, _bp_sw_h, _bp_sw_planner, _bp_sw_pmax, _bp_sw_incumbent, _bp_sw_req = _bp_switch_fixture()
+_bp_sw_avail = np.ones(_bp_sw_opt.config.n_steps)
+_bp_sw_stops, _bp_sw_floor = _dsp_om._priced_stops(_bp_sw_opt), _dsp_om._duty_floor(_bp_sw_opt)
+_bp_sw_shipped = _dsp_om._realize_joint(False, *_bp_sw_incumbent[:2], 1.5, _bp_sw_pmax)
+_bp_sw_ban = _ds_legs.switch_ban(_bp_sw_shipped[0], _bp_sw_stops, _bp_sw_floor, _dsp_om._leg_rule(_bp_sw_opt))
+
+
+def _bp_switch_run(cost):
+    """One switch pass at a candidate scoring 1.0 lower; what it returned, left behind, and each walk's cost."""
+    _bp_sw_opt._dhw_requirement, _bp_sw_opt._space_avail, walks = _bp_sw_req, _bp_sw_avail, []
+    planner = SimpleNamespace(_build_dhw_requirements=_bp_sw_planner._build_dhw_requirements,
+                              _dhw_coil_wood_forecast=_bp_sw_planner._dhw_coil_wood_forecast,
+                              _dhw_shortfall=lambda *a: (None, np.zeros(_bp_sw_opt.config.n_steps), None))
+    with _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", lambda *a: walks.append(cost(*a)) or walks[-1]):
+        out = _dsp_om._avoid_priced_switches(
+            _bp_sw_opt, _bp_sw_h, planner, lambda dhw, warm: (np.asarray(warm, float) * 0.5, "candidate", -1.0),
+            lambda *a: 0.0, _bp_sw_pmax, _bp_sw_incumbent)
+    return out, _bp_sw_opt._dhw_requirement, _bp_sw_opt._space_avail, walks
+
+
+_bp_sw_priced, _bp_sw_free = _bp_switch_run(_dsp_om.hot_water_breach_cost), _bp_switch_run(lambda *a: 0.0)
+_bp_sw_walks = _bp_sw_priced[3]
+R.check(
+    "a candidate scoring lower whose tank walk breaches further than the incumbent's is refused on its priced "
+    "shortfall, the incumbent's requirement and availability put back (null: unpriced, it is adopted)",
+    _ds_legs.switch_weight(*_bp_sw_shipped, _bp_sw_stops, _bp_sw_pmax, _bp_sw_floor, _dsp_om._leg_rule(_bp_sw_opt)) > 0
+    and _bp_sw_incumbent[1][67] > 0 and _bp_sw_ban[67]
+    and len(_bp_sw_walks) == 2 and _bp_sw_walks[0] > _bp_sw_walks[1] + 1.0
+    and _bp_sw_priced[0] is _bp_sw_incumbent and _bp_sw_priced[1] is _bp_sw_req
+    and _bp_sw_priced[2] is _bp_sw_avail and _bp_sw_free[0] is not _bp_sw_incumbent,
+    f"walk costs {_bp_sw_walks}, free adopted {_bp_sw_free[0] is not _bp_sw_incumbent}",
+)
+
 # D12, the mixing-valve axis on a separate store: a smart-write valve over a 750 l buffer, which is a store,
-# draws optimize's valve hold candidate. At -10 C the fixed target's walk falls short of the requirement and
-# the hold schedule's holds: priced, the dearer hold candidate ships; null: unpriced, the fixed target does.
+# draws optimize's valve hold candidate. A separate store's own walk sits on SHORTFALL_K's edge (at -10 C the
+# fixed target breached by 0.11 K beyond it under Haswell and held under SkylakeX), so at -5 C, where both walks
+# hold, the fixed target's walk is charged one step 1 K beyond it: priced, the dearer hold candidate that holds
+# ships; null: unpriced, the fixed target does.
 _bp_sw = {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write"}
-_bp_h1, _bp_h0 = _bp_rank(_bp_sw, -10.0, True)[1], _bp_rank(_bp_sw, -10.0, True, priced=False)[1]
+_bp_h1 = _bp_rank(_bp_sw, -5.0, True, fixed_gap_k=1.0)[1]
+_bp_h0 = _bp_rank(_bp_sw, -5.0, True, priced=False, fixed_gap_k=1.0)[1]
 R.check(
     "separate store under a smart-write valve: the hold candidate ranks with each side's breach cost, the dearer "
     "hold that holds ships over the fixed target that breaches (null: unpriced, the fixed target ships)",
