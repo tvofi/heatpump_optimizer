@@ -3281,9 +3281,9 @@ _hb_z = np.zeros(8)
 _hb_null_f = _hb_null._solve_record(_hb_now, _hy_cm.ForecastArrays(
     np.ones(8), _hb_z, _hb_z, _hb_z, _hb_z, np.ones(8, dtype=bool), _hb_z)).inputs.forecast
 R.check(
-    "mode unconfigured: the solve's forecast has no source fields and the coordinator reads no hybrid "
-    "entity (no side-table entry), field for field the base's forecast (D12 null control)",
-    _hb_null_f.second_source is None and _hb_null_f.source_cost is None and _hb_null not in _hy._OBSERVED,
+    "mode unconfigured: the solve's forecast has no source fields and no hybrid entity reading is "
+    "recorded, field for field the base's forecast (D12 null control)",
+    _hb_null_f.second_source is None and _hb_null_f.source_cost is None and _hy.observed(_hb_null) == _hy.Observed(),
     f"{_hb_null_f.second_source} {_hb_null_f.source_cost}",
 )
 

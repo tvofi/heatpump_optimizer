@@ -1063,8 +1063,8 @@ async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None) 
     (design 558aa60aa6 section 4a); no replay leaves it unknown, which fails closed."""
     ctx = _ctx_of(coord)
     if hybrid_source.configured(ctx._config):
-        step = hybrid_source.source_step(coord, ctx._config, ctx._thermal_params.topology_layout,
-                                         cooling=bool(coord._pump_signals.mode.cooling))
+        step = hybrid_source.source_step(ctx._config, hybrid_source.flags_of(coord), hybrid_source.observed(coord).reading,
+                                         ctx._thermal_params.topology_layout, cooling=bool(coord._pump_signals.mode.cooling))
         hybrid_source.observe(coord, interval=None if step is None or interval is None else await _replay_interval(
             coord, interval.state, interval.power, interval.state.outdoor_temperature, interval.start,
             interval.dt_h, "Hybrid source", _interval_measured_heat_kw(coord), step, fn=_hybrid_replay))
@@ -6199,14 +6199,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         if env_caps is not None:
             caps = env_caps if caps is None else np.minimum(caps, env_caps)
+        source, reading = hybrid_source.forecast(ctx._config, hybrid_source.flags_of(self), entry_reader(
+            self.hass, ctx._config, now=dt_util.utcnow), n, params.topology_layout, cooling=bool(self._pump_signals.mode.cooling))
+        hybrid_source.observe(self, reading=reading)
         quiet = quiet_windows.compose_with_silent(caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours, params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
         return SolveRecord(config, params, SolveInputs(
             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
             start_time=solve_now,
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
-            forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)},
-                                    hybrid_source.forecast(self, ctx._config, entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
-                                                           n, params.topology_layout, cooling=bool(self._pump_signals.mode.cooling))),
+            forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}, source),
             limits=SolveLimits(
                 space_pins=space_pins,
                 dhw_pins=dhw_pins,

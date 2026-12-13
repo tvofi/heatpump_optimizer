@@ -1862,7 +1862,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_WOOD_LIGHTING_LEAD_MINUTES, DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _number(0, 240, 15, 'min', slider=True), when=wood_furnace_on, group="wood"),
     _F("building", CONF_HYBRID_SOURCE_ENABLED, False, bool, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_COST, _STORED, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh")), when=hy.configured, group="hybrid"),
-    _F("building", CONF_HYBRID_SOURCE_COST_ENTITY, _STORED, _entity_of(['sensor', 'number', 'input_number']), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_COST_ENTITY, _STORED, _entity_of(['sensor', 'input_number']), when=hy.configured, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, _STORED, _entity_of(['binary_sensor', 'switch', 'input_boolean']), when=hy.configured, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_CAPACITY_KW, _STORED, _number(0.5, 100, 0.5, 'kW'), when=hy.configured, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_HOLD_TEMP, _STORED, _number(25, 90, 1, '°C'), when=hy.configured, group="hybrid"),

@@ -156,34 +156,36 @@ def cost_per_kwh(config: Mapping[str, Any], reading: Any = None) -> float | None
     return None
 
 
-def source_step(coord: Any, config: Mapping[str, Any] | None, layout: str, *, cooling: bool) -> SourceStep | None:
-    """``coord``'s source as the kernel takes it, on its last reading; ``None`` unconfigured,
-    refused on this plant (``layout``: ``ThermalParameters.topology_layout``) or unavailable."""
+def source_step(
+    config: Mapping[str, Any] | None, flags: HybridFlags, reading: Any, layout: str, *, cooling: bool,
+) -> SourceStep | None:
+    """The source as the kernel takes it; ``None`` unconfigured, refused on this plant
+    (``layout``: ``ThermalParameters.topology_layout``) or unavailable on ``reading``."""
     if (not configured(config) or refusal(config, layout=layout, wood=wood_furnace_on(config)) is not None
-            or _reason(config, flags_of(coord), cooling, observed(coord).reading) is not None):
+            or _reason(config, flags, cooling, reading) is not None):
         return None
     capacity, hold = _finite(config.get(CONF_HYBRID_SOURCE_CAPACITY_KW)), config.get(CONF_HYBRID_SOURCE_HOLD_TEMP)
     return SourceStep(capacity if capacity is not None and capacity > 0.0 else math.inf, _finite(hold),
                       float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K)))
 
 
-def forecast(coord: Any, config: Mapping[str, Any], reader: Any, n_steps: int, layout: str, *,
-             cooling: bool) -> dict[str, Any]:
-    """``ForecastSeries``' source fields for a solve: the source held across the horizon at its cost
-    (D6), or none. ``reader`` is the coordinator's ``InputReader``: the availability entity is a
-    season switch that rarely changes state, so its age is no staleness, as the fault flag's is not."""
+def forecast(config: Mapping[str, Any], flags: HybridFlags, reader: Any, n_steps: int, layout: str, *,
+             cooling: bool) -> tuple[dict[str, Any], Any]:
+    """``ForecastSeries``' source fields for a solve, the source held across the horizon at its
+    cost (D6) or none, and the availability reading they rest on. ``reader`` is an
+    ``InputReader``: the availability entity is a season switch that rarely changes state, so
+    its age is no staleness, as the fault flag's is not."""
     if not configured(config):
-        return {}
+        return {}, None
     avail, priced = config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY), config.get(CONF_HYBRID_SOURCE_COST_ENTITY)
-    observe(coord, reading=reader.read_bool(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, max_age_minutes=UNBOUNDED)
-            if avail else None)
+    reading = reader.read_bool(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, max_age_minutes=UNBOUNDED) if avail else None
     cost = cost_per_kwh(config, reader.read(CONF_HYBRID_SOURCE_COST_ENTITY) if priced else None)
-    step = source_step(coord, config, layout, cooling=cooling)
+    step = source_step(config, flags, reading, layout, cooling=cooling)
     if step is None or cost is None:
-        return {}
+        return {}, reading
     return {"second_source": SecondSource(capacity_kw=np.full(n_steps, step.capacity_kw),
                                           hold_temp_c=step.hold_temp_c, design_spread_k=step.design_spread_k),
-            "source_cost": np.full(n_steps, cost)}
+            "source_cost": np.full(n_steps, cost)}, reading
 
 
 def replay(step: Callable[..., Any], model: Any, *args: Any) -> tuple[float, float]:
