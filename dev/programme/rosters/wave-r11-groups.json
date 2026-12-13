@@ -18187,13 +18187,13 @@
     "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 14 (0-based) at #4249's merge 9352f485; re-measure at your merge base. Text verbatim: From r11-outside-hybrid-source-p3a-4249-repair, body item 99e30e0d: Residual: the verdict's equivalent mutants at this part \u2014 `availability_reason` checking stale after unknown, `freeze_fields` passing `stale=False`, and `restore_session` adopting with the mode unconfigured \u2014 survive. Any `InputReading` with `stale` set also has `problem` set, so `ok` is False and stale and unknown give the same `_UNMODELLED` outcome. Nothing reads an unconfigured adopt. They stop being equivalent once P3B reads the reason string. Carry: R11-OUTSIDE-HYBRID-SOURCE-P3 (items 99e30e0d)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
     "next_step": "cloud fixer (opus) after R11-OUTSIDE-HYBRID-SOURCE-P3 merges",
     "note": "cut 2026-12-11 by standing-dispatch from the P3 fixer's split proposal (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3): P3 fixer split proposal handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a; part 3 exceeds the 400-line stop",
-    "pr": null
+    "pr": 4273
    }
   },
   {
