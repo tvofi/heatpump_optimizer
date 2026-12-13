@@ -1,3 +1,2 @@
-2026-12-13T06:01:43Z
-rc=4
-APPROVAL-OWED e4523fb01ef11c4fa62e828865f0caa83367abb3 36 budget raise(s), first tests/stress_budgets.json: flat/1z/dhw.ratio: 14.33 -> 16.48 (a cap went up): a raise is the owner's (0013): no decisive review by tvofi (id 70032254) on this pull request
+WAIT 2711397ffed89d6dc3d406a525fc0f7bafe71daf pending: gate red: none
+rc=3
