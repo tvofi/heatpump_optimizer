@@ -1,0 +1,62 @@
+commit f773db66b24170e0b3b71d31a1b4c21aa2e6257b
+Merge: 2711397ffe 2c6ade6f92
+Author:     hpo-fixer <70032254+tvofi@users.noreply.github.com>
+AuthorDate: Sun Dec 13 07:19:27 2026 +0000
+Commit:     hpo-fixer <70032254+tvofi@users.noreply.github.com>
+CommitDate: Sun Dec 13 07:19:27 2026 +0000
+
+    Merge remote-tracking branch 'origin/main' into work
+    
+    # Conflicts:
+    #       tests/replay.py
+
+diff --cc tests/replay.py
+index 5999ea61e2,ecea2f0529..19d99d0610
+--- a/tests/replay.py
++++ b/tests/replay.py
+@@@ -527,14 -527,12 +527,18 @@@ COST_DETECTION = 2.
+  #: draws had moved from 383.1-455.5 to 527.4-612.3 (R11-RED-4174-BISECT).
+  #: Every draw projected through the three owner cuts, sqrt(2) x the geometric
+  #: midpoint is 802.1 (floor 401.1); ``loop_cpu_ratio`` 0.2275.
++ #: Job 146685971237 (run 47819551238, ref_ms 24.22) read cpu_ratio 601.6347
++ #: on the clamped-caps head, where a cap under the floor is an Off step: inside
++ #: those draws, so the rule over the table including it returns the same two.
+ +#: Owner ``cpu_ratio`` re-derived by the same rule for b392e366cd, the fourth
+ +#: owner cut: the two-zone DHW path's first space solve runs seven starts, not
+ +#: five (D0-s1-01). Every draw projected through the four owner cuts spans
+ +#: 653.4-867.5, and sqrt(2) x its geometric midpoint is 1064.7 (floor 532.3);
+- #: ``loop_cpu_ratio`` stays 0.2275.
+++#: ``loop_cpu_ratio`` stays 0.2275. Job 146685971237's draw, before this
+++#: cut's ``from``, projects to 798.6: inside that span, so the same two.
+  COST_BUDGETS: dict[str, dict[str, float]] = {
+      "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
+ -    "owner-2026-10-30-away.json": {"cpu_ratio": 802.1454, "peak_kib": 3740.0,
+ +    "owner-2026-10-30-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
+                                     "loop_cpu_ratio": 0.2275},
+  }
+  #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
+diff --cc tests/structure_budgets.json
+index fe59bfbe28,e41b430837..a8f3c0c28c
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@@ -1,5 -1,5 +1,5 @@@
+  {
+-  "class_excess_loc": 16803,
+ - "class_excess_loc": 16814,
+++ "class_excess_loc": 16792,
+   "const_modules_over_50": 4,
+   "coordinator_attrs": 133,
+   "coordinator_multiassigned_attrs": 100,
+@@@ -16,9 -16,9 +16,9 @@@
+   "max_method_loc": 361,
+   "methods_over_150": 14,
+   "methods_over_200": 6,
+-  "module_excess_loc": 21531,
+ - "module_excess_loc": 21530,
+++ "module_excess_loc": 21528,
+   "name_kept_members": 38,
+ - "recorded_at": "884ac91c80b41cb9b7d40d73830bf97e43f94684",
+ + "recorded_at": "9352f485a7d5c7ee8696ae7fe5b5a55fdaf3ffa1",
+   "seam_cut_total": 415,
+   "unloaded_package_imports": 0
+  }

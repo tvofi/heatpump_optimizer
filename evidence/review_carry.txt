@@ -1,6 +1,8 @@
-review_carry: e4523fb01 -> 2711397ff  main=origin/main
-  branch-only commits: 2
-  why: a9679598ed84a993494692c9f8443c486fc527e9 resolves tests/golden/claimed_drift.txt to something other than the union of its parents or main's driver output on them
-  a9679598e  merge main into fix/r11-d0-solver-basins-p2-optc-r2: claimed_drift keeps main's 10.4.4 header and this branch's own R11-D0-SOLVER-BASINS-P2 claims (away_setback, mild_windy_rain); main's settings-find config_flow claim is main's
-  2711397ff  Merge commit 'a9679598ed84a993494692c9f8443c486fc527e9' into fix/r11-d0-solver-basins-p2-optc-r2
+review_carry: 2711397ff -> b18479828  main=origin/main
+  branch-only commits: 4
+  why: f773db66b24170e0b3b71d31a1b4c21aa2e6257b is not the automatic merge of its parents
+  f773db66b  Merge remote-tracking branch 'origin/main' into work
+  5c2e08034  structure: record class_excess_loc 16792 -> 16789 at the merge with origin/main 2c6ade6f
+  531a88ff0  Merge commit '5c2e08034bc553ec5820b8b338f79e75878bbe47' into fix/r11-d0-solver-basins-p2-optc-r2
+  b18479828  Merge remote-tracking branch 'origin/main' into fix/r11-d0-solver-basins-p2-optc-r2
 review_carry: FRESH-REVIEW
