@@ -5197,9 +5197,7 @@ class HeatPumpOptimizer:
         # A warm start is a good lead, so it goes first; the structural candidates matter only on the initial solve.
         # The low-energy seed rides along as in the space-only path (R1-D0-01): without it every
         # candidate anchors to one total energy and arbitrage days refine into one basin.
-        starts = [guess]
-        if h.extra_starts:
-            starts = list(h.extra_starts) + starts
+        starts = [*(h.extra_starts or ()), guess]
         if warm_start is None:
             energy = float(np.sum(np.minimum(init_base, headroom)) * dt)
             starts.append(
@@ -5789,9 +5787,7 @@ class HeatPumpOptimizer:
                 self._floor_l1_scale = 1.0
             return cands[:first] + [moved] + cands[first:]
 
-        if h.extra_starts:
-            starts = list(h.extra_starts) + starts
-
+        starts = [*(h.extra_starts or ()), *starts]
         try:
             result = _multi_start_minimize(
                 descent, starts, bounds, maxiter=200,
