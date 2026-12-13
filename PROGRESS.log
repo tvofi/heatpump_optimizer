@@ -1,2 +1,3 @@
 1797151978 INIT r11-ciproxy-4271-7ed74a6f
 1797151981 CKPT ciproxy 4271 at 7ed74a6f: result ref pushed, VERDICT FAIL (closure-no-copies rc=1) snapshot 58fd4993d58c
+1797151990 DONE ciproxy 4271 at 7ed74a6f: VERDICT FAIL, result pushed to ciproxy/4271-7ed74a6f
