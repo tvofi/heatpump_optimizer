@@ -2227,10 +2227,10 @@ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power:
                       p_max: float, dt: float, two_zone: bool) -> list[np.ndarray]:
     """The DHW path's first space multi-start set, the guess first, each inside ``headroom``.
 
-    The guess's energy anchors a bang-bang start, half the headroom, the all-off start
-    (D0-s3-02) and, two-zone only, a 0.35x start (R1-D0-01). The reference's energy anchors a 0.20x
+    The guess's energy anchors a bang-bang start, half the headroom, the 0.35x
+    start (R1-D0-01) and the all-off start (D0-s3-02). The reference's energy anchors a 0.20x
     seed and, two-zone only, a 0.35x one; without them two-zone winter days shipped 0.758 and
-    0.231 above them (D0-s1-01). A single zone's 0.35x starts won no cell measured.
+    0.231 above them (D0-s1-01). A single zone's 0.35x seed won no cell measured.
     The guess stays: dropped, a priced-stops day at -8 degC shipped a worse
     first solve (``r11_two_descent_arm_scan.py``).
     """
@@ -2240,7 +2240,7 @@ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power:
     energy = float(np.sum(np.minimum(init_base, headroom)) * dt)
     ref_kwh = float(np.sum(np.minimum(reference_power[: len(headroom)], headroom)) * dt)
     return _unique_starts([
-        guess, ranked(energy), headroom * 0.5, *((ranked(energy * _LOW_ENERGY_START_FRACTION),) if two_zone else ()),
+        guess, ranked(energy), headroom * 0.5, ranked(energy * _LOW_ENERGY_START_FRACTION),
         _lower_bound_start(bounds), *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),) if two_zone else ()),
         ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION)])
 
