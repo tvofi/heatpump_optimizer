@@ -1,0 +1,4 @@
+Read the diffs before re-recording. A change here is either a bug
+or a deliberate behaviour change that should be justified in the
+commit message; `--record` is meant to be a decision, not a reflex.
+exit=1
