@@ -1,0 +1,253 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index bc5c007154..81d5194754 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -182,8 +182,9 @@ def _realize_joint(
+ ) -> tuple[np.ndarray, np.ndarray]:
+     """Space and DHW as :func:`_realize_draw` ships them, DHW present.
+ 
+-    On a clamped install one compressor serves both channels: DHW ships as its own projection and space projects
+-    against it (#3289), so the total never exceeds ``p_max`` nor runs below ``p_min``.
++    On a clamped install one compressor serves both channels: DHW ships as
++    its own projection and space projects against it (#3289), so the total
++    never exceeds ``p_max`` nor runs below ``p_min``.
+     """
+     if not clamp:
+         return space, dhw
+@@ -302,9 +303,10 @@ def _stop_availability(
+ ) -> np.ndarray | None:
+     """The running share a priced stop and the minimum legs leave each step of the profile a solve starts from.
+ 
+-    Read on the levels that profile ships, so the charged step holds a heating leg the arbiter serves. ``None`` unless
+-    a stop with a measured off time is priced or a minimum leg moves heating minutes: the caller then makes today's
+-    calls.
++    Read on the levels that profile ships, so the charged step holds a
++    heating leg the arbiter serves. ``None`` unless a stop with a measured off
++    time is priced or a minimum leg moves heating minutes: the caller then
++    makes today's calls.
+     """
+     stops = _priced_stops(opt)
+     lost = 0.0 if stops is None else duty_legs.lost_share(stops, duty_legs.priced_pair(opt.config.duty_switch_off_seconds))
+@@ -326,11 +328,13 @@ def _with_stop_availability(
+ ) -> tuple[np.ndarray, Callable[..., float], Callable[..., np.ndarray]]:
+     """What a priced stop changes about one space solve: its bound and its objectives.
+ 
+-    The heat pump serves one circuit at a time, so a DHW block eats into the capacity available for space heating
+-    during that step, and a stop after it into the step that follows. The availability vector is constant for the
+-    solve and is kept on the optimizer beside the requirement, so the plan that is adopted publishes with the vector
+-    it was scored with. With none, the bound is ``p_max - dhw`` and the objectives the ones handed in; so with no
+-    ``start``, the solve of an install that prices no stop.
++    The heat pump serves one circuit at a time, so a DHW block eats into the
++    capacity available for space heating during that step, and a stop after
++    it into the step that follows. The availability vector is constant for
++    the solve and is kept on the optimizer beside the requirement, so the
++    plan that is adopted publishes with the vector it was scored with. With
++    none, the bound is ``p_max - dhw`` and the objectives the ones handed in;
++    so with no ``start``, the solve of an install that prices no stop.
+     """
+     avail = opt._space_avail = None if start is None else _stop_availability(opt, start, dhw_plan, p_max)
+     headroom = duty_legs.space_headroom(p_max, dhw_plan, avail, _duty_floor(opt))
+@@ -348,11 +352,14 @@ def _shipped_and_received(
+ ) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
+     """The level each circuit ships at, and the space draw the house receives.
+ 
+-    The two differ where a run's first steps or a pause's draw the learned approach (``runs.received``, true objective
+-    only). They differ too where a priced stop then keeps the compressor off for part of a step
+-    (``duty_legs.delivered_space``). With neither, the received draw is the shipped array itself, the same object.
+-    Space is scored as it stands, and what stands is a committed plan (:func:`_commit_runs`); hot water is its
+-    planner's, so a clamped install's ships as its projection, which a descent leaves out.
++    The two differ where a run's first steps or a pause's draw the learned
++    approach (``runs.received``, true objective only). They differ too where a
++    priced stop then keeps the compressor off for part of a step
++    (``duty_legs.delivered_space``). With neither, the received draw is the
++    shipped array itself, the same object. Space is
++    scored as it stands, and what stands is a committed plan
++    (:func:`_commit_runs`); hot water is its planner's, so a clamped install's
++    ships as its projection, which a descent leaves out.
+     """
+     if dhw is not None and opt.config.clamp_planned_levels and not descent:
+         dhw = project_planned_levels(
+@@ -369,12 +376,15 @@ def _switch_cost_fn(
+ ) -> Callable[..., Any]:
+     """The duty-switch term of shipped plans, beside the start term.
+ 
+-    One entry per row of a ``[B, n]`` batch, a float for one plan: the one-row case of the same reduction, so the two
+-    agree bit for bit. ``None`` when no direction is priced or there is no hot-water plan, and
+-    :func:`_with_switch_cost` then adds no operand at all. The true objective weighs a pair at ``p_max`` times the
+-    running share, in starts: a boundary's start share is ``1 - r`` and its switch weight at most ``p * r``, so one
+-    stop is never priced twice. The relaxed descent weighs it at the combined draw, which is never more and has a
+-    slope above the floor, where the running share is flat; the unpriced descent has none.
++    One entry per row of a ``[B, n]`` batch, a float for one plan: the
++    one-row case of the same reduction, so the two agree bit for bit.
++    ``None`` when no direction is priced or there is no hot-water plan, and
++    :func:`_with_switch_cost` then adds no operand at all. The true
++    objective weighs a pair at ``p_max`` times the running share, in starts:
++    a boundary's start share is ``1 - r`` and its switch weight at most
++    ``p * r``, so one stop is never priced twice. The relaxed descent weighs
++    it at the combined draw, which is never more and has a slope above the
++    floor, where the running share is flat; the unpriced descent has none.
+     """
+     stops, floor, rule = _priced_stops(opt), _duty_floor(opt), _leg_rule(opt)
+     p_max, cost = opt.model.params.max_electrical_power, opt.config.start_price
+@@ -420,11 +430,13 @@ def _dhw_build(
+ ) -> tuple[Any, np.ndarray]:
+     """One hot-water build, with what every pass of a solve hands the planner.
+ 
+-    The block honours an external ceiling through one scalar, the horizon's minimum -- the same conservative,
+-    never-over-the-line approximation the fuse guard's cap already makes. A quiet silent window's cap therefore bounds
+-    every block the same way (#1910); its OFF steps are per-step, through the forced-off door where the energy is
+-    re-bought elsewhere. The mode's block rides every build (#1747): a replan without it plans hot water the mode
+-    cannot make, and masks the breach.
++    The block honours an external ceiling through one scalar, the horizon's
++    minimum -- the same conservative, never-over-the-line approximation the
++    fuse guard's cap already makes. A quiet silent window's cap therefore
++    bounds every block the same way (#1910); its OFF steps are per-step,
++    through the forced-off door where the energy is re-bought elsewhere. The
++    mode's block rides every build (#1747): a replan without it plans hot
++    water the mode cannot make, and masks the breach.
+     """
+     return planner._build_dhw_requirements(
+         h,
+@@ -451,12 +463,14 @@ def _avoid_priced_switches(
+ ) -> tuple[np.ndarray, np.ndarray, str]:
+     """Try one hot-water plan placed where no priced switch follows it.
+ 
+-    Where the block sits is combinatorial, so it is taken by candidate and score, as ``_co_optimize`` takes its own:
+-    hot water is banned from the steps whose heating would make the switch, and the plan is adopted only if it scores
+-    lower on the same objective, keeps off every banned step a manual pin does not force on, and holds its own
+-    requirement wherever the incumbent holds its. A refused candidate leaves the incumbent's requirement and
+-    availability in place. Not on a combi store, whose hot-water plan is a feasibility repair and never a scored
+-    candidate.
++    Where the block sits is combinatorial, so it is taken by candidate and
++    score, as ``_co_optimize`` takes its own: hot water is banned from the
++    steps whose heating would make the switch, and the plan is adopted only
++    if it scores lower on the same objective, keeps off every banned step a
++    manual pin does not force on, and holds its own requirement wherever the
++    incumbent holds its. A refused candidate leaves the incumbent's
++    requirement and availability in place. Not on a combi store, whose
++    hot-water plan is a feasibility repair and never a scored candidate.
+     """
+     space, dhw, _ = incumbent
+     stops = _priced_stops(opt)
+@@ -538,10 +552,13 @@ def _run_plans(
+ ) -> list[np.ndarray]:
+     """:func:`_commit_runs`' candidates beside the projection.
+ 
+-    Each band's ``runs.commit`` mask of the combined draw, at the relaxed levels with a step the mask adds at the
+-    floor, and the relaxed plan itself where it already runs. ``other`` is the hot water beside the plan. A committed
+-    space step runs at the floor or above on its own; beside a hot-water charge, only where the relaxed plan asked for
+-    half the floor. A forced-on pin, an off window and a cap under the floor are held by every mask.
++    Each band's ``runs.commit`` mask of the combined draw, at the relaxed
++    levels with a step the mask adds at the floor, and the relaxed plan
++    itself where it already runs. ``other`` is the hot water beside the
++    plan. A committed space step runs at the floor or above on its own;
++    beside a hot-water charge, only where the relaxed plan asked for half
++    the floor. A forced-on pin, an off window and a cap under the floor are
++    held by every mask.
+     """
+     floor = runs.floor_kw(opt.model.params.min_electrical_power)
+     heats = (hi >= floor) & ((other <= 0.0) | (space >= floor / 2.0))
+@@ -2027,18 +2044,22 @@ def _combi_flux_exchange(
+     opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, space_power: np.ndarray,
+     dhw_power: np.ndarray, draw_rates: np.ndarray, p_max: float,
+ ) -> np.ndarray:
+-    """The hot-water plan for a combi store, re-planned against the fixed space plan's net flux into it until it stops
+-    moving (R10-COMBI-TANK, Solver): the space step takes the DHW side's flux as ``buffer_exo_kw``, the DHW
+-    recursions take the space side's as ``tank_exo_kw``, so the heat either side moves, and the standing loss, is
+-    counted once.
+-
+-    A feasibility repair, never a scored candidate: the first plan's store breaches the hot-water floor the space side
+-    drains, so its score bounds nothing, and a space re-solve would draw the repair straight back out.
+-
+-    The rounds exchange uncommitted plans, whose levels move with the flux, from a planner handed no runs to commit.
+-    On a solve that plans runs, one more build on the settled flux commits the charges
+-    (``dhw_charges.commit_charges``), and is kept only where the store, walked under the flux the committed plan
+-    itself leaves, falls no further under the requirement than the last round's plan did.
++    """The hot-water plan for a combi store, re-planned against the fixed
++    space plan's net flux into it until it stops moving (R10-COMBI-TANK,
++    Solver): the space step takes the DHW side's flux as ``buffer_exo_kw``,
++    the DHW recursions take the space side's as ``tank_exo_kw``, so the heat
++    either side moves, and the standing loss, is counted once.
++
++    A feasibility repair, never a scored candidate: the first plan's store
++    breaches the hot-water floor the space side drains, so its score bounds
++    nothing, and a space re-solve would draw the repair straight back out.
++
++    The rounds exchange uncommitted plans, whose levels move with the flux,
++    from a planner handed no runs to commit. On a solve that plans runs, one
++    more build on the settled flux commits the charges
++    (``dhw_charges.commit_charges``), and is kept only where the
++    store, walked under the flux the committed plan itself leaves, falls no
++    further under the requirement than the last round's plan did.
+     """
+     model, store = opt.model, opt.model.params.dhw_store
+     weather = WeatherSeries.from_horizon(h)
+@@ -4219,15 +4240,18 @@ class HeatPumpOptimizer:
+     ) -> tuple[np.ndarray, np.ndarray, str]:
+         """Re-plan hot water against the space heating it competes with.
+ 
+-        The first DHW plan is made in ignorance of space heating, so it fills the cheapest hours to the compressor
+-        ceiling and pushes space heating into dearer ones. Now that the space profile is known, that contention can be
+-        priced and the tank re-planned around it.
+-
+-        The second plan is adopted **only if it scores better on the same objective**, so this pass can never make the
+-        plan worse — which is what makes a single extra iteration safe rather than something that needs to run to
+-        convergence. The wood-tank coil (#400) re-plans here against the solved space heating's wood trajectory; no
+-        compressor pin required. A combi store re-plans against the solved space side's net flux into it
+-        (``combi_space_net_kw``, R10-COMBI-TANK), the flux exchange.
++        The first DHW plan is made in ignorance of space heating, so it fills
++        the cheapest hours to the compressor ceiling and pushes space heating
++        into dearer ones. Now that the space profile is known, that contention
++        can be priced and the tank re-planned around it.
++
++        The second plan is adopted **only if it scores better on the same
++        objective**, so this pass can never make the plan worse — which is what
++        makes a single extra iteration safe rather than something that needs to
++        run to convergence. The wood-tank coil (#400) re-plans here against
++        the solved space heating's wood trajectory; no compressor pin required.
++        A combi store re-plans against the solved space side's net flux into
++        it (``combi_space_net_kw``, R10-COMBI-TANK), the flux exchange.
+         """
+         try:
+             headroom = duty_legs.space_headroom(
+@@ -4279,19 +4303,27 @@ class HeatPumpOptimizer:
+     ) -> Callable[[np.ndarray], Any]:
+         """Closure pricing a total electrical draw against the grid, exactly.
+ 
+-        Piecewise in each step's PV surplus: energy up to it displaces an export and costs the export compensation,
+-        everything beyond it is imported at the market price. An earlier formulation substituted the export price for
+-        the *whole* step whenever any surplus existed, so 0.05 kW of winter sun made 6 kW of grid import look nearly
+-        free and the plan piled into steps with trivial surplus.
+-
+-        Written inline (not as a `pv` helper) because this runs inside the objective, thousands of times per solve.
+-        One closure prices a 1-D schedule (returning a float) and a whole [B, n] batch at once (returning one price
+-        per row, #948). The elementwise half runs over the whole batch; each row's SUM is ``row_sums`` (batchmath),
+-        which reproduces numpy's own scalar summation order as explicit column arithmetic, so a row is bit-for-bit the
+-        scalar price of that row on every backend -- the same upgrade the comfort terms took in D9-s1-01 and cycling
+-        in RC-sw1, applied to the last closure that still walked its rows in a Python loop (that loop was ~40 % of the
+-        batched objective's cost half, measured while speeding the #1935 replay). An ``axis=`` reduce would NOT do: it
+-        reassociates each row's sum on some backends, which is exactly what ``row_sums`` exists to avoid.
++        Piecewise in each step's PV surplus: energy up to it displaces an
++        export and costs the export compensation, everything beyond it is
++        imported at the market price. An earlier formulation substituted the
++        export price for the *whole* step whenever any surplus existed, so
++        0.05 kW of winter sun made 6 kW of grid import look nearly free and
++        the plan piled into steps with trivial surplus.
++
++        Written inline (not as a `pv` helper) because this runs inside the
++        objective, thousands of times per solve. One closure prices a 1-D
++        schedule (returning a float) and a whole [B, n] batch at once
++        (returning one price per row, #948). The elementwise half runs over
++        the whole batch; each row's SUM is ``row_sums`` (batchmath), which
++        reproduces numpy's own scalar summation order as explicit column
++        arithmetic, so a row is bit-for-bit the scalar price of that row on
++        every backend -- the same upgrade the comfort terms took in
++        D9-s1-01 and cycling in RC-sw1, applied to the last closure that
++        still walked its rows in a Python loop (that loop was ~40 % of the
++        batched objective's cost half, measured while speeding the #1935
++        replay). An ``axis=`` reduce would NOT do: it reassociates each
++        row's sum on some backends, which is exactly what ``row_sums``
++        exists to avoid.
+         """
+         surplus = self._pv_surplus
+         if surplus is None or not np.any(surplus[: len(prices)] > 1e-6):
