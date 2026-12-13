@@ -2875,13 +2875,18 @@ for _sa_name, _sa_p, _sa_kw in _SA_ROWS:
         f"published {None if _sa_s1.published is None else np.round(_sa_s1.published[:8], 3)} shipped "
         f"{np.round(_sa_s1.space[:8], 3)} arms {_sa_s1.arms}",
     )
-# The all-off arm ships only on the combi store's row, where it scores lower than every descended
-# arm: its lower bound is then the shipped plan, so the approach moves no draw (D0-s3-02, D12).
+# On the combi store's row the all-off arm scores lower than every descended arm, and its walk falls short of
+# its hot-water requirement. Priced beside the score (R11-D0-COMBI-DHW-BREACH-PRICE), that shortfall ranks a
+# descended arm first, so every row draws (D0-s3-02, D12). Null: unpriced, the all-off lower bound ships there.
 _sa_off_rows = sorted(name for name, (*_, s1, s0) in _sa_plants.items() if not np.any(s1.space))
+_sa_cb = _sa_plants["combi hot-water store"]
+with _sa_mk.patch.object(_sa_om, "hot_water_breach_cost", lambda *_a: 0.0):
+    _sa_cb_unpriced = _sa_solve(_sa_cb[3], _sa_cb[0])
 R.check(
-    "the all-off plan ships on the combi store's row alone, at its lower bound, and every other row draws (D0-s3-02)",
-    _sa_off_rows == ["combi hot-water store"],
-    f"{_sa_off_rows}",
+    "every row draws once the all-off arm's hot-water shortfall is priced; null: unpriced, the all-off plan ships on "
+    "the combi store's row at its lower bound (D0-s3-02)",
+    _sa_off_rows == [] and not np.any(_sa_cb_unpriced.space),
+    f"priced {_sa_off_rows}; unpriced combi draw {np.round(_sa_cb_unpriced.space[:8], 3)}",
 )
 
 # Unengaged (no start price, levels unclamped) the multi-start descends on the
@@ -6407,6 +6412,8 @@ def _bp_rank(plant, out_c, clamp, priced=True, fixed_gap_k=0.0):
     coopt, holds = [], []
 
     def co(h, **kw):
+        if kw["solve_space"].keywords.get("arm") == _dsp_om._OFF:  # the all-off arm, run first (#4183), is not ranked here
+            return real_co(h, **kw)
         scored, entry = [], opt._dhw_requirement
         got = real_co(h, **{**kw, "solve_space": lambda *a, **k: scored.append(1) or kw["solve_space"](*a, **k)})
         adopted = got[1] is not kw["dhw_power"]
@@ -6756,8 +6763,11 @@ R.check("T1 with no buffer volume: the coil's forced all-off arm ships its self-
         f"{_cr1nb.ok[2]}; loops {len(_cr1nb.loops)}; buffer a store {_cr1nb.store}")
 
 # T2: priced stops and a start price; the all-off arm makes no priced-switch candidate (no :492 build).
+# The hot-water gate is held open as in T1: with the walk's shortfall priced (R11-D0-COMBI-DHW-BREACH-PRICE)
+# the descended arm here adopts a plan that holds its requirement, so the gate withdraws the all-off arm.
 _cr2 = _cr_solve(opt={"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0),
-                      "duty_switch_off_seconds": (501.0, 0.0)})
+                      "duty_switch_off_seconds": (501.0, 0.0)},
+                 extra=[(_wf_mod, "_off_breaches_hot_water", lambda off, descended: False)])
 R.check("T2: with priced stops the all-off arm on a coil runs no priced-switch candidate and ships its loop build",
         _cr2.ok[:2] == (True, True) and _cr_site(_cr2) == "_published_walk"
         and "off" not in _cr2.avoid_arms and _cr2.avoid_arms,
