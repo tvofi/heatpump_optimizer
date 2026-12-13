@@ -19207,7 +19207,10 @@
     "stage": "not-started",
     "branch": null,
     "note": "overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-D0-GUESS-ENERGY-SEED): orchestrator ruling 2026-12-13: #4254 carry 2b560ef4 had no live owner (R11-NIGHTLY-COLD-RANK merged, carries-open)"
-   }
+   },
+   "carry": [
+    "From #4254 (r11-d0-combi-dhw-breach-price), body item 2ac2fe8c: all-off-arm-breach-priced: #4183's all-off arm ranks through `_lowest_arm`, so on this head its hot-water shortfall is priced in its ranking score (`objective_value + dhw_breach_cost`). P2's withdrawal bound (`_off_breaches_hot_water`, ruling (a)) was built because that score omitted the shortfall. Before that stage keeps the bound, re-measure its six red `tests/features_plan.py` checks with the bound removed and this pricing merged. Control: this PR's harness `--unpriced` shows which candidate ships when the price is zeroed. Carry: R11-COLD-RANK-BOUND-REMEASURE (items 2ac2fe8c)"
+   ]
   }
  ]
 }
