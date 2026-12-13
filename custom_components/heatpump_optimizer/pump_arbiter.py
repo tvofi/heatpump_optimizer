@@ -1221,6 +1221,8 @@ def desired(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, *, 
         settle=_settle(state_for(coord) if _flow_unit(inp.config) else None, inp))
     if _flow_unit(inp.config) and not frost:
         space = _feedback(state_for(coord), inp, now, space, _feedback_on(inp, duty, now, boost.held_for(coord)))
+    if duty == "space" and not frost and _own_charge(inp):
+        return PumpCommand(None, None, space, silent)
     if duty == "space" and mode != pump_mode.MODE_HEAT:
         return PumpCommand(mode, _bounded(inp, "dhw_setpoint", _dhw_gate_c(inp), rounding="down"), space, silent)
     if duty == "dhw" and mode != pump_mode.MODE_DHW and not _flow_unit(inp.config):
@@ -1340,6 +1342,13 @@ def _pass_record(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boost
 def _disinfecting(inp: ArbiterInputs, duty: str | None) -> str | None:
     """A space-only step under a held disinfection is Heating + DHW (module table)."""
     return "both" if duty == "space" and inp.disinfecting else duty
+
+
+def _own_charge(inp: ArbiterInputs) -> bool:
+    """:func:`pump_signals.own_charge` this pass: its heating then writes neither the mode nor the
+    hot-water gate, either of which ends the charge. A params object that does not say plans hot water."""
+    return getattr(inp.params, "dhw_enabled", True) is False and pump_signals.own_charge(
+        pump_signals.read_duty(_reader(inp.hass, inp.config))[0], False)
 
 
 def _mode_for(inp: ArbiterInputs, duty: str | None) -> str | None:

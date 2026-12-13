@@ -874,13 +874,13 @@ class _InBias:
         self.cop = (cop, elec_kwh, turned)
 
 
-def _in_obs(flow, running, mode_key, live=True, sees=False):
+def _in_obs(flow, running, mode_key, live=True, sees=False, duty=None):
     extra = {_in_const.CONF_POWER_ENTITY: "sensor.p"}
     if sees:
         extra[_in_const.CONF_HEAT_METER_SEES_DHW] = True
     r, cfg = _in_reader(extra, flow, unit="kg/s")
     bias = _InBias()
-    sig = _InNs(mode=_InNs(key=mode_key), mode_live=live)
+    sig = _InNs(mode=_InNs(key=mode_key), mode_live=live, duty=duty)
     _in.observe_water(bias, r, cfg, running, sig)
     return bias.seen, r.health.readings[_in_const.CONF_FLOW_METER_ENTITY].problem
 
@@ -897,6 +897,17 @@ R.check(
     and _in_obs("0.0", True, _IN_HEAT, live=False) == ((45.0, 0.0), None)
     and _in_obs("0.3", None, _IN_HEAT) == ((45.0, _in_hi), None),
     f"{_in_obs('0.3', True, _IN_DHWM)}",
+)
+_in_role = {d: _in_obs("0.3", True, _IN_HEAT, duty=d) for d in ("dhw", "space", "idle", "defrost", None)}
+R.check(
+    "carry 886c2ffb (#4243): the flow meter's run reads the actual-duty role before the mode select: a "
+    "hot-water reading under a live Heating select is the unseen run on a space-side meter, idle or defrost "
+    "while running an unknown duty (as a compressor of unknown class); null: a heating reading, and none, "
+    "read the select's metered run as at the base",
+    _in_role["dhw"] == _in_obs("0.3", True, _IN_DHWM) and _in_role["dhw"][0][1] is None
+    and _in_role["idle"] == _in_role["defrost"] == _in_obs("0.3", None, _IN_HEAT)
+    and _in_role["space"] == _in_role[None] == ((45.0, _in_hi), None),
+    str(_in_role),
 )
 R.check(
     "an InstallCapability built without flow_heat reads none (the default every direct caller gets)",
@@ -1762,7 +1773,7 @@ def _uf_meter(sees_dhw=True, observed=False, rise=3.0, unread=(), step_kwh=2.0, 
     ``dhw_heat_step`` on a space plan."""
     m = _rc_he.HeatEnergyMeter()
     t0 = datetime(2026, 1, 12, 2, 0, tzinfo=timezone.utc)
-    sig = SimpleNamespace(mode=SimpleNamespace(key=_rc_pm.MODE_DHW if observed else None), mode_live=observed,
+    sig = SimpleNamespace(mode=SimpleNamespace(key=_rc_pm.MODE_DHW if observed else None), mode_live=observed, duty=None, duty_since=None,
                  mode_changed_at=t0 - timedelta(hours=1) if observed else None)
     prm = SimpleNamespace(max_electrical_power=6.0, cop_nominal_floored=3.0)
     for i in range(cycles):
