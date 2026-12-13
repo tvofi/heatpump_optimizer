@@ -12,3 +12,4 @@
 1797141203 CKPT merged origin/main cf026a60; claimed_drift resolved; config_flow re-recorded snapshot e46759bd758b
 1797141207 INBOX acked through 1
 1797141256 HB alive
+1797141823 CKPT census repair committed 57c8ed32; body drafted; scoped gate running snapshot 26aacf889d39
