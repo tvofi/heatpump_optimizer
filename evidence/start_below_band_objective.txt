@@ -1,2 +1,0 @@
-main 72445a43ec: {'baseline_cost': 124.86905340293521, 'deferred_energy_cost': -13.579715986598359, 'dhw_heating_cost': 8.96346400732979, 'fuel_cost': {}, 'objective_value': 6099.807168625887, 'peak_cost': 0.0, 'predicted_cost': 107.15026152050946, 'source_fuel_cost': None}
-head 4d8fa991ad71bdda205fa6e74d94461a05e12284: {'baseline_cost': 124.86905340293521, 'deferred_energy_cost': -13.579748954141245, 'dhw_heating_cost': 8.96346400732979, 'fuel_cost': {}, 'objective_value': 6099.80648724519, 'peak_cost': 0.0, 'predicted_cost': 107.15015229323627, 'source_fuel_cost': None}
