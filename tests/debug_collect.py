@@ -2799,6 +2799,25 @@ async def _no_entry():
 
 
 _bare = asyncio.run(_no_entry())
+
+
+def _boom_history(*_a, **_k):
+    raise RuntimeError("query failed for sensor.price_home1")
+
+
+_saved_history = debugger.recorder_history.get_significant_states
+debugger.recorder_history.get_significant_states = _boom_history
+try:
+    _unqueried = asyncio.run(_replay_download(raw=True))
+finally:
+    debugger.recorder_history.get_significant_states = _saved_history
+R.check(
+    "a recorder history query that fails leaves the manifest saying the recorder could not "
+    "be read, by the error's class and not its text (which named an id)",
+    _unqueried["replay"] is None
+    and _unqueried["manifest"]["replay"] == "the recorder could not be read: RuntimeError",
+    str(_unqueried["manifest"].get("replay")),
+)
 R.check(
     "a replay half that fails to build leaves the manifest saying the recorder could not "
     "be read, by the error's class and not its text (which named an id), and the bundle "
