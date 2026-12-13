@@ -1,0 +1,61 @@
+commit c1daf7ef55343db15a236e0467a434faaaa1ad5d
+Merge: 19b2f37fdb 849b45b799
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Dec 13 15:13:05 2026 +0000
+
+    Merge origin/main into fix/r11-ai-setup-assistant
+    
+    # Conflicts:
+    #       custom_components/heatpump_optimizer/config_flow.py
+
+diff --cc custom_components/heatpump_optimizer/config_flow.py
+index 36810ca306,59ccf5b850..e63fa3bfac
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@@ -2632,44 -2637,6 +2641,44 @@@ async def _room_list_errors(_flow: Any
+      return {CONF_ROOM_TEMPERATURE_ENTITIES: "too_many_rooms"} if too_many else {}
+  
+  
+ +async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dict[str, Any], *,
+ +                         check: _PageCheck | None = None, finish: _PageFinish | None = None
+ +                         ) -> tuple[dict[str, str], dict[str, Any]]:
+ +    """Sequence (a), a registry page's (#597): null the stored entity rows the
+ +    user emptied (``_clear_absent``, judged over the submit merged onto the
+ +    stored config, so a block the same submit turns off still clears its own
+ +    slots; a page with no ``_STORED`` row has nothing to null), refuse with
+-     ``check`` and the three shared refusals, shape what is saved with ``finish``."""
+++    ``check`` and the four shared refusals, shape what is saved with ``finish``."""
+ +    merged = {**stored, **flat}
+ +    cleaned = _clear_absent(flat, step, merged)
+ +    errors = await check(flow, cleaned, stored) if check is not None else {}
+ +    if errors := errors or _written_entity_collision(merged) or needs_probes(cleaned, stored) or house_meter_refusal(
+-             cleaned, stored):
+++            cleaned, stored) or cop_entity_needs_power(cleaned, stored):
+ +        return errors, cleaned
+ +    return {}, house_meter_page(cleaned if finish is None else finish(cleaned, merged, stored), stored)
+ +
+ +
+ +async def _thermal_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
+ +                        ) -> tuple[dict[str, str], dict[str, Any]]:
+ +    """Sequence (b), the two thermal pages': power, part-load and COP-map
+ +    refusals, then a hand-edited derived value disarms the questionnaire."""
+ +    if errors := _power_errors(flat, stored) or _partload_errors(flat, stored) or cop_law.map_errors(
+ +            flat.get(CONF_COP_MAP), CONF_COP_MAP):
+ +        return errors, flat
+ +    saved = dict(flat)
+ +    _disarm_preset_on_derived_edit(saved, stored)
+ +    return {}, saved
+ +
+ +
+ +async def _preset_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
+ +                       ) -> tuple[dict[str, str], dict[str, Any]]:
+ +    """Sequence (c), the questionnaire's: switched on, it derives the physics."""
+ +    saved = dict(flat)
+ +    if saved.get(CONF_BUILDING_PRESET_ENABLED):
+ +        saved.update(_derive_preset(saved, stored))
+ +    return {}, saved
+ +
+ +
+  def _setup_overview_form(
+      flow: _ShowFormParent,
+      data: Mapping[str, Any],
