@@ -27,3 +27,4 @@
 1797129177 INBOX acked through 2
 1797129780 HB alive
 1797129868 CKPT raise check: payment-exists measured snapshot f23b49622008
+1797129936 DONE verdict pushed: blocked metric-gamed, Raise: payment-exists (probe/rev-4175-505eff23 0d2eb1936c)
