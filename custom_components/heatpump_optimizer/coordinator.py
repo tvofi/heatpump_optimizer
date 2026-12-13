@@ -1110,12 +1110,17 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
 
     The room stand-in opened every replay cold of that zone, learnt as house loss: the replay carries it (``carried_lower_zone``)
     for its readers, the house learner and a counter span opened here, neither folding without a room (``learner_room_unread``).
+    Nothing keeps it across a setup, so until a replay has carried it the interval opens at the model's lower zone at rest.
     """
     ctx, opening = _ctx_of(coord), coord._last_house_sample
     interval: FabricInterval | None = coord._close_fabric_interval()
     if opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
+        if interval is not None and not coord._lower_zone_carried:
+            interval = interval._replace(state=replace(interval.state, lower_floor_temperature=coord._thermal_model.lower_zone_at_rest(
+                interval.state, *coord._current_weather(), interval.start.hour + interval.start.minute / 60.0)))
         end = interval and await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h,
                                                   "Lower zone carry", _interval_measured_heat_kw(coord))
+        coord._lower_zone_carried = coord._lower_zone_carried or end is not None
         coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end)
     return interval
 
@@ -3858,6 +3863,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._house_heat_loss_samples: int = 0
         self._last_house_sample: ThermalState | None = None
         self._last_house_sample_time: datetime | None = None
+        #: Whether a replay has carried the fabric baseline's unsensed lower zone this setup; until one has,
+        #: the next replay opens at the model's lower zone at rest (``_closed_carrying_lower_zone``).
+        self._lower_zone_carried = False
         self._lower_floor_loss_ratio: float = DEFAULT_LOWER_FLOOR_LOSS_RATIO
         self._lower_floor_loss_samples: int = 0
 

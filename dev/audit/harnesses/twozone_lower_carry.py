@@ -2,7 +2,7 @@
 """R11-D12-TWOZONE-NO-LOWER-LEARNER: the house scale on two zones with no lower-floor sensor.
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/twozone_lower_carry.py \
-        [--power 1.43] [--cycles 96] [--truth-scale 1.0]
+        [--power 1.43] [--cycles 96] [--truth-scale 1.0] [--restart-every K] [--warmup-from P0] [--no-oracle-slab]
 
 A closed loop of the real ``HeatPumpOptimizerCoordinator._update_current_state`` on a
 two-zone plant stepped by a frozen copy of the coordinator's own ThermalModel (its
@@ -21,6 +21,14 @@ one, the carry's mean wall time per cycle and its count of replays
 ``coordinator._replay_interval`` calls labelled ``Lower zone carry``; ``-`` where the tree has no
 carry). Perturbation: --truth-scale 1.2 or 0.8 moves both arms' house_scale
 toward it, which a learner frozen on the no_lower arm (the losing alternative) cannot follow.
+
+R11-D12-TWOZONE-LEARNER-P2 axes, each off by default (the cells above unchanged): --restart-every K
+replaces the coordinator every K cycles by a fresh one holding the learnt ``_house_heat_loss_scale``
+and ``_house_heat_loss_samples`` (a Home Assistant restart: what the thermal store restores, nothing
+else); --warmup-from P0 starts the plant at its steady state under P0 kW, then commands --power, so
+the lower zone is out of rest at the first close; --no-oracle-slab leaves the interval's start slab
+the tree's own estimate (an unsensed slab). Each CELL also prints ``min_scale``, the house scale's
+farthest point from --truth-scale over the run.
 """
 import asyncio
 import copy
@@ -41,6 +49,7 @@ def opt(n, d):
 
 
 P, N, SCALE = opt("--power", 1.43), int(opt("--cycles", 96)), opt("--truth-scale", 1.0)
+RESTART, P0, ORACLE = int(opt("--restart-every", 0)), opt("--warmup-from", P), "--no-oracle-slab" not in argv
 sys.argv = sys.argv[:1]
 import logging  # noqa: E402
 
@@ -81,30 +90,40 @@ def arm(name, lower, indoor=True):
     if lower:
         cfg["lower_floor_temp_entity"] = "sensor.lower"
     hass = FakeHass()
-    coord = C.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg, entry_id=f"tlc_{name}"))
+
+    def setup(learnt=None):
+        fresh = C.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg, entry_id=f"tlc_{name}"))
+        if learnt is not None:
+            fresh._apply_house_heat_loss_scale(learnt._house_heat_loss_scale)
+            fresh._house_heat_loss_samples = learnt._house_heat_loss_samples
+        return fresh
+    coord = setup()
     assert coord._ctx._thermal_params.two_zone_enabled
     truth_model = copy.deepcopy(coord._thermal_model)
     truth_model.params = replace(truth_model.params, house_heat_loss_scale=SCALE)
     truth = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
                          slab_temperature=24.0, outdoor_temperature=OUT)
     for _ in range(3000):
-        truth = truth_model.simulate_step(truth, P, OUT, wind_speed=0.0, precipitation=0.0, solar_radiation=0.0,
+        truth = truth_model.simulate_step(truth, P0, OUT, wind_speed=0.0, precipitation=0.0, solar_radiation=0.0,
                                           dt_hours=DT, hour_of_day=1.0)
     truth = replace(truth, room_temperature=truth.upper_floor_temperature)
     t = dt_util.now().replace(hour=1, minute=0, second=0, microsecond=0)
     spent.clear()
     replays.clear()
-    prev = None
-    for _ in range(N):
+    prev, worst = None, SCALE
+    for i in range(N):
+        if RESTART and i and i % RESTART == 0:
+            coord = setup(coord)
         read(hass, "sensor.outdoor", OUT)
         read(hass, "sensor.indoor", truth.upper_floor_temperature)
         if lower:
             read(hass, "sensor.lower", truth.lower_floor_temperature)
         dt_util.freeze(t)
-        if coord._last_house_sample is not None and prev is not None:
+        if ORACLE and coord._last_house_sample is not None and prev is not None:
             coord._last_house_sample = replace(coord._last_house_sample, slab_temperature=prev.slab_temperature)
         coord._current_action = {"power": P}
         asyncio.run(coord._update_current_state())
+        worst = max(worst, coord._house_heat_loss_scale, key=lambda v: abs(v - SCALE))
         prev = truth
         w = coord._current_weather()
         truth = truth_model.simulate_step(truth, P, OUT, wind_speed=w[0], precipitation=w[1], solar_radiation=0.0,
@@ -116,7 +135,8 @@ def arm(name, lower, indoor=True):
     print(f"CELL {name}\thouse_scale={coord._house_heat_loss_scale:.4f}\ttruth_scale={SCALE}"
           f"\tbaseline_lower={coord._last_house_sample.lower_floor_temperature:.3f}"
           f"\ttrue_lower={truth.lower_floor_temperature:.3f}\ttrue_upper={truth.upper_floor_temperature:.3f}"
-          f"\tcarry={carry}\tpower={P}\tcycles={N}")
+          f"\tcarry={carry}\tpower={P}\tcycles={N}\tmin_scale={worst:.4f}"
+          f"\trestart_every={RESTART}\twarmup_from={P0}\toracle_slab={ORACLE}")
 
 
 arm("lower", True)
