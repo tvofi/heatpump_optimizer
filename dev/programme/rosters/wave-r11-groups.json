@@ -19049,7 +19049,9 @@
     4244
    ],
    "fixes": [],
-   "after": [],
+   "after": [
+    "R11-AI-SETUP-ASSISTANT"
+   ],
    "files": [
     "custom_components/heatpump_optimizer/pv.py",
     "custom_components/heatpump_optimizer/coordinator.py",
