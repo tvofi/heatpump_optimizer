@@ -71014,9 +71014,7 @@ _P6_READ_ONLY = {
     hp_const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: "the pump's fault text fault_log's listener reads",
     # #3529: a select or input_select may carry the pump's operating state; it is read, never set.
     hp_const.CONF_HEAT_PUMP_DUTY_ENTITY: "the duty under way pump_signals.read_duty reads",
-    # #4001: the hybrid source's season switch and fuel price are read, never set.
-    hp_const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "the season switch hybrid_source.forecast reads",
-    hp_const.CONF_HYBRID_SOURCE_COST_ENTITY: "the fuel price hybrid_source.forecast reads",
+    **dict.fromkeys((hp_const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, hp_const.CONF_HYBRID_SOURCE_COST_ENTITY), "#4001: the season switch and the fuel price hybrid_source.forecast reads, never sets"),
 }
 
 
