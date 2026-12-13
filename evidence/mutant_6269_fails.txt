@@ -1,0 +1,3 @@
+  FAIL a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit  [{('optimizer', 'HeatPumpOptimizer._buffer_charge_ceiling.net'): (66.79156
+  FAIL the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer  [[('optimizer', 'HeatPumpOptimizer._buffer_charge_ceiling.net'), ('thermal_model'
+  FAIL under 60 °C air the charge ceiling takes no gain from it, closing at the pump's own 50 °C; a 20 °C room's loss closes it lower  [(48.582327836193144, 48.582327836193144)]
