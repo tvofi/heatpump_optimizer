@@ -1,0 +1,40 @@
+separate store, no buffer at 0 degC clamp=True
+  co_optimize: incumbent score 8.4011 breach 0.0000 | candidate score 8.3914 breach 0.0000 | adopted unpriced True priced True
+separate store, no buffer at 0 degC clamp=False
+  co_optimize: incumbent score 8.1037 breach 0.0000 | candidate score 8.0555 breach 0.0000 | adopted unpriced True priced True
+separate store, 750 l buffer behind a valve at 0 degC clamp=True
+  co_optimize: incumbent score 11.0834 breach 0.0000 | candidate score 11.0786 breach 0.0000 | adopted unpriced True priced True
+separate store, 750 l buffer behind a valve at 0 degC clamp=False
+  co_optimize: incumbent score 10.7734 breach 0.0000 | candidate score 10.7663 breach 0.0000 | adopted unpriced True priced True
+separate store, two zones, buffer behind a valve at 0 degC clamp=True
+  co_optimize: incumbent score 13.3933 breach 0.0000 | candidate score 13.4274 breach 473.9903 | adopted unpriced False priced False
+separate store, two zones, buffer behind a valve at 0 degC clamp=False
+  co_optimize: incumbent score 13.1147 breach 0.0000 | candidate score 13.1032 breach 0.0000 | adopted unpriced True priced True
+separate store, small 120 l tank at 0 degC clamp=True
+  co_optimize: incumbent score 8.3846 breach 728.7263 | candidate score 8.3678 breach 230.6827 | adopted unpriced True priced True
+separate store, small 120 l tank at 0 degC clamp=False
+  co_optimize: incumbent score 8.0614 breach 769.6169 | candidate score 8.0381 breach 795.4806 | adopted unpriced True priced False  <-- DIFFERS
+separate store, weak 1.5 kW pump at 0 degC clamp=True
+  co_optimize: incumbent score 9.9670 breach 0.0000 | candidate score 9.9412 breach 0.0000 | adopted unpriced True priced True
+separate store, weak 1.5 kW pump at 0 degC clamp=False
+  co_optimize: incumbent score 9.7085 breach 0.0000 | candidate score 9.6122 breach 202.6864 | adopted unpriced True priced False  <-- DIFFERS
+separate store, no buffer at -10 degC clamp=True
+  co_optimize: incumbent score 15.6382 breach 146.3508 | candidate score 15.7297 breach 146.3508 | adopted unpriced False priced False
+separate store, no buffer at -10 degC clamp=False
+  co_optimize: incumbent score 15.4601 breach 146.3508 | candidate score 15.3537 breach 146.3508 | adopted unpriced True priced True
+separate store, 750 l buffer behind a valve at -10 degC clamp=True
+  co_optimize: incumbent score 17.1300 breach 146.3508 | candidate score 17.1914 breach 146.3508 | adopted unpriced False priced False
+separate store, 750 l buffer behind a valve at -10 degC clamp=False
+  co_optimize: incumbent score 16.8930 breach 146.3508 | candidate score 16.8037 breach 0.0000 | adopted unpriced True priced True
+separate store, two zones, buffer behind a valve at -10 degC clamp=True
+  co_optimize: incumbent score 17.3798 breach 146.3508 | candidate score 17.4186 breach 146.3508 | adopted unpriced False priced False
+separate store, two zones, buffer behind a valve at -10 degC clamp=False
+  co_optimize: incumbent score 17.2321 breach 146.3508 | candidate score 17.1636 breach 146.3508 | adopted unpriced True priced True
+separate store, small 120 l tank at -10 degC clamp=True
+  co_optimize: incumbent score 15.6074 breach 728.8260 | candidate score 15.6505 breach 0.0000 | adopted unpriced False priced True  <-- DIFFERS
+separate store, small 120 l tank at -10 degC clamp=False
+  co_optimize: incumbent score 15.3508 breach 796.8850 | candidate score 15.2878 breach 0.0000 | adopted unpriced True priced True
+separate store, weak 1.5 kW pump at -10 degC clamp=True
+  co_optimize: incumbent score 1581.8726 breach 231.4239 | candidate score 1503.4752 breach 0.0000 | adopted unpriced True priced True
+separate store, weak 1.5 kW pump at -10 degC clamp=False
+  co_optimize: incumbent score 1523.5019 breach 231.4239 | candidate score 1312.1547 breach 0.0000 | adopted unpriced True priced True
