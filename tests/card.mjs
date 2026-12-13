@@ -13907,6 +13907,7 @@ check("without an indoor reading the corner now label is absent",
       heat_metered: { cop_observability: "heat_metered", watched_buckets: 3 },
       estimated_inputs: { cop_observability: "estimated_inputs" },
       cop_sensor: { cop_observability: "sensor", watched_buckets: 3 },
+      cop_sensor_estimate: { cop_observability: "sensor_estimate" },
       unwatched: { watched_buckets: 0, cop_refusal: "duty_floor" },
     };
     for (const lang of Object.keys(S)) {

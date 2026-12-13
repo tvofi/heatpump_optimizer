@@ -6796,6 +6796,7 @@ _lo_view = {
         ("heat_metered", {"cop_observability": "heat_metered"}),
         ("estimated_inputs", {"cop_observability": "estimated_inputs"}),
         ("no_sample_yet", {"measured_cop": None}),
+        ("cop_sensor_estimate", {"cop_observability": "sensor_estimate"}),
         ("learning_on", {"cop_observability": "heat_metered", "cop_refusal": None}),
     )
 }
