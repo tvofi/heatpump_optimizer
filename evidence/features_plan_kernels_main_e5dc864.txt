@@ -1,0 +1,14 @@
+  ok   T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships
+ALL 303 FEATURE CHECKS (PLAN SEAM) PASSED
+cloud-setup kernels: SkylakeX exit 0
+  ok   T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships
+ALL 303 FEATURE CHECKS (PLAN SEAM) PASSED
+cloud-setup kernels: Haswell exit 0
+  ok   T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships
+ALL 303 FEATURE CHECKS (PLAN SEAM) PASSED
+cloud-setup kernels: Sandybridge exit 0
+  ok   T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships
+ALL 303 FEATURE CHECKS (PLAN SEAM) PASSED
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
+rc=0

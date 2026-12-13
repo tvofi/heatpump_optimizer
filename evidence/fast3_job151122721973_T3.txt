@@ -1,0 +1,56 @@
+2026-12-13T16:06:59.0469970Z -- D12: the published COPs over every supported install crossed with each optional COP input (#4201)
+2026-12-13T16:06:59.0470681Z   ok   census precondition: every supported-install axis, control level and invariant either moves a ThermalParameters field and is crossed below, or moves none and so reaches no COP (#4201)
+2026-12-13T16:06:59.0471056Z   D12 heat-price matrix: 5 install axes -> 32 installs x 5 COP sources x 2 derates x 3 humidities = 960 cells
+2026-12-13T16:06:59.0471402Z   ok   in every cell each published space COP is the first COP the simulator prices that step at (#4201)
+2026-12-13T16:06:59.0471936Z   ok   D12 row: humidity (ambient or forecast, against absent) moves the space COP iff a learned derate is read (not under a map declaring defrost) (#4201)
+2026-12-13T16:06:59.0472347Z   ok   D12 row: a learned derate moves the space COP iff humidity is present and the law reads it (#4201)
+2026-12-13T16:06:59.0472810Z   ok   D12 row: each COP source moves the space COP from the nameplate law; the curve lift only off a valve, whose tank is the flow (#4201)
+2026-12-13T16:06:59.0473007Z   ok   D12 row: a throttling valve moves the space COP (#4201)
+2026-12-13T16:06:59.0473277Z   ok   D12 row: humidity moves the hot-water COP iff a learned derate is read (#4201)
+2026-12-13T16:06:59.0473723Z   ok   D12 row: a map or scale moves the hot-water COP; the curve lift does not, the tank is its flow (#4201)
+2026-12-13T16:06:59.0474155Z   ok   D12 row: null control: a buffer tank, wood, two zones or a hot-water tank never moves the space COP (#4201)
+2026-12-13T16:06:59.0474531Z   ok   D12 row: the planned tank temperature moves the space COP iff a throttling valve makes it the flow (#4201)
+2026-12-13T16:06:59.0474880Z   ok   D12 row: a hot-water tank publishes a hot-water COP on every install with one, none without (#4201)
+2026-12-13T16:06:59.0474891Z 
+2026-12-13T16:06:59.0475237Z -- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+2026-12-13T16:06:59.0475509Z   ok   on each bound of the first guard caps returns None before building the step grid
+2026-12-13T16:06:59.0475517Z 
+2026-12-13T16:06:59.0475841Z -- The all-off arm prices its hot water at its own walk (R11-NIGHTLY-COLD-RANK P2, #4183)
+2026-12-13T16:06:59.0476119Z   ok   T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps
+2026-12-13T16:06:59.0476482Z   ok   every space solve starts inside the guess band [0.5 p_min, 0.8 p_max], which the fixture's shape leaves
+2026-12-13T16:06:59.0477094Z   ok   T1 under the hot-water gate: the converged all-off arm, under its own hot-water requirement beside a descended arm within it, is withdrawn and the descended arm ships
+2026-12-13T16:06:59.0477446Z   ok   T1 with no buffer volume: the coil's forced all-off arm ships its self-priced build within both P1 caps
+2026-12-13T16:06:59.0477823Z   ok   T2: with priced stops the all-off arm on a coil runs no priced-switch candidate and ships its loop build
+2026-12-13T16:06:59.0478844Z   FAIL T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships  [max |priced - published coil read| 1.1728 K over 96 steps; max |credited - applied| 0.009930 kW over 96 steps (96 coil calls); P=_cr_flip B=_cr_flip Q=_cr_flip; loops [None]; ranked 0]
+2026-12-13T16:06:59.0479177Z   ok   T5: on a clamped install the all-off arm's build is priced at the realised pair its walk reads
+2026-12-13T16:06:59.0479578Z   ok   T6: a coil with no wood reading (no bottom probe) runs no self-pricing loop and keeps the priced-switch candidate
+2026-12-13T16:06:59.0479953Z   ok   T6: a coil with no wood reading (bottom probe) runs no self-pricing loop and keeps the priced-switch candidate
+2026-12-13T16:06:59.0480319Z   ok   T7: with space blocked by the pump's mode the coil's all-off arm converges and, forced, ships in P1's caps
+2026-12-13T16:06:59.0480820Z   ok   the all-off arm scopes every space solve at the initial guess, a re-plan's warm start included
+2026-12-13T16:06:59.0481113Z   ok   the all-off arm's coil-present predicate is stable over the plans one solve walks
+2026-12-13T16:06:59.0481440Z   ok   the self-pricing loop withdraws a walk that does not repeat and ships its own converged build
+2026-12-13T16:06:59.0481959Z   ok   the hot-water gate withdraws only an all-off arm over 0.05 K beside a descended arm at or under it, and the shortfall reads the planned steps alone
+2026-12-13T16:06:59.0481970Z 
+2026-12-13T16:06:59.0482148Z 1 of 303 FEATURE CHECKS (PLAN SEAM) FAILED
+2026-12-13T16:06:59.0482688Z >>> FAILED: python3 tests/features_plan.py
+2026-12-13T16:06:59.1776308Z   tests/layout.py          did NOT run -- no changed file is in its measured closure (closure: 3 files)
+2026-12-13T16:06:59.1776375Z 
+2026-12-13T16:06:59.1776610Z   Each line above is a claim that no file changed by this branch is in
+2026-12-13T16:06:59.1776838Z   that script's MEASURED closure (tests/closures.json, recorded by
+2026-12-13T16:06:59.1777072Z   tests/derive_closures.sh from real instrumented runs). The claim is
+2026-12-13T16:06:59.1777302Z   re-checked in full: every push to main touching production runs this
+2026-12-13T16:06:59.1777533Z   suite unscoped, so a closure that is wrong turns main red at that push.
+2026-12-13T16:06:59.1777756Z   Run everything here and now with: GATE_SCOPE=full ./tests/run.sh
+2026-12-13T16:06:59.1777820Z 
+2026-12-13T16:06:59.1777941Z 1 TEST SCRIPT(S) FAILED
+2026-12-13T16:06:59.1789148Z ##[error]Process completed with exit code 1.
+2026-12-13T16:06:59.1935193Z Post job cleanup.
+2026-12-13T16:06:59.2860609Z [command]/usr/bin/git version
+2026-12-13T16:06:59.2910164Z git version 2.56.1
+2026-12-13T16:06:59.2981531Z Temporarily overriding HOME='/home/runner/work/_temp/56e3da88-3a6d-4cac-bff0-80807c560af0' before making global git config changes
+2026-12-13T16:06:59.2982383Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-13T16:06:59.2987585Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-13T16:06:59.3026360Z Removing SSH command configuration
+2026-12-13T16:06:59.3033203Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-13T16:06:59.3076490Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-13T16:06:59.3415475Z Removing HTTP extra header
