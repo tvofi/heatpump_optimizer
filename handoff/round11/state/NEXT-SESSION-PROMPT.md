@@ -22,7 +22,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OUTSIDE-SETTINGS-FIND (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-AI-SETUP-ASSISTANT (stage in-progress, branch `fix/r11-ai-setup-assistant`): `git fetch origin fix/r11-ai-setup-assistant && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-COLD-RANK-BOUND-REMEASURE, R11-D0-SOLVER-BASINS-P2, R11-D12-TWOZONE-LEARNER-P2, R11-D12-clamped-floor, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-CARD, R11-OUTSIDE-DHW-EVIDENCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-SETTINGS-FIND, R11-TRAIN-THROUGHPUT-P2
+Ready next (after-edges satisfied; nothing open constrains them): R11-COLD-RANK-BOUND-REMEASURE, R11-D0-SOLVER-BASINS-P2, R11-D12-TWOZONE-LEARNER-P2, R11-D12-clamped-floor, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-CARD, R11-OUTSIDE-DHW-EVIDENCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-SETTINGS-FIND, R11-TRAIN-THROUGHPUT-P2, R11-ZERO-POWER-BUILDS-T3
 
 ## Resume steps
 
