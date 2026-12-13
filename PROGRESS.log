@@ -1,3 +1,4 @@
 1797191138 INIT r11-d12-twozone-learner-p2-r2
 1797191153 HB alive
 1797191239 CKPT merged main, raise committed, structure green snapshot 9644dfc3e58e
+1797191448 DONE BLOCKED: raise grant void, archscore dS -0.0023 WORSENS (coord_footprint 2486->2490); BLOCKED.md at handoff-wip c6fa8bdd4a
