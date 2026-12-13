@@ -13927,6 +13927,10 @@ check("without an indoor reading the corner now label is absent",
     const mapAlarm = copRowIn({ scale: 0.8, alarm: true, watched_buckets: 3, basis: "map" });
     check("COP-SOURCE-CARD: under a map an alarm stays an alarm and names the map",
       /Below its own history/.test(mapAlarm) && mapAlarm.includes(S.en["health.cop_map_learns"]), mapAlarm);
+    // An alarm latched before learning was turned off is still an alarm, never the map's quiet reading.
+    const offAlarm = copRowIn({ scale: 0.8, alarm: true, watched_buckets: 3, basis: "map", cop_refusal: "cop_learning_off" });
+    check("COP-SOURCE-CARD: under a map with learning off a standing alarm still reads as the alarm",
+      /Below its own history/.test(offAlarm) && !offAlarm.includes(S.en["health.cop_map_fixed"]), offAlarm);
     // Null control: on the nameplate law (`basis` absent) no row gains a map word,
     // learning off keeps its own words, and a basis other than "map" reads as the nameplate.
     const plate = [...Object.values(meterRows), { cop_refusal: "cop_learning_off", watched_buckets: 0 }].map((over) =>
