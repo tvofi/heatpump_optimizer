@@ -1,3 +1,0 @@
-RAISED out of queue_take: RuntimeError merge-tree M+1 2: rc 128 fatal: (simulated)
-spool left: False batches: [[{'pr': 99}]] seen: {'1': {'verdict': None, 'state': 'pending'}, '2': {'verdict': None, 'state': 'pending'}}
-log: []
