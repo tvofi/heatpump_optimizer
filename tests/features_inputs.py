@@ -2062,10 +2062,10 @@ R.check(
 
 R.section("R11-OUTSIDE-DHW-EVIDENCE-P3 (#4243, outside report): the duty role beyond the step ledger")
 # Carry fdea0996: an install planning no hot water (dhw_enabled False) whose pump
-# charges hot water itself. While the actual-duty role reads that charge its
-# heating step writes the row a held disinfection writes (Heating + DHW where
-# offered, the configured hot-water set-point), never Heating or the hot-water
-# gate; every other row writes what it wrote at the merge base.
+# charges hot water itself. While the actual-duty role reads that charge, its
+# heating step writes the row a held disinfection writes: Heating + DHW where
+# offered, and the configured hot-water set-point. It never writes Heating or
+# the hot-water gate. Every other row writes what it wrote at the merge base.
 from types import SimpleNamespace  # noqa: E402
 from homeassistant.util import dt as _ep_dt  # noqa: E402
 from harness import FakeEntry as _EpEntry  # noqa: E402
@@ -2141,9 +2141,9 @@ R.check(
     f"own={_ep_own} dis={_ep_dis} base={_ep_base} null={_ep_null} frost={_ep_frost} dhw={_ep_dhw}",
 )
 
-# Carry fdea0996, the D12 rows the matrix reaches beyond the mode select's options (review of
-# 6d93d2af): each own charge (role hot water, dhw_enabled False) beside a held disinfection, the
-# role reading heating, and its null control (dhw_enabled True, the merge base's write).
+# Carry fdea0996: the D12 rows beyond the mode select's options (review of 6d93d2af).
+# Each own charge (role hot water, dhw_enabled False) sits beside a held disinfection,
+# the role reading heating, and its null row (dhw_enabled True, the merge base's write).
 _EP_COOL = ("Heating", "Cooling", "DHW", "Heating + DHW")
 _ep_d12 = {
     axis: {"own": _ep_row("hot_water", False, **kw), "disinfection": _ep_row("heating", False, disinfecting=True, **kw),

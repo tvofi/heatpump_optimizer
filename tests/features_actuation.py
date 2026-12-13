@@ -1773,9 +1773,9 @@ R.check(
 
 
 def _ms_bound(min_kw, idle_kw, top_kw):
-    """Carry f25536b5's probe: the window's learned floor and running low end after ``MIN_IDLE`` idle readings
-    at ``idle_kw`` and 96 runs asked at the minimum (1.0 kW where unset) drawing 0.8 kW to 0.8 + ``top_kw``,
-    and the threshold a cap at that low end would give where no minimum is set."""
+    """Carry f25536b5's probe: the window's learned floor and running low end. The draws are ``MIN_IDLE``
+    idle readings at ``idle_kw``, then 96 runs asked at the minimum (1.0 kW where unset) drawing 0.8 kW to
+    0.8 + ``top_kw``. It also gives the threshold a cap at that low end would give where no minimum is set."""
     d, p = _ms_draw(idle_kw), _ms_params(min_kw)
     for i in range(96):
         d.observe(0.8 + top_kw * (i % 12) / 11, min_kw or 1.0, min_kw, 6.0)
