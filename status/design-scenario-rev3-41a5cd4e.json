@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "7b973ae5079d21bb366e3505bb713728",
-  "updated_at": "2026-12-13T23:20:29Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/design/r11-owner-scenario-savings"
+  ],
+  "updated_at": "2026-12-13T23:33:22Z",
+  "note": "Round-3 design pushed at 6e118942eaa2e9822790bd9e76016d8f2d56d070"
 }
