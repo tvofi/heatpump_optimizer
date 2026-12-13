@@ -1,0 +1,14 @@
+diff --git a/custom_components/heatpump_optimizer/runs.py b/custom_components/heatpump_optimizer/runs.py
+index 13df9ed50e..9d9140c281 100644
+--- a/custom_components/heatpump_optimizer/runs.py
++++ b/custom_components/heatpump_optimizer/runs.py
+@@ -111,7 +111,8 @@ def off_under_floor(off: Any, caps: Any, floor: float | None) -> Any:
+     if not bool(np.any(under)):
+         return off
+     mask = np.zeros(0, dtype=bool) if off is None else np.asarray(off, dtype=bool)
+-    n = max(mask.size, under.size)
++    n = min(mask.size, under.size)
++    mask, under = mask[:n], under[:n]
+     return np.pad(mask, (0, n - mask.size)) | np.pad(under, (0, n - under.size))
+ 
+ 

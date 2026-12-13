@@ -1,0 +1,5 @@
+RESULT over_cap_onoff_hi=0 count (max_kw=0.000, rooms=False, nodhw=False)
+RESULT over_cap_onoff_lo=0 count (max_kw=2.100, rooms=False, nodhw=False)
+RESULT over_cap_onoff_2p2=0 count (max_kw=0.000, rooms=False, nodhw=False)
+RESULT over_cap_mod_hi=0 count (max_kw=2.100, rooms=False, nodhw=False)
+RESULT over_cap_onoff_hi_nosilent=51 count (max_kw=3.500, rooms=False, nodhw=False)

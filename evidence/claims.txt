@@ -1,0 +1,4 @@
+no golden/claim file moved
+    platform         442a8de2c85b
+    sensitive        541346c5f2b4
+==========================================================================
