@@ -1,0 +1,2 @@
+house_none KILLED rc=1
+  FAIL the replayed interval with a house flow meter present or absent, on one zone and two: the step receives the meter's kW and its emitte

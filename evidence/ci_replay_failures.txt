@@ -1,0 +1,2 @@
+  FAIL synthetic-dhw-only.json: cycle_cost  [1 offender(s): cpu_ratio 2.261 over its budget 2.084]
+1 of 206 replay checks FAILED
