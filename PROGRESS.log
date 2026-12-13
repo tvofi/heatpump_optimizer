@@ -3,3 +3,4 @@
 1797130565 CKPT merged origin/main, conflict in features_actuation.py resolved keeping both sections snapshot b86546a1b32a
 1797130937 CKPT restart arm = upstream stop; base measured: no row at a true restart; committed b9cc2874c4 snapshot 47f336ea9c65
 1797131123 HB alive
+1797131646 CKPT comment ratchet repaired; scoped run.sh in progress snapshot 630724039ad5
