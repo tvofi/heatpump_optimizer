@@ -19165,6 +19165,49 @@
     "branch": null,
     "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OUTSIDE-SOLAR-FORECAST-SENSOR): design approve 4c09497f (ce705deb) splits R11-OUTSIDE-WOOD-MASONRY-HEATER: part 2 (D3b learned coefficient and tau, M) after part 1; orchestrator order 2026-12-13"
    }
+  },
+  {
+   "group": "R11-COLD-RANK-BOUND-REMEASURE",
+   "lane": "C",
+   "kind": "defect",
+   "class": "product",
+   "severity": "low",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-D0-COMBI-DHW-BREACH-PRICE"
+   ],
+   "hot_files": [
+    "optimizer.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "tests/features_plan.py"
+   ],
+   "source": "programme",
+   "architect_note": "Cut on the orchestrator's ruling of 2026-12-13: #4254's Forward-carry all-off-arm-breach-priced named R11-NIGHTLY-COLD-RANK, which is merged (#4183) and carries-open, and no live group owns the seam; finding-propagation.md, new group cut for it.",
+   "brief": "Seam: the all-off arm's hot-water withdrawal bound `_off_breaches_hot_water` in custom_components/heatpump_optimizer/optimizer.py, built by #4183 P2 (ruling (a)) because the arm's ranking score then omitted the hot-water shortfall. Finding propagated from #4254 (R11-D0-COMBI-DHW-BREACH-PRICE), body item 2b560ef4 verbatim: \"#4183's all-off arm ranks through `_lowest_arm`, so on this head its hot-water shortfall is priced in its ranking score (`objective_value + dhw_breach_cost`). P2's withdrawal bound (`_off_breaches_hot_water`, ruling (a)) was built because that score omitted the shortfall. Before that stage keeps the bound, re-measure its six red `tests/features_plan.py` checks with the bound removed and this pricing merged.\" Task: with #4254 merged, remove the bound and re-run the six `tests/features_plan.py` checks. Keep the bound only if they go red. Control: #4254's harness (dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py) `--unpriced` shows which candidate ships when the price is zeroed. If they stay green, delete the bound as dead code (structure decreases).",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-D0-GUESS-ENERGY-SEED): orchestrator ruling 2026-12-13: #4254 carry 2b560ef4 had no live owner (R11-NIGHTLY-COLD-RANK merged, carries-open)"
+   }
   }
  ]
 }
