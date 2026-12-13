@@ -10,3 +10,4 @@
 1797121918 HB alive
 1797122034 DONE handoff 3f04baa7 + body f0a9e0c6 pushed
 1797122062 DONE handoff 3f04baa7 + body f0a9e0c6 pushed
+1797122083 DONE returned: handoff 3f04baa7, body f0a9e0c6; wip-ref delete refused by proxy
