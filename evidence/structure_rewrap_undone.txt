@@ -1,0 +1,10 @@
+########## classes over 300 LOC (evidence; max_class_loc is the row) ##########
+  class_excess_loc = 16821 (every class's span past 300, summed; the coordinator's 618 helper lines count in its span)
+########## monster methods: top 10 of 14 over 150 LOC ##########
+  max_method_loc = 361 (the worst one, budgeted; a count over a threshold stops pricing growth)
+########## worst 5 cyclomatic (of 25 over 15) ##########
+  _last_optimization: coordinator:_republish_handover_ages
+RESULT class_excess_loc=16821 count
+RESULT const_modules_over_50=4 count
+RESULT functions_cc_over_15=25 count
+RESULT functions_cc_over_25=6 count
