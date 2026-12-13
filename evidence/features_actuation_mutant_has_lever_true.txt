@@ -1,7 +1,0 @@
-  FAIL the guard registers wherever a meter exists, lever or not, over all 20 D12 rows  [wrong rows (surface, dhw, meter, registered, lever): [('none', 'absent', 'absent', False, True), ('none', 'absent', 'present', True, True)]]
-  FAIL an explicit dhw_enabled False with a tank volume is no lever; an empty topic is none
-  FAIL without a lever the same two events engage nothing and publish no suppression  [suppressing True, evidence ['2026-12-13T05:52:04+00:00: projected 6.50 kW over 3.68−0.50 kW; suppressing']]
-  FAIL over all 16 peak-tariff D12 rows the tracker observes the meter wherever the tariff is on, the listener feeds it wherever a meter and the guard exist, and no lever-less row engages  [wrong rows ((tariff, guard, meter, lever), (registered, event samples, tick samples, suppressing, peak_guard_active)): [(('off', 'on', 'present', 'absent'), (True, 0, 0, True, True)), (('on', 'on', 'present', 'absent'), (True, 3, 1, True, True))]]
-  FAIL the reviewer's row (tariff on, guard on, meter present, no lever) keeps all three weighted meter samples and publishes no suppression  [(True, 3, 1, True, True)]
-  FAIL a lever-less install with a meter registers and warns that the guard stays dormant  [log []]
-6 of 153 FEATURE CHECKS (ACTUATION SEAM) FAILED
