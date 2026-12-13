@@ -6734,9 +6734,9 @@
    ],
    "source": "audit",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "handoff/r11-seam-docs",
-    "commit": "eb3ee676dd",
+    "commit": "eb3ee676ddfb39d37e150777d3a81d7d08464617",
     "last_step": "P3 plan approved by the owner 2026-11-18 (plan/r11 at 819aa2e354); landed from its draft roster",
     "next_step": "fixer per the architect note (ADR-010)",
     "note": "overlap admitted (R11-SEAM-inputs-freshness, R11-SEAM-cycle-solve): planned at P3 (plan/r11 819aa2e354, owner-approved 2026-11-18); hot-file order in its PLAN.json | set-files files ['README.md', 'docs/configuration.md', 'docs/how-it-works.md', 'docs/setup.md', 'docs/CONTRIBUTING.md', 'docs/img/', 'docs/img/model/make_model_figures.py', 'docs/img/card/make_card_figures.mjs', 'docs/img/model/make_card_weekly_figure.mjs'] -> ['README.md', 'docs/configuration.md', 'docs/how-it-works.md', 'docs/setup.md', 'docs/CONTRIBUTING.md', 'docs/img/', 'docs/img/model/make_model_figures.py', 'docs/img/card/make_card_figures.mjs', 'docs/img/model/make_card_weekly_figure.mjs', 'docs/heat-curve.md']",
@@ -13718,7 +13718,7 @@
     "From r11-mutation-table-baseline, body item e2ce900f: `dev/programme/rosters/wave-r11-groups.json`, group R11-MUTATION-SURVIVOR-ROUTING's brief: survivor rows recorded under the unfixed table may be stale-bytecode false survivors. The eager direction (an eager baseline, then a same-width mutant written within that second) reads the mutant as the original; the entities check's bare-write control reads `eager (0, 0, 0)`. That mechanism is measured, but which recorded rows it produced is not. A row routed as a gap should be re-driven at a head carrying `source_swapped` first. Carry: R11-MUTATION-SURVIVOR-ROUTING (items e2ce900f) [dismissed: held with R11-MUTATION-INSTRUMENT-FIDELITY for round-end instrument triage (ruling 2026-11-17), not built mid-round; the text is verbatim in that group brief]"
    ],
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "fix/r11-mutation-survivor-routing",
     "commit": "a5dbe3d3a034ea81adbedcbfd967bed407465dd1",
     "last_step": null,
@@ -18297,9 +18297,9 @@
    ],
    "brief": "Untranslated text spliced into a translated template (#3798's class), at its last known site. supply_hold.py passes pump_mode.ModeCapability.label, a hard-coded English mode name defined in pump_mode.py, as {mode} into the repair-issue text of pump_mode_cooling and pump_mode_cooling_kept (the two issues.set_issue calls in supply_hold.py at origin/main e6591256e9). sv and de, and every other shipped language, therefore render an English word inside their own sentence. Give each mode its own catalogue text: a translation key per mode, or one issue key per mode, in every shipped language. Keep the English log lines as they are. Write the failing test first: a check that fails at e6591256e9 because a non-en catalogue's rendered pump_mode_cooling text contains the English label. Null control: the en text is byte-identical. Mutation proof for each new check. Reported by r11-d12-cause-language-policy (#4222) body item 707f90bc, routed here because R11-SEAM-REASON-TEXT-SPLICE (#4219) closed without this site.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r11-seam-mode-label-splice",
-    "commit": "83a73d6c5890df04441f62d1bbe9aee3031f4a40",
+    "commit": "ac7f830f4aab2ca4a7e998a5e2ae616fd4ca82b3",
     "last_step": null,
     "next_step": "cloud fixer (opus) at origin/main",
     "note": "cut 2026-12-11 by standing-dispatch: CARRY-ONLY-OPEN R11-SEAM-REASON-TEXT-SPLICE carry 2 (707f90bc) needs a live owner; #4219 merged e6591256 without it; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C): CARRY-ONLY-OPEN R11-SEAM-REASON-TEXT-SPLICE carry 2 (707f90bc): #4219 merged as e6591256 without the supply_hold mode-label site; needs a live owner",
@@ -18939,9 +18939,9 @@
    "architect_note": "Cut 2026-12-12 by standing-dispatch-20261212c on the orchestrator's routing of an owner item; critical path: a dimension's baseline needs the start record current.",
    "brief": "Round-11 evaluation revision 7 (evaluator contract, decision 0018): grade exactly the objects the round-11 scope check names as ungraded since the evaluation's review sha, repoint the stale objective builder terms to their live successor groups or mark them done with the merged PR, move the review sha forward, and show the scope check passes at the head with a null control (a removed verdict refuses again). An evaluation reviewer reviews before merge.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r11-eval-rev7",
-    "commit": null,
+    "commit": "884ac91c80b41cb9b7d40d73830bf97e43f94684",
     "last_step": null,
     "pr": 4264,
     "next_step": "evaluator (opus, cloud) fired 21:09Z from main",
