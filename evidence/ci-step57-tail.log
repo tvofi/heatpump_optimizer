@@ -1,0 +1,44 @@
+2026-12-12T22:27:48.6836521Z   ok   and --out refuses to answer on it (the precondition, not a report)
+2026-12-12T22:27:48.6837365Z agreement_py self-test: 7 checks, 0 failed
+2026-12-12T22:27:49.5585486Z   ok   fixer: the rendered pack checks clean (null control)
+2026-12-12T22:27:49.5586381Z   ok   fixer: the pack holds its contract byte-equal
+2026-12-12T22:27:49.5587098Z   ok   fix-review: the rendered pack checks clean (null control)
+2026-12-12T22:27:49.5588478Z   ok   fix-review: the pack holds its contract byte-equal
+2026-12-12T22:27:49.5589303Z   ok   designer: the rendered pack checks clean (null control)
+2026-12-12T22:27:49.5590067Z   ok   designer: the pack holds its contract byte-equal
+2026-12-12T22:27:49.5590760Z   ok   design-review: the rendered pack checks clean (null control)
+2026-12-12T22:27:49.5591529Z   ok   design-review: the pack holds its contract byte-equal
+2026-12-12T22:27:49.5592201Z   ok   root-cause: the rendered pack checks clean (null control)
+2026-12-12T22:27:49.5592892Z   ok   root-cause: the pack holds its contract byte-equal
+2026-12-12T22:27:49.5593575Z   ok   verifier: the rendered pack checks clean (null control)
+2026-12-12T22:27:49.5594315Z   ok   verifier: the pack holds its contract byte-equal
+2026-12-12T22:27:49.5594935Z   ok   judge: the rendered pack checks clean (null control)
+2026-12-12T22:27:49.5595536Z   ok   judge: the pack holds its contract byte-equal
+2026-12-12T22:27:49.5596158Z   ok   finder: the rendered pack checks clean (null control)
+2026-12-12T22:27:49.5596844Z   ok   finder: the pack holds its contract byte-equal
+2026-12-12T22:27:49.5597358Z   ok   `**` spans segments
+2026-12-12T22:27:49.5597969Z   ok   `**` spans one segment
+2026-12-12T22:27:49.5598457Z   ok   a foreign prefix does not match
+2026-12-12T22:27:49.5598910Z   ok   `*` does not cross a `/`
+2026-12-12T22:27:49.5599529Z   ok   an entry is named by its whole token, and only then
+2026-12-12T22:27:49.5600100Z   ok   `push.sh` is not named by `app_push.sh`
+2026-12-12T22:27:49.5600557Z   ok   the fixer's plan carries at least one rule, so the rule mutant has a target
+2026-12-12T22:27:49.5601026Z   ok   the fixer's plan carries at least one instrument entry
+2026-12-12T22:27:49.5601780Z   ok   mutant refused by its rule -- the contract dropped from the role's list: dev/governance/roles/fixer.md: every fixer pack holds it, and this one does not
+2026-12-12T22:27:49.5602897Z   ok   mutant refused by its rule -- a matched rule dropped (dev/governance/rules/brief-citations.md): dev/governance/rules/brief-citations.md: in the role's plan, absent from the pack
+2026-12-12T22:27:49.5603900Z   ok   mutant refused by its rule -- one contract line paraphrased: dev/governance/roles/fixer.md: not byte-equal to the file
+2026-12-12T22:27:49.5605005Z   ok   mutant refused by its rule -- an entry the contract does not name added: tools/audit/seat/INSTRUMENTS.md: the entries differ from those the contract names
+2026-12-12T22:27:49.5606008Z   ok   mutant refused by its rule -- an entry the contract names dropped: tools/audit/seat/INSTRUMENTS.md: the entries differ from those the contract names
+2026-12-12T22:27:49.5607037Z   ok   mutant refused by its rule -- a line no source holds, inside a frame: tools/audit/seat/INSTRUMENTS.md: a line the file does not hold: '- an instrument nobody wrote'
+2026-12-12T22:27:49.5608000Z   ok   mutant refused by its rule -- a file outside the role's plan framed: CLAUDE.md: framed, but not in the role's plan
+2026-12-12T22:27:49.5608911Z   ok   mutant refused by its rule -- INSTRUMENTS.md dropped from the role's list: tools/audit/seat/INSTRUMENTS.md: every fixer pack holds it, and this one does not
+2026-12-12T22:27:49.5609996Z   ok   mutant refused by its rule -- a line outside every frame: a line outside every frame: 'a sentence of paraphrase'
+2026-12-12T22:27:49.5610799Z   ok   mutant refused by its rule -- the contract framed twice (each copy byte-equal): dev/governance/roles/fixer.md: framed 2 times
+2026-12-12T22:27:49.5611344Z   ok   an unknown role is refused
+2026-12-12T22:27:49.5611534Z 
+2026-12-12T22:27:49.5611659Z 35 passed, 0 failed
+2026-12-12T22:27:50.3908101Z   UNRESTORED tools/audit/seat/churn_guard.py: no wave-script restore pathspec covers it
+2026-12-12T22:27:50.3909441Z   UNRESTORED tools/audit/seat/churn_guard_selftest.py: no wave-script restore pathspec covers it
+2026-12-12T22:27:50.3910502Z   UNRESTORED tools/audit/seat/review_carry.py: no wave-script restore pathspec covers it
+2026-12-12T22:27:50.3911995Z agreement_py restore: 28 closure file(s), 25 covered by the wave-script restore list, 3 missing
+2026-12-12T22:27:50.4033896Z ##[error]Process completed with exit code 1.
