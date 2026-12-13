@@ -1245,14 +1245,14 @@ def option_resubmit(step: str, current: dict) -> dict:
     The form schema is sectioned (``group`` → ``section()``); stored options
     are flat. Home Assistant validates the shown schema before the handler
     runs, so a flat resubmit is ``InvalidData`` on every grouped page.
-    Two pages save nothing and show no after-save choice, so each posts
-    ``{}``: ``setup_overview``, and ``factory_reset``, whose untouched submit
-    (unconfirmed) returns the advanced menu -- the after-save key alone is
-    ``InvalidData`` there (#3047). ``tests/config_flow_steps.py`` applies
-    every page's shown schema to this payload, so a third such page fails
-    there, not only here.
+    Four pages save nothing and show no after-save choice, so each posts
+    ``{}``. ``setup_overview`` returns the first menu. So do the find and
+    text pages (#4244). ``factory_reset`` is unconfirmed by it and returns the
+    advanced menu; the after-save key alone is ``InvalidData`` there (#3047).
+    ``tests/config_flow_steps.py`` applies every page's shown schema to this
+    payload, so a fifth such page fails there, not only here.
     """
-    if step in ("setup_overview", "factory_reset"):
+    if step in ("setup_overview", "factory_reset", "find_setting", "all_settings"):
         return {}
     cf = _prod_mod("config_flow")
     const = _prod_mod("const")

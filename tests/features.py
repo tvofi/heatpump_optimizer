@@ -15701,6 +15701,7 @@ _FR_STORES = {
     "manual_plan": "kept: the user's own override",
     "away": "kept: the user's own override",
     "boost": "kept: the user's own override",
+    "hybrid_source": "kept: the user's own switches",
     "dhw_legionella": "kept: the last disinfection, a safety fact",
     "notifier": "kept: which notices were sent",
     "pump_duty": "kept: what was last written to the pump, and the duty ledger's closed steps",
@@ -52098,12 +52099,10 @@ _RC2_ROWS += [
     (_rc2_button.DebugFinalizeButton, "async_press", (), ("mode", "auto"), None),
 ]
 # The base is not constructed. The four duty switches above are the rows.
-_RC2_EXEMPT = {
-    (_S.TimedDutySwitch, "async_turn_on"):
-        "rows: BoostDhwSwitch, BoostSpaceSwitch, BlockDhwSwitch, BlockSpaceSwitch",
-    (_S.TimedDutySwitch, "async_turn_off"):
-        "rows: BoostDhwSwitch, BoostSpaceSwitch, BlockDhwSwitch, BlockSpaceSwitch",
-}
+_RC2_EXEMPT = {(cls, a): why for cls, why in (
+    (_S.TimedDutySwitch, "rows: BoostDhwSwitch, BoostSpaceSwitch, BlockDhwSwitch, BlockSpaceSwitch"),
+    (_S.HybridSourceSwitch, "#4001: the toggle, restart and restore-race checks in tests/features_model.py"),
+) for a in ("async_turn_on", "async_turn_off")}
 # The coordinator's own setters, which the services call with a refresh: each
 # is reached through a row above or says where its state lives.
 _RC2_SETTERS = {
@@ -52111,6 +52110,7 @@ _RC2_SETTERS = {
         "holds what the press set",
     "async_set_mode": "rows: the switch and thermostat mode actions",
     "async_set_away": "rows: the away switch and the return time",
+    "async_set_hybrid_source": "#4001: the hybrid source checks in tests/features_model.py",
     "async_set_target_temperature": "row: the thermostat target, via entry options",
     "async_apply_manual_plan": "saves the plan before it asks for the refresh",
     "async_clear_manual_plan": "saves the clear before it asks for the refresh",
@@ -66783,7 +66783,7 @@ R.check(
 # ---- B4 (D16-s3-03): unload under a held disinfection ----
 async def _r11ar_hold_scn(hold):
     hass, entry, c, _written = await _r11ar_plant(disinfect=hold)
-    before = hass.states.get("number.dhw_set").state
+    before, entry.disabled_by = hass.states.get("number.dhw_set").state, "user"  # final: no grace (ruling B, #3529)
     await _r11ar_integ.async_unload_entry(hass, entry)
     _r11ar_settle(hass)
     return before, hass.states.get("number.dhw_set").state, c
@@ -66792,7 +66792,7 @@ async def _r11ar_hold_scn(hold):
 _r11ar_held = _r11ar_try(_r11ar_aio.run, _r11ar_hold_scn(True))
 _r11ar_free = _r11ar_try(_r11ar_aio.run, _r11ar_hold_scn(False))
 R.check(
-    "D16-s3-03: unloaded while the integration holds the pump's disinfection (the arbiter raised the tank "
+    "D16-s3-03: disabled (a final unload) while the integration holds the pump's disinfection (the arbiter raised the tank "
     "to the cycle target 60), the tank set-point reads the configured 50 afterwards",
     _r11ar_ok(_r11ar_held, lambda r: r[0] == "60" and r[1] == "50"),
     f"{_r11ar_held[:2] if not isinstance(_r11ar_held, BaseException) else _r11ar_held!r}",
@@ -86236,7 +86236,7 @@ R.check(
 # move the count off zero or the comparison is not reading anything.
 def _rp_ledger_key(now, src_floor):
     held = _rp_pa.ArbiterState()
-    inp = _RP_NS(config={}, plan=None, state=_RP_NS(dhw_temperature=None), measured_power_kw=None)
+    inp = _RP_NS(config={}, hass=None, plan=None, state=_RP_NS(dhw_temperature=None), measured_power_kw=None)
     _rp_pa._observe(held, inp, None, now)
     key = held.step["start"] if held.step else None
     ref = src_floor(now)
@@ -86298,7 +86298,7 @@ try:
         _rp_held = _rp_pa.ArbiterState()
         _rp_pa._observe(
             _rp_held,
-            _RP_NS(config={}, plan=None, state=_RP_NS(dhw_temperature=None), measured_power_kw=None),
+            _RP_NS(config={}, hass=None, plan=None, state=_RP_NS(dhw_temperature=None), measured_power_kw=None),
             None, _rp_now,
         )
         _rp_widths.append((
@@ -86354,7 +86354,7 @@ def _rp_refreeze(second_plan):
         (t0 + timedelta(minutes=13), second_plan or first, "space", 0.6),
         (t0 + timedelta(minutes=15), second_plan or first, "idle", 0.0),
     ):
-        _rp_pa._observe(held, _RP_NS(config={}, plan=plan, state=_RP_NS(dhw_temperature=None), draw=None,
+        _rp_pa._observe(held, _RP_NS(config={}, hass=None, plan=plan, state=_RP_NS(dhw_temperature=None), draw=None,
                                      thermal=_RP_NS(params=_rp_refreeze_params),
                                      measured_power_kw=kw), duty, when)
     return held.log[-1]
@@ -91990,8 +91990,8 @@ def _fz_handback(fault, how):
     c.hass.services.calls.clear()
     _sa_dt.freeze(_PA_T0 + timedelta(minutes=2))
     try:
-        if how == "unload":
-            _pa_unload(c)
+        if how in ("disable", "reload"):
+            _pa_unload(c, final=how == "disable")
             return _fz_row_writes(c), _fz.held(c.entry)
         _pa_enter_off(c)
         at_change = _fz_row_writes(c)
@@ -92001,9 +92001,9 @@ def _fz_handback(fault, how):
         _sa_dt.freeze(None)
 
 
-_fz_unl, _fz_unl_null = _fz_handback(True, "unload"), _fz_handback(False, "unload")
-R.check("unload under the hold writes no baseline row, and drops the latch", _fz_unl == ([], False), f"{_fz_unl}")
-R.check("null control: unload with no fault writes the baseline row", bool(_fz_unl_null[0]), f"{_fz_unl_null}")
+_fz_unl, _fz_unl_null, _fz_unl_rl = _fz_handback(True, "disable"), _fz_handback(False, "disable"), _fz_handback(False, "reload")
+R.check("a disable's unload under the hold writes no baseline row, and drops the latch", _fz_unl == ([], False), f"{_fz_unl}")
+R.check("null control: a disable's unload with no fault writes the baseline row; a reload's defers it (ruling B, #3529)", bool(_fz_unl_null[0]) and _fz_unl_rl[0] == [], f"{_fz_unl_null} / {_fz_unl_rl}")
 
 
 def _fz_reunload(consult):
