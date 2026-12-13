@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slab_seed.py:kept CMP_BOUND 876625c7",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if not (math.isfinite(tau_h) and tau_h > 0.0 and 0.0 <= age_h <= KEPT_MAX_AGE_TAU * tau_h):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not (math.isfinite(tau_h) and tau_h >= 0.0 and 0.0 <= age_h <= KEPT_MAX_AGE_TAU * tau_h):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Each of the 3 sites under this anchor was killed."
+}
