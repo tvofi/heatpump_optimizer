@@ -1,2 +1,3 @@
 1797147199 INIT r11-ciproxy-4175-a7a566c4
 1797147484 HB alive
+1797147798 CKPT merged worktree at HEAD; structure, policy_lint, brief_lint, closure no-copies, owed-reds done; gate run and 82 self-test steps running snapshot 8c6ab853f08e
