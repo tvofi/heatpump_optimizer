@@ -8,12 +8,12 @@ them with the session's other held switches, so this module reaches no
 Home Assistant import. The entities are read through the caller's
 ``InputReader``.
 
-The keys (``const.py``): the mode; the entity saying the source is enabled for
-the season; whether it owns hot water; its cost per kWh of heat, a number and
-an entity that wins while fresh; its most kW (0: uncapped); the temperature it
-holds its section at (0: it tops the flow up to the curve); and the emitters'
-design flow-to-return spread (design 4f7c96badd D2, D6), all on the options
-flow's plumbing page.
+The keys live in ``const.py``, all on the options flow's plumbing page. The mode,
+the entity saying the source is enabled for the season, and whether it owns hot
+water. Its cost per kWh of heat: a number, and an entity that wins while fresh.
+Its most kW (0: uncapped), the temperature it holds its section at (0: it tops
+the flow up to the curve), and the emitters' design flow-to-return spread
+(design 4f7c96badd D2, D6).
 """
 from __future__ import annotations
 

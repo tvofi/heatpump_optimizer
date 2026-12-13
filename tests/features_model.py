@@ -3326,9 +3326,11 @@ R.check(
     "space row, a tank under the return (negative store share) the store-charge row, a tank above the "
     "curve neither; a source holding its section above the tank delivers; with no replay while "
     "available (no interval, or a refused layout the kernel cannot model) the space row fails closed; "
-    "disabled replays nothing and raises nothing; manual freezes without a replay",
-    _hb_iv == _HB_IV_WANT,
-    f"got={_hb_iv}",
+    "disabled replays nothing and raises nothing; manual freezes without a replay; a third of a kWh "
+    "delivered and a fifth charged each raise their row",
+    _hb_iv == _HB_IV_WANT
+    and _hy_ff(_HY_CFG, interval=(0.3, 0.2)) == {"hybrid_source": True, "hybrid_store_charge": True, "hybrid_owns_dhw": False},
+    f"got={_hb_iv} small={_hy_ff(_HY_CFG, interval=(0.3, 0.2))}",
 )
 
 
