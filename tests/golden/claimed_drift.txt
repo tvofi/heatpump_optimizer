@@ -62,9 +62,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.4.4
+# claims-for: 10.4.5
 #
-# v10.4.4: slab estimate kept across restart, localized pump-mode repairs. The stamp empties the list; the
+# v10.4.5: find a setting, restart hand-back grace, DHW running signal, two-zone, clamped and peak-guard fixes. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 #
