@@ -1,0 +1,40 @@
+  ok   while the pump's mode reads cooling, no published row carries a heat price; heating mode does (#4167)
+  ok   a step priced from the learned prior carries a heat price, marked by its row's price_known (#4167)
+  ok   a step PV surplus covers carries the import price over its COP, not the export price (#4167)
+  ok   a negative price gives a negative heat price (#4167)
+  ok   a row's heat price divides the plan's unrounded price, not the row's rounded one (#4201 price_rounded_view)
+
+-- D12: the published COPs over every supported install crossed with each optional COP input (#4201)
+  ok   census precondition: every supported-install axis, control level and invariant either moves a ThermalParameters field and is crossed below, or moves none and so reaches no COP (#4201)
+  D12 heat-price matrix: 5 install axes -> 32 installs x 5 COP sources x 2 derates x 3 humidities = 960 cells
+  ok   in every cell each published space COP is the first COP the simulator prices that step at (#4201)
+  ok   D12 row: humidity (ambient or forecast, against absent) moves the space COP iff a learned derate is read (not under a map declaring defrost) (#4201)
+  ok   D12 row: a learned derate moves the space COP iff humidity is present and the law reads it (#4201)
+  ok   D12 row: each COP source moves the space COP from the nameplate law; the curve lift only off a valve, whose tank is the flow (#4201)
+  ok   D12 row: a throttling valve moves the space COP (#4201)
+  ok   D12 row: humidity moves the hot-water COP iff a learned derate is read (#4201)
+  ok   D12 row: a map or scale moves the hot-water COP; the curve lift does not, the tank is its flow (#4201)
+  ok   D12 row: null control: a buffer tank, wood, two zones or a hot-water tank never moves the space COP (#4201)
+  ok   D12 row: the planned tank temperature moves the space COP iff a throttling valve makes it the flow (#4201)
+  ok   D12 row: a hot-water tank publishes a hot-water COP on every install with one, none without (#4201)
+
+-- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+  ok   on each bound of the first guard caps returns None before building the step grid
+
+-- The all-off arm prices its hot water at its own walk (R11-NIGHTLY-COLD-RANK P2, #4183)
+  ok   T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps
+  ok   every space solve starts inside the guess band [0.5 p_min, 0.8 p_max], which the fixture's shape leaves
+  ok   T1 under the hot-water gate: the converged all-off arm, under its own hot-water requirement beside a descended arm within it, is withdrawn and the descended arm ships
+  ok   T1 with no buffer volume: the coil's forced all-off arm ships its self-priced build within both P1 caps
+  ok   T2: with priced stops the all-off arm on a coil runs no priced-switch candidate and ships its loop build
+  ok   T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships
+  ok   T5: on a clamped install the all-off arm's build is priced at the realised pair its walk reads
+  ok   T6: a coil with no wood reading (no bottom probe) runs no self-pricing loop and keeps the priced-switch candidate
+  ok   T6: a coil with no wood reading (bottom probe) runs no self-pricing loop and keeps the priced-switch candidate
+  ok   T7: with space blocked by the pump's mode the coil's all-off arm converges and, forced, ships in P1's caps
+  ok   the all-off arm scopes every space solve at the initial guess, a re-plan's warm start included
+  ok   the all-off arm's coil-present predicate is stable over the plans one solve walks
+  ok   the self-pricing loop withdraws a walk that does not repeat and ships its own converged build
+  ok   the hot-water gate withdraws only an all-off arm over 0.05 K beside a descended arm at or under it, and the shortfall reads the planned steps alone
+
+ALL 311 FEATURE CHECKS (PLAN SEAM) PASSED

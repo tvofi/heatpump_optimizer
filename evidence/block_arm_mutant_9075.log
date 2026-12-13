@@ -1,4 +1,0 @@
-  FAIL clamped floor: the envelope cap is floored at a clamped pump's p_min (3.0), at 0.6 of nameplate (2.1) with no floor handed in, and a floor over nameplate caps nothing  [floor=2.1 none=2.1 high=[2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1
-  FAIL clamped floor: under the envelope floored at p_min the clamped pump keeps heating, under the cap, none in (0, p_min)  [over=0 sub=0 space=0.000]
-  FAIL clamped floor: the scheduled solve hands the optimizer the envelope floored at p_min on an on/off compressor, and at 0.6 of nameplate on a modulating one (null)  [on_off=2.1 modulating=2.1]
-3 of 36 CLAMPED SPANS FAILED
