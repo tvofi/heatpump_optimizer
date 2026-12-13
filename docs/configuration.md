@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 25 options pages behind two menus
+- [Changing settings later](#changing-settings-later) — the 27 options pages behind two menus
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -304,9 +304,10 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **25 pages**: eight on the first menu, and seventeen more behind
-**Advanced settings**. One of the eight — *Your system, as configured* — is
-read-only, and the last advanced page, *Reset to factory defaults*, is an
+There are **27 pages**: ten on the first menu, and seventeen more behind
+**Advanced settings**. Three of the ten save nothing — *Your system, as
+configured* and *All settings as text* are read-only, and *Find a setting*
+only opens another page — and the last advanced page, *Reset to factory defaults*, is an
 action behind a confirmation rather than settings. Each page saves on its own, so changing one setting never touches
 another page's values. Every page also ends with one shared navigation
 control, described once here rather than twenty-three times below:
@@ -318,6 +319,8 @@ control, described once here rather than twenty-three times below:
 | First menu | What lives there |
 |---|---|
 | Your system, as configured | A read-only picture of your setup, drawn from the same description the card's setup tab uses |
+| Find a setting | Opens the page a setting lives on, picked from a list or matched from a word of its name or description |
+| All settings as text | Every current setting, one line each, to read or copy |
 | Comfort and temperatures | The temperature band, the heating day, weekend and holiday profiles, and the mold guard |
 | Hot water | Time frames, the temperatures the tank is held to, and anti-legionella |
 | Savings vs comfort | The weights, the interval, what a compressor start costs, and caution with guessed prices |
@@ -351,6 +354,33 @@ control, described once here rather than twenty-three times below:
 No fields. It renders what the optimizer believes your system is: the zones,
 the tanks, the valve, and every sensor slot with what is assigned to it. Empty
 slots are shown as empty on purpose — the point is to reveal what is missing.
+
+### Find a setting
+
+One field. Pick a setting from its list — each entry names the setting, its
+page and its section — or type a word: the list narrows as you type, and a
+typed word is also matched against each setting's description and its
+internal key. A pick or a word lists the pages holding a match, each with the
+matching settings named; choosing one opens that page, the same page its menu
+opens. A word no setting holds says so. Leaving the field empty returns to the menu. It lists a
+setting exactly when its page shows it for this installation, in the server's
+language. It cannot scroll to the field on the page it opens or open a
+collapsed section: the list entry names the section to open. Nothing here is
+saved.
+
+### All settings as text
+
+No fields. Every setting the pages show for this installation, one line each
+as `label [key]: value`, grouped under a heading per page and per section, in
+the server's language. A slot with nothing assigned reads empty; a value the
+page pre-fills but nobody saved prints that default. Select the block to copy
+it, for instance into a support request. The price token, the entry name, the
+location — stored or the Home Assistant home the solar field defaults to — and
+person and calendar entities are hidden, by the same redaction as
+**Download diagnostics**, which is also the way to copy everything where
+selecting text is awkward. The `[key]` is the option's internal name, the one
+diagnostics uses. Nothing here is saved, and settings cannot be written back
+from text: each page validates and saves its own fields.
 
 ### Comfort and temperatures
 
