@@ -96,16 +96,16 @@ def run_levels(
     ``off_steps`` widened by every step whose cap ``caps`` (kW per step) leaves
     a block no room.
 
-    The block runs at 0.8 of nameplate, on a clamped install at least its floor
-    ``p_min``, and is planned down to 0.6 of the floor (at least 0.15 kW). A
-    step capped under the floor (clamped) or under that level is off for hot
-    water, its energy bought elsewhere; the rest bound the run by their minimum
-    (never over the line), and the 0.1 kW planning floor still wins below it.
+    The block runs at 0.8 of nameplate and is planned down to 0.6 of the floor
+    (at least 0.15 kW); the commit stage lifts a clamped install's charges onto
+    its floor (:func:`commit_charges`). A step capped under the floor (clamped)
+    or under that lowest level is off for hot water, its energy bought
+    elsewhere; the rest bound the run by their minimum (never over the line),
+    and the 0.1 kW planning floor still wins below it.
     """
     lowest = max(0.15, p_min * 0.6)
-    floor = min(p_min, p_max) if clamped else lowest
-    run = max(0.1, p_max * 0.8, floor if clamped else 0.0)
-    off = runs.off_under_floor(off_steps, caps, min(run, floor))
+    off = runs.off_under_floor(off_steps, caps, min(p_min, p_max) if clamped else lowest)
+    run = max(0.1, p_max * 0.8)
     usable = np.asarray([] if caps is None else caps, dtype=float)
     if off is not None:
         fitted = np.asarray(off, dtype=bool)[: usable.size]

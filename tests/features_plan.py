@@ -4147,9 +4147,8 @@ R.check(
 # off; a modulating pump's envelope keeps its CAPACITY_FLOOR_FRACTION floor
 # (null). (b) The hot-water block reads the cap per step: a step capped under
 # its lowest running level is off for hot water, the rest bound it, so one
-# step at 0.0 no longer re-rates every block. (c) On a clamped install the
-# block runs at p_min or above: 0.8 of 3.5 kW is 2.8 kW, under the floor.
-from heatpump_optimizer import dhw_charges as _cf_dch, dhw_planner as _cf_dp  # noqa: E402
+# step at 0.0 no longer re-rates every block.
+from heatpump_optimizer import dhw_charges as _cf_dch  # noqa: E402
 from heatpump_optimizer.plan_step import plan_step_start as _cf_pss  # noqa: E402
 
 _cf_env_floor = Coord._capacity_caps(_cc_env_host, _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model, _CC_PMIN)
@@ -4204,15 +4203,15 @@ _cf_lv = _cf_dch.run_levels
 _cf_rows = (
     ("modulating, no cap: 0.8 and 0.6 of the floor, the mask untouched (null)",
      _cf_lv(3.5, 3.0, False, None, None), (2.8, 1.8, None)),
-    ("clamped, no cap: the block at the floor, planned down to 0.6 of it", _cf_lv(3.5, 3.0, True, None, None), (3.0, 1.8, None)),
-    ("clamped, a floor under 0.8: run 0.8", _cf_lv(3.5, 1.2, True, None, None), (2.8, 0.72, None)),
-    ("a floor over nameplate is read at nameplate", _cf_lv(3.5, 4.0, True, None, None), (3.5, 2.4, None)),
+    ("clamped, no cap: the same levels (the commit stage lifts them)", _cf_lv(3.5, 3.0, True, None, None), (2.8, 1.8, None)),
     ("modulating, caps: a step under the lowest level is off, the rest bound the run",
      _cf_lv(3.5, 3.0, False, [3.5, 0.0, 2.0, 1.0], None), (2.0, 1.8, [False, True, False, True])),
-    ("clamped, caps: a step under the floor is off, the floor still the run",
-     _cf_lv(3.5, 3.0, True, [3.5, 2.1, 3.2], None), (3.2, 1.8, [False, True, False])),
+    ("clamped, caps: a step under the floor (2.9 is over the lowest level) is off, the rest bound the run",
+     _cf_lv(3.5, 3.0, True, [3.5, 2.9, 2.5, 3.2], None), (2.8, 1.8, [False, True, True, False])),
+    ("clamped, a cap between 0.8 of nameplate and over the floor bounds nothing",
+     _cf_lv(3.5, 3.0, True, [3.5, 3.0], None), (2.8, 1.8, None)),
     ("every step capped off: the mask is all off, the run unbounded by them",
-     _cf_lv(3.5, 3.0, True, [0.0, 0.0], None), (3.0, 1.8, [True, True])),
+     _cf_lv(3.5, 3.0, True, [0.0, 0.0], None), (2.8, 1.8, [True, True])),
     ("a quiet window's off step keeps its place, its cap not read",
      _cf_lv(3.5, 1.2, False, [3.5, 0.9], np.array([False, True])), (2.8, 0.72, [False, True])),
     ("a cap at the planning floor: run 0.1", _cf_lv(3.5, 0.0, False, [0.15, 3.5], None), (0.15, 0.15, None)),
@@ -4232,27 +4231,12 @@ R.check(
 
 
 def _cf_dhw(clamp, pmin, zero_step):
-    """The golden solve, uncapped or with one step capped at 0.0; the planner's own plans recorded."""
-    seen = []
-    real = _cf_dp.DhwPlanner._build_dhw_requirements
-
-    def spy(self, *a, **k):
-        out = real(self, *a, **k)
-        seen.append(np.array(out[0].schedule, dtype=float))
-        return out
-
-    caps = None if zero_step is None else np.where(np.arange(96) == zero_step, 0.0, _CC_PMAX)
-    _cf_dp.DhwPlanner._build_dhw_requirements = spy
-    try:
-        row = _cc_solve(caps, clamp=clamp, pmin=pmin)
-    finally:
-        _cf_dp.DhwPlanner._build_dhw_requirements = real
-    return row, seen
+    """The golden solve, uncapped or with one step capped at 0.0."""
+    return _cc_solve(None if zero_step is None else np.where(np.arange(96) == zero_step, 0.0, _CC_PMAX), clamp=clamp, pmin=pmin)
 
 
 for _cf_clamp, _cf_pmin in ((True, _CC_PMIN), (False, _CC_PMIN), (False, 1.2)):
-    _cf_free, _ = _cf_dhw(_cf_clamp, _cf_pmin, None)
-    _cf_one, _ = _cf_dhw(_cf_clamp, _cf_pmin, 50)
+    _cf_free, _cf_one = _cf_dhw(_cf_clamp, _cf_pmin, None), _cf_dhw(_cf_clamp, _cf_pmin, 50)
     _cf_e0, _cf_e1 = float(_cf_free.dhw.sum()) * 0.25, float(_cf_one.dhw.sum()) * 0.25
     R.check(
         f"clamped floor: one step capped at 0.0 (clamped={_cf_clamp}, p_min {_cf_pmin}) leaves the hot-water "
@@ -4260,14 +4244,6 @@ for _cf_clamp, _cf_pmin in ((True, _CC_PMIN), (False, _CC_PMIN), (False, 1.2)):
         abs(_cf_e1 - _cf_e0) <= _CC_PMAX * 0.25 + 1e-6 and float(_cf_one.dhw[50]) == 0.0 and _cf_one.over == 0,
         f"uncapped {_cf_e0:.2f} kWh, one step at 0.0 {_cf_e1:.2f} kWh, dhw@50={float(_cf_one.dhw[50]):.3f}",
     )
-_cf_clamped, _cf_plans = _cf_dhw(True, _CC_PMIN, None)
-_cf_top = [float(p.max()) for p in _cf_plans if float(p.max()) > 1e-6]
-R.check(
-    "clamped floor: on a clamped install the planner's hot-water blocks run at p_min (0.8 of nameplate, "
-    "2.8 kW, is under it), and the solve ships hot water",
-    bool(_cf_top) and min(_cf_top) >= _CC_PMIN - 1e-6 and float(_cf_clamped.dhw.sum()) > 0.0,
-    f"top level per plan={_cf_top} dhw={float(_cf_clamped.dhw.sum()) * 0.25:.2f} kWh",
-)
 
 
 
