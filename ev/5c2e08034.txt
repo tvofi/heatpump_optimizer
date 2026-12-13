@@ -1,0 +1,32 @@
+commit 5c2e08034bc553ec5820b8b338f79e75878bbe47
+Author:     hpo-fixer <70032254+tvofi@users.noreply.github.com>
+AuthorDate: Sun Dec 13 07:25:26 2026 +0000
+Commit:     hpo-fixer <70032254+tvofi@users.noreply.github.com>
+CommitDate: Sun Dec 13 07:25:26 2026 +0000
+
+    structure: record class_excess_loc 16792 -> 16789 at the merge with origin/main 2c6ade6f
+    
+    Each side's coordinator-class savings combine at the merge (branch 16803,
+    main 16814; the ledger driver took 16792), so the merged tree measures 16789.
+    recorded_at moves with the re-record.
+
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index a8f3c0c28c..5adfe2d557 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16792,
++ "class_excess_loc": 16789,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -18,7 +18,7 @@
+  "methods_over_200": 6,
+  "module_excess_loc": 21528,
+  "name_kept_members": 38,
+- "recorded_at": "9352f485a7d5c7ee8696ae7fe5b5a55fdaf3ffa1",
++ "recorded_at": "2c6ade6f92050c113e04bef97750dab70f43a447",
+  "seam_cut_total": 415,
+  "unloaded_package_imports": 0
+ }
