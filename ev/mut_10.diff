@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/silent_mode.py b/custom_components/heatpump_optimizer/silent_mode.py
+index 3b6fffd9b2..c6838ad619 100644
+--- a/custom_components/heatpump_optimizer/silent_mode.py
++++ b/custom_components/heatpump_optimizer/silent_mode.py
+@@ -102,7 +102,7 @@ def no_level_left(config: Mapping[str, Any]) -> bool:
+     fraction = cfg.silent_mode_power_fraction
+     return (bool(cfg.silent_mode_windows) and fraction is not None and fraction < 1.0
+             and declared_modulation(config) is False  # float noise is no refusal:
+-            and ceiling_kw(fraction, cfg.heat_pump_max_power) < cfg.heat_pump_min_power - 1e-9)
++            and ceiling_kw(fraction, cfg.heat_pump_max_power) <= cfg.heat_pump_min_power - 1e-9)
+ 
+ 
+ def compose(

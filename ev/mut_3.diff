@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 794317e14e..4b232c40fc 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -9075,7 +9075,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         p_max = float(ctx._thermal_params.max_electrical_power)
+         if p_max <= 0.1:
+             return None
+-        floor = max(CAPACITY_FLOOR_FRACTION * p_max, run_floor_kw or 0.0)  # np.clip reads a floor over p_max as p_max
++        floor = (CAPACITY_FLOOR_FRACTION * p_max)  # np.clip reads a floor over p_max as p_max
+         caps = np.full(len(outdoor_temps), p_max, dtype=float)
+         model = model or self._thermal_model
+         for i, outdoor in enumerate(outdoor_temps):

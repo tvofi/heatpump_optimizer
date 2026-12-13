@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/silent_mode.py b/custom_components/heatpump_optimizer/silent_mode.py
+index 3b6fffd9b2..9c86a47573 100644
+--- a/custom_components/heatpump_optimizer/silent_mode.py
++++ b/custom_components/heatpump_optimizer/silent_mode.py
+@@ -100,7 +100,7 @@ def no_level_left(config: Mapping[str, Any]) -> bool:
+     undeclared compressor is the install probe's to judge at run time."""
+     cfg = EntryConfig.from_mapping(config)
+     fraction = cfg.silent_mode_power_fraction
+-    return (bool(cfg.silent_mode_windows) and fraction is not None and fraction < 1.0
++    return (bool(cfg.silent_mode_windows) and fraction is not None and fraction <= 1.0
+             and declared_modulation(config) is False  # float noise is no refusal:
+             and ceiling_kw(fraction, cfg.heat_pump_max_power) < cfg.heat_pump_min_power - 1e-9)
+ 

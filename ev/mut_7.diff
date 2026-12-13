@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/dhw_charges.py b/custom_components/heatpump_optimizer/dhw_charges.py
+index 411a523ef2..bf67820624 100644
+--- a/custom_components/heatpump_optimizer/dhw_charges.py
++++ b/custom_components/heatpump_optimizer/dhw_charges.py
+@@ -110,7 +110,7 @@ def run_levels(
+     if off is not None:
+         fitted = np.asarray(off, dtype=bool)[: usable.size]
+         usable = usable[~np.pad(fitted, (0, usable.size - fitted.size))]
+-    if usable.size:
++    if False:
+         run = max(0.1, min(run, float(np.min(usable))))
+     return run, min(run, lowest), off
+ 

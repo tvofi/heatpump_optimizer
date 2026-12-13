@@ -1,0 +1,3 @@
+2026-12-13T19:59:09.5855407Z   481 unpinned site(s) of 9447 candidate sites, 483 at the ratchet base 448d4ad113fb51cbe2f724f69d3194282d7a5e78; the ledger agrees with the deterministic inventory
+2026-12-13T19:59:09.6190969Z MUTATION TABLE -- scope changed: 6 production file(s) whose code this diff adds or modifies
+2026-12-13T21:01:04.8494186Z MUTATION TABLE PASSED (partial: 9 evaluated, 0 timed out, 1 not started for the budget, 0 exclusive tails cut)
