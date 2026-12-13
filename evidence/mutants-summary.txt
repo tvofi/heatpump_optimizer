@@ -1,0 +1,6 @@
+revert_old_regex rc=0 0 FAIL lines
+sub_count1 rc=1 3 FAIL lines
+always_false rc=1 5 FAIL lines
+drop_placeholder_arm rc=1 2 FAIL lines
+slot_star rc=1 2 FAIL lines
+drop_no_word_arm rc=1 4 FAIL lines

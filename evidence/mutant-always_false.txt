@@ -1,0 +1,5 @@
+  FAIL null control: the bare-template rule refuses a restored {violations} template  [[]]
+  FAIL the bare-template predicate needs a {name} placeholder and no word character outside every one: blank, punctuation-only, empty-brace, prose-beside and nested-name texts are not bare  [{'{a}': False, ' {{a}}: {b_1}.': False, '': False, ' — :': False, '{}': False, '{a} b': False, '{a{b}}': False, 'x{a}': False}]
+  FAIL the bare-template rule answers 5000 nested placeholders, and the same ending in a word character, within 0.2 s each, flagging only the first (CodeQL #74)  [{'bare': (False, 0.002), 'x': (False, 0.002)}]
+  FAIL null control: the bare-template rule refuses a bare comfort_band_contradiction in each translation the package ships, every one but en  [{'da.json': False, 'de.json': False, 'fi.json': False, 'nb.json': False, 'sv.json': False}]
+4 of 658 FEATURE CHECKS (surface) FAILED

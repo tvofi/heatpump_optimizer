@@ -1,0 +1,305 @@
+﻿2026-12-12T20:50:48.1057341Z Current runner version: '2.338.2'
+2026-12-12T20:50:48.1107848Z ##[group]Runner Image Provisioner
+2026-12-12T20:50:48.1108730Z Hosted Compute Agent
+2026-12-12T20:50:48.1109458Z Version: 20261111.635
+2026-12-12T20:50:48.1110137Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-12T20:50:48.1110949Z Build Date: 2026-11-11T01:49:01Z
+2026-12-12T20:50:48.1111645Z Worker ID: {a6ba58c8-0b42-4bdd-940a-51ea59659f35}
+2026-12-12T20:50:48.1112348Z Region: eastus
+2026-12-12T20:50:48.1112954Z Cloud: Azure
+2026-12-12T20:50:48.1113520Z ##[endgroup]
+2026-12-12T20:50:48.1115095Z ##[group]Operating System
+2026-12-12T20:50:48.1115751Z Ubuntu
+2026-12-12T20:50:48.1116401Z 26.04.1
+2026-12-12T20:50:48.1117236Z LTS
+2026-12-12T20:50:48.1117828Z ##[endgroup]
+2026-12-12T20:50:48.1118438Z ##[group]Runner Image
+2026-12-12T20:50:48.1119056Z Image: ubuntu-26.04
+2026-12-12T20:50:48.1119661Z Version: 20261129.15.1
+2026-12-12T20:50:48.1120948Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-12T20:50:48.1122688Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-12T20:50:48.1123666Z ##[endgroup]
+2026-12-12T20:50:48.1124983Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T20:50:48.1127377Z Contents: read
+2026-12-12T20:50:48.1128115Z Metadata: read
+2026-12-12T20:50:48.1128690Z SecurityEvents: write
+2026-12-12T20:50:48.1129320Z ##[endgroup]
+2026-12-12T20:50:48.1131454Z Secret source: Actions
+2026-12-12T20:50:48.1132519Z Cache mode: write
+2026-12-12T20:50:48.1133574Z Prepare workflow directory
+2026-12-12T20:50:48.1462731Z Prepare all required actions
+2026-12-12T20:50:48.1531444Z Getting action download info
+2026-12-12T20:50:48.3848574Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-12T20:50:48.4754272Z Download action repository 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934' (SHA:915412ff23e8b7659517e607487dbeae018f2934)
+2026-12-12T20:50:48.8248220Z Uses: tvofi/heatpump_optimizer/.github/workflows/codeql.yml@refs/pull/4259/merge (092554fcf61c68d43db251fe1037a5847986b9f2)
+2026-12-12T20:50:48.8252932Z ##[group] Inputs
+2026-12-12T20:50:48.8253646Z   legs: {"actions":"skip","javascript-typescript":"skip","python":"skip"}
+2026-12-12T20:50:48.8254390Z   range_base: 
+2026-12-12T20:50:48.8254841Z ##[endgroup]
+2026-12-12T20:50:48.8255328Z Complete job name: codeql / Analyze (python)
+2026-12-12T20:50:48.9152186Z ##[group]Run echo "codeql scope for python: ${WORD:-analyze (no decision)}"
+2026-12-12T20:50:48.9153398Z [36;1mecho "codeql scope for python: ${WORD:-analyze (no decision)}"[0m
+2026-12-12T20:50:48.9188897Z shell: /usr/bin/bash -e {0}
+2026-12-12T20:50:48.9189839Z env:
+2026-12-12T20:50:48.9190380Z   WORD: skip
+2026-12-12T20:50:48.9191021Z ##[endgroup]
+2026-12-12T20:50:48.9323296Z codeql scope for python: skip
+2026-12-12T20:50:48.9616236Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-12T20:50:48.9617522Z with:
+2026-12-12T20:50:48.9618027Z   persist-credentials: false
+2026-12-12T20:50:48.9618629Z   repository: tvofi/heatpump_optimizer
+2026-12-12T20:50:48.9622788Z   token: ***
+2026-12-12T20:50:48.9623236Z   ssh-strict: true
+2026-12-12T20:50:48.9623682Z   ssh-user: git
+2026-12-12T20:50:48.9624099Z   clean: true
+2026-12-12T20:50:48.9624544Z   sparse-checkout-cone-mode: true
+2026-12-12T20:50:48.9625070Z   fetch-depth: 1
+2026-12-12T20:50:48.9625501Z   fetch-tags: false
+2026-12-12T20:50:48.9625954Z   show-progress: true
+2026-12-12T20:50:48.9626411Z   lfs: false
+2026-12-12T20:50:48.9627089Z   submodules: false
+2026-12-12T20:50:48.9627582Z   set-safe-directory: true
+2026-12-12T20:50:48.9628115Z   allow-unsafe-pr-checkout: false
+2026-12-12T20:50:48.9628643Z ##[endgroup]
+2026-12-12T20:50:49.2601619Z Syncing repository: tvofi/heatpump_optimizer
+2026-12-12T20:50:49.2603631Z ##[group]Getting Git version info
+2026-12-12T20:50:49.2604564Z Working directory is '/home/runner/work/heatpump_optimizer/heatpump_optimizer'
+2026-12-12T20:50:49.2606104Z [command]/usr/bin/git version
+2026-12-12T20:50:49.2616215Z git version 2.56.1
+2026-12-12T20:50:49.2637661Z ##[endgroup]
+2026-12-12T20:50:49.2647885Z Temporarily overriding HOME='/home/runner/work/_temp/df9d4287-82c3-4532-ad8e-9eacb31ac323' before making global git config changes
+2026-12-12T20:50:49.2650275Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T20:50:49.2652626Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-12T20:50:49.2716314Z Deleting the contents of '/home/runner/work/heatpump_optimizer/heatpump_optimizer'
+2026-12-12T20:50:49.2719398Z ##[group]Determining repository object format
+2026-12-12T20:50:49.2720989Z ##[endgroup]
+2026-12-12T20:50:49.2721767Z ##[group]Initializing the repository
+2026-12-12T20:50:49.2725155Z [command]/usr/bin/git init /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-12T20:50:49.2839282Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-12T20:50:49.2841209Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-12T20:50:49.2843036Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-12T20:50:49.2844531Z hint: call:
+2026-12-12T20:50:49.2845324Z hint:
+2026-12-12T20:50:49.2846321Z hint: 	git config --global init.defaultBranch <name>
+2026-12-12T20:50:49.2847659Z hint:
+2026-12-12T20:50:49.2848715Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-12T20:50:49.2850356Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-12T20:50:49.2851719Z hint:
+2026-12-12T20:50:49.2852445Z hint: 	git branch -m <name>
+2026-12-12T20:50:49.2853261Z hint:
+2026-12-12T20:50:49.2854331Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-12T20:50:49.2860029Z Initialized empty Git repository in /home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/
+2026-12-12T20:50:49.2867515Z [command]/usr/bin/git remote add origin https://github.com/tvofi/heatpump_optimizer
+2026-12-12T20:50:49.2916024Z ##[endgroup]
+2026-12-12T20:50:49.2918065Z ##[group]Disabling automatic garbage collection
+2026-12-12T20:50:49.2919610Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-12T20:50:49.2951034Z ##[endgroup]
+2026-12-12T20:50:49.2952188Z ##[group]Setting up auth
+2026-12-12T20:50:49.2952742Z Removing SSH command configuration
+2026-12-12T20:50:49.2957719Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T20:50:49.2991734Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T20:50:49.3424060Z Removing HTTP extra header
+2026-12-12T20:50:49.3430609Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T20:50:49.3463828Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T20:50:49.3727876Z Removing includeIf entries pointing to credentials config files
+2026-12-12T20:50:49.3734017Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T20:50:49.3768230Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T20:50:49.4037892Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-9899af81-872b-4b48-89ea-30421ff81d8f.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T20:50:49.4076565Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path /home/runner/work/_temp/git-credentials-9899af81-872b-4b48-89ea-30421ff81d8f.config
+2026-12-12T20:50:49.4110437Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-9899af81-872b-4b48-89ea-30421ff81d8f.config
+2026-12-12T20:50:49.4145093Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9899af81-872b-4b48-89ea-30421ff81d8f.config
+2026-12-12T20:50:49.4177630Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9899af81-872b-4b48-89ea-30421ff81d8f.config
+2026-12-12T20:50:49.4206430Z ##[endgroup]
+2026-12-12T20:50:49.4207524Z ##[group]Fetching the repository
+2026-12-12T20:50:49.4214455Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +092554fcf61c68d43db251fe1037a5847986b9f2:refs/remotes/pull/4259/merge
+2026-12-12T20:50:56.2975093Z From https://github.com/tvofi/heatpump_optimizer
+2026-12-12T20:50:56.2976640Z  * [new ref]           092554fcf61c68d43db251fe1037a5847986b9f2 -> pull/4259/merge
+2026-12-12T20:50:56.2980138Z ##[endgroup]
+2026-12-12T20:50:56.2981382Z ##[group]Determining the checkout info
+2026-12-12T20:50:56.2982648Z ##[endgroup]
+2026-12-12T20:50:56.2984958Z [command]/usr/bin/git sparse-checkout disable
+2026-12-12T20:50:56.3050728Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-12T20:50:56.3082213Z ##[group]Checking out the ref
+2026-12-12T20:50:56.3085395Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/4259/merge
+2026-12-12T20:50:57.3508187Z Updating files:  34% (7188/20613)
+2026-12-12T20:50:57.3685440Z Updating files:  35% (7215/20613)
+2026-12-12T20:50:57.3920319Z Updating files:  36% (7421/20613)
+2026-12-12T20:50:57.4061637Z Updating files:  37% (7627/20613)
+2026-12-12T20:50:57.4216520Z Updating files:  38% (7833/20613)
+2026-12-12T20:50:57.4711605Z Updating files:  39% (8040/20613)
+2026-12-12T20:50:57.5084668Z Updating files:  40% (8246/20613)
+2026-12-12T20:50:57.5350352Z Updating files:  41% (8452/20613)
+2026-12-12T20:50:57.5437076Z Updating files:  42% (8658/20613)
+2026-12-12T20:50:57.5534681Z Updating files:  43% (8864/20613)
+2026-12-12T20:50:57.5632687Z Updating files:  44% (9070/20613)
+2026-12-12T20:50:57.5736204Z Updating files:  45% (9276/20613)
+2026-12-12T20:50:57.5900317Z Updating files:  46% (9482/20613)
+2026-12-12T20:50:57.6007900Z Updating files:  47% (9689/20613)
+2026-12-12T20:50:57.6109209Z Updating files:  48% (9895/20613)
+2026-12-12T20:50:57.6257899Z Updating files:  49% (10101/20613)
+2026-12-12T20:50:57.6358835Z Updating files:  50% (10307/20613)
+2026-12-12T20:50:57.6461260Z Updating files:  51% (10513/20613)
+2026-12-12T20:50:57.6814822Z Updating files:  52% (10719/20613)
+2026-12-12T20:50:57.6986556Z Updating files:  53% (10925/20613)
+2026-12-12T20:50:57.7888416Z Updating files:  54% (11132/20613)
+2026-12-12T20:50:57.8005467Z Updating files:  55% (11338/20613)
+2026-12-12T20:50:57.8074044Z Updating files:  56% (11544/20613)
+2026-12-12T20:50:57.8145175Z Updating files:  57% (11750/20613)
+2026-12-12T20:50:57.8213854Z Updating files:  58% (11956/20613)
+2026-12-12T20:50:57.8300426Z Updating files:  59% (12162/20613)
+2026-12-12T20:50:57.8398889Z Updating files:  60% (12368/20613)
+2026-12-12T20:50:57.8470818Z Updating files:  61% (12574/20613)
+2026-12-12T20:50:57.8542520Z Updating files:  62% (12781/20613)
+2026-12-12T20:50:57.8611436Z Updating files:  63% (12987/20613)
+2026-12-12T20:50:57.8686257Z Updating files:  64% (13193/20613)
+2026-12-12T20:50:57.8753551Z Updating files:  65% (13399/20613)
+2026-12-12T20:50:57.8820449Z Updating files:  66% (13605/20613)
+2026-12-12T20:50:57.8889633Z Updating files:  67% (13811/20613)
+2026-12-12T20:50:57.8957941Z Updating files:  68% (14017/20613)
+2026-12-12T20:50:57.9028345Z Updating files:  69% (14223/20613)
+2026-12-12T20:50:57.9094327Z Updating files:  70% (14430/20613)
+2026-12-12T20:50:57.9161590Z Updating files:  71% (14636/20613)
+2026-12-12T20:50:57.9227323Z Updating files:  72% (14842/20613)
+2026-12-12T20:50:57.9295460Z Updating files:  73% (15048/20613)
+2026-12-12T20:50:57.9366950Z Updating files:  74% (15254/20613)
+2026-12-12T20:50:57.9443098Z Updating files:  75% (15460/20613)
+2026-12-12T20:50:57.9515159Z Updating files:  76% (15666/20613)
+2026-12-12T20:50:57.9581321Z Updating files:  77% (15873/20613)
+2026-12-12T20:50:57.9646599Z Updating files:  78% (16079/20613)
+2026-12-12T20:50:57.9717180Z Updating files:  79% (16285/20613)
+2026-12-12T20:50:57.9786480Z Updating files:  80% (16491/20613)
+2026-12-12T20:50:57.9857387Z Updating files:  81% (16697/20613)
+2026-12-12T20:50:57.9945897Z Updating files:  82% (16903/20613)
+2026-12-12T20:50:58.0048119Z Updating files:  83% (17109/20613)
+2026-12-12T20:50:58.0114222Z Updating files:  84% (17315/20613)
+2026-12-12T20:50:58.0184288Z Updating files:  85% (17522/20613)
+2026-12-12T20:50:58.0256938Z Updating files:  86% (17728/20613)
+2026-12-12T20:50:58.0327207Z Updating files:  87% (17934/20613)
+2026-12-12T20:50:58.0395563Z Updating files:  88% (18140/20613)
+2026-12-12T20:50:58.0466431Z Updating files:  89% (18346/20613)
+2026-12-12T20:50:58.0536142Z Updating files:  90% (18552/20613)
+2026-12-12T20:50:58.0604547Z Updating files:  91% (18758/20613)
+2026-12-12T20:50:58.0673970Z Updating files:  92% (18964/20613)
+2026-12-12T20:50:58.0744012Z Updating files:  93% (19171/20613)
+2026-12-12T20:50:58.0809621Z Updating files:  94% (19377/20613)
+2026-12-12T20:50:58.0898603Z Updating files:  95% (19583/20613)
+2026-12-12T20:50:58.1078782Z Updating files:  96% (19789/20613)
+2026-12-12T20:50:58.1252125Z Updating files:  97% (19995/20613)
+2026-12-12T20:50:58.1494224Z Updating files:  98% (20201/20613)
+2026-12-12T20:50:58.1747197Z Updating files:  99% (20407/20613)
+2026-12-12T20:50:58.1748086Z Updating files: 100% (20613/20613)
+2026-12-12T20:50:58.1748658Z Updating files: 100% (20613/20613), done.
+2026-12-12T20:50:58.1934935Z Note: switching to 'refs/remotes/pull/4259/merge'.
+2026-12-12T20:50:58.1935264Z 
+2026-12-12T20:50:58.1935542Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-12T20:50:58.1936407Z changes and commit them, and you can discard any commits you make in this
+2026-12-12T20:50:58.1937580Z state without impacting any branches by switching back to a branch.
+2026-12-12T20:50:58.1937956Z 
+2026-12-12T20:50:58.1938197Z If you want to create a new branch to retain commits you create, you may
+2026-12-12T20:50:58.1938783Z do so (now or later) by using -c with the switch command. Example:
+2026-12-12T20:50:58.1939116Z 
+2026-12-12T20:50:58.1939253Z   git switch -c <new-branch-name>
+2026-12-12T20:50:58.1939479Z 
+2026-12-12T20:50:58.1939611Z Or undo this operation with:
+2026-12-12T20:50:58.1939814Z 
+2026-12-12T20:50:58.1939927Z   git switch -
+2026-12-12T20:50:58.1940090Z 
+2026-12-12T20:50:58.1940401Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-12T20:50:58.1941023Z 
+2026-12-12T20:50:58.1941456Z HEAD is now at 092554fc Merge 6dc14ad891ec7ecaf1a8dd8756d500773fac6617 into cd983524fb22e34b93f3c1b56491194a10caefcb
+2026-12-12T20:50:58.2011019Z ##[endgroup]
+2026-12-12T20:50:58.2063304Z [command]/usr/bin/git log -1 --format=%H
+2026-12-12T20:50:58.2092487Z 092554fcf61c68d43db251fe1037a5847986b9f2
+2026-12-12T20:50:58.2106046Z ##[group]Removing auth
+2026-12-12T20:50:58.2106475Z Removing SSH command configuration
+2026-12-12T20:50:58.2107285Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T20:50:58.2139180Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T20:50:58.2434766Z Removing HTTP extra header
+2026-12-12T20:50:58.2438032Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T20:50:58.2470616Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T20:50:58.2758770Z Removing includeIf entries pointing to credentials config files
+2026-12-12T20:50:58.2762251Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T20:50:58.2787915Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-12T20:50:58.2788890Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-12T20:50:58.2789417Z includeif.gitdir:/github/workspace/.git.path
+2026-12-12T20:50:58.2789777Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-12T20:50:58.2797045Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-12T20:50:58.2820620Z /home/runner/work/_temp/git-credentials-9899af81-872b-4b48-89ea-30421ff81d8f.config
+2026-12-12T20:50:58.2830046Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-9899af81\-872b\-4b48\-89ea\-30421ff81d8f\.config
+2026-12-12T20:50:58.2865500Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-12T20:50:58.2887692Z /home/runner/work/_temp/git-credentials-9899af81-872b-4b48-89ea-30421ff81d8f.config
+2026-12-12T20:50:58.2896024Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-9899af81\-872b\-4b48\-89ea\-30421ff81d8f\.config
+2026-12-12T20:50:58.2929602Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-12T20:50:58.2953152Z /github/runner_temp/git-credentials-9899af81-872b-4b48-89ea-30421ff81d8f.config
+2026-12-12T20:50:58.2961736Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9899af81\-872b\-4b48\-89ea\-30421ff81d8f\.config
+2026-12-12T20:50:58.2997480Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-12T20:50:58.3027526Z /github/runner_temp/git-credentials-9899af81-872b-4b48-89ea-30421ff81d8f.config
+2026-12-12T20:50:58.3082748Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9899af81\-872b\-4b48\-89ea\-30421ff81d8f\.config
+2026-12-12T20:50:58.3118265Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T20:50:58.3414426Z Removing credentials config '/home/runner/work/_temp/git-credentials-9899af81-872b-4b48-89ea-30421ff81d8f.config'
+2026-12-12T20:50:58.3422590Z ##[endgroup]
+2026-12-12T20:50:58.3584533Z ##[group]Run set -euo pipefail
+2026-12-12T20:50:58.3584922Z [36;1mset -euo pipefail[0m
+2026-12-12T20:50:58.3585393Z [36;1mgit cat-file -e "$PINNED^{commit}" 2>/dev/null || git fetch -q --no-tags --depth=1 origin "$PINNED"[0m
+2026-12-12T20:50:58.3585969Z [36;1mgit checkout "$PINNED" -- tools/pr/codeql_scope.py[0m
+2026-12-12T20:50:58.3618548Z shell: /usr/bin/bash -e {0}
+2026-12-12T20:50:58.3618801Z env:
+2026-12-12T20:50:58.3619046Z   PINNED: cd983524fb22e34b93f3c1b56491194a10caefcb
+2026-12-12T20:50:58.3619353Z ##[endgroup]
+2026-12-12T20:50:58.6087533Z ##[group]Run set -uo pipefail
+2026-12-12T20:50:58.6087883Z [36;1mset -uo pipefail[0m
+2026-12-12T20:50:58.6088251Z [36;1mif python3 -I tools/pr/codeql_scope.py stand-in --language "$LEG" \[0m
+2026-12-12T20:50:58.6088794Z [36;1m    --base-sha "$PINNED" --out "$RUNNER_TEMP/stand-in.sarif"; then[0m
+2026-12-12T20:50:58.6089192Z [36;1m  echo "ok=true" >> "$GITHUB_OUTPUT"[0m
+2026-12-12T20:50:58.6089468Z [36;1melse[0m
+2026-12-12T20:50:58.6089689Z [36;1m  echo "no stand-in: the leg analyzes"[0m
+2026-12-12T20:50:58.6090202Z [36;1mfi[0m
+2026-12-12T20:50:58.6121844Z shell: /usr/bin/bash -e {0}
+2026-12-12T20:50:58.6122093Z env:
+2026-12-12T20:50:58.6124963Z   GH_TOKEN: ***
+2026-12-12T20:50:58.6125182Z   LEG: python
+2026-12-12T20:50:58.6125421Z   PINNED: cd983524fb22e34b93f3c1b56491194a10caefcb
+2026-12-12T20:50:58.6125727Z ##[endgroup]
+2026-12-12T20:50:59.4224719Z codeql_scope: python: stand-in is analysis 2383790106 at main's newest (34f1196f9e2e)
+2026-12-12T20:50:59.4420372Z ##[group]Run github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
+2026-12-12T20:50:59.4420849Z with:
+2026-12-12T20:50:59.4421095Z   sarif_file: /home/runner/work/_temp/stand-in.sarif
+2026-12-12T20:50:59.4421420Z   category: /language:python
+2026-12-12T20:50:59.4421789Z   checkout_path: /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-12T20:50:59.4424706Z   token: ***
+2026-12-12T20:50:59.4424955Z   matrix: {
+  "language": "python",
+  "timeout": 165
+}
+2026-12-12T20:50:59.4425270Z   wait-for-processing: true
+2026-12-12T20:50:59.4425522Z ##[endgroup]
+2026-12-12T20:50:59.7692172Z Job run UUID is a7164881-6ceb-4794-a9b6-9456253da0cd.
+2026-12-12T20:51:00.3527880Z Post-processing sarif files: ["/home/runner/work/_temp/stand-in.sarif"]
+2026-12-12T20:51:00.3546649Z Adding fingerprints to SARIF file. See https://docs.github.com/en/code-security/reference/code-scanning/sarif-support-for-code-scanning#data-for-preventing-duplicated-alerts for more information.
+2026-12-12T20:51:00.4301180Z ##[warning]Calculated fingerprint of 99c7f7ded3677bf3:1 for file tests/features_surface.py line 3213, but found existing inconsistent fingerprint value bed325c25525f0ee:1
+2026-12-12T20:51:00.4439309Z ##[group]Uploading code scanning results
+2026-12-12T20:51:00.4872007Z Uploading results
+2026-12-12T20:51:01.3608238Z Successfully uploaded results
+2026-12-12T20:51:01.3608963Z ##[endgroup]
+2026-12-12T20:51:01.3613131Z ##[group]Waiting for processing to finish
+2026-12-12T20:51:06.5446353Z Analysis upload status is complete.
+2026-12-12T20:51:06.5447499Z ##[endgroup]
+2026-12-12T20:51:06.7484821Z Post job cleanup.
+2026-12-12T20:51:07.0625578Z ##[group]Uploading combined SARIF debug artifact
+2026-12-12T20:51:07.0628510Z ##[endgroup]
+2026-12-12T20:51:07.0814841Z Post job cleanup.
+2026-12-12T20:51:07.1778510Z [command]/usr/bin/git version
+2026-12-12T20:51:07.1822433Z git version 2.56.1
+2026-12-12T20:51:07.1858740Z Temporarily overriding HOME='/home/runner/work/_temp/e6842646-2cd3-4894-88c3-147932d07334' before making global git config changes
+2026-12-12T20:51:07.1860417Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T20:51:07.1864934Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-12T20:51:07.1898652Z Removing SSH command configuration
+2026-12-12T20:51:07.1904788Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T20:51:07.1940952Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T20:51:07.2238604Z Removing HTTP extra header
+2026-12-12T20:51:07.2243969Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T20:51:07.2277980Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T20:51:07.2564064Z Removing includeIf entries pointing to credentials config files
+2026-12-12T20:51:07.2570132Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T20:51:07.2603755Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T20:51:07.3033408Z Cleaning up orphan processes
