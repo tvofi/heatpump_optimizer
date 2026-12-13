@@ -9064,7 +9064,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         Each step's COP is priced at its forecast ``humidity`` (R8-P3).
         Composes through T2's ``power_caps_extra`` channel — never a new
         one. Floored at ``CAPACITY_FLOOR_FRACTION`` of nameplate and at a clamped
-        pump's ``run_floor_kw`` (a cap under it is off): a starved house at −15 °C
+        pump's ``run_floor_kw``, since a cap under it is off. A starved house at −15 °C
         is this program's worst failure mode, so the cap may trim optimism but can never take the pump away. Buckets still
         under ``CAPACITY_MIN_SAMPLES`` cap nothing. Returns None when no
         bucket caps anything.

@@ -100,7 +100,7 @@ def run_levels(
     (at least 0.15 kW); the commit stage lifts a clamped install's charges onto
     its floor (:func:`commit_charges`). A step capped under the floor (clamped)
     or under that lowest level is off for hot water, its energy bought
-    elsewhere; the rest bound the run by their minimum (never over the line),
+    elsewhere. The rest bound the run by their minimum (never over the line),
     and the 0.1 kW planning floor still wins below it.
     """
     lowest = max(0.15, p_min * 0.6)
