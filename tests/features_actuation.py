@@ -2863,9 +2863,9 @@ R.check(
     f"{_rb_take!r} / {_rb_stale!r}",
 )
 
-# A Home Assistant restart runs no unload (upstream's stop is ConfigEntry.async_shutdown, tests/ha_contract.py),
-# so there is no hand-back to defer: the next start writes no row, at the merge base as at this head, and every
-# key the plan's pass armed is still armed. The null control is the reload, whose unload hands the rest back.
+# A Home Assistant restart runs no unload: upstream's stop is ConfigEntry.async_shutdown (tests/ha_contract.py).
+# So there is no hand-back to defer, and the next start writes no row, at the merge base as at this head. The
+# keys the plan's pass armed stay armed. The null control is the reload, whose unload hands the rest back.
 def _rb_armed_disk(r):
     """The armed keys of the scenario's persisted off-restore record, as the next process reads them."""
     import json
