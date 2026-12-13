@@ -105421,7 +105421,7 @@ R.check(
 def _uc_span(per_cycle_k, cycles=4):
     """A heat counter's span over ``cycles`` half-hour reads, the tank rising ``per_cycle_k`` each."""
     m = _uc_he.HeatEnergyMeter()
-    sig = _lf_NS(mode=_lf_NS(key=None), mode_live=False, mode_changed_at=None)
+    sig = _lf_NS(mode=_lf_NS(key=None), mode_live=False, mode_changed_at=None, duty=None, duty_since=None)
     prm = _lf_NS(max_electrical_power=6.0, cop_nominal_floored=3.0)
     t0, closes, cycle_evidence = datetime(2026, 1, 12, 2, 0, tzinfo=UTC), [], []
     for i in range(cycles + 1):
