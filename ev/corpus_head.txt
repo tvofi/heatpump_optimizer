@@ -1,0 +1,4 @@
+  ok   option_range refuses 'no_such_option_key', which has no number field
+RESULT names=2102
+RESULT raised_or_misread=0
+rc=0

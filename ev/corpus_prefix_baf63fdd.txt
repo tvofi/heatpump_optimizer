@@ -1,0 +1,9 @@
+  ok   option_range refuses 'no_such_option_key', which has no number field
+  '0_comm': KeyError('ecl110_command_topic')
+  '0_disp': KeyError('ecl110_displace_set_topic')
+  '0_mqtt': KeyError('ecl110_mqtt_qos')
+  '0_pid_': KeyError('ecl110_pid_time_constant_hours')
+  '0_stat': KeyError('ecl110_state_topic')
+RESULT names=2106
+RESULT raised_or_misread=2106
+rc=1
