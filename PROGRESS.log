@@ -2,3 +2,4 @@
 1797167646 INIT r11-d12-clamped-floor-p2
 1797167663 HB alive
 1797167707 CKPT worktrees: base 3a96a01 + #4276 tests, head ddf65e5 snapshot 4cf1dafe0631
+1797168003 DONE blocked: question pushed at handoff-wip/r11-d12-clamped-floor-p2 8955556f; carries 5-7 need no code (5,6 built by #4276, 7 not triggered)
