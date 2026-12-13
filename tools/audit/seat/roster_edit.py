@@ -1298,6 +1298,72 @@ def _lint_errors(out):
     return errs, bool(m) and int(m.group(1)) == len(errs)
 
 
+# OVERLAY LINT-CHANGED-GROUPS (P-R11-LINT-CHANGED-GROUPS): brief_lint's roster lint is
+# checkShape + lintAfterEdges over the whole file (cross-group, cheap) plus lintBrief per
+# live group, a pure function of (group name, brief, the lint checkout's tree) whose lines
+# carry the group's name; it is the per-symbol `git grep` that costs 13-31 min a run. A
+# group byte-identical (canonical JSON) at base and new yields the same lintBrief lines at
+# both, so it can add no NEW error: lint every group whole-file with briefs stubbed (the
+# shape and `after` rules only) and only the changed groups' briefs at base and new.
+# HPO_LINT_FULL=1 restores the whole-roster lint.
+_CROSS_LINE = re.compile(r"^ERROR\s+\[[^\]]*\] (?:shape|after): ")
+_ALNUM = re.compile(r"[A-Za-z0-9]")
+
+
+def _canon_group(g):
+    return json.dumps(g, sort_keys=True, ensure_ascii=True)
+
+
+def changed_groups(base_groups, new_groups):
+    """The names of the groups added, removed or changed between two rosters'
+    `groups` lists (multiset of canonical JSON), or None when a name could make
+    lines ambiguous (not a non-empty string, a `]`, a leading `(`): the caller
+    then lints whole."""
+    from collections import Counter
+    for g in list(base_groups) + list(new_groups):
+        n = g.get("group") if isinstance(g, dict) else None
+        if not isinstance(n, str) or not n.strip() or "]" in n or n.startswith("("):
+            return None
+    bc = Counter(_canon_group(g) for g in base_groups)
+    nc = Counter(_canon_group(g) for g in new_groups)
+    return {g["group"] for g in list(base_groups) + list(new_groups)
+            if bc[_canon_group(g)] != nc[_canon_group(g)]}
+
+
+def _lint_data(script, lint_cwd, data, name):
+    d = tempfile.mkdtemp(prefix="hpo-lintinc-")
+    try:
+        f = Path(d) / name
+        f.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        r = subprocess.run(["node", script, str(f)], cwd=lint_cwd, capture_output=True, text=True)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    return _lint_errors(r.stdout + r.stderr)
+
+
+def incremental_errors(script, lint_cwd, data, names, name):
+    """(ERROR lines, whole) of `data` as brief_lint would print them for the
+    cross-group rules over every group plus lintBrief over the groups in
+    `names`. Two node runs: the whole file with each brief stubbed to "x" (kept
+    only when it has no alphanumeric, so checkShape reads the same presence)
+    keeping shape/after lines, and the named groups alone dropping them (a
+    `(file)` line is kept: an abort is never filtered away)."""
+    groups = data["groups"]
+    stub = dict(data)
+    stub["groups"] = [dict(g, brief="x") if isinstance(g.get("brief"), str) and _ALNUM.search(g["brief"])
+                      else g for g in groups]
+    s_errs, s_whole = _lint_data(script, lint_cwd, stub, name)
+    errs = [e for e in s_errs if _CROSS_LINE.match(e)]
+    whole = s_whole
+    if names:
+        red = dict(data)
+        red["groups"] = [g for g in groups if g["group"] in names]
+        r_errs, r_whole = _lint_data(script, lint_cwd, red, name)
+        errs += [e for e in r_errs if not _CROSS_LINE.match(e) or "[(file)]" in e]
+        whole = whole and r_whole
+    return errs, whole
+
+
 def lint_gate(checkout, lint_cwd, roster_path, base_text=None):
     """brief_lint from a fresh origin/main checkout. Returns (ok, detail).
 
@@ -1325,6 +1391,40 @@ def lint_gate(checkout, lint_cwd, roster_path, base_text=None):
         if script is None:
             return False, (f"neither brief_lint path is a file in {lint_cwd}: "
                            f"{BRIEF_LINT_OLD} or {BRIEF_LINT_NEW}")
+        inc = None
+        if base_text is not None and os.environ.get("HPO_LINT_FULL") != "1":
+            try:  # OVERLAY LINT-CHANGED-GROUPS
+                bdata = json.loads(base_text)
+                ndata = json.loads(Path(roster_path).read_text(encoding="utf-8"))
+                names = changed_groups(bdata["groups"], ndata["groups"])
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                names = None
+            if names is not None:
+                rname = Path(roster_path).name
+                errs, whole = incremental_errors(script, lint_cwd, ndata, names, rname)
+                tail = (f"LINT-CHANGED-GROUPS: {len(names)} changed group(s) of "
+                        f"{len(ndata['groups'])} linted; shape/after whole-file")
+                if not whole:
+                    return False, tail + " (a run's ERROR lines do not account for its TOTAL)"
+                if not errs:
+                    return True, tail
+                # DRAIN-LINT-CLONE's cache holds the base's WHOLE error set: a superset of the
+                # incremental base set that adds only lines of unchanged groups, which no new
+                # line can equal (they carry another group's name), so it decides the same.
+                import hashlib
+                ckey = hashlib.sha256((main_sha + "\0").encode() + base_text.encode("utf-8")).hexdigest()
+                cfile = (Path(os.environ.get("HPO_STATE_DIR") or tempfile.gettempdir())
+                         / "roster-lint-base-cache" / f"{ckey}.json")
+                try:
+                    base_errs, bwhole = json.loads(cfile.read_text()), True
+                except (OSError, ValueError):
+                    base_errs, bwhole = incremental_errors(script, lint_cwd, bdata, names, rname)
+                if not bwhole:
+                    return False, tail + " (the base run's ERROR lines do not account for its TOTAL)"
+                new = [e for e in errs if e not in base_errs]
+                if new:
+                    return False, "\n".join(new + [tail])
+                return True, "\n".join([f"WARN pre-existing, re-pin owed: {e}" for e in errs] + [tail])
         r = subprocess.run(["node", script, str(Path(roster_path).resolve())],
                            cwd=lint_cwd, capture_output=True, text=True)
         out = r.stdout + r.stderr
@@ -1335,15 +1435,36 @@ def lint_gate(checkout, lint_cwd, roster_path, base_text=None):
         errs, whole = _lint_errors(out)
         if not whole:
             return False, tail
-        bdir = tempfile.mkdtemp(prefix="hpo-lint-base-")
+        # OVERLAY DRAIN-LINT-CLONE: the base's errors are a function of (base bytes, lint
+        # checkout sha) alone, so they are cached under $HPO_STATE_DIR; a retried or
+        # fallen-back write lints only its new text (~6 min a lint at load 60+).
+        import hashlib
+        ckey = hashlib.sha256((main_sha + "\0").encode() + base_text.encode("utf-8")).hexdigest()
+        cdir = Path(os.environ.get("HPO_STATE_DIR") or tempfile.gettempdir()) / "roster-lint-base-cache"
+        cfile = cdir / f"{ckey}.json"
+        base_errs = None
         try:
-            bpath = Path(bdir) / Path(roster_path).name
-            bpath.write_text(base_text, encoding="utf-8")
-            br = subprocess.run(["node", script, str(bpath)], cwd=lint_cwd,
-                                capture_output=True, text=True)
-            base_errs, _ = _lint_errors(br.stdout + br.stderr)
-        finally:
-            shutil.rmtree(bdir, ignore_errors=True)
+            base_errs = json.loads(cfile.read_text())
+        except (OSError, ValueError):
+            pass
+        if base_errs is None:
+            bdir = tempfile.mkdtemp(prefix="hpo-lint-base-")
+            try:
+                bpath = Path(bdir) / Path(roster_path).name
+                bpath.write_text(base_text, encoding="utf-8")
+                br = subprocess.run(["node", script, str(bpath)], cwd=lint_cwd,
+                                    capture_output=True, text=True)
+                base_errs, bwhole = _lint_errors(br.stdout + br.stderr)
+            finally:
+                shutil.rmtree(bdir, ignore_errors=True)
+            if bwhole:
+                try:
+                    cdir.mkdir(parents=True, exist_ok=True)
+                    tmp = cfile.with_suffix(".tmp")
+                    tmp.write_text(json.dumps(base_errs))
+                    os.replace(tmp, cfile)
+                except OSError:
+                    pass
         new = [e for e in errs if e not in base_errs]
         if new:
             return False, "\n".join(new + [tail])
