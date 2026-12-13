@@ -1,3 +1,18 @@
+## v10.4.5
+
+**Patch stamp: 6 merges since v10.4.4: find any setting from the options menu, the pump select is no longer handed back to Heating + DHW on a restart, hot-water duty is read from a running signal, and fixes for two-zone, clamped and peak-guard setups.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4256 The options menu can find a setting by name and show all settings as text, each value next to the page that holds it, in all six shipped languages (#4244, requested by joonas141).
+- #4265 A restart or reload no longer hands the heat pump's operating-mode select back to Heating + DHW: the unload defers that hand-back for five minutes, and a setup of the same entry inside that window keeps control. Removing or disabling the integration still hands it back at once (#3529, reported by Bankaifan).
+- #4258 Hot-water duty is read from a running signal, not from the operating-mode select alone (#4243, reported by nickles-lee).
+- #4252 Two-zone installs with an indoor sensor but no lower-floor sensor carry the modelled lower zone between intervals, so they no longer book false heat loss.
+- #4179 On a clamped (on/off) install, a power cap below the pump's minimum power now turns the pump off at that step and reports the shortfall, instead of running it above the cap.
+- #4155 The peak guard options are offered only where the guard has something to act on (hot water enabled, or a heat-curve output configured); without one, the guard no longer latches and setup logs why it is dormant.
+
 ## v10.4.4
 
 **Patch stamp: 9 merges since v10.4.3: the floor-slab heat estimate is kept across a restart, and repair notes name the heat pump's mode in the user's language.**

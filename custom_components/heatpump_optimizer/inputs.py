@@ -560,6 +560,37 @@ def read_setpoint(hass: Any, entity_id: str | None) -> float | None:
     return None if reading is None else reading[0]
 
 
+#: Home Assistant's ``ATTR_ASSUMED_STATE``: an entity that sets it shows what
+#: it was last told, not what its device reports (an ``optimistic`` template).
+ASSUMED_STATE_ATTR = "assumed_state"
+#: A DHW climate's ``hvac_action`` -> whether hot water is being made (#4243).
+_DHW_ACTIONS = {"heating": True, "idle": False, "off": False}
+
+
+def read_dhw_running(hass: Any, entity_id: str | None) -> bool | None:
+    """Whether the DHW set-point entity reports hot water being made, ``None`` unread.
+
+    Only a ``climate`` answers: its ``hvac_action`` decides (``heating``
+    yes, ``idle`` or ``off`` no, any other action unread), and with none its
+    HVAC mode ``off`` is no. Any other mode is unread, as an enabled
+    thermostat is not a running one; so is an unavailable or unknown state.
+    """
+    state = hass.states.get(entity_id) if entity_id and entity_id.startswith("climate.") else None
+    mode = getattr(state, "state", None)
+    if mode in (None, "unavailable", "unknown"):
+        return None
+    action = (getattr(state, "attributes", None) or {}).get("hvac_action")
+    if action is not None:
+        return _DHW_ACTIONS.get(str(action))
+    return False if mode == "off" else None
+
+
+def reads_back(hass: Any, entity_id: str | None) -> bool:
+    """Whether the entity's state is its device's reading: not when it sets ``assumed_state``."""
+    state = hass.states.get(entity_id) if entity_id else None
+    return (getattr(state, "attributes", None) or {}).get(ASSUMED_STATE_ATTR) is not True
+
+
 #: The widest temperature difference :func:`read_temperature_delta_k` reads
 #: as one, K: a larger number is a wrong entity (a tank probe, a set-point),
 #: which as a start hysteresis would bar every planned charge.
