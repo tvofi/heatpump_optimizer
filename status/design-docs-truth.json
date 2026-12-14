@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "072a1d4b1934a538fbb333478a2feec9",
-  "updated_at": "2026-12-14T23:27:40Z",
-  "note": "dispatched design-docs-truth on cloud-1"
+  "pushed_refs": [
+    "refs/heads/design/r11-docs-truth-audit"
+  ],
+  "updated_at": "2026-12-14T23:37:57Z",
+  "note": "committed design.md at d7e84e2e65 on refs/heads/design/r11-docs-truth-audit"
 }
