@@ -1,0 +1,15 @@
+{
+  "id": "fix-zero-power-builds-t3-r2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-zero-power-builds-t3",
+  "pr": null,
+  "head": "f1c05f911444d9e4cd5a466d23ede937b2b6baa2",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-zero-power-builds-t3-r2.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-zero-power-builds-t3",
+    "refs/heads/handoff-body/r11-zero-power-builds-t3"
+  ],
+  "created_at": "2026-12-14T06:14:39Z"
+}
