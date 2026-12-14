@@ -25423,9 +25423,7 @@
    "severity": "medium",
    "size": "XL",
    "wave": 8,
-   "issues": [
-    3529
-   ],
+   "issues": [],
    "fixes": [],
    "after": [
     "R10-DUTY-SWITCH-PLANNER-PRICE",
