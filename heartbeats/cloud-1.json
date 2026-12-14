@@ -1,26 +1,33 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T19:31:50Z",
+  "updated_at": "2026-12-14T19:41:07Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-14T19:31:50Z",
-      "step": "implementing card setup tab & assistant flow"
+      "last_activity_at": "2026-12-14T19:41:06Z",
+      "step": "running card.mjs & comment_ratchet checks"
     },
     {
       "id": "fix-docs-screenshots",
       "role": "fixer",
       "started_at": "2026-12-14T19:10:09Z",
-      "last_activity_at": "2026-12-14T19:31:50Z",
-      "step": "rendering updated setup PNGs"
+      "last_activity_at": "2026-12-14T19:41:06Z",
+      "step": "running entities, doc_claims & structure gates"
+    },
+    {
+      "id": "fix-4297-p3c",
+      "role": "fixer",
+      "started_at": "2026-12-14T19:41:06Z",
+      "last_activity_at": "2026-12-14T19:41:06Z",
+      "step": "setting up PR #4297 repair worktree & merge"
     }
   ],
-  "load_avg": "0.59",
-  "mem_free_mb": 7079,
-  "note": "heartbeat due: 2/3 active (fix-ai-setup-assistant-p2, fix-docs-screenshots); 1 free slot"
+  "load_avg": "5.58",
+  "mem_free_mb": 4266,
+  "note": "3/3 active (fix-ai-setup-assistant-p2, fix-docs-screenshots, fix-4297-p3c); 0 free slots"
 }
