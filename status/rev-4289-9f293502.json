@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
-  "worker_conv": "cloud-1-pending",
-  "updated_at": "2026-12-14T16:20:16Z",
-  "note": "dispatched (cloud-1)"
+  "worker_conv": "cc313f7ba6d14e948bb984bd6da0afcf",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4289-df895396",
+    "refs/heads/review/4289"
+  ],
+  "updated_at": "2026-12-14T17:53:08Z",
+  "note": "Fix review: merge 9f293502ed75; gate/carry/mutation/harnesses verified"
 }
