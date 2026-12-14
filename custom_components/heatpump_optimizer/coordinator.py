@@ -250,7 +250,7 @@ from . import heat_curve
 from . import mixing_valve
 from . import off_restore
 from . import topology
-from . import pv as pv_model, pv_forecast
+from . import pv as pv_model
 from . import presets
 from . import running_signal
 from .accuracy import (
@@ -9516,14 +9516,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     # ==================================================================
 
     def _pv_config(self) -> pv_model.PVConfig:
-        ctx = getattr(self, "_ctx", self)
+        c = getattr(self, "_ctx", self)._config
         return pv_model.PVConfig(
-            enabled=ctx._config.pv_enabled,
-            peak_kw=ctx._config.pv_peak_kw,
-            system_efficiency=ctx._config.pv_system_efficiency,
-            export_price=self._pv_export_price(),
-            production_entity=ctx._config.pv_production_entity,
-            forecast_entities=ctx._config.pv_forecast_entities,
+            enabled=c.pv_enabled, peak_kw=c.pv_peak_kw, system_efficiency=c.pv_system_efficiency,
+            export_price=self._pv_export_price(), production_entity=c.pv_production_entity,
+            forecast_entities=c.pv_forecast_entities,
         )
     def _pv_export_price(self) -> float:
         """Export compensation, preferring a live entity over the static value."""
@@ -9539,28 +9536,28 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return None
         # Under the age gate (D1-s2-02): a silent or future-stamped meter is
         # no measurement of step 0, whatever value it last held.
-        return entry_reader(
-            self.hass, getattr(self, "_ctx", self)._config, now=dt_util.utcnow
-        ).read_state_power_kw(CONF_PV_PRODUCTION_ENTITY, entity_id=config.production_entity, sign="clamp")
+        return entry_reader(self.hass, getattr(self, "_ctx", self)._config, now=dt_util.utcnow).read_state_power_kw(
+            CONF_PV_PRODUCTION_ENTITY, entity_id=config.production_entity, sign="clamp")
 
-    def _pv_forecast(
-        self, solar_rad: np.ndarray, n_steps: int, *, midnight: datetime | None = None, step_offset: int = 0
-    ) -> tuple[np.ndarray, Pv]:
+    def _pv_forecast(self, solar_rad: np.ndarray, n_steps: int, *,
+                     midnight: datetime | None = None, step_offset: int = 0) -> tuple[np.ndarray, Pv]:
         """Forecast PV surplus over the horizon."""
         config = self._pv_config()
         if not config.enabled or (config.peak_kw <= 0 and not config.forecast_entities):
             self._pv_summary = {}
             return np.zeros(n_steps, dtype=float), {}
         ctx = getattr(self, "_ctx", self)
-        user_kw, covered, reason = pv_forecast.read(
-            getattr(self, "entry", None), lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
-            config.forecast_entities, midnight, n_steps, step_offset,
-        )
+        if config.forecast_entities:
+            from . import pv_forecast
+            user_kw, covered, reason = pv_forecast.read(
+                getattr(self, "entry", None), lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
+                config.forecast_entities, midnight, n_steps, step_offset)
+        else:
+            user_kw, covered, reason = None, None, None
         surplus, self._pv_summary = pv_model.merge_forecast(
-            pv_model.forecast_production_kw(solar_rad[:n_steps], config),
-            config, self._baseline_house_load(n_steps), ctx._opt_config.dt_hours,
-            measured_kw=self._pv_measured_production(config), user_kw=user_kw, covered=covered, reason=reason,
-        )
+            pv_model.forecast_production_kw(solar_rad[:n_steps], config), config,
+            self._baseline_house_load(n_steps), ctx._opt_config.dt_hours,
+            measured_kw=self._pv_measured_production(config), user_kw=user_kw, covered=covered, reason=reason)
         return surplus, self._pv_summary
 
     # ==================================================================

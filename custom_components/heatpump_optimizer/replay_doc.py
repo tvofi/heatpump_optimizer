@@ -120,9 +120,9 @@ def _pv_time(raw: object) -> datetime | None:
 
 
 def _pv_value(raw: object) -> float | None:
-    if not numeric(raw):
+    if not isinstance(raw, (str, int, float)) or not numeric(raw):
         return None
-    val = float(raw)  # type: ignore[arg-type]
+    val = float(raw)
     return val if val >= 0.0 else None
 
 

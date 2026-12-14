@@ -503,7 +503,6 @@ from . import (
     mixing_valve,
     modbus_prefill,
     power_guard,
-    pv_forecast,
     prefill_offer,
     presets,
     quick_setup,
@@ -4090,6 +4089,10 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         return await self._save_or_menu(saved)
 
 
+async def _pv_forecast_errors(flow: Any, submit: dict[str, Any], stored: dict[str, Any]) -> dict[str, str]:
+    from . import pv_forecast
+    return await pv_forecast.save_errors(flow.hass, submit, stored)
+
 #: Every option page's save sequence (``_Prepare``): the registry sequence
 #: with the page's own check and finish, the two thermal pages', the
 #: questionnaire's. A page's save runs through its row here and nothing else;
@@ -4112,7 +4115,7 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "grid": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._peak_tariff_errors, finish=_peak_window_as_int),
     "grid_connection": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._silent_window_errors),
     "grid_fees": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._grid_fee_errors, finish=_apply_dso_catalog),
-    "solar_pv": partial(_registry_save, check=lambda flow, submit, stored: pv_forecast.save_errors(flow.hass, submit, stored)),
+    "solar_pv": partial(_registry_save, check=_pv_forecast_errors),
     "away": _registry_save,
     "learning": _registry_save,
     "learning_features": _registry_save,
