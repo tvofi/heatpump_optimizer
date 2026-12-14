@@ -1,0 +1,15 @@
+{
+  "id": "fix-4299-local-ports",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-antigravity-local-ports-4299-agreement",
+  "pr": 4299,
+  "head": "c08bfb644f18e55fbde9395657ad3c796d56b607",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4299-local-ports.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-antigravity-local-ports-4299-agreement",
+    "refs/heads/handoff-body/r11-antigravity-local-ports-4299-agreement"
+  ],
+  "created_at": "2026-12-14T18:47:14Z"
+}
