@@ -1,26 +1,19 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T16:48:37Z",
+  "updated_at": "2026-12-14T16:54:50Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    {
-      "id": "fix-hybrid-source-p3c-r2",
-      "role": "fixer",
-      "started_at": "2026-12-14T14:47:44Z",
-      "last_activity_at": "2026-12-14T16:48:25Z",
-      "step": "running prepr.sh on PR body"
-    },
     {
       "id": "rev-4289-9f293502",
       "role": "reviewer",
       "started_at": "2026-12-14T16:20:36Z",
-      "last_activity_at": "2026-12-14T16:48:25Z",
-      "step": "running archscore diff check"
+      "last_activity_at": "2026-12-14T16:54:40Z",
+      "step": "running breach_price and verification checks"
     }
   ],
-  "load_avg": "3.05",
-  "mem_free_mb": 6444,
-  "note": "polling queue; 2/3 active, 1 slot free"
+  "load_avg": "1.40",
+  "mem_free_mb": 7058,
+  "note": "completed fix-hybrid-source-p3c-r2; 1/3 active, 2 slots free"
 }
