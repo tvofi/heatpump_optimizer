@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-14T10:56:24Z",
-  "note": "dispatched (cloud-2)"
+  "state": "done",
+  "worker_conv": "d79293bf6083e6a57fb767f1910c0484",
+  "pushed_refs": [
+    "refs/heads/handoff/r11-d12-twozone-learner-p2-r2-repair",
+    "refs/heads/handoff-body/r11-d12-twozone-learner-p2-r2-repair"
+  ],
+  "updated_at": "2026-12-14T13:08:04Z",
+  "note": "seed Cycle-0 unsensed slab before _last_house_sample at 5dc41f958ba8"
 }
