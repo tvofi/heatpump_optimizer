@@ -1211,6 +1211,7 @@
    "custom_components/heatpump_optimizer/pump_schedule.py",
    "custom_components/heatpump_optimizer/pump_signals.py",
    "custom_components/heatpump_optimizer/pv.py",
+   "custom_components/heatpump_optimizer/pv_forecast.py",
    "custom_components/heatpump_optimizer/quick_setup.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
    "custom_components/heatpump_optimizer/repairs.py",
@@ -2882,6 +2883,7 @@
    "custom_components/heatpump_optimizer/pump_schedule.py",
    "custom_components/heatpump_optimizer/pump_signals.py",
    "custom_components/heatpump_optimizer/pv.py",
+   "custom_components/heatpump_optimizer/pv_forecast.py",
    "custom_components/heatpump_optimizer/py.typed",
    "custom_components/heatpump_optimizer/quick_setup.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
@@ -2936,6 +2938,7 @@
    "tests/golden/coord_dhw.json",
    "tests/golden/coord_grid_fee.json",
    "tests/golden/coord_minimal.json",
+   "tests/golden/coord_pv_forecast_sensor.json",
    "tests/golden/coord_two_zone.json",
    "tests/golden/cop_scale_learned.json",
    "tests/golden/cycling_cost.json",
@@ -3570,6 +3573,7 @@
    "custom_components/heatpump_optimizer/pump_schedule.py",
    "custom_components/heatpump_optimizer/pump_signals.py",
    "custom_components/heatpump_optimizer/pv.py",
+   "custom_components/heatpump_optimizer/pv_forecast.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
    "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
@@ -4383,6 +4387,7 @@
    "custom_components/heatpump_optimizer/pump_schedule.py",
    "custom_components/heatpump_optimizer/pump_signals.py",
    "custom_components/heatpump_optimizer/pv.py",
+   "custom_components/heatpump_optimizer/pv_forecast.py",
    "custom_components/heatpump_optimizer/py.typed",
    "custom_components/heatpump_optimizer/quick_setup.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
@@ -4438,6 +4443,7 @@
    "tests/golden/coord_dhw.json",
    "tests/golden/coord_grid_fee.json",
    "tests/golden/coord_minimal.json",
+   "tests/golden/coord_pv_forecast_sensor.json",
    "tests/golden/coord_two_zone.json",
    "tests/golden/cop_scale_learned.json",
    "tests/golden/cycling_cost.json",
@@ -4599,6 +4605,7 @@
    "custom_components/heatpump_optimizer/pump_schedule.py",
    "custom_components/heatpump_optimizer/pump_signals.py",
    "custom_components/heatpump_optimizer/pv.py",
+   "custom_components/heatpump_optimizer/pv_forecast.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
    "custom_components/heatpump_optimizer/repairs.py",
    "custom_components/heatpump_optimizer/replay_doc.py",
@@ -8013,7 +8020,7 @@
   },
   "tests/config_flow_steps.py": {
    "rc": 0,
-   "seconds": 32.5
+   "seconds": 96.2
   },
   "tests/cycle_lane.py": {
    "rc": 0,
@@ -8061,7 +8068,7 @@
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 39.3
+   "seconds": 100.4
   },
   "tests/features_model.py": {
    "rc": 0,
@@ -8085,11 +8092,11 @@
   },
   "tests/golden.py": {
    "rc": 0,
-   "seconds": 0.5
+   "seconds": 1.6
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 11.4
+   "seconds": 84.4
   },
   "tests/ha_contract.py": {
    "rc": 0,
