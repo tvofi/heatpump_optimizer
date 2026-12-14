@@ -9,8 +9,8 @@ Sources: tree `origin/main`, roster `origin/handoff/audit-r11-roster`, bus `orig
 | roster groups closed vs takt | 2 / 1.0 | 14 / 24.0 |
 | fly-ins closed | 0 | 8 |
 | main moves: group-carrying / record / roster-edit / fly-in | 1 / 0 / 0 / 0 | 8 / 2 / 1 / 8 |
-| first-pass fix-review yield | 0/0 (-) | 6/10 (0.60) |
-| blocked-class mix | none | ci-red:1, class-open:2, code-red:3, conflict:1, introduced-red:1, mutation-vacuous:1, tests-red:2 |
+| first-pass fix-review yield | 0/0 (-) | 6/9 (0.67) |
+| blocked-class mix | none | ci-red:1, class-open:2, code-red:3, introduced-red:1, tests-red:2 |
 | lead time per size (h, n/p50/max) | M n=1 p50=103.55 max=103.55 | L n=1 p50=146.38 max=146.38; M n=5 p50=27.05 max=159.49; S n=2 p50=14.48 max=163.65 |
 
 ### WIP by flow lane (snapshot at the window's end)
