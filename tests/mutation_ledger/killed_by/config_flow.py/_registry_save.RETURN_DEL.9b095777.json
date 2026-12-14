@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_registry_save RETURN_DEL 9b095777",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return {}, house_meter_page(cleaned if finish is None else finish(cleaned, merged, stored), stored)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}
