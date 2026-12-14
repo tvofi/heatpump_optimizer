@@ -2188,7 +2188,7 @@ def _self_priced_rounds(
         space, status, score = space_of(built.schedule, space)
         dhw = built.schedule
         prior, walked = walked, _walk_inputs(opt, space, dhw, p_max)
-        if np.allclose(walked[1], prior[1], atol=1e-4) and np.allclose(walked[2], prior[2], atol=1e-6):
+        if np.allclose(walked[1], prior[1], atol=1e-4) or np.allclose(walked[2], prior[2], atol=1e-6):
             break
     else:
         _LOGGER.debug(
