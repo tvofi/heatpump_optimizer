@@ -56,7 +56,7 @@ leak check does not, so a two-letter name cannot blank every word holding it.
 summary's ``plan_age_minutes`` is measured at that instant from
 ``last_optimization``. The published value is the age when the payload was
 built, up to one optimisation interval earlier, so a 14-minute-old plan read
-0.8 in the owner's bundle.
+0.8 in the live bundle.
 
 Its residue: the input watchdog's view is judged at the export -- every age,
 including the age its problem messages render, and both verdicts beside them,

@@ -108,7 +108,7 @@ Carry text (for `roster_edit.py append-carry R10-TRAIN-OVERLAP-GRADE`, citing `t
 ## P165: D15 bundles as a replay corpus (S6-V97)
 Verdict: DEFER -> owned by R10-REPLAY-REAL-DAY, which builds the one-real-day fixture from the round's only D15 bundle. A corpus needs a second bundle and a measured catch from the first. What would change the answer is the count of bundles held and the defects the one-day fixture catches. (Round-1 re-cut: the earlier ACCEPT's benefit was unmeasured.)
 Source: s6 `proposals.md` `## V97` (orchestrator, 2026-10-25, tvofi-accepted Q3, "design seat").
-Instances: the group's brief states that #2272's headline item, a real recorded day as a nightly-gated replay fixture, never landed. Round 10 holds one D15 bundle (the owner install, leads L1-L9).
+Instances: the group's brief states that #2272's headline item, a real recorded day as a nightly-gated replay fixture, never landed. Round 10 holds one D15 bundle (a live install, leads L1-L9).
 Cost: XS on top of the group: the fixture loader takes a directory of redacted bundles. The design-seat marking applies to the opt-in half, which is not built here.
 Binding: each real bundle is a regression fixture the synthetic suites cannot write.
 Closure saving: 0 h (quality, off the critical path).

@@ -125,8 +125,8 @@ function gridStates(plan) {
       st[`sensor.zz_probe_${String(i).padStart(3, "0")}`] = { state: "20.0",
         attributes: { unit_of_measurement: "°C", friendly_name: `Probe ${String(i).padStart(3, "0")}` } };
     }
-    for (const [id, v] of [["sensor.vedpanna_temperatur_temperature", "71.2"], ["sensor.vedpanna_temperatur_temperature_2", "48.9"]]) {
-      st[id] = { state: v, attributes: { unit_of_measurement: "°C", friendly_name: "Vedpanna temperatur" } };
+    for (const [id, v] of [["sensor.example", "71.2"], ["sensor.example_2", "48.9"]]) {
+      st[id] = { state: v, attributes: { unit_of_measurement: "°C", friendly_name: "Example sensor" } };
     }
     return st;
   };
@@ -326,7 +326,7 @@ function gridStates(plan) {
     // muted voice the rule that sets their colour has to be measured on
     // (R10-UX-SETUP).
     S("setup_unset_open", { states: setupStates(qaTopologies().coil), steps: [["cardClick"], ["page", "setup"], ["openUnset", "dhw_temp_entity"]] }),
-    S("picker_twins", { states: setupStates(qaTopologies().base, twins()), steps: [["cardClick"], ["page", "setup"], ["picker", "vedpanna"]] }),
+    S("picker_twins", { states: setupStates(qaTopologies().base, twins()), steps: [["cardClick"], ["page", "setup"], ["picker", "example"]] }),
   ];
 }
 

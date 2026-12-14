@@ -70,7 +70,8 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa:
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
 
 DT = 0.25
-LAT = 60.1
+#: The synthetic site: the tree's placeholder latitude.
+LAT = 59.33
 START = datetime(2026, 9, 1, 0, 0)
 
 #: name -> (UA truth / prior, aperture truth / model, mass factor)
@@ -149,7 +150,7 @@ def effective(arm):
     return (p.upper_floor_heat_loss + p.lower_floor_heat_loss * r) * s
 
 
-#: sensor quantization the owner's install shows (lower T6: 1 K steps; T4: integer)
+#: sensor quantization the reporting install shows (lower T6: 1 K steps; T4: integer)
 QUANT_LOWER = float(os.environ.get("IDENT_QUANT_LOWER", "0"))
 QUANT_OUT = os.environ.get("IDENT_QUANT_OUT", "0") == "1"
 DARK_W_M2 = float(os.environ.get("IDENT_DARK_W_M2", "1.0"))  # night only; 50 = the gains learner's "dark"

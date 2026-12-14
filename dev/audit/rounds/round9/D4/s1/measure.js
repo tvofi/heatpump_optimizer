@@ -527,7 +527,7 @@
         click(hit);
         await frame();
         const box = root().querySelector(".sp-filter");
-        if (box) { box.value = "vedpanna"; box.dispatchEvent(new Event("input", { bubbles: true, composed: true })); }
+        if (box) { box.value = "example"; box.dispatchEvent(new Event("input", { bubbles: true, composed: true })); }
       }
       await frame();
     }

@@ -1,7 +1,7 @@
 """The ``hpo-replay/1`` document: its allowlist, its sanitiser and ``violations``.
 
 One copy, read by both writers of the document (#2271): ``tools/replay/export.py``,
-which builds it from the recorder's SQLite file on the owner's box, and the
+which builds it from the recorder's SQLite file on the install's own box, and the
 debug bundle's replay half (``debugger.py``), which builds it at download time
 from Home Assistant's recorder history API. A rule changed here changes both,
 and ``tests/replay.py`` checks each against the same ``violations``.

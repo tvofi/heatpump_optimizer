@@ -4,7 +4,7 @@
   "step": "D15.M8",
   "title": "debug_replay seeds unmasked entity ids into a masked replay; learned heat-loss learners reset",
   "severity": "medium",
-  "claim": "On the owner's bundle, debug_replay.seed_stores writes 4 store-held entity ids that name no entity of the masked replay half, and over the 18-cycle window the replayed coordinator resets 2 learned heat-loss learners to the configuration ('its zone sensor changed') and warns 1 input unreadable; remapping those ids through the mask brings both counts to 0.",
+  "claim": "On the live bundle, debug_replay.seed_stores writes 4 store-held entity ids that name no entity of the masked replay half, and over the 18-cycle window the replayed coordinator resets 2 learned heat-loss learners to the configuration ('its zone sensor changed') and warns 1 input unreadable; remapping those ids through the mask brings both counts to 0.",
   "mechanism": "export/the debugger mask every entity id in the replay half to its role (replay_doc), but seed_stores remaps only the store KEY onto FakeEntry's test_entry and copies each document verbatim; thermal_learning (heat-loss zone entities), dhw_legionella, off_restore and snapshots keep the install's real ids. On load, _void_heat_loss_learners compares the stored zone entities with the masked config, finds them changed and voids house_heat_loss_scale and lower_floor_loss_ratio, so every M5/M8 reproduction plans on configuration defaults rather than the install's learned house; the legionella restore watches an entity the replay never has and reports it unreadable.",
   "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D15/s3/m8_replay.py --bundle B --start-h 18.5 --end-h 23",
@@ -34,7 +34,7 @@
     "note": "with every seeded id inside the mask no learner is voided and no input reads unreadable; the five replay judges read 0 in both arms, so the defect is invisible to the lane's own verdict"
   },
   "reproduction_steps": [
-    "Run the command on the owner's bundle (window 18.5-23 h after the replay half's start, 18 cycles): seeded_foreign_entity_ids=4, learner_resets_zone_sensor_changed=2, unreadable_warnings=1, all five judges 0.",
+    "Run the command on the live bundle (window 18.5-23 h after the replay half's start, 18 cycles): seeded_foreign_entity_ids=4, learner_resets_zone_sensor_changed=2, unreadable_warnings=1, all five judges 0.",
     "Re-run with --perturb remap-ids: 0, 0, 0.",
     "tools/replay/debug_replay.py --bundle B over the whole replay half logs the same two 'Learned ... reset to the configuration: its zone sensor changed' lines at its first cycle."
   ],

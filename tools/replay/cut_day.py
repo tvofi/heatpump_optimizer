@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cut one replay fixture out of a sealed multi-day ``hpo-replay/1`` export.
 
-The export (``export.py --days 7``) is the owner's recorded week, and at over
+The export (``export.py --days 7``) is an install's recorded week, and at over
 10 MB it is never committed. The replay lane reads a fixture in only three
 ways (``tests/replay.py:run_fixture``): each mapped input's state in force at
 a cycle instant, the weather entity's rows from that instant on (its
@@ -16,19 +16,22 @@ cycles.
 
 The entities the integration publishes are left out, because the lane never
 reads them and they are what the build that recorded the day did -- often
-the defect itself. The one exception is the away override the owner set from
+the defect itself. The one exception is the away override the user set from
 the integration's own away switch and return-time entity: the user's
 command, not the integration's output. ``controls.away`` carries it as
 events ``[time, active, return_time]``; the lane replays each through
 ``coordinator.async_set_away``, the call the switch and the datetime entity
 make. ``controls.reloads`` carries the minutes the integration reloaded in
 process -- every published entity ``unavailable``, every input readable --
-which the lane replays as a new entry handed the last publish. Both entities are masked to hashes, so they are found by what they
-did: the one published ``datetime`` entity is the return time, and the away
-switch is the one published switch that turned on within a few seconds of
-that return time being set. Anything else is refused.
+which the lane replays as a new entry handed the last publish. Each control's
+time is moved up to the grid instant the lane first applies it at
+(``on_grid``), so the file holds no time finer than the lane reads. Both
+entities are masked to hashes, so they are found by what they did: the one
+published ``datetime`` entity is the return time, and the away switch is the
+one published switch that turned on within a few seconds of that return time
+being set. Anything else is refused.
 
-    python3 tools/replay/cut_day.py EXPORT.json --day 2026-10-30 --out tests/replay/F.json
+    python3 tools/replay/cut_day.py EXPORT.json --day YYYY-MM-DD --out tests/replay/F.json
 """
 from __future__ import annotations
 
@@ -50,6 +53,15 @@ PAIRED = timedelta(seconds=10)
 
 def _ts(text: str) -> datetime:
     return datetime.fromisoformat(text)
+
+
+def on_grid(t: datetime, start: datetime) -> datetime:
+    """The first instant of the grid from ``start`` at or after ``t``, in UTC:
+    the cycle at which the lane (``tests/replay.py:run_fixture``) applies a
+    control recorded at ``t``, since it applies each at the first cycle instant
+    not before it. A ``t`` before ``start`` is ``start``."""
+    base = start.astimezone(ZoneInfo("UTC"))
+    return base + max(0, -((base - t) // GRID)) * GRID
 
 
 def grid(start: datetime, end: datetime) -> list[datetime]:
@@ -89,7 +101,7 @@ def _changes(series: list[tuple[datetime, object]]) -> list[tuple[datetime, obje
 
 
 def away_events(doc: dict, start: datetime, end: datetime) -> list[list]:
-    """The owner's away commands in ``[start, end)``, and the one in force at
+    """The user's away commands in ``[start, end)``, and the one in force at
     ``start``, from the published away switch and return-time entity."""
     states, published = doc["states"], doc["published"]
     dates = [e for e in published if e.startswith("datetime.")]
@@ -117,17 +129,18 @@ def away_events(doc: dict, start: datetime, end: datetime) -> list[list]:
         if event[1:] == (last or [None, None, None])[1:]:
             continue
         if t < start:
-            events = [[start.isoformat(), *event[1:]]] if event[1] else []
+            events = [[on_grid(start, start).isoformat(), *event[1:]]] if event[1] else []
         elif t < end:
-            events.append(event)
+            events.append([on_grid(t, start).isoformat(), *event[1:]])
         last = event
     return events
 
 
 def reloads(doc: dict, start: datetime, end: datetime) -> list[str]:
-    """The minutes in ``[start, end)`` at which every entity the integration
-    publishes went ``unavailable`` while every input stayed readable: the
-    integration reloaded in process (an options save), not Home Assistant."""
+    """The grid instants (``on_grid``) of the minutes in ``[start, end)`` at
+    which every entity the integration published went ``unavailable`` while
+    every input stayed readable: the integration reloaded in process (an
+    options save), not Home Assistant."""
     def unavailable(entities: list[str]) -> dict[str, set[str]]:
         out: dict[str, set[str]] = {}
         for eid in entities:
@@ -138,7 +151,7 @@ def reloads(doc: dict, start: datetime, end: datetime) -> list[str]:
         return out
 
     published, inputs = unavailable(doc["published"]), unavailable(doc["inputs"])
-    return sorted(minute for minute, gone in published.items()
+    return sorted(on_grid(_ts(minute), start).isoformat() for minute, gone in published.items()
                   if doc["published"] and len(gone) == len(doc["published"])
                   and not inputs.get(minute))
 

@@ -75,7 +75,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-# Above 735 s full gate / 560 s stress on the owner's box (#404).
+# Above 735 s full gate / 560 s stress on a seat Mac (#404).
 LEASE_SECONDS = 1800
 # The env override lets a demonstration run tests/run.sh against its own lock.
 DEFAULT_LOCK_DIR = Path(os.environ.get("HPO_GATE_LOCK_DIR") or "/tmp/hpo-gate.lock")

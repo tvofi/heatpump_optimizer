@@ -1243,7 +1243,7 @@
           },
           {
             "step": "M1",
-            "what": "Owner fixture (tests/replay/owner-2026-10-30-away.json) not finished on either axis: its solves ran ~3-5 s of solver CPU each at load1 8-11, and neither the 500-cycle retained run nor the 160-cycle payload run finished in ~70 min, so they were stopped. Every number here is from the synthetic fixture (synthetic-dhw-only.json). Next: retained.py --fixture owner --cycles 1100 and payload.py --fixture owner --cycles 160 in a quiet window (about 3 h)."
+            "what": "Owner fixture (tests/replay/install-away.json) not finished on either axis: its solves ran ~3-5 s of solver CPU each at load1 8-11, and neither the 500-cycle retained run nor the 160-cycle payload run finished in ~70 min, so they were stopped. Every number here is from the synthetic fixture (synthetic-dhw-only.json). Next: retained.py --fixture owner --cycles 1100 and payload.py --fixture owner --cycles 160 in a quiet window (about 3 h)."
           },
           {
             "step": "M1",

@@ -238,10 +238,10 @@ def _is(a: object, b: float, tol: float = 1e-9) -> bool:
 #: Temperature sensors that publish a SETPOINT the configuration supplies,
 #: not a reading of the house, by translation key, with the config value each
 #: is made of. Such a sensor equal to a ``ThermalState`` default is no leaked
-#: default when its configured value says the same: the owner's install
+#: default when its configured value says the same: the reporting install
 #: configures ``max_temperature`` 21.0, which ``mixing_valve.recommend_target``
 #: publishes as the valve target, and 21.0 is also ``room_temperature``'s
-#: default (14 offenders a cycle on owner-2026-10-30-away.json before this).
+#: default (14 offenders a cycle on install-away.json before this).
 #: Keyed on the entity AND the configured value, so the same 21.0 on a reading
 #: entity, or the setpoint at a default the config does not hold, still fires
 #: (``control:no_default:setpoint``). The climate entity's target is left out
@@ -398,7 +398,7 @@ def frozen_offenders(
             # Two distinct NON-ZERO matched values at least: a published 0.0
             # beside an input idling at 0.0 is a coincidence of zeros, not a
             # mirror, and so is one value met once beside those zeros (the
-            # owner's day: power_ratio 1.55 = mean(0/0.5, 1.55/0.5) on the cycle
+            # recorded day: power_ratio 1.55 = mean(0/0.5, 1.55/0.5) on the cycle
             # the pump read 1.55 kW). A mirror is seen at two values it tracked;
             # a 0/x signal that mirrors only one non-zero value is not judged.
             if len(matched) < MIRROR_MIN_HITS or len(matched) * 2 < len(both) \
@@ -484,7 +484,7 @@ COST_DETECTION = 2.0
 #: synthetic cycle's CPU on CI's runners to 0.61-0.66x: every runner class,
 #: not only the classes drawn since, by projecting each pre-cut draw through
 #: the cut ``COST_CUTS`` declares (R10-HOTFIX-REPLAY-CLASS-CUT).
-#: ``owner-2026-10-30-away.json`` (R10-REPLAY-REAL-DAY), the same rule, sqrt(2)
+#: ``install-away.json`` (R10-REPLAY-REAL-DAY), the same rule, sqrt(2)
 #: x the geometric midpoint of the readings' extremes, from the clean ``--one``
 #: replays of 2026-10-31/11-01: ``cpu_ratio`` over the Linux readings -- one CI
 #: ``replay`` job (249.0) and two 4-core boxes (217.8-278.7, 231.8-290.5) --
@@ -516,7 +516,7 @@ COST_DETECTION = 2.0
 #: ``cpu_ratio`` is keyed by runner class, ``COST_CLASS_BUDGETS``.
 #: Owner ``cpu_ratio`` re-derived by the same rule for 2c84a85c8c (#3602), the
 #: cut ``COST_CUTS`` declares: its engaged solve adds the commit stage to every
-#: space solve of the clamped owner install, and CI's clean owner draws moved
+#: space solve of the clamped recorded install, and CI's clean recorded-day draws moved
 #: from 204.2-271.2 to 383.1-453.8. Every draw before the cut projected by its
 #: factor, the owner draws span 361.9-480.5, one budget holds them, and sqrt(2)
 #: x their geometric midpoint is 589.7 (floor 294.8). ``loop_cpu_ratio`` the
@@ -538,7 +538,7 @@ COST_DETECTION = 2.0
 #: cut's ``from``, projects to 798.6: inside that span, so the same two.
 COST_BUDGETS: dict[str, dict[str, float]] = {
     "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
-    "owner-2026-10-30-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
+    "install-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
                                    "loop_cpu_ratio": 0.2275},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
@@ -607,7 +607,7 @@ COST_CUTS: tuple[dict, ...] = (
                   "cost is the runner's, not the code's, so the box bounds the "
                   "direction and the factor is CI's; "
                   "tools/audit/seat/replay_draws.py interleave re-runs the box arm"},
-    {"commit": "2c84a85c8c", "fixture": "owner-2026-10-30-away.json", "metric": "cpu_ratio",
+    {"commit": "2c84a85c8c", "fixture": "install-away.json", "metric": "cpu_ratio",
       "from": "2026-11-16T19:03:07Z", "factor": 1.7719,
       # #3602's merge (R11-OUTSIDE-HONEST-STARTS-RUNS). ``from`` is the merge's
       # time, not a branch commit's: no draw of the table carries the
@@ -616,14 +616,14 @@ COST_CUTS: tuple[dict, ...] = (
       # the old level. The CI runners' own factor: the geometric midpoint of
       # the clean draws after ``from`` (383.13-453.80, 26 jobs) over that of
       # the draws before it (204.23-271.15), 1.7719.
-      "evidence": "the owner install plans clamped levels, so its solve is engaged "
+      "evidence": "the recorded install plans clamped levels, so its solve is engaged "
                   "(start_price 0.3) and every space solve adds the commit stage "
                   "(_commit_runs, _resolved_runs' L-BFGS-B per run) after the relaxed "
                   "descent; no priced stop, so the unpriced second descent never runs "
                   "(_relaxed_plans returned one plan in all 58 calls of one replay). "
                   "The factor is CI's, as 17bb738485's is; no interleaved box arm: "
-                  "the owner replay costs about 12 CPU-minutes a run"},
-    {"commit": "689f33e265", "fixture": "owner-2026-10-30-away.json", "metric": "cpu_ratio",
+                  "the recorded replay costs about 12 CPU-minutes a run"},
+    {"commit": "689f33e265", "fixture": "install-away.json", "metric": "cpu_ratio",
       "from": "2026-11-20T20:03:54Z", "factor": 1.1945,
       # #3736's merge (R11-SEAM-solver), found by ordering main's nightly
       # ``slow`` owner draws on the first-parent history (R11-RED-4174-BISECT).
@@ -638,7 +638,7 @@ COST_CUTS: tuple[dict, ...] = (
                   "One 4-core Linux box, the parent and the merge replayed "
                   "concurrently: cycle CPU (cpu_ratio x ref_ms) 14467 -> 17136 ms, "
                   "1.18x"},
-    {"commit": "8a3ed5e2e8", "fixture": "owner-2026-10-30-away.json", "metric": "cpu_ratio",
+    {"commit": "8a3ed5e2e8", "fixture": "install-away.json", "metric": "cpu_ratio",
       "from": "2026-12-04T20:25:16Z", "factor": 1.1388,
       # #4070's merge (R11-HOTFIX-SOLVE-COST), found the same way. The CI
       # runners' own factor: the geometric midpoint of main's clean draws
@@ -654,7 +654,7 @@ COST_CUTS: tuple[dict, ...] = (
                   "the parent and the merge replayed concurrently twice: cycle CPU "
                   "(cpu_ratio x ref_ms) 18066 -> 20255 ms and 16650 -> 18945 ms, "
                   "1.12x and 1.14x"},
-    {"commit": "b392e366cd", "fixture": "owner-2026-10-30-away.json", "metric": "cpu_ratio",
+    {"commit": "b392e366cd", "fixture": "install-away.json", "metric": "cpu_ratio",
       "from": "2026-12-12T17:30:00Z", "factor": 1.3273,
       # After every draw of COST_DRAWS (the last 2026-12-11T00:58:18Z): no
       # CI draw carries the commit before its pull request merges.
@@ -680,7 +680,7 @@ COST_CLASS_GAP_MS = 2.0
 #: is fixture-independent and stays on the fixtures not named here, which the
 #: driver requires to exist.
 COST_ARMS_SKIPPED: dict[str, str] = {
-    "owner-2026-10-30-away.json": "a real install's solve: 16 cycles, most of the "
+    "install-away.json": "a real install's solve: 16 cycles, most of the "
     "lane's wall time (its own 'cycles over' line), so four would overrun the "
     "replay job; the arms run on the synthetic fixture",
 }
@@ -708,7 +708,7 @@ REPLAY_SIZING_DRAW = {"owner_s": 2424.3, "owner_cpu_ratio": 532.0176, "rest_s": 
 #: active command and their replay must carry it for at least one cycle
 #: (``away_offenders``'s ``expect_commanded``). A design choice: coverage is
 #: declared here, so a fixture cut without the command is refused, not passed.
-AWAY_COVERED = frozenset({"owner-2026-10-30-away.json"})
+AWAY_COVERED = frozenset({"install-away.json"})
 #: A reference solve after every this many cycles, beside the ones before
 #: and after the day, so the unit tracks the runner through the replay.
 COST_REF_EVERY = 8
@@ -1090,7 +1090,7 @@ def budget_wall_s(draw: dict[str, float] = REPLAY_SIZING_DRAW) -> float:
     """The lane's wall time on the sizing draw's runner with the owner fixture
     at its ``COST_BUDGETS`` ``cpu_ratio``: the most the lane may take before
     its cost check goes red, so the job's cap must leave headroom over it."""
-    budget = COST_BUDGETS["owner-2026-10-30-away.json"]["cpu_ratio"]
+    budget = COST_BUDGETS["install-away.json"]["cpu_ratio"]
     return draw["owner_s"] * budget / draw["owner_cpu_ratio"] + draw["rest_s"]
 
 
@@ -1162,7 +1162,7 @@ def controls() -> list[tuple[str, bool, str]]:
          inv_no_default([rec(device_class="temperature", state=21.0)], defaults, [21.0]))
     # A setpoint sensor at the value its config option holds is no default; the
     # same value on a reading, or the setpoint at a default the config does not
-    # hold, still is (owner-2026-10-30-away.json: max_temperature 21.0).
+    # hold, still is (install-away.json: max_temperature 21.0).
     valve = dict(device_class="temperature", key="valve_target_recommendation",
                  entity_id="sensor.valve_target_recommendation")
     conf = {"max_temperature": 21.0}
@@ -1205,7 +1205,7 @@ def controls() -> list[tuple[str, bool, str]]:
          frozen_offenders({"sensor.out": [1.0, 3.0, 1.0, 3.0, 3.0]}, inp),
          frozen_offenders({"sensor.out": [1.0, 3.0, 1.0, 3.0, 2.0]}, inp)
          + frozen_offenders({"sensor.zero": [0.0] * 5}, {"sensor.idle": [0.0] * 4 + [2.0]}))
-    # One non-zero value met once beside idle zeros (owner-2026-10-30-away.json,
+    # One non-zero value met once beside idle zeros (install-away.json,
     # prediction_accuracy.power_ratio against heat_pump_power) is no mirror; a
     # value that tracked the input at two non-zero values and then stuck is.
     pair("not_frozen:one_value_beside_zeros",
@@ -1436,10 +1436,10 @@ def controls() -> list[tuple[str, bool, str]]:
     res.append(("control:headroom:cap_read_is_linear", unread is None and took_s < 0.25,
                 f"read {unread} in {took_s:.3f} s"))
     pair("away:covered_names_are_committed",
-         away_covered_offenders({"owner-2026-10-30-awya.json"},
-                                {"owner-2026-10-30-away.json"}),
-         away_covered_offenders({"owner-2026-10-30-away.json"},
-                                {"owner-2026-10-30-away.json"}))
+         away_covered_offenders({"install-awya.json"},
+                                {"install-away.json"}),
+         away_covered_offenders({"install-away.json"},
+                                {"install-away.json"}))
     pair("cycle_cost:short_doubling", short_doubling(0.93), short_doubling(1.0001))
     pair("cycle_cost:unmetered_doubling", short_doubling(float("nan")), short_doubling(1.0))
     held = {"t": "t", "commanded_return": "r", "active": True, "override": True,
@@ -1470,6 +1470,38 @@ def controls() -> list[tuple[str, bool, str]]:
     return res
 
 
+#: The tree's placeholder location (central Stockholm, ``tests/debug_collect.py``'s
+#: pair) at the export's two decimals: the only location a committed fixture holds.
+PLACEHOLDER_LOCATION = (59.33, 18.06)
+#: A calendar date in a file name.
+DATED_NAME = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def fixture_identity_offenders(name: str, fixture: dict) -> list[str]:
+    """What ties a committed fixture to one household: a date in its name (the
+    name is quoted wherever the fixture is cited), or an entry location other
+    than ``PLACEHOLDER_LOCATION``. The export keeps that location to two
+    decimals whoever's install it is. A quick-setup building answer other than
+    the questionnaire's own default (``config_flow._QUESTIONNAIRE_DEFAULTS``)
+    also ties it. The export keeps the answers -- ``presets.house_grade``
+    grades against them -- so a real day has both replaced before it is
+    committed."""
+    from heatpump_optimizer.config_flow import _QUESTIONNAIRE_DEFAULTS
+
+    out = [f"{name}: a date in the name"] if DATED_NAME.search(name) else []
+    entry = fixture.get("entry") or {}
+    for section in ("data", "options"):
+        values = entry.get(section) or {}
+        loc = values.get("solar_location")
+        if loc is not None and (not isinstance(loc, dict) or (
+                loc.get("latitude"), loc.get("longitude")) != PLACEHOLDER_LOCATION):
+            out.append(f"{name}: entry.{section}.solar_location is not the placeholder")
+        out += [f"{name}: entry.{section}.{key} is not the questionnaire default"
+                for key, default in _QUESTIONNAIRE_DEFAULTS.items()
+                if key in values and values[key] != default]
+    return out
+
+
 def sanitiser_checks(paths: list[Path]) -> list[tuple[str, bool, str]]:
     """The export's rules, and nightly_ha's A10 coordinate rule, on each fixture."""
     import export
@@ -1487,6 +1519,15 @@ def sanitiser_checks(paths: list[Path]) -> list[tuple[str, bool, str]]:
         res.append((f"away_coverage:{path.name}",
                     not away_coverage_offenders(path.name, events),
                     f"{len(events)} away event(s)"))
+        wrong = fixture_identity_offenders(path.name, json.loads(path.read_text()))
+        res.append((f"fixture_identity:{path.name}", not wrong, "; ".join(wrong)))
+    # The null control: a dated name, a location off the placeholder and a
+    # building answer off the questionnaire default are each named.
+    off = fixture_identity_offenders(
+        "install-" + "2026-01-02" + "-away.json",
+        {"entry": {"options": {"solar_location": {"latitude": 59.0, "longitude": 18.06},
+                               "building_era": "pre_1960"}}})
+    res.append(("control:fixture_identity_names_each", len(off) == 3, "; ".join(off)))
     # The null control: an unsanitised payload is refused by the same rules.
     raw = {"format": export.FORMAT, "entry": {"data": {"tibber_token": "abc123xyz",
            "solar_location": {"latitude": 59.334591}}, "options": {}},
@@ -1619,8 +1660,8 @@ LEAK_PROBES = {
     "n11_host_path_unit": {"unit_of_measurement": "home.local/api/x"},
     "entry_n13_text_in_entity_key": {"weather_entity": "Storgatan 12 Stockholm"},
     "n14_mac_no_colons": {"options": ["aabbccddeeff"]},
-    # The owner's street address (R10-REPLAY-REAL-DAY): a street and its house
-    # number as a text state, and free text in an entry key the allowlist keeps.
+    # A street address (R10-REPLAY-REAL-DAY): a street and its house number as
+    # a text state, and free text in an entry key the allowlist keeps.
     "state_street_number": {"state": "Exempelgatan 12B"},
     "entry_free_text": {"ecl110_state_topic": "Anna Exempel"},
 }
@@ -2516,11 +2557,15 @@ def leak_copy_checks() -> list[tuple[str, bool, str]]:
     return res
 
 
+#: The return time ``_week_doc``'s away command sets.
+_WEEK_RETURN = "2026-11-02T08:00:00+00:00"
+
+
 def _week_doc() -> dict:
     """Two invented days of a sealed export: a thermometer every five minutes
     with its unit on the first row only, the away switch and its return time
     set together on day two (a restart's ``unavailable`` between), and a
-    second switch the owner toggled on its own."""
+    second switch the user toggled on its own."""
     tz = "Europe/Stockholm"
     t0 = datetime(2026, 10, 29, tzinfo=timezone(timedelta(hours=1)))
 
@@ -2529,7 +2574,7 @@ def _week_doc() -> dict:
 
     thermo = [[at(m), f"{20 + (m % 60) / 100:.2f}", {"unit_of_measurement": "°C"} if m == 0
                else None, None] for m in range(-30, 48 * 60, 5)]
-    away_on, other_on = 24 * 60 + 16 * 60 + 42.9, 20 * 60 + 59
+    away_on, other_on = 24 * 60 + 9 * 60 + 7.4, 20 * 60 + 59
     return {"format": "hpo-replay/1", "time_zone": tz, "recorder_schema": 53,
             "window": {"start": t0.isoformat(), "end": (t0 + timedelta(days=2)).isoformat()},
             "entry": {"data": {"indoor_temp_entity": "sensor.indoor_temp"}, "options": {}},
@@ -2540,14 +2585,14 @@ def _week_doc() -> dict:
                 "sensor.price": [[at(h * 60), f"{1 + h / 100:.2f}", None, None]
                                  for h in range(-1, 48)],
                 "datetime.e_00000000aa": [[at(-30), "unknown", None, None],
-                                          [at(away_on), "2026-10-31T19:00:00+00:00", None, None],
+                                          [at(away_on), _WEEK_RETURN, None, None],
                                           [at(away_on + 60), "unavailable", None, None],
-                                          [at(away_on + 61), "2026-10-31T19:00:00+00:00", None, None],
-                                          [at(away_on + 177), "unknown", None, None]],
+                                          [at(away_on + 61), _WEEK_RETURN, None, None],
+                                          [at(away_on + 131), "unknown", None, None]],
                 "switch.e_00000000bb": [[at(-30), "off", None, None], [at(away_on), "on", None, None],
                                         [at(away_on + 60), "unavailable", None, None],
                                         [at(away_on + 61), "on", None, None],
-                                        [at(away_on + 177), "off", None, None]],
+                                        [at(away_on + 131), "off", None, None]],
                 "switch.e_00000000cc": [[at(-30), "off", None, None], [at(other_on), "on", None, None],
                                         [at(other_on + 123), "off", None, None],
                                         [at(away_on + 60), "unavailable", None, None],
@@ -2583,12 +2628,23 @@ def cut_day_checks() -> list[tuple[str, bool, str]]:
                 str(sorted(day["states"]))))
     events = day["controls"]["away"]
     res.append(("cut_day:away_command_from_the_paired_switch_restart_skipped",
-                [e[1:] for e in events] == [[True, "2026-10-31T19:00:00+00:00"], [False, None]]
-                and events[0][0].startswith("2026-10-30T16:42"), str(events)))
+                [e[1:] for e in events] == [[True, _WEEK_RETURN], [False, None]]
+                and _ts(events[0][0]) == _ts("2026-10-30T09:15:00+01:00"), str(events)))
+    # The minute every published entity went away, as recorded (off the grid).
+    t0_day2 = _ts(doc["states"]["switch.e_00000000bb"][2][0]).replace(second=0, microsecond=0)
     res.append(("cut_day:reload_is_every_published_entity_gone_and_no_input",
-                day["controls"]["reloads"] == [(t0_day2 := _ts(events[0][0]).replace(
-                    second=0, microsecond=0) + timedelta(minutes=60)).isoformat()],
+                day["controls"]["reloads"] == [cut_day.on_grid(t0_day2, _ts(day["window"]["start"]))
+                                               .isoformat()],
                 str(day["controls"]["reloads"])))
+    # A control keeps no time finer than the lane reads: each sits on the cut's
+    # grid (or its end), the instant the lane first applies it. The null: the
+    # recorded switch-on time itself is off the grid, so the check can fail.
+    on_grid = set(instants) | {_ts(day["window"]["end"])}
+    times = [e[0] for e in events] + day["controls"]["reloads"]
+    recorded_on = _ts(doc["states"]["switch.e_00000000bb"][1][0])
+    res.append(("cut_day:control_times_on_the_lane_grid",
+                bool(times) and all(_ts(t) in on_grid for t in times)
+                and recorded_on not in on_grid, str(times)))
     restart = json.loads(json.dumps(doc))
     restart["states"]["sensor.indoor_temp"].append(
         [t0_day2.isoformat(), "unavailable", None, None])
@@ -3179,7 +3235,7 @@ SYSID_KERNELS = ("identify", "identify_slab", "_size_step_power", "_unadoptable"
 #: ``away`` holds the set_away override with a return ahead and the house
 #: below its recovery target (D14-s1-01: the recovery estimate); ``learner``
 #: opens the space-heating learners' gates, which the DHW-only fixture keeps
-#: shut, so the interval replay runs; ``whatif`` replays the owner's day,
+#: shut, so the interval replay runs; ``whatif`` replays the recorded day,
 #: whose steady plan prices the fuse advisor's what-if reference days
 #: (``whatif.reference_days``), a seam the DHW-only day never reaches
 #: (D14-s3-03); its first cycle prices them, so half an hour (one cycle at the
@@ -3188,7 +3244,7 @@ _SYNTHETIC = "synthetic-dhw-only.json"
 KERNEL_ARMS = {"base": (_SYNTHETIC, 3.0), "fallback": (_SYNTHETIC, 3.0),
                "sysid": (_SYNTHETIC, 6.0), "away": (_SYNTHETIC, 3.0),
                "learner": (_SYNTHETIC, 3.0),
-               "whatif": ("owner-2026-10-30-away.json", 0.5)}
+               "whatif": ("install-away.json", 0.5)}
 
 
 def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
