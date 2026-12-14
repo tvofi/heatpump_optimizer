@@ -1,6 +1,7 @@
 {
   "state": "claimed",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-14T10:30:59Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "a44aeb04ced258d1b343c49deecd0e67",
+  "note": "active on cloud-2 (lazy pv_forecast import & body_push)",
+  "updated_at": "2026-12-14T15:34:39Z",
+  "worker": "cloud-2"
 }
