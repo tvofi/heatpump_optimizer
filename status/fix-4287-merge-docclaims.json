@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "b5aff1514804873f892b7bfdc76ca2b4",
-  "updated_at": "2026-12-14T05:26:50Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T06:18:03Z",
+  "note": "re-enqueued as fix-4287-merge-docclaims-r2 (continuing active worker)"
 }
