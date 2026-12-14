@@ -144,7 +144,7 @@ from . import duty_legs, heat_energy, runs
 
 _LOGGER = logging.getLogger(__name__)
 
-#: The share of the horizon's cheapest steps stored heat is bought back in:
+#: The share of the horizon's cheapest steps stored heat is bought back in: (null control)
 #: the settlement's refill price is that quantile of the window's prices, and
 #: under a part-load derate its refill rate is the heat spread over that share.
 _REFILL_PRICE_QUANTILE = 0.25
