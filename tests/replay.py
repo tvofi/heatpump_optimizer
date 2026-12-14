@@ -530,9 +530,15 @@ COST_DETECTION = 2.0
 #: Job 146685971237 (run 47819551238, ref_ms 24.22) read cpu_ratio 601.6347
 #: on the clamped-caps head, where a cap under the floor is an Off step: inside
 #: those draws, so the rule over the table including it returns the same two.
+#: Owner ``cpu_ratio`` re-derived by the same rule for b392e366cd, the fourth
+#: owner cut: the two-zone DHW path's first space solve runs seven starts, not
+#: five (D0-s1-01). Every draw projected through the four owner cuts spans
+#: 653.4-867.5, and sqrt(2) x its geometric midpoint is 1064.7 (floor 532.3);
+#: ``loop_cpu_ratio`` stays 0.2275. Job 146685971237's draw, before this
+#: cut's ``from``, projects to 798.6: inside that span, so the same two.
 COST_BUDGETS: dict[str, dict[str, float]] = {
     "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
-    "owner-2026-10-30-away.json": {"cpu_ratio": 802.1454, "peak_kib": 3740.0,
+    "owner-2026-10-30-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
                                    "loop_cpu_ratio": 0.2275},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
@@ -648,6 +654,17 @@ COST_CUTS: tuple[dict, ...] = (
                   "the parent and the merge replayed concurrently twice: cycle CPU "
                   "(cpu_ratio x ref_ms) 18066 -> 20255 ms and 16650 -> 18945 ms, "
                   "1.12x and 1.14x"},
+    {"commit": "b392e366cd", "fixture": "owner-2026-10-30-away.json", "metric": "cpu_ratio",
+      "from": "2026-12-12T17:30:00Z", "factor": 1.3273,
+      # After every draw of COST_DRAWS (the last 2026-12-11T00:58:18Z): no
+      # CI draw carries the commit before its pull request merges.
+      # The factor is one 4-core Linux box's, sequential and loaded pairs:
+      # the geometric midpoint of the head's draws (854.838, 888.5842) over
+      # main a5dbe3d3a0's (664.2844, 649.0441). CI's own is not yet drawn.
+      "evidence": "the owner install is two-zone with DHW, so every initial space solve "
+                  "of the DHW path refines two more starts (_dhw_space_starts: the "
+                  "reference thermostat's energy at 0.35x and 0.20x); warm solves keep "
+                  "one start. A code cost, not a runner's: the box bounds it as CI would"},
 )
 #: A class border is a gap of at least this between two consecutive job
 #: rulers. On the draws of ``COST_DRAWS`` the largest step the rule leaves
@@ -1484,7 +1501,7 @@ def sanitiser_checks(paths: list[Path]) -> list[tuple[str, bool, str]]:
     res.append(("control:sanitise_clears",
                 not export.violations(export.sanitise(raw, conf, dropped), conf),
                 f"dropped {len(dropped)} value(s)"))
-    return res + leak_probes() + tibber_price_checks() + recorder_checks() + mask_checks() + leak_copy_checks() + cut_day_checks()
+    return res + leak_probes() + tibber_price_checks() + away_toggle_checks() + recorder_checks() + mask_checks() + leak_copy_checks() + cut_day_checks()
 
 
 #: The review of #1508's leak probe (the first eleven): shapes of private data a recorder
@@ -1699,7 +1716,58 @@ def tibber_price_checks() -> list[tuple[str, bool, str]]:
                                                "price_entity": "sensor.nordpool_kwh_se3_sek"}),
             lambda o: o.startswith("None rows=")),
     }
-    return [(f"tibber_price:{name}", ok(out), out) for name, (out, ok) in cases.items()]
+    res = [(f"tibber_price:{name}", ok(out), out) for name, (out, ok) in cases.items()]
+    # The refusal itself names no candidate, two homes undecided or one home
+    # unrecorded: the debug bundle carries its text (``debug.manifest.replay``),
+    # and a Tibber price sensor's id is derived from the home's address. Only
+    # the export's exit lists them (``two_homes_refused`` above, the control).
+    import export
+
+    reg = [{"entity_id": r[0], "platform": "tibber", "unique_id": r[1],
+            "translation_key": r[2]} for r in both]
+    said = []
+    for rows, recorded in ((reg, lambda eid: True), (reg[:1], lambda eid: False)):
+        try:
+            said.append(f"chose {export._doc.choose_price_entity({}, rows, recorded)}")
+        except export._doc.Refused as err:
+            said.append(str(err))
+    res.append(("tibber_price:refusal_names_no_candidate",
+                all(t.startswith("the Tibber price source") and a not in t and b not in t
+                    for t in said), " | ".join(said)))
+    return res
+
+
+def away_toggle_checks() -> list[tuple[str, bool, str]]:
+    """A binary_sensor chosen as the away toggle leaves the export only by its role
+    (``mask_ids``): its id, which can follow one person, appears nowhere in the
+    document, while its readings are carried under ``binary_sensor.away_presence``."""
+    import export
+    import synthesize
+
+    toggle = "binary_sensor.annas_phone_home"
+    series, data = synthesize._series, synthesize.ENTRY_DATA
+    synthesize.ENTRY_DATA = {**data, "away_presence_entity": toggle}
+
+    def patched(series=series):
+        out = series()
+        out[toggle] = [(synthesize.DAY + timedelta(hours=h), "on" if h % 2 else "off", {})
+                       for h in range(-1, 24)]
+        return out
+
+    synthesize._series = patched
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            db = synthesize.write_install(Path(tmp))
+            with contextlib.redirect_stderr(io.StringIO()):
+                payload = export.build_export(
+                    Path(tmp), db, 1, (synthesize.DAY + timedelta(days=1)).date().isoformat(),
+                    None, [], None)
+        text = json.dumps(payload)
+        return [("away_toggle:export_carries_role_not_id",
+                 "annas_phone" not in text and "binary_sensor.away_presence" in text,
+                 f"id present={'annas_phone' in text}")]
+    finally:
+        synthesize._series, synthesize.ENTRY_DATA = series, data
 
 
 # --- the recorder a ``recorder: db_url`` names, and the masked document --------
@@ -1949,6 +2017,20 @@ def recorder_checks() -> list[tuple[str, bool, str]]:
                     "neither SQLite nor" in bad
                     and not any(c in bad for c in (_CANARY_KEY, _CANARY_USER, "core-mariadb", "ftp:"))
                     and bad == plain, bad[-200:]))
+        # A password holding a URL delimiter, raw as SQLAlchemy's grammar admits
+        # (password: anything up to the first `@`), reaches the driver whole and
+        # is printed nowhere: urlsplit would end the host at it and print the rest
+        # as a port. A delimiter-free password is the control.
+        for name, key in (("slash", "Kq7/zrT2vB"), ("hash", "Kq7#zrT2vB"),
+                          ("query", "Kq7?zrT2vB"), ("plain", "Kq7zrT2vBx")):
+            try:
+                delim, said = _export_mariadb(fake, tmp, db_url=_DB_URL.replace(_CANARY_KEY, key))
+            except ValueError as err:
+                delim, said = None, f"uncaught {err}"
+            res.append((f"recorder:db_url_password_with_delimiter_read:{name}",
+                        delim is not None and fake.kwargs.get("password") == key
+                        and fake.kwargs.get("host") == "core-mariadb"
+                        and "zrT2" not in said, "password fragment printed or not passed whole"))
         flag, _ = _export_mariadb(fake, tmp, db_url=_DB_URL.replace("homeassistant", "hadb"))
         res.append(("recorder:db_url_flag_read", flag is not None
                     and fake.kwargs.get("database") == "hadb", str(fake.kwargs.get("database"))))

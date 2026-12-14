@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_dhw_space_starts CLAMP_DROP aa611b69",
+  "killed_by": "tests/env_drift.py",
+  "old": "    ref_kwh = float(np.sum(np.minimum(reference_power[: len(headroom)], headroom)) * dt)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`ref_kwh = float(np.sum((reference_power[: len(headroom)])) * dt)`) took tests/env_drift.py from rc=0 failed=0 to rc=1 failed=2."
+}

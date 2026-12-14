@@ -106,7 +106,7 @@ import sqlite3
 import sys
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import SplitResult, parse_qs, unquote, urlsplit
 from zoneinfo import ZoneInfo
 
 DOMAIN = "heatpump_optimizer"
@@ -140,11 +140,16 @@ tibber_price_candidates, mapped_entities = _doc.tibber_price_candidates, _doc.ma
 
 
 def choose_price_entity(config: dict, registry: list[dict], recorded) -> str:
-    """``replay_doc.choose_price_entity``, its refusal this command's exit."""
+    """``replay_doc.choose_price_entity``, its refusal this command's exit with
+    the candidates listed: the refusal names none, and this terminal is the
+    person's own, who picks ``--price-entity`` from them."""
     try:
         return _doc.choose_price_entity(config, registry, recorded)
     except _doc.Refused as err:
-        raise SystemExit(str(err)) from None
+        listed = ", ".join(
+            f"{c}{'' if recorded(c) else ' (no numeric state in the window)'}"
+            for c in tibber_price_candidates(registry)) or "none"
+        raise SystemExit(f"{err}, one of: {listed}") from None
 
 
 def entry_keys(*candidates: Path) -> frozenset[str]:
@@ -296,8 +301,26 @@ class Recorder:
 MYSQL_DRIVERS = ("MySQLdb", "pymysql")
 
 
+#: A URL's credentials as SQLAlchemy's URL grammar reads them: the user up to a
+#: ``:`` or ``/``, the password up to the first ``@``.
+_USERINFO = re.compile(r"(?P<user>[^:/]*)(?::(?P<password>[^@]*))?@")
+
+
+def _mysql_url(url: str) -> tuple[SplitResult, str, str]:
+    """``url`` split as SQLAlchemy splits it: the rest without its credentials,
+    the user and the password. The credentials come off first, so a raw ``/``,
+    ``#`` or ``?`` in the password, which that grammar admits, neither ends the
+    host early nor reaches ``urlsplit``, whose errors quote the host part."""
+    scheme, _, rest = url.partition("://")
+    creds = _USERINFO.match(rest)
+    if creds is None:
+        return urlsplit(url), "", ""
+    parts = urlsplit(f"{scheme}://{rest[creds.end():]}")
+    return parts, unquote(creds["user"]), unquote(creds["password"] or "")
+
+
 def _mysql(url: str) -> Recorder:
-    parts, label = urlsplit(url), MYSQL_LABEL
+    (parts, user, password), label = _mysql_url(url), MYSQL_LABEL
     wanted = ("pymysql",) if parts.scheme.endswith("+pymysql") else MYSQL_DRIVERS
     module = None
     for name in wanted:
@@ -312,11 +335,15 @@ def _mysql(url: str) -> Recorder:
             f"{' or '.join(wanted)} module, which the Home Assistant container ships: "
             "run this inside it (the SSH add-on's `docker exec -it homeassistant`)")
     query = {k: v[-1] for k, v in parse_qs(parts.query).items()}
-    kwargs = {"host": parts.hostname or "localhost", "user": unquote(parts.username or ""),
-              "password": unquote(parts.password or ""), "database": parts.path.lstrip("/"),
+    kwargs = {"host": parts.hostname or "localhost", "user": user,
+              "password": password, "database": parts.path.lstrip("/"),
               "charset": query.get("charset", "utf8mb4")}
-    if parts.port:
-        kwargs["port"] = parts.port
+    try:
+        port = parts.port
+    except ValueError:
+        raise SystemExit(f"the recorder {label}'s URL has a port that is not a number") from None
+    if port:
+        kwargs["port"] = port
     if "unix_socket" in query:
         kwargs["unix_socket"] = query["unix_socket"]
     try:
