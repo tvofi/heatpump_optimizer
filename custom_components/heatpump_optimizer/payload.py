@@ -311,6 +311,8 @@ class SavingsMonth(TypedDict, total=False):
     # With wood configured, ``wood_fuel.saving_wood_cost``'s answer for the
     # row: "not_counted" where the month holds unpriced wood hours.
     saving_wood_cost: NotRequired[str]
+    # On a hybrid month, "not_counted" where any hybrid heat/price was unpriced.
+    saving_hybrid_cost: NotRequired[str]
 
 
 class NarrativeItem(TypedDict):

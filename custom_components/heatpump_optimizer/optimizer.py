@@ -59,7 +59,7 @@ from . import heat_price, mixing_valve, pv, slot_drivers
 from .const import (
     DEFAULT_CYCLING_COST,
     DEFAULT_PRICE_RISK_LAMBDA,
-    DEFAULT_TANK_ROOM_TEMP,
+    DEFAULT_TANK_ROOM_TEMP, HYBRID_SOURCE,
     WOOD_TANK_MAX_TEMP,
 )
 from .batchmath import row_sums
@@ -116,15 +116,8 @@ from .thermal_model import (
     added_power_for_heat_per_cop_kw,
 )
 from .valve_store import (
-    SecondSource,
-    end_price,
-    fuel_cost,
-    fuel_report,
-    priced_source,
-    valve_charge_demand,
-    valve_hold_temperature,
-    valve_top_draw,
-    valve_top_equilibrium,
+    SecondSource, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
+    source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
 )
 from .tariff import (
     CapacityTariff,
@@ -3281,14 +3274,15 @@ class ForecastSeries:
     fuel_sek_per_kwh: Mapping[str, float | None] | None = None
 
 
-def _planned_fuel_sek(h: _Horizon) -> dict[str, float]:
+def _planned_fuel_sek(h: _Horizon, source_kw: np.ndarray | None = None) -> dict[str, float]:
     """Each priced source's fuel over the horizon: its cost per kWh times the
     heat it is planned to deliver, the series the kernel saw. One entry per
     supplier in ``heat_kw``; a supplier registers its planned heat there."""
-    heat_kw = {WOOD_SOURCE: h.external_heat_kw}
+    heat_kw: dict[str, np.ndarray | None] = {WOOD_SOURCE: h.external_heat_kw, HYBRID_SOURCE: source_kw}
+    costs = {**(h.fuel_sek_per_kwh or {}), **({} if (sc := getattr(h, "source_cost", None)) is None else {HYBRID_SOURCE: sc})}
     return {
-        source: float(cost) * float(np.sum(heat)) * h.dt if (heat := heat_kw[source]) is not None else 0.0
-        for source, cost in (h.fuel_sek_per_kwh or {}).items()
+        source: source_planned_sek(cost, heat, h.dt) if (heat := heat_kw[source]) is not None else 0.0
+        for source, cost in costs.items()
         if cost is not None and source in heat_kw
     }
 
@@ -5823,7 +5817,7 @@ class HeatPumpOptimizer:
         deferred_cost = self._settle_horizon(
             h, weather, comfort_targets, _sharing_wood_side(baseline_end, optimized_end), optimized_end, baseline_cost,
         )
-        fuel_cost = _planned_fuel_sek(h)
+        fuel_cost = _planned_fuel_sek(h, source_kw)
         savings = baseline_cost - predicted_cost - deferred_cost - sum(fuel_cost.values())
 
         t_elapsed = (_time_mod.monotonic() - t_start) * 1000
@@ -6083,7 +6077,7 @@ class HeatPumpOptimizer:
                 outdoor_temps, dhw_cap=float(dhw_floor_temps[-1]), humidity=h.humidity
             ),
         )
-        fuel_cost = _planned_fuel_sek(h)
+        fuel_cost = _planned_fuel_sek(h, source_kw)
         savings = baseline_cost - predicted_cost - deferred_cost - sum(fuel_cost.values())
 
         t_elapsed = (_time_mod.monotonic() - t_start) * 1000
@@ -6300,9 +6294,8 @@ class HeatPumpOptimizer:
         optimized_end: ThermalState,
         prices: np.ndarray,
         outdoor_temps: np.ndarray,
-        include_dhw: bool = False,
-        caps: dict[str, float] | None = None,
-        humidity: np.ndarray | None = None,
+        include_dhw: bool = False, caps: dict[str, float] | None = None,
+        humidity: np.ndarray | None = None, source_price: float | None = None,
     ) -> float:
         """Cost of restoring the heat the optimized plan left unstored.
 
@@ -6376,7 +6369,8 @@ class HeatPumpOptimizer:
             if cop_store != cop:
                 gap = mass * (_capped(ref_end, store) - _capped(plan_end, store))
                 electrical += gap / cop_store - gap / cop
-        return float(_bought_back(p, electrical, len(prices), self.config.dt_hours) * refill_price)
+        cost = float(_bought_back(p, electrical, len(prices), self.config.dt_hours) * refill_price)
+        return cap_deferred_cost(cost, stored_gap, source_price)
 
     def reference_day(self, inputs: SolveInputs) -> tuple[list[float], float]:
         """The thermostat's setpoints over the week ``inputs``' horizon opens and
@@ -6509,14 +6503,13 @@ class HeatPumpOptimizer:
         tanks as measured, is bounded by the house's end alone.
         """
         caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity)
+        source_price = end_price(h.second_source, h.source_cost)
         house_end = self._deferred_energy_cost(
             baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
-            caps=caps, humidity=h.humidity,
-        )
+            caps=caps, humidity=h.humidity, source_price=source_price)
         end = house_end if dhw_caps is None else self._deferred_energy_cost(
             baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
-            include_dhw=True, caps=dhw_caps, humidity=h.humidity,
-        )
+            include_dhw=True, caps=dhw_caps, humidity=h.humidity, source_price=source_price)
         return end - self._start_gap_cost(
             h.initial_state, weather, reference_targets, h.money_prices, h.outdoor_temps,
             caps, h.humidity, space_baseline_cost, house_end,

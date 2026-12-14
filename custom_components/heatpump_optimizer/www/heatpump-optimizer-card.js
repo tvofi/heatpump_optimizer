@@ -333,6 +333,9 @@ const STRINGS = {
     "savings.meter_floor_note": "No saving is stated for a month whose baseline used under half the energy the meter recorded: a baseline that low is a fault, not a saving.",
     "savings.wood_note": "The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.",
     "savings.wood_estimated": "The saving subtracts an estimated firewood cost.",
+    "savings.hybrid_not_counted": "second source not counted",
+    "savings.hybrid_note": "The saving includes heat from the second heat source. Its cost is not counted: the price or the interval's modelled heat is missing.",
+    "savings.hybrid_estimated": "The saving subtracts the second heat source's fuel cost.",
     "savings.empty": "No settled savings months yet.",
     "receipt.closed": "{month} \u00b7 closed",
     "receipt.saved": "Saved {amount} {unit} ({pct}) against a plain thermostat",
@@ -1291,6 +1294,9 @@ const STRINGS = {
     "savings.meter_floor_note": "Inget sparande anges för en månad vars referens använde under hälften av den energi mätaren registrerade: en så låg referens är ett fel, inte ett sparande.",
     "savings.wood_note": "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte: dess pris eller givarna som uppskattar den saknas.",
     "savings.wood_estimated": "Sparandet drar av en uppskattad vedkostnad.",
+    "savings.hybrid_not_counted": "extrakälla ej räknad",
+    "savings.hybrid_note": "Sparandet inkluderar värme från den extra värmekällan. Dess kostnad räknas inte: priset eller intervallets modellerade värme saknas.",
+    "savings.hybrid_estimated": "Sparandet drar av den extra värmekällans bränslekostnad.",
     "savings.empty": "Inga avräknade sparandemånader ännu.",
     "receipt.closed": "{month} \u00b7 avslutad",
     "receipt.saved": "Sparade {amount} {unit} ({pct}) mot en vanlig termostat",
@@ -2189,6 +2195,9 @@ const STRINGS = {
     "savings.wood_note": "Die Einsparung enthält Wärme aus Holz. Die Kosten für das Brennholz sind nicht berücksichtigt: Preis oder Sensoren für die Schätzung fehlen.",
     "savings.wood_estimated": "Die Einsparung zieht geschätzte Brennholzkosten ab.",
     "savings.wood_not_counted": "Brennholz nicht berücksichtigt",
+    "savings.hybrid_not_counted": "Zweitquelle nicht gezählt",
+    "savings.hybrid_note": "Die Einsparung enthält Wärme des zweiten Wärmeerzeugers. Seine Kosten werden nicht gezählt: Preis oder modellierte Intervallwärme fehlen.",
+    "savings.hybrid_estimated": "Die Einsparung zieht die Brennstoffkosten des zweiten Wärmeerzeugers ab.",
     "savings.empty": "Noch keine abgeschlossenen Einsparungsmonate.",
     "receipt.closed": "{month} · abgeschlossen",
     "receipt.saved": "{amount} {unit} ({pct}) gegenüber einem einfachen Thermostat gespart",
@@ -2913,6 +2922,9 @@ const STRINGS = {
     "savings.wood_not_counted": "polttopuuta ei laskettu",
     "savings.wood_note": "Säästö sisältää puusta saadun lämmön. Polttopuun kustannusta ei lasketa: sen hinta tai sitä arvioivat anturit puuttuvat.",
     "savings.wood_estimated": "Säästöstä vähennetään arvioitu polttopuukustannus.",
+    "savings.hybrid_not_counted": "toista lähdettä ei laskettu",
+    "savings.hybrid_note": "Säästö sisältää toisen lämmönlähteen lämmön. Sen kustannusta ei lasketa: hinta tai välin mallinnettu lämpö puuttuu.",
+    "savings.hybrid_estimated": "Säästöstä vähennetään toisen lämmönlähteen polttoainekustannus.",
     "savings.empty": "Ei vielä päättyneitä säästökuukausia.",
     "receipt.closed": "{month} · suljettu",
     "receipt.saved": "Säästetty {amount} {unit} ({pct}) tavalliseen termostaattiin verrattuna",
@@ -3630,6 +3642,9 @@ const STRINGS = {
     "savings.wood_not_counted": "ved ikke regnet med",
     "savings.wood_note": "Besparelsen inkluderer varme fra ved. Vedens kostnad er ikke regnet med: prisen eller sensorene som anslår den mangler.",
     "savings.wood_estimated": "Besparelsen trekker fra en anslått vedkostnad.",
+    "savings.hybrid_not_counted": "ekstrakilde ikke regnet",
+    "savings.hybrid_note": "Besparelsen inkluderer varme fra den ekstra varmekilden. Kostnaden regnes ikke med: pris eller intervallets modellerte varme mangler.",
+    "savings.hybrid_estimated": "Besparelsen trekker fra brenselkostnaden til den ekstra varmekilden.",
     "savings.empty": "Ingen avregnede besparelsesmåneder ennå.",
     "receipt.closed": "{month} · avsluttet",
     "receipt.saved": "Sparte {amount} {unit} ({pct}) mot en vanlig termostat",
@@ -4347,6 +4362,9 @@ const STRINGS = {
     "savings.wood_not_counted": "brænde ikke medregnet",
     "savings.wood_note": "Besparelsen omfatter varme fra brænde. Brændets omkostning er ikke medregnet: prisen eller sensorerne, der anslår den, mangler.",
     "savings.wood_estimated": "Besparelsen fratrækker en anslået brændeomkostning.",
+    "savings.hybrid_not_counted": "ekstrakilde ikke talt",
+    "savings.hybrid_note": "Besparelsen inkluderer varme fra den ekstra varmekilde. Dens omkostning tælles ikke med: pris eller intervallets modellerede varme mangler.",
+    "savings.hybrid_estimated": "Besparelsen trækker brændstofomkostningen for den ekstra varmekilde fra.",
     "savings.empty": "Endnu ingen afsluttede besparelsesmåneder.",
     "receipt.closed": "{month} · afsluttet",
     "receipt.saved": "Sparet {amount} {unit} ({pct}) i forhold til en almindelig termostat",
@@ -13853,14 +13871,12 @@ const RECEIPT_CSS = `
 
 const finiteNum = (n) => typeof n === "number" && Number.isFinite(n);
 
-/** The note a wood house's month carries, by its own row's saving_wood_cost
- * (ledger _fuel_columns), never the price in force now: the estimated firewood
- * cost subtracted, or the cost not counted, where the row states no saving;
- * "" without wood. */
-function woodNoteKey(row) {
-  const cost = row ? row.saving_wood_cost : undefined;
-  if (cost === "estimated") return "savings.wood_estimated";
-  return cost === "not_counted" ? "savings.wood_note" : "";
+/** The note a fuel source's month carries, by its own row's saving_<source>_cost
+ * (ledger _fuel_columns), never the price in force now: the fuel cost subtracted,
+ * or the cost not counted, where the row states no saving; "" without that source. */
+function sourceNoteKey(row, source) {
+  const cost = row ? row[`saving_${source}_cost`] : undefined;
+  return cost === "estimated" ? `savings.${source}_estimated` : cost === "not_counted" ? `savings.${source}_note` : "";
 }
 
 /** The latest receipt's lines, its total and where its spot money went. */
@@ -13886,19 +13902,18 @@ function receiptHtml(st, rows, cur) {
     lines.push(tr(L("receipt.line_wear"), starts, L("receipt.not_priced")));
   }
   const row = rows.find((x) => x && x.month === r.month);
-  const wood = woodNoteKey(row);
+  const fuelNotes = ["wood", "hybrid"].map((s) => {
+    const k = sourceNoteKey(row, s);
+    return k ? `<div class="receipt-sub receipt-${s}-note">${esc(L(k))}</div>` : "";
+  }).join("");
   const saved = row && finiteNum(row.savings_sek)
     ? `<div>${esc(L("receipt.saved", {
         amount: row.savings_sek.toFixed(2), unit: cur,
         pct: finiteNum(row.savings_pct) ? `${row.savings_pct.toFixed(0)} %` : "—",
-      }))}</div>${wood
-        ? `<div class="receipt-sub receipt-wood-note">${esc(L(wood))}</div>`
-        : ""}`
+      }))}</div>${fuelNotes}`
     : row && row.below_meter_floor
       ? `<div class="receipt-sub receipt-floor-note">${esc(L("savings.meter_floor_note"))}</div>`
-      : wood
-        ? `<div class="receipt-sub receipt-wood-note">${esc(L(wood))}</div>`
-        : "";
+      : fuelNotes;
   const covers = basis.map((n) => L(`receipt.line_${n}`).toLowerCase()).join(", ");
   const reasons = Object.entries(r.reasons || {})
     .filter(([, e]) => e && finiteNum(e.sek) && e.sek > 0)
@@ -19035,11 +19050,13 @@ class HeatpumpOptimizerCard extends HTMLElement {
       const floor = row.below_meter_floor
         ? ` <span class="savings-est savings-floor">${esc(L("savings.below_meter_floor"))}</span>`
         : "";
-      const unpriced = row.saving_wood_cost === "not_counted"
-        ? ` <span class="savings-est savings-wood">${esc(L("savings.wood_not_counted"))}</span>`
-        : "";
+      const fuelBadges = [["wood", "savings-wood"], ["hybrid", "savings-hybrid"]]
+        .map(([s, cls]) => row[`saving_${s}_cost`] === "not_counted"
+          ? ` <span class="savings-est ${cls}">${esc(L(`savings.${s}_not_counted`))}</span>`
+          : "")
+        .join("");
       return `<tr class="${row.estimated ? "estimated" : ""}">
-        <td>${esc(String(row.month || ""))}${est}${old}${floor}${unpriced}</td>
+        <td>${esc(String(row.month || ""))}${est}${old}${floor}${fuelBadges}</td>
         <td class="num">${money(row.baseline_sek)}</td>
         <td class="num">${money(row.actual_sek)}</td>
         <td class="num">${mag(row.savings_sek)}<span class="sv-val">${money(row.savings_sek)}</span></td>
@@ -19051,9 +19068,10 @@ class HeatpumpOptimizerCard extends HTMLElement {
     // the decimal points out of line.
     const head = (key) => `${esc(L(key))} (${esc(cur)})`;
     // One note per label the rows carry, each month badged by its own.
-    const woodNote = ["estimated", "not_counted"]
-      .filter((cost) => rows.some((r) => r && r.saving_wood_cost === cost))
-      .map((cost) => `<div class="savings-wood-note">${esc(L(woodNoteKey({ saving_wood_cost: cost })))}</div>`)
+    const fuelNotes = [["wood", "savings-wood-note"], ["hybrid", "savings-floor-note savings-hybrid-note"]]
+      .flatMap(([s, cls]) => ["estimated", "not_counted"]
+        .filter((cost) => rows.some((r) => r && r[`saving_${s}_cost`] === cost))
+        .map((cost) => `<div class="${cls}">${esc(L(sourceNoteKey({ [`saving_${s}_cost`]: cost }, s)))}</div>`))
       .join("");
     // R10-SAV-METER-FLOOR: a month withheld under the meter floor says why.
     const floorNote = rows.some((r) => r && r.below_meter_floor)
@@ -19068,7 +19086,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
         <th class="num">${esc(L("savings.col_pct"))}</th>
       </tr></thead>
       <tbody>${rows.map(tr).join("")}</tbody>
-    </table>${woodNote}${floorNote}`;
+    </table>${fuelNotes}${floorNote}`;
   }
 
   // The sensor advisor page's renderer and wiring live at module level

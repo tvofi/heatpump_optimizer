@@ -2537,6 +2537,222 @@ R.check(
 
 
 # ---------------------------------------------------------------------------
+# R11-OUTSIDE-HYBRID-SOURCE-P4 part 4 (#4001, Markus8510): settled fuel,
+# hybrid basis meta, unpriced hours, and D12 hybrid-removed row parity.
+# ---------------------------------------------------------------------------
+R.section("R11-OUTSIDE-HYBRID-SOURCE-P4 part 4 (#4001, Markus8510): settled hybrid fuel and ledger")
+from heatpump_optimizer import const as _hs_const, coordinator as _hs_cm, hybrid_source as _hs_hy  # noqa: E402
+from heatpump_optimizer.inputs import InputReader as _HsReader  # noqa: E402
+
+_HS_P4_CFG = {
+    _hs_const.CONF_HYBRID_SOURCE_ENABLED: True,
+    _hs_const.CONF_MIXING_VALVE_MODE: "manual",
+    _hs_const.CONF_BUFFER_TANK_VOLUME: 750.0,
+    _hs_const.CONF_HYBRID_SOURCE_COST: 0.5,
+}
+_HS_P4_AV = {**_HS_P4_CFG, _hs_const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "input_boolean.boiler"}
+_HS_P4_WOOD_BOTH = {**_HS_P4_CFG, _hs_const.CONF_WOOD_FURNACE_ENABLED: True}
+
+
+def _hs_p4_pending(cfg, states=None, flags=_hs_hy.HybridFlags(), cooling=False):
+    now = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc)
+    hass = FakeHass(states or {})
+    return _hs_hy.pending_settlement(cfg, flags, _HsReader(hass, cfg, now=now), cooling=cooling)
+
+
+def _hs_p4_month(snaps, hybrid_configured=True, late=False):
+    led = _wc_ledger.MonthlyLedger()
+    t0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    for i in range(400):
+        snap = {} if late and i < 200 else (snaps[i] if isinstance(snaps, list) else snaps)
+        led.observe_spot_and_settle_savings(
+            t0 + timedelta(minutes=15 * i), 1.0,
+            {"power": 1.6, "baseline_kw": 2.0, **snap}, 0.4, 0.25)
+    return led, led.savings_months(datetime(2026, 2, 10, tzinfo=timezone.utc),
+                                   hybrid_configured=hybrid_configured)[0]
+
+
+_hs_p4_p_ok = _hs_p4_pending(_HS_P4_CFG)
+_hs_p4_s_ok = _hs_hy.settled_snapshot(_HS_P4_CFG, _hs_p4_p_ok, (2.0, 0.0), 0.25)
+_hs_p4_s_idle = _hs_hy.settled_snapshot(_HS_P4_CFG, _hs_p4_p_ok, (0.0, 0.0), 0.25)
+_hs_p4_p_nocost = _hs_p4_pending({k: v for k, v in _HS_P4_CFG.items() if k != _hs_const.CONF_HYBRID_SOURCE_COST})
+_hs_p4_s_nocost_hit = _hs_hy.settled_snapshot(_HS_P4_CFG, _hs_p4_p_nocost, (2.0, 0.0), 0.25)
+_hs_p4_s_nocost_idle = _hs_hy.settled_snapshot(_HS_P4_CFG, _hs_p4_p_nocost, (0.0, 0.0), 0.25)
+_hs_p4_s_noreplay = _hs_hy.settled_snapshot(_HS_P4_CFG, _hs_p4_p_ok, None, 0.25)
+_hs_p4_s_unavail = {
+    "disabled": _hs_hy.settled_snapshot(
+        _HS_P4_CFG, _hs_p4_pending(_HS_P4_CFG, flags=_hs_hy.HybridFlags(enabled=False)), None, 0.25),
+    "off": _hs_hy.settled_snapshot(
+        _HS_P4_AV, _hs_p4_pending(_HS_P4_AV, {"input_boolean.boiler": FakeState("off")}), None, 0.25),
+    "cooling": _hs_hy.settled_snapshot(
+        _HS_P4_CFG, _hs_p4_pending(_HS_P4_CFG, cooling=True), None, 0.25),
+}
+_hs_p4_s_unmod = {
+    "manual": _hs_hy.settled_snapshot(
+        _HS_P4_CFG, _hs_p4_pending(_HS_P4_CFG, flags=_hs_hy.HybridFlags(manual=True)), (2.0, 0.0), 0.25),
+    "unknown": _hs_hy.settled_snapshot(
+        _HS_P4_AV, _hs_p4_pending(_HS_P4_AV, {"input_boolean.boiler": FakeState("unknown")}), None, 0.25),
+    "stale": _hs_hy.settled_snapshot(
+        _HS_P4_AV, {"hybrid_basis": True, "hybrid_reason": _hs_hy.REASON_STALE, "hybrid_cost": 0.5},
+        (2.0, 0.0), 0.25),
+    "bad_dt": _hs_hy.settled_snapshot(_HS_P4_CFG, _hs_p4_p_ok, (2.0, 0.0), 0.0),
+}
+_hs_p4_s_old_av = _hs_hy.settled_snapshot(
+    _HS_P4_AV,
+    _hs_p4_pending(_HS_P4_AV, {"input_boolean.boiler": FakeState(
+        "on", last_updated=datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc) - timedelta(days=2),
+        last_reported=datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc) - timedelta(days=2))}),
+    (2.0, 0.0), 0.25)
+R.check(
+    "part 4 pending & settled_snapshot: priced heat emits kW & cost, idle/unavailable omit fuel and keep "
+    "hybrid_basis, unmodelled/missing cost emit unpriced entry, and wood+hybrid / unconfigured emit empty",
+    _hs_p4_s_ok == {"hybrid_basis": True, "fuel": {"hybrid": [8.0, 0.5]}}
+    and _hs_p4_s_old_av == {"hybrid_basis": True, "fuel": {"hybrid": [8.0, 0.5]}}
+    and _hs_p4_s_idle == {"hybrid_basis": True}
+    and _hs_p4_s_nocost_hit == {"hybrid_basis": True, "fuel": {"hybrid": [8.0, None]}}
+    and _hs_p4_s_nocost_idle == {"hybrid_basis": True}
+    and _hs_p4_s_noreplay == {"hybrid_basis": True, "fuel": {"hybrid": [None, 0.5]}}
+    and all(v == {"hybrid_basis": True} for v in _hs_p4_s_unavail.values())
+    and all(v == {"hybrid_basis": True, "fuel": {"hybrid": [None, 0.5]}} for v in _hs_p4_s_unmod.values())
+    and _hs_p4_pending({}) == {} and _hs_hy.settled_snapshot({}, {}, (2.0, 0.0), 0.25) == {}
+    and _hs_p4_pending(_HS_P4_WOOD_BOTH) == {} and _hs_hy.settled_snapshot(_HS_P4_WOOD_BOTH, {"hybrid_basis": True}, (2.0, 0.0), 0.25) == {},
+    f"ok={_hs_p4_s_ok} idle={_hs_p4_s_idle} nocost={_hs_p4_s_nocost_hit}/{_hs_p4_s_nocost_idle} "
+    f"noreplay={_hs_p4_s_noreplay} unavail={_hs_p4_s_unavail} unmod={_hs_p4_s_unmod}",
+)
+
+_, _hs_p4_row_plain = _hs_p4_month({}, hybrid_configured=False)
+_hs_p4_led_ok, _hs_p4_row_ok = _hs_p4_month({**_hs_p4_p_ok, **_hs_p4_s_ok})
+_, _hs_p4_row_off = _hs_p4_month(_hs_p4_s_unavail["off"])
+_, _hs_p4_row_dis = _hs_p4_month(_hs_p4_s_unavail["disabled"])
+_, _hs_p4_row_cool = _hs_p4_month(_hs_p4_s_unavail["cooling"])
+_, _hs_p4_row_man = _hs_p4_month(_hs_p4_s_unmod["manual"])
+_, _hs_p4_row_unk = _hs_p4_month(_hs_p4_s_unmod["unknown"])
+_, _hs_p4_row_nocost = _hs_p4_month(_hs_p4_s_nocost_hit)
+_, _hs_p4_row_pre = _hs_p4_month({}, hybrid_configured=True)
+_hs_p4_led_mid_p, _hs_p4_row_mid_p = _hs_p4_month({**_hs_p4_p_ok, **_hs_p4_s_ok}, late=True)
+_hs_p4_led_mid_u, _hs_p4_row_mid_u = _hs_p4_month(_hs_p4_s_unmod["manual"], late=True)
+_hs_p4_led_mid_i, _hs_p4_row_mid_i = _hs_p4_month(_hs_p4_s_idle, late=True)
+
+R.check(
+    "part 4 ledger: priced fuel reduces saving, stamps HYBRID_FUEL_BASIS_META (not wood FUEL_BASIS_META), "
+    "unavailable equals mode-off saving bit-for-bit, unmodelled/pre-hybrid/mid-month give savings_sek None",
+    _hs_p4_row_ok.get("fuel_sek") == {"hybrid": 400.0}
+    and abs(_hs_p4_row_ok["savings_sek"] - (_hs_p4_row_plain["savings_sek"] - 400.0)) < 1e-9
+    and _hs_p4_row_ok.get("saving_hybrid_cost") == "estimated"
+    and "saving_wood_cost" not in _hs_p4_row_ok
+    and _hs_p4_row_ok["calibration_basis"] == "meter"
+    and _wc_ledger.FUEL_BASIS_META not in (_hs_p4_led_ok.months["2026-01"].get("meta") or {})
+    and _wc_ledger.HYBRID_FUEL_BASIS_META in (_hs_p4_led_ok.months["2026-01"].get("meta") or {})
+    and not _wc_ledger.wood_month(_hs_p4_led_ok.months["2026-01"], False)
+    and _hs_p4_row_off["savings_sek"] == _hs_p4_row_plain["savings_sek"]
+    and _hs_p4_row_dis["savings_sek"] == _hs_p4_row_plain["savings_sek"]
+    and _hs_p4_row_cool["savings_sek"] == _hs_p4_row_plain["savings_sek"]
+    and _hs_p4_row_off.get("saving_hybrid_cost") == "estimated"
+    and all(r["savings_sek"] is None and r.get("saving_hybrid_cost") == "not_counted"
+            for r in (_hs_p4_row_man, _hs_p4_row_unk, _hs_p4_row_nocost,
+                      _hs_p4_row_pre, _hs_p4_row_mid_p, _hs_p4_row_mid_u, _hs_p4_row_mid_i))
+    and "saving_hybrid_cost" not in _hs_p4_row_plain,
+    f"ok={_hs_p4_row_ok} off={_hs_p4_row_off} pre={_hs_p4_row_pre}",
+)
+
+# D12 hybrid removed: every mark hybrid_month reads, each alone, preserves kept == gone & label.
+_hs_p4_removed = {
+    "priced": _hs_p4_led_ok,
+    "idle": _hs_p4_month(_hs_p4_s_idle)[0],
+    "off": _hs_p4_month(_hs_p4_s_unavail["off"])[0],
+    "unmodelled": _hs_p4_month(_hs_p4_s_unmod["manual"])[0],
+    "mid_priced": _hs_p4_led_mid_p,
+    "mid_unmodelled": _hs_p4_led_mid_u,
+}
+_hs_p4_rem_bad = {
+    k: (kept, gone)
+    for k, led in _hs_p4_removed.items()
+    for kept, gone in ([
+        led.savings_months(datetime(2026, 2, 10, tzinfo=timezone.utc), hybrid_configured=hc)[0]
+        for hc in (True, False)],)
+    if kept != gone or "saving_hybrid_cost" not in gone
+}
+_hs_p4_null_led = _hs_p4_month({}, hybrid_configured=False)[0]
+_hs_p4_null_row = _hs_p4_null_led.savings_months(
+    datetime(2026, 2, 10, tzinfo=timezone.utc), hybrid_configured=False)[0]
+R.check(
+    "part 4 D12 removed: every mark hybrid_month reads preserves row equality and label once config removed; "
+    "plain month has no label",
+    not _hs_p4_rem_bad and "saving_hybrid_cost" not in _hs_p4_null_row
+    and _wc_ledger.hybrid_month({"lines": {_wc_ledger.FUEL_LINE_PREFIX + "hybrid": {}}, "meta": {}}, False)
+    and _wc_ledger.hybrid_month({"lines": {}, "meta": {"hybrid" + _wc_ledger.UNPRICED_META_SUFFIX: {}}}, False)
+    and _wc_ledger.hybrid_month({"lines": {}, "meta": {_wc_ledger.HYBRID_FUEL_BASIS_META: {}}}, False),
+    f"bad={_hs_p4_rem_bad} null={_hs_p4_null_row}",
+)
+
+# End-to-end Coordinator 2-interval loop: reading at start of interval 1 is captured
+# before interval 2 overwrites observed().reading, and replay settles into ledger + _grid_view.
+from types import MethodType as _HsMethodType  # noqa: E402
+from homeassistant.util import dt as _hs_dt  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationResult as _HsOptRes  # noqa: E402
+
+
+def _hs_p4_coord_loop():
+    hass = FakeHass({
+        "sensor.indoor": FakeState("21.0", attributes={"unit_of_measurement": "\u00b0C"}),
+        "sensor.outdoor": FakeState("-5.0", attributes={"unit_of_measurement": "\u00b0C"}),
+        "input_boolean.boiler": FakeState("on"),
+    })
+    cfg = {
+        "tibber_token": "x", "weather_entity": "weather.home",
+        "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        **_HS_P4_AV,
+    }
+    c = _hs_cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
+    c._mode = "auto"
+    t0 = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc)
+    c._prices = [{"starts_at": (t0 + timedelta(hours=h)).isoformat(), "total": 1.0, "price": 1.0} for h in range(30)]
+    opt = SimpleNamespace(
+        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[],
+        power_schedule=[1.0] * 96, dhw_power_schedule=[0.0] * 96,
+        baseline_power_schedule=[2.0] * 96, baseline_power_kw=2.0,
+    )
+    opt.sensor_trajectory = _HsMethodType(_HsOptRes.sensor_trajectory, opt)
+    opt.zone_trajectories = _HsMethodType(_HsOptRes.zone_trajectories, opt)
+    c._optimization_result = opt
+    c._current_state.room_temperature = 21.0
+    c._current_state.outdoor_temperature = -5.0
+    c._current_action = {"power": 1.0, "mode": "heat", "baseline_kw": 2.0}
+    try:
+        for _i in range(97):
+            _hs_dt.freeze(t0 + timedelta(minutes=15 * _i))
+            # Interval 1 captures boiler ON (reading=on, cost=0.5) into _pending_prediction;
+            # then observed().reading is overwritten to OFF before t1 settlement, while
+            # _observe_hybrid_interval replayed (2.0, 0.0) for [t0, t1].
+            if _i == 0:
+                c.hass.states.set("input_boolean.boiler", FakeState("on"))
+            c._record_accuracy()
+            if _i == 0:
+                c.hass.states.set("input_boolean.boiler", FakeState("off"))
+            _hs_hy.observe(c, reading=SimpleNamespace(ok=True, flag=False, stale=False),
+                           interval=(2.0, 0.0) if _i == 0 else (0.0, 0.0))
+        _hs_dt.freeze(t0 + timedelta(days=2))
+        grid = c._grid_view()
+    finally:
+        _hs_dt.freeze(None)
+    row = grid["savings_months"][0]
+    line = c._ledger.line("2026-01", _wc_ledger.FUEL_LINE_PREFIX + "hybrid")
+    return line, row
+
+
+_hs_p4_e2e_line, _hs_p4_e2e_row = _hs_p4_coord_loop()
+R.check(
+    "part 4 coordinator loop: captured interval-start reason/cost survives interval-2 reading overwrite "
+    "and settles replayed heat into ledger line + _grid_view row",
+    abs(_hs_p4_e2e_line["kwh"] - 2.0) < 1e-9
+    and abs(_hs_p4_e2e_line["sek"] - 1.0) < 1e-9
+    and _hs_p4_e2e_row.get("fuel_sek") == {"hybrid": 31.0}
+    and _hs_p4_e2e_row.get("saving_hybrid_cost") == "estimated",
+    f"line={_hs_p4_e2e_line} row={_hs_p4_e2e_row}",
+)
+
+
+# ---------------------------------------------------------------------------
 # R11-MUTPIN-narrative: the narrative's two bounds, the noise floor of a
 # zero-energy line and a price list shorter than the schedule
 # ---------------------------------------------------------------------------
