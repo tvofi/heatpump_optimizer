@@ -16140,7 +16140,8 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "note": "cut 2026-12-09 by standing-dispatch-20261209 on the orchestrator ruling 3 (route #4067 carry 1199c51d by finding-propagation): R11-OUTSIDE-HYBRID-SOURCE is carries-open with no live seat; this group is the live owner of its part 4; overlap admitted (R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-no-indoor-lower-floor, R11-OUTSIDE-THERMAL-PRICE, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): carry 1199c51d from #4067 re-routed: R11-OUTSIDE-HYBRID-SOURCE carries-open with PR #4106 merged and no live owner (finding-propagation.md)"
+    "note": "cut 2026-12-09 by standing-dispatch-20261209 on the orchestrator ruling 3 (route #4067 carry 1199c51d by finding-propagation): R11-OUTSIDE-HYBRID-SOURCE is carries-open with no live seat; this group is the live owner of its part 4; overlap admitted (R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-no-indoor-lower-floor, R11-OUTSIDE-THERMAL-PRICE, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): carry 1199c51d from #4067 re-routed: R11-OUTSIDE-HYBRID-SOURCE carries-open with PR #4106 merged and no live owner (finding-propagation.md)",
+    "pr": 4295
    }
   },
   {
