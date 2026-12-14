@@ -1,0 +1,121 @@
+claims hygiene: origin/main ok
+=== config_flow_steps ===
+Invalid per-day DHW window 'x' for dhw_windows_mon (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+Invalid per-day DHW window 'x' for dhw_windows_tue (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+Invalid per-day DHW window 'x' for dhw_windows_wed (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+Invalid per-day DHW window 'x' for dhw_windows_thu (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+Invalid per-day DHW window 'x' for dhw_windows_fri (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+Invalid per-day DHW window 'x' for dhw_windows_sat (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+
+=== Initial config flow, walked end to end ===
+  ok   option_range reads the options table's own number selector for its key
+  ok   option_range refuses 'prefill_offer', which has no number field
+  ok   option_range refuses 'no_such_option_key', which has no number field
+
+-- #590 NumberSelector / advanced convention
+  ok   walker refuses a NumberSelector built outside _number
+  ok   walker accepts _number and _widen_to_fit
+  ok   walker refuses _number that omits mode
+  ok   walker refuses description={advanced: True}
+...
+  ok   R11-LATE-P1-OPTIONS: null -- describe_setup reads a well-typed tank volume
+  ok   R11-LATE-P1-OPTIONS: topology._slot_extras reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- _slot_extras reads a well-typed setpoint
+  ok   R11-LATE-P1-OPTIONS: an unset mixing-valve target publishes a 0.0 setpoint
+  ok   R11-LATE-P1-OPTIONS: quiet_windows.measured_ceiling_kw on stored compressor_freq_min_hz reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: quiet_windows.measured_ceiling_kw on stored compressor_freq_max_hz reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- a well-typed stored max Hz scales the ceiling
+  ok   R11-LATE-P1-OPTIONS: thermal_model.ThermalParameters.from_config reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- from_config reads a well-typed tank volume
+  ok   R11-LATE-P1-OPTIONS: thermal_model._flow_curve_values reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- _flow_curve_values reads a well-typed target
+  ok   R11-LATE-P1-OPTIONS: thermal_model.ThermalParameters.from_config on stored mixing_valve_target reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- from_config reads a well-typed mixing_valve_target
+  ok   R11-LATE-P1-OPTIONS: thermal_model.ThermalParameters.from_config on stored buffer_max_temperature reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- from_config reads a well-typed buffer_max_temperature
+  ok   R11-LATE-P1-OPTIONS: thermal_model.ThermalParameters.from_config on stored max_temperature reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- from_config reads a well-typed max_temperature
+  ok   R11-LATE-P1-OPTIONS: presets.preset_from_config reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- preset_from_config reads a well-typed ratio
+  ok   R11-LATE-P1-OPTIONS: presets.preset_from_config on stored heated_area reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- preset_from_config reads a well-typed area
+  ok   R11-LATE-P1-OPTIONS: quick_setup.derive on stored heated_area reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: quick_setup.suggested_answers reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- suggested_answers reads a well-typed volume
+  ok   R11-LATE-P1-OPTIONS: config_flow._dhw_min_too_close on stored dhw_setpoint reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: config_flow._dhw_min_too_close on stored dhw_min_temperature reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- a well-typed stored setpoint still closes the deadband
+  ok   R11-LATE-P1-OPTIONS: config_flow._silent_schedule_errors reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- a well-typed stored fraction of 1.0 is still refused
+  ok   R11-LATE-P1-OPTIONS: null -- derive reads a well-typed area
+  ok   R11-LATE-P1-OPTIONS: modbus_prefill._plant reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: null -- _plant scales by a well-typed nominal COP
+
+-- config_flow helpers: the boundary each one decides
+  ok   a Tibber 503 reads as cannot_connect, not as a bad token
+  ok   a min-only field widens its min to a stored -5
+  ok   a max-only field widens its max to a stored 25
+  ok   an unbounded field never converts a stored value
+  ok   a stored value on a bound leaves that bound exactly as declared
+  ok   an in-range page keeps its own schema object
+  ok   a disabled legionella cycle above the limit gives no warning
+  ok   a listed entity with no state is not a house-power candidate
+  ok   a prefill on its field's min or max fits; one past either does not
+  ok   only a real friendly name enters the display map
+  ok   1.5 vs 1 differ both ways, 1 vs 1.0 is the same, the miss is False
+  ok   the context's entry id picks its entry; no id falls back to the first
+  ok   a furnace on stays True unposted; a posted None saves as False
+  ok   every rendered flow error is recovered on the flow that rendered it
+RESULT flow_error_triples=67
+RESULT unrecovered_flow_error_triples=0
+
+RESULT flow_checks_covered=693/693 checks
+RESULT step_user happy=7/7 error_branches=11/11
+RESULT step_user_sensors happy=2/2 error_branches=0/0
+RESULT step_finish_setup happy=5/5 error_branches=0/0
+RESULT step_quick_setup happy=4/4 error_branches=0/0
+RESULT step_finish_now happy=1/1 error_branches=0/0
+RESULT step_temperature happy=5/5 error_branches=12/12
+RESULT step_building happy=1/1 error_branches=0/0
+RESULT step_building_describe happy=3/3 error_branches=0/0
+RESULT step_building_extras happy=1/1 error_branches=1/1
+RESULT step_thermal happy=4/4 error_branches=1/1
+RESULT step_zones happy=3/3 error_branches=0/0
+RESULT step_dhw happy=2/2 error_branches=4/4
+RESULT step_weather_sensitivity happy=2/2 error_branches=0/0
+RESULT step_setup_overview happy=6/6 error_branches=0/0
+RESULT step_reauth_confirm happy=3/3 error_branches=2/2
+RESULT step_opt_init happy=5/5 error_branches=3/3
+RESULT step_opt_advanced happy=3/3 error_branches=0/0
+RESULT step_opt_setup_overview happy=4/4 error_branches=0/0
+RESULT step_opt_entities happy=53/53 error_branches=7/7
+RESULT step_opt_entities_metering happy=50/50 error_branches=6/6
+RESULT step_opt_entities_pump happy=40/40 error_branches=0/0
+RESULT step_opt_comfort happy=7/7 error_branches=4/4
+RESULT step_opt_hot_water happy=17/17 error_branches=9/9
+RESULT step_opt_hot_water_tank happy=11/11 error_branches=3/3
+RESULT step_opt_hot_water_pumps happy=6/6 error_branches=0/0
+RESULT step_opt_building happy=44/44 error_branches=7/7
+RESULT step_opt_thermal_model happy=16/16 error_branches=3/3
+RESULT step_opt_thermal_model_zones happy=11/11 error_branches=1/1
+RESULT step_opt_tuning happy=3/3 error_branches=0/0
+RESULT step_opt_heat_curve happy=15/15 error_branches=9/9
+RESULT step_opt_building_preset happy=3/3 error_branches=0/0
+RESULT step_opt_grid happy=6/6 error_branches=5/5
+RESULT step_opt_grid_connection happy=8/8 error_branches=6/6
+RESULT step_opt_grid_fees happy=7/7 error_branches=5/5
+RESULT step_opt_solar_pv happy=10/10 error_branches=0/0
+RESULT step_opt_away happy=11/11 error_branches=0/0
+RESULT step_opt_learning happy=3/3 error_branches=0/0
+RESULT step_opt_learning_features happy=1/1 error_branches=0/0
+RESULT step_opt_modbus_prefill happy=24/24 error_branches=5/5
+RESULT step_opt_quick_setup happy=14/14 error_branches=0/0
+RESULT options_steps_covered=25/25 pages
+RESULT step_reconfigure happy=7/7 error_branches=3/3
+RESULT reauth_round_trips=1
+RESULT reconfigure_round_trips=1
+RESULT options_close_round_trips=1
+RESULT duplicate_aborts=1
+
+ALL 908 checks PASSED

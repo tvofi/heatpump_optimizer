@@ -1,0 +1,123 @@
+=== merge_train.py classify e21fbded2d --pr 4271 --stage review ===
+RED e21fbded2d545b0807091e02905be58dfde29919 pending: none red: gate stage: review not-ready cause: moved reds: gate=unread tests / nightly-status=introduced
+classify_e21_review_rc=1
+=== merge_train.py classify 69690264b7 --pr 4271 --stage verdict ===
+GREEN 69690264b71515f0c90702b7cf4dae2d243261e5 pending: gate red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced
+classify_696_verdict_rc=0
+=== merge_train.py owed-reds ===
+arch-score / arch-score
+budget-raise-gate / budget-raise-gate
+codeql / Analyze (actions)
+codeql / Analyze (javascript-typescript)
+codeql / Analyze (python)
+gate
+governance / env-matrix
+governance / policy-docs
+governance / wave-script
+hassfest / hassfest
+pr-contract / pr-contract
+tests / arch-instrument
+tests / briefs
+tests / browser
+tests / closure-scope
+tests / closures
+tests / coverage
+tests / coverage-ratchet
+tests / fast (3.14)
+tests / mutation
+tests / typing
+validate / validate-hacs
+owed_reds_rc=0
+=== PR 4271 live API ===
+{"base":"3d7b9f6f88b39f038ec22b5887984ea524913536","head":"69690264b71515f0c90702b7cf4dae2d243261e5","mergeable":true,"mergeable_state":"blocked","number":4271,"state":"open"}
+=== check-runs e21fbded2d ===
+sweep-self	completed	skipped	151513592398	133090489504
+gate	completed	success	151512043818	133090489504
+pr-contract / pr-contract	completed	success	151506656063	133090489504
+tests / claims-autofix	completed	skipped	151506573283	133090489504
+tests / ci-ratchet	completed	skipped	151506573076	133090489504
+tests / lane-proofs	completed	success	151506571187	133090489504
+validate / validate-hacs	completed	success	151499898550	133090489504
+hassfest / hassfest	completed	success	151499893656	133090489504
+tests / closure-scope	completed	success	151499890665	133090489504
+governance / instrument-self-tests	completed	success	151499877029	133090489504
+cancel-superseded	completed	success	151499857939	133090489504
+tests / coverage-ratchet	completed	success	151499814562	133090489504
+tests / fast (3.14, 4/4)	completed	success	151499814194	133090489504
+tests / graders-head-copy	completed	success	151499813670	133090489504
+tests / closures-autofix	completed	skipped	151499813460	133090489504
+tests / mutation-autofix	completed	skipped	151499813290	133090489504
+tests / fast (3.14, 2/4)	completed	success	151499812675	133090489504
+tests / closures	completed	success	151499812469	133090489504
+tests / browser	completed	success	151499812151	133090489504
+tests / replay	completed	skipped	151499811931	133090489504
+tests / mutation-pins	completed	skipped	151499811919	133090489504
+tests / fast (3.14, 1/4)	completed	success	151499811883	133090489504
+tests / nightly-ha	completed	skipped	151499811843	133090489504
+governance / policy-docs	completed	success	151499811834	133090489504
+tests / arch-instrument	completed	success	151499811767	133090489504
+tests / typing	completed	success	151499811574	133090489504
+tests / coverage	completed	success	151499811570	133090489504
+codeql / Analyze (python)	completed	success	151499811266	133090489504
+budget-raise-gate / budget-raise-gate	completed	success	151499810974	133090489504
+tests / briefs	completed	success	151499810582	133090489504
+tests / fast (3.14, 3/4)	completed	success	151499810122	133090489504
+governance / record	completed	skipped	151499810096	133090489504
+tests / mutation	completed	success	151499810080	133090489504
+governance / env-matrix	completed	success	151499810023	133090489504
+arch-score / arch-score	completed	success	151499809997	133090489504
+codeql / Analyze (actions)	completed	success	151499809983	133090489504
+governance / wave-script	completed	success	151499809951	133090489504
+codeql / Analyze (javascript-typescript)	completed	success	151499809792	133090489504
+kernel-points	completed	skipped	151499809429	133090489504
+prelude	completed	success	151499808848	133090489504
+tests / nightly-status	completed	failure	151499807251	133090489504
+sweep-self	completed	skipped	151499314760	133090508824
+validate	completed	skipped	151498606681	133090508824
+tests	completed	skipped	151498573336	133090508824
+budget-raise-gate / budget-raise-gate	completed	success	151498522187	133090508824
+pr-contract	completed	skipped	151498522057	133090508824
+cancel-superseded	completed	success	151498521927	133090508824
+kernel-points	completed	skipped	151498521843	133090508824
+governance	completed	skipped	151498521653	133090508824
+arch-score / arch-score	completed	success	151498521574	133090508824
+codeql	completed	skipped	151498521403	133090508824
+gate	completed	failure	151498521380	133090508824
+hassfest	completed	skipped	151498520892	133090508824
+prelude	completed	success	151498520412	133090508824
+CodeQL	completed	success	151461977174	133091182976
+=== check-runs 69690264b7 ===
+tests / replay	completed	skipped	151507233873	133126210804
+tests / nightly-ha	completed	skipped	151507232923	133126210804
+tests / fast (3.14, 1/4)	in_progress		151507230831	133126210804
+tests / closures	in_progress		151507230692	133126210804
+tests / fast (3.14, 3/4)	completed	success	151507230691	133126210804
+tests / typing	completed	success	151507230646	133126210804
+tests / fast (3.14, 4/4)	completed	success	151507230637	133126210804
+tests / fast (3.14, 2/4)	in_progress		151507230628	133126210804
+tests / arch-instrument	completed	success	151507230541	133126210804
+tests / browser	completed	success	151507230538	133126210804
+tests / coverage	in_progress		151507230507	133126210804
+CodeQL	completed	success	151507130408	133127226783
+governance / record	completed	skipped	151506629545	133126210804
+kernel-points	completed	skipped	151506629046	133126210804
+codeql / Analyze (python)	completed	success	151506628203	133126210804
+codeql / Analyze (actions)	completed	success	151506628125	133126210804
+hassfest / hassfest	completed	success	151506628089	133126210804
+codeql / Analyze (javascript-typescript)	completed	success	151506628088	133126210804
+tests / nightly-status	completed	failure	151506628001	133126210804
+tests / closure-scope	completed	success	151506627884	133126210804
+tests / briefs	completed	success	151506627860	133126210804
+tests / mutation	in_progress		151506627837	133126210804
+budget-raise-gate / budget-raise-gate	completed	success	151506627802	133126210804
+governance / wave-script	completed	success	151506627801	133126210804
+governance / env-matrix	completed	success	151506627622	133126210804
+governance / policy-docs	completed	success	151506627597	133126210804
+governance / instrument-self-tests	in_progress		151506627509	133126210804
+arch-score / arch-score	completed	success	151506627464	133126210804
+validate / validate-hacs	completed	success	151506627381	133126210804
+cancel-superseded	completed	success	151506017318	133126210804
+prelude	completed	success	151506016858	133126210804
+=== final check (69690264b7) ===
+GREEN 69690264b71515f0c90702b7cf4dae2d243261e5 pending: gate red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced
+[{"conclusion":null,"id":151507230692,"name":"tests / closures","status":"in_progress"},{"conclusion":null,"id":151507230507,"name":"tests / coverage","status":"in_progress"},{"conclusion":"failure","id":151506628001,"name":"tests / nightly-status","status":"completed"},{"conclusion":null,"id":151506627837,"name":"tests / mutation","status":"in_progress"}]

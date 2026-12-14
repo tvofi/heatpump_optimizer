@@ -1,0 +1,12 @@
+=== env_drift.py --claims-only origin/main ===
+claims hygiene: origin/main ok
+=== golden.py --only config_flow ===
+=== Golden characterization ===
+
+  GOLDEN_MODE=strict (set)   GOLDEN_REF=origin/main (unset, defaulting to the fork point)
+
+  ok   config_flow
+
+ALL 1 GOLDEN SCENARIOS UNCHANGED
+=== VERSION / manifest / RELEASE_NOTES / golden diff ===
+version_manifest_notes_golden_diff_empty=true

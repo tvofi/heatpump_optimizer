@@ -1,0 +1,26 @@
+=== e21fbded2d CI job log summaries (suite 133090489504) ===
+--- pr-contract (151506656063) ---
+2026-12-14T08:49:31.4241520Z ^[[36;1mprintf 'red checks the body must answer: %s\n' \^[[0m
+2026-12-14T08:49:32.6259438Z red checks the body must answer: ,tests / nightly-status
+2026-12-14T08:49:51.8733760Z   record   red-history           22 commit(s) between origin/main and this head, every failure conclusion across them: governance / instrument-self-tests, tests / closures, tests / fast (3.14, 3/4), tests / fast (3.14, 4/4), tests / mutation, tests / nightly-status
+2026-12-14T08:49:52.1614393Z FIGURES: 16 resolved, 0 not verified, 0 refused
+2026-12-14T08:52:49.5174544Z CARRY-AUDIT: 2 finding item(s): 2 routed, 0 unrouted, 0 bad destination(s)
+--- mutation (151499810080) ---
+2026-12-14T07:13:03.5300617Z MUTATION TABLE -- scope changed: 1 production file(s) whose code this diff adds or modifies
+2026-12-14T07:44:11.5797742Z PIN RE-VERIFICATION: 3 reproduced, 0 not reproduced, 0 not re-verified
+2026-12-14T07:44:11.5800441Z MUTATION TABLE PASSED
+--- arch-score (151499809997) ---
+2026-12-14T07:14:27.0477683Z Architecture score: dS +0.0000 NULL
+--- closures (151499812469) ---
+--- nightly-status (151499807251) ---
+2026-12-14T08:30:30.4155868Z Complete job name: tests / nightly-status
+2026-12-14T08:30:38.4083196Z ^[[36;1m  'tests/nightly_status.py'^[[0m
+2026-12-14T08:30:38.4083719Z ^[[36;1mtest "$(git hash-object tests/nightly_status.py)" = "$(git rev-parse "$PINNED:tests/nightly_status.py")"^[[0m
+2026-12-14T08:30:38.4084279Z ^[[36;1mpython -I -S tests/nightly_status.py^[[0m
+2026-12-14T08:30:41.2745540Z NIGHTLY FAILED: mutation-nightly failed last night.
+2026-12-14T08:30:41.2746317Z   scheduled run 49188968197, 2026-12-14T01:02:20+00:00, head 94b29e2, run conclusion 'failure'
+2026-12-14T08:30:41.2748463Z     mutation-nightly  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/49188968197/job/151319685533
+2026-12-14T08:30:41.2750189Z This check is NOT one of the required contexts on `main-protect`; a red here does not block a merge. The nightly lanes can fail for reasons outside this repository (a registry outage, a Home Assistant release), which is why they are unrequired and why this must stay unrequired too.
+2026-12-14T08:30:41.2753276Z     gh workflow run nightly.yml --ref main
+2026-12-14T08:30:41.2754547Z and name that run id under `## Red checks` in your pull-request body. A concluded dispatch on the default branch is read as the nightly here, so the check goes green on the fix rather than on the next cron.
+2026-12-14T08:30:41.2858619Z ##[error]Process completed with exit code 1.

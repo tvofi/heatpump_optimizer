@@ -1,0 +1,12 @@
+=== features_model.py Sandybridge baseline (e21fbded2d) ===
+  ok   carried_lower_zone moves the baseline's lower zone alone: to the replay's end, else the opening's
+
+ALL 194 FEATURE CHECKS (MODEL SEAM) PASSED
+=== config_flow_steps.py baseline (e21fbded2d) ===
+RESULT duplicate_aborts=1
+
+ALL 908 checks PASSED
+=== hand mutants (e21fbded2d, each restored and verified with git diff --quiet) ===
+M_4273_plumbing_guard_off: rc=1 (125.4s) fails=["  FAIL D7 on the options flow's plumbing page: the mode is accepted on single_tank_valve, single- or two-zone, and refused with its own error key on no valve, the direct-fed slab, the two-tank layout, a drawn slab shunt and the wood group, also when a later save removes the valve under a stored mode; unconfigured adds no error (D12 null); every key is translated in all six languages  [got={'single tank valve': None, 'smart_read valve': None, 'two zones on': None, 'two zones auto': None, 'valve none': None, 'valve absent': None, 'direct slab': None, 'two tank': None, 'slab shunt drawn': None, 'wood group, one tank': None, 'wood probe, wood off': None, 'stored mode, valve removed': None, 'unconfigured, valve none': None, 'unconfigured, wood': None} untranslated=[]]", '1 of 194 FEATURE CHECKS (MODEL SEAM) FAILED']
+M_4271_saves_building_drop_check: rc=1 (394.2s) fails=["  FAIL 'flow' without the two-zone model is refused, not saved (#398)  [errors=None options=['buffer_tank_volume', 'dhw_wood_coil_enabled', 'mixing_valve_write_target_kind', 'wood_furnace_enabled', 'wood_tank_volume']]", "  FAIL 'flow' with two_zone_mode=off is refused even with zone keys present (D12-01)  [errors=None options=['buffer_tank_volume', 'dhw_wood_coil_enabled', 'lower_floor_thermal_mass', 'mixing_valve_write_target_kind', 'two_zone_mode', 'upper_floor_thermal_mass', 'wood_furnace_enabled', 'wood_tank_volume']]", "  FAIL the flow-curve lift with a throttling valve is refused, not saved (#1067)  [errors=None options=['buffer_tank_volume', 'dhw_wood_coil_enabled', 'flow_curve_cop_enabled', 'mixing_valve_mode', 'wood_furnace_enabled', 'wood_tank_volume']]", "  FAIL a combi tank without the buffer store (no throttling valve) is refused, not saved (#3225)  [errors=None options=['buffer_tank_volume', 'dhw_combi_tank_enabled', 'dhw_enabled', 'dhw_wood_coil_enabled', 'wood_furnace_enabled', 'wood_tank_volume']]", '  FAIL a rejected building submit re-renders each cleared stored entity empty  [errors=None rows=9 still_stored=[]]', '5 of 906 checks FAILED']
+RESTORED_CLEAN

@@ -1,0 +1,48 @@
+=== git diff 902112c32f..e21fbded2d -- tests/structure_budgets.json ===
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 6ac9e568db..722c7f0ea3 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16765,
++ "class_excess_loc": 16625,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -16,9 +16,9 @@
+  "max_method_loc": 361,
+  "methods_over_150": 14,
+  "methods_over_200": 6,
+- "module_excess_loc": 21648,
++ "module_excess_loc": 21581,
+  "name_kept_members": 37,
+- "recorded_at": "e5dc864180498dc38d105172055287418fed6427",
++ "recorded_at": "94b29e25578a916950e934e108498efac0b157bb",
+  "seam_cut_total": 415,
+  "unloaded_package_imports": 0
+ }
+=== git diff 3d7b9f6f88..e21fbded2d -- tests/structure_budgets.json ===
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index a80d24dace..722c7f0ea3 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16746,
++ "class_excess_loc": 16625,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -16,9 +16,9 @@
+  "max_method_loc": 361,
+  "methods_over_150": 14,
+  "methods_over_200": 6,
+- "module_excess_loc": 21648,
++ "module_excess_loc": 21581,
+  "name_kept_members": 37,
+- "recorded_at": "2757ee47d54e79e8b9331f173d71af73cc610562",
++ "recorded_at": "94b29e25578a916950e934e108498efac0b157bb",
+  "seam_cut_total": 415,
+  "unloaded_package_imports": 0
+ }

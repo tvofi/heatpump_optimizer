@@ -1,0 +1,8 @@
+=== mutation_table.py --pin-killed --base origin/main ===
+=== mutation pin check ===
+  475 unpinned site(s) of 9469 candidate sites, 475 at the ratchet base 902112c32f1ebd9b84a54a05c9a55e7e696036a1; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 1 production file(s) whose code this diff adds or modifies
+pin drivers: 18 of 38 recorded closures (scope changed: the scoped gate's selection; --scope full drives every closure)
+PIN KILLED -- 0 new unpinned site(s) against 902112c32f1ebd9b84a54a05c9a55e7e696036a1 to drive
+
+PIN KILLED: nothing to pin

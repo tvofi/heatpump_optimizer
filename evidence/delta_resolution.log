@@ -1,0 +1,157 @@
+=== git log ca326151799d..e21fbded2d ===
+e21fbded2d Merge commit '2725b515eff9ed25ad5680163d7bd97ab27f1626' into fix/r11-ai-setup-assistant
+2725b515ef Merge origin/main (902112c32f, #4273) into PR #4271 (fix/r11-ai-setup-assistant)
+902112c32f Merge pull request #4273 from tvofi/fix/r11-outside-hybrid-source-p3b-mergemain3
+f1c05f9114 ci: record nightly kills
+a4dd3e429c Merge pull request #4285 from tvofi/fix/carry-3529-shi-watchdog
+ef53418383 Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p3b-mergemain3
+d113d9d761 carry(#3529): record SHI watchdog >600s reconnect startup write requirement
+365a3cbdab ci: merge main
+8ceb00e4db ci: merge main
+86c269ea57 Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p3b-mergemain3
+ba3bdb83d9 Merge the #4273 freeze-repair handoff a265e030 into the PR head 9ab696b6
+a265e030f9 tests/features.py: classify the two hybrid slots in the reader groups they belong to
+3efff1e266 Merge remote-tracking branch 'origin/main' into fix4273
+9ab696b613 Merge commit 'b0cb797fe316818fec0c76ed73d5bcaec15503df' into fix/r11-outside-hybrid-source-p3b-mergemain3
+9631190e2e ci: merge main
+b0cb797fe3 test: the hybrid interval replay's D12 rows: zone layout, heat meter, house flow meter
+afbf95c9df record: the delivery row for #4273
+b3dda021ad Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p3b-mergemain3
+864ca37ca3 Record structure budgets at the merged tree
+074ff7c060 Merge remote-tracking branch 'origin/main' into work-mm3
+265bfa7fea tests: move #4252's carried-lower-zone section to the end of features_model.py
+451aabda55 structure: record class_excess_loc 16824 -> 16821 after merging origin/main 2c6ade6f
+a730d7d6a0 Merge remote-tracking branch 'origin/main' into mm2
+b0f762b8ad mutation ledger: pin the 28 sites the merged diff adds, each killed (mutation_table.py --pin-killed --base origin/main: 28 pinned, 0 left unpinned) (#4001, Markus8510)
+0b284aa208 config_flow_steps: the hybrid source's predicate pair, so #4244's census flips every when-predicate of _OPTION_FIELDS (it read unflipped 1 of 9 after the merge) (#4001, Markus8510)
+228dabad3f features: the two hybrid read-only slots on one dict.fromkeys line, so tests/features.py holds its frozen 106244 lines (it read 106246 at 1cb0f971; entities.py's freeze check) (#4001, Markus8510)
+6c947713e9 hybrid_source: replay -> replay_kwh, so no test file's replay (boost_drift_replay.replay, debug_collect's parameter) shares its name; closure.py no-copies was red at 1cb0f971 (#4001, Markus8510)
+bcacf50029 Merge origin/main into R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510)
+1cb0f971b0 R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): the card's health labels for the two entity slots in six languages; offered narrows its config for mypy
+7f9801e659 R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): the cost entity follows the on-change age rule; the commandable-slot census, the money units and the staleness table name the new slots
+12b69a67c6 mutation ledger: drop the two freeze_fields pins whose lines moved into hybrid_source._reason; mutation-autofix pins them afresh (#4001, Markus8510)
+e5809bc418 structure: record module_excess_loc 21618 -> 21617: one line fewer in config_flow (#4001, Markus8510)
+8a95aa0ef2 R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): capacity and hold are proven absent-equivalent once EntryConfig parses them
+479012a360 structure: record class_excess_loc 16840 -> 16838 and module_excess_loc 21620 -> 21618: the replay hook's redundant guard deleted (#4001, Markus8510)
+87ddd7ee0b R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): the replay's hour pinned; the hook's redundant unconfigured guard deleted (the step is None unconfigured)
+c77cc2d9b6 structure: record class_excess_loc +12 and module_excess_loc +59 for the hybrid source (#4001, Markus8510)
+cc318887a5 R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): a third of a kWh delivered raises its row; the keys' docstring in short sentences
+415f0da3ca R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): killing checks for the coordinator hooks, the zero-cost and sub-kW boundaries; doc home and the configured gate registered
+fa8eb1636b R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): the hybrid replay is its own named worker call (deployment shape); two constructor history comments condensed, the keys described in hybrid_source
+160632b510 R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): config_flow.json re-recorded (float-free) and claimed
+b40814e36c R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): EntryConfig parses the numbers; config-flow census seeds; the generic source reads as no wood
+8f62df8bd3 R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): the supported-installs row, docs, D12 rows and the map-on fixture
+19c445cf92 R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): no hybrid function handed the coordinator; the cost entity a sensor or input_number
+e0ec59811b R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): the source's resolution and reads in hybrid_source, the coordinator only its glue
+70405cd58d R11-OUTSIDE-HYBRID-SOURCE-P3B (part 3b of #4001, Markus8510): the hybrid source reachable
+=== git show --cc 2725b515ef (config_flow.py & structure_budgets.json) ===
+commit 2725b515eff9ed25ad5680163d7bd97ab27f1626
+Merge: ca32615179 902112c32f
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 14 07:44:02 2026 +0100
+
+    Merge origin/main (902112c32f, #4273) into PR #4271 (fix/r11-ai-setup-assistant)
+
+diff --cc custom_components/heatpump_optimizer/config_flow.py
+index cabc0a17d3,02672ac799..1c6cdd882d
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@@ -3806,10 -3881,7 +3828,10 @@@ class HeatPumpOptimizerOptionsFlow(_Sto
+      async def _plumbing_errors(
+          self, submit: dict[str, Any], current: dict[str, Any]
+      ) -> dict[str, str]:
+-         """The write-target kind (#398) and the flow-curve lift (#1067), validated
+ -        """The write-target kind (#398), the flow-curve lift (#1067) and the hybrid source's layout (D7), validated."""
+++        """The write-target kind (#398), the flow-curve lift (#1067) and the hybrid source's layout (D7), validated
+ +        rather than trusted: "flow" asks for the flow curve `_command_valve_target`
+ +        reuses from the two-zone model, so selecting it without that model is an
+ +        error instead of a save silently skipped every write cycle."""
+          errors: dict[str, str] = {}
+          merged = {**current, **submit}
+          params = ThermalParameters.from_config(merged)
+@@@ -3828,12 -3900,13 +3850,14 @@@
+          if merged.get(CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
+              # #3225: judged by the model's own predicate, never a copy of it.
+              errors[CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
++         if refused := hy.refusal(merged):
++             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
+          return errors
+  
+ -    def _building_finish(self, cleaned: dict[str, Any], merged: dict[str, Any]) -> dict[str, Any]:
+ +    @staticmethod
+ +    def _building_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
+          """The wood flag, then the combi type's pre-fill of its two numbers."""
+ -        return _combi_preset_fill(self._building_wood_flag(cleaned, merged), self._current)
+ +        return _combi_preset_fill(HeatPumpOptimizerOptionsFlow._building_wood_flag(cleaned, merged), stored)
+  
+      @staticmethod
+      def _building_wood_flag(cleaned: dict[str, Any], merged: dict[str, Any]) -> dict[str, Any]:
+diff --cc tests/structure_budgets.json
+index 21836ca7a1,6ac9e568db..722c7f0ea3
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@@ -1,5 -1,5 +1,5 @@@
+  {
+-  "class_excess_loc": 16615,
+ - "class_excess_loc": 16765,
+++ "class_excess_loc": 16625,
+   "const_modules_over_50": 4,
+   "coordinator_attrs": 133,
+   "coordinator_multiassigned_attrs": 100,
+@@@ -16,9 -16,9 +16,9 @@@
+   "max_method_loc": 361,
+   "methods_over_150": 14,
+   "methods_over_200": 6,
+-  "module_excess_loc": 21525,
+ - "module_excess_loc": 21648,
+++ "module_excess_loc": 21581,
+   "name_kept_members": 37,
+ - "recorded_at": "e5dc864180498dc38d105172055287418fed6427",
+ + "recorded_at": "94b29e25578a916950e934e108498efac0b157bb",
+   "seam_cut_total": 415,
+   "unloaded_package_imports": 0
+  }
+=== git diff --stat 902112c32f...e21fbded2d ===
+ .../heatpump_optimizer/config_flow.py              | 365 +++++++++------------
+ dev/programme/delivery/4271.md                     |   1 +
+ tests/config_flow_steps.py                         | 121 ++++++-
+ tests/entities.py                                  |  10 +-
+ ...Flow._building_finish.RETURN_DEL.83eb8508.json} |   4 +-
+ ...low._thermal_model_page.GUARD_OFF.436f9b6c.json |   6 -
+ ..._try_thermal_model_save.GUARD_OFF.980b44df.json |   6 -
+ ..._try_thermal_model_save.GUARD_OFF.b75e92ec.json |   6 -
+ ...try_thermal_model_save.RETURN_DEL.973ae01f.json |   6 -
+ ...try_thermal_model_save.RETURN_DEL.ff6ae6b0.json |   6 -
+ ...nc_step_building_preset.GUARD_OFF.b75e92ec.json |   6 -
+ ...nc_step_building_preset.GUARD_OFF.b7b9894a.json |   6 -
+ ...c_step_building_preset.RETURN_DEL.3f308e55.json |   6 -
+ ...ow.async_step_learning.RETURN_DEL.588b3614.json |   6 -
+ ...4.json => _preset_save.GUARD_OFF.cea1c53b.json} |   6 +-
+ ....json => _preset_save.RETURN_DEL.ea091643.json} |   4 +-
+ ...son => _registry_save.RETURN_DEL.9b095777.json} |   4 +-
+ .../_registry_step.step.BOOLOP.091bca65.json       |   6 +
+ .../_thermal_save.RETURN_DEL.ea091643.json         |   6 +
+ tests/structure_budgets.json                       |   6 +-
+ 20 files changed, 299 insertions(+), 288 deletions(-)
+=== git diff --stat 94b29e2557...ca326151799d ===
+ .../heatpump_optimizer/config_flow.py              | 365 +++++++++------------
+ dev/programme/delivery/4271.md                     |   1 +
+ tests/config_flow_steps.py                         | 121 ++++++-
+ tests/entities.py                                  |  10 +-
+ ...Flow._building_finish.RETURN_DEL.83eb8508.json} |   4 +-
+ ...low._thermal_model_page.GUARD_OFF.436f9b6c.json |   6 -
+ ..._try_thermal_model_save.GUARD_OFF.980b44df.json |   6 -
+ ..._try_thermal_model_save.GUARD_OFF.b75e92ec.json |   6 -
+ ...try_thermal_model_save.RETURN_DEL.973ae01f.json |   6 -
+ ...try_thermal_model_save.RETURN_DEL.ff6ae6b0.json |   6 -
+ ...nc_step_building_preset.GUARD_OFF.b75e92ec.json |   6 -
+ ...nc_step_building_preset.GUARD_OFF.b7b9894a.json |   6 -
+ ...c_step_building_preset.RETURN_DEL.3f308e55.json |   6 -
+ ...ow.async_step_learning.RETURN_DEL.588b3614.json |   6 -
+ ...4.json => _preset_save.GUARD_OFF.cea1c53b.json} |   6 +-
+ ....json => _preset_save.RETURN_DEL.ea091643.json} |   4 +-
+ ...son => _registry_save.RETURN_DEL.9b095777.json} |   4 +-
+ .../_registry_step.step.BOOLOP.091bca65.json       |   6 +
+ .../_thermal_save.RETURN_DEL.ea091643.json         |   6 +
+ tests/structure_budgets.json                       |   6 +-
+ 20 files changed, 299 insertions(+), 288 deletions(-)
