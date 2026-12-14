@@ -1,0 +1,6 @@
+  475 unpinned site(s) of 9472 candidate sites, 475 at the ratchet base 41015b806c54db1669df30722ff1dbfefd7dd947; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 9 production file(s) whose code this diff adds or modifies
+pin drivers: 8 of 8 recorded closures (scope changed: the scoped gate's selection; --scope full drives every closure)
+PIN KILLED -- 0 new unpinned site(s) against 41015b806c54db1669df30722ff1dbfefd7dd947 to drive
+
+PIN KILLED: nothing to pin

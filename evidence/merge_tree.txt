@@ -1,2 +1,3 @@
-a1d3fec32945db5ef845c5c809a0e0ea34dc36f3
-merge-tree=0
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+d7885ceba5e56b84eedac6cba223a319c9f1d034

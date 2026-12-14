@@ -1,4 +1,0 @@
-98f4f5e892 -> 2757ee47 /_seeded/find_setting/setting/config 245 -> 245 added [] removed [] order-kept True
-98f4f5e892 -> 2757ee47 /find_setting/setting/config 216 -> 216 added [] removed [] order-kept True
-2757ee47 -> HEAD /_seeded/find_setting/setting/config 245 -> 246 added ['building/buffer_room_temp_entity'] removed [] order-kept True
-2757ee47 -> HEAD /find_setting/setting/config 216 -> 217 added ['building/buffer_room_temp_entity'] removed [] order-kept True
