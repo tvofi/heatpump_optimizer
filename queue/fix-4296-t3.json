@@ -1,0 +1,15 @@
+{
+  "id": "fix-4296-t3",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-zero-power-builds-t3-4296-repair",
+  "pr": 4296,
+  "head": "7ee7b17b5a65d9debf5b5f71610722719e332e69",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4296-t3.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-zero-power-builds-t3-4296-repair",
+    "refs/heads/handoff-body/r11-zero-power-builds-t3-4296-repair"
+  ],
+  "created_at": "2026-12-14T18:47:19Z"
+}
