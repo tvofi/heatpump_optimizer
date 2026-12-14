@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-14T19:47:47Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "b4616f32b1f507665b7cc49f66d2a802",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4300-5b1762a6",
+    "refs/heads/review/4300"
+  ],
+  "updated_at": "2026-12-14T20:22:12Z",
+  "note": "verdict blocked 07932999 (1c6a060f9) pushed to probe/rev-4300-5b1762a6 & review/4300; token_ledger cached-token double-count, snake_case usage_metadata, unpinned mutants"
 }

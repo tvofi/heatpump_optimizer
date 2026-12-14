@@ -1,26 +1,19 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T20:17:33Z",
+  "updated_at": "2026-12-14T20:22:12Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
     {
       "id": "fix-4296-t3",
       "role": "fixer",
       "started_at": "2026-12-14T18:50:01Z",
-      "last_activity_at": "2026-12-14T20:17:33Z",
+      "last_activity_at": "2026-12-14T20:22:12Z",
       "step": "running verification & handoff checks for PR #4296"
-    },
-    {
-      "id": "rev-4300-07932999",
-      "role": "reviewer",
-      "started_at": "2026-12-14T19:47:52Z",
-      "last_activity_at": "2026-12-14T20:17:33Z",
-      "step": "running adversarial fix-review checks for PR #4300"
     }
   ],
-  "load_avg": "1.93",
-  "mem_free_mb": 7078,
-  "note": "polling queue; 2 active subagent(s)"
+  "load_avg": "1.08",
+  "mem_free_mb": 7086,
+  "note": "polling queue; 1 active subagent(s)"
 }
