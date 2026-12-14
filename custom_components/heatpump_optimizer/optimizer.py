@@ -2280,12 +2280,12 @@ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power:
                       headroom: np.ndarray, prices: np.ndarray, p_max: float, dt: float, two_zone: bool) -> list[np.ndarray]:
     """The DHW path's first space multi-start set, the guess first, each inside ``headroom``.
 
-    The guess's energy anchors a bang-bang start, half the headroom and the 0.35x
-    start (R1-D0-01); the all-off plan is ``_lowest_arm``'s own arm (D0-s3-02). The reference's energy anchors a 0.20x
-    seed and, two-zone only, a 0.35x one; without them two-zone winter days shipped 0.758 and
-    0.231 above them (D0-s1-01). A single zone's 0.35x seed won no cell measured.
-    The guess stays: dropped, a priced-stops day at -8 degC shipped a worse
-    first solve (``r11_two_descent_arm_scan.py``).
+    The guess anchors bang-bang starts at 1.0x, 0.35x (R1-D0-01) and, two-zone only, 0.20x; half
+    headroom sits beside them and the all-off plan is ``_lowest_arm``'s arm (D0-s3-02). The
+    reference anchors 0.20x and, two-zone only, 0.35x (D0-s1-01; single-zone 0.35x won no cell);
+    without them two-zone days shipped 0.758, 0.231 (winter) and 0.173 (flat) above them.
+    The guess stays: dropped, a priced-stops day at -8 degC shipped a worse first solve
+    (``r11_two_descent_arm_scan.py``).
     """
     def ranked(energy_kwh: float) -> np.ndarray:
         return np.asarray(np.minimum(_price_ranked_start(prices, energy_kwh, p_max, dt), headroom), dtype=float)
@@ -2294,7 +2294,7 @@ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power:
     ref_kwh = float(np.sum(np.minimum(reference_power[: len(headroom)], headroom)) * dt)
     return _unique_starts([
         guess, ranked(energy), headroom * 0.5, ranked(energy * _LOW_ENERGY_START_FRACTION),
-        *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),) if two_zone else ()),
+        *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION), ranked(energy * _DEEP_LOW_ENERGY_START_FRACTION)) if two_zone else ()),
         ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION)])
 
 
