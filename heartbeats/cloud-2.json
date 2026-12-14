@@ -1,33 +1,19 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T21:09:19Z",
+  "updated_at": "2026-12-14T22:47:15Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 2,
   "active_jobs": [
     {
-      "id": "fix-4302-codeql",
-      "role": "fixer",
-      "started_at": "2026-12-14T20:22:19Z",
-      "last_activity_at": "2026-12-14T21:09:19Z",
-      "step": "running verification & handoff checks on PR #4302"
-    },
-    {
-      "id": "fix-4300-blocked",
-      "role": "fixer",
-      "started_at": "2026-12-14T20:25:56Z",
-      "last_activity_at": "2026-12-14T21:09:19Z",
-      "step": "repairing token_ledger & seat instrument defects on PR #4300"
-    },
-    {
-      "id": "fix-4298-savings",
+      "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-14T21:09:19Z",
-      "step": "merging origin/main & fixing CI failures on PR #4298"
+      "last_activity_at": "2026-12-14T22:47:15Z",
+      "step": "continuing PR #4298 repair at 1a68d12ca8c4; running entities & a16/main-merge checks"
     }
   ],
-  "load_avg": "7.56",
-  "mem_free_mb": 4229,
-  "note": "polling queue; 3 active subagent(s)"
+  "load_avg": "1.32",
+  "mem_free_mb": 5497,
+  "note": "polling queue; 1 active subagent(s)"
 }
