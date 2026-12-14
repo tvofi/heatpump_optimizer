@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "d2d75dfcfa949588735af2a6eb112750",
-  "updated_at": "2026-12-14T05:12:05Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4271-3f0797e2"
+  ],
+  "updated_at": "2026-12-14T06:35:56Z",
+  "note": "Fix review: blocked ca326151 conflict in config_flow.py vs 902112c32f"
 }
