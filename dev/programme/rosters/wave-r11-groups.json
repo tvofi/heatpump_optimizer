@@ -19553,6 +19553,72 @@
     "next_step": "fixer -> handoff/r11-ai-setup-assistant-p2",
     "note": "part 2 of approved design c2f7dd7b69 (verdict 4ff78a55a0) following #4271 (6c144025f8); overlap admitted (R11-DOCS-SCREENSHOTS, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2): serial part 2 (core + design C) of approved design c2f7dd7b69 (verdict 4ff78a55a0) after #4271 (6c144025f8)"
    }
+  },
+  {
+   "group": "R11-AI-SETUP-ASSISTANT-P3",
+   "lane": "C",
+   "kind": "feature",
+   "class": "product",
+   "severity": "low",
+   "size": "L",
+   "wave": 2,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-AI-SETUP-ASSISTANT-P2"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/manifest.json",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/services.py",
+    "custom_components/heatpump_optimizer/services.yaml",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "docs/setup.md",
+    "docs/configuration.md",
+    "tests/config_flow_steps.py",
+    "tests/entities.py",
+    "tests/nightly_ha.py",
+    "tests/card.mjs",
+    "tests/card_drift.mjs"
+   ],
+   "hot_files": [
+    "config_flow.py",
+    "strings.json"
+   ],
+   "fixture": true,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "architect_note": "Part 3 (design A: Home Assistant ai_task.generate_data transport over Part 2's shared core and review flow) of approved design c2f7dd7b69eaf092becf8ea31334ce0e237398c5 (Design review: approve at 4ff78a55a01b9a6b6fad7888215a70794d6eb9ec).",
+   "carry": [],
+   "brief": "Owner item, part 3 (design A) of the approved AI setup assistant design (read origin/design/r11-ai-setup-assistant at c2f7dd7b69eaf092becf8ea31334ce0e237398c5 and origin/design-verdict/r11-ai-setup-assistant at 4ff78a55a01b9a6b6fad7888215a70794d6eb9ec in full, plus STUDY.md at 7e2ab38f31 on origin/study/ai-setup-assistant). Starts from main after R11-AI-SETUP-ASSISTANT-P2 merges. Scope: add Home Assistant ai-task entity transport over part 2's shared core and review path: declare ai-task under `after_dependencies` in `custom_components/heatpump_optimizer/manifest.json`; call the Home Assistant ai-task generate-data action with structured output schema (never passing llm-api) and a 60-second timeout; add the optional ai-task entity selector on the options-flow assistant page, in the suggest-settings admin action in `custom_components/heatpump_optimizer/services.py` and `custom_components/heatpump_optimizer/services.yaml`, and in the Lovelace card setup tab in `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`; gate the first-time `finish_setup` ai-task option so it renders only when the ai-task generate-data action is registered and an ai-task entity exists (hidden at the Home Assistant floor version); deliver the transport-specific third disclaimer statement across `custom_components/heatpump_optimizer/strings.json`, all six files under `custom_components/heatpump_optimizer/translations/` and the card strings table, plus minimum model capability guidance in `docs/setup.md` and `docs/configuration.md`; and add an ai-task stub under `tests/hastub` checked against upstream at the typed version with D12 floor-vs-typed, timeout/error-fallback, and parser-parity tests. Null control: an install with no ai-task integration or never invoking the assistant stores no new key, makes no outbound request, and keeps design C behaviour identical at both floor and typed Home Assistant versions.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "fixer after R11-AI-SETUP-ASSISTANT-P2 merges",
+    "note": "part 3 (design A) of approved design c2f7dd7b69 (verdict 4ff78a55a0); overlap admitted (R11-DOCS-SCREENSHOTS, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2): serial part 3 (design A ai_task) of approved design c2f7dd7b69 (verdict 4ff78a55a0) behind R11-AI-SETUP-ASSISTANT-P2"
+   }
   }
  ]
 }
