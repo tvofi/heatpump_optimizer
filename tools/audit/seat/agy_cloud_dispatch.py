@@ -636,6 +636,11 @@ def run_self_test() -> int:
             and captured_reqs[0].get_header("X-antigravity-csrf-token") == "tok"
             and res_rpc == {"conversations": []},
         )
+        chk(
+            "expected_return_refs maps designer and design-reviewer roles cleanly",
+            expected_return_refs("designer", "R11-G", None) == ["refs/heads/design/R11-G"]
+            and expected_return_refs("design-reviewer", "R11-G", None) == ["refs/heads/design-verdict/R11-G"],
+        )
 
         # 0b. Fail-closed checks when env vars & flags omitted
         saved_env = {k: os.environ.pop(k) for k in ("HPO_STATE_DIR", "HPO_AGY_CONFIG", "HPO_PLUGIN_ROOT", "PLUGIN_ROOT", "HPO_REPO_DIR", "HPO_REPO") if k in os.environ}
