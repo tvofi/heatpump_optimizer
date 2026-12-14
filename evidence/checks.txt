@@ -1,0 +1,18 @@
+PR #4291 head: 7aad44c4fe75bfc1b60e37ac43c37a581920301e (merge base e44d291e342383d22105b3c292b3e2a1c6b4b490)
+git merge-tree --write-tree origin/main 7aad44c4fe75bfc1b60e37ac43c37a581920301e -> ae35c968f92f5261677efe69e8f12cec4a254356 (rc=0, clean)
+tests/closure.py select --diff e44d291e34... -> MODE: FULL (reason: tools/ci/gate.py changes the gate itself, so every closure is suspect)
+python3 tests/structure.py -> STRUCTURE RATCHET PASSED (84 counting rules hold, 22 budgets ok)
+PYTHONPATH=tests/hastub python3 tests/env_drift.py --claims-only e44d291e342383d22105b3c292b3e2a1c6b4b490 -> claims hygiene: e44d291e342383d22105b3c292b3e2a1c6b4b490 ok
+PYTHONPATH=tests/hastub python3 tests/env_drift.py --claims-only origin/main -> RECORD PR CLAIMS (expected: origin/main moved past merge base)
+python3 -I tools/audit/carry_audit.py check -> CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
+python3 -I tools/audit/carry_audit.py pr 4291 -> CARRY-AUDIT #4291: 0 finding item(s)
+python3 tools/audit/machinery_ratchet.py --check -> ok nonproduction_merges 432 <= 454 + band 5; ok churn_per_kilo_product_lines 19240 <= 34898 + band 3636
+python3 -I tools/audit/seat/merge_train.py classify 7aad44c4fe75bfc1b60e37ac43c37a581920301e --pr 4291 --stage review -> GREEN ... stage: review reds: tests / nightly-status=introduced (rc=0)
+python3 -I tools/ci/gate.py --self-test -> gate self-test: 159 checks, 0 failed
+python3 -I tools/ci/selftest_scope.py --self-test -> selftest_scope self-test: 185 checks, 0 failed
+python3 -I tools/ci/selftest_scope.py static -> selftest_scope static: 133 gated step(s), 0 problem(s)
+node tools/policy/policy_lint.mjs -> TOTAL: 0 error(s) across 58 policy file(s); FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes
+python3 tests/comment_ratchet.py -> RESULT base=e44d291e3423 files=229 long_units_base=2262 long_units_head=2262; comment_ratchet: OK
+PYTHONPATH=tests/hastub python3 tools/pr/ci_predict.py --base e44d291e342383d22105b3c292b3e2a1c6b4b490 -> CI PREDICT: no closures, fast, governance or instrument red predicted against e44d291e3423
+PYTHONPATH=tests:tests/hastub python3 replay.controls() -> total: 45, failed: []
+tests/doc_claims.py -> 54 pre-install checks passed in 254.5s + check_supported_installs(): ALL 11 checks PASSED (RC=0) in 9m4.9s (full single invocation exceeded 10m command limit on shared 2-vCPU VM; CI fast (3.14, 2/4) at 7aad44c4fe ran it and passed)
