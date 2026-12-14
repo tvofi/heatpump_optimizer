@@ -1,0 +1,15 @@
+{
+  "id": "fix-d0-guess-energy-seed",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-d0-guess-energy-seed",
+  "pr": null,
+  "head": "3d7b9f6f88b39f038ec22b5887984ea524913536",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-d0-guess-energy-seed.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-d0-guess-energy-seed",
+    "refs/heads/handoff-body/r11-d0-guess-energy-seed"
+  ],
+  "created_at": "2026-12-14T08:44:39Z"
+}
