@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "1619953a1efdaf3abd30b75096f107c4",
-  "updated_at": "2026-12-14T06:15:12Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T07:40:06Z",
+  "note": "superseded by fix-4154-mergemain-c (head 017574aa is DIRTY)"
 }
