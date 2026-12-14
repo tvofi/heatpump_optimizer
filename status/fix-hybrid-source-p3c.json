@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "b4eae73bf299571863c57a66e45b6a59",
-  "updated_at": "2026-12-14T06:31:30Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T09:40:30Z",
+  "note": "rebound to fix-hybrid-source-p3c-r2 (same active worker)"
 }
