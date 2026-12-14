@@ -381,13 +381,13 @@ _BRG_JOB = "budget-raise-gate / budget-raise-gate"
 
 
 def _stale_budget_raise_jobs(jobs: list[dict], event_at: str | None) -> bool:
-    """True when `jobs` failed solely in budget-raise-gate (+ gate) before `event_at`."""
+    """True when `jobs` failed solely in budget-raise-gate (+ gate), ignoring non-required jobs, before `event_at`."""
     req = set(gate_required())
     bad = [j for j in jobs if j.get("status") not in (None, "completed")
            or (j.get("conclusion") not in ("success", "neutral")
-               and not (j.get("conclusion") == "skipped"
+               and not (j.get("conclusion") in ("skipped", "failure")
                         and j.get("name") not in req
-                        and j.get("name") != "prelude"
+                        and j.get("name") not in ("prelude", "gate")
                         and not shards.is_fast(j.get("name") or "")))]
     if not bad or not all(j.get("conclusion") == "failure" for j in bad):
         return False
@@ -415,7 +415,7 @@ def refresh(ctx: dict, get, post) -> tuple[int, list[str]]:
     event_at = next((r.get("created_at") for r in runs if r["id"] == ctx["run_id"]), None)
     review_ok = (ctx["event_name"] == "pull_request_review"
                  and ctx.get("action") != "dismissed"
-                 and ctx.get("review_state", "") in ("", "approved"))
+                 and (ctx.get("review_state") or "").lower() == "approved")
     seen: set[int] = set()
     for r in runs:
         if r["id"] == ctx["run_id"] or r["id"] in seen or r["status"] != "completed":
@@ -474,8 +474,8 @@ def main(argv: list[str], get=ghapi.get, post=ghapi.post, env=os.environ) -> int
         ev = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
         ctx = context(env["GITHUB_EVENT_NAME"], ev, env)
         if a.refresh:
-            review_state = ((ev.get("review") or {}).get("state") or "").lower()
-            if ctx["event_name"] == "pull_request_review" and review_state:
+            if ctx["event_name"] == "pull_request_review":
+                review_state = ((ev.get("review") or {}).get("state") or "").lower()
                 ctx = {**ctx, "review_state": review_state}
             rc, log = refresh(ctx, get, post)
             print("\n".join(log) or "NOTICE no green gate to refresh")
@@ -1183,7 +1183,12 @@ def self_test() -> int:
             {"id": 100, "status": "in_progress", "run_attempt": 1}]
     rc, log = refresh(ctx, fake(runs=done), lambda p, b=None: (posted.append(p), (201, {}, None))[1])
     check("refresh re-runs a completed green gate, never one at the cap, never its own run",
-          (rc, posted), (0, [f"repos/{repo}/actions/jobs/9/rerun"]))
+          (rc, posted, any("RERUN run 50 gate job 9: HTTP 201" in x for x in log),
+           any("SKIP run 60 at attempt 45" in x for x in log)),
+          (0, [f"repos/{repo}/actions/jobs/9/rerun"], True, True))
+    rc_gfail, log_gfail = refresh(ctx, fake(runs=[done[0]]), lambda p, b=None: (500, {}, None))
+    check("refresh reports non-zero rc when green gate rerun fails",
+          (rc_gfail, any("FAIL rerun run 50 gate job 9: HTTP 500" in x for x in log_gfail)), (1, True))
     check("refresh at a fork head is a notice", refresh(ctx, fake(lp=fork), None)[0], 0)
     # Carry 2: a green gate that started at or after this run's event (its own created_at) already
     # judged the event; only one that started before it is stale and re-run (null control).
@@ -1197,13 +1202,14 @@ def self_test() -> int:
                 body = {"jobs": [{**body["jobs"][0], "started_at": at}]}
             return st, h, body
         return get
-    for label, at, want in (("a gate started after this run's event is not re-run", "2026-12-01T10:00:30Z", []),
-                            ("null: a gate started at the event's own second is not re-run", "2026-12-01T10:00:00Z", []),
-                            ("null: a gate started before the event is re-run", "2026-12-01T09:59:00Z",
-                             [f"repos/{repo}/actions/jobs/9/rerun"])):
+    for label, at, want, want_log in (
+            ("a gate started after this run's event is not re-run", "2026-12-01T10:00:30Z", [], "SKIP run 50: its gate started"),
+            ("null: a gate started at the event's own second is not re-run", "2026-12-01T10:00:00Z", [], "SKIP run 50: its gate started"),
+            ("null: a gate started before the event is re-run", "2026-12-01T09:59:00Z",
+             [f"repos/{repo}/actions/jobs/9/rerun"], "RERUN run 50 gate job 9")):
         posted = []
         rc, log = refresh(ctx, gate_started(at), lambda p, b=None: (posted.append(p), (201, {}, None))[1])
-        check(f"refresh, carry 2: {label}", (rc, posted), (0, want))
+        check(f"refresh, carry 2: {label}", (rc, posted, any(want_log in x for x in log)), (0, want, True))
     # Stale budget-raise-gate completion: an approving pull_request_review re-runs failed jobs once on
     # a same-SHA attempt-1 pull_request run whose only failed jobs are budget-raise-gate (+ gate).
     brg_green = [j for j in green if j["name"] != _BRG_JOB] + [
@@ -1213,70 +1219,134 @@ def self_test() -> int:
     ap_ctx = {**context("pull_request_review", {"action": "submitted", "pull_request": ev["pull_request"]}, env),
               "review_state": "approved"}
 
-    def brg_world(run_over=None, job_over=None):
+    def brg_world(run_over=None, job_over=None, extra_runs=(), extra_jobs=()):
         run = {"id": 51, "status": "completed", "event": "pull_request", "head_sha": head,
                "run_attempt": 1, **(run_over or {})}
         run = {k: v for k, v in run.items() if v is not None}
         me_run = {"id": 100, "status": "in_progress", "run_attempt": 1, "created_at": "2026-12-01T10:00:00Z"}
-        base = fake(runs=[run, me_run])
+        base = fake(runs=[run, *extra_runs, me_run])
         rjobs = [dict(j, **job_over[j["name"]]) if job_over and j["name"] in job_over else j
                  for j in brg_green if not (job_over and j["name"] in job_over and job_over[j["name"]] is None)]
+        rjobs = rjobs + list(extra_jobs)
 
         def get(path, params=None):
             if path.endswith("/runs/51/jobs"):
                 return 200, {}, {"jobs": rjobs}
+            if path.endswith("/runs/52/jobs"):
+                return 200, {}, {"jobs": brg_green}
             return base(path, params)
         return get
 
-    for label, c_arg, run_over, job_over, want in (
+    sharded_jobs = [j for j in brg_green if j["name"] != f"tests / {FAST}"] + [
+        {"name": f"tests / {FAST[:-1]}, {k}/4)", "status": "completed", "conclusion": "success", "id": k}
+        for k in range(1, 5)] + [
+        {"name": "tests / nightly-status", "status": "completed", "conclusion": "failure"},
+        {"name": "tests / replay", "status": "completed", "conclusion": "success"},
+        {"name": "tests / mutation-pins", "status": "completed", "conclusion": "skipped"},
+        {"name": "cancel-superseded", "status": "completed", "conclusion": "success"},
+        {"name": "sweep-self", "status": "completed", "conclusion": "skipped"}]
+    check("stale_budget_raise_jobs: real CI code payload with failing tests / nightly-status passes",
+          _stale_budget_raise_jobs(sharded_jobs, "2026-12-01T10:00:00Z"), True)
+    check("stale_budget_raise_jobs: sharded fast failure beside nightly-status fails",
+          _stale_budget_raise_jobs(
+              [dict(j, conclusion="failure") if j["name"] == f"tests / {FAST[:-1]}, 2/4)" else j for j in sharded_jobs],
+              "2026-12-01T10:00:00Z"), False)
+    check("stale_budget_raise_jobs: gate skipped beside failing budget-raise-gate fails",
+          _stale_budget_raise_jobs(
+              [dict(j, conclusion="skipped") if j["name"] == "gate" else j for j in brg_green],
+              "2026-12-01T10:00:00Z"), False)
+
+    for label, c_arg, run_over, job_over, extras, want in (
             ("positive: approved review re-runs failed jobs of attempt-1 budget-raise-gate run",
-             ap_ctx, None, None, [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
+             ap_ctx, None, None, (), [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
+            ("positive: uppercase APPROVED review_state re-runs failed jobs",
+             {**ap_ctx, "review_state": "APPROVED"}, None, None, (), [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
             ("positive: omits optional gate job failure when only budget-raise-gate failed",
-             ap_ctx, None, {"gate": None}, [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
+             ap_ctx, None, {"gate": None}, (), [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
             ("positive: omitted run_attempt defaults to 1",
-             ap_ctx, {"run_attempt": None}, None, [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
+             ap_ctx, {"run_attempt": None}, None, (), [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
+            ("positive: non-required tests / nightly-status failure beside budget-raise-gate still re-runs",
+             ap_ctx, None, None, ({"name": "tests / nightly-status", "status": "completed", "conclusion": "failure"},),
+             [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
+            ("positive: non-required governance / instrument-self-tests failure still re-runs",
+             ap_ctx, None, None, ({"name": "governance / instrument-self-tests", "status": "completed", "conclusion": "failure"},),
+             [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
             ("null: bounded at attempt 1 (attempt 2 never loops)",
-             ap_ctx, {"run_attempt": 2}, None, []),
+             ap_ctx, {"run_attempt": 2}, None, (), []),
             ("null: real test failure beside budget-raise-gate never auto-reruns",
-             ap_ctx, None, {f"tests / {FAST}": {"conclusion": "failure"}}, []),
+             ap_ctx, None, {f"tests / {FAST}": {"conclusion": "failure"}}, (), []),
             ("null: pr-contract failure beside budget-raise-gate never auto-reruns",
-             ap_ctx, None, {"pr-contract / pr-contract": {"conclusion": "failure"}}, []),
+             ap_ctx, None, {"pr-contract / pr-contract": {"conclusion": "failure"}}, (), []),
             ("null: skipped required job beside budget-raise-gate never auto-reruns",
-             ap_ctx, None, {"tests / browser": {"conclusion": "skipped"}}, []),
+             ap_ctx, None, {"tests / browser": {"conclusion": "skipped"}}, (), []),
+            ("null: prelude failure beside budget-raise-gate never auto-reruns",
+             ap_ctx, None, {"prelude": {"conclusion": "failure"}}, (), []),
             ("null: gate failing without budget-raise-gate never auto-reruns failed jobs",
-             ap_ctx, None, {_BRG_JOB: {"conclusion": "success"}}, []),
+             ap_ctx, None, {_BRG_JOB: {"conclusion": "success"}}, (), []),
+            ("null: in_progress budget-raise-gate never auto-reruns",
+             ap_ctx, None, {_BRG_JOB: {"status": "in_progress", "conclusion": None}}, (), []),
+            ("null: cancelled budget-raise-gate never auto-reruns",
+             ap_ctx, None, {_BRG_JOB: {"status": "completed", "conclusion": "cancelled"}}, (), []),
             ("null: stale check skips budget-raise-gate started at or after this review",
-             ap_ctx, None, {_BRG_JOB: {"started_at": "2026-12-01T10:00:00Z"}}, []),
+             ap_ctx, None, {_BRG_JOB: {"started_at": "2026-12-01T10:00:00Z"}}, (), []),
             ("null: different head_sha on historical run never re-runs",
-             ap_ctx, {"head_sha": "OLD"}, None, []),
+             ap_ctx, {"head_sha": "OLD"}, None, (), []),
             ("null: historical pull_request_review run never re-runs",
-             ap_ctx, {"event": "pull_request_review"}, None, []),
+             ap_ctx, {"event": "pull_request_review"}, None, (), []),
             ("null: non-review pull_request event never re-runs stale budget-raise-gate",
-             ctx, None, None, []),
+             ctx, None, None, (), []),
+            ("null: missing review_state fails closed",
+             {k: v for k, v in ap_ctx.items() if k != "review_state"}, None, None, (), []),
+            ("null: None review_state fails closed",
+             {**ap_ctx, "review_state": None}, None, None, (), []),
+            ("null: empty review_state fails closed",
+             {**ap_ctx, "review_state": ""}, None, None, (), []),
+            ("null: changes_requested review never consumes the attempt-1 rerun",
+             {**ap_ctx, "review_state": "changes_requested"}, None, None, (), []),
             ("null: commented review never consumes the attempt-1 rerun",
-             {**ap_ctx, "review_state": "commented"}, None, None, []),
+             {**ap_ctx, "review_state": "commented"}, None, None, (), []),
             ("null: dismissed review never consumes the attempt-1 rerun",
-             {**ap_ctx, "action": "dismissed"}, None, None, [])):
+             {**ap_ctx, "action": "dismissed"}, None, None, (), [])):
         posted = []
-        rc, log = refresh(c_arg, brg_world(run_over, job_over),
+        rc, log = refresh(c_arg, brg_world(run_over, job_over, extra_jobs=extras),
                           lambda p, b=None: (posted.append(p), (201, {}, None))[1])
         check(f"refresh, stale budget-raise-gate: {label}", (rc, posted), (0, want))
     posted = []
-    rc_fail, _ = refresh(ap_ctx, brg_world(), lambda p, b=None: (posted.append(p), (500, {}, None))[1])
-    check("refresh, stale budget-raise-gate: API failure on rerun-failed-jobs returns non-zero rc", rc_fail, 1)
+    dup_run = {"id": 51, "status": "completed", "event": "pull_request", "head_sha": head, "run_attempt": 1}
+    inprog_run = {"id": 52, "status": "in_progress", "event": "pull_request", "head_sha": head, "run_attempt": 1}
+    rc_dup, log_dup = refresh(ap_ctx, brg_world(extra_runs=(dup_run, inprog_run)),
+                              lambda p, b=None: (posted.append(p), (201, {}, None))[1])
+    check("refresh, stale budget-raise-gate: deduplicates run id and skips in_progress runs",
+          (rc_dup, posted, any("RERUN-FAILED run 51" in x for x in log_dup)),
+          (0, [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"], True))
+    _, log_att2 = refresh(ap_ctx, brg_world({"run_attempt": 2}),
+                          lambda p, b=None: (201, {}, None))
+    check("refresh, stale budget-raise-gate: attempt-2 skip logs reason",
+          any("SKIP run 51 at attempt 2" in x for x in log_att2), True)
+    posted = []
+    rc_fail, log_fail = refresh(ap_ctx, brg_world(), lambda p, b=None: (posted.append(p), (500, {}, None))[1])
+    check("refresh, stale budget-raise-gate: API failure on rerun-failed-jobs returns non-zero rc",
+          (rc_fail, any("FAIL rerun-failed run 51" in x for x in log_fail)), (1, True))
     with tempfile.TemporaryDirectory() as td:
-        for state, want in (("approved", [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
-                            ("commented", [])):
-            ep = Path(td) / f"{state}.json"
-            ep.write_text(json.dumps({"action": "submitted", "review": {"state": state},
-                                      "pull_request": ev["pull_request"]}))
+        for idx, (label, payload, want) in enumerate((
+                ("approved", {"action": "submitted", "review": {"state": "approved"}, "pull_request": ev["pull_request"]},
+                 [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
+                ("APPROVED", {"action": "submitted", "review": {"state": "APPROVED"}, "pull_request": ev["pull_request"]},
+                 [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
+                ("commented", {"action": "submitted", "review": {"state": "commented"}, "pull_request": ev["pull_request"]}, []),
+                ("changes_requested", {"action": "submitted", "review": {"state": "changes_requested"}, "pull_request": ev["pull_request"]}, []),
+                ("empty", {"action": "submitted", "review": {"state": ""}, "pull_request": ev["pull_request"]}, []),
+                ("none", {"action": "submitted", "review": {"state": None}, "pull_request": ev["pull_request"]}, []),
+                ("missing-review", {"action": "submitted", "pull_request": ev["pull_request"]}, []))):
+            ep = Path(td) / f"{idx}.json"
+            ep.write_text(json.dumps(payload))
             posted = []
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 rc_m = main(["--refresh"], brg_world(),
                             lambda p, b=None: (posted.append(p), (201, {}, None))[1],
                             {**env, "GITHUB_EVENT_NAME": "pull_request_review", "GITHUB_EVENT_PATH": str(ep)})
-            check(f"main --refresh reads review.state={state!r}", (rc_m, posted), (0, want))
+            check(f"main --refresh reads review.state ({label})", (rc_m, posted), (0, want))
     # GATE-BUSY-REQUEUED-NEEDS: a gate re-run re-queues its skipped needs; the run is then busy() to
     # every other gate until they finish. The constructed two-attempt fixture (attempt 1 every need
     # concluded, attempt 2 `pr-contract / pr-contract` queued) is read through read_api().
