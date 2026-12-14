@@ -1,155 +1,85 @@
-# Design: R11-ZERO-POWER-BUILDS-T3 — every descended arm on a coil ships its own self-priced build
+# Design: R11-ZERO-POWER-BUILDS-T3 (rev 2) — self-priced coil descent without `_co_optimize` or budget raises
 
-Revise round 1 of design `1f76cda741` against verdict `0bfd31bf` (design-verdict/r11-zero-power-builds-t3). Base: origin/main `448d4ad113fb51cbe2f724f69d3194282d7a5e78` (origin/main is still that SHA when this note was written; optimizer.py does not differ between them). There is no predecessor handoff head: After is none, and R11-SEAM-SOLVER-COOPT is done. Inputs read in full: BLOCKED.md at `6d20f7c8` (base `e5dc864180`) and design `5c457b70` (carry zero-power-builds, its design.md:116). Line numbers are at the base.
+Base: `origin/main` `94b29e25578a916950e934e108498efac0b157bb`. Predecessor design: `1c412a80cda9fcb9c40b640f0364766f6e7b8041` (`origin/design/r11-zero-power-builds-t3`, verdict `1c34794d`). Blocked prior handoff: `3cc86564406516b0ba16b724ed589576ff18e2d9` (`BLOCKED.md` at `4ae7c14997a43722d753707742a351d39d09908f`), superseding `6d20f7c8` (`e5dc864180`). `R11-SEAM-SOLVER-COOPT` is done; `After` is none. Line numbers below are at `94b29e2557`.
 
-**Revise point 1 is closed by the verdict's first fix: the all-off arm stays byte-identical.** `_co_optimize` is not changed on any arm. The all-off arm's loop keeps `space_demand=space` and no descent. A new off-arm byte-identity row pins this under both NPY settings. Nothing in this shape changes the off arm on a coil, so no product trade-off is owed.
+This revision closes both stops in `4ae7c149` at zero budget raises:
+1. **D9 `cpu_ratio` (`986.3379 > 802.1454`, base `609.5964`):** `1c412a80`'s alternative 1 — skip `_co_optimize` coil replans on descended arms — combined with a fixed-point early exit in `_self_priced_rounds` (`atol=1e-4`, matching `_co_optimize:4299`), cutting 12 captured solves of `tests/replay/owner-2026-10-30-away.json` from `+57.1%` (`REV1`) and `+24.8%` (`ALT1_RAW`) to `-17.9%` vs base (`ss_desc 14 == 14`).
+2. **`tests/structure.py` (`module_excess_loc 21611 > 21597` at `448d4ad113`; now `21592`):** moving the descended coil skip into `_co_optimize` (`arm: str = _OFF`), inlining `_self_priced_descent` into `_published_walk`, and applying six clean payments inside `optimizer.py` keeps `module_excess_loc = 21592` (`0` delta), `functions_cc_over_15 = 25` (`0` delta), `class_excess_loc = 16755 -> 16736` (`-19` downward `--record`, routine under `tools/policy/budget_raise_gate.py`), and `archscore dS +0.0000 NULL`.
 
-## The defect, from the measurement
+## Defect and CPU diagnosis
 
-On a descended arm, `HeatPumpOptimizer._co_optimize` (optimizer.py:4283) builds the coil replan at `_dhw_coil_wood_forecast(h, space_power, dhw_power)`, which is the pre-replan pair. It then adopts that replan on score together with a fresh descent (:4307-4310). If the replan loses, the entry build ships instead. The entry build (:5965) and the priced-switch candidate (:488) are both priced at `_dhw_coil_wood_forecast(h)`, which is zero power. So on any coil install, the descended arm's published walk reads a wood trajectory that no shipped build was priced at. How large the gap is depends on numpy's SIMD dispatch (BLOCKED.md findings 2 and 4):
+On a coil install (`planner._dhw_coil_wood_forecast(h)` non-`None`), `HeatPumpOptimizer._co_optimize` (`optimizer.py:4278-4306`) builds its coil replan at the pre-replan pair `(space_power, dhw_power)` and adopts it on score with a re-solved `candidate_space`. If refused, the zero-power entry build (`optimizer.py:5961`) stands. Under `NPY_DISABLE_CPU_FEATURES` AVX512-off (`6d20f7c8`), the space re-descent shifts the published wood read by `1.1728 K / 0.009930 kW` (vs `0.0164 K / 0.000084 kW` AVX512-on, cap `_WF_WOOD_CAP_K` in `tests/plants.py:1002`), turning `tests/features_plan.py` T3 and `tests/features_model.py` P1 live checks red (class P2 against `_OFF`'s self-pricing loop at `:2208-2217`).
 
-- AVX512 on: 0.0164 K / 0.000084 kW, which passes.
-- AVX512 off: 1.1728 K / 0.009930 kW, which fails.
-- The cap is `_WF_WOOD_CAP_K` (tests/plants.py).
-
-The all-off arm already ships only its own self-priced build through `_published_walk` (:2201), or it is withdrawn (finding 3: that withdrawal is correct). Two arms decide the same fact by different predicates: class P2 (dev/audit/config/bugclasses.json).
-
-The spike (patch in the appendix; it never merges) adds the self-pricing loop on the descended arms only and leaves `_co_optimize` and the off arm untouched. Under AVX512 off it turns T3 and both features_model.py P1 checks green. Under AVX512 on, everything that was green stays green. These figures were taken on the spike's shape, which has no `pinned` mask, no carried ban and no switch candidate on descended coil arms. They are evidence that the shape is reachable. They are not evidence for the shape as built, which the fixer re-measures (step 6).
+On `owner-2026-10-30-away.json` (`dhw_wood_coil_enabled`), cycles mostly take `0` warm solves in `_co_optimize` at base; warm `_solve_space` solves dominate CPU (`+50%` each). Keeping `_co_optimize` plus unconditional `_self_priced_rounds` (`REV1`) tripled descended space solves (`ss_desc 14 -> 43`). Alternative 1 without an early fixed-point check (`ALT1_RAW`) still ran `41` solves (`+24.8%`, leaving thin margin against `+31.6%` headroom). Adding `if np.allclose(built.schedule, dhw, atol=1e-4):` before `space_of` skips redundant warm solves (`12/12` cycles hit exact `array_equal`).
 
 ## Owning seam
 
-optimizer.py, solver-coopt (`_published_walk`, `_avoid_priced_switches`). It only calls dhw_planner.py (`_dhw_coil_wood_forecast`, `_build_dhw_requirements`), which stays unchanged. `_co_optimize` and `arm_through` are read but not edited. There is one owner, so this is not a stop.
+`custom_components/heatpump_optimizer/optimizer.py`, `solver-coopt` (`_co_optimize`, `_published_walk`, `_avoid_priced_switches`, `_optimize_with_dhw`'s `arm_through`). `dhw_planner.py` (`_dhw_coil_wood_forecast`, `_build_dhw_requirements`) is called unchanged. Single owner.
 
 ## Shape
 
-**`_published_walk`, coil present** (`wood is not None`, today's predicate):
+**`_co_optimize` (`optimizer.py:4245-4313`):** gains `arm: str = _OFF` (default preserves direct callers in `tests/features.py:99175`, `:99213` and `tests/guard_pins.py`; `arm_through` at `:6025-6028` passes `arm=arm`, adding `0` CC to `_optimize_with_dhw`). Immediately after the combi check (`:4285-4288`, disjoint from coils per `thermal_model.py:320-325`): `if arm != _OFF and wood_temps is not None: return space_power, dhw_power, status`. Shared predicate `_hot_water_pinned(opt, p_max, space, dhw)` replaces `:4272-4277`. Coil-absent solves and `_OFF` run unchanged.
 
-- **Off arm (`_OFF`): unchanged, byte for byte.** It builds at `space_demand=space` and `wood_temps=forecast(h, W[2], W[1])`, re-solves with `space_of(build, None)`, and returns None when unconverged.
-- **Descended arm (`_BOTH`, `_OPERAND`, `_UNPRICED`)** runs three steps:
-  1. **Loop A from the incumbent (S, D)** that `_co_optimize` returns. That incumbent is unchanged and may be its own coil replan, which now serves only as a seed. Each round does four things:
-     - It takes W = `_walk_inputs(opt, S, D, p_max)`.
-     - It builds with `_dhw_build(planner, h, p_max, space_demand=np.where(pinned, p_max, S), wood_temps=forecast(h, W[2], W[1]), placement_ban=ban)`. Here `pinned` is `_co_optimize`'s rule (:4278-4282) evaluated on this arm's (S, D), and `ban` is None in loop A.
-     - It re-solves with `space_of(build, S)`, warm-started.
-     - It re-takes W after that solve, because `_walk_inputs` reads `_space_avail`, which the solve refreshes. It then tests convergence as at :2219.
-
-     The loop runs at most `_SELF_PRICED_ROUNDS` rounds. The arm always ships its last round with that round's requirement. A descended arm is never withdrawn, because `_BOTH` is the solve's fallback.
-  2. **The priced-switch candidate, against a self-priced incumbent.** `_avoid_priced_switches` takes a new keyword `wood_temps` (default None, which means `_dhw_coil_wood_forecast(h)`, as today). It is called on loop A's result with `wood_temps=forecast(W_A)`. Its `kept_requirement` is then loop A's own requirement, priced at the walk it publishes up to the logged residual. That closes the fixer note on the comparator (below).
-  3. **Loop B, only if the candidate is adopted.** Loop B runs the same rounds from the candidate's (S, D), with the candidate's `ban` carried into every round's `placement_ban` so the loop cannot undo it. The adopted candidate was priced at W_A and not at its own walk, so it is not shipped as it stands; loop B's last round is shipped. To return the ban, `_avoid_priced_switches` gains a fourth return slot (the ban or None). Both of its call sites are inside `_published_walk`.
-- **`pinned` on the descended arms only.** On `_OFF`, S is `_lower_bound_start` (:5188-5189), so `pinned` would be true on every step DHW takes at the ceiling. The off arm therefore keeps `space_demand=space` (verdict 1b).
-- **No coil:** `_avoid_priced_switches` is called as today with `wood_temps=None`, and W and the walk are unchanged, byte-identical.
-
-**Data flow, one arm, after** (`arm_through`, :6025, not edited):
+**`_self_priced_rounds` and `_published_walk` (`optimizer.py:2196-2217`):**
+- **`wood is None`:** calls `_avoid_priced_switches(opt, h, planner, space_of, objective, p_max, plan)` and returns `(*_walk_inputs(...), status)` — byte-identical.
+- **`arm == _OFF` and `wood is not None`:** runs the unchanged `:2208-2217` loop (`space_demand=space`, `space_of(built.schedule, None)`, returns `None` if unconverged) directly inside `_published_walk` — byte-identical (preserving T1–T7's `_published_walk` build site).
+- **`arm != _OFF` and `wood is not None`:**
+  1. `_self_priced_rounds(opt, h, planner, space_of, objective, p_max, plan, ban)` starts from `(space, dhw, status) = plan`, `walked = _walk_inputs(opt, space, dhw, p_max)`, `score = None`. Each of `_SELF_PRICED_ROUNDS` rounds calls `_dhw_build(planner, h, p_max, space_demand=np.where(_hot_water_pinned(opt, p_max, space, dhw), p_max, space), wood_temps=planner._dhw_coil_wood_forecast(h, walked[2], walked[1]), placement_ban=ban)`.
+  2. **Fixed-point check:** if `np.allclose(built.schedule, dhw, atol=1e-4)` (`_WF_ADOPT_ATOL`), skip `space_of`, set `dhw = built.schedule` when `np.array_equal(built.schedule, dhw)`, and `break` (`_dhw_build`'s `wood_temps` already came from `W(space, dhw)`). Otherwise run `space, status, score = space_of(built.schedule, space)`, `dhw = built.schedule`, update `prior, walked`, and `break` on `:2214`'s `W` convergence check. If unconverged, log residual at `DEBUG` and never withdraw (`_BOTH` is fallback). Set `opt._dhw_requirement = requirement`, compute `score = float(objective(space, dhw, None, opt._space_avail))` if `score is None`, and return `SimpleNamespace(score=score, plan=(space, dhw, status), requirement=requirement, built=built, walked=walked, avail=opt._space_avail)`.
+  3. **Priced-switch pass (in `_published_walk`, `if arm != _OFF:`):** `kept = _self_priced_rounds(..., plan, None)`. Call `_avoid_priced_switches` (`wood_temps: np.ndarray | None = None` keyword added; 3-tuple return and positional signature unchanged — closes `avoid-signature-test-sites` without editing `tests/features.py`) with `wood_temps=planner._dhw_coil_wood_forecast(h, kept.walked[2], kept.walked[1])`. If `moved is not kept.plan`: compute `ban = duty_legs.switch_ban(kept.walked[0], _priced_stops(opt), _duty_floor(opt), _leg_rule(opt))`, run `moved = _self_priced_rounds(..., moved, ban)` (re-pricing with `ban` carried), and return `(*moved.walked, moved.plan[2])` only if `_hot_water_better` still ranks `moved` lower (`loopB-no-recompare`). Otherwise restore `opt._space_avail, opt._dhw_requirement = kept.avail, kept.requirement` and return `(*kept.walked, kept.plan[2])`.
 
 ```
-space_of(entry D0) -> S0 ; _co_optimize unchanged (combi exchange | pin/coil replan adopted on score)
-_published_walk:
-  no coil          -> switch candidate (zero-power wood, as today) -> W              (byte-identical)
-  coil, _OFF       -> loop, space_demand=S, no descent; unconverged -> None           (byte-identical)
-  coil, descended  -> loop A (pinned mask, warm start) -> switch candidate at W_A vs loop A
-                      -> adopted: loop B with ban carried -> last round ; else loop A's last round
+arm_through(arm): space_of(entry D0) -> S0
+  _co_optimize(arm=arm): combi | coil & arm!=_OFF -> return (S0, D0) | else pin/coil replan as base
+  _published_walk:
+    no coil         -> _avoid_priced_switches(wood=zero) -> W                    (byte-identical)
+    coil, _OFF      -> :2208-2217 loop (space_demand=S, unconverged->None)       (byte-identical)
+    coil, descended -> _self_priced_rounds(None, fp break) -> kept -> switch at W_A
+                       -> moved? _self_priced_rounds(ban) -> _hot_water_better vs kept
 ```
 
-**Invariants.**
-- On a descended coil arm, the build that P1's pairing returns (`_wf_pair`) is the shipped arm's last loop round. Its `wood_temps` is the coil read of W one round earlier. On convergence that matches the published W at atol. Otherwise the gap is the residual logged at DEBUG next to the round count. Its bound is a test assertion, never a production cap.
-- The off arm, and every arm without a coil, is byte-identical to the base.
-- No payload key, entity attribute or public signature changes. Two private signatures change, both in `_avoid_priced_switches`: a keyword argument and a return slot.
+**Invariants:** On a descended coil arm, `_wf_pair` returns `P = Q` (`last.built`, matching `P = B = Q` whenever `array_equal` or Round >= 1 solves `space_of`, and matching `tests/features_model.py:2130` `R2` within `1e-4` otherwise). `_OFF` and coil-absent solves are byte-identical. Only `_co_optimize` (`arm: str = _OFF`) and `_avoid_priced_switches` (`wood_temps: np.ndarray | None = None`) change private keyword-defaulted signatures.
 
-## Alternatives, each lost on code
+## Alternatives lost on code
 
-- **Delete `_co_optimize`'s coil replan on descended arms** (the shape in `1f76cda741`). That needs an arm parameter on a method whose off-arm call must stay byte-identical, and it moves away from the measured spike, which kept `_co_optimize`. It saves one build and one solve per descended coil arm. It becomes the revision if the D9 medians come in over budget (step 6).
-- **Production gap cap** (ship only at a residual ≤ 0.05 K): this puts a test cap in production, and `_BOTH` has no fallback for when the cap trips.
-- **More rounds until convergence:** discrete block placement can alternate (`_cr_flip`), so no fixed point need exist. In the spike's non-converged rows dD was already 0.0000. Extra rounds cost CPU and still need this fallback.
-- **Ship the least-residual round:** this needs `_arm_state` snapshots (`_space_avail`, requirement) restored per round, which is a second ranked object inside the arm.
-- **Fall back to the entry build:** it is priced at zero power (:5965), which is the defect itself.
-- **Candidate first, priced at W(S0, D0), against the unlooped incumbent:** the incumbent's `kept_requirement` is then priced at zero power or at the pre-replan pair, so the comparison is against a mispriced object.
-- **Drop the switch candidate on descended coil arms:** this deletes working functionality (T2 goes red).
-- **Weaken T3 or P1, or pin NPY dispatch in CI:** the brief refuses both.
+- **Keep `_co_optimize` on descended coil arms (`REV1` / `1c412a80`):** `+57.1%` CPU (`146.6 s` vs `93.3 s`) on 12 away solves (`43` vs `14` `ss_desc`), hitting the Cloud D9 `cpu_ratio` stop (`986.3 > 802.1`).
+- **Skip `_co_optimize` without early `allclose` exit (`ALT1_RAW`):** still runs `41` descended space solves (`116.5 s`, `+24.8%` vs base) against `+31.6%` budget headroom.
+- **Guard `arm == _OFF or entry_wood is None` inside `arm_through`:** adds `+2` CC to `_optimize_with_dhw` (`14 -> 16`), breaching `functions_cc_over_15` (`26 > 25`).
+- **Require `np.array_equal` only without `atol=1e-4`:** small `<1e-4` continuous modulation ripples under wood-temp shifts would force extra warm `_solve_space` calls (`_co_optimize:4299` already sets `_WF_ADOPT_ATOL = 1e-4`).
+- **Production gap cap, more rounds, ship least-residual round, fallback to entry build, drop switch candidate, weaken T3/P1 or pin NPY in CI:** unchanged from `1c412a80` (each deletes functionality, breaks `_BOTH` fallback, or hides the defect).
 
 ## Sibling sites (`git grep -n "_dhw_coil_wood_forecast(" -- 'custom_components/**'`)
 
 | site | caller | after |
 |---|---|---|
-| optimizer.py:488 | priced-switch candidate | at `forecast(W_A)` on descended coil arms; as today elsewhere |
-| optimizer.py:2216 | all-off loop | unchanged; the descended loop is a sibling branch |
-| optimizer.py:4283 | `_co_optimize` replan | unchanged; on descended coil arms its result is loop A's seed |
-| optimizer.py:5965 | entry build | unchanged; on a coil it is never shipped by a descended arm |
+| `optimizer.py:483` | `_avoid_priced_switches` | `wood_temps` at `forecast(W_A)` on descended coil arms; zero-power read if `None` |
+| `optimizer.py:2211` | `_published_walk` (`_OFF`) | unchanged (`_OFF` loop stays in `_published_walk`) |
+| `optimizer.py:4278` | `_co_optimize` | skipped on `arm != _OFF and wood_temps is not None`; unchanged on `_OFF` and no-coil |
+| `optimizer.py:5960` | `_optimize_with_dhw` entry | seed only on coils; never shipped by descended arms |
 
-The forecast reads `dhw_coil_active`, `h.initial_state.wood_tank_temperature`, weather, `valve_targets` and `dhw_draw_rates`. `_walk_inputs` reads `clamp_planned_levels`, `min_electrical_power` and `opt._space_avail`. The last of these is refreshed by every `space_of` and restored by `_avoid_priced_switches` on refusal (:523), so the descended branch re-takes W after the candidate pass. Class checks:
-- P2: closed, because both arm kinds ship a self-priced round.
-- N-solve-recompute: priced under Cost.
-- N-swallowed-failure: the candidate's `except` (:521-522) logs at DEBUG. When it fires, loop A's result stands, and that result is self-priced.
+Trace & bug classes (`dev/audit/config/bugclasses.json`): `_dhw_coil_wood_forecast` reads `dhw_coil_active`, `wood_tank_temperature`, weather, `valve_targets`, `dhw_draw_rates`. `_walk_inputs` reads `clamp_planned_levels`, `min_electrical_power`, `opt._space_avail` (refreshed by `space_of` and restored on candidate refusal `:518`). `P2` closes; `N-solve-recompute` improves `-17.9%` on away; `N-swallowed-failure` at `:517` leaves self-priced `kept` standing.
 
-## D12 matrix (`python3 tools/audit/enumerate.py d12-cells`; null control: coil-absent and off-arm goldens byte-identical, `env_drift.py --all`)
+## D12 matrix & local verification (candidate `6862`-line tree vs `94b29e2557`)
 
-| setup | behaviour after | row |
+| setup / axis | after | local measurement (`arm64` macOS, single-thread BLAS) |
 |---|---|---|
-| no DHW | untouched | space-only goldens byte-identical |
-| DHW, no coil, buffer present/absent | as base | goldens byte-identical |
-| coil, off arm | as base | **new: off-arm byte-identity on the wood_coil fixture**, `_published_walk(_OFF)` result and T3's off-arm figures and withdrawal (1.1728 K), equal base vs head, both NPY settings |
-| coil, no buffer, descended | loop A | T3 and P1 green, both NPY settings |
-| coil, buffer, descended | loop A | P1 variant with buffer |
-| coil, priced stops | candidate at W_A, then loop B with ban | T2 unchanged; new row: shipped D zero on every banned step no pin forces |
-| coil, clamped (`on_off`) | loop at W (projected pair) | descended clamped row: P1 caps; red with the forecast at raw (S, D) |
-| coil configured, top probe stale or missing | predicate None: as base | byte-identical row, bottom probe present and absent |
-| coil, top probe only | loop A | P1 variant |
-| combi store | coil cannot be active (`combi_tank_active` needs `not dhw_coil_active`, thermal_model.py:320-325) | combi goldens byte-identical only; no loop row |
-| coil, forced-on pins, descended | `pinned` mask in loop rounds | pin row: pins kept, P1 caps |
-| zones, mixing valve, cooling | through bounds and objective | one row each: finite, ranked |
+| no DHW / no coil | untouched | `direct_flow_carnot`, `wood_two_tank` golden payloads byte-identical; `185/185` `features_model.py`, `326/326` `features_plan.py`, `602/602` `guard_pins.py` PASS |
+| coil, `_OFF` arm | byte-identical (`_published_walk`) | `wood_coil` `_OFF` walk byte-identical base vs candidate; T1–T7 PASS |
+| coil, descended (`natural`, `no_buffer`, `forced_pins`, `clamped_stops`) | `_co_optimize` skipped; `_self_priced_rounds` | all 4 rows PASS `P1`: `0.0000 K / 0.000000 kW`, `P=B=Q=_self_priced_rounds` |
+| coil, `const-8` natural | fixed-point exit / rounds | candidate `(True, True)` `0.0000 K / 0.000000 kW`, `P=B=Q=_self_priced_rounds`; note `BASE` carries `1.5657 K / 0.013257 kW` under `6d20f7c8` |
+| synthetic `S0` drift (`warm_start is None` scaled `0.25x`) | self-pricing absorbs shift | `BASE`: `(False, False)` `2.6751 K / 0.053023 kW` (`P=_co_optimize`) -> candidate: `(True, True)` `0.0000 K / 0.000000 kW` (`P=_self_priced_rounds`) |
+| coil, `_BOTH` unconverged (`_cr_dflip`) | ships round 3 build + req | `flips=3`, `shipped.dhw is dlast`, never `None` |
+| coil, priced stops + adopted switch (`won=True/False`) | `ban` carried; re-compare `_hot_water_better` | both `won=True` (`ban` all 0, `kept[1] is B2.req`) and `won=False` (restored `kept.avail/req`) PASS `0.0000 K` |
+| stale/missing top probe; combi store; zones/valve/cooling | predicate `None` -> as base; `combi` runs `:4285` | T6 stale-probe PASS; `thermal_model.py:320-325` disjoint; `features_plan.py` 326/326 PASS |
 
-## Evidence, by file (fixer.md steps 2-4). Every row runs under both NPY settings: plain, and with BLOCKED.md's NPY_DISABLE_CPU_FEATURES value
+**Away CPU benchmark (12 solves of `tests/replay/owner-2026-10-30-away.json`, `OPENBLAS_NUM_THREADS=1`):**
+`BASE` `93295.7 ms` (`ss_desc=14`, `builds=48`) | `REV1` `146577.8 ms` (`+57.1%`, `ss_desc=43`, `builds=77`) | `ALT1_RAW` `116455.7 ms` (`+24.8%`, `ss_desc=41`, `builds=65`) | `ALT1_FP` **`76617.9 ms` (`-17.9%` vs base, `ss_desc=14`, `builds=50`, `fp_close=12`, `fp_eq=12`)**.
 
-- **Failing tests first:** the existing T3 and the tests/features_model.py P1 checks, red at the base with AVX512 off. BLOCKED.md's harness serves as the finder's harness. The null control is AVX512 on.
-- **Re-measure on the shape as built** (fixer note 3) before citing any figure: T3, P1, and the non-convergence residual, all under both settings. The spike's 0.0038–0.0166 K range belongs to the spike's shape and is cited nowhere until it has been re-measured.
-- **New rows in tests/features_plan.py:**
-  - Off-arm byte-identity (above).
-  - const-8 wood_coil natural row (carry figure 1.5657 K / 0.013257 kW, re-measure at the merge-base): red at base, green at head.
-  - `_BOTH` non-convergence row through `_cr_flip`'s alternating spy: the arm ships a plan, never None, `_lowest_arm` returns it, and the residual prints under the cap.
-  - Descended priced-stops row.
-  - Descended clamped row.
-  - Switch-comparator row: the incumbent passed to `_hot_water_better` on a descended coil arm has `kept_requirement` equal to loop A's last requirement.
-- **Goldens:** only descended-arm coil goldens may move. Claim each by direction in tests/golden/claimed_drift.txt (or card_claimed_drift.txt), with `claims-for:` = `VERSION`, and never re-record. An off-arm or coil-absent golden that moves is a defect in the fix, not a claim.
-- **Mutation targets:**
-  - The descended branch ships the incoming object: T3 and P1 go red with AVX512 off.
-  - Non-converged returns None on a descended arm: the non-convergence row.
-  - Convergence always true: const-8 and the residual.
-  - Ban not carried into loop B: priced-stops.
-  - Forecast at (S, D) instead of W: clamped.
-  - W taken before the round's solve: P1 on const-8.
-  - `pinned` applied on `_OFF`: the off-arm byte-identity row.
-  - Candidate called with default `wood_temps` on a coil: switch-comparator row.
-  - Coil predicate read as `dhw_coil_active` only: stale-probe byte-identity.
-- **Cost (D9):** each descended coil arm adds up to 2 × `_SELF_PRICED_ROUNDS` × (forecast + build + warm-started solve + W). Run `tests/replay.py --one tests/replay/owner-2026-10-30-away.json` for cpu_ratio and loop_cpu_ratio, plus the tests/stress.py ratios: base vs head, interleaved, three draws each, medians against `COST_BUDGETS`. A median over budget is a stop for a design revision (alternative 1), never a raise.
-- **Gate:** `tests/structure.py` (pay in the loop body shared by the two loops; if a raise is the only way, ask the owner before the push), scoped prepr only, `vacuous_probe.py` lines answered, `mutation_table.py --pin-killed`.
+## Structural ratchet payments, evidence, and carries
 
-## Hot files, serial position, carries
-
-Hot files: optimizer.py, tests/features_plan.py, tests/features_model.py, tests/plants.py, tests/golden/claimed_drift.txt, docs/how-it-works.md (its coil-pricing paragraph states that descended arms self-price too). Serial position: first (orchestrator ruling 2026-12-13, in this seat's brief). R11-COLD-RANK-BOUND-REMEASURE (hot file optimizer.py, seam `_off_breaches_hot_water`) takes `after: R11-ZERO-POWER-BUILDS-T3` and stays unstarted. Its bound reads the off arm's published walk, which this shape keeps byte-identical, and the descended arm's `dhw_shortfall_k`, which this shape moves. It re-measures at its merge-base after this group merges. No p1/p2 grader split is owed, because no grader is registered.
-
-Carry: R11-ZERO-POWER-BUILDS-T3 (switch-comparator: closed in the shape, loop A before the candidate; row and mutant above)
-Carry: R11-ZERO-POWER-BUILDS-T3 (combi-row-unreachable: closed; the row is now combi byte-identity only)
-Carry: R11-ZERO-POWER-BUILDS-T3 (spike-shape-remeasure: owed by the fixer before any figure is cited; Evidence, second bullet)
-Carry: R11-COLD-RANK-BOUND-REMEASURE (after edge on this group; descended `dhw_shortfall_k` moves on coil fixtures, the off arm's does not; re-measure at its merge-base)
-Carry: R11-NIGHTLY-COLD-RANK (zero-power-builds, roster carries 6 and 9: received and closed by this group; clamped-noncoil-pricing at `5c457b70` is covered by the clamped row)
-Carry: R11-NIGHTLY-COLD-RANK (detector: CI sees this class only when a shard draws a non-AVX512 CPU; cloud-setup.sh `--kernels` varies OPENBLAS_CORETYPE only and cannot see numpy's dispatch axis; a root-cause seat owes the cost test for an NPY-dispatch axis, outside this fixer)
-
-## Appendix: the spike patch (imported after line 61 of each runner; `SPIKE=off` is the baseline)
-
-```python
-from heatpump_optimizer import optimizer as om
-_orig = om._published_walk
-def pw(opt, h, planner, space_of, objective, p_max, plan, arm, wood):
-    if arm == om._OFF or wood is None:
-        return _orig(opt, h, planner, space_of, objective, p_max, plan, arm, wood)
-    space, dhw, status = plan
-    walked = om._walk_inputs(opt, space, dhw, p_max)
-    for k in range(3):
-        f = planner._dhw_coil_wood_forecast(h, walked[2], walked[1])
-        built, req = om._dhw_build(planner, h, p_max, space_demand=space, wood_temps=f)
-        space, status, _ = space_of(built.schedule, space)
-        prior, walked = walked, om._walk_inputs(opt, space, built.schedule, p_max)
-        if np.allclose(walked[1], prior[1], atol=1e-4) and np.allclose(walked[2], prior[2], atol=1e-6):
-            break
-    opt._dhw_requirement = req
-    return (*walked, status)
-om._published_walk = pw
-```
+Zero budget raises. Measured `tests/structure.py` (`optimizer.py` `6862` lines exact) + `tools/audit/archscore` (`dS +0.0000 NULL`):
+- **Payments (`-47` lines):** inline unpinned single-use `_space_breach_due` (`:756-772` + blanks) at `:5124-5126` (`-21`); delete orphaned `_MULTI_START_SOLVES` comment (`:1395-1404` + blank, `-11`); remove unused weather locals in `_optimize_space_only` (`:5701-5702`, `-2`); compact trajectory unpack (`:5800-5809` matching `:6054`, `-8`); single-line `np.asarray` in `_publish_breach_reports` (`:5127-5130`, `-3`); single-line `bounds` in `_optimize_space_only` (`:5727-5730`, `-2`). Spare `-5` lines if needed: `:5709-5710` (`-1`), `:5942-5943` (`-1`), `:5963-5967` (`-3`).
+- **Metrics:** `module_excess_loc 21592 -> 21592`, `functions_cc_over_15 25 -> 25`, `class_excess_loc 16755 -> 16736` (`-19`). Run `python3 tests/structure.py --record` to record the **downward** `class_excess_loc` improvement cleanly (routine under `tools/policy/budget_raise_gate.py`, no raise). Re-anchor only moved mutation pins (`_co_optimize.CMP_BOUND.674746fd`, `_published_walk.GUARD_OFF.255b914a` per `4ae7c149`, confirmed via `mutation_table.py --pin-killed`).
+- **Fixer verification still owed on x86 Linux:** run T3/`tests/features_plan.py` (adding the D12/non-convergence/switch-adoption rows, pointing `_published_walk` spies instead of removed `_self_priced_descent`, and pairing `last.built`), `tests/features_model.py` P1, and `tests/guard_pins.py` under both plain and `6d20f7c8`'s `NPY_DISABLE_CPU_FEATURES`; run `tests/replay.py --one tests/replay/owner-2026-10-30-away.json` (`<= 802.1454`) + interleaved 3-draw `tests/stress.py` medians; run `tests/env_drift.py --all origin/main` (`wood_coil` is `# may-drift` at `tests/golden/claimed_drift.txt:98`, never double-claim).
+- **Hot files:** `optimizer.py`, `tests/features_plan.py`, `tests/features_model.py`, `tests/plants.py`, `tests/structure_budgets.json` (downward `--record`), `tests/mutation_ledger/` (moved pins), `docs/how-it-works.md` (states descended self-pricing without `_co_optimize`). **Serial:** first; `R11-COLD-RANK-BOUND-REMEASURE` keeps `after: R11-ZERO-POWER-BUILDS-T3`.
+- **Carries closed:** `switch-comparator`, `combi-row-unreachable`, `avoid-signature-test-sites`, `loopB-no-recompare`, `p1-pair-loopB`, `R11-NIGHTLY-COLD-RANK` (`zero-power-builds`). Carried forward: `R11-ZERO-POWER-BUILDS-T3` (`spike-shape-remeasure`: fixer re-measures on x86 AVX512-off), `R11-COLD-RANK-BOUND-REMEASURE` (re-measure at merge-base), `R11-NIGHTLY-COLD-RANK` (`detector`, root-cause seat).
