@@ -2203,7 +2203,7 @@ def one_job_pulse(runs, now: float) -> "str | None":
 class Train:
     def __init__(self, repo: str, state: Path, mandate: str | None, role: str,
                  ignore: tuple[str, ...], min_runs: int, run=None, sleep=time.sleep,
-                 log=print, polls: int = 24, merge_tries: int = 8, base: str = "main",
+                 log=print, polls: int = 48, merge_tries: int = 8, base: str = "main",
                  skip_bad: bool = False, overlap: bool = False,
                  approval_carry: bool = False, main_moved_tries: int = 0,
                  bot_prs: bool = False, pre_flight: bool = False,
