@@ -107,7 +107,7 @@
    dev/audit/harnesses/drain_admission_probe.py#848695c9e0 L2 paths_ok=3 unresolved=0 badsym=0 long=1
       long(72): TREE is a checkout whose `tests/mutation_table.py` runs unmodified: the probe replaces `drive_pool` in the imported module, never in the tree, because tests/ent
    dev/audit/harnesses/draw_map_linearity.py#917dce5301 L2 paths_ok=1 unresolved=0 badsym=0 long=1
-      long(42): The measurement a local seat ran on one owner diagnostics download, ported to run on a synthetic fixture this script generates (no row of that download is in th
+      long(42): The measurement a local seat ran on one live diagnostics download, ported to run on a synthetic fixture this script generates (no row of that download is in th
    dev/audit/harnesses/draw_range_evidence.py#b6c7854aff L1 paths_ok=1 unresolved=0 badsym=0 long=1
       long(60): over configured 1-10 kW; plan asks U(3, 10), pump draws U(1.2, 1.8): an overstated nameplate null the pump draws exactly what it is asked, asks U(min, max) mild
    dev/audit/harnesses/dual_path.py#dcdc4a78d8 L2 paths_ok=2 unresolved=0 badsym=0 long=1
@@ -347,7 +347,7 @@
    dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py#299ba85620 L2 paths_ok=1 unresolved=0 badsym=0 long=1
       long(67): Run from the branch's worktree, on a committed tree. queue_pre_flight.py imports merge_train.py as a module, so a `_mutant_*.py` copy beside it would never be i
    dev/audit/harnesses/r10_house_grade.py#272b4cb099 L2 paths_ok=1 unresolved=0 badsym=0 long=1
-      long(45): The owner's house (about 100 years old, new windows and added insulation) graded near 0: ``envelope_score`` placed the time constant on one band spanning every 
+      long(45): A pre-1960 house with an improved envelope graded near 0: ``envelope_score`` placed the time constant on one band spanning every 
    dev/audit/harnesses/r10_i1_action_guards.py#97e3ed58f6 L1 paths_ok=2 unresolved=0 badsym=0 long=1
       long(42): Metric: each guard is flipped to `or`, in memory (the method re-compiled from its source, patched onto the class), and the R10 D3-s1-02 block of tests/features.
    dev/audit/harnesses/r10_i1_solve_cpu_2x.py#170cf4f40a L1 paths_ok=1 unresolved=0 badsym=0 long=1

@@ -1799,7 +1799,7 @@
   "step": "D4.M1",
   "title": "Setup picker: two identically named sensors render as identical options at 375 and 768 px",
   "severity": "medium",
-  "claim": "In the setup picker the options 'Vedpanna temperatur \u2014 sensor.vedpanna_temperatur_temperature' and '..._2' show the same visible prefix at 375 px (190 px box) and 768 px (322 px box), in 8 of 8 non-1280 cells.",
+  "claim": "In the setup picker the options 'Example sensor \u2014 sensor.example' and '..._2' show the same visible prefix at 375 px (190 px box) and 768 px (322 px box), in 8 of 8 non-1280 cells.",
   "mechanism": "SetupPage.pickerModel appends the entity id to every option so colliding friendly names can be told apart, but the <select size=8> lives in a pop-up capped at max-width 90%, and a Chromium listbox option neither wraps nor scrolls sideways, so the distinguishing suffix is clipped.",
   "evidence": {
    "command": "T=$(mktemp -d) && HPO_PLANDATA=$T/plandata.json PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 /home/claude/venv314/bin/python tests/plan_view.py >/dev/null && HPO_PLANDATA=$T/plandata.json NODE_PATH=/home/claude/pwlane/node_modules PLAYWRIGHT_BROWSERS_PATH=/root/.cache/pw-browsers node tools/audit/round9/D4/s1/sweep.mjs --no-keys --modes normal --states x_pin_ok,x_pin_fail,x_save_ok,x_save_fail,x_dhw_clamped,x_save_confirm,draft_dirty_menu_open,x_menu_right_edge,x_menu_right_edge_dhw,picker_open_filtered,x_live_default,x_live_default_expanded",

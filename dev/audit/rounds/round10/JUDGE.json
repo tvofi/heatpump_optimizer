@@ -241,7 +241,7 @@
    "stop_rule_class": "bug",
    "class": "I4",
    "class_mechanism": "",
-   "note": "Needs the owner diagnostics download the finder read in place; not in the tree, and the synthetic generator output failed to load. Not killed, not passed."
+   "note": "Needs the live diagnostics download the finder read in place; not in the tree, and the synthetic generator output failed to load. Not killed, not passed."
   },
   {
    "id": "D15-s1-02",

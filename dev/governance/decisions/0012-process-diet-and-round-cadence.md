@@ -40,7 +40,7 @@ F5 (the real-day replay export and sanitiser, move 2) is in flight as
   dimension, carrying both halves of `verifier.md`, and one common judge over
   every finding — landed in `#1505`.
 - **Move 2 — real-day replay.** A nightly lane (`tests/replay.py`) replays a
-  sanitised day of tvofi's own Home Assistant recorder data through the real
+  sanitised day of a live install's Home Assistant recorder data through the real
   coordinator, checking invariants a synthetic matrix does not exercise
   (`#1499`'s shape: state/attribute disagreement). Gated nightly, not
   per-PR, until its runtime is measured. In flight as `#1508`.

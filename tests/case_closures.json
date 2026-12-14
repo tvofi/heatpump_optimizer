@@ -157,7 +157,7 @@
   "tests/hastub/homeassistant/util/__init__.py",
   "tests/hastub/homeassistant/util/dt.py",
   "tests/profiles.py",
-  "tests/replay/owner-2026-10-30-away.json",
+  "tests/replay/install-away.json",
   "tests/run.sh",
   "tests/stress.py",
   "tests/structure.py",

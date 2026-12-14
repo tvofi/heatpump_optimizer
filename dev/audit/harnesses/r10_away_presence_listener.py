@@ -101,8 +101,8 @@ async def handover() -> float:
 
 def main() -> int:
     flips = [
-        arm("flip_person_leaves", "person.tim", "home", "not_home"),
-        arm("flip_person_returns", "person.tim", "not_home", "home"),
+        arm("flip_person_leaves", "person.example", "home", "not_home"),
+        arm("flip_person_returns", "person.example", "not_home", "home"),
         arm("flip_calendar_on", "calendar.holiday", "off", "on"),
         arm("flip_input_boolean_on", "input_boolean.away", "off", "on"),
         arm("flip_occupancy_clears", "binary_sensor.occ", "on", "off", OCC),
@@ -110,9 +110,9 @@ def main() -> int:
         arm("flip_holiday_extended", "calendar.hol", "on", "on", SPAN, HOL, new_attrs=LONGER),
     ]
     holds = [
-        arm("hold_zone_to_zone", "person.tim", "work", "school"),
-        arm("hold_attributes_only", "person.tim", "home", "home"),
-        arm("hold_unavailable_to_home", "person.tim", "unavailable", "home"),
+        arm("hold_zone_to_zone", "person.example", "work", "school"),
+        arm("hold_attributes_only", "person.example", "home", "home"),
+        arm("hold_unavailable_to_home", "person.example", "unavailable", "home"),
         arm("hold_occupancy_on", "binary_sensor.occ", "on", "on", OCC),
         arm("hold_holiday_same_span", "calendar.hol", "on", "on", SPAN, HOL),
         arm("hold_holiday_off_new_span", "calendar.hol", "off", "off", SPAN, HOL, new_attrs=LONGER),

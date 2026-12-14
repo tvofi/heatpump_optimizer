@@ -143,7 +143,7 @@ No action is needed to update.
 
 - #4241 The dependency graph is submitted on the daily run too, after its check, so a lost push event costs at most one red check.
 - #4231 Every mutation site in `comfort_band.py` is killed and pinned by boundary tests.
-- #4245 The owner replay CPU budget is re-derived over the two solver changes that raised it, and the replay job's time limit moves to 79 minutes.
+- #4245 The recorded replay CPU budget is re-derived over the two solver changes that raised it, and the replay job's time limit moves to 79 minutes.
 
 ## v10.4.0
 
