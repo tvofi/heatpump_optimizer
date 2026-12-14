@@ -10175,7 +10175,7 @@ async def scenario_savings_flow_checks():
         "opt_scenario_savings",
         "happy",
         "saved external_integration restricts scenario_entity selector to nuclear_whatif excluding _status/_actual",
-        ext_sel.config.get("filter") == [{"domain": ["sensor"], "integration": ["nuclear_whatif"]}]
+        ext_sel.config.get("filter") == [{"domain": ["sensor"], "integration": "nuclear_whatif"}]
         and set(ext_sel.config.get("exclude_entities", [])) >= {"sensor.nw_status", "sensor.nw_actual"},
         repr(ext_sel.config),
     )

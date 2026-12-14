@@ -18,9 +18,10 @@ from . import const as c, scenario_savings
 from .currency import declared_currency, figure_currency
 from .entry_config import EntryConfig
 from .grid_fee import GridFeeSchedule
+from .inputs import normalize_price_per_kwh
 from .issues import set_issue
 from .ledger import MonthlyLedger, month_key
-from .price_model import normalize_price_per_kwh, price_feed
+from .price_model import price_feed
 from .store import QuarantiningStore, load_mapping
 from .thermal_model import ThermalModel
 from .wood_fuel import wood_furnace_on
@@ -108,9 +109,13 @@ def target_hpo_entry(hass: HomeAssistant, data: Mapping[str, Any] | None) -> Any
     return next((e for e in entries if e.entry_id == entry_id), entries[0] if entries else None)
 
 
+def _hass_components(hass: HomeAssistant) -> set[str]:
+    return set(getattr(getattr(hass, "config", None), "components", None) or ())
+
+
 def install_url_for(hass: HomeAssistant) -> str:
     """Pick Marketplace 2026.11+, pre-2026.11 HACS, or manual GitHub guide URL."""
-    comps = getattr(getattr(hass, "config", None), "components", set()) or set()
+    comps = _hass_components(hass)
     if "marketplace" in comps:
         return "https://my.home-assistant.io/redirect/marketplace_repository/?owner=tvofi&repository=ha-nuclear-whatif&category=integration"
     if "hacs" in comps:
@@ -119,8 +124,7 @@ def install_url_for(hass: HomeAssistant) -> str:
 
 
 async def _external_installed(hass: HomeAssistant) -> bool:
-    comps = getattr(getattr(hass, "config", None), "components", set()) or set()
-    if EXTERNAL_INTEGRATION_DOMAIN in comps:
+    if EXTERNAL_INTEGRATION_DOMAIN in _hass_components(hass):
         return True
     entries = getattr(hass, "config_entries", None)
     if entries is not None and entries.async_entries(EXTERNAL_INTEGRATION_DOMAIN):
@@ -220,7 +224,7 @@ def entity_selector(hass: HomeAssistant, current: Mapping[str, Any]) -> selector
         return selector.EntitySelector(selector.EntitySelectorConfig(filter=[{"domain": ["sensor"]}]))
     return selector.EntitySelector(
         selector.EntitySelectorConfig(
-            filter=[{"domain": ["sensor"], "integration": [EXTERNAL_INTEGRATION_DOMAIN]}],
+            filter=[{"domain": ["sensor"], "integration": EXTERNAL_INTEGRATION_DOMAIN}],
             exclude_entities=excluded_external_entities(hass),
         )
     )
@@ -243,8 +247,9 @@ def _finite_field(
     min_val: float | None = None,
     gt_zero: bool = False,
 ) -> float | None:
+    raw = data.get(key)
     try:
-        val = float(data.get(key))
+        val = float(raw) if raw is not None else math.nan
     except (TypeError, ValueError):
         errors[key] = "scenario_invalid_number"
         return None
@@ -606,8 +611,7 @@ async def async_backfill_entry(
             return "ok"
 
         cutoffs, earliest = _backfill_cutoffs(pending, open_cutoff_ts, utc_now)
-        comps = getattr(getattr(hass, "config", None), "components", set()) or set()
-        if "recorder" not in comps or earliest is None:
+        if "recorder" not in _hass_components(hass) or earliest is None:
             status = scenario_savings.backfill_from_hourly(ledger, ctx, {}, cutoffs, utc_now)
             on_save()
             on_refresh()
@@ -742,7 +746,7 @@ async def run_config_scenario_step(
     flow: Any,
     user_input: dict[str, Any] | None,
     flatten_fn: Callable[[dict[str, Any]], dict[str, Any]],
-    schema_fn: Callable[[str, dict[str, Any], HomeAssistant], Any],
+    schema_fn: Callable[..., Any],
 ) -> Any:
     """Render/submit config-flow ``scenario_savings`` step."""
     errors: dict[str, str] = {}

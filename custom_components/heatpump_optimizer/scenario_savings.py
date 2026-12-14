@@ -673,7 +673,7 @@ def _merge_one_row(
     key = row["month"]
     mdata = ledger.months.get(key)
     if not isinstance(mdata, dict):
-        return dict(row)
+        return {**row}
     cov, other_basis = _month_coverage(ledger, mdata, key, basis, open_m)
     cov_round = round(cov, 4)
 
@@ -701,7 +701,7 @@ def _merge_one_row(
         line_factor_scale=(1.0 / cov) if cov < 1.0 else 1.0,
     )
     if scen_row is None:
-        return dict(row)
+        return {**row}
     stated = scen_row["savings_sek"]
     scen_base = scen_row["baseline_sek"]
     return {

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import logging
 import math
 from collections.abc import Awaitable, Callable, Iterable, Mapping
@@ -1586,18 +1587,8 @@ def _water_space_setpoint(config: Mapping[str, Any]) -> bool:
 _WATER_LIMIT_C: Final = _number(FLOW_LIMIT_C_MIN, FLOW_HEAT_C_MAX, 0.5, '°C')
 
 
-def _scenario_entity_selector(hass: HomeAssistant, cur: Mapping[str, Any]) -> Any:
-    from . import scenario_offer
-
-    return scenario_offer.entity_selector(hass, cur)
-
-
-async def _async_validate_scenario_input(
-    flow: Any, cleaned: Mapping[str, Any], current: Mapping[str, Any]
-) -> dict[str, str]:
-    from . import scenario_offer
-
-    return await scenario_offer.async_validate_scenario_input(flow, cleaned, current)
+def _scenario_offer() -> Any:
+    return importlib.import_module(".scenario_offer", __package__)
 
 
 #: Every field the options flow presents, in the order each page renders them.
@@ -1898,7 +1889,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("scenario_savings", CONF_SCENARIO_FLAT_PRICE, DEFAULT_SCENARIO_FLAT_PRICE, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh"))),
     _F("scenario_savings", CONF_SCENARIO_SCALE, DEFAULT_SCENARIO_SCALE, _number(0, 10, 0.05)),
     _F("scenario_savings", CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, _ByHass(lambda hass, cur: _number(-10 * money_scale(figure_currency(hass, price_feed(cur))), 10 * money_scale(figure_currency(hass, price_feed(cur))), 0.01, f"{figure_currency(hass, price_feed(cur))}/kWh"))),
-    _F("scenario_savings", CONF_SCENARIO_ENTITY, _STORED, _ByHass(_scenario_entity_selector)),
+    _F("scenario_savings", CONF_SCENARIO_ENTITY, _STORED, _ByHass(lambda hass, cur: _scenario_offer().entity_selector(hass, cur))),
     _F("scenario_savings", CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR, _number(0.001, 1000, 0.01)),
     # -- solar_pv
     _F("solar_pv", CONF_PV_ENABLED, DEFAULT_PV_ENABLED, bool),
@@ -2751,9 +2742,7 @@ class HeatPumpOptimizerConfigFlow(
                 if not user_input.get(CONF_PRICE_ENTITY):
                     errors[CONF_PRICE_ENTITY] = "price_entity_required"
                 else:
-                    from . import scenario_offer
-
-                    return await scenario_offer.after_user_step(self, user_input)
+                    return cast("ConfigFlowResult", await _scenario_offer().after_user_step(self, user_input))
             else:
                 token = user_input.get(CONF_TIBBER_TOKEN)
                 if not token:
@@ -2765,9 +2754,7 @@ class HeatPumpOptimizerConfigFlow(
                     elif verdict != "ok":
                         errors[CONF_TIBBER_TOKEN] = "cannot_connect"
                     else:
-                        from . import scenario_offer
-
-                        return await scenario_offer.after_user_step(self, user_input)
+                        return cast("ConfigFlowResult", await _scenario_offer().after_user_step(self, user_input))
 
         fields = _user_credentials_fields()
         if self._reconfigure_entry is None:
@@ -2787,11 +2774,7 @@ class HeatPumpOptimizerConfigFlow(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Optional setup wizard step for counterfactual Scenario savings."""
-        from . import scenario_offer
-
-        return await scenario_offer.run_config_scenario_step(
-            self, user_input, _flatten_section_input, _page_schema
-        )
+        return cast("ConfigFlowResult", await _scenario_offer().run_config_scenario_step(self, user_input, _flatten_section_input, _page_schema))
 
     async def async_step_user_sensors(
         self, user_input: dict[str, Any] | None = None
@@ -3933,9 +3916,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Show and persist the counterfactual Scenario savings options page."""
-        from . import scenario_offer
-
-        return await scenario_offer.run_options_scenario_step(self, user_input, _flatten_section_input)
+        return cast("ConfigFlowResult", await _scenario_offer().run_options_scenario_step(self, user_input, _flatten_section_input))
 
     async_step_solar_pv = _registry_step("solar_pv")
 
@@ -4090,7 +4071,7 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "grid": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._peak_tariff_errors, finish=_peak_window_as_int),
     "grid_connection": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._silent_window_errors),
     "grid_fees": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._grid_fee_errors, finish=_apply_dso_catalog),
-    "scenario_savings": partial(_registry_save, check=_async_validate_scenario_input),
+    "scenario_savings": partial(_registry_save, check=lambda flow, submit, stored: _scenario_offer().async_validate_scenario_input(flow, submit, stored)),
     "solar_pv": _registry_save,
     "away": _registry_save,
     "learning": _registry_save,
