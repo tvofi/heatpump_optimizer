@@ -1,0 +1,14 @@
+{
+  "id": "rev-4285-d113d9d7",
+  "role": "reviewer",
+  "model": "flash",
+  "topic": "rev-4285",
+  "pr": 4285,
+  "head": "d113d9d76154116b4294b310ee94e9c8da4d3025",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4285-d113d9d7.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4285-d36e6a11"
+  ],
+  "created_at": "2026-12-14T02:30:10Z"
+}
