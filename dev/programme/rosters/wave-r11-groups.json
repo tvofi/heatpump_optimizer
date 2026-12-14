@@ -13578,9 +13578,9 @@
    "architect_note": "",
    "brief": "Follow-up to R11-D12-tank-ambient, added on the owner's ruling of 2026-12-05 (yes, add it), whose source is carry 19bc2919 (tank-ambient: outdoor placement). That group ships as it is, with the tank surroundings as a single yearly-mean number. This group adds an optional sensor entity for the buffer tank's surroundings, read per step, with the configured yearly-mean number as the fallback when the entity is absent or unavailable. It serves buffers that stand outdoors or in unheated spaces, where a yearly mean misprices the standing loss in every season. Design first under the new-feature-design-first ruling: a designer writes the architect note and a design review approves it before the fixer is dispatched. Do not dispatch the designer yet: it dispatches when R11-D12-tank-ambient (pull request 4113, in review) dispatches its last stage, because both edit the same option and the same ambient read. The note and the fixer carry the D12 combination matrix over every axis the entity reaches: buffer present or absent; entity present, absent or unavailable; number set or unset; wood or secondary heat; domestic hot water; cooling. Every row is tested, not sampled. Null control: an indoor buffer with no entity plans byte-identically to today, and the golden fixtures stay byte-identical. Failing test first, mutation proof, and a null control for every quantified claim.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-d12-tank-ambient-entity",
-    "commit": "b02e4ceab2b51281f65d295282629b902233273e",
+    "commit": "8f9ebc55344dc4c83d7d2b17f64114243d342723",
     "last_step": null,
     "next_step": "fixer published at dispatch/fixer-r11-d12-tank-ambient-entity 1257c411 (M: no design per decision 0014); orchestrator fires it",
     "note": "cut 2026-12-05 on the owner's ruling (yes, add it) from carry 19bc2919 of R11-D12-tank-ambient; shares files with that group, after-edged; overlap admitted (R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-no-indoor-learners): files shared with R11-D12-tank-ambient, after-edged",
@@ -18263,7 +18263,7 @@
     "last_step": null,
     "next_step": "cloud fixer (opus) after R11-OUTSIDE-HYBRID-SOURCE-P3B merges",
     "note": "cut 2026-12-11 by standing-dispatch from the P3 fixer's split proposal (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B): P3 fixer split proposal handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a; part 3 exceeds the 400-line stop",
-    "pr": null
+    "pr": 4297
    }
   },
   {
@@ -18482,7 +18482,8 @@
     "stage": "in-progress",
     "branch": null,
     "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D3-PINS-ok-value, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-SEAM-MODE-LABEL-SPLICE): outside #4244, a new seam no live group owns (a room-side heat release from a fired masonry mass, its input slot and its learner handling); ordered behind R11-OUTSIDE-HYBRID-SOURCE-P3C and R11-D12-TWOZONE-NO-LOWER-LEARNER by after-edges; the other not-started holders of coordinator.py, thermal_model.py, optimizer.py, the options files and docs/configuration.md edit other functions and order by hot-file merge",
-    "next_step": "fixer after P3B merges; if P3C merges first, re-read it per designer.md step 9; else P3C rebases"
+    "next_step": "fixer after P3B merges; if P3C merges first, re-read it per designer.md step 9; else P3C rebases",
+    "pr": 4301
    }
   },
   {
@@ -19052,7 +19053,7 @@
     "branch": "fix/r11-owner-scenario-savings",
     "commit": null,
     "last_step": null,
-    "pr": null,
+    "pr": 4298,
     "next_step": "designer (opus, cloud) -> design/R11-OWNER-SCENARIO-SAVINGS, then design review",
     "note": "cut 2026-12-13 by standing-dispatch-20261212e on the owner's ask relayed by the orchestrator"
    }
@@ -19428,7 +19429,8 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "note": "overlap admitted (R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-D0-GUESS-ENERGY-SEED, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2, R11-COLD-RANK-BOUND-REMEASURE): owner order 2026-12-13 'I want you to fix t3'; root of main's T3 red (BLOCKED.md 6d20f7c8); overlap with not-started optimizer.py groups admitted: _co_optimize coil replan only"
+    "note": "overlap admitted (R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-D0-GUESS-ENERGY-SEED, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2, R11-COLD-RANK-BOUND-REMEASURE): owner order 2026-12-13 'I want you to fix t3'; root of main's T3 red (BLOCKED.md 6d20f7c8); overlap with not-started optimizer.py groups admitted: _co_optimize coil replan only",
+    "pr": 4296
    }
   },
   {
