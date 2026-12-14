@@ -1,4 +1,0 @@
-mutant_run: per-mutant timeout 30s (given)
-PROOF tools/audit/seat/session_yield.py:216 GUARD_OFF: killed by tools/audit/seat/session_yield.py, which the diff changed; green on the head and on an inert edit
-PROOF tools/audit/seat/session_yield.py:327 GUARD_OFF: killed by tools/audit/seat/session_yield.py, which the diff changed; green on the head and on an inert edit
-PROOF tools/audit/seat/session_yield.py:405 LINE_REVERT: killed by tools/audit/seat/session_yield.py, which the diff changed; green on the head and on an inert edit

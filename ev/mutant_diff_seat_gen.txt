@@ -1,2 +1,0 @@
-mutant_run: per-mutant timeout 30s (given)
-seat_gen_diff rc=0
