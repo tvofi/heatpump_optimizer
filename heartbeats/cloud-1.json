@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T15:51:29Z",
+  "updated_at": "2026-12-14T15:59:57Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-hybrid-source-p3c-r2",
       "role": "fixer",
       "started_at": "2026-12-14T14:47:44Z",
-      "last_activity_at": "2026-12-14T15:51:15Z",
-      "step": "running tests/harness_headers.py"
+      "last_activity_at": "2026-12-14T15:59:45Z",
+      "step": "checking claims diff and case_select"
     },
     {
       "id": "fix-hybrid-source-p4-r2",
       "role": "fixer",
       "started_at": "2026-12-14T14:34:24Z",
-      "last_activity_at": "2026-12-14T15:51:15Z",
-      "step": "probing ledger.py:638 mutant"
+      "last_activity_at": "2026-12-14T15:59:45Z",
+      "step": "finalizing mutant_run and PR body"
     },
     {
       "id": "fix-d0-guess-energy-seed",
       "role": "fixer",
       "started_at": "2026-12-14T14:34:24Z",
-      "last_activity_at": "2026-12-14T15:51:15Z",
-      "step": "running 3-kernel tests/optimality.py"
+      "last_activity_at": "2026-12-14T15:59:45Z",
+      "step": "running mutant_run probe"
     }
   ],
-  "load_avg": "3.01",
-  "mem_free_mb": 6688,
+  "load_avg": "2.08",
+  "mem_free_mb": 7078,
   "note": "polling queue; 3/3 active"
 }
