@@ -1,0 +1,15 @@
+{
+  "id": "fix-4154-mergemain-b",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-d12-tank-ambient-entity-4154-mergemain-b",
+  "pr": 4154,
+  "head": "fbb072e352af0fa013bda790479442d7f0c33a2f",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4154-mergemain-b.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-d12-tank-ambient-entity-4154-mergemain-b",
+    "refs/heads/handoff-body/r11-d12-tank-ambient-entity-4154-mergemain-b"
+  ],
+  "created_at": "2026-12-14T01:59:15Z"
+}
