@@ -1,6 +1,6 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "85742f774d8c0dba8e7a67513a6d1827",
-  "updated_at": "2026-12-14T08:51:17Z",
-  "note": "dispatched"
+  "updated_at": "2026-12-14T10:34:42Z",
+  "note": "superseded by ede9e0a22793"
 }
