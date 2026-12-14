@@ -1,10 +1,10 @@
 {
-  "state": "failed",
+  "state": "done",
   "worker_conv": "29402b085e9f663a52c16f1165f58908",
   "pushed_refs": [
     "refs/heads/probe/rev-4290-a76c824c",
     "refs/heads/review/4290"
   ],
-  "updated_at": "2026-12-14T10:31:55Z",
-  "note": "superseded by 16399ca99dff"
+  "updated_at": "2026-12-14T10:28:52Z",
+  "note": "Fix review: blocked a76c824c wrong-fix (Cycle-0 slab=22.0 overshoot)"
 }
