@@ -1,0 +1,21 @@
+=== REPRO 1: hpo_exec.sh vacuous HPO_REPO guard self-test ===
+deleted_guard_rc=0
+ok   refuses unset HPO_STATE_DIR
+  ok   refuses unset HPO_REPO/HPO_REPO_DIR
+  ok   --env-only prints configured paths and tvofi identity
+  ok   -- executes command with HPO_REPO_DIR fallback
+hpo_exec self-test: 4 checks, 0 failed
+env_flag_after_var_rc=127 stderr='env: ‘-u’: No such file or directory'
+
+=== REPRO 2: agy_cloud_dispatch.py --payload schema mismatch ===
+enqueue_payload_rc=1
+stderr: agy_cloud_dispatch: REFUSE no prompt text found in payload <tmp>/cd_payload.json
+
+=== REPRO 3: agy_cloud_admin_merge.py fail-open VERDICT_HEAD_RE + verify_verdict ===
+regex_case=blocked_quoting_merge_line2: matched=True group1=d31a0884b98bfe381f2418b46cb5e70de8b943bb
+regex_case=merge_review_blocked: matched=True group1=d31a0884b98bfe381f2418b46cb5e70de8b943bb
+regex_case=merge_review_reject: matched=True group1=d31a0884b98bfe381f2418b46cb5e70de8b943bb
+regex_case=fix_review_blocked_only: matched=False group1=None
+regex_case=fix_review_merge: matched=True group1=d31a0884b98bfe381f2418b46cb5e70de8b943bb
+verify_verdict(blocked_quoting_merge_line2): ACCEPTED tip=d31a0884b98bfe381f2418b46cb5e70de8b943bb
+verify_verdict(merge_review_blocked): ACCEPTED tip=d31a0884b98bfe381f2418b46cb5e70de8b943bb
