@@ -38731,7 +38731,7 @@ def _ss_run(dhw, warm=None, h=None, stub=_ss_stub, obj=_ss_obj):
             np.asarray(dhw, dtype=float),
             None if warm is None else np.asarray(warm, dtype=float),
             _SsNS(**vars(h if h is not None else _ss_h), dt=_ss_dt, prices=_ss_prices),
-            _ss_pmax, _ss_init, obj, _ss_batch,
+            _ss_pmax, _ss_init, _ss_init, obj, _ss_batch,
         )
     finally:
         _ss_mod._multi_start_minimize = _ss_real
@@ -38799,14 +38799,14 @@ R.check(
     f"seeds ran on a warm start they were written not to",
 )
 
-_ss_cold, _, _ = _ss_run([0.0, 0.0, 0.0])
-_ss_cold_starts, _ss_warm = _ss_calls[0]["starts"] if _ss_calls else [], _ss_run([0.0, 0.0, 0.0], warm=_ss_init)[0]
+# The guess is half the headroom (`_unique_starts` keeps one); one zone takes the thermostat's 0.20x seed, not its 0.35x one.
+_ss_deep = _ss_mod._price_ranked_start(_ss_prices, float(np.sum(_ss_init)) * _ss_dt * _ss_mod._DEEP_LOW_ENERGY_START_FRACTION, _ss_pmax, _ss_dt)
+_ss_cold, (_ss_st, _ss_off), _ss_warm = _ss_run([0.0] * 3)[0], ([list(st) for st in _ss_calls[0]["starts"]], [lo for lo, _ in _ss_calls[0]["bounds"]]) if _ss_calls else ([], None), _ss_run([0.0] * 3, warm=_ss_init)[0]
 R.check(
-    "the first solve (no warm start) adds the three structural seeds and neither descends nor ranks the all-off plan, "
-    "which _lowest_arm runs as an arm of its own (D0-s3-02)",
-    len(_ss_cold_starts) == 4 and list(_ss_cold) == [6.0] * 3 == list(_ss_warm) and not any(
-        list(s) == [lo for lo, _ in _ss_calls[0]["bounds"]] for s in _ss_cold_starts),
-    f"nstarts={len(_ss_cold_starts)} cold {list(_ss_cold)} warm {list(_ss_warm)}; 1: gate inverted, 5: all-off descended",
+    "the first solve (no warm start) adds the structural seeds and, last, the thermostat's 0.20x seed (D0-s1-01), "
+    "and neither descends nor ranks the all-off plan, which _lowest_arm runs as an arm of its own (D0-s3-02)",
+    len(_ss_st) == 4 and _ss_st[-1] == list(_ss_deep) and list(_ss_cold) == [6.0] * 3 == list(_ss_warm) and _ss_off not in _ss_st,
+    f"starts={_ss_st} cold {list(_ss_cold)} warm {list(_ss_warm)}; one start: gate inverted, an all-zero start: all-off descended",
 )
 
 _ss_pin_h = _SsNS(
@@ -48465,7 +48465,7 @@ _r11m_eur = _r11m_money_units("EUR/kWh")
 _r11m_huf = _r11m_money_units(None)
 R.check(
     "R11-SEAM-money: on a HUF instance priced in EUR the money fields, the fee page and its bound are in EUR",
-    _r11m_eur == (["EUR", "EUR/kWh", "EUR/kWh", "EUR/m³"], "EUR", "10",
+    _r11m_eur == (["EUR", "EUR/kWh", "EUR/kWh", "EUR/kWh", "EUR/m³"], "EUR", "10",
                   {"grid_fee_rules": _r11m_gf.ERROR_IMPLAUSIBLE}),
     repr(_r11m_eur),
 )
@@ -48476,7 +48476,7 @@ R.check(
 _r11m_stale = _r11m_money_units("EUR/kWh", source="tibber")
 R.check(
     "R11-SEAM-money: with no feed code, or a Tibber source, the options dialog keeps the instance currency",
-    _r11m_huf == (["HUF", "HUF/kWh", "HUF/kWh", "HUF/m³"], "HUF", "500", {})
+    _r11m_huf == (["HUF", "HUF/kWh", "HUF/kWh", "HUF/kWh", "HUF/m³"], "HUF", "500", {})
     and _r11m_money_units("öre/kWh") == _r11m_huf
     and _r11m_stale == _r11m_huf,
     f"{_r11m_huf!r} / {_r11m_money_units('öre/kWh')!r} / {_r11m_stale!r}",
@@ -70990,7 +70990,7 @@ _P6_READ_ONLY = {
     "repair is a confirm flow that writes nothing",
     **{key: "a measurement InputReader reads" for key in (
         "buffer_tank_temp_entity", "dhw_temp_entity", "floor_return_temp_entity",
-        "heat_pump_energy_entity", "heat_pump_power_entity", "house_power_entity",
+        "heat_pump_energy_entity", "heat_pump_power_entity", "house_power_entity", "hybrid_source_cost_entity",
         "indoor_temp_entity", "lower_floor_temp_entity", "mixing_valve_target_entity",
         "outdoor_temp_entity", "pv_production_entity", "solar_radiation_entity",
         "valve_outlet_temp_entity", "wood_tank_bottom_entity", "wood_tank_top_entity",
@@ -70999,7 +70999,7 @@ _P6_READ_ONLY = {
         "external_heat_entity", "heat_pump_backup_heater_entity",
         "heat_pump_capacity_limited_entity", "heat_pump_defrost_entity",
         "heat_pump_dhw_booster_entity", "heat_pump_fault_entity",
-        "heat_pump_online_entity",
+        "heat_pump_online_entity", "hybrid_source_availability_entity",
     )},
     **{key: "the pump's own start hysteresis, read_temperature_delta_k reads it" for key in (
         hp_const.CONF_SPACE_HYSTERESIS_ENTITY, hp_const.CONF_DHW_HYSTERESIS_ENTITY,
@@ -98965,9 +98965,9 @@ _DSP_E_STARTS = {
 
 
 def _dsp_e_solve(seen, start):
-    args = next(a for a in seen.solves if a[7:8] != (_dsp_om._OFF,))  # a descended arm's solve, not the all-off arm's
+    args = next(a for a in seen.solves if a[8:9] != (_dsp_om._OFF,))  # a descended arm's solve, not the all-off arm's
     power, status, score = seen.opt._solve_space(_dsp_e_tank, start, *args[2:])
-    return power, status, score, float(args[5](start, _dsp_e_tank))
+    return power, status, score, float(args[6](start, _dsp_e_tank))
 
 
 _dsp_e_runs = {
@@ -99698,7 +99698,7 @@ _dsp_marked = np.full(96, 0.5)
 _dsp_real_commit = _dsp_om._commit_runs
 _dsp_om._commit_runs = lambda _opt, _h, scope, relaxed, *_rest: (relaxed[0], (*scope[:3], _dsp_marked))
 try:
-    _dsp_e.opt._solve_space(*next(a for a in _dsp_e.solves if a[7:8] != (_dsp_om._OFF,)))
+    _dsp_e.opt._solve_space(*next(a for a in _dsp_e.solves if a[8:9] != (_dsp_om._OFF,)))
 finally:
     _dsp_om._commit_runs = _dsp_real_commit
 R.check(

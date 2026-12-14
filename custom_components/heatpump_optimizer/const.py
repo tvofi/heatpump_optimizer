@@ -7,11 +7,11 @@ from numbers import Real
 from typing import Any, Final, NamedTuple, overload
 
 DOMAIN: Final = "heatpump_optimizer"
-#: Entity ids that name a person or a household calendar, anywhere in a
-#: string: the away presence and holiday calendar options hold them, and an
-#: input problem's message repeats the id it is about. Diagnostics redacts
-#: them (R9-UX-7, #1795), so the debug bundle's replay half carries none (#2271).
-PRIVATE_ENTITY_ID: Final = re.compile(r"\b(?:person|calendar)\.[a-z0-9_]+")
+#: Entity ids that name a household member (a person, or a device_tracker,
+#: which away.py reads as one) or a household calendar, anywhere in a string:
+#: the away presence and holiday options hold them, and an input problem echoes
+#: them. Diagnostics redacts them (R9-UX-7, #1795), the replay half too (#2271).
+PRIVATE_ENTITY_ID: Final = re.compile(r"\b(?:person|device_tracker|calendar)\.[a-z0-9_]+")
 # The platforms that set entities up, mirrored from ``PLATFORM_LIST`` in
 # __init__.py. Diagnostics is not one: it is discovered from diagnostics.py.
 PLATFORMS: Final = [
@@ -1930,6 +1930,18 @@ INPUT_MAX_AGE_MINUTES[CONF_COP_ENTITY] = 30.0  # a COP reading is that ratio, at
 # forever, so it gets the reader's indoor-scale limit.
 INPUT_MAX_AGE_MINUTES[CONF_INDOOR_HUMIDITY_ENTITY] = 120.0
 
+# The hybrid second heat source's keys (#4001); hybrid_source.py says what each means.
+CONF_HYBRID_SOURCE_ENABLED: Final = "hybrid_source_enabled"
+CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: Final = "hybrid_source_availability_entity"
+CONF_HYBRID_SOURCE_OWNS_DHW: Final = "hybrid_source_owns_dhw"
+CONF_HYBRID_SOURCE_COST: Final = "hybrid_source_cost"
+CONF_HYBRID_SOURCE_COST_ENTITY: Final = "hybrid_source_cost_entity"
+CONF_HYBRID_SOURCE_CAPACITY_KW: Final = "hybrid_source_capacity_kw"
+CONF_HYBRID_SOURCE_HOLD_TEMP: Final = "hybrid_source_hold_temp"
+CONF_HYBRID_SOURCE_DESIGN_SPREAD: Final = "hybrid_source_design_spread"
+DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K: Final = 5.0  # an underfloor circuit's; radiators about 10
+INPUT_MAX_AGE_MINUTES[CONF_HYBRID_SOURCE_COST_ENTITY] = 26 * 60.0  # a daily fuel price, plus two hours (D6)
+
 # The limits above are for a source that polls: one seen re-reporting an
 # unchanged value, whose silence therefore means it stopped. A source that
 # reports only on change writes nothing while its value holds, so its age
@@ -1944,6 +1956,7 @@ INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
     CONF_POWER_ENTITY: math.inf,  # 0 W through an idle spell
     CONF_ENERGY_ENTITY: math.inf,  # a counter holds while the pump idles
     CONF_HEAT_ENERGY_ENTITY: math.inf,  # and so does the heat it delivered
+    CONF_HYBRID_SOURCE_COST_ENTITY: math.inf,  # a price helper reports only when the price changes
     CONF_HOUSE_POWER_ENTITY: math.inf,  # a quiet circuit holds its reading
     CONF_HEAT_PUMP_MODE_ENTITY: math.inf,  # changes only when the mode does
     # Water at rest stays inside its report threshold, and flow holds 0 while

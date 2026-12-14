@@ -3232,7 +3232,14 @@ async def entity_clear_survives_the_flow_manager():
         # The set-point limit sensors render only for a water unit, a field
         # of the same page.
         seed[config_flow.CONF_SPACE_SETPOINT_UNIT] = "return"
+        # The hybrid source's block (#4001) is refused beside wood and without a
+        # valve (D7), so its slots are driven under their own gate.
+        hybrid = {row.key for row in rows if row.group == "hybrid"}
+        hybrid_seed = {**seed, config_flow.CONF_WOOD_FURNACE_ENABLED: False,
+                       config_flow.CONF_HYBRID_SOURCE_ENABLED: True, config_flow.CONF_MIXING_VALVE_MODE: "manual"}
+        wood_seed = seed
         for key in keys:
+            seed = hybrid_seed if key in hybrid else wood_seed
             flow, entry, _ = fresh_options(pre_options=seed)
             shown = await getattr(flow, f"async_step_{step}")(None)
             schema = shown["data_schema"]
@@ -4862,14 +4869,15 @@ async def options_cross_page_save_scope():
 # page, with the null control that an ungrouped page gains nothing.
 # ---------------------------------------------------------------------------
 
-#: The wood block is the only ``when``-gated block in the registry, and it is
-#: revealed by this toggle. Seeded so the pages below cover those rows too;
+#: The wood block is revealed by its toggle, and the hybrid source's block
+#: (#4001) by its own. Seeded so the pages below cover those rows too;
 #: without it eight of the building page's fields never render and the
 #: assertions pass over a smaller tree than the flow really has. The per-day
 #: block (#1260) reveals on its own toggle the same way, and so do the heat
 #: curve's kind persistent rows on their stored kind.
 REGISTRY_SEED = {
     const.CONF_WOOD_FURNACE_ENABLED: True,
+    const.CONF_HYBRID_SOURCE_ENABLED: True,
     const.CONF_DHW_WINDOWS_BY_DAY: True,
     const.CONF_HEAT_CURVE_TARGET_KIND: const.HEAT_CURVE_KIND_PERSISTENT,
     # A water space set-point reveals its lift and ceiling.
@@ -8727,7 +8735,7 @@ PAGE_REJECTIONS = {
     "hot_water": ({const.CONF_DHW_ENABLED: True}, {const.CONF_DHW_WINDOWS: "nonsense"}),
     "hot_water_tank": ({}, {const.CONF_DHW_DISINFECTION_MODE: FREQ_MODE_CONTROL}),
     "building": (
-        {const.CONF_WOOD_FURNACE_ENABLED: True},
+        {const.CONF_WOOD_FURNACE_ENABLED: True, const.CONF_HYBRID_SOURCE_ENABLED: True},
         {
             const.CONF_WOOD_FURNACE_ENABLED: True,
             const.CONF_MIXING_VALVE_WRITE_TARGET_KIND: "flow",
@@ -8744,7 +8752,7 @@ PAGE_FIXES = {
     "comfort": COMFORT_PAGE_ANSWERS,
     "hot_water": HOT_WATER_PAGE_ANSWERS,
     "hot_water_tank": {const.CONF_DHW_DISINFECTION_MODE: "observe"},
-    "building": {const.CONF_WOOD_FURNACE_ENABLED: True},
+    "building": {const.CONF_WOOD_FURNACE_ENABLED: True, const.CONF_HYBRID_SOURCE_ENABLED: False},
     "grid": GRID_PEAK_ANSWERS,
     "grid_connection": {const.CONF_SILENT_MODE_WINDOWS: ""},
     "grid_fees": GRID_FEES_ANSWERS,
@@ -8757,7 +8765,7 @@ def _page_stored_entities(step, base):
     rows = [
         row
         for row in config_flow._page_rows(
-            step, {**base, const.CONF_WOOD_FURNACE_ENABLED: True}
+            step, {**base, const.CONF_WOOD_FURNACE_ENABLED: True, const.CONF_HYBRID_SOURCE_ENABLED: True}
         )
         if row.default is config_flow._STORED
     ]
@@ -9581,6 +9589,7 @@ _PREDICATE_PAIRS = {
     "curve sink": ({const.CONF_HEAT_CURVE_DISPLACE_ENTITY: "number.curve_displace"},
                    {const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None, const.CONF_ECL110_DISPLACE_SET_TOPIC: "",
                     const.CONF_ECL110_COMMAND_TOPIC: ""}),
+    "hybrid source": ({const.CONF_HYBRID_SOURCE_ENABLED: True}, {const.CONF_HYBRID_SOURCE_ENABLED: False}),
     "COP sensor": ({const.CONF_COP_ENTITY: "sensor.hp_cop"}, {const.CONF_COP_ENTITY: None}),
     "guard lever": ({const.CONF_DHW_ENABLED: True},
                     {const.CONF_DHW_ENABLED: False, const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None,
@@ -9897,7 +9906,10 @@ async def options_settings_text_layout():
 async def options_settings_index_optional_slots():
     """Every optional entity slot, absent and mapped, on the base install:
     a slot its page shows is listed both ways (empty / its entity id), one
-    its page hides is listed neither way; none is dropped or invented."""
+    its page hides is listed neither way; none is dropped or invented. An away
+    option's entity prints redacted, as Download diagnostics prints it."""
+    from heatpump_optimizer.diagnostics import AWAY_ENTITY_KEYS, REDACTED
+
     R.section("options: every optional entity slot, absent and mapped (#4244, D12)")
     slots = config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS
     wrong = {}
@@ -9913,8 +9925,8 @@ async def options_settings_index_optional_slots():
             values = [s.value for s in index_of(flow) if s.key == key]
             rows[arm] = (key in shown, key in lines, values)
         want_absent = (rows["absent"][0], rows["absent"][0], [""] if rows["absent"][0] else [])
-        want_mapped = (rows["mapped"][0], rows["mapped"][0],
-                       [f"sensor.probe_{key}"] if rows["mapped"][0] else [])
+        printed = REDACTED if key in AWAY_ENTITY_KEYS else f"sensor.probe_{key}"
+        want_mapped = (rows["mapped"][0], rows["mapped"][0], [printed] if rows["mapped"][0] else [])
         if rows["absent"] != want_absent or rows["mapped"] != want_mapped:
             wrong[key] = rows
     check("opt_all_settings", "happy",

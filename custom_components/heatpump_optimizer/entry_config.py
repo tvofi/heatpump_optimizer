@@ -312,6 +312,10 @@ class EntryConfig(Mapping[str, Any]):
     window_area: float = _key(const.DEFAULT_WINDOW_AREA, finite_float)
     wood_furnace_efficiency: float = _key(const.DEFAULT_WOOD_FURNACE_EFFICIENCY, finite_float)
     wood_price_sek_m3: float | None = _key(None, finite_float)
+    hybrid_source_cost: float | None = _key(None, finite_float)
+    hybrid_source_capacity_kw: float = _key(0.0, finite_float)
+    hybrid_source_hold_temp: float = _key(0.0, finite_float)
+    hybrid_source_design_spread: float = _key(const.DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, finite_float)
 
     # A fraction this version cannot read caps nothing: None, not the default.
     silent_mode_power_fraction: float | None = _key(const.DEFAULT_SILENT_MODE_FRACTION, _refused_number)
