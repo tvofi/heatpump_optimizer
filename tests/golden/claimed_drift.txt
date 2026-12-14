@@ -62,12 +62,11 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.4.6
+# claims-for: 10.4.7
 #
-# v10.4.6: observed COP sensor, DHW breach pricing, clamped-floor caps and duty evidence. The stamp empties the list; the
+# v10.4.7: Hybrid second heat source reachable, diagnostics and export hardening, and delivery rows. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-config_flow # R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): the building page gains the hybrid section (hybrid_source_enabled always, its seven other fields while the mode is on) and the seed opens its gate; vs the merge base with origin/main, six leaves are ADDED at this head and the two find_setting select option lists (#4244's index of every setting) gain the new fields, removing none: plain 216 -> 217 (hybrid_source_enabled), seeded 245 -> 253 (all eight hybrid_source_* fields). Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow), as #4159 did. Every solve fixture is byte-identical to the merge base (golden.py drift), which is the null.
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
