@@ -1095,10 +1095,10 @@ R.check(
     and _check_download(street_replay) == [],
     str(street["debug"]["manifest"].get("replay")),
 )
-# The away option's entity, whatever its domain, leaves no copy of its id: the
+# The away option's entity, whatever its domain, leaves no copy of its id. The
 # presence picker admits a binary_sensor, which away.py reads either by a
 # presence/occupancy device class or as a generic away toggle, and either can
-# follow one person, while PRIVATE_ENTITY_ID keys on the domain and keeps every
+# follow one person. PRIVATE_ENTITY_ID keys on the domain and keeps every
 # other binary_sensor. A binary_sensor under another option (the wood furnace's
 # heat input) is the over-redaction control: it still reaches the download.
 _AWAY_TOGGLE, _WOOD_ON = "binary_sensor.annas_phone_home", "binary_sensor.wood_burner_on"

@@ -28675,9 +28675,9 @@ R.check(
 # not cover publishes that id. The domains are the ones whose entity follows one person
 # (``away.interpret_presence`` reads person and device_tracker alike) or is a
 # calendar. A binary_sensor the same picker admits, read by a presence device
-# class or as a generic away toggle, can follow one person too, but the domain
-# rule would drop every binary_sensor id and trace column; the away options are
-# redacted by key instead (``diagnostics.AWAY_ENTITY_KEYS``). The census refuses when it no longer finds a picker for each
+# class or as a generic away toggle, can follow one person too. The domain
+# rule would drop every binary_sensor id and trace column, so the away options
+# are redacted by key instead (``diagnostics.AWAY_ENTITY_KEYS``). The census refuses when it no longer finds a picker for each
 # domain, so a reader that stopped seeing the selectors cannot pass it empty.
 _HH_DOMAINS = ("person", "device_tracker", "calendar")
 _hh_pickers = [

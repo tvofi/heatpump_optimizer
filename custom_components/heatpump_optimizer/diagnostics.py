@@ -99,8 +99,8 @@ _LOGGER = logging.getLogger(__name__)
 
 #: The options holding the household's away entities. The presence picker admits
 #: a binary_sensor, which away.py reads by a presence device class or as a generic
-#: away toggle, and either can follow one person; PRIVATE_ENTITY_ID keys on the
-#: domain and keeps every other binary_sensor, so these go by key, and the keyed
+#: away toggle, and either can follow one person. PRIVATE_ENTITY_ID keys on the
+#: domain and keeps every other binary_sensor, so these go by key. The keyed
 #: passes then remove each value wherever else it appears.
 AWAY_ENTITY_KEYS = frozenset({
     CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_RETURN_ENTITY, CONF_HOLIDAY_CALENDAR_ENTITY})

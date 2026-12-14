@@ -424,9 +424,9 @@ class OpenMeteoSolar:
         return data
 
     def _point(self) -> dict[str, str]:
-        """The coordinate a request sends, at ``MAX_COORDINATE_DECIMALS`` places,
-        the ceiling for a coordinate leaving the install: within about half a
-        kilometre of the point, on grids kilometres wide, where a further place
+        """The coordinate a request sends, at ``MAX_COORDINATE_DECIMALS`` places:
+        the ceiling for a coordinate leaving the install. That is within about
+        half a kilometre of the point, on grids kilometres wide; a further place
         locates the home more closely than a forecast needs."""
         return {"latitude": f"{self.latitude:.{MAX_COORDINATE_DECIMALS}f}",
                 "longitude": f"{self.longitude:.{MAX_COORDINATE_DECIMALS}f}"}
