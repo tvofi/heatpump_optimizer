@@ -4298,6 +4298,9 @@ def _p2_registry(sources):
                      "measured power: below it the ratio is noise, whatever the plan says",
                  "freq_control.py::FrequencyMap.observe":
                      "the frequency map's own no-evidence floor on a METERED draw",
+                 "room_source.py::_is_releasing":
+                     "room-source release floor (50 W) gating freeze and occupancy "
+                     "evidence of room-side heaters, not a heat-pump channel draw",
              }),
         # D7-s2-01 (R10-FREQ-DEFROST): a defrost interval is not the
         # compressor's own evidence -- the meter reads the cycle the pump runs

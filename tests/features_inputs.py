@@ -2311,4 +2311,190 @@ R.check(
     f"{_ep_floor} hold={_ep_hold}",
 )
 
+# R11-OUTSIDE-WOOD-MASONRY-HEATER (#4244, joonas141): D12 estimator, bounds,
+# outage warning, restart decay, furnace coexistence, and all 17 freeze callers.
+R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room-source inputs, D12 matrix, store & freeze")
+import logging as _rs_log  # noqa: E402
+from heatpump_optimizer import learning_freeze as _rs_lf  # noqa: E402
+from heatpump_optimizer import room_source as _rs_mod  # noqa: E402
+
+_rs_t0 = datetime(2026, 2, 1, 12, 0, tzinfo=UTC)
+_rs_cfg_stored = {
+    _in_const.CONF_ROOM_SOURCE_A_KIND: "masonry",
+    _in_const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.masonry_surf",
+    _in_const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.masonry_fire",
+    _in_const.CONF_ROOM_SOURCE_A_SURFACE_COEFF: 0.08,
+    _in_const.CONF_ROOM_SOURCE_A_FIRING_KWH: 30.0,
+    _in_const.CONF_ROOM_SOURCE_A_BURN_HOURS: 2.0,
+    _in_const.CONF_ROOM_SOURCE_A_DECAY_HOURS: 10.0,
+    _in_const.CONF_ROOM_SOURCE_A_RATED_KW: 3.0,
+}
+
+# Surface-only stored estimate: E = c * (surf - room) * tau = 0.08 * 10 * 10 = 8 kWh -> 0.8 kW release
+_rs_c_surf = _t2_coord(**{k: v for k, v in _rs_cfg_stored.items() if "flag" not in k})
+_rs_rdr_s = _InReader(FakeHass({"sensor.masonry_surf": FakeState("31.0", last_updated=_rs_t0)}), _rs_c_surf._ctx._config, now=lambda: _rs_t0)
+_rs_st_s = _rs_mod.observe_cycle(_rs_mod.states_for(_rs_c_surf), _rs_rdr_s, _rs_t0, 21.0, _rs_c_surf._ctx._config, dt_h=0.25)
+R.check(
+    "stored surface-only estimator computes coeff * (T_surf - T_room) * tau and release = E / tau",
+    abs(_rs_st_s["a"].stored_kwh - 8.0) < 1e-6 and abs(_rs_st_s["a"].release_kw - 0.8) < 1e-6
+    and _rs_st_s["a"].accuracy == "estimated" and not _rs_st_s["a"].unknown,
+    str(_rs_st_s["a"]),
+)
+
+# Flag-only stored estimate integrates dE/dt = firing/burn - E/tau across steps and decays after flag clears
+_rs_c_flg = _t2_coord(**{k: v for k, v in _rs_cfg_stored.items() if "surface_entity" not in k})
+_rs_r1 = _InReader(FakeHass({"binary_sensor.masonry_fire": FakeState("on", last_updated=_rs_t0)}), _rs_c_flg._ctx._config, now=lambda: _rs_t0)
+_rs_s1 = _rs_mod.observe_cycle(_rs_mod.states_for(_rs_c_flg), _rs_r1, _rs_t0, 21.0, _rs_c_flg._ctx._config, dt_h=1.0)["a"]
+_rs_r2 = _InReader(FakeHass({"binary_sensor.masonry_fire": FakeState("off", last_updated=_rs_t0 + timedelta(hours=1))}), _rs_c_flg._ctx._config, now=lambda: _rs_t0 + timedelta(hours=1))
+_rs_s2 = _rs_mod.observe_cycle(_rs_mod.states_for(_rs_c_flg), _rs_r2, _rs_t0 + timedelta(hours=1), 21.0, _rs_c_flg._ctx._config, dt_h=1.0)["a"]
+_rs_want_e1 = 15.0 * 10.0 * (1.0 - float(np.exp(-0.1)))
+R.check(
+    "stored flag-only integrates firing energy on burn and decays after flag turns off",
+    abs(_rs_s1.stored_kwh - _rs_want_e1) < 1e-4 and abs(_rs_s2.stored_kwh - _rs_s1.stored_kwh * float(np.exp(-0.1))) < 1e-4
+    and _rs_s2.release_kw < _rs_s1.release_kw,
+    f"s1={_rs_s1.stored_kwh:.3f} s2={_rs_s2.stored_kwh:.3f}",
+)
+
+# Combined surface + flag adds core_lead_kwh when burning faster than surface warms
+_rs_c_both = _t2_coord(**_rs_cfg_stored)
+_rs_rb0 = _InReader(FakeHass({"sensor.masonry_surf": FakeState("21.0", last_updated=_rs_t0), "binary_sensor.masonry_fire": FakeState("on", last_updated=_rs_t0)}), _rs_c_both._ctx._config, now=lambda: _rs_t0)
+_rs_mod.observe_cycle(_rs_mod.states_for(_rs_c_both), _rs_rb0, _rs_t0, 21.0, _rs_c_both._ctx._config, dt_h=0.25)
+_rs_t1 = _rs_t0 + timedelta(hours=1)
+_rs_rb1 = _InReader(FakeHass({"sensor.masonry_surf": FakeState("22.0", last_updated=_rs_t1), "binary_sensor.masonry_fire": FakeState("on", last_updated=_rs_t1)}), _rs_c_both._ctx._config, now=lambda: _rs_t1)
+_rs_sb1 = _rs_mod.observe_cycle(_rs_mod.states_for(_rs_c_both), _rs_rb1, _rs_t1, 21.0, _rs_c_both._ctx._config, dt_h=1.0)["a"]
+R.check(
+    "stored surface + flag compensates lagging surface with core_lead_kwh during burn",
+    _rs_sb1.core_lead_kwh > 10.0 and _rs_sb1.stored_kwh > _rs_sb1.core_lead_kwh,
+    str(_rs_sb1),
+)
+
+# Instant kinds x {power, flag, both}: factor * power (measured) vs rated_kw (estimated); both -> power wins
+_rs_inst_cases = {}
+for _mode_lbl, _inst_extra in (
+    ("power", {_in_const.CONF_ROOM_SOURCE_A_POWER_ENTITY: "sensor.panel_w", _in_const.CONF_ROOM_SOURCE_A_FACTOR: 3.0}),
+    ("flag", {_in_const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.panel_on", _in_const.CONF_ROOM_SOURCE_A_RATED_KW: 1.5}),
+    ("both", {_in_const.CONF_ROOM_SOURCE_A_POWER_ENTITY: "sensor.panel_w", _in_const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.panel_on", _in_const.CONF_ROOM_SOURCE_A_FACTOR: 3.0, _in_const.CONF_ROOM_SOURCE_A_RATED_KW: 1.5}),
+):
+    _ci = _t2_coord(room_source_a_kind="air-to-air", **_inst_extra)
+    _ri = _InReader(FakeHass({"sensor.panel_w": FakeState("500", attributes={"unit_of_measurement": "W"}, last_updated=_rs_t0), "binary_sensor.panel_on": FakeState("on", last_updated=_rs_t0)}), _ci._ctx._config, now=lambda: _rs_t0)
+    _rs_inst_cases[_mode_lbl] = _rs_mod.observe_cycle(_rs_mod.states_for(_ci), _ri, _rs_t0, 21.0, _ci._ctx._config, dt_h=0.25)["a"]
+R.check(
+    "instant kinds compute factor * power (measured) or rated_kw (estimated), power taking precedence when both set",
+    abs(_rs_inst_cases["power"].release_kw - 1.5) < 1e-6 and _rs_inst_cases["power"].accuracy == "measured"
+    and abs(_rs_inst_cases["flag"].release_kw - 1.5) < 1e-6 and _rs_inst_cases["flag"].accuracy == "estimated"
+    and abs(_rs_inst_cases["both"].release_kw - 1.5) < 1e-6 and _rs_inst_cases["both"].accuracy == "measured",
+    str(_rs_inst_cases),
+)
+
+# Bounds B1 (0.8 * E cap, min(3*tau, 24h) horizon, 1h instant cap), B2 (step cap), B3 (stale/12h + once-per-outage), B4 (cooling=0)
+_rs_tmp_b1 = _t2_coord(**_rs_cfg_stored)
+_rs_mod._STATES[_rs_tmp_b1] = {"a": _rs_mod.SlotState(stored_kwh=40.0, release_kw=4.0)}
+_rs_fc_stored = _rs_mod.forecast(_rs_mod.states_for(_rs_tmp_b1), _rs_tmp_b1._ctx._config, None, 192, 0.25, cooling=False)
+_rs_fc_inst = _rs_mod.forecast(_rs_mod.states_for(_ci), _ci._ctx._config, None, 48, 0.25, cooling=False)
+_rs_fc_cool = _rs_mod.forecast(_rs_mod.states_for(_ci), _ci._ctx._config, None, 48, 0.25, cooling=True)
+_rs_fc_cool_s = _rs_mod.forecast(_rs_mod.states_for(_rs_c_surf), _rs_c_surf._ctx._config, None, 48, 0.25, cooling=True)
+R.check(
+    "B1/B2/B4 forecast bounds: stored <= 0.8*E and zero beyond 24h, instant stops at 1h, cooling gives None",
+    _rs_fc_stored is not None and abs(float(np.sum(_rs_fc_stored) * 0.25) - 32.0) < 1e-6
+    and float(np.sum(_rs_fc_stored[96:])) == 0.0 and float(np.max(_rs_fc_stored)) <= 4.0 + 1e-9
+    and _rs_fc_inst is not None and abs(float(np.sum(_rs_fc_inst[:4])) * 0.25 - 1.5) < 1e-6 and float(np.sum(_rs_fc_inst[4:])) == 0.0
+    and _rs_fc_cool is None and _rs_fc_cool_s is None,
+    f"stored_e={None if _rs_fc_stored is None else float(np.sum(_rs_fc_stored)*0.25):.3f} inst={None if _rs_fc_inst is None else float(np.sum(_rs_fc_inst[4:]))}",
+)
+
+# B3 staleness (> 60m numeric probe) & >12h stuck flag & once-per-outage warning
+_rs_recs = []
+class _RsCap(_rs_log.Handler):
+    def emit(self, r):
+        if "Room source slot" in r.getMessage():
+            _rs_recs.append((r.levelno, r.getMessage()))
+_rs_hnd = _RsCap()
+_rs_lg = _rs_log.getLogger("heatpump_optimizer.room_source")
+_rs_lg.addHandler(_rs_hnd)
+try:
+    _rs_cu = _t2_coord(**_rs_cfg_stored)
+    _rs_u_ok = _InReader(FakeHass({"sensor.masonry_surf": FakeState("30.0", last_updated=_rs_t0), "binary_sensor.masonry_fire": FakeState("off", last_updated=_rs_t0)}), _rs_cu._ctx._config, now=lambda: _rs_t0)
+    _rs_mod.observe_cycle(_rs_mod.states_for(_rs_cu), _rs_u_ok, _rs_t0, 21.0, _rs_cu._ctx._config, dt_h=0.25)
+    _rs_stale_now = _rs_t0 + timedelta(minutes=65)
+    _rs_u_st1 = _InReader(FakeHass({"sensor.masonry_surf": FakeState("30.0", last_updated=_rs_t0), "binary_sensor.masonry_fire": FakeState("off", last_updated=_rs_t0)}), _rs_cu._ctx._config, now=lambda: _rs_stale_now)
+    _rs_st_bad1 = _rs_mod.observe_cycle(_rs_mod.states_for(_rs_cu), _rs_u_st1, _rs_stale_now, 21.0, _rs_cu._ctx._config, dt_h=0.25)["a"]
+    _rs_st_bad2 = _rs_mod.observe_cycle(_rs_mod.states_for(_rs_cu), _rs_u_st1, _rs_stale_now + timedelta(minutes=5), 21.0, _rs_cu._ctx._config, dt_h=0.25)["a"]
+    _rs_warns_stale = sum(1 for lvl, _ in _rs_recs if lvl == _rs_log.WARNING)
+finally:
+    _rs_lg.removeHandler(_rs_hnd)
+
+_rs_cflg12 = _t2_coord(**{k: v for k, v in _rs_cfg_stored.items() if "surface_entity" not in k})
+_rs_r_on0 = _InReader(FakeHass({"binary_sensor.masonry_fire": FakeState("on", last_updated=_rs_t0)}), _rs_cflg12._ctx._config, now=lambda: _rs_t0)
+_rs_mod.observe_cycle(_rs_mod.states_for(_rs_cflg12), _rs_r_on0, _rs_t0, 21.0, _rs_cflg12._ctx._config, dt_h=0.25)
+_rs_r_on13 = _InReader(FakeHass({"binary_sensor.masonry_fire": FakeState("on", last_updated=_rs_t0 + timedelta(hours=13))}), _rs_cflg12._ctx._config, now=lambda: _rs_t0 + timedelta(hours=13))
+_rs_st_13 = _rs_mod.observe_cycle(_rs_mod.states_for(_rs_cflg12), _rs_r_on13, _rs_t0 + timedelta(hours=13), 21.0, _rs_cflg12._ctx._config, dt_h=0.25)["a"]
+R.check(
+    "B3 unknown on stale > 60m (warned once per outage) and flag stuck on > 12h; zero forecast while unknown",
+    _rs_st_bad1.unknown and _rs_st_bad1.unknown_reason == "probe_unusable" and _rs_st_bad2.unknown and _rs_warns_stale == 1
+    and _rs_mod.forecast(_rs_mod.states_for(_rs_cu), _rs_cu._ctx._config, None, 24, 0.25, cooling=False) is None
+    and _rs_st_13.unknown and _rs_st_13.unknown_reason == "flag_stuck_on"
+    and _rs_mod.forecast(_rs_mod.states_for(_rs_cflg12), _rs_cflg12._ctx._config, None, 24, 0.25, cooling=False) is None,
+    f"warns={_rs_warns_stale} bad1={_rs_st_bad1.unknown_reason} f13={_rs_st_13.unknown_reason}",
+)
+
+# Restart persistence with decay exp(-age / tau), and unconfigured writes nothing
+_rs_csav = _t2_coord(**_rs_cfg_stored)
+_rs_mod._STATES[_rs_csav] = {"a": _rs_mod.SlotState(release_kw=2.0, stored_kwh=20.0, core_lead_kwh=4.0, firing_since=_rs_t0 - timedelta(hours=1), ignition_surface_c=22.0, last_at=_rs_t0)}
+_rs_dump = _rs_mod.dump(_rs_mod.states_for(_rs_csav), _rs_csav._ctx._config, _rs_t0)
+_rs_cread = _t2_coord(**_rs_cfg_stored)
+_rs_mod.restore(_rs_mod.states_for(_rs_cread), _rs_cread._ctx._config, _rs_dump, _rs_t0 + timedelta(hours=10))
+_rs_restored = _rs_mod._STATES[_rs_cread]["a"]
+R.check(
+    "restart dump/restore decays stored energy and core_lead by exp(-age / tau); unconfigured dumps empty",
+    abs(_rs_restored.stored_kwh - 20.0 * float(np.exp(-1.0))) < 1e-3
+    and abs(_rs_restored.core_lead_kwh - 4.0 * float(np.exp(-1.0))) < 1e-3
+    and _rs_mod.dump(_rs_mod.states_for(_rs_csav), {}, _rs_t0) == {},
+    f"restored={_rs_restored}",
+)
+
+# All 17 _learning_frozen caller verdicts: X, A, U, and measured vs estimated occupancy + unknown + furnace precedence
+_rs_cfz = _t2_coord(indoor_temp_entity="sensor.in", outdoor_temp_entity="sensor.out", power_entity="sensor.pwr", thermal_power_entity="sensor.th", lower_floor_temp_entity="sensor.lo", dhw_temp_entity="sensor.dhw", buffer_tank_temp_entity="sensor.buf", **_rs_cfg_stored)
+_rs_mod._STATES[_rs_cfz] = {"a": _rs_mod.SlotState(release_kw=1.5, mean_kw=1.5, accuracy="estimated", last_at=_rs_t0)}
+_rs_S = _rs_lf.Sample
+_rs_ask_rel = {
+    "flow_lift(X)": _rs_cfz._learning_frozen(_in_const.CONF_OUTDOOR_TEMP_ENTITY, sample=_rs_S.SPACE_HEAT, evidence=_rs_lf.Evidence(room_heat=_rs_lf.ROOM_HEAT_EXCLUDED)),
+    "ceiling(none)": _rs_cfz._learning_frozen(_in_const.CONF_POWER_ENTITY, sample=_rs_S.CEILING),
+    "freq(X)": _rs_cfz._learning_frozen(_in_const.CONF_POWER_ENTITY, evidence=_rs_lf.EXCLUDED_ROOM_EVIDENCE),
+    "cop(X)": _rs_cfz._learning_frozen(_in_const.CONF_POWER_ENTITY, sample=_rs_S.SPACE_HEAT, evidence=_rs_lf.EXCLUDED_ROOM_EVIDENCE),
+    "buffer(X)": _rs_cfz._learning_frozen(_in_const.CONF_BUFFER_TANK_TEMP_ENTITY, evidence=_rs_lf.EXCLUDED_ROOM_EVIDENCE),
+    "house(A)": _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, sample=_rs_S.SPACE_HEAT, evidence=_rs_lf.ACCOUNTED_ROOM_EVIDENCE),
+    "lower(A)": _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, sample=_rs_S.SPACE_HEAT, evidence=_rs_lf.ACCOUNTED_ROOM_EVIDENCE),
+    "curve(U)": _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, sample=_rs_S.COMFORT),
+    "gains_est(U)": _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, sample=_rs_S.OCCUPANCY, evidence=_rs_mod.occupancy_evidence(_rs_mod.states_for(_rs_cfz))),
+    "unhealthy(X)": _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, evidence=_rs_lf.EXCLUDED_ROOM_EVIDENCE),
+    "defrost(none)": _rs_cfz._learning_frozen(sample=_rs_S.DELIVERED_RATIO),
+    "acc_pwr(X)": _rs_cfz._learning_frozen(_in_const.CONF_POWER_ENTITY, evidence=_rs_lf.EXCLUDED_ROOM_EVIDENCE),
+    "acc_draw(X)": _rs_cfz._learning_frozen(_in_const.CONF_POWER_ENTITY, sample=_rs_S.SPACE_HEAT, evidence=_rs_lf.EXCLUDED_ROOM_EVIDENCE),
+    "acc_lead(A)": _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, evidence=_rs_lf.ACCOUNTED_ROOM_EVIDENCE),
+    "dhw(none)": _rs_cfz._learning_frozen(_in_const.CONF_DHW_TEMP_ENTITY, sample=_rs_S.PLANT),
+    "quiet(X)": _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, sample=_rs_S.OCCUPANCY, evidence=_rs_lf.EXCLUDED_ROOM_EVIDENCE),
+    "sysid(U)": _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, _in_const.CONF_OUTDOOR_TEMP_ENTITY, sample=_rs_S.SPACE_HEAT),
+}
+# Switch occupancy to measured power -> gains(A) passes!
+_rs_mod._STATES[_rs_cfz] = {"a": _rs_mod.SlotState(release_kw=1.5, mean_kw=1.5, accuracy="measured", last_at=_rs_t0)}
+_rs_gains_meas = _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, sample=_rs_S.OCCUPANCY, evidence=_rs_mod.occupancy_evidence(_rs_mod.states_for(_rs_cfz)))
+# Switch to unknown -> A & U callers freeze room_source_unmodelled while X passes; furnace external_heat outranks all
+_rs_mod._STATES[_rs_cfz] = {"a": _rs_mod.SlotState(unknown=True, unknown_reason="probe_unusable", last_at=_rs_t0)}
+_rs_unk_a = _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, sample=_rs_S.SPACE_HEAT, evidence=_rs_lf.ACCOUNTED_ROOM_EVIDENCE)
+_rs_unk_u = _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, sample=_rs_S.COMFORT)
+_rs_unk_x = _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, evidence=_rs_lf.EXCLUDED_ROOM_EVIDENCE)
+_rs_cfz._external_heat_active = True
+_rs_furn_beats = _rs_cfz._learning_frozen(_in_const.CONF_INDOOR_TEMP_ENTITY, sample=_rs_S.SPACE_HEAT, evidence=_rs_lf.ACCOUNTED_ROOM_EVIDENCE)
+R.check(
+    "all 17 _learning_frozen callers obey A/X/U verdicts, measured occupancy folds, unknown freezes A/U, furnace outranks",
+    _rs_ask_rel["curve(U)"] == _rs_lf.REASON_ROOM_SOURCE
+    and _rs_ask_rel["gains_est(U)"] == _rs_lf.REASON_ROOM_SOURCE
+    and _rs_ask_rel["sysid(U)"] == _rs_lf.REASON_ROOM_SOURCE
+    and all(_rs_ask_rel[k] is None for k in _rs_ask_rel if k not in {"curve(U)", "gains_est(U)", "sysid(U)"})
+    and _rs_gains_meas is None
+    and _rs_unk_a == _rs_lf.REASON_ROOM_SOURCE_UNMODELLED and _rs_unk_u == _rs_lf.REASON_ROOM_SOURCE_UNMODELLED
+    and _rs_unk_x is None and _rs_furn_beats == _rs_lf.REASON_EXTERNAL_HEAT,
+    f"rel={_rs_ask_rel} meas={_rs_gains_meas} unk=({_rs_unk_a},{_rs_unk_u},{_rs_unk_x}) furn={_rs_furn_beats}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

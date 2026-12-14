@@ -67,6 +67,7 @@
 # v10.4.8: DHW first-solve basin alignment and options-flow save table. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+config_flow  # R11-OUTSIDE-WOOD-MASONRY-HEATER (#4244, joonas141): building room_source section & find_setting options
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -815,3 +816,10 @@
 # carry a may-drift entry whose judged key, baseline_cost, it cannot excuse, so
 # those five are suspended above for this release. Direction per fixture,
 # baseline_cost base -> head:
+
+# R11-OUTSIDE-WOOD-MASONRY-HEATER (#4244, joonas141): this branch claims
+# config_flow and nothing else. The building options page gains the room_source
+# section (two slots a/b, 22 keys), and find_setting indexes those rows;
+# config_flow is float-free, so tests/golden/config_flow.json is recorded as well
+# as claimed. No plan, schedule or solver fixture moves: no room source is
+# configured by default, and the coordinator/model/optimizer paths are null.

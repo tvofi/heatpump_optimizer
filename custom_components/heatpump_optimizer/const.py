@@ -1493,9 +1493,7 @@ DEFAULT_DHW_DAILY_CONSUMPTION: Final = 150.0  # liters/day average household
 DEFAULT_DHW_COOLING_RATE: Final = 0.3  # °C/h
 DHW_COOLING_REFERENCE_TANK_TEMP: Final = 45.0  # °C
 DHW_COOLING_REFERENCE_AMBIENT_TEMP: Final = 20.0  # °C
-DHW_COOLING_REFERENCE_DELTA: Final = (
-    DHW_COOLING_REFERENCE_TANK_TEMP - DHW_COOLING_REFERENCE_AMBIENT_TEMP
-)
+DHW_COOLING_REFERENCE_DELTA: Final = DHW_COOLING_REFERENCE_TANK_TEMP - DHW_COOLING_REFERENCE_AMBIENT_TEMP
 DEFAULT_TANK_ROOM_TEMP: Final = DHW_COOLING_REFERENCE_AMBIENT_TEMP  # °C, the reference room
 # Plausible bounds for the learned rate — a tank that appears to cool outside
 # these is being contaminated by draws or a bad sensor reading.
@@ -1605,10 +1603,7 @@ def buffer_cooling_rate_bounds(volume_litres: float) -> tuple[float, float]:
         return BUFFER_COOLING_RATE_MIN, BUFFER_COOLING_RATE_MAX
     # rate = UA * reference_delta / C, with UA in kW/K.
     to_rate = DHW_COOLING_REFERENCE_DELTA / capacity / 1000.0
-    return (
-        BUFFER_INSULATION_U_BEST * area * to_rate,
-        BUFFER_INSULATION_U_WORST * area * to_rate,
-    )
+    return (BUFFER_INSULATION_U_BEST * area * to_rate, BUFFER_INSULATION_U_WORST * area * to_rate)
 
 
 def default_buffer_cooling_rate(volume_litres: float) -> float:
@@ -1777,13 +1772,7 @@ MODE_AUTO: Final = "auto"
 
 #: Every mode the service and the persistence layer accept. Written out inline
 #: in the service schema before this, so there was no single place to add one.
-OPERATION_MODES: Final = (
-    MODE_AUTO,
-    MODE_COMFORT,
-    MODE_ECONOMY,
-    MODE_OFF,
-    MODE_BOOST,
-)
+OPERATION_MODES: Final = (MODE_AUTO, MODE_COMFORT, MODE_ECONOMY, MODE_OFF, MODE_BOOST)
 
 #: The states Optimization Mode and Heat Pump Action may publish (#558 D3).
 #: These are SensorDeviceClass.ENUM option lists, so Home Assistant raises
@@ -1808,16 +1797,8 @@ OPTIMIZATION_MODE_STATES: Final = (*OPERATION_MODES, "unknown")
 #: four functions' source rather than from this tuple, so a fifth producer
 #: fails there instead of on an installation.
 HEAT_PUMP_ACTION_STATES: Final = (
-    "boost",
-    "comfort",
-    "eco",
-    "hot_water",
-    "idle",
-    "normal",
-    "off",
-    "pre_heat",
-    "system_identification",
-    "unknown",
+    "boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",
+    "system_identification", "unknown",
 )
 
 # Service names
@@ -1904,9 +1885,10 @@ INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_ONLINE_ENTITY] = 30.0
 # flag read this morning must not still be skipping folds this afternoon.
 # Matched to the defrost horizon for that reason -- same kind of signal, read
 # on the same cycle -- rather than to mode and fault's hour.
-INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY] = 30.0
-INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY] = 30.0
-INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY] = 30.0
+INPUT_MAX_AGE_MINUTES.update(dict.fromkeys((
+    CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
+    CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+), 30.0))
 # Supply and return water are the FASTEST temperatures on the plant: they
 # swing several K within one compressor cycle, so a reading half an hour old
 # describes a different operating point, not this interval's lift. The power
@@ -1914,15 +1896,11 @@ INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY] = 30.0
 # doing right now", read on the same cycle -- and the outdoor forecast's
 # three hours is exactly the wrong one, because that horizon is generous
 # precisely because outdoor air does not move fast.
-INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY] = 30.0
-INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_RETURN_TEMP_ENTITY] = 30.0
-# Flow is read with those two temperatures, so it shares their horizon.
-INPUT_MAX_AGE_MINUTES[CONF_FLOW_METER_ENTITY] = 30.0
-INPUT_MAX_AGE_MINUTES.update(dict.fromkeys(  # the house circuit's three, on the pump loop's horizon
-    (CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY), 30.0))
-# A thermal meter is read with the electrical one it is divided by.
-INPUT_MAX_AGE_MINUTES[CONF_THERMAL_POWER_ENTITY] = 30.0
-INPUT_MAX_AGE_MINUTES[CONF_COP_ENTITY] = 30.0  # a COP reading is that ratio, at the same instant
+INPUT_MAX_AGE_MINUTES.update(dict.fromkeys((
+    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_FLOW_METER_ENTITY,
+    CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY,
+    CONF_THERMAL_POWER_ENTITY, CONF_COP_ENTITY,
+), 30.0))
 
 # Humidity drives the mold floor: a frozen sensor would hold a raised floor
 # forever, so it gets the reader's indoor-scale limit.
@@ -1940,6 +1918,38 @@ CONF_HYBRID_SOURCE_DESIGN_SPREAD: Final = "hybrid_source_design_spread"
 DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K: Final = 5.0  # an underfloor circuit's; radiators about 10
 INPUT_MAX_AGE_MINUTES[CONF_HYBRID_SOURCE_COST_ENTITY] = 26 * 60.0  # a daily fuel price, plus two hours (D6)
 
+# Room-side heat source keys (#4244); room_source.py defines presets and estimator laws.
+ROOM_SOURCE_SLOTS: Final = ("a", "b")
+ROOM_SOURCE_KIND_NONE: Final = "none"
+ROOM_SOURCE_STORED_KINDS: Final = ("masonry", "stove", "fireplace", "other-stored")
+ROOM_SOURCE_INSTANT_KINDS: Final = ("air-to-air", "electric-panel", "other-instant")
+ROOM_SOURCE_KINDS: Final = (ROOM_SOURCE_KIND_NONE, *ROOM_SOURCE_STORED_KINDS, *ROOM_SOURCE_INSTANT_KINDS)
+ROOM_SOURCE_ZONE_BOTH: Final = "both"
+ROOM_SOURCE_ZONES: Final = ("upper", "lower", ROOM_SOURCE_ZONE_BOTH)
+CONF_ROOM_SOURCE_A_KIND: Final = "room_source_a_kind"
+CONF_ROOM_SOURCE_A_ZONE: Final = "room_source_a_zone"
+CONF_ROOM_SOURCE_A_SURFACE_ENTITY: Final = "room_source_a_surface_entity"
+CONF_ROOM_SOURCE_A_POWER_ENTITY: Final = "room_source_a_power_entity"
+CONF_ROOM_SOURCE_A_FLAG_ENTITY: Final = "room_source_a_flag_entity"
+CONF_ROOM_SOURCE_A_SURFACE_COEFF: Final = "room_source_a_surface_coeff"
+CONF_ROOM_SOURCE_A_FIRING_KWH: Final = "room_source_a_firing_kwh"
+CONF_ROOM_SOURCE_A_BURN_HOURS: Final = "room_source_a_burn_hours"
+CONF_ROOM_SOURCE_A_DECAY_HOURS: Final = "room_source_a_decay_hours"
+CONF_ROOM_SOURCE_A_FACTOR: Final = "room_source_a_factor"
+CONF_ROOM_SOURCE_A_RATED_KW: Final = "room_source_a_rated_kw"
+CONF_ROOM_SOURCE_B_KIND: Final = "room_source_b_kind"
+CONF_ROOM_SOURCE_B_ZONE: Final = "room_source_b_zone"
+CONF_ROOM_SOURCE_B_SURFACE_ENTITY: Final = "room_source_b_surface_entity"
+CONF_ROOM_SOURCE_B_POWER_ENTITY: Final = "room_source_b_power_entity"
+CONF_ROOM_SOURCE_B_FLAG_ENTITY: Final = "room_source_b_flag_entity"
+CONF_ROOM_SOURCE_B_SURFACE_COEFF: Final = "room_source_b_surface_coeff"
+CONF_ROOM_SOURCE_B_FIRING_KWH: Final = "room_source_b_firing_kwh"
+CONF_ROOM_SOURCE_B_BURN_HOURS: Final = "room_source_b_burn_hours"
+CONF_ROOM_SOURCE_B_DECAY_HOURS: Final = "room_source_b_decay_hours"
+CONF_ROOM_SOURCE_B_FACTOR: Final = "room_source_b_factor"
+CONF_ROOM_SOURCE_B_RATED_KW: Final = "room_source_b_rated_kw"
+INPUT_MAX_AGE_MINUTES.update(dict.fromkeys((CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_B_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY), 60.0))
+
 # The limits above are for a source that polls: one seen re-reporting an
 # unchanged value, whose silence therefore means it stopped. A source that
 # reports only on change writes nothing while its value holds, so its age
@@ -1951,21 +1961,14 @@ INPUT_MAX_AGE_MINUTES[CONF_HYBRID_SOURCE_COST_ENTITY] = 26 * 60.0  # a daily fue
 # key keeps its polling limit, and tests/features.py names why for each.
 INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
     **INPUT_MAX_AGE_MINUTES,
-    CONF_POWER_ENTITY: math.inf,  # 0 W through an idle spell
-    CONF_ENERGY_ENTITY: math.inf,  # a counter holds while the pump idles
-    CONF_HEAT_ENERGY_ENTITY: math.inf,  # and so does the heat it delivered
-    CONF_HYBRID_SOURCE_COST_ENTITY: math.inf,  # a price helper reports only when the price changes
-    CONF_HOUSE_POWER_ENTITY: math.inf,  # a quiet circuit holds its reading
-    CONF_HEAT_PUMP_MODE_ENTITY: math.inf,  # changes only when the mode does
-    # Water at rest stays inside its report threshold, and flow holds 0 while
-    # the circulator is off.
-    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: math.inf,
-    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: math.inf,
-    CONF_FLOW_METER_ENTITY: math.inf,
-    **dict.fromkeys((CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY), math.inf),
-    # Heat holds 0 kW while the pump idles, as electricity does.
-    CONF_THERMAL_POWER_ENTITY: math.inf,
-    CONF_COP_ENTITY: math.inf,  # a helper's ratio holds while its two inputs do
+    # Power, energy, daily fuel, house, mode, water, flow and COP hold steady while idle.
+    **dict.fromkeys((
+        CONF_POWER_ENTITY, CONF_ENERGY_ENTITY, CONF_HEAT_ENERGY_ENTITY,
+        CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HOUSE_POWER_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY,
+        CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_FLOW_METER_ENTITY,
+        CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY,
+        CONF_THERMAL_POWER_ENTITY, CONF_COP_ENTITY,
+    ), math.inf),
     # The room probe's own humidity channel: the room's quiet-store bound.
     CONF_INDOOR_HUMIDITY_ENTITY: QUIET_STORE_MAX_AGE_MINUTES,
 }
@@ -1989,23 +1992,16 @@ FLOOR_WATER_RANGE_C: Final = (-20.0, 60.0)
 # A flue probe (the external-heat slot read as a number) runs far above any
 # water; only the fault codes below zero are refused there.
 FLUE_RANGE_C: Final = (-70.0, 1000.0)
+SURFACE_RANGE_C: Final = (-20.0, 300.0)
 INPUT_PLAUSIBLE_RANGE_C: Final = {
-    CONF_INDOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C,
-    CONF_LOWER_FLOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C,
-    CONF_OUTDOOR_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C,
-    CONF_DHW_TEMP_ENTITY: WATER_RANGE_C,
-    CONF_FLOOR_RETURN_TEMP_ENTITY: FLOOR_WATER_RANGE_C,
-    CONF_BUFFER_TANK_TEMP_ENTITY: WATER_RANGE_C,
-    CONF_MIXING_VALVE_TARGET_ENTITY: WATER_RANGE_C,
-    CONF_VALVE_OUTLET_TEMP_ENTITY: WATER_RANGE_C,
-    CONF_WOOD_TANK_TOP_ENTITY: WATER_RANGE_C,
-    CONF_WOOD_TANK_BOTTOM_ENTITY: WATER_RANGE_C,
-    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: WATER_RANGE_C,
-    **dict.fromkeys((CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY), WATER_RANGE_C),
-    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: WATER_RANGE_C,
-    CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY: WATER_RANGE_C,
-    CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY: WATER_RANGE_C,
-    CONF_EXTERNAL_HEAT_ENTITY: FLUE_RANGE_C,
+    CONF_INDOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C, CONF_LOWER_FLOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C,
+    CONF_OUTDOOR_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C, CONF_FLOOR_RETURN_TEMP_ENTITY: FLOOR_WATER_RANGE_C,
+    **dict.fromkeys((
+        CONF_DHW_TEMP_ENTITY, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_MIXING_VALVE_TARGET_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY,
+        CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY,
+        CONF_HOUSE_RETURN_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
+    ), WATER_RANGE_C),
+    CONF_EXTERNAL_HEAT_ENTITY: FLUE_RANGE_C, CONF_ROOM_SOURCE_A_SURFACE_ENTITY: SURFACE_RANGE_C, CONF_ROOM_SOURCE_B_SURFACE_ENTITY: SURFACE_RANGE_C,
 }
 #: Slots offered for a quantity other than a temperature. Their window gates
 #: a temperature or a unitless reading only. A boiler power sensor at 12000 W

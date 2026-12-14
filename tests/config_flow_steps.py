@@ -3353,11 +3353,20 @@ async def entity_clear_survives_the_flow_manager():
         # The hybrid source's block (#4001) is refused beside wood and without a
         # valve (D7), so its slots are driven under their own gate.
         hybrid = {row.key for row in rows if row.group == "hybrid"}
+        rs_instant = {row.key for row in rows if row.group == "room_source" and "power" in row.key}
+        rs_stored = {row.key for row in rows if row.group == "room_source"} - rs_instant
         hybrid_seed = {**seed, config_flow.CONF_WOOD_FURNACE_ENABLED: False,
                        config_flow.CONF_HYBRID_SOURCE_ENABLED: True, config_flow.CONF_MIXING_VALVE_MODE: "manual"}
+        rs_stored_seed = {**seed, const.CONF_ROOM_SOURCE_A_KIND: "masonry", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
+        rs_instant_seed = {**seed, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "air-to-air"}
         wood_seed = seed
         for key in keys:
-            seed = hybrid_seed if key in hybrid else wood_seed
+            seed = (
+                hybrid_seed if key in hybrid
+                else rs_instant_seed if key in rs_instant
+                else rs_stored_seed if key in rs_stored
+                else wood_seed
+            )
             flow, entry, _ = fresh_options(pre_options=seed)
             shown = await getattr(flow, f"async_step_{step}")(None)
             schema = shown["data_schema"]
@@ -4996,6 +5005,8 @@ async def options_cross_page_save_scope():
 REGISTRY_SEED = {
     const.CONF_WOOD_FURNACE_ENABLED: True,
     const.CONF_HYBRID_SOURCE_ENABLED: True,
+    const.CONF_ROOM_SOURCE_A_KIND: "masonry",
+    const.CONF_ROOM_SOURCE_B_KIND: "air-to-air",
     const.CONF_DHW_WINDOWS_BY_DAY: True,
     const.CONF_HEAT_CURVE_TARGET_KIND: const.HEAT_CURVE_KIND_PERSISTENT,
     # A water space set-point reveals its lift and ceiling.
@@ -5149,10 +5160,14 @@ async def registry_drives_every_page():
 
     undeclared = {}
     unrendered = {}
+    _RS_SWAP_RENDER_SEED = {**REGISTRY_RENDER_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
     for page in pages:
-        flow = bare_options(REGISTRY_RENDER_SEED)
-        form = await getattr(flow, f"async_step_{page}")(None)
-        rendered = rendered_keys(form)
+        seeds = (REGISTRY_RENDER_SEED, _RS_SWAP_RENDER_SEED) if page == "building" else (REGISTRY_RENDER_SEED,)
+        rendered = set()
+        for render_seed in seeds:
+            flow = bare_options(render_seed)
+            form = await getattr(flow, f"async_step_{page}")(None)
+            rendered |= rendered_keys(form)
         declared = {row.key for row in rows if row.step == page}
         declared |= transient.get(page, set()) | shared.get(page, set())
         declared.discard("")
@@ -5212,14 +5227,18 @@ async def registry_drives_every_page():
     # The one number on the roster (``space_setpoint_high_limit_c``) is read
     # with the pickers; the other undefaulted numbers are model parameters a
     # page suggests from the learned model, not ``_STORED`` rows.
+    _RS_SWAP_SEED = {**REGISTRY_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
     two_armed = {}
-    for page in pages:
-        flow = bare_options(REGISTRY_SEED)
-        shown = await getattr(flow, f"async_step_{page}")(None)
-        pickers = offered_entity_fields(shown)
-        for key, default in offered_clearable_fields(shown).items():
-            if default is NO_DEFAULT and (key in pickers or key == const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C):
-                two_armed.setdefault(key, []).append(page)
+    for seed in (REGISTRY_SEED, _RS_SWAP_SEED):
+        for page in pages:
+            flow = bare_options(seed)
+            shown = await getattr(flow, f"async_step_{page}")(None)
+            pickers = offered_entity_fields(shown)
+            for key, default in offered_clearable_fields(shown).items():
+                if default is NO_DEFAULT and (key in pickers or key == const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C):
+                    two_armed.setdefault(key, [])
+                    if page not in two_armed[key]:
+                        two_armed[key].append(page)
     roster = set(Flow._OPTIONAL_ENTITY_KEYS)
     check(
         "registry",
@@ -5233,6 +5252,7 @@ async def registry_drives_every_page():
     # Both arms, on every page rather than on the ten the two hand-written
     # witnesses reach between them. A registry that attached a default to
     # every field would pass the second half and fail the first.
+    _rs_swap_keys = {const.CONF_ROOM_SOURCE_A_POWER_ENTITY, const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY}
     per_page = {}
     for key, owners in two_armed.items():
         for page in owners:
@@ -5240,13 +5260,16 @@ async def registry_drives_every_page():
                 51.0 if key == const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C else f"sensor.registry_{key}")
     not_carried = {}
     for page, stored in sorted(per_page.items()):
-        flow = bare_options({**REGISTRY_SEED, **stored})
-        rendered = offered_clearable_fields(
-            await getattr(flow, f"async_step_{page}")(None)
-        )
-        wrong = {k: rendered.get(k) for k, v in stored.items() if rendered.get(k) != v}
-        if wrong:
-            not_carried[page] = wrong
+        main_stored = {k: v for k, v in stored.items() if k not in _rs_swap_keys}
+        swap_stored = {k: v for k, v in stored.items() if k in _rs_swap_keys}
+        for seed, part in ((REGISTRY_SEED, main_stored), (_RS_SWAP_SEED, swap_stored)):
+            if not part:
+                continue
+            flow = bare_options({**seed, **part})
+            rendered = offered_clearable_fields(await getattr(flow, f"async_step_{page}")(None))
+            wrong = {k: rendered.get(k) for k, v in part.items() if rendered.get(k) != v}
+            if wrong:
+                not_carried[page] = wrong
     check(
         "registry",
         "happy",
@@ -9712,6 +9735,10 @@ _PREDICATE_PAIRS = {
     "guard lever": ({const.CONF_DHW_ENABLED: True},
                     {const.CONF_DHW_ENABLED: False, const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None,
                      const.CONF_ECL110_DISPLACE_SET_TOPIC: "", const.CONF_ECL110_COMMAND_TOPIC: ""}),
+    "room source A stored": ({const.CONF_ROOM_SOURCE_A_KIND: "masonry"}, {const.CONF_ROOM_SOURCE_A_KIND: "none"}),
+    "room source A instant": ({const.CONF_ROOM_SOURCE_A_KIND: "air-to-air"}, {const.CONF_ROOM_SOURCE_A_KIND: "none"}),
+    "room source B stored": ({const.CONF_ROOM_SOURCE_B_KIND: "stove"}, {const.CONF_ROOM_SOURCE_B_KIND: "none"}),
+    "room source B instant": ({const.CONF_ROOM_SOURCE_B_KIND: "electric-panel"}, {const.CONF_ROOM_SOURCE_B_KIND: "none"}),
 }
 
 
@@ -10121,6 +10148,7 @@ async def main() -> int:
     await options_settings_index_optional_slots()
     stored_options_of_the_wrong_type()
     await helper_boundaries()
+    await options_room_source_steps()
 
     rendered, recovered = LEDGER.error_triples()
     residual = sorted(f"{k}/{s}/{c}" for k, s, c in rendered - recovered)
@@ -10134,6 +10162,78 @@ async def main() -> int:
     print()
     LEDGER.print_result_lines()
     return R.close("checks")
+
+
+async def options_room_source_steps():
+    """R11-OUTSIDE-WOOD-MASONRY-HEATER (#4244): room-source options, presets, refusals & coexistence."""
+    R.section("options: room heat source refusals, presets & coexistence (#4244)")
+    # Active kind with neither input -> room_source_needs_input (and recovery with an entity + preset fill)
+    flow, entry, _ = fresh_options()
+    res = await submit(flow, "building", {const.CONF_ROOM_SOURCE_A_KIND: "masonry"})
+    check("opt_building", "error", "active room source with neither probe nor flag returns room_source_needs_input",
+          shows(res, "building") and res.get("errors") == {const.CONF_ROOM_SOURCE_A_KIND: "room_source_needs_input"},
+          str(res.get("errors")))
+    res_rec = await recover(flow, "building", {
+        const.CONF_ROOM_SOURCE_A_KIND: "masonry",
+        const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.masonry_surf",
+        **SAVE_CLOSE,
+    })
+    rec_data = res_rec.get("data") or {}
+    check("opt_building", "happy", "picking masonry fills preset defaults on save",
+          rec_data.get(const.CONF_ROOM_SOURCE_A_DECAY_HOURS) == 10.0
+          and rec_data.get(const.CONF_ROOM_SOURCE_A_FIRING_KWH) == 30.0,
+          str(rec_data))
+
+    # Shared entity with external_heat / hybrid / duplicate slot -> room_source_entity_shared (with recovery)
+    flow2, _e2, _ = fresh_options(pre_options={
+        const.CONF_WOOD_FURNACE_ENABLED: True,
+        const.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.stove",
+        const.CONF_HYBRID_SOURCE_ENABLED: True,
+        const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "binary_sensor.boiler_avail",
+    })
+    res2 = await submit(flow2, "building", {
+        const.CONF_WOOD_FURNACE_ENABLED: False,
+        const.CONF_HYBRID_SOURCE_ENABLED: False,
+        const.CONF_ROOM_SOURCE_A_KIND: "stove",
+        const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.stove",
+        const.CONF_ROOM_SOURCE_B_KIND: "air-to-air",
+        const.CONF_ROOM_SOURCE_B_FLAG_ENTITY: "binary_sensor.boiler_avail",
+    })
+    check("opt_building", "error", "sharing entity with furnace or hybrid refuses room_source_entity_shared",
+          shows(res2, "building")
+          and res2.get("errors", {}).get(const.CONF_ROOM_SOURCE_A_FLAG_ENTITY) == "room_source_entity_shared"
+          and res2.get("errors", {}).get(const.CONF_ROOM_SOURCE_B_FLAG_ENTITY) == "room_source_entity_shared",
+          str(res2.get("errors")))
+    await recover(flow2, "building", {
+        const.CONF_WOOD_FURNACE_ENABLED: False,
+        const.CONF_HYBRID_SOURCE_ENABLED: False,
+        const.CONF_ROOM_SOURCE_A_KIND: "stove",
+        const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.stove_ok",
+        const.CONF_ROOM_SOURCE_B_KIND: "air-to-air",
+        const.CONF_ROOM_SOURCE_B_POWER_ENTITY: "sensor.hp_air_w",
+        **SAVE_CLOSE,
+    })
+
+    # Coexistence with hybrid on single_tank_valve using distinct entities succeeds
+    flow3, entry3, _ = fresh_options(pre_options={
+        const.CONF_MIXING_VALVE_MODE: "manual",
+        const.CONF_BUFFER_TANK_VOLUME: 300.0,
+    })
+    res3 = await submit(flow3, "building", {
+        const.CONF_MIXING_VALVE_MODE: "manual",
+        const.CONF_BUFFER_TANK_VOLUME: 300.0,
+        const.CONF_HYBRID_SOURCE_ENABLED: True,
+        const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "binary_sensor.hybrid_ok",
+        const.CONF_ROOM_SOURCE_A_KIND: "electric-panel",
+        const.CONF_ROOM_SOURCE_A_POWER_ENTITY: "sensor.panel_w",
+        **SAVE_CLOSE,
+    })
+    d3 = res3.get("data") or {}
+    check("opt_building", "happy", "room source coexists with hybrid source when entities differ",
+          res3.get("type") == "create_entry"
+          and d3.get(const.CONF_HYBRID_SOURCE_ENABLED) is True
+          and d3.get(const.CONF_ROOM_SOURCE_A_KIND) == "electric-panel",
+          str(res3))
 
 
 sys.exit(asyncio.run(main()))

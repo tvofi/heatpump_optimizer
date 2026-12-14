@@ -3708,5 +3708,63 @@ R.check(
     "",
 )
 
+# ---------------------------------------------------------------------------
+
+
+# R11-OUTSIDE-WOOD-MASONRY-HEATER (#4244, joonas141): replay signature parity,
+# DHW independence (no external_heat_active / wood_furnace_inferred bleed), and pump_duty observe/off.
+R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: replay signature & DHW independence")
+from heatpump_optimizer import coordinator as _rs_coord_mod  # noqa: E402
+from heatpump_optimizer import room_source as _rs_plan_mod  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _RsTS  # noqa: E402
+
+_rs_seen_args: list[tuple] = []
+_rs_real_off_loop = _rs_coord_mod._await_off_loop
+
+
+async def _rs_spy_off_loop(hass, fn, *args, **kwargs):
+    _rs_seen_args.append((fn, args))
+    return fn(*args, **kwargs)
+
+
+_rs_coord_mod._await_off_loop = _rs_spy_off_loop
+try:
+    _rs_c_none = _rs_coord_mod.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
+    _rs_st = _RsTS(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=-5.0)
+    _rs_t = _NlDatetime(2026, 2, 1, 12, 0, tzinfo=_NL_UTC)
+    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_none, _rs_st, 1.5, _rs_t, 0.25, "House", 4.0))
+    _rs_none_args = list(_rs_seen_args[-1][1])
+    _rs_c_zero = _rs_coord_mod.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", "room_source_a_kind": "masonry", "room_source_a_surface_entity": "sensor.ms"}))
+    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_st, 1.5, _rs_t, 0.25, "House", 4.0))
+    _rs_empty_args = list(_rs_seen_args[-1][1])
+    _rs_plan_mod._STATES[_rs_c_zero] = {"a": _rs_plan_mod.SlotState(mean_kw=0.0, last_at=_rs_t)}
+    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_st, 1.5, _rs_t, 0.25, "House", 4.0))
+    _rs_zero_args = list(_rs_seen_args[-1][1])
+    _rs_plan_mod._STATES[_rs_c_zero] = {"a": _rs_plan_mod.SlotState(mean_kw=2.0, last_at=_rs_t)}
+    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_st, 1.5, _rs_t, 0.25, "House", 4.0))
+    _rs_act_args = list(_rs_seen_args[-1][1])
+finally:
+    _rs_coord_mod._await_off_loop = _rs_real_off_loop
+
+# DHW / wood-furnace independence + observe/off non-actuation
+from heatpump_optimizer.wood_fuel import wood_furnace_on as _rs_wood_on  # noqa: E402
+_rs_c_dhw = _rs_coord_mod.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", "dhw_enabled": True, "dhw_temp_entity": "sensor.dhw", "pump_duty_mode": "observe", "room_source_a_kind": "masonry", "room_source_a_surface_entity": "sensor.ms"}))
+_rs_plan_mod._STATES[_rs_c_dhw] = {"a": _rs_plan_mod.SlotState(release_kw=2.5, stored_kwh=25.0, mean_kw=2.5, last_at=_rs_t)}
+_rs_d_dhw = _rs_c_dhw._build_data_dict()
+R.check(
+    "replay arguments match baseline identically when no room source releases, and put room_heat_kw after house_heat_kw when active",
+    len(_rs_none_args) == 9 and _rs_zero_args[1:] == _rs_none_args[1:]
+    and _rs_zero_args == _rs_empty_args
+    and len(_rs_act_args) == 11 and _rs_act_args[:9] == _rs_zero_args
+    and _rs_act_args[9] is None and _rs_act_args[10] == (1.0, 1.0),
+    f"none={len(_rs_none_args)} zero={len(_rs_zero_args)} act={_rs_act_args[8:]}",
+)
+R.check(
+    "active room source leaves external_heat_active False and never feeds wood_furnace_inferred; pump observe writes nothing",
+    not _rs_c_dhw._external_heat_active and not _rs_d_dhw.get("external_heat_active", False)
+    and not _rs_wood_on(_rs_c_dhw._ctx._config) and not _rs_d_dhw["wood_fuel"]["ready"]
+    and "room_sources" in _rs_d_dhw,
+    str(_rs_d_dhw.get("room_sources")),
+)
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

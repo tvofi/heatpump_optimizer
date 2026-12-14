@@ -1058,6 +1058,57 @@
             "data_description": {
               "space_circulation_pump_entity": "En kontakt, der styrer varmekredsens cirkulationspumpe. Når den er sat, pauses pumpen kun i trin, der beviseligt er hvilende og varme — den kører altid, når der er planlagt varme, når det fryser udenfor, eller når et rum er tæt på sin komfortgrænse."
             }
+          },
+          "room_source": {
+            "name": "Rumvarmekilder",
+            "data": {
+              "room_source_a_kind": "Rumvarmekilde A",
+              "room_source_a_zone": "Kilde A opvarmet zone",
+              "room_source_a_surface_entity": "Kilde A overfladetemperatursensor (valgfri)",
+              "room_source_a_power_entity": "Kilde A effektmåler (valgfri)",
+              "room_source_a_flag_entity": "Kilde A fyrings- eller til/fra-sensor (valgfri)",
+              "room_source_a_surface_coeff": "Kilde A overfladens varmeafgivelseskoefficient",
+              "room_source_a_firing_kwh": "Kilde A typisk indfyringsenergi",
+              "room_source_a_burn_hours": "Kilde A brændetid",
+              "room_source_a_decay_hours": "Kilde A henfaldstidskonstant",
+              "room_source_a_factor": "Kilde A COP- eller varmefaktor",
+              "room_source_a_rated_kw": "Kilde A nominel varmeeffekt",
+              "room_source_b_kind": "Rumvarmekilde B",
+              "room_source_b_zone": "Kilde B opvarmet zone",
+              "room_source_b_surface_entity": "Kilde B overfladetemperatursensor (valgfri)",
+              "room_source_b_power_entity": "Kilde B effektmåler (valgfri)",
+              "room_source_b_flag_entity": "Kilde B fyrings- eller til/fra-sensor (valgfri)",
+              "room_source_b_surface_coeff": "Kilde B overfladens varmeafgivelseskoefficient",
+              "room_source_b_firing_kwh": "Kilde B typisk indfyringsenergi",
+              "room_source_b_burn_hours": "Kilde B brændetid",
+              "room_source_b_decay_hours": "Kilde B henfaldstidskonstant",
+              "room_source_b_factor": "Kilde B COP- eller varmefaktor",
+              "room_source_b_rated_kw": "Kilde B nominel varmeeffekt"
+            },
+            "data_description": {
+              "room_source_a_kind": "En varmekilde, der opvarmer rumluften direkte uden om vandkredsen. Vælg en type og tilføj mindst én sensor eller kontakt nedenfor.",
+              "room_source_a_zone": "Hvilken etage denne kilde opvarmer ved to-zone-model.",
+              "room_source_a_surface_entity": "Overfladetemperatursensor på masseovn eller brændeovn.",
+              "room_source_a_power_entity": "Elmåler på luft-til-luft-varmepumpe eller elradiator.",
+              "room_source_a_flag_entity": "Kontakt eller binær sensor, der viser fyring eller drift.",
+              "room_source_a_surface_coeff": "Varmeafgivelse pr. grad over rumtemperaturen (kW/°C). Udfyldes ud fra den valgte type.",
+              "room_source_a_firing_kwh": "Afgivet varmeenergi pr. typisk fyring (kWh).",
+              "room_source_a_burn_hours": "Typisk forbrændingsvarighed ved fyring (timer).",
+              "room_source_a_decay_hours": "Eksponentiel afkølingstidskonstant for lagret varme (timer).",
+              "room_source_a_factor": "Forhold mellem varmeafgivelse og målt el-effekt.",
+              "room_source_a_rated_kw": "Nominel varmeeffekt (kW) uden effektmåler samt øvre grænse ved lagret afgivelse.",
+              "room_source_b_kind": "Valgfri anden rumvarmekilde, indstillet uafhængigt af plads A.",
+              "room_source_b_zone": "Hvilken zone kilde B opvarmer ved to-zone-model.",
+              "room_source_b_surface_entity": "Overfladetemperatursensor til plads B.",
+              "room_source_b_power_entity": "Effektmåler til plads B.",
+              "room_source_b_flag_entity": "Fyrings- eller driftssensor til plads B.",
+              "room_source_b_surface_coeff": "Varmeafgivelseskoefficient for plads B (kW/°C).",
+              "room_source_b_firing_kwh": "Typisk indfyringsenergi for plads B (kWh).",
+              "room_source_b_burn_hours": "Typisk brændetid for plads B (timer).",
+              "room_source_b_decay_hours": "Henfaldstidskonstant for plads B (timer).",
+              "room_source_b_factor": "Varmefaktor for plads B.",
+              "room_source_b_rated_kw": "Nominel varmeeffekt (kW) for plads B."
+            }
           }
         }
       },
@@ -1854,6 +1905,8 @@
       "hybrid_two_tank": "Den ekstra varmekilde er ikke modelleret i layoutet med to tanke. Vælg layoutet med én tank og ventil, eller slå kilden fra.",
       "hybrid_slab_shunt": "Den ekstra varmekilde er ikke modelleret med en shunt på gulvkredsen. Vælg layoutet med én tank og ventil, eller slå kilden fra.",
       "hybrid_with_wood": "Den ekstra varmekilde og brændefyret kan ikke begge være tændt. Slå en af dem fra.",
+      "room_source_needs_input": "Vælg mindst én sensor eller kontakt til denne rumvarmekilde, så varmetilførslen kan følges.",
+      "room_source_entity_shared": "Denne entitet bruges allerede til en anden varmekilde. Vælg en separat entitet, eller slå den ekstra plads fra.",
       "no_setting_found": "Ingen indstilling passer til teksten. Prøv et andet ord, eller vælg en på listen."
     },
     "abort": {
@@ -1983,6 +2036,25 @@
         "birch": "Birk",
         "pine": "Fyr",
         "mixed": "Blandet"
+      }
+    },
+    "room_source_kind": {
+      "options": {
+        "none": "Ingen (slået fra)",
+        "masonry": "Masseovn eller fedtstensovn (høj varmemasse)",
+        "stove": "Brændeovn (mellem varmemasse)",
+        "fireplace": "Pejs (let varmemasse)",
+        "other-stored": "Anden lagrende varmekilde",
+        "air-to-air": "Luft-til-luft-varmepumpe",
+        "electric-panel": "Elradiator eller panelovn",
+        "other-instant": "Anden øjeblikkelig varmekilde"
+      }
+    },
+    "room_source_zone": {
+      "options": {
+        "both": "Begge etager",
+        "upper": "Overetage",
+        "lower": "Underetage"
       }
     },
     "wood_packing": {

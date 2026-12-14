@@ -39,65 +39,26 @@ class _ShowFormParent(Protocol):
     ) -> ConfigFlowResult: ...
 
 from .const import (
-    FACTORY_RESET_SCOPES,
-    DOMAIN,
-    CONFIG_ENTRY_MINOR_VERSION,
-    CONFIG_ENTRY_VERSION,
-    CONF_TIBBER_TOKEN,
-    CONF_PRICE_SOURCE,
-    CONF_PRICE_ENTITY,
-    CONF_PRICE_VAT,
-    CONF_PRICE_SURCHARGE,
-    DEFAULT_PRICE_SOURCE,
-    DEFAULT_PRICE_VAT,
-    DEFAULT_PRICE_SURCHARGE,
-    PRICE_SOURCE_ENTITY,
-    PRICE_SOURCES,
-    CONF_WEATHER_ENTITY,
-    CONF_INDOOR_TEMP_ENTITY,
-    CONF_OUTDOOR_TEMP_ENTITY,
-    CONF_HEAT_PUMP_SWITCH_ENTITY,
-    CONF_HEAT_PUMP_MODE_ENTITY,
-    CONF_HEAT_PUMP_DEFROST_ENTITY,
-    CONF_HEAT_PUMP_ONLINE_ENTITY,
-    CONF_HEAT_PUMP_FAULT_ENTITY,
-    CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
-    FAULT_TEXT_ENTITIES_MAX,
-    CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
-    CONF_HEAT_PUMP_DUTY_ENTITY,
-    CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
-    CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
-    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
-    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
-    CONF_SOLAR_RADIATION_ENTITY,
-    CONF_SOLAR_FORECAST_SOURCE,
-    CONF_SOLAR_LOCATION,
-    DEFAULT_SOLAR_FORECAST_SOURCE,
-    SOLAR_SOURCES,
-    CONF_FLOOR_RETURN_TEMP_ENTITY,
-    CONF_BUFFER_MAX_TEMP,
-    CONF_LOWER_FLOOR_TEMP_ENTITY,
-    CONF_ROOM_TEMPERATURE_ENTITIES,
-    CONF_ROOM_LIFT_ENABLED,
-    DEFAULT_ROOM_LIFT_ENABLED,
-    CONF_MIXING_VALVE_MODE,
-    CONF_MIXING_VALVE_TARGET,
-    CONF_MIXING_VALVE_TARGET_ENTITY,
-    CONF_MIXING_VALVE_WRITE_ENTITY,
-    CONF_MIXING_VALVE_WRITE_TARGET_KIND,
-    DEFAULT_BUFFER_MAX_TEMP,
-    DEFAULT_TANK_ROOM_TEMP,
-    DEFAULT_MIXING_VALVE_TARGET,
-    DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND,
-    CONF_FLOW_CURVE_COP_ENABLED,
-    DEFAULT_FLOW_CURVE_COP_ENABLED,
-    CONF_BUFFER_TANK_TEMP_ENTITY,
-    CONF_DHW_TEMP_ENTITY,
-    CONF_ECL110_COMMAND_TOPIC,
-    CONF_ECL110_DISPLACE_SET_TOPIC,
-    CONF_HEAT_CURVE_DISPLACE_ENTITY,
-    CONF_HEAT_CURVE_OFFSET_BAND_K,
-    CONF_HEAT_CURVE_PERSISTENT_BAND_K,
+    FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION,
+    CONF_TIBBER_TOKEN, CONF_PRICE_SOURCE, CONF_PRICE_ENTITY, CONF_PRICE_VAT, CONF_PRICE_SURCHARGE,
+    DEFAULT_PRICE_SOURCE, DEFAULT_PRICE_VAT, DEFAULT_PRICE_SURCHARGE, PRICE_SOURCE_ENTITY, PRICE_SOURCES,
+    CONF_WEATHER_ENTITY, CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY,
+    CONF_HEAT_PUMP_SWITCH_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_DEFROST_ENTITY,
+    CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_HEAT_PUMP_FAULT_ENTITY, CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
+    FAULT_TEXT_ENTITIES_MAX, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, CONF_HEAT_PUMP_DUTY_ENTITY,
+    CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
+    CONF_SOLAR_RADIATION_ENTITY, CONF_SOLAR_FORECAST_SOURCE, CONF_SOLAR_LOCATION,
+    DEFAULT_SOLAR_FORECAST_SOURCE, SOLAR_SOURCES, CONF_FLOOR_RETURN_TEMP_ENTITY,
+    CONF_BUFFER_MAX_TEMP, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_ROOM_TEMPERATURE_ENTITIES,
+    CONF_ROOM_LIFT_ENABLED, DEFAULT_ROOM_LIFT_ENABLED,
+    CONF_MIXING_VALVE_MODE, CONF_MIXING_VALVE_TARGET, CONF_MIXING_VALVE_TARGET_ENTITY,
+    CONF_MIXING_VALVE_WRITE_ENTITY, CONF_MIXING_VALVE_WRITE_TARGET_KIND,
+    DEFAULT_BUFFER_MAX_TEMP, DEFAULT_TANK_ROOM_TEMP, DEFAULT_MIXING_VALVE_TARGET,
+    DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED,
+    CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY,
+    CONF_ECL110_COMMAND_TOPIC, CONF_ECL110_DISPLACE_SET_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY,
+    CONF_HEAT_CURVE_OFFSET_BAND_K, CONF_HEAT_CURVE_PERSISTENT_BAND_K,
     CONF_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES,
     CONF_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY,
     CONF_HEAT_CURVE_TARGET_KIND,
@@ -447,50 +408,20 @@ from .const import (
     CONF_DHW_HYSTERESIS_ENTITY,
     CONF_MOLD_GUARD_ENABLED,
     DEFAULT_MOLD_GUARD_ENABLED,
-    CONF_INDOOR_HUMIDITY_ENTITY,
-    CONF_THERMAL_BRIDGE_FRSI,
-    DEFAULT_THERMAL_BRIDGE_FRSI,
-    CONF_MOLD_FLOOR_BREACH_MARGIN,
-    DEFAULT_MOLD_FLOOR_BREACH_MARGIN,
-    CONF_PV_ENABLED,
-    CONF_PV_PEAK_KW,
-    CONF_PV_EFFICIENCY,
-    CONF_PV_EXPORT_PRICE,
-    CONF_PV_EXPORT_PRICE_ENTITY,
-    CONF_PV_PRODUCTION_ENTITY,
-    DEFAULT_PV_ENABLED,
-    DEFAULT_PV_PEAK_KW,
-    DEFAULT_PV_EFFICIENCY,
-    DEFAULT_PV_EXPORT_PRICE,
-    CONF_AWAY_PRESENCE_ENTITY,
-    CONF_AWAY_TEMPERATURE,
-    CONF_AWAY_DHW_MIN_TEMP,
-    DEFAULT_AWAY_TEMPERATURE,
-    DEFAULT_AWAY_DHW_MIN_TEMP,
-    CONF_SYSID_ENABLED,
-    DEFAULT_SYSID_ENABLED,
-    CONF_DEBUG_COLLECT,
-    DEFAULT_DEBUG_COLLECT,
-    CONF_COMFORT_LEARNING_ENABLED,
-    DEFAULT_COMFORT_LEARNING_ENABLED,
-    CONF_COMPRESSOR_MODULATION,
-    COMPRESSOR_MODULATIONS,
-    COMPRESSOR_MODULATION_AUTO,
-    CONF_TWO_ZONE_MODE,
-    TWO_ZONE_MODES,
-    TWO_ZONE_MODE_AUTO,
-    TWO_ZONE_MODE_ON,
-    TWO_ZONE_MODE_OFF,
-    CONF_DHW_ENABLED,
-    CONF_BUILDING_PRESET_ENABLED,
-    CONF_BUILDING_STRUCTURE,
-    CONF_BUILDING_ERA,
-    CONF_BUILDING_FOUNDATION,
-    CONF_HEATED_AREA,
-    CONF_UPPER_EMITTER,
-    CONF_LOWER_EMITTER,
-    DEFAULT_BUILDING_PRESET_ENABLED,
-    DEFAULT_HEATED_AREA,
+    CONF_INDOOR_HUMIDITY_ENTITY, CONF_THERMAL_BRIDGE_FRSI, DEFAULT_THERMAL_BRIDGE_FRSI,
+    CONF_MOLD_FLOOR_BREACH_MARGIN, DEFAULT_MOLD_FLOOR_BREACH_MARGIN,
+    CONF_PV_ENABLED, CONF_PV_PEAK_KW, CONF_PV_EFFICIENCY, CONF_PV_EXPORT_PRICE,
+    CONF_PV_EXPORT_PRICE_ENTITY, CONF_PV_PRODUCTION_ENTITY, DEFAULT_PV_ENABLED,
+    DEFAULT_PV_PEAK_KW, DEFAULT_PV_EFFICIENCY, DEFAULT_PV_EXPORT_PRICE,
+    CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_TEMPERATURE, CONF_AWAY_DHW_MIN_TEMP,
+    DEFAULT_AWAY_TEMPERATURE, DEFAULT_AWAY_DHW_MIN_TEMP, CONF_SYSID_ENABLED, DEFAULT_SYSID_ENABLED,
+    CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT, CONF_COMFORT_LEARNING_ENABLED, DEFAULT_COMFORT_LEARNING_ENABLED,
+    CONF_COMPRESSOR_MODULATION, COMPRESSOR_MODULATIONS, COMPRESSOR_MODULATION_AUTO,
+    CONF_TWO_ZONE_MODE, TWO_ZONE_MODES, TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON, TWO_ZONE_MODE_OFF,
+    CONF_DHW_ENABLED, CONF_BUILDING_PRESET_ENABLED, CONF_BUILDING_STRUCTURE, CONF_BUILDING_ERA,
+    CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
+    DEFAULT_BUILDING_PRESET_ENABLED, DEFAULT_HEATED_AREA,
+    ROOM_SOURCE_KINDS, ROOM_SOURCE_KIND_NONE, ROOM_SOURCE_SLOTS, ROOM_SOURCE_ZONES, ROOM_SOURCE_ZONE_BOTH,
 )
 from . import heat_curve
 from .inputs import number_reading
@@ -511,6 +442,7 @@ from . import (
 )
 from .wood_fuel import wood_furnace_on
 from . import hybrid_source as hy
+from . import room_source as rs
 from .const import (
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
     CONF_HYBRID_SOURCE_CAPACITY_KW,
@@ -673,6 +605,22 @@ def _money(
     currency (#1657): 5 SEK/kWh left a 20 HUF/kWh fee unenterable."""
     currency = figure_currency(hass, price_feed(current))
     return _number(0, maximum * money_scale(currency), step, f"{currency}{per}")
+
+
+def _room_source_preset_fill(cleaned: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, Any]:
+    """Fill preset parameters when a room-source slot's kind is selected or changed."""
+    for s in ROOM_SOURCE_SLOTS:
+        k_key = f"room_source_{s}_kind"
+        kind = cleaned.get(k_key)
+        preset = rs.preset_defaults(kind if isinstance(kind, str) else None)
+        if not preset or kind == stored.get(k_key, ROOM_SOURCE_KIND_NONE):
+            continue
+        was_active = rs.slot_active(stored, s)
+        for suffix, val in preset.items():
+            key = f"room_source_{s}_{suffix}"
+            if was_active or key not in cleaned:
+                cleaned[key] = val
+    return cleaned
 
 
 def _combi_preset_fill(cleaned: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, Any]:
@@ -1648,6 +1596,51 @@ def _water_space_setpoint(config: Mapping[str, Any]) -> bool:
     )
 
 
+_KIND_SELECT = _select(list(ROOM_SOURCE_KINDS), "room_source_kind")
+_ZONE_SELECT = _select(list(ROOM_SOURCE_ZONES), "room_source_zone")
+
+
+def _rs_when(slot: str, pred: Callable[[str | None], bool], tag: str) -> Callable[[dict[str, Any]], bool]:
+    key = f"room_source_{slot}_kind"
+
+    def _gate(config: Mapping[str, Any]) -> bool:
+        return pred(config.get(key))
+
+    _gate.__name__ = f"_rs_{tag}_{slot}"
+    return _gate
+
+
+def _flag_entity() -> Any:
+    return _entity_of(list(topology.FLAG_DOMAINS))
+
+
+def _room_source_fields() -> tuple[_F, ...]:
+    spec = (
+        ("zone", ROOM_SOURCE_ZONE_BOTH, _ZONE_SELECT, "active"),
+        ("surface_entity", _STORED, _entity_of("sensor", "temperature"), "stored"),
+        ("power_entity", _STORED, _entity_of("sensor", "power"), "instant"),
+        ("flag_entity", _STORED, _flag_entity(), "active"),
+        ("surface_coeff", _SUGGESTED, _number(0.0, 2.0, 0.01, "kW/°C"), "stored"),
+        ("firing_kwh", _SUGGESTED, _number(0.5, 200.0, 0.5, "kWh"), "stored"),
+        ("burn_hours", _SUGGESTED, _number(0.1, 12.0, 0.1, "h"), "stored"),
+        ("decay_hours", _SUGGESTED, _number(0.1, 48.0, 0.5, "h"), "stored"),
+        ("factor", _SUGGESTED, _number(0.1, 10.0, 0.1), "instant"),
+        ("rated_kw", _SUGGESTED, _number(0.0, 50.0, 0.1, "kW"), "active"),
+    )
+    preds = {
+        "active": lambda k: rs.kind_is_stored(k) or rs.kind_is_instant(k),
+        "stored": rs.kind_is_stored,
+        "instant": rs.kind_is_instant,
+    }
+    rows: list[_F] = []
+    for s in ROOM_SOURCE_SLOTS:
+        gates = {tag: _rs_when(s, fn, tag) for tag, fn in preds.items()}
+        rows.append(_F("building", f"room_source_{s}_kind", ROOM_SOURCE_KIND_NONE, _KIND_SELECT, group="room_source"))
+        for suffix, default, widget, gate in spec:
+            rows.append(_F("building", f"room_source_{s}_{suffix}", default, widget, when=gates[gate], group="room_source"))
+    return tuple(rows)
+
+
 #: The heating ceiling and the manual high limit: one water set-point range, °C.
 _WATER_LIMIT_C: Final = _number(FLOW_LIMIT_C_MIN, FLOW_HEAT_C_MAX, 0.5, '°C')
 
@@ -1741,10 +1734,10 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # assignable keys `assign_entity` and docs/configuration.md both name.
     # So the domain list comes from ``topology.FLAG_DOMAINS`` directly, which
     # is the same tuple the card slots' flags are built from.
-    _F("entities_pump", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
+    _F("entities_pump", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED, _flag_entity()),
     _F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED, _entity_of(["sensor", "select", "input_select"])),
-    _F("entities_pump", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
-    _F("entities_pump", CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
+    _F("entities_pump", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED, _flag_entity()),
+    _F("entities_pump", CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, _STORED, _flag_entity()),
     # The water the pump is moving (#1067). Options-only for the same reason
     # the three flags above are: they are readings off the pump, not places
     # on the plant diagram, and ``ASSIGNABLE_KEYS`` is the documented set the
@@ -1852,6 +1845,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_HYBRID_SOURCE_HOLD_TEMP, 0.0, _number(0, 90, 1, '°C'), when=hy.configured, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, _number(2, 30, 0.5, 'K'), when=hy.configured, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_OWNS_DHW, False, bool, when=hy.configured, group="hybrid"),
+    *_room_source_fields(),
     _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(['switch', 'input_boolean']), group="circulation"),
     # -- thermal_model
     _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone),
@@ -3835,14 +3829,10 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         errors: dict[str, str] = {}
         merged = {**current, **submit}
         params = ThermalParameters.from_config(merged)
-        if (
-            submit.get(CONF_MIXING_VALVE_WRITE_TARGET_KIND) == mixing_valve.WRITE_TARGET_FLOW
-            and not params.two_zone_enabled
-        ):
+        if (submit.get(CONF_MIXING_VALVE_WRITE_TARGET_KIND) == mixing_valve.WRITE_TARGET_FLOW
+                and not params.two_zone_enabled):
             errors[CONF_MIXING_VALVE_WRITE_TARGET_KIND] = "flow_target_needs_two_zone"
-        elif submit.get(CONF_FLOW_CURVE_COP_ENABLED) and mixing_valve.is_throttling(
-            merged.get(CONF_MIXING_VALVE_MODE)
-        ):
+        elif submit.get(CONF_FLOW_CURVE_COP_ENABLED) and mixing_valve.is_throttling(merged.get(CONF_MIXING_VALVE_MODE)):
             # #1067: behind a throttling valve the tank temperature is already
             # the priced flow; the model refuses the curve lift there too, so
             # saving it would be a switch that does nothing.
@@ -3852,12 +3842,14 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             errors[CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
         if refused := hy.refusal(merged):
             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
+        errors.update(rs.refusal(merged))
         return errors
 
     @staticmethod
     def _building_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
-        """The wood flag, then the combi type's pre-fill of its two numbers."""
-        return _combi_preset_fill(HeatPumpOptimizerOptionsFlow._building_wood_flag(cleaned, merged), stored)
+        """The wood flag, then the combi and room-source preset pre-fills."""
+        filled = _combi_preset_fill(HeatPumpOptimizerOptionsFlow._building_wood_flag(cleaned, merged), stored)
+        return _room_source_preset_fill(filled, stored)
 
     @staticmethod
     def _building_wood_flag(cleaned: dict[str, Any], merged: dict[str, Any]) -> dict[str, Any]:

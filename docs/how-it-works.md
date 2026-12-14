@@ -998,6 +998,8 @@ the picture and the physics can never disagree.
 All of this is off by default: most users have no such source, and a feature
 that cannot save them anything should not be able to cost them anything.
 
+**Heat sources that warm the room directly** — masonry or soapstone heaters, stoves, fireplaces, air-to-air heat pumps or direct electric panels configured in the two room-source slots — bypass the hydronic loop and never hold hot water back. Stored masses decay exponentially across hours (capped cautiously on the forecast horizon and surviving restarts with decay) while instantaneous sources project only the immediate hour; the heat-loss learners replay the estimated heat into the room air so a daily fire does not look like lower house heat loss, while the savings baseline excludes the room source just like a wood furnace so the published saving reflects the pump electricity the fire or panel displaced.
+
 ---
 
 ## Away and holiday mode
