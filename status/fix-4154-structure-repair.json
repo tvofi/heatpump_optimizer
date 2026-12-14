@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "worker": "cloud-2",
   "worker_conv": "3cd791abab965fafa96aa62778c7fc77",
-  "note": "active on cloud-2 (env_drift + structure verification)",
-  "updated_at": "2026-12-14T15:37:37Z",
-  "worker": "cloud-2"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-d12-tank-ambient-entity-4154-budgets",
+    "refs/heads/handoff-body/r11-d12-tank-ambient-entity-4154-budgets"
+  ],
+  "updated_at": "2026-12-14T15:59:07Z",
+  "note": "paydown + re-record structure budgets <= origin/main at 7a5a923996bc (budget_raises=0)"
 }

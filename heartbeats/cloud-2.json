@@ -1,33 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T15:53:51Z",
+  "updated_at": "2026-12-14T15:59:07Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "fix-outside-solar-forecast-sensor",
       "role": "fixer",
       "started_at": "2026-12-14T10:31:00Z",
-      "last_activity_at": "2026-12-14T15:53:51Z",
-      "step": "typing_ruler --mypy + structure.py --record"
+      "last_activity_at": "2026-12-14T15:59:07Z",
+      "step": "typing_ruler + structure/prepr"
     },
     {
       "id": "fix-owner-scenario-savings",
       "role": "fixer",
       "started_at": "2026-12-14T10:31:00Z",
-      "last_activity_at": "2026-12-14T15:53:51Z",
-      "step": "archscore + ha_contract + scenario harness"
-    },
-    {
-      "id": "fix-4154-structure-repair",
-      "role": "fixer",
-      "started_at": "2026-12-14T13:55:40Z",
-      "last_activity_at": "2026-12-14T15:53:51Z",
-      "step": "prepr.sh + ref_privacy guard"
+      "last_activity_at": "2026-12-14T15:59:07Z",
+      "step": "final checks + prepr"
     }
   ],
-  "load_avg": "4.74",
-  "mem_free_mb": 6339,
-  "note": "polling queue; 3 active subagent(s)"
+  "load_avg": "2.68",
+  "mem_free_mb": 6406,
+  "note": "polling queue; 2 active subagent(s)"
 }
