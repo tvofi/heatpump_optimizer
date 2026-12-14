@@ -1,26 +1,33 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T20:22:15Z",
+  "updated_at": "2026-12-14T20:25:58Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "fix-4296-t3",
       "role": "fixer",
       "started_at": "2026-12-14T18:50:01Z",
-      "last_activity_at": "2026-12-14T20:22:12Z",
+      "last_activity_at": "2026-12-14T20:25:58Z",
       "step": "running verification & handoff checks for PR #4296"
     },
     {
       "id": "fix-4302-codeql",
       "role": "fixer",
-      "started_at": "2026-12-14T20:22:12Z",
-      "last_activity_at": "2026-12-14T20:22:12Z",
-      "step": "claimed; dispatching CodeQL & hook repair fixer for PR #4302"
+      "started_at": "2026-12-14T12:22:19Z",
+      "last_activity_at": "2026-12-14T20:25:58Z",
+      "step": "repairing CodeQL alerts & hook checks on PR #4302"
+    },
+    {
+      "id": "fix-4300-blocked",
+      "role": "fixer",
+      "started_at": "2026-12-14T20:25:58Z",
+      "last_activity_at": "2026-12-14T20:25:58Z",
+      "step": "claimed; dispatching PR #4300 repair fixer"
     }
   ],
-  "load_avg": "1.07",
-  "mem_free_mb": 7062,
-  "note": "polling queue; 2 active subagent(s)"
+  "load_avg": "2.74",
+  "mem_free_mb": 6844,
+  "note": "polling queue; 3 active subagent(s)"
 }
