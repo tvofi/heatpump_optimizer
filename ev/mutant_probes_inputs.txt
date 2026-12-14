@@ -1,8 +1,0 @@
-=== mutant_run.py --probe (features_inputs.py: entry_config:137, config_flow:1656) ===
-mutant_run: per-mutant timeout 171s = max(60, 3 x max(tests/features_inputs.py recorded 39s, this host's baseline 56.9s))
-PROOF custom_components/heatpump_optimizer/entry_config.py:137 STMT_DEL: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
-PROOF custom_components/heatpump_optimizer/config_flow.py:1656 STMT_DEL: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
-ADVISORY custom_components/heatpump_optimizer/config_flow.py:1656 STMT_DEL rule C: the mutant edits no line the diff added, so its kill pins a neighbour
-=== mutant_run.py (7a5a92399 config_flow.py:3295 CALL_DEL killed by config_flow_steps.py) ===
-mutant_run: per-mutant timeout 164s = max(60, 3 x max(tests/config_flow_steps.py recorded 32s, this host's baseline 54.7s))
-config_flow_3295_rc=0
