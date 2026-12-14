@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-14T16:24:38Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "ec5a6c4e80f15ec9257caba47d669f8f",
+  "pushed_refs": [
+    "refs/heads/handoff/r11-antigravity-instruments",
+    "refs/heads/handoff-body/r11-antigravity-instruments"
+  ],
+  "updated_at": "2026-12-14T17:36:07Z",
+  "note": "handoff 343024e5a & body 8a339b400 verified clean; seat self-tests, policy_lint, brief_lint, agreement_py, ci_predict, prepr green"
 }
