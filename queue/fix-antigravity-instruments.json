@@ -1,0 +1,15 @@
+{
+  "id": "fix-antigravity-instruments",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-antigravity-instruments",
+  "pr": null,
+  "head": "240838661218ac7ac4f571b86baad9beb1ffc4a0",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-antigravity-instruments.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-antigravity-instruments",
+    "refs/heads/handoff-body/r11-antigravity-instruments"
+  ],
+  "created_at": "2026-12-14T16:06:41Z"
+}
