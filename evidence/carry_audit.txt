@@ -1,0 +1,11 @@
+NOTE stale tree: ef53418383e2cb5fa276bb39bf89c919a0dc11ab lacks origin/main f1c05f911444d9e4cd5a466d23ede937b2b6baa2; roster read at origin/main
+NOTE body item 9cdf6c3d: R11-OUTSIDE-HYBRID-SOURCE-P3C: R11-OUTSIDE-HYBRID-SOURCE-P3C resolved on origin/handoff/audit-r11-roster
+NOTE body item e0286625: R11-OUTSIDE-HYBRID-SOURCE-P3C: R11-OUTSIDE-HYBRID-SOURCE-P3C resolved on origin/handoff/audit-r11-roster
+NOTE body item 528634e4: R11-OUTSIDE-HYBRID-SOURCE-P3C: R11-OUTSIDE-HYBRID-SOURCE-P3C resolved on origin/handoff/audit-r11-roster
+NOTE body item 7d496432: R11-OUTSIDE-HYBRID-SOURCE-P3C: R11-OUTSIDE-HYBRID-SOURCE-P3C resolved on origin/handoff/audit-r11-roster
+NOTE body item ff1e14b5: dismissed:the seat-wide fire text followed, the two stated here
+NOTE body item 98587004: dismissed:the gate's rule followed, the departure stated here
+NOTE body item 700e5222: dismissed:no sound split exists
+NOTE review 7671362824 item 3cae67a3: R11-OUTSIDE-HYBRID-SOURCE-P3C: R11-OUTSIDE-HYBRID-SOURCE-P3C resolved on origin/handoff/audit-r11-roster
+NOTE review 7671362824 item 7ecc8c7b: dismissed:evidence, not a finding
+CARRY-AUDIT: 9 finding item(s): 9 routed, 0 unrouted, 0 bad destination(s)
