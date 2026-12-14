@@ -1,0 +1,38 @@
+PR: #4286 (fix/r11-hardening-seams)
+Head: b5659c9617636d30d313bd2d27d2d91a0c3892ea
+Merge-base: 94b29e25578a916950e934e108498efac0b157bb
+
+1. Clean merge check:
+   git merge-tree --write-tree origin/main b5659c9617636d30d313bd2d27d2d91a0c3892ea -> rc=0 (LEDGER-MERGE: resolved tests/closures.json, tree 2233958c47282af978c30e4351e55af5bb6cb0f0)
+   merge_train.py classify --pr 4286 --stage review -> GREEN
+   merge_train.py classify --pr 4286 --stage verdict -> GREEN
+
+2. Targeted test runs at b5659c9617636d30d313bd2d27d2d91a0c3892ea:
+   - python3 tests/open_meteo.py -> rc=0 (all HTTP/parsing/coordinate checks passed)
+   - PYTHONPATH=tests/hastub python3 tests/debug_collect.py -> rc=0 (ALL 196 DEBUG COLLECT CHECKS PASSED)
+   - PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py -> rc=0 (ALL 891 checks PASSED)
+   - bash tools/audit/seat/seat_venv.sh --self-test -> rc=0 (seat_venv self-test: 32 checks, 0 failed)
+   - bash tools/audit/seat/cloud-setup.sh --self-test -> rc=0 (cloud_setup self-test: 30 checks, 0 failed)
+   - targeted replay subchecks: tibber_price_checks (11/11), away_toggle_checks (1/1), recorder_checks (32/32) -> all passed
+   - adversarial export._mysql_url + _mysql port checks (delimiters /, #, ?, :, percent-encoding, empty/absent userinfo, IPv6, bad/out-of-range ports) -> all passed
+   - targeted dst_checks loader invariant, entities _hh_pickers census, settings_index redaction + over-redaction control -> all passed
+   - python3 tests/structure.py -> STRUCTURE RATCHET PASSED
+   - python3 tools/audit/archscore/score.py --diff 94b29e25578a916950e934e108498efac0b157bb HEAD -> Architecture score: dS +0.0000 NULL
+   - PYTHONPATH=tests/hastub python3 tests/env_drift.py --all 94b29e25578a916950e934e108498efac0b157bb -> NO UNCLAIMED DRIFT (56 scenarios), NO STALE FIXTURE (56)
+   - node tests/card_drift.mjs 94b29e25578a916950e934e108498efac0b157bb -> card_drift: identical in all 50 states
+   - python3 tests/mutation_table.py --pin-killed --base 94b29e25578a916950e934e108498efac0b157bb -> PIN KILLED: nothing to pin (0 new unpinned sites; debugger.py:_unread RETURN_DEL 68bfde50 pinned and re-verified in CI tests/mutation)
+   - python3 tests/closure.py select --diff 94b29e25578a916950e934e108498efac0b157bb -> MODE: SCOPED -- 37 script(s) run, 4 scoped out
+   - python3 tests/closure.py no-copies -> passed
+   - bash tools/pr/prepr.sh --version-edit origin/main b5659c9617636d30d313bd2d27d2d91a0c3892ea -> no version edit
+   - python3 -I tools/audit/seat/ref_privacy.py --check -> 0 refused
+
+3. Five targeted hand-mutants (restored cleanly; git diff --quiet):
+   - M1_replay_doc_choose_price_entity_lists_candidates -> KILLED (rc=1, replay.tibber_price_checks)
+   - M2_debugger_history_error_repr -> KILLED (rc=1, tests/debug_collect.py)
+   - M3_diagnostics_no_away_entity_keys -> KILLED (rc=1, tests/debug_collect.py)
+   - M4_open_meteo_point_6_decimals -> KILLED (rc=1, tests/open_meteo.py)
+   - M5_export_mysql_urlsplit_direct -> KILLED (rc=1, replay.recorder_checks)
+
+4. CI checks on b5659c9617636d30d313bd2d27d2d91a0c3892ea:
+   - 33 green, 15 skipped, 0 failing (including gate, pr-contract, arch-score, budget-raise-gate, tests/fast 1..4/4, tests/closures, tests/mutation, tests/replay, tests/typing, tests/coverage, governance/env-matrix, governance/instrument-self-tests, hassfest, CodeQL).
+   - Earlier attempts on b5659c9617636d30d313bd2d27d2d91a0c3892ea: CI code 49208633798 attempt 1 failed tests/replay on synthetic-dhw-only.json cycle_cost CPU ratio jitter (2.545 > 2.38), passed on attempt 2; CI edit 49208633236 attempts 1 & 2 failed gate solely because concurrent CI code 49208633798 was still running, passed on attempt 3.
