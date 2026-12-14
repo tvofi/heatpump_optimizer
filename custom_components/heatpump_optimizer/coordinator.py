@@ -7144,12 +7144,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         datable = [(ts, values) for ts, values in parsed if ts is not None]
         timed = sorted(datable, key=lambda item: item[0])
-        outdoor: list[float] = []
-        wind: list[float] = []
-        precipitation: list[float] = []
-        solar: list[float] = []
-        humidity: list[float] = []
-
+        rows: list[tuple[float, float, float, float, float]] = []
         if timed:
             starts = [ts for ts, _ in timed]
             for step_start in step_starts:
@@ -7157,22 +7152,23 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # entry the first is the best information there is, and past
                 # the last the caller pads flat anyway.
                 idx = max(0, bisect_right(starts, step_start) - 1)
-                temp, gust, rain, irradiance, rh = timed[idx][1]
-                outdoor.append(temp)
-                wind.append(gust)
-                precipitation.append(rain)
-                solar.append(irradiance)
-                humidity.append(rh)
+                rows.append(timed[idx][1])
         else:
             # No timestamps at all: the old positional assumption, hourly
             # entries starting now.
-            for _, (temp, gust, rain, irradiance, rh) in parsed:
-                for _ in range(4):
-                    outdoor.append(temp)
-                    wind.append(gust)
-                    precipitation.append(rain)
-                    solar.append(irradiance)
-                    humidity.append(rh)
+            for _, row in parsed:
+                rows.extend((row,) * 4)
+        outdoor: list[float] = []
+        wind: list[float] = []
+        precipitation: list[float] = []
+        solar: list[float] = []
+        humidity: list[float] = []
+        for temp, gust, rain, irradiance, rh in rows:
+            outdoor.append(temp)
+            wind.append(gust)
+            precipitation.append(rain)
+            solar.append(irradiance)
+            humidity.append(rh)
 
         health = getattr(self, "_input_health", None)
         outdoor = hold_current_hour(

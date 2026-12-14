@@ -5698,8 +5698,6 @@ class HeatPumpOptimizer:
         initial_state, prices, dt, n_steps = (
             h.initial_state, h.prices, h.dt, h.n_steps
         )
-        outdoor_temps, wind_speeds = h.outdoor_temps, h.wind_speeds
-        precipitation, solar_radiation = h.precipitation, h.solar_radiation
         weather = WeatherSeries.from_horizon(h)
         comfort_targets = h.comfort_targets
         solar_gains_per_step = h.solar_gains
