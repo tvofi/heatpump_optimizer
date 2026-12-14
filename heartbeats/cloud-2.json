@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T18:36:06Z",
+  "updated_at": "2026-12-14T18:43:05Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
@@ -9,11 +9,11 @@
       "id": "rev-4293-eca5da7a",
       "role": "reviewer",
       "started_at": "2026-12-14T18:22:01Z",
-      "last_activity_at": "2026-12-14T18:36:06Z",
+      "last_activity_at": "2026-12-14T18:43:05Z",
       "step": "running adversarial fix-review checks for PR #4293"
     }
   ],
-  "load_avg": "1.90",
-  "mem_free_mb": 6843,
+  "load_avg": "2.82",
+  "mem_free_mb": 7055,
   "note": "polling queue; 1 active subagent(s)"
 }
