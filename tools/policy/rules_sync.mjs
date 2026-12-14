@@ -34,18 +34,25 @@ function render({ description, paths, body }) {
   return head.join('\n') + body
 }
 
+function readdirNames(dirAbs, opts) {
+  try {
+    return fs.readdirSync(dirAbs, opts)
+  } catch (e) {
+    if (e.code === 'ENOENT') return []
+    throw e
+  }
+}
+
 function sources(root = ROOT) {
   const srcDir = path.join(root, 'dev', 'governance', 'rules')
-  if (!fs.existsSync(srcDir)) return []
-  return fs
-    .readdirSync(srcDir)
+  return readdirNames(srcDir)
     .filter((f) => f.endsWith('.md'))
     .sort()
     .map((f) => ({ stem: f.replace(/\.md$/, ''), rel: `dev/governance/rules/${f}` }))
 }
 
 function escCell(text) {
-  return String(text ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').trim()
+  return String(text ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').trim()
 }
 
 function renderPolicyRulesSkill(parsedRules) {
@@ -115,9 +122,8 @@ function renderAgentsHooks(settingsRaw) {
 }
 
 function walkRelFiles(dirAbs, prefix = '') {
-  if (!fs.existsSync(dirAbs)) return []
   const out = []
-  for (const ent of fs.readdirSync(dirAbs, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const ent of readdirNames(dirAbs, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     const rel = prefix ? `${prefix}/${ent.name}` : ent.name
     const abs = path.join(dirAbs, ent.name)
     if (ent.isDirectory()) out.push(...walkRelFiles(abs, rel))
@@ -231,19 +237,15 @@ function syncRoot(root, { check = false, log = console.log } = {}) {
   // or a source deleted without its output.
   const claudeOut = path.join(root, '.claude', 'rules')
   const cursorOut = path.join(root, '.cursor', 'rules')
-  if (fs.existsSync(claudeOut)) {
-    for (const f of fs.readdirSync(claudeOut).filter((x) => x.endsWith('.md')).sort()) {
-      if (expectedMd.has(f)) continue
-      log(`ORPHAN .claude/rules/${f}: no dev/governance/rules/ source generates it`)
-      drift++
-    }
+  for (const f of readdirNames(claudeOut).filter((x) => x.endsWith('.md')).sort()) {
+    if (expectedMd.has(f)) continue
+    log(`ORPHAN .claude/rules/${f}: no dev/governance/rules/ source generates it`)
+    drift++
   }
-  if (fs.existsSync(cursorOut)) {
-    for (const f of fs.readdirSync(cursorOut).filter((x) => x.endsWith('.mdc')).sort()) {
-      if (expectedMdc.has(f)) continue
-      log(`ORPHAN .cursor/rules/${f}: no dev/governance/rules/ source generates it`)
-      drift++
-    }
+  for (const f of readdirNames(cursorOut).filter((x) => x.endsWith('.mdc')).sort()) {
+    if (expectedMdc.has(f)) continue
+    log(`ORPHAN .cursor/rules/${f}: no dev/governance/rules/ source generates it`)
+    drift++
   }
   for (const rel of walkRelFiles(path.join(root, '.agents', 'skills'))) {
     if (expectedAgySkills.has(rel)) continue
@@ -304,14 +306,24 @@ function selfTest() {
     const chk0 = syncRoot(tmp, { check: true, log: () => {} })
     ok(chk0.drift === 0, 'null control: --check immediately after sync reports 0 drift')
 
+    const readIfPresent = (p) => {
+      try {
+        return fs.readFileSync(p, 'utf8')
+      } catch (e) {
+        if (e.code === 'ENOENT') return null
+        throw e
+      }
+    }
     const stewardPath = path.join(tmp, '.agents/skills/steward/SKILL.md')
     const policyRulesPath = path.join(tmp, '.agents/skills/policy-rules/SKILL.md')
     const hooksPath = path.join(tmp, '.agents/hooks.json')
-    ok(fs.existsSync(stewardPath), 'generates .agents/skills/steward/SKILL.md')
-    ok(fs.existsSync(policyRulesPath), 'generates .agents/skills/policy-rules/SKILL.md')
-    ok(fs.existsSync(hooksPath), 'generates .agents/hooks.json')
-    if (fs.existsSync(policyRulesPath)) {
-      const pr = fs.readFileSync(policyRulesPath, 'utf8')
+    const stewardText = readIfPresent(stewardPath)
+    const pr = readIfPresent(policyRulesPath)
+    const hooksText = readIfPresent(hooksPath)
+    ok(stewardText !== null, 'generates .agents/skills/steward/SKILL.md')
+    ok(pr !== null, 'generates .agents/skills/policy-rules/SKILL.md')
+    ok(hooksText !== null, 'generates .agents/hooks.json')
+    if (pr !== null) {
       ok(
         pr.includes('name: policy-rules') &&
           pr.includes('../../../dev/governance/rules/sample-rule.md') &&
@@ -320,8 +332,8 @@ function selfTest() {
         'policy-rules index links canonical source without duplicating prose',
       )
     }
-    if (fs.existsSync(hooksPath)) {
-      const hj = JSON.parse(fs.readFileSync(hooksPath, 'utf8'))
+    if (hooksText !== null) {
+      const hj = JSON.parse(hooksText)
       const hk = hj.hooks || {}
       ok(
         Array.isArray(hk.SessionStart) &&
@@ -333,20 +345,45 @@ function selfTest() {
         'hooks.json has Antigravity matchers and omits PreInvocation',
       )
     }
+    ok(
+      escCell('a\\b|c\nd') === 'a\\\\b\\|c d' && escCell('x\\|y') === 'x\\\\\\|y',
+      'escCell escapes backslashes before pipes and folds newlines',
+    )
+    const escSkill = renderPolicyRulesSkill([
+      { stem: 'esc', description: 'desc \\| pipe', paths: ['a\\b|c/**'] },
+    ])
+    ok(
+      escSkill.includes('| desc \\\\\\| pipe | `a\\\\b\\|c/**` |'),
+      'policy-rules skill escapes backslash+pipe in table cells',
+    )
+    // Mutate and restore via a single open file descriptor (never existsSync + writeFileSync)
+    // to avoid TOCTOU race (CodeQL js/file-system-race).
     for (const [label, target] of [
       ['steward skill', stewardPath],
       ['policy-rules skill', policyRulesPath],
       ['hooks.json', hooksPath],
     ]) {
-      if (!fs.existsSync(target)) {
-        ok(false, `drift detected when ${label} is modified`)
-        continue
+      let fd
+      try {
+        fd = fs.openSync(target, 'r+')
+      } catch (e) {
+        if (e.code === 'ENOENT') {
+          ok(false, `drift detected when ${label} is modified`)
+          continue
+        }
+        throw e
       }
-      const orig = fs.readFileSync(target, 'utf8')
-      fs.writeFileSync(target, orig + '\n# drifted\n')
-      const d = syncRoot(tmp, { check: true, log: () => {} })
-      ok(d.drift === 1, `drift detected when ${label} is modified`)
-      fs.writeFileSync(target, orig)
+      try {
+        const orig = fs.readFileSync(fd, 'utf8')
+        fs.ftruncateSync(fd, 0)
+        fs.writeSync(fd, orig + '\n# drifted\n', 0, 'utf8')
+        const d = syncRoot(tmp, { check: true, log: () => {} })
+        ok(d.drift === 1, `drift detected when ${label} is modified`)
+        fs.ftruncateSync(fd, 0)
+        fs.writeSync(fd, orig, 0, 'utf8')
+      } finally {
+        fs.closeSync(fd)
+      }
     }
     fs.mkdirSync(path.join(tmp, '.agents/skills/rogue'), { recursive: true })
     fs.writeFileSync(path.join(tmp, '.agents/skills/rogue/SKILL.md'), 'orphan')
