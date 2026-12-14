@@ -1,9 +1,9 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T16:24:35Z",
+  "updated_at": "2026-12-14T16:24:38Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "fix-owner-scenario-savings",
@@ -11,9 +11,16 @@
       "started_at": "2026-12-14T10:31:00Z",
       "last_activity_at": "2026-12-14T16:24:35Z",
       "step": "env_drift.py + final prepr"
+    },
+    {
+      "id": "fix-antigravity-instruments",
+      "role": "fixer",
+      "started_at": "2026-12-14T16:24:35Z",
+      "last_activity_at": "2026-12-14T16:24:35Z",
+      "step": "starting fixer worktree"
     }
   ],
-  "load_avg": "1.20",
-  "mem_free_mb": 7174,
-  "note": "polling queue; 1 active subagent(s)"
+  "load_avg": "1.18",
+  "mem_free_mb": 7149,
+  "note": "polling queue; 2 active subagent(s)"
 }
