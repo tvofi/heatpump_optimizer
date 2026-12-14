@@ -28592,19 +28592,21 @@ R.check(
 #
 # The download adds the last diagnosis, the input states, a plan summary and
 # the published learning view. The away presence and holiday calendar ids
-# name people and a family calendar, so they leave the instance redacted
-# wherever they sit: in the entry, or echoed in an input problem. The
-# controls: an ordinary sensor id survives in the same lists, and the plan
-# summary carries no per-step series.
+# name people, a person's phone and a family calendar, so they leave the
+# instance redacted wherever they sit: in the entry, or echoed in an input
+# problem. The controls: an ordinary sensor id survives in the same lists, and
+# the plan summary carries no per-step series.
 _UX7_PERSON = "person.anna_lindqvist"
 _UX7_RETURN = "person.erik_lindqvist"
 _UX7_CAL = "calendar.familjen_lindqvist"
+_UX7_TRACKER = "device_tracker.annas_telefon"
 _ux7_data = {
     **_DIAG_DATA,
     const.CONF_AWAY_PRESENCE_ENTITY: _UX7_PERSON,
     const.CONF_HOLIDAY_CALENDAR_ENTITY: _UX7_CAL,
 }
-_ux7_options = {**_DIAG_OPTIONS, const.CONF_AWAY_RETURN_ENTITY: _UX7_RETURN}
+_ux7_options = {**_DIAG_OPTIONS, const.CONF_AWAY_RETURN_ENTITY: _UX7_RETURN,
+                const.CONF_AWAY_PRESENCE_ENTITY: _UX7_TRACKER}
 _ux7_entry = FakeEntry(data=dict(_ux7_data), options=dict(_ux7_options))
 _ux7_entry.runtime_data = integration.HeatPumpOptimizerCoordinator(
     FakeHass(), FakeEntry(data=dict(_ux7_data), options=dict(_ux7_options))
@@ -28620,6 +28622,7 @@ _ux7_entry.runtime_data.data = {
     "problem_inputs": ["sensor.indoor", _UX7_PERSON],
     "problem_messages": [
         *DATA["problem_messages"], f"{_UX7_PERSON}: unavailable",
+        f"{_UX7_TRACKER}: unavailable",
     ],
     "space_plan": {
         "forecast": [dict(_UX7_STEP) for _ in range(4)],
@@ -28658,14 +28661,42 @@ R.check(
     and _diag_at(_ux7_diag, "plan", "mode") == "auto",
     f"plan={_diag_at(_ux7_diag, 'plan')!r}",
 )
-_ux7_leaks = [i for i in (_UX7_PERSON, _UX7_RETURN, _UX7_CAL) if i in _ux7_blob]
+_ux7_leaks = [i for i in (_UX7_PERSON, _UX7_RETURN, _UX7_CAL, _UX7_TRACKER) if i in _ux7_blob]
 R.check(
-    "UX-7: no person or calendar id leaves the instance, from the entry or an input problem",
+    "UX-7: no person, device tracker or calendar id leaves the instance, from the entry "
+    "or an input problem",
     not _ux7_leaks
     and _diag_at(_ux7_diag, "config", const.CONF_AWAY_PRESENCE_ENTITY) == _HA_REDACTED
     and _diag_at(_ux7_diag, "config", const.CONF_HOLIDAY_CALENDAR_ENTITY)
     == _HA_REDACTED,
     f"leaked: {_ux7_leaks!r}",
+)
+# The rule is keyed on the domain, so a picker that admits a domain it does
+# not cover publishes that id. The domains are the ones whose entity follows one person
+# (``away.interpret_presence`` reads person and device_tracker alike) or is a
+# calendar. A binary_sensor the same picker admits, read by a presence device
+# class or as a generic away toggle, can follow one person too. The domain
+# rule would drop every binary_sensor id and trace column, so the away options
+# are redacted by key instead (``diagnostics.AWAY_ENTITY_KEYS``). The census refuses when it no longer finds a picker for each
+# domain, so a reader that stopped seeing the selectors cannot pass it empty.
+_HH_DOMAINS = ("person", "device_tracker", "calendar")
+_hh_pickers = [
+    (row.key, domain)
+    for row in config_flow._OPTION_FIELDS
+    if isinstance(row.widget, config_flow.selector.EntitySelector)
+    for entity_filter in row.widget.config.get("filter") or []
+    for domain in entity_filter.get("domain") or []
+    if domain in _HH_DOMAINS
+]
+_hh_uncovered = [(key, domain) for key, domain in _hh_pickers
+                 if not const.PRIVATE_ENTITY_ID.fullmatch(f"{domain}.someone")]
+_hh_unkeyed = sorted({key for key, _ in _hh_pickers} - _diag_mod.AWAY_ENTITY_KEYS)
+R.check(
+    "every option picker admitting a person, device tracker or calendar is covered by "
+    "PRIVATE_ENTITY_ID, and its key is redacted whatever entity it holds",
+    {domain for _, domain in _hh_pickers} == set(_HH_DOMAINS) and not _hh_uncovered
+    and not _hh_unkeyed,
+    f"pickers {_hh_pickers}; uncovered {_hh_uncovered}; unkeyed {_hh_unkeyed}",
 )
 R.check(
     "UX-7: the over-redaction control -- an ordinary sensor id survives beside them",

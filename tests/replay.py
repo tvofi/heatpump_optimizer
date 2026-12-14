@@ -1484,7 +1484,7 @@ def sanitiser_checks(paths: list[Path]) -> list[tuple[str, bool, str]]:
     res.append(("control:sanitise_clears",
                 not export.violations(export.sanitise(raw, conf, dropped), conf),
                 f"dropped {len(dropped)} value(s)"))
-    return res + leak_probes() + tibber_price_checks() + recorder_checks() + mask_checks() + leak_copy_checks() + cut_day_checks()
+    return res + leak_probes() + tibber_price_checks() + away_toggle_checks() + recorder_checks() + mask_checks() + leak_copy_checks() + cut_day_checks()
 
 
 #: The review of #1508's leak probe (the first eleven): shapes of private data a recorder
@@ -1699,7 +1699,58 @@ def tibber_price_checks() -> list[tuple[str, bool, str]]:
                                                "price_entity": "sensor.nordpool_kwh_se3_sek"}),
             lambda o: o.startswith("None rows=")),
     }
-    return [(f"tibber_price:{name}", ok(out), out) for name, (out, ok) in cases.items()]
+    res = [(f"tibber_price:{name}", ok(out), out) for name, (out, ok) in cases.items()]
+    # The refusal itself names no candidate, two homes undecided or one home
+    # unrecorded: the debug bundle carries its text (``debug.manifest.replay``),
+    # and a Tibber price sensor's id is derived from the home's address. Only
+    # the export's exit lists them (``two_homes_refused`` above, the control).
+    import export
+
+    reg = [{"entity_id": r[0], "platform": "tibber", "unique_id": r[1],
+            "translation_key": r[2]} for r in both]
+    said = []
+    for rows, recorded in ((reg, lambda eid: True), (reg[:1], lambda eid: False)):
+        try:
+            said.append(f"chose {export._doc.choose_price_entity({}, rows, recorded)}")
+        except export._doc.Refused as err:
+            said.append(str(err))
+    res.append(("tibber_price:refusal_names_no_candidate",
+                all(t.startswith("the Tibber price source") and a not in t and b not in t
+                    for t in said), " | ".join(said)))
+    return res
+
+
+def away_toggle_checks() -> list[tuple[str, bool, str]]:
+    """A binary_sensor chosen as the away toggle leaves the export only by its role
+    (``mask_ids``): its id, which can follow one person, appears nowhere in the
+    document, while its readings are carried under ``binary_sensor.away_presence``."""
+    import export
+    import synthesize
+
+    toggle = "binary_sensor.annas_phone_home"
+    series, data = synthesize._series, synthesize.ENTRY_DATA
+    synthesize.ENTRY_DATA = {**data, "away_presence_entity": toggle}
+
+    def patched(series=series):
+        out = series()
+        out[toggle] = [(synthesize.DAY + timedelta(hours=h), "on" if h % 2 else "off", {})
+                       for h in range(-1, 24)]
+        return out
+
+    synthesize._series = patched
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            db = synthesize.write_install(Path(tmp))
+            with contextlib.redirect_stderr(io.StringIO()):
+                payload = export.build_export(
+                    Path(tmp), db, 1, (synthesize.DAY + timedelta(days=1)).date().isoformat(),
+                    None, [], None)
+        text = json.dumps(payload)
+        return [("away_toggle:export_carries_role_not_id",
+                 "annas_phone" not in text and "binary_sensor.away_presence" in text,
+                 f"id present={'annas_phone' in text}")]
+    finally:
+        synthesize._series, synthesize.ENTRY_DATA = series, data
 
 
 # --- the recorder a ``recorder: db_url`` names, and the masked document --------
@@ -1949,6 +2000,20 @@ def recorder_checks() -> list[tuple[str, bool, str]]:
                     "neither SQLite nor" in bad
                     and not any(c in bad for c in (_CANARY_KEY, _CANARY_USER, "core-mariadb", "ftp:"))
                     and bad == plain, bad[-200:]))
+        # A password holding a URL delimiter, raw as SQLAlchemy's grammar admits
+        # (password: anything up to the first `@`), reaches the driver whole and
+        # is printed nowhere: urlsplit would end the host at it and print the rest
+        # as a port. A delimiter-free password is the control.
+        for name, key in (("slash", "Kq7/zrT2vB"), ("hash", "Kq7#zrT2vB"),
+                          ("query", "Kq7?zrT2vB"), ("plain", "Kq7zrT2vBx")):
+            try:
+                delim, said = _export_mariadb(fake, tmp, db_url=_DB_URL.replace(_CANARY_KEY, key))
+            except ValueError as err:
+                delim, said = None, f"uncaught {err}"
+            res.append((f"recorder:db_url_password_with_delimiter_read:{name}",
+                        delim is not None and fake.kwargs.get("password") == key
+                        and fake.kwargs.get("host") == "core-mariadb"
+                        and "zrT2" not in said, "password fragment printed or not passed whole"))
         flag, _ = _export_mariadb(fake, tmp, db_url=_DB_URL.replace("homeassistant", "hadb"))
         res.append(("recorder:db_url_flag_read", flag is not None
                     and fake.kwargs.get("database") == "hadb", str(fake.kwargs.get("database"))))
