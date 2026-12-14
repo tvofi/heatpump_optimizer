@@ -2180,7 +2180,7 @@ def _self_priced_rounds(
     for _ in range(_SELF_PRICED_ROUNDS):
         headroom = duty_legs.space_headroom(p_max, dhw, opt._space_avail, _duty_floor(opt))
         built, requirement = _dhw_build(
-            planner, h, p_max, space_demand=np.where((dhw > 1e-6) & (space >= headroom - 1e-3), p_max, space),
+            planner, h, p_max, space_demand=np.where((dhw >= 1e-6) & (space >= headroom - 1e-3), p_max, space),
             wood_temps=planner._dhw_coil_wood_forecast(h, walked[2], walked[1]), placement_ban=ban)
         if np.array_equal(built.schedule, dhw):
             dhw = built.schedule
