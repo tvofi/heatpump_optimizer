@@ -1170,7 +1170,44 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
   arms=()
   [ "$no_ancestry" = 1 ] && arms+=(--no-ancestry)
   [ "$no_content" = 1 ] && arms+=(--no-content)
-  landed_nl=$LF"$(git for-each-ref --format='%(objectname)' "$ns/handoff/" \
+  # TICK-SPEED (local overlay, P-R11-TICK-SPEED): ask only for the tips whose answer the loop
+  # below reads -- a ref with a body, not excluded, and not discharged by name. A no-body or
+  # named ref `continue`s before `why` is read, and an unlanded tip costs ~7 s of content checks
+  # (174 no-body tips: ~22 min a pass, 2026-12-06). Same tests as the loop, same order.
+  # Every lookup below is an awk join: bash 3.2's ${var#*pat} over a 500-line string per ref
+  # cost ~4 min of CPU a pass. rows0 is `<ref> <tip> <has-body 0|1>`, one line per handoff ref.
+  rows0=$(git for-each-ref --format='%(refname) %(objectname)' "$ns/handoff/" \
+    | B="$bodies_nl" NS="$ns" awk 'BEGIN { n = split(ENVIRON["B"], a, "\n"); for (i = 1; i <= n; i++) if (a[i] != "") hb[substr(a[i], length(ENVIRON["NS"] "/handoff-body/") + 1)] = 1 }
+      NF == 2 { t = substr($1, length(ENVIRON["NS"] "/handoff/") + 1); print $1, $2, ((t in hb) ? 1 : 0) }')
+  ask=$(printf '%s\n' "$rows0" | while read -r ref tip hasb; do
+    [ -n "$ref" ] || continue
+    t=${ref#"$ns/handoff/"}
+    case $excl in (*"$LF$t$LF"*) continue ;; esac
+    if [ "$no_body" != 1 ]; then
+      [ "$hasb" = 1 ] || continue
+    fi
+    hit=0
+    for dn in "$t" "$t-pr"; do
+      case $fix_nl in
+        (*"$LF$ns/fix/$dn$LF"*) git merge-base --is-ancestor "$tip" "$ns/fix/$dn" && { hit=1; break; } ;;
+      esac
+    done
+    [ "$hit" = 1 ] || echo "$tip"
+  done | sort -u)
+  # TICK-SPEED, second half: a tip already reachable from main or from one live fix/* head is
+  # `ancestor` by ledger.landed's own first test (rev-list tip --not main heads counts 0), so one
+  # `for-each-ref --merged` (OR over its --merged args) answers those without a per-tip process.
+  # Skipped under --no-ancestry, where landed never asks the ancestry question.
+  pre=""
+  if [ "$no_ancestry" != 1 ] && [ -n "$ask" ]; then
+    mrg_args=("--merged=$ns/main")
+    for h in $(git for-each-ref --format='%(refname)' "$ns/fix/"); do mrg_args+=("--merged=$h"); done
+    pre=$(git for-each-ref --format='%(objectname)' "${mrg_args[@]}" "$ns/handoff/" | sort -u) \
+      || die "orphans: the --merged pre-pass could not read the handoff tips"
+    ask=$(printf '%s\n' "$ask" | grep -vxF -f <(printf '%s\n' "$pre" | grep .) || true)
+  fi
+  landed_nl=$LF"$(printf '%s\n' "$pre" | grep . | sed 's/$/ ancestor/'
+    printf '%s\n' "$ask" | grep . \
     | python3 -I "$ROOT/tools/audit/seat/ledger.py" landed ${arms[@]+"${arms[@]}"} "$main" $fix_heads)"$LF \
     || die "orphans: ledger.py landed could not classify the handoff tips"
   # MERGED, the level's last arm (R10-LEDGER-RESIDUE, #2721): a pull request of the topic merged at or
@@ -1186,14 +1223,15 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
   case $merged_nl in *" "[0-9]*) ;; *) echo "orphans: merged pull requests unread; a merged handoff reads ORPHAN here" >&2 ;; esac
   now=$(date +%s)
   # A while-read over a heredoc, not a pipe: the counters survive the loop.
-  while read -r ref tip; do
+  while read -r ref tip hasb why mt; do
     [ -n "$ref" ] || continue
+    [ "$why" = "~" ] && why=""  # TICK-SPEED: no landed answer (the old lookup's empty string)
     t=${ref#"$ns/handoff/"}
     case $excl in *"$LF$t$LF"*) continue ;; esac
     # OWED: the protocol's own statement that this ref owed a pull request,
     # `open_pr.sh`'s precondition.
     if [ "$no_body" != 1 ]; then
-      case $bodies_nl in *"$LF$ns/handoff-body/$t$LF"*) ;; *) nb=$((nb + 1)); continue ;; esac
+      [ "$hasb" = 1 ] || { nb=$((nb + 1)); continue; }
     fi
     # DISCHARGED, name half: the exact branch names (`fix/<t>` or `fix/<t>-pr`),
     # at a head that carries the tip. A name alone is no discharge: a pull
@@ -1210,7 +1248,6 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
     # DISCHARGED, ancestry half: the tip is inside `main` or the live `fix/*`
     # heads already, or outside them only by clean merges. Both halves are
     # required; each alone over-reports.
-    why=${landed_nl#*"$LF$tip "}; why=${why%%"$LF"*}
     case $why in ancestor|merges-only) anc=$((anc + 1)); continue ;; esac
     # AGED: a ref pushed moments ago is a lane's own in-flight handoff, not an
     # orphan. A stamp ahead of the clock reads as young, never as aged.
@@ -1219,9 +1256,7 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
       printf 'ORPHAN %s %s unknown-age uncovered=? repair=review\n' "$t" "$tip"
       reported=$((reported + 1)); continue
     fi
-    mt=${merged_nl#*"$LF$t "}
-    if [ "$mt" != "$merged_nl" ]; then
-      mt=${mt%%"$LF"*}
+    if [ "$mt" != "~" ]; then  # TICK-SPEED: the merged epoch joined in by awk, `~` when none
       if [ "$mt" -ge "$ct" ]; then mrg=$((mrg + 1)); continue; fi
     fi
     age_s=$((now - ct)); [ "$age_s" -lt 0 ] && age_s=0
@@ -1255,7 +1290,11 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
       "$(git rev-list --count "$tip" --not "$main" $fix_heads)" "$word"
     reported=$((reported + 1))
   done <<EOF
-$(git for-each-ref --format='%(refname) %(objectname)' "$ns/handoff/")
+$(printf '%s\n' "$rows0" | L="$landed_nl" M="$merged_nl" NS="$ns" awk '
+    BEGIN { n = split(ENVIRON["L"], a, "\n"); for (i = 1; i <= n; i++) { split(a[i], f, " "); if (f[1] != "" && !(f[1] in w)) w[f[1]] = f[2] }
+            n = split(ENVIRON["M"], b, "\n"); for (i = 1; i <= n; i++) { split(b[i], g, " "); if (g[1] != "" && !(g[1] in m)) m[g[1]] = g[2] } }
+    NF == 3 { t = substr($1, length(ENVIRON["NS"] "/handoff/") + 1)
+              print $1, $2, $3, (($2 in w) && w[$2] != "" ? w[$2] : "~"), ((t in m) ? m[t] : "~") }')
 EOF
   printf 'orphans: %s stranded, %s superseded; skipped no-body=%s named=%s ancestor=%s young=%s merged-pr=%s; %s main %s\n' \
     "$reported" "$superseded" "$nb" "$named" "$anc" "$young" "$mrg" "$REMOTE" "${main:0:7}"
