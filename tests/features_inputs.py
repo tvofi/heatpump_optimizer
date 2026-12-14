@@ -483,7 +483,7 @@ R.check(
 _nh_curve = {}
 for _nh_k, _nh_ind, _nh_rl in (("absent", None, _NH_ROOMS_COLD), ("indoor 21", 21.0, _NH_ROOMS_COLD),
                                ("absent, a room unread", None, {**_NH_ROOMS_COLD, "climate.c": None})):
-    _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True)
+    _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
     _nh_curve[_nh_k] = _nh_c._curve_day_worst
 R.check(
     "R11-D12-no-indoor-house: the curve learner records the day's margin from the whole room "
@@ -870,14 +870,17 @@ class _InBias:
     def observe_temps(self, supply, heat_output_kw=None, house_heat_kw=None):
         self.seen = (supply, heat_output_kw)
 
+    def observe_cop(self, cop, elec_kwh, turned=False):
+        self.cop = (cop, elec_kwh, turned)
 
-def _in_obs(flow, running, mode_key, live=True, sees=False):
+
+def _in_obs(flow, running, mode_key, live=True, sees=False, duty=None):
     extra = {_in_const.CONF_POWER_ENTITY: "sensor.p"}
     if sees:
         extra[_in_const.CONF_HEAT_METER_SEES_DHW] = True
     r, cfg = _in_reader(extra, flow, unit="kg/s")
     bias = _InBias()
-    sig = _InNs(mode=_InNs(key=mode_key), mode_live=live)
+    sig = _InNs(mode=_InNs(key=mode_key), mode_live=live, duty=duty)
     _in.observe_water(bias, r, cfg, running, sig)
     return bias.seen, r.health.readings[_in_const.CONF_FLOW_METER_ENTITY].problem
 
@@ -894,6 +897,17 @@ R.check(
     and _in_obs("0.0", True, _IN_HEAT, live=False) == ((45.0, 0.0), None)
     and _in_obs("0.3", None, _IN_HEAT) == ((45.0, _in_hi), None),
     f"{_in_obs('0.3', True, _IN_DHWM)}",
+)
+_in_role = {d: _in_obs("0.3", True, _IN_HEAT, duty=d) for d in ("dhw", "space", "idle", "defrost", None)}
+R.check(
+    "carry 886c2ffb (#4243): the flow meter's run reads the actual-duty role before the mode select: a "
+    "hot-water reading under a live Heating select is the unseen run on a space-side meter, idle or defrost "
+    "while running an unknown duty (as a compressor of unknown class); null: a heating reading, and none, "
+    "read the select's metered run as at the base",
+    _in_role["dhw"] == _in_obs("0.3", True, _IN_DHWM) and _in_role["dhw"][0][1] is None
+    and _in_role["idle"] == _in_role["defrost"] == _in_obs("0.3", None, _IN_HEAT)
+    and _in_role["space"] == _in_role[None] == ((45.0, _in_hi), None),
+    str(_in_role),
 )
 R.check(
     "an InstallCapability built without flow_heat reads none (the default every direct caller gets)",
@@ -1053,6 +1067,843 @@ R.check(
 )
 
 
+import asyncio  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+
+from harness import FakeEntry  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord  # noqa: E402
+from heatpump_optimizer.dhw_learning import DhwProfileLearner as _TrLearner  # noqa: E402
+
+from homeassistant.util import dt as _rc_dt  # noqa: E402
+from heatpump_optimizer import const as _rc_const  # noqa: E402
+from heatpump_optimizer import coordinator as _rc_cm  # noqa: E402
+from heatpump_optimizer import heat_energy as _rc_he  # noqa: E402
+from heatpump_optimizer import learning_freeze as _rc_lf  # noqa: E402
+from heatpump_optimizer import pump_mode as _rc_pm  # noqa: E402
+from heatpump_optimizer.inputs import InputReader as _RcReader  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
+
+_RC_NOW = datetime(2026, 2, 1, 12, 0, tzinfo=timezone.utc)
+
+
+def _rc_owner(params):
+    """The learner's ``params``/``publish`` pair over one snapshot box, as ``_publish_params`` owns it."""
+    box = [params]
+    return {"params": lambda: box[0], "publish": lambda **fields: box.__setitem__(0, replace(box[0], **fields))}
+
+
+R.section("a COP sensor answers alone for COP evidence, and the COP learner can be turned off (R11-OUTSIDE-COP-SOURCE part 2, #4002)")
+
+# R11-OUTSIDE-COP-SOURCE part 2 (outside request #4002 by Markus8510): a COP
+# sensor the user chooses (``flow_meter.read_cop``) is the COP evidence alone
+# where configured, read once per cycle; on a heat-counter install its readings
+# fold once per span as their electric-weighted mean. The switch
+# ``cop_learning_enabled`` (Markus8510's comment on #4002) stops the learner.
+# Null control throughout: an install without the keys folds as before (the
+# heat-metered and inference arms below, and the unchanged checks above).
+import asyncio  # noqa: E402
+
+from heatpump_optimizer import coordinator as _cs_cm  # noqa: E402
+from heatpump_optimizer.flow_lift import FlowCurveBias as _CsBias  # noqa: E402
+from heatpump_optimizer.thermal_model import InstallCapability as _CsCap, probe_install as _cs_probe  # noqa: E402
+
+_CS_COP = _in_const.CONF_COP_ENTITY
+_CS_POWER = {_in_const.CONF_POWER_ENTITY: "sensor.hp_power"}
+_CS_SENSOR = {**_CS_POWER, _CS_COP: "sensor.cop"}
+_CS_BOUNDS = (_cs_cm.HOUSE_LOSS_MIN_SAMPLE_HOURS, _cs_cm.HOUSE_LOSS_MAX_SAMPLE_HOURS)
+
+
+class _CsReader:
+    """A reader holding one COP reading and no other slot; records each key asked."""
+
+    def __init__(self, cop):
+        self.cop, self.asked = cop, []
+
+    def read(self, key):
+        self.asked.append(key)
+        value = self.cop if key == _CS_COP else None
+        return _InNs(ok=value is not None, value=value)
+
+
+_cs_cfg = {_CS_COP: "sensor.cop"}
+_cs_reads = {v: _in.read_cop(_CsReader(v), _cs_cfg) for v in (0.49, 0.5, 3.4, 10.0, 10.01)}
+_cs_unset = _CsReader(3.4)
+R.check(
+    "read_cop takes a reading inside 0.5..10 inclusive and none just outside; an unset slot is not read",
+    _cs_reads == {0.49: None, 0.5: 0.5, 3.4: 3.4, 10.0: 10.0, 10.01: None}
+    and _in.read_cop(_cs_unset, {}) is None and _cs_unset.asked == []
+    and _in.read_cop(_CsReader(None), _cs_cfg) is None,
+    f"{_cs_reads} asked {_cs_unset.asked}",
+)
+_cs_real = _InReader(FakeHass({"sensor.cop": FakeState("3.4", last_updated=minutes_ago(1, _IN_NOW))}),
+                     _cs_cfg, now=lambda: _IN_NOW)
+_cs_dead = _InReader(FakeHass({"sensor.cop": FakeState("3.4", last_updated=minutes_ago(600, _IN_NOW),
+                                                       last_reported=minutes_ago(45, _IN_NOW))}),
+                     _cs_cfg, now=lambda: _IN_NOW)
+_cs_idle = _InReader(FakeHass({"sensor.cop": FakeState("0", last_updated=minutes_ago(1, _IN_NOW))}),
+                     _cs_cfg, now=lambda: _IN_NOW)
+R.check(
+    "through the input reader a unitless COP state reads as itself; one re-reported and then silent "
+    "past 30 min, and an idle 0, are no reading",
+    _in.read_cop(_cs_real, _cs_cfg) == 3.4 and _in.read_cop(_cs_dead, _cs_cfg) is None
+    and _in.read_cop(_cs_idle, _cs_cfg) is None,
+    f"{_in.read_cop(_cs_real, _cs_cfg)!r} {_in.read_cop(_cs_dead, _cs_cfg)!r}",
+)
+
+
+def _cs_p(**cfg):
+    return _cs_probe({**_CS_SENSOR, **cfg})
+
+
+R.check(
+    "probe_install: a COP sensor's ratio is measured unless marked an estimate, whatever the power "
+    "meter's class; its hot-water flag is its own and falls back to the heat reading's",
+    _cs_p().cop_measured(False) and not _cs_p().cop_measured(True)
+    and not _cs_p(heat_pump_cop_source="estimate").cop_measured(False)
+    and not _cs_probe({**_CS_POWER, _CS_COP: "sensor.pump_estimated_cop"}).cop_measured(False)
+    and _cs_probe({"heat_pump_power_entity": "sensor.pump_estimated_power_draw", _CS_COP: "sensor.cop"}).cop_measured(False)
+    and _cs_p(heat_meter_sees_dhw=True).cop_measured(True)
+    and not _cs_p(heat_meter_sees_dhw=True, heat_pump_cop_sees_dhw=False).cop_measured(True)
+    and _cs_p(heat_pump_cop_sees_dhw=True).cop_measured(True) and not _cs_p(heat_pump_cop_sees_dhw=True).heat_sees_dhw
+    and not _cs_probe(_CS_POWER).cop_sensor and not _cs_probe({_CS_COP: ""}).cop_sensor,
+)
+_cs_bare = _CsCap(frozenset(), True, False)
+_cs_health = _t2_coord(**_CS_SENSOR)
+_cs_health._current_state.outdoor_temperature = 8.0
+_cs_health._observe_cop_health(3.0, sensor=True)
+R.check(
+    "a capability built without the probe claims no COP sensor, no estimate and no hot-water cover; a "
+    "sensor's health sample on the default curve keys the sensor's space baseline",
+    (_cs_bare.cop_sensor, _cs_bare.cop_estimated, _cs_bare.cop_sees_dhw) == (False, False, False)
+    and list(_cs_health._cop_baseline) == [(2, "sensor")],
+    f"{_cs_bare} {dict(_cs_health._cop_baseline)}",
+)
+R.check(
+    "the options flow refuses a COP sensor with neither a power meter nor a heat counter, judged only "
+    "on a save that touches one of the three keys",
+    _in.cop_entity_needs_power({_CS_COP: "sensor.cop"}, {}) == {"base": "cop_entity_needs_power"}
+    and _in.cop_entity_needs_power({_CS_COP: "sensor.cop"}, _CS_POWER) == {}
+    and _in.cop_entity_needs_power({_CS_COP: "sensor.cop"}, {"heat_pump_heat_energy_entity": "sensor.he"}) == {}
+    and _in.cop_entity_needs_power({"heat_pump_cop_sees_dhw": True}, {_CS_COP: "sensor.cop"}) == {}
+    and _in.cop_entity_needs_power({_in_const.CONF_POWER_ENTITY: None}, _CS_SENSOR) == {"base": "cop_entity_needs_power"},
+)
+
+
+def _cs_fold(ratio, heat=None, dhw=False, **cfg):
+    """One interval through the fold's tail, the sensor reading ``ratio`` x the modelled COP (``None``: no reading).
+
+    ``heat`` is a measured heat in units of the modelled COP x the 2 kW drawn.
+    ``(refusal, scale before, scale after, samples, baseline, measured COP)``.
+    """
+    c = _t2_coord(**cfg)
+    c._current_state.outdoor_temperature = 8.0
+    model = c._thermal_model.compute_cop_dhw(8.0, 48.0) if dhw else c._thermal_model.compute_cop(8.0)
+    before = c._cop_scale
+    refusal = c._fold_cop_evidence(2.0, 2.0, None if heat is None else heat * model * 2.0, (model, dhw, 48.0 if dhw else None),
+                                   observed_cop=None if ratio is None else ratio * model)
+    return refusal, before, c._cop_scale, c._cop_samples, dict(c._cop_baseline), c._measured_cop.cop
+
+
+_cs_up, _cs_null = _cs_fold(1.2, **_CS_SENSOR), _cs_fold(1.0, **_CS_SENSOR)
+_CS_THERMAL = {**_CS_POWER, _in_const.CONF_THERMAL_POWER_ENTITY: "sensor.heat"}
+_cs_rank = _cs_fold(1.2, heat=0.8, **_CS_THERMAL, **{_CS_COP: "sensor.cop"})
+_cs_heat = _cs_fold(None, heat=0.8, **_CS_THERMAL)
+R.check(
+    "a sensor reading 1.2 x the modelled COP targets 1.2 x the scale, and one reading the model leaves it "
+    "(null control); over a heat meter reading 0.8 x the sensor answers, while the meter alone lowers it",
+    abs(_in.cop_evidence(2.5, 2.0, 2.0, None, 1.0, 1.2 * 2.5)[1] - 1.2) < 1e-12
+    and _in.cop_evidence(2.5, 2.0, 2.0, 4.0, 1.0, 3.0) == (3.0, 1.0 * 3.0 / 2.5)
+    and _cs_up[0] is None and _cs_up[2] > _cs_up[1] and _cs_up[3] == 1
+    and _cs_null[0] is None and abs(_cs_null[2] - _cs_null[1]) < 1e-12 and _cs_null[3] == 1
+    and _cs_rank[0] is None and _cs_rank[2] == _cs_up[2]
+    and _cs_heat[0] is None and _cs_heat[2] < _cs_heat[1],
+    f"up {_cs_up[:4]} null {_cs_null[:4]} rank {_cs_rank[:4]} heat {_cs_heat[:4]}",
+)
+_CS_FLOW = {**_CS_POWER, _in_const.CONF_FLOW_METER_ENTITY: "sensor.flow",
+            _in_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.sup", _in_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.ret"}
+_CS_MAP = {"heat_pump_cop_map": "-7 2 7\n35 2.0 3.0 4.0\n55 1.5 2.2 3.0\n"}
+_cs_flow_rank = _cs_fold(1.2, heat=0.8, **_CS_FLOW, **{_CS_COP: "sensor.cop"})
+_cs_map_up, _cs_map_null = _cs_fold(1.2, **_CS_SENSOR, **_CS_MAP), _cs_fold(1.0, **_CS_SENSOR, **_CS_MAP)
+R.check(
+    "over flow-meter heat the sensor answers as over a thermal meter; under a performance map it trains "
+    "the map's scale alike, and a reading equal to the map's COP leaves it (null)",
+    _cs_flow_rank[0] is None and _cs_flow_rank[2] == _cs_up[2]
+    and _cs_map_up[0] is None and _cs_map_up[2] == _cs_up[2]
+    and _cs_map_null[0] is None and abs(_cs_map_null[2] - _cs_map_null[1]) < 1e-12,
+    f"flow {_cs_flow_rank[:4]} map {_cs_map_up[:4]} null {_cs_map_null[:4]}",
+)
+# A sensor's COP carries the lift of the supply the machine ran at, as a heat
+# reading's does, so the space reference is the law at that supply; without a
+# reading (null) it is the plan's own price.
+_cs_ref = _t2_coord(**_CS_SENSOR)
+_cs_ref._current_state.outdoor_temperature = 8.0
+_cs_ref._flow_bias.last_supply_c = 45.0
+_cs_ref_null = _cs_ref._cop_reference_curve()[0]
+_cs_ref._flow_bias.cop_reading = 3.0
+_cs_ref_read = _cs_ref._cop_reference_curve()[0]
+R.check(
+    "a COP sensor's reading is judged at the supply it ran at, as a heat reading is; with no reading the "
+    "reference is the plan's price (null)",
+    _cs_ref_read == _cs_ref._thermal_model.compute_cop_dhw(8.0, 45.0) != _cs_ref_null
+    and _cs_ref_null == _cs_ref._thermal_model.compute_cop(8.0)
+    and _in.space_reference_cop(_cs_ref._thermal_model, 8.0, True, 45.0) == _cs_ref_read
+    and _in.space_reference_cop(_cs_ref._thermal_model, 8.0, False, 45.0) == _cs_ref_null,
+    f"read {_cs_ref_read!r} null {_cs_ref_null!r}",
+)
+_cs_dead_fold = _cs_fold(None, heat=1.1, **_CS_THERMAL, **{_CS_COP: "sensor.cop"})
+_cs_infer = _cs_fold(None, **_CS_POWER)
+R.check(
+    "a configured sensor with no reading refuses no_cop_reading with a heat reading present, never "
+    "falling back to the heat or the inference; with no sensor the inference still folds (null)",
+    _cs_dead_fold[0] == "no_cop_reading" == _in_acc.COP_REFUSED_NO_COP
+    and _cs_dead_fold[2] == _cs_dead_fold[1] and _cs_dead_fold[3] == 0
+    and _cs_infer[0] is None and _cs_infer[3] == 1,
+    f"dead {_cs_dead_fold[:4]} inference {_cs_infer[:4]}",
+)
+_cs_est = _cs_fold(1.2, **_CS_SENSOR, heat_pump_cop_source="estimate")
+R.check(
+    "an estimate-class sensor trains the scale but records no measured COP and no health-watch sample; "
+    "a meter-class one records both, under the sensor's own baseline, apart from a heat meter's",
+    _cs_est[0] is None and _cs_est[2] == _cs_up[2] and _cs_est[3] == 1 and _cs_est[4] == {} and _cs_est[5] is None
+    and list(_cs_up[4]) == [(2, "sensor")] and _cs_up[5] is not None
+    and list(_cs_fold(None, heat=1.2, **_CS_THERMAL)[4]) == [(2, False)],
+    f"estimate {_cs_est} meter {_cs_up[4]} {_cs_up[5]}",
+)
+_cs_bands = {(b["outdoor_c"], b["hot_water"]) for b in _cs_cm.machine_evidence(
+    {(2, "sensor:dhw"): [3.0, 6], (1, "sensor"): [3.0, 6], (0, True): [3.0, 6], (-1, False): [3.0, 6]}, 0)["bands"]}
+R.check(
+    "the grade's evidence reads a COP sensor's hot-water baseline as hot water and its space one as space, "
+    "as it reads a heat meter's",
+    _cs_bands == {(6, True), (3, False), (0, True), (-3, False)}, f"{sorted(_cs_bands)}",
+)
+_cs_dhw = {f: _cs_fold(1.0, dhw=True, **_CS_SENSOR, **cfg)[4] for f, cfg in (
+    ("own on", {"heat_pump_cop_sees_dhw": True}), ("falls back", {"heat_meter_sees_dhw": True}),
+    ("own off", {"heat_meter_sees_dhw": True, "heat_pump_cop_sees_dhw": False}), ("unset", {}))}
+R.check(
+    "a hot-water interval records the sensor's hot-water baseline only where its own flag, or the heat "
+    "reading's it falls back to, says it sees that circuit",
+    {k: list(v) for k, v in _cs_dhw.items()} == {
+        "own on": [(2, "sensor:dhw")], "falls back": [(2, "sensor:dhw")], "own off": [], "unset": []},
+    f"{_cs_dhw}",
+)
+_cs_obs = {k: _t2_coord(**cfg)._learning_view()["cop_observability"] for k, cfg in (
+    ("sensor", _CS_SENSOR), ("sensor estimate", {**_CS_SENSOR, "heat_pump_cop_source": "estimate"}),
+    ("sensor, no electric figure", {_CS_COP: "sensor.cop"}), ("power alone", _CS_POWER), ("thermal power", _CS_THERMAL))}
+R.check(
+    "the published observability names a COP sensor, metered or an estimate; without an electric figure "
+    "it still needs a meter; an install without one reads as before (null control)",
+    _cs_obs == {"sensor": "sensor", "sensor estimate": "sensor_estimate", "sensor, no electric figure": "no_electric_meter",
+                "power alone": "not_measurable", "thermal power": "heat_metered"},
+    f"{_cs_obs}",
+)
+_cs_off = _t2_coord(**_CS_SENSOR, cop_learning_enabled=False)
+_cs_nopower = _t2_coord()
+_cs_on, _cs_onoff = _t2_coord(**_CS_SENSOR), _t2_coord(**_CS_SENSOR, cop_learning_enabled=False)
+_cs_map_off = _t2_coord(**_CS_SENSOR, **_CS_MAP, cop_learning_enabled=False)
+
+
+def _cs_learn(c):
+    c._learn_measured_cop(None)
+    return c._measured_cop.refusal
+
+
+_cs_on._load_scalar_learners({"cop_scale": 1.3, "cop_samples": 40})
+_cs_onoff._load_scalar_learners({"cop_scale": 1.3, "cop_samples": 40})
+R.check(
+    "the COP learner turned off refuses every interval, before the power check, and loads no learned "
+    "scale: the plan prices the configured one; on, the stored scale loads (null)",
+    _cs_learn(_cs_off) == "cop_learning_off" == _in_acc.COP_REFUSED_LEARNING_OFF
+    and _cs_learn(_cs_nopower) == "no_measured_power"
+    and (_cs_on._cop_scale, _cs_on._cop_samples) == (1.3, 40)
+    and (_cs_onoff._cop_scale, _cs_onoff._cop_samples) == (_cs_onoff._config.cop_scale, 0)
+    and _cs_onoff._thermal_params.cop_scale == _cs_onoff._config.cop_scale
+    and _cs_learn(_cs_map_off) == "cop_learning_off" and _cs_map_off._thermal_params.cop_map is not None
+    and _cs_map_off._thermal_params.cop_scale == _cs_map_off._config.cop_scale,
+    f"loads on {(_cs_on._cop_scale, _cs_on._cop_samples)} off {(_cs_onoff._cop_scale, _cs_onoff._cop_samples)}",
+)
+
+# The fold before the tail: on a COP-sensor install no interval is judged on
+# draw tracking and the ask probe never runs, read or not (InstallCapability.reads_cop,
+# FlowCurveBias.observed). The null is the same one-probe-short install without the
+# sensor, whose 672 flat cycles probe and latch draw_off_ask (the check above).
+_CS_N2 = dict(_in_n2_null, **{_CS_COP: "sensor.cop"})
+_cs_dead_run = _in_cop_end(_in_cop(_CS_N2))
+_cs_live_c = _in_cop(_CS_N2, pairs=[])
+_cs_live_c._flow_bias.cop_reading = 3.0
+_cs_live_run = _in_cop_end(_in_cop(_cs_live_c, pairs=_in_flat[:40]))
+R.check(
+    "a COP-sensor install never judges draw tracking or probes the ask: 672 flat cycles off the ask with "
+    "a dead sensor refuse no_cop_reading at the configured scale, the probe idle; with a reading each "
+    "cycle folds it; without the sensor the same cycles probe and latch draw_off_ask (null)",
+    _cs_dead_run == (1.0, _in_acc.ASK_PENDING, "no_cop_reading", None, False)
+    and _cs_live_c._cop_samples == 40 and _cs_live_run[2] is None and _cs_live_run[0] != 1.0
+    and _in_cop_runs["one probe"][1:3] == (_in_acc.ASK_IGNORED, _in_acc.COP_REFUSED_OFF_ASK),
+    f"dead {_cs_dead_run} live {_cs_live_run} samples {_cs_live_c._cop_samples}",
+)
+# n6: a held interval released later folds at its own scale and never takes the
+# cycle's sensor reading: the tail reads none itself.
+_cs_held = _t2_coord(**_CS_SENSOR)
+_cs_held._flow_bias.cop_reading = 3.0
+_cs_held_model = _cs_held._thermal_model.compute_cop(8.0)
+R.check(
+    "a released held interval on a COP-sensor install never folds the cycle's reading: it refuses no_cop_reading",
+    _cs_held._fold_cop_evidence(2.0, 2.0, None, (_cs_held_model, False, None), 1.0) == "no_cop_reading"
+    and _cs_held._cop_samples == 0,
+)
+
+
+def _cs_unusable(state):
+    """One interval whose COP sensor state ``state`` (``None``: no reading) is read through the InputReader
+    into the fold. Returns ``(refusal, frozen tally, freeze reason, steps run)``, the steps the held-interval
+    release and the probe's owed scale, spied: a frozen cycle runs neither."""
+    reader = _InReader(FakeHass({"sensor.cop": state} if state else {}), _CS_SENSOR, now=lambda: _IN_NOW)
+    c = _t2_coord(**_CS_SENSOR)
+    c._current_state.outdoor_temperature = 8.0
+    c._current_action, c._measured_power = {"power": 2.0}, 2.0
+    _in.observe_water(c._flow_bias, reader, c.effective_config, None, None, heat_energy.meter_of(c), 2.0)
+    c._input_health, steps, mc = reader.health, [], c._measured_cop
+    release, owed = mc.release, mc.owed_scale
+    mc.release = lambda *a, **k: steps.append("release") or release(*a, **k)
+    mc.owed_scale = lambda *a, **k: steps.append("probe") or owed(*a, **k)
+    refusal = c._fold_measured_cop(None)
+    return refusal, mc.frozen_refusals, c._learning_frozen(_CS_COP), steps
+
+
+# An unavailable, stale or missing COP sensor is an unusable input: the shared learning freeze
+# refuses the cycle (CONF_COP_ENTITY among the fold's keys) before any held interval is
+# released or the probe steps. A reading that reads but is out of 0.5..10 (an idle 0)
+# is no freeze: it refuses no_cop_reading in the tail.
+_cs_unus = {k: _cs_unusable(s) for k, s in (
+    ("unavailable", FakeState("unavailable", last_updated=minutes_ago(1, _IN_NOW))), ("missing", None),
+    ("stale", FakeState("3.4", last_updated=minutes_ago(600, _IN_NOW), last_reported=minutes_ago(45, _IN_NOW))),
+    ("idle 0", FakeState("0", last_updated=minutes_ago(1, _IN_NOW))),
+    ("live", FakeState("3.4", last_updated=minutes_ago(1, _IN_NOW))))}
+R.check(
+    "an unavailable, stale or missing COP sensor read through the input reader freezes the COP fold on its own key "
+    "(learners_frozen, the reason naming heat_pump_cop_entity, the frozen tally counted) and runs no held "
+    "release nor probe step; an idle 0 refuses no_cop_reading unfrozen, and a live reading folds (null)",
+    all(_cs_unus[k][0] == _in_acc.COP_REFUSED_FROZEN and _cs_unus[k][1] == 1 and _cs_unus[k][3] == []
+        and (_cs_unus[k][2] or "").endswith(":" + _CS_COP) for k in ("unavailable", "stale", "missing"))
+    and _cs_unus["stale"][2] == "stale:" + _CS_COP
+    and _cs_unus["idle 0"][:3] == ("no_cop_reading", 0, None) and _cs_unus["idle 0"][3] == ["release", "probe"]
+    and _cs_unus["live"][:3] == (None, 0, None) and _cs_unus["live"][3] == ["release", "probe"],
+    f"{_cs_unus}",
+)
+
+# The span's figure: readings 3, 4, 5 at 1, 1, 2 kWh read 4.25, where an
+# unweighted mean reads 4.0 and the last reading 5.0 (the design's null 5).
+_cs_b = _CsBias()
+_cs_open = []
+for _cs_cop, _cs_kwh in ((3.0, 1.0), (4.0, 1.0), (5.0, 2.0), (9.0, None), (9.0, 0.0)):
+    _cs_b.observe_cop(_cs_cop, _cs_kwh)
+    _cs_open.append(_cs_b.span_cop)
+_cs_b.observe_cop(None, 3.0, turned=True)
+_cs_span = _cs_b.span_cop
+_cs_b.observe_cop(6.0, 1.0, turned=True)
+R.check(
+    "the span's sensor COP is the electric-weighted mean, read only at its turn; a reading without "
+    "electricity weighs nothing; the next span starts empty, and the persisted flow bias carries none of it",
+    _cs_span == 4.25 and _cs_open == [None] * 5 and _cs_b.span_cop == 6.0 and _CsBias().span_cop is None
+    and _cs_b.as_dict() == {"bias_k": 0.0, "samples": 0},
+    f"{_cs_span!r} open {_cs_open} next {_cs_b.span_cop!r}",
+)
+_cs_m = heat_energy.HeatEnergyMeter()
+for _cs_h, _cs_e in ((0.0, 100.0), (0.5, 100.8), (1.0, 100.5)):
+    _cs_m.observe_counters(_IN_NOW + timedelta(hours=_cs_h), 10.0 + _cs_h, _cs_e, configured=True,
+                           cadence_h=0.5, bounds_h=_CS_BOUNDS, max_heat_kw=30.0)
+    if _cs_h == 0.5:
+        _cs_cyc = (_cs_m.cycle_elec_kwh(3.0), _cs_m.cycle_elec_kwh(None))
+_cs_still = heat_energy.HeatEnergyMeter()
+for _cs_h in (0.0, 0.5):
+    _cs_still.observe_counters(_IN_NOW + timedelta(hours=_cs_h), 10.0, 100.0, configured=True,
+                               cadence_h=0.5, bounds_h=_CS_BOUNDS, max_heat_kw=30.0)
+R.check(
+    "a cycle's electricity is the power reading over the cycle, else the electric counter's step (0 kWh "
+    "for a counter that held); a counter running backwards, or no figure at all, is none",
+    _cs_cyc[0] == 1.5 and abs(_cs_cyc[1] - 0.8) < 1e-9 and _cs_m.cycle_elec_kwh(None) is None
+    and _cs_still.cycle_elec_kwh(None) == 0.0
+    and heat_energy.HeatEnergyMeter().cycle_elec_kwh(2.0) is None,
+    f"{_cs_cyc} backwards {_cs_m.cycle_elec_kwh(None)!r} held {_cs_still.cycle_elec_kwh(None)!r}",
+)
+
+
+def _cs_counter(cycles, power=True, energy=True, first=None, **cfg):
+    """Counter spans with a COP sensor through ``observe_water`` and the span close, as a cycle runs them.
+
+    ``cycles``: ``(COP reading, kW drawn)`` per cycle, from the opening read; a
+    span closes every second cycle after it. ``first``: ``"frozen"`` makes the
+    first span an unplanned charge, ``"refused"`` resets its heat counter.
+    Returns the coordinator and each cycle's ``(refusal, measured COP)``.
+    """
+    c = _t2_coord(**(_CS_POWER if power else {}), **({"heat_pump_energy_entity": "sensor.e"} if energy else {}),
+                  heat_pump_heat_energy_entity="sensor.he", heat_pump_cop_entity="sensor.cop", **cfg)
+    c._current_state.outdoor_temperature = 8.0
+    c._current_action = {"power": 2.0}
+    m, heat, elec, out = heat_energy.meter_of(c), 100.0, 50.0, []
+    for i, (cop, kw) in enumerate(cycles):
+        at = _IN_NOW + timedelta(hours=0.5 * i)
+        heat += 3.0 * kw * 0.5  # the counter's own heat: the sensor answers for the COP
+        elec += kw * 0.5
+        if first == "refused" and i == 2:
+            heat -= 50.0
+        m.observe_counters(at, heat, elec if energy else None, configured=True, cadence_h=0.5,
+                           bounds_h=_CS_BOUNDS, max_heat_kw=60.0)
+        m.tank_c = (m.tank_c[1], 40.0 + (10.0 if first == "frozen" and i == 2 else 0.0))
+        c._measured_power = kw if power else None
+        _in.observe_water(c._flow_bias, _CsReader(cop), c.effective_config, None, None, m, c._measured_power)
+        c._last_house_sample, c._last_house_sample_time = replace(c._current_state), at
+        c._learn_measured_cop()
+        asyncio.run(_cs_cm._async_learn_heat_span(c, {"cop": c._measured_cop.refusal == _in_acc.COP_REFUSED_SPAN_OPEN}))
+        out.append((c._measured_cop.refusal, c._measured_cop.cop))
+    return c, out
+
+
+# The opening read's reading is before the span; then 3.0 at 2 kW and 5.0 at
+# 6 kW: (3 x 1 + 5 x 3) / 4 = 4.5 (unweighted 4.0, last 5.0).
+_CS_ONE = [(7.0, 2.0), (3.0, 2.0), (5.0, 6.0)]
+_cs_w = {k: _cs_counter(_CS_ONE, **kw)[1][-1] for k, kw in (("power", {}), ("counter only", {"power": False}))}
+_cs_dead_span = _cs_counter([(None, 2.0)] * 3)[1][-1]
+R.check(
+    "a counter span folds the sensor's electric-weighted mean once, at its close, weighed by the power "
+    "reading or, without one, the electric counter's step; a span with no reading refuses no_cop_reading",
+    _cs_w == {"power": (None, 4.5), "counter only": (None, 4.5)}
+    and _cs_dead_span[0] == "no_cop_reading",
+    f"{_cs_w} dead {_cs_dead_span}",
+)
+# A first span frozen (an unplanned charge) or refused (its counter reset) still
+# takes its readings, 9.0 each, so the next span reads its own 3.0 alone.
+_CS_TWO = [(7.0, 2.0), (9.0, 2.0), (9.0, 2.0), (3.0, 2.0), (3.0, 2.0)]
+_cs_next = {k: _cs_counter(_CS_TWO, first=k)[1] for k in ("frozen", "refused", None)}
+_cs_span_off = _cs_counter(_CS_TWO, cop_learning_enabled=False)
+R.check(
+    "with the COP learner off no counter span folds: every cycle and every span close reads cop_learning_off",
+    _cs_span_off[1] == [("cop_learning_off", None)] * 5 and _cs_span_off[0]._cop_samples == 0,
+    f"{_cs_span_off[1]}",
+)
+R.check(
+    "a span frozen or refused at its close still drops its readings, so the next span folds its own alone",
+    _cs_next["frozen"][2][0] == "learners_frozen" and _cs_next["frozen"][4] == (None, 3.0)
+    and _cs_next["refused"][2][0] == "counter_reset" and _cs_next["refused"][4] == (None, 3.0)
+    and _cs_next[None][2] == (None, 9.0) and _cs_next[None][4] == (None, 3.0),
+    f"{_cs_next}",
+)
+
+# The same spans through the coordinator's own cycle read (``_update_current_state``,
+# its one ``observe_water`` call), the entities on the fake bus: the meter and the
+# power reading reach the flow bias only through that call's arguments (review
+# 9c643e3b7685, M2). D12 rows: a power meter without an electric counter weighs by
+# the power reading, a counter without a power meter by its step; null control, no
+# COP sensor publishes no span figure.
+_CS_T0 = datetime(2026, 1, 10, 12, 0, tzinfo=UTC)
+
+
+def _cs_cycle_read(cycles, power=True, energy=True, sensor=True):
+    """Each cycle's ``(span COP, span turned)`` from ``_update_current_state`` at 30-minute steps."""
+    c = _t2_coord(**(_CS_POWER if power else {}), **({"heat_pump_energy_entity": "sensor.e"} if energy else {}),
+                  heat_pump_heat_energy_entity="sensor.he", **({_CS_COP: "sensor.cop"} if sensor else {}))
+    heat, elec, out = 100.0, 50.0, []
+    try:
+        for i, (cop, kw) in enumerate(cycles):
+            at = _CS_T0 + timedelta(minutes=30 * i)
+            _wp_dt.freeze(at)
+            heat, elec = heat + 3.0 * kw * 0.5, elec + kw * 0.5
+            for ent, val, unit in (("sensor.hp_power", kw, "kW"), ("sensor.he", heat, "kWh"),
+                                   ("sensor.e", elec, "kWh"), ("sensor.cop", cop, None)):
+                c.hass.states.set(ent, FakeState(f"{val}", last_updated=at, unit=unit))
+            asyncio.run(c._update_current_state())
+            out.append((c._flow_bias.span_cop, heat_energy.meter_of(c).span_turned))
+    finally:
+        _wp_dt.freeze(None)
+    return out
+
+
+_cs_read = {k: _cs_cycle_read(_CS_ONE, **kw) for k, kw in (
+    ("power", {"energy": False}), ("counter only", {"power": False}), ("both", {}),
+    ("neither", {"power": False, "energy": False}), ("no sensor", {"sensor": False}))}
+R.check(
+    "the coordinator's cycle read weighs the sensor's readings into the counter span through observe_water: "
+    "its close publishes 4.5 by the power reading, by the electric counter, or by both; with neither "
+    "no cycle has electricity and the span publishes none; null control, no COP sensor publishes none (review "
+    "9c643e3b7685, M2)",
+    _cs_read["power"] == _cs_read["counter only"] == _cs_read["both"] == [(None, True), (None, False), (4.5, True)]
+    and _cs_read["neither"] == _cs_read["no sensor"] == [(None, True), (None, False), (None, True)],
+    f"{_cs_read}",
+)
+
+# The scale's EWMA step (``flow_meter.cop_scale_step``, the COP fold's tail): the clip is a share of the
+# scale, so at scale 2 one sample moves it 0.1 either way; the in-band step is the plain EWMA (null).
+from heatpump_optimizer.flow_meter import cop_scale_step as _cs_step  # noqa: E402
+
+_cs_steps = (_cs_step(2.0, 4.0, 0.1, 0.05), _cs_step(2.0, 0.0, 0.1, 0.05), _cs_step(2.0, 2.5, 0.1, 0.05))
+R.check(
+    "the COP scale's step is clipped to max_step times the scale, not max_step itself: at scale 2 a "
+    "far target moves it to 2.1 or 1.9; null control, a target in band takes the plain EWMA step to 2.05",
+    all(abs(got - want) < 1e-12 for got, want in zip(_cs_steps, (2.1, 1.9, 2.05))),
+    f"{_cs_steps}",
+)
+
+
+R.section("#3769 R11-RECUT-dhw-charge-heat: a charge the plan never flagged, read by its metered heat")
+
+# D2-s3-08's unflagged arm. The readings and the plan's flag are the same for a
+# self-setting pump's own charge with its start dip and for a real draw that
+# triggers the charge (m5_tankfall's unplanned_inputs_equal_draw_then_charge);
+# the hot-water heat the counter delivered is not. The trace is m5_tankfall's on
+# a separate tank: 10-minute samples, a 4 K fall reaching sample 2, the reading
+# flat to sample 3, then four 3 K climbs to sample 7. ``dip``: the tank lost
+# nothing, so the charge's heat lifts it 8 K; ``draw``: it lost 4 K, lifted 12 K.
+
+_UF_DT_H = 10 / 60
+
+
+def _uf_run(temps, steps, flagged=(), occupied_k=None, external=False, start=None, minutes=10,
+            plant_k=None, gap_k=None):
+    """The production learner over ``temps`` at ``minutes`` samples, sample k handed ``steps(k, lrn)``:
+    sample ``occupied_k`` away, ``plant_k`` plant-frozen, and samples from ``gap_k`` on 7 h late."""
+    state = {"heating": False, "k": 0}
+    lrn = _TrLearner(
+        FakeHass(), "uf", **_rc_owner(ThermalParameters(dhw_enabled=True)),
+        frozen=lambda key, sample=_rc_lf.Sample.ROOM_AIR, evidence=_rc_lf.NO_EVIDENCE: (
+            "away" if state["k"] == occupied_k and sample != _rc_lf.Sample.PLANT
+            else "plant" if state["k"] == plant_k and sample == _rc_lf.Sample.PLANT
+            else _rc_lf.reason(_rc_lf.Facts(), (key,), sample, evidence)),
+        heating_active=lambda: state["heating"], external_heat_active=lambda: external,
+    )
+    t0 = start or datetime(2026, 1, 14, 6, 0, tzinfo=timezone.utc)
+    try:
+        for k, temp in enumerate(temps):
+            _rc_dt.freeze(t0 + timedelta(minutes=minutes * k, hours=7 if gap_k is not None and k >= gap_k else 0))
+            state["heating"], state["k"] = k in flagged, k
+            asyncio.run(lrn.async_learn_dynamics(temp, steps(k, lrn) if k else None))
+    finally:
+        _rc_dt.freeze(None)
+    return lrn
+
+
+def _uf_booked(lrn):
+    return round(lrn.draw_stats.as_dict()["open_kwh"] + sum(sum(v) for v in lrn.draw_stats.reservoirs.values()), 4)
+
+
+def _uf_trace(true_lift_k, evidence="rise", quantum=0.01, heat=True, flagged=(), occupied_k=None,
+              heat_from=3, external=False, unread_k=None, plant_k=None, gap_k=None):
+    """The learner over the trace: (booked kWh, usage profile moved).
+
+    The charge's heat is ``true_lift_k`` x the tank's kWh/K, spread evenly over
+    the five intervals ending at samples 3..7. It is evidenced as hot water on a
+    rising interval alone (``rise``: no mode entity, the plan rule) or on each
+    one (``mode``: the dwell saw the duty). ``heat=False`` is no counter;
+    ``unread_k`` is the sample whose counter read failed."""
+    cap = ThermalParameters(dhw_enabled=True).dhw_store.capacity_kwh_per_c
+
+    def steps(k, lrn):
+        kwh = cap * true_lift_k / 5 if heat_from <= k <= 7 else 0.0
+        rose = _UF_TEMPS[k] - _UF_TEMPS[k - 1] > 1.0
+        step = _rc_he.HeatStep(kwh if evidence == "mode" or rose else 0.0, kwh, _UF_DT_H, quantum)
+        if gap_k is not None and k == gap_k:
+            step = step._replace(hours=7 + _UF_DT_H)
+        return step if heat and k != unread_k else None
+
+    lrn = _uf_run(_UF_TEMPS, steps, flagged, occupied_k, external, plant_k=plant_k, gap_k=gap_k)
+    return _uf_booked(lrn), lrn.hourly_profile != _UF_FRESH
+
+
+_UF_FRESH = _uf_run([], None).hourly_profile
+
+
+def _uf_temps(changes_k, temp=50.0, minutes=10):
+    """Readings from ``temp``, each interval cooling by the learner's own standby, then ``changes_k``'s step:
+    the tank the heat below is the balance of."""
+    out, sb = [temp], _uf_run([], None).standby.at
+    for change in changes_k:
+        out.append(out[-1] - sb(out[-1]) * minutes / 60 + change)
+    return out
+
+
+#: m5_tankfall's trace: a 4 K fall reaching sample 2, flat to 3, four 3 K climbs to 7.
+_UF_TEMPS = _uf_temps([0.0, -4.0, 0.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0])
+_UF_CAP = ThermalParameters(dhw_enabled=True).dhw_store.capacity_kwh_per_c
+#: The draw figures sit within one interval's standby fall (the learner's, ~0.07 K) of the
+#: fall: the beyond-standby part is what books.
+_UF_SB_K = 0.1
+_uf = {
+    "dip_rise": _uf_trace(8.0), "dip_mode": _uf_trace(8.0, "mode"),
+    "draw_rise": _uf_trace(12.0), "draw_mode": _uf_trace(12.0, "mode"),
+    "dip_none": _uf_trace(8.0, heat=False), "draw_none": _uf_trace(12.0, heat=False),
+}
+R.check(
+    "a charge the plan never flagged books no draw for its start dip when the counter's hot-water "
+    "heat over it is the tank's net rise, with or without a mode entity, and teaches no usage hour; "
+    "null control, the same readings with the heat of a real 4 K draw's refill book the draw in "
+    "full and teach the hour; with no counter both book the 4 K, as before (D2-s3-08, #3769)",
+    _uf["dip_rise"] == (0.0, False) and _uf["dip_mode"] == (0.0, False)
+    and _uf["dip_none"] == _uf["draw_none"] and _uf["draw_rise"] == _uf["draw_mode"]
+    and all(abs(_uf[k][0] - 4.0 * _UF_CAP) < _UF_SB_K * _UF_CAP and _uf[k][1] for k in ("draw_rise", "draw_none")),
+    f"{_uf} dip_equiv={4.0 * _UF_CAP:.4f}",
+)
+
+# The balance is the measurement, both ways: a draw of half the fall books half
+# (less the held fall's own standby, which the charge's heat refilled too).
+_uf_half = _uf_trace(10.0)
+R.check(
+    "a charge whose heat is the net rise plus half the fall books half the fall's draw: the "
+    "balance, not a rule over the readings, decides it",
+    abs(_uf_half[0] - 2.0 * _UF_CAP) < _UF_SB_K * _UF_CAP,
+    f"{_uf_half} half={2.0 * _UF_CAP:.4f}",
+)
+
+# The ends of the input range. Each releases what is held as it books without the
+# counter: a counter step coarser than the booking, a charge whose heat starts
+# past DHW_CHARGE_SETTLE_HOURS after the fall, and a flagged charge. A frozen
+# interval inside the episode drops it, as ChargeSettle's deferred hours are.
+_uf_edges = {
+    "coarse": _uf_trace(8.0, quantum=5.0), "late": _uf_trace(8.0, heat_from=5), "unread": _uf_trace(8.0, unread_k=3),
+    "frozen": _uf_trace(8.0, occupied_k=4), "flagged": _uf_trace(8.0, flagged=range(2, 8)),
+    "wood": _uf_trace(8.0, external=True),
+}
+R.check(
+    "the episode books as without the counter when the counter step is coarser than the booking "
+    "(5 kWh), no hot-water heat flows within DHW_CHARGE_SETTLE_HOURS of the fall, the counter "
+    "goes unread at the next sample, or an away interval falls inside it; a flagged charge books "
+    "none (the planned control); a wood burn books none (the fold's own skip)",
+    _uf_edges["coarse"][0] == _uf_edges["late"][0] == _uf_edges["unread"][0] == _uf_edges["frozen"][0]
+    == _uf["dip_none"][0] and _uf_edges["flagged"][0] == 0.0 and _uf_edges["wood"][0] == 0.0,
+    f"{_uf_edges}",
+)
+
+# Every interval the episode cannot read ends it as it books without the counter
+# (R11-RECUT-dhw-charge-heat): a plant-frozen sample, an away one, and a sample gap
+# past DHW_COOLING_MAX_SAMPLE_HOURS. Each drops a reading's rise from the chain
+# while its counter heat never reaches the balance, so a share taken across it
+# under-books a real draw; an away freeze released the held falls and discarded
+# them. The null control is the unmetered learner over the same freeze, which
+# books each fall as it reads it.
+_uf_cut = {
+    **{f"plant@{k}": (_uf_trace(12.0, plant_k=k), _uf_trace(12.0, heat=False, plant_k=k)) for k in (3, 4, 5)},
+    "away@4": (_uf_trace(12.0, occupied_k=4), _uf_trace(12.0, heat=False, occupied_k=4)),
+    "gap@4": (_uf_trace(12.0, gap_k=4), _uf_trace(12.0, heat=False, gap_k=4)),
+}
+R.check(
+    "a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away "
+    "sample (at 4) or a 7 h sample gap books what the unmetered learner books over the same "
+    "readings, the 4 K in full, and teaches the hour; no partial share is taken across the cut",
+    all(m == u and abs(m[0] - 4.0 * _UF_CAP) < _UF_SB_K * _UF_CAP and m[1] for m, u in _uf_cut.values()),
+    f"{_uf_cut} draw_equiv={4.0 * _UF_CAP:.4f}",
+)
+
+# The skipped interval itself stays unlearned: a freeze or a gap on the fall's own
+# interval (sample 2) books no draw and teaches no hour, metered or not, as before.
+_uf_skip = {f"{kind}@2": (_uf_trace(12.0, **{arg: 2}), _uf_trace(12.0, heat=False, **{arg: 2}))
+            for kind, arg in (("plant", "plant_k"), ("away", "occupied_k"), ("gap", "gap_k"))}
+R.check(
+    "a plant-frozen, away or 7 h-late sample ending the draw's own fall books nothing and teaches "
+    "no hour, metered or not: ending an episode never learns the interval that ended it",
+    all(m == u == (0.0, False) for m, u in _uf_skip.values()),
+    f"{_uf_skip}",
+)
+
+
+
+def _uf_shape(changes_k, dhw_k, mode=True, start=None, flagged=(), minutes=10):
+    """``_uf_temps(changes_k)`` with the hot-water heat ``dhw_k`` (sample -> K of tank), as a counter
+    with (``mode``) or without a mode entity books it: (booked kWh, the learner); and no counter."""
+    temps = _uf_temps(changes_k, minutes=minutes)
+
+    def steps(k, lrn):
+        kwh = _UF_CAP * dhw_k[k] if k in dhw_k else 0.0
+        rose = temps[k] - temps[k - 1] > 1.0
+        return _rc_he.HeatStep(kwh if mode or rose else 0.0, kwh, minutes / 60, 0.01)
+
+    metered = _uf_run(temps, steps, flagged, start=start, minutes=minutes)
+    bare = _uf_run(temps, lambda k, lrn: None, flagged, start=start, minutes=minutes)
+    return (_uf_booked(metered), metered), (_uf_booked(bare), bare)
+
+
+# The shapes at the rule's seams. A dip spread over two samples: both falls are
+# the episode's. A charge inside one interval whose reading recovers once it
+# stops: the interval after the charge closes the episode. A charge whose heat
+# exceeds the fall: never more than the falls one by one. A charge past
+# DHW_COOLING_MAX_SAMPLE_HOURS: released as booked.
+_UF_CHANGES = [0.0, -4.0, 0.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0]
+_uf_sh = {
+    "spread": _uf_shape([0.0, -3.0, -1.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0], {k: 1.6 for k in range(3, 8)}, mode=False),
+    "one_interval": _uf_shape([0.0, -4.0, 4.0, 0.0, 0.0], {2: 0.0001}),
+    "surplus": _uf_shape(_UF_CHANGES, {k: 4.0 for k in range(3, 8)}),
+    "long": _uf_shape([0.0, -4.0] + [0.1] * 40, {k: 0.1 for k in range(3, 43)}),
+    "draw_after": _uf_shape(_UF_CHANGES[:7] + [-3.0, 0.0, 0.0], {k: 1.6 for k in range(3, 8)}),
+}
+R.check(
+    "a dip spread over two samples books nothing; a one-interval charge whose reading recovers "
+    "after it books nothing; a 3 K draw on the interval closing the episode books once, 3 K; a charge with more heat than the net rise and the fall books the "
+    "falls one by one and no more; a charge past DHW_COOLING_MAX_SAMPLE_HOURS books as without "
+    "the counter; the unmetered learner books each fall in full (null control)",
+    _uf_sh["spread"][0][0] == 0.0 and _uf_sh["one_interval"][0][0] == 0.0
+    and _uf_sh["surplus"][0][0] == _uf_sh["surplus"][1][0] > 0.0 and _uf_sh["long"][0][0] == _uf_sh["long"][1][0] > 0.0
+    and all(_uf_sh[k][1][0] > 0.9 * 4.0 * _UF_CAP for k in ("spread", "one_interval"))
+    and abs(_uf_sh["draw_after"][0][0] - 3.0 * _UF_CAP) < _UF_SB_K * _UF_CAP,
+    f"{ {k: (v[0][0], v[1][0]) for k, v in _uf_sh.items()} }",
+)
+
+# A plain draw with no charge is learned alike by the metered and the unmetered
+# learner, the null control for every row above. Two arms: a Saturday (the
+# weekend profile), and a window where an earlier charge folded energy
+# provisionally (a draw while it settled). The released fall takes nothing back.
+_UF_SAT = datetime(2026, 1, 17, 6, 0, tzinfo=timezone.utc)
+_uf_plain = {
+    "saturday": _uf_shape([0.0, -3.0, 0.0, 0.0, 0.0], {}, start=_UF_SAT),
+    "after_settle": _uf_shape([0.0, 0.0, 0.0, -2.0, 0.0, 0.0, -3.0] + [0.0] * 6, {}, flagged={2}, minutes=5),
+}
+
+
+def _uf_alike(pair):
+    (bm, m), (bb, b) = pair
+    return (bm, m.profile_weekday, m.profile_weekend, m.daytype_samples) == (
+        bb, b.profile_weekday, b.profile_weekend, b.daytype_samples)
+
+
+R.check(
+    "a plain draw is learned alike with and without the counter: its booking, both day-type "
+    "profiles and their day counts, on a Saturday and after a charge's provisional fold",
+    all(_uf_alike(v) for v in _uf_plain.values()) and _uf_plain["saturday"][0][1].daytype_samples == [0, 1],
+    f"{ {k: (v[0][0], v[1][0], v[0][1].daytype_samples) for k, v in _uf_plain.items()} }",
+)
+
+
+def _uf_meter(sees_dhw=True, observed=False, rise=3.0, unread=(), step_kwh=2.0, cycles=2):
+    """``cycles`` half-hour cycles of a counter stepping 2 kWh, unread at the cycles ``unread``: the meter's
+    ``dhw_heat_step`` on a space plan."""
+    m = _rc_he.HeatEnergyMeter()
+    t0 = datetime(2026, 1, 12, 2, 0, tzinfo=timezone.utc)
+    sig = SimpleNamespace(mode=SimpleNamespace(key=_rc_pm.MODE_DHW if observed else None), mode_live=observed, duty=None, duty_since=None,
+                 mode_changed_at=t0 - timedelta(hours=1) if observed else None)
+    prm = SimpleNamespace(max_electrical_power=6.0, cop_nominal_floored=3.0)
+    for i in range(cycles):
+        heat = SimpleNamespace(ok=i not in unread, value=10.0 + step_kwh * i, entity_id="sensor.heat")
+        args = (t0 + timedelta(minutes=30 * i), sig, heat, None, 30.0, (0.5, 2.0), prm, 50.0 + rise * i)
+        m.observe_cycle(*args) if sees_dhw is None else m.observe_cycle(*args, sees_dhw)
+    return m.dhw_heat_step((2.0, 0.0))
+
+
+_uf_m = {"rise": _uf_meter(), "flat": _uf_meter(rise=0.0), "observed_flat": _uf_meter(observed=True, rise=0.0),
+         "unseen": _uf_meter(sees_dhw=False), "unread": _uf_meter(unread=(0,)),
+         "default": _uf_meter(sees_dhw=None), "idle": _uf_meter(step_kwh=0.0),
+         "fresh": _rc_he.HeatEnergyMeter().dhw_heat_step((2.0, 0.0))}
+R.check(
+    "the meter's hot-water step: an unobserved space-plan cycle the tank rose past the band over is "
+    "all hot water (2 kWh), a flat one is no hot water but may have been all of it (max 2 kWh), an "
+    "observed hot-water cycle is hot water flat or not; a counter not declared to see the hot water, "
+    "or one unread at the previous cycle, gives none, as does a caller that does not say (the "
+    "default) and a meter that never read; a counter that did not move is a step of none",
+    _uf_m["rise"][:3] == (2.0, 2.0, 0.5) and _uf_m["flat"][:2] == (0.0, 2.0)
+    and _uf_m["observed_flat"][:2] == (2.0, 2.0) and _uf_m["unseen"] is None and _uf_m["unread"] is None
+    and _uf_m["default"] is None and _uf_m["fresh"] is None and _uf_m["idle"][:3] == (0.0, 0.0, 0.5),
+    f"{_uf_m}",
+)
+
+# A step spans exactly one cycle: the counter's last read must be at the cycle's
+# own start. Read at cycles 0 and 2 but not 1, the counter rose 4 kWh over two
+# cycles, which no one cycle's split can attribute; read at all three, the last
+# cycle's 2 kWh is its step (the control).
+_uf_gap = {"gap": _uf_meter(cycles=3, unread=(1,)), "read": _uf_meter(cycles=3)}
+R.check(
+    "a counter unread at the previous cycle gives no step even when it reads now and has risen "
+    "since its last read two cycles back; read at every cycle, the last cycle's 2 kWh is its step",
+    _uf_gap["gap"] is None and _uf_gap["read"] is not None and _uf_gap["read"][:3] == (2.0, 2.0, 0.5),
+    f"{_uf_gap}",
+)
+
+
+# UnflaggedCharge's wait for a charge's heat, at its edges. A fall is held. An
+# unheated interval ending exactly DHW_CHARGE_SETTLE_HOURS after it still joins:
+# the wait is inclusive. The next unheated one closes the episode and releases
+# every held fall as booked without the counter. Quarter-hour intervals keep the
+# sums exact in binary.
+from heatpump_optimizer.dhw_learning import DHW_CHARGE_SETTLE_HOURS, Held, UnflaggedCharge  # noqa: E402
+
+
+def _uf_settle():
+    dt_h = DHW_CHARGE_SETTLE_HOURS
+    t0 = datetime(2026, 1, 14, 6, 0, tzinfo=timezone.utc)
+    obs = [Held(t0 + timedelta(hours=dt_h * (k + 1)), 50.0 - 4.0 * min(k, 1), drop, dt_h, 0.05)
+           for k, drop in enumerate((4.0, 0.0, 0.0))]
+    ep, none = UnflaggedCharge(), _rc_he.HeatStep(0.0, 0.0, dt_h, 0.01)
+    return obs, [ep.step(o, none, _UF_CAP) for o in obs]
+
+
+_uf_set_obs, _uf_set = _uf_settle()
+R.check(
+    "an unflagged fall is held, an unheated interval ending exactly DHW_CHARGE_SETTLE_HOURS after it "
+    "joins the wait, and the next unheated one releases all three as booked without the counter",
+    _uf_set == [([], True), ([], True), (_uf_set_obs, True)],
+    f"{_uf_set}",
+)
+
+
+# The wiring: the coordinator's own cycle read hands the meter whether its counter
+# sees the hot water (CONF_HEAT_METER_SEES_DHW) and no heater is on, and the
+# learner's call reads the step on the commanded split.
+def _uf_wired(sees_dhw, immersion=False):
+    c = _t2_coord(**{_rc_const.CONF_HEAT_ENERGY_ENTITY: "sensor.heat", _rc_const.CONF_HEAT_METER_SEES_DHW: sees_dhw})
+    c._current_action = {"power": 3.0, "dhw_power": 0.0}
+    c._immersion_active = immersion
+    hass = FakeHass({})
+    reader = _RcReader(hass, {_rc_const.CONF_DHW_TEMP_ENTITY: "sensor.tank", _rc_const.CONF_HEAT_ENERGY_ENTITY: "sensor.heat"}, now=lambda: _RC_NOW)
+    for i, temp in enumerate((50.0, 53.0)):
+        at = _RC_NOW + timedelta(minutes=30 * i)
+        hass.states._states["sensor.tank"] = FakeState(str(temp), last_updated=minutes_ago(1, _RC_NOW), unit="°C")
+        hass.states._states["sensor.heat"] = FakeState(str(10.0 + 2.0 * i), last_updated=minutes_ago(1, _RC_NOW),
+                                                       unit="kWh")
+        _rc_cm._observe_heat_energy(c, reader, at)
+    return _rc_he.meter_of(c).dhw_heat_step(c._commanded_split())
+
+
+_uf_w = (_uf_wired(True), _uf_wired(False), _uf_wired(True, immersion=True))
+R.check(
+    "the coordinator's cycle read gives the learner the counter's hot-water step where the counter "
+    "is declared to see the hot water; not declared, or with the immersion element on, none",
+    _uf_w[0] is not None and _uf_w[0].dhw_kwh == 2.0 and _uf_w[1] is None and _uf_w[2] is None,
+    f"{_uf_w}",
+)
+
+
+
+# The full cycle (``_update_current_state``) hands the learner that step: two
+# half-hour cycles of a counter stepping 2 kWh under a flat tank.
+def _rc_cycle(sees_dhw):
+    """The ``heat`` the DHW learner received on each of two cycles."""
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+           "outdoor_temp_entity": "sensor.outdoor", "optimization_interval": 30.0,
+           "dhw_temp_entity": "sensor.tank", _rc_const.CONF_HEAT_ENERGY_ENTITY: "sensor.heat",
+           _rc_const.CONF_HEAT_METER_SEES_DHW: sees_dhw}
+    coord, got = Coord(FakeHass(), FakeEntry(data=cfg)), []
+    coord._snapshots_loaded = True
+
+    async def _spy(temp, heat=None):
+        got.append(heat)
+
+    coord._dhw_learner.async_learn_dynamics = _spy
+    try:
+        for i, kwh in enumerate((10.0, 12.0)):
+            at = _RC_NOW + timedelta(minutes=30 * i)
+            _rc_dt.freeze(at)
+            for entity, value, unit in (("sensor.indoor", "21.0", "°C"), ("sensor.outdoor", "5.0", "°C"),
+                                        ("sensor.tank", "48.0", "°C"), ("sensor.heat", str(kwh), "kWh")):
+                coord.hass.states.set(entity, FakeState(value, last_updated=at, unit=unit))
+            asyncio.run(coord._update_current_state())
+    finally:
+        _rc_dt.freeze(None)
+    return got
+
+
+_rc_cyc = {s: _rc_cycle(s) for s in (True, False)}
+R.check(
+    "the coordinator's cycle hands the DHW learner the counter's hot-water step once it read at two "
+    "cycles and is declared to see the hot water (2 kWh over a flat tank: none evidenced, all of it "
+    "possible); a counter not declared to see it hands none, and the first cycle none",
+    _rc_cyc[True][0] is None and _rc_cyc[True][1][:3] == (0.0, 2.0, 0.5) and _rc_cyc[False] == [None, None],
+    f"{_rc_cyc}",
+)
+
+
 R.section("R11-OUTSIDE-HYBRID-SOURCE-P2 part E (#4001, Markus8510): the external-heat slot read by its unit")
 # A boiler power sensor in the slot is a reading, not a flue code. The D12
 # rows: a temperature (degC, degF, padded unit), power (W, kW), energy (kWh),
@@ -1146,5 +1997,318 @@ R.check(
     _pe_at(None, None) is None and _pe_at("unavailable", None) is None,
 )
 
+
+R.section("a stale reading keeps its value and withholds its ok_value, at every coordinator site (R11-D3-PINS-ok-value)")
+
+import re as _ov_re  # noqa: E402
+from pathlib import Path as _OvPath  # noqa: E402
+
+_OV_NOW = datetime(2026, 1, 10, 12, 0, tzinfo=UTC)
+#: Every key ``coordinator.py`` reads ``ok_value`` from, by the read it takes:
+#: dhw and buffer through the ``dhw``/``buffer`` readings, the rest inline.
+_OV_KEYS = {
+    _in_const.CONF_DHW_TEMP_ENTITY: ("read", "45.0", "°C"),
+    _in_const.CONF_BUFFER_TANK_TEMP_ENTITY: ("read", "40.0", "°C"),
+    _in_const.CONF_VALVE_OUTLET_TEMP_ENTITY: ("read", "38.0", "°C"),
+    _in_const.CONF_WOOD_TANK_TOP_ENTITY: ("read", "75.0", "°C"),
+    _in_const.CONF_WOOD_TANK_BOTTOM_ENTITY: ("read", "50.0", "°C"),
+    _in_const.CONF_POWER_ENTITY: ("read_power_kw", "2.0", "kW"),
+    _in_const.CONF_HOUSE_POWER_ENTITY: ("read_power_kw", "1.5", "kW"),
+    _in_const.CONF_ENERGY_ENTITY: ("read", "1234.5", "kWh"),
+}
+_OV_SRC = (_OvPath(__file__).resolve().parents[1]
+           / "custom_components/heatpump_optimizer/coordinator.py").read_text()
+_OV_LINES = [ln for ln in _OV_SRC.splitlines() if "ok_value" in ln]
+_OV_INLINE = _ov_re.compile(r"\.(read|read_power_kw)\((CONF_\w+)\)\.ok_value")
+_OV_SITES = {(m.group(1), getattr(_in_const, m.group(2))) for ln in _OV_LINES for m in _OV_INLINE.finditer(ln)}
+
+
+def _ov_read(key, age_minutes):
+    """A read of ``key`` from a polling source (re-reported ten minutes after its last change), ``age_minutes`` old.
+
+    Polling, because a power or energy source seen only on change is unbounded
+    (``INPUT_ON_CHANGE_MAX_AGE_MINUTES``) and could never be stale.
+    """
+    how, value, unit = _OV_KEYS[key]
+    hass = FakeHass({"sensor.x": FakeState(
+        value, last_updated=minutes_ago(age_minutes + 10.0, _OV_NOW),
+        last_reported=minutes_ago(age_minutes, _OV_NOW), unit=unit)})
+    return getattr(_InReader(hass, {key: "sensor.x"}, now=lambda: _OV_NOW), how)(key)
+
+
+_OV_FRESH = {k: _ov_read(k, 1.0) for k in _OV_KEYS}
+#: Aged an hour past the limit the read itself applies (``age_limit_for``).
+_OV_STALE = {k: _ov_read(k, (r.max_age_minutes or 0.0) + 60.0) for k, r in _OV_FRESH.items()}
+R.check(
+    "census precondition: every coordinator ok_value line is a dhw/buffer reading or an inline read of a "
+    "census key by the census's read, and every census key's read applies an age limit",
+    all(_OV_INLINE.search(ln) or _ov_re.search(r"\b(dhw|buffer)\.ok_value", ln) for ln in _OV_LINES)
+    and all(k in _OV_KEYS and _OV_KEYS[k][0] == how for how, k in _OV_SITES)
+    and all(isinstance(r.max_age_minutes, float) for r in _OV_FRESH.values()),
+    f"lines {_OV_LINES} sites {_OV_SITES}",
+)
+R.check(
+    "a reading past its age limit is stale, keeps its value, and its ok_value is None, on every key the "
+    "coordinator reads ok_value from (R11-D3-PINS-ok-value)",
+    all(r.stale and r.value is not None and r.ok_value is None for r in _OV_STALE.values()),
+    {k: (r.problem, r.value, r.ok_value) for k, r in _OV_STALE.items()},
+)
+R.check(
+    "null control: a fresh reading on the same keys is ok and its ok_value equals its value",
+    all(r.ok and r.ok_value is not None and r.ok_value == r.value for r in _OV_FRESH.values()),
+    {k: (r.problem, r.value, r.ok_value) for k, r in _OV_FRESH.items()},
+)
+
+
+R.section("R11-OUTSIDE-DHW-EVIDENCE-P3 (#4243, outside report): the duty role beyond the step ledger")
+# Carry fdea0996: an install planning no hot water (dhw_enabled False) whose pump
+# charges hot water itself. While the actual-duty role reads that charge, its
+# heating step writes the row a held disinfection writes: Heating + DHW where
+# offered, and the configured hot-water set-point. It never writes Heating or
+# the hot-water gate. Every other row writes what it wrote at the merge base.
+from types import SimpleNamespace  # noqa: E402
+from homeassistant.util import dt as _ep_dt  # noqa: E402
+from harness import FakeEntry as _EpEntry  # noqa: E402
+from heatpump_optimizer import heat_energy as _ep_he  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _ep_pa  # noqa: E402
+from heatpump_optimizer import pump_signals as _ep_ps  # noqa: E402
+import asyncio as _ep_aio  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
+from plants import _PA_T0, _PA_TUYA, _PaCoord  # noqa: E402
+
+_EP_OPTS = ("Heating", "DHW", "Heating + DHW")
+_ML_H, _ML_D, _ML_HD = pump_mode.MODE_HEAT, pump_mode.MODE_DHW, pump_mode.MODE_HEAT_DHW
+
+
+class _EpCoord:
+    """The arbiter's coordinator surface ``desired`` reads: a hass, an entry, the pass's inputs."""
+
+    def __init__(self, hass, config, params, disinfecting=False):
+        self.hass, self.entry = hass, _EpEntry(entry_id=f"ep{id(self)}")
+        self.inp = _ep_pa.ArbiterInputs(
+            hass=hass, config=config, mode="auto", plan=None, plan_stale=False, entry_released=False,
+            state=SimpleNamespace(outdoor_temperature=2.0, room_temperature=20.0, dhw_temperature=45.0),
+            thermal=SimpleNamespace(params=params), params=params, action={"heat_pump_on": True},
+            measured_power_kw=None, disinfecting=disinfecting, defrosting=None)
+
+
+def _ep_row(duty_state, dhw_enabled, options=_EP_OPTS, config_key=True, served="space", frost=False,
+            disinfecting=False, mode_entity=True, sel_state="Heating + DHW", flow=False):
+    """``desired``'s (mode, hot-water set-point, space set-point) for a ``served`` pass, the role reading
+    ``duty_state``; ``mode_entity`` False configures no mode select, ``flow`` a flow-unit space set-point."""
+    now = _ep_dt.utcnow()
+    params = SimpleNamespace(dhw_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
+                             max_electrical_power=5.0)
+    if dhw_enabled is not None:  # None: a params object that does not say
+        params.dhw_enabled = dhw_enabled
+    states = {"number.dhw": FakeState("50", attributes={"min": 20, "max": 60, "step": 1}),
+              "sensor.op": FakeState(duty_state, last_updated=now - timedelta(minutes=2), last_reported=now)}
+    config = {"pump_duty_mode": "control", "dhw_setpoint_entity": "number.dhw",
+              **({"heat_pump_duty_entity": "sensor.op"} if config_key else {})}
+    if mode_entity:
+        states["select.pump_mode"] = FakeState(sel_state, attributes={"options": list(options)})
+        config["heat_pump_mode_entity"] = "select.pump_mode"
+    if flow:
+        states["number.flow"] = FakeState("35", attributes={"min": 20, "max": 55, "step": 1})
+        config.update(space_setpoint_entity="number.flow", space_setpoint_unit="flow")
+    coord = _EpCoord(FakeHass(states), config, params, disinfecting)
+    cmd = _ep_pa.desired(coord, coord.inp, served, now, frost=frost)
+    return cmd.mode, cmd.dhw_setpoint, cmd.space_setpoint
+
+_EP_HD_ONLY, _EP_NO_HD = ("Heating + DHW",), ("Heating", "DHW")
+_ep_sel = {"all three": _EP_OPTS, "Heating + DHW only": _EP_HD_ONLY, "no Heating + DHW": _EP_NO_HD}
+_ep_own = {k: _ep_row("hot_water", False, o) for k, o in _ep_sel.items()}
+_ep_dis = {k: _ep_row("heating", False, o, disinfecting=True) for k, o in _ep_sel.items()}
+_ep_base = {k: _ep_row("heating", False, o) for k, o in _ep_sel.items()}
+_ep_null = {
+    "hot water planned": _ep_row("hot_water", True), "role reads idle": _ep_row("no_request", False),
+    "role reads defrost": _ep_row("defrost", False), "role unmapped": _ep_row("hot_water", False, config_key=False),
+    "params silent": _ep_row("hot_water", None),
+}
+_ep_frost = (_ep_row("hot_water", False, frost=True), _ep_row("heating", False, frost=True, disinfecting=True))
+_ep_dhw = (_ep_row("hot_water", False, served="dhw"), _ep_row("heating", False, served="dhw"))
+R.check(
+    "carry fdea0996 (#4243): with dhw_enabled False and the role reading hot water, the heating pass writes what "
+    "a held disinfection writes on each of 3 selects (Heating + DHW and the configured set-point; no mode where "
+    "Heating + DHW is not offered), never Heating or the lowered gate the base writes; a frost hold likewise; "
+    "null controls (hot water planned, the role reading idle or defrost, unmapped, params that do not say) "
+    "write the role-reading-heating row, and a hot-water pass is unchanged",
+    _ep_own == _ep_dis and _ep_own["all three"][0] == _ML_HD and _ep_own["no Heating + DHW"][0] is None
+    and _ep_base["all three"][0] == _ML_H and _ep_base["Heating + DHW only"][0] == _ML_HD
+    and _ep_base["Heating + DHW only"][1] != _ep_own["Heating + DHW only"][1]
+    and all(v == _ep_base["all three"] for v in _ep_null.values())
+    and _ep_frost[0] == _ep_frost[1] and _ep_dhw[0] == _ep_dhw[1] and _ep_dhw[0][0] == _ML_D,
+    f"own={_ep_own} dis={_ep_dis} base={_ep_base} null={_ep_null} frost={_ep_frost} dhw={_ep_dhw}",
+)
+
+# Carry fdea0996: the D12 rows beyond the mode select's options (review of 6d93d2af).
+# Each own charge (role hot water, dhw_enabled False) sits beside a held disinfection,
+# the role reading heating, and its null row (dhw_enabled True, the merge base's write).
+_EP_COOL = ("Heating", "Cooling", "DHW", "Heating + DHW")
+_ep_d12 = {
+    axis: {"own": _ep_row("hot_water", False, **kw), "disinfection": _ep_row("heating", False, disinfecting=True, **kw),
+           "role heating": _ep_row("heating", False, **kw), "null": _ep_row("hot_water", True, **kw)}
+    for axis, kw in {"no mode select": {"mode_entity": False}, "flow-unit space set-point": {"flow": True},
+                     "cooling select": {"options": _EP_COOL, "sel_state": "Cooling"}}.items()
+}
+R.check(
+    "carry fdea0996 D12 rows: with no mode select the own charge writes the disinfection's (None, 48, None), "
+    "not the lowered gate; on a flow-unit space set-point it writes (Heating + DHW, 48, 55) where heating "
+    "writes Heating; on a cooling select it writes nothing; each null row (hot water planned) is the base's",
+    _ep_d12["no mode select"]["own"] == _ep_d12["no mode select"]["disinfection"] == (None, 48.0, None)
+    and _ep_d12["no mode select"]["null"] == _ep_d12["no mode select"]["role heating"] == (None, 30.0, None)
+    and _ep_d12["flow-unit space set-point"]["own"] == _ep_d12["flow-unit space set-point"]["disinfection"]
+    == (_ML_HD, 48.0, 55.0)
+    and _ep_d12["flow-unit space set-point"]["null"] == _ep_d12["flow-unit space set-point"]["role heating"]
+    == (_ML_H, 48.0, 55.0)
+    and all(v == (None, None, None) for v in _ep_d12["cooling select"].values()),
+    str(_ep_d12),
+)
+
+
+def _ep_lead(duty_state, dhw_enabled):
+    """The mode ``_lead_mode`` writes on a switch-on into a heating step, the role reading ``duty_state``."""
+    real = _ep_dt.utcnow()  # the role's age is read on the wall clock, not the frozen one
+    coord = _PaCoord(_PA_TUYA, duties="ssss")
+    coord.hass.states.set("switch.hp", FakeState("off", last_updated=_PA_T0 - timedelta(hours=1)))
+    coord.hass.states.set("sensor.op", FakeState(duty_state, last_updated=real - timedelta(minutes=2),
+                                                 last_reported=real))
+    coord._config = EntryConfig.from_mapping({
+        "pump_duty_mode": "control", "heat_pump_mode_entity": "select.pump_mode",
+        "dhw_setpoint_entity": "number.dhw_set", "space_setpoint_entity": "number.water_set",
+        "space_setpoint_unit": "flow", "heat_pump_switch_entity": "switch.hp",
+        "heat_pump_duty_entity": "sensor.op", "mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0})
+    coord._thermal_params.dhw_enabled = dhw_enabled
+    _ep_dt.freeze(_PA_T0)
+    try:
+        _ep_aio.run(_ep_pa._lead_mode(coord, True))
+    finally:
+        _ep_dt.freeze(None)
+    return [data.get("option") for _d, _s, data in coord.hass.services.calls]
+
+
+_ep_ld = {k: _ep_lead(*k) for k in (("hot_water", False), ("heating", False), ("hot_water", True))}
+R.check(
+    "carry fdea0996 D12 row: the switch-on lead write (_lead_mode -> _mode_for) into a heating step under the "
+    "own charge writes Heating + DHW on Tuya; null: the role reading heating, and hot water planned, write Heating",
+    _ep_ld == {("hot_water", False): ["Heating + DHW"], ("heating", False): ["Heating"],
+               ("hot_water", True): ["Heating"]},
+    str(_ep_ld),
+)
+
+# Carry 886c2ffb: the metered heat's duty dwell reads the actual-duty role first,
+# as duty_ledger.dhw_evidence does; unread, the mode select as before.
+_EP_T0 = datetime(2026, 1, 12, 2, 0, tzinfo=UTC)
+
+
+def _ep_t(minutes):
+    return _EP_T0 + timedelta(minutes=minutes)
+
+
+def _ep_shares(reads):
+    """The dwell's (space h, hot-water h) over minutes 0..60 after ``reads``:
+    (minute, mode key, live, changed minute, role duty, role since minute)."""
+    m = _ep_he.HeatEnergyMeter()
+    for minute, key, live, changed, served, since in reads:
+        m.observe_mode(_ep_t(minute), key, live, None if changed is None else _ep_t(changed),
+                       served, None if since is None else _ep_t(since))
+    return m.dwell.shares(_ep_t(0), _ep_t(60))
+
+
+_EPH, _EPD = pump_mode.MODE_HEAT, pump_mode.MODE_DHW
+_ep_dw = {
+    # The select shows the optimizer's Heating write the whole hour; the role reads the pump's charge.
+    "owned Heating, role dhw": _ep_shares([(m, _EPH, True, -60, "dhw", -5) for m in (0, 30, 60)]),
+    "owned Heating, role dhw then space": _ep_shares(
+        [(0, _EPH, True, -60, "dhw", -5), (30, _EPH, True, -60, "dhw", -5), (60, _EPH, True, -60, "space", 45)]),
+    "role idle then space": _ep_shares(
+        [(0, _EPH, True, -60, "idle", -5), (30, _EPH, True, -60, "space", 30), (60, _EPH, True, -60, "space", 30)]),
+    "role defrost then dhw": _ep_shares(
+        [(0, _EPD, True, -60, "defrost", -5), (30, _EPD, True, -60, "dhw", 15), (60, _EPD, True, -60, "dhw", 15)]),
+    "role idle all hour": _ep_shares([(m, _EPH, True, -60, "idle", -5) for m in (0, 30, 60)]),
+    # Null: a select that reads back and no role, the base's split exactly.
+    "null: read-back select, no role": _ep_shares(
+        [(0, _EPD, True, -5, None, None), (30, _EPH, True, 30, None, None), (60, _EPH, True, 30, None, None)]),
+    "null: select not live, no role": _ep_shares([(m, _EPH, False, None, None, None) for m in (0, 30, 60)]),
+}
+_ep_od = {(k, live, s): _ep_he.observed_duty(k, live, s)
+          for k in (_EPH, _EPD, None) for live in (True, False) for s in ("space", "dhw", "idle", "defrost", None)}
+R.check(
+    "carry 886c2ffb (#4243): the heat split's dwell takes the role's duty over an owned Heating select (the "
+    "hour all hot water; 45 min of it then heating), idle and defrost weigh neither share and an all-idle hour "
+    "is unobserved; null: a read-back select and no role splits 30/30 min as at the base, a select not read "
+    "live is unobserved; observed_duty with no role reading is the base's rule on all 6 (key x live) cells",
+    _ep_dw == {"owned Heating, role dhw": (0.0, 1.0), "owned Heating, role dhw then space": (0.25, 0.75),
+               "role idle then space": (0.5, 0.0), "role defrost then dhw": (0.0, 0.75), "role idle all hour": None,
+               "null: read-back select, no role": (0.5, 0.5), "null: select not live, no role": None}
+    and all(v == ({_EPH: "space", _EPD: "dhw"}.get(k) if live else None)
+            for (k, live, s), v in _ep_od.items() if s is None)
+    and all(v == {"space": "space", "dhw": "dhw"}.get(s, _ep_he.NO_HEAT) for (k, live, s), v in _ep_od.items()
+            if s is not None),
+    f"{_ep_dw}",
+)
+
+
+def _ep_cycle(duty):
+    """observe_cycle's dwell over a half hour, the select live on Heating, the role reading ``duty``."""
+    m = _ep_he.HeatEnergyMeter()
+    prm = SimpleNamespace(max_electrical_power=6.0, cop_nominal_floored=3.0)
+    for i in range(2):
+        sig = SimpleNamespace(mode=SimpleNamespace(key=_EPH), mode_live=True, mode_changed_at=_ep_t(-60),
+                              duty=duty, duty_since=None if duty is None else _ep_t(-5))
+        m.observe_cycle(_ep_t(30 * i), sig, SimpleNamespace(ok=True, value=10.0 + i, entity_id="sensor.heat"),
+                        None, 30.0, (0.5, 2.0), prm)
+    return m.dwell.shares(_ep_t(0), _ep_t(30))
+
+
+R.check(
+    "carry 886c2ffb: HeatEnergyMeter.observe_cycle hands the signals' role duty to the dwell (a live Heating "
+    "select under a dhw reading is the half hour on hot water); null: no role reading, the select's heating",
+    _ep_cycle("dhw") == (0.0, 0.5) and _ep_cycle(None) == (0.5, 0.0),
+    f"{_ep_cycle('dhw')} {_ep_cycle(None)}",
+)
+
+class _EpReader:
+    """A reader whose duty role reads ``duty``, counting the reads."""
+
+    def __init__(self, text):
+        self.reads, self.text = 0, text
+        self.hass = FakeHass({"sensor.op": FakeState(text)} if text else {})
+
+    def read_state(self, key, valid):
+        self.reads += 1
+        return SimpleNamespace(ok=self.text is not None and valid(self.text), text=self.text, entity_id="sensor.op")
+
+
+_ep_rd = {(t, e): _EpReader(t) for t in ("hot_water", "heating", "no_request", "defrost", None) for e in (False, True)}
+_ep_pred = {k: _ep_ps.own_charge(r, k[1]) for k, r in _ep_rd.items()}
+R.check(
+    "carry fdea0996: pump_signals.own_charge is the role reading dhw on an install planning no hot water, and "
+    "nothing else of the 10 (role reading x dhw_enabled) cells; an install planning hot water never reads the role",
+    [k for k, v in _ep_pred.items() if v] == [("hot_water", False)]
+    and all(r.reads == 0 for k, r in _ep_rd.items() if k[1]),
+    str(_ep_pred),
+)
+
+# The modulation floor's set-point (pump_arbiter._floor_on_c, which inlines the former _or_hold):
+# the floor where modulation_floor_flow_c names one, the rated hold as the entity's target on no inlet read.
+_ep_fp = SimpleNamespace(min_electrical_power=1.0, max_electrical_power=5.0)
+_ep_fcfg = {"pump_duty_mode": "control", "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
+_ep_finp = _ep_pa.ArbiterInputs(
+    hass=FakeHass({"number.flow": FakeState("35", attributes={"min": 20, "max": 55, "step": 1})}), config=_ep_fcfg,
+    mode="auto", plan=None, plan_stale=False, entry_released=False,
+    state=SimpleNamespace(outdoor_temperature=2.0, room_temperature=20.0, dhw_temperature=45.0),
+    thermal=SimpleNamespace(params=_ep_fp), params=_ep_fp, action={}, measured_power_kw=None, disinfecting=False,
+    defrosting=None)
+_ep_floor = {c: _ep_pa._floor_on_c(_ep_finp, c) for c in (None, 25.0, 40.0)}
+_ep_hold = _ep_pa._as_target(_ep_fcfg, _ep_pa.FLOW_HOLD_C)
+R.check(
+    "the modulation floor's set-point is modulation_floor_flow_c's where it names one (inlets 25 and 40 C, "
+    "neither the hold) and the rated hold on no inlet read",
+    _ep_floor[None] == _ep_hold
+    and all(_ep_floor[c] == _ep_pa.modulation_floor_flow_c(c, _ep_pa._gate_c(_ep_finp), _ep_pa._floor_lift_k(_ep_finp))
+            != _ep_hold for c in (25.0, 40.0)),
+    f"{_ep_floor} hold={_ep_hold}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

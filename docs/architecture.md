@@ -120,7 +120,9 @@ custom_components/heatpump_optimizer/
 │                         #   and one coercion per key
 ├── store.py              # The store-load boundary: a Store whose loads refuse
 │                         #   non-finite numeric leaves
-├── config_flow.py        # Setup flow plus 25 option pages behind two menus
+├── config_flow.py        # Setup flow plus 27 option pages behind two menus
+├── settings_index.py     # Every option field across the pages: find a setting, and all
+│                         #   settings as redacted text
 ├── coordinator.py        # The update loop: read, fetch, solve, actuate, learn, publish
 ├── payload.py            # The typed contract of the payload the coordinator publishes
 ├── notifier.py           # The documented events, fired from the payload on each update
@@ -179,6 +181,8 @@ custom_components/heatpump_optimizer/
 ├── dhw_draws.py          # Learned per-window draw quantiles, including heavy days
 ├── dhw_learning.py       # The hot-water learner: hourly draw profile, day types,
 │                         #   standby rate, and the stores that persist them
+├── dhw_approach.py       # Learned minutes from a hot-water entry to supply
+│                         #   above the tank; raises the hot-water leg minimum
 │
 │   # Plumbing and layout
 ├── mixing_valve.py       # The valve that lets a buffer tank actually store heat
@@ -206,7 +210,8 @@ custom_components/heatpump_optimizer/
 ├── presets.py            # Building archetypes to thermal parameters
 ├── external_heat.py      # Wood-furnace detection with hysteresis and decay
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
-├── slab_seed.py          # Whether a floor-return reading may seed the slab estimate
+├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload
+├── slab_seed.py          # Whether a floor-return reading, or a kept estimate, may seed the slab estimate
 │
 │   # The pump's own account of itself
 ├── pump_mode.py          # Operating-mode vocabulary: can it heat, can it make
@@ -274,6 +279,7 @@ custom_components/heatpump_optimizer/
 │   # People, safety and actuation
 ├── away.py               # Away state, return time and deadline-driven recovery
 ├── boost.py              # Timed maximum-heat overlays, hot water or space
+├── hybrid_source.py      # The hybrid second source: its two switches, availability, freeze facts
 ├── manual_plan.py        # Pinned run slots, and what safety may still release
 ├── power_guard.py        # Live peak protection inside the metering window
 ├── freq_control.py       # Inverter frequency: observe first, actuate only on opt-in
@@ -330,7 +336,7 @@ These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`,
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`, `settings_index`, `slab_keep`,
 `store`, `supply_hold`. No module outside that set touches it: `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 

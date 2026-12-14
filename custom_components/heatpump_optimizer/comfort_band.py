@@ -29,7 +29,7 @@ be imported from anywhere in the integration without dragging the config flow
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field as _field
 from typing import Any
 
 from .const import (
@@ -75,6 +75,22 @@ class BandViolation:
     code: str
     #: The same finding as a sentence, for callers that raise.
     message: str
+    #: The numbers ``message`` formats, as text, for a translated template
+    #: that holds the sentence in each language (#3798).
+    numbers: dict[str, str] = _field(default_factory=dict, compare=False)
+
+    @property
+    def variant(self) -> str:
+        """``code``, with an out-of-band comfort split into day and night."""
+        if self.code != "comfort_outside_band":
+            return self.code
+        return "day_outside_band" if self.field in _DAY_FIELDS else "night_outside_band"
+
+
+#: The daytime comfort keys, whose out-of-band variant reads "daytime".
+_DAY_FIELDS = frozenset(
+    {CONF_COMFORT_TEMP_DAY, CONF_COMFORT_TEMP_DAY_WEEKEND, CONF_HOLIDAY_COMFORT_DAY}
+)
 
 
 def effective(
@@ -111,6 +127,10 @@ def dhw_deadband(
     return minimum, setpoint, setpoint - DHW_MIN_TEMP_SETPOINT_MARGIN
 
 
+def _band(value: float, minimum: float, maximum: float) -> dict[str, str]:
+    return {"value": f"{value:g}", "minimum": f"{minimum:g}", "maximum": f"{maximum:g}"}
+
+
 def _pair_violations(
     found: list[BandViolation],
     eff: Callable[[str, Any], float],
@@ -143,6 +163,7 @@ def _pair_violations(
                 "night_above_day",
                 f"A night-time comfort temperature of {pair_night:g} °C "
                 f"is above the {pair_day:g} °C daytime one",
+                {"night": f"{pair_night:g}", "day": f"{pair_day:g}"},
             )
         )
     if pair_start >= pair_end:
@@ -152,6 +173,7 @@ def _pair_violations(
                 "day_window_empty",
                 f"The heating day would start at {pair_start}:00 and end "
                 f"at {pair_end}:00, leaving no daytime period at all",
+                {"start": str(pair_start), "end": str(pair_end)},
             )
         )
     if pair_day < minimum or pair_day > maximum:
@@ -161,6 +183,7 @@ def _pair_violations(
                 "comfort_outside_band",
                 f"A daytime comfort temperature of {pair_day:g} °C is "
                 f"outside the {minimum:g}-{maximum:g} °C comfort band",
+                _band(pair_day, minimum, maximum),
             )
         )
     pair_night_low = (
@@ -173,6 +196,7 @@ def _pair_violations(
                 "comfort_outside_band",
                 f"A night-time comfort temperature of {pair_night:g} °C "
                 f"is outside the {minimum:g}-{maximum:g} °C comfort band",
+                _band(pair_night, minimum, maximum),
             )
         )
 
@@ -201,6 +225,7 @@ def violations(
                 "min_above_target",
                 f"A coldest acceptable temperature of {minimum:g} °C is above "
                 f"the {target:g} °C target",
+                {"minimum": f"{minimum:g}", "target": f"{target:g}"},
             )
         )
     if target > maximum:
@@ -210,6 +235,7 @@ def violations(
                 "max_below_target",
                 f"A warmest acceptable temperature of {maximum:g} °C is below "
                 f"the {target:g} °C target",
+                {"maximum": f"{maximum:g}", "target": f"{target:g}"},
             )
         )
     if night > day:
@@ -219,6 +245,7 @@ def violations(
                 "night_above_day",
                 f"A night-time comfort temperature of {night:g} °C is above "
                 f"the {day:g} °C daytime one",
+                {"night": f"{night:g}", "day": f"{day:g}"},
             )
         )
     # get_comfort_temp only returns the day value for start <= hour < end, so
@@ -230,6 +257,7 @@ def violations(
                 "day_window_empty",
                 f"The heating day would start at {start}:00 and end at "
                 f"{end}:00, leaving no daytime period at all",
+                {"start": str(start), "end": str(end)},
             )
         )
     # Day and night comfort must sit inside the band itself: the reported
@@ -250,6 +278,7 @@ def violations(
                 "comfort_outside_band",
                 f"A daytime comfort temperature of {day:g} °C is outside "
                 f"the {minimum:g}-{maximum:g} °C comfort band",
+                _band(day, minimum, maximum),
             )
         )
     night_below_band = night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX
@@ -260,6 +289,7 @@ def violations(
                 "comfort_outside_band",
                 f"A night-time comfort temperature of {night:g} °C is "
                 f"outside the {minimum:g}-{maximum:g} °C comfort band",
+                _band(night, minimum, maximum),
             )
         )
 
@@ -306,3 +336,20 @@ def errors(candidate: dict[str, Any], current: dict[str, Any]) -> dict[str, str]
 def describe(found: list[BandViolation]) -> str:
     """The findings as one sentence, for a caller that raises."""
     return "; ".join(v.message for v in found)
+
+
+def numbers(found: list[BandViolation]) -> dict[str, str] | None:
+    """The first finding's numbers plus ``count``, for its variant's template.
+
+    Each variant's template (``comfort_band_<variant>``, and the repair's
+    ``comfort_band_contradiction_<variant>``) holds its sentence in every
+    language, so no English prose reaches a translated message (#3798);
+    ``describe`` stays the message, the log and the trace, which keep every
+    finding. No finding, no numbers.
+    """
+    return {**found[0].numbers, "count": str(len(found))} if found else None
+
+
+def variant_key(found: list[BandViolation], family: str) -> str | None:
+    """``family``'s key for the first finding's variant, or ``None`` with none."""
+    return f"{family}_{found[0].variant}" if found else None

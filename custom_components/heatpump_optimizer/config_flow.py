@@ -17,7 +17,6 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import entity_registry as er, selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.translation import async_get_translations
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
@@ -65,6 +64,7 @@ from .const import (
     CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
     FAULT_TEXT_ENTITIES_MAX,
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+    CONF_HEAT_PUMP_DUTY_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
@@ -147,7 +147,12 @@ from .const import (
     CONF_SLAB_THERMAL_MASS,
     CONF_SLAB_HEAT_TRANSFER,
     CONF_HEAT_PUMP_COP_NOMINAL,
+    CONF_COP_ENTITY,
+    CONF_COP_LEARNING_ENABLED,
     CONF_COP_MAP,
+    CONF_COP_SEES_DHW,
+    CONF_COP_SOURCE,
+    DEFAULT_COP_LEARNING_ENABLED,
     CONF_COP_MAP_INCLUDES_DEFROST,
     DEFAULT_COP_MAP,
     DEFAULT_COP_MAP_INCLUDES_DEFROST,
@@ -496,16 +501,18 @@ from . import (
     grid_fee,
     mixing_valve,
     modbus_prefill,
+    power_guard,
     prefill_offer,
     presets,
     quick_setup,
     rooms,
+    settings_index,
     topology,
 )
 from .wood_fuel import wood_furnace_on
 from .entry_config import placed
-from . import cop_law
-from .flow_meter import house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
+from . import cop_law, silent_mode
+from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
 from .thermal_model import (
     ThermalParameters,
     dhw_enabled_from_config,
@@ -1317,34 +1324,6 @@ def _quick_setup_schema(
     )
 
 
-async def _translated_menu(
-    hass: HomeAssistant, flow_type: str, step_id: str, labels: dict[str, str]
-) -> dict[str, str]:
-    """Menu entries as explicit ``step id -> label`` pairs.
-
-    Passing plain step ids instead would leave the frontend to translate
-    them, and it renders an empty row when that lookup comes back empty,
-    which shows up as a menu of unreadable blank lines. Supplying the label
-    ourselves means the menu is always legible; the translation is still
-    used whenever it resolves.
-    """
-    labels = dict(labels)
-    try:
-        translations = await async_get_translations(
-            hass, hass.config.language, flow_type, {DOMAIN}
-        )
-    except Exception:  # noqa: BLE001 - a menu must never fail to render
-        _LOGGER.debug("Could not load %s menu translations", flow_type, exc_info=True)
-        return labels
-
-    prefix = f"component.{DOMAIN}.{flow_type}.step.{step_id}.menu_options."
-    for entry in labels:
-        translated = translations.get(f"{prefix}{entry}")
-        if translated:
-            labels[entry] = translated
-    return labels
-
-
 def _user_credentials_fields() -> dict[Any, Any]:
     """Name, price source and weather — token only when the source is Tibber."""
     return {
@@ -1578,6 +1557,9 @@ _ADVANCED: Final = "advanced"
 
 _OPTION_PAGES: Final[tuple[_P, ...]] = (
     _P("setup_overview", "Your system, as configured", _TOP),
+    # #4244: a setting found without knowing its page, and every setting as text.
+    _P("find_setting", "Find a setting", _TOP),
+    _P("all_settings", "All settings as text", _TOP),
     _P("comfort", "Comfort and temperatures", _TOP),
     _P("hot_water", "Hot water", _TOP),
     _P("tuning", "Savings vs comfort", _TOP),
@@ -1707,6 +1689,9 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities_metering", CONF_ENERGY_ENTITY, _STORED, _entity_of('sensor', 'energy'), group="meters"),
     _F("entities_metering", CONF_HEAT_ENERGY_ENTITY, _STORED, _entity_of('sensor', 'energy'), group="meters"),
     _F("entities_metering", CONF_HEAT_METER_SEES_DHW, DEFAULT_HEAT_METER_SEES_DHW, selector.BooleanSelector(), group="meters"),
+    _F("entities_metering", CONF_COP_ENTITY, _STORED, _entity_of('sensor'), group="meters"),  # #4002: the COP evidence alone
+    _F("entities_metering", CONF_COP_SOURCE, DEFAULT_METER_SOURCE, _select(_METER_SOURCES, "meter_source"), when=lambda c: bool(c.get(CONF_COP_ENTITY)), group="meters"),
+    _F("entities_metering", CONF_COP_SEES_DHW, _Computed(lambda cur, hass: cur.get(CONF_HEAT_METER_SEES_DHW, DEFAULT_HEAT_METER_SEES_DHW)), selector.BooleanSelector(), when=lambda c: bool(c.get(CONF_COP_ENTITY)), group="meters"),
     _F("entities_metering", CONF_HOUSE_POWER_ENTITY, _STORED, _entity_of('sensor', 'power'), group="meters"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY, _STORED, _entity_of('number'), group="compressor"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_SENSOR, _STORED, _entity_of('sensor', 'frequency'), group="compressor"),
@@ -1745,6 +1730,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # So the domain list comes from ``topology.FLAG_DOMAINS`` directly, which
     # is the same tuple the card slots' flags are built from.
     _F("entities_pump", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
+    _F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED, _entity_of(["sensor", "select", "input_select"])),
     _F("entities_pump", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
     _F("entities_pump", CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
     # The water the pump is moving (#1067). Options-only for the same reason
@@ -1859,6 +1845,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("thermal_model", CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, _SUGGESTED, _number(0, MAX_HEAT_PUMP_COP_PARTLOAD_DERATE, 0.01)),
     _F("thermal_model", CONF_COP_MAP, _Suggested(DEFAULT_COP_MAP), _multiline_text()),
     _F("thermal_model", CONF_COP_MAP_INCLUDES_DEFROST, _Suggested(DEFAULT_COP_MAP_INCLUDES_DEFROST), selector.BooleanSelector()),
+    _F("thermal_model", CONF_COP_LEARNING_ENABLED, _Suggested(DEFAULT_COP_LEARNING_ENABLED), selector.BooleanSelector()),
     # -- thermal_model_zones
     _F("thermal_model_zones", CONF_TWO_ZONE_MODE, _Suggested(TWO_ZONE_MODE_AUTO), _select(list(TWO_ZONE_MODES), 'two_zone_mode'), group="mode"),
     _F("thermal_model_zones", CONF_UPPER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones"),
@@ -1924,8 +1911,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("grid_connection", CONF_MAIN_FUSE_A, DEFAULT_MAIN_FUSE_A, _number(0, 125, 1, 'A')),
     _F("grid_connection", CONF_MAIN_FUSE_PHASES, DEFAULT_MAIN_FUSE_PHASES, _number(1, 3, 1, slider=True)),
     _F("grid_connection", CONF_FUSE_GUARD_ENABLED, DEFAULT_FUSE_GUARD_ENABLED, bool),
-    _F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool),
-    _F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True)),
+    _F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool, when=power_guard.has_lever),
+    _F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True), when=power_guard.has_lever),
     _F("grid_connection", CONF_SILENT_MODE_WINDOWS, DEFAULT_SILENT_MODE_WINDOWS, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
     _F("grid_connection", CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION, _number(CAPACITY_FLOOR_FRACTION, 1.0, 0.05, slider=True)),
     # -- grid_fees
@@ -1963,7 +1950,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("learning_features", CONF_CAPACITY_CURVE_ENABLED, DEFAULT_CAPACITY_CURVE_ENABLED, bool, group="model"),
     _F("learning_features", CONF_SOLAR_APERTURE_LEARNING_ENABLED, DEFAULT_SOLAR_APERTURE_LEARNING_ENABLED, bool, group="model"),
     _F("learning_features", CONF_INTERNAL_GAINS_LEARNING_ENABLED, DEFAULT_INTERNAL_GAINS_LEARNING_ENABLED, bool, group="model"),
-    _F("learning_features", CONF_CURVE_LEARNING_ENABLED, DEFAULT_CURVE_LEARNING_ENABLED, bool, group="model"),
+    _F("learning_features", CONF_CURVE_LEARNING_ENABLED, DEFAULT_CURVE_LEARNING_ENABLED, bool, when=heat_curve.commanded, group="model"),
     # -- modbus_prefill: only the prefix is a row; the preview it opens is
     # built from the rows of the keys it suggests (``_prefill_schema``).
     _F("modbus_prefill", CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
@@ -2413,17 +2400,25 @@ def _written_entity_collision(merged: Mapping[str, Any]) -> dict[str, str]:
     return {}
 
 
-def _uncapped_schedule_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+def _silent_schedule_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
     """A kept night-mode schedule whose power fraction in force is 1.0 caps
-    nothing (D17-s2-04); the pre-fill page shows the fraction beside it
-    (``_PREFILL_PAIRED``), so the refusal lands on that field."""
-    if not saved.get(CONF_SILENT_MODE_WINDOWS):
-        return {}
+    nothing (D17-s2-04); one that caps under an on/off compressor's floor
+    leaves it nothing (``_silent_floor_errors``). The pre-fill page shows the
+    fraction beside it (``_PREFILL_PAIRED``), so either refusal lands there."""
     fraction = comfort_band.effective(
         saved, current, CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION
     )
-    if fraction >= 1.0:
+    if saved.get(CONF_SILENT_MODE_WINDOWS) and fraction >= 1.0:
         return {CONF_SILENT_MODE_FRACTION: "silent_mode_fraction_uncapped"}
+    return _silent_floor_errors(saved, current, CONF_SILENT_MODE_FRACTION)
+
+
+def _silent_floor_errors(saved: Mapping[str, Any], current: Mapping[str, Any], field: str) -> dict[str, str]:
+    """``silent_mode.no_level_left`` on what a save touching either half of the
+    pair would store (the compressor's mode rides the floor's page), refused on ``field``."""
+    pair = {CONF_SILENT_MODE_WINDOWS, CONF_SILENT_MODE_FRACTION, CONF_HEAT_PUMP_MIN_POWER, CONF_HEAT_PUMP_MAX_POWER}
+    if saved.keys() & pair and silent_mode.no_level_left({**current, **saved}):
+        return {field: "silent_mode_under_floor"}
     return {}
 
 
@@ -2451,7 +2446,7 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
         if problem is not None:
             errors[key] = problem
     if CONF_SILENT_MODE_WINDOWS not in errors:
-        errors.update(_uncapped_schedule_errors(saved, current))
+        errors.update(_silent_schedule_errors(saved, current))
     if {CONF_DHW_SETPOINT, CONF_DHW_MIN_TEMP} & saved.keys() and _dhw_min_too_close(
         saved, current
     ):
@@ -2947,7 +2942,7 @@ class HeatPumpOptimizerConfigFlow(
         """
         return self.async_show_menu(
             step_id="finish_setup",
-            menu_options=await _translated_menu(
+            menu_options=await settings_index.translated_menu(
                 self.hass,
                 "config",
                 "finish_setup",
@@ -3056,7 +3051,7 @@ class HeatPumpOptimizerConfigFlow(
         """
         return self.async_show_menu(
             step_id="building",
-            menu_options=await _translated_menu(
+            menu_options=await settings_index.translated_menu(
                 self.hass,
                 "config",
                 "building",
@@ -3517,7 +3512,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             if check is not None:
                 errors = await check(cleaned, current)
             errors = errors or _written_entity_collision(merged) or needs_probes(cleaned, current) or house_meter_refusal(
-                cleaned, current)
+                cleaned, current) or cop_entity_needs_power(cleaned, current)
             if not errors:
                 return await self._save_or_menu(
                     house_meter_page(finish(cleaned, merged) if finish is not None else cleaned, current)
@@ -3556,7 +3551,11 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         current = self._current
         if user_input is not None:
             user_input = _flatten_section_input(user_input)
-            errors = _power_errors(user_input, current) or _partload_errors(user_input, current) or cop_law.map_errors(user_input.get(CONF_COP_MAP), CONF_COP_MAP)
+            errors = (
+                _power_errors(user_input, current) or _partload_errors(user_input, current)
+                or cop_law.map_errors(user_input.get(CONF_COP_MAP), CONF_COP_MAP)
+                or _silent_floor_errors(user_input, current, CONF_HEAT_PUMP_MIN_POWER)
+            )
             if not errors:
                 saved = dict(user_input)
                 _disarm_preset_on_derived_edit(saved, self._current)
@@ -3564,26 +3563,23 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             current = {**current, **user_input}
         return errors, current
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Show the top-level options menu."""
-        labels = {step: self._MENU_LABELS[step] for step in self._TOP_MENU}
-        labels["advanced"] = self._ADVANCED_LABEL
-        return self.async_show_menu(
-            step_id="init",
-            menu_options=await _translated_menu(self.hass, "options", "init", labels),
-        )
+    async def _menu(self, step_id: str, steps: tuple[str, ...], **extra: str) -> ConfigFlowResult:
+        """One of the two menus over ``_OPTION_PAGES``, labels translated."""
+        labels = {**{step: self._MENU_LABELS[step] for step in steps}, **extra}
+        return self.async_show_menu(step_id=step_id, menu_options=await settings_index.translated_menu(
+            self.hass, "options", step_id, labels))
 
-    async def async_step_advanced(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Show the top-level options menu."""
+        return await self._menu("init", self._TOP_MENU, advanced=self._ADVANCED_LABEL)
+
+    async def async_step_advanced(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show the advanced submenu of set-once pages."""
-        labels = {step: self._MENU_LABELS[step] for step in self._ADVANCED_MENU}
-        return self.async_show_menu(
-            step_id="advanced",
-            menu_options=await _translated_menu(self.hass, "options", "advanced", labels),
-        )
+        return await self._menu("advanced", self._ADVANCED_MENU)
+
+    # #4244: the cross-page view of these pages is ``settings_index``'s.
+    async_step_find_setting = settings_index.find_step(_OPTION_PAGES, _page_schema)
+    async_step_all_settings = settings_index.text_step(_OPTION_PAGES, _page_schema)
 
     async def async_step_setup_overview(
         self, user_input: dict[str, Any] | None = None
@@ -3998,7 +3994,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         problem = dhw_spec_problem(submit[CONF_SILENT_MODE_WINDOWS])
         if problem == DHW_ERROR_TOO_SHORT:
             problem = "silent_mode_window_too_short"
-        return {} if problem is None else {CONF_SILENT_MODE_WINDOWS: problem}
+        return {CONF_SILENT_MODE_WINDOWS: problem} if problem else _silent_floor_errors(submit, _current, CONF_SILENT_MODE_FRACTION)
 
     async def async_step_grid_fees(
         self, user_input: dict[str, Any] | None = None

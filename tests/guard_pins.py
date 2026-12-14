@@ -92,9 +92,9 @@ def _idle_cooling_learned() -> bool:
         learner.last_temp_sample = 55.0
         learner.last_sample_time = now - timedelta(hours=1)
         learner.heating_since_sample = False
-        before = learner.cooling_samples
+        before = learner.standby.samples
         asyncio.run(learner.async_learn_dynamics(53.0))
-        return learner.cooling_samples > before
+        return learner.standby.samples > before
     finally:
         dt_util.freeze(None)
 
@@ -277,7 +277,7 @@ def _draw_folded_only_without_external_heat() -> bool:
             return None
 
         learner.async_save_draws = _no_save
-        learner.cooling_rate = 0.3
+        learner.standby.rate = 0.3
         # 07:00 lies in the stock morning window; a 2 °C drop in 15 min at
         # 55 °C is well beyond standby.
         now = datetime(2026, 1, 15, 7, 0, tzinfo=timezone.utc)
@@ -3277,7 +3277,7 @@ def _lrn_cop_scale(electrical_kw):
     c._apply_cop_scale(1.0)
     # An inferred sample (the default config has no heat meter, which would refuse it first).
     with mock.patch.object(coordinator_mod, "probe_install",
-                           lambda cfg: SimpleNamespace(cop_sample=lambda h, d: False)):
+                           lambda cfg: SimpleNamespace(cop_sample=lambda h, d: False, cop_sensor=False)):
         c._fold_cop_evidence(3.0, electrical_kw, None, (3.0, False, None))
     return round(float(c._cop_scale), 6)
 
@@ -3533,7 +3533,8 @@ def _lrn_pin_cd6eee1c():
 
 # _on_power_event: the meter listener's weighted fold and the guard's billed line.
 def _lrn_power(tariff, events, peaks=()):
-    c = _lrn_coord()
+    # The ECL110 /set topic is the guard's lever (R11-D12-peak-guard-lever).
+    c = _lrn_coord(ecl110_displace_set_topic="ecl110/displace/set")
     t0 = datetime(2026, 7, 15, 12, 0, tzinfo=timezone.utc)
     tracker = tariff_mod.PeakTracker()
     if peaks:
@@ -3633,7 +3634,7 @@ def _lrn_pin_df697cc0():
 
 
 def _lrn_curve(margin, bias):
-    c = _lrn_coord(_LRN_ROOMS, curve_learning_enabled=True)
+    c = _lrn_coord(_LRN_ROOMS, curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
     lr = c._curve_learner
     lr.bias, lr.comfortable_days, lr.resets = bias, 5, 0
     with mock.patch.object(coordinator_mod, "worst_zone_margin_k", lambda temps, floor: margin), \
@@ -3746,15 +3747,20 @@ def _svd_opt(n=4, **params):
 
 
 def _svd_coopt(space0, dhw0, score):
-    """(re-plan asked for, re-plan adopted) from _co_optimize on a 4-step plan, 5 kW ceiling, best score 10."""
+    """(re-plan asked for, re-plan adopted) from _co_optimize on a 4-step plan, 5 kW ceiling, best score 10; each
+    side's tank walk breaches nothing, so ``_hot_water_better`` ranks the scores alone."""
     import heatpump_optimizer.optimizer as om
     built, new = [], np.array([0.0, 1.0, 0.0, 0.0])
     planner = SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: None)
+    h = SimpleNamespace(initial_state=None, step_hours=None, dt=1.0, valve_targets=None, prices=None)
     with mock.patch.object(om.duty_legs, "space_headroom", lambda *a: np.full(4, 5.0)), \
             mock.patch.object(om, "_dhw_build", lambda *a, **k: (
-                built.append(1) or SimpleNamespace(schedule=new), None)):
+                built.append(1) or SimpleNamespace(schedule=new), None)), \
+            mock.patch.object(om.WeatherSeries, "from_horizon", lambda h: None), \
+            mock.patch.object(ThermalModel, "simulate_trajectory_with_dhw", lambda self, **k: (None,) * 8), \
+            mock.patch.object(om, "hot_water_breach_cost", lambda *a: 0.0):
         out = _svd_opt(dhw_enabled=True)._co_optimize(
-            None, space_power=np.array([space0, 1.0, 1.0, 1.0]), dhw_power=np.array([dhw0, 0.0, 0.0, 0.0]),
+            h, space_power=np.array([space0, 1.0, 1.0, 1.0]), dhw_power=np.array([dhw0, 0.0, 0.0, 0.0]),
             status="ok", best_score=10.0, solve_space=lambda r, s: (s, "cand", score), p_max=5.0,
             planner=planner)
     return bool(built), bool(np.array_equal(out[1], new))
@@ -3841,7 +3847,7 @@ def _pin_a4f4c88e():
 def _pin_0a40fc8d():
     """_better_objective: the right plan wins when it is finite and lower, or the left is not finite (0a40fc8d)."""
     from heatpump_optimizer.optimizer import _better_objective
-    lo, hi, bad = (SimpleNamespace(objective_value=v) for v in (1.0, 2.0, float("inf")))
+    lo, hi, bad = (SimpleNamespace(objective_value=v, dhw_breach_cost=0.0) for v in (1.0, 2.0, float("inf")))
     return (_better_objective(hi, lo) is lo and _better_objective(bad, hi) is hi
             and _better_objective(lo, hi) is lo and _better_objective(lo, bad) is lo)
 
@@ -5150,19 +5156,15 @@ def _pin_9644a454():
             and one["rain_anticipation_factor"] < two["rain_anticipation_factor"])
 
 
-def _svg_dhw_solve(hour=0, tank=42.0, cap20=None):
+def _svg_dhw_solve(hour=0, tank=42.0, p_max=None):
     """(OptimizationResult, the logged DHW active-step count) of a 24 h hot-water optimize."""
     import heatpump_optimizer.optimizer as om
-    from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
-    o = HeatPumpOptimizer(ThermalModel(ThermalParameters(dhw_enabled=True)), OptimizationConfig(
+    from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs
+    params = ThermalParameters(dhw_enabled=True, **({} if p_max is None else {"max_electrical_power": p_max}))
+    o = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(
         horizon_hours=24, time_step_minutes=60, target_temp=21.0, min_temp=19.0, max_temp=23.0))
     prices = np.array([0.5] * 6 + [1.0] * 10 + [3.0] * 4 + [1.0] * 4)
-    limits = None
-    if cap20 is not None:
-        caps = np.full(24, 6.0)
-        caps[20] = cap20
-        limits = SolveLimits(power_caps_extra=caps)
-    outdoor = 5.0 if cap20 is not None else -5.0
+    outdoor = 5.0 if p_max is not None else -5.0
     logged = []
 
     class _Grab(logging.Handler):
@@ -5177,8 +5179,7 @@ def _svg_dhw_solve(hour=0, tank=42.0, cap20=None):
             state=ThermalState(room_temperature=21.0, slab_temperature=25.0, outdoor_temperature=outdoor,
                                dhw_temperature=tank),
             start_time=datetime(2026, 1, 15, hour, 0),
-            forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(24, outdoor)),
-            **({"limits": limits} if limits is not None else {})))
+            forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(24, outdoor))))
     finally:
         om._LOGGER.removeHandler(grab)
         om._LOGGER.setLevel(level)
@@ -5189,9 +5190,9 @@ _SVG_CAPPED: list = []
 
 
 def _svg_capped():
-    """The 0.1 kW-capped hot-water solve, shared by three pins: (result, logged count, steps at exactly 0.1 kW)."""
+    """A 0.125 kW nameplate's hot-water solve (its run power floors at 0.1 kW), shared by three pins: (result, logged count, steps at exactly 0.1 kW)."""
     if not _SVG_CAPPED:
-        r, logged = _svg_dhw_solve(cap20=0.1)
+        r, logged = _svg_dhw_solve(p_max=0.125)
         _SVG_CAPPED.append((r, logged, int(np.sum(np.asarray(r.dhw_power_schedule, dtype=float) == 0.1))))
     return _SVG_CAPPED[0]
 
@@ -7051,13 +7052,12 @@ def _mpo_forecast(solar, precip=None, outdoor=None, n=None):
         np.full(n, 0.0) if outdoor is None else np.array(outdoor, dtype=float), 1.0)
 
 
-def _mpo_dhw_plan(cap=None, hour=6):
+def _mpo_dhw_plan(p_max=None, hour=6):
     """A 6-step hot-water + space solve from a 40 C tank starting at ``hour``:00 (the
-    default windows are 06-10 and 17-22), under a total-power cap of ``cap`` kW on
-    every step (None: uncapped)."""
+    default windows are 06-10 and 17-22), on a ``p_max`` kW nameplate (None: the default)."""
     from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
-    lim = SolveLimits() if cap is None else SolveLimits(power_caps_extra=np.full(6, cap))
-    res = _mpo_opt(dhw_enabled=True).optimize(inputs=SolveInputs(
+    lim = SolveLimits()
+    res = _mpo_opt(dhw_enabled=True, **({} if p_max is None else {"max_electrical_power": p_max})).optimize(inputs=SolveInputs(
         state=ThermalState(room_temperature=20.0, slab_temperature=22.0, outdoor_temperature=-5.0,
                            dhw_temperature=40.0),
         start_time=datetime(2026, 1, 15, hour, 0),
@@ -7093,8 +7093,8 @@ def _mpo_5b2af4e0():
 def _mpo_26cd5e23():
     """_better_objective: a right plan exactly 1e-9 lower than the left does not displace it (26cd5e23)."""
     from heatpump_optimizer.optimizer import _better_objective
-    left, right = SimpleNamespace(objective_value=1.0), SimpleNamespace(objective_value=1.0 - 1e-9)
-    clear = SimpleNamespace(objective_value=0.5)
+    left, right = (SimpleNamespace(objective_value=v, dhw_breach_cost=0.0) for v in (1.0, 1.0 - 1e-9))
+    clear = SimpleNamespace(objective_value=0.5, dhw_breach_cost=0.0)
     return _better_objective(left, right) is left and _better_objective(left, clear) is clear
 
 
@@ -7491,10 +7491,10 @@ def _mpo_8d062eb9():
 
 
 def _mpo_dhw_floor_level():
-    """Two plans from 02:00, ahead of the 06:00 window. One is capped at 0.1 kW total, so its
+    """Two plans from 02:00, ahead of the 06:00 window. One is on a 0.125 kW nameplate, so its
     blocks sit at the planner's 0.1 kW floor, which dhw_planner.py calls an infeasibility, not a
-    plan. The other is uncapped, and its block is real heating."""
-    return _mpo_dhw_plan(0.1, hour=2), _mpo_dhw_plan(hour=2)
+    plan. The other is the default pump, and its block is real heating."""
+    return _mpo_dhw_plan(0.125, hour=2), _mpo_dhw_plan(hour=2)
 
 
 def _mpo_ac159d7b():
@@ -7936,7 +7936,7 @@ def main() -> int:
     R.check(
         "an idle interval teaches the tank cooling rate",
         _idle_cooling_learned(),
-        "async_learn_cooling must run when the tank was not heated",
+        "StandbyCooling.async_learn must run when the tank was not heated",
     )
     R.check(
         "a wood-coil install captions the hot-water tank",

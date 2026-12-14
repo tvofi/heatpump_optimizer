@@ -397,7 +397,7 @@ things are left behind on purpose, because deleting them is your call:
   removal: a heat-curve entity is the one exception, written back when the
   integration unloads (0 for an offset, the value it held before the first
   write for a stored parameter).
-- **The learned state.** Every entry keeps its learners and ledgers in twelve files
+- **The learned state.** Every entry keeps its learners and ledgers in thirteen files
   under `.storage/` in your configuration directory, and Home Assistant does not
   delete an integration's store files with the entry:
   `heatpump_optimizer_<entry id>_thermal_learning`,
@@ -410,8 +410,10 @@ things are left behind on purpose, because deleting them is your call:
   `heatpump_optimizer_<entry id>_dhw_draws`,
   `heatpump_optimizer_<entry id>_dhw_legionella`,
   `heatpump_optimizer_<entry id>_manual_plan`,
-  `heatpump_optimizer_<entry id>_away` and
-  `heatpump_optimizer_<entry id>_boost`. Delete them by hand for a clean
+  `heatpump_optimizer_<entry id>_away`,
+  `heatpump_optimizer_<entry id>_boost` and
+  `heatpump_optimizer_<entry id>_hybrid_source` (written only with a hybrid
+  second heat source configured). Delete them by hand for a clean
   slate; a re-added entry gets a new id and never reads them.
 - **The dashboard card.** The Lovelace resource the integration registered,
   `/heatpump_optimizer_static/heatpump-optimizer-card.js`, stays in
@@ -949,9 +951,12 @@ Full theory, with every mechanism and its defaults:
 ## Changing settings after setup
 
 Open the integration and choose **Configure**. Instead of one long form you get a
-menu of 25 pages — 24 you can edit plus a read-only overview — and each can be
-edited independently. The pages you revisit sit at the top; everything you
+menu of 27 pages — 25 with fields to fill in plus two read-only pages, an
+overview of your system and every setting as text — and each settings page
+saves independently. The pages you revisit sit at the top; everything you
 typically set once lives one click further, under **Advanced settings**.
+**Find a setting** opens the page a setting lives on from a word of its name,
+so you need not know which page holds it.
 
 Each page and what it covers is listed under
 [Changing settings later](./docs/configuration.md#changing-settings-later).

@@ -384,9 +384,10 @@
       "price_entity_required": "En prissensor er nødvendig, når priskilden er en entitet.",
       "cannot_connect": "Kunne ikke nå Tibber for at kontrollere tokenet. Tjek internetforbindelsen, og prøv igen.",
       "invalid_dhw_windows": "Disse tidsrum kunne ikke læses. Brug 24-timers tidspunkter adskilt af kommaer, for eksempel \"06:00-08:30, 17:00-22:00\".",
-      "dhw_window_too_short": "Et tidsrum for varmt vand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum kan falde mellem to trin og aldrig træde i kraft.",
+      "dhw_window_too_short": "Et tidsrum for varmt vand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum ville gælde et helt trin, længere end angivet. Skal vandet være varmt til et bestemt tidspunkt, så start tidsrummet på kvarteret ved eller før det.",
       "silent_mode_window_too_short": "Et tidsrum for lydsvag tilstand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum kan falde mellem to trin og aldrig træde i kraft.",
       "silent_mode_fraction_uncapped": "En bevaret tidsplan for lydsvag tilstand kræver, at effekten bevaret i lydsvag tilstand er under 1,0: ved 1,0 begrænser tidsplanen intet. Sænk den, eller ryd tidsplanen.",
+      "silent_mode_under_floor": "På en on/off-kompressor må loftet for stille tilstand-skemaet (effekten i stille tilstand gange den maksimale effekt) ikke ligge under minimumseffekten: pumpen kan ikke køre under sin minimumseffekt, så den planlægges slukket i hele vinduet. Hæv effekten i stille tilstand, sænk minimumseffekten, eller ryd skemaet.",
       "dhw_min_too_close": "Et minimum for varmt vand så tæt på setpunktet efterlader ikke tanken noget arbejdsbånd; hold det mindst 5 °C under setpunktet.",
       "min_above_target": "Mindstetemperaturen er over måltemperaturen.",
       "max_below_target": "Maksimumtemperaturen er under måltemperaturen.",
@@ -454,8 +455,23 @@
     "windows_empty_range": {
       "message": "Ugyldigt tidsrum: \"{token}\" starter og slutter på samme tidspunkt"
     },
-    "apply_schedule_comfort_band_violation": {
-      "message": "{violations}"
+    "comfort_band_min_above_target": {
+      "message": "En koldeste acceptable temperatur på {minimum} °C ligger over målet på {target} °C. Modsigelser i alt: {count}."
+    },
+    "comfort_band_max_below_target": {
+      "message": "En varmeste acceptable temperatur på {maximum} °C ligger under målet på {target} °C. Modsigelser i alt: {count}."
+    },
+    "comfort_band_night_above_day": {
+      "message": "En komforttemperatur om natten på {night} °C ligger over dagtemperaturen på {day} °C. Modsigelser i alt: {count}."
+    },
+    "comfort_band_day_window_empty": {
+      "message": "Opvarmningsdagen ville starte kl. {start}:00 og slutte kl. {end}:00, så der slet ikke er nogen dagperiode. Modsigelser i alt: {count}."
+    },
+    "comfort_band_day_outside_band": {
+      "message": "En komforttemperatur om dagen på {value} °C ligger uden for komfortbåndet på {minimum}-{maximum} °C. Modsigelser i alt: {count}."
+    },
+    "comfort_band_night_outside_band": {
+      "message": "En komforttemperatur om natten på {value} °C ligger uden for komfortbåndet på {minimum}-{maximum} °C. Modsigelser i alt: {count}."
     },
     "apply_schedule_dhw_min_no_deadband": {
       "message": "Et minimum for varmt vand på {minimum} °C efterlader ikke noget dødbånd under setpunktet på {setpoint} °C; det må højst være {ceiling} °C"
@@ -498,9 +514,6 @@
     },
     "manual_plan_slot_beyond_window": {
       "message": "Et slot starter {start}, hinsides vinduet for manuel plan ({hours} timer fra nu)"
-    },
-    "set_temperature_comfort_band_violation": {
-      "message": "{violations}"
     },
     "run_optimization_no_prices": {
       "message": "Optimeringen kørte ikke for {entry_ids}: der var færre end fire elprisintervaller til rådighed"
@@ -572,13 +585,34 @@
       "message": "Optimeringsarbejderen mislykkedes i {cycles} cyklusser i træk; den seneste plan forbliver gældende"
     },
     "update_failed": {
-      "message": "Fejl ved opdatering af data: {error}"
+      "message": "Fejl ved opdatering af data; teknisk detalje: {error}"
     },
     "tibber_auth_failed": {
-      "message": "Tibber afviste det konfigurerede token; genbekræft integrationen: {error}"
+      "message": "Tibber afviste det konfigurerede token (HTTP {status}); genbekræft integrationen."
     },
     "tibber_fetch_failed": {
-      "message": "Elpriserne kunne ikke hentes: {error}"
+      "message": "Elpriserne kunne ikke hentes; teknisk detalje: {error}"
+    },
+    "tibber_fetch_failed_no_token": {
+      "message": "Elpriserne kunne ikke hentes: der er ikke konfigureret noget Tibber-token."
+    },
+    "tibber_fetch_failed_http_status": {
+      "message": "Elpriserne kunne ikke hentes: Tibber-API'et svarede med HTTP-status {status}."
+    },
+    "tibber_fetch_failed_no_prices": {
+      "message": "Elpriserne kunne ikke hentes: Tibber returnerede ingen brugbare priser."
+    },
+    "tibber_fetch_failed_no_homes": {
+      "message": "Elpriserne kunne ikke hentes: Tibber-kontoen har intet hjem."
+    },
+    "tibber_fetch_failed_network": {
+      "message": "Elpriserne kunne ikke hentes: Tibber kunne ikke nås over netværket."
+    },
+    "tibber_fetch_failed_entity_empty": {
+      "message": "Elpriserne kunne ikke hentes: prisentiteten er tom."
+    },
+    "tibber_fetch_failed_entity_no_series": {
+      "message": "Elpriserne kunne ikke hentes: prisentiteten udgiver ingen serie for i dag/i morgen."
     },
     "debug_collect_inactive": {
       "message": "Ingen fejlfindingsindsamling kører for konfigurationsposten \"{entry_id}\" for Heat Pump Optimizer"
@@ -597,6 +631,8 @@
         "description": "Vælg den gruppe indstillinger, du vil ændre. Sensorer, bygningsfysik og styringshardware findes under Avancerede indstillinger.",
         "menu_options": {
           "setup_overview": "Dit system, som det er konfigureret",
+          "find_setting": "Find en indstilling",
+          "all_settings": "Alle indstillinger som tekst",
           "comfort": "Komfort og temperaturer",
           "hot_water": "Varmt vand",
           "tuning": "Besparelse eller komfort",
@@ -633,6 +669,20 @@
       "setup_overview": {
         "title": "Dit system, som det er konfigureret",
         "description": "Hvad optimeringen mener, dit system er, ud fra den nuværende konfiguration. En tom plads vises bevidst som tom — det er en sensor, som denne opsætning kunne bruge og ikke har.\n\n{setup_summary}"
+      },
+      "find_setting": {
+        "title": "Find en indstilling",
+        "description": "Skriv et ord fra en indstillings navn, eller vælg indstillingen på listen. Siderne med et match vises med de indstillinger, der passer; vælg en for at åbne den.",
+        "data": {
+          "setting": "Indstilling"
+        },
+        "data_description": {
+          "setting": "Vælg en indstilling, eller skriv en del af dens navn eller beskrivelse. Lad feltet være tomt for at gå tilbage til menuen."
+        }
+      },
+      "all_settings": {
+        "title": "Alle indstillinger som tekst",
+        "description": "Hver indstilling på indstillingssiderne og dens nuværende værdi, én linje hver, grupperet efter side. Markér blokken for at kopiere den. Pristoken, postens navn, placeringen og person- eller kalenderenheder er skjult, som i Download diagnosticering, som er måden at kopiere alle indstillinger på, hvor det er besværligt at markere tekst. Intet gemmes på denne side.\n\n{settings_text}"
       },
       "entities": {
         "title": "Sensorer og entiteter",
@@ -1149,6 +1199,7 @@
           "heat_pump_cop_partload_derate": "Varmepumpens tab af COP ved maks. effekt",
           "heat_pump_cop_map": "Varmepumpens ydelseskort (COP)",
           "heat_pump_cop_map_includes_defrost": "Kortets værdier inkluderer afrimning",
+          "cop_learning_enabled": "Lær COP-korrektionen fra målinger",
           "after_save": "Efter gem"
         },
         "data_description": {
@@ -1163,6 +1214,7 @@
           "heat_pump_cop_partload_derate": "Den andel af effektiviteten, der tabes ved at køre på maks. effekt frem for min. effekt, som en brøkdel (0,1 = 10 %). Større varmestrømme kræver større temperaturforskelle over varmevekslerne. 0 lader effekten ude af COP; typiske luft/vand-enheder taber 0,05 til 0,15. En varmemåler er ikke nødvendig. Hold den under bånd / (bånd + maks. effekt), hvor bånd er maks. minus min. effekt, ellers ville varmen falde, når effekten stiger.",
           "heat_pump_cop_map": "Valgfrit. Erstatter den nominelle COP-kurve med din varmepumpes egne tal. Første linje: udetemperaturer i °C. Derefter én linje pr. fremløbstemperatur: fremløbs-°C, derefter COP ved hver udetemperatur. Adskil med mellemrum, tabulatorer eller semikolon. Tomt bruger den nominelle COP. Hvis kortet ændres, genstartes den indlærte COP-korrektion.",
           "heat_pump_cop_map_includes_defrost": "Til, når tallene allerede indeholder afrimningstab, som EN 14511-tabeller og målte tal gør; så anvendes det indlærte afrimningstab ikke oven i. Fra for en tabel i stationær tilstand.",
+          "cop_learning_enabled": "Slået til som standard: den COP, planen bruger, korrigeres med en faktor lært fra effektmåleren, en varmemåler eller en COP-sensor. Slået fra læres intet, og planen bruger dit kort eller den nominelle COP ved den konfigurerede COP-skala; slås den til igen, begynder læringen forfra.",
           "after_save": "Gem skriver straks igennem; dette vælger, hvor dialogen går hen bagefter."
         }
       },
@@ -1325,6 +1377,9 @@
               "heat_pump_power_source": "Effektmåler for varmepumpen: måler eller estimat",
               "heat_pump_thermal_power_source": "Termisk effektmåler for varmepumpen: måler eller estimat",
               "heat_meter_sees_dhw": "Varmemåling (måler eller flowsensor) omfatter varmt vand",
+              "heat_pump_cop_entity": "COP-sensor for varmepumpen (valgfri)",
+              "heat_pump_cop_source": "COP-sensor for varmepumpen: måler eller estimat",
+              "heat_pump_cop_sees_dhw": "COP-sensoren dækker varmt vand",
               "house_power_entity": "Effektmåler for hele huset (valgfri)"
             },
             "data_description": {
@@ -1335,6 +1390,9 @@
               "heat_pump_power_source": "Om effektmåleren er en rigtig måler eller et tal, som pumpen eller dens integration estimerer, f.eks. en \"Estimated Power Draw\"-sensor. Alle lærende træner på begge; kun målt varme over målt effekt vises og bedømmes som en målt COP. Auto læser en entitet, hvis id indeholder \"estimat\", som et estimat.",
               "heat_pump_thermal_power_source": "Om den termiske effektmåler er en rigtig varmemåler eller et tal, som pumpen eller dens integration estimerer, f.eks. en \"Estimated Heating Output\"-sensor. Et estimat træner de lærende, men giver aldrig en målt COP. Auto læser en entitet, hvis id indeholder \"estimat\", som et estimat.",
               "heat_meter_sees_dhw": "Slå kun til, hvis varmemålingen også måler den varme, der sendes til varmtvandsbeholderen: varmeenergimåleren, ellers den termiske effektmåler, ellers vandflowsensoren, placeret foran omskifterventilen. Slået fra registrerer kørsler med varmt vand ingen målt COP.",
+              "heat_pump_cop_entity": "En sensor med varmepumpens øjeblikkelige COP, f.eks. en hjælper, der dividerer en varmemålers aflæsning med en effektmålers. Det skal være COP lige nu, ikke et dagligt eller akkumuleret tal. Sat er den den eneste kilde, som den lærte COP-korrektion og helbredsovervågningen læser, foran enhver varmemåler; aflæsninger uden for 0,5 til 10 ignoreres. Kræver varmepumpens effektmåler eller en varmeenergimåler.",
+              "heat_pump_cop_source": "Om COP-sensoren beregnes ud fra rigtige målere eller er pumpens eget estimat. Et estimat træner stadig COP-korrektionen, men vurderes ikke som en målt COP. Auto læser en entitet, hvis id indeholder \"estimat\", som et estimat.",
+              "heat_pump_cop_sees_dhw": "Slå kun til, hvis COP-sensorens tal også dækker kørsler med varmt vand. Slået fra registrerer kørsler med varmt vand ingen målt COP. Ikke sat følger den varmeaflæsningens indstilling for varmt vand.",
               "house_power_entity": "Samlet forbrug ved måleren. En effekttarif afregnes på hele huset, ikke på varmepumpen alene, så uden denne er den spids, optimeringen undgår, kun en del af den virkelige."
             }
           },
@@ -1396,6 +1454,7 @@
           "heat_pump_fault_text_entities": "Fejltekst",
           "fault_hold": "Fejlpause",
           "heat_pump_backup_heater_entity": "Reservevarme til rumopvarmning",
+          "heat_pump_duty_entity": "Igangværende drift",
           "heat_pump_dhw_booster_entity": "Elpatron i varmtvandsbeholderen",
           "heat_pump_capacity_limited_entity": "Begrænset effekt (nattilstand)",
           "heat_pump_supply_temp_entity": "Fremløbstemperatur",
@@ -1416,6 +1475,7 @@
           "heat_pump_fault_text_entities": "Valgfrit. Op til 4 entiteter, hvis tilstand er pumpens fejlbeskrivelse: OK eller en kommasepareret liste af koder som \"E5, P3\" - Tuya-integrationens Fault Description eller GCHV Modbus-pakkens fire HP Alarm-bitmap-sensorer. Hver fejls koder, start og slut gemmes for de seneste 200 fejl og vises i Download diagnostik. Enhver anden tekst end OK, normal eller et hvileord registreres som en kode, uanset hvad entiteten er, så vælg en fejlbeskrivelse frem for en statussensor.",
           "fault_hold": "Til som standard. Når fejlalarmen ovenfor har været til i 10 minutter, holder optimeringen op med at ændre varmepumpens tilstand, setpunkter, kompressorfrekvens og varmekurveforskydning, slukker den aldrig og rejser en reparation, til alarmen er væk; planen bliver ved med at blive lavet. Korte fejl, der forsvinder af sig selv, ændrer intet. En fejlentitet, der også rapporterer advarsler, der ikke blokerer, holder også: slå dette fra for at fortsætte med at skrive trods dem.",
           "heat_pump_backup_heater_entity": "Valgfrit. Til, mens pumpens egen elektriske reservevarme kører i rumopvarmningskredsen. Resistive kilowatt på måleren er ikke kompressoren, der er ineffektiv, så mens dette er til, holder optimeringen op med at læse måleren som en effektivitetsmåling. Varmen tæller stadig: den er reel varme ind i huset, og husets lærende kører videre. Nyttigt især, hvis din pumpe ikke udgiver nogen effektmåler, hvor der ellers slet ikke er nogen måde at bemærke elementet på.",
+          "heat_pump_duty_entity": "Valgfrit. Pumpens driftstilstandssensor, som viser, hvilken opgave den udfører netop nu: opvarmning, varmt vand (hot_water), afrimning eller hvile (no_request). Lad den stå tom, hvis din pumpe ikke har en. Med Pumpens driftsstyring sat til Styr og varmt vand planlagt bliver en varmtvandsopvarmning, som pumpen selv har startet, holdt i den korteste varmtvandsperiode i stedet for at blive afbrudt af den næste skrivning til opvarmning, og den slutter, så snart denne sensor forlader varmt vand.",
           "heat_pump_dhw_booster_entity": "Valgfrit. Til, mens det elektriske varmelegeme i varmtvandsbeholderen kører. Behandles på samme måde som reservevarmen ovenfor, og hver gang det slår til, registreres det også som en nødopvarmning af varmt vand - hvis de bliver ved med at gentage sig, og du har slået indstillingen for tilbagemelding fra elpatronen til, begynder planen at opvarme tanken lidt tidligere i stedet for at betale resistive priser for forskellen.",
           "heat_pump_capacity_limited_entity": "Valgfrit. Til, mens pumpen kører med reduceret kompressorhastighed, som de fleste enheder kalder nattilstand eller lydsvag tilstand. Hvad pumpen trækker og leverer, er da ikke det, den ville gøre uden begrænsning, så optimeringen holder op med at lære effektivitet og kapacitet af de intervaller. Den bruger fortsat den målte effekt til omkostnings- og varmeregnskab, fordi en kompressor med begrænset hastighed stadig trækker præcis det, måleren siger.",
           "heat_pump_supply_temp_entity": "Valgfrit. Den vandtemperatur, pumpen sender ud til varmesystemet. Optimeringen læser den og lærer, hvor langt dit system afviger fra sin egen vejrkurve, f.eks. en kurve, der er sat stejlere end modellens. Alene registreres den forskydning kun. Den ændrer kun planer og omkostninger, når \"Prissæt løftet af fremløbstemperaturen\" på siden for varmesystemet er slået til; ellers optager den indlærte effektivitet stadig det ekstra arbejde med at presse varmere vand ud. Mest nyttig på et system uden buffertank, hvor pumpen forsyner radiatorerne eller gulvslyngerne direkte.",
@@ -1522,7 +1582,7 @@
           "main_fuse_amperes": "Husets hovedsikring i ampere, fra din nettilslutningsaftale. 0 lader den være ukonfigureret, hvilket holder sikringsrådgiveren og sikringsbeskyttelsen i dvale og lader frihøjde-sensoren følge kun effekttarifspidsen, utilgængelig uden en effekttarif — der er ingen sikker standard at gætte, og en forkert ville begrænse et større hus.",
           "main_fuse_phases": "Næsten alle svenske huse er 3-fasede.",
           "fuse_guard_enabled": "Begrænser varmepumpens planlagte effekt til det, sikringen efterlader efter resten af huset. Hvis en begrænsning ville gøre komfortbunden uopnåelig, siger planen det på sine sensorer i stedet for lydløst at blive kold.",
-          "peak_guard_enabled": "Overvåger effektmåleren live, og når det aktuelle målevindue forventes at sætte en ny afregnet spids, holdes elektrisk varmt vand tilbage, og varmekurven skubbes ned i resten af det vindue. Kræver en effektmåler; en kold tank eller en overskredet komfortbund vinder altid over beskyttelsen.",
+          "peak_guard_enabled": "Overvåger effektmåleren live, og når det aktuelle målevindue forventes at sætte en ny afregnet spids, holder den tilbage, hvad den kan, i resten af det vindue: elektrisk varmt vand, når planen opvarmer vand, og en lille sænkning af varmekurven, når en varmekurveudgang (et ECL110-emne eller en varmekurve-entitet) er konfigureret. Tilbydes kun, hvor mindst én af de to findes. Kræver en effektmåler; en kold tank eller en overskredet komfortbund vinder altid over beskyttelsen.",
           "peak_guard_margin_kw": "Hvor langt under den afregnede tærskel beskyttelsen begynder at gribe ind. Større fanger flere spidser og griber oftere ind.",
           "silent_mode_windows": "Når varmepumpens egen lydsvage eller nattilstand begrænser kompressoren, skrevet som tidsrummene for varmt vand, f.eks. \"22:00-06:00\". Tidsplanen ligger i pumpen, hvor planen ikke kan læse den: uden den regner planen med fuld effekt i de timer. Lad stå tomt for at planlægge uden den.",
           "silent_mode_power_fraction": "Den andel af varmepumpens maksimale elektriske effekt, den stadig kører med inden for tidsplanen for lydsvag tilstand. 1,0 begrænser intet. Skyderen stopper ved samme bund som den målte effektgrænse, så dette kan beskære planen, men aldrig efterlade huset uden varme.",
@@ -1724,13 +1784,15 @@
       "price_entity_required": "En prissensor er nødvendig, når priskilden er en entitet.",
       "cannot_connect": "Kunne ikke nå Tibber for at kontrollere tokenet. Tjek internetforbindelsen, og prøv igen.",
       "invalid_dhw_windows": "Disse tidsrum kunne ikke læses. Brug 24-timers tidspunkter adskilt af kommaer, for eksempel \"06:00-08:30, 17:00-22:00\".",
-      "dhw_window_too_short": "Et tidsrum for varmt vand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum kan falde mellem to trin og aldrig træde i kraft.",
+      "dhw_window_too_short": "Et tidsrum for varmt vand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum ville gælde et helt trin, længere end angivet. Skal vandet være varmt til et bestemt tidspunkt, så start tidsrummet på kvarteret ved eller før det.",
       "freq_control_needs_number": "Styr skriver frekvensen gennem en number-entitet. Vælg en, eller behold tilstanden på observer: en frekvenssensor alene kan kun observeres.",
       "flow_meter_needs_probes": "En vandflowsensor kræver både varmepumpens sensor for fremløbstemperatur og for returtemperatur, på det samme vand. Sæt dem på varmepumpesiden, eller ryd flowsensoren.",
+      "cop_entity_needs_power": "En COP-sensor kræver varmepumpens effektmåler eller en varmeenergimåler for at vægte sine aflæsninger. Sæt en, eller ryd COP-sensoren.",
       "house_flow_meter_needs_probes": "En flowsensor for huskredsen kræver både huskredsens sensor for fremløbstemperatur og for returtemperatur, på det samme vand. Sæt dem, eller ryd flowsensoren for huskredsen.",
       "house_flow_meter_direct_slab": "En flowsensor for huskredsen kan ikke bruges, hvor gulvet tager tankvand forbi ventilen: kun radiatorernes vand ville passere den. Ryd flowsensoren for huskredsen.",
       "silent_mode_window_too_short": "Et tidsrum for lydsvag tilstand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum kan falde mellem to trin og aldrig træde i kraft.",
       "silent_mode_fraction_uncapped": "En bevaret tidsplan for lydsvag tilstand kræver, at effekten bevaret i lydsvag tilstand er under 1,0: ved 1,0 begrænser tidsplanen intet. Sænk den, eller ryd tidsplanen.",
+      "silent_mode_under_floor": "På en on/off-kompressor må loftet for stille tilstand-skemaet (effekten i stille tilstand gange den maksimale effekt) ikke ligge under minimumseffekten: pumpen kan ikke køre under sin minimumseffekt, så den planlægges slukket i hele vinduet. Hæv effekten i stille tilstand, sænk minimumseffekten, eller ryd skemaet.",
       "disinfection_control_needs_entity": "Styr tænder og slukker pumpens desinfektionskontakt, så den kræver en. Vælg kontakten ovenfor, eller sæt tilstanden tilbage til observer.",
       "dhw_min_too_close": "Et minimum for varmt vand så tæt på setpunktet efterlader ikke tanken noget arbejdsbånd; hold det mindst 5 °C under setpunktet.",
       "invalid_grid_fee_rules": "Disse gebyrregler kunne ikke læses. Én regel pr. linje, som \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\".",
@@ -1763,7 +1825,8 @@
       "heat_curve_out_of_range": "Den entitet viser en værdi uden for sit eget angivne område, så den kan ikke forskydes sikkert. Tjek først entiteten i dens integration.",
       "heat_curve_entity_in_use": "Entiteten for varmekurvens forskydning skrives allerede af optimeringen til et andet formål (et setpunkt, ventilen, kompressoren eller tilstanden). Vælg en anden entitet til en af dem.",
       "too_many_rooms": "Der kan højst angives 32 rumtermometre.",
-      "too_many_fault_text_entities": "Der kan højst angives 4 entiteter for fejltekst."
+      "too_many_fault_text_entities": "Der kan højst angives 4 entiteter for fejltekst.",
+      "no_setting_found": "Ingen indstilling passer til teksten. Prøv et andet ord, eller vælg en på listen."
     },
     "abort": {
       "factory_reset_done": "Nulstillingen er udført. Integrationen er genindlæst og planlægger igen. For at fortryde nulstillingen skal du køre handlingen Gendan indlært snapshot.",
@@ -1939,7 +2002,35 @@
   "issues": {
     "price_feed_stale": {
       "title": "Elpriserne er forældede",
-      "description": "Priskilden leverede ikke nye priser ({error}). Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+      "description": "Priskilden leverede ikke nye priser (teknisk detalje: {error}). Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_no_token": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: der er ikke konfigureret noget Tibber-token. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_http_status": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: Tibber-API'et svarede med HTTP-status {status}. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_no_prices": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: Tibber returnerede ingen brugbare priser. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_no_homes": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: Tibber-kontoen har intet hjem. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_network": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: Tibber kunne ikke nås over netværket. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_entity_empty": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: prisentiteten er tom. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_entity_no_series": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: prisentiteten udgiver ingen serie for i dag/i morgen. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
     "cop_degradation": {
       "title": "Varmepumpens effektivitet er faldet",
@@ -1963,15 +2054,35 @@
     },
     "solve_worker_fallback": {
       "title": "Planlægningen faldt tilbage til den langsomme beregner i processen",
-      "description": "Den separate beregningsproces kunne ikke bruges, så optimeringen kørte inde i Home Assistants egen fortolker i stedet. Planen er korrekt, men beregningen holder fortolkerens lås, mens den kører, så Home Assistant kan føles kortvarigt uden respons ved hver optimering. Den rapporterede årsag var: {cause}. Vedhæft venligst den linje og loggen til en rapport. Denne meddelelse forsvinder, når en beregning igen gennemføres i den separate proces."
+      "description": "Den separate beregningsproces kunne ikke bruges, så optimeringen kørte inde i Home Assistants egen fortolker i stedet. Planen er korrekt, men beregningen holder fortolkerens lås, mens den kører, så Home Assistant kan føles kortvarigt uden respons ved hver optimering. Rapporteret årsag, teknisk detalje: {cause}. Vedhæft venligst den linje og loggen til en rapport. Denne meddelelse forsvinder, når en beregning igen gennemføres i den separate proces."
     },
     "floor_return_silent": {
       "title": "Sensoren for returtemperatur i gulvet rapporterer ikke",
       "description": "Den entitet, du valgte til returtemperaturen i gulvvarmen, {entity_id}, har ikke givet nogen brugbar måling i over {minutes} minutter. Uden den måles gulvpladens temperatur ikke længere: den føres frem fra planens egen forudsigelse, som driver væk fra det virkelige gulv, jo længere det varer. Kontrollér, at entiteten stadig findes, er tilgængelig og rapporterer en temperatur, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart sensoren rapporterer igen."
     },
-    "pump_mode_unreadable": {
+    "pump_mode_unreadable_cool": {
       "title": "Entiteten for varmepumpens driftstilstand rapporterer ikke",
-      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"{mode}\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
+      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"Køling\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
+    },
+    "pump_mode_unreadable_heat": {
+      "title": "Entiteten for varmepumpens driftstilstand rapporterer ikke",
+      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"Opvarmning\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
+    },
+    "pump_mode_unreadable_dhw": {
+      "title": "Entiteten for varmepumpens driftstilstand rapporterer ikke",
+      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"Kun varmt vand\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
+    },
+    "pump_mode_unreadable_cooldhw": {
+      "title": "Entiteten for varmepumpens driftstilstand rapporterer ikke",
+      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"Køling og varmt vand\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
+    },
+    "pump_mode_unreadable_heatdhw": {
+      "title": "Entiteten for varmepumpens driftstilstand rapporterer ikke",
+      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"Opvarmning og varmt vand\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
+    },
+    "pump_mode_unreadable_unknown": {
+      "title": "Entiteten for varmepumpens driftstilstand rapporterer ikke",
+      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"Ukendt\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
     },
     "dhw_disinfection_switch_lost": {
       "title": "Pumpens desinfektionskontakt er muligvis stadig tændt",
@@ -2037,6 +2148,30 @@
       "title": "Dine komforttemperaturer modsiger hinanden",
       "description": "De gemte komfortindstillinger kan ikke alle opfyldes på én gang: {problem}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
     },
+    "comfort_band_contradiction_min_above_target": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "En koldeste acceptable temperatur på {minimum} °C ligger over målet på {target} °C. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
+    "comfort_band_contradiction_max_below_target": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "En varmeste acceptable temperatur på {maximum} °C ligger under målet på {target} °C. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
+    "comfort_band_contradiction_night_above_day": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "En komforttemperatur om natten på {night} °C ligger over dagtemperaturen på {day} °C. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
+    "comfort_band_contradiction_day_window_empty": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "Opvarmningsdagen ville starte kl. {start}:00 og slutte kl. {end}:00, så der slet ikke er nogen dagperiode. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
+    "comfort_band_contradiction_day_outside_band": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "En komforttemperatur om dagen på {value} °C ligger uden for komfortbåndet på {minimum}-{maximum} °C. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
+    "comfort_band_contradiction_night_outside_band": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "En komforttemperatur om natten på {value} °C ligger uden for komfortbåndet på {minimum}-{maximum} °C. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
     "dhw_setpoint_below_disinfection": {
       "title": "Varmepumpens setpunkt for varmt vand er under den konfigurerede temperatur",
       "fix_flow": {
@@ -2057,21 +2192,33 @@
       "title": "Varmepumpen rapporterer en fejl; planen er sat på pause",
       "description": "{entity} har rapporteret en fejl siden {since}. Indtil den er væk, holder optimeringen op med at ændre pumpens tilstand og setpunkter og slukker den ikke; denne meddelelse forsvinder derefter af sig selv. Læs fejlkoden på pumpens eget display eller i dens app. For at tænde eller slukke pumpen manuelt skal du først slå Optimering aktiv fra, ellers tænder optimeringen den igen inden for et minut."
     },
-    "pump_mode_cooling": {
+    "pump_mode_cooling_cool": {
       "title": "Varmepumpens tilstand viser køling, mens planen beder om varme",
-      "description": "Varmepumpens driftstilstand viser \"{mode}\", og planen eller et boost beder pumpen om varme. Køling overlades til dig: mens tilstanden viser køling, tænder eller slukker optimeringen ikke pumpen og ændrer hverken dens tilstand eller setpunkter, så pumpen laver ingen varme til huset. Hvis den skal opvarme, så vælg en opvarmningstilstand på pumpen eller i dens app; et strømsvigt, en gentilslutning eller en nulstilling af fejl kan efterlade pumpen i køling. Denne meddelelse forsvinder, så snart tilstanden ikke længere viser køling."
+      "description": "Varmepumpens driftstilstand viser \"Køling\", og planen eller et boost beder pumpen om varme. Køling overlades til dig: mens tilstanden viser køling, tænder eller slukker optimeringen ikke pumpen og ændrer hverken dens tilstand eller setpunkter, så pumpen laver ingen varme til huset. Hvis den skal opvarme, så vælg en opvarmningstilstand på pumpen eller i dens app; et strømsvigt, en gentilslutning eller en nulstilling af fejl kan efterlade pumpen i køling. Denne meddelelse forsvinder, så snart tilstanden ikke længere viser køling."
     },
-    "pump_mode_cooling_kept": {
+    "pump_mode_cooling_cooldhw": {
+      "title": "Varmepumpens tilstand viser køling, mens planen beder om varme",
+      "description": "Varmepumpens driftstilstand viser \"Køling og varmt vand\", og planen eller et boost beder pumpen om varme. Køling overlades til dig: mens tilstanden viser køling, tænder eller slukker optimeringen ikke pumpen og ændrer hverken dens tilstand eller setpunkter, så pumpen laver ingen varme til huset. Hvis den skal opvarme, så vælg en opvarmningstilstand på pumpen eller i dens app; et strømsvigt, en gentilslutning eller en nulstilling af fejl kan efterlade pumpen i køling. Denne meddelelse forsvinder, så snart tilstanden ikke længere viser køling."
+    },
+    "pump_mode_cooling_kept_cool": {
       "title": "Varmepumpen bliver i køling, efter at optimeringen skrev en opvarmningstilstand",
-      "description": "Der er ingen kølekreds slået til, så optimeringen skrev en opvarmningstilstand til pumpen, men dens driftstilstand viser stadig \"{mode}\", og pumpen laver ingen varme til huset, så længe den gør det. Optimeringen skriver den igen hvert 5. minut. Kontrollér, at pumpen tager imod tilstandsændringer fra Home Assistant, eller vælg en opvarmningstilstand på pumpen eller i dens app. Denne meddelelse forsvinder, så snart tilstanden ikke længere viser køling."
+      "description": "Der er ingen kølekreds slået til, så optimeringen skrev en opvarmningstilstand til pumpen, men dens driftstilstand viser stadig \"Køling\", og pumpen laver ingen varme til huset, så længe den gør det. Optimeringen skriver den igen hvert 5. minut. Kontrollér, at pumpen tager imod tilstandsændringer fra Home Assistant, eller vælg en opvarmningstilstand på pumpen eller i dens app. Denne meddelelse forsvinder, så snart tilstanden ikke længere viser køling."
+    },
+    "pump_mode_cooling_kept_cooldhw": {
+      "title": "Varmepumpen bliver i køling, efter at optimeringen skrev en opvarmningstilstand",
+      "description": "Der er ingen kølekreds slået til, så optimeringen skrev en opvarmningstilstand til pumpen, men dens driftstilstand viser stadig \"Køling og varmt vand\", og pumpen laver ingen varme til huset, så længe den gør det. Optimeringen skriver den igen hvert 5. minut. Kontrollér, at pumpen tager imod tilstandsændringer fra Home Assistant, eller vælg en opvarmningstilstand på pumpen eller i dens app. Denne meddelelse forsvinder, så snart tilstanden ikke længere viser køling."
     },
     "pump_write_ignored": {
       "title": "Varmepumpen beholder ikke en indstilling, optimeringen skrev",
-      "description": "Optimeringen skrev en værdi til varmepumpen og skrev den igen, og pumpen viser stadig noget andet: {detail}. Mens Optimering aktiv er slået til, er optimeringen pumpens eneste skribent: den sender værdien igen hvert femte minut, og denne meddelelse forsvinder, så snart pumpen beholder den. For at ændre pumpen manuelt skal du først slå Optimering aktiv fra. Hvis ingen ændrede den, så kontrollér, at pumpens entitet accepterer værdien (dens område, skyforbindelsen, den lokale nøgle, skrivetilladelser)."
+      "description": "Optimeringen skrev en værdi til varmepumpen og skrev den igen, og pumpen viser stadig noget andet: {entity} viser {observed}, sat af optimeringen til {value}. Mens Optimering aktiv er slået til, er optimeringen pumpens eneste skribent: den sender værdien igen hvert femte minut, og denne meddelelse forsvinder, så snart pumpen beholder den. For at ændre pumpen manuelt skal du først slå Optimering aktiv fra. Hvis ingen ændrede den, så kontrollér, at pumpens entitet accepterer værdien (dens område, skyforbindelsen, den lokale nøgle, skrivetilladelser)."
     },
     "store_version": {
       "title": "Gemt indlæring kunne ikke læses",
-      "description": "Optimeringens gemte data {store} kan ikke læses: {detail}. Denne udgivelse har ingen migrering for dem, så den del af det, den havde lært, starter forfra fra standardværdier. Det sker, efter at en ældre version er installeret over en nyere, eller en nyere, der ændrede, hvordan data gemmes. Der skal ikke gøres noget for, at optimeringen kan fortsætte med at køre. Hvis dataene blev gemt af en nyere version, lades de være, som de er, og denne version gemmer intet oven på dem: geninstaller den nyere version for at få dem tilbage, eller, for at beholde denne version, slet filen {store} i mappen .storage og genstart."
+      "description": "Optimeringens gemte data {store} kan ikke læses: de blev gemt i version {stored}, og denne udgivelse læser {reads}. Denne udgivelse har ingen migrering for dem, så den del af det, den havde lært, starter forfra fra standardværdier. Det sker, efter at en ældre version er installeret over en nyere, eller en nyere, der ændrede, hvordan data gemmes. Der skal ikke gøres noget for, at optimeringen kan fortsætte med at køre. Hvis dataene blev gemt af en nyere version, lades de være, som de er, og denne version gemmer intet oven på dem: geninstaller den nyere version for at få dem tilbage, eller, for at beholde denne version, slet filen {store} i mappen .storage og genstart."
+    },
+    "store_version_newer": {
+      "title": "Gemt indlæring kunne ikke læses",
+      "description": "Optimeringens gemte data {store} kan ikke læses: de blev gemt af en nyere udgivelse end denne. Denne udgivelse har ingen migrering for dem, så den del af det, den havde lært, starter forfra fra standardværdier. Det sker, efter at en ældre version er installeret over en nyere, eller en nyere, der ændrede, hvordan data gemmes. Der skal ikke gøres noget for, at optimeringen kan fortsætte med at køre. Hvis dataene blev gemt af en nyere version, lades de være, som de er, og denne version gemmer intet oven på dem: geninstaller den nyere version for at få dem tilbage, eller, for at beholde denne version, slet filen {store} i mappen .storage og genstart."
     },
     "quiet_silent_not_enforced": {
       "title": "Lydsvage tidsrum håndhæves ikke",
@@ -2453,6 +2600,12 @@
       },
       "external_heat_ignore_block": {
         "name": "Ekstern varme: tilsidesættelse af blokering"
+      },
+      "hybrid_manual": {
+        "name": "Ekstra varmekilde: manuel styring"
+      },
+      "hybrid_source": {
+        "name": "Ekstra varmekilde"
       },
       "optimizer_active": {
         "name": "Optimering aktiv"

@@ -63,6 +63,8 @@
     {"id": "frost-hold", "label": "Frost hold", "gate": {"kind": "k1", "call": "config_flow._power_switch"}, "owner": "config_flow.py"},
     {"id": "curve", "label": "Heat-curve shift (offset or stored curve entity)", "gate": {"kind": "k2", "key": "CONF_HEAT_CURVE_DISPLACE_ENTITY"},
      "owner": "sensor.py", "note": "The MQTT topic path (for example a Danfoss ECL110) is set by its topics on the heat-curve page and is not a column here; see [heat-curve.md](heat-curve.md)."},
+    {"id": "curve-learning", "label": "Learned heat-curve correction (opt-in)", "gate": {"kind": "k1", "call": "heat_curve.commanded"},
+     "owner": "coordinator.py", "note": "Offered, and run, only where a learned bias can reach the pump: the curve entity, or an ECL110 offset or legacy command topic on the heat-curve page; the state topic alone only reads. See [heat-curve.md](heat-curve.md)."},
     {"id": "water-setpoint", "label": "Flow lift and heating ceiling", "gate": {"kind": "k1", "call": "config_flow._water_space_setpoint"},
      "owner": "config_flow.py", "note": "Only for a set-point declared as a water temperature (flow or return); a room-temperature set-point has neither."},
     {"id": "frequency", "label": "Compressor frequency control", "gate": {"kind": "k2", "key": "CONF_COMPRESSOR_FREQ_ENTITY"},
@@ -83,12 +85,16 @@
      "owner": "coordinator.py", "planned": "R11-D12-no-indoor-learners"},
     {"id": "rooms", "label": "Room thermometers and room lift", "gate": {"kind": "k2", "key": "CONF_ROOM_TEMPERATURE_ENTITIES"},
      "owner": "entry_config.py"},
-    {"id": "two-zone", "label": "Two-zone house model", "gate": {"kind": "k1", "call": "thermal_model.two_zone_from_config"}, "owner": "thermal_model.py"}
+    {"id": "two-zone", "label": "Two-zone house model", "gate": {"kind": "k1", "call": "thermal_model.two_zone_from_config"}, "owner": "thermal_model.py"},
+    {"id": "peak-guard", "label": "Live peak guard", "gate": {"kind": "k1", "call": "power_guard.has_lever"}, "owner": "coordinator.py",
+     "note": "Offered only where it has something to hold back: electric hot water the plan heats, or a heat-curve output, which the ECL110 topics on the heat-curve page also provide. It also needs a power meter, the whole house's or the heat pump's own."}
   ],
   "not_user_facing": {
     "day_overrides_enabled": "an option toggle on the hot-water page (per-day windows), not an install axis",
     "_single_zone": "the inverse of two_zone_from_config, which the two-zone row reads",
     "_heat_curve_persistent": "a kind of the curve entity (stored parameter) the curve row already gates; the kind changes write limits, not availability",
-    "<lambda> no_cooling_circuit": "the cooling-circuit field's gate is an unnamed lambda on the mode entity; cooling holds the space writers at run time (the pump's mode reading cooling), which no install key decides, so no row can cite it"
+    "<lambda> no_cooling_circuit": "the cooling-circuit field's gate is an unnamed lambda on the mode entity; cooling holds the space writers at run time (the pump's mode reading cooling), which no install key decides, so no row can cite it",
+    "<lambda> heat_pump_cop_sees_dhw": "the COP sensor's hot-water coverage, revealed only once a COP sensor is set: it decides which runs the sensor's reading grades, not which features the install has; no other COP evidence source (power meter, heat meter) is an install row either",
+    "<lambda> heat_pump_cop_source": "the COP sensor's meter-or-estimate source, revealed only once a COP sensor is set: it decides whether a reading is graded as measured, not which features the install has; no other COP evidence source (power meter, heat meter) is an install row either"
   }
 }
