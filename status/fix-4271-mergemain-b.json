@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "dd174240ca04b363ceb2b81ffe0ad5b4",
-  "updated_at": "2026-12-14T02:01:07Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-ai-setup-assistant-4271-mergemain-b",
+    "refs/heads/handoff-body/r11-ai-setup-assistant-4271-mergemain-b"
+  ],
+  "updated_at": "2026-12-14T03:24:50Z",
+  "note": "Merged origin/main v10.4.6 into #4271 (2045f15f); structure, claims, config_flow_steps (902/902) & prepr green"
 }
