@@ -2,6 +2,6 @@
   "state": "claimed",
   "worker": "cloud-1",
   "worker_conv": "326f538b99508020772ecfd69f9cc2b8",
-  "updated_at": "2026-12-14T19:31:47Z",
-  "note": "rendering updated setup screenshots & running enumerate/D5 checks"
+  "updated_at": "2026-12-14T20:08:00Z",
+  "note": "running enumerate --self-test & doc_claims gate"
 }
