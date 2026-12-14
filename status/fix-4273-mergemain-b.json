@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "8044cf65852cd28994fd137be3f1ee84",
-  "updated_at": "2026-12-14T02:16:30Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-outside-hybrid-source-p3b-4273-mergemain-b",
+    "refs/heads/handoff-body/r11-outside-hybrid-source-p3b-4273-mergemain-b"
+  ],
+  "updated_at": "2026-12-14T03:57:48Z",
+  "note": "Merged origin/main v10.4.6 into #4273 (dd2154a6); claims-for 10.4.6; structure/claims/prepr green"
 }
