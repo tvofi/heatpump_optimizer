@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-14T17:52:42Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "440ab293081db2d5e348c5c455c6b41b",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4154-03e41648",
+    "refs/heads/review/4154"
+  ],
+  "updated_at": "2026-12-14T18:29:25Z",
+  "note": "verdict merge a68445d5 (244da4b63) pushed to probe/rev-4154-03e41648 & review/4154; ref_privacy & scoped checks green"
 }
