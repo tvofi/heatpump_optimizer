@@ -1,6 +1,7 @@
 {
   "state": "claimed",
-  "worker_conv": "b4eae73bf299571863c57a66e45b6a59",
-  "updated_at": "2026-12-14T09:40:35Z",
-  "note": "rebound active worker in final verification on 3d7b9f6f88"
+  "worker": "cloud-1",
+  "worker_conv": "bc8f8241de90213337d11fe5da213383",
+  "updated_at": "2026-12-14T15:34:07Z",
+  "note": "resumed verification on 41015b806c"
 }
