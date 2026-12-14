@@ -1,0 +1,14 @@
+{
+  "id": "rev-4271-69690264",
+  "role": "reviewer",
+  "model": "flash",
+  "topic": "rev-4271",
+  "pr": 4271,
+  "head": "69690264b71515f0c90702b7cf4dae2d243261e5",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4271-69690264.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4271-*"
+  ],
+  "created_at": "2026-12-14T09:43:03Z"
+}
