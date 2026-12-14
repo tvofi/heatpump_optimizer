@@ -1,5 +1,0 @@
-GREEN d31a0884b98bfe381f2418b46cb5e70de8b943bb pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=unread
-CLASSIFY_RC=0
-NOTE stale tree: d31a0884b98bfe381f2418b46cb5e70de8b943bb lacks origin/main 3a8d14d2e8491715a8117198428017d6e0f8b177; roster read at origin/main
-CARRY-AUDIT #4299: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
-CARRY_AUDIT_PR_RC=0
