@@ -1,0 +1,13 @@
+{
+  "id": "fix-4301-wood",
+  "role": "fixer",
+  "model": "pro",
+  "group": "R11-OUTSIDE-WOOD-MASONRY-HEATER",
+  "branch": "fix/r11-outside-wood-masonry-heater",
+  "pr": 4301,
+  "head_sha": "466644acbde6c7f872f357dd65c8fce6c68fcf79",
+  "prompt": "prompts/fix-4301-wood.md",
+  "created_at": "2026-12-14T22:33:33Z",
+  "priority": "normal",
+  "note": "repair PR #4301 DIRTY + node tests/card.mjs 6 UX-HEALTH A failures + mutation pins (blocks -P2)"
+}
