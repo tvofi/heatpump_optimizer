@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "5ad9d40bd76bbfadf9f874792b08e469",
-  "updated_at": "2026-12-14T06:44:14Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T08:48:06Z",
+  "note": "dropped: PR 4290 CI green; switched to fix-review"
 }
