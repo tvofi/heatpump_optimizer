@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "9182ac9678f094f3dae5fece77d8ca93",
-  "updated_at": "2026-12-14T09:35:58Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4291-361d0547",
+    "refs/heads/review/4291"
+  ],
+  "updated_at": "2026-12-14T10:42:38Z",
+  "note": "Fix review: blocked 7aad44c4 harness (nightly-status reject, empty review_state fail-open, surviving mutants)"
 }
