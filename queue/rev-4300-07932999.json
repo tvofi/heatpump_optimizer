@@ -1,0 +1,14 @@
+{
+  "id": "rev-4300-07932999",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r11-antigravity-instruments",
+  "pr": 4300,
+  "head": "0793299943b80a6bbd31ab6828c4b8ca822f3896",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4300-07932999.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4300-*"
+  ],
+  "created_at": "2026-12-14T19:47:08Z"
+}
