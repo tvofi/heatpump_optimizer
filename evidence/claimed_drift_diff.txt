@@ -1,0 +1,20 @@
+=== diff 94b29e2557..2fe87cd2c2 -- tests/golden/claimed_drift.txt ===
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+index 3b28d6f777..a2c27e1bc9 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -67,6 +67,9 @@
+ # v10.4.6: observed COP sensor, DHW breach pricing, clamped-floor caps and duty evidence. The stamp empties the list; the
+ # next branch restates its own footprint, claims included.
+ #
++start_below_band  # DHW first-solve seeds over #4183's all-off arm (merge of 72445a43ec); objective 6099.807169 -> 6099.806487, down
++away_setback  # DHW first-solve seeds; objective 90.746806 -> 90.494591, down
++mild_windy_rain  # DHW first-solve seeds; objective 29.904430 -> 29.900871, down
+ # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+ # (option (a)): the move's margin is inside the noise band (objective rel
+ # -1.2171e-03, deterministic on one box), so which runner sees it move is the
+=== may-drift lines diff (94b29e2557 vs 2fe87cd2c2) ===
+=== active claim lines at 2fe87cd2c2 ===
+start_below_band  # DHW first-solve seeds over #4183's all-off arm (merge of 72445a43ec); objective 6099.807169 -> 6099.806487, down
+away_setback  # DHW first-solve seeds; objective 90.746806 -> 90.494591, down
+mild_windy_rain  # DHW first-solve seeds; objective 29.904430 -> 29.900871, down
