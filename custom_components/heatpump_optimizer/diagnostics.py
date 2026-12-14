@@ -135,7 +135,7 @@ def _without_private_ids(value: Any) -> Any:
         return PRIVATE_ENTITY_ID.sub(REDACTED, value)
     if isinstance(value, Mapping):
         return {key: _without_private_ids(item) for key, item in value.items()}
-    if isinstance(value, list):
+    if isinstance(value, (list, tuple)):
         return [_without_private_ids(item) for item in value]
     return value
 

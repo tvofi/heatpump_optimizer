@@ -1440,6 +1440,27 @@ what consuming actually costs you.
 | Export compensation per kWh | 0.0 | 0–10, 0.01 steps | What you are paid for an exported kWh. While you have surplus, that is what an extra kWh of heating really costs. |
 | Export compensation entity | none | a sensor | Use this instead if your compensation follows the spot price. |
 | Solar production sensor | none | a `power` sensor | Replaces the forecast's current step with what the roof delivers now, capped at the installed capacity; later steps stay modelled. |
+| Solar production forecast sensors | none | up to 8 sensors | Replaces the built-in irradiance forecast on covered steps with your own production forecast. State-only sensors are refused; missing, stale (over 1440 min) or uncovered steps fall back to the built-in model. *Overall system efficiency* and roof-snow damping apply only to modelled steps. House passive solar gain still needs solar irradiance from your weather entity or Open-Meteo. |
+
+Accepted attribute shapes per sensor (first that parses wins; earlier sensor in the list wins overlapping steps):
+
+1. **Canonical `forecast` attribute** (recommended for templates): a list of `{start, value}` mappings with optional `end` (ISO 8601). Declare the unit in `forecast_unit`, `unit` or `unit_of_measurement` (`W`, `kW`, `MW`, `mW`, or energy `Wh`, `kWh`, `MWh` divided by period length in hours) and optional `forecast_kind` (`period`, default, or `sample`).
+2. **Solcast** `detailedForecast` or `detailedHourly` (`period_start`, `pv_estimate` in kW).
+3. **Open-Meteo Solar Forecast** `watts` (`{ISO timestamp: W}`, instantaneous samples; only steps wholly inside `[first, last]` are covered).
+
+```yaml
+template:
+  - sensor:
+      - name: "PV production forecast"
+        state: "{{ 0 }}"
+        attributes:
+          forecast_unit: "kW"
+          forecast_kind: "period"
+          forecast:
+            - start: "2026-06-15T08:00:00+02:00"
+              end: "2026-06-15T09:00:00+02:00"
+              value: 3.4
+```
 
 ### Self-learning and diagnostics
 

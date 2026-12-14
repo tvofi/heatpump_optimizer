@@ -48188,4 +48188,31 @@ R.check(
     f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
 )
 
+R.section("R11-OUTSIDE-SOLAR-FORECAST-SENSOR: registry, age limits and D12 population")
+from heatpump_optimizer import config_flow as _pvf_cf  # noqa: E402
+from heatpump_optimizer import entry_config as _pvf_ec  # noqa: E402
+from heatpump_optimizer import pv_forecast as _pvf_mod  # noqa: E402
+
+_pvf_k = const.CONF_PV_FORECAST_ENTITIES
+R.check(
+    "pv_forecast_entities is registered in const, age maps, _OPTIONAL_ENTITY_KEYS and FACTORY_KEPT",
+    _pvf_k == "pv_forecast_entities"
+    and const.INPUT_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
+    and const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
+    and _pvf_k in _pvf_cf._OPTIONAL_ENTITY_KEYS
+    and _pvf_k in _pvf_ec.FACTORY_KEPT
+    and hasattr(_pvf_mod, "read") and hasattr(_pvf_mod, "save_errors"),
+    f"k={_pvf_k!r} age={const.INPUT_MAX_AGE_MINUTES.get(_pvf_k)!r}",
+)
+_pvf_enum = _subprocess.run(
+    [sys.executable, str(_FFZ_ROOT / "tools" / "audit" / "enumerate.py"), "d12-cells"],
+    cwd=_FFZ_ROOT, capture_output=True, text=True, check=True,
+).stdout.splitlines()
+R.check(
+    "enumerate.py d12-cells lists both absent and present levels for CONF_PV_FORECAST_ENTITIES",
+    "level CONF_PV_FORECAST_ENTITIES=absent" in _pvf_enum
+    and "level CONF_PV_FORECAST_ENTITIES=present" in _pvf_enum,
+    f"matches={[l for l in _pvf_enum if 'PV_FORECAST' in l]}",
+)
+
 sys.exit(R.close("ENTITY CHECKS"))
