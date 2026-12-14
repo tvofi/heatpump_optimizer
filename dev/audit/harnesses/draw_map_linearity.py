@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Set-point-to-draw linearity and the ask judgement (#3106 item 4, R10-DRAW-MAP-EVIDENCE).
 
-The measurement a local seat ran on one owner diagnostics download, ported to
+The measurement a local seat ran on one live diagnostics download, ported to
 run on a synthetic fixture this script generates (no row of that download is
 in the tree), and on a seat's own bundle where one is handed to it. It asks
 whether the metered draw follows the electrical level the code maps to a flow

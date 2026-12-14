@@ -124,8 +124,8 @@ the owner named and what each was:
   release the ruleset.
 - **The savings reference changed without a basis bump** (R10-HOTFIX-REFERENCE-BASIS,
   `#3599`). `#3587` changed the booked `savings_baseline` for one install class (a
-  two-zone house behind a throttling valve whose curve is the bound, the owner's
-  own install among them): the first-step reference power rose 1.12 to 1.15 % at
+  two-zone house behind a throttling valve whose curve is the bound): the
+  first-step reference power rose 1.12 to 1.15 % at
   +5 to -15 C with no sun, and sunny steps, unvalved, single-zone and plain
   houses read bit-identical (a read-only verification seat called
   `_compute_baseline_power` at `931970141c^1` and `931970141c`). The rule
@@ -235,11 +235,10 @@ are not built (see Owed), so until they are the stamping seat checks by hand.
 
 **What the soak measured** (the read is out of tree at
 `$HPO_STATE_DIR/s14/seat/soak-read/SOAK.md`, derived facts only; its scripts sit
-beside it and run as `python3 -I <script> <bundle>`). The owner's diagnostics
-download, taken 2026-11-14 ~18:42Z, shows v7.1.17 healthy over 3.4 h of rows on his
-install (Home Assistant 2026.11.1): no solve failure, input health `ok`, every
-duty write delivered. His words on the card half, before the stamp, were "Card
-looks fine"; he did not state which version he ran or whether both themes were
+beside it and run as `python3 -I <script> <bundle>`). A live install's
+diagnostics download shows v7.1.17 healthy over 3.4 h of rows: no solve failure,
+input health `ok`, every duty write delivered. The card half was reported fine
+before the stamp, without the version it ran on or whether both themes were
 opened. Not covered by that soak: the product merges after the tag (list under
 "What merged"), and the card changed after the tag (`#3556`), so a check of the
 card on 7.1.17 does not cover the card at main's tip. The soak never gated.
@@ -305,10 +304,10 @@ before it is called a production defect.
 
 ### The closing night, 2026-11-14 to 15
 
-tvofi went to sleep ~20:32Z (verbatim): "Continue the programme without my input to
+tvofi's order for the closing night (verbatim): "Continue the programme without my input to
 closure ASAP proactively, using workarounds where needed. No scoping out of gating
 work. If your fable credits run out during the night, switch from fable to Opus
-5.5", and ~20:34Z that the switch includes the orchestrator's own session. The
+5.5", and, in a second message, that the switch includes the orchestrator's own session. The
 standing rule that follows: a Fable seat or cloud fire that fails for credit or
 quota is re-fired on `claude-opus-5-5` with the same brief and the switch noted;
 the rule expires when round 10 closes. What the decisions of that night were
@@ -605,8 +604,8 @@ over `groups` for every group whose `resume.stage` is not `done`, `absorbed` or
 | R10-SELFTEST-SCOPE-UNION-GUARD, R11-SELFTEST-SCOPE-MAIN-UNION-RERECORD | `#3551` | last verdict `Fix review: blocked 00a470f7b7 mutation-vacuous`: two mutants survive, M3 (the `shrink_gaps` deletion exemption widened from status D to every path the diff touches) and M1 (`table_base`'s merge-base replaced by the bare ref); no repair fixer was dispatched (overnight decision 2026-11-14 ~22:22Z) because card L9, ruled yes, generates the table and replaces what this pull request builds: round 11 decides repair or close; the guard (C) was round 10's, the bot re-record (A) is round 11's and edits the code-owned `.github/workflows/governance.yml`; the analysis lands as `dev/audit/rca` with a `bugclasses.json` entry |
 | R10-CLOSEOUT-PREP part 2 | `#3553` | merged as `a72ae19952` (2026-11-14 ~23:46Z); its removed carry-file entries are under R11-INTAKE below; moot |
 | R10-NUDGE-RETIRE | `#3566` | `nudge.md` binds Cursor and ZCode sessions only; retire it as written. Held on a CI-only flake its diff does not reach: `governance / instrument-self-tests` failed at head `3487296ce9` on the bus self-test's concurrent-confirm check (P354) twice, the second time as job 132606865401, while the repair fixer measured 0 failed at the head, the merge base and head plus main and 8 of 8 concurrent runs locally; the body answers the red as that flake. Next: one more run on a quiet runner, then the delta review |
-| R10-COP-LEARNER-DRAW-FLOOR | `#3593` (owns issue #3106), merged as `b046b22d6e` after the stamp | L, design first (design ref `design/R10-COP-LEARNER-DRAW-FLOOR`); carries 84e73ec4, 35931f4b, the duty-gate-to-ceiling gain measurement and carry 2 (#3106's linearity measurement on the owner's install: the linear set-point-to-draw map fails there, with a floor-end excess and a ceiling-end shortfall); `mutation-autofix` had left two added sites alive at an earlier head (`accuracy.py:1004` and `coordinator.py:962`, both `CMP_BOUND`), and the head now carries a later `ci: pin killed mutants` commit (`5cf3425240`); non-gating, round 11 if unmerged; owner, 2026-11-13 ~20:25Z: "Yes, design can be prepared now." |
-| R10-DRAW-MAP-EVIDENCE | none when this file was written (`#3597`, part 1, was closed by `open_pr.sh` when its row push was refused as a non-fast-forward); part B is handed off at `handoff/r10-draw-map-evidence-b` `8c1508d9c1` with its body on `handoff-body/r10-draw-map-evidence-b`, and opens now that `#3593` has merged | owner order 2026-11-14, by name, non-gating, to round 11 if unbuilt at the stamp: build the correction the data supports and improve the data collection and the experiment mode so a later round can correct the set-point-to-draw map; part 1 found the ceiling store empty because the ceiling probe never armed on the owner's install; part 2 is a design review; his diagnostics file stays local |
+| R10-COP-LEARNER-DRAW-FLOOR | `#3593` (owns issue #3106), merged as `b046b22d6e` after the stamp | L, design first (design ref `design/R10-COP-LEARNER-DRAW-FLOOR`); carries 84e73ec4, 35931f4b, the duty-gate-to-ceiling gain measurement and carry 2 (#3106's linearity measurement on a live install: the linear set-point-to-draw map fails there, with a floor-end excess and a ceiling-end shortfall); `mutation-autofix` had left two added sites alive at an earlier head (`accuracy.py:1004` and `coordinator.py:962`, both `CMP_BOUND`), and the head now carries a later `ci: pin killed mutants` commit (`5cf3425240`); non-gating, round 11 if unmerged; owner, 2026-11-13 ~20:25Z: "Yes, design can be prepared now." |
+| R10-DRAW-MAP-EVIDENCE | none when this file was written (`#3597`, part 1, was closed by `open_pr.sh` when its row push was refused as a non-fast-forward); part B is handed off at `handoff/r10-draw-map-evidence-b` `8c1508d9c1` with its body on `handoff-body/r10-draw-map-evidence-b`, and opens now that `#3593` has merged | owner order 2026-11-14, by name, non-gating, to round 11 if unbuilt at the stamp: build the correction the data supports and improve the data collection and the experiment mode so a later round can correct the set-point-to-draw map; part 1 found the ceiling store empty because the ceiling probe never armed on the measured install; part 2 is a design review; the diagnostics file stays local |
 | R10-START-COUNTER-EDGES | `#3598` (the build), `#3420` (the contributor's design, held open) | round-2 design approved 2026-11-14 (`Design review: approve 18655c84b679af92a83bdccbd4c1a2e88faec8ec`, carries v0 to v5 in that verdict); the reviewer measured one size-L pull request of about 15 files reaching 30 of 33 closures (design ref `design/R10-START-COUNTER-EDGES`); the build opened as `#3598`, non-gating, and goes to round 11 if unmerged at the stamp; owner, 2026-11-13 ~20:18Z, verbatim: "Fire it now, and if it is not merged when the stamp is ready, it goes to round 11 rather than holding closure" |
 | R11-OUTSIDE-HONEST-STARTS-RUNS | `#3529` (contributor's, stacked on `#3481` and `#3532`, both merged); the build is `#3602` | design round 2 approved (`Design review: approve 0c692c86d2ff28fef984db5833219514fff52d77`, ref `design-verdict/R11-OUTSIDE-HONEST-STARTS-RUNS` at `caab288c05`; the roster's `next_step` still says round 2 is in flight, which is stale); the handoff review returned `blocked architecture-unsound` (probe `04e5bcfca3`); departures 1 and 3 went to a design amendment, approved at `a63a2ca6cd` (`design-verdict/R11-OUTSIDE-HONEST-STARTS-RUNS` at `6e5cc74429`), and blocks 2 and 3 to a repair fixer. **Design ruling c1 (a priced start engages on a modulating install too) is the owner's and undecided**: the head builds the recommended arm, the body says pending owner confirmation, and it is not merged on that ruling without tvofi; the other arm is one predicate, and the reviewer measured that both claimed fixtures still move under the `_engaged` predicate alone (`cycling_cost` 44.96 to 46.39 kWh, `everything_on` predicted cost 60.27 to 64.88). Non-gating (owner, 2026-11-14 ~19:18Z: "the honest fix is non gating") |
 | R10-PLAYBOOK-ROUND-START | `#3600`, merged as `2a257fce08` (round-1 review `blocked evidence-cut` at `e3df1f1ca6`, repaired at handoff `76aca12e6f`); moot | the round-start step: the playbook must keep working with the objective function and the improved dimensions, and make the round orchestrator pick up the previous round's carries and pre-finder groups (owner, 2026-11-13 ~19:26Z); one section of `dev/audit/README.md` that fits the existing caps; part of the pre-round-11 gate above |
@@ -1136,8 +1135,8 @@ per-pull-request owner review is the rule again.
   flow-lift bias stays one-sided so the scalar and batch COP paths agree.
   **W1067-POST1** (offer the pre-fill when a heat-pump device is added) gets
   its own issue when started, none before.
-- **dp 107 is read two ways and stays unresolved without a reading from the
-  owner's install**: make-all/tuya-local (`4551357`,
+- **dp 107 is read two ways and stays unresolved without a reading from a live
+  install of the device**: make-all/tuya-local (`4551357`,
   `devices/fisher_water_heatpump.yaml`) reads it as the tank's current
   temperature, tvofi/tuya_heat_pump (`fda9bed`, `models/000004k4z6.py`) as the
   wired controller, tank on dp 26; both readings are pinned in

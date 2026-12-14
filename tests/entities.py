@@ -10528,7 +10528,7 @@ _armed = {
 }
 
 
-def _thermal_save(overrides):
+def _expert_page_posted_save(overrides):
     """Post the expert page back the way the browser does, and return the save.
 
     Through ``_submission``, never a hand-built dict. The distinction is the
@@ -10558,7 +10558,7 @@ def _thermal_save(overrides):
 # nothing. The browser still posts every pre-filled field, so "was a derived
 # key submitted?" is true here -- and answering that question instead of
 # "did a derived value change?" is what made this a regression.
-_noop = _thermal_save({})
+_noop = _expert_page_posted_save({})
 R.check(
     "a no-op Submit leaves the derivation exactly as it was",
     const.CONF_BUILDING_PRESET_ENABLED not in _noop,
@@ -10571,7 +10571,7 @@ R.check(
     f"a no-op Submit altered something: {_noop!r}",
 )
 
-_same = _thermal_save(
+_same = _expert_page_posted_save(
     {const.CONF_HOUSE_THERMAL_MASS: _single_derived[const.CONF_HOUSE_THERMAL_MASS]}
 )
 R.check(
@@ -10580,7 +10580,7 @@ R.check(
     f"saved {_same!r}",
 )
 
-_unrelated = _thermal_save({const.CONF_HEAT_PUMP_MAX_POWER: 9.0})
+_unrelated = _expert_page_posted_save({const.CONF_HEAT_PUMP_MAX_POWER: 9.0})
 R.check(
     "editing a field the questionnaire does not own leaves it armed",
     _unrelated.get(const.CONF_HEAT_PUMP_MAX_POWER) == 9.0
@@ -10588,7 +10588,7 @@ R.check(
     f"saved {_unrelated!r}",
 )
 
-_override = _thermal_save({const.CONF_HOUSE_THERMAL_MASS: 4.5})
+_override = _expert_page_posted_save({const.CONF_HOUSE_THERMAL_MASS: 4.5})
 R.check(
     "changing a derived value switches the derivation off, so the value keeps",
     _override.get(const.CONF_HOUSE_THERMAL_MASS) == 4.5
