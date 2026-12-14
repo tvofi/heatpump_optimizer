@@ -1,0 +1,20 @@
+PR #4291 Round 2 Verification of Round 1 Findings at 3858f6e476f8f7e72d29228cc6bc216fc549f092
+
+Finding 1 (tools/ci/gate.py _stale_budget_raise_jobs): RESOLVED
+- tools/ci/gate.py:388-391 now exempts non-required jobs with conclusion in ("skipped", "failure") when name not in req, name not in ("prelude", "gate"), and not shards.is_fast(name).
+- Verified on live CI payloads: PR #3940 run 46135118033 and PR #4290 run 49229151933 both return True.
+- Self-test includes positive controls for tests / nightly-status and governance / instrument-self-tests failing alongside budget-raise-gate, plus negative controls for sharded fast failure, unsharded fast failure, pr-contract failure, prelude failure, skipped required job, and skipped gate.
+
+Finding 2 (tools/ci/gate.py GUARD_OFF and fail-open review_state): RESOLVED
+- tools/ci/gate.py:392-393 GUARD_OFF and RETURN_DEL now killed by in_progress and cancelled budget-raise-gate null controls in self_test().
+- tools/ci/gate.py:416-418 and 477-479 now fail closed when review_state is missing, None, empty, commented, changes_requested, or dismissed, and accept approved/APPROVED.
+- Self-test covers both refresh() directly and main(["--refresh"], ...) on webhook JSON payloads.
+
+Finding 3 (tests/replay.py control:cycle_cost:cpu_spike_confirmation surviving mutants): RESOLVED
+- tests/replay.py:1440-1493 adds c_clean == (0, 0), c_short_cpu, c_short_loop, c_zero_cyc, c_zero_ent, and populated COST_ARMS_SKIPPED checks (skip_base_ok and skip_blocked).
+- Targeted mutant probes kill bool(offenders) removal, cpu_spike_only -> True, short_doubling removal, COST_ARMS_SKIPPED removal, and cycles > 0 and entities > 0 removal.
+
+Three-dot diff files against 68501a2054e48a4d479fad2c41ff25f5ce6fa13e:
+- dev/programme/delivery/4291.md
+- tests/replay.py
+- tools/ci/gate.py (code-owned by @tvofi via /tools/ci/ in .github/CODEOWNERS; required at merge)

@@ -1,0 +1,89 @@
+PR: #4291 (fix/r11-ci-flake-hardening)
+Head: 3858f6e476f8f7e72d29228cc6bc216fc549f092
+Merge-Base: 68501a2054e48a4d479fad2c41ff25f5ce6fa13e
+Code-Commit: 50f4e0cd9de1d1b11a00895ec7199ceb90830431
+Round: 2
+Verdict: Fix review: merge 3858f6e476f8f7e72d29228cc6bc216fc549f092
+
+=== git merge-tree --write-tree origin/main 3858f6e476f8f7e72d29228cc6bc216fc549f092 ===
+3504ffd651ce8a28e4bd96a136eb040ec87a0b53
+rc=0
+
+=== merge_train.py classify (stage verdict) ===
+GREEN 3858f6e476f8f7e72d29228cc6bc216fc549f092 pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced
+
+=== merge_train.py classify (stage review) ===
+GREEN 3858f6e476f8f7e72d29228cc6bc216fc549f092 pending: none red: none stage: review ready cause: none reds: tests / nightly-status=introduced
+
+=== Live CI runs on 3858f6e476f8f7e72d29228cc6bc216fc549f092 ===
+- 49302681818 CI code (pull_request, attempt 1):
+  gate: success
+  pr-contract / pr-contract: success (CARRY-AUDIT: 0 finding item(s); record red-history: 6 commit(s), only failure: tests / nightly-status)
+  tests / replay: success (ALL 213 replay checks PASSED; replay lane wall time 2213.2 s)
+  tests / mutation: success (MUTATION TABLE PASSED (empty scope))
+  governance / instrument-self-tests: success (gate.py, shards.py, sweep.py, selftest_scope.py all success)
+  arch-score / arch-score: success
+  budget-raise-gate / budget-raise-gate: success
+  tests / nightly-status: failure (non-required, grades main)
+- 49302694227 CI edit (pull_request, attempt 2): gate: success
+- 49304542970 CI edit (pull_request, attempt 2): gate: success
+
+=== python3 -I tools/ci/gate.py --self-test ===
+gate self-test: 180 checks, 0 failed
+
+=== replay.controls() ===
+45 []
+
+=== replay.py cost constants vs merge base 68501a2054e48a4d479fad2c41ff25f5ce6fa13e ===
+COST_ARMS_SKIPPED: equal=True
+COST_BUDGETS: equal=True
+COST_CLASS_BUDGETS: equal=True
+COST_CUTS: equal=True
+COST_DETECTION: equal=True
+COST_RUNNER_CLASSES: equal=True
+
+=== tools/audit/machinery_ratchet.py ===
+machinery_ratchet self-test: 72 checks, 0 failed
+machinery_ratchet: PR mode, head HEAD as the candidate on origin/main; window 580 merge(s): 151 production, 379 machinery, 50 record; 47066 product line(s), 896725 nonproduct
+  ok   nonproduction_merges 429 <= 454 + band 5
+  ok   churn_per_kilo_product_lines 19053 <= 34898 + band 3636
+  ok   target nonproduction_merges 429 <= 454 + band 5 (259 merge(s) past anchor 95e30c6d40ec, 48 down per 290)
+
+=== python3 tests/structure.py ===
+STRUCTURE RATCHET PASSED
+
+=== python3 tests/comment_ratchet.py ===
+RESULT base=68501a2054e4 files=229 long_units_base=2262 long_units_head=2262
+comment_ratchet: OK
+
+=== PYTHONPATH=tests:tests/hastub python3 tests/doc_claims.py ===
+ALL 473 checks PASSED
+
+=== PYTHONPATH=tests:tests/hastub python3 tests/env_drift.py --claims-only ===
+claims hygiene: origin/main ok
+claims hygiene: 68501a2054e48a4d479fad2c41ff25f5ce6fa13e ok
+
+=== python3 tests/layout.py --base origin/main ===
+layout: MODE: REPORT (exit 0 on findings until R9-RO-9)
+layout: GITIGNORE: 0 finding(s)
+layout: GUARD: 0 refusal(s) against 68501a2054e4
+layout self-test: ok
+
+=== node tools/policy/policy_lint.mjs ===
+KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+TOTAL: 0 error(s) across 58 policy file(s)
+FIXTURE ok: 96 error(s) hold 281 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+
+=== python3 -I tools/ci/selftest_scope.py ===
+selftest_scope self-test: 185 checks, 0 failed
+selftest_scope static: 133 gated step(s), 0 problem(s)
+
+=== python3 -I tools/audit/carry_audit.py pr 4291 ===
+CARRY-AUDIT #4291: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
+
+=== VERSION / manifest / RELEASE_NOTES.md ===
+version_diff_count=0 (untouched against 68501a2054e48a4d479fad2c41ff25f5ce6fa13e)
+
+=== Real CI payload regression check ===
+PR #3940 run 46135118033: _stale_budget_raise_jobs=True, non-green=[('budget-raise-gate / budget-raise-gate', 'completed', 'failure'), ('tests / nightly-status', 'completed', 'failure')]
+PR #4290 run 49229151933: _stale_budget_raise_jobs=True, non-green=[('tests / nightly-status', 'completed', 'failure'), ('budget-raise-gate / budget-raise-gate', 'completed', 'failure'), ('gate', 'completed', 'failure')]
