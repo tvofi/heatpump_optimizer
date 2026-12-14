@@ -1027,6 +1027,29 @@
               "wood_type": "Den afregnede træsort. Blandet er standard."
             }
           },
+          "hybrid": {
+            "name": "Ekstra varmekilde (kedel)",
+            "data": {
+              "hybrid_source_enabled": "En prissat ekstra varmekilde opvarmer huset",
+              "hybrid_source_cost": "Dens pris pr. kWh varme",
+              "hybrid_source_cost_entity": "Prisentitet (valgfri)",
+              "hybrid_source_availability_entity": "Sæsonkontakt (valgfri)",
+              "hybrid_source_capacity_kw": "Dens største varmeydelse",
+              "hybrid_source_hold_temp": "Temperatur den holder sin del på",
+              "hybrid_source_design_spread": "Varmekredsens dimensionerende temperaturfald",
+              "hybrid_source_owns_dhw": "Den laver det varme vand"
+            },
+            "data_description": {
+              "hybrid_source_enabled": "En kedel, pilleovn eller fjernvarmeveksler i serie på fremløbet efter akkumuleringstanken. Planen køber varme fra pumpen kun dér, hvor den er billigere end kilden; integrationen styrer aldrig kilden. Kræver en droslende shuntventil med én tank og intet brændefyr. Gem og åbn siden igen for indstillingerne.",
+              "hybrid_source_cost": "Brændselspris pr. leveret kWh varme, kildens virkningsgrad medregnet. Bruges, når ingen prisentitet er valgt, eller den ikke er opdateret for nylig.",
+              "hybrid_source_cost_entity": "En sensor eller et tal med prisen pr. kWh varme; så længe den er frisk, gælder den før tallet ovenfor.",
+              "hybrid_source_availability_entity": "Til betyder, at kilden er aktiv i sæsonen, ikke at brænderen kører. Ikke valgt betyder altid tilgængelig; utilgængelig eller ukendt betyder ikke tilgængelig.",
+              "hybrid_source_capacity_kw": "0 betyder, at kilden dækker hele behovet.",
+              "hybrid_source_hold_temp": "Temperaturen kilden holder sin del af kredsen på. 0: den løfter kun fremløbet op til varmekurven.",
+              "hybrid_source_design_spread": "Fremløb minus retur i dimensioneringspunktet: omkring 5 K for gulvvarme, 10 K for radiatorer.",
+              "hybrid_source_owns_dhw": "Til, når kilden og ikke varmepumpen opvarmer det varme vand, mens den er tilgængelig."
+            }
+          },
           "circulation": {
             "name": "Cirkulationspumpe",
             "data": {
@@ -1826,6 +1849,11 @@
       "heat_curve_entity_in_use": "Entiteten for varmekurvens forskydning skrives allerede af optimeringen til et andet formål (et setpunkt, ventilen, kompressoren eller tilstanden). Vælg en anden entitet til en af dem.",
       "too_many_rooms": "Der kan højst angives 32 rumtermometre.",
       "too_many_fault_text_entities": "Der kan højst angives 4 entiteter for fejltekst.",
+      "hybrid_needs_valve": "Den ekstra varmekilde kræver en droslende shuntventil mellem akkumuleringstanken og varmekredsen.",
+      "hybrid_direct_slab": "Den ekstra varmekilde er ikke modelleret med gulvpladen forsynet direkte fra tanken. Vælg layoutet med én tank og ventil, eller slå kilden fra.",
+      "hybrid_two_tank": "Den ekstra varmekilde er ikke modelleret i layoutet med to tanke. Vælg layoutet med én tank og ventil, eller slå kilden fra.",
+      "hybrid_slab_shunt": "Den ekstra varmekilde er ikke modelleret med en shunt på gulvkredsen. Vælg layoutet med én tank og ventil, eller slå kilden fra.",
+      "hybrid_with_wood": "Den ekstra varmekilde og brændefyret kan ikke begge være tændt. Slå en af dem fra.",
       "no_setting_found": "Ingen indstilling passer til teksten. Prøv et andet ord, eller vælg en på listen."
     },
     "abort": {

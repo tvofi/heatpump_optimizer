@@ -79,6 +79,9 @@
      "owner": "coordinator.py", "planned": "R11-D12-wood-plant"},
     {"id": "wood-saving", "label": "Savings figure counts wood's heat", "gate": {"kind": "k5", "call": "wood_fuel.saving_includes_wood", "producer": "wood_fuel.build_wood_fuel_view", "payload": "wood_fuel", "reads": ["show_whatif"]},
      "owner": "sensor.py", "planned": "R11-OWNER-WOOD-COST-SAVING", "note": "Where wood is configured, the saving counts the heat wood delivered and does not deduct what the firewood cost."},
+    {"id": "hybrid", "label": "Second heat source (boiler) planned against its fuel price", "gate": {"kind": "k1", "call": "hybrid_source.offered"},
+     "also_needs": {"key": "CONF_HYBRID_SOURCE_ENABLED", "present": true, "label": "the second heat source turned on"},
+     "owner": "hybrid_source.py", "note": "A boiler, pellet stove or district-heat exchanger in series on the heating flow after the buffer tank, behind a throttling valve on one tank; the integration never switches it."},
     {"id": "measured-room", "label": "Plan starts from the measured room temperature", "gate": {"kind": "k2", "key": "CONF_INDOOR_TEMP_ENTITY"},
      "owner": "coordinator.py", "planned": "R11-D12-no-indoor-house"},
     {"id": "house-learner", "label": "House heat-loss learner", "gate": {"kind": "k1", "call": "thermal_model.learner_room_unread", "true_when": "none"},
@@ -91,6 +94,7 @@
   ],
   "not_user_facing": {
     "day_overrides_enabled": "an option toggle on the hot-water page (per-day windows), not an install axis",
+    "configured": "the hybrid source block's render gate (hybrid_source.configured): its own toggle on the same page, which the hybrid row names as also_needs",
     "_single_zone": "the inverse of two_zone_from_config, which the two-zone row reads",
     "_heat_curve_persistent": "a kind of the curve entity (stored parameter) the curve row already gates; the kind changes write limits, not availability",
     "<lambda> no_cooling_circuit": "the cooling-circuit field's gate is an unnamed lambda on the mode entity; cooling holds the space writers at run time (the pump's mode reading cooling), which no install key decides, so no row can cite it",

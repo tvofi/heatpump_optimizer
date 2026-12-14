@@ -1027,6 +1027,29 @@
               "wood_type": "Die abgerechnete Holzart. Standard ist gemischt."
             }
           },
+          "hybrid": {
+            "name": "Zweiter Wärmeerzeuger (Kessel)",
+            "data": {
+              "hybrid_source_enabled": "Ein bepreister zweiter Wärmeerzeuger heizt das Haus",
+              "hybrid_source_cost": "Seine Kosten pro kWh Wärme",
+              "hybrid_source_cost_entity": "Kostenentität (optional)",
+              "hybrid_source_availability_entity": "Saisonschalter (optional)",
+              "hybrid_source_capacity_kw": "Seine größte Heizleistung",
+              "hybrid_source_hold_temp": "Temperatur, auf der er seinen Abschnitt hält",
+              "hybrid_source_design_spread": "Auslegungsspreizung Vorlauf–Rücklauf der Heizflächen",
+              "hybrid_source_owns_dhw": "Er bereitet das Warmwasser"
+            },
+            "data_description": {
+              "hybrid_source_enabled": "Ein Kessel, Pelletofen oder Fernwärmetauscher in Reihe im Heizungsvorlauf nach dem Pufferspeicher. Der Plan kauft Wärme von der Pumpe nur dort, wo sie günstiger ist als die Quelle; die Integration schaltet die Quelle nie. Erfordert ein drosselndes Mischventil mit einem Speicher und keinen Holzofen. Speichern und die Seite für die Einstellungen erneut öffnen.",
+              "hybrid_source_cost": "Brennstoffpreis pro gelieferter kWh Wärme, Wirkungsgrad der Quelle eingerechnet. Gilt, solange keine Kostenentität gesetzt ist oder sie nicht kürzlich aktualisiert wurde.",
+              "hybrid_source_cost_entity": "Ein Sensor oder eine Zahl mit den Kosten pro kWh Wärme; solange sie aktuell ist, gilt sie vor der Zahl oben.",
+              "hybrid_source_availability_entity": "Ein bedeutet, die Quelle ist für die Saison freigegeben, nicht dass der Brenner läuft. Nicht gesetzt heißt immer verfügbar; nicht verfügbar oder unbekannt heißt nicht verfügbar.",
+              "hybrid_source_capacity_kw": "0 heißt, die Quelle deckt jeden Bedarf.",
+              "hybrid_source_hold_temp": "Die Temperatur, auf der die Quelle ihren Teil des Kreises hält. 0: Sie hebt den Vorlauf nur bis zur Heizkurve an.",
+              "hybrid_source_design_spread": "Vorlauf minus Rücklauf im Auslegungspunkt: etwa 5 K für Fußbodenheizung, 10 K für Heizkörper.",
+              "hybrid_source_owns_dhw": "Ein, wenn die Quelle und nicht die Wärmepumpe das Warmwasser bereitet, solange sie verfügbar ist."
+            }
+          },
           "circulation": {
             "name": "Umwälzpumpe",
             "data": {
@@ -1826,6 +1849,11 @@
       "heat_curve_entity_in_use": "Die Offset-Entität der Heizkurve wird vom Optimierer bereits für einen anderen Zweck geschrieben (einen Sollwert, das Ventil, den Verdichter oder den Modus). Wähle für einen davon eine andere Entität.",
       "too_many_rooms": "Es können höchstens 32 Raumthermometer angegeben werden.",
       "too_many_fault_text_entities": "Es können höchstens 4 Störungstext-Entitäten angegeben werden.",
+      "hybrid_needs_valve": "Der zweite Wärmeerzeuger braucht ein drosselndes Mischventil zwischen Pufferspeicher und Heizkreis.",
+      "hybrid_direct_slab": "Der zweite Wärmeerzeuger ist mit direkt aus dem Speicher versorgtem Estrich nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
+      "hybrid_two_tank": "Der zweite Wärmeerzeuger ist im Zwei-Speicher-Layout nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
+      "hybrid_slab_shunt": "Der zweite Wärmeerzeuger ist mit einer Mischergruppe im Estrichkreis nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
+      "hybrid_with_wood": "Der zweite Wärmeerzeuger und der Holzofen können nicht beide eingeschaltet sein. Schalte einen davon aus.",
       "no_setting_found": "Keine Einstellung passt zu diesem Text. Versuche ein anderes Wort oder wähle eine aus der Liste."
     },
     "abort": {
