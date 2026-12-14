@@ -9553,7 +9553,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         if config.forecast_entities:
             from . import pv_forecast
-            user_kw, covered, reason = pv_forecast.read(
+            user_kw, covered, reason = pv_forecast.read_forecast(
                 getattr(self, "entry", None), lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
                 config.forecast_entities, midnight, n_steps, step_offset)
         else:

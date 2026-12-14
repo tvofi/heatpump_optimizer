@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import statistics
 from collections.abc import Callable, Sequence
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import Any
 
 import numpy as np
@@ -24,8 +24,8 @@ from .const import (
     ENERGY_UNIT_TO_KWH,
     POWER_UNIT_TO_KW,
 )
-from .drift import utc_step_starts
-from .inputs import has_value
+from .drift import utc_instant, utc_step_starts
+from .inputs import has_value, read_entity_state
 from .log_latch import log_held
 from .plan_step import PLAN_STEP_MINUTES
 from .replay_doc import PV_FORECAST_SPELLING, parse_pv_forecast_attributes
@@ -48,7 +48,7 @@ _REASON_SEVERITY = {
 
 
 def _to_epoch(dt: datetime) -> float:
-    return (dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)).timestamp()
+    return utc_instant(dt).timestamp()
 
 
 def _unit_scale(unit: str | None, kind: str | None) -> tuple[str, float] | None:
@@ -159,8 +159,6 @@ def _map_samples(
     covered = np.zeros(n_steps, dtype=bool)
     ts = np.array([_to_epoch(s) for s, _, _ in rows], dtype=float)
     kws = np.array([v * scale for _, _, v in rows], dtype=float)
-    if ts.size == 0:
-        return values, covered, "invalid_series"
     h_start = step_starts_s[0]
     if float(ts[-1]) <= h_start:
         return values, covered, "past_only"
@@ -215,7 +213,7 @@ def _worst_reason(reasons: list[str]) -> str | None:
     return min(reasons, key=lambda r: (_REASON_SEVERITY.get(r, 99), r))
 
 
-def read(
+def read_forecast(
     owner: Any,
     reader_factory: Callable[[], Any],
     entities: Sequence[str],
@@ -240,13 +238,12 @@ def read(
     reasons: list[str] = []
 
     for entity_id in tuple(entities)[:MAX_PV_FORECAST_ENTITIES]:
-        reading = reader.read_state(
-            CONF_PV_FORECAST_ENTITIES, entity_id=entity_id, valid=lambda _s: True
+        state, problem = read_entity_state(
+            reader, CONF_PV_FORECAST_ENTITIES, entity_id
         )
-        if reading.problem is not None:
-            reasons.append(str(reading.problem))
+        if problem is not None:
+            reasons.append(str(problem))
             continue
-        state = reader.hass.states.get(entity_id)
         attrs = getattr(state, "attributes", None) if state is not None else None
         rows, unit, kind, err = parse_pv_forecast_attributes(attrs)
         if err is not None:
@@ -276,15 +273,8 @@ def read(
     return merged, covered, reason
 
 
-async def save_errors(
-    hass: Any, submit: dict[str, Any], stored: dict[str, Any]
-) -> dict[str, str]:
+async def save_errors(hass: Any, raw: Any) -> dict[str, str]:
     """Validate ``pv_forecast_entities`` on save of the ``solar_pv`` options page."""
-    raw = (
-        submit.get(CONF_PV_FORECAST_ENTITIES)
-        if CONF_PV_FORECAST_ENTITIES in submit
-        else stored.get(CONF_PV_FORECAST_ENTITIES)
-    )
     if not raw:
         return {}
     entities = (raw,) if isinstance(raw, str) else tuple(raw)

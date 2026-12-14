@@ -1306,6 +1306,41 @@ R.check(
     and not any(replay_doc.numeric(v) for v in (True, "nan", "inf", float("nan"))),
     f"{[(v, a, b) for v, a, b in _numeric_split if a != b]}",
 )
+# Round-11 D7-s3-04: _pv_time matches drift.utc_instant across naive and zoned instants,
+# even when the host timezone is not UTC.
+import os as _pv_os, time as _pv_time_mod  # noqa: E402
+from heatpump_optimizer import drift as _pv_drift  # noqa: E402
+_pv_time_probes = (
+    datetime(2026, 6, 15, 10, 0),
+    datetime(2026, 6, 15, 10, 0, tzinfo=timezone.utc),
+    datetime(2026, 6, 15, 12, 0, tzinfo=timezone(timedelta(hours=2))),
+    "2026-06-15T10:00:00",
+    "2026-06-15T12:00:00+02:00",
+)
+_pv_old_tz = _pv_os.environ.get("TZ")
+_pv_os.environ["TZ"] = "Asia/Tokyo"
+if hasattr(_pv_time_mod, "tzset"):
+    _pv_time_mod.tzset()
+try:
+    _pv_time_got = [
+        (v, replay_doc._pv_time(v),
+         _pv_drift.utc_instant(datetime.fromisoformat(v) if isinstance(v, str) else v))
+        for v in _pv_time_probes
+    ]
+    _pv_time_bad = [replay_doc._pv_time(v) for v in ("not-a-time", "", None, 123)]
+finally:
+    if _pv_old_tz is None:
+        _pv_os.environ.pop("TZ", None)
+    else:
+        _pv_os.environ["TZ"] = _pv_old_tz
+    if hasattr(_pv_time_mod, "tzset"):
+        _pv_time_mod.tzset()
+R.check(
+    "replay_doc._pv_time matches drift.utc_instant on every probe",
+    all(a == b and a is not None and a.tzinfo is timezone.utc for _, a, b in _pv_time_got)
+    and _pv_time_bad == [None, None, None, None],
+    f"{[(v, a, b) for v, a, b in _pv_time_got if a != b]} bad={_pv_time_bad}",
+)
 # R11-LATE-P2-REPLAY-FINITE: _number is the shape of every numeric attribute
 # and price-series value. It keeps a real number exactly when numeric does.
 # Its text and bool refusals are its own shape's: the probes compare numbers.

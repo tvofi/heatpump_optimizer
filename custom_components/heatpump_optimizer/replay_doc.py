@@ -116,7 +116,7 @@ def _pv_time(raw: object) -> datetime | None:
             return None
     else:
         return None
-    return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
 
 
 def _pv_value(raw: object) -> float | None:

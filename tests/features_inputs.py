@@ -2389,7 +2389,7 @@ def _pvf_run_read(states: dict, entities: tuple[str, ...], *, now=_PVF_T0, n_ste
         calls += 1
         return _pvf_entry_reader(hass, cfg, now=lambda: now)
 
-    series, covered, reason = _pvf.read(owner, _mk_reader, entities, midnight, n_steps, step_offset)
+    series, covered, reason = _pvf.read_forecast(owner, _mk_reader, entities, midnight, n_steps, step_offset)
     return series, covered, reason, calls, owner
 
 
@@ -2598,12 +2598,12 @@ try:
     _pvf_bad_hass = FakeHass({})
     _pvf_ok_hass = FakeHass({"sensor.h": FakeState("0", attributes={"detailedForecast": _pvf_solcast_30}, last_updated=_PVF_T0)})
     _pvf_cfg = _PvfEntryConfig.from_mapping({_PVF_KEY: ["sensor.h"]})
-    _pvf.read(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
-    _pvf.read(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
+    _pvf.read_forecast(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
+    _pvf.read_forecast(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
     _pvf_n1 = len(_pvf_cap2.msgs)
-    _pvf.read(_pvf_owner, lambda: _pvf_entry_reader(_pvf_ok_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
+    _pvf.read_forecast(_pvf_owner, lambda: _pvf_entry_reader(_pvf_ok_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
     _pvf_n2 = len(_pvf_cap2.msgs)
-    _pvf.read(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
+    _pvf.read_forecast(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
     _pvf_n3 = len(_pvf_cap2.msgs)
 finally:
     _pvf_latch._LOGGER.removeHandler(_pvf_cap2)
@@ -2631,6 +2631,52 @@ R.check(
     and _pvf_z_sum.get("forecast_sensor_steps") == 2
     and _pvf_z_sum.get("forecast_reason") == "partial_coverage",
     f"surplus={_pvf_z_surplus} sum={_pvf_z_sum}",
+)
+
+# 10. Direct edge-case coverage for map_to_grid and read_entity_state without InputHealth pollution.
+from heatpump_optimizer.inputs import read_entity_state as _pvf_read_es  # noqa: E402
+_pvf_starts_4 = [_PVF_T0 + timedelta(minutes=15 * i) for i in range(4)]
+_pvf_e0, _pvf_c0, _pvf_r0 = _pvf.map_to_grid(None, None, None, ())
+_pvf_e1, _pvf_c1, _pvf_r1 = _pvf.map_to_grid([(_PVF_T0, _PVF_T0 + timedelta(minutes=15), 2.0)], None, "period", _pvf_starts_4)
+_pvf_e2, _pvf_c2, _pvf_r2 = _pvf.map_to_grid([], "kW", "period", _pvf_starts_4)
+_pvf_e3, _pvf_c3, _pvf_r3 = _pvf.map_to_grid([(_PVF_T0, None, 2.0)], "kW", "period", _pvf_starts_4)
+_pvf_e4, _pvf_c4, _pvf_r4 = _pvf.map_to_grid([(_PVF_T0 + timedelta(minutes=15), _PVF_T0, 2.0)], "kW", "period", _pvf_starts_4)
+_pvf_gap_rows = [
+    (_PVF_T0, _PVF_T0 + timedelta(minutes=5), 2.0),
+    (_PVF_T0 + timedelta(minutes=1), _PVF_T0 + timedelta(minutes=4), 3.0),
+    (_PVF_T0 + timedelta(minutes=10), _PVF_T0 + timedelta(minutes=15), 4.0),
+]
+_pvf_g_v, _pvf_g_c, _pvf_g_r = _pvf.map_to_grid(_pvf_gap_rows, "kW", "period", _pvf_starts_4[:1])
+_pvf_s_past_v, _pvf_s_past_c, _pvf_s_past_r = _pvf.map_to_grid(
+    [(_PVF_T0 - timedelta(minutes=30), None, 1000.0)], "W", "sample", _pvf_starts_4[:1]
+)
+_pvf_s_one_v, _pvf_s_one_c, _pvf_s_one_r = _pvf.map_to_grid(
+    [(_PVF_T0 + timedelta(minutes=5), None, 1000.0)], "W", "sample", _pvf_starts_4[:1]
+)
+_pvf_es_hass = FakeHass({
+    "sensor.ok": FakeState("1", last_updated=_PVF_T0),
+    "sensor.old": FakeState("1", last_updated=_PVF_T0 - timedelta(minutes=1500)),
+})
+_pvf_es_cfg = _PvfEntryConfig.from_mapping({_in_const.CONF_STALENESS_ENABLED: True, _PVF_KEY: ["sensor.ok", "sensor.old"]})
+_pvf_es_rdr = _pvf_entry_reader(_pvf_es_hass, _pvf_es_cfg, now=lambda: _PVF_T0)
+_pvf_es_ok = _pvf_read_es(_pvf_es_rdr, _PVF_KEY, "sensor.ok")
+_pvf_es_old = _pvf_read_es(_pvf_es_rdr, _PVF_KEY, "sensor.old")
+_pvf_es_miss = _pvf_read_es(_pvf_es_rdr, _PVF_KEY, "sensor.missing")
+_pvf_es_empty = _pvf_read_es(_pvf_es_rdr, _PVF_KEY, "")
+R.check(
+    "map_to_grid edge shapes and read_entity_state degrade cleanly without polluting InputHealth",
+    _pvf_e0.size == 0 and _pvf_r0 is None
+    and _pvf_r1 == "no_unit"
+    and _pvf_r2 == "invalid_series" and _pvf_r3 == "invalid_series" and _pvf_r4 == "invalid_series"
+    and not bool(_pvf_g_c[0]) and _pvf_g_r == "partial_coverage"
+    and _pvf_s_past_r == "past_only" and _pvf_s_one_r == "partial_coverage"
+    and _pvf_es_ok[0] is not None and _pvf_es_ok[1] is None
+    and _pvf_es_old[1] == "stale"
+    and _pvf_es_miss == (None, "missing_entity")
+    and _pvf_es_empty == (None, "not_configured")
+    and _pvf_es_rdr.health.readings == {},
+    f"r={(_pvf_r0, _pvf_r1, _pvf_r2, _pvf_r3, _pvf_r4, _pvf_g_r, _pvf_s_past_r, _pvf_s_one_r)} "
+    f"es={(_pvf_es_ok[1], _pvf_es_old[1], _pvf_es_miss, _pvf_es_empty, _pvf_es_rdr.health.readings)}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

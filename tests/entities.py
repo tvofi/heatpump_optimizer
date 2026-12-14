@@ -4437,7 +4437,11 @@ def _p2_registry(sources):
                  (ast.Call,), r"\.replace\(tzinfo=(timezone\.utc|UTC|dt_timezone\.utc)\)$",
                  lambda n: getattr(n.func, "attr", None) == "replace"
                  and any(k.arg == "tzinfo" for k in n.keywords)),
-             owners=["drift.py::utc_instant"], dispositions={}),
+             owners=["drift.py::utc_instant"], dispositions={
+                 "replay_doc.py::_pv_time":
+                     "export loads replay_doc standalone with no sibling import; "
+                     "tested equal to drift.utc_instant across naive and zoned instants",
+             }),
         # D7-s1-05 (the note arm): the evidence line's cap is EVIDENCE_KEEP,
         # written by EvidenceNotes.note alone; the guard, the CUSUM and the
         # coordinator's immersion trail each trimmed their own list to a
@@ -4508,6 +4512,9 @@ _P2_CENSUSES = {
     "replay_numeric_domain": (
         "tests/debug_collect.py",
         "replay_doc.numeric answers exactly as const.finite_float on every probe"),
+    "replay_pv_time_utc": (
+        "tests/debug_collect.py",
+        "replay_doc._pv_time matches drift.utc_instant on every probe"),
     # R11-LATE-P2-REPLAY-FINITE: replay_doc's number shape and its coordinate
     # cut keep exactly what numeric admits.
     "replay_number_finite": (
@@ -48201,7 +48208,7 @@ R.check(
     and const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
     and _pvf_k in _pvf_cf.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS
     and _pvf_k in _pvf_ec.FACTORY_KEPT
-    and hasattr(_pvf_mod, "read") and hasattr(_pvf_mod, "save_errors"),
+    and hasattr(_pvf_mod, "read_forecast") and hasattr(_pvf_mod, "save_errors"),
     f"k={_pvf_k!r} age={const.INPUT_MAX_AGE_MINUTES.get(_pvf_k)!r}",
 )
 _pvf_enum = _subprocess.run(

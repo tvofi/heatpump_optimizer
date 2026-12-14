@@ -1922,6 +1922,22 @@ async def options_pv_forecast_list():
         key in entry2.options and entry2.options[key] is None,
         f"options={entry2.options.get(key, 'absent')!r}",
     )
+    from heatpump_optimizer import pv_forecast as _pvf_cf  # noqa: PLC0415
+    flow.hass.states.set(
+        "sensor.pv_bad_unit",
+        FakeState("0", attributes={"unit": "degC", "forecast": [{"start": "2026-06-15T10:00:00+00:00", "end": "2026-06-15T11:00:00+00:00", "value": 2.0}]}),
+    )
+    refused_degc = await submit(flow, "solar_pv", {key: ["sensor.pv_bad_unit"]})
+    no_hass_errs = await _pvf_cf.save_errors(None, "sensor.pv_solcast")
+    check(
+        "opt_pv_forecast",
+        "error",
+        "a forecast entity with an unknown unit is refused with pv_forecast_no_unit, and save_errors without hass returns {}",
+        shows(refused_degc, "solar_pv")
+        and refused_degc.get("errors", {}).get(key) == "pv_forecast_no_unit"
+        and no_hass_errs == {},
+        f"errors={refused_degc.get('errors')!r} no_hass={no_hass_errs!r}",
+    )
 
 
 async def page_save_table():
