@@ -730,3 +730,23 @@ def merge_scenario_rows(
     basis = scenario_basis(cfg)
     open_m = month_key(now)
     return [_merge_one_row(row, ledger, basis, open_m, now, wood_configured) for row in rows]
+
+
+def maybe_book_interval(
+    ledger: MonthlyLedger,
+    when: datetime,
+    cfg: EntryConfig,
+    pending: Mapping[str, Any],
+    energy_kwh: float,
+    elapsed_hours: float,
+    primary_settled: bool,
+    *,
+    clock: Any = None,
+) -> None:
+    """Book counterfactual scenario interval when primary settled and scenario savings is enabled."""
+    if not primary_settled or not cfg.scenario_savings_enabled:
+        return
+    utc_now = clock() if clock is not None else datetime.now(timezone.utc)
+    book_interval(
+        ledger, when, cfg, pending, energy_kwh, elapsed_hours, primary_settled, utc_now=utc_now
+    )

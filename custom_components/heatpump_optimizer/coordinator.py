@@ -15,7 +15,6 @@ import asyncio
 import contextvars
 import copy
 import functools
-import importlib
 import inspect
 import json
 import logging
@@ -255,6 +254,7 @@ from . import topology
 from . import pv as pv_model
 from . import presets
 from . import running_signal
+from . import scenario_offer, scenario_savings
 from .accuracy import (
     COP_REFUSED_BLENDED,
     COP_REFUSED_DISTORTED,
@@ -580,10 +580,6 @@ def _within_window(value: float | None, window: tuple[float, float]) -> float | 
     """``value`` inside ``window``, else ``None``: refused, not raised."""
     lo, hi = window
     return value if value is None or lo <= value <= hi else None
-
-
-def _scenario_mod(name: str) -> Any:
-    return importlib.import_module(f".{name}", __package__)
 
 
 #: One forecast step, as the clock ``drift.utc_step_starts`` walks; its
@@ -3664,8 +3660,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         boost.spawn_restore_session(
             self, self._spawn, self._adopt_away_override, config, self._entity_state
         )
-        if config.scenario_savings_enabled:
-            _scenario_mod("scenario_offer").register_backfill_runtime(hass, entry, opt_config, self._thermal_model, self._spawn, self.async_request_refresh)
+        scenario_offer.register_backfill_runtime(hass, entry, config, opt_config, self._thermal_model, self._spawn, self.async_request_refresh)
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             hass.async_create_task(self.async_request_refresh()), 60.0 * config.optimization_interval)
@@ -7868,9 +7863,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Prices, the capacity tariff and PV, i.e. what a kWh actually costs."""
         tariff = self._capacity_tariff()
         forecast = self._weather_forecast
-        scen_cfg = _ctx_of(self)._config
-        now_view = dt_util.now()
-        grid: GridView = {
+        return {
             "current_price": self._get_current_price(),
             # The level the advisors' monthly figures are priced at (#2257).
             "recent_kwh_price": self._ledger.recent_kwh_price(dt_util.now()),
@@ -7900,15 +7893,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "billed_peak_kw": round(self._peak_tracker.billed_peak_kw(tariff), 2),
             "peak_threshold_kw": round(self._peak_tracker.threshold_kw(tariff), 2),
             "peak_month": self._peak_tracker.month,
-            "pv_enabled": scen_cfg.pv_enabled,
+            "pv_enabled": _ctx_of(self)._config.pv_enabled,
             "pv": self._pv_summary,
-            "savings_months": [] if scen_cfg.scenario_savings_enabled else self._ledger.savings_months(now_view, wood_configured=wood_furnace_on(scen_cfg)),
+            **scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now()),
             "receipts": [self._month_reports[k] for k in sorted(self._month_reports)],
             "plan_replay": self._accuracy.replay(dt_util.now()),
         }
-        if scen_cfg.scenario_savings_enabled:
-            grid.update(cast("GridView", _scenario_mod("scenario_offer").grid_view_bundle(self.hass, scen_cfg, self._ledger, self._current_spot_price(), now_view)))
-        return grid
 
     def _ecl110_view(self) -> Ecl110View:
         """Heat-curve control state for the ECL110 integration."""
@@ -8128,8 +8118,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "ledger", {"price_tiles": {name: part}}))
         finally:
             self._book_starts(self._start_counter.restore(stored.get("starts") if stored else None))
-            if _ctx_of(self)._config.scenario_savings_enabled:
-                _scenario_mod("scenario_offer").on_ledger_loaded(self.hass, self.entry, self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
+            scenario_offer.on_ledger_loaded(self.hass, self.entry, self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
 
     def _schedule_ledger_save(self) -> None:
         """Persist the ledger without blocking the settlement path."""
@@ -9882,7 +9871,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in SETTLEMENT_KEYS},
             # On a wood house, whether wood heats it and, where it does, its fuel.
             **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
-            **(_scenario_mod("scenario_offer").pending_scenario_field(self.hass, ctx._config, self._current_spot_price(), now) if ctx._config.scenario_savings_enabled else {}),
+            **scenario_offer.pending_scenario_field(self.hass, ctx._config, self._current_spot_price(), now),
         }
     def _dhw_probe_temperature(self) -> float | None:
         """The tank's MEASURED temperature, or ``None`` when there is none.
@@ -10062,10 +10051,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if actual is None:
             actual = planned_total
         energy = max(0.0, actual * elapsed_hours)
-        scen_cfg = _ctx_of(self)._config
+        ctx = getattr(self, "_ctx", self)
         settled = self._ledger.observe_spot_and_settle_savings(when, spot, pending, energy, elapsed_hours)
-        if settled and scen_cfg.scenario_savings_enabled:
-            _scenario_mod("scenario_savings").book_interval(self._ledger, when, scen_cfg, pending, energy, elapsed_hours, settled, utc_now=dt_util.utcnow())
+        scenario_savings.maybe_book_interval(self._ledger, when, ctx._config, pending, energy, elapsed_hours, settled, clock=dt_util.utcnow)
         # T6 #65: the operation score's day book samples every interval
         # too — the flat-consumer baseline it replays against is the
         # time-mean spot price, idle hours included, but only hours whose
@@ -10111,7 +10099,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # on top of it — the lines must sum to the metered energy, or every
         # cross-line total overstates. The fee line keeps the full energy:
         # resistive kWh pay the grid fee like any other.
-        ctx = getattr(self, "_ctx", self)
         resistive_line, resistive_kwh = resistive_carve_out(
             self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=ctx._config.immersion_feedback_enabled,
             actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,

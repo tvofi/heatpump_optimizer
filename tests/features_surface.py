@@ -4445,4 +4445,1020 @@ R.check("null control: with the learner on the same meter rows wait as before, a
         f"{_lo_on!r}")
 
 
+R.section("R11-OWNER-SCENARIO-SAVINGS: counterfactual price resolution, D1/D2 accounting, and backfill")
+
+
+def _r11_scen_surface_accounting() -> None:
+    import asyncio as _aio
+    import math as _math
+    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+
+    from homeassistant.components import recorder as _rec
+    from homeassistant.components.recorder import statistics as _rec_stats
+    from homeassistant.helpers import entity_registry as _er
+
+    from heatpump_optimizer import const as _c, scenario_offer as _so, scenario_savings as _ss
+    from heatpump_optimizer.entry_config import EntryConfig as _EC
+    from heatpump_optimizer.grid_fee import GridFeeSchedule as _GFS
+    from heatpump_optimizer.ledger import MonthlyLedger as _ML, freeze_month_report as _freeze
+    from heatpump_optimizer.optimizer import OptimizationConfig as _OC
+    from heatpump_optimizer.thermal_model import ThermalModel as _TM, ThermalParameters as _TP
+
+    _utc = _tz.utc
+    _now = _dt(2026, 12, 14, 10, 15, tzinfo=_utc)
+    _zcc = lambda m: {"month": m}  # noqa: E731
+
+    _rows_15m = [
+        {
+            "start": (_now + _td(minutes=15 * i)).isoformat(),
+            "end": (_now + _td(minutes=15 * (i + 1))).isoformat(),
+            "value": 50.0 + 10.0 * i,
+        }
+        for i in range(4)
+    ]
+    _ext_state = FakeState(
+        "50.0",
+        attributes={
+            "unit_of_measurement": "EUR/MWh",
+            "hypothetical": True,
+            "statistic_id": "nuclear_whatif:se3_nuclear_2",
+            "today": _rows_15m,
+            "tomorrow": [],
+        },
+    )
+    _cfg_ext = _EC.from_mapping({
+        _c.CONF_SCENARIO_SAVINGS_ENABLED: True,
+        _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL,
+        _c.CONF_SCENARIO_ENTITY: "sensor.nw_se3",
+        _c.CONF_SCENARIO_CURRENCY_FACTOR: 11.0,
+    })
+    _p_ext, _st_ext = _ss.resolve_live_price(_cfg_ext, "SEK", 1.2, _ext_state, 1.25, 0.10, _now)
+    R.check(
+        "R11-SCEN-1: external 15-min EUR/MWh normalizes first, applies currency_factor before VAT+surcharge",
+        _st_ext == "ok" and _p_ext is not None and abs(_p_ext - (0.05 * 11.0 * 1.25 + 0.10)) < 1e-6,
+        f"p={_p_ext!r} st={_st_ext!r}",
+    )
+
+    _cfg_mismatch = _EC.from_mapping({
+        _c.CONF_SCENARIO_SAVINGS_ENABLED: True,
+        _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL,
+        _c.CONF_SCENARIO_ENTITY: "sensor.nw_se3",
+        _c.CONF_SCENARIO_CURRENCY_FACTOR: 1.0,
+    })
+    _p_mm, _st_mm = _ss.resolve_live_price(_cfg_mismatch, "SEK", 1.2, _ext_state, 1.25, 0.0, _now)
+    R.check(
+        "R11-SCEN-2: currency mismatch with currency_factor=1.0 returns currency_mismatch and None",
+        _p_mm is None and _st_mm == "currency_mismatch",
+        f"p={_p_mm!r} st={_st_mm!r}",
+    )
+
+    _actual_state = FakeState("50.0", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": False, "today": _rows_15m})
+    _p_na, _st_na = _ss.resolve_live_price(_cfg_ext, "SEK", 1.2, _actual_state, 1.0, 0.0, _now)
+    R.check(
+        "R11-SCEN-3: actual (hypothetical=False) external entity is rejected at runtime as entity_unavailable",
+        _p_na is None and _st_na == "entity_unavailable",
+        f"p={_p_na!r} st={_st_na!r}",
+    )
+
+    _led_n11 = _ML()
+    _m_open = _dt(2026, 12, 1, 0, 0, tzinfo=_utc)
+    for h in range(24):
+        _t = _m_open + _td(hours=h)
+        _settled = _led_n11.observe_spot_and_settle_savings(
+            _t, 1.0,
+            {"baseline_kw": 2.0, "stored_kw_th": 1.0, "comfort_kw": 0.2, "steady_cop": 2.0,
+             "power": 1.0, "grid_fee": 0.0, "scenario_price": 2.0 if h < 12 else None,
+             "fuel": {"wood": (0.5, 0.4)}},
+            1.0, 1.0,
+        )
+        _ss.book_interval(_led_n11, _t, _cfg_ext,
+                          {"grid_fee": 0.0, "baseline_kw": 2.0, "stored_kw_th": 1.0,
+                           "comfort_kw": 0.2, "steady_cop": 2.0, "scenario_price": 2.0 if h < 12 else None},
+                          1.0, 1.0, _settled, utc_now=_m_open)
+    _prim_n11 = _led_n11.savings_months(_now)
+    _scen_n11 = _ss.merge_scenario_rows(_prim_n11, _led_n11, _cfg_ext, _now)
+    R.check(
+        "R11-SCEN-4 (N11+D2): open month with scenario_coverage=0.5 scales stored_heat_sek by factor, not factor/coverage",
+        len(_scen_n11) == 1
+        and _scen_n11[0]["scenario_coverage"] == 0.5
+        and _scen_n11[0]["scenario_estimated"] is True
+        and _scen_n11[0].get("fuel_sek") == _prim_n11[0].get("fuel_sek")
+        and abs(_scen_n11[0]["scenario_actual_sek"] - _prim_n11[0]["actual_sek"] * 2.0) < 0.05
+        and abs((_scen_n11[0]["scenario_baseline_sek"] - round((24 * 2.0 * 2.0 * (_prim_n11[0]["actual_sek"] / 24.0) + _prim_n11[0]["stored_heat_sek"] * 2.0), 2))) <= 0.1,
+        f"row={_scen_n11!r} prim={_prim_n11!r}",
+    )
+
+    _led_d2 = _ML()
+    for d in range(20):
+        _t = _dt(2026, 10, 1 + d, 12, 0, tzinfo=_utc)
+        _sp = 2.0 if d < 15 else None
+        _led_d2.observe_spot_and_settle_savings(_t, 1.0, {"baseline_kw": 2.0, "comfort_kw": 0.0, "power": 1.0, "grid_fee": 0.0}, 1.0, 1.0)
+        _ss.book_interval(_led_d2, _t, _cfg_ext, {"grid_fee": 0.0, "baseline_kw": 2.0, "comfort_kw": 0.0, "scenario_price": _sp}, 1.0, 1.0, True, utc_now=_dt(2026, 10, 1, tzinfo=_utc))
+    for d in range(20):
+        _t = _dt(2026, 9, 1 + d, 12, 0, tzinfo=_utc)
+        _sp = 2.0 if d < 9 else None
+        _led_d2.observe_spot_and_settle_savings(_t, 1.0, {"baseline_kw": 2.0, "comfort_kw": 0.0, "power": 1.0, "grid_fee": 0.0}, 1.0, 1.0)
+        _ss.book_interval(_led_d2, _t, _cfg_ext, {"grid_fee": 0.0, "baseline_kw": 2.0, "comfort_kw": 0.0, "scenario_price": _sp}, 1.0, 1.0, True, utc_now=_dt(2026, 9, 1, tzinfo=_utc))
+    _d2_rows = {r["month"]: r for r in _ss.merge_scenario_rows(_led_d2.savings_months(_now), _led_d2, _cfg_ext, _now)}
+    R.check(
+        "R11-SCEN-5 (D2): closed month 0.75 extrapolates (scenario_estimated=True), 0.45 withholds monetary None (scenario_estimated=False)",
+        _d2_rows["2026-10"]["scenario_coverage"] == 0.75
+        and _d2_rows["2026-10"]["scenario_estimated"] is True
+        and _d2_rows["2026-10"]["scenario_actual_sek"] == 40.0
+        and _d2_rows["2026-10"]["scenario_savings_sek"] == 40.0
+        and _d2_rows["2026-09"]["scenario_coverage"] == 0.45
+        and _d2_rows["2026-09"]["scenario_estimated"] is False
+        and _d2_rows["2026-09"]["scenario_savings_sek"] is None
+        and _d2_rows["2026-09"]["scenario_actual_sek"] is None,
+        repr(_d2_rows),
+    )
+
+    _led_n18 = _ML()
+    _cfg_flat = _EC.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT, _c.CONF_SCENARIO_FLAT_PRICE: 1.5})
+    for h in range(24):
+        _t = _m_open + _td(hours=h)
+        _spot = float("nan") if h < 4 else 1.0
+        _bkw = None if h < 4 else 2.0
+        _ok = _led_n18.observe_spot_and_settle_savings(_t, _spot, {"baseline_kw": _bkw, "comfort_kw": 0.0, "power": 1.0, "grid_fee": 0.0}, 1.0, 1.0)
+        _ss.maybe_book_interval(_led_n18, _t, _cfg_flat, {"grid_fee": 0.0, "baseline_kw": _bkw, "comfort_kw": 0.0, "scenario_price": 1.5}, 1.0, 1.0, _ok, clock=(lambda: _m_open) if h % 2 == 0 else None)
+    _rows_n18 = _ss.merge_scenario_rows(_led_n18.savings_months(_now), _led_n18, _cfg_flat, _now)
+    R.check(
+        "R11-SCEN-6 (N18): scenario_eligible_hours denominator prevents baseline_kw=None/spot=NaN gaps from under-counting live coverage",
+        _rows_n18[0]["scenario_coverage"] == 1.0,
+        repr(_rows_n18),
+    )
+    _cfg_sc2 = _EC.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 2.0, _c.CONF_SCENARIO_OFFSET: 0.1})
+    _ss.backfill_analytical(_led_n18, _cfg_sc2, _GFS(), _now)
+    _rows_n18b = _ss.merge_scenario_rows(_led_n18.savings_months(_now), _led_n18, _cfg_sc2, _now)
+    _p_n18 = _led_n18.savings_months(_now)[0]
+    R.check(
+        "R11-SCEN-7 (N18): open-month analytical replacement after live booking preserves exact 0.0% error",
+        abs(_rows_n18b[0]["scenario_actual_sek"] - round(_p_n18["actual_sek"] * 2.1, 2)) <= 0.02
+        and _rows_n18b[0]["scenario_coverage"] == 1.0,
+        f"scen={_rows_n18b!r} prim={_p_n18!r}",
+    )
+
+    _rep_a = _freeze(_led_n18, "2026-12", compressor_starts=3, contract_comparison=_zcc("2026-12"))
+    _led_clean = _ML.from_dict({"months": {"2026-12": {"lines": {k: v for k, v in _led_n18.months["2026-12"]["lines"].items() if not k.startswith("scenario_")}, "meta": _led_n18.months["2026-12"]["meta"]}}})
+    _rep_b = _freeze(_led_clean, "2026-12", compressor_starts=3, contract_comparison=_zcc("2026-12"))
+    R.check(
+        "R11-SCEN-8 (N4): month_summary and freeze_month_report remain byte-identical with scenario_* lines in ledger",
+        _led_n18.month_summary("2026-12") == _led_clean.month_summary("2026-12") and _rep_a == _rep_b,
+        f"a={_rep_a!r} b={_rep_b!r}",
+    )
+
+    _hass_n19 = FakeHass()
+    _rec.install(_hass_n19)
+    _led_n19 = _ML()
+    _m_oct = _dt(2026, 10, 1, 0, 0, tzinfo=_utc)
+    for h in range(48):
+        _t = _m_oct + _td(hours=h)
+        _fee = 0.2 if h % 2 == 0 else 0.0
+        _led_n19.observe_spot_and_settle_savings(_t, 1.0, {"baseline_kw": 2.0, "comfort_kw": 0.0, "power": 0.0, "grid_fee": _fee}, 0.0, 1.0)
+        _led_n19.add(_t, "dhw", kwh=0.5, sek=0.5)
+    _rec_stats.record_statistics(
+        _hass_n19,
+        {
+            "sensor.sc_p": [{"start": (_m_oct + _td(hours=h)).timestamp(), "end": (_m_oct + _td(hours=h + 1)).timestamp(), "mean": 100.0} for h in range(48)],
+            "sensor.hpo_total_energy": [{"start": (_m_oct + _td(hours=h)).timestamp(), "end": (_m_oct + _td(hours=h + 1)).timestamp(), "change": 0.0} for h in range(48)],
+            "sensor.hpo_outdoor_temp": [{"start": (_m_oct + _td(hours=h)).timestamp(), "end": (_m_oct + _td(hours=h + 1)).timestamp(), "mean": 68.0} for h in range(48)],
+            "sensor.hpo_current_price": [{"start": (_m_oct + _td(hours=h)).timestamp(), "end": (_m_oct + _td(hours=h + 1)).timestamp(), "mean": 1.2 if h % 2 == 0 else 1.0} for h in range(48)],
+        },
+        metadata={
+            "sensor.sc_p": {"unit_of_measurement": "EUR/MWh"},
+            "sensor.hpo_total_energy": {"unit_of_measurement": "Wh"},
+            "sensor.hpo_outdoor_temp": {"unit_of_measurement": "°F"},
+            "sensor.hpo_current_price": {"unit_of_measurement": "SEK/kWh"},
+        },
+    )
+    _er_n19 = _er.async_get(_hass_n19)
+    _er_n19.add("sensor.hpo_total_energy", unique_id="n19_total_energy", config_entry_id="n19", platform=_c.DOMAIN)
+    _er_n19.add("sensor.hpo_outdoor_temp", unique_id="n19_outdoor_temp", config_entry_id="n19", platform=_c.DOMAIN)
+    _er_n19.add("sensor.hpo_current_price", unique_id="n19_current_price", config_entry_id="n19", platform=_c.DOMAIN)
+    _cfg_2z = _EC.from_mapping({
+        _c.CONF_SCENARIO_SAVINGS_ENABLED: True,
+        _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE,
+        _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_ENTITY,
+        _c.CONF_SCENARIO_ENTITY: "sensor.sc_p",
+        _c.CONF_SCENARIO_CURRENCY_FACTOR: 10.0,
+        _c.CONF_ENERGY_ENTITY: "sensor.hp_e",
+    })
+    _tm_2z = _TM(_TP(two_zone_enabled=True, upper_floor_heat_loss=0.12, lower_floor_heat_loss=0.08, house_heat_loss_scale=1.25))
+    _entry_n19 = FakeEntry(entry_id="n19", data={"tibber_token": "t", "weather_entity": "w.h"}, options=dict(_cfg_2z.raw))
+    _aio.run(_so.async_backfill_entry(
+        hass=_hass_n19, entry=_entry_n19, ledger=_led_n19,
+        ctx=_ss.BackfillContext(_cfg_2z, _GFS(), _OC(), _tm_2z, 1.0, 0.0, "SEK"),
+        utc_now=_now, on_save=lambda: None, on_refresh=lambda: None,
+    ))
+    _r_n19 = _ss.merge_scenario_rows(_led_n19.savings_months(_now), _led_n19, _cfg_2z, _now)[0]
+    R.check(
+        "R11-SCEN-9 (N17+N19): two-zone u_calm, °F->°C DHW fallback, zero-energy guard (no NaN), EntryConfig.heat_pump_energy_entity",
+        _cfg_2z.heat_pump_energy_entity == "sensor.hp_e"
+        and abs(_tm_2z.effective_heat_loss_coefficient(_tm_2z.params.house_heat_loss_base) - 0.25) < 1e-6
+        and _r_n19["scenario_coverage"] == 1.0
+        and _r_n19["scenario_actual_sek"] == 0.0
+        and _math.isfinite(_r_n19["scenario_baseline_sek"])
+        and _r_n19["scenario_baseline_sek"] > 0.0,
+        repr(_r_n19),
+    )
+
+    _hass_fee = FakeHass()
+    _rec.install(_hass_fee)
+    _rec_stats.record_statistics(
+        _hass_fee,
+        {
+            "sensor.hpo_total_energy": [{"start": (_m_oct + _td(hours=h)).timestamp(), "end": (_m_oct + _td(hours=h + 1)).timestamp(), "change": 0.0} for h in range(48)],
+            "sensor.hpo_outdoor_temp": [{"start": (_m_oct + _td(hours=h)).timestamp(), "end": (_m_oct + _td(hours=h + 1)).timestamp(), "mean": 2.0} for h in range(48)],
+            "sensor.hpo_current_price": [{"start": (_m_oct + _td(hours=h)).timestamp(), "end": (_m_oct + _td(hours=h + 1)).timestamp(), "mean": 1.2} for h in range(48)],
+        },
+        metadata={
+            "sensor.hpo_total_energy": {"unit_of_measurement": "kWh"},
+            "sensor.hpo_outdoor_temp": {"unit_of_measurement": "°C"},
+            "sensor.hpo_current_price": {"unit_of_measurement": "SEK/kWh"},
+        },
+    )
+    _er_fee = _er.async_get(_hass_fee)
+    _er_fee.add("sensor.hpo_total_energy", unique_id="fee_total_energy", config_entry_id="nfee", platform=_c.DOMAIN)
+    _er_fee.add("sensor.hpo_outdoor_temp", unique_id="fee_outdoor_temp", config_entry_id="nfee", platform=_c.DOMAIN)
+    _er_fee.add("sensor.hpo_current_price", unique_id="fee_current_price", config_entry_id="nfee", platform=_c.DOMAIN)
+    _led_fee = _ML()
+    for h in range(48):
+        _t = _m_oct + _td(hours=h)
+        _led_fee.observe_spot_and_settle_savings(_t, 1.0, {"baseline_kw": 2.0, "comfort_kw": 0.0, "power": 0.0, "grid_fee": 0.2}, 0.0, 1.0)
+    _cfg_sc_fee = _EC.from_mapping({
+        _c.CONF_SCENARIO_SAVINGS_ENABLED: True,
+        _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE,
+        _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED,
+        _c.CONF_SCENARIO_SCALE: 2.0,
+        _c.CONF_SCENARIO_OFFSET: 0.0,
+    })
+    _aio.run(_so.async_backfill_entry(
+        hass=_hass_fee, entry=FakeEntry(entry_id="nfee", data={"tibber_token": "t", "weather_entity": "w.h"}, options=dict(_cfg_sc_fee.raw)),
+        ledger=_led_fee, ctx=_ss.BackfillContext(_cfg_sc_fee, _GFS(mode="rules", fixed=0.2), _OC(), _tm_2z, 1.0, 0.0, "SEK"),
+        utc_now=_now, on_save=lambda: None, on_refresh=lambda: None,
+    ))
+    _r_fee = _ss.merge_scenario_rows(_led_fee.savings_months(_now), _led_fee, _cfg_sc_fee, _now)[0]
+    R.check(
+        "R11-SCEN-9b: backfill CurrentPriceSensor minus fee(h) removes tariff fee before scaling spot",
+        abs(_r_fee["scenario_baseline_sek"] - 211.2) < 0.05,
+        repr(_r_fee),
+    )
+
+    _q_calls = 0
+    _orig_stats = _rec_stats.statistics_during_period
+
+    def _spy_stats(*a, **k):
+        nonlocal _q_calls
+        _q_calls += 1
+        return _orig_stats(*a, **k)
+
+    _rec_stats.statistics_during_period = _spy_stats
+    try:
+        _aio.run(_so.async_backfill_entry(
+            hass=_hass_n19, entry=_entry_n19, ledger=_led_n19,
+            ctx=_ss.BackfillContext(_cfg_2z, _GFS(), _OC(), _tm_2z, 1.0, 0.0, "SEK"),
+            utc_now=_now, on_save=lambda: None, on_refresh=lambda: None,
+        ))
+    finally:
+        _rec_stats.statistics_during_period = _orig_stats
+    R.check("R11-SCEN-10: scenario_backfill_basis idempotence performs 0 recorder queries on repeat", _q_calls == 0, f"calls={_q_calls}")
+
+    _led_ob = _ML()
+    _t_sep = _dt(2026, 9, 5, 12, 0, tzinfo=_utc)
+    for h in range(10):
+        _led_ob.observe_spot_and_settle_savings(_t_sep + _td(hours=h), 1.0, {"baseline_kw": 2.0, "comfort_kw": 0.0, "power": 1.0, "grid_fee": 0.0}, 1.0, 1.0)
+    _ss.backfill_analytical(_led_ob, _cfg_flat, _GFS(), _now)
+    _aio.run(_so.async_backfill_entry(
+        hass=FakeHass(), entry=_entry_n19, ledger=_led_ob,
+        ctx=_ss.BackfillContext(_cfg_2z, _GFS(), _OC(), _tm_2z, 1.0, 0.0, "SEK"),
+        utc_now=_now, on_save=lambda: None, on_refresh=lambda: None,
+    ))
+    _ob_row = _ss.merge_scenario_rows(_led_ob.savings_months(_now), _led_ob, _cfg_2z, _now)[0]
+    R.check(
+        "R11-SCEN-11: closed month with old scenario_basis & missing recorder sets scenario_other_basis=True and None values",
+        _ob_row["scenario_other_basis"] is True and _ob_row["scenario_savings_sek"] is None,
+        repr(_ob_row),
+    )
+
+
+_r11_scen_surface_accounting()
+
+R.section("R11-OWNER-SCENARIO-SAVINGS: offer lifecycle, repair flow, and sensor surface")
+
+
+def _r11_scen_surface_lifecycle() -> None:
+    import asyncio as _aio
+    import json as _json
+    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+    from unittest.mock import patch as _patch
+
+    from homeassistant.const import EVENT_HOMEASSISTANT_STARTED as _EVENT_STARTED
+    from homeassistant.core import is_callback as _is_callback
+    from homeassistant.helpers import entity_registry as _er, storage as _ha_storage
+
+    from heatpump_optimizer import const as _c, repairs as _repairs, scenario_offer as _so, sensor as _sensor
+
+    _now = _dt(2026, 12, 14, 10, 15, tzinfo=_tz.utc)
+    _rows_15m = [
+        {
+            "start": (_now + _td(minutes=15 * i)).isoformat(),
+            "end": (_now + _td(minutes=15 * (i + 1))).isoformat(),
+            "value": 50.0 + 10.0 * i,
+        }
+        for i in range(4)
+    ]
+
+    _ha_storage._DISK.clear()
+    _hass_lc = FakeHass()
+    _hass_lc.is_running = False
+    _hass_lc.config.components.add("marketplace")
+    _er_reg = _er.async_get(_hass_lc)
+    _er_reg.add("sensor.nw_status", unique_id="nw1_status", config_entry_id="nw1", platform="nuclear_whatif")
+    _er_reg.add("sensor.nw_actual", unique_id="nw1_se3_actual", config_entry_id="nw1", platform="nuclear_whatif")
+    _er_reg.add("sensor.nw_se3", unique_id="nw1_se3_nuclear", config_entry_id="nw1", platform="nuclear_whatif")
+    _hass_lc.states.set("sensor.nw_actual", FakeState("10", attributes={"hypothetical": False}))
+    _hass_lc.states.set("sensor.nw_se3", FakeState("20", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": True, "today": _rows_15m}))
+    _hpo_entry = FakeEntry(entry_id="e_lc", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={})
+    _hass_lc.config_entries.entries.append(_hpo_entry)
+    with _patch.object(_so, "async_get_integration", side_effect=RuntimeError("missing")):
+        _aio.run(_so.async_maybe_offer_external_integration(_hass_lc))
+    _nw_entry = FakeEntry(entry_id="nw1", data={})
+    _nw_entry.domain = "nuclear_whatif"
+    _hass_lc.config_entries.entries.append(_nw_entry)
+    _excl = set(_so.excluded_external_entities(_hass_lc))
+    _cands = _so.candidate_external_entities(_hass_lc)
+    R.check(
+        "R11-SCEN-12: excluded_external_entities drops _status and _actual; candidate_external_entities picks nuclear sensor",
+        {"sensor.nw_status", "sensor.nw_actual"} <= _excl and _cands == ["sensor.nw_se3"],
+        f"excl={_excl!r} cands={_cands!r}",
+    )
+
+    _so.schedule_offer_discovery(_hass_lc, _hpo_entry)
+    _listeners = _hass_lc.bus.listeners_for(_EVENT_STARTED)
+    R.check(
+        "R11-SCEN-13 (N15): EVENT_HOMEASSISTANT_STARTED listener registered with @callback",
+        len(_listeners) == 1 and _is_callback(_listeners[0]),
+        f"listeners={_listeners!r}",
+    )
+
+    # Strict-remove one-shot bus matching real HA: firing removes the listener so calling raw unsub raises ValueError
+    _hass_strict = FakeHass()
+    _hass_strict.is_running = False
+    _strict_listeners: list[object] = []
+
+    def _strict_listen_once(_ev: str, fn: object):
+        _strict_listeners.append(fn)
+
+        def _unsub() -> None:
+            _strict_listeners.remove(fn)
+
+        return _unsub
+
+    _hass_strict.bus.async_listen_once = _strict_listen_once
+    _unload_cbs: list[object] = []
+    _strict_entry = FakeEntry(entry_id="e_strict", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={})
+    _strict_entry.async_on_unload = _unload_cbs.append
+    _so.schedule_offer_discovery(_hass_strict, _strict_entry)
+    _fired = list(_strict_listeners)
+    _strict_listeners.clear()  # real HA pops the one-time listener before invoking it
+    for _fn in _fired:
+        _fn(None)
+    _unload_err: Exception | None = None
+    try:
+        for _cb in _unload_cbs:
+            _cb()
+    except Exception as _err:  # noqa: BLE001
+        _unload_err = _err
+    R.check(
+        "R11-SCEN-13b: unloading after EVENT_HOMEASSISTANT_STARTED fired does not double-remove the one-shot listener",
+        len(_fired) == 1 and len(_unload_cbs) == 1 and _unload_err is None,
+        f"fired={len(_fired)} unload_err={_unload_err!r}",
+    )
+
+    _hass_lc.config.components.add("nuclear_whatif")
+    _aio.run(_so.async_maybe_offer_external_integration(_hass_lc))
+    _issues = [i[:2] for i in getattr(_hass_lc, "issues", [])]
+    _has_offer = (_c.DOMAIN, _so.ISSUE_EXTERNAL_OFFER) in _issues
+    _rflow = _aio.run(_repairs.async_create_fix_flow(_hass_lc, _so.ISSUE_EXTERNAL_OFFER, {"entry_id": "e_lc"}))
+    _rflow.hass = _hass_lc
+    _rflow.issue_id = _so.ISSUE_EXTERNAL_OFFER
+    _rflow.data = {"entry_id": "e_lc"}
+    _aio.run(_rflow.async_step_confirm({"offer_action": "decline"}))
+    _stored_offer = _json.loads(_ha_storage._DISK.get(f"{_c.DOMAIN}_scenario_offer", "{}"))
+    _stored_offer_d = _stored_offer.get("data", _stored_offer)
+    _issues_after = [i[:2] for i in getattr(_hass_lc, "issues", [])]
+    R.check(
+        "R11-SCEN-14: post-restart raises scenario_external_offer; repair decline stores install_declined, connect_offered & connect_declined and clears issue",
+        _has_offer
+        and _stored_offer_d.get("install_declined") is True
+        and _stored_offer_d.get("connect_offered") is True
+        and _stored_offer_d.get("connect_declined") is True
+        and (_c.DOMAIN, _so.ISSUE_EXTERNAL_OFFER) not in _issues_after
+        and "marketplace_repository" in _so.install_url_for(_hass_lc),
+        f"has_offer={_has_offer} offer={_stored_offer!r}",
+    )
+
+    _ha_storage._DISK.clear()
+    _hass_lc2 = FakeHass()
+    _hass_lc2.config.components.add("nuclear_whatif")
+    _er_reg2 = _er.async_get(_hass_lc2)
+    _er_reg2.add("sensor.nw_se3", unique_id="nw2_se3", config_entry_id="nw2", platform="nuclear_whatif")
+    _hass_lc2.states.set("sensor.nw_se3", FakeState("20", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": True, "today": _rows_15m}))
+    _hpo_e2 = FakeEntry(entry_id="e_lc2", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={})
+    _hass_lc2.config_entries.entries.append(_hpo_e2)
+    _aio.run(_so.async_maybe_offer_external_integration(_hass_lc2))
+    _rflow2 = _aio.run(_repairs.async_create_fix_flow(_hass_lc2, _so.ISSUE_EXTERNAL_OFFER, {"entry_id": "e_lc2"}))
+    _rflow2.hass = _hass_lc2
+    _rflow2.issue_id = _so.ISSUE_EXTERNAL_OFFER
+    _rflow2.data = {"entry_id": "e_lc2"}
+    _aio.run(_rflow2.async_step_confirm({
+        "offer_action": "connect",
+        _c.CONF_SCENARIO_ENTITY: "sensor.nw_se3",
+        _c.CONF_SCENARIO_CURRENCY_FACTOR: 11.4,
+    }))
+    _conn_offer = _json.loads(_ha_storage._DISK.get(f"{_c.DOMAIN}_scenario_offer", "{}"))
+    _conn_d = _conn_offer.get("data", _conn_offer)
+    _conn_issues = [i[:2] for i in getattr(_hass_lc2, "issues", [])]
+    R.check(
+        "R11-SCEN-14b: repair connect writes external options, reloads entry, and persists connect_offered without connect_declined",
+        _hpo_e2.options.get(_c.CONF_SCENARIO_SAVINGS_ENABLED) is True
+        and _hpo_e2.options.get(_c.CONF_SCENARIO_SOURCE) == _c.SCENARIO_SOURCE_EXTERNAL
+        and _hpo_e2.options.get(_c.CONF_SCENARIO_ENTITY) == "sensor.nw_se3"
+        and _hpo_e2.options.get(_c.CONF_SCENARIO_CURRENCY_FACTOR) == 11.4
+        and _hass_lc2.config_entries.reloaded == ["e_lc2"]
+        and _conn_d.get("connect_offered") is True
+        and _conn_d.get("connect_declined") is False
+        and (_c.DOMAIN, _so.ISSUE_EXTERNAL_OFFER) not in _conn_issues,
+        f"opts={_hpo_e2.options!r} reloaded={_hass_lc2.config_entries.reloaded!r} offer={_conn_offer!r}",
+    )
+
+    _coord_off = Coord(FakeHass(), FakeEntry(data={"tibber_token": "t", "weather_entity": "weather.home"}, options={}))
+    _gv_off = _coord_off._grid_view()
+    _coord_off.data = {"ready": True, **_gv_off}
+    _sav_sensor_off = _sensor.MonthlySavingsSensor(_coord_off, _coord_off.entry)
+    _coord_on = Coord(FakeHass(), FakeEntry(data={"tibber_token": "t", "weather_entity": "weather.home"}, options={_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT, _c.CONF_SCENARIO_FLAT_PRICE: 1.2}))
+    _gv_on = _coord_on._grid_view()
+    _coord_on.data = {"ready": True, **_gv_on}
+    _sav_sensor_on = _sensor.MonthlySavingsSensor(_coord_on, _coord_on.entry)
+    R.check(
+        "R11-SCEN-15 (N3+N20): MonthlySavingsSensor omits scenario_savings when off and exposes it in _unrecorded_attributes when on",
+        "scenario_savings" not in _gv_off
+        and "scenario_savings" not in _sav_sensor_off.extra_state_attributes
+        and "scenario_savings" in _sensor.MonthlySavingsSensor._unrecorded_attributes
+        and _sav_sensor_on.extra_state_attributes.get("scenario_savings", {}).get("status") == "ok",
+        f"off_gv={'scenario_savings' in _gv_off} on_attr={_sav_sensor_on.extra_state_attributes.get('scenario_savings')!r}",
+    )
+
+
+_r11_scen_surface_lifecycle()
+
+
+def _r11_scen_coverage_and_mutants() -> None:
+    """Exercise remaining branches and mutant sites across repairs, scenario_offer, scenario_savings."""
+    import asyncio as _aio
+    from dataclasses import replace as _replace
+    import json as _json
+    import math as _math
+    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+    from types import SimpleNamespace as _NS
+    from homeassistant.components import recorder as _rec
+    from homeassistant.components.recorder import statistics as _rec_stats
+    from homeassistant.components.repairs import ConfirmRepairFlow as _ConfirmRepairFlow
+    from homeassistant.const import EVENT_HOMEASSISTANT_STARTED as _EV_STARTED
+    from homeassistant.helpers import entity_registry as _er, storage as _ha_storage
+    from heatpump_optimizer import (
+        config_flow as _cf,
+        const as _c,
+        grid_fee as _gf,
+        ledger as _led,
+        optimizer as _opt,
+        repairs as _repairs,
+        scenario_offer as _so,
+        scenario_savings as _ss,
+        setpoint_check as _spc,
+        thermal_model as _tm,
+    )
+    from heatpump_optimizer.entry_config import EntryConfig as _ECfg
+
+    _ha_storage._DISK.clear()
+
+    # -- repairs.py branches ------------------------------------------------
+    _h_rep = FakeHass()
+    _er_rep = _er.async_get(_h_rep)
+    _er_rep.add("sensor.nw_se3", unique_id="nw_se3", config_entry_id="nw", platform="nuclear_whatif")
+    _h_rep.states.set(
+        "sensor.nw_se3",
+        FakeState("20", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": True, "today": [{"start": "2026-12-01T00:00:00+00:00", "value": 20.0}]}),
+    )
+    _e_rep = FakeEntry(entry_id="e_rep", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={})
+    _h_rep.config_entries.entries.append(_e_rep)
+
+    _f_dhw = _aio.run(_repairs.async_create_fix_flow(_h_rep, _spc.ISSUE_DHW, {"entity_id": "number.dhw", "target": 52.0}))
+    _f_dhw.hass = _h_rep
+    _f_dhw.data = {"entity_id": "number.dhw", "target": 52.0}
+    _res_dhw = _aio.run(_f_dhw.async_step_init(None))
+    _f_space = _aio.run(_repairs.async_create_fix_flow(_h_rep, _spc.ISSUE_SPACE, None))
+    _f_unk = _aio.run(_repairs.async_create_fix_flow(_h_rep, "unknown_repair_issue", None))
+    _f_offer = _aio.run(_repairs.async_create_fix_flow(_h_rep, _so.ISSUE_EXTERNAL_OFFER, {"entry_id": "e_rep"}))
+    _f_offer.hass = _h_rep
+    _f_offer.issue_id = _so.ISSUE_EXTERNAL_OFFER
+    _f_offer.data = {"entry_id": "e_rep"}
+    _res_offer_init = _aio.run(_f_offer.async_step_init(None))
+    _res_bad_fac = _aio.run(_f_offer.async_step_confirm({
+        "offer_action": "connect",
+        _c.CONF_SCENARIO_ENTITY: "sensor.nw_se3",
+        _c.CONF_SCENARIO_CURRENCY_FACTOR: 0.0,
+    }))
+    _res_no_ent = _aio.run(_f_offer.async_step_confirm({
+        "offer_action": "connect",
+        _c.CONF_SCENARIO_ENTITY: "",
+        _c.CONF_SCENARIO_CURRENCY_FACTOR: 1.0,
+    }))
+    R.check(
+        "R11-SCEN-COV-1: repairs dispatch, init forms, and invalid connect errors",
+        isinstance(_f_dhw, _repairs.DhwSetpointRepairFlow)
+        and _res_dhw.get("type") == "form"
+        and _res_dhw.get("step_id") == "confirm"
+        and isinstance(_f_space, _ConfirmRepairFlow)
+        and isinstance(_f_unk, _ConfirmRepairFlow)
+        and _res_offer_init.get("type") == "form"
+        and _res_offer_init.get("step_id") == "confirm"
+        and _res_bad_fac.get("errors", {}).get(_c.CONF_SCENARIO_CURRENCY_FACTOR) == "scenario_invalid_number"
+        and _res_no_ent.get("errors", {}).get(_c.CONF_SCENARIO_ENTITY) == "scenario_entity_required",
+        f"dhw={_res_dhw!r} offer={_res_offer_init!r} bad={_res_bad_fac!r} no_ent={_res_no_ent!r}",
+    )
+
+    # -- scenario_offer.py discovery, filtering, validation, scaling --------
+    _h_so = FakeHass()
+    _h_so.config.components.add("hacs")
+    _url_hacs = _so.install_url_for(_h_so)
+    _h_so.config.components.discard("hacs")
+    _url_gh = _so.install_url_for(_h_so)
+
+    _nw_entry = FakeEntry(entry_id="nw_cfg")
+    _nw_entry.domain = "nuclear_whatif"
+    _h_so.config_entries.entries.append(_nw_entry)
+    _ext_by_entry = _aio.run(_so._external_installed(_h_so))
+
+    _er_so = _er.async_get(_h_so)
+    _er_so.add("sensor.np_price", unique_id="np1", config_entry_id="np", platform="nordpool")
+    _er_so.add("sensor.nw_diag", unique_id="nw_diag", config_entry_id="nw_cfg", platform="nuclear_whatif", entity_category="diagnostic")
+    _er_so.add("sensor.nw_fallback", unique_id="nw_cfg_fallback", config_entry_id="nw_cfg", platform="nuclear_whatif")
+    _excl_list = _so.excluded_external_entities(_h_so)
+    _cand_fb = _so.candidate_external_entities(_h_so)
+    _er_so.add("sensor.nw_pref", unique_id="nw_cfg_se3", config_entry_id="nw_cfg", platform="nuclear_whatif")
+    _h_so.states.set("sensor.nw_pref", FakeState("25", attributes={"hypothetical": True, "today": [{"start": "2026-12-01T00:00:00+00:00", "value": 25.0}]}))
+    _cand_pref = _so.candidate_external_entities(_h_so)
+    _h_so.states.set("sensor.nw_diag", FakeState("25", attributes={"hypothetical": True, "today": [{"start": "2026-12-01T00:00:00+00:00", "value": 25.0}]}))
+
+    _err_req = _so.validate_entity_selection(_h_so, None, _c.SCENARIO_SOURCE_EXTERNAL, "SEK", 1.0)
+    _err_plat = _so.validate_entity_selection(_h_so, "sensor.np_price", _c.SCENARIO_SOURCE_EXTERNAL, "SEK", 1.0)
+    _sel_cf = _so.currency_factor_selector()
+    _err_flat_nan = _so.validate_scenario_input(_h_so, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT, _c.CONF_SCENARIO_FLAT_PRICE: "bad"}, {})
+    _err_flat_neg = _so.validate_scenario_input(_h_so, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT, _c.CONF_SCENARIO_FLAT_PRICE: -0.5}, {})
+    _err_flat_ok = _so.validate_scenario_input(_h_so, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT, _c.CONF_SCENARIO_FLAT_PRICE: 0.9}, {})
+    _err_sc_bad = _so.validate_scenario_input(_h_so, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: -1.0, _c.CONF_SCENARIO_OFFSET: float("nan")}, {})
+    _err_sc_ok = _so.validate_scenario_input(_h_so, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 1.2, _c.CONF_SCENARIO_OFFSET: 0.1}, {})
+    _err_cf_bad = _so.validate_scenario_input(_h_so, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_CURRENCY_FACTOR: 0.0}, {})
+
+    # Offer guard branches (no HPO entries, enabled entry, already offered)
+    _aio.run(_so.async_maybe_offer_external_integration(_h_so))
+    _n_no_hpo = len(getattr(_h_so, "issues", []))
+    _h_so.config_entries.entries.append(FakeEntry(entry_id="hpo1", options={_c.CONF_SCENARIO_SAVINGS_ENABLED: True}))
+    _aio.run(_so.async_maybe_offer_external_integration(_h_so))
+    _n_enabled = len(getattr(_h_so, "issues", []))
+    _h_so.config_entries.entries[-1] = FakeEntry(entry_id="hpo2", options={})
+    _aio.run(_so.async_save_offer_state(_h_so, {"install_declined": False, "connect_offered": True, "connect_declined": False}))
+    _aio.run(_so.async_maybe_offer_external_integration(_h_so))
+    _n_offered = len(getattr(_h_so, "issues", []))
+
+    # Unload before startup event cancels listener
+    _h_boot = FakeHass()
+    _h_boot.is_running = False
+    _h_boot.config.components.add("nuclear_whatif")
+    _h_boot.config_entries.entries.append(FakeEntry(entry_id="hpo_b", options={}))
+    _unload_cbs = []
+    _stub_e = _NS(entry_id="hpo_b", async_on_unload=_unload_cbs.append)
+    _so.schedule_offer_discovery(_h_boot, _stub_e)
+    _unload_cbs[0]()
+    _unload_cbs[0]()
+    _boot_listeners_after = _h_boot.bus.listeners_for(_EV_STARTED)
+
+    # Stat ID, unit scaling, excluded live entity
+    _h_so.states.set("sensor.nw_custom_stat", FakeState("10", attributes={"statistic_id": "custom:nw_stat"}))
+    _sid_custom = _so._external_stat_id(_h_so, "sensor.nw_custom_stat")
+    _sid_er = _so._external_stat_id(_h_so, "sensor.nw_pref")
+    _sid_non_nw = _so._external_stat_id(_h_so, "sensor.np_price")
+    _live_excl = _so.entry_live_scenario_state(
+        _h_so,
+        _ECfg.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_ENTITY: "sensor.nw_diag"}),
+        "SEK",
+        1.0,
+        _dt(2026, 12, 1, 12, 0, tzinfo=_tz.utc),
+    )
+
+    R.check(
+        "R11-SCEN-COV-2: install urls, candidate/excluded filtering, validation & startup cancel",
+        "hacs_repository" in _url_hacs
+        and "github.com/" in _url_gh
+        and _ext_by_entry is True
+        and "sensor.nw_diag" in _excl_list
+        and _cand_fb == ["sensor.nw_fallback"]
+        and _cand_pref == ["sensor.nw_pref"]
+        and _err_req == {_c.CONF_SCENARIO_ENTITY: "scenario_entity_required"}
+        and _err_plat == {_c.CONF_SCENARIO_ENTITY: "scenario_entity_not_price"}
+        and _sel_cf.config["min"] == 0.001
+        and _err_flat_nan == {_c.CONF_SCENARIO_FLAT_PRICE: "scenario_invalid_number"}
+        and _err_flat_neg == {_c.CONF_SCENARIO_FLAT_PRICE: "scenario_invalid_number"}
+        and _err_flat_ok == {}
+        and _err_sc_bad == {_c.CONF_SCENARIO_SCALE: "scenario_invalid_number", _c.CONF_SCENARIO_OFFSET: "scenario_invalid_number"}
+        and _err_sc_ok == {}
+        and _err_cf_bad == {_c.CONF_SCENARIO_CURRENCY_FACTOR: "scenario_invalid_number"}
+        and _n_no_hpo == 0 and _n_enabled == 0 and _n_offered == 0
+        and _boot_listeners_after == []
+        and _sid_custom == "custom:nw_stat"
+        and _sid_er == "nuclear_whatif:se3"
+        and _sid_non_nw is None
+        and _so._scale_stat_value(2.0, "MWh", "kWh") == 2000.0
+        and _so._scale_stat_value(2.0, "kWh", "kWh") == 2.0
+        and _so._scale_stat_value(1500.0, "W", "kW") == 1.5
+        and _so._scale_stat_value(2.0, "°C", "°C") == 2.0
+        and _so._scale_stat_value(2.0, "bar", "bar") == 2.0
+        and _live_excl[0] is None and _live_excl[1] == "entity_unavailable",
+        f"url={_url_hacs!r} fb={_cand_fb!r} pref={_cand_pref!r} excl={_excl_list!r} sids={(_sid_custom, _sid_er, _sid_non_nw)!r} live={_live_excl!r}",
+    )
+
+    # -- Backfill executor abort, raw price stats, schedule_backfill & config/options acceptance --
+    _h_bf = FakeHass()
+    _rec.install(_h_bf)
+    _er_bf = _er.async_get(_h_bf)
+    _er_bf.add("sensor.hpo_other", unique_id="e_bf_other", config_entry_id="e_bf", platform=_c.DOMAIN)
+    _e_bf = FakeEntry(
+        entry_id="e_bf",
+        data={"tibber_token": "t", "weather_entity": "weather.home"},
+        options={
+            _c.CONF_PRICE_ENTITY: "sensor.raw_spot",
+            _c.CONF_SCENARIO_SAVINGS_ENABLED: True,
+            _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE,
+            _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT,
+            _c.CONF_SCENARIO_FLAT_PRICE: 1.0,
+            _c.CONF_GRID_FEE_MODE: _gf.MODE_RULES,
+            _c.CONF_GRID_FEE_RULES: "Mon-Fri 08:00-18:00 = 0.2",
+        },
+    )
+    _ts_nov = _dt(2026, 11, 2, 10, 0, tzinfo=_tz.utc)
+    _ts_now = _dt(2026, 12, 10, 12, 0, tzinfo=_tz.utc)
+    _h_start = int(_ts_nov.timestamp())
+    _rec_stats.record_statistics(
+        _h_bf,
+        {
+            "sensor.hpo_total_energy": [{"start": _h_start, "change": 2.0}, {"start": _h_start + 3600, "change": None}],
+            "sensor.hpo_outdoor_temp": [{"start": _h_start, "mean": 2.0}],
+            "sensor.raw_spot": [{"start": _h_start, "mean": 50.0}],
+            "sensor.ext_scen": [{"start": _h_start, "mean": None}, {"start": _h_start + 3600, "mean": 30.0}],
+        },
+        {
+            "sensor.hpo_total_energy": {"unit_of_measurement": "kWh"},
+            "sensor.hpo_outdoor_temp": {"unit_of_measurement": "°C"},
+            "sensor.raw_spot": {"unit_of_measurement": "SEK/kWh"},
+            "sensor.ext_scen": {"unit_of_measurement": "SEK/kWh"},
+        },
+    )
+    _cfg_bf = _ECfg.from_mapping({**_e_bf.data, **_e_bf.options})
+    _tm_bf = _tm.ThermalModel(_tm.ThermalParameters())
+    _oc_bf = _opt.OptimizationConfig()
+    _sched_bf = _gf.GridFeeSchedule.from_config(_e_bf.options)
+    _ctx_bf = _ss.BackfillContext(cfg=_cfg_bf, schedule=_sched_bf, opt_config=_oc_bf, thermal_model=_tm_bf, vat=1.25, surcharge=0.05)
+
+    # _build_hourly_maps skips None rows and scales raw_price_id
+    _targs_bf = _so._collect_stat_targets(_h_bf, _e_bf, _cfg_bf)
+    _targs_bf["scen_ent_id"] = "sensor.ext_scen"
+    _stats_q = _rec_stats.statistics_during_period(_h_bf, _ts_nov, _ts_nov + _td(hours=2), _targs_bf["stat_ids"] | {"sensor.ext_scen"}, "hour", None, {"mean", "change"})
+    _meta_q = _rec_stats.get_metadata(_h_bf, statistic_ids=_targs_bf["stat_ids"] | {"sensor.ext_scen"})
+    _hmaps_bf = _so._build_hourly_maps(_stats_q, _meta_q, _targs_bf, _ctx_bf, _tz.utc)
+
+    # Mid-fetch basis mutation triggers cancellation abort
+    _led_abort = _led.MonthlyLedger()
+    _led_abort.add(_ts_nov, "savings_baseline", kwh=10.0, sek=12.0)
+    _led_abort.observe_meta_mean(_ts_nov, _ss.SETTLED_HOURS_META, 24.0)
+    _cfg_mut = _ECfg.from_mapping({**_e_bf.data, **_e_bf.options})
+    _ctx_mut = _NS(cfg=_cfg_mut, schedule=_sched_bf, opt_config=_oc_bf, thermal_model=_tm_bf, vat=1.0, surcharge=0.0, feed_currency="SEK")
+    _orig_exec = _h_bf.data[_rec.DATA_INSTANCE].async_add_executor_job
+
+    async def _mutating_exec(fn, *args):
+        res = await _orig_exec(fn, *args)
+        _ctx_mut.cfg = _ECfg.from_mapping({**_e_bf.data, **_e_bf.options, _c.CONF_SCENARIO_FLAT_PRICE: 9.9})
+        return res
+
+    _h_bf.data[_rec.DATA_INSTANCE].async_add_executor_job = _mutating_exec
+    _res_disabled = _aio.run(_so.async_backfill_entry(
+        hass=_h_bf,
+        entry=_e_bf,
+        ledger=_led_abort,
+        ctx=_ss.BackfillContext(cfg=_ECfg.from_mapping({}), schedule=_sched_bf, opt_config=_oc_bf, thermal_model=_tm_bf),
+        utc_now=_ts_now,
+        on_save=lambda: None,
+        on_refresh=lambda: None,
+    ))
+    _res_abort = _aio.run(_so.async_backfill_entry(
+        hass=_h_bf,
+        entry=_e_bf,
+        ledger=_led_abort,
+        ctx=_ctx_mut,
+        utc_now=_ts_now,
+        on_save=lambda: None,
+        on_refresh=lambda: None,
+    ))
+
+    # schedule_backfill + on_ledger_loaded + task cleanup
+    async def _run_schedule() -> tuple[bool, int]:
+        _h_sb = FakeHass()
+        _saves: list[int] = []
+        _refs: list[int] = []
+        _unload_sb = []
+        _tasks_sb = []
+        _led_sb = _led.MonthlyLedger()
+        _led_sb.add(_ts_now, "savings_baseline", kwh=1.0, sek=1.0)
+        _e_sb = FakeEntry(entry_id="e_sb", data=_e_bf.data, options=_e_bf.options)
+
+        def _spawn_bg(_h, coro, name=""):
+            t = _aio.create_task(coro)
+            _tasks_sb.append(t)
+            return t
+
+        _e_sb.async_create_background_task = _spawn_bg
+        _e_sb.async_on_unload = _unload_sb.append
+        _so.on_ledger_loaded(
+            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
+        )
+        _so.register_backfill_runtime(_h_sb, _e_sb, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda res: res, lambda: _refs.append(1))
+        _so.on_ledger_loaded(
+            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
+        )
+        _so.on_ledger_loaded(
+            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
+        )
+        for t in list(_tasks_sb):
+            try:
+                await t
+            except _aio.CancelledError:
+                pass
+        _clean_before_unload = (id(_h_sb), "e_sb") not in _so._BACKFILL_TASKS
+        for cb in _unload_sb:
+            cb()
+        return _clean_before_unload and "e_sb" not in _h_sb.data.get(_so._RUNTIME_KEY, {}), len(_saves)
+
+    _task_cleaned, _save_count = _aio.run(_run_schedule())
+
+    # ConfigFlow + OptionsFlow scenario_savings + after_user_step + placeholder + pending
+    _ha_storage._DISK.clear()
+    _h_fl = FakeHass()
+    _er_fl = _er.async_get(_h_fl)
+    _er_fl.add("sensor.nw_diag", unique_id="nw_diag", config_entry_id="nw", platform="nuclear_whatif", entity_category="diagnostic")
+    _er_fl.add("sensor.nw_eur", unique_id="nw_eur", config_entry_id="nw", platform="nuclear_whatif")
+    _h_fl.states.set("sensor.nw_eur", FakeState("20", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": True}))
+
+    _ph_on = _aio.run(_so.external_offer_placeholder(_h_fl, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True}))
+    _h_fl.config.components.add("nuclear_whatif")
+    _ph_inst = _aio.run(_so.external_offer_placeholder(_h_fl, {}))
+    _err_excl_sel = _so.validate_entity_selection(_h_fl, "sensor.nw_diag", _c.SCENARIO_SOURCE_EXTERNAL, "SEK", 1.0)
+    _err_mism_sel = _so.validate_entity_selection(_h_fl, "sensor.nw_eur", _c.SCENARIO_SOURCE_EXTERNAL, "SEK", 1.0)
+    _sel_tpl_ent = _so.entity_selector(_h_fl, {_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE})
+    _err_off_val = _so.validate_scenario_input(_h_fl, {_c.CONF_SCENARIO_SAVINGS_ENABLED: False}, {})
+    _err_ext_ok = _so.validate_scenario_input(_h_fl, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_ENTITY: "sensor.nw_eur", _c.CONF_SCENARIO_CURRENCY_FACTOR: 11.4}, {})
+    _pend_field = _so.pending_scenario_field(_h_fl, _ECfg.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 1.0, _c.CONF_SCENARIO_OFFSET: 0.25}), 2.0, _ts_now)
+
+    _cf_flow = _cf.HeatPumpOptimizerConfigFlow()
+    _cf_flow.hass = _h_fl
+    _cf_flow._data = {"tibber_token": "t", "weather_entity": "weather.home", _c.CONF_SCENARIO_SAVINGS_ENABLED: True}
+    _cf_reconf = _cf.HeatPumpOptimizerConfigFlow()
+    _cf_reconf.hass = _h_fl
+    _cf_reconf._data = {"tibber_token": "t", "weather_entity": "weather.home"}
+    _cf_reconf._reconfigure_entry = FakeEntry(entry_id="e_rc", data={}, options={})
+    _res_after_rc = _aio.run(_so.after_user_step(_cf_reconf, {"tibber_token": "t"}))
+    _cf_after_on = _cf.HeatPumpOptimizerConfigFlow()
+    _cf_after_on.hass = _h_fl
+    _cf_after_on._data = {"tibber_token": "t", "weather_entity": "weather.home"}
+    _res_after_on = _aio.run(_so.after_user_step(_cf_after_on, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True}))
+    _cf_after_off = _cf.HeatPumpOptimizerConfigFlow()
+    _cf_after_off.hass = _h_fl
+    _cf_after_off._data = {"tibber_token": "t", "weather_entity": "weather.home", _c.CONF_SCENARIO_ENTITY: "sensor.old"}
+    _res_after_off = _aio.run(_so.after_user_step(_cf_after_off, {_c.CONF_SCENARIO_SAVINGS_ENABLED: False}))
+
+    _res_cf = _aio.run(_cf_flow.async_step_scenario_savings({
+        _c.CONF_SCENARIO_SAVINGS_ENABLED: True,
+        _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE,
+        _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT,
+        _c.CONF_SCENARIO_FLAT_PRICE: 1.1,
+    }))
+    _cf_offer = _json.loads(_ha_storage._DISK.get(f"{_c.DOMAIN}_scenario_offer", "{}"))
+    _res_cf_dec = _aio.run(_cf_flow.async_step_scenario_savings({_c.CONF_SCENARIO_SAVINGS_ENABLED: False}))
+    _cf_decl_offer = _json.loads(_ha_storage._DISK.get(f"{_c.DOMAIN}_scenario_offer", "{}"))
+
+    _ha_storage._DISK.clear()
+    _e_of = FakeEntry(entry_id="e_of", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={_c.CONF_SCENARIO_SAVINGS_ENABLED: False})
+    _of_flow = _cf.HeatPumpOptimizerOptionsFlow(_e_of)
+    _of_flow.hass = _h_fl
+    _res_of = _aio.run(_of_flow.async_step_scenario_savings({
+        _c.CONF_SCENARIO_SAVINGS_ENABLED: True,
+        _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE,
+        _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT,
+        _c.CONF_SCENARIO_FLAT_PRICE: 1.1,
+    }))
+    _of_offer = _json.loads(_ha_storage._DISK.get(f"{_c.DOMAIN}_scenario_offer", "{}"))
+    _e_of2 = FakeEntry(entry_id="e_of2", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={_c.CONF_SCENARIO_SAVINGS_ENABLED: True})
+    _of_flow2 = _cf.HeatPumpOptimizerOptionsFlow(_e_of2)
+    _of_flow2.hass = _h_fl
+    _res_of_dec = _aio.run(_of_flow2.async_step_scenario_savings({_c.CONF_SCENARIO_SAVINGS_ENABLED: False}))
+    _of_decl_offer = _json.loads(_ha_storage._DISK.get(f"{_c.DOMAIN}_scenario_offer", "{}"))
+
+    R.check(
+        "R11-SCEN-COV-3: backfill hourly maps, basis abort guard, task scheduling, and flow acceptance",
+        len(_hmaps_bf["actual_kwh"]) == 1
+        and abs(_hmaps_bf["spot_price"][_h_start] - (50.0 * 1.25 + 0.05)) < 1e-6
+        and _res_disabled == "ok"
+        and _res_abort == "ok"
+        and _ss.SCENARIO_BASELINE_LINE not in _led_abort.months.get("2026-11", {}).get("lines", {})
+        and _task_cleaned is True and _save_count == 1
+        and _ph_on == "" and _ph_inst == ""
+        and _err_excl_sel == {_c.CONF_SCENARIO_ENTITY: "scenario_entity_not_price"}
+        and _err_mism_sel == {_c.CONF_SCENARIO_CURRENCY_FACTOR: "scenario_currency_mismatch"}
+        and "integration" not in _sel_tpl_ent.config["filter"][0]
+        and _err_off_val == {} and _err_ext_ok == {}
+        and _pend_field == {"scenario_price": 2.25}
+        and _res_after_rc.get("step_id") == "user_sensors"
+        and _res_after_on.get("step_id") == "scenario_savings"
+        and _res_after_off.get("step_id") == "user_sensors"
+        and _c.CONF_SCENARIO_ENTITY not in _cf_after_off._data
+        and _res_cf.get("step_id") == "user_sensors"
+        and _cf_offer.get("data", _cf_offer).get("connect_declined") is False
+        and _res_cf_dec.get("step_id") == "user_sensors"
+        and _cf_decl_offer.get("data", _cf_decl_offer).get("connect_declined") is True
+        and _res_of.get("type") != "form"
+        and _of_offer.get("data", _of_offer).get("connect_declined") is False
+        and _res_of_dec.get("type") != "form"
+        and _of_decl_offer.get("data", _of_decl_offer).get("connect_declined") is True,
+        f"hmaps={_hmaps_bf!r} res=({_res_disabled},{_res_abort}) clean={_task_cleaned} saves={_save_count} pend={_pend_field!r}",
+    )
+
+    # -- scenario_savings.py uncovered branches ------------------------------
+    _cfg_off = _ECfg.from_mapping({})
+    _cfg_ext = _ECfg.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_ENTITY: "sensor.nw"})
+    _cfg_scl = _ECfg.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 1.5, _c.CONF_SCENARIO_OFFSET: 0.2})
+    _cfg_scl1 = _ECfg.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 1.0, _c.CONF_SCENARIO_OFFSET: 0.25})
+    _cfg_ent = _ECfg.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_ENTITY, _c.CONF_SCENARIO_ENTITY: "sensor.alt"})
+    _cfg_badf = _replace(_cfg_ext, scenario_currency_factor=0.0)
+
+    _led_ss = _led.MonthlyLedger()
+    _ss.clear_scenario_month(_led_ss, "1999-01")
+
+    _live_off = _ss.resolve_live_price(_cfg_off, "SEK", 1.0, None, 1.0, 0.0, _ts_now)
+    _live_sc_none = _ss.resolve_live_price(_cfg_scl, "SEK", None, None, 1.0, 0.0, _ts_now)
+    _live_sc_val = _ss.resolve_live_price(_cfg_scl, "SEK", 2.0, None, 1.0, 0.0, _ts_now)
+    _live_tpl_ent = _ss._resolve_template_price(_cfg_ent, 2.0)
+    _live_none_st = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, None, 1.0, 0.0, _ts_now)
+    _live_unavail = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("unavailable", attributes={}), 1.0, 0.0, _ts_now)
+    _live_empty_attr = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={}), 1.0, 0.0, _ts_now)
+    _live_bad_rows = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"bad": 1}]}), 1.0, 0.0, _ts_now)
+    _live_bad_fac = _ss.resolve_live_price(_cfg_badf, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "2026-12-10T12:00:00+00:00", "value": 1.0}]}), 1.0, 0.0, _ts_now)
+    _live_bad_ts = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "not-iso", "value": 1.0}]}), 1.0, 0.0, _ts_now)
+    _live_oob = _ss.resolve_live_price(_cfg_ent, "SEK", 2.0, FakeState("10", attributes={"today": [{"start": "2020-01-01T00:00:00+00:00", "value": 1.0}]}), 1.0, 0.0, _ts_now)
+
+    # prepare_open_month + book_interval guards
+    _led_open = _led.MonthlyLedger()
+    _led_open.add(_ts_now, "savings_baseline", kwh=5.0, sek=5.0)
+    _ss._set_meta(_led_open, _ts_now, _ss.SCENARIO_BASIS_META, float(_ss.scenario_basis(_cfg_scl)))
+    _ss._set_meta(_led_open, _ts_now, _ss.SCENARIO_LIVE_START_META, float(_ss.utc_hour_floor(_ts_now - _td(hours=5)).timestamp()))
+    _b1, _c1 = _ss.prepare_open_month(_led_open, _cfg_scl, _ts_now)
+    _b2, _c2 = _ss.prepare_open_month(_led_open, _cfg_scl1, _ts_now)
+
+    _led_bk = _led.MonthlyLedger()
+    _ss.book_interval(_led_bk, _ts_now, _cfg_scl, {"baseline_kw": 2.0, "scenario_price": 1.0}, 1.0, 0.25, False, utc_now=_ts_now)
+    _ss.book_interval(_led_bk, _ts_now, _cfg_scl, {"baseline_kw": 2.0, "scenario_price": 1.0}, 1.0, 0.0, True, utc_now=_ts_now)
+    _ss.book_interval(_led_bk, _ts_now, _cfg_scl, {"baseline_kw": 2.0, "scenario_price": 1.0}, 1.0, 0.25, True, utc_now=_ts_now)
+    _ss.book_interval(_led_bk, _ts_now - _td(hours=2), _cfg_scl, {"baseline_kw": 2.0, "scenario_price": 1.0}, 1.0, 0.25, True, utc_now=_ts_now)
+    _ss.book_interval(_led_bk, _ts_now, _cfg_scl1, {"baseline_kw": 2.0, "scenario_price": 1.0}, 1.0, 0.25, True, utc_now=_ts_now)
+
+    # uniform_month_fee, _analytical_formula, backfill_analytical
+    _uf_unk = _ss.uniform_month_fee(_NS(mode="other", fixed=0.0, rules=[]), "2026-12")
+    _uf_match = _ss.uniform_month_fee(
+        _gf.GridFeeSchedule(
+            mode=_gf.MODE_RULES,
+            fixed=0.1,
+            rules=[_gf.FeeRule(rate=0.0), _gf.FeeRule(rate=0.5, months=frozenset({1})), _gf.FeeRule(rate=0.2, months=frozenset({12}))],
+        ),
+        "2026-12",
+    )
+    _uf_tou = _ss.uniform_month_fee(
+        _gf.GridFeeSchedule(mode=_gf.MODE_RULES, fixed=0.1, rules=[_gf.FeeRule(rate=0.2, days=frozenset({0}))]),
+        "2026-12",
+    )
+    _af_ext = _ss._analytical_formula(_cfg_ext, 0.1)
+    _af_scl1 = _ss._analytical_formula(_cfg_scl1, None)
+    _led_ba = _led.MonthlyLedger()
+    _led_ba.add(_dt(2026, 10, 5, tzinfo=_tz.utc), "spot", kwh=1.0, sek=1.0)
+    _ba_off = _ss.backfill_analytical(_led_ba, _cfg_off, _gf.GridFeeSchedule(), _ts_now)
+    _ba_nob = _ss.backfill_analytical(_led_ba, _cfg_scl1, _gf.GridFeeSchedule(), _ts_now)
+    _ana_nob = _ss._apply_analytical_month(_led_ba, "2026-10", _cfg_scl1, _gf.GridFeeSchedule(), _ss.scenario_basis(_cfg_scl1), _ts_now)
+
+    # backfill_from_hourly: entity status, flat TOU w/ comfort, entity fee + scaled spot + low-weight DHW, open month
+    _ctx_off = _ss.BackfillContext(cfg=_cfg_off, schedule=_gf.GridFeeSchedule(), opt_config=_oc_bf, thermal_model=_tm_bf)
+    _bf_off = _ss.backfill_from_hourly(_led_ba, _ctx_off, {}, {"2026-10": _ts_now}, _ts_now)
+    _bf_badf = _ss.backfill_from_hourly(_led_ba, _ss.BackfillContext(cfg=_cfg_badf, schedule=_gf.GridFeeSchedule(), opt_config=_oc_bf, thermal_model=_tm_bf), {}, {"2026-10": _ts_now}, _ts_now)
+    _bf_curm = _ss.backfill_from_hourly(_led_ba, _ss.BackfillContext(cfg=_cfg_ext, schedule=_gf.GridFeeSchedule(), opt_config=_oc_bf, thermal_model=_tm_bf, feed_currency="SEK"), {"scenario_currency": "EUR"}, {"2026-10": _ts_now}, _ts_now)
+
+    _m_oct = _dt(2026, 10, 1, 0, 0, tzinfo=_tz.utc)
+    _h_oct = [int((_m_oct + _td(hours=i)).timestamp()) for i in range(6)]
+    _led_pb = _led.MonthlyLedger()
+    _led_pb.add(_m_oct, "savings_baseline", kwh=20.0, sek=25.0)
+    _led_pb.add(_m_oct, "savings_actual", kwh=15.0, sek=18.0)
+    _led_pb.add(_m_oct, _ss.SAVINGS_COMFORT_LINE, kwh=2.0, sek=3.0)
+    _led_pb.add(_m_oct, "dhw", kwh=5.0, sek=6.0)
+    _led_pb.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 6.0)
+    _led_pb.add(_dt(2026, 9, 1, tzinfo=_tz.utc), "spot", kwh=1.0, sek=1.0)
+    # Closed month with pre-populated matching backfill basis to hit 649 skip
+    _led_pb.add(_dt(2026, 8, 1, tzinfo=_tz.utc), "savings_baseline", kwh=1.0, sek=1.0)
+    _ss._set_meta(_led_pb, _dt(2026, 8, 1, tzinfo=_tz.utc), _ss.SCENARIO_BACKFILL_BASIS_META, float(_ss.scenario_basis(_cfg_bf)))
+    # Open month with settled_pre > 0 and warm tout for _thermostat_dhw_weights
+    _m_dec = _dt(2026, 12, 1, 0, 0, tzinfo=_tz.utc)
+    _h_dec = [int((_m_dec + _td(hours=i)).timestamp()) for i in range(2)]
+    _led_pb.add(_m_dec, "savings_baseline", kwh=6.0, sek=8.0)
+    _led_pb.add(_m_dec, "savings_actual", kwh=4.0, sek=5.0)
+    _led_pb.observe_meta_mean(_m_dec, _ss.SETTLED_HOURS_META, 4.0)
+
+    _hourly_pb = {
+        "actual_kwh": {_h_oct[0]: 2.0, _h_oct[1]: float("nan"), _h_dec[0]: 1.5, _h_dec[1]: 1.5},
+        "outdoor_temp": {_h_oct[0]: 0.0, _h_oct[1]: 0.0, _h_dec[0]: 30.0, _h_dec[1]: 30.0},
+    }
+    _cut_pb = {"2026-09": _dt(2026, 10, 1, tzinfo=_tz.utc), "2026-08": _dt(2026, 9, 1, tzinfo=_tz.utc), "2026-10": _dt(2026, 11, 1, tzinfo=_tz.utc), "2026-12": _m_dec + _td(hours=2)}
+    _res_pb_flat = _ss.backfill_from_hourly(_led_pb, _ctx_bf, _hourly_pb, _cut_pb, _ts_now)
+
+    # MODE_ENTITY + scaled scenario + external missing bucket guards
+    _led_entf = _led.MonthlyLedger()
+    _led_entf.add(_m_oct, "savings_baseline", kwh=10.0, sek=12.0)
+    _led_entf.add(_m_oct, "savings_actual", kwh=8.0, sek=9.0)
+    _led_entf.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 4.0)
+    _ctx_entf = _ss.BackfillContext(cfg=_cfg_scl, schedule=_gf.GridFeeSchedule(mode=_gf.MODE_ENTITY, fixed=0.1), opt_config=_oc_bf, thermal_model=_tm_bf)
+    _hourly_entf = {
+        "actual_kwh": {_h_oct[0]: 2.0, _h_oct[1]: 2.0, _h_oct[2]: 2.0},
+        "outdoor_temp": {_h_oct[0]: 2.0, _h_oct[1]: 2.0, _h_oct[2]: 2.0},
+        "grid_fee": {_h_oct[0]: 0.3, _h_oct[2]: 0.3},
+        "spot_price": {_h_oct[0]: 1.0},
+    }
+    _res_pb_scl = _ss.backfill_from_hourly(_led_entf, _ctx_entf, _hourly_entf, {"2026-10": _m_oct + _td(hours=3)}, _ts_now)
+
+    _led_extf = _led.MonthlyLedger()
+    _led_extf.add(_m_oct, "savings_baseline", kwh=10.0, sek=12.0)
+    _led_extf.observe_meta_mean(_m_oct, _ss.SETTLED_HOURS_META, 2.0)
+    _res_pb_ext = _ss.backfill_from_hourly(
+        _led_extf,
+        _ss.BackfillContext(cfg=_cfg_ext, schedule=_gf.GridFeeSchedule(), opt_config=_oc_bf, thermal_model=_tm_bf),
+        {"actual_kwh": {_h_oct[0]: 2.0}, "outdoor_temp": {_h_oct[0]: 2.0}, "scenario_price": {}},
+        {"2026-10": _m_oct + _td(hours=1)},
+        _ts_now,
+    )
+
+    # merge_scenario_rows: disabled, missing month, open month with build_savings_row -> None
+    _rows_in = [{"month": "2099-01"}, {"month": "2026-12"}]
+    _merged_off = _ss.merge_scenario_rows(_rows_in, _led_bk, _cfg_off, _ts_now)
+    _led_mr = _led.MonthlyLedger()
+    _led_mr.add(_m_dec, _ss.SCENARIO_BASELINE_LINE, kwh=10.0, sek=12.0)
+    _led_mr.add(_m_dec, _ss.SCENARIO_ACTUAL_LINE, kwh=8.0, sek=9.0)
+    _ss._set_meta(_led_mr, _m_dec, _ss.SCENARIO_BASIS_META, float(_ss.scenario_basis(_cfg_scl)))
+    _led_mr.observe_meta_mean(_m_dec, _ss.SCENARIO_ELIGIBLE_HOURS_META, 2.0)
+    _led_mr.observe_meta_mean(_m_dec, _ss.SCENARIO_HOURS_META, 2.0)
+    _merged_on = _ss.merge_scenario_rows(_rows_in, _led_mr, _cfg_scl, _m_dec + _td(minutes=5))
+
+    R.check(
+        "R11-SCEN-COV-4: scenario_savings labels, live guards, uniform fees, Path B & merge guards",
+        _ss.scenario_label(_cfg_ext, "SEK") == "sensor.nw"
+        and "spot * 1.5 + 0.2 SEK/kWh" == _ss.scenario_label(_cfg_scl, "SEK")
+        and _ss.scenario_label(_cfg_ent, "SEK") == "sensor.alt"
+        and _live_off == (None, "ok")
+        and _live_sc_none == (None, "ok")
+        and _live_sc_val == (3.2, "ok")
+        and _live_tpl_ent == (None, "entity_unavailable")
+        and _live_none_st == (None, "entity_unavailable")
+        and _live_unavail == (None, "entity_unavailable")
+        and _live_empty_attr == (None, "entity_unavailable")
+        and _live_bad_rows == (None, "entity_unavailable")
+        and _live_bad_fac == (None, "entity_unavailable")
+        and _live_bad_ts == (None, "entity_unavailable")
+        and _live_oob == (None, "entity_unavailable")
+        and _c1 < _ts_now.timestamp() and _b1 != _b2
+        and len(_led_bk.months["2026-12"]["lines"][_ss.SCENARIO_BASELINE_LINE]) > 0
+        and _uf_unk == 0.0 and abs(_uf_match - 0.3) < 1e-9 and _uf_tou is None
+        and _af_ext is None and _af_scl1 == (1.0, 0.25)
+        and _ba_off == [] and _ba_nob == [] and _ana_nob is False
+        and _bf_off == "ok" and _bf_badf == "entity_unavailable" and _bf_curm == "currency_mismatch"
+        and _res_pb_flat == "ok" and _ss.SCENARIO_COMFORT_LINE in _led_pb.months["2026-10"]["lines"]
+        and _res_pb_scl == "ok" and _res_pb_ext == "ok"
+        and _merged_off is _rows_in
+        and _merged_on[0] == {"month": "2099-01"} and _merged_on[1] == {"month": "2026-12"},
+        f"live={(_live_off, _live_sc_val, _live_bad_ts)!r} uf={(_uf_unk, _uf_match, _uf_tou)!r} bf={(_bf_badf, _bf_curm, _res_pb_flat)!r} merge={_merged_on!r}",
+    )
+
+
+_r11_scen_coverage_and_mutants()
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))

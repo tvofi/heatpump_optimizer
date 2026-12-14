@@ -8813,7 +8813,7 @@ async def setup_widgets_are_the_registry_rows():
             in_registry += 1
             if not any(
                 (
-                    isinstance(row.widget, config_flow._ByHass)
+                    isinstance(row.widget, (config_flow._ByHass, config_flow._EntityByHass))
                     and type(widget) is type(built := row.widget.of(flow.hass, {}))
                     and getattr(widget, "config", None) == getattr(built, "config", None)
                 )
@@ -8908,7 +8908,7 @@ def _stored_seed(row, tag):
     same way."""
     widget = (
         row.widget.of(FakeHass(), {})
-        if isinstance(row.widget, config_flow._ByHass)
+        if isinstance(row.widget, (config_flow._ByHass, config_flow._EntityByHass))
         else row.widget
     )
     if isinstance(widget, selector.NumberSelector):
