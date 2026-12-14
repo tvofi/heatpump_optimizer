@@ -2,6 +2,6 @@
   "state": "claimed",
   "worker": "cloud-1",
   "worker_conv": "fd23b10007fc13de8008611db63c5106",
-  "updated_at": "2026-12-14T22:49:27Z",
-  "note": "running tests/harness_headers.py and D7 frontier check"
+  "updated_at": "2026-12-14T23:06:44Z",
+  "note": "advancing PR #4297 repair checks after tests/card.mjs"
 }
