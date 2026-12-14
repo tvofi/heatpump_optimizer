@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T17:52:42Z",
+  "updated_at": "2026-12-14T18:02:43Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
@@ -8,12 +8,12 @@
     {
       "id": "rev-4154-a68445d5",
       "role": "reviewer",
-      "started_at": "2026-12-14T17:52:42Z",
-      "last_activity_at": "2026-12-14T17:52:42Z",
-      "step": "claimed; dispatching reviewer subagent for PR #4154"
+      "started_at": "2026-12-14T17:52:45Z",
+      "last_activity_at": "2026-12-14T18:02:43Z",
+      "step": "running adversarial fix-review checks for PR #4154"
     }
   ],
-  "load_avg": "0.00",
-  "mem_free_mb": 7189,
+  "load_avg": "1.01",
+  "mem_free_mb": 6904,
   "note": "polling queue; 1 active subagent(s)"
 }
