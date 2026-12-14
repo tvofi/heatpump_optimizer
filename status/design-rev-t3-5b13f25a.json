@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "7784ce9794c2bdd8f17c07eafc6635a5",
-  "updated_at": "2026-12-14T05:12:00Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/design-verdict/r11-zero-power-builds-t3"
+  ],
+  "updated_at": "2026-12-14T05:22:41Z",
+  "note": "Design review: approve 5b13f25a883e29ed9b48cfd8a6e5c73975bc0522 (R3 D9 zero-raise)"
 }
