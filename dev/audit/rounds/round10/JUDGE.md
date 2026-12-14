@@ -34,7 +34,7 @@ New classes: N-registry-leak (nearest N-shared-config); N-future-clamp (nearest 
 | D14-s1-01 | verified | low | P10 | 183 loop kernel calls over 6 cycles (30.5/cycle) | Re-run: loop_kernels_away_seam 183 (tf 1.016); --deficit 0: 0. Batch void row read static_seams, a site count that cannot move. |
 | D14-s3-01 | verified | medium | P8 | 1 of 14 money seams mismatched; narrative_fixed 0; reintroduce 14 | Re-run: base 1, clean 0, narrative_fixed 0, reintroduce 14 (D14-s2-01 merged). tf printed 0.074 (idle harness thread), counts deterministic. |
 | D14-s3-02 | verified | medium | N-staleness | power 39 stale of 48 cycles, 78 newly-unavailable entity-cycles; mode 47; polling 0 | Reproduced exactly; unbounded max-age arm 0 and 0. |
-| D15-s1-01 | unreproduced | medium | I4 | not measured | Needs the owner diagnostics download the finder read in place; not in the tree, and the synthetic generator output failed to load. Not killed, not passed. |
+| D15-s1-01 | unreproduced | medium | I4 | not measured | Needs the live diagnostics download the finder read in place; not in the tree, and the synthetic generator output failed to load. Not killed, not passed. |
 | D15-s1-02 | unreproduced | low | N-silent-zero | not measured | As D15-s1-01: bundle unavailable. |
 | D15-s1-03 | unreproduced | low | I4 | not measured | As D15-s1-01: bundle unavailable. |
 | D15-s1-04 | unreproduced | low | I4 | not measured | As D15-s1-01: synthetic bundle arm did not load. |

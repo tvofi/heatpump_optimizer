@@ -22093,7 +22093,7 @@ R.check(
 # R10-IMMERSION-LATCH (#2729). The carve-out is measured over the threshold
 # that tripped the LATCH -- nameplate x IMMERSION_FACTOR -- never over the
 # plan's ask: the plan under-reads a pump's own compressor draw (1.28x on the
-# owner's install), so the ask is mostly compressor and carving the excess
+# reporting install), so the ask is mostly compressor and carving the excess
 # over it booked ordinary running as resistive heat. And the line names its
 # SOURCE: the pump heater flag that is on, else a declared immersion element
 # (`immersion_feedback_enabled`); no evidence, no line -- an install with no
@@ -23896,7 +23896,7 @@ _env_old = _env_config(building_structure="timber_crawlspace", building_era="pre
 _env_old_p = ThermalParameters.from_config(_env_old)
 _env_owner = _env_grade(_env_old_p, _env_old, 1.5)
 R.check(
-    "#2816: the owner's house, a century old at 1.5x the typical pre-1960 "
+    "#2816: a pre-1960 house at 1.5x the typical pre-1960 "
     "loss, grades low but clearly nonzero -- 30 to 40",
     30.0 <= _env_owner[0] <= 40.0,
     f"{_env_owner}",
@@ -49167,7 +49167,7 @@ R.check(
 # slab, which reaches the lower floor through `slab_heat_transfer` in series.
 # One flow feeds two unequal paths, so the curve holds what the thermostat reads,
 # the area-weighted room; the house's `internal_gains` are in it, as in the
-# single-zone branch. (a) to (d) on the owner's replay install, whose valve is
+# single-zone branch. (a) to (d) on the recorded replay's install, whose valve is
 # `manual` at 21 C; the law uses `slab_heat_transfer_floored`, which equals
 # `slab_heat_transfer` on every install above 1e-6 kW/K, this one included.
 # The install's upper-floor area ratio is 0.5, where the law's r and 1 - r arms
@@ -82122,7 +82122,7 @@ R.check(
 )
 
 # The migration: bands stored before this fix were recorded without a heat
-# measurement on at least the owner's install, and carry no provenance, so
+# measurement on at least the reporting install, and carry no provenance, so
 # they are dropped with the CUSUM built on them and the last COP they reported
 # as measured; bands and a measured COP stored since load.
 _cu_old = _cu_coord()
@@ -95332,20 +95332,20 @@ _ap_hol = "holiday_calendar_entity"
 _ap_span = {"start_time": "2026-12-24 00:00:00", "end_time": "2026-12-27 00:00:00"}
 _ap_longer = {"start_time": "2026-12-24 00:00:00", "end_time": "2026-12-28 00:00:00"}
 _ap_flips = {
-    "person home -> not_home": _ap_asks("person.tim", "home", "not_home"),
-    "person not_home -> home": _ap_asks("person.tim", "not_home", "home"),
+    "person home -> not_home": _ap_asks("person.example", "home", "not_home"),
+    "person not_home -> home": _ap_asks("person.example", "not_home", "home"),
     "calendar off -> on": _ap_asks("calendar.holiday", "off", "on"),
     "input_boolean off -> on": _ap_asks("input_boolean.away", "off", "on"),
     "occupancy on -> off": _ap_asks("binary_sensor.occ", "on", "off", _ap_occ),
-    "person not_home -> unavailable": _ap_asks("person.tim", "not_home", "unavailable"),
+    "person not_home -> unavailable": _ap_asks("person.example", "not_home", "unavailable"),
     "holiday calendar off -> on": _ap_asks("calendar.hol", "off", "on", _ap_span, _ap_hol),
     "holiday calendar on, a day longer": _ap_asks(
         "calendar.hol", "on", "on", _ap_span, _ap_hol, new_attrs=_ap_longer),
 }
 _ap_holds = {
-    "person zone work -> school": _ap_asks("person.tim", "work", "school"),
-    "person home -> home (attributes)": _ap_asks("person.tim", "home", "home"),
-    "person unavailable -> home": _ap_asks("person.tim", "unavailable", "home"),
+    "person zone work -> school": _ap_asks("person.example", "work", "school"),
+    "person home -> home (attributes)": _ap_asks("person.example", "home", "home"),
+    "person unavailable -> home": _ap_asks("person.example", "unavailable", "home"),
     "occupancy on -> on": _ap_asks("binary_sensor.occ", "on", "on", _ap_occ),
     "holiday calendar on -> on, same span": _ap_asks("calendar.hol", "on", "on", _ap_span, _ap_hol),
     "holiday calendar off -> off, a new span": _ap_asks(
@@ -95364,7 +95364,7 @@ R.check(
 _ap_none = _ap_coord(None)
 _ap_reg = _Coord(_ApHass({}), _FakeEntry(data={
     "tibber_token": "x", "weather_entity": "weather.home",
-    "away_presence_entity": "person.tim", _ap_hol: "calendar.hol"}))
+    "away_presence_entity": "person.example", _ap_hol: "calendar.hol"}))
 _ap_both = [ids for ids, _a in getattr(_ap_reg.hass, "state_listeners", [])]
 _ap_unloads = list(_ap_reg.entry._on_unload)
 for _ap_unload in _ap_unloads:
@@ -95374,7 +95374,7 @@ R.check(
     "R10-HOTFIX-AWAY-PRESENCE no presence entity or calendar, no listener; one each "
     "when both are set, and the entry's unload drops both",
     not getattr(_ap_none.hass, "state_listeners", [])
-    and sorted(_ap_both) == [["calendar.hol"], ["person.tim"]]
+    and sorted(_ap_both) == [["calendar.hol"], ["person.example"]]
     and all(callable(u) for u in _ap_unloads) and not getattr(_ap_reg.hass, "state_listeners", []),
     f"{getattr(_ap_none.hass, 'state_listeners', [])} {_ap_both} {_ap_unloads}",
 )
@@ -95382,7 +95382,7 @@ R.check(
 _ap_bare = _ApHass({})
 _ap_watch = getattr(away_mode, "watch_away_inputs", lambda *_a: None)  # base: absent
 _ap_watch(_ap_bare, object(), EntryConfig.from_mapping({
-    "away_presence_entity": "person.tim", _ap_hol: "calendar.hol"}), _al_noop)
+    "away_presence_entity": "person.example", _ap_hol: "calendar.hol"}), _al_noop)
 R.check(
     "R10-HOTFIX-AWAY-PRESENCE an entry with no unload list gets no listener: none "
     "is registered that its unload could not drop",
@@ -96857,7 +96857,7 @@ R.check(
     (_svh_idle.buffer_tank_temperature, _svh_idle.room_temperature),
 )
 
-# Carry 9: on an install's own parameters (the owner replay's entry: two
+# Carry 9: on an install's own parameters (the recorded replay's entry: two
 # zones, valve ``manual`` at 21 C, a 4 kW pump) the plant at its pump settles
 # with the floors apart -- radiators above, slab-fed floor below. The held state
 # is that ceiling, floor by floor, so a thermostat's day starts and ends there:

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """R10-HOUSE-GRADE (#2816): the house grade against the configured type and era.
 
-WHY IT EXISTS. The owner's house (about 100 years old, new windows and added
-insulation) graded near 0: ``envelope_score`` placed the time constant on one
-band spanning every shipped preset, so any pre-1960 house sat at its bottom
-whatever its envelope did against houses of its own era. The owner's spec
-(2026-10-25): envelope loss in W/K, thermal-mass corrected, against typical
-for the configured type and era; typical is mid-scale; the owner's case, at
-about 1.5x typical pre-1960 loss, lands low but clearly nonzero (30-40).
+WHY IT EXISTS. A pre-1960 house with an improved envelope graded near 0:
+``envelope_score`` placed the time constant on one band spanning every
+shipped preset, so any pre-1960 house sat at its bottom whatever its envelope
+did against houses of its own era. The specification (2026-10-25): envelope
+loss in W/K, thermal-mass corrected, against typical for the configured type
+and era; typical is mid-scale; a house at about 1.5x typical pre-1960 loss
+lands low but clearly nonzero (30-40).
 This harness drives the tree's own ``envelope_score`` on preset houses, so a
 later seat can re-take it at its own base.
 
@@ -19,7 +19,7 @@ Arms (each prints RESULT lines):
           Null control: at ratio 1.0 every era is typical for itself, so the
           spread is 0 and every cell grades 50.
   owner   The pre-1960 houses of every structure at learned scale 1.5 (the
-          owner's measured ~1.5x typical). ``owner_min``/``owner_max``.
+          specification's ~1.5x typical). ``owner_min``/``owner_max``.
   curve   One pre-1960 house over scales 0.25-8: ``monotone`` (strictly
           decreasing), ``curve_min`` (> 0: 0 is no data).
   drivers Over the eras and owner cells: ``drivers_max_gap``, the largest

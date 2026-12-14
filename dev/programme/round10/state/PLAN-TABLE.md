@@ -104,7 +104,7 @@ gantt
 | R10-BRIEFS-FOLD | IN | 1 | done | #2222, #2269 | opus/opus | yes: policy: dimension briefs | The D7 M7/M8 policy fold (tvofi, 2026-10-14) plus every brief edit the round owes, in one policy pull request. |  |
 | R10-REPLAY-LOOPNORM | RP | 1 | done | #2270 | sonnet/opus | - | The loop CPU ratio's spread comes from runner class (correlation -0.94 with the reference time): the loop measure is interpreter-bound and the reference is B... |  |
 | R10-DIAG-REPLAY | RP | 1 | done | #2271 | opus/opus | - | Owner (tvofi, 2026-10-14): wire the export into Download diagnostics. |  |
-| R10-REPLAY-LANE | RP | 1 | done | #2271, #2272 | opus/opus | yes: code-owned: .github/workflows/ | Land the replay lane fully (tvofi, 2026-10-14): a real recorded day from the owner's install, exported through the allowlist into a new fixture under tests/r... |  |
+| R10-REPLAY-LANE | RP | 1 | done | #2271, #2272 | opus/opus | yes: code-owned: .github/workflows/ | Land the replay lane fully (tvofi, 2026-10-14): a real recorded day from a live install, exported through the allowlist into a new fixture under tests/r... |  |
 | R10-REPLAY-SCOPED | RP | 1 | done | #2273 | opus/opus | yes: code-owned: .github/workflows/ | Owner (tvofi, 2026-10-15) on a per-PR timed replay: "Hard no, only when relevant." Run the timed replay lane on a pull request only when its diff reaches the... |  |
 | R10-TRAIN-HOLD | IN | 1 | done | **#2302** | sonnet/opus | yes: code-owned: .github/workflows/ (workflow change, approved under mandate 6175172275) | The record beat in .github/workflows/tests.yml auto-merges record PRs on its own schedule, so a record PR can land while a merge train waits on CI and move m... |  |
 | R10-STALE-PATHS-2 | IN | 1 | done | **#2312** | sonnet/opus | - | Class N-move-stale-path (#2227), the sibling seams that the pull request for the stale-path arm (PR #2289) left open; the stale-path arm itself lives in test... |  |
@@ -595,7 +595,7 @@ gantt
 | R10-HOTFIX-CI-RATCHET-SKIPPED-RUN | IN | 1 | done | - | opus/opus | - | HOTFIX ordered by the owner on 2026-11-14 (verbatim: "Do a CI-ratchet fix, but don't let it delay anything"). |  |
 | R10-HOTFIX-MAIN-SELFTEST-SCOPE | IN | 1 | done | - | opus/opus | - | the instrument-self-tests job on main has failed since merge f7e7a0244a at the step that refuses a self-test read set the committed table misses. |  |
 | R10-HOTFIX-CARRY-TIP-SIGPIPE | IN | 1 | done | - | opus/opus | - | since the merge of pull request 3514 the carry check reads an own branch tip as a fork head, because the branch-heads test pipes every head of origin into an... |  |
-| R10-DRAW-MAP-EVIDENCE | IN | 4 | in-progress | - | opus/opus | - | Owner order 2026-11-14, after the linearity measurement for issue 3106 item 4 on the owner's own install: build the correction the data supports now, and imp... |  |
+| R10-DRAW-MAP-EVIDENCE | IN | 4 | in-progress | - | opus/opus | - | Owner order 2026-11-14, after the linearity measurement for issue 3106 item 4 on a live install: build the correction the data supports now, and imp... |  |
 | R10-HOTFIX-MAIN-SELFTEST-SCOPE-2 | IN | 1 | done | - | opus/opus | - | main is red again since the merge of pull request 3532 (run 43632211631, governance / instrument-self-tests, the step that refuses a self-test read set the c... |  |
 | R10-HOTFIX-REFERENCE-BASIS | IN | 1 | done | - | opus/opus | - | HOTFIX, 2026-11-14, production, gates the v10.0.0 stamp: pull request 3587 (merge 931970141c) changed the savings reference the ledger books on a two-zone ho... |  |
 

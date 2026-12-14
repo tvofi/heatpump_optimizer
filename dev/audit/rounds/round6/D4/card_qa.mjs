@@ -260,13 +260,13 @@ const STATES = [
       s[SPACE].attributes.setup_topology = qaTopology();
       for (let i = 0; i < 400; i++) s["sensor.zz_probe_" + String(i).padStart(3, "0")] =
         { state: "20.0", attributes: { unit_of_measurement: "°C", friendly_name: "Probe " + String(i).padStart(3, "0") } };
-      s["sensor.vedpanna_temperatur_temperature"] = { state: "71.2",
-        attributes: { unit_of_measurement: "°C", friendly_name: "Vedpanna temperatur" } };
+      s["sensor.example"] = { state: "71.2",
+        attributes: { unit_of_measurement: "°C", friendly_name: "Example sensor" } };
       return s; },
     drive: "card._onCardClick({}); card.dialog.page='setup'; card._render();" +
       "const h=[...card.shadowRoot.querySelectorAll('.setup-hit')].find(e=>e.dataset.key==='wood_tank_top_entity');" +
       "if(h){h.dispatchEvent(new MouseEvent('click',{bubbles:true}));} const b=card.shadowRoot.querySelector('.sp-filter');" +
-      "if(b){b.value='vedpanna'; b.dispatchEvent(new Event('input',{bubbles:true}));}" },
+      "if(b){b.value='example'; b.dispatchEvent(new Event('input',{bubbles:true}));}" },
   { name: "savings", states: planStates,
     drive: "card._onCardClick({}); card.dialog.page='savings'; card._render();" },
   { name: "layout_edit", states: () => { const s = { ...planStates(), ...setupSensors() };

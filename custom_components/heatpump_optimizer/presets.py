@@ -320,7 +320,7 @@ def preset_from_config(
     ).validate()
 
 
-#: The house grade's slope in log loss ratio: the owner's ~100-year-old house
+#: The house grade's slope in log loss ratio: a pre-1960 house
 #: at 1.5x the typical pre-1960 loss grades 35, inside #2816's asked 30-40.
 _GRADE_SLOPE = 1.5
 #: 0 is reserved for no data (#2816), so a measured house never rounds onto it.

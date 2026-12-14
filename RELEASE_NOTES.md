@@ -1,3 +1,17 @@
+## v10.4.9
+
+**Patch stamp: 2 merges since v10.4.8: performance-map COP source card display and dateless replay fixture placeholders.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4282 Display the COP source on the card when a performance map is in force (`R11-OUTSIDE-COP-SOURCE-CARD`).
+
+### Evidence, tests and tooling
+
+- #4287 Replace dated replay fixture data, coordinates, and entity IDs with dateless placeholders.
+
 ## v10.4.8
 
 **Patch stamp: 2 merges since v10.4.7: DHW-path first space-solve basin alignment and options-flow building page save-table consolidation.**
@@ -143,7 +157,7 @@ No action is needed to update.
 
 - #4241 The dependency graph is submitted on the daily run too, after its check, so a lost push event costs at most one red check.
 - #4231 Every mutation site in `comfort_band.py` is killed and pinned by boundary tests.
-- #4245 The owner replay CPU budget is re-derived over the two solver changes that raised it, and the replay job's time limit moves to 79 minutes.
+- #4245 The recorded replay CPU budget is re-derived over the two solver changes that raised it, and the replay job's time limit moves to 79 minutes.
 
 ## v10.4.0
 

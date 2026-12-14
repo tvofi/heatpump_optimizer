@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """R10-LEGIONELLA-COMPLETION (D15 lead L8): does an overdue cycle complete, and is it loud?
 
-WHY IT EXISTS. The owner's diagnostics export (2026-10-25) showed the last
+WHY IT EXISTS. A live install's diagnostics export showed the last
 completed anti-legionella cycle about 66 days old against a 7-day interval,
 and the last attempt, 4 days before the export, peaking below the configured
 temperature. This closed loop is the instrument for that, so a later seat can
@@ -13,7 +13,7 @@ reading and the guard's ``hours_since``, and the real ``LegionellaGuard`` fed
 every 15 min with the plan's current ``dhw_reason`` and the real tank. The
 "real" tank follows the plan's own per-step temperature change, clipped to
 the pump's physical ceiling, which the model does not know: that is the
-owner's case, where the plan believes the target reachable and the pump stops
+reported case, where the plan believes the target reachable and the pump stops
 short. The last completed cycle starts 66 days old; the interval is 7 days.
 
 Arms (``CEILINGS``), each over ``DAYS`` simulated days:
