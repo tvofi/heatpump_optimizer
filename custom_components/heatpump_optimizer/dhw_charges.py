@@ -89,6 +89,32 @@ def whole_charges(charge_runs: ChargeRuns | None, plan: np.ndarray, mask: np.nda
     return kept
 
 
+def run_levels(
+    p_max: float, p_min: float, clamped: bool, caps: Any, off_steps: Any
+) -> tuple[float, float, Any]:
+    """A hot-water block's run power and lowest planned level, and the Off mask
+    ``off_steps`` widened by every step whose cap ``caps`` (kW per step) leaves
+    a block no room.
+
+    The block runs at 0.8 of nameplate and is planned down to 0.6 of the floor
+    (at least 0.15 kW); the commit stage lifts a clamped install's charges onto
+    its floor (:func:`commit_charges`). A step capped under the floor (clamped)
+    or under that lowest level is off for hot water, its energy bought
+    elsewhere. The rest bound the run by their minimum (never over the line),
+    and the 0.1 kW planning floor still wins below it.
+    """
+    lowest = max(0.15, p_min * 0.6)
+    off = runs.off_under_floor(off_steps, caps, p_min if clamped else lowest)
+    run = max(0.1, p_max * 0.8)
+    usable = np.asarray([] if caps is None else caps, dtype=float)
+    if off is not None:
+        fitted = np.asarray(off, dtype=bool)[: usable.size]
+        usable = usable[~np.pad(fitted, (0, usable.size - fitted.size))]
+    if usable.size:
+        run = max(0.1, min(run, float(np.min(usable))))
+    return run, min(run, lowest), off
+
+
 class ChargeRuns(NamedTuple):
     """What a solve that plans runs hands the planner (``optimizer._engaged``):
     a start's price, whether the compressor runs at solve time, and whether

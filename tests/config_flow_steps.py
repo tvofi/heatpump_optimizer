@@ -4401,6 +4401,97 @@ async def residual_statement_branches():
         f"stored={entry.options.get(const.CONF_SILENT_MODE_WINDOWS)!r}",
     )
 
+    # R11-D12-clamped-floor: on a declared on/off compressor a kept silent
+    # schedule whose ceiling (silent_mode.ceiling_kw) is under the minimum
+    # power leaves the pump no level to run at, so the window plans it off: the
+    # page refuses it on the fraction. Fraction 0.6 of 3.5 kW is 2.1 kW, under
+    # a 3.0 kW floor; 0.9 is 3.15 kW. Null rows: modulating, undeclared (the
+    # probe decides at run time), and a floor under the ceiling all save.
+    _sf_plant = {const.CONF_HEAT_PUMP_MIN_POWER: 3.0, const.CONF_HEAT_PUMP_MAX_POWER: 3.5}
+    for modulation, fraction, refused in (
+        (const.COMPRESSOR_MODULATION_ON_OFF, 0.6, True),
+        (const.COMPRESSOR_MODULATION_ON_OFF, 0.9, False),
+        (const.COMPRESSOR_MODULATION_MODULATING, 0.6, False),
+        (const.COMPRESSOR_MODULATION_AUTO, 0.6, False),
+    ):
+        flow, entry, _ = fresh_options({**_sf_plant, const.CONF_COMPRESSOR_MODULATION: modulation})
+        await flow.async_step_grid_connection(None)
+        result = await submit(flow, "grid_connection", {
+            **GRID_CONNECTION_ANSWERS, const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00",
+            const.CONF_SILENT_MODE_FRACTION: fraction})
+        errors = result.get("errors") or {}
+        check(
+            "opt_grid_connection", "error" if refused else "happy",
+            f"a silent schedule at fraction {fraction} over a 3.0 kW floor on a {modulation} compressor is "
+            f"{'refused on the fraction' if refused else 'saved'} (R11-D12-clamped-floor)",
+            (errors == {const.CONF_SILENT_MODE_FRACTION: "silent_mode_under_floor"}
+             and const.CONF_SILENT_MODE_FRACTION not in entry.options and shows(result, "grid_connection"))
+            if refused else (not errors and entry.options.get(const.CONF_SILENT_MODE_FRACTION) == fraction),
+            f"errors={errors} stored={entry.options.get(const.CONF_SILENT_MODE_FRACTION)!r}",
+        )
+        if refused:
+            await recover(flow, "grid_connection", {**GRID_CONNECTION_ANSWERS, **SAVE_CLOSE})
+    # The other half of the pair: the thermal page raising the floor, or
+    # declaring on/off, under a kept 0.6 schedule is refused on the floor; the
+    # same save with no schedule kept is the null row.
+    for kept, refused in (("22:00-06:00", True), ("", False)):
+        flow, entry, _ = fresh_options({const.CONF_HEAT_PUMP_MAX_POWER: 3.5, const.CONF_SILENT_MODE_WINDOWS: kept,
+                                        const.CONF_SILENT_MODE_FRACTION: 0.6})
+        await flow.async_step_thermal_model(None)
+        result = await submit(flow, "thermal_model", {
+            const.CONF_HEAT_PUMP_MIN_POWER: 3.0, const.CONF_HEAT_PUMP_MAX_POWER: 3.5,
+            const.CONF_COMPRESSOR_MODULATION: const.COMPRESSOR_MODULATION_ON_OFF})
+        errors = result.get("errors") or {}
+        check(
+            "opt_thermal_model", "error" if refused else "happy",
+            f"declaring on/off at a 3.0 kW floor with {'a kept 0.6 silent schedule is refused on the floor' if refused else 'no silent schedule saves'} (R11-D12-clamped-floor)",
+            (errors == {const.CONF_HEAT_PUMP_MIN_POWER: "silent_mode_under_floor"}
+             and const.CONF_HEAT_PUMP_MIN_POWER not in entry.options)
+            if refused else (not errors and entry.options.get(const.CONF_HEAT_PUMP_MIN_POWER) == 3.0),
+            f"errors={errors} stored={entry.options.get(const.CONF_HEAT_PUMP_MIN_POWER)!r}",
+        )
+        if refused:
+            await recover(flow, "thermal_model", {const.CONF_HEAT_PUMP_MIN_POWER: 2.0, **SAVE_CLOSE})
+    # The pre-fill page's rule (_prefill_errors), on a save carrying the schedule.
+    _sf_onoff = {**_sf_plant, const.CONF_COMPRESSOR_MODULATION: const.COMPRESSOR_MODULATION_ON_OFF}
+    check(
+        "device_prefill", "error",
+        "the pre-fill save of a 0.6 silent schedule over an on/off 3.0 kW floor is refused on the fraction; "
+        "at 0.9 it is not (R11-D12-clamped-floor)",
+        config_flow._prefill_errors({const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00", const.CONF_SILENT_MODE_FRACTION: 0.6}, _sf_onoff)
+        == {const.CONF_SILENT_MODE_FRACTION: "silent_mode_under_floor"}
+        and config_flow._prefill_errors({const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00", const.CONF_SILENT_MODE_FRACTION: 0.9}, _sf_onoff) == {},
+    )
+    # The predicate's domain: the ceiling at the floor exactly is no refusal;
+    # a fraction under CAPACITY_FLOOR_FRACTION reads as that floor; 1.0 is the
+    # uncapped rule's, never this one's; legacy clamp_planned_levels True is a
+    # declared on/off compressor.
+    _sf = config_flow._silent_floor_errors
+    _sf_win = {const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00"}
+    _sf_rows = (
+        ({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_onoff, const.CONF_HEAT_PUMP_MIN_POWER: 2.1}, {}),
+        ({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_onoff, const.CONF_HEAT_PUMP_MIN_POWER: 2.1 + 1e-6}, {"f": "silent_mode_under_floor"}),
+        ({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.1}, {**_sf_onoff, const.CONF_HEAT_PUMP_MIN_POWER: 2.0}, {}),
+        ({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 1.0}, {**_sf_onoff, const.CONF_HEAT_PUMP_MAX_POWER: 2.0}, {}),
+        ({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_plant, const.CONF_CLAMP_PLANNED_LEVELS: True}, {"f": "silent_mode_under_floor"}),
+        ({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_plant, const.CONF_CLAMP_PLANNED_LEVELS: False}, {}),
+        ({const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_onoff, const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00"}, {"f": "silent_mode_under_floor"}),
+        ({const.CONF_SILENT_MODE_WINDOWS: ""}, {**_sf_onoff, const.CONF_SILENT_MODE_FRACTION: 0.6}, {}),
+    )
+    # The slack's boundary: a floor exactly 1e-9 over the ceiling (asserted, not assumed) is float
+    # noise and no refusal; at any closer slack, or with <=, it would be refused.
+    _sf_at = config_flow.silent_mode.ceiling_kw(0.6, 3.5) + 1e-9
+    _sf_rows += (({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_onoff, const.CONF_HEAT_PUMP_MIN_POWER: _sf_at}, {}),)
+    _sf_bad = [i for i, (saved, current, want) in enumerate(_sf_rows) if _sf(saved, current, "f") != want]
+    _sf_bad += [] if _sf_at - 1e-9 == config_flow.silent_mode.ceiling_kw(0.6, 3.5) else ["the boundary row's precondition"]
+    check(
+        "opt_grid_connection", "happy",
+        f"the silent-floor rule reads its whole domain right ({len(_sf_rows)} rows: the boundary, the "
+        "fraction floor, the uncapped fraction, the legacy key both ways, either half stored, a cleared window, "
+        "the slack's edge)",
+        not _sf_bad, f"wrong rows {_sf_bad}",
+    )
+
     # #1067 W1067-G5: control of the pump's disinfection switch needs the
     # switch. Control with none is refused on the mode's own field and saves
     # nothing; control with one saves both keys; observe with none (the
@@ -8436,6 +8527,7 @@ async def r9_f5_text_and_menu_findings():
         "prefill_device_unreadable",
         "flow_target_needs_two_zone",
         "silent_mode_window_too_short",
+        "silent_mode_under_floor",
     )
     for name, catalog in catalogues.items():
         config_step = catalog["config"]["step"]["device_prefill"]
@@ -9326,10 +9418,10 @@ def stored_options_of_the_wrong_type() -> None:
 
     # The pre-fill page's uncapped-schedule rule, on the stored fraction.
     windows = {const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00"}
-    same(lambda v: config_flow._uncapped_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: v}),
-         config_flow._uncapped_schedule_errors(windows, {}), "config_flow._uncapped_schedule_errors")
+    same(lambda v: config_flow._silent_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: v}),
+         config_flow._silent_schedule_errors(windows, {}), "config_flow._silent_schedule_errors")
     R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored fraction of 1.0 is still refused",
-            config_flow._uncapped_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: 1.0})
+            config_flow._silent_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: 1.0})
             == {const.CONF_SILENT_MODE_FRACTION: "silent_mode_fraction_uncapped"})
 
     R.check("R11-LATE-P1-OPTIONS: null -- derive reads a well-typed area",
