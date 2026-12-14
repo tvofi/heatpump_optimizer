@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "326f538b99508020772ecfd69f9cc2b8",
-  "updated_at": "2026-12-14T21:08:23Z",
-  "note": "running tests/entities.py gate"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-docs-screenshots",
+    "refs/heads/handoff-body/r11-docs-screenshots"
+  ],
+  "updated_at": "2026-12-14T21:27:46Z",
+  "note": "handoff d05bfb887a & body b7738e2c17 verified; setup screenshots, D12 installs & D5 reader fixes green"
 }
