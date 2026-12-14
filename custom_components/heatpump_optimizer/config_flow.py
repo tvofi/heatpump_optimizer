@@ -3292,16 +3292,7 @@ class HeatPumpOptimizerConfigFlow(
                 # from the parameters that end up in force — which also
                 # covers the set_thermal_parameters service, a path no form
                 # validator can see.
-                warning = _dhw_legionella_warning(user_input, self._data)
-                if warning is not None:
-                    _LOGGER.warning(
-                        "Hot water: the anti-legionella cycle at %s °C is "
-                        "above the %s °C charge limit, so the tank is taken "
-                        "above that limit every %s days",
-                        warning["legionella_temp"],
-                        warning["setpoint"],
-                        warning["interval_days"],
-                    )
+                _warn_legionella_ceiling(user_input, self._data, None)
                 self._data.update(user_input)
                 return await self.async_step_weather_sensitivity()
 
