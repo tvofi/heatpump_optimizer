@@ -13,10 +13,14 @@ owed. Round 10 kept it as a session-local shell script under the orchestration
 scratch; decision 0013 puts an instrument the programme runs in the tree.
 
 THE RULE. OK when the stamp is strictly later than the newest compaction in
-the transcript; otherwise OWED. A compaction is a JSON line of the transcript
-whose `subtype` is `compact_boundary`, timed by its `timestamp`. The stamp file
-holds one ISO-8601 UTC instant, the moment the re-read finished, written by
-`--write-stamp` so its format is this file's own.
+the transcript; otherwise OWED. A compaction is a parsed JSON event or Cortex
+step whose structured marker indicates compaction or a checkpoint (`compact_boundary`,
+`compaction`, `compaction_summary`, `compaction_checkpoint`, `context_compaction`,
+`checkpoint`, `CORTEX_STEP_TYPE_CHECKPOINT`, `CORTEX_STEP_TYPE_COMPACTION`, or
+`isCompaction` / `checkpoint` / `compaction` payload), timed by `timestamp`,
+`createdAt`, `created_at`, or `metadata` timestamps. The stamp file holds one
+ISO-8601 UTC instant, the moment the re-read finished, written by `--write-stamp`
+so its format is this file's own.
 
 FAIL CLOSED. Each shape below prints OWED, never OK, because OK is the answer
 that skips the re-read:
@@ -24,20 +28,22 @@ that skips the re-read:
   - a stamp later than this host's clock (an age computed from a stamp ahead of
     the reading clock is unknowable, fixer.md step 16);
   - a transcript that cannot be read;
-  - a line naming `compact_boundary` that is not JSON (a compaction whose time
-    cannot be read is not evidence there was none) or whose timestamp does not
-    parse.
+  - a line naming `compact` or `checkpoint` markers that is not JSON (a compaction
+    whose time cannot be read is not evidence there was none) or whose timestamp
+    does not parse.
 A transcript with no compaction and a valid stamp is OK: nothing has replaced
 the corpus the session loaded.
 
-Matching is on the parsed `subtype` field, never on the text: a tool result
-that quotes the string `compact_boundary` is JSON-escaped inside its line and
-is not a compaction. Exit 0 on OK, 1 on OWED, 2 on a usage error.
+Matching is on parsed structured fields, never on prose text: a tool result or
+message quoting a marker string, or a Claude `type == "summary"` title line, is
+not a compaction. Exit 0 on OK, 1 on OWED, 2 on a usage error.
 """
 
 from __future__ import annotations
 
 import argparse
+import io
+import importlib.util
 import json
 import sys
 import tempfile
@@ -45,6 +51,21 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 MARKER = "compact_boundary"
+LINE_MARKERS = ("compact", "checkpoint")
+COMPACTION_MARKERS = frozenset({
+    "compact_boundary",
+    "compaction",
+    "compaction_boundary",
+    "compaction_checkpoint",
+    "compaction_summary",
+    "context_compaction",
+    "context_compact",
+    "checkpoint",
+    "cortex_step_type_checkpoint",
+    "cortex_step_type_compaction",
+    "cortex_step_type_compact",
+})
+TIME_KEYS = ("timestamp", "createdAt", "created_at", "completedAt", "time", "at")
 
 
 def parse_instant(text: str) -> datetime | None:
@@ -61,6 +82,48 @@ def parse_instant(text: str) -> datetime | None:
     return d.astimezone(timezone.utc)
 
 
+def _nodes(obj: dict) -> list[dict]:
+    nodes = [obj]
+    step = obj.get("step")
+    if isinstance(step, dict):
+        nodes.append(step)
+    return nodes
+
+
+def is_compaction(obj: object) -> bool:
+    """True iff `obj` is a parsed Claude or Antigravity compaction/checkpoint record."""
+    if not isinstance(obj, dict):
+        return False
+    for n in _nodes(obj):
+        for k in ("subtype", "type", "stepType", "step_type", "kind", "event"):
+            v = n.get(k)
+            if isinstance(v, str) and v.strip().lower() in COMPACTION_MARKERS:
+                return True
+        if any(n.get(k) is True for k in ("isCompaction", "is_compaction", "compacted")):
+            return True
+        if any(isinstance(n.get(k), dict) and n.get(k) for k in ("checkpoint", "compaction", "compactionSummary", "compactionMetadata")):
+            return True
+    return False
+
+
+def compaction_instant(obj: dict) -> datetime | None:
+    """Extract the compaction instant from Claude or Antigravity timestamp fields."""
+    for n in _nodes(obj):
+        sources = [n]
+        for sub in ("metadata", "checkpoint", "compaction", "compactionMetadata", "compactionSummary"):
+            v = n.get(sub)
+            if isinstance(v, dict):
+                sources.append(v)
+                if isinstance(v.get("metadata"), dict):
+                    sources.append(v["metadata"])
+        for src in sources:
+            for k in TIME_KEYS:
+                v = src.get(k)
+                if isinstance(v, str) and v.strip():
+                    return parse_instant(v)
+    return None
+
+
 def last_compaction(transcript: Path) -> tuple[datetime | None, str | None]:
     """(newest compaction instant or None, refusal reason or None)."""
     try:
@@ -69,15 +132,16 @@ def last_compaction(transcript: Path) -> tuple[datetime | None, str | None]:
         return None, f"transcript unreadable: {e.__class__.__name__}"
     newest = None
     for n, line in enumerate(lines, 1):
-        if MARKER not in line:
+        low = line.lower()
+        if not any(m in low for m in LINE_MARKERS):
             continue
         try:
             obj = json.loads(line)
         except ValueError:
-            return None, f"transcript line {n} names {MARKER} and is not JSON"
-        if not isinstance(obj, dict) or obj.get("subtype") != MARKER:
+            return None, f"transcript line {n} names compaction marker and is not JSON"
+        if not is_compaction(obj):
             continue
-        at = parse_instant(str(obj.get("timestamp", "")))
+        at = compaction_instant(obj)
         if at is None:
             return None, f"transcript line {n} is a compaction with no readable timestamp"
         if newest is None or at > newest:
@@ -115,7 +179,7 @@ def write_stamp(stamp: Path, now: datetime | None = None) -> str:
     return at
 
 
-def self_test() -> int:
+def self_test(mutants: bool = True) -> int:
     passed = failed = 0
 
     def check(name: str, cond: bool) -> None:
@@ -175,8 +239,70 @@ def self_test() -> int:
         at = write_stamp(root / "sub" / "w.stamp", now - timedelta(minutes=1))
         ok, _ = verdict(tr, root / "sub" / "w.stamp", now)
         check("--write-stamp writes a stamp this check reads as OK", ok and at == "2026-10-18T15:59:00Z")
+
+        agy_ckpt = json.dumps({"stepType": "CORTEX_STEP_TYPE_CHECKPOINT", "createdAt": "2026-10-18T15:23:48.517123456Z"})
+        agy_payload = json.dumps({"checkpoint": {"summary": "resumed"}, "metadata": {"createdAt": "2026-10-18T15:32:00Z"}})
+        agy_tz = json.dumps({"type": "compaction_summary", "metadata": {"createdAt": "2026-10-18T13:30:00-02:00"}})
+        agy_step = json.dumps({"step": {"type": "CORTEX_STEP_TYPE_COMPACTION", "isCompaction": True,
+                                        "metadata": {"timestamp": "2026-10-18T15:40:00Z"}}})
+        ok, _ = run([msg, agy_ckpt], "2026-10-18T15:46:25Z\n")
+        check("antigravity checkpoint: stamp after createdAt is OK", ok)
+        ok, line = run([msg, agy_ckpt], "2026-10-18T15:23:48Z\n")
+        check("antigravity checkpoint: stamp before createdAt fraction is OWED", not ok and "<= compaction" in line)
+        ok, _ = run([msg, agy_payload], "2026-10-18T15:30:00Z\n")
+        check("antigravity checkpoint payload: binds against earlier stamp", not ok)
+        ok, _ = run([msg, agy_tz], "2026-10-18T15:25:00Z\n")
+        check("antigravity compaction_summary with tz offset binds against earlier UTC stamp", not ok)
+        ok, _ = run([msg, agy_step], "2026-10-18T15:35:00Z\n")
+        check("antigravity transcript_full step compaction is OWED when earlier stamp held", not ok)
+        claude_title = json.dumps({"type": "summary", "summary": "Title discussing compaction", "leafUuid": "u1"})
+        agy_quoted = json.dumps({"role": "model", "parts": [{"text": '{"stepType":"CORTEX_STEP_TYPE_CHECKPOINT","createdAt":"2026-10-18T15:59:00Z"}'}]})
+        ok, _ = run([msg, agy_ckpt, claude_title, agy_quoted], "2026-10-18T15:46:25Z\n")
+        check("antigravity null: Claude summary and quoted checkpoint text are not compactions", ok)
+        ok, line = run([msg, '{"stepType":"CORTEX_STEP_TYPE_CHECKPOINT", truncated'], "2026-10-18T15:46:25Z\n")
+        check("antigravity: non-JSON line naming checkpoint is OWED", not ok and "not JSON" in line)
+        ok, _ = run([json.dumps({"stepType": "CORTEX_STEP_TYPE_CHECKPOINT", "createdAt": "bad-time"})],
+                    "2026-10-18T15:46:25Z\n")
+        check("antigravity: checkpoint with unreadable createdAt is OWED", not ok)
+    if mutants:
+        code, mark, rest = Path(__file__).read_text().partition("#: (old, new, the check")
+        table, sep, tail = rest.partition("\n\ndef main(")
+        for mid, (old, new, case) in MUTANTS.items():
+            n = code.count(old) + tail.count(old)
+            if n != 1:
+                check(f"mutant {mid} applies (old string x{n})", False)
+                continue
+            with tempfile.TemporaryDirectory() as md:
+                mp = Path(md) / "policy_reread_check.py"
+                mp.write_text(code.replace(old, new) + mark + table + sep + tail.replace(old, new))
+                spec = importlib.util.spec_from_file_location(f"prc_mutant_{mid}", mp)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                out = io.StringIO()
+                saved, sys.stdout = sys.stdout, out
+                try:
+                    mod.self_test(mutants=False)
+                finally:
+                    sys.stdout = saved
+            check(f"mutant {mid} killed by: {case}", f"FAIL {case}" in out.getvalue())
     print(f"policy_reread_check self-test: {passed} checks, {failed} failed")
     return 1 if failed else 0
+
+
+#: (old, new, the check that must fail)
+MUTANTS = {
+    "claude_boundary_ignored": ('    "compact_boundary",\n', "",
+                                "a stamp between two compactions is OWED: the newest one binds (null control for OK)"),
+    "antigravity_checkpoint_marker": ('    "cortex_step_type_checkpoint",\n', "",
+                                      "antigravity checkpoint: stamp before createdAt fraction is OWED"),
+    "antigravity_created_at": ('TIME_KEYS = ("timestamp", "createdAt", "created_at", "completedAt", "time", "at")',
+                               'TIME_KEYS = ("timestamp", "created_at", "completedAt", "time", "at")',
+                               "antigravity checkpoint: stamp after createdAt is OK"),
+    "step_wrapper_ignored": ('    step = obj.get("step")', '    step = None',
+                             "antigravity transcript_full step compaction is OWED when earlier stamp held"),
+    "claude_summary_false_positive": ('    "compact_boundary",\n', '    "compact_boundary",\n    "summary",\n',
+                                      "antigravity null: Claude summary and quoted checkpoint text are not compactions"),
+}
 
 
 def main(argv: list[str]) -> int:
@@ -185,9 +311,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--stamp", type=Path, help="the policy re-read stamp file")
     ap.add_argument("--write-stamp", action="store_true", help="record that the re-read finished now")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--no-mutants", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if a.self_test:
-        return self_test()
+        return self_test(mutants=not a.no_mutants)
     if a.stamp is None:
         ap.error("--stamp is required")
     if a.write_stamp:

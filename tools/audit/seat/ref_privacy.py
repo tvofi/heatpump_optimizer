@@ -151,6 +151,9 @@ SELF = "tools/audit/seat/ref_privacy.py"
 #: The fixed accounts of a container (root), the CI runner (runner) and the
 #: cloud seat image (user, cloud-setup.sh): public by construction.
 PUBLIC_ACCOUNTS = frozenset({"root", "runner", "user"})
+#: Tool-runtime account names excluded from generic `account-name` word matching so
+#: instrument and branch names stay publishable while their `/home/<name>` stays protected.
+GENERIC_ACCOUNT_NAMES = frozenset({"antigravity"})
 MIN_NAME = 3
 HASH_HEX = 8
 
@@ -176,6 +179,15 @@ _HOST_PATH = re.compile(
 #: (git's own default is <user>@<hostname>, often `.local`).
 PRIVATE_EMAIL_SUFFIXES = (".local", ".localdomain", ".lan", ".internal", ".localhost", ".home.arpa")
 _SCRATCH_ROOT = re.compile(r"tmp[/-]+claude-\d+(?![0-9])")
+_DG = r"\." + "gemini"
+_DC = r"\." + "claude"
+_LOCAL_TOOL_TAIL = (
+    r"~/(?:" + _DG + r"|" + _DC + r")(?:/[^\s\"'`<>()]*)?"
+    r"|" + _DG + r"/(?:config|antigravity(?:-(?:cli|ide))?/(?:brain|conversations)|jetski/brain)(?:/[^\s\"'`<>()]*)?"
+    r"|" + _DC + r"/(?:projects|todos|plans|settings\.local\.json|history\.jsonl)(?:/[^\s\"'`<>()]*)?"
+)
+_LOCAL_TOOL_PATH = re.compile(r"(?<![A-Za-z0-9_])(?:" + _LOCAL_TOOL_TAIL + r")(?![\w.-])", re.I)
+_LOCAL_TOOL_SCRUB = re.compile(r"(?<![A-Za-z0-9_])(?:" + _LOCAL_TOOL_TAIL + r")", re.I)
 _REF_CHARS = re.compile(r"^[A-Za-z0-9._/-]+$")
 _SLUG_UNSAFE = re.compile(r"[^A-Za-z0-9_]+")
 
@@ -230,7 +242,8 @@ class Identity:
     def made(homes, names, uid, hosts=(), owner_only=()) -> "Identity":
         hs = tuple(sorted({h.rstrip("/") for h in homes if h and h.rstrip("/")}))
         ns = tuple(sorted({n.casefold() for n in names
-                           if len(n) >= MIN_NAME and n.casefold() not in PUBLIC_ACCOUNTS}))
+                           if len(n) >= MIN_NAME and n.casefold() not in PUBLIC_ACCOUNTS
+                           and n.casefold() not in GENERIC_ACCOUNT_NAMES}))
         hn = {h.casefold().rstrip(".") for h in hosts if h}
         hn |= {h.split(".", 1)[0] for h in hn}
         return Identity(hs, ns, uid, tuple(sorted(h for h in hn if h and h != "localhost")),
@@ -272,7 +285,7 @@ def leaks(text: str, ident: Identity) -> list[str]:
     return [c for c in CLASSES if c in both]
 
 
-CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "host-path", "owner-only-id")
+CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "host-path", "owner-only-id", "local-tool-path")
 
 #: TOOL ATTRIBUTION (R10-FLY-NO-FOOTERS). The owner's ruling (tvofi,
 #: 2026-10-22): "please have your seats not post claude code footers,
@@ -338,6 +351,8 @@ def _leaks(text: str, ident: Identity) -> list[str]:
         found.append("host-path")
     if owner_only_id(text, ident.owner_only):
         found.append("owner-only-id")
+    if _LOCAL_TOOL_PATH.search(folded):
+        found.append("local-tool-path")
     return found
 
 
@@ -399,7 +414,7 @@ def refusal(ref: str, messages=(), ident: Identity | None = None, emails=(), ado
 #: The classes a comment body is judged on: this host's own identity, and any
 #: session temp root. A comment may quote another home (a planted fixture's
 #: home under another account), so the generic host-path class is a ref-name rule only.
-BODY_CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "owner-only-id")
+BODY_CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "owner-only-id", "local-tool-path")
 
 
 def body_refusal(text: str, ident: Identity | None = None) -> str | None:
@@ -778,6 +793,7 @@ def scrub(text: str, ident: Identity) -> str:
     text = re.sub(r"(?:/private)?" + MAC_TEMP + r"/[\w-]+/[\w-]+/T(?![\w-])", "<tmp>", text)
     for h in sorted(ident.homes, key=len, reverse=True):
         text = re.sub(_home_re(h), "~", text, flags=re.IGNORECASE)
+    text = _LOCAL_TOOL_SCRUB.sub("<local-tool-path>", text)
     for nm in ident.names:
         text = re.sub(r"(?<![A-Za-z0-9])" + re.escape(nm) + r"(?![A-Za-z0-9])", "<owner-home>", text,
                       flags=re.IGNORECASE)
@@ -1423,6 +1439,42 @@ def self_test() -> int:
        wired.owner_only == (odim,) and refusal("handoff/x", [("the message", own_id)], wired) == "owner-only-id in the message"
        and Identity.of_host().owner_only == owner_only_dims() and "owner-only-id" in CLASSES and "owner-only-id" in BODY_CLASSES,
        str(wired.owner_only))
+
+    agy_home = under("home", "antigravity")
+    with mock.patch.dict(os.environ, {"HOME": agy_home, "USER": "antigravity", "LOGNAME": "antigravity"}), \
+            mock.patch.object(_pwd, "getpwuid", return_value=mock.Mock(pw_name="antigravity", pw_dir=agy_home)):
+        agy_id = Identity.of_host()
+    ok("antigravity VM user is excluded from generic account-name matching while keeping its home directory",
+       "antigravity" not in agy_id.names and agy_home in agy_id.homes
+       and refusal("handoff/r11-antigravity-instruments", [("the message", "Add antigravity support")], agy_id) is None
+       and body_refusal("Supports antigravity instruments and docs.\n", agy_id) is None,
+       str(agy_id))
+    ok("antigravity VM home path is still refused as home-directory and host-path and scrubbed to ~",
+       leaks("see " + agy_home + "/work", agy_id) == ["home-directory", "host-path"]
+       and body_refusal("Path: " + agy_home + "/work", agy_id) == "home-directory in the body"
+       and scrub("At " + agy_home + "/work for antigravity", agy_id) == "At ~/work for antigravity",
+       str(leaks("see " + agy_home + "/work", agy_id)))
+
+    g_cfg = "." + "gemini/" + "config/settings.json"
+    g_brain = "." + "gemini/" + "antigravity/" + "brain/conv-1/plan.md"
+    g_home = "~/" + "." + "gemini/antigravity/cache"
+    c_proj = "~/" + "." + "claude/projects/repo/s1.jsonl"
+    c_loc = "." + "claude/" + "projects/repo/s1.jsonl"
+    for label, sample in (("dot-gemini config", g_cfg), ("dot-gemini brain", g_brain),
+                          ("home-dot-gemini", g_home), ("home-dot-claude", c_proj), ("dot-claude-projects", c_loc)):
+        ok(f"local-tool-path refuses {label} across leaks, body_lines, content_refusals, and scrub",
+           "local-tool-path" in leaks(sample, fid)
+           and "local-tool-path" in (body_refusal("see " + sample, fid) or "")
+           and body_lines("ok\nsee " + sample + "\n", fid) == ["line 2: local-tool-path in the body"]
+           and len(content_refusals([("dev/x.md", 1, sample)], fid)) == 1
+           and leaks(scrub("see " + sample, fid), fid) == [],
+           str((sample, leaks(sample, fid), scrub("see " + sample, fid))))
+    ok("legitimate in-repo .agents and .claude tracked paths and placeholders pass (null control)",
+       all(leaks(t, fid) == [] for t in (
+           ".agents/rules/gate-scoping.md", ".agents/skills/s/SKILL.md", ".agents/workflows/w.md",
+           ".claude/rules/gate-scoping.md", ".claude/hooks/pre-bash.sh", ".claude/skills/s/SKILL.md",
+           ".claude/workflows/w.md", ".claude/settings.json", ".gemini/<subdir>")),
+       str([leaks(t, fid) for t in (".agents/rules/gate-scoping.md", ".claude/rules/gate-scoping.md")]))
     print(f"ref_privacy self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 
