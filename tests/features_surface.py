@@ -5459,6 +5459,27 @@ def _r11_scen_coverage_and_mutants() -> None:
     )
 
 
+def _r11_scen_ext_placeholder_cov():
+    import asyncio as _aio
+    from homeassistant.helpers import storage as _ha_storage
+    from heatpump_optimizer import scenario_offer as _so
+
+    _saved_disk = dict(_ha_storage._DISK)
+    try:
+        _ha_storage._DISK.clear()
+        _h_clean = FakeHass()
+        _ph = _aio.run(_so.external_offer_placeholder(_h_clean, {}))
+    finally:
+        _ha_storage._DISK.clear()
+        _ha_storage._DISK.update(_saved_disk)
+    R.check(
+        "R11-SCEN-COV-5: external_offer_placeholder without install or decline",
+        bool(_ph) and "github.com/tvofi/ha-nuclear-whatif" in _ph,
+        f"placeholder={_ph!r}",
+    )
+
+
 _r11_scen_coverage_and_mutants()
+_r11_scen_ext_placeholder_cov()
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
