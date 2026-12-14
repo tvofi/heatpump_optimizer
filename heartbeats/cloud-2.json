@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T16:09:41Z",
+  "updated_at": "2026-12-14T16:20:07Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-outside-solar-forecast-sensor",
       "role": "fixer",
       "started_at": "2026-12-14T10:31:00Z",
-      "last_activity_at": "2026-12-14T16:09:41Z",
-      "step": "archscore + ci_predict after lazy pv_forecast"
+      "last_activity_at": "2026-12-14T16:20:06Z",
+      "step": "body_push.sh after pushing handoff/r11-outside-solar-forecast-sensor"
     },
     {
       "id": "fix-owner-scenario-savings",
       "role": "fixer",
       "started_at": "2026-12-14T10:31:00Z",
-      "last_activity_at": "2026-12-14T16:09:41Z",
-      "step": "doc_claims + mutation_table + prepr"
+      "last_activity_at": "2026-12-14T16:20:06Z",
+      "step": "env_drift.py + final prepr"
     },
     {
       "id": "rev-4291-3858f6e4",
       "role": "reviewer",
       "started_at": "2026-12-14T15:59:20Z",
-      "last_activity_at": "2026-12-14T16:09:41Z",
-      "step": "doc_claims + env_drift + layout + policy_lint"
+      "last_activity_at": "2026-12-14T16:20:06Z",
+      "step": "verifying replay controls & mutant probes"
     }
   ],
-  "load_avg": "4.97",
-  "mem_free_mb": 5544,
+  "load_avg": "3.17",
+  "mem_free_mb": 6675,
   "note": "polling queue; 3 active subagent(s)"
 }
