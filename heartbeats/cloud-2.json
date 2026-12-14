@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T15:37:37Z",
+  "updated_at": "2026-12-14T15:53:51Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-outside-solar-forecast-sensor",
       "role": "fixer",
       "started_at": "2026-12-14T10:31:00Z",
-      "last_activity_at": "2026-12-14T15:37:37Z",
-      "step": "lazy pv_forecast import + ci_predict/prepr"
+      "last_activity_at": "2026-12-14T15:53:51Z",
+      "step": "typing_ruler --mypy + structure.py --record"
     },
     {
       "id": "fix-owner-scenario-savings",
       "role": "fixer",
       "started_at": "2026-12-14T10:31:00Z",
-      "last_activity_at": "2026-12-14T15:37:37Z",
-      "step": "typing_ruler --mypy + harness_headers"
+      "last_activity_at": "2026-12-14T15:53:51Z",
+      "step": "archscore + ha_contract + scenario harness"
     },
     {
       "id": "fix-4154-structure-repair",
       "role": "fixer",
       "started_at": "2026-12-14T13:55:40Z",
-      "last_activity_at": "2026-12-14T15:37:37Z",
-      "step": "env_drift + budget paydown verification"
+      "last_activity_at": "2026-12-14T15:53:51Z",
+      "step": "prepr.sh + ref_privacy guard"
     }
   ],
-  "load_avg": "4.07",
-  "mem_free_mb": 6102,
+  "load_avg": "4.74",
+  "mem_free_mb": 6339,
   "note": "polling queue; 3 active subagent(s)"
 }
