@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "646c308a7ce01a45aca4b814d30a3162",
-  "updated_at": "2026-12-14T23:15:18Z",
-  "note": "advancing PR #4299 R2 verification after mutant_run.py"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-antigravity-local-ports",
+    "refs/heads/handoff-body/r11-antigravity-local-ports"
+  ],
+  "updated_at": "2026-12-14T23:26:59Z",
+  "note": "remediated 5 PR #4299 findings at 21d8925561 and verified ref_privacy/self-tests"
 }
