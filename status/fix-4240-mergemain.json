@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "f280d4ed2c9ef46baaa28c9bf759fdee",
-  "updated_at": "2026-12-14T00:40:42Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T02:15:56Z",
+  "note": "superseded by fix-4240-mergemain-b"
 }
