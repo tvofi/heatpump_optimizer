@@ -510,8 +510,20 @@ from . import (
     topology,
 )
 from .wood_fuel import wood_furnace_on
+from . import hybrid_source as hy
+from .const import (
+    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
+    CONF_HYBRID_SOURCE_CAPACITY_KW,
+    CONF_HYBRID_SOURCE_COST,
+    CONF_HYBRID_SOURCE_COST_ENTITY,
+    CONF_HYBRID_SOURCE_DESIGN_SPREAD,
+    CONF_HYBRID_SOURCE_ENABLED,
+    CONF_HYBRID_SOURCE_HOLD_TEMP,
+    CONF_HYBRID_SOURCE_OWNS_DHW,
+    DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+)
 from .entry_config import placed
-from . import cop_law
+from . import cop_law, silent_mode
 from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
 from .thermal_model import (
     ThermalParameters,
@@ -1832,6 +1844,14 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_WOOD_PRICE_SEK_M3, _SUGGESTED, _ByHass(lambda hass, cur: _money(10000, 10, hass, cur, "/m³")), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_FURNACE_EFFICIENCY, DEFAULT_WOOD_FURNACE_EFFICIENCY, _number(10, 95, 1, '%', slider=True), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_LIGHTING_LEAD_MINUTES, DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _number(0, 240, 15, 'min', slider=True), when=wood_furnace_on, group="wood"),
+    _F("building", CONF_HYBRID_SOURCE_ENABLED, False, bool, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_COST, _SUGGESTED, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh")), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_COST_ENTITY, _STORED, _entity_of(['sensor', 'input_number']), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, _STORED, _entity_of(['binary_sensor', 'switch', 'input_boolean']), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_CAPACITY_KW, 0.0, _number(0, 100, 0.5, 'kW'), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_HOLD_TEMP, 0.0, _number(0, 90, 1, '°C'), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, _number(2, 30, 0.5, 'K'), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_OWNS_DHW, False, bool, when=hy.configured, group="hybrid"),
     _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(['switch', 'input_boolean']), group="circulation"),
     # -- thermal_model
     _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone),
@@ -2400,17 +2420,25 @@ def _written_entity_collision(merged: Mapping[str, Any]) -> dict[str, str]:
     return {}
 
 
-def _uncapped_schedule_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+def _silent_schedule_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
     """A kept night-mode schedule whose power fraction in force is 1.0 caps
-    nothing (D17-s2-04); the pre-fill page shows the fraction beside it
-    (``_PREFILL_PAIRED``), so the refusal lands on that field."""
-    if not saved.get(CONF_SILENT_MODE_WINDOWS):
-        return {}
+    nothing (D17-s2-04); one that caps under an on/off compressor's floor
+    leaves it nothing (``_silent_floor_errors``). The pre-fill page shows the
+    fraction beside it (``_PREFILL_PAIRED``), so either refusal lands there."""
     fraction = comfort_band.effective(
         saved, current, CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION
     )
-    if fraction >= 1.0:
+    if saved.get(CONF_SILENT_MODE_WINDOWS) and fraction >= 1.0:
         return {CONF_SILENT_MODE_FRACTION: "silent_mode_fraction_uncapped"}
+    return _silent_floor_errors(saved, current, CONF_SILENT_MODE_FRACTION)
+
+
+def _silent_floor_errors(saved: Mapping[str, Any], current: Mapping[str, Any], field: str) -> dict[str, str]:
+    """``silent_mode.no_level_left`` on what a save touching either half of the
+    pair would store (the compressor's mode rides the floor's page), refused on ``field``."""
+    pair = {CONF_SILENT_MODE_WINDOWS, CONF_SILENT_MODE_FRACTION, CONF_HEAT_PUMP_MIN_POWER, CONF_HEAT_PUMP_MAX_POWER}
+    if saved.keys() & pair and silent_mode.no_level_left({**current, **saved}):
+        return {field: "silent_mode_under_floor"}
     return {}
 
 
@@ -2438,7 +2466,7 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
         if problem is not None:
             errors[key] = problem
     if CONF_SILENT_MODE_WINDOWS not in errors:
-        errors.update(_uncapped_schedule_errors(saved, current))
+        errors.update(_silent_schedule_errors(saved, current))
     if {CONF_DHW_SETPOINT, CONF_DHW_MIN_TEMP} & saved.keys() and _dhw_min_too_close(
         saved, current
     ):
@@ -2504,14 +2532,16 @@ def _omit_unstored_computed(
 #: the Tibber token could not be shown equivalent, and the initial flow
 #: always stores it; the set-point limit sensors are read only in a running
 #: feedback loop, which no idle refresh reaches; the emitter answers reach the
-#: setup diagram only when given. ``tests/config_flow_steps.py`` derives this
-#: whole set and fails when it moves.
+#: setup diagram only when given; the hybrid source's two entities and its
+#: hot-water flag are read only with that mode on. ``tests/config_flow_steps.py``
+#: derives this whole set and fails when it moves.
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
     CONF_WOOD_TYPE, CONF_WOOD_PACKING, CONF_WOOD_FURNACE_EFFICIENCY,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
     CONF_TIBBER_TOKEN, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
+    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HYBRID_SOURCE_OWNS_DHW,
 })
 
 
@@ -3543,7 +3573,11 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         current = self._current
         if user_input is not None:
             user_input = _flatten_section_input(user_input)
-            errors = _power_errors(user_input, current) or _partload_errors(user_input, current) or cop_law.map_errors(user_input.get(CONF_COP_MAP), CONF_COP_MAP)
+            errors = (
+                _power_errors(user_input, current) or _partload_errors(user_input, current)
+                or cop_law.map_errors(user_input.get(CONF_COP_MAP), CONF_COP_MAP)
+                or _silent_floor_errors(user_input, current, CONF_HEAT_PUMP_MIN_POWER)
+            )
             if not errors:
                 saved = dict(user_input)
                 _disarm_preset_on_derived_edit(saved, self._current)
@@ -3847,7 +3881,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
     async def _plumbing_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
-        """The write-target kind (#398) and the flow-curve lift (#1067), validated."""
+        """The write-target kind (#398), the flow-curve lift (#1067) and the hybrid source's layout (D7), validated."""
         errors: dict[str, str] = {}
         merged = {**current, **submit}
         params = ThermalParameters.from_config(merged)
@@ -3866,6 +3900,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         if merged.get(CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
             # #3225: judged by the model's own predicate, never a copy of it.
             errors[CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
+        if refused := hy.refusal(merged):
+            errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
         return errors
 
     def _building_finish(self, cleaned: dict[str, Any], merged: dict[str, Any]) -> dict[str, Any]:
@@ -3982,7 +4018,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         problem = dhw_spec_problem(submit[CONF_SILENT_MODE_WINDOWS])
         if problem == DHW_ERROR_TOO_SHORT:
             problem = "silent_mode_window_too_short"
-        return {} if problem is None else {CONF_SILENT_MODE_WINDOWS: problem}
+        return {CONF_SILENT_MODE_WINDOWS: problem} if problem else _silent_floor_errors(submit, _current, CONF_SILENT_MODE_FRACTION)
 
     async def async_step_grid_fees(
         self, user_input: dict[str, Any] | None = None

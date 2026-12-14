@@ -86,11 +86,12 @@ whenever it and the code disagree, so it cannot fall behind a release.
 | Mixing-valve recommendation | yes | needs mixing valve | yes | yes | yes | yes | yes | yes | yes | — |
 | Wood furnace planning and cheaper-window advice | yes | yes | yes | needs wood or secondary heat | yes | yes | yes | yes | yes | — |
 | Savings figure counts wood's heat [7] | yes | yes | yes | needs wood or secondary heat | yes | yes | yes | yes | yes | — |
+| Second heat source (boiler) planned against its fuel price [8] | yes | needs mixing valve | yes | not with wood or secondary heat | yes | yes | yes | yes | yes | needs the second heat source turned on |
 | Plan starts from the measured room temperature | yes | yes | yes | yes | yes | needs indoor sensor | yes | yes | yes | — |
 | House heat-loss learner | yes | yes | yes | yes | yes | needs indoor sensor | yes | yes | yes | — |
 | Room thermometers and room lift | yes | yes | yes | yes | yes | yes | needs room list | yes | yes | — |
 | Two-zone house model | yes | yes | yes | yes | yes | yes | yes | needs two zones | yes | — |
-| Live peak guard [8] | needs hot-water tank or heat-curve entity | yes | yes | yes | yes | yes | yes | yes | needs hot-water tank or heat-curve entity | — |
+| Live peak guard [9] | needs hot-water tank or heat-curve entity | yes | yes | yes | yes | yes | yes | yes | needs hot-water tank or heat-curve entity | — |
 
 [1] Measured, not derived: the check sets up every install the table enumerates and requires a published plan on each.
 
@@ -106,7 +107,9 @@ whenever it and the code disagree, so it cannot fall behind a release.
 
 [7] Where wood is configured, the saving counts the heat wood delivered and does not deduct what the firewood cost.
 
-[8] Offered only where it has something to hold back: electric hot water the plan heats, or a heat-curve output, which the ECL110 topics on the heat-curve page also provide. It also needs a power meter, the whole house's or the heat pump's own.
+[8] A boiler, pellet stove or district-heat exchanger in series on the heating flow after the buffer tank, behind a throttling valve on one tank; the integration never switches it.
+
+[9] Offered only where it has something to hold back: electric hot water the plan heats, or a heat-curve output, which the ECL110 topics on the heat-curve page also provide. It also needs a power meter, the whole house's or the heat pump's own.
 <!-- end supported-installs -->
 
 ## Adding the integration

@@ -159,7 +159,10 @@ def choose_price_entity(
     A candidate must also have a numeric state in force during the window
     (``recorded(entity_id)``). The entry's own ``price_entity``, when it names
     one of them, decides between homes; otherwise exactly one must remain,
-    and anything else is refused with the candidates listed.
+    and anything else is refused by count. The refusal names no id, as every
+    refusal here: the debug bundle carries its text, and a Tibber price
+    sensor's id is derived from the home's address. The export names them on
+    its own terminal.
     """
     candidates = tibber_price_candidates(registry)
     live = [c for c in candidates if recorded(c)]
@@ -168,13 +171,10 @@ def choose_price_entity(
         return chosen
     if len(live) == 1:
         return live[0]
-    listed = ", ".join(
-        f"{c}{'' if c in live else ' (no numeric state in the window)'}"
-        for c in candidates) or "none"
     raise Refused(
         f"the Tibber price source needs a recorded price sensor; found "
         f"{len(live)} usable of {len(candidates)} Tibber price sensor(s) in the "
-        f"registry: {listed}. Pass --price-entity SENSOR"
+        f"registry. Pass --price-entity SENSOR"
     )
 
 

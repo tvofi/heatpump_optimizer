@@ -387,6 +387,7 @@
       "dhw_window_too_short": "Et varmtvannstidsrom er kortere enn {min_window_minutes} minutter. Planen lages i trinn på {min_window_minutes} minutter, så et kortere tidsrom ville gjelde et helt trinn, lenger enn angitt. For varmtvann til et bestemt tidspunkt, start tidsrommet på kvarteret ved eller før det.",
       "silent_mode_window_too_short": "Et tidsrom for stille modus er kortere enn {min_window_minutes} minutter. Planen lages i trinn på {min_window_minutes} minutter, så et kortere tidsrom kan falle mellom to trinn og aldri tre i kraft.",
       "silent_mode_fraction_uncapped": "En beholdt timeplan for stille modus krever at effekten som beholdes i stille modus er under 1,0: ved 1,0 begrenser timeplanen ingenting. Senk den, eller fjern timeplanen.",
+      "silent_mode_under_floor": "På en av/på-kompressor kan ikke taket for stille modus-timeplanen (effekten som beholdes i stille modus ganger maksimal effekt) ligge under minste effekt: pumpen kan ikke gå under minste effekt, så den planlegges av gjennom hele vinduet. Øk effekten som beholdes i stille modus, senk minste effekt, eller fjern timeplanen.",
       "dhw_min_too_close": "Et varmtvannsminimum så nær settpunktet gir tanken ikke noe arbeidsbånd; hold det minst 5 °C under settpunktet.",
       "min_above_target": "Minimumstemperaturen er over ønsket temperatur.",
       "max_below_target": "Maksimumstemperaturen er under ønsket temperatur.",
@@ -1024,6 +1025,29 @@
               "wood_tank_top_entity": "Sammen med sensoren nederst gir denne varmen som er igjen i vedtanken: gjennomsnittet av de to målingene, regnet bare over buffertankens temperatur pluss 2 °C. Med bare denne sensoren øverst regnes gjennomsnittet som 5 °C under den.",
               "wood_tank_volume": "Buffertanken på vedsiden, brukt til å begrense hvor mye gratis varme et bål fortsatt kan levere.",
               "wood_type": "Den fakturerte treslaget. Blandet er standard."
+            }
+          },
+          "hybrid": {
+            "name": "Ekstra varmekilde (kjel)",
+            "data": {
+              "hybrid_source_enabled": "En priset ekstra varmekilde varmer huset",
+              "hybrid_source_cost": "Kostnaden per kWh varme",
+              "hybrid_source_cost_entity": "Kostnadsentitet (valgfri)",
+              "hybrid_source_availability_entity": "Sesongbryter (valgfri)",
+              "hybrid_source_capacity_kw": "Største varmeeffekt",
+              "hybrid_source_hold_temp": "Temperatur den holder sin del på",
+              "hybrid_source_design_spread": "Varmekretsens dimensjonerende temperaturfall",
+              "hybrid_source_owns_dhw": "Den lager varmtvannet"
+            },
+            "data_description": {
+              "hybrid_source_enabled": "En kjel, pelletsovn eller fjernvarmeveksler i serie på turvannet etter akkumulatortanken. Planen kjøper varme fra pumpen bare der den er billigere enn kilden; integrasjonen styrer aldri kilden. Krever en strupende shuntventil med én tank og ingen vedfyring. Lagre og åpne siden igjen for innstillingene.",
+              "hybrid_source_cost": "Brenselspris per levert kWh varme, kildens virkningsgrad medregnet. Brukes når ingen kostnadsentitet er valgt eller den ikke er oppdatert nylig.",
+              "hybrid_source_cost_entity": "En sensor eller et tall med kostnaden per kWh varme; så lenge den er fersk, gjelder den foran tallet over.",
+              "hybrid_source_availability_entity": "På betyr at kilden er aktiv for sesongen, ikke at brenneren går. Ikke valgt betyr alltid tilgjengelig; utilgjengelig eller ukjent betyr ikke tilgjengelig.",
+              "hybrid_source_capacity_kw": "0 betyr at kilden dekker hele behovet.",
+              "hybrid_source_hold_temp": "Temperaturen kilden holder sin del av kretsen på. 0: den løfter bare turvannet opp til varmekurven.",
+              "hybrid_source_design_spread": "Tur minus retur i dimensjoneringspunktet: omtrent 5 K for gulvvarme, 10 K for radiatorer.",
+              "hybrid_source_owns_dhw": "På når kilden, ikke varmepumpen, varmer varmtvannet mens den er tilgjengelig."
             }
           },
           "circulation": {
@@ -1791,6 +1815,7 @@
       "house_flow_meter_direct_slab": "En vannstrømsensor for huskretsen kan ikke brukes der gulvet tar tankvann forbi ventilen: bare radiatorenes vann ville passere den. Fjern vannstrømsensoren for huskretsen.",
       "silent_mode_window_too_short": "Et tidsrom for stille modus er kortere enn {min_window_minutes} minutter. Planen lages i trinn på {min_window_minutes} minutter, så et kortere tidsrom kan falle mellom to trinn og aldri tre i kraft.",
       "silent_mode_fraction_uncapped": "En beholdt timeplan for stille modus krever at effekten som beholdes i stille modus er under 1,0: ved 1,0 begrenser timeplanen ingenting. Senk den, eller fjern timeplanen.",
+      "silent_mode_under_floor": "På en av/på-kompressor kan ikke taket for stille modus-timeplanen (effekten som beholdes i stille modus ganger maksimal effekt) ligge under minste effekt: pumpen kan ikke gå under minste effekt, så den planlegges av gjennom hele vinduet. Øk effekten som beholdes i stille modus, senk minste effekt, eller fjern timeplanen.",
       "disinfection_control_needs_entity": "Styr slår pumpens desinfeksjonsbryter på og av, så den trenger en. Velg bryteren ovenfor, eller sett modusen tilbake til observer.",
       "dhw_min_too_close": "Et varmtvannsminimum så nær settpunktet gir tanken ikke noe arbeidsbånd; hold det minst 5 °C under settpunktet.",
       "invalid_grid_fee_rules": "Disse avgiftsreglene kunne ikke leses. Én regel per linje, som \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\".",
@@ -1824,6 +1849,11 @@
       "heat_curve_entity_in_use": "Entiteten for varmekurveforskyvning skrives allerede av optimalisereren til et annet formål (et settpunkt, ventilen, kompressoren eller modusen). Velg en annen entitet for en av dem.",
       "too_many_rooms": "Høyst 32 romtermometre kan listes.",
       "too_many_fault_text_entities": "Høyst 4 feiltekst-entiteter kan listes.",
+      "hybrid_needs_valve": "Den ekstra varmekilden krever en strupende shuntventil mellom akkumulatortanken og varmekretsen.",
+      "hybrid_direct_slab": "Den ekstra varmekilden er ikke modellert med gulvplaten matet rett fra tanken. Velg oppsettet med én tank og ventil eller slå av kilden.",
+      "hybrid_two_tank": "Den ekstra varmekilden er ikke modellert i totanksoppsettet. Velg oppsettet med én tank og ventil eller slå av kilden.",
+      "hybrid_slab_shunt": "Den ekstra varmekilden er ikke modellert med en shunt på gulvkretsen. Velg oppsettet med én tank og ventil eller slå av kilden.",
+      "hybrid_with_wood": "Den ekstra varmekilden og vedfyringen kan ikke begge være på. Slå av en av dem.",
       "no_setting_found": "Ingen innstilling passer til teksten. Prøv et annet ord, eller velg en fra listen."
     },
     "abort": {

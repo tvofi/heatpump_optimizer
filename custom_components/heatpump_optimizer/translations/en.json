@@ -387,6 +387,7 @@
       "dhw_window_too_short": "A hot water time frame is shorter than {min_window_minutes} minutes. The plan is made in {min_window_minutes}-minute steps, so a shorter frame would apply for a whole step, longer than typed. For hot water by a set time, start the frame on the quarter hour at or before it.",
       "silent_mode_window_too_short": "A silent mode time frame is shorter than {min_window_minutes} minutes. The plan is made in {min_window_minutes}-minute steps, so a shorter frame can fall between two steps and never take effect.",
       "silent_mode_fraction_uncapped": "A kept silent mode schedule needs the power kept in silent mode below 1.0: at 1.0 the schedule caps nothing. Lower it, or clear the schedule.",
+      "silent_mode_under_floor": "On an on/off compressor, the silent mode schedule's ceiling (the power kept in silent mode times the maximum power) must not be under the minimum power: the pump cannot run under its minimum, so it would be planned off for the whole window. Raise the power kept in silent mode, lower the minimum power, or clear the schedule.",
       "dhw_min_too_close": "A hot water minimum this close to the setpoint leaves the tank no working band; keep it at least 5 °C below the setpoint.",
       "min_above_target": "The minimum temperature is above the target temperature.",
       "max_below_target": "The maximum temperature is below the target temperature.",
@@ -1024,6 +1025,29 @@
               "wood_tank_top_entity": "Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 °C. With this top sensor alone the average is taken as 5 °C below it.",
               "wood_tank_volume": "The wood-side buffer tank, used to bound how much free heat a fire can still deliver.",
               "wood_type": "The billed species. Mixed is the default."
+            }
+          },
+          "hybrid": {
+            "name": "Second heat source (boiler)",
+            "data": {
+              "hybrid_source_enabled": "A priced second heat source heats the house",
+              "hybrid_source_cost": "Its cost per kWh of heat",
+              "hybrid_source_cost_entity": "Cost entity (optional)",
+              "hybrid_source_availability_entity": "Season switch (optional)",
+              "hybrid_source_capacity_kw": "Its most heat output",
+              "hybrid_source_hold_temp": "Temperature it holds its section at",
+              "hybrid_source_design_spread": "Emitters' design flow-to-return spread",
+              "hybrid_source_owns_dhw": "It makes the hot water"
+            },
+            "data_description": {
+              "hybrid_source_enabled": "A boiler, pellet stove or district-heat exchanger in series on the heating flow after the buffer tank. The plan buys heat from the pump only where it is cheaper than the source; the integration never switches the source. Needs a throttling mixing valve with one tank and no wood furnace. Save, then reopen this page for its settings.",
+              "hybrid_source_cost": "Fuel price per kWh of heat delivered, the source's efficiency included. Used while no cost entity is set or it has not updated recently.",
+              "hybrid_source_cost_entity": "A sensor or number holding the cost per kWh of heat; while it is fresh it wins over the number above.",
+              "hybrid_source_availability_entity": "On means the source is enabled for the season, not that the burner is firing. Not set means always available; unavailable or unknown means not available.",
+              "hybrid_source_capacity_kw": "0 means the source covers any demand.",
+              "hybrid_source_hold_temp": "The temperature the source keeps its part of the circuit at. 0: the source only tops the flow up to the heating curve.",
+              "hybrid_source_design_spread": "Flow minus return at the design point: about 5 K for floor heating, 10 K for radiators.",
+              "hybrid_source_owns_dhw": "On when the source, not the heat pump, heats the hot water while it is available."
             }
           },
           "circulation": {
@@ -1791,6 +1815,7 @@
       "house_flow_meter_direct_slab": "A house circuit flow sensor cannot be used where the floor takes tank water past the valve: only the radiators' water would pass it. Clear the house flow sensor.",
       "silent_mode_window_too_short": "A silent mode time frame is shorter than {min_window_minutes} minutes. The plan is made in {min_window_minutes}-minute steps, so a shorter frame can fall between two steps and never take effect.",
       "silent_mode_fraction_uncapped": "A kept silent mode schedule needs the power kept in silent mode below 1.0: at 1.0 the schedule caps nothing. Lower it, or clear the schedule.",
+      "silent_mode_under_floor": "On an on/off compressor, the silent mode schedule's ceiling (the power kept in silent mode times the maximum power) must not be under the minimum power: the pump cannot run under its minimum, so it would be planned off for the whole window. Raise the power kept in silent mode, lower the minimum power, or clear the schedule.",
       "disinfection_control_needs_entity": "Control turns the pump's disinfection switch on and off, so it needs one. Pick the switch above, or set the mode back to observe.",
       "dhw_min_too_close": "A hot water minimum this close to the setpoint leaves the tank no working band; keep it at least 5 °C below the setpoint.",
       "invalid_grid_fee_rules": "Those fee rules could not be read. One rule per line, like \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\".",
@@ -1824,6 +1849,11 @@
       "heat_curve_entity_in_use": "The heat-curve offset entity is already written by the optimizer for another purpose (a set-point, the valve, the compressor or the mode). Choose a different entity for one of them.",
       "too_many_rooms": "At most 32 room thermometers can be listed.",
       "too_many_fault_text_entities": "At most 4 fault text entities can be listed.",
+      "hybrid_needs_valve": "The second heat source needs a throttling mixing valve between the buffer tank and the heating circuit.",
+      "hybrid_direct_slab": "The second heat source is not modelled with the floor slab fed straight from the tank. Choose the single-tank valve layout or turn the source off.",
+      "hybrid_two_tank": "The second heat source is not modelled on the two-tank layout. Choose the single-tank valve layout or turn the source off.",
+      "hybrid_slab_shunt": "The second heat source is not modelled with a shunt on the slab circuit. Choose the single-tank valve layout or turn the source off.",
+      "hybrid_with_wood": "The second heat source and the wood furnace cannot both be on. Turn one of them off.",
       "no_setting_found": "No setting matches that text. Try another word, or pick one from the list."
     },
     "abort": {

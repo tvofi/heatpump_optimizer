@@ -257,6 +257,29 @@ STUB
     "$ROOT/tools/audit/seat/seat_venv.sh")
   grep -qF -- '-m pip install -q --require-hashes' <<< "$prod"
   expect "pins() still hash-pins (venv-ci control)" $?
+  # Every pip install either recipe runs is hash-checked: under --require-hashes
+  # pip refuses a requirement without a hash, so an install by name -- a pip
+  # upgrade, uv from PyPI -- cannot pass. Read over both recipes outside their
+  # self-tests; at least the three hashed installs (uv, and each pins()) must be
+  # found, and a planted pip upgrade is the null.
+  cprod=$(awk '/^self_test\(\)/{p=1; next} p && /^)$/{p=0; next} !p' \
+    "$ROOT/tools/audit/seat/cloud-setup.sh")
+  body=$(grep -v '^[[:space:]]*#' <<< "$prod
+$cprod")
+  installs=$(grep -E 'pip3? +install' <<< "$body")
+  [ "$(grep -c . <<< "$installs")" -ge 3 ] && ! grep -qv -- '--require-hashes' <<< "$installs"
+  expect "every pip install in seat_venv.sh and cloud-setup.sh is hash-checked" $?
+  planted=$(grep -cv -- '--require-hashes' <<< "$installs
+  \"\$PY\" -m pip install -q --upgrade pip")
+  [ $((planted - $(grep -cv -- '--require-hashes' <<< "$installs"))) = 1 ]
+  expect "a planted pip upgrade by name reads as unhashed (null control)" $?
+  uvsed='/^uv==/,/[^\\]$/p'
+  uvreq=$(sed -n "$uvsed" "$ROOT/tests/requirements-typing.txt")
+  grep -qF "sed -n '$uvsed' \"\$REPO/tests/requirements-typing.txt\"" <<< "$cprod" \
+    && [ "$(grep -c '^uv==' <<< "$uvreq")" = 1 ] \
+    && [ "$(grep -cE '^ +--hash=sha256:[0-9a-f]{64}( \\)?$' <<< "$uvreq")" -ge 1 ] \
+    && [ "$(grep -c . <<< "$uvreq")" = $(( $(grep -c -- '--hash=' <<< "$uvreq") + 1 )) ]
+  expect "cloud-setup.sh's uv lock is the typing lock's uv pin and its hashes alone" $?
   grep -qF 'pins "$VENV_HA" --no-deps -r "$ROOT/tests/requirements-typing.txt"' <<< "$prod"
   expect "the build calls pins() for venv-ha with --no-deps from the typing lock" $?
   assertion='import homeassistant.const as c, sys; assert c.__version__ == sys.argv[1], c.__version__'
@@ -336,7 +359,7 @@ pins() {
   dest=$1; shift
   rm -rf "$dest.new"
   "$PY" -m venv "$dest.new"
-  "$dest.new/bin/python" -m pip install -q --upgrade pip
+  # The interpreter's own pip, never an upgrade (cloud-setup.sh's pins()).
   "$dest.new/bin/python" -m pip install -q --require-hashes \
     --build-constraint "$ROOT/tests/requirements-build.txt" "$@"
   rm -rf "$dest" && mv "$dest.new" "$dest"
