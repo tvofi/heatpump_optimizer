@@ -1,0 +1,16 @@
+1108,1109c1108,1109
+< - "class_excess_loc": 16778,
+< + "class_excess_loc": 16759,
+---
+> - "class_excess_loc": 16759,
+> + "class_excess_loc": 16740,
+1114c1114
+<   "module_excess_loc": 21581,
+---
+>   "module_excess_loc": 21597,
+1116,1117c1116,1117
+< - "recorded_at": "2c6ade6f92050c113e04bef97750dab70f43a447",
+< + "recorded_at": "72445a43ec218bdd3660a3439ce779401a98119b",
+---
+> - "recorded_at": "72445a43ec218bdd3660a3439ce779401a98119b",
+> + "recorded_at": "2757ee47d54e79e8b9331f173d71af73cc610562",
