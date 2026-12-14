@@ -377,6 +377,13 @@ orchestrator's.
 - 2026-11-09: "Yes, keep the local one, but propose an update to the live one to
   cover the gaps". The local liveness hook is retired once the tracked hook is
   installed and shown to cover it (same card).
+- 2026-12-02: "A, A", to two conflicts pending owner confirmation. The first A:
+  a security-and-privacy finding the owner decides to fix may go to a draft
+  GitHub security advisory and its temporary private fork, both private until
+  he publishes the advisory after the fixing release ships (`CLAUDE.md`, "What
+  the repository may carry"). The second A: a pull request inside that fork is
+  exempt from decision 0011's authorship rule and `pr-contract`'s author check
+  (decision 0011, its 2026-12-02 paragraph).
 
 ## Releases
 

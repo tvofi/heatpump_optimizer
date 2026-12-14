@@ -23,7 +23,7 @@ cat > "$T/packer" <<'P'
 while [ $# -gt 0 ]; do case $1 in --head) h=$2; shift 2 ;; --out) o=$2; shift 2 ;; *) shift ;; esac; done
 mkdir -p "$(dirname "$o")" && printf '# Review packet\nhead: %s\n' "$h" > "$o"
 P
-out=$(HPO_BUS_STATE=$T/state HPO_BUS_LEDGER=$T/ledger/cloud-relay.log HPO_BUS_CLASSIFY="bash $T/classifier" \
+out=$(HPO_BUS_STATE=$T/state HPO_BUS_LEDGER=$T/ledger/cloud-relay.log HPO_CLASSIFY="bash $T/classifier" \
       HPO_BUS_PACKER="bash $T/packer" bash "$co/tools/audit/seat/bus.sh" dispatch "$pr" "$h" harness-probe \
       --reviewed-head "$rh" --past-three "harness probe, scratch state" 2>&1); rc=$?
 printf '%s\n' "$out" | grep -E '^bus: (review-carry|REFUSE)' | sed 's/^/  /'

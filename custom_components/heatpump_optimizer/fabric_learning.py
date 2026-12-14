@@ -11,12 +11,14 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
+from dataclasses import replace
 from datetime import datetime
 from typing import Any, NamedTuple
 
 import numpy as np
 
 from .const import (
+    DEFAULT_TANK_ROOM_TEMP,
     DHW_COOLING_REFERENCE_DELTA,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
@@ -47,7 +49,6 @@ BUFFER_COOLING_ALPHA_UP = 0.02
 BUFFER_COOLING_MIN_SAMPLE_HOURS = 0.15
 BUFFER_COOLING_MAX_SAMPLE_HOURS = 3.0
 BUFFER_COOLING_MIN_DELTA = 4.0
-BUFFER_AMBIENT_TEMP = 20.0
 
 # House heat loss learning.
 #
@@ -117,18 +118,29 @@ def learned_zone_temperature(
     return state.room_temperature
 
 
+def carried_lower_zone(baseline: ThermalState, opening: ThermalState, end: ThermalState | None) -> ThermalState:
+    """``baseline`` with the lower zone the model carried over the interval: the replay's ``end``, else the ``opening``'s.
+
+    For a lower zone nothing measures, whose state holds the room temperature: the value the
+    next interval's replay opens at (R11-D12-TWOZONE-NO-LOWER-LEARNER).
+    """
+    return replace(baseline, lower_floor_temperature=(end or opening).lower_floor_temperature)
+
+
 def zone_capacity(params: ThermalParameters) -> float:
     """The thermal mass the #36 and #53 folds scale a residual by (same zone)."""
     return house_loss_terms(params)[1]
 
 
 def fold_buffer_cooling(
-    rate: float, previous_temp: float, buffer_temp: float, dt_h: float, bounds: tuple[float, float]
+    rate: float, previous_temp: float, buffer_temp: float, dt_h: float, bounds: tuple[float, float],
+    room_temp: float = DEFAULT_TANK_ROOM_TEMP,
 ) -> tuple[float, float] | None:
     """``(observed, new rate)`` of one quiet decay interval, or ``None`` when a gate refuses it.
 
     ``rate`` is the standing cooling rate, ``bounds`` its ``(low, high)``
     plausibility range; an observation outside it is refused, not clipped.
+    ``room_temp`` is the air the tank decays toward (``tank_room_temp``).
     The envelope is one-sided: an observation below the standing rate is
     adopted fast, one above it slowly.
     """
@@ -139,8 +151,8 @@ def fold_buffer_cooling(
     if buffer_temp > previous_temp:
         return None
 
-    start_delta = previous_temp - BUFFER_AMBIENT_TEMP
-    end_delta = buffer_temp - BUFFER_AMBIENT_TEMP
+    start_delta = previous_temp - room_temp
+    end_delta = buffer_temp - room_temp
     # The tank did not warm, so the start is at least as far above ambient.
     if end_delta < BUFFER_COOLING_MIN_DELTA:
         return None

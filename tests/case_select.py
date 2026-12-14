@@ -64,7 +64,9 @@ ROOT = Path(__file__).resolve().parent.parent
 TABLE = ROOT / "tests" / "case_closures.json"
 VERSION = 1
 SCRIPTS = ("tests/features.py", "tests/entities.py", "tests/features_plan.py",
-           "tests/features_surface.py")
+           "tests/features_surface.py", "tests/features_inputs.py",
+           "tests/features_model.py",
+           "tests/features_actuation.py", "tests/features_cycle.py")
 _TOOL_ID = 4  # a sys.monitoring tool slot no debugger, profiler or coverage tool claims
 
 # In-place methods that change their receiver (design 25fa1f76, section 3).
@@ -713,6 +715,14 @@ def entry(table: dict, script: str) -> dict | None:
             "spans": {k: {"hash": v["hash"], "files": [files[i] for i in v["files"]],
                           "needs": list(v["needs"]), "seconds": v["seconds"]}
                       for k, v in e["spans"].items()}}
+
+
+def index_refusals(table: dict) -> list[str]:
+    """Each script whose `header` or span `files` index falls outside `files`: `entry` raises on one."""
+    n = len(table.get("files", ()))
+    return [f"{script} {where}: {i}" for script, e in sorted(table.get("scripts", {}).items())
+            for where, ixs in [("header", e["header"])] + [(sid, v["files"]) for sid, v in e["spans"].items()]
+            for i in ixs if not 0 <= i < n]
 
 
 def build_entry(script: str, spans: list[Span], header_hash: str, units: dict, needs: dict) -> dict:
@@ -1365,7 +1375,7 @@ def _derive_rows(check) -> None:
         def derive(osname, *args):
             open(os.path.join(d, "bin", "uname"), "w").write(f"#!/bin/sh\necho {osname}\n")
             for q in (shim, os.path.join(d, "bin", "uname")):
-                os.chmod(q, 0o755)
+                os.chmod(q, 0o700)  # owner-only: the shims run as this user, nobody else reads them
             open(log, "w").close()
             env = dict(os.environ, PYTHON=shim, PATH=os.path.join(d, "bin") + os.pathsep + os.environ.get("PATH", ""))
             env.pop("HPO_SLOT_LABEL", None)
@@ -1373,6 +1383,9 @@ def _derive_rows(check) -> None:
                                capture_output=True, text=True, env=env, cwd=str(ROOT))
             return r.returncode, [ln for ln in open(log).read().splitlines() if "case_select.py" in ln], r.stderr
         rc, calls, err = derive("Linux", "--single", "tests/features.py")
+        modes = [os.stat(q).st_mode & 0o777 for q in (shim, os.path.join(d, "bin", "uname"))]
+        check("derive shims are owner-only (no group/other bits; CodeQL py/overly-permissive-file)",
+              all(m & 0o700 == 0o700 and m & 0o077 == 0 for m in modes), [oct(m) for m in modes])
         check("derive --cases --single on Linux replaces: one `record S` call, no --union",
               rc == 0 and calls == ["tests/case_select.py record tests/features.py"], (rc, calls, err[-300:]))
         for args in (("--single", "tests/features.py"), ()):
@@ -1732,6 +1745,16 @@ def _self_test() -> int:
         shutil.rmtree(drv, ignore_errors=True)
     check("the ledgermerge driver routes tests/case_closures.json to merge_tables",
           rc == 0 and got == merge_tables(base_t, ours_t, theirs_t), (rc, got[:300]))
+    live = load()
+    bad = index_refusals(live) if live else ["unreadable"]
+    fx = json.loads(base_t)
+    hdr = dict(fx, scripts={"tests/x.py": dict(fx["scripts"]["tests/x.py"], header=[len(fx["files"])])})
+    neg = dict(fx, scripts={"tests/x.py": dict(fx["scripts"]["tests/x.py"], header=[-1])})
+    plants = [index_refusals(dict(fx, files=fx["files"][:-1])), index_refusals(hdr), index_refusals(neg)]
+    check("the committed table indexes only inside its own `files` (a hand prune shifts and overruns them); "
+          "null control: a span past the end, a header past the end and a negative header are each refused",
+          bad == [] and plants == [["tests/x.py t: 1"], ["tests/x.py header: 2"], ["tests/x.py header: -1"]]
+          and index_refusals(fx) == [], (bad[:5], plants))
     failed = results.count(False)
     print(f"CASE-SELECT SELF-TEST: {'PASSED' if not failed else f'{failed} FAILED'} ({len(results)} checks)")
     return 1 if failed else 0

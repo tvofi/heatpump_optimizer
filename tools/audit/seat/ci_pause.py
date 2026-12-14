@@ -42,6 +42,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import ci_priority  # noqa: E402
+import ci_rerun  # noqa: E402
 import roster_lib as rl  # noqa: E402
 
 PAUSED = "paused.json"
@@ -66,8 +67,10 @@ class CiPause:
     """`train` supplies run(cmd) -> (rc, out), log, wall(), repo, state (Path) and
     protected_prs() -> set[int]; nothing else of the train is read."""
 
-    def __init__(self, train, setting: "dict | None" = None, roster=None) -> None:
+    def __init__(self, train, setting: "dict | None" = None, roster=None, inherited=None) -> None:
         self.t = train
+        # sha -> (rc, line): R11-CIRED-INHERITED, through train.run like every other read here
+        self.inherited = inherited or (lambda sha: ci_rerun.inherited_read(sha, run=train.run))
         self.setting = setting
         self.roster = roster  # (roster dict, critical-path set) or None: read on first need
         self.last = 0.0
@@ -238,6 +241,15 @@ class CiPause:
             if live != head:
                 self.t.log(f"RESUME #{n}: head moved {head[:8]} -> {str(live)[:8]}, record dropped, no re-run")
                 continue
+            irc, iline = self.inherited(head)
+            if irc == 1 and "tip=green" in iline:
+                self.t.log(f"RESUME #{n}: inherited ({iline}) -- no re-run; merge origin/main into the head "
+                           "(tools/audit/seat/remerge_main.sh)")
+                continue
+            if irc != 0:
+                keep.append(r)
+                self.t.log(f"RESUME #{n}: held, {iline}")
+                continue
             left = []
             for rid in r["run_ids"]:
                 code, _ = self.t.run(["gh", "api", "-X", "POST", f"repos/{self.t.repo}/actions/runs/{rid}/rerun-failed-jobs"])
@@ -316,7 +328,7 @@ def _self_test() -> int:
         def mk():
             f = Fake(td)
             Path(td, PAUSED).unlink(missing_ok=True)
-            return f, CiPause(f, setting, (roster, crit))
+            return f, CiPause(f, setting, (roster, crit), inherited=lambda h: (0, "CLEAR"))
         f, p = mk()
         p.poll(queued(6), HEAD)
         check("a head job queued 6 min pauses the lowest-priority PR (#13) and records it",
@@ -381,10 +393,22 @@ def _self_test() -> int:
         p.resume_all("exit")
         check("a moved head is dropped with no re-run", f.posts == [] and p.read() == []
               and any("head moved" in x for x in f.logs))
+        for label, got, kept in (("R11: an inherited red with main's tip green re-runs nothing, drops the record, logs the remerge",
+                                  (1, "INHERITED tests / fast base=b red-at=c tip=green"), False),
+                                 ("R11: an inherited red with main's tip red re-runs nothing and keeps the record",
+                                  (1, "INHERITED tests / fast base=b red-at=c tip=red"), True),
+                                 ("R11: an unread inherited-red answer re-runs nothing and keeps the record", (2, "UNREAD x"), True)):
+            f, p = mk()
+            p.inherited = lambda h, g=got: g
+            p.poll(queued(6), HEAD)
+            f.posts.clear()
+            p.resume_all("exit")
+            check(label, f.posts == [] and bool(p.read()) == kept
+                  and any(x.startswith("RESUME #13") and ("remerge_main.sh" in x or "held" in x) for x in f.logs))
         f, p = mk()
         p.poll(queued(6), HEAD)
         f2 = Fake(td)
-        CiPause(f2, setting, (roster, crit)).resume_all("start")
+        CiPause(f2, setting, (roster, crit), inherited=lambda h: (0, "CLEAR")).resume_all("start")
         check("a leftover record is resumed at the next train's start",
               f2.posts == ["actions/runs/5/rerun-failed-jobs"] and not Path(td, PAUSED).exists())
         check("an unreadable started_at is no age", queued_minutes([{"status": "queued", "started_at": None}], NOW) is None)
@@ -408,6 +432,13 @@ def _self_test() -> int:
                (setattr(f, "run", lambda c: (0, "  ")), p._api("x"))[1]) == (None, None, {}))
         Path(td, PAUSED).unlink(missing_ok=True)
         p.write([])
+        seen: list = []
+        fr = Fake(td)
+        fr.run = lambda c: (seen.append(c), (1, "INHERITED tests / fast base=b red-at=c tip=red\n"))[1]
+        check("the default inherited read goes through train.run (its fakes answer offline): argv and answer",
+              CiPause(fr, setting, (roster, crit)).inherited(HEAD)
+              == (1, "INHERITED tests / fast base=b red-at=c tip=red")
+              and len(seen) == 1 and seen[0][-1] == HEAD and seen[0][-3].endswith("inherited_red.py"))
         sub = CiPause(Fake(Path(td) / "new" / "dir"), setting, (roster, crit))
         sub.write([{"pr": 1, "run_ids": [2]}])
         check("write: an empty list with no file is no error; a record lands in a state dir not yet made",

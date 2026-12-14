@@ -18,3 +18,12 @@
   the editor's environment, which `roster_edit.py` requires for its structural ops.
   `show [GROUP] [--ref R] [--stage S]` and `diff REF_A REF_B` read the roster at a
   ref with `git show` and write nothing (`diff` exits 1 when the refs differ).
+  The drain (one writer of the round roster, state in `$HPO_STATE_DIR`):
+  `enqueue LINE --by SEAT --edit-checkout DIR` appends one keyed line only after
+  the editor's own refusal at the roster tip passes (rc 2 and the reason
+  otherwise, nothing appended); `pass` is the beat's `roster-drain` row, every
+  pending key in one batch, gating ops first, one JSONL record per resolved key;
+  `status KEY` prints a key's record and a refusal's reason; `rebaseline`
+  records a deliberate prune; `pending-stage GROUP` lists a group's queued stage
+  ops (`cloud_dispatch.py`'s PENDING-STAGE); `stats` prints the refused share
+  and the gating wait from the records.

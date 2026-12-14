@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:reading_of CMP_BOUND 3fc6034a",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return None if kw is None else kw > EXTERNAL_HEAT_POWER_ON_KW",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return None if kw is None else kw >= EXTERNAL_HEAT_POWER_ON_KW`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

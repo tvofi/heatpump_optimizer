@@ -49,15 +49,16 @@ from __future__ import annotations
 
 import logging
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from typing import Any, Callable
 from weakref import WeakKeyDictionary
 
 from homeassistant.util import dt as dt_util
 
-from . import duty_legs, pump_mode, running_signal
-from .const import DOMAIN
+from . import dhw_approach, duty_legs, pump_mode, pump_signals, running_signal
+from .const import CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN
+from .inputs import source_polls
 from .drift import stored_instant, utc_elapsed_seconds
 from .store import QuarantiningStore, save_held
 from .thermal_model import planned_draw_runs
@@ -139,6 +140,23 @@ class SwitchContext:
     source_leg_s: float | None = None
     target_demand: bool = False
     plan_stays: bool = False
+
+    #: The hot-water approach's readings (:func:`approach_inputs`): supply and
+    #: tank in °C, each with its age and whether its source was seen polling,
+    #: and whether a combi store is active.
+    supply_c: float | None = None
+    supply_age_min: float | None = None
+    supply_polls: bool = False
+    tank_c: float | None = None
+    tank_age_min: float | None = None
+    tank_polls: bool = False
+    combi: bool = False
+
+    def approach_void(self) -> bool:
+        """Whether a hot-water approach episode is dropped: :meth:`void_cause`
+        but the power-feedback loop, which moves the space target and not a
+        hot-water leg's supply, or a combi store."""
+        return self.combi or self.void_cause() not in (None, "feedback_loop")
 
     def void_cause(self) -> str | None:
         """The first reading that could stop the compressor by itself."""
@@ -306,15 +324,19 @@ class DutySwitchLearner:
 
     directions: dict[str, Direction] = field(default_factory=lambda: {d: Direction() for d in DIRECTIONS})
     episode: Episode | None = None
+    approach: dhw_approach.Approach = field(default_factory=dhw_approach.Approach)
 
-    def mode_write(self, when: datetime, old: Any, new: Any, running: bool, ctx: SwitchContext) -> bool:
+    def mode_write(self, when: datetime, old: Any, new: Any, running: bool, ctx: SwitchContext,
+                   opens: bool = True) -> bool:
         """A mode write landed: it ends an open episode, and may open one.
 
-        A re-send (``old`` unknown or equal to ``new``) opens nothing.
+        A re-send (``old`` unknown or equal to ``new``) opens nothing, nor
+        does a write keeping a duty already observed under way (``opens``
+        False): it switches nothing on the pump.
         """
         changed = self._interrupt()
         direction = _DIRECTION.get((old, new))
-        if (direction is not None and running and _heated(direction, ctx) and ctx.target_demand
+        if (opens and direction is not None and running and _heated(direction, ctx) and ctx.target_demand
                 and ctx.plan_stays and ctx.void_cause() is None):
             self.episode = Episode(when, direction)
         return changed
@@ -401,6 +423,9 @@ class DutySwitchLearner:
                 "span_days": d.span_days,
             }
             out.update({f"duty_switch_{name}_{key}": value for key, value in row.items() if value is not None})
+        if not self.approach.empty:
+            out.update(dhw_approach_minutes=round(self.approach.minutes, 2),
+                       dhw_approach_kept=len(self.approach.samples), dhw_approach_short=self.approach.short)
         return out
 
     def planner_pairs(self) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -434,7 +459,11 @@ class DutySwitchLearner:
                 "duty_switch_unlatched": self.unlatched()}
 
     def stored_record(self) -> dict[str, Any]:
-        return {"directions": {name: d.stored_row() for name, d in self.directions.items()}}
+        """The directions, and the approach once it holds anything (an older record reads as before)."""
+        record: dict[str, Any] = {"directions": {name: d.stored_row() for name, d in self.directions.items()}}
+        if not self.approach.empty:
+            record["dhw_approach"] = self.approach.stored()
+        return record
 
     @classmethod
     def from_record(cls, data: Any) -> "DutySwitchLearner":
@@ -448,7 +477,8 @@ class DutySwitchLearner:
             rows = data["directions"]
             if not isinstance(rows, dict) or set(rows) != set(DIRECTIONS):
                 raise ValueError("directions")
-            return cls({name: Direction.from_row(rows[name]) for name in DIRECTIONS})
+            approach = dhw_approach.Approach.from_stored(data.get("dhw_approach"))
+            return cls({name: Direction.from_row(rows[name]) for name in DIRECTIONS}, approach=approach)
         except (TypeError, KeyError, ValueError, OverflowError):
             return cls()
 
@@ -470,13 +500,34 @@ class _Record:
     order: tuple[datetime, duty_legs.Legs] | None = None
     #: Whether the compressor ran as the last scheduled solve started (:func:`running_now`).
     solved_running: bool = False
+    #: Whether a hot-water charge ran as it started (:func:`solve_fields`); none solved yet keeps the default.
+    solved_charge: bool = True
     #: The landed mode the pump is in, since when, and the mode before it: the
     #: one record of mode legs (R11-OWNER-MODE-LEGS), heard from every landed
     #: mode write and kept in memory only, so a restart holds nothing.
     leg: tuple[Any, datetime, Any] | None = None
+    #: Whether :attr:`leg` keeps a duty the actual-duty role observed under
+    #: way (:func:`_kept_leg`): it then holds only while that role reads it.
+    leg_observed: bool = False
+    #: The observed duty and its start a pass's :func:`_kept_leg` kept, and
+    #: that pass's time: what :func:`note_mode_write` records a write of it by.
+    observed_keep: tuple[str, datetime, datetime] | None = None
     #: The leg code the last solve started in (:func:`planner_fields`): its
     #: plan's step 0 has that on its left, for the arbiter as for the planner.
     solve_before: int = duty_legs.IDLE
+    #: Whether the compressor read settled stopped as that solve started: its step 0 is entered from a stop.
+    solve_stopped: bool = False
+    #: The open hot-water approach episode (memory only: a restart drops it),
+    #: the approach latched at the last solve (0 on a combi store), the
+    #: hot-water minimum it served, and whether the last pass read combi.
+    approach_ep: dhw_approach.Episode | None = None
+    approach_min: float = 0.0
+    served_dhw_min: float = 0.0
+    combi: bool = False
+
+    def drop_episodes(self) -> None:
+        """Drop the open switch and approach episodes uncounted."""
+        self.learner.episode = self.approach_ep = None
 
     def feed(self, edge: tuple[datetime, bool | None] | None) -> None:
         """Hand a confirmed edge, if any, to the learner."""
@@ -507,17 +558,27 @@ def detach(coord: Any) -> None:
     rec = _RECORDS.get(coord)
     if rec is not None:
         running_signal.unsubscribe(rec.signal, rec.feed)
-        rec.learner.episode = None
+        rec.drop_episodes()
 
 
 def note_mode_write(rec: _Record, when: datetime, old: Any, new: Any, ctx: SwitchContext) -> None:
-    """The arbiter's mode write landed: a new leg if the mode moved. A report before the load is learned from by nothing."""
+    """The arbiter's mode write landed: a new leg if the mode moved. A report before the load is learned from by nothing.
+
+    A write of the duty this pass's :func:`_kept_leg` kept from the
+    actual-duty role starts its leg at the observed start, with no mode
+    before it, and opens no learner episode, nor a hot-water approach one.
+    """
+    keep, rec.observed_keep = rec.observed_keep, None
+    seen = keep[1] if keep is not None and keep[2] == when and pump_mode.SINGLE_DUTY.get(new) == keep[0] else None
+    entering = new == pump_mode.MODE_DHW and (rec.leg is None or rec.leg[0] != new) and seen is None
     if rec.leg is None or rec.leg[0] != new:
-        rec.leg = (new, when, old if rec.leg is None else rec.leg[0])
+        rec.leg = (new, when, old if rec.leg is None else rec.leg[0]) if seen is None else (new, seen, None)
+        rec.leg_observed = seen is not None
     if not rec.loaded:
         return
+    _approach_write(rec, when, new, entering, ctx)
     running = running_signal.running_now(rec.signal) is True
-    rec.dirty = rec.learner.mode_write(when, old, new, running, ctx) or rec.dirty
+    rec.dirty = rec.learner.mode_write(when, old, new, running, ctx, opens=seen is None) or rec.dirty
 
 
 async def note_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> None:
@@ -526,8 +587,62 @@ async def note_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> None:
         return
     running_signal.confirm(rec.signal, when)
     rec.dirty = rec.learner.note_pass(when, ctx, rec.signal.tracker.pending is not None) or rec.dirty
+    rec.combi = ctx.combi
+    _approach_pass(rec, when, ctx)
     if rec.dirty:
         await _persist(rec)
+
+
+def _approach_write(rec: _Record, when: datetime, new: Any, entering: bool, ctx: SwitchContext) -> None:
+    """A mode write leaving hot water books the open episode censored at its duration; entering it may open one.
+
+    An episode opens with a hot-water minimum served (0 with the configured
+    one off), no combi store, nothing in :meth:`SwitchContext.approach_void`,
+    and the supply read below the tank.
+    """
+    ep = rec.approach_ep
+    if ep is not None and new != pump_mode.MODE_DHW:
+        rec.approach_ep, minutes = None, utc_elapsed_seconds(when, ep.at) / 60.0
+        if minutes >= 0.0:
+            rec.learner.approach.book_leg(minutes, False, ep.from_stop, ep.served)
+            rec.dirty = True
+    if (entering and rec.served_dhw_min > 0.0 and not ctx.approach_void() and ctx.supply_c is not None
+            and ctx.tank_c is not None and ctx.supply_c < ctx.tank_c):
+        rec.approach_ep = dhw_approach.Episode(
+            when, running_signal.running_now(rec.signal) is False, rec.served_dhw_min)
+
+
+def _approach_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> None:
+    """Each pass: drop the open episode on a void, book it passed at the first comparison stamped after entry."""
+    ep = rec.approach_ep
+    if ep is None:
+        return
+    if ctx.approach_void():
+        rec.approach_ep = None
+        return
+    minutes = dhw_approach.passed_minutes(ep, when, (ctx.supply_c, ctx.supply_age_min, ctx.supply_polls),
+                                          (ctx.tank_c, ctx.tank_age_min, ctx.tank_polls))
+    if minutes is not None:
+        rec.approach_ep = None
+        rec.learner.approach.book_leg(minutes, True, ep.from_stop, ep.served)
+        rec.dirty = True
+
+
+def approach_inputs(reader: Any, params: Any) -> dict[str, Any]:
+    """The :class:`SwitchContext` fields of the approach, read through ``reader`` (°C, #961).
+
+    The tank is the configured hot-water probe, the potable tank wherever an
+    episode can open (a combi store opens none).
+    """
+    supply, tank = reader.read(CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY), reader.read(CONF_DHW_TEMP_ENTITY)
+    return {"supply_c": supply.ok_value, "supply_age_min": supply.age_minutes, "supply_polls": _polls(reader, supply),
+            "tank_c": tank.ok_value, "tank_age_min": tank.age_minutes, "tank_polls": _polls(reader, tank),
+            "combi": bool(getattr(params, "combi_tank_active", False))}
+
+
+def _polls(reader: Any, reading: Any) -> bool:
+    entity_id = reading.entity_id
+    return entity_id is not None and source_polls(reader.hass, entity_id, reader.hass.states.get(entity_id))
 
 
 async def _load(rec: _Record) -> bool:
@@ -564,7 +679,7 @@ def leg_rule(rec: _Record, cfg: Any) -> duty_legs.LegRule:
     learner existed), with the entry's minimum legs and the last solve's left
     neighbour, so arbiter and planner read one rule."""
     split = rec.learner.split() if rec.loaded else duty_legs.DEFAULT_RULE
-    return duty_legs.entry_rule(split, cfg, rec.solve_before)
+    return duty_legs.entry_rule(split, cfg, rec.solve_before, rec.solve_stopped, rec.approach_min)
 
 
 def _plan_legs(result: Any, rule: duty_legs.LegRule, step_min: float) -> tuple[duty_legs.Legs, ...]:
@@ -575,14 +690,14 @@ def _plan_legs(result: Any, rule: duty_legs.LegRule, step_min: float) -> tuple[d
 
 
 def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetime, cfg: Any,
-               step_min: float) -> str | None:
+               step_min: float, observed: tuple[str, datetime | None] | None = None) -> str | None:
     """The duty plan step ``i`` of ``result`` serves at ``now``, ``duty`` being the step's.
 
     A both step serves its first leg for that leg's minutes, then its last,
     the legs being ``duty_legs.plan_legs`` under :func:`leg_rule`, decided
     once per step of ``step_min`` minutes (a record not loaded latches
     nothing). Then the minimum legs (:func:`_kept_leg`) may keep the leg the
-    pump is in.
+    pump is in, ``observed`` being the actual-duty role's duty and its start.
     """
     start, rule = result.timestamps[i], leg_rule(rec, cfg)
     legs = _plan_legs(result, rule, step_min)
@@ -592,11 +707,12 @@ def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetim
         legs = (*legs[:i], rec.order[1], *legs[i + 1:])
     if duty == "both":
         duty = legs[i][0][0] if now - start < timedelta(minutes=legs[i][0][1]) else legs[i][-1][0]
-    return _kept_leg(rec, duty, now, rule, legs[i:], start)
+    return _kept_leg(rec, duty, now, rule, legs[i:], start, observed)
 
 
 def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.LegRule,
-              legs: tuple[duty_legs.Legs, ...], start: datetime) -> str | None:
+              legs: tuple[duty_legs.Legs, ...], start: datetime,
+              observed: tuple[str, datetime | None] | None = None) -> str | None:
     """``wanted``, or the single duty the pump is in while the minimum legs keep it.
 
     A hot-water leg is kept while younger than ``rule.dhw_min``, and a heating
@@ -605,20 +721,41 @@ def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.L
     ``start``) keeps for less than that duty's minimum. A minimum of 0 keeps
     nothing. Only a single duty is kept or entered: idle, both and the
     baseline pass through, and a leg whose age is unknowable (a stamp ahead
-    of now) holds nothing.
+    of now) holds nothing. The leg is :func:`_current_leg`'s; one it takes
+    from ``observed`` is marked on ``rec`` when kept (:func:`note_mode_write`).
     """
-    if rec.leg is None:
+    leg = _current_leg(rec, now, observed)
+    if leg is None or wanted not in ("space", "dhw") or leg[0] == wanted:
         return wanted
-    mode, since, previous = rec.leg
-    current = pump_mode.SINGLE_DUTY.get(mode)
-    if wanted not in ("space", "dhw") or current is None or current == wanted:
-        return wanted
+    current, since, previous, seen = leg
     age_min = utc_elapsed_seconds(now, since) / 60.0
     keep = rule.dhw_min if current == "dhw" else rule.heat_min if previous == pump_mode.MODE_DHW else 0.0
     need = rule.dhw_min if wanted == "dhw" else rule.heat_min
     if 0.0 <= age_min < keep or _kept_minutes(legs, start, now, wanted) < need:
+        rec.observed_keep = (current, since, now) if seen else None
         return current
     return wanted
+
+
+def _current_leg(rec: _Record, now: datetime, observed: tuple[str, datetime | None] | None
+                 ) -> tuple[str, datetime, Any, bool] | None:
+    """The leg the minimum legs judge: duty, start, mode before it, whether taken from ``observed``.
+
+    The written single-duty leg first; one kept from the actual-duty role
+    ends once the role reads another duty or idle (a defrost, or no reading,
+    leaves it to its age). With no single duty written, the observed
+    ``space`` or ``dhw`` from its start, with no mode before it; a start
+    ahead of now is no observation.
+    """
+    duty, since = observed if observed is not None else (None, None)
+    leg = rec.leg
+    current = None if leg is None else pump_mode.SINGLE_DUTY.get(leg[0])
+    if leg is not None and current is not None:
+        released = rec.leg_observed and duty not in (current, "defrost", None)
+        return None if released else (current, leg[1], leg[2], False)
+    if duty not in ("space", "dhw") or since is None or utc_elapsed_seconds(now, since) < 0.0:
+        return None
+    return duty, since, None, True
 
 
 def _kept_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str) -> float:
@@ -650,6 +787,38 @@ def running_now(rec: _Record, action: Any) -> bool:
     return running
 
 
+def solve_fields(rec: _Record, state: Any, signals: Any, action: Any,
+                 observed: tuple[str, datetime | None] | None = None) -> dict[str, Any]:
+    """A scheduled solve's ``SolveInputs`` fields ``state``, with its charge flag, and
+    ``compressor_running`` (:func:`running_now`); the record keeps both.
+
+    The flag is ``pump_signals.with_dhw_under_way``'s on the newest reading,
+    where a change pending is the class it changes to. So a stop not yet held
+    the debounce ends the charge, though the start count keeps the planned
+    draw. With no class read (none configured, unavailable, the element's
+    draw, or before the first edge) the flag reads :func:`running_now`'s
+    planned draw. A hot-water leg then keeps its first step's charge, which
+    no reading can tell from one refused. ``observed`` is the actual-duty
+    role's duty and start (``pump_signals.observed_duty``); its duty decides
+    where the role reads one.
+    """
+    running = running_now(rec, action)
+    pending = rec.signal.tracker.pending
+    newest = running if pending is None or pending[0] is None else pending[0]
+    state = pump_signals.with_dhw_under_way(state, signals, newest, action, observed[0] if observed else None)
+    rec.solved_charge = state.dhw_charge_under_way
+    return {"state": state, "compressor_running": running}
+
+
+def solved_fields(rec: _Record, state: Any) -> dict[str, Any]:
+    """A what-if's ``state`` (a copy) and ``compressor_running``: the last scheduled solve's (:func:`solve_fields`).
+
+    Its start count and kept first-step charge stand beside that plan's on the
+    card, so both are read as that solve read them, never afresh.
+    """
+    return {"state": replace(state, dhw_charge_under_way=rec.solved_charge), "compressor_running": rec.solved_running}
+
+
 def planner_fields(coord: Any, cfg: Any) -> dict[str, Any]:
     """The ``OptimizationConfig`` fields a solve prices duty switches and serves legs by (:func:`_fields`)."""
     return _fields(_RECORDS.get(coord), cfg)
@@ -659,11 +828,17 @@ def _fields(rec: _Record | None, cfg: Any) -> dict[str, Any]:
     """The pump's pairs, unlatched mask and minimum legs; a pump never arbitrated reads zero pairs and starts idle.
 
     The leg the pump is in is kept as the solve's left neighbour
-    (``solve_before``), which the arbiter's :func:`leg_rule` reads back.
+    (``solve_before``), and whether the compressor reads settled stopped
+    (``solve_stopped``; an unknown or pending class is not), which the
+    arbiter's :func:`leg_rule` reads back.
     """
     fields: dict[str, Any] = (rec.learner if rec is not None else DutySwitchLearner()).config_fields()
     before = duty_legs.IDLE if rec is None or rec.leg is None else _LEG_CODE.get(rec.leg[0], duty_legs.IDLE)
+    stopped = rec is not None and running_signal.running_now(rec.signal) is False
+    approach = 0.0 if rec is None or rec.combi else rec.learner.approach.minutes
     if rec is not None:
-        rec.solve_before = before
+        rec.solve_before, rec.solve_stopped, rec.approach_min = before, stopped, approach
+        rec.served_dhw_min = duty_legs.entry_rule(duty_legs.DEFAULT_RULE, cfg, before, stopped, approach).dhw_min
     return {**fields, "mode_leg_heat_min_minutes": cfg.mode_leg_heat_min_minutes,
-            "mode_leg_dhw_min_minutes": cfg.mode_leg_dhw_min_minutes, "duty_leg_before": before}
+            "mode_leg_dhw_min_minutes": cfg.mode_leg_dhw_min_minutes, "duty_leg_before": before,
+            "duty_leg_stopped": stopped, "dhw_approach_minutes": approach}

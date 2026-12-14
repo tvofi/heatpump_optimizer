@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._terminal_cost_batch.cost_batch CMP_BOUND a1e0230e",
+  "old": "                    (d := cap - traj[name][:, -1]) > 0.0, d, 0.0",
+  "reason": "`np.where(d >= 0.0, d, 0.0)` differs from `d > 0.0` only at d == 0.0, where both arms yield 0.0 (d is `cap - end`, +0.0 at equality), and at NaN, where both comparisons are False and 0.0 wins on both. The stacked terms are bit-identical. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}

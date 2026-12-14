@@ -1,6 +1,5 @@
-<!-- The headings below are what `pr-contract` requires: each is content or an
-explicit `n/a: <reason>`. Run
-`tools/pr/prepr.sh <this body>` before opening. -->
+<!-- `pr-contract` requires every heading below; each but the licence is content
+or an explicit `n/a: <reason>`. Run `tools/pr/prepr.sh <this body>` first. -->
 
 Why this change, and what it measures.
 
@@ -20,8 +19,8 @@ What the unmodified tree does.
 
 `none`, or one line per figure with the command that printed it; name the
 instrument, not what it prints. `pr-contract` refuses a command that does not
-resolve, never re-runs one. Gate rise: explain under `## Architecture score`.
-Registered figures: `pr-contract` renders them; the body stores no figure block.
+resolve, never re-runs one, and renders the registered figures: the body stores
+no figure block. Gate rise: explain under `## Architecture score`.
 
 ## Red checks
 
@@ -36,3 +35,8 @@ the cheaper detector and its standing cost, or the finding that none exists.
 ## Friction
 
 `none`, or one line per event: `<rule_id>: <unclear|contradiction|unenforced|stale|cost>: <evidence> Carry: <dest>`.
+
+## Contribution licence
+
+- [ ] I certify the three points of the contributing guide's licence section.
+Third-party: `none`, or each included work and its licence.

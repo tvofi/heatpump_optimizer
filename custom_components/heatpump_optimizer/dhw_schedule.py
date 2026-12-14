@@ -59,8 +59,11 @@ from collections.abc import Collection, Mapping
 from datetime import date, datetime, time, timedelta, timezone, tzinfo
 from typing import Any, Final
 
+import numpy as np
+
 from . import const
 from .drift import utc_elapsed_seconds, utc_instant
+from .plan_step import PLAN_STEP_HOURS
 
 # (start_hour, end_hour) as floats in [0, 24); end may be <= start when the
 # window wraps past midnight.
@@ -82,7 +85,18 @@ _DAY_SELECTOR_RE = re.compile(
 
 
 class DHWWindowError(ValueError):
-    """Raised when a DHW window specification cannot be parsed."""
+    """Raised when a DHW window specification cannot be parsed.
+
+    ``reason`` names the rule the text broke and ``token`` the part of the
+    user's text that broke it, so a refusal can be worded in the user's
+    language (``services.py``: the ``windows_<reason>`` translation key);
+    the message is the English log line.
+    """
+
+    def __init__(self, message: str, *, reason: str, token: str) -> None:
+        super().__init__(message)
+        self.reason = reason
+        self.token = token
 
 
 def cyclic_span(start: int, end: int, size: int, first: int = 0) -> list[int]:
@@ -133,7 +147,7 @@ def _parse_day_selector(token: str) -> list[int]:
     return sorted(set(days))
 
 
-def _format_day_selector(days: list[int]) -> str:
+def format_day_selector(days: list[int]) -> str:
     """Render a weekday set back as a selector token, or "" for all seven."""
     if len(days) == 7:
         return "daily"
@@ -160,15 +174,21 @@ def _parse_time(token: str) -> float:
     token = token.strip()
     match = _TIME_RE.match(token)
     if not match:
-        raise DHWWindowError(f"Invalid time '{token}' (expected HH:MM)")
+        raise DHWWindowError(
+            f"Invalid time '{token}' (expected HH:MM)", reason="invalid_time", token=token
+        )
     hour = int(match.group(1))
     minute = int(match.group(2) or 0)
     if minute >= 60:
-        raise DHWWindowError(f"Invalid minute in '{token}'")
+        raise DHWWindowError(
+            f"Invalid minute in '{token}'", reason="invalid_minute", token=token
+        )
     if hour == 24 and minute == 0:
         return 24.0
     if hour > 23:
-        raise DHWWindowError(f"Invalid hour in '{token}'")
+        raise DHWWindowError(
+            f"Invalid hour in '{token}'", reason="invalid_hour", token=token
+        )
     return hour + minute / 60.0
 
 
@@ -215,7 +235,7 @@ def _segments(raw: str) -> list[str]:
     THE one segmenter, for both parsers (#329/#321). It used to live only in
     ``parse_weekly_windows`` while ``_raw_windows`` split on every comma, so
     the two grammars disagreed on exactly the comma-list selectors
-    ``_format_day_selector`` prefers -- 90 of the 127 non-empty day-sets. The
+    ``format_day_selector`` prefers -- 90 of the 127 non-empty day-sets. The
     renderer emitted what its own first loader rejected, and a canonicalised
     weekly schedule came back as a WARNING and no schedule at all.
     """
@@ -240,7 +260,9 @@ def _segments(raw: str) -> list[str]:
         # edit rather than intent. Refuse it with the text the user typed.
         raise DHWWindowError(
             f"Day selector '{pending_selector}' has no time window "
-            f"(expected e.g. 'weekdays 06:00-08:30')"
+            f"(expected e.g. 'weekdays 06:00-08:30')",
+            reason="selector_without_range",
+            token=pending_selector,
         )
     return segments
 
@@ -284,7 +306,9 @@ def _parse_one_range(chunk: str) -> list[Window]:
         chunk = chunk[m.end():]
     if "-" not in chunk:
         raise DHWWindowError(
-            f"Invalid window '{chunk}' (expected HH:MM-HH:MM)"
+            f"Invalid window '{chunk}' (expected HH:MM-HH:MM)",
+            reason="invalid_range",
+            token=chunk,
         )
     start_token, _, end_token = chunk.partition("-")
     start = _parse_time(start_token)
@@ -295,7 +319,9 @@ def _parse_one_range(chunk: str) -> list[Window]:
         if start == 0.0:
             return [FULL_DAY]
         raise DHWWindowError(
-            f"Invalid window '{chunk}' (start and end are identical)"
+            f"Invalid window '{chunk}' (start and end are identical)",
+            reason="empty_range",
+            token=chunk,
         )
     return [(start, end)]
 
@@ -367,7 +393,7 @@ def format_weekly_windows(weekly: list[list[Window]]) -> str:
     ):
         if not wins:
             continue
-        selector = _format_day_selector(days)
+        selector = format_day_selector(days)
         if selector == "daily":
             segments.append(format_windows(list(wins)))
             continue
@@ -425,8 +451,9 @@ def windows_in_force(
     when: datetime,
     holiday_dates: Collection[date] = (),
     days: int = 0,
+    binding: bool = False,
 ) -> list[Window]:
-    """The hot-water demand windows in force at ``when`` (D17-s3-51).
+    """The hot-water demand windows in force at ``when`` (D17-s3-51); with ``binding``, as the plan binds them (#4242).
 
     ``windows_for_day``'s chain over ``params``' day-aware fields -- the
     resolution the planner applies to every step (``dhw_planner._dhw_windows_at``)
@@ -446,7 +473,7 @@ def windows_in_force(
             pass
     # The day-aware fields read as the planner reads them (None: no tier).
     day = when.date() + timedelta(days=days)
-    return windows_for_day(
+    windows = windows_for_day(
         getattr(params, "dhw_weekly_windows", None),
         day.weekday(),
         fallback,
@@ -454,6 +481,7 @@ def windows_in_force(
         holiday=day in holiday_dates,
         day_overrides=getattr(params, "dhw_day_windows", None),
     )
+    return binding_windows(windows) if binding else windows
 
 
 def _split_wrapping(windows: list[Window]) -> list[Window]:
@@ -516,6 +544,28 @@ def hour_in_windows(hour: float, windows: list[Window]) -> bool:
         if end >= 24.0 and h >= start:
             return True
     return False
+
+
+def binding_windows(windows: list[Window], step_hours: float = PLAN_STEP_HOURS) -> list[Window]:
+    """``windows`` as the plan binds them: each opening floored onto the step grid (#4242).
+
+    The plan tests each step at its start, so a window opening inside a step
+    (13:40 on the quarter-hour grid) first bound at the next step (13:45), and
+    the tank was ready up to a step after the time typed. Opened at the start
+    of the step it falls in (13:30), the window binds the step it opens in. An
+    end needs no move: the step it closes in starts inside the window and
+    binds already. A window starting on the grid is returned as it was, so a
+    schedule whose windows all start on it plans unchanged. The grid is
+    midnight's, which the plan's steps start on (``plan_step.plan_step_start``);
+    the windows are ``parse_windows``' normalized, non-wrapping ones.
+    """
+    step = round(step_hours * 60.0)
+    out: list[Window] = []
+    for start, end in windows:
+        minutes = round(start * 60.0)
+        opens = minutes - minutes % step
+        out.append((start, end) if opens == minutes else (opens / 60.0, end))
+    return out
 
 
 def overlap_fraction(
@@ -631,10 +681,12 @@ def is_valid_spec(spec: str) -> bool:
 
 
 #: The shortest window the config flow accepts, in minutes: one planning
-#: step. The optimizer plans on a 15-minute grid and tests window membership
-#: at each step's start (``hour_in_windows``). A window shorter than a
-#: step can sit between two starts and bind nothing at all: "06:05-06:06"
-#: was accepted and then changed no plan (audit D4-08, #171). Kept equal to
+#: step. The plan binds whole steps (``binding_windows``), so a shorter
+#: window binds the whole step it opens in, longer than typed, and the form
+#: refuses it rather than plan a time nobody wrote. Before #4242 one could
+#: sit between two step starts and bind nothing: "06:05-06:06" was accepted
+#: and changed no plan (audit D4-08, #171). A stored one still parses and
+#: binds its step, as ``parse_windows`` stays permissive. Kept equal to
 #: ``OptimizationConfig.time_step_minutes``; tests/entities.py pins the two
 #: together, since this module cannot import the optimizer.
 MIN_WINDOW_MINUTES = 15
@@ -772,3 +824,23 @@ def parse_day_overrides(
             )
             days.append(None)
     return days if any(day is not None for day in days) else None
+
+
+def weekdays_before_steps(
+    weekly_windows: Any, day_windows: Any, step_datetimes: list[datetime], dt: float
+) -> np.ndarray | None:
+    """The weekday array weekly DHW windows (#3) and per-day overrides (#1260) need.
+
+    ``None`` when neither is configured -- the flat, no-override install
+    every entry was before either feature -- so nothing downstream pays for
+    it. The array carries n+1 entries: entry i is the weekday of the step
+    BEFORE step i (the pre-horizon step for i=0), entry i+1 the weekday of
+    step i itself. Those are the two lookups the window-start edge test needs,
+    without re-deriving datetimes inside the builder.
+    """
+    if weekly_windows is None and day_windows is None:
+        return None
+    return np.array(
+        [(step_datetimes[0] - timedelta(hours=dt)).weekday()]
+        + [d.weekday() for d in step_datetimes]
+    )

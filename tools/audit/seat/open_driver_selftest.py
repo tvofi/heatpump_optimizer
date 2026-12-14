@@ -181,23 +181,24 @@ def run():
     go(osd, ow, oboard)
     check("run_pass: an outside group opens in the critical path's class, cap 2",
           [t for t, _, _ in ow.launched] == ["r10-a-out", "r10-cp"])
-    # A kind "bug" group is a hotfix by roster_lib.is_hotfix with no HOTFIX in its
+    # A `hotfix: true` group is a hotfix by roster_lib.is_hotfix with no HOTFIX in its
     # name (#3304 round 2): it opens ahead of the outside group, as the plan and
-    # dispatch_rank order it; with no kind it is the rest and the outside opens first.
+    # dispatch_rank order it; `kind` "bug" alone is the rest and the outside opens first.
     bros = roster("R10-OUT", "R10-BUGFIX")
-    bros["groups"][0]["source"], bros["groups"][1]["kind"] = "outside", "bug"
+    bros["groups"][0]["source"], bros["groups"][1]["hotfix"] = "outside", True
     bheads = [("r10-out", sha("1")), ("r10-bugfix", sha("2"))]
     bboard = "\n".join(line(t, s) for t, s in bheads)
     bsd, bw = world(bboard, ros=bros, heads=bheads)
     (bsd / "open-cap.txt").write_text("1\n")
     go(bsd, bw, bboard)
-    check("run_pass: a kind-bug group with no HOTFIX name opens ahead of an outside group, cap 1",
+    check("run_pass: a hotfix-flagged group with no HOTFIX name opens ahead of an outside group, cap 1",
           [t for t, _, _ in bw.launched] == ["r10-bugfix"])
-    bros["groups"][1].pop("kind")
+    bros["groups"][1].pop("hotfix")
+    bros["groups"][1]["kind"] = "bug"
     bsd, bw = world(bboard, ros=bros, heads=bheads)
     (bsd / "open-cap.txt").write_text("1\n")
     go(bsd, bw, bboard)
-    check("run_pass null: the same group with no kind waits behind the outside group",
+    check("run_pass null: the same group of kind bug and no flag waits behind the outside group",
           [t for t, _, _ in bw.launched] == ["r10-out"])
     nros = roster("R10-CP", "R10-INST", "R10-A-OUT", after={"R10-INST": ["R10-CP"]})
     nsd, nw = world(oboard, ros=nros, heads=oheads)
@@ -322,8 +323,9 @@ def run():
     # STALE CHECKOUT is the environment's refusal (P627): it records the tools checkout HEAD it was refused
     # at, sets no backoff, counts toward no stuck, and is retried on the first pass after that HEAD changes.
     def stale_line(w, name="open_pr"):
-        return (f"{name}: REFUSE: STALE CHECKOUT {w.head[:12]} behind origin/main {sha('9')[:12]} by 1 commit(s) "
-                "touching tools/audit/seat tools/pr: update the checkout holding /x, or set HPO_ALLOW_STALE_TOOLS=1\n")
+        return (f"{name}: REFUSE: STALE CHECKOUT {w.head[:12]} behind toolchain/stable {sha('9')[:12]} by 1 commit(s) "
+                "touching tools/audit/seat tools/pr tools/audit/carry_audit.py: update the checkout holding /x, or set "
+                "HPO_ALLOW_STALE_TOOLS=1\n")
 
     def refuse(sd, text, topic="r10-cp"):
         (d(sd) / f"t-{topic}.log").write_text(text)
@@ -542,6 +544,16 @@ def run():
             check(f"launch {topic!r}: topic arrives as one argument", argsf.exists() and argsf.read_text() == f"{topic}|{sha('1')}|T x|G|")
             check(f"launch {topic!r}: log written", rd(sd / "open-driver" / f"t-{od.stem(topic)}.log") == "ran\n")
         check("launch: no topic executed as shell code", not marker.exists() and not list(Path(tmp).rglob("INJECTED")))
+        # a failing opener: its status reaches the rc file under the launcher's errexit, not a missing file (-1)
+        opener.write_text("echo refused; exit 3\n")
+        rcf = sd / "open-driver" / f"t-{od.stem('r10-fails')}.rc"
+        wl.launch("r10-fails", sha("1"), "T", "G")
+        for _ in range(100):
+            if rcf.exists() and rcf.read_text().strip():
+                break
+            time.sleep(0.1)
+        check("launch: a failing opener's rc file reads its status 3", rcf.exists() and rcf.read_text().strip() == "3")
+        check("launch: a failing opener's log written", rd(sd / "open-driver" / "t-r10-fails.log") == "refused\n")
 
     # a slash topic end to end: run_pass launches it through the real World.launch, a later pass reaps its result
     class Slash(Fake):

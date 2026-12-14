@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/approach.py:ApproachProfile.from_dict BOOLOP 124bdb4c",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if out.running and out.entered_s is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if out.running or out.entered_s is None:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=3."
+}

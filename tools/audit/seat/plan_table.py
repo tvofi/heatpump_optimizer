@@ -117,7 +117,7 @@ def detail(roster: dict, live: dict) -> str:
         stage = (gr.get("resume") or {}).get("stage") or "?"
         issues = ", ".join(f"**#{n}**" if n in fixes_of[g] else f"#{n}"
                            for n in gr.get("issues") or []) or "-"
-        models = f"{gr.get('fixerModel') or '-'}/{gr.get('reviewerModel') or '-'}"
+        models = "/".join(roster_lib.group_model(gr, r)[0] or "-" for r in ("fixer", "reviewer"))
         gate = gr.get("owner_gate")
         gate = ("yes: " + str(gate).replace("|", "/")) if gate else "-"
         note = str(live.get(g, "")).replace("|", "/")
@@ -201,6 +201,15 @@ def _self_test() -> int:
         n_checks[0] += 1
         if not ok:
             failed.append(f"{name} (got: {got})")
+
+    # the models column reads roster_lib.group_model, as cloud_dispatch dispatches: model.<role> over
+    # the legacy <role>Model (R9-F10.8 holds model.fixer opus beside fixerModel sonnet)
+    ruled = {"repo": "r", "session": "s", "groups": [dict(roster["groups"][0], model={"fixer": "opus"})]}
+    row = next(l for l in detail(ruled, {}).splitlines() if l.startswith("| R9-A "))
+    check("models column: model.fixer over fixerModel, the legacy reviewerModel where no table key",
+          "| opus/opus |" in row, row)
+    row = next(l for l in detail(roster, {}).splitlines() if l.startswith("| R9-A "))
+    check("models column null: the legacy fields alone read as before", "| sonnet/opus |" in row, row)
 
     # wave math (gen_table_rev3.py's recurrence): A 1; B, C 2; D 3; done E out.
     depth = roster_lib.depth_of(roster)

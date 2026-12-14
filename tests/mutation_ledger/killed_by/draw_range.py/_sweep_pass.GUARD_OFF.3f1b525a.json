@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_sweep_pass GUARD_OFF 3f1b525a",
+  "killed_by": "tests/features.py",
+  "old": "    if rec.origin == ORIGIN_SWEEP and (run is None or rec.at.timestamp() - run.last_s > SWEEP_GAP_MIN * 60.0):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+}

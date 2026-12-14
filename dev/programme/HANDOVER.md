@@ -1,6 +1,6 @@
 # Handover — the open-issues programme
 
-updated-for: a39627da59acbfdcd576e87349167603e9dec734
+updated-for: 2a16b5437bd0654ea5448c16c8af82af3ab7ed5e
 
 This file is ruled by `dev/governance/rules/writing-for-agents.md` (generated
 into `.claude/rules/`, which the harness loads on this path). It holds what a
@@ -161,9 +161,8 @@ R10-USER-DOCS-VERIFY) re-reading README.md, the seven user pages and
 round 11 (overnight decision, 2026-11-14 ~21:20Z). R10-ARCH-DOCS-DELTA carries 0
 and 1 had been marked `implemented e901e9ef29` by `#3582` before that pass; the
 record of the architecture half of the re-read is the docs pass's own body,
-`#3596`. **`updated-for:` of this file names the v10.0.0 stamp commit,
-`13cbe48de4`**;
-it must be reachable from the record pull request's head (`tests/entities.py`).
+`#3596`. **`updated-for:` of this file names the merge the record pull request
+records**; it must be reachable from the record pull request's head (`tests/entities.py`).
 
 ### Delivered, and the stamp
 
@@ -886,12 +885,13 @@ scheduled, deferred or refused disposition (`delivery-status-tracking.md` item
   in every shell that commits, because the session environment pre-sets them to
   the owner and beats `git config` and `-c`. Check `git log -1
   --format='%an <%ae>'` after each commit.
-- **Standing seats**, each on its own contract in `dev/governance/roles/`:
-  `standing-merge.md` (operates the train, never chooses what merges) and
-  `standing-dispatch.md` (dispatch, relay, verdict confirm), plus
-  `proposal-triage.md` (opus; a proposal gets a ruling before it is routed).
-  The tick and roster seats are retired into the `tick-digest` and
-  `roster-drain` beat rows (`standing-tick.md`, `standing-roster.md`): read the
+- **Standing seats**, each on its own contract in `dev/governance/roles/`, all
+  sharing the terms in `standing.md`: `standing-merge.md` (operates the train,
+  never chooses what merges) and `standing-dispatch.md` (dispatch, relay,
+  verdict confirm), plus `proposal-triage.md` (opus; a proposal gets a ruling
+  before it is routed). The tick and roster seats are retired into the
+  `tick-digest` and `roster-drain` beat rows (`standing-tick.md`,
+  `standing-roster.md`, both retired contracts): read the
   digest, queue roster ops for the job. The orchestrator sends queue lines and acts on
   reports; `tools/audit/seat/pulse.py` and the sweep's liveness step restart an
   absent one. **The orchestrator never runs `train.sh add`, a roster op or a

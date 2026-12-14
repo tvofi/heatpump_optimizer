@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:<module> CONST 9dd92b40",
+  "killed_by": "tests/guard_pins.py",
+  "old": "COP_LEARNING_MAX_STEP = 0.05",
+  "reason": "Recorded by hand for R11-D3-PINS-fabric (D3-wave 1165914e): `mutation_table.py --pin-killed` reaches only diff-added sites. CONST (`COP_LEARNING_MAX_STEP = 0.1`) fails tests/guard_pins.py (KILLED) on every site of this anchor, measured by `bash dev/audit/rounds/round11/D3/pins-fabric/run.sh ledger_guard_pins` (tools/audit/seat/mutant_run.py; the unedited tree passes it, NULL SURVIVED)."
+}

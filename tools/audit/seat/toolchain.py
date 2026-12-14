@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The stable tools ref: the one place its name, its seat paths, `behind` and `promote` exist.
 
-    python3 -I tools/audit/seat/toolchain.py behind [<dir>] [--from <sha>] [--all] [--fetch]
+    python3 -I tools/audit/seat/toolchain.py behind [<dir>] [--from <sha>] [--all] [--fetch] [--bound N]
     python3 -I tools/audit/seat/toolchain.py promote [<sha>] [--init] --repo <owner/name> [--dir <checkout>]
     python3 -I tools/audit/seat/toolchain.py --self-test
 
@@ -15,6 +15,14 @@ the ref counts 0, so no caller is ever told to move backwards. `--fetch` reads
 the ref from origin first. An absent ref refuses with the init command and is
 never read as main.
 
+`behind --bound N` is the freshness rule every acting launcher calls (N = 0:
+pr_args.sh `pr_tools_fresh`, so open_pr, update_pr, train and remerge_main;
+cloud_relay.sh `pass`): it prints nothing and exits 0 while the seat-path count
+is at most N, else prints `STALE CHECKOUT <head> behind toolchain/stable <ref> by
+<n> commit(s) touching <SEAT_PATHS>` and exits 1. HPO_ALLOW_STALE_TOOLS turns
+that line into a NOTICE and exit 0. Only a promotion stales a seat, never main
+moving: a checkout at main is ahead of the ref.
+
 `promote` moves the ref to the newest main commit whose `ci.yml` push run reads
 MACHINERY green (`tools/ci/gate.py` `status`, the one owner of that verdict),
 or to <sha> when given. It refuses a commit not on origin/main, a move that is
@@ -27,6 +35,13 @@ reads the ref back and prints
 when the newest HELD_RUNS concluded main runs past the ref are all machinery
 red or unread. `--init` creates the ref, and only while it is absent.
 
+Who may push it (carry 3, decided 2026-12-04 under the owner's delegation): two
+rulesets on origin hold `refs/heads/toolchain/stable`, PUSHERS. 28726572
+`toolchain-stable-ff-only` refuses a non-fast-forward move and a deletion with
+no bypass; 28726563 `toolchain-stable-push-restrict` lets only the hpo-author
+App (5003531) or a deploy key update it. So `promote` runs under one of those
+credentials, and any other is refused as `origin refused the push`.
+
 Exit: 0 promoted, current or a count printed; 1 refused; 2 a read failed; 3 held.
 """
 from __future__ import annotations
@@ -35,6 +50,7 @@ import argparse
 import functools
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -43,7 +59,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))                      # -I drops the script's directory
-import gh_read_run  # noqa: E402  the seat's one retried GitHub read
 
 REF_PREFIX = "toolchain/"                          # prune_refs.py keeps the family
 REF = REF_PREFIX + "stable"
@@ -51,11 +66,12 @@ TRACKING = f"refs/remotes/origin/{REF}"
 BASE = "main"
 WORKFLOW = "ci.yml"
 #: What a seat runs from its tools checkout: the union of the lists the freshness sites held
-#: (beatd.py SEAT_PATHS, pr_args.sh PR_FRESH_PATHS, tick_loop.sh CODE_PATHS).
+#: (beatd.py SEAT_PATHS, the retired pr_args.sh PR_FRESH_PATHS, tick_loop.sh CODE_PATHS).
 SEAT_PATHS = ("tools/audit/seat", "tools/pr", "tools/audit/carry_audit.py")
 HELD_RUNS = 3      # this many newest concluded main runs past the ref, none machinery green: PROMOTE-HELD
 SCAN_RUNS = 10     # the walk's bound: concluded runs read for a green one before giving up
 LIST_RUNS = 30     # one listing page of main's push runs
+PUSHERS = "the hpo-author App or a deploy key (rulesets 28726563 and 28726572)"
 INIT = "python3 -I tools/audit/seat/toolchain.py promote --init --repo <owner/name>"
 SHA = re.compile(r"[0-9a-f]{40}")
 _GATE_PY = HERE.parents[1] / "ci" / "gate.py"
@@ -87,6 +103,7 @@ def git_in(d: str):
 
 
 def gh(argv: list[str]) -> tuple[int, str]:
+    import gh_read_run  # the seat's one retried GitHub read; `behind` reads no GitHub, so it imports none
     out, err = io.StringIO(), io.StringIO()
     rc = gh_read_run.read(argv, out=out, err=err)
     return rc, (out.getvalue() if rc == 0 else " ".join(err.getvalue().split()))
@@ -106,10 +123,20 @@ def behind(git, frm: str = "HEAD", every: bool = False, fetch: bool = False) -> 
             raise Unreadable(f"could not fetch origin {REF}: {out[-200:]}")
     if git("rev-parse", "-q", "--verify", f"{TRACKING}^{{commit}}")[0]:
         raise absent()
-    rc, out = git("rev-list", "--count", f"{frm}..{TRACKING}", *(() if every else ("--", *SEAT_PATHS)))
+    paths = () if every else ("--", *(f":/{p}" for p in SEAT_PATHS))  # top-relative: <dir> may be a subdirectory
+    rc, out = git("rev-list", "--count", f"{frm}..{TRACKING}", *paths)  # mut:toprel
     if rc or not out.isdigit():
         raise Unreadable(f"could not count {frm}..origin/{REF}: {out[-200:]}")
     return int(out)
+
+
+def stale(git, bound: int, fetch: bool = False) -> str:
+    """The STALE CHECKOUT reason when HEAD lacks more than <bound> of the ref's seat-path commits, else ''."""
+    n = behind(git, fetch=fetch)
+    if n <= bound:  # mut:bound
+        return ""
+    head, ref = (git("rev-parse", "--short=12", r)[1] for r in ("HEAD", TRACKING))
+    return f"STALE CHECKOUT {head} behind {REF} {ref} by {n} commit(s) touching {' '.join(SEAT_PATHS)}"
 
 
 def main_runs(api, repo: str, sha: str = "") -> list[dict]:
@@ -195,7 +222,8 @@ def promote(git, api, repo: str, sha: str = "", create: bool = False, now=time.t
         new = run["head_sha"]
         rc, why = git("push", "-q", "origin", f"{new}:refs/heads/{REF}")
         if rc:
-            raise Refused(f"origin refused the push of {new[:12]} to {REF}: {why[-200:]}")
+            raise Refused(f"origin refused the push of {new[:12]} to {REF} (only {PUSHERS} may move it,"
+                          f" fast-forward only): {why[-200:]}")
         rc, listed = git("ls-remote", "origin", f"refs/heads/{REF}")
         if rc or listed.split()[:1] != [new]:
             raise Refused(f"pushed {new[:12]} to {REF} and read back {(listed.split() or ['nothing'])[0][:12]}")
@@ -220,6 +248,7 @@ def main(argv: list[str]) -> int:
     b.add_argument("--from", dest="frm", default="HEAD")
     b.add_argument("--all", dest="every", action="store_true")
     b.add_argument("--fetch", action="store_true")
+    b.add_argument("--bound", type=int, default=None, help="refuse above this many seat-path commits behind")
     p = sub.add_parser("promote")
     p.add_argument("sha", nargs="?", default="")
     p.add_argument("--init", action="store_true")
@@ -227,6 +256,14 @@ def main(argv: list[str]) -> int:
     p.add_argument("--dir", default=".")
     a = ap.parse_args(argv)
     try:
+        if a.verb == "behind" and a.bound is not None:
+            why = stale(git_in(a.dir), a.bound, a.fetch)
+            if why and os.environ.get("HPO_ALLOW_STALE_TOOLS"):
+                print(f"NOTICE: {why}; HPO_ALLOW_STALE_TOOLS is set, so this run goes on")
+                return 0
+            if why:
+                print(why)
+            return 1 if why else 0
         if a.verb == "behind":
             print(behind(git_in(a.dir), a.frm, a.every, a.fetch))
             return 0

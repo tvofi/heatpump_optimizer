@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._pin_on_power CLAMP_DROP 9265c988",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        floor = max(float(self.model.params.min_electrical_power), 0.1)",
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`floor = (float(self.model.params.min_electrical_power))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

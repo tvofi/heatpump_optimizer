@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._guard_floor_hold CMP_BOUND 4b51e9f6",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if params.dhw_enabled and state.dhw_temperature < params.dhw_min_temp:",
+  "reason": "CMP_BOUND (`if params.dhw_enabled and state.dhw_temperature <= params.dhw_min_temp:`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator 4b51e9f6 a tank at the DHW minimum is no floor hold' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

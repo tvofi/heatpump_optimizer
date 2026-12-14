@@ -6,6 +6,10 @@ The full disclaimer for the Heat Pump Optimizer integration. The
 **Read this before installing.** This software controls real heating equipment
 and makes claims about money. Both deserve care.
 
+**An experimental hobby project.** This is experimental software and a
+personal hobby project. It is not a commercial offering, it is provided as
+is, and it comes with no support obligation.
+
 **No warranty.** This project is provided "as is" and "as available" under the
 MIT licence, with no warranty or condition of any kind, express or implied,
 including but not limited to warranties of merchantability, fitness for a
@@ -57,12 +61,36 @@ wherever it was last told to be. Keep your heat pump's own thermostats,
 limits and safety controls active and correctly configured. They, not this
 integration, are what protect your home.
 
+**Its guards are planning aids, not protection.** The frost hold, the comfort
+floor, the mold guard, the peak guard and the main-fuse advisor act on sensor
+readings, forecasts and a model, and only while Home Assistant and this
+integration are running. The fuse and peak guards are
+not overcurrent protection and do not replace fuses, breakers or a load
+guard. The mold guard estimates surface humidity; it does not measure it and
+cannot promise that mold will not grow.
+
+**What "guaranteed", "safe" and "supported" mean in the documentation.** The
+documentation and the setup screens say that hot water is "guaranteed" inside
+a time frame, call a temperature "mold-safe" or a default "safe", and list
+"supported" heat pumps and controls. Each describes what the plan is solved
+to achieve, or what the integration is able to interoperate with. None of
+them is a warranty, a promise of an outcome, or a commitment to provide
+support.
+
 **Anti-legionella is a convenience, not a compliance feature.** The cycle
 scheduled here is a best effort based on a modelled tank temperature at one
 sensor. It is not a substitute for following your local regulations and your
 tank manufacturer's guidance on hot water hygiene, and it cannot detect
 stratification, dead legs or a mis-sited sensor. If in doubt, keep an
 independent legionella cycle configured on the tank itself.
+
+**Hot water temperatures are your choice.** To save money the hot-water plan
+lets the tank cool between the periods you ask for hot water, and the
+temperatures it holds are the ones you configure. Whether those temperatures
+are hygienic for your tank and household, and whether water heated for an
+anti-legionella cycle or a cheap-hour charge is too hot at the tap, is for you
+to judge. Scald protection, such as a thermostatic mixing valve, is part of
+your installation and not of this integration.
 
 **Savings figures are estimates.** Every cost, saving and percentage this
 integration reports is the output of a model, computed against forecast prices
@@ -86,11 +114,21 @@ controller over MQTT may affect its warranty, may interact badly with its own
 internal logic, and may be subject to local regulation. Confirm that what you
 are doing is permitted and sensible for your specific hardware before enabling
 control features. Cycling a compressor more than its manufacturer intends can
-shorten its life.
+shorten its life. Leave the limits and protective settings your installer or
+the manufacturer commissioned as they are, and ask them if you are unsure
+whether external control is allowed. Nothing in this project is professional
+heating, electrical, plumbing, water-hygiene or financial advice.
+
+**Donations buy nothing.** The "Buy me a coffee" links are a way to say
+thanks. A donation is a voluntary gift: it does not purchase support, a
+feature, a fix, priority or any other service, and it creates no contract and
+changes nothing in this disclaimer.
 
 **No affiliation.** This project is not affiliated with, endorsed by, or
-supported by Home Assistant, Nabu Casa, Tibber, Nord Pool, Danfoss, Open-Meteo,
-or any heat pump manufacturer. Product and company names are used only to
+supported by Home Assistant, the Open Home Foundation, Nabu Casa, HACS,
+Tibber, Nord Pool, ENTSO-E, Danfoss, Luxtronik, NIBE, Tuya, Open-Meteo, Met.no,
+GitHub, Buy Me a Coffee, or any heat pump or controller manufacturer. Product
+and company names are trademarks of their owners and are used only to
 describe what the integration interoperates with. Use of third-party APIs is
 subject to those providers' own terms, and their availability, accuracy and
 pricing are outside this project's control.

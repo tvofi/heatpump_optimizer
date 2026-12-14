@@ -40,6 +40,9 @@
       "learning_finalize_debug": {
         "default": "mdi:bug-check"
       },
+      "learning_measure_power_response": {
+        "default": "mdi:stairs"
+      },
       "learning_reset_comfort_weight": {
         "default": "mdi:restore"
       },
@@ -110,6 +113,9 @@
       },
       "dhw_temperature": {
         "default": "mdi:water-thermometer"
+      },
+      "duty_step": {
+        "default": "mdi:clipboard-check-outline"
       },
       "ecl110_displace": {
         "default": "mdi:tune-vertical"
@@ -314,6 +320,12 @@
           "on": "mdi:fire"
         }
       },
+      "hybrid_manual": {
+        "default": "mdi:hand-back-right"
+      },
+      "hybrid_source": {
+        "default": "mdi:gas-burner"
+      },
       "optimizer_active": {
         "default": "mdi:robot"
       }
@@ -360,6 +372,9 @@
     },
     "set_away": {
       "service": "mdi:home-export-outline"
+    },
+    "set_boost": {
+      "service": "mdi:rocket-launch"
     },
     "set_mode": {
       "service": "mdi:tune"

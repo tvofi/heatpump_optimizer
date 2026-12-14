@@ -29,9 +29,12 @@ RUN. `run` holds `S/beatd/beatd.lock` (a second run exits 75, `ALREADY
 RUNNING`). Each job runs on its own thread, in its own process group, under
 `S/beatd/<job>.lock` (held elsewhere: `outcome=locked`). At timeout_s the group
 gets SIGTERM, and SIGKILL 10 s later unless it has emptied, even when its
-leader exited on the SIGTERM (`outcome=timeout`). A class job holds
+leader exited on the SIGTERM (`outcome=timeout`); a group that refuses the
+signal (macOS answers EPERM for one whose leader is a zombie) counts as
+emptied, so the instance still ends with its PASS line. A class job holds
 `S/beatd/<class>.lock` for its whole run and waits at most class_wait_s for it,
-then records `outcome=busy`. A lock file holds its owner's pid while held and
+then records `outcome=busy`; its timeout_s clock starts once it holds the lock,
+so a wait never shortens its run (PASS `dur` still counts from before the wait). A lock file holds its owner's pid while held and
 is emptied on release, so a non-empty lock whose pid is dead is an owner that
 died holding it. A job's environment is HOME, USER, LOGNAME, LANG, LC_ALL,
 TMPDIR, SHELL, its env_pass names, `HPO_BEATD_JOB=<name>`, `HPO_REAL_GIT`,
@@ -62,8 +65,9 @@ DOWN, a non-ok last outcome, an ALERT, STALE-CODE), 2 unreadable (table,
 journal line, or the staleness read). An unreadable input is never clean.
 
 FRESH (BEAT-STALE-CHECKOUT, P581). The opener refuses STALE CHECKOUT when the
-beat's tools checkout is behind origin/main on tools/audit/seat or tools/pr
-(pr_args.sh pr_tools_fresh), so after every PASS (not under `--once`) the beat
+beat's tools checkout is behind the promoted toolchain/stable on the seat paths
+(pr_args.sh pr_tools_fresh, toolchain.py `behind --bound 0`); a checkout at
+origin/main is never behind that ref, so after every PASS (not under `--once`) the beat
 measures its own checkout, the one holding this file, with that path-filtered
 count; STATUS's STALE-CODE counts every commit and stays the alarm. Behind,
 it restarts when no job instance is running, the tree is clean (tracked files),
@@ -110,7 +114,7 @@ CLASSES = {None, "orch-checkout"}
 KINDS = {"periodic", "watch"}
 BASE_ENV = ("HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "TMPDIR", "SHELL")
 KILL_GRACE_S = 10.0
-SEAT_PATHS = ("tools/audit/seat", "tools/pr")  # pr_args.sh PR_FRESH_PATHS: the opener's STALE CHECKOUT
+SEAT_PATHS = ("tools/audit/seat", "tools/pr")  # the restart onto origin/main filters on these; the opener's STALE CHECKOUT is toolchain.py `behind --bound 0`
 RESTARTED_ENV = "HPO_BEATD_RESTARTED"
 OUTCOMES = ("ok", "failed", "timeout", "locked", "busy", "unreadable")
 LINE_RE = re.compile(
@@ -294,8 +298,8 @@ def kill_group(pgid: int, at: float) -> None:
             os.killpg(pgid, 0)
             time.sleep(0.1)
         os.killpg(pgid, signal.SIGKILL)
-    except ProcessLookupError:  # the group is empty
-        pass
+    except (ProcessLookupError, PermissionError):  # empty, or unsignalable: macOS EPERM
+        pass  # killed the pulse loop thread on 2026-12-03 (P-R11-BEATD-KILLPG-EPERM)
 
 
 def next_start(kind: str, prev: float, start: float, end: float, interval_s: float) -> float:
@@ -363,8 +367,8 @@ class Beat:
             outcome = "locked"
         elif cl and not cl.take(self.table["class_wait_s"]):
             outcome = "busy"
-        else:
-            rc, outcome = self.supervise(job, t0)
+        else:  # timeout_s runs from here: the class wait is not charged to the run
+            rc, outcome = self.supervise(job, time.time())
         if cl:
             cl.drop()
         jl.drop()
@@ -882,6 +886,64 @@ def case3(prog, w):
             nl_ok and nl_gone and "rc=-9 " in nl_p[0] and graced(nl_p)}
 
 
+def case3e(prog, w):
+    """(a)3e P-R11-BEATD-KILLPG-EPERM: os.killpg(pgid, 0) raising PermissionError inside
+    kill_group (macOS, a group whose leader is a zombie) ends the timed-out instance
+    with its PASS and the job's loop thread schedules it again. In-process, on prog's
+    own Beat, with only killpg's signal-0 probe stubbed; the TERM and KILL stay real.
+    Null control: the same arm raising ProcessLookupError, the pre-fix catch."""
+    import importlib.util
+    import shutil
+    import types
+
+    def arm(label: str, exc: type) -> tuple[int, bool]:
+        spec = importlib.util.spec_from_file_location(f"beatd_{label}_{os.getpid()}", prog)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        real = mod.os
+
+        class Os(types.ModuleType):
+            def __getattr__(self, k):
+                return getattr(real, k)
+
+            @staticmethod
+            def killpg(pgid, sig):
+                if sig == 0:
+                    raise exc(1, "stub")
+                return real.killpg(pgid, sig)
+        mod.os = Os("os")
+        s = w / f"s3e-{label}"
+        (s / "beatd").mkdir(parents=True)
+        b = mod.Beat(s, {"version": 1, "jobs": []}, s, shutil.which("git") or "git")
+        b.once = True  # no fresh(): the restart check would act on the checkout holding prog
+        err: list[BaseException] = []
+
+        def loop():
+            try:
+                b.loop(_job(label, ["/bin/sleep", "300"], timeout_s=1, interval_s=0), False)
+            except BaseException as e:  # the defect: the loop thread dies with it
+                err.append(e)
+        t = threading.Thread(target=loop, daemon=True)
+        t.start()
+        end = time.monotonic() + 30
+        while t.is_alive() and len(_passes(s, label)) < 2 and time.monotonic() < end:
+            time.sleep(0.1)
+        b.stop.set()
+        t.join(15)
+        for p in list(b.procs.values()):
+            try:
+                real.killpg(p.pid, signal.SIGKILL)
+            except OSError:
+                pass
+        p = _passes(s, label)
+        return len(p), not err and all(x.endswith("outcome=timeout") for x in p)
+    n, ok = arm("eperm", PermissionError)
+    n0, ok0 = arm("esrch", ProcessLookupError)
+    return {"an EPERM group probe ends the instance with PASS and the loop runs it again":
+            n >= 2 and ok,
+            "null: an ESRCH group probe does the same": n0 >= 2 and ok0}
+
+
 def case4(prog, w):
     """(a)4 a slow job does not delay a fast one; null: the fast job alone runs as often."""
     s = w / "s4"
@@ -940,9 +1002,18 @@ def case5(prog, w):
     overlap = len(ev0) == 4 and [x.split()[0] for x in ev0[:2]] == ["start", "start"]
     s3, _ = pair("orch-checkout", "busy", wait=1, third=True)
     busy = [x for x in _jr(s3) if x.startswith("PASS ") and x.endswith("outcome=busy")]
+    # Two class jobs of 3 s work under timeout_s 5: whichever waits does ~3 s for the
+    # lock, then its own 3 s. Charged from before the wait it is TERMed 2 s into its
+    # work; charged from the lock it ends ok. Null: mutant m5_wait_charged_to_run.
+    s4 = w / "s5-waited"
+    kept = [_job(n, ["/bin/bash", "-c", "sleep 3"], timeout_s=5, **{"class": "orch-checkout"})
+            for n in ("one", "two")]
+    _beat(prog, "run", "--state", s4, "--jobs", _table(w, kept, class_wait_s=10), "--once")
+    outs = sorted(x.rsplit("outcome=", 1)[1] for x in _jr(s4) if x.startswith("PASS "))
     return {"class jobs never interleave": serial,
             "null: class-less jobs overlap": overlap,
-            "past class_wait_s records busy": len(busy) == 2}
+            "past class_wait_s records busy": len(busy) == 2,
+            "a job that waited out a class peer keeps its full timeout_s": outs == ["ok", "ok"]}
 
 
 RACE = r'''
@@ -1354,7 +1425,7 @@ def case9(prog, w):
     return res
 
 
-CASES = {"1": case1, "2": case2, "3": case3, "4": case4, "5": case5, "6": case6,
+CASES = {"1": case1, "2": case2, "3": case3, "3e": case3e, "4": case4, "5": case5, "6": case6,
          "6b": case6_beat, "7": case7, "7c": case7_cli, "8": case8, "9": case9}
 
 # One predicate change per case: (file, anchor, replacement, case, the check it must break).
@@ -1393,6 +1464,10 @@ MUTANTS = {
     "m3_no_heartbeat": (
         "beatd", "elif hb and now - beat >= hb:", "elif False:", "3",
         "a heartbeat job journals RUNNING past elapsed=0"),
+    "m3e_kill_group_eperm_uncaught": (
+        "beatd", "    except (ProcessLookupError, PermissionError):  # empty, or unsignalable",
+        "    except ProcessLookupError:  # empty, or unsignalable", "3e",
+        "an EPERM group probe ends the instance with PASS and the loop runs it again"),
     "m4_watch_as_periodic": (
         "beatd", '(end if kind == "watch" else max(prev, start))', "max(prev, start)", "4",
         "a watch job restarts interval_s after its instance ends"),
@@ -1411,6 +1486,9 @@ MUTANTS = {
     "m5_class_ignored": (
         "beatd", 'cl = Lock(self.dir / f"{job[\'class\']}.lock") if job["class"] else None',
         "cl = None", "5", "class jobs never interleave"),
+    "m5_wait_charged_to_run": (
+        "beatd", "rc, outcome = self.supervise(job, time.time())", "rc, outcome = self.supervise(job, t0)",
+        "5", "a job that waited out a class peer keeps its full timeout_s"),
     "m6_retries_zero": (
         "shim", "max=${HPO_GIT_RETRIES:-2}", "max=0", "6",
         "race: B through the shim exits 0, origin/main current, a retry logged"),

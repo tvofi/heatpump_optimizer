@@ -216,7 +216,7 @@ def _self_test() -> int:
             {"group": "R10-CRIT", "resume": {"branch": "handoff/r10-crit"}},
             {"group": "R10-OTHER", "resume": {"branch": "handoff/r10-other"}},
             {"group": "R10-OUT", "source": "outside", "resume": {"branch": "handoff/r10-out"}},
-            {"group": "R10-HOT", "kind": "bug", "resume": {"branch": "handoff/r10-hot"}},
+            {"group": "R10-HOT", "hotfix": True, "resume": {"branch": "handoff/r10-hot"}},
             {"group": "R10-OUTCRIT", "source": "outside", "resume": {"branch": "handoff/r10-outcrit"}},
         ]}
         (rosters / "wave-r10-groups.json").write_text(json.dumps(roster))

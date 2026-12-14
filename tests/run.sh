@@ -506,7 +506,7 @@ skip() {
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py) continue ;;  # shared plumbing, not tests
+    harness.py|profiles.py|worker_deadlines.py|plants.py) continue ;;  # shared plumbing, not tests
     # The throwaway-repository helper (R9-RCA-stamp-race): a library; its
     # --check and --self-test run in governance's instrument-self-tests.
     throwaway_git.py) continue ;;
@@ -604,11 +604,27 @@ lane_units() {
   # frozen, so a new surface-seam test lands here, the seam
   # dev/audit/harnesses/features_freeze.py names for it.
   run "$PYTHON" tests/features_surface.py
+  # The inputs seam script (R11-SEAM-combi-split, the freeze's third): a
+  # test whose home the freeze's module table names `inputs` lands here.
+  run "$PYTHON" tests/features_inputs.py
+  # The model seam script (R11-OUTSIDE-COP-SOURCE, #4002): the span whose
+  # production modules are mostly the model seam's, by features_freeze.py.
+  run "$PYTHON" tests/features_model.py
+  # The actuation seam script (R11-OWNER-FEATURES-SPLIT), the seam
+  # dev/audit/harnesses/features_freeze.py names for a span over the arbiter
+  # and the supply gate.
+  run "$PYTHON" tests/features_actuation.py
+  # The cycle seam script (R11-OWNER-FEATURES-SPLIT), the seam
+  # dev/audit/harnesses/features_freeze.py names for a span naming no
+  # production module but const, coordinator and the package.
+  run "$PYTHON" tests/features_cycle.py
   run "$PYTHON" tests/entities.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired
   # at the start, and never-ran at the accounting.
   run "$PYTHON" tests/block_duty.py
+  # R11-OWNER-BOOST-DURATION: a boost of the chosen length, without a solve.
+  run "$PYTHON" tests/boost_duration.py
   # #1413: derive the claim set from the reader docs and the fact set from
   # code, fail-closed on a contradiction -- the stale-prose class (D5-01/D6-01/
   # D6-03). Own script so the claim shapes are scanned, not enumerated.
@@ -864,7 +880,7 @@ done
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py|throwaway_git.py|comment_ratchet.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py) continue ;;
+    harness.py|profiles.py|worker_deadlines.py|plants.py|throwaway_git.py|comment_ratchet.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py) continue ;;
   esac
   # The arch part owes the pair and nothing else; `fast` owes the rest, the
   # pair as its two named skips.

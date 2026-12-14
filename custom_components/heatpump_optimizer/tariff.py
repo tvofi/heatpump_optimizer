@@ -763,6 +763,11 @@ _PEAK_SMOOTH_TAU = 0.05
 # looks tied under a one-window probe; tighter than a 0.1 kW separated
 # peak so those stay on the exact hard sum.
 _PEAK_TIE_BAND = 1e-3
+# The softplus width (kW of billed window mean) at which the solver's
+# descent prices the capacity threshold (``threshold_excess``), the
+# design's width; 0.0005 backtracks on the hinge again under some BLAS
+# kernels (R11-HOTFIX-SOLVE-COST).
+DESCENT_HINGE_KW = 0.002
 
 
 def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
@@ -914,10 +919,31 @@ def billed_windows(
     return billed
 
 
+def threshold_excess(
+    windows: np.ndarray, threshold_kw: float, hinge_kw: float | None = None
+) -> np.ndarray:
+    """Each window's excess over the threshold: the hard hinge, or its softplus.
+
+    ``hinge_kw`` None is the billed ``max(0, w - threshold)``. A width
+    prices ``hinge_kw * log(1 + exp((w - threshold) / hinge_kw))`` instead.
+    That is above the hard hinge by at most ``hinge_kw * ln 2``, at the
+    threshold, and differentiable there: a descent whose optimum sits on the
+    threshold otherwise backtracks onto the hinge's one-sided slope
+    (R11-HOTFIX-SOLVE-COST). Elementwise, so a [B, W] batch and each row's
+    scalar call agree to the bit.
+    """
+    over = windows - threshold_kw
+    if hinge_kw is None:
+        return np.maximum(0.0, over)
+    soft: np.ndarray = hinge_kw * np.logaddexp(0.0, over / hinge_kw)
+    return soft
+
+
 def _peak_excess(
     total_power_kw: np.ndarray,
     baseline_load_kw: np.ndarray,
     bill: PeakBilling,
+    hinge_kw: float | None = None,
 ) -> np.ndarray | None:
     """The per-window excess above the threshold both peak charges share.
 
@@ -941,7 +967,7 @@ def _peak_excess(
     # Billed-equivalent kW (#13): each window's average counts at its hour's
     # factor, against a threshold the tracker keeps in the same terms.
     windows = billed_windows(windows, bill.window_factors)
-    excess = np.maximum(0.0, windows - bill.threshold_kw)
+    excess = threshold_excess(windows, bill.threshold_kw, hinge_kw)
     if not np.any(excess > 0):
         return None
     return excess
@@ -997,6 +1023,7 @@ def _peak_charge(
     baseline_load_kw: np.ndarray,
     bill: PeakBilling,
     top_sum_of: Callable[[np.ndarray, int], float],
+    hinge_kw: float | None = None,
 ) -> float:
     """One scaffolding for both peak charges, parameterised by the top-k rule.
 
@@ -1008,7 +1035,7 @@ def _peak_charge(
     every input. The batch twin replicates this scaffolding columnwise
     (#948; batched at R9 F2.5) and does not go through this.
     """
-    excess = _peak_excess(total_power_kw, baseline_load_kw, bill)
+    excess = _peak_excess(total_power_kw, baseline_load_kw, bill, hinge_kw)
     if excess is None:
         return 0.0
     if bill.distinct_days:
@@ -1076,6 +1103,7 @@ def peak_cost_smooth(
     total_power_kw: np.ndarray,
     baseline_load_kw: np.ndarray,
     bill: PeakBilling,
+    hinge_kw: float | None = None,
 ) -> float:
     """The solver's capacity term: exact off plateaus, smooth on them.
 
@@ -1098,9 +1126,12 @@ def peak_cost_smooth(
     signal is the product, the value is a bounded-surrogate means to it,
     and every billed or published figure goes through ``peak_cost``, which
     is exact everywhere.
+
+    ``hinge_kw`` softens the threshold hinge (``threshold_excess``); only a
+    descent passes one, never the objective a plan is scored by.
     """
     return _peak_charge(
-        total_power_kw, baseline_load_kw, bill, _plateau_aware_topk_sum
+        total_power_kw, baseline_load_kw, bill, _plateau_aware_topk_sum, hinge_kw
     )
 
 
@@ -1189,6 +1220,7 @@ def peak_cost_batch(
     total_power_kw: np.ndarray,
     baseline_load_kw: np.ndarray,
     bill: PeakBilling,
+    hinge_kw: float | None = None,
 ) -> np.ndarray:
     """``peak_cost_smooth`` for a [B, n] batch of plans, one entry per row (#948).
 
@@ -1225,7 +1257,7 @@ def peak_cost_batch(
         houses, bill.window_minutes, bill.dt_hours, bill.offset_steps
     )
     windows = billed_windows(windows, bill.window_factors)  # #13; see ``peak_cost``
-    excess = np.maximum(0.0, windows - bill.threshold_kw)
+    excess = threshold_excess(windows, bill.threshold_kw, hinge_kw)
     out = np.zeros(n_rows)
     above = np.flatnonzero(np.any(excess > 0, axis=1))
     if above.size == 0:

@@ -187,6 +187,15 @@ await block('group 8', async () => {
   t('stage blocked spends no agent and is recorded for the orchestrator',
     out.results[0].skipped === 'blocked' && !calls.some((c) => c.startsWith('fix ')), J(calls))
 })
+await block('group 8b', async () => {
+  // One stage vocabulary (D13 class N-vocabulary-drift): the registry comparison
+  // (STAGE_KIND against KNOWN_STAGES) lives in roster_lib.py's self-test; here only behaviour.
+  const held = await run({ groups: [G('A', { stage: 'fixing', note: 'a fixer seat holds it' })], groupsFile: 'r.json', reconResult: OK })
+  t('a registered stage naming live work (fixing) spends no agent and is held', held.out.results[0].skipped === 'fixing' && !held.calls.some((c) => c.startsWith('fix ')), J(held.calls))
+  const fresh = await run({ groups: [G('A', { stage: 'not-started' })], groupsFile: 'r.json', reconResult: OK,
+    agentImpl: async (p, o) => o.label.startsWith('fix') ? { pr: 1, head_sha: 'h' } : o.label.startsWith('review') ? { verdict: 'merge', comment: 'Fix review: merge h' } : o.label.startsWith('merge') ? { merged: true, sha: 'm' } : { green: true } })
+  t('a registered stage before any work (not-started) starts a fixer', fresh.calls.some((c) => c.startsWith('fix ')), J(fresh.calls))
+})
 await throws('an unrecognised stage refuses instead of starting a fresh fixer', /is not one of/,
   { groups: [G('A', { stage: 'halfway' })], groupsFile: 'r.json', reconResult: OK })
 

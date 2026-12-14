@@ -80,7 +80,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
@@ -323,7 +323,20 @@ jobs:
     # drift check and the selftest-closures artifact per shard. Re-derive,
     # never carry: list the job in main's ci.yml push runs, duration =
     # completed_at - started_at, and the mutant step's started_at.
-    timeout-minutes: ${{ github.event_name == 'push' && 120 || 45 }}
+    # 120 -> 150 (P-R11-MAIN-SELFTEST-TIMEOUT). Main's ci.yml push runs
+    # 2026-12-06 to d6da72aa whose job ran every step: 20 finished in 60.8
+    # to 118.4 minutes, and d6da72aa's was cancelled at 120 four seconds
+    # after its last step ended. The per-step medians sum to 85.5 minutes
+    # there and 78.9 over 2026-11-25..27 (cloud-relay +131 s the most); the
+    # rest of the spread is the host, every step moving together (2.0x from
+    # 004cfc92 to d6da72aa). The drift step's fold (450 to 908 s) now reads
+    # the traces in one worker per CPU (selftest_scope.py fold_jobs), taking
+    # the slowest to about 113; 150 leaves it a third again. No more steps
+    # can join the five beside the job: the next slowest write into the
+    # checkout (policy-lint-mutants) or race the clock in their own
+    # fixtures (cloud-relay, verdict-bus). Re-derive:
+    # dev/audit/harnesses/r11_selftest_timeout.py SINCE UNTIL [SINCE UNTIL].
+    timeout-minutes: ${{ github.event_name == 'push' && 150 || 45 }}
     env:
       HPO_JOB_GRADES: nothing
       # A light push (#3885) is scoped as a pull request is and traces nothing: its
@@ -338,7 +351,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
@@ -530,6 +543,13 @@ jobs:
         id: toolchain
         if: steps.scope.outputs.toolchain == 'true'
         run: python3 -I tools/audit/seat/toolchain.py --self-test
+
+      # The replay draws harvester's gh read (R11-CARRY-TOOLCHAIN carry 4): a gh
+      # listing --allow-escape-sequences gets the flag, one predating it does not.
+      - name: Show replay_draws passing gh's escape flag only where this gh has it
+        id: replay_draws
+        if: steps.scope.outputs.replay_draws == 'true'
+        run: python3 -I tools/audit/seat/replay_draws.py --self-test
 
       # Decision 0018's flow reads per round and week (R11-PRE-ROUND-METRICS):
       # lead_time from the roster-entry commit, product_green with the gate's
@@ -985,11 +1005,13 @@ jobs:
           python3 -I tools/coverage/partition.py --self-test
           python3 -I tools/merge/ledger_merge.py --self-test
           python3 -I tools/plan/replan.py --self-test
+          python3 -I tools/plan/group_costs.py --self-test
           python3 -I tools/plan/size_durations.py --self-test
           node tools/policy/policy_lint.mjs --self-test
           python3 -I tools/policy/record-predicate/row_files_replay.py --self-test
           bash tools/pr/approve_held_runs.sh --self-test
           python3 -I tools/pr/gate_priority.py --self-test
+          python3 -I tools/pr/prepr_receipt.py --self-test
           python3 -I tools/pr/head_note.py --self-test
           python3 -I tools/release/stamp.py --self-test
           python3 -I tools/policy/agreement_py.py --self-test
@@ -1475,6 +1497,17 @@ jobs:
           python3 tools/audit/seat/merge_train.py --self-test | tee "$RUNNER_TEMP/mt-self-test.txt"
           grep -Eq '^merge_train self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/mt-self-test.txt"
 
+      # The one head-readiness table (R11-INSTR-head-readiness): every row at
+      # every stage, row R under both values; merge_train.py's `classify
+      # --stage` is the merge-train step's. The tally line must say 0 failed.
+      - name: Show the head-readiness table answering its own fixtures
+        id: head-readiness
+        if: steps.scope.outputs.head-readiness == 'true'
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/seat/head_ready.py --self-test | tee "$RUNNER_TEMP/hr-self-test.txt"
+          grep -Eq '^head_ready self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/hr-self-test.txt"
+
       # The carry check (tools/audit/carry_audit.py; finding-propagation.md's
       # `Carry:` marker): a planted unrouted finding refuses and its routed twin
       # passes, an invented or done group, an unowned or closed issue, a missing
@@ -1583,7 +1616,7 @@ jobs:
           python3 -I tools/audit/seat/sweep_driver.py --self-test | tee "$RUNNER_TEMP/sweep-driver-self-test.txt"
           grep -Eq '^sweep_driver self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/sweep-driver-self-test.txt"
 
-      - name: Show the beat's Gantt, verdict-audit and owed-watch instruments (sweep_gantt.py, verdict_audit.py, owed_watch.py) refusing their own fixtures
+      - name: Show the beat's Gantt, verdict-audit, owed-watch and churn-guard instruments (sweep_gantt.py, verdict_audit.py, owed_watch.py, churn_guard.py) refusing their own fixtures
         id: gantt-and-verdict-audit
         if: ${{ !cancelled() && steps.scope.outputs.gantt-and-verdict-audit == 'true' }}
         run: |
@@ -1594,6 +1627,8 @@ jobs:
           grep -Eq '^verdict_audit self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/verdict-audit-self-test.txt"
           python3 -I tools/audit/seat/owed_watch.py --self-test | tee "$RUNNER_TEMP/owed-watch-self-test.txt"
           grep -Eq '^owed_watch self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/owed-watch-self-test.txt"
+          python3 -I tools/audit/seat/churn_guard.py --self-test | tee "$RUNNER_TEMP/churn-guard-self-test.txt"
+          grep -Eq '^churn_guard self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/churn-guard-self-test.txt"
 
       - name: Show the survivor-list check (tools/audit/seat/survivor_list.py) refusing its own fixtures
         id: survivor-list
@@ -1810,7 +1845,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: env.MACHINERY_IDLE != 'true'
         with:
           node-version: "22"
@@ -1923,7 +1958,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
@@ -1969,11 +2004,17 @@ jobs:
             'tools/audit/seat/proof_watch.py' \
             'tools/audit/seat/ci_pause.py' \
             'tools/audit/seat/ci_priority.py' \
+            'tools/audit/seat/ci_rerun.py' \
+            'tools/audit/seat/head_ready.py' \
+            'tools/audit/seat/churn_guard.py' \
+            'tools/audit/seat/churn_guard_selftest.py' \
             'tools/audit/seat/merge_train.py' \
+            'tools/audit/seat/review_carry.py' \
             'tools/audit/seat/queue_pre_flight.py' \
             'tools/audit/seat/ref_privacy.py' \
             'tools/audit/seat/record_row.py' \
             'tools/audit/seat/roster_lib.py' \
+            'tools/audit/seat/topic_grammar.py' \
             'tools/audit/seat/seat_gen.py' \
             'tools/audit/seat/seat_gen_selftest.py' \
             'tools/audit/seat/tmp_paths.py' \
@@ -2117,7 +2158,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 

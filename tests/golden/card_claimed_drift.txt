@@ -19,11 +19,22 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.1.11
+# claims-for: 10.4.6
 #
-# v10.1.11: Owner step-kick part 2 and the fabric learner arch split. The stamp empties the list; the
+# v10.4.6: observed COP sensor, DHW breach pricing, clamped-floor caps and duty evidence. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+
+# R11-OUTSIDE-THERMAL-PRICE (#4167, requested by rasenschachmatt): the heat price
+# series heat_space and heat_dhw. Every state's <style> gains their two colour
+# tokens (--hpo-series-heat_space, --hpo-series-heat_dhw); the chart is unchanged,
+# both series being hidden by default. A state showing the expanded legend adds
+# their two chips, off; editor_schema adds their two toggles, off.
+
+# R11-OWNER-BOOST-DURATION: the boost row. New states, so the base card renders
+# them with no row and only the row (and its own <style>, emitted with it) is
+# the diff; every state without a boost switch is identical. editor_schema
+# gains the show_boost toggle and its default.
 
 # R10-SCORES (#2258): a sub-score published as null renders as "—" and the
 # reason the coordinator names in `reasons` (here none is published, so the
@@ -824,3 +835,9 @@
 # (sv "Värmer hus+varmvatten") where it read "Heating now" ("Värmer nu");
 # no other text, attribute or stylesheet line moves. The fixtures publish no
 # External Heat Source sensor, so the external heat state renders in none.
+
+# R11-D12-apply-schedule-dhw: an install whose setup_topology says dhw false
+# draws no hot-water slot lane, so the editing chart's lane strip
+# (renderChart's laneCount) holds one lane fewer and the plot panels above it
+# re-flow taller. These two states are the ones whose topology publishes dhw
+# false under an editing chart; card_drift reports every other state identical.

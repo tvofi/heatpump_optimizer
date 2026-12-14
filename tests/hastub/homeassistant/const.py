@@ -62,3 +62,4 @@ class UnitOfVolume:
 
 PERCENTAGE = "%"
 ATTR_TEMPERATURE = "temperature"
+ATTR_ASSUMED_STATE = "assumed_state"

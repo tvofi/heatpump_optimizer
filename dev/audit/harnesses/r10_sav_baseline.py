@@ -161,7 +161,7 @@ def arm_null(days: int = 2, replan: int = 4) -> bool:
         kwh_base += pending["baseline_kw"] * DT
         led.observe_spot_and_settle_savings(now, float(pr[k]), pending, power * DT, DT)
         led.add(now, "spot", kwh=power * DT, sek=power * DT * float(pr[k]))
-        room, slab, up, lo, _, _, _ = model.simulate_trajectory(
+        room, slab, up, lo, _, _, _, _ = model.simulate_trajectory(
             initial_state=state, power_schedule=np.array([power]),
             weather=WeatherSeries(outdoor_temps=out[k:k + 1], wind_speeds=wind[k:k + 1],
                                   precipitation=rain[k:k + 1], solar_radiation=sol[k:k + 1]),

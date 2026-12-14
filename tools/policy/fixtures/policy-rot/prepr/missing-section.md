@@ -21,3 +21,8 @@ none
 ## Forward-carry
 
 none
+
+## Contribution licence
+
+- [x] I certify the three points of `docs/CONTRIBUTING.md`'s licence section.
+Third-party: none

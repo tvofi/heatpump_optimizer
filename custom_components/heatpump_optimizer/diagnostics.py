@@ -78,7 +78,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from . import heat_curve
-from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_log, flow_anchor, frost_hold
+from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_hold, fault_log, flow_anchor, frost_hold
 from . import pump_arbiter, replay_doc, room_record
 from .const import CONF_COP_SCALE, CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID
 from .drift import stored_age_seconds
@@ -156,6 +156,18 @@ def _without_values(value: Any, private: frozenset[str]) -> Any:
     # Any other leaf is matched whole, by its text. A flag's, "True", and
     # None's are shorter than any value searched for.
     return REDACTED if str(value) in private else value
+
+
+def redacted(payload: dict[str, Any], sources: Any) -> dict[str, Any]:
+    """``payload`` through every pass an export takes: person and calendar ids,
+    each ``TO_REDACT`` key at any depth, then every value ``sources`` holds
+    under such a key wherever else it appears. The one composition the
+    download and the settings text (``settings_index``) share, so the two
+    cannot redact differently."""
+    out: dict[str, Any] = _without_values(
+        async_redact_data(_without_private_ids(payload), TO_REDACT),
+        frozenset(_private_values(sources)))
+    return out
 
 
 def _over_age(problem: Any) -> bool:
@@ -381,6 +393,7 @@ def _never_breaks(view: Callable[[Any], Any], coord: Any) -> Any:
 _VIEWS: tuple[tuple[str, Callable[[Any], Any]], ...] = (
     ("pump_duty", pump_arbiter.diagnostics_view),
     ("early_cutoff", lambda c: early_cutoff.diagnostics_view(early_cutoff.state_for(c))),
+    ("fault_hold", lambda c: fault_hold.diagnostics_view(c.entry)),
     ("frost_hold", lambda c: frost_hold.diagnostics_view(pump_arbiter.state_for(c), c.arbiter_inputs())),
     ("swap_passes", lambda c: flow_anchor.diagnostics_view(pump_arbiter.state_for(c).swaps)),
     ("draw_range", lambda c: draw_range.diagnostics_view(
@@ -412,25 +425,33 @@ async def async_get_config_entry_diagnostics(
     # summary starts carrying is covered without a second decision here --
     # the debug bundle's payload snapshots and store documents included. The
     # value pass then finds what they removed under any other key.
-    private = frozenset(_private_values([dict(entry.data), dict(entry.options)]))
-    redacted: dict[str, Any] = _without_values(async_redact_data(_without_private_ids(
-        {
-            "exported_at": now.isoformat(),
-            "entry": {
-                "version": entry.version,
-                "options_keys": sorted(entry.options.keys()),
-            },
-            **config_view(entry.data, entry.options),
-            "coordinator": snapshot,
-            # The heat-curve entity arm and its off restore.
-            "heat_curve": heat_curve.diagnostics(entry, coord.effective_config) if coord is not None else None,
-            **_published_sections(coord, now),
-            "domain": DOMAIN,
-            # #1940: capped, so a week too large to inline is its summary.
-            "debug": debugger.capped(
-                await collector.async_bundle(coord, snapshot, entry),
-                f"{DOMAIN}_{entry.entry_id}_debug",
-            ) if collector else None,
-        }
-    ), TO_REDACT), private)
-    return redacted
+    sources = [dict(entry.data), dict(entry.options)]
+
+    def redact(payload: dict[str, Any]) -> dict[str, Any]:
+        return redacted(payload, sources)
+
+    # Every key but the debug bundle, redacted first: the passes are idempotent,
+    # so the last one over the whole file cannot grow what is measured here.
+    sections = redact({
+        "exported_at": now.isoformat(),
+        "entry": {
+            "version": entry.version,
+            "options_keys": sorted(entry.options.keys()),
+        },
+        **config_view(entry.data, entry.options),
+        "coordinator": snapshot,
+        # The heat-curve entity arm and its off restore.
+        "heat_curve": heat_curve.diagnostics(entry, coord.effective_config) if coord is not None else None,
+        **_published_sections(coord, now),
+        "domain": DOMAIN,
+    })
+    if collector is None:
+        return {**sections, "debug": None}
+    # #1940: the bundle is cut, and then judged, against the cap less what the
+    # other sections measure; a week still too large to inline is its summary.
+    limit = debugger.INLINE_CAP_BYTES - debugger.rest_bytes(sections)
+    bundle = debugger.capped(
+        await collector.async_bundle(coord, snapshot, entry, limit),
+        f"{DOMAIN}_{entry.entry_id}_debug", limit,
+    )
+    return redact({**sections, "debug": bundle})

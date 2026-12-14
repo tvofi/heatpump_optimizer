@@ -25,8 +25,12 @@ handoff_push_self_test() (
   . "$src/../../../tests/throwaway_git.sh" && throwaway_git_env
   ck() { n=$((n + 1)); if [ "$2" = 0 ]; then echo "  ok   $1"; else f=$((f + 1)); echo "  FAIL $1"; fi; }
   o=$t/o; m=$t/m
-  { throwaway_git_init "$o" -q -b main \
-    && printf 'a\n' > "$o/a" && git -C "$o" add a && git -C "$o" commit -q -m base \
+  # The merge drivers' installers are stubs logging their call to $DRV_LOG; the tree under test carries the real ones.
+  DRV_LOG=$t/drv.log; export DRV_LOG; drvlog='import os, sys
+open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.basename(sys.argv[0]), " ".join(sys.argv[1:])))'
+  { throwaway_git_init "$o" -q -b main && mkdir -p "$o/tests" "$o/tools/merge" \
+    && printf '%s\n' "$drvlog" > "$o/tests/env_drift.py" && printf '%s\n' "$drvlog" > "$o/tools/merge/ledger_merge.py" \
+    && printf 'a\n' > "$o/a" && git -C "$o" add a tests tools && git -C "$o" commit -q -m base \
     && base=$(git -C "$o" rev-parse HEAD) \
     && printf 'b\n' > "$o/b" && git -C "$o" add b && git -C "$o" commit -q -m code \
     && code=$(git -C "$o" rev-parse HEAD) \
@@ -42,7 +46,7 @@ handoff_push_self_test() (
     && git -C "$o" update-ref refs/heads/handoff-body/t "$body" \
     && throwaway_git_clone -q "$o" "$m" \
     && mkdir -p "$m/tools/audit/seat" "$m/tools/pr" "$t/bin" \
-    && cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/ref_privacy.py" "$m/tools/audit/seat/" \
+    && cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/ref_privacy.py" "$src/topic_grammar.py" "$m/tools/audit/seat/" \
     && cp "$src/../../pr/head_note.py" "$m/tools/pr/head_note.py" \
     && printf '#!/bin/bash\n[ "$(git -C "$2" rev-parse HEAD)" = "$(git -C "$2" rev-parse --verify "refs/heads/$3")" ] || { echo "app_push: REFUSE: HEAD is not the committed tip of $3"; exit 1; }\nprintf "%%s\\n" "$*" >> "$PUSH_LOG"\necho "PUSHED pull request #42"\n' > "$m/tools/pr/app_push.sh" \
     && chmod +x "$m/tools/pr/app_push.sh" \
@@ -60,7 +64,8 @@ handoff_push_self_test() (
       git -C "$m" worktree remove --force "$w" 2>/dev/null
     done
     git -C "$m" branch -D "fix/$topic" >/dev/null 2>&1
-    cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/ref_privacy.py" "$m/tools/audit/seat/"
+    cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/ref_privacy.py" "$src/topic_grammar.py" "$m/tools/audit/seat/"
+    [ -z "${MUT:-}" ] || grep -v "# mut:$MUT\$" "$src/pr_args.sh" > "$m/tools/audit/seat/pr_args.sh"
     [ "$topic" = h ] && git -C "$m" worktree add -q -b fix/h "$wr/fix-h" origin/fix/h
     [ "$exists" = "$t/pr-exists" ] && : > "$exists"
     : > "$t/push"
@@ -81,6 +86,12 @@ handoff_push_self_test() (
   ck "null control: the update path pushes its head once" $?
   ! git -C "$t/wt$i/fix-h" symbolic-ref -q HEAD >/dev/null 2>&1
   ck "the update path leaves its worktree detached too" $?
+  # Its merges of the code head and of main install the claim-file and ledger merge drivers first (pr_args.sh's helper).
+  : > "$DRV_LOG"; run update
+  [ "$(grep -c -E '^(env_drift|ledger_merge).py --install' "$DRV_LOG")" = 4 ]
+  ck "the update path installs the merge drivers before each of its two merges" $?
+  : > "$DRV_LOG"; MUT=mdinstall run update; ! grep -qE '^(env_drift|ledger_merge).py --install' "$DRV_LOG"
+  ck "  mutant mut:mdinstall (its line deleted): the update path merges with no driver installed" $?
   # A second update reuses the detached worktree the first left: it re-attaches the branch (checkout -B),
   # so the stub's committed-tip check (app_push.sh's) passes; origin's fix/h moves first, so a reset
   # on the detached HEAD would leave the local branch behind it.
@@ -95,6 +106,12 @@ handoff_push_self_test() (
   run trailer "$(git -C "$o" rev-parse handoff/t)"
   [ "$(cat "$t/rc")" = 1 ] && [ ! -s "$t/push" ] && grep -q 'co-author-trailer in the message of' "$t/out"
   ck "a code head carrying a co-author trailer is refused, and nothing is pushed" $?
+  # R11-INSTR-ref-names: a PR head origin holds in another case is refused before any push; `run open` above is its null.
+  git -C "$o" branch fix/G "$base"
+  run open
+  [ "$(cat "$t/rc")" = 1 ] && [ ! -s "$t/push" ] && grep -q 'fix/g collides ignoring case with refs/heads/fix/G' "$t/out"
+  ck "a PR head origin holds in another case is refused, and nothing is pushed" $?
+  git -C "$o" branch -D fix/G >/dev/null
   rm -rf "$t"
   echo "handoff_push self-test: $n checks, $f failed"
   [ "$f" = 0 ]
@@ -127,6 +144,14 @@ push_app() { # <tail count>: the push, asynchronously into its log; its REFUSE/P
 git fetch -q origin "handoff/$TOPIC" || { echo "no handoff/$TOPIC"; exit 1; }
 T="origin/handoff/$TOPIC"
 git merge-base --is-ancestor "$CODE" "$T" || { echo "code head $CODE is not under $T"; exit 1; }
+# The PR head takes one spelling (topic_grammar.py, R11-INSTR-ref-names): a name origin holds in another
+# case is two refs a case-insensitive checkout cannot hold, so it is refused before anything is pushed.
+tw=$(git ls-remote --heads origin | python3 -I "$SEAT/topic_grammar.py" case-twins "refs/heads/$BR"); rc=$?
+case $rc in
+  0) ;;
+  1) echo "REFUSE: $BR collides ignoring case with $(echo $tw) on origin; archive the old spelling first (topic_grammar.py census); nothing pushed"; exit 1 ;;  # mut:hptwin
+  *) echo "REFUSE: the case check of $BR could not run (rc $rc); nothing pushed"; exit 1 ;;
+esac
 CODE=$(git rev-parse "$CODE")
 # Every commit the code head adds over main, judged before any worktree or pull
 # request exists: the cloud harness pushed handoff/<topic> with no guard of its
@@ -173,7 +198,7 @@ E
 echo "intended closes: ${ISSUES:-none}"
 if [ -d "$WT" ] && gh pr view "$BR" --json number >/dev/null 2>&1; then  # update an open PR to a new code head
   N=$(gh pr view "$BR" --json number --jq .number)
-  ( cd "$WT" && git fetch -q origin "$BR" && git checkout -q --force -B "$BR" "origin/$BR" && GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com git merge --no-edit -q "$CODE" && git fetch -q origin main && git merge --no-edit -q origin/main && { python3 tests/env_drift.py --drop-inherited "$(git rev-parse origin/main)" >/dev/null 2>&1; git diff --quiet || git commit -qam "claims: drop the claims main already carries after the main merge"; } ) || { echo "MERGE of $CODE (or main) into $BR failed"; exit 1; }
+  ( cd "$WT" && git fetch -q origin "$BR" && git checkout -q --force -B "$BR" "origin/$BR" && GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com merge_main_with_drivers "$WT" "$CODE" -q && git fetch -q origin main && merge_main_with_drivers "$WT" origin/main -q && { python3 tests/env_drift.py --drop-inherited "$(git rev-parse origin/main)" >/dev/null 2>&1; git diff --quiet || git commit -qam "claims: drop the claims main already carries after the main merge"; } ) || { echo "MERGE of $CODE (or main) into $BR failed"; exit 1; }
   H=$(git -C "$WT" rev-parse HEAD)
   PYTHONPATH="$PRT" python3 - "$B" "$H" "$CODE" <<'E3'
 import sys; from head_note import prefix
@@ -190,7 +215,7 @@ if [ -d "$WT" ]; then git worktree remove --force "$WT"; git branch -D "$BR" >/d
 git worktree add -q -b "$BR" "$WT" "$CODE" || exit 1
 if [ -n "$MM" ]; then
   git fetch -q origin main
-  ( cd "$WT" && GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com git merge --no-edit -q origin/main ) || { echo "MERGE CONFLICT merging origin/main"; exit 1; }
+  merge_main_with_drivers "$WT" origin/main -q || { echo "MERGE CONFLICT merging origin/main"; exit 1; }
   ( cd "$WT" && python3 tests/env_drift.py --drop-inherited "$(git -C "$WT" rev-parse origin/main)" >/dev/null 2>&1; if ! git diff --quiet; then GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com git commit -qam "claims: drop the claims main already carries after the main merge"; fi )
   MH=$(git -C "$WT" rev-parse HEAD)
   PYTHONPATH="$PRT" python3 - "$B" "$MH" "$CODE" "$(git rev-parse origin/main)" <<'E2'

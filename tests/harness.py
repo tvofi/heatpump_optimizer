@@ -12,6 +12,8 @@ runners in one directory would be worse than a small amount of duplication.
 """
 from __future__ import annotations
 
+import asyncio
+import inspect
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -26,8 +28,8 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(_ROOT, "tests"))
 sys.path.insert(0, os.path.join(_ROOT, "custom_components"))
 
-from homeassistant.config_entries import ConfigEntryState
-from homeassistant.helpers.typing import UNDEFINED
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 
 UTC = timezone.utc
 
@@ -179,6 +181,7 @@ class FakeHass:
         self.states = FakeStates(states)
         self.data = {}
         self.services = FakeServices()
+        self.auth = FakeAuth()
         self.config = FakeConfig()
         self.config_entries = FakeConfigEntries()
         self.http = FakeHttp()
@@ -204,13 +207,42 @@ class FakeHass:
         return func(*args)
 
 
-class FakeServiceCall:
-    """The slice of ``ServiceCall`` the integration's handlers read."""
+class FakeUser:
+    """The slice of ``homeassistant.auth.models.User`` the admin gate reads."""
 
-    def __init__(self, domain, service, data) -> None:
+    def __init__(self, user_id: str, *, is_admin: bool) -> None:
+        self.id = user_id
+        self.is_admin = is_admin
+
+
+class FakeAuth:
+    """``hass.auth``'s user lookup: ``None`` for an id the store does not hold."""
+
+    def __init__(self) -> None:
+        self.users: dict[str, FakeUser] = {}
+
+    def add_user(self, user_id: str, *, is_admin: bool) -> FakeUser:
+        self.users[user_id] = FakeUser(user_id, is_admin=is_admin)
+        return self.users[user_id]
+
+    async def async_get_user(self, user_id: str):
+        return self.users.get(user_id)
+
+
+class FakeServiceCall:
+    """The slice of ``ServiceCall`` the integration's handlers read.
+
+    ``context`` is upstream's: a call made with none gets a fresh one with no
+    user, as ``ServiceRegistry.async_call`` builds it.
+    """
+
+    def __init__(self, domain, service, data, context=None) -> None:
+        from homeassistant.core import Context
+
         self.domain = domain
         self.service = service
         self.data = dict(data or {})
+        self.context = context if context is not None else Context()
 
 
 class FakeServices:
@@ -229,23 +261,28 @@ class FakeServices:
         self.calls = []
         self._registry: dict[str, dict] = {}
         self._schemas: dict[tuple, object] = {}
+        self.supports_response: dict[tuple, object] = {}
 
-    async def async_call(self, domain, service, data=None, **kwargs):
+    async def async_call(self, domain, service, data=None, blocking=False, context=None, **kwargs):
         self.calls.append((domain, service, data))
         handler = self._registry.get(domain, {}).get(service)
         if handler is None:
             return None
         schema = self._schemas.get((domain, service))
         payload = schema(dict(data or {})) if schema is not None else dict(data or {})
-        return await handler(FakeServiceCall(domain, service, payload))
+        return await handler(FakeServiceCall(domain, service, payload, context))
 
-    def async_register(self, domain, service, handler, schema=None, **kwargs):
+    def async_register(self, domain, service, handler, schema=None, supports_response=None, **kwargs):
+        # ``supports_response`` is upstream's fifth positional parameter, which
+        # ``async_register_admin_service`` passes positionally.
         self._registry.setdefault(domain, {})[service] = handler
         self._schemas[(domain, service)] = schema
+        self.supports_response[(domain, service)] = supports_response
 
     def async_remove(self, domain, service):
         self._registry.get(domain, {}).pop(service, None)
         self._schemas.pop((domain, service), None)
+        self.supports_response.pop((domain, service), None)
 
     def async_services(self) -> dict:
         return self._registry
@@ -277,8 +314,7 @@ class FakeConfigEntries:
         if options is not None:
             kwargs["options"] = options
         for key, value in kwargs.items():
-            if value is not UNDEFINED:  # upstream: a keyword left UNDEFINED
-                setattr(entry, key, value)
+            setattr(entry, key, value)
         self.updated.append(getattr(entry, "entry_id", None))
 
     def async_entries(self, domain=None):
@@ -533,11 +569,17 @@ class FakeEntry:
         # handlers act only on LOADED entries, so a test that calls one must
         # have gone through that path rather than ``async_setup_entry`` alone.
         self.state = ConfigEntryState.NOT_LOADED
+        # Upstream's ``disabled_by``: None on an enabled entry.
+        self.disabled_by = None
         self._on_unload = []
         # The names of the background tasks handed to the entry, in order.
         self.background_tasks: list[str] = []
         # Reauth flows the entry was asked to start (D10-s1-03).
         self.reauth_starts = 0
+
+    # Home Assistant's stop calls these, the stub's (upstream's) bodies: no unload.
+    async_shutdown = ConfigEntry.async_shutdown
+    async_cancel_retry_setup = ConfigEntry.async_cancel_retry_setup
 
     def add_update_listener(self, listener):
         return lambda: None
@@ -597,29 +639,72 @@ async def ha_setup_entry(integration, hass, entry) -> bool:
     if entry not in hass.config_entries.entries:
         hass.config_entries.entries.append(entry)
     entry.state = ConfigEntryState.SETUP_IN_PROGRESS
-    ok = await integration.async_setup_entry(hass, entry)
+    try:
+        ok = await integration.async_setup_entry(hass, entry)
+    except (ConfigEntryNotReady, ConfigEntryAuthFailed) as err:
+        # ``ConfigEntry.async_setup`` catches both, sets the state and runs
+        # ``_async_process_on_unload`` before the retry or the reauth flow, so
+        # a failed attempt's registrations never reach the next one (D1-s1-02).
+        # Re-raised: the manager's retry is not modelled, and a test asserts
+        # on the exception.
+        entry.state = (ConfigEntryState.SETUP_RETRY
+                       if isinstance(err, ConfigEntryNotReady)
+                       else ConfigEntryState.SETUP_ERROR)
+        await _process_on_unload(entry)
+        raise
     entry.state = ConfigEntryState.LOADED if ok else ConfigEntryState.SETUP_ERROR
     return ok
+
+
+async def _process_on_unload(entry) -> None:
+    """``ConfigEntry._async_process_on_unload``: pop each ``async_on_unload``
+    callback LIFO, schedule an awaitable it returns as an eager task, and await
+    those tasks before returning. Upstream bounds the wait at 10 s and logs a
+    failure; this raises it, which no passing upstream unload can trip."""
+    on_unload = getattr(entry, "_on_unload", None)
+    loop = asyncio.get_running_loop()
+    tasks = []
+    while on_unload:
+        job = on_unload.pop()()
+        if job is not None and inspect.isawaitable(job):
+            # ``loop=`` as ``homeassistant.util.async_.create_eager_task``
+            # passes it: on 3.13 an eager ``Task`` built without one reads
+            # ``None.is_running()`` and raises (the coverage lane's floor).
+            tasks.append(asyncio.Task(job, loop=loop, eager_start=True)
+                         if inspect.iscoroutine(job) else asyncio.ensure_future(job))
+    if tasks:
+        await asyncio.gather(*tasks)
 
 
 async def ha_unload_entry(integration, hass, entry) -> bool:
     """Unload an entry the way ``ConfigEntry.async_unload`` does (2024.6+).
 
-    On success the manager runs the ``async_on_unload`` callbacks, deletes
-    ``runtime_data`` and sets the state back to NOT_LOADED -- so a test that
-    reads ``entry.runtime_data`` after an unload gets the AttributeError a
-    stale reader would get in Home Assistant, not yesterday's coordinator.
+    On success the manager runs the ``async_on_unload`` callbacks in its order
+    (``_process_on_unload``: last registered first, a returned coroutine
+    awaited). It then deletes ``runtime_data`` and sets the state back to
+    NOT_LOADED. A test that reads ``entry.runtime_data`` after an unload so gets
+    the AttributeError a stale reader would get in Home Assistant, not
+    yesterday's coordinator.
     """
     ok = await integration.async_unload_entry(hass, entry)
     if ok:
-        for callback in list(getattr(entry, "_on_unload", ())):
-            callback()
-        if hasattr(entry, "_on_unload"):
-            entry._on_unload.clear()
+        await _process_on_unload(entry)
         if hasattr(entry, "runtime_data"):
             delattr(entry, "runtime_data")
         entry.state = ConfigEntryState.NOT_LOADED
     return ok
+
+
+def ha_stop(hass) -> None:
+    """Stop Home Assistant the way its entry manager sees it (2026.12.0).
+
+    ``ConfigEntries._async_shutdown``, listening on ``EVENT_HOMEASSISTANT_STOP``,
+    calls each entry's ``async_shutdown``, which only cancels a setup retry:
+    ``async_unload_entry`` never runs, and the process ends with each entry's
+    stores as they were. ``tests/ha_contract.py`` pins the upstream half.
+    """
+    for entry in hass.config_entries.entries:
+        entry.async_shutdown()
 
 
 def minutes_ago(minutes: float, now: datetime | None = None) -> datetime:

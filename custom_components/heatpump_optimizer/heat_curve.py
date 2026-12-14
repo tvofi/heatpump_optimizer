@@ -50,14 +50,16 @@ import logging
 import math
 import time
 from collections import deque
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.util import dt as dt_util
 
-from . import off_restore
+from . import fault_hold, off_restore
 from .const import DOMAIN, HEAT_CURVE_KIND_PERSISTENT
+from .entry_config import EntryConfig
 from .payload import CurrentAction, Ecl110Payload
 from .inputs import NumberReading, number_reading, setpoint_step, write_setpoint
 from .log_latch import log_held
@@ -109,6 +111,16 @@ def state_for(entry: Any) -> HeatCurveState:
     return held
 
 
+def commanded(config: Mapping[str, Any]) -> bool:
+    """Whether :func:`publish` has a sink: an ECL110 command topic or the curve entity.
+
+    The state topic only reads. Without a sink no displace leaves the
+    integration, so nothing applies a learned curve bias either.
+    """
+    parsed = EntryConfig.from_mapping(config)
+    return bool(parsed.ecl110_displace_set_topic or parsed.ecl110_command_topic or parsed.heat_curve_displace_entity)
+
+
 def _restorer(config: Any) -> off_restore.Restorer | None:
     entity_id = config.heat_curve_displace_entity
     if not entity_id:
@@ -150,7 +162,7 @@ def _persistent_restored(entry: Any, entity_id: str, value: float) -> None:
     _record_write(state, value, dt_util.utcnow(), state.get("written"))
 
 
-off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint)
+off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint, cooling=True)
 
 
 def _mqtt_restorer(config: Any) -> off_restore.Restorer | None:
@@ -177,7 +189,7 @@ def _mqtt_restorer(config: Any) -> off_restore.Restorer | None:
     return off_restore.Restorer(set_topic or command_topic, write_neutral, neutral=0.0)
 
 
-off_restore.register_consumer(MQTT_CONSUMER, _mqtt_restorer)
+off_restore.register_consumer(MQTT_CONSUMER, _mqtt_restorer, cooling=True)
 
 
 def ecl110_legacy_payload(
@@ -209,6 +221,16 @@ def ecl110_legacy_payload(
             "pre_heat_urgency": current_action.get("pre_heat_urgency"),
         },
     }
+
+
+def already_sent(last: Ecl110Payload, reported: float, displace_int: int, heat_pump_on: bool) -> bool:
+    """Whether a step boundary's command is the one in force: the displace
+    ``reported`` (the device's, or the last computed) and the ``last`` payload
+    :func:`publish` sent both carry it, with the same supply. A displace the
+    fault hold kept back (:mod:`fault_hold`) was never sent, so it is owed.
+    """
+    command = last.get("command", {})
+    return float(displace_int) == reported == command.get("displace") and command.get("heat_pump_on") == bool(heat_pump_on)
 
 
 async def publish_ecl110_topics(
@@ -274,13 +296,20 @@ async def publish(
     legacy_payload: Ecl110Payload,
     *,
     mode_off: bool = False,
-) -> None:
+    released: bool = False,
+) -> bool:
     """Fan one displace out: the MQTT arms first, then the entity arm.
 
     ``entry`` keys the arm's record and its latches, so the coordinator
     carries no attribute and is not handed in. Either arm is armed for the
-    off restore before it writes.
+    off restore before it writes. Nothing is sent while the pump's fault
+    alarm holds (:mod:`fault_hold`): this is every displace's one sink, so the
+    cycle, the step tick, the peak guard's engage and its release are all
+    suspended. False where the hold kept the displace back, so the caller
+    records no send.
     """
+    if fault_hold.holding(entry, hass, config, off=mode_off, released=released):
+        return False
     await off_restore.async_arm(hass, entry, config, MQTT_CONSUMER)  # no topic: no restorer, a no-op
     await publish_ecl110_topics(
         hass,
@@ -294,6 +323,7 @@ async def publish(
     if config.heat_curve_displace_entity and not mode_off:
         persistent = config.heat_curve_target_kind == HEAT_CURVE_KIND_PERSISTENT
         await (write_persistent if persistent else write_displace)(hass, entry, config, displace_int)
+    return True
 
 
 def range_excludes_zero(reading: NumberReading) -> bool:

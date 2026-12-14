@@ -28,6 +28,7 @@ from typing import Any, Final
 import numpy as np
 
 from . import mixing_valve
+from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
 from .wood_fuel import wood_furnace_on
@@ -51,6 +52,7 @@ from .const import (
     CONF_HEAT_PUMP_SWITCH_ENTITY,
     CONF_HOUSE_POWER_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
+    CONF_LOWER_EMITTER,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET,
     CONF_MIXING_VALVE_TARGET_ENTITY,
@@ -58,6 +60,7 @@ from .const import (
     CONF_POWER_ENTITY,
     CONF_PV_PRODUCTION_ENTITY,
     CONF_SOLAR_RADIATION_ENTITY,
+    CONF_UPPER_EMITTER,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_WOOD_TANK_BOTTOM_ENTITY,
     CONF_WOOD_TANK_TOP_ENTITY,
@@ -184,6 +187,7 @@ _SV: dict[str, str] = {
     "Indoor temperature": "Inomhustemperatur",
     "Lower floor temperature": "Temperatur nedre plan",
     "Floor loop return": "Golvslingans retur",
+    "Radiator loop return": "Radiatorkretsens retur",
     "Heat pump switch": "Värmepumpens brytare",
     "Power meter": "Effektmätare",
     "Energy meter": "Energimätare",
@@ -204,6 +208,8 @@ _SV: dict[str, str] = {
     "Heat pump": "Värmepump",
     "Heat pump tank": "Värmepumpstank",
     "Buffer tank": "Buffertank",
+    "System water": "Systemvatten",
+    "System water temperature": "Systemvattnets temperatur",
     "Mixing valve": "Blandningsventil",
     "Hot water tank": "Varmvattentank",
     "Wood furnace tank": "Vedpannans tank",
@@ -223,6 +229,21 @@ _SV: dict[str, str] = {
     "Valve on the radiators, slab fed direct":
         "Ventil på elementen, plattan matas direkt",
     "Separate slab shunt": "Separat plattshunt",
+    "Valve on the upper floor, lower floor fed direct":
+        "Ventil på övervåningen, nedervåningen matas direkt",
+    "Separate lower floor shunt": "Separat shunt för nedervåningen",
+    "Only the upper floor circuit sits behind the valve; the lower "
+    "floor circuit drinks raw tank water.":
+        "Bara övervåningens krets sitter bakom ventilen; nedervåningens "
+        "krets får outblandat tankvatten.",
+    "A second shunt on the lower floor circuit. Recorded as a known "
+    "layout; not selectable until physics exists for it.":
+        "En andra shunt på nedervåningens krets. Känd layout; går inte att "
+        "välja förrän fysiken för den finns.",
+    "a throttling valve, two zones, and no wood-tank probe (no "
+    "model exists for two tanks with a direct-fed lower floor)":
+        "en strypande ventil, två zoner och ingen vedtanksgivare (modell "
+        "saknas för två tankar med direktmatad nedervåning)",
     "Everything the pump makes reaches the emitters; the tank is a "
     "pass-through with a standing loss.":
         "Allt pumpen producerar når värmeavgivarna; tanken är en "
@@ -273,6 +294,8 @@ _DE: dict[str, str] = {
         "Temperatur Untergeschoss",
     "Floor loop return":
         "Fußbodenkreis-Rücklauf",
+    "Radiator loop return":
+        "Heizkörperkreis-Rücklauf",
     "Heat pump switch":
         "Wärmepumpenschalter",
     "Power meter":
@@ -313,6 +336,10 @@ _DE: dict[str, str] = {
         "Wärmepumpenspeicher",
     "Buffer tank":
         "Pufferspeicher",
+    "System water":
+        "Systemwasser",
+    "System water temperature":
+        "Systemwassertemperatur",
     "Mixing valve":
         "Mischventil",
     "Hot water tank":
@@ -345,6 +372,16 @@ _DE: dict[str, str] = {
         "Ventil am Heizkörperkreis, Estrich direkt versorgt",
     "Separate slab shunt":
         "Separate Estrich-Beimischung",
+    "Valve on the upper floor, lower floor fed direct":
+        "Ventil am Obergeschoss, Untergeschoss direkt versorgt",
+    "Separate lower floor shunt":
+        "Separate Beimischung im Untergeschoss",
+    "Only the upper floor circuit sits behind the valve; the lower floor circuit drinks raw tank water.":
+        "Nur der Kreis des Obergeschosses liegt hinter dem Ventil; der Kreis des Untergeschosses bezieht ungemischtes Speicherwasser.",
+    "A second shunt on the lower floor circuit. Recorded as a known layout; not selectable until physics exists for it.":
+        "Eine zweite Beimischung im Kreis des Untergeschosses. Als bekanntes Layout erfasst; nicht wählbar, bis es dafür ein Physikmodell gibt.",
+    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed lower floor)":
+        "ein drosselndes Ventil, zwei Zonen und kein Holzspeicher-Fühler (es gibt kein Modell für zwei Speicher mit direkt versorgtem Untergeschoss)",
     "Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss.":
         "Alles, was die Pumpe erzeugt, erreicht die Heizflächen; der Speicher ist nur ein Durchlauf mit Standverlust.",
     "The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank.":
@@ -369,8 +406,243 @@ _DE: dict[str, str] = {
         "Kosten der Sensorlücken (leere Slots, geschätzte Mehrkosten / Monat)",
 }
 
+#: Finnish, keyed and falling back the same way (R11-OWNER-LANGUAGES).
+_FI: dict[str, str] = {
+    "Outdoor temperature": "Ulkolämpötila",
+    "Solar radiation": "Auringonsäteily",
+    "PV production": "Aurinkopaneelien tuotanto",
+    "Indoor temperature": "Sisälämpötila",
+    "Lower floor temperature": "Alakerran lämpötila",
+    "Floor loop return": "Lattiapiirin paluu",
+    "Radiator loop return": "Patteripiirin paluu",
+    "Heat pump switch": "Lämpöpumpun kytkin",
+    "Power meter": "Tehomittari",
+    "Energy meter": "Energiamittari",
+    "Whole-house power": "Koko talon teho",
+    "Operating mode": "Toimintatila",
+    "Defrosting": "Sulatus",
+    "Online status": "Yhteyden tila",
+    "Fault alarm": "Vikahälytys",
+    "Buffer tank temperature": "Puskurivaraajan lämpötila",
+    "Valve target": "Venttiilin asetusarvo",
+    "Hot water temperature": "Käyttöveden lämpötila",
+    "Stove or flue sensor": "Takan tai savukaasun anturi",
+    "Wood tank top": "Puukattilan varaajan yläosa",
+    "Wood tank bottom": "Puukattilan varaajan alaosa",
+    "Valve outlet temperature": "Venttiilin lähtölämpötila",
+    "House: two zones": "Talo: kaksi vyöhykettä",
+    "House: one zone": "Talo: yksi vyöhyke",
+    "Heat pump": "Lämpöpumppu",
+    "Heat pump tank": "Lämpöpumpun varaaja",
+    "Buffer tank": "Puskurivaraaja",
+    "Mixing valve": "Sekoitusventtiili",
+    "Hot water tank": "Käyttövesivaraaja",
+    "Wood furnace tank": "Puukattilan varaaja",
+    "Outside": "Ulkona",
+    "not configured": "ei määritetty",
+    "used as a store up to": "käytetään varastona enintään",
+    "too small to store": "liian pieni varastoimaan",
+    "none (delivery is not throttled)": "ei mitään (luovutusta ei kuristeta)",
+    "(refilled through a coil in the wood tank)": "(täyttyy puukattilan varaajan kierukan kautta)",
+    "modelled as its own store": "mallinnetaan omana varastonaan",
+    "(modelled as heat into the heat-pump tank)": "(mallinnetaan lämpönä lämpöpumpun varaajaan)",
+    "No mixing valve": "Ei sekoitusventtiiliä",
+    "One tank behind a valve": "Yksi varaaja venttiilin takana",
+    "Two tanks, one 4-way valve": "Kaksi varaajaa, yksi 4-tieventtiili",
+    "Valve on the radiators, slab fed direct": "Venttiili pattereilla, laatta syötetään suoraan",
+    "Separate slab shunt": "Erillinen laatan shuntti",
+    "Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss.":
+        "Kaikki, mitä pumppu tuottaa, päätyy lämmönluovuttimiin; varaaja on läpivirtaus, jolla on pysyvä lämpöhäviö.",
+    "The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank.":
+        "Venttiili säätää yhtä yhteistä virtausta kaikkiin piireihin; mahdollinen puulämpö lasketaan mukaan lämpöpumpun varaajaan.",
+    "A wood tank beside the heat-pump tank; the valve draws wood-first while usable and feeds both floors in parallel.":
+        "Puukattilan varaaja on lämpöpumpun varaajan vieressä; venttiili ottaa ensin puulämpöä niin kauan kuin se on käytettävissä ja syöttää molempia kerroksia rinnakkain.",
+    "Only the radiator circuit sits behind the valve; the slab drinks raw tank water.":
+        "Vain patteripiiri on venttiilin takana; laatta saa sekoittamatonta varaajan vettä.",
+    "A second shunt on the slab circuit. Recorded as a known layout; not selectable until physics exists for it.":
+        "Toinen shuntti laattapiirissä. Tallennettu tunnettuna kytkentänä; ei valittavissa, ennen kuin sille on fysiikkaa.",
+    "no throttling mixing valve configured": "ei kuristavaa sekoitusventtiiliä määritetty",
+    "a throttling mixing valve": "kuristava sekoitusventtiili",
+    "a throttling valve, two zones and a wood-tank top probe":
+        "kuristava venttiili, kaksi vyöhykettä ja anturi puukattilan varaajan yläosassa",
+    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed slab)":
+        "kuristava venttiili, kaksi vyöhykettä eikä puukattilan varaajan anturia (kahdelle varaajalle ja suoraan syötetylle laatalle ei ole mallia)",
+    "not selectable: no model variant exists yet": "ei valittavissa: mallivarianttia ei ole vielä",
+    "Sensor-gap cost (empty slots, estimated extra / month)":
+        "Anturiaukkojen kustannus (tyhjät paikat, arvioitu lisäkustannus / kk)",
+    "System water": "Järjestelmän vesi",
+    "System water temperature": "Järjestelmän veden lämpötila",
+    "Valve on the upper floor, lower floor fed direct":
+        "Venttiili yläkerrassa, alakerta syötetään suoraan",
+    "Separate lower floor shunt": "Erillinen alakerran shuntti",
+    "Only the upper floor circuit sits behind the valve; the lower floor circuit drinks raw tank water.":
+        "Vain yläkerran piiri on venttiilin takana; alakerran piiri saa sekoittamatonta varaajan vettä.",
+    "A second shunt on the lower floor circuit. Recorded as a known layout; not selectable until physics exists for it.":
+        "Toinen shuntti alakerran piirissä. Tallennettu tunnettuna kytkentänä; ei valittavissa, ennen kuin sille on fysiikkaa.",
+    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed lower floor)":
+        "kuristava venttiili, kaksi vyöhykettä eikä puukattilan varaajan anturia (kahdelle varaajalle ja suoraan syötetylle alakerralle ei ole mallia)",
+}
+
+#: Norwegian Bokmål, keyed and falling back the same way (R11-OWNER-LANGUAGES).
+_NB: dict[str, str] = {
+    "Outdoor temperature": "Utetemperatur",
+    "Solar radiation": "Solinnstråling",
+    "PV production": "Solcelleproduksjon",
+    "Indoor temperature": "Innetemperatur",
+    "Lower floor temperature": "Temperatur nedre etasje",
+    "Floor loop return": "Retur gulvvarmekrets",
+    "Radiator loop return": "Retur radiatorkrets",
+    "Heat pump switch": "Varmepumpens bryter",
+    "Power meter": "Effektmåler",
+    "Energy meter": "Energimåler",
+    "Whole-house power": "Husets totale effekt",
+    "Operating mode": "Driftsmodus",
+    "Defrosting": "Avriming",
+    "Online status": "Tilkoblingsstatus",
+    "Fault alarm": "Feilalarm",
+    "Buffer tank temperature": "Temperatur buffertank",
+    "Valve target": "Ventilens settpunkt",
+    "Hot water temperature": "Varmtvannstemperatur",
+    "Stove or flue sensor": "Ovns- eller røykgassføler",
+    "Wood tank top": "Toppen av vedkjeltanken",
+    "Wood tank bottom": "Bunnen av vedkjeltanken",
+    "Valve outlet temperature": "Ventilens utgangstemperatur",
+    "House: two zones": "Hus: to soner",
+    "House: one zone": "Hus: én sone",
+    "Heat pump": "Varmepumpe",
+    "Heat pump tank": "Varmepumpetank",
+    "Buffer tank": "Buffertank",
+    "Mixing valve": "Shuntventil",
+    "Hot water tank": "Varmtvannsbereder",
+    "Wood furnace tank": "Vedkjeltank",
+    "Outside": "Ute",
+    "not configured": "ikke konfigurert",
+    "used as a store up to": "brukes som lager opp til",
+    "too small to store": "for liten til å lagre",
+    "none (delivery is not throttled)": "ingen (leveransen strupes ikke)",
+    "(refilled through a coil in the wood tank)": "(fylles på via en spiral i vedkjeltanken)",
+    "modelled as its own store": "modelleres som et eget lager",
+    "(modelled as heat into the heat-pump tank)": "(modelleres som varme inn i varmepumpetanken)",
+    "No mixing valve": "Ingen shuntventil",
+    "One tank behind a valve": "Én tank bak en ventil",
+    "Two tanks, one 4-way valve": "To tanker, én 4-veisventil",
+    "Valve on the radiators, slab fed direct": "Ventil på radiatorene, platen mates direkte",
+    "Separate slab shunt": "Separat platesjunt",
+    "Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss.":
+        "Alt pumpen produserer når varmeavgiverne; tanken er en gjennomstrømning med stillstandstap.",
+    "The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank.":
+        "Ventilen regulerer én felles strøm til alle kretser; eventuell vedvarme regnes inn i varmepumpetanken.",
+    "A wood tank beside the heat-pump tank; the valve draws wood-first while usable and feeds both floors in parallel.":
+        "En vedkjeltank ved siden av varmepumpetanken; ventilen tar først fra veden så lenge den kan brukes og mater begge etasjene parallelt.",
+    "Only the radiator circuit sits behind the valve; the slab drinks raw tank water.":
+        "Bare radiatorkretsen sitter bak ventilen; platen får ublandet tankvann.",
+    "A second shunt on the slab circuit. Recorded as a known layout; not selectable until physics exists for it.":
+        "En ekstra shunt på platekretsen. Registrert som et kjent oppsett; kan ikke velges før fysikken for det finnes.",
+    "no throttling mixing valve configured": "ingen strupende shuntventil konfigurert",
+    "a throttling mixing valve": "en strupende shuntventil",
+    "a throttling valve, two zones and a wood-tank top probe":
+        "en strupende ventil, to soner og en føler i toppen av vedkjeltanken",
+    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed slab)":
+        "en strupende ventil, to soner og ingen vedkjeltankføler (det finnes ingen modell for to tanker med direktematet plate)",
+    "not selectable: no model variant exists yet":
+        "kan ikke velges: ingen modellvariant finnes ennå",
+    "Sensor-gap cost (empty slots, estimated extra / month)":
+        "Kostnad for sensorhull (tomme plasser, anslått ekstrakostnad / måned)",
+    "System water": "Systemvann",
+    "System water temperature": "Temperatur systemvann",
+    "Valve on the upper floor, lower floor fed direct":
+        "Ventil i øvre etasje, nedre etasje mates direkte",
+    "Separate lower floor shunt": "Separat shunt for nedre etasje",
+    "Only the upper floor circuit sits behind the valve; the lower floor circuit drinks raw tank water.":
+        "Bare kretsen i øvre etasje sitter bak ventilen; kretsen i nedre etasje får ublandet tankvann.",
+    "A second shunt on the lower floor circuit. Recorded as a known layout; not selectable until physics exists for it.":
+        "En ekstra shunt på kretsen i nedre etasje. Registrert som et kjent oppsett; kan ikke velges før fysikken for det finnes.",
+    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed lower floor)":
+        "en strupende ventil, to soner og ingen vedkjeltankføler (det finnes ingen modell for to tanker med direktematet nedre etasje)",
+}
+
+#: Danish, keyed and falling back the same way (R11-OWNER-LANGUAGES).
+_DA: dict[str, str] = {
+    "Outdoor temperature": "Udetemperatur",
+    "Solar radiation": "Solindstråling",
+    "PV production": "Solcelleproduktion",
+    "Indoor temperature": "Indetemperatur",
+    "Lower floor temperature": "Temperatur nedre etage",
+    "Floor loop return": "Returløb gulvvarmekreds",
+    "Radiator loop return": "Returløb radiatorkreds",
+    "Heat pump switch": "Varmepumpens afbryder",
+    "Power meter": "Effektmåler",
+    "Energy meter": "Energimåler",
+    "Whole-house power": "Husets samlede effekt",
+    "Operating mode": "Driftstilstand",
+    "Defrosting": "Afrimning",
+    "Online status": "Forbindelsesstatus",
+    "Fault alarm": "Fejlalarm",
+    "Buffer tank temperature": "Buffertankens temperatur",
+    "Valve target": "Ventilens setpunkt",
+    "Hot water temperature": "Varmtvandstemperatur",
+    "Stove or flue sensor": "Ovn- eller røggasføler",
+    "Wood tank top": "Brændekedeltankens top",
+    "Wood tank bottom": "Brændekedeltankens bund",
+    "Valve outlet temperature": "Ventilens udgangstemperatur",
+    "House: two zones": "Hus: to zoner",
+    "House: one zone": "Hus: én zone",
+    "Heat pump": "Varmepumpe",
+    "Heat pump tank": "Varmepumpetank",
+    "Buffer tank": "Buffertank",
+    "Mixing valve": "Blandeventil",
+    "Hot water tank": "Varmtvandsbeholder",
+    "Wood furnace tank": "Brændekedeltank",
+    "Outside": "Ude",
+    "not configured": "ikke konfigureret",
+    "used as a store up to": "bruges som lager op til",
+    "too small to store": "for lille til at lagre",
+    "none (delivery is not throttled)": "ingen (leveringen drosles ikke)",
+    "(refilled through a coil in the wood tank)": "(genopfyldes via en spiral i brændekedeltanken)",
+    "modelled as its own store": "modelleres som et eget lager",
+    "(modelled as heat into the heat-pump tank)": "(modelleres som varme ind i varmepumpetanken)",
+    "No mixing valve": "Ingen blandeventil",
+    "One tank behind a valve": "Én tank bag en ventil",
+    "Two tanks, one 4-way valve": "To tanke, én 4-vejsventil",
+    "Valve on the radiators, slab fed direct": "Ventil på radiatorerne, pladen fødes direkte",
+    "Separate slab shunt": "Separat pladeshunt",
+    "Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss.":
+        "Alt, hvad pumpen producerer, når varmeafgiverne; tanken er en gennemstrømning med stilstandstab.",
+    "The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank.":
+        "Ventilen regulerer én fælles strøm til alle kredse; eventuel brændevarme regnes med i varmepumpetanken.",
+    "A wood tank beside the heat-pump tank; the valve draws wood-first while usable and feeds both floors in parallel.":
+        "En brændekedeltank ved siden af varmepumpetanken; ventilen tager først fra brændekedlen, så længe den kan bruges, og fodrer begge etager parallelt.",
+    "Only the radiator circuit sits behind the valve; the slab drinks raw tank water.":
+        "Kun radiatorkredsen sidder bag ventilen; pladen får ublandet tankvand.",
+    "A second shunt on the slab circuit. Recorded as a known layout; not selectable until physics exists for it.":
+        "En ekstra shunt på pladekredsen. Registreret som et kendt layout; kan ikke vælges, før fysikken til det findes.",
+    "no throttling mixing valve configured": "ingen drosslende blandeventil konfigureret",
+    "a throttling mixing valve": "en drosslende blandeventil",
+    "a throttling valve, two zones and a wood-tank top probe":
+        "en drosslende ventil, to zoner og en føler i toppen af brændekedeltanken",
+    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed slab)":
+        "en drosslende ventil, to zoner og ingen føler i brændekedeltanken (der findes ingen model for to tanke med direkte fodret plade)",
+    "not selectable: no model variant exists yet":
+        "kan ikke vælges: ingen modelvariant findes endnu",
+    "Sensor-gap cost (empty slots, estimated extra / month)":
+        "Omkostning ved sensorhuller (tomme pladser, anslået ekstraomkostning / måned)",
+    "System water": "Systemvand",
+    "System water temperature": "Systemvandets temperatur",
+    "Valve on the upper floor, lower floor fed direct":
+        "Ventil på øverste etage, nederste etage fødes direkte",
+    "Separate lower floor shunt": "Separat shunt til nederste etage",
+    "Only the upper floor circuit sits behind the valve; the lower floor circuit drinks raw tank water.":
+        "Kun kredsen på øverste etage sidder bag ventilen; kredsen på nederste etage får ublandet tankvand.",
+    "A second shunt on the lower floor circuit. Recorded as a known layout; not selectable until physics exists for it.":
+        "En ekstra shunt på kredsen på nederste etage. Registreret som et kendt layout; kan ikke vælges, før fysikken til det findes.",
+    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed lower floor)":
+        "en drosslende ventil, to zoner og ingen føler i brændekedeltanken (der findes ingen model for to tanke med direkte fodret nederste etage)",
+}
+
 #: The translated tables by language prefix; English is the key and needs none.
-_TRANSLATIONS: dict[str, dict[str, str]] = {"sv": _SV, "de": _DE}
+_TRANSLATIONS: dict[str, dict[str, str]] = {
+    "sv": _SV, "de": _DE, "fi": _FI, "nb": _NB, "da": _DA,
+}
 
 
 def _tr(text: str, language: str) -> str:
@@ -501,6 +773,68 @@ LAYOUTS: dict[str, Layout] = {
     )
 }
 
+#: The two layouts whose catalog text names each floor by an emitter: the
+#: valve's floor by radiators, the direct-fed or shunted floor by its slab.
+#: Where the install's own emitter answer for that floor says otherwise
+#: (R11-SEAM-product-text), the text names the floor by its position, as the
+#: card's zone boxes do; an answer not given keeps the emitter names.
+_LAYOUT_TEXT_POSITIONAL: dict[str, tuple[str, str, str]] = {
+    TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+        "Valve on the upper floor, lower floor fed direct",
+        "Only the upper floor circuit sits behind the valve; the lower "
+        "floor circuit drinks raw tank water.",
+        "a throttling valve, two zones, and no wood-tank probe (no "
+        "model exists for two tanks with a direct-fed lower floor)",
+    ),
+    TOPOLOGY_SLAB_SHUNT: (
+        "Separate lower floor shunt",
+        "A second shunt on the lower floor circuit. Recorded as a known "
+        "layout; not selectable until physics exists for it.",
+        "not selectable: no model variant exists yet",
+    ),
+}
+
+
+def _layouts_for(config: Mapping[str, Any]) -> list[Layout]:
+    """The catalog's layouts, each worded for this install.
+
+    The emitter names in a layout's text hold only while the answers agree
+    with them: the upper floor on radiators and the lower floor a slab. Any
+    answer that contradicts one gives those layouts their positional text.
+    """
+    answers = _zone_emitters(config, two_zone=True)
+    contradicted = answers["upper_zone"] not in (None, EMITTER_RADIATORS) or (
+        answers["lower_zone"] not in (None, EMITTER_FLOOR))
+    return [
+        _positional(layout) if contradicted and layout.key in _LAYOUT_TEXT_POSITIONAL else layout
+        for layout in LAYOUTS.values()
+    ]
+
+
+def _positional(layout: Layout) -> Layout:
+    """``layout`` with its text naming each floor by position."""
+    label, description, requirement = _LAYOUT_TEXT_POSITIONAL[layout.key]
+    return dataclass_replace(layout, label=label, description=description, requirement=requirement)
+
+
+def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> dict[str, str]:
+    """Every slot's title on this install, by what its probe measures.
+
+    The one table each published row naming a slot reads: the setup
+    diagram's slots and the sensor advisor's candidates. The floor-loop
+    return probe is drawn in the lower-zone box and sits on that zone's
+    emitter loop, so a radiator answer names it as such. A buffer the model
+    does not run as a store is the system's water, and its probe is titled
+    by that role, as the card titles the box (R11 D12 G6).
+    """
+    labels = {key: label for key, _place, label, _domains, _class in _SLOTS}
+    if zone_emitters["lower_zone"] == "radiators":
+        labels[CONF_FLOOR_RETURN_TEMP_ENTITY] = "Radiator loop return"
+    if not p.buffer_is_store:
+        labels[CONF_BUFFER_TANK_TEMP_ENTITY] = "System water temperature"
+    return labels
+
+
 def layout_edges(
     key: str,
     *,
@@ -583,6 +917,29 @@ def layout_edges(
     return edges
 
 
+def _zone_emitters(
+    config: Mapping[str, Any], *, two_zone: bool
+) -> dict[str, str | None]:
+    """Each drawn zone's emitter answer, by place (R11 D12 P2-G4).
+
+    The model puts the emitter loop on the lower answer whether or not there
+    are two zones (``presets.derive``), so the single-zone house, drawn at
+    ``upper_zone``, is the lower answer. An answer not given, or not one of
+    ``EMITTERS``, is None, and the card draws the box's positional type.
+    """
+
+    def answer(key: str) -> str | None:
+        value = config.get(key)
+        return value if value in EMITTERS else None
+
+    if two_zone:
+        return {
+            "upper_zone": answer(CONF_UPPER_EMITTER),
+            "lower_zone": answer(CONF_LOWER_EMITTER),
+        }
+    return {"upper_zone": answer(CONF_LOWER_EMITTER), "lower_zone": None}
+
+
 def describe_setup(
     config: dict[str, Any], language: str = "en"
 ) -> dict[str, Any]:
@@ -597,6 +954,8 @@ def describe_setup(
     """
     p = ThermalParameters.from_config(config)
     valve = mixing_valve.is_throttling(p.mixing_valve_mode)
+    zone_emitters = _zone_emitters(config, two_zone=p.two_zone_enabled)
+    labels = _slot_labels(p, zone_emitters)
     # Whether the wood tank is simulated as its own store, or folded into the
     # heat-pump tank. Both read from the model, never re-derived here, so a
     # picture cannot claim physics the model does not run (issue #40) — the
@@ -617,7 +976,7 @@ def describe_setup(
     slots = [
         {
             "key": key,
-            "label": _tr(label, language),
+            "label": _tr(labels.get(key, label), language),
             "place": _place_home(place, two_tank=two_tank),
             "entity": config.get(key) or None,
             # Carried so the card's picker offers only what the service will
@@ -673,10 +1032,10 @@ def describe_setup(
                 combi=p.combi_tank_active,
             )],
         }
-        for layout in LAYOUTS.values()
+        for layout in _layouts_for(config)
     ]
     positions = config.get(CONF_TOPOLOGY_POSITIONS) or {}
-    return {
+    setup: dict[str, Any] = {
         "language": language,
         "two_zone": p.two_zone_enabled,
         "dhw": p.dhw_enabled,
@@ -717,6 +1076,12 @@ def describe_setup(
         "slots": slots,
         "sensor_gaps": rank_sensor_gaps(config, language=language),
     }
+    # Published only where the install answered at least one emitter
+    # question, so an install that never did describes itself exactly as
+    # before; the card reads an absent field as the positional picture.
+    if any(zone_emitters.values()):
+        setup["zone_emitters"] = zone_emitters
+    return setup
 
 
 def _slot_lines(setup: dict[str, Any], place: str) -> list[str]:
@@ -781,8 +1146,11 @@ def render_text_summary(setup: dict[str, Any]) -> str:
     buf = setup["buffer"]
     tank = [
         # With a second modelled store the bare word "buffer" stops
-        # identifying which tank is meant, so name it by what fills it.
-        t("Heat pump tank" if two_tank else "Buffer tank")
+        # identifying which tank is meant, so name it by what fills it. A
+        # buffer the model does not run as a store is the system's water, as
+        # the card titles it (R11 D12 G6).
+        t(("Heat pump tank" if two_tank else "Buffer tank") if buf["is_store"]
+          else "System water")
         + f": {buf['volume_l']:.0f} L"
         + (
             f", {t('used as a store up to')} {buf['max_temp']:.0f} °C"
@@ -1179,10 +1547,8 @@ def rank_sensor_advisor(
             *buffer_cooling_rate_bounds(params.buffer_tank_volume),
         ),
     }
-    labels = {
-        key: _tr(label, language)
-        for key, _place, label, _domains, _class in _SLOTS
-    }
+    titles = _slot_labels(params, _zone_emitters(config, two_zone=params.two_zone_enabled))
+    labels = {key: _tr(title, language) for key, title in titles.items()}
     rows: list[SensorAdvisorRow] = []
     for key in candidates:
         lane = lanes.get(key)

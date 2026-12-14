@@ -1493,7 +1493,7 @@ def best_possible_violation(run: dict) -> float:
     and calling that a planning bug would be blaming the optimizer for physics.
     """
     model = run["model"]
-    room, _, upper, lower, _, _, _ = model.simulate_trajectory(
+    room, _, upper, lower, _, _, _, _ = model.simulate_trajectory(
         initial_state=run["initial"],
         power_schedule=np.full(run["n"], run["params"].max_electrical_power),
         weather=WeatherSeries(
@@ -4526,6 +4526,32 @@ if __name__ == "__main__":
         f"step-equivalents plain; {_costly['solver_evals']} evaluations and "
         f"{_costly_sim} simulate step-equivalents with the batched "
         f"gradient run twice",
+    )
+    # (g2) the descent's softened capacity threshold cuts the committed
+    # solve's work (R11-HOTFIX-SOLVE-COST). A committed hot-water charge
+    # parks a metering window on the threshold, where the plan's optimum
+    # lies, and a hard hinge there sends the line search backtracking onto
+    # its one-sided slope. Both arms run here, on this process's BLAS
+    # kernel: the counts follow the kernel's summation order (the head
+    # read 1992 to 2248 across four), while the softplus-to-hard ratio held
+    # at 0.57 to 0.76. A descent that drops the softplus reads exactly 1.
+    _hinge = next(
+        dict(c) for c in sweep_combinations()
+        if c["label"] == "shoulder/tariff+pv+cycle")
+    _hinge.pop("label")
+    _soft = build_case(**_hinge)["solver_evals"]
+    _orig_hinge_kw = getattr(optimizer_module, "DESCENT_HINGE_KW", None)
+    optimizer_module.DESCENT_HINGE_KW = None
+    try:
+        _hard = build_case(**_hinge)["solver_evals"]
+    finally:
+        optimizer_module.DESCENT_HINGE_KW = _orig_hinge_kw
+    R.check(
+        "the descent's softplus threshold costs shoulder/tariff+pv+cycle's "
+        "committed solve at most 0.9x the evaluations of the same solve on "
+        "the hard hinge (R11-HOTFIX-SOLVE-COST)",
+        0 < _soft <= 0.9 * _hard,
+        f"{_soft} evaluations softplus, {_hard} hard hinge",
     )
     R.check(
         "...and the hook is restored, so nothing downstream is left wrapped",

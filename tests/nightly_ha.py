@@ -110,7 +110,8 @@ saves in menu mode, and dumps any stall while it is open.
 A16 is the size check the debugger pre-study owed this lane (#1940, its
 section 8): a planted week goes through ``diagnostics`` and then the file the
 diagnostics download writes (``ha_download_writer``), once as many rows as
-``INLINE_CAP_BYTES`` carries inline, less a 512-row margin (carried whole, the
+``INLINE_CAP_BYTES`` carries inline beside the entry's other keys as measured
+(``debugger.rest_bytes``), less a 512-row margin (carried whole, the
 file within the cap), and once a megabyte past it (the summary, the file
 within the cap).
 
@@ -409,8 +410,14 @@ FORBIDDEN = {
 
 TRACEBACK_HEAD = "Traceback (most recent call last):"
 
-#: Home Assistant's ``migrate_deprecated_entity_members`` report.
+#: Home Assistant's two deprecation reports that name an integration: the
+#: entity-member one (``migrate_deprecated_entity_members``) and the one
+#: ``helpers.deprecation`` logs for a deprecated constant, alias, function or
+#: class a custom integration reached ("The deprecated alias UNDEFINED was used
+#: from heatpump_optimizer", 2026.12.0). Only the first was read until that
+#: report stood in the stable lane's log under a passing check.
 DEPRECATED_MEMBER = "provides the deprecated"
+DEPRECATED_USE = re.compile(r"The deprecated \w+ \S+ was \w+ from (\w+)\.")
 
 # The repairs that mean the solve route itself is in trouble. Named rather than
 # "the integration raised nothing", because a defaults-only entry with no
@@ -991,11 +998,14 @@ async def _async_check_a16(checks: Checks, hass, entry) -> None:
     per_row = (debugger.download_bytes({"cycle_rows": [row, row]})
                - debugger.download_bytes({"cycle_rows": [row]}))
     try:
-        # As many rows as the cap carries inline, less 512 for the coordinator
-        # snapshot the download adds to the bundle.
+        # As many rows as the cap carries inline: the cap less the entry's other
+        # keys as the download measures them, the headroom and the empty bundle
+        # (its coordinator snapshot included), and a 512-row margin.
         collector.rows = []
-        base = debugger.download_bytes(await collector.async_bundle(coord))
-        inline_rows = (cap - debugger.DOWNLOAD_HEADROOM_BYTES - base) // per_row - 512
+        empty = await diag.async_get_config_entry_diagnostics(hass, entry)
+        rest = debugger.rest_bytes({k: v for k, v in empty.items() if k != "debug"})
+        base = debugger.download_bytes(empty["debug"])
+        inline_rows = (cap - rest - debugger.DOWNLOAD_HEADROOM_BYTES - base) // per_row - 512
         collector.rows = [row] * inline_rows
         inline = await diag.async_get_config_entry_diagnostics(hass, entry)
         # A megabyte or so past it, the rows sharing one dict.
@@ -1235,14 +1245,14 @@ def option_resubmit(step: str, current: dict) -> dict:
     The form schema is sectioned (``group`` → ``section()``); stored options
     are flat. Home Assistant validates the shown schema before the handler
     runs, so a flat resubmit is ``InvalidData`` on every grouped page.
-    Two pages save nothing and show no after-save choice, so each posts
-    ``{}``: ``setup_overview``, and ``factory_reset``, whose untouched submit
-    (unconfirmed) returns the advanced menu -- the after-save key alone is
-    ``InvalidData`` there (#3047). ``tests/config_flow_steps.py`` applies
-    every page's shown schema to this payload, so a third such page fails
-    there, not only here.
+    Four pages save nothing and show no after-save choice, so each posts
+    ``{}``. ``setup_overview`` returns the first menu. So do the find and
+    text pages (#4244). ``factory_reset`` is unconfirmed by it and returns the
+    advanced menu; the after-save key alone is ``InvalidData`` there (#3047).
+    ``tests/config_flow_steps.py`` applies every page's shown schema to this
+    payload, so a fifth such page fails there, not only here.
     """
-    if step in ("setup_overview", "factory_reset"):
+    if step in ("setup_overview", "factory_reset", "find_setting", "all_settings"):
         return {}
     cf = _prod_mod("config_flow")
     const = _prod_mod("const")
@@ -3504,6 +3514,16 @@ def _a4_update_failed_traceback(block: str) -> bool:
     )
 
 
+def deprecation_reports(text: str) -> list[str]:
+    """The log lines in which Home Assistant reports a deprecation on this package."""
+    return [
+        line
+        for line in text.splitlines()
+        if (DEPRECATED_MEMBER in line and PACKAGE_NAME in line)
+        or any(m.group(1) == PACKAGE_NAME for m in DEPRECATED_USE.finditer(line))
+    ]
+
+
 def _scan_pin(checks: Checks, text: str) -> None:
     for name, needle in FORBIDDEN.items():
         hits = [line for line in text.splitlines() if needle in line]
@@ -3515,12 +3535,10 @@ def _scan_pin(checks: Checks, text: str) -> None:
     # A core that moved an entity API to new names logs, once per class,
     # every class of this package still defining the old one, then stops
     # reading it at the stated removal (the climate temperatures, 2026.11).
-    # The line is a WARNING with no traceback, so nothing above sees it.
-    hits = [
-        line
-        for line in text.splitlines()
-        if DEPRECATED_MEMBER in line and PACKAGE_NAME in line
-    ]
+    # A deprecated module name this package imports is logged once per use
+    # site, and is gone at its stated removal too. Each line is a WARNING
+    # with no traceback, so nothing above sees it.
+    hits = deprecation_reports(text)
     checks.check(
         "log:no_deprecated_member",
         not hits,

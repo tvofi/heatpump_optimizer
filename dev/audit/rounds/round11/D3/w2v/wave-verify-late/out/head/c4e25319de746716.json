@@ -1,0 +1,41 @@
+{
+ "key": "c4e25319de746716",
+ "function": "_valve_two_zone_delivery",
+ "baseline_line": 2593,
+ "head_span": [
+  2505,
+  2628
+ ],
+ "head_lines_matching_old": [
+  2600,
+  2603,
+  2620
+ ],
+ "site": "moved",
+ "head_line": 2620,
+ "runs": {
+  "tests/guard_pins.py": {
+   "rc": 1,
+   "fail_lines": [
+    "FAIL a zero or sub-microsecond step keeps the buffer-ceiling cap finite and below the ceiling (D3-wave-c5e678a5d1812e40)"
+   ],
+   "summary": [
+    "1 of 251 GUARD PIN CHECKS FAILED"
+   ],
+   "wall_s": 5.4,
+   "load1": 1.00048828125
+  },
+  "tests/finite_boundary.py": {
+   "rc": 0,
+   "fail_lines": [],
+   "summary": [
+    "ALL 123 FINITE BOUNDARY CHECKS PASSED"
+   ],
+   "wall_s": 105.8,
+   "load1": 1.0
+  }
+ },
+ "killed_by": [
+  "tests/guard_pins.py"
+ ]
+}

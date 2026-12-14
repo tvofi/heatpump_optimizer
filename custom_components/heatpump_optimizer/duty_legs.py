@@ -51,7 +51,8 @@ class LegRule(NamedTuple):
     ``heat_min`` and ``dhw_min`` are the shortest heating leg between two
     hot-water legs and the shortest hot-water leg, in minutes, 0 off;
     ``before`` is the leg code the pump is in as the plan starts, step 0's
-    left neighbour.
+    left neighbour. ``stopped`` says the compressor is stopped then, so step
+    0's leg is entered from a stop (:func:`_mode_runs`).
     """
 
     first: str
@@ -59,6 +60,7 @@ class LegRule(NamedTuple):
     heat_min: float = 0.0
     dhw_min: float = 0.0
     before: int = IDLE
+    stopped: bool = False
 
 
 #: The legs of one step, in order, each with its minutes.
@@ -98,16 +100,20 @@ def leg_rule(
     return LegRule(first, off_seconds[into] / 60.0 if stops[into] else None)
 
 
-def entry_rule(split: LegRule, cfg: Any, before: int) -> LegRule:
-    """``split`` with the entry's minimum legs and ``before``, the leg the pump is in as the plan starts.
+def entry_rule(split: LegRule, cfg: Any, before: int, stopped: bool, approach: float = 0.0) -> LegRule:
+    """``split`` with the entry's minimum legs, ``before``, the leg the pump is in as the plan starts, and ``stopped``.
 
     The one reading of ``cfg.mode_leg_heat_min_minutes`` and
     ``cfg.mode_leg_dhw_min_minutes`` the arbiter (``duty_switch.leg_rule``)
     and the planner (``optimizer._leg_rule``) share, so the legs a solve
-    prices are the legs the arbiter serves.
+    prices are the legs the arbiter serves. ``approach``, the learned
+    hot-water approach (``dhw_approach``), only raises a hot-water minimum
+    that is on.
     """
+    dhw_min = leg_minimum(cfg.mode_leg_dhw_min_minutes)
     return split._replace(heat_min=leg_minimum(cfg.mode_leg_heat_min_minutes),
-                          dhw_min=leg_minimum(cfg.mode_leg_dhw_min_minutes), before=before)
+                          dhw_min=leg_minimum(max(dhw_min, approach)) if dhw_min > 0.0 else 0.0, before=before,
+                          stopped=bool(stopped))
 
 
 def _runs(kw: np.ndarray, floor: float | None) -> np.ndarray:
@@ -143,15 +149,26 @@ def _split(
 
 
 def _mode_runs(
-    first: np.ndarray, last: np.ndarray, two: np.ndarray, first_min: np.ndarray, before: int, step_minutes: float,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Per leg slot (two per step): its run's minutes, the code left of the run, the code right of it.
+    first: np.ndarray, last: np.ndarray, two: np.ndarray, first_min: np.ndarray, before: int, stopped: bool,
+    step_minutes: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Per leg slot (two per step): its run's minutes, that run cut at its entry, the codes left and right of the run.
 
     A run is mode time: an idle step writes no mode, so it continues the leg
     before it (``before`` ahead of step 0), and so does a single step's empty
     second slot. A first run continuing ``before`` is joined to the leg the
     pump is in, of unknown length (``inf``); nothing is known right of the
     plan's last run (``IDLE``).
+
+    The cut run counts heat a leg delivers, which starts over from a stopped
+    compressor (#3805, Bankaifan: a 10-min hot-water release from a stop left
+    the tank flat). An entry is a step's first leg after an idle step, or
+    step 0's when the plan starts ``stopped``. The cut run starts at the last
+    entry at or before the slot and is joined to ``before`` only from a
+    running start. It ends where the run does or before the first idle step
+    right of it, which stops the compressor: a hot-water share entered from
+    running heating and ended by a stop delivered nothing on Bankaifan's
+    recording (#3529, comment 7556716141).
     """
     codes = np.stack([first, np.where(two, last, IDLE)], axis=-1).reshape(*first.shape[:-1], -1)
     minutes = np.stack([first_min, step_minutes - first_min], axis=-1).reshape(codes.shape)
@@ -165,9 +182,18 @@ def _mode_runs(
     cum = np.concatenate([np.zeros(codes.shape[:-1] + (1,)), np.cumsum(minutes, axis=-1)], axis=-1)
     run = np.take_along_axis(cum, e_idx + 1, axis=-1) - np.take_along_axis(cum, s_idx, axis=-1)
     run = np.where((s_idx == 0) & (codes == before), math.inf, run)
+    # Slot 0 cuts nothing (``cut`` is 0 there either way): step 0's stop is the join test below.
+    entry = np.zeros(codes.shape, dtype=bool)
+    entry[..., ::2] = (first != IDLE) & np.roll(first == IDLE, 1, axis=-1)
+    cut = np.maximum(s_idx, np.maximum.accumulate(np.where(entry, idx, 0), axis=-1))
+    stop = np.repeat(first == IDLE, 2, axis=-1)
+    next_stop = np.flip(np.minimum.accumulate(np.flip(np.where(stop, idx, idx[-1] + 1), -1), axis=-1), -1)
+    cut_end = np.minimum(e_idx, next_stop - 1)
+    cut_run = np.take_along_axis(cum, cut_end + 1, axis=-1) - np.take_along_axis(cum, cut, axis=-1)
+    cut_run = np.where((cut == 0) & (codes == before) & (not stopped), math.inf, cut_run)
     left = np.where(s_idx > 0, np.take_along_axis(codes, np.maximum(s_idx - 1, 0), axis=-1), before)
     right = np.where(e_idx < idx[-1], np.take_along_axis(codes, np.minimum(e_idx + 1, idx[-1]), axis=-1), IDLE)
-    return run, left, right
+    return run, cut_run, left, right
 
 
 def _with_minimums(
@@ -175,8 +201,9 @@ def _with_minimums(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """The legs after the minimum-leg rule, to a fixed point.
 
-    R1: a hot-water run shorter than ``dhw_min`` in a split step is lengthened
-    to it, the heating leg shrinking; a heating leg left under
+    R1: a hot-water run shorter than ``dhw_min`` in a split step is
+    lengthened to it, the heating leg shrinking; the run is cut at its entry
+    from a stop and at its exit into one. A heating leg left under
     :data:`SPLIT_MIN_MINUTES` serves the step whole hot water. R2: a heating
     run with hot water on both sides and shorter than ``heat_min`` serves its
     step whole hot water. Both only turn legs into hot water or lengthen it,
@@ -190,8 +217,8 @@ def _with_minimums(
     d_slot = np.arange(first.shape[-1]) * 2 + (0 if lead_dhw else 1)
     s_slot = d_slot + (1 if lead_dhw else -1)
     for _ in range(2 * first.shape[-1] + 1):
-        run, left, right = _mode_runs(first, last, two, first_min, rule.before, step_minutes)
-        dhw_run, space_run = run[..., d_slot], run[..., s_slot]
+        run, cut_run, left, right = _mode_runs(first, last, two, first_min, rule.before, rule.stopped, step_minutes)
+        dhw_run, space_run = cut_run[..., d_slot], run[..., s_slot]
         dhw_leg = first_min if lead_dhw else step_minutes - first_min
         short = two & (dhw_run < dhw_min)
         longer = dhw_leg + (dhw_min - dhw_run)

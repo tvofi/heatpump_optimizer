@@ -5,7 +5,8 @@ what a point reading cannot: the heat over a span, compressor cycling
 included. This module owns that span (:class:`HeatEnergyMeter`), the time the
 pump spent in each duty (:class:`ModeDwell`), and the one rule that splits an
 interval between space heating and hot water (:func:`attribution`) with its
-three consumers. Pure, with no Home Assistant import: the coordinator reads
+three consumers; on a combi store the hot-water figures count by use
+(:func:`combi_dhw_fraction`, :func:`recount_dhw`). Pure, with no Home Assistant import: the coordinator reads
 the entities and calls in, and holds one meter per coordinator in a weak map
 (:func:`meter_of`, ``boost.py``'s pattern), so its class grows no attribute.
 
@@ -29,6 +30,7 @@ it says what the pump delivered at one instant, not over the interval.
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, NamedTuple
@@ -42,6 +44,9 @@ _LOGGER = logging.getLogger(__name__)
 
 SPACE = "space"
 DHW = "dhw"
+#: A duty that makes no heat (the actual-duty role's ``idle`` or ``defrost``):
+#: observed, and weighted by neither share.
+NO_HEAT = "no_heat"
 
 #: Refresh drift tolerated in the close: Home Assistant schedules a refresh
 #: after the previous one ends, so the cadence is the interval plus the
@@ -88,9 +93,12 @@ class CounterDelta:
     last: float | None = None
     last_at: datetime | None = None
     quantum: float | None = None
+    #: This cycle's step from the read before it, kWh; ``None`` unread, first or backwards.
+    step: float | None = None
 
     def observe(self, kwh: float | None, at: datetime) -> None:
         """Fold one read; ``None`` (unread this cycle) leaves the counter as it was."""
+        self.step = None if kwh is None or self.last is None or kwh < self.last else kwh - self.last
         if kwh is None:
             return
         if self.last is not None and kwh > self.last:
@@ -203,9 +211,9 @@ class ModeDwell:
                 return None
             if seg.duty == SPACE:
                 space += _hours(hi, lo)
-            else:
+            elif seg.duty == DHW:
                 dhw += _hours(hi, lo)
-        return space, dhw
+        return (space, dhw) if space + dhw > 0.0 else None
 
     def prune(self, before: datetime) -> None:
         """Drop the segments that end before ``before``; the one covering it stays."""
@@ -216,8 +224,16 @@ class ModeDwell:
         del self.segments[:keep]
 
 
-def observed_duty(mode_key: str | None, live: bool) -> str | None:
-    """The single duty a live mode read names, else ``None`` (unobserved)."""
+def observed_duty(mode_key: str | None, live: bool, served: str | None = None) -> str | None:
+    """The single duty this cycle's reads name, else ``None`` (unobserved).
+
+    The actual-duty role's reading (``served``, ``pump_signals.read_duty``)
+    decides first, as ``duty_ledger.dhw_evidence`` reads it (#4243): the
+    pump's own report, where a mode select may show the optimizer's write;
+    ``idle`` and ``defrost`` are :data:`NO_HEAT`. Unread, a live mode read.
+    """
+    if served is not None:
+        return {"space": SPACE, "dhw": DHW}.get(served, NO_HEAT)
     return {MODE_HEAT: SPACE, MODE_DHW: DHW}.get(mode_key or "") if live else None
 
 
@@ -284,6 +300,36 @@ def dhw_share(a: Attribution) -> float:
     return a.dhw / total if total > 1e-6 else 0.0
 
 
+def combi_dhw_fraction(
+    tap_kw_th: Iterable[float] | None, space_net_kw: Iterable[float] | None, dt_h: float,
+) -> float | None:
+    """Hot water's share of a combi store's outflow over a solve's horizon.
+
+    ``tap_kw_th``: the tap's draw per step. ``space_net_kw``: the space
+    side's net flux into the store per step, as the flux exchange settled
+    it; a negative step is space heat drawn from the store. The share is the
+    tap's kWh over the tap's plus that draw, over the horizon and not per
+    step, since the store time-shifts heat and a charging step has no draw to
+    apportion against. ``None`` with no series (a separate tank, or no
+    exchange round ran) and with no outflow at all.
+    """
+    if space_net_kw is None or tap_kw_th is None:
+        return None
+    tap_kwh_th = sum(float(kw) for kw in tap_kw_th) * dt_h
+    outflow_kwh_th = tap_kwh_th + sum(max(-float(kw), 0.0) for kw in space_net_kw) * dt_h
+    return tap_kwh_th / outflow_kwh_th if outflow_kwh_th > 0.0 else None
+
+
+def recount_dhw(dhw: Any, fraction: float | None) -> Any:
+    """Hot water's figure counted by use on a combi store: ``dhw`` times :func:`combi_dhw_fraction`.
+
+    ``dhw`` is what the pump spent in hot-water mode (a share, kW or kWh).
+    With no fraction it is returned as passed, the duty figure; the rest of
+    the total is space heat, so the two channels still sum to it.
+    """
+    return dhw if fraction is None else dhw * fraction
+
+
 def unplanned_charge(a: Attribution, tank_rise_k: float | None) -> bool:
     """Whether an interval was a hot-water charge its plan split never asked for.
 
@@ -296,6 +342,19 @@ def unplanned_charge(a: Attribution, tank_rise_k: float | None) -> bool:
         not a.observed and a.dhw <= 0.0 < a.space
         and tank_rise_k is not None and tank_rise_k > UNPLANNED_CHARGE_RISE_K
     )
+
+
+class HeatStep(NamedTuple):
+    """One cycle's hot-water heat (:meth:`HeatEnergyMeter.dhw_heat_step`), in kWh."""
+
+    #: The step at :meth:`HeatEnergyMeter.booked_dhw_share`: positive is a charge's evidence.
+    dhw_kwh: float
+    #: The most of the step hot water can have taken: the dwell's share where
+    #: observed, else the whole step, so a space heat it holds over-counts.
+    dhw_max_kwh: float
+    hours: float
+    #: The heat counter's resolution (:attr:`CounterDelta.quantum`), ``None`` before its first step.
+    quantum: float | None
 
 
 class SpanEvidence(NamedTuple):
@@ -416,34 +475,73 @@ class HeatEnergyMeter:
     #: :func:`unplanned_charge`.
     tank_c: tuple[float | None, float | None] = (None, None)
     _span_tank_c: float | None = None
+    #: This cycle's counter step, kWh, and its hours, when the counter read at
+    #: both cycles and is declared to see the hot water with no heater on.
+    _step: tuple[float, float] | None = None
 
     def observe_mode(
-        self, at: datetime, mode_key: str | None, live: bool, changed_at: datetime | None
+        self, at: datetime, mode_key: str | None, live: bool, changed_at: datetime | None,
+        served: str | None = None, served_since: datetime | None = None,
     ) -> None:
-        """Fold this cycle's mode read into the dwell: its key, whether it was read live, and when it changed."""
-        self.dwell.observe(at, observed_duty(mode_key, live), changed_at)
+        """Fold this cycle's duty into the dwell (:func:`observed_duty`): the actual-duty role's
+        ``served`` since ``served_since`` where it read, else the mode's key, read live or not, since ``changed_at``."""
+        self.dwell.observe(at, observed_duty(mode_key, live, served), changed_at if served is None else served_since)
 
     def observe_cycle(
         self, at: datetime, signals: Any, heat: Any, elec_kwh: float | None, cadence_min: float,
-        bounds_h: tuple[float, float], params: Any, tank_c: float | None = None,
+        bounds_h: tuple[float, float], params: Any, tank_c: float | None = None, sees_dhw: bool = False,
     ) -> None:
         """This cycle's mode and counter reads (#2261), as the coordinator holds them.
 
-        ``signals`` is the pump's ``PumpSignals`` (a mode read live,
-        ``mode_live``, is observed), ``heat`` the heat counter's reading (its
+        ``signals`` is the pump's ``PumpSignals`` (its actual-duty role's
+        ``duty`` where it read, else a mode read live, ``mode_live``, is observed), ``heat`` the heat counter's reading (its
         value only when it read, configured when it names an entity),
         ``cadence_min`` the optimization interval in minutes, ``bounds_h`` the
         interval learners' sample bounds and ``params`` the thermal parameters
         whose nameplate heat bounds a rollover; ``tank_c`` the tank
-        thermometer's usable reading, or ``None``.
+        thermometer's usable reading, or ``None``; ``sees_dhw`` whether the
+        counter is declared to see the hot-water circuit with no immersion
+        element or pump heater on, the heat :meth:`dhw_heat_step` reads.
         """
         self.tank_c = (self.tank_c[1], tank_c)
-        self.observe_mode(at, signals.mode.key, signals.mode_live, signals.mode_changed_at)
+        self.observe_mode(at, signals.mode.key, signals.mode_live, signals.mode_changed_at, signals.duty, signals.duty_since)
+        last, last_at, heat_kwh = self.heat.last, self.heat.last_at, heat.value if heat.ok else None
         self.observe_counters(
-            at, heat.value if heat.ok else None, elec_kwh, configured=bool(heat.entity_id),
+            at, heat_kwh, elec_kwh, configured=bool(heat.entity_id),
             cadence_h=cadence_min / 60.0, bounds_h=bounds_h,
             max_heat_kw=params.max_electrical_power * params.cop_nominal_floored,
         )
+        self._step = None
+        if sees_dhw and heat_kwh is not None and last is not None and last_at is not None:
+            if last_at == self.cycle[0] and heat_kwh >= last:
+                self._step = (heat_kwh - last, _hours(at, last_at))
+
+    def dhw_heat_step(self, plan_split: tuple[float, float]) -> HeatStep | None:
+        """This cycle's hot-water heat: the counter's step split on ``plan_split``.
+
+        ``None`` without a step read at both of the cycle's instants, for a
+        counter that went back, and where :meth:`observe_cycle` was told the
+        counter does not see the hot water or a heater ran. The tank's draw
+        learner (#3769) then books as it did without the counter.
+        """
+        if self._step is None:
+            return None
+        (kwh, hours), a = self._step, self.attribution(plan_split)
+        return HeatStep(kwh * self.booked_dhw_share(plan_split), kwh * dhw_share(a) if a.observed else kwh,
+                        hours, self.heat.quantum)
+
+    @property
+    def span_turned(self) -> bool:
+        """A span (re)opened at this cycle's read: the one before it, if any, closed or was refused."""
+        return self._opened
+
+    def cycle_elec_kwh(self, power_kw: float | None) -> float | None:
+        """This cycle's electricity, kWh: the power reading over the cycle's
+        window, else the electric counter's step; ``None`` with neither."""
+        prev, now = self.cycle
+        if power_kw is not None and prev is not None and now is not None:
+            return power_kw * _hours(now, prev)
+        return self.elec.step
 
     def unplanned_charge(self, plan_split: tuple[float, float]) -> bool:
         """This cycle's interval, on ``plan_split``, was a charge the plan never asked for."""

@@ -31,7 +31,7 @@ RULESET=main-protect-checks
 POLL_S=240
 # A red gate is re-read through merge_train's `classify` (Train.classify_at),
 # the train's own deferral reading: never a second copy of gate.py's `busy`.
-CLASSIFY=${CI_WATCH_CLASSIFY:-python3 -I $(dirname "$0")/merge_train.py classify}
+CLASSIFY="python3 -I $(dirname "$0")/merge_train.py classify"  # HPO_CLASSIFY, read there, replaces it
 gate_deferred() { # <sha>: 0 when classify reads the head WAIT with `gate` not red
   local out rc
   out=$($CLASSIFY "$1" --repo "$R" 2>/dev/null); rc=$?
@@ -240,10 +240,10 @@ EOF
 
   # W13-W15 (R10-HOTFIX-TRAIN-DEFER-WAIT): a red gate is re-read through
   # merge_train's `classify` (Train.classify_at: gate.py's own `busy`), stubbed
-  # here by CI_WATCH_CLASSIFY printing $FIX/classify and exiting $FIX/classify-rc.
+  # here by HPO_CLASSIFY printing $FIX/classify and exiting $FIX/classify-rc.
   printf '#!/bin/bash\ncat "$FIX/classify" 2>/dev/null\nexit "$(cat "$FIX/classify-rc" 2>/dev/null || echo 2)"\n' > "$TMP/bin/classify"
   chmod +x "$TMP/bin/classify"
-  cwatch() { PATH="$TMP/bin:$PATH" FIX="$1" CI_WATCH_STATE="$2" CI_WATCH_ONCE=1 CI_WATCH_CLASSIFY="$TMP/bin/classify" bash "$WATCH" 2>&1; }
+  cwatch() { PATH="$TMP/bin:$PATH" FIX="$1" CI_WATCH_STATE="$2" CI_WATCH_ONCE=1 HPO_CLASSIFY="$TMP/bin/classify" bash "$WATCH" 2>&1; }
   F=$TMP/w13; gatefix "$F" deferring <<EOF
 gate|completed|failure|2026-11-07T16:05:20Z|1
 tests / closures|in_progress||2026-11-07T16:11:23Z|2

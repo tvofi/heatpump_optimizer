@@ -35,10 +35,12 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Any, Deque
+from typing import Any, Deque, NamedTuple
 
 import numpy as np
 
+from . import runs
+from .approach import BIN_MIN, ApproachProfile, entry_levels, ramp_levels, stored_config
 from .thermal_model import InstallCapability, on_threshold_kw, planned_draw_runs
 
 #: A metered draw at or below this is standby, circulation and controller
@@ -80,10 +82,12 @@ ASK_FOLLOWS = "follows"
 ASK_IGNORED = "does_not_follow"
 ASK_UNOBTAINABLE = "unobtainable"
 ASK_PENDING = "pending"
-#: Idle draws kept: a day of the default cycle. An install the arbiter
-#: commands through a flow set-point (``command``) is idle while the held
-#: set-point is the gate, and its meter then reads the circulation pump and
-#: the controller, which on some pumps sit above ``RUNNING_FLOOR_KW``.
+#: Idle draws kept: a day of the default cycle. The meter of an idle pump
+#: reads the circulation pump, a crankcase heater and the controller, which on
+#: some pumps sit above ``RUNNING_FLOOR_KW``. An install the arbiter commands
+#: through a flow set-point (``command``) is idle while the held set-point is
+#: the gate (``is_idle_reading``); every other surface while the plan asks
+#: nothing (``is_plan_idle_reading``).
 IDLE_WINDOW = 48
 #: The idle draw is the median of at least this many idle readings ...
 MIN_IDLE = 12
@@ -132,6 +136,19 @@ MAP_COLUMNS = (
 )
 #: The two text columns; every other cell is a number or empty (unread).
 _MAP_TEXT = ("origin", "duty")
+#: The origin of a pass the power-response sweep commanded
+#: (``pump_arbiter.pass_origin`` decides it; ``fold`` routes on it), and the
+#: two sources of a ceiling-store sample: the ceiling probe, or a sweep's
+#: band-top level.
+ORIGIN_SWEEP = "sweep"
+SOURCE_PROBE = "probe"
+SOURCE_SWEEP = ORIGIN_SWEEP
+#: Sweep passes further apart than this are two sweeps, minutes: a sweep's
+#: passes are a minute apart, and its hot-water stand-down keeps the origin.
+SWEEP_GAP_MIN = SEGMENT_MAX_MIN
+#: A stored running sample's columns in ``diagnostics_view``: the first two
+#: always, the commanded pair only where the window's commands are known.
+WINDOW_COLUMNS = ("drawn_kw", "asked_kw", "written_c", "ceiling_c")
 
 
 @dataclass(frozen=True)
@@ -216,6 +233,10 @@ class MapRows:
     rows: Deque[tuple[Any, ...]] = field(default_factory=lambda: deque(maxlen=MAP_ROWS))
     open: list[PassRecord] = field(default_factory=list)
     closed: Deque[tuple[Any, ...]] = field(default_factory=lambda: deque(maxlen=MAP_ROWS))
+    #: A sweep pass arrived since the last commit (``commit_runs`` reads and clears it).
+    sweep_seen: bool = False
+    #: The last sweep's record (``SweepRun``); persisted beside the rows.
+    sweep: "SweepRun | None" = None
 
     def _close(self) -> None:
         row = _segment_row(self.open) if self.open else None
@@ -228,6 +249,8 @@ class MapRows:
         if rec is None:
             self._close()
             return
+        self.sweep = _sweep_pass(self.sweep, rec)
+        self.sweep_seen = self.sweep_seen or rec.origin == ORIGIN_SWEEP
         stopped = rec.defrost or rec.drawn_kw is None or rec.drawn_kw <= RUNNING_FLOOR_KW
         first = self.open[0] if self.open else None
         if stopped or first is None or first.run_key() != rec.run_key() or (
@@ -239,15 +262,131 @@ class MapRows:
             return  # one pass a minute: a listener's extra pass weighs nothing
         self.open.append(rec)
 
-    def commit_runs(self, keep: bool) -> None:
+    def commit_runs(self, keep: bool) -> bool:
         """The next fold's commit: the closed space-only runs become rows,
-        unless ``keep`` is False (the interval was frozen or distorted)."""
+        unless ``keep`` is False (the interval was frozen or distorted).
+        Returns whether a sweep pass arrived since the last commit: the
+        interval now folding is then a sweep's."""
         if keep:
             self.rows.extend(r for r in self.closed if r[-1] == "space")
         self.closed.clear()
+        sweep, self.sweep_seen = self.sweep_seen, False
+        return sweep
 
     def as_columns(self) -> dict[str, str]:
         return {name: ",".join(_cell(r[i]) for r in self.rows) for i, name in enumerate(MAP_COLUMNS)}
+
+
+@dataclass
+class SweepRun:
+    """One power-response sweep as its passes showed it: when it started,
+    the last pass, the energy metered between its passes, and each level it
+    commanded as ``(level_kw, band_low_kw, band_high_kw, written_c)``.
+
+    The levels are kept apart from the rows because a level whose compressor
+    never ran steadily leaves no row, and the yield must show it as a level
+    with no steady minutes (``sweep_yield``).
+    """
+
+    start_s: float
+    last_s: float
+    kwh: float = 0.0
+    levels: list[tuple[float, float, float, float]] = field(default_factory=list)
+    #: The last sweep pass's meter reading while the sweep is still running
+    #: (the next pass closes its minute); never persisted.
+    open_kw: float | None = None
+
+    def take_pass(self, rec: PassRecord) -> None:
+        """Fold one pass, the sweep's or the one that ends it.
+
+        The energy is each sweep pass's meter reading held until the next
+        pass, whatever the duty, so a hot-water stand-down's draw is in it:
+        it is what the sweep cost, not what its levels drew.
+        """
+        at = rec.at.timestamp()
+        if self.open_kw is not None and at - self.last_s <= SWEEP_GAP_MIN * 60.0:
+            # A pass stamped behind the last one held its reading for no time.
+            self.kwh += self.open_kw * max(at - self.last_s, 0.0) / 3600.0
+        if rec.origin != ORIGIN_SWEEP:
+            self.open_kw = None
+            return
+        self.last_s, self.open_kw = max(at, self.last_s), rec.drawn_kw
+        level = _level_of(rec)
+        if level is not None and all(seen[0] != level[0] for seen in self.levels):
+            self.levels.append(level)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"start_s": self.start_s, "last_s": self.last_s, "kwh": round(self.kwh, 4),
+                "levels": [list(level) for level in self.levels]}
+
+
+def _level_of(rec: PassRecord) -> tuple[float, float, float, float] | None:
+    """A sweep pass's ``(level_kw, band_low_kw, band_high_kw, written_c)``,
+    or ``None`` where it held no level: another duty, or the map unread."""
+    if rec.duty != "space" or rec.level_kw is None or rec.band_low_kw is None or rec.band_high_kw is None:
+        return None
+    return rec.level_kw, rec.band_low_kw, rec.band_high_kw, rec.written_c
+
+
+def _sweep_pass(run: SweepRun | None, rec: PassRecord) -> SweepRun | None:
+    """The sweep on record after one pass: a sweep pass joins ``run``, or
+    opens a new one after ``SWEEP_GAP_MIN``; any other pass ends the running one."""
+    if rec.origin == ORIGIN_SWEEP and (run is None or rec.at.timestamp() - run.last_s > SWEEP_GAP_MIN * 60.0):
+        run = SweepRun(rec.at.timestamp(), rec.at.timestamp())
+    if run is not None:
+        run.take_pass(rec)
+    return run
+
+
+def _stored_sweep(raw: Any) -> SweepRun | None:
+    """A stored record's last sweep, or ``None`` where it does not read whole."""
+    try:
+        levels = [(float(kw), float(low), float(high), float(c)) for kw, low, high, c in raw["levels"]]
+        run = SweepRun(float(raw["start_s"]), float(raw["last_s"]), float(raw["kwh"]), levels)
+    except (TypeError, ValueError, OverflowError, KeyError):
+        return None  # a level of any other length does not unpack
+    numbers = [run.start_s, run.last_s, run.kwh, *(v for level in levels for v in level)]
+    return run if bool(np.isfinite(numbers).all()) else None
+
+
+def _sweep_row_at(row: tuple[Any, ...], level_kw: float) -> bool:
+    """A sweep's row at one level, kW, to a stored cell's three decimals."""
+    return row[15] == ORIGIN_SWEEP and row[6] is not None and round(row[6], 3) == round(level_kw, 3)
+
+
+def sweep_rows_at(draw: "DrawRange | None", level_kw: float) -> int:
+    """How many sweep rows ``draw`` holds for one level, kW."""
+    return sum(1 for r in (() if draw is None else draw.map.rows) if _sweep_row_at(r, level_kw))
+
+
+def sweep_yield(draw: "DrawRange") -> dict[str, Any] | None:
+    """The last sweep's yield, or ``None`` with none on record.
+
+    Per commanded level, in run order: its fraction of the band, the
+    set-point held for it, and over its rows since the sweep started the
+    steady minutes with their drawn and inlet means (minute-weighted). A
+    level that kept no steady run reads zero minutes and no means: a
+    collapsed sweep shows as such levels, never as points. ``metered_kwh``
+    is the meter over the whole sweep (``_sweep_pass``).
+    """
+    run = draw.map.sweep
+    if run is None:
+        return None
+    levels = []
+    for level_kw, low_kw, high_kw, written_c in run.levels:
+        rows = [r for r in draw.map.rows if _sweep_row_at(r, level_kw) and r[0] >= run.start_s // 60]
+        minutes = sum(r[1] for r in rows)
+
+        def mean(col: int) -> float | None:
+            cells = [(r[col], r[1]) for r in rows if r[col] is not None]
+            return round(sum(v * n for v, n in cells) / sum(n for _, n in cells), 3) if cells else None
+
+        levels.append({
+            "fraction": round((level_kw - low_kw) / (high_kw - low_kw), 3) if high_kw > low_kw else None,
+            "level_kw": round(level_kw, 3), "held_c": written_c, "steady_minutes": minutes,
+            "drawn_mean_kw": mean(13), "inlet_mean_c": mean(10),
+        })
+    return {"started_s": run.start_s, "metered_kwh": round(run.kwh, 3), "levels": levels}
 
 
 def _stored_map(data: Any) -> MapRows:
@@ -258,6 +397,7 @@ def _stored_map(data: Any) -> MapRows:
     and are all dropped; a row with an unreadable number is dropped alone.
     """
     out = MapRows()
+    out.sweep = _stored_sweep(data.get("sweep")) if isinstance(data, dict) else None
     raw = data.get("map_rows") if isinstance(data, dict) else None
     cols = [raw.get(name) if isinstance(raw, dict) else None for name in MAP_COLUMNS]
     split = [c.split(",") for c in cols if isinstance(c, str)]
@@ -323,12 +463,13 @@ class DrawRange:
     commands_known: bool = True
     #: Metered draw while the held set-point was the gate, oldest first.
     idle: Deque[float] = field(default_factory=lambda: deque(maxlen=IDLE_WINDOW))
-    #: ``(drawn_kw, epoch_s)`` per ceiling-store sample, oldest first: one
-    #: interval the experiment commanded at the ceiling. The timestamps are
-    #: the run delimiter and the probe's persisted clock. Not keyed to
+    #: ``(drawn_kw, epoch_s, source)`` per ceiling-store sample, oldest first:
+    #: one interval an experiment commanded at the ceiling, by the ceiling
+    #: probe or a sweep's band-top level (``SOURCE_*``). The timestamps are
+    #: the run delimiter and, the probe's alone, its persisted clock. Not keyed to
     #: ``config``: the store meters the pump at the ceiling set-point, which
     #: the configured power range does not set, so a reconfiguration keeps it.
-    ceiling: Deque[tuple[float, float]] = field(
+    ceiling: Deque[tuple[float, float, str]] = field(
         default_factory=lambda: deque(maxlen=CEILING_WINDOW)
     )
     #: Overdraws of the learned top since the store's newest sample.
@@ -340,6 +481,7 @@ class DrawRange:
     floor_since: int = 0
     #: The steady-run map rows: never read by the window or the latch.
     map: MapRows = field(default_factory=MapRows)
+    approach: ApproachProfile = field(default_factory=ApproachProfile)
 
     def idle_kw(self) -> float | None:
         """The learned idle draw, or ``None`` while too few readings."""
@@ -353,6 +495,12 @@ class DrawRange:
     def ceiling_since(self) -> float | None:
         """The newest ceiling-store sample's epoch seconds, or ``None``."""
         return self.ceiling[-1][1] if self.ceiling else None
+
+    def probe_since(self) -> float | None:
+        """The newest PROBE sample's epoch seconds, or ``None``: the ceiling
+        probe's clock (``sysid.armable``), which a sweep's sample never moves.
+        The learned top's lapse and the solve band read ``ceiling_since``."""
+        return max((t for _, t, source in self.ceiling if source == SOURCE_PROBE), default=None)
 
     def learned_max_kw(self, now_s: float) -> float | None:
         """The ceiling store's median draw, kW: the learned top, raw.
@@ -372,7 +520,7 @@ class DrawRange:
         return self._ceiling_median()
 
     def _ceiling_median(self) -> float:
-        return float(np.median([d for d, _ in self.ceiling]))
+        return float(np.median([d for d, *_ in self.ceiling]))
 
     def takes_ceiling(self, drawn_kw: float, command: Any) -> bool:
         """An experiment's interval is store evidence: the ceiling written
@@ -384,9 +532,9 @@ class DrawRange:
             and drawn_kw > self.above_idle_kw()
         )
 
-    def observe_ceiling(self, drawn_kw: float, when_s: float) -> None:
+    def observe_ceiling(self, drawn_kw: float, when_s: float, source: str = SOURCE_PROBE) -> None:
         """Fold one ceiling-commanded experiment interval into the store."""
-        self.ceiling.append((float(drawn_kw), float(when_s)))
+        self.ceiling.append((float(drawn_kw), float(when_s), source))
         self.overdraws = 0
 
     def _overdrawn(self, drawn_kw: float, command: tuple[float, float] | None) -> None:
@@ -510,7 +658,7 @@ class DrawRange:
             self.engaged = True
 
     def observe_idle(self, drawn_kw: float) -> None:
-        """Fold one reading taken while the held set-point was the gate."""
+        """Fold one idle reading (``is_idle_reading``, ``is_plan_idle_reading``)."""
         self.idle.append(float(drawn_kw))
 
     def planned(
@@ -547,12 +695,15 @@ class DrawRange:
             # Absent, not null, on a store-only record: nothing keyed it yet.
             **({} if self.config is None else {"config": list(self.config)}),
             "idle": [round(v, 3) for v in self.idle],
-            "ceiling": [[round(d, 3), t] for d, t in self.ceiling],
+            # A probe's row keeps its two cells: a store with no sweep is unchanged.
+            "ceiling": [[round(d, 3), t] + ([] if source == SOURCE_PROBE else [source]) for d, t, source in self.ceiling],
             "overdraws": self.overdraws,
             "floor_since": self.floor_since,
             **({} if self.floor_kw is None else {"floor_kw": self.floor_kw}),
             # Absent with no rows: a store that never kept one is unchanged.
             **({"map_rows": self.map.as_columns()} if self.map.rows else {}),
+            **({"approach": self.approach.as_dict()} if self.approach.config is not None else {}),
+            **({} if self.map.sweep is None else {"sweep": self.map.sweep.as_dict()}),
         }
 
     @classmethod
@@ -569,13 +720,11 @@ class DrawRange:
         out.ceiling.extend(_stored_ceiling(data))
         out.overdraws = _stored_overdraws(data)
         out.map = _stored_map(data)
-        try:
-            lo, hi = (float(v) for v in data["config"])
-        except (TypeError, ValueError, OverflowError, KeyError, IndexError):
+        out.approach = ApproachProfile.of_record(data)
+        config = stored_config(data)
+        if config is None:
             return out
-        if not (np.isfinite(lo) and np.isfinite(hi)):
-            return out
-        out.config = (lo, hi)
+        out.config = lo, _ = config
         out.engaged = data.get("engaged") is True
         raw = data.get("samples")
         rows = raw if isinstance(raw, list) else []
@@ -594,6 +743,29 @@ class DrawRange:
         out.idle.extend(_stored_idle(data.get("idle")))
         out.floor_kw, out.floor_since = _stored_floor(data, lo, len(out.samples))
         return out
+
+
+def meter_on_kw(draw: DrawRange | None, params: Any) -> float:
+    """The MEASURED draw at or above which the compressor counts as running, kW.
+
+    ``thermal_model.on_threshold_kw``, raised to ``IDLE_MARGIN`` times the
+    learned idle draw (``DrawRange.idle_kw``) where the pump's own standby sits
+    above it -- a standby is not a start -- but never above a configured
+    minimum: a pump at its modulation floor is running. The standby raise is
+    claimed for a set minimum only, under every gate state. A minimum of 0
+    (unset) caps the raise at nothing, as a pump that runs on its own while
+    the gate is held folds its running draw in as idle (``is_idle_reading``),
+    so there a standby still counts as a run. With no idle learned, one at or
+    under the threshold's margin, or no minimum, ``on_threshold_kw`` stands
+    bit for bit. The one threshold the start
+    counter's signal (``running_signal.source``) and the arbiter's ledger
+    (``ran_kw``) read.
+    """
+    threshold = float(on_threshold_kw(params))
+    idle = None if draw is None else draw.idle_kw()
+    if idle is None:
+        return threshold
+    return max(threshold, min(IDLE_MARGIN * idle, float(params.min_electrical_power)))
 
 
 def running_kw(draw: DrawRange | None, drawn_kw: float) -> float:
@@ -648,8 +820,9 @@ def _stored_idle(raw: Any) -> list[float]:
     ]
 
 
-def _stored_ceiling(data: Any) -> list[tuple[float, float]]:
-    """The readable ceiling-store rows of a stored record; a bad one is dropped."""
+def _stored_ceiling(data: Any) -> list[tuple[float, float, str]]:
+    """The readable ceiling-store rows of a stored record; a bad one is dropped.
+    A row of two cells, as stored before the source was, is the probe's."""
     raw = data.get("ceiling") if isinstance(data, dict) else None
     rows = []
     for entry in raw if isinstance(raw, list) else ():
@@ -657,8 +830,9 @@ def _stored_ceiling(data: Any) -> list[tuple[float, float]]:
             drawn, when = float(entry[0]), float(entry[1])
         except (TypeError, ValueError, OverflowError, IndexError, KeyError):
             continue
-        if np.isfinite(drawn) and np.isfinite(when) and drawn > RUNNING_FLOOR_KW:
-            rows.append((drawn, when))
+        source = entry[2] if len(entry) > 2 else SOURCE_PROBE
+        if np.isfinite(drawn) and np.isfinite(when) and drawn > RUNNING_FLOOR_KW and source in (SOURCE_PROBE, SOURCE_SWEEP):
+            rows.append((drawn, when, source))
     return rows
 
 
@@ -858,6 +1032,31 @@ def is_running_space(
     )
 
 
+def is_idle_reading(dhw_kw: float, command: Any, *, blocked: bool) -> bool:
+    """One interval's meter reading is an idle reading: the held set-point
+    was the gate and no hot water was asked, with nothing ``blocked`` on the
+    meter (a freeze, a distortion or a defrost)."""
+    return (
+        not blocked and command is not None
+        and command.written_c <= command.gate_c + GATE_TOLERANCE_K
+        and not planned_draw_runs(dhw_kw, modulation_floor=0.0)
+    )
+
+
+def is_plan_idle_reading(drawn_kw: float, split: tuple[float, float], min_kw: float, *, blocked: bool) -> bool:
+    """One interval's meter reading is an idle reading on a surface no flow
+    set-point commands: the plan asked neither circuit to run, nothing is
+    ``blocked`` on the meter, and ``IDLE_MARGIN`` times the reading is under
+    the configured minimum ``min_kw``. A reading reaching it may be the
+    compressor at its modulation floor, or a pump that runs on its own whatever
+    the plan asks, so the learned floor never refuses a draw at the minimum."""
+    return (
+        not blocked
+        and not planned_draw_runs(*split)
+        and IDLE_MARGIN * drawn_kw < min_kw
+    )
+
+
 def fold(
     draw: DrawRange,
     drawn_kw: float | None,
@@ -868,8 +1067,8 @@ def fold(
     distorted: bool,
     defrost: bool,
     command: Any = None,
-    experiment_s: float | None = None,
     ceiling_frozen: bool = False,
+    span: Span | None = None,
 ) -> None:
     """Fold one interval into ``draw`` when it is a running sample.
 
@@ -878,12 +1077,14 @@ def fold(
     keyed to. ``command`` is the flow set-point the arbiter holds
     (``pump_arbiter.flow_command``: ``written_c``, ``gate_c``,
     ``ceiling_c``), or ``None`` where nothing commands the draw. An interval
-    held at the gate with no hot water asked is an idle reading.
+    held at the gate with no hot water asked is an idle reading; with
+    ``span.plan_idle`` (an install no flow set-point drives), one
+    :func:`is_plan_idle_reading` names is.
 
-    ``experiment_s`` is the interval's start, epoch seconds, where the
-    system-identification experiment commanded it -- the mode the interval's
-    own action carried, captured beside its split and command, never the
-    action adopted since -- else ``None``. Such an interval that
+    ``span.experiment``: the system-identification experiment commanded the
+    interval -- the mode the interval's own action carried, captured beside
+    its split and command, never the action adopted since; its start keys the
+    ceiling store's sample. Such an interval that
     ``takes_ceiling`` goes to the ceiling store and NOT to the window, so no
     experiment's draw can trip the window's latch; every other interval
     folds into the window as before. ``ceiling_frozen`` refuses that store
@@ -893,23 +1094,160 @@ def fold(
     First, whatever this interval: the map runs closed since the last fold
     become rows (``MapRows.commit_runs``) unless ``frozen`` or ``distorted``;
     they never reach the window.
+
+    A sweep's interval is one any of whose passes the sweep commanded
+    (``MapRows.commit_runs`` says so). It is the one place decided here to
+    feed the map rows. It also feeds the ceiling store where it ``takes_ceiling``
+    (its band-top level, the probe's command exactly). It feeds nothing else:
+    never the window, whose latch and draw-floor judgement read the plan's
+    asks, and never an idle reading. Nor is it an approach sample, whose entry
+    and wind-down read the plan's asks too; it moves only the approach's run clock.
+
+    Then, given a ``span`` (the interval's start and end, epoch seconds),
+    the approach learner folds it (:func:`note_approach`). A wind-down is no
+    idle reading. A sample inside the learned approach adds no pair to the
+    window, where it would read as a pump that ignores its ask. A
+    ``span.charged`` interval (a dwell that saw hot water) moves only the
+    approach's run clock: a charge before a space run leaves the run an entry.
     """
-    space, dhw = split
-    draw.map.commit_runs(keep=not (frozen or distorted))
-    if drawn_kw is not None and not (frozen or distorted or defrost) and command is not None and command.written_c <= command.gate_c + GATE_TOLERANCE_K and not planned_draw_runs(dhw, modulation_floor=0.0):
+    sweep = draw.map.commit_runs(keep=not (frozen or distorted))
+    if span is not None and span.charged:
+        note_approach(draw, None, split, params, span, sample=False)
+        return
+    experiment_s = span.start_s if span is not None and span.experiment else None
+    blocked = frozen or distorted or defrost
+    running = is_running_space(drawn_kw, *split, frozen=frozen, distorted=distorted, defrost=defrost)
+    kind = None if span is None else note_approach(
+        draw, drawn_kw, split, params, span, sample=not sweep and (running or not blocked))
+    reading = None if kind else drawn_kw
+    if span is not None and span.plan_idle:
+        idle = reading is not None and is_plan_idle_reading(
+            reading, split, float(params.min_electrical_power), blocked=blocked)
+    else:
+        idle = is_idle_reading(split[1], command, blocked=blocked)
+    _fold_window(
+        draw, reading, split, params, idle=idle, running=running,
+        command=command, experiment_s=experiment_s, ceiling_frozen=ceiling_frozen, sweep=sweep)
+
+
+def _fold_window(
+    draw: DrawRange,
+    drawn_kw: float | None,
+    split: tuple[float, float],
+    params: Any,
+    *,
+    idle: bool,
+    running: bool,
+    command: Any = None,
+    experiment_s: float | None = None,
+    ceiling_frozen: bool = False,
+    sweep: bool = False,
+) -> None:
+    """:func:`fold`'s window, idle and ceiling arms, the map rows already
+    committed: the interval as a running sample (``running``,
+    :func:`is_running_space`), an idle reading (``idle``, which :func:`fold`
+    decided), or a ceiling-store sample. ``drawn_kw`` is ``None`` after the
+    approach took the interval; ``sweep`` marks a sweep's interval.
+    """
+    space = split[0]
+    if drawn_kw is None:
+        return
+    if not sweep and idle:
         draw.observe_idle(drawn_kw)
-    if drawn_kw is None or not is_running_space(
-        drawn_kw, space, dhw, frozen=frozen, distorted=distorted, defrost=defrost
-    ):
+    if not running:
         return
     if experiment_s is not None and draw.takes_ceiling(drawn_kw, command):
         if not ceiling_frozen:
-            draw.observe_ceiling(drawn_kw, experiment_s)
-    else:
+            draw.observe_ceiling(drawn_kw, experiment_s, SOURCE_SWEEP if sweep else SOURCE_PROBE)
+    elif not sweep:
         draw.observe(
             drawn_kw, space, params.min_electrical_power, params.max_electrical_power,
             None if command is None else (command.written_c, command.ceiling_c),
         )
+
+
+class Span(NamedTuple):
+    """One settled interval for :func:`fold`: its start and end, epoch
+    seconds, and whether its dwell saw hot water."""
+
+    start_s: float
+    end_s: float
+    charged: bool = False
+    #: The system-identification experiment commanded it (``fold``'s ceiling arm).
+    experiment: bool = False
+    #: No flow set-point drives the install (``thermal_model.flow_setpoint_driven``
+    #: false): an interval the plan asked nothing of is an idle reading
+    #: (``is_plan_idle_reading``), not only one held at the gate.
+    plan_idle: bool = False
+
+
+def inside_approach(draw: DrawRange | None) -> float | None:
+    """The draw :func:`expect` expected of the interval in hand where it sits
+    inside a run's learned approach, kW, else ``None``."""
+    return None if draw is None else draw.approach.expected_kw
+
+
+def approach_floor_kw(draw: DrawRange, params: Any) -> float:
+    """The floor an approach is read against: the learned floor where set,
+    else the live configured minimum (the window may be keyed to none yet)."""
+    return float(params.min_electrical_power) if draw.floor_kw is None else draw.floor_kw
+
+
+def note_approach(
+    draw: DrawRange, drawn_kw: float | None, split: tuple[float, float], params: Any,
+    span: Span | tuple[float, float], *, sample: bool,
+) -> str | None:
+    """Fold one interval into the approach learner and move its run clock:
+    ``"ramp"`` for a wind-down sample, ``"inside"`` for an entry sample at an
+    age the learned profile still covers, else ``None``. Every paired interval
+    comes here, a hot-water one with ``drawn_kw`` ``None``, so a charge before
+    a space run leaves the run an entry."""
+    floor = approach_floor_kw(draw, params)
+    configured = (float(params.min_electrical_power), float(params.max_electrical_power))
+    return draw.approach.observe(
+        drawn_kw, split, floor, span[0], span[1], sample=sample, standby_kw=RUNNING_FLOOR_KW,
+        tolerance=AGREE_TOLERANCE, config=configured,
+    )
+
+
+def solve_approach(draw: DrawRange | None, params: Any, now_s: float) -> runs.Approach | None:
+    """The learned approach a solve at ``now_s`` reads (``runs.received``),
+    or ``None``: no evidence above the floor, or evidence keyed to another
+    configured range."""
+    if draw is None or draw.approach.config != (float(params.min_electrical_power), float(params.max_electrical_power)):
+        return None
+    floor = approach_floor_kw(draw, params)
+    entry = entry_levels(draw.approach, floor, AGREE_TOLERANCE)
+    ramp = ramp_levels(draw.approach, floor, AGREE_TOLERANCE)
+    if entry.size == 0 and ramp.size == 0:
+        return None
+    return runs.Approach(entry, ramp, draw.approach.age_h(now_s), BIN_MIN / 60.0)
+
+
+def expect(
+    draw: DrawRange, split: tuple[float, float], params: Any, now_s: float, dt_h: float,
+) -> float:
+    """The draw the plan expects of the meter over the live step, kW: the
+    shipped total plus the learned approach's excess at the live age
+    (``runs.received`` on that step); with none, the shipped total. Kept on
+    the profile while the step sits inside the approach, for the interval's
+    readers when it settles (:func:`inside_approach`)."""
+    space, dhw = split
+    got = runs.received(
+        np.array([float(space)]), dhw, solve_approach(draw, params, now_s),
+        dt=dt_h, p_max=params.max_electrical_power)
+    excess = float(got[0]) - float(space)
+    total = float(space) + float(dhw) + excess
+    return draw.approach.expect(total, inside=excess > 0.0)
+
+
+def received_schedule(draw: DrawRange | None, params: Any, space: Any, dhw: Any, now: Any, dt_h: float) -> Any:
+    """A published space schedule as the pump draws it (``runs.received``):
+    the array the objective costed, for a reader that prices or compares it.
+    ``now``: the solve's time, a timezone-aware datetime."""
+    if not space:
+        return space
+    return runs.received(np.asarray(space, dtype=float), np.asarray(dhw if dhw else 0.0, dtype=float), solve_approach(draw, params, now.timestamp()), dt=dt_h, p_max=params.max_electrical_power)
 
 
 def planned_range(
@@ -951,6 +1289,17 @@ def diagnostics_view(
     view["effective_min_kw"] = None if effective is None else round(effective[0], 3)
     view["effective_max_kw"] = None if effective is None else round(effective[1], 3)
     view["learned_max_kw"] = None if learned is None else round(learned, 3)
+    view["last_sweep"] = sweep_yield(draw)
+    # The rows a band fit reads, taken from the store record itself so the two
+    # cannot disagree, and absent when empty: one comma-joined string per column,
+    # which the download writes on one line.
+    stored = draw.as_dict()
+    if "map_rows" in stored:
+        view["map_rows"] = stored["map_rows"]
+    if stored["samples"]:
+        view["window_rows"] = {
+            name: ",".join(_cell(cell) for cell in column)
+            for name, column in zip(WINDOW_COLUMNS, zip(*stored["samples"]))}
     return view
 
 
@@ -981,6 +1330,9 @@ class SolveBand:
     min_reason: str = "awaiting"
     learned_min_kw: float | None = None
     min_samples: int = 0
+    #: The learned approach's entry energy above the floor this solve booked
+    #: per run out of a pause, kWh (``solve_approach``), or ``None``.
+    approach_kwh: float | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -997,6 +1349,7 @@ class SolveBand:
             "min_reason": self.min_reason,
             "learned_min_kw": None if self.learned_min_kw is None else round(self.learned_min_kw, 3),
             "min_samples": self.min_samples,
+            "approach_kwh": None if self.approach_kwh is None else round(self.approach_kwh, 3),
         }
 
 
@@ -1025,6 +1378,8 @@ def solve_band(
     samples = len(draw.ceiling)
     bottom = _bottom_fields(draw, cfg_min, cfg_max, cap.plan_writes_power(), applies_floor)
     floor = bottom["learned_min_kw"] if bottom["min_source"] == "metered" else None
+    entry = solve_approach(draw, params, now_s)
+    bottom["approach_kwh"] = None if entry is None else entry.entry_kwh(approach_floor_kw(draw, params), cfg_max)
 
     def band(top: float, source: str, reason: str, learned: float | None = None) -> SolveBand:
         min_kw = cfg_min if floor is None and source == "configured" else min(floor or cfg_min, top)

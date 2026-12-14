@@ -91,6 +91,36 @@ reports. The tiles sit two across at every width, so a narrow dashboard
 column never breaks a unit mid-word, and the same tiles head the enlarged
 view's Plan page.
 
+### The boost row
+
+Under the tiles, and again on the enlarged view's Plan page after the away
+strip, a row per boost switch this card's heat pump has: **Hot water boost**
+and **Heating boost**. While a boost is off the row offers four lengths,
+`2 h`, `4 h`, `6 h` and `8 h`; one tap starts a boost of that length (the
+pressed pill reads *Starting…* until the switch turns on). While it runs the
+row shows the time left and when it ends ("1 h 42 min left · until 16:30"), a
+bar that empties as it runs, **+1 h** and **Stop**. **+1 h** adds an hour to
+the running boost, its start kept, and is disabled within an hour of the
+eight-hour maximum; once the end has passed the row reads *Ending…* until the
+next cycle turns the switch off. A refused call shows its reason in the row.
+The row says so when that duty is blocked (a boost lifts the block) and, on the
+heating row, while Boost mode is selected for the whole plan. Every tap calls
+the `set_boost` service for this card's heat pump only, and never opens the
+enlarged view. With no boost switch the row is not drawn; `show_boost: false`
+hides it.
+
+A third panel under the two boosts, **Block**, has the same `2 h`, `4 h`, `6 h`
+and `8 h` pills and blocks heating, cooling and hot water together for the
+chosen period; while it runs it offers **+1 h** and **Stop** like a boost. It
+calls `set_boost` with `channel: all` and `block: true`. Frost hold, fault hold
+and the supply minimum run/pause keep acting over it, and a safety floor (the
+room at its floor, cold outside with the house below plan, an anti-legionella
+cycle due, disinfection, a cold tank in a demand window, a measurement
+experiment, a stale plan) holds the block off while it acts; the block then
+resumes for what is left of its period. Cooling can only be stopped through a
+configured supply switch. The block switches stay two-hour switches per
+channel.
+
 ### The legend
 
 The legend is a row of compact chips, one per series; on a phone it is a
@@ -101,6 +131,24 @@ The chips and the footnote appear only in the enlarged view, on its Plan
 page: the dashboard tile shows the chart without them, drawn with the series
 you last left switched on there. Open the enlarged view to change which
 series are shown.
+
+### Heat price
+
+Two series start hidden: **Heat price, heating** and **Heat price, hot
+water** (keys `heat_space` and `heat_dhw`). Each is the electricity price the
+plan priced a step at divided by the COP the plan expects for that step, so it
+reads in your currency per kWh of heat, on the same axis as the electricity
+price. Turn one on with its chip, or with `series` in the config. The COP is
+the one the plan itself prices with, whichever COP source you configured (the
+nameplate curve, a performance map, the learned scale), at the start of the
+step: behind a mixing valve it reads the planned tank temperature as the flow.
+It leaves out part-load losses. Space heating and hot water get a series each
+because they run at different COPs in the same hour; a step the pump is not
+planned to run still has a value, what heat would cost there.
+
+The hot-water chip is absent on an install with no hot-water channel and on a
+combi store, whose hot water is priced with the space heating. While the
+pump's mode reads cooling, neither series has a value and neither chip shows.
 
 ## Reading the chart
 
@@ -295,11 +343,12 @@ audited.
 ### Language and currency
 
 Every string the card draws lives in one table inside the card file, in English,
-Swedish and German — the same keys in every language, with no translated entry
+Swedish, German, Finnish, Norwegian Bokmål and Danish — the same keys in every language, with no translated entry
 missing.
 The active
 language follows `hass.language`, so `sv-SE` selects Swedish, `de-DE` (or
-`de-AT`, `de-CH`) selects German, and any language
+`de-AT`, `de-CH`) selects German, `fi-FI` Finnish, `nb-NO` Norwegian Bokmål,
+`da-DK` Danish, and any language
 without a dictionary renders in English; a key missing from a translation falls
 back to its English text rather than to a blank. Switching the Home Assistant
 language re-renders the card without a reload. Times in axis labels and slot
@@ -571,7 +620,7 @@ the configured schedule the plan sensors publish as `dhw_windows_spec`, not
 from the plan's reading of it (`dhw_windows`), which on a weekly schedule is
 one day's windows; an integration that publishes no spec, or an install with
 nothing configured, still pre-fills from the plan. Per-weekday *overrides* —
-the seven one-day fields on the Hot water options page — sit outside this
+the seven one-day fields on the **Hot water** options page — sit outside this
 editor: it saves the schedule it shows, and what it shows is the ordinary
 spec. When overrides are in force the plan honours them instead, and the
 [resolved band](#the-two-kinds-of-dashed-line) on the chart is what follows
@@ -596,7 +645,9 @@ along the top of the panel, from the plan sensor's `quiet_actions`.
 Editing only builds a draft inside the card. Two buttons act on it: **Simulate
 these slots** prices the draft against the plan currently in force, and **Save
 as my schedule** writes it into the configuration through `apply_schedule`,
-after a confirming second press.
+after a confirming second press. On an install whose setup says it has no hot
+water, the hot-water lane, the hot-water windows and the hot-water minimum are
+not shown, and neither button sends them.
 
 Setpoints are otherwise chosen blind: the optimizer can price a plan, but you
 never see the price of your own comfort choices. This turns "I set 21 because it
@@ -663,9 +714,16 @@ carries a bar scaled to the biggest month in the table, which answers "compared
 with the others" without quoting a target the page does not show. The open
 month is an estimate until it closes, and is badged as one; a month with no
 settled rows yet says so in words rather than drawing an empty table. The
-baseline has no wood, so where wood is configured the receipt and the table
-both say the saving includes heat from wood and that firewood's cost is not
-counted. On a wood house the baseline is scaled to the meter over the hours
+baseline has no wood, so where wood is configured the saving subtracts an
+estimated firewood cost: the wood heat the model attributes to the fire times
+the firewood price per kWh of useful heat, and the receipt and the table label
+it estimated because burned firewood is not measured. Where the firewood price
+or the sensors the estimate needs (valve outlet temperature and wood-tank top
+temperature) are missing, the cost is not counted, the receipt and the table say
+the saving includes heat from wood and that its cost is not counted, and a month
+in which wood heated without a usable estimate states no saving and is badged
+"firewood not counted" in the table. Each month's note follows that month's own
+row, not the price in force today. On a wood house the baseline is scaled to the meter over the hours
 wood did not heat, and only where too few of those were metered is it scaled
 by the whole month, upwards only. A month whose booked baseline used under
 half the energy the meter recorded (`METER_FLOOR` in `ledger.py`, over at least
@@ -840,8 +898,9 @@ figure of its own.* The page shows, top to bottom:
   internal gains) says where it stands: waiting for weather it can learn in,
   the share of the samples it needs with about how many days are left, or
   settling on its value. It says it is paused while something holds it: after
-  a space boost, until a time it names (12 hours after a full two-hour boost
-  ends, less after a shorter one), and while Boost mode is selected, for as
+  a space boost, until a time it names (12 hours after a two-hour boost
+  ends, less after a shorter one, up to about 20 hours after an eight-hour
+  one), and while Boost mode is selected, for as
   long as it runs; held by an open window or an input it cannot use, until
   its inputs are usable again.
 - **Something looks wrong?** **Download diagnostics** saves the integration's
@@ -852,7 +911,7 @@ figure of its own.* The page shows, top to bottom:
   the token, the entry name, every `person.*` and `calendar.*` entity id and
   the location removed.
 - **Debug collection.** Off until a bug report asks for one: **Start**
-  records a week of cycles into the diagnostics file, and the row counts the
+  records a week of cycles and minute readings into the diagnostics file, and the row counts the
   records and the days left. Once it has finished, the first press of
   **Start** only warns that starting again discards the finished collection;
   download the diagnostics first, then press it again.
@@ -1049,8 +1108,9 @@ Field labels follow the frontend language, like the rest of the card.
 What it writes back is deliberately the leanest config that means what you
 chose. The form shows every default filled in, so a toggle reads as its
 effective value; but any key whose value merely restates its default is dropped
-before saving, as are emptied fields, and only series you turned *off* are
-stored. Switch to the YAML view afterwards and you see what you actually
+before saving, as are emptied fields, and only series choices that differ from
+the default are stored: a series you turned *off*, or a heat price series you
+turned *on*. Switch to the YAML view afterwards and you see what you actually
 changed, not a transcript of every default. The one exception is `title`: an
 empty title is a legitimate setting (it renders no header text), so an
 explicitly configured empty title survives edits to other fields.
@@ -1068,6 +1128,7 @@ solar_entity: sensor.heat_pump_optimizer_solar_irradiance    # optional, auto-de
 hours: 24                                # optional, hours forward to plot, default 24
 what_if: true                            # optional, schedule editor in the enlarged view
 show_stats: true                         # optional, headline row under the header
+show_boost: true                         # optional, the boost row under the tiles
 currency: SEK                            # optional, overrides the resolved currency
 series:                                  # optional, initial per-series visibility
   price: true
@@ -1080,20 +1141,23 @@ series:                                  # optional, initial per-series visibili
   dhw_temp: true
   house_temp: true
   solar: true
+  heat_space: false
+  heat_dhw: false
 ```
 
 | Option         | Type    | Default                        | Description |
 |----------------|---------|--------------------------------|-------------|
 | `type`         | string  | —                              | Must be `custom:heatpump-optimizer-card`. |
 | `title`        | string  | localized                      | Card header text. Left out, it is the built-in default for the frontend language (`Heat pump plan`, `Värmepumpsplan`, `Wärmepumpenplan`). An explicit empty string renders no header text. |
-| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the space-heating plan sensor (its `forecast` attribute supplies `price`, `outdoor`, `space_power`, `room`, `upper`, `lower`). |
-| `dhw_entity`   | string  | `sensor.heat_pump_optimizer_plan_dhw_heating`, else auto-detected | Entity id of the DHW plan sensor (its `forecast` attribute supplies `dhw_power`, `dhw_temp`, the `dhw_temp_lo`/`dhw_temp_hi` expected-error band, and `price`/`outdoor` fallbacks). |
+| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the space-heating plan sensor (its `forecast` attribute supplies `price`, `outdoor`, `space_power`, `room`, `upper`, `lower`, `heat_price`). |
+| `dhw_entity`   | string  | `sensor.heat_pump_optimizer_plan_dhw_heating`, else auto-detected | Entity id of the DHW plan sensor (its `forecast` attribute supplies `dhw_power`, `dhw_temp`, the `dhw_temp_lo`/`dhw_temp_hi` expected-error band, its own `heat_price`, and `price`/`outdoor` fallbacks). |
 | `solar_entity` | string  | `sensor.heat_pump_optimizer_solar_irradiance`, else auto-detected | Entity id of the solar irradiance sensor (its `forecast` attribute supplies `ghi`). |
 | `hours`        | number  | `24`                           | How many hours forward to plot. Must be from `1` to `168`: the visual editor's box steps whole hours from that same floor, and a YAML value below or above the range is refused rather than plotted. |
 | `what_if`      | boolean | `true`                         | Show the slot lanes and schedule editor in the enlarged view. Editing is local to the card; only the Simulate, Save and Apply buttons reach Home Assistant. |
 | `currency`     | string  | plan sensor's, else HA's, else `SEK` | Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then Home Assistant's configured currency, then `SEK`. Only override this if your price feed disagrees with all of them. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
 | `show_stats`   | boolean | `true`                         | Show the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
-| `series`       | map     | all `true`                     | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`. |
+| `show_boost`   | boolean | `true`                         | Show the boost row under the tiles and on the Plan page. It is drawn only for the boost switches of this card's heat pump. |
+| `series`       | map     | all `true` but `heat_space` and `heat_dhw` | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`, `heat_space`, `heat_dhw`. The two heat price series start hidden. |
 
 ### Entity discovery
 

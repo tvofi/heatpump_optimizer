@@ -17,7 +17,6 @@ from .entry_config import EntryConfig
 from .issues import clear_issue, set_issue
 from .inputs import (
     read_temperature_delta_k,
-    quantise_setpoint_c,
     read_setpoint,
     setpoint_and_unit,
     setpoint_grid,
@@ -63,15 +62,23 @@ class ConfigNotices:
         issue_id: str,
         offending: object | None,
         placeholders: dict[str, str] | None = None,
+        translation_key: str | None = None,
     ) -> None:
-        """``offending`` is what is wrong now, or ``None`` when nothing is."""
+        """``offending`` is what is wrong now, or ``None`` when nothing is.
+
+        ``translation_key`` names a variant of the issue's text (default: the
+        issue id); the issue, and so its clearing, stays keyed by the id.
+        """
         if offending is None:
             clear_issue(hass, issue_id)
             self._raised.pop(issue_id, None)
             return
         if self._raised.get(issue_id) == offending:
             return
-        set_issue(hass, issue_id, True, persistent=True, placeholders=placeholders)
+        set_issue(
+            hass, issue_id, True, persistent=True, placeholders=placeholders,
+            translation_key=translation_key,
+        )
         self._raised[issue_id] = offending
 
 
@@ -168,7 +175,10 @@ def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None) -> N
     # (``dhw_hard_max_temp``, rounded down), the ceiling the arbiter bounds
     # its own write by: a Fix above it would be written back below the floor
     # at the arbiter's next step and the notice stand for good.
-    on_step_c = quantise_setpoint_c(hass, entity_id, floor, rounding="up", hi_c=params.dhw_hard_max_temp)
+    # The entity's own grid bounds it too, the one the arbiter writes by, so a
+    # tank capped under the floor is asked for its maximum (D12-s3-02).
+    grid = setpoint_grid(hass, entity_id)
+    on_step_c = floor if grid is None else grid.bounded(floor, rounding="up", hi=params.dhw_hard_max_temp)
     # A reading that is the pump-duty arbiter's own write is a step decision,
     # not a set-point below the disinfection floor: the arbiter writes the
     # cycle's temperature itself on a cycle step (``pump_arbiter.dhw_gated``).

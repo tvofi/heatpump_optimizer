@@ -1,6 +1,6 @@
 """Switch entities for Heat Pump Cost Optimizer.
 
-Seven switches, all plain toggles over coordinator state. Each reads the live
+Seven switches (nine with the hybrid source), all plain toggles over coordinator state. Each reads the live
 state rather than the published payload, and publishes it as soon as the
 action has changed it, before the refresh that runs the solve (30 to 70 s on
 a Pi). Home Assistant's toggle falls back to the old state after about two
@@ -11,17 +11,24 @@ front of the user (v6.6.12).
   the heat pump is left in its default state; when on, the optimizer actively
   controls the heat pump.
 * "Away" — the plan page's away override.
-* "DHW Boost" and "Boost Space Heating" — two-hour maximum boosts of the hot
-  water and the space heating, released when their window ends.
-* "Block DHW" and "Block Space Heating" — the opposite, for the same two
-  hours. A safety floor releases a block and the switch says why.
+* "DHW Boost" and "Boost Space Heating" — maximum boosts of the hot water
+  and the space heating, released when their window ends: two hours from the
+  switch, the length chosen on the card through ``set_boost``.
+* "Block DHW" and "Block Space Heating" — the opposite, for two hours from
+  the switch, the length chosen on the card's block panel through
+  ``set_boost`` (``block: true``). A safety floor holds a block off while it
+  acts and the switch says why; the block then resumes.
 * "External heat block override" — while on, a detected fire (inferred or
   from the stove entity) no longer holds the plan back; detection and the
   learning freeze are unchanged. Persisted, no timeout, inert with detection
   off (#3862).
+* "Second Heat Source" and its "Manual Control" — the hybrid source's two
+  flags (#4001): off is a definite "not available"; manual suspends the mode.
+  Only with the mode configured; state held in ``hybrid_source``.
 """
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
@@ -29,7 +36,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from . import boost
+from . import boost, hybrid_source, pump_arbiter
 from .const import MODE_AUTO, MODE_OFF
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import DHWEntityMixin
@@ -57,6 +64,8 @@ async def async_setup_entry(
             BlockDhwSwitch(coordinator, entry),
             BlockSpaceSwitch(coordinator, entry),
             ExternalHeatIgnoreBlockSwitch(coordinator, entry),
+            *((HybridSourceSwitch(coordinator, entry), HybridManualSwitch(coordinator, entry))
+              if hybrid_source.configured(coordinator.effective_config) else ()),
         ]
     )
 
@@ -151,7 +160,7 @@ class AwaySwitch(_KeyedSwitch):
 
 
 class TimedDutySwitch(_KeyedSwitch):
-    """A two-hour boost or block of one duty. The four switches share this.
+    """A boost or a block of one duty. The four switches share this.
 
     Subclasses set the channel, the polarity and the registry key. Hot-water
     switches also mix in ``DHWEntityMixin``. State stays in ``boost``'s weak
@@ -171,24 +180,27 @@ class TimedDutySwitch(_KeyedSwitch):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
+        held = boost.held_for(self.coordinator)
         if not self._block:
-            return None
-        why = boost.block_release_reason(self.coordinator, self._channel)
-        if why is None:
-            return None
-        return {"block_release": why}
+            return _boost_window(held, self._channel)
+        window = _boost_window(held, self._channel, block=True)
+        if window is None:
+            # Off: why a press would be held off now, as before the panel.
+            why = boost.block_release_reason(self.coordinator, self._channel)
+            return None if why is None else {"block_release": why}
+        held_off = held.held_off.get(self._channel)
+        if held_off is not None:
+            window["block_release"] = held_off[0]
+        if self._channel == boost.CHANNEL_SPACE and _cooling_unswitched(self.coordinator.arbiter_inputs()):
+            window["cooling_not_blocked"] = True
+        return window
 
     async def _press(self, active: bool) -> None:
-        if self._block:
-            await boost.set_block(
-                self.coordinator, self._channel, active, refresh=False
-            )
-        else:
-            await boost.set_channel(
-                self.coordinator, self._channel, active, refresh=False
-            )
-        self.async_write_ha_state()
-        off_the_action(self, self.coordinator.async_apply_held())
+        setter = boost.set_block if self._block else boost.set_channel
+        await boost.press(
+            self.coordinator, setter(self.coordinator, self._channel, active, refresh=False),
+            publish=self.async_write_ha_state, spawn=partial(off_the_action, self),
+        )
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self._press(True)
@@ -197,8 +209,28 @@ class TimedDutySwitch(_KeyedSwitch):
         await self._press(False)
 
 
+def _boost_window(held: boost.BoostState, channel: str, *, block: bool = False) -> dict[str, Any] | None:
+    """The running boost's (or block's) window for the card's countdown; ``None`` while off."""
+    start = held.started(channel, block=block)
+    now = dt_util.now()
+    if start is None or not (held.block_active(channel, now) if block else held.active(channel, now)):
+        return None
+    end = (held.blocked if block else held.until)[channel]
+    return {
+        "started_at": dt_util.as_utc(start).isoformat(),
+        "finishes_at": dt_util.as_utc(end).isoformat(),
+        "duration": str(held.length_of(channel, block=block)),
+    }
+
+
+def _cooling_unswitched(inp: Any) -> bool:
+    """The pump reads cooling and no supply switch is readable: no write of
+    this integration's stops cooling, so a block cannot (``boost.supply_link``)."""
+    return inp is not None and pump_arbiter.cooling_mode(inp) is not None and pump_arbiter.supply_switch(inp) is None
+
+
 class BoostDhwSwitch(DHWEntityMixin, TimedDutySwitch):
-    """Two-hour maximum hot-water heat; gated like every hot-water entity (#1527).
+    """Maximum hot-water heat; gated like every hot-water entity (#1527).
 
     The unique id keeps the pre-#1334 key: an existing install's registry
     entry (and its history) is identified by this string, so the rename
@@ -212,7 +244,7 @@ class BoostDhwSwitch(DHWEntityMixin, TimedDutySwitch):
 
 
 class BoostSpaceSwitch(TimedDutySwitch):
-    """Two-hour maximum space heat."""
+    """Maximum space heat."""
 
     _attr_translation_key = "boost_space"
     _channel = "space"
@@ -260,3 +292,35 @@ class ExternalHeatIgnoreBlockSwitch(_KeyedSwitch):
     async def async_turn_off(self, **kwargs: Any) -> None:
         await boost.set_extheat_block_ignored(self.coordinator, False)
         publish_then_refresh(self)
+
+
+class HybridSourceSwitch(_KeyedSwitch):
+    """The hybrid source available or off (#4001); the flag is held in ``hybrid_source``."""
+
+    _attr_translation_key = "hybrid_source"
+    _unique_key = "hybrid_source"
+    _flag = "enabled"
+
+    @property
+    def is_on(self) -> bool:
+        return hybrid_source.flags_of(self.coordinator).enabled
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.coordinator.async_set_hybrid_source(**{self._flag: True}, refresh=False)
+        publish_then_refresh(self)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.coordinator.async_set_hybrid_source(**{self._flag: False}, refresh=False)
+        publish_then_refresh(self)
+
+
+class HybridManualSwitch(HybridSourceSwitch):
+    """Manual control of the hybrid source: on suspends the mode; nothing actuates the boiler."""
+
+    _attr_translation_key = "hybrid_manual"
+    _unique_key = "hybrid_manual"
+    _flag = "manual"
+
+    @property
+    def is_on(self) -> bool:
+        return hybrid_source.flags_of(self.coordinator).manual

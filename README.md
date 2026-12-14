@@ -9,13 +9,21 @@ your own sensors — so the house stays as warm as you asked, bought in better
 hours.
 
 [![HACS: custom](https://img.shields.io/badge/HACS-custom-026aa8.svg)](https://hacs.xyz)
-[![Home Assistant: 2025.2.0+](https://img.shields.io/badge/Home%20Assistant-2025.2.0%2B-026aa8.svg)](https://www.home-assistant.io)
+[![Home Assistant: 2025.6.0+](https://img.shields.io/badge/Home%20Assistant-2025.6.0%2B-026aa8.svg)](https://www.home-assistant.io)
 [![Python: 3.13+](https://img.shields.io/badge/Python-3.13%2B-026aa8.svg)](https://www.python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-d2601f.svg)](https://github.com/tvofi/heatpump_optimizer/blob/main/LICENSE)
 
 [![Buy me a coffee](./docs/img/brand/coffee.svg)][coffee]
 
 [coffee]: https://buymeacoffee.com/rpgshcwb2tp
+
+> [!WARNING]
+> **An experimental hobby project.** This is experimental software and a
+> personal hobby project. It is not a commercial offering, it is provided as
+> is, and it comes with no support obligation. It switches real heating
+> equipment: there is no warranty of any kind, any use is entirely at your own
+> risk, and it is not a safety device. Read the
+> [Disclaimer](./DISCLAIMER.md) before installing.
 
 [Product page](https://tvofi.github.io/heatpump_optimizer/): the project at a glance, every sentence of it quoted from this README and the docs.
 
@@ -114,8 +122,7 @@ optional mould guard watches surface humidity. Safety — tank minimums, the
 legionella clock, the comfort floor — releases pinned slots it cannot honour and
 tells you which.
 
-**Fits your Home Assistant.** Entity names are translated (English,
-Swedish and German) and follow your Home Assistant language, without touching entity ids
+**Fits your Home Assistant.** Entity names are translated into 6 languages (English, Swedish, German, Finnish, Norwegian Bokmål and Danish) and follow your Home Assistant language, without touching entity ids
 or history. Monetary units follow your instance currency.
 
 <picture>
@@ -176,8 +183,8 @@ flowchart LR
 
 ## Requirements
 
-- Home Assistant 2025.2.0 or newer (the first release whose own
-  `requires-python` is `>=3.13.0`)
+- Home Assistant 2025.6.0 or newer (its admin-only action registration
+  answers with a response; its own `requires-python` is `>=3.13.2`)
 - Python 3.13 or newer. The suite is tested on 3.14.
 - Electricity prices: a Tibber account with an API token
   ([developer.tibber.com](https://developer.tibber.com)), or a price entity — a
@@ -218,7 +225,7 @@ automations to act on, and the optimizer switches nothing.
 heat pump on and off** — the *Heat pump on/off switch* field on the
 *Optional sensors* screen. The optimizer then turns the pump on and off to follow its plan.
 Without it you are back to plan only. The switch is one
-of three control paths; the other two are in
+of three kinds of control; the heat curve and the compressor frequency are in
 [Supported heat pumps and controls](#supported-heat-pumps-and-controls).
 
 **The next addition worth making: an indoor temperature sensor.** Without
@@ -233,9 +240,10 @@ the outdoor temperature.
 
 ## Supported heat pumps and controls
 
-Control goes through ordinary Home Assistant entities, over three paths. Each
-path is optional, the three are independent of each other, and with none of
-them configured "the plan is published on sensors for your own automations to
+Control goes through ordinary Home Assistant entities, in three kinds: the
+on/off switch, the heat curve (reached one of three ways, a row each below) and
+the compressor frequency. Each kind is optional, the three kinds are independent
+of each other, and with none of them configured "the plan is published on sensors for your own automations to
 act on" — pricing and planning without actuating anything.
 
 | Control path | You provide | The optimizer writes |
@@ -246,6 +254,12 @@ act on" — pricing and planning without actuating anything.
 | **Heat curve, stored parameter** | a controller with no volatile offset, whose stored curve setting is a `number` entity (kind *persistent*) | its value before the first write plus the displace, within ±3 K and at most 12 writes a day by default; that value written back when the optimizer is turned off or unloaded |
 | **Compressor frequency** | the compressor frequency exposed as a `number` entity (typically from Modbus or ESPHome) | the recommended frequency via `number.set_value` — but only once you switch the mode to Control |
 
+Which features each install gets — by its hot-water tank, mixing valve,
+buffer, wood or other secondary heat, cooling circuit, indoor sensor, room
+list, zones and control path —
+is one table, generated from the code: [What works on your
+install](./docs/setup.md#before-you-start-what-works-on-your-install).
+
 The boundaries of each path — what it can reach and what it cannot — are
 collected in [Known limitations](#known-limitations) below, along with the
 limitations that apply to the integration as a whole.
@@ -254,13 +268,16 @@ Each path in full: [Switch and climate entity](#switches-climate-and-datetime-en
 [Inverter frequency: observe first, control if you say
 so](#inverter-frequency-observe-first-control-if-you-say-so),
 [Heat-curve control](#heat-curve-control) (three ways: MQTT topics, an offset
-entity, a stored curve parameter); the setup fields for all three paths live
-in [docs/configuration.md](./docs/configuration.md).
+entity, a stored curve parameter); the setup fields for every row of the table
+live in [docs/configuration.md](./docs/configuration.md).
 
 ## Known limitations
 
 What this integration will not do, in one place, so you can read it before
-installing rather than discover it after:
+installing rather than discover it after. Which feature needs which part of
+your install is in [What works on your
+install](./docs/setup.md#before-you-start-what-works-on-your-install); the
+list below is what no install gets, and the limits of each path:
 
 - **Heating, not cooling.** The whole model assumes heating; an interval that
   drew power while the house got colder "is not a noisy heating sample, it is
@@ -271,9 +288,9 @@ installing rather than discover it after:
   waits for the next one; this is a planner, not a real-time controller.
 - **The on/off path is exactly that.** A `switch` gives the optimizer two
   states, and it may turn the pump off during expensive hours. It is the
-  broadest path — any on/off `switch` will do, and the only one of the three
+  broadest path — any on/off `switch` will do, and the only kind of control
   that needs nothing from the pump's electronics — but any control finer than
-  on-and-off needs one of the other paths.
+  on-and-off needs the heat curve or the compressor frequency.
 - **Heat-curve control needs MQTT or a `number` entity on your controller.**
   Over MQTT, publishing goes through Home Assistant's own `mqtt.publish`
   service, "so the MQTT integration has to be set up"; the two command topics
@@ -328,7 +345,7 @@ Where the integration is heading, by what it will do, is in
 ## Installation
 
 > [!IMPORTANT]
-> **Home Assistant 2025.2.0 and Python 3.13 are the minimum.** An installation
+> **Home Assistant 2025.6.0 and Python 3.13 are the minimum.** An installation
 > on an older Home Assistant is not offered updates through the Marketplace or
 > HACS. Why the floor sits exactly there is in
 > [docs/architecture.md](./docs/architecture.md).
@@ -380,7 +397,7 @@ things are left behind on purpose, because deleting them is your call:
   removal: a heat-curve entity is the one exception, written back when the
   integration unloads (0 for an offset, the value it held before the first
   write for a stored parameter).
-- **The learned state.** Every entry keeps its learners and ledgers in twelve files
+- **The learned state.** Every entry keeps its learners and ledgers in thirteen files
   under `.storage/` in your configuration directory, and Home Assistant does not
   delete an integration's store files with the entry:
   `heatpump_optimizer_<entry id>_thermal_learning`,
@@ -393,8 +410,10 @@ things are left behind on purpose, because deleting them is your call:
   `heatpump_optimizer_<entry id>_dhw_draws`,
   `heatpump_optimizer_<entry id>_dhw_legionella`,
   `heatpump_optimizer_<entry id>_manual_plan`,
-  `heatpump_optimizer_<entry id>_away` and
-  `heatpump_optimizer_<entry id>_boost`. Delete them by hand for a clean
+  `heatpump_optimizer_<entry id>_away`,
+  `heatpump_optimizer_<entry id>_boost` and
+  `heatpump_optimizer_<entry id>_hybrid_source` (written only with a hybrid
+  second heat source configured). Delete them by hand for a clean
   slate; a re-added entry gets a new id and never reads them.
 - **The dashboard card.** The Lovelace resource the integration registered,
   `/heatpump_optimizer_static/heatpump-optimizer-card.js`, stays in
@@ -522,7 +541,7 @@ Every field and its range is documented in
 
 ### Your first week
 
-- **Immediately.** All 83 entities appear and the first plan is solved within one
+- **Immediately.** All 84 entities appear and the first plan is solved within one
   optimization interval (30 minutes by default). Add the dashboard card and you
   can see what it intends to do.
 - **Day one.** If you want the commissioning step test, first switch on *Allow a
@@ -550,7 +569,7 @@ wood furnace, niche hardware, and the one compatibility duplicate (Upper Floor
 Temperature). They can be enabled from the entity registry,
 and an entity enabled later starts collecting from that moment.
 
-The display names are translated (English, Swedish and German) and follow
+The display names are translated (English, Swedish, German, Finnish, Norwegian Bokmål and Danish) and follow
 your Home Assistant language; the tables below show the English names. Entity ids
 and history are unaffected by the language.
 
@@ -597,11 +616,11 @@ every sensor is created on every install regardless of which group it is in.
 | Plan Savings Percentage | % | The same saving as a percentage | |
 | Cost Predicted | CUR | Cost of the optimized 24 h plan | |
 | Cost Baseline | CUR | Cost of the baseline over the same 24 h | |
-| DHW Heating Cost (next 24 h) | CUR | Estimated cost of the planned hot water | On a combi tank, the `dhw_split` attribute says this is what the heat pump spends in hot-water mode, which includes space heat drawn from the tank |
+| DHW Heating Cost (next 24 h) | CUR | Estimated cost of the planned hot water | On a combi tank, the `dhw_split` attribute says this is counted by use: the tap's share of the heat the plan draws from the tank, with space heat drawn from the tank counted as space heating |
 | Plan Monthly Savings | CUR | Estimated savings for the open month, with the settled and in-progress months in attributes; `saving_includes_wood` is `true` where wood is configured, because the saving then includes wood's heat and not firewood's cost | Unavailable until at least one month row exists |
 | Cost Contract Comparison | CUR/kWh | How far below the month's flat-consumer average the shifting landed; the three settled totals — hourly spot, monthly-average spot, fixed price — ride in attributes | Diagnostic; disabled by default; needs a configured contract comparison |
 | Lifetime Space Heating Cost | CUR | Accumulating cost | |
-| DHW Cost (lifetime) | CUR | Accumulating cost | On a combi tank, the `dhw_split` attribute says this is what the heat pump spends in hot-water mode, which includes space heat drawn from the tank |
+| DHW Cost (lifetime) | CUR | Accumulating cost | On a combi tank, the `dhw_split` attribute says this is counted by use: the tap's share of the heat the plan draws from the tank, with space heat drawn from the tank counted as space heating |
 | Lifetime Total Heating Cost | CUR | Accumulating cost | |
 
 #### The temperatures the optimizer works in
@@ -623,11 +642,11 @@ every sensor is created on every install regardless of which group it is in.
 | Sensor | Unit | What it tells you | Notes |
 |---|---|---|---|
 | Learning Estimated COP | — | Modelled COP at the current outdoor temperature | Follows the Outdoor Temperature sensor below, forecast fallback included |
-| Learning Model Status | — | Learning, Learned or Needs attention: whether the heat-loss learner has evidence, or the COP health watch has raised an alarm | Diagnostic; the attributes hold each learner's value, sample count and learned flag — heat loss in W/K, lower floor, solar aperture, tank cooling, COP — and, kept out of the recorder, the hourly internal gains, the capacity envelope and system identification; the card's Health tab draws them |
+| Learning Model Status | — | Learning, Learned or Needs attention: whether the heat-loss learner has evidence, or the COP health watch has raised an alarm | Diagnostic; the attributes hold each learner's value, sample count and learned flag — heat loss in W/K, lower floor, solar aperture, tank cooling, COP — and, kept out of the recorder, the hourly internal gains, the capacity envelope and system identification, whose heat-loss figure is on the configured zone total and so reads below `heat_loss_w_per_k` once a two-zone house's learned lower-floor ratio rises above 1; the card's Health tab draws them |
 | Learning Observed COP | — | Efficiency from measurement rather than the nameplate curve | Needs measured power |
 | Measured Power | kW | Real electrical draw, with the commanded power alongside | Disabled by default; unavailable until a power or energy entity is configured |
 | Lifetime Space Heating Energy | kWh | Accumulating, for the Energy dashboard | |
-| DHW Energy (lifetime) | kWh | Accumulating, for the Energy dashboard | On a combi tank, the `dhw_split` attribute says this is what the heat pump spends in hot-water mode, which includes space heat drawn from the tank |
+| DHW Energy (lifetime) | kWh | Accumulating, for the Energy dashboard | On a combi tank, the `dhw_split` attribute says this is counted by use: the tap's share of the heat the plan draws from the tank, with space heat drawn from the tank counted as space heating |
 | Lifetime Total Energy | kWh | Accumulating, for the Energy dashboard | |
 | Cost Monthly Peak Power | kW | The peak the capacity tariff is billed on, and the headroom left | Disabled by default; unavailable unless the capacity tariff is enabled |
 | Cost Power Headroom | kW | What the house can draw right now without new cost — a number an EV charger's dynamic limit can follow | Disabled by default; unavailable until a main fuse or capacity tariff bounds the house |
@@ -695,14 +714,15 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | External Heat Source | Something other than the heat pump is heating the tanks | Evidence in attributes |
 | Away Mode | The away setback is active | Return time and recovery state in attributes |
 | Mold Floor Breach | The measured room sits below the mold-safe floor the plan promises | Diagnostic; on when the measured room is below the mold floor by the configured margin (default 0.5 °C), typically because space heating is blocked. `floor_c`, `shortfall_c` and `space_blocked` in attributes |
-| Wood Cheaper Than Heat Pump | Burning wood costs less per kWh than running the heat pump | Disabled by default. Unavailable until the furnace is on, a wood-tank probe is set, external-heat detection or the DHW wood coil is on, type and packing are set, the billed price per m³ is greater than 0 (no silent default), and furnace efficiency is 10–95 %. A usable wood tank alone is not enough. Attributes: `sek_per_kwh` (wood's price per kWh), `cheaper_hour_count`, `cheaper_windows` (today's runs of planned heat-pump steps whose heat costs more than wood's, each a `start` and `end` in local time) and `lighting_start` / `lighting_end` (when to light the furnace: from the wood page's lead time before the first window, never before the plan's current step, to that window's start). On a day with no cheaper window, `cheaper_windows` is empty and both lighting times are empty |
+| Wood Cheaper Than Heat Pump | Burning wood costs less per kWh than running the heat pump | Disabled by default. Unavailable until the furnace is on, a wood-tank probe is set, external-heat detection or the DHW wood coil is on, type and packing are set, the billed price per m³ is greater than 0 (no silent default), and furnace efficiency is 10–95 %. A usable wood tank alone is not enough. Attributes: `sek_per_kwh` (wood's price per kWh), `cheaper_hour_count`, `cheaper_windows` (today's runs of planned heat-pump steps whose heat costs more than wood's, each a `start` and `end` in local time) and `lighting_start` / `lighting_end` (when to light the furnace: from the lead time set on the **Heating system and heat storage** page before the first window, never before the plan's current step, to that window's start). On a day with no cheaper window, `cheaper_windows` is empty and both lighting times are empty |
 
-### Buttons (6 total)
+### Buttons (7 total)
 
 | Button | What it does |
 |---|---|
 | Optimize Now | Force an optimization run. Unavailable while one is in flight |
 | Learning Run System Identification | Arm the commissioning step test for the next mild, cheap night. Inert until *Allow a one-off measurement experiment* is enabled on Advanced settings → Self-learning and diagnostics, which is off by default |
+| Learning Measure Power Response | Arm the power-response sweep for the next mild, cheap night: after an hour's settle the heat pump is held at up to five levels across its power range, half an hour each, and the metered draw at each held set-point is recorded. Hot water pauses meanwhile unless the tank falls below the pump's own start temperature. Needs Pump duty control set to Control, a flow or return set-point and a power meter, and the same option as the step test. It changes no setting; the result is in Download diagnostics |
 | Learning Reset Comfort Weight | Undo the revealed-preference tuning |
 | Learning Reset Heat Loss | Return the learned house heat loss scale and lower floor loss ratio to 1.0, so the plan uses the heat loss values in the settings; learning starts again from there. The other learners are left alone |
 | Learning Finalize Debug Collection | End the week of debug data now, so Download diagnostics carries it final. Unavailable unless *Collect a week of debug data* is on and the collection has not already stopped |
@@ -715,8 +735,8 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Optimizer Active | switch | Turns the optimizer on and off |
 | Away | switch | Turns the away setback on and off |
 | Away Expected Return | datetime | When you expect to be back; the recovery heat is bought before it |
-| DHW Boost | switch | Maximum hot water heat for two hours |
-| Boost Space Heating | switch | Maximum space heat for two hours |
+| DHW Boost | switch | Maximum hot water heat, two hours from the switch or the length chosen on the card |
+| Boost Space Heating | switch | Maximum space heat, two hours from the switch or the length chosen on the card |
 | Block DHW | switch | Holds hot water heating at zero for two hours |
 | Block Space Heating | switch | Holds space heating at zero for two hours |
 | External Heat Block Override | switch | Lets the plan heat while external heat is detected |
@@ -731,20 +751,33 @@ recovery heat in the cheapest hours before it. Both are also driven by the
 `set_away` service.
 
 **DHW Boost** and **Boost Space Heating** each apply maximum heat on that
-channel for two hours: the planner's DHW ceiling, or nameplate space heat with
-the comfort ceiling and full curve displace. They expire on their own and do
-not switch the optimizer into the global boost mode. Without hot water
+channel: the planner's DHW ceiling, or nameplate space heat with the comfort
+ceiling and full curve displace. Turned on from the switch, a boost lasts two
+hours; the dashboard card's boost row starts one of 2, 4, 6 or 8 hours, adds an
+hour to a running one or stops it, through the `set_boost` service (15 minutes
+to 8 hours, never more than 8 hours from the boost's start). While on, each
+switch publishes `started_at`, `finishes_at` and `duration`. They expire on
+their own and do not switch the optimizer into the global boost mode. A space
+boost pauses the house learners for a settling tail after it ends: 12 hours
+after a two-hour boost, less after a shorter one, and up to about 20 hours
+after one of eight hours. Without hot water
 configured, DHW Boost and Block DHW are unavailable and disabled by default,
 and apply no heat.
 
-**Block DHW** and **Block Space Heating** are the opposite, for the same two
-hours: the blocked duty is held at zero and the pump arbiter drops it. The
+**Block DHW** and **Block Space Heating** are the opposite, for two hours: the blocked duty is held at zero and the pump arbiter drops it. The
 later press wins when a block and a boost share a channel. A safety floor
-releases the block and the switch says why: an anti-legionella cycle that is
+holds the block off while it acts, and the switch says why: an anti-legionella cycle that is
 due or a disinfection hold, the tank at its minimum inside a demand window,
 the room at the economy floor, the house below its plan while it is cold
-outside, a measurement experiment, or a stale plan. A block does not switch
-the heat pump's supply off.
+outside, a measurement experiment, or a stale plan. The block then resumes for
+what is left of its period. Frost hold, fault hold and the supply minimum
+run/pause keep acting over a block. A block of one duty does not switch
+the heat pump's supply off; a block of every duty the install has (both
+switches, or the card's block panel) does, and that is the only way it stops
+cooling, so cooling can only be stopped through a configured supply switch. The `set_boost` service with `block: true` and `channel: all`
+blocks heating, cooling and hot water together for 15 to 480 minutes (`extend`
+adds to it, `active: false` clears it); the switches stay two-hour switches per
+channel.
 
 **External Heat Block Override** keeps the plan from holding back while
 external heat (a wood fire) is detected: the fire stays detected and shown, but
@@ -765,6 +798,10 @@ ESPHome), configure it and the optimizer learns a **kW-per-Hz map** from the
 meter. The **Compressor Frequency Advisor** sensor then shows what frequency the
 current plan's power would ask for. That is the whole observe stage: no actuation
 of any kind, just evidence for your go/no-go.
+
+For an example of a heat pump read over Modbus through ESPHome, see the experimental,
+AI-assisted [esphome-heating-monitor](https://github.com/tvofi/esphome-heating-monitor)
+(a Rotenso Windmi; not an official or supported part of this project).
 
 Switching the frequency mode to **control** is a deliberate, separate step. The
 optimizer then writes the recommendation via `number.set_value` — at most one
@@ -794,7 +831,7 @@ that deliver them.
 
 ## Services
 
-15 services are registered under the `heatpump_optimizer` domain. Field-level
+16 services are registered under the `heatpump_optimizer` domain. Field-level
 detail for each — including all 31 fields of `set_thermal_parameters` — is in
 [docs/configuration.md](./docs/configuration.md). Worked automation examples — an
 EV charger following the Cost Power Headroom sensor, mode switching on price — are in
@@ -805,6 +842,7 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 | `run_optimization` | Fetch prices and weather and re-solve the 24 h plan now | — |
 | `set_away` | Turn the Plan-page away override on or off, and optionally set or clear the expected return | — |
 | `set_mode` | Set the operating mode: auto, comfort, economy, boost or off | — |
+| `set_boost` | Start a hot-water or space-heating boost of a chosen length (15 minutes to 8 hours), add time to the running one, or stop it; optionally for one heat pump | — |
 | `set_thermal_parameters` | Tune the thermal model directly at runtime | — |
 | `simulate_plan` | Price a hypothetical comfort choice against the current forecast without disturbing operation. Rate-limited, so rapid repeats return the previous answer | Always |
 | `apply_schedule` | Write an edited heating and hot-water schedule into your configuration and reload the entry | Optional |
@@ -817,6 +855,16 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 | `debug_collect` | Start, stop or read the week of debug data that Download diagnostics carries | Optional |
 | `assign_entity` | Assign or clear one optional sensor slot | Optional |
 | `apply_topology` | Store the hydronic layout and the box positions from the setup editor | Optional |
+
+**Eight of them need an administrator**: `set_thermal_parameters`,
+`apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
+`debug_collect`, `reset_heat_loss_learners` and `restore_learned_snapshot`,
+the ones that change the configuration or what the integration has learned.
+A logged-in user who is not an administrator gets an *Unauthorized* error, and
+the card hides the buttons that would call them; automations and scripts,
+which run with no user, can call them. The other eight — running the
+optimizer, mode, away, boost, the manual plan, the simulation and the interval
+diagnosis — are open to every user, like the entities they mirror.
 
 `assign_entity` and `apply_topology` are what the card's Setup page calls when
 you click a sensor or move a box. They write the same configuration the options
@@ -851,43 +899,8 @@ hard-coded to the entity ids the examples assume.
 <img src="./docs/img/readme/how-it-works.png" alt="One optimization interval: prices, weather and sensors feed the coordinator; the optimizer solves 24 hours ahead; the heat pump is switched and the plan published">
 </picture>
 
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="./docs/img/readme/mermaid-one-interval-dark.png">
-<img src="./docs/img/readme/mermaid-one-interval.png" alt="One optimization interval: what the coordinator does, in order, from reading inputs to publishing the plan">
-</picture>
-
-<details>
-<summary><b>One optimization interval</b> — what the coordinator does, in order (diagram source)</summary>
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Coordinator
-    participant P as Prices (Tibber or a price sensor, + learned prior)
-    participant W as Weather entity (HA)
-    participant S as Your sensors
-    participant M as Thermal model
-    participant O as Optimizer (MPC)
-    participant E as Entities and card
-
-    Note over C: every optimization interval (default 30 min)
-    C->>P: published hourly prices
-    P-->>C: prices + estimated tail (weekday/weekend prior,<br/>never displacing published data)
-    C->>W: temperature, wind, rain, forecast irradiance
-    Note over W: irradiance has three sources, in order:<br/>a local irradiance sensor, then Open-Meteo when<br/>selected, else this entity's own forecast
-    C->>S: indoor/outdoor temps, tank temps, power
-    S-->>C: staleness check, then Input Problem sensor,<br/>learners freeze on bad input
-    C->>M: build forecast arrays (24 h)
-    M-->>O: predicted heat demand, COP, solar gain,<br/>DHW draw quantiles
-    O->>O: solve: minimize cost + comfort penalty<br/>subject to comfort floor, tank limits,<br/>legionella clock, fuse and peak caps
-    O-->>C: space + DHW slot plan
-    C->>C: apply manual-plan pins,<br/>safety releases pinned-off slots
-    C->>E: publish plan sensors, switch the heat pump,<br/>heat-curve displace / frequency advice
-    Note over C: between plans the peak guard folds power-meter events<br/>and flips a flag (2 agree to engage, 2 to clear).<br/>It never solves — the next solve only reads the flag
-    Note over M: afterwards: compare prediction against reality,<br/>nudge the learned parameters
-```
-
-</details>
+What the coordinator does in one interval, in order, is drawn step by step in
+[The planning cycle](./docs/how-it-works.md#the-planning-cycle).
 
 The prices come from Tibber, and the horizon is longer than the published one.
 For the unpublished tail the integration uses a diurnal shape learned from your
@@ -938,40 +951,15 @@ Full theory, with every mechanism and its defaults:
 ## Changing settings after setup
 
 Open the integration and choose **Configure**. Instead of one long form you get a
-menu of 25 pages — 24 you can edit plus a read-only overview — and each can be
-edited independently. The pages you revisit sit at the top; everything you
+menu of 27 pages — 25 with fields to fill in plus two read-only pages, an
+overview of your system and every setting as text — and each settings page
+saves independently. The pages you revisit sit at the top; everything you
 typically set once lives one click further, under **Advanced settings**.
+**Find a setting** opens the page a setting lives on from a word of its name,
+so you need not know which page holds it.
 
-| Page | What it covers |
-|---|---|
-| Your system, as configured | A read-only picture of what is set up and what is missing |
-| Comfort and temperatures | Target, minimum and maximum temperature, day/night hours, mould guard |
-| Hot water | Demand time frames, the temperatures the tank is held to, anti-legionella |
-| Savings vs comfort | Price weight, comfort weight, recalculation interval, compressor start cost, caution with guessed prices |
-| Grid peak tariff | The monthly capacity charge and the clock it is measured on |
-| Away and holiday mode | Occupancy source, holiday calendar, the two setback temperatures |
-| Pre-fill from a heat pump device | Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved |
-| Quick setup | The one-page house questions from initial setup, pre-filled with this entry's own answers: change one and submit to re-derive the thermal model; untouched, nothing is written |
-
-| Advanced page | What it covers |
-|---|---|
-| Sensors and entities | Tibber token, weather entity, room and tank sensors, the on/off switch |
-| Power and solar sensors | Irradiance, the three power/energy meters, compressor frequency |
-| Heat pump telemetry | Mode, defrost, online, fault |
-| Room thermometers | Optional room thermostats or sensors, one per room: their average and the spread between the coldest and warmest room, as two sensors; optionally a room below its own target raises the planned minimum |
-| Heating system and heat storage | Mixing valve, buffer tank, wood furnace, the heating circulation pump |
-| Building type and emitters | Structure, era, foundation, area and emitters, plus windows and wind/rain sensitivity |
-| Thermal model (expert) | The raw single-zone numbers — heat pump power and COP, masses, losses |
-| Two-zone model | The two-zone switch and the per-floor numbers |
-| Hot water tank and inlet | Volume, daily draw, inlet water, greywater, disinfection extras |
-| Hot water circulation | The DHW loop pump and its lead time |
-| Solar panels | Array size, efficiency, export compensation |
-| Self-learning and diagnostics | Staleness watchdog, comfort learning, identification, price prior |
-| Advanced learning features | Outage recovery, weather/plant learners, curve learning |
-| Fuse and peak guards | Main fuse, the fuse cap, the live peak guard |
-| Transfer fees and contract | DSO product, per-kWh fees, the fixed-contract comparison |
-| Heat curve control | MQTT topics, the offset entity, displace limits and the controller time constant |
-| Reset to factory defaults | The settings, the learned values or both back to a fresh installation, the sensors and wiring kept; `restore_learned_snapshot` undoes it |
+Each page and what it covers is listed under
+[Changing settings later](./docs/configuration.md#changing-settings-later).
 
 Every sensor you picked during setup can be re-pointed here, and clearing a field
 genuinely clears it. On the **Thermal model (expert)** page a field left empty
@@ -1092,7 +1080,9 @@ Each clears itself once the cause is gone.
 - **Valve target above comfort** — the mixing-valve target is read as the room temperature the circuit holds, not a water temperature, and it is above the top of your comfort band. Nothing is changed (it can be deliberate, for example slab charging); if it is a flow temperature, set the room temperature or 0 on **Mixing valve**.
 - **The heat pump's hot water set-point is below the configured temperature** — the pump's own set-point stops it reaching the disinfection or minimum temperature. The notice's fix writes the needed value to the pump's entity.
 - **The space-heating set-point entity is not reporting** — the set-point entity is missing or unreadable. Check it, or clear the slot.
-- **The heat pump's mode reads cooling while the plan asks for heat** — the pump is in Cooling or Cooling + DHW, which a power cut, a reconnect or a fault reset can leave it in, and the plan or a boost asks for heat. The optimizer leaves a cooling pump alone, its power switch included, and never changes the mode back. Set a heating mode on the pump; the notice clears when the mode leaves cooling.
+- **The heat pump reports a fault; the plan is suspended** — the pump's fault alarm has been on for 10 minutes, so the optimizer stops changing its mode and set-points and does not switch it off until the alarm clears; the notice then clears itself. Read the code on the pump's own display or app.
+- **The heat pump's mode reads cooling while the plan asks for heat** — the pump is in Cooling or Cooling + DHW, which a power cut, a reconnect or a fault reset can leave it in, and the plan or a boost asks for heat. The optimizer leaves a cooling pump alone, its power switch included, and never changes the mode back. Set a heating mode on the pump; the notice clears when the mode leaves cooling. On an install with no cooling circuit, turn on **No cooling circuit** on the Heat pump telemetry page, and the optimizer writes a heating mode back itself.
+- **The heat pump stays in cooling after the optimizer wrote a heating mode** — **No cooling circuit** is on and the optimizer wrote a heating mode, but the pump's mode still reads cooling. It writes again every 5 minutes. Check that the pump takes mode changes from Home Assistant, or set a heating mode on the pump; the notice clears when the mode leaves cooling.
 - **The heat pump does not hold a setting the optimizer wrote** — the pump reads back something else after two writes. To change the pump by hand, turn **Optimizer Active** off first.
 - **Stored learning could not be read** — stored data from another version could not be read, so that part of what was learned starts again from defaults. The integration keeps running.
 - **Silent windows are not enforced** — the capacity-limited slot is not a switch the integration can hold. Assign the pump's own night-mode switch, or remove the silent windows.
@@ -1122,6 +1112,34 @@ topics ship empty; nothing is published or subscribed until you set a topic,
 so an install whose controller takes nothing over MQTT never touches the
 topics at all. The three ways, their options, payloads and the PI/PID lag
 handling are documented in [docs/heat-curve.md](./docs/heat-curve.md).
+
+## Data and privacy
+
+What leaves your Home Assistant, and what stays:
+
+- **Tibber, if it is your price source.** Your Tibber token is sent to
+  Tibber's API (`api.tibber.com`) to fetch prices, when setup checks it and
+  on each price refresh. With a price entity as the source, nothing
+  is sent to Tibber.
+- **Open-Meteo, if you select it.** The solar irradiance location — your Home
+  Assistant home location unless you change it — is sent to Open-Meteo
+  (`api.open-meteo.com` and `satellite-api.open-meteo.com`) as a coordinate.
+  Nothing is sent while the source is the weather entity.
+- **Nothing else.** The integration makes no other outbound request of its
+  own, and has no telemetry, analytics or usage reporting. Heat-curve commands
+  go to your own MQTT broker through Home Assistant, and notifications are
+  Home Assistant events that your own automations deliver.
+- **Stored locally.** The token and your settings live in the config entry;
+  learned state and ledgers live in the files under `.storage/` listed in
+  [Removal](#removal).
+- **Diagnostics are yours to share or not.** *Download diagnostics* writes a
+  file on your own machine. The Tibber token, the entry name, coordinates and
+  `person.*` and `calendar.*` entity ids are redacted from it; other entity
+  ids, MQTT topics, building and tariff settings and sensor readings are
+  kept. Read the file before attaching it to a public issue.
+
+Those services have their own terms and privacy policies, which this project
+does not control.
 
 ## Project status
 
@@ -1190,12 +1208,27 @@ before installing; it applies with full force.
 
 ## Disclaimer
 
-This software controls real heating equipment and makes claims about money. It
-comes with no warranty of any kind, and any use of it is entirely at your own
-risk. **It is not a safety device**: keep your heat pump's own thermostats, limits
+This is experimental software and a personal hobby project. It is not a
+commercial offering, it is provided as is, and it comes with no support
+obligation. This software controls real heating equipment and makes claims
+about money. It comes with no warranty of any kind, and any use of it is
+entirely at your own risk. The authors and contributors accept no
+responsibility or liability for anything arising from it, including damage to
+equipment or the building, loss of heating or hot water, illness or injury,
+and energy costs. **It is not a safety device**: keep your heat pump's own thermostats, limits
 and safety controls active, and treat the anti-legionella cycle as a convenience
 rather than as compliance with your local rules for hot water hygiene. Every cost
 and saving it reports is the output of a model, not an accounting record.
+Where this documentation says "guaranteed", "safe" or "supported", it describes
+what the plan is solved to achieve or what the integration can interoperate
+with, never a warranty or a commitment to provide support. If the integration
+or Home Assistant stops, the heat pump stays wherever it was last told to be.
+
+This project is not affiliated with, endorsed by, or supported by Home
+Assistant, HACS, Tibber, or any heat pump or controller manufacturer; their
+names are used only to describe what the integration interoperates with. The
+"Buy me a coffee" link is a way to say thanks: a donation is a voluntary gift
+and does not purchase support or any other service.
 
 Read [DISCLAIMER.md](./DISCLAIMER.md) in full before installing.
 

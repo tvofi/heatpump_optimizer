@@ -490,6 +490,9 @@ PUSHERS = {
                                         "its self-test pushes go to a temp bare repository"),
     "tools/pr/app_push.sh": (GUARDED, "every pull request's push: the branch argument and each commit "
                              "the push publishes; its self-test pushes go to a temp bare repository"),
+    "tools/pr/prepr_receipt.py": (GUARDED, "adds a refs/prepr-receipts/<tree>-<lanes>-<commit> refspec to its "
+                                  "caller's push, the receipt's message through ref_privacy.refusal; its "
+                                  "self-test pushes go to a temp bare repository"),
     "tools/pr/push.sh": (GUARDED, "the retired author path (decision 0011) still pushes a branch"),
     "tools/release/stamp.py": (GUARDED, "the stamp commit's message carries the --title argument"),
     "tools/audit/seat/prune_refs.py": (GUARDED, "writes archive/<branch> tags through gh api git/refs: "

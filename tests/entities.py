@@ -582,6 +582,20 @@ R.check(
     == {"coldest_entity": "climate.a", "warmest_entity": "sensor.b", "lift": None},
     f"{[(e._attr_translation_key, e.native_value) for e in room_sensors]}",
 )
+# R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists only while the pump duty option is
+# not off, so the default roster above (off) is its null control, as for the room list.
+_duty_coord = FakeCoordinator(DATA)
+_duty_coord._config = {const.CONF_PUMP_DUTY_MODE: "observe"}
+_duty_all = collect(sensor, coordinator=_duty_coord)
+duty_sensors = [e for e in _duty_all if e._attr_translation_key == "duty_step"]
+R.check(
+    "the pump duty option observe adds exactly the duty step sensor, diagnostic and unavailable before a "
+    "step closes; null control, the default roster with the option off holds none",
+    len(_duty_all) == len(sensors) + 1 and len(duty_sensors) == 1
+    and duty_sensors[0].entity_category == "diagnostic" and not duty_sensors[0].available
+    and not any(e._attr_translation_key == "duty_step" for e in sensors),
+    f"{len(_duty_all)} vs {len(sensors)}: {[e._attr_translation_key for e in duty_sensors]}",
+)
 # R11-OUTSIDE-ROOMS-P2: the floor lift the last solve was given rides the spread sensor.
 _ROOM_LIFT = {"size": 0.5, "entity": "climate.a", "gate": None}
 _room_lift_coord = FakeCoordinator({**DATA, "rooms": {**_ROOM_BLOCK, "lift": _ROOM_LIFT}})
@@ -732,9 +746,16 @@ R.check(
     f"_OPTION_PAGES has {len(config_flow._OPTION_PAGES)}, "
     f"strings name {len(_page_labels)}",
 )
-_missing_labels = [label for label in _page_labels if label not in readme]
+# The page-by-page table has one home, docs/configuration.md's "Changing
+# settings later" section, which the README links (R11-SEAM-docs, one home
+# per fact); the labels are read there, table rows only.
+_cfg_text = Path("docs/configuration.md").read_text()
+_cfg_later = _cfg_text.split("\n## Changing settings later", 1)[-1].split("\n## ", 1)[0]
+_cfg_rows = {_row.split("|")[1].strip() for _row in _cfg_later.splitlines() if _row.startswith("| ")}
+_missing_labels = [label for label in _page_labels if label not in _cfg_rows]
 R.check(
-    "the README names every options page by its real menu label",
+    "the README links the options-page table, and it names every options page by its real menu label",
+    "./docs/configuration.md#changing-settings-later" in readme and
     not _missing_labels,
     ", ".join(_missing_labels[:8]),
 )
@@ -1214,9 +1235,8 @@ R.check(
     f"named but not on disk: {sorted(set(_arch_listed) - set(_arch_disk))}",
 )
 
-# The named list ends at its own full stop -- the `inputs` sentence that
-# follows is about a different claim (the one function-level toucher, pinned
-# below), and sweeping it in would make 22 names out of 21 importers.
+# The named list ends at its own full stop -- the sentence that follows is
+# about a different claim (the function-level touchers, pinned below).
 _arch_bound = _re.search(
     r"These modules\s+import `homeassistant` at module level:\s+(.*?)\.",
     _arch, _re.S,
@@ -1235,14 +1255,21 @@ R.check(
     f"the AST walk finds {len(_arch_modlevel)}: {_arch_modlevel}",
 )
 
+# The documented function-level touchers: one named module, or none (since
+# ADR-002 part 2 took `inputs` off Home Assistant's clock).
 _arch_touch = _re.search(
     r"One module outside that set touches it at all:\s+`([a-z_]+)`", _arch
 )
+_arch_documented = (
+    [_arch_touch.group(1)] if _arch_touch
+    else [] if _re.search(r"No module outside that set touches it", _arch)
+    else None
+)
 _arch_touchers = sorted(set(_arch_anywhere) - set(_arch_modlevel))
 R.check(
-    "architecture.md's one function-level toucher is the only one",
-    _arch_touch is not None and _arch_touchers == [_arch_touch.group(1)],
-    f"documented {_arch_touch.group(1) if _arch_touch else '?'}; modules "
+    "architecture.md's function-level touchers are the tree's",
+    _arch_documented == _arch_touchers,
+    f"documented {_arch_documented}; modules "
     f"outside the module-level set that touch homeassistant anywhere: "
     f"{_arch_touchers}",
 )
@@ -1250,15 +1277,16 @@ R.check(
 _arch_free = _re.search(r"Every other module is deliberately free", _arch)
 R.check(
     "architecture.md's HA-free remainder is the tree's: every module but the "
-    "named importers and the one toucher",
+    "named importers and the documented touchers",
     _arch_free is not None
+    and _arch_documented is not None
     and len(_arch_disk) - len(_arch_anywhere)
-    == len(_arch_disk) - len(_arch_modlevel) - 1 > 0,
+    == len(_arch_disk) - len(_arch_modlevel) - len(_arch_documented) > 0,
     f"sentence found={_arch_free is not None}; {len(_arch_disk)} modules less "
     f"{len(_arch_anywhere)} that touch homeassistant anywhere leaves "
     f"{len(_arch_disk) - len(_arch_anywhere)}, against "
-    f"{len(_arch_disk) - len(_arch_modlevel) - 1} outside the named set and "
-    "the toucher",
+    f"{len(_arch_disk) - len(_arch_modlevel) - len(_arch_documented or [])} "
+    f"outside the named set and the documented touchers {_arch_documented}",
 )
 
 _arch_pages = _re.search(
@@ -1653,6 +1681,7 @@ from heatpump_optimizer import boost as _boost_mod
 _store_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
+    _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
 _listed_suffixes = set(
     _re.findall(r"heatpump_optimizer_<entry id>_(\w+)", _removal_text)
@@ -1662,7 +1691,7 @@ R.check(
     _store_suffixes and _listed_suffixes == _store_suffixes,
     f"documented {sorted(_listed_suffixes)}, code keeps {sorted(_store_suffixes)}",
 )
-_store_count_word = {10: "ten", 12: "twelve"}.get(len(_store_suffixes), str(len(_store_suffixes)))
+_store_count_word = {10: "ten", 12: "twelve", 13: "thirteen"}.get(len(_store_suffixes), str(len(_store_suffixes)))
 R.check(
     "the README's store-file count is the census, not a carried ten",
     f"in {_store_count_word} files" in _removal_text,
@@ -1688,9 +1717,13 @@ R.check(
 # release that can guarantee 3.13. It is also well above the 2024.6.0
 # runtime_data needs, so nothing the older rule established is given up.
 _hacs_floor_tuple = tuple(int(part) for part in _hacs_floor.split("."))
+# The admin-only registration (services.py, async_register_admin_service)
+# raised it again: 2025.6.0's helper passes
+# supports_response through and returns the handler's response, which seven of
+# the eight admin actions answer with (R11-OWNER-HACS-ADMIN-SERVICES).
 R.check(
-    "hacs.json's Home Assistant floor is at least 2025.2.0 (the first release whose own requires-python is >=3.13.0)",
-    _hacs_floor_tuple >= (2025, 2, 0),
+    "hacs.json's Home Assistant floor is at least 2025.6.0 (its admin-service helper returns a response; earlier releases unmeasured)",
+    _hacs_floor_tuple >= (2025, 6, 0),
     f"hacs.json says {_hacs_floor}",
 )
 # The Python half of the same declaration. Before #514 CI tested exactly one
@@ -2179,8 +2212,8 @@ for name in (
     )
 R.check(
     "the DHW/space split is described rather than implied",
-    "apportioned"
-    in by_name["Lifetime Space Heating Energy"].extra_state_attributes["split_method"],
+    "apportioned" in (_split_m := by_name["Lifetime Space Heating Energy"].extra_state_attributes["split_method"])
+    and "mode entity" in _split_m and "combi store hot water is counted by use" in _split_m,
     "one meter cannot separate two circuits, and pretending otherwise is worse",
 )
 R.check(
@@ -2796,16 +2829,16 @@ R.check(
     and isinstance(_blind_coord._current_action, dict),
 )
 R.section("S1 hub refs via _ctx (#377)")
-_raw = vars(_blind_coord)
+_raw_view = vars(_blind_coord)
 R.check(
     "the four write-once hubs are not raw instance attributes",
-    "_config" not in _raw
-    and "_thermal_params" not in _raw
-    and "_current_state" not in _raw
-    and "_opt_config" not in _raw,
+    "_config" not in _raw_view
+    and "_thermal_params" not in _raw_view
+    and "_current_state" not in _raw_view
+    and "_opt_config" not in _raw_view,
     "raw leftover: " + ", ".join(
         k for k in ("_config", "_thermal_params", "_current_state", "_opt_config")
-        if k in _raw
+        if k in _raw_view
     ),
 )
 import ast as _ast_s1
@@ -3946,6 +3979,8 @@ def _p2_registry(sources):
                      "guarded: normalises the flag after wood_furnace_on(merged)",
                  "thermal_model.py::ThermalParameters.from_config":
                      "guarded: under _on = wood_furnace_on(config)",
+                 "wood_fuel.py::wood_fuel_sek_per_kwh":
+                     "guarded: ANDed with wood_fuel_ready, which requires wood_furnace_on",
                  "quick_setup.py::stored_answers": answer,
              }),
         dict(fact="dhw_enabled", finding="D14-s2-01",
@@ -4002,6 +4037,15 @@ def _p2_registry(sources):
                      "the pump's run length is the age of the switch's VALUE "
                      "(last_changed); state_stamp answers when the entity was "
                      "last heard from, which a re-reported 'on' resets",
+                 # R11-OWNER-FAULT-HOLD: when the alarm's VALUE turned on.
+                 "fault_hold.py::holding":
+                     "seeds the latch from the fault alarm's last_changed, the "
+                     "instant its VALUE turned on; state_stamp answers when the "
+                     "entity was last heard from, which a re-reported 'on' resets",
+                 "pump_signals.py::read_duty":
+                     "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
+                     "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
+                     "from, which a re-reported 'hot_water' resets",
                  # R10-HEAT-METER: where a mode split falls, never an age.
                  "pump_signals.py::read":
                      "carries the live mode's last_changed as the instant its "
@@ -4060,7 +4104,9 @@ def _p2_registry(sources):
                  and any(map(_p2_running_floor, (n.left, n.comparators[0])))),
              owners=["thermal_model.py::planned_draws_run", "thermal_model.py::planned_draw_runs"],
              dispositions={
-                 "climate.py::HeatPumpOptimizerClimate.hvac_action":
+                 # R11-OWNER-STATUS-PILL moved hvac_action's test into the one
+                 # reader it shares with the plan views' active_now.
+                 "entity.py::action_heating":
                      "a fraction of the plan's power range, ORed with the "
                      "action's heat_pump_on, which planned_draws_run set",
                  # R10-START-COUNTER-EDGES moved the over test out of
@@ -4204,7 +4250,13 @@ def _p2_registry(sources):
                  lambda n: getattr(n.func, "id", getattr(n.func, "attr", None))
                  == "normalize_power_kw"),
              owners=["inputs.py::state_power_kw", "inputs.py::InputReader.read_power_kw"],
-             dispositions={}),
+             dispositions={
+                 "external_heat.py::reading_of":
+                     "the external-heat slot's reading, already read, finite and "
+                     "staleness-gated by InputReader.read, converted by its own unit "
+                     "only to test the 100 W on threshold (#4001); a slot that may "
+                     "hold a temperature cannot go through read_power_kw",
+             }),
         # D8-s1-01 (R10-ARCH-SHAPES): the draw above which a channel counts as
         # heating is thermal_model.CHANNEL_ACTIVE_KW, and whether a channel heats
         # at a step is channel_heating_steps (its own draw above the line, on
@@ -4854,7 +4906,7 @@ R.check(
 )
 # Null controls: the pre-fix countdown, a flat set returned and tested by a
 # caller, and a parameter carrying it into an instant test each fail alone.
-_FW_FIXED = "next_window = _dhw_next_window_hours(h.start_time, hours_mod, step_weekdays, windows, params, holiday_flags)"
+_FW_FIXED = "next_window = _dhw_next_window_hours(h.start_time, hours_mod, step_weekdays, windows, params, holiday_flags, dt)"
 _fw_plants = {
     "pre-fix countdown": _P2_SOURCES["dhw_planner.py"].replace(
         _FW_FIXED, "next_window = hours_until_next_window(\n"
@@ -5204,15 +5256,17 @@ _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY"
     "read through EntryConfig")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
+    "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
+                        "EntryConfig gains them with the options that offer them (#4001 part 3b)",
     "away.py": "config_from_mapping builds AwayConfig, the away subsystem's own parsed "
                "object; _migrate_helpers pops keys off the stored options it rewrites",
     "debugger.py": "the collector switch is an options-only flag, read from the entry's own "
                    "options at setup and written back through an options update; EntryConfig "
                    "does not declare it",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
-    "flow_meter.py": "read_heat_output_kw .gets the flow-meter key off the config mapping it "
-                     "is handed and passes that mapping to probe_install; EntryConfig does "
-                     "not declare the key",
+    "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
+                     "the config mapping it is handed and passes that mapping to probe_install; "
+                     "EntryConfig does not declare the keys",
     "grid_fee.py": "GridFeeSchedule.from_config is parsed once per EntryConfig, cached on identity",
     "price_model.py": "pull_prices resolves the price source from the merged mapping each pull",
     # #2816 moved the questionnaire's own reads here from config_flow.py, which
@@ -5331,9 +5385,6 @@ P6_CONSUMER_MODULES = {
 #: Seed fields the flow's own install legitimately leaves at the constructor
 #: default across solves, each with the reason. Not a place to park a finding.
 P6_SEED_DEFAULTS_DECLARED = {
-    "room_temperature": "no indoor thermometer: tvofi's A3(e) ruling (D8-s2-01, F7.3)",
-    "upper_floor_temperature": "no indoor thermometer: tvofi's A3(e) ruling (D8-s2-01, F7.3)",
-    "lower_floor_temperature": "no indoor thermometer: tvofi's A3(e) ruling (D8-s2-01, F7.3)",
     "buffer_tank_temperature": "the flow's install configures no buffer tank",
     "solar_radiation": "the run's clock is 00:00 UTC in January, where 0 W/m2 is the truth",
 }
@@ -6455,7 +6506,7 @@ R.check(
 # R10-SAV-VALUATION-RESIDUE Carry 10: on a combi store the pump's hot-water
 # mode also buys the space heat drawn from the store (the flux exchange), so
 # the three hot-water figures and the climate attribute carrying the first
-# say which split they show, through ``entity.dhw_split_attributes`` reading
+# say they count by use (R11-SEAM-combi-split), through ``entity.dhw_split_attributes`` reading
 # the model's own ``combi_tank_active``. Static documentation, unrecorded like
 # ``split_method``. The null: the same store with combi off states nothing,
 # and a space figure on the combi store states nothing either.
@@ -6489,12 +6540,12 @@ _c10_split = getattr(_entity_base, "COMBI_DHW_SPLIT", None)
 _c10_dhw = ("DHWHeatingCostSensor", "DHWEnergySensor", "DHWCostSensor",
             "HeatPumpOptimizerClimate")
 R.check(
-    "on a combi store each hot-water figure says it is the pump's hot-water "
-    "mode, space heat drawn from the store included (Carry 10)",
+    "on a combi store each hot-water figure says it is counted by use, space heat "
+    "drawn from the store booked as space (Carry 10, R11-SEAM-combi-split)",
     _c10_on["precondition"]
     and isinstance(_c10_split, str)
     and all((_c10_on[n] or {}).get("dhw_split") == _c10_split for n in _c10_dhw)
-    and "space heat drawn from the store" in _c10_split
+    and "counted by use" in _c10_split and "space heat drawn from the store" in _c10_split
     and "dhw_split" not in _c10_on["SpaceEnergySensor"],
     repr({n: (_c10_on[n] or {}).get("dhw_split") for n in _c10_dhw}),
 )
@@ -7730,10 +7781,57 @@ R.check(
     f"stale floor={_stale_entity.extra_state_attributes.get('floor_c')!r} "
     f"unplanned floor={_unplanned_entity.extra_state_attributes.get('floor_c')!r}",
 )
+# A plan step covers [its label, the next label): at an instant equal to a
+# boundary the step STARTING there covers it, not the one ending there. The
+# clock is pinned to the second label, whose -3 °C step fires the cold damp
+# room; the step ending there forecasts +20 °C and would leave it quiet.
+# An exclusive start reads no covering step (no floor), an inclusive end reads
+# the +20 °C step's floor: each boundary of _plan_outdoor_now's interval.
+_edge_coord, _edge_entity = _breach_sensor(_breach_config, _breach_states)
+# Taken after the humidity reading is stamped: a clock frozen before that
+# stamp reads the reading as from the future, which publishes no floor.
+_edge_now = dt_util.utcnow()
+_edge_coord.data["space_plan"]["forecast"] = [
+    {"t": (_edge_now - timedelta(minutes=15)).isoformat(), "outdoor": 20.0},
+    {"t": _edge_now.isoformat(), "outdoor": -3.0},
+    {"t": (_edge_now + timedelta(minutes=15)).isoformat(), "outdoor": 20.0},
+]
+_edge_expected = _edge_coord._mold_floor_series(_np_breach.array([-3.0]))
+dt_util.freeze(_edge_now)
+try:
+    _edge_attrs = _edge_entity.extra_state_attributes
+    _edge_is_on = _edge_entity.is_on
+finally:
+    dt_util.freeze(None)
+R.check(
+    "at a step boundary the step starting there covers now, not the one ending",
+    _edge_expected is not None
+    and _edge_attrs["floor_c"] == round(float(_edge_expected[0]), 2)
+    and _edge_is_on,
+    f"floor={_edge_attrs.get('floor_c')!r} "
+    f"expected={None if _edge_expected is None else round(float(_edge_expected[0]), 2)!r} "
+    f"is_on={_edge_is_on}",
+)
+# The margin is inclusive: a shortfall exactly at the configured margin fires.
+# The margin is set to the cold damp room's own published shortfall, so the
+# comparison is the equality case and nothing else.
+_at_margin_config = {
+    **_breach_config,
+    const.CONF_MOLD_FLOOR_BREACH_MARGIN: _breach_attrs["shortfall_c"],
+}
+_at_margin_coord, _at_margin_entity = _breach_sensor(_at_margin_config, _breach_states)
+_at_margin_shortfall = _at_margin_entity.extra_state_attributes["shortfall_c"]
+R.check(
+    "a shortfall exactly at the configured margin fires the breach",
+    _at_margin_shortfall == _at_margin_entity._margin_c()
+    and _at_margin_entity.is_on,
+    f"shortfall={_at_margin_shortfall!r} margin={_at_margin_entity._margin_c()!r} "
+    f"is_on={_at_margin_entity.is_on}",
+)
 
 # The floor is taken at the forecast the SOLVE used, not at the thermometer:
-# a real solve under a -10 °C forecast with the outdoor thermometer reading
-# +8 °C, a 17 °C room at 65 % RH and a 21 °C target. The expected floor is
+# a real solve under a -10 °C forecast with a stale outdoor thermometer last
+# reading +8 °C, a 17 °C room at 65 % RH and a 21 °C target. The expected floor is
 # the one _mold_floor_series returned to the solve itself, recorded as the
 # solve called it; the floor at the thermometer's +8 °C is lower and would
 # leave the sensor quiet.
@@ -7751,7 +7849,13 @@ try:
     _solve_hass = FakeHass()
     for _eid, _state in {
         "sensor.indoor": FakeState("17.0"),
-        "sensor.outdoor": FakeState("8.0"),
+        # Stale (4 h, past its 180 min limit): a live thermometer now plans
+        # the current hour (D17-s2-02) and would equal the solve's floor, so
+        # the separation this check draws needs the solve on the forecast.
+        "sensor.outdoor": FakeState(
+            "8.0", last_updated=_solve_now - timedelta(hours=4),
+            last_reported=_solve_now - timedelta(hours=4),
+        ),
         "sensor.humidity": FakeState("65.0", last_updated=_solve_now),
     }.items():
         _solve_hass.states.set(_eid, _state)
@@ -7864,10 +7968,11 @@ R.section("Buttons")
 
 buttons = collect(button)
 btn_by_name = {display_name("button", b): b for b in buttons}
-R.check("six buttons are added", len(buttons) == 6, str(len(buttons)))
+R.check("seven buttons are added", len(buttons) == 7, str(len(buttons)))
 for name in (
     "Optimize Now",
     "Learning Run System Identification",
+    "Learning Measure Power Response",
     "Learning Reset Comfort Weight",
     "Learning Finalize Debug Collection",
     "Prediction Accuracy Diagnose Last Interval",
@@ -8160,7 +8265,7 @@ for _key in _PUMP_PAGE_KEYS:
     )
     R.check(
         f"{_key} can be cleared again once set",
-        _key in options._ENTITIES_PUMP_KEYS,
+        config_flow._clear_absent({}, "entities_pump", {_key: "sensor.stored"}).get(_key, "kept") is None,
         "options merge over setup data, so an absent key restores the old value",
     )
 # The card-slot subset: these four have a row in ``topology._SLOTS``, so the
@@ -9681,10 +9786,11 @@ for _step in options._MENU_LABELS:
     if not _sresult.get("menu_options"):
         _odd_outcomes.append(f"{_step}: menu without menu_options")
         continue
-    if _step in ("setup_overview", "factory_reset"):
-        # The one read-only page: back to the menu with nothing written. And
-        # the factory reset (R10-FACTORY-RESET): untouched, it is unconfirmed,
-        # which is the menu back with nothing written -- its null control.
+    if _step in ("setup_overview", "factory_reset", "find_setting", "all_settings"):
+        # The read-only pages: back to the menu with nothing written. The
+        # overview, and the find and text pages (#4244), whose empty submit
+        # returns the first menu. And the factory reset (R10-FACTORY-RESET):
+        # untouched, it is unconfirmed, the menu back with nothing written.
         if _sf._entry.options or _sf.hass.config_entries.updated:
             _unwritten_menus.append(_step)
         continue
@@ -9773,15 +9879,15 @@ R.section("Option page schemas")
 # broke: a field whose default does not satisfy its own selector fails only
 # when the user leaves it alone, so clicking through the flow by hand can miss
 # it entirely.
-_pages = _render_option_pages(options)
+_option_pages = _render_option_pages(options)
 
 R.check(
     "every menu page renders a schema",
-    set(_pages) == set(options._MENU_LABELS),
-    str(set(_pages) ^ set(options._MENU_LABELS)),
+    set(_option_pages) == set(options._MENU_LABELS),
+    str(set(_option_pages) ^ set(options._MENU_LABELS)),
 )
 
-for step, schema in sorted(_pages.items()):
+for step, schema in sorted(_option_pages.items()):
     ok, detail = _defaults_survive_their_own_selectors(schema)
     R.check(f"the {step} page can be submitted untouched", ok, detail)
 
@@ -9791,7 +9897,7 @@ for step, schema in sorted(_pages.items()):
 # "required key not provided @ data['name']".
 _legacy = sorted(
     f"{step}.{key}"
-    for step, schema in _pages.items()
+    for step, schema in _option_pages.items()
     for key, sel in _entity_selectors(schema)
     if "domain" in sel.config or "device_class" in sel.config
 )
@@ -9803,7 +9909,7 @@ R.check(
 
 _unfiltered = sorted(
     f"{step}.{key}"
-    for step, schema in _pages.items()
+    for step, schema in _option_pages.items()
     for key, sel in _entity_selectors(schema)
     if not sel.config.get("filter")
 )
@@ -9817,7 +9923,7 @@ R.check(
 # plumbing, not a detector setting, so the option lives beside the wood tank it
 # depends on -- since v4.0.0 that is the combined heating-system page. The
 # wood-furnace toggle (#463) hides the coil until the furnace is on.
-_building_fields = _schema_keys(_pages["building"])
+_building_fields = _schema_keys(_option_pages["building"])
 R.check(
     "the wood-furnace toggle is on the building page even when off",
     const.CONF_WOOD_FURNACE_ENABLED in _building_fields,
@@ -9877,17 +9983,17 @@ _WIDE_PAGES = (
 _ungrouped_wide = [
     step
     for step in _WIDE_PAGES
-    if not any(_nested_schema(value) for _key, value in _pages[step].schema.items())
+    if not any(_nested_schema(value) for _key, value in _option_pages[step].schema.items())
 ]
 R.check(
     "the ten wide options pages group their fields with section()",
     not _ungrouped_wide,
     ", ".join(_ungrouped_wide),
 )
-_entities_nested = list(_entity_selectors(_pages["entities"]))
+_entities_nested = list(_entity_selectors(_option_pages["entities"]))
 _entities_one_level = [
     (getattr(key, "schema", key), value)
-    for key, value in _pages["entities"].schema.items()
+    for key, value in _option_pages["entities"].schema.items()
     if isinstance(value, config_flow.selector.EntitySelector)
 ]
 R.check(
@@ -10634,6 +10740,18 @@ for _lang, _texts in (("strings", strings), *files.items()):
         == {"observe", "control"}
         and "disinfection_control_needs_entity" in _texts["options"]["error"],
     )
+# R11-D12-peak-guard-lever: the guard's two levers each act under a condition,
+# and its row is offered only where one exists. Read language-free: every
+# catalogue names the curve lever's output (its ECL110 topic) and carries
+# strings.json's sentence count. The pre-fix text did neither.
+_pg_src = strings["options"]["step"]["grid_connection"]["data_description"]["peak_guard_enabled"]
+for _lang, _texts in (("strings", strings), *files.items()):
+    _pg_text = _texts["options"]["step"]["grid_connection"]["data_description"]["peak_guard_enabled"]
+    R.check(
+        f"{_lang}: the peak guard's description states each lever's condition",
+        "ECL110" in _pg_text and _pg_text.count(". ") == _pg_src.count(". "),
+        _pg_text[:120],
+    )
 
 base_keys = all_keys(strings)
 for name, data in files.items():
@@ -10731,6 +10849,19 @@ _HISTORY_MARKERS = {
         r"\b(?:wie (?:bisher|zuvor|früher)|vormals|ehemals|bislang"
         r"|(?:die|das) alte (?:Regel|Verhalten|Weise)|(?:der|dem) alten (?:Regel|Weise))\b",
         re.IGNORECASE),
+    # fi, nb, da: bare "aiemmin", "tidligere" and "ennen" are excluded like de
+    # "früher": each is also "earlier" or "before" in time ("ennen kylmempää
+    # säätä", before colder weather), which is current behaviour.
+    "fi": re.compile(
+        r"\b(?:kuten (?:ennen|aiemmin|ennenkin|aiemminkin)|(?:ennen|aiemmin) toimi"
+        r"|vanha(?:n|lla)? (?:sääntö|säännön|säännöllä|tapa|tavan|tavalla|käytös|käytöksen)"
+        r"|entise(?:n|stä|llä) tava)\w*", re.IGNORECASE),
+    "nb": re.compile(
+        r"\b(?:som før|som tidligere|fungerte (?:før|tidligere)|tidligere fungerte"
+        r"|(?:den|det) gamle (?:regelen|oppførselen|måten)|hittil|forhenværende)\b", re.IGNORECASE),
+    "da": re.compile(
+        r"\b(?:som før|som tidligere|fungerede (?:før|tidligere)|tidligere fungerede"
+        r"|(?:den|det) gamle (?:regel|adfærd|måde)|hidtil|forhenværende)\b", re.IGNORECASE),
 }
 R.check(
     "every shipped language names its change-history markers",
@@ -10754,6 +10885,414 @@ for _lang, _code, _texts in (("strings.json", "en", strings), *(
         f"{_lang}: no UI text describes how the integration used to behave",
         not _history,
         f"{len(_history)}: " + ", ".join(_history[:6]),
+    )
+
+# R11-SEAM-product-text: the shipped copy follows one convention per language
+# and carries what the code fills in. Each rule reads every shipped surface:
+# the catalogues, the card's STRINGS and, for English, services.yaml and the
+# blueprints. Each is shown to fire on a planted defect, so an empty finding
+# list is a reading and not a detector that cannot see.
+import yaml as _pt_yaml  # noqa: E402
+
+
+def _pt_card_tables():
+    """The card's STRINGS, per language, as the browser evaluates them."""
+    src = (ROOT / "www" / "heatpump-optimizer-card.js").read_text(encoding="utf-8")
+    start = src.index("const STRINGS = {")
+    end = src.index("\n};\n", start) + 3
+    # The table is read on stdin, not as a `-e` argument: one argv string is
+    # capped at 128 KiB on Linux (MAX_ARG_STRLEN), and the table is larger.
+    out = subprocess.run(
+        ["node", "-"],
+        input=src[start:end] + "\nprocess.stdout.write(JSON.stringify(STRINGS));",
+        capture_output=True, text=True, check=True,
+    ).stdout
+    return json.loads(out)
+
+
+_PT_CARD = _pt_card_tables()
+
+
+def _pt_leaves(data, prefix=""):
+    if isinstance(data, dict):
+        return [hit for key, value in data.items()
+                for hit in _pt_leaves(value, f"{prefix}.{key}" if prefix else str(key))]
+    if isinstance(data, list):
+        return [hit for i, value in enumerate(data)
+                for hit in _pt_leaves(value, f"{prefix}[{i}]")]
+    return [(prefix, data)] if isinstance(data, str) else []
+
+
+_PT_PLACEHOLDER = re.compile(r"\{(\w+)\}")
+
+
+def _pt_placeholder_drift(source, translated):
+    """Leaves whose {placeholders} differ from the English source's."""
+    theirs = dict(_pt_leaves(translated))
+    return sorted(
+        path for path, text in _pt_leaves(source)
+        if path in theirs
+        and set(_PT_PLACEHOLDER.findall(text)) != set(_PT_PLACEHOLDER.findall(theirs[path]))
+    )
+
+
+for _lang in SHIPPED_LANGS:
+    _pt_drift = _pt_placeholder_drift(strings, files[_lang])
+    R.check(
+        f"{_lang}.json: every text names the same {{placeholders}} as strings.json "
+        "(a renamed or dropped one renders raw or empty)",
+        not _pt_drift,
+        f"{len(_pt_drift)}: {_pt_drift[:6]}",
+    )
+_pt_planted = json.loads(json.dumps(files["de"]))
+_pt_planted["exceptions"]["simulate_plan_no_plan"]["message"] = "{entry_id}"
+R.check(
+    "the placeholder rule reads a renamed placeholder as drift",
+    _pt_placeholder_drift(strings, _pt_planted) == ["exceptions.simulate_plan_no_plan.message"],
+    f"{_pt_placeholder_drift(strings, _pt_planted)}",
+)
+
+# An English label quoted inside a translated text is a label the reader never
+# sees on their own screen: the translation names it in its own words. A label
+# is an entity or step name, a title, a field, a selector option or a state,
+# and every card string; one spelled the same in both languages is its own.
+_PT_LABEL_PATH = re.compile(
+    r"(^|\.)(name|title)$|\.(data|state|options|sections)\.[^.]+(\.name)?$"
+)
+_PT_QUOTED = {"de": re.compile(r"„([^“\n]{1,80})“"),
+              **{_l: re.compile(r"\"([^\"\n]{1,80})\"") for _l in ("sv", "fi", "nb", "da")}}
+
+
+def _pt_labels(catalogue, card):
+    return {
+        text.casefold() for path, text in _pt_leaves(catalogue) if _PT_LABEL_PATH.search(path)
+    } | {text.casefold() for text in card.values() if isinstance(text, str)}
+
+
+_PT_EN_LABELS = _pt_labels(strings, _PT_CARD["en"])
+
+
+def _pt_english_left(lang, catalogue):
+    own = _pt_labels(catalogue, _PT_CARD.get(lang, {}))
+    return sorted(
+        f"{path}: {quoted}"
+        for path, text in _pt_leaves(catalogue)
+        for quoted in _PT_QUOTED[lang].findall(text)
+        if quoted.casefold() in _PT_EN_LABELS and quoted.casefold() not in own
+    )
+
+
+for _lang in sorted(_PT_QUOTED):
+    _pt_left = _pt_english_left(_lang, files[_lang])
+    R.check(
+        f"{_lang}.json quotes no English label in place of its own (D6-s6-01)",
+        not _pt_left,
+        f"{len(_pt_left)}: {_pt_left[:6]}",
+    )
+_pt_planted = json.loads(json.dumps(files["de"]))
+_pt_planted["services"]["restore_learned_snapshot"]["description"] += " „Restore learned snapshot“"
+R.check(
+    "the English-label rule reads a quoted English label as left untranslated",
+    len(_pt_english_left("de", _pt_planted)) == 1 and set(_PT_QUOTED) <= set(SHIPPED_LANGS),
+    f"{_pt_english_left('de', _pt_planted)}",
+)
+
+# Titles are sentence case in English, Swedish, Finnish, Norwegian and Danish
+# (Home Assistant's style guide, and each language's own rule): after the first
+# word only a proper noun or an acronym is capitalised. German capitalises
+# every noun, so it has no such rule.
+_PT_PROPER = {"Heat", "Pump", "Optimizer", "Home", "Assistant", "Tibber", "Nord",
+              "Pool", "Open", "Meteo", "Modbus", "Nibe"}
+
+
+def _pt_title_case(catalogue):
+    bad = []
+    for path, text in _pt_leaves(catalogue):
+        if not re.search(r"(^|\.)title$", path):
+            continue
+        words = re.findall(r"[^\W\d_][\w'-]*", text)
+        for word in words[1:]:
+            head = word.split("-")[0]
+            if head[:1].isupper() and not head.isupper() and head not in _PT_PROPER:
+                bad.append(f"{path}: {text}")
+                break
+    return sorted(bad)
+
+
+for _lang, _texts in (("strings", strings),
+                      *((_l, files[_l]) for _l in ("en", "sv", "fi", "nb", "da"))):
+    _pt_titles = _pt_title_case(_texts)
+    R.check(
+        f"{_lang}: every title is sentence case (D4-s3-06)",
+        not _pt_titles,
+        f"{len(_pt_titles)}: {_pt_titles[:6]}",
+    )
+R.check(
+    "the sentence-case rule reads a title-case title and passes the proper nouns",
+    _pt_title_case({"title": "Temperature Settings"}) == ["title: Temperature Settings"]
+    and not _pt_title_case({"title": "Heat Pump Optimizer setup (DHW, Nord Pool)"}),
+)
+
+# One quote style per language (D4-s3-07). German writes „…“. English,
+# Swedish, Finnish, Norwegian and Danish write the straight quote, and the
+# Nordic typographic forms ”…”, «…» and »…« are refused with the rest. A straight quote right after "=" is markup (an
+# HTML attribute in a card string), not copy. Every shipped language needs a
+# rule here, so a new one cannot ship without its own.
+_PT_STYLE_BAD = {
+    "de": re.compile(r"(?<!=)\"[^\"\n]{1,80}\""),
+    "en": re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”"),
+    **{_l: re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”|«[^»\n]{1,80}»|»[^«\n]{1,80}«")
+       for _l in ("sv", "fi", "nb", "da")},
+}
+_PT_BARE_C = re.compile(r"\b\d+(?:[.,]\d+)? C\b")
+
+
+def _pt_surfaces(lang):
+    out = [(f"{lang}.json:{p}", t) for p, t in _pt_leaves(files[lang])]
+    out += [(f"card.{lang}:{k}", v) for k, v in _PT_CARD.get(lang, {}).items() if isinstance(v, str)]
+    if lang == "en":
+        out += [(f"strings.json:{p}", t) for p, t in _pt_leaves(strings)]
+        out += [(f"services.yaml:{p}", t)
+                for p, t in _pt_leaves(_pt_yaml.safe_load((ROOT / "services.yaml").read_text()))]
+        for _bp in sorted(Path("blueprints").rglob("*.yaml")):
+            out += [(f"{_bp.name}:{p}", t) for p, t in _pt_leaves(
+                _pt_yaml.load(_bp.read_text(encoding="utf-8"), Loader=_PtBlueprintLoader))]
+    return out
+
+
+class _PtBlueprintLoader(_pt_yaml.SafeLoader):
+    """SafeLoader that reads a blueprint's !input tags as their names."""
+
+
+_PtBlueprintLoader.add_constructor("!input", lambda loader, node: loader.construct_scalar(node))
+
+R.check(
+    "every shipped language has a quote-style rule",
+    set(_PT_STYLE_BAD) == set(SHIPPED_LANGS),
+    f"rules {sorted(_PT_STYLE_BAD)} vs shipped {sorted(SHIPPED_LANGS)}",
+)
+for _lang in SHIPPED_LANGS:
+    _pt_surf = _pt_surfaces(_lang)
+    _pt_style = [f"{w}: {m}" for w, t in _pt_surf for m in _PT_STYLE_BAD[_lang].findall(t)]
+    R.check(
+        f"{_lang}: every quotation uses the language's one quote style (D4-s3-07)",
+        not _pt_style and len(_pt_surf) > 100,
+        f"{len(_pt_style)}: {_pt_style[:6]}",
+    )
+    _pt_c = [f"{w}: {m}" for w, t in _pt_surf for m in _PT_BARE_C.findall(t)]
+    R.check(
+        f"{_lang}: a temperature carries its degree sign (no bare '15 C')",
+        not _pt_c,
+        f"{len(_pt_c)}: {_pt_c[:6]}",
+    )
+R.check(
+    "the quote-style and degree rules fire on the shapes they forbid and pass markup",
+    _PT_STYLE_BAD["de"].search('Nutze "Steuern"') is not None
+    and _PT_STYLE_BAD["de"].search('<span class="cheaper">') is None
+    and _PT_STYLE_BAD["en"].search("use “Control”") is not None
+    and _PT_STYLE_BAD["sv"].search('använd "Styr"') is None
+    and _PT_STYLE_BAD["nb"].search("bruk «Styr»") is not None
+    and _PT_STYLE_BAD["fi"].search("käytä ”Ohjaa”") is not None
+    and _PT_STYLE_BAD["da"].search('brug "Styr"') is None
+    and _PT_BARE_C.search("drops 1.5 C") is not None
+    and _PT_BARE_C.search("drops 1.5 °C") is None,
+)
+
+
+# A description placeholder the flow passes must be one its step's text shows:
+# Home Assistant renders only the {names} in the description, so any other is
+# dead weight that reads as if the screen said something (D4-s2-51).
+def _pt_literal_placeholders(tree):
+    found = []
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("async_show_form", "async_show_menu")):
+            continue
+        kw = {k.arg: k.value for k in node.keywords}
+        step, holders = kw.get("step_id"), kw.get("description_placeholders")
+        if isinstance(step, ast.Constant) and isinstance(holders, ast.Dict):
+            found += [(step.value, k.value, node.lineno) for k in holders.keys
+                      if isinstance(k, ast.Constant)]
+    return found
+
+
+def _pt_unrendered(found):
+    def shown(step_id):
+        return "".join(
+            json.dumps(strings.get(flow, {}).get("step", {}).get(step_id, {}))
+            for flow in ("config", "options"))
+    return sorted(f"{step}.{name} (config_flow.py:{line})" for step, name, line in found
+                  if "{" + name + "}" not in shown(step))
+
+
+_pt_flow = _pt_literal_placeholders(ast.parse((ROOT / "config_flow.py").read_text()))
+R.check(
+    "every literal description placeholder config_flow passes is shown by its step's text",
+    not _pt_unrendered(_pt_flow) and len(_pt_flow) >= 1,
+    f"{len(_pt_flow)} read; unrendered: {_pt_unrendered(_pt_flow)}",
+)
+R.check(
+    "the placeholder-render rule reads a placeholder no text shows as dead",
+    _pt_unrendered([("user", "tibber_info", 1)]) == ["user.tibber_info (config_flow.py:1)"],
+)
+
+# R11-OWNER-LEGAL-STRINGS (owner order 2026-12-03): the UI speaks in the
+# product's voice, so three legal-risk shapes are pinned per shipped language.
+# (1) The first setup screen carries the experimental, no-warranty, hobby
+# notice of DISCLAIMER.md's opening paragraphs. (2) No UI text promises an
+# outcome: the plan aims for hot water, it does not guarantee it; the Swedish
+# marker is the verb stem, so the notice's noun "garanti" (warranty) stays
+# legal. (3) The anti-legionella help texts state no health fact and name no
+# recommended value; they defer to local guidance and the installer. Each
+# marker set is a design choice: a reworded notice that drops a marker fails
+# here on purpose, and the owner's wording moves the markers with it.
+_LEGAL_NOTICE_MARKERS = {
+    "en": ("experimental", "hobby project", "no warranty", "own risk"),
+    "de": ("experimentelle", "Hobbyprojekt", "Gewährleistung", "eigenes Risiko"),
+    "sv": ("experimentell", "hobbyprojekt", "garanti", "egen risk"),
+    "fi": ("kokeellinen", "harrastusprojekti", "takuu", "omalla vastuulla"),
+    "nb": ("eksperimentell", "hobbyprosjekt", "garanti", "eget ansvar"),
+    "da": ("eksperimentel", "hobbyprojekt", "garanti", "eget ansvar"),
+}
+_PROMISE_MARKERS = {
+    "en": re.compile(r"\bguarant", re.I),
+    "de": re.compile(r"garantier", re.I),
+    "sv": re.compile(r"\bgaranter", re.I),
+    # fi: the verb "taata" (takaa, taataan, taattu); the notice's noun "takuu"
+    # (warranty) stays legal, as sv "garanti" does.
+    "fi": re.compile(r"\b(?:taat|takaa|takaam)", re.I),
+    "nb": re.compile(r"\bgaranter", re.I),
+    "da": re.compile(r"\bgaranter", re.I),
+}
+_LEGIONELLA_HEALTH_MARKERS = {
+    "en": re.compile(r"kill|bacteri|recommend|\brules?\b|regulat|\d\s*°\s*C", re.I),
+    "de": re.compile(r"abget|bakteri|empfehl|empfohlen|regel(?!mäßig)|vorschrift|verordnung|\d\s*°\s*C", re.I),
+    "sv": re.compile(r"döda|bakteri|rekommend|regel(?!bund)|regler|föreskrift|\d\s*°\s*C", re.I),
+    # fi "säännöllinen" (regular) shares the stem of "säännöt" (rules).
+    "fi": re.compile(r"tappa|tuhoa|bakteer|suosit|sääntö|säännö(?!lli)|määräy|\d\s*°\s*C", re.I),
+    "nb": re.compile(r"drep|bakteri|anbefal|regel(?!m)|regl|forskrift|\d\s*°\s*C", re.I),
+    "da": re.compile(r"dræb|bakteri|anbefal|regel(?!m)|regl|forskrift|bekendtgørelse|\d\s*°\s*C", re.I),
+}
+_LEGIONELLA_DEFER_MARKERS = {
+    "en": ("local guidance", "installer"),
+    "de": ("örtlichen Vorgaben", "Installateur"),
+    "sv": ("lokala riktlinjer", "installatör"),
+    "fi": ("paikalli", "asentaja"),
+    "nb": ("lokale retningslinjer", "installatør"),
+    "da": ("lokale retningslinjer", "installatør"),
+}
+# Every config/options data_description key naming legionella, prefill steps
+# excluded, is one of two kinds; the split is a design choice. A deciding
+# field sets whether the cycle runs or how hot it heats, and its help defers
+# to local guidance and the installer. A timing field only times a cycle
+# already decided on. A new legionella key fails here until it is classified.
+_LEGIONELLA_DECIDING_KEYS = frozenset((
+    "dhw_legionella_enabled", "dhw_legionella_temperature",
+    "dhw_combi_legionella_force",
+))
+_LEGIONELLA_TIMING_KEYS = frozenset((
+    "dhw_legionella_interval_days", "dhw_elastic_legionella_enabled",
+    "dhw_legionella_min_interval_days",
+))
+# The rule and temperature markers' own domain, read per language: each
+# spelling of a rule word or a temperature fires, and the everyday words
+# sharing a stem (regularly, regelmäßig, regelbundet) do not.
+_LEGIONELLA_MARKER_PROBE = {
+    "en": (("60 °C", "60°C", "60 ° C", "60 °c", "Drinking-water Rules", "the rule", "REGULATION"),
+           ("regularly heated", "ruler", "a tank of 3 L")),
+    "de": (("60 °C", "60°C", "Trinkwasserregeln", "Regel", "Vorschrift", "Trinkwasserverordnung"),
+           ("regelmäßig", "Regelmäßig aufgeheizt", "örtlichen Vorgaben")),
+    "sv": (("60 °C", "60°C", "Dricksvattenreglerna", "regel", "regler", "föreskrifter"),
+           ("regelbundet", "Regelbundet", "lokala riktlinjer")),
+    "fi": (("60 °C", "60°C", "Talousvesisäännöt", "sääntö", "määräys", "suositus"),
+           ("säännöllisesti", "Säännöllisesti", "paikalliset ohjeet")),
+    "nb": (("60 °C", "60°C", "Drikkevannsreglene", "regel", "regler", "forskrift"),
+           ("regelmessig", "Regelmessig", "lokale retningslinjer")),
+    "da": (("60 °C", "60°C", "Drikkevandsreglerne", "regel", "regler", "bekendtgørelse"),
+           ("regelmæssigt", "Regelmæssigt", "lokale retningslinjer")),
+}
+_probe_wrong = [
+    f"{lang}:{text!r}"
+    for lang, (fire, quiet) in _LEGIONELLA_MARKER_PROBE.items()
+    for text, want in [(t, True) for t in fire] + [(t, False) for t in quiet]
+    if bool(_LEGIONELLA_HEALTH_MARKERS[lang].search(text)) != want
+]
+R.check(
+    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on each language's word for regularly (null control)",
+    not _probe_wrong,
+    ", ".join(_probe_wrong),
+)
+R.check(
+    "every shipped language names its legal-string markers",
+    all(set(table) == set(SHIPPED_LANGS) for table in (
+        _LEGAL_NOTICE_MARKERS, _PROMISE_MARKERS,
+        _LEGIONELLA_HEALTH_MARKERS, _LEGIONELLA_DEFER_MARKERS)),
+    f"against {SHIPPED_LANGS}",
+)
+
+
+def _legionella_help(texts):
+    """Every config/options help text whose key names legionella.
+
+    The prefill steps are left out: their help describes a register read,
+    not the cycle.
+    """
+    found = []
+    for flow in ("config", "options"):
+        for step, body in texts.get(flow, {}).get("step", {}).items():
+            if "prefill" in step:
+                continue
+            nodes = [("", body)] + [
+                (f"sections.{name}.", sec)
+                for name, sec in (body.get("sections") or {}).items()
+            ]
+            for where, node in nodes:
+                for key, text in (node.get("data_description") or {}).items():
+                    if "legionella" in key:
+                        found.append((key, f"{flow}.step.{step}.{where}{key}", text))
+    return found
+
+
+for _lang, _code, _texts in (("strings.json", "en", strings), *(
+    (f"{name}.json", name, data) for name, data in files.items()
+)):
+    _notice = _texts["config"]["step"]["user"]["description"].lower()
+    _missing = [m for m in _LEGAL_NOTICE_MARKERS[_code] if m.lower() not in _notice]
+    R.check(
+        f"{_lang}: the first setup screen carries the experimental, no-warranty notice",
+        not _missing,
+        f"missing {_missing}",
+    )
+    _promises = _history_leaves(_texts, _PROMISE_MARKERS[_code])
+    R.check(
+        f"{_lang}: no UI text guarantees an outcome",
+        not _promises,
+        f"{len(_promises)}: " + ", ".join(_promises[:6]),
+    )
+    _legionella = _legionella_help(_texts)
+    _unclassified = sorted({key for key, _, _ in _legionella}
+                           - _LEGIONELLA_DECIDING_KEYS - _LEGIONELLA_TIMING_KEYS)
+    R.check(
+        f"{_lang}: every legionella help key is classified as deciding or timing",
+        not _unclassified,
+        ", ".join(_unclassified),
+    )
+    _deciding = [(path, text) for key, path, text in _legionella
+                 if key in _LEGIONELLA_DECIDING_KEYS]
+    R.check(
+        f"{_lang}: five deciding legionella help texts are found (two fields in setup and options, the combi force)",
+        len(_deciding) == 5,
+        f"{len(_deciding)}: " + ", ".join(path for path, _ in _deciding),
+    )
+    _health = [path for _, path, text in _legionella
+               if _LEGIONELLA_HEALTH_MARKERS[_code].search(text)]
+    _health += [path for path, text in _deciding
+                if path not in _health
+                and not all(m.lower() in text.lower() for m in _LEGIONELLA_DEFER_MARKERS[_code])]
+    R.check(
+        f"{_lang}: the legionella help texts state no health fact, rule or temperature, and the deciding ones defer to local guidance and the installer",
+        not _health,
+        ", ".join(_health),
     )
 
 # #828: the key-identity check only compares the three files to each
@@ -10900,7 +11439,7 @@ def _collect_flow_form(flow_name, result):
             _flow_sections.add((flow_name, step, path[0]))
 
 
-for step, schema in _pages.items():
+for step, schema in _option_pages.items():
     _collect_flow_form("options", {"step_id": step, "data_schema": schema})
 _collect_flow_form("options", _wood_on_form)
 for _row in config_flow._OPTION_FIELDS:
@@ -10962,15 +11501,15 @@ R.check(
 )
 for _cat_name, _cat in _catalogues.items():
     for _kind, _what in (("data", "label"), ("data_description", "description")):
-        _raw = sorted(
+        _raw_view = sorted(
             f"{flow}.{step}.{'sections.' + path[0] + '.' if path else ''}{_kind}.{key}"
             for flow, step, path, key in _flow_fields
             if (_frontend_flow_text(_cat, flow, step, path, _kind, key) or key) == key
         )
         R.check(
             f"every flow field has a {_what} where the frontend looks, in {_cat_name}",
-            not _raw,
-            f"{len(_raw)} of {len(_flow_fields)} render the raw key: " + ", ".join(_raw[:6]),
+            not _raw_view,
+            f"{len(_raw_view)} of {len(_flow_fields)} render the raw key: " + ", ".join(_raw_view[:6]),
         )
     _raw_sections = sorted(
         f"{flow}.{step}.sections.{name}"
@@ -11099,7 +11638,8 @@ class _UtRegistry:
         self.schemas: dict = {}
         self.services = self
 
-    def async_register(self, domain, service, handler, schema=None, **_kw) -> None:
+    def async_register(self, domain, service, handler, schema=None, supports_response=None, **_kw) -> None:
+        # supports_response is positional when async_register_admin_service registers.
         self.schemas[service] = schema
 
 
@@ -11402,6 +11942,21 @@ R.check("null control: the disinfection repair reworded to 'six hours' is one fi
 # word it spells out, as "three" for REFIT_SETTLED_DAYS, which the numbers row above pins). A key or message passed
 # through a parameter of the raising function is read at every call of it, as a pair. A computed message (`str(err)`,
 # `comfort_band.describe(...)`, a caller's `reason`) has no literal of its own to judge; it is counted, not matched.
+# A key built from a code (#3798: f"windows_{reason}", or a conditional of two) is judged as every catalogue key it
+# can name, and a template that names none is a finding; an exception a helper returns for its caller to raise is
+# read like one raised in place.
+def _ut_keys(key, catalogue: dict) -> list[str] | None:
+    if isinstance(key, ast.Constant) and isinstance(key.value, str):
+        return [key.value]
+    if isinstance(key, ast.IfExp):
+        body, orelse = _ut_keys(key.body, catalogue), _ut_keys(key.orelse, catalogue)
+        return None if body is None or orelse is None else body + orelse
+    if isinstance(key, ast.JoinedStr):
+        rx = "".join(_re.escape(v.value) if isinstance(v, ast.Constant) else r"\w+" for v in key.values)
+        return sorted(k for k in catalogue if _re.fullmatch(rx, k)) or None
+    return None
+
+
 def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, list[str]]:
     matched, computed, out = 0, 0, []
     for name, text in sorted(sources.items()):
@@ -11419,12 +11974,13 @@ def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, lis
                             call.args[at] if at < len(call.args) else None)
 
             for node in ast.walk(fn):
-                if not (isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call)):
+                exc = node.exc if isinstance(node, ast.Raise) else node.value if isinstance(node, ast.Return) else None
+                if not isinstance(exc, ast.Call):
                     continue
-                kw = {k.arg: k.value for k in node.exc.keywords}
-                if "translation_key" not in kw:
+                kw = {k.arg: k.value for k in exc.keywords}
+                if "translation_key" not in kw or (isinstance(node, ast.Return) and "translation_domain" not in kw):
                     continue
-                key, msg = kw["translation_key"], node.exc.args[0] if node.exc.args else None
+                key, msg = kw["translation_key"], exc.args[0] if exc.args else None
                 through = any(isinstance(n, ast.Name) and n.id in params for n in (key, msg))
                 sites = [c for c in calls if c.func.id == fn.name] if through else [None]
                 if not sites:
@@ -11432,24 +11988,27 @@ def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, lis
                 for call in sites:
                     k, m = (n if call is None else passed(n, call) for n in (key, msg))
                     where = f"{name}:{node.lineno if call is None else call.lineno}"
-                    if not (isinstance(k, ast.Constant) and isinstance(k.value, str)):
+                    keys = _ut_keys(k, catalogue) if k is not None else None
+                    if keys is None:
                         out.append(f"{where}: the translation key {ast.unparse(k) if k else None} is not a literal")
                         continue
-                    want = (catalogue.get(k.value) or {}).get("message")
-                    if want is None:
-                        out.append(f"{where}: no catalogue message for {k.value}")
-                        continue
-                    if isinstance(m, ast.Constant) and isinstance(m.value, str):
-                        parts = [m.value]
-                    elif isinstance(m, ast.JoinedStr):
-                        parts = [v.value if isinstance(v, ast.Constant) else None for v in m.values]
-                    else:
-                        computed += 1
-                        continue
-                    if _re.fullmatch("".join(".+?" if p is None else _re.escape(p) for p in parts), want, _re.S):
-                        matched += 1
-                    else:
-                        out.append(f"{where}: the fallback {ast.unparse(m)[:90]!r} is not {k.value}'s message {want!r}")
+                    for key_name in keys:
+                        want = (catalogue.get(key_name) or {}).get("message")
+                        if want is None:
+                            out.append(f"{where}: no catalogue message for {key_name}")
+                            continue
+                        if isinstance(m, ast.Constant) and isinstance(m.value, str):
+                            parts = [m.value]
+                        elif isinstance(m, ast.JoinedStr):
+                            parts = [v.value if isinstance(v, ast.Constant) else None for v in m.values]
+                        else:
+                            computed += 1
+                            continue
+                        if _re.fullmatch("".join(".+?" if p is None else _re.escape(p) for p in parts), want, _re.S):
+                            matched += 1
+                        else:
+                            out.append(f"{where}: the fallback {ast.unparse(m)[:90]!r} is not {key_name}'s message "
+                                       f"{want!r}")
     return matched, computed, out
 
 
@@ -11465,12 +12024,18 @@ _ut_planted["services.py"] = _UT_PY["services.py"].replace(
 _ut_planted["debugger.py"] = _UT_PY["debugger.py"].replace('translation_key="debug_collect_inactive"',
                                                            'translation_key="planted_unknown_key"')
 _ut_planted["coordinator.py"] = _UT_PY["coordinator.py"].replace(
-    '_raise_update_failed("update_failed", f"Error updating data: {err}"',
+    '_raise_update_failed("update_failed", f"Error updating data; technical detail: {err}"',
     '_raise_update_failed("update_failed", f"Planted: nothing was changed: {err}"', 1)
 R.check("null control: the factory reset's merge-base fallback ('nothing was changed'), a key the catalogue lacks and "
         "a planted message passed through _raise_update_failed are three findings",
         len(_ut_fallback_findings(_ut_planted, _UT_STRINGS["exceptions"])[2]) == 3,
         repr(_ut_fallback_findings(_ut_planted, _UT_STRINGS["exceptions"])[2]))
+
+
+R.check("null control: a key template is every catalogue key it names, and one that names none is unreadable",
+        len(_ut_keys(ast.parse('f"windows_{reason}"', mode="eval").body, _UT_STRINGS["exceptions"]) or []) == 6
+        and _ut_keys(ast.parse('f"nowhere_{reason}"', mode="eval").body, _UT_STRINGS["exceptions"]) is None
+        and _ut_keys(ast.parse('"a" if c else f"b_{x}"', mode="eval").body, {"a": 1}) is None)
 
 
 R.check("simulate_plan is documented", "simulate_plan" in services)
@@ -12091,6 +12656,10 @@ R.check(
 )
 
 switches = collect(switch_mod)
+# #4001: the hybrid source's two switches, added only with the mode configured.
+_hy_fc = FakeCoordinator(DATA)
+_hy_fc._config = {"hybrid_source_enabled": True}  # effective_config parses the entry config, not the payload
+hybrid_switches = [s for s in collect(switch_mod, coordinator=_hy_fc) if s._attr_translation_key.startswith("hybrid_")]
 R.check(
     "the switch platform adds the optimizer, away, boost, block and external-heat override switches",
     len(switches) == 7,
@@ -13479,32 +14048,54 @@ R.check(
     f"{sorted(c.__name__ for c in _wfe_classes - _wfe_seen)}",
 )
 # R10-SAV-WOOD-HEAT (owner ruling, 2026-11-04): the reference has no wood, so on
-# a house with wood configured the entity's saving says it includes wood's heat
-# and not firewood's cost, by the receipt event's one definition. The null
-# controls: no wood_fuel at all, and wood not configured, both state False.
+# a house with wood configured the entity's saving says it includes wood's heat,
+# by the receipt event's one definition. The receipt labels firewood's cost by
+# its month row; the rows where row and price in force disagree are the null
+# controls for that. No wood_fuel at all, and wood not configured, state False.
 from heatpump_optimizer.notifier import _monthly_receipt as _sav_receipt  # noqa: E402
 from heatpump_optimizer import notifier as _sav_notifier  # noqa: E402
 
 
-def _sav_wood(fuel):
+def _sav_wood(fuel, price=None, row_cost=None):
     data = {k: v for k, v in _ATTR_RICH.items() if k != "wood_fuel"}
     if fuel is not None:
         data["wood_fuel"] = fuel
+    if price is not None:
+        data["wood_fuel_sek_per_kwh"] = price
+    if row_cost is not None:
+        data["savings_months"] = [{**data["savings_months"][0], "saving_wood_cost": row_cost},
+                                  *data["savings_months"][1:]]
     attrs = sensor.MonthlySavingsSensor(FakeCoordinator(data), ENTRY).extra_state_attributes
     month = data["savings_months"][0]["month"]
     event = _sav_receipt({**data, "insight": {"monthly_report": {"month": month}}})
-    return attrs.get("saving_includes_wood"), event["receipt"].data["saving_includes_wood"]
+    return (
+        attrs.get("saving_includes_wood"),
+        event["receipt"].data["saving_includes_wood"],
+        attrs.get("saving_wood_cost", "ABSENT"),
+        event["receipt"].data.get("saving_wood_cost", "ABSENT"),
+    )
 
 
 _sav_wood_cases = (
-    _sav_wood({"ready": True, "show_whatif": True}),
+    _sav_wood({"ready": True, "show_whatif": True}, 0.5, "estimated"),
+    _sav_wood({"ready": True, "show_whatif": True}, None, "not_counted"),
+    _sav_wood({"ready": True, "show_whatif": True}, None, "estimated"),
+    _sav_wood({"ready": True, "show_whatif": True}, 0.5, "not_counted"),
     _sav_wood({"ready": False, "show_whatif": False}),
     _sav_wood(None),
 )
 R.check(
     "MonthlySavingsSensor states that a wood house's saving includes wood's heat, as the receipt event does; "
-    "False without wood",
-    _sav_wood_cases == ((True, True), (False, False), (False, False)),
+    "False without wood; the sensor's saving_wood_cost is estimated with a firewood price in force, not_counted "
+    "without, absent without wood; the receipt's is its month row's, whatever price is in force",
+    _sav_wood_cases == (
+        (True, True, "estimated", "estimated"),
+        (True, True, "not_counted", "not_counted"),
+        (True, True, "not_counted", "estimated"),
+        (True, True, "estimated", "not_counted"),
+        (False, False, "ABSENT", "ABSENT"),
+        (False, False, "ABSENT", "ABSENT"),
+    ),
     repr(_sav_wood_cases),
 )
 
@@ -13533,13 +14124,21 @@ _sav_bp_note = re.search(
     r'"savings\.wood_note": "([^"]+)"',
     (_sav_bp_root / ROOT / "www/heatpump-optimizer-card.js").read_text(),
 ).group(1)
+_sav_bp_est = re.search(
+    r'"savings\.wood_estimated": "([^"]+)"',
+    (_sav_bp_root / ROOT / "www/heatpump-optimizer-card.js").read_text(),
+).group(1)
 R.check(
-    "The notifications blueprint's monthly receipt says a wood house's saving includes wood's heat, "
-    "in the card's words, and says nothing without wood",
+    "The notifications blueprint's monthly receipt says a wood house's saving subtracts an estimated firewood "
+    "cost, or includes wood's heat with its cost not counted, in the card's words, and says nothing without wood",
     "saving_includes_wood" in _sav_notifier.EVENT_DATA[_sav_notifier.EVENT_MONTHLY_RECEIPT]
+    and "saving_wood_cost" in _sav_notifier.EVENT_DATA[_sav_notifier.EVENT_MONTHLY_RECEIPT]
     and _sav_bp_msg.count(_sav_bp_note) == 1
+    and _sav_bp_msg.count(_sav_bp_est) == 1
     and re.search(
-        r"\{%-? if data\.saving_sek is not none and data\.saving_includes_wood %\}\s*"
+        r"\{%-? if data\.saving_sek is not none and data\.saving_wood_cost == 'estimated' %\}\s*"
+        + re.escape(_sav_bp_est)
+        + r"\s*\{%-? elif data\.saving_sek is not none and data\.saving_includes_wood %\}\s*"
         + re.escape(_sav_bp_note) + r"\s*\{%-? endif %\}",
         _sav_bp_msg,
     ) is not None,
@@ -13723,8 +14322,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "outage_recovery_active", "projected_peak_cost", "projected_peak_kw"
     }),
     "MonthlySavingsSensor": frozenset(
-        {"plan_replay", "receipts", "saving_includes_wood", "savings_months",
-         "waiting_for"}
+        {"plan_replay", "receipts", "saving_includes_wood", "saving_wood_cost",
+         "savings_months", "waiting_for"}
     ),
     "ObservedCOPSensor": frozenset({
         "cop_samples", "cop_scale", "defrost_buckets", "defrost_derate",
@@ -14030,10 +14629,10 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensors, *room_sensors)]
+    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
-    + [("switch", s) for s in switches]
+    + [("switch", s) for s in (*switches, *hybrid_switches)]
     + [("datetime", d) for d in dt_entities]
     + [("climate", c) for c in climates]
 )
@@ -14235,12 +14834,18 @@ _FAM_ROWS = [
     for _key in _ents
 ]
 _FAM_SV_TAIL = str.maketrans({"å": "z\u0001", "ä": "z\u0002", "ö": "z\u0003"})
+_FAM_NO_TAIL = str.maketrans({"æ": "z\u0001", "ø": "z\u0002", "å": "z\u0003"})
 _FAM_COLLATION = {
     "en": lambda _n: _n.casefold(),
     "sv": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
     # DIN 5007-1, the order HA's de frontend gives: an umlaut sorts as its
     # base vowel (casefold already folds ß to ss).
     "de": lambda _n: _n.casefold().translate(str.maketrans("äöü", "aou")),
+    # The Finnish alphabet ends z, å, ä, ö (as Swedish); Norwegian and Danish
+    # end z, æ, ø, å.
+    "fi": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
+    "nb": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
+    "da": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
 }
 R.check(
     "every shipped language has a collation for the family check",
@@ -15221,7 +15826,7 @@ R.check(
     len(
         [
             k
-            for k in _pages["heat_curve"].schema
+            for k in _option_pages["heat_curve"].schema
             if str(getattr(k, "schema", k)).startswith("ecl110")
         ]
     )
@@ -16705,6 +17310,15 @@ R.check("run_optimization reaches the coordinator", "run_optimization" in _svc_l
 _svc_call(const.SERVICE_SET_AWAY, {"active": True})
 R.check("set_away reaches the coordinator", "set_away" in _svc_log)
 
+_svc_call(const.SERVICE_SET_BOOST, {"channel": "space", "duration": 240})
+R.check(
+    "set_boost holds a four-hour space boost on the coordinator",
+    _boost_mod.held_for(_svc_coord).length_of("space").total_seconds() == 4 * 3600
+    and "space" in _boost_mod.held_for(_svc_coord).until,
+    str(_boost_mod.held_for(_svc_coord)),
+)
+_svc_call(const.SERVICE_SET_BOOST, {"channel": "space", "active": False})
+
 _svc_call(const.SERVICE_SET_MODE, {"mode": "economy"})
 R.check(
     "set_mode changes the coordinator mode",
@@ -16779,7 +17393,6 @@ R.check(
 # real Home Assistant logs as an integration error.
 from heatpump_optimizer.config_flow import identity_update as _svc_idupd  # noqa: E402
 import types as _svc_types  # noqa: E402
-from homeassistant.helpers.typing import UNDEFINED as _svc_undef  # noqa: E402
 
 _svc_next = {**_svc_entry.options, const.CONF_DHW_TEMP_ENTITY: "sensor.dhw_probe2"}
 _svc_free = _svc_idupd(_svc_hass, _svc_entry, options=_svc_next)
@@ -16793,7 +17406,7 @@ _svc_hass.config_entries.entries.remove(_svc_holder)
 R.check(
     "an identity edit whose id another entry holds leaves the id alone; a "
     "free id is still written (#1799 B1)",
-    _svc_held is _svc_undef and _svc_free == _svc_holder.unique_id,
+    _svc_held == {} and _svc_free == {"unique_id": _svc_holder.unique_id},
     f"held={_svc_held!r} free={_svc_free!r}",
 )
 
@@ -16852,6 +17465,10 @@ R.check(
     _svc_entry.options.get(const.CONF_DAY_START_HOUR) == 6
     and _svc_entry.options.get(const.CONF_DAY_END_HOUR) == 21,
 )
+# Hot water on for the setpoint checks: apply_topology just turned it off, and
+# an entry with no hot water stores no hot-water key (R11-D12-apply-schedule-dhw).
+_svc_dhw_was = _svc_entry.options.get(const.CONF_DHW_ENABLED)
+_svc_entry.options[const.CONF_DHW_ENABLED] = True
 _svc_call(
     const.SERVICE_APPLY_SCHEDULE,
     {"dhw_setpoint": 52.0, "target_temperature": 20.5},
@@ -16880,6 +17497,7 @@ R.check(
 # Later checks on this entry treat an absent target as "never written".
 _svc_entry.options.pop(const.CONF_DHW_SETPOINT, None)
 _svc_entry.options.pop(const.CONF_TARGET_TEMP, None)
+_svc_entry.options[const.CONF_DHW_ENABLED] = _svc_dhw_was
 
 # R11-LATE-P1-OPTIONS: the deadband check reads the stored half of its pair the
 # way the entry's parse does. A wrong-typed stored setpoint or minimum (written
@@ -16956,8 +17574,11 @@ R.check(
 # failing at 03:00 about a ceiling it never mentioned.
 _pre_hass = FakeHass()
 _seed_prices(_pre_hass)  # #924
+# A hot-water install, as the automation implies: an entry without hot water
+# stores no hot-water key (R11-D12-apply-schedule-dhw).
 _pre_entry = FakeEntry(
-    data={**_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home"}
+    data={**_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home",
+          const.CONF_DHW_ENABLED: True}
 )
 _pre_entry.options = {const.CONF_TARGET_TEMP: 24.0}   # max stays at 23.0
 asyncio.run(ha_setup_entry(integration, _pre_hass, _pre_entry))
@@ -17005,8 +17626,9 @@ _band_issues = [
 R.check(
     "a stored contradiction raises a repair issue instead",
     len(_band_issues) == 1
-    and _band_issues[0][2].get("translation_key") == "comfort_band_contradiction"
-    and "23" in _band_issues[0][2]["translation_placeholders"]["problem"],
+    # #3798: the first contradiction's own variant, its numbers as digits.
+    and _band_issues[0][2].get("translation_key") == "comfort_band_contradiction_max_below_target"
+    and _band_issues[0][2]["translation_placeholders"].get("maximum") == "23",
     str(_band_issues),
 )
 # Same reload shape as the lower-floor notice: correcting the band writes
@@ -17161,6 +17783,7 @@ _svc_covered = {
     const.SERVICE_RUN_OPTIMIZATION,
     const.SERVICE_SET_MODE,
     const.SERVICE_SET_AWAY,
+    const.SERVICE_SET_BOOST,
     const.SERVICE_SET_THERMAL_PARAMS,
     const.SERVICE_SIMULATE_PLAN,
     const.SERVICE_ASSIGN_ENTITY,
@@ -18840,6 +19463,34 @@ R.check(
     all(v[1] for n, v in _nightly_clean_results.items() if "blocking" in n),
     "a passing blocking check reported an empty detail, so a green nightly "
     "cannot be read for what it actually saw (#533)",
+)
+
+# Home Assistant's deprecated-name report, as the stable lane's own log carried
+# it -- Nightly run 47008881806, job 143921244402, Home Assistant 2026.12.0 --
+# verbatim but for the runner's prefix. That run's `log:no_deprecated_member`
+# read "0 line(s)" beside it, because the check knew only the entity-member
+# report's wording. The foreign line is the same report naming another
+# integration: the lane judges this package, not the install.
+_NIGHTLY_DEPRECATED_USE = (
+    "2026-12-03 02:22:58.188+01:00 WARNING (ImportExecutor_0) "
+    "[homeassistant.helpers.typing] The deprecated alias UNDEFINED was used "
+    "from heatpump_optimizer. It will be removed in HA Core 2027.12. Use "
+    "homeassistant.helpers.typing.Undefined instead, please report it to the "
+    "author of the 'heatpump_optimizer' custom integration"
+)
+_NIGHTLY_DEPRECATED_FOREIGN = _NIGHTLY_DEPRECATED_USE.replace(
+    "heatpump_optimizer", "other_integration")
+R.check(
+    "a deprecated name this package uses, as Home Assistant 2026.12 reports it, "
+    "fails the nightly's deprecation check; the same report on another "
+    "integration and a clean log do not",
+    "log:no_deprecated_member" in _nightly_scan(
+        _NIGHTLY_CLEAN + "\n" + _NIGHTLY_DEPRECATED_USE)[0]
+    and "log:no_deprecated_member" not in _nightly_scan(
+        _NIGHTLY_CLEAN + "\n" + _NIGHTLY_DEPRECATED_FOREIGN)[0]
+    and "log:no_deprecated_member" not in _nightly_clean_failures,
+    "tests/nightly_ha.py deprecation_reports: a report on this package must "
+    "name it, one on another must not",
 )
 
 # Both rosters are demanded by name. `INSIDE_CHECKS` always was; `OUTSIDE_CHECKS`
@@ -22707,6 +23358,24 @@ R.check(
     "or one LICENSE entry makes every root-level file entities.py's "
     "business",
 )
+# A read of a file INERT names exactly (tests/case_closures.json) widens to
+# nothing either: no unseen file can enter INERT by that entry without a
+# closure.py edit, a gate file. Its tests/ directory let a self-test's read of
+# the table re-derive tests/entities.py for every tests/ file (#4119). The
+# null control is a read INERT admits by a directory entry, which still widens.
+_A_IR_NAMED = _closure.inert_read_owners(
+    ["tests/typing_budgets.json", "tests/case_closures.json",
+     "dev/audit/rounds/round9/nonesuch_probe.py"],
+    {"tests/a.py": ["tests/case_closures.json"],
+     "tests/b.py": ["dev/audit/rounds/round9/D3/read.md"]},
+    {"tests/a.py", "tests/b.py"})
+R.check(
+    "a read of a file INERT names exactly selects only on that file, never its directory",
+    {s: v["changed"] for s, v in _A_IR_NAMED.items()}
+    == {"tests/a.py": ["tests/case_closures.json"],
+        "tests/b.py": ["dev/audit/rounds/round9/nonesuch_probe.py"]},
+    f"owners={_A_IR_NAMED}",
+)
 # The skip is decided by the TABLE, not by the hand-written INERT list, and
 # the order is why. Until #357, quality_scale.yaml was on INERT and inside
 # env_drift's rule-widened closure at the same time -- the real, on-main
@@ -23694,7 +24363,12 @@ _CODEQL_INIT = [st for st in _CODEQL_STEPS
 _CODEQL_CONFIG = str((_CODEQL_INIT[0].get("with") or {}).get("config") or "") if _CODEQL_INIT else ""
 _CODEQL_LISTS = [json.loads(m) for m in re.findall(r"'(\[[^']*\])'", _CODEQL_CONFIG)]
 _CODEQL_PR_LIST, _CODEQL_BASE_LIST = (_CODEQL_LISTS + [[], []])[:2]
-_CODEQL_IGNORE = list(_CODEQL_BASE_LIST)
+# The full-run list is the JS-unparseable patterns plus one named Python file,
+# tests/features.py (r11-hotfix-codeql-python: its extraction and the query
+# evaluation after it held main's push leg to the 165-minute cap). Only the
+# `.js` patterns are the parse rule's; the Python entry is pinned below.
+_CODEQL_PY_IGNORED = ["tests/features.py"]
+_CODEQL_IGNORE = [pat for pat in _CODEQL_BASE_LIST if pat not in _CODEQL_PY_IGNORED]
 _CODEQL_IGNORED = {pat: sorted(str(p.relative_to(_REPO_ROOT_CQ)) for p in _REPO_ROOT_CQ.glob(pat)
                                if p.is_file() and not p.is_symlink())
                    for pat in _CODEQL_IGNORE}
@@ -23705,8 +24379,19 @@ _CODEQL_PARSEABLE = [f for files in _CODEQL_IGNORED.values() for f in files
                             for g in ("module", "commonjs"))]
 R.check(
     "codeql.yml ignores only files the JS parser refuses (each pattern matches, none parses)",
-    bool(_CODEQL_IGNORE) and all(_CODEQL_IGNORED.values()) and not _CODEQL_PARSEABLE,
+    bool(_CODEQL_IGNORE) and all(_CODEQL_IGNORED.values()) and not _CODEQL_PARSEABLE
+    and all(pat.endswith(".js") for pat in _CODEQL_IGNORE),
     f"ignored={_CODEQL_IGNORED}; parseable under an ignore pattern={_CODEQL_PARSEABLE}",
+)
+# r11-hotfix-codeql-python: every run's list ignores tests/features.py, by its
+# exact path (a tracked file, not a glob), and no other Python path: dev/ and
+# the rest of tests/ stay in main's push analysis. Null control: the entry
+# removed (the 165-minute cap's state) or widened to `tests/**` reads False.
+R.check(
+    "codeql.yml: every run ignores tests/features.py, and no other Python path outside a pull request's leg",
+    [pat for pat in _CODEQL_BASE_LIST if not pat.endswith(".js")] == _CODEQL_PY_IGNORED
+    and all((_REPO_ROOT_CQ / f).is_file() for f in _CODEQL_PY_IGNORED),
+    f"full-run list={_CODEQL_BASE_LIST}",
 )
 # r10-codeql-pr-paths: the pull-request python list is the full-run list plus
 # tests/ and dev/, chosen only for a pull request's python leg. That is a
@@ -23746,7 +24431,7 @@ _CODEQL_EXPECT = {(ev, pr, lg): (_CODEQL_PR_LIST if lg == "python" and (
                       ev == "pull_request" or (ev == "workflow_dispatch" and pr)) else _CODEQL_BASE_LIST)
                   for ev, pr, lg in _CODEQL_ROWS}
 R.check(
-    "codeql.yml: tests/ and dev/ are ignored on a pull request's python leg only (pull_request, or a dispatch with pr); a full run ignores workflow scripts alone",
+    "codeql.yml: tests/ and dev/ are ignored on a pull request's python leg only (pull_request, or a dispatch with pr); a full run ignores workflow scripts and tests/features.py alone",
     len(_CODEQL_LISTS) == 2 and _CODEQL_PR_LIST == _CODEQL_BASE_LIST + ["tests/**", "dev/**"]
     and _CODEQL_CONFIG.count(_CODEQL_GUARD) == 1
     and bool(_CODEQL_SHAPE) and _CODEQL_SELECTED == _CODEQL_EXPECT,
@@ -23850,17 +24535,86 @@ R.check(
 )
 # The P11 floor arm's snapshot is true only while the floor container keeps
 # re-asking it (tests/ha_floor.py). This pins that step's wiring: it exists,
-# runs on the matrix arm whose image is the floor hacs.json declares, and does
-# not skip when the lane before it went red.
+# runs on the floor arm, and does not skip when the lane before it went red.
+#
+# The lane runs exactly two Home Assistant releases, the floor and the latest
+# stable (tvofi, 2026-12-03). The floor arm's tag is resolved by the action
+# from hacs.json: the matrices carried the floor as literals and ran 2025.2.0
+# for the nights hacs.json already declared 2025.6.0. So each matrix is read
+# as exactly ["floor", "stable"], and every image the action pulls or runs is
+# the resolved tag, never the raw input.
 _NHA_FLOOR = [s for s in _NHA_STEPS if "tests/ha_floor.py verify" in s]
+_NHA_RESOLVE = [s for s in _NHA_STEPS if "id: tag\n" in s]
+_ng_spec = _cig_util.spec_from_file_location("nightly_gate", "tools/ci/nightly_gate.py")
+_ng = _cig_util.module_from_spec(_ng_spec)
+_ng_spec.loader.exec_module(_ng)
+# nightly.yml's arms are the change gate's `ha_images`, which a forced night
+# (every arm owed) reads as both.
+_NHA_MATRICES = [
+    _NHA_JOB.split("image: [", 1)[-1].split("]", 1)[0],
+    json.loads(_ng.outputs({_l: (True, "") for _l in _ng.LANES}, None, False, "s", "v")
+               ["ha_images"])
+    if "image: ${{ fromJSON(needs.nightly-gate.outputs.ha_images) }}"
+    in _workflow_job(_NIGHTLY_YML, "nightly-ha") else None,
+]
 R.check(
     "nightly-ha re-asks the floor-names snapshot in the floor's own image",
     len(_NHA_FLOOR) == 1
-    and f"inputs.image == '{_hacs_floor}'" in _NHA_FLOOR[0]
-    and "!cancelled()" in _NHA_FLOOR[0]
-    and all(f'"{_hacs_floor}"' in _j.split("image: [", 1)[-1].split("]", 1)[0]
-            for _j in (_NHA_JOB, _workflow_job(_NIGHTLY_YML, "nightly-ha"))),
-    f"{len(_NHA_FLOOR)} verify step(s); floor {_hacs_floor}",
+    and "inputs.image == 'floor'" in _NHA_FLOOR[0]
+    and "!cancelled()" in _NHA_FLOOR[0],
+    f"{len(_NHA_FLOOR)} verify step(s)",
+)
+R.check(
+    "both nightly-ha matrices run exactly the floor and the latest stable, and "
+    "the floor arm's tag is the one hacs.json declares, read by the action",
+    _NHA_MATRICES == ['"floor", "stable"', ["floor", "stable"]]
+    and len(_NHA_RESOLVE) == 1
+    and 'json.load(open("hacs.json"))["homeassistant"]' in _NHA_RESOLVE[0]
+    and '"$IMAGE" = floor' in _NHA_RESOLVE[0]
+    and "home-assistant:${{ inputs.image }}" not in _NHA_ACTION
+    and _NHA_ACTION.count("home-assistant:${{ steps.tag.outputs.tag }}") == 3,
+    f"matrices {_NHA_MATRICES}; {len(_NHA_RESOLVE)} resolve step(s); "
+    f"hacs.json floor {_hacs_floor}",
+)
+# The typing job checks against the lock's homeassistant pin; only the stable
+# arm runs a release for real. The pin stays on the latest stable release
+# (tvofi, 2026-12-06, option B). The stable arm refuses a pin behind the
+# release its image resolves to. The latest stable is read by that arm's own
+# resolver: the image's io.hass.version label, which the change gate keys on.
+# So the check adds no network read. An unresolved version warns and passes,
+# never a red on a registry failure alone. A pin ahead of
+# the image (the moving tag not yet re-pushed) passes.
+_tr_spec = _cig_util.spec_from_file_location("typing_ruler", "tests/typing_ruler.py")
+_typing_ruler_mod = _cig_util.module_from_spec(_tr_spec)
+_tr_spec.loader.exec_module(_typing_ruler_mod)
+_TR_LOCK = "x==1 \\\n    --hash=sha256:00\nhomeassistant==2026.11.3 \\\n    --hash=sha256:11\n"
+_TR_CASES = {
+    "2026.12.2": "behind", "2026.11.4": "behind", "2027.1.0": "behind",
+    "2026.11.3": "ok", "2026.11.2": "ok", "2025.12.9": "ok",
+    "": "unread", "2026.12.0b1": "unread", "stable": "unread", "2026.12": "unread",
+}
+_TR_GOT = {_v: _typing_ruler_mod.stable_pin_status(_TR_LOCK, _v)[0] for _v in _TR_CASES}
+_TR_NOPIN = _typing_ruler_mod.stable_pin_status("x==1\n", "2026.12.2")[0]
+_TR_CLI = {
+    _v: subprocess.run([sys.executable, "tests/typing_ruler.py", "--stable-ha", _v],
+                       capture_output=True, text=True).returncode
+    for _v in ("9999.1.0", "",
+               _typing_ruler_mod.lock_pins(_typing_ruler_mod.LOCK.read_text())["homeassistant"])
+}
+_NHA_TYPING = [s for s in _NHA_STEPS if "tests/typing_ruler.py --stable-ha" in s]
+R.check(
+    "a typing pin behind the latest stable Home Assistant is refused by the stable arm, "
+    "and an unresolved stable version never reddens it",
+    _TR_GOT == _TR_CASES and _TR_NOPIN == "behind"
+    and list(_TR_CLI.values()) == [1, 0, 0]
+    and len(_NHA_TYPING) == 1
+    and "STABLE_HA: ${{ steps.tag.outputs.version }}" in _NHA_TYPING[0]
+    and '--stable-ha "$STABLE_HA"' in _NHA_TYPING[0]
+    and "inputs.image == 'stable'" in _NHA_TYPING[0]
+    and "inputs.resolve-only != 'true'" in _NHA_TYPING[0]
+    and "!cancelled()" in _NHA_TYPING[0],
+    f"statuses {_TR_GOT}; a lock with no pin -> {_TR_NOPIN}; CLI exits {_TR_CLI}; "
+    f"{len(_NHA_TYPING)} stable-arm pin step(s)",
 )
 # A script another script drives in a subprocess reaches the table only
 # through its driver's fold: a change to it re-derives the driver and the
@@ -26495,6 +27249,47 @@ R.check(
     "fixture, so one claim-file entry carries it); a thirteenth name in "
     "the constant breaks this set equality and is an unruled widening",
 )
+# The #4183 set (orchestrator ruling (a), mandate 6893738184, pending owner
+# confirmation) is code-declared: `_may_drift` carries it with no claim-file
+# line. Leaves are the red job's printed figures (run 48285807490, job
+# 148244150213, SkylakeX kernel); coord_minimal is the null control, and a
+# judged key still fails on the exempted name.
+_rc4183_base = {"lower_temp_trajectory": [19.155866, 19.057738, 18.581655],
+                "power_schedule": [1.267173], "predicted_cost": 49.544821,
+                "prices": [0.1]}
+_rc4183_moved = {"lower_temp_trajectory": [19.155867, 19.057739, 18.581656],
+                 "power_schedule": [1.267176], "predicted_cost": 49.544822,
+                 "prices": [0.1]}
+
+
+def _rc4183_unclaimed(name, moved):
+    """Unclaimed drifts judge_drift counts for one fixture, this tree's may-drift."""
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        return _env_drift.judge_drift(
+            {name: moved}, {name: _rc4183_base}, {},
+            _env_drift._may_drift("."), "ref")[0]
+
+
+R.check(
+    "may-drift carries the #4183 code-declared mover, with no claim-file line",
+    set(_env_drift.RUNNER_CONDITIONAL_4183) == {"confidence_margins"}
+    and "confidence_margins" in _env_drift._may_drift(".")
+    and "confidence_margins" in _env_drift._may_drift(tempfile.gettempdir())
+    and "confidence_margins" not in Path(_env_drift.CLAIM_FILE).read_text()
+    and "confidence_margins" not in Path(_env_drift.CARD_CLAIM_FILE).read_text()
+    and _rc4183_unclaimed("confidence_margins", _rc4183_moved) == 0
+    and _rc4183_unclaimed("coord_minimal", _rc4183_moved) == 1
+    and _rc4183_unclaimed(
+        "confidence_margins", dict(_rc4183_moved, prices=[0.2])) == 1
+    and (_env_drift.may_drift_error(
+        _env_drift._may_drift("."), {"confidence_margins": ["r"]}) or "")
+    .startswith("CLAIMED AND MAY-DRIFT"),
+    "a second name in the constant is an unruled widening; the red job's "
+    "plan leaves pass only on the named fixture, a judged key still fails, "
+    "and a claim naming it is refused",
+)
 R.check(
     "and refuses every fixture whose floats DO travel",
     (_env_drift.may_drift_error({"away_setback": "r"}, {}) or "")
@@ -28258,6 +29053,8 @@ R.check(
 _ACTION_PRODUCERS = {
     "optimizer.py": {"get_current_action", "_idle_action"},
     "coordinator.py": {"_fixed_mode_action", "_run_system_identification"},
+    # The experiment's command over the plan (R10-DRAW-MAP-EVIDENCE part B).
+    "sysid.py": {"override_action"},
 }
 _emitted_modes = set()
 for _fname, _names in _ACTION_PRODUCERS.items():
@@ -28379,8 +29176,73 @@ _ptp_claiming = sorted(
 R.check(
     "no dhw_preheat sentence claims a price and no dhw_window sentence "
     "claims the present, in any language",
-    not _ptp_claiming and set(narrative_mod.TEMPLATES) >= {"en", "sv", "de"},
+    not _ptp_claiming and set(narrative_mod.TEMPLATES) >= set(SHIPPED_LANGS),
     f"claiming: {_ptp_claiming}",
+)
+
+# The card's reason labels for the same two codes (carry ce7e3bb7) are held to
+# the same detector: its labels once said "needed now" and "while electricity
+# is cheap", which the classifier decides for neither. The replaced labels
+# are the control.
+_ptp_card_claiming = sorted(
+    f"{lang}.reasons.{key}"
+    for lang, table in _PT_CARD.items()
+    for key, rx in _ptp_claim.items()
+    if rx.search(table[f"reasons.{key}"])
+)
+R.check(
+    "no card dhw_preheat label claims a price and no dhw_window label claims "
+    "the present, in any language",
+    not _ptp_card_claiming and set(_PT_CARD) >= set(SHIPPED_LANGS),
+    f"claiming: {_ptp_card_claiming}",
+)
+R.check(
+    "the claim detector reads every replaced card label as a claim",
+    all(_ptp_claim["dhw_window"].search(s) for s in (
+        "Hot water needed now", "Varmvatten behövs nu", "Warmwasser wird jetzt benötigt"))
+    and all(_ptp_claim["dhw_preheat"].search(s) for s in (
+        "Charging the tank while electricity is cheap", "Laddar tanken medan elen är billig",
+        "Speicher laden, solange Strom günstig ist")),
+)
+
+# The hot water hysteresis help says a charge already under way at the
+# current step is kept. drop_unstartable is driven on a two-step run at the
+# first step, on a tank already above its start temperature. Under way, the
+# run stays; not under way, it goes. So "may already be running", the text this
+# replaced, describes a guess the code does not make (D6-s2-01).
+from heatpump_optimizer.dhw_start import drop_unstartable as _ptp_drop  # noqa: E402
+
+_ptp_run = _ptp_np.array([2.0, 2.0, 0.0])
+_ptp_below = _ptp_np.full(3, 50.0)
+
+
+def _ptp_warm(_plan):
+    return _ptp_np.full(3, 60.0)
+
+
+R.check(
+    "a first-step charge under way is kept on a tank above its start "
+    "temperature, and dropped when none is under way",
+    list(_ptp_drop(_ptp_run, _ptp_below, _ptp_warm, charge_running=True)) == [2.0, 2.0, 0.0]
+    and list(_ptp_drop(_ptp_run, _ptp_below, _ptp_warm, charge_running=False)) == [0.0, 0.0, 0.0],
+)
+_PTP_MAY_RUN = re.compile(r"may already be running|kan redan pågå|schon laufen kann")
+_ptp_hyst = {
+    _p.name: json.loads(_p.read_text(encoding="utf-8"))["options"]["step"]["entities_pump"][
+        "data_description"]["dhw_hysteresis_entity"]
+    for _p in [ROOT / "strings.json", *sorted((ROOT / "translations").glob("*.json"))]
+}
+R.check(
+    "no hysteresis help says a first-step charge only may be running",
+    len(_ptp_hyst) >= 4 and not [n for n, t in _ptp_hyst.items() if _PTP_MAY_RUN.search(t)],
+    f"{[n for n, t in _ptp_hyst.items() if _PTP_MAY_RUN.search(t)]}",
+)
+R.check(
+    "the may-be-running detector reads the three replaced sentences",
+    all(_PTP_MAY_RUN.search(s) for s in (
+        "a charge planned for the current step is kept, as it may already be running",
+        "en laddning som planerats för det aktuella steget behålls, eftersom den kan redan pågå",
+        "eine für den aktuellen Schritt geplante Ladung bleibt, da sie schon laufen kann")),
 )
 
 # (2) set_thermal_parameters' rain multiplier description names two rain
@@ -29398,6 +30260,12 @@ R.check(
 # of being watched by nobody -- which is the silence #533 is about, one level
 # further out. tests.yml carries no schedule at all, so none of its jobs can be
 # one (its nightly-ha arm runs on the pull request that changes its driver).
+def _ns_gate_open(body: str) -> "dict[str, str]":
+    # The change gate's outputs read as a night whose inputs all moved: the
+    # derivation asks which jobs the schedule CAN run, as before the gate.
+    return {_o: "true" for _o in re.findall(r"needs\.[\w-]+\.outputs\.\w+", body)}
+
+
 def _ns_nightly_lanes(text: str) -> "list[str]":
     _body = text.split("\njobs:", 1)[1]
     _ids = re.findall(r"^  ([A-Za-z][\w-]*):$", _body, re.M)
@@ -29406,7 +30274,8 @@ def _ns_nightly_lanes(text: str) -> "list[str]":
     def _runs(_n, _ev):
         _ctx = {"github.event_name": _ev, "github.ref": "refs/heads/main",
                 "inputs.lanes": "all",
-                **{f"needs.{_m}.result": _v for _m, _v in _ok.items()}}
+                **{f"needs.{_m}.result": _v for _m, _v in _ok.items()},
+                **_ns_gate_open(_body)}
         return _gh_eval(_gh_if(_workflow_job(_body, _n)), _ctx)
     return sorted(_n for _n in _ids if _runs(_n, "schedule") and not _runs(_n, "push"))
 
@@ -29427,8 +30296,8 @@ R.check(
 # The derivation's null control: a lane whose `if:` admits the push too (the
 # record beat's shape) is not a nightly lane, and one added on the schedule is.
 _NS_PLANT = _NIGHTLY_YML.replace(
-    "\n  slow:\n    if: github.event_name != 'push' && inputs.lanes != 'beat'\n",
-    "\n  slow:\n    if: github.event_name != 'pull_request'\n", 1) + (
+    "\n  slow:\n    needs: [nightly-gate]\n    if: >-\n      github.event_name != 'push' && inputs.lanes != 'beat'\n",
+    "\n  slow:\n    needs: [nightly-gate]\n    if: >-\n      github.event_name != 'pull_request'\n", 1) + (
     "\n  planted-lane:\n    if: github.event_name == 'schedule'\n    runs-on: x\n")
 R.check(
     "and the derivation drops a lane that also runs on push and adds one that runs on the schedule (null control)",
@@ -29444,7 +30313,7 @@ def _nightly_runs_on(_text: str, _ev: str, _lanes: str) -> "dict[str, bool]":
     _body = _text.split("\njobs:", 1)[1]
     _ids = re.findall(r"^  ([A-Za-z][\w-]*):$", _body, re.M)
     _ctx = {"github.event_name": _ev, "github.ref": "refs/heads/main", "inputs.lanes": _lanes,
-            **{f"needs.{_m}.result": "success" for _m in _ids}}
+            **{f"needs.{_m}.result": "success" for _m in _ids}, **_ns_gate_open(_body)}
     return {_n: _gh_eval(_gh_if(_workflow_job(_body, _n)), _ctx) for _n in _ids}
 
 
@@ -29491,11 +30360,14 @@ def _ns_job(name: str, conclusion: str | None) -> dict:
 # `mutation-nightly` to the reporter announced itself, four checks at once.
 # `fast` is skipped on a schedule by design and is in the fixture for that.
 _NS_LIVE = [_ns_job("nightly-ha (stable)", "success"),
-            _ns_job("nightly-ha (2025.2.0)", "success"),
+            _ns_job("nightly-ha (floor)", "success"),
             _ns_job("slow", "success"),
             _ns_job("mutation-nightly", "success"),
             _ns_job("mutation-ledger", "success"),
             _ns_job("mutation-ledger-push", "success"),
+            _ns_job("mutation-ledger-plan", "success"),
+            _ns_job("nightly-gate", "success"),
+            _ns_job("nightly-gate-record", "success"),
             _ns_job("fast", "skipped")]
 _NS_LAST_NIGHT = _ns_run(1, "2026-09-10T02:17:00Z")
 _NS_CASES = {
@@ -31774,6 +32646,10 @@ _SHELL_NOT_A_STEP = {
     ("tests/throwaway_git.py", "self_test"): "sources tests/throwaway_git.sh",
     ("tests/entities.py", "_cir_once_count"): "two lines of tools/coverage/coverage_tree.sh",
     ("tools/audit/judge_batch.py", "run"): "a judge's own command line",
+    # Read since #4172 moved gh_calls.py out of INERT (replan.py imports its
+    # STAMP). Its self-test's `via` probes are one-line gh calls whose logged
+    # parent must read exactly `sh -c`; an errexit flag would change that argv.
+    ("tools/audit/seat/gh_calls.py", "run"): "the gh shim self-test's own probe lines",
 }
 
 
@@ -32281,6 +33157,11 @@ _PT_EXEMPT = {
     # analyses and alerts, none of which graders-head-copy's token holds.
     "tools/ci/codescan_wait.py":
         "needs `actions: read` and `security-events: read`, which graders-head-copy lacks",
+    # pr-contract's read runner (#2731): it runs the argv it is handed and grades no
+    # field, so what the token can see is the argv's, not the runner's.
+    "tools/audit/seat/gh_read_run.py":
+        "every read pr-contract hands it needs `pull-requests: read` or `checks: read`, which "
+        "graders-head-copy's `contents: read` lacks; its retry runs offline in --self-test",
 }
 _PT_PROG = re.compile(r"(?:^|\s)(?:node|python3?)(?:\s+-\S+)*\s+([\w./-]+\.(?:mjs|py))", re.M)
 
@@ -32395,7 +33276,7 @@ steps:
       python3 tests/coverage_ratchet.py \
         --coverage "$RUNNER_TEMP/coverage/coverage.json"
 
-  - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+  - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
     if: ${{ !cancelled() && steps.changed.outputs.governance == 'true' }}
     with:
       node-version: "22"
@@ -32579,6 +33460,12 @@ R.check(
 # histogram, and a malformed one was accepted by the contract instead of
 # refused (#1139). Driven end to end through the contract AND against the
 # exported parser, because the issue names both callers.
+_LICENCE_SECTION = (
+    "## Contribution licence\n\n"
+    "- [x] I certify the three points of the contributing guide's licence section.\n"
+    "Third-party: none\n\n")
+
+
 def _friction_none_fixture():
     import tempfile
 
@@ -32589,7 +33476,7 @@ def _friction_none_fixture():
                 ("Null control", "none"), ("Figures", "none"),
                 ("Red checks", "none"), ("Forward-carry", "none"),
                 ("Friction", friction)]
-        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs)
+        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs) + _LICENCE_SECTION
 
     out = {}
     with tempfile.TemporaryDirectory() as td:
@@ -32741,7 +33628,7 @@ def _friction_trailer_fixture():
                 ("Null control", "none"), ("Figures", "none"),
                 ("Red checks", "none"), ("Forward-carry", "none"),
                 ("Friction", friction)]
-        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs)
+        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs) + _LICENCE_SECTION
 
     out = {}
     with tempfile.TemporaryDirectory() as td:
@@ -32916,7 +33803,7 @@ def _autofix_head_fixture():
         return "".join(
             f"## {h}\n\n{names if h == 'Head' else 'none'}\n\n"
             for h in ("Head", "Mutation proof", "Null control", "Figures",
-                      "Red checks", "Forward-carry", "Friction"))
+                      "Red checks", "Forward-carry", "Friction")) + _LICENCE_SECTION
 
     def run(head, names):
         (d / "body.md").write_text(body(f"`{names}`"))
@@ -33108,7 +33995,7 @@ def _recarry_head_fixture():
     def body(names):
         return "".join(f"## {h}\n\n{names if h == 'Head' else 'none'}\n\n"
                        for h in ("Head", "Mutation proof", "Null control", "Figures",
-                                 "Red checks", "Forward-carry", "Friction"))
+                                 "Red checks", "Forward-carry", "Friction")) + _LICENCE_SECTION
 
     def run(head, named):
         (w / "body.md").write_text(body(f"`{named}`"))
@@ -34494,6 +35381,76 @@ R.check(
     "(null control); a file read as text, stamp.py, is no spawn",
     all(v == [k] for k, v in _PCR_NULL.items()) and "tools/release/stamp.py" not in _PCR_FILES,
     f"refused per removed pathspec: {_PCR_NULL}",
+)
+
+# EVERY GITHUB READ IN PR-CONTRACT RUNS UNDER gh_read's RULE (#2731,
+# R11-GH-READ-PRCONTRACT-WIRE). One unretried `gh api` failed #2579's contract
+# on a non-JSON answer; gh_read_run.py retries what gh_read.gh_wait calls
+# transient and refuses the rest after one read. The census is every `gh`
+# command word in the job's run lines, comments stripped and continuations
+# joined. Each must be the runner's argv. The runner must be restored from the
+# base, or the pull request would choose the program grading its reads.
+_GRR_RUNNER = "tools/audit/seat/gh_read_run.py"
+_GRR_GH = re.compile(r"""(?<![\w./-])(["']?)gh\1\s""")
+_GRR_PREFIX = f"python3 -I {_GRR_RUNNER} "
+
+
+def _grr_bare(run: str) -> "tuple[int, list[str]]":
+    """(gh command words in one run block, those not the restored runner's argv)."""
+    run = "\n".join(ln for ln in run.replace("\\\n", " ").splitlines() if not ln.lstrip().startswith("#"))
+    hits = list(_GRR_GH.finditer(run))
+    return len(hits), [run[m.start():m.start() + 60] for m in hits
+                       if not re.search(r"(?<![\w./-])" + re.escape(_GRR_PREFIX.rstrip()) + r"\s+$", run[:m.start()])]
+
+
+def _grr_census(texts: dict) -> "tuple[int, list[str]]":
+    """(gh command words in pr-contract's run lines, those not run by the restored runner)."""
+    sites, bare = 0, []
+    for jid, job in ((_yaml.safe_load(texts["pr-contract.yml"]) or {}).get("jobs") or {}).items():
+        for s in (job or {}).get("steps") or []:
+            n, b = _grr_bare(str(s.get("run") or ""))
+            sites += n
+            bare += [f"{jid}: {x!r}" for x in b]
+    specs = [p for _w, _l, sp, _d, _a in _twp_steps({"pr-contract.yml": texts["pr-contract.yml"]}) for p in sp]
+    if not any(_twp_hit(p, _GRR_RUNNER) for p in specs):
+        bare.append(f"{_GRR_RUNNER} is not restored from the base")
+    return sites, bare
+
+
+_GRR_SITES, _GRR_BARE = _grr_census(_PRW_TEXTS)
+R.check(
+    "every gh command in pr-contract runs through gh_read_run.py, restored from the base (#2731)",
+    _GRR_SITES > 0 and _GRR_BARE == [],
+    f"{_GRR_SITES} gh command(s); not under the restored runner: {_GRR_BARE}",
+)
+_GRR_PC = _PRW_TEXTS["pr-contract.yml"]
+_GRR_NULL = {
+    "one read unwrapped": _grr_census({"pr-contract.yml": _GRR_PC.replace(
+        _GRR_PREFIX + "gh api --paginate \\", "gh api --paginate \\", 1)})[1],
+    "the runner's pathspec removed": _grr_census({"pr-contract.yml": _GRR_PC.replace(
+        f"'{_GRR_RUNNER}' \\\n", "")})[1],
+}
+R.check(
+    "and a pr-contract with one read unwrapped, or the runner unrestored, is refused on it (null control)",
+    len(_GRR_NULL["one read unwrapped"]) == 1
+    and _GRR_NULL["the runner's pathspec removed"] == [f"{_GRR_RUNNER} is not restored from the base"],
+    f"refused per mutation: {_GRR_NULL}",
+)
+# The predicate's input domain: each form a `gh` command word takes on a run line.
+_GRR_DOMAIN = (
+    ("gh api repos/o/r", 1), ("X=$(gh api repos/o/r)", 1), ("a | gh api x", 1), ("a; gh api x", 1),
+    ("a && gh api x", 1), ("'gh' api x", 1), ('"gh" api x', 1), ("env A=1 gh api x", 1),
+    ("gh pr view 1", 1), ("gh\tapi x", 1), ("a \\\ngh api x", 1), ("# gh api x", 0),
+    (f"{_GRR_PREFIX}gh api x", 0), (f"X=$({_GRR_PREFIX}gh api x)", 0),
+    (f"{_GRR_PREFIX}\\\ngh api x", 0), ("echo GH_TOKEN gh_read_run.py ./gh tools/gh x-gh", 0),
+    ("python3 -I tools/other.py gh api x", 1), (f"python3 {_GRR_RUNNER} gh api x", 1),
+)
+_GRR_DOMAIN_WRONG = [line for line, want in _GRR_DOMAIN if len(_grr_bare(line)[1]) != want]
+R.check(
+    f"the census's gh-word predicate over its {len(_GRR_DOMAIN)}-line input domain "
+    "(quoting, substitution, pipes, continuations, comments, lookalike words, another program's argv)",
+    _GRR_DOMAIN_WRONG == [],
+    f"misread: {_GRR_DOMAIN_WRONG}",
 )
 
 
@@ -36680,8 +37637,9 @@ R.check(
 #     the asset is missing;
 #   * the build and check steps, RUN in a scratch repository, produce a ZIP
 #     with the integration's manifest.json at its root and no
-#     custom_components/ prefix, and the check refuses a `hacs.json` naming
-#     another file;
+#     custom_components/ prefix. LICENSE and NOTICE from the repository root
+#     sit beside it (R11-OWNER-LEGAL-PACKAGING). The check refuses a
+#     `hacs.json` naming another file, and a ZIP without either licence file;
 #   * the release is created as a draft carrying the asset, and published by
 #     a later step that reads the asset back, so a release without its asset
 #     fails the run and is never published.
@@ -36716,6 +37674,7 @@ def _rel_hacs_defects(hacs: dict, asset: "str | None") -> "list[str]":
 
 def _rel_zip_defects(build: str, check: str, asset: str) -> "list[str]":
     """Run the build and check steps in a scratch repository."""
+    import io
     import zipfile
     out: "list[str]" = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -36725,6 +37684,7 @@ def _rel_zip_defects(build: str, check: str, asset: str) -> "list[str]":
                  "custom_components/heatpump_optimizer/manifest.json":
                      json.dumps({"domain": "heatpump_optimizer"}),
                  "custom_components/heatpump_optimizer/sub/a.py": "x = 1\n",
+                 "LICENSE": "licence text\n", "NOTICE": "notice text\n",
                  "dev/big.txt": "outside the integration\n"}
         for rel, body in files.items():
             (repo / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -36751,8 +37711,23 @@ def _rel_zip_defects(build: str, check: str, asset: str) -> "list[str]":
                 or any(n.startswith(("custom_components/", "dev/")) for n in names):
             out.append(f"the ZIP holds {sorted(names)}, not the integration "
                        "folder's files at its root")
+        for legal in ("LICENSE", "NOTICE"):
+            if legal not in names or zipfile.ZipFile(zpath).read(legal) \
+                    != files[legal].encode():
+                out.append(f"the ZIP does not carry the root {legal} at its root")
         if run(check) != 0:
             out.append("the check step refuses a correct ZIP")
+        good = zpath.read_bytes()
+        # Null controls: the same ZIP rebuilt without one licence file each.
+        for legal in ("LICENSE", "NOTICE"):
+            with zipfile.ZipFile(io.BytesIO(good)) as src, \
+                    zipfile.ZipFile(zpath, "w") as dst:
+                for info in src.infolist():
+                    if info.filename != legal:
+                        dst.writestr(info, src.read(info))
+            if run(check) == 0:
+                out.append(f"the check step passes a ZIP without {legal}")
+        zpath.write_bytes(good)
         (repo / "hacs.json").write_text(json.dumps(
             {"zip_release": True, "filename": "wrong.zip"}))
         if run(check) == 0:
@@ -36819,6 +37794,101 @@ _MUTN_JOB = _workflow_job(_NIGHTLY_YML, "mutation-nightly")
 # The ratchet grades in its own job since #1589: `coverage` runs the pull
 # request's suite, and a grader after that in the same job is not the base's.
 _COV_JOB = _workflow_job(_TESTS_YML, "coverage-ratchet")
+
+# A worker tree's cached bytecode (R11-MUTATION-TABLE-BASELINE): a same-width
+# mutant written within the second its tree last ran keeps the source's size
+# and whole-second mtime, so CPython validates the stale `.pyc`. The check
+# drives a synthetic tree with every write pinned to one mtime, as on a fast
+# host. It takes both orders the drive takes. An eager baseline then a mutant:
+# a stale original reads the mutant as survived. A lazy baseline after a
+# mutant's restore: a stale mutant reads the baseline red, CI's shard 1. The
+# control writes the same sequences with a bare `write_text` and must read
+# stale, or the check would pass on a host that never caches.
+_PYC_DRIVER = ("import sys\nsys.path.insert(0, '.')\nimport fx\n"
+               "sys.exit(0 if fx.X == 1 else 1)\n")
+
+
+def _pyc_sequence(swap, eager: bool) -> tuple[int, ...]:
+    """Exit codes of (baseline,) mutant, restored baseline on one tree."""
+    def _same_second(_f: Path) -> None:
+        os.utime(_f, (1_700_000_000, 1_700_000_000))
+
+    with tempfile.TemporaryDirectory() as _d:
+        _t = Path(_d)
+        _fx = _t / "fx.py"
+        (_t / "driver.py").write_text(_PYC_DRIVER)
+        _fx.write_text("X = 1\n")
+        _same_second(_fx)
+        _rcs = [_mut.run_script("driver.py", _t, 60).rc] if eager else []
+        with swap(_fx, "X = 2\n"):
+            _same_second(_fx)
+            _rcs.append(_mut.run_script("driver.py", _t, 60).rc)
+        _same_second(_fx)
+        _rcs.append(_mut.run_script("driver.py", _t, 60).rc)
+        return tuple(_rcs)
+
+
+@_contextlib.contextmanager
+def _pyc_bare_swap(path: Path, text: str):
+    original = path.read_text()
+    path.write_text(text)
+    try:
+        yield path
+    finally:
+        path.write_text(original)
+
+
+def _pyc_null_swap(path: Path, text: str):
+    return _mut.null_edit(path.parent, {"file": path.name, "line": 1,
+                                        "new": text.rstrip("\n")})
+
+
+_PYC_GOT = {_o: _pyc_sequence(_mut.source_swapped, _o == "eager")
+            for _o in ("eager", "lazy")}
+_PYC_GOT["null"] = _pyc_sequence(_pyc_null_swap, False)
+# The drive is a closure inside main(), unreachable without a tree and a
+# driver, so its wiring is read from the source. It is the `drive` calling
+# run_script; the pin selftest's fake shares the name. Its mutant write is a
+# `source_swapped` context. Its one other write restores a hidden ledger row
+# (`p`), never a source. verify_eight.py's `worker` mutates early_cutoff.py in
+# reused worktrees that tests/features.py imports from, so it swaps through
+# the same context and writes nothing bare.
+def _pyc_wiring(_f: ast.AST) -> tuple[bool, list[str]]:
+    return (any(isinstance(_c, ast.Call) and "source_swapped" in (
+                    getattr(_c.func, "id", ""), getattr(_c.func, "attr", ""))
+                for _w in ast.walk(_f) if isinstance(_w, ast.With)
+                for _i in _w.items for _c in [_i.context_expr]),
+            sorted(ast.unparse(_c.func) for _c in ast.walk(_f)
+                   if isinstance(_c, ast.Call)
+                   and isinstance(_c.func, ast.Attribute)
+                   and _c.func.attr in ("write_text", "write_bytes")))
+
+
+def _pyc_fns(_src: Path, _name: str, _calls: str) -> list[ast.FunctionDef]:
+    return [_n for _n in ast.walk(ast.parse(_src.read_text()))
+            if isinstance(_n, ast.FunctionDef) and _n.name == _name
+            and any(_calls in (getattr(_c, "id", ""), getattr(_c, "attr", ""))
+                    for _c in ast.walk(_n))]
+
+
+_PYC_WIRING = [_pyc_wiring(_f) for _f in
+               _pyc_fns(Path(_mut.__file__), "drive", "run_script")]
+_PYC_SEAT = [_pyc_wiring(_f) for _f in _pyc_fns(
+    Path("tools/audit/seat/verify_eight.py"), "worker", "run")]
+_PYC_CONTROL = {_o: _pyc_sequence(_pyc_bare_swap, _o == "eager")
+                for _o in ("eager", "lazy")}
+R.check(
+    "a mutant swapped into a worker tree within one mtime second runs as the "
+    "mutant, and the baseline after its restore runs green, in both orders and "
+    "through null_edit, the drive and verify_eight.py's worker swapping "
+    "through it; a bare write of the same sequences reads the cached bytecode",
+    _PYC_GOT == {"eager": (0, 1, 0), "lazy": (1, 0), "null": (1, 0)}
+    and _PYC_CONTROL == {"eager": (0, 0, 0), "lazy": (1, 1)}
+    and _PYC_WIRING == [(True, ["p.write_text"])]
+    and _PYC_SEAT == [(True, [])],
+    f"swapped={_PYC_GOT} bare={_PYC_CONTROL} drive={_PYC_WIRING} "
+    f"seat={_PYC_SEAT}",
+)
 
 # The reach skip (#1930 fold (e)): a mutant x driver pair is not driven when
 # the driver's traced baseline never executed the mutated line. One wrong
@@ -37039,13 +38109,269 @@ R.check(
 )
 
 
+# The nightly change gate (owner order, tvofi 2026-12-05), through its own
+# decision function and the tree's measured lane closures (`all_paths`), never
+# a restated rule. Null controls: an unchanged night runs nothing and says so;
+# an HA-only bump runs the stable arm alone; a docs-only move runs no lane. A
+# move inside one closure runs that lane; the workflow itself reaches every
+# lane; no record, a last sha off main's ancestry, or a forced run (the gate
+# disabled) runs every lane. The reporter half: a lane the gate skipped is
+# satisfied only by the recorded run showing that job green at that sha.
+# The case table is INERT, so these rows read the tree's closures with an
+# empty one; `lane_paths`' own check below drives a case table.
+try:
+    _NG_PATHS = _ng.all_paths(cases={})
+    _NG_REC = {"sha": "a" * 40, "ha": "2026.12.0",
+               "lanes": {_l: {"sha": "a" * 40, "run": "7"} for _l in _ng.LANES}}
+
+    def _ng_runs(record, sha="b" * 40, ha="2026.12.0", changed=(), forced=False):
+        _d, _u = _ng.decide(record, sha, ha, lambda _b: None if changed is None else list(changed),
+                            _NG_PATHS, forced)
+        return sorted(_l for _l, (_go, _) in _d.items() if _go), _u
+    _NG_ALL = sorted(_ng.LANES)
+    _ng_same = _ng.decide(_NG_REC, "a" * 40, "2026.12.0", lambda _b: [], _NG_PATHS)
+    _ng_out = _ng.outputs(_ng_same[0], _NG_REC, _ng_same[1], "a" * 40, "2026.12.0")
+    _NG_GOT = [
+        _ng_runs(_NG_REC, sha="a" * 40) == ([], True)
+        and _ng_out["summary"] == f"NIGHTLY UNCHANGED sha={'a' * 40} ha=2026.12.0"
+        and _ng_out["ha_images"] == "[]" and json.loads(_ng_out["satisfied"])["slow"]["run"] == "7",
+        _ng_runs(_NG_REC, sha="a" * 40, ha="2027.1.0") == (["nightly-ha (stable)"], False),
+        _ng_runs(_NG_REC, changed=["docs/design/2026-09-05-away-plan-toggle/design.md",
+                                   "ROADMAP.md"]) == ([], False),
+        # Every tracked path slow or nightly-ha reads, a mutation driver reads
+        # too (measured), so the one-lane probes are files no recording has yet.
+        _ng_runs(_NG_REC, changed=["tests/replay/new_case.json"]) == (["slow"], False),
+        _ng_runs(_NG_REC, changed=[".github/actions/nightly-ha/new.sh"])
+        == (["nightly-ha (floor)", "nightly-ha (stable)"], False),
+        _ng_runs(_NG_REC, changed=["tests/mutation_table.py"]) == (["mutation-ledger", "mutation-nightly"], False),
+        _ng_runs(_NG_REC, changed=[".github/workflows/nightly.yml"]) == (_NG_ALL, False),
+        _ng_runs(None) == (_NG_ALL, False) and _ng_runs({"bad": 1}) == (_NG_ALL, False),
+        _ng_runs(_NG_REC, changed=None) == (_NG_ALL, False),
+        _ng_runs(_NG_REC, sha="a" * 40, forced=True) == (_NG_ALL, False),
+        _ng.new_record(_NG_REC, "b" * 40, "2026.12.0", "9", ["slow"])["lanes"]["slow"]
+        == {"sha": "b" * 40, "run": "9"}
+        and _ng.new_record(_NG_REC, "b" * 40, "2026.12.0", "9", ["slow"])["lanes"]["mutation-ledger"]
+        == {"sha": "a" * 40, "run": "7"},
+    ]
+    _ng_notice = {"slow": {"sha": "a" * 40, "run": "7", "job": "slow"}}
+    _ng_jobs = [*(_j for _j in _NS_LIVE if _j["name"] != "slow"), _ns_job("slow", "skipped")]
+    _ng_run7 = {"head_sha": "a" * 40}
+    _NG_REPORT = [
+        _nstatus.gate_satisfied(_ng_notice, {"7": (_ng_run7, [_ns_job("slow", "success")])}),
+        _nstatus.gate_satisfied(_ng_notice, {"7": (_ng_run7, [_ns_job("slow", "failure")])}),
+        _nstatus.gate_satisfied(_ng_notice, {"7": ({"head_sha": "c" * 40}, [_ns_job("slow", "success")])}),
+        _nstatus.gate_satisfied(_ng_notice, {}),
+        _nstatus.gate_notice([{"title": "NIGHTLY GATE", "message": json.dumps(_ng_notice)}]) == _ng_notice,
+        _nstatus.verdict(_NS_LAST_NIGHT, None, _ng_jobs, _NS_NOW, satisfied={"slow": "run 7"})[0],
+        _nstatus.verdict(_NS_LAST_NIGHT, None, _ng_jobs, _NS_NOW)[0],
+    ]
+except Exception as _ng_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_GOT = _NG_REPORT = [f"{type(_ng_exc).__name__}: {_ng_exc}"]
+R.check(
+    "the nightly gate runs a lane only when its inputs moved, and fails open to running",
+    _NG_GOT == [True] * 11,
+    "(unchanged, HA-only, docs-only, a replay case -> slow, the action -> HA arms, mutation_table -> "
+    "mutation lanes, workflow -> all, no record, off ancestry, forced, record carries "
+    f"skipped lanes) -> {_NG_GOT}",
+)
+# The gate's own inputs and outputs. The first is a lane's measured closure (a
+# script's recorded closure, its case closures' indexed files, `drivers_of`'s
+# scripts). The rest are git's answer in a scratch repository (an ancestor's
+# diff, and None off the ancestry), the step outputs, and the two subcommands
+# end to end.
+try:
+    _ng_decl = {"common": ["g"], "lanes": {"x": {"drivers_of": ["custom_components/*"],
+                                                 "scripts": ["tests/c.py"], "paths": ["h"]}}}
+    _ng_cl = {"closures": {"tests/a.py": ["custom_components/p.py", "q"], "tests/b.py": ["r"],
+                           "tests/c.py": ["s"]}}
+    _ng_cc = {"files": ["f0", "f1", "f2"],
+              "scripts": {"tests/a.py": {"header": [0], "spans": {"c": [2, 9, -1]}}}}
+    with _tempfile.TemporaryDirectory() as _ng_td:
+        _ng_env = throwaway_git_init(_ng_td, "-q")
+        _ng_g = lambda *a: subprocess.run(  # noqa: E731
+            ["git", *a], cwd=_ng_td, env=_ng_env, capture_output=True, text=True).stdout.strip()
+        Path(_ng_td, "a").write_text("1")
+        _ng_g("add", "a"), _ng_g("commit", "-qm", "a")
+        _ng_c1 = _ng_g("rev-parse", "HEAD")
+        Path(_ng_td, "b").write_text("2")
+        _ng_g("add", "b"), _ng_g("commit", "-qm", "b")
+        _ng_c2 = _ng_g("rev-parse", "HEAD")
+        _ng_git = [_ng.git_changed(_ng_c1, _ng_c2, Path(_ng_td)),
+                   _ng.git_changed(_ng_c2, _ng_c1, Path(_ng_td)),
+                   _ng.git_changed("f" * 40, _ng_c2, Path(_ng_td))]
+        Path(_ng_td, "l.json").write_text("[1]")
+        _ng_rec_out = Path(_ng_td, "o", "p", "r.json")
+        _ng_main_rc = _ng.main(["record", "--record", str(Path(_ng_td, "none")),
+                                "--out", str(_ng_rec_out), "--sha", "s", "--ha", "v",
+                                "--run", "5", "--ran", "slow", "nightly-ha (stable)"])
+        _ng_gho = Path(_ng_td, "gho")
+        # As the workflow runs it: a script, so its entry point is read too.
+        _ng_dec_rc = subprocess.run(
+            [sys.executable, "tools/ci/nightly_gate.py", "decide", "--record",
+             str(_ng_rec_out), "--sha", "s", "--ha", "v", "--forced",
+             "--github-output", str(_ng_gho)], capture_output=True).returncode
+        # ... and forced, it opens no lane table: the case table is INERT, and
+        # the child above reading it put all of tests/ in this script's reach.
+        _ng_ap, _ng.all_paths = _ng.all_paths, lambda *_a, **_k: 1 / 0
+        try:
+            _ng_forced_rc = _ng.main(["decide", "--record", str(_ng_rec_out),
+                                      "--sha", "s", "--forced"])
+        finally:
+            _ng.all_paths = _ng_ap
+        _ng_io = [_ng.read_json(Path(_ng_td, "l.json")), _ng.read_json(Path(_ng_td, "none")),
+                  (_ng_main_rc, _ng_dec_rc), _ng.read_json(_ng_rec_out),
+                  dict(_l.split("=", 1) for _l in _ng_gho.read_text().splitlines())]
+    _ng_half = {_l: (_l != "slow", "") for _l in _ng.LANES}
+    _NG_IO = [
+        _ng.lane_paths("x", _ng_cl, _ng_cc, _ng_decl)
+        == ({"tests/a.py", "custom_components/p.py", "q", "f0", "f2", "tests/c.py", "s"},
+            ["g", "h"]),
+        _ng_git == [["b"], None, None],
+        _ng_io[:3] == [None, None, (0, 0)],
+        _ng_io[3] == {"sha": "s", "ha": "v", "lanes": {"slow": {"sha": "s", "run": "5"},
+                                                         "nightly-ha (stable)": {"sha": "s", "run": "5"}}},
+        {_k: _v for _k, _v in _ng_io[4].items() if _k != "summary"}
+        == {"mutation_nightly": "true", "mutation_ledger": "true", "slow": "true", "ha": "true",
+            "ha_images": '["floor", "stable"]', "unchanged": "false", "satisfied": "{}"},
+        _ng.outputs(_ng_half, _NG_REC, False, "b", "v")
+        == {"mutation_nightly": "true", "mutation_ledger": "true", "slow": "false", "ha": "true",
+            "ha_images": '["floor", "stable"]', "unchanged": "false",
+            "summary": "NIGHTLY GATE mutation-nightly=run mutation-ledger=run slow=skip "
+                       "nightly-ha (stable)=run nightly-ha (floor)=run mutation-ledger-plan=run "
+                       "mutation-ledger-push=run",
+            "satisfied": json.dumps({"slow": {"job": "slow", "run": "7", "sha": "a" * 40}},
+                                    sort_keys=True)},
+        _ng.new_record(_NG_REC, "b", "2027.1.0", "9", [])["ha"] == ""
+        and _ng.new_record(_NG_REC, "b", "2026.12.0", "9", [])["ha"] == "2026.12.0",
+        _ng_forced_rc == 0,
+    ]
+except Exception as _ng_io_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_IO = [f"{type(_ng_io_exc).__name__}: {_ng_io_exc}"]
+R.check(
+    "the nightly gate's closures, git reads, outputs and subcommands",
+    _NG_IO == [True] * 8,
+    "(lane_paths, git_changed ancestor/reverse/unknown, read_json + record rc, record file, "
+    "forced decide outputs, a skip's outputs and notice, ha kept only when proven, "
+    f"forced decide reads no lane table) -> {_NG_IO}",
+)
+R.check(
+    "nightly-status reads a gate-skipped lane as satisfied only by its recorded green run",
+    _NG_REPORT == [{"slow": "run 7 at aaaaaaa"}, {}, {}, {}, True, "PASSED", "ABSENT"],
+    f"(green, red, other sha, unread, notice parsed, verdict satisfied, verdict bare) -> {_NG_REPORT}",
+)
+# Every input a lane's own jobs read reaches that lane (R11-CI-MUTATION-BUDGET
+# review, 2026-12-06: tools/replay/export.py, which tests/replay.py imports, ran
+# no lane). The enumeration is the gate's own (`job_reads`): the scripts each
+# lane's jobs run, named in nightly.yml and the composite actions those jobs use,
+# followed through their imports and path literals. Each path it returns, moved
+# alone, must run that lane. The review's seams are named, so a derivation that
+# loses them is red here too; a docs path is the control that runs nothing. The
+# exact-closure probe is a slow input no lane's glob matches, so `touches`
+# dropping its exact operand is red.
+try:
+    _ng_ix = _ng.TreeIndex(_ng.tracked_files())  # one scan of the tree for all five lanes
+    _NG_READS = {_l: _ng.job_reads(_l, _ng_ix) for _l in _ng.LANES}
+    _NG_UNREACHED = sorted(f"{_l}: {_p}" for _l, (_fs, _gs) in _NG_READS.items()
+                           for _p in sorted(_fs) if _l not in _ng_runs(_NG_REC, changed=[_p])[0])
+    _NG_SEAMS = ["tools/replay/export.py", "tools/replay/synthesize.py", "tools/replay/cut_day.py",
+                 "tests/nightly_ha.py", "tests/replay_cost_draws.tsv", ".github/workflows/tests.yml",
+                 "tests/rolling.py", "tests/replay.py",
+                 # a file added to a directory tests/replay.py reads whole: no declared glob names it
+                 "tools/replay/new_module.py"]
+    _NG_SEAM_MISS = [_p for _p in _NG_SEAMS if "slow" not in _ng_runs(_NG_REC, changed=[_p])[0]]
+    _NG_GLOBS = [_g for _l in _ng.LANES for _g in _NG_PATHS[_l][1]]
+    _NG_EXACT_ONLY = sorted(_p for _p in _NG_PATHS["slow"][0]
+                            if not any(_ng.fnmatch.fnmatch(_p, _g) for _g in _NG_GLOBS))
+    _NG_ENUM = [
+        _NG_UNREACHED,
+        _NG_SEAM_MISS,
+        bool(_NG_READS["slow"][0]) and bool(_NG_READS["nightly-ha (stable)"][0]),
+        bool(_NG_EXACT_ONLY) and "slow" in _ng_runs(_NG_REC, changed=_NG_EXACT_ONLY[:1])[0],
+        _ng_runs(_NG_REC, changed=["docs/README.md"]) == ([], False),
+    ]
+except Exception as _ng_enum_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_ENUM = [f"{type(_ng_enum_exc).__name__}: {_ng_enum_exc}"]
+R.check(
+    "every path a nightly lane's own jobs read runs that lane when it moves alone",
+    _NG_ENUM == [[], [], True, True, True],
+    "(paths the lanes' jobs read that run no such lane, the review's seams that skip slow, "
+    f"slow and HA reads derived, an exact-only slow input runs slow, docs run nothing) -> {_NG_ENUM}",
+)
+# Each derivation rule `job_reads` applies, on a tree built here. A rule the
+# repository's lanes do not need at this head is still exercised. The rules:
+# an inline `sys.path` insert plus import; a measured script's closure, not
+# scanned; `import a.b`, `from a import b` and `import_module("a.b")`; and
+# `from .. import c` resolved from the importer's own directory, where no
+# scanned module's directory holds `c`. Also `import pkg2`, a package whose
+# `__init__.py` is the only route to the module it imports (#4138's carried
+# survivor: `_resolve` without its `__init__.py` candidate). Then the literals: a `/` chain, a path
+# handed to `open`, the tail of a tracked path, a bare file name beside a
+# scanned module, and a directory of files, read as its glob and searched for
+# imports. A lane whose job the workflow lacks is refused. The tree index scans
+# each module once however many lanes ask; the gate job and this file both
+# derive all five.
+try:
+    with _tempfile.TemporaryDirectory() as _ngd_td:
+        _ngd_files = {
+            "run.py": 'from pathlib import Path\nROOT = Path(__file__).parent\n'
+                      'A = ROOT / "data" / "a.json"\nB = open("cfg/b.txt")\nC = ROOT / "cases"\n'
+                      'D = open("deep/conf.yaml")\nE = ROOT / "lib2"\nimport helper2\n'
+                      'from pkg.deep import x\nimport pkg2\n',
+            "pkg2/__init__.py": "import via_init\n", "via_init.py": "",
+            "pkg/deep/x.py": 'import other.mod_a\nfrom .. import up\nN = open("near.txt")\n'
+                             'import importlib\nD = importlib.import_module("dyn.mod")\n',
+            "other/mod_a.py": "", "dyn/mod.py": "", "pkg/up.py": "", "pkg/deep/near.txt": "", "lib2/helper2.py": "",
+            "etc/deep/conf.yaml": "",
+            "m.py": 'import never_followed\n', "m_dep.txt": "", "lib/helper.py": "",
+            "data/a.json": "", "cfg/b.txt": "", "cases/one.json": "", "unread.txt": "",
+        }
+        for _ngd_rel, _ngd_body in _ngd_files.items():
+            Path(_ngd_td, _ngd_rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(_ngd_td, _ngd_rel).write_text(_ngd_body)
+        _ngd_flow = ("jobs:\n  slow:\n    steps:\n      - run: python3 run.py && python3 m.py\n"
+                     "      - run: python3 -c \"import sys; sys.path.insert(0, 'lib'); import helper\"\n"
+                     "  other:\n    steps: []\n")
+        _ngd_ix = _ng.TreeIndex(set(_ngd_files), Path(_ngd_td))
+        _ngd_real_literals, _ngd_scans = _ng._literals, []
+        _ng._literals = lambda _t: (_ngd_scans.append(1), _ngd_real_literals(_t))[1]
+        try:
+            _ngd_got = [_ng.job_reads("slow", _ngd_ix, workflow=_ngd_flow,
+                                      measured={"m.py": ["m_dep.txt"]})
+                        for _ in range(2)]
+        finally:
+            _ng._literals = _ngd_real_literals
+        try:
+            _ngd_no_job = _ng.job_reads("mutation-nightly", _ngd_ix, workflow=_ngd_flow,
+                                        measured={})
+        except ValueError as _ngd_ve:
+            _ngd_no_job = f"ValueError: {_ngd_ve}"
+    _NG_DERIVE = [
+        _ngd_got[0] == ({"run.py", "m.py", "m_dep.txt", "lib/helper.py", "data/a.json", "cfg/b.txt",
+                         "etc/deep/conf.yaml", "lib2/helper2.py", "pkg/deep/x.py", "other/mod_a.py",
+                         "dyn/mod.py",
+                         "pkg/up.py", "pkg/deep/near.txt", "pkg2/__init__.py", "via_init.py"},
+                        ["cases/*", "lib2/*"]),
+        _ngd_got[1] == _ngd_got[0],
+        len(_ngd_scans),
+        str(_ngd_no_job).startswith("ValueError: ") and "mutation-nightly" in str(_ngd_no_job),
+        _ngd_got[0],
+    ]
+except Exception as _ngd_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_DERIVE = [f"{type(_ngd_exc).__name__}: {_ngd_exc}"]
+R.check(
+    "the gate's read derivation follows each rule it states, scanning each module once per tree",
+    _NG_DERIVE[:4] == [True, True, 9, True],
+    "(every rule's read derived; the same on a second lane; modules scanned for both; "
+    f"a lane with no job refused; the reads) -> {_NG_DERIVE}",
+)
+
 # The mutation budget's `reason` is a claim about the tree like any other, and
 # the one it carried was falsifiable: both caps were said to wait on a
 # full-package run that "cannot happen until `mutation-nightly` is on main",
 # while `.github/workflows/tests.yml` defines that job and `tests/nightly_status.py`
-# requires it (#1136). A reason must not DEFER on a lane's EXISTENCE, because
-# `REQUIRED_LANES` is exactly the set the workflow defines -- the check above
-# pins that equality -- so a reason waiting for one of them to arrive is false
+# requires it (#1136). A reason must not DEFER on a lane's EXISTENCE:
+# `REQUIRED_LANES` is exactly the set the workflow defines, and the check above
+# the change gate's pins that equality. So a reason waiting for one of them to arrive is false
 # however it is worded, and `last_measured` is the record that is owed instead.
 #
 # Key: (a lane in `REQUIRED_LANES` named in a deferral clause -- "until
@@ -38364,6 +39690,30 @@ R.check(
     f"kill alone: pinned, rc; kill with no run: pinned, rc; driver) -> {_PR_GOT}",
 )
 
+_HM_HEAD = _mut._rev(_mut.ROOT, "HEAD")
+_HM_GOT = (_mut.head_moved(_HM_HEAD), _mut.head_moved("0" * 40))
+_HM_PIN = _MUT_BODY.split("    if args.pin_killed:\n        entries, report, pin_rc", 1)[-1]
+R.check(
+    "--pin-killed refuses to write pins when HEAD moved under the run",
+    _HM_GOT == (None, _HM_HEAD) and "pin_head = _rev(ROOT" in _MUT_BODY
+    and 0 <= _HM_PIN.find("head_moved(pin_head)") < _HM_PIN.find("write_budgets(fixed)"),
+    f"head_moved(current, other) -> {_HM_GOT}; main must call head_moved(pin_head) "
+    "before write_budgets in the pin branch",
+)
+
+_SC_PIN = _MUT_BODY.split("    if args.pin_killed:\n        pin_head", 1)[-1]
+_SC_CUT = _SC_PIN.find("drivers_for(site[")
+_SC_SEL = _SC_PIN.find("closure.select(closure.changed_files(args.base)")
+_SC_GOT = _mut.drivers_for("x.py", {"a": ["x.py"], "b": ["x.py"]}, ["a"])
+R.check(
+    "--pin-killed is scoped by default: under --scope changed its drivers are the scoped gate's selection",
+    'if args.scope == "changed":' in _SC_PIN and 0 <= _SC_SEL < _SC_CUT
+    and "allow = [s for s in allow if s in gate]" in _SC_PIN
+    and _SC_GOT == ["a"],
+    "pin branch must intersect allow with closure.select(...)['run'] before "
+    f"drivers_for; select@{_SC_SEL} drivers_for@{_SC_CUT}; drivers_for(allow) -> {_SC_GOT}",
+)
+
 # `mutation-autofix` applies what `mutation` measured on the MERGE ref, so an
 # entry lands only where THIS tree has the same anchor and `old` text and no
 # disposition yet; a second apply of the same pins changes nothing, and a
@@ -38622,8 +39972,8 @@ _ma_fix = _workflow_job(_TESTS_YML, _MA)
 _ma_meas = [s for s in _ma_pins.split("\n      - ") if "mutation-pins" in s
             and "measurement(" in s]
 _MA_WIRING = [w for w in (
-    'git show "$PR_BASE":tests/mutation_table.py > tests/_mutation_table_base.py',
-    "PR_BASE: ${{ github.event.pull_request.base.sha }}",
+    'git show "$PINNED":tests/mutation_table.py > tests/_mutation_table_base.py',
+    "PINNED: ${{ github.event.pull_request.base.sha }}",
     '|| echo "pin run exited non-zero; measurement() grades it"',
     "tests/_mutation_table_base.py --pin-killed",
     "_mutation_table_base.py >> .git/info/exclude",
@@ -38747,6 +40097,93 @@ R.check(
     _SH_GOT[:3] == [True, True, True] and _SH_GOT[3:] == [["a:1", "b:2", "c:3", "d:4"], False],
     f"(union == unsharded, anchors disjoint, seed moves the slice, merged survivors, "
     f"pin-merge writes none) -> {_SH_GOT}",
+)
+
+# The one-way total (carry of 2026-12-05): the committed max_unpinned_sites
+# holds at this head and refuses one unpinned site past it, a cap raised
+# above the base's, and a removed cap. Main's pins lower the count below the
+# cap between records, so growth is measured from the cap, never from the
+# count, which equals the cap only at the head that recorded it.
+try:
+    _TC_B = _mut.load_budgets()
+    _TC_UN = _mut.unpinned_sites(_TC_B, _mut.inventory())
+    _TC_CAP = _TC_B[_mut.TOTAL_CAP]
+    _TC_PAST = [_dp_site(f"p.py:g CLAMP_DROP t{i}", "p.py", 1 + i)
+                for i in range(_TC_CAP - len(_TC_UN) + 1)]
+    _TC_GOT = [
+        _mut.total_cap_refusal(_TC_B, _TC_UN, _TC_CAP),
+        bool(_mut.total_cap_refusal(_TC_B, [*_TC_UN, *_TC_PAST])),
+        bool(_mut.total_cap_refusal({**_TC_B, _mut.TOTAL_CAP: _TC_CAP + 1}, _TC_UN, _TC_CAP)),
+        bool(_mut.total_cap_refusal({k: v for k, v in _TC_B.items() if k != _mut.TOTAL_CAP}, _TC_UN)),
+    ]
+except Exception as _tc_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _TC_GOT = [f"{type(_tc_exc).__name__}: {_tc_exc}"]
+R.check(
+    "the unpinned total may only fall: the recorded cap holds at this head and refuses growth",
+    _TC_GOT == [None, True, True, True],
+    f"(head passes, one more site, cap raised, cap removed) -> {_TC_GOT}",
+)
+
+# The drain plan (R11-CI-MUTATION-BUDGET): one runner pays the baselines and
+# deals the night's whole anchors to the shards by the sweep `drive_pool`
+# charges at admission, so a shard draws what its budget can drive. Six
+# one-site anchors of 4 s each (two drivers, 2 s a run) over two shards of
+# 10 s: each shard takes two (8 s), the fifth and sixth fit neither, and the
+# deal alternates. A traced reach that never ran one site's line takes that
+# driver's run off the charge (`reach_skip`, drive_pool's `free`), so a third
+# anchor fits; a run longer than the budget fits no shard however empty. A
+# plan of another head or shard count is refused, so the shard falls back to
+# `drain_pool` -- the null control: no plan, main's draw.
+_PL_CL = {"tests/x.py": ["p.py"], "tests/y.py": ["p.py"]}
+_PL_UN = [_dp_site(f"p.py:g CLAMP_DROP c{i}", "p.py", 60 + i) for i in range(6)]
+try:
+    _PL_GROUPS = _mut.drain_order(_PL_UN, _PL_CL, ["tests/x.py", "tests/y.py"], 3)
+    _PL_SEC = {"tests/x.py": 2.0, "tests/y.py": 2.0}
+    _pl_sl, _pl_ld = _mut.plan_slices(_PL_GROUPS, 2, 10.0, 5.0, _PL_SEC, {})
+    _PL_ORDER = [g[0]["anchor"] for g in _PL_GROUPS]
+    _PL_SAVED_EX = dict(_mut._EXECUTABLE)
+    _mut._EXECUTABLE["p.py"] = set(range(60, 66))
+    _PL_REACH = {"rc": 0, "foreign": [], "untraced": [], "reads": [],
+                 "processes": {"started": 1, "recorded": 1},
+                 "hits": {"p.py": [60 + i for i in range(6)
+                                   if f"c{i}" != _PL_ORDER[0].split()[-1]]}}
+    _pl_rsl, _pl_rld = _mut.plan_slices(_PL_GROUPS, 2, 10.0, 5.0, _PL_SEC,
+                                        {"tests/y.py": _PL_REACH})
+    _mut._EXECUTABLE.clear()
+    _mut._EXECUTABLE.update(_PL_SAVED_EX)
+    _pl_long = _mut.plan_slices(_PL_GROUPS, 2, 100.0, 1.5, _PL_SEC, {})
+    with _tempfile.TemporaryDirectory() as _pl_td:
+        _mut.write_plan(Path(_pl_td), "h" * 40, _pl_sl, _pl_ld,
+                        {"tests/x.py": _mut.ScriptRun(0, 0, 2.04)}, {"tests/x.py": None})
+        _pl_path = str(Path(_pl_td) / _mut.PLAN_NAME)
+        _pl_ok, _ = _mut.load_plan(_pl_path, "h" * 40, (2, 2))
+        _PL_REFUSED = [_mut.load_plan(_pl_path, "g" * 40, (2, 2))[0],
+                       _mut.load_plan(_pl_path, "h" * 40, (1, 3))[0],
+                       _mut.load_plan(str(Path(_pl_td) / "none"), "h" * 40, (1, 2))[0],
+                       _mut.load_plan(None, "h" * 40, (1, 2))[0]]
+    _PL_GOT = [
+        _pl_sl == [_PL_ORDER[0:4:2], _PL_ORDER[1:4:2]] and _pl_ld == [8.0, 8.0],
+        sum(map(len, _pl_rsl)) == 5 and _pl_rld == [10.0, 8.0],
+        _pl_long[0] == [[], []],
+        [m["anchor"] for m in _mut.plan_pool(_pl_ok, 2, _PL_GROUPS[1:])] == _PL_ORDER[1:4:2],
+        _pl_ok["baselines"] == {"tests/x.py": [0, 0, 2.0]}
+        and _mut.ScriptRun(*_pl_ok["baselines"]["tests/x.py"]).seconds == 2.0,
+        _PL_REFUSED == [None, None, None, None],
+        _mut.anchor_cost([dict(_PL_UN[0], drivers=["tests/stress.py", "tests/x.py"])],
+                         {"tests/stress.py": 100.0, "tests/x.py": 2.0}, {}) == 2.0,
+        [m["anchor"] for g in _mut.drain_order(_PL_UN, _PL_CL, ["tests/x.py"], 3) for m in g]
+        == [m["anchor"] for m in _mut.drain_pool(_PL_UN, _PL_CL, ["tests/x.py"], 3, 99)],
+    ]
+except Exception as _pl_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _PL_GOT = [f"{type(_pl_exc).__name__}: {_pl_exc}"]
+R.check(
+    "the drain plan deals whole anchors by their charged sweep under each shard's budget; "
+    "a plan of another head or shard count is refused (the draw falls back to drain_pool)",
+    _PL_GOT == [True] * 8,
+    "(balanced deal at 8 s of 10, reach-skipped run frees a third anchor, a run over "
+    "the budget fits nowhere, shard 2's sites in order, baselines round-trip, "
+    f"stale/absent plans refused, an EXCLUSIVE driver uncharged, drain_order is drain_pool's "
+    f"walk) -> {_PL_GOT}",
 )
 
 # The push half. On the measured head every pin applies once and a second
@@ -38884,9 +40321,10 @@ R.check(
     f"the other 39 land) -> {[(g[0], len(g[1])) if isinstance(g, tuple) else g for g in _HM_GOT]}",
 )
 
-# The writer's grant (decision 0011's amendment) is new killed_by rows and
-# nothing else, checked on the tree before the commit; and the job's verdict
-# reddens every status that means a measured slice did not reach main.
+# The writer's grant (decision 0011's amendment) is new killed_by rows and,
+# below, the survivor record modified in place. Both are checked on the tree
+# before the commit. The job's verdict reddens every status that means a
+# measured slice did not reach main.
 _KB_ROW = "tests/mutation_ledger/killed_by/a.py/g.GUARD_OFF.cccc.json"
 _WS_GOT = [_mut.drain_write_set_problems(f"?? {_KB_ROW}\n"),
            _mut.drain_write_set_problems(f" M {_KB_ROW}\n D {_KB_ROW}\n"),
@@ -38916,11 +40354,12 @@ R.check(
 _dr_at = _MUT_BODY.find("    if args.drain:\n        head = ")
 R.check(
     "--drain is wired: its slice from drain_pool, its pins written out, the ledger here untouched",
-    "pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard)" in _MUT_BODY
-    and "status = write_drain(Path(args.drain), entries, head, survivors)" in _MUT_BODY
+    "pool = drain_pool(unpinned, closures, allow, args.seed, args.max,\n" in _MUT_BODY
+    and "plan, why = load_plan(args.plan, _rev(ROOT, \"HEAD\") or \"\", shard)" in _MUT_BODY
+    and "status = write_drain(Path(args.drain), entries, head, survivors,\n" in _MUT_BODY
     and 'how="--drain"' in _MUT_BODY
     and 0 < _dr_at < _MUT_BODY.find("        budgets.setdefault(\"killed_by\", {}).update(entries)")
-    and "and not (args.pin_killed or args.drain or args.anchor)):" in _MUT_BODY,
+    and "and not (args.pin_killed or args.drain or args.anchor\n" in _MUT_BODY,
     f"drain branch at {_dr_at}",
 )
 
@@ -38933,7 +40372,8 @@ _ml_push = _workflow_job(_NIGHTLY_YML, "mutation-ledger-push")
 _ML_MISSING = [w for w, job in (
     ('--scope full --drain "$out" --shard ${{ matrix.shard }}/4', _ml_meas),
     ("--max 80 --jobs 4", _ml_meas),
-    ("--budget-minutes 270", _ml_meas),
+    ("--budget-minutes 200", _ml_meas),
+    ('--plan "$RUNNER_TEMP/drain-plan/plan.json"', _ml_meas),
     ("shard: [1, 2, 3, 4]", _ml_meas),
     ("pattern: mutation-ledger-*", _ml_push),
     ("m.merge_pin_shards(sys.argv[1], sys.argv[2])", _ml_push),
@@ -38974,7 +40414,8 @@ _REACH: list = []
 try:
     for _rv in _NIGHTLY_EVENTS:
         for _rr in ("refs/heads/main", "refs/heads/fix/x"):
-            _rx = {"github.event_name": _rv, "github.ref": _rr, "inputs.lanes": "all"}
+            _rx = {"github.event_name": _rv, "github.ref": _rr, "inputs.lanes": "all",
+                   **_ns_gate_open(_NIGHTLY_YML)}
             _r_meas = _gh_eval(_gh_if(_ml_meas), _rx)
             _r_push = _gh_eval(_gh_if(_ml_push), {
                 **_rx, "needs.mutation-ledger.result": "success" if _r_meas else "skipped"})
@@ -39024,7 +40465,8 @@ try:
                                        "needs.closure-scope.outputs.nightly_ha": _nf})
             # nightly.yml lists push, schedule and dispatch alone.
             _ngot_n = _nv in _NIGHTLY_EVENTS and _gh_eval(
-                _NHA_NIGHT_IF, {"github.event_name": _nv, "inputs.lanes": "all"})
+                _NHA_NIGHT_IF, {"github.event_name": _nv, "inputs.lanes": "all",
+                                **_ns_gate_open(_NIGHTLY_YML)})
             _nwant = _nv == "pull_request" and _nf == "true"
             _nwant_n = _nv in ("schedule", "workflow_dispatch")
             if (_ngot, _ngot_n) != (_nwant, _nwant_n):
@@ -39179,6 +40621,367 @@ R.check(
     f"(clean, diff, unreadable diff, no head, branch under it, subject, rewrite, "
     f"row-only merge) -> {_PP_GOT}; "
     f"push at {_pp_push}",
+)
+
+# The survivor record (owner order 2026-12-02): a night's survivors are kept in
+# `tests/mutation_survivors.json`, so `drain_pool` draws every unmeasured anchor
+# before an anchor that already survived on the same line text. Null control: an
+# empty or absent record, or one whose anchors carry other line text, draws
+# exactly the slice it draws with no record, seed for seed. A recorded anchor is
+# still drawn once no unmeasured anchor fits, so a record defers and never drops.
+# The record is no disposition: `record_survivors` keeps only rows whose anchor
+# and `old` text are still unpinned, so a later kill or triage retires the row.
+_SV_ARGS = (_SH_UN, _DP_CL, ["tests/x.py"])
+try:
+    _sv_key = lambda p: [(s["anchor"], s["line"]) for s in p]  # noqa: E731
+    # The changed-text record names exactly the seed's own slice, so a record
+    # read without its text would defer that slice and move it.
+    _sv_null = all(
+        _sv_key(_mut.drain_pool(*_SV_ARGS, seed, 2)) == _sv_key(_mut.drain_pool(*_SV_ARGS, seed, 2, survived=rec))
+        for seed in range(8)
+        for rec in ({}, {"p.py:g CLAMP_DROP nowhere": {"old": "x"}},
+                    {s["anchor"]: {"old": "changed"} for s in _mut.drain_pool(*_SV_ARGS, seed, 2)}))
+    _sv_main = _mut.drain_pool(*_SV_ARGS, 7, 2)
+    _sv_rec = {s["anchor"]: {"old": s["old"], "run": "1", "head": "h"} for s in _sv_main}
+    _sv_after = _mut.drain_pool(*_SV_ARGS, 7, 2, survived=_sv_rec)
+    _sv_all = _mut.drain_pool(*_SV_ARGS, 7, 40, survived=_sv_rec)
+    _sv_tail = [s["anchor"] in _sv_rec for s in _sv_all]
+    _sv_parts = [_mut.drain_pool(*_SV_ARGS, 7, 2, (k, 3), survived=_sv_rec) for k in range(1, 4)]
+    _sv_whole = _mut.drain_pool(*_SV_ARGS, 7, 6, survived=_sv_rec)
+    _SV_GOT = [
+        _sv_null,
+        len(_sv_after) == len(_sv_main) > 0
+        and not ({s["anchor"] for s in _sv_after} & set(_sv_rec)),
+        sorted({s["anchor"] for s in _sv_all}) == sorted({s["anchor"] for s in _SH_UN}),
+        _sv_tail == sorted(_sv_tail),
+        sorted(x for p in _sv_parts for x in _sv_key(p)) == sorted(_sv_key(_sv_whole)),
+    ]
+except Exception as _sv_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _SV_GOT = [f"{type(_sv_exc).__name__}: {_sv_exc}"]
+R.check(
+    "--drain draws every unmeasured anchor before a recorded survivor on unchanged line text",
+    _SV_GOT == [True, True, True, True, True],
+    "(no/other/changed-text record draws main's slice, recorded slice deferred, "
+    f"deferred not dropped, survivors last, shards still union) -> {_SV_GOT}",
+)
+
+# The measuring half writes `survived.json` (anchor -> `old`) beside
+# `survivors.txt`: anchors with a site that LIVES, never one the night pinned,
+# one the budget cut, nor one whose only miss was a timeout; the shard merge
+# unions it. The push half then rewrites the record against the inventory it
+# pushes on: a row whose site was pinned, or whose line text changed, leaves.
+# A measured survivor whose line moved under the push is not written. A second
+# apply of the same measurement changes nothing.
+_sv_m = lambda a, v: ({"anchor": a, "file": "p.py", "line": 1, "kind": "CMP_BOUND",  # noqa: E731
+                       "old": f"o-{a}", "new": "n"}, v)
+try:
+    _SVR = [_sv_m("live", "LIVES"), _sv_m("live", "killed by tests/x.py"),
+            _sv_m("pinned", "LIVES"), _sv_m("cut", "LIVES"), _sv_m("cut", "SKIP-BUDGET"),
+            _sv_m("slow", "SKIP-TIMED-OUT in tests/x.py"), _sv_m("dead", "killed by tests/x.py")]
+    _sv_drained = _mut.drain_survived(_SVR, {"pinned": {}})
+    with tempfile.TemporaryDirectory() as _sv_td:
+        _sv_td = Path(_sv_td)
+        for _k, _sv in ((1, {"a": "o-a"}), (2, {"b": "o-b"})):
+            _mut.write_drain(_sv_td / "shards" / f"mutation-ledger-{_k}", {}, "h1", [], _sv)
+        _mut.merge_pin_shards(str(_sv_td / "shards"), str(_sv_td / "m"))
+        _sv_merged = json.loads((_sv_td / "m" / "survived.json").read_text())
+        _sv_file = _sv_td / "mutation_survivors.json"
+        _sv_file.write_text(json.dumps({"gone": {"old": "o-gone", "run": "0", "head": "h0"},
+                                        "kept": {"old": "o-kept", "run": "0", "head": "h0"},
+                                        "edited": {"old": "o-was", "run": "0", "head": "h0"}}))
+        (_sv_td / "m" / "survived.json").write_text(json.dumps({"a": "o-a", "b": "o-b-was"}))
+        _sv_unp = [{"anchor": a, "old": f"o-{a}"} for a in ("a", "b", "kept", "edited")]
+        _sv_first = _mut.record_survivors(str(_sv_td / "m"), "77", "2026-12-01", _sv_unp, _sv_file)
+        _sv_text = _sv_file.read_text()
+        _sv_second = _mut.record_survivors(str(_sv_td / "m"), "78", "2026-12-02", _sv_unp, _sv_file)
+        _sv_none = _mut.record_survivors(str(_sv_td / "nothing"), "79", "2026-12-03", _sv_unp,
+                                         _sv_td / "absent.json")
+    _SVW_GOT = [_sv_drained, _sv_merged, _sv_first, json.loads(_sv_text),
+                _sv_text == _mut.survivors_text(json.loads(_sv_text)), _sv_second, _sv_none,
+                _mut.load_survivors(_sv_td / "absent.json")]
+except Exception as _svw_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _SVW_GOT = [f"{type(_svw_exc).__name__}: {_svw_exc}"]
+R.check(
+    "a night's survivors are recorded by anchor and line text, and leave once pinned or edited",
+    _SVW_GOT == [{"live": "o-live"}, {"a": "o-a", "b": "o-b"}, True,
+                 {"a": {"head": "h1", "old": "o-a", "run": "77", "since": "2026-12-01"},
+                  "kept": {"head": "h0", "old": "o-kept", "run": "0"}},
+                 True, False, False, {}],
+    "(drained, shard union, changed, record, canonical, re-apply, no measurement, "
+    f"absent file) -> {_SVW_GOT}",
+)
+
+# The writer's grant grows by exactly that one file, modified in place: the
+# record ships in the tree, so a writer that ADDS it, or touches any sibling
+# name, is refused on the working tree and on the commit sent.
+_SV_REL = "tests/mutation_survivors.json"
+_SVG_GOT = [_mut.drain_write_set_problems(f" M {_SV_REL}\n?? {_KB_ROW}\n"),
+            _mut.drain_write_set_problems(f"?? {_SV_REL}\n D {_SV_REL}\n M {_SV_REL}x\n")]
+_PP_DIR = Path(tempfile.mkdtemp(prefix="hpo-drain-survivors-"))
+try:
+    throwaway_git_init(_PP_DIR, "-q", "-b", "main")
+    (_PP_DIR / _SV_REL).parent.mkdir(parents=True, exist_ok=True)
+    (_PP_DIR / _SV_REL).write_text("{}\n")
+    _pp_row("old.json", "{}\n", "base")
+    _sv_base = _pp_git("rev-parse", "HEAD")
+    _pp_git("update-ref", "refs/remotes/origin/main", _sv_base)
+    (_PP_DIR / _SV_REL).write_text("{\"a\": {}}\n")
+    _pp_row("new.json", "{}\n", _mut.DRAIN_SUBJECT)
+    _SVG_GOT.append(_mut.drain_push_problems(str(_PP_DIR)))
+    _pp_git("reset", "-q", "--hard", _sv_base)
+    (_PP_DIR / _SV_REL).unlink()
+    _pp_git("commit", "-q", "-am", _mut.DRAIN_SUBJECT)
+    _SVG_GOT.append(_mut.drain_push_problems(str(_PP_DIR)))
+except Exception as _svg_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _SVG_GOT.append(f"{type(_svg_exc).__name__}: {_svg_exc}")
+finally:
+    _mut_shutil.rmtree(_PP_DIR, ignore_errors=True)
+R.check(
+    "the ledger writer may also rewrite the survivor record in place, and nothing beside it",
+    _SVG_GOT == [[], [f"?? {_SV_REL}", f" D {_SV_REL}", f" M {_SV_REL}x"], [], [f"D {_SV_REL}"]]
+    and _mut.SURVIVORS == Path(_mut.ROOT) / _SV_REL
+    and (_mut.ROOT / _SV_REL).is_file(),
+    f"(row + record, add/delete/sibling, commit, commit deleting it) -> {_SVG_GOT}",
+)
+
+# Wired: the drain reads the tracked record and hands it to both `drain_pool`
+# calls (the shard's slice and the whole night's, whose null control it is). The
+# push job rewrites it from the merged `survived.json` against the inventory
+# it pushes on, with its run id, and stages it beside the rows.
+_sv_main_src = _inspect.getsource(_mut.main)
+R.check(
+    "the nightly drain reads the survivor record and the ledger push writes it",
+    _sv_main_src.count("survived=survived") == 2 and "load_survivors()" in _sv_main_src
+    and "m.record_survivors(pins, os.environ[\"GITHUB_RUN_ID\"], os.environ[\"RUN_DAY\"]," in _ml_push
+    and 'export RUN_DAY="$(date -u +%F)"' in _ml_push
+    and "git add tests/mutation_ledger/killed_by/ tests/mutation_survivors.json" in _ml_push
+    and _ml_push.find("m.record_survivors(") < _ml_push.find("m.drain_write_set_problems(st)"),
+    "main passes the record; the push step records with its run id before the write-set check",
+)
+
+# Survivor routing (R11-MUTATION-SURVIVOR-ROUTING; owner ruling 2026-12-05: the
+# target is every site classified, an accepted gap carrying an owner and a
+# date). A register row and a gap row are owned -- a roster group's bare ID,
+# issue:<N> or debt:D3-s<k> for the D3 seat covering the module -- a gap row
+# is dated by `due`, and a register row by `since`. Offline (every lane): an
+# unowned or undated gap, a malformed owner or date, a routing key on an
+# equivalent row. On a date (Nightly, --routing): a register row unowned past
+# ROUTING_AGE_DAYS, a gap past due. Against the live roster: a group owner no
+# live group holds, and an empty live list. Null control: the routed tree's
+# own ledger and record pass offline, and `main()` refuses with them.
+_RT_CLIMATE = "custom_components/heatpump_optimizer/climate.py:C.f CMP_BOUND 0123abcd"
+_RT_ARB = "custom_components/heatpump_optimizer/pump_arbiter.py:hold CMP_BOUND 7549b59b"
+_rt_gap = lambda **kw: {"verdict": "gap", "old": "x", "reason": "r", **kw}  # noqa: E731
+_rt_day = lambda s: datetime.strptime(s, "%Y-%m-%d").date()  # noqa: E731
+_RT_T = _rt_day("2026-12-10")
+_rt_named = lambda probs, key: any(p.startswith(key + ":") for p in probs)  # noqa: E731
+try:
+    _rt_ok = {_RT_CLIMATE: _rt_gap(owner="debt:D3-s2", due="2026-12-10")}
+    _RT_GOT = [
+        # (i) a gap row with no owner is refused by its anchor, on the PR lane too
+        _mut.routing_problems({_RT_CLIMATE: _rt_gap(due="2026-12-11")}, {}),
+        _mut.routing_problems(_rt_ok, {}),
+        # (ii) an unowned register row: 4 days old refused, 0 and 3 not, none offline
+        [len(_mut.routing_problems({}, {_RT_ARB: {"old": "x", "since": d}}, _RT_T))
+         for d in ("2026-12-06", "2026-12-07", "2026-12-10")],
+        _mut.routing_problems({}, {_RT_ARB: {"old": "x", "since": "2026-11-01"}}),
+        _rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x"}}, _RT_T), _RT_ARB),
+        _rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x", "since": "2026-12-11"}}, _RT_T),
+                  _RT_ARB),
+        # (iii) a debt seat must cover the module: climate.py is s2's, not s1's
+        _rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="debt:D3-s1", due="2026-12-11")}, {}),
+                  _RT_CLIMATE),
+        [_mut.debt_seat_covers(k, "custom_components/heatpump_optimizer/climate.py") for k in ("s1", "s2", "s3")],
+        [_mut.debt_seat_covers(k, "custom_components/heatpump_optimizer/pump_arbiter.py") for k in ("s1", "s2", "s3")],
+        # (v) the offline grammar takes a lower-case group ID; liveness refuses an absent one
+        [_mut.owner_problem(o, "custom_components/heatpump_optimizer/climate.py") is None
+         for o in ("R11-MUTPIN-binary-sensor", "issue:42", "issue:0", "group:R11-X", "debt:D3-s9", "r11-x")],
+        # a valid prefix with trailing text is refused for each form: all three are anchored
+        [_mut.owner_problem(o, "custom_components/heatpump_optimizer/climate.py") is None
+         for o in ("R11-X junk", "issue:42abc", "debt:D3-s2x")],
+        # a non-string owner is named as one, never a TypeError from the grammar
+        _mut.owner_problem(5, "custom_components/heatpump_optimizer/climate.py"),
+        _rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x", "owner": "R11-MUTPIN-pump-arbiter"}},
+                                        _RT_T, {"R11-OTHER": []}), _RT_ARB),
+        _mut.routing_problems({}, {_RT_ARB: {"old": "x", "owner": "R11-MUTPIN-pump-arbiter"}},
+                              _RT_T, {"R11-MUTPIN-pump-arbiter": []}),
+        len(_mut.routing_problems({}, {}, _RT_T, {})),
+        [_rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="R11-MUTPIN-climate", due="2026-12-11")},
+                                         {}, _RT_T, live), _RT_CLIMATE)
+         for live in ({"R11-OTHER": []}, {"R11-MUTPIN-climate": []})],
+        # (vi) due: missing and malformed refused offline; one day past refused on a date only
+        [_rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="debt:D3-s2", **kw)}, {}), _RT_CLIMATE)
+         for kw in ({}, {"due": "2026-13-01"}, {"due": "2026-12-9"}, {"due": "20261209"}, {"due": "2026-W50-1"}, {"due": "2026"})],
+        [_rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="debt:D3-s2", due=d)}, {}, _RT_T),
+                   _RT_CLIMATE) for d in ("2026-12-09", "2026-12-10")],
+        # item 2: no routing key on an equivalent row; a register owner or since must parse
+        _rt_named(_mut.routing_problems({_RT_CLIMATE: {"verdict": "equivalent", "old": "x", "reason": "r",
+                                                       "owner": "debt:D3-s2"}}, {}), _RT_CLIMATE),
+        [_rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x", **kw}}), _RT_ARB)
+         for kw in ({"owner": "nobody"}, {"owner": "debt:D3-s3", "since": "yesterday"})],
+    ]
+    # The routed tree itself passes the offline half, and main() runs exactly it.
+    # A non-dict triage row is triage_problems' refusal; routing skips it, never raises.
+    _RT_GOT.append(_mut.routing_problems({_RT_CLIMATE: "junk"}, {}))
+    _RT_GOT.append(_mut.routing_problems(_mut.load_budgets().get("survivor_triage", {}), _mut.load_survivors()))
+    _RT_GOT.append("+ routing_problems(triage,\n" in _inspect.getsource(_mut.main)
+                   and "load_survivors())\n    if problems:" in _inspect.getsource(_mut.main))
+except Exception as _rt_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _RT_GOT = [f"{type(_rt_exc).__name__}: {_rt_exc}"]
+R.check(
+    "every accepted gap and survivor row is owned and dated, graded offline on every lane and by date nightly",
+    _RT_GOT == [[f"{_RT_CLIMATE}: gap verdict: no owner -- an accepted gap names who owes its killing check"],
+                [], [1, 0, 0], [], True, True, True, [False, True, False], [False, False, True],
+                [True, True, False, False, False, False], [False, False, False], "owner 5 is not a string",
+                True, [], 1, [True, False],
+                [True, True, True, True, True, True], [True, False],
+                True, [True, True], [], [], True],
+    "(gap unowned, routed gap, age 4/3/0, offline age, no since, future since, wrong seat, climate "
+    "seats, arbiter seats, grammar, trailing text, non-string owner, not live, live, empty live, "
+    "gap owner not live/live, due missing/bad/short/basic/week/stub, due past/today, "
+    f"equivalent owned, bad owner/since, non-dict triage row, routed tree, main wired) -> {_RT_GOT}",
+)
+
+# (iv) The writer keeps a re-recorded row whole -- its owner and since -- and
+# stamps `since` on a new row only, with no owner; a pinned row leaves with its owner.
+try:
+    with tempfile.TemporaryDirectory() as _rw_td:
+        _rw_td = Path(_rw_td)
+        (_rw_td / "m").mkdir()
+        (_rw_td / "m" / "head").write_text("h2\n")
+        (_rw_td / "m" / "survived.json").write_text(json.dumps({"kept": "o-kept", "new": "o-new"}))
+        _rw_file = _rw_td / "rec.json"
+        _rw_file.write_text(json.dumps({
+            "kept": {"old": "o-kept", "run": "1", "head": "h1", "since": "2026-11-01", "owner": "issue:7"},
+            "gone": {"old": "o-gone", "run": "1", "head": "h1", "since": "2026-11-01", "owner": "issue:8"}}))
+        _rw_changed = _mut.record_survivors(str(_rw_td / "m"), "9", "2026-12-05",
+                                            [{"anchor": a, "old": f"o-{a}"} for a in ("kept", "new")], _rw_file)
+        _RW_GOT = [_rw_changed, json.loads(_rw_file.read_text())]
+except Exception as _rw_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _RW_GOT = [f"{type(_rw_exc).__name__}: {_rw_exc}"]
+R.check(
+    "the nightly writer keeps a routed row's owner and since, and dates a new row unowned",
+    _RW_GOT == [True, {"kept": {"old": "o-kept", "run": "1", "head": "h1", "since": "2026-11-01", "owner": "issue:7"},
+                       "new": {"old": "o-new", "run": "9", "head": "h2", "since": "2026-12-05"}}],
+    f"(changed, record) -> {_RW_GOT}",
+)
+
+# (vii) The Nightly's live list: the highest handoff/audit-r<N>-roster on the
+# remote, its newest roster's carry_receivable groups. No such ref, and a
+# roster with no live group, each exit red with the cause; never a pass.
+_LG_DIR = Path(tempfile.mkdtemp(prefix="hpo-live-groups-"))
+try:
+    _lg_env = throwaway_git_init(_LG_DIR / "origin", "-q", "-b", "main")
+    _lg_git = lambda *a, cwd=_LG_DIR / "origin": subprocess.run(  # noqa: E731
+        ["git", *a], cwd=cwd, env=_lg_env, check=True, capture_output=True, text=True).stdout
+    (_LG_DIR / "origin" / "f").write_text("x\n")
+    _lg_git("add", "f")
+    _lg_git("commit", "-q", "-m", "base")
+    throwaway_git_clone(_LG_DIR / "origin", _LG_DIR / "here", "-q")
+
+    def _lg_roster(n, groups):
+        _lg_git("checkout", "-q", "-B", f"handoff/audit-r{n}-roster", "main")
+        d = _LG_DIR / "origin" / "dev/programme/rosters"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"wave-r{n}-groups.json").write_text(json.dumps({"groups": groups}))
+        _lg_git("add", "-A")
+        _lg_git("commit", "-q", "-m", f"roster r{n}")
+        _lg_git("checkout", "-q", "main")
+
+    def _lg_run(register=None):
+        out = _io.StringIO()
+        with _contextlib.redirect_stdout(out):
+            rc = _mut.nightly_routing("2026-12-10", _LG_DIR / "here", triage={}, register=register or {})
+        return rc, out.getvalue().split(":", 1)[0]
+
+    _LG_GOT = [_lg_run()]
+    _lg_roster(9, [{"group": "R9-OLD", "files": ["a.py"], "resume": {"stage": "in-progress"}}])
+    _lg_roster(10, [{"group": "R10-DONE", "files": ["a.py"], "resume": {"stage": "done"}}])
+    _LG_GOT.append(_lg_run())
+    _lg_roster(11, [{"group": "R11-LIVE", "files": ["a.py"], "resume": {"stage": "not-started"},
+                     "brief": f"rows: {_RT_ARB}."},
+                    {"group": "R11-DONE", "files": ["b.py"], "resume": {"stage": "done"}}])
+    _LG_GOT.append(_lg_run())
+    _LG_GOT.append(_mut.live_groups(_LG_DIR / "here"))
+    _LG_GOT.append(_lg_run({_RT_ARB: {"old": "x", "owner": "R11-DONE"}}))
+    _LG_GOT.append(_lg_run({_RT_ARB: {"old": "x", "owner": "R11-LIVE"}}))
+    # A fetch that fails is named as the fetch: a ref under the tracking name
+    # makes the fetch's ref update refuse (a directory/file conflict).
+    _lg_here = lambda *a: _lg_git(*a, cwd=_LG_DIR / "here")  # noqa: E731
+    _lg_here("update-ref", "-d", "refs/remotes/origin/handoff/audit-r11-roster")
+    _lg_here("update-ref", "refs/remotes/origin/handoff/audit-r11-roster/blocker", "HEAD")
+    try:
+        _mut.live_groups(_LG_DIR / "here")
+        _LG_GOT.append("no ValueError")
+    except ValueError as _lg_fetch:
+        _LG_GOT.append(str(_lg_fetch).split(" failed:", 1)[0])
+except Exception as _lg_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _LG_GOT = [f"{type(_lg_exc).__name__}: {_lg_exc}"]
+finally:
+    _mut_shutil.rmtree(_LG_DIR, ignore_errors=True)
+R.check(
+    "the nightly routing step's live roster list is the newest round's live groups, red when unreadable or empty",
+    _LG_GOT == [(1, "LIVE GROUPS UNREADABLE"), (1, "LIVE GROUPS EMPTY"), (0, "LIVE GROUPS"),
+                {"R11-LIVE": ["a.py", _RT_ARB]}, (1, "LIVE GROUPS"), (0, "LIVE GROUPS"),
+                "fetching refs/heads/handoff/audit-r11-roster from origin"],
+    f"(no ref, r10 newest and closed, r11 live, the list, owner closed, owner live, fetch fails) -> {_LG_GOT}",
+)
+
+# The board read: `--routing --today D` runs over a ledger and record of its
+# own. It prints the summary line and one UNROUTED line per unowned row. A row
+# whose module a live group names is proposed to that group, any other to its
+# D3 seat. It prints an EXPIRED gap, then exits 1 on the refusals. A bad
+# --today exits 2.
+_BR_DIR = Path(tempfile.mkdtemp(prefix="hpo-routing-board-"))
+_BR_SAVED = (_mut.BUDGETS, _mut.SURVIVORS)
+try:
+    (_BR_DIR / "ledger.json").write_text(json.dumps({"survivor_triage": {
+        _RT_CLIMATE: _rt_gap(owner="debt:D3-s2", due="2026-12-09")}}))
+    (_BR_DIR / "survivors.json").write_text(json.dumps({
+        _RT_ARB: {"old": "x", "since": "2026-12-01"},
+        _RT_CLIMATE: {"old": "x", "since": "2026-12-09"},
+        "custom_components/heatpump_optimizer/drift.py:Cusum.update CMP_BOUND 6f85c405":
+            {"old": "x", "since": "2026-11-01", "owner": "R11-LIVE"}}))
+    (_BR_DIR / "live.json").write_text(json.dumps({"R11-LIVE": ["custom_components/heatpump_optimizer/pump_arbiter.py"]}))
+    _mut.BUDGETS, _mut.SURVIVORS = _BR_DIR / "ledger.json", _BR_DIR / "survivors.json"
+
+    def _br_main(today):
+        # main() line-buffers stdout with reconfigure(), which a StringIO lacks
+        out = _io.TextIOWrapper(_io.BytesIO(), encoding="utf-8")
+        with _contextlib.redirect_stdout(out):
+            rc = _mut.main(["--routing", "--today", today, "--live-groups", str(_BR_DIR / "live.json")])
+        out.flush()
+        return rc, out.buffer.getvalue().decode().splitlines()
+
+    _br_rc, _br_lines = _br_main("2026-12-10")
+    _BR_GOT = [_br_rc, _br_lines[:4], sum(ln.startswith("    - ") for ln in _br_lines), _br_main("2026-13-01")]
+except Exception as _br_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _BR_GOT = [f"{type(_br_exc).__name__}: {_br_exc}"]
+finally:
+    _mut.BUDGETS, _mut.SURVIVORS = _BR_SAVED
+    _mut_shutil.rmtree(_BR_DIR, ignore_errors=True)
+R.check(
+    "the --routing board read prints the summary, proposals and expiries, and exits 1 on a refusal and 2 on a bad date",
+    _BR_GOT == [1, ["MUTATION ROUTING @2026-12-10: 3 open, 1 routed, 2 unrouted (1 past 3 d), 1 gap, "
+                    "0 gap unowned, 1 gap past due",
+                    f"  UNROUTED {_RT_CLIMATE} since 2026-12-09 -> debt:D3-s2",
+                    f"  UNROUTED {_RT_ARB} since 2026-12-01 -> R11-LIVE",
+                    f"  EXPIRED {_RT_CLIMATE} due 2026-12-09 owner debt:D3-s2"],
+                2, (2, ["--today '2026-13-01' is not a YYYY-MM-DD date"])],
+    f"(rc, summary/unrouted/unrouted/expired, refusals, bad --today) -> {_BR_GOT}",
+)
+
+# Wired: the push job grades routing on a fresh main after the report, from
+# the live list, on the run's date, and not when the run was cancelled.
+_rt_step = _ml_push[_ml_push.find("- name: Grade the survivor routing on main"):]
+R.check(
+    "the nightly ledger push grades survivor routing on main after its report",
+    _ml_push.find("- name: Report whether the slice reached main") < _ml_push.find(
+        "- name: Grade the survivor routing on main")
+    and "sys.exit(m.nightly_routing(sys.argv[1]))" in _rt_step
+    and '"$(date -u +%F)"' in _rt_step
+    and "set -euo pipefail" in _rt_step and "git reset -q --hard origin/main" in _rt_step,
+    "report, then nightly_routing on the run date, fail-fast",
 )
 
 # The token never reaches a log unmasked (#1848 B3): the mint step masks the
@@ -41151,9 +42954,10 @@ _MUT_BG_OUT = {
     # Two mutants fit 25; the third would end at 30, so it and the fourth
     # are never started.
     "small": _mut_bg_run(_MUT_BG_A, 25),
-    # Admission reserves each undecided mutant's EXCLUSIVE run and releases
-    # it on a kill: mutant 0 is killed by tests/a.py, so mutant 1 fits 65
-    # (20 + 30 at 10); mutant 2 would need 20 + 40 + 30 reserved = 90.
+    # Admission charges shared work only (R11-HOTFIX-MUTATION-BUDGET). The
+    # EXCLUSIVE tail is admitted when a survivor reaches it, as the pin
+    # drive's is. All three shared runs end at 30 and mutant 1's tail at 60.
+    # Mutant 2's would end at 90 > 65: a tail cut.
     "exclusive": _mut_bg_run(_MUT_BG_X, 65, kill_line=0),
     # Nothing fits 5.
     "none": _mut_bg_run(_MUT_BG_A, 5),
@@ -41162,15 +42966,101 @@ _MUT_BG_OUT = {
 }
 R.check(
     "a budget too small for its pool starts mutants only while they fit, "
-    "names the rest SKIP-BUDGET, and reserves the EXCLUSIVE runs it owes",
+    "names the rest SKIP-BUDGET, and cuts an EXCLUSIVE tail that no longer "
+    "fits as SKIP-BUDGET-TAIL",
     _MUT_BG_OUT == {
         "small": (["LIVES", "LIVES", "SKIP-BUDGET", "SKIP-BUDGET"], [0, 1], 20),
-        "exclusive": (["killed by tests/a.py", "LIVES", "SKIP-BUDGET"],
-                      [0, 1], 50),
+        "exclusive": (["killed by tests/a.py", "LIVES", "SKIP-BUDGET-TAIL"],
+                      [0, 1, 2], 60),
         "none": (["SKIP-BUDGET"] * 4, [], 0),
         "unbounded": (["LIVES"] * 4, [0, 1, 2, 3], 40),
     },
     f"out={_MUT_BG_OUT!r}",
+)
+# R11-HOTFIX-MUTATION-BUDGET: #4034's budget reddened every production PR's
+# `gate`. The per-PR step runs drive_pool at --jobs 3 under --budget-minutes
+# 120. A mutant in a file ~25 drivers reach was charged its whole SERIAL
+# sweep. None was started, and the table refused with nothing measured
+# (#4051, run 47135484752). Admission now charges the outstanding work spread over the
+# workers, never under its longest run: 25 drivers at 400 s is 10000 s serial
+# but 3334 s on three trees, inside 7200. The null controls: one 400 s driver
+# against 300 s cannot fit however many trees share it, and no deadline
+# drives everything.
+_MUT_PR_T = [0.0]
+
+
+def _mut_pr_run(n, each, workers, deadline):
+    """drive_pool's verdicts and drive count on n drivers of `each` seconds."""
+    _MUT_PR_T[0] = 0.0
+    ran: list = []
+    drivers = [f"tests/d{k}.py" for k in range(n)]
+
+    def drive(w, m, s):
+        ran.append(s)
+        _MUT_PR_T[0] += each / workers
+        return False
+    out = _mut_pool([{"file": "x.py", "line": 1, "kind": "BOOLOP",
+                      "drivers": drivers}], workers,
+                    {s: each for s in drivers}, drive, deadline=deadline,
+                    clock=lambda: _MUT_PR_T[0])
+    return [v for _, v in out], len(ran)
+
+
+_MUT_PR_OUT = {
+    "pr-lane": _mut_pr_run(25, 400.0, 3, 7200.0),
+    "one-run-too-long": _mut_pr_run(1, 400.0, 3, 300.0),
+    "unbounded": _mut_pr_run(25, 400.0, 3, None),
+}
+R.check(
+    "budget admission spreads the outstanding work over the workers: a "
+    "25-driver mutant a serial sweep would overrun runs at --jobs 3 under "
+    "120 minutes, and a driver longer than the budget still refuses",
+    _MUT_PR_OUT == {
+        "pr-lane": (["LIVES"], 25),
+        "one-run-too-long": (["SKIP-BUDGET"], 0),
+        "unbounded": (["LIVES"], 25),
+    },
+    f"out={_MUT_PR_OUT!r}",
+)
+# The owed term: a second mutant is charged what the first, admitted and
+# undecided, still owes. Two 25-driver mutants at 400 s on two trees under
+# 7200: the first alone spreads to 5000 and runs; the second, beside the 24
+# runs the first still owes, spreads to 9800 and is refused. Uncharged, it
+# would spread to 5000 and run, overrunning the budget. A barrier holds each
+# worker's first run until both are in flight, so the second admission is
+# always taken while the first mutant owes its 24 unstarted drivers.
+_MUT_OW_DRIVERS = [f"tests/d{k}.py" for k in range(25)]
+_MUT_OW_LOCK = _mut_threading.Lock()
+
+
+def _mut_ow_run(workers):
+    """drive_pool's verdicts and drive count on two 25-driver mutants."""
+    gate = _mut_threading.Barrier(workers, timeout=10)
+    ran: list = []
+
+    def drive(w, m, s):
+        with _MUT_OW_LOCK:
+            ran.append(s)
+            first = len(ran) <= workers
+        if first:
+            try:
+                gate.wait()
+            except _mut_threading.BrokenBarrierError:
+                pass
+        return False
+    out = _mut_pool([{"file": "x.py", "line": n, "kind": "BOOLOP",
+                      "drivers": _MUT_OW_DRIVERS} for n in range(2)], workers,
+                    {s: 400.0 for s in _MUT_OW_DRIVERS}, drive,
+                    deadline=7200.0, clock=lambda: 0.0)
+    return [v for _, v in out], len(ran)
+
+
+_MUT_OW_OUT = _mut_ow_run(2)
+R.check(
+    "budget admission charges the shared runs an admitted, undecided mutant "
+    "still owes: a second 25-driver mutant is refused beside the first",
+    _MUT_OW_OUT == (["LIVES", "SKIP-BUDGET"], 25),
+    f"out={_MUT_OW_OUT!r}",
 )
 # What main() makes of it: every unstarted mutant named, the cap over the
 # evaluated ones, and a run the budget let evaluate nothing refused -- never
@@ -41225,7 +43115,8 @@ R.check(
 # pull request's pin step only to a base program that has the flag.
 _MUT_BW_MISSING = [(j, w) for j, w in (
     ("mutation-nightly", "--budget-minutes 270"),
-    ("mutation-ledger", "--budget-minutes 270"),
+    ("mutation-ledger", "--budget-minutes 200"),
+    ("mutation-ledger-plan", "--budget-minutes 200"),
     ("mutation-pins", "&& budget=(--budget-minutes 260)"),
     ("mutation-pins", '"${budget[@]}" "${shard[@]}" 2>&1 | tee "$RUNNER_TEMP/pin-run.txt"'),
     # The budget's ceilings, derived 2026-10-09 from the draw_range-class
@@ -41333,10 +43224,21 @@ _MUT_NA_SPLIT = [(_MUT_NA_POOL[0], "killed by tests/a.py"),
                  (_MUT_NA_POOL[1], "SKIP-BUDGET"),
                  (_MUT_NA_POOL[2], "SKIP-BUDGET")]
 _MUT_NA_SURV = (_mut_drain_surv(_MUT_NA_SPLIT, {}) if _mut_drain_surv else None)
+# A tail cut is held back alike: it survived every shared driver, but its
+# EXCLUSIVE verdict is unmeasured, so its anchor goes back to the stock and a
+# later night drives the tail, rather than a human judging half a sweep.
+_MUT_NA_TAIL = [(_MUT_NA_POOL[0], "LIVES"),
+                (_MUT_NA_POOL[1], "SKIP-BUDGET-TAIL"),
+                (_MUT_NA_POOL[2], "LIVES")]
+_MUT_NA_TSURV = (_mut_drain_surv(_MUT_NA_TAIL, {}) if _mut_drain_surv
+                 else None)
 R.check(
-    "the drain lists no site of an anchor the budget split",
-    _MUT_NA_SURV == [],
-    f"survivors={_MUT_NA_SURV!r}",
+    "the drain lists no site of an anchor the budget split, nor one whose "
+    "EXCLUSIVE tail was cut",
+    _MUT_NA_SURV == []
+    and _MUT_NA_TSURV == [_mut.triage_key(_MUT_NA_POOL[0]),
+                          _mut.triage_key(_MUT_NA_POOL[2])],
+    f"survivors={_MUT_NA_SURV!r} tail={_MUT_NA_TSURV!r}",
 )
 # Round 2 (the review's P10): a mutant that timed out runs nothing further,
 # so its EXCLUSIVE reservation is released as a kill's is. Mutant 0 times out
@@ -41378,20 +43280,23 @@ _mut_pnote = getattr(_mut, "partial_note", None)
 _MUT_TO_NOTE = (_mut_pnote([({}, "LIVES"), ({}, "SKIP-TIMED-OUT in a"),
                             ({}, "SKIP-BUDGET"), ({}, "SKIP-MOVED")]),
                 _mut_pnote([({}, "LIVES"), ({}, "SKIP-TIMED-OUT in a")]),
-                _mut_pnote([({}, "LIVES"), ({}, "SKIP-MOVED")])) \
+                _mut_pnote([({}, "LIVES"), ({}, "SKIP-MOVED")]),
+                _mut_pnote([({}, "LIVES"), ({}, "SKIP-BUDGET-TAIL")])) \
     if _mut_pnote else None
 R.check(
     "a run whose mutants all timed out or went unstarted is refused by cause, "
-    "and a partial PASSED counts the timed-out ones",
+    "and a partial PASSED counts the timed-out ones and the tails cut",
     _MUT_TO_OUT == [
         (1, ["MUTATION TABLE REFUSED -- nothing was measured: 3 mutant(s) "
              "timed out, 0 not started for --budget-minutes"]),
         (1, ["MUTATION TABLE REFUSED -- nothing was measured: 3 mutant(s) "
              "timed out, 1 not started for --budget-minutes"])]
     and _MUT_TO_NOTE == (" (partial: 1 evaluated, 1 timed out, 1 not started "
-                         "for the budget)",
+                         "for the budget, 0 exclusive tails cut)",
                          " (partial: 1 evaluated, 1 timed out, 0 not started "
-                         "for the budget)", "")
+                         "for the budget, 0 exclusive tails cut)", "",
+                         " (partial: 1 evaluated, 0 timed out, 0 not started "
+                         "for the budget, 1 exclusive tails cut)")
     and 'PASSED" + partial_note(results)' in _MUT_MAIN_DEFER,
     f"refusals={_MUT_TO_OUT!r} notes={_MUT_TO_NOTE!r}",
 )
@@ -41400,10 +43305,10 @@ R.check(
 # R9-FR-7 (#1945): the pin-measurement drive, split. `--pin-killed` is the
 # autofix lane's measuring half: every site a diff adds unpinned is driven by
 # every driver whose recorded closure reaches its file, and a kill is the
-# site's `killed_by` pin. drive_pool admits a mutant only if its WHOLE serial
-# sweep -- the sum of every driver's cost, what a survivor costs -- ends by
-# --budget-minutes, so a 13-driver anchor can be refused by an estimate
-# bigger than the whole budget before any run starts (#1887: "34 not started
+# site's `killed_by` pin. drive_pool then admitted a mutant only if its WHOLE
+# serial sweep -- the sum of every driver's cost, what a survivor costs --
+# ended by --budget-minutes, so a 13-driver anchor was refused by an estimate
+# bigger than the whole budget before any run started (#1887: "34 not started
 # for --budget-minutes", nothing measured), and the workers it does start
 # grind one mutant's drivers back to back (#1779: 8 sites overran the pin
 # step's 60 minutes with no table). The drives are independent -- mutant x
@@ -41516,9 +43421,9 @@ R.check(
 )
 
 # The budget under the split: admission compares the outstanding work against
-# the workers left to run it, so the split measures what the serial estimate
+# the workers left to run it, so the split measures what one worker's estimate
 # refuses. Four mutants of one 40 s driver each under a deadline of 100: the
-# serial schedule starts a mutant only if its whole sweep ends by it, so its
+# serial schedule (one worker) starts a mutant only if its sweep ends by it, so its
 # third mutant needs 80 + 40 and closes the pool; the split's fourth mutant
 # needs 40/4 = 10 of outstanding work, which fits at any interleaving.
 _MUT_BG2_T = [0.0]
@@ -42927,9 +44832,9 @@ R.check(
 )
 
 # P10 (#1658): the replayed day's model kernels, counted by the route they ran
-# on, in three arms (the tree, the process route made unusable, a sysid night
-# armed through its fit). Red at 3dfebc16: the sensor-advisor re-simulated on
-# the loop in every arm and the fit ran there in the third.
+# on, in each arm ``tests/replay.py``'s ``KERNEL_ARMS`` names. Red at 3dfebc16:
+# the sensor-advisor re-simulated on the loop in every arm and the fit ran
+# there in the sysid one.
 for _rp_name, _rp_ok, _rp_detail in _replay.kernel_checks():
     R.check(_rp_name, _rp_ok, _rp_detail)
 
@@ -43475,6 +45380,9 @@ _egb3_resolve = {
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
     # #3862: a producer that returns its owner's view whole (a listed source only).
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
+    # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
+    "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
+    "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
 }
 _egb3_inline = {"two_tank", "view()", "data"}
 
@@ -43833,6 +45741,68 @@ R.check(
     any("extra=" in d and ".md" in d for d in _PG_NULL_STAGE)
     and any("holding note.Md" in d for d in _PG_NULL_GUARD),
     f"copy-all: {_PG_NULL_STAGE}; no-op guard: {_PG_NULL_GUARD}",
+)
+
+
+# Mermaid's licence ships beside its bundle (R11-OWNER-LEGAL-PACKAGING). The
+# step named "Render the documentation sub-pages" is RUN in a scratch tree
+# holding the installed package, with `node` stubbed. It must publish the
+# package's LICENSE next to mermaid.min.js. Over a package without a
+# LICENSE, the same run must fail.
+_PG_RENDER = "Render the documentation sub-pages"
+
+
+def _pg_render_defects(script: str) -> "list[str]":
+    out: "list[str]" = []
+    for with_licence in (True, False):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, stub = Path(tmp) / "repo", Path(tmp) / "bin"
+            pkg = repo / "tools/site/node_modules/mermaid"
+            (pkg / "dist").mkdir(parents=True)
+            stub.mkdir()
+            (pkg / "dist/mermaid.min.js").write_text("bundle")
+            if with_licence:
+                (pkg / "LICENSE").write_text("MIT licence text")
+            (stub / "node").write_text("#!/bin/sh\nexit 0\n")
+            (stub / "node").chmod(0o755)
+            env = dict(throwaway_git_init(repo, "-q"), RUNNER_TEMP=tmp,
+                       GITHUB_OUTPUT=os.devnull,
+                       GITHUB_STEP_SUMMARY=os.devnull,
+                       PATH=f"{stub}{os.pathsep}{os.environ.get('PATH', '')}")
+            rc = subprocess.run(["bash", "--noprofile", "--norc", "-eo",
+                                 "pipefail", "-c", script], cwd=repo, env=env,
+                                capture_output=True, text=True).returncode
+            lic = repo / "_site/site/mermaid/LICENSE"
+            if with_licence and (rc != 0 or not lic.is_file()
+                                 or lic.read_text() != "MIT licence text"
+                                 or not (lic.parent / "mermaid.min.js").is_file()):
+                out.append(f"with the package's LICENSE: rc={rc}, the site "
+                           f"holds LICENSE={lic.is_file()} beside the bundle")
+            if not with_licence and rc == 0:
+                out.append("a package without a LICENSE is published (rc=0)")
+    return out
+
+
+_PG_RENDER_STEP = next((str((s or {}).get("run", "")) for j in (
+    (_yaml.safe_load(_PG_WF.read_text()) or {}).get("jobs") or {}).values()
+    for s in (j or {}).get("steps") or [] if (s or {}).get("name") == _PG_RENDER),
+    "") if _PG_WF.is_file() else ""
+_PG_RENDER_GOT = _pg_render_defects(_PG_RENDER_STEP) if _PG_RENDER_STEP \
+    else [f"no step named {_PG_RENDER!r}"]
+R.check(
+    "the Pages site publishes mermaid's LICENSE beside its bundle, and a "
+    "package without one fails the run",
+    not _PG_RENDER_GOT,
+    "; ".join(_PG_RENDER_GOT),
+)
+# Null control: the step without its licence copy must be refused.
+_PG_RENDER_NULL = _pg_render_defects("\n".join(
+    ln for ln in _PG_RENDER_STEP.splitlines() if "mermaid/LICENSE" not in ln))
+R.check(
+    "and a render step that copies no licence is refused (null control)",
+    any("with the package's LICENSE" in d for d in _PG_RENDER_NULL)
+    and any("without a LICENSE" in d for d in _PG_RENDER_NULL),
+    f"no licence copy: {_PG_RENDER_NULL}",
 )
 
 # The round's plan page (R10-OUTSIDE-INTAKE): three steps, pinned by RUNNING
@@ -44416,7 +46386,7 @@ _R11_LOGGER_HANDOVERS = {
     # Prose docstrings that name a logger, each by the hash of its exact text,
     # so a reworded or replaced one is read again: none is a program any
     # evaluator runs (R11 #3729 round 6).
-    ("coordinator.py", "text sha256:1bae1cedbbbd1464"): 1,  # "Run one best-effort cycle step, logging ..."
+    ("coordinator.py", "text sha256:405e32c5bdc779ea"): 1,  # "Run one best-effort cycle step, logging ..."
     ("learner_progress.py", "text sha256:559299c54c5ae71d"): 1,  # "At DEBUG: why ``what`` took no sample ..."
     ("log_latch.py", "text sha256:82178ac44c5d08e8"): 1,  # "Whether condition ``key`` holds, logging ..."
 }
@@ -44465,6 +46435,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # sets ``cooling_asked`` in the same call; it logs again only after
         # the mode has left cooling and the flag cleared.
         ("supply_hold.py", "note_cooling"): 1,
+        # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
+        # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
+        # the write primitive's failure line is that same write's.
+        ("supply_hold.py", "return_heating"): 1, ("pump_mode.py", "write_mode"): 1,
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
@@ -44474,12 +46448,14 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
         ("snapshots.py", "best_restore"): 1, ("store.py", "_bound_instants"): 1,
         ("store.py", "_surface_version"): 1, ("tariff.py", "from_dict"): 1,
+        # R11-OWNER-FLOW-METER-HEAT-P2: an options-flow save's pump-probe warning.
+        ("flow_meter.py", "house_meter_page"): 1,
         ("thermal_model.py", "from_config"): 1, ("grid_fee.py", "from_config"): 1,
         ("grid_fee.py", "apply_catalog"): 2, ("frontend.py", "_register_lovelace_resource"): 2,
         ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,
         ("coordinator.py", "_async_load_manual_plan"): 1,
         ("coordinator.py", "_async_load_thermal_learning"): 1,
-        ("coordinator.py", "_async_setup_peak_guard"): 1,
+        ("power_guard.py", "warn_if_dormant"): 1,
         ("coordinator.py", "async_restore_learned_snapshot"): 1,
         # R10-FACTORY-RESET: one line per reset the user asked for, applied
         # or refused by Home Assistant's unload.
@@ -44499,6 +46475,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_command_frequency"): 1, ("disinfection.py", "_write"): 2,
         ("disinfection.py", "release"): 1, ("pump_arbiter.py", "_write"): 1,
         ("pump_arbiter.py", "switch_supply"): 1,
+        # R11-SEAM-product-text (#3798): a diagnosis the user asked for that the
+        # worker could not run, its cause logged instead of spliced into the
+        # translated refusal; one line per press or service call.
+        ("services.py", "handle_diagnose_interval"): 1, ("button.py", "async_press"): 1,
     },
 }
 _R10_LOG_ALLOWED = {k: n for group in _R10_LOG_ALLOWED_BY_REASON.values() for k, n in group.items()}
@@ -45596,6 +47576,437 @@ R.check(
     f"{_ffz_r_wrong} {_ffz_r_hdr} {_ffz_r_name}",
 )
 
+# Condition 4, the copy refusal (R11-ARBITER-PLANT): a fixture two scripts read
+# lives in tests/plants.py and is imported.
+# Control A plants a plant class's text in the live plan seam script.
+# Control B gives that script features.py's `_DsArb`. Its own `_ds_split` is
+# the same text over a differently written `_DsArb`, so it becomes a copy too.
+# Control C drives the resolution rule alone.
+import ast as _ffz_ast  # noqa: E402
+
+
+def _ffz_stmt(text, name):
+    """(first line, last line, source) of the one top-level def or class `name` in `text`."""
+    (node,) = [n for n in _ffz_ast.parse(text).body
+               if isinstance(n, (_ffz_ast.FunctionDef, _ffz_ast.ClassDef)) and n.name == name]
+    return node.lineno, node.end_lineno, "".join(text.splitlines(keepends=True)[node.lineno - 1:node.end_lineno])
+
+
+_FFZ_PLANTS = (_FFZ_ROOT / _ffz.PLANTS).read_text()
+_FFZ_PLAN_PATH = "tests/features_plan.py"
+_FFZ_PLAN = (_FFZ_ROOT / _FFZ_PLAN_PATH).read_text()
+_ffz_r_planted = _ffz.refusals(
+    _FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _FFZ_PLAN + "\n\n" + _ffz_stmt(_FFZ_PLANTS, "_PaCoord")[2]},
+    plants_source=_FFZ_PLANTS)
+_ffz_arb_first, _ffz_arb_last, _ = _ffz_stmt(_FFZ_PLAN, "_DsArb")
+_ffz_plan_lines = _FFZ_PLAN.splitlines(keepends=True)
+_ffz_plan_twin = "".join(_ffz_plan_lines[:_ffz_arb_first - 1] + [_ffz_stmt(_FFZ_SRC, "_DsArb")[2]]
+                         + _ffz_plan_lines[_ffz_arb_last:])
+_ffz_r_twin = _ffz.refusals(_FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _ffz_plan_twin}, plants_source=_FFZ_PLANTS)
+R.check(
+    "null control (copy): a plant class's text planted in the plan seam script is refused by name; with "
+    "features.py's `_DsArb` in place of its own, `_DsArb` and the `_ds_split` reading it are refused, "
+    "and the live script, whose `_DsArb` differs, holds",
+    len(_ffz_r_planted) == 1 and _ffz_r_planted[0].startswith(f"copy: {_FFZ_PLAN_PATH}:")
+    and " binds _PaCoord," in _ffz_r_planted[0]
+    and len(_ffz_r_twin) == 2 and all(r.startswith("copy:") for r in _ffz_r_twin)
+    and " binds _DsArb," in _ffz_r_twin[0] and " binds _ds_split," in _ffz_r_twin[1]
+    and _FFZ_LIVE == [],
+    f"{_ffz_r_planted} {_ffz_r_twin} {_FFZ_LIVE}"[:900],
+)
+
+
+def _ffz_copies(seam, frozen="", plants="K = 1\n\n\ndef f():\n    return K\n"):
+    """The names `copies` refuses in the seam text, against a frozen text and a plants text."""
+    plants_tree = _ffz_ast.parse(plants)
+    return sorted(b for n in _ffz.copies(
+        _ffz_ast.parse(seam), [_ffz_ast.parse(frozen), plants_tree],
+        frozenset(b for m in plants_tree.body for b in _ffz._binds(m))) for b in _ffz._binds(n))
+
+
+_FFZ_F = "\n\n\ndef f():\n    return K\n"
+_ffz_c = {
+    "import from plants": _ffz_copies("from plants import K" + _FFZ_F),
+    "own K": _ffz_copies("K = 2" + _FFZ_F),
+    "copied K": _ffz_copies("K = 1" + _FFZ_F),
+    "K from elsewhere": _ffz_copies("from other import K" + _FFZ_F),
+    "the frozen file's import": _ffz_copies("from other import K" + _FFZ_F, frozen="from other import K" + _FFZ_F,
+                                            plants="J = 0\n"),
+    "an alias of the frozen file's import": _ffz_copies("from other import K as J\n\n\ndef f():\n    return J\n",
+                                                        frozen="from other import K" + _FFZ_F, plants="J = 0\n"),
+    "an alias of a plants name": _ffz_copies("from plants import K as J\n\n\ndef f():\n    return J\n"),
+    "K assigned under another name": _ffz_copies("J = 1\n\n\ndef f():\n    return J\n"),
+    "K unbound": _ffz_copies(_FFZ_F),
+    "f rewritten": _ffz_copies("K = 1\n\n\ndef f():\n    return K + 0\n"),
+    "comments and layout": _ffz_copies("K = 1  # one\n\n\ndef f():  # the same\n\n    return (K)\n"),
+}
+R.check(
+    "null control (copy, the resolution rule): a same-text def is a copy when the global it reads is "
+    "imported from tests/plants.py, imported as tests/features.py imports it, either under another alias, "
+    "copied beside it or bound nowhere; it is the script's own when that global is bound differently, "
+    "by an assignment under another name included, or the def's text differs",
+    _ffz_c == {"import from plants": ["f"], "own K": [], "copied K": ["K", "f"], "K from elsewhere": [],
+               "the frozen file's import": ["f"], "an alias of the frozen file's import": ["f"],
+               "an alias of a plants name": ["f"], "K assigned under another name": [],
+               "K unbound": ["f"], "f rewritten": ["K"],
+               "comments and layout": ["K", "f"]},
+    str(_ffz_c),
+)
+
+# Control A (R11-ARBITER-PLANT phase 2): tests/plants.py's `_t2_coord` re-spelled
+# through seam aliases, as #3907's head wrote it in the plan seam script, is a
+# copy; the text rule alone read it as the script's own.
+_ffz_t2_src = _ffz_stmt(_FFZ_PLANTS, "_t2_coord")[2]
+_ffz_t2_alias = ("\n\nfrom harness import FakeEntry as _FfzEntry  # noqa: E402\n"
+                 "from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _FfzCoord  # noqa: E402\n"
+                 "from plants import _T2_DATA as _FFZ_T2  # noqa: E402\n\n\n"
+                 + _ffz_t2_src.replace("HeatPumpOptimizerCoordinator(", "_FfzCoord(")
+                 .replace("FakeEntry(", "_FfzEntry(").replace("_T2_DATA", "_FFZ_T2"))
+_ffz_r_alias = _ffz.refusals(_FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _FFZ_PLAN + _ffz_t2_alias},
+                             plants_source=_FFZ_PLANTS)
+# Control B: the same def reading a name the seam script binds by assignment
+# in place of the plants import is the script's own.
+_ffz_t2_own = ("\n\n_FFZ_T2 = dict()\n\n\n" + _ffz_t2_src.replace("_T2_DATA", "_FFZ_T2"))
+_ffz_r_own = _ffz.refusals(_FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _FFZ_PLAN + _ffz_t2_own},
+                           plants_source=_FFZ_PLANTS)
+R.check(
+    "null control (copy, aliases): tests/plants.py's `_t2_coord` planted in the plan seam script with "
+    "every global it reads imported under another alias is refused by name; reading a name the script "
+    "binds by assignment instead, it is the script's own",
+    "_FFZ_T2" in _ffz_t2_alias and "_FfzCoord(" in _ffz_t2_alias and "_FfzEntry(" in _ffz_t2_alias
+    and len(_ffz_r_alias) == 1 and " binds _t2_coord," in _ffz_r_alias[0]
+    and _ffz_r_own == [],
+    f"{_ffz_r_alias} {_ffz_r_own}"[:900],
+)
+
+# The canonicaliser's input domain. Each pair of the four import spellings of a
+# module attribute is driven, at the same origin and at another. A same-text def
+# is a copy exactly when its spelling resolves to the frozen file's origin. A name
+# bound twice in one file, by an import and an assignment, is compared as written.
+_FFZ_FORMS = {
+    "from": ("from {m} import X\n", "X()"),
+    "from-as": ("from {m} import X as _A{i}\n", "_A{i}()"),
+    "module": ("import {m}\n", "{m}.X()"),
+    "module-as": ("import {m} as _M{i}\n", "_M{i}.X()"),
+}
+
+
+def _ffz_form(form, module, i):
+    imp, call = _FFZ_FORMS[form]
+    return imp.format(m=module, i=i) + "\n\ndef f():\n    return " + call.format(m=module, i=i) + "\n"
+
+
+_ffz_grid = {}
+for _ffz_rf in _FFZ_FORMS:
+    for _ffz_sf in _FFZ_FORMS:
+        for _ffz_mod in ("pkg.mod", "pkg.other"):
+            _ffz_got = _ffz_copies(_ffz_form(_ffz_sf, _ffz_mod, 2), frozen=_ffz_form(_ffz_rf, "pkg.mod", 1),
+                                   plants="J = 0\n")
+            _ffz_grid[(_ffz_rf, _ffz_sf, _ffz_mod)] = _ffz_got
+_ffz_want = {k: (["f"] if k[2] == "pkg.mod" else []) for k in _ffz_grid}
+_ffz_edge = {
+    "relative": _ffz_copies("from .mod import X as Y\n\n\ndef f():\n    return Y()\n",
+                            frozen="from .mod import X\n\n\ndef f():\n    return X()\n", plants="J = 0\n"),
+    "relative, another level": _ffz_copies("from ..mod import X\n\n\ndef f():\n    return X()\n",
+                                           frozen="from .mod import X\n\n\ndef f():\n    return X()\n",
+                                           plants="J = 0\n"),
+    "a parameter of the import's name": _ffz_copies(
+        "from b import X\n\n\ndef f(X):\n    return X\n",
+        frozen="from a import X\n\n\ndef f(X):\n    return X\n", plants="J = 0\n"),
+    "a name imported and assigned": _ffz_copies(
+        "from a import X as Y\n\n\ndef f():\n    return Y\n",
+        frozen="from a import X\nX = 1\n\n\ndef f():\n    return X\n", plants="J = 0\n"),
+}
+R.check(
+    f"null control (copy, the import forms): over {len(_ffz_grid)} pairs of a frozen-file and a seam "
+    "spelling of one module attribute or another, a same-text def is a copy exactly when both resolve "
+    "to one origin; a relative import matches at its own level only, a parameter "
+    "shadowing the import is the def's own name, and a name a file also assigns is compared as written",
+    len(_ffz_grid) == 32 and _ffz_grid == _ffz_want
+    and _ffz_edge == {"relative": ["f"], "relative, another level": [],
+                      "a parameter of the import's name": ["f"], "a name imported and assigned": []},
+    str({k: v for k, v in _ffz_grid.items() if v != _ffz_want[k]})[:600] + " " + str(_ffz_edge),
+)
+
+# The canonicaliser's scopes (fix review of #4030: an inner scope binding the
+# import-bound name hid the outer read from the alias spelling). Python's scope
+# rule decides which reads are the module's. _FFZ_SHADOWS is every construct
+# that binds a name in a scope nested inside a top-level def. Each is planted in
+# `g` beside an outer read of the imported X. _FFZ_OUTER is every part of a
+# nested construct evaluated in the enclosing scope, plus class scope, which no
+# nested function sees. There the seam spells the read Y. Each form is driven
+# aliased to the frozen file's origin (a copy), as written (a copy) and aliased
+# to another origin (the script's own). A shadow form is driven once more
+# binding the seam's alias name Y inside, on both sides: only the seam imports Y,
+# so a binding the guard missed would re-spell one side alone.
+_FFZ_SHADOWS = {
+    "parameter": "def g(X):\n        return X",
+    "positional-only parameter": "def g(X, /):\n        return X",
+    "keyword-only parameter": "def g(*, X):\n        return X",
+    "star parameter": "def g(*X):\n        return X",
+    "double-star parameter": "def g(**X):\n        return X",
+    "lambda parameter": "g = lambda X: X",
+    "list comprehension": "g = [X for X in range(3)]",
+    "set comprehension": "g = {X for X in range(3)}",
+    "dict comprehension": "g = {X: X for X in range(3)}",
+    "generator": "g = list(X for X in range(3))",
+    "a later generator's target": "g = [X for _ in range(2) for X in range(3)]",
+    "assignment": "def g():\n        X = 1\n        return X",
+    "augmented assignment": "def g():\n        X += 1\n        return X",
+    "annotated assignment": "def g():\n        X: int = 1\n        return X",
+    "for target": "def g():\n        for X in range(3):\n            pass\n        return X",
+    "with target": "def g(c):\n        with c as X:\n            return X",
+    "except name": "def g():\n        try:\n            pass\n        except ValueError as X:\n            return X",
+    "import": "def g():\n        import X\n        return X",
+    "from-import": "def g():\n        from b import X\n        return X",
+    "nested def": "def g():\n        def X():\n            pass\n        return X",
+    "nested class": "def g():\n        class X:\n            pass\n        return X",
+    "del": "def g():\n        del X\n        return X",
+    "walrus": "def g():\n        if (X := 1):\n            return X",
+    "walrus in a comprehension": "def g():\n        [(X := i) for i in range(3)]\n        return X",
+    "match capture": "def g(v):\n        match v:\n            case X:\n                return X",
+    "match as": "def g(v):\n        match v:\n            case [1] as X:\n                return X",
+    "match star": "def g(v):\n        match v:\n            case [*X]:\n                return X",
+    "match mapping rest": "def g(v):\n        match v:\n            case {**X}:\n                return X",
+    "class body": "class g:\n        X = 1\n        Z = X",
+    "nonlocal": "def g():\n        X = 1\n\n        def h():\n            nonlocal X\n            return X\n        return h",
+    "type parameter": "def g[X]():\n        return X",
+    "async def parameter": "async def g(X):\n        return X",
+    "except-star name": "def g():\n        try:\n            pass\n        except* ValueError as X:\n            return X",
+    "match class keyword": "def g(v):\n        match v:\n            case int(real=X):\n                return X",
+}
+_FFZ_OUTER = {
+    "default": "def g(X={N}):\n        return X",
+    "keyword-only default": "def g(*, X={N}):\n        return X",
+    "lambda default": "g = lambda X={N}: X",
+    "decorator": "@{N}\n    def g(X):\n        return X",
+    "annotation": "def g(X: {N}) -> {N}:\n        return X",
+    "class base": "class g({N}):\n        X = 1",
+    "class keyword": "class g(metaclass={N}):\n        X = 1",
+    "first iterable": "g = [X for X in {N}]",
+    "class scope skipped": "class g:\n        X = 1\n\n        def m(self):\n            return {N}",
+    "global declaration": "def g():\n        global {N}\n        {N} = 1\n        return {N}",
+}
+
+
+def _ffz_scoped(inner, seam_name, module):
+    """(seam, frozen) texts: a def `f` reading the imported X at its own level beside `inner`."""
+    head = "from {m} import X{a}\n\n\ndef f():\n    {i}\n    return {n}(), g\n"
+    alias = "" if seam_name == "X" else " as " + seam_name
+    return (head.format(m=module, a=alias, i=inner.replace("{N}", seam_name), n=seam_name),
+            head.format(m="a", a="", i=inner.replace("{N}", "X"), n="X"))
+
+
+_ffz_scope = {}
+for _ffz_kind, _ffz_forms in (("shadow", _FFZ_SHADOWS), ("outer", _FFZ_OUTER)):
+    for _ffz_label, _ffz_inner in _ffz_forms.items():
+        for _ffz_case, _ffz_n, _ffz_mod in (("aliased", "Y", "a"), ("as written", "X", "a"),
+                                            ("another origin", "Y", "b")):
+            _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner, _ffz_n, _ffz_mod)
+            _ffz_scope[(_ffz_kind, _ffz_label, _ffz_case)] = _ffz_copies(_ffz_s, frozen=_ffz_fr, plants="J = 0\n")
+        if _ffz_kind == "shadow":
+            _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner.replace("X", "Y"), "Y", "a")
+            _ffz_scope[(_ffz_kind, _ffz_label, "alias shadowed")] = _ffz_copies(_ffz_s, frozen=_ffz_fr,
+                                                                                plants="J = 0\n")
+_ffz_scope_want = {k: ([] if k[2] == "another origin" else ["f"]) for k in _ffz_scope}
+# The read set is scope-aware in both directions: a top-level assignment's
+# comprehension shadow, and an outer read of a helper the seam script wrote
+# differently, shadowed in an inner scope, which makes the def the script's own.
+_ffz_scope_edge = {
+    "a top-level assignment": _ffz_copies("from a import X as Y\nG = ([X for X in range(3)], Y)\n",
+                                          frozen="from a import X\nG = ([X for X in range(3)], X)\n",
+                                          plants="J = 0\n"),
+    "a helper written differently, shadowed inside": _ffz_copies(
+        "def h():\n    return 2\n\n\ndef f():\n    def g(h):\n        return h\n    return h(), g\n",
+        frozen="def h():\n    return 1\n\n\ndef f():\n    def g(h):\n        return h\n    return h(), g\n",
+        plants="J = 0\n"),
+}
+R.check(
+    f"null control (copy, the scopes): over {len(_FFZ_SHADOWS)} constructs binding the import's name in "
+    f"a nested scope and {len(_FFZ_OUTER)} nested parts read from the enclosing scope, a def reading the "
+    "import at its own level is a copy aliased to the frozen file's origin, as written and with the alias "
+    "name shadowed inside, and the script's own aliased to another; a top-level assignment's comprehension shadow is a copy, and an "
+    "outer read of a helper written differently stays the script's own when an inner scope shadows it",
+    len(_ffz_scope) == 4 * len(_FFZ_SHADOWS) + 3 * len(_FFZ_OUTER) and _ffz_scope == _ffz_scope_want
+    and _ffz_scope_edge == {"a top-level assignment": ["G"], "a helper written differently, shadowed inside": []},
+    str({k: v for k, v in _ffz_scope.items() if v != _ffz_scope_want[k]})[:700] + " " + str(_ffz_scope_edge),
+)
+
+# A class body reads a name by the order it runs. Fix review of #4030 at
+# af4d03326d: a read before the class binds the name is the module's, and the
+# alias copy passed. _FFZ_CLASS_ORDER lists the ways a class-body statement
+# reads a name it also binds. Each row names whose read it is. The module's is
+# a copy aliased and as written. The class's is a copy as written only. An
+# unknown order is compared as written, so it too is a copy as written only.
+# The unknown rows are a conditional or looped binding, a walrus, and an
+# annotation. Python 3.14 evaluates an annotation lazily, in a scope that sees
+# the whole class.
+_FFZ_CLASS_ORDER = {
+    "the `X = X` idiom": ("module", "class g:\n        X = {N}"),
+    "a read before the binding": ("module", "class g:\n        Z = {N}\n        X = 1"),
+    "an augmented assignment after": ("module", "class g:\n        X = {N}\n        X += 1"),
+    "a read before a def binds it": ("module", "class g:\n        Z = {N}\n\n        def X(self):\n            pass"),
+    "a def's default": ("module", "class g:\n        def X(self, a={N}):\n            pass"),
+    "a def's decorator": ("module", "class g:\n        @{N}\n        def X(self):\n            pass"),
+    "a nested class's base": ("module", "class g:\n        class X({N}):\n            pass"),
+    "a compound statement before the binding": ("module", "class g:\n        if J:\n            Z = {N}\n        X = 1"),
+    "a read after a del": ("module", "class g:\n        X = 1\n        del X\n        Z = {N}"),
+    "a bare annotation binds nothing": ("module", "class g:\n        X: int\n        Z = {N}"),
+    "a read after the def binds it": ("class", "class g:\n        def X(self):\n            pass\n\n        Z = {N}"),
+    "a read after an import binds it": ("class", "class g:\n        from b import X\n        Z = {N}"),
+    "a conditional binding before": ("unknown", "class g:\n        if J:\n            X = 1\n        Z = {N}"),
+    "a loop binding": ("unknown", "class g:\n        for X in range(2):\n            Z = {N}"),
+    "a walrus in the reading statement": ("unknown", "class g:\n        Z = [(X := 1), {N}]"),
+    "a method annotation": ("unknown", "class g:\n        def m(self, a: {N}):\n            pass\n\n        X = 1"),
+    "a type parameter's annotation scope": (
+        "unknown", "class g:\n        X = 1\n\n        def m[T](self, a: {N}) -> T:\n            pass"),
+}
+_ffz_order = {}
+for _ffz_label, (_ffz_is, _ffz_inner) in _FFZ_CLASS_ORDER.items():
+    for _ffz_case, _ffz_n, _ffz_mod in (("aliased", "Y", "a"), ("as written", "X", "a"),
+                                        ("another origin", "Y", "b")):
+        _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner, _ffz_n, _ffz_mod)
+        _ffz_order[(_ffz_label, _ffz_case)] = _ffz_copies(_ffz_s, frozen=_ffz_fr, plants="J = 0\n")
+_ffz_order_want = {(k, c): (["f"] if c == "as written" or (c == "aliased" and _FFZ_CLASS_ORDER[k][0] == "module")
+                            else []) for (k, c) in _ffz_order}
+# A read the order leaves unknown may be the module's. It is a global read
+# whose binding must resolve. With no outer read beside it, a class importing X
+# from another origin is the script's own. One reading its own def is a copy.
+_ffz_order_edge = {
+    k: _ffz_copies("from b import X\n\n\nclass C:\n" + body, frozen="from a import X\n\n\nclass C:\n" + body,
+                   plants="J = 0\n")
+    for k, body in (("unknown, another origin as written", "    if J:\n        X = 1\n    Z = X\n"),
+                    ("the class's, another origin as written", "    def X(self):\n        pass\n\n    Z = X\n"))
+}
+R.check(
+    f"null control (copy, a class body's order): over {len(_FFZ_CLASS_ORDER)} class-body reads of a name the "
+    "class binds, a read the module answers is a copy aliased and as written, one the class or an unknown "
+    "order answers is a copy as written only, and every one aliased to another origin is the script's own; "
+    "an unknown read of an import from another origin must resolve, and a read of the class's own def need not",
+    len(_ffz_order) == 3 * len(_FFZ_CLASS_ORDER) and _ffz_order == _ffz_order_want
+    and _ffz_order_edge == {"unknown, another origin as written": [], "the class's, another origin as written": ["C"]},
+    str({k: v for k, v in _ffz_order.items() if v != _ffz_order_want[k]})[:700] + " " + str(_ffz_order_edge),
+)
+
+# The class-body order rule against CPython itself, over a generated corpus.
+# Each class body is a prefix of up to two statements binding or deleting X,
+# then one statement reading X at a tagged position, alone or binding X too.
+# After an empty prefix a suffix binding X follows. Each body runs with the
+# module's X a sentinel, and the tagged read records whether it saw it. The
+# guard may leave a read undecided (None). Every read it decides must be the
+# one CPython made, and every store of X is the class's (False). Each form
+# also states whether the guard decides it: a read after the binding form
+# alone, and the read form before `X = 1`. A guard deciding less than the rule
+# says is refused too. Each read form runs once more under `nonlocal X`, in a
+# class inside a def binding X. There every read is decided and is the def's.
+# The census asserts its preconditions: every binding form ran, and the guard
+# decided reads both ways.
+_FFZ_BINDS = {  # form: a read right after it is decided
+    "X = 1": True, "X, W = 1, 2": True, "[X, *W] = 1, 2, 3": True, "*X, W = 1, 2, 3": True, "X: int = 1": True, "X: int": True,
+    "X += 'c'": True, "def X(self):\n    pass": True, "async def X(self):\n    pass": True,
+    "class X:\n    pass": True, "import os as X": True, "from os import sep as X": True,
+    "if J:\n    X = 1": False, "if not J:\n    X = 1": False, "for X in [1]:\n    pass": False,
+    "while J:\n    X = 1": False, "with _ffz_nc as X:\n    pass": False,
+    "try:\n    X = 1\nexcept OSError:\n    pass": False, "match 1:\n    case X:\n        pass": False,
+    "(X := 1)": False, "del X": True,
+}
+_FFZ_READS = {  # form: the read is decided before a later `X = 1`
+    "_ffz_cap({t}, X)": True, "Z = _ffz_cap({t}, X)": True, "def m(self, a=_ffz_cap({t}, X)):\n    pass": True,
+    "@_ffz_dec({t}, X)\ndef m(self):\n    pass": True, "class K(_ffz_base({t}, X)):\n    pass": True,
+    "if _ffz_cap({t}, X):\n    pass": True, "for _ in [_ffz_cap({t}, X)]:\n    pass": True,
+    "def m(self, a: _ffz_cap({t}, X)):\n    pass": False,
+    "X = _ffz_cap({t}, X)": True, "X, W = _ffz_cap({t}, X), 2": True, "X += _ffz_cap({t}, X)": True,
+    "X: int = _ffz_cap({t}, X)": True, "def X(self, a=_ffz_cap({t}, X)):\n    pass": True,
+    "@_ffz_dec({t}, X)\ndef X(self):\n    pass": True, "class X(_ffz_base({t}, X)):\n    pass": True,
+    "if _ffz_cap({t}, X):\n    X = 1": False, "for X in [_ffz_cap({t}, X)]:\n    pass": False,
+    "Z = [(X := 1), _ffz_cap({t}, X)]": False,
+}
+
+
+def _ffz_census(guard):
+    """(reads run, decided, wrong, binding forms run, verdicts): the guard's class-body reads against
+    CPython's; a store not resolved to the class, or an undecided read under `nonlocal`, is wrong too."""
+    import contextlib
+    seen, ran, n, decided, wrong, verdicts = {}, set(), 0, {True: 0, False: 0}, [], {}
+
+    def cap(t, v):
+        seen[t] = v == "module"
+        return v
+
+    env = {"_ffz_cap": cap, "_ffz_dec": lambda t, v: (cap(t, v), lambda f: f)[1],
+           "_ffz_base": lambda t, v: (cap(t, v), object)[1], "_ffz_nc": contextlib.nullcontext(1), "J": 0}
+    bodies = [(p, r, s) for p in [()] + [(b,) for b in _FFZ_BINDS] + [(b, d) for b in _FFZ_BINDS for d in _FFZ_BINDS]
+              for r in _FFZ_READS for s in ([()] + [(b,) for b in _FFZ_BINDS] if not p else [()])]
+    for prefix, read, suffix in bodies + [(("nonlocal X",), r, ()) for r in _FFZ_READS]:
+        lines = [*prefix, read.format(t=1), *suffix]
+        src = "class C:\n" + "\n".join("    " + ln for stmt in lines for ln in stmt.split("\n"))
+        enclosed = prefix == ("nonlocal X",)
+        if enclosed:
+            src = "def _h():\n    X = 'fn'\n" + "".join("    " + ln + "\n" for ln in src.split("\n")) + "\n\n_h()\n"
+        seen.clear()
+        try:
+            exec(compile(src, "<ffz-census>", "exec"), {**env, "X": "module"})
+        except Exception:  # a body CPython refuses (del of an unbound X, str += int) reads nothing
+            continue
+        ran.update(() if enclosed else prefix + suffix)
+        for node, verdict in guard._resolved(_ffz_ast.parse(src).body[0]):
+            if node.id != "X":
+                continue
+            if not isinstance(node.ctx, _ffz_ast.Load):
+                if verdict is not False:
+                    wrong.append(f"store {verdict}: {src}")
+                continue
+            n += 1
+            verdicts[(prefix, read, suffix)] = verdict
+            if verdict is None and enclosed:
+                wrong.append(f"undecided under nonlocal: {src}")
+            if verdict is None or 1 not in seen:
+                continue
+            decided[verdict] += 1
+            if verdict != seen[1]:
+                wrong.append(src)
+    return n, decided, wrong, ran, verdicts
+
+
+_ffz_cn, _ffz_cdec, _ffz_cwrong, _ffz_cran, _ffz_cv = _ffz_census(_ffz)
+_ffz_after = "Z = _ffz_cap({t}, X)"
+_ffz_cprec = {
+    **{b: _ffz_cv.get((("X = 1", b) if b == "del X" else (b,), _ffz_after, ())) is not None for b in _FFZ_BINDS},
+    **{r: _ffz_cv.get(((), r, ("X = 1",))) is not None for r in _FFZ_READS},
+}
+_ffz_cprec_want = {**_FFZ_BINDS, **_FFZ_READS}
+R.check(
+    f"census (a class body's order against CPython): {_ffz_cn} class-body reads of X over generated bodies "
+    f"({len(_FFZ_BINDS)} binding forms, {len(_FFZ_READS)} read positions), every read the guard decides is "
+    "the one CPython made, each form is decided as the order rule states, and the guard decides reads both ways",
+    not _ffz_cwrong and _ffz_cdec[True] > 0 and _ffz_cdec[False] > 0 and _ffz_cran == set(_FFZ_BINDS)
+    and _ffz_cprec == _ffz_cprec_want,
+    f"decided {_ffz_cdec}, unrun binds {sorted(set(_FFZ_BINDS) - _ffz_cran)}, precision "
+    f"{ {k: v for k, v in _ffz_cprec.items() if v != _ffz_cprec_want[k]} }, wrong {len(_ffz_cwrong)}: "
+    + " | ".join(_ffz_cwrong[:3]),
+)
+
+# `tree_refusals` is what reads tests/plants.py: a scratch tree whose seam script
+# copies a binding only that file holds is refused with it, and held without it.
+import tempfile as _ffz_tempfile  # noqa: E402
+
+with _ffz_tempfile.TemporaryDirectory() as _ffz_tmp:
+    _ffz_tests = Path(_ffz_tmp) / "tests"
+    _ffz_tests.mkdir()
+    (Path(_ffz_tmp) / _ffz.FROZEN_SCRIPT).write_text("X = 0\n")
+    (Path(_ffz_tmp) / _ffz.MANIFEST).write_text(json.dumps({"lines": 1, "seam_pins": {}, "spans": []}))
+    (_ffz_tests / "features_plan.py").write_text("K = 1\n")
+    _ffz_tree_bare = _ffz.tree_refusals(Path(_ffz_tmp))
+    (Path(_ffz_tmp) / _ffz.PLANTS).write_text("K = 1\n")
+    _ffz_tree_plants = _ffz.tree_refusals(Path(_ffz_tmp))
+R.check(
+    "null control (copy, the tree read): a seam script's copy of a binding only tests/plants.py holds is "
+    "refused once that file is in the tree, and not before",
+    _ffz_tree_bare == [] and len(_ffz_tree_plants) == 1
+    and _ffz_tree_plants[0].startswith("copy: tests/features_plan.py:1 binds K,"),
+    f"{_ffz_tree_bare} {_ffz_tree_plants}",
+)
+
 sys.path.insert(0, str(_FFZ_ROOT / "tools" / "policy"))
 import budget_raise_gate as _ffz_brg  # noqa: E402
 
@@ -45622,6 +48033,128 @@ R.check(
     and _ffz_brg.file_raises(_ffz.MANIFEST, _FFZ_MAN_TEXT, _ffz_down) == []
     and _ffz_brg.file_raises(_ffz.MANIFEST, _FFZ_MAN_TEXT, _FFZ_MAN_TEXT) == [],
     f"rules {_ffz_rules}; {str(_ffz_raises)[:500]}",
+)
+
+
+# R11-MUTPIN-sensor: the entity-state behaviours sensor.py's unpinned GUARD_OFF,
+# CMP_BOUND and RAISE_DEL sites carry, each driven on the input that separates
+# the branch from its fall-through (tests/mutation_ledger/killed_by/sensor.py/).
+_mp_when = datetime(2026, 1, 2, 3, 4, tzinfo=UTC)
+_mp_status = sensor.OptimizationStatusSensor(FakeCoordinator({"optimization_status": "optimal"}), ENTRY)
+_mp_next = sensor.NextOptimizationSensor(FakeCoordinator({"next_optimization": _mp_when}), ENTRY)
+_mp_last = sensor.LastOptimizationSensor(FakeCoordinator({"last_optimization": _mp_when}), ENTRY)
+R.check(
+    "mutpin: the solver status, next and last optimisation sensors publish the payload's own value",
+    _mp_status.native_value == "optimal"
+    and _mp_next.native_value == _mp_when and _mp_last.native_value == _mp_when,
+    f"{_mp_status.native_value!r} {_mp_next.native_value!r} {_mp_last.native_value!r}",
+)
+
+
+def _mp_solar(diagnostics):
+    return sensor.SolarIrradianceSensor(
+        FakeCoordinator({**DATA, "solar_diagnostics": diagnostics}), ENTRY
+    ).extra_state_attributes
+
+
+_mp_solar_attrs, _mp_solar_bare = _mp_solar({"mp_probe": 1}), _mp_solar({})
+R.check(
+    "mutpin: the solar irradiance sensor merges the published solar diagnostics into its attributes, "
+    "and an empty block adds nothing",
+    _mp_solar_attrs.get("mp_probe") == 1 and "mp_probe" not in _mp_solar_bare,
+    f"{_mp_solar_attrs.get('mp_probe')!r}",
+)
+
+
+def _mp_insight(urgency, solar):
+    return sensor.PredictiveInsightSensor(FakeCoordinator({**DATA, "predictive_info": {
+        "pre_heat_urgency": urgency, "solar_reduction_factor": solar,
+    }}), ENTRY).native_value
+
+
+# The two thresholds are strict: 0.8 solar reduction and 0.5 urgency are the
+# last values that read normal; just past each, the other state.
+_mp_insights = (
+    _mp_insight(0, 0.8), _mp_insight(0, 0.79), _mp_insight(0.5, 1.0), _mp_insight(0.9, 1.0),
+)
+R.check(
+    "mutpin: predictive insight reads normal on exactly 0.8 solar reduction and exactly 0.5 urgency, "
+    "solar_anticipation below 0.8 and pre_heating above 0.5",
+    _mp_insights == ("normal", "solar_anticipation", "normal", "pre_heating"),
+    repr(_mp_insights),
+)
+_mp_plan_states = {}
+for _mp_cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor):
+    _mp_key = _mp_cls._plan_key
+    try:
+        _mp_none = _mp_cls(FakeCoordinator(None), ENTRY).native_value
+    except AttributeError as _mp_err:
+        _mp_none = f"raised {_mp_err}"
+    _mp_slot = {"start": "2026-01-01T00:00:00+00:00"}
+    _mp_plan_states[_mp_cls.__name__] = (
+        _mp_none,
+        _mp_cls(FakeCoordinator({_mp_key: {"slots": [_mp_slot], "active_now": True}}), ENTRY).native_value,
+        _mp_cls(FakeCoordinator({_mp_key: {"slots": [_mp_slot, _mp_slot], "active_now": False}}), ENTRY).native_value,
+    )
+R.check(
+    "mutpin: both plan sensors read 'no plan' before the first refresh (data None), 'heating now' on an "
+    "active plan, and the slot count on an inactive one",
+    all(v == ("no plan", "heating now", "2 slots planned") for v in _mp_plan_states.values()),
+    repr(_mp_plan_states),
+)
+_mp_contract = sensor.ContractComparisonSensor(
+    FakeCoordinator({k: v for k, v in DATA.items() if k != "contract_comparison"}), ENTRY
+)
+R.check(
+    "mutpin: the contract comparison sensor without a configured comparison waits for its configuration, "
+    "not for a settled month",
+    _mp_contract._waiting_for == "contract_comparison_configuration",
+    repr(_mp_contract._waiting_for),
+)
+
+
+def _mp_narrative(items):
+    try:
+        return sensor.PlanNarrativeSensor(
+            FakeCoordinator({**DATA, "insight": {"narrative": {"items": items}}}), ENTRY
+        ).native_value
+    except AttributeError as err:
+        return f"raised {err}"
+
+
+_mp_narratives = (
+    _mp_narrative({"reason": "preheat"}), _mp_narrative("preheat"),
+    _mp_narrative(["junk", {"reason": "preheat"}]), _mp_narrative([{"reason": "idle"}]),
+)
+R.check(
+    "mutpin: the plan narrative reads no state from items that are not a list, skips an item that is not "
+    "a mapping, and reads idle on an all-idle list",
+    _mp_narratives == (None, None, "preheat", "idle"),
+    repr(_mp_narratives),
+)
+
+
+# The mixin's contract for a subclass that names no precondition: it fails
+# loud on `available` rather than reading as available with no evidence. A
+# subclass is a reachable input (the mixin is a base every waits-for-evidence
+# sensor builds on); every in-tree one overrides `_waiting_for`.
+class _MpNoWaitingFor(sensor._WaitsForEvidenceMixin, sensor.HeatPumpOptimizerSensorBase):
+    _key, _attr_translation_key = "mp_no_waiting_for", "plan_narrative"
+
+
+try:
+    _mp_bare_available = _MpNoWaitingFor(FakeCoordinator(DATA), ENTRY).available
+except NotImplementedError:
+    _mp_bare_available = "NotImplementedError"
+_mp_wfe_inherit = sorted(
+    c.__name__ for c in _wfe_classes
+    if c._waiting_for is sensor._WaitsForEvidenceMixin._waiting_for
+)
+R.check(
+    "mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, "
+    "and every in-tree subclass overrides it",
+    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 7 and not _mp_wfe_inherit,
+    f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
 )
 
 sys.exit(R.close("ENTITY CHECKS"))

@@ -7,7 +7,8 @@ Synthetic installs only; no private data. The install is the issue's shape:
 a 504 l store behind a smart-write valve with a 40 l potable coil and the
 manual's 111 W standing loss at 65 degC (UA 111/45 W/K), eps 0.85 unless an
 arm says otherwise. Every arm prints ``RESULT name=value`` lines;
-no arm asserts, tests/features.py's R10-COMBI-TANK-STORE block does that.
+no arm asserts, tests/features.py's R10-COMBI-TANK-STORE block does that,
+except ``refused``, which exits 1 when its control reads dead.
 
 ``issue``: the battery's components and stored kWh at 55 degC for the
 workaround base offers (a 504 l "DHW tank" beside the 504 l buffer, both on
@@ -29,7 +30,30 @@ valve draw over the four hours before a 19-21 window, combi and separate.
 ``exchange``: a joint solve at a two-tier price day: the rounds the flux
 exchange took, the worst shortfall below the hot-water requirement, and the
 same solve with zero exchange rounds (the null), plus the solve's seconds,
-the published ``dhw_heating_cost`` and the tap's draw on the same day.
+the published ``dhw_heating_cost`` and the tap's draw on the same day. The
+rounds are the hot-water builds of any planner but the one handed in: the
+rounds build on a planner of their own, the handed one only commits. The
+same four figures again on the separate tank (``separate_*``), and per row
+the recount's (R11-SEAM-combi-split): the space heat the settled series
+draws from the store, the result's ``combi_dhw_fraction``, the fraction the
+shipped plan's own flux would give, the recounted hot-water kWh, and the
+bitwise ``repr`` of ``dhw_heating_cost``, ``predicted_savings`` and
+``predicted_cost`` the null controls compare across trees.
+
+``refused`` (R11-DHW-CANDIDATE-STAGE carry 20, the settle of outside pull
+request 3529, Bankaifan's): on ``r11_honest_dhw_runs.py combi``'s three
+solves (a start priced, cannot duty-cycle, and unengaged), each at the
+exchange's rounds and at zero rounds (the null), the kWh the store refuses
+at its rating, from the buffer node's ledger (``_step_buffer_refused``, the
+node a combi store is) over a replay of the solver's last
+``simulate_trajectory_with_dhw`` call on the published pair. Beside it the
+combined steps under the floor by ``r11_honest_dhw_runs.low()`` (floor 1.0
+kW, the running rule ``MIN_RUNNING_DRAW_KW``, slack 1e-9), how many carry hot
+water, and each counted step's index, levels and shortfall, so a solver
+tolerance residue at the floor does not read as double heating. Control:
+the same replay with hot water at ``max_electrical_power`` on every step,
+which must refuse heat; exits 1 when a control refuses none or no call
+matches the published pair.
 
 ``split_attrs``: the four hot-water readers a user sees (DHW Heating Cost,
 DHW Energy and DHW Cost sensors, the climate's ``dhw_heating_cost``) and one
@@ -48,6 +72,7 @@ reach one).
 """
 from __future__ import annotations
 
+import inspect
 import math
 import sys
 import time
@@ -56,7 +81,7 @@ from datetime import datetime
 
 import numpy as np
 
-from heatpump_optimizer import battery, mixing_valve
+from heatpump_optimizer import battery, heat_energy, mixing_valve
 from heatpump_optimizer import optimizer as optmod
 from heatpump_optimizer import thermal_model as tm
 from heatpump_optimizer.dhw_planner import DhwPlanner
@@ -177,31 +202,56 @@ def arm_lp_flux():
             print(f"RESULT lp_flux_{kind}_{label}_kwh={float(np.sum(plan.schedule)) * 0.25:.4f}")
 
 
+def _shipped_flux(opt, h, space, shipped, prior, draws):
+    """The space side's net flux under the shipped hot-water plan itself: the
+    exchange's ``net_under`` closure, rebuilt from its module-level parts."""
+    exo = optmod._combi_dhw_exo(opt.model, h, shipped, draws, prior)
+    temps = opt.model.simulate_trajectory(
+        initial_state=h.initial_state, power_schedule=space,
+        weather=optmod._with_buffer_exo(optmod.WeatherSeries.from_horizon(h), exo), dt_hours=h.dt,
+        valve_targets=h.valve_targets, step_hours=h.step_hours)[4]
+    return optmod.combi_space_net_kw(opt.model.params.dhw_store, temps, exo, h.dt)
+
+
 def arm_exchange():
     prices = np.full(96, 1.5)
     prices[:20] = 0.8
     prices[64:80] = 4.0
     rounds_taken = []
     real = optmod._combi_flux_exchange
+    fraction_of = getattr(heat_energy, "combi_dhw_fraction", None)
+    seen = {}
 
     def counted(opt, h, planner_, space, dhw, draws, p_max):
+        # The rounds build on a planner of their own, not the one handed in
+        # (the commit build's), so the count is of builds by any other planner.
         calls = {"n": 0}
-        build = planner_._build_dhw_requirements
+        build = DhwPlanner._build_dhw_requirements
 
-        def wrapped(*a, **k):
-            calls["n"] += 1
-            return build(*a, **k)
+        def wrapped(self, *a, **k):
+            calls["n"] += self is not planner_
+            seen["settled"] = k.get("tank_exo_kw")
+            return build(self, *a, **k)
 
-        planner_._build_dhw_requirements = wrapped
+        DhwPlanner._build_dhw_requirements = wrapped
         try:
-            return real(opt, h, planner_, space, dhw, draws, p_max)
+            shipped = real(opt, h, planner_, space, dhw, draws, p_max)
+            if seen.get("settled") is not None:
+                seen["shipped"] = _shipped_flux(opt, h, space, shipped, seen["settled"], draws)
+                seen["draws"], seen["dt"] = draws, h.dt
+            return shipped
         finally:
+            DhwPlanner._build_dhw_requirements = build
             rounds_taken.append(calls["n"])
 
-    for label, rounds in (("exchange", None), ("null", 0)):
-        o = opt_for(params())
+    rows = (("exchange", True, None), ("null", True, 0),
+            ("separate_exchange", False, None), ("separate_null", False, 0))
+    for label, combi, rounds in rows:
+        o = opt_for(params(combi=combi))
         saved = optmod._COMBI_EXCHANGE_ROUNDS
         optmod._combi_flux_exchange = counted
+        seen.clear()
+        rounds_taken.clear()
         if rounds is not None:
             optmod._COMBI_EXCHANGE_ROUNDS = rounds
         try:
@@ -216,15 +266,109 @@ def arm_exchange():
             optmod._COMBI_EXCHANGE_ROUNDS = saved
         req = np.asarray(o._dhw_requirement)
         gap = float(np.max(req - np.asarray(r.dhw_temp_trajectory)[1:req.size + 1]))
+        dhw_kwh = float(np.sum(r.dhw_power_schedule)) * 0.25
         print(f"RESULT {label}_rounds={rounds_taken[-1] if rounds_taken else 0}")
         print(f"RESULT {label}_worst_shortfall_c={gap:.3f}")
-        print(f"RESULT {label}_dhw_kwh={float(np.sum(r.dhw_power_schedule)) * 0.25:.3f}")
+        print(f"RESULT {label}_dhw_kwh={dhw_kwh:.3f}")
         # What the user sees for the same day: the published DHW Heating Cost
         # (next 24 h), and the tap's own draw the store serves (kWh_th).
         print(f"RESULT {label}_published_dhw_heating_cost={r.dhw_heating_cost:.3f}")
         draws = o.model.dhw_draw_rates(np.arange(96) * 0.25 % 24.0)
         print(f"RESULT {label}_tap_draw_kwh_th={float(np.sum(draws)) * 0.25:.3f}")
         print(f"RESULT {label}_solve_s={secs:.2f}")
+        # The recount (R11-SEAM-combi-split): the space heat the settled
+        # series draws from the store, the fraction the result carries, the
+        # fraction the shipped plan's own flux would give, and the bitwise
+        # figures the null controls compare (repr, so a last-bit move shows).
+        settled = seen.get("settled")
+        drawn = None if settled is None else float(np.sum(np.maximum(-np.asarray(settled), 0.0))) * 0.25
+        fraction = getattr(r, "combi_dhw_fraction", None)
+        shipped = (None if fraction_of is None or "shipped" not in seen
+                   else fraction_of(seen["draws"], seen["shipped"], seen["dt"]))
+        print(f"RESULT {label}_space_drawn_kwh_th={'none' if drawn is None else f'{drawn:.3f}'}")
+        print(f"RESULT {label}_fraction={fraction!r}")
+        print(f"RESULT {label}_fraction_shipped_flux={shipped!r}")
+        print(f"RESULT {label}_dhw_kwh_recounted={dhw_kwh * (1.0 if fraction is None else fraction):.3f}")
+        print(f"RESULT {label}_dhw_heating_cost_repr={r.dhw_heating_cost!r}")
+        print(f"RESULT {label}_predicted_savings={r.predicted_savings!r}")
+        print(f"RESULT {label}_predicted_cost={r.predicted_cost!r}")
+
+
+def _refused_kwh(model, kw: dict, dhw=None) -> float:
+    """kWh the combi store refuses at its rating over one replayed
+    ``simulate_trajectory_with_dhw`` call: the buffer node's ledger
+    (``_step_buffer_refused``, kW) times dt, summed over the steps (the
+    combi store is the buffer node, so ``store_step``'s refused term is not
+    the one it books). ``kw`` is the call's bound arguments; ``dhw``
+    replaces its hot-water schedule."""
+    kw = dict(kw, **({} if dhw is None else {"dhw_power_schedule": dhw}))
+    dt, seen, step = kw.get("dt_hours", 0.25), [], tm.ThermalModel.simulate_step
+
+    def booked(self, *a, **k):
+        out = step(self, *a, **k)
+        seen.append(self._step_buffer_refused)
+        return out
+
+    tm.ThermalModel.simulate_step = booked
+    try:
+        model.simulate_trajectory_with_dhw(**kw)
+    finally:
+        tm.ThermalModel.simulate_step = step
+    return float(np.sum(seen)) * dt
+
+
+def arm_refused():
+    """Carry 20 (R11-DHW-CANDIDATE-STAGE; outside pull request 3529,
+    Bankaifan's): the heat the walk refuses at the store's limit, engaged
+    and unengaged, at the exchange's rounds and at zero rounds (the null),
+    beside the combined steps under the floor ``low()`` counts. Exits 1 when
+    the control (hot water at p_max on every step) refuses nothing."""
+    sys.path.insert(0, __file__.rsplit("/", 1)[0])
+    from r11_honest_dhw_runs import _combi_solve, low
+
+    floor, slack = 1.0, 1e-9  # the fixture's min_electrical_power, low()'s own slack
+    trajectory, dead = tm.ThermalModel.simulate_trajectory_with_dhw, 0
+    for label, cost, clamp in (("start_priced", 0.5, False), ("cannot_duty_cycle", 0.0, True),
+                               ("unengaged", 0.0, False)):
+        for rounds in (optmod._COMBI_EXCHANGE_ROUNDS, 0):
+            calls = []
+
+            def recorded(self, *a, **k):
+                bound = inspect.signature(trajectory).bind(self, *a, **k)
+                calls.append((self, bound.arguments))
+                return trajectory(self, *a, **k)
+
+            saved = optmod._COMBI_EXCHANGE_ROUNDS
+            tm.ThermalModel.simulate_trajectory_with_dhw, optmod._COMBI_EXCHANGE_ROUNDS = recorded, rounds
+            try:
+                opt, res, _calls = _combi_solve(cost, clamp)
+            finally:
+                tm.ThermalModel.simulate_trajectory_with_dhw, optmod._COMBI_EXCHANGE_ROUNDS = trajectory, saved
+            space = np.asarray(res.power_schedule, float)
+            dhw = np.asarray(res.dhw_power_schedule, float)
+            match = [c for c in calls if np.array_equal(np.asarray(c[1]["space_power_schedule"], float), space)
+                     and np.array_equal(np.asarray(c[1]["dhw_power_schedule"], float), dhw)]
+            tag = f"{label}_rounds{rounds}"
+            print(f"RESULT {tag}_replay_matched={int(bool(match))}")
+            if not match:
+                dead += 1
+                continue
+            model, kw = match[-1]
+            kw = {k: v for k, v in kw.items() if k != "self"}
+            total = space + dhw
+            counted = np.flatnonzero((total > tm.MIN_RUNNING_DRAW_KW) & (total < floor - slack))
+            assert len(counted) == low(total, floor)[0]
+            control = _refused_kwh(model, kw, np.full(dhw.size, model.params.max_electrical_power))
+            dead += control <= 0.0
+            print(f"RESULT {tag}_refused_kwh={_refused_kwh(model, kw):.3f}")
+            print(f"RESULT {tag}_control_pmax_refused_kwh={control:.3f}")
+            print(f"RESULT {tag}_combined_under_floor={len(counted)}")
+            print(f"RESULT {tag}_combined_under_floor_with_hot_water={int(np.sum(dhw[counted] > 0.0))}")
+            for i in counted:
+                print(f"RESULT {tag}_step{i}_space_kw={space[i]:.9f} dhw_kw={dhw[i]:.9f}"
+                      f" shortfall_kw={floor - total[i]:.3e}")
+    print(f"RESULT refused_dead_controls={dead}")
+    return 1 if dead else 0
 
 
 def _swapped(fn, old, new):
@@ -335,10 +479,9 @@ def arm_split_attrs():
 ARMS = {
     "issue": arm_issue, "off_identity": arm_off_identity, "balance": arm_balance,
     "ua_zero": lambda: arm_balance(ua_zero=True), "eps_null": arm_eps_null,
-    "legionella_eps": arm_legionella_eps, "lp_flux": arm_lp_flux, "exchange": arm_exchange,
+    "legionella_eps": arm_legionella_eps, "lp_flux": arm_lp_flux, "exchange": arm_exchange, "refused": arm_refused,
     "equiv": arm_equiv, "split_attrs": arm_split_attrs,
 }
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or list(ARMS):
-        ARMS[name]()
+    sys.exit(max([ARMS[name]() or 0 for name in sys.argv[1:] or list(ARMS)]))

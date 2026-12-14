@@ -30,6 +30,37 @@ class ServiceValidationError(HomeAssistantError):
     """A service was called with invalid data."""
 
 
+class Unauthorized(HomeAssistantError):
+    """An action the calling user may not take (upstream ``exceptions.py``).
+
+    The constructor is upstream's: the message is the class name, and a
+    missing ``user_id`` is read off the context.
+    """
+
+    def __init__(
+        self,
+        context=None,
+        user_id=None,
+        entity_id=None,
+        config_entry_id=None,
+        perm_category=None,
+        permission=None,
+    ) -> None:
+        super().__init__(self.__class__.__name__)
+        self.context = context
+        if user_id is None and context is not None:
+            user_id = context.user_id
+        self.user_id = user_id
+        self.entity_id = entity_id
+        self.config_entry_id = config_entry_id
+        self.perm_category = perm_category
+        self.permission = permission
+
+
+class UnknownUser(Unauthorized):
+    """A call made with a user id the auth store does not hold."""
+
+
 class IntegrationError(HomeAssistantError):
     """Base class for errors raised during integration setup.
 

@@ -429,7 +429,7 @@ if [ "${1:-}" = "--self-test" ]; then
   OLD=1111111111111111111111111111111111111111
   KEEP=abc1234
   mk_body() { # file, the `## Head` section's content
-    printf '## Head\n\n%s\n\n## Mutation proof\n\nm\n\n## Null control\n\nn\n\n## Figures\n\nf\n\n## Red checks\n\nnone\n\n## Forward-carry\n\nnone\n\n## Friction\n\nnone\n' "$2" > "$1"
+    printf '## Head\n\n%s\n\n## Mutation proof\n\nm\n\n## Null control\n\nn\n\n## Figures\n\nf\n\n## Red checks\n\nnone\n\n## Forward-carry\n\nnone\n\n## Friction\n\nnone\n\n## Contribution licence\n\n- [x] I certify the three points of the contributing guide'"'"'s licence section.\nThird-party: none\n' "$2" > "$1"
   }
   mk_body "$W/prose.md" "\`$OLD\`
 

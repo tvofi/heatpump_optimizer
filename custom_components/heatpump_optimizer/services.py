@@ -1,4 +1,4 @@
-"""The domain's fifteen services: schemas, handlers and registration.
+"""The domain's sixteen services: schemas, handlers and registration.
 
 Moved verbatim from ``__init__.py`` (#222, the decomposition program's
 opener; the block used to be ``_async_register_services`` and the module
@@ -13,10 +13,12 @@ unload: the services belong to the domain for the life of the process.
 """
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Mapping
 from datetime import timedelta
 from functools import partial
+from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
@@ -25,9 +27,11 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
 
 from . import away as away_mode
+from . import boost
 from . import comfort_band
 from . import debugger
 from . import mixing_valve
@@ -75,6 +79,7 @@ from .const import (
     SERVICE_RESTORE_SNAPSHOT,
     SERVICE_RUN_OPTIMIZATION,
     SERVICE_SET_AWAY,
+    SERVICE_SET_BOOST,
     SERVICE_SET_MODE,
     SERVICE_SET_THERMAL_PARAMS,
     SERVICE_SIMULATE_PLAN,
@@ -85,6 +90,7 @@ from .const import (
     topology_layout_valid,
 )
 from .config_flow import identity_update, option_range
+from .entity import has_hot_water
 from .coordinator import (
     HeatPumpOptimizerConfigEntry,
     HeatPumpOptimizerCoordinator,
@@ -101,10 +107,12 @@ from .dhw_schedule import (
     parse_windows,
 )
 from .manual_plan import ManualPlanError, build_override
+from .wood_fuel import WOOD_SLOT_ERRORS
 from .thermal_model import (
     SINGLE_ZONE_HOUSE_FIELDS,
     TWO_ZONE_FIELDS,
     ThermalParameters,
+    dhw_enabled_from_config,
     two_zone_from_config,
 )
 
@@ -190,6 +198,24 @@ SERVICE_SCHEMA_SET_AWAY = vol.All(
         }
     ),
     _set_away_requires_a_field,
+)
+
+# The card's boost row: one channel of one entry, started for ``duration``
+# minutes, extended by ``extend`` minutes, or cancelled with ``active: false``.
+# Neither length given starts the switch's two hours; both is refused here.
+# The range is judged in the handler, so its refusal is translated.
+# ``block: true`` blocks instead: the card's block panel sends channel
+# ``all`` (every channel the entry has) with a length; a single channel's
+# block is its switch's two-hour press, no length.
+SERVICE_SCHEMA_SET_BOOST = vol.Schema(
+    {
+        vol.Required("channel"): vol.In((*boost.CHANNELS, boost.CHANNEL_ALL)),
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("active", default=True): cv.boolean,
+        vol.Optional("block", default=False): cv.boolean,
+        vol.Exclusive("duration", "length"): vol.Coerce(float),
+        vol.Exclusive("extend", "length"): vol.Coerce(float),
+    }
 )
 
 # Assign one optional sensor from the card's setup diagram (item 32).
@@ -384,9 +410,7 @@ def _quiet_schedule_fields(data: dict[str, Any]) -> dict[str, Any]:
     the rows, and is a real value — plus the silent power fraction as
     given. Refuses an unparseable spec with the apply-schedule error key.
     """
-    out: dict[str, Any] = _refuse_quiet(
-        data, "apply_schedule_invalid_quiet_windows", "", "", ""
-    )
+    out: dict[str, Any] = _refuse_quiet(data, "", "", "")
     # A fraction the call names is stored as named, the default included:
     # an explicit 1.0 resets a stored lower fraction (carry 56724b85), and
     # only an absent field leaves the stored one alone.
@@ -412,7 +436,7 @@ def _refuse_quiet_conflicts(
     for entry in targets:
         stored = {**entry.data, **entry.options}
         _refuse_quiet(
-            updates, "apply_schedule_invalid_quiet_windows",
+            updates,
             str(stored.get(CONF_QUIET_SILENT_WINDOWS) or ""),
             str(stored.get(CONF_QUIET_OFF_WINDOWS) or ""),
             str(stored.get(CONF_DHW_WINDOWS) or ""),
@@ -420,9 +444,81 @@ def _refuse_quiet_conflicts(
         )
 
 
+#: The English exception catalogue Home Assistant itself translates from,
+#: read once at import (outside the event loop): the untranslated fallback of
+#: a refusal whose key is chosen at run time is its catalogue message.
+_ENGLISH_EXCEPTIONS: dict[str, dict[str, str]] = json.loads(
+    (Path(__file__).parent / "translations" / "en.json").read_text(encoding="utf-8")
+)["exceptions"]
+
+
+def _english(key: str, placeholders: Mapping[str, str]) -> str:
+    """The catalogue's English for ``key``, filled from ``placeholders`` (#3798).
+
+    A refusal's fallback states what its translation states, filled with the
+    caller's own values, never an exception's English. A key or placeholder
+    the catalogue does not hold leaves the key itself.
+    """
+    try:
+        return _ENGLISH_EXCEPTIONS[key]["message"].format(**placeholders)
+    except (KeyError, IndexError, ValueError):
+        return key
+
+
+def _windows_refused(reason: str, token: str) -> ServiceValidationError:
+    """The refusal of a window spec, in the user's language (#3798).
+
+    One translation key per rule the text broke (``DHWWindowError.reason``),
+    filled with the part of the user's own text that broke it.
+    """
+    return ServiceValidationError(
+        _english(f"windows_{reason}", {"token": token}),
+        translation_domain=DOMAIN,
+        translation_key=f"windows_{reason}",
+        translation_placeholders={"token": token},
+    )
+
+
+def _simulate_refused(entry_ids: str, answer: dict[str, Any]) -> HomeAssistantError:
+    """The refusal of a what-if whose first failing entry answered ``answer``.
+
+    Every error code is a translation key of its own (#3798). It is filled
+    with the entry ids or, for a window spec, the part of the user's text that
+    broke it. A solve's failure, whose English the coordinator has logged, is
+    ``simulate_plan_failed``.
+    """
+    error = answer["error"]
+    if error.startswith("invalid_windows:"):
+        return _windows_refused(answer["error_reason"], answer["error_token"])
+    if error == "no_plan":
+        return HomeAssistantError(
+            f"The what-if simulation could not run for {entry_ids}: "
+            "no plan exists yet, so there is nothing to compare "
+            "against; wait for the first optimization to complete",
+            translation_domain=DOMAIN,
+            translation_key="simulate_plan_no_plan",
+            translation_placeholders={"entry_ids": entry_ids},
+        )
+    if error == "no_prices":
+        return HomeAssistantError(
+            f"The what-if simulation could not run for {entry_ids}: "
+            "fewer than four electricity price steps were available",
+            translation_domain=DOMAIN,
+            translation_key="simulate_plan_no_prices",
+            translation_placeholders={"entry_ids": entry_ids},
+        )
+    return HomeAssistantError(
+        f"The what-if simulation could not run for {entry_ids}",
+        translation_domain=DOMAIN,
+        translation_key=(
+            f"simulate_plan_{error}" if error in WOOD_SLOT_ERRORS else "simulate_plan_failed"
+        ),
+        translation_placeholders={"entry_ids": entry_ids},
+    )
+
+
 def _refuse_quiet(
     data: dict[str, Any],
-    translation_key: str,
     stored_silent: str,
     stored_off: str,
     stored_dhw: str,
@@ -438,12 +534,7 @@ def _refuse_quiet(
     try:
         updates = _canonical_quiet_updates(data)
     except DHWWindowError as err:
-        raise ServiceValidationError(
-            f"Invalid quiet windows: {err}",
-            translation_domain=DOMAIN,
-            translation_key=translation_key,
-            translation_placeholders={"error": str(err)},
-        ) from err
+        raise _windows_refused(err.reason, err.token) from err
     effective = {
         CONF_QUIET_SILENT_WINDOWS: str(
             updates.get(CONF_QUIET_SILENT_WINDOWS, stored_silent) or ""
@@ -464,8 +555,10 @@ def _refuse_quiet(
         raise ServiceValidationError(
             f"Overlapping quiet windows: {overlap}",
             translation_domain=DOMAIN,
-            translation_key="quiet_windows_overlap",
-            translation_placeholders={"overlap": overlap},
+            translation_key=f"quiet_windows_overlap_{overlap.kind}",
+            translation_placeholders={
+                "window": overlap.window, "other": overlap.other, "day": overlap.day,
+            },
         )
     return updates
 
@@ -534,6 +627,7 @@ SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
         vol.Optional("ecl110_displace_max"): vol.All(
             vol.Coerce(float), vol.Range(min=0, max=30)
         ),
+        vol.Optional("entry_id"): cv.string,
     }
 )
 
@@ -651,6 +745,94 @@ async def handle_set_away(hass: HomeAssistant, call: ServiceCall) -> None:
         await coord.async_set_away(**kwargs)
 
 
+def _boost_minutes(call: ServiceCall, key: str) -> timedelta | None:
+    """``call``'s ``key`` in minutes as a length; refused outside the boost's bounds."""
+    minutes = call.data.get(key)
+    if minutes is None:
+        return None
+    try:
+        length: timedelta | None = timedelta(minutes=minutes)
+    except (ValueError, OverflowError):  # "nan", "inf", 1e300: ``vol.Coerce(float)`` admits them
+        length = None
+    if length is None or boost.length_refused(length):
+        low, high = (int(b.total_seconds() // 60) for b in (boost.BOOST_MIN, boost.BOOST_MAX))
+        raise ServiceValidationError(
+            f'Invalid {key} "{minutes:g}": a boost or block lasts {low} to {high} minutes',
+            translation_domain=DOMAIN,
+            translation_key="boost_invalid_duration",
+            translation_placeholders={
+                "field": key, "value": f"{minutes:g}", "min": str(low), "max": str(high)},
+        )
+    return length
+
+
+def _refuse_block_shape(call: ServiceCall, channel: str, block: bool) -> None:
+    """Refuse ``all`` without ``block``, and a single channel's block given a
+    length: no single-channel chosen-length block exists (its switch is two
+    hours). A single channel's lengthless block passes."""
+    if block and channel != boost.CHANNEL_ALL and not any(call.data.get(k) is not None for k in ("duration", "extend")):
+        return
+    if channel == boost.CHANNEL_ALL:
+        raise ServiceValidationError(
+            "A channel of all needs block: true: it blocks every channel and boosts none",
+            translation_domain=DOMAIN,
+            translation_key="boost_all_needs_block",
+        )
+    raise ServiceValidationError(
+        f"A block of {channel} alone is the switch's two-hour block: it takes no duration or extend; "
+        "use channel all for a block of another length",
+        translation_domain=DOMAIN,
+        translation_key="block_length_needs_all",
+        translation_placeholders={"channel": channel},
+    )
+
+
+def _refuse_hot_water_without_tank(
+    coords: list[tuple[str, Any]], translation_key: str, consequence: str,
+    **placeholders: str,
+) -> None:
+    """Refuse a hot-water request when a targeted entry has no hot water.
+
+    The one tank-less check of the services that act on a tank: an entry
+    without hot water (``has_hot_water``) is named and the whole call refused
+    before anything is written to any target.
+    """
+    tankless = [entry_id for entry_id, coord in coords if not has_hot_water(coord)]
+    if not tankless:
+        return
+    entry_ids = ", ".join(tankless)
+    raise ServiceValidationError(
+        f"No hot water is configured for {entry_ids}: {consequence}",
+        translation_domain=DOMAIN,
+        translation_key=translation_key,
+        translation_placeholders={"entry_ids": entry_ids, **placeholders},
+    )
+
+
+async def handle_set_boost(hass: HomeAssistant, call: ServiceCall) -> None:
+    """Start, extend or cancel one boost channel, or a block, of each targeted entry (``boost.press``)."""
+    channel, active, block = call.data["channel"], call.data["active"], call.data["block"]
+    if (channel == boost.CHANNEL_ALL) != block:
+        _refuse_block_shape(call, channel, block)
+    duration = _boost_minutes(call, "duration")
+    extend = _boost_minutes(call, "extend")
+    targets = _loaded_entries(hass, call.data.get("entry_id"))
+    if active and channel == boost.CHANNEL_DHW:
+        _refuse_hot_water_without_tank(
+            [(e.entry_id, e.runtime_data) for e in targets],
+            "boost_no_hot_water", "there is no tank to boost")
+    for entry in targets:
+        coord = entry.runtime_data
+        setter = boost.set_block if block else boost.set_channel
+        write = setter(
+            coord, channel, active, refresh=False,
+            duration=duration or timedelta(hours=boost.BOOST_HOURS), extend=extend)
+        await boost.press(
+            coord, write, publish=coord.async_update_listeners,
+            spawn=partial(entry.async_create_background_task, hass,
+                          name="heatpump_optimizer_action_refresh"))
+
+
 async def handle_set_mode(hass: HomeAssistant, call: ServiceCall) -> None:
     """Handle the set_mode service call."""
     mode = call.data["mode"]
@@ -658,7 +840,9 @@ async def handle_set_mode(hass: HomeAssistant, call: ServiceCall) -> None:
     for _entry_id, coord in _loaded_coordinators(hass):
         await coord.async_set_mode(mode)
 
-def _refuse_zone_fields_on_one_zone(hass: HomeAssistant, params: Mapping[str, Any]) -> None:
+def _refuse_zone_fields_on_one_zone(
+    targets: list[tuple[str, Any]], params: Mapping[str, Any]
+) -> None:
     """Refuse a floor's mass, the inter-zone transfer or the radiator share
     for a one-zone model (R11-LATE-P2-ZONE-GATE), the mirror of the rule below.
 
@@ -671,7 +855,7 @@ def _refuse_zone_fields_on_one_zone(hass: HomeAssistant, params: Mapping[str, An
     asked = {k: v for k, v in params.items() if k in TWO_ZONE_FIELDS and v is not None}
     if not asked:
         return
-    for _entry_id, coord in _loaded_coordinators(hass):
+    for _entry_id, coord in targets:
         if not two_zone_from_config({**coord.effective_config, **asked}):
             field = next(iter(asked))
             raise ServiceValidationError(
@@ -685,7 +869,9 @@ def _refuse_zone_fields_on_one_zone(hass: HomeAssistant, params: Mapping[str, An
             )
 
 
-def _refuse_house_fields_on_two_zones(hass: HomeAssistant, params: Mapping[str, Any]) -> None:
+def _refuse_house_fields_on_two_zones(
+    targets: list[tuple[str, Any]], params: Mapping[str, Any]
+) -> None:
     """Refuse a whole-house mass or loss for a two-zone model (D17-s3-02).
 
     Only a one-zone model reads them (``SINGLE_ZONE_HOUSE_FIELDS``), so on
@@ -697,7 +883,7 @@ def _refuse_house_fields_on_two_zones(hass: HomeAssistant, params: Mapping[str, 
     field = next((k for k in SINGLE_ZONE_HOUSE_FIELDS if params.get(k) is not None), None)
     if field is None:
         return
-    for _entry_id, coord in _loaded_coordinators(hass):
+    for _entry_id, coord in targets:
         if two_zone_from_config(coord.effective_config):
             raise ServiceValidationError(
                 f"{field} applies to a one-zone model only; this install runs "
@@ -710,10 +896,29 @@ def _refuse_house_fields_on_two_zones(hass: HomeAssistant, params: Mapping[str, 
             )
 
 
+def _refuse_presence_without_tank(
+    params: Mapping[str, Any], targets: list[tuple[str, Any]]
+) -> None:
+    """Refuse ``dhw_windows`` or ``dhw_tank_volume`` naming an entry with no hot water.
+
+    Both are presence keys (``dhw_enabled_from_config``): stored on such an
+    entry they configured a tank it never had, and the plan heated it (carry 0
+    of R11-D12-apply-schedule-dhw). Switching hot water on is apply_topology's
+    ``dhw`` field, so the call is refused, as set_boost refuses a hot-water
+    boost there.
+    """
+    presence = sorted(k for k in _HOT_WATER_PRESENCE_KEYS if params.get(k) is not None)
+    if presence:
+        keys = ", ".join(presence)
+        _refuse_hot_water_without_tank(
+            targets, "set_thermal_params_no_hot_water",
+            f"{keys} would configure a tank it does not have", keys=keys)
+
+
 async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> None:
     """Handle the set_thermal_parameters service call."""
     params = dict(call.data)
-    targets = _loaded_coordinators(hass)
+    targets = _loaded_coordinators(hass, params.pop("entry_id", None))
 
     # The hot water windows are parsed before anything is written. The
     # coordinator used to log a WARNING and silently drop an unparseable
@@ -733,15 +938,9 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
             parse_windows(raw_windows)
             parse_weekly_windows(raw_windows)
         except DHWWindowError as err:
-            raise ServiceValidationError(
-                f"Invalid hot water windows {raw_windows!r}: {err}",
-                translation_domain=DOMAIN,
-                translation_key="set_thermal_params_invalid_dhw_windows",
-                translation_placeholders={
-                    "windows": str(raw_windows),
-                    "error": str(err),
-                },
-            ) from err
+            raise _windows_refused(err.reason, err.token) from err
+
+    _refuse_presence_without_tank(params, targets)
 
     # #1910: the quiet specs get the same pre-write refusal, canonicalised
     # so what is stored is what the optimizer will read back, plus the
@@ -755,7 +954,7 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
         for _entry_id, coord in targets:
             stored = coord.effective_config
             _refuse_quiet(
-                params, "set_thermal_params_invalid_quiet_windows",
+                params,
                 str(stored.get(CONF_QUIET_SILENT_WINDOWS) or ""),
                 str(stored.get(CONF_QUIET_OFF_WINDOWS) or ""),
                 coord.configured_dhw_windows(),
@@ -801,8 +1000,8 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
                     },
                 )
 
-    _refuse_house_fields_on_two_zones(hass, params)
-    _refuse_zone_fields_on_one_zone(hass, params)
+    _refuse_house_fields_on_two_zones(targets, params)
+    _refuse_zone_fields_on_one_zone(targets, params)
 
     _LOGGER.info("Updating thermal parameters: %s", params)
     for _entry_id, coord in targets:
@@ -820,10 +1019,10 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
     ``{"error": ...}`` entry in its response — a contract its internal
     callers (the fuse advisor, the price tiles) consume — so the raise
     the action-exceptions rule wants (#294) happens here, where the only
-    consumer is a user. The card's what-if call already wraps
-    ``hass.callService`` in a try/except that renders the same localized
-    "could not simulate" line either way, and Home Assistant surfaces the
-    failed call as a toast.
+    consumer is a user. Every answer carrying an ``error`` key is refused,
+    an empty text too, so the card renders the refusal's translation from
+    its except branch and never the coordinator's English (#3798); Home
+    Assistant surfaces the failed call as a toast.
     """
     # ``None`` means "not supplied"; an empty string is a real value that
     # simulates removing the hot water demand windows entirely.
@@ -839,7 +1038,7 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
         ):
             stored = coord.effective_config
             overrides = {**overrides, **_refuse_quiet(
-                overrides, "simulate_plan_invalid_quiet_windows",
+                overrides,
                 str(stored.get(CONF_QUIET_SILENT_WINDOWS) or ""),
                 str(stored.get(CONF_QUIET_OFF_WINDOWS) or ""),
                 coord.configured_dhw_windows(),
@@ -847,49 +1046,12 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
             )}
         results[entry_id] = await coord.async_simulate(overrides, steady=True)
     errors = {
-        entry_id: answer["error"]
+        entry_id: answer
         for entry_id, answer in results.items()
-        if isinstance(answer, dict) and answer.get("error")
+        if isinstance(answer, dict) and "error" in answer  # an empty text too (#3798)
     }
     if errors:
-        entry_ids = ", ".join(errors)
-        error = next(iter(errors.values()))
-        if error == "no_plan":
-            raise HomeAssistantError(
-                f"The what-if simulation could not run for {entry_ids}: "
-                "no plan exists yet, so there is nothing to compare "
-                "against; wait for the first optimization to complete",
-                translation_domain=DOMAIN,
-                translation_key="simulate_plan_no_plan",
-                translation_placeholders={"entry_ids": entry_ids},
-            )
-        if error == "no_prices":
-            raise HomeAssistantError(
-                f"The what-if simulation could not run for {entry_ids}: "
-                "fewer than four electricity price steps were available",
-                translation_domain=DOMAIN,
-                translation_key="simulate_plan_no_prices",
-                translation_placeholders={"entry_ids": entry_ids},
-            )
-        if error.startswith("invalid_windows:"):
-            windows = str(overrides.get("dhw_windows", ""))
-            raise ServiceValidationError(
-                f"Invalid hot water windows {windows!r}: "
-                f"{error[len('invalid_windows: '):]}",
-                translation_domain=DOMAIN,
-                translation_key="simulate_plan_invalid_windows",
-                translation_placeholders={
-                    "windows": windows,
-                    "error": error[len("invalid_windows: "):],
-                },
-            )
-        raise HomeAssistantError(
-            f"The what-if simulation could not run for {entry_ids}: "
-            f"{error}",
-            translation_domain=DOMAIN,
-            translation_key="simulate_plan_failed",
-            translation_placeholders={"entry_ids": entry_ids, "error": str(error)},
-        )
+        raise _simulate_refused(", ".join(errors), next(iter(errors.values())))
     return {"results": results}
 
 async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
@@ -951,7 +1113,7 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
         # A slot can be an identity slot: re-derive the unique id with it,
         # as the options flow does (D10-s1-01).
         hass.config_entries.async_update_entry(
-            entry, options=options, unique_id=identity_update(hass, entry, options=options)
+            entry, options=options, **identity_update(hass, entry, options=options)
         )
 
     _LOGGER.info(
@@ -1070,15 +1232,7 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
                 else format_windows(parse_windows(raw))
             )
         except DHWWindowError as err:
-            raise ServiceValidationError(
-                f"Invalid hot water windows {raw!r}: {err}",
-                translation_domain=DOMAIN,
-                translation_key="apply_schedule_invalid_dhw_windows",
-                translation_placeholders={
-                    "windows": str(raw),
-                    "error": str(err),
-                },
-            ) from err
+            raise _windows_refused(err.reason, err.token) from err
 
     updates.update(_quiet_schedule_fields(data))  # #1910: quiet rows + fraction
 
@@ -1120,13 +1274,9 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
         ]
         if introduced:
             raise ServiceValidationError(
-                comfort_band.describe(introduced),
-                translation_domain=DOMAIN,
-                translation_key="apply_schedule_comfort_band_violation",
-                translation_placeholders={
-                    "violations": comfort_band.describe(introduced)
-                },
-            )
+                comfort_band.describe(introduced), translation_domain=DOMAIN,
+                translation_key=f"comfort_band_{introduced[0].variant}",
+                translation_placeholders=comfort_band.numbers(introduced))
 
     # The hot water minimum has to clear a deadband below the setpoint, and
     # the setpoint is per entry, so this cannot live in the schema. Check
@@ -1160,12 +1310,45 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
 
     updated: dict[str, Any] = {}
     for entry in targets:
-        options = {**dict(entry.options), **updates}
+        own = _hot_water_kept(
+            updates, {**entry.data, **entry.options}, _HOT_WATER_SCHEDULE_KEYS)
+        if not own:
+            continue
+        options = {**dict(entry.options), **own}
         hass.config_entries.async_update_entry(entry, options=options)
-        updated[entry.entry_id] = dict(updates)
+        updated[entry.entry_id] = own
 
-    _LOGGER.info("Applied schedule to %d entry(ies): %s", len(updated), updates)
+    if not updated:
+        return {"updated": {}, "reason": "nothing to apply"}
+    _LOGGER.info("Applied schedule to %d entry(ies): %s", len(updated), updated)
     return {"updated": updated}
+
+
+#: The schedule keys that set up a hot-water tank: its demand windows, its
+#: usable minimum and its setpoint (R11-D12-apply-schedule-dhw).
+_HOT_WATER_SCHEDULE_KEYS = frozenset({CONF_DHW_WINDOWS, CONF_DHW_MIN_TEMP, CONF_DHW_SETPOINT})
+#: The set_thermal_parameters keys that ``dhw_enabled_from_config`` reads as a
+#: tank's presence, refused on an entry with no hot water
+#: (R11-D12-apply-schedule-dhw, carry 0).
+_HOT_WATER_PRESENCE_KEYS = frozenset({CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME})
+
+
+def _hot_water_kept(
+    updates: dict[str, Any], stored: Mapping[str, Any], hot_water_keys: frozenset[str]
+) -> dict[str, Any]:
+    """The part of a validated service call one entry stores.
+
+    An entry with no hot water (``dhw_enabled_from_config``) stores none of
+    ``hot_water_keys``. ``dhw_windows`` is a presence key: stored on an entry
+    with no explicit switch, it configured a tank the install never had, and
+    the plan heated it (survey P2-G2). The minimum
+    and setpoint of an absent tank are settings nothing reads until a
+    topology change adopts them unseen. Switching hot water on is
+    ``apply_topology``'s ``dhw`` field.
+    """
+    if dhw_enabled_from_config(stored):
+        return dict(updates)
+    return {k: v for k, v in updates.items() if k not in hot_water_keys}
 
 def _manual_targets(
     hass: HomeAssistant, target_entry: str | None
@@ -1218,10 +1401,10 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
         )
     except ManualPlanError as err:
         raise ServiceValidationError(
-            str(err),
+            _english(f"manual_plan_{err.reason}", err.placeholders),
             translation_domain=DOMAIN,
-            translation_key="manual_plan_invalid_slots",
-            translation_placeholders={"error": str(err)},
+            translation_key=f"manual_plan_{err.reason}",
+            translation_placeholders=err.placeholders,
         ) from err
 
     applied: dict[str, Any] = {}
@@ -1345,11 +1528,13 @@ async def handle_diagnose_interval(hass: HomeAssistant, call: ServiceCall) -> di
     if failed:
         entry_ids = ", ".join(failed)
         error = next(iter(failed.values()))
+        # The worker's own text is for the log, not the user's language.
+        _LOGGER.warning("The interval diagnosis could not run for %s: %s", entry_ids, error)
         raise HomeAssistantError(
-            f"The interval diagnosis could not run for {entry_ids}: {error}",
+            f"The interval diagnosis could not run for {entry_ids}",
             translation_domain=DOMAIN,
             translation_key="diagnose_interval_failed",
-            translation_placeholders={"entry_ids": entry_ids, "error": error},
+            translation_placeholders={"entry_ids": entry_ids},
         )
     return {"diagnosis": reports}
 
@@ -1370,6 +1555,16 @@ def async_register_services(hass: HomeAssistant) -> None:
     entries a call acts on is decided when the call arrives, from the
     entries Home Assistant holds and their state, never from anything
     captured at setup.
+
+    The eight that write an entry's configuration (its options or entity
+    assignment) or its learned and stored state are registered through
+    ``async_register_admin_service``. A logged-in user who is not an
+    administrator is refused with ``Unauthorized`` before the handler runs; a
+    call with no user (an automation, a script) runs.
+    The helper passes ``supports_response`` through and returns the handler's
+    response from Home Assistant 2025.6.0, the floor ``hacs.json`` declares.
+    Operational controls (mode, away, boost, a manual plan) and the read-only
+    actions stay open to every user, as the entities they mirror are.
     """
     hass.services.async_register(
         DOMAIN,
@@ -1391,6 +1586,13 @@ def async_register_services(hass: HomeAssistant) -> None:
     )
     hass.services.async_register(
         DOMAIN,
+        SERVICE_SET_BOOST,
+        partial(handle_set_boost, hass),
+        schema=SERVICE_SCHEMA_SET_BOOST,
+    )
+    async_register_admin_service(
+        hass,
+        DOMAIN,
         SERVICE_SET_THERMAL_PARAMS,
         partial(handle_set_thermal_params, hass),
         schema=SERVICE_SCHEMA_SET_THERMAL_PARAMS,
@@ -1402,21 +1604,24 @@ def async_register_services(hass: HomeAssistant) -> None:
         schema=SERVICE_SCHEMA_SIMULATE_PLAN,
         supports_response=SupportsResponse.ONLY,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_APPLY_SCHEDULE,
         partial(handle_apply_schedule, hass),
         schema=SERVICE_SCHEMA_APPLY_SCHEDULE,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_ASSIGN_ENTITY,
         partial(handle_assign_entity, hass),
         schema=SERVICE_SCHEMA_ASSIGN_ENTITY,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_APPLY_TOPOLOGY,
         partial(handle_apply_topology, hass),
@@ -1437,21 +1642,24 @@ def async_register_services(hass: HomeAssistant) -> None:
         schema=SERVICE_SCHEMA_CLEAR_MANUAL_PLAN,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_RESTORE_SNAPSHOT,
         partial(handle_restore_snapshot, hass),
         schema=SERVICE_SCHEMA_RESTORE_SNAPSHOT,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_RESET_HEAT_LOSS,
         partial(handle_reset_heat_loss, hass),
         schema=SERVICE_SCHEMA_RESET_HEAT_LOSS,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_FACTORY_RESET,
         partial(handle_factory_reset, hass),
@@ -1465,7 +1673,8 @@ def async_register_services(hass: HomeAssistant) -> None:
         schema=SERVICE_SCHEMA_DIAGNOSE_INTERVAL,
         supports_response=SupportsResponse.OPTIONAL,
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_DEBUG_COLLECT,
         partial(handle_debug_collect, hass),

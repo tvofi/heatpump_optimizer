@@ -278,7 +278,7 @@ jobs:
           cache: pip
           cache-dependency-path: tests/requirements-*.txt
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: needs.closure-scope.outputs.fast_skip != 'skip'
         with:
           node-version: "22"
@@ -638,7 +638,7 @@ jobs:
           cache: pip
           cache-dependency-path: tests/requirements-*.txt
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: env.STAND_DOWN != 'true'
         with:
           node-version: "22"
@@ -721,7 +721,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
@@ -1231,8 +1231,14 @@ jobs:
         run: |
           git fetch --no-tags origin main
           set -o pipefail
+          # --budget-minutes schedules the drive by each driver's measured
+          # seconds (drive_pool admits no mutant that would end past it), so
+          # the job reports NOT RUN instead of reaching its 160-minute timeout,
+          # which cancelled it on 2026-11-28..30 (R11-INSTR-mutation-proof).
+          # 120 of 160 is the pin step's 260 of 340.
           python3 tests/mutation_table.py \
             --scope changed --base origin/main --max 10 --jobs 3 \
+            --budget-minutes 120 \
             | tee "$RUNNER_TEMP/mutation-table.txt"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1337,7 +1343,7 @@ jobs:
         shell: bash
         env:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PINNED: ${{ github.event.pull_request.base.sha }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ needs.mutation.outputs.count }}
         run: |
@@ -1371,7 +1377,7 @@ jobs:
           run=1
           if grep -qE '^MUTATION TABLE REFUSED -- [0-9]+ unpinned site\(s\) against' \
                "$RUNNER_TEMP/mutation-table.txt" \
-             && git show "$PR_BASE":tests/mutation_table.py > tests/_mutation_table_base.py \
+             && git show "$PINNED":tests/mutation_table.py > tests/_mutation_table_base.py \
              && grep -q -- '--pin-killed' tests/_mutation_table_base.py; then
             echo tests/_mutation_table_base.py >> .git/info/exclude
             grep -q -- '--budget-minutes' tests/_mutation_table_base.py \
@@ -1480,7 +1486,9 @@ jobs:
       fail-fast: false
       matrix:
         # The floor the integration supports (#514), and whatever is current.
-        image: ["2025.2.0", "stable"]
+        # `floor` is resolved by the composite action from hacs.json, so the
+        # lane follows the declared floor rather than a second literal.
+        image: ["floor", "stable"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -1505,7 +1513,8 @@ jobs:
   # pins the reach and the wiring. The cap is sized from the lane's own cost
   # budget: the owner fixture's `cpu_ratio` budget (tests/replay.py
   # COST_BUDGETS) on the slowest runner on record (REPLAY_SIZING_DRAW) is
-  # about 46.1 min of lane (`budget_wall_s`), and 60 leaves the check's
+  # about 62.3 min of lane (`budget_wall_s`; 46.1 before #3736 and #4070,
+  # R11-RED-4174-BISECT), and 79 is the least that leaves the check's
   # headroom over it. tests/replay.py reads this value and goes red when the
   # lane's wall time leaves too little of it (`headroom_offenders`).
   replay:
@@ -1515,7 +1524,7 @@ jobs:
       && github.event_name == 'pull_request'
       && needs.closure-scope.outputs.replay == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 79
     env:
       HPO_JOB_GRADES: nothing
     steps:
@@ -1723,7 +1732,7 @@ jobs:
           python3 tests/coverage_ratchet.py \
             --coverage "$RUNNER_TEMP/coverage/coverage.json"
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: ${{ !cancelled() && steps.changed.outputs.governance == 'true' }}
         with:
           node-version: "22"
@@ -2186,7 +2195,7 @@ jobs:
       # node, the pinned dependencies, nor strace. On any diff the gate can
       # scope -- full or scoped -- every one of these steps runs exactly as it
       # did before the fast lane existed.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: env.DOCS_ONLY_FAST != 'true' && env.MACHINERY_IDLE != 'true'
         with:
           node-version: "22"

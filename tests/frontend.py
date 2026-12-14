@@ -276,6 +276,98 @@ async def main() -> None:
         f"updated={res_stale_no_id.updated} created={res_stale_no_id.created}",
     )
 
+    # --- what each early return tells the user ----------------------------
+    # The log line is the whole user-facing outcome of these branches, so the
+    # level and wording are what the checks read.
+    async def _logged(hass, url=URL):
+        seen: list[logging.LogRecord] = []
+
+        class _All(logging.Handler):
+            def emit(self, record):
+                seen.append(record)
+
+        handler = _All(level=logging.DEBUG)
+        old_level = frontend._LOGGER.level
+        frontend._LOGGER.setLevel(logging.DEBUG)
+        frontend._LOGGER.addHandler(handler)
+        try:
+            await register(hass, url)
+        finally:
+            frontend._LOGGER.removeHandler(handler)
+            frontend._LOGGER.setLevel(old_level)
+        return seen
+
+    # Lovelace not set up yet (integration loaded first at startup): a debug
+    # note, never the INFO telling the user to add the resource by hand,
+    # which would be false a few seconds later.
+    seen = await _logged(types.SimpleNamespace(data={}))
+    check(
+        "absent lovelace data logs only the not-initialised debug note",
+        [r.levelno for r in seen] == [logging.DEBUG]
+        and "not initialised" in seen[0].getMessage(),
+        str([(r.levelname, r.getMessage()) for r in seen]),
+    )
+
+    # Object-style lovelace with no resources collection: the INFO naming the
+    # manual step, not a swallowed AttributeError reported as a failure.
+    seen = await _logged(
+        types.SimpleNamespace(
+            data={"lovelace": types.SimpleNamespace(mode="storage")}
+        )
+    )
+    check(
+        "object-style lovelace without resources gets the manual-add INFO, no warning",
+        [r.levelno for r in seen] == [logging.INFO]
+        and "resources unavailable" in seen[0].getMessage(),
+        str([(r.levelname, r.getMessage()) for r in seen]),
+    )
+
+    # The shadow-copy warning names another copy of the card file only: an
+    # unrelated resource, or our own entry under a stale query, is no
+    # shadowing copy and must not raise a false alarm.
+    res = Resources(
+        [
+            {"id": "u", "url": "/local/some-other-card.js"},
+            {"id": "s", "url": f"{CARD_URL_BASE}?v=2.8.0"},
+        ]
+    )
+    seen = await _logged(_hass(res))
+    check(
+        "no shadow-copy warning for an unrelated resource or our own stale entry",
+        not [r for r in seen if r.levelno >= logging.WARNING]
+        and [(i, d.get("url")) for i, d in res.updated] == [("s", URL)],
+        str([(r.levelname, r.getMessage()) for r in seen]),
+    )
+
+    # --- async_register_frontend: once per instance ------------------------
+    # Every config entry calls it; Home Assistant refuses a second static
+    # route on the same path, and a second resource pass is wasted churn.
+    class _Http:
+        def __init__(self):
+            self.calls = []
+
+        def register_static_path(self, url, path, cache_headers):
+            self.calls.append((url, path, cache_headers))
+
+    async def _executor(fn, *args):
+        return fn(*args)
+
+    once_res = Resources([])
+    once_http = _Http()
+    once_hass = types.SimpleNamespace(
+        data={"lovelace": types.SimpleNamespace(mode="storage", resources=once_res)},
+        http=once_http,
+        async_add_executor_job=_executor,
+    )
+    await frontend.async_register_frontend(once_hass, "9.9.9")
+    await frontend.async_register_frontend(once_hass, "9.9.9")
+    check(
+        "a second config entry registers neither the static path nor the resource again",
+        len(once_http.calls) == 1
+        and [d.get("url") for d in once_res.created] == [URL],
+        f"static={once_http.calls} created={once_res.created}",
+    )
+
     # --- _register_static_path: serving the card's JS itself -------------
     static = frontend._register_static_path
 

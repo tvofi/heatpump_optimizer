@@ -5,6 +5,22 @@ class HomeAssistant:
     pass
 
 
+class Context:
+    """Who triggered something; upstream's constructor and equality by ``id``."""
+
+    def __init__(self, user_id=None, parent_id=None, id=None) -> None:  # noqa: A002
+        import uuid
+
+        self.id = id or uuid.uuid4().hex
+        self.user_id = user_id
+        self.parent_id = parent_id
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Context) and self.id == other.id
+
+    __hash__ = None
+
+
 class ServiceCall:
     pass
 

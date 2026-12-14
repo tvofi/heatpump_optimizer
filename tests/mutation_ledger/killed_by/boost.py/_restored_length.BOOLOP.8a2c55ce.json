@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:_restored_length BOOLOP 8a2c55ce",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    if isinstance(hours, (int, float)) and admitted(\"boost\", {channel: {\"hours\": hours}}):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(hours, (int, float)) or admitted(\"boost\", {channel: {\"hours\": hours}}):`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

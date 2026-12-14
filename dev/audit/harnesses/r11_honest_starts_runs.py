@@ -1,11 +1,24 @@
 """R11-OUTSIDE-HONEST-STARTS-RUNS: what the committed runs ship, measured on one tree.
 
     PYTHONPATH=tests/hastub:custom_components:tests \\
-        python3 dev/audit/harnesses/r11_honest_starts_runs.py fixtures|c1|descents|grid|defaults|gradient|stress|kernels|identity|stage
+        python3 dev/audit/harnesses/r11_honest_starts_runs.py fixtures|c1|descents|grid|defaults|gradient|stress|kernels|identity|stage|scan|gap|approach|coopt
 
 Synthetic throughout; no private data. The finding is outside pull request
 3529 (Bankaifan), which has no finder harness; this one reproduces the pull
 request body's figures.
+
+``approach`` (R11-OUTSIDE-START-APPROACH, Bankaifan's comment 6944433306 on
+pull request 3670, whose series are one install's): series D's shape as
+1.25 kW falling 12.6 W/min to a 0.53 kW floor, 5-minute means. Printed: the
+excess over the floor (sum of (kW - 0.53) x 5/60), and runs of 15, 30, 45 and
+60 minutes from off as metered over floor energy; the same shape folded five
+times through ``draw_range.fold`` and the entry energy the learner reads;
+then a clamped 0.53 to 3.0 kW house solved with no approach and with the
+learned one: off-to-on edges per day, shipped and received energy, received
+energy cost, lowest room temperature, and the steps whose received space draw
+passes a 1.0 kW cap the shipped plan keeps. Null controls: a run already at
+the floor has no excess, and the plan with no approach receives its shipped
+array (exits 1 otherwise).
 
 ``fixtures``: the two golden plan scenarios that set a cycling cost
 (``cycling_cost``, ``everything_on``), captured by ``tests/golden.py`` on the
@@ -131,6 +144,32 @@ printed beside the clip distance (kW the relaxed plan lay outside that box),
 and the edges of the combined draw before and after. Exits 1 when a call's
 two plans score above its first alone or a changed realizable plan scores
 above its clipped relaxed plan.
+
+``scan [install ...]`` (R11-DHW-CANDIDATE-STAGE carry 22; outside pull
+request 3529, Bankaifan's): the ``descents`` solve at price phase 30 over
+outdoor means -8 to 4 degC in 1 K steps, per install (duty-cycle and
+modulating clamped unless named): each arm's published objective, and the
+days the two-descent solve scores above the better of its arms alone by more
+than 1e-4, with the largest excess. Null: the empty pair, whose three arms
+must ship one plan on every day; exits 1 on a null day that differs. The
+``stage`` mode reads the same comparison per candidate-stage call.
+
+``coopt [install ...]`` (R11-SEAM-solver-coopt; outside pull request 3529,
+Bankaifan's): one ``optimize`` per ``scan`` day with both descents, and one
+on the -2 degC day with a smart_write valve on the 750 l store (the hold
+rung's install): per install and valve, the mean process CPU seconds per
+cycle and that times ``PI_FACTOR``, the ``_optimize_with_dhw`` calls per
+cycle and how many ran with ``branch_descents``. Run it with
+``OPENBLAS_NUM_THREADS=1`` on an otherwise idle core; on a tree without the
+flag every solve reads unbranched, which is the cost's null.
+
+``gap`` (R11-DHW-CANDIDATE-STAGE carry 3, #3849 case 6): the ``descents``
+house made on/off (``clamp_planned_levels``) at a 0.53 kW floor, no duty
+switch, outdoor means -4 to 6 degC in 2 K steps, at a start price of 1.0
+and of 0 (the null): per day, the maximal runs of one or two steps at or
+under the running rule (0.1 kW) between running steps of the published
+space plus hot-water draw. Exits 1 when the null ships none, a detector
+that reads nothing where no start is priced.
 """
 from __future__ import annotations
 
@@ -195,18 +234,20 @@ def c1() -> int:
         om._engaged = kept
 
 
-def _switch_solve(clamp: bool, p_min: float, pair, arm: str, phase: int, out_mean: float):
+def _switch_solve(clamp: bool, p_min: float, pair, arm: str, phase: int, out_mean: float, cost: float = 0.3,
+                  valve: str = "none"):
     params = ThermalParameters()
-    params.mixing_valve_mode, params.buffer_tank_volume = "none", 750.0
+    params.mixing_valve_mode, params.buffer_tank_volume = valve, 750.0
     params.min_electrical_power, params.max_electrical_power = p_min, 5.5
     params.dhw_enabled = True
-    cfg = om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=0.3)
+    cfg = om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost)
     cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = pair, OFF
     opt = om.HeatPumpOptimizer(ThermalModel(params), cfg)
     kept, counts = om._relaxed_plans, []
 
     def plans(*args):
-        res, relaxed = kept(*args)
+        # An arm alone descends both and keeps one, never the solve's own arm switch.
+        res, relaxed = kept(*(args if arm == "both" else args[:6]))
         counts.append(len(relaxed))
         return res, {"operand": relaxed[:1], "unpriced": relaxed[-1:]}.get(arm, relaxed)
 
@@ -703,6 +744,97 @@ def stage() -> int:
     return 1 if bad else 0
 
 
+SCAN_DAYS = tuple(float(t) for t in range(-8, 5))
+
+
+def scan() -> int:
+    """Carry 22 (R11-DHW-CANDIDATE-STAGE; outside pull request 3529, Bankaifan's)."""
+    if not hasattr(om, "_relaxed_plans"):
+        print("this tree has one descent per space solve: nothing to compare")
+        return 0
+    names = sys.argv[2:] or ["duty-cycle", "modulating clamped"]
+    null_bad = 0
+    for name, clamp, p_min in (i for i in INSTALLS if i[0] in names):
+        above, worst, moved = [], 0.0, 0
+        for out_mean in SCAN_DAYS:
+            got = {arm: _switch_solve(clamp, p_min, PAIR, arm, 30, out_mean)[0] for arm in ("both", "operand", "unpriced")}
+            excess = got["both"] - min(got["operand"], got["unpriced"])
+            print(f"{name} outdoor {out_mean}: " + ", ".join(f"{a} {v:.4f}" for a, v in got.items())
+                  + f", both less its better arm {excess:.4f}")
+            if excess > 1e-4:
+                above.append(out_mean)
+                worst = max(worst, excess)
+            nulls = [_switch_solve(clamp, p_min, (0.0, 0.0), arm, 30, out_mean) for arm in ("both", "operand", "unpriced")]
+            moved += not all(np.array_equal(nulls[0][3], n[3]) and np.array_equal(nulls[0][4], n[4]) for n in nulls)
+        print(f"{name}: days where both scores above its better arm (> 1e-4) {len(above)} of {len(SCAN_DAYS)}"
+              f" {above}, largest excess {worst:.4f}; null (empty pair) days whose arms ship different plans"
+              f" {moved} of {len(SCAN_DAYS)}")
+        null_bad += moved
+    return 1 if null_bad else 0
+
+
+#: Raspberry-Pi-class seconds per host CPU second, the assumption D9-criteria.md states.
+PI_FACTOR = 5.0
+
+
+def coopt() -> int:
+    """CPU per cycle and the solves that branch (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)."""
+    from heatpump_optimizer import mixing_valve
+
+    real = om.HeatPumpOptimizer._optimize_with_dhw
+    names = sys.argv[2:] or ["duty-cycle", "modulating clamped"]
+    for name, clamp, p_min in (i for i in INSTALLS if i[0] in names):
+        for valve, days in (("none", SCAN_DAYS), (mixing_valve.MODE_SMART_WRITE, (-2.0,))):
+            calls, branched, spent = [], [], []
+
+            def counted(self, h, planner):
+                calls[-1] += 1
+                branched[-1] += bool(getattr(h, "branch_descents", False))
+                return real(self, h, planner)
+
+            om.HeatPumpOptimizer._optimize_with_dhw = counted
+            try:
+                for out_mean in days:
+                    calls.append(0)
+                    branched.append(0)
+                    start = time.process_time()
+                    _switch_solve(clamp, p_min, PAIR, "both", 30, out_mean, valve=valve)
+                    spent.append(time.process_time() - start)
+            finally:
+                om.HeatPumpOptimizer._optimize_with_dhw = real
+            mean = sum(spent) / len(spent)
+            print(f"{name} valve {valve}: {len(days)} cycle(s), mean CPU s per cycle {mean:.2f}"
+                  f" (x{PI_FACTOR:g} = {mean * PI_FACTOR:.1f} Pi s), largest {max(spent):.2f};"
+                  f" _optimize_with_dhw calls per cycle {sorted(set(calls))},"
+                  f" of them branched {sorted(set(branched))}", flush=True)
+    return 0
+
+
+GAP_FLOOR_KW, GAP_DAYS = 0.53, (-4.0, -2.0, 0.0, 2.0, 4.0, 6.0)
+
+
+def pauses(total) -> int:
+    """Maximal runs of one or two steps at or under the running rule, each between running steps."""
+    on = np.asarray(total, float) > RUNS_AT
+    edge = np.flatnonzero(np.diff(on.astype(int)))
+    stops, restarts = edge[~on[edge + 1]] + 1, edge[on[edge + 1]] + 1
+    return sum(1 for a in stops for b in restarts[restarts > a][:1] if b - a <= 2)
+
+
+def gap() -> int:
+    """Carry 3 (#3849 case 6; R11-DHW-CANDIDATE-STAGE, outside pull request 3529, Bankaifan's)."""
+    totals = {}
+    for cost in (1.0, 0.0):
+        days = []
+        for out_mean in GAP_DAYS:
+            _obj, _w, _n, space, dhw = _switch_solve(True, GAP_FLOOR_KW, (0.0, 0.0), "both", 30, out_mean, cost)
+            days.append(pauses(space + dhw))
+            print(f"cycling cost {cost} outdoor {out_mean}: pauses of one or two steps between running steps {days[-1]}")
+        totals[cost] = days
+        print(f"cycling cost {cost}: {sum(days)} pauses on {sum(d > 0 for d in days)} of {len(days)} days")
+    return 1 if sum(totals[0.0]) == 0 else 0
+
+
 KERNELS = ("SkylakeX", "Haswell", "Sandybridge", "Nehalem")
 _BLOCK = 'R.section("R11-OUTSIDE-HONEST-STARTS-RUNS: the start count and committed runs")'
 # Stands for the header of whichever block follows this group's in tests/features.py on the tree
@@ -786,7 +918,55 @@ def kernels() -> int:
     return 1 if bad else 0
 
 
+def approach() -> int:
+    import dataclasses
+    from types import SimpleNamespace
+    from heatpump_optimizer import draw_range, runs
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+    from profiles import solve_inputs
+
+    floor, bin_h = 0.53, 5 / 60
+    shape = [max(1.25 - 0.0126 * 5 * i, floor) for i in range(13)]
+    excess = sum(kw - floor for kw in shape) * bin_h
+    print(f"series D shape: excess over the floor {excess:.3f} kWh over {len(shape) * 5} min")
+    for minutes in (15, 30, 45, 60):
+        k = minutes // 5
+        print(f"  run of {minutes} min from off: metered / floor energy {sum(shape[:k]) / (floor * k):.2f}")
+    null = sum(kw - floor for kw in [floor] * 13) * bin_h
+    print(f"null, a run at the floor: excess {null:.3f} kWh")
+    params = SimpleNamespace(min_electrical_power=floor, max_electrical_power=3.0)
+    draw, t = draw_range.DrawRange(), 1.0e9
+    rows = [(0.02, 0.0)] + ([(kw, floor) for kw in shape[:12]] + [(floor, floor)] * 12 + [(0.785, 0.0)] + [(0.02, 0.0)] * 11) * 5
+    for drawn, ask in rows:
+        draw_range.fold(draw, drawn, (ask, 0.0), params, frozen=False, distorted=False, defrost=False, span=draw_range.Span(t, t + 300))
+        t += 300
+    learned = draw_range.solve_approach(draw, params, t)
+    print(f"learned after five runs: entry {learned.entry_kwh(floor):.3f} kWh over the floor, ramp {learned.ramp}")
+    bad = 0
+    for label, ap in (("no approach", None), ("learned", learned)):
+        opt = HeatPumpOptimizer(
+            ThermalModel(dataclasses.replace(ThermalParameters(), min_electrical_power=floor, max_electrical_power=3.0)),
+            dataclasses.replace(OptimizationConfig(), clamp_planned_levels=True))
+        n, dt = opt.config.n_steps, opt.config.dt_hours
+        prices = 0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n)
+        state = ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=5.0)
+        inputs = solve_inputs(initial_state=state, prices=prices, outdoor_temps=np.full(n, 5.0),
+                              start_time=datetime(2026, 1, 10, tzinfo=timezone.utc))
+        result = opt.optimize(inputs=dataclasses.replace(inputs, approach=ap))
+        shipped = np.asarray(result.power_schedule)
+        got = runs.received(shipped, 0.0, learned, dt=dt, p_max=3.0)
+        mine = runs.received(shipped, 0.0, ap, dt=dt, p_max=3.0)
+        if ap is None and mine is not shipped:
+            bad += 1
+        print(f"{label}: edges/day {edges(shipped) * 24 / (n * dt):.1f}, shipped {shipped.sum() * dt:.2f} kWh, "
+              f"received {got.sum() * dt:.2f} kWh, received cost {float(np.sum(got * prices)) * dt:.3f}, "
+              f"lowest room {min(result.room_temp_trajectory):.2f} C, steps over a 1.0 kW cap shipped "
+              f"{int(np.sum(shipped > 1.0))} received {int(np.sum(got > 1.0))}")
+    return 1 if bad else 0
+
+
 if __name__ == "__main__":
     sys.exit({"fixtures": fixtures, "c1": c1, "descents": descents, "grid": grid, "defaults": defaults, "gradient": gradient,
               "stress": stress_cost, "kernels": kernels,
-              "identity": identity, "stage": stage}[sys.argv[1]]())
+              "identity": identity, "stage": stage, "scan": scan, "gap": gap, "approach": approach, "coopt": coopt}[sys.argv[1]]())

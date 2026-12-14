@@ -160,8 +160,22 @@ if (!groupsFile) throw new Error('args.groupsFile is required: a wave runs from 
 // a roster is a record of what happened, and rewriting one to suit the script is
 // how the record stops being evidence. `pending` normalises to null, which is
 // the fresh-fixer path -- the same outcome as before, but reached deliberately.
-const STAGE_ALIASES = { 'in-review': 'review', pending: null }
-const KNOWN_STAGES = ['done', 'merge', 'review', 'fix', 'blocked', 'in-review', 'pending']
+// Every stage tools/audit/seat/roster_lib.py's STAGE_KIND registers (the writer's
+// vocabulary: roster_edit.py refuses any other word) is known here, and routed to one
+// of this script's branches; check-wave-script.mjs refuses a registered word missing
+// (R11-CARRY-MACHINERY-CHECK carry 5: 15 of 18 were). The derivable words before any
+// work starts take the fresh-fixer path; a word naming work live in another seat
+// (design, a fixer, a handoff) or a settled disposition is HELD like `blocked`: the
+// wave starts no second fixer over it and records it for the orchestrator.
+const STAGE_ALIASES = {
+  'in-review': 'review', pending: null, 'not-started': null, planned: null, queued: null,
+  design: 'blocked', 'design-review': 'blocked', 'in-progress': 'blocked', 'in-flight': 'blocked',
+  fixing: 'blocked', handoff: 'blocked', 'rca-done': 'blocked', deferred: 'blocked',
+  refused: 'blocked', refuted: 'blocked', absorbed: 'blocked', 'carries-open': 'blocked',
+}
+const KNOWN_STAGES = ['done', 'merge', 'review', 'fix', 'blocked', 'in-review', 'pending',
+  'not-started', 'planned', 'queued', 'design', 'design-review', 'in-progress', 'in-flight',
+  'fixing', 'handoff', 'rca-done', 'deferred', 'refused', 'refuted', 'absorbed', 'carries-open']
 const normaliseStage = (raw) =>
   raw == null ? null : raw in STAGE_ALIASES ? STAGE_ALIASES[raw] : raw
 
@@ -206,6 +220,13 @@ const VERDICT_CLASSES = [
   // mechanical review's `selftest_absorb.py verify` printed a line other than
   // SELFTEST-ABSORB VERIFIED, so the regenerated table and the head's differ.
   'absorb-verify',
+  // fixer.md's mechanical-only paragraph (tvofi, 2026-11-09) and bus.sh's
+  // MECHANICAL_CLASSES, which reads a block's class to dispatch without a
+  // re-cut: a word bus.sh routes and this list lacks is one parseVerdict sends
+  // to `other` (carry 5 of R11-CARRY-MACHINERY-CHECK, D13-s2-01: 9 of 12).
+  // bus.sh's self-test refuses a MECHANICAL_CLASSES word missing here.
+  'ci-red', 'ci-wait', 'ci-pending', 'ci-cancelled', 'red-unanswered', 'body',
+  'contract', 'carry', 'ungated',
 ]
 // A class that means the fix is sound but the PROCESS owes an answer. The
 // root-cause seat runs beside a fix and never inside it (root-cause.md), so it
@@ -244,6 +265,15 @@ const VERDICT_CLAUSES = {
   'root-cause-detectable': 'fix-review.md step 11',
   'root-cause-unrecorded': 'fix-review.md step 11',
   'absorb-verify': null,
+  'ci-red': null,
+  'ci-wait': null,
+  'ci-pending': null,
+  'ci-cancelled': null,
+  'red-unanswered': null,
+  'body': null,
+  'contract': null,
+  'carry': null,
+  'ungated': null,
 }
 
 // The SHA must be the full 40-hex head SHA, not an unconstrained \S+: an
@@ -474,11 +504,12 @@ const runGroup = async (g) => {
 
   // stage 'blocked': a reviewer returned a blocked verdict and nobody has acted
   // on it. A fresh fixer would not see the verdict, so this is the orchestrator's
-  // to resolve; the wave records it and moves on rather than guessing.
+  // to resolve; the wave records it and moves on rather than guessing. A held
+  // registered stage (STAGE_ALIASES maps it to blocked) takes this branch too.
   if (stage === 'blocked') {
-    log(`${g.group}: resume.stage is blocked -- ${g.resume.note ?? 'no note'} -- skipping, the orchestrator resolves a blocked group`)
+    log(`${g.group}: resume.stage is ${g.resume.stage} -- ${g.resume.note ?? 'no note'} -- skipping, the orchestrator resolves a held group`)
     return { group: g.group, issues: g.issues, pr: g.resume.pr ?? g.resume.open_pr ?? null,
-      head_sha: g.resume.head_sha ?? null, merged: false, skipped: 'blocked', reason: g.resume.note ?? 'blocked' }
+      head_sha: g.resume.head_sha ?? null, merged: false, skipped: g.resume.stage, reason: g.resume.note ?? g.resume.stage }
   }
 
   if (stage === 'done') {

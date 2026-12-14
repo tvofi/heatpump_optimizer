@@ -2,7 +2,9 @@
 
 For anyone reading or changing the code. If you want to know what the
 integration does rather than how it is built, start with
-[how-it-works.md](how-it-works.md).
+[how-it-works.md](how-it-works.md). To propose a change from a fork, read
+[CONTRIBUTING.md](CONTRIBUTING.md) first: it says which paths a fork pull
+request may touch and how it is reviewed.
 
 The shape is a thin Home Assistant layer wrapped around a much larger core that
 knows nothing about Home Assistant: fewer than half of the modules import the
@@ -28,7 +30,7 @@ flowchart TB
         states["Entity states<br/>temperatures, power, tank probes,<br/>presence, humidity"]
 
         subgraph glue["Integration glue — imports homeassistant"]
-            entities["Entity layer<br/>83 entities<br/>62 sensors, 6 binary sensors,<br/>6 buttons, 7 switches,<br/>1 climate, 1 datetime"]
+            entities["Entity layer<br/>84 entities<br/>62 sensors, 6 binary sensors,<br/>7 buttons, 7 switches,<br/>1 climate, 1 datetime"]
             ui["config_flow · services · frontend<br/>repairs · diagnostics · notifier"]
             reader["inputs.py — InputReader<br/>freshness and unit guards"]
             coord["coordinator.py<br/>HeatPumpOptimizerCoordinator<br/>the orchestration seam"]
@@ -112,17 +114,21 @@ Read the diagram as four regions.
 
 ```text
 custom_components/heatpump_optimizer/
-├── __init__.py           # Setup and unload, the 15 services, entry migrations
+├── __init__.py           # Setup and unload, the 16 services, entry migrations
 ├── const.py              # Every config key, default and tuning constant
 ├── entry_config.py       # The entry's configuration, parsed once: one default
 │                         #   and one coercion per key
 ├── store.py              # The store-load boundary: a Store whose loads refuse
 │                         #   non-finite numeric leaves
-├── config_flow.py        # Setup flow plus 25 option pages behind two menus
+├── config_flow.py        # Setup flow plus 27 option pages behind two menus
+├── settings_index.py     # Every option field across the pages: find a setting, and all
+│                         #   settings as redacted text
 ├── coordinator.py        # The update loop: read, fetch, solve, actuate, learn, publish
 ├── payload.py            # The typed contract of the payload the coordinator publishes
 ├── notifier.py           # The documented events, fired from the payload on each update
 ├── thermal_model.py      # Two-zone house + slab + buffer + DHW tank physics
+├── cop_law.py            # The COP law's shared pieces: a user performance map
+│                         #   (parse, fingerprint, interpolation) and the Carnot lift ratio
 ├── optimizer.py          # The MPC solve: DHW by LP, space by L-BFGS-B, reason codes
 ├── comfort_floor.py      # The comfort floor a solve holds, and the steps the
 │                         #   room lift holds on it
@@ -153,6 +159,7 @@ custom_components/heatpump_optimizer/
 │                         #   flow, the apply_schedule service and the thermostat
 │
 │   # Prices, tariffs and money
+├── heat_price.py         # Each plan step's price per kWh of heat: price over the planned COP
 ├── price_model.py        # Learned diurnal price shape for the unpublished tail
 ├── price_tiles.py        # The what-if price tiles: a degree held, over 30 days
 ├── driving_grade.py      # The Driving grade's daily fold and the drivers that move it
@@ -174,9 +181,12 @@ custom_components/heatpump_optimizer/
 ├── dhw_draws.py          # Learned per-window draw quantiles, including heavy days
 ├── dhw_learning.py       # The hot-water learner: hourly draw profile, day types,
 │                         #   standby rate, and the stores that persist them
+├── dhw_approach.py       # Learned minutes from a hot-water entry to supply
+│                         #   above the tank; raises the hot-water leg minimum
 │
 │   # Plumbing and layout
 ├── mixing_valve.py       # The valve that lets a buffer tank actually store heat
+├── valve_store.py        # The store behind the valve: circuit draw, charge, a priced source's lift
 ├── topology.py           # One description of the configured system, shared by
 │                         #   every picture of it
 ├── pump_schedule.py      # Hot-water circulation and space pump windows
@@ -189,6 +199,7 @@ custom_components/heatpump_optimizer/
 │                         #   values: buffer cooling, hourly gains, the house
 │                         #   heat-loss step and its re-anchor
 ├── draw_range.py         # The metered running draw, and the range it clamps a plan to
+├── approach.py           # The draw by age after a space run's entry and end (Bankaifan)
 ├── diagnosis.py          # One-input-at-a-time attribution of the last interval's error
 ├── drift.py              # The CUSUM primitive shared by every drift detector
 ├── snapshots.py          # Weekly learner snapshots and the rollback alarm
@@ -199,7 +210,8 @@ custom_components/heatpump_optimizer/
 ├── presets.py            # Building archetypes to thermal parameters
 ├── external_heat.py      # Wood-furnace detection with hysteresis and decay
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
-├── slab_seed.py          # Whether a floor-return reading may seed the slab estimate
+├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload
+├── slab_seed.py          # Whether a floor-return reading, or a kept estimate, may seed the slab estimate
 │
 │   # The pump's own account of itself
 ├── pump_mode.py          # Operating-mode vocabulary: can it heat, can it make
@@ -209,11 +221,15 @@ custom_components/heatpump_optimizer/
 │                         #   integration asks
 ├── pump_arbiter.py       # Opt-in: writes the pump's mode and set-points per
 │                         #   plan step, and stands down on a manual change
+├── arbiter_record.py     # The arbiter's held record per coordinator and
+│                         #   its store: what it wrote, reloaded on restart
 ├── flow_anchor.py        # The space flow floor's inlet: the sensors it reads,
 │                         #   and the space loop's own water for a settle span
 │                         #   after a hot-water -> space swap
 ├── duty_ledger.py        # The arbiter's step verdicts: what the pump did
 │                         #   over one step against the plan
+├── fault_hold.py         # Latches the pump's fault alarm after 10 minutes and
+│                         #   suspends every actuator write while it holds
 ├── supply_hold.py        # The supply switch's minimum run and pause, held
 │                         #   across a re-solve, a cycle or a restart
 ├── frost_hold.py         # Below the frost threshold, or with no outdoor
@@ -262,7 +278,8 @@ custom_components/heatpump_optimizer/
 │
 │   # People, safety and actuation
 ├── away.py               # Away state, return time and deadline-driven recovery
-├── boost.py              # Two-hour maximum-heat overlays, hot water or space
+├── boost.py              # Timed maximum-heat overlays, hot water or space
+├── hybrid_source.py      # The hybrid second source: its two switches, availability, freeze facts
 ├── manual_plan.py        # Pinned run slots, and what safety may still release
 ├── power_guard.py        # Live peak protection inside the metering window
 ├── freq_control.py       # Inverter frequency: observe first, actuate only on opt-in
@@ -288,9 +305,10 @@ custom_components/heatpump_optimizer/
 │                         #   External Heat Block Override
 ├── datetime.py           # The away-override return instant, as one datetime entity
 ├── frontend.py           # Serves and registers the Lovelace card
-├── services.py           # The domain's 15 services: schemas, handlers and registration
-├── debugger.py           # A week of cycle rows for one entry, kept across a
-│                         #   reload and carried by Download diagnostics
+├── services.py           # The domain's 16 services: schemas, handlers and registration
+├── debugger.py           # A week of cycle rows and a minute trace of the inputs
+│                         #   for one entry, kept across a reload and carried by
+│                         #   Download diagnostics
 ├── replay_doc.py         # The replay document's allowlist and sanitiser, one
 │                         #   copy for that bundle and the repository's export
 ├── diagnostics.py        # Redacted config-entry diagnostics, that bundle included
@@ -300,11 +318,14 @@ custom_components/heatpump_optimizer/
 ├── www/                  # The dashboard card, one self-contained file
 ├── brand/                # Icon and logo
 ├── icon.png              # Integration icon
-├── services.yaml         # The 15 service definitions
+├── services.yaml         # The 16 service definitions
 ├── strings.json          # UI strings
 ├── translations/
+│   ├── da.json           # Danish
 │   ├── de.json           # German
 │   ├── en.json           # English
+│   ├── fi.json           # Finnish
+│   ├── nb.json           # Norwegian Bokmål
 │   └── sv.json           # Swedish
 └── manifest.json         # Integration manifest
 ```
@@ -314,11 +335,10 @@ custom_components/heatpump_optimizer/
 These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
-and the supporting modules `accuracy`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`,
-`store`, `supply_hold`. One module outside that set touches it at all: `inputs`
-reaches for `homeassistant.util.dt` inside a function, as the fallback when no
-clock function was injected.
+and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`, `settings_index`, `slab_keep`,
+`store`, `supply_hold`. No module outside that set touches it: `inputs` takes
+its clock from its caller, and falls back to the standard library's UTC now.
 
 Every other module is deliberately free of it, so each can be driven
 directly by `tests/features.py` with no Home Assistant running. That matters
@@ -385,19 +405,27 @@ That rule left the *Python* range undeclared and untested: 2024.6.0 implied
 Python 3.12, CI ran only 3.13, and reported installations run 3.14, so neither
 end of the implied range was exercised.
 
-The floor is chosen by the Python range instead, which reverses the inference.
+The floor was then chosen by the Python range, which reverses the inference.
 **2025.2.0 is the first Home Assistant release whose own `pyproject.toml` says
 `requires-python = ">=3.13.0"`** — 2024.12.0 and 2025.1.0 both still say
-`>=3.12.0`, and 2025.8.0 says `>=3.13.2`. So 2025.2.0 is the lowest Home
-Assistant that can guarantee the declared Python 3.13, and it is comfortably
-above the 2024.6.0 that `runtime_data` needs.
+`>=3.12.0`. So 2025.2.0 is the lowest Home Assistant that can guarantee the
+declared Python 3.13, and it is comfortably above the 2024.6.0 that
+`runtime_data` needs.
+
+**The floor is now 2025.6.0, set by an API again.** The actions that change an
+installation's configuration or learned state are registered admin-only, through
+Home Assistant's `async_register_admin_service`. At 2025.2.0 that helper takes no
+`supports_response` and drops the handler's return value, so seven of those
+eight actions would lose the response an automation reads; at 2025.6.0 it passes
+`supports_response` through and returns the response. 2025.6.0's own metadata
+says `requires-python = ">=3.13.2"`, still inside the declared Python 3.13.
 
 `tests/entities.py` pins the README's requirement line, its badge and the
 `hacs.json` floor to the interpreters CI actually runs, so none of this can rot
 away from the measurement.
 
 One consequence: config-flow `section()` grouping was rejected in part because
-the floor predated it. At 2025.2.0 that objection is gone. The compatibility
+the floor predated it. Since the 2025.2.0 floor that objection is gone. The compatibility
 shims written for older releases are left in place — removing them is a
 separate change.
 

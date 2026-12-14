@@ -2,9 +2,13 @@
 
 - `corpus_mirror.py` — reads every published source of the repository once
   into `<private root>/corpus/` for an owner-only dimension's seats, which
-  call nothing themselves: refs and history into a bare mirror, GitHub's text
-  as stored pages and GraphQL batches, releases, the published site, alert
-  lists, and each workflow run's logs, check runs and artifacts. Started by
+  call nothing themselves. Its scope is the present published state, no
+  GitHub history (owner order, 2026-12-09): main's tip, one depth-1 fetch, into
+  a bare mirror, open issues and pull requests with their
+  comments, reviews and review comments as stored pages and GraphQL batches,
+  releases and their assets, the published site, the open alert lists,
+  labels and milestones. Workflow runs, logs, check runs and artifacts
+  are not read. Started by
   `owner_only.py launch`; by hand:
 
         python3 -I tools/audit/seat/corpus_mirror.py run --private-root <dir> --token-fd 3 [--own-identity] [--only S2,S3,S4,S5] 3< <token file>
@@ -17,6 +21,19 @@
     `paused` and exits 0; the next run resumes there. Every page is cached
     with its ETag and re-read with `If-None-Match`. It issues no search and no
     write, or stops.
+  - **The scope** (owner order, 2026-12-09) is the only one; there is no
+    window. S2 is one `git fetch --depth=1` of main, with no other ref,
+    no `ls-remote` and no force-push activity list, then `git gc --prune=now`, so an
+    earlier pass's tip keeps no object. S3 lists `issues?state=open` and asks GraphQL,
+    per batch of open items, for their comments, reviews and review comments;
+    a new pass asks every batch again, as GraphQL serves no ETag. S4 reads
+    releases (a zip asset is extracted, not stored whole; one no longer listed is dropped
+    with its files, and only after a releases list read whole: a failed list drops none), the site, the open alert lists,
+    labels and milestones, and the wiki at depth 1, pruned as S2 is. S5 reads nothing.
+    Each source carries one `current state:` not_reached line naming what the scope
+    leaves out and its enumerator. A cursor written under the old window
+    (no `scope` key) starts a new pass on a cleared corpus, printing one line
+    that says so; a list that shrank counts no stored page past its end.
   - **GraphQL is paced by cost.** Each query asks `rateLimit{cost remaining
     limit resetAt}`; after one of cost c the next waits c*3600/limit s (at
     most the hourly limit an hour). When the last cost would take what
@@ -48,6 +65,10 @@
   `--self-test`: pause and exact resume under a secondary limit and a spent
   bucket, GraphQL pacing proportional to cost, the sleep to a reset under an
   hour and the pause past it, the one secondary-limit retry, the cost cap,
-  the floor, the namespace assertion, hostile and unreadable archives, the
-  re-read of a unit that answered an error or that this host failed on, and
-  one mutant per predicate.
+  the floor, hostile and unreadable archives, the
+  re-read of a unit that answered an error or that this host failed on, the
+  scope (a closed issue and a past run are not read, one depth-1 fetch of
+  main, open alerts, one `current state:` line per source, an old-window
+  cursor cleared with one line, a shrunk list, every open item asked again),
+  and one
+  mutant per predicate.

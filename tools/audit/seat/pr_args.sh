@@ -59,6 +59,55 @@ pr_code_in_handoff() { # <sha> <topic>: after the fetch of handoff/<topic>; PR_H
   [ "$1" != "$PR_BT" ] || pr_refuse "code sha $1 is not an ancestor of origin/handoff/$2 ($PR_HT); it is the tip of handoff-body/$2: that is the BODY sha; pass the CODE sha"  # mut:body
   pr_refuse "code sha $1 is not an ancestor of origin/handoff/$2 ($PR_HT), and it is not the tip of handoff-body/$2 (${PR_BT:-absent})"  # mut:ancestor
 }
+merge_main_with_drivers() { # <worktree> <ref> [git merge args]: install the claim-file and ledger merge drivers there, then merge <ref> as tvofi (git's status)
+  local w=$1 r=$2; shift 2
+  ( cd "$w" && python3 tests/env_drift.py --install-merge-driver >/dev/null && python3 tools/merge/ledger_merge.py --install >/dev/null ) || return 1  # mut:mdinstall
+  git -c user.name=tvofi -c user.email=70032254+tvofi@users.noreply.github.com -C "$w" merge --no-edit "$@" "$r"
+}
+PR_CONFLICT_RC=76  # a merge stopped on a conflict: neither BUSY (75) nor a refusal (1); cloud_relay.sh holds that update until its handoff, body or main moves
+merge_or_conflict() { # <worktree> <ref> <what> [git merge args]: merge_main_with_drivers; a merge stopped on conflicting paths prints
+  # `<PR_NAME>: CONFLICT main=<origin/main sha> merging <what>: <paths>` and exits PR_CONFLICT_RC, the merge left for the lock's
+  # holder to abort (pr_branch_lock's detach, P276); any other failure returns its status (errexit's stop)
+  local w=$1 r=$2 what=$3 rc=0 u; shift 3
+  merge_main_with_drivers "$w" "$r" "$@" || rc=$?
+  [ "$rc" != 0 ] || return 0
+  u=$(git -C "$w" diff --name-only --diff-filter=U 2>/dev/null | tr '\n' ' ')
+  [ -n "$u" ] || return "$rc"  # mut:conflictpaths
+  printf '%s: CONFLICT main=%s merging %s: %s\n' "${PR_NAME:-pr}" "$(git -C "$w" rev-parse -q --verify origin/main 2>/dev/null || echo unread)" "$what" "${u% }" >&2
+  exit "$PR_CONFLICT_RC"
+}
+pr_opened_by_run() { # <pr> <repo> <branch> <start epoch>: 0 for a PR this run opened (head ref, origin repo, App author, created since the start); else says why
+  local why
+  why=$(gh pr view "$1" -R "$2" --json headRefName,headRepository,headRepositoryOwner,author,createdAt 2>/dev/null | python3 -c '
+import calendar, json, sys, time
+r, b, s = sys.argv[1:4]
+try: d = json.load(sys.stdin)
+except Exception: print("the pull request could not be read"); sys.exit()
+ho = (d.get("headRepositoryOwner") or {}).get("login"); hn = (d.get("headRepository") or {}).get("name")
+a = (d.get("author") or {}).get("login")
+try: c = calendar.timegm(time.strptime(d["createdAt"], "%Y-%m-%dT%H:%M:%SZ"))
+except Exception: c = 0
+if d.get("headRefName") != b: print("its head ref is %s, not %s" % (d.get("headRefName"), b))
+elif "%s/%s" % (ho, hn) != r: print("its head repository is %s/%s, not %s" % (ho, hn, r))
+elif a not in ("app/hpo-author", "hpo-author", "hpo-author[bot]"): print("its author is %s, not the hpo-author App" % a)
+elif c < int(s): print("it was created %s, before this run started" % d.get("createdAt"))
+' "$2" "$3" "$4") || why="the pull request could not be checked"
+  [ -z "$why" ] && return 0  # mut:ownpr
+  printf '%s: NOT CLOSING #%s: it is not a pull request this run opened: %s\n' "${PR_NAME:-pr}" "$1" "$why" >&2; return 1
+}
+pr_reopen_ok() { # <branch> <head> <code sha>: a branch origin holds is within the new head, or is only the code with merges of main on it (an earlier open: a re-run), or this open would overwrite work
+  local tip; tip=$(git ls-remote origin "refs/heads/$1" | cut -f1)
+  [ -z "$tip" ] && return 0
+  git fetch -q origin "refs/heads/$1" && { git merge-base --is-ancestor "$tip" "$2" || [ -z "$(git rev-list --first-parent --no-merges "$tip" "^$3")" ]; } && return 0
+  pr_refuse "origin/$1 ($tip) is not an ancestor of the new head $2, so this open would not fast-forward it: merge origin/$1 into the code head and open from that, or ask the orchestrator to re-cut $1"  # mut:reopen
+}
+pr_update_branch_ok() { # <branch>: update_pr.sh takes the PR's fix/ branch, never its handoff/ source
+  case $1 in handoff/*) pr_refuse "'$1' is a handoff/ branch: pass the pull request's branch, fix/${1#handoff/}";; esac  # mut:updhandoff
+}
+pr_not_merged() { # <pr> <repo>: a merged pull request is not updated
+  local m; m=$(gh pr view "$1" -R "$2" --json mergedAt -q '.mergedAt // empty' 2>/dev/null) || m=
+  case $m in 20[0-9][0-9]-*) pr_refuse "#$1 is already merged ($m): there is nothing to update; open a new branch from main";; esac  # mut:updmerged
+}
 pr_state_root() { # sets PR_STATE: the state dir ($HPO_STATE_DIR, default ~/.local/state/hpo), its pr/ created, as its physical path
   # git records and lists a worktree by its physical path (`git worktree list --porcelain`), so every path
   # open_pr.sh and update_pr.sh derive from the state dir and match against that list (mut:opreg, the
@@ -181,23 +230,22 @@ pr_kept() { printf '%s: KEPT %s on %s: %s\n' "${PR_NAME:-pr}" "$1" "$2" "$3" >&2
 
 # ---- the tools' freshness (P-P) ----------------------------------------------
 # open_pr.sh and update_pr.sh run the tools of whatever checkout invokes them, and a stale main
-# checkout once wrote a Co-Authored-By delivery row (#2664). After each script's fetch of
-# origin/main, the checkout holding these files refuses when origin/main has commits it lacks
-# under the two tool directories; any other path is no refusal. No pull: the caller decides.
-# HPO_ALLOW_STALE_TOOLS=1 names the staleness and goes on.
-# Top-relative (`:/`): git runs in the tools' own directory, where a bare path would be read below it.
-PR_FRESH_PATHS=(:/tools/audit/seat :/tools/pr)  # mut:freshpaths
+# checkout once wrote a Co-Authored-By delivery row (#2664). The checkout holding these files refuses
+# when the promoted tools ref holds seat-path commits it lacks: toolchain.py `behind --bound 0`, the
+# one rule (R11-TOOLCHAIN-FRESHNESS), never a count against origin/main, which every merge moves.
+# No pull: the caller decides. HPO_ALLOW_STALE_TOOLS=1 names the staleness and goes on.
 # This file's own directory, absolute, fixed once at source time. A caller that sourced it by a relative path and then changed directory (update_pr.sh and open_pr.sh `cd "$M"`) would otherwise resolve the relative BASH_SOURCE against the new directory and measure the main checkout, not the one holding these tools: a false STALE CHECKOUT (P362, P401). Every reader uses this, never BASH_SOURCE at call time.
 PR_ARGS_DIR=$(cd "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)  # mut:argsdir
-pr_tools_fresh() { # after `git fetch origin main`: refuse when this file's checkout is behind it in PR_FRESH_PATHS
-  local d=${PR_ARGS_DIR:-} n h o why
-  h=$(git -C "$d" rev-parse --short=12 HEAD 2>/dev/null) && o=$(git -C "$d" rev-parse --short=12 origin/main 2>/dev/null) \
-    && n=$(git -C "$d" rev-list --count HEAD..origin/main -- ${PR_FRESH_PATHS[@]+"${PR_FRESH_PATHS[@]}"} 2>/dev/null) \
-    || pr_refuse "could not count what origin/main adds over the checkout holding $d"
-  [ "$n" != 0 ] || return 0
-  why="STALE CHECKOUT $h behind origin/main $o by $n commit(s) touching tools/audit/seat tools/pr"
-  [ -n "${HPO_ALLOW_STALE_TOOLS:-}" ] || pr_refuse "$why: update the checkout holding $d, or set HPO_ALLOW_STALE_TOOLS=1"  # mut:stale
-  printf '%s: NOTICE: %s; HPO_ALLOW_STALE_TOOLS is set, so this run goes on\n' "${PR_NAME:-pr}" "$why" >&2
+pr_tools_fresh() { # refuse when this file's checkout is behind origin's toolchain/stable under the seat paths
+  local d=${PR_ARGS_DIR:-} top why rc=0  # train.sh judges another checkout by naming its root here
+  top=$(git -C "$d" rev-parse --show-toplevel 2>/dev/null) || pr_refuse "the checkout holding $d is no git checkout"
+  why=$(python3 -I "$top/tools/audit/seat/toolchain.py" behind "$d" --bound 0 --fetch 2>&1) || rc=$?
+  case $rc:$why in
+    0:) return 0 ;;
+    0:NOTICE:*) printf '%s: %s\n' "${PR_NAME:-pr}" "$why" >&2 ;;
+    1:STALE\ CHECKOUT*) pr_refuse "$why: update the checkout holding $d, or set HPO_ALLOW_STALE_TOOLS=1" ;;  # mut:stale
+    *) pr_refuse "could not judge the checkout holding $d against the tools ref: ${why##*toolchain: }" ;;
+  esac
 }
 # Whose refusal a refused row push is (R10-HOTFIX-OPENPR-HOST-REFUSAL): the HOST's only when the refused
 # step, run again here on the refused head and on a pristine origin/main tree, fails the same way at
@@ -432,8 +480,8 @@ tools/policy/friction_issues.mjs mention: comments
 tools/audit/seat/gh_read.py mention: its docstring cites the read-back rule of app_push.sh; it runs no subprocess
 tools/policy/role_pack.py mention: its docstring and name-match self-test use the pusher names as sample instrument names; it runs no subprocess
 tools/audit/seat/body_patch.sh mention: comments; it PATCHes a body through app_mint.sh and runs no push
-tools/audit/seat/body_push.sh mention: comments; it writes the Prepr: trailer app_push.sh --reuse reads, and runs no push
-tools/pr/prepr.sh mention: comments; it honours the receipt app_push.sh --reuse passes it, and runs no push
+tools/pr/prepr.sh mention: comments; it reads its own receipt, and runs no push
+tools/pr/prepr_receipt.py mention: its docstring names its callers; its push runs the push command of the pusher calling it, inside the reaped tree of that pusher
 tools/pr/app_mint.sh mention: comments; sourced by app_push.sh, it launches nothing
 tools/policy/policy_lint.mjs mention: a refusal message
 tools/audit/seat/remerge_main_selftest.py mention: it writes a fake app_push.sh into a scratch origin and pushes nothing
@@ -495,10 +543,12 @@ pr_args_self_test() (
   # The programs under test are copied from a snapshot of them taken here, never from the live
   # checkout: a job step that moves the checkout mid-run (tick_loop.sh's restart onto origin/main)
   # would otherwise hand the later arms the base's copies (R10-HOTFIX-UPDATEPR-FIGURE-REFRESH).
-  # Only the files the arms copy in, and roster_lib.py, which pr_cap.py loads from beside itself: an arm
-  # naming one not listed fails at its cp, never reads the tree.
+  # Only the files the arms copy in, roster_lib.py, which pr_cap.py loads from beside itself, and
+  # topic_grammar.py, which roster_lib.py and handoff_push.sh load, and worktree_gc.sh, update_pr.sh's holder read: an arm naming one not listed fails
+  # at its cp, never reads the tree.
   seat=$t/seat; mkdir "$seat" && (cd "$src" && cp -p delivery_row.sh gh_read.py handoff_push.sh open_pr.sh \
-    pr_args.sh pr_cap.py ref_privacy.py remerge_main.sh roster_lib.py update_pr.sh "$seat/") \
+    pr_args.sh pr_cap.py ref_privacy.py remerge_main.sh roster_lib.py toolchain.py topic_grammar.py update_pr.sh "$seat/" \
+    && cp -p ../worktree_gc.sh "$seat/") \
     || { echo "pr_args self-test: no snapshot of the programs under test"; rm -rf "$t"; return 1; }
   # The pusher stubs the reap arms drive read this directory ($T is open_pr's topic).
   REAP_DIR=$t; export REAP_DIR
@@ -523,7 +573,11 @@ STUB
   . "$src/../../../tests/throwaway_git.sh" && throwaway_git_env
   ck() { n=$((n + 1)); if [ "$2" = 0 ]; then echo "  ok   $1"; else f=$((f + 1)); echo "  FAIL $1"; fi; }
   o=$t/o; m=$t/m
-  { throwaway_git_init "$o" -q -b main && printf 'a\n' > "$o/a" && git -C "$o" add a \
+  # The merge drivers' installers are stubs that log their call to $DRV_LOG: the tree under test carries the real ones.
+  DRV_LOG=$t/drv.log; export DRV_LOG; drvlog='import os, sys
+open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.basename(sys.argv[0]), " ".join(sys.argv[1:])))'
+  { throwaway_git_init "$o" -q -b main && printf 'a\n' > "$o/a" && mkdir -p "$o/tests" "$o/tools/merge" \
+    && printf '%s\n' "$drvlog" > "$o/tests/env_drift.py" && printf '%s\n' "$drvlog" > "$o/tools/merge/ledger_merge.py" && git -C "$o" add a tests tools \
     && git -C "$o" commit -q -m base && base=$(git -C "$o" rev-parse HEAD) \
     && printf 'b\n' > "$o/b" && git -C "$o" add b && git -C "$o" commit -q -m code \
     && code=$(git -C "$o" rev-parse HEAD) && git -C "$o" branch handoff/x "$code" \
@@ -535,7 +589,7 @@ STUB
     && git -C "$o" checkout -q -b side "$base" && printf 'c\n' > "$o/c" && git -C "$o" add c \
     && git -C "$o" commit -q -m side && side=$(git -C "$o" rev-parse HEAD) \
     && git -C "$o" checkout -q main && git -C "$o" reset -q --hard "$base" \
-    && git -C "$o" branch fix/x "$base" \
+    && git -C "$o" branch fix/x "$base" && git -C "$o" branch toolchain/stable "$base" \
     && printf '## Head\n\nthe body\n' > "$t/body.md" \
     && body=$(git -C "$o" commit-tree "$(printf '100644 blob %s\tBODY.md\n' \
          "$(git -C "$o" hash-object -w "$t/body.md")" | git -C "$o" mktree)" -m "body: x") \
@@ -544,7 +598,7 @@ STUB
     && git -C "$o" update-ref refs/heads/handoff-body/reap "$body" \
     && throwaway_git_clone -q "$o" "$m" && mkdir -p "$t/bin" "$m/tools/audit/seat" "$m/tools/pr" \
     && cp "$src/../../pr/head_note.py" "$m/tools/pr/head_note.py" \
-    && printf '#!/bin/sh\n[ -e "%s/gh.fail" ] && { echo "HTTP 403" >&2; exit 1; }\ncase "$*" in *--head*) echo 5 ;; "pr list"*) cat "%s/prs.json" ;; "pr view"*) [ -e "%s/gh.75" ] && exit 75; echo "a title" ;; *) exit 99 ;; esac\n' "$t" "$t" "$t" > "$t/bin/gh" \
+    && printf '#!/bin/sh\n[ -e "%s/gh.fail" ] && { echo "HTTP 403" >&2; exit 1; }\ncase "$*" in *--head*) echo 5 ;; "pr list"*) cat "%s/prs.json" ;; *mergedAt*) [ -e "%s/merged" ] && echo 2026-12-01T00:00:00Z; true ;; "pr view"*) [ -e "%s/gh.75" ] && exit 75; echo "a title" ;; *) exit 99 ;; esac\n' "$t" "$t" "$t" "$t" > "$t/bin/gh" \
     && echo '[]' > "$t/prs.json" \
     && chmod +x "$t/bin/gh"; } || { echo "  FAIL fixture"; rm -rf "$t"; return 1; }
   reapsha=$(git -C "$o" rev-parse reapup)
@@ -553,7 +607,7 @@ STUB
   # line), a fresh state root, the output in $t/out and the status in $t/rc.
   copyin() { # <mutant|->: copies of the scripts, less the named mutant's line
     local g
-    for g in open_pr.sh update_pr.sh handoff_push.sh remerge_main.sh delivery_row.sh pr_args.sh pr_cap.py ref_privacy.py gh_read.py; do
+    for g in open_pr.sh update_pr.sh handoff_push.sh remerge_main.sh delivery_row.sh pr_args.sh pr_cap.py ref_privacy.py gh_read.py topic_grammar.py toolchain.py; do
       if [ "$1" = - ]; then cp "$seat/$g" "$m/tools/audit/seat/$g"
       else grep -v "# mut:$1\$" "$seat/$g" > "$m/tools/audit/seat/$g"; fi
     done
@@ -596,6 +650,13 @@ STUB
   touch "$t/s$((i + 1))/pr/x/wt/f" "$t/s$((i + 2))/pr/x/wt/f"
   arm "open_pr: a failing step past the checks (worktree add) reports itself through the ERR trap" trap \
     "open_pr: STOPPED: line" open_pr.sh x "$code" T G
+  # A re-open of a topic whose fix/ branch origin holds at a head the new one does not contain is refused before
+  # anything is minted; origin's own earlier head, contained, is not diverged (the null control).
+  git -C "$o" branch "fix/x-$((i + 1))" "$side"; git -C "$o" branch "fix/x-$((i + 2))" "$side"; git -C "$o" branch "fix/x-$((i + 3))" "$base"
+  arm "open_pr: a re-open whose remote fix/ branch is not an ancestor of the new head is refused before any push, naming the branch" reopen \
+    "open_pr: REFUSE: origin/fix/x-$((i + 1)) ($side) is not an ancestor of the new head" open_pr.sh x "$code" T G
+  run - open_pr.sh x "$code" T G; ! grep -qF "is not an ancestor of the new head" "$t/out"
+  ck "null control: a re-open whose remote fix/ branch the new head contains is not refused as diverged" $?
   # The soft cap gates dispatch, not opening (pr_cap.py; tvofi, 2026-10-20):
   # a twenty-strong open board is information, and --over-cap is advisory.
   prs() { # <counted> [extra json objects]: the stub's open list
@@ -671,39 +732,50 @@ STUB
   git -C "$o" branch -qD "fix/x-$i"
   kept relorigin orig; git -C "$o" branch -qD "fix/x-$i"; [ ! -e "$t/s$i/pr/orig/wt" ]
   ck "  mutant mut:relorigin (its line deleted): the worktree of a branch origin holds is removed" $?
-  # pr_tools_fresh (P-P): the checkout holding these tools refuses when origin/main has commits it
-  # lacks under tools/audit/seat or tools/pr; any other path is no refusal (null control), and
-  # HPO_ALLOW_STALE_TOOLS=1 says so and goes on. A commit on the scratch origin's main makes the
-  # clone's tools stale for one run, then main returns to base.
-  fresh() { # <mutant> <path committed on origin main> <script> <args...>
+  # pr_tools_fresh (P-P): the checkout holding these tools refuses when origin's toolchain/stable holds
+  # commits it lacks under the seat paths (toolchain.py `behind --bound 0`); a promotion of any other
+  # path, and main moving with no promotion, is no refusal (null controls), and HPO_ALLOW_STALE_TOOLS=1
+  # says so and goes on. A commit on the scratch origin's main, promoted unless told not to, makes the
+  # clone's tools stale for one run, then main and the ref return to base.
+  promote() { git -C "$o" branch -f toolchain/stable "${1:-main}"; }
+  fresh() { # <mutant> <path committed on origin main> <script> <args...>; NOPROMOTE=1 leaves the ref at base
     local mu=$1 p=$2; shift 2
     mkdir -p "$o/$(dirname "$p")" && printf 's\n' > "$o/$p" && git -C "$o" add "$p" && git -C "$o" commit -q -m "main: $p"
+    [ -n "${NOPROMOTE:-}" ] || promote
     run "$mu" "$@"
-    git -C "$o" reset -q --hard "$base"; git -C "$m" fetch -q origin main
+    git -C "$o" reset -q --hard "$base"; promote "$base"; git -C "$m" fetch -q origin main
   }
   fresh - tools/audit/seat/zz open_pr.sh x "$code" T G
-  [ "$(cat "$t/rc")" != 0 ] && grep -qE "open_pr: REFUSE: STALE CHECKOUT [0-9a-f]{12} behind origin/main [0-9a-f]{12} by 1 commit\(s\) touching tools/audit/seat tools/pr" "$t/out" \
+  [ "$(cat "$t/rc")" != 0 ] && grep -qE "open_pr: REFUSE: STALE CHECKOUT [0-9a-f]{12} behind toolchain/stable [0-9a-f]{12} by 1 commit\(s\) touching tools/audit/seat tools/pr tools/audit/carry_audit.py: update the checkout" "$t/out" \
     && ! grep -qF "the push failed" "$t/out"
-  ck "open_pr: tools behind origin/main under tools/audit/seat refuse, naming the count" $?
-  fresh stale tools/audit/seat/zz open_pr.sh x "$code" T G; ! grep -qF "REFUSE: STALE CHECKOUT" "$t/out" && grep -qF "open_pr: REFUSE: the push failed" "$t/out"
-  ck "  mutant mut:stale (its line deleted): the stale tools open" $?
+  ck "open_pr: tools behind a promoted toolchain/stable under tools/audit/seat refuse, naming the count" $?
+  fresh stale tools/audit/seat/zz open_pr.sh x "$code" T G
+  [ "$(cat "$t/rc")" != 0 ] && ! grep -qF "REFUSE: STALE CHECKOUT" "$t/out" && grep -qF "open_pr: REFUSE: could not judge" "$t/out" \
+    && ! grep -qF "the push failed" "$t/out"
+  ck "  mutant mut:stale (its line deleted): the stale tools still refuse (fail closed), unnamed, by the unreadable arm" $?
+  NOPROMOTE=1 fresh - tools/audit/seat/zz open_pr.sh x "$code" T G
+  ! grep -qF "STALE CHECKOUT" "$t/out" && grep -qF "open_pr: REFUSE: the push failed" "$t/out"
+  ck "null control: origin/main ahead under tools/audit/seat with no promotion is no refusal: main moving stales no seat" $?
   fresh - docs/zz open_pr.sh x "$code" T G
   ! grep -qF "STALE CHECKOUT" "$t/out" && grep -qF "open_pr: REFUSE: the push failed" "$t/out"
-  ck "null control: origin/main ahead only under docs/ is no refusal; the run reaches its push" $?
-  fresh freshpaths docs/zz open_pr.sh x "$code" T G; grep -qF "STALE CHECKOUT" "$t/out"
-  ck "  mutant mut:freshpaths (its line deleted): a docs/-only difference refuses" $?
+  ck "null control: a promotion only under docs/ is no refusal; the run reaches its push" $?
   HPO_ALLOW_STALE_TOOLS=1 fresh - tools/pr/zz open_pr.sh x "$code" T G
   grep -qF "open_pr: NOTICE: STALE CHECKOUT" "$t/out" && grep -qF "open_pr: REFUSE: the push failed" "$t/out"
   ck "open_pr: HPO_ALLOW_STALE_TOOLS=1 names the stale tools and goes on to the push" $?
+  git -C "$o" branch -D -q toolchain/stable; git -C "$m" update-ref -d refs/remotes/origin/toolchain/stable
+  run - open_pr.sh x "$code" T G; promote "$base"
+  [ "$(cat "$t/rc")" != 0 ] && grep -qF "open_pr: REFUSE: could not judge the checkout holding" "$t/out" && grep -qF -- "--init" "$t/out" \
+    && ! grep -qF "the push failed" "$t/out"
+  ck "open_pr: an absent toolchain/stable refuses with the init command, never a pass" $?
   cp "$t/body.md" "$t/b.md"; fresh - tools/pr/zz update_pr.sh fix/x - "$t/b.md"
   [ "$(cat "$t/rc")" != 0 ] && grep -qF "update_pr: REFUSE: STALE CHECKOUT" "$t/out" && ! grep -qF "the push failed" "$t/out"
-  ck "update_pr: tools behind origin/main under tools/pr refuse too" $?
-  # P362/P401: the directory is fixed at source time. (A) a fresh clone sourced by a relative path, then a cd into a stale sibling checkout, passes; (B, null control) the same clone made stale still refuses; (C) update_pr.sh run by a relative path from a fresh worktree whose common checkout is behind origin/main passes the check, where call-time resolution measured that common checkout.
-  mkdir -p "$o/tools/audit/seat" && printf 's\n' > "$o/tools/audit/seat/zzr" && git -C "$o" add tools/audit/seat/zzr && git -C "$o" commit -q -m "main: zzr"
+  ck "update_pr: tools behind the promoted ref under tools/pr refuse too" $?
+  # P362/P401: the directory is fixed at source time. (A) a fresh clone sourced by a relative path, then a cd into a stale sibling checkout, passes; (B, null control) the same clone made stale still refuses; (C) update_pr.sh run by a relative path from a fresh worktree whose common checkout is behind the ref passes the check, where call-time resolution measured that common checkout.
+  mkdir -p "$o/tools/audit/seat" && printf 's\n' > "$o/tools/audit/seat/zzr" && git -C "$o" add tools/audit/seat/zzr && git -C "$o" commit -q -m "main: zzr" && promote
   throwaway_git_clone -q "$o" "$t/fr" && throwaway_git_clone -q "$o" "$t/st" && git -C "$t/st" reset -q --hard "$base"
   git -C "$o" reset -q --hard "$base"
   relsrc() { # <mutant|-> <fresh clone> <sibling>: source by a relative path, cd to the sibling, ask
-    mkdir -p "$2/tools/audit/seat"
+    mkdir -p "$2/tools/audit/seat"; cp "$seat/toolchain.py" "$2/tools/audit/seat/toolchain.py"
     if [ "$1" = - ]; then cp "$seat/pr_args.sh" "$2/tools/audit/seat/pr_args.sh"
     else grep -v "# mut:$1\$" "$seat/pr_args.sh" > "$2/tools/audit/seat/pr_args.sh"; fi
     ( unset PR_ARGS_DIR; cd "$2" && . ./tools/audit/seat/pr_args.sh && cd "$3" && PR_NAME=fresh pr_tools_fresh ) > "$t/out" 2>&1
@@ -714,7 +786,7 @@ STUB
   git -C "$t/fr" reset -q --hard "$base"
   ! relsrc - "$t/fr" "$t/st" && grep -qF "STALE CHECKOUT" "$t/out"
   ck "null control: the same clone made stale refuses STALE CHECKOUT" $?
-  mkdir -p "$o/tools/audit/seat" && printf 's\n' > "$o/tools/audit/seat/zzw" && git -C "$o" add tools/audit/seat/zzw && git -C "$o" commit -q -m "main: zzw"
+  mkdir -p "$o/tools/audit/seat" && printf 's\n' > "$o/tools/audit/seat/zzw" && git -C "$o" add tools/audit/seat/zzw && git -C "$o" commit -q -m "main: zzw" && promote
   git -C "$m" fetch -q origin main; rm -rf "$t/wtf"; git -C "$m" worktree prune
   git -C "$m" worktree add -q --detach "$t/wtf" origin/main
   relupd() { # <mutant|->: update_pr.sh by a relative path from the fresh worktree; the common checkout $m is behind
@@ -724,10 +796,10 @@ STUB
   }
   cp "$t/body.md" "$t/b.md"
   relupd -; ! grep -qF "STALE CHECKOUT" "$t/out"
-  ck "update_pr: run by a relative path from a fresh worktree, the common checkout behind origin/main, passes the freshness check" $?
+  ck "update_pr: run by a relative path from a fresh worktree, the common checkout behind the ref, passes the freshness check" $?
   relupd argsdir; grep -qF "STALE CHECKOUT" "$t/out"
   ck "  mutant mut:argsdir (its line deleted): the common checkout is measured and refuses" $?
-  git -C "$m" worktree remove --force "$t/wtf"; git -C "$o" reset -q --hard "$base"; git -C "$m" fetch -q origin main
+  git -C "$m" worktree remove --force "$t/wtf"; git -C "$o" reset -q --hard "$base"; promote "$base"; git -C "$m" fetch -q origin main
   # ---- a stopped pusher reaps its whole descendant tree (R10-PUSHER-REAP) ----
   # The stub app_push above leaves a two-level sleep tree recorded by pid, so
   # each arm counts what is still alive after the signal. The bystander sleeper
@@ -940,6 +1012,15 @@ STUB
     update_pr.sh fix/x-pr "$side" "$t/body.md"
   arm "update_pr: a failing step past the checks (fetching an absent branch) reports itself through the ERR trap" trap \
     "update_pr: STOPPED: line" update_pr.sh fix/x-absent - "$t/body.md"
+  arm "update_pr: a handoff/ branch is refused, naming the fix/ branch to pass" updhandoff \
+    "update_pr: REFUSE: 'handoff/x' is a handoff/ branch: pass the pull request's branch, fix/x" update_pr.sh handoff/x - "$t/body.md"
+  arm "update_pr: the usage says the branch is the fix/ branch and a handoff/ one is not accepted" updusage \
+    "<fix/ branch (a handoff/ branch is not accepted)>" update_pr.sh fix/x "$code"
+  touch "$t/merged"; cp "$t/body.md" "$t/b0.md"
+  PR_N=5 arm "update_pr: a pull request whose merged_at is set is refused, naming it merged" updmerged \
+    "update_pr: REFUSE: #5 is already merged (2026-12-01T00:00:00Z)" update_pr.sh fix/x - "$t/b0.md"
+  rm -f "$t/merged"; PR_N=5 run - update_pr.sh fix/x - "$t/b0.md"; ! grep -qF "already merged" "$t/out"
+  ck "null control: the same update with no merged_at is not refused as merged" $?
   # Only the lock says BUSY: a step that exits 75 under errexit (here `gh pr view`) is a stop, which
   # cloud_relay.sh records, never a 75 it would retry unrecorded (#2469's round-4 carry).
   touch "$t/gh.75"; cp "$t/body.md" "$t/b.md"; run - update_pr.sh fix/x - "$t/b.md"
@@ -1032,6 +1113,43 @@ STUB
   ck "  mutant mut:elsewhere (its line deleted): the run goes on past a branch held elsewhere" $?
   elserun - 0; [ "$(cat "$t/rc")" != 75 ] && ! grep -qF "update_pr: BUSY" "$t/out" && grep -qF "update_pr: REFUSE: the push failed" "$t/out"
   ck "null control: with the branch checked out nowhere else, the run reaches its push" $?
+  # R11-CARRY-RELAY-P12 carries 1-2: a clean worktree on the branch elsewhere under the state dir, at origin's head
+  # and held by no live process, is detached and the run proceeds; both holder shapes the orchestrator named
+  # (a retired seat's <state>/<session>/seat/<role>/<seat>/wt<pr>, the merge train's <state>/train/wt/<pr>).
+  # holdrun <sed edit of update_pr.sh|-> <shape: seat|train> <variant: clean|cwd|commit|lsof>; $t/hattached: the holder's HEAD after.
+  holdrun() {
+    local sd=$t/hold-$2-$3 hw lp="" pth=$PATH
+    rm -rf "$sd" "$t/s$i"; mkdir -p "$sd"; sd=$(cd "$sd" && pwd -P); git -C "$m" worktree prune; copyin -
+    cp "$seat/worktree_gc.sh" "$m/tools/audit/worktree_gc.sh"
+    [ "$1" = - ] || sed -i "$1" "$m/tools/audit/seat/update_pr.sh"
+    case $2 in seat) hw=$sd/s14/seat/dispatch/s14-40/wt5 ;; *) hw=$sd/train/wt/5 ;; esac; mkdir -p "${hw%/*}"
+    git -C "$m" fetch -q origin fix/x && git -C "$m" worktree add -q -B fix/x "$hw" origin/fix/x || return 1
+    case $3 in
+      cwd) ( cd "$hw" && exec sleep 30 ) & lp=$! ;;
+      commit) printf 'w\n' > "$hw/w" && git -C "$hw" add w && git -C "$hw" -c user.name=t -c user.email=t@t commit -q -m w ;;
+      lsof) mkdir -p "$t/lsofbad" && printf '#!/bin/sh\nexit 1\n' > "$t/lsofbad/lsof" && chmod +x "$t/lsofbad/lsof"; pth=$t/lsofbad:$PATH ;;
+    esac
+    cp "$t/body.md" "$t/b.md"; PATH=$pth HPO_STATE_DIR=$sd bash "$m/tools/audit/seat/update_pr.sh" fix/x - "$t/b.md" > "$t/out" 2>&1; echo $? > "$t/rc"
+    git -C "$hw" symbolic-ref -q HEAD > "$t/hattached" 2>&1 || echo detached > "$t/hattached"
+    [ -z "$lp" ] || { kill "$lp" 2>/dev/null; wait "$lp" 2>/dev/null; }
+    reap; git -C "$m" worktree remove --force "$hw" 2>/dev/null; git -C "$m" worktree remove --force "$sd/pr/upd-fix-x" 2>/dev/null; git -C "$m" worktree prune; rm -rf "$sd"
+  }
+  holdgo() { [ "$(cat "$t/rc")" != 75 ] && ! grep -qF "update_pr: BUSY" "$t/out" && grep -qF "update_pr: REFUSE: the push failed" "$t/out" && [ "$(cat "$t/hattached")" = detached ]; }
+  holdbusy() { [ "$(cat "$t/rc")" = 75 ] && grep -qF "update_pr: BUSY" "$t/out" && [ "$(cat "$t/hattached")" = refs/heads/fix/x ]; }
+  holdrun - seat clean; holdgo
+  ck "update_pr: a retired seat's clean worktree at origin's head under the state dir (s14/seat/dispatch/<seat>/wt<pr>) is detached and the run reaches its push" $?
+  holdrun - train clean; holdgo
+  ck "update_pr: the merge train's clean worktree (train/wt/<pr>) at origin's head is detached and the run reaches its push" $?
+  holdrun 's|grep "^$PR_STATE/"|grep "^$P/"|' seat clean; holdbusy
+  ck "  mutant mut:holderscope (the loop reverted to \$P/ alone, the base): the seat's worktree holds the run BUSY (75)" $?
+  holdrun - seat cwd; holdbusy
+  ck "update_pr: null control: a live process cwd inside that worktree keeps it, BUSY (75), still on the branch" $?
+  holdrun '/# mut:holderlive$/d' seat cwd; [ "$(cat "$t/hattached")" = detached ]
+  ck "  mutant mut:holderlive (its line deleted): the worktree a live process stands in is detached under it" $?
+  holdrun - train commit; [ "$(cat "$t/rc")" = 75 ] && grep -qF "holds commits of fix/x that origin/fix/x lacks" "$t/out" && [ "$(cat "$t/hattached")" = refs/heads/fix/x ]
+  ck "update_pr: null control: a commit origin lacks in that worktree keeps it, BUSY (75), naming it" $?
+  holdrun - seat lsof; holdbusy
+  ck "update_pr: null control: an unreadable lsof keeps it (worktree_gc.sh --held exits 2), BUSY (75)" $?
   # Carry 6: one checkout per pull request. A second update finds the first's worktree, resets it onto the branch
   # (leftovers cleaned) and reuses it instead of removing and cutting it again.
   reuserun() { # <mutant>
@@ -1270,7 +1388,7 @@ STUB
     rm -rf "$sd" "$sdir" "$t/s$i"; mkdir -p "$sdir" "$sd"; sd=$(cd "$sd" && pwd -P)  # git lists worktrees by physical path
     git -C "$m" worktree prune; git -C "$m" branch -qD fix/r 2>/dev/null
     git -C "$o" branch -qD fix/r 2>/dev/null
-    for g in open_pr.sh update_pr.sh delivery_row.sh pr_args.sh pr_cap.py; do
+    for g in open_pr.sh update_pr.sh delivery_row.sh pr_args.sh pr_cap.py toolchain.py; do
       if [ "$1" = - ]; then cp "$seat/$g" "$m/tools/audit/seat/$g"
       else grep -v -e "# mut:${1%%+*}\$" -e "# mut:${1##*+}\$" "$seat/$g" > "$m/tools/audit/seat/$g"; fi  # a+b: two mutants at once
     done
@@ -1325,7 +1443,7 @@ STUB
   # beside a stale local fix/r and no registered worktree still takes the -pr name.
   dualcopy() { # <mutant|->: the arm's scripts, with the mutant's line deleted
     local g
-    for g in open_pr.sh update_pr.sh delivery_row.sh pr_args.sh pr_cap.py; do
+    for g in open_pr.sh update_pr.sh delivery_row.sh pr_args.sh pr_cap.py toolchain.py; do
       if [ "$1" = - ]; then cp "$src/$g" "$m/tools/audit/seat/$g"; else grep -v "# mut:$1\$" "$src/$g" > "$m/tools/audit/seat/$g"; fi
     done
   }
@@ -1419,7 +1537,7 @@ STUB
     fi
     sd=$(cd "$sd" && pwd -P); rm -rf "$sdir"; mkdir -p "$sdir"; figbody "$2"
     printf 'z\n' > "$o/zz" && git -C "$o" add zz && git -C "$o" -c user.name=t -c user.email=t@t commit -q -m "main file"
-    for g in open_pr.sh delivery_row.sh pr_args.sh pr_cap.py; do
+    for g in open_pr.sh delivery_row.sh pr_args.sh pr_cap.py toolchain.py; do
       if [ "$1" = - ]; then cp "$seat/$g" "$m/tools/audit/seat/$g"; else grep -v "# mut:$1\$" "$seat/$g" > "$m/tools/audit/seat/$g"; fi
     done
     HPO_STATE_DIR=$sd STUB_DIR=$sdir bash "$m/tools/audit/seat/open_pr.sh" f "$codeF" T G > "$t/fo" 2>&1; echo $? > "$t/frc"
@@ -1584,9 +1702,9 @@ STUBF
   rm -f "$wsd/dirty"; printf 'main side\n' > "$o/v" && git -C "$o" add v && git -C "$o" commit -q -m "main: v conflicts"
   for g in CLEAN msfail; do
     [ "$g" = CLEAN ] || touch "$wsd/msfail"; upd - -
-    [ "$(cat "$t/rc")" = 1 ] && grep -q "update_pr: STOPPED: .*merge -q --no-edit origin/main" "$t/out" \
+    [ "$(cat "$t/rc")" = 76 ] && grep -q "^update_pr: CONFLICT main=$(git -C "$o" rev-parse main) merging origin/main: v$" "$t/out" \
       && [ "$(pushes)" = 3 ] && [ "$(bpcalls)" = 4 ] && [ "$(cat "$t/vbefore")" = "$(cat "$t/vafter")" ]
-    ck "update_pr: main conflicting with the head while gh answers ${g/msfail/an error} is merged: the run stops, patching and pushing nothing" $?
+    ck "update_pr: main conflicting with the head while gh answers ${g/msfail/an error} is merged: the run stops CONFLICT (76) naming main and the path, patching and pushing nothing (was: STOPPED, 1)" $?
   done
   rm -f "$wsd/msfail"; git -C "$o" reset -q --hard HEAD~1
   printf '#!/bin/sh\n[ -e "%s/gh.fail" ] && { echo "HTTP 403" >&2; exit 1; }\ncase "$*" in *--head*) echo 5 ;; "pr list"*) cat "%s/prs.json" ;; "pr view"*) echo "a title" ;; "pr edit"*|"pr ready"*) exit 0 ;; *) exit 99 ;; esac\n' "$t" "$t" > "$t/bin/gh"
@@ -1604,6 +1722,11 @@ if a[:2] == ["pr", "close"]:
     open(os.path.join(d, "closed"), "w").write(j + "\n"); sys.exit(0)
 if a[:2] == ["pr", "list"]:
     print("" if os.path.exists(os.path.join(d, "closed")) else 5); sys.exit(0)
+if a[:2] == ["pr", "view"] and "headRefName" in j:
+    import time
+    pv = {"headRefName": "fix/r", "headRepository": {"name": "heatpump_optimizer"}, "headRepositoryOwner": {"login": "tvofi"}, "author": {"login": "app/hpo-author"}, "createdAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    if os.path.exists(os.path.join(d, "prover")): k, v = open(os.path.join(d, "prover")).read().split("=", 1); pv[k] = json.loads(v)
+    print(json.dumps(pv)); sys.exit(0)
 if a[:2] == ["pr", "view"]: print("a title"); sys.exit(0)
 if a[:2] == ["pr", "edit"]: sys.exit(1 if os.path.exists(os.path.join(d, "editfail")) else 0)
 if a[:2] == ["pr", "ready"]: sys.exit(0)
@@ -1624,10 +1747,12 @@ GH
     local sd=$t/rowless-$1${2:-} sdir=$t/rowless-$1${2:-}-stub g
     rm -rf "$sd" "$sdir"; mkdir -p "$sdir" "$sd"; sd=$(cd "$sd" && pwd -P)
     git -C "$m" worktree prune; git -C "$m" branch -qD fix/r 2>/dev/null; git -C "$o" branch -qD fix/r 2>/dev/null
-    for g in open_pr.sh update_pr.sh delivery_row.sh pr_args.sh pr_cap.py; do
+    for g in open_pr.sh update_pr.sh delivery_row.sh pr_args.sh pr_cap.py toolchain.py; do
       if [ "$1" = - ]; then cp "$seat/$g" "$m/tools/audit/seat/$g"; else grep -v "# mut:$1\$" "$seat/$g" > "$m/tools/audit/seat/$g"; fi
     done
     case ${2:-} in edit) touch "$sdir/editfail" ;; postpush) touch "$sdir/p2postfail" ;; selftest) touch "$sdir/p2selftest" ;; host) touch "$sdir/p2selftest" "$sdir/hostfail" ;; stmix|body) touch "$sdir/p2$2" "$sdir/hostfail" ;;
+      prauthor|prref|prfork|prold) touch "$sdir/p2fail"  # the PR the opener finds is not the one it opened: one field differs
+        case $2 in prauthor) printf 'author={"login":"someone"}\n' ;; prref) printf 'headRefName="fix/other"\n' ;; prfork) printf 'headRepositoryOwner={"login":"fork"}\n' ;; prold) printf 'createdAt="2020-01-01T00:00:00Z"\n' ;; esac > "$sdir/prover" ;;
       stalefig) touch "$sdir/hostfail" "$sdir/rowstop"; mkdir -p "$sd/pr/r" && printf '  REFUSE   self-test             FAIL x\n' > "$sd/pr/r/p2.log" ;; *) touch "$sdir/p2fail" ;; esac
     touch "$sdir/p3ok"; cp "$t/body.md" "$t/bR.md"
     PATH="$t/rowless-bin:$PATH" HPO_STATE_DIR=$sd STUB_DIR=$sdir BR=fix/r BR_FIXED=1 bash "$m/tools/audit/seat/open_pr.sh" r "$codeR" T G > "$t/outo" 2>&1; echo $? > "$t/rco"
@@ -1673,6 +1798,22 @@ GH
   rowless rowreset
   [ "$(cat "$t/opwt")" = branch ] && [ "$(cat "$t/rowpushed")" = 0 ]
   ck "  mutant mut:rowreset (its line deleted): the row commit stays unpushed on the branch in the opener's worktree (the defect)" $?
+  # The close is owned: only a pull request this run opened (its head ref, origin's repo, the App, created since the start)
+  # is closed; a branch re-opened onto an existing PR stays open, and the opener says why (nothing is closed or commented).
+  for k in prauthor prref prfork prold; do
+    rowless - $k
+    [ "$(cat "$t/closed")" = 0 ] && [ "$(cat "$t/commented")" = 0 ] && grep -qF "open_pr: NOT CLOSING #5: it is not a pull request this run opened" "$t/outo" && ! grep -qF "open_pr: CLOSED" "$t/outo"
+    ck "open_pr: a failed row push does not close a pull request whose $k differs from the one it opened, and says why" $?
+    rowless opown $k; [ "$(cat "$t/closed")" = 1 ]
+    ck "  mutant mut:opown (its line deleted): the foreign pull request ($k) is closed" $?
+  done
+  rowless ownpr; [ "$(cat "$t/closed")" = 0 ]
+  ck "  mutant mut:ownpr (its line deleted): the pull request this run opened is never closed, so the null controls above are not vacuous" $?
+  : > "$DRV_LOG"; rowless -
+  [ "$(grep -c -E '^env_drift.py --install-merge-driver$|^ledger_merge.py --install$' "$DRV_LOG")" = 2 ]
+  ck "open_pr: its merge of origin/main installs the claim-file and ledger merge drivers first" $?
+  : > "$DRV_LOG"; rowless mdinstall; ! grep -qE '^(env_drift|ledger_merge).py --install' "$DRV_LOG"
+  ck "  mutant mut:mdinstall (its line deleted): the merge installs no driver" $?
   # A refusal that is the host's, not the head's (R10-HOTFIX-OPENPR-HOST-REFUSAL), is decided by
   # measurement: pr_host_refusal runs prepr's self-test on the refused head and on a pristine
   # origin/main tree, and only one exit status and one set of FAIL rows at both is the host's.
@@ -1887,7 +2028,7 @@ STUB
   mconf() { # <mutant>
     local sd=$t/mconf-$1 g
     rm -rf "$sd"; mkdir -p "$sd"; sd=$(cd "$sd" && pwd -P); git -C "$m" worktree prune; git -C "$m" branch -qD fix/q 2>/dev/null
-    for g in open_pr.sh update_pr.sh delivery_row.sh pr_args.sh pr_cap.py; do
+    for g in open_pr.sh update_pr.sh delivery_row.sh pr_args.sh pr_cap.py toolchain.py; do
       if [ "$1" = - ]; then cp "$seat/$g" "$m/tools/audit/seat/$g"; else grep -v "# mut:$1\$" "$seat/$g" > "$m/tools/audit/seat/$g"; fi
     done
     HPO_STATE_DIR=$sd BR=fix/q BR_FIXED=1 bash "$m/tools/audit/seat/open_pr.sh" q "$codeR" T G > "$t/outq" 2>&1; echo $? > "$t/rcq"
@@ -1910,7 +2051,7 @@ STUB
   unpushed() { # <mutant> <commit: 1|0> [<spelling> of the state dir update_pr.sh is given]
     local sd=$t/unp-$1-$2-${3:--} g
     rm -rf "$sd" "$sd.link" "$t/s$i"; git -C "$m" worktree prune; git -C "$m" branch -qD fix/u 2>/dev/null; mkdir -p "$sd/pr/u"; sd=$(cd "$sd" && pwd -P)
-    for g in open_pr.sh update_pr.sh delivery_row.sh pr_args.sh pr_cap.py; do
+    for g in open_pr.sh update_pr.sh delivery_row.sh pr_args.sh pr_cap.py toolchain.py; do
       if [ "$1" = - ]; then cp "$seat/$g" "$m/tools/audit/seat/$g"
       else grep -v "# mut:$1\$" "$seat/$g" > "$m/tools/audit/seat/$g"; fi
     done
@@ -1932,7 +2073,7 @@ STUB
   unpushed - 0
   [ "$(cat "$t/attached")" = detached ] && grep -qF "update_pr: REFUSE: the push failed" "$t/outu" && ! grep -qF "(unpushed work" "$t/outu"
   ck "null control: a worktree whose HEAD origin has is detached as before, and the run reaches its push" $?
-  # #3549's review, update_pr.sh's side: its own-worktree scan (`grep "^$P/"`) and mut:elsewhere match git's
+  # #3549's review, update_pr.sh's side: its holder scan (`grep "^$PR_STATE/"`, `$P/` before R11-CARRY-RELAY-P12) and mut:elsewhere match git's
   # physical list, so a symlinked state dir left that clean worktree on the branch and the run BUSY.
   unpushed - 0 link
   [ "$(cat "$t/attached")" = detached ] && grep -qF "update_pr: REFUSE: the push failed" "$t/outu" && ! grep -qF "checked out elsewhere" "$t/outu"
@@ -1948,6 +2089,27 @@ STUB
       && printf '#!/bin/bash\necho "$*" > "%s/argv"; exit 1\n' "$t" > "$o/tools/pr/app_push.sh" \
       && git -C "$o" add tools/pr/app_push.sh && git -C "$o" commit -q -m stub && git -C "$o" checkout -q main && touch "$t/fixw"
   fi
+  # R11-RELAY-UPDATE-CONFLICT: update_pr.sh's two merges exit 76 on conflicting paths, naming main and the paths, never 1
+  # (errexit's STOPPED, which the relay retried as any refusal). fix/cf and handoff/cf each rewrite `a` from base; main's
+  # row moves origin/main to a commit rewriting `a` too, for that row only.
+  if [ ! -e "$t/fixcf" ]; then
+    { git -C "$o" checkout -q -b handoff/cf "$base" && printf 'cf\n' > "$o/a" && git -C "$o" commit -qam cf \
+      && git -C "$o" checkout -q -b fix/cf "$base" && printf 'fx\n' > "$o/a" && git -C "$o" commit -qam fx \
+      && git -C "$o" checkout -q -b mainx "$base" && printf 'mx\n' > "$o/a" && git -C "$o" commit -qam mx \
+      && git -C "$o" checkout -q main && touch "$t/fixcf"; } >/dev/null 2>&1
+  fi
+  cfcode=$(git -C "$o" rev-parse handoff/cf); cfmain=$(git -C "$o" rev-parse main)
+  cfrun() { cp "$t/body.md" "$t/b.md"; HANDOFF_TOPIC=cf run "$1" update_pr.sh fix/cf "$2" "$t/b.md"; }
+  cfrun - "$cfcode"; [ "$(cat "$t/rc")" = 76 ] && grep -qxF "update_pr: CONFLICT main=$cfmain merging the authored code head $cfcode: a" "$t/out"
+  ck "update_pr: a code head conflicting with the branch exits 76, naming main and the path" $?
+  cfrun updcodeconflict "$cfcode"; [ "$(cat "$t/rc")" != 76 ]
+  ck "  mutant mut:updcodeconflict (its line deleted): no 76" $?
+  git -C "$o" update-ref refs/heads/main "$(git -C "$o" rev-parse mainx)"
+  cfrun - -; [ "$(cat "$t/rc")" = 76 ] && grep -qxF "update_pr: CONFLICT main=$(git -C "$o" rev-parse mainx) merging origin/main: a" "$t/out"
+  ck "update_pr: an origin/main conflicting with the branch exits 76, naming main and the path" $?
+  cfrun updconflict -; [ "$(cat "$t/rc")" != 76 ]
+  ck "  mutant mut:updconflict (its line deleted): no 76" $?
+  git -C "$o" update-ref refs/heads/main "$cfmain"; git -C "$m" update-ref refs/remotes/origin/main "$cfmain"
   rowrun() { # <mutant> <code-sha|->: update_pr.sh on fix/w; the stub's arguments in $t/argv
     rm -f "$t/argv"; cp "$t/body.md" "$t/b.md"; HANDOFF_TOPIC=x run "$1" update_pr.sh fix/w "$2" "$t/b.md"; }
   rowrun - -; [[ $(cat "$t/argv" 2>/dev/null) == "--row-only tvofi/heatpump_optimizer "* ]]
@@ -1998,22 +2160,28 @@ STUB
   cp "$t/body.md" "$t/b.md"; run - update_pr.sh fix/x "$code" "$t/b.md"
   git -C "$t/s$i/pr/upd-fix-x" merge-base --is-ancestor "$code" HEAD && [ -z "$(git -C "$t/s$i/pr/upd-fix-x" status --porcelain)" ]
   ck "null control: a run whose merge is clean keeps the merged code head under its HEAD, nothing aborted or reset" $?
+  : > "$DRV_LOG"; cp "$t/body.md" "$t/b.md"; run - update_pr.sh fix/x "$code" "$t/b.md"
+  [ "$(grep -c -E '^env_drift.py --install-merge-driver$|^ledger_merge.py --install$' "$DRV_LOG")" = 2 ]
+  ck "update_pr: its merge of the code head installs the claim-file and ledger merge drivers first" $?
+  : > "$DRV_LOG"; cp "$t/body.md" "$t/b.md"; run mdinstall update_pr.sh fix/x "$code" "$t/b.md"; ! grep -qE '^(env_drift|ledger_merge).py --install' "$DRV_LOG"
+  ck "  mutant mut:mdinstall (its line deleted): update_pr's merge installs no driver" $?
   # remerge_main.sh, the merge train's recarry, the same way: a conflicting main leaves its worktree
   # clean at origin/<branch>, so the train's unforced release_worktrees removes it. Its own origin,
   # since main must move: rk at base changes `a` one way, main the other; rc merges cleanly.
   if [ ! -e "$t/rmo" ]; then
-    { throwaway_git_init "$t/rmo" -q -b main && printf 'a\n' > "$t/rmo/a" && git -C "$t/rmo" add a && git -C "$t/rmo" commit -qm base \
+    { throwaway_git_init "$t/rmo" -q -b main && printf 'a\n' > "$t/rmo/a" && mkdir -p "$t/rmo/tests" "$t/rmo/tools/merge" \
+      && printf '%s\n' "$drvlog" > "$t/rmo/tests/env_drift.py" && printf '%s\n' "$drvlog" > "$t/rmo/tools/merge/ledger_merge.py" && git -C "$t/rmo" add a tests tools && git -C "$t/rmo" commit -qm base \
       && git -C "$t/rmo" branch rk && git -C "$t/rmo" branch rc && mkdir -p "$t/rmo/tools/pr" \
       && printf '#!/bin/bash\necho stub-push-refused; exit 1\n' > "$t/rmo/tools/pr/app_push.sh" \
       && git -C "$t/rmo" add tools && git -C "$t/rmo" commit -qm stub && printf 'main\n' > "$t/rmo/a" && git -C "$t/rmo" commit -qam main \
       && git -C "$t/rmo" checkout -q rk && printf 'rk\n' > "$t/rmo/a" && git -C "$t/rmo" commit -qam rk \
       && git -C "$t/rmo" checkout -q rc && printf 'c\n' > "$t/rmo/c" && git -C "$t/rmo" add c && git -C "$t/rmo" commit -qm rc \
-      && git -C "$t/rmo" checkout -q main && throwaway_git_clone -q "$t/rmo" "$t/rmm" && mkdir -p "$t/rmm/tools/audit/seat" \
+      && git -C "$t/rmo" checkout -q main && git -C "$t/rmo" branch toolchain/stable main && throwaway_git_clone -q "$t/rmo" "$t/rmm" && mkdir -p "$t/rmm/tools/audit/seat" \
       && touch "$t/rmo-ok"; } >/dev/null 2>&1
   fi
   rmrun() { # <mutant|-> <branch>: remerge_main.sh on <branch> in worktree $t/rmw; the output in $t/out
     local g; git -C "$t/rmm" worktree remove --force "$t/rmw" 2>/dev/null; rm -rf "$t/rmw"; git -C "$t/rmm" worktree prune
-    for g in remerge_main.sh pr_args.sh gh_read.py; do grep -v "# mut:$1\$" "$seat/$g" > "$t/rmm/tools/audit/seat/$g"; done
+    for g in remerge_main.sh pr_args.sh gh_read.py toolchain.py; do grep -v "# mut:$1\$" "$seat/$g" > "$t/rmm/tools/audit/seat/$g"; done
     git -C "$t/rmm" fetch -q origin "$2" && git -C "$t/rmm" worktree add -q -B "$2" "$t/rmw" "origin/$2" \
       && PATH="$t/rmgit:$PATH" bash "$t/rmm/tools/audit/seat/remerge_main.sh" 7 "$t/rmw" "$2" "$t/body.md" > "$t/out" 2>&1
     echo $? > "$t/rc"
@@ -2036,6 +2204,53 @@ STUB
   rmrun - rc; ! grep -qF "MERGE CONFLICT" "$t/out" && [ "$(git -C "$t/rmw" rev-parse HEAD^2)" = "$(git -C "$t/rmm" rev-parse origin/main)" ] \
     && [ "$(git -C "$t/rmw" rev-parse HEAD^1)" = "$(git -C "$t/rmm" rev-parse origin/rc)" ]
   ck "null control: remerge_main on a clean merge keeps that merge (HEAD's parents origin/rc and origin/main), nothing aborted" $?
+  : > "$DRV_LOG"; rmrun - rc
+  [ "$(grep -c -E '^env_drift.py --install-merge-driver$|^ledger_merge.py --install$' "$DRV_LOG")" = 2 ]
+  ck "remerge_main: its merge of origin/main installs the claim-file and ledger merge drivers first" $?
+  : > "$DRV_LOG"; rmrun mdinstall rc; ! grep -qE '^(env_drift|ledger_merge).py --install' "$DRV_LOG"
+  ck "  mutant mut:mdinstall (its line deleted): remerge's merge installs no driver" $?
+  # A detached worktree is checked out onto the branch (-B): app_push.sh refuses a worktree whose HEAD is not the branch's tip.
+  rmdet() { # <sed expression|->: remerge_main.sh on rc from a worktree detached at origin/rc, the expression applied to its copy
+    local g; git -C "$t/rmm" worktree remove --force "$t/rmw" 2>/dev/null; rm -rf "$t/rmw"; git -C "$t/rmm" worktree prune; git -C "$t/rmm" branch -qD rc 2>/dev/null
+    for g in remerge_main.sh pr_args.sh gh_read.py toolchain.py; do cp "$seat/$g" "$t/rmm/tools/audit/seat/$g"; done
+    [ "$1" = - ] || sed -i "$1" "$t/rmm/tools/audit/seat/remerge_main.sh"
+    git -C "$t/rmm" fetch -q origin rc && git -C "$t/rmm" worktree add -q --detach "$t/rmw" origin/rc \
+      && PATH="$t/rmgit:$PATH" bash "$t/rmm/tools/audit/seat/remerge_main.sh" 7 "$t/rmw" rc "$t/body.md" > "$t/out" 2>&1
+  }
+  rmdet -; [ "$(git -C "$t/rmw" symbolic-ref -q HEAD)" = refs/heads/rc ]
+  ck "remerge_main: a worktree detached at origin/rc is left on the named branch rc, not detached" $?
+  rmdet 's/checkout -q -f -B "$BR" "$TIP"/reset -q --hard "$TIP"/'; [ -z "$(git -C "$t/rmw" symbolic-ref -q HEAD)" ]
+  ck "  mutant (the -B checkout reverted to the detached reset): the worktree stays detached" $?
+  # An installer that fails stops the merge before it starts: a merge run without the drivers would resolve a claim file by text.
+  { throwaway_git_init "$t/md" -q -b main && mkdir -p "$t/md/tests" "$t/md/tools/merge" && printf 'import sys\nsys.exit(1)\n' > "$t/md/tests/env_drift.py" \
+    && printf 'import sys\n' > "$t/md/tools/merge/ledger_merge.py" && git -C "$t/md" add -A && git -C "$t/md" commit -qm base \
+    && git -C "$t/md" checkout -q -b side && printf 's\n' > "$t/md/s" && git -C "$t/md" add s && git -C "$t/md" commit -qm side \
+    && git -C "$t/md" checkout -q main && printf 'm\n' > "$t/md/m" && git -C "$t/md" add m && git -C "$t/md" commit -qm main; } >/dev/null 2>&1
+  mdhead=$(git -C "$t/md" rev-parse HEAD); grep -v '# mut:mdinstall$' "$seat/pr_args.sh" > "$t/pa-mut.sh"
+  ( . "$seat/pr_args.sh"; merge_main_with_drivers "$t/md" side -q ) >/dev/null 2>&1; [ $? != 0 ] && [ "$(git -C "$t/md" rev-parse HEAD)" = "$mdhead" ]
+  ck "merge_main_with_drivers: a failing driver installer stops the merge, which does not run" $?
+  ( . "$t/pa-mut.sh"; merge_main_with_drivers "$t/md" side -q ) >/dev/null 2>&1; [ "$(git -C "$t/md" rev-parse HEAD)" != "$mdhead" ]
+  ck "  mutant mut:mdinstall (its line deleted): the merge runs with no driver installed" $?
+  # R11-RELAY-UPDATE-CONFLICT: a merge stopped on conflicting paths exits PR_CONFLICT_RC naming main and the paths, its merge
+  # aborted; a clean merge returns 0 (null control); a failure with no conflicting path (the installer) keeps its own status.
+  { throwaway_git_init "$t/mc" -q -b main && mkdir -p "$t/mc/tests" "$t/mc/tools/merge" && printf 'import sys\n' > "$t/mc/tests/env_drift.py" \
+    && cp "$t/mc/tests/env_drift.py" "$t/mc/tools/merge/ledger_merge.py" && printf 'a\n' > "$t/mc/f" && git -C "$t/mc" add -A && git -C "$t/mc" commit -qm base \
+    && git -C "$t/mc" checkout -q -b side && printf 's\n' > "$t/mc/f" && git -C "$t/mc" commit -qam side && git -C "$t/mc" checkout -q -b clean main \
+    && printf 'c\n' > "$t/mc/c" && git -C "$t/mc" add c && git -C "$t/mc" commit -qm clean && git -C "$t/mc" checkout -q main \
+    && printf 'm\n' > "$t/mc/f" && git -C "$t/mc" commit -qam main && git -C "$t/mc" update-ref refs/remotes/origin/main main; } >/dev/null 2>&1
+  mchead=$(git -C "$t/mc" rev-parse HEAD); grep -v '# mut:conflictpaths$' "$seat/pr_args.sh" > "$t/pa-mc.sh"
+  mco=$( ( . "$seat/pr_args.sh"; PR_NAME=update_pr; merge_or_conflict "$t/mc" side origin/main -q ) 2>&1 >/dev/null ); mcr=$?
+  [ "$mcr" = 76 ] && [ "$(printf '%s\n' "$mco" | tail -n 1)" = "update_pr: CONFLICT main=$mchead merging origin/main: f" ] \
+    && [ "$(git -C "$t/mc" rev-parse HEAD)" = "$mchead" ]
+  ck "merge_or_conflict: a conflicting merge exits 76 naming origin/main's sha and the path, the head unmoved" $?
+  git -C "$t/mc" merge --abort 2>/dev/null
+  ( . "$seat/pr_args.sh"; merge_or_conflict "$t/mc" clean origin/main -q ) >/dev/null 2>&1; [ $? = 0 ] && [ "$(git -C "$t/mc" rev-parse HEAD^2)" = "$(git -C "$t/mc" rev-parse clean)" ]
+  ck "  null control: a clean merge returns 0 and merges" $?
+  git -C "$t/mc" reset -q --hard "$mchead"; printf 'import sys\nsys.exit(1)\n' > "$t/mc/tests/env_drift.py"
+  ( . "$seat/pr_args.sh"; merge_or_conflict "$t/mc" side origin/main -q ) >/dev/null 2>&1; mcr=$?; [ "$mcr" != 0 ] && [ "$mcr" != 76 ]
+  ck "  a failure with no conflicting path (a failing driver installer) keeps its own status, never 76" $?
+  ( . "$t/pa-mc.sh"; merge_or_conflict "$t/mc" side origin/main -q ) >/dev/null 2>&1; [ $? = 76 ]
+  ck "  mutant mut:conflictpaths (its line deleted): the installer's failure reads as a conflict" $?
   # R10-TRAIN-MERGE-LOOP-2: the recarry's fetch rides git's transient stderr out on gh_read.py's rule;
   # unretried, one 502 printed MERGE CONFLICT and the train stopped on a merge that was clean.
   printf '%s\n' "fatal: unable to access 'https://github.com/o/r/': The requested URL returned error: 502" > "$t/rmgitfail"

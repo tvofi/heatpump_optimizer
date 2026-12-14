@@ -69,9 +69,10 @@ INPUTS under D, written by `produce` (one REST batch: the CI run listing since t
 open round's start, and each completed run's job listing not yet cached, at most
 JOB_FETCH_MAX per pass):
   runs.json       [{id, t, c, attempt}] main `CI` push runs (scorecard.py's A lines)
-  ci_runs.json    [{id, t, c, attempt, head_sha, event, head_branch, pr}] every completed
-                  `CI` run; pr is the first pull request the run lists, else null
-                  (the four fields are loop_ledger.py --runs's: a cause per red run)
+  ci_runs.json    [{id, t, c, attempt, head_sha, event, head_branch, pr, title}] every
+                  completed `CI` run; pr is the first pull request the run lists, else
+                  null; title its display_title (ci.yml's run-name: the run's kind)
+                  (the five fields are loop_ledger.py --runs's: a cause per red run)
   jobs/jobs_<id>.json  {"attempt", "jobs": [{name, conclusion, started_at, completed_at, run_attempt}]}
   merges.tsv      sha, pr, ct, class, tokens, group, entered (scorecard.py's H line)
   entries.json    {"tip", "entered": {group: epoch}} the roster-entry scan's cache
@@ -105,7 +106,6 @@ WEEK_S = 7 * 86400
 JOB_FETCH_MAX = 400
 MERGES_MIN = 200  # merges.tsv keeps at least the newest 200, so scorecard's last-50 windows read
 ROSTER_PATHS = ("dev/programme/rosters/", ".claude/workflows/")
-SUBJECT = re.compile(r"^Merge pull request #(\d+) from [^/\s]+/(\S+)")
 ADDED = re.compile(r'^\+\s*"group":\s*"([^"]+)"')
 TSV = ("sha", "pr", "ct", "class", "tokens", "group", "entered")
 DAY_S = 86400
@@ -470,7 +470,9 @@ def plan_history(repo: Path, n: int, cache: dict) -> dict:
 
 def merge_rows(repo: Path, since: float, old: list[dict], groups: list[dict], entered: dict) -> list[dict]:
     sys.path.insert(0, str(HERE.parent))
+    sys.path.insert(0, str(HERE))
     import machinery_ratchet as mr
+    import topic_grammar  # the merge-subject grammar's one owner, shared with merge_train.blast_replay
     cached = {r["sha"]: r["class"] for r in old}
     by_pr = {}
     for g in groups:
@@ -484,7 +486,7 @@ def merge_rows(repo: Path, since: float, old: list[dict], groups: list[dict], en
         sha, parents, ct, subj = ln.split("\t", 3)
         if int(ct) < since and i >= MERGES_MIN:
             break
-        m = SUBJECT.match(subj)
+        m = topic_grammar.MERGE_SUBJECT.match(subj)
         pr, branch = (int(m[1]), m[2]) if m else (None, "")
         cls = cached.get(sha) or mr.diff_stats(str(repo), parents.split()[0], sha)["kind"]
         grp = group_of(pr, branch, by_pr, names)
@@ -538,9 +540,9 @@ def fetch_runs(d: Path, gh_repo: str, since: float, paginate) -> list[str]:
     listed = paginate(f"repos/{gh_repo}/actions/workflows/ci.yml/runs",
                       {"created": f">={time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(since))}", "status": "completed"})
     narrow = [{"id": r["id"], "t": r["created_at"], "c": r["conclusion"], "attempt": r["run_attempt"]} for r in listed]
-    # ci_runs.json alone is widened (loop_ledger.py --runs reads the four fields); runs.json keeps scorecard.py's row
+    # ci_runs.json alone is widened (loop_ledger.py --runs reads the five fields); runs.json keeps scorecard.py's row
     ci = [{**x, "head_sha": r.get("head_sha"), "event": r.get("event"), "head_branch": r.get("head_branch"),
-           "pr": next((q.get("number") for q in r.get("pull_requests") or []), None)} for x, r in zip(narrow, listed)]
+           "pr": next((q.get("number") for q in r.get("pull_requests") or []), None), "title": r.get("display_title")} for x, r in zip(narrow, listed)]
     main = [x for x, r in zip(narrow, listed) if r["event"] == "push" and r["head_branch"] == "main"]
     write(d / "ci_runs.json", json.dumps(ci))
     write(d / "runs.json", json.dumps(main))

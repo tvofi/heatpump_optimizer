@@ -36,3 +36,8 @@ none
 - `budgets`: `cost`: a one-sided cap is measured at head only, so two branches
   can each be honest and their merge red.
 - a second bullet with no label after a labelled one, naming `fixer.md` in passing
+
+## Contribution licence
+
+- [x] I certify the three points of `docs/CONTRIBUTING.md`'s licence section.
+Third-party: none

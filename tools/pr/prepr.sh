@@ -128,12 +128,14 @@ pr_head_ref() { # branch name ('' or '-' when detached), remote ('' or '-' -> or
 # review found two more, a YAML-equal file indented four spaces and PINNED
 # renamed, so jobs are found at the file's own indent and any checkout from a
 # ref counts as naming a pin.
-PIN_AWK=$(cat <<'AWK'
+# Read, not $(cat <<'AWK'): bash 3.2 scans a substitution's here-document as shell text, and
+# this program's comments do not balance as shell (bare_array.py's third rule).
+IFS= read -r -d '' PIN_AWK <<'AWK' || :
 function flush_job(   p) {
   if (job == "" && mentions)
     problems = problems "unclassified " jfile ": outside any job the reader found -- it names a pin or a checkout from one\n"
   if (job != "" && mentions && pinstyle != "both" && pinstyle != "pr")
-    problems = problems "unclassified " jfile ":" job " -- it names a pin or a checkout from one, but has no `PINNED: ${{ github.event.pull_request.base.sha[ || github.sha] }}` line with a `git checkout \"$PINNED\" --` after it\n"
+    problems = problems "unclassified " jfile ":" job " -- it names a pin or a checkout from one, but has no `PINNED: ${{ github.event.pull_request.base.sha[ || github.sha] }}` line with a `git checkout \"$PINNED\" --` or `git show \"$PINNED\":` after it\n"
   if (job != "" && pinstyle == "both") {
     for (p in mentioned) if (!(p in invoked))
       problems = problems "unparsed " jfile ":" job " " p " -- named on a run line where no interpreter is read\n"
@@ -156,6 +158,13 @@ injobs && /^ +[A-Za-z0-9_-]+:[[:space:]]*(#.*)?$/ {
   # A pin under another name is still a pin: a checkout that restores paths
   # from a ref counts as naming one, so a renamed PINNED is unclassified.
   if ($0 ~ /PINNED/ || $0 ~ /git (checkout|restore) [^#]*--/) mentions = 1
+  # A ref's blob written out by `git show <ref>:<path> >` restores that file as surely
+  # (R11-CARRY-PREDICT carry 8: mutation-pins ran the event base's mutation_table.py
+  # from such a copy, under a name the census did not read); only a classified
+  # PINNED source classifies it. The run's own commit is no pin: `git show
+  # "${GITHUB_SHA}:<path>"` writes the tree under test, the one the checkout
+  # already holds (release.yml's LICENSE and NOTICE, #4058), so it names nothing.
+  if ($0 ~ /git show [^#|]*:[^ #|]+[[:space:]]*>/ && $0 !~ /git show "?\$(\{GITHUB_SHA\}|GITHUB_SHA)"?:/) { mentions = 1; if ($0 ~ /git show "\$(\{PINNED\}|PINNED)":/ && expr != "") pinstyle = expr }
   # The merge queue's base sits between the two (round-9 process review item 2):
   # a `merge_group` run has no pull request and grades like one, never like main.
   # A ci.yml callee's dispatch naming a PR takes its base before `github.sha`.
@@ -199,7 +208,6 @@ END {
   if (mode == "problems") printf "%s", problems
 }
 AWK
-)
 pin_read() { # mode (graders|paths|problems), workflow files
   local mode=$1; shift
   awk -v mode="$mode" -v q="'" "$PIN_AWK" "$@" | sort -u
@@ -670,9 +678,13 @@ predict_line() { # base ref, [file the unpinned site keys are written to], [body
 # holds N mutants of the operator), with its disposition (pinned by
 # `mutation-autofix`, a value check, or a written triage). A key matches whole:
 # `f.py:12 CONST` is not named by `f.py:12 CONST_X`. rc 3 when no site is owed,
-# so a body that adds none needs no section.
+# so a body that adds none needs no section. Rule A (P-R11-MUTATION-VACUOUS)
+# refuses a sentence saying a site in/from/inside `f` was deleted while the head
+# still draws a changed-line mutant in `f`; rule B refuses "pinned by
+# mutation-autofix" for the one drawn site of a function the body records as
+# equivalent or all-surviving. Each prints its repair.
 unpinned_line() { # body, site-key file; rc 0 disposed, 1 refused, 3 none owed
-  local sec missing n near whole
+  local sec missing n near whole why='' top rule sites
   # One function, so a harness that extracts it whole still runs it.
   whole='{ s = $0; while ((i = index(s, k)) > 0) {
       b = (i == 1) ? "" : substr(s, i - 1, 1); a = substr(s, i + length(k), 1)
@@ -687,9 +699,47 @@ unpinned_line() { # body, site-key file; rc 0 disposed, 1 refused, 3 none owed
     return 1
   fi
   missing=$(while read -r k; do awk -v k="$k" "$whole" <<<"$sec" || printf '%s; ' "$k"; done < "$2")
-  if [ -n "$missing" ]; then
-    echo "\`## Unpinned sites\` omits: ${missing%; }"; return 1
+  [ -n "$missing" ] && why="\`## Unpinned sites\` omits: ${missing%; }"
+  top=$(git rev-parse --show-toplevel 2>/dev/null)
+  # Each drawn site with its enclosing `def` (empty off a readable .py file): key, file, function.
+  sites=$(while IFS= read -r k; do
+      [ -n "$k" ] || continue
+      f=${k%%:*}; l=${k#*:}; l=${l%% *}; case "$f" in (*.py) ;; (*) f='';; esac
+      [ -z "$f" ] || [ -f "$f" ] || { [ -f "$top/$f" ] && f="$top/$f"; } || f=''  # absolute, or relative to toplevel
+      printf '%s\t%s\t%s\n' "$k" "$f" "$l"
+    done < "$2" | awk -F'\t' '
+      function encl(f, l,   n, ln, name) { name = ""; n = 0
+        while ((getline ln < f) > 0) { if (++n > l) break
+          if (match(ln, /^[ \t]*(async[ \t]+)?def[ \t]+[A-Za-z_][A-Za-z0-9_]*/)) { name = substr(ln, RSTART, RLENGTH); sub(/^.*def[ \t]+/, "", name) } }
+        close(f); return name }
+      { print $1 "\t" $2 "\t" (($2 != "" && $3 ~ /^[0-9]+$/) ? encl($2, $3) : "") }')
+  # Rule A: body line (outside fences) "in|from|inside `f`" + deleted/removed/no longer exists, where
+  # `f` is a drawn site's file (whole, or a trailing path) or the function enclosing it (RCA 6.1).
+  rule=$(awk -v sites="$sites" 'BEGIN { nk = split(sites, S, "\n"); for (i = 1; i <= nk; i++) { split(S[i], x, "\t"); K[i] = x[1]; F[i] = x[3] } }
+    /^[[:space:]]*(```|~~~)/ { fence = !fence; next }
+    fence { next }
+    tolower($0) !~ /deleted|removed|no longer exists/ { next }
+    { o = $0; s = tolower(o)
+      while (match(s, /(^|[^a-z])(in|from|inside) ?`[^`]+`/)) {
+        t = substr(o, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH); o = substr(o, RSTART + RLENGTH)
+        sub(/^[^`]*`/, "", t); sub(/`$/, "", t); sub(/:[0-9]+$/, "", t)
+        for (i = 1; i <= nk; i++) { p = K[i]; sub(/ .*/, "", p); sub(/:[0-9]+$/, "", p)
+          if (t != "" && (p == t || F[i] == t || (length(p) > length(t) && substr(p, length(p) - length(t)) == "/" t)))
+            out = out (out ? ", " : "") K[i] }
+        if (out) { printf "rule A: %s\n", out " -- body says a site in `" t "` was deleted: " $0; out = "" } } }' "$1")
+  if [ -n "$rule" ]; then
+    while IFS= read -r k; do why="${why:+$why; }${k} -- repair: delete the site, or give it a killing check or a \`survivor_triage\`"; done <<<"$rule"
   fi
+  # Rule B: the one drawn site of a function the body records as equivalent / all-surviving.
+  rule=$(awk -F'\t' '$3 != "" { k = $1; sub(/ .*/, "", k); cnt[$2 SUBSEP $3]++; fn[++n] = $3; file[n] = $2; kk[n] = k }
+      END { for (i = 1; i <= n; i++) if (cnt[file[i] SUBSEP fn[i]] == 1) print kk[i] "\t" fn[i] }' <<<"$sites")
+  while IFS=$'\t' read -r k name; do
+    [ -n "$k" ] || continue
+    awk -v k="$k" "$whole" <<<"$(grep -F -- "$k" <<<"$sec" | grep -i 'pinned by `\?mutation-autofix')" || continue
+    awk -v nm="$name" '/^## /{on=($0 ~ /^## Unpinned sites[[:space:]]*$/)} !on && (index($0, "`" nm "`") || index($0, nm "(")) && tolower($0) ~ /equivalent|surviv/ { f = 1 } END { exit !f }' "$1" || continue
+    why="${why:+$why; }rule B: $k is the one drawn site of \`$name\`, which the body records as equivalent or surviving, yet is \"pinned by mutation-autofix\" -- repair: delete the site, or give it a killing check or a \`survivor_triage\`"
+  done <<<"$rule"
+  if [ -n "$why" ]; then echo "$why"; return 1; fi
   echo "\`## Unpinned sites\` disposes of all $n site(s) step 6d listed"
 }
 
@@ -698,16 +748,19 @@ unpinned_line() { # body, site-key file; rc 0 disposed, 1 refused, 3 none owed
 # on "check `mutation` is red and `## Red checks` does not name it", a median
 # 49 min each. The red is derived exactly, so it is written, not asked for:
 # one line, only when a site is listed and the section lacks the name
-# (policy_lint's own test, a substring). Nothing else is ever written.
+# (policy_lint's own test, a substring). The line names the check's full
+# name, `tests / mutation`: pr-contract matches the red it reads in the head's
+# history by that name, so a bare `mutation` passes prepr and is refused there
+# (#4116 at e80285823c). Nothing else is ever written.
 fill_red() { # body file, site-key file, head sha; rc 0 wrote the line, 3 nothing written, 1 failed
   local n sec t
   n=$(grep -c . "$2" 2>/dev/null); n=${n:-0}
   [ "$n" -gt 0 ] || { echo "the diff adds no unpinned mutation site; nothing written"; return 3; }
   grep -q '^## Red checks[[:space:]]*$' "$1" || { echo "no \`## Red checks\` section; nothing written"; return 3; }
   sec=$(awk '/^## /{on=($0 ~ /^## Red checks[[:space:]]*$/); next} on' "$1")
-  case "$sec" in *mutation*) echo "\`## Red checks\` already names mutation; nothing written"; return 3 ;; esac
+  case "$sec" in *'tests / mutation'*) echo "\`## Red checks\` already names tests / mutation; nothing written"; return 3 ;; esac
   t=$(mktemp)
-  awk -v L="- \`mutation\` at ${3:0:12}: red by construction on the $n site(s) under \`## Unpinned sites\`; mutation-autofix pins killed sites after the push." '
+  awk -v L="- \`tests / mutation\` at ${3:0:12}: red by construction on the $n site(s) under \`## Unpinned sites\`; mutation-autofix pins killed sites after the push." '
     function out(  i, last, w) {
       for (i = 1; i <= k; i++) if (b[i] ~ /[^[:space:]]/) { last = i; w = w b[i] }
       gsub(/[`.[:space:]]/, "", w)
@@ -721,7 +774,7 @@ fill_red() { # body file, site-key file, head sha; rc 0 wrote the line, 3 nothin
     { print }
     END { if (on) out() }' "$1" > "$t" && mv -f "$t" "$1" \
     || { rm -f "$t"; echo "the body could not be rewritten; nothing written"; return 1; }
-  echo "wrote \`mutation\` under \`## Red checks\` for $n unpinned site(s)"
+  echo "wrote \`tests / mutation\` under \`## Red checks\` for $n unpinned site(s)"
 }
 
 # Steps 6a and 6b whole, as the lines the step prints: the step is `step
@@ -1411,14 +1464,24 @@ PY
 # read of every commit on an all-green branch (PC-1113-13 / ANCESTRY-REDS-PER-COMMIT-READS).
 REDS_JQ='(.total_count | "T \(.)"),
          (.check_runs[] | select(.status != "completed") | "P"),
+         (.check_runs[] | select(.status == "completed") | "C \(.completed_at)"),
          (.check_runs[]
           | select(.status == "completed" and .conclusion == "failure")
           | select(.name != "pr-contract / pr-contract" and .name != "gate")
           | "R \(.name)")'
 # A sha's read is kept under the state dir for PREPR_ANCESTRY_TTL_S (default 3600 s) when it holds a
-# run and no run at it was still going: a commit's runs are final then, and `update_pr` and each
-# prepr run re-read the same ancestry. A read with a run pending, or with no run at all (CI not yet
-# queued on a just-pushed commit), is never kept: a red may still land.
+# run, no run at it was still going, and its newest run completed PREPR_ANCESTRY_SETTLE_S (default
+# 3600 s) before the read (`C <completed_at>` per completed run): `update_pr` and each prepr run
+# re-read the same ancestry. A read with a run pending, or with no run at all (CI not yet queued on
+# a just-pushed commit), is never kept: a red may still land. Nor is one whose runs completed inside
+# the settle window (R11-CARRY-PREDICT carry 9): a workflow held or chained behind another creates
+# its run after every earlier one completed -- on fc11b95d8a `tests / nightly-status`, a failure,
+# started 47 s after the last earlier run completed. Nor, whatever its age, is the read of a sha a
+# remote ref points at (R11-PREDICT-RESIDUE carry 3): an event's runs attach to the sha its ref
+# then points at, so a tip gains runs whenever its pull request opens or is re-triggered -- 4637 s
+# after the last completion on fc11b95d8a, 26980 s on a pull request head, no bound a window can
+# take -- while a commit a later push superseded gained none
+# (dev/audit/harnesses/ancestry_tip_runs.py, which prints both).
 gh_credential() { # gh binary -> the token on stdout, rc 1 when none
   case "${GITHUB_TOKEN:-}" in ?*) printf '%s' "$GITHUB_TOKEN"; return 0 ;; esac
   case "${GH_TOKEN:-}" in ?*) printf '%s' "$GH_TOKEN"; return 0 ;; esac
@@ -1436,6 +1499,14 @@ alert_reds() { # the branch's own remote head ref -> rc 0: alert lines (maybe no
   GITHUB_TOKEN=$tok python3 -I "${PREPR_LOCAL_ALERTS:-tools/pr/local_alerts.py}" --repo "$repo" --branch "${1#origin/}" 2>&1
 }
 
+# A file's age in whole seconds (GNU stat, else BSD's); unreadable prints nothing, so the
+# caller's numeric test fails and the read is fresh. A bound of 0 is the no-cache branch above
+# it: `find -mmin` aged in whole minutes, so a bound under 60 s kept nothing on GNU and was
+# re-measured per platform (R11-INSTR-prepr-once, Carry 2).
+file_age_s() { # path -> seconds since its mtime
+  local m; m=$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null) || return 1
+  echo $(( $(date +%s) - m ))
+}
 ancestry_reds() { # the branch's own remote head ref
   # -> rc 0: the red names, one per line, sorted unique
   #    rc 3: the skip reason (one line)
@@ -1454,13 +1525,17 @@ ancestry_reds() { # the branch's own remote head ref
   base=$(git merge-base origin/main HEAD 2>/dev/null) || { echo "no merge base with origin/main, so no ancestry could be enumerated"; return 3; }
   shas=$(git rev-list "$base..$1" 2>/dev/null) || { echo "$1 could not be read, so no ancestry was enumerated"; return 3; }
   [ -n "$shas" ] || { echo "no commit of this branch is on $1 yet -- the first push has no ancestry to read"; return 3; }
-  local cdir f fresh runs ttl=${PREPR_ANCESTRY_TTL_S:-3600}
+  local cdir f fresh runs ttl=${PREPR_ANCESTRY_TTL_S:-3600} settle=${PREPR_ANCESTRY_SETTLE_S:-3600} cutoff newest tips
   cdir=${HPO_STATE_DIR:-$HOME/.local/state/hpo}/prepr-ancestry
+  tips=$(git for-each-ref --format='%(objectname)' refs/remotes 2>/dev/null)
+  # the newest completion a kept read may hold; unset (no date can say it), nothing is kept
+  cutoff=$(( $(date +%s) - settle ))
+  cutoff=$(date -u -d "@$cutoff" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$cutoff" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null) || cutoff=""
   names=""; any=""; runs=0
   for sha in $shas; do
     f=$cdir/${repo//\//_}-$sha
     fresh=""
-    if [ -f "$f" ] && [ -n "$(find "$f" -mmin "-$((ttl / 60))" 2>/dev/null)" ]; then
+    if [ "$ttl" -gt 0 ] 2>/dev/null && [ -f "$f" ] && [ "$(file_age_s "$f")" -lt "$ttl" ] 2>/dev/null; then
       out=$(cat "$f")
     else
       out=$("$ghc" api --paginate "repos/$repo/commits/$sha/check-runs" --jq "$REDS_JQ" 2>/dev/null) || {
@@ -1472,8 +1547,13 @@ ancestry_reds() { # the branch's own remote head ref
     fi
     n=$(printf '%s\n' "$out" | sed -n 's/^T //p' | sort -n | tail -1)
     [ "${n:-0}" -gt 0 ] 2>/dev/null && runs=1
-    # a fresh read is kept only when the commit carries a run and none is still going
-    if [ -n "$fresh" ] && [ "${n:-0}" -gt 0 ] 2>/dev/null && ! grep -qx P <<<"$out" && mkdir -p "$cdir" 2>/dev/null; then
+    # a fresh read is kept only when the commit carries a run, none is still going, the newest
+    # completed before the settle cutoff (ISO-8601 UTC orders as text; `null` sorts last), and no
+    # remote ref points at it
+    newest=$(sed -n 's/^C //p' <<<"$out" | sort | tail -1)
+    if [ -n "$fresh" ] && [ "${n:-0}" -gt 0 ] 2>/dev/null && ! grep -qx P <<<"$out" \
+       && ! grep -qxF "$sha" <<<"$tips" \
+       && [ -n "$cutoff" ] && [[ "$newest" < "$cutoff" ]] && mkdir -p "$cdir" 2>/dev/null; then
       printf '%s\n' "$out" >"$f.$$" 2>/dev/null && mv -f "$f.$$" "$f" 2>/dev/null || rm -f "$f.$$"
     fi
     n=$(printf '%s\n' "$out" | sed -n 's/^R //p')
@@ -1722,8 +1802,8 @@ selftest_inputs() { # -> one path per line; a trailing / is a directory prefix
 # A full run that passes with a body writes `<HEAD sha> <tree sha>` to
 # hpo-prepr-receipt in this checkout's git dir. body_push.sh carries it onto the
 # handoff-body/<topic> commit as a `Prepr:` trailer when its sha is the handoff's
-# code head, and app_push.sh --reuse reads it there, so a fixer's run is not
-# repeated at open or update. A run that sets any PREPR_SKIP_* but
+# code head, which `receipt_cover` reads as a legacy source beside the tree-keyed
+# receipt refs (below), so a fixer's run is not repeated at open or update. A run that sets any PREPR_SKIP_* but
 # PREPR_SKIP_CLOSURES (closures-autofix repairs that one on the pull request)
 # writes none, PREPR_SKIP_CODE included; so does a run over a dirty tree, whose
 # HEAD is not what ran. `--body-check` and `--fill-red` exit before the main
@@ -1761,6 +1841,30 @@ receipt_write() { # rc, body, the run's starting receipt_line -> one line; the r
     || { step "receipt" 1 "HEAD is $(receipt_line | cut -c1-12), not ${3:0:12} where this run started: the steps never saw the commit(s) between, so none written -- run prepr again"; return 0; }
   printf '%s\n' "$3" > "$f" \
     && say ok "receipt" "$(cut -c1-12 "$f") written for body_push.sh's Prepr: trailer"
+}
+
+# The tree-keyed receipt (R11-INSTR-prepr-once; tools/pr/prepr_receipt.py owns it). `receipt_cover`
+# runs before the code lane: covered skips it as a PREPR_SKIP_CODE run does, uncovered narrows the
+# self-test's trigger to the paths no receipt measured, none changes nothing. `receipt_ref_write`
+# records a passing run whose code lane ran over a clean, unmoved tree, scoped runs included, as a
+# local ref every worktree of the clone sees; body_push.sh and app_push.sh publish it.
+receipt_cover() { # uncovered-paths file -> the RECEIPT line; rc 0 covered, 1 uncovered, 2 none
+  local out r
+  out=$(python3 -I "$(dirname -- "$PREPR_PATH")/prepr_receipt.py" cover --uncovered "$1" 2>&1); r=$?
+  printf '%s\n' "$out" | tail -1
+  return "$r"
+}
+receipt_ref_write() { # rc, the run's starting receipt_line, lanes -> one line
+  local s ref
+  [ "$1" = 0 ] || return 0
+  s=$(receipt_skips)
+  [ -z "$s" ] || { say skip "receipt ref" "$s set, so the code lane did not run and none written"; return 0; }
+  [ -z "$(git status --porcelain --untracked-files=no 2>/dev/null)" ] && [ -n "$2" ] && [ "$2" = "$(receipt_line)" ] \
+    || { say skip "receipt ref" "the tree is dirty or HEAD moved since the run started, so none written"; return 0; }
+  ref=$(python3 -I "$(dirname -- "$PREPR_PATH")/prepr_receipt.py" write --tree "${2#* }" --lanes "$3" --wall-s "$SECONDS" \
+    --run "caller=${PREPR_CALLER:-fixer} base=${BASE:-} main=$(git rev-parse -q --verify origin/main 2>/dev/null)" 2>&1) \
+    && say ok "receipt ref" "${ref#refs/prepr-receipts/} written (lanes $3)" \
+    || say WARN "receipt ref" "none written: $ref"
 }
 
 # HEAD merged with origin/main: HEAD itself when it holds main's tip, else the
@@ -2216,7 +2320,7 @@ EOS
   # `## Friction` line and the step printed `PR-BODY: N error(s)`, so the
   # reason had to be re-derived by hand. The plant is the answered fixture
   # with its Friction line turned to prose; red-answered.md above is its null.
-  sed '$ s/^none$/The scoped scripts need the seat venv./' "$DABS/red-answered.md" >"$RA/friction-prose.md"
+  sed '/^## Friction/,/^## Contribution licence/ s/^none$/The scoped scripts need the seat venv./' "$DABS/red-answered.md" >"$RA/friction-prose.md"
   got=$(GIT_DIR="$RA/.git" REDFIX="$RAFIX/red" GITHUB_TOKEN=selftest PREPR_GH="$RA/gh" \
     reds_line "$RA/friction-prose.md" "$ZERO" '' "$DABS/paths-nonpolicy.txt" origin/fix)
   st $? 1 "an answered red with a prose ## Friction line is refused"
@@ -2229,7 +2333,7 @@ EOS
   # policy_lint prints the Friction ERROR FIRST and only the precedence makes
   # the red's sentence win. The count suffix is the one sign a second error
   # exists, so the row reads it too. The single-error rows above are its null.
-  sed '$ s/^none$/The scoped scripts need the seat venv./' "$DABS/unnamed-red.md" >"$RA/both-grounds.md"
+  sed '/^## Friction/,/^## Contribution licence/ s/^none$/The scoped scripts need the seat venv./' "$DABS/unnamed-red.md" >"$RA/both-grounds.md"
   got=$(GIT_DIR="$RA/.git" REDFIX="$RAFIX/red" GITHUB_TOKEN=selftest PREPR_GH="$RA/gh" \
     reds_line "$RA/both-grounds.md" "$ZERO" '' "$DABS/paths-nonpolicy.txt" origin/fix)
   st $? 1 "an unnamed red AND a prose ## Friction line is refused"
@@ -2269,7 +2373,7 @@ EOS
   ) >/dev/null 2>&1
   long_shas=$(GIT_DIR="$LONG/.git" git rev-list main..origin/long)
   for sha in $long_shas; do
-    printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success"}]}' >"$LFIX/$sha.json"
+    printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$sha.json"
   done
   lreds() { # ttl, extra env... -> "<rc>:<names joined>:<calls>"
     local ttl=$1 out r; shift; : >"$LCALLS"
@@ -2281,38 +2385,98 @@ EOS
   got=$(lreds 0)
   st "$got" "0::520" "an all-green 520-commit branch reads each commit once: 520 calls, the total_count read with it (the merge base made 520 and then one more for the total)"
   got=$(lreds 3600); got2=$(lreds 3600)
-  st "$got2" "0::0" "a second run in the hour reads nothing: every commit's runs were final and are kept"
+  st "$got2" "0::1" "a second run in the hour reads the branch tip alone: every other commit's runs were final and are kept"
   oldest=$(printf '%s\n' $long_shas | sed -n 100p)
-  printf '{"total_count":2,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success"},{"name":"closures","status":"completed","conclusion":"failure"}]}' >"$LFIX/$oldest.json"
+  printf '{"total_count":2,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"2020-01-01T00:00:00Z"},{"name":"closures","status":"completed","conclusion":"failure","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$oldest.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   got=$(lreds 3600); got2=$(lreds 3600)
   st "$got" "0:closures:520" "a red on an ancestor commit is named on the cold read"
-  st "$got2" "0:closures:0" "and on the warm read, from the kept lines (no answered red lost)"
+  st "$got2" "0:closures:1" "and on the warm read, from the kept lines (no answered red lost)"
   pending=$(printf '%s\n' $long_shas | sed -n 7p)
   printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"in_progress","conclusion":null}]}' >"$LFIX/$pending.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   lreds 3600 >/dev/null; got2=$(lreds 3600)
-  st "$got2" "0:closures:1" "a commit with a run still pending is read again each time (never kept), the other 519 are kept"
+  st "$got2" "0:closures:2" "a commit with a run still pending is read again each time (never kept), as is the tip; the other 518 are kept"
   got=$(lreds 0)
-  st "$got" "0:closures:520" "null control: with the keeping off (TTL 0) every commit is read, so the zero above is the cache's"
+  st "$got" "0:closures:520" "null control: with the keeping off (TTL 0) every commit is read, so the 2 above is the cache's"
+  # The kept reads' age is set, not waited for: main's run 47443200354 read 520 calls here when the
+  # TTL-0 pass above took over 30 s on a loaded runner, so every file it wrote was too old by the
+  # time this pass read it. Each kept file is stamped 5 s before a clock `date +%s` answers from.
+  LCLOCK="$LONG.clock"; mkdir -p "$LCLOCK"
+  printf '#!/bin/sh\n[ "$1" = "+%%s" ] && [ -n "$FAKE_NOW" ] && { echo "$FAKE_NOW"; exit 0; }\nexec /bin/date "$@"\n' >"$LCLOCK/date"
+  chmod +x "$LCLOCK/date"
+  lage() { # seconds -> every kept read's mtime that many seconds before FAKE_NOW
+    python3 -I -c 'import glob, os, sys
+t = int(sys.argv[2]) - int(sys.argv[3])
+for p in glob.glob(os.path.join(sys.argv[1], "prepr-ancestry", "*")): os.utime(p, (t, t))' "$LSTATE" "$FAKE_NOW" "$1"
+  }
+  FAKE_NOW=$(date +%s); export FAKE_NOW
+  lage 5; got=$(PATH="$LCLOCK:$PATH" lreds 30)
+  st "$got" "0:closures:2" "a bound under a minute keeps a read made seconds ago: the age is whole seconds (find -mmin's whole minutes made 30 s a bound of 0)"
+  lage 40; got=$(PATH="$LCLOCK:$PATH" lreds 30)
+  st "$got" "0:closures:520" "and a read 40 s old is read again under the same bound and clock (null control: the bound bites)"
+  unset FAKE_NOW
   # A commit carrying no check run yet (just pushed, CI not queued) has no final runs: its read
   # is never kept, so a red that lands on it within the hour is named on the next read.
   for sha in "$oldest" "$pending"; do
-    printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success"}]}' >"$LFIX/$sha.json"
+    printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$sha.json"
   done
-  zero=$(printf '%s\n' $long_shas | sed -n 1p)
+  tip=$(printf '%s\n' $long_shas | sed -n 1p) zero=$(printf '%s\n' $long_shas | sed -n 2p)
   printf '{"total_count":0,"check_runs":[]}' >"$LFIX/$zero.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   got=$(lreds 3600)
   st "$got" "0::520" "a commit with no check run yet is read cold with the other 519 (no red stands)"
-  printf '{"total_count":1,"check_runs":[{"name":"closures","status":"completed","conclusion":"failure"}]}' >"$LFIX/$zero.json"
+  printf '{"total_count":1,"check_runs":[{"name":"closures","status":"completed","conclusion":"failure","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$zero.json"
   got2=$(lreds 3600)
-  st "$got2" "0:closures:1" "a red landing on that commit in the hour is named on the warm read: it alone is read again, never kept"
+  st "$got2" "0:closures:2" "a red landing on that commit in the hour is named on the warm read: it and the tip alone are read again, never kept"
+  # R11-CARRY-PREDICT carry 9: a commit whose runs all completed inside the settle window may still
+  # gain one (a workflow held or chained behind another), so its read is not kept either.
+  printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"}]}' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$zero.json"
+  rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
+  lreds 3600 >/dev/null; got2=$(lreds 3600)
+  st "$got2" "0::2" "a commit whose runs completed inside the settle window is read again, never kept"
+  printf '{"total_count":2,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"2020-01-01T00:00:00Z"},{"name":"late","status":"completed","conclusion":"failure","completed_at":"%s"}]}' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$zero.json"
+  got2=$(lreds 3600)
+  st "$got2" "0:late:2" "so the run created after the others completed is named on the warm read"
+  printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":null}]}' >"$LFIX/$zero.json"
+  rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
+  lreds 3600 >/dev/null; got2=$(lreds 3600)
+  st "$got2" "0::2" "a completed run with no completion time is never kept (no time, no settle)"
+  t=$(( $(date +%s) - 120 ))
+  printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"}]}' \
+    "$(date -u -d "@$t" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$t" +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$zero.json"
+  rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
+  lreds 3600 >/dev/null; got2=$(lreds 3600)
+  st "$got2" "0::2" "a run completed 120 s ago is inside the default window: read again"
+  rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
+  PREPR_ANCESTRY_SETTLE_S=60 lreds 3600 >/dev/null; got2=$(PREPR_ANCESTRY_SETTLE_S=60 lreds 3600)
+  st "$got2" "0::1" "null control: past a 60 s window the same read is kept, so the 2 above is the window's"
+  # R11-PREDICT-RESIDUE carry 3: a remote ref's tip gains runs whenever its pull request's events
+  # fire (4637 s after the last completion on fc11b95d8a), past any settle window, so its read is
+  # never kept; the same read on a commit no ref points at is (null control).
+  t=$(( $(date +%s) - 4637 ))
+  t=$(date -u -d "@$t" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$t" +%Y-%m-%dT%H:%M:%SZ)
+  printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"}]}' \
+    "$t" >"$LFIX/$zero.json"
+  cp "$LFIX/$zero.json" "$LFIX/$tip.json"
+  rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
+  lreds 3600 >/dev/null
+  printf '{"total_count":2,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"},{"name":"late","status":"completed","conclusion":"failure","completed_at":"%s"}]}' \
+    "$t" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$tip.json"
+  got2=$(lreds 3600)
+  st "$got2" "0:late:1" "a run created on the branch tip 4637 s after its others completed is named on the warm read: a tip is never kept"
+  cp "$LFIX/$tip.json" "$LFIX/$zero.json"
+  printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"}]}' \
+    "$t" >"$LFIX/$tip.json"
+  got2=$(lreds 3600)
+  st "$got2" "0::1" "null control: the same late run on a commit no ref points at is not read, its read 4637 s settled is kept"
   : >"$LCALLS"
   GIT_DIR="$RA/.git" REDFIX="$RAFIX/green" CALLS="$LCALLS" GITHUB_TOKEN=selftest PREPR_GH="$RA/gh" \
     PREPR_ANCESTRY_TTL_S=0 HPO_STATE_DIR="$(mktemp -d)" ancestry_reds origin/fix >/dev/null
   st "$(wc -l <"$LCALLS" | tr -d ' ')" 2 "null control: a 2-commit all-green branch makes 2 calls (the merge base made 3), never more than before"
-  rm -rf "$LONG" "$LFIX" "$LONG.calls" "$LSTATE"
+  rm -rf "$LONG" "$LFIX" "$LONG.calls" "$LONG.clock" "$LSTATE"
   # The alert listing (R4-1): `alert_reds` runs tools/pr/local_alerts.py, replaced here
   # by a script printing one alert line (the plant) or none (the null). An alert is a
   # red the body must name; a listing that could not be read says so and never refuses.
@@ -2407,7 +2571,7 @@ EOS
   # The same plant through step 7 (R10-FLY-BUDGET-LEAF): no raise, so the
   # line ends `no budget leaf raised`, and what precedes it must be the error.
   # `bl base docs unnamed-red.md` above is its null control.
-  sed '$ s/^none$/The scoped scripts need the seat venv./' "$DABS/unnamed-red.md" >"$BR/friction-prose.md"
+  sed '/^## Friction/,/^## Contribution licence/ s/^none$/The scoped scripts need the seat venv./' "$DABS/unnamed-red.md" >"$BR/friction-prose.md"
   got=$(GIT_DIR="$BR/.git" body_line "$BR/friction-prose.md" "$ZERO" '' "$DABS/paths-nonpolicy.txt" base docs)
   st $? 1 "a body with a prose ## Friction line is refused before the push"
   case "$got" in *'`## Friction` line does not parse'*'no budget leaf raised'*) st 1 1 "and the refusal prints the error ahead of the budget verdict";; *) st 0 1 "and the refusal prints the error ahead of the budget verdict";; esac
@@ -3163,11 +3327,19 @@ EOF
   # comment in a selectable script) must stay quiet, and each red the
   # predictor names is planted alone on its own branch and must trip it with
   # its own PREDICT line -- R9-RO-11's perturbation, one arm per class.
+  # The fixture's origin/main re-records tests/structure_budgets.json at its own
+  # tree: body_push's review packet runs tests/structure.py on each zz-lint head
+  # merged with it, so a host checkout over a budget (a PR's merge ref) refused
+  # every body push the block expects to land (r11-hotfix-prepr-selftest-zzlint).
+  # The table is breached first (class_excess_loc 0), so every host takes the
+  # over-budget path and the re-record is exercised wherever this runs.
   PDX=$(mktemp -d)
   (throwaway_git_clone -q --shared . "$PDX/r" && cd "$PDX/r" \
     && $G checkout -q --detach && $G checkout -q -b pfork \
     && git update-ref refs/remotes/origin/main pfork \
     && cp "$OLDPWD/tools/pr/ci_predict.py" tools/pr/ci_predict.py \
+    && python3 -c "import json,pathlib as P;p=P.Path('tests/structure_budgets.json');t=json.loads(p.read_text());t['class_excess_loc']=0;s=json.dumps(t);p.write_text(s);P.Path('$PDX/breached.json').write_text(s)" \
+    && python3 tests/structure.py --record --allow-regression="prepr self-test fixture: the host tree's ratchet verdict is not under test" \
     && $G add -A && $G commit -qm predictor --allow-empty \
     && git update-ref refs/remotes/origin/main HEAD \
     && $G checkout -q -b pnull && echo "# a comment" >> tests/wood_advisor.py && $G commit -qam pnull \
@@ -3208,6 +3380,8 @@ EOF
     && python3 -c "import pathlib as P;p=P.Path('custom_components/heatpump_optimizer/away.py');t=p.read_text();o='    return stored_instant(value, dt_util.DEFAULT_TIME_ZONE)\\n';assert o in t;p.write_text(t.replace(o,o[:-1]+' or None\\n'))" \
     && $G commit -qam pstale \
     && $G checkout -q -b pstaleun pstale && echo "# a comment" >> tests/wood_advisor.py && $G commit -qam pstaleun) >/dev/null 2>&1
+  python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1]))['class_excess_loc'] != 0)" "$PDX/breached.json" 2>/dev/null
+  st $? 0 "the fixture's origin/main is cut from a breached budget table, so its re-record runs on every host (the body_push block's precondition)"
   predict_at() { (cd "$PDX/r" && git checkout -q "$1" && predict_line origin/main 2>&1 >/dev/null; echo "rc=$?"); }
   got=$(predict_at pnull); st "$(tail -1 <<<"$got")" rc=0 "6d stays quiet on a comment in a selectable script (null control)"
   got=$(predict_at porphan); grep -q 'PREDICT tests / fast (3.14) .*UNCLASSIFIED custom_components/heatpump_optimizer/zz_planted.py' <<<"$got"
@@ -3239,14 +3413,14 @@ EOF
   st $? 0 "6d predicts UNDER-SCOPED for a file an INERT edit takes out while the table lists it under inert_reads alone (r10-rca-inert-closure-recording)"
   got=$(predict_at pleftrec); grep -q 'leaves INERT' <<<"$got"
   st $? 1 "and is quiet once the closure lists it, the INERT edit otherwise the same (null control)"
-  got=$(predict_at pedge); grep -q 'PREDICT tests / closures .*INERT READS tools/audit/seat/moved_paths.py: read by .*a new import from tests/wood_advisor.py' <<<"$got" \
-    && grep -q '^rc=1$' <<<"$got"
-  st $? 0 "6d refuses an INERT READS a new top-level import adds (the import-edge arm)"
+  got=$(predict_at pedge); grep -q 'PREDICT tests / closures .*UNDER-SCOPED INERT tools/audit/seat/moved_paths.py: read by .*a new import from tests/wood_advisor.py' <<<"$got" \
+    && ! grep -q 'INERT READS tools/audit/seat/moved_paths.py' <<<"$got" && grep -q '^rc=1$' <<<"$got"
+  st $? 0 "6d refuses an UNDER-SCOPED INERT a new top-level import adds: the module runs in the recording's process (the import-edge arm, #3345)"
   got=$(cd "$PDX/r" && git checkout -q pedge \
     && PYTHONPATH=tests/hastub python3 tools/pr/ci_predict.py --base origin/main --apply-inert 2>&1; echo "rc=$?")
-  grep -q '^APPLIED inert_reads tests/wood_advisor.py: tools/audit/seat/moved_paths.py$' <<<"$got" \
-    && grep -q '^rc=0$' <<<"$got"
-  st $? 0 "--apply-inert writes the import-edge arm's entry too, and the prediction then clears"
+  ! grep -q '^APPLIED inert_reads tests/wood_advisor.py: tools/audit/seat/moved_paths.py$' <<<"$got" \
+    && grep -q 'UNDER-SCOPED INERT module is one a closure.s process imports.*INERT_EXCEPT' <<<"$got" && grep -q '^rc=1$' <<<"$got"
+  st $? 0 "--apply-inert writes no entry for the import-edge arm's INERT module, which it cannot clear: the prediction stands, its INERT_EXCEPT repair named"
   (cd "$PDX/r" && git checkout -q -f pnull)
   # R10-HANDOFF-PREPR-BOUNCE M3: each refusing arm prints its own repair, since
   # before a PR exists no bot runs to wait for.
@@ -3289,7 +3463,7 @@ EOF
   # and body_push runs prepr step 7 on it (`--body-check`) before the push.
   (cd "$PDX/r" && git checkout -q -f pnull && git push -q origin HEAD:refs/heads/handoff/zz-lint)
   bbody() { # forward-carry text, friction text -> $PDX/lint.md, at pnull's head
-    printf '## Head\n\n`%s`\n\n## Mutation proof\n\nnone\n\n## Null control\n\nnone\n\n## Figures\n\nnone\n\n## Red checks\n\nnone\n\n## Forward-carry\n\n%s\n\n## Friction\n\n%s\n' \
+    printf '## Head\n\n`%s`\n\n## Mutation proof\n\nnone\n\n## Null control\n\nnone\n\n## Figures\n\nnone\n\n## Red checks\n\nnone\n\n## Forward-carry\n\n%s\n\n## Friction\n\n%s\n\n## Contribution licence\n\n- [x] I certify the three points of the contributing guide'"'"'s licence section.\nThird-party: none\n' \
       "$(cd "$PDX/r" && git rev-parse HEAD)" "$1" "$2" > "$PDX/lint.md"; }
   lpush() { (cd "$PDX/r" && bash "$OLDPWD/tools/audit/seat/body_push.sh" zz-lint "$PDX/lint.md" 2>&1; echo "rc=$?"; git --git-dir="$PDX/bodies.git" for-each-ref --format='ref %(refname)' refs/heads/handoff-body/zz-lint); }
   bbody '- the SIGKILL clause is owed. Carry: R10-UPDATE-PR-SIGNALS' '- a seat line that names no rule'; got=$(lpush)
@@ -3406,6 +3580,32 @@ https://claude.ai/code/session_011aqzm4YL9jLhU4jLvbkLYE'; got=$(lpush)
   unpinned_line "$PDX/b6.md" "$PDX/k12" >/dev/null; st $? 1 "7d matches a key whole, never inside a longer key"
   { cat "$PDX/b0.md"; printf '\n## Unpinned sites\n\n- p/a.py:12 CONST: pinned\n'; } > "$PDX/b7.md"
   unpinned_line "$PDX/b7.md" "$PDX/k12" >/dev/null; st $? 0 "and passes the same key named whole (null control)"
+  # P-R11-MUTATION-VACUOUS rules A (a "deleted" sentence for a file still drawn) and B (the one site of a function the body calls equivalent).
+  printf 'def _boost_ceiling_c(x):\n    y = x\n    return y\ndef other(z):\n    return z\n' > "$PDX/m.py"
+  printf '%s/m.py:2 GUARD_OFF\n' "$PDX" > "$PDX/ka"
+  printf '%s/m.py:2 GUARD_OFF\n%s/m.py:3 GUARD_OFF\n' "$PDX" "$PDX" > "$PDX/kb"
+  { printf 'Why.\n\nThe guard in `m.py` was deleted.\n\n## Unpinned sites\n\n- %s/m.py:2 GUARD_OFF: pinned by mutation-autofix\n' "$PDX"; } > "$PDX/ba1.md"
+  got=$(unpinned_line "$PDX/ba1.md" "$PDX/ka"); r=$?
+  st "$r" 1 "7d rule A refuses a 'deleted' sentence for a file the head still draws a site in"
+  grep -qF 'rule A' <<<"$got" && grep -qF "$PDX/m.py:2 GUARD_OFF" <<<"$got"; st $? 0 "and names rule A and the key"
+  sed 's/The guard in `m.py` was deleted./The check in `Long.Name.Here` and the guard in `m.py` were deleted./' "$PDX/ba1.md" > "$PDX/ba2.md"
+  got=$(unpinned_line "$PDX/ba2.md" "$PDX/ka"); grep -qF 'site in `m.py`' <<<"$got"; st $? 0 "7d rule A reads the second backticked file on a line at its own offset"
+  sed 's/`m.py`/`other.py`/' "$PDX/ba1.md" > "$PDX/ba0.md"
+  unpinned_line "$PDX/ba0.md" "$PDX/ka" >/dev/null; st $? 0 "7d rule A passes a 'deleted' sentence for a file with no drawn site (null control)"
+  sed 's/The guard in `m.py` was deleted./The cap guard in `_boost_ceiling_c` was deleted; the mutant site no longer exists./' "$PDX/ba1.md" > "$PDX/ba3.md"
+  got=$(unpinned_line "$PDX/ba3.md" "$PDX/ka"); r=$?
+  st "$r" 1 "7d rule A refuses a 'deleted' sentence naming the function that holds a drawn site (RCA 6.1)"
+  grep -qF 'site in `_boost_ceiling_c`' <<<"$got" && grep -qF "$PDX/m.py:2 GUARD_OFF" <<<"$got"; st $? 0 "and names the function and the key"
+  sed 's/`_boost_ceiling_c`/`other`/' "$PDX/ba3.md" > "$PDX/ba4.md"
+  unpinned_line "$PDX/ba4.md" "$PDX/ka" >/dev/null; st $? 0 "7d rule A passes a 'deleted' sentence naming a function that holds no drawn site (null control)"
+  { printf 'Why.\n\n## Unpinned sites\n\n- %s/m.py:2 GUARD_OFF: pinned by mutation-autofix\n\n## Figures\n\n`_boost_ceiling_c` holds an equivalent mutant\n' "$PDX"; } > "$PDX/bb1.md"
+  got=$(unpinned_line "$PDX/bb1.md" "$PDX/ka"); r=$?
+  st "$r" 1 "7d rule B refuses 'pinned by mutation-autofix' for the one site of an equivalent-mutant function"
+  grep -qF 'rule B' <<<"$got" && grep -qF '_boost_ceiling_c' <<<"$got"; st $? 0 "and names rule B and the function"
+  sed 's/pinned by mutation-autofix/pinned by a value check in tests\/x.py/' "$PDX/bb1.md" > "$PDX/bb0.md"
+  unpinned_line "$PDX/bb0.md" "$PDX/ka" >/dev/null; st $? 0 "7d rule B passes a site disposed by a value check (null control)"
+  { printf 'Why.\n\n## Unpinned sites\n\n- %s/m.py:2 GUARD_OFF: pinned by mutation-autofix\n- %s/m.py:3 GUARD_OFF: pinned by mutation-autofix\n\n## Figures\n\n`_boost_ceiling_c` holds an equivalent mutant\n' "$PDX" "$PDX"; } > "$PDX/bb2.md"
+  unpinned_line "$PDX/bb2.md" "$PDX/kb" >/dev/null; st $? 0 "7d rule B passes two drawn sites in one function (not the one drawn site; null control)"
   : > "$PDX/none"
   unpinned_line "$PDX/b0.md" "$PDX/none" >/dev/null; st $? 3 "7d owes nothing when the diff adds no site"
   # --fill-red (P67): the `mutation` red step 6d's sites make, written into
@@ -3422,8 +3622,11 @@ https://claude.ai/code/session_011aqzm4YL9jLhU4jLvbkLYE'; got=$(lpush)
   st $? 3 "a body already naming mutation is left alone"; cmp -s "$PDX/gn.md" "$PDX/gn1.md"; st $? 0 "byte-identical"
   printf '## Red checks\n\n- `fast (3.14)`: answered.\n\n## Friction\n\nnone\n' > "$PDX/fr.md"
   fill_red "$PDX/fr.md" "$PDX/sites" "$ZERO" >/dev/null
-  awk '/^## Red checks/{f=1} f' "$PDX/fr.md" | head -5 | grep -c -e 'fast (3.14)' -e '^- `mutation` at 000000000000: red by construction on the 3 site' >"$PDX/n"
-  st "$(cat "$PDX/n")" 2 "a section with an answer keeps it and gains the line below it"
+  awk '/^## Red checks/{f=1} f && n++ < 5' "$PDX/fr.md" | grep -c -e 'fast (3.14)' -e '^- `tests / mutation` at 000000000000: red by construction on the 3 site' >"$PDX/n"
+  st "$(cat "$PDX/n")" 2 "a section with an answer keeps it and gains the line below it, naming the check \`tests / mutation\` as pr-contract does"
+  printf '## Red checks\n\n- `mutation` at 000000000000: answered.\n\n## Friction\n\nnone\n' > "$PDX/fm.md"
+  fill_red "$PDX/fm.md" "$PDX/sites" "$ZERO" >/dev/null; st $? 0 "a section naming only the job \`mutation\` gains the full-name line: pr-contract refuses the short name"
+  grep -c '^- `tests / mutation` at 000000000000' "$PDX/fm.md" >"$PDX/n"; st "$(cat "$PDX/n")" 1 "and writes it once"
   printf '## Red checks\n\nnone\n' > "$PDX/fr0.md"
   got=$(cd "$PDX/r" && git checkout -q -f pmut && bash "$OLDPWD/tools/pr/prepr.sh" --fill-red "$PDX/fr0.md"; grep -c 'mutation' "$PDX/fr0.md")
   st "$(tail -1 <<<"$got")" 1 "--fill-red at the pmut head predicts its sites and writes the line"
@@ -3521,6 +3724,27 @@ https://claude.ai/code/session_011aqzm4YL9jLhU4jLvbkLYE'; got=$(lpush)
   sed 's/format(.origin\/{0}., inputs.base)/inputs.base/' "$WF/callee.yml" > "$WF/callee-bare.yml"
   [ -n "$(pin_read problems "$WF/callee-bare.yml")" ]
   st $? 0 "and a bare \`inputs.base\` fallback, a branch name no checkout resolves, stays unclassified (null control)"
+  # R11-CARRY-PREDICT carry 8: a base blob written into the checkout by `git show` is a restore
+  printf 'jobs:\n  pins:\n    steps:\n      - env:\n          PR_BASE: ${{ github.event.pull_request.base.sha }}\n        run: |\n          git show "$PR_BASE":tests/m.py > tests/_m_base.py\n          python3 tests/_m_base.py\n' > "$WF/show.yml"
+  grep -q "^unclassified $WF/show.yml:pins " <<<"$(pin_read problems "$WF/show.yml")"
+  st $? 0 "a job writing the event base's blob into the checkout under another name than PINNED is unclassified"
+  sed 's/PR_BASE/PINNED/g' "$WF/show.yml" > "$WF/show-pinned.yml"
+  [ -z "$(pinned_graders "$WF/show-pinned.yml")$(pin_read problems "$WF/show-pinned.yml")" ]
+  st $? 0 "the same restore from a classified PINNED is the PR-only class, not a problem (null control)"
+  sed 's/github.event.pull_request.base.sha/inputs.head/' "$WF/show-pinned.yml" > "$WF/show-foreign.yml"
+  [ -n "$(pin_read problems "$WF/show-foreign.yml")" ]
+  st $? 0 "and from a PINNED of any other source, it stays unclassified (null control)"
+  sed 's/ > tests\/_m_base.py//' "$WF/show.yml" > "$WF/show-read.yml"
+  [ -z "$(pin_read problems "$WF/show-read.yml")" ]
+  st $? 0 "a \`git show\` to stdout, writing no file, restores nothing (null control)"
+  # The run's own commit is the tree under test, not a pin (release.yml, #4058).
+  sed 's/"\$PR_BASE":\([^ ]*\)/"${GITHUB_SHA}:\1"/' "$WF/show.yml" > "$WF/show-own.yml"
+  sed 's/"\$PR_BASE"/"$GITHUB_SHA"/' "$WF/show.yml" > "$WF/show-own2.yml"
+  [ -z "$(pin_read problems "$WF/show-own.yml" "$WF/show-own2.yml")" ]
+  st $? 0 "a \`git show\` of the run's own \`\${GITHUB_SHA}\` writes the tree under test, no pin"
+  sed 's/"\$PR_BASE":\([^ ]*\)/"${GITHUB_SHA_BASE}:\1"/' "$WF/show.yml" > "$WF/show-near.yml"
+  [ -n "$(pin_read problems "$WF/show-near.yml")" ]
+  st $? 0 "and a ref merely prefixed GITHUB_SHA stays unclassified (null control)"
   touch "$WF/empty/none.yml"
   pinned_verdict "$PREPR_PATH" "$WF/empty/none.yml" >/dev/null
   st $? 1 "a reader that finds no pinned grader at all is refused"
@@ -4035,7 +4259,7 @@ EOF
     throwaway_git_clone -q --no-local "$CA/o" "$CA/c"
     cd "$CA/c"; git update-ref refs/remotes/origin/handoff/audit-r10-roster main
     mkdir -p tools/audit/seat
-    cp "$TOP/tools/audit/carry_audit.py" tools/audit/; cp "$TOP/tools/audit/seat/roster_lib.py" tools/audit/seat/
+    cp "$TOP/tools/audit/carry_audit.py" tools/audit/; cp "$TOP/tools/audit/seat/roster_lib.py" "$TOP/tools/audit/seat/topic_grammar.py" tools/audit/seat/
     printf '{"groups": [{"group": "R10-MAINLINE", "resume": {"stage": "in-progress"}}, {"group": "R10-LOCAL", "resume": {"stage": "in-progress"}}]}\n' > "$RP"
   ) >/dev/null 2>&1
   printf '## Forward-carry\n\n- The widget leaks on restart. Carry: %s\n' R10-ROUND > "$CA/routed.md"
@@ -4301,15 +4525,17 @@ exit $rc'*) r=0 ;; *) r=1 ;; esac
   st "$(rw 0 body.md '')" "" "receipt: a run whose start HEAD was not read writes none"
   (cd "$RQ/wt" && rm -f "$(receipt_file)" && bash "$OLDPWD/tools/pr/prepr.sh" --body-check "$RQ/none.md" >/dev/null 2>&1)
   st "$([ -f "$(git -C "$RQ/wt" rev-parse --absolute-git-dir)/hpo-prepr-receipt" ] && echo written)" "" "receipt: --body-check writes none"
-  # body_push.sh's trailer, extracted from it: only the receipt at this code head, with its tree.
-  eval "$(sed -n '/^prepr_trailer() {/,/^}/p' tools/audit/seat/body_push.sh)"
+  # body_push.sh's trailer, extracted from it: a receipt at an ancestor of the code head (the head
+  # included) with that sha's tree, else Prepr-absent naming the failed condition (its own self-test
+  # drives the parent-tip arm).
+  eval "$(sed -n '/^receipt_fault() {/,/^}/p;/^prepr_trailer() {/,/^}/p' tools/audit/seat/body_push.sh)"
   (cd "$RQ/wt" && say() { :; } && receipt_write 0 body.md "$RH")
   st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD)")" "Prepr: $RH" "body_push: the receipt at the code head becomes the Prepr: trailer"
-  st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD~1)")" "" "body_push: a receipt at another sha gives none"
+  st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD~1)")" "Prepr-absent: local=not-ancestor:${RH:0:12} parent=no-parent" "body_push: a receipt at a sha not in the code head gives none, and names it"
   printf '%s %s\n' "$(git -C "$RQ/wt" rev-parse HEAD)" "$(git -C "$RQ/wt" rev-parse 'HEAD~1^{tree}')" > "$(git -C "$RQ/wt" rev-parse --absolute-git-dir)/hpo-prepr-receipt"
-  st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD)")" "" "body_push: a receipt whose tree is not the head's gives none"
+  st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD)")" "Prepr-absent: local=tree-mismatch:${RH:0:12} parent=no-parent" "body_push: a receipt whose tree is not the head's gives none, and names it"
   printf '%s %s\n' "$(git -C "$RQ/wt" rev-parse HEAD~1)" "$(git -C "$RQ/wt" rev-parse 'HEAD^{tree}')" > "$(git -C "$RQ/wt" rev-parse --absolute-git-dir)/hpo-prepr-receipt"
-  st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD)")" "" "body_push: a receipt whose tree is the head's but whose sha is not gives none"
+  st "$(prepr_trailer "$RQ/wt" "$(git -C "$RQ/wt" rev-parse HEAD)")" "Prepr-absent: local=tree-mismatch:$(git -C "$RQ/wt" rev-parse --short=12 HEAD~1) parent=no-parent" "body_push: a receipt whose tree is the head's but whose sha (an ancestor) is not gives none"
   # (a): a PREPR_SKIP_CODE run takes no heavy slot and runs no code-keyed step, but
   # runs the merged-tree steps through the main flow's own call; and, given a body,
   # it removes an earlier receipt first, so a run that writes none leaves none.
@@ -4319,6 +4545,14 @@ exit $rc'*) r=0 ;; *) r=1 ;; esac
   st "$(printf '%s\n' "$RA" | grep -cE '^  [a-zA-Z]+ +(heavy slot|policy_lint|self-test|agreement lane|gate priority) ')$(printf '%s\n' "$RA" | grep -c '^  ok  *code steps  ')" 01 "(a) a PREPR_SKIP_CODE run takes no heavy slot and drops the code-keyed steps"
   st "$(printf '%s\n' "$RA" | grep -cE '^  [a-zA-Z]+ +merged structure ')$(printf '%s\n' "$RA" | grep -cE '^  [a-zA-Z]+ +ci predict ')" 11 "(a) and runs tests/structure.py and ci predict on HEAD merged with main, once each"
   st "$([ -f "$(git -C "$RQ/wt" rev-parse --absolute-git-dir)/hpo-prepr-receipt" ] && echo left)" "" "(a) a run with a body removes an earlier receipt first, so one that writes none leaves none"
+  # (a, receipt): the same run with no caller skip, a receipt ref at HEAD's tree in the clone's
+  # ref store: the main flow's own `receipt_cover` covers the code lane, as PREPR_SKIP_CODE did.
+  RC=$(cd "$RQ/wt" && python3 -I "$OLDPWD/tools/pr/prepr_receipt.py" write --tree "$(git rev-parse 'HEAD^{tree}')" --lanes code >/dev/null \
+    && PREPR_VERBOSE=1 timeout 300 bash "$OLDPWD/tools/pr/prepr.sh" "$RQ/a.md" 2>&1)
+  st "$(grep -c 'receipt .*RECEIPT: covered by' <<<"$RC")$(grep -cE '^  [a-zA-Z]+ +(heavy slot|policy_lint|self-test|agreement lane|gate priority) ' <<<"$RC")$(grep -c '^  ok  *code steps  ' <<<"$RC")" 101 "(a, receipt) a receipt ref at HEAD's tree covers the code lane: no heavy slot, the code-keyed steps dropped"
+  (cd "$RQ/wt" && git for-each-ref --format='delete %(refname)' refs/prepr-receipts/ | git update-ref --stdin)
+  st "$(cd "$RQ/wt" && o=$(PREPR_PATH="$OLDPWD/tools/pr/prepr.sh" receipt_cover /dev/null); echo "$o rc=$?")" "RECEIPT: none: no-receipt rc=2" "(a, receipt) null control: with the ref deleted nothing covers it"
+  st "$(grep -cE '^if \[ "\$RECEIPT_RC" = 1 \]; then cp "\$RECEIPT_U" [^ ]*prepr-st' "$PREPR_PATH")" 1 "(a, receipt) an uncovered receipt hands step 3h's trigger the paths it did not measure"
   # (a, hotfix): the main flow itself on a roster-classed hotfix branch, with the
   # classifier stubbed at the path hotfix_class runs (an excluded fixture file in the
   # throwaway checkout): its code-steps line is the hotfix line, never a receipt claim
@@ -4367,7 +4601,7 @@ exit $rc'*) r=0 ;; *) r=1 ;; esac
   ( set -e; throwaway_git_env; cd "$HC"; throwaway_git_init . -q -b main
     export GIT_AUTHOR_NAME=st GIT_AUTHOR_EMAIL=st@st GIT_COMMITTER_NAME=st GIT_COMMITTER_EMAIL=st@st
     mkdir -p dev/programme/rosters
-    printf '%s\n' '{"groups": [{"group": "R10-HOT", "kind": "bug", "resume": {"branch": "handoff/r10-hot"}},
+    printf '%s\n' '{"groups": [{"group": "R10-HOT", "hotfix": true, "resume": {"branch": "handoff/r10-hot"}},
       {"group": "R10-OUT", "source": "outside", "resume": {"branch": "handoff/r10-out"}},
       {"group": "R10-CRIT", "resume": {"branch": "handoff/r10-crit"}},
       {"group": "R10-OTHER", "resume": {"branch": "handoff/r10-other"}}]}' > dev/programme/rosters/wave-r10-groups.json
@@ -4454,12 +4688,18 @@ if [ -z "$BASE" ]; then
 fi
 step "merge-base" 0 "$BASE"
 summary_start
-# PREPR_SKIP_CODE=<sha> is app_push.sh --reuse's (P386): the receipt of a full run
-# at that code sha was found and the head is its clean merge with the live head
-# and main, so the steps keyed to the code alone are dropped and no heavy slot is
-# taken; the steps keyed to main, the body or the merge still run (`merged_steps`).
+# PREPR_SKIP_CODE=<tree> is set here when `receipt_cover` finds a receipt covering
+# every path of HEAD main did not bring (P386, R11-INSTR-prepr-once): the steps keyed
+# to the code alone are dropped and no heavy slot is taken; the steps keyed to main,
+# the body or the merge still run (`merged_steps`). A caller's value wins.
 HOTFIX_SCOPED=""
 hotfix_scope "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
+RECEIPT_U=/tmp/prepr-u.$$; : > "$RECEIPT_U"; RECEIPT_RC=2
+if [ -z "${PREPR_SKIP_CODE+x}" ]; then  # a caller's or the roster's scope wins over a receipt
+  RECEIPT_LINE=$(receipt_cover "$RECEIPT_U"); RECEIPT_RC=$?
+  say ok "receipt" "$RECEIPT_LINE"
+  [ "$RECEIPT_RC" != 0 ] || PREPR_SKIP_CODE=$(awk '{print $4}' <<<"$RECEIPT_LINE")  # mut:covered
+fi
 REUSE=${PREPR_SKIP_CODE:-}
 code_steps_line "$REUSE"
 
@@ -4743,8 +4983,10 @@ step "pinned graders" $? "$(echo $VERDICT)"
 # --- 3h. the self-test, when this diff can move one of its rows (`selftest_owed`).
 # CI's `governance` job runs it on every pull request; this is the cheaper
 # detector. A diff that cannot be listed is treated as owing it.
-if ! git diff --no-renames --name-only "$BASE"...HEAD > /tmp/prepr-st.$$ 2>/dev/null \
-     || selftest_owed /tmp/prepr-st.$$; then
+# An uncovered receipt narrows the trigger to the paths it did not measure (`receipt_cover`).
+if [ "$RECEIPT_RC" = 1 ]; then cp "$RECEIPT_U" /tmp/prepr-st.$$; ST_DIFF=0
+else git diff --no-renames --name-only "$BASE"...HEAD > /tmp/prepr-st.$$ 2>/dev/null; ST_DIFF=$?; fi
+if [ "$ST_DIFF" != 0 ] || selftest_owed /tmp/prepr-st.$$; then
   take_slot
   if test -f tools/audit/prepr.sh; then heavy_run /tmp/prepr-stlog.$$ bash tools/audit/prepr.sh --self-test; else heavy_run /tmp/prepr-stlog.$$ bash tools/pr/prepr.sh --self-test; fi
   step "self-test" $? "$(tail -1 /tmp/prepr-stlog.$$; grep -E '^  FAIL' /tmp/prepr-stlog.$$ | head -3 | tr '\n' ' ')"
@@ -4829,7 +5071,7 @@ else
   closures_step "$BASE"
   case $? in
     3) say skip "closures" "$CLOSURES_LINE" ;;
-    0) step "closures" 0 "$CLOSURES_LINE" ;;
+    0) step "closures" 0 "$CLOSURES_LINE"; CLOSURES_RAN=.closures ;;
     *) step "closures" 1 "$CLOSURES_LINE" ;;
   esac
 fi
@@ -5057,6 +5299,8 @@ fi
 
 rm -f "${UNPINNED_SITES:-}"
 receipt_write "$rc" "${BODY:-}" "$RUN_START"
+receipt_ref_write "$rc" "$RUN_START" "code${CLOSURES_RAN:+$CLOSURES_RAN}"
+rm -f "$RECEIPT_U"
 echo
 echo "PRE-PR: $(git rev-parse HEAD) $digest elapsed=${SECONDS}s"
 summary_end "$(git rev-parse HEAD)"

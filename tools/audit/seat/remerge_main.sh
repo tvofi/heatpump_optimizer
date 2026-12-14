@@ -38,7 +38,7 @@ export GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.githu
 # spent its transient budget or git rejected, a refused reset, or a merge stopped for another reason
 # is REMERGE FAILED naming its step, with git's own words above it, and owes no fixer a resolution.
 # The tools this recarry runs are its checkout's (merge_train.py calls this script from there), so a
-# checkout behind origin/main under tools/ would recarry with tools main has since replaced
+# checkout behind the promoted toolchain/stable would recarry with tools main has since replaced
 # (PC-1113-10's first addendum: a train run from a checkout days behind main). Judged after the
 # fetch and before the reset: pr_args.sh's pr_tools_fresh, open_pr.sh's and update_pr.sh's rule and
 # its HPO_ALLOW_STALE_TOOLS override, its refusal one REMERGE FAILED line at step fresh.
@@ -49,7 +49,7 @@ tools_fresh() {
 step=fetch; fresh=""
 ( cd "$W" && python3 "$SEAT/gh_read.py" --git-retry git fetch -q origin main "$SRC" ) && step=fresh \
   && tools_fresh && step=reset \
-  && git -C "$W" reset -q --hard "$TIP" && step=merge && git -C "$W" merge --no-edit -q origin/main
+  && git -C "$W" checkout -q -f -B "$BR" "$TIP" && step=merge && merge_main_with_drivers "$W" origin/main -q  # -B: a named branch, which app_push.sh accepts
 rc=$?
 [ -z "$fresh" ] || [ "$step" = fresh ] || printf '%s\n' "$fresh"  # the override's NOTICE
 if [ "$rc" -ne 0 ]; then

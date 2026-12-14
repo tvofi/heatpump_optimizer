@@ -140,9 +140,14 @@ def cases(bj) -> dict[str, bool]:
         return bj.Ctx(s, root, run=fake, free_gib=free, now=now), fake
 
     def files(ctx):
+        """Every file under the digest but plan-beat's saved liveness reads (state/plan-beat/)."""
         d = ctx.digest
-        return {p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.is_file()} \
-            if d.exists() else {}
+        return {k: p.read_bytes() for p in d.rglob("*") if p.is_file()
+                and not (k := p.relative_to(d).as_posix()).startswith("state/plan-beat/")} if d.exists() else {}
+
+    def call(f, tool):
+        """The first argv the fake ran for tool (a basename), or []."""
+        return next((x for x in f.calls if any(Path(a).name == tool for a in x)), [])
 
     def digest(ctx):
         return bj.read(ctx.digest / "digest.txt")
@@ -269,7 +274,7 @@ def cases(bj) -> dict[str, bool]:
     a = f.calls[0]
     res["owed-check: the instrument is handed the board and the ledger"] = (
         arg(a, "--tick") == str(c.board) and arg(a, "--acks") == str(c.state / "ledger")
-        and arg(a, "--state").endswith("owed-unactioned.json"))
+        and arg(a, "--state").endswith("owed-unactioned.json") and arg(a, "--churn") == str(c.digest / "jobs" / "churn"))
     c, f = fresh(overlay={"repo": "o/r", "seat_ledger": ""})
     bj.owed_check(c)
     res["a row whose overlay key is empty says so, and runs nothing"] = (
@@ -279,192 +284,74 @@ def cases(bj) -> dict[str, bool]:
     res["a row whose overlay key is missing says so, and runs nothing"] = (
         digest(c) == "owed-check: UNREADABLE overlay lacks seat_ledger\n" and not f.calls)
 
-    # roster-drain
-    def roster(word):
-        def ans(argv):
-            rep = Path(argv[argv.index("--report") + 1])
-            op = Path(argv[argv.index("--queue") + 1]).read_text().split()
-            rep.write_text(f"roster: {op[0]} {op[1]} {word}\n")
-            if "--mark" in argv and "no op attempted" not in word:  # roster_queue marks the exact line it ran
-                q = Path(argv[argv.index("--queue") + 1])
-                tag = "#done" if " pushed " in f" {word}" else "#refused"
-                q.write_text(f"{tag} {q.read_text()}")
-            return 0, "", ""
-        return ans
+    # roster-drain: the row runs one roster_queue.py pass and relays its lines
+    def drain_ev(c):
+        return [ln.split(" ", 1)[-1] for ln in bj.read(c.digest / "events.txt").splitlines()]
 
-    c, f = fresh(answers={"roster_queue.py": roster("pushed 0123abcde")})
+    def drained(out, rc=0):
+        return lambda argv: (rc, out, "boom\n" if rc else "")
+    passed = ("roster: set-stage G1 pushed 0123abcde\n"
+              "EVENT ROSTER-REFUSED k9 append-group G9 @x -- append-group: G9 after names no group: ['NOPE']\n"
+              "roster: append-group G9 refused rc=2 append-group: G9 after names no group: ['NOPE']\n")
+    c, f = fresh(answers={"roster_queue.py": drained(passed)})
     bj.roster_drain(c)
-    res["roster-drain null: no queue writes nothing"] = not files(c) and not f.calls
-    pre = "roster: set-stage G1 pushed" not in digest(c)
-    (c.state / "roster-drain.queue").write_text("# head\n\nset-stage G1 done\n")
-    bj.roster_drain(c)
-    first = digest(c)
-    bj.roster_drain(c)
-    res["roster-drain: a queue line drains once, is marked, and is not re-run"] = (
-        pre and first == "roster: set-stage G1 pushed 0123abcde\n" and f.ran("roster_queue.py") == 1)
-    (c.state / "roster-drain.queue").write_text("# head\n\nset-stage G1 done\nset-stage G1 done\n")
-    bj.roster_drain(c)
-    res["roster-drain: an identical second line is its own line"] = f.ran("roster_queue.py") == 2
-    c, f = fresh(answers={"roster_queue.py": roster("refused rc=1 lint gate: TOTAL: 1")})
-    (c.state / "roster-drain.queue").write_text("append-carry G2 @x\n")
-    bj.roster_drain(c)
-    bj.roster_drain(c)
-    res["roster-drain: a REFUSE line arrives in the digest and is never retried"] = (
-        "roster: append-carry G2 refused" in digest(c) and f.ran("roster_queue.py") == 1)
-    def ev(ctx):
-        return [ln.split(" ", 1)[1] for ln in bj.read(ctx.digest / "events.txt").splitlines()]
-    word = {"v": "refused rc=1 lint gate: TOTAL: 1"}
-    c, f = fresh(answers={"roster_queue.py": lambda a: roster(word["v"])(a)})
-    pre = not ev(c)
-    (c.state / "roster-drain.queue").write_text("append-group G9 @x\n")
-    bj.roster_drain(c)
-    word["v"] = "pushed 0123abcde"
-    (c.state / "roster-drain.queue").write_text("append-group G9 @x\nset-stage G1 done\n")
-    bj.roster_drain(c)
-    bj.roster_drain(c)
-    res["roster-drain: a refused op writes one events line that survives a following applied pass"] = (
-        pre and ev(c) == ["ROSTER-REFUSED #1 append-group G9 @x"]
-        and digest(c) == "roster: set-stage G1 pushed 0123abcde\n" and f.ran("roster_queue.py") == 2)
-    res["roster-drain: a refused key is remembered apart from the applied ones"] = (
-        c.memory("roster-refused.json", []) == ["1\tappend-group G9 @x"]
-        and c.memory("roster-done.json", []) == ["1\tset-stage G1 done"])
-    c, f = fresh(answers={"roster_queue.py": roster("pushed 0123abcde")})
-    (c.state / "roster-drain.queue").write_text("set-stage G1 done\nhold only-a-path\n")
-    bj.roster_drain(c)
-    res["roster-drain null: an applied op writes no events line; a malformed hold writes one"] = (
-        ev(c) == ["ROSTER-REFUSED #1 hold only-a-path"] and c.memory("roster-refused.json", []) == ["1\thold only-a-path"])
-    import roster_lib
-    seen_held = []
-
-    def probe(argv):  # while an op runs, a fold's non-waiting take of the lease must fail
-        fd = roster_lib.writer_lease(Path(argv[argv.index("--lint-clone") + 1]).parent, 0)
-        seen_held.append(fd is None)
-        if fd is not None:
-            os.close(fd)
-        return roster("pushed 0123abcde")(argv)
-    c, f = fresh(answers={"roster_queue.py": probe})
-    (c.state / "roster-drain.queue").write_text("set-stage G1 done\nset-stage G2 done\n")
-    fold_fd = roster_lib.writer_lease(c.state, 0)
-    t0 = time.monotonic()
-    bj.roster_drain(c)
-    yielded = f.ran("roster_queue.py") == 0 and not digest(c) and time.monotonic() - t0 < 0.5  # yields, never waits
-    os.close(fold_fd)
-    bj.roster_drain(c)
-    res["roster-drain: no op starts while an out-of-queue writer holds the roster lease; the next pass runs them"] = (
-        yielded and f.ran("roster_queue.py") == 2 and seen_held == [True, True])
-    c, f = fresh(answers={"roster_queue.py": roster("pushed 0123abcde")})
-    (c.state / "roster-drain.queue").write_text("set-stage G1 done\nset-stage G2 done\n")
-    bj.roster_drain(c)
-    after = roster_lib.writer_lease(c.state, 0)
-    res["roster-drain null: with no fold pending every op runs, and the lease is free after the pass"] = (
-        f.ran("roster_queue.py") == 2 and after is not None)
-    if after is not None:
-        os.close(after)
-    on = {"v": 1}
-    c, f = fresh(answers={"roster_queue.py": roster("pushed 0123abcde"), "git": lambda a: (on["v"], "", "")})
-    (c.state / "roster-drain.queue").write_text("hold dev/programme/triage/s9-batch1.md set-stage G3 x\n")
-    bj.roster_drain(c)
-    held = f.ran("roster_queue.py") == 0 and not digest(c)
-    c.now += bj.HOLD_STALE_S + 1
-    bj.roster_drain(c)
-    stale = "roster: HOLD-STALE set-stage G3 x waits on dev/programme/triage/s9-batch1.md" in digest(c)
-    on["v"] = 0
-    bj.roster_drain(c)
-    res["roster-drain: a hold waits for main, is HOLD-STALE past 24 h, then releases"] = (
-        held and stale and f.ran("roster_queue.py") == 1 and "pushed" in digest(c))
-    one = bj.read(c.digest / "state" / "roster-one.queue")
-    res["roster-drain: a released hold hands roster_queue the held op, not the hold line"] = (
-        one == "#done set-stage G3 x\n" and digest(c) == "roster: set-stage G3 pushed 0123abcde\n"
-        and c.memory("roster-hold.json", {}) == {})
-
-    c, f = fresh(answers={"roster_queue.py": roster("pushed 0123abcde")})
-    q = c.state / "roster-drain.queue"
-    q.write_text("hold only-a-path\n")
-    bj.roster_drain(c)
-    first = digest(c) == "roster: refused malformed hold line: hold only-a-path\n"
-    marked = bool(c.memory("roster-refused.json", []))
-    q.write_text("hold only-a-path\nset-stage G1 done\n")
-    bj.roster_drain(c)
-    res["roster-drain: a malformed hold line is refused once and marked, never re-printed"] = (
-        first and marked and f.ran("roster_queue.py") == 1
-        and digest(c) == "roster: set-stage G1 pushed 0123abcde\n")
-
-    c, f = fresh(answers={"roster_queue.py": roster("pushed 0123abcde")})
-    q = c.state / "roster-drain.queue"
-    q.write_text("append-carry G2 note text that is lo")
-    bj.roster_drain(c)
-    waits = f.ran("roster_queue.py") == 0 and not digest(c)
-    q.write_text("append-carry G2 note text that is long\n")
-    bj.roster_drain(c)
-    res["roster-drain: an unterminated last line waits for its newline and runs once, whole"] = (
-        waits and f.ran("roster_queue.py") == 1
-        and digest(c) == "roster: append-carry G2 pushed 0123abcde\n")
-    c, f = fresh(answers={"roster_queue.py": roster("pushed 0123abcde")})
-    q = c.state / "roster-drain.queue"
-    q.write_text("set-stage G1 done\n")
-    bj.roster_drain(c)
-    q.write_text("")
-    bj.roster_drain(c)
-    shrank = "roster: QUEUE-SHRANK 0 terminated line(s) now, 1 drained before" in digest(c)
-    q.write_text("set-stage G1 done\nset-stage G2 done\n")  # re-queued past the old length: still refused
-    bj.roster_drain(c)
-    res["roster-drain: a cleared queue is refused as QUEUE-SHRANK, stays refused, and nothing runs"] = (
-        shrank and f.ran("roster_queue.py") == 1 and "QUEUE-SHRANK" in digest(c))
-    # A pass beatd kills at timeout_s (SIGTERM mid-op) keeps the ops it applied before the kill.
-    class Killed(BaseException):
-        pass
-
-    ops = ("set-stage G1 done", "append-carry G2 @x", "drop-carry G3 1")
-    applied, kill, tick = collections.Counter(), {"at": 2}, {"t": 0.0, "step": 0.0}
-
-    def killable(argv):
-        tick["t"] += tick["step"]
-        if kill["at"] == sum(applied.values()) + 1:
-            raise Killed
-        applied[Path(argv[argv.index("--queue") + 1]).read_text().strip()] += 1
-        return roster("pushed 0123abcde")(argv)
-
-    def fresh_queue():
-        c, f = fresh(answers={"roster_queue.py": killable})
-        c.clock = lambda: tick["t"]
-        (c.state / "roster-drain.queue").write_text("".join(o + "\n" for o in ops))
-        return c, f
-    c, f = fresh_queue()
-    try:
-        bj.roster_drain(c)
-        died = False
-    except Killed:
-        died = applied == collections.Counter(ops[:1])
-    kill["at"] = 0
-    bj.roster_drain(c)
-    res["roster-drain: a pass killed mid-queue keeps its applied ops; the next applies each once"] = (
-        died and applied == collections.Counter(ops) and f.ran("roster_queue.py") == len(ops) + 1)
-    applied.clear()
-    c, f = fresh_queue()
-    bj.roster_drain(c)
-    bj.roster_drain(c)
-    res["roster-drain null: a pass that completes applies each op exactly once"] = (
-        applied == collections.Counter(ops) and f.ran("roster_queue.py") == len(ops))
-    # The pass starts no op past ROSTER_PASS_BUDGET_S, so beatd's timeout_s does not land mid-queue.
-    applied.clear()
-    budget = getattr(bj, "ROSTER_PASS_BUDGET_S", 0)  # 0 (absent) fails both budget cases, never crashes them
-    tick["step"] = budget / 2 + 1  # each op takes over half the budget
-    c, f = fresh_queue()
-    bj.roster_drain(c)
-    first = collections.Counter(applied)
-    bj.roster_drain(c)
-    res["roster-drain: a pass past ROSTER_PASS_BUDGET_S starts no op; the next pass resumes"] = (
-        first == collections.Counter(ops[:2]) and applied == collections.Counter(ops)
-        and f.ran("roster_queue.py") == len(ops))
-    tick["step"] = 0.0
-    row = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "roster-drain"]
-    res["roster-drain: ROSTER_PASS_BUDGET_S is at most half the row's timeout_s"] = (
-        len(row) == 1 and 0 < 2 * budget <= row[0]["timeout_s"])
-    c, f = fresh(answers={"roster_queue.py": roster("no op attempted: lint clone not provisioned")})
+    res["roster-drain null: no queue writes nothing and runs nothing"] = not files(c) and not f.calls
     (c.state / "roster-drain.queue").write_text("set-stage G1 done\n")
     bj.roster_drain(c)
+    a = f.calls[0] if f.calls else []
+    res["roster-drain: one pass per beat, handed the state, the checkout, the lint clone and the budget"] = (
+        f.ran("roster_queue.py") == 1 and "pass" in a and arg(a, "--state") == str(c.state)
+        and arg(a, "--edit-checkout") == str(c.repo) and arg(a, "--lint-clone") == str(c.state / "roster-lint")
+        and arg(a, "--budget") == str(bj.ROSTER_PASS_BUDGET_S))
+    res["roster-drain: the pass's roster lines reach the digest, its EVENT line is not a digest line"] = (
+        digest(c) == "roster: set-stage G1 pushed 0123abcde\n"
+        "roster: append-group G9 refused rc=2 append-group: G9 after names no group: ['NOPE']\n")
+    res["roster-drain: a refusal's events line carries its reason and survives a following applied pass"] = (
+        drain_ev(c) == ["ROSTER-REFUSED k9 append-group G9 @x -- append-group: G9 after names no group: ['NOPE']"])
+    c2, _ = fresh(answers={"roster_queue.py": drained("roster: set-stage G1 pushed 0123abcde\n")})
+    (c2.state / "roster-drain.queue").write_text("set-stage G1 done\n")
+    bj.roster_drain(c2)
+    res["roster-drain null: an applied pass writes no events line"] = drain_ev(c2) == []
+    c, f = fresh(answers={"roster_queue.py": drained("", rc=1)})
+    (c.state / "roster-drain.queue").write_text("set-stage G1 done\n")
     bj.roster_drain(c)
-    res["roster-drain: a no-op-attempted report is retried on the next pass"] = f.ran("roster_queue.py") == 2
+    res["roster-drain: a pass that fails says so in the digest"] = digest(c) == "roster: pass rc=1 boom\n"
+    row = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "roster-drain"]
+    res["roster-drain: ROSTER_PASS_BUDGET_S is at most half the row's timeout_s"] = (
+        len(row) == 1 and 0 < 2 * bj.ROSTER_PASS_BUDGET_S <= row[0]["timeout_s"])
+    shipped = json.loads((HERE / "beatd.jobs.json").read_text())
+    longest = lambda t: max(r["timeout_s"] for r in t["jobs"] if r.get("class"))
+    res["class_wait_s is at least the longest class row's timeout_s (a class job waits out its peers, not busy)"] = (
+        shipped["class_wait_s"] >= longest(shipped))
+    res["class_wait_s null control: a table at 60 beside a class row at 900 fails the pin"] = not (
+        60 >= longest({"jobs": [{"class": "orch-checkout", "timeout_s": 900}]}))
+
+    # postmerge-drain: one postmerge.py drain pass, its board lines relayed
+    c, f = fresh(answers={"postmerge.py": (0, "drain x\n#7 done 1-7.json\n", "")})
+    bj.postmerge_drain(c)
+    res["postmerge-drain null: no spool directory runs nothing and writes nothing"] = not files(c) and not f.calls
+    (c.state / "postmerge.spool").mkdir()
+    bj.postmerge_drain(c)
+    a = f.calls[0] if f.calls else []
+    res["postmerge-drain null: a drain with no board line writes no digest line, its output to the drain log"] = (
+        f.ran("postmerge.py") == 1 and a[-3:] == ["drain", "--queue-state", str(c.state)] and digest(c) == ""
+        and "#7 done 1-7.json" in bj.read(c.state / "postmerge.drain.log"))
+    board_out = ("drain x\npostmerge-drain: BACKLOG 3 oldest 14m; last sync: roster_sync rc 3: ERROR [G-1]\n"
+                 "postmerge-drain: OWED #61 cccccccc carry: #61 R10-G2 text\n")
+    c, f = fresh(answers={"postmerge.py": (0, board_out, "")})
+    (c.state / "postmerge.spool").mkdir()
+    pre = "BACKLOG" not in digest(c)
+    bj.postmerge_drain(c)
+    res["postmerge-drain: the drain's BACKLOG and OWED lines reach the digest, nothing else"] = pre and digest(c) == (
+        "postmerge-drain: BACKLOG 3 oldest <age>; last sync: roster_sync rc 3: ERROR [G-1]\n"
+        "postmerge-drain: OWED #61 cccccccc carry: #61 R10-G2 text\n")
+    c, f = fresh(answers={"postmerge.py": (1, "", "Traceback\nboom\n")})
+    (c.state / "postmerge.spool").mkdir()
+    bj.postmerge_drain(c)
+    res["postmerge-drain: a drain that fails says so in the digest"] = digest(c) == "postmerge-drain: UNREADABLE rc=1: boom\n"
+    prow = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "postmerge-drain"]
+    res["postmerge-drain: the row is classless (its 1800 s timeout raises no class job's wait)"] = (
+        len(prow) == 1 and prow[0]["class"] is None and prow[0]["interval_s"] == 120)
 
     # plan-beat
     c, f = fresh()
@@ -478,14 +365,19 @@ def cases(bj) -> dict[str, bool]:
     res["plan-beat: a replan failure is PLAN UNAVAILABLE and publishes nothing"] = (
         "PLAN UNAVAILABLE replan rc=2" in digest(c) and f.ran("state_docs.py") == 0)
 
+    c, f = fresh(answers={"replan.py": (2, "", "refused: no round\n"), "gh": (1, "", "no network\n")})
+    bj.plan_beat(c)
+    res["plan-beat: a replan failure still says which liveness read failed"] = digest(c) == (
+        "plan-beat: PLAN UNAVAILABLE replan rc=2: refused: no round\n"
+        "plan-beat: liveness by stage word: gh pr list rc=1: no network\n")
     c, f = fresh(answers={"state_docs.py": (2, "", "state_docs: refused: dirty mirror REFUSED\n")})
     bj.plan_beat(c)
     res["plan-beat: state_docs rc 2 is REFUSED, not PLAN UNAVAILABLE"] = digest(c).startswith("plan-beat: REFUSED rc=2")
-    sd = f.calls[1]
+    sd = call(f, "state_docs.py")
     res["plan-beat: state_docs is handed the mirror and the plan"] = (
-        arg(sd, "--mirror") == str(c.state / "mirror") and arg(sd, "--plan") == arg(f.calls[0], "--out")
+        arg(sd, "--mirror") == str(c.state / "mirror") and arg(sd, "--plan") == arg(call(f, "replan.py"), "--out")
         and "--push" in sd)
-    a = f.calls[0]
+    a = call(f, "replan.py")
     res["plan-beat: replan is handed the plan, slots and seats"] = (
         arg(a, "--out") == str(c.state.parent / "p.json") or arg(a, "--out").endswith("p.json")) and (
         arg(a, "--slots") == "10" and arg(a, "--seats") == "99")
@@ -494,24 +386,37 @@ def cases(bj) -> dict[str, bool]:
                           "state_mirror": str(root / "pcm"), "plan_coordinator_cap": 3})
     bj.plan_beat(c)
     res["plan-beat: the overlay's plan_coordinator_cap is handed to replan as --coordinator-cap"] = (
-        arg(f.calls[0], "--coordinator-cap") == "3")
-    res["plan-beat null: no evidence files leaves replan on the stage word"] = (
-        "--live-refs" not in a and "--in-flight" not in a)
+        arg(call(f, "replan.py"), "--coordinator-cap") == "3")
+    pb, a = c.digest / "state" / "plan-beat", call(f, "replan.py")
+    res["plan-beat: with no overlay keys the beat's own ref listing and open PRs reach replan"] = (
+        arg(a, "--live-refs") == str(pb / "refs.txt") and arg(a, "--in-flight") == str(pb / "inflight.json")
+        and any(x[:3] == ["git", "-C", str(root)] and x[3:] == ["ls-remote", "--heads", "origin"] for x in f.calls)
+        and any(x[:3] == ["gh", "pr", "list"] and arg(x, "--json") == "number,headRefOid,headRefName,isDraft"
+                and arg(x, "--repo") == "o/r" for x in f.calls))
+    for tool, label, flag in (("gh", "gh pr list", "--in-flight"), ("git", "ls-remote", "--live-refs")):
+        c, f = fresh(answers={tool: (1, "", "boom\nno network\n")})
+        bj.plan_beat(c)
+        r = call(f, "replan.py")
+        other = "--live-refs" if flag == "--in-flight" else "--in-flight"
+        res[f"plan-beat: a failed {label} drops {flag}, keeps {other} and says liveness by stage word"] = (
+            flag not in r and other in r and f.ran("state_docs.py") == 1
+            and f"plan-beat: liveness by stage word: {label} rc=1: no network\n" in digest(c))
     c, f = fresh(overlay={"repo": "o/r", "plan_json": str(root / "pe.json"), "plan_slots": 10, "plan_seats": 99,
                           "state_mirror": str(root / "pem"), "plan_live_refs": "/x/refs.txt",
                           "plan_in_flight": "/x/prs.json"})
     bj.plan_beat(c)
     res["plan-beat: the overlay's ref listing and in-flight PRs reach replan (liveness by evidence)"] = (
-        arg(f.calls[0], "--live-refs") == "/x/refs.txt" and arg(f.calls[0], "--in-flight") == "/x/prs.json")
+        arg(call(f, "replan.py"), "--live-refs") == "/x/refs.txt" and arg(call(f, "replan.py"), "--in-flight") == "/x/prs.json"
+        and not any(x[:3] == ["gh", "pr", "list"] or "ls-remote" in x for x in f.calls))
     c, f = fresh(answers={"state_docs.py": (0, "pushed handoff/audit-r10-plan at abc\n", "")})
     bj.plan_beat(c)
-    gh = [x for x in f.calls if x[0] == "gh"]
+    gh = [x for x in f.calls if x[:2] == ["gh", "workflow"]]
     res["plan-beat: a state push that landed dispatches the Pages deploy on main, once"] = (
         not files(c) and len(gh) == 1 and gh[0][1:4] == ["workflow", "run", "pages.yml"]
         and arg(gh[0], "--ref") == "main" and arg(gh[0], "--repo") == "o/r")
     c, f = fresh(answers={"state_docs.py": (0, "already current: handoff/audit-r10-plan at abc carries it\n", "")})
     bj.plan_beat(c)
-    res["plan-beat null: an already-current state ref dispatches nothing"] = not any(x[0] == "gh" for x in f.calls)
+    res["plan-beat null: an already-current state ref dispatches nothing"] = not any(x[:2] == ["gh", "workflow"] for x in f.calls)
     c, f = fresh(answers={"state_docs.py": (0, "pushed handoff/audit-r10-plan at abc\n", ""),
                           "gh": (1, "", "HTTP 403: Resource not accessible\n")})
     bj.plan_beat(c)
@@ -722,36 +627,6 @@ def cases(bj) -> dict[str, bool]:
     res["toolchain-promote: an overlay without repo is UNREADABLE and runs nothing"] = (
         digest(c) == "toolchain-promote: UNREADABLE overlay lacks repo\n" and f.ran("toolchain.py") == 0)
 
-    # roster-drain: the exact-line mark, UNRUN and CASCADE (folded from the retired roster_drain.py)
-    c, f = fresh(answers={"roster_queue.py": (0, "", "")})
-    (c.state / "roster-drain.queue").write_text("set-stage G1 done\n")
-    pre = "roster: UNRUN" not in digest(c)
-    bj.roster_drain(c)
-    bj.roster_drain(c)
-    res["roster-drain: an op neither reported nor marked is UNRUN and stays pending"] = (
-        pre and digest(c).startswith("roster: UNRUN set-stage G1 done rc=0") and f.ran("roster_queue.py") == 2
-        and "--mark" in f.calls[0])
-    wt = "roster: set-stage G1 refused rc=1 x | /w HEAD 0123456789ab is on no origin ref; an unpushed edit"
-    det = {"v": True}
-    def cas(argv):
-        return (roster("refused rc=1 x | /w HEAD 0123456789ab is on no origin ref; an unpushed edit") if det["v"]
-                else roster("pushed 0123abcde"))(argv)
-    c, f = fresh(answers={"roster_queue.py": cas})
-    (c.state / "roster-drain.queue").write_text("set-stage G1 done\n")
-    pre = "roster: CASCADE" not in digest(c)
-    bj.roster_drain(c)
-    cascade = digest(c).startswith("roster: CASCADE 1 op(s) stay pending") and wt not in digest(c)
-    det["v"] = False
-    bj.roster_drain(c)
-    res["roster-drain: a refusal by a worktree on no origin ref is CASCADE, stays pending, then runs"] = (
-        pre and cascade and f.ran("roster_queue.py") == 2 and digest(c) == "roster: set-stage G1 pushed 0123abcde\n")
-    c, f = fresh(answers={"roster_queue.py": roster("refused rc=1 lint gate: TOTAL: 1")})
-    (c.state / "roster-drain.queue").write_text("set-stage G1 done\n")
-    bj.roster_drain(c)
-    bj.roster_drain(c)
-    res["roster-drain null: a lint refusal marked #refused is no CASCADE and no UNRUN, and is not retried"] = (
-        "CASCADE" not in digest(c) and "UNRUN" not in digest(c) and f.ran("roster_queue.py") == 1)
-
     # plan-beat: PLAN MOVED
     def page(text):
         def ans(argv):
@@ -784,7 +659,7 @@ def cases(bj) -> dict[str, bool]:
         return ans
     c, f = fresh(answers={"state_docs.py": page_rc(0, "pushed handoff/audit-r10-plan at abc\n", "", "<p>moved</p>")})
     bj.plan_beat(c)
-    gh = [x for x in f.calls if x[0] == "gh"]
+    gh = [x for x in f.calls if x[:2] == ["gh", "workflow"]]
     res["plan-beat: a moved page whose push landed is PLAN MOVED and still dispatches Pages, once"] = (
         digest(c).startswith("plan-beat: PLAN MOVED") and len(gh) == 1 and gh[0][1:4] == ["workflow", "run", "pages.yml"])
     c, f = fresh(answers={"state_docs.py": page_rc(1, "", "state_docs: PLAN.html UNAVAILABLE: stale plan\n", "<p>x</p>")})
@@ -814,6 +689,13 @@ def cases(bj) -> dict[str, bool]:
     st = c.digest / "state" / "gantt"
     res["gantt: a GANTT-SLIP line reaches the digest, and nothing else sweep_gantt prints"] = (
         pre and digest(c) == bj.norm(slip) + "\n")
+    base_record = digest(c)
+    stale = "GANTT-ACK-STALE CLOSURE accept carries no value=: not honoured"
+    c, f = fresh(overlay=gov, answers={"git": git_g, "gh": (0, "[]", ""),
+                                       "sweep_gantt.py": (0, "noise\n" + slip + "\n" + stale + "\n", "")})
+    bj.gantt(c)
+    res["gantt: a GANTT-ACK-STALE line reaches the digest beside the slip, and nothing else"] = (
+        digest(c) == base_record + bj.norm(stale) + "\n")
     res["gantt: sweep_gantt is handed the plan, acks, roster, open PRs, live handoff rows and the fire ledger"] = (
         arg(g, "--plan") == "/p.json" and arg(g, "--acks") == "/acks.txt"
         and bj.read(Path(arg(g, "--roster") or "/x")) == '{"groups": []}'
@@ -944,6 +826,43 @@ def cases(bj) -> dict[str, bool]:
     row = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "cp-owed"]
     res["cp-owed: the table row runs every 300 s, under the shortest grace, and takes no class lock"] = (
         len(row) == 1 and row[0]["interval_s"] <= 300 and row[0]["class"] is None)
+
+    # churn
+    ch = "CHURN-CP #3907 9a1622a9 ep=1 score=45 MAIN-ABSORB RR,LV B72=1 B24=0 H72=13 RR=3 LV=909299b6 hold-owed"
+    clr = "CHURN-CLEAR #4067 ae663b90 ep=2"
+    c, f = fresh(overlay={"repo": "o/r"},
+                 answers={"churn_guard.py": (0, f"LEVEL {ch}\n{ch}\n{clr}\nnote\n", "")})
+    pre = "CHURN" not in digest(c)
+    bj.churn(c)
+    v = (f.calls or [[]])[0]
+    ev = [ln.split(" ", 1)[-1] for ln in bj.read(c.digest / "events.txt").splitlines()]
+    res["churn: the LEVEL lines are the row's level, the repo, checkout and memory are handed on"] = (
+        pre and digest(c) == ch + "\n" and "scan" in v and arg(v, "--repo") == "o/r"
+        and arg(v, "--checkout") == str(root) and arg(v, "--memory") == str(c.digest / "state" / "churn.json"))
+    res["churn: each transition line reaches events.txt, a LEVEL line does not"] = ev == [ch, clr]
+    bj.churn(c)
+    res["churn: a re-printed transition is one events line"] = (
+        [ln.split(" ", 1)[-1] for ln in bj.read(c.digest / "events.txt").splitlines()] == [ch, clr])
+    c, f = fresh(overlay={"repo": "o/r"},
+                 answers={"churn_guard.py": (2, f"LEVEL {ch}\n{ch}\nchurn: UNREADABLE fetch: refused\n", "")})
+    bj.churn(c)
+    res["churn: rc 2 is its UNREADABLE line alone: no level line, no event"] = (
+        digest(c) == "churn: UNREADABLE fetch: refused\n" and not (c.digest / "events.txt").exists())
+    c, f = fresh(overlay={"seat_ledger": "/l"})
+    bj.churn(c)
+    res["churn: an overlay with no repo is UNREADABLE and runs nothing"] = (
+        digest(c) == "churn: UNREADABLE overlay lacks repo\n" and f.ran("churn_guard.py") == 0)
+    c, f = fresh(overlay={"repo": "o/r"}, answers={"churn_guard.py": (0, "", "")})
+    bj.churn(c)
+    res["churn null: nothing flagged writes no byte"] = not files(c) and f.ran("churn_guard.py") == 1
+    row = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "churn"]
+    res["churn: the table row runs every 900 s with GH_TOKEN and takes no class lock"] = (
+        len(row) == 1 and row[0]["interval_s"] == 900 and row[0]["class"] is None
+        and row[0]["env_pass"] == ["GH_TOKEN"] and row[0]["argv"][3] == "churn")
+    table = {j["argv"][3] for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"]
+             if "tools/audit/seat/beat_jobs.py" in j["argv"]}
+    res["every ROWS entry has its beatd.jobs.json row, and every beat_jobs.py row is in ROWS"] = (
+        table == set(bj.ROWS) and set(bj.RUN) == set(bj.ROWS))
 
     # pulse
     ok = "PULSE opener ok fine\npulse: 1 arms, 0 stopped, 0 unreadable at 2026-11-01T09:00:00Z\n"
@@ -1212,8 +1131,10 @@ def cases(bj) -> dict[str, bool]:
         bj.RUN[row](c)
         calls += f.calls
     git = [c for c in calls if c[0] == "git"]
+    # No row runs git itself since the drain's hold read moved into roster_queue.py's pass
+    # (R11-INSTR-roster-queue), so the set may be empty; any git a row adds is checked here.
     res["no row runs a git command that moves HEAD or the tree"] = (
-        bool(git) and not any(set(c) & set(MOVES) for c in git))
+        not any(set(c) & set(MOVES) for c in git))
     tmp.cleanup()
     # darwin-selftest
     tipa, tipb = SHA["a"], SHA["b"]
@@ -1372,28 +1293,16 @@ MUTANTS = {
     "unflagged_lines_read": ('if ln.startswith("-> ") and FAMILY', 'if FAMILY',
                              "the fixture board's digest is exactly its recorded actionable set"),
     "owed_rc1_dropped": ("    if rc == 1:\n", "    if rc == 9:\n", "owed-check: an UNACTIONED exit lands in new.txt"),
-    "roster_no_mark": ("            done.add(key)  # applied", "            pass  # applied",
-                       "roster-drain: a queue line drains once, is marked, and is not re-run"),
-    "roster_lease_ignored": ("        if lease is None:\n            break", "        if lease is None:\n            lease = os.open(os.devnull, 0)",
-                             "roster-drain: no op starts while an out-of-queue writer holds the roster lease; the next pass runs them"),
-    "roster_lease_released_early": ("        lease = roster_lib.writer_lease(ctx.state, 0)\n",
-                                    "        lease = roster_lib.writer_lease(ctx.state, 0)\n        lease = lease and os.close(lease) or (None if lease is None else os.open(os.devnull, 0))\n",
-                                    "roster-drain: no op starts while an out-of-queue writer holds the roster lease; the next pass runs them"),
-    "roster_refusal_no_event": ('        event(ctx, f"ROSTER-REFUSED #{n} {text}")', '        pass',
-                                "roster-drain: a refused op writes one events line that survives a following applied pass"),
-    "roster_refused_as_done": ("    def refuse(key: str) -> None:  # the job file is replaced by the next pass that runs an op; events.txt is not\n        refused.add(key)",
-                               "    def refuse(key: str) -> None:  # the job file is replaced by the next pass that runs an op; events.txt is not\n        done.add(key)",
-                               "roster-drain: a refused key is remembered apart from the applied ones"),
-    "roster_refused_retried": ("        if key in done or key in refused:", "        if key in done:",
-                               "roster-drain: a refused op writes one events line that survives a following applied pass"),
-    "roster_saved_at_pass_end": ("        holds.pop(key, None)\n        save()\n", "        holds.pop(key, None)\n",
-                                 "roster-drain: a pass killed mid-queue keeps its applied ops; the next applies each once"),
-    "roster_pass_unbounded": ("        if ctx.clock() - start >= ROSTER_PASS_BUDGET_S:", "        if False:",
-                              "roster-drain: a pass past ROSTER_PASS_BUDGET_S starts no op; the next pass resumes"),
+    "roster_event_dropped": ('            event(ctx, ln[len("EVENT "):])', '            pass',
+                             "roster-drain: a refusal's events line carries its reason and survives a following applied pass"),
+    "roster_event_as_digest": ('        elif ln.startswith("roster: "):', '        if True:',
+                               "roster-drain: the pass's roster lines reach the digest, its EVENT line is not a digest line"),
+    "roster_rc_silent": ('    if rc != 0:\n        lines.append(f"roster: pass rc=', '    if False:\n        lines.append(f"roster: pass rc=',
+                         "roster-drain: a pass that fails says so in the digest"),
+    "roster_no_queue_runs": ('    if not (ctx.state / "roster-drain.queue").exists():\n        return\n', '',
+                             "roster-drain null: no queue writes nothing and runs nothing"),
     "roster_budget_over_timeout": ("ROSTER_PASS_BUDGET_S = 450", "ROSTER_PASS_BUDGET_S = 451",
                                    "roster-drain: ROSTER_PASS_BUDGET_S is at most half the row's timeout_s"),
-    "roster_hold_ignored": ("            if not on_main(ctx, parts[1]):", "            if False:",
-                            "roster-drain: a hold waits for main, is HOLD-STALE past 24 h, then releases"),
     "plan_cap_unread": ('    cap = ["--coordinator-cap", str(ctx.overlay["plan_coordinator_cap"])] if ctx.overlay.get("plan_coordinator_cap") else []',
                         "    cap = []", "plan-beat: the overlay's plan_coordinator_cap is handed to replan as --coordinator-cap"),
     "plan_rc1_silent": ("    if rc != 0:\n        said = ", "    if rc not in (0, 1):\n        said = ",
@@ -1483,19 +1392,21 @@ MUTANTS = {
                                  "tick-digest: a board without its provenance line is UNREADABLE, never clean"),
     "owed_tick_wrong": ('"--tick", str(ctx.board)', '"--tick", str(ctx.state)',
                         "owed-check: the instrument is handed the board and the ledger"),
-    "roster_partial_runs": ('.split("\\n")[:-1]', '.split("\\n")',
-                            "roster-drain: an unterminated last line waits for its newline and runs once, whole"),
-    "roster_shrank_not_sticky": (' or ctx.memory("roster-shrank.json", False):', ':',
-                                "roster-drain: a cleared queue is refused as QUEUE-SHRANK, stays refused, and nothing runs"),
-    "roster_shrink_ignored": ("    if len(whole) < seen or ", "    if False and ",
-                              "roster-drain: a cleared queue is refused as QUEUE-SHRANK, stays refused, and nothing runs"),
-    "roster_noop_marked": ('        elif mark != op or not any("no op attempted" in ln for ln in said):', '        elif True:',
-                           "roster-drain: a no-op-attempted report is retried on the next pass"),
     "plan_rc2_unavailable": ('word = "PLAN UNAVAILABLE" if rc == 1 else "REFUSED"', 'word = "PLAN UNAVAILABLE"',
                              "plan-beat: state_docs rc 2 is REFUSED, not PLAN UNAVAILABLE"),
     "plan_replan_args_dropped": ('"--out", plan, "--slots", slots, "--seats", seats,\n                        *cap, *evidence)', '"--out", plan,\n                        *cap, *evidence)',
                                  "plan-beat: replan is handed the plan, slots and seats"),
-    "plan_evidence_dropped": ('            evidence += [flag, str(ctx.overlay[key])]', '            pass',
+    "plan_replan_fail_liveness_dropped": (': {last}", *liveness])', ': {last}"])',
+                                          "plan-beat: a replan failure still says which liveness read failed"),
+    "plan_own_reads_dropped": ("        flags += [flag, str(d / name)]\n", "",
+                               "plan-beat: with no overlay keys the beat's own ref listing and open PRs reach replan"),
+    "plan_failed_read_passed": ("            continue\n        atomic(d / name, out)", "        atomic(d / name, out)",
+                                "plan-beat: a failed gh pr list drops --in-flight, keeps --live-refs and says liveness by stage word"),
+    "plan_liveness_line_dropped": ("    write_job(ctx, \"plan-beat\", lines + liveness)", "    write_job(ctx, \"plan-beat\", lines)",
+                                   "plan-beat: a failed ls-remote drops --live-refs, keeps --in-flight and says liveness by stage word"),
+    "plan_overlay_read_anyway": ("            flags += [flag, str(ctx.overlay[key])]\n            continue\n", "            flags += [flag, str(ctx.overlay[key])]\n",
+                                 "plan-beat: the overlay's ref listing and in-flight PRs reach replan (liveness by evidence)"),
+    "plan_evidence_dropped": ('            flags += [flag, str(ctx.overlay[key])]', '            pass',
                               "plan-beat: the overlay's ref listing and in-flight PRs reach replan (liveness by evidence)"),
     "pulse_unreadable_ignored": ("    if rc not in (0, 1, 2) or not out:", "    if not out:",
                                  "pulse: an rc outside 0-2 is UNREADABLE, whatever it printed"),
@@ -1516,11 +1427,6 @@ MUTANTS = {
     "transient_not_reviewable_dropped": ('TRANSIENT = re.compile(r"^#\\d+: (?:NOT REVIEWABLE|RED unanswered)")',
                                          'TRANSIENT = re.compile(r"^#\\d+: (?:RED unanswered)")',
                                          "tick-digest: a transient NOT REVIEWABLE gives nothing; on a second board it appears"),
-    "roster_hold_op_unstripped": ("            op = parts[2]\n", "",
-                                  "roster-drain: a released hold hands roster_queue the held op, not the hold line"),
-    "roster_malformed_hold_retried": ('lines.append(f"roster: refused malformed hold line: {text}")\n                refuse(key)',
-                                      'lines.append(f"roster: refused malformed hold line: {text}")',
-                                      "roster-drain: a malformed hold line is refused once and marked, never re-printed"),
     "plan_mirror_dropped": ('"--push", "--mirror", mirror, "--plan", plan, *train)', '"--push", "--plan", plan, *train)',
                             "plan-beat: state_docs is handed the mirror and the plan"),
     "pulse_ledger_dropped": ('        args += ["--launch-ledger", str(o["launch_ledger"])]', '        pass',
@@ -1551,16 +1457,12 @@ MUTANTS = {
                                 "audit-dispatch: output whose only GUARDRAIL line is the unclassified one is UNREADABLE"),
     "audit_rc_ignored": ("    if rc != 0 or not arms:", "    if not arms:",
                          "audit-dispatch: a failed run is UNREADABLE, never a dispatch"),
-    "roster_unrun_marked": ("        if not said and mark == op:", "        if False:",
-                            "roster-drain: an op neither reported nor marked is UNRUN and stays pending"),
-    "roster_mark_dropped": ('"run", "1", "1", "--mark", "--queue"', '"run", "1", "1", "--queue"',
-                            "roster-drain: an op neither reported nor marked is UNRUN and stays pending"),
-    "roster_cascade_marked": ('        if mark == f"#refused {op}" and any("is on no origin ref"', '        if False and any("is on no origin ref"',
-                              "roster-drain: a refusal by a worktree on no origin ref is CASCADE, stays pending, then runs"),
     "plan_moved_dropped": ("        moved = sha and sha != ctx.memory(", "        moved = False and sha != ctx.memory(",
                            "plan-beat: a changed PLAN.html is PLAN MOVED once; an unchanged one is no line"),
     "plan_moved_every_pass": ('        ctx.remember("plan-page.json", sha, "")\n', "",
                               "plan-beat: a changed PLAN.html is PLAN MOVED once; an unchanged one is no line"),
+    "gantt_stale_filtered": ('r"^GANTT-(?:SLIP|BASELINE|ACK-STALE) "', 'r"^GANTT-(?:SLIP|BASELINE) "',
+                             "gantt: a GANTT-ACK-STALE line reaches the digest beside the slip, and nothing else"),
     "gantt_filter_dropped": ('write_job(ctx, "gantt", [ln for ln in out.splitlines() if re.match(',
                              'write_job(ctx, "gantt", [ln for ln in out.splitlines() if True or re.match(',
                              "gantt: a GANTT-SLIP line reaches the digest, and nothing else sweep_gantt prints"),
@@ -1577,6 +1479,16 @@ MUTANTS = {
     "cp_owed_rc_ignored": ('    if rc != 0:\n        why = next((ln for ln in out.splitlines() if ln.startswith("cp-owed: UNREADABLE"))',
                            '    if False:\n        why = next((ln for ln in out.splitlines() if ln.startswith("cp-owed: UNREADABLE"))',
                            "cp-owed: rc 2 is its UNREADABLE line, never its partial lines"),
+    "churn_level_unfiltered": ('    write_job(ctx, "churn", [ln[len("LEVEL "):] for ln in out.splitlines() if ln.startswith("LEVEL CHURN")])',
+                               '    write_job(ctx, "churn", out.splitlines())',
+                               "churn: the LEVEL lines are the row's level, the repo, checkout and memory are handed on"),
+    "churn_rc_ignored": ('    if rc != 0:\n        why = next((ln for ln in out.splitlines() if ln.startswith("churn: UNREADABLE"))',
+                         '    if False:\n        why = next((ln for ln in out.splitlines() if ln.startswith("churn: UNREADABLE"))',
+                         "churn: rc 2 is its UNREADABLE line alone: no level line, no event"),
+    "churn_no_event": ('            event(ctx, ln)\n    write_job(ctx, "churn"', '            pass\n    write_job(ctx, "churn"',
+                       "churn: each transition line reaches events.txt, a LEVEL line does not"),
+    "owed_check_no_churn": ('"--acks", got[0],\n                          "--churn"', '"--acks", got[0],\n                          "--churn-x"',
+                            "owed-check: the instrument is handed the board and the ledger"),
     "cp_owed_ledger_optional": ('got = ctx.need("cp-owed", "repo", "fire_ledger")', 'got = ctx.need("cp-owed", "repo", "repo")',
                                 "cp-owed: an overlay with no fire_ledger is UNREADABLE and runs nothing"),
     "verdict_rc_ignored": ('    if rc != 0:\n        return write_job(ctx, "verdict-audit",', '    if False:\n        return write_job(ctx, "verdict-audit",',
@@ -1641,6 +1553,9 @@ MUTANTS = {
                                   "darwin-selftest: a new cycle starts with an empty red list after a cycle that had REDs"),
     "no_per_run_remember": ('            ctx.remember("darwin-selftest.json", mem)  # after every run: a killed pass keeps what it ran\n', "",
                             "darwin-selftest: a pass killed partway keeps the runs it finished"),
+    "postmerge_relay_all": ('lines = [ln for ln in out.splitlines() if ln.startswith("postmerge-drain: ")]  # mut:pmrelay',
+                            'lines = [ln for ln in out.splitlines() if ln]  # mut:pmrelay',
+                            "postmerge-drain: the drain's BACKLOG and OWED lines reach the digest, nothing else"),
     "darwin_lease_not_released": ('        ctx.run([*gate, "slot-release"', '        (lambda *a: None)([*gate, "slot-release"',
                                   "darwin-selftest: the heavy slot is held around a detached worktree the row makes and removes"),
 }

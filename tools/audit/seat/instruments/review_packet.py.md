@@ -11,14 +11,19 @@
   and `not run` otherwise), and the mutation-ledger diff. When: through
   `bus.sh dispatch`, which runs it in the checkout it is dispatching for; a
   cloud reviewer, whose dispatcher's copy is a path on another machine,
-  renders its own from its dispatch prompt. Refusal: carry-audit, a `## Head`
+  renders its own from its dispatch prompt. Its first refusal is head_ready's
+  review stage (`classify --stage review`, the answer `bus.sh dispatch` mints
+  on; R11-INSTR-head-readiness part C): `head-ready: pending ... waits on:` or
+  `head-ready: not ready ...: <cause>, reds: <name>=<class>`, an unread
+  classifier failing closed. Refusal: carry-audit, a `## Head`
   not naming the head, a `tests/structure.py` refusal at the head merged with
   main, an unanswered concluded red, a required context concluded failure
   that `merge_train.py classify --pr` reads RED or cannot read (APPROVAL-OWED
   prints the `approval-owed` advisory instead, P345; WAIT or GREEN prints
   `required-wait`/`required-green`, #3379: classify decides, as in `bus.sh`), a host path, a hot file shared with an open pull request holding an
-  unboarded merge verdict, or a `fix/<t>` head lacking its `handoff/<t>` tip
-  (`handoff-not-applied`), a body line citing a carry as landed that the roster ref lacks at the cited sha (`carry-landed`), or an `instrument-self-tests` step red at the head that the diff's scope reaches (`introduced-red`, one line per INTRODUCED step or timeout, by `merge_train.introduced_at` through `ci_facts`: one filtered check-run read and one job-step read of the head, the scope by `merge_train.selftest_unreached` over the three-dot diff, which counts every red when git cannot read it; an unreadable head job or one still running refusing; R10-INTRODUCED-REDS-BARRIER, CI-4); a pending check never refuses. A `head-note` refusal names the repair (`update_pr.sh`). The packet closes on the `carry_audit.py check` self-audit a reviewer runs before its verdict. `handoff`, run by
+  unboarded merge verdict (with `HPO_BUS_TRAIN_STATE` unset the boarded fact
+  is unread: an advisory, never a refusal), or a `fix/<t>` head lacking its `handoff/<t>` tip
+  (`handoff-not-applied`), a body line citing a carry as landed that the roster ref lacks at the cited sha (`carry-landed`; a cited id that is no commit is that carry's own `unlanded: <id> is not a commit` line, a roster ref that is no object an unread advisory), or an `instrument-self-tests` step red at the head that the diff's scope reaches (`introduced-red`, one line per INTRODUCED step or timeout, by `merge_train.introduced_at` through `ci_facts`: one filtered check-run read and one job-step read of the head, the scope by `merge_train.selftest_unreached` over the three-dot diff, which counts every red when git cannot read it; an unreadable head job or one still running refusing; R10-INTRODUCED-REDS-BARRIER, CI-4); a pending check refuses only through the head-ready line above. A `head-note` refusal names the repair (`update_pr.sh`). The packet closes on the `carry_audit.py check` self-audit a reviewer runs before its verdict. `handoff`, run by
   `body_push.sh` before a PR body is pushed, refuses the structure and
   hot-file and `carry-landed` signals and `brief-carries` (a roster carry the body never names
   as `Carry N`). A refusal still

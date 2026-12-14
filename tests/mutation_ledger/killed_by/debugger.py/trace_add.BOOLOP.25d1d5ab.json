@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:trace_add BOOLOP 25d1d5ab",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    if at is not None and minute <= at:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if at is not None or minute <= at:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=8."
+}

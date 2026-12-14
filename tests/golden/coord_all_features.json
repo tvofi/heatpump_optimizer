@@ -617,6 +617,7 @@
    "slots": [],
    "type": null
   },
+  "wood_fuel_sek_per_kwh": null,
   "dhw_legionella_cycle_active": true
  },
  "forecast_outdoor": [
@@ -1364,7 +1365,7 @@
     "counting_since": "2026-01-15",
     "measured": false,
     "period": "lifetime accumulator; never reset. The state is the whole history, not today's or this month's figure; this_month_kwh / this_month_cost carry the current month.",
-    "split_method": "apportioned from the planned space/DHW power split; the total is measured when a power entity is configured",
+    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured",
     "this_month_cost": 0.0,
     "this_month_kwh": 0.0
    },
@@ -1375,7 +1376,7 @@
     "counting_since": "2026-01-15",
     "measured": false,
     "period": "lifetime accumulator; never reset. The state is the whole history, not today's or this month's figure; this_month_kwh / this_month_cost carry the current month.",
-    "split_method": "apportioned from the planned space/DHW power split; the total is measured when a power entity is configured",
+    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured",
     "this_month_cost": 0.0,
     "this_month_kwh": 0.0
    },
@@ -2195,6 +2196,7 @@
     "plan_replay": null,
     "receipts": [],
     "saving_includes_wood": true,
+    "saving_wood_cost": "not_counted",
     "savings_months": [],
     "waiting_for": "settled_savings_month"
    },
@@ -2450,7 +2452,7 @@
     "counting_since": "2026-01-15",
     "measured": false,
     "period": "lifetime accumulator; never reset. The state is the whole history, not today's or this month's figure; this_month_kwh / this_month_cost carry the current month.",
-    "split_method": "apportioned from the planned space/DHW power split; the total is measured when a power entity is configured",
+    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured",
     "this_month_cost": 0.0,
     "this_month_kwh": 0.0
    },
@@ -2461,7 +2463,7 @@
     "counting_since": "2026-01-15",
     "measured": false,
     "period": "lifetime accumulator; never reset. The state is the whole history, not today's or this month's figure; this_month_kwh / this_month_cost carry the current month.",
-    "split_method": "apportioned from the planned space/DHW power split; the total is measured when a power entity is configured",
+    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured",
     "this_month_cost": 0.0,
     "this_month_kwh": 0.0
    },
@@ -3061,7 +3063,7 @@
     "counting_since": "2026-01-15",
     "measured": false,
     "period": "lifetime accumulator; never reset. The state is the whole history, not today's or this month's figure; this_month_kwh / this_month_cost carry the current month.",
-    "split_method": "apportioned from the planned space/DHW power split; the total is measured when a power entity is configured"
+    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured"
    },
    "native_value": 0.0
   },
@@ -3070,7 +3072,7 @@
     "counting_since": "2026-01-15",
     "measured": false,
     "period": "lifetime accumulator; never reset. The state is the whole history, not today's or this month's figure; this_month_kwh / this_month_cost carry the current month.",
-    "split_method": "apportioned from the planned space/DHW power split; the total is measured when a power entity is configured"
+    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured"
    },
    "native_value": 0.0
   },

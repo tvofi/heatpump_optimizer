@@ -25,7 +25,9 @@ this file is the only way a session of that account starts.
   3. runs the probe in that environment and stops on any line;
   4. runs tools/audit/seat/corpus_mirror.py, the one process that reads
      GitHub, handing it the read credential on --token-fd; the session never
-     sees that descriptor (--skip-mirror reuses a corpus already there);
+     sees that descriptor (--skip-mirror reuses a corpus already there). The
+     mirror reads the repository's present state only and takes no window
+     (owner order, 2026-12-09): its own docstring states the scope;
   5. runs the probe again and replaces itself with the session command.
 
 `probe` exits 0 only when every line below is quiet. A line names a path or a
@@ -42,8 +44,9 @@ variable, never a content. It refuses when the running account:
   - has a variable set whose name is a credential's (CREDENTIAL_WORD: a
     segment ending TOKEN, AUTH, SECRET, KEY, PASS, ..., or one that is PEM,
     PAT or NETRC, singular or plural, or one of TOKEN_VAR), other than
-    the one model credential the launcher recorded, or a gh further along PATH
-    that reports a login;
+    the one model credential the launcher recorded and MESSAGING_TOKEN, the
+    CLI's local inbox token, exempt by its full name; or a gh further along
+    PATH that reports a login;
   - gets NO ANSWER to a question it asks: git or a gh that cannot be run or
     does not return in time, an exit that is not the command's stated no
     (git: 128 naming no repository, or no username or password to read; gh:
@@ -59,7 +62,8 @@ not under the account's home; a credential in a variable whose name says
 nothing of it; an owner path mistyped below a directory this account cannot
 enter, which reads as closed exactly as the real one does (what is proved
 then is that nothing under that directory is reachable); a network route that needs none (an anonymous
-write endpoint outside GitHub); and, on a host with one account, the
+write endpoint outside GitHub); a message the session sends through
+MESSAGING_TOKEN to another Claude Code session on this machine; and, on a host with one account, the
 two-account property itself -- a CI runner is the owner and the seat at once,
 so the self-test drives the probe over a fixture view of what an account can
 reach, and the real run is proved once on the owner's machine.
@@ -89,6 +93,9 @@ TOKEN_VAR = re.compile(r"(?:GH|GITHUB)_(?:[A-Z0-9]+_)*TOKEN|GH_ENTERPRISE_TOKEN|
 #: segment that ENDS with a word of the first group, or IS one of the second, in the singular or the plural.
 #: It errs to refusing: MONKEY, COMPASS and BYPASS end with a word and are refused; unset the variable.
 CREDENTIAL_WORD = re.compile(r"(?:.*(?:TOKEN|SECRET|PASSWORD|PASSWD|PASSPHRASE|PASS|CREDENTIAL|AUTH|AUTHORIZATION|KEY|BEARER|COOKIE|JWT)|PAT|PEM|NETRC)S?")
+#: The Claude Code CLI's session-messaging inbox token, which the CLI sets in every shell it starts; it reaches only
+#: local sessions on this machine, never GitHub, so the probe exempts it by this full name and nothing else.
+MESSAGING_TOKEN = "CLAUDE_CODE_MESSAGING_TOKEN"
 CLOUD_VAR = re.compile(r"CLAUDE_CODE_REMOTE(?:_.*)?|CCR_.*")
 PRIVATE_KEY_NAMES = re.compile(r"id_[a-z0-9_]+|.*\.pem|.*_key")
 #: The session's PATH after its own bin: the system directories, never the launching user's.
@@ -232,7 +239,7 @@ def probe(view, root: str) -> list[str]:
             if sub == ".config/gh" or PRIVATE_KEY_NAMES.fullmatch(name):
                 why.append(f"a credential file is under the home: {os.path.join(d, name)}")
     for name in sorted(env):
-        if env[name] and (TOKEN_VAR.fullmatch(name) or (name not in (model_env, "SSH_AUTH_SOCK") and credential_named(name))):
+        if env[name] and (TOKEN_VAR.fullmatch(name) or (name not in (model_env, "SSH_AUTH_SOCK") and name != MESSAGING_TOKEN and credential_named(name))):
             why.append(f"the credential variable {name} is set")
         if CLOUD_VAR.fullmatch(name):
             why.append(f"this is a cloud session ({name} is set)")
@@ -468,6 +475,16 @@ def name_corpus() -> tuple[list[str], list[str]]:
     return sorted(set(yes)), sorted(set(no))
 
 
+def near_misses(exact: str) -> set[str]:
+    """Credential-named spellings one edit from the exempt name: case, a run-on or extra segment, a delimiter, a dropped segment."""
+    segs = exact.split("_")
+    out = {exact.lower(), exact.title(), exact + "S", exact + "_X", "X" + exact, "X_" + exact, exact.replace("_", "-"), exact.replace("_", "."),
+           "GH_TOKEN", "FOO_TOKEN"}
+    out |= {"_".join(segs[:i] + segs[i + 1:]) for i in range(len(segs) - 1)}
+    out |= {"_".join(segs[:i] + ["X"] + segs[i:]) for i in range(1, len(segs))}
+    return out - {exact}
+
+
 def cases(m) -> dict[str, bool]:
     import secrets
     import shutil
@@ -564,6 +581,14 @@ def cases(m) -> dict[str, bool]:
         caught = [n for n in unnamed if m.probe(fx({"SSH_AUTH_SOCK": "/s", n: "v", **env}), root) not in ([], ["SSH_AUTH_SOCK names an agent socket"])]
         r["probe null: a name where the word runs on into a longer one, or the launcher's own variables, is not a credential's" + (f"; caught {caught}" if caught else "")] = \
             not caught and len(unnamed) > len(ENDING + WHOLE)
+        msg = "CLAUDE_CODE_MESSAGING_TOKEN"
+        r["probe null: the CLI's local messaging token, by its full name, is refused nothing; nor, as at the base, a name running on past its TOKEN"] = \
+            m.probe(fx({**env, msg: secret}), root) == [] == m.probe(fx({**env, msg + "X": secret}), root) == m.probe(fx({**env, msg: secret, msg + "X": secret}), root)
+        near = sorted(near_misses(msg))
+        leaked = [n for n in near if not all(one(m.probe(fx(e), root), f"the credential variable {n} is set") for e in ({**env, n: secret}, {**env, msg: secret, n: secret}))]
+        r["probe: every other credential-named variable, the messaging token's near misses and GH_TOKEN among them, stays refused, alone and beside it"
+          + (f"; leaked {leaked}" if leaked else "")] = not leaked and all(n in near for n in (
+              "GH_TOKEN", "FOO_TOKEN", msg + "S", msg + "_X", "CLAUDE_CODE_TOKEN", "CLAUDE_X_CODE_MESSAGING_TOKEN", "CLAUDE_CODE_MESSAGING_X_TOKEN"))
         Path(root, m.PROBE_FILE).write_text(json.dumps({"identity_dirs": [owner_id], "deploy_keys": [deploy]}))
         r["probe: the model credential is exempt only by the launcher's record of its name"] = one(lines(), "the credential variable MODEL_KEY is set")
         Path(root, m.PROBE_FILE).write_text(json.dumps({"identity_dirs": [owner_id], "deploy_keys": [deploy], "model_env": "GH_TOKEN"}))
@@ -748,6 +773,17 @@ def cases(m) -> dict[str, bool]:
             rc == 0 and [t if isinstance(t, str) else t[0] for t in trace] == ["probe", "mirror", "probe", "exec"] \
             and trace[1][1] == 7 and trace[3][1:3] == ("session", ["session", "--flag"]) and trace[3][3] == env \
             and "GH_TOKEN" not in trace[3][3] and secret not in said
+        def parse_exit(*flags):
+            import contextlib
+            import io
+            try:
+                with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                    m.main(["launch", "--private-root", os.path.join(td, "no-such-root"), "--token-fd", "7", *flags, "--", "session"])
+            except SystemExit as e:
+                return e.code
+            return None
+        r["launch takes no window: --since and --full are no flags (owner order 2026-12-09); the mirror reads current state only"] = \
+            parse_exit("--since", "2026-11-01T00:00:00Z") == 2 and parse_exit("--full") == 2 and parse_exit() is None
         rc, trace, said = run_launch(view_change={"files": {deploy}})
         r["launch: a red probe starts neither the mirror nor the session"] = rc == 1 and trace == ["probe"] and "REFUSED" in said
         rc, trace, said = run_launch(mirror_rc=3)
@@ -805,7 +841,11 @@ MUTANTS = {
     "agent": ('    if env.get("SSH_AUTH_SOCK"):\n', "    if False:\n", "agent socket"),
     "home keys": ('if sub == ".config/gh" or PRIVATE_KEY_NAMES.fullmatch(name):', "if False:", "under the home is refused"),
     "public key": ('PRIVATE_KEY_NAMES = re.compile(r"id_[a-z0-9_]+|.*\\.pem|.*_key")', 'PRIVATE_KEY_NAMES = re.compile(r"id_.*|.*\\.pem|.*_key|known_hosts")', "public key under the home"),
-    "credential class": (' or (name not in (model_env, "SSH_AUTH_SOCK") and credential_named(name))):', "):", "every credential-named variable"),
+    "credential class": (' or (name not in (model_env, "SSH_AUTH_SOCK") and name != MESSAGING_TOKEN and credential_named(name))):', "):", "every credential-named variable"),
+    "messaging exempt dropped": (" and name != MESSAGING_TOKEN and ", " and ", "the CLI's local messaging token"),
+    "messaging exempt as a prefix": ("name != MESSAGING_TOKEN and", "not name.startswith(MESSAGING_TOKEN) and", "near misses"),
+    "messaging exempt as a pattern": ("name != MESSAGING_TOKEN and", 'not re.fullmatch(r"(?:.*_)?MESSAGING_TOKEN", name, re.I) and', "near misses"),
+    "messaging exempt by segment": ("name != MESSAGING_TOKEN and", 'not set(MESSAGING_TOKEN.split("_")) >= set(re.split(r"[^A-Z0-9]+", name.upper())) and', "near misses"),
     "token var": ("        if env[name] and (TOKEN_VAR.fullmatch(name) or (", "        if env[name] and ((", "even when the record names it"),
     "model exempt": ('(name not in (model_env, "SSH_AUTH_SOCK") and', '(name != "SSH_AUTH_SOCK" and', "probe null: the account the launcher builds"),
     "model by record": ('        model_env = str(cfg.get("model_env") or "")\n', '        model_env = "MODEL_KEY"\n', "exempt only by the launcher's record"),

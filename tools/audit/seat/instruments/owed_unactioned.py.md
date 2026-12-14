@@ -18,4 +18,9 @@
   `sweep_template.md`. Exit 0 none unactioned, 1 the UNACTIONED block (each
   with a ready ack line), 2 UNREADABLE: no provenance line, a board older than
   `--max-board-min`, an owed line it cannot key, an unreadable state.
+  `--churn <S/digest/jobs/churn>` (the beat `owed-check` row passes it) adds
+  each flagged `CHURN[-CP] #<n> <head8> ep=<k>` line of `churn_guard.py`'s level,
+  keyed `churn:#<n>` on `<head8>.ep<k>` and covered, exactly, by `DISPOSED CHURN
+  <UTC> #<n> <head8> ep=<k> [ttl=<h>] <action>`; a new head or episode re-raises,
+  a `churn: UNREADABLE` level is owed as `churn:unreadable`.
   `--self-test` drives it offline.

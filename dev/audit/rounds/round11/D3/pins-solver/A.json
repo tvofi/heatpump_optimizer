@@ -1,0 +1,116 @@
+[
+ {
+  "name": "b143b01c4ea02159",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        elif p_norm < 0.7:\n",
+  "new": "        elif False:\n"
+ },
+ {
+  "name": "a581feadd69c6c42",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        elif p_norm < 0.9:\n",
+  "new": "        elif False:\n"
+ },
+ {
+  "name": "f3126cd40dc76143",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            step_s = starts[1] - starts[0] if len(starts) > 1 else 900.0\n",
+  "new": "            step_s = starts[1] - starts[0] if len(starts) >= 1 else 900.0\n"
+ },
+ {
+  "name": "f58c6d034aa31e46",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if starts[0] - now_s > step_s:\n",
+  "new": "            if starts[0] - now_s >= step_s:\n"
+ },
+ {
+  "name": "6aec51dc6f670787",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if result.displace_schedule and i < len(result.displace_schedule)\n",
+  "new": "            if result.displace_schedule and i <= len(result.displace_schedule)\n"
+ },
+ {
+  "name": "b2e075c0da35240d",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        elif p_norm < 0.4:\n",
+  "new": "        elif p_norm <= 0.4:\n"
+ },
+ {
+  "name": "57f696b2f988d5a9",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        elif p_norm < 0.7:\n",
+  "new": "        elif p_norm <= 0.7:\n"
+ },
+ {
+  "name": "e96ae75a1f1f213e",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        elif p_norm < 0.9:\n",
+  "new": "        elif p_norm <= 0.9:\n"
+ },
+ {
+  "name": "d0de1c16101369f5",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if result.valve_target_schedule and i < len(result.valve_target_schedule):\n",
+  "new": "        if result.valve_target_schedule and i <= len(result.valve_target_schedule):\n"
+ },
+ {
+  "name": "f8b7db7badd35158",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if result.upper_setpoints and i < len(result.upper_setpoints):\n",
+  "new": "        if result.upper_setpoints and i <= len(result.upper_setpoints):\n"
+ },
+ {
+  "name": "cd766b55c44ca3ee",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if result.lower_setpoints and i < len(result.lower_setpoints):\n",
+  "new": "        if result.lower_setpoints and i <= len(result.lower_setpoints):\n"
+ },
+ {
+  "name": "724471c27310230f",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if result.solar_gain_trajectory and i < len(result.solar_gain_trajectory):\n",
+  "new": "        if result.solar_gain_trajectory and i <= len(result.solar_gain_trajectory):\n"
+ },
+ {
+  "name": "970ed4d74c36caa1",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if result.dhw_power_schedule and i < len(result.dhw_power_schedule):\n",
+  "new": "        if result.dhw_power_schedule and i <= len(result.dhw_power_schedule):\n"
+ },
+ {
+  "name": "1d11f24436471959",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            action[\"dhw_heating_active\"] = dhw_power > 0.1\n",
+  "new": "            action[\"dhw_heating_active\"] = dhw_power >= 0.1\n"
+ },
+ {
+  "name": "e16ae8a6fd6cea40",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if result.dhw_temp_trajectory and i < len(result.dhw_temp_trajectory):\n",
+  "new": "        if result.dhw_temp_trajectory and i <= len(result.dhw_temp_trajectory):\n"
+ },
+ {
+  "name": "119b25afdd5d4988",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if result.predictive_info.get(\"dhw_target_temperature\") is not None:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "35d104f30f878131",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if result.predictive_info:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "64629e9b22df0c16",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    if p_max - p_min >= _MIN_MODULATION_BAND_KW:\n",
+  "new": "    if p_max - p_min > _MIN_MODULATION_BAND_KW:\n"
+ },
+ {
+  "name": "0a673ba4467a184c",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "    elif p_max > 0:\n",
+  "new": "    elif p_max >= 0:\n"
+ }
+]

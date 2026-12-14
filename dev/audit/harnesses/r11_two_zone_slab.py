@@ -29,7 +29,8 @@ import numpy as np
 
 from heatpump_optimizer.optimizer import _thermostat_held_state
 from heatpump_optimizer.thermal_model import (
-    ThermalModel, ThermalParameters, ThermalState, WeatherSeries, _valve_draw_circuits)
+    ThermalModel, ThermalParameters, ThermalState, WeatherSeries)
+from heatpump_optimizer.valve_store import _valve_draw_circuits
 from profiles import house
 
 

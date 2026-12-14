@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw CMP_BOUND ac159d7b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                    for idx in np.where(optimal_dhw > 0.1)[0][:48].tolist()",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`for idx in np.where(optimal_dhw >= 0.1)[0][:48].tolist()`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

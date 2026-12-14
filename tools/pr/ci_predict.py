@@ -131,6 +131,14 @@ def imported_paths(src: str, path: str, tracked: set[str]) -> set[str]:
     except SyntaxError:
         return set()
     here = Path(path).parent
+    # A script run directly has its own directory on sys.path, and a tool puts
+    # its own there before a bare-name sibling import (roster_sync.py's
+    # `import topic_grammar`, #3345): a root, searched after SEARCH so no edge
+    # SEARCH resolves moves. A package's directory is on no sys.path: its
+    # `from datetime import` is the standard library's, not its datetime.py.
+    own = "" if str(here) == "." else str(here)
+    pkg = f"{own}/__init__.py" if own else "__init__.py"
+    search = SEARCH if own in SEARCH or pkg in tracked else (*SEARCH, own)
     found: set[str] = set()
 
     def resolve(parts: list[str], roots) -> None:
@@ -144,7 +152,7 @@ def imported_paths(src: str, path: str, tracked: set[str]) -> set[str]:
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for a in node.names:
-                resolve(a.name.split("."), SEARCH)
+                resolve(a.name.split("."), search)
         elif isinstance(node, ast.ImportFrom):
             if node.level:
                 pkg = here
@@ -157,9 +165,9 @@ def imported_paths(src: str, path: str, tracked: set[str]) -> set[str]:
                     resolve([a.name], roots)
             elif node.module:
                 parts = node.module.split(".")
-                resolve(parts, SEARCH)
+                resolve(parts, search)
                 for a in node.names:
-                    resolve(parts + [a.name], SEARCH)
+                    resolve(parts + [a.name], search)
     found.discard(path)
     return found
 
@@ -184,16 +192,16 @@ def top_imports(src: str, path: str, tracked: set[str]) -> set[str]:
     return imported_paths(ast.unparse(top), path, tracked)
 
 
-def under_scoped(root, base, changed, tracked, closures, inert_reads, closure,
-                 pairs=None, scripts=None):
-    """New import edges from a file a closure lists to a file it does not.
+def executed_new_imports(root, base, changed, tracked, closures):
+    """(script, b, a): each file `b` a top-level import edge the diff ADDS to
+    a changed file `a` reaches, for each script whose closure executes `a`.
 
-    Only edges this diff ADDS: an edge already present at the base and still
+    Only edges this diff adds: an edge already present at the base and still
     absent from a recorded closure is a lazy import the recording never
     executed, which the committed table already reflects. A new edge's target
     is followed through ITS top-level imports, which importing it executes.
     """
-    hits: dict[tuple[str, str], tuple[set[str], set[str]]] = {}
+    out = []
     for a in sorted(changed):
         if not a.endswith(".py") or a not in tracked:
             continue
@@ -226,29 +234,45 @@ def under_scoped(root, base, changed, tracked, closures, inert_reads, closure,
             continue
         for script, files in closures.items():
             listed = set(files)
-            if a not in listed or not ran <= listed:
-                continue
-            for b in sorted(reach):
-                if b.startswith("tests/hastub/"):
-                    # The stub is every importer's, already listed by any
-                    # script that imports the package; a reader that lists
-                    # the package as text and not the stub executes neither.
-                    continue
-                if closure.is_inert(b):
-                    if b in set(inert_reads.get(script, [])):
-                        continue
-                    kind = "INERT READS"
-                    if pairs is not None:
-                        pairs.add((script, b))
-                elif b not in listed:
-                    kind = "UNDER-SCOPED"
-                    if scripts is not None:
-                        scripts.add(script)
-                else:
-                    continue
-                scripts, froms = hits.setdefault((kind, b), (set(), set()))
-                scripts.add(script)
-                froms.add(a)
+            if a in listed and ran <= listed:
+                # The stub is every importer's, already listed by any script
+                # that imports the package; a reader that lists the package as
+                # text and not the stub executes neither.
+                out += [(script, b, a) for b in sorted(reach) if not b.startswith("tests/hastub/")]
+    return out
+
+
+def inert_imports(root, base, changed, tracked, closures, closure) -> set:
+    """The (script, INERT file) pairs `executed_new_imports` reaches."""
+    return {(s, b) for s, b, _ in executed_new_imports(root, base, changed, tracked, closures)
+            if closure.is_inert(b)}
+
+
+def under_scoped(root, base, changed, tracked, closures, inert_reads, closure,
+                 pairs=None, scripts=None):
+    """New import edges from a file a closure executes to a file it does not list.
+
+    An INERT target is UNDER-SCOPED INERT, never INERT READS: the import runs
+    in the recording's process, so `sys.modules` files the module in the
+    closure, where CI's `check` names it UNDER-SCOPED and closures-autofix
+    refuses the merge as INERT and read (#357; #3345's topic_grammar.py, job
+    128825445404). It is no `--apply-inert` pair. A child process's read of an
+    INERT file is `inert_siblings`' and the SELF-TEST READS arm's. `inert_reads`
+    is unread: an INERT file listed there is still missing from the closure.
+    """
+    hits: dict[tuple[str, str], tuple[set[str], set[str]]] = {}
+    for script, b, a in executed_new_imports(root, base, changed, tracked, closures):
+        if closure.is_inert(b):
+            kind = "UNDER-SCOPED INERT"
+        elif b not in set(closures[script]):
+            kind = "UNDER-SCOPED"
+        else:
+            continue
+        if scripts is not None:
+            scripts.add(script)
+        sc, fr = hits.setdefault((kind, b), (set(), set()))
+        sc.add(script)
+        fr.add(a)
     return [("closures", f"{kind} {b}: read by {len(sc)} script(s) whose "
              f"closure omits it ({', '.join(sorted(sc)[:3])}"
              f"{', ...' if len(sc) > 3 else ''}), a new import from "
@@ -256,7 +280,7 @@ def under_scoped(root, base, changed, tracked, closures, inert_reads, closure,
             for (kind, b), (sc, fr) in sorted(hits.items())]
 
 
-def inert_siblings(changed, inert_reads, closure, pairs=None):
+def inert_siblings(changed, inert_reads, closure, pairs=None, imported=frozenset()):
     """A new INERT file beside files a script's INERT-read list names.
 
     A script that reads a directory by glob (`harness_headers.py` over
@@ -264,7 +288,8 @@ def inert_siblings(changed, inert_reads, closure, pairs=None):
     `inert_reads` lists them one by one, so a new sibling it does not list is
     CI's `INERT READS UNDER-APPROXIMATED`. Keyed on directory and suffix: three
     listed siblings of the same suffix, so the one file `entities.py` names
-    in `tools/audit/seat/` is not mistaken for a glob. A sibling counts only
+    in `tools/audit/seat/` is not mistaken for a glob. A pair in `imported`
+    (`inert_imports`) is the import arm's UNDER-SCOPED INERT, not a glob's read. A sibling counts only
     while it is INERT: a glob files nothing else under `inert_reads`, and an
     entry whose file later left the list stays listed -- `entities.py`'s five
     in `tools/audit/seat/` (R10-CI-LAYOUT-P1: CI's FULL closures run was green
@@ -276,7 +301,7 @@ def inert_siblings(changed, inert_reads, closure, pairs=None):
             continue
         d, suf = str(Path(f).parent), Path(f).suffix
         for script, files in inert_reads.items():
-            if f in files:
+            if f in files or (script, f) in imported:
                 continue
             sib = [g for g in files if str(Path(g).parent) == d and Path(g).suffix == suf
                    and closure.is_inert(g)]
@@ -1026,19 +1051,39 @@ RUN_TOKENS = {"$PWD": lambda r, tmp: str(r), "$RUNNER_TEMP": lambda r, tmp: str(
               "$(git rev-parse HEAD)": lambda r, tmp: (git(r, "rev-parse", "HEAD") or "").strip()}
 
 
+# What ends a run's argv where the shell sees it unquoted: a command separator,
+# a pipe, the close of the `$(...)` it sits in, a stdout redirect (the run's own
+# capture) or the line's end. `<` is not one: PR_DROPPED reads the input file.
+RUN_ENDS = ";&|)>\n"
+
+
+def run_argv(tail: str) -> tuple[str, ...]:
+    """The argv a run line passes after its program, as the shell splits it.
+    Quoted text keeps its `|`, `)` and newlines: a jq filter, or a run inside
+    `$(...)` beside a quoted string, never has a quote cut in half."""
+    import shlex
+    lex = shlex.shlex(tail, posix=True, punctuation_chars=RUN_ENDS)
+    lex.whitespace, lex.whitespace_split = " \t\r", True
+    argv = []
+    for tok in lex:
+        if set(tok) <= set(RUN_ENDS):
+            break
+        argv.append(tok)
+    return tuple(argv)
+
+
 def pinned_runs(text: str, root: Path | None = None) -> list[tuple[str, str, tuple[str, ...]]]:
     """Each program a restoring job runs, from governance.yml's own run text, in
     its order: (job, the program's path, its argv as written). With `root`,
     only a path the tree holds: each run line names both layouts and `test -f`
     runs the one that exists."""
-    import shlex
     out = []
     for job in restore_jobs(text):
         body = "\n".join(l for l in job_text(text, job).splitlines() if not l.lstrip().startswith("#"))
         body = body.replace("\\\n", " ")  # a run line continued with a backslash is one line
-        for prog, rest in re.findall(r"(?:node|python3(?: -I)?|bash)\s+([\w./-]+\.(?:mjs|py|sh))([^;&|\n]*)", body):
-            rest = rest.split(">")[0]  # a stdout redirect is the run's own capture
-            run = (job, prog, tuple(shlex.split(rest)))
+        for m in re.finditer(r"(?:node|python3(?: -I)?|bash)\s+([\w./-]+\.(?:mjs|py|sh))", body):
+            prog = m.group(1)
+            run = (job, prog, run_argv(body[m.end():]))
             if (root is None or (root / prog).is_file()) and run not in out:
                 out.append(run)
     return out
@@ -1067,6 +1112,9 @@ GRADER_PARTIAL = {
     ("pr-contract", "preflight.sh"): "the intended-file list",
 }
 GRADER_EXEMPT[("pr-contract", "codescan_wait.py", "--pr", "--base")] = "it queries the code-scanning API and grades no file"
+# A program whose every run grades nothing, whatever argv it is handed: the arm
+# never runs it, so its runner tokens owe RUN_TOKENS no mapping.
+GRADER_EXEMPT_PROGS = {"gh_read_run.py": "it runs the one `gh` read its argv names, retried (#2731), and grades no file"}
 
 
 # The remedy a refusal carries when the refusing program is itself in the diff:
@@ -1105,6 +1153,16 @@ def fetch_round_rosters(run) -> None:
         "+refs/remotes/origin/handoff/audit-r*-roster:refs/remotes/origin/handoff/audit-r*-roster")
 
 
+def main_line_tip(root: Path, tip: str) -> str:
+    """The commit `ci_tree_run`'s clone calls origin/main: `tip`'s merge base
+    with root's origin/main, which is `tip` itself for any base on main's line.
+    A stacked `--base` is a branch head: named main, it put the stack's own
+    merges on the first-parent walk agreement.mjs's merge-subject-pr guard
+    reads (`merge-base HEAD origin/main`), where CI, whose origin/main is main,
+    never walks them. `tip` when origin/main does not resolve."""
+    return (git(root, "merge-base", tip, "refs/remotes/origin/main") or "").strip() or tip
+
+
 def ci_tree_run(root: Path, tip: str, job: str, steps, workflow: str | None = None) -> tuple[str, subprocess.CompletedProcess | None]:
     """Run `steps` (each a function of the tree, its runner and a scratch
     directory) where CI's pull-request run of `job` runs them: the merge of
@@ -1126,7 +1184,7 @@ def ci_tree_run(root: Path, tip: str, job: str, steps, workflow: str | None = No
         def run(*a: str, input: str | None = None) -> subprocess.CompletedProcess:
             return subprocess.run(a, cwd=r, env=env, input=input, capture_output=True, text=True)
 
-        run("git", "update-ref", "refs/remotes/origin/main", tip)
+        run("git", "update-ref", "refs/remotes/origin/main", main_line_tip(root, tip))  # mut:stackbase
         fetch_round_rosters(run)  # mut:roundrefs
         run("git", "checkout", "-q", "--detach", tip)
         if run("git", "merge", "-q", "--no-ff", "-m", f"Merge {head} into {tip}", head).returncode:
@@ -1213,7 +1271,8 @@ def grader_runs(text: str, root: Path, job: str) -> list[tuple[str, tuple[str, .
     """The runs of `job` the graders arm makes: every one `pinned_runs` reads
     but the `agreement` arm's and `GRADER_EXEMPT`'s."""
     return [(prog, argv) for j, prog, argv in pinned_runs(text, root)
-            if j == job and run_key(j, prog, argv) not in GRADER_EXEMPT.keys() | AGREEMENT_RUNS]
+            if j == job and run_key(j, prog, argv) not in GRADER_EXEMPT.keys() | AGREEMENT_RUNS
+            and Path(prog).name not in GRADER_EXEMPT_PROGS]
 
 
 def grader_gaps(text) -> list[str]:
@@ -1223,7 +1282,8 @@ def grader_gaps(text) -> list[str]:
     texts = [text] if isinstance(text, str) else list(text)
     runs = [r for t in texts for r in pinned_runs(t)]
     gaps = [f"{job}: {prog} {' '.join(argv)} passes {a!r}, which RUN_TOKENS does not map"
-            for job, prog, argv in runs for a in argv if "$" in a and a not in RUN_TOKENS
+            for job, prog, argv in runs if Path(prog).name not in GRADER_EXEMPT_PROGS
+            for a in argv if "$" in a and a not in RUN_TOKENS
             and a not in PR_TOKENS and a not in PR_DROPPED
             and not any(a.startswith(t) and a[len(t):].startswith("/") for t in RUN_TOKENS)]
     held = {run_key(job, prog, argv) for job, prog, argv in runs}
@@ -1454,7 +1514,9 @@ def predict(root: Path, base_ref: str, pairs: set | None = None,
         ("no-recording", lambda: no_recording(root, base, changed, closure)),
         ("under-scoped", lambda: under_scoped(root, base, changed, tracked, closures,
                                               inert_reads, closure, pairs, scripts)),
-        ("inert-siblings", lambda: inert_siblings(changed, inert_reads, closure, pairs)),
+        ("inert-siblings", lambda: inert_siblings(
+            changed, inert_reads, closure, pairs,
+            inert_imports(root, base, changed, tracked, closures, closure))),
         ("left-inert", lambda: left_inert(changed, closures, inert_reads, closure, scripts)),
         ("mutation", lambda: unpinned(base)),
         ("self-test-reads", lambda: self_test_reads(root, changed, closures, inert_reads,
@@ -1511,6 +1573,10 @@ def repairs(root: Path, preds, scripts: set) -> list[str]:
                    f"(CI's last recordings of the {len(scripts)} took {secs:.0f} s in all)"
                    + ("; that many is the orchestrator's to record on Linux, asked for before the handoff"
                       if many else ""))
+    if any(j == "closures" and l.startswith("UNDER-SCOPED INERT") for j, l in preds):
+        out.append("an UNDER-SCOPED INERT module is one a closure's process imports, so `--apply-inert` "
+                   "cannot clear it: it leaves INERT through INERT_EXCEPT in tests/closure.py and joins "
+                   "the closure by the --single above, the route #3345's topic_grammar.py took")
     if any(j == "closures" and l.startswith("SELF-TEST READS INERT") for j, l in preds):
         out.append("a SELF-TEST READS INERT file is one the host really records, so `--apply-inert` "
                    "cannot clear it: it leaves INERT through INERT_EXCEPT in tests/closure.py and "
@@ -1802,27 +1868,37 @@ def mutant_self_test(root: Path) -> int:
 
 
 def null_control_self_test(root: Path) -> int:
-    """`null_control_preds` over a comment-free pool, a commented one and a mix."""
+    """`null_control_preds` over a comment-free pool, a commented one and a mix.
+
+    Both files are planted under a scratch `mutation_table.ROOT`: a production
+    module named here is a fixture any edit adding a comment to it breaks, as
+    #4108's flow_meter.py did, though the predicate never changed.
+    """
+    import tempfile
     sys.path[:0] = [str(root / "tests"), str(root / "tests" / "hastub")]
     import mutation_table as m
-    base = "custom_components/heatpump_optimizer"
-    bare, commented = f"{base}/flow_meter.py", f"{base}/button.py"
+    bare, commented = "pool/bare.py", "pool/commented.py"
     bad = 0
-    for label, files, want in (
-            ("a pool of only a comment-free file is predicted red", [bare], 1),
-            ("null control: a pool holding a commented file predicts nothing", [commented], 0),
-            ("a mixed pool still has a null control", [bare, commented], 0),
-            ("an empty pool predicts nothing", [], 0)):
-        got = len(null_control_preds(m, files))
-        print(f"  {'ok  ' if got == want else 'FAIL'} {label}")
-        bad += got != want
-    # The real path: predict(only="mutation") over a diff adding one unpinned
-    # site, so `unpinned()`'s call site and `is_red` are driven, not only the
-    # predicate (review of #3042 round 1: both survived). Only site discovery
-    # is stubbed; `null_for` reads the real file.
-    keep = {n: getattr(m, n) for n in ("load_budgets", "inventory", "unpinned_sites",
+    keep = {n: getattr(m, n) for n in ("ROOT", "load_budgets", "inventory", "unpinned_sites",
             "completeness_problems", "base_unpinned_sites", "added_unpinned", "diff_sides")}
+    scratch = tempfile.TemporaryDirectory()
     try:
+        m.ROOT = Path(scratch.name)
+        (m.ROOT / "pool").mkdir()
+        (m.ROOT / bare).write_text("x = 1\n")
+        (m.ROOT / commented).write_text("# a whole-line comment\nx = 1\n")
+        for label, files, want in (
+                ("a pool of only a comment-free file is predicted red", [bare], 1),
+                ("null control: a pool holding a commented file predicts nothing", [commented], 0),
+                ("a mixed pool still has a null control", [bare, commented], 0),
+                ("an empty pool predicts nothing", [], 0)):
+            got = len(null_control_preds(m, files))
+            print(f"  {'ok  ' if got == want else 'FAIL'} {label}")
+            bad += got != want
+        # The real path: predict(only="mutation") over a diff adding one unpinned
+        # site, so `unpinned()`'s call site and `is_red` are driven, not only the
+        # predicate (review of #3042 round 1: both survived). Only site discovery
+        # is stubbed; `null_for` reads the planted file.
         for label, f, want in (
                 ("an unpinned site in a comment-free file is refused, rc=1", bare, 1),
                 ("null control: the same site in a commented file is no refusal, rc=0", commented, 0)):
@@ -1840,6 +1916,7 @@ def null_control_self_test(root: Path) -> int:
     finally:
         for n, v in keep.items():
             setattr(m, n, v)
+        scratch.cleanup()
     return bad
 
 
@@ -1874,6 +1951,8 @@ def self_test() -> int:
     bad += selftest_scope_self_test()
     bad += gated_arms_self_test()
     bad += roundref_self_test(root)
+    bad += stackbase_self_test(root)
+    bad += import_arm_self_test()
     gate = root / "tools" / "ci" / "gate.py"
     if gate.exists():
         sys.path.insert(0, str(root / "tools" / "ci"))
@@ -1886,6 +1965,107 @@ def self_test() -> int:
         bad += bool(miss)
     print(f"ci_predict self-test: {bad} failed")
     return 1 if bad else 0
+
+
+def import_arm_self_test() -> int:
+    """`under_scoped` and `inert_siblings` over a throwaway repository: an
+    INERT module newly imported, by bare name from its own directory, by a
+    file a closure executes (#3345's `import topic_grammar` from roster_sync.py,
+    loaded in process by tests/entities.py; and the `from m import n` and
+    `from d import m` spellings) is UNDER-SCOPED INERT and never an
+    `--apply-inert` pair, under either arm (fail-before: unresolved, the
+    sibling arm read it INERT READS); a new INERT sibling nothing imports
+    stays INERT READS and paired (null control), as does a non-INERT target's
+    UNDER-SCOPED (the arm's prior shape)."""
+    import shutil
+    import tempfile
+    from types import SimpleNamespace
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+    try:
+        from throwaway_git import throwaway_git_init
+    finally:
+        sys.path.pop(0)
+    tmp = Path(tempfile.mkdtemp(prefix="hpo-ci-predict-import-"))
+    stub = SimpleNamespace(is_inert=lambda f: f.startswith("seat/") and f != "seat/host.py")
+    bad = 0
+
+    def check(label, ok):
+        nonlocal bad
+        print(f"  {'ok  ' if ok else 'FAIL'} {label}")
+        bad += not ok
+    try:
+        env = throwaway_git_init(tmp, "-q", "-b", "main")
+
+        def g(*a):
+            return subprocess.run(("git",) + a, cwd=tmp, env=env, capture_output=True, text=True,
+                                  check=True).stdout.strip()
+        (tmp / "seat").mkdir()
+        (tmp / "tests").mkdir()
+        (tmp / "tests" / "s.py").write_text("import importlib.util\n")
+        (tmp / "seat" / "dep.py").write_text("X = 1\n")
+        (tmp / "seat" / "host.py").write_text("import sys\nimport dep\n")
+        for i in range(3):
+            (tmp / "seat" / f"sib{i}.py").write_text("")
+        g("add", "-A")
+        g("commit", "-qm", "base")
+        base = g("rev-parse", "HEAD")
+        (tmp / "seat" / "host.py").write_text("import sys\nimport dep\nimport grammar\n"
+                                              "from spelled import X\nfrom sub import leaf\n")
+        (tmp / "seat" / "grammar.py").write_text("import nested\n")
+        (tmp / "seat" / "nested.py").write_text("")
+        (tmp / "seat" / "spelled.py").write_text("X = 1\n")
+        (tmp / "seat" / "sub").mkdir()
+        (tmp / "seat" / "sub" / "leaf.py").write_text("")
+        (tmp / "seat" / "loose.py").write_text("")
+        g("add", "-A")
+        g("commit", "-qm", "head")
+        tracked = set(g("ls-files").split())
+        changed = set(g("diff", "--no-renames", "--name-only", f"{base}...HEAD").split())
+        closures = {"tests/s.py": ["seat/dep.py", "seat/host.py", "tests/s.py"]}
+        inert_reads = {"tests/s.py": [f"seat/sib{i}.py" for i in range(3)]}
+        pairs, scripts = set(), set()
+        us = under_scoped(tmp, base, changed, tracked, closures, inert_reads, stub, pairs, scripts)
+        sib = inert_siblings(changed, inert_reads, stub, pairs,
+                             imported=inert_imports(tmp, base, changed, tracked, closures, stub))
+        lines = [ln for _, ln in us + sib]
+        for f in ("seat/grammar.py", "seat/nested.py", "seat/spelled.py", "seat/sub/leaf.py"):
+            check(f"a bare-name import executed in process makes {f} UNDER-SCOPED INERT (fail-before)",
+                  f"UNDER-SCOPED INERT {f}: read by 1 script(s) whose closure omits it (tests/s.py), "
+                  "a new import from seat/host.py" in lines)
+            check(f"and neither arm reads {f} as INERT READS or pairs it for --apply-inert",
+                  not any(ln.startswith("INERT READS") and f in ln for ln in lines)
+                  and ("tests/s.py", f) not in pairs)
+        check("the executing script is named for its --single re-record", scripts == {"tests/s.py"})
+        fix = "an UNDER-SCOPED INERT module is one a closure's process imports, so `--apply-inert` cannot"
+        check("its repair line names INERT_EXCEPT, not --apply-inert",
+              any(ln.startswith(fix) and "INERT_EXCEPT" in ln for ln in repairs(tmp, us + sib, set())))
+        check("null control: no UNDER-SCOPED INERT line, no such repair line",
+              not any(ln.startswith(fix) for ln in repairs(tmp, sib, set())))
+        check("null control: a new INERT sibling nothing imports stays INERT READS and paired",
+              any(ln.startswith("INERT READS tests/s.py: seat/loose.py") for ln in lines)
+              and ("tests/s.py", "seat/loose.py") in pairs)
+        stub.is_inert = lambda f: False
+        pairs = set()
+        us = under_scoped(tmp, base, changed, tracked, closures, {}, stub, pairs, set())
+        check("null control: the same edge to a non-INERT target is plain UNDER-SCOPED, unpaired",
+              any(ln.startswith("UNDER-SCOPED seat/grammar.py: ") for _, ln in us) and not pairs)
+        # The own-directory root's two guards: a package directory is on no
+        # sys.path, and SEARCH is searched before the own directory.
+        pkg = {"pkg/__init__.py", "pkg/datetime.py", "pkg/m.py"}
+        check("a package's `from datetime import x` draws no edge to its own datetime.py",
+              imported_paths("from datetime import x\n", "pkg/m.py", pkg) == set())
+        check("null control: the same directory with no __init__.py is a script's own root",
+              imported_paths("from datetime import x\n", "pkg/m.py", pkg - {"pkg/__init__.py"})
+              == {"pkg/datetime.py"})
+        both = {"tools/x/s.py", "tools/x/helper.py", "tests/helper.py"}
+        check("a name both a SEARCH root and the own directory resolve takes the SEARCH root's",
+              imported_paths("import helper\n", "tools/x/s.py", both) == {"tests/helper.py"})
+        check("null control: with no SEARCH candidate the own directory resolves it",
+              imported_paths("import helper\n", "tools/x/s.py", both - {"tests/helper.py"})
+              == {"tools/x/helper.py"})
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return bad
 
 
 def gated_arms_self_test() -> int:
@@ -1914,6 +2094,57 @@ def gated_arms_self_test() -> int:
     for label, ok in cases:
         print(f"  {'ok  ' if ok else 'FAIL'} {label}")
     return sum(not ok for _, ok in cases)
+
+
+def stackbase_self_test(root: Path) -> int:
+    """A stacked base's own merge is off the merge-subject walk once the clone's
+    origin/main is `main_line_tip` (fail-before: with the base itself as main
+    it is on it); a base on main's line is its own tip (null), as is any base
+    with no origin/main; and the call line in ci_tree_run is pinned."""
+    import inspect
+    import shutil
+    import tempfile
+    sys.path.insert(0, str(root / "tests"))
+    from throwaway_git import throwaway_git_init
+    tmp = Path(tempfile.mkdtemp(prefix="hpo-ci-predict-stackbase-"))
+    bad = 0
+
+    def check(label, ok):
+        nonlocal bad
+        print(f"  {'ok  ' if ok else 'FAIL'} {label}")
+        bad += not ok
+    try:
+        env = throwaway_git_init(tmp, "-q", "-b", "main")
+
+        def g(*a):
+            return subprocess.run(("git",) + a, cwd=tmp, env=env, capture_output=True, text=True, check=True).stdout.strip()
+        g("commit", "-q", "--allow-empty", "-m", "c0")
+        c0 = g("rev-parse", "HEAD")
+        g("checkout", "-q", "-b", "stack")
+        g("commit", "-q", "--allow-empty", "-m", "stack work")
+        g("checkout", "-q", "main")
+        g("commit", "-q", "--allow-empty", "-m", "Merge pull request #1 from o/x")
+        main = g("rev-parse", "HEAD")
+        g("checkout", "-q", "stack")
+        g("merge", "-q", "--no-ff", "-m", "Merge origin/main into stack", "main")
+        stack = g("rev-parse", "HEAD")
+        g("commit", "-q", "--allow-empty", "-m", "head work")
+
+        def walk(as_main):
+            end = g("merge-base", "HEAD", as_main)
+            return g("log", "--first-parent", "--format=%H", f"{c0}..{end}").split()
+        check("with the stacked base named main, the stack's own merge is on the walk (fail-before)", stack in walk(stack))
+        check("before origin/main resolves, the base is its own main line tip", main_line_tip(tmp, stack) == stack)
+        g("update-ref", "refs/remotes/origin/main", main)
+        check("a stacked base's main line tip is its merge base with origin/main", main_line_tip(tmp, stack) == main)
+        check("with that tip named main, the stack's own merge is off the walk", stack not in walk(main_line_tip(tmp, stack)))
+        check("a base on main's line is its own tip (null)", main_line_tip(tmp, main) == main and main_line_tip(tmp, c0) == c0)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    line = [l for l in inspect.getsource(ci_tree_run).splitlines() if "refs/remotes/origin/main" in l]
+    check("ci_tree_run names main_line_tip origin/main on one `# mut:stackbase` line",
+          len(line) == 1 and "main_line_tip(root, tip)" in line[0] and "# mut:stackbase" in line[0])
+    return bad
 
 
 def roundref_self_test(root: Path) -> int:
@@ -2083,7 +2314,7 @@ def graders_self_test(root: Path) -> int:
     ck("the arm's job set is every restoring step the workflows hold (the enumeration rule's count)",
        len(homes) == sum(int(l.rsplit(":", 1)[1]) for l in listed.splitlines()) and len(homes) > len(jobs),
        f"{len(homes)} jobs, grep {listed!r}")
-    runs = {run_key(*r) for t in texts for r in pinned_runs(t, root)}
+    runs = {run_key(*r) for t in texts for r in pinned_runs(t, root) if Path(r[1]).name not in GRADER_EXEMPT_PROGS}
     made = {run_key(j, p, a) for _, j, t in homes.values() for p, a in grader_runs(t, root, j)}
     want = {("policy-docs", "policy_lint.mjs"), ("policy-docs", "policy_lint.mjs", "--hooks"),
             ("wave-script", "check-wave-script.mjs"), ("env-matrix", "policy_lint_envmatrix.mjs"),
@@ -2096,6 +2327,20 @@ def graders_self_test(root: Path) -> int:
     ck("a run line passing a token RUN_TOKENS does not map is a gap", odd != text and any("$ODD" in g for g in grader_gaps(odd)))
     unexempt = text.replace("--report", "--reprt")
     ck("an exemption no run line holds is a gap", any(g.startswith("GRADER_EXEMPT") for g in grader_gaps(unexempt)))
+    quoted = ("jobs:\n  gate:\n    steps:\n      - run: |\n          " + RESTORE_STEP + "\n"
+              "          test \"$(python3 -I r.py gh api \"x/${N}\" --jq '.a')\" = \"$H\"\n"
+              "          python3 -I r.py gh api p --jq '.[] | [.a,\n            .b] | @tsv' > o.tsv\n"
+              "          python3 -I g.py --x 'a | b' | sort\n")
+    got = [a for _, _, a in pinned_runs(quoted)]
+    ck("a run inside `$(...)` beside a quoted string, and a quoted `|` or newline, split as the shell does "
+       "(null control: an unquoted `|` still ends the run)",
+       got == [("gh", "api", "x/${N}", "--jq", ".a"), ("gh", "api", "p", "--jq", ".[] | [.a,\n            .b] | @tsv"),
+               ("--x", "a | b")], str(got))
+    ck("pr-contract's retried gh reads grade no file and owe no token (null control: its preflight run is graded)",
+       any(Path(p).name == "gh_read_run.py" for t in texts for _, p, _ in pinned_runs(t, root))
+       and not any(Path(p).name in GRADER_EXEMPT_PROGS for _, j, t in homes.values() for p, _ in grader_runs(t, root, j))
+       and not any("gh_read_run" in g for g in grader_gaps(texts))
+       and any(Path(p).name == "preflight.sh" for _, j, t in homes.values() for p, _ in grader_runs(t, root, j)))
 
     workflow = ("jobs:\n  policy-docs:\n    steps:\n"
                 "      - name: Restore the check source from the base commit\n        run: |\n"

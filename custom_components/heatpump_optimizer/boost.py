@@ -1,13 +1,19 @@
 """Timed boost and block overlays for hot water and space heating.
 
-Each channel is a two-hour maximum-heat overlay on the live action, or a
-two-hour block that zeroes that duty. Space boost matches the global boost
-mode (nameplate electrical power, the comfort ceiling, full ECL displace).
+Each channel is a maximum-heat overlay on the live action for the length
+the user chose (two hours from the switch, 15 min to eight hours from the
+``set_boost`` service), or a block that zeroes that duty. A block switch
+blocks for two hours. The card's block panel blocks every channel the entry
+has at once (``CHANNEL_ALL``) for the length chosen. Space
+boost matches the global boost mode (nameplate electrical power, the comfort
+ceiling, full ECL displace).
 DHW boost matches the planner's own hot-water ceiling (80 % of nameplate).
 The channels are independent: one does not rewrite the other, and neither
 stomps comfort or economy the way selecting the global boost mode does. A
-block and a boost on one channel exclude each other. A safety floor releases
-a block; there is no separate frost-protection feature.
+block and a boost on one channel exclude each other. A safety floor holds a
+block off while it acts, and the block resumes for what is left of its
+period (``hold_off``); ``frost_hold`` and ``fault_hold`` act downstream of
+the block on the supply switch and override it the same way.
 
 State lives in a Store next to the away override, and in a weak map keyed
 by coordinator so the coordinator class does not grow another attribute.
@@ -18,6 +24,7 @@ from __future__ import annotations
 
 import asyncio
 import math
+from functools import partial
 from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -28,9 +35,12 @@ from .store import QuarantiningStore, admitted, load_mapping, save_held
 from homeassistant.util import dt as dt_util
 
 from . import away as away_mode
+from . import hybrid_source
 from .drift import utc_elapsed_seconds, utc_shift
 from .const import (
+    BOOST_MAX_HOURS,
     BOOST_SPACE_SETTLE_TAIL_HOURS,
+    BOOST_SPACE_SETTLE_TAIL_MAX_HOURS,
     DOMAIN,
     ECONOMY_ABSOLUTE_FLOOR,
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
@@ -40,14 +50,31 @@ from .const import (
 from .dhw_schedule import hour_in_windows, windows_in_force
 from .drift import stored_instant
 from .entity import has_hot_water
-from .payload import CurrentAction, REASON_BOOST, REASON_LEGIONELLA
+from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA
 
 BOOST_STORE_VERSION = 1
+#: The switch's boost length, and the length of a boost stored without one.
 BOOST_HOURS = 2
-#: A block is the opposite of a boost: the same two hours, the duty zeroed.
+#: The bounds of a chosen length, and of a boost extended past its start.
+BOOST_MIN = timedelta(minutes=15)
+BOOST_MAX = timedelta(hours=BOOST_MAX_HOURS)
+#: A block is the opposite of a boost, the duty zeroed: a block switch's
+#: length, and that of a block stored without one.
 BLOCK_HOURS = 2
-_MAX_LEAD = timedelta(hours=max(BOOST_HOURS, BLOCK_HOURS))
+#: ``set_boost``'s channel for a block of every channel the entry has.
+CHANNEL_ALL = "all"
+#: A held-off block resumes no sooner than this after it was held off, and
+#: only once its reason's test fails by the margin below (no 15 min flapping:
+#: the plan, which does not see the block, keeps planning heat).
+HOLD_OFF_MIN = timedelta(minutes=60)
+#: Resume margins, K: above the room threshold, above the cold rail outdoors,
+#: and above the tank's minimum.
+RESUME_ROOM_K = 0.5
+RESUME_OUTDOOR_K = 1.0
+RESUME_TANK_K = 2.0
 _BLOCK_LEAD = timedelta(hours=BLOCK_HOURS)
+#: The store's look-ahead: the furthest a stored expiry legitimately lies.
+_MAX_LEAD = max(BOOST_MAX, _BLOCK_LEAD)
 #: Why a safety floor released a block, published on the switch.
 RELEASE_LEGIONELLA = "anti-legionella cycle is due"
 RELEASE_DISINFECTION = "disinfection is running"
@@ -56,10 +83,11 @@ RELEASE_ROOM = "the room is at the safety floor"
 RELEASE_COLD = "the house is below its plan while it is cold outside"
 RELEASE_SYSID = "a measurement experiment is running"
 RELEASE_STALE = "the plan is stale"
-#: Installed by the pump arbiter. boost does not import that module.
+#: Installed by the pump arbiter, called ``(snap, now, room_k, outdoor_k)``.
+#: boost does not import that module.
 _cold_lease: Any = None
-#: #1935: how long after a full two-hour space overlay ends the interval
-#: learners stay frozen; ``settle_tail`` scales it to a shorter boost. The replay integrates from a plant state
+#: #1935: how long after a two-hour space overlay ends the interval
+#: learners stay frozen; ``settle_tail`` scales it to the boosted time. The replay integrates from a plant state
 #: propagated open-loop from the PLAN's trajectory, so the slab heat the
 #: overlay added -- real in the house, absent from the model's -- keeps every
 #: replay residual warm-side until the slab coupling re-equilibrates. The
@@ -77,6 +105,8 @@ _SETTLE_TAU = SPACE_SETTLE_TAIL / 2
 #: a frozen cycle.
 _SETTLE_FLOOR = timedelta(hours=HOUSE_LOSS_MAX_SAMPLE_HOURS)
 _BOOST_WINDOW = timedelta(hours=BOOST_HOURS)
+#: The tail of a boosted sum of ``BOOST_MAX`` or more, and of an unknown one.
+_SETTLE_CAP = timedelta(hours=BOOST_SPACE_SETTLE_TAIL_MAX_HOURS)
 
 
 def settle_tail(boosted: timedelta | None) -> timedelta:
@@ -84,16 +114,18 @@ def settle_tail(boosted: timedelta | None) -> timedelta:
 
     The divergence an overlay leaves is the heat it added, at most the
     nameplate times its length, and it decays with the slab's constant. The
-    full window's tail leaves ``e**-2`` of that window's divergence; a shorter
-    boost is held until it has decayed to the same residual, so its tail is
-    ``tail + tau * ln(boosted / window)``, never longer than the full window's
-    and never shorter than ``_SETTLE_FLOOR``. ``None``, a length nobody saw
-    begin, owes the full tail. Owner ruling 2026-11-12 (round 10): the
-    contributor's scaling, priced on the boosted sum; measured against the
-    full tail by dev/audit/harnesses/boost_press_tail_walk.py.
+    two-hour window's tail leaves ``e**-2`` of that window's divergence; any
+    other boosted sum is held until it has decayed to the same residual, so its
+    tail is ``tail + tau * ln(boosted / window)``, never longer than the tail
+    of ``BOOST_MAX`` and never shorter than ``_SETTLE_FLOOR``. ``None``, a
+    length nobody saw begin, owes the longest tail. Owner rulings 2026-11-12
+    (round 10): the contributor's scaling, priced on the boosted sum; and
+    2026-11-30 (R11-OWNER-BOOST-DURATION, remedy A): continued past the
+    window up to ``BOOST_MAX``. Measured against the two-hour press by
+    dev/audit/harnesses/boost_press_tail_walk.py.
     """
-    if boosted is None or boosted >= _BOOST_WINDOW:
-        return SPACE_SETTLE_TAIL
+    if boosted is None or boosted >= BOOST_MAX:
+        return _SETTLE_CAP
     if boosted <= timedelta(0):
         return _SETTLE_FLOOR
     return max(_SETTLE_FLOOR, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / _BOOST_WINDOW))
@@ -107,15 +139,18 @@ CHANNELS = (CHANNEL_DHW, CHANNEL_SPACE)
 
 @dataclass(frozen=True)
 class BoostOverlay:
-    """The three numbers the overlay prices its channels with (#1739).
+    """The numbers the overlay prices its channels with (#1739).
 
     Built by the coordinator at each cycle from its own members; ``apply``
-    receives it instead of reading the coordinator's privates.
+    receives it instead of reading the coordinator's privates. ``ecl_min``
+    is the Off row's displace, which a space block writes; ``None`` leaves
+    the plan's.
     """
 
     max_power: float
     max_temp: float
     ecl_max: float
+    ecl_min: float | None = None
 
 
 class _BoostCoord(Protocol):
@@ -130,12 +165,28 @@ class BoostState:
     """Per-channel expiry. A missing key is off."""
 
     until: dict[str, datetime] = field(default_factory=dict)
+    #: The running boost's length, so its start is ``until - length``; a
+    #: channel absent here is ``BOOST_HOURS`` long. Read only while on.
+    length: dict[str, timedelta] = field(default_factory=dict)
     #: Per-duty block expiry. Same channel names as ``until``; a block and a
     #: boost on one channel are never both set.
     blocked: dict[str, datetime] = field(default_factory=dict)
+    #: The block's length, the mirror of ``length``; absent is ``BLOCK_HOURS``.
+    block_length: dict[str, timedelta] = field(default_factory=dict)
+    #: The hold-off verdict: channel -> (reason, since) for a live block a
+    #: safety floor holds off. Computed once per cycle by ``apply``, never
+    #: persisted: a restart recomputes it at its first cycle.
+    held_off: dict[str, tuple[str, datetime]] = field(default_factory=dict)
+    #: The channels the entry has, set by ``apply``: a tankless entry has
+    #: space alone, so its space block is a full block.
+    channels: tuple[str, ...] = CHANNELS
+    #: The block wrote the supply switch OFF over a cooling mode that read
+    #: it ON; ``supply_link`` writes it ON once when the full block ends.
+    #: Persisted: in a cooling season nothing else writes the switch back.
+    cool_off: bool = False
     #: #1935: when the space overlay's settling tail ends -- set when the
     #: overlay ends (expiry or cancel) and when the global boost mode is
-    #: left, ``SPACE_SETTLE_TAIL`` from that end. Persisted: the replay
+    #: left, ``settle_tail`` of the boosted sum from that end. Persisted: the replay
     #: baseline is gone after a restart, but the slab heat is not, so every
     #: replay after the first one would fold it.
     space_settle_until: datetime | None = None
@@ -179,14 +230,18 @@ class BoostState:
         """When the learners' boost freeze ends: the live overlay's end plus its tail, else the running tail.
 
         A forecast while the overlay is live: run to its end, the overlay
-        has boosted its whole window, which ``settle_tail`` prices at the full
-        tail. A cancel re-prices it on the time that ran (earlier), a second
-        press moves it later. ``None`` with no overlay and no tail. A tail
+        adds its whole window to the boosted sum, and ``settle_tail`` prices
+        that sum as ``settle`` will at the end. A cancel re-prices it on the
+        time that ran (earlier), a second press or an extension moves it later. ``None`` with no overlay and no tail. A tail
         already running from an earlier boost is kept when it outlasts the
         live overlay's.
         """
-        end = self.until.get(CHANNEL_SPACE)
-        projected = None if end is None else utc_shift(end, SPACE_SETTLE_TAIL)
+        end, since = self.until.get(CHANNEL_SPACE), self.space_since
+        if end is None and CHANNEL_SPACE in self.blocked:
+            # A space block diverges the slab the other way, and is priced alike.
+            end, since = self.blocked[CHANNEL_SPACE], self.started(CHANNEL_SPACE, block=True)
+        projected = None if end is None else utc_shift(
+            end, settle_tail(self._boosted_with(end, since)))
         held = self.space_settle_until
         if projected is None or (held is not None and utc_elapsed_seconds(held, projected) > 0):
             return held
@@ -196,7 +251,8 @@ class BoostState:
         """Free the learners of past boosts once their tail ran out with no overlay live."""
         tail = self.space_settle_until
         if (tail is not None and utc_elapsed_seconds(tail, now) <= 0
-                and CHANNEL_SPACE not in self.until and self.mode_since is None):
+                and CHANNEL_SPACE not in self.until and CHANNEL_SPACE not in self.blocked
+                and self.mode_since is None):
             self.space_settle_until, self.space_boosted = None, timedelta(0)
 
     def note_mode(self, live: bool, now: datetime, *, seen: bool = True) -> None:
@@ -222,6 +278,29 @@ class BoostState:
         end = self.blocked.get(channel)
         return end is not None and utc_elapsed_seconds(end, now) > 0
 
+    def block_in_force(self, channel: str, now: datetime | None = None) -> bool:
+        """A block set on ``channel`` and not held off; ``now`` also tests it live."""
+        if channel not in self.blocked or channel in self.held_off:
+            return False
+        return now is None or self.block_active(channel, now)
+
+    def full_block(self, now: datetime | None = None) -> bool:
+        """Every channel the entry has is blocked and in force: no duty left."""
+        return all(self.block_in_force(c, now) for c in self.channels)
+
+    def _slots(self, block: bool) -> tuple[dict[str, datetime], dict[str, timedelta]]:
+        """The (expiry, length) pair a boost or a block is kept in."""
+        return (self.blocked, self.block_length) if block else (self.until, self.length)
+
+    def length_of(self, channel: str, *, block: bool = False) -> timedelta:
+        """The boost's (or block's) length on ``channel``: what it was pressed or extended to."""
+        return self._slots(block)[1].get(channel, _BOOST_WINDOW)
+
+    def started(self, channel: str, *, block: bool = False) -> datetime | None:
+        """When the running boost (or block) on ``channel`` began, ``None`` while off."""
+        end = self._slots(block)[0].get(channel)
+        return None if end is None else utc_shift(end, -self.length_of(channel, block=block))
+
     def _expire_one(
         self,
         slots: dict[str, datetime],
@@ -240,67 +319,131 @@ class BoostState:
                 # heat stopped (#1935).
                 self.settle(end, self.space_since)
         elif utc_elapsed_seconds(end, now) > lead.total_seconds():
-            # The clock stepped back since the window was set: the two-hour
-            # maximum is a duration, not an instant (D1-s3-05), so it is
-            # held to two hours from now rather than for the step as well.
+            # The clock stepped back since the window was set: its length is
+            # a duration, not an instant (D1-s3-05), so it is held to that
+            # length from now rather than for the step as well.
             slots[channel] = utc_shift(now, lead)
 
     def expire(self, now: datetime) -> None:
         for channel, end in list(self.until.items()):
-            if utc_elapsed_seconds(end, now) <= 0:
-                self.until.pop(channel, None)
-                if channel == CHANNEL_SPACE:
-                    # Anchored to the window's own end, not to when this
-                    # expiry was observed: re-equilibration starts when the
-                    # heat stopped (#1935).
-                    self.settle(end, self.space_since)
-            elif utc_elapsed_seconds(end, now) > _MAX_LEAD.total_seconds():
-                # The clock stepped back since the boost was set: the two-hour
-                # maximum is a duration, not an instant (D1-s3-05), so it is
-                # held to two hours from now rather than for the step as well.
-                self.until[channel] = utc_shift(now, _MAX_LEAD)
-        for channel, end in list(self.blocked.items()):
             self._expire_one(
-                self.blocked, channel, end, now, _BLOCK_LEAD, settle=False
+                self.until, channel, end, now, self.length_of(channel), settle=True
             )
+        for channel, end in list(self.blocked.items()):
+            since = self.started(channel, block=True)
+            self._expire_one(
+                self.blocked, channel, end, now, self.length_of(channel, block=True), settle=False
+            )
+            if channel not in self.blocked:
+                self._block_ended(channel, end, since)
         self._clear_spent(now)
+
+    def _block_ended(self, channel: str, end: datetime, since: datetime | None) -> None:
+        """Forget an ended block; a space block owes the learners its tail."""
+        self.blocked.pop(channel, None)
+        self.block_length.pop(channel, None)
+        self.held_off.pop(channel, None)
+        if channel == CHANNEL_SPACE:
+            self.settle(end, since)
 
     def _note_space_boost_ended(self, now: datetime) -> None:
         # A cancel leaves the same diverged plant state an expiry does
         # (#1935), so it owes the same settling tail, for the time it ran.
         self.settle(now, self.space_since)
 
-    def _set_blocked(self, channel: str, active: bool, now: datetime) -> None:
+    def _set_blocked(
+        self, channel: str, active: bool, now: datetime, duration: timedelta = _BLOCK_LEAD
+    ) -> None:
+        if channel in self.blocked:
+            # A re-press or cancel ends the running block where it stands.
+            self._block_ended(channel, now, self.started(channel, block=True))
         if active:
             # The later press wins. Cancelling a live space boost owes the
             # settling tail a cancel from the switch owes.
             if channel == CHANNEL_SPACE and self.active(channel, now):
                 self._note_space_boost_ended(now)
             self.until.pop(channel, None)
-            self.blocked[channel] = utc_shift(now, _BLOCK_LEAD)
-        else:
-            self.blocked.pop(channel, None)
+            if channel == CHANNEL_SPACE:
+                self._clear_spent(now)
+            self.blocked[channel] = utc_shift(now, duration)
+            if duration != _BLOCK_LEAD:
+                self.block_length[channel] = duration
 
     def set(
-        self, channel: str, active: bool, now: datetime, *, block: bool = False
+        self,
+        channel: str,
+        active: bool,
+        now: datetime,
+        *,
+        block: bool = False,
+        duration: timedelta = _BOOST_WINDOW,
+        extend: timedelta | None = None,
     ) -> None:
+        """One press: a block or a boost started ``duration`` long, the running
+        one extended by ``extend``, or a cancel."""
         if channel not in CHANNELS:
             raise ValueError(channel)
+        if active and extend is not None:
+            self.extend(channel, now, extend, block=block)
+            return
         if block:
-            self._set_blocked(channel, active, now)
+            self._set_blocked(channel, active, now, duration)
             return
         if active:
-            # A boost press clears a block on the same channel.
-            self.blocked.pop(channel, None)
+            # A boost press clears a block on the same channel, and a press
+            # on a running boost restarts it: the later press wins.
+            if channel in self.blocked:
+                self._block_ended(channel, now, self.started(channel, block=True))
             if channel == CHANNEL_SPACE and not self.active(channel, now):
                 self._clear_spent(now)
                 self.space_since = now
-            self.until[channel] = utc_shift(now, _MAX_LEAD)
+            self.until[channel] = utc_shift(now, duration)
+            self.length[channel] = duration
         else:
             was_live = self.active(channel, now)
             self.until.pop(channel, None)
             if channel == CHANNEL_SPACE and was_live:
                 self._note_space_boost_ended(now)
+
+    def overlay_start(self, end: datetime) -> datetime:
+        """When the live space overlay ending at ``end`` began: its first
+        press, else its window's start (a restore that kept no start)."""
+        return self.space_since or utc_shift(end, -self.length_of(CHANNEL_SPACE))
+
+    def drop(self, channel: str) -> None:
+        """Forget ``channel``'s boost and block, settling no tail."""
+        self.until.pop(channel, None)
+        self.length.pop(channel, None)
+        self.blocked.pop(channel, None)
+        self.block_length.pop(channel, None)
+        self.held_off.pop(channel, None)
+
+    def restore_boost(self, channel: str, end: datetime, length: timedelta, now: datetime) -> None:
+        """Adopt a stored boost, held to its own ``length`` from ``now``: the
+        store admits ``_MAX_LEAD`` ahead, so a clock stepped back is held here,
+        before any cycle runs."""
+        self.until[channel] = end
+        self.length[channel] = length
+        self._expire_one(self.until, channel, end, now, length, settle=False)
+
+    def extend(self, channel: str, now: datetime, delta: timedelta, *, block: bool = False) -> None:
+        """Add ``delta`` to the running boost (or block), its start kept; off, start one of ``delta``.
+
+        Capped at ``BOOST_MAX`` from the start, so the countdown's bar and the
+        learners' boosted sum both stay continuous.
+        """
+        start = self.started(channel, block=block)
+        live = self.block_active(channel, now) if block else self.active(channel, now)
+        if start is None or not live:
+            self.set(channel, True, now, block=block, duration=delta)
+            return
+        slots, lengths = self._slots(block)
+        until = utc_shift(slots[channel], delta)
+        cap = utc_shift(start, BOOST_MAX)
+        if utc_elapsed_seconds(until, cap) > 0:
+            until = cap
+        slots[channel] = until
+        lengths[channel] = dt_util.as_utc(until) - dt_util.as_utc(start)
 
     def as_dict(self) -> dict[str, Any]:
         self.expire(dt_util.now())
@@ -400,7 +543,9 @@ def space_learning_frozen(coord: Any, now: datetime | None = None) -> bool:
     """
     now = now or dt_util.now()
     held = held_for(coord)
-    if space_boost_active(coord, now) or CHANNEL_SPACE in held.until:
+    # A space block is frozen like a boost (R11-OWNER-HEAT-BLOCK): the plant
+    # state it leaves is as far from the plan's trajectory, the other way.
+    if space_boost_active(coord, now) or CHANNEL_SPACE in held.until or CHANNEL_SPACE in held.blocked:
         return True
     tail = held.space_settle_until
     return tail is not None and utc_elapsed_seconds(tail, now) > 0
@@ -431,10 +576,11 @@ def interval_boosted(pending: Mapping[str, Any], coord: Any) -> bool:
     if pending.get("boost_space"):
         return True
     now = dt_util.now()
-    end = held_for(coord).until.get(CHANNEL_SPACE)
+    held = held_for(coord)
+    end = held.until.get(CHANNEL_SPACE)
     if end is None or utc_elapsed_seconds(end, now) <= 0:
         return False
-    return utc_elapsed_seconds(utc_shift(end, -_MAX_LEAD), now) < 0
+    return utc_elapsed_seconds(held.overlay_start(end), now) < 0
 
 
 def note_mode_change(coord: Any, old: str | None, new: str, now: datetime | None = None) -> None:
@@ -457,6 +603,7 @@ def overlay(
     max_power: float,
     max_temp: float,
     ecl_max: float,
+    ecl_min: float | None = None,
 ) -> None:
     """Mutate ``action`` for every channel that is still live.
 
@@ -490,25 +637,40 @@ def overlay(
         # publish a false Heat Pump Action (#1499).
         if action.get("mode") in (None, "off", "idle"):
             action["mode"] = "hot_water"
-    _zero_blocked(action, held)
+    _zero_blocked(action, held, ecl_min)
 
 
-def _zero_blocked(action: CurrentAction, held: BoostState) -> None:
-    """Zero a blocked duty on the action copy. Never the power switch.
+def _zero_blocked(action: CurrentAction, held: BoostState, ecl_min: float | None = None) -> None:
+    """Zero a blocked duty in force on the action copy.
 
     A single-channel block leaves ``heat_pump_on`` as the plan wrote it.
     ``_apply_action`` commands the supply switch from that flag, and it
     skips OFF only when the pump's own mode blocks both channels or is
     cooling. Zeroing the flag here would switch the supply off for one
     duty. The arbiter drops that duty and serves the idle row instead.
+
+    A full block (``BoostState.full_block``) leaves no duty, so that reason
+    is gone: the action takes the Off row's ``heat_pump_on`` and mode too,
+    and a supply-switch-only or ECL install is told to stop. The space
+    block writes the ECL displace minimum, the one space actuation the
+    action carries for it. The setpoint is left as planned. No actuator
+    writes it outside a boost, and ``record_setpoint_override`` measures a
+    user's override against it.
     """
-    if CHANNEL_SPACE in held.blocked:
+    if held.block_in_force(CHANNEL_SPACE):
         action["power"] = 0.0
         if "power_normalized" in action:
             action["power_normalized"] = 0.0
-    if CHANNEL_DHW in held.blocked:
+        if ecl_min is not None:
+            action["displace_value"] = ecl_min
+        action["space_reason"] = REASON_BLOCK
+    if held.block_in_force(CHANNEL_DHW):
         action["dhw_power"] = 0.0
         action["dhw_heating_active"] = False
+        action["dhw_reason"] = REASON_BLOCK
+    if held.full_block():
+        action["heat_pump_on"] = False
+        action["mode"] = "idle"
 
 
 def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
@@ -528,10 +690,11 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
     if not has_hot_water(coord):
         # No tank to heat: a DHW boost or block set or restored anyway is
         # dropped here, the one place it could reach the action (#1527).
-        held.until.pop(CHANNEL_DHW, None)
-        held.blocked.pop(CHANNEL_DHW, None)
+        held.drop(CHANNEL_DHW)
+    held.channels = CHANNELS if has_hot_water(coord) else (CHANNEL_SPACE,)
     snap = _floor_snap(coord)
-    released = snap is not None and release_blocked(coord, snap, now)
+    if snap is not None:
+        hold_off(held, partial(block_release_reason, coord, now=now, snap=snap), now)
     base = _PLAN_BASES.get(coord)
     action: CurrentAction = {**base} if base else {}
     overlay(
@@ -540,9 +703,10 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
         max_power=specs.max_power,
         max_temp=specs.max_temp,
         ecl_max=specs.ecl_max,
+        ecl_min=specs.ecl_min,
     )
     coord.adopt_action(action)
-    if released or held.space_settle_until != tail:
+    if held.space_settle_until != tail:
         _schedule_persist(coord)
 
 
@@ -566,11 +730,19 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
         channel: {"until": end.isoformat()}
         for channel, end in held.until.items()
     }
-    # Absent when no block is set, so a boost-only store is unchanged.
-    payload.update({
-        f"block_{channel}": {"until": end.isoformat()}
-        for channel, end in held.blocked.items()
-    })
+    # A length is stored only when it is not the switch's two hours, so a
+    # two-hour boost stores what it always did.
+    for channel, record in payload.items():
+        if held.length_of(channel) != _BOOST_WINDOW:
+            record["hours"] = held.length_of(channel).total_seconds() / 3600.0
+    # Absent when no block is set, so a boost-only store is unchanged; a
+    # block's length likewise only when not a switch's two hours.
+    for channel, end in held.blocked.items():
+        record = payload[f"block_{channel}"] = {"until": end.isoformat()}
+        if held.length_of(channel, block=True) != _BLOCK_LEAD:
+            record["hours"] = held.length_of(channel, block=True).total_seconds() / 3600.0
+    if held.cool_off:
+        payload["block_cool_off"] = True
     # #1935: the settling tail, the boosted time it was priced on, and the
     # live space overlay's start, so a restart neither drops the tail nor
     # prices a boost from its restart.
@@ -612,7 +784,8 @@ async def restore(coord: Any) -> None:
         # store boundary exists to make unreachable. The comparison stays the
         # line the mutation pins name.
         if parsed is not None and dt_util.as_utc(parsed) > dt_util.as_utc(now):
-            held.until[channel] = parsed
+            length = _restored_length(channel, payload)
+            held.restore_boost(channel, parsed, length, now)
         block = raw.get(f"block_{channel}")
         if isinstance(block, Mapping):
             parsed_block = _parse_until(block.get("until"))
@@ -620,9 +793,28 @@ async def restore(coord: Any) -> None:
                 parsed_block is not None
                 and dt_util.as_utc(parsed_block) > dt_util.as_utc(now)
             ):
-                held.blocked[channel] = parsed_block
+                _restore_block(held, channel, parsed_block, block, now)
     held.ignore_extheat_block = bool(raw.get("ignore_extheat_block"))
+    held.cool_off = raw.get("block_cool_off") is True
     _restore_settle(held, raw, now)
+
+
+def _restore_block(held: BoostState, channel: str, end: datetime, record: Mapping[str, Any], now: datetime) -> None:
+    """Adopt a stored block: the store admits a boost's eight hours ahead, so a
+    block is held to its own length from ``now``, before any cycle runs."""
+    length = _restored_length(f"block_{channel}", record)
+    held.blocked[channel] = end
+    if length != _BLOCK_LEAD:
+        held.block_length[channel] = length
+    held._expire_one(held.blocked, channel, end, now, length, settle=False)
+
+
+def _restored_length(channel: str, payload: Mapping[str, Any] | None) -> timedelta:
+    """A stored boost's (``block_<channel>``: block's) length; absent or outside its declaration, two hours."""
+    hours = (payload or {}).get("hours")
+    if isinstance(hours, (int, float)) and admitted("boost", {channel: {"hours": hours}}):
+        return timedelta(hours=hours)
+    return _BOOST_WINDOW
 
 
 def _restore_settle(held: BoostState, raw: Mapping[str, Any], now: datetime) -> None:
@@ -650,19 +842,44 @@ def _restore_settle(held: BoostState, raw: Mapping[str, Any], now: datetime) -> 
         held._clear_spent(now)
 
 
+_HYBRID = "hybrid source flags"
+
+
+def _hybrid_store(coord: Any) -> QuarantiningStore[dict[str, Any]]:
+    return QuarantiningStore(coord.hass, hybrid_source.HYBRID_STORE_VERSION,
+                             f"{DOMAIN}_{coord.entry.entry_id}_hybrid_source", lead=None)
+
+
+async def set_hybrid_source(
+    coord: Any, config: Mapping[str, Any], *, enabled: bool | None = None, manual: bool | None = None,
+    refresh: Callable[[], Coroutine[Any, Any, object]] | None = None,
+) -> None:
+    """The hybrid source's two switches (#4001): published once the session is restored, persisted
+    whole, then ``refresh``. An unconfigured mode writes nothing."""
+    await session_restored(coord)
+    if not hybrid_source.configured(config):
+        return
+    flags = hybrid_source.adopt(coord, hybrid_source.changed(hybrid_source.flags_of(coord), enabled, manual))
+    await save_held(coord, _HYBRID, lambda: _hybrid_store(coord).async_save(hybrid_source.payload(flags)))
+    if refresh is not None:
+        await refresh()
+
+
 async def restore_session(
     coord: Any,
     adopt_away: Callable[[dict[str, Any]], away_mode.AwayState],
     config: Mapping[str, Any],
     read_entity: away_mode.EntityReader,
 ) -> None:
-    """Away override and boost channels, one spawn from the coordinator.
+    """Away override, boost channels and the hybrid source's flags, one spawn from the coordinator.
 
     The away half's inputs pass through to ``away_mode.restore_override``
     (#1739); the boost half keeps only the coordinator's public surface.
     """
     await away_mode.restore_override(coord, adopt_away, config, read_entity)
     await restore(coord)
+    if hybrid_source.configured(config):
+        hybrid_source.adopt(coord, hybrid_source.flags_from(await load_mapping(_hybrid_store(coord), _HYBRID)))
 
 
 def spawn_restore_session(
@@ -695,25 +912,78 @@ async def session_restored(coord: Any) -> None:
 
 
 async def set_channel(
-    coord: Any, channel: str, active: bool, *, refresh: bool = True
+    coord: Any,
+    channel: str,
+    active: bool,
+    *,
+    refresh: bool = True,
+    duration: timedelta = _BOOST_WINDOW,
+    extend: timedelta | None = None,
 ) -> None:
+    """Start (``duration`` long), extend by ``extend``, or cancel a boost."""
     await session_restored(coord)
-    held_for(coord).set(channel, active, dt_util.now())
+    held_for(coord).set(channel, active, dt_util.now(), duration=duration, extend=extend)
     await persist(coord)
     if refresh:
         await coord.async_request_refresh()
 
 
-async def set_block(
-    coord: Any, channel: str, active: bool, *, refresh: bool = True
+def length_refused(length: timedelta) -> bool:
+    """Is ``length`` outside what a press or an extension may set?"""
+    return not BOOST_MIN <= length <= BOOST_MAX
+
+
+async def press(
+    coord: Any,
+    write: Coroutine[Any, Any, None],
+    *,
+    publish: Callable[[], None],
+    spawn: Callable[[Coroutine[Any, Any, None]], Any],
 ) -> None:
-    """Turn a block on or off. A live safety floor refuses the on-press."""
+    """One press, from a switch or the ``set_boost`` service: ``write`` (a
+    ``set_channel`` or ``set_block`` with ``refresh=False``), then publish,
+    then actuate the plan in hand.
+
+    ``spawn`` runs the actuation as an entry background task, so the press
+    returns before any solve that actuation may ask for.
+    """
+    await write
+    publish()
+    spawn(coord.async_apply_held())
+
+
+def _block_targets(held: BoostState, channel: str, entry: tuple[str, ...], now: datetime, *, extending: bool) -> tuple[str, ...]:
+    """The channels one block press writes: ``CHANNEL_ALL`` is every channel
+    in ``entry``, and its extension adds to the live blocks alone, so a
+    channel the user freed stays free."""
+    if channel != CHANNEL_ALL:
+        return (channel,)
+    if extending:
+        return tuple(one for one in entry if held.block_active(one, now))
+    return entry
+
+
+async def set_block(
+    coord: Any,
+    channel: str,
+    active: bool,
+    *,
+    refresh: bool = True,
+    duration: timedelta = _BLOCK_LEAD,
+    extend: timedelta | None = None,
+) -> None:
+    """Start (``duration`` long), extend by ``extend``, or cancel a block.
+
+    ``CHANNEL_ALL`` is every channel the entry has, one expiry for each
+    (``_block_targets``). A live safety floor does not refuse the
+    press: the block is held off until it clears (``hold_off``).
+    """
     await session_restored(coord)
     now = dt_util.now()
-    if active and block_release_reason(coord, channel, now) is not None:
-        held_for(coord).blocked.pop(channel, None)
-    else:
-        held_for(coord).set(channel, active, now, block=True)
+    held = held_for(coord)
+    entry = CHANNELS if has_hot_water(coord) else (CHANNEL_SPACE,)
+    for one in _block_targets(held, channel, entry, now, extending=active and extend is not None):
+        held.set(one, active, now, block=True, duration=duration, extend=extend)
     await persist(coord)
     if refresh:
         await coord.async_request_refresh()
@@ -768,11 +1038,11 @@ def _due_inside_horizon(coord: Any) -> bool:
 def _window_open(snap: Any, now: datetime) -> bool:
     holidays = away_mode.holiday_dates(
         getattr(snap, "hass", None), getattr(getattr(snap, "config", None), "holiday_calendar_entity", None), now)
-    windows = windows_in_force(snap.params, snap.plan, now, holidays)
+    windows = windows_in_force(snap.params, snap.plan, now, holidays, binding=True)
     return hour_in_windows(now.hour + now.minute / 60.0, windows)
 
 
-def _dhw_floor(coord: Any, snap: Any, now: datetime) -> str | None:
+def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> str | None:
     if snap.disinfecting:
         return RELEASE_DISINFECTION
     if _due_inside_horizon(coord):
@@ -782,40 +1052,46 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime) -> str | None:
     if (
         temp is not None
         and floor is not None
-        and float(temp) <= float(floor)
+        and float(temp) <= float(floor) + (RESUME_TANK_K if resume else 0.0)
         and _window_open(snap, now)
     ):
         return RELEASE_TANK
     return None
 
 
-def _space_floor(snap: Any, now: datetime) -> str | None:
-    room = getattr(snap.state, "room_temperature", None)
+def _space_floor(snap: Any, now: datetime, resume: bool = False) -> str | None:
+    room = snap.room_c()
+    room_k = RESUME_ROOM_K if resume else 0.0
     if (
         room is not None
-        and float(room) <= ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C
+        and float(room) <= ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C + room_k
     ):
         return RELEASE_ROOM
-    if _cold_lease is not None and _cold_lease(snap, now):
+    if _cold_lease is not None and _cold_lease(snap, now, room_k, RESUME_OUTDOOR_K if resume else 0.0):
         return RELEASE_COLD
     return None
 
 
 def block_release_reason(
-    coord: Any, channel: str, now: datetime | None = None, snap: Any = None
+    coord: Any, channel: str, now: datetime | None = None, snap: Any = None, *, resume: bool = False
 ) -> str | None:
-    """Why this block cannot hold, or None when the press may stand."""
+    """Why this block cannot hold, or None when it may stand.
+
+    ``resume`` asks the test a held-off block must fail to resume: each
+    threshold moved by its resume margin, so a reading at the line does not
+    flap the block every cycle.
+    """
     now = now or dt_util.now()
     if snap is None:
         snap = _floor_snap(coord)
     if snap is None:
         return None
     if channel == CHANNEL_DHW:
-        why = _dhw_floor(coord, snap, now)
+        why = _dhw_floor(coord, snap, now, resume)
         if why is not None:
             return why
     elif channel == CHANNEL_SPACE:
-        why = _space_floor(snap, now)
+        why = _space_floor(snap, now, resume)
         if why is not None:
             return why
     action = snap.action or {}
@@ -826,15 +1102,61 @@ def block_release_reason(
     return None
 
 
-def release_blocked(coord: Any, snap: Any, now: datetime) -> bool:
-    """Drop every live block a safety floor forbids. True if one dropped."""
-    held = held_for(coord)
-    released = False
-    for channel in list(held.blocked):
+def hold_off(held: BoostState, reason_of: Callable[..., str | None], now: datetime) -> None:
+    """The cycle's hold-off verdict over every live block (R11-OWNER-HEAT-BLOCK).
+
+    A safety floor holds a block off while it acts; the block is kept and
+    resumes for what is left of its period. A block held off stays so for
+    ``HOLD_OFF_MIN`` at least, then until the resume test passes.
+    ``reason_of(channel, resume=...)`` is ``block_release_reason`` bound to
+    the cycle's snapshot; ``apply`` skips the verdict with none.
+    """
+    for channel in list(held.held_off):
+        if channel not in held.blocked:
+            held.held_off.pop(channel)
+    for channel in held.blocked:
         if not held.block_active(channel, now):
             continue
-        if block_release_reason(coord, channel, now, snap) is None:
-            continue
-        held.blocked.pop(channel, None)
-        released = True
-    return released
+        prior = held.held_off.get(channel)
+        if prior is None:
+            why = reason_of(channel)
+            if why is not None:
+                held.held_off[channel] = (why, now)
+        elif utc_elapsed_seconds(now, prior[1]) >= HOLD_OFF_MIN.total_seconds():
+            why = reason_of(channel, resume=True)
+            if why is None:
+                held.held_off.pop(channel)
+            else:
+                held.held_off[channel] = (why, prior[1])
+
+
+def supply_link(
+    held: BoostState, value: bool | None, *, cooling: bool, switch_on: bool | None, now: datetime
+) -> bool | None:
+    """The block's link in the supply gate, after ``supply_write``.
+
+    ``supply_write`` writes neither direction while the pump's mode reads
+    cooling, so a full block writes OFF here. It marks that only where the
+    switch read ON: the ON owed at the block's end never turns on a supply
+    the user had off. The full block out of force (expiry, cancel, a
+    hold-off) with the mark standing: ON, until the switch reads ON or the
+    mode leaves cooling. With no mark and no full block, ``value`` passes.
+    The caller persists a mark that moved (``persist_soon``).
+    """
+    marked = held.cool_off
+    out = value
+    if held.full_block(now):
+        if cooling and value is None:
+            out = False
+            held.cool_off = marked or switch_on is True
+    elif marked:
+        if not cooling or switch_on is True:
+            held.cool_off = False
+        elif value is None:
+            out = True
+    return out
+
+
+def persist_soon(coord: Any) -> None:
+    """Persist ``coord``'s boost state from a synchronous caller, as ``apply`` does."""
+    _schedule_persist(coord)

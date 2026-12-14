@@ -33,3 +33,8 @@ each be honest and their merge red.
 gate-scoping: unenforced: a directory prefix reads as a safe over-approximation.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+## Contribution licence
+
+- [x] I certify the three points of `docs/CONTRIBUTING.md`'s licence section.
+Third-party: none

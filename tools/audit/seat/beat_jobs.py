@@ -44,33 +44,31 @@ ROWS (the job table's `interval_s` in brackets):
                      counts only once a second board in a row carries it (a
                      read between open_pr's two pushes is transient). One pass
                      per board: an unchanged provenance line is no pass.
-  owed-check [1800]  owed_unactioned.py once per sweep, never per tick pass:
+  owed-check [1800]  owed_unactioned.py once per sweep, never per tick pass (the board, and
+                     the churn row's level through `--churn`):
                      `UNACTIONED <key> sweeps=<n>` on rc 1, `UNREADABLE` on 2.
-  roster-drain [120] each pending op of `S/roster-drain.queue` through
-                     roster_queue.py `run`, one at a time; every `roster:` line
-                     it reports goes to the digest and the exact line (text and
-                     occurrence) is remembered in `state/` as soon as it ran,
-                     applied in roster-done.json, refused in roster-refused.json:
-                     a refusal is never retried, appends `ROSTER-REFUSED
-                     #<occurrence> <line>` to events.txt (the job file is
-                     replaced by the next pass that runs an op), and a pass
-                     killed mid-queue replays at most the op it was killed in.
-                     No op starts past ROSTER_PASS_BUDGET_S into a pass; the
-                     rest wait for the next. `hold <tree-path> <op...>` waits
-                     until `origin/main:<tree-path>` exists, and is
-                     `roster: HOLD-STALE` after HOLD_STALE_S. Done or refused is
-                     read from the exact line roster_queue's `--mark` rewrites
-                     (`#done <op>` / `#refused <op>`): an op it neither reported
-                     nor marked is `roster: UNRUN` and stays pending; a refusal
-                     because the worktree is on no origin ref (an earlier
-                     refusal's leftover) stays pending under one `roster:
-                     CASCADE` line. The lint clone is `S/roster-lint`, the
-                     orchestrator's to provision. Each op runs holding
-                     roster_lib's writer lease `S/roster-writer.lease`, taken
-                     without waiting: while an out-of-queue writer (carry_fold)
-                     holds it the pass starts no further op and writes no line.
-  plan-beat [1800]   replan.py `--out`, then state_docs.py `--push --mirror
-                     --plan`; `plan-beat: PLAN UNAVAILABLE` on a replan failure
+  roster-drain [120] one `roster_queue.py pass` over `S/roster-drain.queue`:
+                     that module owns the keys, the two op classes (gating
+                     first), the holds, the prune baseline and one JSONL record
+                     per resolved key in `S/` (`roster_queue.py status KEY`).
+                     Every `roster:` line it prints goes to the digest; each
+                     `EVENT ROSTER-REFUSED <key> <line> -- <reason>` goes to
+                     events.txt. The lint clone is `S/roster-lint`, the
+                     orchestrator's to provision; the pass takes roster_lib's
+                     writer lease once and starts no single op past
+                     ROSTER_PASS_BUDGET_S.
+  postmerge-drain [120] one `postmerge.py drain --queue-state S` (the merges the
+                     train spooled under `S/postmerge.spool/`; a drain the train
+                     started holds the lock and this pass is a no-op): its
+                     `postmerge-drain: BACKLOG ...`, `OWED ...` and `UNREADABLE ...`
+                     lines to the digest, its other output appended to
+                     `S/postmerge.drain.log`; `postmerge-drain: UNREADABLE rc=<n>`
+                     when it fails. No spool directory: nothing runs.
+  plan-beat [1800]   replan.py `--out --live-refs --in-flight` (its own `git
+                     ls-remote` and `gh pr list` reads, or the overlay's files;
+                     a failed read is `plan-beat: liveness by stage word: ...`
+                     and replan runs without that flag), then state_docs.py
+                     `--push --mirror --plan`; `plan-beat: PLAN UNAVAILABLE` on a replan failure
                      or state_docs rc 1, `plan-beat: REFUSED` on its rc 2; on
                      success `plan-beat: PLAN MOVED` when the mirrored PLAN.html
                      differs from the last pass's (a republish is owed). A
@@ -82,7 +80,8 @@ ROWS (the job table's `interval_s` in brackets):
                      `state/gantt/`, the `gantt_acks` file, the roster at
                      `gantt_roster` (`<branch>:<path>`), the open pull requests,
                      the handoff tips (fetched to `refs/gantt/`) and the
-                     overlay's `fire_ledger`; its GANTT-SLIP and GANTT-BASELINE lines.
+                     overlay's `fire_ledger`; its GANTT-SLIP, GANTT-BASELINE and
+                     GANTT-ACK-STALE lines.
   verdict-audit [1800] verdict_audit.py `--repo` (+ `fire_ledger`, `train_glob`,
                      `unheld_skip`); its UNHELD lines.
   pulse [300]        pulse.py into `S/beatd/pulse.txt`; its STOPPED and
@@ -140,6 +139,13 @@ ROWS (the job table's `interval_s` in brackets):
                      grace (owner directive tvofi 2026-11-09, "never let the critical path or
                      outside PRs slip, ever"); `cp-owed: UNREADABLE` on a non-zero rc, never
                      its partial lines.
+  churn [900]        churn_guard.py `scan --repo R --checkout <repo> --memory state/churn.json`: its
+                     `LEVEL` lines (every flagged open pull request's CHURN or CHURN-CP line,
+                     owed by owed-check through `--churn`) are the row's level, and each
+                     CHURN, CHURN-CP, CHURN-CLEAR and CHURN-ACT transition goes to events.txt
+                     (each unique by its episode, counts and reminder bucket, so the dedupe
+                     never drops one); `churn: UNREADABLE` on a non-zero rc, never its partial
+                     lines and no event (R11-CHURN-GUARD, which replaced the overlay's 15-minute loop).
   bottleneck [1800]  bottleneck_check.py `--checkout <repo> --train-log
                      <train_log> --wip-cap <plan_slots> --memory
                      state/bottleneck.json`: its `BOTTLENECK:` and
@@ -204,12 +210,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import roster_lib  # noqa: E402  the roster's one-writer lease
 
-ROWS = ("tick-digest", "owed-check", "roster-drain", "plan-beat", "gantt", "verdict-audit", "pulse",
-        "cancel-sweep", "disk", "opener", "loop-cwd", "head-watch", "audit-dispatch", "outside-intake", "cp-owed", "bottleneck",
+ROWS = ("tick-digest", "owed-check", "roster-drain", "postmerge-drain", "plan-beat", "gantt", "verdict-audit", "pulse",
+        "cancel-sweep", "disk", "opener", "loop-cwd", "head-watch", "audit-dispatch", "outside-intake", "cp-owed", "churn", "bottleneck",
         "scorecard", "ci-attempt", "toolchain-promote", "darwin-selftest", "selftest-absorb")
-HOLD_STALE_S = 24 * 3600  # gap 6: a hold line never expired
 #: roster-drain starts no op past this many seconds into a pass; the rest wait for the next pass. At
 #: most half the row's timeout_s in beatd.jobs.json (the self-test pins it), so an op started just
 #: before it has as long again (the orchestrator saw ~45 s an op through roster_queue's lint gate).
@@ -400,7 +404,8 @@ def owed_check(ctx: Ctx) -> None:
     if got is None:
         return
     rc, out, err = ctx.py("tools/audit/seat/owed_unactioned.py", "--tick", str(ctx.board),
-                          "--state", str(ctx.digest / "state" / "owed-unactioned.json"), "--acks", got[0])
+                          "--state", str(ctx.digest / "state" / "owed-unactioned.json"), "--acks", got[0],
+                          "--churn", str(ctx.digest / "jobs" / "churn"))
     if rc == 0:
         return write_job(ctx, "owed-check", [])
     if rc == 1:
@@ -411,99 +416,43 @@ def owed_check(ctx: Ctx) -> None:
     write_job(ctx, "owed-check", [f"owed-check: UNREADABLE {why}"])
 
 
-def on_main(ctx: Ctx, path: str) -> bool:
-    return ctx.run(["git", "-C", str(ctx.repo), "cat-file", "-e", f"origin/main:{path}"],
-                   ctx.repo, ctx.env)[0] == 0
-
-
 def roster_drain(ctx: Ctx) -> None:
-    done = set(ctx.memory("roster-done.json", []))
-    refused = set(ctx.memory("roster-refused.json", []))
-    holds = ctx.memory("roster-hold.json", {})
-    lines, count, ran, cascade = [], collections.Counter(), False, 0
-    # The queue is append-only. Only newline-terminated lines run: a last segment read mid-append waits
-    # for its newline. A queue with fewer terminated lines than a past pass drained was cleared or
-    # rotated, which would silently skip a re-queued op under its occurrence key: refuse it visibly.
-    whole = read(ctx.state / "roster-drain.queue").split("\n")[:-1]
-    seen = int(ctx.memory("roster-queue-lines.json", 0))
-
-    def save() -> None:  # after every op, not only at the pass's end: a killed pass keeps what it applied
-        ctx.remember("roster-queue-lines.json", len(whole), 0)
-        ctx.remember("roster-done.json", sorted(done), [])
-        ctx.remember("roster-refused.json", sorted(refused), [])
-        ctx.remember("roster-hold.json", holds, {})
-    if len(whole) < seen or ctx.memory("roster-shrank.json", False):
-        ctx.remember("roster-shrank.json", True, False)  # sticky: the op queued after the clear must not vanish
-        return write_job(ctx, "roster-drain", [
-            f"roster: QUEUE-SHRANK {len(whole)} terminated line(s) now, {seen} drained before; the queue is "
-            "append-only; nothing ran. Rebaseline by deleting roster-done.json, roster-refused.json, "
-            "roster-hold.json, roster-queue-lines.json and roster-shrank.json under the digest state"])
-    def refuse(key: str) -> None:  # the job file is replaced by the next pass that runs an op; events.txt is not
-        refused.add(key)
-        n, _, text = key.partition("\t")
-        event(ctx, f"ROSTER-REFUSED #{n} {text}")
-    start = ctx.clock()
-    for raw in whole:
-        text = raw.strip()
-        if not text or text.startswith("#"):
-            continue
-        count[text] += 1
-        key = f"{count[text]}\t{text}"
-        if key in done or key in refused:
-            continue
-        op = text
-        if text.startswith("hold "):
-            parts = text.split(None, 2)
-            if len(parts) < 3:
-                lines.append(f"roster: refused malformed hold line: {text}")
-                refuse(key)
-                continue
-            first = holds.setdefault(key, ctx.now)
-            if not on_main(ctx, parts[1]):
-                if ctx.now - first > HOLD_STALE_S:
-                    lines.append(f"roster: HOLD-STALE {parts[2]} waits on {parts[1]}")
-                continue
-            op = parts[2]
-        if ctx.clock() - start >= ROSTER_PASS_BUDGET_S:
-            break  # beatd kills the pass at timeout_s; this op and the rest run next pass
-        lease = roster_lib.writer_lease(ctx.state, 0)
-        if lease is None:
-            break  # an out-of-queue writer (carry_fold) holds the roster: this op and the rest run next pass
-        one, report = ctx.digest / "state" / "roster-one.queue", ctx.digest / "state" / "roster-report.txt"
-        atomic(one, op + "\n")
-        report.unlink(missing_ok=True)
-        ran = True
-        try:
-            rc, out, err = ctx.py("tools/audit/seat/roster_queue.py", "run", "1", "1", "--mark", "--queue", str(one),
-                                  "--report", str(report), "--edit-checkout", str(ctx.repo),
-                                  "--worktree", str(ctx.digest / "state" / "roster-wt"),
-                                  "--lint-clone", str(ctx.state / "roster-lint"))
-        finally:
-            os.close(lease)
-        said = [ln for ln in read(report).splitlines() if ln.startswith("roster: ")]
-        mark = read(one).split("\n", 1)[0]  # `--mark` rewrites the exact line `#done <op>` or `#refused <op>`
-        if not said and mark == op:  # no report line and no mark: roster_queue attempted nothing
-            lines.append(f"roster: UNRUN {op} rc={rc} no report line; stays pending")
-            continue
-        if mark == f"#refused {op}" and any("is on no origin ref" in ln for ln in said):
-            cascade += 1  # the worktree an earlier refusal left detached refused it, not the lint gate
-            continue
-        lines += said or [f"roster: {op} {mark.split()[0]} rc={rc} no report line"]
-        if mark == f"#refused {op}":
-            refuse(key)  # never retried past the lint gate, and durable past this pass's digest
-        elif mark != op or not any("no op attempted" in ln for ln in said):
-            done.add(key)  # applied: never re-run
-        else:
-            continue  # roster_queue attempted nothing: retried next pass
-        holds.pop(key, None)
-        save()
-    if cascade:
-        lines.append(f"roster: CASCADE {cascade} op(s) stay pending: the worktree "
-                     f"{ctx.digest / 'state' / 'roster-wt'} is on no origin ref after an earlier refusal; "
-                     "remove it to release them")
-    save()
-    if lines or ran or "HOLD-STALE" in read(ctx.digest / "jobs" / "roster-drain"):
+    """One drain pass through roster_queue.py (`pass`), which owns the queue's
+    keys, classes, order, holds and records; this row relays its report lines
+    to the digest and each `EVENT` line to events.txt."""
+    if not (ctx.state / "roster-drain.queue").exists():
+        return
+    rc, out, err = ctx.py("tools/audit/seat/roster_queue.py", "pass", "--state", str(ctx.state),
+                          "--edit-checkout", str(ctx.repo),
+                          "--worktree", str(ctx.digest / "state" / "roster-wt"),
+                          "--lint-clone", str(ctx.state / "roster-lint"),
+                          "--budget", str(ROSTER_PASS_BUDGET_S))
+    lines = []
+    for ln in out.splitlines():
+        if ln.startswith("EVENT "):
+            event(ctx, ln[len("EVENT "):])  # durable past this pass's digest, the reason in it
+        elif ln.startswith("roster: "):
+            lines.append(ln)
+    if rc != 0:
+        lines.append(f"roster: pass rc={rc} {(err.strip().splitlines() or [''])[-1][:300]}")
+    if lines or "HOLD-STALE" in read(ctx.digest / "jobs" / "roster-drain"):
         write_job(ctx, "roster-drain", lines)  # an idle pass keeps the last drain's lines
+
+
+def postmerge_drain(ctx: Ctx) -> None:
+    """The backstop of the merges the train spooled: one postmerge.py drain pass
+    (that module owns the spool, the lock, the sync and the board lines)."""
+    if not (ctx.state / "postmerge.spool").is_dir():
+        return write_job(ctx, "postmerge-drain", [])
+    rc, out, err = ctx.py("tools/audit/seat/postmerge.py", "drain", "--queue-state", str(ctx.state))
+    lines = [ln for ln in out.splitlines() if ln.startswith("postmerge-drain: ")]  # mut:pmrelay
+    rest = [ln for ln in (out + err).splitlines() if ln and not ln.startswith("postmerge-drain: ")]
+    if rest:
+        with open(ctx.state / "postmerge.drain.log", "a") as fh:
+            fh.write("".join(f"{ln}\n" for ln in [f"beat {utc(ctx.now)}", *rest]))
+    if rc != 0:
+        lines.append(f"postmerge-drain: UNREADABLE rc={rc}: {(err.strip().splitlines() or [''])[-1][:300]}")
+    write_job(ctx, "postmerge-drain", lines)
 
 
 def plan_beat(ctx: Ctx) -> None:
@@ -513,17 +462,12 @@ def plan_beat(ctx: Ctx) -> None:
     plan, slots, seats, mirror, repo = got
     # the overlay's plan_coordinator_cap rides to replan.py; absent, replan's own default stands
     cap = ["--coordinator-cap", str(ctx.overlay["plan_coordinator_cap"])] if ctx.overlay.get("plan_coordinator_cap") else []
-    # Liveness by evidence, not the stage word (a stage-word read priced running
-    # groups as not started): the overlay's saved ref listing and in-flight PRs.
-    evidence: list = []
-    for key, flag in (("plan_live_refs", "--live-refs"), ("plan_in_flight", "--in-flight")):
-        if ctx.overlay.get(key):
-            evidence += [flag, str(ctx.overlay[key])]
+    evidence, liveness = plan_evidence(ctx, repo)
     rc, _, err = ctx.py("tools/plan/replan.py", "--out", plan, "--slots", slots, "--seats", seats,
                         *cap, *evidence)
     if rc != 0:
         last = (err.strip().splitlines() or [""])[-1]
-        return write_job(ctx, "plan-beat", [f"plan-beat: PLAN UNAVAILABLE replan rc={rc}: {last}"])
+        return write_job(ctx, "plan-beat", [f"plan-beat: PLAN UNAVAILABLE replan rc={rc}: {last}", *liveness])
     # the train log feeds the page's skip-share and train-skips table (UNAVAILABLE without it)
     train = ["--train-log", str(ctx.overlay["train_log"])] if ctx.overlay.get("train_log") else []
     rc, out, err = ctx.py("tools/audit/seat/state_docs.py", "--push", "--mirror", mirror, "--plan", plan, *train)
@@ -545,11 +489,37 @@ def plan_beat(ctx: Ctx) -> None:
                                ctx.repo, ctx.env)
         if drc != 0:
             lines.append(f"plan-beat: PAGES NOT DISPATCHED rc={drc}: {(derr.strip().splitlines() or [''])[-1]}")
-    write_job(ctx, "plan-beat", lines)
+    write_job(ctx, "plan-beat", lines + liveness)
+
+
+def plan_evidence(ctx: Ctx, repo: str) -> tuple[list, list]:
+    """(replan's liveness flags, one line per failed read). Liveness by evidence, not the
+    stage word (a stage-word read priced running groups as not started): the beat's own
+    ref listing and open pull requests, saved under state/plan-beat/; an overlay key
+    (`plan_live_refs`, `plan_in_flight`) overrides its read. A failed read leaves replan
+    without that flag and says so."""
+    d = ctx.digest / "state" / "plan-beat"
+    reads = (("plan_live_refs", "--live-refs", "refs.txt", "ls-remote",
+              ["git", "-C", str(ctx.repo), "ls-remote", "--heads", "origin"]),
+             ("plan_in_flight", "--in-flight", "inflight.json", "gh pr list",
+              ["gh", "pr", "list", "--repo", repo, "--state", "open", "--limit", "100",
+               "--json", "number,headRefOid,headRefName,isDraft"]))
+    flags, lines = [], []
+    for key, flag, name, label, argv in reads:
+        if ctx.overlay.get(key):
+            flags += [flag, str(ctx.overlay[key])]
+            continue
+        rc, out, err = ctx.run(argv, ctx.repo, ctx.env)
+        if rc != 0:
+            lines.append(f"plan-beat: liveness by stage word: {label} rc={rc}: {(err.strip().splitlines() or [''])[-1]}")
+            continue
+        atomic(d / name, out)
+        flags += [flag, str(d / name)]
+    return flags, lines
 
 
 def gantt(ctx: Ctx) -> None:
-    """sweep_gantt.py against the plan plan-beat wrote; its GANTT-SLIP and GANTT-BASELINE lines."""
+    """sweep_gantt.py against the plan plan-beat wrote; its GANTT-SLIP, GANTT-BASELINE and GANTT-ACK-STALE lines."""
     got = ctx.need("gantt", "repo", "plan_json", "gantt_roster", "gantt_acks")
     if got is None:
         return
@@ -582,7 +552,7 @@ def gantt(ctx: Ctx) -> None:
                           "--handoff-rows", str(d / "handoff-rows.tsv"), "--fired", str(d / "fired.txt"))
     if rc != 0:
         return write_job(ctx, "gantt", [f"gantt: UNREADABLE sweep_gantt rc={rc}: {(err.strip().splitlines() or [''])[-1]}"])
-    write_job(ctx, "gantt", [ln for ln in out.splitlines() if re.match(r"^GANTT-(?:SLIP|BASELINE) ", ln)])
+    write_job(ctx, "gantt", [ln for ln in out.splitlines() if re.match(r"^GANTT-(?:SLIP|BASELINE|ACK-STALE) ", ln)])
 
 
 def verdict_audit(ctx: Ctx) -> None:
@@ -757,6 +727,22 @@ def cp_owed(ctx: Ctx) -> None:
         why = next((ln for ln in out.splitlines() if ln.startswith("cp-owed: UNREADABLE")), None)
         return write_job(ctx, "cp-owed", [why or f"cp-owed: UNREADABLE rc={rc}: {(err.strip().splitlines() or [''])[-1]}"])
     write_job(ctx, "cp-owed", [ln for ln in out.splitlines() if ln.startswith("CP-OWED ")])
+
+
+def churn(ctx: Ctx) -> None:
+    """churn_guard.py scan: the flagged set is the level, each transition line an event."""
+    got = ctx.need("churn", "repo")
+    if got is None:
+        return
+    rc, out, err = ctx.py("tools/audit/seat/churn_guard.py", "scan", "--repo", got[0], "--checkout", str(ctx.repo),
+                          "--memory", str(ctx.digest / "state" / "churn.json"))
+    if rc != 0:
+        why = next((ln for ln in out.splitlines() if ln.startswith("churn: UNREADABLE")), None)
+        return write_job(ctx, "churn", [why or f"churn: UNREADABLE rc={rc}: {(err.strip().splitlines() or [''])[-1]}"])
+    for ln in out.splitlines():
+        if ln.startswith("CHURN"):
+            event(ctx, ln)
+    write_job(ctx, "churn", [ln[len("LEVEL "):] for ln in out.splitlines() if ln.startswith("LEVEL CHURN")])
 
 
 def bottleneck(ctx: Ctx) -> None:
@@ -944,9 +930,10 @@ def selftest_absorb(ctx: Ctx) -> None:
 
 
 RUN = {"tick-digest": tick_digest, "owed-check": owed_check, "roster-drain": roster_drain,
+       "postmerge-drain": postmerge_drain,
        "plan-beat": plan_beat, "gantt": gantt, "verdict-audit": verdict_audit, "pulse": pulse, "cancel-sweep": cancel_sweep, "disk": disk,
        "opener": opener, "loop-cwd": loop_cwd, "head-watch": head_watch, "audit-dispatch": audit_dispatch,
-       "outside-intake": outside_intake, "cp-owed": cp_owed, "bottleneck": bottleneck, "scorecard": scorecard,
+       "outside-intake": outside_intake, "cp-owed": cp_owed, "churn": churn, "bottleneck": bottleneck, "scorecard": scorecard,
        "ci-attempt": ci_attempt, "toolchain-promote": toolchain_promote,
        "darwin-selftest": darwin_selftest, "selftest-absorb": selftest_absorb}
 

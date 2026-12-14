@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._derive_hold_schedule GUARD_OFF 720b1445",
+  "old": "        if not bool(expensive.any()) or not bool(charging.any()):",
+  "reason": "The guard returns None when no step is expensive or none is charging. With it off: no charging step leaves `after_charge` all False, so `hold` is empty and the `if not hold.any(): return None` below returns None. No expensive step cannot occur on finite prices, since max(prices) >= p85; on NaN prices `expensive` is all False, `before_peak` is all False, and hold is empty again. Every path returns the same None. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}

@@ -96,9 +96,11 @@ READERS = {
     "tests/stress.py": "prose",
     "tools/audit/seat/ancestry_calls.sh": "fixture",
     "tools/audit/seat/body_patch.sh": "fixture",
+    "tools/audit/seat/churn_guard_selftest.py": "fixture",
     "tools/audit/seat/ci-watch.sh": "ruleset",
     "tools/audit/seat/ci_critpath.py": "generic",
     "tools/audit/seat/cloud_relay.sh": "fixture",
+    "tools/audit/seat/fixtures/churn_3907/world.json": "fixture",
     "tools/audit/seat/fixtures/ci_critpath/jobs_39619839750.json": "fixture",
     "tools/audit/seat/fixtures/ci_critpath/jobs_39625218966.json": "fixture",
     "tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44944866503.json": "fixture",
@@ -124,11 +126,11 @@ READERS = {
     "tools/policy/fixtures/red-ancestry/red/12f5d8775e1ebff95b15e4f8ac34a3df86c984fb.json": "fixture",
     "tools/policy/fixtures/red-ancestry/red/d01ba036aa210b8c6f2660c8e2985f65c764a779.json": "fixture",
     "tools/policy/fixtures/required-contexts.json": "fixture",
+    "tools/policy/inherited_reds.json": "generic",
     "tools/policy/policy_lint.mjs": "generic",
     "tools/pr/ci_predict.py": "label",
     "tools/pr/merge_main_bot.py": "fixture",
     "tools/pr/prepr.sh": "fixture",
-    "tools/release/stamp.py": "fixture",
 }
 
 

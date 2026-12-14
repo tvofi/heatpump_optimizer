@@ -11,24 +11,21 @@ past the handoff, do not wait. Rotate to a fresh context between stages (rca,
 fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, XL).
 
 1. **Never touch `VERSION`, the manifest version or the `RELEASE_NOTES.md`
-   heading** (`CLAUDE.md` rule 4). The rule is keyed on the manifest's
-   `version` field, not the file; the command is `prepr.sh` step 5's.
+   heading** (`CLAUDE.md` rule 4; `prepr.sh` refuses it).
 2. **Failing test first**, importing the production symbol (a test that
-   re-implements a formula pins nothing; `tests/README.md`). Record the
-   mutation proof in the PR body: delete the fix's production line(s), run
-   the closure, paste the failing check names, restore. **Mutate the predicate,
-   not the tail**: a line past a script's own return changes nothing, nor
-   `exit $?` to `exit 0` under `set -e` (write `|| true; exit 0`; #2709), and a
-   vacuous mutation reads exactly like a passing check.
-   A guard that classifies text by shape is driven over a generated spelling
-   corpus (case, quoting, glued options, delimiters, wrapping) with the corpus
-   size named in the body; a spelling the reviewer finds is added to it.
-   A `git archive` copy fails the #363 `recorded_at` check, and a self-test
-   needing a checkout, on every mutant, baseline included.
+   re-implements a formula pins nothing; `tests/README.md`). `## Mutation
+   proof` is the fix's own revert: run `mutant_run.py --probe --diff <base>...HEAD
+   --mutant '<file>:<line> LINE_REVERT' --cmd '<the killing check>'` on a line its
+   `--list` draws as `LINE_REVERT` (a 1:1 edit) and paste the `PROOF` line;
+   `VACUOUS` is no proof. A `HAND-OWED` or added line is mutated by hand, the
+   closure's reds pasted. **Mutate the predicate, not the tail**: a line past a
+   script's own return changes nothing, nor `exit $?` to `exit 0` under `set -e`
+   (write `|| true; exit 0`; #2709).
    **The diff's survivors are yours before the handoff; `--pin-killed` is
    `ci-autofix.md`'s.** Set `prepr.sh`'s `MUTANT_CMD` to the group's self-test
    or a `features_block.py` call (`MUTANT_IN_PLACE=1` for a checkout); it draws only
-   the first 40 mutants of added `.py` lines outside `tests/` and `dev/`. Each
+   the first 40 mutants of added `.py` lines outside `tests/` and `dev/`, and
+   one comparison per line: mutate the rest of `--list` by hand. Each
    `SURVIVED` line and step 6d unpinned site gets a killing check or an `## Unpinned
    sites` disposition: pinned by `mutation-autofix` (its lane mutates `custom_components/`
    only; a `tools/` site needs an in-tree mutant harness), a value check, or a triage under
@@ -50,24 +47,21 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    the command that produced it and the result that would have appeared had it
    been false. **Never print a conclusion beside a command** — `diff a b &&
    echo IDENTICAL`, never `diff a b; echo "(empty means identical)"`, which
-   prints either way. A figure from a sliding window, or one an instrument
-   prints, is stale after you write it: state the rule or name the instrument,
-   never the number. A learner or guard change is measured at both ends of its
+   prints either way. A learner or guard change is measured at both ends of its
    input range — an install with zero evidence, and one on the clamp — a fix
    has been worse than its bug before. A guard that refuses an actuator write
    is also driven from the previous release's persisted state, and its release
    needs no person.
 4. **Goldens that move are claimed by whoever measured the drift**, in
    `tests/golden/claimed_drift.txt` or `card_claimed_drift.txt`, with the
-   expected direction per fixture. `claims-for:` stays at the live `VERSION`.
+   expected direction per fixture.
 5. **Measure the gate's scope, then run what it names.** Derive it:
 
        D=$(mktemp -d); python3 tests/closure.py select \
          --diff $(git merge-base origin/main HEAD) --workdir "$D"
        cat "$D/scope.txt"; cat "$D/scope.run"
 
-   Key on the **mode line**, never the count (`CLAUDE.md` rule 1). Run what
-   `scope.run` and `tests/run.sh`'s `run_always` lines name, with
+   Run what `scope.run` and `tests/run.sh`'s `run_always` lines name, with
    `PYTHONPATH=tests/hastub`, leaving the rest to CI (`tests/README.md`, "The
    scoped gate"): `MODE: FULL` is a diff the gate cannot scope (a gate file,
    a doc, a scratch file: keep the body out), not CI to reproduce.
@@ -77,7 +71,9 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    **Running locally does not discharge CI.** What `scope.run` names is green,
    every red `prepr.sh` step 6d predicts is repaired before the handoff
    (a red `UNDER-SCOPED` or `INHERITED CLAIMS` is answered by naming it), and
-   the body passes `tools/pr/prepr.sh`, run on a committed tree. **Prepr runs scoped** (tvofi, 2026-11-15):
+   the body passes `tools/pr/prepr.sh`, run on a committed tree, and answers each
+   line it prints from the D12 matrix check or a changed instrument's bare
+   self-test. **Prepr runs scoped** (tvofi, 2026-11-15):
    `PREPR_SKIP_CLOSURES=1`, plus `PREPR_SKIP_CODE=1` for a text-only delta
    since the last clean run; a full run only where the change reaches what
    only it measures, the reason in the body.
@@ -124,9 +120,12 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    phenomenon states, never by searching for that instance: name a rule that enumerates the class's seams (a command,
    not a description), run it, and put every seam it returns in `## Figures` against
    its disposition — closed in this diff, already guarded, or a distinct finding named
-   by id. An un-dispositioned seam is an open seam, class not closed. A finder's
-   instrument is keyed to its instance (#592). **Every set the claim quantifies over
-   is a named rule's output, or wholly residue by a category the claim states**;
+   by id. A predicate the diff adds or changes (guard, classifier, allow-list,
+   scrub) also has its input domain enumerated, as `fix-review.md` step 6 blocks on
+   "a predicate's unguarded domain": a generated corpus run at the head (text: case,
+   quoting, glued options, delimiters, wrapping), its size in `## Figures`; a value
+   the reviewer finds joins it. An un-dispositioned seam is an open seam, class
+   not closed. **Every set the claim quantifies over is a named rule's output, or wholly residue by a category the claim states**;
    one named by examples (a list, "such as", a census of one) is neither (R11-RCA-3729-OPEN-AXIS).
    For a P2 finding, the rule step 8 names is a registry entry in `tests/entities.py`'s P2
    owners block (fact, shape, owner, dispositions), landed in the same PR, not a one-shot
@@ -157,9 +156,7 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
     exactly right while the schema accepts anything, so the probe is the
     reader's own null control.
 
-    **Say where a check encodes a design choice** (#546's settled which of two
-    artifacts was authoritative): saying so stops the next seat reading a
-    legitimate tightening as a bug.
+    **Say where a check encodes a design choice.**
 
 12. **The seam a method belongs to is its entry in `tests/seam_map.json`
     (#1539, 548c818), not its name.** A new or renamed coordinator method is
@@ -187,10 +184,9 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
     key until the two separate — never to add it and note the risk.
 
     **A fix that changes the route leaves the reported text where it was, so
-    name the route.** #714 rerouted the caller and left `worker.wait(timeout=2)`
-    in place: grepping the report's call, file and snippet reads the defect as
-    open, and grepping for their absence finds nothing and reads the same.
-    Anchor the claim to what moved: branch, registration, frame count.
+    name the route.** Grepping the report's snippet reads the defect as open,
+    and grepping for its absence reads the same (#714). Anchor the claim to
+    what moved: branch, registration, frame count.
 
 15. **A bitwise-parity claim over numpy reductions is per-architecture.**
     `np.sum(matrix, axis=1)` is not `np.sum(matrix[b])`, and neither is a
@@ -240,7 +236,14 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
       regressed, or the raise path below where only it lands the better
       architecture; a production diff also takes sound score gains in code it
       touches, dS in `## Figures`;
-    - a group's architect note (`orchestrator.md` section 5) followed; a departure is raised, not made.
+    - a diff to `custom_components/` or `www/` carries `D12.md`'s combination
+      matrix over the axes it reaches (`designer.md` step 5; an approved design's
+      is it), each row's behaviour tested, and the null control: goldens of
+      installs not setting its keys byte-identical (tvofi 2026-12-04);
+    - a group's architect note (`orchestrator.md` section 5) followed; a departure is raised, not made;
+      one step 14 forces is made, then raised. A test or acceptance ordering two
+      solves' scores (priced never above unpriced) holds by construction only on a
+      convex solve: elsewhere measure the order before building.
 
     Cost is no reason to take the worse fix; the preamble's scope still binds,
     and a fix not sound within it stops and asks the orchestrator. An
@@ -251,8 +254,9 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
 18. **What a later round or seat reruns, or a body figure needs reproduced,
     lands in the same pull request** (tvofi, 2026-10-03): a harness in
     `dev/audit/harnesses/`, a driver or env recipe in `tools/audit/seat/`,
-    classified (step 5); a one-off probe, or a reviewer's driver, stays in
-    scratch or evidence. A new harness is a predicted closures red
+    classified (step 5); a one-off probe or a reviewer's driver stays in
+    scratch or evidence, bar a `class-open` verdict's domain probe, which the
+    repair lands for step 8's rule. A new harness is a predicted closures red
     (`tests/harness_headers.py` reads the directory) that
     `tools/pr/ci_predict.py --apply-inert` repairs before the handoff.
     `git status` lists each (`git check-ignore -v` names a local exclude hiding
@@ -268,17 +272,15 @@ reason in the **commit** message: `main`'s history keeps a commit message and
 never a pull-request body — decision 0010, true under either merge method).
 
 **Ask which class the budget you fear is even measured on.** Some rows come from
-the single class named by `COORDINATOR_CLASS_NAME`; the rest from every parsed
-module. A method added outside that **class** moves none of the first group, so
-the payment question does not arise there. *Class*, not file: `coordinator.py`
-holds several; `CoordinatorContext` additions move no row. Derive the split at your merge base.
+the single class named by `COORDINATOR_CLASS_NAME`, the rest from every parsed
+module: a method added outside that *class*, not file (`coordinator.py` holds
+several; `CoordinatorContext` additions), moves none of the first group.
 
 **An empty payment pool is a halt only where a payment was owed.** Let
 `python3 tests/structure.py` name what moved at your merge base. Outside the
 coordinator class a split moves the maxima *down*; re-record them.
 
-A raise is the owner's, confirmed before the push (`CLAUDE.md` rule 2); zero
-headroom is no veto on new functionality or the better fix (#398). **The ask and the PR body list every
+Zero headroom is no veto on new functionality or the better fix (#398). **The ask and the PR body list every
 payment you considered and why each was not taken**, measured where possible,
 never a bare assertion; the reviewer judges them (`fix-review.md` step 14).
 
@@ -286,10 +288,7 @@ never a bare assertion; the reviewer judges them (`fix-review.md` step 14).
 
 Put any finding that **changes how a later stage must work** in that
 stage's own brief — `finding-propagation.md` states the test,
-what to write and where it goes, and a comment on this PR discharges none of it.
-Name the destination in your PR body — which brief, contract, carry file or
-roster received it — so the reviewer checks the destination rather than takes
-your word.
+what to write and where it goes.
 
 **A finding in your own group's seam is built in this PR, not carried.**
 `Carry: <own group>` only names a pending owner or orchestrator ruling, or a

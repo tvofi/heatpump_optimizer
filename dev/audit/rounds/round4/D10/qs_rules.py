@@ -259,11 +259,13 @@ def bronze() -> None:
     for n in PLATFORMS:
         for node in ast.walk(tree(PKG / f"{n}.py")):
             if isinstance(node, ast.ClassDef):
-                d = ast.dump(node)
+                # The rule: an entity subscribes in async_added_to_hass (and lets
+                # async_on_remove release it); a subscription anywhere else counts.
+                d = "".join(ast.dump(m) for m in node.body if getattr(m, "name", None) != "async_added_to_hass")
                 if "async_track_state_change_event" in d or "async_dispatcher_connect" in d:
                     ent_subs += 1
     rule("entity-event-setup", "bronze", "done" if ent_subs == 0 else "todo",
-         "ast: entity classes in the 6 platform modules subscribing to events",
+         "ast: entity classes in the 6 platform modules subscribing outside async_added_to_hass",
          f"entity classes subscribing directly={ent_subs} (package-wide event "
          f"subscriptions={subs}, all in coordinator.py, released via "
          f"entry.async_on_unload) -> vacuous for the entity lifecycle rule")

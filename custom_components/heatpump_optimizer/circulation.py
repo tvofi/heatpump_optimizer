@@ -22,6 +22,7 @@ from homeassistant.core import HomeAssistant
 
 from . import off_restore
 from .entry_config import EntryConfig
+from .inputs import delivers_to
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -54,7 +55,7 @@ async def command(hass: HomeAssistant, entry: Any, config: Any, pump: str, on: b
     """
     entity_id = _ENTITY_OF[pump](EntryConfig.from_mapping(config))
     record = commanded(entry)
-    if not entity_id or record.get(entity_id) == on:
+    if not entity_id or record.get(entity_id) == on or not delivers_to(hass.states.get(entity_id)):
         return
     try:
         if not on and not await off_restore.async_arm(hass, entry, config, pump):
@@ -72,13 +73,13 @@ def _pump_restored(entry: Any, entity_id: str, _value: float) -> None:
     commanded(entry).pop(entity_id, None)
 
 
-def _register(pump: str, stale: bool) -> None:
+def _register(pump: str, stale: bool, cooling: bool) -> None:
     def restorer(config: Any) -> off_restore.Restorer | None:
         entity_id = _ENTITY_OF[pump](EntryConfig.from_mapping(config))
         return off_restore.Restorer(str(entity_id), _send, neutral=1.0, restored=_pump_restored) if entity_id else None
 
-    off_restore.register_consumer(pump, restorer, stale=stale)
+    off_restore.register_consumer(pump, restorer, stale=stale, cooling=cooling)
 
 
-_register(SPACE, stale=True)
-_register(DHW, stale=False)
+_register(SPACE, stale=True, cooling=True)  # the space circuit carries the cooling
+_register(DHW, stale=False, cooling=False)  # the tap-water loop, no season's

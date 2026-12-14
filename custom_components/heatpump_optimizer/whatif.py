@@ -92,7 +92,16 @@ OVERRIDE_PARAM_FIELDS: tuple[tuple[str, str], ...] = (
 
 
 class Refused(ValueError):
-    """An override the what-if cannot price; its text is the answer's error."""
+    """An override the what-if cannot price; its text is the answer's error.
+
+    ``detail`` rides beside it in the answer: for a window spec, the rule it
+    broke and the part of the user's text that broke it (``error_reason``,
+    ``error_token``), which the service words in the user's language.
+    """
+
+    def __init__(self, message: str, detail: Mapping[str, str] | None = None) -> None:
+        super().__init__(message)
+        self.detail = dict(detail or {})
 
 
 def scratch_copies(config: Any, params: Any, overrides: Mapping[str, Any]) -> tuple[Any, Any]:
@@ -125,7 +134,10 @@ def scratch_copies(config: Any, params: Any, overrides: Mapping[str, Any]) -> tu
                 scratch_params.dhw_windows = parse_windows(spec)
                 scratch_params.dhw_weekly_windows = parse_weekly_windows(spec)
             except DHWWindowError as err:
-                raise Refused(f"invalid_windows: {err}") from err
+                raise Refused(
+                    f"invalid_windows: {err}",
+                    {"error_reason": err.reason, "error_token": err.token},
+                ) from err
     return scratch_config, scratch_params
 
 

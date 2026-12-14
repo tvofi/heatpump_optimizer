@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:describe_problem RETURN_DEL 3a7f51f9",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    return f'{entry[\"entity_id\"]}: {word}'",
+  "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=3."
+}

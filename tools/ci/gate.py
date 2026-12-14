@@ -378,7 +378,12 @@ def judge(ctx: dict, claim: dict, get, reaches=reaches_custom_components, sleep=
 
 
 def refresh(ctx: dict, get, post) -> tuple[int, list[str]]:
-    """Re-run the `gate` of every completed run at this live head whose latest gate is green."""
+    """Re-run the `gate` of every completed run at this live head whose latest
+    gate is green and started before this run's event: a gate that started at
+    or after it already judged a state holding the event, and its re-run is a
+    deferral red only the sweep clears (carry 2). The event's instant is this
+    run's own `created_at` in the same listing; a listing without this run
+    re-runs every green gate, as before."""
     _, pr, _ = derive(ctx)
     if ctx["event_name"] not in ("pull_request", "pull_request_review") or not pr:
         return 0, ["NOTICE refresh acts on pull_request and review events only"]
@@ -388,7 +393,9 @@ def refresh(ctx: dict, get, post) -> tuple[int, list[str]]:
     if lp["head"]["sha"] != ctx["head"]:
         return 0, [f"NOTICE PR {pr} has moved past {ctx['head'][:12]}; nothing to refresh"]
     rc, log = 0, []
-    for r in ghapi.paginate(f"repos/{ctx['repo']}/actions/workflows/ci.yml/runs", {"head_sha": ctx["head"]}, get=get):
+    runs = list(ghapi.paginate(f"repos/{ctx['repo']}/actions/workflows/ci.yml/runs", {"head_sha": ctx["head"]}, get=get))
+    event_at = next((r.get("created_at") for r in runs if r["id"] == ctx["run_id"]), None)
+    for r in runs:
         if r["id"] == ctx["run_id"] or r["status"] != "completed":
             continue
         g = [j for j in ghapi.paginate(f"repos/{ctx['repo']}/actions/runs/{r['id']}/jobs", {"filter": "latest"}, get=get)
@@ -397,6 +404,9 @@ def refresh(ctx: dict, get, post) -> tuple[int, list[str]]:
             continue
         if int(r.get("run_attempt", 1)) >= ATTEMPT_CAP:
             log.append(f"SKIP run {r['id']} at attempt {r['run_attempt']}: push a new commit")
+            continue
+        if event_at and (g[0].get("started_at") or "") >= event_at:
+            log.append(f"SKIP run {r['id']}: its gate started {g[0]['started_at']}, at or after this event ({event_at})")
             continue
         st, _, _ = post(f"repos/{ctx['repo']}/actions/jobs/{g[0]['id']}/rerun")
         log.append(f"{'RERUN' if st in (201, 204) else 'FAIL rerun'} run {r['id']} gate job {g[0]['id']}: HTTP {st}")
@@ -1138,6 +1148,25 @@ def self_test() -> int:
     check("refresh re-runs a completed green gate, never one at the cap, never its own run",
           (rc, posted), (0, [f"repos/{repo}/actions/jobs/9/rerun"]))
     check("refresh at a fork head is a notice", refresh(ctx, fake(lp=fork), None)[0], 0)
+    # Carry 2: a green gate that started at or after this run's event (its own created_at) already
+    # judged the event; only one that started before it is stale and re-run (null control).
+    def gate_started(at):
+        base = fake(runs=[{"id": 50, "status": "completed", "run_attempt": 1},
+                          {"id": 100, "status": "in_progress", "run_attempt": 1, "created_at": "2026-12-01T10:00:00Z"}])
+
+        def get(path, params=None):
+            st, h, body = base(path, params)
+            if path.endswith("/runs/50/jobs"):
+                body = {"jobs": [{**body["jobs"][0], "started_at": at}]}
+            return st, h, body
+        return get
+    for label, at, want in (("a gate started after this run's event is not re-run", "2026-12-01T10:00:30Z", []),
+                            ("null: a gate started at the event's own second is not re-run", "2026-12-01T10:00:00Z", []),
+                            ("null: a gate started before the event is re-run", "2026-12-01T09:59:00Z",
+                             [f"repos/{repo}/actions/jobs/9/rerun"])):
+        posted = []
+        rc, log = refresh(ctx, gate_started(at), lambda p, b=None: (posted.append(p), (201, {}, None))[1])
+        check(f"refresh, carry 2: {label}", (rc, posted), (0, want))
     # GATE-BUSY-REQUEUED-NEEDS: a gate re-run re-queues its skipped needs; the run is then busy() to
     # every other gate until they finish. The constructed two-attempt fixture (attempt 1 every need
     # concluded, attempt 2 `pr-contract / pr-contract` queued) is read through read_api().

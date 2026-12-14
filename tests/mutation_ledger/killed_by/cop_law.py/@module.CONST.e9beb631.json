@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:<module> CONST e9beb631",
+  "killed_by": "tests/features_model.py",
+  "old": "CARNOT_RATIO_FLOOR = 0.25",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`CARNOT_RATIO_FLOOR = 0.5`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

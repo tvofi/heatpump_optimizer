@@ -46,8 +46,8 @@ def main() -> None:
     ties = tie_diff = ctl = ctl_diff = 0
     max_ulps = 0
     for _ in range(CASES):
-        prev = rng.uniform(f.BUFFER_AMBIENT_TEMP + f.BUFFER_COOLING_MIN_DELTA + 1.0, 90.0)
-        cur = rng.uniform(f.BUFFER_AMBIENT_TEMP + f.BUFFER_COOLING_MIN_DELTA, prev)
+        prev = rng.uniform(f.DEFAULT_TANK_ROOM_TEMP + f.BUFFER_COOLING_MIN_DELTA + 1.0, 90.0)
+        cur = rng.uniform(f.DEFAULT_TANK_ROOM_TEMP + f.BUFFER_COOLING_MIN_DELTA, prev)
         dt = rng.uniform(f.BUFFER_COOLING_MIN_SAMPLE_HOURS, f.BUFFER_COOLING_MAX_SAMPLE_HOURS)
         first = f.fold_buffer_cooling(1.0, prev, cur, dt, BOUNDS)
         if first is None:

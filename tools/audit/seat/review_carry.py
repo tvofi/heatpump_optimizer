@@ -346,6 +346,40 @@ def self_test():
     v, _, _, _ = answer(reviewed, bot)
     check("a bot-subject commit after a code move answers FRESH-REVIEW", v, FRESH)
 
+    # mutation-autofix's pin commit alone (tests.yml, github-actions[bot],
+    # `ci: pin killed mutants`) leaves the reviewed diff where it was, so the
+    # review it follows carries and no reviewer is re-dispatched. The arm is
+    # app_approve.sh's bot_paths/bot_author, the same one the merge verdict
+    # carries through; a row the reviewed head already holds stays reviewed
+    # content, so a pin rewriting it, or one by another author, is a re-review.
+    def pin(parent, path, text, email="41898282+github-actions[bot]@users.noreply.github.com"):
+        _t(seat, "checkout", "-q", "--detach", parent)
+        os.makedirs(os.path.dirname(os.path.join(seat, path)), exist_ok=True)
+        with open(os.path.join(seat, path), "w") as fh:
+            fh.write(text)
+        _t(seat, "add", path)
+        who = {"GIT_%s_%s" % (r, k): x for r in ("AUTHOR", "COMMITTER")
+               for k, x in (("NAME", "github-actions[bot]"), ("EMAIL", email))}
+        subprocess.run(["git", "-C", seat, "commit", "-q", "-m", "ci: pin killed mutants"],
+                       check=True, env={**_GIT_ENV, **who})
+        return _t(seat, "rev-parse", "HEAD").strip()
+
+    _t(seat, "checkout", "-q", "-b", "fix/pin", reviewed)
+    os.makedirs(os.path.join(seat, "tests", "mutation_ledger"))
+    with open(os.path.join(seat, "tests", "mutation_ledger", "a.json"), "w") as fh:
+        fh.write("{\"row\": \"reviewed\"}\n")
+    _t(seat, "add", "tests")
+    pin_base = _commit(seat, "reviewed: the code and its ledger row")
+    # Each arm reads its own answer, never a name an earlier arm bound.
+    check("a mutation-autofix pin commit adding a ledger row answers CARRY",
+          answer(pin_base, pin(pin_base, "tests/mutation_ledger/b.json", "{\"row\": \"pinned\"}\n"))[0], CARRY)
+    check("a pin commit rewriting a ledger row the reviewed head holds answers FRESH-REVIEW",
+          answer(pin_base, pin(pin_base, "tests/mutation_ledger/a.json", "{\"row\": \"rewritten\"}\n"))[0], FRESH)
+    check("the same pin commit under the bot's name and another email answers FRESH-REVIEW",
+          answer(pin_base, pin(pin_base, "tests/mutation_ledger/b.json", "{\"row\": \"pinned\"}\n",
+                               email="someone@example.invalid"))[0], FRESH)
+    _t(seat, "checkout", "-q", "fix/x")
+
     # L6: a commit of the branch's own that leaves the reviewed patch as it
     # was -- a revert and its re-apply -- carries; a re-apply one byte away
     # does not. Both are non-merge commits, so only app_approve.sh decides.

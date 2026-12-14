@@ -35,8 +35,8 @@ a stripped match, `<GROUP>: <topic words>` for an exact one.
 
 ORDER (P337 rule 2, P350): `open-priority.txt` lists topics, one per line (`#`
 comments), `open-cap.txt` the cap (default 2); both are re-read every pass. A
-hotfix topic (R10-HOTFIX-*, or a group `roster_lib.is_hotfix` counts, which
-includes `kind` "bug"), then an outside one (`roster_lib.is_outside`) or a
+hotfix topic (R10-HOTFIX-*, or a group `roster_lib.is_hotfix` counts: the
+flag or the name), then an outside one (`roster_lib.is_outside`) or a
 critical-path one (`roster_lib.critical_path`), one class unordered between
 them (owner rulings tvofi 2026-11-07, triage P420, and 2026-11-08), is never
 behind a topic of a later class, whatever the file says. Within a class a
@@ -130,7 +130,7 @@ def default_class(topic: str, group: str | None, critical, outside=frozenset(),
     record, 3 the rest. Owner rulings tvofi 2026-11-07 (triage P420) and
     2026-11-08: hotfix, then the outside requests with the critical path, then
     today's order. A hotfix is a hotfix topic or group name, or a group in
-    `hotfix` (`roster_lib.is_hotfix`, which also counts `kind` "bug")."""
+    `hotfix` (`roster_lib.is_hotfix`: the flag or the name only)."""
     if topic.startswith("r10-hotfix-") or (group or "").startswith("R10-HOTFIX-"):
         return 0
     if group and roster_lib.norm_group(group) in hotfix:
@@ -159,6 +159,15 @@ def order(items, priority: list, critical, outside=frozenset(), hotfix=frozenset
         return max(above, default=-1) + 0.5
 
     return sorted(items, key=lambda x: (min(cls[x[0]], FENCED + 1), pos(x[0]), cls[x[0]], x[2] or 0, x[0]))
+
+
+def classes(ros: dict) -> tuple:
+    """(critical, outside, hotfix) normalized group sets of a roster: `order`'s class inputs,
+    shared with the tick's OWED handoff list so the two never order apart."""
+    gs = ros.get("groups", []) if isinstance(ros, dict) else []
+    name = lambda g: roster_lib.norm_group(str(g.get("group") or ""))
+    return ({roster_lib.norm_group(g) for g in roster_lib.critical_path(ros)},
+            {name(g) for g in gs if roster_lib.is_outside(g)}, {name(g) for g in gs if roster_lib.is_hotfix(g)})
 
 
 def stem(topic: str) -> str:
@@ -213,8 +222,10 @@ class World:
         rc = d / f"t-{stem(topic)}.rc"
         rc.unlink(missing_ok=True)
         # Paths and the topic travel as arguments, never as shell text: a ref name may hold `$(...)`.
-        cmd = 'o=$0; l=$1; r=$2; shift 2; bash "$o" "$@" > "$l" 2>&1; echo $? > "$r"'
-        argv = ["bash", "-c", cmd, str(self.opener), str(d / f"t-{stem(topic)}.log"), str(rc), topic, sha, title, group]
+        # Errexit, as countermeasure B requires of every `bash -c` outside INERT; the opener's
+        # status is caught by `||`, so a failed open still writes its rc rather than none.
+        cmd = 'o=$0; l=$1; r=$2; shift 2; s=0; bash "$o" "$@" > "$l" 2>&1 || s=$?; echo $s > "$r"'
+        argv = ["bash", "-e", "-c", cmd, str(self.opener), str(d / f"t-{stem(topic)}.log"), str(rc), topic, sha, title, group]
         return subprocess.Popen(argv, cwd=self.repo, start_new_session=True, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).pid
 
@@ -302,9 +313,7 @@ def run_pass(board: str, world, sd: Path, now: float, out=print) -> dict:
     main = tips.get("refs/heads/main", "")
     ros = world.roster()
     groups = set(roster_lib.groups_of(ros))
-    critical = {roster_lib.norm_group(g) for g in roster_lib.critical_path(ros)}
-    outside = {roster_lib.norm_group(str(g.get("group") or "")) for g in ros.get("groups", []) if roster_lib.is_outside(g)}
-    hotfix = {roster_lib.norm_group(str(g.get("group") or "")) for g in ros.get("groups", []) if roster_lib.is_hotfix(g)}
+    critical, outside, hotfix = classes(ros)
     titles = _load(sd / "open-titles.json", {})
     priority = _lines(sd / "open-priority.txt")
     try:

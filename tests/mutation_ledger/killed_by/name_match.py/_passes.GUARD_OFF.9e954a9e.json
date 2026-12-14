@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/name_match.py:_passes GUARD_OFF 9e954a9e",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if role.device_classes and (record.device_class or \"\").lower() not in role.device_classes:",
+  "reason": "Recorded by the R11-MUTPIN-name-match fixer with tools/audit/seat/mutant_run.py --spec, its command tests/features_surface.py: GUARD_OFF (`if False:`) KILLED at the pinning head and SURVIVED at its base 3f27f27d60, which has no name_match span in that script, NULL surviving at both; the killing check, in the span R11-MUTPIN-name-match: a role's device class refuses a candidate that lacks it, name and unit notwithstanding."
+}

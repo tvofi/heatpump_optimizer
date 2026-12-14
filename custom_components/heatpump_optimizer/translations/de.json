@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Einrichtung des Wärmepumpen-Optimierers",
-        "description": "Wähle eine Preisquelle und eine Wettervorhersage. Ein Tibber-Token ist nur erforderlich, wenn die Preise von Tibber kommen. Optionale Sensoren folgen auf dem nächsten Bildschirm.",
+        "description": "Wähle eine Preisquelle und eine Wettervorhersage. Ein Tibber-Token ist nur erforderlich, wenn die Preise von Tibber kommen. Optionale Sensoren folgen auf dem nächsten Bildschirm. Dies ist experimentelle Software und ein privates Hobbyprojekt, bereitgestellt wie besehen und ohne jegliche Gewährleistung; jede Nutzung erfolgt ganz auf eigenes Risiko.",
         "data": {
           "name": "Name für diese Integration",
           "price_source": "Quelle für den Strompreis",
@@ -145,14 +145,14 @@
       },
       "dhw": {
         "title": "Warmwasserkonfiguration",
-        "description": "Teile dem Optimierer mit, wann du tatsächlich Warmwasser benötigst. Er garantiert dann in diesen Zeiträumen eine nutzbare Speichertemperatur und erwärmt das Wasser vorher in den günstigsten Stunden. Außerhalb dieser Zeiträume darf der Speicher auskühlen, sodass keine Energie darauf verwendet wird, Wasser warm zu halten, das niemand nutzt.",
+        "description": "Teile dem Optimierer mit, wann du tatsächlich Warmwasser benötigst. Er zielt dann darauf ab, in diesen Zeiträumen eine nutzbare Speichertemperatur bereitzuhalten, und erwärmt das Wasser vorher in den günstigsten Stunden. Außerhalb dieser Zeiträume darf der Speicher auskühlen, sodass keine Energie darauf verwendet wird, Wasser warm zu halten, das niemand nutzt.",
         "data": {
           "dhw_tank_volume": "Größe des Warmwasserspeichers",
           "dhw_setpoint": "Höchste Speichertemperatur beim Laden",
           "dhw_min_temperature": "Benötigte Warmwassertemperatur",
           "dhw_daily_consumption": "Warmwasserverbrauch pro Tag",
           "dhw_cooling_rate": "Wärmeverlust des Speichers (gelernt)",
-          "dhw_schedule_enabled": "Warmwasser nur zu festgelegten Zeiten garantieren",
+          "dhw_schedule_enabled": "Warmwasser nur zu festgelegten Zeiten einplanen",
           "dhw_windows": "Wann du Warmwasser benötigst",
           "dhw_legionella_enabled": "Legionellenschaltung ausführen",
           "dhw_legionella_interval_days": "Intervall der Legionellenschaltung",
@@ -161,16 +161,16 @@
           "dhw_enabled": "Das Haus hat einen Warmwasserspeicher"
         },
         "data_description": {
-          "dhw_schedule_enabled": "Ein: Warmwasser wird nur in den unten genannten Zeiten garantiert, dazwischen darf der Speicher auskühlen. Aus: Der Speicher wird rund um die Uhr heiß gehalten, was spürbar mehr kostet.",
+          "dhw_schedule_enabled": "Ein: Der Plan zielt nur in den unten genannten Zeiten auf Warmwasser, dazwischen darf der Speicher auskühlen. Aus: Der Speicher wird rund um die Uhr heiß gehalten, was spürbar mehr kostet.",
           "dhw_windows": "Zeiten, in denen Warmwasser verfügbar sein muss, z. B. 06:00-08:30, 17:00-22:00. Verschiedene Tage können mit einer Tagesauswahl unterschiedliche Zeiten erhalten: 'weekdays 06:00-08:30, weekend 08:00-09:30', oder bestimmte Tage: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Ohne Tagesauswahl gelten die Zeiten täglich.",
-          "dhw_min_temperature": "Die Temperatur, die der Speicher in den oben genannten Zeiträumen garantiert erreicht. Etwa 45 °C genügen für eine normale Dusche.",
+          "dhw_min_temperature": "Die Temperatur, die der Plan im Speicher in den oben genannten Zeiträumen erreichen will. Etwa 45 °C genügen für eine normale Dusche.",
           "dhw_idle_min_temperature": "Wie kalt der Speicher außerhalb dieser Zeiträume werden darf. Niedriger spart mehr. Der Standardwert entspricht in etwa der Raumtemperatur, sodass überhaupt keine Energie aufgewendet wird.",
           "dhw_setpoint": "Eine Obergrenze für das Laden, kein Ziel. Vor jeder Warmwasserperiode wird der Speicher auf die Temperatur gebracht, die der erwartete Warmwasserverbrauch erfordert, zwischen „Benötigte Warmwassertemperatur“ und dieser Grenze; höher wird er nur gefüllt, wenn sich das Speichern zusätzlicher günstiger Wärme lohnt. Der Anti-Legionellen-Zyklus ist die Ausnahme und kann den Speicher über diese Grenze hinaus erhitzen.",
           "dhw_tank_volume": "Liter. Ein größerer Speicher nimmt mehr günstigen Strom auf und kann mehr teure Stunden überspringen.",
           "dhw_daily_consumption": "Ungefähr, wie viele Liter Warmwasser dein Haushalt pro Tag verbraucht. Dient zur Berechnung, wie viel vor jedem Zeitraum gespeichert werden muss.",
           "dhw_cooling_rate": "Wie schnell der Speicher auskühlt, wenn niemand Warmwasser nutzt, gemessen bei 45 °C in einem 20 °C warmen Raum. Das ist nur ein Startwert: Die Integration misst die tatsächliche Auskühlung deines Speichers und verfeinert den Wert automatisch. Ein Speicher, der die Wärme gut hält, kann früher im Voraus geladen werden, sodass mehr des Heizens in günstige Stunden fällt.",
-          "dhw_legionella_enabled": "Da der Speicher nun lange Zeit kühl bleiben darf, wird er regelmäßig so heiß aufgeheizt, dass Legionellen abgetötet werden. Dringend empfohlen.",
-          "dhw_legionella_temperature": "60 °C sind die übliche Empfehlung.",
+          "dhw_legionella_enabled": "Da der Speicher nun lange Zeit kühl bleiben darf, wird er regelmäßig auf die unten genannte Temperatur aufgeheizt. Ob dieser Zyklus laufen soll, richtet sich nach den örtlichen Vorgaben; frage deinen Installateur.",
+          "dhw_legionella_temperature": "Die Temperatur, auf die jeder Zyklus den Speicher aufheizt. Den Wert geben die örtlichen Vorgaben oder dein Installateur vor.",
           "dhw_legionella_interval_days": "Wie oft die Desinfektionsaufheizung läuft. Sie wird in die günstigste Stunde vor jeder Frist gelegt.",
           "dhw_enabled": "Ein: Warmwasser wird geplant und der Speicher geladen. Lass es aus, solange die Wärmepumpe nicht wirklich einen Speicher beheizt – die übrigen Felder gelten nur, wenn dies eingeschaltet ist."
         }
@@ -207,7 +207,7 @@
           "solar_radiation_entity": "Sensor für Sonneneinstrahlung",
           "solar_forecast_source": "Quelle der Sonneneinstrahlung",
           "solar_location": "Standort der Sonneneinstrahlung",
-          "floor_return_temp_entity": "Rücklauftemperatursensor Fußbodenheizung",
+          "floor_return_temp_entity": "Rücklauftemperatursensor Fußboden- oder Heizkörperkreis",
           "lower_floor_temp_entity": "Temperatursensor Untergeschoss",
           "dhw_temp_entity": "Temperatursensor Warmwasserspeicher",
           "buffer_tank_temp_entity": "Temperatursensor Pufferspeicher",
@@ -223,14 +223,14 @@
           "solar_radiation_entity": "Optional. Sonneneinstrahlung in W/m², an deinem Haus gemessen. Sie sagt dem Optimierer, wie viel Solarwärme das Haus gerade erhält; er nutzt das für den aktuellen Zustand und für das Lernen. Die erwartete Sonne später am Tag stammt aus „Quelle der Sonneneinstrahlung“, nicht von diesem Sensor.",
           "solar_forecast_source": "Woher die Sonneneinstrahlung stammt. „Wetter-Entität“ nutzt deine Wetter-Integration, die Einstrahlung oft gar nicht bereitstellt. „Open-Meteo“ ruft eine kostenlose Vorhersage für den unten angegebenen Standort ab; ein Konto ist nicht nötig.",
           "solar_location": "Koordinaten für die Open-Meteo-Einstrahlungsvorhersage. Standardmäßig der Standort deines Zuhauses in Home Assistant. Wird nur verwendet, wenn die Quelle Open-Meteo ist.",
-          "floor_return_temp_entity": "Optional. Ein Sensor im Fußbodenkreis selbst: das Wasser, das aus den Fußbodenkreisen zurückkommt, nach Pufferspeicher oder Mischventil. Damit wird geschätzt, wie viel Wärme der Estrich hält. Nicht den Rücklaufsensor der Wärmepumpe verwenden: Bei einer Anlage mit Pufferspeicher misst er den Kreis der Wärmepumpe, weit wärmer als der Boden, und der Plan hielte den Estrich für voll und plante keine Heizung. Ein Wert mehr als 12 K über dem Raum wird ignoriert und meldet einen Reparaturhinweis. Leer lassen, wenn es keinen Sensor im Fußbodenkreis gibt.",
+          "floor_return_temp_entity": "Optional. Ein Sensor im Fußbodenkreis selbst (bei einem Untergeschoss mit Heizkörpern im Heizkörperkreis): das Wasser, das aus diesem Kreis zurückkommt, nach Pufferspeicher oder Mischventil. Damit wird geschätzt, wie viel Wärme dieser Kreis hält. Nicht den Rücklaufsensor der Wärmepumpe verwenden: Bei einer Anlage mit Pufferspeicher misst er den Kreis der Wärmepumpe, weit wärmer als dieser Kreis, und der Plan hielte ihn für voll und plante keine Heizung. Ein Wert mehr als 12 K über dem Raum wird ignoriert und meldet einen Reparaturhinweis. Leer lassen, wenn es keinen Sensor in diesem Kreis gibt.",
           "lower_floor_temp_entity": "Optional, nur Zwei-Zonen. Ein echtes Thermometer in der unteren Zone. Ohne eines wird das Untergeschoss mit dem Wert des Hauptraumsensors geplant und dargestellt, sodass ein Erdgeschoss, das wärmer oder kälter ist als oben, unsichtbar bleibt.",
           "dhw_temp_entity": "Optional, aber empfohlen. Die tatsächliche Speichertemperatur. Ermöglicht außerdem, dass ein manueller Warmwasser-Boost den Legionellen-Timer zurücksetzt.",
-          "buffer_tank_temp_entity": "Optional. Wenn gesetzt, lernt die Integration, wie schnell der Pufferspeicher Wärme verliert, statt sich auf die konfigurierte Schätzung zu verlassen.",
+          "buffer_tank_temp_entity": "Optional. Wenn gesetzt, lernt die Integration, wie schnell der Pufferspeicher Wärme verliert, statt sich auf die konfigurierte Schätzung zu verlassen. Mit Holzkessel und ohne Zwei-Speicher-Modell ist dieser Fühler zudem die Wärmepumpenseite der Holzmischung: ohne ihn rechnet der Plan einem Feuer nichts an, außer der Puffer ist ein Kombispeicher, dessen Warmwasserfühler einen Wert liefert.",
           "heat_pump_mode_entity": "Optional. Die eigene Betriebsartwahl der Pumpe – Kühlen, Heizen, Warmwasser oder eine Kombination aus zwei. Nur lesend, es sei denn, die Steuerung der Pumpenaufgabe ist auf „Steuern“ gesetzt. Eine Pumpe im Kühl- oder reinen Warmwasserbetrieb kann das Haus nicht heizen, und eine im reinen Heizbetrieb kann kein Warmwasser bereiten; ohne diese Angabe kann der Plan also Wärme versprechen, die die Pumpe gerade nicht liefern kann. Bleibt das Feld leer, geht der Optimierer davon aus, dass die Pumpe alles kann.",
           "heat_pump_defrost_entity": "Optional. Ein, solange die Pumpe den Kreislauf umkehrt, um Reif vom Außenregister zu schmelzen. Der während einer Abtauung eingekaufte Strom geht ins Register statt ins Haus. Beachte, dass viele Pumpen nur alle paar Minuten abgefragt werden, sodass kurze Abtauungen völlig übersehen werden: Dies ist eine Stichprobe der Abtauaktivität, keine Stoppuhr.",
           "heat_pump_online_entity": "Optional, aber bei einer cloudverbundenen Pumpe dringend empfohlen. Ein, solange die Pumpe tatsächlich erreichbar ist. Eine Cloud-Integration kann ihre zuletzt bekannten Werte weiter veröffentlichen, obwohl die Pumpe selbst vom Netzwerk getrennt ist; dadurch wirken alle anderen Sensoren völlig aktuell, und dies ist das einzige Signal, das etwas anderes anzeigt. Bei einer lokalen Verbindung (LAN) werden die Sensoren von selbst nicht verfügbar und dies bringt wenig.",
-          "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex."
+          "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex. Mit Störungspause ein (Standard) setzt eine Störung, die 10 Minuten lang ein ist, auch die Ansteuerung der Pumpe aus, bis sie vorbei ist."
         },
         "sections": {
           "indoor": {
@@ -262,7 +262,7 @@
             "data": {
               "buffer_tank_temp_entity": "Temperatursensor Pufferspeicher",
               "dhw_temp_entity": "Temperatursensor Warmwasserspeicher",
-              "floor_return_temp_entity": "Rücklauftemperatursensor Fußbodenheizung",
+              "floor_return_temp_entity": "Rücklauftemperatursensor Fußboden- oder Heizkörperkreis",
               "heat_pump_defrost_entity": "Abtauen",
               "heat_pump_fault_entity": "Störungsmeldung",
               "heat_pump_mode_entity": "Betriebsart der Wärmepumpe",
@@ -271,11 +271,11 @@
               "lower_floor_temp_entity": "Temperatursensor Untergeschoss"
             },
             "data_description": {
-              "buffer_tank_temp_entity": "Optional. Wenn gesetzt, lernt die Integration, wie schnell der Pufferspeicher Wärme verliert, statt sich auf die konfigurierte Schätzung zu verlassen.",
+              "buffer_tank_temp_entity": "Optional. Wenn gesetzt, lernt die Integration, wie schnell der Pufferspeicher Wärme verliert, statt sich auf die konfigurierte Schätzung zu verlassen. Mit Holzkessel und ohne Zwei-Speicher-Modell ist dieser Fühler zudem die Wärmepumpenseite der Holzmischung: ohne ihn rechnet der Plan einem Feuer nichts an, außer der Puffer ist ein Kombispeicher, dessen Warmwasserfühler einen Wert liefert.",
               "dhw_temp_entity": "Optional, aber empfohlen. Die tatsächliche Speichertemperatur. Ermöglicht außerdem, dass ein manueller Warmwasser-Boost den Legionellen-Timer zurücksetzt.",
-              "floor_return_temp_entity": "Optional. Ein Sensor im Fußbodenkreis selbst: das Wasser, das aus den Fußbodenkreisen zurückkommt, nach Pufferspeicher oder Mischventil. Damit wird geschätzt, wie viel Wärme der Estrich hält. Nicht den Rücklaufsensor der Wärmepumpe verwenden: Bei einer Anlage mit Pufferspeicher misst er den Kreis der Wärmepumpe, weit wärmer als der Boden, und der Plan hielte den Estrich für voll und plante keine Heizung. Ein Wert mehr als 12 K über dem Raum wird ignoriert und meldet einen Reparaturhinweis. Leer lassen, wenn es keinen Sensor im Fußbodenkreis gibt.",
+              "floor_return_temp_entity": "Optional. Ein Sensor im Fußbodenkreis selbst (bei einem Untergeschoss mit Heizkörpern im Heizkörperkreis): das Wasser, das aus diesem Kreis zurückkommt, nach Pufferspeicher oder Mischventil. Damit wird geschätzt, wie viel Wärme dieser Kreis hält. Nicht den Rücklaufsensor der Wärmepumpe verwenden: Bei einer Anlage mit Pufferspeicher misst er den Kreis der Wärmepumpe, weit wärmer als dieser Kreis, und der Plan hielte ihn für voll und plante keine Heizung. Ein Wert mehr als 12 K über dem Raum wird ignoriert und meldet einen Reparaturhinweis. Leer lassen, wenn es keinen Sensor in diesem Kreis gibt.",
               "heat_pump_defrost_entity": "Optional. Ein, solange die Pumpe den Kreislauf umkehrt, um Reif vom Außenregister zu schmelzen. Der während einer Abtauung eingekaufte Strom geht ins Register statt ins Haus. Beachte, dass viele Pumpen nur alle paar Minuten abgefragt werden, sodass kurze Abtauungen völlig übersehen werden: Dies ist eine Stichprobe der Abtauaktivität, keine Stoppuhr.",
-              "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex.",
+              "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex. Mit Störungspause ein (Standard) setzt eine Störung, die 10 Minuten lang ein ist, auch die Ansteuerung der Pumpe aus, bis sie vorbei ist.",
               "heat_pump_mode_entity": "Optional. Die eigene Betriebsartwahl der Pumpe – Kühlen, Heizen, Warmwasser oder eine Kombination aus zwei. Nur lesend, es sei denn, die Steuerung der Pumpenaufgabe ist auf „Steuern“ gesetzt. Eine Pumpe im Kühl- oder reinen Warmwasserbetrieb kann das Haus nicht heizen, und eine im reinen Heizbetrieb kann kein Warmwasser bereiten; ohne diese Angabe kann der Plan also Wärme versprechen, die die Pumpe gerade nicht liefern kann. Bleibt das Feld leer, geht der Optimierer davon aus, dass die Pumpe alles kann.",
               "heat_pump_online_entity": "Optional, aber bei einer cloudverbundenen Pumpe dringend empfohlen. Ein, solange die Pumpe tatsächlich erreichbar ist. Eine Cloud-Integration kann ihre zuletzt bekannten Werte weiter veröffentlichen, obwohl die Pumpe selbst vom Netzwerk getrennt ist; dadurch wirken alle anderen Sensoren völlig aktuell, und dies ist das einzige Signal, das etwas anderes anzeigt. Bei einer lokalen Verbindung (LAN) werden die Sensoren von selbst nicht verfügbar und dies bringt wenig.",
               "heat_pump_switch_entity": "Optional. Ein Schalter, mit dem die Wärmepumpe in teuren Stunden ausgeschaltet wird.",
@@ -373,7 +373,7 @@
           "heat_pump_supply_temp_entity": "Der Sensor für die Austrittswassertemperatur (T1) der Wärmepumpe, wird nur vorgeschlagen, solange dieser Platz leer ist.",
           "heat_pump_return_temp_entity": "Der Sensor für die Eintrittswassertemperatur (Tw-in) der Wärmepumpe, wird nur vorgeschlagen, solange dieser Platz leer ist.",
           "heat_pump_capacity_limited_entity": "Der Sensor der Wärmepumpe für aktiven Nachtmodus (Frequenzreduzierung), wird nur vorgeschlagen, solange dieser Platz leer ist.",
-          "heat_pump_fault_entity": "Die Störungsmeldung der Wärmepumpe (Fault Alarm der Tuya-Integration, HP Alarm des GCHV-Pakets), nur vorgeschlagen, solange dieser Platz leer ist. Wird sie übernommen, pausiert der Optimierer sein Lernen, solange die Wärmepumpe eine Störung meldet, und verwirft eine Messung des Betriebswechsels mit einer Störung darin. Die GCHV-Alarmregister melden auch nicht blockierende Warnungen, die hier ebenfalls als Störung gelten.",
+          "heat_pump_fault_entity": "Die Störungsmeldung der Wärmepumpe (Fault Alarm der Tuya-Integration, HP Alarm des GCHV-Pakets), nur vorgeschlagen, solange dieser Platz leer ist. Wird sie übernommen, pausiert der Optimierer sein Lernen, solange die Wärmepumpe eine Störung meldet, und verwirft eine Messung des Betriebswechsels mit einer Störung darin. Mit Störungspause ein (Standard) setzt eine Störung, die 10 Minuten lang ein ist, auch die Ansteuerung der Pumpe aus, bis sie vorbei ist. Die GCHV-Alarmregister melden auch nicht blockierende Warnungen, die hier ebenfalls als Störung gelten.",
           "heat_pump_fault_text_entities": "Der Störungsbeschreibungs-Sensor der Wärmepumpe (Fault Description der Tuya-Integration), nur vorgeschlagen, solange dieser Platz leer ist. Codes, Beginn und Ende jeder Störung werden dann für Diagnose herunterladen gespeichert."
         }
       }
@@ -383,10 +383,11 @@
       "tibber_token_required": "Ein Tibber-Token ist erforderlich, wenn die Preisquelle Tibber ist.",
       "price_entity_required": "Ein Preissensor ist erforderlich, wenn die Preisquelle eine Entität ist.",
       "cannot_connect": "Tibber konnte zur Prüfung des Tokens nicht erreicht werden. Prüfe die Internetverbindung und versuche es erneut.",
-      "invalid_dhw_windows": "Diese Zeitfenster konnten nicht gelesen werden. Verwende 24-Stunden-Zeiten, durch Kommas getrennt, zum Beispiel \"06:00-08:30, 17:00-22:00\".",
-      "dhw_window_too_short": "Ein Warmwasser-Zeitfenster ist kürzer als {min_window_minutes} Minuten. Der Plan wird in {min_window_minutes}-Minuten-Schritten erstellt, daher kann ein kürzeres Fenster zwischen zwei Schritte fallen und nie wirksam werden.",
+      "invalid_dhw_windows": "Diese Zeitfenster konnten nicht gelesen werden. Verwende 24-Stunden-Zeiten, durch Kommas getrennt, zum Beispiel „06:00-08:30, 17:00-22:00“.",
+      "dhw_window_too_short": "Ein Warmwasser-Zeitfenster ist kürzer als {min_window_minutes} Minuten. Der Plan wird in {min_window_minutes}-Minuten-Schritten erstellt, daher würde ein kürzeres Fenster einen ganzen Schritt gelten, länger als eingegeben. Für Warmwasser zu einer festen Uhrzeit das Fenster zur Viertelstunde zu oder vor ihr beginnen lassen.",
       "silent_mode_window_too_short": "Ein Flüstermodus-Zeitfenster ist kürzer als {min_window_minutes} Minuten. Der Plan wird in {min_window_minutes}-Minuten-Schritten erstellt, daher kann ein kürzeres Fenster zwischen zwei Schritte fallen und nie wirksam werden.",
       "silent_mode_fraction_uncapped": "Ein übernommener Flüstermodus-Zeitplan braucht eine im Flüstermodus beibehaltene Leistung unter 1.0: bei 1.0 begrenzt der Zeitplan nichts. Senken Sie sie oder leeren Sie den Zeitplan.",
+      "silent_mode_under_floor": "Bei einem Ein/Aus-Verdichter darf die Obergrenze des Flüstermodus-Zeitplans (die im Flüstermodus beibehaltene Leistung mal die Maximalleistung) nicht unter der Mindestleistung liegen: Die Pumpe kann nicht unter ihrer Mindestleistung laufen und wird daher für das ganze Fenster als aus geplant. Erhöhen Sie die im Flüstermodus beibehaltene Leistung, senken Sie die Mindestleistung oder leeren Sie den Zeitplan.",
       "dhw_min_too_close": "Ein Warmwasser-Minimum so nahe am Sollwert lässt dem Speicher kein Arbeitsband; halte mindestens 5 °C Abstand unter dem Sollwert.",
       "min_above_target": "Die Mindesttemperatur liegt über der Zieltemperatur.",
       "max_below_target": "Die Höchsttemperatur liegt unter der Zieltemperatur.",
@@ -407,13 +408,16 @@
   },
   "exceptions": {
     "config_entry_not_found": {
-      "message": "Kein Konfigurationseintrag von Heat Pump Optimizer hat die ID \"{entry_id}\""
+      "message": "Kein Konfigurationseintrag von Heat Pump Optimizer hat die ID „{entry_id}“"
     },
     "config_entry_not_loaded": {
-      "message": "Der Konfigurationseintrag \"{entry_id}\" von Heat Pump Optimizer ist nicht geladen"
+      "message": "Der Konfigurationseintrag „{entry_id}“ von Heat Pump Optimizer ist nicht geladen"
     },
     "no_loaded_config_entry": {
       "message": "Kein geladener Konfigurationseintrag von Heat Pump Optimizer passte zu diesem Aufruf"
+    },
+    "set_thermal_params_no_hot_water": {
+      "message": "Für {entry_ids} ist kein Warmwasser konfiguriert: {keys} würde einen Speicher einrichten, den es nicht gibt; schalte zuerst Warmwasser ein, oder entry_id angeben, um einen Eintrag mit Warmwasser zu wählen"
     },
     "set_thermal_params_dhw_min_no_deadband": {
       "message": "Ein Warmwasser-Minimum von {minimum} °C lässt keine Hysterese unterhalb des Sollwerts von {setpoint} °C; es darf höchstens {ceiling} °C betragen"
@@ -433,26 +437,83 @@
     "apply_topology_unsupported": {
       "message": "Dieses System kann das Layout {layout} nicht verwenden: Es benötigt {requirement}"
     },
-    "apply_schedule_invalid_dhw_windows": {
-      "message": "Ungültige Warmwasser-Zeitfenster \"{windows}\": {error}"
+    "windows_invalid_time": {
+      "message": "Ungültiges Zeitfenster: „{token}“ ist keine Uhrzeit (schreibe HH:MM)"
     },
-    "apply_schedule_comfort_band_violation": {
-      "message": "{violations}"
+    "windows_invalid_minute": {
+      "message": "Ungültiges Zeitfenster: Die Minuten in „{token}“ sind 60 oder mehr"
+    },
+    "windows_invalid_hour": {
+      "message": "Ungültiges Zeitfenster: „{token}“ liegt nach 24:00"
+    },
+    "windows_selector_without_range": {
+      "message": "Ungültiges Zeitfenster: Auf die Tage „{token}“ folgt kein Zeitbereich (zum Beispiel weekdays 06:00-08:30)"
+    },
+    "windows_invalid_range": {
+      "message": "Ungültiges Zeitfenster: „{token}“ ist kein Bereich (schreibe HH:MM-HH:MM)"
+    },
+    "windows_empty_range": {
+      "message": "Ungültiges Zeitfenster: „{token}“ beginnt und endet zur selben Zeit"
+    },
+    "comfort_band_min_above_target": {
+      "message": "Eine kälteste zulässige Temperatur von {minimum} °C liegt über dem Zielwert von {target} °C. Widersprüche insgesamt: {count}."
+    },
+    "comfort_band_max_below_target": {
+      "message": "Eine wärmste zulässige Temperatur von {maximum} °C liegt unter dem Zielwert von {target} °C. Widersprüche insgesamt: {count}."
+    },
+    "comfort_band_night_above_day": {
+      "message": "Eine nächtliche Komforttemperatur von {night} °C liegt über der Tagestemperatur von {day} °C. Widersprüche insgesamt: {count}."
+    },
+    "comfort_band_day_window_empty": {
+      "message": "Der Heiztag würde um {start}:00 beginnen und um {end}:00 enden, sodass kein Tageszeitraum bleibt. Widersprüche insgesamt: {count}."
+    },
+    "comfort_band_day_outside_band": {
+      "message": "Eine Tages-Komforttemperatur von {value} °C liegt außerhalb des Komfortbereichs von {minimum}-{maximum} °C. Widersprüche insgesamt: {count}."
+    },
+    "comfort_band_night_outside_band": {
+      "message": "Eine nächtliche Komforttemperatur von {value} °C liegt außerhalb des Komfortbereichs von {minimum}-{maximum} °C. Widersprüche insgesamt: {count}."
     },
     "apply_schedule_dhw_min_no_deadband": {
       "message": "Ein Warmwasser-Minimum von {minimum} °C lässt keine Hysterese unterhalb des Sollwerts von {setpoint} °C; es darf höchstens {ceiling} °C betragen"
     },
     "manual_plan_invalid_expires_at": {
-      "message": "Ungültiger Wert für expires_at \"{expires_at}\": kein ISO-8601-Datum mit Uhrzeit"
+      "message": "Ungültiger Wert für expires_at „{expires_at}“: kein ISO-8601-Datum mit Uhrzeit"
     },
     "away_invalid_return_time": {
-      "message": "Ungültiger Wert für return_time \"{return_time}\": kein Datum mit Uhrzeit"
+      "message": "Ungültiger Wert für return_time „{return_time}“: kein Datum mit Uhrzeit"
     },
-    "manual_plan_invalid_slots": {
-      "message": "{error}"
+    "boost_invalid_duration": {
+      "message": "Ungültiger Wert für {field} „{value}“: ein Boost oder eine Sperre dauert {min} bis {max} Minuten"
     },
-    "set_temperature_comfort_band_violation": {
-      "message": "{violations}"
+    "boost_all_needs_block": {
+      "message": "Der Kanal all braucht block: true: er sperrt alle Kanäle und boostet keinen"
+    },
+    "block_length_needs_all": {
+      "message": "Eine Sperre allein für {channel} ist die Zwei-Stunden-Sperre des Schalters: sie nimmt keine Dauer oder Verlängerung an; für eine andere Länge den Kanal all verwenden"
+    },
+    "boost_no_hot_water": {
+      "message": "Für {entry_ids} ist kein Warmwasser konfiguriert: es gibt keinen Speicher zum Boosten"
+    },
+    "manual_plan_slots_not_a_list": {
+      "message": "Die Zeitfenster eines Kanals müssen eine Liste von Zeitfenstern mit je einem Start und einem Ende sein oder weggelassen werden"
+    },
+    "manual_plan_invalid_slot": {
+      "message": "Jedes Zeitfenster braucht einen Start und ein Ende; erhalten: {slot}"
+    },
+    "manual_plan_invalid_datetime": {
+      "message": "„{value}“ ist kein ISO-8601-Datum mit Uhrzeit"
+    },
+    "manual_plan_end_not_after_start": {
+      "message": "Ein Zeitfenster endet um {end}, also nicht nach seinem Start um {start}"
+    },
+    "manual_plan_slots_overlap": {
+      "message": "Zwei Zeitfenster überlappen sich: {start} bis {end} und das ab {next_start}"
+    },
+    "manual_plan_expiry_not_future": {
+      "message": "Der Ablaufzeitpunkt {expires_at} liegt nicht in der Zukunft"
+    },
+    "manual_plan_slot_beyond_window": {
+      "message": "Ein Zeitfenster beginnt um {start}, jenseits des Fensters des manuellen Plans ({hours} Stunden ab jetzt)"
     },
     "run_optimization_no_prices": {
       "message": "Die Optimierung wurde für {entry_ids} nicht ausgeführt: Es waren weniger als vier Strompreisintervalle verfügbar"
@@ -469,29 +530,53 @@
     "simulate_plan_no_prices": {
       "message": "Die Was-wäre-wenn-Simulation konnte für {entry_ids} nicht ausgeführt werden: Es waren weniger als vier Strompreisintervalle verfügbar"
     },
-    "simulate_plan_invalid_windows": {
-      "message": "Ungültige Warmwasser-Zeitfenster \"{windows}\": {error}"
+    "simulate_plan_invalid_wood_slots": {
+      "message": "Die Was-wäre-wenn-Simulation konnte für {entry_ids} nicht ausgeführt werden: Die Holz-Zeitfenster müssen eine Liste von Feuern sein, jedes mit einem Start, einem späteren Ende und einer Holzmenge in Litern"
+    },
+    "simulate_plan_wood_fuel_not_ready": {
+      "message": "Die Was-wäre-wenn-Simulation konnte für {entry_ids} nicht ausgeführt werden: Die Holzeinstellungen (Sorte, Schichtung, ein Preis und ein Wirkungsgrad von 10 bis 95 %) sind nicht vollständig"
     },
     "diagnose_interval_failed": {
-      "message": "Die Intervalldiagnose konnte für {entry_ids} nicht ausgeführt werden: {error}"
+      "message": "Die Intervalldiagnose konnte für {entry_ids} nicht ausgeführt werden"
     },
     "system_identification_disabled": {
-      "message": "Die Systemidentifikation ist für {entry_ids} ausgeschaltet: \"Einmaliges Messexperiment zulassen\" in den Optionen einschalten, um sie vorzubereiten"
+      "message": "Die Systemidentifikation ist für {entry_ids} ausgeschaltet: „Einmaliges Messexperiment zulassen“ in den Optionen einschalten, um sie vorzubereiten"
     },
-    "system_identification_not_armed": {
-      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: {reason}"
+    "system_identification_not_armed_running": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: ein Experiment ist bereits vorbereitet oder läuft"
+    },
+    "system_identification_not_armed_sweep_no_flow": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: es gibt keinen Vorlauf-Sollwert mit gemessener Leistung für den Leistungsdurchlauf"
+    },
+    "system_identification_not_armed_sweep_narrow": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: das eingestellte Leistungsband ist für einen Leistungsdurchlauf zu schmal"
+    },
+    "system_identification_not_armed_slab_unconfigured": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: die Estrich-Konstanten sind nicht konfiguriert, daher kann die Zwei-Zustands-Anpassung des Estrichs für dieses Haus nicht gestartet werden"
+    },
+    "system_identification_not_armed_cannot_arm": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: das Experiment kann jetzt nicht vorbereitet werden"
+    },
+    "system_identification_not_armed_converged_no_flow": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: das Haus ist bereits eingelernt, und es gibt keinen Vorlauf-Sollwert mit gemessener Leistung, um die Obergrenze zu messen"
+    },
+    "system_identification_not_armed_fit_recent_no_flow": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: lief vor {fit_days} Tagen; Wartezeit mindestens {fit_min_days} Tage, und es gibt keinen Vorlauf-Sollwert mit gemessener Leistung, um die Obergrenze zu messen"
+    },
+    "system_identification_not_armed_converged_probe_recent": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: das Haus ist bereits eingelernt; die Obergrenzen-Messung lief vor {probe_days} Tagen, Wartezeit mindestens {probe_min_days} Tage"
+    },
+    "system_identification_not_armed_fit_recent_probe_recent": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: lief vor {fit_days} Tagen; Wartezeit mindestens {fit_min_days} Tage; die Obergrenzen-Messung lief vor {probe_days} Tagen, Wartezeit mindestens {probe_min_days} Tage"
     },
     "simulate_plan_failed": {
-      "message": "Die Was-wäre-wenn-Simulation konnte für {entry_ids} nicht ausgeführt werden: {error}"
+      "message": "Die Was-wäre-wenn-Simulation konnte für {entry_ids} nicht ausgeführt werden"
     },
     "restore_learned_snapshot_no_snapshot": {
       "message": "Für {entry_ids} kommt kein Lernmodell-Snapshot für eine Wiederherstellung infrage: Ein Snapshot setzt einwandfreie Eingaben und eine Genauigkeit im Sollbereich zum Zeitpunkt der Erfassung voraus"
     },
     "restore_learned_snapshot_no_refit": {
       "message": "Für {entry_ids} wird keine Neuanpassung des Wärmeverlusts angeboten: Eine Neuanpassung setzt einen aktiven Drift-Alarm und drei eingeschwungene Tage an Daten voraus"
-    },
-    "set_thermal_params_invalid_dhw_windows": {
-      "message": "Ungültige Warmwasser-Zeitfenster \"{windows}\": {error}"
     },
     "process_worker_timeout": {
       "message": "Der Optimierungs-Worker hat innerhalb von {minutes} Minuten nicht geantwortet und wurde neu gestartet; der letzte Plan bleibt in Kraft"
@@ -500,28 +585,43 @@
       "message": "Der Optimierungs-Worker ist in {cycles} aufeinanderfolgenden Zyklen fehlgeschlagen; der letzte Plan bleibt in Kraft"
     },
     "update_failed": {
-      "message": "Fehler beim Aktualisieren der Daten: {error}"
+      "message": "Fehler beim Aktualisieren der Daten; technisches Detail: {error}"
     },
     "tibber_auth_failed": {
-      "message": "Tibber hat das konfigurierte Token abgelehnt; authentifiziere die Integration erneut: {error}"
+      "message": "Tibber hat das konfigurierte Token abgelehnt (HTTP {status}); authentifiziere die Integration erneut."
     },
     "tibber_fetch_failed": {
-      "message": "Die Strompreise konnten nicht abgerufen werden: {error}"
+      "message": "Die Strompreise konnten nicht abgerufen werden; technisches Detail: {error}"
+    },
+    "tibber_fetch_failed_no_token": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Es ist kein Tibber-Token konfiguriert."
+    },
+    "tibber_fetch_failed_http_status": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Die Tibber-API antwortete mit HTTP-Status {status}."
+    },
+    "tibber_fetch_failed_no_prices": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Tibber hat keine verwendbaren Preise geliefert."
+    },
+    "tibber_fetch_failed_no_homes": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Das Tibber-Konto enthält kein Zuhause."
+    },
+    "tibber_fetch_failed_network": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Tibber war über das Netzwerk nicht erreichbar."
+    },
+    "tibber_fetch_failed_entity_empty": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Die Preis-Entität ist leer."
+    },
+    "tibber_fetch_failed_entity_no_series": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Die Preis-Entität veröffentlicht keine Reihe für heute oder morgen."
     },
     "debug_collect_inactive": {
-      "message": "Für den Konfigurationseintrag \"{entry_id}\" von Heat Pump Optimizer läuft keine Debug-Erfassung"
+      "message": "Für den Konfigurationseintrag „{entry_id}“ von Heat Pump Optimizer läuft keine Debug-Erfassung"
     },
-    "apply_schedule_invalid_quiet_windows": {
-      "message": "Ungültige Ruhezeiten: {error}"
+    "quiet_windows_overlap_hot_water": {
+      "message": "Überlappende Ruhezeiten: Die Auszeit {window} überlappt das Warmwasser-Zeitfenster {other} am {day}"
     },
-    "set_thermal_params_invalid_quiet_windows": {
-      "message": "Ungültige Ruhezeiten: {error}"
-    },
-    "simulate_plan_invalid_quiet_windows": {
-      "message": "Ungültige Ruhezeiten: {error}"
-    },
-    "quiet_windows_overlap": {
-      "message": "Überlappende Ruhezeiten: {overlap}"
+    "quiet_windows_overlap_silent": {
+      "message": "Überlappende Ruhezeiten: Die Auszeit {window} überlappt die Ruhezeit {other} am {day}"
     }
   },
   "options": {
@@ -531,6 +631,8 @@
         "description": "Wähle die Einstellungsgruppe, die du ändern möchtest. Sensoren, Gebäudephysik und Steuerungshardware findest du unter „Erweiterte Einstellungen“.",
         "menu_options": {
           "setup_overview": "Deine Anlage, wie konfiguriert",
+          "find_setting": "Einstellung finden",
+          "all_settings": "Alle Einstellungen als Text",
           "comfort": "Komfort und Temperaturen",
           "hot_water": "Warmwasser",
           "tuning": "Einsparung oder Komfort",
@@ -567,6 +669,20 @@
       "setup_overview": {
         "title": "Deine Anlage, wie konfiguriert",
         "description": "Was der Optimierer aus der aktuellen Konfiguration über deine Anlage annimmt. Ein leerer Platz wird absichtlich als leer angezeigt – es ist ein Sensor, den diese Anlage nutzen könnte und nicht hat.\n\n{setup_summary}"
+      },
+      "find_setting": {
+        "title": "Einstellung finden",
+        "description": "Gib ein Wort aus dem Namen einer Einstellung ein oder wähle die Einstellung aus der Liste. Die Seiten mit einem Treffer werden mit den passenden Einstellungen aufgelistet; wähle eine, um sie zu öffnen.",
+        "data": {
+          "setting": "Einstellung"
+        },
+        "data_description": {
+          "setting": "Wähle eine Einstellung oder gib einen Teil ihres Namens oder ihrer Beschreibung ein. Leer lassen, um zum Menü zurückzukehren."
+        }
+      },
+      "all_settings": {
+        "title": "Alle Einstellungen als Text",
+        "description": "Jede Einstellung der Einstellungsseiten mit ihrem aktuellen Wert, je eine Zeile, nach Seite gruppiert. Markiere den Block, um ihn zu kopieren. Der Preis-Token, der Name des Eintrags, der Standort sowie Personen- und Kalender-Entitäten sind ausgeblendet, wie beim Herunterladen der Diagnosedaten, mit dem sich alle Einstellungen kopieren lassen, wenn das Markieren von Text umständlich ist. Auf dieser Seite wird nichts gespeichert.\n\n{settings_text}"
       },
       "entities": {
         "title": "Sensoren und Entitäten",
@@ -623,8 +739,8 @@
               "frost_hold": "Standardmäßig an; wirkt nur, wenn ein Netzschalter der Wärmepumpe konfiguriert ist. Bei einem Leerlaufschritt unter der Schwelle unten, oder solange der Außenwert veraltet ist oder fehlt (ohne Außenfühler: die Wettervorhersage), bleibt der Netzschalter an und wird wieder eingeschaltet, wenn er aus zeigt, damit die Pumpe abtauen und sich selbst schützen kann; er wird wieder ausgeschaltet, sobald der Wert 1 K über der Schwelle liegt. Mit der Wärmepumpen-Betriebssteuerung auf Steuern wird der Heizungs-Sollwert auf dem eigenen Minimum der Pumpe gehalten; sonst läuft die Pumpe währenddessen auf ihrer eigenen Kurve, was Energie verbrauchen kann, die der Plan nicht bepreist, und das Lernen pausiert für diese Läufe (ohne Leistungssensor für die ganze Haltezeit). Ausschalten, um die Pumpe bei Leerlaufschritten weiter auszuschalten. Warnung: Ausgeschaltet kann die Pumpe bei Frost stundenlang aus bleiben, und Wärmepumpe und wassergefüllte Leitungen können einfrieren.",
               "frost_hold_below_c": "Die Außentemperatur, unter der ein Leerlaufschritt die Pumpe eingeschaltet lässt. Standardmäßig +2 °C.",
               "space_setpoint_power_feedback": "Standardmäßig an. Wirkt nur mit Wärmepumpen-Betriebssteuerung auf Steuern, einer Einheit Vorlauf- oder Rücklauftemperatur und einem Leistungssensor der Wärmepumpe; sonst ändert sich nichts. Nach 5 Minuten Starthaltezeit wird der Wasser-Sollwert gesenkt, solange die gemessene Aufnahme über der geplanten Leistung liegt, angehoben, solange sie darunter liegt, und innerhalb von 10 % gehalten, statt dem steigenden Eingangswasser zu folgen. Aus schreibt das Eingangswasser plus den Hub. Anforderungen an den Regler: seine Heizungshysterese höchstens der Hub (bei einer Luxtronik zum Beispiel 0,5 K), sonst startet ein stehender Verdichter nicht; sein minimales Rücklaufziel unter dem Rücklauf der Heizperiode; seine Integration fragt ihn mindestens alle 10 Minuten ab und stellt nach einem Reglerneustart die Heizbetriebsart wieder her, denn ein Regler kann Gesetztes verwerfen, wenn er nicht abgefragt wird (eine Luxtronik Smart Home Interface etwa verwirft nach 600 s ohne Zugriff alle gesetzten Werte); und kein zweites Werkzeug schreibt dieselben Register (eine Luxtronik etwa verwirft Schreibvorgänge dann stillschweigend).",
-              "space_setpoint_low_limit_entity": "Optional. Ein Temperatursensor, der den niedrigsten Wert meldet, den der Regler für die Sollwert-Entität oben annimmt (zum Beispiel eine Luxtronik über ha-luxtronik-shi: \"Temperature: return target minimum\", Eingang 10104). Damit sendet Geplanter Leistung über die gemessene Aufnahme folgen nie einen Wert darunter, statt die Grenze erst zu finden, wenn der Regler einen Schreibwert kappt. Nur von dieser Option verwendet; leer ändert sich nichts.",
-              "space_setpoint_high_limit_entity": "Optional. Ein Temperatursensor, der den höchsten Wert meldet, den der Regler für die Sollwert-Entität oben annimmt (zum Beispiel eine Luxtronik über ha-luxtronik-shi: \"Temperature: return limit\", Eingang 10103). Kein Wassersollwert darüber wird geschrieben: Geplanter Leistung über die gemessene Aufnahme folgen, ein Boost und jeder Heizschritt bleiben darunter, statt die Grenze erst zu finden, wenn der Regler einen Schreibwert kappt. Mit einem unten eingetragenen maximalen Sollwert gilt der niedrigere der beiden; leer ändert sich nichts.",
+              "space_setpoint_low_limit_entity": "Optional. Ein Temperatursensor, der den niedrigsten Wert meldet, den der Regler für die Sollwert-Entität oben annimmt (zum Beispiel eine Luxtronik über ha-luxtronik-shi: „Temperature: return target minimum“, Eingang 10104). Damit sendet Geplanter Leistung über die gemessene Aufnahme folgen nie einen Wert darunter, statt die Grenze erst zu finden, wenn der Regler einen Schreibwert kappt. Nur von dieser Option verwendet; leer ändert sich nichts.",
+              "space_setpoint_high_limit_entity": "Optional. Ein Temperatursensor, der den höchsten Wert meldet, den der Regler für die Sollwert-Entität oben annimmt (zum Beispiel eine Luxtronik über ha-luxtronik-shi: „Temperature: return limit“, Eingang 10103). Kein Wassersollwert darüber wird geschrieben: Geplanter Leistung über die gemessene Aufnahme folgen, ein Boost und jeder Heizschritt bleiben darunter, statt die Grenze erst zu finden, wenn der Regler einen Schreibwert kappt. Mit einem unten eingetragenen maximalen Sollwert gilt der niedrigere der beiden; leer ändert sich nichts.",
               "space_setpoint_high_limit_c": "Optional. Der höchste Wert, den die Pumpe für die Sollwert-Entität oben annimmt, wo er unter dem eigenen Maximum der Entität liegt. Kein Wassersollwert darüber wird geschrieben, auch nicht bei einem Boost. Mit einem Sensor für den maximalen Sollwert gilt der niedrigere der beiden. Leer gilt das eigene Maximum der Entität."
             }
           },
@@ -633,14 +749,14 @@
             "data": {
               "buffer_tank_temp_entity": "Temperatursensor Pufferspeicher",
               "dhw_temp_entity": "Temperatursensor Warmwasserspeicher",
-              "floor_return_temp_entity": "Rücklauftemperatursensor Fußbodenheizung",
+              "floor_return_temp_entity": "Rücklauftemperatursensor Fußboden- oder Heizkörperkreis",
               "heat_pump_switch_entity": "Ein/Aus-Schalter der Wärmepumpe",
               "lower_floor_temp_entity": "Temperatursensor Untergeschoss"
             },
             "data_description": {
-              "buffer_tank_temp_entity": "Optional. Wenn gesetzt, lernt die Integration, wie schnell der Pufferspeicher Wärme verliert, statt sich auf die konfigurierte Schätzung zu verlassen.",
+              "buffer_tank_temp_entity": "Optional. Wenn gesetzt, lernt die Integration, wie schnell der Pufferspeicher Wärme verliert, statt sich auf die konfigurierte Schätzung zu verlassen. Mit Holzkessel und ohne Zwei-Speicher-Modell ist dieser Fühler zudem die Wärmepumpenseite der Holzmischung: ohne ihn rechnet der Plan einem Feuer nichts an, außer der Puffer ist ein Kombispeicher, dessen Warmwasserfühler einen Wert liefert.",
               "dhw_temp_entity": "Optional, aber empfohlen. Die tatsächliche Speichertemperatur. Ermöglicht außerdem, dass ein manueller Warmwasser-Boost den Legionellen-Timer zurücksetzt.",
-              "floor_return_temp_entity": "Optional. Ein Sensor im Fußbodenkreis selbst: das Wasser, das aus den Fußbodenkreisen zurückkommt, nach Pufferspeicher oder Mischventil. Damit wird geschätzt, wie viel Wärme der Estrich hält. Nicht den Rücklaufsensor der Wärmepumpe verwenden: Bei einer Anlage mit Pufferspeicher misst er den Kreis der Wärmepumpe, weit wärmer als der Boden, und der Plan hielte den Estrich für voll und plante keine Heizung. Ein Wert mehr als 12 K über dem Raum wird ignoriert und meldet einen Reparaturhinweis. Leer lassen, wenn es keinen Sensor im Fußbodenkreis gibt.",
+              "floor_return_temp_entity": "Optional. Ein Sensor im Fußbodenkreis selbst (bei einem Untergeschoss mit Heizkörpern im Heizkörperkreis): das Wasser, das aus diesem Kreis zurückkommt, nach Pufferspeicher oder Mischventil. Damit wird geschätzt, wie viel Wärme dieser Kreis hält. Nicht den Rücklaufsensor der Wärmepumpe verwenden: Bei einer Anlage mit Pufferspeicher misst er den Kreis der Wärmepumpe, weit wärmer als dieser Kreis, und der Plan hielte ihn für voll und plante keine Heizung. Ein Wert mehr als 12 K über dem Raum wird ignoriert und meldet einen Reparaturhinweis. Leer lassen, wenn es keinen Sensor in diesem Kreis gibt.",
               "heat_pump_switch_entity": "Optional. Ein Schalter, mit dem die Wärmepumpe in teuren Stunden ausgeschaltet wird.",
               "lower_floor_temp_entity": "Optional, nur bei zwei Zonen. Ein echtes Thermometer in der unteren Zone. Ohne eines wird das untere Geschoss mit dem Wert des Haupt-Raumsensors geplant und dargestellt, sodass ein Erdgeschoss, das wärmer oder kühler als das Obergeschoss ist, unsichtbar bleibt."
             }
@@ -726,7 +842,7 @@
             "data_description": {
               "indoor_humidity_entity": "Ein Sensor für die relative Luftfeuchte im Wohnbereich. Ohne ihn bleibt der Schimmelschutz unabhängig vom Schalter aus.",
               "mold_guard_enabled": "Die kälteste Stelle im Haus – eine Fensterlaibung, eine Ecke hinter einem Schrank – liegt deutlich unter der Raumtemperatur, und Schimmel wächst dort, wo die Oberflächenfeuchte über 80 % bleibt. Ist dies aktiviert, lässt der Optimierer das Haus nicht unter die Temperatur auskühlen, die diese Stelle sicher hält, berechnet aus der gemessenen Raumfeuchte und der Außenprognose. Benötigt den Feuchtesensor unten; es wird nie über dein Komfortziel hinaus geheizt – dauerhaft hohe Feuchte ist ein Lüftungs-, kein Heizproblem.",
-              "mold_floor_breach_margin": "Wie weit der gemessene Raum unter die schimmelsichere Untergrenze fallen darf, bevor der Binärsensor „Mold Floor Breach“ einschaltet. Die Warnung gibt es, weil ein reiner Warmwasserbetrieb (Raumheizung aus) die Untergrenze nicht halten kann, sodass der Raum frei darunter auskühlen kann, während der Plan die Untergrenze weiterhin zusagt.",
+              "mold_floor_breach_margin": "Wie weit der gemessene Raum unter die schimmelsichere Untergrenze fallen darf, bevor der Binärsensor „Schimmel-Bodengrenze unterschritten“ einschaltet. Die Warnung gibt es, weil ein reiner Warmwasserbetrieb (Raumheizung aus) die Untergrenze nicht halten kann, sodass der Raum frei darunter auskühlen kann, während der Plan die Untergrenze weiterhin zusagt.",
               "thermal_bridge_frsi": "Wie kalt deine schlechteste Oberfläche wird, als Anteil: Oberfläche = außen + fRsi × (Raum − außen). 0,75 ist die schwedische Bauvorschrift als Richtwert; niedriger bedeutet eine kältere schlechteste Stelle und einen vorsichtigeren Schutz."
             }
           }
@@ -734,7 +850,7 @@
       },
       "hot_water": {
         "title": "Warmwasser",
-        "description": "Teile dem Optimierer mit, wann du tatsächlich Warmwasser brauchst. Er garantiert dann in diesen Zeiträumen eine nutzbare Speichertemperatur und erwärmt das Wasser vorher in den günstigsten Stunden. Außerhalb dieser Zeiträume darf der Speicher auskühlen, sodass nichts dafür ausgegeben wird, Wasser warm zu halten, das niemand nutzt.",
+        "description": "Teile dem Optimierer mit, wann du tatsächlich Warmwasser brauchst. Er zielt dann darauf ab, in diesen Zeiträumen eine nutzbare Speichertemperatur bereitzuhalten, und erwärmt das Wasser vorher in den günstigsten Stunden. Außerhalb dieser Zeiträume darf der Speicher auskühlen, sodass nichts dafür ausgegeben wird, Wasser warm zu halten, das niemand nutzt.",
         "data": {
           "after_save": "Nach dem Speichern"
         },
@@ -745,13 +861,13 @@
           "schedule": {
             "name": "Bedarfszeiträume",
             "data": {
-              "dhw_schedule_enabled": "Warmwasser nur zu festgelegten Zeiten garantieren",
+              "dhw_schedule_enabled": "Warmwasser nur zu festgelegten Zeiten einplanen",
               "dhw_windows": "Wann du Warmwasser brauchst",
               "holiday_dhw_windows": "Warmwasserzeiträume an Feiertagen",
               "dhw_windows_by_day": "Nach Wochentag anpassen"
             },
             "data_description": {
-              "dhw_schedule_enabled": "An: Warmwasser wird nur zu den unten genannten Zeiten garantiert, dazwischen darf der Speicher auskühlen. Aus: Der Speicher wird rund um die Uhr heiß gehalten, was spürbar mehr kostet.",
+              "dhw_schedule_enabled": "An: Der Plan zielt nur zu den unten genannten Zeiten auf Warmwasser, dazwischen darf der Speicher auskühlen. Aus: Der Speicher wird rund um die Uhr heiß gehalten, was spürbar mehr kostet.",
               "dhw_windows": "Zeiten, zu denen Warmwasser verfügbar sein muss, z. B. 06:00-08:30, 17:00-22:00. Mit einem Tagesselektor können verschiedene Tage unterschiedliche Zeiten erhalten: 'weekdays 06:00-08:30, weekend 08:00-09:30', oder bestimmte Tage: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Ohne Selektor gelten die Zeiten jeden Tag.",
               "holiday_dhw_windows": "Gleiche Syntax wie bei den normalen Zeiträumen. Gilt an Tagen, an denen der Feiertagskalender aktiv ist, anstelle von Wochentag/Wochenende. Leer lassen, um den normalen Zeitplan beizubehalten.",
               "dhw_windows_by_day": "An: Jedes Wochentagsfeld unten überschreibt für seinen Tag sowohl die Feiertags- als auch die normalen Zeiträume. Aus: Die Feiertagszeiträume gelten an Tagen, an denen der Feiertagskalender aktiv ist, die normalen Zeiträume überall sonst. Rangfolge in einer Zeile: Wochentagsfeld, dann Feiertagszeiträume, dann normale Zeiträume."
@@ -788,7 +904,7 @@
             },
             "data_description": {
               "dhw_idle_min_temperature": "Wie kalt der Speicher außerhalb dieser Zeiträume werden darf. Niedriger spart mehr. Der Standard liegt etwa bei Raumtemperatur, sodass gar keine Energie aufgewendet wird.",
-              "dhw_min_temperature": "Die Temperatur, die der Speicher in den obigen Zeiträumen garantiert erreicht. Etwa 45 °C genügen für eine normale Dusche.",
+              "dhw_min_temperature": "Die Temperatur, die der Plan im Speicher in den obigen Zeiträumen erreichen will. Etwa 45 °C genügen für eine normale Dusche.",
               "dhw_setpoint": "Eine Obergrenze für das Laden, kein Zielwert. Vor jeder Warmwasserperiode wird der Speicher auf die Temperatur gebracht, die der erwartete Warmwasserverbrauch erfordert, zwischen „Benötigte Warmwassertemperatur“ und dieser Grenze; höher wird er nur gefüllt, wenn sich das Einspeichern zusätzlicher günstiger Wärme lohnt. Der Anti-Legionellen-Zyklus ist die Ausnahme und kann den Speicher über diese Grenze hinaus erhitzen.",
               "dhw_setpoint_entity": "Optional. Die Entität (Zahl, Helfer, Climate oder water_heater), die der eigene Warmwasser-Sollwert der Pumpe ist. Liegt er unter der Desinfektionstemperatur oder dem hier konfigurierten Warmwasser-Minimum, bietet eine Reparaturkarte an, ihn auf diesen Wert anzuheben."
             }
@@ -801,9 +917,9 @@
               "dhw_legionella_temperature": "Temperatur der Legionellenschaltung"
             },
             "data_description": {
-              "dhw_legionella_enabled": "Da der Speicher nun lange kühl bleiben darf, wird er regelmäßig so heiß erhitzt, dass Legionellen abgetötet werden. Dringend empfohlen.",
+              "dhw_legionella_enabled": "Da der Speicher nun lange kühl bleiben darf, wird er regelmäßig auf die unten genannte Temperatur erhitzt. Ob dieser Zyklus laufen soll, richtet sich nach den örtlichen Vorgaben; frage deinen Installateur.",
               "dhw_legionella_interval_days": "Wie oft die Desinfektionsaufheizung läuft. Sie wird in die günstigste Stunde vor jeder Frist gelegt.",
-              "dhw_legionella_temperature": "60 °C sind die übliche Empfehlung."
+              "dhw_legionella_temperature": "Die Temperatur, auf die jeder Zyklus den Speicher aufheizt. Den Wert geben die örtlichen Vorgaben oder dein Installateur vor."
             }
           }
         }
@@ -848,6 +964,15 @@
               "buffer_tank_volume": "Liter. Der Speicher zwischen Wärmepumpe und Heizkreisen. Der Optimierer plant ihn erst dann als Speicher für günstige Wärme ein, wenn in den Optionen ein drosselndes Mischventil eingerichtet ist und der Speicher mindestens 100 Liter fasst; andernfalls legt das Volumen nur die Größe des Speichers im Modell fest."
             }
           },
+          "plant_room": {
+            "name": "Raum, in dem die Speicher stehen",
+            "data": {
+              "tank_room_temperature": "Temperatur im Speicherraum"
+            },
+            "data_description": {
+              "tank_room_temperature": "Mittlere Lufttemperatur um die Speicher (Warmwasser, Puffer, Holz und Kombispeicher gleichermaßen), an die sie Stillstandswärme verlieren. Behalte 20 °C für Speicher im Haus; trage den Jahresmittelwert eines unbeheizten Kellers, einer Garage oder eines Nebengebäudes ein, wenn deine dort stehen."
+            }
+          },
           "combi": {
             "name": "Kombispeicher (Warmwasser aus dem Pufferspeicher)",
             "data": {
@@ -862,7 +987,7 @@
               "dhw_combi_tank_type": "Die Wahl eines Typs füllt die beiden Zahlen unten aus; danach anpassen oder Eigene wählen, um eigene Werte einzugeben. Beispiel: ein Multifunktionsspeicher mit 40 L Wendel ist Innenliegende Wendel mit 40 L.",
               "combi_dhw_effectiveness": "Wie nahe das Zapfwasser bei deiner üblichen Zapfmenge an die Speichertemperatur herankommt, von 0,1 bis 1: (Zapf − Kaltwasser) / (Speicher − Kaltwasser). Etwa 0,85 für eine Wendel, 0,95 für Tank-in-Tank und 0,75 für eine Frischwasserstation. Der Wirkungsgrad einer Station sinkt mit steigendem Durchfluss, daher ihre Tabelle beim typischen Durchfluss ablesen; Hersteller empfehlen höchstens 60 °C primärseitig gegen Verkalkung. So misst du deinen Wert: Lass das Warmwasser einige Minuten mit voller Zapfmenge laufen, mit einem Thermometer im Strahl, und lies dabei denselben Speicherfühler ab, den der Optimizer verwendet; tu das bei voll geladenem Speicher, denn ein oben wärmerer Speicher liefert höhere Werte; miss genauso das Kaltwasser und trage es unter Warmwasserspeicher und Zulauf → Temperatur des Kaltwasserzulaufs ein.",
               "combi_potable_volume_l": "Liter Trinkwasser, die im Speicher stehen: der Inhalt der Wendel oder der Innenbehälter (etwa 100–250 L). 0 für eine Frischwasserstation.",
-              "dhw_combi_legionella_force": "Bei 3 L Trinkwasser oder weniger im Speicher steht keines zum Desinfizieren, daher ist der Legionellenzyklus standardmäßig aus; einschalten, um ihn trotzdem auszuführen. Die Trinkwasserregeln erwarten dennoch Warmwasser mit 60 °C in Großanlagen und 50 °C in Kleinanlagen."
+              "dhw_combi_legionella_force": "Bei 3 L Trinkwasser oder weniger im Speicher steht keines zum Desinfizieren, daher ist der Legionellenzyklus standardmäßig aus; einschalten, um ihn trotzdem auszuführen. Ob ein so kleiner Speicher den Zyklus braucht, richtet sich nach den örtlichen Vorgaben; frage deinen Installateur."
             }
           },
           "wood": {
@@ -890,12 +1015,12 @@
               "external_heat_detection_enabled": "Erkennt, wenn sich die Speicher erwärmen, während die Wärmepumpe nicht läuft. Solange das geschieht, wird geplantes elektrisches Warmwasser zurückgehalten – dafür zu bezahlen, Wasser zu erhitzen, das schon kostenlos erhitzt wird, wäre der teuerste mögliche Fehler.",
               "external_heat_entity": "Wenn du einen Abgasthermostat oder einen Ofenschalter hast, verwende ihn. Ihm wird mehr vertraut als der automatischen Erkennung, in beide Richtungen – er kann sagen, dass ein Feuer brennt, und auch, dass keines brennt. Einem Schalter oder Helfer-Umschalter wird vertraut, bis du ihn änderst. Einem Abgasfühler, der eine Temperatur meldet, wird eine Stunde nach seiner letzten Meldung vertraut: Ein Fühler, der mit leerer Batterie heiß anzeigt, würde die Heizung sonst unbegrenzt zurückhalten.",
               "external_heat_min_rise": "Erhöhe den Wert, wenn der Normalbetrieb ihn auslöst. Ein verpasstes Feuer kostet einen unnötigen Heizzyklus; fälschlich eines anzunehmen kann dich ohne Warmwasser lassen.",
-              "valve_outlet_temp_entity": "Temperatur des gemischten Vorlaufs, der das Ventil verlässt, das Holz- und Wärmepumpenwasser mischt. Zusammen mit den Speichersensoren sagt sie dem Plan, wie viel der Heizung ein Feuer gerade abdeckt, sodass die elektrische Heizung um genau diesen Anteil zurückfahren kann, statt ganz oder gar nicht.",
+              "valve_outlet_temp_entity": "Temperatur des gemischten Vorlaufs, der das Ventil verlässt, das Holz- und Wärmepumpenwasser mischt. Zusammen mit den Speichersensoren sagt sie dem Plan, wie viel der Heizung ein Feuer gerade abdeckt, sodass die elektrische Heizung um genau diesen Anteil zurückfahren kann, statt ganz oder gar nicht. Ohne Zwei-Speicher-Modell kommt die Wärmepumpenseite dieser Mischung vom Temperaturfühler des Pufferspeichers: fehlt er, rechnet der Plan einem Feuer nichts an, außer der Warmwasserfühler eines Kombispeichers liefert einen Wert.",
               "wood_furnace_efficiency": "Anteil der Holzenergie, der den Speicher erreicht, in Prozent.",
-              "wood_lighting_lead_minutes": "Wie lange vor einem Zeitfenster, in dem Holz günstiger als die Wärmepumpe ist, der Kessel angefeuert wird, damit er die Anlaufphase hinter sich hat und den Speicher lädt, wenn das Fenster beginnt. Legt das Anfeuerfenster am Sensor „Wood Cheaper Than Heat Pump“ fest.",
+              "wood_lighting_lead_minutes": "Wie lange vor einem Zeitfenster, in dem Holz günstiger als die Wärmepumpe ist, der Kessel angefeuert wird, damit er die Anlaufphase hinter sich hat und den Speicher lädt, wenn das Fenster beginnt. Legt das Anfeuerfenster am Sensor „Holz günstiger als Wärmepumpe“ fest.",
               "wood_furnace_enabled": "Aus blendet die Holzfühler, die Erkennung und den Brennstoffpreis aus; gespeicherte Werte bleiben erhalten. Ein einzelnes Speichervolumen von 500 l schaltet dies nicht ein.",
               "wood_packing": "Gepackt ist gestapelt (travad); lose ist geschüttet (stjälpt) und wird mit 0,60 des gepackten Volumens abgerechnet.",
-              "wood_price_sek_m3": "Was du pro abgerechnetem Kubikmeter zahlst. Leer lässt den Sensor „günstiger als Pumpe“ nicht verfügbar – es gibt keinen stillen Standardwert.",
+              "wood_price_sek_m3": "Was du pro abgerechnetem Kubikmeter zahlst. Leer lässt den Sensor „Holz günstiger als Wärmepumpe“ nicht verfügbar – es gibt keinen stillen Standardwert.",
               "wood_tank_bottom_entity": "Siehe den oberen Sensor. Der obere Sensor allein genügt für die Schätzung der Restenergie, die vorsichtig gelesen wird; der untere Sensor allein liefert keine Schätzung.",
               "wood_tank_top_entity": "Zusammen mit dem unteren Sensor ergibt dies die im Holzkessel-Speicher verbliebene Wärme: den Mittelwert der beiden Messwerte, nur oberhalb der Pufferspeichertemperatur plus 2 °C gezählt. Mit diesem oberen Sensor allein wird der Mittelwert als 5 °C darunter angenommen.",
               "wood_tank_volume": "Der Pufferspeicher auf der Holzseite; dient dazu zu begrenzen, wie viel kostenlose Wärme ein Feuer noch liefern kann.",
@@ -1072,6 +1197,9 @@
           "heat_pump_min_power": "Mindestleistung der Wärmepumpe (kW)",
           "compressor_modulation": "Verdichter läuft unterhalb der Mindestleistung",
           "heat_pump_cop_partload_derate": "COP-Verlust der Wärmepumpe bei maximaler Leistung",
+          "heat_pump_cop_map": "Leistungskennfeld der Wärmepumpe (COP)",
+          "heat_pump_cop_map_includes_defrost": "Die Werte des Kennfelds enthalten das Abtauen",
+          "cop_learning_enabled": "COP-Korrektur aus Messungen lernen",
           "after_save": "Nach dem Speichern"
         },
         "data_description": {
@@ -1084,6 +1212,9 @@
           "heat_pump_min_power": "Niedrigste elektrische Leistungsaufnahme, bei der die Wärmepumpe laufen kann, ohne zu takten.",
           "compressor_modulation": "Ob der Verdichter unterhalb der oben angegebenen Mindestleistung laufen kann. Ein/Aus: Jeder geplante Schritt ist entweder aus oder liegt zwischen Mindest- und Maximalleistung, wobei sich Warmwasser und Raumheizung diesen einen Verdichter teilen. Modulierend: Eine Stufe unterhalb der Mindestleistung wird als Mittelwert geplant, den die Wärmepumpe erreicht, indem sie nur während eines Teils des Schritts läuft. Automatisch entscheidet anhand der zugeordneten Entitäten: Ein Ein/Aus-Schalter plus ein Sollwert ohne Frequenz-Entität gilt als Ein/Aus, alles andere als modulierend.",
           "heat_pump_cop_partload_derate": "Anteil der Effizienz, der beim Betrieb mit maximaler statt minimaler Leistung verloren geht, als Bruchteil (0,1 = 10 %). Größere Wärmeströme erfordern größere Temperaturdifferenzen an den Wärmetauschern. 0 lässt die Leistung aus dem COP heraus; typische Luft-Wasser-Geräte verlieren 0,05 bis 0,15. Ein Wärmemengenzähler ist nicht nötig. Halte den Wert unter Spanne / (Spanne + maximale Leistung), wobei die Spanne maximale minus minimale Leistung ist, sonst würde die Wärme bei steigender Leistung sinken.",
+          "heat_pump_cop_map": "Optional. Ersetzt die Kurve der Nenn-COP durch die eigenen Werte Ihrer Wärmepumpe. Erste Zeile: Außentemperaturen in °C. Danach eine Zeile je Vorlauftemperatur: die Vorlauftemperatur in °C, dann der COP bei jeder Außentemperatur. Trennen Sie mit Leerzeichen, Tabulatoren oder Semikolons. Leer verwendet die Nenn-COP. Eine Änderung des Kennfelds startet die gelernte COP-Korrektur neu.",
+          "heat_pump_cop_map_includes_defrost": "Ein, wenn die Werte die Abtauverluste bereits enthalten, wie Tabellen nach EN 14511 und gemessene Werte; dann wird der gelernte Abtauverlust nicht zusätzlich angewendet. Aus für eine Tabelle im stationären Betrieb.",
+          "cop_learning_enabled": "Standardmäßig ein: Die COP, mit der der Plan rechnet, wird um einen Faktor korrigiert, der aus dem Leistungsmesser, einem Wärmezähler oder einem COP-Sensor gelernt wird. Aus wird nichts gelernt und der Plan verwendet Ihr Kennfeld oder die Nenn-COP mit der eingestellten COP-Skala; erneut eingeschaltet beginnt das Lernen von vorn.",
           "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog als Nächstes führt."
         }
       },
@@ -1107,8 +1238,8 @@
           "peak_tariff_price_per_kw": "Entnimm dies deiner Netzrechnung – es unterscheidet sich stark zwischen Netzbetreibern.",
           "peak_tariff_peaks_averaged": "Die meisten schwedischen Tarife mitteln die drei höchsten Stunden des Monats. Prüfe deine Rechnung.",
           "peak_tariff_window_minutes": "Bei den meisten Tarifen stündlich. Einige neuere messen alle 15 Minuten, was deutlich weniger nachsichtig ist.",
-          "peak_tariff_months": "Zum Beispiel \"Nov-Mar\". Leer bedeutet, dass der Tarif in jedem Monat abgerechnet wird. Außerhalb dieser Monate trägt eine Spitze nichts zur Rechnung bei, und der Plan weiß das.",
-          "peak_tariff_hours": "Zum Beispiel \"07:00-19:00\". Leer bedeutet, dass jede Stunde voll zählt. Außerhalb dieser Stunden zählt eine Spitze mit dem Schwachlastfaktor unten.",
+          "peak_tariff_months": "Zum Beispiel „Nov-Mar“. Leer bedeutet, dass der Tarif in jedem Monat abgerechnet wird. Außerhalb dieser Monate trägt eine Spitze nichts zur Rechnung bei, und der Plan weiß das.",
+          "peak_tariff_hours": "Zum Beispiel „07:00-19:00“. Leer bedeutet, dass jede Stunde voll zählt. Außerhalb dieser Stunden zählt eine Spitze mit dem Schwachlastfaktor unten.",
           "peak_tariff_weekdays_only": "Viele schwedische Tarife berechnen nur Spitzen an Werktagen. Ist dies aktiviert, zählen Samstag und Sonntag mit dem Schwachlastfaktor.",
           "peak_tariff_offpeak_factor": "1,0 behandelt jede Stunde gleich. 0,5 ist der übliche halbe Satz für Nachtspitzen; 0 macht Schwachlaststunden kostenlos – das Bündeln in der Nacht kostet dann keine Leistungsgebühr, genau die Konzentration auf günstige Stunden, die diese Integration aufspüren soll.",
           "peak_tariff_distinct_days": "Die meisten schwedischen Tarife zählen die höchste Stunde von drei verschiedenen Tagen, sodass ein kalter Morgen mit drei hohen Stunden eine Spitze ist, nicht drei. Schalte dies nur aus, wenn deine Rechnung die höchsten Stunden unabhängig vom Tag mittelt.",
@@ -1157,7 +1288,7 @@
       },
       "quick_setup": {
         "title": "Schnelleinrichtung",
-        "description": "Dieselben Fragen zum Haus wie bei der Ersteinrichtung, angewendet auf die bestehenden Einstellungen dieses Eintrags. Ändere eine Antwort und sende ab, dann wird das thermische Modell aus dem Fragebogen neu abgeleitet; ohne Änderung wird nichts geschrieben. Die Vorbelegung aus einem Gerät wird hier nicht angeboten – die Entitätsfelder dieses Eintrags sind bereits beantwortet, und die Vorbelegung bleibt auf der Seite „Vorbelegung aus einem Wärmepumpengerät“.",
+        "description": "Dieselben Fragen zum Haus wie bei der Ersteinrichtung, angewendet auf die bestehenden Einstellungen dieses Eintrags. Ändere eine Antwort und sende ab, dann wird das thermische Modell aus dem Fragebogen neu abgeleitet; ohne Änderung wird nichts geschrieben. Die Vorbelegung aus einem Gerät wird hier nicht angeboten – die Entitätsfelder dieses Eintrags sind bereits beantwortet, und die Vorbelegung bleibt auf der Seite „Aus einem Wärmepumpengerät vorbefüllen“.",
         "data": {
           "two_zone": "Haus mit zwei Zonen",
           "buffer_tank": "Pufferspeicher",
@@ -1207,9 +1338,9 @@
           "staleness_watchdog_enabled": "Eine leere Batterie lässt einen völlig normal aussehenden Wert für immer stehen. Ohne Gegenmaßnahme lernt das Modell aus dieser Flatline, und der Schaden übersteht einen Neustart. Ist dies aktiviert, wird ein alter Wert als fehlend behandelt und das Lernen pausiert stattdessen.",
           "staleness_max_age_scale": "Erhöhe dies, wenn du Sensoren hast, die absichtlich selten melden und unnötigerweise markiert werden.",
           "comfort_learning_enabled": "Jedes Mal, wenn du die Temperatur übersteuerst, sagst du damit, dass der Plan in eine Richtung zu weit ging. Daraus wird die Komforteinstellung langsam angepasst. Der gelernte Wert wird in einem eigenen Sensor angezeigt, und es gibt eine Schaltfläche zum Zurücksetzen.",
-          "system_identification_enabled": "Lässt den Optimierer in einer milden, günstigen Nacht einen kleinen, gezielten Heizschritt ausführen, um dein Haus direkt zu vermessen, statt wochenlang zu warten und es abzuleiten. Die Änderung bleibt so klein, dass man sie nicht bemerkt, und sie wird abgebrochen, wenn die Temperatur abdriftet.",
+          "system_identification_enabled": "Lässt den Optimierer in einer milden, günstigen Nacht gezielte Heizexperimente ausführen, und nur nachdem du eine ihrer Schaltflächen gedrückt hast: einen Heizschritt, der dein Haus direkt vermisst, statt es über Wochen abzuleiten, einen Test, der die Wärmepumpe mit voller Leistung betreibt, um ihr tatsächliches Maximum zu messen, und einen Durchlauf, der die Wärmepumpe auf bis zu fünf Stufen über ihren Leistungsbereich hält. Der Hausschritt bleibt so klein, dass man ihn nicht bemerkt. Der Maximaltest und der Durchlauf fahren die Wärmepumpe bis zu zweieinhalb Stunden an die Enden ihres Leistungsbereichs und pausieren währenddessen das Warmwasser. Jedes Experiment wird abgebrochen, wenn die Raumtemperatur abdriftet.",
           "price_prior_enabled": "Die Preise für morgen treffen gegen 13:00 Uhr ein. Bis dahin füllt dies den Rest des Horizonts aus deinem gelernten Tagespreisprofil auf, und der Plan kennzeichnet, welche Stunden geschätzt sind. Ist es ausgeschaltet, wiederholt der Rest des Horizonts den letzten Preis, was jede günstige Stunde im Voraus verdeckt.",
-          "debug_collect_enabled": "Zeichnet pro Optimierungszyklus eine kleine Zeile und einmal täglich einen vollständigen Schnappschuss auf, sieben Tage lang, und endet dann von selbst. Beim Beenden laufen einige rein lesende Selbsttests (höchstens 15 Minuten; es wird nichts geschaltet). Der Download der Diagnosedaten dieses Eintrags enthält danach die Woche und die Testergebnisse, für einen Fehlerbericht. Beim Ausschalten werden die gesammelten Daten gelöscht.",
+          "debug_collect_enabled": "Zeichnet pro Optimierungszyklus eine kleine Zeile, einmal täglich einen vollständigen Schnappschuss und einmal pro Minute die Messwerte der Sensoren und Schalter auf, die dieser Eintrag lesen soll, sieben Tage lang, und endet dann von selbst. Die Minutenwerte werden unter den Einstellungsnamen dieses Eintrags gespeichert, nie unter Entitätsnamen oder -IDs, und als Text werden nur Ein/Aus- und Auswahlzustände behalten. Beim Beenden laufen einige rein lesende Selbsttests (höchstens 15 Minuten; es wird nichts geschaltet). Der Download der Diagnosedaten dieses Eintrags enthält danach die Woche und die Testergebnisse, für einen Fehlerbericht. Beim Ausschalten werden die gesammelten Daten gelöscht.",
           "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog als Nächstes führt."
         }
       },
@@ -1245,7 +1376,10 @@
               "heat_pump_thermal_power_entity": "Thermischer Leistungsmesser der Wärmepumpe (optional)",
               "heat_pump_power_source": "Leistungsmesser der Wärmepumpe: Messung oder Schätzung",
               "heat_pump_thermal_power_source": "Thermischer Leistungsmesser der Wärmepumpe: Messung oder Schätzung",
-              "heat_meter_sees_dhw": "Der Wärmewert schließt Warmwasser ein",
+              "heat_meter_sees_dhw": "Der Wärmewert (Zähler oder Durchflusssensor) schließt Warmwasser ein",
+              "heat_pump_cop_entity": "COP-Sensor der Wärmepumpe (optional)",
+              "heat_pump_cop_source": "COP-Sensor der Wärmepumpe: Messung oder Schätzung",
+              "heat_pump_cop_sees_dhw": "Der COP-Sensor schließt Warmwasser ein",
               "house_power_entity": "Leistungsmesser des ganzen Hauses (optional)"
             },
             "data_description": {
@@ -1255,7 +1389,10 @@
               "heat_pump_thermal_power_entity": "Die von der Wärmepumpe abgegebene Wärme, von einem Wärmemengenzähler, in Watt oder Kilowatt. Zusammen mit dem Leistungsmesser macht sie die Effizienz zu einer Beobachtung statt einer Schlussfolgerung, und der Lernalgorithmus für den Wärmeverlust des Hauses sowie die Leistungskurve lesen die tatsächlich abgegebene Wärme. Wenn gesetzt, wird sie anstelle des Durchflusssensors verwendet.",
               "heat_pump_power_source": "Ob der Leistungsmesser ein echter Zähler ist oder ein Wert, den die Pumpe oder ihre Integration schätzt, etwa ein Sensor „Estimated Power Draw“. Alles Lernen trainiert mit beiden; nur gemessene Wärme über gemessener Leistung wird als gemessene COP angezeigt und bewertet. Auto liest eine Entität, deren ID „estimat“ enthält, als Schätzung.",
               "heat_pump_thermal_power_source": "Ob der thermische Leistungsmesser ein echter Wärmemengenzähler ist oder ein Wert, den die Pumpe oder ihre Integration schätzt, etwa ein Sensor „Estimated Heating Output“. Eine Schätzung trainiert das Lernen, ergibt aber nie eine gemessene COP. Auto liest eine Entität, deren ID „estimat“ enthält, als Schätzung.",
-              "heat_meter_sees_dhw": "Nur einschalten, wenn der Wärmemengenzähler oder der thermische Leistungsmesser auch die Wärme für den Warmwasserspeicher erfasst, etwa ein Zähler vor dem Umschaltventil. Ausgeschaltet erhalten Warmwasserläufe keine gemessene COP.",
+              "heat_meter_sees_dhw": "Nur einschalten, wenn der Wärmewert auch die Wärme für den Warmwasserspeicher erfasst: der Wärmemengenzähler, sonst der thermische Leistungsmesser, sonst der Wasserdurchflusssensor, vor dem Umschaltventil eingebaut. Ausgeschaltet erhalten Warmwasserläufe keine gemessene COP.",
+              "heat_pump_cop_entity": "Ein Sensor mit der momentanen COP der Wärmepumpe, etwa ein Helfer, der den Wert eines Wärmemengenzählers durch den eines Leistungsmessers teilt. Er muss die COP in diesem Moment liefern, keinen Tages- oder kumulierten Wert. Gesetzt ist er die einzige Quelle, die die gelernte COP-Korrektur und die Zustandsüberwachung lesen, vor jedem Wärmezähler; Werte außerhalb von 0,5 bis 10 werden ignoriert. Benötigt den Leistungsmesser der Wärmepumpe oder einen Wärmemengenzähler.",
+              "heat_pump_cop_source": "Ob der COP-Sensor aus echten Zählern berechnet wird oder die eigene Schätzung der Pumpe ist. Eine Schätzung trainiert die COP-Korrektur trotzdem, wird aber nicht als gemessene COP bewertet. Auto liest eine Entität, deren ID „estimat“ enthält, als Schätzung.",
+              "heat_pump_cop_sees_dhw": "Nur einschalten, wenn der Wert des COP-Sensors auch Warmwasserläufe abdeckt. Ausgeschaltet erhalten Warmwasserläufe keine gemessene COP. Nicht gesetzt folgt er der Warmwassereinstellung des Wärmewerts.",
               "house_power_entity": "Gesamtverbrauch am Zähler. Ein Leistungstarif wird auf das ganze Haus berechnet, nicht nur auf die Wärmepumpe; ohne dies ist die Spitze, die der Optimierer vermeidet, nur ein Teil der echten."
             }
           },
@@ -1265,6 +1402,9 @@
               "compressor_freq_entity": "Entität der Verdichterfrequenz",
               "compressor_freq_sensor": "Sensor der Ist-Frequenz (für die Steuerung empfohlen)",
               "flow_meter_entity": "Wasserdurchflusssensor (optional)",
+              "house_flow_meter_entity": "Durchflusssensor des Hauskreises (optional)",
+              "house_supply_temp_entity": "Vorlauftemperatur des Hauskreises (optional)",
+              "house_return_temp_entity": "Rücklauftemperatur des Hauskreises (optional)",
               "freq_control_mode": "Frequenzmodus",
               "compressor_freq_min_hz": "Niedrigste Verdichterfrequenz",
               "compressor_freq_max_hz": "Höchste Verdichterfrequenz"
@@ -1272,7 +1412,10 @@
             "data_description": {
               "compressor_freq_entity": "Eine Number-Entität, die die Verdichterfrequenz bereitstellt, typischerweise aus einer Modbus- oder ESPHome-Integration. Ist sie konfiguriert, lernt der Optimierer eine kW-pro-Hz-Kennlinie und empfiehlt eine Frequenz – nur beobachtend, bis du den Modus unten ausdrücklich auf Steuerung umstellst.",
               "compressor_freq_sensor": "Ein Sensor mit der TATSÄCHLICHEN Frequenz des Verdichters, falls deine Integration eine solche separat bereitstellt. Viele Number-Entitäten sind Sollwertregister, die lediglich den zuletzt geschriebenen Wert zurückgeben – liest man aus einem solchen Echo, kann die Überwachung nie eine Abweichung erkennen, und die gelernte Kennlinie folgt dem Sollwert statt der Maschine. Lass ihn nur leer, wenn der Zustand der Number-Entität tatsächlich der echten Frequenz folgt. Ohne Number-Entität genügt dieser Sensor allein zum Beobachten; für die Steuerung wird die Number-Entität benötigt.",
-              "flow_meter_entity": "Ein Sensor mit dem Wasserdurchfluss des Heizkreises, in L/min, L/s, m³/h oder kg/s. Zusammen mit Vor- und Rücklauftemperatur kann die Integration damit die von der Wärmepumpe abgegebene Wärme bei einer Installation ohne Leistungs- oder Frequenzsignal ermitteln. Wird ignoriert, wenn eines von beiden vorhanden ist; ein Energiesensor schaltet ihn nicht ab.",
+              "flow_meter_entity": "Ein Sensor mit dem Wasserdurchfluss im Kreis der Wärmepumpe selbst, in L/min, L/s, m³/h oder kg/s: dasselbe Wasser wie die Vor- und Rücklauffühler der Wärmepumpe, die er braucht, vor jedem Mischventil und Holzspeicher. Mit Umschaltventil: nach dem Ventil auf der Heizungsseite einbauen (empfohlen: er sieht nie Warmwasser) oder davor, dann „schließt Warmwasser ein“ einschalten. Er liefert die gemessene Wärme der Pumpe, neben jedem Leistungs- oder Frequenzsignal; ein Wärmemengenzähler oder ein thermischer Leistungsmesser hat Vorrang.",
+              "house_flow_meter_entity": "Ein Sensor für den Wasserdurchfluss im Hauskreis, nach einem Mischventil oder Pufferspeicher, am Wasser der Heizflächen. Mit beiden Temperaturfühlern des Hauskreises ergibt er die Wärme, die Heizkörper oder Fußboden tatsächlich erhalten haben; die Lernverfahren für den Wärmeverlust des Hauses lesen sie statt der modellierten Abgabe. Er braucht beide Temperaturfühler des Hauskreises.",
+              "house_supply_temp_entity": "Die Temperatur des Wassers zu den Heizkörpern oder zum Fußboden, nach einem Ventil. Vorausgefüllt mit einem Sensor, der bereits an diesem Wasser sitzt; gespeichert nur mit einem Durchflusssensor des Hauskreises.",
+              "house_return_temp_entity": "Die Temperatur des Wassers, das von den Heizkörpern oder vom Fußboden zurückkommt. Vorausgefüllt mit einem Sensor, der bereits an diesem Wasser sitzt; gespeichert nur mit einem Durchflusssensor des Hauskreises.",
               "freq_control_mode": "Beobachten lernt und empfiehlt, schreibt aber nie. Wechsle erst auf Steuerung, nachdem du die Entität an deiner echten Hardware validiert hast: Geschrieben wird über number.set_value, höchstens einmal pro fünf Minuten, begrenzt auf den eigenen Bereich der Entität, und weicht eine gemeldete Frequenz drei Zyklen lang von der angeforderten ab, fällt der Regler zurück auf Beobachten. Die Steuerung benötigt die Number-Entität.",
               "compressor_freq_min_hz": "Der Frequenzbereich des Verdichters, verwendet, wenn nur der Sensor konfiguriert ist oder die Number-Entität kein eigenes Minimum und Maximum veröffentlicht. Die gelernte Kennlinie wird über diesen Bereich aufgeteilt.",
               "compressor_freq_max_hz": "Das obere Ende dieses Bereichs. Das eigene Maximum einer Number-Entität hat stets Vorrang."
@@ -1299,6 +1442,7 @@
         "description": "Was die Wärmepumpe über sich selbst meldet.",
         "data": {
           "heat_pump_mode_entity": "Betriebsart der Wärmepumpe",
+          "no_cooling_circuit": "Kein Kühlkreis",
           "pump_duty_mode": "Steuerung der Pumpenfunktion",
           "mode_leg_heat_min_minutes": "Kürzester Heizabschnitt zwischen Warmwasserabschnitten (min)",
           "mode_leg_dhw_min_minutes": "Kürzester Warmwasserabschnitt (min)",
@@ -1308,7 +1452,9 @@
           "heat_pump_online_entity": "Pumpe online",
           "heat_pump_fault_entity": "Störungsmeldung",
           "heat_pump_fault_text_entities": "Störungstext",
+          "fault_hold": "Störungspause",
           "heat_pump_backup_heater_entity": "Zuheizer für Raumheizung",
+          "heat_pump_duty_entity": "Laufender Betrieb",
           "heat_pump_dhw_booster_entity": "Heizstab im Warmwasserspeicher",
           "heat_pump_capacity_limited_entity": "Leistung begrenzt (Nachtmodus)",
           "heat_pump_supply_temp_entity": "Vorlauftemperatur",
@@ -1317,19 +1463,22 @@
         },
         "data_description": {
           "heat_pump_mode_entity": "Optional. Die eigene Modusauswahl der Wärmepumpe – Kühlen, Heizen, Warmwasser oder eine Kombination aus zwei. Nur lesend, außer die Steuerung der Pumpenfunktion steht auf Steuern. Eine Wärmepumpe im Kühl- oder reinen Warmwassermodus kann das Haus nicht heizen, und eine im reinen Heizmodus kann kein Warmwasser bereiten; ohne diese Angabe kann der Plan Wärme versprechen, die die Wärmepumpe gerade nicht liefern kann. Bleibt sie leer, geht der Optimierer davon aus, dass die Wärmepumpe alles kann.",
+          "no_cooling_circuit": "Standardmäßig aus. Nur einschalten, wenn diese Anlage keinen Kühlkreis hat, ein Kühlmodus also nie gewollt ist. Solange die Betriebsart oben Kühlen oder Kühlen + Warmwasser zeigt, schreibt der Optimierer dann Heizen (oder Heizen + Warmwasser) hinein, höchstens alle 5 Minuten, damit die Wärme, die der Plan oder ein Boost anfordert, nach einem Stromausfall ohne Handgriff an der Pumpe geliefert wird. Nichts wird geschrieben, solange Optimierer aktiv aus ist oder die Störungspause hält, oder in eine Betriebsart-Entität, die ein Sensor ist. Aus bleibt ein Kühlmodus unberührt und meldet eine Reparatur.",
           "pump_duty_mode": "Aus (Standard) schreibt nie den Betriebsmodus oder die Sollwerte der Wärmepumpe. Beobachten schreibt ebenfalls nichts und führt in den Diagnosedaten ein 24-Stunden-Protokoll darüber, welche Funktion jeder Planschritt angefordert hat und was die Wärmepumpe getan hat (aus der Leistungsentität, dem Modus und der Speichertemperatur). Bei jeder der drei Einstellungen wird der Ein/Aus-Schalter der Wärmepumpe, falls du einen eingerichtet hast, weiterhin vom Plan geschaltet. Steuern schreibt den oben gewählten Betriebsmodus (nur Warmwasser bei reinen Warmwasserschritten, nur Heizen bei reinen Raumheizungsschritten, unverändert bei Leerlaufschritten; bei einem Schritt, der beides plant, nur Warmwasser für den Warmwasseranteil des Schritts und danach Heizen, wobei ein Anteil unter 5 Minuten der anderen Funktion zugeschlagen wird; die kürzesten Abschnitte unten verlängern oder verschmelzen Abschnitte, und die Wärmepumpe verlässt weder einen Warmwasserabschnitt noch einen Heizabschnitt zwischen zwei Warmwasserabschnitten früher, noch beginnt sie einen, den der Plan kürzer hält; Heizen + Warmwasser, solange ein Boost oder ein Anti-Legionellen-Zyklus beides verlangt, und immer dann, wenn der Plan nicht die Führung hat), die Entität für den Warmwasser-Sollwert (der auf der Warmwasserseite konfigurierte Warmwasser-Sollwert oder während eines Zyklus die Anti-Legionellen-Temperatur) und die Entität für den Raumheizungs-Sollwert (bei einem Vorlauf-Sollwert ein Ziel, das der geplanten Leistung folgt – die Heizungsvorlauftemperatur (55 °C, oder Obergrenze der Heizungsvorlauftemperatur) bei voller Leistung, in Richtung 5 °C (oder Mindesthub über dem Eingangswasser) über dem ersten aktuellen Wert von Wärmepumpen-Rücklauf, Pufferspeicher, Fußbodenrücklauf oder Ventilauslass (35 °C, wenn keiner konfiguriert ist) an der Modulationsuntergrenze – bei Schritten, die das Haus heizen, 25 °C bei Schritten, die es nicht tun (20 °C bei einem Rücklauftemperatur-Sollwert oder das eigene Minimum der Entität, falls höher), und 35 °C oder die Wetterkurve, je nachdem, was höher ist, wenn der Plan nicht die Führung hat; bei einem Raum-Sollwert die geplante Raumtemperatur). Wo der Modus keine Einzelfunktion anbietet, etwa beim GCHV-Modbus-Paket, wird stattdessen der Sollwert der anderen Funktion gesenkt: der für Warmwasser auf 30 °C, ein Vorlauf-Sollwert auf dieselben 25 °C (20 °C bei Rücklauftemperatur), ein Raum-Sollwert auf 5 °C, jeweils nie unter das eigene Minimum der Entität. Ein reiner Warmwasserabschnitt ist auf 90 Minuten begrenzt (30 unter -10 °C Außentemperatur), außer der Raum hat bereits seine geplante Temperatur. Wo Leistung begrenzt (Nachtmodus) ein Schalter ist und Ruhefenster geplant sind, hält Steuern diesen Schalter außerdem innerhalb eines Ruhefensters an und außerhalb aus. Solange Optimierer aktiv eingeschaltet ist, wird jede Änderung an diesen Entitäten, die der Optimierer nicht vorgenommen hat, sofort zurückgeschrieben; schalte Optimierer aktiv aus, um die Wärmepumpe von Hand zu ändern. Ein Wert, den die Wärmepumpe nicht übernimmt, löst eine Warnung aus und wird alle 5 Minuten erneut gesendet.",
           "mode_leg_heat_min_minutes": "Die Wärmepumpe bleibt mindestens so lange im Heizbetrieb zwischen zwei Warmwasserläufen; ein kürzerer Heizabschnitt wird stattdessen als Warmwasser gefahren. Jeder Wechsel zu Warmwasser kann bei manchen Anlagen den eigenen Schutz der Wärmepumpe auslösen. 0 schaltet dies aus.",
           "mode_leg_dhw_min_minutes": "Ein Warmwasserlauf dauert mindestens so lange; ein kürzerer wird verlängert. 0 schaltet dies aus.",
           "space_hysteresis_entity": "Optional. Ein Sensor oder eine Zahl mit der eigenen Starthysterese der Pumpe fürs Heizen als Temperaturdifferenz in K (°C gilt unverändert, °F wird umgerechnet; 0 bis 20 K): Ihre Regelung beginnt erst zu heizen, wenn das Ziel so weit über dem Wasser liegt. Bei einem Vorlauf- oder Rücklauf-Sollwert ist die Anhebung über dem gemessenen Wasser auf der niedrigsten geplanten Stufe dann nie kleiner, sodass ein geplanter Heizschritt auch wirklich von der Pumpe gestartet wird. Eine Regelung, die nur die Startschwelle selbst veröffentlicht (zum Beispiel bei einer Luxtronik der Bedarfsgrenzwert, Eingang 10107), braucht einen Template-Sensor aus Rücklaufziel minus dieser Schwelle. Bleibt sie leer oder unlesbar, gilt die konfigurierte Anhebung.",
-          "dhw_hysteresis_entity": "Optional. Ein Sensor oder eine Zahl mit der eigenen Starthysterese der Pumpe für Warmwasser als Temperaturdifferenz in K (°C gilt unverändert, °F wird umgerechnet; 0 bis 20 K): Die Pumpe startet eine Ladung erst, wenn der Speicher unter dem Warmwasser-Sollwert minus diesem Wert liegt. Der Plan setzt dann keine Ladung auf einen wärmeren Speicher (eine für den aktuellen Schritt geplante Ladung bleibt, da sie schon laufen kann; eine Desinfektionsladung wird an der Desinfektionstemperatur gemessen), und das Funktionsprotokoll markiert einen Warmwasser-Leerlaufschritt auf so einem Speicher als not-startable statt idle-instead. Ein Warmwasser-Minimum über dieser Starttemperatur kann die Pumpe nicht halten und löst eine Warnung aus. Bleibt sie leer, unlesbar oder 0, gilt jede geplante Ladung als startend.",
+          "dhw_hysteresis_entity": "Optional. Ein Sensor oder eine Zahl mit der eigenen Starthysterese der Pumpe für Warmwasser als Temperaturdifferenz in K (°C gilt unverändert, °F wird umgerechnet; 0 bis 20 K): Die Pumpe startet eine Ladung erst, wenn der Speicher unter dem Warmwasser-Sollwert minus diesem Wert liegt. Der Plan setzt dann keine Ladung auf einen wärmeren Speicher (eine Ladung, die im aktuellen Schritt bereits läuft, bleibt; eine Desinfektionsladung wird an der Desinfektionstemperatur gemessen), und das Funktionsprotokoll markiert einen Warmwasser-Leerlaufschritt auf so einem Speicher als not-startable statt idle-instead. Ein Warmwasser-Minimum über dieser Starttemperatur kann die Pumpe nicht halten und löst eine Warnung aus. Bleibt sie leer, unlesbar oder 0, gilt jede geplante Ladung als startend.",
           "heat_pump_defrost_entity": "Optional. Ein, solange die Wärmepumpe den Kreislauf umkehrt, um Frost vom Außenwärmetauscher zu schmelzen. Der während einer Abtauung bezogene Strom geht in den Wärmetauscher statt ins Haus. Beachte, dass viele Wärmepumpen nur alle paar Minuten abgefragt werden, kurze Abtauvorgänge also komplett übersehen werden: Dies ist eine Stichprobe der Abtauaktivität, keine Stoppuhr.",
           "heat_pump_online_entity": "Optional und bei einer cloudverbundenen Wärmepumpe dringend empfohlen. Ein, solange die Wärmepumpe tatsächlich erreichbar ist. Eine Cloud-Integration kann ihre letzten bekannten Werte weiter veröffentlichen, obwohl die Wärmepumpe selbst vom Netzwerk getrennt ist, sodass alle anderen Sensoren völlig aktuell aussehen; dies ist das einzige Signal, das etwas anderes sagt. Bei einer lokalen Verbindung (LAN) werden die Sensoren von selbst nicht verfügbar, und dies bringt wenig.",
           "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex.",
-          "heat_pump_fault_text_entities": "Optional. Bis zu 4 Entitäten, deren Zustand die Störungsbeschreibung der Wärmepumpe ist: OK oder eine kommagetrennte Liste von Codes wie \"E5, P3\" - die Fault Description der Tuya-Integration oder die vier HP Alarm bitmap-Sensoren des GCHV-Modbus-Pakets. Codes, Beginn und Ende jeder Störung werden für die letzten 200 Störungen gespeichert und erscheinen in Diagnose herunterladen. Jeder andere Text als OK, normal oder ein Ruhe-Wort wird als Code gespeichert, gleich welche Entität es ist, daher eine Störungsbeschreibung wählen und keinen Statussensor.",
+          "heat_pump_fault_text_entities": "Optional. Bis zu 4 Entitäten, deren Zustand die Störungsbeschreibung der Wärmepumpe ist: OK oder eine kommagetrennte Liste von Codes wie „E5, P3“ - die Fault Description der Tuya-Integration oder die vier HP Alarm bitmap-Sensoren des GCHV-Modbus-Pakets. Codes, Beginn und Ende jeder Störung werden für die letzten 200 Störungen gespeichert und erscheinen in Diagnose herunterladen. Jeder andere Text als OK, normal oder ein Ruhe-Wort wird als Code gespeichert, gleich welche Entität es ist, daher eine Störungsbeschreibung wählen und keinen Statussensor.",
+          "fault_hold": "Standardmäßig ein. Sobald die Störungsmeldung oben 10 Minuten lang ein ist, ändert der Optimierer Betriebsart, Sollwerte, Verdichterfrequenz und Heizkurvenverschiebung der Wärmepumpe nicht mehr, schaltet sie nie aus und meldet eine Reparatur, bis die Störung vorbei ist; der Plan wird weiter erstellt. Kurze, selbst endende Störungen ändern nichts. Eine Störungsentität, die auch nicht blockierende Warnungen meldet, pausiert ebenfalls: Schalten Sie dies aus, um weiter zu schreiben.",
           "heat_pump_backup_heater_entity": "Optional. Ein, solange der eigene elektrische Zuheizer der Wärmepumpe im Raumheizkreis läuft. Resistive Kilowatt am Zähler bedeuten nicht, dass der Verdichter ineffizient ist; solange dies eingeschaltet ist, wertet der Optimierer den Zähler daher nicht als Effizienzmessung. Die Wärme zählt weiterhin: Sie ist echte Wärme im Haus, und die Hauslernmodelle laufen weiter. Vor allem nützlich, wenn deine Wärmepumpe keinen Leistungsmesser veröffentlicht, da es sonst keine Möglichkeit gibt, das Heizelement überhaupt zu bemerken.",
+          "heat_pump_duty_entity": "Optional. Der Betriebszustandssensor der Pumpe, der meldet, was sie gerade bedient: Heizen, Warmwasser (hot_water), Abtauen oder Ruhe (no_request). Leer lassen, wenn die Pumpe keinen hat. Mit Steuerung der Pumpenfunktion auf Steuern und geplantem Warmwasser wird eine Warmwasserladung, die die Pumpe selbst begonnen hat, für die kürzeste Warmwasserphase gehalten statt vom nächsten Heizbefehl abgebrochen, und sie endet, sobald dieser Sensor Warmwasser verlässt.",
           "heat_pump_dhw_booster_entity": "Optional. Ein, solange der elektrische Heizstab im Warmwasserspeicher läuft. Wird wie der Zuheizer oben behandelt, und jedes Einschalten wird zusätzlich als Warmwasser-Notfall erfasst – wiederholt sich das und du hast die Option für die Heizstab-Rückmeldung eingeschaltet, beginnt der Plan, den Speicher etwas früher zu heizen, statt für die Differenz resistive Preise zu zahlen.",
           "heat_pump_capacity_limited_entity": "Optional. Ein, solange die Wärmepumpe mit reduzierter Verdichterdrehzahl läuft, was die meisten Geräte Nachtmodus oder Flüstermodus nennen. Was die Wärmepumpe dann aufnimmt und abgibt, entspricht nicht ihrem uneingeschränkten Verhalten, daher lernt der Optimierer aus diesen Intervallen weder Effizienz noch Leistung. Für Kosten und Wärmebilanz verwendet er weiterhin die gemessene Leistung, denn ein drehzahlbegrenzter Verdichter nimmt genau das auf, was der Zähler anzeigt.",
-          "heat_pump_supply_temp_entity": "Optional. Die Wassertemperatur, die die Wärmepumpe an das Heizsystem abgibt. Der Optimierer liest sie und lernt, wie weit dein System von seiner eigenen Heizkurve abweicht, zum Beispiel bei einer steiler eingestellten Kurve als im Modell. Für sich allein wird diese Abweichung nur aufgezeichnet. Sie verändert Pläne und Kosten nur, wenn „Anhebung der Vorlauftemperatur bepreisen“ auf der Seite des Heizsystems eingeschaltet ist; andernfalls nimmt die gelernte Effizienz den Mehraufwand für heißeres Wasser weiter auf. Am nützlichsten bei einem System ohne Pufferspeicher, bei dem die Wärmepumpe Heizkörper oder Fußbodenschleifen direkt speist.",
+          "heat_pump_supply_temp_entity": "Optional. Die Wassertemperatur, die die Wärmepumpe an das Heizsystem abgibt. Der Optimierer liest sie und lernt, wie weit dein System von seiner eigenen Heizkurve abweicht, zum Beispiel bei einer steiler eingestellten Kurve als im Modell. Für sich allein wird diese Abweichung nur aufgezeichnet. Sie verändert Pläne und Kosten nur, wenn „Vorlauftemperaturanhebung bepreisen (kein Mischventil)“ auf der Seite des Heizsystems eingeschaltet ist; andernfalls nimmt die gelernte Effizienz den Mehraufwand für heißeres Wasser weiter auf. Am nützlichsten bei einem System ohne Pufferspeicher, bei dem die Wärmepumpe Heizkörper oder Fußbodenschleifen direkt speist.",
           "heat_pump_return_temp_entity": "Optional. Die Wassertemperatur, die zur Wärmepumpe zurückkommt. Beachte, um welche Leitung es sich handelt: um den Rücklauf der Wärmepumpe selbst. Speist die Wärmepumpe die Fußbodenschleifen direkt, ist das zugleich der Rücklauf des Bodens und kann derselbe Sensor sein, den du bereits für die Fußbodenrücklauftemperatur gewählt hast. Hinter einem Pufferspeicher oder Mischventil ist es völlig anderes Wasser, und den Rücklauf der Wärmepumpe in das Feld für den Fußbodenrücklauf einzutragen ergibt eine falsche Schätzung der Estrichtemperatur.",
           "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog als Nächstes führt."
         }
@@ -1433,7 +1582,7 @@
           "main_fuse_amperes": "Die Hauptsicherung des Hauses in Ampere, laut Netzanschlussvertrag. 0 lässt sie unkonfiguriert, wodurch der Sicherungsberater und der Sicherungswächter inaktiv bleiben und der Sensor für die Reserve allein der Spitze des Lastspitzentarifs folgt, ohne Lastspitzentarif nicht verfügbar – es gibt keinen sicheren Standardwert zum Raten, und ein falscher würde ein größeres Haus begrenzen.",
           "main_fuse_phases": "Fast jedes schwedische Haus hat 3 Phasen.",
           "fuse_guard_enabled": "Begrenzt die geplante Leistung der Wärmepumpe auf das, was die Sicherung nach dem restlichen Haus noch übrig lässt. Wenn eine Begrenzung die Komfortuntergrenze unerreichbar machen würde, meldet der Plan das auf seinen Sensoren, statt stillschweigend kalt zu werden.",
-          "peak_guard_enabled": "Überwacht den Stromzähler live und hält, wenn für das laufende Messfenster voraussichtlich eine neue abgerechnete Spitze entsteht, elektrisches Warmwasser zurück und senkt die Heizkurve für den Rest dieses Fensters leicht ab. Benötigt einen Stromzähler; ein kalter Speicher oder eine verletzte Komfortuntergrenze haben immer Vorrang vor dem Wächter.",
+          "peak_guard_enabled": "Überwacht den Stromzähler live und hält, wenn für das laufende Messfenster voraussichtlich eine neue abgerechnete Spitze entsteht, für den Rest dieses Fensters zurück, was er kann: elektrisches Warmwasser, wenn der Plan Warmwasser bereitet, und eine leichte Absenkung der Heizkurve, wenn ein Heizkurven-Ausgang (ein ECL110-Topic oder eine Heizkurven-Entität) konfiguriert ist. Nur angeboten, wenn mindestens eines davon vorhanden ist. Benötigt einen Stromzähler; ein kalter Speicher oder eine verletzte Komfortuntergrenze haben immer Vorrang vor dem Wächter.",
           "peak_guard_margin_kw": "Wie weit unter dem abgerechneten Schwellenwert der Wächter zu wirken beginnt. Größer fängt mehr Spitzen ab und greift häufiger ein.",
           "silent_mode_windows": "Wann der eigene Flüster- oder Nachtmodus der Wärmepumpe den Verdichter begrenzt, geschrieben wie die Warmwasser-Zeitfenster, zum Beispiel „22:00-06:00“. Der Zeitplan liegt in der Pumpe, wo der Plan ihn nicht lesen kann: Ohne diese Angabe rechnet der Plan in diesen Stunden mit voller Leistung. Leer lassen, um ohne sie zu planen.",
           "silent_mode_power_fraction": "Der Anteil der maximalen elektrischen Leistung der Wärmepumpe, mit dem sie im Flüstermodus-Zeitplan noch läuft. 1.0 begrenzt nichts. Der Regler endet an derselben Untergrenze wie die gemessene Leistungsgrenze, sodass dies den Plan zwar beschneiden, das Haus aber nie ohne Wärme lassen kann.",
@@ -1458,7 +1607,7 @@
           "grid_fee_fixed": "Ein pauschales Entgelt, das in jeder Stunde zusätzlich zu den zeitabhängigen Regeln oder dem Wert des Live-Sensors aufgeschlagen wird. Es gilt nur, wenn Netzentgelt auf „Zeitabhängige Regeln“ oder „Live-Sensor“ steht; bei „Keine“ wird es ignoriert. Entnimm es deiner Netzrechnung.",
           "grid_fee_rules": "Eine Regel pro Zeile, zum Beispiel „Nov-Mar Mon-Fri 06:00-22:00 = 0.25“. Monats-, Wochentags- und Zeitteil sind jeweils optional; überlappende Regeln addieren sich, was einem Grundentgelt plus einem Hochlastzuschlag entspricht. Ein Komma zwischen Ziffern ist ein Dezimaltrenner, „0,25“ wird also als 0.25 gelesen und trennt nie eine Regel.",
           "grid_fee_entity": "Ein Sensor, der das aktuelle Entgelt in {currency}/kWh meldet, für Netze mit dynamischen Entgelten. Sein Wert wird zu jeder geplanten Stunde addiert.",
-          "contract_fixed_price": "Falls du einen Festpreisvertrag haben könntest: dessen Preis in {currency}/kWh. Der Sensor „Vertragsvergleich“ zeigt dann, was dieser Monat damit gekostet hätte. 0 lässt diese Spalte weg.",
+          "contract_fixed_price": "Falls du einen Festpreisvertrag haben könntest: dessen Preis in {currency}/kWh. Der Sensor „Kosten Vertragsvergleich“ zeigt dann, was dieser Monat damit gekostet hätte. 0 lässt diese Spalte weg.",
           "after_save": "Das Speichern wirkt sofort; hier legst du fest, wohin der Dialog als Nächstes führt."
         }
       },
@@ -1610,7 +1759,7 @@
           "heat_pump_return_temp_entity": "Der Sensor für die Eintrittswassertemperatur (Tw-in) des Pakets, nur vorgeschlagen, solange dieser Platz leer ist.",
           "compressor_freq_sensor": "Der Sensor für die tatsächliche Verdichterfrequenz des Pakets, nur vorgeschlagen, solange dieser Platz leer ist.",
           "heat_pump_capacity_limited_entity": "Der Sensor des Pakets für aktiven Nachtmodus (Frequenzreduzierung), nur vorgeschlagen, solange dieser Platz leer ist.",
-          "heat_pump_fault_entity": "Die Störungsmeldung der Wärmepumpe (Fault Alarm der Tuya-Integration, HP Alarm des GCHV-Pakets), nur vorgeschlagen, solange dieser Platz leer ist. Wird sie übernommen, pausiert der Optimierer sein Lernen, solange die Wärmepumpe eine Störung meldet, und verwirft eine Messung des Betriebswechsels mit einer Störung darin. Die GCHV-Alarmregister melden auch nicht blockierende Warnungen, die hier ebenfalls als Störung gelten.",
+          "heat_pump_fault_entity": "Die Störungsmeldung der Wärmepumpe (Fault Alarm der Tuya-Integration, HP Alarm des GCHV-Pakets), nur vorgeschlagen, solange dieser Platz leer ist. Wird sie übernommen, pausiert der Optimierer sein Lernen, solange die Wärmepumpe eine Störung meldet, und verwirft eine Messung des Betriebswechsels mit einer Störung darin. Mit Störungspause ein (Standard) setzt eine Störung, die 10 Minuten lang ein ist, auch die Ansteuerung der Pumpe aus, bis sie vorbei ist. Die GCHV-Alarmregister melden auch nicht blockierende Warnungen, die hier ebenfalls als Störung gelten.",
           "heat_pump_fault_text_entities": "Der Störungsbeschreibungs-Sensor der Wärmepumpe (Fault Description der Tuya-Integration), nur vorgeschlagen, solange dieser Platz leer ist. Codes, Beginn und Ende jeder Störung werden dann für Diagnose herunterladen gespeichert.",
           "after_save": "Das Speichern wirkt sofort; hier legst du fest, wohin der Dialog als Nächstes führt.",
           "prefill_offer": "Wenn aktiviert, bietet das Einrichten eines neuen Eintrags diese Seite an, falls ein zu dieser Installation hinzugefügtes Wärmepumpen-Gerät eine dieser Einstellungen füllen kann. Standardmäßig aus: Der Einrichtungsassistent bleibt unverändert, solange sie aus ist, und dieser Schalter wird gespeichert, übersteht also einen Neustart."
@@ -1618,7 +1767,7 @@
       },
       "factory_reset": {
         "title": "Auf Werkseinstellungen zurücksetzen",
-        "description": "Setzt den Optimierer auf den Zustand einer frischen Installation zurück. Wähle, was zurückgesetzt werden soll:\n\n- **Einstellungen**: Jede Einstellung auf diesen Seiten (Komfort, Warmwasser, Preise und Entgelte, das thermische Modell, Modi und Funktionen) geht auf ihren Standardwert zurück. Deine Sensoren und anderen zugewiesenen Entitäten, die Zonen und Heizflächen, der Warmwasserspeicher, die Ventil- und Kesselkonfiguration, die Preisquelle und die Hauptsicherung bleiben erhalten, sodass der Optimierer mit deinem Haus verbunden bleibt.\n- **Gelernte Werte**: Alles, was der Optimierer über dein Haus gelernt hat (Wärmeverlust, der Anteil der unteren Etage, das Komfortgewicht, COP, Abkühlung und Verbrauch beim Warmwasser, Abtauen, die Heizkurve und der Verlauf der Vorhersagegenauigkeit), wird vergessen, und das Lernen beginnt von vorn mit den Einstellungen.\n- **Beides**.\n\nBevor sich etwas ändert, wird eine Momentaufnahme erstellt. Bis zur nächsten wöchentlichen Momentaufnahme, etwa eine Woche, macht die Aktion „Gelernte Momentaufnahme wiederherstellen“ das Zurücksetzen rückgängig: Die Einstellungen und gelernten Werte kommen zurück, wie sie waren, mit deinen Sensoren, wie sie jetzt sind. Die Integration wird danach neu geladen und plant sofort wieder.",
+        "description": "Setzt den Optimierer auf den Zustand einer frischen Installation zurück. Wähle, was zurückgesetzt werden soll:\n\n- **Einstellungen**: Jede Einstellung auf diesen Seiten (Komfort, Warmwasser, Preise und Entgelte, das thermische Modell, Modi und Funktionen) geht auf ihren Standardwert zurück. Deine Sensoren und anderen zugewiesenen Entitäten, die Zonen und Heizflächen, der Warmwasserspeicher, die Ventil- und Kesselkonfiguration, die Preisquelle und die Hauptsicherung bleiben erhalten, sodass der Optimierer mit deinem Haus verbunden bleibt.\n- **Gelernte Werte**: Alles, was der Optimierer über dein Haus gelernt hat (Wärmeverlust, der Anteil der unteren Etage, das Komfortgewicht, COP, Abkühlung und Verbrauch beim Warmwasser, Abtauen, die Heizkurve und der Verlauf der Vorhersagegenauigkeit), wird vergessen, und das Lernen beginnt von vorn mit den Einstellungen.\n- **Beides**.\n\nBevor sich etwas ändert, wird eine Momentaufnahme erstellt. Bis zur nächsten wöchentlichen Momentaufnahme, etwa eine Woche, macht die Aktion „Gelernten Snapshot wiederherstellen“ das Zurücksetzen rückgängig: Die Einstellungen und gelernten Werte kommen zurück, wie sie waren, mit deinen Sensoren, wie sie jetzt sind. Die Integration wird danach neu geladen und plant sofort wieder.",
         "data": {
           "scope": "Was zurückgesetzt werden soll",
           "confirm": "Ja, zurücksetzen"
@@ -1635,13 +1784,25 @@
       "price_entity_required": "Ein Preissensor ist erforderlich, wenn die Preisquelle eine Entität ist.",
       "cannot_connect": "Tibber konnte zur Prüfung des Tokens nicht erreicht werden. Prüfe die Internetverbindung und versuche es erneut.",
       "invalid_dhw_windows": "Diese Zeitfenster konnten nicht gelesen werden. Verwende 24-Stunden-Zeiten, durch Kommas getrennt, zum Beispiel „06:00-08:30, 17:00-22:00“.",
-      "dhw_window_too_short": "Ein Warmwasser-Zeitfenster ist kürzer als {min_window_minutes} Minuten. Der Plan wird in {min_window_minutes}-Minuten-Schritten erstellt, daher kann ein kürzeres Fenster zwischen zwei Schritte fallen und nie wirksam werden.",
+      "dhw_window_too_short": "Ein Warmwasser-Zeitfenster ist kürzer als {min_window_minutes} Minuten. Der Plan wird in {min_window_minutes}-Minuten-Schritten erstellt, daher würde ein kürzeres Fenster einen ganzen Schritt gelten, länger als eingegeben. Für Warmwasser zu einer festen Uhrzeit das Fenster zur Viertelstunde zu oder vor ihr beginnen lassen.",
       "freq_control_needs_number": "Steuern schreibt die Frequenz über eine Number-Entität. Wähle eine aus oder belasse den Modus auf Beobachten: Ein Frequenzsensor allein kann nur beobachtet werden.",
+      "flow_meter_needs_probes": "Ein Wasserdurchflusssensor braucht beide Vor- und Rücklauftemperaturfühler der Wärmepumpe am selben Wasser. Lege sie auf der Wärmepumpen-Seite fest oder entferne den Durchflusssensor.",
+      "cop_entity_needs_power": "Ein COP-Sensor braucht den Leistungsmesser der Wärmepumpe oder einen Wärmemengenzähler, um seine Werte zu gewichten. Lege einen fest oder entferne den COP-Sensor.",
+      "house_flow_meter_needs_probes": "Ein Durchflusssensor des Hauskreises braucht beide Vor- und Rücklauftemperaturfühler des Hauskreises am selben Wasser. Lege sie fest oder entferne den Durchflusssensor des Hauskreises.",
+      "house_flow_meter_direct_slab": "Ein Durchflusssensor des Hauskreises ist nicht nutzbar, wenn der Fußboden Speicherwasser am Ventil vorbei erhält: nur das Wasser der Heizkörper flösse hindurch. Entferne den Durchflusssensor des Hauskreises.",
       "silent_mode_window_too_short": "Ein Flüstermodus-Zeitfenster ist kürzer als {min_window_minutes} Minuten. Der Plan wird in {min_window_minutes}-Minuten-Schritten erstellt, daher kann ein kürzeres Fenster zwischen zwei Schritte fallen und nie wirksam werden.",
       "silent_mode_fraction_uncapped": "Ein übernommener Flüstermodus-Zeitplan braucht eine im Flüstermodus beibehaltene Leistung unter 1.0: bei 1.0 begrenzt der Zeitplan nichts. Senken Sie sie oder leeren Sie den Zeitplan.",
+      "silent_mode_under_floor": "Bei einem Ein/Aus-Verdichter darf die Obergrenze des Flüstermodus-Zeitplans (die im Flüstermodus beibehaltene Leistung mal die Maximalleistung) nicht unter der Mindestleistung liegen: Die Pumpe kann nicht unter ihrer Mindestleistung laufen und wird daher für das ganze Fenster als aus geplant. Erhöhen Sie die im Flüstermodus beibehaltene Leistung, senken Sie die Mindestleistung oder leeren Sie den Zeitplan.",
       "disinfection_control_needs_entity": "Steuern schaltet den Desinfektionsschalter der Pumpe ein und aus und braucht daher einen. Wähle oben den Schalter oder setze den Modus zurück auf Beobachten.",
       "dhw_min_too_close": "Ein Warmwasser-Minimum so nahe am Sollwert lässt dem Speicher kein Arbeitsband; halte mindestens 5 °C Abstand unter dem Sollwert.",
       "invalid_grid_fee_rules": "Diese Entgeltregeln konnten nicht gelesen werden. Eine Regel pro Zeile, etwa „Nov-Mar Mon-Fri 06:00-22:00 = 0.25“.",
+      "cop_map_invalid": "Das Kennfeld konnte nicht gelesen werden. Verwenden Sie Zahlen, getrennt durch Leerzeichen, Tabulatoren oder Semikolons.",
+      "cop_map_ragged": "Jede Zeile nach der ersten braucht eine Vorlauftemperatur und einen COP je Außentemperatur.",
+      "cop_map_points": "Das Kennfeld braucht 2 bis 16 Außentemperaturen und 2 bis 16 Vorlauftemperaturen.",
+      "cop_map_axis_order": "Außen- und Vorlauftemperaturen müssen jeweils ansteigen.",
+      "cop_map_outdoor_range": "Außentemperaturen im Kennfeld müssen zwischen -40 und 40 °C liegen.",
+      "cop_map_supply_range": "Vorlauftemperaturen im Kennfeld müssen zwischen 20 und 80 °C liegen.",
+      "cop_map_cop_range": "COP-Werte im Kennfeld müssen zwischen 1,0 und 10,0 liegen.",
       "grid_fee_rules_negative": "Eine Entgeltregel hat einen negativen Satz. Ein Netzentgelt ist eine Gebühr, daher muss jeder Satz null oder größer sein – ein Minuszeichen würde den Plan diese Stunden als subventioniert behandeln lassen.",
       "grid_fee_rules_implausible": "Eine Entgeltregel hat einen Satz über {fee_bound} {currency}/kWh. Netzentgelte liegen bei einigen Zehnteln pro kWh, ein so großer Wert ist daher fast immer in öre oder Cent eingegeben, wo ganze {currency} gemeint waren – 25 statt 0.25.",
       "invalid_peak_months": "Diese Monate konnten nicht gelesen werden. Verwende Bereiche wie „Nov-Mar“ oder einzelne Monate wie „Jul“.",
@@ -1664,10 +1825,11 @@
       "heat_curve_out_of_range": "Diese Entität zeigt einen Wert außerhalb ihres eigenen angegebenen Bereichs, daher kann sie nicht sicher verschoben werden. Prüfe die Entität zuerst in ihrer Integration.",
       "heat_curve_entity_in_use": "Die Offset-Entität der Heizkurve wird vom Optimierer bereits für einen anderen Zweck geschrieben (einen Sollwert, das Ventil, den Verdichter oder den Modus). Wähle für einen davon eine andere Entität.",
       "too_many_rooms": "Es können höchstens 32 Raumthermometer angegeben werden.",
-      "too_many_fault_text_entities": "Es können höchstens 4 Störungstext-Entitäten angegeben werden."
+      "too_many_fault_text_entities": "Es können höchstens 4 Störungstext-Entitäten angegeben werden.",
+      "no_setting_found": "Keine Einstellung passt zu diesem Text. Versuche ein anderes Wort oder wähle eine aus der Liste."
     },
     "abort": {
-      "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernte Momentaufnahme wiederherstellen“ aus.",
+      "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernten Snapshot wiederherstellen“ aus.",
       "factory_reset_not_loaded": "Die Integration läuft nicht, daher gibt es nichts zurückzusetzen. Behebe, was sie gestoppt hat, und versuche es dann erneut.",
       "factory_reset_not_applied": "Nicht angewendet: Home Assistant hat das Entladen der Integration verweigert, daher wurde nichts geändert. Versuche es erneut oder starte zuerst Home Assistant neu."
     }
@@ -1828,8 +1990,8 @@
         "tank_in_tank": "Tank-in-Tank",
         "external_station": "Frischwasserstation am Pufferspeicher",
         "custom": "Eigene"
-        }
-      },
+      }
+    },
     "heat_curve_target_kind": {
       "options": {
         "offset": "Offset (0 ist neutral, flüchtig)",
@@ -1840,7 +2002,35 @@
   "issues": {
     "price_feed_stale": {
       "title": "Strompreise sind veraltet",
-      "description": "Die Preisquelle hat keine neuen Preise geliefert ({error}). Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+      "description": "Die Preisquelle hat keine neuen Preise geliefert (technisches Detail: {error}). Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_no_token": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Es ist kein Tibber-Token konfiguriert. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_http_status": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Tibber-API antwortete mit HTTP-Status {status}. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_no_prices": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Tibber hat keine verwendbaren Preise geliefert. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_no_homes": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Das Tibber-Konto enthält kein Zuhause. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_network": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Tibber war über das Netzwerk nicht erreichbar. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_entity_empty": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Preis-Entität ist leer. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_entity_no_series": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Preis-Entität veröffentlicht keine Reihe für heute oder morgen. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "cop_degradation": {
       "title": "Effizienz der Wärmepumpe ist gesunken",
@@ -1848,7 +2038,7 @@
     },
     "accuracy_drift": {
       "title": "Das gelernte Modell driftet",
-      "description": "Die Vorhersagen des Optimierers liegen seit mehreren Tagen durchgehend daneben. Das bedeutet meist, dass sich am Haus oder an der Anlage etwas schneller geändert hat, als die Lernmodelle folgen können. Prüfe, ob die Sensoren sinnvolle Werte liefern. Ist der Plan spürbar schlechter geworden, setzt der Dienst \"Restore learned snapshot\" das gelernte Modell auf den letzten bewährten wöchentlichen Snapshot zurück. Der Sensor „Model Restart Advisor“ und der Reiter „Ratgeber“ der Karte bieten diesen Snapshot an und, sobald drei eingeschwungene Tage an Daten vorliegen, eine Neuanpassung des Wärmeverlust-Maßstabs des Hauses mit einer Unsicherheit von etwa ±7–10 %. Nichts wird angewendet, bevor du zustimmst."
+      "description": "Die Vorhersagen des Optimierers liegen seit mehreren Tagen durchgehend daneben. Das bedeutet meist, dass sich am Haus oder an der Anlage etwas schneller geändert hat, als die Lernmodelle folgen können. Prüfe, ob die Sensoren sinnvolle Werte liefern. Ist der Plan spürbar schlechter geworden, setzt der Dienst „Gelernten Snapshot wiederherstellen“ das gelernte Modell auf den letzten bewährten wöchentlichen Snapshot zurück. Der Sensor „Modellneustart-Ratgeber“ und der Reiter „Ratgeber“ der Karte bieten diesen Snapshot an und, sobald drei eingeschwungene Tage an Daten vorliegen, eine Neuanpassung des Wärmeverlust-Maßstabs des Hauses mit einer Unsicherheit von etwa ±7–10 %. Nichts wird angewendet, bevor du zustimmst."
     },
     "accuracy_drift_rolled_back": {
       "title": "Gelerntes Modell wurde aus einem Snapshot wiederhergestellt",
@@ -1864,15 +2054,35 @@
     },
     "solve_worker_fallback": {
       "title": "Die Planung ist auf den langsamen prozessinternen Solver zurückgefallen",
-      "description": "Der separate Solver-Prozess konnte nicht verwendet werden, daher lief die Optimierung stattdessen im eigenen Interpreter von Home Assistant. Der Plan ist korrekt, aber die Berechnung hält während ihrer Laufzeit die Interpreter-Sperre, sodass Home Assistant bei jeder Optimierung kurz träge wirken kann. Als Ursache wurde gemeldet: {cause}. Bitte füge diese Zeile und das Protokoll einem Bericht bei. Dieser Hinweis verschwindet, sobald eine Berechnung wieder im separaten Prozess abgeschlossen wird."
+      "description": "Der separate Solver-Prozess konnte nicht verwendet werden, daher lief die Optimierung stattdessen im eigenen Interpreter von Home Assistant. Der Plan ist korrekt, aber die Berechnung hält während ihrer Laufzeit die Interpreter-Sperre, sodass Home Assistant bei jeder Optimierung kurz träge wirken kann. Gemeldete Ursache, technisches Detail: {cause}. Bitte füge diese Zeile und das Protokoll einem Bericht bei. Dieser Hinweis verschwindet, sobald eine Berechnung wieder im separaten Prozess abgeschlossen wird."
     },
     "floor_return_silent": {
       "title": "Der Sensor für die Fußboden-Rücklauftemperatur meldet nichts",
       "description": "Die Entität, die du für den Rücklauf der Fußbodenheizung gewählt hast, {entity_id}, hat seit über {minutes} Minuten keinen brauchbaren Messwert geliefert. Ohne sie wird die Temperatur des Estrichs nicht mehr gemessen: Sie wird aus der eigenen Vorhersage des Plans fortgeschrieben, die vom tatsächlichen Fußboden umso stärker abweicht, je länger dies andauert. Prüfe, ob die Entität noch existiert, verfügbar ist und eine Temperatur meldet, oder leere das Feld, wenn sie nicht mehr verwendet werden soll. Dieser Hinweis verschwindet, sobald der Sensor wieder meldet."
     },
-    "pump_mode_unreadable": {
+    "pump_mode_unreadable_cool": {
       "title": "Die Entität für den Betriebsmodus der Wärmepumpe meldet nichts",
-      "description": "Die Entität, die du für den Betriebsmodus der Wärmepumpe gewählt hast, ist seit über {hours} Stunden nicht lesbar. Der zuletzt gemeldete Modus war „{mode}“, und bisher wurde der Plan weiterhin auf das begrenzt, was dieser Modus leisten kann. Diese Begrenzung wurde aufgehoben: Ein Betriebsmodus, den seit Stunden niemand lesen kann, sagt nichts mehr darüber aus, was die Pumpe tut, und Heizung oder Warmwasser darauf gestützt weiter zu unterdrücken, ließe dich auf das Wort eines toten Sensors hin frieren. Der Plan geht wieder davon aus, dass die Pumpe alles leisten kann – wie vor der Konfiguration dieser Entität. Prüfe, ob die Entität noch existiert und verfügbar ist, oder leere das Feld, wenn sie nicht mehr verwendet werden soll. Dieser Hinweis verschwindet, sobald die Entität wieder meldet."
+      "description": "Die Entität, die du für den Betriebsmodus der Wärmepumpe gewählt hast, ist seit über {hours} Stunden nicht lesbar. Der zuletzt gemeldete Modus war „Kühlen“, und bisher wurde der Plan weiterhin auf das begrenzt, was dieser Modus leisten kann. Diese Begrenzung wurde aufgehoben: Ein Betriebsmodus, den seit Stunden niemand lesen kann, sagt nichts mehr darüber aus, was die Pumpe tut, und Heizung oder Warmwasser darauf gestützt weiter zu unterdrücken, ließe dich auf das Wort eines toten Sensors hin frieren. Der Plan geht wieder davon aus, dass die Pumpe alles leisten kann – wie vor der Konfiguration dieser Entität. Prüfe, ob die Entität noch existiert und verfügbar ist, oder leere das Feld, wenn sie nicht mehr verwendet werden soll. Dieser Hinweis verschwindet, sobald die Entität wieder meldet."
+    },
+    "pump_mode_unreadable_heat": {
+      "title": "Die Entität für den Betriebsmodus der Wärmepumpe meldet nichts",
+      "description": "Die Entität, die du für den Betriebsmodus der Wärmepumpe gewählt hast, ist seit über {hours} Stunden nicht lesbar. Der zuletzt gemeldete Modus war „Heizen“, und bisher wurde der Plan weiterhin auf das begrenzt, was dieser Modus leisten kann. Diese Begrenzung wurde aufgehoben: Ein Betriebsmodus, den seit Stunden niemand lesen kann, sagt nichts mehr darüber aus, was die Pumpe tut, und Heizung oder Warmwasser darauf gestützt weiter zu unterdrücken, ließe dich auf das Wort eines toten Sensors hin frieren. Der Plan geht wieder davon aus, dass die Pumpe alles leisten kann – wie vor der Konfiguration dieser Entität. Prüfe, ob die Entität noch existiert und verfügbar ist, oder leere das Feld, wenn sie nicht mehr verwendet werden soll. Dieser Hinweis verschwindet, sobald die Entität wieder meldet."
+    },
+    "pump_mode_unreadable_dhw": {
+      "title": "Die Entität für den Betriebsmodus der Wärmepumpe meldet nichts",
+      "description": "Die Entität, die du für den Betriebsmodus der Wärmepumpe gewählt hast, ist seit über {hours} Stunden nicht lesbar. Der zuletzt gemeldete Modus war „Nur Warmwasser“, und bisher wurde der Plan weiterhin auf das begrenzt, was dieser Modus leisten kann. Diese Begrenzung wurde aufgehoben: Ein Betriebsmodus, den seit Stunden niemand lesen kann, sagt nichts mehr darüber aus, was die Pumpe tut, und Heizung oder Warmwasser darauf gestützt weiter zu unterdrücken, ließe dich auf das Wort eines toten Sensors hin frieren. Der Plan geht wieder davon aus, dass die Pumpe alles leisten kann – wie vor der Konfiguration dieser Entität. Prüfe, ob die Entität noch existiert und verfügbar ist, oder leere das Feld, wenn sie nicht mehr verwendet werden soll. Dieser Hinweis verschwindet, sobald die Entität wieder meldet."
+    },
+    "pump_mode_unreadable_cooldhw": {
+      "title": "Die Entität für den Betriebsmodus der Wärmepumpe meldet nichts",
+      "description": "Die Entität, die du für den Betriebsmodus der Wärmepumpe gewählt hast, ist seit über {hours} Stunden nicht lesbar. Der zuletzt gemeldete Modus war „Kühlen und Warmwasser“, und bisher wurde der Plan weiterhin auf das begrenzt, was dieser Modus leisten kann. Diese Begrenzung wurde aufgehoben: Ein Betriebsmodus, den seit Stunden niemand lesen kann, sagt nichts mehr darüber aus, was die Pumpe tut, und Heizung oder Warmwasser darauf gestützt weiter zu unterdrücken, ließe dich auf das Wort eines toten Sensors hin frieren. Der Plan geht wieder davon aus, dass die Pumpe alles leisten kann – wie vor der Konfiguration dieser Entität. Prüfe, ob die Entität noch existiert und verfügbar ist, oder leere das Feld, wenn sie nicht mehr verwendet werden soll. Dieser Hinweis verschwindet, sobald die Entität wieder meldet."
+    },
+    "pump_mode_unreadable_heatdhw": {
+      "title": "Die Entität für den Betriebsmodus der Wärmepumpe meldet nichts",
+      "description": "Die Entität, die du für den Betriebsmodus der Wärmepumpe gewählt hast, ist seit über {hours} Stunden nicht lesbar. Der zuletzt gemeldete Modus war „Heizen und Warmwasser“, und bisher wurde der Plan weiterhin auf das begrenzt, was dieser Modus leisten kann. Diese Begrenzung wurde aufgehoben: Ein Betriebsmodus, den seit Stunden niemand lesen kann, sagt nichts mehr darüber aus, was die Pumpe tut, und Heizung oder Warmwasser darauf gestützt weiter zu unterdrücken, ließe dich auf das Wort eines toten Sensors hin frieren. Der Plan geht wieder davon aus, dass die Pumpe alles leisten kann – wie vor der Konfiguration dieser Entität. Prüfe, ob die Entität noch existiert und verfügbar ist, oder leere das Feld, wenn sie nicht mehr verwendet werden soll. Dieser Hinweis verschwindet, sobald die Entität wieder meldet."
+    },
+    "pump_mode_unreadable_unknown": {
+      "title": "Die Entität für den Betriebsmodus der Wärmepumpe meldet nichts",
+      "description": "Die Entität, die du für den Betriebsmodus der Wärmepumpe gewählt hast, ist seit über {hours} Stunden nicht lesbar. Der zuletzt gemeldete Modus war „Unbekannt“, und bisher wurde der Plan weiterhin auf das begrenzt, was dieser Modus leisten kann. Diese Begrenzung wurde aufgehoben: Ein Betriebsmodus, den seit Stunden niemand lesen kann, sagt nichts mehr darüber aus, was die Pumpe tut, und Heizung oder Warmwasser darauf gestützt weiter zu unterdrücken, ließe dich auf das Wort eines toten Sensors hin frieren. Der Plan geht wieder davon aus, dass die Pumpe alles leisten kann – wie vor der Konfiguration dieser Entität. Prüfe, ob die Entität noch existiert und verfügbar ist, oder leere das Feld, wenn sie nicht mehr verwendet werden soll. Dieser Hinweis verschwindet, sobald die Entität wieder meldet."
     },
     "dhw_disinfection_switch_lost": {
       "title": "Der Desinfektionsschalter der Pumpe ist möglicherweise noch eingeschaltet",
@@ -1900,7 +2110,7 @@
     },
     "dhw_legionella_unverified": {
       "title": "Der Desinfektionszyklus kann nicht überprüft werden",
-      "description": "Der Legionellenzyklus wurde angefordert, aber es ist kein Temperatursensor für den Warmwasserspeicher konfiguriert, sodass nichts bestätigt, dass der Speicher je {target} °C erreicht hat – oder dass die Pumpe die Anforderung überhaupt umgesetzt hat. Der Countdown wird zurückgesetzt, als sei der Zyklus gelaufen, denn ihn nicht zurückzusetzen würde ebenfalls nichts desinfizieren; behauptet wird nicht, dass es funktioniert hat. Weise dem Feld \"Temperatursensor Warmwasserspeicher\" eine echte Messsonde zu, dann wird der Zyklus ab dann überprüft, und dieser Hinweis verschwindet, sobald einer bei Solltemperatur beobachtet wird."
+      "description": "Der Legionellenzyklus wurde angefordert, aber es ist kein Temperatursensor für den Warmwasserspeicher konfiguriert, sodass nichts bestätigt, dass der Speicher je {target} °C erreicht hat – oder dass die Pumpe die Anforderung überhaupt umgesetzt hat. Der Countdown wird zurückgesetzt, als sei der Zyklus gelaufen, denn ihn nicht zurückzusetzen würde ebenfalls nichts desinfizieren; behauptet wird nicht, dass es funktioniert hat. Weise dem Feld „Temperatursensor Warmwasserspeicher“ eine echte Messsonde zu, dann wird der Zyklus ab dann überprüft, und dieser Hinweis verschwindet, sobald einer bei Solltemperatur beobachtet wird."
     },
     "dhw_legionella_above_setpoint": {
       "title": "Die Desinfektion überschreitet deine Ladegrenze für Warmwasser",
@@ -1916,11 +2126,11 @@
     },
     "grid_fee_magnitude": {
       "title": "Ein konfiguriertes Netzentgelt wirkt 100-mal zu hoch",
-      "description": "Die Netzentgelt-Ebene enthält einen Satz von {rate} {currency}/kWh (aus der Eingabe {source}). Übertragungsentgelte betragen einige Zehntel {currency} pro kWh, ein Wert dieser Größe sind daher fast immer öre oder cent, wo ganze {currency} gemeint waren – 25 statt 0,25. Es wird nichts geändert oder begrenzt: Der Plan rechnet weiter genau mit dem konfigurierten Wert. Korrigiere den Wert auf der Optionsseite \"Netzentgelte und Vertrag\" (oder repariere den Entgeltsensor), dann verschwindet dieser Hinweis im nächsten Planungszyklus."
+      "description": "Die Netzentgelt-Ebene enthält einen Satz von {rate} {currency}/kWh (aus der Eingabe {source}). Übertragungsentgelte betragen einige Zehntel {currency} pro kWh, ein Wert dieser Größe sind daher fast immer öre oder cent, wo ganze {currency} gemeint waren – 25 statt 0,25. Es wird nichts geändert oder begrenzt: Der Plan rechnet weiter genau mit dem konfigurierten Wert. Korrigiere den Wert auf der Optionsseite „Netzentgelte und Vertrag“ (oder repariere den Entgeltsensor), dann verschwindet dieser Hinweis im nächsten Planungszyklus."
     },
     "grid_fee_sign": {
       "title": "Ein konfiguriertes Netzentgelt ist negativ",
-      "description": "Die Netzentgelt-Ebene enthält einen Satz von {rate} {currency}/kWh (aus der Eingabe {source}). Ein Übertragungsentgelt ist eine Gebühr, ein negativer Wert daher fast immer ein Vorzeichenfehler – und der Plan bepreist jede betroffene Stunde als subventioniert und bevorzugt genau die Stunden, für die der Netzbetreiber Gebühren verlangt. Es wird nichts geändert oder begrenzt: Der Plan rechnet weiter genau mit dem konfigurierten Wert. Korrigiere den Wert auf der Optionsseite \"Netzentgelte und Vertrag\" (oder repariere den Entgeltsensor), dann verschwindet dieser Hinweis im nächsten Planungszyklus."
+      "description": "Die Netzentgelt-Ebene enthält einen Satz von {rate} {currency}/kWh (aus der Eingabe {source}). Ein Übertragungsentgelt ist eine Gebühr, ein negativer Wert daher fast immer ein Vorzeichenfehler – und der Plan bepreist jede betroffene Stunde als subventioniert und bevorzugt genau die Stunden, für die der Netzbetreiber Gebühren verlangt. Es wird nichts geändert oder begrenzt: Der Plan rechnet weiter genau mit dem konfigurierten Wert. Korrigiere den Wert auf der Optionsseite „Netzentgelte und Vertrag“ (oder repariere den Entgeltsensor), dann verschwindet dieser Hinweis im nächsten Planungszyklus."
     },
     "floor_return_implausible": {
       "title": "Der Fußboden-Rücklaufsensor misst weit wärmer als jeder Fußbodenkreis",
@@ -1928,7 +2138,7 @@
     },
     "lower_floor_modelled": {
       "title": "Die Temperatur im Untergeschoss wird modelliert, nicht gemessen",
-      "description": "Die Zwei-Zonen-Planung ist aktiv und es ist kein Thermometer für das Untergeschoss konfiguriert, daher startet die untere Zone vom Hauptraumsensor und wird vom thermischen Modell fortgeschrieben – die Kurve „Lower floor (modelled)“ im Plandiagramm. So muss die Zone ohne Sensor geplant werden, und der Fußboden-Rücklaufsensor kann sie nicht ersetzen: Das Rücklaufwasser ist 3–9 K wärmer als der beheizte Raum und speist daher die Estrich-Schätzung, wofür es tatsächlich ein Stellvertreter ist. Eine modellierte Zone kann sich nicht selbst korrigieren und kann daher bei langer Kälte vom echten Untergeschoss abweichen. Weise in den Zonenoptionen den „Lower floor temperature sensor“ zu, um diese Lücke zu schließen; dann verschwindet dieser Hinweis."
+      "description": "Die Zwei-Zonen-Planung ist aktiv und es ist kein Thermometer für das Untergeschoss konfiguriert, daher startet die untere Zone vom Hauptraumsensor und wird vom thermischen Modell fortgeschrieben – die Kurve „Untergeschoss (modelliert)“ im Plandiagramm. So muss die Zone ohne Sensor geplant werden, und der Fußboden-Rücklaufsensor kann sie nicht ersetzen: Das Rücklaufwasser ist 3–9 K wärmer als der beheizte Raum und speist daher die Estrich-Schätzung, wofür es tatsächlich ein Stellvertreter ist. Eine modellierte Zone kann sich nicht selbst korrigieren und kann daher bei langer Kälte vom echten Untergeschoss abweichen. Weise in den Zonenoptionen den „Temperatursensor Untergeschoss“ zu, um diese Lücke zu schließen; dann verschwindet dieser Hinweis."
     },
     "valve_target_above_comfort": {
       "title": "Ventilziel über dem Komfortbereich",
@@ -1937,6 +2147,30 @@
     "comfort_band_contradiction": {
       "title": "Deine Komforttemperaturen widersprechen sich",
       "description": "Die gespeicherten Komforteinstellungen lassen sich nicht alle gleichzeitig erfüllen: {problem}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
+    "comfort_band_contradiction_min_above_target": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Eine kälteste zulässige Temperatur von {minimum} °C liegt über dem Zielwert von {target} °C. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
+    "comfort_band_contradiction_max_below_target": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Eine wärmste zulässige Temperatur von {maximum} °C liegt unter dem Zielwert von {target} °C. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
+    "comfort_band_contradiction_night_above_day": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Eine nächtliche Komforttemperatur von {night} °C liegt über der Tagestemperatur von {day} °C. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
+    "comfort_band_contradiction_day_window_empty": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Der Heiztag würde um {start}:00 beginnen und um {end}:00 enden, sodass kein Tageszeitraum bleibt. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
+    "comfort_band_contradiction_day_outside_band": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Eine Tages-Komforttemperatur von {value} °C liegt außerhalb des Komfortbereichs von {minimum}-{maximum} °C. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
+    "comfort_band_contradiction_night_outside_band": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Eine nächtliche Komforttemperatur von {value} °C liegt außerhalb des Komfortbereichs von {minimum}-{maximum} °C. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
     },
     "dhw_setpoint_below_disinfection": {
       "title": "Der Warmwasser-Sollwert der Wärmepumpe liegt unter der konfigurierten Temperatur",
@@ -1954,17 +2188,37 @@
       "title": "Die Entität für den Sollwert der Raumheizung meldet nichts",
       "description": "Die Entität, die du als Sollwert der Raumheizung gewählt hast ({entity}), fehlt oder ist nicht lesbar, daher lässt sich nichts über das aktuelle Ziel der Pumpe sagen. Der Sollwert der Raumheizung wird nie empfohlen; dieser Hinweis meldet nur, dass die Entität nicht gelesen werden kann. Prüfe, ob sie noch existiert und verfügbar ist, oder leere das Feld. Dieser Hinweis verschwindet, sobald die Entität eine Temperatur meldet."
     },
-    "pump_mode_cooling": {
+    "pump_fault_hold": {
+      "title": "Die Wärmepumpe meldet eine Störung; der Plan ist ausgesetzt",
+      "description": "{entity} meldet seit {since} eine Störung. Bis sie vorbei ist, ändert der Optimierer Betriebsart und Sollwerte der Pumpe nicht und schaltet sie nicht aus; diese Meldung verschwindet dann von selbst. Lesen Sie den Störungscode am Display oder in der App der Pumpe. Um die Pumpe von Hand zu schalten, schalten Sie zuerst Optimierer aktiv aus, sonst schaltet der Optimierer sie innerhalb einer Minute wieder ein."
+    },
+    "pump_mode_cooling_cool": {
       "title": "Der Modus der Wärmepumpe zeigt Kühlen, während der Plan Wärme anfordert",
-      "description": "Der Betriebsmodus der Wärmepumpe zeigt „{mode}“, und der Plan oder ein Boost fordert Wärme von der Pumpe an. Kühlen bleibt dir überlassen: Solange der Modus Kühlen zeigt, schaltet der Optimierer die Pumpe weder ein noch aus und ändert weder ihren Modus noch ihre Sollwerte, sodass die Pumpe das Haus nicht heizt. Soll sie heizen, stelle an der Pumpe oder in ihrer App einen Heizmodus ein; ein Stromausfall, eine Neuverbindung oder ein Zurücksetzen nach einer Störung kann die Pumpe im Kühlmodus lassen. Dieser Hinweis verschwindet, sobald der Modus nicht mehr Kühlen zeigt."
+      "description": "Der Betriebsmodus der Wärmepumpe zeigt „Kühlen“, und der Plan oder ein Boost fordert Wärme von der Pumpe an. Kühlen bleibt dir überlassen: Solange der Modus Kühlen zeigt, schaltet der Optimierer die Pumpe weder ein noch aus und ändert weder ihren Modus noch ihre Sollwerte, sodass die Pumpe das Haus nicht heizt. Soll sie heizen, stelle an der Pumpe oder in ihrer App einen Heizmodus ein; ein Stromausfall, eine Neuverbindung oder ein Zurücksetzen nach einer Störung kann die Pumpe im Kühlmodus lassen. Dieser Hinweis verschwindet, sobald der Modus nicht mehr Kühlen zeigt."
+    },
+    "pump_mode_cooling_cooldhw": {
+      "title": "Der Modus der Wärmepumpe zeigt Kühlen, während der Plan Wärme anfordert",
+      "description": "Der Betriebsmodus der Wärmepumpe zeigt „Kühlen und Warmwasser“, und der Plan oder ein Boost fordert Wärme von der Pumpe an. Kühlen bleibt dir überlassen: Solange der Modus Kühlen zeigt, schaltet der Optimierer die Pumpe weder ein noch aus und ändert weder ihren Modus noch ihre Sollwerte, sodass die Pumpe das Haus nicht heizt. Soll sie heizen, stelle an der Pumpe oder in ihrer App einen Heizmodus ein; ein Stromausfall, eine Neuverbindung oder ein Zurücksetzen nach einer Störung kann die Pumpe im Kühlmodus lassen. Dieser Hinweis verschwindet, sobald der Modus nicht mehr Kühlen zeigt."
+    },
+    "pump_mode_cooling_kept_cool": {
+      "title": "Die Wärmepumpe bleibt im Kühlbetrieb, nachdem der Optimierer einen Heizmodus geschrieben hat",
+      "description": "Kein Kühlkreis ist eingeschaltet, daher hat der Optimierer einen Heizmodus in die Wärmepumpe geschrieben, doch ihre Betriebsart zeigt weiterhin „Kühlen“, und solange das so ist, heizt die Pumpe das Haus nicht. Der Optimierer schreibt ihn alle 5 Minuten erneut. Prüfe, ob die Pumpe Betriebsartwechsel aus Home Assistant annimmt, oder stelle an der Pumpe oder in ihrer App einen Heizmodus ein. Dieser Hinweis verschwindet, sobald die Betriebsart nicht mehr Kühlen zeigt."
+    },
+    "pump_mode_cooling_kept_cooldhw": {
+      "title": "Die Wärmepumpe bleibt im Kühlbetrieb, nachdem der Optimierer einen Heizmodus geschrieben hat",
+      "description": "Kein Kühlkreis ist eingeschaltet, daher hat der Optimierer einen Heizmodus in die Wärmepumpe geschrieben, doch ihre Betriebsart zeigt weiterhin „Kühlen und Warmwasser“, und solange das so ist, heizt die Pumpe das Haus nicht. Der Optimierer schreibt ihn alle 5 Minuten erneut. Prüfe, ob die Pumpe Betriebsartwechsel aus Home Assistant annimmt, oder stelle an der Pumpe oder in ihrer App einen Heizmodus ein. Dieser Hinweis verschwindet, sobald die Betriebsart nicht mehr Kühlen zeigt."
     },
     "pump_write_ignored": {
       "title": "Die Wärmepumpe behält eine vom Optimierer geschriebene Einstellung nicht bei",
-      "description": "Der Optimierer hat einen Wert in die Wärmepumpe geschrieben und ein weiteres Mal geschrieben, doch die Pumpe zeigt weiterhin etwas anderes an: {detail}. Solange „Optimizer active“ eingeschaltet ist, ist der Optimierer der einzige Schreiber der Pumpe: Er sendet den Wert alle fünf Minuten erneut, und dieser Hinweis verschwindet, sobald die Pumpe ihn hält. Um die Pumpe von Hand zu ändern, schalte zuerst „Optimizer active“ aus. Hat niemand etwas geändert, prüfe, ob die Entität der Pumpe den Wert akzeptiert (Bereich, Cloud-Verbindung, lokaler Schlüssel, Schreibrechte)."
+      "description": "Der Optimierer hat einen Wert in die Wärmepumpe geschrieben und ein weiteres Mal geschrieben, doch die Pumpe zeigt weiterhin etwas anderes an: {entity} zeigt {observed}, vom Optimierer gesetzt: {value}. Solange „Optimierer aktiv“ eingeschaltet ist, ist der Optimierer der einzige Schreiber der Pumpe: Er sendet den Wert alle fünf Minuten erneut, und dieser Hinweis verschwindet, sobald die Pumpe ihn hält. Um die Pumpe von Hand zu ändern, schalte zuerst „Optimierer aktiv“ aus. Hat niemand etwas geändert, prüfe, ob die Entität der Pumpe den Wert akzeptiert (Bereich, Cloud-Verbindung, lokaler Schlüssel, Schreibrechte)."
     },
     "store_version": {
       "title": "Gespeicherte Lerndaten konnten nicht gelesen werden",
-      "description": "Die gespeicherten Daten {store} des Optimierers können nicht gelesen werden: {detail}. Diese Version hat dafür keine Migration, daher beginnt dieser Teil des Gelernten wieder bei den Standardwerten. Das passiert, wenn eine ältere Version über eine neuere installiert wird oder eine neuere, die das Speicherformat geändert hat. Damit der Optimierer weiterläuft, ist nichts zu tun. Wurden die Daten von einer neueren Version gespeichert, bleiben sie unverändert und diese Version überschreibt nichts: Installiere die neuere Version erneut, um sie zurückzubekommen, oder lösche, um diese Version zu behalten, die Datei {store} im Ordner .storage und starte neu."
+      "description": "Die gespeicherten Daten {store} des Optimierers können nicht gelesen werden: Sie wurden in Version {stored} gespeichert, und diese Version liest {reads}. Diese Version hat dafür keine Migration, daher beginnt dieser Teil des Gelernten wieder bei den Standardwerten. Das passiert, wenn eine ältere Version über eine neuere installiert wird oder eine neuere, die das Speicherformat geändert hat. Damit der Optimierer weiterläuft, ist nichts zu tun. Wurden die Daten von einer neueren Version gespeichert, bleiben sie unverändert und diese Version überschreibt nichts: Installiere die neuere Version erneut, um sie zurückzubekommen, oder lösche, um diese Version zu behalten, die Datei {store} im Ordner .storage und starte neu."
+    },
+    "store_version_newer": {
+      "title": "Gespeicherte Lerndaten konnten nicht gelesen werden",
+      "description": "Die gespeicherten Daten {store} des Optimierers können nicht gelesen werden: Sie wurden von einer neueren Version als dieser gespeichert. Diese Version hat dafür keine Migration, daher beginnt dieser Teil des Gelernten wieder bei den Standardwerten. Das passiert, wenn eine ältere Version über eine neuere installiert wird oder eine neuere, die das Speicherformat geändert hat. Damit der Optimierer weiterläuft, ist nichts zu tun. Wurden die Daten von einer neueren Version gespeichert, bleiben sie unverändert und diese Version überschreibt nichts: Installiere die neuere Version erneut, um sie zurückzubekommen, oder lösche, um diese Version zu behalten, die Datei {store} im Ordner .storage und starte neu."
     },
     "quiet_silent_not_enforced": {
       "title": "Ruhezeiten werden nicht durchgesetzt",
@@ -2046,6 +2300,22 @@
       },
       "dhw_temperature": {
         "name": "Warmwassertemperatur"
+      },
+      "duty_step": {
+        "name": "Pumpen-Schrittbilanz",
+        "state": {
+          "delivered": "Geliefert",
+          "no-rise": "Warmwasser ohne Speicheranstieg",
+          "space-instead": "Stattdessen Heizung",
+          "dhw-instead": "Stattdessen Warmwasser",
+          "idle-instead": "Stattdessen Leerlauf",
+          "not-startable": "Speicher zu warm zum Start",
+          "device-fault": "Gerätestörung",
+          "frost-hold": "Frostschutz",
+          "incomplete": "Unvollständig",
+          "unknown": "Unbekannt",
+          "baseline": "Grundbetrieb"
+        }
       },
       "ecl110_displace": {
         "name": "Heizkurven-Parallelverschiebung"
@@ -2296,6 +2566,9 @@
       "learning_finalize_debug": {
         "name": "Lernen Debug-Erfassung abschließen"
       },
+      "learning_measure_power_response": {
+        "name": "Lernen Leistungsantwort der Wärmepumpe messen"
+      },
       "learning_reset_comfort_weight": {
         "name": "Lernen Komfortgewicht zurücksetzen"
       },
@@ -2328,6 +2601,12 @@
       "external_heat_ignore_block": {
         "name": "Externe Wärme: Sperre übersteuern"
       },
+      "hybrid_manual": {
+        "name": "Zweite Wärmequelle: manuelle Steuerung"
+      },
+      "hybrid_source": {
+        "name": "Zweite Wärmequelle"
+      },
       "optimizer_active": {
         "name": "Optimierer aktiv"
       }
@@ -2357,6 +2636,36 @@
         }
       }
     },
+    "set_boost": {
+      "name": "Boost setzen",
+      "description": "Startet, verlängert oder beendet den Warmwasser- oder Raumheizungs-Boost einer Wärmepumpe. Mit einer Dauer startet ein Boost dieser Länge, mit einer Verlängerung wird dem laufenden Zeit hinzugefügt; ohne beides startet ein Boost für zwei Stunden, wie über den Schalter. Ein laufender Boost dauert nie länger als acht Stunden ab seinem Start.",
+      "fields": {
+        "channel": {
+          "name": "Kanal",
+          "description": "Welcher Boost: dhw (Warmwasser) oder space (Raumheizung). Mit block: true auch all, das alle Kanäle des Eintrags sperrt."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Beschränkt den Boost auf eine Wärmepumpe. Weglassen, um alle zu betreffen."
+        },
+        "active": {
+          "name": "Aktiv",
+          "description": "Schaltet den Boost ein (Standard) oder aus. Aus beendet den laufenden Boost."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Minuten, die der Boost ab jetzt läuft, 15 bis 480. Ein Druck auf einen laufenden Boost startet ihn neu. Nicht zusammen mit einer Verlängerung."
+        },
+        "block": {
+          "name": "Sperren",
+          "description": "Sperren statt boosten: der Kanal wird auf null gehalten. Ein einzelner Kanal ist die Zwei-Stunden-Sperre des Schalters; der Kanal all mit Dauer (15 bis 480 Minuten) oder Verlängerung sperrt Raumheizung, Kühlung und Warmwasser gemeinsam. Aktiv aus hebt die Sperre auf."
+        },
+        "extend": {
+          "name": "Verlängern um",
+          "description": "Minuten, die dem laufenden Boost hinzugefügt werden, 15 bis 480, sein Start bleibt; auf einem gestoppten Kanal ein Boost dieser Länge. Nicht zusammen mit einer Dauer."
+        }
+      }
+    },
     "set_mode": {
       "name": "Optimierer-Modus setzen",
       "description": "Legt den Betriebsmodus des Wärmepumpen-Optimierers fest.",
@@ -2369,7 +2678,7 @@
     },
     "set_thermal_parameters": {
       "name": "Thermische Parameter setzen",
-      "description": "Aktualisiert die vom Optimierer verwendeten Parameter des thermischen Modells. Nützlich, um das Modell auf das tatsächliche thermische Verhalten deines Hauses abzustimmen. Unterstützt Parameter für eine Zone, zwei Zonen, Warmwasser und Wetterempfindlichkeit.",
+      "description": "Aktualisiert die vom Optimierer verwendeten Parameter des thermischen Modells. Nützlich, um das Modell auf das tatsächliche thermische Verhalten deines Hauses abzustimmen. Unterstützt Parameter für eine Zone, zwei Zonen, Warmwasser und Wetterempfindlichkeit. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "house_thermal_mass": {
           "name": "Thermische Masse des Hauses",
@@ -2441,7 +2750,7 @@
         },
         "dhw_schedule_enabled": {
           "name": "Warmwasser-Zeiträume aktiviert",
-          "description": "Wenn aktiviert, ist Warmwasser nur während der konfigurierten Zeiträume garantiert. Wenn deaktiviert, wird Warmwasser rund um die Uhr benötigt."
+          "description": "Wenn aktiviert, zielt der Plan nur während der konfigurierten Zeiträume auf Warmwasser. Wenn deaktiviert, wird Warmwasser rund um die Uhr benötigt."
         },
         "dhw_windows": {
           "name": "Warmwasser-Bedarfszeiträume",
@@ -2485,15 +2794,19 @@
         },
         "quiet_silent_windows": {
           "name": "Ruhezeiten",
-          "description": "Zeiträume, in denen die Wärmepumpe leise läuft, im gleichen Format wie die Warmwasserzeiträume, z. B. \"22:00-06:00\". Wo eine Steuerung sie halten kann (ein Schalter als leistungsbegrenzte Entität oder der eigene Nachtplan der Wärmepumpe), begrenzt der Plan die elektrische Leistung darin auf die gemessene Flüstermodus-Obergrenze der Pumpe, sonst auf den Anteil der Nennleistung, der als Leistungsanteil im Flüstermodus festgelegt ist; ein Reparaturhinweis meldet, wenn keine Steuerung sie halten kann. Ein leerer String entfernt die Leisezeilen."
+          "description": "Zeiträume, in denen die Wärmepumpe leise läuft, im gleichen Format wie die Warmwasserzeiträume, z. B. „22:00-06:00“. Wo eine Steuerung sie halten kann (ein Schalter als leistungsbegrenzte Entität oder der eigene Nachtplan der Wärmepumpe), begrenzt der Plan die elektrische Leistung darin auf die gemessene Flüstermodus-Obergrenze der Pumpe, sonst auf den Anteil der Nennleistung, der als Leistungsanteil im Flüstermodus festgelegt ist; ein Reparaturhinweis meldet, wenn keine Steuerung sie halten kann. Ein leerer String entfernt die Leisezeilen."
         },
         "quiet_off_windows": {
           "name": "Auszeiten",
-          "description": "Zeiträume, in denen überhaupt nichts geplant wird: keine Raumheizung und keine Warmwasserslots, z. B. \"weekend 23:00-07:00\". Der Plan heizt davor vor. Eine Auszeit darf sich nicht mit einem Warmwasserzeitraum überschneiden. Ein leerer String entfernt die Auszeitzeilen."
+          "description": "Zeiträume, in denen überhaupt nichts geplant wird: keine Raumheizung und keine Warmwasserslots, z. B. „weekend 23:00-07:00“. Der Plan heizt davor vor. Eine Auszeit darf sich nicht mit einem Warmwasserzeitraum überschneiden. Ein leerer String entfernt die Auszeitzeilen."
         },
         "silent_mode_power_fraction": {
           "name": "Leistungsanteil im Flüstermodus",
           "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird auf 0,6 angehoben); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Beschränkt die Änderung auf eine Wärmepumpe. Weglassen, um alle zu betreffen."
         }
       }
     },
@@ -2543,7 +2856,7 @@
         },
         "dhw_windows": {
           "name": "Warmwasser-Bedarfszeiträume",
-          "description": "Zu testende Zeiträume, z. B. \"06:00-08:30, 17:00-22:00\". Ein leerer String simuliert, dass keine Zeiträume eingetragen sind: Der Plan nutzt dann aus dem Warmwasserverbrauch gelernte Zeiträume, oder den ganzen Tag, wenn der Warmwasserzeitplan aus ist."
+          "description": "Zu testende Zeiträume, z. B. „06:00-08:30, 17:00-22:00“. Ein leerer String simuliert, dass keine Zeiträume eingetragen sind: Der Plan nutzt dann aus dem Warmwasserverbrauch gelernte Zeiträume, oder den ganzen Tag, wenn der Warmwasserzeitplan aus ist."
         },
         "wood_slots": {
           "name": "Holzslots",
@@ -2567,11 +2880,11 @@
         },
         "quiet_silent_windows": {
           "name": "Ruhezeiten",
-          "description": "Zeiträume, in denen die Wärmepumpe leise läuft, im gleichen Format wie die Warmwasserzeiträume, z. B. \"22:00-06:00\". Wo eine Steuerung sie halten kann (ein Schalter als leistungsbegrenzte Entität oder der eigene Nachtplan der Wärmepumpe), begrenzt der Plan die elektrische Leistung darin auf die gemessene Flüstermodus-Obergrenze der Pumpe, sonst auf den Anteil der Nennleistung, der als Leistungsanteil im Flüstermodus festgelegt ist; ein Reparaturhinweis meldet, wenn keine Steuerung sie halten kann. Ein leerer String entfernt die Leisezeilen."
+          "description": "Zeiträume, in denen die Wärmepumpe leise läuft, im gleichen Format wie die Warmwasserzeiträume, z. B. „22:00-06:00“. Wo eine Steuerung sie halten kann (ein Schalter als leistungsbegrenzte Entität oder der eigene Nachtplan der Wärmepumpe), begrenzt der Plan die elektrische Leistung darin auf die gemessene Flüstermodus-Obergrenze der Pumpe, sonst auf den Anteil der Nennleistung, der als Leistungsanteil im Flüstermodus festgelegt ist; ein Reparaturhinweis meldet, wenn keine Steuerung sie halten kann. Ein leerer String entfernt die Leisezeilen."
         },
         "quiet_off_windows": {
           "name": "Auszeiten",
-          "description": "Zeiträume, in denen überhaupt nichts geplant wird: keine Raumheizung und keine Warmwasserslots, z. B. \"weekend 23:00-07:00\". Der Plan heizt davor vor. Eine Auszeit darf sich nicht mit einem Warmwasserzeitraum überschneiden. Ein leerer String entfernt die Auszeitzeilen."
+          "description": "Zeiträume, in denen überhaupt nichts geplant wird: keine Raumheizung und keine Warmwasserslots, z. B. „weekend 23:00-07:00“. Der Plan heizt davor vor. Eine Auszeit darf sich nicht mit einem Warmwasserzeitraum überschneiden. Ein leerer String entfernt die Auszeitzeilen."
         },
         "silent_mode_power_fraction": {
           "name": "Leistungsanteil im Flüstermodus",
@@ -2581,7 +2894,7 @@
     },
     "assign_entity": {
       "name": "Entität zuweisen",
-      "description": "Weist einen der optionalen Sensoren der Integration zu oder löscht die Zuweisung. Das ruft das Anlagendiagramm auf der Dashboard-Karte auf, wenn du auf einen Platz klickst, und es schreibt dieselbe Konfiguration wie die Optionsseiten. Eine Änderung der Konfiguration lädt die Integration neu.",
+      "description": "Weist einen der optionalen Sensoren der Integration zu oder löscht die Zuweisung. Das ruft das Anlagendiagramm auf der Dashboard-Karte auf, wenn du auf einen Platz klickst, und es schreibt dieselbe Konfiguration wie die Optionsseiten. Eine Änderung der Konfiguration lädt die Integration neu. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "key": {
           "name": "Einstellung",
@@ -2603,7 +2916,7 @@
     },
     "apply_topology": {
       "name": "Topologie-Layout anwenden",
-      "description": "Speichert das hydraulische Layout, auf das der Editor des Anlagendiagramms eingerastet ist, sowie die rein kosmetischen Kastenpositionen. Es werden nur Layouts aus dem unterstützten Katalog akzeptiert, und nur wenn die Konfiguration dieser Anlage sie unterstützen kann - ein Zwei-Speicher-Layout braucht einen Holzspeicher-Fühler, ein Layout mit Ventil braucht ein Ventil. Eine Änderung der Konfiguration lädt die Integration neu.",
+      "description": "Speichert das hydraulische Layout, auf das der Editor des Anlagendiagramms eingerastet ist, sowie die rein kosmetischen Kastenpositionen. Es werden nur Layouts aus dem unterstützten Katalog akzeptiert, und nur wenn die Konfiguration dieser Anlage sie unterstützen kann - ein Zwei-Speicher-Layout braucht einen Holzspeicher-Fühler, ein Layout mit Ventil braucht ein Ventil. Eine Änderung der Konfiguration lädt die Integration neu. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "layout": {
           "name": "Anordnung",
@@ -2629,7 +2942,7 @@
     },
     "apply_schedule": {
       "name": "Zeitplan anwenden",
-      "description": "Speichert einen Heiz- und Warmwasser-Zeitplan in der Konfiguration der Integration, sodass der Optimierer ab sofort danach plant. Das ist das bewusste Gegenstück zu simulate_plan, das einen Zeitplan nur bewertet, ohne ihn zu behalten. Eine Änderung der Konfiguration lädt die Integration neu.",
+      "description": "Speichert einen Heiz- und Warmwasser-Zeitplan in der Konfiguration der Integration, sodass der Optimierer ab sofort danach plant. Das ist das bewusste Gegenstück zu simulate_plan, das einen Zeitplan nur bewertet, ohne ihn zu behalten. Eine Änderung der Konfiguration lädt die Integration neu. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "day_start_hour": {
           "name": "Heiztag beginnt",
@@ -2641,7 +2954,7 @@
         },
         "dhw_windows": {
           "name": "Warmwasser-Bedarfszeiträume",
-          "description": "Zeiträume, in denen Warmwasser verfügbar sein muss, z. B. \"06:00-08:30, 17:00-22:00\". Ein leerer String entfernt die eingetragenen Zeiträume: Der Plan nutzt dann aus dem Warmwasserverbrauch gelernte Zeiträume, oder den ganzen Tag, wenn der Warmwasserzeitplan aus ist."
+          "description": "Zeiträume, in denen Warmwasser verfügbar sein muss, z. B. „06:00-08:30, 17:00-22:00“. Ein leerer String entfernt die eingetragenen Zeiträume: Der Plan nutzt dann aus dem Warmwasserverbrauch gelernte Zeiträume, oder den ganzen Tag, wenn der Warmwasserzeitplan aus ist."
         },
         "comfort_temp_day": {
           "name": "Komforttemperatur tagsüber",
@@ -2657,11 +2970,11 @@
         },
         "quiet_silent_windows": {
           "name": "Ruhezeiten",
-          "description": "Zeiträume, in denen die Wärmepumpe leise läuft, im gleichen Format wie die Warmwasserzeiträume, z. B. \"22:00-06:00\". Wo eine Steuerung sie halten kann (ein Schalter als leistungsbegrenzte Entität oder der eigene Nachtplan der Wärmepumpe), begrenzt der Plan die elektrische Leistung darin auf die gemessene Flüstermodus-Obergrenze der Pumpe, sonst auf den Anteil der Nennleistung, der als Leistungsanteil im Flüstermodus festgelegt ist; ein Reparaturhinweis meldet, wenn keine Steuerung sie halten kann. Ein leerer String entfernt die Leisezeilen."
+          "description": "Zeiträume, in denen die Wärmepumpe leise läuft, im gleichen Format wie die Warmwasserzeiträume, z. B. „22:00-06:00“. Wo eine Steuerung sie halten kann (ein Schalter als leistungsbegrenzte Entität oder der eigene Nachtplan der Wärmepumpe), begrenzt der Plan die elektrische Leistung darin auf die gemessene Flüstermodus-Obergrenze der Pumpe, sonst auf den Anteil der Nennleistung, der als Leistungsanteil im Flüstermodus festgelegt ist; ein Reparaturhinweis meldet, wenn keine Steuerung sie halten kann. Ein leerer String entfernt die Leisezeilen."
         },
         "quiet_off_windows": {
           "name": "Auszeiten",
-          "description": "Zeiträume, in denen überhaupt nichts geplant wird: keine Raumheizung und keine Warmwasserslots, z. B. \"weekend 23:00-07:00\". Der Plan heizt davor vor. Eine Auszeit darf sich nicht mit einem Warmwasserzeitraum überschneiden. Ein leerer String entfernt die Auszeitzeilen."
+          "description": "Zeiträume, in denen überhaupt nichts geplant wird: keine Raumheizung und keine Warmwasserslots, z. B. „weekend 23:00-07:00“. Der Plan heizt davor vor. Eine Auszeit darf sich nicht mit einem Warmwasserzeitraum überschneiden. Ein leerer String entfernt die Auszeitzeilen."
         },
         "silent_mode_power_fraction": {
           "name": "Leistungsanteil im Flüstermodus",
@@ -2711,7 +3024,7 @@
     },
     "restore_learned_snapshot": {
       "name": "Gelernten Snapshot wiederherstellen",
-      "description": "Setzt jedes Lernmodell auf den jüngsten wöchentlichen Snapshot zurück, der erfasst wurde, als alle Eingaben in Ordnung waren und die Prognosegenauigkeit im Rahmen lag. Nutze dies, wenn das gelernte Modell sichtbar danebenliegt, zum Beispiel nachdem ein Sensor eine Zeit lang Unsinn geliefert hat. Der Drift-Wächter tut automatisch dasselbe, wenn er belegen kann, dass die Eingaben durchgehend in Ordnung waren; dieser Dienst ist die manuelle Übersteuerung für den Fall, dass du siehst, was er nicht sehen kann. Nichts geht dauerhaft verloren: Das Lernen setzt einfach ab dem wiederhergestellten Punkt fort. Findet sich kein passender Snapshot, schlägt der Aufruf mit einem Fehler fehl, statt mit einer leeren Wiederherstellung zu antworten. Ist die Quelle auf die Wärmeverlust-Neuanpassung gesetzt, übernimmt er stattdessen die Neuanpassung der Wärmeverlustskala des Hauses durch den Drift-Ratgeber, die angeboten wird, solange der Drift-Alarm ausgelöst ist und drei ausgeglichene Tage an Belegen vorliegen. Bis zum nächsten wöchentlichen Snapshot nach einem Werksreset macht er stattdessen diesen Reset rückgängig: Einstellungen und gelernte Werte kommen so zurück, wie sie davor waren, mit den Sensoren und anderen Entitäten, wie sie jetzt sind.",
+      "description": "Setzt jedes Lernmodell auf den jüngsten wöchentlichen Snapshot zurück, der erfasst wurde, als alle Eingaben in Ordnung waren und die Prognosegenauigkeit im Rahmen lag. Nutze dies, wenn das gelernte Modell sichtbar danebenliegt, zum Beispiel nachdem ein Sensor eine Zeit lang Unsinn geliefert hat. Der Drift-Wächter tut automatisch dasselbe, wenn er belegen kann, dass die Eingaben durchgehend in Ordnung waren; dieser Dienst ist die manuelle Übersteuerung für den Fall, dass du siehst, was er nicht sehen kann. Nichts geht dauerhaft verloren: Das Lernen setzt einfach ab dem wiederhergestellten Punkt fort. Findet sich kein passender Snapshot, schlägt der Aufruf mit einem Fehler fehl, statt mit einer leeren Wiederherstellung zu antworten. Ist die Quelle auf die Wärmeverlust-Neuanpassung gesetzt, übernimmt er stattdessen die Neuanpassung der Wärmeverlustskala des Hauses durch den Drift-Ratgeber, die angeboten wird, solange der Drift-Alarm ausgelöst ist und drei ausgeglichene Tage an Belegen vorliegen. Bis zum nächsten wöchentlichen Snapshot nach einem Werksreset macht er stattdessen diesen Reset rückgängig: Einstellungen und gelernte Werte kommen so zurück, wie sie davor waren, mit den Sensoren und anderen Entitäten, wie sie jetzt sind. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationseintrag",
@@ -2725,7 +3038,7 @@
     },
     "reset_heat_loss_learners": {
       "name": "Wärmeverlust-Lernen zurücksetzen",
-      "description": "Setzt die gelernte Wärmeverlustskala des Hauses und das gelernte Verlustverhältnis des Untergeschosses auf 1,0 zurück, sodass der Plan die Wärmeverlustwerte aus den Einstellungen so verwendet, wie sie stehen, und die Lernmodelle von dort aus wieder Belege sammeln. Nutze dies, nachdem du diese Einstellungen korrigiert oder einen Temperatursensor versetzt hast oder wenn die gelernten Werte sichtbar danebenliegen. Nur diese beiden werden zurückgesetzt: Die Lernmodelle für Komfortgewichtung, Warmwasser, COP und Abtauung bleiben unverändert. Der Plan wird sofort neu berechnet.",
+      "description": "Setzt die gelernte Wärmeverlustskala des Hauses und das gelernte Verlustverhältnis des Untergeschosses auf 1,0 zurück, sodass der Plan die Wärmeverlustwerte aus den Einstellungen so verwendet, wie sie stehen, und die Lernmodelle von dort aus wieder Belege sammeln. Nutze dies, nachdem du diese Einstellungen korrigiert oder einen Temperatursensor versetzt hast oder wenn die gelernten Werte sichtbar danebenliegen. Nur diese beiden werden zurückgesetzt: Die Lernmodelle für Komfortgewichtung, Warmwasser, COP und Abtauung bleiben unverändert. Der Plan wird sofort neu berechnet. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationseintrag",
@@ -2739,7 +3052,7 @@
     },
     "diagnose_interval": {
       "name": "Letztes Intervall diagnostizieren",
-      "description": "Erklärt den Temperaturfehler des letzten Intervalls, Eingabe für Eingabe. Der Optimierer lässt das gerade abgeschlossene Intervall noch einmal durch sein eigenes thermisches Modell laufen und tauscht dabei jeweils eine realisierte Eingabe in die Annahmen des Plans ein - gemessene Leistung statt angeordneter Leistung, realisierte Außentemperatur statt der Prognose, realisierte Sonneneinstrahlung statt der angenommenen - und meldet, wie viel des Fehlers jeder Tausch erklärt. Was kein Tausch erklärt, ist das eigene Residuum des Modells, gemeldet als \"unexplained\". Das Ergebnis wird auf dem Sensor für die Vorhersagegenauigkeit veröffentlicht und als Dienstantwort zurückgegeben.",
+      "description": "Erklärt den Temperaturfehler des letzten Intervalls, Eingabe für Eingabe. Der Optimierer lässt das gerade abgeschlossene Intervall noch einmal durch sein eigenes thermisches Modell laufen und tauscht dabei jeweils eine realisierte Eingabe in die Annahmen des Plans ein - gemessene Leistung statt angeordneter Leistung, realisierte Außentemperatur statt der Prognose, realisierte Sonneneinstrahlung statt der angenommenen - und meldet, wie viel des Fehlers jeder Tausch erklärt. Was kein Tausch erklärt, ist das eigene Residuum des Modells, gemeldet als „unexplained“. Das Ergebnis wird auf dem Sensor für die Vorhersagegenauigkeit veröffentlicht und als Dienstantwort zurückgegeben.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationseintrag",
@@ -2749,7 +3062,7 @@
     },
     "debug_collect": {
       "name": "Debug-Sammlung",
-      "description": "Startet, stoppt oder liest die einwöchige Debug-Sammlung, die der Download der Diagnosedaten enthält. Start schaltet die Sammeloption ein (oder löscht eine abgeschlossene Sammlung und beginnt von vorn); Stopp beendet sie sofort; Status meldet, wie viele Zyklen sie enthält und wie groß sie ist. Der Status wird als Dienstantwort zurückgegeben.",
+      "description": "Startet, stoppt oder liest die einwöchige Debug-Sammlung, die der Download der Diagnosedaten enthält. Start schaltet die Sammeloption ein (oder löscht eine abgeschlossene Sammlung und beginnt von vorn); Stopp beendet sie sofort; Status meldet, wie viele Zyklen sie enthält und wie groß sie ist. Der Status wird als Dienstantwort zurückgegeben. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "action": {
           "name": "Aktion",
@@ -2763,7 +3076,7 @@
     },
     "factory_reset": {
       "name": "Auf Werkseinstellungen zurücksetzen",
-      "description": "Setzt die Einstellungen einer Wärmepumpe, ihre gelernten Werte oder beides auf den Stand einer frischen Installation zurück. Sensoren und andere zugewiesene Entitäten, das Layout von Zonen, Heizflächen, Speichern, Ventil und Ofen, die Preisquelle und die Hauptsicherung bleiben erhalten. Zuerst wird ein Snapshot erstellt, und „Gelernten Snapshot wiederherstellen“ macht den Reset bis zum nächsten wöchentlichen Snapshot rückgängig. Die Integration lädt neu und plant sofort wieder.",
+      "description": "Setzt die Einstellungen einer Wärmepumpe, ihre gelernten Werte oder beides auf den Stand einer frischen Installation zurück. Sensoren und andere zugewiesene Entitäten, das Layout von Zonen, Heizflächen, Speichern, Ventil und Ofen, die Preisquelle und die Hauptsicherung bleiben erhalten. Zuerst wird ein Snapshot erstellt, und „Gelernten Snapshot wiederherstellen“ macht den Reset bis zum nächsten wöchentlichen Snapshot rückgängig. Die Integration lädt neu und plant sofort wieder. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationseintrag",

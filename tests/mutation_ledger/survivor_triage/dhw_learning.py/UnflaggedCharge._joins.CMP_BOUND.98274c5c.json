@@ -1,0 +1,8 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge._joins CMP_BOUND 98274c5c",
+  "due": "2027-01-11",
+  "old": "        if hours > DHW_COOLING_MAX_SAMPLE_HOURS:",
+  "owner": "debt:D3-s3",
+  "reason": "Gap at float equality only (CMP_BOUND, `>` to `>=`): the arms differ only when the held intervals' hours plus this one's sum to exactly DHW_COOLING_MAX_SAMPLE_HOURS, a sum of utc_elapsed_seconds quotients. Both strict sides are pinned in tests/features.py's #3769 block: the 'long' shape (a 6.7 h charge, released as booked without the counter) and every shorter episode (joined); the block kills GUARD_OFF, RETURN_DEL and CONST_SWAP on this guard. R11-RECUT-dhw-charge-heat's fixer drive over that block: SURVIVED, with every other drawn mutant of UnflaggedCharge killed but the dataclass defaults.",
+  "verdict": "gap"
+}
