@@ -157,3 +157,13 @@ standing-seat liveness step keep the seats alive.
 - [`shims/seat-gh`](instruments/shims_seat-gh.md) — the seat's `gh`: one log line per call (caller, subcommand, api path, no values), then the real gh
 - [`gh_calls.py`](instruments/gh_calls.py.md) — reads that log: `--top` ranks callers and endpoints, `--coverage` names the processes whose PATH misses the shim
 - [`hooks_setup.py`](instruments/hooks_setup.py.md) — reports and installs the user-level hooks (liveness, seat interpreter, git identity) and reports the project-level checkout guard, from `tools/audit/seat/hooks/`
+- [`agy_cloud_dispatch.py`](instruments/agy_cloud_dispatch.py.md) — Antigravity cloud seat dispatcher via `ConversationService` and `dispatch/agy-cloud-queue` git-ref bus (delegating queue pushes through `cloud_dispatch.publish_tree_updates`)
+- [`agy_cloud_health.py`](instruments/agy_cloud_health.py.md) — read-only Cloud dispatcher heartbeat and queue health evaluator over `dispatch/agy-cloud-queue` (`--dir`, `--expected`, `--strict`, `--self-test`)
+- [`agy_cloud_admin_merge.py`](instruments/agy_cloud_admin_merge.py.md) — fail-closed admin merge for PRs cleared by a `verdict/<pr>` merge verdict and `probe/ci-<pr>-<head8>` Cloud CI receipt (`--self-test`)
+- [`agy_dispatch_brief.py`](instruments/agy_dispatch_brief.py.md) — verifies cited `PROMPT.md` commit SHAs before firing `fires-pending` payloads (`--mode inspect|subagent|trigger`, `--self-test`)
+- [`agy_sync_from_claude.py`](instruments/agy_sync_from_claude.py.md) — syncs master `CLAUDE.md`, `steward/SKILL.md`, `orchestrator.md`, and `dev/governance/rules/*.md` into an Antigravity plugin root under 24 KB (`--sync|--if-changed|--check|--self-test`)
+- [`agy_capacity_sample.py`](instruments/agy_capacity_sample.py.md) — samples Antigravity (`Account C`) weekly token usage from transcript `PLANNER_RESPONSE` logs into `usage-samples.jsonl` (`--self-test`)
+- [`agy_board.sh`](instruments/agy_board.sh.md) — read-only Antigravity orchestrator snapshot (sync check, standing daemons, disk headroom, undisposed lines, resume summary, cloud health; `--self-test`)
+- [`agy_wake.sh`](instruments/agy_wake.sh.md) — Antigravity reactive wake runner cycling `$HPO_STATE_DIR/s9/wake.sh` cleanly for turn wakeups (`--self-test`)
+- [`agy_compact_done.sh`](instruments/agy_compact_done.sh.md) — Antigravity-isolated post-compact proof verifier (corpus sha12, daemons, relay freshness, sync, overlays; `--self-test`)
+- [`hpo_exec.sh`](instruments/hpo_exec.sh.md) — Antigravity seat-environment bash wrapper pinning Python 3.14, seat `PATH`, and `tvofi` noreply git identity (`--env-only`, `--self-test`)
