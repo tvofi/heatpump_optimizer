@@ -1,0 +1,34 @@
+commit 7fbfd2ff8d69ba9c9515795cc559a333f7c44ffb
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Dec 13 17:56:57 2026 +0000
+
+    structure: record class_excess_loc 16759 -> 16740 (improvement measured at the merged tree of #4240 over main 2757ee47)
+
+ tests/structure_budgets.json | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit 7fbfd2ff8d69ba9c9515795cc559a333f7c44ffb
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Dec 13 17:56:57 2026 +0000
+
+    structure: record class_excess_loc 16759 -> 16740 (improvement measured at the merged tree of #4240 over main 2757ee47)
+
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index a294dda89e..5ce5ce0fbd 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16759,
++ "class_excess_loc": 16740,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -18,7 +18,7 @@
+  "methods_over_200": 6,
+  "module_excess_loc": 21597,
+  "name_kept_members": 38,
+- "recorded_at": "72445a43ec218bdd3660a3439ce779401a98119b",
++ "recorded_at": "2757ee47d54e79e8b9331f173d71af73cc610562",
+  "seam_cut_total": 415,
+  "unloaded_package_imports": 0
+ }

@@ -1,0 +1,2 @@
+2026-12-13T19:03:58.4511578Z   FAIL synthetic-dhw-only.json: cycle_cost  [1 offender(s): cpu_ratio 2.336 over its budget 2.084]
+2026-12-13T19:03:58.4515211Z 1 of 206 replay checks FAILED
