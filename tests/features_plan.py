@@ -7013,13 +7013,274 @@ for _cr6_bottom in ({}, {"wood_tank_bottom_entity": "sensor.wood_bottom"}):
 
 # T7: the pump's mode reads cool (or DHW), so space is blocked (``space_blocked``, a unit that heats no rooms).
 # The all-off arm still converges at its own walk and, forced, ships within P1's caps. Unforced it ties
-# the descended arm, which ships the entry build at main's own gap: item zero-power-builds, not this arm.
+# the descended arm, which ships its own last self-priced round (R11-ZERO-POWER-BUILDS-T3).
 _cr7 = _cr_solve(force=False, blocked=True)
 _cr7f = _cr_solve(blocked=True)
 R.check("T7: with space blocked by the pump's mode the coil's all-off arm converges and, forced, ships in P1's caps",
         len(_cr7.loops) == 1 and _cr7.loops[0] is not None and _cr7f.ok[:2] == (True, True)
         and _cr_site(_cr7f) == "_published_walk" and not np.any(np.asarray(_cr7f.res.power_schedule) > 0),
         f"forced {_cr7f.ok[2]}; natural {_cr7.ok[2]}")
+
+
+# Off-arm byte-identity on a coil (design 5b13f25a). _coopt_due runs _co_optimize on the all-off arm and on
+# coil-absent solves, skipping it on descended coil arms. The all-off loop keeps zero pinned demand and matches
+# T1 bit for bit.
+_cr_off_co: list[str] = []
+_cr_off_demands: list[np.ndarray] = []
+_cr_real_co = _wf_mod.HeatPumpOptimizer._co_optimize
+
+
+def _cr_off_co_spy(self, *a, **k):
+    _cr_off_co.append(sys._getframe(1).f_locals.get("arm"))
+    return _cr_real_co(self, *a, **k)
+
+
+def _cr_off_db_spy(planner, h, p_max, **k):
+    if sys._getframe(1).f_code.co_name == "_published_walk":
+        _cr_off_demands.append(np.array(k["space_demand"], dtype=float))
+    return _cr_real_build(planner, h, p_max, **k)
+
+
+_cr_off_id = _cr_solve(extra=[
+    (_wf_mod, "_off_breaches_hot_water", lambda off, descended: False),
+    (_wf_mod.HeatPumpOptimizer, "_co_optimize", _cr_off_co_spy),
+    (_wf_mod, "_dhw_build", _cr_off_db_spy),
+])
+_cr_t6_co: list[str] = []
+
+
+def _cr_t6_co_spy(self, *a, **k):
+    _cr_t6_co.append(sys._getframe(1).f_locals.get("arm"))
+    return _cr_real_co(self, *a, **k)
+
+
+_cr_solve(state={"wood_tank_temperature": None}, extra=[(_wf_mod.HeatPumpOptimizer, "_co_optimize", _cr_t6_co_spy)])
+R.check("off-arm byte-identity on a coil: _co_optimize and the all-off loop run unchanged without pinned demand",
+        _wf_mod._coopt_due("off", np.ones(4)) and not _wf_mod._coopt_due("both", np.ones(4))
+        and _wf_mod._coopt_due("both", None) and _cr_off_co == ["off"] and "both" in _cr_t6_co
+        and bool(_cr_off_demands) and all(not np.any(d > 0) for d in _cr_off_demands)
+        and len(_cr_off_id.loops) == 1 and _cr_off_id.loops[0] is not None
+        and all(np.array_equal(a, b) for a, b in zip(_cr_off_id.loops[0][:3], _cr1.loops[0][:3]))
+        and _cr_off_id.loops[0][3] == _cr1.loops[0][3]
+        and _cr_off_id.res.power_schedule == _cr1.res.power_schedule,
+        f"co_arms {_cr_off_co}; t6_co {_cr_t6_co}; off demands {len(_cr_off_demands)}")
+
+
+# The descended arms on a coil ship their own last self-priced round too (R11-ZERO-POWER-BUILDS-T3, design
+# 5b13f25a). The entry solve seeds _self_priced_rounds, the priced-switch candidate builds at loop A's coil read,
+# and an adopted candidate re-prices with its ban held. The hot-water gate withdraws the all-off arm in every
+# row, so the descended arm ships. At 448d4ad113 the P1 pair was _co_optimize's or the entry build (1.1728 K
+# under AVX512-off).
+_cr_real_rounds, _cr_real_desc, _cr_real_hwb = (_wf_mod._self_priced_rounds, _wf_mod._self_priced_descent,
+                                                _wf_mod._hot_water_better)
+
+
+def _cr_rounds_spy(*a, **k):
+    out = _cr_real_rounds(*a, **k)
+    _cr_rec.setdefault("rounds", []).append((a[6], out))
+    return out
+
+
+def _cr_desc_spy(*a, **k):
+    _cr_rec.setdefault("desc", []).append(sys._getframe(1).f_locals.get("arm"))
+    return _cr_real_desc(*a, **k)
+
+
+_CR_DESC = [(_wf_mod, "_self_priced_rounds", _cr_rounds_spy), (_wf_mod, "_self_priced_descent", _cr_desc_spy),
+            (_wf_mod, "_off_breaches_hot_water", lambda off, descended: True)]
+_CR_STOPS = {"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0), "duty_switch_off_seconds": (501.0, 0.0)}
+
+
+def _cr_ships_round(row, k):
+    """Whether the shipped plan is the k-th rounds call's last round: P1's pair is its build, its requirement."""
+    rounds = getattr(row, "rounds", [])
+    last = rounds[k][1] if -len(rounds) <= k < len(rounds) else None
+    return (last is not None and row.p is not None and row.p.schedule is last.plan[1]
+            and row.shipped.kept[1] is last.requirement)
+
+
+for _crd_name, _crd_kw in (("natural", {}), ("no buffer volume", {"config": {"buffer_tank_volume": 0.0}}),
+                           ("forced-on space pins", {"pins": _cr5_pins}),
+                           ("clamped, priced stops", {"opt": {"clamp_planned_levels": True, **_CR_STOPS}})):
+    _crd = _cr_solve(force=False, extra=_CR_DESC, **_crd_kw)
+    R.check(f"a descended arm on a coil ships its own last self-priced round within both P1 caps ({_crd_name})",
+            _crd.ok[:2] == (True, True) and _crd.desc and "off" not in _crd.desc and _cr_ships_round(_crd, -1)
+            and _cr_site(_crd) == "_self_priced_rounds",
+            f"{_crd.ok[2]}; descended arms {_crd.desc}; rounds {len(getattr(_crd, 'rounds', []))}")
+
+
+# Synthetic warm-start S0 drift on descended arms (warm_start is None scaled 0.25x, simulating SIMD basin
+# divergence): base fails P1 while self-pricing absorbs the shift and keeps both P1 caps at 0.0000 K.
+_cr_real_ss = _wf_mod.HeatPumpOptimizer._solve_space
+
+
+def _cr_drift_ss(self, dhw_plan, warm_start, h, p_max, init_base, obj, objb, arm="_both", first=None):
+    power, st, sc = _cr_real_ss(self, dhw_plan, warm_start, h, p_max, init_base, obj, objb, arm, first)
+    if arm != _wf_mod._OFF and warm_start is None:
+        power = power * 0.25
+        sc = float(obj(power, dhw_plan))
+    return power, st, sc
+
+
+_crd_drift = _cr_solve(force=False, extra=[*_CR_DESC, (_wf_mod.HeatPumpOptimizer, "_solve_space", _cr_drift_ss)])
+R.check("a descended arm absorbs a warm-start space re-descent shift within both P1 caps",
+        _crd_drift.ok[:2] == (True, True) and _cr_site(_crd_drift) == "_self_priced_rounds",
+        f"{_crd_drift.ok[2]}")
+
+
+# A descended arm whose rounds never repeat W still ships, never withdrawn (the both arm is the solve's
+# fallback): its third round's build, the zeroed one, with that round's requirement. The swapped schedule is
+# not the one P1's build spy recorded, so the round is read from the rounds' own result.
+def _cr_dflip(planner, h, p_max, **k):
+    plan, requirement = _cr_real_build(planner, h, p_max, **k)
+    if sys._getframe(1).f_code.co_name == "_self_priced_rounds":
+        _cr_rec["dflips"] = _cr_rec.get("dflips", 0) + 1
+        plan = dataclasses.replace(plan, schedule=plan.schedule * ((_cr_rec["dflips"] + 1) % 2))
+        _cr_rec["dlast"] = plan.schedule
+    return plan, requirement
+
+
+_crd5 = _cr_solve(force=False, extra=[*_CR_DESC, (_wf_mod, "_dhw_build", _cr_dflip)])
+R.check("a descended arm whose self-pricing rounds do not converge ships its last round, never withdrawn",
+        _crd5.desc == ["both"] and getattr(_crd5, "dflips", 0) == 3 and len(getattr(_crd5, "rounds", [])) == 1
+        and _crd5.rounds[0][1].plan[1] is getattr(_crd5, "dlast", None)
+        and _crd5.shipped.kept[1] is _crd5.rounds[0][1].requirement
+        and not np.any(np.asarray(_crd5.shipped.dhw) > 0),
+        f"flips {getattr(_crd5, 'dflips', 0)}; descended arms {_crd5.desc}; {_crd5.ok[2]}")
+
+
+# An adopted priced-switch candidate (stubbed: the incumbent's hot water moved four steps) re-prices itself with
+# its ban held, and ships only where it still ranks lower than the incumbent's last round (_hot_water_better
+# forced either way at that one call). The candidate pass is handed the incumbent's own requirement and the coil
+# read of its walk.
+def _cr_adopt(opt, h, planner, solve_space, objective, p_max, incumbent, wood_temps=None):
+    _cr_rec.setdefault("adopt", []).append((wood_temps, opt._dhw_requirement))
+    moved = np.roll(incumbent[1], 4)
+    space, status, _ = solve_space(moved, incumbent[0])
+    return space, moved, status
+
+
+def _cr_hwb_at(won):
+    def spy(*a, **k):
+        if sys._getframe(1).f_code.co_name == "_self_priced_descent":
+            return won
+        return _cr_real_hwb(*a, **k)
+    return spy
+
+
+_crd6 = {won: _cr_solve(force=False, opt=_CR_STOPS, extra=[*_CR_DESC, (_wf_mod, "_avoid_priced_switches", _cr_adopt),
+                                                          (_wf_mod, "_hot_water_better", _cr_hwb_at(won))])
+         for won in (True, False)}
+
+
+def _cr_adopt_ok(row):
+    """The candidate pass saw loop A's requirement and its walk's coil read; loop B held a non-empty ban."""
+    rounds, adopt = getattr(row, "rounds", []), getattr(row, "adopt", [])
+    if len(rounds) != 2 or len(adopt) != 1 or rounds[0][0] is not None or rounds[1][0] is None:
+        return False
+    planner, h = row.hp
+    kept, ban = rounds[0][1], np.asarray(rounds[1][0], dtype=bool)
+    return (adopt[0][1] is kept.requirement and adopt[0][0] is not None and bool(np.any(ban))
+            and np.allclose(adopt[0][0], _cr_real_fc(planner, h, kept.walked[2], kept.walked[1]), atol=0.0))
+
+
+_crd6_ban = np.asarray(getattr(_crd6[True], "rounds", [(None,)] * 2)[-1][0], dtype=bool)
+R.check("an adopted priced-switch candidate re-prices with its ban held and ships its own last round where it "
+        "ranks lower; the candidate is priced at the incumbent's own walk",
+        _cr_adopt_ok(_crd6[True]) and _cr_ships_round(_crd6[True], 1)
+        and not np.any(np.asarray(_crd6[True].p.schedule)[_crd6_ban] > 0),
+        f"{_crd6[True].ok[2]}; rounds {len(getattr(_crd6[True], 'rounds', []))}")
+R.check("and where the re-priced candidate ranks no lower, the incumbent's last round ships, its state restored",
+        _cr_adopt_ok(_crd6[False]) and _cr_ships_round(_crd6[False], 0)
+        and _crd6[False].shipped.kept[0] is getattr(_crd6[False], "rounds", [(None, None)])[0][1].avail,
+        f"{_crd6[False].ok[2]}; rounds {len(getattr(_crd6[False], 'rounds', []))}")
+
+
+# When _self_priced_rounds breaks on round 0 (np.array_equal), score is None and space_of is skipped;
+# _self_priced_descent evaluates objective(*plan[:2], None, avail) with that round's saved avail, matching
+# _solve_space's score even after loop B shifts opt._space_avail.
+_cr_fb_args: list = []
+
+
+def _cr_fb_cap(*a):
+    if not _cr_fb_args:
+        _cr_fb_args.extend(a)
+    return _cr_real_desc(*a)
+
+
+_cr_solve(force=False, opt={"clamp_planned_levels": True, **_CR_STOPS},
+          extra=[(_wf_mod, "_self_priced_descent", _cr_fb_cap)])
+_cr_fb_opt, _cr_fb_h, _cr_fb_planner, _cr_fb_spof, _cr_fb_obj, _cr_fb_pmax, _cr_fb_plan = _cr_fb_args
+_cr_fb_i = int(np.flatnonzero(_cr_fb_plan[0] > 0.5)[-1])
+_cr_fb_dhw0 = np.zeros(_cr_fb_h.n_steps, dtype=float)
+_cr_fb_dhw0[max(0, _cr_fb_i - 2):_cr_fb_i] = _cr_fb_pmax
+_cr_fb_dhw1 = np.roll(_cr_fb_dhw0, 4)
+_cr_fb_sp0, _cr_fb_st0, _cr_fb_sc0 = _cr_fb_spof(_cr_fb_dhw0, None)
+_cr_fb_avail0, _cr_fb_req0 = _cr_fb_opt._space_avail, _cr_fb_opt._dhw_requirement
+_cr_fb_avail1 = np.zeros(_cr_fb_h.n_steps)
+_cr_fb_wrong_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, None, _cr_fb_avail1))
+_cr_fb_none_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, None, None))
+_cr_fb_dr = _cr_fb_opt.model.dhw_draw_rates(np.asarray(_cr_fb_h.step_hours, dtype=float) % 24.0)
+_cr_fb_solves, _cr_fb_scores, _cr_fb_obj_calls = [], [], []
+
+
+def _cr_fb_build(planner, h, p_max, **k):
+    sch = _cr_fb_dhw0 if k.get("placement_ban") is None else _cr_fb_dhw1
+    return SimpleNamespace(schedule=np.array(sch, dtype=float), draw_rates=_cr_fb_dr), (
+        _cr_fb_req0 if k.get("placement_ban") is None else "req1")
+
+
+def _cr_fb_avoid(opt, h, planner, space_of, objective, p_max, incumbent, wood_temps=None):
+    opt._space_avail, opt._dhw_requirement = _cr_fb_avail1, "req1"
+    return _cr_fb_sp0 * 0.5, _cr_fb_dhw1, "candidate"
+
+
+def _cr_fb_obj_spy(*a, **k):
+    _cr_fb_obj_calls.append(a)
+    return _cr_fb_obj(*a, **k)
+
+
+def _cr_fb_hwb(opt, h, dr, inc, cand):
+    _cr_fb_scores.append((inc[0], cand[0]))
+    return False
+
+
+with _sa_mk.patch.object(_wf_mod, "_dhw_build", _cr_fb_build), \
+        _sa_mk.patch.object(_wf_mod, "_avoid_priced_switches", _cr_fb_avoid), \
+        _sa_mk.patch.object(_wf_mod, "_hot_water_better", _cr_fb_hwb):
+    _cr_fb_out = _wf_mod._self_priced_descent(
+        _cr_fb_opt, _cr_fb_h, _cr_fb_planner,
+        lambda d, w: _cr_fb_solves.append(d) or (_cr_fb_sp0, "optimal", 0.0),
+        _cr_fb_obj_spy, _cr_fb_pmax, (_cr_fb_sp0, _cr_fb_dhw0, _cr_fb_st0))
+R.check("when _self_priced_rounds breaks on round 0 (score is None), _self_priced_descent evaluates "
+        "objective(*plan[:2], None, avail) using each round's saved avail",
+        _cr_fb_avail0 is not None and len(_cr_fb_solves) == 0 and len(_cr_fb_scores) == 1
+        and len(_cr_fb_obj_calls) == 2 and abs(_cr_fb_scores[0][0] - _cr_fb_sc0) < 1e-12
+        and abs(_cr_fb_scores[0][0] - _cr_fb_wrong_sc) > 1e-3
+        and abs(_cr_fb_scores[0][0] - _cr_fb_none_sc) > 1e-3
+        and abs(_cr_fb_scores[0][1] - float(_cr_fb_obj(_cr_fb_sp0 * 0.5, _cr_fb_dhw1, None, _cr_fb_avail1))) < 1e-12
+        and _cr_fb_out[1] is not None and _cr_fb_opt._space_avail is _cr_fb_avail0
+        and _cr_fb_opt._dhw_requirement is _cr_fb_req0,
+        f"avail0 {_cr_fb_avail0 is not None}; solves {len(_cr_fb_solves)}; scores {_cr_fb_scores}; "
+        f"sc0 {_cr_fb_sc0} wrong {_cr_fb_wrong_sc}")
+
+# The candidate pass builds at the coil read it is handed, else at the zero-power forecast (the no-coil and
+# all-off paths), on the switch fixture above.
+_cr_wt_seen: list = []
+_cr_wt = np.full(_bp_sw_opt.config.n_steps, 61.5)
+for _cr_wt_arg in ({"wood_temps": _cr_wt}, {}):
+    _bp_sw_opt._dhw_requirement, _bp_sw_opt._space_avail = _bp_sw_req, _bp_sw_avail
+    _wf_mod._avoid_priced_switches(
+        _bp_sw_opt, _bp_sw_h,
+        SimpleNamespace(_build_dhw_requirements=lambda h, **k: _cr_wt_seen.append(k.get("wood_temps"))
+                        or _bp_sw_planner._build_dhw_requirements(h, **k),
+                        _dhw_coil_wood_forecast=lambda h, *a: None,
+                        _dhw_shortfall=lambda *a: (None, np.zeros(_bp_sw_opt.config.n_steps), None)),
+        lambda dhw, warm: (np.asarray(warm, float), "candidate", 0.0), lambda *a: 0.0, _bp_sw_pmax,
+        _bp_sw_incumbent, **_cr_wt_arg)
+R.check("the priced-switch candidate is built at the coil read it is handed, else at the zero-power forecast",
+        len(_cr_wt_seen) == 2 and _cr_wt_seen[0] is _cr_wt and _cr_wt_seen[1] is None,
+        f"wood temps seen {[None if w is None else float(np.max(w)) for w in _cr_wt_seen]}")
 
 
 # The all-off arm's scope is taken at the solve's initial guess even where _co_optimize's re-plan hands
