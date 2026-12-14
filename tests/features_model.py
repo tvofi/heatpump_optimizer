@@ -2808,16 +2808,16 @@ R.check(
 
 # R11-D12-TWOZONE-LEARNER-P2: a setup (a restart, a reload) closes its first interval on the
 # room stand-in, since nothing persists the carried lower zone. Replayed from it, the carry
-# took the lower zone's time constant to forget the cold start, and the house scale booked the
-# gap as loss meanwhile (0.89 after 12 h at the finder's 1.43 kW, back at 1.0 after 4 days).
+# took the lower zone's time constant to recover. Meanwhile the house scale booked the gap as
+# loss (0.89 after 12 h at the finder's 1.43 kW, back at 1.0 after 4 days).
 # The first carried interval now opens at the model's lower zone at rest.
 _tl_setup = {
     "two-zone, no lower sensor": _tl_loop(24, lower_sensor=False),
     "two-zone, lower sensor (null)": _tl_loop(24, lower_sensor=True),
 }
-# And with the slab the tree's own estimate (no floor-return sensor, a power entity read): the slab's
-# replay opened at the room stand-in, so the slab settled about 1 K cold, the carried lower zone with it,
-# and the house scale booked it (0.90 after 4 days); it opens at the learners' opening lower zone now.
+# With the slab estimated (no floor-return sensor, a power entity read), the slab's replay also
+# opened at the room stand-in. The slab settled about 1 K cold with the carried lower zone, and
+# the house scale booked it (0.90 after 4 days). It opens at the learners' opening lower zone now.
 _tl_slab = {
     "two-zone, no lower sensor, slab estimated": _tl_loop(192, lower_sensor=False, slab_sensed=False),
     "two-zone, lower sensor, slab estimated (null)": _tl_loop(192, lower_sensor=True, slab_sensed=False),
@@ -2962,9 +2962,9 @@ R.check(
     },
     "\n".join(f"{k}: {v}" for k, v in _tl_carry_rows.items()),
 )
-# R11-D12-TWOZONE-LEARNER-P2, the same matrix at a setup's first carried interval (no replay has carried
-# the lower zone yet): where the carry replays, the interval it and both learners replay opens at the
-# model's lower zone at rest from the opening state, in place of the opening's 20.6; elsewhere nothing moves.
+# R11-D12-TWOZONE-LEARNER-P2, the same matrix at a setup's first carried interval (no replay has
+# carried the lower zone yet). Where the carry replays, the interval opens at the model's lower
+# zone at rest from the opening state, replacing 20.6; elsewhere nothing moves.
 _TL_REST = _t2_coord(outdoor_temp_entity="sensor.outdoor", upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
 _TL_OPEN_AT = _NL_T1 - timedelta(hours=0.5)
 _tl_rest = _TL_REST._thermal_model.lower_zone_at_rest(
