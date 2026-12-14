@@ -13895,7 +13895,7 @@ check("without an indoor reading the corner now label is absent",
 
     // R11-OUTSIDE-COP-SOURCE-CARD (rasenschachmatt on #4013): under a map
     // (`cop.basis`) the COP reading says the map is in force and that what is
-    // learned is one correction factor on it; with learning off it is a stated
+    // learned is one correction factor on it. With learning off it is a stated
     // reading of the map, never a wait. Rows: meter none, electric only, heat
     // metered, estimated inputs, the COP sensor, and a watched COP.
     const S = fn("STRINGS");

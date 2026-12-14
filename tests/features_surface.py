@@ -4406,7 +4406,7 @@ R.check("an accepted floor-return reading after a restart reads two merges from 
 
 
 # R11-OUTSIDE-COP-SOURCE-CARD (rasenschachmatt on #4013): with the COP learner
-# turned off (#4002) nothing will ever fold, so no precondition is missing: the
+# turned off (#4002) nothing will ever fold, so no precondition is missing. The
 # observed-COP sensor is available with no observed value and states the switch
 # as its refusal, on every meter class, and a latch from before the switch is
 # not shown as a reading of now. The null control is the same rows with the

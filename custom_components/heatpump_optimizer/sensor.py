@@ -34,7 +34,6 @@ from .const import (
     CONF_HEAT_CURVE_DISPLACE_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
-    CONF_COP_SCALE,
     DEFAULT_DHW_MIN_TEMP,
     DEFAULT_DHW_SETPOINT,
     DHW_MIN_TEMP_SETPOINT_MARGIN,
@@ -1803,7 +1802,7 @@ class ObservedCOPSensor(
         data = self._data()
         return {
             "waiting_for": self._waiting_for,
-            CONF_COP_SCALE: data.get(CONF_COP_SCALE),
+            "cop_scale": data.get("cop_scale"),  # the payload's key, as the coordinator writes it
             "cop_samples": data.get("cop_samples"),
             # The latch outlives every later refusal, so its time is part of
             # the reading; the refusal is the latest interval's own code
