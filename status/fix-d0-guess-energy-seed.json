@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "ac20b0c54d2b1ef9686f25df57ef2000",
-  "updated_at": "2026-12-14T15:34:16Z",
-  "note": "resumed verification on 3d7b9f6f88"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-d0-guess-energy-seed",
+    "refs/heads/handoff-body/r11-d0-guess-energy-seed"
+  ],
+  "updated_at": "2026-12-14T16:20:03Z",
+  "note": "0.20x guess seed on two-zone DHW; 24/24 optimality, #1409 17/17, 7/7 mutant PROOF, 54/56 golden byte-identical"
 }
