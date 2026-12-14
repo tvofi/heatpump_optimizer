@@ -1,3 +1,14 @@
+## v10.4.8
+
+**Patch stamp: 2 merges since v10.4.7: DHW-path first space-solve basin alignment and options-flow building page save-table consolidation.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4240 Align the DHW path's first space solve with the seven-start smooth-guess and thermostat-reference energy seeding (`R11-D0-SOLVER-BASINS-P2`).
+- #4271 Consolidate the options-flow building save path through the shared `_SAVES` table with `_building_finish` validation (`R11-AI-SETUP-ASSISTANT` part 1).
+
 ## v10.4.7
 
 **Patch stamp: 4 merges since v10.4.6: hybrid second heat source enabled (`#4001`), diagnostics/coordinate/export hardening, restart carry fix, and delivery rows.**
