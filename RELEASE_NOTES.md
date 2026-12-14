@@ -1,3 +1,28 @@
+## v10.4.6
+
+**Patch stamp: 13 merges since v10.4.5: observed COP sensor input and learner switch, hot-water shortlist pricing and all-off commit guard, clamped-floor cap source guards, and actual-duty signal reading, plus tooling and CI absorption.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4175 Add an observed COP sensor (`heat_pump_cop_entity` with `heat_pump_cop_source` auto/meter/estimate and `heat_pump_cop_sees_dhw`) and a switch to turn the COP learner off (`#4002`, requested by Markus8510).
+- #4254 Price any hot-water shortfall left by a hot-water candidate walk (`dhw_breach_cost`) in both `_better_objective` and `_hot_water_better`.
+- #4183 Hot-water commit-stage selection (`_lowest_arm`) withdraws the all-off plan when its walk falls more than 0.05 K under requirement and the descended candidate stays within 0.05 K.
+- #4276 Clamped (on/off) compressor installs: cap sources no longer generate sub-floor caps from the operating envelope, silent windows below the compressor floor are refused, and single low-cap steps no longer re-rate the learned envelope (part 1 of 2).
+- #4281 Metered-heat duty dwell and flow-meter runtime read the actual-duty role signal before the operating-mode select (`#4243`), and heating passes no longer cut a running hot-water charge when `dhw_enabled` is false.
+
+### Evidence, tests and tooling
+
+- #4283 CI self-test closure table absorbs main's measured self-test reads.
+- #4280 Delivery record rows for `#4175`, `#4183`, `#4254`, `#4259`, `#4261`, `#4275`, `#4277`, and `#4278`.
+- #4279 CI self-test closure table absorbs main's measured self-test reads.
+- #4278 Bump the GitHub Actions group (4 updates) with the `setup-node` pin in `tests/entities.py` (supersedes `#4274`).
+- #4277 `prepr --self-test` re-records `tests/structure_budgets.json` against the 6d fixture's `origin/main` tree.
+- #4275 Bump the pip group in `/tests` (14 updates).
+- #4261 Merge train orders within a tier by blast rank (`Train.drain_order`), landing merges that stale fewer open PRs first.
+- #4259 Rewrite the `tests/features_surface.py` `_SP_ONLY_SLOTS` bare-template regex without a nested quantifier to fix CodeQL #74 (`py/redos`).
+
 ## v10.4.5
 
 **Patch stamp: 6 merges since v10.4.4: find any setting from the options menu, the pump select is no longer handed back to Heating + DHW on a restart, hot-water duty is read from a running signal, and fixes for two-zone, clamped and peak-guard setups.**
