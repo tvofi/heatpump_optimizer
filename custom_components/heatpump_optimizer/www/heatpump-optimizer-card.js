@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.4.8";
+const CARD_VERSION = "10.4.9";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -16756,7 +16756,7 @@ class SetupPage {
    *    list, which on a large install simply hid the user's own probe with
    *    no way to reach it.
    *  - Every option shows the entity id next to the friendly name.
-   *    Auto-generated names collide ("Vedpanna temperatur" twice, one of
+   *    Auto-generated names collide ("Example sensor" twice, one of
    *    them silently `..._2`), and a list of identical labels is a list
    *    nobody can choose from.
    */

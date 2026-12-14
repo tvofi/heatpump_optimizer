@@ -499,7 +499,7 @@ tests/features.py#01e5a9c7d1	88827	C1n: 88.9
 tests/features.py#853ce465a2	88829	C1n: 14.3
 tests/features.py#84d4730c19	88838	C5: 59 words: The other side of each bound (diff mutants at 9cde30560): a 12 h step floors the forecast 
 tests/features.py#83b0c7d450	89393	C5: 41 words: The pump's capacity is the held state's other bound, valved or not: at -25 C a 4 kW pump c
-tests/features.py#0cc501775f	89490	C5: 45 words: Carry 9: on an install's own parameters (the owner replay's entry: two zones, valve ``manu
+tests/features.py#0cc501775f	89490	C5: 45 words: Carry 9: on an install's own parameters (the recorded replay's entry: two zones, valve ``manu
 tests/features.py#546d788033	89544	C5: 59 words: Where the plant's ceiling is not the bound the held state keeps the level floors part 1 bi
 tests/features.py#2ea17568cb	89570	C5: 43 words: note design/R10-WATER-SETPOINT-FEEDBACK at 1442f906, approved d3623f5b): a water set-point; C5: 65 words: The controller: start when return <= register - hysteresis; a 3-minute start programme at ; C5: 50 words: Draw P = 0.5 kW at 26 Hz rising 0.0269 kW/Hz (1.2 kW at 52 Hz, 1.95 kW at 80 Hz, Run A); t
 tests/features.py#2bcdc97954	89724	C5: 57 words: The wind-down from the 52 Hz start programme (1.2 kW, 2.3x a 0.53 kW plan) is bounded by k

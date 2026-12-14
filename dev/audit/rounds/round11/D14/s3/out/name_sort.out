@@ -8,7 +8,7 @@ RESULT synthetic_de_split_families=0 count
   entity_id: family 'lifetime' in 3 runs: ['sensor.heat_pump_optimizer_cost_total_heating', 'sensor.heat_pump_optimizer_space_heating_cost', 'sensor.heat_pump_optimizer_space_heating_energy', 'sensor.heat_pump_optimizer_total_energy']
   entity_id: family 'wood' in 2 runs: ['binary_sensor.heat_pump_optimizer_wood_cheaper', 'sensor.heat_pump_optimizer_wood_burn_advisor']
 RESULT synthetic_entity_id_split_families=5 count
-fixture owner-2026-10-30-away.json: 76 published keyed entities, 15 families of 2+
+fixture install-away.json: 76 published keyed entities, 15 families of 2+
 RESULT owner_en_split_families=0 count
 RESULT owner_sv_split_families=0 count
 RESULT owner_de_split_families=0 count

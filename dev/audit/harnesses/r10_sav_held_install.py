@@ -6,7 +6,7 @@
 Two houses behind a throttling valve, target 21 C, at +5, -5 and -15 C
 outdoor (wind 3 m/s, no rain or sun):
 
-  install   the owner replay's own configuration (``profiles.replay_install``:
+  install   the recorded replay's own configuration (``profiles.replay_install``:
             two zones, valve ``manual`` at 21 C, 4 kW pump, 500 l buffer).
   one-tank  the synthetic fixture pull request 3481's ``fields`` arm builds
             (``profiles.house()``, single zone, the first throttling mode, a

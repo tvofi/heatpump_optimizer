@@ -196,10 +196,10 @@
         state: "20.0", attributes: { unit_of_measurement: "°C",
           friendly_name: "Probe " + String(i).padStart(3, "0") } };
     }
-    st["sensor.vedpanna_temperatur_temperature"] = { state: "71.2",
-      attributes: { unit_of_measurement: "°C", friendly_name: "Vedpanna temperatur" } };
-    st["sensor.vedpanna_temperatur_temperature_2"] = { state: "48.9",
-      attributes: { unit_of_measurement: "°C", friendly_name: "Vedpanna temperatur" } };
+    st["sensor.example"] = { state: "71.2",
+      attributes: { unit_of_measurement: "°C", friendly_name: "Example sensor" } };
+    st["sensor.example_2"] = { state: "48.9",
+      attributes: { unit_of_measurement: "°C", friendly_name: "Example sensor" } };
     return st;
   };
 
@@ -455,7 +455,7 @@
       if (hit) { click(hit); await raf(); await sleep(60); }
       const box = q(c, ".sp-filter");
       if (box) {
-        box.value = "vedpanna";
+        box.value = "example";
         box.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
         await raf(); await sleep(60);
       }
