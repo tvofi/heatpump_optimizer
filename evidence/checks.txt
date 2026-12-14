@@ -1,0 +1,51 @@
+PR #4285 (fix/carry-3529-shi-watchdog) fix-review checks
+Head SHA: d113d9d76154116b4294b310ee94e9c8da4d3025
+Merge base: 94b29e25578a916950e934e108498efac0b157bb
+
+1. Diff and Mergeability
+- git diff --stat 94b29e25578a916950e934e108498efac0b157bb...d113d9d76154116b4294b310ee94e9c8da4d3025:
+  dev/programme/carries/carry-3529.json      |  17 ++++
+  dev/programme/rosters/wave-r10-groups.json | 146 ++++++++++++++---------------
+  dev/programme/rosters/wave-r11-groups.json |  42 ++++-----
+  tests/closures.json                        |   1 +
+  tools/ci/selftest_closures.json            |   2 +
+  5 files changed, 113 insertions(+), 95 deletions(-)
+- git diff 94b29e25578a916950e934e108498efac0b157bb...origin/main -- dev/governance/roles/: empty
+- git diff 94b29e25578a916950e934e108498efac0b157bb...d113d9d76154116b4294b310ee94e9c8da4d3025 -- VERSION custom_components/heatpump_optimizer/manifest.json RELEASE_NOTES.md: empty
+- git merge-tree --write-tree origin/main d113d9d76154116b4294b310ee94e9c8da4d3025 -> 639e778779a849edda56db4c673d4d6af6a15a60 (exit 0)
+
+2. Structural JSON Verification
+- dev/programme/carries/carry-3529.json: valid JSON, keys ['_comment', 'issue', 'stage', 'carries'], issue=3529, 1 carry item (effect='narrows').
+  Provenance verified against #3529 comments 7656738703, 7656617198, 7656108603, #4265 (f5c94d305a971694f941fb62f3e16fc38a76fc2e), UNLOAD_GRACE_S = 300.0 in custom_components/heatpump_optimizer/off_restore.py, and #3529 restart rows in tests/features_actuation.py.
+- dev/programme/rosters/wave-r10-groups.json: valid JSON; structural diff shows only R11-OUTSIDE-HONEST-STARTS-RUNS.issues changed [3529] -> [] (plus JSON formatting/Unicode normalization).
+- dev/programme/rosters/wave-r11-groups.json: valid JSON; structural diff shows only R11-OUTSIDE-HONEST-DHW-RUNS.resume synced to origin/handoff/audit-r11-roster (stage='done', commit='274078eab0', next_step='done: merged #3805; carries marked (7 implemented, 8 moved)', pr=3805) (plus JSON formatting/Unicode normalization).
+- tests/closures.json: valid JSON; added 'dev/programme/carries/carry-3529.json' to .closures['tests/entities.py'].
+- tools/ci/selftest_closures.json: valid JSON; added 'dev/programme/carries/carry-3529.json' to .steps['policy-lint-mutants'].files and .steps['self-tests-outside-seat'].files.
+
+3. Fast Targeted Local Checks
+- PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 bash tools/pr/prepr.sh <body.md>:
+  PRE-PR: d113d9d76154116b4294b310ee94e9c8da4d3025 0000000000000000 rc=0 elapsed=359s
+  ok body path, ok merge-base, ok transport, ok temp paths, ok ref privacy (0 refused), ok shell hazard, ok inline walks, ok no version edit, ok claim files (byte-identical to origin/main), ok claims hygiene, ok merged structure (STRUCTURE RATCHET PASSED), ok ci predict, ok layout guard, ok preflight, ok pr-body (PR-BODY: 0 error(s)), ok figures, ok figure blocks, ok carry (CARRY-AUDIT: 0 finding item(s), at origin/handoff/audit-r11-roster 19c1af9c41).
+- node tools/policy/brief_lint.mjs dev/programme/carries/carry-3529.json:
+  0 error(s), 0 warning(s).
+- node tools/policy/brief_lint.mjs:
+  CARRY: 42 carry file(s), TOTAL: 0 error(s) across 43 file(s), all self-check fixtures ok.
+- PYTHONPATH=tests/hastub python3 -c "import sys; sys.path.insert(0, 'tests'); import closure; ...":
+  orphan_files() == [], is_inert('dev/programme/carries/carry-3529.json') == False, _is_citation_source('dev/programme/carries/carry-3529.json') == True.
+- python3 -I tools/audit/enumerate.py d12-cells --pairs --repo .: exit 0.
+- PYTHONPATH=tests/hastub python3 tests/entities.py:
+  Ran 1960 output lines through '-- Release metadata' with 0 FAIL lines before reaching the 600 s shell command timeout.
+
+4. Live CI Check Runs at d113d9d76154116b4294b310ee94e9c8da4d3025 (run 49191235095)
+- 20 SUCCESS, 10 SKIPPED, 0 failures.
+- gate: SUCCESS
+- pr-contract / pr-contract: SUCCESS
+- tests / briefs: SUCCESS
+- tests / closures: SUCCESS
+- tests / closure-scope: SUCCESS
+- tests / fast (3.14, 1/4): SUCCESS (ALL 3084 ENTITY CHECKS PASSED, 981s)
+- tests / fast (3.14, 2/4..4/4): SUCCESS
+- governance / instrument-self-tests: SUCCESS
+- governance / policy-docs: SUCCESS
+- arch-score / arch-score: SUCCESS
+- budget-raise-gate / budget-raise-gate: SUCCESS
