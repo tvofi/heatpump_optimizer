@@ -1,0 +1,154 @@
+commit 7a5a923996bc994c3403d34b8ce051b788492691
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 14 15:41:07 2026 +0000
+
+    structure: pay down #4154 budget growth to clear budget-raise-gate
+    
+    Pay down class_excess_loc, max_class_loc, and module_excess_loc in PR #4154
+    instead of carrying a budget raise past origin/main (41015b806c54):
+    
+    - config_flow.py: call existing _warn_legionella_ceiling helper from
+      HeatPumpOptimizerConfigFlow.async_step_dhw instead of repeating the
+      warning block (-9 LOC); remove the stale GUARD_OFF ledger pin for the
+      deleted inline branch.
+    - coordinator.py: collect weather forecast tuples in one list before
+      unpacking into the five series lists (-5 LOC in
+      HeatPumpOptimizerCoordinator).
+    - optimizer.py: drop unused outdoor_temps, wind_speeds, precipitation,
+      and solar_radiation local unpacking in
+      HeatPumpOptimizer._optimize_space_only (-2 LOC).
+    - tests/structure_budgets.json: re-record onto origin/main 41015b806c54
+      (class_excess_loc 16607 -> 16592 vs main 16606; max_class_loc 7507 ->
+      7503 vs main 7512; module_excess_loc 21594 -> 21579 vs main 21579),
+      so every structural metric sits at or below origin/main.
+
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index 0e046d08d..7a87188a1 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -3292,16 +3292,7 @@ class HeatPumpOptimizerConfigFlow(
+                 # from the parameters that end up in force — which also
+                 # covers the set_thermal_parameters service, a path no form
+                 # validator can see.
+-                warning = _dhw_legionella_warning(user_input, self._data)
+-                if warning is not None:
+-                    _LOGGER.warning(
+-                        "Hot water: the anti-legionella cycle at %s °C is "
+-                        "above the %s °C charge limit, so the tank is taken "
+-                        "above that limit every %s days",
+-                        warning["legionella_temp"],
+-                        warning["setpoint"],
+-                        warning["interval_days"],
+-                    )
++                _warn_legionella_ceiling(user_input, self._data, None)
+                 self._data.update(user_input)
+                 return await self.async_step_weather_sensitivity()
+ 
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 8e20a677e..800a767ab 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -7144,12 +7144,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+ 
+         datable = [(ts, values) for ts, values in parsed if ts is not None]
+         timed = sorted(datable, key=lambda item: item[0])
+-        outdoor: list[float] = []
+-        wind: list[float] = []
+-        precipitation: list[float] = []
+-        solar: list[float] = []
+-        humidity: list[float] = []
+-
++        rows: list[tuple[float, float, float, float, float]] = []
+         if timed:
+             starts = [ts for ts, _ in timed]
+             for step_start in step_starts:
+@@ -7157,22 +7152,23 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+                 # entry the first is the best information there is, and past
+                 # the last the caller pads flat anyway.
+                 idx = max(0, bisect_right(starts, step_start) - 1)
+-                temp, gust, rain, irradiance, rh = timed[idx][1]
+-                outdoor.append(temp)
+-                wind.append(gust)
+-                precipitation.append(rain)
+-                solar.append(irradiance)
+-                humidity.append(rh)
++                rows.append(timed[idx][1])
+         else:
+             # No timestamps at all: the old positional assumption, hourly
+             # entries starting now.
+-            for _, (temp, gust, rain, irradiance, rh) in parsed:
+-                for _ in range(4):
+-                    outdoor.append(temp)
+-                    wind.append(gust)
+-                    precipitation.append(rain)
+-                    solar.append(irradiance)
+-                    humidity.append(rh)
++            for _, row in parsed:
++                rows.extend((row,) * 4)
++        outdoor: list[float] = []
++        wind: list[float] = []
++        precipitation: list[float] = []
++        solar: list[float] = []
++        humidity: list[float] = []
++        for temp, gust, rain, irradiance, rh in rows:
++            outdoor.append(temp)
++            wind.append(gust)
++            precipitation.append(rain)
++            solar.append(irradiance)
++            humidity.append(rh)
+ 
+         health = getattr(self, "_input_health", None)
+         outdoor = hold_current_hour(
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 5e2d9ec21..5faf51896 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -5698,8 +5698,6 @@ class HeatPumpOptimizer:
+         initial_state, prices, dt, n_steps = (
+             h.initial_state, h.prices, h.dt, h.n_steps
+         )
+-        outdoor_temps, wind_speeds = h.outdoor_temps, h.wind_speeds
+-        precipitation, solar_radiation = h.precipitation, h.solar_radiation
+         weather = WeatherSeries.from_horizon(h)
+         comfort_targets = h.comfort_targets
+         solar_gains_per_step = h.solar_gains
+diff --git a/tests/mutation_ledger/killed_by/config_flow.py/HeatPumpOptimizerConfigFlow.async_step_dhw.GUARD_OFF.6fd476aa.json b/tests/mutation_ledger/killed_by/config_flow.py/HeatPumpOptimizerConfigFlow.async_step_dhw.GUARD_OFF.6fd476aa.json
+deleted file mode 100644
+index 18155bd79..000000000
+--- a/tests/mutation_ledger/killed_by/config_flow.py/HeatPumpOptimizerConfigFlow.async_step_dhw.GUARD_OFF.6fd476aa.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_dhw GUARD_OFF 6fd476aa",
+-  "killed_by": "tests/config_flow_steps.py",
+-  "old": "                if warning is not None:",
+-  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+-}
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 295d3635a..cb084c301 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16607,
++ "class_excess_loc": 16592,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -12,13 +12,13 @@
+  "import_cycle_modules": 0,
+  "in_function_copies": 10,
+  "max_cc": 44,
+- "max_class_loc": 7507,
++ "max_class_loc": 7503,
+  "max_method_loc": 361,
+  "methods_over_150": 14,
+  "methods_over_200": 6,
+- "module_excess_loc": 21594,
++ "module_excess_loc": 21579,
+  "name_kept_members": 37,
+- "recorded_at": "a4dd3e429c2ba41c8ae7ddbedee0f5fda6f4f7c9",
++ "recorded_at": "41015b806c54db1669df30722ff1dbfefd7dd947",
+  "seam_cut_total": 415,
+  "unloaded_package_imports": 0
+ }
