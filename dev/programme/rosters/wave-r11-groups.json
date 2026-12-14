@@ -19219,7 +19219,7 @@
    "architect_note": "Cut on the orchestrator's ruling of 2026-12-13: #4254's Forward-carry all-off-arm-breach-priced named R11-NIGHTLY-COLD-RANK, which is merged (#4183) and carries-open, and no live group owns the seam; finding-propagation.md, new group cut for it.",
    "brief": "Seam: the all-off arm's hot-water withdrawal bound `_off_breaches_hot_water` in custom_components/heatpump_optimizer/optimizer.py, built by #4183 P2 (ruling (a)) because the arm's ranking score then omitted the hot-water shortfall. Finding propagated from #4254 (R11-D0-COMBI-DHW-BREACH-PRICE), body item 2b560ef4 verbatim: \"#4183's all-off arm ranks through `_lowest_arm`, so on this head its hot-water shortfall is priced in its ranking score (`objective_value + dhw_breach_cost`). P2's withdrawal bound (`_off_breaches_hot_water`, ruling (a)) was built because that score omitted the shortfall. Before that stage keeps the bound, re-measure its six red `tests/features_plan.py` checks with the bound removed and this pricing merged.\" Task: with #4254 merged, remove the bound and re-run the six `tests/features_plan.py` checks. Keep the bound only if they go red. Control: #4254's harness (dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py) `--unpriced` shows which candidate ships when the price is zeroed. If they stay green, delete the bound as dead code (structure decreases).",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "note": "overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-D0-GUESS-ENERGY-SEED): orchestrator ruling 2026-12-13: #4254 carry 2b560ef4 had no live owner (R11-NIGHTLY-COLD-RANK merged, carries-open)",
     "pr": 4289,
@@ -19227,7 +19227,7 @@
    },
    "carry": [
     "From #4254 (r11-d0-combi-dhw-breach-price), body item 2ac2fe8c: all-off-arm-breach-priced: #4183's all-off arm ranks through `_lowest_arm`, so on this head its hot-water shortfall is priced in its ranking score (`objective_value + dhw_breach_cost`). P2's withdrawal bound (`_off_breaches_hot_water`, ruling (a)) was built because that score omitted the shortfall. Before that stage keeps the bound, re-measure its six red `tests/features_plan.py` checks with the bound removed and this pricing merged. Control: this PR's harness `--unpriced` shows which candidate ships when the price is zeroed. Carry: R11-COLD-RANK-BOUND-REMEASURE (items 2ac2fe8c) [implemented: 3a8d14d2e8491715a8117198428017d6e0f8b177]",
-    "From r11-zero-power-builds-t3, body item ed7f4866: `dev/programme/rosters/wave-r11-groups.json` (`R11-COLD-RANK-BOUND-REMEASURE`): unblocked once this PR merges (`_off_breaches_hot_water` reads descended `dhw_shortfall_k`, which moves on coil fixtures while the all-off arm's walk stays byte-identical; re-measure at its merge base). Carry: R11-COLD-RANK-BOUND-REMEASURE (items ed7f4866)"
+    "From r11-zero-power-builds-t3, body item ed7f4866: `dev/programme/rosters/wave-r11-groups.json` (`R11-COLD-RANK-BOUND-REMEASURE`): unblocked once this PR merges (`_off_breaches_hot_water` reads descended `dhw_shortfall_k`, which moves on coil fixtures while the all-off arm's walk stays byte-identical; re-measure at its merge base). Carry: R11-COLD-RANK-BOUND-REMEASURE (items ed7f4866) [dismissed: moot: _off_breaches_hot_water already deleted by #4289 at 3a8d14d2e849]"
    ]
   },
   {
