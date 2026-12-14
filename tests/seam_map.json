@@ -250,6 +250,7 @@
   "coordinator._replay_fabric": "learning",
   "coordinator._replay_gate": "learning",
   "coordinator._replay_interval": "learning",
+  "coordinator._observe_hybrid_interval": "learning",
   "coordinator._republish_handover_ages": "core",
   "coordinator._settle_interval_diag": "core",
   "coordinator._plan_let_go": "core",

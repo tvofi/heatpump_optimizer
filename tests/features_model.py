@@ -2727,6 +2727,705 @@ _hw_first = _hw_host._sysid.samples[0]
 R.check("the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged",
         _hw_first.power_kw == 4.2 and _hw_first.measured, f"{_hw_host._sysid.samples[:2]} phase={_hw_host._sysid.phase}")
 
+
+# R11-OUTSIDE-HYBRID-SOURCE-P3 (part 3a of #4001, Markus8510; design 558aa60aa6
+# sections 3 and 4a): the hybrid source's freeze rows, flags and availability.
+# Nothing offers the mode before part 3b, so each check drives it by constructed config.
+from harness import FakeState  # noqa: E402
+from heatpump_optimizer import boost as _hy_boost  # noqa: E402
+from heatpump_optimizer import coordinator as _hy_cm  # noqa: E402
+from heatpump_optimizer import hybrid_source as _hy  # noqa: E402
+from heatpump_optimizer import pump_mode as _hy_pm  # noqa: E402
+from heatpump_optimizer import learning_freeze as _hy_lf  # noqa: E402
+from heatpump_optimizer import switch as _hy_sw  # noqa: E402
+from heatpump_optimizer.const import CONF_DHW_TEMP_ENTITY as _HY_DHW_KEY  # noqa: E402
+
+_HY_K = _hy_lf.Sample
+_HY_ALL = tuple(_HY_K)
+
+_HY_SPACE = {_HY_K.ROOM_AIR, _HY_K.OCCUPANCY, _HY_K.COMFORT, _HY_K.SPACE_HEAT, _HY_K.METERED_SPACE_HEAT}
+_HY_ADD = [
+    (_hy_lf.Facts(hybrid_source=True), "hybrid_source", _HY_SPACE),
+    (_hy_lf.Facts(hybrid_store_charge=True), "hybrid_store_charge", {_HY_K.PLANT}),
+    (_hy_lf.Facts(hybrid_owns_dhw=True), "hybrid_owns_dhw", {_HY_K.TANK_DRAW}),
+]
+_hy_add_bad = [
+    (want, kind.value) for facts, want, kinds in _HY_ADD for kind in _HY_ALL
+    if _hy_lf.reason(facts, ("k",), kind) != (want if kind in kinds else None)
+]
+R.check(
+    "each hybrid freeze row refuses exactly D8's kinds (never CEILING or DELIVERED_RATIO) and "
+    "ranks after every shared reason and after away and away recovery, so a sensor reason is "
+    "never masked; it ranks before the unplanned-charge evidence",
+    not _hy_add_bad
+    and _hy_lf.reason(_hy_lf.Facts(away_recovery=True, hybrid_source=True), ("k",), _HY_K.COMFORT) == "away_recovery"
+    and _hy_lf.reason(_hy_lf.Facts(away=True, hybrid_owns_dhw=True), ("k",), _HY_K.TANK_DRAW) == "away"
+    and _hy_lf.reason(_hy_lf.Facts(unusable={"k": "stale"}, hybrid_source=True), ("k",), _HY_K.ROOM_AIR) == "stale:k"
+    and _hy_lf.reason(_hy_lf.Facts(hybrid_source=True), ("k",), _HY_K.SPACE_HEAT,
+                   _hy_lf.Evidence(unplanned_charge=True)) == "hybrid_source",
+    f"bad={_hy_add_bad}",
+)
+
+_HY_F = _hy.HybridFlags
+
+
+def _hy_av(flags=_HY_F(), cooling=False, mapped=True, state=True, stale=False):
+    return _hy.availability_reason(flags, cooling=cooling, mapped=mapped, state=state, stale=stale)
+
+
+_HY_AV = {
+    "unmapped": (_hy_av(mapped=False, state=None), None),
+    "on": (_hy_av(), None),
+    "off": (_hy_av(state=False), "off"),
+    "unknown": (_hy_av(state=None), "unknown"),
+    "stale": (_hy_av(state=True, stale=True), "stale"),
+    "cooling": (_hy_av(cooling=True), "cooling"),
+    "cooling unmapped": (_hy_av(cooling=True, mapped=False), "cooling"),
+    "disabled": (_hy_av(_HY_F(enabled=False)), "disabled"),
+    "disabled unmapped": (_hy_av(_HY_F(enabled=False), mapped=False), "disabled"),
+    "disabled and manual": (_hy_av(_HY_F(enabled=False, manual=True)), "disabled"),
+    "manual": (_hy_av(_HY_F(manual=True)), "manual"),
+    "manual under cooling": (_hy_av(_HY_F(manual=True), cooling=True), "manual"),
+}
+_hy_av_bad = {k: got for k, (got, want) in _HY_AV.items() if got != want}
+R.check(
+    "availability is the enabled flag AND the mapped entity: unmapped is always, off is off, "
+    "unknown and stale are their own reasons, cooling is unavailable; a disabled source wins "
+    "over manual, manual over cooling; the defaults are enabled and not manual",
+    not _hy_av_bad and _HY_F() == _HY_F(enabled=True, manual=False),
+    f"bad={_hy_av_bad}",
+)
+
+_HY_CFG = {"hybrid_source_enabled": True}
+_HY_DHW = {**_HY_CFG, "hybrid_source_owns_dhw": True}
+_HY_MAP = {"hybrid_source_availability_entity": "input_boolean.boiler"}
+
+
+def _hy_read(ok, flag, stale=False):
+    return SimpleNamespace(ok=ok, flag=flag, stale=stale)
+
+
+#: part 3b: an available source whose interval replay modelled no heat; ``None`` is no replay.
+_HY_IDLE = (0.0, 0.0)
+
+
+def _hy_ff(cfg, reading=None, flags=_HY_F(), cooling=False, interval=_HY_IDLE):
+    return _hy.freeze_fields(cfg, flags, cooling=cooling, reading=reading, interval=interval)
+
+
+_HY_FF = {
+    "unmapped": (_hy_ff(_HY_DHW), (False, True)),
+    "on": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, True)), (False, True)),
+    "on, not owner": (_hy_ff({**_HY_CFG, **_HY_MAP}, _hy_read(True, True)), (False, False)),
+    "off": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, False)), (False, False)),
+    "unknown": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, None)), (True, False)),
+    "unusable word": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, True)), (True, False)),
+    "stale": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, True, stale=True)), (True, False)),
+    "cooling": (_hy_ff(_HY_DHW, cooling=True), (False, False)),
+    "disabled": (_hy_ff(_HY_DHW, flags=_HY_F(enabled=False)), (False, False)),
+    "manual": (_hy_ff(_HY_DHW, flags=_HY_F(manual=True)), (True, False)),
+    "available, not replayed (3b)": (_hy_ff(_HY_DHW, interval=None), (True, True)),
+    "off, not replayed (3b)": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, False), interval=None), (False, False)),
+}
+_hy_ff_bad = {k: got for k, (got, (src, dhw)) in _HY_FF.items()
+              if got != {"hybrid_source": src, "hybrid_store_charge": False, "hybrid_owns_dhw": dhw}}
+R.check(
+    "the hybrid facts: manual, an unknown or unusable entity and a stale one raise the space row "
+    "(r2: stale frozen apart from a definite off); off, disabled and cooling raise nothing; the "
+    "source owns hot water only while available and flagged; an unconfigured mode adds no field; "
+    "a mapped entity with no reading yet is unknown (fail closed), and so is an available source "
+    "whose interval was not replayed (part 3b)",
+    not _hy_ff_bad and _hy_ff({}) == {} and _hy_ff({**_HY_MAP}) == {},
+    f"bad={_hy_ff_bad}",
+)
+
+
+def _hy_coord_of(states=None, **cfg):
+    data = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+            "outdoor_temp_entity": "sensor.outdoor", **cfg}
+    return Coord(FakeHass({"sensor.indoor": FakeState("21.0", unit="°C"), "sensor.outdoor": FakeState("-5.0", unit="°C"), **(states or {})}), FakeEntry(data=data))
+
+
+def _hy_ask(kind, flags=None, states=None, key=_hy_cm.CONF_INDOOR_TEMP_ENTITY, **cfg):
+    c = _hy_coord_of(states, **cfg)
+    if flags is not None:
+        _hy._FLAGS[c] = flags
+    _hy.observe(c, interval=_HY_IDLE)  # part 3b: replayed, nothing modelled
+    return c._learning_frozen(key, sample=kind)
+
+
+_HY_ENT = {"hybrid_source_availability_entity": "input_boolean.boiler"}
+_hy_coord = {
+    "unconfigured, manual flag set": _hy_ask(_HY_K.ROOM_AIR, _HY_F(manual=True)),
+    "manual": _hy_ask(_HY_K.ROOM_AIR, _HY_F(manual=True), **_HY_CFG),
+    "manual, comfort": _hy_ask(_HY_K.COMFORT, _HY_F(manual=True), **_HY_CFG),
+    "manual, ceiling": _hy_ask(_HY_K.CEILING, _HY_F(manual=True), **_HY_CFG),
+    "defaults, unmapped": _hy_ask(_HY_K.ROOM_AIR, **_HY_CFG),
+    "disabled, mapped": _hy_ask(_HY_K.ROOM_AIR, _HY_F(enabled=False), **_HY_CFG, **_HY_ENT),
+    "mapped, not yet read": _hy_ask(_HY_K.ROOM_AIR, **_HY_CFG, **_HY_ENT),
+    "owns dhw, unmapped, draw": _hy_ask(_HY_K.TANK_DRAW, key=_HY_DHW_KEY, **_HY_DHW),
+    "owns dhw, disabled, draw": _hy_ask(_HY_K.TANK_DRAW, _HY_F(enabled=False), key=_HY_DHW_KEY, **_HY_DHW),
+    "not owner, unmapped, draw": _hy_ask(_HY_K.TANK_DRAW, key=_HY_DHW_KEY, **_HY_CFG),
+    "manual, indoor key absent": _hy_ask(_HY_K.ROOM_AIR, _HY_F(manual=True), indoor_temp_entity="", **_HY_CFG),
+}
+_HY_COORD_WANT = {
+    "unconfigured, manual flag set": None, "manual": "hybrid_source", "manual, comfort": "hybrid_source",
+    "manual, ceiling": None, "defaults, unmapped": None, "disabled, mapped": None,
+    "mapped, not yet read": "hybrid_source", "owns dhw, unmapped, draw": "hybrid_owns_dhw",
+    "owns dhw, disabled, draw": None, "not owner, unmapped, draw": None,
+    "manual, indoor key absent": "hybrid_source",
+}
+R.check(
+    "on a real coordinator the hybrid rows read the flags and the mapping: manual and a mapped "
+    "entity with no reading yet freeze the space kinds, a disabled source does not, the ceiling "
+    "ask is admitted, a draw is refused only while the source owns hot water and is available; "
+    "with the indoor key absent manual still freezes the space kinds; with the mode unconfigured "
+    "a set flag changes nothing (D12 null)",
+    _hy_coord == _HY_COORD_WANT,
+    f"got={_hy_coord}",
+)
+_hy_null = _hy_coord_of()
+_hy._FLAGS[_hy_null] = _HY_F(enabled=False, manual=True)
+R.check(
+    "mode unconfigured: the coordinator's freeze facts equal the base's field for field, every "
+    "hybrid field false (D12 null control)",
+    _hy_cm._freeze_facts(_hy_null) == replace(
+        _hy_cm._freeze_facts(_hy_null), hybrid_source=False, hybrid_store_charge=False, hybrid_owns_dhw=False),
+    f"{_hy_cm._freeze_facts(_hy_null)}",
+)
+
+
+def _hy_cooling_facts(mode, flags=None, **cfg):
+    c = _hy_coord_of(**_HY_CFG, **cfg)
+    if flags is not None:
+        _hy._FLAGS[c] = flags
+    c._pump_signals = replace(c._pump_signals, mode=mode, mode_observed=True)
+    _hy.observe(c, interval=_HY_IDLE)  # part 3b: replayed, nothing modelled
+    f = _hy_cm._freeze_facts(c)
+    return f.hybrid_source, f.hybrid_owns_dhw
+
+
+_hy_cool = {
+    (row, name): _hy_cooling_facts(mode, flags, **cfg)
+    for row, (flags, cfg) in {
+        "owns dhw, unmapped": (None, {"hybrid_source_owns_dhw": True}),
+        "mapped, not yet read": (None, _HY_ENT),
+        "manual": (_HY_F(manual=True), {}),
+    }.items()
+    for name, mode in (("heat", _hy_pm.MODES[_hy_pm.MODE_HEAT]), ("cool", _hy_pm.MODES[_hy_pm.MODE_COOL]),
+                       ("cool+dhw", _hy_pm.MODES[_hy_pm.MODE_COOL_DHW]))
+}
+R.check(
+    "on a real coordinator the pump's observed cooling mode reaches the hybrid facts: a source owning hot "
+    "water, or a mapped entity not yet read, raises its row in heating and nothing in either "
+    "cooling mode; manual raises the space row in every mode (manual outranks cooling)",
+    _hy_cool == {
+        ("owns dhw, unmapped", "heat"): (False, True), ("owns dhw, unmapped", "cool"): (False, False),
+        ("owns dhw, unmapped", "cool+dhw"): (False, False),
+        ("mapped, not yet read", "heat"): (True, False), ("mapped, not yet read", "cool"): (False, False),
+        ("mapped, not yet read", "cool+dhw"): (False, False),
+        ("manual", "heat"): (True, False), ("manual", "cool"): (True, False), ("manual", "cool+dhw"): (True, False),
+    },
+    f"{_hy_cool}",
+)
+
+
+async def _hy_restart(cfg, raw=_hy.HYBRID_STORE_VERSION, write=None):
+    entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **cfg},
+                      entry_id=f"hy_{len(_cm_storage._DISK)}_{id(cfg)}")
+    key = f"heatpump_optimizer_{entry.entry_id}_hybrid_source"
+    if raw is not _hy.HYBRID_STORE_VERSION:
+        _cm_storage._DISK[key] = raw
+        _cm_storage._VERSIONS[key] = 1  # written by part 3a's release: a version bump must migrate it
+    first = Coord(FakeHass(), entry)
+    await _hy_boost.restore_session(first, first._adopt_away_override, first._config, first._entity_state)
+    if write:
+        await first.async_set_hybrid_source(**write, refresh=False)
+    second = Coord(FakeHass(), entry)
+    await _hy_boost.restore_session(second, second._adopt_away_override, second._config, second._entity_state)
+    return _hy.flags_of(second), key in _cm_storage._DISK
+
+
+async def _hy_race():
+    """A toggle made after the restore has read the store, before it adopts, survives the restore."""
+    entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **_HY_CFG}, entry_id="hy_race")
+    key = f"heatpump_optimizer_{entry.entry_id}_hybrid_source"
+    _cm_storage._DISK[key] = '{"enabled": false, "manual": false}'
+    c = Coord(FakeHass(), entry)
+    real, reads = _cm_storage.Store.async_load, []
+
+    async def _io_load(self):  # a real load yields to the loop after its read, as the executor job does
+        data = await real(self)
+        if self._key == key:
+            reads.append(True)
+            await asyncio.sleep(0)
+        return data
+
+    _cm_storage.Store.async_load = _io_load
+    try:
+        _hy_boost.spawn_restore_session(c, lambda coro: asyncio.get_running_loop().create_task(coro),
+                                        c._adopt_away_override, c._config, c._entity_state)
+        for _ in range(200):
+            if reads:
+                break
+            await asyncio.sleep(0)
+        await c.async_set_hybrid_source(enabled=True, refresh=False)
+        await _hy_boost.session_restored(c)  # the restore has adopted what it read
+    finally:
+        _cm_storage.Store.async_load = real
+    return _hy.flags_of(c), _cm_storage._DISK[key], bool(reads)
+
+
+_hy_store = {
+    "fresh": asyncio.run(_hy_restart(_HY_CFG)),
+    "predating": asyncio.run(_hy_restart(_HY_CFG, '{"enabled": false}')),
+    "unreadable": asyncio.run(_hy_restart(_HY_CFG, '{"enabled": "no", "manual": 3}')),
+    "not a mapping": asyncio.run(_hy_restart(_HY_CFG, '[1, 2]')),
+    "toggled": asyncio.run(_hy_restart(_HY_CFG, write={"enabled": False, "manual": True})),
+    "manual only": asyncio.run(_hy_restart(_HY_CFG, write={"manual": True})),
+    "unconfigured write": asyncio.run(_hy_restart({}, write={"manual": True})),
+    "toggle during the restore": asyncio.run(_hy_race()),
+}
+R.check(
+    "the flags persist across a restart through async_set_hybrid_source; a fresh, predating, "
+    "unreadable or non-mapping store restores the defaults field by field; an unconfigured mode "
+    "neither writes nor restores (no file is created); a toggle made while the restore is pending "
+    "waits for it and is not overwritten by it",
+    _hy_store["fresh"] == (_HY_F(), False)
+    and _hy_store["predating"] == (_HY_F(enabled=False), True)
+    and _hy_store["unreadable"] == (_HY_F(), True)
+    and _hy_store["not a mapping"] == (_HY_F(), True)
+    and _hy_store["toggled"] == (_HY_F(enabled=False, manual=True), True)
+    and _hy_store["manual only"] == (_HY_F(manual=True), True)
+    and _hy_store["unconfigured write"] == (_HY_F(), False)
+    and _hy_store["toggle during the restore"] == (_HY_F(), '{"enabled": true, "manual": false}', True),
+    f"{_hy_store}",
+)
+
+
+def _hy_switches(cfg):
+    added = []
+    c = _hy_coord_of(**cfg)
+    entry = FakeEntry(data=dict(c._config), entry_id="hy_sw")
+    entry.runtime_data = c
+    asyncio.run(_hy_sw.async_setup_entry(c.hass, entry, lambda ents: added.extend(ents)))
+    return sorted((type(e).__name__, e._attr_translation_key, e._attr_unique_id) for e in added
+                  if type(e).__name__.startswith("Hybrid"))
+
+
+async def _hy_toggle():
+    c = _hy_coord_of(**_HY_CFG)
+    refreshed = []
+
+    async def _refresh():
+        refreshed.append(True)
+
+    c.async_request_refresh = _refresh
+    entry = FakeEntry(data=dict(c._config), entry_id="hy_toggle")
+    seen = []
+    pair = (_hy_sw.HybridSourceSwitch(c, entry), _hy_sw.HybridManualSwitch(c, entry))
+    for cls, action in ((_hy_sw.HybridSourceSwitch, "async_turn_off"), (_hy_sw.HybridManualSwitch, "async_turn_on"),
+                        (_hy_sw.HybridSourceSwitch, "async_turn_on"), (_hy_sw.HybridManualSwitch, "async_turn_off"),
+                        (_hy_sw.HybridManualSwitch, "async_turn_on"), (_hy_sw.HybridSourceSwitch, "async_turn_off")):
+        ent = cls(c, entry)
+        ent.hass = c.hass
+        written = []
+        ent.async_write_ha_state = lambda: written.append(True)
+        await getattr(ent, action)()
+        seen.append((ent.is_on, tuple(sw.is_on for sw in pair), _hy.flags_of(c), bool(written)))
+    await c.async_set_hybrid_source(manual=True)
+    return seen, len(refreshed), _hy.flags_of(c)
+
+
+_hy_tg = asyncio.run(_hy_toggle())
+R.check(
+    "each hybrid switch writes its own flag through async_set_hybrid_source and reads it back; "
+    "both switches read their own flag at every state, the two where enabled and manual differ "
+    "included; the switch publishes its state at once without awaiting the refresh, the setter's "
+    "default refresh runs once",
+    _hy_tg == ([(False, (False, False), _HY_F(enabled=False), True),
+                (True, (False, True), _HY_F(enabled=False, manual=True), True),
+                (True, (True, True), _HY_F(manual=True), True),
+                (False, (True, False), _HY_F(), True),
+                (True, (True, True), _HY_F(manual=True), True),
+                (False, (False, True), _HY_F(enabled=False, manual=True), True)], 1, _HY_F(enabled=False, manual=True)),
+    f"{_hy_tg}",
+)
+R.check(
+    "the two hybrid switches exist only with the mode configured, each under its own translation "
+    "key and registry key",
+    _hy_switches({}) == []
+    and [(n, k, u.rsplit("_", 2)[-2:]) for n, k, u in _hy_switches(_HY_CFG)] == [
+        ("HybridManualSwitch", "hybrid_manual", ["hybrid", "manual"]),
+        ("HybridSourceSwitch", "hybrid_source", ["hybrid", "source"])],
+    f"off={_hy_switches({})} on={_hy_switches(_HY_CFG)}",
+)
+
+
+# R11-OUTSIDE-HYBRID-SOURCE-P3B (part 3b of #4001, Markus8510; design 558aa60aa6
+# sections 3 to 5): the options, the D7 refusals, the cost and availability
+# reads that reach ForecastSeries, and the interval replay filling the facts.
+import json  # noqa: E402
+import math  # noqa: E402
+
+from heatpump_optimizer import const as _hb_c  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _HbState  # noqa: E402
+
+_HB_V = {_hb_c.CONF_MIXING_VALVE_MODE: "manual", _hb_c.CONF_BUFFER_TANK_VOLUME: 750.0}
+_HB_ON = {**_HY_CFG, **_HB_V, "hybrid_source_cost": 0.5}
+_HB_TWO = {**_HB_V, _hb_c.CONF_TWO_ZONE_MODE: "on"}
+_HB_WT = {_hb_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top"}
+
+
+def _hb_refused(submit, current=None):
+    errors = asyncio.run(_tr_cf.HeatPumpOptimizerOptionsFlow._plumbing_errors(None, submit, current or {}))
+    return errors.get("hybrid_source_enabled")
+
+
+_hb_d7 = {
+    "single tank valve": _hb_refused({**_HY_CFG, **_HB_V}),
+    "smart_read valve": _hb_refused({**_HY_CFG, _hb_c.CONF_MIXING_VALVE_MODE: "smart_read"}),
+    "two zones on": _hb_refused({**_HY_CFG, **_HB_TWO}),
+    "two zones auto": _hb_refused({**_HY_CFG, **_HB_V, _hb_c.CONF_TWO_ZONE_MODE: "auto"}),
+    "valve none": _hb_refused({**_HY_CFG, _hb_c.CONF_MIXING_VALVE_MODE: "none"}),
+    "valve absent": _hb_refused(dict(_HY_CFG)),
+    "direct slab": _hb_refused({**_HY_CFG, **_HB_TWO, _hb_c.CONF_TOPOLOGY_LAYOUT: _hb_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB}),
+    "two tank": _hb_refused({**_HY_CFG, **_HB_TWO, **_HB_WT}),
+    "slab shunt drawn": _hb_refused({**_HY_CFG, **_HB_V, _hb_c.CONF_TOPOLOGY_LAYOUT: _hb_c.TOPOLOGY_SLAB_SHUNT}),
+    "wood group, one tank": _hb_refused({**_HY_CFG, **_HB_V, _hb_c.CONF_WOOD_FURNACE_ENABLED: True}),
+    "wood probe, wood off": _hb_refused({**_HY_CFG, **_HB_TWO, **_HB_WT, _hb_c.CONF_WOOD_FURNACE_ENABLED: False}),
+    "stored mode, valve removed": _hb_refused({_hb_c.CONF_MIXING_VALVE_MODE: "none"}, {**_HY_CFG, **_HB_V}),
+    "unconfigured, valve none": _hb_refused({_hb_c.CONF_MIXING_VALVE_MODE: "none"}),
+    "unconfigured, wood": _hb_refused({**_HB_V, _hb_c.CONF_WOOD_FURNACE_ENABLED: True}),
+}
+_HB_D7_WANT = {
+    "single tank valve": None, "smart_read valve": None, "two zones on": None, "two zones auto": None,
+    "valve none": "hybrid_needs_valve", "valve absent": "hybrid_needs_valve", "direct slab": "hybrid_direct_slab",
+    "two tank": "hybrid_two_tank", "slab shunt drawn": "hybrid_slab_shunt", "wood group, one tank": "hybrid_with_wood",
+    "wood probe, wood off": None, "stored mode, valve removed": "hybrid_needs_valve",
+    "unconfigured, valve none": None, "unconfigured, wood": None,
+}
+_hb_langs = {f.stem: json.loads(f.read_text())["options"] for f in (Path(__file__).resolve().parents[1] / "custom_components/heatpump_optimizer/translations").glob("*.json")}
+_hb_untranslated = sorted(
+    (lang, k) for lang, o in _hb_langs.items()
+    for k in [*_HB_D7_WANT.values(), *[r.key for r in _tr_cf._OPTION_FIELDS if r.group == "hybrid"]]
+    if k is not None and k not in o["error"] and k not in o["step"]["building"]["sections"]["hybrid"]["data"])
+R.check(
+    "D7 on the options flow's plumbing page: the mode is accepted on single_tank_valve, single- or "
+    "two-zone, and refused with its own error key on no valve, the direct-fed slab, the two-tank layout, "
+    "a drawn slab shunt and the wood group, also when a later save removes the valve under a stored "
+    "mode; unconfigured adds no error (D12 null); every key is translated in all six languages",
+    _hb_d7 == _HB_D7_WANT and not _hb_untranslated and sorted(_hb_langs) == ["da", "de", "en", "fi", "nb", "sv"],
+    f"got={_hb_d7} untranslated={_hb_untranslated}",
+)
+
+_HB_NEW = _tr_dt.utcnow()
+_HB_OLD = _HB_NEW - timedelta(days=2)
+
+
+def _hb_record(states=None, flags=None, cooling=False, **cfg):
+    from heatpump_optimizer.plan_step import plan_step_start as _pss
+    c = _hy_coord_of(states, **cfg)
+    if flags is not None:
+        _hy._FLAGS[c] = flags
+    if cooling:
+        c._pump_signals = replace(c._pump_signals, mode=_hy_pm.MODES[_hy_pm.MODE_COOL], mode_observed=True)
+    now, z = _pss(_tr_dt.now()), np.zeros(8)
+    horizon = _hy_cm.ForecastArrays(np.ones(8), z, z, z, z, np.ones(8, dtype=bool), z)
+    f = c._solve_record(now, horizon).inputs.forecast
+    n = len(horizon.prices)
+    if f.second_source is None:
+        return None if f.source_cost is None else "cost without source", n
+    src = f.second_source
+    return (float(src.capacity_kw[0]) if n else None, src.hold_temp_c, src.design_spread_k,
+            None if not n else float(f.source_cost[0]), len(src.capacity_kw) == len(f.source_cost) == n), n
+
+
+_HB_AV = {"hybrid_source_availability_entity": "input_boolean.boiler"}
+_HB_CE = {"hybrid_source_cost_entity": "sensor.oil_price"}
+_hb_rec = {
+    "priced, unmapped": _hb_record(**_HB_ON),
+    "capacity, hold, spread": _hb_record(**_HB_ON, hybrid_source_capacity_kw=12.0, hybrid_source_hold_temp=55.0,
+                                         hybrid_source_design_spread=10.0),
+    "season on": _hb_record({"input_boolean.boiler": FakeState("on")}, **_HB_ON, **_HB_AV),
+    "season on, two days unchanged": _hb_record({"input_boolean.boiler": FakeState("on", last_updated=_HB_OLD)}, **_HB_ON, **_HB_AV),
+    "season off": _hb_record({"input_boolean.boiler": FakeState("off")}, **_HB_ON, **_HB_AV),
+    "season unknown": _hb_record({"input_boolean.boiler": FakeState("unknown")}, **_HB_ON, **_HB_AV),
+    "season entity missing": _hb_record(**_HB_ON, **_HB_AV),
+    "cost entity fresh": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_NEW)}, **_HB_ON, **_HB_CE),
+    "cost entity stale": _hb_record({"sensor.oil_price": FakeState(
+        "0.8", last_updated=_HB_OLD - timedelta(days=1), last_reported=_HB_OLD)}, **_HB_ON, **_HB_CE),
+    "cost entity quiet, on change": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_OLD)}, **_HB_ON, **_HB_CE),
+    "cost entity below zero": _hb_record({"sensor.oil_price": FakeState("-0.2", last_updated=_HB_NEW)}, **_HB_ON, **_HB_CE),
+    "cost entity only, fresh": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_NEW)},
+                                          **{**_HB_ON, "hybrid_source_cost": None}, **_HB_CE),
+    "no cost": _hb_record(**{**_HB_ON, "hybrid_source_cost": None}),
+    "free fuel": _hb_record(**{**_HB_ON, "hybrid_source_cost": 0.0}),
+    "capacity 0.5 kW": _hb_record(**_HB_ON, hybrid_source_capacity_kw=0.5),
+    "disabled": _hb_record(flags=_HY_F(enabled=False), **_HB_ON),
+    "manual": _hb_record(flags=_HY_F(manual=True), **_HB_ON),
+    "cooling": _hb_record(cooling=True, **_HB_ON),
+    "no valve (carry 9c9c21e3)": _hb_record(**{**_HB_ON, _hb_c.CONF_MIXING_VALVE_MODE: "none"}),
+    "wood group": _hb_record(**_HB_ON, wood_furnace_enabled=True),
+    "unconfigured": _hb_record(**{**_HB_ON, "hybrid_source_enabled": False}),
+}
+_hb_n = _hb_rec["priced, unmapped"][1]
+_hb_src = (math.inf, None, 5.0, 0.5, True)
+_HB_REC_WANT = {
+    "priced, unmapped": _hb_src, "capacity, hold, spread": (12.0, 55.0, 10.0, 0.5, True),
+    "season on": _hb_src, "season on, two days unchanged": _hb_src, "season off": None, "season unknown": None,
+    "season entity missing": None, "cost entity fresh": (math.inf, None, 5.0, 0.8, True), "cost entity stale": _hb_src, "cost entity quiet, on change": (math.inf, None, 5.0, 0.8, True),
+    "cost entity below zero": _hb_src, "cost entity only, fresh": (math.inf, None, 5.0, 0.8, True),
+    "no cost": None, "free fuel": (math.inf, None, 5.0, 0.0, True), "capacity 0.5 kW": (0.5, None, 5.0, 0.5, True),
+    "disabled": None, "manual": None, "cooling": None, "no valve (carry 9c9c21e3)": None,
+    "wood group": None, "unconfigured": None,
+}
+R.check(
+    "the scheduled solve's forecast carries the source held across the horizon at the entered or the "
+    "fresh entity's cost: no source while the season switch is off, unknown or missing, without a cost, "
+    "disabled, manual, cooling, on a refused layout (no valve passes no second_source: verdict "
+    "a53e831ab7 finding 1) or with the wood group; a stale or negative cost entity falls back to the "
+    "number; a season switch unchanged for two days still reads on, a re-reporting cost entity two days past its last report is stale while one reporting only on change is not (D6)",
+    _hb_n == 8 and {k: v for k, (v, _) in _hb_rec.items()} == _HB_REC_WANT,
+    f"n={_hb_n} got={ {k: v for k, (v, _) in _hb_rec.items()} }",
+)
+_hb_null = _hy_coord_of({"input_boolean.boiler": FakeState("on")}, **_HB_V, **_HB_AV)
+_hb_now = _tr_dt.now()
+_hb_z = np.zeros(8)
+_hb_null_f = _hb_null._solve_record(_hb_now, _hy_cm.ForecastArrays(
+    np.ones(8), _hb_z, _hb_z, _hb_z, _hb_z, np.ones(8, dtype=bool), _hb_z)).inputs.forecast
+R.check(
+    "mode unconfigured, a season switch still stored: the solve's forecast has no source fields and no "
+    "hybrid entity reading is recorded, field for field the base's forecast (D12 null control)",
+    _hb_null_f.second_source is None and _hb_null_f.source_cost is None and _hy.observed(_hb_null) == _hy.Observed(),
+    f"{_hb_null_f.second_source} {_hb_null_f.source_cost}",
+)
+
+
+def _hb_replayed(tank, flags=None, interval=True, heat=None, house=None, **cfg):
+    """The coordinator after ``_observe_hybrid_interval`` replayed one 15-minute interval from
+    ``tank``; ``heat`` is the heat meter's interval kW (``_interval_measured_heat_kw``),
+    ``house`` the house flow meter's (``_flow_bias.house_heat_kw``), ``None`` each meter absent."""
+    c = _hy_coord_of(**{**_HB_ON, **cfg})
+    if flags is not None:
+        _hy._FLAGS[c] = flags
+    c._flow_bias.house_heat_kw = house
+    state = _HbState(room_temperature=20.5, slab_temperature=21.0, upper_floor_temperature=20.5,
+                     lower_floor_temperature=20.5, outdoor_temperature=-5.0, buffer_tank_temperature=tank)
+    start = datetime(2026, 1, 10, 3, 30, tzinfo=UTC)
+    real, meter = _hy_cm._await_off_loop, _hy_cm._interval_measured_heat_kw
+
+    async def _seen(hass, fn, *args):
+        _HB_HOURS.add(args[6])  # the replay's hour of day
+        _HB_METERS.append(args[7:9])  # the heat and house meters the step received
+        return await real(hass, fn, *args)
+
+    _hy_cm._await_off_loop, _hy_cm._interval_measured_heat_kw = _seen, lambda _c: heat
+    try:
+        asyncio.run(_hy_cm._observe_hybrid_interval(
+            c, _hy_cm.FabricInterval(state, start, start + timedelta(minutes=15), 0.25, 1.5) if interval else None))
+    finally:
+        _hy_cm._await_off_loop, _hy_cm._interval_measured_heat_kw = real, meter
+    return c
+
+
+def _hb_interval(tank, flags=None, interval=True, **cfg):
+    c = _hb_replayed(tank, flags, interval, **cfg)
+    f = _hy_cm._freeze_facts(c)
+    seen = _hy.observed(c).interval
+    return (f.hybrid_source, f.hybrid_store_charge, None if seen is None else seen[0] > 0.0)
+
+
+_HB_HOURS: set[float] = set()
+_HB_METERS: list[tuple[float | None, float | None]] = []
+
+
+_hb_iv = {
+    "tank 15, under the return": _hb_interval(15.0),
+    "tank 28, between return and curve": _hb_interval(28.0),
+    "tank 70, above the curve": _hb_interval(70.0),
+    "hold 60, tank 40": _hb_interval(40.0, hybrid_source_hold_temp=60.0),
+    "no interval": _hb_interval(28.0, interval=False),
+    "disabled": _hb_interval(15.0, _HY_F(enabled=False)),
+    "manual": _hb_interval(70.0, _HY_F(manual=True)),
+    "no valve, available": _hb_interval(15.0, **{_hb_c.CONF_MIXING_VALVE_MODE: "none"}),
+}
+_HB_IV_WANT = {
+    "tank 15, under the return": (True, True, True), "tank 28, between return and curve": (True, False, True),
+    "tank 70, above the curve": (False, False, False), "hold 60, tank 40": (True, False, True),
+    "no interval": (True, False, None), "disabled": (False, False, None), "manual": (True, False, None),
+    "no valve, available": (True, False, None),
+}
+R.check(
+    "the executed interval is replayed with the source it ran under: modelled source heat raises the "
+    "space row, a tank under the return (negative store share) the store-charge row, a tank above the "
+    "curve neither; a source holding its section above the tank delivers; with no replay while "
+    "available (no interval, or a refused layout the kernel cannot model) the space row fails closed; "
+    "disabled replays nothing and raises nothing; manual freezes without a replay; a third of a kWh "
+    "delivered and a fifth charged each raise their row; the replay runs at the interval's hour (03:30)",
+    _hb_iv == _HB_IV_WANT and _HB_HOURS == {3.5}
+    and _hy_ff(_HY_CFG, interval=(0.3, 0.2)) == {"hybrid_source": True, "hybrid_store_charge": True, "hybrid_owns_dhw": False},
+    f"got={_hb_iv} small={_hy_ff(_HY_CFG, interval=(0.3, 0.2))}",
+)
+
+
+# D12 rows of the replayed interval (review a0466dec): the zone axis and the two meters the
+# replay reads. The kernel's own curve places each tank, so a row is the law, not a literal.
+_HB_ONE, _HB_2Z = {}, {_hb_c.CONF_TWO_ZONE_MODE: "on"}
+_HB_ZONES = {"one zone": _HB_ONE, "two zones on": _HB_2Z, "auto, no zone key": {_hb_c.CONF_TWO_ZONE_MODE: "auto"},
+             "auto, a zone key": {_hb_c.CONF_TWO_ZONE_MODE: "auto", _hb_c.CONF_RADIATOR_POWER_FRACTION: 0.4}}
+
+
+def _hb_curve(**cfg):
+    """The curve the valve holds on the fixture's interval, degC: the flow the source lifts to
+    (``hold_temp_c`` unset), from the kernel's own law for the layout ``cfg`` resolves to."""
+    m = _hy_coord_of(**{**_HB_ON, **cfg})._thermal_model
+    p, (wind, rain) = m.params, (0.0, 0.0)
+    if p.two_zone_enabled:
+        return float(_hy_vs.two_zone_flow_set(p, None, -5.0, m._zone_loss(wind, rain)))
+    u = m.effective_heat_loss_coefficient(p.heat_loss_coefficient, wind, rain)
+    return float(_hy_vs.valve_flow_set(p, None, -5.0, u, _hy_vs.valve_ua(p)))
+
+
+def _hb_cells(**cfg):
+    """(two-zone kernel, curve, per tank row: (space row, store row, replayed kWh)): under every
+    return (15), between return and curve (curve - 1 K) and above the curve (curve + 0.5 K)."""
+    curve, out = _hb_curve(**cfg), []
+    for tank in (15.0, curve - 1.0, curve + 0.5):
+        c = _hb_replayed(tank, **cfg)
+        f = _hy_cm._freeze_facts(c)
+        out.append((f.hybrid_source, f.hybrid_store_charge, _hy.observed(c).interval))
+    return _hy_coord_of(**{**_HB_ON, **cfg})._thermal_params.two_zone_enabled, curve, out
+
+
+_hb_zc = {k: _hb_cells(**v) for k, v in _HB_ZONES.items()}
+_hb_zr = {k: (two, [r[:2] for r in rows]) for k, (two, _, rows) in _hb_zc.items()}
+_hb_kwh28 = {k: _hy.observed(_hb_replayed(28.0, **v)).interval for k, v in (("one", _HB_ONE), ("two", _HB_2Z))}
+R.check(
+    "the replayed interval on each zone layout (one / two on / auto): the source lifts each circuit "
+    "to its own kernel's curve, so a tank under the return raises both rows, one between return and "
+    "curve the space row only, one above the curve neither, on two zones as on one; auto without a "
+    "zone key replays the one-zone figures exactly and auto with one the two-zone figures; the "
+    "two-zone curve sits below 28 C and the one-zone curve above it, so a 28 C tank delivers source "
+    "heat on one zone and none on two (review a0466dec's (2.8156, 0.0) against (0.0, 0.0))",
+    all(rows == [(True, True), (True, False), (False, False)] for _, rows in _hb_zr.values())
+    and [two for two, _ in _hb_zr.values()] == [False, True, False, True]
+    and all(r[2][0] > 0.0 for _, _, rows in _hb_zc.values() for r in rows[:2])
+    and all(r[2] == (0.0, 0.0) for _, _, rows in _hb_zc.values() for r in rows[2:])
+    and _hb_zc["auto, no zone key"] == _hb_zc["one zone"] and _hb_zc["auto, a zone key"] == _hb_zc["two zones on"]
+    and _hb_zc["two zones on"][1] < 28.0 < _hb_zc["one zone"][1]
+    and _hb_kwh28["one"][0] > 0.0 and _hb_kwh28["two"] == (0.0, 0.0),
+    f"{_hb_zc} 28C={_hb_kwh28}",
+)
+
+_HB_SMALL = {_hb_c.CONF_BUFFER_TANK_VOLUME: 10.0}
+
+
+def _hb_heat_rows(**cfg):
+    """Source kWh at tank 24 C for no heat meter, then 0, 2 and 8 kW measured."""
+    return [_hy.observed(_hb_replayed(24.0, heat=h, **cfg)).interval[0] for h in (None, 0.0, 2.0, 8.0)]
+
+
+_HB_METERS.clear()
+_hb_heat = {(z, v): _hb_heat_rows(**zc, **vc) for z, zc in (("one", _HB_ONE), ("two", _HB_2Z))
+            for v, vc in (("750 L", {}), ("10 L", _HB_SMALL))}
+_hb_heat_seen = list(_HB_METERS)
+R.check(
+    "the replayed interval with a heat meter present or absent, on one zone and two: the step "
+    "receives the meter's kW as the pump's heat (absent: None, the draw times the COP); behind a "
+    "750 L tank the energy bound is slack, so the source's share, set by the tank against the curve "
+    "and return, moves by no bit; behind 10 L the bound binds, so more measured pump heat leaves the "
+    "source less to give (0 > 2 > 8 kW, strictly), and no meter differs from a metered 0 kW",
+    all(len(set(r)) == 1 for (z, v), r in _hb_heat.items() if v == "750 L")
+    and all(r[1] > r[2] > r[3] > 0.0 and r[0] != r[1] for (z, v), r in _hb_heat.items() if v == "10 L")
+    and [m[0] for m in _hb_heat_seen] == [None, 0.0, 2.0, 8.0] * 4,
+    f"{_hb_heat} seen={_hb_heat_seen}",
+)
+
+
+def _hb_house_rows(**cfg):
+    """(source kWh, store charge kWh) under every return (15 C) and between return and curve
+    (curve - 1 K), for no house meter, then 1 and 4 kW metered."""
+    tanks = (15.0, _hb_curve(**cfg) - 1.0)
+    return [[_hy.observed(_hb_replayed(t, house=h, **cfg)).interval for h in (None, 1.0, 4.0)] for t in tanks]
+
+
+_HB_METERS.clear()
+_hb_house = {z: _hb_house_rows(**zc) for z, zc in (("one", _HB_ONE), ("two", _HB_2Z))}
+_hb_house_seen = [m[1] for m in _HB_METERS]
+R.check(
+    "the replayed interval with a house flow meter present or absent, on one zone and two: the step "
+    "receives the meter's kW and its emitters deliver it, so under the return the source's kWh less "
+    "what it charged into the store is the metered kW times the 0.25 h; the source scales with the "
+    "metered delivery (4 kW gives four times 1 kW's kWh) and keeps each row's sign: the store-charge "
+    "row raised under the return only; absent, the unmetered row of the zone check",
+    all(abs((s - q) - h * 0.25) < 1e-3 and q > 0.0
+        for rows in _hb_house.values() for (s, q), h in zip(rows[0][1:], (1.0, 4.0)))
+    and all(abs(r[2][0] - 4.0 * r[1][0]) < 1e-3 * r[2][0] and r[1][0] > 0.0 and r[1][1] == r[2][1] == 0.0
+            for r in (rows[1] for rows in _hb_house.values()))
+    and _hb_house["one"][0][0] == _hb_zc["one zone"][2][0][2] and _hb_house["two"][1][0] == _hb_zc["two zones on"][2][1][2]
+    and _hb_house_seen == [None, 1.0, 4.0] * 4,
+    f"{_hb_house} seen={_hb_house_seen}",
+)
+
+
+# Carries 0(3) and 1 row 12 (from #4147): the generic source reads as no wood.
+from heatpump_optimizer.wood_fuel import wood_furnace_on as _hb_wood_on  # noqa: E402
+
+_HB_WOOD = {**_HB_V, _hb_c.CONF_WOOD_FURNACE_ENABLED: True, _hb_c.CONF_EXTERNAL_HEAT_ENABLED: True,
+            _hb_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top"}
+
+
+def _hb_wood_sites(**cfg):
+    c = _hy_coord_of(**cfg)
+    p = c._thermal_params
+    return (_hb_wood_on(c._config), c._external_heat_config().enabled, p.two_tank_modelled, p.topology_layout)
+
+
+_hb_ws = {
+    "hybrid": _hb_wood_sites(**_HB_ON),
+    "hybrid, two zones": _hb_wood_sites(**_HB_ON, **{_hb_c.CONF_TWO_ZONE_MODE: "on"}),
+    "wood": _hb_wood_sites(**_HB_WOOD),
+    "wood, hybrid keys stored": _hb_wood_sites(**_HB_WOOD, **{k: v for k, v in _HB_ON.items() if k.startswith("hybrid")}),
+}
+R.check(
+    "the hybrid source is no wood (carries 0(3), 1 row 12 of #4147): wood_furnace_on stays false, the "
+    "external-heat detector stays off and no wood tank is modelled; null on a wood install: the same "
+    "four sites read alike with the hybrid keys stored beside it",
+    _hb_ws["hybrid"] == (False, False, False, "single_tank_valve")
+    and _hb_ws["hybrid, two zones"] == (False, False, False, "single_tank_valve")
+    and _hb_ws["wood"] == _hb_ws["wood, hybrid keys stored"] and _hb_ws["wood"][:2] == (True, True),
+    f"{_hb_ws}",
+)
+
+
+
+def _hb_wiring():
+    """The two coordinator hooks: the solve build records the season switch's reading, and the
+    interval learner replaces the replayed interval (here with none: no baseline yet)."""
+    c = _hy_coord_of({"input_boolean.boiler": FakeState("off")}, **_HB_ON, **_HB_AV)
+    before = _hy_cm._freeze_facts(c).hybrid_source
+    z = np.zeros(8)
+    c._solve_record(_tr_dt.now(), _hy_cm.ForecastArrays(np.ones(8), z, z, z, z, np.ones(8, dtype=bool), z))
+    after = (_hy.observed(c).reading.flag, _hy_cm._freeze_facts(c).hybrid_source)
+    _hy.observe(c, interval=(1.0, 0.0))
+    asyncio.run(c._async_learn_interval(c._ctx._current_state, slab_unsensed=False))
+    return before, after, _hy.observed(c).interval
+
+
+_hb_wire = _hb_wiring()
+_hb_ec = _tr_ec.EntryConfig.from_mapping({})
+R.check(
+    "the coordinator's two hooks: a mapped season switch reads unknown (frozen) until a solve reads it "
+    "off (not frozen); the interval learner replaces the replayed interval (none without a baseline); "
+    "EntryConfig parses the four numbers to the form's defaults (0, 0, 5 K, none)",
+    _hb_wire == (True, (False, False), None)
+    and (_hb_ec.hybrid_source_capacity_kw, _hb_ec.hybrid_source_hold_temp, _hb_ec.hybrid_source_design_spread,
+         _hb_ec.hybrid_source_cost) == (0.0, 0.0, 5.0, None),
+    f"{_hb_wire} {_hb_ec.hybrid_source_capacity_kw, _hb_ec.hybrid_source_hold_temp}",
+)
+
+
 # R11-D12-TWOZONE-NO-LOWER-LEARNER: on two zones with no lower-floor sensor configured, the
 # fabric baseline's lower zone is the model's, carried by each interval's replay
 # (``_closed_carrying_lower_zone``). The state's room-temperature stand-in opened every
@@ -3009,329 +3708,5 @@ R.check(
     "",
 )
 
-
-# R11-OUTSIDE-HYBRID-SOURCE-P3 (part 3a of #4001, Markus8510; design 558aa60aa6
-# sections 3 and 4a): the hybrid source's freeze rows, flags and availability.
-# Nothing offers the mode before part 3b, so each check drives it by constructed config.
-from harness import FakeState  # noqa: E402
-from heatpump_optimizer import boost as _hy_boost  # noqa: E402
-from heatpump_optimizer import coordinator as _hy_cm  # noqa: E402
-from heatpump_optimizer import hybrid_source as _hy  # noqa: E402
-from heatpump_optimizer import pump_mode as _hy_pm  # noqa: E402
-from heatpump_optimizer import learning_freeze as _hy_lf  # noqa: E402
-from heatpump_optimizer import switch as _hy_sw  # noqa: E402
-from heatpump_optimizer.const import CONF_DHW_TEMP_ENTITY as _HY_DHW_KEY  # noqa: E402
-
-_HY_K = _hy_lf.Sample
-_HY_ALL = tuple(_HY_K)
-
-_HY_SPACE = {_HY_K.ROOM_AIR, _HY_K.OCCUPANCY, _HY_K.COMFORT, _HY_K.SPACE_HEAT, _HY_K.METERED_SPACE_HEAT}
-_HY_ADD = [
-    (_hy_lf.Facts(hybrid_source=True), "hybrid_source", _HY_SPACE),
-    (_hy_lf.Facts(hybrid_store_charge=True), "hybrid_store_charge", {_HY_K.PLANT}),
-    (_hy_lf.Facts(hybrid_owns_dhw=True), "hybrid_owns_dhw", {_HY_K.TANK_DRAW}),
-]
-_hy_add_bad = [
-    (want, kind.value) for facts, want, kinds in _HY_ADD for kind in _HY_ALL
-    if _hy_lf.reason(facts, ("k",), kind) != (want if kind in kinds else None)
-]
-R.check(
-    "each hybrid freeze row refuses exactly D8's kinds (never CEILING or DELIVERED_RATIO) and "
-    "ranks after every shared reason and after away and away recovery, so a sensor reason is "
-    "never masked; it ranks before the unplanned-charge evidence",
-    not _hy_add_bad
-    and _hy_lf.reason(_hy_lf.Facts(away_recovery=True, hybrid_source=True), ("k",), _HY_K.COMFORT) == "away_recovery"
-    and _hy_lf.reason(_hy_lf.Facts(away=True, hybrid_owns_dhw=True), ("k",), _HY_K.TANK_DRAW) == "away"
-    and _hy_lf.reason(_hy_lf.Facts(unusable={"k": "stale"}, hybrid_source=True), ("k",), _HY_K.ROOM_AIR) == "stale:k"
-    and _hy_lf.reason(_hy_lf.Facts(hybrid_source=True), ("k",), _HY_K.SPACE_HEAT,
-                   _hy_lf.Evidence(unplanned_charge=True)) == "hybrid_source",
-    f"bad={_hy_add_bad}",
-)
-
-_HY_F = _hy.HybridFlags
-
-
-def _hy_av(flags=_HY_F(), cooling=False, mapped=True, state=True, stale=False):
-    return _hy.availability_reason(flags, cooling=cooling, mapped=mapped, state=state, stale=stale)
-
-
-_HY_AV = {
-    "unmapped": (_hy_av(mapped=False, state=None), None),
-    "on": (_hy_av(), None),
-    "off": (_hy_av(state=False), "off"),
-    "unknown": (_hy_av(state=None), "unknown"),
-    "stale": (_hy_av(state=True, stale=True), "stale"),
-    "cooling": (_hy_av(cooling=True), "cooling"),
-    "cooling unmapped": (_hy_av(cooling=True, mapped=False), "cooling"),
-    "disabled": (_hy_av(_HY_F(enabled=False)), "disabled"),
-    "disabled unmapped": (_hy_av(_HY_F(enabled=False), mapped=False), "disabled"),
-    "disabled and manual": (_hy_av(_HY_F(enabled=False, manual=True)), "disabled"),
-    "manual": (_hy_av(_HY_F(manual=True)), "manual"),
-    "manual under cooling": (_hy_av(_HY_F(manual=True), cooling=True), "manual"),
-}
-_hy_av_bad = {k: got for k, (got, want) in _HY_AV.items() if got != want}
-R.check(
-    "availability is the enabled flag AND the mapped entity: unmapped is always, off is off, "
-    "unknown and stale are their own reasons, cooling is unavailable; a disabled source wins "
-    "over manual, manual over cooling; the defaults are enabled and not manual",
-    not _hy_av_bad and _HY_F() == _HY_F(enabled=True, manual=False),
-    f"bad={_hy_av_bad}",
-)
-
-_HY_CFG = {"hybrid_source_enabled": True}
-_HY_DHW = {**_HY_CFG, "hybrid_source_owns_dhw": True}
-_HY_MAP = {"hybrid_source_availability_entity": "input_boolean.boiler"}
-
-
-def _hy_read(ok, flag, stale=False):
-    return SimpleNamespace(ok=ok, flag=flag, stale=stale)
-
-
-def _hy_ff(cfg, reading=None, flags=_HY_F(), cooling=False):
-    return _hy.freeze_fields(cfg, flags, cooling=cooling, reading=reading)
-
-
-_HY_FF = {
-    "unmapped": (_hy_ff(_HY_DHW), (False, True)),
-    "on": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, True)), (False, True)),
-    "on, not owner": (_hy_ff({**_HY_CFG, **_HY_MAP}, _hy_read(True, True)), (False, False)),
-    "off": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, False)), (False, False)),
-    "unknown": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, None)), (True, False)),
-    "unusable word": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, True)), (True, False)),
-    "stale": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, True, stale=True)), (True, False)),
-    "cooling": (_hy_ff(_HY_DHW, cooling=True), (False, False)),
-    "disabled": (_hy_ff(_HY_DHW, flags=_HY_F(enabled=False)), (False, False)),
-    "manual": (_hy_ff(_HY_DHW, flags=_HY_F(manual=True)), (True, False)),
-}
-_hy_ff_bad = {k: got for k, (got, (src, dhw)) in _HY_FF.items()
-              if got != {"hybrid_source": src, "hybrid_owns_dhw": dhw}}
-R.check(
-    "the hybrid facts: manual, an unknown or unusable entity and a stale one raise the space row "
-    "(r2: stale frozen apart from a definite off); off, disabled and cooling raise nothing; the "
-    "source owns hot water only while available and flagged; an unconfigured mode adds no field; "
-    "a mapped entity with no reading yet is unknown (fail closed until part 3b reads it)",
-    not _hy_ff_bad and _hy_ff({}) == {} and _hy_ff({**_HY_MAP}) == {},
-    f"bad={_hy_ff_bad}",
-)
-
-
-def _hy_coord_of(states=None, **cfg):
-    data = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
-            "outdoor_temp_entity": "sensor.outdoor", **cfg}
-    return Coord(FakeHass({"sensor.indoor": FakeState("21.0", unit="°C"), "sensor.outdoor": FakeState("-5.0", unit="°C"), **(states or {})}), FakeEntry(data=data))
-
-
-def _hy_ask(kind, flags=None, states=None, key=_hy_cm.CONF_INDOOR_TEMP_ENTITY, **cfg):
-    c = _hy_coord_of(states, **cfg)
-    if flags is not None:
-        _hy._FLAGS[c] = flags
-    return c._learning_frozen(key, sample=kind)
-
-
-_HY_ENT = {"hybrid_source_availability_entity": "input_boolean.boiler"}
-_hy_coord = {
-    "unconfigured, manual flag set": _hy_ask(_HY_K.ROOM_AIR, _HY_F(manual=True)),
-    "manual": _hy_ask(_HY_K.ROOM_AIR, _HY_F(manual=True), **_HY_CFG),
-    "manual, comfort": _hy_ask(_HY_K.COMFORT, _HY_F(manual=True), **_HY_CFG),
-    "manual, ceiling": _hy_ask(_HY_K.CEILING, _HY_F(manual=True), **_HY_CFG),
-    "defaults, unmapped": _hy_ask(_HY_K.ROOM_AIR, **_HY_CFG),
-    "disabled, mapped": _hy_ask(_HY_K.ROOM_AIR, _HY_F(enabled=False), **_HY_CFG, **_HY_ENT),
-    "mapped, not yet read": _hy_ask(_HY_K.ROOM_AIR, **_HY_CFG, **_HY_ENT),
-    "owns dhw, unmapped, draw": _hy_ask(_HY_K.TANK_DRAW, key=_HY_DHW_KEY, **_HY_DHW),
-    "owns dhw, disabled, draw": _hy_ask(_HY_K.TANK_DRAW, _HY_F(enabled=False), key=_HY_DHW_KEY, **_HY_DHW),
-    "not owner, unmapped, draw": _hy_ask(_HY_K.TANK_DRAW, key=_HY_DHW_KEY, **_HY_CFG),
-    "manual, indoor key absent": _hy_ask(_HY_K.ROOM_AIR, _HY_F(manual=True), indoor_temp_entity="", **_HY_CFG),
-}
-_HY_COORD_WANT = {
-    "unconfigured, manual flag set": None, "manual": "hybrid_source", "manual, comfort": "hybrid_source",
-    "manual, ceiling": None, "defaults, unmapped": None, "disabled, mapped": None,
-    "mapped, not yet read": "hybrid_source", "owns dhw, unmapped, draw": "hybrid_owns_dhw",
-    "owns dhw, disabled, draw": None, "not owner, unmapped, draw": None,
-    "manual, indoor key absent": "hybrid_source",
-}
-R.check(
-    "on a real coordinator the hybrid rows read the flags and the mapping: manual and a mapped "
-    "entity with no reading yet freeze the space kinds, a disabled source does not, the ceiling "
-    "ask is admitted, a draw is refused only while the source owns hot water and is available; "
-    "with the indoor key absent manual still freezes the space kinds; with the mode unconfigured "
-    "a set flag changes nothing (D12 null)",
-    _hy_coord == _HY_COORD_WANT,
-    f"got={_hy_coord}",
-)
-_hy_null = _hy_coord_of()
-_hy._FLAGS[_hy_null] = _HY_F(enabled=False, manual=True)
-R.check(
-    "mode unconfigured: the coordinator's freeze facts equal the base's field for field, every "
-    "hybrid field false (D12 null control)",
-    _hy_cm._freeze_facts(_hy_null) == replace(
-        _hy_cm._freeze_facts(_hy_null), hybrid_source=False, hybrid_store_charge=False, hybrid_owns_dhw=False),
-    f"{_hy_cm._freeze_facts(_hy_null)}",
-)
-
-
-def _hy_cooling_facts(mode, flags=None, **cfg):
-    c = _hy_coord_of(**_HY_CFG, **cfg)
-    if flags is not None:
-        _hy._FLAGS[c] = flags
-    c._pump_signals = replace(c._pump_signals, mode=mode, mode_observed=True)
-    f = _hy_cm._freeze_facts(c)
-    return f.hybrid_source, f.hybrid_owns_dhw
-
-
-_hy_cool = {
-    (row, name): _hy_cooling_facts(mode, flags, **cfg)
-    for row, (flags, cfg) in {
-        "owns dhw, unmapped": (None, {"hybrid_source_owns_dhw": True}),
-        "mapped, not yet read": (None, _HY_ENT),
-        "manual": (_HY_F(manual=True), {}),
-    }.items()
-    for name, mode in (("heat", _hy_pm.MODES[_hy_pm.MODE_HEAT]), ("cool", _hy_pm.MODES[_hy_pm.MODE_COOL]),
-                       ("cool+dhw", _hy_pm.MODES[_hy_pm.MODE_COOL_DHW]))
-}
-R.check(
-    "on a real coordinator the pump's observed cooling mode reaches the hybrid facts: a source owning hot "
-    "water, or a mapped entity not yet read, raises its row in heating and nothing in either "
-    "cooling mode; manual raises the space row in every mode (manual outranks cooling)",
-    _hy_cool == {
-        ("owns dhw, unmapped", "heat"): (False, True), ("owns dhw, unmapped", "cool"): (False, False),
-        ("owns dhw, unmapped", "cool+dhw"): (False, False),
-        ("mapped, not yet read", "heat"): (True, False), ("mapped, not yet read", "cool"): (False, False),
-        ("mapped, not yet read", "cool+dhw"): (False, False),
-        ("manual", "heat"): (True, False), ("manual", "cool"): (True, False), ("manual", "cool+dhw"): (True, False),
-    },
-    f"{_hy_cool}",
-)
-
-
-async def _hy_restart(cfg, raw=_hy.HYBRID_STORE_VERSION, write=None):
-    entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **cfg},
-                      entry_id=f"hy_{len(_cm_storage._DISK)}_{id(cfg)}")
-    key = f"heatpump_optimizer_{entry.entry_id}_hybrid_source"
-    if raw is not _hy.HYBRID_STORE_VERSION:
-        _cm_storage._DISK[key] = raw
-        _cm_storage._VERSIONS[key] = 1  # written by part 3a's release: a version bump must migrate it
-    first = Coord(FakeHass(), entry)
-    await _hy_boost.restore_session(first, first._adopt_away_override, first._config, first._entity_state)
-    if write:
-        await first.async_set_hybrid_source(**write, refresh=False)
-    second = Coord(FakeHass(), entry)
-    await _hy_boost.restore_session(second, second._adopt_away_override, second._config, second._entity_state)
-    return _hy.flags_of(second), key in _cm_storage._DISK
-
-
-async def _hy_race():
-    """A toggle made after the restore has read the store, before it adopts, survives the restore."""
-    entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **_HY_CFG}, entry_id="hy_race")
-    key = f"heatpump_optimizer_{entry.entry_id}_hybrid_source"
-    _cm_storage._DISK[key] = '{"enabled": false, "manual": false}'
-    c = Coord(FakeHass(), entry)
-    real, reads = _cm_storage.Store.async_load, []
-
-    async def _io_load(self):  # a real load yields to the loop after its read, as the executor job does
-        data = await real(self)
-        if self._key == key:
-            reads.append(True)
-            await asyncio.sleep(0)
-        return data
-
-    _cm_storage.Store.async_load = _io_load
-    try:
-        _hy_boost.spawn_restore_session(c, lambda coro: asyncio.get_running_loop().create_task(coro),
-                                        c._adopt_away_override, c._config, c._entity_state)
-        for _ in range(200):
-            if reads:
-                break
-            await asyncio.sleep(0)
-        await c.async_set_hybrid_source(enabled=True, refresh=False)
-        await _hy_boost.session_restored(c)  # the restore has adopted what it read
-    finally:
-        _cm_storage.Store.async_load = real
-    return _hy.flags_of(c), _cm_storage._DISK[key], bool(reads)
-
-
-_hy_store = {
-    "fresh": asyncio.run(_hy_restart(_HY_CFG)),
-    "predating": asyncio.run(_hy_restart(_HY_CFG, '{"enabled": false}')),
-    "unreadable": asyncio.run(_hy_restart(_HY_CFG, '{"enabled": "no", "manual": 3}')),
-    "not a mapping": asyncio.run(_hy_restart(_HY_CFG, '[1, 2]')),
-    "toggled": asyncio.run(_hy_restart(_HY_CFG, write={"enabled": False, "manual": True})),
-    "manual only": asyncio.run(_hy_restart(_HY_CFG, write={"manual": True})),
-    "unconfigured write": asyncio.run(_hy_restart({}, write={"manual": True})),
-    "toggle during the restore": asyncio.run(_hy_race()),
-}
-R.check(
-    "the flags persist across a restart through async_set_hybrid_source; a fresh, predating, "
-    "unreadable or non-mapping store restores the defaults field by field; an unconfigured mode "
-    "neither writes nor restores (no file is created); a toggle made while the restore is pending "
-    "waits for it and is not overwritten by it",
-    _hy_store["fresh"] == (_HY_F(), False)
-    and _hy_store["predating"] == (_HY_F(enabled=False), True)
-    and _hy_store["unreadable"] == (_HY_F(), True)
-    and _hy_store["not a mapping"] == (_HY_F(), True)
-    and _hy_store["toggled"] == (_HY_F(enabled=False, manual=True), True)
-    and _hy_store["manual only"] == (_HY_F(manual=True), True)
-    and _hy_store["unconfigured write"] == (_HY_F(), False)
-    and _hy_store["toggle during the restore"] == (_HY_F(), '{"enabled": true, "manual": false}', True),
-    f"{_hy_store}",
-)
-
-
-def _hy_switches(cfg):
-    added = []
-    c = _hy_coord_of(**cfg)
-    entry = FakeEntry(data=dict(c._config), entry_id="hy_sw")
-    entry.runtime_data = c
-    asyncio.run(_hy_sw.async_setup_entry(c.hass, entry, lambda ents: added.extend(ents)))
-    return sorted((type(e).__name__, e._attr_translation_key, e._attr_unique_id) for e in added
-                  if type(e).__name__.startswith("Hybrid"))
-
-
-async def _hy_toggle():
-    c = _hy_coord_of(**_HY_CFG)
-    refreshed = []
-
-    async def _refresh():
-        refreshed.append(True)
-
-    c.async_request_refresh = _refresh
-    entry = FakeEntry(data=dict(c._config), entry_id="hy_toggle")
-    seen = []
-    pair = (_hy_sw.HybridSourceSwitch(c, entry), _hy_sw.HybridManualSwitch(c, entry))
-    for cls, action in ((_hy_sw.HybridSourceSwitch, "async_turn_off"), (_hy_sw.HybridManualSwitch, "async_turn_on"),
-                        (_hy_sw.HybridSourceSwitch, "async_turn_on"), (_hy_sw.HybridManualSwitch, "async_turn_off"),
-                        (_hy_sw.HybridManualSwitch, "async_turn_on"), (_hy_sw.HybridSourceSwitch, "async_turn_off")):
-        ent = cls(c, entry)
-        ent.hass = c.hass
-        written = []
-        ent.async_write_ha_state = lambda: written.append(True)
-        await getattr(ent, action)()
-        seen.append((ent.is_on, tuple(sw.is_on for sw in pair), _hy.flags_of(c), bool(written)))
-    await c.async_set_hybrid_source(manual=True)
-    return seen, len(refreshed), _hy.flags_of(c)
-
-
-_hy_tg = asyncio.run(_hy_toggle())
-R.check(
-    "each hybrid switch writes its own flag through async_set_hybrid_source and reads it back; "
-    "both switches read their own flag at every state, the two where enabled and manual differ "
-    "included; the switch publishes its state at once without awaiting the refresh, the setter's "
-    "default refresh runs once",
-    _hy_tg == ([(False, (False, False), _HY_F(enabled=False), True),
-                (True, (False, True), _HY_F(enabled=False, manual=True), True),
-                (True, (True, True), _HY_F(manual=True), True),
-                (False, (True, False), _HY_F(), True),
-                (True, (True, True), _HY_F(manual=True), True),
-                (False, (False, True), _HY_F(enabled=False, manual=True), True)], 1, _HY_F(enabled=False, manual=True)),
-    f"{_hy_tg}",
-)
-R.check(
-    "the two hybrid switches exist only with the mode configured, each under its own translation "
-    "key and registry key",
-    _hy_switches({}) == []
-    and [(n, k, u.rsplit("_", 2)[-2:]) for n, k, u in _hy_switches(_HY_CFG)] == [
-        ("HybridManualSwitch", "hybrid_manual", ["hybrid", "manual"]),
-        ("HybridSourceSwitch", "hybrid_source", ["hybrid", "source"])],
-    f"off={_hy_switches({})} on={_hy_switches(_HY_CFG)}",
-)
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
