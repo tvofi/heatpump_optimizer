@@ -4063,7 +4063,6 @@ _p3c_null_view = _hy.view_from_parts(
     thermal_params=_p3c_tp,
     thermal_model=_p3c_model,
     result=_p3c_res,
-    partload_at=_p3c_tm.partload_factor,
 )
 _p3c_c_off = _hy_coord_of(**_HB_V)
 _p3c_c_off._optimization_result = _p3c_res
@@ -4081,12 +4080,11 @@ _p3c_view = _hy.view_from_parts(
     thermal_params=_p3c_tp,
     thermal_model=_p3c_model,
     result=_p3c_res,
-    partload_at=_p3c_tm.partload_factor,
 )
-_p3c_cops = _p3c_wf._derated(
+_p3c_cops = _p3c_wf.derated_cops(
     [_p3c_model.compute_cop(float(_p3c_res.outdoor_temps[i]), humidity=None, flow_temp=_p3c_res.buffer_temp_trajectory[i])
      for i in range(4)],
-    _p3c_wf._plan_partload(_p3c_tp, _p3c_res, _p3c_tm.partload_factor),
+    _p3c_wf.plan_partload(_p3c_tp, _p3c_res, _p3c_tm.partload_factor),
 )
 _p3c_want_costs = [round(_p3c_res.prices[i] / _p3c_cops[i], 3) for i in range(4)]
 _p3c_want_cheap = _p3c_wf.cheaper_steps(0.25, _p3c_res.prices, _p3c_cops, _p3c_res.heat_pump_on_schedule)
@@ -4107,7 +4105,7 @@ R.check(
     and _p3c_d_on.get("hybrid_source") == _hy.view_from_parts(
         _p3c_ctx(_p3c_c_on)._config, flags=_HY_F(), observed_state=_hy.observed(_p3c_c_on),
         thermal_params=_p3c_ctx(_p3c_c_on)._thermal_params, thermal_model=_p3c_c_on._thermal_model,
-        result=_p3c_res, partload_at=_p3c_tm.partload_factor),
+        result=_p3c_res),
     f"view={_p3c_view}",
 )
 
@@ -4251,13 +4249,13 @@ def _p3c_unit_edges() -> bool:
         return False
     if _hs.step_price_field({}, f_on, None, lambda *a, **k: rdr, lambda: 0, cooling=False) != {}:
         return False
-    if _hs.coordinator_payload({}, flags=f_on, observed_state=_hs.Observed(), hass=None, reader_fn=lambda *a, **k: rdr,
-                               now_fn=lambda: 0, thermal_params=tp, thermal_model=tm, result=res_fuel,
-                               cooling=False, partload_at=None, dt_hours=0.25) != {}:
+    if _hs.coordinator_payload({}, flags=f_on, observed_state=_hs.Observed(), reader_of=lambda: rdr,
+                               thermal_params=tp, thermal_model=tm, result=res_fuel,
+                               cooling=False, dt_hours=0.25) != {}:
         return False
-    cp_ent = _hs.coordinator_payload(cfg_ent, flags=f_on, observed_state=_hs.Observed(), hass=None,
-                                     reader_fn=lambda *a, **k: rdr, now_fn=lambda: 0, thermal_params=tp,
-                                     thermal_model=tm, result=res_fuel, cooling=False, partload_at=None, dt_hours=0.25)
+    cp_ent = _hs.coordinator_payload(cfg_ent, flags=f_on, observed_state=_hs.Observed(),
+                                     reader_of=lambda: rdr, thermal_params=tp,
+                                     thermal_model=tm, result=res_fuel, cooling=False, dt_hours=0.25)
     if cp_ent.get("hybrid_source", {}).get("cost_per_kwh") != 0.987:
         return False
     return (_hs.sensor_value({}) is None and _hs.sensor_value({"hybrid_source": {}}) is None

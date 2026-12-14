@@ -760,7 +760,7 @@
   "source": "docs/dashboard-card.md",
   "claim": "series keys: price, dhw_slots, space_slots, outdoor, dhw_temp, house_temp, solar",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=['actioned', 'dhw_slots', 'dhw_temp', 'heat_dhw', 'heat_space', 'house_temp', 'outdoor', 'price', 'quiet_off', 'quiet_silent', 'solar', 'space_slots'] measured=['actioned', 'dhw_slots', 'dhw_temp', 'heat_dhw', 'heat_space', 'house_temp', 'outdoor', 'price', 'quiet_off', 'quiet_silent', 'solar', 'space_slots']",
+  "result": "documented=['actioned', 'dhw_slots', 'dhw_temp', 'heat_dhw', 'heat_source', 'heat_space', 'house_temp', 'outdoor', 'price', 'quiet_off', 'quiet_silent', 'solar', 'space_slots'] measured=['actioned', 'dhw_slots', 'dhw_temp', 'heat_dhw', 'heat_source', 'heat_space', 'house_temp', 'outdoor', 'price', 'quiet_off', 'quiet_silent', 'solar', 'space_slots']",
   "verdict": "true",
   "truth": ""
  },
@@ -1030,7 +1030,7 @@
   "source": "README.md",
   "claim": "the Swedish translation actually differs from the English entity names",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "0 of 94 entity names identical in sv and en",
+  "result": "0 of 97 entity names identical in sv and en",
   "verdict": "true",
   "truth": ""
  },

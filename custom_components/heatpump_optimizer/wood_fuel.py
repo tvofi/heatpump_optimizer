@@ -12,6 +12,7 @@ from .const import (
     CONF_DHW_WOOD_COIL_ENABLED,
     CONF_EXTERNAL_HEAT_ENABLED,
     CONF_EXTERNAL_HEAT_ENTITY,
+    CONF_TOPOLOGY_LAYOUT,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_WOOD_FURNACE_EFFICIENCY,
     CONF_WOOD_FURNACE_ENABLED,
@@ -21,6 +22,10 @@ from .const import (
     CONF_WOOD_TANK_TOP_ENTITY,
     CONF_WOOD_TYPE,
     DEFAULT_MIN_TEMP,
+    TOPOLOGY_NO_VALVE,
+    TOPOLOGY_SLAB_SHUNT,
+    TOPOLOGY_TWO_TANK_4WAY,
+    TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
     WOOD_TANK_MAX_TEMP,
 )
 from .const import finite_float
@@ -34,6 +39,22 @@ WOOD_KWH_M3 = {
     "pine": {"packed": 1500.0, "loose": 900.0},
     "mixed": {"packed": 1700.0, "loose": 1020.0},
 }
+
+_HYBRID_LAYOUT_REFUSALS = {
+    TOPOLOGY_NO_VALVE: "hybrid_needs_valve",
+    TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: "hybrid_direct_slab",
+    TOPOLOGY_TWO_TANK_4WAY: "hybrid_two_tank",
+    TOPOLOGY_SLAB_SHUNT: "hybrid_slab_shunt",
+}
+
+
+def hybrid_layout_refusal(
+    config: Mapping[str, Any], layout_resolved: str, wood: bool
+) -> str | None:
+    """D7: why a configured second heat source cannot run on ``layout_resolved`` and ``wood``."""
+    drawn = config.get(CONF_TOPOLOGY_LAYOUT)
+    layout = drawn if drawn == TOPOLOGY_SLAB_SHUNT else layout_resolved
+    return _HYBRID_LAYOUT_REFUSALS.get(layout) or ("hybrid_with_wood" if wood else None)
 
 
 def wood_tank_soc_from_probes(
@@ -603,7 +624,7 @@ def build_wood_fuel_view(
     return view
 
 
-def _derated(cops: list[float], partload: Sequence[float]) -> list[float]:
+def derated_cops(cops: list[float], partload: Sequence[float]) -> list[float]:
     """``cops`` times each step's part-load factor; a step past ``partload``
     (and every step, when it is empty) keeps its COP."""
     return [c * f for c, f in zip(cops, partload, strict=False)] + cops[len(partload):]
@@ -702,10 +723,10 @@ def wood_fuel_from_parts(
     return build_wood_fuel_view(
         config,
         prices=list(result.prices) if result is not None else [],
-        cops=_derated(
+        cops=derated_cops(
             _cops(result.outdoor_temps if result is not None else [],
                   thermal_model.compute_cop),
-            _plan_partload(thermal_params, result, partload_at),
+            plan_partload(thermal_params, result, partload_at),
         ),
         runs=(
             list(result.heat_pump_on_schedule or []) if result is not None else []
@@ -718,7 +739,7 @@ def wood_fuel_from_parts(
     )
 
 
-def _plan_partload(
+def plan_partload(
     thermal_params: Any, result: Any, partload_at: PartloadAt | None
 ) -> list[float]:
     """Per step, the COP multiplier at the plan's own total draw (space plus

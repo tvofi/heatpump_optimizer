@@ -4914,8 +4914,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         def at(values: Any, index: int, fill: Any = None) -> Any:
             return values[index] if values and index < len(values) else fill
 
-        cfg = getattr(_ctx_of(self), "_config", None)
-        source_field = hybrid_source.step_price_field(cfg, hybrid_source.flags_of(self), getattr(self, "hass", None), entry_reader, dt_util.utcnow, cooling=cooling)
+        source_field = hybrid_source.step_price_field(getattr(_ctx_of(self), "_config", None), hybrid_source.flags_of(self), getattr(self, "hass", None), entry_reader, dt_util.utcnow, cooling=cooling)
         space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (result.space_cop, result.dhw_cop))
         space_forecast: list[SpaceForecastStep] = [
             {
@@ -8036,10 +8035,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._mixing_valve_view,
         ):
             data = {**data, **view()}
-        data = {**data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self))}
+        ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
-        data = {**data, **_fold_away(self._away_state, data)}
-        data = {**data, **_energy_totals_view(self._energy_totals)}
+        data = {
+            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, data),
+            **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
+            **hybrid_source.coordinator_payload(
+                ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
+                thermal_params=ctx._thermal_params, thermal_model=self._thermal_model, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours),
+        }
         # The date the lifetime accumulators started: a number that answers
         # to no stated period reads as "very high", and this is the since.
         if self._energy_totals_since is None:
@@ -8056,7 +8060,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # diagnosis — one additive block, present even while everything in
         # it is gated off (it reads as empty/inert).
         data["insight"], data["freq_control"], data["currency"] = self._insight_view(), self._freq_view(), self.currency
-        ctx = _ctx_of(self)
         data["wood_fuel"] = wood_fuel_from_parts(
             ctx._config,
             external_heat=self._external_heat,
@@ -8068,9 +8071,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             local_tz=dt_util.DEFAULT_TIME_ZONE,
             partload_at=partload_factor,
         )
-        data.update(wood_fuel_price(ctx._config))
-        cooling = pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
-        data.update(hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), hass=self.hass, reader_fn=entry_reader, now_fn=dt_util.utcnow, thermal_params=ctx._thermal_params, thermal_model=self._thermal_model, result=result, cooling=cooling, partload_at=partload_factor, dt_hours=ctx._opt_config.dt_hours))
         # Only surface the manual-plan key while an override is actually active,
         # so a plan-free solve (the golden fixtures included) is byte-for-byte
         # unchanged from before this feature existed.
@@ -11039,14 +11039,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         cap_extra = None
         if "power_cap_kw" in overrides:
             cap_extra = np.full(len(horizon.prices), float(overrides["power_cap_kw"]))
-        whatif_cfg = quiet_windows.overridden_config(ctx._config, overrides)
-        _quiet = quiet_windows.compose_with_silent(cap_extra, whatif_cfg, ctx.hass.states.get, solve_at, len(horizon.prices), scratch_config.dt_hours, scratch_params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
+        _quiet = quiet_windows.compose_with_silent(cap_extra, quiet_windows.overridden_config(ctx._config, overrides), ctx.hass.states.get, solve_at, len(horizon.prices), scratch_config.dt_hours, scratch_params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
         wood_err, wood_kw, wood_sek = simulate_wood_slots(
             dict(overrides), ctx._config, len(horizon.prices), ctx._opt_config.dt_hours, solve_at)
         if wood_err:
             raise whatif.Refused(wood_err)
-        source, _ = hybrid_source.forecast(
-            whatif_cfg, hybrid_source.flags_of(self), entry_reader(ctx.hass, whatif_cfg, now=dt_util.utcnow), len(horizon.prices), cooling=bool(self._pump_signals.mode.cooling))
+        (source,) = (hybrid_source.forecast(ctx._config, hybrid_source.flags_of(self), entry_reader(ctx.hass, ctx._config, now=dt_util.utcnow), len(horizon.prices), cooling=bool(self._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,)
         return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), SolveInputs(**duty_switch.solved_fields(duty_switch.record_for(self), state),
             start_time=solve_at,
             held_start=held_start,
