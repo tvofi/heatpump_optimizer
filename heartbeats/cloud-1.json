@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T22:58:08Z",
+  "updated_at": "2026-12-14T23:06:47Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-14T22:58:08Z",
-      "step": "running entities tail checks"
+      "last_activity_at": "2026-12-14T23:06:47Z",
+      "step": "running entities.py checks 42189-44392"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-14T22:58:08Z",
-      "step": "running replay.py synthetic-dhw-only"
+      "last_activity_at": "2026-12-14T23:06:47Z",
+      "step": "advancing PR #4297 repair checks"
     },
     {
       "id": "fix-4299-r2",
       "role": "fixer",
       "started_at": "2026-12-14T22:23:06Z",
-      "last_activity_at": "2026-12-14T22:58:08Z",
-      "step": "running ci_predict.py --self-test"
+      "last_activity_at": "2026-12-14T23:06:47Z",
+      "step": "running mutant_run.py probe on d31a0884..HEAD"
     }
   ],
-  "load_avg": "3.68",
-  "mem_free_mb": 5938,
-  "note": "3/3 active (at cap; queue empty); 0 free slots"
+  "load_avg": "2.89",
+  "mem_free_mb": 6924,
+  "note": "3/3 active (at cap; holding rev-4300-98ee3e27 + 2 design jobs); 0 free slots"
 }
