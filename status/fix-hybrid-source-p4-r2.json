@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "40798db6ed592201c04f2d341cd8b152",
-  "updated_at": "2026-12-14T15:34:11Z",
-  "note": "resumed verification on 41015b806c"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-outside-hybrid-source-p4",
+    "refs/heads/handoff-body/r11-outside-hybrid-source-p4"
+  ],
+  "updated_at": "2026-12-14T16:39:48Z",
+  "note": "p4 fuel settlement + basis + refusal pins; card 1750/1750, doc_claims 473/473, structure/drift green (21 mutation sites documented)"
 }
