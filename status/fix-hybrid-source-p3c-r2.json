@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "bc8f8241de90213337d11fe5da213383",
-  "updated_at": "2026-12-14T15:34:07Z",
-  "note": "resumed verification on 41015b806c"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-outside-hybrid-source-p3c",
+    "refs/heads/handoff-body/r11-outside-hybrid-source-p3c"
+  ],
+  "updated_at": "2026-12-14T16:54:40Z",
+  "note": "p3c payload/sensor/price-panel/6-lang/carries; card/surface/model/doc_claims green; 0 unpinned sites"
 }
