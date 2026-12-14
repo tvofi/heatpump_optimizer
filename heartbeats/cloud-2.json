@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T16:24:38Z",
+  "updated_at": "2026-12-14T16:40:56Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -9,18 +9,18 @@
       "id": "fix-owner-scenario-savings",
       "role": "fixer",
       "started_at": "2026-12-14T10:31:00Z",
-      "last_activity_at": "2026-12-14T16:24:35Z",
-      "step": "env_drift.py + final prepr"
+      "last_activity_at": "2026-12-14T16:40:56Z",
+      "step": "mutant probe + node tests/card.mjs"
     },
     {
       "id": "fix-antigravity-instruments",
       "role": "fixer",
-      "started_at": "2026-12-14T16:24:35Z",
-      "last_activity_at": "2026-12-14T16:24:35Z",
-      "step": "starting fixer worktree"
+      "started_at": "2026-12-14T16:24:40Z",
+      "last_activity_at": "2026-12-14T16:40:56Z",
+      "step": "structure + entities + archscore + policy_lint"
     }
   ],
-  "load_avg": "1.18",
-  "mem_free_mb": 7149,
+  "load_avg": "3.49",
+  "mem_free_mb": 6738,
   "note": "polling queue; 2 active subagent(s)"
 }
