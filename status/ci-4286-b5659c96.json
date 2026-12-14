@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "10132e0d234bab26a8ff043fdfd22698",
-  "updated_at": "2026-12-14T06:15:28Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T07:39:42Z",
+  "note": "superseded: PR 4286 already merged into main"
 }
