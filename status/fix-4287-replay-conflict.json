@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-14T10:02:07Z",
-  "note": "dispatched (cloud-2)"
+  "state": "done",
+  "worker_conv": "55cab59c1653247be290d36b032a919f",
+  "pushed_refs": [
+    "refs/heads/handoff/r11-fixture-placeholders-repair2",
+    "refs/heads/handoff-body/r11-fixture-placeholders-repair2"
+  ],
+  "updated_at": "2026-12-14T10:56:02Z",
+  "note": "merge origin/main (3d7b9f6f88): union tests/replay.py at 8d9d54d2325f"
 }
