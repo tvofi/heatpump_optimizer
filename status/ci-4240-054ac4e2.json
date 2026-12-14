@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "8d1aaa2f704363575da4963a1c84ba62",
-  "updated_at": "2026-12-14T06:42:03Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T07:24:23Z",
+  "note": "superseded by ci-4240-240a46fb"
 }
