@@ -19665,6 +19665,47 @@
    },
    "issues": [],
    "fixes": []
+  },
+  {
+   "group": "R11-DOCS-TRUTH-AUDIT",
+   "lane": "DOCS",
+   "size": "L",
+   "source": "user",
+   "after": [
+    "R11-OPTIONS-FLOW-CONSOLIDATION",
+    "R11-DOCS-SCREENSHOTS",
+    "R11-DOCS-SCREENSHOTS-CARD",
+    "R11-OUTSIDE-WOOD-MASONRY-HEATER-P2",
+    "R11-OWNER-SCENARIO-SAVINGS",
+    "R11-D12-TWOZONE-LEARNER-P2",
+    "R11-ZERO-POWER-BUILDS-T3"
+   ],
+   "files": [
+    "README.md",
+    "docs/setup.md",
+    "docs/configuration.md",
+    "docs/dashboard-card.md",
+    "docs/how-it-works.md",
+    "docs/heat-curve.md",
+    "docs/ecl110.md",
+    "docs/automations.md",
+    "docs/architecture.md",
+    "docs/CONTRIBUTING.md",
+    "tests/doc_claims.py",
+    "dev/audit/config/supported_installs.json"
+   ],
+   "brief": "Owner directive (2026-12-14): run a small set of capable audit agents to perform a full truthing read-through of `README.md` and user documentation (`docs/setup.md`, `docs/configuration.md`, `docs/dashboard-card.md`, `docs/how-it-works.md`, `docs/heat-curve.md`, `docs/ecl110.md`, `docs/automations.md`, `docs/architecture.md`, `docs/CONTRIBUTING.md`) against the live implementation (`custom_components/heatpump_optimizer/config_flow.py`, `custom_components/heatpump_optimizer/const.py`, `custom_components/heatpump_optimizer/coordinator.py`, `custom_components/heatpump_optimizer/optimizer.py`, `custom_components/heatpump_optimizer/thermal_model.py`, `custom_components/heatpump_optimizer/fabric_learning.py`, `custom_components/heatpump_optimizer/services.yaml`, `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`, and entity platforms). Verify every documented claim is true and no user-facing function, service, entity, or configuration option is omitted; land all verified corrections and extend `tests/doc_claims.py` and `dev/audit/config/supported_installs.json` where warranted.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "multi-agent docs truth audit + fixer after R11-OPTIONS-FLOW-CONSOLIDATION and docs/feature groups merge",
+    "note": "added 2026-12-14 on owner direction for Round 11 closure (full truth and completeness docs audit); overlap admitted (R11-DOCS-SCREENSHOTS, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2, R11-AI-SETUP-ASSISTANT-P3, R11-OPTIONS-FLOW-CONSOLIDATION): owner directive 2026-12-14: sequenced after options-flow and open feature/docs groups"
+   },
+   "issues": [],
+   "fixes": []
   }
  ]
 }
