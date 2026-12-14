@@ -362,18 +362,17 @@ _j7l, _b7l = float(_r7l.objective_value), float(_r7l.dhw_breach_cost)
 pin_result("stop-rule loosened arm",_r7l,_m7,_st7,_ot7,_wi7,_ra7,_so7,_pr7,dhw=True)
 print(f" stop-prod : obj {_j70:7.2f}  space {_c70:7.2f}  viol {_v70:.3f}")
 print(f" stop-rule: obj {_j7l:7.2f}  space {_c7l:7.2f}  viol {_v7l:.3f}")
-# Re-derived for the two-zone 0.20x guess seed (#921, R11-D0-GUESS-ENERGY-SEED):
-# score_plan sums only raw space electricity and ignores terminal stored heat
-# (deferred_energy_cost). With the 0.20x guess seed in _dhw_space_starts, ftol
-# 1e-3 stops early at space 78.47 vs production 80.22 across Haswell,
-# Sandybridge, Nehalem (and SkylakeX per #4240), leaving stores 4.89 SEK emptier
-# (19.19 vs 14.30) and making 0/18 two-zone cells in r10_ftol_cell_search.py
-# stay positive on score_plan across kernels (17/18 fail on Haswell; the 18th,
-# winter_narrow:shoulder, fails on Sandybridge -1.69% and Nehalem -5.21%). On
-# the production objective (identical DHW schedule and breach 2385.988161),
-# ftol 1e-6 reaches 106.468948 (Haswell, Nehalem) / 106.468947 (Sandybridge)
-# against 108.722029 at ftol 1e-3: +2.072% across kernels (+0.358% even over
-# 1e-4 / 1e-5). The bound is half that healthy gap (1.03%), per #1207 / #1725.
+# Re-derived for the two-zone 0.20x guess seed (#921, R11-D0-GUESS-ENERGY-SEED).
+# score_plan sums only space electricity and ignores terminal stored heat
+# (deferred_energy_cost). With the 0.20x guess seed, ftol 1e-3 stops early at
+# space 78.47 vs production 80.22 on Haswell, Sandybridge, Nehalem, and SkylakeX
+# (#4240). Stores end 4.89 SEK emptier (19.19 vs 14.30), and 0/18 two-zone
+# cells in r10_ftol_cell_search.py stay positive on score_plan across kernels.
+# 17/18 fail on Haswell; winter_narrow:shoulder fails on Sandybridge (-1.69%)
+# and Nehalem (-5.21%). On the production objective (identical DHW schedule
+# and breach 2385.988161), ftol 1e-6 reaches 106.468948 (Haswell, Nehalem) or
+# 106.468947 (Sandybridge) vs 108.722029 at ftol 1e-3: +2.072% across kernels
+# (+0.358% over 1e-4 / 1e-5). The bound is half that gap (1.03%, #1207/#1725).
 R.check("the production stop rule (ftol) buys a materially better plan",
         _v7l <= 1e-6 and _b70 <= _b7l + 1e-6
         and _j70 + _b70 <= _j7l + _b7l and _j70 <= _j7l * (1.0 - 0.0103),
@@ -976,15 +975,14 @@ R.section("the DHW path's space multi-start brackets the thermostat and guess an
 # this section pins. The clipped schedule wins the two-zone flat cell on
 # Nehalem alone (-0.114), so it pins no fix. Before `_dhw_space_starts` took
 # the thermostat's 0.35x and 0.20x seeds, the call shipped 0.758
-# (winter_typical) and 0.231 (winter_moderate) objective units above the plan
-# the challenger reaches, at merge base 44bcd60824, Haswell; before it took
-# the guess's 0.20x seed on two-zone, flat shipped 0.173058 above it on
-# Haswell and 0.183427 on Nehalem at 3d7b9f6f88 (`r11_d0_solver_basins.py
-# probe flat`; +0.226739 on Sandybridge; -0.185 on SkylakeX at 308922ce70).
-# Single-zone stays at 4 structural starts (tests/features.py; combi keeps
-# 88.123771, within 0.000058 < ftol). The other cells are the D12 rows the
-# seed set serves, each won by a different start of it, so a start dropped
-# from the set fails the cell it wins.
+# (winter_typical) and 0.231 (winter_moderate) above the challenger at
+# 44bcd60824 on Haswell. Before it took the guess's 0.20x seed on two-zone,
+# flat shipped 0.173058 above it on Haswell and 0.183427 on Nehalem at
+# 3d7b9f6f88 (`r11_d0_solver_basins.py probe flat`; +0.226739 on Sandybridge;
+# -0.185 on SkylakeX at 308922ce70). Single-zone stays at 4 structural starts
+# (tests/features.py; combi keeps 88.123771, 0.000058 < ftol). The other cells
+# are the D12 rows the seed set serves, each won by a different start of it, so
+# a start dropped from the set fails the cell it wins.
 import golden as _seed_golden  # noqa: E402
 
 _SEED_WOOD = dict(_seed_golden.SCENARIOS["wood_coil"])
