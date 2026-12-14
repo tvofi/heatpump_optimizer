@@ -1,0 +1,15 @@
+{
+  "id": "fix-4302-codeql",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-antigravity-adoptions-4302-repair",
+  "pr": 4302,
+  "head": "c6cf74acf5699f4bb802d1a08391907428406556",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4302-codeql.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-antigravity-adoptions-4302-repair",
+    "refs/heads/handoff-body/r11-antigravity-adoptions-4302-repair"
+  ],
+  "created_at": "2026-12-14T20:18:02Z"
+}
