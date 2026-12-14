@@ -1,19 +1,26 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T16:54:50Z",
+  "updated_at": "2026-12-14T17:02:45Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "rev-4289-9f293502",
       "role": "reviewer",
       "started_at": "2026-12-14T16:20:36Z",
-      "last_activity_at": "2026-12-14T16:54:40Z",
-      "step": "running breach_price and verification checks"
+      "last_activity_at": "2026-12-14T17:02:30Z",
+      "step": "running breach_price section"
+    },
+    {
+      "id": "rev-4290-7b91060f",
+      "role": "reviewer",
+      "started_at": "2026-12-14T17:02:36Z",
+      "last_activity_at": "2026-12-14T17:02:36Z",
+      "step": "setting up rev-4290 worktree"
     }
   ],
-  "load_avg": "1.40",
-  "mem_free_mb": 7058,
-  "note": "completed fix-hybrid-source-p3c-r2; 1/3 active, 2 slots free"
+  "load_avg": "1.07",
+  "mem_free_mb": 7043,
+  "note": "claimed rev-4290-7b91060f; 2/3 active, 1 slot free"
 }
