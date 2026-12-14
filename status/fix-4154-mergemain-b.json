@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "b07b36cd1cb2a421c08ecc4bca0d0002",
-  "updated_at": "2026-12-14T02:01:01Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-d12-tank-ambient-entity-4154-mergemain-b",
+    "refs/heads/handoff-body/r11-d12-tank-ambient-entity-4154-mergemain-b"
+  ],
+  "updated_at": "2026-12-14T04:03:56Z",
+  "note": "Merged origin/main v10.4.6 into #4154 (9ff12f49); claims-for 10.4.6; structure/claims/prepr green"
 }
