@@ -1,0 +1,15 @@
+{
+  "id": "fix-4282-repair",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-outside-cop-source-card-4282-repair",
+  "pr": 4282,
+  "head": "274c1e11d855904dd967f0f374c84718f06f205a",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4282-repair.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-outside-cop-source-card-4282-repair",
+    "refs/heads/handoff-body/r11-outside-cop-source-card-4282-repair"
+  ],
+  "created_at": "2026-12-14T00:38:26Z"
+}
