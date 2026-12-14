@@ -106,22 +106,27 @@ def is_compaction(obj: object) -> bool:
     return False
 
 
+def _sources(n: dict) -> list[dict]:
+    sources = [n]
+    for sub in ("metadata", "checkpoint", "compaction", "compactionMetadata", "compactionSummary"):
+        v = n.get(sub)
+        if isinstance(v, dict):
+            sources.append(v)
+            if isinstance(v.get("metadata"), dict):
+                sources.append(v["metadata"])
+    return sources
+
+
 def compaction_instant(obj: dict) -> datetime | None:
     """Extract the compaction instant from Claude or Antigravity timestamp fields."""
-    for n in _nodes(obj):
-        sources = [n]
-        for sub in ("metadata", "checkpoint", "compaction", "compactionMetadata", "compactionSummary"):
-            v = n.get(sub)
-            if isinstance(v, dict):
-                sources.append(v)
-                if isinstance(v.get("metadata"), dict):
-                    sources.append(v["metadata"])
-        for src in sources:
-            for k in TIME_KEYS:
-                v = src.get(k)
-                if isinstance(v, str) and v.strip():
-                    return parse_instant(v)
-    return None
+    val = next(
+        (v for n in _nodes(obj)
+         for src in _sources(n)
+         for k in TIME_KEYS
+         if isinstance((v := src.get(k)), str) and v.strip()),
+        None,
+    )
+    return parse_instant(val) if val is not None else None
 
 
 def last_compaction(transcript: Path) -> tuple[datetime | None, str | None]:
@@ -230,7 +235,8 @@ def self_test(mutants: bool = True) -> int:
         ok, _ = run(two + [quoted], "2026-10-18T15:46:25Z\n")
         check("a quoted compact_boundary inside a message is not a compaction", ok)
         ok, line = run(two + ['{"subtype":"compact_boundary", truncated'], "2026-10-18T15:46:25Z\n")
-        check("a non-JSON line naming compact_boundary is OWED", not ok and "not JSON" in line)
+        check("a non-JSON line naming compact_boundary is OWED",
+              not ok and "names compaction marker and is not JSON" in line)
         ok, _ = run([boundary("not a time")], "2026-10-18T15:46:25Z\n")
         check("a compaction with an unreadable timestamp is OWED", not ok)
         ok, line = verdict(root / "absent.jsonl", st, now)
@@ -242,28 +248,61 @@ def self_test(mutants: bool = True) -> int:
 
         agy_ckpt = json.dumps({"stepType": "CORTEX_STEP_TYPE_CHECKPOINT", "createdAt": "2026-10-18T15:23:48.517123456Z"})
         agy_payload = json.dumps({"checkpoint": {"summary": "resumed"}, "metadata": {"createdAt": "2026-10-18T15:32:00Z"}})
+        agy_nested = json.dumps({"checkpoint": {"summary": "resumed", "metadata": {"createdAt": "2026-10-18T15:33:00Z"}}})
         agy_tz = json.dumps({"type": "compaction_summary", "metadata": {"createdAt": "2026-10-18T13:30:00-02:00"}})
         agy_step = json.dumps({"step": {"type": "CORTEX_STEP_TYPE_COMPACTION", "isCompaction": True,
                                         "metadata": {"timestamp": "2026-10-18T15:40:00Z"}}})
+        agy_bool = json.dumps({"step": {"type": "step", "isCompaction": True,
+                                        "metadata": {"timestamp": "2026-10-18T15:41:00Z"}}})
+        agy_bool_false = json.dumps({"step": {"type": "step", "isCompaction": False,
+                                              "metadata": {"timestamp": "2026-10-18T15:59:00Z"}}})
         ok, _ = run([msg, agy_ckpt], "2026-10-18T15:46:25Z\n")
         check("antigravity checkpoint: stamp after createdAt is OK", ok)
         ok, line = run([msg, agy_ckpt], "2026-10-18T15:23:48Z\n")
         check("antigravity checkpoint: stamp before createdAt fraction is OWED", not ok and "<= compaction" in line)
-        ok, _ = run([msg, agy_payload], "2026-10-18T15:30:00Z\n")
-        check("antigravity checkpoint payload: binds against earlier stamp", not ok)
-        ok, _ = run([msg, agy_tz], "2026-10-18T15:25:00Z\n")
-        check("antigravity compaction_summary with tz offset binds against earlier UTC stamp", not ok)
-        ok, _ = run([msg, agy_step], "2026-10-18T15:35:00Z\n")
-        check("antigravity transcript_full step compaction is OWED when earlier stamp held", not ok)
+        ok_b, line_b = run([msg, agy_payload], "2026-10-18T15:30:00Z\n")
+        ok_a, _ = run([msg, agy_payload], "2026-10-18T15:35:00Z\n")
+        check("antigravity checkpoint payload: binds against earlier stamp",
+              not ok_b and "<= compaction" in line_b and ok_a)
+        ok_nb, line_nb = run([msg, agy_nested], "2026-10-18T15:30:00Z\n")
+        ok_na, _ = run([msg, agy_nested], "2026-10-18T15:35:00Z\n")
+        check("antigravity nested checkpoint.metadata.createdAt binds against earlier stamp",
+              not ok_nb and "<= compaction" in line_nb and ok_na)
+        ok_tb, line_tb = run([msg, agy_tz], "2026-10-18T15:25:00Z\n")
+        ok_ta, _ = run([msg, agy_tz], "2026-10-18T15:35:00Z\n")
+        check("antigravity compaction_summary with tz offset binds against earlier UTC stamp",
+              not ok_tb and "<= compaction" in line_tb and ok_ta)
+        ok_sb, line_sb = run([msg, agy_step], "2026-10-18T15:35:00Z\n")
+        ok_sa, _ = run([msg, agy_step], "2026-10-18T15:45:00Z\n")
+        check("antigravity transcript_full step compaction is OWED when earlier stamp held",
+              not ok_sb and "<= compaction" in line_sb and ok_sa)
+        ok_bb, line_bb = run([msg, agy_bool], "2026-10-18T15:35:00Z\n")
+        ok_ba, _ = run([msg, agy_bool], "2026-10-18T15:45:00Z\n")
+        check("antigravity isCompaction boolean alone is OWED before and OK after",
+              not ok_bb and "<= compaction" in line_bb and ok_ba)
         claude_title = json.dumps({"type": "summary", "summary": "Title discussing compaction", "leafUuid": "u1"})
         agy_quoted = json.dumps({"role": "model", "parts": [{"text": '{"stepType":"CORTEX_STEP_TYPE_CHECKPOINT","createdAt":"2026-10-18T15:59:00Z"}'}]})
         ok, _ = run([msg, agy_ckpt, claude_title, agy_quoted], "2026-10-18T15:46:25Z\n")
         check("antigravity null: Claude summary and quoted checkpoint text are not compactions", ok)
+        ok_n, _ = run([msg, agy_ckpt, agy_bool_false, json.dumps("compact_boundary"),
+                       json.dumps(["checkpoint"]), "", "plain non-json status line"],
+                      "2026-10-18T15:46:25Z\n")
+        check("antigravity null: isCompaction=False, JSON non-dicts, blank/non-marker lines are not compactions",
+              ok_n and is_compaction("compact_boundary") is False and is_compaction(json.loads(claude_title)) is False)
         ok, line = run([msg, '{"stepType":"CORTEX_STEP_TYPE_CHECKPOINT", truncated'], "2026-10-18T15:46:25Z\n")
-        check("antigravity: non-JSON line naming checkpoint is OWED", not ok and "not JSON" in line)
+        check("antigravity: non-JSON line naming checkpoint is OWED",
+              not ok and "names compaction marker and is not JSON" in line)
         ok, _ = run([json.dumps({"stepType": "CORTEX_STEP_TYPE_CHECKPOINT", "createdAt": "bad-time"})],
                     "2026-10-18T15:46:25Z\n")
         check("antigravity: checkpoint with unreadable createdAt is OWED", not ok)
+    if mutants and not __import__("os").environ.get("_PRC_SELFTEST_CHILD"):
+        import subprocess
+        r_nm = subprocess.run([sys.executable, "-I", __file__, "--self-test", "--no-mutants"],
+                              env={**__import__("os").environ, "_PRC_SELFTEST_CHILD": "1"},
+                              capture_output=True, text=True)
+        check("--self-test --no-mutants skips in-process mutants",
+              r_nm.returncode == 0
+              and not any(ln.lstrip().startswith(("ok   mutant ", "FAIL mutant ")) for ln in r_nm.stdout.splitlines()))
     if mutants:
         code, mark, rest = Path(__file__).read_text().partition("#: (old, new, the check")
         table, sep, tail = rest.partition("\n\ndef main(")
@@ -300,6 +339,9 @@ MUTANTS = {
                                "antigravity checkpoint: stamp after createdAt is OK"),
     "step_wrapper_ignored": ('    step = obj.get("step")', '    step = None',
                              "antigravity transcript_full step compaction is OWED when earlier stamp held"),
+    "is_compaction_bool_ignored": ('        if any(n.get(k) is True for k in ("isCompaction", "is_compaction", "compacted")):',
+                                   '        if False:',
+                                   "antigravity isCompaction boolean alone is OWED before and OK after"),
     "claude_summary_false_positive": ('    "compact_boundary",\n', '    "compact_boundary",\n    "summary",\n',
                                       "antigravity null: Claude summary and quoted checkpoint text are not compactions"),
 }
