@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.5
+# claims-for: 10.4.6
 #
-# v10.4.5: find a setting, restart hand-back grace, DHW running signal, two-zone, clamped and peak-guard fixes. The stamp empties the list; the
+# v10.4.6: observed COP sensor, DHW breach pricing, clamped-floor caps and duty evidence. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
