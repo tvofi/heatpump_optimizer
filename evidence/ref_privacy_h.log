@@ -1,0 +1,6 @@
+base=518e7d94ee78 files_with_push_site=34 added_lines=3432
+registry_refusals (0): []
+content_refused (1): ['tools/audit/seat/agy_cloud_dispatch.py:733: local-tool-path in an added line of a tracked file; rewrite it with `ref_privacy.py scrub --write tools/audit/seat/agy_cloud_dispatch.py` or drop the path']
+  (142 individual self-test lines omitted; summary below)
+ref_privacy self-test: 142 checks, 0 failed
+ref_privacy_h self_test rc=0
