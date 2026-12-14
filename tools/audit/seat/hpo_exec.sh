@@ -25,23 +25,27 @@ run_self_test() {
   rdir="$td/repo"
   mkdir -p "$sdir" "$rdir"
 
-  if out=$(env -u HPO_STATE_DIR HPO_REPO="$rdir" /bin/bash "$self" --env-only 2>&1); then
-    echo "  FAIL refuses unset HPO_STATE_DIR"
-    failed=$((failed + 1))
-  else
+  out=$(env -u HPO_STATE_DIR HPO_REPO="$rdir" /bin/bash "$self" --env-only 2>&1)
+  cmd_rc=$?
+  if [ "$cmd_rc" -eq 2 ] && grep -qF "hpo_exec.sh: REFUSE HPO_STATE_DIR must be set" <<<"$out"; then
     echo "  ok   refuses unset HPO_STATE_DIR"
     passed=$((passed + 1))
+  else
+    echo "  FAIL refuses unset HPO_STATE_DIR (rc=$cmd_rc out=$out)"
+    failed=$((failed + 1))
   fi
 
-  if out=$(env HPO_STATE_DIR="$sdir" -u HPO_REPO -u HPO_REPO_DIR /bin/bash "$self" --env-only 2>&1); then
-    echo "  FAIL refuses unset HPO_REPO/HPO_REPO_DIR"
-    failed=$((failed + 1))
-  else
+  out=$(env -u HPO_REPO -u HPO_REPO_DIR HPO_STATE_DIR="$sdir" /bin/bash "$self" --env-only 2>&1)
+  cmd_rc=$?
+  if [ "$cmd_rc" -eq 2 ] && grep -qF "hpo_exec.sh: REFUSE HPO_REPO or HPO_REPO_DIR must be set" <<<"$out"; then
     echo "  ok   refuses unset HPO_REPO/HPO_REPO_DIR"
     passed=$((passed + 1))
+  else
+    echo "  FAIL refuses unset HPO_REPO/HPO_REPO_DIR (rc=$cmd_rc out=$out)"
+    failed=$((failed + 1))
   fi
 
-  if out=$(env HPO_STATE_DIR="$sdir" HPO_REPO="$rdir" /bin/bash "$self" --env-only 2>&1) \
+  if out=$(env -u HPO_REPO_DIR HPO_STATE_DIR="$sdir" HPO_REPO="$rdir" /bin/bash "$self" --env-only 2>&1) \
     && grep -q "GIT_AUTHOR=tvofi <70032254+tvofi@users.noreply.github.com>" <<<"$out" \
     && grep -q "HPO_STATE_DIR=$sdir" <<<"$out"; then
     echo "  ok   --env-only prints configured paths and tvofi identity"
@@ -51,7 +55,7 @@ run_self_test() {
     failed=$((failed + 1))
   fi
 
-  if out=$(env HPO_STATE_DIR="$sdir" HPO_REPO_DIR="$rdir" /bin/bash "$self" -- echo ok-exec 2>&1) \
+  if out=$(env -u HPO_REPO HPO_STATE_DIR="$sdir" HPO_REPO_DIR="$rdir" /bin/bash "$self" -- echo ok-exec 2>&1) \
     && [ "$out" = "ok-exec" ]; then
     echo "  ok   -- executes command with HPO_REPO_DIR fallback"
     passed=$((passed + 1))

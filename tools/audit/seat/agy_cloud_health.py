@@ -14,6 +14,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -155,7 +156,7 @@ def _clone_queue(repo_url: str, dest: Path) -> None:
     finally:
         if added and tests_dir in sys.path:
             sys.path.remove(tests_dir)
-    throwaway_git_clone(repo_url, dest, "-q", "--depth", "1", "--branch", BRANCH)
+    throwaway_git_clone(repo_url, dest, "-q", "--depth", "1", "--no-tags", "--branch", BRANCH)
 
 
 def _self_test() -> int:
@@ -230,6 +231,40 @@ def _self_test() -> int:
 
         # CLI --dir + --strict exit code verification
         ck("CLI --dir --strict exits 1 when stale alerts exist", main(["--dir", str(root), "--expected", "cloud-1,cloud-2,cloud-3", "--strict"]) == 1)
+
+        # _clone_queue fetches queue branch with --no-tags (no tags fetched)
+        tests_dir = str(Path(__file__).resolve().parents[3] / "tests")
+        sys.path.insert(0, tests_dir)
+        try:
+            from throwaway_git import throwaway_git_environ, throwaway_git_init
+        finally:
+            if tests_dir in sys.path:
+                sys.path.remove(tests_dir)
+        with throwaway_git_environ():
+            from throwaway_git import throwaway_git_clone
+            seed = Path(td) / "seed"
+            bare = Path(td) / "bare.git"
+            s_env = throwaway_git_init(seed, "-q", "-b", BRANCH)
+            (seed / "heartbeats").mkdir()
+            (seed / "heartbeats" / "cloud-1.json").write_text(
+                json.dumps({"worker": "cloud-1", "updated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "state": "idle"}),
+                encoding="utf-8",
+            )
+            subprocess.run(["git", "-C", str(seed), "add", "."], env=s_env, check=True)
+            subprocess.run(["git", "-C", str(seed), "commit", "-qm", "init queue"], env=s_env, check=True)
+            subprocess.run(["git", "-C", str(seed), "tag", "archive-tag"], env=s_env, check=True)
+            throwaway_git_clone(seed, bare, "-q", "--bare")
+            q_dest = Path(td) / "q_clone"
+            _clone_queue(f"file://{bare}", q_dest)
+            tags_out = subprocess.run(
+                ["git", "-C", str(q_dest), "tag", "-l"],
+                env=s_env, capture_output=True, text=True, check=True,
+            ).stdout.strip()
+            ck(
+                "_clone_queue fetches queue branch with --no-tags (no tags fetched)",
+                (q_dest / "heartbeats" / "cloud-1.json").is_file() and tags_out == "",
+                f"tags={tags_out!r}",
+            )
 
     print(f"agy_cloud_health self-test: {passed + len(fails)} checks, {len(fails)} failed")
     return 1 if fails else 0

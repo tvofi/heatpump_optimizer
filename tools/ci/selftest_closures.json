@@ -18,14 +18,19 @@
     "tools/audit/seat/agy_sync_from_claude.py",
     "tools/audit/seat/agy_wake.sh",
     "tools/audit/seat/cloud_dispatch.py",
+    "tools/audit/seat/gh_read.py",
     "tools/audit/seat/hpo_exec.sh",
-    "tools/audit/seat/ref_privacy.py"
+    "tools/audit/seat/proof_watch.py",
+    "tools/audit/seat/ref_privacy.py",
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/token_ledger.py",
+    "tools/audit/seat/topic_grammar.py"
    ],
-   "probes": [
-    "."
-   ],
+   "probes": [],
    "dirs": [
-    "."
+    ".",
+    "tests",
+    "tools/audit/seat"
    ],
    "index": false,
    "objects": false,
@@ -13508,16 +13513,6 @@
     "tools/audit/seat/hooks_setup.py",
     "tools/audit/seat/hpo_exec.sh",
     "tools/audit/seat/instruments/**",
-    "tools/audit/seat/instruments/agy_board.sh.md",
-    "tools/audit/seat/instruments/agy_capacity_sample.py.md",
-    "tools/audit/seat/instruments/agy_cloud_admin_merge.py.md",
-    "tools/audit/seat/instruments/agy_cloud_dispatch.py.md",
-    "tools/audit/seat/instruments/agy_cloud_health.py.md",
-    "tools/audit/seat/instruments/agy_compact_done.sh.md",
-    "tools/audit/seat/instruments/agy_dispatch_brief.py.md",
-    "tools/audit/seat/instruments/agy_sync_from_claude.py.md",
-    "tools/audit/seat/instruments/agy_wake.sh.md",
-    "tools/audit/seat/instruments/hpo_exec.sh.md",
     "tools/audit/seat/ledger.py",
     "tools/audit/seat/loop_ledger.py",
     "tools/audit/seat/merge_pr.sh",

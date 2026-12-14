@@ -269,25 +269,47 @@ def build_cloud_prompt(
     return role_block(role) + seat_header + base_prompt
 
 
+def _event_content(ev: object) -> str:
+    if not isinstance(ev, dict):
+        return ""
+    raw = ev.get("content")
+    if isinstance(raw, str) and raw:
+        return raw
+    data = ev.get("data")
+    if isinstance(data, dict):
+        msg = data.get("message")
+        if isinstance(msg, dict):
+            nested = msg.get("content")
+            if isinstance(nested, str) and nested:
+                return nested
+    return ""
+
+
 def load_prompt_or_payload(prompt_file: Path | None, payload_file: Path | None) -> tuple[str, str]:
     """Return (prompt_text, nonce_if_any) from --prompt-file or a cloud_dispatch payload JSON."""
     if prompt_file:
         return prompt_file.read_text(encoding="utf-8"), ""
     assert payload_file is not None
     data = json.loads(payload_file.read_text(encoding="utf-8"))
-    ccr = data.get("job_config", {}).get("ccr", data)
-    events = ccr.get("events", [])
-    text = "\n\n".join(e.get("content", "") for e in events if isinstance(e, dict) and e.get("content"))
-    if not text:
+    job_cfg = data.get("job_config") if isinstance(data, dict) else None
+    ccr = job_cfg.get("ccr") if isinstance(job_cfg, dict) else data
+    events = ccr.get("events", []) if isinstance(ccr, dict) else []
+    text = "\n\n".join(c for c in (_event_content(e) for e in events) if c) if isinstance(events, list) else ""
+    if not text and isinstance(ccr, dict):
         msgs = ccr.get("messages", [])
-        text = "\n\n".join(m.get("text", "") for m in msgs if isinstance(m, dict) and m.get("text"))
+        if isinstance(msgs, list):
+            text = "\n\n".join(m.get("text", "") for m in msgs if isinstance(m, dict) and m.get("text"))
     if not text:
         raise SystemExit(f"agy_cloud_dispatch: REFUSE no prompt text found in payload {payload_file}")
     nonce = ""
-    for line in text.splitlines():
-        if line.startswith("bus-nonce: "):
-            nonce = line.split(":", 1)[1].strip()
-            break
+    m_inline = re.search(r"\bBus nonce:\s*([0-9a-f]+)(?=\.|\s|$)", text)
+    if m_inline:
+        nonce = m_inline.group(1)
+    else:
+        for line in text.splitlines():
+            if line.startswith("bus-nonce: "):
+                nonce = line.split(":", 1)[1].strip()
+                break
     return text, nonce
 
 
@@ -754,6 +776,72 @@ def run_self_test() -> int:
         ci_prompt.write_text("Run tests/coverage for PR #4271.\n", encoding="utf-8")
         r9 = subprocess.run([sys.executable, "-I", script, "--repo-dir", str(work), "--state-dir", str(state_dir), "enqueue", "--id", "ci-4271", "--role", "ci-runner", "--topic", "ci-4271", "--pr", "4271", "--head", "c" * 40, "--model", "flash", "--prompt-file", str(ci_prompt)], env=env, capture_output=True, text=True)
         chk("ci-runner enqueue succeeds with probe/ci-4271 ref", r9.returncode == 0 and "refs/heads/probe/ci-4271-" + "c" * 8 in r9.stdout, r9.stdout + r9.stderr)
+
+        # 7. --payload with cloud_dispatch.render nested events[0].data.message.content + inline Bus nonce
+        seat_dir = str(Path(__file__).resolve().parent)
+        sys.path.insert(0, seat_dir)
+        try:
+            import cloud_dispatch
+        finally:
+            if seat_dir in sys.path:
+                sys.path.remove(seat_dir)
+
+        nonce_32 = "0123456789abcdef" * 2
+        cd_payload = cloud_dispatch.render(
+            "reviewer", "d" * 40, env_id="env-cloud-99", model="opus",
+            repo="tvofi/heatpump_optimizer", pr="4299", nonce=nonce_32,
+            brief="Verify nested payload parsing.\n",
+        )
+        cd_pay_file = tmp / "cd_payload.json"
+        cd_pay_file.write_text(json.dumps(cd_payload), encoding="utf-8")
+        loaded_txt, loaded_nonce = load_prompt_or_payload(None, cd_pay_file)
+        chk(
+            "load_prompt_or_payload extracts cloud_dispatch.render nested content and inline Bus nonce",
+            "Verify nested payload parsing." in loaded_txt and loaded_nonce == nonce_32,
+            f"nonce={loaded_nonce!r}",
+        )
+        r10 = subprocess.run(
+            [sys.executable, "-I", script, "--repo-dir", str(work), "--state-dir", str(state_dir),
+             "enqueue", "--id", "rev-4299-pay", "--role", "reviewer", "--topic", "rev-4299",
+             "--pr", "4299", "--head", "d" * 40, "--model", "opus", "--payload", str(cd_pay_file), "--dry-run"],
+            env=env, capture_output=True, text=True,
+        )
+        chk(
+            "enqueue --payload --dry-run succeeds with probe/rev-4299-<nonce8>",
+            r10.returncode == 0 and f"refs/heads/probe/rev-4299-{nonce_32[:8]}" in r10.stdout,
+            r10.stdout + r10.stderr,
+        )
+
+        # Flat events[0].content + line-start bus-nonce fallback, and messages[0].text fallback
+        flat_pay = tmp / "flat_payload.json"
+        flat_nonce = "fedcba9876543210" * 2
+        flat_pay.write_text(json.dumps({"events": [{"content": f"Flat prompt\nbus-nonce: {flat_nonce}\n"}]}), encoding="utf-8")
+        flat_txt, got_flat_nonce = load_prompt_or_payload(None, flat_pay)
+        chk("load_prompt_or_payload preserves flat content + bus-nonce line fallback", flat_txt.startswith("Flat prompt") and got_flat_nonce == flat_nonce)
+
+        msg_pay = tmp / "msg_payload.json"
+        msg_pay.write_text(json.dumps({"messages": [{"text": "Legacy msg prompt"}]}), encoding="utf-8")
+        msg_txt, msg_nonce = load_prompt_or_payload(None, msg_pay)
+        chk("load_prompt_or_payload preserves messages.text fallback", msg_txt == "Legacy msg prompt" and msg_nonce == "")
+
+        # Negative controls: empty/malformed nested payload schemas refuse cleanly with REFUSE
+        bad_payloads = [
+            ("empty nested content", {"job_config": {"ccr": {"events": [{"data": {"message": {"content": ""}}}]}}}),
+            ("non-dict event/data/message", {"job_config": {"ccr": {"events": ["bad", {"data": None}, {"data": {"message": "bad"}}]}}}),
+            ("empty json object", {}),
+            ("non-dict ccr", {"job_config": {"ccr": "bad"}}),
+            ("non-list events/messages", {"events": "bad", "messages": "bad"}),
+        ]
+        for label, bad_obj in bad_payloads:
+            bp = tmp / "bad_payload.json"
+            bp.write_text(json.dumps(bad_obj), encoding="utf-8")
+            r_bp = subprocess.run(
+                [sys.executable, "-I", script, "--repo-dir", str(work), "--state-dir", str(state_dir),
+                 "enqueue", "--id", "job-bad-pay", "--role", "fixer", "--topic", "t-bad",
+                 "--model", "flash", "--payload", str(bp), "--dry-run"],
+                env=env, capture_output=True, text=True,
+            )
+            chk(f"enqueue --payload refuses {label}", r_bp.returncode != 0 and "REFUSE no prompt text found in payload" in r_bp.stderr, r_bp.stderr)
 
     print(f"agy_cloud_dispatch self-test: {passed + failures} checks, {failures} failed")
     return 1 if failures else 0

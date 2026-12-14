@@ -1826,6 +1826,29 @@ def _group_checks(check) -> None:
             published = False
         check("_publish itself refuses a ref that would publish the host, and pushes nothing",
               not published and "someone" not in git(work, "ls-remote", str(origin)))
+        def ptu_refuses(ptu_ref: str, ptu_files: dict[str, str], ptu_msg: str) -> str:
+            try:
+                publish_tree_updates(str(work), ptu_ref, ptu_files, ptu_msg)
+            except Refusal as exc:
+                return str(exc)
+            return ""
+
+        for ptu_name, ptu_ref, ptu_files, ptu_msg in (
+            ("ref", leak, {"README.md": "ok\n"}, "dispatch: clean"),
+            ("content", "dispatch/ptu-leak-content", {"README.md": "Leaks " + users + "someone/secret\n"}, "dispatch: clean"),
+            ("message", "dispatch/ptu-leak-msg", {"README.md": "ok\n"}, "dispatch: leaks " + "/" + "home/" + "someone"),
+        ):
+            why_ptu = ptu_refuses(ptu_ref, ptu_files, ptu_msg)
+            check(f"publish_tree_updates refuses host-path leak in {ptu_name}, and pushes nothing",
+                  "publish refused" in why_ptu and ptu_ref not in git(work, "ls-remote", str(origin)))
+        check("publish_tree_updates accepts clean ref/content/message (null control for refusal)",
+              ptu_refuses("dispatch/ptu-clean", {"a.txt": "one\n"}, "dispatch: clean init") == "")
+        ptu_c2 = publish_tree_updates(str(work), "dispatch/ptu-clean", {"b.txt": "two\n"}, "dispatch: clean update")
+        check("publish_tree_updates atomically merges subsequent updates (null control)",
+              is_head(ptu_c2)
+              and fetched("dispatch/ptu-clean", "a.txt") == "one\n"
+              and fetched("dispatch/ptu-clean", "b.txt") == "two\n")
+        git(work, "push", "-q", str(origin), ":refs/heads/dispatch/ptu-clean")
         # A step push matches no glob the handoff machinery lists, read from its own source.
         # (carry_fold_arm lists handoff-wip/* on purpose, to read a BLOCKED.md; it moves no PR, so it is not a handoff glob)
         # (the same glob listed by two arms is one glob: the pin is the set the handoff machinery lists, not how often)
