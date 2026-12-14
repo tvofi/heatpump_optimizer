@@ -48199,7 +48199,7 @@ R.check(
     _pvf_k == "pv_forecast_entities"
     and const.INPUT_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
     and const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
-    and _pvf_k in _pvf_cf._OPTIONAL_ENTITY_KEYS
+    and _pvf_k in _pvf_cf.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS
     and _pvf_k in _pvf_ec.FACTORY_KEPT
     and hasattr(_pvf_mod, "read") and hasattr(_pvf_mod, "save_errors"),
     f"k={_pvf_k!r} age={const.INPUT_MAX_AGE_MINUTES.get(_pvf_k)!r}",
@@ -48208,10 +48208,11 @@ _pvf_enum = _subprocess.run(
     [sys.executable, str(_FFZ_ROOT / "tools" / "audit" / "enumerate.py"), "d12-cells"],
     cwd=_FFZ_ROOT, capture_output=True, text=True, check=True,
 ).stdout.splitlines()
+_pvf_cells = {l.split("\t", 1)[0] for l in _pvf_enum}
 R.check(
     "enumerate.py d12-cells lists both absent and present levels for CONF_PV_FORECAST_ENTITIES",
-    "level CONF_PV_FORECAST_ENTITIES=absent" in _pvf_enum
-    and "level CONF_PV_FORECAST_ENTITIES=present" in _pvf_enum,
+    "level CONF_PV_FORECAST_ENTITIES=absent" in _pvf_cells
+    and "level CONF_PV_FORECAST_ENTITIES=present" in _pvf_cells,
     f"matches={[l for l in _pvf_enum if 'PV_FORECAST' in l]}",
 )
 

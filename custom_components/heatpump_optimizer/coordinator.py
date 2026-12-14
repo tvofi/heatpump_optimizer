@@ -6483,8 +6483,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await self._legionella.async_release_switch()
         await pump_arbiter.release(self)
         forget_held(self.hass)  # the reader's and arbiter's latches re-warn after a reload
-        if getattr(self, "entry", None) is not None:
-            forget_held(self.entry)
         pending = [t for t in self._background_tasks if not t.done()]
         if pending:
             _LOGGER.debug(

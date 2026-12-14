@@ -120,13 +120,10 @@ def _pv_time(raw: object) -> datetime | None:
 
 
 def _pv_value(raw: object) -> float | None:
-    if isinstance(raw, bool) or raw is None:
+    if not numeric(raw):
         return None
-    try:
-        val = float(raw)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
-        return None
-    return val if math.isfinite(val) and val >= 0.0 else None
+    val = float(raw)  # type: ignore[arg-type]
+    return val if val >= 0.0 else None
 
 
 def _pv_raw_entries(
