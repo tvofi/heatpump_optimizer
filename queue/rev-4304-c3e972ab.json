@@ -1,0 +1,14 @@
+{
+  "id": "rev-4304-c3e972ab",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r11-docs-screenshots",
+  "pr": 4304,
+  "head": "c3e972abb0256eb7be1ca09b3f4205ed38729bbd",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4304-c3e972ab.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4304-*"
+  ],
+  "created_at": "2026-12-14T22:55:01Z"
+}
