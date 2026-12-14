@@ -4149,6 +4149,15 @@ class ThermalModel:
         ) / p.lower_floor_thermal_mass
         return dT_upper, dT_lower, dT_slab
 
+    def lower_zone_at_rest(self, state: ThermalState, wind_speed: float, precipitation: float, hour_of_day: float) -> float:
+        """Lower-floor temperature (°C) whose rate is zero with ``state`` at rest (R11-D12-TWOZONE-LEARNER-P2)."""
+        loss, at = self._zone_loss(wind_speed, precipitation), state.upper_floor_temperature
+        r0 = float(self._two_zone_rates(at, at, state.slab_temperature, state.outdoor_temperature,
+                                        0.0, 0.0, *loss, state.solar_radiation, hour_of_day)[1])
+        r1 = float(self._two_zone_rates(at, at + 1.0, state.slab_temperature, state.outdoor_temperature,
+                                        0.0, 0.0, *loss, state.solar_radiation, hour_of_day)[1])
+        return at - r0 / (r1 - r0)
+
     def _substeps_and_loss(
         self, wind_speed: float, precipitation: float, dt_hours: float,
         ua_valve: float | None = None, c_buf: float | None = None,

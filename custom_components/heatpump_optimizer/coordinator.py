@@ -227,7 +227,7 @@ from .fabric_learning import (
     HOUSE_LOSS_ALPHA,
     HeatLossLearned,
     LEARNER_TRUST_REGION as _LEARNER_TRUST_REGION,
-    carried_lower_zone,
+    carried_lower_zone, opening_lower_interval, slab_prior,
     fold_buffer_cooling,
     fold_house_heat_loss,
     fold_internal_gains,
@@ -1110,18 +1110,21 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
 
     The room stand-in opened every replay cold of that zone, learnt as house loss: the replay carries it (``carried_lower_zone``)
     for its readers, the house learner and a counter span opened here, neither folding without a room (``learner_room_unread``).
+    Until a replay has carried it this setup (``LOWER_ZONE_CARRIED``), the interval opens at ``lower_zone_at_rest``.
     """
     ctx, opening = _ctx_of(coord), coord._last_house_sample
     interval: FabricInterval | None = coord._close_fabric_interval()
     if opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
+        weather = coord._current_weather()
+        interval = opening_lower_interval(interval, coord._thermal_model, weather)
         end = interval and await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h,
                                                   "Lower zone carry", _interval_measured_heat_kw(coord))
-        coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end)
+        coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end, coord._thermal_model)
     return interval
 
 
-async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) -> float | None:
-    """The unsensed slab, advanced from ``prior`` by the heat the meter says was delivered.
+async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, interval: FabricInterval | None = None) -> float | None:
+    """The unsensed slab, advanced from ``prior`` (at ``interval``'s opening lower zone) by the heat delivered.
 
     The plan's trajectory advances it by the heat COMMANDED; a pump drawing
     less left the difference in the slab, for the house learner to book as
@@ -1141,7 +1144,7 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) ->
         space_served=a.observed or signals.space_heat or not signals.mode_observed,
     )
     if kw is not None and prior_at is not None and 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS and (state := await _replay_interval(
-        coord, prior, kw, prior_at, dt_h, "Slab estimate",
+        coord, slab_prior(prior, interval), kw, prior_at, dt_h, "Slab estimate",
         _interval_measured_heat_kw(coord),
     )) is not None:
         return float(state.slab_temperature)
@@ -5776,7 +5779,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await _async_learn_heat_span(self, clean)
         if self._cop_samples // 10 != cop_samples_before // 10:  # a release can fold several
             await self._async_save_thermal_learning()
-        return await _propagated_slab(self, prior, prior_at) if slab_unsensed else None
+        return await _propagated_slab(self, prior, prior_at, interval) if slab_unsensed else None
 
     async def _async_learn_lower_floor_loss(
         self, interval: FabricInterval | None, span_heat_kw: float | None = None
