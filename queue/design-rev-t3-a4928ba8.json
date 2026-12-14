@@ -1,0 +1,14 @@
+{
+  "id": "design-rev-t3-a4928ba8",
+  "role": "design-reviewer",
+  "model": "pro",
+  "topic": "r11-zero-power-builds-t3",
+  "pr": null,
+  "head": "a4928ba8b234fc2886d07bf673f048a15416a1ae",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/design-rev-t3-a4928ba8.md",
+  "return_refs": [
+    "refs/heads/design-verdict/r11-zero-power-builds-t3"
+  ],
+  "created_at": "2026-12-14T04:39:12Z"
+}
