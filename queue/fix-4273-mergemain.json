@@ -1,0 +1,15 @@
+{
+  "id": "fix-4273-mergemain",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-outside-hybrid-source-p3b-4273-mergemain4",
+  "pr": 4273,
+  "head": "365a3cbdab867d7895a170b83c1014579ae2b1ad",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4273-mergemain.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-outside-hybrid-source-p3b-4273-mergemain4",
+    "refs/heads/handoff-body/r11-outside-hybrid-source-p3b-4273-mergemain4"
+  ],
+  "created_at": "2026-12-14T00:39:46Z"
+}
