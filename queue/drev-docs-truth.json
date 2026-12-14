@@ -1,0 +1,11 @@
+{
+  "id": "drev-docs-truth",
+  "role": "design-review",
+  "model": "pro",
+  "group": "R11-DOCS-TRUTH-AUDIT",
+  "branch": "design-verdict/r11-docs-truth-audit",
+  "prompt": "prompts/drev-docs-truth.md",
+  "created_at": "2026-12-14T23:40:16Z",
+  "priority": "low",
+  "note": "adversarial design-review of design/r11-docs-truth-audit @ d7e84e2e6513e84592845de23894e11ea040687f"
+}
