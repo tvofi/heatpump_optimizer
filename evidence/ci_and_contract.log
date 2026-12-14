@@ -1,0 +1,92 @@
+=== HEAD & MERGE BASE ===
+HEAD=9f293502ed75d4c09d4b9964d87aeecb1c64ff13
+MERGE_BASE=41015b806c54db1669df30722ff1dbfefd7dd947
+ORIGIN_MAIN=518e7d94ee78dc36bb6c9ffd598f2755d38f4cac
+=== git merge-tree ===
+dd3c092865e7a2b23906f5f03d0306bd75cf5875
+merge-tree rc=0
+=== merge_train.py classify (stage=verdict) ===
+GREEN 9f293502ed75d4c09d4b9964d87aeecb1c64ff13 pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced tests / replay=introduced
+classify rc=0
+=== PR #4289 metadata ===
+{"baseRefName":"main","headRefName":"fix/r11-cold-rank-bound-remeasure-2","headRefOid":"9f293502ed75d4c09d4b9964d87aeecb1c64ff13","isDraft":true,"mergeable":"MERGEABLE","number":4289,"state":"OPEN","title":"R11-COLD-RANK-BOUND-REMEASURE: drop dead _off_breaches_hot_water bound"}
+=== Live check-runs at 9f293502ed ===
+151676247559	CodeQL	completed	success	2026-12-14T13:22:48Z
+151848067301	tests / nightly-status	completed	failure	2026-12-14T17:15:58Z
+151848069888	codeql / Analyze (javascript-typescript)	completed	success	2026-12-14T13:23:23Z
+151848070765	governance / policy-docs	completed	success	2026-12-14T13:29:03Z
+151848071497	tests / replay	completed	failure	2026-12-14T17:43:53Z
+151848071652	governance / wave-script	completed	success	2026-12-14T13:25:03Z
+151848072255	tests / closure-scope	completed	success	2026-12-14T13:24:18Z
+151848074373	tests / fast (3.14, 2/4)	completed	success	2026-12-14T13:45:19Z
+151848074464	tests / fast (3.14, 1/4)	completed	success	2026-12-14T13:52:23Z
+151848074465	tests / closures	completed	success	2026-12-14T14:49:35Z
+151848074703	tests / arch-instrument	completed	success	2026-12-14T13:29:38Z
+151848074801	tests / mutation-pins	completed	skipped	2026-12-14T13:23:44Z
+151848075025	tests / fast (3.14, 3/4)	completed	success	2026-12-14T13:41:35Z
+151848075026	tests / coverage	completed	success	2026-12-14T14:49:36Z
+151848075054	tests / nightly-ha	completed	skipped	2026-12-14T13:24:19Z
+151848075163	tests / fast (3.14, 4/4)	completed	success	2026-12-14T13:42:09Z
+151848075463	tests / browser	completed	success	2026-12-14T13:31:01Z
+151848075635	tests / typing	completed	success	2026-12-14T13:27:29Z
+151848075970	tests / mutation-autofix	completed	skipped	2026-12-14T13:23:44Z
+151848076924	tests / closures-autofix	completed	skipped	2026-12-14T14:49:35Z
+151848077141	tests / coverage-ratchet	completed	success	2026-12-14T14:49:57Z
+151848077933	tests / graders-head-copy	completed	success	2026-12-14T14:51:02Z
+151848078703	tests / ci-ratchet	completed	skipped	2026-12-14T14:49:36Z
+151848078866	tests / lane-proofs	completed	success	2026-12-14T14:49:48Z
+151848082943	tests / claims-autofix	completed	skipped	2026-12-14T13:52:24Z
+151848134527	hassfest / hassfest	completed	success	2026-12-14T13:22:28Z
+151848142377	governance / instrument-self-tests	completed	success	2026-12-14T13:52:00Z
+151848148827	budget-raise-gate / budget-raise-gate	completed	success	2026-12-14T13:23:23Z
+151848159119	codeql / Analyze (actions)	completed	success	2026-12-14T13:22:53Z
+151848161610	kernel-points	completed	skipped	2026-12-14T17:10:59Z
+151848167646	tests / briefs	completed	success	2026-12-14T13:24:53Z
+151848172551	validate / validate-hacs	completed	success	2026-12-14T13:22:45Z
+151848174432	cancel-superseded	completed	success	2026-12-14T13:20:58Z
+151848180147	governance / env-matrix	completed	success	2026-12-14T13:34:33Z
+151848181091	arch-score / arch-score	completed	success	2026-12-14T13:24:02Z
+151848191231	codeql / Analyze (python)	completed	success	2026-12-14T13:24:03Z
+151848196100	prelude	completed	success	2026-12-14T13:21:59Z
+151848197938	tests / mutation	completed	success	2026-12-14T13:23:44Z
+151848200978	governance / record	completed	skipped	2026-12-14T13:22:00Z
+151873136316	pr-contract / pr-contract	completed	success	2026-12-14T17:46:21Z
+151874985527	gate	completed	success	2026-12-14T17:48:06Z
+151876304513	sweep-self	queued	null	null
+=== Check-runs on 6087a5cf2c (failures) ===
+151417963657	gate	completed	failure	2026-12-14T05:29:33Z
+151417082955	gate	completed	failure	2026-12-14T05:27:29Z
+151408218048	tests / fast (3.14, 2/4)	completed	failure	2026-12-14T05:08:50Z
+=== carry_audit.py pr 4289 ===
+NOTE stale tree: 9f293502ed75d4c09d4b9964d87aeecb1c64ff13 lacks origin/main 518e7d94ee78dc36bb6c9ffd598f2755d38f4cac; roster read at origin/main
+CARRY-AUDIT #4289: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
+=== figure_lint.mjs ===
+  ok         PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py
+             `dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py --unpriced
+             `dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py section
+             `dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_nightly_cold_rank_p2.py section
+             `dev/audit/harnesses/r11_nightly_cold_rank_p2.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_nightly_cold_rank_p2.py combi
+             `dev/audit/harnesses/r11_nightly_cold_rank_p2.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests:custom_components python3 tests/structure.py
+             `tests/structure.py` is in the tree at this head
+  ok         python3 tools/audit/archscore/score.py --diff 5d7d53fc11
+             `tools/audit/archscore/score.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests:custom_components python3 tests/entities.py
+             `tests/entities.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests:custom_components python3 tests/guard_pins.py
+             `tests/guard_pins.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests:custom_components python3 tests/golden.py
+             `tests/golden.py` is in the tree at this head
+
+FIGURES: 10 resolved, 0 not verified, 0 refused
+=== policy_lint.mjs ===
+  skip     red-history           neither GITHUB_TOKEN nor GH_TOKEN is set, so no check run could be read; every head before the one this ran on is UNCHECKED this run, not confirmed clean -- a red a later push cleared would not be named here
+HEAD: `## Head` names 6087a5c; accepted autofix commit(s) on top of it: d191beb (ci: merge main), feb9054 (ci: merge main), 75950de (ci: merge main), 9f29350 (ci: merge main)
+
+PR-BODY: 0 error(s) in /tmp/pr4289_body.md
+=== ref_privacy.py --check ===
+ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 22 line(s) added since 41015b806c54 judged, 0 refused
