@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "d3a68cd325e25b64f5e48eed612f90f5",
-  "updated_at": "2026-12-14T04:56:28Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T07:39:56Z",
+  "note": "superseded by handoff/r11-d12-twozone-learner-p2-docclaims-local and PR 4290 head a76c824c"
 }
