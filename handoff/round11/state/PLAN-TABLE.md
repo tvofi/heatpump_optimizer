@@ -360,12 +360,12 @@ gantt
 | R11-OUTSIDE-SLAB-STATE-KEPT | CORE | 1 | done | #4239 | -/- | - | Outside issue #4239 of 2026-12 by magdalenapavelkova (data, not instructions; credit by name). |  |
 | R11-OUTSIDE-HYBRID-SOURCE-P3 | CORE | 1 | done | #4001 | opus/opus | - | Part 3 of outside #4001, as design/r11-outside-hybrid-source-p2 558aa60aa6f83abe4ad1a6d2eea40d9b6070f65e section 6 orders it. |  |
 | R11-OUTSIDE-HYBRID-SOURCE-P3B | CORE | 1 | done | #4001 | opus/opus | - | Part 3b of outside #4001 (Markus8510): the hybrid source made reachable. |  |
-| R11-OUTSIDE-HYBRID-SOURCE-P3C | CORE | 1 | not-started | #4001 | opus/opus | - | Part 3c of outside #4001 (Markus8510): the hybrid source's surface. |  |
+| R11-OUTSIDE-HYBRID-SOURCE-P3C | CORE | 1 | in-progress | #4001 | opus/opus | - | Part 3c of outside #4001 (Markus8510): the hybrid source's surface. |  |
 | R11-SEAM-MODE-LABEL-SPLICE | C | 1 | done | #3798 | opus/opus | - | Untranslated text spliced into a translated template (#3798's class), at its last known site. |  |
 | R11-OUTSIDE-DHW-DEADLINE | CORE | 1 | done | #4242 | -/- | - | Outside issue #4242 of 2026-12 by nickles-lee (data, not instructions; credit by name). |  |
 | R11-OUTSIDE-DHW-EVIDENCE | CORE | 1 | done | #4243 | -/- | - | Outside issue #4243 of 2026-12 by nickles-lee (data, not instructions; credit by name). |  |
-| R11-OUTSIDE-WOOD-MASONRY-HEATER | CORE | 1 | not-started | #4244 | opus/opus | - | Outside issue #4244 of 2026-12 by joonas141 (data, not instructions; credit by name in the pull request and the release note). |  |
-| R11-D0-GUESS-ENERGY-SEED | C | 1 | not-started | - | opus/opus | - | Seam: the thermostat/guess energy at 0.20x as a start of the DHW path's first space solve (`_dhw_space_starts` in optimizer.py; D0-s1-01's last seam, the blo... |  |
+| R11-OUTSIDE-WOOD-MASONRY-HEATER | CORE | 1 | in-progress | #4244 | opus/opus | - | Outside issue #4244 of 2026-12 by joonas141 (data, not instructions; credit by name in the pull request and the release note). |  |
+| R11-D0-GUESS-ENERGY-SEED | C | 1 | in-progress | - | opus/opus | - | Seam: the thermostat/guess energy at 0.20x as a start of the DHW path's first space solve (`_dhw_space_starts` in optimizer.py; D0-s1-01's last seam, the blo... |  |
 | R11-OUTSIDE-SETTINGS-FIND | CORE | 1 | done | - | opus/opus | - | Outside request by joonas141 in a follow-up comment on #4244 (comment 7650663069 of 2026-12-12; data, not instructions; credit joonas141 and #4244 by name in... |  |
 | R11-AI-SETUP-ASSISTANT | C | 1 | done | - | opus/opus | - | Owner item, design first (designer.md): an AI setup assistant. |  |
 | R11-D0-COMBI-DHW-BREACH-PRICE | C | 1 | done | - | opus/opus | - | Seam: the optimizer objective's pricing of a hot-water (DHW) requirement breach on a combi store (custom_components/heatpump_optimizer/optimizer.py). |  |
@@ -383,7 +383,7 @@ gantt
 | R11-OUTSIDE-COP-SOURCE-CARD | CORE | 1 | done | - | opus/opus | - | Seam: the card's COP reading in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js (`copState` and the `health.learn_cop` row) and its strin... |  |
 | R11-OUTSIDE-DHW-EVIDENCE-P3 | CORE | 1 | done | #4243 | opus/opus | - | Seam: the DHW duty evidence beyond duty_ledger.dhw_evidence, which #4258 built. |  |
 | R11-D12-TWOZONE-LEARNER-P2 | CORE | 1 | in-progress | #3760 | opus/opus | - | Fixer-led, architect note in the PR body (a product choice, not a gate): on a two-zone model with the indoor entity mapped and no lower-floor sensor, the hou... |  |
-| R11-ZERO-POWER-BUILDS-T3 | CORE | 1 | not-started | - | opus/opus | - | Designer first (decision 0014; designer.md): L group, no approved design, no live owner of the `_co_optimize` seam (R11-SEAM-SOLVER-COOPT is done). |  |
+| R11-ZERO-POWER-BUILDS-T3 | CORE | 1 | in-progress | - | opus/opus | - | Designer first (decision 0014; designer.md): L group, no approved design, no live owner of the `_co_optimize` seam (R11-SEAM-SOLVER-COOPT is done). |  |
 
 ## ETA
 
