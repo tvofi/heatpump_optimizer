@@ -211,6 +211,9 @@ const STRINGS = {
     "health.cop_reason_sensor_estimate": "COP cannot be measured on this install: the COP sensor is marked as the pump's own estimate. It still trains the efficiency correction. A COP computed from a real heat meter and power meter would measure it.",
     "health.cop_reason_no_cop_reading": "The COP sensor gave no usable reading in the interval.",
     "health.cop_reason_cop_learning_off": "Learning the COP correction is turned off in the options.",
+    "health.model_cop_map": "Your map (COP scale {v})",
+    "health.cop_map_learns": "A performance map is in force: what is learned is one correction factor on it, the COP scale.",
+    "health.cop_map_fixed": "Learning is turned off: the plan reads the COP from your performance map at the configured COP scale, and nothing is learned.",
     "health.cop_reason_awaiting_draw_evidence": "Waiting to see whether the power draw follows the plan.",
     "health.cop_reason_no_electric_meter": "Needs a power or energy meter on the heat pump.",
     "health.cop_reason_no_measured_power": "Waiting for a power reading from the heat pump.",
@@ -1173,6 +1176,9 @@ const STRINGS = {
     "health.cop_reason_sensor_estimate": "COP går inte att mäta i den här installationen: COP-givaren är markerad som pumpens egen uppskattning. Den tränar ändå verkningsgradskorrigeringen. En COP beräknad från en verklig värmemätare och effektmätare skulle mäta den.",
     "health.cop_reason_no_cop_reading": "COP-givaren gav ingen användbar avläsning under intervallet.",
     "health.cop_reason_cop_learning_off": "Inlärningen av COP-korrigeringen är avstängd i inställningarna.",
+    "health.model_cop_map": "Din karta (COP-skala {v})",
+    "health.cop_map_learns": "En prestandakarta gäller: det som lärs är en enda korrektionsfaktor på den, COP-skalan.",
+    "health.cop_map_fixed": "Inlärningen är avstängd: planen läser COP från din prestandakarta vid den inställda COP-skalan, och ingenting lärs.",
     "health.cop_reason_awaiting_draw_evidence": "Väntar på att se om effektuttaget följer planen.",
     "health.cop_reason_no_electric_meter": "Behöver en effekt- eller energimätare på värmepumpen.",
     "health.cop_reason_no_measured_power": "Väntar på en effektavläsning från värmepumpen.",
@@ -2080,6 +2086,9 @@ const STRINGS = {
     "health.cop_reason_sensor_estimate": "Die Leistungszahl (COP) lässt sich in dieser Installation nicht messen: Der COP-Sensor ist als eigene Schätzung der Wärmepumpe markiert. Er trainiert die Effizienzkorrektur trotzdem. Eine COP aus einem echten Wärmemengenzähler und Leistungszähler würde sie messen.",
     "health.cop_reason_no_cop_reading": "Der COP-Sensor lieferte im Intervall keinen brauchbaren Wert.",
     "health.cop_reason_cop_learning_off": "Das Lernen der COP-Korrektur ist in den Optionen ausgeschaltet.",
+    "health.model_cop_map": "Ihr Kennfeld (COP-Faktor {v})",
+    "health.cop_map_learns": "Ein Leistungskennfeld ist aktiv: Gelernt wird nur ein Korrekturfaktor darauf, der COP-Faktor.",
+    "health.cop_map_fixed": "Das Lernen ist ausgeschaltet: Der Plan liest die COP aus Ihrem Leistungskennfeld mit dem eingestellten COP-Faktor, und es wird nichts gelernt.",
     "health.cop_reason_awaiting_draw_evidence": "Wartet darauf, ob die Leistungsaufnahme dem Plan folgt.",
     "health.cop_reason_no_electric_meter": "Benötigt einen Leistungs- oder Energiezähler an der Wärmepumpe.",
     "health.cop_reason_no_measured_power": "Wartet auf einen Leistungswert der Wärmepumpe.",
@@ -2804,6 +2813,9 @@ const STRINGS = {
     "health.cop_reason_sensor_estimate": "COP:ia ei voi mitata tässä asennuksessa: COP-anturi on merkitty pumpun omaksi arvioksi. Se opettaa silti hyötysuhteen korjausta. Todellisesta lämpömittarista ja tehomittarista laskettu COP mittaisi sen.",
     "health.cop_reason_no_cop_reading": "COP-anturi ei antanut käyttökelpoista lukemaa jaksolla.",
     "health.cop_reason_cop_learning_off": "COP-korjauksen oppiminen on kytketty pois asetuksista.",
+    "health.model_cop_map": "Oma kartta (COP-kerroin {v})",
+    "health.cop_map_learns": "Suorituskykykartta on käytössä: opittava on yksi sen korjauskerroin, COP-kerroin.",
+    "health.cop_map_fixed": "Oppiminen on kytketty pois: suunnitelma lukee COP:n suorituskykykartastasi määritetyllä COP-kertoimella, eikä mitään opita.",
     "health.cop_reason_awaiting_draw_evidence": "Odotetaan, seuraako tehonotto suunnitelmaa.",
     "health.cop_reason_no_electric_meter": "Tarvitaan teho- tai energiamittari lämpöpumppuun.",
     "health.cop_reason_no_measured_power": "Odotetaan teholukemaa lämpöpumpulta.",
@@ -3519,6 +3531,9 @@ const STRINGS = {
     "health.cop_reason_sensor_estimate": "COP kan ikke måles i denne installasjonen: COP-sensoren er merket som pumpens egen anslåtte verdi. Den trener likevel virkningsgradskorreksjonen. En COP beregnet fra en ekte varmemåler og effektmåler ville målt den.",
     "health.cop_reason_no_cop_reading": "COP-sensoren ga ingen brukbar avlesning i intervallet.",
     "health.cop_reason_cop_learning_off": "Læring av COP-korreksjonen er slått av i innstillingene.",
+    "health.model_cop_map": "Kartet ditt (COP-skala {v})",
+    "health.cop_map_learns": "Et ytelseskart er i bruk: det som læres, er én korreksjonsfaktor på det, COP-skalaen.",
+    "health.cop_map_fixed": "Læring er slått av: planen leser COP fra ytelseskartet ditt ved den konfigurerte COP-skalaen, og ingenting læres.",
     "health.cop_reason_awaiting_draw_evidence": "Venter på å se om effektuttaket følger planen.",
     "health.cop_reason_no_electric_meter": "Trenger en effekt- eller energimåler på varmepumpen.",
     "health.cop_reason_no_measured_power": "Venter på en effektavlesning fra varmepumpen.",
@@ -4234,6 +4249,9 @@ const STRINGS = {
     "health.cop_reason_sensor_estimate": "COP kan ikke måles på denne installation: COP-sensoren er markeret som pumpens eget estimat. Den træner stadig effektivitetskorrektionen. En COP beregnet ud fra en ægte varmemåler og effektmåler ville kunne måle den.",
     "health.cop_reason_no_cop_reading": "COP-sensoren gav ingen brugbar aflæsning i intervallet.",
     "health.cop_reason_cop_learning_off": "Læring af COP-korrektionen er slået fra i indstillingerne.",
+    "health.model_cop_map": "Dit kort (COP-skala {v})",
+    "health.cop_map_learns": "Et ydelseskort er i brug: det, der læres, er én korrektionsfaktor på det, COP-skalaen.",
+    "health.cop_map_fixed": "Læring er slået fra: planen læser COP fra dit ydelseskort ved den konfigurerede COP-skala, og intet læres.",
     "health.cop_reason_awaiting_draw_evidence": "Venter på at se, om effektforbruget følger planen.",
     "health.cop_reason_no_electric_meter": "Kræver en effekt- eller energimåler på varmepumpen.",
     "health.cop_reason_no_measured_power": "Venter på en effektaflæsning fra varmepumpen.",
@@ -13604,6 +13622,21 @@ function learnerPhase(p) {
  * never the raw code. */
 function copState(cop) {
   const c = cop || {};
+  if (c.basis !== "map") return copReading(c);
+  // Under a performance map (`cop.basis`, R11-OUTSIDE-COP-SOURCE-CARD): with
+  // learning off the reading is the map at its scale, never a wait; with it on,
+  // every reading says the map is in force and one factor on it is learned.
+  const scale = readNumber(c.scale);
+  if (c.cop_refusal === "cop_learning_off" && !c.alarm) {
+    return { value: scale === null ? "—" : L("health.model_cop_map", { v: scale.toFixed(2) }),
+      reason: L("health.cop_map_fixed"), tone: "ok", watched: false };
+  }
+  const s = copReading(c);
+  return { ...s, reason: [s.reason, L("health.cop_map_learns")].join(" ") };
+}
+
+/** The COP reading on the nameplate law, and under a map before its words. */
+function copReading(c) {
   const obs = c.cop_observability;
   const words = (code) => (STRINGS.en[`health.cop_reason_${code}`] !== undefined ? L(`health.cop_reason_${code}`) : null);
   const scale = readNumber(c.scale);
