@@ -8059,7 +8059,7 @@ const slotHit = (card, key) => {
 //    large install the user's own probe was simply not in the list, with no
 //    way to reach it. That is the case above, on every install big enough.
 //  - Options were friendly names only. The reporter's two wood-tank probes
-//    are both called "Vedpanna temperatur"; one of them is silently
+//    are both called "Example sensor"; one of them is silently
 //    `..._2`. A list of identical labels is a list nobody can choose from.
 {
   const MAX = vm.runInContext("PICKER_MAX_OPTIONS", ctx);
@@ -8117,30 +8117,30 @@ const slotHit = (card, key) => {
         friendly_name: `Probe ${String(i).padStart(3, "0")}` },
     };
   }
-  bigStates["sensor.vedpanna_temperatur_temperature"] = {
+  bigStates["sensor.example"] = {
     state: "71.2", attributes: { unit_of_measurement: "°C",
-      friendly_name: "Vedpanna temperatur" } };
-  bigStates["sensor.vedpanna_temperatur_temperature_2"] = {
+      friendly_name: "Example sensor" } };
+  bigStates["sensor.example_2"] = {
     state: "48.9", attributes: { unit_of_measurement: "°C",
-      friendly_name: "Vedpanna temperatur" } };
+      friendly_name: "Example sensor" } };
 
   // (a) A slot that HAS an entity shows it, and shows it selected -- even
   //     when the install is far too big for it to survive the render cap.
   const assignedTopo = setupTopo();
   assignedTopo.slots = assignedTopo.slots.map((s) =>
     s.key === "wood_tank_top_entity"
-      ? { ...s, entity: "sensor.vedpanna_temperatur_temperature_2" }
+      ? { ...s, entity: "sensor.example_2" }
       : s);
   const big = mkSetup(assignedTopo, bigStates);
   openPicker(big, "wood_tank_top_entity");
   const p1 = pickerOf(big);
   const mine = p1.options.find((o) =>
-    o.value === "sensor.vedpanna_temperatur_temperature_2");
+    o.value === "sensor.example_2");
   check("a slot's own entity is offered even on an install past the cap",
     !!mine, `${p1.options.length} options rendered, cap ${MAX}`);
   check("and it is the option the picker comes up on",
     !!mine && mine.selected && p1.selected.length === 1 &&
-    p1.selected[0].value === "sensor.vedpanna_temperatur_temperature_2",
+    p1.selected[0].value === "sensor.example_2",
     `selected: ${JSON.stringify(p1.selected)}`);
   check("so the placeholder is NOT what a configured slot shows",
     !p1.options.some((o) => o.value === "" && o.selected),
@@ -8153,7 +8153,7 @@ const slotHit = (card, key) => {
   await clickBtn(big, ".sp-save");
   check("Assign on an untouched configured slot never clears it",
     calls.length === 1 &&
-    calls[0][2].entity_id === "sensor.vedpanna_temperatur_temperature_2",
+    calls[0][2].entity_id === "sensor.example_2",
     JSON.stringify(calls));
 
   // ...and every option carries its entity id (possibly middle-ellipsised),
@@ -8166,14 +8166,14 @@ const slotHit = (card, key) => {
   const pickerLabelIds = fn("pickerLabelIds");
   const shownIds = p1.options.filter((o) => o.value).map((o) => o.value);
   const idLabels = pickerLabelIds(shownIds);
-  const twins = p1.options.filter((o) => /vedpanna/.test(o.value));
+  const twins = p1.options.filter((o) => /example/.test(o.value));
   check("every option shows its (possibly ellipsised) entity id next to the friendly name",
     p1.options.filter((o) => o.value).every((o) => o.text.includes(idLabels[o.value])),
     p1.options.filter((o) => o.value && !o.text.includes(idLabels[o.value]))
       .slice(0, 3).map((o) => `${o.value} -> ${o.text}`).join("; "));
   check("so the two identically-named wood-tank probes are tellable apart",
     twins.length === 2 && twins[0].text !== twins[1].text &&
-    twins.every((o) => /Vedpanna temperatur/.test(o.text)),
+    twins.every((o) => /Example sensor/.test(o.text)),
     twins.map((o) => o.text).join(" | "));
   // D4-s1-03: the native listbox clips (never ellipsises) an option's
   // trailing text at a fixed pixel width. And the id used to come LAST,
@@ -8255,14 +8255,14 @@ const slotHit = (card, key) => {
       .matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
     return opts;
   };
-  const byName = reachable("vedpanna");
+  const byName = reachable("example");
   check("typing part of a friendly name reaches an entity past the cap",
-    byName.includes("sensor.vedpanna_temperatur_temperature") &&
-    byName.includes("sensor.vedpanna_temperatur_temperature_2"),
+    byName.includes("sensor.example") &&
+    byName.includes("sensor.example_2"),
     `${byName.length} options: ${byName.slice(0, 4).join(", ")}`);
-  const byId = reachable("TEMPERATURE_2");
+  const byId = reachable("EXAMPLE_2");
   check("and typing part of an entity id does too, case-insensitively",
-    byId.includes("sensor.vedpanna_temperatur_temperature_2"),
+    byId.includes("sensor.example_2"),
     `${byId.length} options: ${byId.slice(0, 4).join(", ")}`);
   const deep = reachable("probe 387");
   check("an entity 387 places down the alphabet is one search away",
@@ -8275,7 +8275,7 @@ const slotHit = (card, key) => {
     /nothing matches/i.test(emptyNote.textContent || ""),
     emptyNote.textContent);
   // Narrowing below the cap drops the truncation notice.
-  typeFilter(fresh, "vedpanna");
+  typeFilter(fresh, "example");
   check("and once the list fits, the footnote stops warning about the cap",
     !/\bof 40\d/.test(
       fresh.shadowRoot.querySelector(".sp-note").textContent || ""),
@@ -8300,7 +8300,7 @@ const slotHit = (card, key) => {
     `${JSON.stringify(saveBtn.textContent)} ` +
     `class=${saveBtn.className}`);
   check("and the warning names the entity that would be lost",
-    /vedpanna_temperatur_temperature_2/.test(clearing.setup.note || ""),
+    /example_2/.test(clearing.setup.note || ""),
     clearing.setup.note);
   await clickBtn(clearing, ".sp-save");
   check("a second, deliberate click does clear it",
@@ -8328,7 +8328,7 @@ const slotHit = (card, key) => {
   openPicker(rearm, "wood_tank_top_entity");
   chooseInSelect(rearm, "");
   await clickBtn(rearm, ".sp-save");
-  chooseInSelect(rearm, "sensor.vedpanna_temperatur_temperature");
+  chooseInSelect(rearm, "sensor.example");
   check("picking something else disarms the clear",
     rearm.setup.pendingClear === false &&
     !rearm.shadowRoot.querySelector(".sp-save").classList.contains("confirm"),
@@ -9935,7 +9935,7 @@ const slotHit = (card, key) => {
 // absent reads as "(not configured)" and Assign writes that absence back as a
 // clearance. That production line has been there since v5.1.4 — and until now
 // nothing reached it. The scenario above assigns
-// `sensor.vedpanna_temperatur_temperature_2`, which sorts BEFORE 400
+// `sensor.example_2`, which sorts BEFORE 400
 // `sensor.zz_probe_*` and therefore lands inside the cap on its own merits;
 // replacing `if (chosen && !listed.has(chosen))` with `if (false)` left the
 // whole suite green. Three ordinary ways an assignment falls outside the list

@@ -121,7 +121,7 @@ def house(two_zone=False, dhw=True, **over):
 
 
 
-def replay_install(name="owner-2026-10-30-away.json", **over):
+def replay_install(name="install-away.json", **over):
     """A replay fixture's own install configuration (its entry's data with its
     options over it), the parameters a real house was solved with."""
     import json

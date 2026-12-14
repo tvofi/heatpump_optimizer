@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """R10-SCORES (#2258): the house grade against the Health tab's own heat loss.
 
-WHY IT EXISTS. The owner's plan scores (2026-10-14) read the house at 0 on an
-averagely insulated house with new windows. The grade is the time constant
+WHY IT EXISTS. A live install's plan scores (2026-10-14) read the house at 0 on an
+averagely insulated house. The grade is the time constant
 ``room_thermal_mass / loss`` mapped from 20-100 h to 0-100; R10-RATIO-SITES
 measured that its ``loss`` read the configured zone total times the learned
 scale, while the model -- and the Health tab, ``ModelStatusSensor``'s
@@ -34,7 +34,7 @@ Arms (each prints RESULT lines):
          every preset reads 50 and the 20-100 h column shows what the all-era
          band graded it instead; R10-PARAMS-OWNER's envelope mass and preset
          band where the tree has that; the room-mass band at the merge base.
-  bundle (optional, ``--bundle PATH``) The owner's diagnostics bundle: the
+  bundle (optional, ``--bundle PATH``) A live diagnostics bundle: the
          stored scale, split and sample count, and the grade on both bases.
          Never commit a bundle: it is a user's private data.
 

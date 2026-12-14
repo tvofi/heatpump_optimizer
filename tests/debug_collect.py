@@ -1212,6 +1212,61 @@ R.check(
 )
 
 
+# -- the replay keeps what the house grade reads ---------------------------------
+# ``presets.house_grade`` (the coordinator's house score) grades the learned
+# house against the typical house of the entry's own building answers, so a
+# replayed document that dropped one would grade against the default. The keys
+# are those the grade itself reads off the entry, recorded at the call, never a
+# list written here; answers away from every default make each read matter.
+from heatpump_optimizer import presets as presets_mod  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
+
+
+class _ReadKeys(dict):
+    """A config that records every key read through ``get`` or ``[]``."""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.read: set[str] = set()
+
+    def get(self, key, default=None):
+        self.read.add(key)
+        return super().get(key, default)
+
+    def __getitem__(self, key):
+        self.read.add(key)
+        return super().__getitem__(key)
+
+
+_hg_answers = {
+    const_mod.CONF_BUILDING_STRUCTURE: presets_mod.STRUCTURE_MASONRY,
+    const_mod.CONF_BUILDING_ERA: presets_mod.ERA_PRE_1960,
+    const_mod.CONF_BUILDING_FOUNDATION: presets_mod.FOUNDATION_BASEMENT,
+    const_mod.CONF_HEATED_AREA: 230.0,
+}
+_hg_cfg = _ReadKeys(_hg_answers)
+_hg_params = ThermalParameters.from_config(dict(_hg_cfg))
+_hg_full = presets_mod.house_grade(_hg_params, 1.0, _hg_cfg)
+_hg_conf_names = {v for k, v in vars(const_mod).items() if k.startswith("CONF_") and isinstance(v, str)}
+_hg_read = _hg_cfg.read & _hg_conf_names
+_hg_kept = replay_doc.conf_keys(vars(const_mod))
+R.check(
+    "every entry key the house grade reads travels in the replay document's allowlist",
+    bool(_hg_read) and set(_hg_answers) <= _hg_read and _hg_read <= _hg_kept,
+    f"read {sorted(_hg_read)}; missing {sorted(_hg_read - _hg_kept)}",
+)
+_hg_replayed = presets_mod.house_grade(
+    _hg_params, 1.0, {k: v for k, v in _hg_cfg.items() if k in _hg_kept})
+_hg_bare = presets_mod.house_grade(
+    _hg_params, 1.0, {k: v for k, v in _hg_cfg.items() if k not in _hg_read})
+R.check(
+    "so the replayed entry grades the house as the install does; the null: without "
+    "the answers it grades otherwise",
+    _hg_replayed == _hg_full and _hg_bare[0] != _hg_full[0],
+    f"install {_hg_full[0]:.2f}, replayed {_hg_replayed[0]:.2f}, without {_hg_bare[0]:.2f}",
+)
+
+
 # -- replay_doc's rules, each at the inputs that separate its branches ----------
 # The download above drives the rules with one install; these drive the edges it
 # never reaches (a non-dict payload, a malformed series row, a refusal by
@@ -1757,7 +1812,7 @@ R.check(
 
 # -- #2814, P119: the download says when it was taken, and how old each part is --
 # The payload's ``plan_age_minutes`` is the plan's age when the payload was
-# built; the owner's bundle read 0.8 for a plan 14 minutes old at the export.
+# built; the live bundle read 0.8 for a plan 14 minutes old at the export.
 # The finished collection's rows are as old as the collection's end, which the
 # manifest did not say: ``days`` is the configured length.
 from heatpump_optimizer import drift  # noqa: E402

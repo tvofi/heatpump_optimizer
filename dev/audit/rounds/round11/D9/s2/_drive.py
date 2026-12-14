@@ -6,7 +6,7 @@ built by its real ``async_setup_entry``, the way ``tests/replay.py:run_fixture``
 does (its ``InProcessWorker`` substitutes the child interpreter; FakeHass runs
 executor jobs inline -- fine for bytes, never for GIL timing).
 
-Inputs: a fixture's entry config (``owner`` = tests/replay/owner-2026-10-30-away.json,
+Inputs: a fixture's entry config (``owner`` = tests/replay/install-away.json,
 the richest real configuration in the tree; ``synthetic`` = synthetic-dhw-only.json)
 with ``optimization_interval`` forced to the options flow's minimum, 10 min. Each
 recorded input is replayed from its row at the clock wrapped into the fixture
@@ -35,7 +35,7 @@ for _p in (ROOT / "tests" / "hastub", ROOT / "tests", ROOT / "custom_components"
         sys.path.insert(0, str(_p))
 
 FIXTURES = {
-    "owner": ROOT / "tests" / "replay" / "owner-2026-10-30-away.json",
+    "owner": ROOT / "tests" / "replay" / "install-away.json",
     "synthetic": ROOT / "tests" / "replay" / "synthetic-dhw-only.json",
 }
 INTERVAL_MIN = 10  # config_flow.py: _number(10, 120, ...) for optimization_interval

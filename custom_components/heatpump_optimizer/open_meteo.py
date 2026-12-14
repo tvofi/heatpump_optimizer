@@ -23,10 +23,13 @@ Timestamp convention
 --------------------
 Open-Meteo labels each radiation sample with the **end** of its averaging
 interval: the value at 04:00 is the mean irradiance over 03:00-04:00. This was
-verified against sunrise and sunset rather than assumed, at 60.06N on 2026-08-21
-(sunrise 03:20, sunset 18:29 UTC): the first non-zero hourly sample is 04:00 and
-the last is 19:00. Under a start-of-interval reading the 03:00 sample would have
-had to be non-zero and the 19:00 sample zero, and both were the other way round.
+verified against sunrise and sunset rather than assumed. The first non-zero
+hourly sample is the one labelled with the end of the hour that contains
+sunrise, and the last the one labelled with the end of the hour that contains
+sunset. Under a start-of-interval reading each would have sat one sample
+earlier, and both were the other way round. ``tests/open_meteo.py``'s live
+check re-verifies this against the API's own sunrise at the tree's placeholder
+location.
 
 Getting this backwards would shift every solar gain by a full interval, which
 around sunrise and sunset is the difference between full sun and darkness.

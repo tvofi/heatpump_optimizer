@@ -2417,7 +2417,7 @@
   "step": "D15.M5",
   "severity": "low",
   "title": "Replay judge no_default fires on the optimal-setpoint sensor at the configured max_temperature",
-  "claim": "On the owner's replay window inv_no_default reports optimal_setpoint=21.0 as a leaked default although it is the setpoint clamped to the configured max_temperature.",
+  "claim": "On the recorded replay window inv_no_default reports optimal_setpoint=21.0 as a leaked default although it is the setpoint clamped to the configured max_temperature.",
   "class_guess": "new",
   "report_path": "dev/audit/rounds/round11/D15/s2/REPORT.md",
   "harness_paths": [

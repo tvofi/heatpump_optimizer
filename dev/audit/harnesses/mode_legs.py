@@ -5,7 +5,7 @@
 
 No finder harness exists (owner report); this one is the design's
 (design/R11-OWNER-MODE-LEGS 0e59437a, "Harness"). Synthetic only: no bundle is
-read, and the ``--history`` mode the design names for the owner's bundle is
+read, and the ``--history`` mode the design names for the live bundle is
 not built here, the bundle being private and its output never pushed.
 
 A plan of 15-minute steps is drawn from the seed: heating on most steps, hot
