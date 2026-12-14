@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-14T15:59:25Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "0ecab10865578bc069cbc89b8b5dad9b",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4291-270fe4cd",
+    "refs/heads/review/4291"
+  ],
+  "updated_at": "2026-12-14T16:21:43Z",
+  "note": "Fix review: merge 3858f6e476f8 (Round 2 verified all 3 Round-1 findings killed)"
 }
