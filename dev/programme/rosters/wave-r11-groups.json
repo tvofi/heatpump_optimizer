@@ -16742,10 +16742,10 @@
    ],
    "brief": "Open solver-optimality carries of R11-D0-SOLVER-BASINS (#4197 merged): D0-s1-01 at the five-start set of main, the flat-fee finding (the fee solve finds a lower-objective basin than the no-fee solve), the warm residual and the non-monotone stage, the two-descent solve scoring above one arm alone, and the stress.py budget ruling (pending the owner).",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r11-d0-solver-basins-p2-optc-r2",
     "note": "Closed 2026-12-10 on the orchestrator ruling (B) under mandate 6893738184 (DECIDED 03:11Z): D0-s1-01 stays an accepted residual at main five-start DHW seed set. Measured at handoff-body/r11-d0-solver-basins-p2 93785e8e (head da351f75): seven starts close the gap (winter_typical 88.534453 -> 87.776365, winter_moderate 107.087218 -> 106.856303) but need the owner-away replay cpu_ratio 589.68 -> 1022.81 and break the flat-fee null control on Nehalem; no raise, null control untouched, no PR.",
-    "commit": "ee1f4a5ee894e51138e9ff032dee5eaa4f9a22e2",
+    "commit": "3d7b9f6f88b39f038ec22b5887984ea524913536",
     "pr": 4240
    }
   },
