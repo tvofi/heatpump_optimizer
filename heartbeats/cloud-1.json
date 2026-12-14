@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T20:42:25Z",
+  "updated_at": "2026-12-14T20:51:12Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-14T20:42:25Z",
-      "step": "running golden, env_drift & doc_claims"
+      "last_activity_at": "2026-12-14T20:51:12Z",
+      "step": "running card.mjs & final gates"
     },
     {
       "id": "fix-docs-screenshots",
       "role": "fixer",
       "started_at": "2026-12-14T19:10:09Z",
-      "last_activity_at": "2026-12-14T20:42:25Z",
-      "step": "running enumerate.py mutant proofs"
+      "last_activity_at": "2026-12-14T20:51:12Z",
+      "step": "running archscore & prepr checks"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-14T20:42:25Z",
-      "step": "repairing PR #4297 arch-score & typing"
+      "last_activity_at": "2026-12-14T20:51:12Z",
+      "step": "repairing PR #4297"
     }
   ],
-  "load_avg": "4.11",
-  "mem_free_mb": 6302,
-  "note": "3/3 active (fix-ai-setup-assistant-p2, fix-docs-screenshots, fix-4297-p3c); 0 free slots"
+  "load_avg": "3.10",
+  "mem_free_mb": 6284,
+  "note": "heartbeat due: 3/3 active; 0 free slots"
 }
