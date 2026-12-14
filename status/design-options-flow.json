@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "b25a7749a362fe83988e89f67cc8d796",
-  "updated_at": "2026-12-14T23:55:55Z",
-  "note": "designing R11-OPTIONS-FLOW-CONSOLIDATION hierarchy"
+  "pushed_refs": [
+    "refs/heads/design/r11-options-flow-consolidation"
+  ],
+  "updated_at": "2026-12-14T23:57:20Z",
+  "note": "committed design.md at 199df2d1f7: 7 L1 categories (menu_overview_setup, find_setting, menu_comfort_hot_water, menu_savings_energy, menu_heating_building, menu_sensors, menu_learning_system)"
 }
