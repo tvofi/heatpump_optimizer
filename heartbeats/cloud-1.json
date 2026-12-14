@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T16:17:08Z",
+  "updated_at": "2026-12-14T16:20:50Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-hybrid-source-p3c-r2",
       "role": "fixer",
       "started_at": "2026-12-14T14:47:44Z",
-      "last_activity_at": "2026-12-14T16:16:55Z",
-      "step": "running tests/card.mjs"
+      "last_activity_at": "2026-12-14T16:20:30Z",
+      "step": "running verification checks"
     },
     {
       "id": "fix-hybrid-source-p4-r2",
       "role": "fixer",
       "started_at": "2026-12-14T14:34:24Z",
-      "last_activity_at": "2026-12-14T16:16:55Z",
+      "last_activity_at": "2026-12-14T16:20:30Z",
       "step": "running final verification"
     },
     {
-      "id": "fix-d0-guess-energy-seed",
-      "role": "fixer",
-      "started_at": "2026-12-14T14:34:24Z",
-      "last_activity_at": "2026-12-14T16:16:55Z",
-      "step": "finalizing prepr and push"
+      "id": "rev-4289-9f293502",
+      "role": "reviewer",
+      "started_at": "2026-12-14T16:20:36Z",
+      "last_activity_at": "2026-12-14T16:20:36Z",
+      "step": "setting up rev-4289 worktree"
     }
   ],
-  "load_avg": "3.40",
-  "mem_free_mb": 5482,
-  "note": "polling queue; 3/3 active"
+  "load_avg": "3.37",
+  "mem_free_mb": 6311,
+  "note": "completed d0-guess-energy-seed; claimed rev-4289-9f293502; 3/3 active"
 }
