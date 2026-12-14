@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "d8493c32eacaed8778520949a2e84d6e",
-  "updated_at": "2026-12-14T07:24:37Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T08:48:02Z",
+  "note": "dropped: PR 4240 merged as v10.4.7 e44d291e34"
 }
