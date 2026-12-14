@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "9ff49b2ad1170b4f0739aaa1ec1b8dac",
-  "updated_at": "2026-12-14T01:07:29Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/design/r11-zero-power-builds-t3"
+  ],
+  "updated_at": "2026-12-14T04:57:35Z",
+  "note": "Pushed zero-raise D9 design 5b13f25a883e (away cpu_ratio 514.65 <= 802.15, module_excess_loc 21584 <= 21592)"
 }
