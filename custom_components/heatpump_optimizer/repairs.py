@@ -14,7 +14,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
 
-from . import scenario_offer
 from .const import (
     CONF_SCENARIO_CURRENCY_FACTOR,
     CONF_SCENARIO_ENTITY,
@@ -75,6 +74,8 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
     async def _apply_connect(
         self, entry: Any, user_input: dict[str, Any], feed_cur: str
     ) -> dict[str, str]:
+        from . import scenario_offer
+
         entity_id = user_input.get(CONF_SCENARIO_ENTITY)
         factor = finite_float(user_input.get(CONF_SCENARIO_CURRENCY_FACTOR))
         if factor is None or not (0.001 <= factor <= 1000.0):
@@ -99,6 +100,8 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
         return {}
 
     def _offer_schema(self, user_input: dict[str, Any] | None) -> vol.Schema:
+        from . import scenario_offer
+
         cands = scenario_offer.candidate_external_entities(self.hass)
         given = user_input if isinstance(user_input, dict) else {}
         default_ent = given.get(CONF_SCENARIO_ENTITY) or (cands[0] if cands else None)
@@ -123,6 +126,8 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
+        from . import scenario_offer
+
         entry = scenario_offer.target_hpo_entry(self.hass, self.data)
         merged = (
             {**(getattr(entry, "data", {}) or {}), **(getattr(entry, "options", {}) or {})}
@@ -156,7 +161,7 @@ async def async_create_fix_flow(
 ) -> RepairsFlow:
     if issue_id == ISSUE_DHW:
         return DhwSetpointRepairFlow()
-    if issue_id == scenario_offer.ISSUE_EXTERNAL_OFFER:
+    if issue_id == "scenario_external_offer":
         return ScenarioExternalOfferRepairFlow()
     if issue_id == ISSUE_SPACE:
         return ConfirmRepairFlow()

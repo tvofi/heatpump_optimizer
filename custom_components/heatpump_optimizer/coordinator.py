@@ -48,7 +48,6 @@ from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-from . import scenario_offer, scenario_savings
 from .entity import action_heating_channels
 from .payload import (
     AwayFold,
@@ -3647,7 +3646,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         boost.spawn_restore_session(
             self, self._spawn, self._adopt_away_override, config, self._entity_state
         )
-        scenario_offer.register_backfill_runtime(hass, entry, opt_config, self._thermal_model, self._spawn, self.async_request_refresh)
+        if config.scenario_savings_enabled:
+            from . import scenario_offer
+
+            scenario_offer.register_backfill_runtime(hass, entry, opt_config, self._thermal_model, self._spawn, self.async_request_refresh)
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             hass.async_create_task(self.async_request_refresh()), 60.0 * config.optimization_interval)
@@ -7859,6 +7861,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Prices, the capacity tariff and PV, i.e. what a kWh actually costs."""
         tariff = self._capacity_tariff()
         forecast = self._weather_forecast
+        scen_cfg = _ctx_of(self)._config
+        now_view = dt_util.now()
+        if scen_cfg.scenario_savings_enabled:
+            from . import scenario_offer
+
+            savings_fields: dict[str, Any] = scenario_offer.grid_view_bundle(
+                self.hass, scen_cfg, self._ledger, self._current_spot_price(), now_view
+            )
+        else:
+            savings_fields = {
+                "savings_months": self._ledger.savings_months(
+                    now_view, wood_configured=wood_furnace_on(scen_cfg)
+                )
+            }
         return {
             "current_price": self._get_current_price(),
             # The level the advisors' monthly figures are priced at (#2257).
@@ -7891,9 +7907,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "peak_month": self._peak_tracker.month,
             "pv_enabled": _ctx_of(self)._config.pv_enabled,
             "pv": self._pv_summary,
-            **scenario_offer.grid_view_bundle(
-                self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now()
-            ),
+            **savings_fields,
             "receipts": [self._month_reports[k] for k in sorted(self._month_reports)],
             "plan_replay": self._accuracy.replay(dt_util.now()),
         }
@@ -8116,7 +8130,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "ledger", {"price_tiles": {name: part}}))
         finally:
             self._book_starts(self._start_counter.restore(stored.get("starts") if stored else None))
-            scenario_offer.on_ledger_loaded(self.hass, self.entry, self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
+            if _ctx_of(self)._config.scenario_savings_enabled:
+                from . import scenario_offer
+
+                scenario_offer.on_ledger_loaded(self.hass, self.entry, self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
 
     def _schedule_ledger_save(self) -> None:
         """Persist the ledger without blocking the settlement path."""
@@ -9835,6 +9852,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 if power_frozen in (None, "defrosting"):
                     self._settle_defrost(sample, defrost_window)
 
+        scen_pending: dict[str, Any] = {}
+        if ctx._config.scenario_savings_enabled:
+            from . import scenario_offer
+
+            scen_pending = scenario_offer.pending_scenario_field(self.hass, ctx._config, self._current_spot_price(), now)
         self._pending_prediction = {
             "when": now,
             # The meter sees the whole heat pump, so the prediction it is compared against is the whole
@@ -9869,7 +9891,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in SETTLEMENT_KEYS},
             # On a wood house, whether wood heats it and, where it does, its fuel.
             **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
-            **scenario_offer.pending_scenario_field(self.hass, ctx._config, self._current_spot_price(), now),
+            **scen_pending,
         }
     def _dhw_probe_temperature(self) -> float | None:
         """The tank's MEASURED temperature, or ``None`` when there is none.
@@ -10051,10 +10073,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         energy = max(0.0, actual * elapsed_hours)
         scen_ctx = _ctx_of(self)
         settled = self._ledger.observe_spot_and_settle_savings(when, spot, pending, energy, elapsed_hours)
-        now_utc = dt_util.utcnow()
-        scenario_savings.book_interval(
-            self._ledger, when, scen_ctx._config, pending, energy, elapsed_hours, settled, utc_now=now_utc
-        )
+        if settled and scen_ctx._config.scenario_savings_enabled:
+            from . import scenario_savings
+
+            now_utc = dt_util.utcnow()
+            scenario_savings.book_interval(
+                self._ledger, when, scen_ctx._config, pending, energy, elapsed_hours, settled, utc_now=now_utc
+            )
         # T6 #65: the operation score's day book samples every interval
         # too — the flat-consumer baseline it replays against is the
         # time-mean spot price, idle hours included, but only hours whose
