@@ -12,7 +12,7 @@
       "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator._space_demand_kw",
       "evidence": {
         "command": "PYTHONPATH=tests/hastub python3 tools/audit/round10/study-reseed/reparam_sites.py",
-        "value": "43.7 % low on the test house (owner install figure cited by commit 2c42ba4a0)",
+        "value": "43.7 % low on the test house (live install figure cited by commit 2c42ba4a0)",
         "baseline_sha": "17f1c55fa",
         "machine": "macOS arm64, Python 3.11",
         "thread_factor": 1.0,

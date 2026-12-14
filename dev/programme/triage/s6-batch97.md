@@ -23,8 +23,8 @@ Instances:
   - "Carry 4 and Carry 6 ... not done. They read a live diagnostics bundle's learner snapshots,
     which the replay export does not carry".
   - "Carry 8 (D15 L6 ...): not done; it needs a live bundle's self-test record".
-  - "Carry 9 (R10-SCORES' `--bundle PATH` scale-drift harness ...): not done; it needs the
-    owner's diagnostics bundle".
+  - "Carry 9 (R10-SCORES' `--bundle PATH` scale-drift harness ...): not done; it needs a live
+    diagnostics bundle".
 - **No open group reads a bundle.** A regex over the roster branch's groups for
   `diagnostics bundle|live bundle|--bundle` matches:
   - groups that are `done`: R10-PARAMS-OWNER, R10-SAV-COMFORT, R10-DIAG-REDACT and
@@ -56,7 +56,7 @@ Instances:
   - So the rule already keys on the last report. A meter that writes no state for 238 min is
     silent to Home Assistant, and no field a bundle carries would tell that apart from an outage.
     L6 itself says "historical only".
-- **Index 8 (the scale-drift harness) and indices 3 and 5 (`unhealthy_input`) need the owner's
+- **Index 8 (the scale-drift harness) and indices 3 and 5 (`unhealthy_input`) need a live
   bundle.**
   - `dev/audit/harnesses/r10_scores_envelope.py` takes `--bundle PATH` (line 37) and prints the
     stored scale and the grade on both bases.
@@ -101,7 +101,7 @@ Carry (R10-ROUND-PLAYBOOK, `s7/carries/b97-P352.txt`):
 > input silent all day names that input.
 >
 > (2) The R10-SCORES scale drift. Run `dev/audit/harnesses/r10_scores_envelope.py --bundle PATH`
-> on the owner's bundle, to measure the suspected 2.6x scale drift and the band on the owner's
+> on the live bundle, to measure the suspected 2.6x scale drift and the band on that
 > house.
 >
 > No figure is stated here that the bundle must supply. The README stays within its

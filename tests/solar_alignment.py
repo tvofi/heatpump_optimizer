@@ -114,7 +114,10 @@ def ramp_series(midnight, minutes: int = 15, span_hours: int = 36):
 
 print("== step alignment ==")
 
-client = OpenMeteoSolar(hass=None, latitude=60.0, longitude=17.0)
+#: The tree's placeholder location, the pair tests/debug_collect.py uses; the
+#: client reads it only to match an entry and to address a fetch.
+PLACE_LAT, PLACE_LON = 59.334591, 18.063240
+client = OpenMeteoSolar(hass=None, latitude=PLACE_LAT, longitude=PLACE_LON)
 coord, now, midnight = make_coordinator(client)
 client._forecast = ramp_series(midnight)
 
@@ -150,7 +153,7 @@ print("\n== resolution independence ==")
 
 # An hourly series must produce the same alignment: four consecutive steps read
 # the same hour, and that hour is the one containing now.
-client_h = OpenMeteoSolar(hass=None, latitude=60.0, longitude=17.0)
+client_h = OpenMeteoSolar(hass=None, latitude=PLACE_LAT, longitude=PLACE_LON)
 coord_h, now_h, midnight_h = make_coordinator(client_h)
 client_h._forecast = ramp_series(midnight_h, minutes=60)
 _, _, _, _, solar_h = coord_h._forecast_arrays()[:5]
@@ -180,7 +183,7 @@ check(
 
 print("\n== observed data wins ==")
 
-client_o = OpenMeteoSolar(hass=None, latitude=60.0, longitude=17.0)
+client_o = OpenMeteoSolar(hass=None, latitude=PLACE_LAT, longitude=PLACE_LON)
 coord_o, _, midnight_o = make_coordinator(client_o)
 client_o._forecast = ramp_series(midnight_o)
 # A flat observed series covering the whole day must override the ramp.
@@ -199,7 +202,7 @@ print("\n== fallbacks ==")
 
 # Past the published horizon the weather entity's value must survive rather
 # than being overwritten with zero.
-client_s = OpenMeteoSolar(hass=None, latitude=60.0, longitude=17.0)
+client_s = OpenMeteoSolar(hass=None, latitude=PLACE_LAT, longitude=PLACE_LON)
 coord_s, _, midnight_s = make_coordinator(client_s, weather_solar=123.0)
 client_s._forecast = ramp_series(midnight_s, span_hours=2)
 _, _, _, _, solar_s = coord_s._forecast_arrays()[:5]
@@ -219,7 +222,7 @@ check(
 )
 
 # An empty client must not blank out solar either.
-empty_client = OpenMeteoSolar(hass=None, latitude=60.0, longitude=17.0)
+empty_client = OpenMeteoSolar(hass=None, latitude=PLACE_LAT, longitude=PLACE_LON)
 coord_e, _, _ = make_coordinator(empty_client, weather_solar=456.0)
 _, _, _, _, solar_e = coord_e._forecast_arrays()[:5]
 check(

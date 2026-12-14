@@ -2,7 +2,7 @@
 
 Before doing any work, read `CLAUDE.md` in the repository and all related rules files (`.claude/rules/`, and the role contract for your seat under `tools/audit/briefs/`), and follow them. Pass this rule on in every sub-agent brief you write.
 
-Never refer to the project owner as "Tim" anywhere, especially on the public repository (PR bodies, commits, comments, issues, delivery notes). Call them "tvofi". A PR body's attribution line is `_Requested by **tvofi**_` and carries no claude.ai project link. Pass this rule on in every sub-agent brief you write.
+Refer to the project owner only as "tvofi", everywhere, especially on the public repository (PR bodies, commits, comments, issues, delivery notes), never by a personal name. A PR body's attribution line is `_Requested by **tvofi**_` and carries no claude.ai project link. Pass this rule on in every sub-agent brief you write.
 
 Role and mechanics as RC1 (root-cause.md; cloud seat; countermeasure on handoff/r9-rc2-<topic>; report back through the coordinator to the round-9 orchestrator).
 

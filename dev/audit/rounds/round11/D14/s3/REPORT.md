@@ -52,7 +52,7 @@ whole job). Null (no job in flight): 0.04 s. Perturbation (unload also runs
 
 ### D14-s3-03 (P10, medium) -- schedule pricing simulates on the event loop
 `p10_routes.py --arm owner-1h`: 384 `ThermalModel.simulate_step` calls on the loop over
-2 replayed cycles of the owner's day (773 over 4 on the 2 h arm), every one on the stack
+2 replayed cycles of the recorded day (773 over 4 on the 2 h arm), every one on the stack
 `_compute_baseline_power <- reference_day <- whatif.schedule_days <- async_simulate <-
 _maybe_run_fuse_advisor`; 18.8 ms of loop CPU here (provisional). `tests/replay.py`'s P10
 barrier replays only the DHW-only synthetic day and reads 0 (so does this harness on it).

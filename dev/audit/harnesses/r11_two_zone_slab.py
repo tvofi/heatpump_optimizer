@@ -3,7 +3,7 @@
     PYTHONPATH=tests/hastub:tests:custom_components \\
         python3 dev/audit/harnesses/r11_two_zone_slab.py
 
-The finder's harness (``r10_sav_held_install.py``) reads the owner's replay
+The finder's harness (``r10_sav_held_install.py``) reads the recorded replay's
 install, the one committed bundle with a two-zone valve-fed slab. This one
 reads the golden fixtures' two-zone house (``profiles.house(two_zone=True)``,
 valve ``manual`` at 21 C, 750 l buffer capped at 70 C: ``valve_storage``'s

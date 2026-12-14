@@ -8005,7 +8005,7 @@ const slotHit = (card, key) => {
 //    large install the user's own probe was simply not in the list, with no
 //    way to reach it. That is the case above, on every install big enough.
 //  - Options were friendly names only. The reporter's two wood-tank probes
-//    are both called "Vedpanna temperatur"; one of them is silently
+//    are both called "Example sensor"; one of them is silently
 //    `..._2`. A list of identical labels is a list nobody can choose from.
 {
   const MAX = vm.runInContext("PICKER_MAX_OPTIONS", ctx);
@@ -8063,30 +8063,30 @@ const slotHit = (card, key) => {
         friendly_name: `Probe ${String(i).padStart(3, "0")}` },
     };
   }
-  bigStates["sensor.vedpanna_temperatur_temperature"] = {
+  bigStates["sensor.example"] = {
     state: "71.2", attributes: { unit_of_measurement: "°C",
-      friendly_name: "Vedpanna temperatur" } };
-  bigStates["sensor.vedpanna_temperatur_temperature_2"] = {
+      friendly_name: "Example sensor" } };
+  bigStates["sensor.example_2"] = {
     state: "48.9", attributes: { unit_of_measurement: "°C",
-      friendly_name: "Vedpanna temperatur" } };
+      friendly_name: "Example sensor" } };
 
   // (a) A slot that HAS an entity shows it, and shows it selected -- even
   //     when the install is far too big for it to survive the render cap.
   const assignedTopo = setupTopo();
   assignedTopo.slots = assignedTopo.slots.map((s) =>
     s.key === "wood_tank_top_entity"
-      ? { ...s, entity: "sensor.vedpanna_temperatur_temperature_2" }
+      ? { ...s, entity: "sensor.example_2" }
       : s);
   const big = mkSetup(assignedTopo, bigStates);
   openPicker(big, "wood_tank_top_entity");
   const p1 = pickerOf(big);
   const mine = p1.options.find((o) =>
-    o.value === "sensor.vedpanna_temperatur_temperature_2");
+    o.value === "sensor.example_2");
   check("a slot's own entity is offered even on an install past the cap",
     !!mine, `${p1.options.length} options rendered, cap ${MAX}`);
   check("and it is the option the picker comes up on",
     !!mine && mine.selected && p1.selected.length === 1 &&
-    p1.selected[0].value === "sensor.vedpanna_temperatur_temperature_2",
+    p1.selected[0].value === "sensor.example_2",
     `selected: ${JSON.stringify(p1.selected)}`);
   check("so the placeholder is NOT what a configured slot shows",
     !p1.options.some((o) => o.value === "" && o.selected),
@@ -8099,7 +8099,7 @@ const slotHit = (card, key) => {
   await clickBtn(big, ".sp-save");
   check("Assign on an untouched configured slot never clears it",
     calls.length === 1 &&
-    calls[0][2].entity_id === "sensor.vedpanna_temperatur_temperature_2",
+    calls[0][2].entity_id === "sensor.example_2",
     JSON.stringify(calls));
 
   // ...and every option carries its entity id (possibly middle-ellipsised),
@@ -8112,14 +8112,14 @@ const slotHit = (card, key) => {
   const pickerLabelIds = fn("pickerLabelIds");
   const shownIds = p1.options.filter((o) => o.value).map((o) => o.value);
   const idLabels = pickerLabelIds(shownIds);
-  const twins = p1.options.filter((o) => /vedpanna/.test(o.value));
+  const twins = p1.options.filter((o) => /example/.test(o.value));
   check("every option shows its (possibly ellipsised) entity id next to the friendly name",
     p1.options.filter((o) => o.value).every((o) => o.text.includes(idLabels[o.value])),
     p1.options.filter((o) => o.value && !o.text.includes(idLabels[o.value]))
       .slice(0, 3).map((o) => `${o.value} -> ${o.text}`).join("; "));
   check("so the two identically-named wood-tank probes are tellable apart",
     twins.length === 2 && twins[0].text !== twins[1].text &&
-    twins.every((o) => /Vedpanna temperatur/.test(o.text)),
+    twins.every((o) => /Example sensor/.test(o.text)),
     twins.map((o) => o.text).join(" | "));
   // D4-s1-03: the native listbox clips (never ellipsises) an option's
   // trailing text at a fixed pixel width. And the id used to come LAST,
@@ -8201,14 +8201,14 @@ const slotHit = (card, key) => {
       .matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
     return opts;
   };
-  const byName = reachable("vedpanna");
+  const byName = reachable("example");
   check("typing part of a friendly name reaches an entity past the cap",
-    byName.includes("sensor.vedpanna_temperatur_temperature") &&
-    byName.includes("sensor.vedpanna_temperatur_temperature_2"),
+    byName.includes("sensor.example") &&
+    byName.includes("sensor.example_2"),
     `${byName.length} options: ${byName.slice(0, 4).join(", ")}`);
-  const byId = reachable("TEMPERATURE_2");
+  const byId = reachable("EXAMPLE_2");
   check("and typing part of an entity id does too, case-insensitively",
-    byId.includes("sensor.vedpanna_temperatur_temperature_2"),
+    byId.includes("sensor.example_2"),
     `${byId.length} options: ${byId.slice(0, 4).join(", ")}`);
   const deep = reachable("probe 387");
   check("an entity 387 places down the alphabet is one search away",
@@ -8221,7 +8221,7 @@ const slotHit = (card, key) => {
     /nothing matches/i.test(emptyNote.textContent || ""),
     emptyNote.textContent);
   // Narrowing below the cap drops the truncation notice.
-  typeFilter(fresh, "vedpanna");
+  typeFilter(fresh, "example");
   check("and once the list fits, the footnote stops warning about the cap",
     !/\bof 40\d/.test(
       fresh.shadowRoot.querySelector(".sp-note").textContent || ""),
@@ -8246,7 +8246,7 @@ const slotHit = (card, key) => {
     `${JSON.stringify(saveBtn.textContent)} ` +
     `class=${saveBtn.className}`);
   check("and the warning names the entity that would be lost",
-    /vedpanna_temperatur_temperature_2/.test(clearing.setup.note || ""),
+    /example_2/.test(clearing.setup.note || ""),
     clearing.setup.note);
   await clickBtn(clearing, ".sp-save");
   check("a second, deliberate click does clear it",
@@ -8274,7 +8274,7 @@ const slotHit = (card, key) => {
   openPicker(rearm, "wood_tank_top_entity");
   chooseInSelect(rearm, "");
   await clickBtn(rearm, ".sp-save");
-  chooseInSelect(rearm, "sensor.vedpanna_temperatur_temperature");
+  chooseInSelect(rearm, "sensor.example");
   check("picking something else disarms the clear",
     rearm.setup.pendingClear === false &&
     !rearm.shadowRoot.querySelector(".sp-save").classList.contains("confirm"),
@@ -9881,7 +9881,7 @@ const slotHit = (card, key) => {
 // absent reads as "(not configured)" and Assign writes that absence back as a
 // clearance. That production line has been there since v5.1.4 — and until now
 // nothing reached it. The scenario above assigns
-// `sensor.vedpanna_temperatur_temperature_2`, which sorts BEFORE 400
+// `sensor.example_2`, which sorts BEFORE 400
 // `sensor.zz_probe_*` and therefore lands inside the cap on its own merits;
 // replacing `if (chosen && !listed.has(chosen))` with `if (false)` left the
 // whole suite green. Three ordinary ways an assignment falls outside the list
@@ -13892,6 +13892,80 @@ check("without an indoor reading the corner now label is absent",
       check(`UX-HEALTH E: every published COP code has its own ${lang} words`,
         copCodes.length > 0 && missing.length === 0, `${copCodes.length} codes; missing ${missing.join(",")}`);
     }
+
+    // R11-OUTSIDE-COP-SOURCE-CARD (rasenschachmatt on #4013): under a map
+    // (`cop.basis`) the COP reading says the map is in force and that what is
+    // learned is one correction factor on it. With learning off it is a stated
+    // reading of the map, never a wait. Rows: meter none, electric only, heat
+    // metered, estimated inputs, the COP sensor, and a watched COP.
+    const S = fn("STRINGS");
+    const unq = (h) => h.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+    const copRowIn = (cop, lang) => unq(rowOf(modelOf(modelStates({ cop }), lang), "cop"));
+    const meterRows = {
+      none: { cop_observability: "no_electric_meter" },
+      electric_only: { cop_observability: "not_measurable" },
+      heat_metered: { cop_observability: "heat_metered", watched_buckets: 3 },
+      estimated_inputs: { cop_observability: "estimated_inputs" },
+      cop_sensor: { cop_observability: "sensor", watched_buckets: 3 },
+      cop_sensor_estimate: { cop_observability: "sensor_estimate" },
+      unwatched: { watched_buckets: 0, cop_refusal: "duty_floor" },
+    };
+    for (const lang of Object.keys(S)) {
+      const on = Object.entries(meterRows).filter(([, over]) =>
+        !copRowIn({ scale: 0.97, samples: 12, alarm: false, watched_buckets: 2, basis: "map", ...over }, lang)
+          .includes(S[lang]["health.cop_map_learns"])).map(([k]) => k);
+      check(`COP-SOURCE-CARD: with learning on under a map every meter row says the map is in force and one factor is learned (${lang})`,
+        on.length === 0 && !!S[lang]["health.cop_map_learns"], `missing on ${on.join(",")}`);
+      const offRows = Object.entries(meterRows).map(([k, over]) => [k, copRowIn({ scale: 1.1, samples: 12, alarm: false,
+        watched_buckets: 0, basis: "map", ...over, cop_refusal: "cop_learning_off" }, lang)]);
+      const offBad = offRows.filter(([, r]) => !r.includes(S[lang]["health.cop_map_fixed"])
+        || !r.includes(S[lang]["health.model_cop_map"].replace("{v}", "1.10"))
+        || r.includes(S[lang]["health.cop_map_learns"]) || r.includes(S[lang]["health.cop_reason_cop_learning_off"])).map(([k]) => k);
+      check(`COP-SOURCE-CARD: with learning off under a map every meter row is the map's stated reading at its scale (${lang})`,
+        offBad.length === 0 && !!S[lang]["health.cop_map_fixed"], `bad on ${offBad.join(",")}`);
+    }
+    // A map's alarm keeps its alarm, and says the map too.
+    const mapAlarm = copRowIn({ scale: 0.8, alarm: true, watched_buckets: 3, basis: "map" });
+    check("COP-SOURCE-CARD: under a map an alarm stays an alarm and names the map",
+      /Below its own history/.test(mapAlarm) && mapAlarm.includes(S.en["health.cop_map_learns"]), mapAlarm);
+    // DHW axis: the COP reading is one learner over both duties, so an install
+    // with no tank reads the same COP row as one with a tank, map on or off.
+    const noTank = (cop) => {
+      const st = modelStates({ cop, tank_cooling: null });
+      delete st[DEFAULT_DHW];
+      st[DEFAULT_SPACE].attributes.setup_topology.dhw = false;
+      return unq(rowOf(modelOf(st), "cop"));
+    };
+    const dhwRows = [{ cop_refusal: "cop_learning_off", watched_buckets: 0 }, { watched_buckets: 2 }].map((over) => {
+      const cop = { scale: 1.1, alarm: false, basis: "map", ...over };
+      return [noTank(cop), copRowIn(cop)];
+    });
+    check("COP-SOURCE-CARD: DHW none and a tank read the same map COP row, learning off and on",
+      dhwRows.every(([a, b]) => a === b && a.includes("Your map") === b.includes("Your map") && a.length > 0)
+      && dhwRows[0][0].includes(S.en["health.cop_map_fixed"]) && dhwRows[1][0].includes(S.en["health.cop_map_learns"]),
+      JSON.stringify(dhwRows));
+    // An alarm latched before learning was turned off is still an alarm, never the map's quiet reading.
+    const offAlarm = copRowIn({ scale: 0.8, alarm: true, watched_buckets: 3, basis: "map", cop_refusal: "cop_learning_off" });
+    check("COP-SOURCE-CARD: under a map with learning off a standing alarm still reads as the alarm",
+      /Below its own history/.test(offAlarm) && !offAlarm.includes(S.en["health.cop_map_fixed"]), offAlarm);
+    // Null control: on the nameplate law (`basis` absent) no row gains a map word,
+    // learning off keeps its own words, and a basis other than "map" reads as the nameplate.
+    const plate = [...Object.values(meterRows), { cop_refusal: "cop_learning_off", watched_buckets: 0 }].map((over) =>
+      [copRowIn({ scale: 0.97, alarm: false, watched_buckets: 2, ...over }),
+        copRowIn({ scale: 0.97, alarm: false, watched_buckets: 2, basis: "zz_other", ...over })]);
+    check("COP-SOURCE-CARD: null control: the nameplate law's rows carry no map words, and an unknown basis reads as the nameplate",
+      plate.every(([a, b]) => a === b && !a.includes(S.en["health.cop_map_learns"]) && !a.includes("Your map"))
+      && plate[plate.length - 1][0].includes(S.en["health.cop_reason_cop_learning_off"]), JSON.stringify(plate.map(([a]) => a.slice(-160))));
+    // The learning row: an observed-COP sensor that states learning off (no
+    // `waiting_for`) is no wait, so no COP row sits under "Still learning".
+    const offSt = modelStates({ cop: { scale: 1.1, watched_buckets: 0, basis: "map", cop_refusal: "cop_learning_off" } });
+    offSt[`${PFX}_learning_observed_cop`] = { state: "unknown", last_updated: "t1",
+      attributes: { waiting_for: null, last_refusal: "cop_learning_off" } };
+    const offPage = pageOf(mkHealth(offSt).html());
+    const waitSt = modelStates({ cop: { scale: 1.1, watched_buckets: 0, basis: "map", cop_refusal: "duty_floor" } });
+    const waitPage = pageOf(mkHealth(waitSt).html());
+    check("COP-SOURCE-CARD: learning off leaves no COP row under Still learning; a waiting sensor keeps it (null)",
+      !/Heat pump COP<span class="fact-sub">/.test(offPage) && /Heat pump COP<span class="fact-sub">[^<]*ran too little/.test(waitPage));
   }
 
   // Items 4 and 7, and #2809/#2815: Show lands on this entry's entities;

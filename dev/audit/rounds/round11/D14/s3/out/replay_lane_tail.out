@@ -7,10 +7,10 @@
 reading the recorder: SQLite database /tmp/tmphdyb2ope/home-assistant_v2.db
   ok   the synthetic fixture is what synthesize.py + export.py write
 
--- replay owner-2026-10-30-away.json
-  ok   owner-2026-10-30-away.json: the replay ran to the end
+-- replay install-away.json
+  ok   install-away.json: the replay ran to the end
   16 cycles over 82 entities in 2206.3 s; cost {'cpu_ratio': 534.6315, 'peak_kib': 2860.9, 'loop_cpu_ratio': 0.2487, 'timed': 7, 'traced': 8, 'ref_ms': 31.420883999999205, 'loop_ref_ms': 95.28723300002184}
-  record: owner-2026-10-30-away.json cpu_ratio=756.1 peak_kib=4046 loop_cpu_ratio=0.3517
+  record: install-away.json cpu_ratio=756.1 peak_kib=4046 loop_cpu_ratio=0.3517
   doubled arms not run: a real install's solve: 16 cycles, about 12 CPU-minutes a replay, so four would overrun the replay job; the arms run on the synthetic fixture
 
 -- replay synthetic-dhw-only.json
@@ -24,17 +24,17 @@ reading the recorder: SQLite database /tmp/tmphdyb2ope/home-assistant_v2.db
   ok   synthetic-dhw-only.json: the replay ran to the end (loop doubled)
   loop doubled: cost {'cpu_ratio': 2.5567, 'peak_kib': 1939.9, 'loop_cpu_ratio': 0.3193, 'injected_ratio': 1.0001, 'timed': 23, 'traced': 24, 'ref_ms': 30.877932999999302, 'loop_ref_ms': 94.42334199999891}
 
--- graded owner-2026-10-30-away.json
+-- graded install-away.json
   graded on the job's rulers: ref_ms 30.88 (class None), loop_ref_ms 95.29
-  ok   owner-2026-10-30-away.json: at least one cycle and one entity
-  ok   owner-2026-10-30-away.json: finite
-  ok   owner-2026-10-30-away.json: unit
-  ok   owner-2026-10-30-away.json: no_default
-  ok   owner-2026-10-30-away.json: agreement
-  ok   owner-2026-10-30-away.json: cycle
-  ok   owner-2026-10-30-away.json: not_frozen
-  ok   owner-2026-10-30-away.json: away
-  FAIL owner-2026-10-30-away.json: cycle_cost  [2 offender(s): cpu_ratio 534.6 over its budget 332.8 | loop_cpu_ratio 0.2487 over its budget 0.2154]
+  ok   install-away.json: at least one cycle and one entity
+  ok   install-away.json: finite
+  ok   install-away.json: unit
+  ok   install-away.json: no_default
+  ok   install-away.json: agreement
+  ok   install-away.json: cycle
+  ok   install-away.json: not_frozen
+  ok   install-away.json: away
+  FAIL install-away.json: cycle_cost  [2 offender(s): cpu_ratio 534.6 over its budget 332.8 | loop_cpu_ratio 0.2487 over its budget 0.2154]
 
 -- graded synthetic-dhw-only.json
   graded on the job's rulers: ref_ms 30.88 (class ref31), loop_ref_ms 95.29

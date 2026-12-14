@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.7
+# claims-for: 10.4.9
 #
-# v10.4.7: Hybrid second heat source reachable, diagnostics and export hardening, and delivery rows. The stamp empties the list; the
+# v10.4.9: performance-map COP source card and dateless replay placeholders. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 

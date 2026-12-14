@@ -1,3 +1,28 @@
+## v10.4.9
+
+**Patch stamp: 2 merges since v10.4.8: performance-map COP source card display and dateless replay fixture placeholders.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4282 Display the COP source on the card when a performance map is in force (`R11-OUTSIDE-COP-SOURCE-CARD`).
+
+### Evidence, tests and tooling
+
+- #4287 Replace dated replay fixture data, coordinates, and entity IDs with dateless placeholders.
+
+## v10.4.8
+
+**Patch stamp: 2 merges since v10.4.7: DHW-path first space-solve basin alignment and options-flow building page save-table consolidation.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4240 Align the DHW path's first space solve with the seven-start smooth-guess and thermostat-reference energy seeding (`R11-D0-SOLVER-BASINS-P2`).
+- #4271 Consolidate the options-flow building save path through the shared `_SAVES` table with `_building_finish` validation (`R11-AI-SETUP-ASSISTANT` part 1).
+
 ## v10.4.7
 
 **Patch stamp: 4 merges since v10.4.6: hybrid second heat source enabled (`#4001`), diagnostics/coordinate/export hardening, restart carry fix, and delivery rows.**
@@ -132,7 +157,7 @@ No action is needed to update.
 
 - #4241 The dependency graph is submitted on the daily run too, after its check, so a lost push event costs at most one red check.
 - #4231 Every mutation site in `comfort_band.py` is killed and pinned by boundary tests.
-- #4245 The owner replay CPU budget is re-derived over the two solver changes that raised it, and the replay job's time limit moves to 79 minutes.
+- #4245 The recorded replay CPU budget is re-derived over the two solver changes that raised it, and the replay job's time limit moves to 79 minutes.
 
 ## v10.4.0
 
