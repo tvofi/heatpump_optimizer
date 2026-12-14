@@ -1,0 +1,140 @@
+=== 2149 LINE_REVERT and 6036 STMT_DEL ===
+DRAWN: custom_components/heatpump_optimizer/optimizer.py:2149 LINE_REVERT (has_text=True) -> 'shipped = shipped if off is None or _off_breaches_hot_water(off, shipped) else _better_objective(shipped, off)'
+DRAWN: custom_components/heatpump_optimizer/optimizer.py:6038 LINE_REVERT (has_text=True) -> 'kept=_arm_state(self), dhw_shortfall_k=_dhw_shortfall_k(self._dhw_requirement, walk[4]),'
+DRAWN: custom_components/heatpump_optimizer/optimizer.py:2149 STMT_DEL (has_text=True) -> 'pass'
+DRAWN: custom_components/heatpump_optimizer/optimizer.py:6036 STMT_DEL (has_text=True) -> 'pass'
+
+=== custom_components/heatpump_optimizer/optimizer.py:2149 LINE_REVERT: rc=1 ===
+    File "tests/features_plan.py", line 166, in _cr_solve
+      now = _DS_T0 + timedelta(seconds=s)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      ...<2 lines>...
+      if hook is not None:
+      ^^^^^^^^^^^^^^^^^^^^
+    File "<mutchk>/custom_components/heatpump_optimizer/optimizer.py", line 4808, in optimize
+      result = _solve(self._warm_start_starts(n_steps), branch=_first_solve_branches(
+          self, space_pins, dhw_pins, repair_caps is not None))
+    File "<mutchk>/custom_components/heatpump_optimizer/optimizer.py", line 4800, in _solve
+      return self._optimize_with_dhw(horizon, planner)
+             ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+    File "<mutchk>/custom_components/heatpump_optimizer/optimizer.py", line 6046, in _optimize_with_dhw
+      shipped = _lowest_arm(self, arm_through, h.branch_descents)
+    File "<mutchk>/tests/plants.py", line 1118, in _wf_lowest_spy
+      out = _wf_real_lowest(*a, **k)
+    File "<mutchk>/custom_components/heatpump_optimizer/optimizer.py", line 2149, in _lowest_arm
+      shipped = shipped if off is None or _off_breaches_hot_water(off, shipped) else _better_objective(shipped, off)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^
+  NameError: name '_off_breaches_hot_water' is not defined
+
+=== custom_components/heatpump_optimizer/optimizer.py:6036 STMT_DEL: rc=1 ===
+    File "tests/features_plan.py", line 166, in _cr_solve
+      now = _DS_T0 + timedelta(seconds=s)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      ...<2 lines>...
+      if hook is not None:
+      ^^^^^^^^^^^^^^^^^^^^
+    File "<mutchk>/custom_components/heatpump_optimizer/optimizer.py", line 4808, in optimize
+      result = _solve(self._warm_start_starts(n_steps), branch=_first_solve_branches(
+          self, space_pins, dhw_pins, repair_caps is not None))
+    File "<mutchk>/custom_components/heatpump_optimizer/optimizer.py", line 4800, in _solve
+      return self._optimize_with_dhw(horizon, planner)
+             ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+    File "<mutchk>/custom_components/heatpump_optimizer/optimizer.py", line 6038, in _optimize_with_dhw
+      shipped = _lowest_arm(self, arm_through, h.branch_descents)
+    File "<mutchk>/tests/plants.py", line 1118, in _wf_lowest_spy
+      out = _wf_real_lowest(*a, **k)
+    File "<mutchk>/custom_components/heatpump_optimizer/optimizer.py", line 2150, in _lowest_arm
+      _arm_state(opt, shipped.kept)
+                      ^^^^^^^^^^^^
+  AttributeError: 'NoneType' object has no attribute 'kept'
+=== 2149 STMT_DEL ===
+=== custom_components/heatpump_optimizer/optimizer.py:2149 STMT_DEL: rc=1 ===
+
+=== Feature modules: the plan seam ===
+
+-- The all-off arm prices its hot water at its own walk (R11-NIGHTLY-COLD-RANK P2, #4183)
+  FAIL T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps  [max |priced - published coil read| 0.0000 K over 96 steps; max |credited - applied| 0.000000 kW over 96 steps (96 coil calls); P=_co_optimize B=_co_optimize Q=_co_optimize; loops 1; buffer a store True]
+  ok   every space solve starts inside the guess band [0.5 p_min, 0.8 p_max], which the fixture's shape leaves
+  ok   T1 unforced: the breaching all-off arm loses to a holding descended arm on breach-priced ranking
+  FAIL T1 with no buffer volume: the coil's forced all-off arm ships its self-priced build within both P1 caps  [max |priced - published coil read| 1.0981 K over 96 steps; max |credited - applied| 0.001516 kW over 96 steps (96 coil calls); P=_optimize_with_dhw B=_optimize_with_dhw Q=_optimize_with_dhw; loops 1; buffer a store False]
+  FAIL T2: with priced stops the all-off arm on a coil runs no priced-switch candidate and ships its loop build  [max |priced - published coil read| 2.4899 K over 96 steps; max |credited - applied| 0.021082 kW over 96 steps (96 coil calls); P=_co_optimize B=_co_optimize Q=_co_optimize; priced-switch arms ['both']]
+  ok   T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships
+  FAIL T5: on a clamped install the all-off arm's build is priced at the realised pair its walk reads  [max |priced - published coil read| 2.8683 K over 96 steps; max |credited - applied| 0.017241 kW over 96 steps (96 coil calls); P=_co_optimize B=_co_optimize Q=_co_optimize; max |W - (S, D)| 3.0000 kW over 1 published joint(s)]
+  ok   T6: a coil with no wood reading (no bottom probe) runs no self-pricing loop and keeps the priced-switch candidate
+  ok   T6: a coil with no wood reading (bottom probe) runs no self-pricing loop and keeps the priced-switch candidate
+  FAIL T7: with space blocked by the pump's mode the coil's all-off arm converges and, forced, ships in P1's caps  [forced max |priced - published coil read| 0.0000 K over 96 steps; max |credited - applied| 0.000000 kW over 96 steps (96 coil calls); P=_co_optimize B=_co_optimize Q=_co_optimize; natural max |priced - published coil read| 0.0000 K over 96 steps; max |credited - applied| 0.000000 kW over 96 steps (96 coil calls); P=_co_optimize B=_co_optimize Q=_co_optimize]
+  ok   the all-off arm scopes every space solve at the initial guess, a re-plan's warm start included
+  ok   the all-off arm's coil-present predicate is stable over the plans one solve walks
+  ok   the self-pricing loop withdraws a walk that does not repeat and ships its own converged build
+  ok   the shortfall helper reads the planned steps alone and returns 0.0 for absent or empty inputs
+
+5 of 14 ALL-OFF ARM SECTION CHECKS FAILED
+
+=== 6038 LINE_REVERT ===
+=== custom_components/heatpump_optimizer/optimizer.py:6038 LINE_REVERT: rc=1 ===
+
+=== Feature modules: the plan seam ===
+
+-- The all-off arm prices its hot water at its own walk (R11-NIGHTLY-COLD-RANK P2, #4183)
+  ok   T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps
+  ok   every space solve starts inside the guess band [0.5 p_min, 0.8 p_max], which the fixture's shape leaves
+  FAIL T1 unforced: the breaching all-off arm loses to a holding descended arm on breach-priced ranking  [breach_cost 0.0; site _co_optimize]
+  ok   T1 with no buffer volume: the coil's forced all-off arm ships its self-priced build within both P1 caps
+  ok   T2: with priced stops the all-off arm on a coil runs no priced-switch candidate and ships its loop build
+  ok   T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships
+  ok   T5: on a clamped install the all-off arm's build is priced at the realised pair its walk reads
+  ok   T6: a coil with no wood reading (no bottom probe) runs no self-pricing loop and keeps the priced-switch candidate
+  ok   T6: a coil with no wood reading (bottom probe) runs no self-pricing loop and keeps the priced-switch candidate
+  ok   T7: with space blocked by the pump's mode the coil's all-off arm converges and, forced, ships in P1's caps
+  ok   the all-off arm scopes every space solve at the initial guess, a re-plan's warm start included
+  ok   the all-off arm's coil-present predicate is stable over the plans one solve walks
+  ok   the self-pricing loop withdraws a walk that does not repeat and ships its own converged build
+  ok   the shortfall helper reads the planned steps alone and returns 0.0 for absent or empty inputs
+
+1 of 14 ALL-OFF ARM SECTION CHECKS FAILED
+
+=== FULL REVERT optimizer.py (41015b806c) vs HEAD tests ===
+=== FULL REVERT optimizer.py (41015b806c) vs HEAD tests: rc=1 ===
+
+=== Feature modules: the plan seam ===
+
+-- The all-off arm prices its hot water at its own walk (R11-NIGHTLY-COLD-RANK P2, #4183)
+  FAIL T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps  [max |priced - published coil read| 0.0000 K over 96 steps; max |credited - applied| 0.000000 kW over 96 steps (96 coil calls); P=_co_optimize B=_co_optimize Q=_co_optimize; loops 1; buffer a store True]
+  ok   every space solve starts inside the guess band [0.5 p_min, 0.8 p_max], which the fixture's shape leaves
+  FAIL T1 unforced: the breaching all-off arm loses to a holding descended arm on breach-priced ranking  [breach_cost 0.0; site _co_optimize]
+  ok   T1 with no buffer volume: the coil's forced all-off arm ships its self-priced build within both P1 caps
+  FAIL T2: with priced stops the all-off arm on a coil runs no priced-switch candidate and ships its loop build  [max |priced - published coil read| 2.4899 K over 96 steps; max |credited - applied| 0.021082 kW over 96 steps (96 coil calls); P=_co_optimize B=_co_optimize Q=_co_optimize; priced-switch arms ['both']]
+  ok   T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships
+  ok   T5: on a clamped install the all-off arm's build is priced at the realised pair its walk reads
+  ok   T6: a coil with no wood reading (no bottom probe) runs no self-pricing loop and keeps the priced-switch candidate
+  ok   T6: a coil with no wood reading (bottom probe) runs no self-pricing loop and keeps the priced-switch candidate
+  ok   T7: with space blocked by the pump's mode the coil's all-off arm converges and, forced, ships in P1's caps
+  ok   the all-off arm scopes every space solve at the initial guess, a re-plan's warm start included
+  ok   the all-off arm's coil-present predicate is stable over the plans one solve walks
+  ok   the self-pricing loop withdraws a walk that does not repeat and ships its own converged build
+  ok   the shortfall helper reads the planned steps alone and returns 0.0 for absent or empty inputs
+
+3 of 14 ALL-OFF ARM SECTION CHECKS FAILED
+
+=== HEAD optimizer.py vs MB features_plan.py ===
+=== HEAD optimizer.py vs MB (41015b806c) features_plan.py: rc=1 ===
+
+=== Feature modules: the plan seam ===
+
+-- The all-off arm prices its hot water at its own walk (R11-NIGHTLY-COLD-RANK P2, #4183)
+
+STDERR: Traceback (most recent call last):
+  File "<mutchk>/dev/audit/harnesses/r11_nightly_cold_rank_p2.py", line 155, in <module>
+    section()
+    ~~~~~~~^^
+  File "<mutchk>/dev/audit/harnesses/r11_nightly_cold_rank_p2.py", line 86, in section
+    exec(compile(code, path, "exec"), {"__name__": "__main__", "__file__": path})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/features_plan.py", line 192, in <module>
+    "off": ({0: _ml_space2, 588: _ml_t1_both}, {}),
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/features_plan.py", line 162, in _cr_solve
+    writes = []
+    
+AttributeError: module 'heatpump_optimizer.optimizer' has no attribute '_off_breaches_hot_water'
+
