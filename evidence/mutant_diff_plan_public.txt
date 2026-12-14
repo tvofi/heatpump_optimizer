@@ -1,0 +1,4 @@
+mutant_run: per-mutant timeout 30s (given)
+SURVIVED tools/audit/seat/plan_public.py:164 STMT_DEL  pass
+SURVIVED tools/audit/seat/plan_public.py:167 STMT_DEL  pass
+plan_public diff rc=1

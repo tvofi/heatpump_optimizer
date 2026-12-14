@@ -1,0 +1,4 @@
+mutant_run: per-mutant timeout 30s (given)
+PROOF tools/audit/seat/token_ledger.py:134 GUARD_OFF: killed by tools/audit/seat/token_ledger.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/token_ledger.py:152 GUARD_OFF: killed by tools/audit/seat/token_ledger.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/token_ledger.py:173 GUARD_OFF: killed by tools/audit/seat/token_ledger.py, which the diff changed; green on the head and on an inert edit

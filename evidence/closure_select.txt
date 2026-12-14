@@ -1,0 +1,68 @@
+########## scoped gate ##########
+  MODE: SCOPED -- 2 script(s) run, 39 scoped out.
+  changed files (16), measured against the recorded closures in tests/closures.json:
+      dev/programme/delivery/4300.md
+      tests/closures.json
+      tools/audit/seat/INSTRUMENTS.md
+      tools/audit/seat/instruments/plan_public.py.md
+      tools/audit/seat/instruments/policy_reread_check.py.md
+      tools/audit/seat/instruments/ref_privacy.py.md
+      tools/audit/seat/instruments/seat_gen.py.md
+      tools/audit/seat/instruments/session_yield.py.md
+      tools/audit/seat/instruments/token_ledger.py.md
+      tools/audit/seat/plan_public.py
+      tools/audit/seat/policy_reread_check.py
+      tools/audit/seat/ref_privacy.py
+      tools/audit/seat/seat_gen.py
+      tools/audit/seat/seat_gen_selftest.py
+      tools/audit/seat/session_yield.py
+      tools/audit/seat/token_ledger.py
+
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
+
+      SKIP  tests/arch_score.py  (closure: 166 files, no changed file is in its measured closure)
+      SKIP  tests/arch_score_head.py  (closure: 168 files, no changed file is in its measured closure)
+      SKIP  tests/backtest.py  (closure: 52 files, no changed file is in its measured closure)
+      SKIP  tests/block_duty.py  (closure: 152 files, no changed file is in its measured closure)
+      SKIP  tests/boost_drift_replay.py  (closure: 129 files, no changed file is in its measured closure)
+      SKIP  tests/boost_duration.py  (closure: 142 files, no changed file is in its measured closure)
+      SKIP  tests/card.mjs  (closure: 147 files, no changed file is in its measured closure)
+      SKIP  tests/card_drift.mjs  (closure: 145 files, no changed file is in its measured closure)
+      SKIP  tests/config_flow_steps.py  (closure: 176 files, no changed file is in its measured closure)
+      SKIP  tests/cycle_lane.py  (closure: 128 files, no changed file is in its measured closure)
+      SKIP  tests/debug_collect.py  (closure: 140 files, no changed file is in its measured closure)
+      SKIP  tests/deployment_shape.py  (closure: 167 files, no changed file is in its measured closure)
+      SKIP  tests/edge.py  (closure: 50 files, no changed file is in its measured closure)
+      SKIP  tests/env_drift.py  (closure: 237 files, no changed file is in its measured closure)
+      SKIP  tests/features.py  (closure: 189 files, no changed file is in its measured closure)
+      SKIP  tests/features_actuation.py  (closure: 153 files, no changed file is in its measured closure)
+      SKIP  tests/features_cycle.py  (closure: 126 files, no changed file is in its measured closure)
+      SKIP  tests/features_inputs.py  (closure: 128 files, no changed file is in its measured closure)
+      SKIP  tests/features_model.py  (closure: 162 files, no changed file is in its measured closure)
+      SKIP  tests/features_plan.py  (closure: 158 files, no changed file is in its measured closure)
+      SKIP  tests/features_surface.py  (closure: 167 files, no changed file is in its measured closure)
+      SKIP  tests/finite_boundary.py  (closure: 155 files, no changed file is in its measured closure)
+      SKIP  tests/frontend.py  (closure: 6 files, no changed file is in its measured closure)
+      SKIP  tests/golden.py  (closure: 239 files, no changed file is in its measured closure)
+      SKIP  tests/guard_pins.py  (closure: 130 files, no changed file is in its measured closure)
+      SKIP  tests/ha_contract.py  (closure: 37 files, no changed file is in its measured closure)
+      SKIP  tests/harness_headers.py  (closure: 459 files, no changed file is in its measured closure)
+      SKIP  tests/layout.py  (closure: 3 files, no changed file is in its measured closure)
+      SKIP  tests/manual_plan.py  (closure: 148 files, no changed file is in its measured closure)
+      SKIP  tests/md_tables.mjs  (closure: 10 files, no changed file is in its measured closure)
+      SKIP  tests/open_meteo.py  (closure: 5 files, no changed file is in its measured closure)
+      SKIP  tests/optimality.py  (closure: 54 files, no changed file is in its measured closure)
+      SKIP  tests/plan_view.py  (closure: 133 files, no changed file is in its measured closure)
+      SKIP  tests/solar_alignment.py  (closure: 127 files, no changed file is in its measured closure)
+      SKIP  tests/stress.py  (closure: 57 files, no changed file is in its measured closure)
+      SKIP  tests/structure.py  (closure: 124 files, no changed file is in its measured closure)
+      SKIP  tests/typing_ruler.py  (closure: 124 files, no changed file is in its measured closure)
+      SKIP  tests/validate.py  (closure: 50 files, no changed file is in its measured closure)
+      SKIP  tests/wood_advisor.py  (closure: 133 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+select rc=0
