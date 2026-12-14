@@ -1,0 +1,11 @@
+ROW scan t=-10 branch=True first=74.5944 both=76.8597 operand=76.9441 unpriced=76.8597 shipped=76.8597 excess=+0.0000
+ROW scan t=-8 branch=True first=63.9884 both=66.4205 operand=66.5695 unpriced=66.4205 shipped=66.4205 excess=+0.0000
+ROW scan t=-6 branch=True first=54.8615 both=57.1082 operand=57.1082 unpriced=57.5170 shipped=57.1082 excess=+0.0000
+ROW scan t=-4 branch=True first=47.2662 both=49.2794 operand=49.7320 unpriced=49.2794 shipped=49.2794 excess=+0.0000
+ROW scan t=-2 branch=True first=39.7898 both=42.7804 operand=42.8892 unpriced=42.7804 shipped=42.7804 excess=+0.0000
+ROW scan t=+0 branch=True first=34.3986 both=36.9595 operand=36.9595 unpriced=36.9713 shipped=36.9595 excess=+0.0000
+ROW scan t=+2 branch=True first=29.6212 both=31.8690 operand=31.8690 unpriced=31.8699 shipped=31.8690 excess=+0.0000
+ROW scan t=+4 branch=True first=25.4083 both=27.8588 operand=27.8588 unpriced=27.9080 shipped=27.8588 excess=+0.0000
+ROW scan t=+6 branch=True first=21.0482 both=24.3980 operand=24.3980 unpriced=24.2746 shipped=24.2746 excess=+0.1234
+ROW scan t=+8 branch=True first=17.8451 both=21.2782 operand=21.0426 unpriced=21.2782 shipped=21.0426 excess=+0.2356
+ROW scan t=+10 branch=True first=14.5125 both=17.8852 operand=18.0108 unpriced=17.8852 shipped=17.8852 excess=+0.0000

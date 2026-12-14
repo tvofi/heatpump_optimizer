@@ -1,0 +1,27 @@
+=== kernel=Haswell ===
+  prod_1e-6          obj=106.468948 breach=2385.988161 def=14.298550 space=80.2228 viol=0.0000
+  both_1e-5          obj=108.332559 breach=2385.988161 def=15.467134 space=80.7528 viol=0.0000
+  both_1e-4          obj=108.332559 breach=2385.988161 def=15.467134 space=80.7528 viol=0.0000
+  both_1e-3          obj=108.722029 breach=2385.988161 def=19.185056 space=78.4703 viol=0.0000
+  both_1e-2          obj=110.262289 breach=2385.988161 def=15.500322 space=83.0998 viol=0.0000
+  ms_only_1e-3       obj=108.127405 breach=2385.988161 def=17.839474 space=78.4972 viol=0.0000
+  restart_only_1e-3  obj=106.468948 breach=2385.988161 def=14.298550 space=80.2228 viol=0.0000
+  ms_only_1e-4       obj=108.127405 breach=2385.988161 def=17.839474 space=78.4972 viol=0.0000
+=== kernel=Sandybridge ===
+  prod_1e-6          obj=106.468947 breach=2385.988161 def=14.298552 space=80.2228 viol=0.0000
+  both_1e-5          obj=108.332559 breach=2385.988161 def=15.467134 space=80.7528 viol=0.0000
+  both_1e-4          obj=108.332559 breach=2385.988161 def=15.467134 space=80.7528 viol=0.0000
+  both_1e-3          obj=108.722029 breach=2385.988161 def=19.185055 space=78.4703 viol=0.0000
+  both_1e-2          obj=110.262289 breach=2385.988161 def=15.500322 space=83.0998 viol=0.0000
+  ms_only_1e-3       obj=108.722029 breach=2385.988161 def=19.185055 space=78.4703 viol=0.0000
+  restart_only_1e-3  obj=106.468947 breach=2385.988161 def=14.298552 space=80.2228 viol=0.0000
+  ms_only_1e-4       obj=108.332559 breach=2385.988161 def=15.467134 space=80.7528 viol=0.0000
+=== kernel=Nehalem ===
+  prod_1e-6          obj=106.468948 breach=2385.988161 def=14.298551 space=80.2228 viol=0.0000
+  both_1e-5          obj=108.332559 breach=2385.988161 def=15.467134 space=80.7528 viol=0.0000
+  both_1e-4          obj=108.332559 breach=2385.988161 def=15.467134 space=80.7528 viol=0.0000
+  both_1e-3          obj=108.722029 breach=2385.988161 def=19.185053 space=78.4703 viol=0.0000
+  both_1e-2          obj=110.262289 breach=2385.988161 def=15.500322 space=83.0998 viol=0.0000
+  ms_only_1e-3       obj=108.722029 breach=2385.988161 def=19.185053 space=78.4703 viol=0.0000
+  restart_only_1e-3  obj=106.468948 breach=2385.988161 def=14.298551 space=80.2228 viol=0.0000
+  ms_only_1e-4       obj=108.332559 breach=2385.988161 def=15.467134 space=80.7528 viol=0.0000

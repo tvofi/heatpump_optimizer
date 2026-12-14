@@ -1,0 +1,163 @@
+=== PR #4293 diff & mergeability ===
+base: 240838661218ac7ac4f571b86baad9beb1ffc4a0
+head: eca5da7a7fc262bbb5b7618703f6c4b154496985
+ custom_components/heatpump_optimizer/optimizer.py | 14 ++--
+ dev/programme/delivery/4293.md                    |  1 +
+ tests/optimality.py                               | 95 ++++++++++++++---------
+ 3 files changed, 67 insertions(+), 43 deletions(-)
+untouched VERSION/manifest/RELEASE_NOTES/roles diff lines: 0
+merge-tree: 089a3cbff6192e158580891af9cfabfd66b3729d
+=== VERSION & manifest ===
+10.4.9
+manifest version: 10.4.9
+## v10.4.9
+
+**Patch stamp: 2 merges since v10.4.8: performance-map COP source card display and dateless replay fixture placeholders.**
+
+No action is needed to update.
+=== budget_raise_gate ===
+# merge base 240838661218, head eca5da7a7fc2: 11 budget file(s): .claude/workflows/policy_budgets.json, dev/governance/config/machinery_budgets.json, dev/governance/config/machinery_target_budgets.json, tests/ci_budgets.json, tests/coverage_budgets.json, tests/cycle_budgets.json, tests/features_frozen_budgets.json, tests/mutation_budgets.json, tests/stress_budgets.json, tests/structure_budgets.json, tests/typing_budgets.json
+RESULT budget_raises=0 count
+PASS: no budget raise; no owner review is owed
+=== archscore ===
+Architecture score: dS +0.0000 NULL
+=== structure.py ===
+
+########## ratchet vs structure_budgets.json (recorded_at a4dd3e429c2b) ##########
+  ok   class_excess_loc 16606 <= 16606
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 133 <= 133
+  ok   coordinator_multiassigned_attrs 100 <= 100
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_methods 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 3 <= 3
+  ok   functions_cc_over_15 25 <= 25
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 10 <= 10
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 7512 <= 7512
+  ok   max_method_loc 361 <= 361
+  ok   methods_over_150 14 <= 14
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 21579 <= 21579
+  ok   name_kept_members 37 <= 37
+  ok   seam_cut_total 415 <= 415
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+=== comment_ratchet.py ===
+RESULT base=240838661218 files=229 long_units_base=2262 long_units_head=2261
+comment_ratchet: OK
+=== doc_claims.py ===
+-- fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+  ok   every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes
+  ok   null: the same texts read against a hold one minute longer are all found
+
+-- every mechanism number the prose states is the one production holds (I5, D5-s2-08)
+  ok   each of the 61 pairs is read from the text and states the production value
+  ok   null control: the four report-on-change probe ages planted back to one hour are four mismatches
+  ok   null control: the four report-on-change probe ages reworded are four unmatched pairs, not four skipped ones
+
+-- each reader fact has one home: no repeated paragraph or diagram, no unlinked document (I5, D5-s2-01)
+  ok   the corpus is README.md and every docs/*.md (anchor)
+  ok   no paragraph, fenced block or document breaks the one-home rule
+  ok   null control: a setup.md paragraph repeated in README is a dup_paragraph finding
+  ok   null control: how-it-works.md's sequence diagram copied into README is a dup_fence finding
+  ok   null control: CONTRIBUTING.md's one inbound link removed is a orphan_doc finding
+
+-- docs/setup.md's supported-installs table vs the code's gates (R11-DOCS-SUPPORTED-INSTALLS)
+  ok   docs/setup.md's block is the generator's output, line by line
+  ok   a page with no block is red (anchor)
+  ok   one flipped cell is red (null control)
+  ok   a production gate flipped moves the generated block (null control)
+  ok   the null-control row: a plan is published on every install --installs prints
+  ok   the observable reads false when the solve raises (its null control)
+  ok   every options-field gate is a row's or a declared not-user-facing one
+  ok   a new gated field no row names is red (null control)
+  ok   every row's gate is still referenced in its owning module
+  ok   a gate its module no longer references is red (null control)
+  ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
+
+ALL 473 checks PASSED
+=== env_drift --claims-only ===
+claims hygiene: origin/main ok
+=== mutation_table --pin-killed ===
+MUTANT custom_components/heatpump_optimizer/optimizer.py:2297 LINE_REVERT  *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),) if two_zone else ()),
+MUTANT custom_components/heatpump_optimizer/optimizer.py:2295 STMT_DEL  pass
+=== mutation_table --pin-killed ===
+  475 unpinned site(s) of 9473 candidate sites, 475 at the ratchet base 240838661218ac7ac4f571b86baad9beb1ffc4a0; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 1 production file(s) whose code this diff adds or modifies
+pin drivers: 32 of 38 recorded closures (scope changed: the scoped gate's selection; --scope full drives every closure)
+PIN KILLED -- 0 new unpinned site(s) against 240838661218ac7ac4f571b86baad9beb1ffc4a0 to drive
+
+PIN KILLED: nothing to pin
+=== carry_audit ===
+NOTE stale tree: eca5da7a7fc262bbb5b7618703f6c4b154496985 lacks origin/main 8f9ebc55344dc4c83d7d2b17f64114243d342723; roster read at origin/main
+CARRY-AUDIT #4293: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
+=== merge_train classify ===
+GREEN eca5da7a7fc262bbb5b7618703f6c4b154496985 pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced
+=== gh pr checks ===
+tests / nightly-status	fail	17s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160748	
+CodeQL	pass	47s	https://github.com/tvofi/heatpump_optimizer/runs/151832703661	
+arch-score / arch-score	pass	2m38s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160812	
+budget-raise-gate / budget-raise-gate	pass	1m21s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160723	
+cancel-superseded	pass	13s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339669590/job/151897837042	
+codeql / Analyze (actions)	pass	48s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160713	
+codeql / Analyze (javascript-typescript)	pass	1m27s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160753	
+codeql / Analyze (python)	pass	2m53s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160767	
+gate	pass	1m6s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339669590/job/151897839301	
+governance / env-matrix	pass	13m2s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160843	
+governance / instrument-self-tests	pass	25m1s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160759	
+governance / policy-docs	pass	3m29s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160960	
+governance / wave-script	pass	1m12s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160849	
+hassfest / hassfest	pass	27s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160411	
+pr-contract / pr-contract	pass	2m0s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151894458833	
+prelude	pass	1m14s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339669590/job/151897953694	
+tests / arch-instrument	pass	5s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833463189	
+tests / briefs	pass	1m53s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160628	
+tests / browser	pass	6m1s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833463303	
+tests / closure-scope	pass	1m36s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160681	
+tests / closures	pass	50m2s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833463336	
+tests / coverage	pass	1h17m23s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833463159	
+tests / coverage-ratchet	pass	15s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151892158907	
+tests / fast (3.14, 1/4)	pass	20m56s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833463335	
+tests / fast (3.14, 2/4)	pass	20m9s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833463277	
+tests / fast (3.14, 3/4)	pass	22m7s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833463268	
+tests / fast (3.14, 4/4)	pass	10m15s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833463318	
+tests / graders-head-copy	pass	1m8s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151892158686	
+tests / lane-proofs	pass	7s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151892158658	
+tests / mutation	pass	1m30s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160837	
+tests / replay	pass	41m41s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833463331	
+tests / typing	pass	1m18s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833463310	
+validate / validate-hacs	pass	35s	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832160347	
+kernel-points	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339669590/job/151897839040	
+codeql	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339669590/job/151897915014	
+governance / record	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151832164671	
+governance	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339669590/job/151897838586	
+hassfest	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339669590/job/151897838617	
+pr-contract	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339669590/job/151897841058	
+sweep-self	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339669590/job/151898706061	
+tests	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339669590/job/151897838822	
+tests / ci-ratchet	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151892161353	
+tests / claims-autofix	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151850554764	
+tests / closures-autofix	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151871793657	
+tests / mutation-autofix	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833390530	
+tests / mutation-pins	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833391123	
+tests / nightly-ha	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339656422/job/151833466816	
+validate	skipping	0	https://github.com/tvofi/heatpump_optimizer/actions/runs/49339669590/job/151897838918	
+=== CPU & SkylakeX probe ===
+Model name:                              Intel(R) Xeon(R) CPU @ 2.30GHz
+avx2: True avx512f: False
+SkylakeX_rc=132
+=== latest origin/main check ===
+origin/main: 8f9ebc55344dc4c83d7d2b17f64114243d342723
+merge-base: 240838661218ac7ac4f571b86baad9beb1ffc4a0
+merge-tree: 176b410cbd753f780959ae640b593884a3f1bd9b
+roles diff: 0
+Architecture score: dS -0.0023 WORSENS (inadmissible: coord_footprint 2489->2493)
+  coord_footprint 2489 -> 2493  -0.0023
+claims hygiene: origin/main ok
+=== archscore vs merge-base 240838661218ac7ac4f571b86baad9beb1ffc4a0 ===
+Architecture score: dS +0.0000 NULL
