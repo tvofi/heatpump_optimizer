@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "cloud-1-pending",
-  "updated_at": "2026-12-14T17:01:46Z",
-  "note": "dispatched (cloud-1)"
+  "worker_conv": "d9ec142ce71d0fe1f52caade02982f1c",
+  "updated_at": "2026-12-14T18:02:15Z",
+  "note": "running PR #4290 R2 review checks (active child task)"
 }
