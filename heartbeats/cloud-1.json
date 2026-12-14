@@ -1,33 +1,26 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T19:18:22Z",
+  "updated_at": "2026-12-14T19:23:20Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    {
-      "id": "fix-4299-local-ports",
-      "role": "fixer",
-      "started_at": "2026-12-14T18:50:32Z",
-      "last_activity_at": "2026-12-14T19:18:22Z",
-      "step": "patch & body verified; reviewing PR 4299 handoff block"
-    },
     {
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-14T19:18:22Z",
+      "last_activity_at": "2026-12-14T19:23:20Z",
       "step": "implementing AI Setup Assistant Part 2"
     },
     {
       "id": "fix-docs-screenshots",
       "role": "fixer",
       "started_at": "2026-12-14T19:10:09Z",
-      "last_activity_at": "2026-12-14T19:18:22Z",
+      "last_activity_at": "2026-12-14T19:23:20Z",
       "step": "verifying docs, D12 installs & screenshots"
     }
   ],
-  "load_avg": "1.39",
-  "mem_free_mb": 7108,
-  "note": "3/3 active; reviewing fix-4299-local-ports handoff block"
+  "load_avg": "0.21",
+  "mem_free_mb": 7081,
+  "note": "fix-4299-local-ports done (527e6ea14f); 2/3 active; 1 free slot"
 }
