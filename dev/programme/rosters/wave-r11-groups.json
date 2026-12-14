@@ -9511,7 +9511,7 @@
     "Moved from R11-INTAKE-R10-RESIDUE carry 184 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nFrom r11-pre-security-privacy-p2, body item 474e0713: Carry 2, the first real DX0 scan with the owner's read credential and the choice of read identity (design \"Decisions routed\": a dedicated read-only App installation or the shared token under the 60 % floor), remains the owner's act. Carry: R11-INTAKE-R10-RESIDUE (items 474e0713)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": "handoff/r11-dx0-owner-acts",
     "commit": null,
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
