@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "2a72eb8b029cf78ef8a1436761a8c3e3",
-  "updated_at": "2026-12-14T18:50:32Z",
-  "note": "dispatched PR #4299 agreement repair"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-antigravity-local-ports-4299-agreement",
+    "refs/heads/handoff-body/r11-antigravity-local-ports-4299-agreement"
+  ],
+  "updated_at": "2026-12-14T19:23:07Z",
+  "note": "handoff 527e6ea14f & body pushed; strip_frontmatter & shards mock fixed; agreement_py, shards, ci_predict, policy_lint green"
 }
