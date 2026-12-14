@@ -1400,17 +1400,21 @@ def controls() -> list[tuple[str, bool, str]]:
                 f"{under[0]}; unbanded notice printed "
                 f"{'WARNING runner class unknown' in under[1]}"))
     # Confirmation: single CPU/loop ceiling spike recovers; persistent 2x regression fails.
-    # Non-spike failures never trigger confirmation.
+    # Non-spike failures, clean passes, short doublings, zero counts, and skipped arms never confirm.
     def confirm_run(first_clean: dict, second_clean: dict | None, *,
-                    extra_results: dict | None = None, drop_arm: str | None = None) -> tuple[int, int]:
+                    extra_results: dict | None = None, drop_arm: str | None = None,
+                    arm_injected: dict[str, float] | None = None,
+                    arm_over: dict[str, dict] | None = None,
+                    cycles: int = 1, entities: int = 1) -> tuple[int, int]:
         import contextlib
         import io
         from harness import Results
         runs = draws[("127046649273", syn)]
-        arms = {k: {"cost": {**c, "injected_ratio": 1.0}}
+        arms = {k: {"cost": {**c, "injected_ratio": (arm_injected or {}).get(k, 1.0),
+                             **((arm_over or {}).get(k) or {})}}
                 for k, c in runs.items() if k != "clean" and k != drop_arm}
         results = {"cycle_cost": [], **(extra_results or {})}
-        first = {"cost": dict(first_clean), "cycles": 1, "entities": 1,
+        first = {"cost": dict(first_clean), "cycles": cycles, "entities": entities,
                  "results": results, "counts": {k: len(v) for k, v in results.items()}}
         ran = [(Path(syn), first, arms)]
         calls = 0
@@ -1433,30 +1437,60 @@ def controls() -> list[tuple[str, bool, str]]:
     spike_loop = {**base_clean, "loop_cpu_ratio": base_clean["loop_cpu_ratio"] * 2.0}
     spike_mem = {**base_clean, "peak_kib": base_clean["peak_kib"] * 2.0}
     too_loose = {**base_clean, "cpu_ratio": base_clean["cpu_ratio"] * 0.1}
+    c_clean = confirm_run(base_clean, base_clean)
     c_cpu_ok = confirm_run(spike_cpu, base_clean)
     c_loop_ok = confirm_run(spike_loop, base_clean)
     c_cpu_2x = confirm_run(spike_cpu, spike_cpu)
     c_loop_2x = confirm_run(spike_loop, spike_loop)
+    c_none = confirm_run(spike_cpu, None)
     c_mem = confirm_run(spike_mem, base_clean)
+    c_cpu_mem = confirm_run({**spike_cpu, "peak_kib": spike_mem["peak_kib"]}, base_clean)
     c_floor = confirm_run(too_loose, base_clean)
     c_func = confirm_run(spike_cpu, base_clean, extra_results={"comfort": ["excursion"]})
-    c_arm = confirm_run(spike_cpu, base_clean, drop_arm="memory")
+    c_arm = all(r[0] > 0 and r[1] == 0 for r in (
+        confirm_run(spike_cpu, base_clean, drop_arm="cpu"),
+        confirm_run(spike_cpu, base_clean, drop_arm="memory"),
+        confirm_run(spike_cpu, base_clean, drop_arm="loop")))
+    c_arm_miss = confirm_run(spike_cpu, base_clean, arm_over={"cpu": {"cpu_ratio": base_clean["cpu_ratio"]}})
+    c_short_cpu = confirm_run(spike_cpu, base_clean, arm_injected={"cpu": 0.5})
+    c_short_loop = confirm_run(spike_cpu, base_clean, arm_injected={"loop": 0.5})
+    c_zero_cyc = confirm_run(spike_cpu, base_clean, cycles=0)
+    c_zero_ent = confirm_run(spike_cpu, base_clean, entities=0)
     skip_name = next(iter(COST_ARMS_SKIPPED))
+    skip_hots = {k: {"cost": {"injected_ratio": 1.0}} for k in ("cpu", "memory", "loop")}
+    skip_graded = {
+        "clean": ["cpu_ratio 99 over its budget 1"],
+        "arms": {"cpu": ["cpu_ratio 2 over its budget 1"],
+                 "memory": ["peak_kib 2 over its budget 1"],
+                 "loop": ["loop_cpu_ratio 2 over its budget 1"]},
+    }
+    skip_base_ok = should_confirm_cpu_spike(
+        syn, {"cycles": 1, "entities": 1, "results": {}}, skip_hots, skip_graded)
     skip_blocked = not should_confirm_cpu_spike(
-        skip_name, {"cycles": 1, "entities": 1, "results": {}}, {},
-        {"clean": ["cpu_ratio 99 over its budget 1"], "arms": {}})
+        skip_name, {"cycles": 1, "entities": 1, "results": {}}, skip_hots, skip_graded)
     res.append(("control:cycle_cost:cpu_spike_confirmation",
-                c_cpu_ok == (0, 1) and c_loop_ok == (0, 1)
+                c_clean == (0, 0)
+                and c_cpu_ok == (0, 1) and c_loop_ok == (0, 1)
                 and c_cpu_2x[0] > 0 and c_cpu_2x[1] == 1
                 and c_loop_2x[0] > 0 and c_loop_2x[1] == 1
+                and c_none[0] > 0 and c_none[1] == 1
                 and c_mem[0] > 0 and c_mem[1] == 0
+                and c_cpu_mem[0] > 0 and c_cpu_mem[1] == 0
                 and c_floor[0] > 0 and c_floor[1] == 0
                 and c_func[0] > 0 and c_func[1] == 0
-                and c_arm[0] > 0 and c_arm[1] == 0
-                and skip_blocked,
-                f"cpu_ok={c_cpu_ok}, loop_ok={c_loop_ok}, cpu_2x={c_cpu_2x}, "
-                f"loop_2x={c_loop_2x}, mem={c_mem}, floor={c_floor}, "
-                f"func={c_func}, arm={c_arm}, skip_blocked={skip_blocked}"))
+                and c_arm
+                and c_arm_miss[0] > 0 and c_arm_miss[1] == 0
+                and c_short_cpu[0] > 0 and c_short_cpu[1] == 0
+                and c_short_loop[0] > 0 and c_short_loop[1] == 0
+                and c_zero_cyc[0] > 0 and c_zero_cyc[1] == 0
+                and c_zero_ent[0] > 0 and c_zero_ent[1] == 0
+                and skip_base_ok and skip_blocked,
+                f"clean={c_clean}, cpu_ok={c_cpu_ok}, loop_ok={c_loop_ok}, "
+                f"cpu_2x={c_cpu_2x}, loop_2x={c_loop_2x}, none={c_none}, "
+                f"mem={c_mem}, cpu_mem={c_cpu_mem}, floor={c_floor}, func={c_func}, "
+                f"arm={c_arm}, arm_miss={c_arm_miss}, short_cpu={c_short_cpu}, "
+                f"short_loop={c_short_loop}, zero_cyc={c_zero_cyc}, zero_ent={c_zero_ent}, "
+                f"skip_base_ok={skip_base_ok}, skip_blocked={skip_blocked}"))
     pair("cycle_cost:arms_skipped_never_everywhere",
          arms_skip_offenders({"a.json", "b.json"}, {"a.json", "b.json"}),
          arms_skip_offenders({"a.json"}, {"a.json", "b.json"}))
