@@ -5104,11 +5104,8 @@ class HeatPumpOptimizer:
         return comfort_targets, temp_min_bounds, temp_max_bounds, (comfort_floors, mold_floors, lifts)
 
     def _build_space_power_caps(
-        self,
-        n_steps: int,
-        power_caps_extra: np.ndarray | None,
-        space_blocked: bool,
-        off_steps: np.ndarray | None = None,
+        self, n_steps: int, power_caps_extra: np.ndarray | None,
+        space_blocked: bool, off_steps: np.ndarray | None = None,
     ) -> tuple[bool, np.ndarray | None, np.ndarray | None]:
         """The per-step space-power ceiling, and whether the valve throttles."""
         # Per-step ceiling on space power, lowered by the buffer-cap loop
