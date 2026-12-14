@@ -1,26 +1,33 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T15:59:07Z",
+  "updated_at": "2026-12-14T15:59:25Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "fix-outside-solar-forecast-sensor",
       "role": "fixer",
       "started_at": "2026-12-14T10:31:00Z",
-      "last_activity_at": "2026-12-14T15:59:07Z",
+      "last_activity_at": "2026-12-14T15:59:25Z",
       "step": "typing_ruler + structure/prepr"
     },
     {
       "id": "fix-owner-scenario-savings",
       "role": "fixer",
       "started_at": "2026-12-14T10:31:00Z",
-      "last_activity_at": "2026-12-14T15:59:07Z",
+      "last_activity_at": "2026-12-14T15:59:25Z",
       "step": "final checks + prepr"
+    },
+    {
+      "id": "rev-4291-3858f6e4",
+      "role": "reviewer",
+      "started_at": "2026-12-14T15:59:25Z",
+      "last_activity_at": "2026-12-14T15:59:25Z",
+      "step": "starting Round-2 fix-review"
     }
   ],
-  "load_avg": "2.68",
-  "mem_free_mb": 6406,
-  "note": "polling queue; 2 active subagent(s)"
+  "load_avg": "2.51",
+  "mem_free_mb": 6694,
+  "note": "polling queue; 3 active subagent(s)"
 }
