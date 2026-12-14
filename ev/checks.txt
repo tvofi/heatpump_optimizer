@@ -1,0 +1,52 @@
+GREEN 2fe87cd2c2b132dfae650e7386941677bd75bade pending: none red: none stage: review ready cause: none reds: none
+rc=0
+--- check-runs summary ---
+skipped	arch-score
+skipped	codeql
+skipped	governance
+skipped	governance / record
+skipped	hassfest
+skipped	kernel-points
+skipped	pr-contract
+skipped	sweep-self
+skipped	tests
+skipped	tests / ci-ratchet
+skipped	tests / claims-autofix
+skipped	tests / closures-autofix
+skipped	tests / mutation-autofix
+skipped	tests / mutation-pins
+skipped	tests / nightly-ha
+skipped	validate
+success	arch-score / arch-score
+success	budget-raise-gate / budget-raise-gate
+success	cancel-superseded
+success	CodeQL
+success	codeql / Analyze (actions)
+success	codeql / Analyze (javascript-typescript)
+success	codeql / Analyze (python)
+success	gate
+success	governance / env-matrix
+success	governance / instrument-self-tests
+success	governance / policy-docs
+success	governance / wave-script
+success	hassfest / hassfest
+success	pr-contract / pr-contract
+success	prelude
+success	tests / arch-instrument
+success	tests / briefs
+success	tests / browser
+success	tests / closures
+success	tests / closure-scope
+success	tests / coverage
+success	tests / coverage-ratchet
+success	tests / fast (3.14, 1/4)
+success	tests / fast (3.14, 2/4)
+success	tests / fast (3.14, 3/4)
+success	tests / fast (3.14, 4/4)
+success	tests / graders-head-copy
+success	tests / lane-proofs
+success	tests / mutation
+success	tests / nightly-status
+success	tests / replay
+success	tests / typing
+success	validate / validate-hacs

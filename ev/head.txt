@@ -1,0 +1,18 @@
+2fe87cd2c2b132dfae650e7386941677bd75bade
+{
+  "number": 4240,
+  "title": "R11-D0-SOLVER-BASINS-P2: the DHW path seeds its first space solve on the thermostat reference",
+  "state": "OPEN",
+  "headRefOid": "054ac4e2a782465e495bb12f2e8eb4c29b82ec26",
+  "baseRefOid": "902112c32f1ebd9b84a54a05c9a55e7e696036a1",
+  "mergeable": "MERGEABLE",
+  "mergeStateStatus": "BLOCKED",
+  "reviews": [
+    {
+      "author": "tvofi",
+      "state": "APPROVED",
+      "commit": "2fe87cd2c2b132dfae650e7386941677bd75bade",
+      "submittedAt": "2026-12-14T04:04:39Z"
+    }
+  ]
+}
