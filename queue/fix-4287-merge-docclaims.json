@@ -1,0 +1,15 @@
+{
+  "id": "fix-4287-merge-docclaims",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-fixture-placeholders-repair",
+  "pr": 4287,
+  "head": "dd8ba16e34065ccde72f4ab54a6461a3ba84aa97",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4287-merge-docclaims.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-fixture-placeholders-repair",
+    "refs/heads/handoff-body/r11-fixture-placeholders-repair"
+  ],
+  "created_at": "2026-12-14T05:22:50Z"
+}
