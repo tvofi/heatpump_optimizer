@@ -1008,6 +1008,8 @@ jobs:
           python3 -I tools/plan/group_costs.py --self-test
           python3 -I tools/plan/size_durations.py --self-test
           node tools/policy/policy_lint.mjs --self-test
+          node tools/policy/rules_sync.mjs --self-test
+          python3 -I tools/policy/agy_hook_bridge.py --self-test
           python3 -I tools/policy/record-predicate/row_files_replay.py --self-test
           bash tools/pr/approve_held_runs.sh --self-test
           python3 -I tools/pr/gate_priority.py --self-test

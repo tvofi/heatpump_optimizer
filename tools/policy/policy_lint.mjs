@@ -307,7 +307,7 @@ function isAlwaysLoaded(rel) {
 // would still have printed `TOTAL: 0`. This is the same argument
 // closure.orphan_files() makes about the gate -- a file that is neither matched
 // nor deliberately excluded is an oversight, not a pass.
-const POLICY_DIRS = [/^\.cursor\/rules\//, /^\.claude\/rules\//, /^\.claude\/skills\//, /^tools\/audit\/briefs\//, /^dev\/governance\//]
+const POLICY_DIRS = [/^\.cursor\/rules\//, /^\.claude\/rules\//, /^\.claude\/skills\//, /^\.agents\/skills\//, /^tools\/audit\/briefs\//, /^dev\/governance\//]
 // The one deliberate exclusion: write-once evidence committed under briefs/.
 const POLICY_DIR_EXCLUDE = [
   /^tools\/audit\/briefs\/.*\.(json|txt|png|svg)$/,
@@ -316,6 +316,8 @@ const POLICY_DIR_EXCLUDE = [
   /^\.cursor\/rules\/[a-z0-9-]+\.mdc$/,
   // Generated from dev/governance/rules/ (D1). The source is the measured copy.
   /^\.claude\/rules\/[a-z0-9-]+\.md$/,
+  // Generated from .claude/skills/ and dev/governance/rules/ by rules_sync.mjs.
+  /^\.agents\/skills\/[a-z0-9-]+\/SKILL\.md$/,
   // A grader's data (budgets, ledgers, exclusions), read by the checks that
   // own it and never prose. The four moved here escaped only because the move
   // map spells them by their old `.claude/workflows/` names; a new one did not
@@ -669,7 +671,7 @@ const CORPUS_EXCLUDED_PREFIX = [
 // corpus. This applies whatever the extension, which is exactly why it is
 // separate -- writing `.cursor/rules/` into the list above would have silently
 // re-excused a document by location.
-const GENERATED_PREFIX = ['.cursor/rules/', '.claude/rules/']
+const GENERATED_PREFIX = ['.cursor/rules/', '.claude/rules/', '.agents/skills/']
 
 // AN ALLOWLIST OF DOCUMENT EXTENSIONS CANNOT BE COMPLETE, and three review
 // rounds proved it one extension at a time: `.MD` and `.txt`, then `.rst`, then
@@ -6330,6 +6332,22 @@ function assertAcceptance(derived) {
   const covConfigDoc = drive([configDoc])
   if (covConfigDoc.length !== 1 || covConfigDoc[0].where !== configDoc) {
     console.log(`\nFIXTURE VACUOUS: checkCoverage did not report ${configDoc}; the config exclusion must cover JSON data only`)
+    return 1
+  }
+  const agySkill = '.agents/skills/synthetic-probe/SKILL.md'
+  const agyDoc = '.agents/skills/synthetic-probe/notes.md'
+  pins += 3
+  if (drive([agySkill]).length) {
+    console.log(`\nFIXTURE OVER-FIRES: checkCoverage reported the generated Antigravity skill ${agySkill}`)
+    return 1
+  }
+  const covAgyDoc = drive([agyDoc])
+  if (covAgyDoc.length !== 1 || covAgyDoc[0].where !== agyDoc) {
+    console.log(`\nFIXTURE VACUOUS: checkCoverage did not report ${agyDoc}; .agents/skills/ exclusion must cover SKILL.md only`)
+    return 1
+  }
+  if (!corpusExcluded(agySkill) || corpusExcluded('.agents/notes.md')) {
+    console.log(`\nFIXTURE VACUOUS: corpusExcluded must exclude ${agySkill} via GENERATED_PREFIX and not .agents/notes.md`)
     return 1
   }
 
