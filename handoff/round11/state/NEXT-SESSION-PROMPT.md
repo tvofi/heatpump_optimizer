@@ -15,10 +15,8 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-D12-tank-ambient-entity (stage carries-open, branch `fix/r11-d12-tank-ambient-entity`): `git fetch origin fix/r11-d12-tank-ambient-entity && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-HYBRID-SOURCE-P4 (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-TRAIN-THROUGHPUT-P2 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-HYBRID-SOURCE-P3C (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-WOOD-MASONRY-HEATER (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-D0-GUESS-ENERGY-SEED (stage carries-open, branch `fix/r11-d0-guess-energy-seed`): `git fetch origin fix/r11-d0-guess-energy-seed && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-SCENARIO-SAVINGS (stage in-progress, branch `fix/r11-owner-scenario-savings`): `git fetch origin fix/r11-owner-scenario-savings && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-SOLAR-FORECAST-SENSOR (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-COLD-RANK-BOUND-REMEASURE (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -27,7 +25,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-ANTIGRAVITY-PORTS (stage in-progress, branch `fix/r11-antigravity-adoptions`): `git fetch origin fix/r11-antigravity-adoptions && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-AI-SETUP-ASSISTANT-P2 (stage in-progress, branch `fix/r11-ai-setup-assistant-p2`): `git fetch origin fix/r11-ai-setup-assistant-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-AI-SETUP-ASSISTANT-P2, R11-ANTIGRAVITY-PORTS, R11-COLD-RANK-BOUND-REMEASURE, R11-D0-GUESS-ENERGY-SEED, R11-D12-TWOZONE-LEARNER-P2, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-SOLAR-FORECAST-SENSOR, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OWNER-SCENARIO-SAVINGS, R11-TRAIN-THROUGHPUT-P2, R11-ZERO-POWER-BUILDS-T3
+Ready next (after-edges satisfied; nothing open constrains them): R11-AI-SETUP-ASSISTANT-P2, R11-ANTIGRAVITY-PORTS, R11-COLD-RANK-BOUND-REMEASURE, R11-D12-TWOZONE-LEARNER-P2, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-SOLAR-FORECAST-SENSOR, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OWNER-SCENARIO-SAVINGS, R11-ZERO-POWER-BUILDS-T3
 
 ## Resume steps
 
