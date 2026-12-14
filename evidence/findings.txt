@@ -1,57 +1,20 @@
-=== Finding 1: gate._stale_budget_raise_jobs on real PRs with non-required tests/nightly-status failure ===
-Live gate_required() count: 21; 'tests / nightly-status' in gate_required(): False; 'pr-contract / pr-contract' in gate_required(): True.
-Nightly schedule run 49188968197 (2026-12-14T01:02:20Z) concluded 'failure', causing tests / nightly-status to fail on Dec 14 CI code PR runs (#4271, #4287, #4291, #4290, #4282).
+PR #4291 Round 2 Verification of Round 1 Findings at 3858f6e476f8f7e72d29228cc6bc216fc549f092
 
-Real PR #3940 (46135118033 attempt 1, CI code):
-  non-ok jobs = [('budget-raise-gate / budget-raise-gate', 'failure'), ('tests / nightly-status', 'failure'), ('gate', 'failure')]
-  gate._stale_budget_raise_jobs -> False
-Real PR #3940 (46135120214 attempt 1, CI edit -- tests skipped):
-  non-ok jobs = [('budget-raise-gate / budget-raise-gate', 'failure'), ('gate', 'failure')]
-  gate._stale_budget_raise_jobs -> True
+Finding 1 (tools/ci/gate.py _stale_budget_raise_jobs): RESOLVED
+- tools/ci/gate.py:388-391 now exempts non-required jobs with conclusion in ("skipped", "failure") when name not in req, name not in ("prelude", "gate"), and not shards.is_fast(name).
+- Verified on live CI payloads: PR #3940 run 46135118033 and PR #4290 run 49229151933 both return True.
+- Self-test includes positive controls for tests / nightly-status and governance / instrument-self-tests failing alongside budget-raise-gate, plus negative controls for sharded fast failure, unsharded fast failure, pr-contract failure, prelude failure, skipped required job, and skipped gate.
 
-Real PR #4290 (49229151933 attempt 2, CI code):
-  non-ok jobs = [('tests / nightly-status', 'failure'), ('budget-raise-gate / budget-raise-gate', 'failure'), ('gate', 'failure')]
-  gate._stale_budget_raise_jobs -> False
-  gate._stale_budget_raise_jobs (with 'tests / nightly-status' removed) -> True
+Finding 2 (tools/ci/gate.py GUARD_OFF and fail-open review_state): RESOLVED
+- tools/ci/gate.py:392-393 GUARD_OFF and RETURN_DEL now killed by in_progress and cancelled budget-raise-gate null controls in self_test().
+- tools/ci/gate.py:416-418 and 477-479 now fail closed when review_state is missing, None, empty, commented, changes_requested, or dismissed, and accept approved/APPROVED.
+- Self-test covers both refresh() directly and main(["--refresh"], ...) on webhook JSON payloads.
 
-Real PR #4033 (46985485980 attempt 1) and PR #3909 (45804968378 attempt 1):
-  non-ok jobs = ['budget-raise-gate / budget-raise-gate', 'tests / nightly-status', 'pr-contract / pr-contract', 'gate']
+Finding 3 (tests/replay.py control:cycle_cost:cpu_spike_confirmation surviving mutants): RESOLVED
+- tests/replay.py:1440-1493 adds c_clean == (0, 0), c_short_cpu, c_short_loop, c_zero_cyc, c_zero_ent, and populated COST_ARMS_SKIPPED checks (skip_base_ok and skip_blocked).
+- Targeted mutant probes kill bool(offenders) removal, cpu_spike_only -> True, short_doubling removal, COST_ARMS_SKIPPED removal, and cycles > 0 and entities > 0 removal.
 
-=== Finding 2: tools/ci/gate.py mutant survivors & fail-open review_state ===
-mutant_run.py --diff e44d291e342383d22105b3c292b3e2a1c6b4b490...HEAD --cmd "python3 -I tools/ci/gate.py --self-test":
-  SURVIVED tools/ci/gate.py:392 GUARD_OFF  if False:
-  SURVIVED tools/ci/gate.py:393 RETURN_DEL  pass
-  (plus lines 421, 425, 429, 430, 433, 436, 437, 440, 444, 1211, 1219, 1239, 1263, 1264, 1265, 1266, 1274, 1279)
-
-gate.main(["--refresh"]) review.state probe against stale budget-raise-gate mock:
-  review.state=None               -> rc=0, posted=['repos/tvofi/heatpump_optimizer/actions/runs/99/rerun-failed-jobs']
-  review.state=''                 -> rc=0, posted=['repos/tvofi/heatpump_optimizer/actions/runs/99/rerun-failed-jobs']
-  review.state='commented'        -> rc=0, posted=[]
-  review.state='changes_requested'-> rc=0, posted=[]
-  review.state='approved'         -> rc=0, posted=['repos/tvofi/heatpump_optimizer/actions/runs/99/rerun-failed-jobs']
-
-=== Finding 3: tests/replay.py controls() mutation survivors & grade_ran verification ===
-Mutants vs replay.controls() (45 checks):
-  M1: cpu_spike_only drop bool(offenders)    -> SURVIVED (0/45 failed); clean-pass grade_ran calls: baseline=0, mutant=1
-  M2: cpu_spike_only drop over_its_budget    -> KILLED (1/45 failed: control:cycle_cost:cpu_spike_confirmation)
-  M3: cpu_spike_only include peak_kib        -> KILLED (1/45 failed: control:cycle_cost:cpu_spike_confirmation)
-  M4: cpu_spike_only drop loop_cpu_ratio     -> KILLED (1/45 failed: control:cycle_cost:cpu_spike_confirmation)
-  M5: arms_detected drop short_doubling      -> SURVIVED (0/45 failed)
-  M6: arms_detected drop memory arm          -> KILLED (1/45 failed: control:cycle_cost:cpu_spike_confirmation)
-  M7: should_confirm_cpu_spike drop COST_ARMS_SKIPPED -> SURVIVED (0/45 failed); should_confirm on skipped w/ hots: baseline=False, mutant=True
-  M8: should_confirm_cpu_spike drop results  -> KILLED (1/45 failed: control:cycle_cost:cpu_spike_confirmation)
-  M9: should_confirm_cpu_spike drop cycles/entities > 0 -> SURVIVED (0/45 failed)
-
-Direct grade_ran functional verification (all 12 cases):
-  clean pass (no spike)                -> calls=0, fails=[]
-  peak_kib over budget                 -> calls=0, fails=[('cycle_cost', '1 offender(s): peak_kib 3000 over its budget 2686')]
-  persistent 2x cpu_ratio              -> calls=1, fails=[('cycle_cost', '1 offender(s): cpu_ratio 4 over its budget 2.38')]
-  persistent 2x loop_cpu_ratio         -> calls=1, fails=[('cycle_cost', '1 offender(s): loop_cpu_ratio 0.3 over its budget 0.1527')]
-  transient cpu_ratio spike -> clean   -> calls=1, fails=[]
-  transient loop_cpu_ratio spike -> clean -> calls=1, fails=[]
-  floor cannot see                     -> calls=0, fails=[('cycle_cost', '1 offender(s): cpu_ratio 1: budget 2.38 cannot see a 2x cycle; re-record 1.414')]
-  doubled cpu arm fails (no confirm)   -> calls=0, fails=[cycle_cost, cycle_cost sees a doubled cycle cpu, the cpu arm doubles the whole span cpu_ratio times]
-  cpu + peak_kib both fail             -> calls=0, fails=[('cycle_cost', '2 offender(s): cpu_ratio 2.5 over its budget 2.38 | peak_kib 3000 over its budget 2686')]
-  short doubling in cpu arm            -> calls=0, fails=[cycle_cost, the cpu arm doubles the whole span cpu_ratio times]
-  results not_frozen non-empty         -> calls=0, fails=[not_frozen, cycle_cost]
-  COST_ARMS_SKIPPED fixture            -> calls=0, fails=[cycle_cost, cycle_cost sees a doubled cycle cpu]
+Three-dot diff files against 68501a2054e48a4d479fad2c41ff25f5ce6fa13e:
+- dev/programme/delivery/4291.md
+- tests/replay.py
+- tools/ci/gate.py (code-owned by @tvofi via /tools/ci/ in .github/CODEOWNERS; required at merge)
