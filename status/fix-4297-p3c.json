@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "cloud-1-pending",
-  "updated_at": "2026-12-14T19:40:27Z",
-  "note": "dispatched (cloud-1)"
+  "worker_conv": "fd23b10007fc13de8008611db63c5106",
+  "updated_at": "2026-12-14T19:41:02Z",
+  "note": "dispatched PR #4297 arch-score/typing/guard-pins repair"
 }
