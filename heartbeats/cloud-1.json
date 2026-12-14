@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T16:29:21Z",
+  "updated_at": "2026-12-14T16:38:00Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-hybrid-source-p3c-r2",
       "role": "fixer",
       "started_at": "2026-12-14T14:47:44Z",
-      "last_activity_at": "2026-12-14T16:29:10Z",
-      "step": "running tests/features_surface.py"
+      "last_activity_at": "2026-12-14T16:37:40Z",
+      "step": "running tests/card.mjs"
     },
     {
       "id": "fix-hybrid-source-p4-r2",
       "role": "fixer",
       "started_at": "2026-12-14T14:34:24Z",
-      "last_activity_at": "2026-12-14T16:29:10Z",
-      "step": "running prepr.sh on PR body"
+      "last_activity_at": "2026-12-14T16:37:40Z",
+      "step": "pushing handoff-body via body_push.sh"
     },
     {
       "id": "rev-4289-9f293502",
       "role": "reviewer",
       "started_at": "2026-12-14T16:20:36Z",
-      "last_activity_at": "2026-12-14T16:29:10Z",
-      "step": "running tests/entities.py"
+      "last_activity_at": "2026-12-14T16:37:40Z",
+      "step": "running tests/structure.py"
     }
   ],
-  "load_avg": "2.56",
-  "mem_free_mb": 6264,
-  "note": "polling queue; 3/3 active"
+  "load_avg": "4.77",
+  "mem_free_mb": 4771,
+  "note": "polling queue; 3/3 active (p4 code pushed)"
 }
