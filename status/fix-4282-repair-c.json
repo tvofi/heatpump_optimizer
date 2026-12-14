@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "cc1786586d4766f0ba35e3a6853ccb86",
-  "updated_at": "2026-12-14T03:50:07Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T07:02:44Z",
+  "note": "superseded by local repair and PR 4282 head c7ccc2db"
 }
