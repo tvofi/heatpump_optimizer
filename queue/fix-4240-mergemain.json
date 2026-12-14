@@ -1,0 +1,15 @@
+{
+  "id": "fix-4240-mergemain",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-d0-solver-basins-p2-mergemain",
+  "pr": 4240,
+  "head": "44f79669cc3bbd249d9bc9fe16e2f132a434f25a",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4240-mergemain.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-d0-solver-basins-p2-mergemain",
+    "refs/heads/handoff-body/r11-d0-solver-basins-p2-mergemain"
+  ],
+  "created_at": "2026-12-14T00:39:40Z"
+}
