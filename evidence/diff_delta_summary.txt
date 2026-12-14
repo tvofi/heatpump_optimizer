@@ -1,0 +1,382 @@
+head: ef53418383e2cb5fa276bb39bf89c919a0dc11ab
+prev_reviewed: ba3bdb83d9a54e3dfc1ac367a6bfe29fc89d0b5b
+merge_base: 94b29e25578a916950e934e108498efac0b157bb
+
+=== commits since ba3bdb83d9a54e3dfc1ac367a6bfe29fc89d0b5b ===
+ef53418383 Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p3b-mergemain3
+365a3cbdab ci: merge main
+8ceb00e4db ci: merge main
+86c269ea57 Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p3b-mergemain3
+
+=== review_carry ===
+review_carry: ba3bdb83d -> ef5341838  main=origin/main
+  branch-only commits: 4
+  why: ef53418383e2cb5fa276bb39bf89c919a0dc11ab resolves tests/golden/claimed_drift.txt to something other than the union of its parents or main's driver output on them
+  86c269ea5  Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p3b-mergemain3
+  8ceb00e4d  ci: merge main
+  365a3cbda  ci: merge main
+  ef5341838  Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p3b-mergemain3
+review_carry: FRESH-REVIEW
+
+=== three-dot diff delta (old vs new) ===
+--- /tmp/pr4273-old-diff.patch	2026-12-14 05:35:35.996378020 +0000
++++ /tmp/pr4273-new-diff.patch	2026-12-14 05:35:37.624490830 +0000
+@@ -1,5 +1,5 @@
+ diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+-index 59ccf5b850..872b656180 100644
++index 458acca016..02672ac799 100644
+ --- a/custom_components/heatpump_optimizer/config_flow.py
+ +++ b/custom_components/heatpump_optimizer/config_flow.py
+ @@ -510,6 +510,18 @@ from . import (
+@@ -19,7 +19,7 @@
+ +    DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+ +)
+  from .entry_config import placed
+- from . import cop_law
++ from . import cop_law, silent_mode
+  from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
+ @@ -1832,6 +1844,14 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+      _F("building", CONF_WOOD_PRICE_SEK_M3, _SUGGESTED, _ByHass(lambda hass, cur: _money(10000, 10, hass, cur, "/m³")), when=wood_furnace_on, group="wood"),
+@@ -36,7 +36,7 @@
+      _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(['switch', 'input_boolean']), group="circulation"),
+      # -- thermal_model
+      _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone),
+-@@ -2504,14 +2524,16 @@ def _omit_unstored_computed(
++@@ -2512,14 +2532,16 @@ def _omit_unstored_computed(
+  #: the Tibber token could not be shown equivalent, and the initial flow
+  #: always stores it; the set-point limit sensors are read only in a running
+  #: feedback loop, which no idle refresh reaches; the emitter answers reach the
+@@ -55,7 +55,7 @@
+  })
+  
+  
+-@@ -3847,7 +3869,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
++@@ -3859,7 +3881,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
+      async def _plumbing_errors(
+          self, submit: dict[str, Any], current: dict[str, Any]
+      ) -> dict[str, str]:
+@@ -64,7 +64,7 @@
+          errors: dict[str, str] = {}
+          merged = {**current, **submit}
+          params = ThermalParameters.from_config(merged)
+-@@ -3866,6 +3888,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
++@@ -3878,6 +3900,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
+          if merged.get(CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
+              # #3225: judged by the model's own predicate, never a copy of it.
+              errors[CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
+@@ -105,7 +105,7 @@
+      CONF_HEAT_PUMP_MODE_ENTITY: math.inf,  # changes only when the mode does
+      # Water at rest stays inside its report threshold, and flow holds 0 while
+ diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+-index 27d9da864c..1090c6319e 100644
++index 794317e14e..d6d41cc73d 100644
+ --- a/custom_components/heatpump_optimizer/coordinator.py
+ +++ b/custom_components/heatpump_optimizer/coordinator.py
+ @@ -1034,11 +1034,13 @@ def _replay_step(
+@@ -243,7 +243,7 @@
+          clean = {"lower": await self._async_learn_lower_floor_loss(interval)}
+          clean["house"] = await self._async_learn_house_heat_loss(interval)
+  
+-@@ -6178,12 +6194,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
++@@ -6179,12 +6195,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+          )
+          if env_caps is not None:
+              caps = env_caps if caps is None else np.minimum(caps, env_caps)
+@@ -501,10 +501,10 @@
+          "hybrid_owns_dhw": reason is None and bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),
+      }
+ diff --git a/custom_components/heatpump_optimizer/strings.json b/custom_components/heatpump_optimizer/strings.json
+-index dad06b46b8..ae989481a4 100644
++index 807366fe93..363c7c4e2c 100644
+ --- a/custom_components/heatpump_optimizer/strings.json
+ +++ b/custom_components/heatpump_optimizer/strings.json
+-@@ -1026,6 +1026,29 @@
++@@ -1027,6 +1027,29 @@
+                "wood_type": "The billed species. Mixed is the default."
+              }
+            },
+@@ -534,7 +534,7 @@
+            "circulation": {
+              "name": "Circulation pump",
+              "data": {
+-@@ -1824,6 +1847,11 @@
++@@ -1826,6 +1849,11 @@
+        "heat_curve_entity_in_use": "The heat-curve offset entity is already written by the optimizer for another purpose (a set-point, the valve, the compressor or the mode). Choose a different entity for one of them.",
+        "too_many_rooms": "At most 32 room thermometers can be listed.",
+        "too_many_fault_text_entities": "At most 4 fault text entities can be listed.",
+@@ -547,10 +547,10 @@
+      },
+      "abort": {
+ diff --git a/custom_components/heatpump_optimizer/translations/da.json b/custom_components/heatpump_optimizer/translations/da.json
+-index 717c7e439b..b6c5497c50 100644
++index 69c7404594..5a9cac8030 100644
+ --- a/custom_components/heatpump_optimizer/translations/da.json
+ +++ b/custom_components/heatpump_optimizer/translations/da.json
+-@@ -1026,6 +1026,29 @@
++@@ -1027,6 +1027,29 @@
+                "wood_type": "Den afregnede træsort. Blandet er standard."
+              }
+            },
+@@ -580,7 +580,7 @@
+            "circulation": {
+              "name": "Cirkulationspumpe",
+              "data": {
+-@@ -1824,6 +1847,11 @@
++@@ -1826,6 +1849,11 @@
+        "heat_curve_entity_in_use": "Entiteten for varmekurvens forskydning skrives allerede af optimeringen til et andet formål (et setpunkt, ventilen, kompressoren eller tilstanden). Vælg en anden entitet til en af dem.",
+        "too_many_rooms": "Der kan højst angives 32 rumtermometre.",
+        "too_many_fault_text_entities": "Der kan højst angives 4 entiteter for fejltekst.",
+@@ -593,10 +593,10 @@
+      },
+      "abort": {
+ diff --git a/custom_components/heatpump_optimizer/translations/de.json b/custom_components/heatpump_optimizer/translations/de.json
+-index fe66914652..3b6960990d 100644
++index a5040ce4b6..807db65fed 100644
+ --- a/custom_components/heatpump_optimizer/translations/de.json
+ +++ b/custom_components/heatpump_optimizer/translations/de.json
+-@@ -1026,6 +1026,29 @@
++@@ -1027,6 +1027,29 @@
+                "wood_type": "Die abgerechnete Holzart. Standard ist gemischt."
+              }
+            },
+@@ -626,7 +626,7 @@
+            "circulation": {
+              "name": "Umwälzpumpe",
+              "data": {
+-@@ -1824,6 +1847,11 @@
++@@ -1826,6 +1849,11 @@
+        "heat_curve_entity_in_use": "Die Offset-Entität der Heizkurve wird vom Optimierer bereits für einen anderen Zweck geschrieben (einen Sollwert, das Ventil, den Verdichter oder den Modus). Wähle für einen davon eine andere Entität.",
+        "too_many_rooms": "Es können höchstens 32 Raumthermometer angegeben werden.",
+        "too_many_fault_text_entities": "Es können höchstens 4 Störungstext-Entitäten angegeben werden.",
+@@ -639,10 +639,10 @@
+      },
+      "abort": {
+ diff --git a/custom_components/heatpump_optimizer/translations/en.json b/custom_components/heatpump_optimizer/translations/en.json
+-index dad06b46b8..ae989481a4 100644
++index 807366fe93..363c7c4e2c 100644
+ --- a/custom_components/heatpump_optimizer/translations/en.json
+ +++ b/custom_components/heatpump_optimizer/translations/en.json
+-@@ -1026,6 +1026,29 @@
++@@ -1027,6 +1027,29 @@
+                "wood_type": "The billed species. Mixed is the default."
+              }
+            },
+@@ -672,7 +672,7 @@
+            "circulation": {
+              "name": "Circulation pump",
+              "data": {
+-@@ -1824,6 +1847,11 @@
++@@ -1826,6 +1849,11 @@
+        "heat_curve_entity_in_use": "The heat-curve offset entity is already written by the optimizer for another purpose (a set-point, the valve, the compressor or the mode). Choose a different entity for one of them.",
+        "too_many_rooms": "At most 32 room thermometers can be listed.",
+        "too_many_fault_text_entities": "At most 4 fault text entities can be listed.",
+@@ -685,10 +685,10 @@
+      },
+      "abort": {
+ diff --git a/custom_components/heatpump_optimizer/translations/fi.json b/custom_components/heatpump_optimizer/translations/fi.json
+-index 3e1f48a489..573914e006 100644
++index 1a1bf553da..b06980bedb 100644
+ --- a/custom_components/heatpump_optimizer/translations/fi.json
+ +++ b/custom_components/heatpump_optimizer/translations/fi.json
+-@@ -1026,6 +1026,29 @@
++@@ -1027,6 +1027,29 @@
+                "wood_type": "Laskutettava puulaji. Sekapuu on oletus."
+              }
+            },
+@@ -718,7 +718,7 @@
+            "circulation": {
+              "name": "Kiertopumppu",
+              "data": {
+-@@ -1824,6 +1847,11 @@
++@@ -1826,6 +1849,11 @@
+        "heat_curve_entity_in_use": "Lämmityskäyrän siirtymäentiteettiin kirjoittaa jo optimoija toiseen tarkoitukseen (asetusarvo, venttiili, kompressori tai tila). Valitse jollekin niistä eri entiteetti.",
+        "too_many_rooms": "Huonelämpömittareita voi luetteloida enintään 32.",
+        "too_many_fault_text_entities": "Vikatekstientiteettejä voi luetteloida enintään 4.",
+@@ -731,10 +731,10 @@
+      },
+      "abort": {
+ diff --git a/custom_components/heatpump_optimizer/translations/nb.json b/custom_components/heatpump_optimizer/translations/nb.json
+-index 6a7ec5f320..dc7f6e9a35 100644
++index 5a1d4e2dc6..303e247da8 100644
+ --- a/custom_components/heatpump_optimizer/translations/nb.json
+ +++ b/custom_components/heatpump_optimizer/translations/nb.json
+-@@ -1026,6 +1026,29 @@
++@@ -1027,6 +1027,29 @@
+                "wood_type": "Den fakturerte treslaget. Blandet er standard."
+              }
+            },
+@@ -764,7 +764,7 @@
+            "circulation": {
+              "name": "Sirkulasjonspumpe",
+              "data": {
+-@@ -1824,6 +1847,11 @@
++@@ -1826,6 +1849,11 @@
+        "heat_curve_entity_in_use": "Entiteten for varmekurveforskyvning skrives allerede av optimalisereren til et annet formål (et settpunkt, ventilen, kompressoren eller modusen). Velg en annen entitet for en av dem.",
+        "too_many_rooms": "Høyst 32 romtermometre kan listes.",
+        "too_many_fault_text_entities": "Høyst 4 feiltekst-entiteter kan listes.",
+@@ -777,10 +777,10 @@
+      },
+      "abort": {
+ diff --git a/custom_components/heatpump_optimizer/translations/sv.json b/custom_components/heatpump_optimizer/translations/sv.json
+-index 81d2a5e333..d079a3c4ff 100644
++index 9dfc798580..37b647b5c1 100644
+ --- a/custom_components/heatpump_optimizer/translations/sv.json
+ +++ b/custom_components/heatpump_optimizer/translations/sv.json
+-@@ -1026,6 +1026,29 @@
++@@ -1027,6 +1027,29 @@
+                "wood_type": "Vedslaget du betalar för. Blandved är förvalet."
+              }
+            },
+@@ -810,7 +810,7 @@
+            "circulation": {
+              "name": "Cirkulationspump",
+              "data": {
+-@@ -1824,6 +1847,11 @@
++@@ -1826,6 +1849,11 @@
+        "heat_curve_entity_in_use": "Entiteten för värmekurvans förskjutning skrivs redan av optimeraren för ett annat syfte (ett börvärde, ventilen, kompressorn eller driftläget). Välj en annan entitet för en av dem.",
+        "too_many_rooms": "Högst 32 rumstermometrar kan anges.",
+        "too_many_fault_text_entities": "Högst 4 feltextentiteter kan anges.",
+@@ -823,7 +823,7 @@
+      },
+      "abort": {
+ diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+-index 5d863ac66f..bd3f4b450d 100644
++index 9b5f0e3131..480a6abfcb 100644
+ --- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+ +++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+ @@ -92,6 +92,8 @@ const STRINGS = {
+@@ -976,7 +976,7 @@
+  
+  ## Adding the integration
+ diff --git a/tests/config_flow_steps.py b/tests/config_flow_steps.py
+-index 302c94b654..5762a3580c 100644
++index 7b895951ca..a3faf6d51b 100644
+ --- a/tests/config_flow_steps.py
+ +++ b/tests/config_flow_steps.py
+ @@ -3232,7 +3232,14 @@ async def entity_clear_survives_the_flow_manager():
+@@ -994,7 +994,7 @@
+              flow, entry, _ = fresh_options(pre_options=seed)
+              shown = await getattr(flow, f"async_step_{step}")(None)
+              schema = shown["data_schema"]
+-@@ -4771,14 +4778,15 @@ async def options_cross_page_save_scope():
++@@ -4862,14 +4869,15 @@ async def options_cross_page_save_scope():
+  # page, with the null control that an ungrouped page gains nothing.
+  # ---------------------------------------------------------------------------
+  
+@@ -1012,7 +1012,7 @@
+      const.CONF_DHW_WINDOWS_BY_DAY: True,
+      const.CONF_HEAT_CURVE_TARGET_KIND: const.HEAT_CURVE_KIND_PERSISTENT,
+      # A water space set-point reveals its lift and ceiling.
+-@@ -8635,7 +8643,7 @@ PAGE_REJECTIONS = {
++@@ -8727,7 +8735,7 @@ PAGE_REJECTIONS = {
+      "hot_water": ({const.CONF_DHW_ENABLED: True}, {const.CONF_DHW_WINDOWS: "nonsense"}),
+      "hot_water_tank": ({}, {const.CONF_DHW_DISINFECTION_MODE: FREQ_MODE_CONTROL}),
+      "building": (
+@@ -1021,7 +1021,7 @@
+          {
+              const.CONF_WOOD_FURNACE_ENABLED: True,
+              const.CONF_MIXING_VALVE_WRITE_TARGET_KIND: "flow",
+-@@ -8652,7 +8660,7 @@ PAGE_FIXES = {
++@@ -8744,7 +8752,7 @@ PAGE_FIXES = {
+      "comfort": COMFORT_PAGE_ANSWERS,
+      "hot_water": HOT_WATER_PAGE_ANSWERS,
+      "hot_water_tank": {const.CONF_DHW_DISINFECTION_MODE: "observe"},
+@@ -1030,7 +1030,7 @@
+      "grid": GRID_PEAK_ANSWERS,
+      "grid_connection": {const.CONF_SILENT_MODE_WINDOWS: ""},
+      "grid_fees": GRID_FEES_ANSWERS,
+-@@ -8665,7 +8673,7 @@ def _page_stored_entities(step, base):
++@@ -8757,7 +8765,7 @@ def _page_stored_entities(step, base):
+      rows = [
+          row
+          for row in config_flow._page_rows(
+@@ -1039,7 +1039,7 @@
+          )
+          if row.default is config_flow._STORED
+      ]
+-@@ -9489,6 +9497,7 @@ _PREDICATE_PAIRS = {
++@@ -9581,6 +9589,7 @@ _PREDICATE_PAIRS = {
+      "curve sink": ({const.CONF_HEAT_CURVE_DISPLACE_ENTITY: "number.curve_displace"},
+                     {const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None, const.CONF_ECL110_DISPLACE_SET_TOPIC: "",
+                      const.CONF_ECL110_COMMAND_TOPIC: ""}),
+@@ -1048,7 +1048,7 @@
+      "guard lever": ({const.CONF_DHW_ENABLED: True},
+                      {const.CONF_DHW_ENABLED: False, const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None,
+ diff --git a/tests/features.py b/tests/features.py
+-index 168c803a3f..2ee4abb2d2 100644
++index fa6d361571..da9d94fbb0 100644
+ --- a/tests/features.py
+ +++ b/tests/features.py
+ @@ -48463,7 +48463,7 @@ _r11m_eur = _r11m_money_units("EUR/kWh")
+@@ -2307,10 +2307,10 @@
+ +
+  sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
+ diff --git a/tests/features_plan.py b/tests/features_plan.py
+-index 8d584e4733..a68b004cb8 100644
++index 2805d2f87b..9b204389bd 100644
+ --- a/tests/features_plan.py
+ +++ b/tests/features_plan.py
+-@@ -5390,6 +5390,72 @@ R.check(
++@@ -5517,6 +5517,72 @@ R.check(
+      len(_hs_mx) == 24 and all(a and b for a, b in _hs_mx.values()),
+      f"{ {k: v for k, v in _hs_mx.items() if not all(v)} }",
+  )
+@@ -2384,14 +2384,13 @@
+  R.check(
+      "part 2: the hot-water planner reads no source (pricing pump hot water against it is part 5) (#4001)",
+ diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+-index 2491da26a6..4ebc6f278e 100644
++index 3b28d6f777..aadbb2a906 100644
+ --- a/tests/golden/claimed_drift.txt
+ +++ b/tests/golden/claimed_drift.txt
+-@@ -68,7 +68,7 @@
++@@ -67,6 +67,7 @@
++ # v10.4.6: observed COP sensor, DHW breach pricing, clamped-floor caps and duty evidence. The stamp empties the list; the
+  # next branch restates its own footprint, claims included.
+  #
+- start_below_band  # #4183 P2 (R11-NIGHTLY-COLD-RANK): the DHW solve runs the all-off plan as an undescended arm of _lowest_arm, ranked last against the descended plan, in place of main's fifth start, which the descent refined. Direction, origin/main dc0facbae7 vs head in one environment (env_drift.py --all): compressor_starts 5 -> 4, deferred_energy_cost -13.581852 -> -13.579716.
+--config_flow # R11-OUTSIDE-COP-SOURCE part 2 (#4002, Markus8510): the metering page's meters section gains heat_pump_cop_entity (an EntitySelector) and, shown with it, heat_pump_cop_source (the meter_source select) and heat_pump_cop_sees_dhw (a BooleanSelector); the thermal-model page gains cop_learning_enabled (a BooleanSelector, default on); the seed and the seeded and plain renders each gain them, and every such leaf is "present on one side only", ADDED at this head; the find_setting select (R11-OUTSIDE-SETTINGS-FIND's index of every setting) lists the new keys, so its options leaf CHANGES, gaining exactly the rows for the keys each render shows (plain 214 -> 216: heat_pump_cop_entity, cop_learning_enabled; seeded 241 -> 245: all four), none removed. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture stores any of the four keys, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
+ +config_flow # R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001, Markus8510): the building page gains the hybrid section (hybrid_source_enabled always, its seven other fields while the mode is on) and the seed opens its gate; vs the merge base with origin/main, six leaves are ADDED at this head and the two find_setting select option lists (#4244's index of every setting) gain the new fields, removing none: plain 216 -> 217 (hybrid_source_enabled), seeded 245 -> 253 (all eight hybrid_source_* fields). Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow), as #4159 did. Every solve fixture is byte-identical to the merge base (golden.py drift), which is the null.
+  # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+  # (option (a)): the move's margin is inside the noise band (objective rel
+@@ -2886,30 +2885,27 @@
+    "coordinator._settle_interval_diag": "core",
+    "coordinator._plan_let_go": "core",
+ diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+-index 8bceaefa9a..62bc600c50 100644
++index d76b750553..6ac9e568db 100644
+ --- a/tests/structure_budgets.json
+ +++ b/tests/structure_budgets.json
+ @@ -1,5 +1,5 @@
+  {
+-- "class_excess_loc": 16778,
+-+ "class_excess_loc": 16788,
++- "class_excess_loc": 16755,
+++ "class_excess_loc": 16765,
+   "const_modules_over_50": 4,
+   "coordinator_attrs": 133,
+   "coordinator_multiassigned_attrs": 100,
+-@@ -12,13 +12,13 @@
++@@ -12,11 +12,11 @@
+   "import_cycle_modules": 0,
+   "in_function_copies": 10,
+   "max_cc": 44,
+-- "max_class_loc": 7522,
+-+ "max_class_loc": 7513,
++- "max_class_loc": 7521,
+++ "max_class_loc": 7512,
+   "max_method_loc": 361,
+   "methods_over_150": 14,
+   "methods_over_200": 6,
+-- "module_excess_loc": 21581,
+-+ "module_excess_loc": 21637,
+-  "name_kept_members": 38,
+-- "recorded_at": "2c6ade6f92050c113e04bef97750dab70f43a447",
+-+ "recorded_at": "5c7dbfa97ddc23cdb91d9c6f0ade8e4ba96013e3",
++- "module_excess_loc": 21592,
+++ "module_excess_loc": 21648,
++  "name_kept_members": 37,
++  "recorded_at": "e5dc864180498dc38d105172055287418fed6427",
+   "seam_cut_total": 415,
+-  "unloaded_package_imports": 0
+- }
