@@ -1034,11 +1034,13 @@ def _replay_step(
     hour_of_day: float,
     measured_heat_kw: float | None,
     house_heat_kw: float | None = None,
+    source: Any = None,
 ) -> ThermalState:
     """The interval replay's model step: the worker's job, shipped by name (P10).
 
     ``house_heat_kw`` is the house circuit's metered heat, the emitter node's
-    delivery on a valved step (``ThermalModel.simulate_step``)."""
+    delivery on a valved step (``ThermalModel.simulate_step``); ``source`` the
+    hybrid source's ``SourceStep``, ``None`` without one."""
     wind_speed, precipitation = weather
     return model.simulate_step(
         state,
@@ -1056,7 +1058,31 @@ def _replay_step(
         hour_of_day=hour_of_day,
         measured_heat_kw=measured_heat_kw,
         house_heat_kw=house_heat_kw,
+        source=source,
     )
+
+
+async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None) -> None:
+    """The executed interval replayed with the source it ran under, for the hybrid freeze rows
+    (design 558aa60aa6 section 4a); no replay leaves it unknown, which fails closed."""
+    ctx, replayed = _ctx_of(coord), None
+    step = hybrid_source.source_step(ctx._config, hybrid_source.flags_of(coord), hybrid_source.observed(coord).reading,
+                                     cooling=bool(coord._pump_signals.mode.cooling))
+    if step is not None and interval is not None:
+        try:
+            replayed = await _await_off_loop(
+                coord.hass, _hybrid_replay, coord._thermal_model, interval.state, interval.power,
+                interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
+                interval.start.hour + interval.start.minute / 60.0, _interval_measured_heat_kw(coord),
+                coord._flow_bias.house_heat_kw, step)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Hybrid source learning simulation failed: %s", err)
+    hybrid_source.observe(coord, interval=replayed)
+
+
+def _hybrid_replay(model: ThermalModel, *args: Any) -> tuple[float, float]:
+    """:func:`_replay_step` with the source, through ``hybrid_source.replay_kwh``: the worker's job."""
+    return hybrid_source.replay_kwh(_replay_step, model, *args)
 
 
 class FabricInterval(NamedTuple):
@@ -1640,7 +1666,8 @@ class ForecastArrays(NamedTuple):
             blank,
         )
 
-    def series(self, external_heat_kw: np.ndarray | None, fuel_sek_per_kwh: Mapping[str, float | None] | None = None) -> ForecastSeries:
+    def series(self, external_heat_kw: np.ndarray | None, fuel_sek_per_kwh: Mapping[str, float | None] | None = None,
+               source: Mapping[str, Any] | None = None) -> ForecastSeries:
         """The solve's forecast; the live plan and the what-if it is differenced
         against build it alike, the price sigma (#34) and humidity (#21) included."""
         return ForecastSeries(
@@ -1648,7 +1675,7 @@ class ForecastArrays(NamedTuple):
             precipitation=self.precipitation, solar_radiation=self.solar_radiation,
             price_known=self.price_known, pv_surplus=self.pv_surplus, price_sigma=self.price_sigma,
             humidity=_humidity_with_data(self.humidity), external_heat_kw=external_heat_kw,
-            fuel_sek_per_kwh=fuel_sek_per_kwh,
+            fuel_sek_per_kwh=fuel_sek_per_kwh, **(source or {}),
         )
 
 
@@ -3528,7 +3555,8 @@ def _freeze_facts(coord: Any) -> learning_freeze.Facts:
         tail=_tail_freeze(coord),
         away=bool(away.active),
         away_recovery=bool(away.recovery_active),
-        **hybrid_source.freeze_fields(config, hybrid_source.flags_of(coord), cooling=bool(signals.mode.cooling)),
+        **hybrid_source.freeze_fields(config, hybrid_source.flags_of(coord), cooling=bool(signals.mode.cooling),
+                                      **vars(hybrid_source.observed(coord))),
     )
 
 
@@ -3870,19 +3898,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             f"{DOMAIN}_{entry.entry_id}_thermal_learning",
         )
         # #12: a weeks-scale COP baseline per 3 °C bucket, fed only outside
-        # the frost band, and a slow CUSUM on the relative shortfall.
-        #
-        # v5.3.0: keyed by (bucket, which curve the sample was judged
-        # against), not by bucket alone. ``_cop_reference_curve`` made
-        # ``observed_cop`` curve-dependent — a hot-water interval is measured
-        # against the DHW curve, which the model itself prices 8-20 % below
-        # the space curve at the same outdoor temperature. Feeding both into
-        # one baseline compares two different quantities: the shortfall of a
-        # perfectly healthy pump then reads as the gap between the curves,
-        # the one-sided CUSUM accumulates it, and the owner is told his
-        # compressor has degraded. In the committed ``shoulder`` fixture 38
-        # of 96 steps are space-only and 30 are DHW-only, so this is the
-        # ordinary plan shape rather than an edge case.
+        # the frost band, and a slow CUSUM on the relative shortfall. Keyed by
+        # (bucket, the curve the sample was judged against): a hot-water
+        # interval is measured against the DHW curve, priced 8-20 % below the
+        # space curve, so one baseline for both reads the gap between the
+        # curves as a degraded compressor (the committed ``shoulder`` fixture
+        # has 38 of 96 steps space-only and 30 DHW-only).
         self._cop_baseline: dict[tuple[int, bool | str], list[float]] = {}
         self._cop_health_cusum = Cusum(
             threshold=COP_HEALTH_THRESHOLD, drift=COP_HEALTH_DRIFT, side=1
@@ -3999,17 +4020,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # --- Closed-loop accuracy (item 11) --------------------------------
         self._accuracy = AccuracyTracker()
-        # v5.2.0: the same machinery, keyed to the hot-water tank instead of
-        # the room. A SECOND INSTANCE rather than a per-channel key threaded
-        # through AccuracyTracker: the lead-time record is already
-        # self-contained (file a promise, score it when it matures, ask
-        # sigma), so a separate tracker reuses the bucketing, the admission
-        # window, the EWMA rate and the persistence format exactly as
-        # written, and adds no branch to any of them. Only its lead record
-        # is fed — the one-step `samples` deque stays empty, because the
-        # tank has no realised power or cost column of its own to settle,
-        # and `trust()`/`temperature_mae()` are the room model's judgement,
-        # not the tank's.
+        # The same machinery for the hot-water tank: a second instance, not a
+        # channel key threaded through AccuracyTracker, so its bucketing,
+        # admission window, EWMA and persistence are reused unbranched. Only
+        # its lead record is fed: the tank has no realised power or cost to
+        # settle, and `trust()`/`temperature_mae()` judge the room model.
         self._dhw_accuracy = AccuracyTracker()
         self._pending_prediction: dict[str, Any] | None = None
         self._accuracy_store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
@@ -5768,6 +5783,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         prior_at = self._last_house_sample_time
         interval = await _closed_carrying_lower_zone(self)
+        await _observe_hybrid_interval(self, interval)
         clean = {"lower": await self._async_learn_lower_floor_loss(interval)}
         clean["house"] = await self._async_learn_house_heat_loss(interval)
 
@@ -6182,12 +6198,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         if env_caps is not None:
             caps = env_caps if caps is None else np.minimum(caps, env_caps)
+        source, reading = hybrid_source.forecast(ctx._config, hybrid_source.flags_of(self), entry_reader(
+            self.hass, ctx._config, now=dt_util.utcnow), n, cooling=bool(self._pump_signals.mode.cooling))
+        hybrid_source.observe(self, reading=reading)
         quiet = quiet_windows.compose_with_silent(caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours, params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
         return SolveRecord(config, params, SolveInputs(
             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
             start_time=solve_now,
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
-            forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}),
+            forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}, source),
             limits=SolveLimits(
                 space_pins=space_pins,
                 dhw_pins=dhw_pins,

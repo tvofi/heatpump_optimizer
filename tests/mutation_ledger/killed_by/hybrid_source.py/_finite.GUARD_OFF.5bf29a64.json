@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:_finite GUARD_OFF 5bf29a64",
+  "killed_by": "tests/features_model.py",
+  "old": "    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
