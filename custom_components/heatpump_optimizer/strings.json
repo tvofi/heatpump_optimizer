@@ -9,14 +9,40 @@
           "price_source": "Electricity price source",
           "tibber_token": "Tibber API token",
           "price_entity": "Price sensor (Nord Pool or similar)",
-          "weather_entity": "Weather forecast"
+          "weather_entity": "Weather forecast",
+          "scenario_savings_enabled": "Configure optional scenario savings"
         },
         "data_description": {
           "name": "The title of this entry under Devices & services. Entity names use the fixed device name, Heat Pump Optimizer.",
           "price_source": "Tibber uses your API token. Entity reads a Home Assistant price sensor such as Nord Pool.",
           "tibber_token": "Used to read your hourly electricity prices. Create one at developer.tibber.com. Leave as-is unless it has changed. Not required when the price source is an entity.",
           "price_entity": "Required when the price source is an entity. Typical attributes are raw_today and raw_tomorrow.",
-          "weather_entity": "Where the outdoor temperature, wind and rain forecast comes from. The optimizer plans 24 hours ahead, so a forecast is required."
+          "weather_entity": "Where the outdoor temperature, wind and rain forecast comes from. The optimizer plans 24 hours ahead, so a forecast is required.",
+          "scenario_savings_enabled": "Optional: compare against a counterfactual electricity price scenario after initial setup."
+        }
+      },
+      "scenario_savings": {
+        "title": "Scenario savings",
+        "description": "Optional counterfactual savings comparison against an alternative electricity price scenario (currency: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Enable scenario savings",
+          "scenario_source": "Scenario source",
+          "scenario_template": "Template mode",
+          "scenario_flat_price": "Flat price",
+          "scenario_scale": "Price scale factor",
+          "scenario_offset": "Price offset",
+          "scenario_entity": "Scenario price entity",
+          "scenario_currency_factor": "Currency conversion factor"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Compare realized optimization savings against a counterfactual price scenario.",
+          "scenario_source": "Choose a built-in price template or an external counterfactual price integration.",
+          "scenario_template": "How the built-in template builds the counterfactual energy price before grid fees.",
+          "scenario_flat_price": "Constant counterfactual energy price in {currency}/kWh before grid fees (when using Flat price).",
+          "scenario_scale": "Multiplier applied to the spot price (when using Scaled spot price).",
+          "scenario_offset": "Fixed adder in {currency}/kWh added after scaling the spot price (when using Scaled spot price).",
+          "scenario_entity": "Price sensor with hourly/quarter-hourly prices (used for Price sensor template or External integration).",
+          "scenario_currency_factor": "Multiplier from the scenario entity's currency to {currency} (leave 1.0 when currencies match)."
         }
       },
       "temperature": {
@@ -398,7 +424,11 @@
       "stored_value_out_of_range": "This value is outside the range this field normally accepts. The range was widened so the page can still be saved — check the value, and correct it if it looks wrong.",
       "flow_target_needs_two_zone": "\"Flow temperature\" derives from the two-zone building model's own flow curve, which this entry does not have configured. Configure the two-zone model first, or leave this at \"Indoor temperature\".",
       "prefill_device_unreadable": "That device could not be read. Its integration has no mapping here yet, or none of its entities holds a value. Leave the device empty to skip the pre-fill and continue setup; the Modbus package prefix route is on the options page, under Pre-fill from a heat pump device.",
-      "heat_curve_entity_in_use": "The heat-curve offset entity is already written by the optimizer for another purpose (a set-point, the valve, the compressor or the mode). Choose a different entity for one of them."
+      "heat_curve_entity_in_use": "The heat-curve offset entity is already written by the optimizer for another purpose (a set-point, the valve, the compressor or the mode). Choose a different entity for one of them.",
+      "scenario_entity_required": "Select a scenario price entity when using an entity or external scenario source.",
+      "scenario_entity_not_price": "The selected entity does not provide hypothetical scenario prices.",
+      "scenario_currency_mismatch": "The scenario entity's currency differs from the price feed currency — set a currency conversion factor other than 1.0.",
+      "scenario_invalid_number": "Enter a valid finite scenario value within range."
     },
     "abort": {
       "already_configured": "This integration is already set up.",
@@ -662,6 +692,7 @@
           "learning_features": "Advanced learning features",
           "grid_connection": "Fuse and peak guards",
           "grid_fees": "Transfer fees and contract",
+          "scenario_savings": "Scenario savings",
           "heat_curve": "Heat curve control",
           "factory_reset": "Reset to factory defaults"
         }
@@ -1634,6 +1665,32 @@
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
         }
       },
+      "scenario_savings": {
+        "title": "Scenario savings",
+        "description": "Optional counterfactual savings comparison against an alternative electricity price scenario (currency: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Enable scenario savings",
+          "scenario_source": "Scenario source",
+          "scenario_template": "Template mode",
+          "scenario_flat_price": "Flat price",
+          "scenario_scale": "Price scale factor",
+          "scenario_offset": "Price offset",
+          "scenario_entity": "Scenario price entity",
+          "scenario_currency_factor": "Currency conversion factor",
+          "after_save": "After saving"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Compare realized optimization savings against a counterfactual price scenario.",
+          "scenario_source": "Choose a built-in price template or an external counterfactual price integration.",
+          "scenario_template": "How the built-in template builds the counterfactual energy price before grid fees.",
+          "scenario_flat_price": "Constant counterfactual energy price in {currency}/kWh before grid fees (when using Flat price).",
+          "scenario_scale": "Multiplier applied to the spot price (when using Scaled spot price).",
+          "scenario_offset": "Fixed adder in {currency}/kWh added after scaling the spot price (when using Scaled spot price).",
+          "scenario_entity": "Price sensor with hourly/quarter-hourly prices (used for Price sensor template or External integration).",
+          "scenario_currency_factor": "Multiplier from the scenario entity's currency to {currency} (leave 1.0 when currencies match).",
+          "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
+        }
+      },
       "learning_features": {
         "title": "Advanced learning features",
         "description": "Plan-affecting learners that move real heat or physics.",
@@ -1854,7 +1911,11 @@
       "hybrid_two_tank": "The second heat source is not modelled on the two-tank layout. Choose the single-tank valve layout or turn the source off.",
       "hybrid_slab_shunt": "The second heat source is not modelled with a shunt on the slab circuit. Choose the single-tank valve layout or turn the source off.",
       "hybrid_with_wood": "The second heat source and the wood furnace cannot both be on. Turn one of them off.",
-      "no_setting_found": "No setting matches that text. Try another word, or pick one from the list."
+      "no_setting_found": "No setting matches that text. Try another word, or pick one from the list.",
+      "scenario_entity_required": "Select a scenario price entity when using an entity or external scenario source.",
+      "scenario_entity_not_price": "The selected entity does not provide hypothetical scenario prices.",
+      "scenario_currency_mismatch": "The scenario entity's currency differs from the price feed currency — set a currency conversion factor other than 1.0.",
+      "scenario_invalid_number": "Enter a valid finite scenario value within range."
     },
     "abort": {
       "factory_reset_done": "Reset done. The integration has reloaded and is planning again. To undo the reset, run the Restore learned snapshot action.",
@@ -2024,6 +2085,25 @@
       "options": {
         "offset": "Offset (0 is neutral, volatile)",
         "persistent": "Persistent (stored by the controller, written back on off)"
+      }
+    },
+    "scenario_source": {
+      "options": {
+        "template": "Template",
+        "external_integration": "External integration (ha-nuclear-whatif)"
+      }
+    },
+    "scenario_template": {
+      "options": {
+        "flat": "Flat price",
+        "scaled": "Scaled spot price",
+        "price_entity": "Price sensor"
+      }
+    },
+    "scenario_offer_action": {
+      "options": {
+        "connect": "Connect ha-nuclear-whatif",
+        "decline": "Decline (do not show again)"
       }
     }
   },
@@ -2255,6 +2335,34 @@
     "dhw_minimum_above_start": {
       "title": "The heat pump cannot hold the hot water minimum",
       "description": "The hot water minimum is {floor} °C, but with a start hysteresis of {hysteresis} K the heat pump starts a charge only once the tank is below {start} °C (its {target} °C target less the hysteresis). The plan places no charge the pump would not start, so it shows the tank falling below the minimum before each charge. Lower the hot water minimum to {start} °C or less, raise the hot water set-point, or reduce the hysteresis on the heat pump."
+    },
+    "scenario_external_offer": {
+      "title": "Optional scenario source detected: ha-nuclear-whatif",
+      "fix_flow": {
+        "flow_title": "Optional scenario source: ha-nuclear-whatif",
+        "step": {
+          "confirm": {
+            "title": "Connect or decline ha-nuclear-whatif",
+            "description": "ha-nuclear-whatif was detected. Connect a hypothetical price sensor for optional counterfactual Scenario savings (feed currency: {currency}), or decline this notice.",
+            "data": {
+              "offer_action": "Action",
+              "scenario_entity": "Scenario price entity",
+              "scenario_currency_factor": "Currency conversion factor"
+            },
+            "data_description": {
+              "offer_action": "Enable Scenario savings with ha-nuclear-whatif, or dismiss this offer permanently.",
+              "scenario_entity": "Hypothetical price sensor from ha-nuclear-whatif.",
+              "scenario_currency_factor": "Multiplier from the scenario entity's currency to {currency} (e.g. EUR to SEK)."
+            }
+          }
+        },
+        "error": {
+          "scenario_entity_required": "Select a scenario price entity.",
+          "scenario_entity_not_price": "The selected entity does not provide hypothetical scenario prices.",
+          "scenario_currency_mismatch": "The scenario entity's currency differs from {currency} — enter a currency conversion factor other than 1.0.",
+          "scenario_invalid_number": "Enter a currency conversion factor between 0.001 and 1000."
+        }
+      }
     }
   },
   "entity": {

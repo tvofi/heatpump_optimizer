@@ -413,7 +413,9 @@ things are left behind on purpose, because deleting them is your call:
   `heatpump_optimizer_<entry id>_away`,
   `heatpump_optimizer_<entry id>_boost` and
   `heatpump_optimizer_<entry id>_hybrid_source` (written only with a hybrid
-  second heat source configured). Delete them by hand for a clean
+  second heat source configured), plus the integration-wide
+  `heatpump_optimizer_scenario_offer` store when optional scenario offers
+  have been accepted or declined. Delete them by hand for a clean
   slate; a re-added entry gets a new id and never reads them.
 - **The dashboard card.** The Lovelace resource the integration registered,
   `/heatpump_optimizer_static/heatpump-optimizer-card.js`, stays in
@@ -951,7 +953,7 @@ Full theory, with every mechanism and its defaults:
 ## Changing settings after setup
 
 Open the integration and choose **Configure**. Instead of one long form you get a
-menu of 27 pages — 25 with fields to fill in plus two read-only pages, an
+menu of 28 pages — 26 with fields to fill in plus two read-only pages, an
 overview of your system and every setting as text — and each settings page
 saves independently. The pages you revisit sit at the top; everything you
 typically set once lives one click further, under **Advanced settings**.
@@ -1087,6 +1089,7 @@ Each clears itself once the cause is gone.
 - **Stored learning could not be read** — stored data from another version could not be read, so that part of what was learned starts again from defaults. The integration keeps running.
 - **Silent windows are not enforced** — the capacity-limited slot is not a switch the integration can hold. Assign the pump's own night-mode switch, or remove the silent windows.
 - **The heat pump cannot hold the hot water minimum** — You named a *Hot water start hysteresis* entity, and the hot water minimum sits above the temperature the pump starts a charge at (its hot water target less that hysteresis). The plan places no charge the pump would not start, so it shows the tank falling under the minimum before each charge. Lower the minimum to the start temperature or less, raise the hot water set-point, or reduce the hysteresis on the pump.
+- **Optional scenario source detected: ha-nuclear-whatif** — raised once when `ha-nuclear-whatif` is installed while optional Scenario savings is not yet enabled. Its repair flow lets you connect a hypothetical price sensor directly or decline the offer permanently.
 
 ## Heat-curve control
 

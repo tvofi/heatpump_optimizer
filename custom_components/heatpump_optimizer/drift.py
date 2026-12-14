@@ -16,6 +16,7 @@ pattern: evidence strings, explicit release, nothing actuates from here.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone, tzinfo
 from typing import Any
@@ -47,6 +48,24 @@ def utc_instant(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value.replace(tzinfo=timezone.utc)
     return value.astimezone(timezone.utc)
+
+
+def comparable_ts(
+    raw: Any,
+    reference: datetime,
+    *,
+    local_fn: Callable[[datetime], datetime] | None = None,
+) -> datetime | None:
+    """Parse a timestamp so it can be ordered against ``reference``."""
+    try:
+        ts = datetime.fromisoformat(str(raw))
+    except (TypeError, ValueError):
+        return None
+    if ts.tzinfo is None and reference.tzinfo is not None:
+        return utc_instant(ts)
+    if ts.tzinfo is not None and reference.tzinfo is None:
+        return (local_fn(ts) if local_fn is not None else ts).replace(tzinfo=None)
+    return ts
 
 
 def utc_elapsed_seconds(newer: datetime, older: datetime) -> float:

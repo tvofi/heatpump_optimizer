@@ -9,14 +9,40 @@
           "price_source": "Sähkön hinnan lähde",
           "tibber_token": "Tibberin API-tunnus",
           "price_entity": "Hinta-anturi (Nord Pool tai vastaava)",
-          "weather_entity": "Sääennuste"
+          "weather_entity": "Sääennuste",
+          "scenario_savings_enabled": "Määritä valinnainen skenaariosäästö"
         },
         "data_description": {
           "name": "Tämän kohteen otsikko kohdassa Laitteet ja palvelut. Entiteettien nimet käyttävät kiinteää laitenimeä Heat Pump Optimizer.",
           "price_source": "Tibber käyttää API-tunnustasi. Entiteetti lukee Home Assistantin hinta-anturia, kuten Nord Poolia.",
           "tibber_token": "Käytetään tuntikohtaisten sähkön hintojesi lukemiseen. Luo tunnus osoitteessa developer.tibber.com. Jätä ennalleen, ellei se ole muuttunut. Ei tarvita, kun hintalähteenä on entiteetti.",
           "price_entity": "Pakollinen, kun hintalähteenä on entiteetti. Tyypilliset attribuutit ovat raw_today ja raw_tomorrow.",
-          "weather_entity": "Mistä ulkolämpötilan, tuulen ja sateen ennuste haetaan. Optimoija suunnittelee 24 tuntia eteenpäin, joten ennuste on pakollinen."
+          "weather_entity": "Mistä ulkolämpötilan, tuulen ja sateen ennuste haetaan. Optimoija suunnittelee 24 tuntia eteenpäin, joten ennuste on pakollinen.",
+          "scenario_savings_enabled": "Valinnainen: vertaa kontrafaktuaaliseen sähköhintaskenaarioon käyttöönoton jälkeen."
+        }
+      },
+      "scenario_savings": {
+        "title": "Skenaariosäästö",
+        "description": "Valinnainen kontrafaktuaalinen säästövertailu vaihtoehtoista sähköhintaskenaariota vasten (valuutta: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Ota skenaariosäästö käyttöön",
+          "scenario_source": "Skenaariolähde",
+          "scenario_template": "Mallitila",
+          "scenario_flat_price": "Kiinteä hinta",
+          "scenario_scale": "Hinnan kerroin",
+          "scenario_offset": "Hintalisä",
+          "scenario_entity": "Skenaariohinta-anturi",
+          "scenario_currency_factor": "Valuuttakerroin"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Vertaa toteutunutta optimointisäästöä kontrafaktuaaliseen hintaskenaarioon.",
+          "scenario_source": "Valitse sisäänrakennettu hintamalli tai ulkoinen kontrafaktuaalinen hintaintegraatio.",
+          "scenario_template": "Miten sisäänrakennettu malli muodostaa kontrafaktuaalisen energiahinnan ennen siirtomaksuja.",
+          "scenario_flat_price": "Vakio kontrafaktuaalinen energiahinta yksikössä {currency}/kWh ennen siirtomaksuja (käytettäessä Kiinteää hintaa).",
+          "scenario_scale": "Spot-hintaan sovellettava kerroin (käytettäessä Skaalattua spot-hintaa).",
+          "scenario_offset": "Kiinteä lisä yksikössä {currency}/kWh spot-hinnan skaalauksen jälkeen (käytettäessä Skaalattua spot-hintaa).",
+          "scenario_entity": "Tunti- tai varttihintoja tarjoava hinta-anturi (käytetään Hinta-anturimallille tai Ulkoiselle integraatiolle).",
+          "scenario_currency_factor": "Kerroin skenaarioentiteetin valuutasta valuuttaan {currency} (jätä 1.0, kun valuutat täsmäävät)."
         }
       },
       "temperature": {
@@ -398,7 +424,11 @@
       "stored_value_out_of_range": "Tämä arvo on kentän tavallisesti hyväksymän alueen ulkopuolella. Aluetta laajennettiin, jotta sivun voi silti tallentaa — tarkista arvo ja korjaa se, jos se näyttää väärältä.",
       "flow_target_needs_two_zone": "\"Menoveden lämpötila\" johdetaan kaksivyöhykkeisen rakennusmallin omasta menovesikäyrästä, jota tässä kohteessa ei ole määritetty. Määritä ensin kaksivyöhykemalli tai jätä tämä arvoon \"Sisälämpötila\".",
       "prefill_device_unreadable": "Laitetta ei voitu lukea. Sen integraatiolle ei ole vielä määritystä täällä, tai mikään sen entiteeteistä ei sisällä arvoa. Jätä laite tyhjäksi ohittaaksesi esitäytön ja jatkaaksesi asennusta; Modbus-paketin etuliitereitti on asetussivulla kohdassa Esitäytä lämpöpumppulaitteesta.",
-      "heat_curve_entity_in_use": "Lämmityskäyrän siirtymäentiteettiin kirjoittaa jo optimoija toiseen tarkoitukseen (asetusarvo, venttiili, kompressori tai tila). Valitse jollekin niistä eri entiteetti."
+      "heat_curve_entity_in_use": "Lämmityskäyrän siirtymäentiteettiin kirjoittaa jo optimoija toiseen tarkoitukseen (asetusarvo, venttiili, kompressori tai tila). Valitse jollekin niistä eri entiteetti.",
+      "scenario_entity_required": "Valitse skenaariohinta-anturi, kun käytät anturi- tai ulkoista skenaariolähdettä.",
+      "scenario_entity_not_price": "Valittu entiteetti ei tarjoa hypoteettisia skenaariohintoja.",
+      "scenario_currency_mismatch": "Skenaarioentiteetin valuutta eroaa hintasyötteen valuutasta — aseta valuuttakerroin muuksi kuin 1.0.",
+      "scenario_invalid_number": "Syötä kelvollinen äärellinen skenaarioarvo sallitulla välillä."
     },
     "abort": {
       "already_configured": "Tämä integraatio on jo otettu käyttöön.",
@@ -662,6 +692,7 @@
           "learning_features": "Edistyneet oppimisominaisuudet",
           "grid_connection": "Sulake ja huippusuojat",
           "grid_fees": "Siirtomaksut ja sopimus",
+          "scenario_savings": "Skenaariosäästö",
           "heat_curve": "Lämmityskäyrän ohjaus",
           "factory_reset": "Palauta tehdasasetukset"
         }
@@ -1634,6 +1665,32 @@
           "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi."
         }
       },
+      "scenario_savings": {
+        "title": "Skenaariosäästö",
+        "description": "Valinnainen kontrafaktuaalinen säästövertailu vaihtoehtoista sähköhintaskenaariota vasten (valuutta: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Ota skenaariosäästö käyttöön",
+          "scenario_source": "Skenaariolähde",
+          "scenario_template": "Mallitila",
+          "scenario_flat_price": "Kiinteä hinta",
+          "scenario_scale": "Hinnan kerroin",
+          "scenario_offset": "Hintalisä",
+          "scenario_entity": "Skenaariohinta-anturi",
+          "scenario_currency_factor": "Valuuttakerroin",
+          "after_save": "Tallennuksen jälkeen"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Vertaa toteutunutta optimointisäästöä kontrafaktuaaliseen hintaskenaarioon.",
+          "scenario_source": "Valitse sisäänrakennettu hintamalli tai ulkoinen kontrafaktuaalinen hintaintegraatio.",
+          "scenario_template": "Miten sisäänrakennettu malli muodostaa kontrafaktuaalisen energiahinnan ennen siirtomaksuja.",
+          "scenario_flat_price": "Vakio kontrafaktuaalinen energiahinta yksikössä {currency}/kWh ennen siirtomaksuja (käytettäessä Kiinteää hintaa).",
+          "scenario_scale": "Spot-hintaan sovellettava kerroin (käytettäessä Skaalattua spot-hintaa).",
+          "scenario_offset": "Kiinteä lisä yksikössä {currency}/kWh spot-hinnan skaalauksen jälkeen (käytettäessä Skaalattua spot-hintaa).",
+          "scenario_entity": "Tunti- tai varttihintoja tarjoava hinta-anturi (käytetään Hinta-anturimallille tai Ulkoiselle integraatiolle).",
+          "scenario_currency_factor": "Kerroin skenaarioentiteetin valuutasta valuuttaan {currency} (jätä 1.0, kun valuutat täsmäävät).",
+          "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi."
+        }
+      },
       "learning_features": {
         "title": "Edistyneet oppimisominaisuudet",
         "description": "Suunnitelmaan vaikuttavat oppijat, jotka siirtävät todellista lämpöä tai fysiikkaa.",
@@ -1854,7 +1911,11 @@
       "hybrid_two_tank": "Toista lämmönlähdettä ei ole mallinnettu kahden varaajan asettelussa. Valitse yhden varaajan venttiiliasettelu tai kytke lähde pois.",
       "hybrid_slab_shunt": "Toista lämmönlähdettä ei ole mallinnettu laattapiirin shunttiventtiilin kanssa. Valitse yhden varaajan venttiiliasettelu tai kytke lähde pois.",
       "hybrid_with_wood": "Toinen lämmönlähde ja puukattila eivät voi olla molemmat päällä. Kytke toinen pois.",
-      "no_setting_found": "Mikään asetus ei vastaa tekstiä. Kokeile toista sanaa tai valitse asetus luettelosta."
+      "no_setting_found": "Mikään asetus ei vastaa tekstiä. Kokeile toista sanaa tai valitse asetus luettelosta.",
+      "scenario_entity_required": "Valitse skenaariohinta-anturi, kun käytät anturi- tai ulkoista skenaariolähdettä.",
+      "scenario_entity_not_price": "Valittu entiteetti ei tarjoa hypoteettisia skenaariohintoja.",
+      "scenario_currency_mismatch": "Skenaarioentiteetin valuutta eroaa hintasyötteen valuutasta — aseta valuuttakerroin muuksi kuin 1.0.",
+      "scenario_invalid_number": "Syötä kelvollinen äärellinen skenaarioarvo sallitulla välillä."
     },
     "abort": {
       "factory_reset_done": "Palautus tehty. Integraatio on ladattu uudelleen ja suunnittelee taas. Peruuttaaksesi palautuksen suorita toiminto Palauta opittu tilannekuva.",
@@ -2024,6 +2085,25 @@
       "options": {
         "offset": "Siirtymä (0 on neutraali, haihtuva)",
         "persistent": "Pysyvä (ohjaimen tallentama, kirjoitetaan takaisin pois-kytkettäessä)"
+      }
+    },
+    "scenario_source": {
+      "options": {
+        "template": "Malli",
+        "external_integration": "Ulkoinen integraatio (ha-nuclear-whatif)"
+      }
+    },
+    "scenario_template": {
+      "options": {
+        "flat": "Kiinteä hinta",
+        "scaled": "Skaalattu spot-hinta",
+        "price_entity": "Hinta-anturi"
+      }
+    },
+    "scenario_offer_action": {
+      "options": {
+        "connect": "Yhdistä ha-nuclear-whatif",
+        "decline": "Hylkää (älä näytä uudelleen)"
       }
     }
   },
@@ -2255,6 +2335,34 @@
     "dhw_minimum_above_start": {
       "title": "Lämpöpumppu ei voi pitää lämpimän veden vähimmäisarvoa",
       "description": "Lämpimän veden vähimmäisarvo on {floor} °C, mutta {hysteresis} K:n käynnistyshystereesillä lämpöpumppu aloittaa latauksen vasta, kun varaaja on alle {start} °C (sen {target} °C:n tavoite miinus hystereesi). Suunnitelma ei sijoita latausta, jota pumppu ei käynnistäisi, joten se näyttää varaajan putoavan vähimmäisarvon alle ennen jokaista latausta. Laske lämpimän veden vähimmäisarvo arvoon {start} °C tai alle, nosta lämpimän veden asetusarvoa tai pienennä hystereesiä lämpöpumpussa."
+    },
+    "scenario_external_offer": {
+      "title": "Valinnainen skenaariolähde havaittu: ha-nuclear-whatif",
+      "fix_flow": {
+        "flow_title": "Valinnainen skenaariolähde: ha-nuclear-whatif",
+        "step": {
+          "confirm": {
+            "title": "Yhdistä tai hylkää ha-nuclear-whatif",
+            "description": "ha-nuclear-whatif havaittiin. Yhdistä hypoteettinen hinta-anturi valinnaista kontrafaktuaalista Skenaariosäästöä varten (syötteen valuutta: {currency}), tai hylkää tämä ilmoitus.",
+            "data": {
+              "offer_action": "Toiminto",
+              "scenario_entity": "Skenaariohinta-anturi",
+              "scenario_currency_factor": "Valuuttakerroin"
+            },
+            "data_description": {
+              "offer_action": "Ota Skenaariosäästö käyttöön ha-nuclear-whatif-integraatiolla tai hylkää tämä tarjous pysyvästi.",
+              "scenario_entity": "Hypoteettinen hinta-anturi integraatiosta ha-nuclear-whatif.",
+              "scenario_currency_factor": "Kerroin skenaarioentiteetin valuutasta valuuttaan {currency} (esim. EUR -> SEK)."
+            }
+          }
+        },
+        "error": {
+          "scenario_entity_required": "Valitse skenaariohinta-anturi.",
+          "scenario_entity_not_price": "Valittu entiteetti ei tarjoa hypoteettisia skenaariohintoja.",
+          "scenario_currency_mismatch": "Skenaarioentiteetin valuutta eroaa valuutasta {currency} — syötä valuuttakerroin muuksi kuin 1.0.",
+          "scenario_invalid_number": "Syötä valuuttakerroin väliltä 0.001–1000."
+        }
+      }
     }
   },
   "entity": {

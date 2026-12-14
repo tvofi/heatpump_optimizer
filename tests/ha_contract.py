@@ -323,6 +323,24 @@ INVENTORY: dict[str, Entry] = {
         "Upstream's database read, its significance rule and its minimal and "
         "compressed shapes are not modelled (#2271)"
     ),
+    "homeassistant.components.recorder.statistics.BaseStatisticsRow": H(
+        "TypedDict base with start: float"
+    ),
+    "homeassistant.components.recorder.statistics.StatisticsRow": H(
+        "TypedDict row returned by statistics_during_period"
+    ),
+    "homeassistant.components.recorder.statistics.record_statistics": H(
+        "a test-facing writer with no upstream counterpart: the LTS rows and "
+        "metadata get_metadata and statistics_during_period read"
+    ),
+    "homeassistant.components.recorder.statistics.get_metadata": U(
+        "dict[str, tuple[int, StatisticMetaData]] filtered by statistic_ids, "
+        "statistic_type and statistic_source; upstream reads the SQL metadata table"
+    ),
+    "homeassistant.components.recorder.statistics.statistics_during_period": U(
+        "7-arg signature matching HA 2025.6.0 returning StatisticsRow dicts "
+        "inside [start_time, end_time) with requested types and unit conversions"
+    ),
     # -- components.repairs -------------------------------------------------
     "homeassistant.components.repairs.RepairsFlow": H(
         "the three result builders return their kwargs; no flow manager exists here"
@@ -404,6 +422,9 @@ INVENTORY: dict[str, Entry] = {
         "reap listens for it (#525), and a stub that invented the value would "
         "register a listener nothing ever fires"
     ),
+    "homeassistant.const.EVENT_HOMEASSISTANT_STARTED": H(
+        "Home Assistant's own event string, probed for equality"
+    ),
     "homeassistant.const.UnitOfSpeed": H("string constants, probed"),
     "homeassistant.const.UnitOfPower": H("string constants, probed"),
     "homeassistant.const.UnitOfEnergy": H("string constants, probed"),
@@ -434,6 +455,9 @@ INVENTORY: dict[str, Entry] = {
         "tags the decorated function with _hass_callback, as upstream does; the "
         "stub's async_track_state_change_event refuses an untagged plain function, "
         "which upstream would run in an executor thread (v6.6.12)"
+    ),
+    "homeassistant.core.is_callback": F(
+        "checks _hass_callback is True, matching homeassistant.core.is_callback"
     ),
     # -- data_entry_flow ----------------------------------------------------
     "homeassistant.data_entry_flow.FlowResult": S(
@@ -594,8 +618,8 @@ INVENTORY: dict[str, Entry] = {
         "(original_device_class, and the unit on the state); the stub holds "
         "both as plain fields and resolves neither. disabled_by (#2271), "
         "which the replay half's Tibber price-sensor choice reads, is a plain "
-        "field defaulting to None",
-        absent=("capabilities", "entity_category"),
+        "field defaulting to None, and entity_category is a plain field defaulting to None",
+        absent=("capabilities",),
     ),
     "homeassistant.helpers.entity_registry.EntityRegistry": S(
         "a dict of entries plus a test-facing add(); upstream's creation path, "
@@ -2323,6 +2347,57 @@ def _history_window():
     assert [s.state for s in bare["sensor.x"]] == ["2"]
 
 
+@contract(
+    "homeassistant.components.recorder.statistics.statistics_during_period",
+    "returns StatisticsRow dicts inside [start_time, end_time) with requested types and unit scaling",
+    cite="components/recorder/statistics.py -- statistics_during_period 7-arg signature",
+    expect="stub",
+)
+def _statistics_window():
+    from datetime import datetime, timezone
+
+    from homeassistant.components.recorder import statistics
+
+    hass = type("H", (), {})()
+    hass.data = {}
+    t0 = datetime(2026, 1, 1, 0, tzinfo=timezone.utc).timestamp()
+    statistics.record_statistics(
+        hass,
+        {"sensor.e": [{"start": t0, "end": t0 + 3600, "change": 1500.0, "mean": 100.0}]},
+        metadata={"sensor.e": {"unit_of_measurement": "Wh", "has_sum": True}},
+    )
+    got = statistics.statistics_during_period(
+        hass,
+        datetime(2026, 1, 1, 0, tzinfo=timezone.utc),
+        datetime(2026, 1, 1, 1, tzinfo=timezone.utc),
+        {"sensor.e"},
+        "hour",
+        {"sensor.e": "kWh"},
+        {"change"},
+    )
+    assert len(got["sensor.e"]) == 1 and got["sensor.e"][0]["change"] == 1.5 and "mean" not in got["sensor.e"][0]
+
+
+@contract(
+    "homeassistant.components.recorder.statistics.get_metadata",
+    "returns metadata tuple filtered by statistic_ids, statistic_type and statistic_source",
+    cite="components/recorder/statistics.py -- get_metadata",
+    expect="stub",
+)
+def _statistics_metadata():
+    from homeassistant.components.recorder import statistics
+
+    hass = type("H", (), {})()
+    hass.data = {}
+    statistics.record_statistics(
+        hass,
+        {"nuclear_whatif:se3_n": [{"start": 0.0, "mean": 30.0}]},
+        metadata={"nuclear_whatif:se3_n": {"unit_of_measurement": "EUR/MWh", "source": "nuclear_whatif"}},
+    )
+    meta = statistics.get_metadata(hass, statistic_ids={"nuclear_whatif:se3_n"}, statistic_type="mean", statistic_source="nuclear_whatif")
+    assert meta["nuclear_whatif:se3_n"][1]["unit_of_measurement"] == "EUR/MWh"
+
+
 # -- helpers.entity_registry.async_entries_for_config_entry ------------------
 
 @contract(
@@ -2849,6 +2924,21 @@ def _callback_tags():
     assert getattr(callback(_fn), "_hass_callback", False) is True
 
 
+@contract(
+    "homeassistant.core.is_callback",
+    "returns True only for @callback-decorated callables",
+    cite="core.py -- is_callback checks getattr(func, '_hass_callback', False) is True",
+)
+def _is_callback_checks():
+    from homeassistant.core import callback, is_callback
+
+    def _plain() -> None:
+        return None
+
+    assert is_callback(_plain) is False
+    assert is_callback(callback(_plain)) is True
+
+
 # -- data_entry_flow.section -------------------------------------------------
 
 @contract(
@@ -3289,6 +3379,7 @@ def _p_units():
     out["ATTR_ASSUMED_STATE"] = str(const.ATTR_ASSUMED_STATE)
     out["CONF_NAME"] = str(const.CONF_NAME)
     out["EVENT_HOMEASSISTANT_STOP"] = str(const.EVENT_HOMEASSISTANT_STOP)
+    out["EVENT_HOMEASSISTANT_STARTED"] = str(const.EVENT_HOMEASSISTANT_STARTED)
     return out
 
 

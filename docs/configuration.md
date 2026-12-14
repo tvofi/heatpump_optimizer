@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 27 options pages behind two menus
+- [Changing settings later](#changing-settings-later) — the 28 options pages behind two menus
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -54,6 +54,26 @@ reported as a connection problem rather than as a bad token.
 | Tibber API token | — (**required with the Tibber source**) | Reads your hourly electricity prices. Create one at developer.tibber.com. The field still shows when the price source is a price entity — not needed then, so leave it empty. |
 | Price sensor (Nord Pool or similar) | — (**required with the price-entity source**) | A `sensor` publishing the current electricity price, read instead of Tibber. |
 | Weather forecast | — (**required**) | A `weather` entity supplying outdoor temperature, wind and rain for the next 24 hours. The optimizer plans ahead, so a forecast is not optional. |
+| Configure optional scenario savings | off | Opens an optional screen right after this one to compare realized savings against a counterfactual price scenario (template or external integration). |
+
+### Scenario savings
+
+Shown only when **Configure optional scenario savings** is checked on Screen 1.
+Compares realized savings against an alternative electricity price scenario
+without affecting optimization, control, or primary savings ledgers; see
+[Scenario savings](#scenario-savings-1) under *Changing settings later* for the
+full field ranges.
+
+| Setting | Default | What it means |
+|---|---|---|
+| Enable scenario savings | off | Enables counterfactual scenario tracking for this entry. |
+| Scenario source | Template | Chooses a built-in price template or an external integration (`ha-nuclear-whatif`). |
+| Template mode | Flat price | Chooses flat price, scaled spot price, or an external sensor when using a template. |
+| Flat price | 1.0 per kWh | Constant counterfactual price before grid fees in flat mode. |
+| Price scale factor | 1.0 | Spot-price multiplier in scaled mode. |
+| Price offset | 0.0 per kWh | Fixed adder in feed currency per kWh after scaling in scaled mode. |
+| Scenario price entity | none | Sensor supplying counterfactual prices in sensor or external mode. |
+| Currency conversion factor | 1.0 | Multiplier converting the scenario entity's currency into the feed currency. |
 
 ### 2 · Optional sensors
 
@@ -304,13 +324,13 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **27 pages**: ten on the first menu, and seventeen more behind
+There are **28 pages**: ten on the first menu, and eighteen more behind
 **Advanced settings**. Three of the ten save nothing — *Your system, as
 configured* and *All settings as text* are read-only, and *Find a setting*
 only opens another page — and the last advanced page, *Reset to factory defaults*, is an
 action behind a confirmation rather than settings. Each page saves on its own, so changing one setting never touches
 another page's values. Every page also ends with one shared navigation
-control, described once here rather than twenty-three times below:
+control, described once here rather than twenty-four times below:
 
 | Setting | Default | Choices | What it means |
 |---|---|---|---|
@@ -346,6 +366,7 @@ control, described once here rather than twenty-three times below:
 | Advanced learning features | Outage recovery, weather/plant learners, curve learning |
 | Fuse and peak guards | Main fuse, the fuse cap, the live peak guard, the heat pump's silent mode |
 | Transfer fees and contract | DSO product, per-kWh fees, the fixed-contract comparison |
+| Scenario savings | Optional counterfactual savings comparison against a built-in template or external price integration |
 | Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
 | Reset to factory defaults | The settings, the learned values, or both, back to a fresh installation; undone by `restore_learned_snapshot` |
 
@@ -1496,6 +1517,24 @@ reads SEK, that is a label, not a constraint.
 | Time-of-use fee rules | empty | one rule per line | For example `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`. Month, weekday and time parts are each optional; overlapping rules add together. A rate must be zero or above and at most 10 per kWh — a negative rate or one that size is refused when the page is saved, since the first is a sign slip and the second is öre typed where whole units were meant. |
 | Live fee sensor | none | a sensor | For grids with dynamic fees. Its value is added to every planned hour. |
 | Fixed contract price to compare | 0.0 per kWh | 0–10, 0.01 steps | If you could have a fixed-price contract, its price per kWh. The Cost Contract Comparison sensor then shows what this month would have cost on it. 0 leaves that column out. |
+
+### Scenario savings
+
+Optional counterfactual savings comparison against an alternative electricity
+price scenario (a built-in template or an external hypothetical price integration
+such as `ha-nuclear-whatif`). Leaving it off keeps optimization, control, primary
+savings ledgers, and store files unchanged.
+
+| Setting | Default | Choices / range | What it means |
+|---|---|---|---|
+| Enable scenario savings | off | on/off | Turns counterfactual scenario booking, D1 analytical/LTS backfill, and the optional card column on or off. |
+| Scenario source | Template | Template / External integration (`ha-nuclear-whatif`) | Selects a built-in price template or a separate counterfactual price integration (`nuclear_whatif`). |
+| Template mode | Flat price | Flat price / Scaled spot price / Price sensor | Selects how the Template source derives the counterfactual energy price before grid transfer fees. |
+| Flat price | 1.0 per kWh | 0–10, 0.01 steps | Constant counterfactual energy price in feed currency before grid fees when Template mode is Flat price. |
+| Price scale factor | 1.0 | 0–10, 0.05 steps | Multiplier applied to the spot price when Template mode is Scaled spot price. |
+| Price offset | 0.0 per kWh | -10–10, 0.01 steps | Fixed adder in feed currency per kWh added after scaling when Template mode is Scaled spot price. |
+| Scenario price entity | none | sensor entity | Price sensor providing counterfactual prices for the Price sensor template or the External integration source. |
+| Currency conversion factor | 1.0 | 0.001–1000, 0.01 steps | Multiplier converting the scenario entity's currency into the feed currency when they differ. |
 
 ### Heat curve control
 

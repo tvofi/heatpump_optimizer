@@ -120,7 +120,7 @@ custom_components/heatpump_optimizer/
 │                         #   and one coercion per key
 ├── store.py              # The store-load boundary: a Store whose loads refuse
 │                         #   non-finite numeric leaves
-├── config_flow.py        # Setup flow plus 27 option pages behind two menus
+├── config_flow.py        # Setup flow plus 28 option pages behind two menus
 ├── settings_index.py     # Every option field across the pages: find a setting, and all
 │                         #   settings as redacted text
 ├── coordinator.py        # The update loop: read, fetch, solve, actuate, learn, publish
@@ -166,6 +166,7 @@ custom_components/heatpump_optimizer/
 ├── tariff.py             # Monthly capacity (effekt) tariff and peak tracking
 ├── grid_fee.py           # Time-of-use DSO transfer fees layered on the spot price
 ├── ledger.py             # Month-keyed ledger of settled energy and money
+├── scenario_savings.py   # Pure counterfactual scenario pricing, D1 backfill and D2 coverage merge
 ├── currency.py           # The one place the display currency is decided
 ├── wear.py               # Compressor start counting and the wear price it implies
 ├── running_signal.py     # Whether the compressor runs: one listener per pump
@@ -313,6 +314,7 @@ custom_components/heatpump_optimizer/
 │                         #   copy for that bundle and the repository's export
 ├── diagnostics.py        # Redacted config-entry diagnostics, that bundle included
 ├── repairs.py            # Fix flows Home Assistant loads by name when the user clicks Fix
+├── scenario_offer.py     # Optional scenario offer store, external source filtering and D1 LTS backfill
 ├── solve_gate.py         # When a solve runs: the one in-flight guard, the trailing refresh, the background budget, the user slot, the run-now path
 │
 ├── www/                  # The dashboard card, one self-contained file
@@ -336,7 +338,7 @@ These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`, `settings_index`, `slab_keep`,
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
 `store`, `supply_hold`. No module outside that set touches it: `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 

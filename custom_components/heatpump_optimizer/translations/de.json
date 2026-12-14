@@ -9,14 +9,40 @@
           "price_source": "Quelle für den Strompreis",
           "tibber_token": "Tibber-API-Token",
           "price_entity": "Preissensor (Nord Pool oder ähnlich)",
-          "weather_entity": "Wettervorhersage"
+          "weather_entity": "Wettervorhersage",
+          "scenario_savings_enabled": "Optionale Szenario-Einsparung konfigurieren"
         },
         "data_description": {
           "name": "Der Titel dieses Eintrags unter Geräte & Dienste. Entitätsnamen verwenden den festen Gerätenamen Heat Pump Optimizer.",
           "price_source": "Tibber verwendet dein API-Token. Entität liest einen Preissensor aus Home Assistant, z. B. Nord Pool.",
           "tibber_token": "Wird verwendet, um deine stündlichen Strompreise abzufragen. Erstelle eines unter developer.tibber.com. Unverändert lassen, solange es sich nicht geändert hat. Nicht erforderlich, wenn die Preisquelle eine Entität ist.",
           "price_entity": "Erforderlich, wenn die Preisquelle eine Entität ist. Typische Attribute sind raw_today und raw_tomorrow.",
-          "weather_entity": "Woher die Vorhersage für Außentemperatur, Wind und Regen stammt. Der Optimierer plant 24 Stunden voraus, daher ist eine Vorhersage erforderlich."
+          "weather_entity": "Woher die Vorhersage für Außentemperatur, Wind und Regen stammt. Der Optimierer plant 24 Stunden voraus, daher ist eine Vorhersage erforderlich.",
+          "scenario_savings_enabled": "Optional: Nach der Ersteinrichtung gegen ein kontrafaktisches Strompreisszenario vergleichen."
+        }
+      },
+      "scenario_savings": {
+        "title": "Szenario-Einsparung",
+        "description": "Optionaler kontrafaktischer Einsparungsvergleich gegen ein alternatives Strompreisszenario (Währung: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Szenario-Einsparung aktivieren",
+          "scenario_source": "Szenario-Quelle",
+          "scenario_template": "Vorlagenmodus",
+          "scenario_flat_price": "Festpreis",
+          "scenario_scale": "Preisskalierungsfaktor",
+          "scenario_offset": "Preisaufschlag",
+          "scenario_entity": "Szenario-Preissensor",
+          "scenario_currency_factor": "Währungsumrechnungsfaktor"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Erzielte Optimierungseinsparungen mit einem kontrafaktischen Preisszenario vergleichen.",
+          "scenario_source": "Wähle eine integrierte Preisvorlage oder eine externe kontrafaktische Preisintegration.",
+          "scenario_template": "Wie die integrierte Vorlage den kontrafaktischen Energiepreis vor Netzentgelten berechnet.",
+          "scenario_flat_price": "Konstanter kontrafaktischer Energiepreis in {currency}/kWh vor Netzentgelten (bei Festpreis).",
+          "scenario_scale": "Multiplikator auf den Spotpreis (bei Skaliertem Spotpreis).",
+          "scenario_offset": "Fester Aufschlag in {currency}/kWh nach Skalierung des Spotpreises (bei Skaliertem Spotpreis).",
+          "scenario_entity": "Preissensor mit Stunden- oder Viertelstundenpreisen (für Vorlage Preissensor oder Externe Integration).",
+          "scenario_currency_factor": "Umrechnungsfaktor von der Währung der Szenario-Entität nach {currency} (bei gleicher Währung 1.0 lassen)."
         }
       },
       "temperature": {
@@ -398,7 +424,11 @@
       "stored_value_out_of_range": "Dieser Wert liegt außerhalb des Bereichs, den dieses Feld normalerweise akzeptiert. Der Bereich wurde erweitert, damit die Seite dennoch gespeichert werden kann – prüfe den Wert und korrigiere ihn, falls er falsch aussieht.",
       "flow_target_needs_two_zone": "„Vorlauftemperatur“ wird aus der eigenen Vorlaufkurve des Zwei-Zonen-Gebäudemodells abgeleitet, die bei diesem Eintrag nicht konfiguriert ist. Konfiguriere zuerst das Zwei-Zonen-Modell oder belasse dies auf „Innentemperatur“.",
       "prefill_device_unreadable": "Dieses Gerät konnte nicht gelesen werden. Seine Integration hat hier noch keine Zuordnung, oder keine seiner Entitäten enthält einen Wert. Lass das Gerät leer, um das Vorbefüllen zu überspringen und die Einrichtung fortzusetzen; der Weg über das Modbus-Paket-Präfix befindet sich auf der Optionsseite unter „Aus einem Wärmepumpengerät vorbefüllen“.",
-      "heat_curve_entity_in_use": "Die Offset-Entität der Heizkurve wird vom Optimierer bereits für einen anderen Zweck geschrieben (einen Sollwert, das Ventil, den Verdichter oder den Modus). Wähle für einen davon eine andere Entität."
+      "heat_curve_entity_in_use": "Die Offset-Entität der Heizkurve wird vom Optimierer bereits für einen anderen Zweck geschrieben (einen Sollwert, das Ventil, den Verdichter oder den Modus). Wähle für einen davon eine andere Entität.",
+      "scenario_entity_required": "Wähle einen Szenario-Preissensor aus, wenn eine Entität oder externe Szenario-Quelle verwendet wird.",
+      "scenario_entity_not_price": "Die ausgewählte Entität liefert keine hypothetischen Szenariopreise.",
+      "scenario_currency_mismatch": "Die Währung der Szenario-Entität weicht von der Preisfeed-Währung ab — setze einen Umrechnungsfaktor ungleich 1.0.",
+      "scenario_invalid_number": "Gib einen gültigen endlichen Szenariowert innerhalb des Bereichs ein."
     },
     "abort": {
       "already_configured": "Diese Integration ist bereits eingerichtet.",
@@ -662,6 +692,7 @@
           "learning_features": "Erweiterte Lernfunktionen",
           "grid_connection": "Sicherung und Spitzenwächter",
           "grid_fees": "Netzentgelte und Vertrag",
+          "scenario_savings": "Szenario-Einsparung",
           "heat_curve": "Heizkurvensteuerung",
           "factory_reset": "Auf Werkseinstellungen zurücksetzen"
         }
@@ -1634,6 +1665,32 @@
           "after_save": "Das Speichern wirkt sofort; hier legst du fest, wohin der Dialog als Nächstes führt."
         }
       },
+      "scenario_savings": {
+        "title": "Szenario-Einsparung",
+        "description": "Optionaler kontrafaktischer Einsparungsvergleich gegen ein alternatives Strompreisszenario (Währung: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Szenario-Einsparung aktivieren",
+          "scenario_source": "Szenario-Quelle",
+          "scenario_template": "Vorlagenmodus",
+          "scenario_flat_price": "Festpreis",
+          "scenario_scale": "Preisskalierungsfaktor",
+          "scenario_offset": "Preisaufschlag",
+          "scenario_entity": "Szenario-Preissensor",
+          "scenario_currency_factor": "Währungsumrechnungsfaktor",
+          "after_save": "Nach dem Speichern"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Erzielte Optimierungseinsparungen mit einem kontrafaktischen Preisszenario vergleichen.",
+          "scenario_source": "Wähle eine integrierte Preisvorlage oder eine externe kontrafaktische Preisintegration.",
+          "scenario_template": "Wie die integrierte Vorlage den kontrafaktischen Energiepreis vor Netzentgelten berechnet.",
+          "scenario_flat_price": "Konstanter kontrafaktischer Energiepreis in {currency}/kWh vor Netzentgelten (bei Festpreis).",
+          "scenario_scale": "Multiplikator auf den Spotpreis (bei Skaliertem Spotpreis).",
+          "scenario_offset": "Fester Aufschlag in {currency}/kWh nach Skalierung des Spotpreises (bei Skaliertem Spotpreis).",
+          "scenario_entity": "Preissensor mit Stunden- oder Viertelstundenpreisen (für Vorlage Preissensor oder Externe Integration).",
+          "scenario_currency_factor": "Umrechnungsfaktor von der Währung der Szenario-Entität nach {currency} (bei gleicher Währung 1.0 lassen).",
+          "after_save": "Das Speichern wirkt sofort; hier legst du fest, wohin der Dialog als Nächstes führt."
+        }
+      },
       "learning_features": {
         "title": "Erweiterte Lernfunktionen",
         "description": "Planbeeinflussende Lernmodelle, die echte Wärme oder Physik verschieben.",
@@ -1854,7 +1911,11 @@
       "hybrid_two_tank": "Der zweite Wärmeerzeuger ist im Zwei-Speicher-Layout nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
       "hybrid_slab_shunt": "Der zweite Wärmeerzeuger ist mit einer Mischergruppe im Estrichkreis nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
       "hybrid_with_wood": "Der zweite Wärmeerzeuger und der Holzofen können nicht beide eingeschaltet sein. Schalte einen davon aus.",
-      "no_setting_found": "Keine Einstellung passt zu diesem Text. Versuche ein anderes Wort oder wähle eine aus der Liste."
+      "no_setting_found": "Keine Einstellung passt zu diesem Text. Versuche ein anderes Wort oder wähle eine aus der Liste.",
+      "scenario_entity_required": "Wähle einen Szenario-Preissensor aus, wenn eine Entität oder externe Szenario-Quelle verwendet wird.",
+      "scenario_entity_not_price": "Die ausgewählte Entität liefert keine hypothetischen Szenariopreise.",
+      "scenario_currency_mismatch": "Die Währung der Szenario-Entität weicht von der Preisfeed-Währung ab — setze einen Umrechnungsfaktor ungleich 1.0.",
+      "scenario_invalid_number": "Gib einen gültigen endlichen Szenariowert innerhalb des Bereichs ein."
     },
     "abort": {
       "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernten Snapshot wiederherstellen“ aus.",
@@ -2024,6 +2085,25 @@
       "options": {
         "offset": "Offset (0 ist neutral, flüchtig)",
         "persistent": "Beständig (vom Regler gespeichert, beim Ausschalten zurückgeschrieben)"
+      }
+    },
+    "scenario_source": {
+      "options": {
+        "template": "Vorlage",
+        "external_integration": "Externe Integration (ha-nuclear-whatif)"
+      }
+    },
+    "scenario_template": {
+      "options": {
+        "flat": "Festpreis",
+        "scaled": "Skalierter Spotpreis",
+        "price_entity": "Preissensor"
+      }
+    },
+    "scenario_offer_action": {
+      "options": {
+        "connect": "ha-nuclear-whatif verbinden",
+        "decline": "Ablehnen (nicht wieder anzeigen)"
       }
     }
   },
@@ -2255,6 +2335,34 @@
     "dhw_minimum_above_start": {
       "title": "Die Wärmepumpe kann das Warmwasser-Minimum nicht halten",
       "description": "Das Warmwasser-Minimum beträgt {floor} °C, aber bei einer Starthysterese von {hysteresis} K startet die Wärmepumpe eine Ladung erst, wenn der Speicher unter {start} °C liegt (ihr Ziel von {target} °C abzüglich der Hysterese). Der Plan setzt keine Ladung an, die die Pumpe nicht starten würde, und zeigt daher den Speicher vor jeder Ladung unter das Minimum fallen. Senke das Warmwasser-Minimum auf {start} °C oder weniger, erhöhe den Warmwasser-Sollwert oder verringere die Hysterese an der Wärmepumpe."
+    },
+    "scenario_external_offer": {
+      "title": "Optionale Szenario-Quelle erkannt: ha-nuclear-whatif",
+      "fix_flow": {
+        "flow_title": "Optionale Szenario-Quelle: ha-nuclear-whatif",
+        "step": {
+          "confirm": {
+            "title": "ha-nuclear-whatif verbinden oder ablehnen",
+            "description": "ha-nuclear-whatif wurde erkannt. Verbinde einen hypothetischen Preissensor für die optionale kontrafaktische Szenario-Einsparung (Feed-Währung: {currency}), oder lehne diesen Hinweis ab.",
+            "data": {
+              "offer_action": "Aktion",
+              "scenario_entity": "Szenario-Preissensor",
+              "scenario_currency_factor": "Währungsumrechnungsfaktor"
+            },
+            "data_description": {
+              "offer_action": "Szenario-Einsparung mit ha-nuclear-whatif aktivieren oder dieses Angebot dauerhaft ablehnen.",
+              "scenario_entity": "Hypothetischer Preissensor von ha-nuclear-whatif.",
+              "scenario_currency_factor": "Umrechnungsfaktor von der Währung der Szenario-Entität nach {currency} (z. B. EUR in SEK)."
+            }
+          }
+        },
+        "error": {
+          "scenario_entity_required": "Wähle einen Szenario-Preissensor aus.",
+          "scenario_entity_not_price": "Die ausgewählte Entität liefert keine hypothetischen Szenariopreise.",
+          "scenario_currency_mismatch": "Die Währung der Szenario-Entität weicht von {currency} ab — gib einen Umrechnungsfaktor ungleich 1.0 ein.",
+          "scenario_invalid_number": "Gib einen Währungsumrechnungsfaktor zwischen 0.001 und 1000 ein."
+        }
+      }
     }
   },
   "entity": {

@@ -734,6 +734,15 @@ against an earlier baseline than the one in force (`REFERENCE_BASIS` in
 booked, every month up to the update stops stating a saving. That is a low-side check, not a validation of
 the figure: a baseline above it can still be wrong.
 
+When optional **Scenario savings** is configured, a **Show scenario** chip appears
+above the table to toggle an optional sixth column (**Scenario savings**) persisted
+per card in browser storage, along with a counterfactual disclaimer below the table
+naming the scenario source (and citing `ha-nuclear-whatif` when an external integration
+is selected). Months backfilled over at least 50% of settled hours carry a *partial*
+coverage badge; months under 50% coverage or booked under a different scenario show
+*other scenario* or withhold monetary figures, and entity or currency-conversion problems
+render a status banner above the page.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/card/savings-dark.png">
   <img alt="The Savings tab: a table of months with the baseline, what was paid, the difference and its percentage, and a bar per month" src="img/card/savings-light.png">
@@ -1129,6 +1138,7 @@ hours: 24                                # optional, hours forward to plot, defa
 what_if: true                            # optional, schedule editor in the enlarged view
 show_stats: true                         # optional, headline row under the header
 show_boost: true                         # optional, the boost row under the tiles
+show_scenario_savings: true              # optional, scenario column when enabled
 currency: SEK                            # optional, overrides the resolved currency
 series:                                  # optional, initial per-series visibility
   price: true
@@ -1157,6 +1167,7 @@ series:                                  # optional, initial per-series visibili
 | `currency`     | string  | plan sensor's, else HA's, else `SEK` | Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then Home Assistant's configured currency, then `SEK`. Only override this if your price feed disagrees with all of them. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
 | `show_stats`   | boolean | `true`                         | Show the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
 | `show_boost`   | boolean | `true`                         | Show the boost row under the tiles and on the Plan page. It is drawn only for the boost switches of this card's heat pump. |
+| `show_scenario_savings` | boolean | `true` (when scenario enabled) | Default visibility of the optional **Scenario savings** column on the Savings page; omitted from the visual editor unless scenario savings is active or explicitly configured. |
 | `series`       | map     | all `true` but `heat_space` and `heat_dhw` | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`, `heat_space`, `heat_dhw`. The two heat price series start hidden. |
 
 ### Entity discovery

@@ -9,14 +9,40 @@
           "tibber_token": "Tibber API-token",
           "weather_entity": "Väderprognos",
           "price_source": "Elpriskälla",
-          "price_entity": "Prissensor (Nord Pool eller liknande)"
+          "price_entity": "Prissensor (Nord Pool eller liknande)",
+          "scenario_savings_enabled": "Konfigurera valfri scenariobesparing"
         },
         "data_description": {
           "name": "Titeln på den här posten under Enheter och tjänster. Entiteternas namn använder det fasta enhetsnamnet Heat Pump Optimizer.",
           "tibber_token": "Används för att läsa dina timpriser på el. Skapa en på developer.tibber.com. Lämna som den är om den inte har ändrats. Krävs inte när priskällan är en entitet.",
           "weather_entity": "Härifrån hämtas prognos för utomhustemperatur, vind och regn. Optimeringen planerar 24 timmar framåt och kräver därför en prognos.",
           "price_source": "Tibber använder din API-token. Entitet läser en Home Assistant-prissensor, till exempel Nord Pool.",
-          "price_entity": "Krävs när priskällan är en entitet. Typiska attribut är raw_today och raw_tomorrow."
+          "price_entity": "Krävs när priskällan är en entitet. Typiska attribut är raw_today och raw_tomorrow.",
+          "scenario_savings_enabled": "Valfritt: jämför mot ett kontrafaktiskt elprisscenario efter den inledande konfigurationen."
+        }
+      },
+      "scenario_savings": {
+        "title": "Scenariobesparing",
+        "description": "Valfri kontrafaktisk besparingsjämförelse mot ett alternativt elprisscenario (valuta: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Aktivera scenariobesparing",
+          "scenario_source": "Scenariokälla",
+          "scenario_template": "Malläge",
+          "scenario_flat_price": "Fast pris",
+          "scenario_scale": "Prisskalningsfaktor",
+          "scenario_offset": "Pristillägg",
+          "scenario_entity": "Scenarioprissensor",
+          "scenario_currency_factor": "Valutaomräkningsfaktor"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Jämför uppnådd optimeringsbesparing mot ett kontrafaktiskt prisscenario.",
+          "scenario_source": "Välj en inbyggd prismall eller en extern kontrafaktisk prisintegration.",
+          "scenario_template": "Hur den inbyggda mallen beräknar det kontrafaktiska energipriset före nätavgift.",
+          "scenario_flat_price": "Konstant kontrafaktiskt energipris i {currency}/kWh före nätavgift (när Fast pris används).",
+          "scenario_scale": "Multiplikator som appliceras på spotpriset (när Skalat spotpris används).",
+          "scenario_offset": "Fast tillägg i {currency}/kWh efter skalning av spotpriset (när Skalat spotpris används).",
+          "scenario_entity": "Prissensor med tim- eller kvartspriser (används för Prissensormall eller Extern integration).",
+          "scenario_currency_factor": "Omräkningsfaktor från scenarioentitetens valuta till {currency} (lämna 1.0 vid samma valuta)."
         }
       },
       "temperature": {
@@ -398,7 +424,11 @@
       "price_entity_required": "En prissensor krävs när priskällan är en entitet.",
       "flow_target_needs_two_zone": "\"Framledningstemperatur\" beräknas från tvåzonsmodellens egen flödeskurva, som denna anläggning inte har konfigurerad. Konfigurera tvåzonsmodellen först, eller lämna detta på \"Inomhustemperatur\".",
       "prefill_device_unreadable": "Enheten kunde inte läsas. Dess integration har ingen mappning här ännu, eller så har ingen av dess entiteter något värde. Lämna enheten tom för att hoppa över förifyllningen och fortsätta installationen; vägen via Modbus-paketets prefix finns på sidan Inställningar, under Förifyll från en värmepumpsenhet.",
-      "heat_curve_entity_in_use": "Entiteten för värmekurvans förskjutning skrivs redan av optimeraren för ett annat syfte (ett börvärde, ventilen, kompressorn eller driftläget). Välj en annan entitet för en av dem."
+      "heat_curve_entity_in_use": "Entiteten för värmekurvans förskjutning skrivs redan av optimeraren för ett annat syfte (ett börvärde, ventilen, kompressorn eller driftläget). Välj en annan entitet för en av dem.",
+      "scenario_entity_required": "Välj en scenarioprissensor när en entitet eller extern scenariokälla används.",
+      "scenario_entity_not_price": "Den valda entiteten tillhandahåller inte hypotetiska scenariopriser.",
+      "scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från prisflödets valuta — ange en valutaomräkningsfaktor skild från 1.0.",
+      "scenario_invalid_number": "Ange ett giltigt ändligt scenariovärde inom tillåtet intervall."
     },
     "abort": {
       "already_configured": "Den här integrationen är redan konfigurerad.",
@@ -662,6 +692,7 @@
           "learning_features": "Avancerade inlärningsfunktioner",
           "grid_connection": "Säkring och effekttak",
           "grid_fees": "Överföringsavgifter och avtal",
+          "scenario_savings": "Scenariobesparing",
           "heat_curve": "Värmekurvestyrning",
           "factory_reset": "Återställ till fabriksinställningar"
         }
@@ -1634,6 +1665,32 @@
           "dso_product": "En daterad tabell bara för Sverige. Ett val skriver överföringsavgifter och effekttariff som du sedan kan redigera, ställer in överföringsavgiften på Tidsregler och slår på effekttariffen. Kontrollera mot fakturan: en produkt fortsätter skriva sina värden efter slutdatumet. En produkt som tabellen inte känner till skriver inget."
         }
       },
+      "scenario_savings": {
+        "title": "Scenariobesparing",
+        "description": "Valfri kontrafaktisk besparingsjämförelse mot ett alternativt elprisscenario (valuta: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Aktivera scenariobesparing",
+          "scenario_source": "Scenariokälla",
+          "scenario_template": "Malläge",
+          "scenario_flat_price": "Fast pris",
+          "scenario_scale": "Prisskalningsfaktor",
+          "scenario_offset": "Pristillägg",
+          "scenario_entity": "Scenarioprissensor",
+          "scenario_currency_factor": "Valutaomräkningsfaktor",
+          "after_save": "Efter sparande"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Jämför uppnådd optimeringsbesparing mot ett kontrafaktiskt prisscenario.",
+          "scenario_source": "Välj en inbyggd prismall eller en extern kontrafaktisk prisintegration.",
+          "scenario_template": "Hur den inbyggda mallen beräknar det kontrafaktiska energipriset före nätavgift.",
+          "scenario_flat_price": "Konstant kontrafaktiskt energipris i {currency}/kWh före nätavgift (när Fast pris används).",
+          "scenario_scale": "Multiplikator som appliceras på spotpriset (när Skalat spotpris används).",
+          "scenario_offset": "Fast tillägg i {currency}/kWh efter skalning av spotpriset (när Skalat spotpris används).",
+          "scenario_entity": "Prissensor med tim- eller kvartspriser (används för Prissensormall eller Extern integration).",
+          "scenario_currency_factor": "Omräkningsfaktor från scenarioentitetens valuta till {currency} (lämna 1.0 vid samma valuta).",
+          "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
+        }
+      },
       "learning_features": {
         "title": "Avancerade inlärningsfunktioner",
         "description": "Planpåverkande inlärning som flyttar verklig värme eller fysik.",
@@ -1854,7 +1911,11 @@
       "hybrid_two_tank": "Den extra värmekällan modelleras inte i tvåtankslayouten. Välj layouten med en tank och ventil eller stäng av källan.",
       "hybrid_slab_shunt": "Den extra värmekällan modelleras inte med en shunt på golvkretsen. Välj layouten med en tank och ventil eller stäng av källan.",
       "hybrid_with_wood": "Den extra värmekällan och vedpannan kan inte båda vara på. Stäng av en av dem.",
-      "no_setting_found": "Ingen inställning matchar texten. Prova ett annat ord, eller välj en i listan."
+      "no_setting_found": "Ingen inställning matchar texten. Prova ett annat ord, eller välj en i listan.",
+      "scenario_entity_required": "Välj en scenarioprissensor när en entitet eller extern scenariokälla används.",
+      "scenario_entity_not_price": "Den valda entiteten tillhandahåller inte hypotetiska scenariopriser.",
+      "scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från prisflödets valuta — ange en valutaomräkningsfaktor skild från 1.0.",
+      "scenario_invalid_number": "Ange ett giltigt ändligt scenariovärde inom tillåtet intervall."
     },
     "abort": {
       "factory_reset_done": "Återställningen är klar. Integrationen har laddats om och planerar igen. Kör åtgärden Återställ inlärd ögonblicksbild för att ångra återställningen.",
@@ -2024,6 +2085,25 @@
       "options": {
         "offset": "Förskjutning (0 är neutral, flyktig)",
         "persistent": "Beständig (lagras av styrningen, återställs vid avstängning)"
+      }
+    },
+    "scenario_source": {
+      "options": {
+        "template": "Mall",
+        "external_integration": "Extern integration (ha-nuclear-whatif)"
+      }
+    },
+    "scenario_template": {
+      "options": {
+        "flat": "Fast pris",
+        "scaled": "Skalat spotpris",
+        "price_entity": "Prissensor"
+      }
+    },
+    "scenario_offer_action": {
+      "options": {
+        "connect": "Anslut ha-nuclear-whatif",
+        "decline": "Avböj (visa inte igen)"
       }
     }
   },
@@ -2255,6 +2335,34 @@
     "dhw_minimum_above_start": {
       "title": "Värmepumpen kan inte hålla varmvattenminimum",
       "description": "Varmvattenminimum är {floor} °C, men med en starthysteres på {hysteresis} K startar värmepumpen en laddning först när tanken ligger under {start} °C (dess mål på {target} °C minus hysteresen). Planen lägger ingen laddning som pumpen inte skulle starta, så den visar tanken falla under minimum före varje laddning. Sänk varmvattenminimum till {start} °C eller lägre, höj varmvattenbörvärdet eller minska hysteresen på värmepumpen."
+    },
+    "scenario_external_offer": {
+      "title": "Valfri scenariokälla upptäckt: ha-nuclear-whatif",
+      "fix_flow": {
+        "flow_title": "Valfri scenariokälla: ha-nuclear-whatif",
+        "step": {
+          "confirm": {
+            "title": "Anslut eller avböj ha-nuclear-whatif",
+            "description": "ha-nuclear-whatif upptäcktes. Anslut en hypotetisk prissensor för valfri kontrafaktisk Scenariobesparing (flödesvaluta: {currency}), eller avböj detta meddelande.",
+            "data": {
+              "offer_action": "Åtgärd",
+              "scenario_entity": "Scenarioprissensor",
+              "scenario_currency_factor": "Valutaomräkningsfaktor"
+            },
+            "data_description": {
+              "offer_action": "Aktivera Scenariobesparing med ha-nuclear-whatif, eller avvisa detta erbjudande permanent.",
+              "scenario_entity": "Hypotetisk prissensor från ha-nuclear-whatif.",
+              "scenario_currency_factor": "Omräkningsfaktor från scenarioentitetens valuta till {currency} (t.ex. EUR till SEK)."
+            }
+          }
+        },
+        "error": {
+          "scenario_entity_required": "Välj en scenarioprissensor.",
+          "scenario_entity_not_price": "Den valda entiteten tillhandahåller inte hypotetiska scenariopriser.",
+          "scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från {currency} — ange en valutaomräkningsfaktor skild från 1.0.",
+          "scenario_invalid_number": "Ange en valutaomräkningsfaktor mellan 0.001 och 1000."
+        }
+      }
     }
   },
   "entity": {

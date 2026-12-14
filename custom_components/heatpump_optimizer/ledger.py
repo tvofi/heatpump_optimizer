@@ -122,6 +122,9 @@ SAVINGS_WOOD_FREE_LINES = ("savings_plan_wood_free", "savings_actual_wood_free")
 #: such line, unscaled by calibration, which corrects the pump's power only.
 FUEL_LINE_PREFIX = "savings_fuel_"
 
+#: Counterfactual scenario ledger lines skipped by receipts and monthly summaries (N4).
+SCENARIO_LINE_PREFIX = "scenario_"
+
 #: Stamped on a month whose first savings booking carried a wood house's
 #: snapshot: its wood line covers the month. A wood house's month without it
 #: was booked before the fuel line existed and states no saving.
@@ -388,7 +391,7 @@ class MonthlyLedger:
         pending: Mapping[str, Any],
         actual_kwh: float,
         dt: float,
-    ) -> None:
+    ) -> bool:
         """Sample spot for the month mean, then book savings from a settled
         interval's pending snapshot if it carries a baseline.
 
@@ -405,14 +408,16 @@ class MonthlyLedger:
         self.observe_meta_mean(when, SPOT_PRICE_META, spot)
         fee_per_kwh = finite_float(pending.get("grid_fee"), 0.0)
         first = "savings_baseline" not in self.months.get(month_key(when), {}).get("lines", {})
-        if self.add_savings_settlement(
+        settled = self.add_savings_settlement(
             when, actual_kwh=actual_kwh, spot=spot + fee_per_kwh, dt=dt,
             planned_kw=pending.get("power"), wood_free=pending.get("wood_heated") is False,
             **{key: pending.get(key) for key in SETTLEMENT_KEYS},
-        ):
+        )
+        if settled:
             self._book_fuel(when, pending.get("fuel") or {}, dt)
             if first and pending.get("wood_heated") is not None:
                 self._entry(when, "meta", FUEL_BASIS_META, {"sum": 1.0, "count": 1})
+        return settled
 
     def add_savings_settlement(
         self,
@@ -527,7 +532,7 @@ class MonthlyLedger:
                 "sek": round(float(entry.get("sek", 0.0)), 2),
             }
             for name, entry in lines.items()
-            if isinstance(entry, dict)
+            if isinstance(entry, dict) and not name.startswith(SCENARIO_LINE_PREFIX)
         }
 
     def metered_energy(self, month: str) -> dict[str, float]:
@@ -557,86 +562,28 @@ class MonthlyLedger:
         return self.line(month, actual_line)["kwh"] / plan_kwh
 
     def savings_months(self, now: datetime, *, wood_configured: bool = False) -> list[SavingsMonth]:
-        """Published rows: months that booked savings_baseline, oldest first.
-
-        One basis for every cell: the intervals a plan covered, priced at
-        spot plus the per-kWh grid fee on both sides. ``actual_sek`` is the
-        metered energy's cost; ``baseline_sek`` is the modelled thermostat's,
-        scaled to the pump's recorded power levels by ``applied_calibration``;
-        ``savings_sek`` is the one less the other.
-        At one flat price the saving is the volume difference alone. The
-        reference has no wood, so a heat source's heat counts in the saving.
-        Its booked fuel (``FUEL_LINE_PREFIX``, published per source as
-        ``fuel_sek``) is subtracted from it (owner ruling, 2026-12-02). A month
-        with unpriced hours of a source states no saving. With wood configured or booked (``wood_month``),
-        the row calibrates as wood's and ``saving_wood_cost`` says how firewood's cost is counted.
-        The plan's stored-heat change settles into ``baseline_sek``
-        (owner ruling, 2026-11-04; ``SAVINGS_STORED_LINE``); ``comfort_sek``, in
-        the saving and published beside it, scales as the thermostat does. The
-        lines no thermostat prices (capacity, wear, uncovered intervals)
-        are in neither column: the receipt states them.
-
-        The open month is an estimate: every figure is scaled by
-        ``coverage_factor``, and the month has no row while that is ``None``. A month booked against another reference
-        (``REFERENCE_BASIS_META``) states its two columns and no saving, as does
-        one ``below_meter_floor`` reads.
-        """
-        open_key = month_key(now)
+        """Published rows: months that booked savings_baseline, oldest first."""
         rows: list[SavingsMonth] = []
         for key in sorted(self.months):
-            lines = self.months[key].get("lines") or {}
+            month = self.months[key]
+            lines = month.get("lines") or {}
             if "savings_baseline" not in lines:
                 continue
-            wood = wood_month(self.months[key], wood_configured)
-            calibration, calibration_basis = applied_calibration(
-                self.meter_calibration(key), self.meter_calibration(key, wood_free=True), wood)
-            scale = 1.0 if calibration is None else calibration
-            actual, cop = self.line(key, "savings_actual"), self.meta_mean(key, STEADY_COP_META)
-            stored_sek = 0.0 if cop is None or actual["kwh"] <= 0 else scale * (
-                self.line(key, SAVINGS_STORED_LINE)["kwh"] / cop * actual["sek"] / actual["kwh"])
-            comfort_sek = self.line(key, SAVINGS_COMFORT_LINE)["sek"] * scale
-            baseline_sek = self.line(key, "savings_baseline")["sek"] * scale + stored_sek
-            actual_sek = actual["sek"]
-            estimated = key == open_key
-            factor = coverage_factor(self.months[key].get("meta") or {}, now) if estimated else 1.0
-            if factor is None:  # the open month under MIN_COVERAGE_HOURS: no estimate yet
-                continue
-            baseline_sek, actual_sek = round(baseline_sek * factor, 2), round(actual_sek * factor, 2)
-            stored_sek, comfort_sek = stored_sek * factor, comfort_sek * factor
-            fuel_sek, unpriced, extra = self._fuel_columns(key, factor, wood)
-            saved = round(baseline_sek - actual_sek - fuel_sek, 2)
-            old_basis = self.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
-            # The booked lines, never the calibrated column, which cancels the meter.
-            below_floor = not old_basis and below_meter_floor(self.line(key, "savings_baseline")["kwh"], actual["kwh"])
-            stated = None if old_basis or below_floor or unpriced else saved
-            rows.append(
-                {
-                    "month": key,
-                    "baseline_sek": baseline_sek,
-                    "actual_sek": actual_sek,
-                    "savings_sek": stated,
-                    "savings_pct": savings_pct(baseline_sek, stated),
-                    "old_basis": old_basis,
-                    "below_meter_floor": below_floor,
-                    "estimated": estimated,
-                    "meter_calibration": None if calibration is None else round(calibration, 3),
-                    "calibration_basis": calibration_basis,
-                    "stored_heat_sek": round(stored_sek, 2),
-                    "comfort_sek": round(comfort_sek, 2),
-                    **extra,
-                }
-            )
+            row = build_savings_row(self, key, now, wood_configured=wood_configured)
+            if row is not None:
+                rows.append(row)
         return rows
 
     def _fuel_columns(self, key: str, factor: float, wood: bool) -> tuple[float, bool, SavingsMonth]:
         """A row's fuel: the SEK its sources' fuel lines subtract, scaled by
-        ``factor`` and never by calibration. Also whether a source heated
-        unpriced, or a wood month predates its line (``FUEL_BASIS_META``),
-        where the row states no saving, and the row's added keys:
-        ``fuel_sek`` per source where any was booked, ``saving_wood_cost`` with wood."""
+        ``factor`` and never by calibration."""
         month = self.months[key]
-        fuel = {name.removeprefix(FUEL_LINE_PREFIX): self.line(key, name)["sek"] * factor
-                for name in sorted(month.get("lines") or {}) if name.startswith(FUEL_LINE_PREFIX)}
+        lines = month.get("lines") or {}
+        fuel = {
+            name.removeprefix(FUEL_LINE_PREFIX): float(entry.get("sek", 0.0)) * factor
+            for name in sorted(lines)
+            if name.startswith(FUEL_LINE_PREFIX) and isinstance(entry := lines[name], dict)
+        }
         meta = month.get("meta") or {}
         unpriced = any(name.endswith(UNPRICED_META_SUFFIX) for name in meta) or (
             wood and FUEL_BASIS_META not in meta)
@@ -673,6 +620,64 @@ class MonthlyLedger:
             ledger.months = clean
             ledger._prune()
         return ledger
+
+
+def build_savings_row(
+    ledger: MonthlyLedger,
+    key: str,
+    now: datetime,
+    *,
+    wood_configured: bool = False,
+    baseline_name: str = "savings_baseline",
+    actual_name: str = "savings_actual",
+    comfort_name: str = SAVINGS_COMFORT_LINE,
+    line_factor_scale: float = 1.0,
+) -> SavingsMonth | None:
+    """Compose one published ``SavingsMonth`` row from a ledger month dict.
+
+    ``N11``: ``stored_sek`` and ``_fuel_columns`` scale by ``fuel_factor = factor``
+    alone, while electricity lines scale by ``line_factor = factor * line_factor_scale``.
+    """
+    month = ledger.months[key]
+    wood = wood_month(month, wood_configured)
+    calibration, calibration_basis = applied_calibration(
+        ledger.meter_calibration(key), ledger.meter_calibration(key, wood_free=True), wood)
+    scale = 1.0 if calibration is None else calibration
+    actual = ledger.line(key, actual_name)
+    cop = ledger.meta_mean(key, STEADY_COP_META)
+    stored_sek = 0.0 if cop is None or actual["kwh"] <= 0 else scale * (
+        ledger.line(key, SAVINGS_STORED_LINE)["kwh"] / cop * actual["sek"] / actual["kwh"])
+    comfort_sek = ledger.line(key, comfort_name)["sek"] * scale
+    estimated = key == month_key(now)
+    factor = coverage_factor(month.get("meta") or {}, now) if estimated else 1.0
+    if factor is None:
+        return None
+    line_factor = factor * line_factor_scale
+    fuel_factor = factor
+    baseline_sek = round(ledger.line(key, baseline_name)["sek"] * scale * line_factor + stored_sek * fuel_factor, 2)
+    actual_sek = round(actual["sek"] * line_factor, 2)
+    stored_sek, comfort_sek = stored_sek * fuel_factor, comfort_sek * line_factor
+    fuel_sek, unpriced, extra = ledger._fuel_columns(key, fuel_factor, wood)
+    saved = round(baseline_sek - actual_sek - fuel_sek, 2)
+    old_basis = ledger.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
+    below_floor = not old_basis and below_meter_floor(
+        ledger.line(key, "savings_baseline")["kwh"], ledger.line(key, "savings_actual")["kwh"])
+    stated = None if old_basis or below_floor or unpriced else saved
+    return {
+        "month": key,
+        "baseline_sek": baseline_sek,
+        "actual_sek": actual_sek,
+        "savings_sek": stated,
+        "savings_pct": savings_pct(baseline_sek, stated),
+        "old_basis": old_basis,
+        "below_meter_floor": below_floor,
+        "estimated": estimated,
+        "meter_calibration": None if calibration is None else round(calibration, 3),
+        "calibration_basis": calibration_basis,
+        "stored_heat_sek": round(stored_sek, 2),
+        "comfort_sek": round(comfort_sek, 2),
+        **extra,
+    }
 
 
 def billed_total(lines: Mapping[str, Mapping[str, float]]) -> tuple[float, list[str]]:
@@ -788,7 +793,11 @@ def freeze_month_report(
     reason_kwh = sum(entry["kwh"] for entry in raw)
     reason_sek = sum(entry["sek"] for entry in raw)
     raw_spot = ledger.line(month, "spot")
-    billed = {name: entry for name, entry in lines.items() if not name.startswith("reason:")}
+    billed = {
+        name: entry
+        for name, entry in lines.items()
+        if not name.startswith("reason:") and not name.startswith(SCENARIO_LINE_PREFIX)
+    }
     total, basis = billed_total(billed)
     report: dict[str, Any] = {
         "month": month,

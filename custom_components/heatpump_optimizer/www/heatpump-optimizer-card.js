@@ -132,6 +132,7 @@ const STRINGS = {
     "health.input_price_entity": "Price sensor (Nord Pool or similar)",
     "health.input_pv_export_price_entity": "Export compensation entity",
     "health.input_pv_production_entity": "Solar production sensor",
+    "health.input_scenario_entity": "Scenario price entity",
     "health.input_solar_radiation_entity": "Solar radiation sensor",
     "health.input_space_circulation_pump_entity": "Heating circulation pump switch",
     "health.input_space_setpoint_entity": "Space-heating set-point entity",
@@ -331,6 +332,14 @@ const STRINGS = {
     "savings.wood_note": "The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.",
     "savings.wood_estimated": "The saving subtracts an estimated firewood cost.",
     "savings.empty": "No settled savings months yet.",
+    "savings.col_scenario_savings": "Scenario savings",
+    "savings.toggle_scenario": "Show scenario",
+    "savings.scenario_estimated": "partial ({pct}%)",
+    "savings.scenario_other_basis": "other scenario",
+    "savings.scenario_counterfactual_note": "Scenario figures are hypothetical and counterfactual comparisons against {label}.",
+    "savings.scenario_external_attribution": "Source: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
+    "savings.scenario_unavailable": "Scenario price entity is currently unavailable.",
+    "savings.scenario_currency_mismatch": "Scenario entity currency differs from the price feed currency — set a currency conversion factor.",
     "receipt.closed": "{month} \u00b7 closed",
     "receipt.saved": "Saved {amount} {unit} ({pct}) against a plain thermostat",
     "receipt.col_line": "Line",
@@ -857,6 +866,7 @@ const STRINGS = {
       "heatpump-optimizer-card: 'show_stats' must be true or false",
     "errors.cfg_show_boost":
       "heatpump-optimizer-card: 'show_boost' must be true or false",
+    "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' must be true or false",
 
     // headline stats row
     "headline.savings": "Projected savings",
@@ -1005,6 +1015,7 @@ const STRINGS = {
     "editor.what_if": "Show the schedule editor",
     "editor.show_stats": "Show the headline stats",
     "editor.show_boost": "Show the boost controls",
+    "editor.show_scenario_savings": "Show scenario savings column",
     "editor.currency": "Currency",
     "editor.series": "Series shown by default",
   },
@@ -1093,6 +1104,7 @@ const STRINGS = {
     "health.input_price_entity": "Prissensor (Nord Pool eller liknande)",
     "health.input_pv_export_price_entity": "Entitet för ersättning",
     "health.input_pv_production_entity": "Sensor för solproduktion",
+    "health.input_scenario_entity": "Scenarioprissensor",
     "health.input_solar_radiation_entity": "Solinstrålningsgivare",
     "health.input_space_circulation_pump_entity": "Brytare för värmesystemets cirkulationspump",
     "health.input_space_setpoint_entity": "Börvärdesenhet för rumsuppvärmning",
@@ -1286,6 +1298,14 @@ const STRINGS = {
     "savings.wood_note": "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte: dess pris eller givarna som uppskattar den saknas.",
     "savings.wood_estimated": "Sparandet drar av en uppskattad vedkostnad.",
     "savings.empty": "Inga avräknade sparandemånader ännu.",
+    "savings.col_scenario_savings": "Scenariobesparing",
+    "savings.toggle_scenario": "Visa scenario",
+    "savings.scenario_estimated": "delvis ({pct}%)",
+    "savings.scenario_other_basis": "annat scenario",
+    "savings.scenario_counterfactual_note": "Scenariosiffror är hypotetiska och kontrafaktiska jämförelser mot {label}.",
+    "savings.scenario_external_attribution": "Källa: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
+    "savings.scenario_unavailable": "Scenarioprissensorn är för närvarande otillgänglig.",
+    "savings.scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från prisflödets valuta — ange en valutaomräkningsfaktor.",
     "receipt.closed": "{month} \u00b7 avslutad",
     "receipt.saved": "Sparade {amount} {unit} ({pct}) mot en vanlig termostat",
     "receipt.col_line": "Post",
@@ -1783,6 +1803,7 @@ const STRINGS = {
       "heatpump-optimizer-card: 'show_stats' måste vara true eller false",
     "errors.cfg_show_boost":
       "heatpump-optimizer-card: 'show_boost' måste vara true eller false",
+    "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' måste vara true eller false",
 
     "headline.savings": "Beräknad besparing",
     "headline.savings_title":
@@ -1914,6 +1935,7 @@ const STRINGS = {
     "editor.what_if": "Visa schemaredigeraren",
     "editor.show_stats": "Visa nyckeltalsraden",
     "editor.show_boost": "Visa boostkontrollerna",
+    "editor.show_scenario_savings": "Visa kolumnen scenariobesparing",
     "editor.currency": "Valuta",
     "editor.series": "Serier som visas som standard",
   },
@@ -2002,6 +2024,7 @@ const STRINGS = {
     "health.input_price_entity": "Preissensor (Nord Pool oder ähnlich)",
     "health.input_pv_export_price_entity": "Entität der Einspeisevergütung",
     "health.input_pv_production_entity": "Sensor der Solarerzeugung",
+    "health.input_scenario_entity": "Szenario-Preissensor",
     "health.input_solar_radiation_entity": "Sensor für Sonneneinstrahlung",
     "health.input_space_circulation_pump_entity": "Schalter der Heizungsumwälzpumpe",
     "health.input_space_setpoint_entity": "Sollwert-Entität der Raumheizung",
@@ -2181,6 +2204,14 @@ const STRINGS = {
     "savings.wood_estimated": "Die Einsparung zieht geschätzte Brennholzkosten ab.",
     "savings.wood_not_counted": "Brennholz nicht berücksichtigt",
     "savings.empty": "Noch keine abgeschlossenen Einsparungsmonate.",
+    "savings.col_scenario_savings": "Szenario-Einsparung",
+    "savings.toggle_scenario": "Szenario anzeigen",
+    "savings.scenario_estimated": "teilweise ({pct}%)",
+    "savings.scenario_other_basis": "anderes Szenario",
+    "savings.scenario_counterfactual_note": "Szenario-Werte sind hypothetische und kontrafaktische Vergleiche gegen {label}.",
+    "savings.scenario_external_attribution": "Quelle: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
+    "savings.scenario_unavailable": "Der Szenario-Preissensor ist derzeit nicht verfügbar.",
+    "savings.scenario_currency_mismatch": "Die Währung der Szenario-Entität weicht von der Preisfeed-Währung ab – setze einen Umrechnungsfaktor.",
     "receipt.closed": "{month} · abgeschlossen",
     "receipt.saved": "{amount} {unit} ({pct}) gegenüber einem einfachen Thermostat gespart",
     "receipt.col_line": "Posten",
@@ -2540,6 +2571,7 @@ const STRINGS = {
     "errors.cfg_series_visibility": "heatpump-optimizer-card: Sichtbarkeit der Serie '{k}' muss true oder false sein",
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' muss true oder false sein",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' muss true oder false sein",
+    "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' muss true oder false sein",
     "headline.savings": "Voraussichtliche Einsparung",
     "headline.savings_title": "Geschätzte Einsparung des aktuellen Plans gegenüber unoptimiertem Heizen.",
     "headline.savings_caveat": "ggü. unoptimiertem Heizen",
@@ -2637,6 +2669,7 @@ const STRINGS = {
     "editor.what_if": "Zeitplan-Editor anzeigen",
     "editor.show_stats": "Kennzahlen im Kopfbereich anzeigen",
     "editor.show_boost": "Boost-Steuerung anzeigen",
+    "editor.show_scenario_savings": "Spalte Szenario-Einsparung anzeigen",
     "editor.currency": "Währung",
     "editor.series": "Standardmäßig angezeigte Serien",
   },
@@ -2725,6 +2758,7 @@ const STRINGS = {
     "health.input_price_entity": "Hinta-anturi (Nord Pool tai vastaava)",
     "health.input_pv_export_price_entity": "Myyntikorvauksen entiteetti",
     "health.input_pv_production_entity": "Aurinkotuotannon anturi",
+    "health.input_scenario_entity": "Skenaariohinta-anturi",
     "health.input_solar_radiation_entity": "Auringonsäteilyanturi",
     "health.input_space_circulation_pump_entity": "Lämmityksen kiertopumpun kytkin",
     "health.input_space_setpoint_entity": "Tilalämmityksen asetusarvoentiteetti",
@@ -2902,6 +2936,14 @@ const STRINGS = {
     "savings.wood_note": "Säästö sisältää puusta saadun lämmön. Polttopuun kustannusta ei lasketa: sen hinta tai sitä arvioivat anturit puuttuvat.",
     "savings.wood_estimated": "Säästöstä vähennetään arvioitu polttopuukustannus.",
     "savings.empty": "Ei vielä päättyneitä säästökuukausia.",
+    "savings.col_scenario_savings": "Skenaariosäästö",
+    "savings.toggle_scenario": "Näytä skenaario",
+    "savings.scenario_estimated": "osittainen ({pct}%)",
+    "savings.scenario_other_basis": "eri skenaario",
+    "savings.scenario_counterfactual_note": "Skenaarioluvut ovat hypoteettisia ja kontrafaktuaalisia vertailuja kohteeseen {label}.",
+    "savings.scenario_external_attribution": "Lähde: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
+    "savings.scenario_unavailable": "Skenaariohinta-anturi ei ole juuri nyt käytettävissä.",
+    "savings.scenario_currency_mismatch": "Skenaarioentiteetin valuutta eroaa hintasyötteen valuutasta — aseta valuuttakerroin.",
     "receipt.closed": "{month} · suljettu",
     "receipt.saved": "Säästetty {amount} {unit} ({pct}) tavalliseen termostaattiin verrattuna",
     "receipt.col_line": "Rivi",
@@ -3261,6 +3303,7 @@ const STRINGS = {
     "errors.cfg_series_visibility": "heatpump-optimizer-card: sarjan '{k}' näkyvyyden on oltava true tai false",
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' on oltava true tai false",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' on oltava true tai false",
+    "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' on oltava true tai false",
     "headline.savings": "Ennakoidut säästöt",
     "headline.savings_title": "Nykyisen suunnitelman arvioitu säästö optimoimattomaan lämmitykseen verrattuna.",
     "headline.savings_caveat": "optimoimattomaan lämmitykseen verrattuna",
@@ -3351,6 +3394,7 @@ const STRINGS = {
     "editor.what_if": "Näytä aikataulueditori",
     "editor.show_stats": "Näytä tunnusluvut",
     "editor.show_boost": "Näytä tehostuksen ohjaimet",
+    "editor.show_scenario_savings": "Näytä skenaariosäästösarake",
     "editor.currency": "Valuta",
     "editor.series": "Oletuksena näytettävät sarjat",
   },
@@ -3439,6 +3483,7 @@ const STRINGS = {
     "health.input_price_entity": "Prissensor (Nord Pool eller lignende)",
     "health.input_pv_export_price_entity": "Entitet for eksportkompensasjon",
     "health.input_pv_production_entity": "Sensor for solproduksjon",
+    "health.input_scenario_entity": "Scenarioprissensor",
     "health.input_solar_radiation_entity": "Solstrålingssensor",
     "health.input_space_circulation_pump_entity": "Bryter for sirkulasjonspumpen til oppvarmingen",
     "health.input_space_setpoint_entity": "Settpunkt-entitet for romoppvarming",
@@ -3616,6 +3661,14 @@ const STRINGS = {
     "savings.wood_note": "Besparelsen inkluderer varme fra ved. Vedens kostnad er ikke regnet med: prisen eller sensorene som anslår den mangler.",
     "savings.wood_estimated": "Besparelsen trekker fra en anslått vedkostnad.",
     "savings.empty": "Ingen avregnede besparelsesmåneder ennå.",
+    "savings.col_scenario_savings": "Scenariobesparelse",
+    "savings.toggle_scenario": "Vis scenario",
+    "savings.scenario_estimated": "delvis ({pct}%)",
+    "savings.scenario_other_basis": "annet scenario",
+    "savings.scenario_counterfactual_note": "Scenariotall er hypotetiske og kontrafaktiske sammenligninger mot {label}.",
+    "savings.scenario_external_attribution": "Kilde: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
+    "savings.scenario_unavailable": "Scenarioprissensoren er for øyeblikket utilgjengelig.",
+    "savings.scenario_currency_mismatch": "Scenarioentitetens valuta avviker fra prisstrømmens valuta — angi en valutaomregningsfaktor.",
     "receipt.closed": "{month} · avsluttet",
     "receipt.saved": "Sparte {amount} {unit} ({pct}) mot en vanlig termostat",
     "receipt.col_line": "Post",
@@ -3975,6 +4028,7 @@ const STRINGS = {
     "errors.cfg_series_visibility": "heatpump-optimizer-card: synligheten til serien '{k}' må være true eller false",
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' må være true eller false",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' må være true eller false",
+    "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' må være true eller false",
     "headline.savings": "Beregnet besparelse",
     "headline.savings_title": "Anslått besparelse for gjeldende plan sammenlignet med uoptimalisert oppvarming.",
     "headline.savings_caveat": "mot uoptimalisert oppvarming",
@@ -4065,6 +4119,7 @@ const STRINGS = {
     "editor.what_if": "Vis timeplanredigereren",
     "editor.show_stats": "Vis nøkkeltallene",
     "editor.show_boost": "Vis boostkontrollene",
+    "editor.show_scenario_savings": "Vis kolonnen for scenariobesparelse",
     "editor.currency": "Valuta",
     "editor.series": "Serier som vises som standard",
   },
@@ -4153,6 +4208,7 @@ const STRINGS = {
     "health.input_price_entity": "Prissensor (Nord Pool eller lignende)",
     "health.input_pv_export_price_entity": "Entitet for eksportkompensation",
     "health.input_pv_production_entity": "Sensor for solproduktion",
+    "health.input_scenario_entity": "Scenarieprissensor",
     "health.input_solar_radiation_entity": "Sensor for solstråling",
     "health.input_space_circulation_pump_entity": "Kontakt til varmekredsens cirkulationspumpe",
     "health.input_space_setpoint_entity": "Setpunktentitet for rumopvarmning",
@@ -4330,6 +4386,14 @@ const STRINGS = {
     "savings.wood_note": "Besparelsen omfatter varme fra brænde. Brændets omkostning er ikke medregnet: prisen eller sensorerne, der anslår den, mangler.",
     "savings.wood_estimated": "Besparelsen fratrækker en anslået brændeomkostning.",
     "savings.empty": "Endnu ingen afsluttede besparelsesmåneder.",
+    "savings.col_scenario_savings": "Scenariebesparelse",
+    "savings.toggle_scenario": "Vis scenarie",
+    "savings.scenario_estimated": "delvis ({pct}%)",
+    "savings.scenario_other_basis": "andet scenarie",
+    "savings.scenario_counterfactual_note": "Scenarietal er hypotetiske og kontrafaktiske sammenligninger mod {label}.",
+    "savings.scenario_external_attribution": "Kilde: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
+    "savings.scenario_unavailable": "Scenarieprissensoren er i øjeblikket utilgængelig.",
+    "savings.scenario_currency_mismatch": "Scenarieentitetens valuta adskiller sig fra prisfeedets valuta — angiv en valutaomregningsfaktor.",
     "receipt.closed": "{month} · afsluttet",
     "receipt.saved": "Sparet {amount} {unit} ({pct}) i forhold til en almindelig termostat",
     "receipt.col_line": "Linje",
@@ -4689,6 +4753,7 @@ const STRINGS = {
     "errors.cfg_series_visibility": "heatpump-optimizer-card: synligheden for serien '{k}' skal være true eller false",
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' skal være true eller false",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' skal være true eller false",
+    "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' skal være true eller false",
     "headline.savings": "Forventet besparelse",
     "headline.savings_title": "Estimeret besparelse ved den nuværende plan i forhold til uoptimeret opvarmning.",
     "headline.savings_caveat": "i forhold til uoptimeret opvarmning",
@@ -4779,6 +4844,7 @@ const STRINGS = {
     "editor.what_if": "Vis tidsplaneditoren",
     "editor.show_stats": "Vis nøgletallene",
     "editor.show_boost": "Vis boost-knapperne",
+    "editor.show_scenario_savings": "Vis kolonnen scenariebesparelse",
     "editor.currency": "Valuta",
     "editor.series": "Serier, der vises som standard",
   },
@@ -14039,6 +14105,70 @@ function openSetupSlot(host, key, ev) {
   host._render();
 }
 
+const SCENARIO_SAVINGS_CSS = `
+  .savings-scenario-toolbar { display:flex; justify-content:flex-end; margin:0 0 8px; }
+  .savings-scenario-chip { border:1px solid var(--divider-color, rgba(127,127,127,0.3)); border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:12px; padding:3px 10px; cursor:pointer; }
+  .savings-scenario-chip.active { background:var(--primary-color, #03a9f4); border-color:var(--primary-color, #03a9f4); color:#fff; }
+  .savings-scenario-banner { margin:0 0 10px; padding:8px 10px; border-radius:8px; background:rgba(255,152,0,0.12); color:inherit; font-size:12px; }
+  .savings-scenario-note { margin-top:8px; font-size:12px; opacity:0.8; }
+  .savings-other { opacity:0.8; }
+`;
+
+function scenarioShown(host) {
+  const cfg = host && host.config;
+  let shown = !cfg || cfg.show_scenario_savings !== false;
+  try {
+    if (typeof localStorage !== "undefined" && cfg && host.legend) {
+      const saved = localStorage.getItem(`${host.legend.storageKey(cfg)}:scenario`);
+      if (saved === "true") shown = true;
+      else if (saved === "false") shown = false;
+    }
+  } catch (e) {
+    /* ignore storage error */
+  }
+  return shown;
+}
+
+function scenarioBannerHtml(status) {
+  if (status === "currency_mismatch") {
+    return `<div class="savings-scenario-banner">${esc(L("savings.scenario_currency_mismatch"))}</div>`;
+  }
+  if (status === "entity_unavailable") {
+    return `<div class="savings-scenario-banner">${esc(L("savings.scenario_unavailable"))}</div>`;
+  }
+  return "";
+}
+
+function attachScenarioToggle(host, root) {
+  const btn = root && root.querySelector("[data-scenario-toggle]");
+  if (!btn) return;
+  btn.addEventListener("click", (ev) => {
+    stop(ev);
+    const next = !scenarioShown(host);
+    try {
+      if (typeof localStorage !== "undefined" && host.config && host.legend) {
+        localStorage.setItem(`${host.legend.storageKey(host.config)}:scenario`, next ? "true" : "false");
+      }
+    } catch (e) {
+      /* ignore storage error */
+    }
+    host._sig = null;
+    host._render();
+  });
+}
+
+function editorHasScenarioSavings(hass, cfg) {
+  if (cfg && cfg.show_scenario_savings !== undefined) return true;
+  const states = hass && hass.states;
+  if (!states) return false;
+  return Object.values(states).some((st) => {
+    const a = st && st.attributes;
+    if (!a) return false;
+    if (a.scenario_savings && typeof a.scenario_savings === "object") return true;
+    return Array.isArray(a.savings_months) && a.savings_months.some((r) => r && "scenario_savings_sek" in r);
+  });
+}
+
 /** The inbox's actions, each through a lane the card already owns: the
  * setup picker, the plan page's schedule editor, the `assign_entity`
  * service, or Home Assistant's own settings page. */
@@ -18224,6 +18354,9 @@ function parseConfig(config) {
   if (typeof cfg.show_boost !== "boolean") {
     throw new Error(L("errors.cfg_show_boost"));
   }
+  if (config.show_scenario_savings !== undefined && typeof config.show_scenario_savings !== "boolean") {
+    throw new Error(L("errors.cfg_show_scenario_savings"));
+  }
   const hours = Number(cfg.hours);
   // The bound the message states and the editor's number selector pins
   // (`min: 1` in `_schema`). R7-D5-02 (#1458): `hours <= 0` admitted 0.5,
@@ -18846,6 +18979,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
         this.setup.attach(dlg, { layoutEditing: () => this.layoutEditor.editing() });
         this.setup.applyNote(dlg);
         attachAdvisorPage(this, dlg);
+        attachScenarioToggle(this, dlg);
       },
       // Leaving the setup page abandons a half-made assignment rather than
       // keeping a picker open behind the chart.
@@ -18962,10 +19096,17 @@ class HeatpumpOptimizerCard extends HTMLElement {
     const rows = st && st.attributes && Array.isArray(st.attributes.savings_months)
       ? st.attributes.savings_months
       : [];
+    const scenMeta = st && st.attributes && st.attributes.scenario_savings && typeof st.attributes.scenario_savings === "object"
+      ? st.attributes.scenario_savings
+      : null;
+    const scenStatus = scenMeta && (scenMeta.status === "entity_unavailable" || scenMeta.status === "currency_mismatch")
+      ? scenMeta.status
+      : null;
     if (!rows.length) {
       // The one empty-state shape the no-plan, setup and advisor pages
       // use (H3c).
-      return `<div class="empty">${esc(L("savings.empty"))}</div>`;
+      const emptyBanner = scenStatus ? `<style>${SCENARIO_SAVINGS_CSS}</style>${scenarioBannerHtml(scenStatus)}` : "";
+      return `${emptyBanner}<div class="empty">${esc(L("savings.empty"))}</div>`;
     }
     // The rows come from the monthly savings sensor, so the unit they are
     // denominated in is that sensor's own declaration -- the rule the
@@ -18979,6 +19120,14 @@ class HeatpumpOptimizerCard extends HTMLElement {
     // counts, by its own month row's saving_wood_cost (owner ruling, 2026-12-02).
     const drawn = `${receiptHtml(st, rows, cur)}${replayHtml(st, cur)}`;
     const top = drawn ? `<style>${RECEIPT_CSS}</style>${drawn}` : "";
+    const hasScenarioRows = rows.some((r) => r && ("scenario_savings_sek" in r || "scenario_coverage" in r || "scenario_other_basis" in r));
+    const hasScenario = hasScenarioRows || !!(scenMeta && scenMeta.status === "ok");
+    const showScen = hasScenario && scenarioShown(this);
+    const scenStyle = hasScenario || scenStatus ? `<style>${SCENARIO_SAVINGS_CSS}</style>` : "";
+    const scenToolbar = hasScenario
+      ? `<div class="savings-scenario-toolbar"><button type="button" class="savings-scenario-chip${showScen ? " active" : ""}" data-scenario-toggle="1" aria-pressed="${showScen}">${esc(L("savings.toggle_scenario"))}</button></div>`
+      : "";
+    const scenTop = `${scenStyle}${scenarioBannerHtml(scenStatus)}${scenToolbar}`;
     const money = (n) => (finiteNum(n) ? n.toFixed(2) : "—");
     const pct = (n) => (finiteNum(n) ? `${n.toFixed(0)}%` : "—");
     const amount = (n) => (finiteNum(n) ? Math.abs(n) : 0);
@@ -19005,18 +19154,33 @@ class HeatpumpOptimizerCard extends HTMLElement {
       const unpriced = row.saving_wood_cost === "not_counted"
         ? ` <span class="savings-est savings-wood">${esc(L("savings.wood_not_counted"))}</span>`
         : "";
+      let scenTd = "";
+      if (showScen) {
+        if (row.scenario_other_basis) {
+          scenTd = `\n        <td class="num"><span class="savings-est savings-other">${esc(L("savings.scenario_other_basis"))}</span></td>`;
+        } else {
+          const scEst = row.scenario_estimated && finiteNum(row.scenario_coverage) && row.scenario_coverage >= 0.5 && row.scenario_coverage < 1.0
+            ? ` <span class="savings-est">${esc(L("savings.scenario_estimated", { pct: Math.round(row.scenario_coverage * 100) }))}</span>`
+            : "";
+          const scPct = finiteNum(row.scenario_savings_pct)
+            ? ` <span class="sv-pct">(${pct(row.scenario_savings_pct)})</span>`
+            : "";
+          scenTd = `\n        <td class="num">${money(row.scenario_savings_sek)}${scPct}${scEst}</td>`;
+        }
+      }
       return `<tr class="${row.estimated ? "estimated" : ""}">
         <td>${esc(String(row.month || ""))}${est}${old}${floor}${unpriced}</td>
         <td class="num">${money(row.baseline_sek)}</td>
         <td class="num">${money(row.actual_sek)}</td>
         <td class="num">${mag(row.savings_sek)}<span class="sv-val">${money(row.savings_sek)}</span></td>
-        <td class="num">${pct(row.savings_pct)}</td>
+        <td class="num">${pct(row.savings_pct)}</td>${scenTd}
       </tr>`;
     };
     // The currency is named once per column rather than once per cell: it is
     // the same unit down the whole column, and repeating it is what pushed
     // the decimal points out of line.
     const head = (key) => `${esc(L(key))} (${esc(cur)})`;
+    const scenTh = showScen ? `\n        <th class="num">${head("savings.col_scenario_savings")}</th>` : "";
     // One note per label the rows carry, each month badged by its own.
     const woodNote = ["estimated", "not_counted"]
       .filter((cost) => rows.some((r) => r && r.saving_wood_cost === cost))
@@ -19026,16 +19190,23 @@ class HeatpumpOptimizerCard extends HTMLElement {
     const floorNote = rows.some((r) => r && r.below_meter_floor)
       ? `<div class="savings-floor-note">${esc(L("savings.meter_floor_note"))}</div>`
       : "";
-    return `${top}<table class="savings-table">
+    const scenLabel = (scenMeta && scenMeta.label) || "";
+    const scenAttr = scenMeta && scenMeta.source === "external_integration"
+      ? ` ${L("savings.scenario_external_attribution")}`
+      : "";
+    const scenNote = showScen
+      ? `<div class="savings-scenario-note">${esc(L("savings.scenario_counterfactual_note", { label: scenLabel }) + scenAttr)}</div>`
+      : "";
+    return `${top}${scenTop}<table class="savings-table">
       <thead><tr>
         <th>${esc(L("savings.col_month"))}</th>
         <th class="num">${head("savings.col_baseline")}</th>
         <th class="num">${head("savings.col_actual")}</th>
         <th class="num">${head("savings.col_savings")}</th>
-        <th class="num">${esc(L("savings.col_pct"))}</th>
+        <th class="num">${esc(L("savings.col_pct"))}</th>${scenTh}
       </tr></thead>
       <tbody>${rows.map(tr).join("")}</tbody>
-    </table>${woodNote}${floorNote}`;
+    </table>${woodNote}${floorNote}${scenNote}`;
   }
 
   // The sensor advisor page's renderer and wiring live at module level
@@ -19384,7 +19555,7 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
     const planEntity = {
       entity: { integration: "heatpump_optimizer", domain: "sensor" },
     };
-    return [
+    const fields = [
       { name: "title", selector: { text: {} } },
       { name: "space_entity", selector: planEntity },
       { name: "dhw_entity", selector: planEntity },
@@ -19401,6 +19572,11 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
       { name: "what_if", selector: { boolean: {} } },
       { name: "show_stats", selector: { boolean: {} } },
       { name: "show_boost", selector: { boolean: {} } },
+    ];
+    if (editorHasScenarioSavings(this._hass, this._config)) {
+      fields.push({ name: "show_scenario_savings", selector: { boolean: {} } });
+    }
+    fields.push(
       {
         name: "currency",
         selector: {
@@ -19419,7 +19595,8 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
           selector: { boolean: {} },
         })),
       },
-    ];
+    );
+    return fields;
   }
 
   /** What the form shows: the config with every default filled in, so a
@@ -19432,7 +19609,11 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
         ? !!(cfg.series && cfg.series[d.key] === true)
         : !(cfg.series && cfg.series[d.key] === false);
     }
-    return { ...DEFAULTS, ...cfg, series };
+    const out = { ...DEFAULTS, ...cfg, series };
+    if (editorHasScenarioSavings(this._hass, cfg) && out.show_scenario_savings === undefined) {
+      out.show_scenario_savings = true;
+    }
+    return out;
   }
 
   /** Create the form once, then keep its inputs current. */
@@ -19471,7 +19652,7 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
     config.type = config.type || `custom:${CARD_TAG}`;
     for (const key of [
       "title", "space_entity", "dhw_entity", "solar_entity",
-      "hours", "what_if", "show_stats", "show_boost", "currency",
+      "hours", "what_if", "show_stats", "show_boost", "show_scenario_savings", "currency",
     ]) {
       // `title` is the one key where "" is a legitimate stored value (it
       // renders no header text), so an explicitly configured empty title
@@ -19484,6 +19665,11 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
         } else {
           config.title = v.title;
         }
+        continue;
+      }
+      if (key === "show_scenario_savings") {
+        if (v[key] === undefined || v[key] === true) delete config[key];
+        else config[key] = v[key];
         continue;
       }
       // An emptied or default-restating field means "back to the default",

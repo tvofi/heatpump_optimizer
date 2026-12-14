@@ -30,6 +30,7 @@ CONF_NAME = "name"
 
 # Home Assistant's own value, verbatim: the worker reap listens for it (#525).
 EVENT_HOMEASSISTANT_STOP = "homeassistant_stop"
+EVENT_HOMEASSISTANT_STARTED = "homeassistant_started"
 
 
 class UnitOfSpeed:

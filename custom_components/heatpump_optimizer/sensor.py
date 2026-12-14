@@ -529,7 +529,7 @@ class MonthlySavingsSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
     # R9-UX-6: 24 receipts are about 30 KB, over the recorder's 16 KB
     # attribute limit, and the replay is restated daily: the Savings tab
     # reads both live, and history has the ledger's own months.
-    _unrecorded_attributes = frozenset({"receipts", "plan_replay"})
+    _unrecorded_attributes = frozenset({"receipts", "plan_replay", "scenario_savings"})
 
     def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
         super().__init__(coordinator, entry, "monthly_savings", "plan_monthly_savings")
@@ -575,6 +575,8 @@ class MonthlySavingsSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
         }
         if (wood_cost := saving_wood_cost(data)) is not None:
             attrs["saving_wood_cost"] = wood_cost
+        if (scen_meta := data.get("scenario_savings")) is not None:
+            attrs["scenario_savings"] = scen_meta
         waiting = self._waiting_for
         if waiting is not None:
             attrs["waiting_for"] = waiting

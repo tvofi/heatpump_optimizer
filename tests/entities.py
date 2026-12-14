@@ -4148,6 +4148,8 @@ def _p2_registry(sources):
                      "an options flow's result data is the entry's options, never its data",
                  "repairs.py::DhwSetpointRepairFlow.async_step_confirm":
                      "a repair flow's result, not an entry write",
+                 "repairs.py::ScenarioExternalOfferRepairFlow.async_step_confirm":
+                     "a repair flow's result, not an entry write",
              }),
         dict(fact="peak_tie_rule", finding="D7-s3-8x-tariff",
              match=_p2_match_node(
@@ -5295,7 +5297,7 @@ _EC_RESIDUAL = {
 #: not a loaded entry's configuration.
 _EC_NOT_ENTRY = {
     "config_flow.py", "quick_setup.py", "modbus_prefill.py", "services.py",
-    "device_prefill.py", "prefill_offer.py", "const.py",
+    "device_prefill.py", "prefill_offer.py", "const.py", "repairs.py", "scenario_offer.py",
 }
 _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
@@ -5372,6 +5374,8 @@ P6_UPSTREAM_PROBES = {
     "last_reported", "isoformat", "temperature_unit",
     # SensorDeviceClass member since 2025.11.0, read above the hacs.json floor (D10-s2-04).
     "TEMPERATURE_DELTA",
+    # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.
+    "config_entries", "is_running", "entity_category", "config_entry_id",
 }
 #: Home Assistant's own climate presets (climate/const.py PRESET_*), which the
 #: climate component translates and icons itself.

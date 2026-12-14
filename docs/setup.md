@@ -141,6 +141,7 @@ answers of the whole flow.*
 | Tibber API token | Required only when the source is Tibber. Checked against Tibber before the flow continues — a network failure is reported as a connection problem, not as a bad token. |
 | Price sensor (Nord Pool or similar) | Required only when the source is an entity. |
 | Weather forecast | Required. Where the outdoor temperature, wind and rain forecast comes from. |
+| Configure optional scenario savings | Optional. When checked, inserts a `scenario_savings` step right after Screen 1 to configure counterfactual scenario comparisons (does not affect optimization or primary ledgers). |
 
 ## Screen 2 · Optional sensors
 
@@ -307,7 +308,7 @@ defaults once you confirm one last overview of what will be created:
 on purpose — it is a sensor this setup could use and does not have.*
 
 Everything the overview shows can be changed afterwards: open the integration
-and choose **Configure**, which presents the 27 options pages described in
+and choose **Configure**, which presents the 28 options pages described in
 [configuration.md](configuration.md#changing-settings-later) — with **Quick
 setup** among the everyday pages, for an install that wants to answer the
 house questions now — and the

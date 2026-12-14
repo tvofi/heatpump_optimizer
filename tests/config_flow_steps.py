@@ -1933,6 +1933,7 @@ async def options_menus():
             "learning_features",
             "grid_connection",
             "grid_fees",
+            "scenario_savings",
             "heat_curve",
             "factory_reset",
         ],
@@ -6420,6 +6421,8 @@ _NOOP_ALT = {
     const.CONF_PV_PRODUCTION_ENTITY: "sensor.pv",
     const.CONF_HOLIDAY_DHW_WINDOWS: "10:00-12:00",
     const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.heat_pump",
+    const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_EXTERNAL,
+    const.CONF_SCENARIO_TEMPLATE: const.SCENARIO_TEMPLATE_SCALED,
 }
 # diagnostics.py echoes the stored entry verbatim, so every key differs there
 # by construction; config_flow.py is the writer under test; const.py names.
@@ -8808,7 +8811,15 @@ async def setup_widgets_are_the_registry_rows():
             if not rows:
                 continue
             in_registry += 1
-            if not any(widget is row.widget for row in rows):
+            if not any(
+                (
+                    isinstance(row.widget, config_flow._ByHass)
+                    and type(widget) is type(built := row.widget.of(flow.hass, {}))
+                    and getattr(widget, "config", None) == getattr(built, "config", None)
+                )
+                or widget is row.widget
+                for row in rows
+            ):
                 twice.append(f"{step}:{key}")
     # The census asserts its own reach: a page that stopped rendering would
     # pass the identity check vacuously.
@@ -8895,12 +8906,17 @@ def _stored_seed(row, tag):
     picker (a one-element list for a list slot), an in-range number for the
     one optional number (``space_setpoint_high_limit_c``), which clears the
     same way."""
-    if isinstance(row.widget, selector.NumberSelector):
-        return float(row.widget.config["min"]) + 1.0
+    widget = (
+        row.widget.of(FakeHass(), {})
+        if isinstance(row.widget, config_flow._ByHass)
+        else row.widget
+    )
+    if isinstance(widget, selector.NumberSelector):
+        return float(widget.config["min"]) + 1.0
     # A list slot (a selector taking several entities) stores a list: a
     # string seeded there is a value no save writes, and the page's own
     # cap check refuses every submit carrying it.
-    if row.widget.config.get("multiple"):
+    if widget.config.get("multiple"):
         return [f"sensor.stored_{tag}"]
     return f"sensor.stored_{tag}"
 
@@ -10053,6 +10069,216 @@ async def options_settings_index_optional_slots():
           not wrong and len(slots) > 20, str(wrong)[:600])
 
 
+async def scenario_savings_flow_checks():
+    """R11-OWNER-SCENARIO-SAVINGS setup, options (N10), selector (N15), decline & EntryConfig (N13/N17)."""
+    import json
+    from homeassistant.helpers import entity_registry as er, storage as ha_storage
+    from heatpump_optimizer import entry_config, scenario_offer
+
+    R.section("scenario savings: setup, options, selector, validation & decline")
+    # 1. Unticked user step strips scenario_* keys, writes zero store files, preserves FIRST_SCREEN + USER_SENSORS
+    ha_storage._DISK.clear()
+    hass = FakeHass()
+    flow = fresh_flow(hass)
+    r_user = await submit(flow, "user", {**FIRST_SCREEN, const.CONF_SCENARIO_SAVINGS_ENABLED: False})
+    r_sens = await submit(flow, "user_sensors", USER_SENSORS)
+    check(
+        "scenario_setup",
+        "happy",
+        "unticked user step skips scenario_savings, matches FULL_FIRST_SCREEN and writes no store",
+        shows_menu(r_sens, "finish_setup")
+        and flow._data == FULL_FIRST_SCREEN
+        and f"{const.DOMAIN}_scenario_offer" not in ha_storage._DISK,
+        f"data={flow._data!r} disk={list(ha_storage._DISK)!r}",
+    )
+
+    # Direct async_step_scenario_savings(None) on empty _data resolves currency & defaults False (N7)
+    dflt_flow = fresh_flow(FakeHass())
+    r_direct = await dflt_flow.async_step_scenario_savings(None)
+    check(
+        "scenario_setup",
+        "happy",
+        "async_step_scenario_savings(None) renders on empty _data with enabled=False",
+        shows(r_direct, "scenario_savings")
+        and r_direct.get("description_placeholders", {}).get("currency") == "SEK",
+        repr(r_direct.get("description_placeholders")),
+    )
+
+    # 2. Ticked user step reaches scenario_savings; submitting False declines both and skips field validation (N15)
+    ha_storage._DISK.clear()
+    hass2 = FakeHass()
+    flow2 = fresh_flow(hass2)
+    r2_u = await submit(flow2, "user", {**FIRST_SCREEN, const.CONF_SCENARIO_SAVINGS_ENABLED: True})
+    check("scenario_setup", "happy", "ticked user step opens scenario_savings", shows(r2_u, "scenario_savings"), str(r2_u.get("step_id")))
+    r2_s = await submit(
+        flow2,
+        "scenario_savings",
+        {
+            const.CONF_SCENARIO_SAVINGS_ENABLED: False,
+            const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_EXTERNAL,
+            const.CONF_SCENARIO_CURRENCY_FACTOR: 1.0,
+        },
+    )
+    offer2 = json.loads(ha_storage._DISK.get(f"{const.DOMAIN}_scenario_offer", "{}"))
+    offer2_data = offer2.get("data", offer2)
+    check(
+        "scenario_setup",
+        "happy",
+        "declining in setup skips scenario validation, strips keys, writes install+connect declined",
+        shows(r2_s, "user_sensors")
+        and const.CONF_SCENARIO_SAVINGS_ENABLED not in flow2._data
+        and offer2_data.get("install_declined") is True
+        and offer2_data.get("connect_declined") is True,
+        f"step={r2_s.get('step_id')} offer={offer2!r}",
+    )
+
+    # 3. OptionsFlow explicit async_step_scenario_savings (N10) & template/external selector rules (N15)
+    ha_storage._DISK.clear()
+    hass3 = FakeHass()
+    er3 = er.async_get(hass3)
+    er3.add("sensor.nw_status", unique_id="nw1_status", config_entry_id="nw1", platform="nuclear_whatif")
+    er3.add("sensor.nw_actual", unique_id="nw1_se3_actual", config_entry_id="nw1", platform="nuclear_whatif")
+    er3.add("sensor.nw_se3", unique_id="nw1_se3_nuclear", config_entry_id="nw1", platform="nuclear_whatif")
+    hass3.states.set("sensor.nw_actual", FakeState("10", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": False}))
+    hass3.states.set("sensor.nw_se3", FakeState("25", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": True, "today": []}))
+
+    entry_tpl = FakeEntry(data={}, options={const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_TEMPLATE})
+    opt_tpl = options_over(entry_tpl, hass3)
+    r_open_tpl = await opt_tpl.async_step_scenario_savings(None)
+    ent_sel = {str(k): v for k, v in r_open_tpl["data_schema"].schema.items()}[const.CONF_SCENARIO_ENTITY]
+    # N15: initial/saved template keeps unrestricted sensor filter so one-submit switch works
+    check(
+        "opt_scenario_savings",
+        "happy",
+        "saved template source keeps scenario_entity selector at sensor filter without integration restriction",
+        ent_sel.config.get("filter") == [{"domain": ["sensor"]}]
+        and "{install_url}" not in r_open_tpl.get("description_placeholders", {}).get("external_offer", ""),
+        repr(ent_sel.config),
+    )
+
+    # Untouched False -> False save writes NO scenario_offer file (A5 parity)
+    r_untouched = await submit(opt_tpl, "scenario_savings", {const.CONF_SCENARIO_SAVINGS_ENABLED: False})
+    check(
+        "opt_scenario_savings",
+        "happy",
+        "untouched False -> False options submit writes no scenario_offer store",
+        shows_menu(r_untouched, "advanced") and f"{const.DOMAIN}_scenario_offer" not in ha_storage._DISK,
+        repr(list(ha_storage._DISK)),
+    )
+
+    # Error + recovery checks (each error triple recovered on the same flow!)
+    entry_err = FakeEntry(data={}, options={const.CONF_SCENARIO_SAVINGS_ENABLED: True, const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_EXTERNAL})
+    opt_err = options_over(entry_err, hass3)
+    r_ext_open = await opt_err.async_step_scenario_savings(None)
+    ext_sel = {str(k): v for k, v in r_ext_open["data_schema"].schema.items()}[const.CONF_SCENARIO_ENTITY]
+    check(
+        "opt_scenario_savings",
+        "happy",
+        "saved external_integration restricts scenario_entity selector to nuclear_whatif excluding _status/_actual",
+        ext_sel.config.get("filter") == [{"domain": ["sensor"], "integration": ["nuclear_whatif"]}]
+        and set(ext_sel.config.get("exclude_entities", [])) >= {"sensor.nw_status", "sensor.nw_actual"},
+        repr(ext_sel.config),
+    )
+
+    # Refuses StatusSensor / actual
+    r_bad_ent = await submit(opt_err, "scenario_savings", {
+        const.CONF_SCENARIO_SAVINGS_ENABLED: True,
+        const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_EXTERNAL,
+        const.CONF_SCENARIO_ENTITY: "sensor.nw_actual",
+        const.CONF_SCENARIO_CURRENCY_FACTOR: 11.0,
+    })
+    check(
+        "opt_scenario_savings",
+        "error",
+        "submitting non-hypothetical actual sensor fails with scenario_entity_not_price",
+        shows(r_bad_ent, "scenario_savings")
+        and r_bad_ent.get("errors", {}).get(const.CONF_SCENARIO_ENTITY) == "scenario_entity_not_price",
+        repr(r_bad_ent.get("errors")),
+    )
+    # Refuses currency mismatch at factor == 1.0
+    r_bad_cur = await submit(opt_err, "scenario_savings", {
+        const.CONF_SCENARIO_SAVINGS_ENABLED: True,
+        const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_EXTERNAL,
+        const.CONF_SCENARIO_ENTITY: "sensor.nw_se3",
+        const.CONF_SCENARIO_CURRENCY_FACTOR: 1.0,
+    })
+    check(
+        "opt_scenario_savings",
+        "error",
+        "submitting EUR sensor on SEK feed with factor 1.0 fails with scenario_currency_mismatch",
+        shows(r_bad_cur, "scenario_savings")
+        and r_bad_cur.get("errors", {}).get(const.CONF_SCENARIO_CURRENCY_FACTOR) == "scenario_currency_mismatch",
+        repr(r_bad_cur.get("errors")),
+    )
+    # Recover on the SAME flow
+    r_rec_ok = await submit(opt_err, "scenario_savings", {
+        const.CONF_SCENARIO_SAVINGS_ENABLED: True,
+        const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_EXTERNAL,
+        const.CONF_SCENARIO_ENTITY: "sensor.nw_se3",
+        const.CONF_SCENARIO_CURRENCY_FACTOR: 11.4,
+        **SAVE_CLOSE,
+    })
+    check(
+        "opt_scenario_savings",
+        "happy",
+        "valid nuclear_whatif entity and currency factor recover and save cleanly",
+        r_rec_ok.get("type") == "create_entry" and r_rec_ok.get("data", {}).get(const.CONF_SCENARIO_ENTITY) == "sensor.nw_se3",
+        repr(r_rec_ok),
+    )
+    if isinstance(r_rec_ok.get("data"), dict):
+        entry_err.options.update(r_rec_ok["data"])
+
+    # Switching True -> False in options persists decline & clears offer placeholder
+    turn_off_flow = options_over(entry_err, hass3)
+    await turn_off_flow.async_step_scenario_savings(None)
+    r_turn_off = await submit(turn_off_flow, "scenario_savings", {const.CONF_SCENARIO_SAVINGS_ENABLED: False})
+    offer_after = json.loads(ha_storage._DISK.get(f"{const.DOMAIN}_scenario_offer", "{}"))
+    offer_after_d = offer_after.get("data", offer_after)
+    ph_after = await scenario_offer.external_offer_placeholder(hass3, entry_err.options)
+    check(
+        "opt_scenario_savings",
+        "happy",
+        "True -> False in options stores install_declined & connect_declined and clears {external_offer}",
+        shows_menu(r_turn_off, "advanced")
+        and offer_after_d.get("install_declined") is True
+        and offer_after_d.get("connect_declined") is True
+        and ph_after == "",
+        f"offer={offer_after!r} ph={ph_after!r}",
+    )
+
+    # Reconfigure leaves scenario options untouched (N7)
+    entry_rc = FakeEntry(
+        data={**FULL_FIRST_SCREEN},
+        options={const.CONF_SCENARIO_SAVINGS_ENABLED: True, const.CONF_SCENARIO_FLAT_PRICE: 1.75},
+        unique_id="hpo_rc",
+    )
+    rc_flow = config_flow.HeatPumpOptimizerConfigFlow()
+    rc_flow.hass = FakeHass()
+    rc_flow._reconfigure_entry = entry_rc
+    rc_u = await submit(rc_flow, "user", {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER, const.CONF_TIBBER_TOKEN: "tok", const.CONF_WEATHER_ENTITY: "weather.home"})
+    check("scenario_setup", "happy", "reconfigure skips user scenario checkbox cleanly", shows(rc_u, "user_sensors"), repr(rc_u))
+
+    # EntryConfig N13 & N17
+    ec = entry_config.EntryConfig.from_mapping({
+        const.CONF_ENERGY_ENTITY: "sensor.hp_kwh",
+        const.CONF_SCENARIO_CURRENCY_FACTOR: 0.0,
+        const.CONF_SCENARIO_FLAT_PRICE: float("nan"),
+        const.CONF_SCENARIO_SCALE: float("inf"),
+        const.CONF_SCENARIO_OFFSET: -0.25,
+    })
+    check(
+        "scenario_setup",
+        "happy",
+        "EntryConfig parses heat_pump_energy_entity (N17) and repairs scenario numbers (N13)",
+        ec.heat_pump_energy_entity == "sensor.hp_kwh"
+        and ec.scenario_currency_factor == 1.0
+        and ec.scenario_flat_price == 1.0
+        and ec.scenario_scale == 1.0
+        and ec.scenario_offset == -0.25,
+        repr(ec),
+    )
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -10119,6 +10345,7 @@ async def main() -> int:
     await options_settings_index_perturbed()
     await options_settings_text_layout()
     await options_settings_index_optional_slots()
+    await scenario_savings_flow_checks()
     stored_options_of_the_wrong_type()
     await helper_boundaries()
 

@@ -14632,6 +14632,17 @@ check("without an indoor reading the corner now label is absent",
     { name: "health+debug_off", page: "health", prep: (c) => { c._debug = null; c._debugAt = Date.now(); c._render(); } },
     { name: "setup+picker", page: "setup", prep: (c) => press(c, ".setup-hit") },
     { name: "setup+layout", page: "setup", prep: (c) => press(c, ".layout-edit-toggle") },
+    { name: "savings+scenario", page: "savings",
+      patch: (s) => {
+        s["sensor.heat_pump_optimizer_monthly_savings"] = {
+          state: "300.0",
+          attributes: {
+            unit_of_measurement: "SEK",
+            savings_months: [{ month: "2026-10", baseline_sek: 1000, actual_sek: 700, savings_sek: 300, savings_pct: 30, estimated: false, scenario_baseline_sek: 1200, scenario_actual_sek: 840, scenario_savings_sek: 360, scenario_savings_pct: 30, scenario_coverage: 1, scenario_estimated: false, scenario_other_basis: false }],
+            scenario_savings: { source: "template", template: "flat", label: "1.0 SEK/kWh", status: "ok" },
+          },
+        };
+      } },
     { name: "editor", make: () => {
       // The rig's createElement makes a plain stub node, not the registered
       // class, so the editor is built from its constructor.
@@ -15653,6 +15664,137 @@ check("without an indoor reading the corner now label is absent",
     startOff && onSaved && onSaved.heat_space === true && onSaved.solar === false && !("heat_dhw" in onSaved)
     && !("price" in onSaved) && roundTrip && fired2 && fired2.series === undefined,
     JSON.stringify({ onSaved, after: fired2 && fired2.series }));
+}
+
+// --- R11-OWNER-SCENARIO-SAVINGS ---------------------------------------------------------
+{
+  const clearStore = () => { for (const k of Object.keys(store)) delete store[k]; };
+  clearStore();
+  const baseSt = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  const plainRows = [
+    { month: "2026-10", baseline_sek: 1000.0, actual_sek: 700.0, savings_sek: 300.0, savings_pct: 30, estimated: false },
+  ];
+  const offSt = {
+    ...baseSt,
+    "sensor.heat_pump_optimizer_monthly_savings": { state: "300.0", attributes: { unit_of_measurement: "SEK", savings_months: plainRows } },
+  };
+  const offCard = build(offSt, { title: "scen-off" });
+  offCard.dialog.open();
+  offCard.dialog.page = "savings";
+  offCard._sig = null;
+  offCard._render();
+  const offHtml = offCard.shadowRoot.innerHTML;
+  check("R11-SCEN card null: inactive install keeps 5-col table, zero scenario chip or note",
+    offCard.shadowRoot.querySelectorAll(".savings-table thead th").length === 5
+    && !/data-scenario-toggle/.test(offHtml)
+    && !/savings-scenario-note/.test(offHtml),
+    offHtml.slice(0, 200));
+
+  // Editor null control (N2): inactive omits show_scenario_savings from schema and data
+  const edOff = new (ctx.customElements.get("heatpump-optimizer-card-editor"))();
+  edOff.hass = { states: offSt, language: "en" };
+  edOff.setConfig(Card.getStubConfig());
+  const edOffForm = edOff.querySelector("ha-form");
+  check("R11-SCEN editor null (N2): inactive omits show_scenario_savings from editor schema & data",
+    !edOffForm.schema.some((s) => s.name === "show_scenario_savings")
+    && !("show_scenario_savings" in edOffForm.data));
+
+  // Active scenario rows: 6th column, toggle chip persisted to localStorage, D2 partial badge, other_basis, counterfactual note + attribution
+  const activeRows = [
+    {
+      month: "2026-09", baseline_sek: 800.0, actual_sek: 600.0, savings_sek: 200.0, savings_pct: 25, estimated: false,
+      scenario_baseline_sek: null, scenario_actual_sek: null, scenario_savings_sek: null, scenario_savings_pct: null,
+      scenario_coverage: 0.3, scenario_estimated: false, scenario_other_basis: true,
+    },
+    {
+      month: "2026-10", baseline_sek: 1000.0, actual_sek: 700.0, savings_sek: 300.0, savings_pct: 30, estimated: false,
+      scenario_baseline_sek: 1200.0, scenario_actual_sek: 840.0, scenario_savings_sek: 360.0, scenario_savings_pct: 30,
+      scenario_coverage: 0.67, scenario_estimated: true, scenario_other_basis: false,
+    },
+  ];
+  const onSt = {
+    ...baseSt,
+    "sensor.heat_pump_optimizer_monthly_savings": {
+      state: "300.0",
+      attributes: {
+        unit_of_measurement: "SEK",
+        savings_months: activeRows,
+        scenario_savings: { source: "external_integration", template: "flat", label: "ha-nuclear-whatif", status: "ok" },
+      },
+    },
+  };
+  const onCard = build(onSt, { title: "scen-on" });
+  onCard.dialog.open();
+  onCard.dialog.page = "savings";
+  onCard._sig = null;
+  onCard._render();
+  const onHtml = onCard.shadowRoot.innerHTML;
+  const ths = [...onCard.shadowRoot.querySelectorAll(".savings-table thead th")];
+  check("R11-SCEN card active: 6 columns, chip present, partial(67%), other_basis, counterfactual note & attribution",
+    ths.length === 6
+    && /Scenario savings \(SEK\)/.test(ths[5].textContent)
+    && /data-scenario-toggle/.test(onHtml)
+    && /partial \(67%\)/.test(onHtml)
+    && /other scenario/.test(onHtml)
+    && /hypothetical and counterfactual/i.test(onHtml)
+    && /ha-nuclear-whatif/.test(onHtml),
+    `ths=${ths.length}`);
+
+  // Toggle chip hides 6th col & persists to localStorage `${storageKey}:scenario`
+  onCard.shadowRoot.querySelector("[data-scenario-toggle]").dispatchEvent({ type: "click", stopPropagation() {} });
+  const hiddenCard = build(onSt, { title: "scen-on" });
+  hiddenCard.dialog.open();
+  hiddenCard.dialog.page = "savings";
+  hiddenCard._sig = null;
+  hiddenCard._render();
+  check("R11-SCEN toggle: clicking chip hides 6th col and persists under storageKey:scenario",
+    hiddenCard.shadowRoot.querySelectorAll(".savings-table thead th").length === 5
+    && store[`${hiddenCard.legend.storageKey(hiddenCard.config)}:scenario`] === "false");
+  clearStore();
+
+  // parseConfig validates show_scenario_savings (N14)
+  let badCfgErr = "";
+  try { build(onSt, { show_scenario_savings: "yes" }); } catch (e) { badCfgErr = e.message; }
+  check("R11-SCEN parseConfig (N14): non-boolean show_scenario_savings throws localized error",
+    /show_scenario_savings/.test(badCfgErr), badCfgErr);
+
+  // Editor active exposes show_scenario_savings (N2)
+  const edOn = new (ctx.customElements.get("heatpump-optimizer-card-editor"))();
+  edOn.hass = { states: onSt, language: "en" };
+  edOn.setConfig(Card.getStubConfig());
+  check("R11-SCEN editor active: includes show_scenario_savings boolean",
+    edOn.querySelector("ha-form").schema.some((s) => s.name === "show_scenario_savings"));
+
+  // Warning status banner when unavailable/currency_mismatch even if savings_months is empty
+  const warnSt = {
+    ...baseSt,
+    "sensor.heat_pump_optimizer_monthly_savings": {
+      state: "unavailable",
+      attributes: {
+        savings_months: [],
+        scenario_savings: { source: "external_integration", template: "flat", label: "ha-nuclear-whatif", status: "currency_mismatch" },
+      },
+    },
+  };
+  const warnCard = build(warnSt, { title: "scen-warn" });
+  warnCard.dialog.open();
+  warnCard.dialog.page = "savings";
+  warnCard._sig = null;
+  warnCard._render();
+  check("R11-SCEN status banner: currency_mismatch warning renders",
+    /currency differs/i.test(warnCard.shadowRoot.innerHTML));
+
+  // 6-language STRINGS parity for all 10 new keys
+  const tables = vm.runInContext("STRINGS", ctx);
+  const scenKeys = [
+    "savings.col_scenario_savings", "savings.toggle_scenario", "savings.scenario_estimated",
+    "savings.scenario_other_basis", "savings.scenario_counterfactual_note",
+    "savings.scenario_external_attribution", "savings.scenario_unavailable",
+    "savings.scenario_currency_mismatch", "editor.show_scenario_savings", "errors.cfg_show_scenario_savings",
+  ];
+  check("R11-SCEN STRINGS parity: all 6 languages carry every scenario savings key",
+    ["en", "sv", "de", "fi", "nb", "da"].every((l) => tables[l] && scenKeys.every((k) => typeof tables[l][k] === "string" && tables[l][k].length > 0)),
+    Object.keys(tables).join(","));
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

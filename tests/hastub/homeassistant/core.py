@@ -35,3 +35,8 @@ def callback(f):
     """Tag ``f`` as a loop callback, as upstream does (``_hass_callback``)."""
     setattr(f, "_hass_callback", True)
     return f
+
+
+def is_callback(func) -> bool:
+    """Check if function is safe to be called in the event loop."""
+    return getattr(func, "_hass_callback", False) is True

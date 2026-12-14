@@ -3,6 +3,7 @@
   "name": "Heat Pump Cost Optimizer",
   "after_dependencies": [
     "mqtt",
+    "nuclear_whatif",
     "recorder"
   ],
   "categories": [

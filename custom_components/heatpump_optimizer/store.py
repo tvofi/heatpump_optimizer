@@ -768,6 +768,11 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "trace/#/cols/~": _TEXT, "trace/#/cols/*": _TEXT,
         "lifecycle/#/t": _AT, "lifecycle/#/event": _TEXT, "lifecycle/#/version": _TEXT,
     },
+    "scenario_offer": {
+        "install_declined": _FLAG,
+        "connect_offered": _FLAG,
+        "connect_declined": _FLAG,
+    },
 }
 
 
