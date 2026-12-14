@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "cloud-1-pending",
-  "updated_at": "2026-12-14T18:50:04Z",
-  "note": "dispatched (cloud-1)"
+  "worker_conv": "2a72eb8b029cf78ef8a1436761a8c3e3",
+  "updated_at": "2026-12-14T18:50:32Z",
+  "note": "dispatched PR #4299 agreement repair"
 }
