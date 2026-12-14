@@ -1,0 +1,14 @@
+{
+  "id": "rev-4299-d31a0884",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r11-antigravity-local-ports",
+  "pr": 4299,
+  "head": "d31a0884b98bfe381f2418b46cb5e70de8b943bb",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4299-d31a0884.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4299-*"
+  ],
+  "created_at": "2026-12-14T21:34:27Z"
+}
