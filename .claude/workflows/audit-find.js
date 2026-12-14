@@ -92,7 +92,7 @@ const API_DIMS = new Set(['D11', 'D13'])
 // it reads dev/audit/config/bugclasses.json and, in its worktree's .git, the history of
 // the instances listed there (pre-fix commits). No GitHub: that stays API_DIMS'.
 const LEDGER_DIMS = new Set(['D14'])
-// D15 debugs the owner's own install from its diagnostics download, which no
+// D15 debugs a live install from its diagnostics download, which no
 // tree carries: the path reaches its seats only through args.debug_bundle.
 const BUNDLE_DIMS = new Set(['D15'])
 

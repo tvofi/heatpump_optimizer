@@ -124,8 +124,8 @@ review owns the site); file content a push publishes outside a tracked diff --
 a bus ref's evidence tree, a handoff body -- (the guard reads ref names,
 messages and commit identities; CONTENT reads tracked diffs); on a runner, an
 account name standing alone, since a runner knows only its own; compressed
-content (a .gz or .zip blob is judged as its compressed bytes, which spell no
-path); text in an encoding neither ASCII-compatible nor UTF-16; base64 (a path
+content other than gzip (a .zip blob is judged as its compressed bytes, which
+spell no path; a gzip blob is judged decompressed, `blob_text`); text in an encoding neither ASCII-compatible nor UTF-16; base64 (a path
 inside an encoded run, as a .har or an HTML report embeds one, is judged as the
 encoded text, which spells no path; no decoder is run, since decoding every
 base64-looking run is not sound); text encoded twice or JSON-escaped (`\\/Users\\/<x>`);
@@ -137,6 +137,7 @@ checkout's scopes.json cannot be read.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import os
 import re
@@ -691,12 +692,23 @@ def name_refusals(paths, ident: Identity | None = None) -> list[str]:
     return out
 
 
+#: The first two bytes of every gzip member (RFC 1952).
+GZIP_MAGIC = b"\x1f\x8b"
+
 def blob_text(data: bytes) -> str:
-    """A blob as the content check reads it. Text is UTF-8 (undecodable bytes
-    replaced). A blob holding a NUL byte has its NULs dropped and every other
-    byte kept one-for-one (Latin-1), so the ASCII a binary carries -- a path in
-    an image's metadata, or UTF-16 text, whose ASCII is every other byte -- reads
-    as the guard's classes see it. A segment between two newlines is a "line"."""
+    """A blob as the content check reads it. A gzip blob is read decompressed
+    (its compressed bytes spell no path: `git grep` and this check both missed
+    the host paths a compressed record carried), or as it is when it does not
+    decompress. Text is UTF-8 (undecodable bytes replaced). A blob holding a NUL
+    byte has its NULs dropped and every other byte kept one-for-one (Latin-1),
+    so the ASCII a binary carries -- a path in an image's metadata, or UTF-16
+    text, whose ASCII is every other byte -- reads as the guard's classes see
+    it. A segment between two newlines is a "line"."""
+    if data[:2] == GZIP_MAGIC:
+        try:
+            data = gzip.decompress(data)
+        except (OSError, EOFError):
+            pass
     if b"\0" in data:
         return data.replace(b"\0", b"").decode("latin-1")
     return data.decode("utf-8", "replace")
@@ -1240,6 +1252,9 @@ def self_test() -> int:
         Path(td, "nul.bin").write_bytes(b"bin\0\nran at " + under("Users", "someone", "w").encode() + b"\n")
         Path(td, "u16.txt").write_bytes(("ran at " + under("Users", "someone", "w") + "\n").encode("utf-16-le"))
         Path(td, "clean.bin").write_bytes(b"\x89PNG\0\0\x01ran at ~/w\n\0")
+        Path(td, "rec.json.gz").write_bytes(gzip.compress(("ran at " + under("Users", "someone", "w") + "\n").encode(), mtime=0))
+        Path(td, "clean.json.gz").write_bytes(gzip.compress(b"ran at ~/w\n", mtime=0))
+        Path(td, "torn.gz").write_bytes(GZIP_MAGIC + b"\x08torn, ran at ~/w\n")
         os.makedirs(Path(td, "rounds", f"-Users-{fake_name}-proj"))
         Path(td, "rounds", f"-Users-{fake_name}-proj", "x.log").write_text("ok\n")  # the leak is the NAME
         os.makedirs(Path(td, "fresh"))
@@ -1283,15 +1298,20 @@ def self_test() -> int:
            any(b.startswith("nul.bin:") for b in bad), str(bad))
         ok("and so is UTF-16 text naming one, its NULs dropped",
            any(b.startswith("u16.txt:") for b in bad), str(bad))
+        ok("a gzip blob naming one is refused: it is judged decompressed",
+           any(b.startswith("rec.json.gz:1: host-path") for b in bad), str(bad))
+        ok("a gzip blob naming none, and one that does not decompress, pass (the null controls)",
+           not any(b.startswith(("clean.json.gz:", "torn.gz:")) for b in bad), str(bad))
         ok("a file added under a dash-mangled home is refused by its name, never echoing it (round 3)",
            any(b.startswith("added path #") and "account-name, host-path in the name" in b
                and fake_name not in b for b in bad), str(bad))
         ok("an ordinary new path passes by name and content (the null control)",
            not any(b.startswith("fresh/") for b in bad) and sum("in the name" in b for b in bad) == 1, str(bad))
         ok("a NUL-bearing file naming no host passes (the null control), and nothing else is charged",
-           not any(b.startswith("clean.bin:") for b in bad) and len(bad) == 5, str(bad))
+           not any(b.startswith("clean.bin:") for b in bad) and len(bad) == 6, str(bad))
         Path(td, "rec.log").write_text("clean\n" + scrub(stock + "File " + scratch + "/x.py\n", fid))
-        for f in ("moved.log", "other.log", "nul.bin", "u16.txt", f"rounds/-Users-{fake_name}-proj/x.log"):
+        for f in ("moved.log", "other.log", "nul.bin", "u16.txt", "rec.json.gz",
+                  f"rounds/-Users-{fake_name}-proj/x.log"):
             Path(td, f).unlink()
         g("add", "-A"); g("commit", "-q", "-m", "scrubbed")
         ok("the scrubbed tree's diff is refused nothing (scrub is the remedy)",

@@ -196,12 +196,12 @@ const bigStates = () => {
         friendly_name: `Probe ${String(i).padStart(3, "0")}` },
     };
   }
-  st["sensor.vedpanna_temperatur_temperature"] = {
+  st["sensor.example"] = {
     state: "71.2", attributes: { unit_of_measurement: "°C",
-      friendly_name: "Vedpanna temperatur" } };
-  st["sensor.vedpanna_temperatur_temperature_2"] = {
+      friendly_name: "Example sensor" } };
+  st["sensor.example_2"] = {
     state: "48.9", attributes: { unit_of_measurement: "°C",
-      friendly_name: "Vedpanna temperatur" } };
+      friendly_name: "Example sensor" } };
   return st;
 };
 
@@ -541,7 +541,7 @@ const STATES = [
       if (hit) fire(hit, "click", { currentTarget: hit, ...noop });
       const box = c.shadowRoot.querySelector(".sp-filter");
       if (box) {
-        box.value = "vedpanna";
+        box.value = "example";
         fire(box, "input", { currentTarget: box, target: box });
       }
       return c;

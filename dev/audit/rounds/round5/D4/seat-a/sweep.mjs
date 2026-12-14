@@ -130,8 +130,8 @@ const bigStates = () => {
     st[`sensor.zz_probe_${String(i).padStart(3, "0")}`] = {
       state: "20.0", attributes: { unit_of_measurement: "°C", friendly_name: `Probe ${String(i).padStart(3, "0")}` } };
   }
-  st["sensor.vedpanna_temperatur_temperature"] = { state: "71.2", attributes: { unit_of_measurement: "°C", friendly_name: "Vedpanna temperatur" } };
-  st["sensor.vedpanna_temperatur_temperature_2"] = { state: "48.9", attributes: { unit_of_measurement: "°C", friendly_name: "Vedpanna temperatur" } };
+  st["sensor.example"] = { state: "71.2", attributes: { unit_of_measurement: "°C", friendly_name: "Example sensor" } };
+  st["sensor.example_2"] = { state: "48.9", attributes: { unit_of_measurement: "°C", friendly_name: "Example sensor" } };
   return st;
 };
 const overrideInfo = {
@@ -370,7 +370,7 @@ const RUNNER = async (spec) => {
       if (hit) hit.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
       await raf2();
       const box = root().querySelector(".sp-filter");
-      if (box) { box.value = "vedpanna"; box.dispatchEvent(new Event("input", { bubbles: true })); }
+      if (box) { box.value = "example"; box.dispatchEvent(new Event("input", { bubbles: true })); }
     } else if (a.t === "pan") {
       card.view.panBy(a.h * 3600000);
       await sleep(250);

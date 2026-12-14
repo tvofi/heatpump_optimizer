@@ -58,11 +58,13 @@ from heatpump_optimizer.const import COP_BASELINE_MIN_SAMPLES  # noqa: E402
 from heatpump_optimizer.defrost import in_frost_band  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters  # noqa: E402
 
-LAT, LON = 60.1, 17.0
+#: The clear-sky proxy's site: the tree's placeholder location unless --lat/--lon
+#: name the bundle's own (the bundle redacts its location).
+LAT, LON = 59.33, 18.06
 
 
 def clear_sky(ts):
-    """Haurwitz clear-sky GHI at the owner's site, W/m2 (solar time from UTC + lon)."""
+    """Haurwitz clear-sky GHI at (LAT, LON), W/m2 (solar time from UTC + lon)."""
     t = ts.astimezone(timezone.utc)
     doy = t.timetuple().tm_yday
     hour = t.hour + t.minute / 60.0 + LON / 15.0
@@ -85,14 +87,18 @@ def ols(X, y, names):
 
 
 def main():
+    global LAT, LON
     ap = argparse.ArgumentParser()
     ap.add_argument("bundle")
     ap.add_argument("--min-power", type=float, default=None)
     ap.add_argument("--cop-scale", type=float, default=1.0)
     ap.add_argument("--t-mean", type=float, default=6.0, help="outdoor daily mean at the bundle's end, degC")
-    ap.add_argument("--t-slope", type=float, default=-0.12, help="degC/day, the season's fall (climatology ~60N Oct->Dec)")
+    ap.add_argument("--t-slope", type=float, default=-0.12, help="degC/day, the season's fall (a Nordic climatology, Oct->Dec)")
     ap.add_argument("--t-spread", type=float, default=3.0, help="sd of interval outdoor T about the daily mean")
+    ap.add_argument("--lat", type=float, default=LAT, help="the site's latitude for the clear-sky proxy")
+    ap.add_argument("--lon", type=float, default=LON, help="the site's longitude for the clear-sky proxy")
     a = ap.parse_args()
+    LAT, LON = a.lat, a.lon
     c0, t0 = time.process_time(), time.thread_time()
     d = json.load(open(a.bundle))["data"]
     cfg = dict(d["config"])
