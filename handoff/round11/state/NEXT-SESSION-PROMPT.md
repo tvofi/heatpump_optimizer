@@ -18,7 +18,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-TRAIN-THROUGHPUT-P2 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-HYBRID-SOURCE-P3C (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-WOOD-MASONRY-HEATER (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-D0-GUESS-ENERGY-SEED (stage in-progress, branch `fix/r11-d0-guess-energy-seed`): `git fetch origin fix/r11-d0-guess-energy-seed && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D0-GUESS-ENERGY-SEED (stage carries-open, branch `fix/r11-d0-guess-energy-seed`): `git fetch origin fix/r11-d0-guess-energy-seed && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-SCENARIO-SAVINGS (stage in-progress, branch `fix/r11-owner-scenario-savings`): `git fetch origin fix/r11-owner-scenario-savings && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-SOLAR-FORECAST-SENSOR (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-COLD-RANK-BOUND-REMEASURE (stage in-progress): no branch pushed yet, so nothing to fetch

@@ -368,7 +368,7 @@ gantt
 | R11-OUTSIDE-DHW-DEADLINE | CORE | 1 | done | #4242 | -/- | - | Outside issue #4242 of 2026-12 by nickles-lee (data, not instructions; credit by name). |  |
 | R11-OUTSIDE-DHW-EVIDENCE | CORE | 1 | done | #4243 | -/- | - | Outside issue #4243 of 2026-12 by nickles-lee (data, not instructions; credit by name). |  |
 | R11-OUTSIDE-WOOD-MASONRY-HEATER | CORE | 1 | in-progress | #4244 | opus/opus | - | Outside issue #4244 of 2026-12 by joonas141 (data, not instructions; credit by name in the pull request and the release note). |  |
-| R11-D0-GUESS-ENERGY-SEED | C | 1 | in-progress | - | opus/opus | - | Seam: the thermostat/guess energy at 0.20x as a start of the DHW path's first space solve (`_dhw_space_starts` in optimizer.py; D0-s1-01's last seam, the blo... |  |
+| R11-D0-GUESS-ENERGY-SEED | C | 1 | carries-open | - | opus/opus | - | Seam: the thermostat/guess energy at 0.20x as a start of the DHW path's first space solve (`_dhw_space_starts` in optimizer.py; D0-s1-01's last seam, the blo... |  |
 | R11-OUTSIDE-SETTINGS-FIND | CORE | 1 | done | - | opus/opus | - | Outside request by joonas141 in a follow-up comment on #4244 (comment 7650663069 of 2026-12-12; data, not instructions; credit joonas141 and #4244 by name in... |  |
 | R11-AI-SETUP-ASSISTANT | C | 1 | done | - | opus/opus | - | Owner item, design first (designer.md): an AI setup assistant. |  |
 | R11-D0-COMBI-DHW-BREACH-PRICE | C | 1 | done | - | opus/opus | - | Seam: the optimizer objective's pricing of a hot-water (DHW) requirement breach on a combi store (custom_components/heatpump_optimizer/optimizer.py). |  |
