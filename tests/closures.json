@@ -496,6 +496,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/services.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
@@ -523,6 +525,8 @@
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
    "tests/hastub/homeassistant/components/mqtt.py",
+   "tests/hastub/homeassistant/components/recorder/__init__.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/components/switch.py",
@@ -541,6 +545,7 @@
    "tests/hastub/homeassistant/helpers/entity_registry.py",
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
+   "tests/hastub/homeassistant/helpers/selector.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/update_coordinator.py",
    "tests/hastub/homeassistant/loader.py",
@@ -771,6 +776,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/services.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/settings_index.py",
@@ -799,6 +806,7 @@
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/recorder/__init__.py",
    "tests/hastub/homeassistant/components/recorder/history.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/components/switch.py",
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
@@ -912,6 +920,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/silent_mode.py",
@@ -948,6 +958,8 @@
    "tests/hastub/homeassistant/components/__init__.py",
    "tests/hastub/homeassistant/components/climate.py",
    "tests/hastub/homeassistant/components/mqtt.py",
+   "tests/hastub/homeassistant/components/recorder/__init__.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/config_entries.py",
@@ -965,6 +977,7 @@
    "tests/hastub/homeassistant/helpers/entity_registry.py",
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
+   "tests/hastub/homeassistant/helpers/selector.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/update_coordinator.py",
    "tests/hastub/homeassistant/loader.py",
@@ -1063,6 +1076,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/silent_mode.py",
@@ -1095,6 +1110,8 @@
    "tests/hastub/homeassistant/components/__init__.py",
    "tests/hastub/homeassistant/components/climate.py",
    "tests/hastub/homeassistant/components/mqtt.py",
+   "tests/hastub/homeassistant/components/recorder/__init__.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/config_entries.py",
@@ -1112,6 +1129,7 @@
    "tests/hastub/homeassistant/helpers/entity_registry.py",
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
+   "tests/hastub/homeassistant/helpers/selector.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/update_coordinator.py",
    "tests/hastub/homeassistant/loader.py",
@@ -1521,6 +1539,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/silent_mode.py",
    "custom_components/heatpump_optimizer/slab_keep.py",
@@ -1547,6 +1567,7 @@
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/recorder/__init__.py",
    "tests/hastub/homeassistant/components/recorder/history.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
@@ -1563,6 +1584,7 @@
    "tests/hastub/homeassistant/helpers/entity_registry.py",
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
+   "tests/hastub/homeassistant/helpers/selector.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/update_coordinator.py",
    "tests/hastub/homeassistant/loader.py",
@@ -3316,6 +3338,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/services.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/settings_index.py",
@@ -3350,6 +3374,7 @@
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/recorder/__init__.py",
    "tests/hastub/homeassistant/components/recorder/history.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
    "tests/hastub/homeassistant/core.py",
@@ -3461,6 +3486,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/slab_keep.py",
    "custom_components/heatpump_optimizer/slab_seed.py",
@@ -3483,6 +3510,8 @@
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
    "tests/hastub/homeassistant/components/mqtt.py",
+   "tests/hastub/homeassistant/components/recorder/__init__.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
    "tests/hastub/homeassistant/core.py",
@@ -3496,6 +3525,7 @@
    "tests/hastub/homeassistant/helpers/entity_registry.py",
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
+   "tests/hastub/homeassistant/helpers/selector.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/update_coordinator.py",
    "tests/hastub/homeassistant/loader.py",
@@ -3595,6 +3625,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/settings_index.py",
    "custom_components/heatpump_optimizer/silent_mode.py",
@@ -3619,6 +3651,8 @@
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
    "tests/hastub/homeassistant/components/mqtt.py",
+   "tests/hastub/homeassistant/components/recorder/__init__.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
    "tests/hastub/homeassistant/core.py",
@@ -3744,6 +3778,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/services.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
@@ -3779,6 +3815,7 @@
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/recorder/__init__.py",
    "tests/hastub/homeassistant/components/recorder/history.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/components/switch.py",
    "tests/hastub/homeassistant/config_entries.py",
@@ -4068,6 +4105,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/services.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
@@ -4107,6 +4146,7 @@
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/recorder/__init__.py",
    "tests/hastub/homeassistant/components/recorder/history.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/config_entries.py",
@@ -4636,6 +4676,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/slab_keep.py",
@@ -4658,6 +4700,8 @@
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
    "tests/hastub/homeassistant/components/mqtt.py",
+   "tests/hastub/homeassistant/components/recorder/__init__.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/config_entries.py",
@@ -4675,6 +4719,7 @@
    "tests/hastub/homeassistant/helpers/entity_registry.py",
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
+   "tests/hastub/homeassistant/helpers/selector.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/update_coordinator.py",
    "tests/hastub/homeassistant/loader.py",
@@ -5282,6 +5327,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/services.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
@@ -5309,6 +5356,7 @@
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/recorder/__init__.py",
    "tests/hastub/homeassistant/components/recorder/history.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/config_entries.py",
@@ -5499,6 +5547,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/silent_mode.py",
@@ -5522,6 +5572,8 @@
    "tests/hastub/homeassistant/components/__init__.py",
    "tests/hastub/homeassistant/components/climate.py",
    "tests/hastub/homeassistant/components/mqtt.py",
+   "tests/hastub/homeassistant/components/recorder/__init__.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/config_entries.py",
@@ -5539,6 +5591,7 @@
    "tests/hastub/homeassistant/helpers/entity_registry.py",
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
+   "tests/hastub/homeassistant/helpers/selector.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/update_coordinator.py",
    "tests/hastub/homeassistant/loader.py",
@@ -5633,6 +5686,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/silent_mode.py",
    "custom_components/heatpump_optimizer/slab_keep.py",
@@ -5654,6 +5709,8 @@
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/components/__init__.py",
    "tests/hastub/homeassistant/components/mqtt.py",
+   "tests/hastub/homeassistant/components/recorder/__init__.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
@@ -5669,6 +5726,7 @@
    "tests/hastub/homeassistant/helpers/entity_registry.py",
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
+   "tests/hastub/homeassistant/helpers/selector.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/update_coordinator.py",
    "tests/hastub/homeassistant/loader.py",
@@ -5836,6 +5894,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/services.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
@@ -5962,6 +6022,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/services.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
@@ -6127,6 +6189,8 @@
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
    "custom_components/heatpump_optimizer/sensor.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/silent_mode.py",
@@ -6150,6 +6214,8 @@
    "tests/hastub/homeassistant/components/__init__.py",
    "tests/hastub/homeassistant/components/binary_sensor.py",
    "tests/hastub/homeassistant/components/mqtt.py",
+   "tests/hastub/homeassistant/components/recorder/__init__.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
    "tests/hastub/homeassistant/components/repairs.py",
    "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/config_entries.py",
@@ -6167,6 +6233,7 @@
    "tests/hastub/homeassistant/helpers/entity_registry.py",
    "tests/hastub/homeassistant/helpers/event.py",
    "tests/hastub/homeassistant/helpers/issue_registry.py",
+   "tests/hastub/homeassistant/helpers/selector.py",
    "tests/hastub/homeassistant/helpers/storage.py",
    "tests/hastub/homeassistant/helpers/update_coordinator.py",
    "tests/hastub/homeassistant/loader.py",
@@ -8040,7 +8107,7 @@
   },
   "tests/card_drift.mjs": {
    "rc": 0,
-   "seconds": 4.3
+   "seconds": 12.8
   },
   "tests/config_flow_steps.py": {
    "rc": 0,
@@ -8084,7 +8151,7 @@
   },
   "tests/features_actuation.py": {
    "rc": 0,
-   "seconds": 6.4
+   "seconds": 27.0
   },
   "tests/features_cycle.py": {
    "rc": 0,
@@ -8092,11 +8159,11 @@
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 39.3
+   "seconds": 197.3
   },
   "tests/features_model.py": {
    "rc": 0,
-   "seconds": 14.7
+   "seconds": 99.7
   },
   "tests/features_plan.py": {
    "rc": 0,
@@ -8104,7 +8171,7 @@
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 36.2
+   "seconds": 112.6
   },
   "tests/finite_boundary.py": {
    "rc": 0,
@@ -8120,7 +8187,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 13.0
+   "seconds": 109.0
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -8136,7 +8203,7 @@
   },
   "tests/manual_plan.py": {
    "rc": 0,
-   "seconds": 7.3
+   "seconds": 33.3
   },
   "tests/md_tables.mjs": {
    "rc": 0,
@@ -8156,7 +8223,7 @@
   },
   "tests/solar_alignment.py": {
    "rc": 0,
-   "seconds": 4.2
+   "seconds": 1.5
   },
   "tests/stress.py": {
    "rc": 0,
@@ -8164,11 +8231,11 @@
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 23.3
+   "seconds": 57.0
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.6
+   "seconds": 46.6
   },
   "tests/validate.py": {
    "rc": 0,
@@ -8176,7 +8243,7 @@
   },
   "tests/wood_advisor.py": {
    "rc": 0,
-   "seconds": 4.1
+   "seconds": 1.5
   }
  }
 }
