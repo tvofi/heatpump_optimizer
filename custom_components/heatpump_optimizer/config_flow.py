@@ -2052,15 +2052,19 @@ def _section_inner(value: Any) -> vol.Schema | None:
     return inner if isinstance(inner, vol.Schema) else None
 
 
-#: A page's refusal: the submit (flattened, cleared rows nulled) and the stored
-#: config in, the per-field errors out (empty to save).
-_PageCheck = Callable[[dict[str, Any], dict[str, Any]], Awaitable[dict[str, str]]]
-#: What a page saves, from the accepted submit and the submit merged over the
-#: stored config (before any cleared row is nulled).
-_PageFinish = Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]]
+#: A page's refusal: the flow, the submit (flattened, cleared rows nulled) and
+#: the stored config in, the per-field errors out (empty to save).
+_PageCheck = Callable[[Any, dict[str, Any], dict[str, Any]], Awaitable[dict[str, str]]]
+#: What a page saves, from the accepted submit, the submit merged over the
+#: stored config (before any cleared row is nulled) and the stored config.
+_PageFinish = Callable[[dict[str, Any], dict[str, Any], dict[str, Any]], dict[str, Any]]
+#: One page's save, judged and shaped but never written: ``(flow, step, flat
+#: submit, stored config) -> (errors, what to save)``. On a refusal the second
+#: item is what the re-rendered form shows.
+_Prepare = Callable[[Any, str, dict[str, Any], dict[str, Any]], Awaitable[tuple[dict[str, str], dict[str, Any]]]]
 
 
-def _warn_legionella_ceiling(submit: dict[str, Any], merged: dict[str, Any]) -> dict[str, Any]:
+def _warn_legionella_ceiling(submit: dict[str, Any], merged: dict[str, Any], _stored: Any) -> dict[str, Any]:
     """Warned, never blocked -- see the setup flow's DHW step."""
     warning = _dhw_legionella_warning(submit, merged)
     if warning is not None:
@@ -2075,7 +2079,7 @@ def _warn_legionella_ceiling(submit: dict[str, Any], merged: dict[str, Any]) -> 
     return submit
 
 
-def _peak_window_as_int(submit: dict[str, Any], _merged: dict[str, Any]) -> dict[str, Any]:
+def _peak_window_as_int(submit: dict[str, Any], _merged: dict[str, Any], _stored: Any) -> dict[str, Any]:
     cleaned = dict(submit)
     window = cleaned.get(CONF_PEAK_TARIFF_WINDOW)
     if window is not None:
@@ -2086,7 +2090,7 @@ def _peak_window_as_int(submit: dict[str, Any], _merged: dict[str, Any]) -> dict
     return cleaned
 
 
-def _apply_dso_catalog(cleaned: dict[str, Any], _merged: dict[str, Any]) -> dict[str, Any]:
+def _apply_dso_catalog(cleaned: dict[str, Any], _merged: dict[str, Any], _stored: Any) -> dict[str, Any]:
     applied = grid_fee.apply_catalog(cleaned.get(CONF_DSO_PRODUCT))
     if applied:
         cleaned.update(applied)
@@ -2655,16 +2659,58 @@ def _clear_absent(
     return cleaned
 
 
-async def _fault_text_errors(submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
+async def _fault_text_errors(_flow: Any, submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
     """A fault-text list is at most ``FAULT_TEXT_ENTITIES_MAX`` entities: the selector caps nothing."""
     too_many = len(submit.get(CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES) or ()) > FAULT_TEXT_ENTITIES_MAX
     return {CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: "too_many_fault_text_entities"} if too_many else {}
 
 
-async def _room_list_errors(submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
+async def _room_list_errors(_flow: Any, submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
     """A room list is at most ``rooms.ROOMS_MAX`` entities."""
     too_many = len(submit.get(CONF_ROOM_TEMPERATURE_ENTITIES) or ()) > rooms.ROOMS_MAX
     return {CONF_ROOM_TEMPERATURE_ENTITIES: "too_many_rooms"} if too_many else {}
+
+
+async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dict[str, Any], *,
+                         check: _PageCheck | None = None, finish: _PageFinish | None = None
+                         ) -> tuple[dict[str, str], dict[str, Any]]:
+    """Sequence (a), a registry page's (#597): null the stored entity rows the
+    user emptied (``_clear_absent``, judged over the submit merged onto the
+    stored config, so a block the same submit turns off still clears its own
+    slots; a page with no ``_STORED`` row has nothing to null), refuse with
+    ``check`` and the four shared refusals, shape what is saved with ``finish``."""
+    merged = {**stored, **flat}
+    cleaned = _clear_absent(flat, step, merged)
+    errors = await check(flow, cleaned, stored) if check is not None else {}
+    if errors := errors or _written_entity_collision(merged) or needs_probes(cleaned, stored) or house_meter_refusal(
+            cleaned, stored) or cop_entity_needs_power(cleaned, stored):
+        return errors, cleaned
+    return {}, house_meter_page(cleaned if finish is None else finish(cleaned, merged, stored), stored)
+
+
+async def _thermal_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
+                        ) -> tuple[dict[str, str], dict[str, Any]]:
+    """Sequence (b), the two thermal pages': power, part-load, COP-map and
+    silent-floor refusals, then a hand-edited derived value disarms the
+    questionnaire."""
+    if errors := (
+            _power_errors(flat, stored) or _partload_errors(flat, stored)
+            or cop_law.map_errors(flat.get(CONF_COP_MAP), CONF_COP_MAP)
+            or _silent_floor_errors(flat, stored, CONF_HEAT_PUMP_MIN_POWER)
+    ):
+        return errors, flat
+    saved = dict(flat)
+    _disarm_preset_on_derived_edit(saved, stored)
+    return {}, saved
+
+
+async def _preset_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
+                       ) -> tuple[dict[str, str], dict[str, Any]]:
+    """Sequence (c), the questionnaire's: switched on, it derives the physics."""
+    saved = dict(flat)
+    if saved.get(CONF_BUILDING_PRESET_ENABLED):
+        saved.update(_derive_preset(saved, stored))
+    return {}, saved
 
 
 def _setup_overview_form(
@@ -3387,19 +3433,17 @@ class HeatPumpOptimizerConfigFlow(
 
 
 def _registry_step(
-    step_id: str, check: _PageCheck | None = None
+    step_id: str, placeholders: Callable[[HomeAssistant, dict[str, Any]], Mapping[str, str]] | None = None
 ) -> Callable[[HeatPumpOptimizerOptionsFlow, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
-    """The step method of a page that is ``_page`` alone: no check bound to
-    the flow, nothing shaping what is saved. What the page shows and says is
-    the registry's (``_OPTION_PAGES``, ``_OPTION_FIELDS``) and its translations',
-    and so is whether a save clears: only a page with a ``_STORED`` row has a
-    slot to null (``_page``)."""
-    clear = any(row.default is _STORED for row in _OPTION_FIELDS if row.step == step_id)
+    """The step method of a page that is ``_page`` alone. What the page shows
+    and says is the registry's (``_OPTION_PAGES``, ``_OPTION_FIELDS``), its
+    translations' and ``placeholders``' (from ``hass`` and the stored config);
+    how it saves is its row of ``_SAVES``."""
 
     async def step(
         flow: HeatPumpOptimizerOptionsFlow, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        return await flow._page(step_id, user_input, clear=clear, check=check)
+        return await flow._page(step_id, user_input, placeholders=placeholders and placeholders(flow.hass, flow._current))
 
     return step
 
@@ -3503,43 +3547,21 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         return await self.async_step_init()
 
     async def _page(
-        self,
-        step_id: str,
-        user_input: dict[str, Any] | None,
-        *,
-        clear: bool = False,
-        check: _PageCheck | None = None,
-        finish: _PageFinish | None = None,
-        placeholders: Mapping[str, str] | None = None,
+        self, step_id: str, user_input: dict[str, Any] | None, *, placeholders: Mapping[str, str] | None = None
     ) -> ConfigFlowResult:
-        """One registry page (#597): save the submit, or show the form.
+        """One options page: save the submit, or show the form.
 
-        Every options page is this one sequence: lift the ``section()``
-        groups, null the stored entity rows the user emptied (``clear``),
-        refuse the submit with ``check``'s errors, shape what is saved with
-        ``finish``, and otherwise re-render the rejected form with what was
-        typed rather than with the stored values the user was changing.
-
-        ``clear`` hands the submit to ``_clear_absent``, judged over the
-        SUBMISSION merged onto the stored config, so a block the same submit
-        turns off still clears its own slots. A page with no ``_STORED`` row
-        passes ``clear=False``: there is nothing to null.
+        The submit, ``section()`` groups lifted, runs the page's row of
+        ``_SAVES``; a refusal re-renders the form with what was typed rather
+        than with the stored values the user was changing.
         """
         errors: dict[str, str] = {}
         current = self._current
         if user_input is not None:
-            flat = _flatten_section_input(user_input)
-            merged = {**current, **flat}
-            cleaned = _clear_absent(flat, step_id, merged) if clear else flat
-            if check is not None:
-                errors = await check(cleaned, current)
-            errors = errors or _written_entity_collision(merged) or needs_probes(cleaned, current) or house_meter_refusal(
-                cleaned, current) or cop_entity_needs_power(cleaned, current)
+            errors, saved = await _SAVES[step_id](self, step_id, _flatten_section_input(user_input), current)
             if not errors:
-                return await self._save_or_menu(
-                    house_meter_page(finish(cleaned, merged) if finish is not None else cleaned, current)
-                )
-            current = {**current, **cleaned}
+                return await self._save_or_menu(saved)
+            current = {**current, **saved}
         return self.async_show_form(
             step_id=step_id,
             errors=errors,
@@ -3550,40 +3572,11 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
     async def _thermal_model_page(
         self, step_id: str, user_input: dict[str, Any] | None
     ) -> ConfigFlowResult:
-        """One of the split thermal_model pages: save through the shared
-        submit path, or show the form with the building-preset warning."""
-        outcome = await self._try_thermal_model_save(user_input)
-        if not isinstance(outcome, tuple):
-            return outcome
-        errors, current = outcome
-        return self.async_show_form(
-            step_id=step_id,
-            errors=errors,
-            description_placeholders={
-                "preset_warning": _building_preset_warning(self.hass, current)
-            },
-            data_schema=_page_schema(step_id, current, self.hass),
-        )
-
-    async def _try_thermal_model_save(
-        self, user_input: dict[str, Any] | None
-    ) -> ConfigFlowResult | tuple[dict[str, str], dict[str, Any]]:
-        """Shared submit path for the split thermal_model pages."""
-        errors: dict[str, str] = {}
-        current = self._current
-        if user_input is not None:
-            user_input = _flatten_section_input(user_input)
-            errors = (
-                _power_errors(user_input, current) or _partload_errors(user_input, current)
-                or cop_law.map_errors(user_input.get(CONF_COP_MAP), CONF_COP_MAP)
-                or _silent_floor_errors(user_input, current, CONF_HEAT_PUMP_MIN_POWER)
-            )
-            if not errors:
-                saved = dict(user_input)
-                _disarm_preset_on_derived_edit(saved, self._current)
-                return await self._save_or_menu(saved)
-            current = {**current, **user_input}
-        return errors, current
+        """One of the split thermal_model pages, with the building-preset
+        warning; neither page carries the questionnaire's switch, so the
+        stored config answers it."""
+        return await self._page(step_id, user_input, placeholders={
+            "preset_warning": _building_preset_warning(self.hass, self._current)})
 
     async def _menu(self, step_id: str, steps: tuple[str, ...], **extra: str) -> ConfigFlowResult:
         """One of the two menus over ``_OPTION_PAGES``, labels translated."""
@@ -3729,13 +3722,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             ),
         )
 
-    async def async_step_entities(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Change which Home Assistant entities the optimizer reads."""
-        return await self._page(
-            "entities", user_input, clear=True, check=self._entities_errors
-        )
+    # Which Home Assistant entities the optimizer reads.
+    async_step_entities = _registry_step("entities")
 
     async def _entities_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
@@ -3766,13 +3754,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
                 errors[CONF_TIBBER_TOKEN] = "cannot_connect"
         return errors
 
-    async def async_step_entities_metering(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Solar, power and compressor frequency sensors."""
-        return await self._page(
-            "entities_metering", user_input, clear=True, check=self._metering_errors
-        )
+    # Solar, power and compressor frequency sensors.
+    async_step_entities_metering = _registry_step("entities_metering")
 
     async def _metering_errors(
         self, submit: dict[str, Any], _current: dict[str, Any]
@@ -3783,33 +3766,20 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             errors[CONF_FREQ_CONTROL_MODE] = "freq_control_needs_number"
         return errors
 
-    async_step_entities_pump = _registry_step("entities_pump", _fault_text_errors)
+    async_step_entities_pump = _registry_step("entities_pump")
 
-    async_step_rooms = _registry_step("rooms", _room_list_errors)
+    async_step_rooms = _registry_step("rooms")
 
-    async def async_step_comfort(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """How warm the house should be, and when."""
-        return await self._page("comfort", user_input, clear=True, check=self._comfort_errors)
+    # How warm the house should be, and when.
+    async_step_comfort = _registry_step("comfort")
 
     async def _comfort_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
         return _band_errors(submit, current)
 
-    async def async_step_hot_water(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """When hot water is needed and how hot it has to be."""
-        return await self._page(
-            "hot_water",
-            user_input,
-            clear=True,
-            check=self._hot_water_errors,
-            finish=_warn_legionella_ceiling,
-            placeholders=_WINDOW_PLACEHOLDERS,
-        )
+    # When hot water is needed and how hot it has to be.
+    async_step_hot_water = _registry_step("hot_water", lambda _hass, _stored: _WINDOW_PLACEHOLDERS)
 
     async def _hot_water_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
@@ -3830,13 +3800,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             errors[CONF_DHW_MIN_TEMP] = "dhw_min_too_close"
         return errors
 
-    async def async_step_hot_water_tank(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Tank size, inlet water, advanced DHW learning and the pump's switch."""
-        return await self._page(
-            "hot_water_tank", user_input, clear=True, check=self._disinfection_errors
-        )
+    # Tank size, inlet water, advanced DHW learning and the pump's switch.
+    async_step_hot_water_tank = _registry_step("hot_water_tank")
 
     async def _disinfection_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
@@ -3854,34 +3819,19 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
 
     async_step_hot_water_pumps = _registry_step("hot_water_pumps")
 
-    async def async_step_building(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """The heating system's plumbing: valve, tanks, and the heat split.
-
-        One page for everything between the heat sources and the emitters —
-        the mixing valve, the buffer tank as a store, and the wood-furnace
-        tank with its probes. The purely structural properties (windows, wind and rain) live on
-        *Building type and emitters* instead.
-
-        The write-target kind (#398) is validated here rather than trusted:
-        "flow" asks for the same flow curve `_command_valve_target` reuses
-        from the two-zone model, so selecting it without that model
-        configured is caught as an error instead of being saved and
-        silently skipped every write cycle.
-        """
-        return await self._page(
-            "building",
-            user_input,
-            clear=True,
-            check=self._plumbing_errors,
-            finish=self._building_finish,
-        )
+    # The heating system's plumbing: everything between the heat sources and
+    # the emitters -- the mixing valve, the buffer tank as a store, and the
+    # wood-furnace tank with its probes. Windows, wind and rain live on
+    # *Building type and emitters* instead.
+    async_step_building = _registry_step("building")
 
     async def _plumbing_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
-        """The write-target kind (#398), the flow-curve lift (#1067) and the hybrid source's layout (D7), validated."""
+        """The write-target kind (#398), the flow-curve lift (#1067) and the hybrid source's layout (D7), validated
+        rather than trusted: "flow" asks for the flow curve `_command_valve_target`
+        reuses from the two-zone model, so selecting it without that model is an
+        error instead of a save silently skipped every write cycle."""
         errors: dict[str, str] = {}
         merged = {**current, **submit}
         params = ThermalParameters.from_config(merged)
@@ -3904,9 +3854,10 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
         return errors
 
-    def _building_finish(self, cleaned: dict[str, Any], merged: dict[str, Any]) -> dict[str, Any]:
+    @staticmethod
+    def _building_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
         """The wood flag, then the combi type's pre-fill of its two numbers."""
-        return _combi_preset_fill(self._building_wood_flag(cleaned, merged), self._current)
+        return _combi_preset_fill(HeatPumpOptimizerOptionsFlow._building_wood_flag(cleaned, merged), stored)
 
     @staticmethod
     def _building_wood_flag(cleaned: dict[str, Any], merged: dict[str, Any]) -> dict[str, Any]:
@@ -3948,46 +3899,18 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
 
     async_step_tuning = _registry_step("tuning")
 
-    async def async_step_heat_curve(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Heat-curve offset control: ECL110 over MQTT, or a number entity."""
-        return await self._page("heat_curve", user_input, clear=True, check=partial(_heat_curve_errors, self.hass))
+    # Heat-curve offset control: ECL110 over MQTT, or a number entity.
+    async_step_heat_curve = _registry_step("heat_curve")
 
-    async def async_step_building_preset(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Describe the building in terms a homeowner can actually answer.
+    # The building in terms a homeowner can answer: what the house is made of,
+    # roughly when it was built and what the heat comes out of, from which
+    # ``_preset_save`` derives the kWh/°C nobody knows. Enabled, it overwrites
+    # the numbers on *House and heating system*, which stays available for
+    # anyone with a real energy declaration.
+    async_step_building_preset = _registry_step("building_preset")
 
-        The numeric thermal page asks for kWh/°C, which nobody knows. This page
-        asks what the house is made of, roughly when it was built and what the
-        heat comes out of, then derives the physics. Enabling it overwrites the
-        numeric values on the *House and heating system* page, which stays
-        available for anyone with a real energy declaration.
-        """
-        current = self._current
-        if user_input is not None:
-            user_input = _flatten_section_input(user_input)
-            saved = dict(user_input)
-            if saved.get(CONF_BUILDING_PRESET_ENABLED):
-                saved.update(_derive_preset(saved, current))
-            return await self._save_or_menu(saved)
-        return self.async_show_form(
-            step_id="building_preset",
-            data_schema=_page_schema("building_preset", current, self.hass),
-        )
-
-    async def async_step_grid(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Peak capacity tariff hours and pricing."""
-        return await self._page(
-            "grid",
-            user_input,
-            check=self._peak_tariff_errors,
-            finish=_peak_window_as_int,
-            placeholders=_fee_placeholders(self.hass, self._current),
-        )
+    # Peak capacity tariff hours and pricing.
+    async_step_grid = _registry_step("grid", _fee_placeholders)
 
     async def _peak_tariff_errors(
         self, submit: dict[str, Any], _current: dict[str, Any]
@@ -4008,7 +3931,6 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             # A cleared text field is absent, and options merge over setup
             # data, so an absent window would silently keep the old one.
             None if user_input is None else {CONF_SILENT_MODE_WINDOWS: "", **user_input},
-            check=self._silent_window_errors,
             placeholders=_WINDOW_PLACEHOLDERS,
         )
 
@@ -4020,18 +3942,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             problem = "silent_mode_window_too_short"
         return {CONF_SILENT_MODE_WINDOWS: problem} if problem else _silent_floor_errors(submit, _current, CONF_SILENT_MODE_FRACTION)
 
-    async def async_step_grid_fees(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Transfer fees and contract shadow price."""
-        return await self._page(
-            "grid_fees",
-            user_input,
-            clear=True,
-            check=self._grid_fee_errors,
-            finish=_apply_dso_catalog,
-            placeholders=_fee_placeholders(self.hass, self._current),
-        )
+    # Transfer fees and contract shadow price.
+    async_step_grid_fees = _registry_step("grid_fees", _fee_placeholders)
 
     async def _grid_fee_errors(
         self, submit: dict[str, Any], _current: dict[str, Any]
@@ -4048,19 +3960,11 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
 
     async_step_away = _registry_step("away")
 
-    async def async_step_learning(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Watchdogs and the opt-in learning features.
-
-        Nothing is cleaned here, and nothing can be: this page declares no
-        ``_STORED`` row, so ``_clear_absent`` would have nothing to null.
-        External-heat detection moved to ``async_step_building``, which owns
-        clearing its own entity; a clearing loop left behind on this page
-        wrote ``None`` over whatever that page had stored, on every save
-        (#542).
-        """
-        return await self._page("learning", user_input)
+    # Watchdogs and the opt-in learning features. This page declares no
+    # ``_STORED`` row, so ``_clear_absent`` nulls nothing here: a clearing loop
+    # once left on it wrote ``None`` over the building page's external-heat
+    # entity on every save (#542).
+    async_step_learning = _registry_step("learning")
 
     async_step_learning_features = _registry_step("learning_features")
 
@@ -4181,3 +4085,32 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         if matched_prefix is not None:
             saved[CONF_MODBUS_PREFILL_PREFIX] = matched_prefix
         return await self._save_or_menu(saved)
+
+
+#: Every option page's save sequence (``_Prepare``): the registry sequence
+#: with the page's own check and finish, the two thermal pages', the
+#: questionnaire's. A page's save runs through its row here and nothing else;
+#: ``HeatPumpOptimizerOptionsFlow._page`` reads it.
+_SAVES: Final[dict[str, _Prepare]] = {
+    "entities": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._entities_errors),
+    "entities_metering": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._metering_errors),
+    "entities_pump": partial(_registry_save, check=_fault_text_errors),
+    "rooms": partial(_registry_save, check=_room_list_errors),
+    "comfort": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._comfort_errors),
+    "hot_water": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._hot_water_errors, finish=_warn_legionella_ceiling),
+    "hot_water_tank": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._disinfection_errors),
+    "hot_water_pumps": _registry_save,
+    "building": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._plumbing_errors, finish=HeatPumpOptimizerOptionsFlow._building_finish),
+    "thermal_model": _thermal_save,
+    "thermal_model_zones": _thermal_save,
+    "tuning": _registry_save,
+    "heat_curve": partial(_registry_save, check=lambda flow, submit, stored: _heat_curve_errors(flow.hass, submit, stored)),
+    "building_preset": _preset_save,
+    "grid": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._peak_tariff_errors, finish=_peak_window_as_int),
+    "grid_connection": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._silent_window_errors),
+    "grid_fees": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._grid_fee_errors, finish=_apply_dso_catalog),
+    "solar_pv": _registry_save,
+    "away": _registry_save,
+    "learning": _registry_save,
+    "learning_features": _registry_save,
+}
