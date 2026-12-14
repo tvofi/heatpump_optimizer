@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_dhw_space_starts.ranked CLAMP_DROP 0218986f",
+  "killed_by": "tests/optimality.py",
+  "old": "        return np.asarray(np.minimum(_price_ranked_start(prices, energy_kwh, p_max, dt), headroom), dtype=float)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return np.asarray((_price_ranked_start(prices, energy_kwh, p_max, dt)), dtype=float)`) took tests/optimality.py from rc=0 failed=0 to rc=1 failed=1."
+}

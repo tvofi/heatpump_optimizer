@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.4.6";
+const CARD_VERSION = "10.4.7";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -93,6 +93,8 @@ const STRINGS = {
     "health.input_dhw_setpoint_entity": "Heat pump DHW set-point entity",
     "health.input_dhw_temp_entity": "Hot water tank temperature sensor",
     "health.input_external_heat_entity": "Stove or flue sensor",
+    "health.input_hybrid_source_cost_entity": "Cost entity",
+    "health.input_hybrid_source_availability_entity": "Season switch",
     "health.input_floor_return_temp_entity": "Floor or radiator loop return temperature sensor",
     "health.input_floor_return_temp_entity_floor": "Floor heating return temperature sensor",
     "health.input_floor_return_temp_entity_radiators": "Radiator loop return temperature sensor",
@@ -1053,6 +1055,8 @@ const STRINGS = {
     "health.input_dhw_setpoint_entity": "Värmepumpens börvärdesenhet för varmvatten",
     "health.input_dhw_temp_entity": "Givare för varmvattenberedarens temperatur",
     "health.input_external_heat_entity": "Givare för panna eller rökgas",
+    "health.input_hybrid_source_cost_entity": "Kostnadsentitet",
+    "health.input_hybrid_source_availability_entity": "Säsongsbrytare",
     "health.input_floor_return_temp_entity": "Givare för golv- eller radiatorkretsens returtemperatur",
     "health.input_floor_return_temp_entity_floor": "Givare för golvvärmens returtemperatur",
     "health.input_floor_return_temp_entity_radiators": "Givare för radiatorkretsens returtemperatur",
@@ -1961,6 +1965,8 @@ const STRINGS = {
     "health.input_dhw_setpoint_entity": "Warmwasser-Sollwert-Entität der Wärmepumpe",
     "health.input_dhw_temp_entity": "Temperatursensor Warmwasserspeicher",
     "health.input_external_heat_entity": "Kaminofen- oder Abgassensor",
+    "health.input_hybrid_source_cost_entity": "Kostenentität",
+    "health.input_hybrid_source_availability_entity": "Saisonschalter",
     "health.input_floor_return_temp_entity": "Rücklauftemperatursensor Fußboden- oder Heizkörperkreis",
     "health.input_floor_return_temp_entity_floor": "Rücklauftemperatursensor Fußbodenheizung",
     "health.input_floor_return_temp_entity_radiators": "Rücklauftemperatursensor Heizkörperkreis",
@@ -2683,6 +2689,8 @@ const STRINGS = {
     "health.input_dhw_setpoint_entity": "Lämpöpumpun käyttöveden asetusarvoentiteetti",
     "health.input_dhw_temp_entity": "Käyttövesivaraajan lämpötila-anturi",
     "health.input_external_heat_entity": "Pesän tai savukaasun anturi",
+    "health.input_hybrid_source_cost_entity": "Hintaentiteetti",
+    "health.input_hybrid_source_availability_entity": "Kausikytkin",
     "health.input_floor_return_temp_entity": "Lattia- tai patteripiirin paluuveden lämpötila-anturi",
     "health.input_floor_return_temp_entity_floor": "Lattialämmityksen paluuveden lämpötila-anturi",
     "health.input_floor_return_temp_entity_radiators": "Patteripiirin paluuveden lämpötila-anturi",
@@ -3396,6 +3404,8 @@ const STRINGS = {
     "health.input_dhw_setpoint_entity": "Settpunkt-entitet for varmtvann på varmepumpen",
     "health.input_dhw_temp_entity": "Temperatursensor for varmtvannsberederen",
     "health.input_external_heat_entity": "Røykgass- eller ovnssensor",
+    "health.input_hybrid_source_cost_entity": "Kostnadsentitet",
+    "health.input_hybrid_source_availability_entity": "Sesongbryter",
     "health.input_floor_return_temp_entity": "Returtemperatursensor for gulv- eller radiatorkrets",
     "health.input_floor_return_temp_entity_floor": "Returtemperatursensor for gulvvarme",
     "health.input_floor_return_temp_entity_radiators": "Returtemperatursensor for radiatorkretsen",
@@ -4109,6 +4119,8 @@ const STRINGS = {
     "health.input_dhw_setpoint_entity": "Setpunktentitet for varmepumpens DHW",
     "health.input_dhw_temp_entity": "Sensor for temperatur i varmtvandsbeholderen",
     "health.input_external_heat_entity": "Sensor på kedel eller aftræk",
+    "health.input_hybrid_source_cost_entity": "Prisentitet",
+    "health.input_hybrid_source_availability_entity": "Sæsonkontakt",
     "health.input_floor_return_temp_entity": "Sensor for returtemperatur i gulv- eller radiatorkredsen",
     "health.input_floor_return_temp_entity_floor": "Sensor for returtemperatur i gulvvarmen",
     "health.input_floor_return_temp_entity_radiators": "Sensor for returtemperatur i radiatorkredsen",

@@ -295,7 +295,13 @@ PYVER=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["census
 
 # The image's uv 0.8.17 has no build past 3.14.0rc ("No download found for
 # request"), so a current uv comes from PyPI first; it fetches the interpreter.
-python3 -m pip install -q --target "$PREFIX/uv" uv
+# Its pin and hashes are the typing lock's, read from it and not carried (as
+# prepare_baseline.sh reads orjson's), and only a wheel is taken, so no build
+# step fetches anything unhashed.
+mkdir -p "$PREFIX"
+sed -n '/^uv==/,/[^\\]$/p' "$REPO/tests/requirements-typing.txt" > "$PREFIX/uv-requirements.txt"
+python3 -m pip install -q --require-hashes --no-deps --only-binary :all: \
+  --target "$PREFIX/uv" -r "$PREFIX/uv-requirements.txt"
 UV="$PREFIX/uv/bin/uv"
 export UV_PYTHON_INSTALL_DIR="$PREFIX/python"
 "$UV" python install --no-bin "$PYVER"
@@ -305,7 +311,9 @@ PY=$("$UV" python find "$PYVER")
 pins() { # venv, pip arguments...
   local v=$1; shift
   "$PY" -m venv "$PREFIX/$v"
-  "$PREFIX/$v/bin/python" -m pip install -q --upgrade pip
+  # The interpreter's own pip, never an upgrade, which would fetch pip by name
+  # unhashed: --build-constraint needs pip 25.3, and an older pip refuses the
+  # flag, so the install fails rather than builds unconstrained.
   "$PREFIX/$v/bin/python" -m pip install -q --require-hashes \
     --build-constraint "$REPO/tests/requirements-build.txt" "$@"
 }

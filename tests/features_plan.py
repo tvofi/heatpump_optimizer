@@ -5517,6 +5517,72 @@ R.check(
     len(_hs_mx) == 24 and all(a and b for a, b in _hs_mx.values()),
     f"{ {k: v for k, v in _hs_mx.items() if not all(v)} }",
 )
+# R11-OUTSIDE-HYBRID-SOURCE-P3B carry 17e604f4: the design's section-4 rows the
+# matrix above leaves (verdict a53e831ab7 finding 3): an on/off compressor, the
+# capacity tariff, a combi store, tanks of 10 and 35 L and the smart-read valve.
+# Per row the null (zero capacity is no source bit for bit) and free <= off. A
+# grid fee reaches the solve inside the prices, so the price rows carry it. With
+# no valve the null holds and the source is never passed (the coordinator's
+# refusal, tests/features_model.py); free <= off is not claimed there (finding 1).
+_hs_rows5 = {
+    "on/off compressor": ({}, {"clamp_planned_levels": True}),
+    "capacity tariff": ({}, {"peak_price_per_kw": 5.0, "peak_threshold_kw": 1.0}),
+    "combi store": ({"dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_combi_tank_enabled": True}, {}),
+    "tank 10 L": ({"buffer_tank_volume": 10.0}, {}),
+    "tank 35 L": ({"buffer_tank_volume": 35.0}, {}),
+    "smart_read valve": ({"mixing_valve_mode": "smart_read"}, {}),
+    "no valve": ({"mixing_valve_mode": "none"}, {}),
+}
+_hs_mx5 = {}
+for _hs_name, (_hs_pf, _hs_cf) in _hs_rows5.items():
+    _hs_p5 = _dsp_om.ThermalParameters(**{"mixing_valve_mode": "manual", "buffer_tank_volume": 750.0, **_hs_pf})
+    _hs_p5.mixing_valve_target = 21.0
+    _hs_st5 = _hs_replace(_hs_state(), dhw_temperature=48.0, dhw_hours_since_legionella=20.0) if _hs_p5.dhw_enabled else _hs_state()
+
+    def _hs_m5(cap, cost, _p=_hs_p5, _c=_hs_cf, _s=_hs_st5):
+        return _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_p), _dsp_om.OptimizationConfig(**_c)).optimize(
+            inputs=_dsp_om.SolveInputs(
+                state=_s, start_time=datetime(2026, 1, 10, tzinfo=UTC),
+                forecast=_dsp_om.ForecastSeries(
+                    prices=_hs_prices[:24], outdoor_temps=_hs_out[:24],
+                    second_source=None if cap is None else _hs_Src(capacity_kw=np.full(24, cap), design_spread_k=5.0),
+                    source_cost=None if cost is None else np.full(24, cost))))
+    _hs_o5, _hs_z5, _hs_f5 = _hs_m5(None, None), _hs_m5(0.0, 0.0), _hs_m5(_hs_math.inf, 0.0)
+    _hs_mx5[_hs_name] = (
+        _hs_z5.power_schedule == _hs_o5.power_schedule and _hs_z5.objective_value == _hs_o5.objective_value
+        and _hs_z5.source_kw_schedule is None,
+        _hs_name == "no valve" or sum(_hs_f5.power_schedule) <= sum(_hs_o5.power_schedule) + 1e-9,
+        _hs_p5.combi_tank_active if _hs_name == "combi store" else True,
+    )
+R.check(
+    "part 3b D12 rows (carry 17e604f4): on an on/off compressor, under the capacity tariff, with a combi "
+    "store, a 10 or 35 L tank and a smart-read valve, a zero-capacity source is the solve without one bit "
+    "for bit and free fuel never plans more pump kWh; with no valve the null holds (#4001)",
+    len(_hs_mx5) == 7 and all(all(v) for v in _hs_mx5.values()),
+    f"{ {k: v for k, v in _hs_mx5.items() if not all(v)} }",
+)
+# Carry 2b6ab7c0 (design 558aa60aa6 section 5): the terminal cap reads the COP
+# map. The same source price binds under a map whose heat costs more than it and
+# leaves a cheaper map's refill untouched, so the cap moves when the map moves.
+_hs_maps = {"low": "-15 -7 2 7\n35 1.2 1.3 1.4 1.5\n55 1.0 1.1 1.2 1.3\n",
+            "high": "-15 -7 2 7\n35 5.0 5.5 6.0 6.5\n55 4.0 4.5 5.0 5.5\n"}
+_hs_tcm = {}
+for _hs_k, _hs_txt in _hs_maps.items():
+    _hs_mo = _hs_opt()
+    _hs_mo.model.params.cop_map = _dsp_om.ThermalParameters.from_config(
+        {"heat_pump_cop_map": _hs_txt, "heat_pump_cop_map_includes_defrost": True}).cop_map
+    _hs_tcm[_hs_k] = (_hs_mo._terminal_cost(*_hs_tc_args)[0](*_hs_cold),
+                      _hs_mo._terminal_cost(*_hs_tc_args, source_price=0.1)[0](*_hs_cold),
+                      _hs_mo.model.params.cop_map is not None)
+R.check(
+    "part 3b map-on fixture (carry 2b6ab7c0): the terminal refill follows the COP map, and one source "
+    "price caps the low-COP map's refill while the high-COP map's stays its own (#4001)",
+    _hs_tcm["low"][2] and _hs_tcm["high"][2]
+    and _hs_tcm["high"][0] < _hs_tcm["low"][0]
+    and _hs_tcm["low"][1] < _hs_tcm["low"][0]
+    and _hs_tcm["high"][1] == _hs_tcm["high"][0],
+    f"{_hs_tcm}",
+)
 import subprocess as _hs_sp  # noqa: E402
 R.check(
     "part 2: the hot-water planner reads no source (pricing pump hot water against it is part 5) (#4001)",
