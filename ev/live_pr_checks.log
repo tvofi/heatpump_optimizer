@@ -1,0 +1,6 @@
+=== live pr view (updated) ===
+{"baseRefName":"main","baseRefOid":"94b29e25578a916950e934e108498efac0b157bb","headRefOid":"ca326151799d1ecdaf9e3f38131cd08567f4fc95","isDraft":true,"mergeStateStatus":"DIRTY","mergeable":"CONFLICTING","state":"OPEN"}
+=== merge_train classify --stage review ===
+RED ca326151799d1ecdaf9e3f38131cd08567f4fc95 pending: none red: none stage: review not-ready cause: conflict reds: none
+=== merge_train classify --stage verdict ===
+RED ca326151799d1ecdaf9e3f38131cd08567f4fc95 pending: none red: none stage: verdict not-ready cause: conflict reds: none

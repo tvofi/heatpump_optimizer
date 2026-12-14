@@ -1,0 +1,11 @@
+origin/main=902112c32f1ebd9b84a54a05c9a55e7e696036a1
+merge-base=94b29e25578a916950e934e108498efac0b157bb
+merge-tree rc=1 tree=85e88db1ff21de7ae5160c580d126e47079b58bb
+100644 458acca0169b63991f024950d34920e1e103ecff 1	custom_components/heatpump_optimizer/config_flow.py
+100644 02672ac799246cef2b70739a1563b762cbd0477e 2	custom_components/heatpump_optimizer/config_flow.py
+100644 cabc0a17d35ccdd833fd6bdfe2a47c9662645583 3	custom_components/heatpump_optimizer/config_flow.py
+
+Auto-merging custom_components/heatpump_optimizer/config_flow.py
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/config_flow.py
+Auto-merging tests/config_flow_steps.py
+Auto-merging tests/structure_budgets.json
