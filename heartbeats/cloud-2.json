@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T16:40:56Z",
+  "updated_at": "2026-12-14T16:50:36Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -9,18 +9,18 @@
       "id": "fix-owner-scenario-savings",
       "role": "fixer",
       "started_at": "2026-12-14T10:31:00Z",
-      "last_activity_at": "2026-12-14T16:40:56Z",
-      "step": "mutant probe + node tests/card.mjs"
+      "last_activity_at": "2026-12-14T16:50:36Z",
+      "step": "tests/doc_claims.py + prepr/body_push"
     },
     {
       "id": "fix-antigravity-instruments",
       "role": "fixer",
       "started_at": "2026-12-14T16:24:40Z",
-      "last_activity_at": "2026-12-14T16:40:56Z",
-      "step": "structure + entities + archscore + policy_lint"
+      "last_activity_at": "2026-12-14T16:50:36Z",
+      "step": "implementing Antigravity instrument support"
     }
   ],
-  "load_avg": "3.49",
-  "mem_free_mb": 6738,
+  "load_avg": "1.02",
+  "mem_free_mb": 6664,
   "note": "polling queue; 2 active subagent(s)"
 }
