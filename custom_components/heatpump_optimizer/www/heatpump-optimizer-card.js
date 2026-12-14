@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.4.9";
+const CARD_VERSION = "10.4.10";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -84,6 +84,7 @@ const STRINGS = {
     "health.steps": "{n} steps",
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Away indicator",
+    "health.input_buffer_room_temp_entity": "Buffer room temperature sensor",
     "health.input_buffer_tank_temp_entity": "Buffer tank temperature sensor",
     "health.input_buffer_tank_temp_entity_system_water": "System water temperature sensor",
     "health.input_compressor_freq_entity": "Compressor frequency entity",
@@ -1048,6 +1049,7 @@ const STRINGS = {
     "health.steps": "{n} steg",
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Indikator för bortavaro",
+    "health.input_buffer_room_temp_entity": "Temperaturgivare vid ackumulatortanken",
     "health.input_buffer_tank_temp_entity": "Temperaturgivare för buffertank",
     "health.input_buffer_tank_temp_entity_system_water": "Temperaturgivare för systemvatten",
     "health.input_compressor_freq_entity": "Entitet för kompressorfrekvens",
@@ -1960,6 +1962,7 @@ const STRINGS = {
     "health.steps": "{n} Schritte",
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Abwesenheitsanzeige",
+    "health.input_buffer_room_temp_entity": "Temperatursensor am Pufferstandort",
     "health.input_buffer_tank_temp_entity": "Temperatursensor Pufferspeicher",
     "health.input_buffer_tank_temp_entity_system_water": "Temperatursensor Systemwasser",
     "health.input_compressor_freq_entity": "Entität der Verdichterfrequenz",
@@ -2686,6 +2689,7 @@ const STRINGS = {
     "health.steps": "{n} vaihetta",
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Poissaolon ilmaisin",
+    "health.input_buffer_room_temp_entity": "Puskurivaraajan ympäristön lämpötila-anturi",
     "health.input_buffer_tank_temp_entity": "Puskurivaraajan lämpötila-anturi",
     "health.input_buffer_tank_temp_entity_system_water": "Järjestelmän veden lämpötila-anturi",
     "health.input_compressor_freq_entity": "Kompressorin taajuusentiteetti",
@@ -3403,6 +3407,7 @@ const STRINGS = {
     "health.steps": "{n} steg",
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Borte-indikator",
+    "health.input_buffer_room_temp_entity": "Lufttemperatursensor ved buffertanken",
     "health.input_buffer_tank_temp_entity": "Temperatursensor for buffertanken",
     "health.input_buffer_tank_temp_entity_system_water": "Temperatursensor for systemvann",
     "health.input_compressor_freq_entity": "Entitet for kompressorfrekvens",
@@ -4120,6 +4125,7 @@ const STRINGS = {
     "health.steps": "{n} trin",
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Indikator for fravær",
+    "health.input_buffer_room_temp_entity": "Lufttemperaturføler ved buffertanken",
     "health.input_buffer_tank_temp_entity": "Sensor for temperatur i buffertanken",
     "health.input_buffer_tank_temp_entity_system_water": "Sensor for temperatur i systemvandet",
     "health.input_compressor_freq_entity": "Entitet for kompressorfrekvens",
