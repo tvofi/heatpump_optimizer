@@ -1,3 +1,0 @@
-  ok   the extra-cap arm is silent when power_caps_extra is None
-  FAIL a warm start is the only candidate; the structural seeds stay off  [calls=[{'starts': [array([1., 1., 1.]), array([6., 3., 0.]), array([3., 3., 3.]), array([3.15, 0.  , 0.  ]), array([1.8, 0. , 0. ])], 'bounds': [(0.0, 6.0), (0.0, 6.0), (0.0, 6.0)], 'args': (array([0., 0., 0.]),)}] — more than one start means the initial-solve seeds ran on a warm start they were written not to]
-  ok   the first solve (no warm start) adds the structural seeds and, last, the thermostat's 0.20x seed (D0-s1-01), and neither descends nor ranks the all-off plan, which _lowest_arm runs as an arm of its own (D0-s3-02)
