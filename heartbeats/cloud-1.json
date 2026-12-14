@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T18:50:35Z",
+  "updated_at": "2026-12-14T18:59:26Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
@@ -8,12 +8,12 @@
     {
       "id": "fix-4299-local-ports",
       "role": "fixer",
-      "started_at": "2026-12-14T18:50:35Z",
-      "last_activity_at": "2026-12-14T18:50:35Z",
+      "started_at": "2026-12-14T18:50:32Z",
+      "last_activity_at": "2026-12-14T18:59:26Z",
       "step": "repairing PR #4299 agreement grammar"
     }
   ],
-  "load_avg": "0.73",
+  "load_avg": "0.25",
   "mem_free_mb": 7116,
-  "note": "1/3 active (fix-4299-local-ports); 2 free slots"
+  "note": "heartbeat due: 1/3 active (fix-4299-local-ports); 2 free slots"
 }
