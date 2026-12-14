@@ -1,0 +1,15 @@
+{
+  "id": "fix-4290-slab-cycle0-repair",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-d12-twozone-learner-p2-r2-repair",
+  "pr": 4290,
+  "head": "16399ca99dff77dbe24c87010f2b062745eaad64",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4290-slab-cycle0-repair.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-d12-twozone-learner-p2-r2-repair",
+    "refs/heads/handoff-body/r11-d12-twozone-learner-p2-r2-repair"
+  ],
+  "created_at": "2026-12-14T10:35:31Z"
+}
