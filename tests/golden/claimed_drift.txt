@@ -62,9 +62,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.4.5
+# claims-for: 10.4.6
 #
-# v10.4.5: find a setting, restart hand-back grace, DHW running signal, two-zone, clamped and peak-guard fixes. The stamp empties the list; the
+# v10.4.6: observed COP sensor, DHW breach pricing, clamped-floor caps and duty evidence. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 #
@@ -72,9 +72,7 @@
 # the reference thermostat's energy (0.35x, 0.20x) in place of the smooth guess,
 # so these installs' plans reach another basin. Objective at merge base -> head:
 #
-start_below_band  # #4183 P2 (R11-NIGHTLY-COLD-RANK): the DHW solve runs the all-off plan as an undescended arm of _lowest_arm, ranked last against the descended plan, in place of main's fifth start, which the descent refined. Direction, origin/main dc0facbae7 vs head in one environment (env_drift.py --all): compressor_starts 5 -> 4, deferred_energy_cost -13.581852 -> -13.579716.
 start_below_band  # DHW first-solve seeds over #4183's all-off arm (merge of 72445a43ec); objective 6099.807169 -> 6099.806487, down
-config_flow # R11-OUTSIDE-COP-SOURCE part 2 (#4002, Markus8510): the metering page's meters section gains heat_pump_cop_entity (an EntitySelector) and, shown with it, heat_pump_cop_source (the meter_source select) and heat_pump_cop_sees_dhw (a BooleanSelector); the thermal-model page gains cop_learning_enabled (a BooleanSelector, default on); the seed and the seeded and plain renders each gain them, and every such leaf is "present on one side only", ADDED at this head; the find_setting select (R11-OUTSIDE-SETTINGS-FIND's index of every setting) lists the new keys, so its options leaf CHANGES, gaining exactly the rows for the keys each render shows (plain 214 -> 216: heat_pump_cop_entity, cop_learning_enabled; seeded 241 -> 245: all four), none removed. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture stores any of the four keys, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
 away_setback  # DHW first-solve seeds; objective 90.746806 -> 90.494591, down
 mild_windy_rain  # DHW first-solve seeds; objective 29.904430 -> 29.900871, down
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
