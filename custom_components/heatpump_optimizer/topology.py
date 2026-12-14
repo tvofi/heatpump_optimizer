@@ -33,6 +33,7 @@ from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
 from .wood_fuel import wood_furnace_on
 from .const import (
+    CONF_TOPOLOGY_LAYOUT,
     CONF_TOPOLOGY_POSITIONS,
     TOPOLOGY_NO_VALVE,
     TOPOLOGY_SINGLE_TANK_VALVE,
@@ -40,6 +41,15 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY,
     TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
     topology_layout_valid,
+    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
+    CONF_HYBRID_SOURCE_CAPACITY_KW,
+    CONF_HYBRID_SOURCE_COST,
+    CONF_HYBRID_SOURCE_COST_ENTITY,
+    CONF_HYBRID_SOURCE_DESIGN_SPREAD,
+    CONF_HYBRID_SOURCE_ENABLED,
+    CONF_HYBRID_SOURCE_HOLD_TEMP,
+    CONF_HYBRID_SOURCE_OWNS_DHW,
+    DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
     CONF_ENERGY_ENTITY,
@@ -644,6 +654,66 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
     "sv": _SV, "de": _DE, "fi": _FI, "nb": _NB, "da": _DA,
 }
 
+_HYBRID_TR: dict[str, dict[str, str]] = {
+    "sv": {
+        "Second heat source": "Extra värmekälla",
+        "(configured, not modelled)": "(inställd, modelleras inte)",
+        "unlimited": "obegränsad",
+        "top-up to curve": "toppar upp till kurvan",
+        "owns hot water": "gör varmvattnet",
+        "capacity": "effekt",
+        "cost": "kostnad",
+        "season switch": "säsongsbrytare",
+        "always available": "alltid tillgänglig",
+    },
+    "de": {
+        "Second heat source": "Zweite Wärmequelle",
+        "(configured, not modelled)": "(konfiguriert, nicht modelliert)",
+        "unlimited": "unbegrenzt",
+        "top-up to curve": "hebt bis zur Kurve an",
+        "owns hot water": "bereitet das Warmwasser",
+        "capacity": "Leistung",
+        "cost": "Kosten",
+        "season switch": "Saisonschalter",
+        "always available": "immer verfügbar",
+    },
+    "fi": {
+        "Second heat source": "Toinen lämmönlähde",
+        "(configured, not modelled)": "(määritetty, ei mallinneta)",
+        "unlimited": "rajoittamaton",
+        "top-up to curve": "nostaa lämpökäyrään",
+        "owns hot water": "lämmittää käyttöveden",
+        "capacity": "teho",
+        "cost": "hinta",
+        "season switch": "kausikytkin",
+        "always available": "aina käytettävissä",
+    },
+    "nb": {
+        "Second heat source": "Ekstra varmekilde",
+        "(configured, not modelled)": "(konfigurert, ikke modellert)",
+        "unlimited": "ubegrenset",
+        "top-up to curve": "løfter til kurven",
+        "owns hot water": "lager varmtvannet",
+        "capacity": "effekt",
+        "cost": "kostnad",
+        "season switch": "sesongbryter",
+        "always available": "alltid tilgjengelig",
+    },
+    "da": {
+        "Second heat source": "Ekstra varmekilde",
+        "(configured, not modelled)": "(konfigureret, ikke modelleret)",
+        "unlimited": "ubegrænset",
+        "top-up to curve": "løfter til kurven",
+        "owns hot water": "laver varmt vand",
+        "capacity": "ydelse",
+        "cost": "pris",
+        "season switch": "sæsonkontakt",
+        "always available": "altid tilgængelig",
+    },
+}
+for _hy_lg, _hy_map in _HYBRID_TR.items():
+    _TRANSLATIONS[_hy_lg].update(_hy_map)
+
 
 def _tr(text: str, language: str) -> str:
     """``text`` in ``language`` (a ``_TRANSLATIONS`` prefix; anything else is English)."""
@@ -1081,7 +1151,35 @@ def describe_setup(
     # before; the card reads an absent field as the positional picture.
     if any(zone_emitters.values()):
         setup["zone_emitters"] = zone_emitters
+    if config.get(CONF_HYBRID_SOURCE_ENABLED):
+        setup["hybrid_source"] = _hybrid_setup_summary(config, _tr("Second heat source", language), p.topology_layout, wood)
     return setup
+
+
+_HYBRID_LAYOUT_REFUSALS = {
+    TOPOLOGY_NO_VALVE: "hybrid_needs_valve",
+    TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: "hybrid_direct_slab",
+    TOPOLOGY_TWO_TANK_4WAY: "hybrid_two_tank",
+    TOPOLOGY_SLAB_SHUNT: "hybrid_slab_shunt",
+}
+
+
+def _hybrid_setup_summary(config: Mapping[str, Any], label: str, layout_resolved: str, wood: bool) -> dict[str, Any]:
+    drawn = config.get(CONF_TOPOLOGY_LAYOUT)
+    layout = drawn if drawn == TOPOLOGY_SLAB_SHUNT else layout_resolved
+    refuse = _HYBRID_LAYOUT_REFUSALS.get(layout) or ("hybrid_with_wood" if wood else None)
+    return {
+        "label": label,
+        "modelled": refuse is None,
+        "refusal": refuse,
+        "owns_dhw": bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),
+        "cost": finite_float(config.get(CONF_HYBRID_SOURCE_COST)),
+        "cost_entity": config.get(CONF_HYBRID_SOURCE_COST_ENTITY) or None,
+        "availability_entity": config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) or None,
+        "capacity_kw": finite_float(config.get(CONF_HYBRID_SOURCE_CAPACITY_KW)) or 0.0,
+        "hold_temp_c": finite_float(config.get(CONF_HYBRID_SOURCE_HOLD_TEMP)) or 0.0,
+        "design_spread_k": finite_float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD)) or DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+    }
 
 
 def _slot_lines(setup: dict[str, Any], place: str) -> list[str]:
@@ -1111,6 +1209,22 @@ def _sensor_gap_lines(setup: dict[str, Any]) -> list[str] | None:
                  setup.get("language", "en"))]
     for gap in ranked[:5]:
         lines.append(f"  - {gap['label']}: {gap['sek_per_month']:.0f}")
+    return lines
+
+
+def _hybrid_summary(hy: dict[str, Any], t: Any) -> list[str]:
+    cap_kw, hold_c = hy.get("capacity_kw") or 0.0, hy.get("hold_temp_c") or 0.0
+    cap_txt = f"{cap_kw:g} kW" if cap_kw > 0 else t("unlimited")
+    hold_txt = f"{hold_c:.0f} °C" if hold_c > 0 else t("top-up to curve")
+    lines = [
+        t("Second heat source") + (f" {t('(configured, not modelled)')}" if hy.get("refusal") else ""),
+        f"  * {t('capacity')}: {cap_txt}, {hold_txt}",
+    ]
+    if hy.get("cost_entity") or hy.get("cost") is not None:
+        lines.append(f"  * {t('cost')}: {hy['cost_entity'] or hy['cost']}")
+    lines.append(f"  * {t('season switch')}: {hy.get('availability_entity') or t('always available')}")
+    if hy.get("owns_dhw"):
+        lines.append(f"  * {t('owns hot water')}")
     return lines
 
 
@@ -1192,6 +1306,9 @@ def render_text_summary(setup: dict[str, Any]) -> str:
         # no separate wood-valve section since v4.0.0.
         wood += _slot_lines(setup, "wood_tank")
         parts.append("\n".join(wood))
+
+    if hy := setup.get("hybrid_source"):
+        parts.append("\n".join(_hybrid_summary(hy, t)))
 
     outside = [t("Outside")]
     outside += _slot_lines(setup, "outdoor")

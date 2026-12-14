@@ -745,6 +745,8 @@ class SpaceForecastStep(TypedDict, total=False):
     pv_surplus: float | None
     #: ``price`` over the step's planned COP, per kWh of heat (``heat_price``).
     heat_price: float | None
+    #: Hybrid second source's cost per kWh of heat, when configured and priced.
+    heat_source_price: float | None
 
 
 class DhwForecastStep(TypedDict, total=False):

@@ -2565,6 +2565,44 @@
       },
       "indoor_temperature_predicted": {
         "name": "Sisälämpötila (ennustettu)"
+      },
+      "hybrid_source": {
+        "name": "Toinen lämmönlähde",
+        "state": {
+          "active": "Aktiivinen",
+          "standby": "Valmiustila",
+          "no_cost": "Ei hintaa",
+          "disabled": "Pois käytöstä",
+          "manual": "Käsiohjaus",
+          "cooling": "Jäähdytystila",
+          "off": "Pois kaudeksi",
+          "unknown": "Saatavuus tuntematon",
+          "stale": "Saatavuus vanhentunut",
+          "refused": "Ei yhteensopiva kytkennän kanssa"
+        },
+        "state_attributes": {
+          "refusal": {
+            "name": "Miksi kytkentä ei mallinna lähdettä",
+            "state": {
+              "hybrid_needs_valve": "Vaatii kuristavan sekoitusventtiilin",
+              "hybrid_direct_slab": "Alakertaa syötetään suoraan ilman sekoitusventtiiliä",
+              "hybrid_two_tank": "Kaksivaraajaista nelitieventtiilikytkentää ei mallinneta",
+              "hybrid_slab_shunt": "Erillistä lattiasunttia ei mallinneta",
+              "hybrid_with_wood": "Ei yhteensopiva puukattilan kanssa"
+            }
+          },
+          "freeze_reason": {
+            "name": "Miksi tilalämmityksen oppiminen on jäädytetty",
+            "state": {
+              "delivering": "Jäädytetty: lähde toimitti lämpöä edellisellä jaksolla",
+              "manual": "Jäädytetty: käsiohjaus on päällä, joten lähteen lämpö on tuntematon",
+              "unknown": "Jäädytetty: kausikytkimen tila on tuntematon",
+              "stale": "Jäädytetty: kausikytkimen tila on vanhentunut",
+              "unreplayed": "Jäädytetty: lähde on käytettävissä eikä jaksoa ole vielä toistettu",
+              "refused_unmodelled": "Jäädytetty: tallennettua tilaa ei voi mallintaa tällä kytkennällä, kun kytkin on päällä ja lähde käytettävissä"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {

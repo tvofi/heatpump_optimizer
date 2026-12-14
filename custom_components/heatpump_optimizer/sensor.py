@@ -22,7 +22,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import duty_ledger, duty_switch, narrative, pump_arbiter, room_history, room_record
+from . import duty_ledger, duty_switch, hybrid_source, narrative, pump_arbiter, room_history, room_record
 from . import topology
 from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE, COP_REFUSED_LEARNING_OFF
 from .const import (
@@ -289,6 +289,8 @@ async def async_setup_entry(
     # The duty ledger runs while the pump duty option is not off; changing it reloads the entry.
     if pump_arbiter.duty_mode(coordinator.effective_config) != pump_arbiter.DUTY_OFF:
         entities.append(DutyStepSensor(coordinator, entry))
+    if hybrid_source.configured(coordinator.effective_config):
+        entities.append(HybridSourceSensor(coordinator, entry))
 
     async_add_entities(entities)
 
@@ -1000,6 +1002,25 @@ class DutyStepSensor(HeatPumpOptimizerSensorBase):
         return {**self._log[-1], "counts": dict(Counter(r["verdict"] for r in self._log if r["start"][:10] == day))} if day else {}
 
 
+class HybridSourceSensor(HeatPumpOptimizerSensorBase):
+    """Status and diagnostics of the hybrid second heat source (#4001)."""
+    _attr_device_class, _attr_entity_category = SensorDeviceClass.ENUM, EntityCategory.DIAGNOSTIC
+    _attr_options, _key, _attr_translation_key = list(hybrid_source.STATES), "hybrid_source", "hybrid_source"
+    _unrecorded_attributes = frozenset({"pump_heat_cost", "cheaper_steps", "step_cheaper"})
+
+    @property
+    def available(self) -> bool:
+        return bool(super().available and isinstance(self._data().get("hybrid_source"), Mapping))
+
+    @property
+    def native_value(self) -> str | None:
+        return hybrid_source.sensor_value(self._data())
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return hybrid_source.sensor_attrs(self._data())
+
+
 class ScheduleSensor(HeatPumpOptimizerSensorBase):
     """The raw solve, step by step. **Deprecated**; use
     ``optimization_schedule_steps`` (#558 D6).
@@ -1499,12 +1520,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
     # for nothing history can use.
     _unrecorded_attributes = frozenset(
         {
-            "forecast",
-            "slots",
-            "setup_topology",
-            "manual_override",
-            "dhw_windows",
-            "dhw_windows_spec",
+            "forecast", "slots", "setup_topology", "manual_override", "dhw_windows", "dhw_windows_spec",
             # The #1269 ranking: read by the card from the live coordinator,
             # like the two above it, and worth no SD-card writes per update.
             "sensor_advisor",
@@ -1512,7 +1528,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             "wood_fuel",
             # The space plan's current-step drivers (R10-WHY-NOW-WIDGET):
             # card-only, and new at every step.
-            "why_now",
+            "why_now", "hybrid_source",
         }
     )
     _plan_key: str = ""
@@ -1572,11 +1588,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 # Likewise the configured hot-water windows, in the spec
                 # grammar, so the schedule editor can be used before a solve
                 # -- once there is hot water to schedule (above).
-                **(
-                    {"dhw_windows_spec": self.coordinator.configured_dhw_windows()}
-                    if dhw_configured
-                    else {}
-                ),
+                **({"dhw_windows_spec": self.coordinator.configured_dhw_windows()} if dhw_configured else {}),
                 **_quiet_windows_attributes(self.coordinator, self._data()),  # #1910
                 # The currency every cost figure on this device is priced in,
                 # published so the dashboard card labels its axis from the
@@ -1586,13 +1598,8 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 # The projection statement rides the empty path too: the
                 # period question is about what the numbers MEAN, and it has
                 # the same answer before the first plan as after it.
-                "projection": (
-                    "planned for the optimization horizon ahead; recomputed "
-                    "on every replan. Not a measurement and not accumulated."
-                ),
-                "horizon_hours": float(
-                    (self._data()).get("horizon_hours", 24.0)
-                ),
+                "projection": "planned for the optimization horizon ahead; recomputed on every replan. Not a measurement and not accumulated.",
+                "horizon_hours": float((self._data()).get("horizon_hours", 24.0)),
                 "wood_fuel": (self._data()).get("wood_fuel"),
             }
         slots = plan.get("slots", [])
@@ -1602,9 +1609,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
         # straight from the optimizer's predictive info -- None whenever no
         # override is in force, which is what keeps the attribute absent
         # and the payload byte-identical on an unchanged install.
-        resolved_spec = (data.get("predictive_info") or {}).get(
-            "dhw_windows_resolved"
-        )
+        resolved_spec = (data.get("predictive_info") or {}).get("dhw_windows_resolved")
         return {
             "plan_kind": self._plan_kind,
             "space_blocked": bool(data.get("heat_pump_signals", {}).get("space_blocked")),
@@ -1659,13 +1664,8 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                     # reconfigured -- a slider whose maximum was fixed at
                     # render time against a stale setpoint is the same class
                     # of bug `_draftRuns` had in v3.2.0.
-                    "dhw_min_temperature_max": _dhw_min_ceiling(
-                        data.get("dhw_setpoint")
-                    ),
-                }
-                if dhw_configured
-                else {}
-            ),
+                    "dhw_min_temperature_max": _dhw_min_ceiling(data.get("dhw_setpoint")),
+                } if dhw_configured else {}),
             **_quiet_windows_attributes(self.coordinator, data),  # #1910
             # The active manual override (or None). The card reads this to show
             # which slots are pinned and which pins safety had to release.
@@ -1701,9 +1701,9 @@ class SpaceHeatingPlanSensor(_PlanSensorBase):
         """The plan's attributes, and the current step's why-now drivers
         (R10-WHY-NOW-WIDGET): absent while the plan has none, the card's
         "no data"."""
-        attrs = super().extra_state_attributes
-        why_now = self._data().get("why_now")
-        return {**attrs, "why_now": why_now} if why_now else attrs
+        attrs, d = super().extra_state_attributes, self._data()
+        extra = {k: v for k in ("why_now", "hybrid_source") if (v := d.get(k))}
+        return {**attrs, **extra} if extra else attrs
 
 
 class DHWHeatingPlanSensor(_DHWEntityMixin, _PlanSensorBase):

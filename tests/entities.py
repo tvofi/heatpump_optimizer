@@ -596,6 +596,40 @@ R.check(
     and not any(e._attr_translation_key == "duty_step" for e in sensors),
     f"{len(_duty_all)} vs {len(sensors)}: {[e._attr_translation_key for e in duty_sensors]}",
 )
+# R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001): the second heat source diagnostic sensor exists only when
+# hybrid_source_enabled is on (null control leaves default 62 sensors untouched). Registered even
+# on D7-refused stored layouts so the diagnostic sensor explains the refusal.
+_hy_sensor_fc = FakeCoordinator({
+    **DATA,
+    "hybrid_source": {
+        "status": "active", "refusal": None, "freeze_reason": "delivering",
+        "space_learning_frozen": True, "available": True, "availability_reason": None,
+        "enabled": True, "manual": False, "cost_per_kwh": 0.25, "cheaper": True,
+        "cheaper_hour_count": 1, "cheaper_steps": [True], "step_cheaper": ["source"],
+        "pump_heat_cost": [0.4], "planned_source_kwh": 2.0, "planned_pump_heat_kwh": 3.0,
+        "fuel_cost": 0.5, "source_alone_cost": 1.25,
+    },
+})
+_hy_sensor_fc._config = {"hybrid_source_enabled": True}
+_hy_sensor_all = collect(sensor, coordinator=_hy_sensor_fc)
+hybrid_sensors = [e for e in _hy_sensor_all if e._attr_translation_key == "hybrid_source"]
+_hy_ref_fc = FakeCoordinator({
+    **DATA,
+    "hybrid_source": {"status": "refused", "refusal": "hybrid_needs_valve", "freeze_reason": "refused_unmodelled", "space_learning_frozen": True},
+})
+_hy_ref_fc._config = {"hybrid_source_enabled": True, "mixing_valve_mode": "none"}
+_hy_ref_sensors = [e for e in collect(sensor, coordinator=_hy_ref_fc) if e._attr_translation_key == "hybrid_source"]
+R.check(
+    "hybrid_source_enabled adds HybridSourceSensor on modelled and refused layouts; null control holds none",
+    len(_hy_sensor_all) == len(sensors) + 1 and len(hybrid_sensors) == 1
+    and hybrid_sensors[0].entity_category == "diagnostic"
+    and hybrid_sensors[0].native_value == "active"
+    and hybrid_sensors[0].extra_state_attributes.get("freeze_reason") == "delivering"
+    and len(_hy_ref_sensors) == 1 and _hy_ref_sensors[0].native_value == "refused"
+    and _hy_ref_sensors[0].extra_state_attributes.get("refusal") == "hybrid_needs_valve"
+    and not any(e._attr_translation_key == "hybrid_source" for e in sensors),
+    f"{len(_hy_sensor_all)} vs {len(sensors)}: {[e._attr_translation_key for e in hybrid_sensors]}",
+)
 # R11-OUTSIDE-ROOMS-P2: the floor lift the last solve was given rides the spread sensor.
 _ROOM_LIFT = {"size": 0.5, "entity": "climate.a", "gate": None}
 _room_lift_coord = FakeCoordinator({**DATA, "rooms": {**_ROOM_BLOCK, "lift": _ROOM_LIFT}})
@@ -14629,7 +14663,7 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors)]
+    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors, *hybrid_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
     + [("switch", s) for s in (*switches, *hybrid_switches)]

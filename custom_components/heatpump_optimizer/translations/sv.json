@@ -2565,6 +2565,44 @@
       },
       "indoor_temperature_predicted": {
         "name": "Inomhustemperatur (prognos)"
+      },
+      "hybrid_source": {
+        "name": "Extra värmekälla",
+        "state": {
+          "active": "Aktiv",
+          "standby": "Vilande",
+          "no_cost": "Inget pris",
+          "disabled": "Inaktiverad",
+          "manual": "Manuell styrning",
+          "cooling": "Kylläge",
+          "off": "Av för säsongen",
+          "unknown": "Tillgänglighet okänd",
+          "stale": "Tillgänglighet inaktuell",
+          "refused": "Ej kompatibel med systemlayout"
+        },
+        "state_attributes": {
+          "refusal": {
+            "name": "Varför layouten inte kan modellera källan",
+            "state": {
+              "hybrid_needs_valve": "Kräver en strypande shuntventil",
+              "hybrid_direct_slab": "Nedervåningen matas direkt utan shuntventil",
+              "hybrid_two_tank": "Tvåtankslayout med fyrvägsventil modelleras inte",
+              "hybrid_slab_shunt": "Separat golvshunt modelleras inte",
+              "hybrid_with_wood": "Ej kompatibel med vedpanna"
+            }
+          },
+          "freeze_reason": {
+            "name": "Varför rums- och husinlärning är fryst",
+            "state": {
+              "delivering": "Fryst: källan levererade värme under det senaste intervallet",
+              "manual": "Fryst: manuell styrning är på, så källans värme är okänd",
+              "unknown": "Fryst: säsongsbrytarens läge är okänt",
+              "stale": "Fryst: säsongsbrytarens läge är för gammalt",
+              "unreplayed": "Fryst: källan är tillgänglig och intervallet har inte spelats upp ännu",
+              "refused_unmodelled": "Fryst: sparat läge kan inte modelleras på denna layout medan brytaren är på och källan är tillgänglig"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
