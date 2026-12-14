@@ -52,6 +52,7 @@ from .dhw_schedule import (
     windows_for_day,
 )
 from .entry_config import EntryConfig
+from .thermal_model import declared_modulation
 from .drift import utc_step_starts
 
 
@@ -77,13 +78,31 @@ def caps(
         return None
     if not windows and weekly is None:
         return None
-    cap = max(float(fraction), CAPACITY_FLOOR_FRACTION) * float(p_max)
+    cap = ceiling_kw(fraction, p_max)
     out = np.full(n_steps, float(p_max), dtype=float)
     for i, step in enumerate(utc_step_starts(start_time, n_steps, timedelta(hours=dt_hours))):
         day = windows_for_day(weekly, step.weekday(), windows)
         if hour_in_windows(step.hour + step.minute / 60.0, day):
             out[i] = cap
     return out if bool(np.any(out < p_max)) else None
+
+
+def ceiling_kw(fraction: float, p_max: float) -> float:
+    """The electrical ceiling inside a silent window, in kW: ``fraction`` of
+    nameplate ``p_max``, never under ``CAPACITY_FLOOR_FRACTION`` of it."""
+    return max(float(fraction), CAPACITY_FLOOR_FRACTION) * float(p_max)
+
+
+def no_level_left(config: Mapping[str, Any]) -> bool:
+    """Whether a kept schedule's ceiling (:func:`ceiling_kw`) is under a
+    declared on/off compressor's minimum power: the pump has no level to run
+    at, so every window step plans it off. A fraction of 1.0 caps nothing; an
+    undeclared compressor is the install probe's to judge at run time."""
+    cfg = EntryConfig.from_mapping(config)
+    fraction = cfg.silent_mode_power_fraction
+    return (bool(cfg.silent_mode_windows) and fraction is not None and fraction < 1.0
+            and declared_modulation(config) is False  # float noise is no refusal:
+            and ceiling_kw(fraction, cfg.heat_pump_max_power) < cfg.heat_pump_min_power - 1e-9)
 
 
 def compose(

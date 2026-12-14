@@ -5156,19 +5156,15 @@ def _pin_9644a454():
             and one["rain_anticipation_factor"] < two["rain_anticipation_factor"])
 
 
-def _svg_dhw_solve(hour=0, tank=42.0, cap20=None):
+def _svg_dhw_solve(hour=0, tank=42.0, p_max=None):
     """(OptimizationResult, the logged DHW active-step count) of a 24 h hot-water optimize."""
     import heatpump_optimizer.optimizer as om
-    from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
-    o = HeatPumpOptimizer(ThermalModel(ThermalParameters(dhw_enabled=True)), OptimizationConfig(
+    from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs
+    params = ThermalParameters(dhw_enabled=True, **({} if p_max is None else {"max_electrical_power": p_max}))
+    o = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(
         horizon_hours=24, time_step_minutes=60, target_temp=21.0, min_temp=19.0, max_temp=23.0))
     prices = np.array([0.5] * 6 + [1.0] * 10 + [3.0] * 4 + [1.0] * 4)
-    limits = None
-    if cap20 is not None:
-        caps = np.full(24, 6.0)
-        caps[20] = cap20
-        limits = SolveLimits(power_caps_extra=caps)
-    outdoor = 5.0 if cap20 is not None else -5.0
+    outdoor = 5.0 if p_max is not None else -5.0
     logged = []
 
     class _Grab(logging.Handler):
@@ -5183,8 +5179,7 @@ def _svg_dhw_solve(hour=0, tank=42.0, cap20=None):
             state=ThermalState(room_temperature=21.0, slab_temperature=25.0, outdoor_temperature=outdoor,
                                dhw_temperature=tank),
             start_time=datetime(2026, 1, 15, hour, 0),
-            forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(24, outdoor)),
-            **({"limits": limits} if limits is not None else {})))
+            forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(24, outdoor))))
     finally:
         om._LOGGER.removeHandler(grab)
         om._LOGGER.setLevel(level)
@@ -5195,9 +5190,9 @@ _SVG_CAPPED: list = []
 
 
 def _svg_capped():
-    """The 0.1 kW-capped hot-water solve, shared by three pins: (result, logged count, steps at exactly 0.1 kW)."""
+    """A 0.125 kW nameplate's hot-water solve (its run power floors at 0.1 kW), shared by three pins: (result, logged count, steps at exactly 0.1 kW)."""
     if not _SVG_CAPPED:
-        r, logged = _svg_dhw_solve(cap20=0.1)
+        r, logged = _svg_dhw_solve(p_max=0.125)
         _SVG_CAPPED.append((r, logged, int(np.sum(np.asarray(r.dhw_power_schedule, dtype=float) == 0.1))))
     return _SVG_CAPPED[0]
 
@@ -7057,13 +7052,12 @@ def _mpo_forecast(solar, precip=None, outdoor=None, n=None):
         np.full(n, 0.0) if outdoor is None else np.array(outdoor, dtype=float), 1.0)
 
 
-def _mpo_dhw_plan(cap=None, hour=6):
+def _mpo_dhw_plan(p_max=None, hour=6):
     """A 6-step hot-water + space solve from a 40 C tank starting at ``hour``:00 (the
-    default windows are 06-10 and 17-22), under a total-power cap of ``cap`` kW on
-    every step (None: uncapped)."""
+    default windows are 06-10 and 17-22), on a ``p_max`` kW nameplate (None: the default)."""
     from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
-    lim = SolveLimits() if cap is None else SolveLimits(power_caps_extra=np.full(6, cap))
-    res = _mpo_opt(dhw_enabled=True).optimize(inputs=SolveInputs(
+    lim = SolveLimits()
+    res = _mpo_opt(dhw_enabled=True, **({} if p_max is None else {"max_electrical_power": p_max})).optimize(inputs=SolveInputs(
         state=ThermalState(room_temperature=20.0, slab_temperature=22.0, outdoor_temperature=-5.0,
                            dhw_temperature=40.0),
         start_time=datetime(2026, 1, 15, hour, 0),
@@ -7497,10 +7491,10 @@ def _mpo_8d062eb9():
 
 
 def _mpo_dhw_floor_level():
-    """Two plans from 02:00, ahead of the 06:00 window. One is capped at 0.1 kW total, so its
+    """Two plans from 02:00, ahead of the 06:00 window. One is on a 0.125 kW nameplate, so its
     blocks sit at the planner's 0.1 kW floor, which dhw_planner.py calls an infeasibility, not a
-    plan. The other is uncapped, and its block is real heating."""
-    return _mpo_dhw_plan(0.1, hour=2), _mpo_dhw_plan(hour=2)
+    plan. The other is the default pump, and its block is real heating."""
+    return _mpo_dhw_plan(0.125, hour=2), _mpo_dhw_plan(hour=2)
 
 
 def _mpo_ac159d7b():
