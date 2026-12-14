@@ -1,0 +1,14 @@
+{
+  "id": "ci-4154-017574aa",
+  "role": "ci-runner",
+  "model": "flash",
+  "topic": "ci-4154",
+  "pr": 4154,
+  "head": "017574aa8654f77946d947b89e381c2122618f67",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/ci-4154-017574aa.md",
+  "return_refs": [
+    "refs/heads/probe/ci-4154-017574aa"
+  ],
+  "created_at": "2026-12-14T06:11:18Z"
+}
