@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T21:55:18Z",
+  "updated_at": "2026-12-14T22:00:57Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-14T21:55:17Z",
-      "step": "running card browser check"
+      "last_activity_at": "2026-12-14T22:00:57Z",
+      "step": "cleaning up temp file & checking card browser setup"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-14T21:55:17Z",
-      "step": "running archscore verification for PR #4297"
+      "last_activity_at": "2026-12-14T22:00:57Z",
+      "step": "running structure, typing & arch_instrument checks"
     },
     {
       "id": "rev-4299-d31a0884",
       "role": "reviewer",
       "started_at": "2026-12-14T21:37:26Z",
-      "last_activity_at": "2026-12-14T21:55:17Z",
-      "step": "running doc_claims, archscore & mutant probes"
+      "last_activity_at": "2026-12-14T22:00:57Z",
+      "step": "running closure.py & policy_lint for PR #4299"
     }
   ],
-  "load_avg": "6.29",
-  "mem_free_mb": 5426,
-  "note": "heartbeat due: 3/3 active; 0 free slots"
+  "load_avg": "7.37",
+  "mem_free_mb": 5467,
+  "note": "re-armed after watcher interrupt: 3/3 active; 0 free slots"
 }
