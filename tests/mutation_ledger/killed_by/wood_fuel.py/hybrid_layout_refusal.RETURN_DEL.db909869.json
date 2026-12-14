@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:hybrid_layout_refusal RETURN_DEL db909869",
+  "killed_by": "tests/features_model.py",
+  "old": "    return _HYBRID_LAYOUT_REFUSALS.get(layout) or (\"hybrid_with_wood\" if wood else None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=5."
+}

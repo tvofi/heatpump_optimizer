@@ -349,11 +349,7 @@ def _pump_heat_costs(prices: list[Any], cops: list[float], cooling: bool) -> lis
 
 
 def _planned_pump_kwh(p_sched: list[Any], cops: list[float], dt_hours: float) -> float:
-    total = 0.0
-    for i, power in enumerate(p_sched):
-        if i < len(cops) and power is not None and float(power) > 0.0:
-            total += float(power) * cops[i] * dt_hours
-    return total
+    return sum(max(0.0, float(p or 0.0)) * cops[i] * dt_hours for i, p in enumerate(p_sched) if i < len(cops))
 
 
 def _fuel_cost(result: Any, cost: float | None, avail_reason: str | None) -> float | None:
@@ -457,14 +453,14 @@ def step_price_field(
 
 def coordinator_payload(
     config: Mapping[str, Any] | None, *, flags: HybridFlags, observed_state: Observed,
-    reader_of: Callable[[], Any] | None = None, thermal_params: Any, thermal_model: Any,
+    reader_of: Callable[[], Any], thermal_params: Any, thermal_model: Any,
     result: Any, cooling: bool = False, dt_hours: float = 0.25,
 ) -> HybridSourceView:
     """Optional ``hybrid_source`` payload dict entry for coordinator data dicts."""
     if not configured(config):
         return {}
     cost_rd = (reader_of().read(CONF_HYBRID_SOURCE_COST_ENTITY)
-               if reader_of is not None and config.get(CONF_HYBRID_SOURCE_COST_ENTITY) else None)
+               if config.get(CONF_HYBRID_SOURCE_COST_ENTITY) else None)
     return {"hybrid_source": view_from_parts(
         config, flags=flags, observed_state=observed_state, cost_reading=cost_rd,
         thermal_params=thermal_params, thermal_model=thermal_model, result=result,
