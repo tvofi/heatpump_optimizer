@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-14T10:02:10Z",
-  "note": "dispatched (cloud-2)"
+  "state": "done",
+  "worker_conv": "ca425487c86f8f9087c9ed9ef5988190",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4271-e80db4b0",
+    "refs/heads/review/4271"
+  ],
+  "updated_at": "2026-12-14T10:08:07Z",
+  "note": "Fix review: merge 69690264b715 (CARRY over e21fbded2d54)"
 }
