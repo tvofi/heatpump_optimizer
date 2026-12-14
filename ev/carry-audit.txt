@@ -1,0 +1,157 @@
+head=44f79669cc3bbd249d9bc9fe16e2f132a434f25a
+=== carry_audit.py check on PR #4240 body ===
+NOTE body item fe229690: dismissed:closed by this diff
+NOTE body item d8763f9c: dismissed:the fee solve's basin is the solver's local-descent class, which the round's solver seam owns, and no check edit is owed
+NOTE body item 4ce7dd02: dismissed:R11-SEAM-solver-coopt's recorded scope, unmoved by this diff
+NOTE body item 619827e7: dismissed:closed by this diff
+NOTE body item e36e58d5: dismissed:`_lowest_arm` ships the lowest arm on every branched cycle the scan reads
+NOTE body item 54637350: R11-D0-GUESS-ENERGY-SEED: R11-D0-GUESS-ENERGY-SEED resolved on origin/handoff/audit-r11-roster
+NOTE body item 6a04e8c8: dismissed:the next owner-budget re-derivation reads the cut, which `COST_CUTS` already routes
+NOTE body item 040ae1e3: dismissed:the brief's command line, not a tree defect
+NOTE body item 997337e7: dismissed:`ci-autofix.md`'s `mutation-autofix` pins killed sites on the pull request
+NOTE body item 53b59ec8: dismissed:`ci-autofix.md`'s `mutation-autofix` pins killed sites on the pull request
+NOTE body item 084431b7: dismissed:the brief's command line, not a tree defect
+NOTE body item b072f32f: dismissed:`pr-contract` reads the pull request's author
+NOTE body item ac1c9e34: dismissed:`pr-contract` reads the pull request's author, not a commit's
+NOTE body item 617885f0: dismissed:the brief's command line, not a tree defect
+NOTE body item c4aec288: dismissed:the author of a merge commit reaches no check; `pr-contract` reads the pull request's author
+NOTE body item 61216e50: dismissed:`ci-autofix.md`'s `mutation-autofix` pins killed sites after the push
+NOTE body item 6b92a0e5: dismissed:the brief's command line, not a tree defect
+NOTE body item 098fe74e: dismissed:`tests / mutation` above already routes the 6 sites to mutation-autofix
+NOTE body item ecac4c8e: dismissed:the control is the intended route, and its cost is one full run
+NOTE body item 51fa200d: dismissed:the hand mutants are under `## Mutation proof
+NOTE body item 30314ada: dismissed:`ci-autofix.md`'s `mutation-autofix` pins the killed sites after the push
+CARRY-AUDIT: 21 finding item(s): 21 routed, 0 unrouted, 0 bad destination(s)
+CA_BODY_RC=0
+=== figure_lint.mjs ===
+  ok         python3 dev/audit/harnesses/features_freeze.py --check
+             `dev/audit/harnesses/features_freeze.py` is in the tree at this head
+  ok         python3 tests/structure.py
+             `tests/structure.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tests/entities.py
+             `tests/entities.py` is in the tree at this head
+  ok         python3 tests/env_drift.py --all
+             `tests/env_drift.py` is in the tree at this head
+  ok         python3 tests/closure.py selftest
+             `tests/closure.py` is in the tree at this head
+  ok         python3 tools/audit/seat/merge_train.py classify HEAD --pr 4240
+             `tools/audit/seat/merge_train.py` is in the tree at this head
+  unverified python3 $VP --repo . --head HEAD --base $(git merge-base origin/main HEAD) --body BODY.md
+             the path `$VP` is a template or an expansion, not a literal
+  ok         PYTHONPATH=tests/hastub python3 tools/audit/seat/features_block.py --prelude "exec(open('ss.pre').read())" "from types import SimpleNamespace as _SsNS" "_ss_pin_h = _SsNS("
+             `tools/audit/seat/features_block.py` is in the tree at this head
+  unverified git archive
+             `git archive` resolves; its flags are not checked -- git prints a man page rather than a flag list, and a list carried in this file would rot into false refusals
+  ok         PYTHONPATH=tests/hastub python3 tests/optimality.py
+             `tests/optimality.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tests/env_drift.py --all
+             `tests/env_drift.py` is in the tree at this head
+  unverified python3 vacuous_probe.py --repo . --head HEAD --base 72445a43ec218bdd3660a3439ce779401a98119b --body BODY.md
+             `vacuous_probe.py` does not look like a path in this tree
+  ok         PYTHONPATH=tests/hastub python3 tests/doc_claims.py
+             `tests/doc_claims.py` is in the tree at this head
+  unverified cd tests && PYTHONPATH=hastub:. python3 -c 'import replay; ...controls()'
+             python3 runs an inline script rather than a file
+  unverified python3 -c "print(601.6347*1.3273)"
+             python3 runs an inline script rather than a file
+  ok         python3 tests/closure.py no-copies
+             `tests/closure.py` is in the tree at this head
+  ok         python3 tests/comment_ratchet.py
+             `tests/comment_ratchet.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tests/mutation_table.py --pin-killed --base origin/main
+             `tests/mutation_table.py` is in the tree at this head
+  ok         PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh
+             `tools/pr/prepr.sh` is in the tree at this head
+  ok         GATE_SCOPE=auto ./tests/run.sh
+             `tests/run.sh` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tests/replay.py
+             `tests/replay.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_dhw_start_drop_scan.py scan
+             `dev/audit/harnesses/r11_dhw_start_drop_scan.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub bash tools/audit/seat/cloud-setup.sh --kernels python3 tests/optimality.py
+             `tools/audit/seat/cloud-setup.sh` is in the tree at this head
+  ok         tests/optimality.py
+             `tests/optimality.py` is in the tree at this head
+  ok         GOLDEN_MODE=drift PYTHONPATH=tests/hastub python3 tests/env_drift.py --all 9352f485a7
+             `tests/env_drift.py` is in the tree at this head
+  ok         python3 tools/audit/archscore/score.py --diff 9352f485a7d5c7ee8696ae7fe5b5a55fdaf3ffa1
+             `tools/audit/archscore/score.py` is in the tree at this head
+  ok         python3 tools/pr/ci_predict.py --base origin/main
+             `tools/pr/ci_predict.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tests/harness_headers.py
+             `tests/harness_headers.py` is in the tree at this head
+  ok         bash tools/pr/prepr.sh --self-test
+             `tools/pr/prepr.sh` is in the tree at this head
+  ok         tests/closure.py select
+             `tests/closure.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub bash tools/audit/seat/cloud-setup.sh --kernels python3 race_probe.py . away_setback mild_windy_rain
+             `tools/audit/seat/cloud-setup.sh` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tests/mutation_table.py --pin-killed --base origin/main --scripts tests/optimality.py
+             `tests/mutation_table.py` is in the tree at this head
+  ok         PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh BODY.md
+             `tools/pr/prepr.sh` is in the tree at this head
+  unverified OPENBLAS_CORETYPE=<k> python3 fee_probe.py
+             `fee_probe.py` does not look like a path in this tree
+  ok         PYTHONPATH=tests/hastub bash tools/audit/seat/cloud-setup.sh --kernels python3 tools/audit/seat/features_block.py --prelude 'from golden import make as _mk_golden, START as _G_START' "# --- #1 null control and directional shift at the solver" "# --- #7 the projection"
+             `tools/audit/seat/cloud-setup.sh` is in the tree at this head
+  ok         OPENBLAS_CORETYPE=Nehalem PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_d0_solver_basins.py probe flat
+             `dev/audit/harnesses/r11_d0_solver_basins.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_d0_solver_basins.py screen winter_typical winter_moderate flat
+             `dev/audit/harnesses/r11_d0_solver_basins.py` is in the tree at this head
+  ok         python3 tests/replay.py --fixture tests/replay/owner-2026-10-30-away.json
+             `tests/replay.py` is in the tree at this head
+  ok         python3 tests/replay.py --fixture tests/replay/synthetic-dhw-only.json
+             `tests/replay.py` is in the tree at this head
+  unverified PYTHONPATH=tests/hastub:tests python3 -c
+             python3 runs an inline script rather than a file
+  ok         tests/entities.py
+             `tests/entities.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests python3 dev/audit/harnesses/r11_d0_solver_basins.py probe winter_typical winter_moderate flat
+             `dev/audit/harnesses/r11_d0_solver_basins.py` is in the tree at this head
+  ok         tests/doc_claims.py
+             `tests/doc_claims.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tests/stress.py
+             `tests/stress.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tests/stress.py --record-budgets
+             `tests/stress.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_two_descent_arm_scan.py scan
+             `dev/audit/harnesses/r11_two_descent_arm_scan.py` is in the tree at this head
+  ok         GOLDEN_MODE=drift PYTHONPATH=tests/hastub python3 tests/env_drift.py --all a5dbe3d3a034ea81adbedcbfd967bed407465dd1
+             `tests/env_drift.py` is in the tree at this head
+  ok         python3 tools/audit/archscore/score.py --diff a5dbe3d3a034ea81adbedcbfd967bed407465dd1
+             `tools/audit/archscore/score.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests bash tools/audit/seat/cloud-setup.sh --kernels python3 dev/audit/harnesses/r11_d0_solver_basins.py probe flat
+             `tools/audit/seat/cloud-setup.sh` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub:tests bash tools/audit/seat/cloud-setup.sh --kernels python3 tests/optimality.py
+             `tools/audit/seat/cloud-setup.sh` is in the tree at this head
+  ok         GOLDEN_MODE=drift PYTHONPATH=tests/hastub:tests python3 tests/env_drift.py --all 2a800b87ac
+             `tests/env_drift.py` is in the tree at this head
+  ok         python3 tools/audit/archscore/score.py --diff 2a800b87acb76366ab2b3804afd40e61dc1d1116
+             `tools/audit/archscore/score.py` is in the tree at this head
+  unverified PYTHONPATH=tests/hastub python3 <script>
+             the path `<script>` is a template or an expansion, not a literal
+
+FIGURES: 45 resolved, 8 not verified, 0 refused
+FIGURE_RC=0
+NOTE body item fe229690: dismissed:closed by this diff
+NOTE body item d8763f9c: dismissed:the fee solve's basin is the solver's local-descent class, which the round's solver seam owns, and no check edit is owed
+NOTE body item 4ce7dd02: dismissed:R11-SEAM-solver-coopt's recorded scope, unmoved by this diff
+NOTE body item 619827e7: dismissed:closed by this diff
+NOTE body item e36e58d5: dismissed:`_lowest_arm` ships the lowest arm on every branched cycle the scan reads
+NOTE body item 54637350: R11-D0-GUESS-ENERGY-SEED: R11-D0-GUESS-ENERGY-SEED resolved on origin/handoff/audit-r11-roster
+NOTE body item 6a04e8c8: dismissed:the next owner-budget re-derivation reads the cut, which `COST_CUTS` already routes
+NOTE body item 040ae1e3: dismissed:the brief's command line, not a tree defect
+NOTE body item 997337e7: dismissed:`ci-autofix.md`'s `mutation-autofix` pins killed sites on the pull request
+NOTE body item 53b59ec8: dismissed:`ci-autofix.md`'s `mutation-autofix` pins killed sites on the pull request
+NOTE body item 084431b7: dismissed:the brief's command line, not a tree defect
+NOTE body item b072f32f: dismissed:`pr-contract` reads the pull request's author
+NOTE body item ac1c9e34: dismissed:`pr-contract` reads the pull request's author, not a commit's
+NOTE body item 617885f0: dismissed:the brief's command line, not a tree defect
+NOTE body item c4aec288: dismissed:the author of a merge commit reaches no check; `pr-contract` reads the pull request's author
+NOTE body item 61216e50: dismissed:`ci-autofix.md`'s `mutation-autofix` pins killed sites after the push
+NOTE body item 6b92a0e5: dismissed:the brief's command line, not a tree defect
+NOTE body item 098fe74e: dismissed:`tests / mutation` above already routes the 6 sites to mutation-autofix
+NOTE body item ecac4c8e: dismissed:the control is the intended route, and its cost is one full run
+NOTE body item 51fa200d: dismissed:the hand mutants are under `## Mutation proof
+NOTE body item 30314ada: dismissed:`ci-autofix.md`'s `mutation-autofix` pins the killed sites after the push
+CARRY-AUDIT: 21 finding item(s): 21 routed, 0 unrouted, 0 bad destination(s)

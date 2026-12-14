@@ -1,0 +1,106 @@
+head=44f79669cc3bbd249d9bc9fe16e2f132a434f25a
+=== merge_train.py classify ===
+Mon Dec 14 12:54:39 AM UTC 2026
+WAIT 44f79669cc3bbd249d9bc9fe16e2f132a434f25a pending: gate red: none
+CLASSIFY_RC=3
+=== CI run 49178414013 jobs ===
+151285288371	cancel-superseded	completed	success
+151285288690	prelude	completed	success
+151285755603	arch-score / arch-score	completed	success
+151285755649	validate / validate-hacs	completed	success
+151285755701	governance / instrument-self-tests	completed	success
+151285755716	hassfest / hassfest	completed	success
+151285755726	governance / policy-docs	completed	success
+151285755760	codeql / Analyze (python)	completed	success
+151285755768	governance / env-matrix	completed	success
+151285755780	codeql / Analyze (javascript-typescript)	completed	success
+151285755781	tests / closure-scope	completed	success
+151285755782	tests / nightly-status	completed	success
+151285755785	tests / briefs	completed	success
+151285755786	codeql / Analyze (actions)	completed	success
+151285755840	tests / mutation	completed	success
+151285755846	governance / wave-script	completed	success
+151285755971	budget-raise-gate / budget-raise-gate	completed	failure
+151285756758	kernel-points	completed	skipped
+151285757315	governance / record	completed	skipped
+151286512949	tests / arch-instrument	completed	success
+151286512987	tests / browser	completed	success
+151286513016	tests / fast (3.14, 2/4)	completed	success
+151286513018	tests / typing	completed	success
+151286513029	tests / coverage	completed	success
+151286513038	tests / closures	completed	success
+151286513050	tests / fast (3.14, 1/4)	completed	success
+151286513063	tests / fast (3.14, 3/4)	completed	success
+151286513078	tests / fast (3.14, 4/4)	completed	success
+151286513104	tests / replay	completed	success
+151286514552	tests / nightly-ha	completed	skipped
+151295556114	tests / claims-autofix	completed	skipped
+151303713472	tests / closures-autofix	completed	skipped
+151304814050	tests / mutation-autofix	completed	skipped
+151304814102	tests / mutation-pins	completed	skipped
+151316295151	tests / coverage-ratchet	completed	success
+151316295188	tests / lane-proofs	completed	success
+151316295216	tests / graders-head-copy	in_progress	
+151316296565	tests / ci-ratchet	completed	skipped
+=== CI run 49182672915 jobs ===
+151299030760	prelude	completed	success
+151299031030	cancel-superseded	completed	success
+151299504155	budget-raise-gate / budget-raise-gate	completed	success
+151299505482	hassfest	completed	skipped
+151299505821	kernel-points	completed	skipped
+151299505826	arch-score	completed	skipped
+151299505959	tests	completed	skipped
+151299506282	validate	completed	skipped
+151299506366	codeql	completed	skipped
+151299506404	governance	completed	skipped
+151300458539	gate	completed	failure
+151300459222	pr-contract	completed	skipped
+151300995489	sweep-self	completed	skipped
+=== CI mutation & fast 4/4 & budget-raise-gate & arch-score ===
+Mon Dec 14 12:48:37 AM UTC 2026
+2026-12-13T23:27:16.4979618Z MUTATION TABLE -- scope changed: 1 production file(s) whose code this diff adds or modifies
+2026-12-14T00:21:36.4908888Z   ok    custom_components/heatpump_optimizer/optimizer.py:2127 CLAMP_DROP  -- killed by tests/features.py
+2026-12-14T00:21:36.4909522Z   ok    custom_components/heatpump_optimizer/optimizer.py:2127 RETURN_DEL  -- killed by tests/features.py
+2026-12-14T00:21:36.4910004Z   ok    custom_components/heatpump_optimizer/optimizer.py:2293 CLAMP_DROP  -- killed by tests/env_drift.py
+2026-12-14T00:21:36.4910640Z MUTATION TABLE PASSED
+Mon Dec 14 12:48:58 AM UTC 2026
+--- task-469 ---
+=== PROBE 6013 LINE_REVERT (DIRECT MUTANT) ===
+--- task-500 ---
+=== fast job 151286513078 ===
+2026-12-13T23:43:07.5001532Z diffs outside MAY_DRIFT_JUDGED_KEYS are exempt. Plan drift
+2026-12-13T23:43:07.5002422Z NO UNCLAIMED DRIFT: 56 scenario(s) checked against cd24b20638d4df576d032c8e08e5da13f350aa26
+2026-12-13T23:43:07.5099612Z ALL 46 BOOST DRIFT CHECKS PASSED
+2026-12-13T23:43:07.5099715Z ########## python3 tests/optimality.py ##########
+2026-12-13T23:43:07.5107316Z   SLOT: tests/optimality.py joins a heavy slot as run.sh-2367
+2026-12-13T23:43:07.5128380Z ALL 96 OPTIMALITY CHECKS PASSED
+2026-12-13T23:43:07.5425637Z ALL CARD CHECKS PASSED
+2026-12-13T23:43:07.5432969Z        0s  python3 tests/env_drift.py --claims-only cd24b20638d4df576d032c8e08e5da13f350aa26
+2026-12-13T23:43:07.5433682Z      239s  python3 tests/env_drift.py --all cd24b20638d4df576d032c8e08e5da13f350aa26
+2026-12-13T23:43:07.5433943Z      171s  python3 tests/optimality.py
+2026-12-13T23:43:07.5434630Z SHARD 4/4: 16 TEST SCRIPT(S) PASSED HERE; the other shards' jobs report theirs
+2026-12-13T23:43:07.5434698Z ALL TEST SCRIPTS PASSED
+2026-12-14T00:09:29.7012760Z RAISE tests/stress_budgets.json: summer/2z/dhw/pin-off.ratio: 2.55 -> 2.96 (a cap went up)
+2026-12-14T00:09:29.7013424Z RAISE tests/stress_budgets.json: summer_negative/1z/dhw.ratio: 2.96 -> 3.14 (a cap went up)
+2026-12-14T00:09:29.7014144Z RAISE tests/stress_budgets.json: summer_negative/2z/dhw.ratio: 2.74 -> 3.39 (a cap went up)
+2026-12-14T00:09:29.7014754Z RAISE tests/stress_budgets.json: typical_slab/shoulder.ratio: 26.18 -> 31.92 (a cap went up)
+2026-12-14T00:09:29.7015345Z RAISE tests/stress_budgets.json: typical_slab/winter.ratio: 3.76 -> 4.2 (a cap went up)
+2026-12-14T00:09:29.7015908Z RAISE tests/stress_budgets.json: winter/1z/dhw.ratio: 4.85 -> 5.99 (a cap went up)
+2026-12-14T00:09:29.7016582Z RAISE tests/stress_budgets.json: winter/2z/dhw.ratio: 33.88 -> 52.49 (a cap went up)
+2026-12-14T00:09:29.7017254Z RAISE tests/stress_budgets.json: winter/cycle.ratio: 60.73 -> 84.45 (a cap went up)
+2026-12-14T00:09:29.7017793Z RAISE tests/stress_budgets.json: winter/pv.ratio: 32.89 -> 46.18 (a cap went up)
+2026-12-14T00:09:29.7018345Z RAISE tests/stress_budgets.json: winter/pv+cycle.ratio: 60.35 -> 87.47 (a cap went up)
+2026-12-14T00:09:29.7019183Z RAISE tests/stress_budgets.json: winter/tariff.ratio: 48.97 -> 81.63 (a cap went up)
+2026-12-14T00:09:29.7019758Z RAISE tests/stress_budgets.json: winter/tariff+cycle.ratio: 49.39 -> 69.09 (a cap went up)
+2026-12-14T00:09:29.7020334Z RAISE tests/stress_budgets.json: winter/tariff+pv.ratio: 47.25 -> 75.56 (a cap went up)
+2026-12-14T00:09:29.7020918Z RAISE tests/stress_budgets.json: winter/tariff+pv+cycle.ratio: 53.0 -> 70.67 (a cap went up)
+2026-12-14T00:09:29.7021509Z RAISE tests/stress_budgets.json: winter_extreme/1z/dhw.ratio: 3.68 -> 4.23 (a cap went up)
+2026-12-14T00:09:29.7022094Z RAISE tests/stress_budgets.json: winter_extreme/2z/dhw.ratio: 51.59 -> 66.21 (a cap went up)
+2026-12-14T00:09:29.7022677Z RAISE tests/stress_budgets.json: winter_mild/1z/dhw.ratio: 21.5 -> 22.62 (a cap went up)
+2026-12-14T00:09:29.7023241Z RAISE tests/stress_budgets.json: winter_mild/2z/dhw.ratio: 42.54 -> 55.79 (a cap went up)
+2026-12-14T00:09:29.7023680Z RESULT budget_raises=36 count
+2026-12-14T00:09:29.7024383Z PASS: an agent approved this head 44f79669cc3b under tvofi's account, declared as an agent's, under mandate 6893738184 (scope all, from 2026-11-15T11:38Z until 2026-12-15T12:00Z)
+=== ARCH-SCORE ===
+2026-12-13T23:27:44.4545932Z Architecture score: dS +0.0000 NULL
+2026-12-13T23:27:44.4546518Z PASS: dS +0.0000 NULL, no gate metric rose
+=== TASK-683 ===

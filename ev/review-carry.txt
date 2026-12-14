@@ -1,0 +1,114 @@
+review_carry: 907894c7d -> 44f79669c  main=origin/main
+  branch-only commits: 5
+  why: tests/structure_budgets.json at 44f79669cc3bbd249d9bc9fe16e2f132a434f25a is not the reviewed head 907894c7d434247b6375ee9b6ae330f5b500b5b8 merged onto cd24b20638d4df576d032c8e08e5da13f350aa26, main's driver output on them, nor what a carried bot commit wrote
+  d0f679945  Merge remote-tracking branch 'origin/main' into fix/r11-d0-solver-basins-p2-optc-r2
+  7fbfd2ff8  structure: record class_excess_loc 16759 -> 16740 (improvement measured at the merged tree of #4240 over main 2757ee47)
+  c9db4841e  Merge the #4240 handoff 7fbfd2ff into the PR head d0f67994
+  2f38104e6  ci: merge main
+  44f79669c  ci: merge main
+review_carry: FRESH-REVIEW
+RC_DEFAULT=1
+=== diff --stat 907894c7d4..44f79669cc -- custom_components/ ===
+ .../heatpump_optimizer/config_flow.py              |  32 ++++--
+ .../heatpump_optimizer/coordinator.py              |  17 ++-
+ .../heatpump_optimizer/dhw_charges.py              |  26 +++++
+ .../heatpump_optimizer/dhw_planner.py              |  60 ++++++----
+ custom_components/heatpump_optimizer/flow_meter.py |   9 +-
+ .../heatpump_optimizer/heat_energy.py              |  33 ++++--
+ custom_components/heatpump_optimizer/optimizer.py  | 126 ++++++++++-----------
+ .../heatpump_optimizer/pump_arbiter.py             |  18 ++-
+ .../heatpump_optimizer/pump_signals.py             |  10 ++
+ .../heatpump_optimizer/silent_mode.py              |  21 +++-
+ custom_components/heatpump_optimizer/strings.json  |   2 +
+ .../heatpump_optimizer/translations/da.json        |   2 +
+ .../heatpump_optimizer/translations/de.json        |   2 +
+ .../heatpump_optimizer/translations/en.json        |   2 +
+ .../heatpump_optimizer/translations/fi.json        |   2 +
+ .../heatpump_optimizer/translations/nb.json        |   2 +
+ .../heatpump_optimizer/translations/sv.json        |   2 +
+ 17 files changed, 230 insertions(+), 136 deletions(-)
+=== diff --stat cd24b20638..44f79669cc -- VERSION manifest RELEASE_NOTES ===
+=== commit trailers cd24b20638..44f79669cc ===
+44f79669cc3bbd249d9bc9fe16e2f132a434f25a ci: merge main
+2f38104e69d2aef8b9092f9b73958c7b18a02cae ci: merge main
+c9db4841e45ba654ace62084e229d4baebf3fd31 Merge the #4240 handoff 7fbfd2ff into the PR head d0f67994
+7fbfd2ff8d69ba9c9515795cc559a333f7c44ffb structure: record class_excess_loc 16759 -> 16740 (improvement measured at the merged tree of #4240 over main 2757ee47)
+d0f6799453885af264e953036fd42a78da6f870f Merge remote-tracking branch 'origin/main' into fix/r11-d0-solver-basins-p2-optc-r2
+907894c7d434247b6375ee9b6ae330f5b500b5b8 Merge commit 'cb572230e2f3df8b8f13e39fde0dfe095a17c496' into fix/r11-d0-solver-basins-p2-optc-r2
+cd3448d2f8bea242d41197e9a9141cd4d2bc9059 ci: merge main
+cb572230e2f3df8b8f13e39fde0dfe095a17c496 Merge origin/main 98f4f5e892 into fix/r11-d0-solver-basins-p2-optc-r2
+6c0ff30c4901dc3f0bfb1cfd7885e6aa70f69887 R11-D0-SOLVER-BASINS-P2: net the merged _ss_ first-solve check back to the frozen features.py size
+4d8fa991ad71bdda205fa6e74d94461a05e12284 Merge the #4240 merge-main handoff f1b9880e into the PR head 4d1ad069
+f1b9880ecf7278698824f39acd0412d5b1848c54 claim: start_below_band moves at the merge of origin/main 72445a43ec
+9b3a17765864e5962141f9567673b2e7fe8dc78e structure: re-record class_excess_loc 16752 -> 16758 and module_excess_loc 21544 -> 21546 at the merge of origin/main 72445a43ec
+a97a364178f836c5c8c1abe7116b68bed77ca83f Merge origin/main 72445a43ec into fix/r11-d0-solver-basins-p2-optc-r2
+4d1ad0698da1f8360a9c51fe5efa8b3249da0825 Merge remote-tracking branch 'origin/main' into fix/r11-d0-solver-basins-p2-optc-r2
+b184798280790bce71fe8d107e21170d17d17b56 Merge remote-tracking branch 'origin/main' into fix/r11-d0-solver-basins-p2-optc-r2
+531a88ff00798cb44f0b3ea7803fafe14d3c05e4 Merge commit '5c2e08034bc553ec5820b8b338f79e75878bbe47' into fix/r11-d0-solver-basins-p2-optc-r2
+5c2e08034bc553ec5820b8b338f79e75878bbe47 structure: record class_excess_loc 16792 -> 16789 at the merge with origin/main 2c6ade6f
+f773db66b24170e0b3b71d31a1b4c21aa2e6257b Merge remote-tracking branch 'origin/main' into work
+2711397ffed89d6dc3d406a525fc0f7bafe71daf Merge commit 'a9679598ed84a993494692c9f8443c486fc527e9' into fix/r11-d0-solver-basins-p2-optc-r2
+a9679598ed84a993494692c9f8443c486fc527e9 merge main into fix/r11-d0-solver-basins-p2-optc-r2: claimed_drift keeps main's 10.4.4 header and this branch's own R11-D0-SOLVER-BASINS-P2 claims (away_setback, mild_windy_rain); main's settings-find config_flow claim is main's
+e4523fb01ef11c4fa62e828865f0caa83367abb3 Merge commit '6b34512fc911f72f78cc747ff3059485d8e8ec55' into fix/r11-d0-solver-basins-p2-optc-r2
+6b34512fc911f72f78cc747ff3059485d8e8ec55 closures: the drop scan as an inert read of tests/harness_headers.py (ci_predict --apply-inert)
+248617e021ea6873df1b7b07b474aea5d657be7b harness: r11_dhw_start_drop_scan.py, each DHW first-solve start gated off per zone count
+99eb06ed0a765e700bac72ff80ae0803fa641a83 features freeze: record the line cap 106244 -> 106242 at the merged head
+a329f341225b66083b9557a96406a21145d3dd82 Revert the single-zone five-start gate (43cc987ec8): it ships horizon_48h worse
+17c63a7252021ada5198f382e49404b35cd0fd3d Revert "optimality: pin the guess-energy 0.35x start as two-zone only"
+09de1f26327319bde2f3084cf17df4c093cee778 optimality: pin the guess-energy 0.35x start as two-zone only
+43cc987ec82dcc1166a0b009061ab16373fc9e66 optimizer: a single zone's DHW first space solve keeps main's five starts
+7914a1db08408d0fd6ea1ffe4705d827f5dd01e1 structure: record module_excess_loc 21561 -> 21559 at the merge with origin/main 9352f485a7
+69316e64f453fad8a8525a0129d76448ede6afc8 ci: merge main
+7a1ff6d2fc437b44f0f819dcdceb754e814968b0 ci: merge main
+177eb68a3bbc718d7bf8e97705c1422c67ca13e4 ci: merge main
+dfd33cdf5992d81c1288c50b28f3b6155a0d0c54 ci: merge main
+841bf202a8eb4290173e44c107503d12a22ab1c6 Merge commit 'c51651cc72f2451b25cf3790487f6b2d1326c0ef' into fix/r11-d0-solver-basins-p2-optc-r2
+c51651cc72f2451b25cf3790487f6b2d1326c0ef Merge origin/main b6d33394 into R11-D0-SOLVER-BASINS-P2
+6211b1272a41d54e98ad82fb14bd812b04bd08f5 Merge remote-tracking branch 'origin/main' into HEAD
+854eb986b4335aa5d62fc9e05b91d6b6ead673ea test: race a single-zone DHW cell the thermostat 0.20x seed wins (#4240 review)
+d08f5178fb44947c65e28f116cec556a0e8a5a7b Revert "test: the DHW path's thermostat 0.20x seed is a two-zone start only (#4240 review)"
+9dbd9e8f3b67e68b9e9f68aa768b0168d8e6c259 Revert "fix: gate the DHW path's thermostat 0.20x seed to two zones (#4240 review)"
+865bac0a61e245054e86186998a980af0ec2283c fix: gate the DHW path's thermostat 0.20x seed to two zones (#4240 review)
+35261b63718d42c7c68c31c075e009df487eafc9 test: the DHW path's thermostat 0.20x seed is a two-zone start only (#4240 review)
+8d246132595eba0c58b5cd56624cc5912f78ebc4 ci: merge main
+ee1f4a5ee894e51138e9ff032dee5eaa4f9a22e2 Merge commit '1dff68fc01c8fd3b0bea6a5547175f20ba533aa8' into fix/r11-d0-solver-basins-p2-optc-r2
+1dff68fc01c8fd3b0bea6a5547175f20ba533aa8 Merge commit '9e483860a528945c2e577fa7823c8b3dc10bdb9a' into work-4240
+e328f958a10390749b3cf2dabf66600edf410102 R11-D0-SOLVER-BASINS-P2: pin the ranked clip's CLAMP_DROP, killed by tests/optimality.py (mutation_table.py --pin-killed)
+9e483860a528945c2e577fa7823c8b3dc10bdb9a ci: merge main
+56d9f8b504a286583b4e774a9b5be03572e2081e R11-D0-SOLVER-BASINS-P2: every start of the DHW path's space set lies inside the DHW charge's headroom (kills optimizer.py _dhw_space_starts' ranked clip CLAMP_DROP, 'over 2.0' with it dropped)
+923da81333dc9678462a8e4d21f2f024228feeca R11-D0-SOLVER-BASINS-P2: disposition the guess-energy 0.20x seam with its per-kernel measurement and carry it to #3785; the seed's production commit is reverted
+259dd96670120ae91117a03d62a644657ace023a R11-D0-SOLVER-BASINS-P2: drop the comment-only R11-SEAM-product-text block main's v10.3.1 stamp emptied and the driver merge carried back
+0d1ee865a8ece076ab5af7b072065c6b48b15f0c R11-D0-SOLVER-BASINS-P2: pay the guess-seed lines inside _dhw_space_starts (docstring re-flowed, start list two lines); structure re-recorded down (module_excess_loc 21576 -> 21575)
+b1b40f8de5d5d3de0d8b2110447c866b8312e401 R11-D0-SOLVER-BASINS-P2: the DHW path's first space solve also seeds on the guess's energy at 0.20x, two-zone only, as the space-only path does (flat two-zone 108.632169 -> 108.459112, Haswell)
+e37659f8004e4b28b8f8cd170f6445683949364e R11-D0-SOLVER-BASINS-P2: the D0-s1-01 race challenges with the guess's 0.20x anchor again (failing test, flat two-zone +0.173058 on Haswell)
+308922ce70e46f405067b6318182c4020b4e14ee ci: re-record closures
+b4a203eb66707903dcf063a1f541774cb41fcd08 ci: merge main
+47b31461eaaaa1fe5546bdd72208393aac4d6a62 ci: pin killed mutants
+9c0110ab69ecb5f657052ddf3ba25730fa66d69c record: the delivery row for #4240
+2a16a42e820f2399d96ffa93a444fc48d13dc93b Merge remote-tracking branch 'origin/main' into fix/r11-d0-solver-basins-p2-optc-r2
+4f14cda4a29cef45d8340e9ca34f0bba09567c90 R11-D0-SOLVER-BASINS-P2: the first-solve start-set check in features.py back to its base's nine lines
+6b4b1d604d22b2d914a8cefae9dd0f58df988a2c structure: re-record the table at the main merge (recorded_at 13ff565ec0)
+e75805fad3a4b73597232c048cd0bc4256ea070b Merge remote-tracking branch 'origin/main' into work-optc-r2
+ca072bf61b2b51fba15f248440ac8f95582ae516 R11-D0-SOLVER-BASINS-P2: features.py's two _solve_space drivers take the reference argument; the first-solve start-set pin reads the seven-start design
+85b82cc05751dde1379cf7903783f5a18998870f R11-D0-SOLVER-BASINS-P2: the D0-s1-01 race challenges with the two seeds the fix claims, not wider anchors
+06db965b3eaed501e06489e3191f020d2d3dcb7f R11-D0-SOLVER-BASINS-P2: the seed builder's ranked start returns a float ndarray (typing ruler: no-any-return 1 -> 0)
+68edfc3129215ded31fadadaefc5f81ae92c75e0 R11-D0-SOLVER-BASINS-P2: the owner budget at the rule's own 782.6878, and the replay job's cap at 77 minutes its headroom control requires
+50759ff20a19d82e0e585c030cd44ccc68e8f091 R11-D0-SOLVER-BASINS-P2: re-scale stress.py's solve and sweep budgets and the table's DHW rows by the seven-start cost
+43fedb5ba6c1577b69c5ab87330ca1d15cffcfb1 R11-D0-SOLVER-BASINS-P2: raise the owner replay's cpu_ratio budget 589.6842 -> 782.7022 by its own rule, the seven-start cut declared
+4d3749207d7427023a4abb5d35387025ac913f4b R11-D0-SOLVER-BASINS-P2: split the seed builder's docstring sentence under the 40-word comment ratchet
+7bd624b473646b8eb8e6ca4f26d2d5065b5cc6b5 R11-D0-SOLVER-BASINS-P2: the DHW path's thermostat 0.35x seed is a two-zone start only
+9e292efbfc9a05303d29a867a4f12ac2c36d8808 Merge remote-tracking branch 'origin/main' into fix/r11-d0-solver-basins-p2-optc
+da351f7544cc6fce0a497e1f112076df6ff9999b R11-D0-SOLVER-BASINS-P2: confidence_margins no longer moves at seven starts; drop its claim
+298d6f8b4d2d968ef1cc65ac25d7529f07e8edf4 R11-D0-SOLVER-BASINS-P2: keep the smooth guess in the DHW first-solve set (seven starts); the arm scan reads the first solve and the shipped arm
+a53a1012317e1d3265a724ed73cc9f59cbe76492 R11-D0-SOLVER-BASINS-P2: re-record tests/optimality.py's closure (golden.py import)
+cc552895e77d1b9567abb1f68edcaa72ac3af3d8 R11-D0-SOLVER-BASINS-P2: drop the four pins whose lines this branch rewrote
+26260519d3e8168e8eb6abd430423075431e0e24 R11-D0-SOLVER-BASINS-P2: classify the arm-scan harness inert
+8b6a4ea9e39b061ddc508cd81262d45db62014d4 R11-D0-SOLVER-BASINS-P2: claim the three fixtures the DHW first-solve seeds move
+0f86c105e51fc1c51c65df21d740a9258f001480 R11-D0-SOLVER-BASINS-P2: the two-descent arm scan (carry 4's instrument)
+e47a2fe78f00dffdfa2c5aca1ab2ffa255408d92 R11-D0-SOLVER-BASINS-P2: the D0-s1-01 challenger takes the smooth guess and its energy from the seed builder's own input
+9870f54c90831e95884913be5b15e3c586f9fe7e R11-D0-SOLVER-BASINS-P2: re-record structure budgets down (module_excess_loc, class_excess_loc)
+b59c8472343b296626721dfcb68934972bae43a3 R11-D0-SOLVER-BASINS-P2: pay optimizer.py's lines: the start sets and the cap re-solve's starts as single expressions
+44ed229f0f14e140ae6538f016e869d7c80666bb R11-D0-SOLVER-BASINS-P2: one byte-identical start filter for both solve paths' start sets
+b392e366cd29d06454ee3defaf7d9e613312ac9e R11-D0-SOLVER-BASINS-P2: the DHW path's first space solve seeds on the reference thermostat's energy (D0-s1-01)
+0f25d2b22df71d804fa49899eb1f076a7670979a R11-D0-SOLVER-BASINS-P2: the DHW path's first space multi-start reaches its anchored seeds' plan (failing test, D0-s1-01)
+NO_TRAILERS

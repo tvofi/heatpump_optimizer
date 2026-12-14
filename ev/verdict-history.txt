@@ -1,0 +1,7 @@
+ff2b27060c verdict: #4240 Fix review: merge 907894c7d434247b6375ee9b6ae330f5b500b5b8
+c301bd250e verdict: #4240 Fix review: blocked 4d8fa991ad71bdda205fa6e74d94461a05e12284 tests-red: the merge resolution grows tests/features.py to 106245 lines above the frozen manifest's 106242, so tests/entities.py's freeze check fails and tests / fast (3.14, 1/4) is red
+70435ebf9c verdict: #4240 Fix review: merge b184798280790bce71fe8d107e21170d17d17b56
+33be4842b0 verdict: #4240 Fix review: merge 2711397ffed89d6dc3d406a525fc0f7bafe71daf
+a3783e829b verdict: #4240 Fix review: merge e4523fb01ef11c4fa62e828865f0caa83367abb3
+7cf0d2d668 verdict: #4240 Fix review: blocked ee1f4a5ee894e51138e9ff032dee5eaa4f9a22e2 metric-gamed: tests/stress_budgets.json single-zone DHW rows are raised for the thermostat 0.20x seed, which wins no single-zone cell on any kernel; gated two-zone only it keeps all 95 optimality checks green on SkylakeX Haswell Sandybridge Nehalem
+068604afc7 verdict: #4240 Fix review: blocked 9c0110ab69ecb5f657052ddf3ba25730fa66d69c class-open: flat two-zone DHW first space solve ships 108.632169 while the guess-energy 0.20x seed reaches 108.459112 on Haswell at base and head; the race drops that seed as Nehalem-only
