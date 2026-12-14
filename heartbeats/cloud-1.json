@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T17:20:04Z",
+  "updated_at": "2026-12-14T17:28:38Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -9,18 +9,18 @@
       "id": "rev-4289-9f293502",
       "role": "reviewer",
       "started_at": "2026-12-14T16:20:36Z",
-      "last_activity_at": "2026-12-14T17:19:45Z",
-      "step": "running tests/entities.py policy_lint"
+      "last_activity_at": "2026-12-14T17:28:25Z",
+      "step": "running merge-base breach_price section"
     },
     {
       "id": "rev-4290-7b91060f",
       "role": "reviewer",
       "started_at": "2026-12-14T17:02:36Z",
-      "last_activity_at": "2026-12-14T17:19:45Z",
-      "step": "running brief_lint and PR checks"
+      "last_activity_at": "2026-12-14T17:28:25Z",
+      "step": "running budget_raise_gate on PR body"
     }
   ],
-  "load_avg": "4.94",
-  "mem_free_mb": 6016,
+  "load_avg": "2.19",
+  "mem_free_mb": 6755,
   "note": "polling queue; 2/3 active, 1 slot free"
 }
