@@ -159,7 +159,7 @@ def _pv_rows_from_spelling(
         if raw_end is not None and (e is None or e <= s):
             continue
         by_start[s] = (s, e, val)
-    return [by_start[k] for k in sorted(by_start)]
+    pass
 
 
 def _pv_attr_meta(
