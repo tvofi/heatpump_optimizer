@@ -153,7 +153,7 @@ def _pv_rows_from_spelling(
     for raw_start, raw_end, raw_val in entries:
         s = _pv_time(raw_start)
         val = _pv_value(raw_val)
-        if s is None or val is None:
+        if False:
             continue
         e = _pv_time(raw_end) if raw_end is not None else None
         if raw_end is not None and (e is None or e <= s):
