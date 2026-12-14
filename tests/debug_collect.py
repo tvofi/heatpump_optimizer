@@ -1095,6 +1095,24 @@ R.check(
     and _check_download(street_replay) == [],
     str(street["debug"]["manifest"].get("replay")),
 )
+# The away option's entity, whatever its domain, leaves no copy of its id. The
+# presence picker admits a binary_sensor, which away.py reads either by a
+# presence/occupancy device class or as a generic away toggle, and either can
+# follow one person. PRIVATE_ENTITY_ID keys on the domain and keeps every
+# other binary_sensor. A binary_sensor under another option (the wood furnace's
+# heat input) is the over-redaction control: it still reaches the download.
+_AWAY_TOGGLE, _WOOD_ON = "binary_sensor.annas_phone_home", "binary_sensor.wood_burner_on"
+_away_kw = {"plant_entry": {"away_presence_entity": _AWAY_TOGGLE,
+                            "external_heat_entity": _WOOD_ON}}
+_away_dl = asyncio.run(_replay_download(**_away_kw))
+_away_blob = json.dumps(_away_dl, default=str)
+R.check(
+    "a binary_sensor chosen as the away toggle leaves the download redacted wherever it sat, "
+    "while another option's binary_sensor survives",
+    _AWAY_TOGGLE not in _away_blob and _WOOD_ON in _away_blob
+    and _away_dl["config"]["away_presence_entity"] == diagnostics_mod.REDACTED,
+    f"download={_AWAY_TOGGLE in _away_blob} control={_WOOD_ON in _away_blob}",
+)
 no_price = asyncio.run(_replay_download(price_source="tibber"))
 R.check(
     "with the Tibber source and no price sensor the replay half is refused as the export "
@@ -1412,14 +1430,15 @@ except replay_doc.Refused as err:
     _none_chosen = err
 R.check(
     "with two live Tibber homes the entry's own price_entity decides, and without one "
-    "the choice is refused with both candidates listed",
+    "the choice is refused by count, naming neither candidate (the bundle carries the "
+    "text; tests/replay.py pins the export's exit listing both)",
     replay_doc.choose_price_entity({"price_entity": "sensor.price_home2"}, _homes,
                                    lambda e: True) == "sensor.price_home2"
     and replay_doc.choose_price_entity({"price_entity": "sensor.price_home2"}, _homes,
                                        lambda e: e.endswith("home1")) == "sensor.price_home1"
     and isinstance(_none_chosen, replay_doc.Refused)
     and "found 2 usable of 2" in str(_none_chosen)
-    and "sensor.price_home1, sensor.price_home2" in str(_none_chosen),
+    and "price_home" not in str(_none_chosen),
     repr(_none_chosen),
 )
 
@@ -2778,7 +2797,7 @@ R.check(
 
 
 def _boom_doc(*_a, **_k):
-    raise RuntimeError("history broke")
+    raise RuntimeError("history broke reading sensor.price_home1")
 
 
 _saved_doc = debugger.replay_document
@@ -2798,12 +2817,31 @@ async def _no_entry():
 
 
 _bare = asyncio.run(_no_entry())
+
+
+def _boom_history(*_a, **_k):
+    raise RuntimeError("query failed for sensor.price_home1")
+
+
+_saved_history = debugger.recorder_history.get_significant_states
+debugger.recorder_history.get_significant_states = _boom_history
+try:
+    _unqueried = asyncio.run(_replay_download(raw=True))
+finally:
+    debugger.recorder_history.get_significant_states = _saved_history
+R.check(
+    "a recorder history query that fails leaves the manifest saying the recorder could not "
+    "be read, by the error's class and not its text (which named an id)",
+    _unqueried["replay"] is None
+    and _unqueried["manifest"]["replay"] == "the recorder could not be read: RuntimeError",
+    str(_unqueried["manifest"].get("replay")),
+)
 R.check(
     "a replay half that fails to build leaves the manifest saying the recorder could not "
-    "be read and the bundle fitted without it; with no entry the bundle is not fitted "
-    "and has no replay half",
+    "be read, by the error's class and not its text (which named an id), and the bundle "
+    "fitted without it; with no entry the bundle is not fitted and has no replay half",
     _broke["replay"] is None
-    and _broke["manifest"]["replay"] == "the recorder could not be read: RuntimeError('history broke')"
+    and _broke["manifest"]["replay"] == "the recorder could not be read: RuntimeError"
     and _bare["replay"] is None and _bare["manifest"]["replay"] is None
     and _bare["manifest"]["dropped"] == [],
     f"{_broke['manifest'].get('replay')} {_bare['manifest'].get('replay')}",

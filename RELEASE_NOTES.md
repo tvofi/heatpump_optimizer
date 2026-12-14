@@ -1,3 +1,19 @@
+## v10.4.7
+
+**Patch stamp: 4 merges since v10.4.6: hybrid second heat source enabled (`#4001`), diagnostics/coordinate/export hardening, restart carry fix, and delivery rows.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4273 Hybrid second heat source, part 3b (`#4001`, Markus8510): configuration options, cost and availability entities, card health labels in six languages, and replay coverage make the hybrid source mode reachable.
+- #4286 Diagnostics away-entity redaction, Open-Meteo coordinate rounding to two decimal places, MySQL export URL parsing hardening, and hash-pinned tooling installs.
+
+### Evidence, tests and tooling
+
+- #4285 Record the `#3529` / `#4265` reconnect startup write requirement across restarts past 600 s.
+- #4284 Delivery record rows for `#4276`, `#4279`, `#4281`, and `#4283` (`autofix`).
+
 ## v10.4.6
 
 **Patch stamp: 13 merges since v10.4.5: observed COP sensor input and learner switch, hot-water shortlist pricing and all-off commit guard, clamped-floor cap source guards, and actual-duty signal reading, plus tooling and CI absorption.**

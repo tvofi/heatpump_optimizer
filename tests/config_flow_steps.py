@@ -9906,7 +9906,10 @@ async def options_settings_text_layout():
 async def options_settings_index_optional_slots():
     """Every optional entity slot, absent and mapped, on the base install:
     a slot its page shows is listed both ways (empty / its entity id), one
-    its page hides is listed neither way; none is dropped or invented."""
+    its page hides is listed neither way; none is dropped or invented. An away
+    option's entity prints redacted, as Download diagnostics prints it."""
+    from heatpump_optimizer.diagnostics import AWAY_ENTITY_KEYS, REDACTED
+
     R.section("options: every optional entity slot, absent and mapped (#4244, D12)")
     slots = config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS
     wrong = {}
@@ -9922,8 +9925,8 @@ async def options_settings_index_optional_slots():
             values = [s.value for s in index_of(flow) if s.key == key]
             rows[arm] = (key in shown, key in lines, values)
         want_absent = (rows["absent"][0], rows["absent"][0], [""] if rows["absent"][0] else [])
-        want_mapped = (rows["mapped"][0], rows["mapped"][0],
-                       [f"sensor.probe_{key}"] if rows["mapped"][0] else [])
+        printed = REDACTED if key in AWAY_ENTITY_KEYS else f"sensor.probe_{key}"
+        want_mapped = (rows["mapped"][0], rows["mapped"][0], [printed] if rows["mapped"][0] else [])
         if rows["absent"] != want_absent or rows["mapped"] != want_mapped:
             wrong[key] = rows
     check("opt_all_settings", "happy",
