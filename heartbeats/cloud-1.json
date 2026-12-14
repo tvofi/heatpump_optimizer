@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T16:40:02Z",
+  "updated_at": "2026-12-14T16:48:37Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -9,18 +9,18 @@
       "id": "fix-hybrid-source-p3c-r2",
       "role": "fixer",
       "started_at": "2026-12-14T14:47:44Z",
-      "last_activity_at": "2026-12-14T16:39:50Z",
-      "step": "running node tests/card.mjs"
+      "last_activity_at": "2026-12-14T16:48:25Z",
+      "step": "running prepr.sh on PR body"
     },
     {
       "id": "rev-4289-9f293502",
       "role": "reviewer",
       "started_at": "2026-12-14T16:20:36Z",
-      "last_activity_at": "2026-12-14T16:39:50Z",
-      "step": "running verification checks"
+      "last_activity_at": "2026-12-14T16:48:25Z",
+      "step": "running archscore diff check"
     }
   ],
-  "load_avg": "2.97",
-  "mem_free_mb": 3924,
-  "note": "completed fix-hybrid-source-p4-r2; 2/3 active, 1 slot free"
+  "load_avg": "3.05",
+  "mem_free_mb": 6444,
+  "note": "polling queue; 2/3 active, 1 slot free"
 }
