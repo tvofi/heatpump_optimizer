@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "ebfe9ca82213895141678f1a4f898e93",
-  "updated_at": "2026-12-14T02:33:03Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4285-d36e6a11"
+  ],
+  "updated_at": "2026-12-14T03:02:23Z",
+  "note": "Fix review: merge d113d9d76154116b4294b310ee94e9c8da4d3025 (PR #4285)"
 }
