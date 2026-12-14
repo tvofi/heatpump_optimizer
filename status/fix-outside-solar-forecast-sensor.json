@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker_conv": "a44aeb04ced258d1b343c49deecd0e67",
-  "note": "active on cloud-2 (lazy pv_forecast import & body_push)",
-  "updated_at": "2026-12-14T15:34:39Z",
+  "note": "active on cloud-2 (lazy pv_forecast import + ci_predict)",
+  "updated_at": "2026-12-14T15:37:37Z",
   "worker": "cloud-2"
 }

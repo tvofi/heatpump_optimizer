@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker_conv": "012a00da4f63faa4a32d12c0a9130150",
-  "note": "active on cloud-2 (final verification & body_push)",
-  "updated_at": "2026-12-14T15:34:39Z",
+  "note": "active on cloud-2 (typing_ruler --mypy + final checks)",
+  "updated_at": "2026-12-14T15:37:37Z",
   "worker": "cloud-2"
 }

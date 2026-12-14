@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker_conv": "3cd791abab965fafa96aa62778c7fc77",
-  "note": "active on cloud-2 (structure paydown & prepr)",
-  "updated_at": "2026-12-14T15:34:39Z",
+  "note": "active on cloud-2 (env_drift + structure verification)",
+  "updated_at": "2026-12-14T15:37:37Z",
   "worker": "cloud-2"
 }
