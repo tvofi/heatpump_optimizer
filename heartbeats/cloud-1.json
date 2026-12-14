@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T22:40:44Z",
+  "updated_at": "2026-12-14T22:49:30Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-14T22:40:44Z",
-      "step": "running entities tail checks"
+      "last_activity_at": "2026-12-14T22:49:30Z",
+      "step": "running replay.py and card_drift.mjs"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-14T22:40:44Z",
-      "step": "running tests/features_surface.py"
+      "last_activity_at": "2026-12-14T22:49:30Z",
+      "step": "running harness_headers.py and D7 check"
     },
     {
       "id": "fix-4299-r2",
       "role": "fixer",
       "started_at": "2026-12-14T22:23:06Z",
-      "last_activity_at": "2026-12-14T22:40:44Z",
+      "last_activity_at": "2026-12-14T22:49:30Z",
       "step": "running selftest_scope.py precheck"
     }
   ],
-  "load_avg": "4.13",
-  "mem_free_mb": 5980,
-  "note": "3/3 active (at cap; holding fix-4298-savings-r2 & fix-4301-wood for next free slots); 0 free slots"
+  "load_avg": "4.76",
+  "mem_free_mb": 6882,
+  "note": "3/3 active (at cap; queue empty); 0 free slots"
 }
