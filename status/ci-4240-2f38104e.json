@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "74a5d9e6eb1424fada8b8dfbffaeb2bd",
-  "updated_at": "2026-12-13T23:02:03Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/ci-4240-2f38104e"
+  ],
+  "updated_at": "2026-12-14T02:17:47Z",
+  "note": "CI receipt PASS (structure ok; mutation_table INCONCLUSIVE on sysid_estimator 900s wall limit)"
 }
