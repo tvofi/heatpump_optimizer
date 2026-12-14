@@ -4405,4 +4405,44 @@ R.check("an accepted floor-return reading after a restart reads two merges from 
         and abs(_sk_sensed_after["reload"] - _sk_merge) < 1e-9, f"slab {_sk_sensed_after}")
 
 
+# R11-OUTSIDE-COP-SOURCE-CARD (rasenschachmatt on #4013): with the COP learner
+# turned off (#4002) nothing will ever fold, so no precondition is missing. The
+# observed-COP sensor is available with no observed value and states the switch
+# as its refusal, on every meter class, and a latch from before the switch is
+# not shown as a reading of now. The null control is the same rows with the
+# learner on: a learner refusal still waits, and a heat-metered latch reads.
+R.section("R11-OUTSIDE-COP-SOURCE-CARD: the observed-COP sensor with COP learning off")
+from heatpump_optimizer import sensor as _lo_sensor  # noqa: E402
+from harness import FakeCoordinator as _LoCoord  # noqa: E402
+
+_LO_METERS = {
+    "none": {"measured_power_available": False, "measured_cop": None},
+    "electric_only": {"cop_observability": "not_measurable"},
+    "heat_metered": {"cop_observability": "heat_metered"},
+    "estimated_inputs": {"cop_observability": "estimated_inputs"},
+    "cop_sensor_estimate": {"cop_observability": "sensor_estimate"},
+    "no_sample_yet": {"measured_cop": None},
+}
+
+
+def _lo_read(refusal, over):
+    ent = _lo_sensor.ObservedCOPSensor(_LoCoord({
+        "measured_power_available": True, "measured_cop": 2.4, "cop_refusal": refusal,
+        "measured_cop_at": "2026-10-24T03:00:00+00:00", **over}), FakeEntry())
+    attrs = ent.extra_state_attributes
+    return ent.available, ent.native_value, attrs.get("waiting_for"), attrs.get("last_refusal")
+
+
+_lo_off = {m: _lo_read("cop_learning_off", over) for m, over in _LO_METERS.items()}
+R.check("with COP learning off the observed-COP sensor waits for nothing and states the switch, "
+        "on every meter class, never a perpetual wait or a stale latch",
+        _lo_off == {m: (True, None, None, "cop_learning_off") for m in _LO_METERS}, f"{_lo_off!r}")
+_lo_on = {m: _lo_read("draw_off_ask", over)[:3] for m, over in _LO_METERS.items()}
+R.check("null control: with the learner on the same meter rows wait as before, and a heat-metered latch reads",
+        _lo_on == {"none": (False, None, "measured_power_entity"), "electric_only": (False, 2.4, "heat_meter"),
+                   "heat_metered": (True, 2.4, None), "estimated_inputs": (False, 2.4, "metered_inputs"),
+                   "cop_sensor_estimate": (True, 2.4, None), "no_sample_yet": (False, None, "first_cop_sample")},
+        f"{_lo_on!r}")
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
