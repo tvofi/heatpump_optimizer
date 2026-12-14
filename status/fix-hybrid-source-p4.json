@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "d9a853247c7dcba369f702f1f3810fea",
-  "updated_at": "2026-12-14T06:31:42Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T09:40:41Z",
+  "note": "rebound to fix-hybrid-source-p4-r2 (same active worker)"
 }
