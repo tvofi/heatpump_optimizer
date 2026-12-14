@@ -1,9 +1,9 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T20:22:12Z",
+  "updated_at": "2026-12-14T20:22:15Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "fix-4296-t3",
@@ -11,9 +11,16 @@
       "started_at": "2026-12-14T18:50:01Z",
       "last_activity_at": "2026-12-14T20:22:12Z",
       "step": "running verification & handoff checks for PR #4296"
+    },
+    {
+      "id": "fix-4302-codeql",
+      "role": "fixer",
+      "started_at": "2026-12-14T20:22:12Z",
+      "last_activity_at": "2026-12-14T20:22:12Z",
+      "step": "claimed; dispatching CodeQL & hook repair fixer for PR #4302"
     }
   ],
-  "load_avg": "1.08",
-  "mem_free_mb": 7086,
-  "note": "polling queue; 1 active subagent(s)"
+  "load_avg": "1.07",
+  "mem_free_mb": 7062,
+  "note": "polling queue; 2 active subagent(s)"
 }
