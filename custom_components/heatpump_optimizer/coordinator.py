@@ -1141,8 +1141,7 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
     ctx, opening = _ctx_of(coord), coord._last_house_sample
     interval: FabricInterval | None = coord._close_fabric_interval()
     if opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
-        weather = coord._current_weather()
-        interval = opening_lower_interval(interval, coord._thermal_model, weather)
+        interval = opening_lower_interval(interval, coord._thermal_model, coord._current_weather())
         end = interval and await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h,
                                                   "Lower zone carry", _interval_measured_heat_kw(coord))
         coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end, coord._thermal_model)
@@ -6548,7 +6547,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         lower_floor = reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY)
         if lower_floor.ok:
             state.lower_floor_temperature = lower_floor.value
-        elif floor_return.ok:
+        else:
             state.lower_floor_temperature = state.room_temperature
         self._audit_lower_floor_sensor()
         self._audit_comfort_band()
@@ -6695,6 +6694,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         slab_sensed = slab_seed.judge(self._config_notices, self.hass, floor_return,
                                       _ctx_of(self)._current_state.room_temperature, self._pump_signals, loop_stopped)
+        # Seed Cycle 0 before _async_learn_interval snapshots _last_house_sample (#4239, R11-D12-TWOZONE-LEARNER-P2).
+        if not slab_sensed and self.slab_keep.noted is None:
+            _ctx_of(self).publish(self, slab_temperature=await self.slab_keep.async_first_seed(
+                dt_util.now(), _ctx_of(self)._current_state, _ctx_of(self)._thermal_params))
         # The fabric model refined by how the interval went: last, on the full state.
         seed = await self._async_learn_interval(prior, slab_unsensed=not slab_sensed)
 
@@ -6704,16 +6707,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._thermal_model.update_ecl110_displace_state(state, float(displace_cmd), _ctx_of(self)._opt_config.dt_hours)
             self._ecl110_current_displace = state.ecl110_displace_command
 
-        # Last resort: the lower zone from the room; the slab, on this setup's first
-        # unsensed cycle, from the kept estimate, else room + 1 K (slab_keep, #4239).
-        # A stale or refused READING (slab_seed) takes this absent path.
-        if not slab_sensed:
-            if not lower_floor.ok:
-                state.lower_floor_temperature = state.room_temperature
-            if seed is not None:
-                state.slab_temperature = seed
-            elif self.slab_keep.noted is None:
-                state.slab_temperature = await self.slab_keep.async_first_seed(dt_util.now(), state, _ctx_of(self)._thermal_params)
+        if not slab_sensed and seed is not None:
+            state.slab_temperature = seed
         await self.slab_keep.async_note_cycle(state.slab_temperature, dt_util.now())
         _ctx_of(self).publish(self, state)
         self._refresh_model_corrections()
