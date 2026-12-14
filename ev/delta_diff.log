@@ -1,0 +1,69 @@
+=== 3. delta diff e21fbded..69690264 ===
+ .claude/workflows/audit-find.js                    |   2 +-
+ .github/workflows/tests.yml                        |  13 +-
+ RELEASE_NOTES.md                                   |  16 +++
+ VERSION                                            |   2 +-
+ custom_components/heatpump_optimizer/const.py      |  10 +-
+ custom_components/heatpump_optimizer/debugger.py   |  27 ++--
+ .../heatpump_optimizer/diagnostics.py              |  26 +++-
+ custom_components/heatpump_optimizer/manifest.json |   2 +-
+ custom_components/heatpump_optimizer/open_meteo.py |  15 ++-
+ custom_components/heatpump_optimizer/optimizer.py  |  86 ++++++------
+ custom_components/heatpump_optimizer/replay_doc.py |  10 +-
+ .../www/heatpump-optimizer-card.js                 |   2 +-
+ dev/audit/harnesses/r11_dhw_start_drop_scan.py     | 144 +++++++++++++++++++++
+ dev/audit/harnesses/r11_two_descent_arm_scan.py    | 109 ++++++++++++++++
+ dev/audit/rounds/round4/D6/claims.json             |   2 +-
+ dev/audit/rounds/round4/D6/claims.md               |   2 +-
+ dev/programme/delivery/4240.md                     |   1 +
+ tests/closures.json                                |  29 ++++-
+ tests/config_flow_steps.py                         |   9 +-
+ tests/debug_collect.py                             |  50 ++++++-
+ tests/dst_checks.py                                |   2 +-
+ tests/entities.py                                  |  45 ++++++-
+ tests/features.py                                  |  22 ++--
+ tests/golden/card_claimed_drift.txt                |   4 +-
+ tests/golden/claimed_drift.txt                     |   8 +-
+ .../debugger.py/_unread.RETURN_DEL.68bfde50.json   |   6 +
+ ...Optimizer._solve_space.CLAMP_DROP.3e70cd99.json |   6 -
+ ...pOptimizer._solve_space.GUARD_OFF.e07892d4.json |   6 -
+ .../_cap_tighten_starts.CLAMP_DROP.52dabc2b.json   |   6 +
+ .../_cap_tighten_starts.RETURN_DEL.49132545.json   |   6 -
+ .../_cap_tighten_starts.RETURN_DEL.52dabc2b.json   |   6 +
+ .../_dhw_space_starts.CLAMP_DROP.aa611b69.json     |   6 +
+ .../_dhw_space_starts.CLAMP_DROP.d88ca7e8.json     |   6 +
+ ...hw_space_starts.ranked.CLAMP_DROP.0218986f.json |   6 +
+ ...son => _unique_starts.RETURN_DEL.a961eef1.json} |   6 +-
+ tests/open_meteo.py                                |  16 ++-
+ tests/optimality.py                                | 133 +++++++++++++++++++
+ tests/replay.py                                    |  88 ++++++++++++-
+ tests/stress.py                                    |  14 +-
+ tests/stress_budgets.json                          |  72 +++++------
+ tests/structure_budgets.json                       |   2 +-
+ tools/audit/seat/cloud-setup.sh                    |  12 +-
+ tools/audit/seat/seat_venv.sh                      |  25 +++-
+ tools/replay/export.py                             |  43 ++++--
+ 44 files changed, 903 insertions(+), 200 deletions(-)
+--- branch-only diff over origin/main ---
+ .../heatpump_optimizer/config_flow.py              | 365 +++++++++------------
+ dev/programme/delivery/4271.md                     |   1 +
+ tests/config_flow_steps.py                         | 121 ++++++-
+ tests/entities.py                                  |  10 +-
+ ...Flow._building_finish.RETURN_DEL.83eb8508.json} |   4 +-
+ ...low._thermal_model_page.GUARD_OFF.436f9b6c.json |   6 -
+ ..._try_thermal_model_save.GUARD_OFF.980b44df.json |   6 -
+ ..._try_thermal_model_save.GUARD_OFF.b75e92ec.json |   6 -
+ ...try_thermal_model_save.RETURN_DEL.973ae01f.json |   6 -
+ ...try_thermal_model_save.RETURN_DEL.ff6ae6b0.json |   6 -
+ ...nc_step_building_preset.GUARD_OFF.b75e92ec.json |   6 -
+ ...nc_step_building_preset.GUARD_OFF.b7b9894a.json |   6 -
+ ...c_step_building_preset.RETURN_DEL.3f308e55.json |   6 -
+ ...ow.async_step_learning.RETURN_DEL.588b3614.json |   6 -
+ ...4.json => _preset_save.GUARD_OFF.cea1c53b.json} |   6 +-
+ ....json => _preset_save.RETURN_DEL.ea091643.json} |   4 +-
+ ...son => _registry_save.RETURN_DEL.9b095777.json} |   4 +-
+ .../_registry_step.step.BOOLOP.091bca65.json       |   6 +
+ .../_thermal_save.RETURN_DEL.ea091643.json         |   6 +
+ tests/structure_budgets.json                       |   6 +-
+ 20 files changed, 299 insertions(+), 288 deletions(-)
+--- version/manifest/release_notes check ---

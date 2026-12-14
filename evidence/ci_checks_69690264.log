@@ -1,0 +1,43 @@
+=== 9. live check-runs on 69690264b7 ===
+completed	failure	151506628001	tests / nightly-status
+completed	skipped	151506629046	kernel-points
+completed	skipped	151506629545	governance / record
+completed	skipped	151507232923	tests / nightly-ha
+completed	skipped	151507233873	tests / replay
+completed	skipped	151523595847	tests / claims-autofix
+completed	skipped	151531422290	tests / closures-autofix
+completed	skipped	151534175089	tests / mutation-pins
+completed	skipped	151534175370	tests / mutation-autofix
+completed	skipped	151536185303	tests / ci-ratchet
+completed	success	151506016858	prelude
+completed	success	151506017318	cancel-superseded
+completed	success	151506627381	validate / validate-hacs
+completed	success	151506627464	arch-score / arch-score
+completed	success	151506627509	governance / instrument-self-tests
+completed	success	151506627597	governance / policy-docs
+completed	success	151506627622	governance / env-matrix
+completed	success	151506627801	governance / wave-script
+completed	success	151506627802	budget-raise-gate / budget-raise-gate
+completed	success	151506627837	tests / mutation
+completed	success	151506627860	tests / briefs
+completed	success	151506627884	tests / closure-scope
+completed	success	151506628088	codeql / Analyze (javascript-typescript)
+completed	success	151506628089	hassfest / hassfest
+completed	success	151506628125	codeql / Analyze (actions)
+completed	success	151506628203	codeql / Analyze (python)
+completed	success	151507130408	CodeQL
+completed	success	151507230507	tests / coverage
+completed	success	151507230538	tests / browser
+completed	success	151507230541	tests / arch-instrument
+completed	success	151507230628	tests / fast (3.14, 2/4)
+completed	success	151507230637	tests / fast (3.14, 4/4)
+completed	success	151507230646	tests / typing
+completed	success	151507230691	tests / fast (3.14, 3/4)
+completed	success	151507230692	tests / closures
+completed	success	151507230831	tests / fast (3.14, 1/4)
+completed	success	151536183103	tests / coverage-ratchet
+completed	success	151536183127	tests / lane-proofs
+completed	success	151536183141	tests / graders-head-copy
+completed	success	151536957335	pr-contract / pr-contract
+completed	success	151538239271	gate
+completed	success	151538955475	sweep-self
