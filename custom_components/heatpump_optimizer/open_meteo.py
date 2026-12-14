@@ -56,6 +56,7 @@ from .const import (
     OPEN_METEO_TIMEOUT_SECONDS,
 )
 from .drift import utc_instant
+from .replay_doc import MAX_COORDINATE_DECIMALS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -425,6 +426,14 @@ class OpenMeteoSolar:
             return None
         return data
 
+    def _point(self) -> dict[str, str]:
+        """The coordinate a request sends, at ``MAX_COORDINATE_DECIMALS`` places:
+        the ceiling for a coordinate leaving the install. That is within about
+        half a kilometre of the point, on grids kilometres wide; a further place
+        locates the home more closely than a forecast needs."""
+        return {"latitude": f"{self.latitude:.{MAX_COORDINATE_DECIMALS}f}",
+                "longitude": f"{self.longitude:.{MAX_COORDINATE_DECIMALS}f}"}
+
     async def _fetch_forecast(
         self, session: aiohttp.ClientSession
     ) -> IrradianceSeries:
@@ -433,8 +442,7 @@ class OpenMeteoSolar:
             session,
             OPEN_METEO_FORECAST_URL,
             {
-                "latitude": f"{self.latitude:.6f}",
-                "longitude": f"{self.longitude:.6f}",
+                **self._point(),
                 "minutely_15": _VARIABLE,
                 "hourly": ",".join(
                     (_VARIABLE, _VARIABLE_HUMIDITY, _VARIABLE_SNOWFALL)
@@ -482,8 +490,7 @@ class OpenMeteoSolar:
             session,
             OPEN_METEO_SATELLITE_URL,
             {
-                "latitude": f"{self.latitude:.6f}",
-                "longitude": f"{self.longitude:.6f}",
+                **self._point(),
                 "hourly": _VARIABLE,
                 "models": OPEN_METEO_SATELLITE_MODEL,
                 "timezone": "UTC",
