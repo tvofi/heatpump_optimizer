@@ -3445,30 +3445,41 @@ def _tl_read(c, entity, value):
     c.hass.states.set(entity, _TlState(str(round(value, 3)), attributes={"unit_of_measurement": "\u00b0C"}))
 
 
-def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0, slab_sensed=True):
-    """``(house scale, baseline lower, true lower)`` after ``cycles`` real cycles at steady state.
+def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0, slab_sensed=True, warmup_from=_TL_P, restart_every=0):
+    """``(house scale, baseline lower, true lower, worst scale)`` after ``cycles`` real cycles.
 
     ``slab_sensed=False``: no oracle slab; a power entity reads the commanded kW, so the tree's own
     estimate advances the slab (``_propagated_slab``).
     """
+    _cm_storage._reset_store_disk()
     cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
            "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0}
     if lower_sensor:
         cfg["lower_floor_temp_entity"] = "sensor.lower"
     if not slab_sensed:
         cfg["heat_pump_power_entity"] = "sensor.power"
-    c = _t2_coord(**cfg)
+
+    def setup(learnt=None):
+        fresh = _t2_coord(**cfg)
+        if learnt is not None:
+            fresh._apply_house_heat_loss_scale(learnt._house_heat_loss_scale)
+            fresh._house_heat_loss_samples = learnt._house_heat_loss_samples
+        return fresh
+
+    c = setup()
     truth_model = _tl_copy.deepcopy(c._thermal_model)
     truth_model.params = replace(truth_model.params, house_heat_loss_scale=truth_scale)
     truth = _NlState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
                      slab_temperature=24.0, outdoor_temperature=_TL_OUT)
     for _ in range(3000):
-        truth = truth_model.simulate_step(truth, _TL_P, _TL_OUT, wind_speed=0.0, precipitation=0.0,
+        truth = truth_model.simulate_step(truth, warmup_from, _TL_OUT, wind_speed=0.0, precipitation=0.0,
                                           solar_radiation=0.0, dt_hours=_TL_DT, hour_of_day=1.0)
     truth = replace(truth, room_temperature=truth.upper_floor_temperature)
-    t, prev = _TL_T0, None
+    t, prev, worst = _TL_T0, None, truth_scale
     try:
-        for _ in range(cycles):
+        for i in range(cycles):
+            if restart_every and i and i % restart_every == 0:
+                c = setup(c)
             _tl_read(c, "sensor.outdoor", _TL_OUT)
             _tl_read(c, "sensor.indoor", truth.upper_floor_temperature)
             if lower_sensor:
@@ -3480,6 +3491,7 @@ def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0, slab_sensed=True):
                 c._last_house_sample = replace(c._last_house_sample, slab_temperature=prev.slab_temperature)
             c._current_action = {"power": _TL_P}
             _nl_aio.run(c._update_current_state())
+            worst = max(worst, c._house_heat_loss_scale, key=lambda v: abs(v - truth_scale))
             wind, rain = c._current_weather()
             prev, truth = truth, truth_model.simulate_step(
                 truth, _TL_P, _TL_OUT, wind_speed=wind, precipitation=rain, solar_radiation=0.0,
@@ -3488,14 +3500,15 @@ def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0, slab_sensed=True):
             t += timedelta(hours=_TL_DT)
     finally:
         _nl_dt.freeze(None)
-    return c._house_heat_loss_scale, c._last_house_sample.lower_floor_temperature, truth.lower_floor_temperature
+    return (c._house_heat_loss_scale, c._last_house_sample.lower_floor_temperature,
+            truth.lower_floor_temperature, worst)
 
 
 _tl_rows = {
     "two-zone, no lower sensor": _tl_loop(192, lower_sensor=False),
     "two-zone, lower sensor (null)": _tl_loop(192, lower_sensor=True),
 }
-_tl_scale, _tl_lower, _tl_true = _tl_rows["two-zone, no lower sensor"]
+_tl_scale, _tl_lower, _tl_true, _ = _tl_rows["two-zone, no lower sensor"]
 R.check(
     "R11-D12-TWOZONE-NO-LOWER-LEARNER: with no lower-floor sensor the house scale holds at the plant's "
     "1.0 over 96 h of cycles, as the mapped sensor's row does, and the baseline's lower zone is the true one",
@@ -3535,6 +3548,77 @@ R.check(
     all(abs(v[0] - 1.0) < 0.01 for v in _tl_setup.values())
     and abs(_tl_setup["two-zone, no lower sensor"][1] - _tl_setup["two-zone, no lower sensor"][2]) < 0.05,
     "\n".join(f"{k}: scale {v[0]:.4f} baseline lower {v[1]:.3f} true {v[2]:.3f}" for k, v in _tl_setup.items()),
+)
+# Cycle-0 unsensed slab seeding must reach ``_last_house_sample`` before Cycle 1 closes.
+# Without it, Cycle 1 opens at the unseeded 22 C default on cold starts and restarts.
+_tl_cold = {
+    "two-zone, no lower sensor, cold start, slab estimated": _tl_loop(
+        96, lower_sensor=False, slab_sensed=False, warmup_from=0.0),
+    "two-zone, lower sensor, cold start, slab estimated (null)": _tl_loop(
+        96, lower_sensor=True, slab_sensed=False, warmup_from=0.0),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: on a cold start with the slab estimated and no lower-floor sensor, "
+    "Cycle 0 seeds the baseline slab so house scale stays near 1.0 without +55 % overshoot",
+    abs(_tl_cold["two-zone, no lower sensor, cold start, slab estimated"][0] - 1.0) < 0.05
+    and abs(_tl_cold["two-zone, no lower sensor, cold start, slab estimated"][3] - 1.0) < 0.08
+    and abs(_tl_cold["two-zone, lower sensor, cold start, slab estimated (null)"][3] - 1.0) < 0.01,
+    "\n".join(f"{k}: scale {v[0]:.4f} min_scale {v[3]:.4f}" for k, v in _tl_cold.items()),
+)
+_tl_restart = {
+    "two-zone, no lower sensor, restart every 24, slab estimated": _tl_loop(
+        96, lower_sensor=False, slab_sensed=False, restart_every=24),
+    "two-zone, lower sensor, restart every 24, slab estimated (null)": _tl_loop(
+        96, lower_sensor=True, slab_sensed=False, restart_every=24),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: across restarts with the slab estimated and no lower-floor sensor, "
+    "Cycle 0 carries the slab_keep estimate into the baseline so house scale holds above 0.85",
+    _tl_restart["two-zone, no lower sensor, restart every 24, slab estimated"][0] > 0.85
+    and _tl_restart["two-zone, no lower sensor, restart every 24, slab estimated"][3] > 0.85
+    and abs(_tl_restart["two-zone, no lower sensor, restart every 24, slab estimated"][1]
+            - _tl_restart["two-zone, no lower sensor, restart every 24, slab estimated"][2]) < 0.3
+    and abs(_tl_restart["two-zone, lower sensor, restart every 24, slab estimated (null)"][3] - 1.0) < 0.01,
+    "\n".join(f"{k}: scale {v[0]:.4f} min_scale {v[3]:.4f} lower {v[1]:.3f}/{v[2]:.3f}"
+              for k, v in _tl_restart.items()),
+)
+
+
+def _tl_cycle0_seed(*, saved=None, heat_counter=False):
+    """``(ctx slab, baseline slab, baseline lower, span anchor slab)`` after Cycle 0."""
+    _cm_storage._reset_store_disk()
+    cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+           "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0,
+           "heat_pump_power_entity": "sensor.power"}
+    if heat_counter:
+        cfg["heat_pump_heat_energy_entity"] = "sensor.heat_kwh"
+    c = _t2_coord(**cfg)
+    if saved is not None:
+        _nl_aio.run(c.slab_keep.store().async_save({"slab_c": saved, "at": (_TL_T0 - timedelta(minutes=2)).isoformat()}))
+    _tl_read(c, "sensor.outdoor", _TL_OUT)
+    _tl_read(c, "sensor.indoor", 8.0)
+    c.hass.states.set("sensor.power", _TlState("1.43", attributes={"unit_of_measurement": "kW"}))
+    if heat_counter:
+        c.hass.states.set("sensor.heat_kwh", _TlState("10.0", attributes={"unit_of_measurement": "kWh"}))
+    _nl_dt.freeze(_TL_T0)
+    try:
+        _nl_aio.run(c._update_current_state())
+    finally:
+        _nl_dt.freeze(None)
+    anchor = _nl_cm.heat_energy.meter_of(c)._anchor
+    return (c._ctx._current_state.slab_temperature, c._last_house_sample.slab_temperature,
+            c._last_house_sample.lower_floor_temperature, None if anchor is None else anchor[0].slab_temperature)
+
+
+_tl_c0_cold = _tl_cycle0_seed()
+_tl_c0_kept = _tl_cycle0_seed(saved=25.0, heat_counter=True)
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: Cycle 0 baseline and heat-counter span anchor carry the seeded or restored "
+    "slab and lower stand-in rather than the unseeded 22.0 / 21.0 defaults",
+    _tl_c0_cold == (9.0, 9.0, 8.0, None)
+    and _tl_c0_kept[0] == _tl_c0_kept[1] == _tl_c0_kept[3]
+    and _tl_c0_kept[1] > 24.0 and _tl_c0_kept[2] == 8.0,
+    f"cold={_tl_c0_cold} kept={_tl_c0_kept}",
 )
 
 
