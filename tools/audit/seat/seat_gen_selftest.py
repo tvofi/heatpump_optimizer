@@ -198,9 +198,13 @@ def cases(check) -> None:
           sg.session_pid(5, lambda p: {3: "/opt/antigravity/language_server_linux_x64 --port=1", 4: "sh"}.get(p, "x"), lambda p: par(p, 0)) == 3)
     check("session_pid: finds macOS Antigravity.app host binary",
           sg.session_pid(5, lambda p: {2: "/Applications/Google Antigravity.app/Contents/MacOS/Antigravity --flag", 4: "zsh"}.get(p, "x"), lambda p: par(p, 0)) == 2)
+    check("session_pid: finds macOS Antigravity.app helper binary outside Contents/MacOS/",
+          sg.session_pid(5, lambda p: {2: "/Applications/Google Antigravity.app/Contents/Resources/app/extensions/antigravity/bin/language_server_macos_arm64 --foo", 4: "zsh"}.get(p, "x"), lambda p: par(p, 0)) == 2
+          and sg.session_pid(5, lambda p: {2: "/Applications/Google Antigravity.app/Contents/Frameworks/Google Antigravity Helper.app/Contents/MacOS/Google Antigravity Helper --type=renderer", 4: "zsh"}.get(p, "x"), lambda p: par(p, 0)) == 2)
     check("session_pid null: no ancestor is the session binary", sg.session_pid(5, lambda p: "bash", lambda p: par(p, 0)) is None)
     check("session_pid null: command naming binary only in arguments is ignored",
-          sg.session_pid(5, lambda p: {2: "vim /usr/bin/antigravity", 3: "bash -c language_server", 4: "python3 /usr/bin/claude"}.get(p, "x"), lambda p: par(p, 0)) is None)
+          sg.session_pid(5, lambda p: {2: "vim /usr/bin/antigravity", 3: "bash -c language_server",
+                                       4: "vim /Applications/Google Antigravity.app/Contents/Resources/app/extensions/antigravity/bin/language_server_macos_arm64"}.get(p, "x"), lambda p: par(p, 0)) is None)
 
 
 #: one site, one mutant, the case that must fail (the comparison, the command match, the lstart parse)
@@ -219,9 +223,13 @@ MUTANTS = {
                          "lock: dead caller pid fails closed with UNREADABLE"),
     "session_re_antigravity": (
         '    r"(?:^(?:\\S*/)?(?:claude|[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?)(?:\\s|$)"\n'
-        '    r"|^/(?:[^\\s/]+/)*(?:Google\\s+)?Antigravity\\.app/Contents/MacOS/\\S+(?:\\s|$))"',
+        '    r"|^/(?:[^\\s/]+/)*(?:Google\\s+)?Antigravity\\.app/Contents/(?:MacOS/\\S+|Frameworks/(?:[^\\n]+/)*MacOS/\\S+|(?:\\S+/)*(?:[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?))(?:\\s|$))"',
         '    r"(?:^|/)claude(?:\\s|$)"',
         "session_pid: finds antigravity host binary"),
+    "session_re_macos_helper": (
+        '    r"|^/(?:[^\\s/]+/)*(?:Google\\s+)?Antigravity\\.app/Contents/(?:MacOS/\\S+|Frameworks/(?:[^\\n]+/)*MacOS/\\S+|(?:\\S+/)*(?:[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?))(?:\\s|$))"',
+        '    r"|^/(?:[^\\s/]+/)*(?:Google\\s+)?Antigravity\\.app/Contents/MacOS/\\S+(?:\\s|$))"',
+        "session_pid: finds macOS Antigravity.app helper binary outside Contents/MacOS/"),
     "env_session_pid": ('    elif env.get("HPO_SESSION_PID", ""):', '    elif False:',
                         "the CLI lock honors live HPO_SESSION_PID env override"),
     "lstart_strip": ('    return int(time.mktime(time.strptime(text.strip(), "%a %b %d %H:%M:%S %Y")))',

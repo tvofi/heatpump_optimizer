@@ -183,7 +183,7 @@ _DG = r"\." + "gemini"
 _DC = r"\." + "claude"
 _LOCAL_TOOL_TAIL = (
     r"~/(?:" + _DG + r"|" + _DC + r")(?:/[^\s\"'`<>()]*)?"
-    r"|" + _DG + r"/(?:config|antigravity(?:-(?:cli|ide))?/(?:brain|conversations)|jetski/brain)(?:/[^\s\"'`<>()]*)?"
+    r"|" + _DG + r"/(?:config|(?:antigravity(?:-(?:cli|ide))?|jetski)/(?:brain|conversations))(?:/[^\s\"'`<>()]*)?"
     r"|" + _DC + r"/(?:projects|todos|plans|settings\.local\.json|history\.jsonl)(?:/[^\s\"'`<>()]*)?"
 )
 _LOCAL_TOOL_PATH = re.compile(r"(?<![A-Za-z0-9_])(?:" + _LOCAL_TOOL_TAIL + r")(?![\w.-])", re.I)
@@ -1457,18 +1457,27 @@ def self_test() -> int:
 
     g_cfg = "." + "gemini/" + "config/settings.json"
     g_brain = "." + "gemini/" + "antigravity/" + "brain/conv-1/plan.md"
+    j_conv = "." + "gemini/" + "jetski/" + "conversations/conv-2/state.pb"
     g_home = "~/" + "." + "gemini/antigravity/cache"
     c_proj = "~/" + "." + "claude/projects/repo/s1.jsonl"
     c_loc = "." + "claude/" + "projects/repo/s1.jsonl"
     for label, sample in (("dot-gemini config", g_cfg), ("dot-gemini brain", g_brain),
+                          ("dot-gemini jetski-conv", j_conv),
                           ("home-dot-gemini", g_home), ("home-dot-claude", c_proj), ("dot-claude-projects", c_loc)):
-        ok(f"local-tool-path refuses {label} across leaks, body_lines, content_refusals, and scrub",
+        ok(f"local-tool-path refuses {label} across leaks, refusal, body_lines, content_refusals, and scrub",
            "local-tool-path" in leaks(sample, fid)
+           and refusal("handoff/x", [("the message", "see " + sample)], fid) == "local-tool-path in the message"
            and "local-tool-path" in (body_refusal("see " + sample, fid) or "")
            and body_lines("ok\nsee " + sample + "\n", fid) == ["line 2: local-tool-path in the body"]
            and len(content_refusals([("dev/x.md", 1, sample)], fid)) == 1
            and leaks(scrub("see " + sample, fid), fid) == [],
            str((sample, leaks(sample, fid), scrub("see " + sample, fid))))
+    ok("URL-encoded local-tool-path filters through CLASSES cleanly",
+       leaks("see%20" + j_conv, fid) == ["local-tool-path"], str(leaks("see%20" + j_conv, fid)))
+    bob_id = Identity.made({under("home", "bob")}, {"bob", "al"}, 4243)
+    ok("3-char account names match MIN_NAME while 2-char names stay excluded (null control)",
+       bob_id.names == ("bob",) and leaks("user bob", bob_id) == ["account-name"]
+       and leaks("user al", bob_id) == [], str(bob_id.names))
     ok("legitimate in-repo .agents and .claude tracked paths and placeholders pass (null control)",
        all(leaks(t, fid) == [] for t in (
            ".agents/rules/gate-scoping.md", ".agents/skills/s/SKILL.md", ".agents/workflows/w.md",

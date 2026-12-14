@@ -191,7 +191,6 @@ def _text(content) -> str:
             v = content.get(k)
             if isinstance(v, str) and v:
                 return v
-        return ""
     if isinstance(content, list):
         return "\n".join(_text(b) if isinstance(b, dict) else str(b) for b in content)
     return ""
@@ -241,6 +240,7 @@ def read_file(path: Path, files: set[str], since: str = "", until: str = "") -> 
     """One transcript file's loads, calls (in order), and workflow runs."""
     loads: collections.Counter = collections.Counter()
     uses: dict = {}
+    named_uses: dict[str, collections.deque] = collections.defaultdict(collections.deque)
     events: list[dict] = []  # each: kind run|edit|push, with its fields, in file order
     workflows: list[dict] = []
     notified: dict = {}
@@ -250,17 +250,22 @@ def read_file(path: Path, files: set[str], since: str = "", until: str = "") -> 
         if i >= 0 and p[i:] in files and (since <= t or not t) and (not until or t < until):
             loads[p[i:]] += 1
 
+    def record_hook(t: str, text: str) -> bool:
+        hook = HOOK.match(text) or AGY_HOOK.match(text)
+        if not hook:
+            return False
+        grp = hook.group(hook.re.groups)
+        h = f".claude/hooks/{grp}.sh"
+        events.append({"kind": "run", "instrument": h if h in files else f"hook:{grp}",
+                       "row": "refusal", "rc": "hook", "t": t, "cmd": "", "out": text})
+        return True
+
     def record_cmd(cmd: str, t: str, text: str, err: bool, explicit_rc=None, bg: bool = False) -> None:
-        hook = (HOOK.match(text) or AGY_HOOK.match(text)) if err else None
-        if hook:
-            grp = hook.group(hook.re.groups)
-            h = f".claude/hooks/{grp}.sh"
-            events.append({"kind": "run", "instrument": h if h in files else f"hook:{grp}",
-                           "row": "refusal", "rc": "hook", "t": t, "cmd": "", "out": text})
+        if err and record_hook(t, text):
             return
         cmds = simple_commands(cmd)
         bare = [list(dropwhile(ASSIGN.match, w)) for w in cmds]
-        if any(w[:2] == ["git", "commit"] or (w[:1] == ["git"] and "commit" in w[1:3]) for w in bare):
+        if any(w[:1] == ["git"] and "commit" in w[1:3] for w in bare):
             events.append({"kind": "edit"})
         if any(w[:1] == ["git"] and "push" in w[1:4] for w in bare):
             events.append({"kind": "push", "cmd": cmd})
@@ -290,24 +295,16 @@ def read_file(path: Path, files: set[str], since: str = "", until: str = "") -> 
             script = (inp.get("name") or Path(str(inp.get("scriptPath") or "")).name
                       or (re.search(r"""\bname:\s*['"]([^'"]+)""", str(inp.get("script") or "")) or [None, "-"])[1])
             workflows.append({"script": script or "-", "t": t, "id": uid, "status": "error" if err else "unnotified"})
-            return
-        if name in READ_TOOLS and not err:
-            record_rule(str(inp.get("AbsolutePath") or inp.get("file_path") or inp.get("path") or inp.get("TargetFile") or ""), t)
-            return
-        if name in EDITS:
-            events.append({"kind": "edit"})
-            return
-        if name in BASH_TOOLS:
+        elif name in BASH_TOOLS:
             cmd = str(inp.get("command") or inp.get("CommandLine") or inp.get("commandLine") or inp.get("cmd") or "")
             bg = bool(inp.get("run_in_background") or inp.get("IsDaemon"))
             record_cmd(cmd, t, text, err, explicit_rc, bg)
-            return
-        hook = (HOOK.match(text) or AGY_HOOK.match(text)) if err else None
-        if hook:
-            grp = hook.group(hook.re.groups)
-            h = f".claude/hooks/{grp}.sh"
-            events.append({"kind": "run", "instrument": h if h in files else f"hook:{grp}",
-                           "row": "refusal", "rc": "hook", "t": t, "cmd": "", "out": text})
+        elif err and record_hook(t, text):
+            pass
+        elif name in READ_TOOLS and not err:
+            record_rule(str(inp.get("AbsolutePath") or inp.get("file_path") or inp.get("path") or inp.get("TargetFile") or ""), t)
+        elif name in EDITS:
+            events.append({"kind": "edit"})
 
     with open(path, encoding="utf-8", errors="replace") as f:
         for ln in f:
@@ -350,21 +347,26 @@ def read_file(path: Path, files: set[str], since: str = "", until: str = "") -> 
                     uses[b.get("id")] = (b, stamp)
                 elif isinstance(b.get("functionCall"), dict):
                     fc = b["functionCall"]
-                    uid = fc.get("id") or fc.get("name")
-                    uses[uid] = ({"id": uid, "name": fc.get("name"), "input": fc.get("args") or {}}, stamp)
+                    fc_id, fc_name = fc.get("id"), fc.get("name")
+                    entry = ({"id": fc_id or fc_name, "name": fc_name, "input": fc.get("args") or {}}, stamp)
+                    if fc_id:
+                        uses[fc_id] = entry
+                    else:
+                        named_uses[fc_name].append(entry)
                 elif b.get("type") == "tool_result" and b.get("tool_use_id") in uses:
                     use, t = uses.pop(b["tool_use_id"])
                     handle_result(b["tool_use_id"], str(use.get("name") or ""), use.get("input") or {},
                                   t, _text(b.get("content")), bool(b.get("is_error")))
                 elif isinstance(b.get("functionResponse"), dict):
                     fr = b["functionResponse"]
-                    uid = fr.get("id") or fr.get("name")
-                    if uid in uses:
-                        use, t = uses.pop(uid)
+                    fr_id, fr_name = fr.get("id"), fr.get("name")
+                    popped = uses.pop(fr_id, None) if fr_id else (named_uses[fr_name].popleft() if named_uses.get(fr_name) else None)
+                    if popped is not None:
+                        use, t = popped
                         resp = fr.get("response")
                         explicit_rc = resp.get("exitCode") if isinstance(resp, dict) else None
                         err = bool(fr.get("is_error") or (isinstance(resp, dict) and resp.get("is_error")))
-                        handle_result(str(uid), str(use.get("name") or ""), use.get("input") or {},
+                        handle_result(str(fr_id or fr_name or ""), str(use.get("name") or ""), use.get("input") or {},
                                       t, _text(resp), err, explicit_rc)
     for w in workflows:
         if w["status"] != "error":
@@ -407,8 +409,6 @@ def report(projects: dict[str, list[Path]], repo: Path, since: str = "", until: 
     refusals, workflows = [], []
     for cls in (*CLASSES, "agy"):
         for proj in projects.get(cls) or ():
-            if cls == "agy" and not Path(proj).is_dir():
-                continue
             for sid, main, subs in token_ledger.sessions(proj):
                 counts[cls]["sessions"] += 1
                 counts[cls]["subagents"] += len(subs)
@@ -589,11 +589,16 @@ def self_test(mutants: bool = True) -> int:
         check("--since past every event reads 0 refusals and 0 loads (the window's null control)",
               "refusals 0 (fix 0, override 0, nothing 0)" in report({"local": [proj]}, repo, since=T(59))
               and "load .claude/rules/gate-scoping.md 0" in report({"local": [proj]}, repo, since=T(59)))
+        check("--until is exclusive at the boundary (T(1) excludes T(1) events)",
+              "refusals 0 (fix 0, override 0, nothing 0)" in report({"local": [proj]}, repo, until=T(1)))
         check("exit 3 is deferred only where the instrument declares it: from x.py it is a refusal",
               classify(3, "", "tools/audit/seat/x.py") == "refusal"
               and classify(3, "", "tools/audit/seat/merge_pr.sh") == "deferred")
-        check("exit 2 is usage only in argparse's form", classify(2, "usage: x\n", "t") == "usage"
+        check("exit 2 is usage only in argparse's form, even after leading blank lines",
+              classify(2, "\n  usage: x\n", "t") == "usage"
               and classify(2, "  REFUSE pr-body\n", "t") == "refusal")
+        check("_text unwraps nested dicts/strings in lists and _stamp_of returns '' when absent",
+              _text([{"output": "o1"}, "s2"]) == "o1\ns2" and _stamp_of({}) == "")
 
         # the null control: a session whose instruments refused nothing logs nothing
         quiet = Path(tmp) / "quiet"
@@ -618,7 +623,8 @@ def self_test(mutants: bool = True) -> int:
         logs = brain / "agy-1" / ".system_generated" / "logs"
         logs.mkdir(parents=True)
         (logs / "transcript_full.jsonl").write_text(
-            json.dumps({"role": "model", "createdAt": T(1), "parts": [
+            json.dumps({"role": "model", "parts": []}) + "\n"
+            + json.dumps({"role": "model", "createdAt": T(1), "parts": [
                 {"functionCall": {"id": "vf1", "name": "view_file",
                                   "args": {"AbsolutePath": str(repo / ".claude/rules/gate-scoping.md")}}},
                 {"functionCall": {"id": "sed1", "name": "run_command",
@@ -656,13 +662,13 @@ def self_test(mutants: bool = True) -> int:
                                    "runCommand": {"commandLine": "bash tools/pr/push.sh", "exitCode": 2,
                                                   "combinedOutput": "REFUSE no body\n"}}}) + "\n"
             + json.dumps({"role": "model", "createdAt": T(10), "parts": [
-                {"functionCall": {"id": "hk1", "name": "run_command", "args": {"CommandLine": "pkill -f x"}}},
+                {"functionCall": {"id": "hk1", "name": "run_command", "args": {"CommandLine": "bash tools/pr/app_push.sh"}}},
                 {"functionCall": {"id": "bg1", "name": "run_command",
                                   "args": {"CommandLine": "python3 -I tools/audit/seat/x.py", "IsDaemon": True}}},
             ]}) + "\n"
             + json.dumps({"role": "user", "createdAt": T(11), "parts": [
                 {"functionResponse": {"id": "hk1", "name": "run_command", "is_error": True,
-                                      "response": {"output": "BeforeTool:run_command hook error: [hook]: pre-bash: `pkill` refused\n"}}},
+                                      "response": {"output": "BeforeTool:run_command hook error: [hook]: pre-bash: `app_push` refused\n"}}},
                 {"functionResponse": {"id": "bg1", "name": "run_command",
                                       "response": {"output": "Tool is running as a background task"}}},
             ]}) + "\n"
@@ -679,10 +685,79 @@ def self_test(mutants: bool = True) -> int:
               "load .claude/rules/gate-scoping.md 3" in alines
               and "load .claude/rules/claim-files.md 1" in alines)
         check("antigravity run_command exit code + replace_file_content -> fix, Cortex exitCode 2 -> nothing, BeforeTool hook -> hook refusal, IsDaemon -> unread",
-              "outcome=fix agy agy-1" in arow.get("tools/pr/prepr.sh", "")
-              and "rc=2 outcome=nothing agy agy-1" in arow.get("tools/pr/push.sh", "")
-              and "rc=hook outcome=nothing agy agy-1" in arow.get(".claude/hooks/pre-bash.sh", "")
+              f"outcome=fix agy agy-1 {T(3)}" in arow.get("tools/pr/prepr.sh", "")
+              and f"rc=2 outcome=nothing agy agy-1 {T(9)}" in arow.get("tools/pr/push.sh", "")
+              and f"rc=hook outcome=nothing agy agy-1 {T(10)}" in arow.get(".claude/hooks/pre-bash.sh", "")
+              and "tools/pr/app_push.sh" not in arow
               and "scope unread 2" in alines)
+
+        brain2 = Path(tmp) / "agy_brain2"
+        logs2 = brain2 / "agy-2" / ".system_generated" / "logs"
+        logs2.mkdir(parents=True)
+        (logs2 / "transcript.jsonl").write_text(
+            # Parallel id-less functionCall parts sharing a tool name must not overwrite each other
+            json.dumps({"role": "model", "createdAt": T(1), "parts": [
+                {"functionCall": {"name": "view_file", "args": {"AbsolutePath": str(repo / ".claude/rules/gate-scoping.md")}}},
+                {"functionCall": {"name": "view_file", "args": {"AbsolutePath": str(repo / ".claude/rules/claim-files.md")}}},
+                {"functionCall": {"name": "run_command", "args": {"CommandLine": "bash tools/pr/prepr.sh"}}},
+                {"functionCall": {"name": "run_command", "args": {"CommandLine": "bash tools/pr/app_push.sh"}}},
+            ]}) + "\n"
+            + json.dumps({"role": "user", "createdAt": T(2), "parts": [
+                {"functionResponse": {"name": "view_file", "response": {"ok": True}}},
+                {"functionResponse": {"name": "view_file", "response": {"ok": True}}},
+                {"functionResponse": {"name": "run_command", "is_error": True,
+                                      "response": {"output": "The command exited with code 2.\nOutput:\nREFUSE: body\n"}}},
+                {"functionResponse": {"name": "run_command", "is_error": True,
+                                      "response": {"output": "The command exited with code 1.\nOutput:\nREFUSE: args\n"}}},
+            ]}) + "\n"
+            # Cortex step refusal -> CORTEX_STEP_TYPE_REPLACE_FILE_CONTENT -> Cortex pass = outcome=fix
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_RUN_COMMAND", "metadata": {"createdAt": T(3)},
+                                   "runCommand": {"commandLine": "bash tools/pr/push.sh", "exitCode": 2,
+                                                  "combinedOutput": "REFUSE: push\n"}}}) + "\n"
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_REPLACE_FILE_CONTENT", "metadata": {"createdAt": T(4)}}}) + "\n"
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_RUN_COMMAND", "metadata": {"createdAt": T(5)},
+                                   "runCommand": {"commandLine": "bash tools/pr/push.sh", "exitCode": 0,
+                                                  "combinedOutput": "ok\n"}}}) + "\n"
+            # Non-daemon background text, error without exit banner, and non-bash hook refusal on edit
+            + json.dumps({"role": "model", "createdAt": T(6), "parts": [
+                {"functionCall": {"id": "nd1", "name": "run_command", "args": {"CommandLine": "python3 -I tools/audit/seat/x.py"}}},
+                {"functionCall": {"id": "er1", "name": "run_command", "args": {"CommandLine": "python3 -I tools/audit/seat/x.py"}}},
+                {"functionCall": {"id": "eh1", "name": "replace_file_content", "args": {"TargetFile": "b.md"}}},
+            ]}) + "\n"
+            + json.dumps({"role": "user", "createdAt": T(7), "parts": [
+                {"functionResponse": {"id": "nd1", "name": "run_command",
+                                      "response": {"output": "Tool is running as a background task"}}},
+                {"functionResponse": {"id": "er1", "name": "run_command", "is_error": True,
+                                      "response": {"output": "command timed out"}}},
+                {"functionResponse": {"id": "eh1", "name": "replace_file_content", "is_error": True,
+                                      "response": {"output": "BeforeTool:replace_file_content hook error: [hook]: pre-edit: refused\n"}}},
+            ]}) + "\n"
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_RUN_COMMAND", "metadata": {"createdAt": T(8)},
+                                   "runCommand": {"commandLine": "bash tools/audit/seat/bus.sh", "exitCode": 1,
+                                                  "combinedOutput": "BUS refused\n"}}}) + "\n"
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_REPLACE_FILE_CONTENT", "metadata": {"createdAt": T(8)}}}) + "\n"
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_RUN_COMMAND", "metadata": {"createdAt": T(9)},
+                                   "runCommand": {"commandLine": "bash tools/audit/seat/bus.sh", "exitCode": 0,
+                                                  "combinedOutput": "ok\n"}}}) + "\n"
+        )
+        a2lines = report({"agy": [brain2]}, repo)
+        a2row = {ln.split(" rc=")[0].removeprefix("refusal "): ln for ln in a2lines if ln.startswith("refusal ")}
+        check("parallel id-less functionCall parts keep every rule load and refusal",
+              "load .claude/rules/gate-scoping.md 1" in a2lines
+              and "load .claude/rules/claim-files.md 1" in a2lines
+              and "tools/pr/prepr.sh" in a2row and "tools/pr/app_push.sh" in a2row)
+        check("CORTEX_STEP_TYPE_REPLACE_FILE_CONTENT resolves Cortex refusal to outcome=fix",
+              f"outcome=fix agy agy-2 {T(3)}" in a2row.get("tools/pr/push.sh", ""))
+        check("non-daemon background task and exitless error read unread while non-bash hook denial records hook refusal",
+              "scope unread 2" in a2lines and "hook:pre-edit" in a2row)
+        check("antigravity --until excludes Cortex steps at or after cutoff and --since is inclusive across arms",
+              "tools/pr/push.sh" not in "\n".join(report({"agy": [brain2]}, repo, until=T(3)))
+              and "outcome=fix" not in "\n".join(report({"agy": [brain2]}, repo, until=T(4)))
+              and "refusal tools/pr/prepr.sh " in "\n".join(report({"agy": [brain2]}, repo, since=T(1)))
+              and "refusal tools/pr/push.sh " in "\n".join(report({"agy": [brain2]}, repo, since=T(3)))
+              and "outcome=fix" in next((ln for ln in report({"agy": [brain2]}, repo, since=T(8))
+                                          if ln.startswith("refusal tools/audit/seat/bus.sh ")), ""))
+
         r_abs = subprocess.run([sys.executable, "-I", str(HERE / "session_yield.py"), "--projects", str(proj),
                                 "--agy-brain", str(Path(tmp) / "absent_brain"), "--repo", str(repo)],
                                capture_output=True, text=True)
@@ -696,6 +771,17 @@ def self_test(mutants: bool = True) -> int:
                                  "--projects", str(Path(tmp) / "missing_proj"), "--repo", str(repo)],
                                 capture_output=True, text=True)
         check("CLI still refuses absent --projects rc 2", r_miss.returncode == 2 and "REFUSED" in r_miss.stderr)
+        r_none = subprocess.run([sys.executable, "-I", str(HERE / "session_yield.py"), "--repo", str(repo)],
+                                capture_output=True, text=True)
+        check("CLI refuses absent --projects and --agy-brain rc 2",
+              r_none.returncode == 2 and "REFUSED" in r_none.stderr)
+    if mutants and not __import__("os").environ.get("_SY_SELFTEST_CHILD"):
+        r_nm = subprocess.run([sys.executable, "-I", __file__, "--self-test", "--no-mutants"],
+                              env={**__import__("os").environ, "_SY_SELFTEST_CHILD": "1"},
+                              capture_output=True, text=True)
+        check("--self-test --no-mutants skips in-process mutants",
+              r_nm.returncode == 0
+              and not any(ln.lstrip().startswith(("ok   mutant ", "FAIL mutant ")) for ln in r_nm.stdout.splitlines()))
     if mutants:
         code, mark, rest = Path(__file__).read_text().partition("#: (old, new, the check")
         table, sep, tail = rest.partition("\n\ndef main(")
@@ -744,6 +830,10 @@ MUTANTS = {
         '            if isinstance(step.get("runCommand"), dict) and (since <= stamp and (not until or stamp < until)):',
         '            if False:',
         "antigravity run_command exit code + replace_file_content -> fix, Cortex exitCode 2 -> nothing, BeforeTool hook -> hook refusal, IsDaemon -> unread"),
+    "parallel_function_call_overwrite": (
+        '                    else:\n                        named_uses[fc_name].append(entry)',
+        '                    else:\n                        named_uses[fc_name].clear(); named_uses[fc_name].append(entry)',
+        "parallel id-less functionCall parts keep every rule load and refusal"),
 }
 
 

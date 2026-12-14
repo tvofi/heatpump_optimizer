@@ -33,7 +33,7 @@ from pathlib import Path
 
 SESSION_RE = re.compile(
     r"(?:^(?:\S*/)?(?:claude|[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?)(?:\s|$)"
-    r"|^/(?:[^\s/]+/)*(?:Google\s+)?Antigravity\.app/Contents/MacOS/\S+(?:\s|$))"
+    r"|^/(?:[^\s/]+/)*(?:Google\s+)?Antigravity\.app/Contents/(?:MacOS/\S+|Frameworks/(?:[^\n]+/)*MacOS/\S+|(?:\S+/)*(?:[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?))(?:\s|$))"
 )  # the session binary's command, as ps prints it
 
 
