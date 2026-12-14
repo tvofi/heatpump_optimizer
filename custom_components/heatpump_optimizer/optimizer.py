@@ -2139,7 +2139,7 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
     for arm in (_OPERAND, _UNPRICED) if first else ():
         _arm_state(opt, entry)
         shipped = _better_objective(shipped, through(arm, first))
-    shipped = shipped if off is None or _off_breaches_hot_water(off, shipped) else _better_objective(shipped, off)
+    shipped = shipped if off is None else _better_objective(shipped, off)
     _arm_state(opt, shipped.kept)
     return shipped
 
@@ -2169,16 +2169,6 @@ def _dhw_shortfall_k(requirement: Any, trajectory: Any) -> float:
     """The worst shortfall, K, of a DHW trajectory under its per-step requirement; 0.0 where it never falls
     under or either is absent. As the space trajectory, index 0 is the initial tank, not a planned one."""
     return 0.0 if requirement is None or trajectory is None else float(np.max(hot_water_gaps(requirement, trajectory), initial=0.0))
-
-
-_OFF_DHW_SHORTFALL_K = 0.05  #: the combi flux-exchange check's bound on a shipped plan's hot-water shortfall
-
-
-def _off_breaches_hot_water(off: SimpleNamespace, descended: SimpleNamespace) -> bool:
-    """Whether the all-off arm ``off`` is withdrawn on hot water: its published DHW walk falls more than
-    ``_OFF_DHW_SHORTFALL_K`` under its own requirement and the ``descended`` arm's stays within it. Where both
-    fall under, the objective ranks them (orchestrator ruling 2026-12-12 14:02Z)."""
-    return bool(off.dhw_shortfall_k > _OFF_DHW_SHORTFALL_K >= descended.dhw_shortfall_k)
 
 _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price itself at its own walk
 
@@ -2273,12 +2263,12 @@ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power:
                       headroom: np.ndarray, prices: np.ndarray, p_max: float, dt: float, two_zone: bool) -> list[np.ndarray]:
     """The DHW path's first space multi-start set, the guess first, each inside ``headroom``.
 
-    The guess's energy anchors a bang-bang start, half the headroom and the 0.35x
-    start (R1-D0-01); the all-off plan is ``_lowest_arm``'s own arm (D0-s3-02). The reference's energy anchors a 0.20x
-    seed and, two-zone only, a 0.35x one; without them two-zone winter days shipped 0.758 and
-    0.231 above them (D0-s1-01). A single zone's 0.35x seed won no cell measured.
-    The guess stays: dropped, a priced-stops day at -8 degC shipped a worse
-    first solve (``r11_two_descent_arm_scan.py``).
+    The guess anchors bang-bang starts at 1.0x, 0.35x (R1-D0-01) and, two-zone only, 0.20x; half
+    headroom sits beside them and the all-off plan is ``_lowest_arm``'s arm (D0-s3-02). The
+    reference anchors 0.20x and, two-zone only, 0.35x (D0-s1-01; single-zone 0.35x won no cell);
+    without them two-zone days shipped 0.758, 0.231 (winter) and 0.173 (flat) above them.
+    The guess stays: dropped, a priced-stops day at -8 degC shipped a worse first solve
+    (``r11_two_descent_arm_scan.py``).
     """
     def ranked(energy_kwh: float) -> np.ndarray:
         return np.asarray(np.minimum(_price_ranked_start(prices, energy_kwh, p_max, dt), headroom), dtype=float)
@@ -2287,7 +2277,7 @@ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power:
     ref_kwh = float(np.sum(np.minimum(reference_power[: len(headroom)], headroom)) * dt)
     return _unique_starts([
         guess, ranked(energy), headroom * 0.5, ranked(energy * _LOW_ENERGY_START_FRACTION),
-        *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),) if two_zone else ()),
+        *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION), ranked(energy * _DEEP_LOW_ENERGY_START_FRACTION)) if two_zone else ()),
         ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION)])
 
 
@@ -6037,7 +6027,7 @@ class HeatPumpOptimizer:
             # walk's flux); the walk's priced hot-water shortfall ranks beside it (_better_objective).
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
-                kept=_arm_state(self), dhw_shortfall_k=_dhw_shortfall_k(self._dhw_requirement, walk[4]),
+                kept=_arm_state(self),
                 objective_value=float(objective(
                     space, dhw,
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)
