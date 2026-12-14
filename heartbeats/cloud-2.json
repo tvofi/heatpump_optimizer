@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T17:21:54Z",
+  "updated_at": "2026-12-14T17:31:39Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
@@ -9,11 +9,11 @@
       "id": "fix-antigravity-instruments",
       "role": "fixer",
       "started_at": "2026-12-14T16:24:40Z",
-      "last_activity_at": "2026-12-14T17:21:54Z",
-      "step": "running targeted verification checks"
+      "last_activity_at": "2026-12-14T17:31:39Z",
+      "step": "running prepr and ref_privacy gates before handoff push"
     }
   ],
-  "load_avg": "1.66",
-  "mem_free_mb": 6966,
+  "load_avg": "0.85",
+  "mem_free_mb": 7047,
   "note": "polling queue; 1 active subagent(s)"
 }
