@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T15:59:57Z",
+  "updated_at": "2026-12-14T16:08:37Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-hybrid-source-p3c-r2",
       "role": "fixer",
       "started_at": "2026-12-14T14:47:44Z",
-      "last_activity_at": "2026-12-14T15:59:45Z",
-      "step": "checking claims diff and case_select"
+      "last_activity_at": "2026-12-14T16:08:25Z",
+      "step": "running case_select features_plan"
     },
     {
       "id": "fix-hybrid-source-p4-r2",
       "role": "fixer",
       "started_at": "2026-12-14T14:34:24Z",
-      "last_activity_at": "2026-12-14T15:59:45Z",
-      "step": "finalizing mutant_run and PR body"
+      "last_activity_at": "2026-12-14T16:08:25Z",
+      "step": "running tests/features_plan.py"
     },
     {
       "id": "fix-d0-guess-energy-seed",
       "role": "fixer",
       "started_at": "2026-12-14T14:34:24Z",
-      "last_activity_at": "2026-12-14T15:59:45Z",
-      "step": "running mutant_run probe"
+      "last_activity_at": "2026-12-14T16:08:25Z",
+      "step": "running prepr.sh on BODY.md"
     }
   ],
-  "load_avg": "2.08",
-  "mem_free_mb": 7078,
+  "load_avg": "2.92",
+  "mem_free_mb": 6749,
   "note": "polling queue; 3/3 active"
 }
