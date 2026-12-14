@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "f872490d881012bbd73afea1c89ad6f4",
-  "updated_at": "2026-12-14T04:05:08Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T08:47:59Z",
+  "note": "dropped: reprioritized for reviews and hybrid-source P3C/P4"
 }
