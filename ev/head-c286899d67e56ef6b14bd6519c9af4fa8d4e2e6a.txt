@@ -1,0 +1,7 @@
+head: c286899d67e56ef6b14bd6519c9af4fa8d4e2e6a
+pr: 4287
+branch: fix/r11-fixture-placeholders
+merge_base: 68501a2054e48a4d479fad2c41ff25f5ce6fa13e
+origin_main_at_review: 41015b806c54db1669df30722ff1dbfefd7dd947
+merge_tree_sha: d0c9326cc2f4352ba1aa89e398020d1df2c907cb
+bus_nonce: ff31a6ede8da6ab4a996c5257bee5069
