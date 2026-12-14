@@ -1,26 +1,33 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T21:27:57Z",
+  "updated_at": "2026-12-14T21:37:30Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-14T21:27:57Z",
-      "step": "running card.mjs & Part 2 verification"
+      "last_activity_at": "2026-12-14T21:37:30Z",
+      "step": "running card_browser.mjs checks"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-14T21:27:57Z",
-      "step": "running tests/card.mjs for PR #4297"
+      "last_activity_at": "2026-12-14T21:37:30Z",
+      "step": "running card.mjs for PR #4297"
+    },
+    {
+      "id": "rev-4299-d31a0884",
+      "role": "reviewer",
+      "started_at": "2026-12-14T21:37:30Z",
+      "last_activity_at": "2026-12-14T21:37:30Z",
+      "step": "reviewing PR #4299 at d31a0884b9"
     }
   ],
-  "load_avg": "2.78",
-  "mem_free_mb": 5404,
-  "note": "fix-docs-screenshots done (d05bfb887a); 2/3 active; 1 free slot"
+  "load_avg": "2.72",
+  "mem_free_mb": 4515,
+  "note": "3/3 active (fix-ai-setup-assistant-p2, fix-4297-p3c, rev-4299-d31a0884); 0 free slots"
 }
