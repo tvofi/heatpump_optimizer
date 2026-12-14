@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-14T18:21:58Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "1a4da682ea26199ca09fa76fe3c30a78",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4293-21b12dc7",
+    "refs/heads/review/4293"
+  ],
+  "updated_at": "2026-12-14T19:27:06Z",
+  "note": "verdict merge eca5da7a (8a3ce3fec) pushed to probe/rev-4293-21b12dc7 & review/4293; kernel slices, probes, ref_privacy green"
 }
