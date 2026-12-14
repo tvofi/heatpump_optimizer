@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "d3dc04633aa1a82cab6d1af0e0247cc2",
-  "updated_at": "2026-12-14T06:18:29Z",
-  "note": "dispatched (rebound active worker)"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T08:47:48Z",
+  "note": "dropped: running locally"
 }
