@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T22:47:15Z",
+  "updated_at": "2026-12-14T22:47:18Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
@@ -13,7 +13,7 @@
       "step": "continuing PR #4298 repair at 1a68d12ca8c4; running entities & a16/main-merge checks"
     }
   ],
-  "load_avg": "1.32",
-  "mem_free_mb": 5497,
+  "load_avg": "1.46",
+  "mem_free_mb": 5468,
   "note": "polling queue; 1 active subagent(s)"
 }
