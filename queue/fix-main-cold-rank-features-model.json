@@ -1,0 +1,15 @@
+{
+  "id": "fix-main-cold-rank-features-model",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-hotfix-cold-rank-wood-coil",
+  "pr": null,
+  "head": "a4dd3e429c2ba41c8ae7ddbedee0f5fda6f4f7c9",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-main-cold-rank-features-model.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-hotfix-cold-rank-wood-coil",
+    "refs/heads/handoff-body/r11-hotfix-cold-rank-wood-coil"
+  ],
+  "created_at": "2026-12-14T04:02:29Z"
+}
