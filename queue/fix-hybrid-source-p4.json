@@ -1,0 +1,15 @@
+{
+  "id": "fix-hybrid-source-p4",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-outside-hybrid-source-p4",
+  "pr": null,
+  "head": "902112c32f1ebd9b84a54a05c9a55e7e696036a1",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-hybrid-source-p4.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-outside-hybrid-source-p4",
+    "refs/heads/handoff-body/r11-outside-hybrid-source-p4"
+  ],
+  "created_at": "2026-12-14T06:29:20Z"
+}
