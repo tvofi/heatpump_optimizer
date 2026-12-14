@@ -1,5 +1,0 @@
-mutant_run: per-mutant timeout 889s = max(60, 3 x max(tests/optimality.py recorded 296s, this host's baseline 26.5s))
-PROOF ungate_guess_020_single_zone: killed by tests/optimality.py, which the diff changed; green on the head and on an inert edit
-PROOF custom_components/heatpump_optimizer/optimizer.py:2297 LINE_REVERT: killed by tests/optimality.py, which the diff changed; green on the head and on an inert edit
-PROOF custom_components/heatpump_optimizer/optimizer.py:2295 STMT_DEL: killed by tests/optimality.py, which the diff changed; green on the head and on an inert edit
-ADVISORY custom_components/heatpump_optimizer/optimizer.py:2295 STMT_DEL rule C: the mutant edits no line the diff added, so its kill pins a neighbour

@@ -1,9 +1,0 @@
-mutant_run: per-mutant timeout 889s = max(60, 3 x max(tests/optimality.py recorded 296s, this host's baseline 14.3s))
-PROOF ftol_1e5: killed by tests/optimality.py, which the diff changed; green on the head and on an inert edit
-ADVISORY ftol_1e5 rule C: the mutant edits no line the diff added, so its kill pins a neighbour
-PROOF ftol_1e4: killed by tests/optimality.py, which the diff changed; green on the head and on an inert edit
-ADVISORY ftol_1e4 rule C: the mutant edits no line the diff added, so its kill pins a neighbour
-PROOF ftol_1e3: killed by tests/optimality.py, which the diff changed; green on the head and on an inert edit
-ADVISORY ftol_1e3 rule C: the mutant edits no line the diff added, so its kill pins a neighbour
-PROOF ftol_1e2: killed by tests/optimality.py, which the diff changed; green on the head and on an inert edit
-ADVISORY ftol_1e2 rule C: the mutant edits no line the diff added, so its kill pins a neighbour

@@ -1,7 +1,0 @@
-EXTRA twozone_combi_504l               f_prod=105.126941 f_chal=105.126941 gap=+0.000000 ncand=7 obj=146.902813
-EXTRA twozone_flow_sp_valve            f_prod=108.331944 f_chal=108.331944 gap=+0.000000 ncand=7 obj=107.741211
-EXTRA twozone_manual_valve_buf         f_prod=108.331944 f_chal=108.331944 gap=+0.000000 ncand=7 obj=108.331944
-EXTRA twozone_dhw_cold_tank            f_prod=91.896115 f_chal=91.896115 gap=+0.000000 ncand=7 obj=91.896115
-EXTRA twozone_dhw_large_tank           f_prod=90.461975 f_chal=90.461975 gap=+0.000000 ncand=7 obj=90.461975
-EXTRA twozone_zero_evidence_sched_off  f_prod=87.682179 f_chal=87.682179 gap=+0.000000 ncand=7 obj=87.682179
-EXTRA twozone_zero_evidence_learned    f_prod=87.186520 f_chal=87.186520 gap=+0.000000 ncand=7 obj=86.875683
