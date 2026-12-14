@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T19:50:19Z",
+  "updated_at": "2026-12-14T19:59:17Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-14T19:50:18Z",
-      "step": "running structure, card & doc_claims gates"
+      "last_activity_at": "2026-12-14T19:59:16Z",
+      "step": "running card_drift & structure checks"
     },
     {
       "id": "fix-docs-screenshots",
       "role": "fixer",
       "started_at": "2026-12-14T19:10:09Z",
-      "last_activity_at": "2026-12-14T19:50:18Z",
-      "step": "running entities, doc_claims & policy_lint gates"
+      "last_activity_at": "2026-12-14T19:59:16Z",
+      "step": "running doc_claims gate"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-14T19:50:18Z",
-      "step": "running mypy, archscore, ci_predict & harness checks"
+      "last_activity_at": "2026-12-14T19:59:16Z",
+      "step": "tuning archscore vector for PR #4297"
     }
   ],
-  "load_avg": "13.87",
-  "mem_free_mb": 1602,
+  "load_avg": "9.78",
+  "mem_free_mb": 2321,
   "note": "3/3 active (fix-ai-setup-assistant-p2, fix-docs-screenshots, fix-4297-p3c); 0 free slots"
 }
