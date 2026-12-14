@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T23:17:56Z",
+  "updated_at": "2026-12-14T23:24:31Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-14T23:17:56Z",
+      "last_activity_at": "2026-12-14T23:24:31Z",
       "step": "running verification & handoff checks on PR #4298"
     },
     {
       "id": "fix-4301-wood",
       "role": "fixer",
       "started_at": "2026-12-14T22:47:25Z",
-      "last_activity_at": "2026-12-14T23:17:56Z",
+      "last_activity_at": "2026-12-14T23:24:31Z",
       "step": "repairing PR #4301 card UX-HEALTH, main merge, and mutation pins"
     },
     {
       "id": "rev-4304-c3e972ab",
       "role": "reviewer",
       "started_at": "2026-12-14T22:57:52Z",
-      "last_activity_at": "2026-12-14T23:17:56Z",
+      "last_activity_at": "2026-12-14T23:24:31Z",
       "step": "running adversarial fix-review checks for PR #4304"
     }
   ],
-  "load_avg": "6.41",
-  "mem_free_mb": 6113,
+  "load_avg": "4.18",
+  "mem_free_mb": 6425,
   "note": "polling queue; 3 active subagent(s)"
 }
