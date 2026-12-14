@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "worker": "cloud-2",
   "worker_conv": "a44aeb04ced258d1b343c49deecd0e67",
-  "note": "active on cloud-2 (lazy pv_forecast import + ci_predict)",
-  "updated_at": "2026-12-14T15:37:37Z",
-  "worker": "cloud-2"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-outside-solar-forecast-sensor",
+    "refs/heads/handoff-body/r11-outside-solar-forecast-sensor"
+  ],
+  "updated_at": "2026-12-14T16:24:35Z",
+  "note": "user PV production forecast sensor, lazy pv_forecast import, verified at 6f9d703759b8"
 }
