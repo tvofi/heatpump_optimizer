@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T19:23:20Z",
+  "updated_at": "2026-12-14T19:31:50Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -9,18 +9,18 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-14T19:23:20Z",
-      "step": "implementing AI Setup Assistant Part 2"
+      "last_activity_at": "2026-12-14T19:31:50Z",
+      "step": "implementing card setup tab & assistant flow"
     },
     {
       "id": "fix-docs-screenshots",
       "role": "fixer",
       "started_at": "2026-12-14T19:10:09Z",
-      "last_activity_at": "2026-12-14T19:23:20Z",
-      "step": "verifying docs, D12 installs & screenshots"
+      "last_activity_at": "2026-12-14T19:31:50Z",
+      "step": "rendering updated setup PNGs"
     }
   ],
-  "load_avg": "0.21",
-  "mem_free_mb": 7081,
-  "note": "fix-4299-local-ports done (527e6ea14f); 2/3 active; 1 free slot"
+  "load_avg": "0.59",
+  "mem_free_mb": 7079,
+  "note": "heartbeat due: 2/3 active (fix-ai-setup-assistant-p2, fix-docs-screenshots); 1 free slot"
 }
