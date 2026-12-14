@@ -1,9 +1,9 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T22:47:18Z",
+  "updated_at": "2026-12-14T22:47:21Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
@@ -11,9 +11,16 @@
       "started_at": "2026-12-14T20:43:25Z",
       "last_activity_at": "2026-12-14T22:47:15Z",
       "step": "continuing PR #4298 repair at 1a68d12ca8c4; running entities & a16/main-merge checks"
+    },
+    {
+      "id": "fix-4301-wood",
+      "role": "fixer",
+      "started_at": "2026-12-14T22:47:15Z",
+      "last_activity_at": "2026-12-14T22:47:15Z",
+      "step": "claimed; dispatching PR #4301 wood-heater repair fixer"
     }
   ],
   "load_avg": "1.46",
-  "mem_free_mb": 5468,
-  "note": "polling queue; 1 active subagent(s)"
+  "mem_free_mb": 5252,
+  "note": "polling queue; 2 active subagent(s)"
 }
