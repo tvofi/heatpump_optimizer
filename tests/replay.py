@@ -1462,13 +1462,13 @@ DATED_NAME = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 def fixture_identity_offenders(name: str, fixture: dict) -> list[str]:
     """What ties a committed fixture to one household: a date in its name (the
-    name is quoted wherever the fixture is cited), an entry location other
-    than ``PLACEHOLDER_LOCATION``, which the export keeps to two decimals
-    whoever's install it is, and a quick-setup answer describing the building
-    other than the questionnaire's own default
-    (``config_flow._QUESTIONNAIRE_DEFAULTS``). The export keeps the answers --
-    ``presets.house_grade`` grades against them -- so a real day has both
-    replaced before it is committed."""
+    name is quoted wherever the fixture is cited), or an entry location other
+    than ``PLACEHOLDER_LOCATION``. The export keeps that location to two
+    decimals whoever's install it is. A quick-setup building answer other than
+    the questionnaire's own default (``config_flow._QUESTIONNAIRE_DEFAULTS``)
+    also ties it. The export keeps the answers -- ``presets.house_grade``
+    grades against them -- so a real day has both replaced before it is
+    committed."""
     from heatpump_optimizer.config_flow import _QUESTIONNAIRE_DEFAULTS
 
     out = [f"{name}: a date in the name"] if DATED_NAME.search(name) else []

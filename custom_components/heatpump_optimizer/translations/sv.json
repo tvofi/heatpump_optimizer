@@ -385,6 +385,7 @@
       "dhw_window_too_short": "En varmvattenperiod är kortare än {min_window_minutes} minuter. Planen görs i steg om {min_window_minutes} minuter, så en kortare period skulle gälla ett helt steg, längre än angivet. För varmvatten till en viss tid, börja perioden på kvarten vid eller före den.",
       "silent_mode_window_too_short": "Ett tidsfönster för tyst läge är kortare än {min_window_minutes} minuter. Planen görs i steg om {min_window_minutes} minuter, så ett kortare fönster kan hamna mellan två steg och aldrig få effekt.",
       "silent_mode_fraction_uncapped": "Ett behållet schema för tyst läge behöver en effekt i tyst läge under 1.0: vid 1.0 begränsar schemat ingenting. Sänk den, eller töm schemat.",
+      "silent_mode_under_floor": "På en på/av-kompressor får schemat för tyst läge inte ha ett tak (effekten i tyst läge gånger maxeffekten) under minimieffekten: pumpen kan inte gå under sin minimieffekt och planeras därför av under hela fönstret. Höj effekten i tyst läge, sänk minimieffekten eller töm schemat.",
       "dhw_min_too_close": "Ett varmvattenminimum så nära börvärdet lämnar tanken utan arbetsband; håll det minst 5 °C under börvärdet.",
       "min_above_target": "Lägsta temperaturen ligger över måltemperaturen.",
       "max_below_target": "Högsta temperaturen ligger under måltemperaturen.",
@@ -1024,6 +1025,29 @@
               "wood_tank_top_entity": "Tillsammans med bottengivaren ger den värmen som finns kvar i vedtanken: medelvärdet av de två avläsningarna, räknat bara över ackumulatortankens temperatur plus 2 °C. Med enbart den här toppgivaren tas medelvärdet som 5 °C under den.",
               "wood_tank_volume": "Buffertanken på vedsidan, används för att begränsa hur mycket gratis värme en brasa fortfarande kan leverera.",
               "wood_type": "Vedslaget du betalar för. Blandved är förvalet."
+            }
+          },
+          "hybrid": {
+            "name": "Extra värmekälla (panna)",
+            "data": {
+              "hybrid_source_enabled": "En prissatt extra värmekälla värmer huset",
+              "hybrid_source_cost": "Dess kostnad per kWh värme",
+              "hybrid_source_cost_entity": "Kostnadsentitet (valfri)",
+              "hybrid_source_availability_entity": "Säsongsbrytare (valfri)",
+              "hybrid_source_capacity_kw": "Dess största värmeeffekt",
+              "hybrid_source_hold_temp": "Temperatur den håller sin del vid",
+              "hybrid_source_design_spread": "Radiatorkretsens dimensionerande temperaturfall",
+              "hybrid_source_owns_dhw": "Den gör varmvattnet"
+            },
+            "data_description": {
+              "hybrid_source_enabled": "En panna, pelletskamin eller fjärrvärmeväxlare i serie på framledningen efter ackumulatortanken. Planen köper värme från pumpen bara där den är billigare än källan; integrationen styr aldrig källan. Kräver en strypande shuntventil med en tank och ingen vedpanna. Spara och öppna sidan igen för inställningarna.",
+              "hybrid_source_cost": "Bränslepris per levererad kWh värme, källans verkningsgrad inräknad. Används när ingen kostnadsentitet är vald eller den inte uppdaterats nyligen.",
+              "hybrid_source_cost_entity": "En sensor eller ett tal med kostnaden per kWh värme; så länge den är färsk gäller den före talet ovan.",
+              "hybrid_source_availability_entity": "På betyder att källan är aktiv för säsongen, inte att brännaren är tänd. Ej vald betyder alltid tillgänglig; otillgänglig eller okänd betyder inte tillgänglig.",
+              "hybrid_source_capacity_kw": "0 betyder att källan täcker allt behov.",
+              "hybrid_source_hold_temp": "Temperaturen källan håller sin del av kretsen vid. 0: den toppar bara framledningen upp till värmekurvan.",
+              "hybrid_source_design_spread": "Framledning minus retur vid dimensionerande punkt: cirka 5 K för golvvärme, 10 K för radiatorer.",
+              "hybrid_source_owns_dhw": "På när källan, inte värmepumpen, värmer varmvattnet medan den är tillgänglig."
             }
           },
           "circulation": {
@@ -1789,6 +1813,7 @@
       "house_flow_meter_direct_slab": "En flödesgivare för huskretsen kan inte användas där golvet tar tankvatten förbi ventilen: bara radiatorernas vatten skulle passera den. Töm flödesgivaren för huskretsen.",
       "silent_mode_window_too_short": "Ett tidsfönster för tyst läge är kortare än {min_window_minutes} minuter. Planen görs i steg om {min_window_minutes} minuter, så ett kortare fönster kan hamna mellan två steg och aldrig få effekt.",
       "silent_mode_fraction_uncapped": "Ett behållet schema för tyst läge behöver en effekt i tyst läge under 1.0: vid 1.0 begränsar schemat ingenting. Sänk den, eller töm schemat.",
+      "silent_mode_under_floor": "På en på/av-kompressor får schemat för tyst läge inte ha ett tak (effekten i tyst läge gånger maxeffekten) under minimieffekten: pumpen kan inte gå under sin minimieffekt och planeras därför av under hela fönstret. Höj effekten i tyst läge, sänk minimieffekten eller töm schemat.",
       "disinfection_control_needs_entity": "Styra slår på och av pumpens desinfektionsbrytare, så det kräver en sådan. Välj brytaren ovan, eller ställ tillbaka läget på observera.",
       "dhw_min_too_close": "Ett varmvattenminimum så nära börvärdet lämnar tanken utan arbetsband; håll det minst 5 °C under börvärdet.",
       "invalid_grid_fee_rules": "Avgiftsreglerna kunde inte läsas. En regel per rad, som \"Nov-Mar Mån-Fre 06:00-22:00 = 0.25\".",
@@ -1824,6 +1849,11 @@
       "heat_curve_entity_in_use": "Entiteten för värmekurvans förskjutning skrivs redan av optimeraren för ett annat syfte (ett börvärde, ventilen, kompressorn eller driftläget). Välj en annan entitet för en av dem.",
       "too_many_rooms": "Högst 32 rumstermometrar kan anges.",
       "too_many_fault_text_entities": "Högst 4 feltextentiteter kan anges.",
+      "hybrid_needs_valve": "Den extra värmekällan kräver en strypande shuntventil mellan ackumulatortanken och värmekretsen.",
+      "hybrid_direct_slab": "Den extra värmekällan modelleras inte med golvplattan matad direkt från tanken. Välj layouten med en tank och ventil eller stäng av källan.",
+      "hybrid_two_tank": "Den extra värmekällan modelleras inte i tvåtankslayouten. Välj layouten med en tank och ventil eller stäng av källan.",
+      "hybrid_slab_shunt": "Den extra värmekällan modelleras inte med en shunt på golvkretsen. Välj layouten med en tank och ventil eller stäng av källan.",
+      "hybrid_with_wood": "Den extra värmekällan och vedpannan kan inte båda vara på. Stäng av en av dem.",
       "no_setting_found": "Ingen inställning matchar texten. Prova ett annat ord, eller välj en i listan."
     },
     "abort": {

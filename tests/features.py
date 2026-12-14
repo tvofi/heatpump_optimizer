@@ -48463,7 +48463,7 @@ _r11m_eur = _r11m_money_units("EUR/kWh")
 _r11m_huf = _r11m_money_units(None)
 R.check(
     "R11-SEAM-money: on a HUF instance priced in EUR the money fields, the fee page and its bound are in EUR",
-    _r11m_eur == (["EUR", "EUR/kWh", "EUR/kWh", "EUR/m³"], "EUR", "10",
+    _r11m_eur == (["EUR", "EUR/kWh", "EUR/kWh", "EUR/kWh", "EUR/m³"], "EUR", "10",
                   {"grid_fee_rules": _r11m_gf.ERROR_IMPLAUSIBLE}),
     repr(_r11m_eur),
 )
@@ -48474,7 +48474,7 @@ R.check(
 _r11m_stale = _r11m_money_units("EUR/kWh", source="tibber")
 R.check(
     "R11-SEAM-money: with no feed code, or a Tibber source, the options dialog keeps the instance currency",
-    _r11m_huf == (["HUF", "HUF/kWh", "HUF/kWh", "HUF/m³"], "HUF", "500", {})
+    _r11m_huf == (["HUF", "HUF/kWh", "HUF/kWh", "HUF/kWh", "HUF/m³"], "HUF", "500", {})
     and _r11m_money_units("öre/kWh") == _r11m_huf
     and _r11m_stale == _r11m_huf,
     f"{_r11m_huf!r} / {_r11m_money_units('öre/kWh')!r} / {_r11m_stale!r}",
@@ -70990,7 +70990,7 @@ _P6_READ_ONLY = {
     "repair is a confirm flow that writes nothing",
     **{key: "a measurement InputReader reads" for key in (
         "buffer_tank_temp_entity", "dhw_temp_entity", "floor_return_temp_entity",
-        "heat_pump_energy_entity", "heat_pump_power_entity", "house_power_entity",
+        "heat_pump_energy_entity", "heat_pump_power_entity", "house_power_entity", "hybrid_source_cost_entity",
         "indoor_temp_entity", "lower_floor_temp_entity", "mixing_valve_target_entity",
         "outdoor_temp_entity", "pv_production_entity", "solar_radiation_entity",
         "valve_outlet_temp_entity", "wood_tank_bottom_entity", "wood_tank_top_entity",
@@ -70999,7 +70999,7 @@ _P6_READ_ONLY = {
         "external_heat_entity", "heat_pump_backup_heater_entity",
         "heat_pump_capacity_limited_entity", "heat_pump_defrost_entity",
         "heat_pump_dhw_booster_entity", "heat_pump_fault_entity",
-        "heat_pump_online_entity",
+        "heat_pump_online_entity", "hybrid_source_availability_entity",
     )},
     **{key: "the pump's own start hysteresis, read_temperature_delta_k reads it" for key in (
         hp_const.CONF_SPACE_HYSTERESIS_ENTITY, hp_const.CONF_DHW_HYSTERESIS_ENTITY,
@@ -105421,7 +105421,7 @@ R.check(
 def _uc_span(per_cycle_k, cycles=4):
     """A heat counter's span over ``cycles`` half-hour reads, the tank rising ``per_cycle_k`` each."""
     m = _uc_he.HeatEnergyMeter()
-    sig = _lf_NS(mode=_lf_NS(key=None), mode_live=False, mode_changed_at=None)
+    sig = _lf_NS(mode=_lf_NS(key=None), mode_live=False, mode_changed_at=None, duty=None, duty_since=None)
     prm = _lf_NS(max_electrical_power=6.0, cop_nominal_floored=3.0)
     t0, closes, cycle_evidence = datetime(2026, 1, 12, 2, 0, tzinfo=UTC), [], []
     for i in range(cycles + 1):

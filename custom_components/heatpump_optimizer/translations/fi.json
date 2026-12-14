@@ -387,6 +387,7 @@
       "dhw_window_too_short": "Lämpimän veden aikajakso on lyhyempi kuin {min_window_minutes} minuuttia. Suunnitelma tehdään {min_window_minutes} minuutin askelin, joten lyhyempi jakso olisi voimassa koko askeleen, pidempään kuin annettu. Jos lämmintä vettä tarvitaan tiettyyn aikaan, aloita jakso sitä edeltävältä tai samalta varttitunnilta.",
       "silent_mode_window_too_short": "Äänettömän tilan aikajakso on lyhyempi kuin {min_window_minutes} minuuttia. Suunnitelma tehdään {min_window_minutes} minuutin askelin, joten lyhyempi jakso voi jäädä kahden askeleen väliin eikä koskaan tulla voimaan.",
       "silent_mode_fraction_uncapped": "Säilytettävä äänettömän tilan aikataulu vaatii, että äänettömässä tilassa säilytettävä teho on alle 1,0: arvolla 1,0 aikataulu ei rajoita mitään. Pienennä sitä tai tyhjennä aikataulu.",
+      "silent_mode_under_floor": "On/off-kompressorilla äänettömän tilan aikataulun katto (äänettömässä tilassa säilytettävä teho kertaa enimmäisteho) ei saa olla alle vähimmäistehon: pumppu ei voi käydä alle vähimmäistehonsa, joten se suunnitellaan pois päältä koko ikkunan ajaksi. Nosta äänettömässä tilassa säilytettävää tehoa, laske vähimmäistehoa tai tyhjennä aikataulu.",
       "dhw_min_too_close": "Näin lähellä asetusarvoa oleva lämpimän veden vähimmäisarvo ei jätä varaajalle työskentelyaluetta; pidä se vähintään 5 °C asetusarvon alapuolella.",
       "min_above_target": "Alin lämpötila on tavoitelämpötilan yläpuolella.",
       "max_below_target": "Ylin lämpötila on tavoitelämpötilan alapuolella.",
@@ -1024,6 +1025,29 @@
               "wood_tank_top_entity": "Yhdessä alaanturin kanssa tämä kertoo puuvaraajaan jääneen lämmön: kahden lukeman keskiarvo, joka lasketaan vain puskurivaraajan lämpötilan plus 2 °C yläpuolella olevasta osasta. Pelkällä yläanturilla keskiarvo oletetaan 5 °C sen alapuolelle.",
               "wood_tank_volume": "Puupuolen puskurivaraaja, jonka avulla rajataan, kuinka paljon ilmaista lämpöä tuli voi vielä tuottaa.",
               "wood_type": "Laskutettava puulaji. Sekapuu on oletus."
+            }
+          },
+          "hybrid": {
+            "name": "Toinen lämmönlähde (kattila)",
+            "data": {
+              "hybrid_source_enabled": "Hinnoiteltu toinen lämmönlähde lämmittää taloa",
+              "hybrid_source_cost": "Sen hinta lämpö-kWh:lta",
+              "hybrid_source_cost_entity": "Hintaentiteetti (valinnainen)",
+              "hybrid_source_availability_entity": "Kausikytkin (valinnainen)",
+              "hybrid_source_capacity_kw": "Sen suurin lämpöteho",
+              "hybrid_source_hold_temp": "Lämpötila, jossa se pitää osuutensa",
+              "hybrid_source_design_spread": "Lämmityspiirin mitoituslämpötilaero meno–paluu",
+              "hybrid_source_owns_dhw": "Se lämmittää käyttöveden"
+            },
+            "data_description": {
+              "hybrid_source_enabled": "Kattila, pellettitakka tai kaukolämmönsiirrin sarjassa lämmityksen menovedessä varaajan jälkeen. Suunnitelma ostaa lämpöä pumpulta vain silloin, kun se on lähdettä halvempaa; integraatio ei koskaan ohjaa lähdettä. Vaatii kuristavan sekoitusventtiilin yhdellä varaajalla eikä puukattilaa. Tallenna ja avaa sivu uudelleen asetuksia varten.",
+              "hybrid_source_cost": "Polttoaineen hinta toimitettua lämpö-kWh:ta kohti, lähteen hyötysuhde mukaan lukien. Käytetään, kun hintaentiteettiä ei ole valittu tai se ei ole päivittynyt äskettäin.",
+              "hybrid_source_cost_entity": "Anturi tai luku, jossa on hinta lämpö-kWh:lta; tuoreena se ohittaa yllä olevan luvun.",
+              "hybrid_source_availability_entity": "Päällä tarkoittaa, että lähde on käytössä tällä kaudella, ei että poltin palaa. Valitsematta tarkoittaa aina käytettävissä; ei saatavilla tai tuntematon tarkoittaa ei käytettävissä.",
+              "hybrid_source_capacity_kw": "0 tarkoittaa, että lähde kattaa koko tarpeen.",
+              "hybrid_source_hold_temp": "Lämpötila, jossa lähde pitää oman osansa piiristä. 0: se vain nostaa menoveden lämpökäyrään.",
+              "hybrid_source_design_spread": "Meno miinus paluu mitoituspisteessä: noin 5 K lattialämmitykselle, 10 K pattereille.",
+              "hybrid_source_owns_dhw": "Päällä, kun lähde eikä lämpöpumppu lämmittää käyttöveden lähteen ollessa käytettävissä."
             }
           },
           "circulation": {
@@ -1791,6 +1815,7 @@
       "house_flow_meter_direct_slab": "Talon lämmityspiirin virtausanturia ei voi käyttää, kun lattia ottaa varaajan vettä venttiilin ohi: vain patterien vesi kulkisi sen läpi. Tyhjennä talon lämmityspiirin virtausanturi.",
       "silent_mode_window_too_short": "Äänettömän tilan aikajakso on lyhyempi kuin {min_window_minutes} minuuttia. Suunnitelma tehdään {min_window_minutes} minuutin askelin, joten lyhyempi jakso voi jäädä kahden askeleen väliin eikä koskaan tulla voimaan.",
       "silent_mode_fraction_uncapped": "Säilytettävä äänettömän tilan aikataulu vaatii, että äänettömässä tilassa säilytettävä teho on alle 1,0: arvolla 1,0 aikataulu ei rajoita mitään. Pienennä sitä tai tyhjennä aikataulu.",
+      "silent_mode_under_floor": "On/off-kompressorilla äänettömän tilan aikataulun katto (äänettömässä tilassa säilytettävä teho kertaa enimmäisteho) ei saa olla alle vähimmäistehon: pumppu ei voi käydä alle vähimmäistehonsa, joten se suunnitellaan pois päältä koko ikkunan ajaksi. Nosta äänettömässä tilassa säilytettävää tehoa, laske vähimmäistehoa tai tyhjennä aikataulu.",
       "disinfection_control_needs_entity": "Ohjaus kytkee pumpun desinfiointikytkimen päälle ja pois, joten se tarvitsee sellaisen. Valitse kytkin yltä tai aseta tila takaisin arvoon Tarkkaile.",
       "dhw_min_too_close": "Näin lähellä asetusarvoa oleva lämpimän veden vähimmäisarvo ei jätä varaajalle työskentelyaluetta; pidä se vähintään 5 °C asetusarvon alapuolella.",
       "invalid_grid_fee_rules": "Noita maksusääntöjä ei voitu lukea. Yksi sääntö riviä kohti, kuten \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\".",
@@ -1824,6 +1849,11 @@
       "heat_curve_entity_in_use": "Lämmityskäyrän siirtymäentiteettiin kirjoittaa jo optimoija toiseen tarkoitukseen (asetusarvo, venttiili, kompressori tai tila). Valitse jollekin niistä eri entiteetti.",
       "too_many_rooms": "Huonelämpömittareita voi luetteloida enintään 32.",
       "too_many_fault_text_entities": "Vikatekstientiteettejä voi luetteloida enintään 4.",
+      "hybrid_needs_valve": "Toinen lämmönlähde vaatii kuristavan sekoitusventtiilin varaajan ja lämmityspiirin väliin.",
+      "hybrid_direct_slab": "Toista lämmönlähdettä ei ole mallinnettu, kun laattaa syötetään suoraan varaajasta. Valitse yhden varaajan venttiiliasettelu tai kytke lähde pois.",
+      "hybrid_two_tank": "Toista lämmönlähdettä ei ole mallinnettu kahden varaajan asettelussa. Valitse yhden varaajan venttiiliasettelu tai kytke lähde pois.",
+      "hybrid_slab_shunt": "Toista lämmönlähdettä ei ole mallinnettu laattapiirin shunttiventtiilin kanssa. Valitse yhden varaajan venttiiliasettelu tai kytke lähde pois.",
+      "hybrid_with_wood": "Toinen lämmönlähde ja puukattila eivät voi olla molemmat päällä. Kytke toinen pois.",
       "no_setting_found": "Mikään asetus ei vastaa tekstiä. Kokeile toista sanaa tai valitse asetus luettelosta."
     },
     "abort": {

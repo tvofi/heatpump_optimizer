@@ -23,7 +23,7 @@ Timestamp convention
 --------------------
 Open-Meteo labels each radiation sample with the **end** of its averaging
 interval: the value at 04:00 is the mean irradiance over 03:00-04:00. This was
-verified against sunrise and sunset rather than assumed: the first non-zero
+verified against sunrise and sunset rather than assumed. The first non-zero
 hourly sample is the one labelled with the end of the hour that contains
 sunrise, and the last the one labelled with the end of the hour that contains
 sunset. Under a start-of-interval reading each would have sat one sample
