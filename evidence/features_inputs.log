@@ -23,10 +23,6 @@
 -- R11-D12-no-indoor-house: the house with no indoor reading
   ok   R11-D12-no-indoor-house: the house is the indoor reading; without one the rooms' mean under quorum on one zone; without that the previous plan's sensor trajectory at the covering step (the upper floor's on a two-zone model); else the value held, never a default
   ok   R11-D12-no-indoor-house: one real input read writes the house to the room and the upper floor; the climate entity's flag stays the indoor thermometer's (False with no fresh reading); indoor 21 is the null control, 21.0 with no source the unchanged default
-No weather forecast available — using current conditions. Predictive optimization will be limited.
-No weather forecast available — using current conditions. Predictive optimization will be limited.
-No weather forecast available — using current conditions. Predictive optimization will be limited.
-No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   R11-D12-no-indoor-house: the solve starts from the rooms' mean with no indoor sensor, and the lift anchors on it (house less the 19.0 floor); lift off gates 'disabled'; the indoor reading wins with rooms cold
   ok   R11-D12-no-indoor-house: away's recovery estimate reads the rooms' house: hours from 17.25 degC, none from 22.75 degC
   ok   R11-D12-no-indoor-house: the space-pump rail reads the rooms' house: on near the floor, trimmed when warm, nothing written with no pump mapped
@@ -54,6 +50,7 @@ No weather forecast available — using current conditions. Predictive optimizat
   ok   metered_run: unknown compressor None; stopped; running on a seen duty metered; running on hot water past a space-side meter unseen; an unknown duty there None
   ok   the guard table: metered under 0.02 kg/s is None and no_flow, at or over it the drop rule; stopped is 0.0 at any flow (n3: idle at 0.3 reads 0.0); unseen is None with no problem; an unknown run is today's rule (0 flow a measured 0.0)
   ok   observe_water resolves the run from the compressor's class, this cycle's mode read and the meter's side: running on heat at 0 flow is no_flow, stopped is 0.0, a hot-water run on a space-side meter None and no problem, a mode not read live today's rule; the supply is folded
+  ok   carry 886c2ffb (#4243): the flow meter's run reads the actual-duty role before the mode select: a hot-water reading under a live Heating select is the unseen run on a space-side meter, idle or defrost while running an unknown duty (as a compressor of unknown class); null: a heating reading, and none, read the select's metered run as at the base
   ok   an InstallCapability built without flow_heat reads none (the default every direct caller gets)
   ok   a frequency write alone duty-cycles a switch-plus-setpoint surface; without it that surface cannot
   ok   a hot-water run on a space-side meter at zero flow reads None and no problem; with the meter declared to see hot water the same flow is the no_flow problem
@@ -87,11 +84,6 @@ No weather forecast available — using current conditions. Predictive optimizat
   ok   a counter span folds the sensor's electric-weighted mean once, at its close, weighed by the power reading or, without one, the electric counter's step; a span with no reading refuses no_cop_reading
   ok   with the COP learner off no counter span folds: every cycle and every span close reads cop_learning_off
   ok   a span frozen or refused at its close still drops its readings, so the next span folds its own alone
-heatpump_optimizer_test_entry_slab_state: stored instant 2026-02-01T12:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
-heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
-heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
-heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
-heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
   ok   the coordinator's cycle read weighs the sensor's readings into the counter span through observe_water: its close publishes 4.5 by the power reading, by the electric counter, or by both; with neither no cycle has electricity and the span publishes none; null control, no COP sensor publishes none (review 9c643e3b7685, M2)
   ok   the COP scale's step is clipped to max_step times the scale, not max_step itself: at scale 2 a far target moves it to 2.1 or 1.9; null control, a target in band takes the plain EWMA step to 2.05
 
@@ -124,5 +116,13 @@ heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:
   ok   a reading past its age limit is stale, keeps its value, and its ok_value is None, on every key the coordinator reads ok_value from (R11-D3-PINS-ok-value)
   ok   null control: a fresh reading on the same keys is ok and its ok_value equals its value
 
-ALL 96 FEATURE CHECKS (inputs) PASSED
-rc=0
+-- R11-OUTSIDE-DHW-EVIDENCE-P3 (#4243, outside report): the duty role beyond the step ledger
+  ok   carry fdea0996 (#4243): with dhw_enabled False and the role reading hot water, the heating pass writes what a held disinfection writes on each of 3 selects (Heating + DHW and the configured set-point; no mode where Heating + DHW is not offered), never Heating or the lowered gate the base writes; a frost hold likewise; null controls (hot water planned, the role reading idle or defrost, unmapped, params that do not say) write the role-reading-heating row, and a hot-water pass is unchanged
+  ok   carry fdea0996 D12 rows: with no mode select the own charge writes the disinfection's (None, 48, None), not the lowered gate; on a flow-unit space set-point it writes (Heating + DHW, 48, 55) where heating writes Heating; on a cooling select it writes nothing; each null row (hot water planned) is the base's
+  ok   carry fdea0996 D12 row: the switch-on lead write (_lead_mode -> _mode_for) into a heating step under the own charge writes Heating + DHW on Tuya; null: the role reading heating, and hot water planned, write Heating
+  ok   carry 886c2ffb (#4243): the heat split's dwell takes the role's duty over an owned Heating select (the hour all hot water; 45 min of it then heating), idle and defrost weigh neither share and an all-idle hour is unobserved; null: a read-back select and no role splits 30/30 min as at the base, a select not read live is unobserved; observed_duty with no role reading is the base's rule on all 6 (key x live) cells
+  ok   carry 886c2ffb: HeatEnergyMeter.observe_cycle hands the signals' role duty to the dwell (a live Heating select under a dhw reading is the half hour on hot water); null: no role reading, the select's heating
+  ok   carry fdea0996: pump_signals.own_charge is the role reading dhw on an install planning no hot water, and nothing else of the 10 (role reading x dhw_enabled) cells; an install planning hot water never reads the role
+  ok   the modulation floor's set-point is modulation_floor_flow_c's where it names one (inlets 25 and 40 C, neither the hold) and the rated hold on no inlet read
+
+ALL 104 FEATURE CHECKS (inputs) PASSED

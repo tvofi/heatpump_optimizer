@@ -504,6 +504,16 @@
   ok   after its grid_connection error the same flow finishes
   ok   a valid silent-mode window and derate save onto their own keys (#1067)
   ok   a cleared silent-mode window saves as empty, not as the old schedule (#1067)
+  ok   a silent schedule at fraction 0.6 over a 3.0 kW floor on a on_off compressor is refused on the fraction (R11-D12-clamped-floor)
+  ok   after its grid_connection error the same flow finishes
+  ok   a silent schedule at fraction 0.9 over a 3.0 kW floor on a on_off compressor is saved (R11-D12-clamped-floor)
+  ok   a silent schedule at fraction 0.6 over a 3.0 kW floor on a modulating compressor is saved (R11-D12-clamped-floor)
+  ok   a silent schedule at fraction 0.6 over a 3.0 kW floor on a auto compressor is saved (R11-D12-clamped-floor)
+  ok   declaring on/off at a 3.0 kW floor with a kept 0.6 silent schedule is refused on the floor (R11-D12-clamped-floor)
+  ok   after its thermal_model error the same flow finishes
+  ok   declaring on/off at a 3.0 kW floor with no silent schedule saves (R11-D12-clamped-floor)
+  ok   the pre-fill save of a 0.6 silent schedule over an on/off 3.0 kW floor is refused on the fraction; at 0.9 it is not (R11-D12-clamped-floor)
+  ok   the silent-floor rule reads its whole domain right (9 rows: the boundary, the fraction floor, the uncapped fraction, the legacy key both ways, either half stored, a cleared window, the slack's edge)
   ok   disinfection control with no switch is refused, not saved (#1067)
   ok   after its hot_water_tank error the same flow finishes
   ok   disinfection control with a switch saves both keys (#1067)
@@ -514,7 +524,7 @@
   ok   after its entities_metering error the same flow finishes
   ok   a flow sensor without both heat-pump water probes is refused and saves nothing; with both stored it saves (null control)
   ok   after its entities_metering error the same flow finishes
-  FAIL a COP sensor without a power meter or a heat counter is refused and saves nothing; saved beside a power meter it saves (null control)  [errors=None refused={} saved={'type': 'create_entry', 'title': '', 'data': {'heat_pump_power_entity': 'sensor.hp_power', 'heat_pump_cop_entity': 'sensor.cop'}}]
+  ok   a COP sensor without a power meter or a heat counter is refused and saves nothing; saved beside a power meter it saves (null control)
   ok   after its entities_metering error the same flow finishes
   ok   the house probes pre-fill from the valve outlet and floor return; an untouched save stores neither
   ok   control with a frequency number entity saves (#1067)
@@ -621,13 +631,6 @@
 
 -- options: an absent key runs exactly as its form default
   ok   null control: two identical configs snapshot identically
-Invalid per-day DHW window 'x' for dhw_windows_mon (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
-Invalid per-day DHW window 'x' for dhw_windows_tue (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
-Invalid per-day DHW window 'x' for dhw_windows_wed (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
-Invalid per-day DHW window 'x' for dhw_windows_thu (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
-Invalid per-day DHW window 'x' for dhw_windows_fri (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
-Invalid per-day DHW window 'x' for dhw_windows_sat (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
-Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
   ok   positive control: a non-default stored value is seen
   .. 237 candidate key(s): 222 behave identically, 15 differ, 41 unobserved by the refresh, 91 with a named read not proven; 215 proven safe
   .. differs when stored at its default: comfort_temp_day_weekend: .after._ctx._config.comfort_temp_day_weekend: None != 21.0
@@ -1019,7 +1022,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   R11-LATE-P1-OPTIONS: config_flow._dhw_min_too_close on stored dhw_setpoint reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._dhw_min_too_close on stored dhw_min_temperature reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: null -- a well-typed stored setpoint still closes the deadband
-  ok   R11-LATE-P1-OPTIONS: config_flow._uncapped_schedule_errors reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: config_flow._silent_schedule_errors reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: null -- a well-typed stored fraction of 1.0 is still refused
   ok   R11-LATE-P1-OPTIONS: null -- derive reads a well-typed area
   ok   R11-LATE-P1-OPTIONS: modbus_prefill._plant reads a wrong-typed stored option as its default
@@ -1040,10 +1043,10 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   the context's entry id picks its entry; no id falls back to the first
   ok   a furnace on stays True unposted; a posted None saves as False
   ok   every rendered flow error is recovered on the flow that rendered it
-RESULT flow_error_triples=63
+RESULT flow_error_triples=66
 RESULT unrecovered_flow_error_triples=0
 
-RESULT flow_checks_covered=678/679 checks
+RESULT flow_checks_covered=687/687 checks
 RESULT step_user happy=7/7 error_branches=11/11
 RESULT step_user_sensors happy=2/2 error_branches=0/0
 RESULT step_finish_setup happy=5/5 error_branches=0/0
@@ -1063,20 +1066,20 @@ RESULT step_opt_init happy=5/5 error_branches=3/3
 RESULT step_opt_advanced happy=3/3 error_branches=0/0
 RESULT step_opt_setup_overview happy=4/4 error_branches=0/0
 RESULT step_opt_entities happy=53/53 error_branches=7/7
-RESULT step_opt_entities_metering happy=50/50 error_branches=5/6
+RESULT step_opt_entities_metering happy=50/50 error_branches=6/6
 RESULT step_opt_entities_pump happy=40/40 error_branches=0/0
 RESULT step_opt_comfort happy=7/7 error_branches=4/4
 RESULT step_opt_hot_water happy=17/17 error_branches=9/9
 RESULT step_opt_hot_water_tank happy=11/11 error_branches=3/3
 RESULT step_opt_hot_water_pumps happy=6/6 error_branches=0/0
 RESULT step_opt_building happy=38/38 error_branches=7/7
-RESULT step_opt_thermal_model happy=15/15 error_branches=2/2
+RESULT step_opt_thermal_model happy=16/16 error_branches=3/3
 RESULT step_opt_thermal_model_zones happy=11/11 error_branches=1/1
 RESULT step_opt_tuning happy=3/3 error_branches=0/0
 RESULT step_opt_heat_curve happy=15/15 error_branches=9/9
 RESULT step_opt_building_preset happy=3/3 error_branches=0/0
 RESULT step_opt_grid happy=6/6 error_branches=5/5
-RESULT step_opt_grid_connection happy=4/4 error_branches=5/5
+RESULT step_opt_grid_connection happy=8/8 error_branches=6/6
 RESULT step_opt_grid_fees happy=7/7 error_branches=5/5
 RESULT step_opt_solar_pv happy=10/10 error_branches=0/0
 RESULT step_opt_away happy=11/11 error_branches=0/0
@@ -1091,4 +1094,4 @@ RESULT reconfigure_round_trips=1
 RESULT options_close_round_trips=1
 RESULT duplicate_aborts=1
 
-1 of 892 checks FAILED
+ALL 902 checks PASSED

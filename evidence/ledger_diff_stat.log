@@ -1,0 +1,16 @@
+ ...pOptimizerOptionsFlow._building_finish.RETURN_DEL.83eb8508.json} | 4 ++--
+ ...OptimizerOptionsFlow._thermal_model_page.GUARD_OFF.436f9b6c.json | 6 ------
+ ...mizerOptionsFlow._try_thermal_model_save.GUARD_OFF.980b44df.json | 6 ------
+ ...mizerOptionsFlow._try_thermal_model_save.GUARD_OFF.b75e92ec.json | 6 ------
+ ...izerOptionsFlow._try_thermal_model_save.RETURN_DEL.973ae01f.json | 6 ------
+ ...izerOptionsFlow._try_thermal_model_save.RETURN_DEL.ff6ae6b0.json | 6 ------
+ ...erOptionsFlow.async_step_building_preset.GUARD_OFF.b75e92ec.json | 6 ------
+ ...erOptionsFlow.async_step_building_preset.GUARD_OFF.b7b9894a.json | 6 ------
+ ...rOptionsFlow.async_step_building_preset.RETURN_DEL.3f308e55.json | 6 ------
+ ...ptimizerOptionsFlow.async_step_learning.RETURN_DEL.588b3614.json | 6 ------
+ ...GUARD_OFF.45af9d64.json => _preset_save.GUARD_OFF.cea1c53b.json} | 6 +++---
+ ...TURN_DEL.02b1d9a3.json => _preset_save.RETURN_DEL.ea091643.json} | 4 ++--
+ ...RN_DEL.a5ae6e26.json => _registry_save.RETURN_DEL.9b095777.json} | 4 ++--
+ .../config_flow.py/_registry_step.step.BOOLOP.091bca65.json         | 6 ++++++
+ .../killed_by/config_flow.py/_thermal_save.RETURN_DEL.ea091643.json | 6 ++++++
+ 15 files changed, 21 insertions(+), 63 deletions(-)

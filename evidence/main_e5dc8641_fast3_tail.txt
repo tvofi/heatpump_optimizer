@@ -1,5 +1,0 @@
-2026-12-13T16:06:39.8784525Z   [16:06:39] FAILED python3 tests/features_plan.py (448s)
-2026-12-13T16:12:55.1711123Z ALL 6489 FEATURE CHECKS PASSED
-2026-12-13T16:12:55.1901366Z   FAIL T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships  [max |priced - published coil read| 1.1728 K over 96 steps; max |credited - applied| 0.009930 kW over 96 steps (96 coil calls); P=_cr_flip B=_cr_flip Q=_cr_flip; loops [None]; ranked 0]
-2026-12-13T16:12:55.1904531Z 1 of 303 FEATURE CHECKS (PLAN SEAM) FAILED
-2026-12-13T16:12:55.2368931Z ALL 688 FEATURE CHECKS (surface) PASSED
