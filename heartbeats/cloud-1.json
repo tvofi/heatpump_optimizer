@@ -1,33 +1,26 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T22:00:57Z",
+  "updated_at": "2026-12-14T22:09:23Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-14T22:00:57Z",
-      "step": "cleaning up temp file & checking card browser setup"
+      "last_activity_at": "2026-12-14T22:09:23Z",
+      "step": "running tests/entities.py"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-14T22:00:57Z",
-      "step": "running structure, typing & arch_instrument checks"
-    },
-    {
-      "id": "rev-4299-d31a0884",
-      "role": "reviewer",
-      "started_at": "2026-12-14T21:37:26Z",
-      "last_activity_at": "2026-12-14T22:00:57Z",
-      "step": "running closure.py & policy_lint for PR #4299"
+      "last_activity_at": "2026-12-14T22:09:23Z",
+      "step": "running tests/structure.py"
     }
   ],
-  "load_avg": "7.37",
-  "mem_free_mb": 5467,
-  "note": "re-armed after watcher interrupt: 3/3 active; 0 free slots"
+  "load_avg": "2.02",
+  "mem_free_mb": 6258,
+  "note": "rev-4299-d31a0884 done (blocked verdict 4091575738); 2/3 active; 1 free slot"
 }
