@@ -12920,7 +12920,7 @@
    "git": []
   },
   "self-tests-outside-seat": {
-   "run_sha": "72989b76e143996c8a9e090f7aa9c9e0cb2519fe685c6723c49a812c92114ca4",
+   "run_sha": "36640bf540cbd57329fbb7188a5e5dab384f6e67b2085e278dea37c17dbb92d6",
    "files": [
     ".claude/hooks/**",
     ".claude/rules/**",
@@ -12998,6 +12998,7 @@
     "tools/plan/**",
     "tools/policy/agreement.mjs",
     "tools/policy/agreement_py.py",
+    "tools/policy/agy_hook_bridge.py",
     "tools/policy/brief_lint.mjs",
     "tools/policy/budget_raise_gate.py",
     "tools/policy/check-wave-script.mjs",
