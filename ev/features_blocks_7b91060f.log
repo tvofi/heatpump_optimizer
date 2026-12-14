@@ -1,0 +1,123 @@
+# Commit: 7b91060f4d249b780688ae4595e8e769a6ea7eb3
+=== block 1: R10-DEMAND-OVERBOOK ===
+features_block: prelude of 4 statement(s) written to <scratch>/prelude_1.py
+
+=== features block ===
+
+-- R10-DEMAND-OVERBOOK: the unsensed slab advances by metered heat (#2499)
+  ok   #2499: a metered pump that drew nothing leaves the slab cooling, not at the plan's commanded 25 degC
+  ok   #2499: the slab rises with the metered draw, below the commanded trajectory while the pump draws less than 4 kW
+  ok   #2499: a standby draw under the running floor heats nothing
+  ok   #2499: without a power meter the slab follows the plan (null control)
+  ok   #2499: with no previous sample time the slab follows the plan
+  ok   #2499: an immersion element latched on the pump's meter leaves the slab on the plan's trajectory, not advanced by its resistive kW as space heat
+  ok   #2499: a pump observed in a hot-water-only mode books 0 kW of space heat (the slab cools as with the pump off); observed heating rooms, its draw
+  ok   R10-COP-GATE-E: a switch back from hot water to heating advances the slab by the dwell's space share of the draw, not the whole draw as space heat
+  ok   R10-COP-GATE-E: a switch from heating to hot water books the dwell's space share of the draw, not 0 kW
+  ok   R10-COP-GATE-E: a dwell all on space heat advances the slab by the whole draw, as with the live mode alone (null control)
+  ok   #2499: a resistive element sharing the meter gives no space draw; a pump not serving rooms gives 0 kW
+  ok   #2499: a gap of exactly the sample window still advances the slab by the meter; a minute past it follows the plan
+  ok   #2499: a zero or negative gap replays nothing; the slab follows the plan
+  ok   #2499: a draw at the running floor is standby, not heat
+  ok   #2499: a learned idle draw above the fixed floor raises it to IDLE_MARGIN times the idle draw
+  ok   #2499: a tank reading reaches the DHW learner, and its freeze reason the coordinator; no reading reaches neither
+  ok   #2499: a tank at the disinfection temperature resets the legionella timer through the coordinator's cycle; a cooler reading or none leaves it unset
+
+ALL 17 FEATURES BLOCK PASSED
+block1 rc=0
+=== block 2: from heatpump_optimizer.fabric_learning import -> R.section("Configuration mapping") ===
+features_block: prelude of 10 statement(s) written to <scratch>/prelude_2.py
+
+=== features block ===
+
+-- The learned heat-loss scale is re-anchored, not restored verbatim
+  ok   a converged scale is re-anchored onto the new nameplate, not restored
+  ok   which is no longer ~1.94x the UA the learner measured
+  ok   a sub-threshold nameplate edit keeps the stored scale verbatim
+  ok   an unlearned install keeps its configuration edit
+  ok   an inexpressible measurement resets, not clips onto a bound
+  ok   a re-anchor persists exactly once
+  ok   and the persisted anchor is the configuration now in force
+  ok   a second load over the same configuration re-anchors nothing
+  ok   a two-zone edit re-anchors on the zone total, not the upper zone
+  ok   a snapshot restore re-anchors a pre-edit scale, not restores it
+
+-- The lower-floor ratio is re-anchored with the scale (#2239)
+  ok   an options reseed of both zones keeps each zone's learned heat loss
+  ok   and a second load over the reseeded configuration re-anchors nothing
+  ok   an edit that keeps the nameplate split keeps the ratio and each zone
+  ok   a pre-reseed snapshot restored after the reseed keeps each zone
+  ok   an unlearned install keeps a lower-nameplate edit
+  ok   an inexpressible ratio resets, not clips onto a bound
+  ok   the scale beside a reset ratio is the scale with no ratio evidence
+  ok   the ratio beside a reset scale is the ratio with no scale evidence
+  ok   a reset scale whose ratio is inexpressible beside it resets both
+  ok   adding a power meter re-anchors both learners at zero confidence
+  ok   a metered store reloaded metered keeps both learners verbatim
+  ok   removing the power meter keeps both learners verbatim
+  ok   a store without a recorded basis keeps both learners on a meter add
+  ok   the anchor pair refuses a total not positive on either side, void or not
+  ok   a bound is inclusive and a step is below the gate, on every learner and zone
+  ok   a night setback lowers the reference, not the reported savings
+  ok   while the schedule agrees, so do the baselines
+  ok   a demand past the pump's nameplate holds the reference at max_electrical_power
+  ok   a heated basement scales the slow store once, not twice
+
+ALL 29 FEATURES BLOCK PASSED
+block2 rc=0
+=== block 3: R.section("#3616: a floor-return reading far above -> R.section("R10-START-COUNTER-EDGES: ===
+features_block: prelude of 6 statement(s) written to <scratch>/prelude_3.py
+
+=== features block ===
+
+-- #3616: a floor-return reading far above the room does not seed the slab
+  ok   #3616: a 38 C heat-pump return in the floor-return field no longer plans zero space heating for a room below its comfort band
+  ok   and a refused reading leaves the slab to the model exactly as an install with no floor-return sensor does
+  ok   and a repair issue names the sensor and the bound
+  ok   null control: a plausible floor-loop return still seeds the slab, to the return + 1 K fixed point, and raises no repair
+  ok   a hot-water-only run does not seed the slab from the return
+  ok   nor does a defrost
+  ok   control: a heating mode with the defrost flag off seeds as with no signals
+  ok   the bound: 12 K above the room is a floor loop, anything warmer is not
+  ok   every floor-return option text names the bound the guard applies
+
+ALL 9 FEATURES BLOCK PASSED
+block3 rc=0
+=== block 4: R.section("R11-SEAM-learners: the one freeze predicate") -> R.section("#3616 R11-OUTSIDE-ROOMS-3B: ===
+features_block: prelude of 12 statement(s) written to <scratch>/prelude_4.py
+
+=== features block ===
+
+-- R11-SEAM-learners: the one freeze predicate
+  ok   each shared freeze reason refuses exactly its kinds, and the reasons rank in today's order (external heat, signals, defrost, unusable key, ventilation, boost, tail), then away and away recovery; an unusable key the ask does not name refuses nothing
+  ok   each additive reason refuses only its own kinds; a clean interval refuses nothing, and a defrosting interval still reaches the delivered-ratio ask (#944)
+  ok   away holds the internal-gains fold; at home the same interval folds (D7-s2-01)
+  ok   on a real coordinator away refuses the occupancy and comfort asks and not a room-air or plant one, and the recovery refuses the comfort ask alone (the curve tracker's own test, moved into the predicate)
+  ok   the quiet-comfort record asks the occupancy kind: away refuses it, home does not
+  ok   away holds the tank's usage hours and draw booking, and returns the reason; the same fall at home moves both (D7-s2-01)
+  ok   away leaves the tank's standby cooling learning (a plant sample); external heat, a shared reason, holds it
+  ok   the gains step's expectation is zero at the genuine gain: a zero residual leaves a learned hour where it is, with no pull back to the configured constant (D2-s3-11); null control, a nonzero residual moves it
+
+-- R11-SEAM-learners: the unplanned-charge evidence
+  ok   an unobserved, plan-space-only cycle whose tank rose past the band folds no flow-curve bias (its supply is the tank's charge temperature); null controls: no rise folds, a planned hot-water share under the curve share folds (the plan put hot water in it), an observed space cycle folds
+  ok   the measured-COP fold refuses an unplanned charge as frozen; no rise, or a planned hot-water share, is not frozen (null controls)
+  ok   the energy totals book an unplanned charge as hot water, read on the settled interval's own split (the next interval's hot-water ask does not decide it); null controls: no rise books space, a planned share books by the plan (review item c4e1a3b2)
+  ok   an unplanned charge is a rise past the band, not at it: a rise equal to UNPLANNED_CHARGE_RISE_K is no charge, a 1.5 K rise is one; a plan with no space in it (idle) is never one, whatever the tank did; no tank reading is never one (design 3.2)
+  ok   an unplanned charge during an experiment reaches its hold as the freeze and stands it down through stand_down; no rise reaches it as no freeze (null control)
+  ok   a counter span whose tank rise is spread under the band on every cycle but past it over the span is an unplanned charge at its close; a span with no rise is not (null control)
+  ok   a span closed on an unplanned charge reaches neither the house learner nor the COP fold, refuses the COP as frozen and notes the freeze once; the same span with no charge reaches both (null control)
+  ok   the draw-range window refuses an unplanned charge on the pending interval's own split (frozen=True, so no window sample and no map run commits); null controls: no rise, or a planned hot-water share, hands frozen=False
+  ok   a ceiling sample at the floor in force (learned 1.5 kW, or the configured 1.0 kW unlearned) is ceiling-frozen and reaches neither the ceiling store nor the window; a 4.0 kW ceiling sample is kept in the store (null control) (D2-s3-09, note 9b3d1e15); a floor in force of 0 kW is no running floor, so a 0 kW draw under it is not ceiling-frozen (zero-floor null arm); a draw exactly AGREE_TOLERANCE above the learned floor is still at it (the band is closed)
+  ok   the coordinator's ceiling ask freezes a draw at the floor in force and keeps a 4.0 kW draw and an unread one (null controls)
+  ok   the interval's space power is None on an unplanned charge; no rise, or a planned hot-water share, gives the commanded space draw (null controls)
+  ok   the coordinator's own cycle read hands the tank sensor to the meter: a rise past the band over an unobserved, plan-space-only cycle leaves the interval no space power; the same cycles with the tank flat give the commanded space draw (null control)
+  ok   a stale first tank read is no evidence: the meter's tank span opens on None and the interval keeps its commanded space draw; the fresh rise and fresh flat arms above are its controls (review of 3d8679b765)
+  ok   a cycle heated the house alone only by its attribution: an unplanned charge did not, nor a planned hot-water share, an idle plan, no split, or an observed hot-water dwell the plan called space; null controls: no rise, and an observed space dwell whatever the tank did
+  ok   the room history counts a cycle as space heating on the settled interval's own split through the meter: an unplanned charge is not, a settled hot-water interval is not though the next plan asks space; null controls: no rise counts, and a settled space interval counts though the next plan asks hot water (review of fab2d371ed, class E3)
+  ok   an unplanned charge pauses the house and lower-floor learners as frozen on it, the reason each records; the same cycle with no rise records nothing (null control), and neither arm closes an interval
+  ok   a 60-minute charge whose start dip reaches a heated sample books no draw (the interval ending on it is charge-open: no unheated rise ever takes the dip back) (D2-s3-08); null control, the same 4 K fall with no charge flag books it
+  ok   an unheated fall over an interval outside the sample window (30 s, or past DHW_COOLING_MAX_SAMPLE_HOURS) teaches neither a draw nor the usage hours; null control, the same 4 K fall over 10 minutes teaches both
+  ok   the defrost inference folds no ratio once the probe reads the ask ignored; pending folds it (null control), and so does a defrosting interval, the derate's own evidence (#944, note 9b3d1e16)
+
+ALL 27 FEATURES BLOCK PASSED
+block4 rc=0
