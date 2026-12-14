@@ -1,0 +1,52 @@
+mutant_run: per-mutant timeout 30s (given)
+SURVIVED tools/audit/seat/policy_reread_check.py:141 LINE_REVERT  return None, f"transcript line {n} names {MARKER} and is not JSON"
+SURVIVED tools/audit/seat/policy_reread_check.py:317 LINE_REVERT  return self_test()
+SURVIVED tools/audit/seat/policy_reread_check.py:95 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/policy_reread_check.py:96 RETURN_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:96 CONST_SWAP  return True
+SURVIVED tools/audit/seat/policy_reread_check.py:102 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/policy_reread_check.py:102 CONST_SWAP  if any(n.get(k) is False for k in ("isCompaction", "is_compaction", "compacted")):
+SURVIVED tools/audit/seat/policy_reread_check.py:103 RETURN_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:103 CONST_SWAP  return False
+SURVIVED tools/audit/seat/policy_reread_check.py:106 RETURN_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:115 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/policy_reread_check.py:116 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:117 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/policy_reread_check.py:118 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:124 RETURN_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:136 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/policy_reread_check.py:246 CONST_SWAP  agy_step = json.dumps({"step": {"type": "CORTEX_STEP_TYPE_COMPACTION", "isCompaction": False,
+SURVIVED tools/audit/seat/policy_reread_check.py:249 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:251 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:253 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:255 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:257 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:261 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:263 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:266 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:267 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/policy_reread_check.py:272 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/policy_reread_check.py:272 CONST_SWAP  if n != 2:
+SURVIVED tools/audit/seat/policy_reread_check.py:273 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:273 CONST_SWAP  check(f"mutant {mid} applies (old string x{n})", True)
+SURVIVED tools/audit/seat/policy_reread_check.py:277 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:280 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:284 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:284 CONST_SWAP  mod.self_test(mutants=True)
+SURVIVED tools/audit/seat/policy_reread_check.py:287 CALL_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:248 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:252 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:254 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:256 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:264 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:268 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:269 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:271 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:276 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:278 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:279 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:281 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:282 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:286 STMT_DEL  pass
+SURVIVED tools/audit/seat/policy_reread_check.py:293 STMT_DEL  pass
+prc_diff rc=1

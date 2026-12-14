@@ -1,0 +1,12 @@
+rp 3-char name bob in names: True leaks('user bob'): ['account-name']
+rp refusal() on dot-gemini agy brain: local-tool-path in body
+rp leaks(dot-gemini agy conv): ['local-tool-path']
+rp leaks(dot-gemini jetski brain): ['local-tool-path']
+rp leaks(dot-gemini jetski conv): []
+sg SESSION_RE match=True: /Applications/Google Antigravity.app/Contents/MacOS/Antigravity --arg
+sg SESSION_RE match=False: /Applications/Google Antigravity.app/Contents/Resources/app/extensions/antigravity/bin/language_server_macos_arm64 --foo
+sg SESSION_RE match=True: /usr/local/bin/language_server_linux_x64 --foo
+prc json string 'compact': (None, None)
+tl CORTEX_STEP_TYPE_USER_INPUT + plannerResponse.usageMetadata:
+t	seat_class	tokens	input_tokens	output_tokens	cache_creation_input_tokens	cache_read_input_tokens	session	agent	group	role	dimension	model	seat	telemetry
+2026-12-14T10:00:05Z	local	520	500	20	0	0	c1	-	G-AGY	fixer	-	pro	-	partial:absent=cache_creation_input_tokens,cache_read_input_tokens

@@ -1,0 +1,33 @@
+  ok   header renders every key, `-` where unset
+  ok   parse_header reads it back from inside a longer message
+  ok   no seat key, or one glued to a word, parses as None (null control)
+  ok   a value with a space, an `=`, an empty role or an unknown key refuses; a plain one does not
+  ok   sessions() yields the session's own transcript and each subagent transcript
+  ok   one row per transcript and day: 2 orchestrator days, 2 subagents
+  ok   a response written once per content block counts once (m1 twice is 1111, not 2222)
+  ok   every usage field is kept apart and `tokens` is their sum
+  ok   a session's own transcript with no key is the orchestrator's
+  ok   a keyed subagent is a local seat keyed by group, role, dimension, model and seat
+  ok   an unkeyed subagent is still a local seat, its model read from the response
+  ok   a transcript pruned since keeps its rows; the rest are replaced, not appended
+  ok   --seat-class cloud labels every row cloud
+  ok   summary keeps each field apart per seat class and role
+  ok   a keyed transcript stays keyed by its first user message through later user lines (a tool_result, another key): one local fixer row
+  ok   a day's `t` is its latest stamp, not its last-written one
+  ok   round_metrics reads the ledger and prints unread while the cloud class has no row
+  ok   one cloud row makes it read, summing `tokens` (null control for the unread arm)
+  ok   HPO_SEAT_KEY parses seat header and glued/keyless null controls return None
+  ok   sessions() finds Antigravity brain conversations, preferring transcript_full over transcript
+  ok   antigravity usageMetadata counts input, output+thoughts, cached read once per id and marks absent cache_creation
+  ok   antigravity session without seat key is orchestrator and absent cache fields stay numeric 0 + marked
+  ok   antigravity session with no usage telemetry emits no fake 0-token row (null control)
+  ok   round_metrics parses mixed Claude + Antigravity tokens.tsv cleanly
+  ok   collect with absent --agy-brain leaves brain unread without failing Claude projects
+  ok   collect with --agy-brain alone reads Antigravity brain into tokens.tsv
+  ok   mutant hpo_seat_key_ignored killed by: HPO_SEAT_KEY parses seat header and glued/keyless null controls return None
+  ok   mutant transcript_full_pref killed by: sessions() finds Antigravity brain conversations, preferring transcript_full over transcript
+  ok   mutant usage_metadata_ignored killed by: antigravity usageMetadata counts input, output+thoughts, cached read once per id and marks absent cache_creation
+  ok   mutant absent_marking_dropped killed by: antigravity usageMetadata counts input, output+thoughts, cached read once per id and marks absent cache_creation
+  ok   mutant absent_brain_refused killed by: collect with absent --agy-brain leaves brain unread without failing Claude projects
+token_ledger self-test: 31 passed, 0 failed
+token_ledger rc=0

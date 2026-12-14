@@ -1,0 +1,13 @@
+mutant_run: per-mutant timeout 45s (given)
+SURVIVED tools/audit/seat/ref_privacy.py:245 CMP_BOUND: not killed, so no proof
+PROOF tools/audit/seat/ref_privacy.py:182 STMT_DEL: killed by tools/audit/seat/ref_privacy.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/ref_privacy.py:183 STMT_DEL: killed by tools/audit/seat/ref_privacy.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/ref_privacy.py:184 STMT_DEL: killed by tools/audit/seat/ref_privacy.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/ref_privacy.py:189 STMT_DEL: killed by tools/audit/seat/ref_privacy.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/ref_privacy.py:190 STMT_DEL: killed by tools/audit/seat/ref_privacy.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/ref_privacy.py:244 STMT_DEL: killed by tools/audit/seat/ref_privacy.py, which the diff changed; green on the head and on an inert edit
+ADVISORY tools/audit/seat/ref_privacy.py:244 STMT_DEL rule C: the mutant edits no line the diff added, so its kill pins a neighbour
+PROOF tools/audit/seat/ref_privacy.py:288 STMT_DEL: killed by tools/audit/seat/ref_privacy.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/ref_privacy.py:417 STMT_DEL: killed by tools/audit/seat/ref_privacy.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/ref_privacy.py:796 STMT_DEL: killed by tools/audit/seat/ref_privacy.py, which the diff changed; green on the head and on an inert edit
+rp_prod rc=1
