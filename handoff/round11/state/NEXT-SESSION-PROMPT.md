@@ -15,16 +15,13 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-D12-tank-ambient-entity (stage in-progress, branch `fix/r11-d12-tank-ambient-entity`): `git fetch origin fix/r11-d12-tank-ambient-entity && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-clamped-floor (stage carries-open): no branch pushed yet, so nothing to fetch
-- R11-NIGHTLY-COLD-RANK (stage carries-open, branch `fix/r11-nightly-slow-lane`): `git fetch origin fix/r11-nightly-slow-lane && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-TRAIN-THROUGHPUT-P2 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-D0-SOLVER-BASINS-P2 (stage in-progress, branch `fix/r11-d0-solver-basins-p2-optc-r2`): `git fetch origin fix/r11-d0-solver-basins-p2-optc-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-HYBRID-SOURCE-P3B (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-OUTSIDE-SETTINGS-FIND (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-AI-SETUP-ASSISTANT (stage in-progress, branch `fix/r11-ai-setup-assistant`): `git fetch origin fix/r11-ai-setup-assistant && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-COP-SOURCE-CARD (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-OUTSIDE-DHW-EVIDENCE-P3 (stage carries-open): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-COLD-RANK-BOUND-REMEASURE, R11-D0-SOLVER-BASINS-P2, R11-D12-TWOZONE-LEARNER-P2, R11-D12-clamped-floor, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-CARD, R11-OUTSIDE-DHW-EVIDENCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-SETTINGS-FIND, R11-TRAIN-THROUGHPUT-P2, R11-ZERO-POWER-BUILDS-T3
+Ready next (after-edges satisfied; nothing open constrains them): R11-AI-SETUP-ASSISTANT, R11-COLD-RANK-BOUND-REMEASURE, R11-D0-SOLVER-BASINS-P2, R11-D12-TWOZONE-LEARNER-P2, R11-D12-clamped-floor, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-OUTSIDE-COP-SOURCE-CARD, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-TRAIN-THROUGHPUT-P2, R11-ZERO-POWER-BUILDS-T3
 
 ## Resume steps
 
