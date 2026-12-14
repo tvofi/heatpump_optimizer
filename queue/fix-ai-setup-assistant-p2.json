@@ -1,0 +1,15 @@
+{
+  "id": "fix-ai-setup-assistant-p2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-ai-setup-assistant-p2",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-ai-setup-assistant-p2.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-ai-setup-assistant-p2",
+    "refs/heads/handoff-body/r11-ai-setup-assistant-p2"
+  ],
+  "created_at": "2026-12-14T19:04:23Z"
+}
