@@ -1682,6 +1682,7 @@ _store_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
+    _boost_mod._room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
 _listed_suffixes = set(
     _re.findall(r"heatpump_optimizer_<entry id>_(\w+)", _removal_text)
@@ -1691,7 +1692,7 @@ R.check(
     _store_suffixes and _listed_suffixes == _store_suffixes,
     f"documented {sorted(_listed_suffixes)}, code keeps {sorted(_store_suffixes)}",
 )
-_store_count_word = {10: "ten", 12: "twelve", 13: "thirteen"}.get(len(_store_suffixes), str(len(_store_suffixes)))
+_store_count_word = {10: "ten", 12: "twelve", 13: "thirteen", 14: "fourteen"}.get(len(_store_suffixes), str(len(_store_suffixes)))
 R.check(
     "the README's store-file count is the census, not a carried ten",
     f"in {_store_count_word} files" in _removal_text,

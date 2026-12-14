@@ -11,7 +11,7 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from weakref import WeakKeyDictionary
 
 import numpy as np
@@ -54,9 +54,7 @@ from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .inputs import UNBOUNDED
 from .learning_freeze import ACCOUNTED_ROOM_EVIDENCE, NO_EVIDENCE, Evidence
-
-if TYPE_CHECKING:
-    from .payload import RoomSourceSlot
+from .payload import RoomSourceSlot
 
 _LOGGER = logging.getLogger(__name__)
 
