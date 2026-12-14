@@ -1,0 +1,14 @@
+{
+  "id": "design-scenario-rev4-backfill",
+  "role": "designer",
+  "model": "pro",
+  "topic": "r11-owner-scenario-savings",
+  "pr": null,
+  "head": "6e118942eaa2e9822790bd9e76016d8f2d56d070",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/design-scenario-rev4-backfill.md",
+  "return_refs": [
+    "refs/heads/design/r11-owner-scenario-savings"
+  ],
+  "created_at": "2026-12-14T00:00:14Z"
+}
