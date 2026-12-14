@@ -7114,8 +7114,8 @@ for _crd_name, _crd_kw in (("natural", {}), ("no buffer volume", {"config": {"bu
 _cr_real_ss = _wf_mod.HeatPumpOptimizer._solve_space
 
 
-def _cr_drift_ss(self, dhw_plan, warm_start, h, p_max, init_base, obj, objb, arm="_both", first=None):
-    power, st, sc = _cr_real_ss(self, dhw_plan, warm_start, h, p_max, init_base, obj, objb, arm, first)
+def _cr_drift_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm="_both", first=None):
+    power, st, sc = _cr_real_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm, first)
     if arm != _wf_mod._OFF and warm_start is None:
         power = power * 0.25
         sc = float(obj(power, dhw_plan))
