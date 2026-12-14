@@ -1,0 +1,29 @@
+# Verification evidence for PR #4287 at c286899d67e56ef6b14bd6519c9af4fa8d4e2e6a
+
+- `merge_train.py classify c286899d67e56ef6b14bd6519c9af4fa8d4e2e6a --repo tvofi/heatpump_optimizer --pr 4287 --stage verdict`: `GREEN c286899d67e56ef6b14bd6519c9af4fa8d4e2e6a pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced tests / replay=introduced`
+- Live CI at `c286899d67e56ef6b14bd6519c9af4fa8d4e2e6a`: `gate` (`151688172489`), `tests / fast (3.14, 1..4/4)`, `tests / browser`, `tests / mutation`, `tests / closures`, `tests / closure-scope`, `tests / coverage`, `tests / coverage-ratchet`, `tests / briefs`, `tests / arch-instrument`, `tests / graders-head-copy`, `tests / lane-proofs`, `tests / typing`, `governance/*`, `codeql`, `arch-score`, `budget-raise-gate`, `hassfest`, `validate/validate-hacs` all `completed success`. `tests / replay` (`151671388245`) failed 1 of 216 checks (`synthetic-dhw-only.json: cycle_cost` `loop_cpu_ratio 0.1639` > `0.1527`); `install-away.json` passed (`16 cycles over 85 entities`, `ok install-away.json: cycle_cost`, lane wall time `1326.8 s`).
+- `ref_privacy.py --self-test`: `134 checks, 0 failed`; `--check --ref HEAD`: `34 file(s) with a push site, 13 guarded, 1236 line(s) added since 68501a2054e4 judged, 0 refused`.
+- `tmp_paths.py --check --ref HEAD`: `0 refused, 0 stale allow entries at HEAD`.
+- `tests/structure.py`: `ok 84 counting rules hold`, `STRUCTURE RATCHET PASSED`.
+- `tests/env_drift.py --claims-only origin/main`: `claims hygiene: origin/main ok`.
+- `tools/policy/budget_raise_gate.py`: `RESULT budget_raises=0 count`, `PASS: no budget raise; no owner review is owed`.
+- `tools/policy/brief_lint.mjs`: `0 error(s), 0 warning(s)` and acceptance checks green.
+- `tools/policy/agreement.mjs --only discovery`: `859 governance code files, 2977 distinct grammars, 37 shared by two or more files`, `RESULT divergent=0 unregistered=0 dead=0 refused=0`, `AGREEMENT ok`.
+- `tests/profiles.py`: exit 0.
+- `tests/open_meteo.py`: `ALL OPEN-METEO CHECKS PASSED`.
+- `tests/solar_alignment.py`: `ALL SOLAR ALIGNMENT CHECKS PASSED`.
+- `tests/debug_collect.py`: `ALL 198 DEBUG COLLECT CHECKS PASSED`.
+- `tests/plan_view.py`: `plan reason codes, price provenance and slot energy OK`.
+- `tests/card.mjs`: `ALL CARD CHECKS PASSED`.
+- `tests/card_drift.mjs origin/main`: `card_drift: identical in all 50 states`.
+- `tests/doc_claims.py`: `ALL 473 checks PASSED`.
+- `tests/comment_ratchet.py`: `RESULT base=68501a2054e4 files=229 long_units_base=2262 long_units_head=2262`, `comment_ratchet: OK`.
+- `tests/harness_headers.py`: `ALL 112 HARNESS HEADER CHECKS PASSED`.
+- `tests/features.py` targeted `R10-HOTFIX-AWAY-PRESENCE` slice (`person.example`): `ALL 4 features slice PASSED`.
+- `tests/entities.py` solo re-run: `3093 of 3094` passed locally; 1 check failed (`a measured script's late-writing descendant is waited for, not recorded as nodata` macOS local timing in `_coverage_revalidation`, unrelated to PR diff; CI Linux `tests / fast` and `tests / coverage` passed).
+- `tools/audit/archscore/score.py --diff 68501a2054e48a4d479fad2c41ff25f5ce6fa13e`: `Architecture score: dS +0.0000 NULL`.
+- `tools/pr/ci_predict.py --base 68501a2054e48a4d479fad2c41ff25f5ce6fa13e`: `CI PREDICT: no closures, fast, governance or instrument red predicted against 68501a2054e4`.
+- `tests/replay.py`: `controls` `44` passed (`0` failed), `sanitiser_checks` `139` passed (`0` failed), `synthetic_reproduces` `True` (`120342 B`), `away_covered_offenders` `[]`, `arms_skip_offenders` `[]`.
+- `tests/replay.py --one tests/replay/install-away.json --step-minutes 60`: exit 0 (`4` cycles, `85` entities, all 8 offender lists empty `[]`).
+- Null control `fixture_identity_offenders` on `68501a2054e4:tests/replay/owner-2026-10-30-away.json`: 5 offenders (date in name, `solar_location` off placeholder, `building_structure`/`building_era`/`building_foundation` off defaults) vs `[]` on `install-away.json`.
+- Leaf JSON comparison `68501a2054e4:owner-2026-10-30-away.json` vs `install-away.json`: `states`, `inputs`, `published`, `window`, `entry.data`, `building_preset_enabled: False` and all thermal parameters identical; only `solar_location` (`{59.33, 18.06}`), questionnaire building defaults, and `on_grid` `controls` timestamps moved.
