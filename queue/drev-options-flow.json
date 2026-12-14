@@ -1,0 +1,11 @@
+{
+  "id": "drev-options-flow",
+  "role": "design-review",
+  "model": "pro",
+  "group": "R11-OPTIONS-FLOW-CONSOLIDATION",
+  "branch": "design-verdict/r11-options-flow-consolidation",
+  "prompt": "prompts/drev-options-flow.md",
+  "created_at": "2026-12-14T23:59:39Z",
+  "priority": "low",
+  "note": "adversarial design-review of design/r11-options-flow-consolidation @ 199df2d1f759d0ab312178d93c76f945e403b0f3"
+}
