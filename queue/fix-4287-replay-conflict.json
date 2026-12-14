@@ -1,0 +1,15 @@
+{
+  "id": "fix-4287-replay-conflict",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-fixture-placeholders-repair2",
+  "pr": 4287,
+  "head": "665b2d5497699a4496d45e28fb4247b54212b17b",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4287-replay-conflict.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-fixture-placeholders-repair2",
+    "refs/heads/handoff-body/r11-fixture-placeholders-repair2"
+  ],
+  "created_at": "2026-12-14T09:48:40Z"
+}
