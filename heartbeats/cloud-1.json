@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T17:28:38Z",
+  "updated_at": "2026-12-14T17:37:13Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -9,18 +9,18 @@
       "id": "rev-4289-9f293502",
       "role": "reviewer",
       "started_at": "2026-12-14T16:20:36Z",
-      "last_activity_at": "2026-12-14T17:28:25Z",
-      "step": "running merge-base breach_price section"
+      "last_activity_at": "2026-12-14T17:37:00Z",
+      "step": "running cold_rank section"
     },
     {
       "id": "rev-4290-7b91060f",
       "role": "reviewer",
       "started_at": "2026-12-14T17:02:36Z",
-      "last_activity_at": "2026-12-14T17:28:25Z",
-      "step": "running budget_raise_gate on PR body"
+      "last_activity_at": "2026-12-14T17:37:00Z",
+      "step": "verifying review evidence"
     }
   ],
-  "load_avg": "2.19",
-  "mem_free_mb": 6755,
+  "load_avg": "1.88",
+  "mem_free_mb": 6600,
   "note": "polling queue; 2/3 active, 1 slot free"
 }
