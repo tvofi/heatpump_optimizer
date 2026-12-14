@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-14T23:57:31Z",
-  "note": "claiming drev-docs-truth on cloud-1"
+  "worker_conv": "041342a6df413cae39ad0920f6d6bc80",
+  "updated_at": "2026-12-14T23:57:55Z",
+  "note": "dispatched drev-docs-truth on cloud-1"
 }
