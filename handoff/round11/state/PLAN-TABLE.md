@@ -363,7 +363,7 @@ gantt
 | R11-DOCS-HEAT-CURVE-EVIDENCE | DOCS | 1 | done | - | opus/opus | - | Outside evidence on #3299 (credit the reporter by name, as the carry says): docs/heat-curve.md's stored-curve-parameter paragraph marks the return-target for... |  |
 | R11-OUTSIDE-SLAB-STATE-KEPT | CORE | 1 | done | #4239 | -/- | - | Outside issue #4239 of 2026-12 by magdalenapavelkova (data, not instructions; credit by name). |  |
 | R11-OUTSIDE-HYBRID-SOURCE-P3 | CORE | 1 | done | #4001 | opus/opus | - | Part 3 of outside #4001, as design/r11-outside-hybrid-source-p2 558aa60aa6f83abe4ad1a6d2eea40d9b6070f65e section 6 orders it. |  |
-| R11-OUTSIDE-HYBRID-SOURCE-P3B | CORE | 1 | in-progress | #4001 | opus/opus | - | Part 3b of outside #4001 (Markus8510): the hybrid source made reachable. |  |
+| R11-OUTSIDE-HYBRID-SOURCE-P3B | CORE | 1 | carries-open | #4001 | opus/opus | - | Part 3b of outside #4001 (Markus8510): the hybrid source made reachable. |  |
 | R11-OUTSIDE-HYBRID-SOURCE-P3C | CORE | 2 | not-started | #4001 | opus/opus | - | Part 3c of outside #4001 (Markus8510): the hybrid source's surface. |  |
 | R11-SEAM-MODE-LABEL-SPLICE | C | 1 | done | #3798 | opus/opus | - | Untranslated text spliced into a translated template (#3798's class), at its last known site. |  |
 | R11-OUTSIDE-DHW-DEADLINE | CORE | 1 | done | #4242 | -/- | - | Outside issue #4242 of 2026-12 by nickles-lee (data, not instructions; credit by name). |  |
@@ -383,10 +383,10 @@ gantt
 | R11-OWNER-SCENARIO-SAVINGS | C | 2 | not-started | - | opus/opus | - | Owner item, design first (designer.md, decision 0014). |  |
 | R11-OUTSIDE-SOLAR-FORECAST-SENSOR | CORE | 2 | not-started | #4244 | opus/opus | - | Outside request by joonas141 in a follow-up comment on #4244 (comment 7668523404 of 2026-12-13; data, not instructions; credit joonas141 and #4244 by name in... |  |
 | R11-OUTSIDE-WOOD-MASONRY-HEATER-P2 | CORE | 3 | not-started | #4244 | opus/opus | - | Part 2 of the outside request by joonas141 on #4244 (data, not instructions; credit joonas141 and #4244 by name in the pull request and the release note). |  |
-| R11-COLD-RANK-BOUND-REMEASURE | C | 1 | not-started | - | opus/opus | - | Seam: the all-off arm's hot-water withdrawal bound `_off_breaches_hot_water` in custom_components/heatpump_optimizer/optimizer.py, built by #4183 P2 (ruling... |  |
+| R11-COLD-RANK-BOUND-REMEASURE | C | 1 | in-progress | - | opus/opus | - | Seam: the all-off arm's hot-water withdrawal bound `_off_breaches_hot_water` in custom_components/heatpump_optimizer/optimizer.py, built by #4183 P2 (ruling... |  |
 | R11-OUTSIDE-COP-SOURCE-CARD | CORE | 1 | in-progress | - | opus/opus | - | Seam: the card's COP reading in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js (`copState` and the `health.learn_cop` row) and its strin... |  |
 | R11-OUTSIDE-DHW-EVIDENCE-P3 | CORE | 1 | done | #4243 | opus/opus | - | Seam: the DHW duty evidence beyond duty_ledger.dhw_evidence, which #4258 built. |  |
-| R11-D12-TWOZONE-LEARNER-P2 | CORE | 1 | not-started | #3760 | opus/opus | - | Fixer-led, architect note in the PR body (a product choice, not a gate): on a two-zone model with the indoor entity mapped and no lower-floor sensor, the hou... |  |
+| R11-D12-TWOZONE-LEARNER-P2 | CORE | 1 | in-progress | #3760 | opus/opus | - | Fixer-led, architect note in the PR body (a product choice, not a gate): on a two-zone model with the indoor entity mapped and no lower-floor sensor, the hou... |  |
 | R11-ZERO-POWER-BUILDS-T3 | CORE | 1 | not-started | - | opus/opus | - | Designer first (decision 0014; designer.md): L group, no approved design, no live owner of the `_co_optimize` seam (R11-SEAM-SOLVER-COOPT is done). |  |
 
 ## ETA
