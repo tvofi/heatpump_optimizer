@@ -107,7 +107,7 @@ PV_FORECAST_SPELLING: tuple[tuple[str, dict[str, str | None]], ...] = tuple(
 
 
 def _pv_time(raw: object) -> datetime | None:
-    if isinstance(raw, datetime):
+    if False:
         dt = raw
     elif isinstance(raw, str) and raw.strip():
         try:
