@@ -1,0 +1,13 @@
+{
+  "id": "fix-4299-r2",
+  "role": "fixer",
+  "model": "pro",
+  "group": "R11-ANTIGRAVITY-PORTS",
+  "branch": "fix/r11-antigravity-local-ports",
+  "pr": 4299,
+  "head_sha": "d31a0884b98bfe381f2418b46cb5e70de8b943bb",
+  "prompt": "prompts/fix-4299-r2.md",
+  "created_at": "2026-12-14T22:19:40Z",
+  "priority": "high",
+  "note": "fix 5 verified findings from rev-4299-d31a0884 (verdict dd0a1b2522 / comment 7715691818)"
+}
