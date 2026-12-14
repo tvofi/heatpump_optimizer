@@ -1,3 +1,19 @@
+## v10.4.10
+
+**Patch stamp: 4 merges since v10.4.9: buffer-room temperature sensor fallback (`#4154`), DHW-path energy guess seed (`#4293`), cold-rank dead helper removal (`#4289`), and CI flake hardening (`#4291`).**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4154 Add optional buffer-room temperature sensor entity with numeric fallback in the config flow and optimization inputs (`R11-D12-tank-ambient-entity`).
+- #4293 Add a `0.20x` smooth-guess energy seed in the DHW-path first space solve and re-derive the `#921` stop-rule check (`R11-D0-GUESS-ENERGY-SEED`).
+- #4289 Remove the dead `_off_breaches_` helper from the cold-rank remeasurement cleanup (`R11-COLD-RANK-BOUND-REMEASURE`).
+
+### Evidence, tests and tooling
+
+- #4291 Harden CI workflows and checks against runner flakes.
+
 ## v10.4.9
 
 **Patch stamp: 2 merges since v10.4.8: performance-map COP source card display and dateless replay fixture placeholders.**
