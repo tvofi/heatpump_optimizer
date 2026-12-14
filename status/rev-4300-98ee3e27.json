@@ -1,0 +1,7 @@
+{
+  "job_id": "rev-4300-98ee3e27",
+  "state": "failed",
+  "worker": "local-orchestrator",
+  "updated_at": "2026-12-14T23:23:38Z",
+  "note": "superseded locally (claimed by local hpo-fix-review)"
+}
