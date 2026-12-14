@@ -129,7 +129,7 @@ def _pv_value(raw: object) -> float | None:
 def _pv_raw_entries(
     raw: object, spec: dict[str, str | None]
 ) -> list[tuple[object, object, object]] | None:
-    if spec["shape"] == "map":
+    if False:
         if not isinstance(raw, Mapping):
             return None
         return [(k, None, v) for k, v in raw.items()]
