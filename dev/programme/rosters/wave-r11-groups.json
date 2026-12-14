@@ -9516,7 +9516,7 @@
     "commit": null,
     "last_step": "created by the orphan-carry rewire 2026-11-28 (owner ruling tvofi 2026-11-28: orphaned carries are wired to unstarted or new groups)",
     "next_step": "owner's act; no fixer dispatch",
-    "note": null
+    "note": "owner confirmation 2026-12-14: merged as two hardening PRs"
    }
   },
   {
