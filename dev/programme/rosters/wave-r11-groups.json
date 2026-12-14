@@ -19476,6 +19476,83 @@
    },
    "carry": [],
    "brief": "Owner directive (2026-12-14): port the Claude-specific policy, instrument, and local plugin orchestrator machinery into tracked repository files for Antigravity without breaking Claude Code lanes or exceeding structural/policy ratchets. Split into three file-disjoint PRs under this group: (1) adoptions lane on AGENTS.md and tools/policy/rules_sync.mjs adding generated workspace skills and hook bridge with prompt-cache stability; (2) instrument lane updating tools/audit/seat/seat_gen.py, tools/audit/seat/policy_reread_check.py, tools/audit/seat/token_ledger.py, tools/audit/seat/session_yield.py, tools/audit/seat/ref_privacy.py, tools/audit/seat/plan_public.py, and usage docs under tools/audit/seat/INSTRUMENTS.md for Antigravity session locks, compaction markers, brain token/yield telemetry, and privacy guards; (3) local ports lane adding tracked Antigravity cloud dispatch, cloud health, admin merge, dispatch brief, Claude sync, board monitor, wake watcher, compact proof, shell wrapper, and account-C capacity token sampler scripts under the seat tools directory with offline self-tests, shell/path hygiene, and docs."
+  },
+  {
+   "group": "R11-AI-SETUP-ASSISTANT-P2",
+   "lane": "C",
+   "kind": "feature",
+   "class": "product",
+   "severity": "low",
+   "size": "XL",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-AI-SETUP-ASSISTANT"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/services.py",
+    "custom_components/heatpump_optimizer/services.yaml",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/icons.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "README.md",
+    "docs/setup.md",
+    "docs/configuration.md",
+    "tests/config_flow_steps.py",
+    "tests/entities.py",
+    "tests/doc_claims.py",
+    "tests/nightly_ha.py",
+    "tests/closures.json",
+    "tests/golden/config_flow.json",
+    "tests/golden/claimed_drift.txt",
+    "tests/golden/card_claimed_drift.txt",
+    "tests/card.mjs",
+    "tests/card_drift.mjs",
+    "tests/card_browser.mjs"
+   ],
+   "hot_files": [
+    "config_flow.py",
+    "strings.json"
+   ],
+   "fixture": true,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "architect_note": "Approved design at origin/design/r11-ai-setup-assistant commit c2f7dd7b69eaf092becf8ea31334ce0e237398c5, Design review: approve at origin/design-verdict/r11-ai-setup-assistant commit 4ff78a55a01b9a6b6fad7888215a70794d6eb9ec. Part 1 (#4271, 6c144025f8a133b7da92805306946a22d2fdd83a) landed the _SAVES page save table in config_flow.py and deferred the pure assistant core to Part 2 so dead_top_level_symbols stays zero.",
+   "carry": [
+    "Carry from approved design c2f7dd7b69 and verdict 4ff78a55a0: enumerate numeric fields of DiagnosisReport from custom_components/heatpump_optimizer/payload.py in the brief path table. Carry: R11-AI-SETUP-ASSISTANT-P2",
+    "Carry from approved design c2f7dd7b69 and verdict 4ff78a55a0: verify flow-curve-cop refusal or accepted-and-saved behaviour behind a throttling valve on the building page save sequence and pin it. Carry: R11-AI-SETUP-ASSISTANT-P2",
+    "Carry from approved design c2f7dd7b69: label token and model-size capability guidance in docs/setup.md and docs/configuration.md as cited estimates, and report any archscore reading across the flow mixin boundary without renaming private flow helpers. Carry: R11-AI-SETUP-ASSISTANT-P2"
+   ],
+   "brief": "Owner item, part 2 of the approved AI setup assistant design (read the approved design note on origin/design/r11-ai-setup-assistant at c2f7dd7b69eaf092becf8ea31334ce0e237398c5 and its approval verdict on origin/design-verdict/r11-ai-setup-assistant at 4ff78a55a01b9a6b6fad7888215a70794d6eb9ec in full before writing code). Predecessors already on main: R11-OUTSIDE-SETTINGS-FIND (#4256 at cf026a6036ad478fb278d07a6069dfb5e679d285) and part 1 (#4271 at 6c144025f8a133b7da92805306946a22d2fdd83a, which landed `_SAVES` in `custom_components/heatpump_optimizer/config_flow.py` and deferred the pure assistant core module so `dead_top_level_symbols` in `tests/structure.py` stayed zero). Scope of part 2 (shared core plus design C copy/paste export-import; design A over Home Assistant ai-task entities is part 3 in R11-AI-SETUP-ASSISTANT-P3): (1) the suggestible mark on `_OPTION_FIELDS` rows in `custom_components/heatpump_optimizer/config_flow.py` with the registry assertion refusing marked `_ByHass`, `_Computed`, comfort or hot-water temperature, plant-shape, nameplate, money, protective or entity rows per section 3 of the approved design; (2) the new pure assistant core module beside `custom_components/heatpump_optimizer/config_flow.py` (catalog filter consuming the settings index entries, five-boolean plant-shape guard bound to `ThermalParameters.from_config`, literal brief path table reading only stored values via `_in_force` plus `DiagnosisReport` numeric fields, and the hpo-suggest/1 answer parser and validator); (3) the new assistant flow mixin module (advanced options page with disclaimer, prompt/brief block and paste box, review step preparing every owning page through `_SAVES` before one `_save_or_menu` write, 5-minute single-use staging slot per entry, and first-time `finish_setup` paste entry pre-filling `quick_setup`); (4) both admin response-only actions in `custom_components/heatpump_optimizer/services.py`, `custom_components/heatpump_optimizer/services.yaml`, `custom_components/heatpump_optimizer/icons.json`, `custom_components/heatpump_optimizer/strings.json` and all six files under `custom_components/heatpump_optimizer/translations/`; (5) the Lovelace card setup tab section in `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` (admins only: disclaimer, show-what-is-sent preview, paste box, validated proposal table, and Apply staging plus Configure navigation); (6) user-facing AI-use disclaimers (including R2 that comfort and hot-water temperatures are never proposed) and minimum model capability guidance in `README.md`, `docs/setup.md` and `docs/configuration.md`; (7) failing-first test coverage in the new assistant test script (recorded with `--single` into `tests/closures.json`) plus `tests/config_flow_steps.py`, `tests/entities.py`, `tests/doc_claims.py`, `tests/nightly_ha.py`, `tests/card.mjs`, `tests/card_drift.mjs`, `tests/card_browser.mjs`, and drift claims in `tests/golden/claimed_drift.txt` and `tests/golden/card_claimed_drift.txt` for `tests/golden/config_flow.json` and card drift. Null controls: an install never opening the assistant pages or actions plans, learns, stores and exports diagnostics byte-identically; an answer restating stored values renders an empty review and performs no `async_update_entry`; planted full-precision coordinates, entry name, entity ids and problem messages never appear in the tuning brief by substring or rounded number, and removing one path-table row removes that leaf.",
+   "resume": {
+    "stage": "in-progress",
+    "branch": "fix/r11-ai-setup-assistant-p2",
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "fixer -> handoff/r11-ai-setup-assistant-p2",
+    "note": "part 2 of approved design c2f7dd7b69 (verdict 4ff78a55a0) following #4271 (6c144025f8); overlap admitted (R11-DOCS-SCREENSHOTS, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2): serial part 2 (core + design C) of approved design c2f7dd7b69 (verdict 4ff78a55a0) after #4271 (6c144025f8)"
+   }
   }
  ]
 }
