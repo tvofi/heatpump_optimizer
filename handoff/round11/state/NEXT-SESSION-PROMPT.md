@@ -13,6 +13,7 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
+- R11-DOCS-SCREENSHOTS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-HYBRID-SOURCE-P4 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-HYBRID-SOURCE-P3C (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-WOOD-MASONRY-HEATER (stage in-progress): no branch pushed yet, so nothing to fetch

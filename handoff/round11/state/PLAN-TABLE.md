@@ -277,7 +277,7 @@ gantt
 | R11-DOCS-SUPPORTED-INSTALLS-LEVELS | DOCS | 1 | absorbed | - | opus/opus | - | Owner ruling, tvofi 2026-12-05: "go with your recommendation, but fold in the four options later". |  |
 | R11-MUTPIN-pump-arbiter | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/pump_arbiter.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-services | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/services.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
-| R11-DOCS-SCREENSHOTS | DOCS | 1 | not-started | - | opus/opus | - | Owner item, tvofi 2026-12-05, 22:45Z, in the owner's words: "Late in the round, perhaps within or in parallel to the user facing docs updates, I want every .... |  |
+| R11-DOCS-SCREENSHOTS | DOCS | 1 | in-progress | - | opus/opus | - | Owner item, tvofi 2026-12-05, 22:45Z, in the owner's words: "Late in the round, perhaps within or in parallel to the user facing docs updates, I want every .... |  |
 | R11-MUTPIN-frontend | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/frontend.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-drift | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/drift.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-name-match | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/name_match.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
