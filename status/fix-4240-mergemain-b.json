@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "8e43093e541575130ffa4c7d8d9cd880",
-  "updated_at": "2026-12-14T02:16:22Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-d0-solver-basins-p2-mergemain-b",
+    "refs/heads/handoff-body/r11-d0-solver-basins-p2-mergemain-b"
+  ],
+  "updated_at": "2026-12-14T03:45:52Z",
+  "note": "Merged origin/main v10.4.6 into #4240 (a869045c), claims-for 10.4.6, structure/claims/budget-gate/prepr green"
 }
