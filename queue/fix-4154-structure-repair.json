@@ -1,0 +1,15 @@
+{
+  "id": "fix-4154-structure-repair",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-d12-tank-ambient-entity-4154-budgets",
+  "pr": 4154,
+  "head": "39c67e1e2a2b6efbd84f1c26483f8fdc543d2148",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4154-structure-repair.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-d12-tank-ambient-entity-4154-budgets",
+    "refs/heads/handoff-body/r11-d12-tank-ambient-entity-4154-budgets"
+  ],
+  "created_at": "2026-12-14T13:53:51Z"
+}
