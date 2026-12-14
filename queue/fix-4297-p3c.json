@@ -1,0 +1,15 @@
+{
+  "id": "fix-4297-p3c",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-outside-hybrid-source-p3c-4297-repair",
+  "pr": 4297,
+  "head": "0be2a916056febb4540f139b0ff70f8b57419af5",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4297-p3c.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-outside-hybrid-source-p3c-4297-repair",
+    "refs/heads/handoff-body/r11-outside-hybrid-source-p3c-4297-repair"
+  ],
+  "created_at": "2026-12-14T19:38:41Z"
+}
