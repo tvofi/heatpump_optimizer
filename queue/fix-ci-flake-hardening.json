@@ -1,0 +1,15 @@
+{
+  "id": "fix-ci-flake-hardening",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-ci-flake-hardening",
+  "pr": null,
+  "head": "f1c05f911444d9e4cd5a466d23ede937b2b6baa2",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-ci-flake-hardening.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-ci-flake-hardening",
+    "refs/heads/handoff-body/r11-ci-flake-hardening"
+  ],
+  "created_at": "2026-12-14T06:19:14Z"
+}
