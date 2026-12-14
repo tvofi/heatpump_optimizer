@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import importlib.util
 import json
 import os
 import re
@@ -25,7 +26,10 @@ from typing import Callable
 DEFAULT_REPO = os.environ.get("HPO_CLOUD_REPO", "tvofi/heatpump_optimizer")
 DEFAULT_RULESET_ID = 23698884
 HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
-VERDICT_HEAD_RE = re.compile(r"^(?:Merge review:\s*\S+|Fix review:\s*merge)\s+([0-9a-f]{40})\b", re.I | re.M)
+_pw_spec = importlib.util.spec_from_file_location("proof_watch", Path(__file__).resolve().parent / "proof_watch.py")
+_pw_mod = importlib.util.module_from_spec(_pw_spec)
+_pw_spec.loader.exec_module(_pw_mod)
+VERDICT_HEAD_RE = _pw_mod.VERDICT_MERGE
 MUTABLE_RULESET_KEYS = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
 # Aggregate checks that stay blocked only on underlying checks verified by CI-RECEIPT.md:
 AGGREGATE_CHECKS = frozenset({"gate", "sweep-self"})
@@ -99,9 +103,9 @@ def verify_verdict(repo_dir: Path, pr: int, head: str, run_fn: Callable = defaul
     rc_s, vtext, err_s = run_fn(["git", "-C", str(repo_dir), "show", f"{tip}:VERDICT.md"])
     if rc_s != 0 or not vtext.strip():
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE unreadable {tip}:VERDICT.md ({err_s.strip()})")
-    m = VERDICT_HEAD_RE.search(vtext)
+    first = vtext.splitlines()[0]
+    m = VERDICT_HEAD_RE.match(first)
     if not m:
-        first = vtext.splitlines()[0] if vtext.splitlines() else ""
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE verdict/PR does not record a merge verdict at a 40-hex head: {first!r}")
     reviewed = m.group(1).lower()
     if reviewed == head:
@@ -341,7 +345,7 @@ def run_self_test() -> int:
             if "fetch" in argv:
                 return 0, "", ""
             if "show" in argv and any(":VERDICT.md" in a for a in argv):
-                return 0, f"Merge review: approve {head}\n", ""
+                return 0, state.get("verdict_text", f"Fix review: merge {head}\nbus-nonce: {'f' * 32}\n"), ""
             if "show" in argv and any(":CI-RECEIPT.md" in a for a in argv):
                 return 0, state["receipt_text"], ""
             if any("preflight.sh" in a for a in argv):
@@ -395,6 +399,24 @@ def run_self_test() -> int:
             chk("refuse missing CI receipt", False)
         except SystemExit as e:
             chk("refuse missing CI receipt without touching ruleset", "CI receipt" in str(e) and st1["ruleset_puts"] == [])
+
+        # 1b. Fail-closed on non-merge / quoted-merge / legacy Merge review verdicts -> never touches rulesets PUT
+        bad_verdicts = [
+            ("blocked quoting merge on line 2", f"Fix review: blocked {head} harness: quoted\nFix review: merge {head}\n"),
+            ("Merge review: blocked", f"Merge review: blocked {head}\n"),
+            ("Merge review: approve", f"Merge review: approve {head}\n"),
+            ("Fix review: blocked single-line", f"Fix review: blocked {head} harness: bad\n"),
+            ("leading blank line before merge", f"\nFix review: merge {head}\n"),
+            ("trailing token after 40-hex head", f"Fix review: merge {head} extra\n"),
+            ("unverified different head", f"Fix review: merge {'e' * 40}\n"),
+        ]
+        for label, vtext in bad_verdicts:
+            st_bv = {"has_verdict": True, "has_receipt": True, "verdict_text": vtext, "receipt_text": good_receipt, "fail_merge": False, "calls": [], "ruleset_puts": []}
+            try:
+                run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st_bv))
+                chk(f"refuse verdict ({label}) without touching ruleset", False)
+            except SystemExit:
+                chk(f"refuse verdict ({label}) without touching ruleset", st_bv["ruleset_puts"] == [])
 
         # 2. Fail-closed on head mismatch in receipt
         bad_receipt = f"PR: #4271\nHead: {'d'*40}\nStatus: PASS\nChecks: tests / coverage\n"
