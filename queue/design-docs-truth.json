@@ -1,0 +1,11 @@
+{
+  "id": "design-docs-truth",
+  "role": "designer",
+  "model": "pro",
+  "group": "R11-DOCS-TRUTH-AUDIT",
+  "branch": "design/r11-docs-truth-audit",
+  "prompt": "prompts/design-docs-truth.md",
+  "created_at": "2026-12-14T22:56:55Z",
+  "priority": "low",
+  "note": "pipelined L-group architect note for README+docs truth audit and zero-omission coverage"
+}

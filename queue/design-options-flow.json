@@ -1,0 +1,11 @@
+{
+  "id": "design-options-flow",
+  "role": "designer",
+  "model": "pro",
+  "group": "R11-OPTIONS-FLOW-CONSOLIDATION",
+  "branch": "design/r11-options-flow-consolidation",
+  "prompt": "prompts/design-options-flow.md",
+  "created_at": "2026-12-14T22:56:55Z",
+  "priority": "low",
+  "note": "pipelined L-group architect note for <=7 level-1 options flow consolidation"
+}
