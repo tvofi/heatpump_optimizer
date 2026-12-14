@@ -1,0 +1,15 @@
+{
+  "id": "fix-outside-solar-forecast-sensor",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-outside-solar-forecast-sensor",
+  "pr": null,
+  "head": "6c144025f8a133b7da92805306946a22d2fdd83a",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-outside-solar-forecast-sensor.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-outside-solar-forecast-sensor",
+    "refs/heads/handoff-body/r11-outside-solar-forecast-sensor"
+  ],
+  "created_at": "2026-12-14T10:29:42Z"
+}
