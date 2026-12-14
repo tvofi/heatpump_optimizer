@@ -628,6 +628,7 @@
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
    "custom_components/heatpump_optimizer/repairs.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
    "custom_components/heatpump_optimizer/rooms.py",
@@ -903,6 +904,7 @@
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
    "custom_components/heatpump_optimizer/repairs.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
    "custom_components/heatpump_optimizer/rooms.py",
@@ -1053,6 +1055,7 @@
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
    "custom_components/heatpump_optimizer/repairs.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
    "custom_components/heatpump_optimizer/rooms.py",
@@ -1372,6 +1375,7 @@
    "custom_components/heatpump_optimizer/pump_signals.py",
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
    "custom_components/heatpump_optimizer/rooms.py",
@@ -3438,6 +3442,7 @@
    "custom_components/heatpump_optimizer/pump_signals.py",
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
    "custom_components/heatpump_optimizer/rooms.py",
@@ -3566,6 +3571,7 @@
    "custom_components/heatpump_optimizer/pump_signals.py",
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
    "custom_components/heatpump_optimizer/rooms.py",
@@ -4595,6 +4601,7 @@
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
    "custom_components/heatpump_optimizer/repairs.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
    "custom_components/heatpump_optimizer/rooms.py",
@@ -5316,6 +5323,7 @@
    "custom_components/heatpump_optimizer/const.py",
    "custom_components/heatpump_optimizer/drift.py",
    "custom_components/heatpump_optimizer/open_meteo.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
    "tests/open_meteo.py"
   ],
   "tests/optimality.py": [
@@ -5348,6 +5356,7 @@
    "custom_components/heatpump_optimizer/optimizer.py",
    "custom_components/heatpump_optimizer/payload.py",
    "custom_components/heatpump_optimizer/plan_step.py",
+   "custom_components/heatpump_optimizer/presets.py",
    "custom_components/heatpump_optimizer/pump_mode.py",
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/rooms.py",
@@ -5357,6 +5366,7 @@
    "custom_components/heatpump_optimizer/thermal_model.py",
    "custom_components/heatpump_optimizer/valve_store.py",
    "custom_components/heatpump_optimizer/wood_fuel.py",
+   "tests/golden.py",
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/config_entries.py",
@@ -5453,6 +5463,7 @@
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
    "custom_components/heatpump_optimizer/repairs.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
    "custom_components/heatpump_optimizer/rooms.py",
@@ -5586,6 +5597,7 @@
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
    "custom_components/heatpump_optimizer/repairs.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
    "custom_components/heatpump_optimizer/rooms.py",
@@ -6079,6 +6091,7 @@
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/quiet_windows.py",
    "custom_components/heatpump_optimizer/repairs.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
    "custom_components/heatpump_optimizer/rooms.py",
@@ -6580,6 +6593,7 @@
    "dev/audit/harnesses/r11_dead_state_mutants.sh",
    "dev/audit/harnesses/r11_denominator_planted.py",
    "dev/audit/harnesses/r11_dhw_seeds_sweep.py",
+   "dev/audit/harnesses/r11_dhw_start_drop_scan.py",
    "dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py",
    "dev/audit/harnesses/r11_fabric_alpha_tie.py",
    "dev/audit/harnesses/r11_fast_shards_balance.py",
@@ -6633,6 +6647,7 @@
    "dev/audit/harnesses/r11_solve_cost_sweep.py",
    "dev/audit/harnesses/r11_sysid_measured_heat.py",
    "dev/audit/harnesses/r11_toolchain_mutants.py",
+   "dev/audit/harnesses/r11_two_descent_arm_scan.py",
    "dev/audit/harnesses/r11_two_zone_slab.py",
    "dev/audit/harnesses/r11_wallclock_dst.py",
    "dev/audit/harnesses/r11_why_hover_fit.mjs",
@@ -8002,7 +8017,7 @@
   },
   "tests/cycle_lane.py": {
    "rc": 0,
-   "seconds": 64.3
+   "seconds": 239.4
   },
   "tests/debug_collect.py": {
    "rc": 0,
@@ -8042,7 +8057,7 @@
   },
   "tests/features_cycle.py": {
    "rc": 0,
-   "seconds": 1.6
+   "seconds": 4.5
   },
   "tests/features_inputs.py": {
    "rc": 0,
@@ -8098,19 +8113,19 @@
   },
   "tests/open_meteo.py": {
    "rc": 0,
-   "seconds": 0.3
+   "seconds": 1.0
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 311.9
+   "seconds": 296.2
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 1.1
+   "seconds": 5.4
   },
   "tests/solar_alignment.py": {
    "rc": 0,
-   "seconds": 1.2
+   "seconds": 4.2
   },
   "tests/stress.py": {
    "rc": 0,
@@ -8130,7 +8145,7 @@
   },
   "tests/wood_advisor.py": {
    "rc": 0,
-   "seconds": 1.4
+   "seconds": 4.1
   }
  }
 }
