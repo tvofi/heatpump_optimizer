@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "d9ec142ce71d0fe1f52caade02982f1c",
-  "updated_at": "2026-12-14T18:02:15Z",
-  "note": "running PR #4290 R2 review checks (active child task)"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4290-6b696332",
+    "refs/heads/review/4290"
+  ],
+  "updated_at": "2026-12-14T18:24:33Z",
+  "note": "Fix review: merge 7b91060f4d24; lower-carry/slab/mutants/gate verified"
 }
