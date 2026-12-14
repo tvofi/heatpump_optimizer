@@ -1,0 +1,13 @@
+{
+  "id": "fix-4298-savings-r2",
+  "role": "fixer",
+  "model": "pro",
+  "group": "R11-OWNER-SCENARIO-SAVINGS",
+  "branch": "fix/r11-owner-scenario-savings",
+  "pr": 4298,
+  "head_sha": "2cd1d7868d14daa2092847b1e0ebcaaf4226c976",
+  "prompt": "prompts/fix-4298-savings-r2.md",
+  "created_at": "2026-12-14T22:30:55Z",
+  "priority": "high",
+  "note": "reassigned from stale cloud-2 (>100m) for cloud-1 next free slot: main merge + a16 debug + pins"
+}
