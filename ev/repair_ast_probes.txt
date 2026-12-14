@@ -1,0 +1,6 @@
+comment_ratchet tests/card.mjs: head_long=[] reverted_long=[(13817, 'R11-OUTSIDE-COP-SOURCE-CARD (rasenschachmatt on #4013): under a map (`cop.basis`) the COP reading says')]
+comment_ratchet tests/features_surface.py: head_long=[] reverted_long=[]
+_ec_mapping_reads head: hits=233 STRAY=[]
+_ec_mapping_reads reverted_to_2002990e: hits=234 STRAY=[('sensor.py', 'extra_state_attributes', 'CONF_COP_SCALE')]
+features_surface exact head_long= []
+features_surface exact reverted_long= [(4408, 'R11-OUTSIDE-COP-SOURCE-CARD (rasenschachmatt on #4013): with the COP learner turned off (#4002) nothing')]
