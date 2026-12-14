@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-14T22:23:12Z",
+  "updated_at": "2026-12-14T22:32:03Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-14T22:23:12Z",
-      "step": "running tests/entities.py tail checks"
+      "last_activity_at": "2026-12-14T22:32:03Z",
+      "step": "running entities tail checks"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-14T22:23:12Z",
-      "step": "pinning PR #4297 mutation_table kills"
+      "last_activity_at": "2026-12-14T22:32:03Z",
+      "step": "editing hybrid_source.py for PR #4297"
     },
     {
       "id": "fix-4299-r2",
       "role": "fixer",
-      "started_at": "2026-12-14T22:23:12Z",
-      "last_activity_at": "2026-12-14T22:23:12Z",
+      "started_at": "2026-12-14T22:23:06Z",
+      "last_activity_at": "2026-12-14T22:32:03Z",
       "step": "remediating 5 PR #4299 review findings"
     }
   ],
-  "load_avg": "5.91",
-  "mem_free_mb": 5981,
-  "note": "3/3 active (fix-ai-setup-assistant-p2, fix-4297-p3c, fix-4299-r2); 0 free slots"
+  "load_avg": "3.41",
+  "mem_free_mb": 5847,
+  "note": "3/3 active (at cap; holding fix-4298-savings-r2 for next free slot); 0 free slots"
 }
