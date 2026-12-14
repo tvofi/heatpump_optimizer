@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T16:57:17Z",
+  "updated_at": "2026-12-14T17:04:01Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -9,18 +9,18 @@
       "id": "fix-owner-scenario-savings",
       "role": "fixer",
       "started_at": "2026-12-14T10:31:00Z",
-      "last_activity_at": "2026-12-14T16:57:17Z",
-      "step": "tests/golden.py + ci_predict --only mutation"
+      "last_activity_at": "2026-12-14T17:04:01Z",
+      "step": "prepr.sh / archscore gate"
     },
     {
       "id": "fix-antigravity-instruments",
       "role": "fixer",
       "started_at": "2026-12-14T16:24:40Z",
-      "last_activity_at": "2026-12-14T16:57:17Z",
-      "step": "mutant_run on seat_gen.py"
+      "last_activity_at": "2026-12-14T17:04:01Z",
+      "step": "ci_predict + prepr/body_push"
     }
   ],
-  "load_avg": "3.27",
-  "mem_free_mb": 7019,
+  "load_avg": "2.99",
+  "mem_free_mb": 6691,
   "note": "polling queue; 2 active subagent(s)"
 }
