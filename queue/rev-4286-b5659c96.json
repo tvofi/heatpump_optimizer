@@ -1,0 +1,14 @@
+{
+  "id": "rev-4286-b5659c96",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "rev-4286",
+  "pr": 4286,
+  "head": "b5659c9617636d30d313bd2d27d2d91a0c3892ea",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4286-b5659c96.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4286-f7b975c8"
+  ],
+  "created_at": "2026-12-14T06:14:49Z"
+}
