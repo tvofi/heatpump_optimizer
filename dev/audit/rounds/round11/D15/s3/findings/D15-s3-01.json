@@ -34,7 +34,7 @@
     "note": "the synthetic week has no restart, so no not-run publish enters the spread (solver_spread_unsolved_rows=0)"
   },
   "reproduction_steps": [
-    "Run the command on the owner's bundle: solver_spread_unsolved_rows=10, solver_week_min_ms=0, solver_week_rederived_equal=True (the recorded self-test carries the same min 0 and n 662).",
+    "Run the command on the live bundle: solver_spread_unsolved_rows=10, solver_week_min_ms=0, solver_week_rederived_equal=True (the recorded self-test carries the same min 0 and n 662).",
     "Each of the 10 rows is the first row after a restart (unsolved_rows=10; 9 at a release change or 3-interval gap, the tenth after a 28 min gap with no release change).",
     "Re-run with --perturb solver-filter: 0 rows, n 652, min about 9.8 s."
   ],

@@ -1021,7 +1021,7 @@ dev/programme/HANDOVER.md#1217b246a3	113	sentence	The cause is in the clarifying
 dev/programme/HANDOVER.md#c6347e204d	113	sentence	`#3596` raced the same way and merged as `6abf88e617` through a ruleset window of 23:04:44Z to 23:04:52Z (clarifying comment 6885662574 on `#3596`).
 dev/programme/HANDOVER.md#bc4d24a51c	113	sentence	**The landing chain now settles 240 s after the approving review and merges only on two GREEN reads with no `gate` run active**, so an approval-triggered `gate` run is no longer a reason to release th
 dev/programme/HANDOVER.md#6b8a1e628e	125	sentence	- **The savings reference changed without a basis bump** (R10-HOTFIX-REFERENCE-BASIS, `#3599`).
-dev/programme/HANDOVER.md#ea0baaff77	125	sentence	`#3587` changed the booked `savings_baseline` for one install class (a two-zone house behind a throttling valve whose curve is the bound, the owner's own install among them): the first-step reference 
+dev/programme/HANDOVER.md#ea0baaff77	125	sentence	`#3587` changed the booked `savings_baseline` for one install class (a two-zone house behind a throttling valve whose curve is the bound, a live install among them): the first-step reference 
 dev/programme/HANDOVER.md#1f52a8a9e3	125	sentence	The rule "Bump when the booked reference changes" sits as a comment on `REFERENCE_BASIS` in `ledger.py`, a file `#3587`'s diff never touched, so neither its fixer nor its reviewer met it, and `docs/da
 dev/programme/HANDOVER.md#eeaf9d9434	125	sentence	`#3599` raises `REFERENCE_BASIS` from 2 to 3, mirroring `194625754d`: a month first booked on v7.1.17 that is still open at the upgrade reads "old basis" (both cost columns kept, no saving stated), an
 dev/programme/HANDOVER.md#32fb834eb7	125	sentence	Process state (b): the rule existed and nothing enforces it.
@@ -1054,8 +1054,8 @@ dev/programme/HANDOVER.md#74574f745b	224	sentence	**Release notes lead with the 
 dev/programme/HANDOVER.md#b77b13cde7	224	sentence	At every stamp ask of each merged pull request whether upgrading needs a user action; if so a migration, else the action first in that version's notes.
 dev/programme/HANDOVER.md#6c850a808a	224	sentence	The policy and the stamp mechanism that enforce it are not built (see Owed), so until they are the stamping seat checks by hand.
 dev/programme/HANDOVER.md#9e70fbe3cb	232	sentence	**What the soak measured** (the read is out of tree at `$HPO_STATE_DIR/s14/seat/soak-read/SOAK.md`, derived facts only; its scripts sit beside it and run as `python3 -I <script> <bundle>`).
-dev/programme/HANDOVER.md#55c60f74e0	232	sentence	The owner's diagnostics download, taken 2026-11-14 ~18:42Z, shows v7.1.17 healthy over 3.4 h of rows on his install (Home Assistant 2026.11.1): no solve failure, input health `ok`, every duty write de
-dev/programme/HANDOVER.md#c4685ab668	232	sentence	His words on the card half, before the stamp, were "Card looks fine"; he did not state which version he ran or whether both themes were opened.
+dev/programme/HANDOVER.md#55c60f74e0	232	sentence	A live install's diagnostics download shows v7.1.17 healthy over 3.4 h of rows: no solve failure, input health `ok`, every duty write de
+dev/programme/HANDOVER.md#c4685ab668	232	sentence	The card half was reported fine before the stamp, without the version it ran on or whether both themes were opened.
 dev/programme/HANDOVER.md#b00df8babb	232	sentence	Not covered by that soak: the product merges after the tag (list under "What merged"), and the card changed after the tag (`#3556`), so a check of the card on 7.1.17 does not cover the card at main's 
 dev/programme/HANDOVER.md#c5c138c3b5	232	sentence	The soak never gated.
 dev/programme/HANDOVER.md#584287eaeb	243	sentence	**A soak defect candidate goes to round-11 intake as a D1 item** (SOAK.md, C1; the owner was asked to look at the room sensor and his answer is not recorded).
@@ -1081,9 +1081,9 @@ dev/programme/HANDOVER.md#192f498a0b	292	sentence	The 11-12 failure stood 18 h w
 dev/programme/HANDOVER.md#7fb4bfb607	292	sentence	A recurrence of an `a4` failure after `#3540` owes a fixer the same turn, never a diagnosis seat first.
 dev/programme/HANDOVER.md#18cc471513	292	sentence	The 2026-11-14 nightly red was a different cause (one `features` check keyed on the weekday, repaired by `#3578`); `nightly-status` grades only the newest concluded scheduled run, so the next schedule
 dev/programme/HANDOVER.md#78cca3d0df	302	sentence	### The closing night, 2026-11-14 to 15
-dev/programme/HANDOVER.md#c0a22ccc0d	304	sentence	tvofi went to sleep ~20:32Z (verbatim): "Continue the programme without my input to closure ASAP proactively, using workarounds where needed.
+dev/programme/HANDOVER.md#c0a22ccc0d	304	sentence	tvofi's order for the closing night (verbatim): "Continue the programme without my input to closure ASAP proactively, using workarounds where needed.
 dev/programme/HANDOVER.md#84a0f13f1f	304	sentence	No scoping out of gating work.
-dev/programme/HANDOVER.md#f0b66d13f8	304	sentence	If your fable credits run out during the night, switch from fable to Opus 5.5", and ~20:34Z that the switch includes the orchestrator's own session.
+dev/programme/HANDOVER.md#f0b66d13f8	304	sentence	If your fable credits run out during the night, switch from fable to Opus 5.5", and, in a second message, that the switch includes the orchestrator's own session.
 dev/programme/HANDOVER.md#90fe69eeeb	304	sentence	The standing rule that follows: a Fable seat or cloud fire that fails for credit or quota is re-fired on `claude-opus-5-5` with the same brief and the switch noted; the rule expires when round 10 clos
 dev/programme/HANDOVER.md#fbac5a35a1	304	sentence	What the decisions of that night were (each logged `OVERNIGHT-DECISION` in the orchestrator's sweep log, out of tree): every default Q1 to Q10 of the closure runbook was accepted (successor #3394 with
 dev/programme/HANDOVER.md#9fbe9b3673	325	sentence	**Round 11 does not start until four playbook-shaping changes merge** (owner, 2026-11-14 ~21:40Z, as logged in the sweep): `#3575` (decision 0018, the objective function), `#3491`, `#3451` (which keep
@@ -1398,7 +1398,7 @@ dev/programme/HANDOVER.md#9893360df3	1124	sentence	The instance found after it, 
 dev/programme/HANDOVER.md#f31166a400	1124	sentence	Do not re-propose without new information.
 dev/programme/HANDOVER.md#e9007f5ee6	1133	sentence	- **Wave 1067's three deferrals stand** (plan `dev/archive/plans/plan-1067-rotenso-inputs.md`): the new option keys stay options-page slots out of `topology._SLOTS`; no zone-2 supply slot, since the t
 dev/programme/HANDOVER.md#5261af3082	1133	sentence	**W1067-POST1** (offer the pre-fill when a heat-pump device is added) gets its own issue when started, none before.
-dev/programme/HANDOVER.md#380b9b0c00	1140	sentence	- **dp 107 is read two ways and stays unresolved without a reading from the owner's install**: make-all/tuya-local (`4551357`, `devices/fisher_water_heatpump.yaml`) reads it as the tank's current temp
+dev/programme/HANDOVER.md#380b9b0c00	1140	sentence	- **dp 107 is read two ways and stays unresolved without a reading from a live install**: make-all/tuya-local (`4551357`, `devices/fisher_water_heatpump.yaml`) reads it as the tank's current temp
 dev/programme/HANDOVER.md#41440af01f	1140	sentence	A DP-keyed localtuya table is refused for the same reason, a DP number is not identity, unless a firmware signature proves the device.
 dev/programme/HANDOVER.md#9d205858b1	1148	sentence	- **R10-FLY-CLOUD-FRUGAL-OFF is refused.** The owner dropped it and a roster line naming it is disposed, never raised again.
 dev/programme/HANDOVER.md#c3c1a356c1	1150	sentence	- **R10-RCA-CARD-HEALTH-TEXT is refused** (tvofi, 2026-11-13 ~19:15Z, verbatim: "drop the card-health root-cause, no longer relevant"); its handoff-body ref is left for the closeout prune.

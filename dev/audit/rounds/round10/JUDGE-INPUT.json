@@ -1374,7 +1374,7 @@
   "evidence": {
    "command": "dev/audit/rounds/round10/study-ident/run_q1.sh OUTDIR",
    "harness_path": "dev/audit/rounds/round10/study-ident/ident_rolling.py",
-   "value": "15-19 % tripped at delivery 0.4, 0 % at 1.0 (windows closed); owner install figure cited by commit 4f2d513c9",
+   "value": "15-19 % tripped at delivery 0.4, 0 % at 1.0 (windows closed); live install figure cited by commit 4f2d513c9",
    "unit": "share of intervals",
    "baseline_sha": "a77faf30d",
    "cpu_or_wall": "ratio",
@@ -1418,7 +1418,7 @@
   "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator._space_demand_kw",
   "evidence": {
    "command": "PYTHONPATH=tests/hastub python3 tools/audit/round10/study-reseed/reparam_sites.py",
-   "value": "43.7 % low on the test house (owner install figure cited by commit 2c42ba4a0)",
+   "value": "43.7 % low on the test house (live install figure cited by commit 2c42ba4a0)",
    "baseline_sha": "17f1c55fa",
    "machine": "macOS arm64, Python 3.11",
    "thread_factor": 1.0,

@@ -5,7 +5,7 @@ fields) and the two study branches (prose reports, no JSON).
 Mechanical extraction only. ARCH-s2's fields are mapped from its own JSON
 (command, result -> value, the harness named in its command). The study fields
 are copied from the seats' report text, which reached the orchestrator as the
-seats' replies; the study texts carry figures from the owner's install, so
+seats' replies; the study texts carry figures from a live install, so
 only test-house / synthetic figures are copied and the rest is cited by commit
 (study/r10-identifiability @ 4f2d513c9, study/r10-reseed @ 2c42ba4a0).
 A required field the source does not state is NOT filled: it is listed in the
@@ -75,7 +75,7 @@ STUDY_IDENT = {"dimension": "D2", "baseline_sha": "a77faf30d", "findings": [
      "metric_definition": "share of intervals tripped.",
      "evidence": ev(command="dev/audit/rounds/round10/study-ident/run_q1.sh OUTDIR",
                     harness_path="dev/audit/rounds/round10/study-ident/ident_rolling.py",
-                    value="15-19 % tripped at delivery 0.4, 0 % at 1.0 (windows closed); owner install figure cited by commit 4f2d513c9",
+                    value="15-19 % tripped at delivery 0.4, 0 % at 1.0 (windows closed); live install figure cited by commit 4f2d513c9",
                     unit="share of intervals", baseline_sha="a77faf30d", cpu_or_wall="ratio", thread_factor=1.0),
      "null_control": {"command": "--delivery 1.0", "value": "0.000 on 6 plants"},
      "perturbation": {"change": "--delivery 1.0", "expected_direction": "to_zero"},
@@ -92,7 +92,7 @@ STUDY_RESEED = {"dimension": "D2", "baseline_sha": "17f1c55fa", "findings": [
      "claim": "HeatPumpOptimizerCoordinator._space_demand_kw uses lower_floor_heat_loss without the learned ratio.",
      "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator._space_demand_kw",
      "evidence": ev(command="PYTHONPATH=tests/hastub python3 tools/audit/round10/study-reseed/reparam_sites.py",
-                    value="43.7 % low on the test house (owner install figure cited by commit 2c42ba4a0)", **RESEED_EV),
+                    value="43.7 % low on the test house (live install figure cited by commit 2c42ba4a0)", **RESEED_EV),
      "perturbation": {"change": "--ratio 1.0", "expected_direction": "to_zero"},
      "null_control": {"command": "reparam_sites.py --ratio 1.0", "value": "0"},
      "files": ["custom_components/heatpump_optimizer/coordinator.py"],

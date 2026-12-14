@@ -7,7 +7,7 @@ fix is `fix-savings-est`'s, on `handoff/r10-hotfix-sav-estimate`; this seat edit
 no production code. Class: **N-unmetered-reference** (minted here), `rca`
 `R10-RCA-SAV-ESTIMATE`.
 
-The evidence is the owner's diagnostics export. Only ratios are recorded here.
+The evidence is a live diagnostics export. Only ratios are recorded here.
 The tables come from `dev/audit/harnesses/r10_rca_sav_estimate.py`, whose arms are
 named beside them.
 
