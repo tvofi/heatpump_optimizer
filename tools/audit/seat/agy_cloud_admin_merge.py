@@ -331,7 +331,7 @@ def run_self_test() -> int:
                     "statusCheckRollup": [
                         {"name": "tests / coverage", "status": "IN_PROGRESS", "conclusion": None},
                         {"name": "gate", "status": "COMPLETED", "conclusion": "FAILURE"},
-                        {"name": "tests / fast (3.14)", "status": "COMPLETED", "conclusion": "SUCCESS"},
+                        {"name": "tests / typing", "status": "COMPLETED", "conclusion": "SUCCESS"},
                     ],
                 }), ""
             if "ls-remote" in argv and "refs/heads/verdict/4271" in argv:

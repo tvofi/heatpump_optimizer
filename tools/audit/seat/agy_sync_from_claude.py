@@ -107,9 +107,12 @@ def strip_frontmatter(md: str) -> tuple[str, str]:
         return "", md
     fm = md[4:end]
     body = md[end + 5:]
-    m = re.search(r"^description:\s*(.+)$", fm, re.MULTILINE)
-    desc = m.group(1).strip().strip('"').strip("'") if m else ""
-    return desc, body
+    for line in fm.splitlines():
+        if ":" in line:
+            key, val = line.split(":", 1)
+            if key.strip() == "description":
+                return val.strip().strip('"').strip("'"), body
+    return "", body
 
 
 def render_agents_md(claude_md: str, ref: str, repo: Path, state_dir: Path) -> str:
@@ -435,7 +438,18 @@ def self_test() -> int:
             "# Master Index" in agents_txt and len(agents_txt.encode()) < AGY_RULE_BYTE_LIMIT
             and not any(t in agents_txt or t in orch_txt for t in bad_tok),
         )
-        ck("steward skill synced from .claude/skills/steward/SKILL.md", "S1" in (plugin / "skills/hpo-steward/SKILL.md").read_text(encoding="utf-8"))
+        steward_out = (plugin / "skills/hpo-steward/SKILL.md").read_text(encoding="utf-8")
+        ck("steward skill synced from .claude/skills/steward/SKILL.md", "S1" in steward_out and "Drive PR green" in steward_out)
+        ck(
+            "strip_frontmatter quoted colon description",
+            strip_frontmatter('---\nname: x\n\ndescription: "A: B"\n---\nBody\n') == ("A: B", "Body\n")
+            and strip_frontmatter("---\nname: x\ndescription: 'C: D'\n---\nBody\n") == ("C: D", "Body\n"),
+        )
+        ck(
+            "strip_frontmatter null control returns empty description",
+            strip_frontmatter("---\nname: x\n---\nBody\n") == ("", "Body\n")
+            and strip_frontmatter("plain\n") == ("", "plain\n"),
+        )
         ck("policy rule alpha.md synced to references/", "Body A" in (plugin / "skills/hpo-policy-rules/references/alpha.md").read_text(encoding="utf-8"))
         ck("role table row fixer.md does not leak into hpo-policy-rules index", "fixer.md" not in (plugin / "skills/hpo-policy-rules/SKILL.md").read_text(encoding="utf-8"))
 
