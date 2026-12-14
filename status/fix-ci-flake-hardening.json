@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker_conv": "047b54619cc0b625ff4ee939e61a672c",
-  "updated_at": "2026-12-14T06:20:33Z",
-  "note": "dispatched"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-ci-flake-hardening",
+    "refs/heads/handoff-body/r11-ci-flake-hardening"
+  ],
+  "updated_at": "2026-12-14T08:47:45Z",
+  "note": "pushed handoff refs; PR 4291 active locally"
 }
