@@ -1,3 +1,17 @@
+## v10.4.9
+
+**Patch stamp: 2 merges since v10.4.8: performance-map COP source card display and dateless replay fixture placeholders.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4282 Display the COP source on the card when a performance map is in force (`R11-OUTSIDE-COP-SOURCE-CARD`).
+
+### Evidence, tests and tooling
+
+- #4287 Replace dated replay fixture data, coordinates, and entity IDs with dateless placeholders.
+
 ## v10.4.8
 
 **Patch stamp: 2 merges since v10.4.7: DHW-path first space-solve basin alignment and options-flow building page save-table consolidation.**
