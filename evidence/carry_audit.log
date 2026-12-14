@@ -1,0 +1,7 @@
+=== 8. carry_audit.py check on PR #4271 ===
+NOTE body item a971d048: dismissed:the brief's own skip, by the owner's ruling (triage s6-batch194 P616)
+NOTE body item 015ba19b: dismissed:a one-off merge artifact, below both parents
+NOTE review 7678476383 item a7281484: dismissed:main's own inherited red, which classify classes as inherited and the orchestrator owns on main; not reachable from this PR's diff
+NOTE review 7689986044 item 19ae8c27: dismissed:pre-existing S0 BLAS/CPU sensitivity in features_model.py (R11-NIGHTLY-COLD-RANK P1), outside PR #4271's config_flow.py diff and green on CI rerun 49203581795
+CARRY-AUDIT: 4 finding item(s): 4 routed, 0 unrouted, 0 bad destination(s)
+carry_audit_rc=0

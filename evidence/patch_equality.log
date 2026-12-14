@@ -1,0 +1,58 @@
+=== 10. branch patch equality e21fbded vs 69690264 ===
+mb_e21=902112c32f1ebd9b84a54a05c9a55e7e696036a1 mb_6969=3d7b9f6f88b39f038ec22b5887984ea524913536
+--- /dev/fd/63	2026-12-14 10:06:17.575127016 +0000
++++ /dev/fd/62	2026-12-14 10:06:17.575127016 +0000
+@@ -534,7 +534,7 @@
+ @@ -0,0 +1 @@
+ +- [#4271](https://github.com/tvofi/heatpump_optimizer/pull/4271) — **open**, R11-AI-SETUP-ASSISTANT part 1: the page save table (R11-AI-SETUP-ASSISTANT)
+ diff --git a/tests/config_flow_steps.py b/tests/config_flow_steps.py
+-index a3faf6d51..69d88bdde 100644
++index 856679f6e..3fcdb99d2 100644
+ --- a/tests/config_flow_steps.py
+ +++ b/tests/config_flow_steps.py
+ @@ -101,6 +101,8 @@ import logging  # noqa: E402
+@@ -699,7 +699,7 @@
+          f"stored {current.get(window)!r}",
+      )
+      shown_pages = []
+-@@ -9955,6 +10073,7 @@ async def main() -> int:
++@@ -9958,6 +10076,7 @@ async def main() -> int:
+      comfort_band_edges()
+      await reauth_round_trip()
+      await seam_config_one_place()
+@@ -708,7 +708,7 @@
+      await options_walk()
+      await options_advanced_pages()
+ diff --git a/tests/entities.py b/tests/entities.py
+-index 5113890ea..a56732391 100644
++index 6e8008424..ef878d9eb 100644
+ --- a/tests/entities.py
+ +++ b/tests/entities.py
+ @@ -10528,7 +10528,7 @@ _armed = {
+@@ -954,13 +954,13 @@
+ +  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+ +}
+ diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+-index 6ac9e568d..722c7f0ea 100644
++index a80d24dac..01079ca3d 100644
+ --- a/tests/structure_budgets.json
+ +++ b/tests/structure_budgets.json
+ @@ -1,5 +1,5 @@
+  {
+-- "class_excess_loc": 16765,
+-+ "class_excess_loc": 16625,
++- "class_excess_loc": 16746,
+++ "class_excess_loc": 16606,
+   "const_modules_over_50": 4,
+   "coordinator_attrs": 133,
+   "coordinator_multiassigned_attrs": 100,
+@@ -971,7 +971,7 @@
+ - "module_excess_loc": 21648,
+ + "module_excess_loc": 21581,
+   "name_kept_members": 37,
+-- "recorded_at": "e5dc864180498dc38d105172055287418fed6427",
++- "recorded_at": "2757ee47d54e79e8b9331f173d71af73cc610562",
+ + "recorded_at": "94b29e25578a916950e934e108498efac0b157bb",
+   "seam_cut_total": 415,
+   "unloaded_package_imports": 0
+patch_diff_rc=1
