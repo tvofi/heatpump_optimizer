@@ -1,19 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-14T18:43:05Z",
+  "updated_at": "2026-12-14T18:49:58Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "rev-4293-eca5da7a",
       "role": "reviewer",
       "started_at": "2026-12-14T18:22:01Z",
-      "last_activity_at": "2026-12-14T18:43:05Z",
+      "last_activity_at": "2026-12-14T18:49:58Z",
       "step": "running adversarial fix-review checks for PR #4293"
+    },
+    {
+      "id": "fix-4296-t3",
+      "role": "fixer",
+      "started_at": "2026-12-14T18:49:58Z",
+      "last_activity_at": "2026-12-14T18:49:58Z",
+      "step": "claimed; dispatching fixer subagent for PR #4296"
     }
   ],
-  "load_avg": "2.82",
-  "mem_free_mb": 7055,
-  "note": "polling queue; 1 active subagent(s)"
+  "load_avg": "2.03",
+  "mem_free_mb": 7035,
+  "note": "polling queue; 2 active subagent(s)"
 }
