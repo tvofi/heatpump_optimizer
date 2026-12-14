@@ -1,0 +1,21 @@
+=== kernel=Haswell ===
+environment: core=Haswell cpu=Intel(R) Xeon(R) CPU @ 2.30GHz numpy=2.5.5 python=3.14.7
+RESULT cell=1:winter_narrow:shoulder prod=9.0099 both_1e2=9.5697 gap_both_1e2=+5.850 both_1e3=9.4700 gap_both_1e3=+4.859 loose_1e3=9.1685 gap_loose_1e3=+1.730 min_gap=+1.730 max_viol=0.0000 perturb=0 wall=13.7s
+RESULT cell=1:winter_moderate:winter_cold prod=80.2228 both_1e2=83.0998 gap_both_1e2=+3.462 both_1e3=78.4703 gap_both_1e3=-2.233 loose_1e3=78.4972 gap_loose_1e3=-2.198 min_gap=-2.233 max_viol=0.0000 perturb=0 wall=22.2s
+RESULT thread_factor=1.000
+RESULT load1=2.84
+RESULT swapins=0
+=== kernel=Sandybridge ===
+environment: core=Sandybridge cpu=Intel(R) Xeon(R) CPU @ 2.30GHz numpy=2.5.5 python=3.14.7
+RESULT cell=1:winter_narrow:shoulder prod=9.3230 both_1e2=9.5697 gap_both_1e2=+2.578 both_1e3=9.4700 gap_both_1e3=+1.553 loose_1e3=9.1685 gap_loose_1e3=-1.685 min_gap=-1.685 max_viol=0.0000 perturb=0 wall=15.6s
+RESULT cell=1:winter_moderate:winter_cold prod=80.2228 both_1e2=83.0998 gap_both_1e2=+3.462 both_1e3=78.4703 gap_both_1e3=-2.233 loose_1e3=78.4703 gap_loose_1e3=-2.233 min_gap=-2.233 max_viol=0.0000 perturb=0 wall=15.2s
+RESULT thread_factor=1.000
+RESULT load1=2.62
+RESULT swapins=0
+=== kernel=Nehalem ===
+environment: core=Nehalem cpu=Intel(R) Xeon(R) CPU @ 2.30GHz numpy=2.5.5 python=3.14.7
+RESULT cell=1:winter_narrow:shoulder prod=9.6461 both_1e2=9.5697 gap_both_1e2=-0.798 both_1e3=9.4700 gap_both_1e3=-1.859 loose_1e3=9.1685 gap_loose_1e3=-5.209 min_gap=-5.209 max_viol=0.0000 perturb=0 wall=14.2s
+RESULT cell=1:winter_moderate:winter_cold prod=80.2228 both_1e2=83.0998 gap_both_1e2=+3.462 both_1e3=78.4703 gap_both_1e3=-2.233 loose_1e3=78.4703 gap_loose_1e3=-2.233 min_gap=-2.233 max_viol=0.0000 perturb=0 wall=16.2s
+RESULT thread_factor=1.000
+RESULT load1=2.35
+RESULT swapins=0
