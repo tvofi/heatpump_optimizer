@@ -511,7 +511,7 @@ from . import (
 )
 from .wood_fuel import wood_furnace_on
 from .entry_config import placed
-from . import cop_law
+from . import cop_law, silent_mode
 from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
 from .thermal_model import (
     ThermalParameters,
@@ -2404,17 +2404,25 @@ def _written_entity_collision(merged: Mapping[str, Any]) -> dict[str, str]:
     return {}
 
 
-def _uncapped_schedule_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+def _silent_schedule_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
     """A kept night-mode schedule whose power fraction in force is 1.0 caps
-    nothing (D17-s2-04); the pre-fill page shows the fraction beside it
-    (``_PREFILL_PAIRED``), so the refusal lands on that field."""
-    if not saved.get(CONF_SILENT_MODE_WINDOWS):
-        return {}
+    nothing (D17-s2-04); one that caps under an on/off compressor's floor
+    leaves it nothing (``_silent_floor_errors``). The pre-fill page shows the
+    fraction beside it (``_PREFILL_PAIRED``), so either refusal lands there."""
     fraction = comfort_band.effective(
         saved, current, CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION
     )
-    if fraction >= 1.0:
+    if saved.get(CONF_SILENT_MODE_WINDOWS) and fraction >= 1.0:
         return {CONF_SILENT_MODE_FRACTION: "silent_mode_fraction_uncapped"}
+    return _silent_floor_errors(saved, current, CONF_SILENT_MODE_FRACTION)
+
+
+def _silent_floor_errors(saved: Mapping[str, Any], current: Mapping[str, Any], field: str) -> dict[str, str]:
+    """``silent_mode.no_level_left`` on what a save touching either half of the
+    pair would store (the compressor's mode rides the floor's page), refused on ``field``."""
+    pair = {CONF_SILENT_MODE_WINDOWS, CONF_SILENT_MODE_FRACTION, CONF_HEAT_PUMP_MIN_POWER, CONF_HEAT_PUMP_MAX_POWER}
+    if saved.keys() & pair and silent_mode.no_level_left({**current, **saved}):
+        return {field: "silent_mode_under_floor"}
     return {}
 
 
@@ -2442,7 +2450,7 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
         if problem is not None:
             errors[key] = problem
     if CONF_SILENT_MODE_WINDOWS not in errors:
-        errors.update(_uncapped_schedule_errors(saved, current))
+        errors.update(_silent_schedule_errors(saved, current))
     if {CONF_DHW_SETPOINT, CONF_DHW_MIN_TEMP} & saved.keys() and _dhw_min_too_close(
         saved, current
     ):
@@ -2660,10 +2668,14 @@ async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dic
 
 async def _thermal_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
                         ) -> tuple[dict[str, str], dict[str, Any]]:
-    """Sequence (b), the two thermal pages': power, part-load and COP-map
-    refusals, then a hand-edited derived value disarms the questionnaire."""
-    if errors := _power_errors(flat, stored) or _partload_errors(flat, stored) or cop_law.map_errors(
-            flat.get(CONF_COP_MAP), CONF_COP_MAP):
+    """Sequence (b), the two thermal pages': power, part-load, COP-map and
+    silent-floor refusals, then a hand-edited derived value disarms the
+    questionnaire."""
+    if errors := (
+            _power_errors(flat, stored) or _partload_errors(flat, stored)
+            or cop_law.map_errors(flat.get(CONF_COP_MAP), CONF_COP_MAP)
+            or _silent_floor_errors(flat, stored, CONF_HEAT_PUMP_MIN_POWER)
+    ):
         return errors, flat
     saved = dict(flat)
     _disarm_preset_on_derived_edit(saved, stored)
@@ -3904,7 +3916,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         problem = dhw_spec_problem(submit[CONF_SILENT_MODE_WINDOWS])
         if problem == DHW_ERROR_TOO_SHORT:
             problem = "silent_mode_window_too_short"
-        return {} if problem is None else {CONF_SILENT_MODE_WINDOWS: problem}
+        return {CONF_SILENT_MODE_WINDOWS: problem} if problem else _silent_floor_errors(submit, _current, CONF_SILENT_MODE_FRACTION)
 
     # Transfer fees and contract shadow price.
     async_step_grid_fees = _registry_step("grid_fees", _fee_placeholders)
