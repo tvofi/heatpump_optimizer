@@ -332,7 +332,7 @@ def build(
                 min_temperature=dhw_min,
                 max_temperature=dhw_max,
                 loss_kw_per_c=store.ua_kw_per_c,
-                ambient_temperature=20.0,
+                ambient_temperature=store.ambient_c,
             )
         )
 
@@ -361,7 +361,7 @@ def build(
                 # shares its cap constant with the optimizer the same way.
                 max_temperature=params.buffer_max_temp,
                 loss_kw_per_c=params.buffer_tank_heat_loss_coefficient,
-                ambient_temperature=20.0,
+                ambient_temperature=params.buffer_room_temp,
             )
         )
 
@@ -380,7 +380,7 @@ def build(
                 min_temperature=comfort_min,
                 max_temperature=WOOD_TANK_MAX_TEMP,
                 loss_kw_per_c=params.wood_tank_heat_loss_coefficient,
-                ambient_temperature=20.0,
+                ambient_temperature=params.tank_room_temp,
             )
         )
 

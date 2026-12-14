@@ -129,6 +129,7 @@ from .const import (
     CONF_UPPER_FLOOR_AREA_RATIO,
     CONF_BUFFER_TANK_VOLUME,
     CONF_TANK_ROOM_TEMP,
+    CONF_BUFFER_ROOM_TEMP_ENTITY,
     COMBI_TANK_CUSTOM,
     COMBI_TANK_PRESETS,
     CONF_COMBI_DHW_EFFECTIVENESS,
@@ -1817,6 +1818,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),
     _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
     _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room"),
+    _F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="plant_room"),
     _F("building", CONF_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_ENABLED, selector.BooleanSelector(), group="combi"),
     _F("building", CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, _select([*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM], 'dhw_combi_tank_type'), group="combi"),
     _F("building", CONF_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_DHW_EFFECTIVENESS, _number(0.1, 1.0, 0.01), group="combi"),
@@ -3284,16 +3286,7 @@ class HeatPumpOptimizerConfigFlow(
                 # from the parameters that end up in force — which also
                 # covers the set_thermal_parameters service, a path no form
                 # validator can see.
-                warning = _dhw_legionella_warning(user_input, self._data)
-                if warning is not None:
-                    _LOGGER.warning(
-                        "Hot water: the anti-legionella cycle at %s °C is "
-                        "above the %s °C charge limit, so the tank is taken "
-                        "above that limit every %s days",
-                        warning["legionella_temp"],
-                        warning["setpoint"],
-                        warning["interval_days"],
-                    )
+                _warn_legionella_ceiling(user_input, self._data, None)
                 self._data.update(user_input)
                 return await self.async_step_weather_sensitivity()
 
