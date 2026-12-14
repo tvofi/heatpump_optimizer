@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "47ab21be2c4872b6d14562ac0f66f49b",
-  "updated_at": "2026-12-14T21:37:26Z",
-  "note": "dispatched PR #4299 adversarial fix-review"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4299-e9160f0a",
+    "refs/heads/review/4299"
+  ],
+  "updated_at": "2026-12-14T22:09:13Z",
+  "note": "Fix review: blocked d31a0884b98b harness (5 verified findings: VERDICT_HEAD_RE, --payload, env -u, --no-tags, mutant)"
 }
