@@ -377,13 +377,31 @@ def judge(ctx: dict, claim: dict, get, reaches=reaches_custom_components, sleep=
     return ("PASS" if ok else f"FAIL {why[0]}"), why, notes
 
 
+_BRG_JOB = "budget-raise-gate / budget-raise-gate"
+
+
+def _stale_budget_raise_jobs(jobs: list[dict], event_at: str | None) -> bool:
+    """True when `jobs` failed solely in budget-raise-gate (+ gate) before `event_at`."""
+    req = set(gate_required())
+    bad = [j for j in jobs if j.get("status") not in (None, "completed")
+           or (j.get("conclusion") not in ("success", "neutral")
+               and not (j.get("conclusion") == "skipped"
+                        and j.get("name") not in req
+                        and j.get("name") != "prelude"
+                        and not shards.is_fast(j.get("name") or "")))]
+    if not bad or not all(j.get("conclusion") == "failure" for j in bad):
+        return False
+    names = {j["name"] for j in bad}
+    if _BRG_JOB not in names or not (names <= {_BRG_JOB, "gate"}):
+        return False
+    brg = next(j for j in bad if j["name"] == _BRG_JOB)
+    return not (event_at and (brg.get("started_at") or "") >= event_at)
+
+
 def refresh(ctx: dict, get, post) -> tuple[int, list[str]]:
-    """Re-run the `gate` of every completed run at this live head whose latest
-    gate is green and started before this run's event: a gate that started at
-    or after it already judged a state holding the event, and its re-run is a
-    deferral red only the sweep clears (carry 2). The event's instant is this
-    run's own `created_at` in the same listing; a listing without this run
-    re-runs every green gate, as before."""
+    """Re-run stale gates at this live head: green gates that started before
+    this event, and attempt-1 pull_request runs whose only failed jobs are
+    budget-raise-gate (+ gate) once an approving review arrives."""
     _, pr, _ = derive(ctx)
     if ctx["event_name"] not in ("pull_request", "pull_request_review") or not pr:
         return 0, ["NOTICE refresh acts on pull_request and review events only"]
@@ -395,22 +413,37 @@ def refresh(ctx: dict, get, post) -> tuple[int, list[str]]:
     rc, log = 0, []
     runs = list(ghapi.paginate(f"repos/{ctx['repo']}/actions/workflows/ci.yml/runs", {"head_sha": ctx["head"]}, get=get))
     event_at = next((r.get("created_at") for r in runs if r["id"] == ctx["run_id"]), None)
+    review_ok = (ctx["event_name"] == "pull_request_review"
+                 and ctx.get("action") != "dismissed"
+                 and ctx.get("review_state", "") in ("", "approved"))
+    seen: set[int] = set()
     for r in runs:
-        if r["id"] == ctx["run_id"] or r["status"] != "completed":
+        if r["id"] == ctx["run_id"] or r["id"] in seen or r["status"] != "completed":
             continue
-        g = [j for j in ghapi.paginate(f"repos/{ctx['repo']}/actions/runs/{r['id']}/jobs", {"filter": "latest"}, get=get)
-             if j["name"] == "gate"]
-        if not g or g[0]["conclusion"] != "success":
+        if r.get("head_sha") not in (None, ctx["head"]):
             continue
-        if int(r.get("run_attempt", 1)) >= ATTEMPT_CAP:
-            log.append(f"SKIP run {r['id']} at attempt {r['run_attempt']}: push a new commit")
-            continue
-        if event_at and (g[0].get("started_at") or "") >= event_at:
-            log.append(f"SKIP run {r['id']}: its gate started {g[0]['started_at']}, at or after this event ({event_at})")
-            continue
-        st, _, _ = post(f"repos/{ctx['repo']}/actions/jobs/{g[0]['id']}/rerun")
-        log.append(f"{'RERUN' if st in (201, 204) else 'FAIL rerun'} run {r['id']} gate job {g[0]['id']}: HTTP {st}")
-        rc |= st not in (201, 204)
+        seen.add(r["id"])
+        jobs = list(ghapi.paginate(f"repos/{ctx['repo']}/actions/runs/{r['id']}/jobs", {"filter": "latest"}, get=get))
+        g = [j for j in jobs if j["name"] == "gate"]
+        if g and g[0].get("conclusion") == "success":
+            if int(r.get("run_attempt", 1)) >= ATTEMPT_CAP:
+                log.append(f"SKIP run {r['id']} at attempt {r['run_attempt']}: push a new commit")
+                continue
+            if event_at and (g[0].get("started_at") or "") >= event_at:
+                log.append(f"SKIP run {r['id']}: its gate started {g[0]['started_at']}, at or after this event ({event_at})")
+                continue
+            st, _, _ = post(f"repos/{ctx['repo']}/actions/jobs/{g[0]['id']}/rerun")
+            log.append(f"{'RERUN' if st in (201, 204) else 'FAIL rerun'} run {r['id']} gate job {g[0]['id']}: HTTP {st}")
+            rc |= st not in (201, 204)
+        elif review_ok and r.get("event") == "pull_request" and _stale_budget_raise_jobs(jobs, event_at):
+            if int(r.get("run_attempt") or 1) != 1:
+                log.append(f"SKIP run {r['id']} at attempt {r['run_attempt']}: "
+                           "stale budget-raise-gate rerun bounded to attempt 1")
+                continue
+            st, _, _ = post(f"repos/{ctx['repo']}/actions/runs/{r['id']}/rerun-failed-jobs")
+            log.append(f"{'RERUN-FAILED' if st in (201, 204) else 'FAIL rerun-failed'} run {r['id']} "
+                       f"(stale budget-raise-gate): HTTP {st}")
+            rc |= st not in (201, 204)
     return rc, log
 
 
@@ -438,8 +471,12 @@ def main(argv: list[str], get=ghapi.get, post=ghapi.post, env=os.environ) -> int
         if a.sweep:
             import sweep                               # tools/ci/sweep.py, bound to this get/post
             return sweep.main(["--run", str(a.run)], get, post)
-        ctx = context(env["GITHUB_EVENT_NAME"], json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text()), env)
+        ev = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
+        ctx = context(env["GITHUB_EVENT_NAME"], ev, env)
         if a.refresh:
+            review_state = ((ev.get("review") or {}).get("state") or "").lower()
+            if ctx["event_name"] == "pull_request_review" and review_state:
+                ctx = {**ctx, "review_state": review_state}
             rc, log = refresh(ctx, get, post)
             print("\n".join(log) or "NOTICE no green gate to refresh")
             return rc
@@ -1167,6 +1204,79 @@ def self_test() -> int:
         posted = []
         rc, log = refresh(ctx, gate_started(at), lambda p, b=None: (posted.append(p), (201, {}, None))[1])
         check(f"refresh, carry 2: {label}", (rc, posted), (0, want))
+    # Stale budget-raise-gate completion: an approving pull_request_review re-runs failed jobs once on
+    # a same-SHA attempt-1 pull_request run whose only failed jobs are budget-raise-gate (+ gate).
+    brg_green = [j for j in green if j["name"] != _BRG_JOB] + [
+        {"name": _BRG_JOB, "status": "completed", "conclusion": "failure", "started_at": "2026-12-01T09:59:00Z"},
+        {"name": "gate", "status": "completed", "conclusion": "failure", "id": 12},
+        {"name": "governance / instrument-self-tests", "status": "completed", "conclusion": "skipped"}]
+    ap_ctx = {**context("pull_request_review", {"action": "submitted", "pull_request": ev["pull_request"]}, env),
+              "review_state": "approved"}
+
+    def brg_world(run_over=None, job_over=None):
+        run = {"id": 51, "status": "completed", "event": "pull_request", "head_sha": head,
+               "run_attempt": 1, **(run_over or {})}
+        run = {k: v for k, v in run.items() if v is not None}
+        me_run = {"id": 100, "status": "in_progress", "run_attempt": 1, "created_at": "2026-12-01T10:00:00Z"}
+        base = fake(runs=[run, me_run])
+        rjobs = [dict(j, **job_over[j["name"]]) if job_over and j["name"] in job_over else j
+                 for j in brg_green if not (job_over and j["name"] in job_over and job_over[j["name"]] is None)]
+
+        def get(path, params=None):
+            if path.endswith("/runs/51/jobs"):
+                return 200, {}, {"jobs": rjobs}
+            return base(path, params)
+        return get
+
+    for label, c_arg, run_over, job_over, want in (
+            ("positive: approved review re-runs failed jobs of attempt-1 budget-raise-gate run",
+             ap_ctx, None, None, [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
+            ("positive: omits optional gate job failure when only budget-raise-gate failed",
+             ap_ctx, None, {"gate": None}, [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
+            ("positive: omitted run_attempt defaults to 1",
+             ap_ctx, {"run_attempt": None}, None, [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
+            ("null: bounded at attempt 1 (attempt 2 never loops)",
+             ap_ctx, {"run_attempt": 2}, None, []),
+            ("null: real test failure beside budget-raise-gate never auto-reruns",
+             ap_ctx, None, {f"tests / {FAST}": {"conclusion": "failure"}}, []),
+            ("null: pr-contract failure beside budget-raise-gate never auto-reruns",
+             ap_ctx, None, {"pr-contract / pr-contract": {"conclusion": "failure"}}, []),
+            ("null: skipped required job beside budget-raise-gate never auto-reruns",
+             ap_ctx, None, {"tests / browser": {"conclusion": "skipped"}}, []),
+            ("null: gate failing without budget-raise-gate never auto-reruns failed jobs",
+             ap_ctx, None, {_BRG_JOB: {"conclusion": "success"}}, []),
+            ("null: stale check skips budget-raise-gate started at or after this review",
+             ap_ctx, None, {_BRG_JOB: {"started_at": "2026-12-01T10:00:00Z"}}, []),
+            ("null: different head_sha on historical run never re-runs",
+             ap_ctx, {"head_sha": "OLD"}, None, []),
+            ("null: historical pull_request_review run never re-runs",
+             ap_ctx, {"event": "pull_request_review"}, None, []),
+            ("null: non-review pull_request event never re-runs stale budget-raise-gate",
+             ctx, None, None, []),
+            ("null: commented review never consumes the attempt-1 rerun",
+             {**ap_ctx, "review_state": "commented"}, None, None, []),
+            ("null: dismissed review never consumes the attempt-1 rerun",
+             {**ap_ctx, "action": "dismissed"}, None, None, [])):
+        posted = []
+        rc, log = refresh(c_arg, brg_world(run_over, job_over),
+                          lambda p, b=None: (posted.append(p), (201, {}, None))[1])
+        check(f"refresh, stale budget-raise-gate: {label}", (rc, posted), (0, want))
+    posted = []
+    rc_fail, _ = refresh(ap_ctx, brg_world(), lambda p, b=None: (posted.append(p), (500, {}, None))[1])
+    check("refresh, stale budget-raise-gate: API failure on rerun-failed-jobs returns non-zero rc", rc_fail, 1)
+    with tempfile.TemporaryDirectory() as td:
+        for state, want in (("approved", [f"repos/{repo}/actions/runs/51/rerun-failed-jobs"]),
+                            ("commented", [])):
+            ep = Path(td) / f"{state}.json"
+            ep.write_text(json.dumps({"action": "submitted", "review": {"state": state},
+                                      "pull_request": ev["pull_request"]}))
+            posted = []
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc_m = main(["--refresh"], brg_world(),
+                            lambda p, b=None: (posted.append(p), (201, {}, None))[1],
+                            {**env, "GITHUB_EVENT_NAME": "pull_request_review", "GITHUB_EVENT_PATH": str(ep)})
+            check(f"main --refresh reads review.state={state!r}", (rc_m, posted), (0, want))
     # GATE-BUSY-REQUEUED-NEEDS: a gate re-run re-queues its skipped needs; the run is then busy() to
     # every other gate until they finish. The constructed two-attempt fixture (attempt 1 every need
     # concluded, attempt 2 `pr-contract / pr-contract` queued) is read through read_api().

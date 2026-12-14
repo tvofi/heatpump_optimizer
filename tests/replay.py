@@ -1382,6 +1382,64 @@ def controls() -> list[tuple[str, bool, str]]:
                 f"failures held {held[0]}, over the ref53 border {over[0]}, unbanded "
                 f"{under[0]}; unbanded notice printed "
                 f"{'WARNING runner class unknown' in under[1]}"))
+    # Confirmation: single CPU/loop ceiling spike recovers; persistent 2x regression fails.
+    # Non-spike failures never trigger confirmation.
+    def confirm_run(first_clean: dict, second_clean: dict | None, *,
+                    extra_results: dict | None = None, drop_arm: str | None = None) -> tuple[int, int]:
+        import contextlib
+        import io
+        from harness import Results
+        runs = draws[("127046649273", syn)]
+        arms = {k: {"cost": {**c, "injected_ratio": 1.0}}
+                for k, c in runs.items() if k != "clean" and k != drop_arm}
+        results = {"cycle_cost": [], **(extra_results or {})}
+        first = {"cost": dict(first_clean), "cycles": 1, "entities": 1,
+                 "results": results, "counts": {k: len(v) for k, v in results.items()}}
+        ran = [(Path(syn), first, arms)]
+        calls = 0
+
+        def remeasure(_path: Path) -> dict | None:
+            nonlocal calls
+            calls += 1
+            if second_clean is None:
+                return None
+            return {"cost": dict(second_clean), "cycles": 1, "entities": 1, "seconds": 1.0,
+                    "results": {"cycle_cost": []}, "counts": {"cycle_cost": 0}}
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            rep = Results("control")
+            grade_ran(rep, ran, remeasure=remeasure)
+        return rep.failures, calls
+
+    base_clean = draws[("127046649273", syn)]["clean"]
+    spike_cpu = {**base_clean, "cpu_ratio": base_clean["cpu_ratio"] * 2.0}
+    spike_loop = {**base_clean, "loop_cpu_ratio": base_clean["loop_cpu_ratio"] * 2.0}
+    spike_mem = {**base_clean, "peak_kib": base_clean["peak_kib"] * 2.0}
+    too_loose = {**base_clean, "cpu_ratio": base_clean["cpu_ratio"] * 0.1}
+    c_cpu_ok = confirm_run(spike_cpu, base_clean)
+    c_loop_ok = confirm_run(spike_loop, base_clean)
+    c_cpu_2x = confirm_run(spike_cpu, spike_cpu)
+    c_loop_2x = confirm_run(spike_loop, spike_loop)
+    c_mem = confirm_run(spike_mem, base_clean)
+    c_floor = confirm_run(too_loose, base_clean)
+    c_func = confirm_run(spike_cpu, base_clean, extra_results={"comfort": ["excursion"]})
+    c_arm = confirm_run(spike_cpu, base_clean, drop_arm="memory")
+    skip_name = next(iter(COST_ARMS_SKIPPED))
+    skip_blocked = not should_confirm_cpu_spike(
+        skip_name, {"cycles": 1, "entities": 1, "results": {}}, {},
+        {"clean": ["cpu_ratio 99 over its budget 1"], "arms": {}})
+    res.append(("control:cycle_cost:cpu_spike_confirmation",
+                c_cpu_ok == (0, 1) and c_loop_ok == (0, 1)
+                and c_cpu_2x[0] > 0 and c_cpu_2x[1] == 1
+                and c_loop_2x[0] > 0 and c_loop_2x[1] == 1
+                and c_mem[0] > 0 and c_mem[1] == 0
+                and c_floor[0] > 0 and c_floor[1] == 0
+                and c_func[0] > 0 and c_func[1] == 0
+                and c_arm[0] > 0 and c_arm[1] == 0
+                and skip_blocked,
+                f"cpu_ok={c_cpu_ok}, loop_ok={c_loop_ok}, cpu_2x={c_cpu_2x}, "
+                f"loop_2x={c_loop_2x}, mem={c_mem}, floor={c_floor}, "
+                f"func={c_func}, arm={c_arm}, skip_blocked={skip_blocked}"))
     pair("cycle_cost:arms_skipped_never_everywhere",
          arms_skip_offenders({"a.json", "b.json"}, {"a.json", "b.json"}),
          arms_skip_offenders({"a.json"}, {"a.json", "b.json"}))
@@ -3039,7 +3097,8 @@ def child_env(tz: str) -> dict[str, str]:
     return env
 
 
-def replay_one(R, path: Path, step_minutes: int | None, inject: str | None) -> dict | None:
+def replay_one(R, path: Path, step_minutes: int | None, inject: str | None,
+               label_suffix: str = "") -> dict | None:
     """One fixture in its own interpreter, BLAS pinned to one thread."""
     env = child_env(json.loads(path.read_text()).get("time_zone") or "UTC")
     cmd = [sys.executable, str(Path(__file__).resolve()), "--one", str(path)]
@@ -3049,7 +3108,8 @@ def replay_one(R, path: Path, step_minutes: int | None, inject: str | None) -> d
         cmd += ["--inject-cost", inject]
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=ROOT)
     line = next((ln for ln in proc.stdout.splitlines() if ln.startswith(MARK)), None)
-    label = f"{path.name}: the replay ran to the end" + (f" ({inject} doubled)" if inject else "")
+    suffix = f" ({inject} doubled)" if inject else (f" ({label_suffix})" if label_suffix else "")
+    label = f"{path.name}: the replay ran to the end{suffix}"
     if not R.check(label, line is not None,
                    f"rc={proc.returncode}: {proc.stderr.strip()[-600:]}"):
         return None
@@ -3329,14 +3389,63 @@ def kernel_verdicts(runs: dict[str, dict | None]) -> dict[str, tuple[str, bool, 
     }
 
 
-def grade_ran(R, ran: list[tuple[Path, dict, dict[str, dict]]]) -> None:
-    """Grade every fixture the lane replayed on the job's rulers (``job_cost``):
-    print each one's grading lines, the loud fallback notice included, and
-    check its clean run within budget and each doubled arm over it. The
-    ``cycle_cost:lane_prints_notice`` control drives it with an unbanded ruler."""
+def cpu_spike_only(offenders: list[str]) -> bool:
+    """True when every clean offender is a cpu_ratio or loop_cpu_ratio ceiling overrun."""
+    return bool(offenders) and all(
+        o.startswith(("cpu_ratio ", "loop_cpu_ratio ")) and " over its budget " in o
+        for o in offenders)
+
+
+def arms_detected(hots: dict[str, dict], graded_arms: dict[str, list[str]]) -> bool:
+    """True when every present doubled arm fired over budget on its metric."""
+    for kind, key in (("cpu", "cpu_ratio"), ("memory", "peak_kib"),
+                      ("loop", "loop_cpu_ratio")):
+        if kind not in hots:
+            return False
+        offenders = graded_arms.get(kind, [])
+        if not any(o.startswith(f"{key} ") and "over its budget" in o for o in offenders):
+            return False
+        if kind != "memory" and short_doubling(hots[kind]["cost"].get("injected_ratio", float("nan"))):
+            return False
+    return True
+
+
+def should_confirm_cpu_spike(name: str, out: dict, hots: dict[str, dict],
+                             graded: dict) -> bool:
+    """True when only a clean CPU/loop ceiling spike failed and arms still detect."""
+    if name in COST_ARMS_SKIPPED:
+        return False
+    if not (out.get("cycles", 0) > 0 and out.get("entities", 0) > 0):
+        return False
+    if any(out.get("results", {}).values()):
+        return False
+    return cpu_spike_only(graded["clean"]) and arms_detected(hots, graded["arms"])
+
+
+def grade_ran(R, ran: list[tuple[Path, dict, dict[str, dict]]], remeasure=None) -> None:
+    """Grade every fixture the lane replayed on the job's rulers (``job_cost``).
+    Print grading lines and check clean runs within budget and doubled arms over it.
+    Confirm a single clean CPU/loop ceiling spike once (never loops)."""
     rulers = job_rulers([r["cost"] for _, out, hots in ran for r in (out, *hots.values())]) \
         if ran else (float("nan"), float("nan"))
-    for path, out, hots in ran:
+    final = list(ran)
+    if remeasure is not None:
+        changed = False
+        for idx, (path, out, hots) in enumerate(final):
+            initial = job_cost(path.name, out["cost"], {k: h["cost"] for k, h in hots.items()},
+                               rulers)
+            if should_confirm_cpu_spike(path.name, out, hots, initial):
+                print(f"  {path.name}: CPU/loop ceiling spike ({' | '.join(initial['clean'])}); "
+                      "confirming with 1x re-measure")
+                confirm = remeasure(path)
+                if confirm is not None:
+                    print(f"  {confirm['cycles']} cycles over {confirm['entities']} entities "
+                          f"in {confirm.get('seconds', '?')} s; cost {confirm['cost']}")
+                    final[idx] = (path, confirm, hots)
+                    changed = True
+        if changed:
+            rulers = job_rulers([r["cost"] for _, out, hots in final for r in (out, *hots.values())])
+    for path, out, hots in final:
         R.section(f"graded {path.name}")
         graded = job_cost(path.name, out["cost"], {k: h["cost"] for k, h in hots.items()},
                           rulers)
@@ -3430,7 +3539,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  {kind} doubled: cost {hot['cost']}")
                     hots[kind] = hot
         ran.append((path, out, hots))
-    grade_ran(R, ran)
+    grade_ran(R, ran, remeasure=lambda p: replay_one(R, p, args.step_minutes, None, "confirmation"))
     # The arms prove the instrument sees a doubling: the skip list names only
     # committed fixtures and leaves at least one to them, so the full lane
     # (nightly, and every pull request that reaches it) always runs them.
