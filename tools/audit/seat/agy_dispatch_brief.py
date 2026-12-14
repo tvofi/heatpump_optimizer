@@ -129,6 +129,8 @@ def self_test() -> int:
         root = Path(td)
         repo = root / "repo"
         repo.mkdir()
+        ck("resolve_repo returns explicit path when given", resolve_repo(str(repo)) == repo.resolve())
+        ck("resolve_state returns explicit path when given", resolve_state(str(root)) == root.resolve())
         env = throwaway_git_init(repo, "-q")
         (repo / "PROMPT.md").write_text("# Delta review brief\nReview diff abc..def only.\n", encoding="utf-8")
         subprocess.run(["git", "-C", str(repo), "add", "PROMPT.md"], check=True, env=env)

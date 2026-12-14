@@ -384,6 +384,7 @@ def run_self_test() -> int:
         state_dir = tmp / "state"
         state_dir.mkdir(parents=True)
         (state_dir / "seat-ledger.md").write_text("", encoding="utf-8")
+        chk("require_state_dir returns explicit path", require_state_dir(state_dir) == state_dir.resolve())
 
         good_receipt = f"PR: #4271\nHead: {head}\nStatus: PASS\nChecks: tests / coverage\n"
 

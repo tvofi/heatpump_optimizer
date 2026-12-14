@@ -282,6 +282,8 @@ def run_self_test() -> int:
         root = Path(td)
         cap_dir = root / "cap"
         brain = root / "brain"
+        chk("resolve_cap_dir accepts explicit path", resolve_cap_dir(cap_dir) == cap_dir.resolve())
+        chk("resolve_brain_dir accepts explicit path", resolve_brain_dir(brain) == brain.resolve())
         conv1 = brain / "conv-1" / ".system_generated" / "logs"
         conv2 = brain / "conv-2" / ".system_generated" / "logs"
         conv1.mkdir(parents=True)
