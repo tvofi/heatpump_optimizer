@@ -18256,7 +18256,7 @@
     "From #4273 (r11-outside-hybrid-source-p3b-4273-d12), body item 9cdf6c3d: Review a0466dec's residual: a stored mode on a layout D7 refuses, with the switch enabled and the source available, keeps `hybrid_source` frozen for every interval (`freeze_fields`: `interval is None` reads as delivered), pinned on purpose by the row \"no valve, available\"; nothing surfaces why space learning stays frozen until P3C's published reason lands. Code left as is. Carry: R11-OUTSIDE-HYBRID-SOURCE-P3C (items 9cdf6c3d)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
