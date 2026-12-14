@@ -1,0 +1,15 @@
+{
+  "id": "fix-4271-mergemain-b",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-ai-setup-assistant-4271-mergemain-b",
+  "pr": 4271,
+  "head": "9bc4d7a47ae4f806b8024c32a7dc934a53977d38",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4271-mergemain-b.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-ai-setup-assistant-4271-mergemain-b",
+    "refs/heads/handoff-body/r11-ai-setup-assistant-4271-mergemain-b"
+  ],
+  "created_at": "2026-12-14T01:59:10Z"
+}
