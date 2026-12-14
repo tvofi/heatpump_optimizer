@@ -15,12 +15,11 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-D12-tank-ambient-entity (stage in-progress, branch `fix/r11-d12-tank-ambient-entity`): `git fetch origin fix/r11-d12-tank-ambient-entity && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-TRAIN-THROUGHPUT-P2 (stage carries-open): no branch pushed yet, so nothing to fetch
-- R11-AI-SETUP-ASSISTANT (stage in-progress, branch `fix/r11-ai-setup-assistant`): `git fetch origin fix/r11-ai-setup-assistant && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-COLD-RANK-BOUND-REMEASURE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-COP-SOURCE-CARD (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-TWOZONE-LEARNER-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-AI-SETUP-ASSISTANT, R11-COLD-RANK-BOUND-REMEASURE, R11-D0-GUESS-ENERGY-SEED, R11-D12-TWOZONE-LEARNER-P2, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-OUTSIDE-COP-SOURCE-CARD, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-TRAIN-THROUGHPUT-P2, R11-ZERO-POWER-BUILDS-T3
+Ready next (after-edges satisfied; nothing open constrains them): R11-COLD-RANK-BOUND-REMEASURE, R11-D0-GUESS-ENERGY-SEED, R11-D12-TWOZONE-LEARNER-P2, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-OUTSIDE-COP-SOURCE-CARD, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-SOLAR-FORECAST-SENSOR, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OWNER-SCENARIO-SAVINGS, R11-TRAIN-THROUGHPUT-P2, R11-ZERO-POWER-BUILDS-T3
 
 ## Resume steps
 
