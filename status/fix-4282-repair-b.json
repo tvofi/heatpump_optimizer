@@ -1,6 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker_conv": "12fd9cdb7a44e9a5f6f50148c9f09d04",
-  "updated_at": "2026-12-14T02:16:38Z",
-  "note": "dispatched"
+  "pushed_refs": [],
+  "updated_at": "2026-12-14T03:50:02Z",
+  "note": "superseded by fix-4282-repair-c"
 }
