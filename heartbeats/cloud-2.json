@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T03:36:24Z",
+  "updated_at": "2026-12-15T03:44:02Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T03:36:23Z",
-      "step": "selecting fast mutation_table shards on PR #4298"
+      "last_activity_at": "2026-12-15T03:44:02Z",
+      "step": "pin_shard candidates"
     },
     {
       "id": "fix-4301-wood",
       "role": "fixer",
       "started_at": "2026-12-14T22:47:25Z",
-      "last_activity_at": "2026-12-15T03:36:23Z",
-      "step": "auditing valve_store.py diff and final checks on PR #4301"
+      "last_activity_at": "2026-12-15T03:44:02Z",
+      "step": "running verification / dependents"
     },
     {
       "id": "fix-n-confounded-learner",
       "role": "fixer",
       "started_at": "2026-12-15T03:01:48Z",
-      "last_activity_at": "2026-12-15T03:36:23Z",
-      "step": "developing #3760 confounded-learner guard & tests"
+      "last_activity_at": "2026-12-15T03:44:02Z",
+      "step": "working on #3760 and #4290"
     }
   ],
-  "load_avg": "1.92",
-  "mem_free_mb": 7049,
+  "load_avg": "2.30",
+  "mem_free_mb": 6571,
   "note": "polling queue; 3 active subagent(s)"
 }
