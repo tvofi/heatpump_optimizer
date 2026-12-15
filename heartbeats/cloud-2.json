@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T08:24:45Z",
+  "updated_at": "2026-12-15T08:31:21Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T08:24:45Z",
-      "step": "running features_surface"
+      "last_activity_at": "2026-12-15T08:31:21Z",
+      "step": "running features_freeze"
     },
     {
       "id": "fix-4301-mergemain",
       "role": "fixer",
       "started_at": "2026-12-15T07:53:27Z",
-      "last_activity_at": "2026-12-15T08:24:45Z",
-      "step": "running tests/card.mjs"
+      "last_activity_at": "2026-12-15T08:31:21Z",
+      "step": "running features_inputs"
     },
     {
       "id": "fix-4308-r2",
       "role": "fixer",
       "started_at": "2026-12-15T08:03:56Z",
-      "last_activity_at": "2026-12-15T08:24:45Z",
-      "step": "running features_model"
+      "last_activity_at": "2026-12-15T08:31:21Z",
+      "step": "running brief_lint"
     }
   ],
-  "load_avg": "3.32",
-  "mem_free_mb": 4698,
+  "load_avg": "4.48",
+  "mem_free_mb": 6560,
   "note": "polling queue; 3 active subagent(s)"
 }
