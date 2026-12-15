@@ -1,11 +1,11 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T07:50:34Z",
+  "updated_at": "2026-12-15T08:00:29Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
-  "load_avg": "2.29",
-  "mem_free_mb": 6340,
-  "note": "polling: 3/3 active (gemini fallback active)"
+  "load_avg": "4.17",
+  "mem_free_mb": 5859,
+  "note": "polling: 3/3 active (checking p2 cmdlauncher)"
 }
