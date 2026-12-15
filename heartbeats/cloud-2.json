@@ -1,9 +1,9 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T02:44:44Z",
+  "updated_at": "2026-12-15T02:44:48Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-14T22:47:25Z",
       "last_activity_at": "2026-12-15T02:44:44Z",
       "step": "running tests/config_flow_steps.py verification on PR #4301"
+    },
+    {
+      "id": "drev-docs-truth-r3",
+      "role": "design-review",
+      "started_at": "2026-12-15T02:44:44Z",
+      "last_activity_at": "2026-12-15T02:44:44Z",
+      "step": "claimed; dispatching adversarial design-review r3 of r11-docs-truth-audit"
     }
   ],
-  "load_avg": "2.18",
-  "mem_free_mb": 6582,
-  "note": "polling queue; 2 active subagent(s)"
+  "load_avg": "2.24",
+  "mem_free_mb": 6295,
+  "note": "polling queue; 3 active subagent(s)"
 }
