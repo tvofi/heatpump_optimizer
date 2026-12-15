@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-15T00:32:10Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "9fc00405a2e64bbbae5ffd9fd8dd7a14",
+  "pushed_refs": [
+    "refs/heads/design/r11-docs-truth-audit"
+  ],
+  "updated_at": "2026-12-15T00:44:47Z",
+  "note": "revised design.md pushed (8cf3129e5a635) fast-forward on d7e84e2e651; all 5 verdict points & orchestrator rulings resolved; ref_privacy green"
 }
