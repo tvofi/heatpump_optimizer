@@ -1,26 +1,11 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T05:16:29Z",
+  "updated_at": "2026-12-15T05:25:42Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
-  "active_jobs": [
-    {
-      "id": "fix-ai-setup-assistant-p2",
-      "role": "fixer",
-      "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-15T05:16:29Z",
-      "step": "features.py done; recording entities.py and features_plan.py closures"
-    },
-    {
-      "id": "fix-4295-r2",
-      "role": "fixer",
-      "started_at": "2026-12-15T03:22:06Z",
-      "last_activity_at": "2026-12-15T05:16:29Z",
-      "step": "running features_plan.py checks for PR #4295 r2"
-    }
-  ],
-  "load_avg": "3.21",
-  "mem_free_mb": 5307,
-  "note": "2/3 active (1 free slot; queue 0 unclaimed)"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "3.53",
+  "mem_free_mb": 4340,
+  "note": "polling: 2/3 active (fix-4295-r2 card.mjs; fix-ai-setup-assistant-p2 entities+features_plan closures), 1 free slot"
 }
