@@ -1,0 +1,15 @@
+{
+  "id": "fix-4295-r2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-outside-hybrid-source-p4-4295-r2",
+  "pr": 4295,
+  "head": "6c87e6ea79668234ef889e8ee765e9126f9d55fb",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4295-r2.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-outside-hybrid-source-p4-4295-r2",
+    "refs/heads/handoff-body/r11-outside-hybrid-source-p4-4295-r2"
+  ],
+  "created_at": "2026-12-15T03:19:00Z"
+}
