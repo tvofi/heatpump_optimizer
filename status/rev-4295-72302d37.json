@@ -2,6 +2,6 @@
   "state": "claimed",
   "worker": "cloud-1",
   "worker_conv": "33baa64c3739af92dc75c442e13876a3",
-  "updated_at": "2026-12-15T01:53:47Z",
-  "note": "running case_select.py features_plan for PR #4295 review"
+  "updated_at": "2026-12-15T02:10:58Z",
+  "note": "running mutant_run.py --probe on features_surface.py for PR #4295"
 }
