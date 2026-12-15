@@ -1,0 +1,17 @@
+=== MERGE BASE NULL CONTROLS (518e7d94ee78) ===
+base tl.collect accepts agy_brains? False
+base rp CLASSES: ('home-directory', 'account-name', 'uid', 'scratch-root', 'host-path', 'owner-only-id')
+base sg matches Antigravity.app? False
+base prc verdict on agy checkpoint: (True, 'OK (read 2026-10-18T15:00:00Z; no compaction in the transcript)')
+base sy has BASH_TOOLS? False
+base sy EDITS: {'Edit', 'NotebookEdit', 'Write', 'MultiEdit'}
+=== CLOSURE CHECK WITH GATE_BASE ===
+usage: closure.py select [-h] [--files [FILES ...]] [--diff DIFF] [--json]
+                         [--workdir WORKDIR]
+
+options:
+  -h, --help           show this help message and exit
+  --files [FILES ...]
+  --diff DIFF
+  --json
+  --workdir WORKDIR

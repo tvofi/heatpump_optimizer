@@ -1,0 +1,10 @@
+mutant_run: per-mutant timeout 45s (given)
+SURVIVED tools/audit/seat/ref_privacy.py:1472 CONST_SWAP  and len(content_refusals([("dev/x.md", 2, sample)], fid)) == 1
+SURVIVED tools/audit/seat/ref_privacy.py:1477 CONST_SWAP  bob_id = Identity.made({under("home", "bob")}, {"bob", "al"}, 4244)
+SURVIVED tools/audit/seat/ref_privacy.py:1447 STMT_DEL  pass
+SURVIVED tools/audit/seat/ref_privacy.py:1452 STMT_DEL  pass
+SURVIVED tools/audit/seat/ref_privacy.py:1467 STMT_DEL  pass
+SURVIVED tools/audit/seat/ref_privacy.py:1475 STMT_DEL  pass
+SURVIVED tools/audit/seat/ref_privacy.py:1478 STMT_DEL  pass
+SURVIVED tools/audit/seat/ref_privacy.py:1481 STMT_DEL  pass
+RC=1

@@ -1,0 +1,598 @@
+=== ref_privacy --check ===
+ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 1177 line(s) added since 518e7d94ee78 judged, 0 refused
+=== selftest_wiring ===
+selftest_wiring: 162 self-testing, 162 wired, 0 unwired
+selftest_wiring: 0 index gap(s)
+=== bare_array ===
+=== shell_hazard ===
+=== tmp_paths ===
+tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 518e7d94ee78
+=== agreement_py ===
+  pair rule-frontmatter-paths: 2 readers, 17 items, 0 divergent
+  pair finding-class-id: 3 readers, 94 items, 0 divergent
+  pair finder-report-form: 2 readers, 281 items, 0 divergent
+  pair merge-subject-pr: 4 readers, 2449 items, 0 divergent
+  merge-subject guard: 1704 first-parent commit(s) past 07a09406a, 97 merge call(s) in 12 file(s)
+  pair dead-member-liveness: 2 readers, 203 items, 0 divergent
+  pair governance-workflow-jobs: 2 readers, 58 items, 0 divergent
+  pair budget-raise: 2 readers, 88 items, 0 divergent
+  pair entity-names: 2 readers, 160 items, 0 divergent
+  pair attribution: 2 readers, 354 items, 0 divergent
+  pair raise-justification: 2 readers, 53 items, 0 divergent
+  pair stored-figure-block: 2 readers, 42 items, 0 divergent
+  discovery: 859 governance code files, 2985 distinct grammars, 37 shared by two or more files
+RESULT divergent=0 unregistered=0 dead=0 refused=0 seconds=34.7
+AGREEMENT ok
+agreement_py restore: 28 closure file(s), 28 covered by the wave-script restore list, 0 missing
+=== structure ===
+########## counting-rule self-check ##########
+  ok   84 counting rules hold
+########## classes over 300 LOC (evidence; max_class_loc is the row) ##########
+  custom_components/heatpump_optimizer/coordinator.py:3560-11071  7512 LOC  242 methods  HeatPumpOptimizerCoordinator
+  custom_components/heatpump_optimizer/optimizer.py:3670-6850  3181 LOC  56 methods  HeatPumpOptimizer
+  custom_components/heatpump_optimizer/dhw_planner.py:389-2211  1823 LOC  23 methods  DhwPlanner
+  custom_components/heatpump_optimizer/thermal_model.py:3109-4881  1773 LOC  36 methods  ThermalModel
+  custom_components/heatpump_optimizer/sysid.py:1787-2799  1013 LOC  19 methods  SystemIdentification
+  custom_components/heatpump_optimizer/thermal_model.py:203-1149  947 LOC  39 methods  ThermalParameters
+  custom_components/heatpump_optimizer/config_flow.py:2741-3432  692 LOC  24 methods  HeatPumpOptimizerConfigFlow
+  custom_components/heatpump_optimizer/legionella.py:167-822  656 LOC  22 methods  LegionellaGuard
+  custom_components/heatpump_optimizer/config_flow.py:3451-4087  637 LOC  29 methods  HeatPumpOptimizerOptionsFlow
+  custom_components/heatpump_optimizer/defrost.py:209-661  453 LOC  12 methods  DefrostDerate
+  custom_components/heatpump_optimizer/dhw_learning.py:367-781  415 LOC  17 methods  DhwProfileLearner
+  custom_components/heatpump_optimizer/accuracy.py:171-545  375 LOC  20 methods  AccuracyTracker
+  custom_components/heatpump_optimizer/ledger.py:332-675  344 LOC  19 methods  MonthlyLedger
+  custom_components/heatpump_optimizer/tariff.py:200-516  317 LOC  10 methods  PeakTracker
+  custom_components/heatpump_optimizer/external_heat.py:257-567  311 LOC  13 methods  ExternalHeatDetector
+  custom_components/heatpump_optimizer/draw_range.py:437-745  309 LOC  21 methods  DrawRange
+  class_excess_loc = 16606 (every class's span past 300, summed; the coordinator's 648 helper lines count in its span)
+
+########## monster methods: top 10 of 14 over 150 LOC ##########
+  custom_components/heatpump_optimizer/sysid.py:2268-2628  361 LOC  identify
+  custom_components/heatpump_optimizer/optimizer.py:4619-4952  334 LOC  optimize
+  custom_components/heatpump_optimizer/dhw_planner.py:988-1317  330 LOC  _build_dhw_requirements
+  custom_components/heatpump_optimizer/thermal_model.py:4399-4673  275 LOC  simulate_trajectory_batch
+  custom_components/heatpump_optimizer/optimizer.py:5922-6164  243 LOC  _optimize_with_dhw
+  custom_components/heatpump_optimizer/coordinator.py:6501-6716  216 LOC  _update_current_state
+  custom_components/heatpump_optimizer/dhw_planner.py:1339-1535  197 LOC  _plan_dhw_min_cost
+  custom_components/heatpump_optimizer/thermal_model.py:3769-3950  182 LOC  _simulate_step_two_zone
+  custom_components/heatpump_optimizer/dhw_planner.py:1628-1809  182 LOC  _repair_dhw_floor
+  custom_components/heatpump_optimizer/battery.py:219-392  174 LOC  build
+  max_method_loc = 361 (the worst one, budgeted; a count over a threshold stops pricing growth)
+
+########## worst 5 cyclomatic (of 25 over 15) ##########
+  custom_components/heatpump_optimizer/sysid.py:2268  cc=44  identify
+  custom_components/heatpump_optimizer/optimizer.py:4619  cc=40  optimize
+  custom_components/heatpump_optimizer/thermal_model.py:4399  cc=38  simulate_trajectory_batch
+  custom_components/heatpump_optimizer/coordinator.py:6501  cc=35  _update_current_state
+  custom_components/heatpump_optimizer/optimizer.py:6740  cc=31  get_current_action
+  max_cc = 44 (the worst one, budgeted; sum_cc is refused -- see the module docstring)
+
+########## .const fan-out (distinct names read per module, either spelling) ##########
+  custom_components/heatpump_optimizer/config_flow.py: 461  > 50
+  custom_components/heatpump_optimizer/entry_config.py: 178  > 50
+  custom_components/heatpump_optimizer/thermal_model.py: 144  > 50
+  custom_components/heatpump_optimizer/coordinator.py: 97  > 50
+  custom_components/heatpump_optimizer/services.py: 48
+  custom_components/heatpump_optimizer/topology.py: 39
+  custom_components/heatpump_optimizer/comfort_band.py: 29
+  custom_components/heatpump_optimizer/inputs.py: 22
+  custom_components/heatpump_optimizer/quick_setup.py: 22
+  custom_components/heatpump_optimizer/store.py: 21
+  custom_components/heatpump_optimizer/modbus_prefill.py: 20
+  custom_components/heatpump_optimizer/flow_meter.py: 17
+  custom_components/heatpump_optimizer/pump_arbiter.py: 17
+  custom_components/heatpump_optimizer/grid_fee.py: 16
+  custom_components/heatpump_optimizer/sensor.py: 16
+  custom_components/heatpump_optimizer/hybrid_source.py: 14
+  custom_components/heatpump_optimizer/quiet_windows.py: 14
+  custom_components/heatpump_optimizer/wood_fuel.py: 14
+  custom_components/heatpump_optimizer/away.py: 11
+  custom_components/heatpump_optimizer/presets.py: 10
+  custom_components/heatpump_optimizer/pump_signals.py: 9
+  custom_components/heatpump_optimizer/boost.py: 8
+  custom_components/heatpump_optimizer/diagnostics.py: 8
+  custom_components/heatpump_optimizer/fabric_learning.py: 8
+  custom_components/heatpump_optimizer/price_model.py: 8
+  custom_components/heatpump_optimizer/accuracy.py: 7
+  custom_components/heatpump_optimizer/device_prefill.py: 7
+  custom_components/heatpump_optimizer/dhw_learning.py: 6
+  custom_components/heatpump_optimizer/open_meteo.py: 6
+  custom_components/heatpump_optimizer/climate.py: 5
+  custom_components/heatpump_optimizer/debugger.py: 5
+  custom_components/heatpump_optimizer/legionella.py: 5
+  custom_components/heatpump_optimizer/name_match.py: 5
+  custom_components/heatpump_optimizer/external_heat.py: 4
+  custom_components/heatpump_optimizer/flow_anchor.py: 4
+  custom_components/heatpump_optimizer/optimizer.py: 4
+  custom_components/heatpump_optimizer/__init__.py: 3
+  custom_components/heatpump_optimizer/duty_switch.py: 3
+  custom_components/heatpump_optimizer/early_cutoff.py: 3
+  custom_components/heatpump_optimizer/flow_limit.py: 3
+  custom_components/heatpump_optimizer/freq_control.py: 3
+  custom_components/heatpump_optimizer/power_guard.py: 3
+  custom_components/heatpump_optimizer/room_history.py: 3
+  custom_components/heatpump_optimizer/solve_gate.py: 3
+  custom_components/heatpump_optimizer/supply_hold.py: 3
+  custom_components/heatpump_optimizer/sysid.py: 3
+  custom_components/heatpump_optimizer/dhw_schedule.py: 2
+  custom_components/heatpump_optimizer/disinfection.py: 2
+  custom_components/heatpump_optimizer/driving_grade.py: 2
+  custom_components/heatpump_optimizer/fault_hold.py: 2
+  custom_components/heatpump_optimizer/fault_log.py: 2
+  custom_components/heatpump_optimizer/flow_lift.py: 2
+  custom_components/heatpump_optimizer/frost_hold.py: 2
+  custom_components/heatpump_optimizer/heat_curve.py: 2
+  custom_components/heatpump_optimizer/notifier.py: 2
+  custom_components/heatpump_optimizer/off_restore.py: 2
+  custom_components/heatpump_optimizer/settings_index.py: 2
+  custom_components/heatpump_optimizer/slab_seed.py: 2
+  custom_components/heatpump_optimizer/switch.py: 2
+  custom_components/heatpump_optimizer/approach.py: 1
+  custom_components/heatpump_optimizer/arbiter_record.py: 1
+  custom_components/heatpump_optimizer/battery.py: 1
+  custom_components/heatpump_optimizer/binary_sensor.py: 1
+  custom_components/heatpump_optimizer/button.py: 1
+  custom_components/heatpump_optimizer/dhw_planner.py: 1
+  custom_components/heatpump_optimizer/duty_legs.py: 1
+  custom_components/heatpump_optimizer/entity.py: 1
+  custom_components/heatpump_optimizer/frontend.py: 1
+  custom_components/heatpump_optimizer/heat_energy.py: 1
+  custom_components/heatpump_optimizer/issues.py: 1
+  custom_components/heatpump_optimizer/ledger.py: 1
+  custom_components/heatpump_optimizer/manual_plan.py: 1
+  custom_components/heatpump_optimizer/price_tiles.py: 1
+  custom_components/heatpump_optimizer/pump_schedule.py: 1
+  custom_components/heatpump_optimizer/repairs.py: 1
+  custom_components/heatpump_optimizer/room_record.py: 1
+  custom_components/heatpump_optimizer/setpoint_check.py: 1
+  custom_components/heatpump_optimizer/silent_mode.py: 1
+  custom_components/heatpump_optimizer/slab_keep.py: 1
+  custom_components/heatpump_optimizer/snapshots.py: 1
+  custom_components/heatpump_optimizer/tariff.py: 1
+  custom_components/heatpump_optimizer/whatif.py: 1
+
+########## import cycles (function-scope imports in, TYPE_CHECKING out) ##########
+
+########## dead top-level symbols ##########
+
+########## dead members (no live attribute load reaches them) ##########
+  dead_methods = 0 (methods and properties; receiver-resolved, reachability from live code)
+  name_kept_members = 37 live member(s) kept only by an untyped x.name load of a name another class also defines
+    custom_components/heatpump_optimizer/accuracy.py  AccuracySample.as_dict
+    custom_components/heatpump_optimizer/battery.py  StorageComponent.as_dict
+    custom_components/heatpump_optimizer/boost.py  BoostState.as_dict
+    custom_components/heatpump_optimizer/boost.py  _BoostCoord.adopt_action
+    custom_components/heatpump_optimizer/config_flow.py  _ShowFormParent.async_show_form
+    custom_components/heatpump_optimizer/coordinator.py  HeatPumpOptimizerCoordinator.adopt_action
+    custom_components/heatpump_optimizer/coordinator.py  HeatPumpOptimizerCoordinator.dhw_temperature
+    custom_components/heatpump_optimizer/coordinator.py  HeatPumpOptimizerCoordinator.prices
+    custom_components/heatpump_optimizer/device_prefill.py  EntityRecord.domain
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.dhw_pins
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.dt
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.external_heat_kw
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.holiday_flags
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.humidity
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.initial_state
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.n_steps
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.outdoor_temps
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.precipitation
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.prices
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.solar_radiation
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.start_time
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.step_hours
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.step_weekdays
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.valve_targets
+    custom_components/heatpump_optimizer/dhw_planner.py  _Horizon.wind_speeds
+    custom_components/heatpump_optimizer/flow_lift.py  FlowCurveBias.observe
+    custom_components/heatpump_optimizer/name_match.py  Named.device_class
+    custom_components/heatpump_optimizer/name_match.py  Named.domain
+    custom_components/heatpump_optimizer/name_match.py  Named.entity_id
+    custom_components/heatpump_optimizer/name_match.py  Named.original_name
+    custom_components/heatpump_optimizer/name_match.py  Named.translation_key
+    custom_components/heatpump_optimizer/name_match.py  Named.unit
+    custom_components/heatpump_optimizer/pump_signals.py  PumpSignals.as_dict
+    custom_components/heatpump_optimizer/pump_signals.py  PumpSignals.dhw
+    custom_components/heatpump_optimizer/pump_signals.py  PumpSignals.space_heat
+    custom_components/heatpump_optimizer/store.py  QuarantiningStore.async_load
+    custom_components/heatpump_optimizer/sysid.py  SysIdResult.as_dict
+  untyped by design: 13 store(s) through a computed name (setattr(x, name, v), __dict__), which no attribute's type sees
+    custom_components/heatpump_optimizer/coordinator.py:2869
+    custom_components/heatpump_optimizer/coordinator.py:2871
+    custom_components/heatpump_optimizer/coordinator.py:3679
+    custom_components/heatpump_optimizer/dhw_learning.py:534
+    custom_components/heatpump_optimizer/dhw_learning.py:536
+    custom_components/heatpump_optimizer/entity.py:295
+    custom_components/heatpump_optimizer/entity.py:309
+    custom_components/heatpump_optimizer/thermal_model.py:275
+    custom_components/heatpump_optimizer/thermal_model.py:292
+    custom_components/heatpump_optimizer/thermal_model.py:2672
+    custom_components/heatpump_optimizer/thermal_model.py:2673
+    custom_components/heatpump_optimizer/whatif.py:117
+    custom_components/heatpump_optimizer/whatif.py:123
+
+########## dynamic-reference allowlist (not counted above) ##########
+  ok   custom_components/heatpump_optimizer/const.py  CONF_BUFFER_TANK_LOSS
+         reached by thermal_model.py: getattr(x, f"CONF_{..}") off the literal 'BUFFER_TANK_LOSS'
+         #338: _tabled_values row buffer_tank_heat_loss, sentinel-proven alive
+  ok   custom_components/heatpump_optimizer/const.py  CONF_HOUSE_HEAT_LOSS_SCALE
+         reached by thermal_model.py: getattr(x, f"CONF_{..}") off the literal 'HOUSE_HEAT_LOSS_SCALE'
+         #338: _tabled_values row house_heat_loss_scale, sentinel-proven alive
+  ok   custom_components/heatpump_optimizer/const.py  CONF_LOWER_FLOOR_LOSS_RATIO
+         reached by thermal_model.py: getattr(x, f"CONF_{..}") off the literal 'LOWER_FLOOR_LOSS_RATIO'
+         #338: _tabled_values row lower_floor_loss_ratio, sentinel-proven alive
+  ok   custom_components/heatpump_optimizer/const.py  CONF_SOLAR_UPPER_FRACTION
+         reached by thermal_model.py: getattr(x, f"CONF_{..}") off the literal 'SOLAR_UPPER_FRACTION'
+         #338: _tabled_values row solar_upper_fraction, sentinel-proven alive
+
+########## duplication: clone classes (2-statement AST windows, package-wide) ##########
+  custom_components/heatpump_optimizer/inputs.py:1236 read  ==  custom_components/heatpump_optimizer/inputs.py:1278 read_state
+  custom_components/heatpump_optimizer/optimizer.py:5692 _optimize_space_only  ==  custom_components/heatpump_optimizer/optimizer.py:5922 _optimize_with_dhw
+  custom_components/heatpump_optimizer/tariff.py:817 _smooth_topk_sum_batch  ==  custom_components/heatpump_optimizer/tariff.py:1219 peak_cost_batch
+
+########## duplication inside one function (the same window at two places) ##########
+  custom_components/heatpump_optimizer/climate.py:215 extra_state_attributes  223-224  ==  225-230  ==  234-239  ==  255-260
+  custom_components/heatpump_optimizer/optimizer.py:3785 _comfort_terms_batch  3811-3812  ==  3813-3814  ==  3834-3835
+  custom_components/heatpump_optimizer/tariff.py:773 _smooth_topk_sum  802-803  ==  812-813
+  custom_components/heatpump_optimizer/tariff.py:817 _smooth_topk_sum_batch  860-861  ==  871-872
+  custom_components/heatpump_optimizer/thermal_model.py:4399 simulate_trajectory_batch  4607-4608  ==  4609-4610  ==  4655-4656  ==  4658-4659
+
+########## package from-imports nothing reads ##########
+
+########## coordinator private reach (outside its methods and helpers) ##########
+  coordinator_private_reach = 0 (reads + 3 x writes)
+
+########## coordinator attributes written outside its methods ##########
+  _last_diagnosis: coordinator:_store_diagnosis
+  _last_house_sample: coordinator:_closed_carrying_lower_zone
+  _last_interval_record: coordinator:_settle_interval_diag
+  _last_optimization: coordinator:_republish_handover_ages
+  _solve_failures: coordinator:_note_solve_failure
+  _thermal_params: coordinator:_publish_params
+  data: coordinator:_publish_uncycled
+  integration_version: __init__:async_setup_entry
+
+########## coordinator seam table (helpers charged: 40) ##########
+  internal call occurrences: 579, crossing a seam: 224 (ratio 0.3869, evidence only)
+  seam        units  attrs  xattr  xmeth    cut
+  dhw            16      3     27      6     33
+  learning       56     33     94     30    124
+  fetch          27      9     52     14     66
+  grid           24     24     77     24    101
+  views          19      3     81     10     91
+  seam_cut_total = 415
+
+########## RESULT lines ##########
+RESULT class_excess_loc=16606 count
+RESULT const_modules_over_50=4 count
+RESULT coordinator_attrs=133 count
+RESULT coordinator_multiassigned_attrs=100 count
+RESULT coordinator_private_reach=0 count
+RESULT dead_methods=0 count
+RESULT dead_top_level_symbols=0 count
+RESULT duplication_copies=3 count
+RESULT functions_cc_over_15=25 count
+RESULT functions_cc_over_25=6 count
+RESULT import_cycle_modules=0 count
+RESULT in_function_copies=10 count
+RESULT max_cc=44 count
+RESULT max_class_loc=7512 count
+RESULT max_method_loc=361 count
+RESULT methods_over_150=14 count
+RESULT methods_over_200=6 count
+RESULT module_excess_loc=21579 count
+RESULT name_kept_members=37 count
+RESULT seam_cut_total=415 count
+RESULT unloaded_package_imports=0 count
+RESULT thread_factor=1.0 ratio
+
+########## ratchet vs structure_budgets.json (recorded_at a4dd3e429c2b) ##########
+  ok   class_excess_loc 16606 <= 16606
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 133 <= 133
+  ok   coordinator_multiassigned_attrs 100 <= 100
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_methods 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 3 <= 3
+  ok   functions_cc_over_15 25 <= 25
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 10 <= 10
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 7512 <= 7512
+  ok   max_method_loc 361 <= 361
+  ok   methods_over_150 14 <= 14
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 21579 <= 21579
+  ok   name_kept_members 37 <= 37
+  ok   seam_cut_total 415 <= 415
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+=== comment_ratchet ===
+RESULT base=518e7d94ee78 files=229 long_units_base=2262 long_units_head=2262
+comment_ratchet: OK
+=== policy_lint ===
+
+KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+
+TOTAL: 0 error(s) across 58 policy file(s)
+  skip     checkProvenance-pin    this clone is shallow, so a "no" from --is-ancestor may be the boundary rather than the graph, so neither direction can be driven
+
+FIXTURE ok: 96 error(s) hold 277 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+=== brief_lint ===
+
+== .claude/workflows/wave-3l-groups.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1067.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1295.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1300.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1308.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1320.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1330.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1336.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1395.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1398.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1412.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1454.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1459.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1463.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1617.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1644.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/programme/carries/carry-1645.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1646.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1647.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1648.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1649.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1651.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1652.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1653.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1654.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1655.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1659.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1660.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1668.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1686.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1743.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1747.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1757.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1776.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1791.json ==
+  -- 0 error(s), 0 warning(s)
+
+== .claude/workflows/carry-1921.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/programme/carries/carry-3529.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/programme/carries/carry-3885.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/programme/carries/carry-4239.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-681.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-752.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-932.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-962.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/audit/README.md ==
+  -- 0 error(s), 0 warning(s)
+
+CARRY: 42 carry file(s) (dev/programme/carries/carry-<issue>.json)
+
+TOTAL: 0 error(s) across 43 file(s)
+
+== tools/policy/fixtures/wave-1b-931dffe.json ==
+  ERROR   [W1-G2] counts: states 22 for metrics in tests/structure_budgets.json; derived 21. Derive the count, do not carry one. (brief line 5)
+  ERROR   [W1-G11] path: tools/audit/round2/D3/verify3-assertions.patch: not in the tree, and no tag SHA is cited alongside it
+  ERROR   [W1-G5] path: tools/audit/round2/HARNESSES.md: not in the tree, and not present at its cited tag ref(s) [c398fc8, de668be, 757e164, audit-round2-evidence]
+  ERROR   [W1-G5] path: HARNESSES.md: not in the tree, and not present at its cited tag ref(s) [c398fc8, de668be, 757e164, audit-round2-evidence]
+  WARNING [W1-G5] path:line: tools/audit/README.md:244-255: no anchor text extracted near the citation; line range only
+  WARNING [W1-G5] path:line: tests/stress.py:1024: no anchor text extracted near the citation; line range only
+  ERROR   [W1-G6] path:line: optimizer.py:366-373: '_multi_start_minimize' not found near custom_components/heatpump_optimizer/optimizer.py:366-373; found at 12 places instead (lines 269, 275, 1663, 1697, 1714, ...), so the pin is ambiguous
+  ERROR   [W1-G8] metric: 'methods 255 <= 255' cites a literal value for dead_methods; #411 rule 4: a fixer must re-measure at their own merge base, a literal is always an error
+  ERROR   [W1-G8] metric: 'attrs 176 <= 176' cites a literal value for coordinator_attrs; #411 rule 4: a fixer must re-measure at their own merge base, a literal is always an error
+  ERROR   [W1-G13] path: tools/audit/round2/D4/card_geometry.mjs: not in the tree, and not present at its cited tag ref(s) [291ae76, 2385df6]
+  WARNING [W1-G14] path:line: tests/entities.py:6042-6062: 'does not run ahead' moved from tests/entities.py:6042-6062 to line 24900-24920, its one place in the file; re-pin with `brief_lint.mjs --repin`
+  ERROR   [W1-G14] version: VERSION 6.3.9 cited; live VERSION is 10.4.9
+  WARNING [W1-G15] path:line: env_drift.py:934-948: no anchor text extracted near the citation; line range only
+  ERROR   [W1-G9] path: model_sanity.py: not in the tree, and no tag SHA is cited alongside it
+  ERROR   [W1-G9] path:line (anchored): thermal_model.wood_share:1152 (custom_components/heatpump_optimizer/thermal_model.py): none of [break] found near custom_components/heatpump_optimizer/thermal_model.py:1152, or anywhere else in the file
+  ERROR   [W1-G9] symbol: 'wood_share_vec_parity': not found in the tracked tree (no tag cited either)
+  -- 12 error(s), 4 warning(s)
+
+FIXTURE ok: 12 error(s) pin the 931dffe acceptance (9 required)
+
+== tools/policy/fixtures/shape-defects.json ==
+  ERROR   [(index 0)] shape: group entry is not an object
+  ERROR   [(index 1)] shape: `group` is missing or is not a non-empty string
+  ERROR   [no-brief] shape: `brief` is missing or is not a non-empty string, so no citation in it can be checked
+  ERROR   [no-resume] shape: `resume` is missing or is not an object; the lane cannot be picked up cold without one
+  ERROR   [no-stage] shape: `resume.stage` is missing or is not a non-empty string
+  ERROR   [after-not-array] shape: `after` is present but is not an array
+  ERROR   [gates-not-bool] shape: `gates_finders` is present but is not true or false
+  ERROR   [twin] shape: duplicate group id; an `after` edge and a resume both become ambiguous
+  ERROR   [edge-probe] after: after: 'no-such-group' names no group in this file
+  ERROR   [no-resume] path: tests/no_such_probe_file.py: not in the tree, and no tag SHA is cited alongside it
+  -- 10 error(s), 0 warning(s)
+
+FIXTURE ok: 10 error(s) pin the shape-defects acceptance (10 required)
+
+== tools/policy/fixtures/count-drift.json ==
+  ERROR   [stale-count] counts: states 999 for metrics in tests/structure_budgets.json; derived 21. Derive the count, do not carry one. (brief line 1)
+  -- 1 error(s), 0 warning(s)
+
+COUNTS ok: 1 error(s) and 0 warning(s) on count-drift.json; 8 of 9 shared rule(s) run over a brief
+
+GUARD ok: an unexpected throw is reported as that roster's own error
+
+EXCLUDE ok: 1 symbol-search exclusion(s), each naming a prefix the tree has, none of the load-bearing ones dropped
+
+LOCATE ok: tools/audit/briefs/COMMON.md is read there beside a copy at dev/governance/roles/COMMON.md; a moved file and a directory resolve to the new path
+
+ISSUELESS ok: a live group with no issue warns; one with an issue, a done group and another schema do not
+
+ROSTER ok: rosterIssues indexes one int and two numeric-string issues by value, nothing for a non-numeric one, nothing a done group alone covers, and the live group where a done one also covers
+
+== tools/policy/fixtures/carry-990001.json ==
+  -- 0 error(s), 0 warning(s)
+
+== tools/policy/fixtures/carry-990002.json ==
+  ERROR   [carry-990002.json] carry: `issue` is 990009 but the filename says 990002; a seat looking for its own stage opens the filename
+  ERROR   [carry-990002.json] carry: `stage` is missing or is not a non-empty string; the issue number alone does not say what the stage is
+  ERROR   [carry-990002.json] carry: carry 0: `from` is missing or is not a non-empty string
+  ERROR   [carry-990002.json] carry: carry 0: `control` is missing or is not a non-empty string
+  ERROR   [carry-990002.json] carry: carry 0: `remeasure` is missing or is not a non-empty string
+  ERROR   [carry-990002.json] carry: carry 0: `effect` is "worth knowing", not one of narrows/invalidates/removes. The rule carries a finding on those three effects and refuses a threshold of importance; free text here is that threshold.
+  ERROR   [carry-990002.json] carry: carry 1: `brief` is missing or is not a non-empty string
+  ERROR   [carry-990002.json carry 0] path: tests/no_such_carry_probe.py: not in the tree, and no tag SHA is cited alongside it
+  -- 8 error(s), 0 warning(s)
+
+== tools/policy/fixtures/carry-990003.json ==
+  ERROR   [carry-990003.json] carry: `carries` is empty; a destination that exists and holds nothing reads exactly like a carry that was never written
+  -- 1 error(s), 0 warning(s)
+
+== tools/policy/fixtures/carry-990004.json ==
+  ERROR   [carry-990004.json] carry: issue 990004 already has a live roster group (wave-probe-groups.json PROBE-G1), whose `brief` is that stage's destination. Two destinations is the failure this file replaces: carry it to the group instead.
+  -- 1 error(s), 0 warning(s)
+
+CARRY ok: 10 error(s) pin the carry acceptance across three malformed fixtures, and the correct one produces no finding of any severity
+
+CONTROL ok: a carry control with no path, or an unresolvable one, is refused; one naming an existing harness is not; the legacy files are left out
+
+LEGACY-CONTROL ok: the default roster refuses a live-group collision and accepts an uncovered carry; the legacy set is within its cap and each member still needs the exemption
+
+LEGACY-LISTED-CLEAN ok: a listed carry that lints clean is refused, so is one held only by a stale path:line citation, one that needs the exemption otherwise is not, and the vacuous check is told apart
+
+TREEREV ok: treeListing lists the named revision (adds and deletes), differs from the checkout, and throws on an unresolvable one
+
+PLAYBOOK ok: the renamed fixture is refused for its 7 moved instruments and the null fixture lints clean
+
+REPIN ok: a moved pin warns with its line and is re-pinned; an ambiguous or lost anchor stays an error; a pin in place is untouched
+=== archscore vs merge-base ===
+Architecture score: dS +0.0000 NULL
+=== archscore vs origin/main ===
+Architecture score: dS -0.0023 WORSENS (inadmissible: coord_footprint 2489->2493)
+  coord_footprint 2489 -> 2493  -0.0023
+=== merge_train classify ===
+GREEN 98ee3e270cbd536607c8856580729208fc154c53 pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced
+=== carry_audit & budget_raise_gate ===
+=== carry_audit ===
+CARRY-AUDIT #4300: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
+=== budget_raise_gate ===
+# merge base 518e7d94ee78, head 98ee3e270cbd: 11 budget file(s): .claude/workflows/policy_budgets.json, dev/governance/config/machinery_budgets.json, dev/governance/config/machinery_target_budgets.json, tests/ci_budgets.json, tests/coverage_budgets.json, tests/cycle_budgets.json, tests/features_frozen_budgets.json, tests/mutation_budgets.json, tests/stress_budgets.json, tests/structure_budgets.json, tests/typing_budgets.json
+RESULT budget_raises=0 count
+PASS: no budget raise; no owner review is owed
+
+=== pr_body_lint ===
+  record   red-history           5 commit(s) between origin/main and this head, every failure conclusion across them: tests / nightly-status
+
+PR-BODY: 0 error(s) in /tmp/rev4300-ev/pr_body.md
+
+=== doc_claims.py ===
+-- fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+  ok   every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes
+  ok   null: the same texts read against a hold one minute longer are all found
+
+-- every mechanism number the prose states is the one production holds (I5, D5-s2-08)
+  ok   each of the 61 pairs is read from the text and states the production value
+  ok   null control: the four report-on-change probe ages planted back to one hour are four mismatches
+  ok   null control: the four report-on-change probe ages reworded are four unmatched pairs, not four skipped ones
+
+-- each reader fact has one home: no repeated paragraph or diagram, no unlinked document (I5, D5-s2-01)
+  ok   the corpus is README.md and every docs/*.md (anchor)
+  ok   no paragraph, fenced block or document breaks the one-home rule
+  ok   null control: a setup.md paragraph repeated in README is a dup_paragraph finding
+  ok   null control: how-it-works.md's sequence diagram copied into README is a dup_fence finding
+  ok   null control: CONTRIBUTING.md's one inbound link removed is a orphan_doc finding
+
+-- docs/setup.md's supported-installs table vs the code's gates (R11-DOCS-SUPPORTED-INSTALLS)
+  ok   docs/setup.md's block is the generator's output, line by line
+  ok   a page with no block is red (anchor)
+  ok   one flipped cell is red (null control)
+  ok   a production gate flipped moves the generated block (null control)
+  ok   the null-control row: a plan is published on every install --installs prints
+  ok   the observable reads false when the solve raises (its null control)
+  ok   every options-field gate is a row's or a declared not-user-facing one
+  ok   a new gated field no row names is red (null control)
+  ok   every row's gate is still referenced in its owning module
+  ok   a gate its module no longer references is red (null control)
+  ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
+
+ALL 473 checks PASSED

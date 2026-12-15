@@ -1,0 +1,73 @@
+mutant_run: per-mutant timeout 45s (given)
+SURVIVED tools/audit/seat/session_yield.py:471 CMP_BOUND  tests_dir = HERE.parents[2] / "tests" if len(HERE.parents) >= 2 else Path("__none__")
+SURVIVED tools/audit/seat/session_yield.py:473 CONST_SWAP  sys.path.insert(1, str(tests_dir))
+SURVIVED tools/audit/seat/session_yield.py:627 CONST_SWAP  + json.dumps({"role": "model", "createdAt": T(2), "parts": [
+SURVIVED tools/audit/seat/session_yield.py:633 CONST_SWAP  + json.dumps({"role": "user", "createdAt": T(3), "parts": [
+SURVIVED tools/audit/seat/session_yield.py:634 CONST_SWAP  {"functionResponse": {"id": "vf1", "name": "view_file", "response": {"ok": False}}},
+SURVIVED tools/audit/seat/session_yield.py:642 CONST_SWAP  + json.dumps({"role": "user", "createdAt": T(5), "parts": [
+SURVIVED tools/audit/seat/session_yield.py:643 CONST_SWAP  {"functionResponse": {"id": "rc1", "name": "run_command", "is_error": False,
+SURVIVED tools/audit/seat/session_yield.py:646 CONST_SWAP  + json.dumps({"role": "model", "createdAt": T(6), "parts": [
+SURVIVED tools/audit/seat/session_yield.py:650 CONST_SWAP  + json.dumps({"role": "user", "createdAt": T(7), "parts": [
+SURVIVED tools/audit/seat/session_yield.py:651 CONST_SWAP  {"functionResponse": {"id": "ed1", "name": "replace_file_content", "response": {"ok": False}}},
+SURVIVED tools/audit/seat/session_yield.py:653 CONST_SWAP  + json.dumps({"role": "model", "createdAt": T(8), "parts": [
+SURVIVED tools/audit/seat/session_yield.py:657 CONST_SWAP  + json.dumps({"role": "user", "createdAt": T(9), "parts": [
+SURVIVED tools/audit/seat/session_yield.py:667 CONST_SWAP  "args": {"CommandLine": "python3 -I tools/audit/seat/x.py", "IsDaemon": False}}},
+SURVIVED tools/audit/seat/session_yield.py:669 CONST_SWAP  + json.dumps({"role": "user", "createdAt": T(12), "parts": [
+SURVIVED tools/audit/seat/session_yield.py:699 CONST_SWAP  json.dumps({"role": "model", "createdAt": T(2), "parts": [
+SURVIVED tools/audit/seat/session_yield.py:705 CONST_SWAP  + json.dumps({"role": "user", "createdAt": T(3), "parts": [
+SURVIVED tools/audit/seat/session_yield.py:706 CONST_SWAP  {"functionResponse": {"name": "view_file", "response": {"ok": False}}},
+SURVIVED tools/audit/seat/session_yield.py:707 CONST_SWAP  {"functionResponse": {"name": "view_file", "response": {"ok": False}}},
+SURVIVED tools/audit/seat/session_yield.py:708 CONST_SWAP  {"functionResponse": {"name": "run_command", "is_error": False,
+SURVIVED tools/audit/seat/session_yield.py:710 CONST_SWAP  {"functionResponse": {"name": "run_command", "is_error": False,
+SURVIVED tools/audit/seat/session_yield.py:715 CONST_SWAP  "runCommand": {"commandLine": "bash tools/pr/push.sh", "exitCode": 3,
+SURVIVED tools/audit/seat/session_yield.py:717 CONST_SWAP  + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_REPLACE_FILE_CONTENT", "metadata": {"createdAt": T(5)}}}) + "\n"
+SURVIVED tools/audit/seat/session_yield.py:718 CONST_SWAP  + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_RUN_COMMAND", "metadata": {"createdAt": T(6)},
+SURVIVED tools/audit/seat/session_yield.py:722 CONST_SWAP  + json.dumps({"role": "model", "createdAt": T(7), "parts": [
+SURVIVED tools/audit/seat/session_yield.py:727 CONST_SWAP  + json.dumps({"role": "user", "createdAt": T(8), "parts": [
+SURVIVED tools/audit/seat/session_yield.py:735 CONST_SWAP  + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_RUN_COMMAND", "metadata": {"createdAt": T(9)},
+SURVIVED tools/audit/seat/session_yield.py:736 CONST_SWAP  "runCommand": {"commandLine": "bash tools/audit/seat/bus.sh", "exitCode": 2,
+SURVIVED tools/audit/seat/session_yield.py:738 CONST_SWAP  + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_REPLACE_FILE_CONTENT", "metadata": {"createdAt": T(9)}}}) + "\n"
+SURVIVED tools/audit/seat/session_yield.py:739 CONST_SWAP  + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_RUN_COMMAND", "metadata": {"createdAt": T(10)},
+SURVIVED tools/audit/seat/session_yield.py:755 CONST_SWAP  and "outcome=fix" not in "\n".join(report({"agy": [brain2]}, repo, until=T(5)))
+SURVIVED tools/audit/seat/session_yield.py:773 CALL_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:778 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/session_yield.py:781 CONST_SWAP  capture_output=False, text=True)
+SURVIVED tools/audit/seat/session_yield.py:783 CONST_SWAP  r_nm.returncode == 1
+SURVIVED tools/audit/seat/session_yield.py:785 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/session_yield.py:790 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/session_yield.py:790 CONST_SWAP  if n != 2:
+SURVIVED tools/audit/seat/session_yield.py:791 CALL_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:791 CONST_SWAP  check(f"mutant {mid} applies (old string x{n})", True)
+SURVIVED tools/audit/seat/session_yield.py:796 CALL_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:799 CALL_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:803 CALL_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:803 CONST_SWAP  mod.self_test(mutants=True)
+SURVIVED tools/audit/seat/session_yield.py:806 CALL_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:592 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:597 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:600 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:678 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:682 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:684 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:687 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:745 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:749 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:751 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:753 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:764 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:768 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:776 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:779 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:782 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:786 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:787 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:789 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:794 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:795 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:797 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:798 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:800 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:801 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:805 STMT_DEL  pass
+SURVIVED tools/audit/seat/session_yield.py:812 STMT_DEL  pass
+RC=1

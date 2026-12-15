@@ -1,0 +1,32 @@
+[OK] tl Finding1 c1 counts: got=(1, 1)
+[OK] tl Finding1 c1 input/out/cr/tokens: got=['200', '70', '0', '800', '1070', 'partial:absent=cache_creation_input_tokens']
+[OK] gc Finding1 c1 usd: got=0.00315
+[OK] tl Finding2 c2 counts: got=(1, 1)
+[OK] tl Finding2 c2 aggregated fields: got=['reviewer', '280', '80', '15', '820', '1195', 'recorded']
+[OK] tl c3 zero-cache null: got=['200', '70', '0', '0', '270']
+[OK] gc c3 zero-cache usd: got=0.00275
+[OK] tl c4 clamp >=0: got=['0', '5', '0', '80', '85']
+[OK] tl c5 empty um emits 0 rows: got=(0, 1)
+[OK] rp jetski/conversations leaks: got=['local-tool-path']
+[OK] rp jetski/conversations refusal: got='local-tool-path in msg'
+[OK] rp antigravity/conversations leaks: got=['local-tool-path']
+[OK] rp antigravity-cli/brain leaks: got=['local-tool-path']
+[OK] rp url-encoded jetski/conversations: got=['local-tool-path']
+[OK] rp in-repo .agents null: got=[]
+[OK] sg SESSION_RE: /Applications/Google Antigravity.app/Contents/MacOS/Antigravity --flag: got=True
+[OK] sg SESSION_RE: /Applications/Google Antigravity.app/Contents/MacOS/Google Antigravity --flag: got=True
+[OK] sg SESSION_RE: /Applications/Google Antigravity.app/Contents/Resources/app/extensions/antigravity/bin/language_server_macos_arm64 --foo: got=True
+[OK] sg SESSION_RE: /Applications/Google Antigravity.app/Contents/Resources/app/bin/antigravity-agent --help: got=True
+[OK] sg SESSION_RE: /Applications/Google Antigravity.app/Contents/Frameworks/Google Antigravity Helper.app/Contents/MacOS/Google Antigravity Helper --type=renderer: got=True
+[OK] sg SESSION_RE: /Applications/Google Antigravity.app/Contents/Frameworks/Google Antigravity Helper (Plugin).app/Contents/MacOS/Google Antigravity Helper (Plugin) --type=utility: got=True
+[OK] sg SESSION_RE: /opt/Antigravity.app/Contents/MacOS/Antigravity: got=True
+[OK] sg SESSION_RE: vim /Applications/Google Antigravity.app/Contents/Resources/app/extensions/antigravity/bin/language_server_macos_arm64: got=False
+[OK] sg SESSION_RE: vim /Applications/Google Antigravity.app/Contents/Frameworks/Google Antigravity Helper.app/Contents/MacOS/Google Antigravity Helper: got=False
+[OK] sg SESSION_RE: bash -c language_server: got=False
+[OK] sy load gate-scoping: got=True
+[OK] sy load claim-files: got=True
+[OK] sy refusals count 3 (prepr fix, app_push nothing, pre-edit nothing): got=True
+[OK] sy non-bash hook recorded: got=True
+[OK] prc compacted=True after stamp OK: got=True
+[OK] prc compacted=True before stamp OWED: got=False
+PROBES DONE: 0 failures

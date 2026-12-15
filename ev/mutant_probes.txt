@@ -1,0 +1,15 @@
+=== PROBE 1: token_ledger ===
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 0.7s))
+PROOF tools/audit/seat/token_ledger.py:186 CONST_SWAP: killed by tools/audit/seat/token_ledger.py, which the diff changed; green on the head and on an inert edit
+=== PROBE 2: ref_privacy ===
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 19.1s))
+PROOF tools/audit/seat/ref_privacy.py:245 CMP_BOUND: killed by tools/audit/seat/ref_privacy.py, which the diff changed; green on the head and on an inert edit
+=== PROBE 3: seat_gen ===
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 2.2s))
+PROOF tools/audit/seat/seat_gen.py:132 GUARD_OFF: killed by tools/audit/seat/seat_gen.py, which the diff changed; green on the head and on an inert edit
+=== PROBE 4: session_yield ===
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 3.5s))
+PROOF tools/audit/seat/session_yield.py:355 STMT_DEL: killed by tools/audit/seat/session_yield.py, which the diff changed; green on the head and on an inert edit
+=== PROBE 5: policy_reread_check ===
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 0.4s))
+PROOF tools/audit/seat/policy_reread_check.py:102 GUARD_OFF: killed by tools/audit/seat/policy_reread_check.py, which the diff changed; green on the head and on an inert edit

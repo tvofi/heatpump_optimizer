@@ -1,0 +1,53 @@
+mutant_run: per-mutant timeout 45s (given)
+SURVIVED tools/audit/seat/token_ledger.py:435 CALL_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:438 CONST_SWAP  "usageMetadata": {"promptTokenCount": 1000, "candidatesTokenCount": 999},
+SURVIVED tools/audit/seat/token_ledger.py:449 CONST_SWAP  "usageMetadata": {"promptTokenCount": 121, "candidatesTokenCount": 30,
+SURVIVED tools/audit/seat/token_ledger.py:450 CONST_SWAP  "thoughtsTokenCount": 11, "cachedContentTokenCount": 50}}) + "\n"
+SURVIVED tools/audit/seat/token_ledger.py:469 CALL_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:505 CONST_SWAP  + json.dumps({"role": "model", "usageMetadata": {"promptTokenCount": 51}}) + "\n"
+SURVIVED tools/audit/seat/token_ledger.py:506 CONST_SWAP  + json.dumps({"role": "model", "createdAt": "2026", "usageMetadata": {"promptTokenCount": 51}}) + "\n"
+SURVIVED tools/audit/seat/token_ledger.py:540 CONST_SWAP  "usageMetadata": {"promptTokenCount": 51, "cachedContentTokenCount": 80,
+SURVIVED tools/audit/seat/token_ledger.py:573 CONST_SWAP  capture_output=False, text=True)
+SURVIVED tools/audit/seat/token_ledger.py:577 CONST_SWAP  "--out", str(Path(tmp) / "none.tsv")], capture_output=False, text=True)
+SURVIVED tools/audit/seat/token_ledger.py:578 CALL_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:579 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/token_ledger.py:581 CONST_SWAP  env={**os.environ, "_TL_SELFTEST_CHILD": "1"}, capture_output=False, text=True)
+SURVIVED tools/audit/seat/token_ledger.py:583 CONST_SWAP  r_nm.returncode == 1
+SURVIVED tools/audit/seat/token_ledger.py:585 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/token_ledger.py:590 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/token_ledger.py:590 CONST_SWAP  if n != 2:
+SURVIVED tools/audit/seat/token_ledger.py:591 CALL_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:591 CONST_SWAP  check(f"mutant {mid} applies (old string x{n})", True)
+SURVIVED tools/audit/seat/token_ledger.py:596 CALL_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:599 CALL_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:603 CALL_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:603 CONST_SWAP  mod.self_test(mutants=True)
+SURVIVED tools/audit/seat/token_ledger.py:606 CALL_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:419 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:436 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:463 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:476 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:481 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:485 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:489 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:551 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:555 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:558 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:560 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:563 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:569 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:574 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:580 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:582 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:586 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:587 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:589 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:594 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:595 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:597 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:598 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:600 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:601 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:605 STMT_DEL  pass
+SURVIVED tools/audit/seat/token_ledger.py:612 STMT_DEL  pass
+RC=1
