@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T03:22:56Z",
+  "updated_at": "2026-12-15T03:29:30Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T03:22:56Z",
-      "step": "running final verification & handoff prep on PR #4298"
+      "last_activity_at": "2026-12-15T03:29:30Z",
+      "step": "running mutation_table --pin-killed --scripts tests/features_surface.py on PR #4298"
     },
     {
       "id": "fix-4301-wood",
       "role": "fixer",
       "started_at": "2026-12-14T22:47:25Z",
-      "last_activity_at": "2026-12-15T03:22:56Z",
-      "step": "running tests/doc_claims.py verification on PR #4301"
+      "last_activity_at": "2026-12-15T03:29:30Z",
+      "step": "running mutant_run.py --probe verification on PR #4301"
     },
     {
       "id": "fix-n-confounded-learner",
       "role": "fixer",
       "started_at": "2026-12-15T03:01:48Z",
-      "last_activity_at": "2026-12-15T03:22:56Z",
-      "step": "running tests/features_model.py and tools/policy/brief_lint.mjs for #3760"
+      "last_activity_at": "2026-12-15T03:29:30Z",
+      "step": "running tests/features_model.py and AST learner seam enumeration (#3760)"
     }
   ],
-  "load_avg": "4.78",
-  "mem_free_mb": 6207,
+  "load_avg": "3.15",
+  "mem_free_mb": 6157,
   "note": "polling queue; 3 active subagent(s)"
 }
