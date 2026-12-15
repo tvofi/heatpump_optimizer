@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T07:39:34Z",
+  "updated_at": "2026-12-15T07:49:58Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "reviewing"
     }
   ],
-  "load_avg": "6.48",
-  "mem_free_mb": 6111,
+  "load_avg": "3.14",
+  "mem_free_mb": 7033,
   "note": "polling queue; 3 active subagent(s)"
 }
