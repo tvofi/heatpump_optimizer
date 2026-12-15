@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pv.py:merge_forecast CLAMP_DROP 519a6677",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        production = np.minimum(production, config.peak_kw)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`production = (production)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
