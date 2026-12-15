@@ -162,15 +162,12 @@ def handle_event(event: str, raw_stdin: str, *, default_root: Path | None = None
         msg = out.strip()
         if rc == 0 and msg:
             return {"injectSteps": [{"systemMessage": {"systemMessage": msg}}]}
-        return {}
-
-    if event == "stop":
+    elif event == "stop":
         active = bool(payload.get("continuationActive") or payload.get("stop_hook_active"))
         rc, out, err = _run_claude_hook(root, "stop-selfcheck.sh", {"stop_hook_active": active})
         if rc == 2:
             reason = (err or out).strip() or "stop-selfcheck flagged an issue"
             return {"decision": "continue", "reason": reason}
-        return {}
 
     return {}
 
