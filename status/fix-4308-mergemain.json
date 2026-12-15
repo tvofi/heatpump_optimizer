@@ -1,0 +1,6 @@
+{
+  "state": "failed",
+  "worker": "orchestrator",
+  "updated_at": "2026-12-15T07:59:56Z",
+  "note": "superseded by fix-4308-r2 (verdict/4308 blocked 8c157394 class-open + tests/entities.py conflict)"
+}

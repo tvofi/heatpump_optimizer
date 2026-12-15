@@ -1,7 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-2",
   "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-15T06:21:48Z",
-  "note": "dispatched (cloud-2)"
+  "updated_at": "2026-12-15T07:59:56Z",
+  "note": "superseded by fix-4297-mergemain"
 }
