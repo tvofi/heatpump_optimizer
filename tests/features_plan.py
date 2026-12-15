@@ -7031,7 +7031,6 @@ def _cr_off_db_spy(planner, h, p_max, **k):
 
 
 _cr_off_id = _cr_solve(extra=[
-    (_wf_mod, "_off_breaches_hot_water", lambda off, descended: False),
     (_wf_mod.HeatPumpOptimizer, "_co_optimize", _cr_off_co_spy),
     (_wf_mod, "_dhw_build", _cr_off_db_spy),
 ])
@@ -7057,8 +7056,8 @@ R.check("off-arm byte-identity on a coil: _co_optimize and the all-off loop run 
 
 # The descended arms on a coil ship their own last self-priced round too (R11-ZERO-POWER-BUILDS-T3, design
 # 5b13f25a). The entry solve seeds _self_priced_rounds, the priced-switch candidate builds at loop A's coil read,
-# and an adopted candidate re-prices with its ban held. The hot-water gate withdraws the all-off arm in every
-# row, so the descended arm ships. At 448d4ad113 the P1 pair was _co_optimize's or the entry build (1.1728 K
+# and an adopted candidate re-prices with its ban held. Each row ranks the descended arm ahead of the all-off
+# arm, so the descended arm ships. At 448d4ad113 the P1 pair was _co_optimize's or the entry build (1.1728 K
 # under AVX512-off).
 _cr_real_rounds, _cr_real_desc, _cr_real_hwb = (_wf_mod._self_priced_rounds, _wf_mod._self_priced_descent,
                                                 _wf_mod._hot_water_better)
@@ -7075,8 +7074,16 @@ def _cr_desc_spy(*a, **k):
     return _cr_real_desc(*a, **k)
 
 
+def _cr_no_off_better(left, right):
+    caller = sys._getframe(1)
+    if caller.f_code.co_name == "_lowest_arm" and right is caller.f_locals.get("off"):
+        _cr_rec["ranked"].append((left, right))
+        return left
+    return _cr_better_spy(left, right)
+
+
 _CR_DESC = [(_wf_mod, "_self_priced_rounds", _cr_rounds_spy), (_wf_mod, "_self_priced_descent", _cr_desc_spy),
-            (_wf_mod, "_off_breaches_hot_water", lambda off, descended: True)]
+            (_wf_mod, "_better_objective", _cr_no_off_better)]
 _CR_STOPS = {"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0), "duty_switch_off_seconds": (501.0, 0.0)}
 
 
