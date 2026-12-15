@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "3da457a8af95e6c7702aaa17971c8529",
-  "updated_at": "2026-12-15T08:58:27Z",
-  "note": "running case_select entities.py (63 spans)"
+  "worker_conv": "7d56b0994de2b33dacbb1a8095b9352b",
+  "updated_at": "2026-12-15T13:12:03Z",
+  "note": "resumed on claude after quota stop; entities + handoff"
 }
