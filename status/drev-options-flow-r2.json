@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-15T01:25:16Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "38b6faecb2c63bf8777952cb21500496",
+  "pushed_refs": [
+    "refs/heads/design-verdict/r11-options-flow-consolidation"
+  ],
+  "updated_at": "2026-12-15T01:37:54Z",
+  "note": "verdict approve 9a1dd033265a (9d9c4b8f8c) fast-forward on 9bc5830451 to design-verdict/r11-options-flow-consolidation (lowercase verdict.md only); verdict_audit & ref_privacy green"
 }
