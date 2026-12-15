@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "33baa64c3739af92dc75c442e13876a3",
-  "updated_at": "2026-12-15T03:16:20Z",
-  "note": "preparing review verdict for PR #4295"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4295-ba1804d6",
+    "refs/heads/review/4295"
+  ],
+  "updated_at": "2026-12-15T03:17:15Z",
+  "note": "blocked PR #4295 at 72302d37; pushed probe/rev-4295-ba1804d6 and review/4295 at c3e746234e"
 }
