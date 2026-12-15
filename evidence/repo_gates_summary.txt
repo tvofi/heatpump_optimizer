@@ -1,0 +1,107 @@
+=== archscore vs merge-base 1e98006662ec5ac48051aeb9899efa2f28e9bb51 ===
+Architecture score: dS +0.0000 NULL
+=== structure.py ===
+RESULT module_excess_loc=21569 count
+RESULT name_kept_members=37 count
+RESULT seam_cut_total=415 count
+RESULT unloaded_package_imports=0 count
+RESULT thread_factor=1.0 ratio
+
+########## ratchet vs structure_budgets.json (recorded_at 41015b806c54) ##########
+  ok   class_excess_loc 16592 <= 16592
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 133 <= 133
+  ok   coordinator_multiassigned_attrs 100 <= 100
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_methods 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 3 <= 3
+  ok   functions_cc_over_15 25 <= 25
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 10 <= 10
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 7503 <= 7503
+  ok   max_method_loc 361 <= 361
+  ok   methods_over_150 14 <= 14
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 21569 <= 21569
+  ok   name_kept_members 37 <= 37
+  ok   seam_cut_total 415 <= 415
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+=== closure.py select ===
+########## scoped gate ##########
+  MODE: FULL -- every test script runs, nothing is scoped out.
+  reason: tests/closure.py changes the gate itself, so every closure is suspect
+=== check_scopes HEAD ===
+ref=cc93471b7a0e7adc6f02ae0bf4ca3f2147121275 seats=74
+ok D0 mode=cells seats=3 universe=3 [s1:3f/22873loc, s2:3f/22873loc, s3:3f/22873loc]
+ok D1 mode=cells seats=3 universe=121 [s1:121f/87426loc, s2:121f/87426loc, s3:121f/87426loc]
+ok D2 mode=cells seats=3 universe=121 [s1:121f/87426loc, s2:121f/87426loc, s3:121f/87426loc]
+ok D3 mode=cells seats=3 universe=203 [s1:12f/32027loc, s2:18f/18319loc, s3:173f/56679loc]
+ok D4 mode=cells seats=3 universe=18 [s1:18f/24050loc, s2:18f/24050loc, s3:18f/24050loc]
+FAIL D5 mode=cells seats=10 universe=1070 [s1:17f/0loc/0u, s2:450f/0loc/2266u, s3:62f/44391loc/3579u, s4:60f/62634loc/3943u, s5:83f/0loc/4490u, s6:115f/0loc/3790u, s7:1f/0loc/4454u, s8:186f/0loc/4630u, s9:71f/0loc/4324u, s10:42f/0loc/2536u]
+   over ledger.max_units 4500: s8 holds 4630 units
+FAIL D6 mode=files seats=11 universe=411 [s1:15f/0loc/4476u, s2:111f/0loc/4585u, s3:122f/87426loc/4350u, s4:1f/19599loc/3375u, s5:155f/0loc/3821u, s6:1f/0loc/2775u, s7:2f/0loc/2673u, s8:1f/0loc/2778u, s9:1f/0loc/2781u, s10:1f/0loc/2780u, s11:1f/0loc/2764u]
+   over ledger.max_units 4500: s2 holds 4585 units
+ok D7 mode=cells seats=3 universe=121 [s1:121f/87426loc, s2:121f/87426loc, s3:121f/87426loc]
+ok D8 mode=cells seats=3 universe=6 [s1:6f/4917loc, s2:6f/4917loc, s3:6f/4917loc]
+ok D9 mode=cells seats=3 universe=122 [s1:122f/107025loc, s2:122f/107025loc, s3:122f/107025loc]
+ok D10 mode=cells seats=3 universe=143 [s1:143f/107025loc, s2:143f/107025loc, s3:143f/107025loc]
+ok D11 mode=cells seats=3 universe=1688 [s1:1688f/0loc, s2:1688f/0loc, s3:1688f/0loc]
+ok D12 mode=cells seats=3 universe=121 [s1:121f/87426loc, s2:121f/87426loc, s3:121f/87426loc]
+ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D16 mode=cells seats=3 universe=121 [s1:121f/87426loc, s2:121f/87426loc, s3:121f/87426loc]
+ok D17 mode=cells seats=3 universe=128 [s1:128f/87426loc, s2:128f/87426loc, s3:128f/87426loc]
+ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok coverage tracked=20873 in_universe=1981 excluded=18892 unclassified=0
+ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite
+check_scopes_rc=1
+=== check_scopes base 1e98006662ec ===
+ref=1e98006662ec5ac48051aeb9899efa2f28e9bb51 seats=74
+ok D0 mode=cells seats=3 universe=3 [s1:3f/22873loc, s2:3f/22873loc, s3:3f/22873loc]
+ok D1 mode=cells seats=3 universe=121 [s1:121f/87426loc, s2:121f/87426loc, s3:121f/87426loc]
+ok D2 mode=cells seats=3 universe=121 [s1:121f/87426loc, s2:121f/87426loc, s3:121f/87426loc]
+ok D3 mode=cells seats=3 universe=203 [s1:12f/32027loc, s2:18f/18319loc, s3:173f/56679loc]
+ok D4 mode=cells seats=3 universe=18 [s1:18f/24050loc, s2:18f/24050loc, s3:18f/24050loc]
+FAIL D5 mode=cells seats=10 universe=1069 [s1:17f/0loc/0u, s2:450f/0loc/2266u, s3:62f/44391loc/3579u, s4:60f/62634loc/3943u, s5:83f/0loc/4490u, s6:115f/0loc/3790u, s7:1f/0loc/4454u, s8:186f/0loc/4629u, s9:71f/0loc/4324u, s10:41f/0loc/2523u]
+   over ledger.max_units 4500: s8 holds 4629 units
+FAIL D6 mode=files seats=11 universe=411 [s1:15f/0loc/4476u, s2:111f/0loc/4585u, s3:122f/87426loc/4350u, s4:1f/19599loc/3375u, s5:155f/0loc/3821u, s6:1f/0loc/2775u, s7:2f/0loc/2673u, s8:1f/0loc/2778u, s9:1f/0loc/2781u, s10:1f/0loc/2780u, s11:1f/0loc/2764u]
+   over ledger.max_units 4500: s2 holds 4585 units
+   static entry matches no classified path: .agents/skills/**
+ok D7 mode=cells seats=3 universe=121 [s1:121f/87426loc, s2:121f/87426loc, s3:121f/87426loc]
+ok D8 mode=cells seats=3 universe=6 [s1:6f/4917loc, s2:6f/4917loc, s3:6f/4917loc]
+ok D9 mode=cells seats=3 universe=122 [s1:122f/107025loc, s2:122f/107025loc, s3:122f/107025loc]
+ok D10 mode=cells seats=3 universe=143 [s1:143f/107025loc, s2:143f/107025loc, s3:143f/107025loc]
+ok D11 mode=cells seats=3 universe=1684 [s1:1684f/0loc, s2:1684f/0loc, s3:1684f/0loc]
+ok D12 mode=cells seats=3 universe=121 [s1:121f/87426loc, s2:121f/87426loc, s3:121f/87426loc]
+ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D16 mode=cells seats=3 universe=121 [s1:121f/87426loc, s2:121f/87426loc, s3:121f/87426loc]
+ok D17 mode=cells seats=3 universe=128 [s1:128f/87426loc, s2:128f/87426loc, s3:128f/87426loc]
+ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok coverage tracked=20868 in_universe=1977 excluded=18891 unclassified=0
+ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite
+check_scopes_base_rc=1
+=== selftest_wiring & selftest_scope ===
+selftest_wiring: 164 self-testing, 164 wired, 0 unwired
+selftest_wiring: 0 index gap(s)
+selftest_scope static: 133 gated step(s), 0 problem(s)
+=== mutation_table --pin-killed ===
+  475 unpinned site(s) of 9468 candidate sites, 475 at the ratchet base 1e98006662ec5ac48051aeb9899efa2f28e9bb51; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: no production code line added or modified against the base
+pin drivers: 38 of 38 recorded closures (scope changed: the scoped gate's selection; --scope full drives every closure)
+PIN KILLED -- 0 new unpinned site(s) against 1e98006662ec5ac48051aeb9899efa2f28e9bb51 to drive
+
+PIN KILLED: nothing to pin
+=== outside --self-test summary ===
+ok   the workflow scan finds a contributor-named value inside a run: block and on a run: line, and not under env:
+ok   the workflows were listed
+ok   no workflow expands a contributor-named value (head ref, title, body) inside a run: block
+ok   tests.yml's laneskip step carries the same-repository conjunct: a fork head restores no lane proof and always runs
+outside self-test: 266 checks, 0 failed

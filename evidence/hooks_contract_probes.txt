@@ -1,0 +1,15 @@
+=== .agents/hooks.json event structure ===
+hooks SessionStart 0 ['hooks'] has_command=False has_hooks=True
+hooks Stop 0 ['hooks'] has_command=False has_hooks=True
+hooks PreToolUse 0 ['hooks', 'matcher'] has_command=False has_hooks=True
+hooks PreToolUse 1 ['hooks', 'matcher'] has_command=False has_hooks=True
+=== agy_hook_bridge.py stop outputs ===
+stop rc=2 -> {"injectSteps": [{"systemMessage": {"systemMessage": "policy lint red"}}]}
+stop rc=0 warn -> {"injectSteps": [{"systemMessage": {"systemMessage": "dirty prod warning"}}]}
+=== agy_hook_bridge.py _pre_edit_input field mapping ===
+write_to_file(TargetFile+CodeContent) -> {'tool_name': 'Edit', 'cwd': '/repo', 'tool_input': {'file_path': '/repo/RELEASE_NOTES.md'}}
+replace_file_content(TargetFile+ReplacementContent) -> {'tool_name': 'Edit', 'cwd': '/repo', 'tool_input': {'file_path': '/repo/RELEASE_NOTES.md'}}
+write_file(Path+Content) -> {'tool_name': 'Edit', 'cwd': '/repo', 'tool_input': {'file_path': '/repo/RELEASE_NOTES.md', 'content': '## v9.9.9\n'}}
+edit_file(Path+Replacement) -> {'tool_name': 'Edit', 'cwd': '/repo', 'tool_input': {'file_path': '/repo/RELEASE_NOTES.md', 'new_string': '## v9.9.9\n'}}
+=== agy_hook_bridge.py _repo_root cwd_hint bypass check ===
+cwd_hint resolves to t1 even with fallback=t2 -> True

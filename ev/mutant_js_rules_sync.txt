@@ -1,0 +1,38 @@
+=== mutant rules_sync escCell in archive ===
+  ok   initial sync generates artifacts without drift
+  ok   second sync is deterministic no-op (wrote === 0)
+  ok   null control: --check immediately after sync reports 0 drift
+  ok   generates .agents/skills/steward/SKILL.md
+  ok   generates .agents/skills/policy-rules/SKILL.md
+  ok   generates .agents/hooks.json
+  ok   policy-rules index links canonical source without duplicating prose
+  ok   hooks.json has <AGY> matchers and omits PreInvocation
+  FAIL escCell escapes backslashes before pipes and folds newlines
+  FAIL policy-rules skill escapes backslash+pipe in table cells
+  ok   drift detected when steward skill is modified
+  ok   drift detected when policy-rules skill is modified
+  ok   drift detected when hooks.json is modified
+  ok   orphan under .agents/skills/ detected
+  ok   always-on file under .agents/rules/ detected
+  ok   null control: clean again after orphan removal
+  ok   renderAgentsHooks refuses unmapped hook event cleanly
+
+15 passed, 2 failed
+rules_sync_mut_rc=1
+=== mutant policy_lint GENERATED_PREFIX in archive ===
+    at file:///tmp/tmp.0kpr2PB6jq/tools/policy/policy_lint.mjs:8359:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25) {
+  status: 128,
+  signal: null,
+  output: [
+    null,
+    '',
+    'fatal: not a git repository (or any of the parent directories): .git\n'
+  ],
+  pid: 1283351,
+  stdout: '',
+  stderr: 'fatal: not a git repository (or any of the parent directories): .git\n'
+}
+
+Node.js v22.23.5
+lint_mut_rc=1
