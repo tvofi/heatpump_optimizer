@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T00:05:34Z",
+  "updated_at": "2026-12-15T00:14:28Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-15T00:05:34Z",
-      "step": "running tools/pr/ci_predict.py --base origin/main"
+      "last_activity_at": "2026-12-15T00:14:28Z",
+      "step": "running derive_closures config_flow_steps and policy_lint"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-15T00:05:34Z",
-      "step": "running tests/case_select.py run tests/features_plan.py"
+      "last_activity_at": "2026-12-15T00:14:28Z",
+      "step": "running case_select features_plan.py"
     },
     {
       "id": "drev-docs-truth",
       "role": "design-review",
       "started_at": "2026-12-14T23:57:55Z",
-      "last_activity_at": "2026-12-15T00:05:34Z",
-      "step": "reviewing design/r11-docs-truth-audit"
+      "last_activity_at": "2026-12-15T00:14:28Z",
+      "step": "verifying design/r11-docs-truth-audit baseline"
     }
   ],
-  "load_avg": "1.86",
-  "mem_free_mb": 6841,
-  "note": "3/3 active (at cap; holding drev-options-flow); 0 free slots"
+  "load_avg": "10.62",
+  "mem_free_mb": 4722,
+  "note": "3/3 active (at cap; queue empty); 0 free slots"
 }
