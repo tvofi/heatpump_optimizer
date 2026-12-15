@@ -1,26 +1,33 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T00:17:04Z",
+  "updated_at": "2026-12-15T00:26:47Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-15T00:14:09Z",
-      "step": "running derive_closures config_flow_steps and policy_lint"
+      "last_activity_at": "2026-12-15T00:25:23Z",
+      "step": "running derive_closures features_inputs"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-15T00:14:15Z",
-      "step": "running case_select features_plan.py"
+      "last_activity_at": "2026-12-15T00:25:23Z",
+      "step": "running case_select features_plan and doc_claims"
+    },
+    {
+      "id": "fix-4299-r3",
+      "role": "fixer",
+      "started_at": "2026-12-15T00:26:47Z",
+      "last_activity_at": "2026-12-15T00:26:47Z",
+      "step": "repairing agy_cloud_health.py throwaway_git failure on PR #4299"
     }
   ],
-  "load_avg": "7.37",
-  "mem_free_mb": 6365,
-  "note": "completed drev-docs-truth; 2/3 active (queue empty); 1 free slot"
+  "load_avg": "3.21",
+  "mem_free_mb": 6224,
+  "note": "3/3 active (queue empty; dispatched fix-4299-r3); 0 free slots"
 }
