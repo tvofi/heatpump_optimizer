@@ -307,7 +307,14 @@ function isAlwaysLoaded(rel) {
 // would still have printed `TOTAL: 0`. This is the same argument
 // closure.orphan_files() makes about the gate -- a file that is neither matched
 // nor deliberately excluded is an oversight, not a pass.
-const POLICY_DIRS = [/^\.cursor\/rules\//, /^\.claude\/rules\//, /^\.claude\/skills\//, /^\.agents\/skills\//, /^tools\/audit\/briefs\//, /^dev\/governance\//]
+const POLICY_DIRS = [
+  /^\.cursor\/rules\//,
+  /^\.claude\/rules\//,
+  /^\.claude\/skills\//,
+  /^\.agents\/skills\//,
+  /^tools\/audit\/briefs\//,
+  /^dev\/governance\//,
+]
 // The one deliberate exclusion: write-once evidence committed under briefs/.
 const POLICY_DIR_EXCLUDE = [
   /^tools\/audit\/briefs\/.*\.(json|txt|png|svg)$/,
