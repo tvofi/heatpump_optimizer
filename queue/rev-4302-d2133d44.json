@@ -1,0 +1,14 @@
+{
+  "id": "rev-4302-d2133d44",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r11-antigravity-adoptions-pr",
+  "pr": 4302,
+  "head": "d2133d44a5829dd73565fd9230bab2d6170412ed",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4302-d2133d44.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4302-*"
+  ],
+  "created_at": "2026-12-15T05:36:24Z"
+}
