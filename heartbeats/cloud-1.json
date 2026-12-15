@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T13:12:06Z",
+  "updated_at": "2026-12-15T13:18:26Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:04:23Z",
-      "last_activity_at": "2026-12-15T13:12:06Z",
-      "step": "resumed on claude"
+      "last_activity_at": "2026-12-15T13:18:25Z",
+      "step": "finishing verification (claude)"
     },
     {
       "id": "fix-4295-r2",
       "role": "fixer",
       "started_at": "2026-12-15T03:19:00Z",
-      "last_activity_at": "2026-12-15T13:12:06Z",
-      "step": "resumed on claude"
+      "last_activity_at": "2026-12-15T13:18:25Z",
+      "step": "final verifier chain (claude)"
     },
     {
       "id": "fix-4297-mergemain",
       "role": "fixer",
       "started_at": "2026-12-15T07:50:25Z",
-      "last_activity_at": "2026-12-15T13:12:06Z",
-      "step": "resumed on claude"
+      "last_activity_at": "2026-12-15T13:18:25Z",
+      "step": "entities + handoff (claude)"
     }
   ],
-  "load_avg": "0.43",
-  "mem_free_mb": 7268,
+  "load_avg": "3.05",
+  "mem_free_mb": 6998,
   "note": "polling: 3/3 active (claude)"
 }
