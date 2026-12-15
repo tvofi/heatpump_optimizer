@@ -1,19 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T06:15:11Z",
+  "updated_at": "2026-12-15T06:21:48Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T06:15:11Z",
-      "step": "running brief_lint and mutation_table sweep"
+      "last_activity_at": "2026-12-15T06:21:48Z",
+      "step": "running prepr"
+    },
+    {
+      "id": "rev-4297-149895bb",
+      "role": "reviewer",
+      "started_at": "2026-12-15T06:21:48Z",
+      "last_activity_at": "2026-12-15T06:21:48Z",
+      "step": "claimed on cloud-2"
     }
   ],
-  "load_avg": "2.79",
-  "mem_free_mb": 6961,
-  "note": "polling queue; 1 active subagent(s)"
+  "load_avg": "0.99",
+  "mem_free_mb": 6641,
+  "note": "polling queue; 2 active subagent(s)"
 }
