@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T03:01:47Z",
+  "updated_at": "2026-12-15T03:09:17Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T03:01:47Z",
+      "last_activity_at": "2026-12-15T03:09:16Z",
       "step": "running mutation_table --pin-killed --scripts tests/features_surface.py on PR #4298"
     },
     {
       "id": "fix-4301-wood",
       "role": "fixer",
       "started_at": "2026-12-14T22:47:25Z",
-      "last_activity_at": "2026-12-15T03:01:47Z",
+      "last_activity_at": "2026-12-15T03:09:16Z",
       "step": "running tests/doc_claims.py verification on PR #4301"
     },
     {
       "id": "fix-n-confounded-learner",
       "role": "fixer",
-      "started_at": "2026-12-15T03:01:47Z",
-      "last_activity_at": "2026-12-15T03:01:47Z",
-      "step": "claimed; dispatching fixer for R11-N-CONFOUNDED-LEARNER (#3760)"
+      "started_at": "2026-12-15T03:01:48Z",
+      "last_activity_at": "2026-12-15T03:09:16Z",
+      "step": "reproducing #3760/#4290 slab restart and auditing coordinator.py"
     }
   ],
-  "load_avg": "2.63",
-  "mem_free_mb": 6187,
+  "load_avg": "4.38",
+  "mem_free_mb": 5989,
   "note": "polling queue; 3 active subagent(s)"
 }
