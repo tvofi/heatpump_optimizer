@@ -2,6 +2,6 @@
   "state": "claimed",
   "worker": "cloud-1",
   "worker_conv": "33baa64c3739af92dc75c442e13876a3",
-  "updated_at": "2026-12-15T00:44:55Z",
-  "note": "dispatched PR #4295 review on cloud-1"
+  "updated_at": "2026-12-15T01:02:23Z",
+  "note": "running tests/doc_claims.py and config/parameter checks for PR #4295"
 }
