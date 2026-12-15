@@ -501,7 +501,7 @@ def _self_test() -> int:
             cases.append((res == (0, json.dumps(want) + "\n", ""), f"main {ev} fails open to {want} when handle_event raises (cwd={bad_cwd!r})"))
     cases.extend([
         (_main_io([], "") == (0, "{}\n", ""), "main with no event arg returns 0 and emits {}"),
-        (_main_io(["--bogus"], "")[0:2] == (2, ""), "main refuses an unknown --flag with exit 2 and no stdout"),
+        (_main_io(["--bogus"], "")[0:2] == (2, "") and "--bogus" in _main_io(["--bogus"], "")[2], "main refuses an unknown --flag with exit 2, no stdout, and names it on stderr"),
         (_main_io(["--self-test", "x"], "")[0:2] == (2, ""), "main refuses --self-test with trailing args with exit 2"),
     ])
     for ev, want in (("pre-bash", b'{"decision": "allow"}\n'), ("stop", b"{}\n")):
@@ -512,7 +512,9 @@ def _self_test() -> int:
         ))
     cli_bogus = subprocess.run([sys.executable, "-I", __file__, "--bogus"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
     cases.append((cli_bogus.returncode == 2 and cli_bogus.stdout == "", "CLI exits 2 on an unknown --flag"))
-    if os.environ.get(_NESTED_ENV) != "1":
+    if os.environ.get(_NESTED_ENV) == "1":
+        cases.append((False, "forced failure (nested run only: proves a failed case exits 1)"))
+    else:
         cli_st = subprocess.run(
             [sys.executable, "-I", __file__, "--self-test"],
             capture_output=True,
@@ -523,8 +525,8 @@ def _self_test() -> int:
         last = cli_st.stdout.strip().splitlines()[-1:] or [""]
         ran = last[0].split(" passed, ")[0]
         cases.append((
-            cli_st.returncode == 0 and ran.isdigit() and int(ran) == len(cases) and last[0].endswith(" passed, 0 failed"),
-            "CLI --self-test runs the suite (nested run counts its tests)",
+            cli_st.returncode == 1 and ran.isdigit() and int(ran) == len(cases) and last[0].endswith(" passed, 1 failed"),
+            "CLI --self-test runs the suite and exits 1 on a failed case (nested run with one forced failure)",
         ))
 
     passed = 0
