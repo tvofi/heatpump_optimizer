@@ -2,6 +2,6 @@
   "state": "claimed",
   "worker": "cloud-1",
   "worker_conv": "d0d5395e61b79e33e002e4a263555ced",
-  "updated_at": "2026-12-15T07:50:31Z",
-  "note": "mutation_table pin-killed shard 3/3"
+  "updated_at": "2026-12-15T08:05:45Z",
+  "note": "mutation_table pin-killed shard 5/5"
 }
