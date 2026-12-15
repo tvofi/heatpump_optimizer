@@ -1,0 +1,14 @@
+{
+  "id": "rev-4295-72302d37",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r11-outside-hybrid-source-p4",
+  "pr": 4295,
+  "head": "72302d372700a08ab742bba535c8a99bc85d4f76",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4295-72302d37.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4295-*"
+  ],
+  "created_at": "2026-12-15T00:40:36Z"
+}
