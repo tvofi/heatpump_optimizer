@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T04:27:33Z",
+  "updated_at": "2026-12-15T04:34:10Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -9,18 +9,18 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T04:27:33Z",
-      "step": "pinning killed mutants"
+      "last_activity_at": "2026-12-15T04:34:10Z",
+      "step": "running tests/structure.py"
     },
     {
       "id": "fix-n-confounded-learner",
       "role": "fixer",
       "started_at": "2026-12-15T03:01:48Z",
-      "last_activity_at": "2026-12-15T04:27:33Z",
-      "step": "running verification"
+      "last_activity_at": "2026-12-15T04:34:10Z",
+      "step": "running doc_claims and gate checks"
     }
   ],
-  "load_avg": "2.75",
-  "mem_free_mb": 6404,
+  "load_avg": "2.89",
+  "mem_free_mb": 6577,
   "note": "polling queue; 2 active subagent(s)"
 }
