@@ -322,7 +322,7 @@ gantt
 | R11-D12-METER-STANDBY-RESIDUAL | CORE | 1 | done | - | opus/opus | - | Owns carry 0 of R11-D12-idle-floor (body item cef61ff5): the compressor-start counter's meter threshold thermal_model.on_threshold_kw = max(0.1, half the con... |  |
 | R11-D12-WOOD-MIX-PROBE-TEXT | CORE | 1 | done | - | opus/opus | - | Owns carries 889297f5 and 08f6bf71 of R11-D12-wood-plant (#4147, design item W5). |  |
 | R11-D3-PINS-ok-value | CORE | 1 | done | - | opus/opus | - | Owns review item bb5e098c of R11-D12-wood-plant (#4147 verdict comment 7471249538). |  |
-| R11-DOCS-SCREENSHOTS-CARD | DOCS | 1 | not-started | - | opus/opus | - | Part 2 of the owner item R11-DOCS-SCREENSHOTS (tvofi 2026-12-05 22:45Z: "I want every .png that shows the card, config flow etc to be verified against the la... |  |
+| R11-DOCS-SCREENSHOTS-CARD | DOCS | 1 | in-progress | - | opus/opus | - | Part 2 of the owner item R11-DOCS-SCREENSHOTS (tvofi 2026-12-05 22:45Z: "I want every .png that shows the card, config flow etc to be verified against the la... |  |
 | R11-HOTFIX-CODESCAN-CARRIED | C | 1 | done | - | opus/opus | - | CI hotfix (CI tooling not frozen, ruling 2026-12-06), proposal P-R11-MO-CODESCAN-CARRIED. |  |
 | R11-NIGHTLY-COLD-RANK | CORE | 1 | done | - | opus/opus | - | Design re-cut of D0-s3-02 (#3736's cold all-off ranking in HeatPumpOptimizer._solve_space's commit stage) for PR #4183 (fix/r11-nightly-slow-lane), which mus... |  |
 | R11-CI-SELFTEST-TIMEOUT | C | 1 | done | - | opus/opus | - | CI hotfix (CI tooling not frozen, ruling 2026-12-06): main's governance / instrument-self-tests push job is cancelled at its 120-minute timeout (job 14827891... |  |
@@ -390,7 +390,7 @@ gantt
 | R11-OPTIONS-FLOW-CONSOLIDATION | C | 3 | not-started | - | -/- | - | Owner directive (2026-12-14): consolidate `OptionsFlowHandler` in `custom_components/heatpump_optimizer/config_flow.py` (`_OPTION_PAGES`, `async_step_init`,... |  |
 | R11-DOCS-TRUTH-AUDIT | DOCS | 4 | not-started | - | -/- | - | Owner directive (2026-12-14): run a small set of capable audit agents to perform a full truthing read-through of `README.md` and user documentation (`docs/se... |  |
 | R11-CLOSEOUT-BRANCH-CLEANUP | IN | 5 | not-started | - | -/- | - | Owner directive (2026-12-14): at Round 11 closure, after all other Round 11 pull requests have merged, clean up obsolete remote branches on origin so at most... |  |
-| R11-N-CONFOUNDED-LEARNER | CORE | 1 | not-started | **#3760** | -/- | - | Routed from R11-D12-TWOZONE-LEARNER-P2 carry 1 (36117e2512) and Issue #3760 (class N-confounded-learner): verify all 7 sweep instances listed in dev/audit/ro... |  |
+| R11-N-CONFOUNDED-LEARNER | CORE | 1 | in-progress | **#3760** | -/- | - | Routed from R11-D12-TWOZONE-LEARNER-P2 carry 1 (36117e2512) and Issue #3760 (class N-confounded-learner): verify all 7 sweep instances listed in dev/audit/ro... |  |
 
 ## ETA
 
