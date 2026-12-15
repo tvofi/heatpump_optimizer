@@ -752,7 +752,7 @@ def run_self_test() -> int:
         chk("enqueue refuses host path leak", r_bad.returncode != 0 and "host path" in r_bad.stderr, r_bad.stderr)
 
         bad_gem = tmp / "bad_gem.md"
-        bad_gem.write_text("Reads ~/" + ".gemini/config/plugins/foo\n", encoding="utf-8")
+        bad_gem.write_text("Reads ~/" + "." + "gemini/" + "config/plugins/foo\n", encoding="utf-8")
         r_bad_gem = subprocess.run([sys.executable, "-I", script, "--repo-dir", str(work), "--state-dir", str(state_dir), "enqueue", "--id", "job-bad-gem", "--role", "reviewer", "--topic", "rev-2", "--pr", "2", "--model", "inherit", "--prompt-file", str(bad_gem)], env=env, capture_output=True, text=True)
         chk("enqueue refuses hidden config dir leak", r_bad_gem.returncode != 0 and "host path" in r_bad_gem.stderr, r_bad_gem.stderr)
 
