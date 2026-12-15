@@ -1,9 +1,9 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T00:07:29Z",
+  "updated_at": "2026-12-15T00:07:33Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-14T22:47:25Z",
       "last_activity_at": "2026-12-15T00:07:28Z",
       "step": "running arch_score_head & repair checks on PR #4301 (e8a30d02)"
+    },
+    {
+      "id": "drev-options-flow",
+      "role": "design-review",
+      "started_at": "2026-12-15T00:07:28Z",
+      "last_activity_at": "2026-12-15T00:07:28Z",
+      "step": "claimed; dispatching adversarial design-review of design/r11-options-flow-consolidation"
     }
   ],
-  "load_avg": "2.88",
-  "mem_free_mb": 6566,
-  "note": "polling queue; 2 active subagent(s)"
+  "load_avg": "2.97",
+  "mem_free_mb": 6502,
+  "note": "polling queue; 3 active subagent(s)"
 }
