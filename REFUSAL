@@ -1,0 +1,305 @@
+PREDICT tests / closures UNDER-SCOPED custom_components/heatpump_optimizer/scenario_offer.py: read by 3 script(s) whose closure omits it (tests/entities.py, tests/features.py, tests/features_plan.py), a new import from custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/coordinator.py, ...
+PREDICT tests / closures UNDER-SCOPED custom_components/heatpump_optimizer/scenario_savings.py: read by 3 script(s) whose closure omits it (tests/entities.py, tests/features.py, tests/features_plan.py), a new import from custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/coordinator.py, ...
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:2766 GUARD_OFF: if self._reconfigure_entry is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:607 RETURN_DEL: return comparable_ts(raw, reference, local_fn=dt_util.as_loc
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/drift.py:64 BOOLOP: if ts.tzinfo is None and reference.tzinfo is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/drift.py:64 GUARD_OFF: if ts.tzinfo is None and reference.tzinfo is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/drift.py:66 BOOLOP: if ts.tzinfo is not None and reference.tzinfo is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/drift.py:66 GUARD_OFF: if ts.tzinfo is not None and reference.tzinfo is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/drift.py:68 RETURN_DEL: return ts
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:416 GUARD_OFF: if settled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:420 RETURN_DEL: return settled
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:535 BOOLOP: if isinstance(entry, dict) and not name.startswith(SCENARIO_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:573 GUARD_OFF: if row is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:585 BOOLOP: if name.startswith(FUEL_LINE_PREFIX) and isinstance(entry :=
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:648 CMP_BOUND: stored_sek = 0.0 if cop is None or actual["kwh"] <= 0 else s
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:653 GUARD_OFF: if factor is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:799 BOOLOP: if not name.startswith("reason:") and not name.startswith(SC
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/repairs.py:80 CMP_BOUND*2: if factor is None or not (0.001 <= factor <= 1000.0):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/repairs.py:80 GUARD_OFF: if factor is None or not (0.001 <= factor <= 1000.0):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/repairs.py:139 RETURN_DEL: return self.async_create_entry(data={})
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/repairs.py:159 GUARD_OFF: if issue_id == "scenario_external_offer":
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:62 RETURN_DEL: return QuarantiningStore(hass, SCENARIO_OFFER_STORE_VERSION,
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:78 RETURN_DEL: return state
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:110 RETURN_DEL: return next((e for e in entries if e.entry_id == entry_id), 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:120 GUARD_OFF: if "marketplace" in comps:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:122 GUARD_OFF: if "hacs" in comps:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:124 RETURN_DEL: return f"https://github.com/{EXTERNAL_REPO}#installation"
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:128 GUARD_OFF: if EXTERNAL_INTEGRATION_DOMAIN in _hass_components(hass):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:131 BOOLOP: if entries is not None and entries.async_entries(EXTERNAL_IN
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:131 GUARD_OFF: if entries is not None and entries.async_entries(EXTERNAL_IN
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:135 RETURN_DEL: return integration is not None
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:143 GUARD_OFF: if cfg.scenario_savings_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:146 GUARD_OFF: if offer["install_declined"] or offer["connect_declined"] or
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:150 RETURN_DEL: return tmpl.format(install_url=install_url_for(hass))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:156 RETURN_DEL: return attrs if isinstance(attrs, dict) else None
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:160 GUARD_OFF: if getattr(entry, "entity_category", None) is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:162 GUARD_OFF: if str(getattr(entry, "unique_id", "") or "").endswith(("_st
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:165 BOOLOP: return attrs is not None and attrs.get("hypothetical") is Fa
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:165 RETURN_DEL: return attrs is not None and attrs.get("hypothetical") is Fa
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:174 BOOLOP: if getattr(entry, "platform", None) == EXTERNAL_INTEGRATION_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:184 GUARD_OFF: if getattr(entry, "platform", None) != EXTERNAL_INTEGRATION_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:186 GUARD_OFF: if not str(entry.entity_id).startswith("sensor.") or _is_exc
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:189 GUARD_OFF: if attrs is not None and attrs.get("hypothetical") is True a
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:193 RETURN_DEL: return sorted(preferred) or sorted(fallback)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:204 GUARD_OFF: if not entity_id:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:207 GUARD_OFF: if source == c.SCENARIO_SOURCE_EXTERNAL:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:210 BOOLOP: if entry is not None and getattr(entry, "platform", None) !=
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:210 GUARD_OFF: if entry is not None and getattr(entry, "platform", None) !=
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:212 BOOLOP: if entity_id in set(excluded_external_entities(hass)) or (at
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:212 GUARD_OFF: if entity_id in set(excluded_external_entities(hass)) or (at
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:214 GUARD_OFF: if attrs is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:216 CMP_BOUND: if ent_cur is not None and ent_cur != feed_currency and abs(
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:216 GUARD_OFF: if ent_cur is not None and ent_cur != feed_currency and abs(
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:218 RETURN_DEL: return {}
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:256 RETURN_DEL: return None
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:257 CMP_BOUND*2: if not math.isfinite(val) or (gt_zero and val <= 0.0) or (mi
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:257 GUARD_OFF: if not math.isfinite(val) or (gt_zero and val <= 0.0) or (mi
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:259 RETURN_DEL: return None
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:260 RETURN_DEL: return val
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:270 GUARD_OFF: if not bool(merged.get(c.CONF_SCENARIO_SAVINGS_ENABLED)):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:275 BOOLOP: if source == c.SCENARIO_SOURCE_TEMPLATE and template == c.SC
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:275 GUARD_OFF: if source == c.SCENARIO_SOURCE_TEMPLATE and template == c.SC
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:277 RETURN_DEL: return errors
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:278 BOOLOP: if source == c.SCENARIO_SOURCE_TEMPLATE and template == c.SC
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:278 GUARD_OFF: if source == c.SCENARIO_SOURCE_TEMPLATE and template == c.SC
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:281 RETURN_DEL: return errors
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:283 GUARD_OFF: if factor is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:292 GUARD_OFF: if not await _external_installed(hass):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:296 GUARD_OFF: if not hpo_entries:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:300 GUARD_OFF: if cfg.scenario_savings_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:303 GUARD_OFF: if offer["install_declined"] or offer["connect_declined"] or
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:317 GUARD_OFF: if getattr(hass, "is_running", True):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:338 GUARD_OFF: if cb is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:348 GUARD_OFF: if str(getattr(item, "unique_id", "")).endswith(suffix):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:350 RETURN_DEL: return None
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:355 BOOLOP: if attrs is not None and attrs.get("statistic_id"):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:355 GUARD_OFF: if attrs is not None and attrs.get("statistic_id"):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:359 GUARD_OFF: if item is None or getattr(item, "platform", None) != EXTERN
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:363 BOOLOP: suffix = uid.removeprefix(prefix) if prefix and uid.startswi
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:364 RETURN_DEL: return f"{EXTERNAL_INTEGRATION_DOMAIN}:{suffix}" if suffix e
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:368 GUARD_OFF: if dst == "kWh":
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:369 GUARD_OFF: if src_unit == "Wh":
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:371 GUARD_OFF: if src_unit == "MWh":
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:373 RETURN_DEL: return val
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:374 GUARD_OFF: if dst == "kW":
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:376 GUARD_OFF: if dst == "°C":
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:378 RETURN_DEL: return val
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:388 BOOLOP: ent_id and (cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNA
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:394 GUARD_OFF: if cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL and st 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:396 RETURN_DEL: return price, status, label
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:409 GUARD_OFF: if not cfg.scenario_savings_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:432 GUARD_OFF: if not cfg.scenario_savings_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:435 RETURN_DEL: return {"scenario_price": entry_live_scenario_state(hass, cf
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:449 CMP_BOUND: if earliest is None or m_start < earliest:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:449 GUARD_OFF: if earliest is None or m_start < earliest:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:451 RETURN_DEL: return cutoffs, earliest
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:465 BOOLOP: scen_ent_id and cfg.scenario_source == c.SCENARIO_SOURCE_EXT
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:499 BOOLOP: return pair[1].get("unit_of_measurement") if pair and isinst
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:499 RETURN_DEL: return pair[1].get("unit_of_measurement") if pair and isinst
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:509 GUARD_OFF: if not sid or sid not in stats:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:515 GUARD_OFF: if val is None or not math.isfinite(float(val)):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:519 RETURN_DEL: return out
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:529 GUARD_OFF: if not sid:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:533 RETURN_DEL: return out
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:545 GUARD_OFF: if not sid or sid not in stats:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:549 BOOLOP: if cur_cand and scen_cur is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:549 GUARD_OFF: if cur_cand and scen_cur is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:554 GUARD_OFF: if val is None or not math.isfinite(float(val)):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:557 RETURN_DEL: return scen_price, scen_cur
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:588 BOOLOP: fee_h = (fee_schedule.fixed + fee_map[ts]) if (fee_schedule.
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:591 BOOLOP: if raw_pid and raw_pid in stats:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:591 GUARD_OFF: if raw_pid and raw_pid in stats:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:618 GUARD_OFF: if not ctx.cfg.scenario_savings_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:622 GUARD_OFF: if not pending:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:625 RETURN_DEL: return "ok"
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:628 GUARD_OFF: if "recorder" not in _hass_components(hass) or earliest is N
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:632 RETURN_DEL: return status
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:642 RETURN_DEL: return stats, meta
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:646 GUARD_OFF: if scenario_savings.scenario_basis(ctx.cfg) != basis_before:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:653 RETURN_DEL: return status
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:656 BOOLOP: if cur is not None and _BACKFILL_TASKS.get(key) is cur:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:674 BOOLOP: if prev is not None and not prev.done():
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:683 GUARD_OFF: if task is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:697 GUARD_OFF: if not config.scenario_savings_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:707 GUARD_OFF: if on_unload is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:720 GUARD_OFF: if not cfg.scenario_savings_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:723 GUARD_OFF: if rt is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:748 GUARD_OFF: if getattr(flow, "_reconfigure_entry", None) is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:750 RETURN_DEL: return await flow.async_step_user_sensors()
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:754 GUARD_OFF: if want_scen:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:770 GUARD_OFF: if user_input is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:806 BOOLOP: if user_input is not None and res.get("type") != "form":
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:809 BOOLOP: if was_enabled and not now_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:811 BOOLOP: elif not was_enabled and now_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:811 GUARD_OFF: elif not was_enabled and now_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:820 RETURN_DEL: return validate_scenario_input(flow.hass, cleaned, current)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:34 GUARD_OFF: if TYPE_CHECKING:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:55 CONST: MIN_SCENARIO_COVERAGE = 0.5
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:82 RETURN_DEL: return (zlib.crc32(raw) & 0xFFFFFFFF) + 1
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:87 GUARD_OFF: if cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:89 GUARD_OFF: if cfg.scenario_template == c.SCENARIO_TEMPLATE_SCALED:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:91 GUARD_OFF: if cfg.scenario_template == c.SCENARIO_TEMPLATE_ENTITY:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:93 RETURN_DEL: return f"{cfg.scenario_flat_price:g} {currency}/kWh"
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:98 RETURN_DEL: return utc_instant(when).replace(minute=0, second=0, microse
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:107 RETURN_DEL: return start_local.astimezone(timezone.utc), end_local.astim
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:113 GUARD_OFF: if not isinstance(entry, dict):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:116 GUARD_OFF: if isinstance(lines, dict):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:118 GUARD_OFF: if name.startswith(SCENARIO_LINE_PREFIX):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:121 GUARD_OFF: if isinstance(meta, dict):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:133 RETURN_DEL: return int(round(val)) if val is not None else None
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:139 RETURN_DEL: return c.finite_float(entry.get("sum"), 0.0) if isinstance(e
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:148 GUARD_OFF: if not isinstance(attrs, dict) or not attrs:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:150 BOOLOP: if cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL and att
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:150 GUARD_OFF: if cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL and att
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:153 GUARD_OFF: if isinstance(rows, PriceFailure) or not rows:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:157 CMP_BOUND: if factor <= 0 or not math.isfinite(factor):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:157 GUARD_OFF: if factor <= 0 or not math.isfinite(factor):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:159 CMP_BOUND: if ent_cur is not None and ent_cur != feed_currency and abs(
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:159 GUARD_OFF: if ent_cur is not None and ent_cur != feed_currency and abs(
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:161 RETURN_DEL: return rows, "ok"
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:167 BOOLOP: return (val, "ok") if math.isfinite(val) and val >= 0.0 else
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:167 CMP_BOUND: return (val, "ok") if math.isfinite(val) and val >= 0.0 else
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:167 RETURN_DEL: return (val, "ok") if math.isfinite(val) and val >= 0.0 else
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:168 GUARD_OFF: if cfg.scenario_template == c.SCENARIO_TEMPLATE_SCALED:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:169 GUARD_OFF: if spot_price is None or not math.isfinite(spot_price):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:172 RETURN_DEL: return (val, "ok") if math.isfinite(val) else (None, "ok")
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:173 RETURN_DEL: return None, "entity_unavailable"
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:184 GUARD_OFF: if entity_state is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:188 GUARD_OFF: if raw_state in ("unknown", "unavailable", "") and not (isin
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:192 GUARD_OFF: if status != "ok" or rows is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:205 GUARD_OFF: if not pairs:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:208 GUARD_OFF: if idx is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:211 RETURN_DEL: return (price, "ok") if math.isfinite(price) else (None, "en
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:224 GUARD_OFF: if not cfg.scenario_savings_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:231 RETURN_DEL: return _resolve_entity_price(cfg, feed_currency, entity_stat
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:243 GUARD_OFF: if open_m not in ledger.months:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:246 BOOLOP: if old_basis is not None and old_basis != basis:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:246 GUARD_OFF: if old_basis is not None and old_basis != basis:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:249 BOOLOP: if old_start is not None and old_basis == basis:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:249 GUARD_OFF: if old_start is not None and old_basis == basis:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:254 RETURN_DEL: return basis, cutoff
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:267 GUARD_OFF: if old_basis is not None and old_basis != basis:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:270 GUARD_OFF: if old_basis is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:274 RETURN_DEL: return True
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:276 CMP_BOUND: return start_meta is None or when_utc.timestamp() >= start_m
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:276 RETURN_DEL: return start_meta is None or when_utc.timestamp() >= start_m
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:293 GUARD_OFF: if not cfg.scenario_savings_enabled or not primary_settled o
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:295 CMP_BOUND: if dt <= 0 or not math.isfinite(dt) or not math.isfinite(act
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:295 GUARD_OFF: if dt <= 0 or not math.isfinite(dt) or not math.isfinite(act
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:298 GUARD_OFF: if not _prepare_booking_month(ledger, when, when_utc, scenar
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:301 GUARD_OFF: if scen_price is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:308 BOOLOP: if comfort_kw is not None and comfort_kw > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:308 CMP_BOUND: if comfort_kw is not None and comfort_kw > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:308 GUARD_OFF: if comfort_kw is not None and comfort_kw > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:316 GUARD_OFF: if schedule.mode in (MODE_NONE, MODE_ENTITY):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:318 GUARD_OFF: if schedule.mode != MODE_RULES:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:323 BOOLOP: if rule.rate == 0.0 or (rule.months is not None and mon_num 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:323 GUARD_OFF: if rule.rate == 0.0 or (rule.months is not None and mon_num 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:325 GUARD_OFF: if rule.days is not None or rule.hours is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:328 RETURN_DEL: return total
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:333 GUARD_OFF: if cfg.scenario_source != c.SCENARIO_SOURCE_TEMPLATE:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:336 GUARD_OFF: if tpl == c.SCENARIO_TEMPLATE_FLAT:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:338 GUARD_OFF: if tpl != c.SCENARIO_TEMPLATE_SCALED:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:342 CMP_BOUND: if abs(alpha - 1.0) < 1e-12:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:342 GUARD_OFF: if abs(alpha - 1.0) < 1e-12:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:344 RETURN_DEL: return (alpha, beta + (1.0 - alpha) * f0) if f0 is not None 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:356 GUARD_OFF: if clear:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:360 GUARD_OFF: if live_start is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:374 GUARD_OFF: if not isinstance(mdata, dict) or "savings_baseline" not in 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:378 CMP_BOUND: if settled_h <= 0 or coeffs is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:390 CMP_BOUND: if src["kwh"] > 0 or src_name != SAVINGS_COMFORT_LINE:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:390 GUARD_OFF: if src["kwh"] > 0 or src_name != SAVINGS_COMFORT_LINE:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:394 RETURN_DEL: return True
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:404 GUARD_OFF: if not cfg.scenario_savings_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:410 GUARD_OFF: if "savings_baseline" not in (mdata.get("lines") or {}):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:412 GUARD_OFF: if _meta_int(ledger, month, SCENARIO_BACKFILL_BASIS_META) ==
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:414 GUARD_OFF: if _apply_analytical_month(ledger, month, cfg, schedule, bas
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:417 RETURN_DEL: return pending
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:429 CLAMP_DROP: cop_h = max(float(thermal_model.compute_cop(t_out)), 1e-3)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:430 CLAMP_DROP: demand_th = max(0.0, u_calm * (t_target - t_out) - p.interna
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:431 CLAMP_DROP*2: return min(p.max_electrical_power, max(0.0, demand_th / cop_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:431 RETURN_DEL: return min(p.max_electrical_power, max(0.0, demand_th / cop_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:439 GUARD_OFF: if not needs_entity:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:442 CMP_BOUND: if factor <= 0 or not math.isfinite(factor):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:442 GUARD_OFF: if factor <= 0 or not math.isfinite(factor):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:445 CMP_BOUND: if scen_cur is not None and scen_cur != feed_currency and ab
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:445 GUARD_OFF: if scen_cur is not None and scen_cur != feed_currency and ab
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:447 RETURN_DEL: return "ok"
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:453 CMP_BOUND: while cur < cutoff_utc:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:456 RETURN_DEL: return hours
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:460 GUARD_OFF: if schedule.mode != MODE_ENTITY:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:463 GUARD_OFF: if raw_fee is None or not math.isfinite(float(raw_fee)):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:465 RETURN_DEL: return schedule.fixed + float(raw_fee)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:480 GUARD_OFF: if fee_h is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:486 GUARD_OFF: if needs_entity:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:488 GUARD_OFF: if raw_p is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:491 GUARD_OFF: elif cfg.scenario_template == c.SCENARIO_TEMPLATE_FLAT:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:495 GUARD_OFF: if raw_spot is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:498 RETURN_DEL: return (p_h + fee_h) if math.isfinite(p_h) else None
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:514 GUARD_OFF: if e_raw is None or t_raw is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:517 BOOLOP: if not (math.isfinite(e_val) and math.isfinite(t_out)):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:517 GUARD_OFF: if not (math.isfinite(e_val) and math.isfinite(t_out)):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:521 GUARD_OFF: if rate is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:530 CLAMP_DROP: space_kwh = max(0.0, ledger.line(month, "space")["kwh"])
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:531 CLAMP_DROP: dhw_kwh = max(0.0, ledger.line(month, "dhw")["kwh"])
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:533 CMP_BOUND: if mean_w <= 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:533 GUARD_OFF: if mean_w <= 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:535 CMP_BOUND: w_dhw = mean_w * (dhw_kwh / space_kwh) if space_kwh > 0 else
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:536 RETURN_DEL: return [item[2] + w_dhw for item in covered]
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:550 CLAMP_DROP: e_mean = sum(max(0.0, item[1]) for item in covered) / n_cov
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:553 BOOLOP: a_coeff = (a_pre / cov_hours / e_mean) * scale_t if (a_pre >
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:553 CMP_BOUND*2: a_coeff = (a_pre / cov_hours / e_mean) * scale_t if (a_pre >
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:554 BOOLOP: b_coeff = (b_pre / cov_hours / w_mean) * scale_t if (b_pre >
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:554 CMP_BOUND*2: b_coeff = (b_pre / cov_hours / w_mean) * scale_t if (b_pre >
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:555 BOOLOP: c_coeff = (c_pre / cov_hours / w_mean) * scale_t if (c_pre >
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:555 CMP_BOUND*2: c_coeff = (c_pre / cov_hours / w_mean) * scale_t if (c_pre >
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:560 CLAMP_DROP: e_h = max(0.0, e_raw) * a_coeff
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:572 CMP_BOUND: if c_kwh > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:572 GUARD_OFF: if c_kwh > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:581 BOOLOP: same_open = _meta_int(ledger, month, SCENARIO_BASIS_META) ==
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:584 CMP_BOUND: b_live = ledger.line(month, SCENARIO_BASELINE_LINE)["kwh"] i
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:585 CMP_BOUND: a_live = ledger.line(month, SCENARIO_ACTUAL_LINE)["kwh"] if 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:586 CMP_BOUND: c_live = ledger.line(month, SCENARIO_COMFORT_LINE)["kwh"] if
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:588 CLAMP_DROP: max(0.0, ledger.line(month, "savings_baseline")["kwh"] - b_l
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:589 CLAMP_DROP: max(0.0, ledger.line(month, "savings_actual")["kwh"] - a_liv
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:592 CLAMP_DROP*2: return settled_total, live_h, max(0.0, settled_total - max(l
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:592 RETURN_DEL: return settled_total, live_h, max(0.0, settled_total - max(l
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:608 CLAMP_DROP: cutoff_utc = min(m_end_utc, cutoff_limit)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:611 CLAMP_DROP: cov_hours = min(settled_pre, float(len(covered)))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:612 CLAMP_DROP: cov_ratio = min(1.0, (cov_hours + live_hours) / settled_tota
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:615 CMP_BOUND: if month != open_m and prior_basis is not None and prior_bas
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:615 GUARD_OFF: if month != open_m and prior_basis is not None and prior_bas
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:618 BOOLOP: live_ts = cutoff_utc.timestamp() if (month == open_m and led
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:620 BOOLOP: if month == open_m and settled_pre > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:620 CMP_BOUND: if month == open_m and settled_pre > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:620 GUARD_OFF: if month == open_m and settled_pre > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:622 BOOLOP: if covered and cov_hours > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:622 CMP_BOUND: if covered and cov_hours > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:622 GUARD_OFF: if covered and cov_hours > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:634 GUARD_OFF: if not ctx.cfg.scenario_savings_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:637 GUARD_OFF: if status != "ok":
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:646 GUARD_OFF: if not isinstance(mdata, dict) or "savings_baseline" not in 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:648 GUARD_OFF: if _meta_int(ledger, month, SCENARIO_BACKFILL_BASIS_META) ==
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:651 RETURN_DEL: return "ok"
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:657 BOOLOP: denom = eligible_h if eligible_h > 0 and key == open_m else 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:657 CMP_BOUND: denom = eligible_h if eligible_h > 0 and key == open_m else 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:660 BOOLOP: other_basis = stored_basis is not None and stored_basis != b
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:661 CLAMP_DROP: cov = 0.0 if (other_basis or denom <= 0) else min(1.0, scen_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:661 CMP_BOUND: cov = 0.0 if (other_basis or denom <= 0) else min(1.0, scen_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:675 GUARD_OFF: if not isinstance(mdata, dict):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:680 CMP_BOUND: if other_basis or cov < MIN_SCENARIO_COVERAGE or SCENARIO_BA
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:680 GUARD_OFF: if other_basis or cov < MIN_SCENARIO_COVERAGE or SCENARIO_BA
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:701 CMP_BOUND: line_factor_scale=(1.0 / cov) if cov < 1.0 else 1.0,
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:703 GUARD_OFF: if scen_row is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:714 CMP_BOUND: "scenario_estimated": bool(row.get("estimated")) or cov < 1.
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:728 GUARD_OFF: if not cfg.scenario_savings_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:732 RETURN_DEL: return [_merge_one_row(row, ledger, basis, open_m, now, wood
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_savings.py:747 GUARD_OFF: if not primary_settled or not cfg.scenario_savings_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/sensor.py:577 GUARD_OFF: if (scen_meta := data.get("scenario_savings")) is not None:
+CI PREDICT: 297 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: tests/derive_closures.sh --single tests/entities.py; tests/derive_closures.sh --single tests/features.py; tests/derive_closures.sh --single tests/features_plan.py (CI's last recordings of the 3 took 4439 s in all)
+CI PREDICT: 2 predicted red(s) on tests / closures against 0e8b08c803ef -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
