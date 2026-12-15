@@ -2282,6 +2282,7 @@
    "custom_components/heatpump_optimizer/pump_schedule.py",
    "custom_components/heatpump_optimizer/pump_signals.py",
    "custom_components/heatpump_optimizer/pv.py",
+   "custom_components/heatpump_optimizer/pv_forecast.py",
    "custom_components/heatpump_optimizer/py.typed",
    "custom_components/heatpump_optimizer/quality_scale.yaml",
    "custom_components/heatpump_optimizer/quick_setup.py",
@@ -6168,6 +6169,7 @@
   ],
   "tests/entities.py": [
    "LICENSE",
+   "dev/audit/config/objective.json",
    "dev/audit/harnesses/enumerate_api_calls.py",
    "dev/audit/harnesses/r10_ci_layout_u5/run_part.py",
    "dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py",
