@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-15T03:01:47Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "35139cce4ed5418ff8ea06967de1904a",
+  "pushed_refs": [
+    "refs/heads/handoff/r11-n-confounded-learner",
+    "refs/heads/handoff-body/r11-n-confounded-learner"
+  ],
+  "updated_at": "2026-12-15T05:27:40Z",
+  "note": "R11-N-CONFOUNDED-LEARNER (#3760) handoff at cbd031684c81 + body 9ace2824f69b; 108 seams barriered, 8 mutants pinned, privacy/gate checks pass"
 }

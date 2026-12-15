@@ -1,26 +1,19 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T05:21:50Z",
+  "updated_at": "2026-12-15T05:27:40Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T05:21:50Z",
-      "step": "recording closures harness_headers"
-    },
-    {
-      "id": "fix-n-confounded-learner",
-      "role": "fixer",
-      "started_at": "2026-12-15T03:01:48Z",
-      "last_activity_at": "2026-12-15T05:21:50Z",
-      "step": "running pre-handoff review_packet checks"
+      "last_activity_at": "2026-12-15T05:27:40Z",
+      "step": "running verification / closures"
     }
   ],
-  "load_avg": "1.80",
-  "mem_free_mb": 6502,
-  "note": "polling queue; 2 active subagent(s)"
+  "load_avg": "1.32",
+  "mem_free_mb": 6674,
+  "note": "polling queue; 1 active subagent(s)"
 }
