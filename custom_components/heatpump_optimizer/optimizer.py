@@ -2118,7 +2118,7 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
     for arm in (_OPERAND, _UNPRICED) if first else ():
         _arm_state(opt, entry)
         shipped = _better_objective(shipped, through(arm, first))
-    shipped = shipped if off is None or _off_breaches_hot_water(off, shipped) else _better_objective(shipped, off)
+    shipped = shipped if off is None else _better_objective(shipped, off)
     _arm_state(opt, shipped.kept)
     return shipped
 
@@ -2148,16 +2148,6 @@ def _dhw_shortfall_k(requirement: Any, trajectory: Any) -> float:
     """The worst shortfall, K, of a DHW trajectory under its per-step requirement; 0.0 where it never falls
     under or either is absent. As the space trajectory, index 0 is the initial tank, not a planned one."""
     return 0.0 if requirement is None or trajectory is None else float(np.max(hot_water_gaps(requirement, trajectory), initial=0.0))
-
-
-_OFF_DHW_SHORTFALL_K = 0.05  #: the combi flux-exchange check's bound on a shipped plan's hot-water shortfall
-
-
-def _off_breaches_hot_water(off: SimpleNamespace, descended: SimpleNamespace) -> bool:
-    """Whether the all-off arm ``off`` is withdrawn on hot water: its published DHW walk falls more than
-    ``_OFF_DHW_SHORTFALL_K`` under its own requirement and the ``descended`` arm's stays within it. Where both
-    fall under, the objective ranks them (orchestrator ruling 2026-12-12 14:02Z)."""
-    return bool(off.dhw_shortfall_k > _OFF_DHW_SHORTFALL_K >= descended.dhw_shortfall_k)
 
 _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price itself at its own walk
 
@@ -6046,7 +6036,7 @@ class HeatPumpOptimizer:
             # walk's flux); the walk's priced hot-water shortfall ranks beside it (_better_objective).
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
-                kept=_arm_state(self), dhw_shortfall_k=_dhw_shortfall_k(self._dhw_requirement, walk[4]),
+                kept=_arm_state(self),
                 objective_value=float(objective(
                     space, dhw,
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)

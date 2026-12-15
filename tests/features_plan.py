@@ -3637,7 +3637,7 @@ def _sco_lo_through(arm, first):
     _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
     _sco_lo_opt._combi_dhw_fraction = f"fraction {arm}"
     kept = getattr(_sco_om, "_arm_state", lambda o: (o._space_avail, o._dhw_requirement))(_sco_lo_opt)
-    return SimpleNamespace(objective_value=_sco_lo_scores[arm], dhw_breach_cost=0.0, arm=arm, kept=kept, dhw_shortfall_k=0.0)
+    return SimpleNamespace(objective_value=_sco_lo_scores[arm], dhw_breach_cost=0.0, arm=arm, kept=kept)
 
 
 _sco_lo_scores = {"off": 4.0, "both": 3.0, "operand": 1.0, "unpriced": 2.0}
@@ -6830,7 +6830,7 @@ import dataclasses  # noqa: E402
 
 
 def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=(), pins=None, approach=None,
-              blocked=False, gate=None):
+              blocked=False):
     """One wood_coil solve with the P1 fade-8 kW heat, every record spied; the row's verdict and records."""
     sc = dict(_WF_SC["wood_coil"])
     sc["config_overrides"] = {**sc["config_overrides"], **(config or {})}
@@ -6839,7 +6839,7 @@ def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=
     for rows in (_wf_applied, _wf_pd, _wf_builds, _wf_joints, _wf_walks, _wf_shipped):
         rows.clear()
     _cr_rec.clear()
-    _cr_rec.update(avoid_arms=[], loops=[], ranked=[], joint_space=[], off_scopes=[], force=force, gate=gate)
+    _cr_rec.update(avoid_arms=[], loops=[], ranked=[], joint_space=[], off_scopes=[], force=force)
     patches = [
         (_wf_tm.ThermalModel, "simulate_trajectory_with_dhw", _wf_sim_spy), (_wf_tm, "dhw_coil_draw_reduction", _wf_red_spy),
         (_WfPlanner, "_dhw_planner_draws", _wf_pd_spy), (_WfPlanner, "_build_dhw_requirements", _wf_build_spy),
@@ -6876,9 +6876,7 @@ def _cr_loop_builds(row):
 
 # T1: forced, the all-off arm ships its loop's last build, both P1 caps hold, and the published DHW floor
 # is that build's requirement (outer-plan-fields). Red at 45822d096a: 0.0622 K / 5.8e-4 kW, P = the entry build.
-# The hot-water gate is held open here (orchestrator ruling 2026-12-12 14:02Z): on this fixture it fires, the
-# row after this one.
-_cr1 = _cr_solve(extra=[(_wf_mod, "_off_breaches_hot_water", lambda off, descended: False)])
+_cr1 = _cr_solve()
 R.check("T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps",
         _cr1.ok[:2] == (True, True) and _cr_site(_cr1) == "_published_walk"
         and _cr1.shipped.kept[1] is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None
@@ -6921,21 +6919,15 @@ R.check("every space solve starts inside the guess band [0.5 p_min, 0.8 p_max], 
         f"raw [{float(np.min(_cr_ib_raw, initial=np.inf)):.3f}, {float(np.max(_cr_ib_raw, initial=-np.inf)):.3f}]")
 
 
-# T1 under the hot-water gate: the all-off arm's walk falls more than 0.05 K under its own requirement and the
-# descended arm's stays within it, so the gate withdraws the converged all-off arm and the descended arm ships.
-def _cr_gate_spy(off, descended):
-    out = _cr_real_gate(off, descended)
-    _cr_rec["gate"].append((off.dhw_shortfall_k, descended.dhw_shortfall_k, out))
-    return out
-
-
-_cr_real_gate = _wf_mod._off_breaches_hot_water
-_cr1g = _cr_solve(extra=[(_wf_mod, "_off_breaches_hot_water", _cr_gate_spy)], gate=[])
-R.check("T1 under the hot-water gate: the converged all-off arm, under its own hot-water requirement beside a "
-        "descended arm within it, is withdrawn and the descended arm ships",
-        [g for *_, g in _cr1g.gate] == [True] and _cr1g.gate[0][1] <= 0.05 < _cr1g.gate[0][0]
-        and len(_cr1g.loops) == 1 and _cr1g.loops[0] is not None and _cr_site(_cr1g) != "_published_walk",
-        f"gate (off K, descended K, withdrawn) {_cr1g.gate}; site {_cr_site(_cr1g)}")
+# T1 unforced: with the walk's hot-water shortfall priced (R11-D0-COMBI-DHW-BREACH-PRICE), the breaching
+# all-off arm loses to the descended arm that holds its requirement, so the descended arm ships without a
+# separate shortfall gate.
+_cr1g = _cr_solve(force=False)
+R.check("T1 unforced: the breaching all-off arm loses to a holding descended arm on breach-priced ranking",
+        _cr1g.ok[:2] == (True, True) and len(_cr1g.loops) == 1 and _cr1g.loops[0] is not None
+        and _cr1g.shipped.dhw_breach_cost == 0.0 and _cr_site(_cr1g) != "_published_walk"
+        and not hasattr(_cr1g.shipped, "dhw_shortfall_k"),
+        f"breach_cost {_cr1g.shipped.dhw_breach_cost}; site {_cr_site(_cr1g)}")
 # T1 on the D12 buffer axis: the same coil house with no buffer volume.
 _cr1nb = _cr_solve(config={"buffer_tank_volume": 0.0})
 R.check("T1 with no buffer volume: the coil's forced all-off arm ships its self-priced build within both P1 caps",
@@ -6944,11 +6936,8 @@ R.check("T1 with no buffer volume: the coil's forced all-off arm ships its self-
         f"{_cr1nb.ok[2]}; loops {len(_cr1nb.loops)}; buffer a store {_cr1nb.store}")
 
 # T2: priced stops and a start price; the all-off arm makes no priced-switch candidate (no :492 build).
-# The hot-water gate is held open as in T1: with the walk's shortfall priced (R11-D0-COMBI-DHW-BREACH-PRICE)
-# the descended arm here adopts a plan that holds its requirement, so the gate withdraws the all-off arm.
 _cr2 = _cr_solve(opt={"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0),
-                      "duty_switch_off_seconds": (501.0, 0.0)},
-                 extra=[(_wf_mod, "_off_breaches_hot_water", lambda off, descended: False)])
+                      "duty_switch_off_seconds": (501.0, 0.0)})
 R.check("T2: with priced stops the all-off arm on a coil runs no priced-switch candidate and ships its loop build",
         _cr2.ok[:2] == (True, True) and _cr_site(_cr2) == "_published_walk"
         and "off" not in _cr2.avoid_arms and _cr2.avoid_arms,
@@ -7361,19 +7350,15 @@ R.check("the self-pricing loop withdraws a walk that does not repeat and ships i
         and _cr_fx[0] is not None and _cr_fx[1] == 2 and _cr_fx[2] == "r2",
         f"moving {_cr_mv[1:]} {_cr_mv[0] is None}; fixed {_cr_fx[1:]}")
 
-# The hot-water gate and the shortfall it reads, on hand-built values. The ruling's bound is 0.05 K: the
-# all-off arm strictly over it, the descended arm at or under it. The walk's initial tank is dropped only when
-# the walk is longer than the requirement. An absent or empty input, or a walk over it, reads 0.0.
+# The shortfall helper on hand-built values. The walk's initial tank is dropped only when the walk is longer
+# than the requirement. An absent or empty input, or a walk over it, reads 0.0.
 _cr_k = _wf_mod._dhw_shortfall_k
-_cr_gate = [_cr_real_gate(SimpleNamespace(dhw_shortfall_k=o), SimpleNamespace(dhw_shortfall_k=d))
-            for o, d in ((0.06, 0.0), (0.05, 0.0), (0.06, 0.05), (0.06, 0.06), (0.04, 0.0))]
 _cr_short = [_cr_k(None, [40.0]), _cr_k([50.0], None), _cr_k([50.0], []), _cr_k([], [40.0]),
              _cr_k([50.0, 50.0], [49.0, 50.0]), _cr_k([50.0, 50.0], [40.0, 49.0, 50.5]),
              _cr_k([50.0, 50.0], [40.0, 49.0, 50.0, 30.0]), _cr_k([50.0, 50.0, 50.0], [49.0, 50.0]),
              _cr_k([50.0, 50.0], [60.0, 60.0, 60.0])]
-R.check("the hot-water gate withdraws only an all-off arm over 0.05 K beside a descended arm at or under it, "
-        "and the shortfall reads the planned steps alone",
-        _cr_gate == [True, False, True, False, False] and _cr_short == [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0],
-        f"gate {_cr_gate}; shortfall {_cr_short}")
+R.check("the shortfall helper reads the planned steps alone and returns 0.0 for absent or empty inputs",
+        _cr_short == [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0],
+        f"shortfall {_cr_short}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from datetime import datetime
 from typing import Any, NamedTuple
+from weakref import WeakSet
 
 import numpy as np
 
@@ -28,6 +29,7 @@ from .const import (
     LOWER_FLOOR_LOSS_RATIO_MIN,
 )
 from .thermal_model import (
+    ThermalModel,
     ThermalParameters,
     ThermalState,
     heat_loss_anchor_pair,
@@ -118,12 +120,41 @@ def learned_zone_temperature(
     return state.room_temperature
 
 
-def carried_lower_zone(baseline: ThermalState, opening: ThermalState, end: ThermalState | None) -> ThermalState:
+#: Models whose baseline holds a lower zone a replay carried; nothing keeps it across a setup,
+#: so until one has, the carry opens at ``ThermalModel.lower_zone_at_rest`` (R11-D12-TWOZONE-LEARNER-P2).
+LOWER_ZONE_CARRIED: WeakSet[Any] = WeakSet()
+
+
+def opening_lower_interval(
+    interval: Any, model: ThermalModel, weather: tuple[float, float],
+) -> Any:
+    """``interval`` opened at ``model.lower_zone_at_rest`` until a replay has carried this setup."""
+    if interval is None or model in LOWER_ZONE_CARRIED:
+        return interval
+    rest = model.lower_zone_at_rest(
+        interval.state, *weather, interval.start.hour + interval.start.minute / 60.0,
+    )
+    return interval._replace(state=replace(interval.state, lower_floor_temperature=rest))
+
+
+def slab_prior(prior: ThermalState, interval: Any) -> ThermalState:
+    """``prior`` opened at ``interval``'s lower zone when one closed (carried or rest), else untouched."""
+    if interval is None:
+        return prior
+    return replace(prior, lower_floor_temperature=interval.state.lower_floor_temperature)
+
+
+def carried_lower_zone(
+    baseline: ThermalState, opening: ThermalState, end: ThermalState | None,
+    model: ThermalModel | None = None,
+) -> ThermalState:
     """``baseline`` with the lower zone the model carried over the interval: the replay's ``end``, else the ``opening``'s.
 
     For a lower zone nothing measures, whose state holds the room temperature: the value the
     next interval's replay opens at (R11-D12-TWOZONE-NO-LOWER-LEARNER).
     """
+    if end is not None and model is not None:
+        LOWER_ZONE_CARRIED.add(model)
     return replace(baseline, lower_floor_temperature=(end or opening).lower_floor_temperature)
 
 
