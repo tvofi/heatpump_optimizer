@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "041342a6df413cae39ad0920f6d6bc80",
-  "updated_at": "2026-12-15T00:14:22Z",
-  "note": "running brief_lint, doc_claims, and entities checks for R11-DOCS-TRUTH-AUDIT"
+  "pushed_refs": [
+    "refs/heads/design-verdict/r11-docs-truth-audit"
+  ],
+  "updated_at": "2026-12-15T00:16:47Z",
+  "note": "revise verdict ea871f3405 (architecture-unsound) pushed on refs/heads/design-verdict/r11-docs-truth-audit"
 }
