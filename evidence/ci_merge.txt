@@ -1,0 +1,14 @@
+=== GH PR #4299 & CI state at c3212a4a8a7d9d64021c22863be59c8531593965 ===
+pr view: state=OPEN headRefOid=c3212a4a8a7d9d64021c22863be59c8531593965 reviewDecision=REVIEW_REQUIRED mergeStateStatus=BLOCKED (.github/CODEOWNERS matches .github/workflows/governance.yml -> @tvofi)
+CI run 49458241373 (gate=success, prelude=success, arch-score=success, budget-raise-gate=success, cancel-superseded=success)
+CI run 49458233004 (at same head tree/commit):
+  governance / instrument-self-tests (152286847876): success (cloud_dispatch 260/260 + all 10 agy_*/hpo_exec self-tests passed)
+  governance / policy-docs (152286847412): success
+  governance / wave-script (152286848126): success
+  governance / env-matrix (152286916181): success
+  pr-contract / pr-contract (152289814449): success
+  tests / closures (152286849761), closure-scope (152286847850), coverage (152286849624), coverage-ratchet (152286849538), typing (152286849060), mutation (152286847489), fast 1/4..4/4, browser, lane-proofs, graders-head-copy, arch-instrument, briefs: all success
+  hassfest / hassfest (152286847485), validate / validate-hacs (152286847098), CodeQL: all success
+  tests / nightly-status (152286845764): failure (non-required pre-existing main scheduled check)
+merge_train.py classify c3212a4a8a7d9d64021c22863be59c8531593965 --repo tvofi/heatpump_optimizer --pr 4299 --stage verdict:
+  GREEN c3212a4a8a7d9d64021c22863be59c8531593965 pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced (rc=0)

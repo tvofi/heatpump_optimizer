@@ -1,0 +1,27 @@
+=== mutant_run.py --probe --in-place --diff f537f5b739fc...HEAD at c3212a4a8a7d9d64021c22863be59c8531593965 ===
+PROOF tools/audit/seat/agy_cloud_admin_merge.py:31 CALL_DEL: killed by tools/audit/seat/agy_cloud_admin_merge.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_admin_merge.py:106 CONST_SWAP: killed by tools/audit/seat/agy_cloud_admin_merge.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_admin_merge.py:107 STMT_DEL: killed by tools/audit/seat/agy_cloud_admin_merge.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_admin_merge.py:108 GUARD_OFF: killed by tools/audit/seat/agy_cloud_admin_merge.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_admin_merge.py:348 RETURN_DEL: killed by tools/audit/seat/agy_cloud_admin_merge.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_health.py:159 CALL_DEL: killed by tools/audit/seat/agy_cloud_health.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_health.py:254 CALL_DEL: killed by tools/audit/seat/agy_cloud_health.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_dispatch.py:273 GUARD_OFF: killed by tools/audit/seat/agy_cloud_dispatch.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_dispatch.py:279 GUARD_OFF: killed by tools/audit/seat/agy_cloud_dispatch.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_dispatch.py:281 GUARD_OFF: killed by tools/audit/seat/agy_cloud_dispatch.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_dispatch.py:283 GUARD_OFF: killed by tools/audit/seat/agy_cloud_dispatch.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_dispatch.py:298 GUARD_OFF: killed by tools/audit/seat/agy_cloud_dispatch.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_dispatch.py:300 GUARD_OFF: killed by tools/audit/seat/agy_cloud_dispatch.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_dispatch.py:306 GUARD_OFF: killed by tools/audit/seat/agy_cloud_dispatch.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_dispatch.py:307 CONST_SWAP: killed by tools/audit/seat/agy_cloud_dispatch.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_dispatch.py:310 GUARD_OFF: killed by tools/audit/seat/agy_cloud_dispatch.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_dispatch.py:755 CALL_DEL: killed by tools/audit/seat/agy_cloud_dispatch.py, which the diff changed; green on the head and on an inert edit
+
+=== LINE_REVERT probes since Round 1 blocked head d31a0884b98bfe381f2418b46cb5e70de8b943bb ===
+PROOF tools/audit/seat/agy_cloud_admin_merge.py:348 LINE_REVERT: killed by tools/audit/seat/agy_cloud_admin_merge.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/seat/agy_cloud_health.py:159 LINE_REVERT: killed by tools/audit/seat/agy_cloud_health.py, which the diff changed; green on the head and on an inert edit
+
+=== Additional targeted fix verification ===
+- hpo_exec.sh deleted production HPO_REPO/HPO_REPO_DIR guard on copy: FAIL refuses unset HPO_REPO/HPO_REPO_DIR -> hpo_exec self-test: 4 checks, 1 failed (rc=1)
+- agy_cloud_admin_merge.verify_verdict adversarial cases: valid LF=True, valid CRLF=True, trailing space=False, uppercase head=False, prefix junk=False, blocked quoting merge=False
+- agy_cloud_dispatch.py:755 LINE_REVERT check via ref_privacy.content_refusals: old contiguous literal=1 refusal (local-tool-path), head split literal=0 refusals

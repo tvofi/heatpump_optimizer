@@ -1,0 +1,23 @@
+=== Local self-tests at c3212a4a8a7d9d64021c22863be59c8531593965 ===
+bash -n tools/audit/seat/agy_board.sh: syntax ok
+bash tools/audit/seat/agy_board.sh --self-test: agy_board self-test: 2 checks, 0 failed (rc=0)
+bash -n tools/audit/seat/agy_wake.sh: syntax ok
+bash tools/audit/seat/agy_wake.sh --self-test: agy_wake self-test: 3 checks, 0 failed (rc=0)
+bash -n tools/audit/seat/agy_compact_done.sh: syntax ok
+bash tools/audit/seat/agy_compact_done.sh --self-test: agy_compact_done self-test: 3 checks, 0 failed (rc=0)
+bash -n tools/audit/seat/hpo_exec.sh: syntax ok
+bash tools/audit/seat/hpo_exec.sh --self-test: hpo_exec self-test: 4 checks, 0 failed (rc=0)
+python3 -I tools/audit/seat/agy_cloud_dispatch.py --self-test: agy_cloud_dispatch self-test: 31 checks, 0 failed (rc=0)
+python3 -I tools/audit/seat/agy_cloud_health.py --self-test: agy_cloud_health self-test: 9 checks, 0 failed (rc=0)
+python3 -I tools/audit/seat/agy_cloud_admin_merge.py --self-test: agy_cloud_admin_merge self-test: 16 checks, 0 failed (rc=0)
+python3 -I tools/audit/seat/agy_dispatch_brief.py --self-test: agy_dispatch_brief self-test: 8 checks, 0 failed (rc=0)
+python3 -I tools/audit/seat/agy_sync_from_claude.py --self-test: agy_sync_from_claude self-test: 17 checks, 0 failed (rc=0)
+python3 -I tools/audit/seat/agy_capacity_sample.py --self-test: agy_capacity_sample self-test: 8 checks, 0 failed (rc=0)
+python3 -I tests/throwaway_git.py --self-test: throwaway_git self-test: 49 checks, 0 failed (rc=0)
+
+=== cloud_dispatch.py --self-test (macOS APFS vs Linux CI) ===
+Local macOS APFS: passed 301 check lines up to origin/main:1292 (rev-4299:1367), where pushing refs/heads/design/r10-big while refs/heads/design/R10-BIG is held in loose refs fails case-insensitively on APFS (rc=1).
+CI Linux (run 49458233004, job 152286847876 governance / instrument-self-tests): cloud_dispatch self-test: 260 checks, 0 failed (plus all 10 agy_*/hpo_exec self-tests passed).
+Standalone publish_tree_updates verification (unmutated vs 595_GUARD_OFF):
+  unmutated: failures=0 [] (rc=0)
+  595_GUARD_OFF (if why: -> if False:): failures=3 ['publish_tree_updates refuses ref', 'publish_tree_updates refuses content', 'publish_tree_updates refuses message'] (killed)
