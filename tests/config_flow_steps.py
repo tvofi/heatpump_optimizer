@@ -1929,14 +1929,17 @@ async def options_pv_forecast_list():
     )
     refused_degc = await submit(flow, "solar_pv", {key: ["sensor.pv_bad_unit"]})
     no_hass_errs = await _pvf_cf.save_errors(None, "sensor.pv_solcast")
+    eight_ok = ["sensor.pv_solcast"] + [f"sensor.pv_missing_{i}" for i in range(7)]
+    valid_errs = await _pvf_cf.save_errors(flow.hass, eight_ok)
     check(
         "opt_pv_forecast",
         "error",
-        "a forecast entity with an unknown unit is refused with pv_forecast_no_unit, and save_errors without hass returns {}",
+        "a forecast entity with an unknown unit is refused with pv_forecast_no_unit, 8 valid/missing entities return {}, and save_errors without hass returns {}",
         shows(refused_degc, "solar_pv")
         and refused_degc.get("errors", {}).get(key) == "pv_forecast_no_unit"
-        and no_hass_errs == {},
-        f"errors={refused_degc.get('errors')!r} no_hass={no_hass_errs!r}",
+        and no_hass_errs == {}
+        and valid_errs == {},
+        f"errors={refused_degc.get('errors')!r} no_hass={no_hass_errs!r} valid={valid_errs!r}",
     )
 
 

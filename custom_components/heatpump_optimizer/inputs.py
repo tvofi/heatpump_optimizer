@@ -1450,9 +1450,8 @@ def read_rooms(reader: InputReader, entity_ids: Collection[str]) -> tuple[RoomRe
 def read_entity_state(reader: InputReader, key: str, entity_id: str) -> tuple[Any, str | None]:
     """Read one list-configured entity's state through ``reader``'s gates without recording ``InputHealth``."""
     reading, state = reader._begin(key, None, entity_id)
-    if state is None:
-        return None, reading.problem
-    reader._age_gate(reading, state)
+    if state is not None:
+        reader._age_gate(reading, state)
     return state, reading.problem
 
 

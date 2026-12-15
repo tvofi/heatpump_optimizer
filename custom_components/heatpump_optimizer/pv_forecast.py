@@ -52,13 +52,9 @@ def _to_epoch(dt: datetime) -> float:
 
 
 def _unit_scale(unit: str | None, kind: str | None) -> tuple[str, float] | None:
-    if not unit:
-        return None
     if unit in POWER_UNIT_TO_KW:
         return "power", float(POWER_UNIT_TO_KW[unit])
-    if unit in ENERGY_UNIT_TO_KWH and kind == "period":
-        return "energy", float(ENERGY_UNIT_TO_KWH[unit])
-    return None
+    return ("energy", float(ENERGY_UNIT_TO_KWH[unit])) if unit in ENERGY_UNIT_TO_KWH and kind == "period" else None
 
 
 def _period_intervals(
@@ -81,10 +77,8 @@ def _period_intervals(
             p1 = _to_epoch(end_dt)
         elif idx + 1 < len(rows) and starts_s[idx + 1] > p0:
             p1 = starts_s[idx + 1]
-        elif median_spacing > 0.0:
-            p1 = p0 + median_spacing
         else:
-            continue
+            p1 = p0 + median_spacing
         if p1 <= p0:
             continue
         kw = val * scale if unit_kind == "power" else (val * scale) / ((p1 - p0) / 3600.0)
@@ -99,22 +93,20 @@ def _covered_step_mean(
     weighted = 0.0
     total_ov = 0.0
     for p0, p1, kw in intervals:
-        lo = a if a > p0 else p0
-        hi = b if b < p1 else p1
+        lo, hi = max(a, p0), min(b, p1)
         if hi > lo:
             ov = hi - lo
             spans.append((lo, hi))
             weighted += ov * kw
             total_ov += ov
-    if not spans or total_ov <= 0.0:
+    if not spans:
         return None
     spans.sort()
     merged_s = 0.0
     cur_lo, cur_hi = spans[0]
     for lo, hi in spans[1:]:
         if lo <= cur_hi + 1e-6:
-            if hi > cur_hi:
-                cur_hi = hi
+            cur_hi = max(cur_hi, hi)
         else:
             merged_s += cur_hi - cur_lo
             cur_lo, cur_hi = lo, hi
@@ -162,16 +154,13 @@ def _map_samples(
     h_start = step_starts_s[0]
     if float(ts[-1]) <= h_start:
         return values, covered, "past_only"
-    if ts.size < 2:
-        return values, covered, "partial_coverage"
 
     t_first, t_last = float(ts[0]), float(ts[-1])
     for k, a in enumerate(step_starts_s):
         b = a + step_s
-        if t_first > a + 1e-9 or b > t_last + 1e-9:
+        if t_first > a or b > t_last:
             continue
-        inner = ts[(ts > a) & (ts < b)]
-        pts = np.concatenate(([a], inner, [b]))
+        pts = np.unique(np.concatenate(([a], np.clip(ts, a, b), [b])))
         ys = np.interp(pts, ts, kws)
         area = float(np.sum(0.5 * (ys[:-1] + ys[1:]) * (pts[1:] - pts[:-1])))
         values[k] = area / step_s
