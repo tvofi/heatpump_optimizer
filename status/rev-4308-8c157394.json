@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-15T07:16:43Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "c4637eb53efe2c255208d7876be57b47",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4308-8c157394",
+    "refs/heads/review/4308"
+  ],
+  "updated_at": "2026-12-15T07:53:11Z",
+  "note": "Fix review: blocked 8c157394 class-open and tests/entities.py conflict"
 }
