@@ -1,3 +1,27 @@
+## v10.4.11
+
+**Patch stamp: 8 merges since v10.4.10: user solar forecast sensor option (`#4294`), two-zone lower-zone learner at rest (`#4290`), refreshed setup screenshots and docs (`#4304`), and Antigravity seat tooling (`#4300`, `#4299`, `#4306`).**
+
+No action is needed to update. To use your own PV production forecast, pick one or more forecast sensors under the solar PV options page (`pv_forecast_entities`); the built-in PV model remains the fallback for any step the forecast does not cover.
+
+### Integration changes
+
+- #4294 Add the optional `pv_forecast_entities` solar forecast option (Solcast `detailedForecast`/`detailedHourly`, Open-Meteo `watts`, or plain `forecast` attributes), mapped by timestamp with per-step fallback to the built-in PV model, staleness gating, diagnostics redaction and translations (`R11-OUTSIDE-SOLAR-FORECAST-SENSOR`).
+- #4290 Open the carried lower zone at rest and propagate the unsensed slab from learners opening the lower zone (`R11-D12-TWOZONE-LEARNER-P2`).
+
+### Documentation
+
+- #4304 Refresh setup screenshots, the supported-installs table and reader docs (`R11-DOCS-SCREENSHOTS`).
+
+### Evidence, tests and tooling
+
+- #4300 Support Antigravity host binaries, compaction boundaries, telemetry and privacy guards in seat instruments (`R11-ANTIGRAVITY-INSTRUMENTS`).
+- #4299 Port the Antigravity orchestrator plugin helpers into tracked seat instruments (`R11-ANTIGRAVITY-PORTS`).
+- #4306 Absorb main's measured self-test reads.
+- #4303, #4305 Record delivery rows for the merges above (autofix).
+
+- Delivery record: the rows the stamp flushed before tagging (#4309).
+
 ## v10.4.10
 
 **Patch stamp: 4 merges since v10.4.9: buffer-room temperature sensor fallback (`#4154`), DHW-path energy guess seed (`#4293`), cold-rank dead helper removal (`#4289`), and CI flake hardening (`#4291`).**
