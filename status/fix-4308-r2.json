@@ -1,7 +1,7 @@
 {
   "state": "claimed",
-  "worker": "cloud-2",
   "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-15T08:03:56Z",
-  "note": "dispatched (cloud-2)"
+  "note": "resumed on cloud-2 after quota stop",
+  "updated_at": "2026-12-15T13:11:11Z",
+  "worker": "cloud-2"
 }

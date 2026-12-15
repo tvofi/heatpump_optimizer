@@ -1,33 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T08:52:49Z",
+  "updated_at": "2026-12-15T13:11:11Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    {
-      "id": "fix-4298-savings-r2",
-      "role": "fixer",
-      "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T08:52:49Z",
-      "step": "running prepr.sh"
-    },
     {
       "id": "fix-4301-mergemain",
       "role": "fixer",
-      "started_at": "2026-12-15T07:53:27Z",
-      "last_activity_at": "2026-12-15T08:52:49Z",
-      "step": "running structure.py"
+      "started_at": "2026-12-15T13:11:11Z",
+      "last_activity_at": "2026-12-15T13:11:11Z",
+      "step": "resuming after quota stop"
     },
     {
       "id": "fix-4308-r2",
       "role": "fixer",
-      "started_at": "2026-12-15T08:03:56Z",
-      "last_activity_at": "2026-12-15T08:52:49Z",
-      "step": "running brief_lint"
+      "started_at": "2026-12-15T13:11:11Z",
+      "last_activity_at": "2026-12-15T13:11:11Z",
+      "step": "resuming after quota stop"
     }
   ],
-  "load_avg": "4.88",
-  "mem_free_mb": 6766,
-  "note": "polling queue; 3 active subagent(s)"
+  "load_avg": "0.22",
+  "mem_free_mb": 7246,
+  "note": "polling queue; 2 active subagent(s)"
 }
