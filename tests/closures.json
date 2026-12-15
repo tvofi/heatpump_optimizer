@@ -6293,6 +6293,7 @@
    "tools/audit/seat/plan_phases.py",
    "tools/audit/seat/plan_public.py",
    "tools/audit/seat/plant_recall.py",
+   "tools/audit/seat/policy_reread_check.py",
    "tools/audit/seat/postmerge.py",
    "tools/audit/seat/pr_cap.py",
    "tools/audit/seat/probe_bridge.py",
