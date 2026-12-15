@@ -25,7 +25,7 @@ gantt
     R11-ANTIGRAVITY-PORTS :r11ANTIGRAVITYPORTS, 2026-01-05, 1d
     R11-AI-SETUP-ASSISTANT-P2 :crit, r11AISETUPASSISTANTP2, 2026-01-05, 1d
     R11-AI-SETUP-ASSISTANT-P3 :crit, r11AISETUPASSISTANTP3, after r11AISETUPASSISTANTP2, 1d
-    R11-OPTIONS-FLOW-CONSOLIDATION :crit, r11OPTIONSFLOWCONSOLIDATION, after r11OUTSIDEHYBRIDSOURCEP3C r11OUTSIDEHYBRIDSOURCEP4 r11OUTSIDEWOODMASONRYHEATER r11OUTSIDESOLARFORECASTSENSOR r11AISETUPASSISTANTP2 r11AISETUPASSISTANTP3 r11DOCSSCREENSHOTS, 1d
+    R11-OPTIONS-FLOW-CONSOLIDATION :crit, r11OPTIONSFLOWCONSOLIDATION, after r11OUTSIDEHYBRIDSOURCEP3C r11OUTSIDEHYBRIDSOURCEP4 r11OUTSIDEWOODMASONRYHEATER r11OUTSIDESOLARFORECASTSENSOR r11AISETUPASSISTANTP2 r11AISETUPASSISTANTP3 r11DOCSSCREENSHOTS r11OWNERSCENARIOSAVINGS, 1d
   section CORE
     R11-OUTSIDE-HYBRID-SOURCE-P3C :r11OUTSIDEHYBRIDSOURCEP3C, 2026-01-05, 1d
     R11-OUTSIDE-WOOD-MASONRY-HEATER :r11OUTSIDEWOODMASONRYHEATER, 2026-01-05, 1d
@@ -277,7 +277,7 @@ gantt
 | R11-DOCS-SUPPORTED-INSTALLS-LEVELS | DOCS | 1 | absorbed | - | opus/opus | - | Owner ruling, tvofi 2026-12-05: "go with your recommendation, but fold in the four options later". |  |
 | R11-MUTPIN-pump-arbiter | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/pump_arbiter.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-services | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/services.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
-| R11-DOCS-SCREENSHOTS | DOCS | 1 | in-progress | - | opus/opus | - | Owner item, tvofi 2026-12-05, 22:45Z, in the owner's words: "Late in the round, perhaps within or in parallel to the user facing docs updates, I want every .... |  |
+| R11-DOCS-SCREENSHOTS | DOCS | 1 | carries-open | - | opus/opus | - | Owner item, tvofi 2026-12-05, 22:45Z, in the owner's words: "Late in the round, perhaps within or in parallel to the user facing docs updates, I want every .... |  |
 | R11-MUTPIN-frontend | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/frontend.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-drift | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/drift.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-name-match | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/name_match.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
@@ -383,7 +383,7 @@ gantt
 | R11-COLD-RANK-BOUND-REMEASURE | C | 1 | done | - | opus/opus | - | Seam: the all-off arm's hot-water withdrawal bound `_off_breaches_hot_water` in custom_components/heatpump_optimizer/optimizer.py, built by #4183 P2 (ruling... |  |
 | R11-OUTSIDE-COP-SOURCE-CARD | CORE | 1 | done | - | opus/opus | - | Seam: the card's COP reading in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js (`copState` and the `health.learn_cop` row) and its strin... |  |
 | R11-OUTSIDE-DHW-EVIDENCE-P3 | CORE | 1 | done | #4243 | opus/opus | - | Seam: the DHW duty evidence beyond duty_ledger.dhw_evidence, which #4258 built. |  |
-| R11-D12-TWOZONE-LEARNER-P2 | CORE | 1 | in-progress | #3760 | opus/opus | - | Fixer-led, architect note in the PR body (a product choice, not a gate): on a two-zone model with the indoor entity mapped and no lower-floor sensor, the hou... |  |
+| R11-D12-TWOZONE-LEARNER-P2 | CORE | 1 | carries-open | #3760 | opus/opus | - | Fixer-led, architect note in the PR body (a product choice, not a gate): on a two-zone model with the indoor entity mapped and no lower-floor sensor, the hou... |  |
 | R11-ZERO-POWER-BUILDS-T3 | CORE | 1 | in-progress | - | opus/opus | - | Designer first (decision 0014; designer.md): L group, no approved design, no live owner of the `_co_optimize` seam (R11-SEAM-SOLVER-COOPT is done). |  |
 | R11-ANTIGRAVITY-PORTS | C | 1 | in-progress | - | opus/opus | - | Owner directive (2026-12-14): port the Claude-specific policy, instrument, and local plugin orchestrator machinery into tracked repository files for Antigrav... |  |
 | R11-AI-SETUP-ASSISTANT-P2 | C | 1 | in-progress | - | opus/opus | - | Owner item, part 2 of the approved AI setup assistant design (read the approved design note on origin/design/r11-ai-setup-assistant at c2f7dd7b69eaf092becf8e... |  |

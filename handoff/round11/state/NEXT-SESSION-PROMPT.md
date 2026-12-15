@@ -13,13 +13,13 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
-- R11-DOCS-SCREENSHOTS (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-DOCS-SCREENSHOTS (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-HYBRID-SOURCE-P4 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-HYBRID-SOURCE-P3C (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-WOOD-MASONRY-HEATER (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-SCENARIO-SAVINGS (stage in-progress, branch `fix/r11-owner-scenario-savings`): `git fetch origin fix/r11-owner-scenario-savings && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-SOLAR-FORECAST-SENSOR (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-D12-TWOZONE-LEARNER-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-D12-TWOZONE-LEARNER-P2 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-ZERO-POWER-BUILDS-T3 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-ANTIGRAVITY-PORTS (stage in-progress, branch `fix/r11-antigravity-adoptions`): `git fetch origin fix/r11-antigravity-adoptions && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-AI-SETUP-ASSISTANT-P2 (stage in-progress, branch `fix/r11-ai-setup-assistant-p2`): `git fetch origin fix/r11-ai-setup-assistant-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
