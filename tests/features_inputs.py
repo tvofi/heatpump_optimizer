@@ -2526,4 +2526,421 @@ R.check(
     f"rel={_rs_ask_rel} meas={_rs_gains_meas} unk=({_rs_unk_a},{_rs_unk_u},{_rs_unk_x}) furn={_rs_furn_beats}",
 )
 
+# ---------------------------------------------------------------------------
+# R11-OUTSIDE-SOLAR-FORECAST-SENSOR: user PV production forecast sensors
+# ---------------------------------------------------------------------------
+R.section("R11-OUTSIDE-SOLAR-FORECAST-SENSOR: PV forecast sensors, shapes, units and failures")
+import logging as _pvf_log  # noqa: E402
+import math as _pvf_math  # noqa: E402
+from harness import FakeEntry as _PvfFakeEntry  # noqa: E402
+from heatpump_optimizer import log_latch as _pvf_latch  # noqa: E402
+from heatpump_optimizer import pv_forecast as _pvf  # noqa: E402
+from heatpump_optimizer import replay_doc as _pvf_rd  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _PvfCoord  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _PvfEntryConfig  # noqa: E402
+from heatpump_optimizer.inputs import entry_reader as _pvf_entry_reader  # noqa: E402
+
+_PVF_T0 = datetime(2026, 6, 15, 0, 0, tzinfo=UTC)
+_PVF_KEY = _in_const.CONF_PV_FORECAST_ENTITIES
+
+
+def _pvf_step(h_min: int, end_min: int | None = None, val: object = 0.0, *, solcast: bool = False) -> dict:
+    s = (_PVF_T0 + timedelta(minutes=h_min)).isoformat()
+    if solcast:
+        row: dict = {"period_start": s, "pv_estimate": val}
+        if end_min is not None:
+            row["period_end"] = (_PVF_T0 + timedelta(minutes=end_min)).isoformat()
+        return row
+    row = {"start": s, "value": val}
+    if end_min is not None:
+        row["end"] = (_PVF_T0 + timedelta(minutes=end_min)).isoformat()
+    return row
+
+
+class _PvfOwner:
+    """Weak-referenceable owner stub for log_latch."""
+
+
+def _pvf_run_read(states: dict, entities: tuple[str, ...], *, now=_PVF_T0, n_steps: int = 8,
+                  midnight: datetime | None = _PVF_T0, step_offset: int = 0, watch: bool = True):
+    hass = FakeHass(states)
+    cfg_dict = {_in_const.CONF_STALENESS_ENABLED: watch, _PVF_KEY: list(entities)}
+    cfg = _PvfEntryConfig.from_mapping(cfg_dict)
+    owner = _PvfOwner()
+    calls = 0
+
+    def _mk_reader():
+        nonlocal calls
+        calls += 1
+        return _pvf_entry_reader(hass, cfg, now=lambda: now)
+
+    series, covered, reason = _pvf.read_forecast(owner, _mk_reader, entities, midnight, n_steps, step_offset)
+    return series, covered, reason, calls, owner
+
+
+# 1. Registry and EntryConfig tuple coercion.
+R.check(
+    "pv_forecast_entities registers at 1440 min age limit and parses into a clean tuple on EntryConfig",
+    _PVF_KEY == "pv_forecast_entities"
+    and _in_const.INPUT_MAX_AGE_MINUTES.get(_PVF_KEY) == 1440.0
+    and _in_const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_PVF_KEY) == 1440.0
+    and _PvfEntryConfig.from_mapping({}).pv_forecast_entities == ()
+    and _PvfEntryConfig.from_mapping({_PVF_KEY: None}).pv_forecast_entities == ()
+    and _PvfEntryConfig.from_mapping({_PVF_KEY: []}).pv_forecast_entities == ()
+    and _PvfEntryConfig.from_mapping({_PVF_KEY: "sensor.one"}).pv_forecast_entities == ()
+    and _PvfEntryConfig.from_mapping({_PVF_KEY: ["sensor.a", "", None, "sensor.b"]}).pv_forecast_entities
+    == ("sensor.a", "sensor.b"),
+    f"age={_in_const.INPUT_MAX_AGE_MINUTES.get(_PVF_KEY)!r}",
+)
+
+# 2. Absent grid (midnight is None) and empty entity tuple never call reader_factory.
+_pvf_nogrid = _pvf_run_read({"sensor.a": FakeState("0", attributes={"detailedForecast": []})},
+                            ("sensor.a",), midnight=None)
+_pvf_empty = _pvf_run_read({}, (), midnight=_PVF_T0)
+R.check(
+    "absent grid (midnight is None) or empty entities never calls the reader factory",
+    _pvf_nogrid[:4] == (None, None, None, 0) and _pvf_empty[:4] == (None, None, None, 0),
+    f"nogrid={_pvf_nogrid[:4]} empty={_pvf_empty[:4]}",
+)
+
+# 3. PV disabled with key set: zero surplus, empty summary, no state read and no log_held emitted.
+class _PvfLogCapture(_pvf_log.Handler):
+    def __init__(self):
+        super().__init__(level=_pvf_log.WARNING)
+        self.msgs: list[str] = []
+
+    def emit(self, record):
+        self.msgs.append(record.getMessage())
+
+
+def _pvf_coord(states: dict, **cfg_over) -> _PvfCoord:
+    hass = FakeHass(states)
+    cfg = {
+        _in_const.CONF_WEATHER_ENTITY: "weather.home",
+        _in_const.CONF_PV_ENABLED: True,
+        _in_const.CONF_PV_PEAK_KW: 6.0,
+        _in_const.CONF_PV_EFFICIENCY: 0.8,
+        **cfg_over,
+    }
+    entry = _PvfFakeEntry(data=cfg)
+    _wp_dt.freeze(_PVF_T0)
+    try:
+        return _PvfCoord(hass, entry)
+    finally:
+        _wp_dt.freeze(None)
+
+
+_pvf_cap = _PvfLogCapture()
+_pvf_latch._LOGGER.addHandler(_pvf_cap)
+try:
+    _pvf_off_coord = _pvf_coord(
+        {"sensor.pvf": FakeState("bad", last_updated=_PVF_T0)},
+        **{_in_const.CONF_PV_ENABLED: False, _PVF_KEY: ["sensor.pvf"]},
+    )
+    _pvf_off_reads: list[str] = []
+    _pvf_orig_get = _pvf_off_coord.hass.states.get
+
+    def _pvf_spy_get(eid):
+        if eid == "sensor.pvf":
+            _pvf_off_reads.append(eid)
+        return _pvf_orig_get(eid)
+
+    _pvf_off_coord.hass.states.get = _pvf_spy_get
+    _pvf_off_surplus, _pvf_off_sum = _pvf_off_coord._pv_forecast(
+        np.full(8, 800.0), 8, midnight=_PVF_T0, step_offset=0
+    )
+finally:
+    _pvf_latch._LOGGER.removeHandler(_pvf_cap)
+
+R.check(
+    "PV off with pv_forecast_entities set gives zero surplus, empty summary, no state read, and no log",
+    np.allclose(_pvf_off_surplus, 0.0) and _pvf_off_sum == {} and not _pvf_off_reads and _pvf_cap.msgs == [],
+    f"reads={_pvf_off_reads} msgs={_pvf_cap.msgs}",
+)
+
+# 4. Canonical series across all 7 units (g6: W, kW, MW, mW, Wh, kWh, MWh), 30-min periods -> 15-min steps.
+_PVF_UNIT_EXPECT = {
+    ("W", 2000.0): 2.0,
+    ("kW", 2.0): 2.0,
+    ("MW", 0.002): 2.0,
+    ("mW", 2_000_000.0): 2.0,
+    ("Wh", 1000.0): 2.0,     # 1000 Wh over 0.5 h = 2.0 kW
+    ("kWh", 1.0): 2.0,       # 1.0 kWh over 0.5 h = 2.0 kW
+    ("MWh", 0.001): 2.0,     # 0.001 MWh over 0.5 h = 2.0 kW
+}
+_pvf_unit_bad = []
+for (_pvf_u, _pvf_val), _pvf_kw in _PVF_UNIT_EXPECT.items():
+    _pvf_rows = [_pvf_step(0, val=_pvf_val), _pvf_step(30, val=_pvf_val * 2), _pvf_step(60, val=_pvf_val)]
+    _pvf_st = FakeState("0", unit=_pvf_u, attributes={"forecast": _pvf_rows}, last_updated=_PVF_T0)
+    _pvf_s, _pvf_c, _pvf_r, _, _ = _pvf_run_read({"sensor.u": _pvf_st}, ("sensor.u",), n_steps=6)
+    _pvf_exp = np.array([_pvf_kw, _pvf_kw, _pvf_kw * 2, _pvf_kw * 2, _pvf_kw, _pvf_kw])
+    if not (bool(np.all(_pvf_c)) and np.allclose(_pvf_s, _pvf_exp, atol=1e-6) and _pvf_r is None):
+        _pvf_unit_bad.append((_pvf_u, _pvf_s, _pvf_c, _pvf_r))
+R.check(
+    "canonical series converts W, kW, MW, mW, Wh, kWh and MWh accurately onto 15-min steps (g6)",
+    not _pvf_unit_bad,
+    repr(_pvf_unit_bad),
+)
+
+# 5. Accepted spellings: forecast_unit attribute, unit attribute, lone period without end vs with end,
+# detailedForecast, detailedHourly, watts (including g5 straddling last sample), and spelling precedence.
+_pvf_solcast_30 = [_pvf_step(0, val=1.2, solcast=True), _pvf_step(30, val=2.4, solcast=True),
+                   _pvf_step(60, val=0.6, solcast=True)]
+_pvf_sc30_s, _pvf_sc30_c, _pvf_sc30_r, _, _ = _pvf_run_read(
+    {"sensor.sc": FakeState("2026-06-15", attributes={"detailedForecast": _pvf_solcast_30}, last_updated=_PVF_T0)},
+    ("sensor.sc",), n_steps=6,
+)
+_pvf_solcast_60 = [_pvf_step(0, val=1.6, solcast=True), _pvf_step(60, val=3.2, solcast=True)]
+_pvf_sc60_s, _pvf_sc60_c, _pvf_sc60_r, _, _ = _pvf_run_read(
+    {"sensor.sch": FakeState("0", attributes={"detailedHourly": _pvf_solcast_60}, last_updated=_PVF_T0)},
+    ("sensor.sch",), n_steps=8,
+)
+# Open-Meteo watts: samples at 00:00 (0 W), 00:30 (600 W), 00:38 (1200 W) -> step 0 [00:00,00:15] avg 150W=0.15kW,
+# step 1 [00:15,00:30] avg 450W=0.45kW, step 2 [00:30,00:45] straddles last sample at 00:38 so UNCOVERED (g5)!
+_pvf_watts = {
+    _PVF_T0.isoformat(): 0.0,
+    (_PVF_T0 + timedelta(minutes=30)).isoformat(): 600.0,
+    (_PVF_T0 + timedelta(minutes=38)).isoformat(): 1200.0,
+}
+_pvf_w_s, _pvf_w_c, _pvf_w_r, _, _ = _pvf_run_read(
+    {"sensor.om": FakeState("0", attributes={"watts": _pvf_watts}, last_updated=_PVF_T0)},
+    ("sensor.om",), n_steps=4,
+)
+# Overlap-weighted period: 00:00-00:05 at 3.0 kW and 00:05-00:15 at 0.0 kW => weighted mean 1.0 kW; gap 00:15-00:20 => step 1 uncovered.
+_pvf_ov_rows = [_pvf_step(0, 5, 3.0), _pvf_step(5, 15, 0.0), _pvf_step(20, 30, 4.0)]
+_pvf_ov_s, _pvf_ov_c, _pvf_ov_r, _, _ = _pvf_run_read(
+    {"sensor.ov": FakeState("0", attributes={"forecast": _pvf_ov_rows, "forecast_unit": "kW"}, last_updated=_PVF_T0)},
+    ("sensor.ov",), n_steps=2,
+)
+R.check(
+    "detailedForecast, detailedHourly, watts (g5 sample straddle uncovered), and overlap-weighted periods map by time",
+    list(_pvf_sc30_c) == [True] * 6
+    and np.allclose(_pvf_sc30_s, [1.2, 1.2, 2.4, 2.4, 0.6, 0.6])
+    and list(_pvf_sc60_c) == [True] * 8
+    and np.allclose(_pvf_sc60_s, [1.6] * 4 + [3.2] * 4)
+    and list(_pvf_w_c) == [True, True, False, False]
+    and np.allclose(_pvf_w_s[:2], [0.15, 0.45], atol=1e-6)
+    and _pvf_w_r == "partial_coverage"
+    and list(_pvf_ov_c) == [True, False]
+    and _pvf_math.isclose(_pvf_ov_s[0], 1.0, abs_tol=1e-6),
+    f"sc30={_pvf_sc30_s} w={_pvf_w_s}/{_pvf_w_c} ov={_pvf_ov_s}/{_pvf_ov_c}",
+)
+
+# 6. Multi-entity merge: earlier entity wins on covered overlap; later fills remaining steps.
+_pvf_e1 = FakeState("0", attributes={"detailedForecast": [_pvf_step(0, val=1.1, solcast=True), _pvf_step(30, val=1.1, solcast=True)]}, last_updated=_PVF_T0)
+_pvf_e2 = FakeState("0", attributes={"detailedForecast": [_pvf_step(30, val=5.5, solcast=True), _pvf_step(60, val=2.2, solcast=True)]}, last_updated=_PVF_T0)
+_pvf_m_s, _pvf_m_c, _pvf_m_r, _, _ = _pvf_run_read({"sensor.e1": _pvf_e1, "sensor.e2": _pvf_e2}, ("sensor.e1", "sensor.e2"), n_steps=6)
+R.check(
+    "earlier entity wins on covered step overlap while later entity fills remaining steps",
+    list(_pvf_m_c) == [True] * 6 and np.allclose(_pvf_m_s, [1.1, 1.1, 1.1, 1.1, 2.2, 2.2]) and _pvf_m_r is None,
+    f"merged={_pvf_m_s} cov={_pvf_m_c} reason={_pvf_m_r}",
+)
+
+# 7. Every failure falls back cleanly with reason, including 1440-min boundary (r2b) and log_held lifecycle.
+_pvf_ok_at_1440 = _pvf_run_read(
+    {"sensor.f": FakeState("0", attributes={"detailedForecast": _pvf_solcast_30}, last_updated=_PVF_T0 - timedelta(minutes=1440))},
+    ("sensor.f",), now=_PVF_T0, n_steps=6,
+)
+_pvf_stale_1441 = _pvf_run_read(
+    {"sensor.f": FakeState("0", attributes={"detailedForecast": _pvf_solcast_30}, last_updated=_PVF_T0 - timedelta(minutes=1441))},
+    ("sensor.f",), now=_PVF_T0, n_steps=6,
+)
+_pvf_missing = _pvf_run_read({}, ("sensor.missing",), n_steps=4)
+_pvf_unavail = _pvf_run_read({"sensor.u": FakeState("unavailable")}, ("sensor.u",), n_steps=4)
+_pvf_state_only = _pvf_run_read({"sensor.s": FakeState("3.5", unit="kW", last_updated=_PVF_T0)}, ("sensor.s",), n_steps=4)
+_pvf_no_unit = _pvf_run_read({"sensor.nu": FakeState("0", attributes={"forecast": [_pvf_step(0, 30, 1.0)]}, last_updated=_PVF_T0)}, ("sensor.nu",), n_steps=2)
+_pvf_bad_unit = _pvf_run_read({"sensor.bu": FakeState("0", unit="°C", attributes={"forecast": [_pvf_step(0, 30, 1.0)]}, last_updated=_PVF_T0)}, ("sensor.bu",), n_steps=2)
+_pvf_lone_period = _pvf_run_read({"sensor.lp": FakeState("0", unit="kW", attributes={"forecast": [_pvf_step(0, val=1.0)]}, last_updated=_PVF_T0)}, ("sensor.lp",), n_steps=2)
+_pvf_past = _pvf_run_read({"sensor.p": FakeState("0", unit="kW", attributes={"forecast": [_pvf_step(-60, -30, 1.0), _pvf_step(-30, 0, 2.0)]}, last_updated=_PVF_T0)}, ("sensor.p",), n_steps=2)
+# Bad rows dropped (non-finite, non-numeric, negative, bool) while valid rows survive (bugclass P1).
+_pvf_dirty_rows = [
+    _pvf_step(0, 15, float("nan")),
+    _pvf_step(0, 15, "bad"),
+    _pvf_step(0, 15, True),
+    _pvf_step(0, 15, -1.5),
+    _pvf_step(15, 30, 2.5),
+]
+_pvf_dirty = _pvf_run_read({"sensor.d": FakeState("0", unit="kW", attributes={"forecast": _pvf_dirty_rows}, last_updated=_PVF_T0)}, ("sensor.d",), n_steps=2)
+R.check(
+    "every failure mode falls back cleanly: 1440-min boundary (r2b), missing, unavailable, state-only, no/unknown unit, lone period, past-only, and dirty row drop",
+    _pvf_ok_at_1440[2] is None and list(_pvf_ok_at_1440[1]) == [True] * 6
+    and _pvf_stale_1441[2] == "stale" and not any(_pvf_stale_1441[1])
+    and _pvf_missing[2] == "missing_entity" and _pvf_unavail[2] == "unavailable"
+    and _pvf_state_only[2] == "no_forecast_attribute"
+    and _pvf_no_unit[2] == "no_unit" and _pvf_bad_unit[2] == "unknown_unit"
+    and _pvf_lone_period[2] == "invalid_series"
+    and _pvf_past[2] == "past_only"
+    and list(_pvf_dirty[1]) == [False, True] and _pvf_math.isclose(_pvf_dirty[0][1], 2.5)
+    and _pvf_dirty[2] == "partial_coverage",
+    f"1440={_pvf_ok_at_1440[2]} 1441={_pvf_stale_1441[2]} miss={_pvf_missing[2]} unav={_pvf_unavail[2]} so={_pvf_state_only[2]} nu={_pvf_no_unit[2]} bu={_pvf_bad_unit[2]} lp={_pvf_lone_period[2]} past={_pvf_past[2]} dirty={_pvf_dirty[1:3]}",
+)
+
+# 8. Held logging: one log line per outage, silent on repeat, clears on recovery so next outage logs again.
+_pvf_cap2 = _PvfLogCapture()
+_pvf_latch._LOGGER.addHandler(_pvf_cap2)
+try:
+    _pvf_owner = _PvfOwner()
+    _pvf_bad_hass = FakeHass({})
+    _pvf_ok_hass = FakeHass({"sensor.h": FakeState("0", attributes={"detailedForecast": _pvf_solcast_30}, last_updated=_PVF_T0)})
+    _pvf_cfg = _PvfEntryConfig.from_mapping({_PVF_KEY: ["sensor.h"]})
+    _pvf.read_forecast(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
+    _pvf.read_forecast(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
+    _pvf_n1 = len(_pvf_cap2.msgs)
+    _pvf.read_forecast(_pvf_owner, lambda: _pvf_entry_reader(_pvf_ok_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
+    _pvf_n2 = len(_pvf_cap2.msgs)
+    _pvf.read_forecast(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
+    _pvf_n3 = len(_pvf_cap2.msgs)
+finally:
+    _pvf_latch._LOGGER.removeHandler(_pvf_cap2)
+R.check(
+    "held logging emits once on outage, stays silent while persisting, and re-arms after recovery",
+    (_pvf_n1, _pvf_n2, _pvf_n3) == (1, 1, 2),
+    f"counts={(_pvf_n1, _pvf_n2, _pvf_n3)}",
+)
+
+# 9. peak_kw == 0 with key set: covered steps stay uncapped, uncovered steps are 0.0.
+_pvf_z_rows = [_pvf_step(0, 30, 4.2)]
+_pvf_z_coord = _pvf_coord(
+    {"sensor.z": FakeState("0", unit="kW", attributes={"forecast": _pvf_z_rows}, last_updated=_PVF_T0)},
+    **{_in_const.CONF_PV_PEAK_KW: 0.0, _PVF_KEY: ["sensor.z"]},
+)
+_wp_dt.freeze(_PVF_T0)
+try:
+    _pvf_z_surplus, _pvf_z_sum = _pvf_z_coord._pv_forecast(np.full(4, 900.0), 4, midnight=_PVF_T0, step_offset=0)
+finally:
+    _wp_dt.freeze(None)
+R.check(
+    "with pv_peak_kw == 0 and forecast entities set, covered steps stay uncapped and uncovered steps are zero",
+    np.allclose(_pvf_z_surplus, [3.8, 3.8, 0.0, 0.0], atol=1e-6)
+    and _pvf_z_sum.get("forecast_source") == "mixed"
+    and _pvf_z_sum.get("forecast_sensor_steps") == 2
+    and _pvf_z_sum.get("forecast_reason") == "partial_coverage",
+    f"surplus={_pvf_z_surplus} sum={_pvf_z_sum}",
+)
+
+# 10. Direct edge-case coverage for map_to_grid and read_entity_state without InputHealth pollution.
+from heatpump_optimizer.inputs import read_entity_state as _pvf_read_es  # noqa: E402
+_pvf_starts_4 = [_PVF_T0 + timedelta(minutes=15 * i) for i in range(4)]
+_pvf_e0, _pvf_c0, _pvf_r0 = _pvf.map_to_grid(None, None, None, ())
+_pvf_e1, _pvf_c1, _pvf_r1 = _pvf.map_to_grid([(_PVF_T0, _PVF_T0 + timedelta(minutes=15), 2.0)], None, "period", _pvf_starts_4)
+_pvf_e2, _pvf_c2, _pvf_r2 = _pvf.map_to_grid([], "kW", "period", _pvf_starts_4)
+_pvf_e3, _pvf_c3, _pvf_r3 = _pvf.map_to_grid([(_PVF_T0, None, 2.0)], "kW", "period", _pvf_starts_4)
+_pvf_e4, _pvf_c4, _pvf_r4 = _pvf.map_to_grid([(_PVF_T0 + timedelta(minutes=15), _PVF_T0, 2.0)], "kW", "period", _pvf_starts_4)
+_pvf_gap_rows = [
+    (_PVF_T0, _PVF_T0 + timedelta(minutes=5), 2.0),
+    (_PVF_T0 + timedelta(minutes=1), _PVF_T0 + timedelta(minutes=4), 3.0),
+    (_PVF_T0 + timedelta(minutes=10), _PVF_T0 + timedelta(minutes=15), 4.0),
+]
+_pvf_g_v, _pvf_g_c, _pvf_g_r = _pvf.map_to_grid(_pvf_gap_rows, "kW", "period", _pvf_starts_4[:1])
+_pvf_s_past_v, _pvf_s_past_c, _pvf_s_past_r = _pvf.map_to_grid(
+    [(_PVF_T0 - timedelta(minutes=30), None, 1000.0)], "W", "sample", _pvf_starts_4[:1]
+)
+_pvf_s_one_v, _pvf_s_one_c, _pvf_s_one_r = _pvf.map_to_grid(
+    [(_PVF_T0 + timedelta(minutes=5), None, 1000.0)], "W", "sample", _pvf_starts_4[:1]
+)
+_pvf_es_hass = FakeHass({
+    "sensor.ok": FakeState("1", last_updated=_PVF_T0),
+    "sensor.old": FakeState("1", last_updated=_PVF_T0 - timedelta(minutes=1500)),
+})
+_pvf_es_cfg = _PvfEntryConfig.from_mapping({_in_const.CONF_STALENESS_ENABLED: True, _PVF_KEY: ["sensor.ok", "sensor.old"]})
+_pvf_es_rdr = _pvf_entry_reader(_pvf_es_hass, _pvf_es_cfg, now=lambda: _PVF_T0)
+_pvf_es_ok = _pvf_read_es(_pvf_es_rdr, _PVF_KEY, "sensor.ok")
+_pvf_es_old = _pvf_read_es(_pvf_es_rdr, _PVF_KEY, "sensor.old")
+_pvf_es_miss = _pvf_read_es(_pvf_es_rdr, _PVF_KEY, "sensor.missing")
+_pvf_es_empty = _pvf_read_es(_pvf_es_rdr, _PVF_KEY, "")
+R.check(
+    "map_to_grid edge shapes and read_entity_state degrade cleanly without polluting InputHealth",
+    _pvf_e0.size == 0 and _pvf_r0 is None
+    and _pvf_r1 == "no_unit"
+    and _pvf_r2 == "invalid_series" and _pvf_r3 == "invalid_series" and _pvf_r4 == "invalid_series"
+    and not bool(_pvf_g_c[0]) and _pvf_g_r == "partial_coverage"
+    and _pvf_s_past_r == "past_only" and _pvf_s_one_r == "partial_coverage"
+    and _pvf_es_ok[0] is not None and _pvf_es_ok[1] is None
+    and _pvf_es_old[1] == "stale"
+    and _pvf_es_miss == (None, "missing_entity")
+    and _pvf_es_empty == (None, "not_configured")
+    and _pvf_es_rdr.health.readings == {},
+    f"r={(_pvf_r0, _pvf_r1, _pvf_r2, _pvf_r3, _pvf_r4, _pvf_g_r, _pvf_s_past_r, _pvf_s_one_r)} "
+    f"es={(_pvf_es_ok[1], _pvf_es_old[1], _pvf_es_miss, _pvf_es_empty, _pvf_es_rdr.health.readings)}",
+)
+
+# 11. Exact mutant-killing boundaries for pv.merge_forecast, _pv_measured_production, and pv_forecast boundaries.
+from heatpump_optimizer import coordinator as _pvf_coord_mod, pv as _pvf_pv  # noqa: E402
+_pvf_old_er = _pvf_coord_mod.entry_reader
+_pvf_coord_nometer = _pvf_coord({})
+_pvf_coord_mod.entry_reader = lambda *a, **k: (_ for _ in ()).throw(AssertionError("entry_reader called without entity"))
+try:
+    _pvf_nometer_res = _pvf_coord_nometer._pv_measured_production(_pvf_coord_nometer._pv_config())
+finally:
+    _pvf_coord_mod.entry_reader = _pvf_old_er
+
+_pvf_pv_cfg_5 = _pvf_pv.PVConfig(enabled=True, peak_kw=5.0, system_efficiency=0.8, export_price=0.2, forecast_entities=("sensor.fc",))
+_pvf_pv_cfg_0 = _pvf_pv.PVConfig(enabled=True, peak_kw=0.0, system_efficiency=0.8, export_price=0.2, forecast_entities=("sensor.fc",))
+_pvf_s_cap, _pvf_sum_cap = _pvf_pv.merge_forecast(
+    [1.0, 2.0], _pvf_pv_cfg_5, [0.5, 0.5], 0.25,
+    measured_kw=8.0, user_kw=[7.0, 6.0], covered=[True, True],
+)
+_pvf_s_uncap, _pvf_sum_uncap = _pvf_pv.merge_forecast(
+    [2.0, 2.0], _pvf_pv_cfg_0, [0.5, 0.5], 0.25,
+    measured_kw=8.0, user_kw=[1.0, 1.0], covered=[False, False],
+)
+_, _pvf_sum_0 = _pvf_pv.merge_forecast([], _pvf_pv_cfg_0, [], 0.25)
+_, _pvf_sum_1 = _pvf_pv.merge_forecast([1.0], _pvf_pv_cfg_0, [0.0], 0.25, user_kw=[2.0], covered=[True])
+_, _pvf_sum_mix1 = _pvf_pv.merge_forecast([1.0, 1.0], _pvf_pv_cfg_0, [0.0, 0.0], 0.25, user_kw=[2.0, 2.0], covered=[True, False])
+
+_pvf_dup_v, _pvf_dup_c, _pvf_dup_r = _pvf.map_to_grid(
+    [(_PVF_T0, None, 2.0), (_PVF_T0, None, 4.0), (_PVF_T0 + timedelta(minutes=15), None, 6.0)],
+    "kW", "period", _pvf_starts_4[:2],
+)
+_pvf_uneven_v, _pvf_uneven_c, _pvf_uneven_r = _pvf.map_to_grid(
+    [(_PVF_T0, None, 2.0), (_PVF_T0 + timedelta(minutes=30), None, 4.0), (_PVF_T0 + timedelta(minutes=45), None, 6.0), (_PVF_T0 + timedelta(minutes=60), None, 8.0)],
+    "kW", "period", _pvf_starts_4[:2],
+)
+import asyncio as _pvf_asyncio  # noqa: E402
+_pvf_se_hass_ok = FakeHass({"sensor.pv_ok": FakeState("0", attributes={"unit": "kW", "forecast": [_pvf_step(0, 60, 2.0)]})})
+_pvf_se_8_errs = _pvf_asyncio.run(_pvf.save_errors(_pvf_se_hass_ok, ("sensor.pv_ok",) + tuple(f"sensor.pv_m{i}" for i in range(7))))
+_pvf_se_9_errs = _pvf_asyncio.run(_pvf.save_errors(_pvf_se_hass_ok, tuple(f"sensor.pv_m{i}" for i in range(9))))
+_pvf_zero_v, _pvf_zero_c, _pvf_zero_r = _pvf.map_to_grid([(_PVF_T0, _PVF_T0, 2.0)], "kWh", "period", _pvf_starts_4[:1])
+_pvf_eps_mean = _pvf._covered_step_mean([(0.0, 0.5, 2.0), (0.5 + 1e-6, 1.0 - 1e-6, 2.0)], 0.0, 1.0, 1.0)
+_pvf_gap_mean = _pvf._covered_step_mean([(0.0, 300.0, 2.0), (301.0, 900.0, 2.0)], 0.0, 900.0, 900.0)
+_pvf_ov_mean = _pvf._covered_step_mean([(0.0, 600.0, 2.0), (300.0, 900.0, 4.0)], 0.0, 900.0, 900.0)
+_, _, _pvf_s_eq_r = _pvf.map_to_grid(
+    [(_PVF_T0 - timedelta(minutes=15), None, 1000.0), (_PVF_T0, None, 1000.0)],
+    "W", "sample", _pvf_starts_4[:1],
+)
+_pvf_s_exact_v, _pvf_s_exact_c, _pvf_s_exact_r = _pvf.map_to_grid(
+    [(_PVF_T0, None, 1000.0), (_PVF_T0 + timedelta(minutes=15), None, 3000.0)],
+    "W", "sample", _pvf_starts_4[:1],
+)
+_, _, _pvf_s_empty_r = _pvf.map_to_grid([], "W", "sample", _pvf_starts_4[:1])
+_pvf_r_n0 = _pvf_run_read({"sensor.x": FakeState("0")}, ("sensor.x",), n_steps=0)
+_pvf_r_n1 = _pvf_run_read(
+    {"sensor.x": FakeState("0", unit="kW", attributes={"forecast": [_pvf_step(0, 15, 2.5)]}, last_updated=_PVF_T0)},
+    ("sensor.x",), n_steps=1,
+)
+R.check(
+    "pv.merge_forecast clamping, coordinator fast path, and pv_forecast boundary cases kill boundary mutants",
+    _pvf_nometer_res is None
+    and np.allclose(_pvf_s_cap, [4.5, 4.5], atol=1e-6) and _pvf_sum_cap["forecast_source"] == "sensor"
+    and np.allclose(_pvf_s_uncap, [7.5, 1.5], atol=1e-6) and _pvf_sum_uncap["forecast_source"] == "model"
+    and _pvf_sum_0["forecast_source"] == "model"
+    and _pvf_sum_1["forecast_source"] == "sensor"
+    and _pvf_sum_mix1["forecast_source"] == "mixed"
+    and list(_pvf_dup_c) == [True, True] and np.allclose(_pvf_dup_v, [3.0, 6.0]) and _pvf_dup_r is None
+    and list(_pvf_uneven_c) == [True, True] and np.allclose(_pvf_uneven_v, [2.0, 2.0]) and _pvf_uneven_r is None
+    and _pvf_se_8_errs == {}
+    and _pvf_se_9_errs == {_pvf.CONF_PV_FORECAST_ENTITIES: "too_many_pv_forecast_entities"}
+    and _pvf_zero_r == "invalid_series"
+    and _pvf_eps_mean is not None and abs(_pvf_eps_mean - 2.0) < 1e-6
+    and _pvf_gap_mean is None
+    and _pvf_ov_mean is not None and abs(_pvf_ov_mean - 3.0) < 1e-6
+    and _pvf_s_eq_r == "past_only"
+    and list(_pvf_s_exact_c) == [True] and np.allclose(_pvf_s_exact_v, [2.0]) and _pvf_s_exact_r is None
+    and _pvf_s_empty_r == "invalid_series"
+    and _pvf_r_n0[:4] == (None, None, None, 0)
+    and _pvf_r_n1[2] is None and np.allclose(_pvf_r_n1[0], [2.5]),
+    f"cap={_pvf_s_cap} src={(_pvf_sum_0['forecast_source'], _pvf_sum_1['forecast_source'], _pvf_sum_mix1['forecast_source'])} "
+    f"dup={(_pvf_dup_c, _pvf_dup_v, _pvf_dup_r)} eps={_pvf_eps_mean} ov={_pvf_ov_mean} exact={(_pvf_s_exact_c, _pvf_s_exact_v)}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

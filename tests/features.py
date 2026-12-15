@@ -15135,7 +15135,7 @@ _FR_LISTED = {
     "ecl110_state_topic", "ecl110_mqtt_qos", "ecl110_mqtt_retain", "heat_curve_target_kind",
     "modbus_prefill_prefix", "main_fuse_amperes", "main_fuse_phases",
     # #3616: an entity list, kept as wiring; its name ends in _entities, not _entity.
-    "room_temperature_entities",
+    "room_temperature_entities", "pv_forecast_entities",
 }
 #: Every key a ``CONF_`` constant names (a tuple names several: the weekday
 #: hot-water windows), and Home Assistant's own ``name``.
@@ -24874,7 +24874,7 @@ _r10st_same = {
         "heat_pump_duty_entity", "valve_outlet_temp_entity", "wood_tank_top_entity", "wood_tank_bottom_entity",
         "external_heat_entity", "solar_radiation_entity", "room_source_a_surface_entity", "room_source_a_power_entity", "room_source_b_surface_entity", "room_source_b_power_entity"), "fails safe"),
     # A silent meter leaves step 0 on the PV forecast (D1-s2-02): fails safe.
-    "pv_production_entity": "fails safe",
+    **dict.fromkeys(("pv_production_entity", "pv_forecast_entities"), "fails safe"),
     "buffer_room_temp_entity": "fails safe",  # stale: the configured tank-room number
 }
 _r10st_poll = _r9f41_const.INPUT_MAX_AGE_MINUTES
