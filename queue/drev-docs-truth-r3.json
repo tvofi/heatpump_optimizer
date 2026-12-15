@@ -1,0 +1,14 @@
+{
+  "id": "drev-docs-truth-r3",
+  "role": "design-reviewer",
+  "model": "pro",
+  "topic": "r11-docs-truth-audit",
+  "pr": null,
+  "head": "233b39c589bf5a7b18c6e64afb0db3f7f6bfc880",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/drev-docs-truth-r3.md",
+  "return_refs": [
+    "refs/heads/design-verdict/r11-docs-truth-audit"
+  ],
+  "created_at": "2026-12-15T01:53:33Z"
+}
