@@ -1,0 +1,20 @@
+=== Live GH PR & CI check state at 9caa413cca9abdca4591cd27c65da46773e856a1 ===
+gh pr view 4294: state=OPEN headRefOid=9caa413cca9abdca4591cd27c65da46773e856a1 mergeStateStatus=BLOCKED reviewDecision=REVIEW_REQUIRED
+gate (152306186494 & 152328023552): completed success
+prelude (152306187045 & 152306965578): completed success
+arch-score / arch-score (152306235426 & 152306995084): completed success
+budget-raise-gate / budget-raise-gate (152306188876 & 152306982922): completed success
+pr-contract / pr-contract (152326850678): completed success
+sweep-self (152328758816): completed success
+governance / env-matrix, instrument-self-tests, policy-docs, wave-script: all completed success
+hassfest / hassfest (152306978566), validate / validate-hacs (152306982972), CodeQL (152249291194 & Analyze *): all completed success
+tests / fast (3.14, 1/4): completed success (ALL 3104 ENTITY CHECKS PASSED, ALL 602 GUARD PIN CHECKS PASSED, ALL 11 typing-ruler source checks PASSED)
+tests / fast (3.14, 2/4): completed success (ALL 334 FEATURE CHECKS (PLAN SEAM) PASSED, ALL 118 FEATURE CHECKS (inputs) PASSED, ALL 473 checks PASSED)
+tests / fast (3.14, 3/4): completed success (ALL 6489 FEATURE CHECKS PASSED, env_drift --all CLAIMED config_flow: 5 leaves moved)
+tests / fast (3.14, 4/4): completed success (ALL 922 checks PASSED, ALL 200 DEBUG COLLECT CHECKS PASSED, ALL 112 HARNESS HEADER CHECKS PASSED)
+tests / closures, closure-scope, coverage, coverage-ratchet (config_flow.py 100.00 %), briefs, browser, arch-instrument, graders-head-copy, lane-proofs, typing, nightly-ha (floor/stable): all completed success
+tests / mutation (152306978746): completed success (475 unpinned site(s) of 9583 candidate sites, 475 at ratchet base f537f5b739fc; MUTATION TABLE PASSED)
+tests / replay (152306917490): completed success (2026-12-15T06:44:26Z)
+tests / nightly-status (152306916274): completed failure (non-required pre-existing main scheduled check)
+merge_train.py classify 9caa413cca9abdca4591cd27c65da46773e856a1 --repo tvofi/heatpump_optimizer --pr 4294 --stage review: GREEN ... pending: none red: none stage: review ready cause: none reds: tests / nightly-status=introduced (rc=0)
+merge_train.py classify 9caa413cca9abdca4591cd27c65da46773e856a1 --repo tvofi/heatpump_optimizer --pr 4294 --stage verdict: GREEN ... pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced (rc=0)

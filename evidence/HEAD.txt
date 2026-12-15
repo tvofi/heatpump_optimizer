@@ -1,0 +1,10 @@
+PR: #4294
+Branch: fix/r11-outside-solar-forecast-sensor
+Head: 9caa413cca9abdca4591cd27c65da46773e856a1
+Authored head: b461ace7ccd985c8a0d687107b805dfe2b1f3ffd
+Merge base (origin/main): f537f5b739fc7480f797ad7e8e5a57e4a70bfe46
+Round: 1
+Files changed vs origin/main: 166 files changed, 5076 insertions(+), 150 deletions(-) (36 non-ledger files: +4368/-78)
+git merge-tree --write-tree origin/main 9caa413cca9abdca4591cd27c65da46773e856a1: 13036d82d7298f1d67393bfd8c3a4ecc79814e03 (exit 0)
+tests/structure_budgets.json: 6 metrics lowered (class_excess_loc 16599->16588, coordinator_attrs 133->132, coordinator_multiassigned_attrs 100->99, max_class_loc 7499->7488, module_excess_loc 21576->21573, seam_cut_total 416->415); budget_raises=0
+tests/golden/claimed_drift.txt: claims config_flow only (optional pv_forecast_entities selector)

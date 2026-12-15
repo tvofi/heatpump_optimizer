@@ -1,0 +1,9 @@
+=== Targeted local functional & golden verification at 9caa413cca9abdca4591cd27c65da46773e856a1 ===
+tests/debug_collect.py: ALL 200 DEBUG COLLECT CHECKS PASSED (rc=0)
+tests/guard_pins.py: ALL 602 GUARD PIN CHECKS PASSED (rc=0)
+tests/config_flow_steps.py: ALL 922 checks PASSED (rc=0)
+tests/features_inputs.py: ALL 118 FEATURE CHECKS (inputs) PASSED (rc=0)
+tests/replay.py pv_forecast_checks(): 6/6 passed (roundtrip_detailedForecast, roundtrip_detailedHourly, roundtrip_watts, roundtrip_canonical_wh, bypath_replay_doc, r3c_tuple_entities_redacted; rc=0)
+golden.capture_coordinator(coord_pv_forecast_sensor): matches tests/golden/coord_pv_forecast_sensor.json byte-for-byte; pv={'forecast_production_kwh': 38.14, 'forecast_surplus_kwh': 33.54, 'surplus_hours': 11.5, 'peak_production_kw': 5.0, 'export_price': 0.3, 'forecast_source': 'sensor', 'forecast_sensor_steps': 96, 'forecast_reason': None}
+tests/env_drift.py --claims-only origin/main: claims hygiene: origin/main ok (rc=0)
+tools/audit/enumerate.py d12-cells: emits level CONF_PV_FORECAST_ENTITIES=absent and level CONF_PV_FORECAST_ENTITIES=present (rc=0)
