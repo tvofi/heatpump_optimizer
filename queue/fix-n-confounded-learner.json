@@ -1,0 +1,15 @@
+{
+  "id": "fix-n-confounded-learner",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r11-n-confounded-learner",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-n-confounded-learner.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-n-confounded-learner",
+    "refs/heads/handoff-body/r11-n-confounded-learner"
+  ],
+  "created_at": "2026-12-15T01:13:12Z"
+}
