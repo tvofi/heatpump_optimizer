@@ -4437,7 +4437,11 @@ def _p2_registry(sources):
                  (ast.Call,), r"\.replace\(tzinfo=(timezone\.utc|UTC|dt_timezone\.utc)\)$",
                  lambda n: getattr(n.func, "attr", None) == "replace"
                  and any(k.arg == "tzinfo" for k in n.keywords)),
-             owners=["drift.py::utc_instant"], dispositions={}),
+             owners=["drift.py::utc_instant"], dispositions={
+                 "replay_doc.py::_pv_time":
+                     "export loads replay_doc standalone with no sibling import; "
+                     "tested equal to drift.utc_instant across naive and zoned instants",
+             }),
         # D7-s1-05 (the note arm): the evidence line's cap is EVIDENCE_KEEP,
         # written by EvidenceNotes.note alone; the guard, the CUSUM and the
         # coordinator's immersion trail each trimmed their own list to a
@@ -4508,6 +4512,9 @@ _P2_CENSUSES = {
     "replay_numeric_domain": (
         "tests/debug_collect.py",
         "replay_doc.numeric answers exactly as const.finite_float on every probe"),
+    "replay_pv_time_utc": (
+        "tests/debug_collect.py",
+        "replay_doc._pv_time matches drift.utc_instant on every probe"),
     # R11-LATE-P2-REPLAY-FINITE: replay_doc's number shape and its coordinate
     # cut keep exactly what numeric admits.
     "replay_number_finite": (
@@ -48186,6 +48193,34 @@ R.check(
     "and every in-tree subclass overrides it",
     _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 7 and not _mp_wfe_inherit,
     f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
+)
+
+R.section("R11-OUTSIDE-SOLAR-FORECAST-SENSOR: registry, age limits and D12 population")
+from heatpump_optimizer import config_flow as _pvf_cf  # noqa: E402
+from heatpump_optimizer import entry_config as _pvf_ec  # noqa: E402
+from heatpump_optimizer import pv_forecast as _pvf_mod  # noqa: E402
+
+_pvf_k = const.CONF_PV_FORECAST_ENTITIES
+R.check(
+    "pv_forecast_entities is registered in const, age maps, _OPTIONAL_ENTITY_KEYS and FACTORY_KEPT",
+    _pvf_k == "pv_forecast_entities"
+    and const.INPUT_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
+    and const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
+    and _pvf_k in _pvf_cf.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS
+    and _pvf_k in _pvf_ec.FACTORY_KEPT
+    and hasattr(_pvf_mod, "read_forecast") and hasattr(_pvf_mod, "save_errors"),
+    f"k={_pvf_k!r} age={const.INPUT_MAX_AGE_MINUTES.get(_pvf_k)!r}",
+)
+_pvf_enum = _subprocess.run(
+    [sys.executable, str(_FFZ_ROOT / "tools" / "audit" / "enumerate.py"), "d12-cells"],
+    cwd=_FFZ_ROOT, capture_output=True, text=True, check=True,
+).stdout.splitlines()
+_pvf_cells = {l.split("\t", 1)[0] for l in _pvf_enum}
+R.check(
+    "enumerate.py d12-cells lists both absent and present levels for CONF_PV_FORECAST_ENTITIES",
+    "level CONF_PV_FORECAST_ENTITIES=absent" in _pvf_cells
+    and "level CONF_PV_FORECAST_ENTITIES=present" in _pvf_cells,
+    f"matches={[l for l in _pvf_enum if 'PV_FORECAST' in l]}",
 )
 
 sys.exit(R.close("ENTITY CHECKS"))

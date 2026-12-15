@@ -149,6 +149,9 @@ def self_test(mutants: bool = True) -> int:
         "a page that is not an HTML document": ({want: "plan: 3 groups\n"}, refs),
         "a page naming a home directory": ({want: page.replace("plan", "/ho" + "me/alice/wt/plan")}, refs),
         "a page naming a session scratch root": ({want: page.replace("plan", "/t" + "mp/claude-" + "1234/x")}, refs),
+        "a page naming a .gemini config directory": ({want: page.replace("plan", "." + "gemini/" + "config/settings.json")}, refs),
+        "a page naming an antigravity brain path": ({want: page.replace("plan", "." + "gemini/" + "antigravity/" + "brain/c1/x")}, refs),
+        "a page naming a host .claude projects path": ({want: page.replace("plan", "~/" + "." + "claude/projects/x")}, refs),
         "a page carrying a tool's attribution": ({want: page + "Co-Authored-By: " + "Claude <x@y>\n"}, refs),
     }
     for name, (pages, refs_out) in cases.items():
@@ -157,7 +160,15 @@ def self_test(mutants: bool = True) -> int:
             rc, msg = stage(out, out, fake(pages, refs_out), ident)
             check(f"refused, rc 1 and nothing written: {name}",
                   rc == 1 and "REFUSED" in msg and not (out / "plan").exists())
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d)
+        in_repo = page.replace("plan", ".agents/rules/gate-scoping.md and .claude/rules/claim-files.md")
+        rc, _ = stage(out, out, fake({want: in_repo}), ident)
+        check("null control: in-repo .agents and .claude/rules paths stage cleanly, rc 0",
+              rc == 0 and (out / "plan" / "index.html").read_text() == in_repo)
     for name, body, want_rc in (("a clean page is staged, rc 0", page, 0),
+                                ("a clean page naming antigravity under host identity stages, rc 0",
+                                 page.replace("plan", "antigravity .agents/rules/gate-scoping.md"), 0),
                                 ("a page naming a home directory is refused, rc 1 and nothing written",
                                  page.replace("plan", "/ho" + "me/alice/wt/plan"), 1),
                                 ("no state ref, rc 2 and nothing written", None, 2)):

@@ -685,6 +685,9 @@ class Pv(TypedDict, total=False):
     peak_production_kw: float
     export_price: float
     measured_production_kw: float
+    forecast_source: str
+    forecast_sensor_steps: int
+    forecast_reason: str | None
 
 
 class DhwCandidate(TypedDict):

@@ -13,11 +13,13 @@ seat's prompt carries n. A writer that applies a seat's queue lines (`roster_que
 SUPERSEDED, so a superseded seat's lingering job cannot write. An unset `HPO_SEAT_GEN` behaves as
 before: the orchestrator's own calls carry none. Killing the old task is an agent tool, not scriptable here.
 
-`lock` records the session binary's pid -- the first ancestor whose command matches SESSION_RE, never
-`$PPID`, which dies with the call -- and its process start time (`ps -o lstart=` under LC_ALL=C, as a local-time epoch; 0 if ps cannot say) in `$HPO_STATE_DIR/session.lock`. A holder pid
-that is alive AND whose `ps -p <pid> -o command=` matches the session binary, and is not the caller's own
-session, refuses (exit 1, both pids printed); a gone pid, or one naming another command (a reused pid),
-is stale and taken over. Liveness is read from the pid, never from stop lines: a reboot leaves none.
+`lock` records the session binary's pid -- `--pid N`, non-empty `HPO_SESSION_PID`, or the first ancestor
+whose command matches SESSION_RE (`claude`, `antigravity`, `language_server`), never `$PPID`, which dies
+with the call -- and its process start time (`ps -o lstart=` under LC_ALL=C, as a local-time epoch; 0 if
+ps cannot say) in `$HPO_STATE_DIR/session.lock`. A holder pid that is alive AND whose `ps -p <pid> -o command=`
+matches the session binary with matching start time, and is not the caller's own session, refuses (exit 1,
+both pids printed); a gone pid, one naming another command, or one with a mismatched start time (reused pid)
+is stale and taken over. Dead/invalid caller PIDs fail closed (exit 2).
 """
 from __future__ import annotations
 
@@ -29,7 +31,10 @@ import sys
 import time
 from pathlib import Path
 
-SESSION_RE = re.compile(r"(?:^|/)claude(?:\s|$)")  # the session binary's command, as ps prints it
+SESSION_RE = re.compile(
+    r"(?:^(?:\S*/)?(?:claude|[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?)(?:\s|$)"
+    r"|^/(?:[^\s/]+/)*(?:Google\s+)?Antigravity\.app/Contents/(?:MacOS/\S+|Frameworks/(?:[^\n]+/)*MacOS/\S+|(?:\S+/)*(?:[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?))(?:\s|$))"
+)  # the session binary's command, as ps prints it
 
 
 def state_dir() -> Path:
@@ -123,20 +128,42 @@ def session_pid(start: int, command=ps_command, parent=ppid_of) -> "int | None":
 
 
 def lock(sd: Path, mine: int, command=ps_command, start=ps_start) -> "tuple[int, str]":
+    my_start = start(mine)
+    if mine <= 0 or not command(mine) or my_start <= 0:
+        return 2, f"seat_gen: UNREADABLE session pid {mine} is not live"
     sd.mkdir(parents=True, exist_ok=True)
     path = sd / "session.lock"
     with open(sd / ".session.lock.flock", "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)  # read-decide-write is one step, as in bump
         try:
-            held = int(path.read_text().split()[0])
+            parts = path.read_text().split()
+            held = int(parts[0])
+            held_start = int(parts[1])
         except (OSError, ValueError, IndexError):
             held = 0
         if held and held != mine and SESSION_RE.search(command(held)):
-            return 1, f"seat_gen: REFUSED session lock held by pid {held} (this session is pid {mine}); stop and dispatch nothing"
+            cur_start = start(held)
+            if cur_start > 0 and cur_start == held_start:
+                return 1, f"seat_gen: REFUSED session lock held by pid {held} (this session is pid {mine}); stop and dispatch nothing"
         tmp = path.with_name(f".session.lock.{os.getpid()}")
-        tmp.write_text(f"{mine} {start(mine)}\n")
+        tmp.write_text(f"{mine} {my_start}\n")
         os.replace(tmp, path)
     return 0, f"seat_gen: session lock taken by pid {mine}" + (f" (stale holder {held})" if held and held != mine else "")
+
+
+def resolve_session_pid(args: "list[str]", env=os.environ, self_pid: "int | None" = None,
+                        command=ps_command, parent=ppid_of) -> "tuple[int, str]":
+    """Resolve caller session pid from `--pid N`, `HPO_SESSION_PID`, or ancestor discovery."""
+    if args:
+        raw, src = args[1], "--pid"
+    elif env.get("HPO_SESSION_PID", ""):
+        raw, src = env["HPO_SESSION_PID"].strip(), "HPO_SESSION_PID"
+    else:
+        mine = session_pid(os.getpid() if self_pid is None else self_pid, command=command, parent=parent)
+        return (mine, "") if mine else (0, "seat_gen: UNREADABLE no ancestor is the session binary")
+    if not raw.isdigit() or int(raw) <= 0:
+        return 0, f"seat_gen: UNREADABLE {src}={raw!r}"
+    return int(raw), ""
 
 
 def main(argv: "list[str]") -> int:
@@ -151,17 +178,17 @@ def main(argv: "list[str]") -> int:
         rc, msg = check(state_dir(), args[0], int(args[1]))
     elif cmd == "check-env" and not args:
         rc, msg = check_env()
-    elif cmd == "lock" and (not args or (args[0] == "--pid" and len(args) == 2 and args[1].isdigit())):
-        mine = int(args[1]) if args else session_pid(os.getpid())
+    elif cmd == "lock" and (not args or (args[0] == "--pid" and len(args) == 2)):
+        mine, err = resolve_session_pid(args)
         if not mine:
-            print("seat_gen: UNREADABLE no ancestor is the session binary", file=sys.stderr)
+            print(err, file=sys.stderr)
             return 2
         rc, msg = lock(state_dir(), mine)
     else:
         print(__doc__, file=sys.stderr)
         return 2
     if msg:
-        print(msg)
+        print(msg, file=sys.stderr if rc == 2 else sys.stdout)
     return rc
 
 
