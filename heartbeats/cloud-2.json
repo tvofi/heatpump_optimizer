@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T04:03:53Z",
+  "updated_at": "2026-12-15T04:10:43Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T04:03:53Z",
-      "step": "mutation_table shard 69/300"
+      "last_activity_at": "2026-12-15T04:10:43Z",
+      "step": "mutation_table shard 69/299"
     },
     {
       "id": "fix-4301-wood",
       "role": "fixer",
       "started_at": "2026-12-14T22:47:25Z",
-      "last_activity_at": "2026-12-15T04:03:53Z",
-      "step": "mutant_run probe valve_store:523"
+      "last_activity_at": "2026-12-15T04:10:43Z",
+      "step": "running prepr verification"
     },
     {
       "id": "fix-n-confounded-learner",
       "role": "fixer",
       "started_at": "2026-12-15T03:01:48Z",
-      "last_activity_at": "2026-12-15T04:03:53Z",
-      "step": "Remove stale anchors and check unpinned sites"
+      "last_activity_at": "2026-12-15T04:10:43Z",
+      "step": "mutation_table scope changed"
     }
   ],
-  "load_avg": "3.12",
-  "mem_free_mb": 6141,
+  "load_avg": "5.82",
+  "mem_free_mb": 6031,
   "note": "polling queue; 3 active subagent(s)"
 }
