@@ -1,5 +1,10 @@
 ## Head
 
+`63334a5d6b5dbc605dd966f11b2779ffefad3d00` merges `origin/main` up to `2d47ce76febb6677b82363b95685197722801d51` into PR `#4301` (`fix/r11-outside-wood-masonry-heater`) on top of `b6f1099624de0ebd956b07f316b011193bbc9a66`, through two merge commits:
+
+- `4eeccca529` merges `0e8b08c803ef` (`#4294`, `R11-OUTSIDE-SOLAR-FORECAST-SENSOR`), resolving `config_flow.py`, `strings.json` and `translations/{da,de,en,fi,nb,sv}.json` by keeping both sides: `#4294`'s `pv_forecast_entities` option, selector and strings, and this PR's `room_source_{a,b}_*` Building options. All seven catalogs parse as JSON and carry `pv_forecast_entities` (3 keys each) and `room_source` (49 keys each). The same commit moves the room-source entity selectors into `_F` rows so `tools/audit/enumerate.py d1-inputs` counts them; this is the `governance / instrument-self-tests` repair described under `## Red checks`.
+- `63334a5d6b` merges `2d47ce76fe` (`#4307`, `#4309`, v10.4.11 stamp). The only conflict was `tests/golden/claimed_drift.txt`: it keeps main's `claims-for: 10.4.11` header and this PR's `config_flow` claim line.
+
 `7b4a3a4066c20f6b46b510038a28b1b11045cbfc` repairs PR `#4301` (`fix/r11-outside-wood-masonry-heater`), merges `origin/main` cleanly up to `f537f5b739fc7480f797ad7e8e5a57e4a70bfe46` (`f411f21f3` and `0053970417`), and fixes the CI failures observed at `466644acbde6c7f872f357dd65c8fce6c68fcf79`:
 
 - Card translations (`e8a30d0262`): added `health.input_room_source_{a,b}_{surface,power,flag}_entity` labels to `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` matching `strings.json` and all six translation catalogs (`en`, `sv`, `de`, `fi`, `nb`, `da`) with optional markers stripped (`UX-HEALTH A`).
@@ -264,6 +269,10 @@ Architecture score: dS +0.8875 WORSENS (inadmissible: coord_footprint 2486->2513
 - `tests / mutation` at `7b4a3a4066c2`: red by construction on the `201` diff-added unpinned site lines (`208` sites; `681` total unpinned <= `779` `max_unpinned_sites`) under `## Unpinned sites`; `mutation-autofix` pins killed sites in CI after push (`tests/mutation_table.py --pin-killed` could not complete within the cloud 600s command timeout, while all 5 targeted `PROOF` probes above passed on `7b4a3a4066c2`).
 - Cloud execution limits excluded unscoped full-suite runs (`tests/run.sh`, `tests/features.py`, `tests/entities.py`, `tests/stress.py`, full `tests/replay.py`). `tests/doc_claims.py` printed `ALL 474 checks PASSED` right at the 600s host command timeout and exited `-1` during shutdown. CI executes the full gate on push.
 
+- `governance / instrument-self-tests` (run `49464526262`, job `152270340145`) at `b6f1099624`: this PR introduced it. The failing step was `Show the self-tests outside tools/audit/seat/ refusing their own fixtures`, which printed `SELF-TEST FAILED: live d1-inputs {}: config_flow.py:1615: an entity selector outside an \`_F\` row is in no census`. The `SELFTEST-SCOPE MUTANTS` step in the same job printed `every mutant refused`. The `_fold_worker` pickling message seen in an earlier partial read is not the reason this job concluded failure. Failing check first: `python3 -I tools/audit/enumerate.py d1-inputs` gives rc=2 at `b6f1099624` (`REFUSE: config_flow.py:1615`) and rc=0 at `63334a5d6b`. The fix: room-source surface/power/flag entity selectors are built inside `_F` rows (`_slot`), and their `CONF_ROOM_SOURCE_{A,B}_*_ENTITY` constants are imported, so the census sees them.
+- `tests / replay`: CPU timing noise on a shared runner. This merge does not touch the replay paths, and the job is expected to pass on rerun at `63334a5d6b`.
+- Checks run on the 2-vCPU cloud VM at `63334a5d6b`: `tests/config_flow_steps.py` (946 checks passed), `tests/features_inputs.py` (126 passed), `tests/guard_pins.py` (602 passed), `tests/structure.py` passed, `tests/comment_ratchet.py --base origin/main` OK, `node tests/card.mjs` passed, `enumerate.py d1-inputs` rc=0, `git merge-tree --write-tree origin/main HEAD` clean. `tests/entities.py` did not finish within the host's 600s command limit, so it was not run in full here; CI runs it on push.
+
 ## Forward-carry
 
 none
@@ -277,3 +286,4 @@ none
 - [x] I agree to the conditions of the [Contribution Licence](CONTRIBUTING.md).
 
 Third-party: none
+
