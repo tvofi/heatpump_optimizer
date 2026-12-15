@@ -1,3 +1,0 @@
-leaving out d12-installs: tests/doc_claims.py runs its arms
-SELF-TEST passed (167 arms)
-enumerate_self_test rc=0

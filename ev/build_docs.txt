@@ -1,4 +1,0 @@
-pages 9, pageLinks 73, anchors 105, githubLinks 13, images 39, badges 5, external 31, mermaid 6, redirects 1
-built 9 page(s): readme.html, how-it-works.html, configuration.html, setup.html, dashboard-card.html, automations.html, architecture.html, heat-curve.html, disclaimer.html; excluded none
-RESULT: PASS
-build_docs rc=0

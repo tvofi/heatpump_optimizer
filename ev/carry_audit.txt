@@ -1,4 +1,0 @@
-NOTE stale tree: c3e972abb0256eb7be1ca09b3f4205ed38729bbd lacks origin/main 1e98006662ec5ac48051aeb9899efa2f28e9bb51; roster read at origin/main
-NOTE #4304 body item 5fd2ff8e: dismissed:no production predicate gates tank standing loss on `needs hot-water tank or buffer tank` (`ThermalModel` applies `buffer_room_temp`/`tank_room_temp` regardless of tank toggles, `battery.buffer_tank` requires a mixing valve, and `tank_room_temperature` has no `when=` gate), so per Carry 1 ("enters only citing a production predicate") no synthetic row is added to `dev/audit/config/supported_installs.json` or `dev/programme/rosters/wave-r11-groups.json`.
-CARRY-AUDIT #4304: 1 finding item(s): 1 routed, 0 unrouted, 0 bad destination(s)
-carry_audit rc=0

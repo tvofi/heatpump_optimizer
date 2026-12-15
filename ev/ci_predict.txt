@@ -1,2 +1,0 @@
-CI PREDICT: no closures, fast, governance or instrument red predicted against 3a8d14d2e849 (a data-file read is not seen)
-ci_predict rc=0
