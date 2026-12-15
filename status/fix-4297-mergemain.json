@@ -2,6 +2,6 @@
   "state": "claimed",
   "worker": "cloud-1",
   "worker_conv": "3da457a8af95e6c7702aaa17971c8529",
-  "updated_at": "2026-12-15T08:23:13Z",
-  "note": "running archscore and r11_outside_hybrid_source"
+  "updated_at": "2026-12-15T08:38:50Z",
+  "note": "finished features_plan case_select; continuing verification"
 }
