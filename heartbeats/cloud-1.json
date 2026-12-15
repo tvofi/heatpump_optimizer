@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T04:16:30Z",
+  "updated_at": "2026-12-15T04:24:35Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -9,18 +9,18 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-15T04:16:30Z",
-      "step": "recording entities and features closures via detached scripts-from"
+      "last_activity_at": "2026-12-15T04:24:35Z",
+      "step": "detached closure recording for entities and features"
     },
     {
       "id": "fix-4295-r2",
       "role": "fixer",
       "started_at": "2026-12-15T03:22:06Z",
-      "last_activity_at": "2026-12-15T04:16:30Z",
-      "step": "running structure.py, archscore, and features_model.py"
+      "last_activity_at": "2026-12-15T04:24:35Z",
+      "step": "updating hybrid_source.py and running tests/card.mjs"
     }
   ],
-  "load_avg": "5.25",
-  "mem_free_mb": 5637,
+  "load_avg": "4.15",
+  "mem_free_mb": 4395,
   "note": "2/3 active (1 free slot; queue 0 unclaimed)"
 }
