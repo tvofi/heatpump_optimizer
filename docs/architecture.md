@@ -176,6 +176,7 @@ custom_components/heatpump_optimizer/
 │
 │   # Weather, sun and hot water
 ├── pv.py                 # PV production model and marginal-cost pricing
+├── pv_forecast.py        # User-supplied PV production forecast sensors: attribute parsing, grid mapping and fallback
 ├── defrost.py            # Learned COP and capacity derate in the frosting band
 ├── dhw_schedule.py       # Demand-window parsing, merging and evaluation
 ├── dhw_draws.py          # Learned per-window draw quantiles, including heavy days

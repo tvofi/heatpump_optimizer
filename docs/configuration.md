@@ -131,7 +131,7 @@ empty skips the screen. Where each suggestion comes from is listed under
 | Power kept in silent mode | the value in force | Shown beside the night-mode schedule: the share of the pump's maximum power it runs at inside it. At 1.0 the schedule caps nothing, so keeping a schedule with 1.0 is refused; lower it or clear the schedule. |
 | Heat pump max power (kW) | read from the device | The unit's capacity divided by the nominal COP. |
 | What that set-point entity expects | read from the device | Flow temperature when the pump runs on water temperature control. |
-| What the control entity expects | read from the device | The same, for a mixing valve, only where the two-zone model is configured. |
+| What the control entity expects | read from the device | *Flow temperature* when the pump runs on water temperature control, for a mixing valve, and only where the two-zone model is configured. |
 | Outdoor temperature sensor | read from the device | Suggested only while the slot is empty. |
 | Hot water tank temperature sensor | read from the device | Suggested only while the slot is empty. |
 | Supply (flow) water temperature | read from the device | Suggested only while the slot is empty. |
@@ -140,7 +140,6 @@ empty skips the screen. Where each suggestion comes from is listed under
 | Capacity limited (night mode) | read from the device | Suggested only while the slot is empty. |
 | Fault alarm | read from the device | Suggested only while the slot is empty: the Tuya integration's *Fault Alarm*, the GCHV Modbus package's *HP Alarm*. Keeping it brings the install under the readers of that slot: learning pauses while the pump reports a fault, and a duty-switch measurement with a fault in it is discarded. With *Fault hold* on, a fault on for 10 minutes suspends actuation (see [A pump that reports a fault](#a-pump-that-reports-a-fault)). The GCHV alarm registers also report non-blocking warnings, and *HP Alarm* reads on for those too. |
 | Fault text | read from the device | Suggested only while the slot is empty, as a one-entity list: the Tuya integration's *Fault Description*. A GCHV package's four alarm sensors are not suggested; pick them on **Heat pump telemetry**. |
-| After saving | Menu | The options page's own navigation control, shown on this form too; setup continues to the finish menu whatever it says. |
 
 ### 4 · Temperature settings
 
@@ -1181,7 +1180,7 @@ catalog below keys off.
 | Room temperature the mixing circuit holds | 0 °C | 0–30, 0.5 steps | This is the indoor temperature, not a water temperature: never enter a flow temperature here. A value above the top of your comfort band raises a repair notice (it can be deliberate, for example slab charging, so nothing is refused or changed). **0 means "use the top of your comfort band"**, which is the recommended setting: the building charges first at no efficiency cost, and the tank takes only the surplus. |
 | Valve target sensor | none | a temperature sensor | Reads the valve's target instead of using the fixed value above. |
 | Valve control entity | none | `number`, `input_number` or `climate` | Required for *Commanded by the optimizer*. Written after each planning cycle, and only when the answer changes. |
-| What the control entity expects | Indoor temperature | Indoor temperature / Flow temperature | A declaration, not a write. *Indoor temperature* — a room set-point — is what has always been written, and the safe default. *Flow temperature* is for a valve or heat-pump controller whose set-point is a water temperature, derived from the same flow curve the model already uses for a dumb valve. Pointing an indoor target at a flow entity would command roughly 21 °C to something expecting 35–45 °C. |
+| What the control entity expects | Indoor temperature | Indoor temperature / Flow temperature | A declaration, not a write. *Indoor temperature* — a room set-point — is what has always been written, and the safe default. *Flow temperature* is for a valve or heat-pump controller whose set-point is a water temperature, derived from the same flow curve the model already uses for a dumb valve. Choosing *Flow temperature* requires the two-zone model; *Indoor temperature* works with one zone or two. Pointing an indoor target at a flow entity would command roughly 21 °C to something expecting 35–45 °C. |
 | Price the supply temperature lift (no mixing valve) | off | on/off | For a plant with **no** mixing valve, where the pump feeds the emitters directly. When on, every plan and cost accounts for the pump working harder to make hotter water: the supply temperature is the model's own weather curve plus the offset learned from the *Supply (flow) water temperature* sensor, if you set one. With that sensor the efficiency health watch also judges the pump at a common water temperature, so a hotter supply is not reported as a failing compressor, and it skips any interval where the sensor has no fresh reading — **so while that sensor is dead the watch does not judge space heating at all**. Readings judged this way keep their own baseline, so switching the option or the sensor on or off starts that baseline afresh rather than comparing unlike numbers. **The learned offset lowers the supply at most 15 K below the modelled curve and raises it at most to a 75 °C supply**; a reading above 75 °C is not learned from. The lift is only charged above a 35 °C supply. Refused together with a throttling valve, whose tank temperature already sets the price. |
 | Buffer tank size | 35 L | 10–1500, 5 steps | The tank between pump and circuits. It is only planned around as a store when a throttling valve exists and the volume is at least 100 L; below that it holds less than one optimizer step of heat. |
 | Maximum buffer tank temperature | 70 °C | 40–90 | A hard ceiling. The tank is never charged above this, however cheap electricity is. |
@@ -1441,6 +1440,27 @@ what consuming actually costs you.
 | Export compensation per kWh | 0.0 | 0–10, 0.01 steps | What you are paid for an exported kWh. While you have surplus, that is what an extra kWh of heating really costs. |
 | Export compensation entity | none | a sensor | Use this instead if your compensation follows the spot price. |
 | Solar production sensor | none | a `power` sensor | Replaces the forecast's current step with what the roof delivers now, capped at the installed capacity; later steps stay modelled. |
+| Solar production forecast sensors | none | up to 8 sensors | Replaces the built-in irradiance forecast on covered steps with your own production forecast. State-only sensors are refused; missing, stale (over 1440 min) or uncovered steps fall back to the built-in model. *Overall system efficiency* and roof-snow damping apply only to modelled steps. House passive solar gain still needs solar irradiance from your weather entity or Open-Meteo. |
+
+Accepted attribute shapes per sensor (first that parses wins; earlier sensor in the list wins overlapping steps):
+
+1. **Canonical `forecast` attribute** (recommended for templates): a list of `{start, value}` mappings with optional `end` (ISO 8601). Declare the unit in `forecast_unit`, `unit` or `unit_of_measurement` (`W`, `kW`, `MW`, `mW`, or energy `Wh`, `kWh`, `MWh` divided by period length in hours) and optional `forecast_kind` (`period`, default, or `sample`).
+2. **Solcast** `detailedForecast` or `detailedHourly` (`period_start`, `pv_estimate` in kW).
+3. **Open-Meteo Solar Forecast** `watts` (`{ISO timestamp: W}`, instantaneous samples; only steps wholly inside `[first, last]` are covered).
+
+```yaml
+template:
+  - sensor:
+      - name: "PV production forecast"
+        state: "{{ 0 }}"
+        attributes:
+          forecast_unit: "kW"
+          forecast_kind: "period"
+          forecast:
+            - start: "2026-06-15T08:00:00+02:00"
+              end: "2026-06-15T09:00:00+02:00"
+              value: 3.4
+```
 
 ### Self-learning and diagnostics
 
@@ -1614,7 +1634,7 @@ feeding the buffer tank — its heat is folded in rather than stored separately.
 |---|---|---|---|
 | No mixing valve | Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss | no throttling mixing valve | yes |
 | One tank behind a valve | The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank | a throttling mixing valve | yes |
-| Two tanks, one 4-way valve | A wood tank beside the heat-pump tank; the valve draws wood-first while usable and feeds both floors in parallel. With the DHW coil option, the hot water tank is drawn off the wood tank too | a throttling valve, two zones and a wood-tank top probe | yes |
+| Two tanks, one 4-way valve | A wood tank beside the heat-pump tank; the valve draws wood-first while usable and feeds both floors in parallel. With the DHW coil option, the hot water tank is drawn off the wood tank too | a throttling valve, two zones and a wood-tank probe, top or bottom | yes |
 | Valve on the radiators, slab fed direct | Only the radiator circuit sits behind the valve; the slab drinks raw tank water | a throttling valve, two zones, and no wood-tank probe | yes |
 | Separate slab shunt | A second shunt on the slab circuit | — | **no** — recorded as a known layout, not selectable until physics exists for it |
 

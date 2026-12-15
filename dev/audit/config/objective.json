@@ -219,6 +219,13 @@
    "binary": true
   },
   {
+   "axis": "pv_forecast_entities",
+   "kind": "name",
+   "file": "custom_components/heatpump_optimizer/config_flow.py",
+   "pattern": "CONF_PV_FORECAST_ENTITIES",
+   "binary": true
+  },
+  {
    "axis": "language",
    "kind": "glob",
    "glob": "custom_components/heatpump_optimizer/translations/*.json"

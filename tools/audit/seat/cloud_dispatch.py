@@ -575,6 +575,81 @@ def _publish(repo_dir: str, ref: str, files: dict[str, str]) -> str:
     return commit
 
 
+def publish_tree_updates(
+    repo_dir: str | Path,
+    ref: str,
+    updates: dict[str, str],
+    message: str,
+    git_args: tuple[str, ...] = _SEAT,
+    attempts: int = 3,
+) -> str:
+    """Atomically merge `updates` (relpath -> content) into orphan branch `refs/heads/<ref>` via a scratch repo.
+
+    Uses a throwaway repo pointing at `origin`'s URL so publishing does not scan
+    the main checkout's ref/pack database. Refuses host paths or host identity
+    via `ref_privacy.refusal` before touching the remote.
+    """
+    import tempfile
+
+    why = ref_privacy.refusal(ref, (("commit message", message), *sorted(updates.items())))
+    if why:
+        raise Refusal(f"publish refused ({ref}): {why}")
+
+    remote_url = _git(str(repo_dir), "remote", "get-url", "origin").strip()
+    tests_dir = str(Path(__file__).resolve().parents[3] / "tests")
+    added_tests = tests_dir not in sys.path
+    if added_tests:
+        sys.path.insert(0, tests_dir)
+    try:
+        from throwaway_git import throwaway_git_init
+    finally:
+        if added_tests and tests_dir in sys.path:
+            sys.path.remove(tests_dir)
+
+    last_err = ""
+    for _ in range(max(1, attempts)):
+        with tempfile.TemporaryDirectory() as td:
+            scratch = Path(td) / "repo"
+            git_base_env = throwaway_git_init(scratch, "-q")
+            _git(str(scratch), "remote", "add", "origin", remote_url)
+            out = _git(str(scratch), "ls-remote", "origin", f"refs/heads/{ref}").strip()
+            tip = out.split()[0] if out else ""
+            if tip:
+                _git(str(scratch), "fetch", "-q", "--no-tags", "--depth=1", "origin", f"refs/heads/{ref}")
+            blobs = {
+                rel: _git(str(scratch), "hash-object", "-w", "--stdin", stdin=content).strip()
+                for rel, content in updates.items()
+            }
+            git_env = {**os.environ, **git_base_env, "GIT_INDEX_FILE": str(Path(td) / "git-index")}
+            if tip:
+                rt = subprocess.run(["git", "-C", str(scratch), "read-tree", tip], env=git_env, capture_output=True, text=True)
+                if rt.returncode:
+                    raise Refusal(f"git read-tree failed: {(rt.stderr or rt.stdout).strip()[:200]}")
+            index_lines = "".join(f"100644 {sha} 0\t{rel}\n" for rel, sha in sorted(blobs.items()))
+            ui = subprocess.run(
+                ["git", "-C", str(scratch), "update-index", "--index-info"],
+                input=index_lines, env=git_env, capture_output=True, text=True,
+            )
+            if ui.returncode:
+                raise Refusal(f"git update-index failed: {(ui.stderr or ui.stdout).strip()[:200]}")
+            wt = subprocess.run(["git", "-C", str(scratch), "write-tree"], env=git_env, capture_output=True, text=True)
+            if wt.returncode:
+                raise Refusal(f"git write-tree failed: {(wt.stderr or wt.stdout).strip()[:200]}")
+            tree = wt.stdout.strip()
+            if tip and _git(str(scratch), "rev-parse", f"{tip}^{{tree}}").strip() == tree:
+                return tip
+            parent_args = ("-p", tip) if tip else ()
+            commit = _git(str(scratch), *git_args, "commit-tree", tree, *parent_args, "-m", message).strip()
+            r = subprocess.run(
+                ["git", "-C", str(scratch), "push", "-q", "origin", f"{commit}:refs/heads/{ref}"],
+                capture_output=True, text=True,
+            )
+            if r.returncode == 0:
+                return commit
+            last_err = (r.stderr or r.stdout).strip()[:300]
+    raise Refusal(f"push to refs/heads/{ref} failed after {attempts} attempt(s): {last_err}")
+
+
 def _snapshot(repo_dir: str, ref: str, prompt: str) -> str:
     """The commit of `ref` holding PROMPT.md alone, which a stub pins: the tip's parent
     when the tip already publishes this prompt over it (a re-dispatch moves nothing),
@@ -1751,6 +1826,29 @@ def _group_checks(check) -> None:
             published = False
         check("_publish itself refuses a ref that would publish the host, and pushes nothing",
               not published and "someone" not in git(work, "ls-remote", str(origin)))
+        def ptu_refuses(ptu_ref: str, ptu_files: dict[str, str], ptu_msg: str) -> str:
+            try:
+                publish_tree_updates(str(work), ptu_ref, ptu_files, ptu_msg)
+            except Refusal as exc:
+                return str(exc)
+            return ""
+
+        for ptu_name, ptu_ref, ptu_files, ptu_msg in (
+            ("ref", leak, {"README.md": "ok\n"}, "dispatch: clean"),
+            ("content", "dispatch/ptu-leak-content", {"README.md": "Leaks " + users + "someone/secret\n"}, "dispatch: clean"),
+            ("message", "dispatch/ptu-leak-msg", {"README.md": "ok\n"}, "dispatch: leaks " + "/" + "home/" + "someone"),
+        ):
+            why_ptu = ptu_refuses(ptu_ref, ptu_files, ptu_msg)
+            check(f"publish_tree_updates refuses host-path leak in {ptu_name}, and pushes nothing",
+                  "publish refused" in why_ptu and ptu_ref not in git(work, "ls-remote", str(origin)))
+        check("publish_tree_updates accepts clean ref/content/message (null control for refusal)",
+              ptu_refuses("dispatch/ptu-clean", {"a.txt": "one\n"}, "dispatch: clean init") == "")
+        ptu_c2 = publish_tree_updates(str(work), "dispatch/ptu-clean", {"b.txt": "two\n"}, "dispatch: clean update")
+        check("publish_tree_updates atomically merges subsequent updates (null control)",
+              is_head(ptu_c2)
+              and fetched("dispatch/ptu-clean", "a.txt") == "one\n"
+              and fetched("dispatch/ptu-clean", "b.txt") == "two\n")
+        git(work, "push", "-q", str(origin), ":refs/heads/dispatch/ptu-clean")
         # A step push matches no glob the handoff machinery lists, read from its own source.
         # (carry_fold_arm lists handoff-wip/* on purpose, to read a BLOCKED.md; it moves no PR, so it is not a handoff glob)
         # (the same glob listed by two arms is one glob: the pin is the set the handoff machinery lists, not how often)
