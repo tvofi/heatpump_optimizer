@@ -1,0 +1,31 @@
+Head: a134d51136355659c3c5c24b2997e86ebfa8f4b3
+PR: #4307 (OPEN, MERGEABLE, mergeStateStatus=BLOCKED pending review)
+
+merge_train.py classify (stage=verdict):
+  GREEN a134d51136355659c3c5c24b2997e86ebfa8f4b3 pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced (rc=0)
+
+merge_train.py owed-reds:
+  tests / nightly-status is NOT an owed red (main-state nightly slow run 49433820994 at 39bab0c; job 152288437020).
+  All required contexts on PR #4307 pass:
+    gate: SUCCESS (runs 49470045640 / job 152318994319 and 49470039378 / job 152318301201)
+    pr-contract / pr-contract: SUCCESS (job 152317553663)
+    arch-score / arch-score: SUCCESS (jobs 152318996024 dS +0.0000 NULL, 152288437173)
+    budget-raise-gate / budget-raise-gate: SUCCESS (jobs 152318995033, 152288437082)
+    tests / browser: SUCCESS (job 152288985324: ALL BROWSER CHECKS PASSED)
+    tests / mutation: SUCCESS (job 152288437008: MUTATION TABLE PASSED, empty scope)
+    tests / fast (3.14, 1..4/4), tests / typing, tests / closures, tests / closure-scope,
+    tests / coverage, tests / coverage-ratchet, tests / briefs, tests / arch-instrument,
+    tests / graders-head-copy, tests / lane-proofs: SUCCESS
+    hassfest / hassfest, validate / validate-hacs, codeql (actions, js-ts, python),
+    governance / env-matrix, governance / instrument-self-tests, governance / policy-docs, governance / wave-script: SUCCESS
+
+carry_audit.py pr 4307:
+  CARRY-AUDIT #4307: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s) (rc=0)
+
+merge-tree against origin/main (including 75239a2c152):
+  git merge-tree --write-tree origin/main a134d51136355659c3c5c24b2997e86ebfa8f4b3 -> e7482bee4cf908eb0ee77ca8c6fa441bd933ab9d (rc=0, clean)
+
+Versions untouched:
+  VERSION = 10.4.10
+  custom_components/heatpump_optimizer/manifest.json version = 10.4.10
+  RELEASE_NOTES.md top heading = ## v10.4.10
