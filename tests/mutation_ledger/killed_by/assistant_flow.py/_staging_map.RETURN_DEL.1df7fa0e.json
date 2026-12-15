@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:_staging_map RETURN_DEL 1df7fa0e",
+  "killed_by": "tests/assistant.py",
+  "old": "    return domain_data.setdefault(_STAGING_BUCKET, {})",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant.py:_is_on_step_grid CMP_BOUND 3821b90d",
+  "killed_by": "tests/assistant.py",
+  "old": "    return abs(snapped - value) <= tol",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return abs(snapped - value) < tol`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+}

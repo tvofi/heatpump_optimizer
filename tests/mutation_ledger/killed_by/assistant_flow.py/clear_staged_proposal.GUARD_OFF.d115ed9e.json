@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:clear_staged_proposal GUARD_OFF d115ed9e",
+  "killed_by": "tests/assistant.py",
+  "old": "    if (bucket := _staged_bucket(hass)) is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+}

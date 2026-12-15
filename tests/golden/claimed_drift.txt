@@ -816,3 +816,12 @@ config_flow  # solar_pv adds optional pv_forecast_entities selector (R11-OUTSIDE
 # carry a may-drift entry whose judged key, baseline_cost, it cannot excuse, so
 # those five are suspended above for this release. Direction per fixture,
 # baseline_cost base -> head:
+
+# R11-AI-SETUP-ASSISTANT-P2: this branch claims config_flow and nothing else.
+# `_initial.finish_setup.menu` adds `assistant_setup` (length 3 -> 4),
+# `_menu.advanced` adds `assistant` before `factory_reset` (length 17 -> 18),
+# and `assistant` / `_seeded.assistant` record the new assistant step's prompt
+# form schema (ADD-ONLY on those four leaves). Recorded in config_flow.json as
+# well as claimed; no solver, coordinator, or plan fixture changes.
+config_flow # finish_setup menu +1 (assistant_setup), advanced menu +1 (assistant), plus assistant form leaves
+

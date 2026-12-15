@@ -841,3 +841,18 @@
 # (renderChart's laneCount) holds one lane fewer and the plot panels above it
 # re-flow taller. These two states are the ones whose topology publishes dhw
 # false under an editing chart; card_drift reports every other state identical.
+
+# R11-AI-SETUP-ASSISTANT-P2: the Setup page renders the admin-only AI setup
+# assistant section (.setup-assistant with Show what is sent, paste box,
+# Validate, Apply, disclaimer, and stage hint) at the end of _setupPageHtml
+# when setup topology is present. Exactly these six Setup-page states render
+# _setupPageHtml with topology (picker_open_filtered, layout_editing_*, and the
+# three setup_* states); setup_not_published and every other state render
+# byte-identically to origin/main. ADD-ONLY inside .setup-page.
+setup_single_buffer # admin Setup page gains .setup-assistant block at end of .setup-page
+setup_two_tank # admin Setup page gains .setup-assistant block at end of .setup-page
+setup_coil # admin Setup page gains .setup-assistant block at end of .setup-page
+layout_editing_dragged # admin Setup page gains .setup-assistant block at end of .setup-page
+layout_editing_tidy # admin Setup page gains .setup-assistant block at end of .setup-page
+picker_open_filtered # admin Setup page gains .setup-assistant block at end of .setup-page
+
