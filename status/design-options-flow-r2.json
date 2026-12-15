@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-15T00:44:51Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "e494c70f4fa0f51cc490a25c88dc096a",
+  "pushed_refs": [
+    "refs/heads/design/r11-options-flow-consolidation"
+  ],
+  "updated_at": "2026-12-15T01:05:02Z",
+  "note": "revised design.md pushed (9a1dd033265a) fast-forward on 199df2d1f759; verdict points 1-3, PR #4298, D6/claims, budgets & edge guards resolved; ref_privacy green"
 }
