@@ -459,6 +459,7 @@ from .const import (
     CONF_PV_EXPORT_PRICE,
     CONF_PV_EXPORT_PRICE_ENTITY,
     CONF_PV_PRODUCTION_ENTITY,
+    CONF_PV_FORECAST_ENTITIES,
     DEFAULT_PV_ENABLED,
     DEFAULT_PV_PEAK_KW,
     DEFAULT_PV_EFFICIENCY,
@@ -1951,6 +1952,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("solar_pv", CONF_PV_EXPORT_PRICE, DEFAULT_PV_EXPORT_PRICE, _number(0, 10, 0.01)),
     _F("solar_pv", CONF_PV_EXPORT_PRICE_ENTITY, _STORED, _entity_of('sensor')),
     _F("solar_pv", CONF_PV_PRODUCTION_ENTITY, _STORED, _entity_of('sensor', 'power')),
+    _F("solar_pv", CONF_PV_FORECAST_ENTITIES, _STORED, _entity_of('sensor', multiple=True)),
     # -- away
     _F("away", CONF_AWAY_PRESENCE_ENTITY, _STORED, _entity_of(['person', 'device_tracker', 'calendar', 'binary_sensor'])),
     _F("away", CONF_HOLIDAY_CALENDAR_ENTITY, _STORED, _entity_of('calendar')),
@@ -4080,6 +4082,10 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         return await self._save_or_menu(saved)
 
 
+async def _pv_forecast_errors(flow: Any, submit: dict[str, Any], stored: dict[str, Any]) -> dict[str, str]:
+    from . import pv_forecast
+    return await pv_forecast.save_errors(flow.hass, submit[CONF_PV_FORECAST_ENTITIES] if CONF_PV_FORECAST_ENTITIES in submit else stored.get(CONF_PV_FORECAST_ENTITIES))
+
 #: Every option page's save sequence (``_Prepare``): the registry sequence
 #: with the page's own check and finish, the two thermal pages', the
 #: questionnaire's. A page's save runs through its row here and nothing else;
@@ -4102,7 +4108,7 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "grid": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._peak_tariff_errors, finish=_peak_window_as_int),
     "grid_connection": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._silent_window_errors),
     "grid_fees": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._grid_fee_errors, finish=_apply_dso_catalog),
-    "solar_pv": _registry_save,
+    "solar_pv": partial(_registry_save, check=_pv_forecast_errors),
     "away": _registry_save,
     "learning": _registry_save,
     "learning_features": _registry_save,

@@ -648,6 +648,7 @@ CONF_PV_EFFICIENCY: Final = "pv_system_efficiency"
 CONF_PV_EXPORT_PRICE: Final = "pv_export_price"
 CONF_PV_EXPORT_PRICE_ENTITY: Final = "pv_export_price_entity"
 CONF_PV_PRODUCTION_ENTITY: Final = "pv_production_entity"
+CONF_PV_FORECAST_ENTITIES: Final = "pv_forecast_entities"
 
 DEFAULT_PV_ENABLED: Final = False
 DEFAULT_PV_PEAK_KW: Final = 0.0
@@ -1833,6 +1834,7 @@ SERVICE_SET_BOOST: Final = "set_boost"
 INPUT_MAX_AGE_MINUTES[CONF_BUFFER_TANK_TEMP_ENTITY] = QUIET_STORE_MAX_AGE_MINUTES
 INPUT_MAX_AGE_MINUTES[CONF_BUFFER_ROOM_TEMP_ENTITY] = QUIET_STORE_MAX_AGE_MINUTES  # quiet air; stale: the number
 INPUT_MAX_AGE_MINUTES[CONF_PV_PRODUCTION_ENTITY] = 30.0
+INPUT_MAX_AGE_MINUTES[CONF_PV_FORECAST_ENTITIES] = 1440.0
 # Matches the indoor sensor: it is the same kind of measurement, read on the
 # same cycle. A key missing from this table gets no age limit at all, which
 # silently disables the staleness watchdog for it.
