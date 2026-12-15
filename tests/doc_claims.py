@@ -5160,8 +5160,9 @@ def check_docs_strings_residue() -> None:
             in opts["grid_connection"]["data_description"]["main_fuse_amperes"])
 
     # Carry 7: the measured production replaces step 0 only.
-    pv = re.search(r"production\[0\] = min\(self\._pv_production, config\.peak_kw\)",
-                   inspect.getsource(coordinator))
+    from heatpump_optimizer import pv as pv_mod
+    pv = re.search(r"out\[0\] = min\(measured_kw, peak_kw\)",
+                   inspect.getsource(pv_mod))
     R.check("the coordinator replaces production[0] alone, capped at peak_kw (anchor)", pv is not None)
     for where, text in (("configuration.md", cfg),
                         ("the PV sensor option text", opts["solar_pv"]["data_description"]["pv_production_entity"])):
