@@ -1,33 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T01:19:18Z",
+  "updated_at": "2026-12-15T01:25:12Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T01:19:18Z",
-      "step": "running verification and final handoff checks on PR #4298"
+      "last_activity_at": "2026-12-15T01:25:12Z",
+      "step": "running policy_lint.mjs & final checks on PR #4298"
     },
     {
       "id": "fix-4301-wood",
       "role": "fixer",
       "started_at": "2026-12-14T22:47:25Z",
-      "last_activity_at": "2026-12-15T01:19:18Z",
+      "last_activity_at": "2026-12-15T01:25:12Z",
       "step": "running tests/doc_claims.py verification on PR #4301"
-    },
-    {
-      "id": "drev-docs-truth-r2",
-      "role": "design-review",
-      "started_at": "2026-12-15T01:05:08Z",
-      "last_activity_at": "2026-12-15T01:19:18Z",
-      "step": "running tests/doc_claims.py and tests/entities.py checks for docs-truth r2"
     }
   ],
-  "load_avg": "4.47",
-  "mem_free_mb": 5397,
-  "note": "polling queue; 3 active subagent(s)"
+  "load_avg": "6.16",
+  "mem_free_mb": 6169,
+  "note": "polling queue; 2 active subagent(s)"
 }

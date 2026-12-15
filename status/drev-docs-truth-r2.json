@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-15T01:05:06Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "8c03d29b7f55be52a2e51fb899f05324",
+  "pushed_refs": [
+    "refs/heads/design-verdict/r11-docs-truth-audit"
+  ],
+  "updated_at": "2026-12-15T01:25:12Z",
+  "note": "verdict revise 8cf3129e5a63 class-open (b292f51c03) pushed fast-forward on ea871f3405 to design-verdict/r11-docs-truth-audit; D6/claims C82-C83, build_docs/text_ledger CLI, and README line-wrap identified; ref_privacy green"
 }
