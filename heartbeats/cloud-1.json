@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T00:35:27Z",
+  "updated_at": "2026-12-15T00:45:08Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-15T00:35:26Z",
-      "step": "running derive_closures.sh --single tests/card.mjs"
+      "last_activity_at": "2026-12-15T00:45:08Z",
+      "step": "running derive_closures.sh tests/harness_headers.py"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-15T00:35:26Z",
-      "step": "running case_select tests/entities.py and features_plan"
+      "last_activity_at": "2026-12-15T00:45:08Z",
+      "step": "running entities.py mutant verification for PR #4297"
     },
     {
-      "id": "fix-4299-r3",
-      "role": "fixer",
-      "started_at": "2026-12-15T00:26:43Z",
-      "last_activity_at": "2026-12-15T00:35:26Z",
-      "step": "running prepr.sh --self-test and archscore"
+      "id": "rev-4295-72302d37",
+      "role": "reviewer",
+      "started_at": "2026-12-15T00:45:08Z",
+      "last_activity_at": "2026-12-15T00:45:08Z",
+      "step": "reviewing PR #4295 at 72302d3727"
     }
   ],
-  "load_avg": "6.53",
-  "mem_free_mb": 4946,
-  "note": "3/3 active (queue empty); 0 free slots"
+  "load_avg": "4.57",
+  "mem_free_mb": 5681,
+  "note": "completed fix-4299-r3; 3/3 active (holding design-options-flow-r2); 0 free slots"
 }
