@@ -1,0 +1,22 @@
+Head: a134d51136355659c3c5c24b2997e86ebfa8f4b3
+
+1. PNG Dimensions & Hashing
+  - docs/img/card/card-plan-chart.png: 1864x1522, 153210 bytes, sha256=1fd1593d0c32 (matches docs/index.html:442 width="1864" height="1522")
+  - docs/img/card/options-hot-water-by-day.png: 1240x3256, 443754 bytes, sha256=8ee5456fd635 (matches docs/index.html:471 width="1240" height="3256")
+  - docs/img/model/card-dhw-band-weekly.png: 2360x1558, 233345 bytes, sha256=290cad29ef5a (matches docs/index.html:467 width="2360" height="1558")
+  - docs/img/card/tile-light.png: 900x729, 60275 bytes, sha256=3c7fb1fbbf70 (matches docs/img/card/pages.json)
+  - docs/img/card/tile-dark.png: 900x729, 60974 bytes, sha256=980d393f76be (matches docs/img/card/pages.json)
+  - All 12 unchanged docs/img/card/*-{light,dark}.png match docs/img/card/pages.json.
+
+2. Visual & Copy Alignment
+  - card-plan-chart.png shows Heat price, heating teal line, 41.5 kWh / 31.06 SEK summary, 10 chips, and matches updated alt text in README.md:30 and docs/index.html:442 ("space-heating heat price").
+  - tile-light.png and tile-dark.png show "Heating space+DHW" pill and match updated alt text in docs/dashboard-card.md:55.
+  - card-dhw-band-weekly.png shows 41.5 kWh / 31.06 SEK summary and 10 chips on 2 rows.
+  - options-hot-water-by-day.png matches translations/en.json options.step.hot_water wording.
+  - docs/img/readme/** untouched; generators (make_readme_figures.py, render.mjs, render_mermaid.mjs) do not read heatpump-optimizer-card.js.
+
+3. SVG Verification (docs/img/card/make_card_figures.mjs + tests/plan_view.py)
+  - docs/img/card/chart-anatomy.svg: 75966 bytes (sha256=622bb5c34302), valid XML, viewBox="0 0 944 598"; byte-for-byte identical to fresh make_card_figures.mjs output under UTC.
+  - docs/img/card/chart-dashed-lines.svg: 50365 bytes (sha256=b0a9a3b46613), valid XML, viewBox="0 0 1120 438", left panel shows solid room trace (#008300) with two dashed zone traces, right panel shows solid DHW trace (#c2477a) with shaded band and dashed limits.
+  - Right panel (bandOnly, 1-zone): 27809 chars, byte-for-byte identical to fresh make_card_figures.mjs output.
+  - Left panel (houseOnly, 2-zone HPO_PLAN_TWO_ZONE=1): committed panel 0 matches post-#4293/#4289 plan_view.py DHW slots (52, 103.75, 164.125, 207.25, 250.375, 284.875, 569.5, 638.5, 716.125) and x-axis tick spacing, while space slot differs between author macOS arm64 (x=466 w=138, 12:00-16:00, y-ticks 16..22 step 1; 20146 chars) and Linux x86_64 OpenBLAS (x=397 w=207, 10:00-16:00, y-ticks 16..22 step 2; 19336 chars) due to two-zone SLSQP platform/BLAS trajectory sensitivity (also confirmed locally: OPENBLAS_CORETYPE=HASWELL 68.53 kWh vs NEHALEM 69.33 kWh).

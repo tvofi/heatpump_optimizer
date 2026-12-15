@@ -1,0 +1,10 @@
+PR: #4307
+Branch: fix/r11-docs-screenshots-card
+Group: R11-DOCS-SCREENSHOTS-CARD
+Reviewed-Head: a134d51136355659c3c5c24b2997e86ebfa8f4b3
+Code-Commit: db36b7c462ba786add4fb023da1a8c64c7ee7323
+Main-Merge: 3f8e57eabe395f64fa7666af81307735bf9a25dc
+Delivery-Commit: a134d51136355659c3c5c24b2997e86ebfa8f4b3
+Merge-Base: 2eef5317ed7c899d092e093bcd59977ccd6338fa
+Merge-Tree-Write-Tree: e7482bee4cf908eb0ee77ca8c6fa441bd933ab9d
+Bus-Nonce: 0a486bbaceab62d0cc1de77e9741d10c
