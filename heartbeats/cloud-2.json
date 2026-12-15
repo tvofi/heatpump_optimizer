@@ -1,9 +1,9 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T01:51:48Z",
+  "updated_at": "2026-12-15T01:51:53Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-14T22:47:25Z",
       "last_activity_at": "2026-12-15T01:51:48Z",
       "step": "running tools/pr/ci_predict.py verification on PR #4301"
+    },
+    {
+      "id": "rev-4302-cc93471b",
+      "role": "reviewer",
+      "started_at": "2026-12-15T01:51:48Z",
+      "last_activity_at": "2026-12-15T01:51:48Z",
+      "step": "claimed; dispatching adversarial review of PR #4302 (cc93471b)"
     }
   ],
-  "load_avg": "2.96",
-  "mem_free_mb": 6001,
-  "note": "polling queue; 2 active subagent(s)"
+  "load_avg": "3.04",
+  "mem_free_mb": 5983,
+  "note": "polling queue; 3 active subagent(s)"
 }
