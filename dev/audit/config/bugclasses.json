@@ -5677,6 +5677,22 @@
         "dev/audit/rca/R11-N-wrong-law.md"
       ]
     },
+    "R11-N-confounded-learner": {
+      "class": "N-confounded-learner",
+      "level": "class",
+      "subject": "N-confounded-learner class: an online estimator absorbs an unmodelled or mis-modelled covariate's error into its learned parameter (10 instances: R10 4, R11 6)",
+      "trigger": "class: per_round, cross_round",
+      "date": "2026-12-15",
+      "status": "done",
+      "parts_missing": [],
+      "process_state": "(c) #2563 and #3835 fixed listed sites by value with no static enumerator over learners and split consumers, leaving coordinator._interval_measured_heat_kw, _propagated_slab, and _record_accuracy open to unplanned DHW charges at origin/main",
+      "countermeasure": "built: static AST enumerator and guard/probe registry in tests/entities.py (R11 N-confounded-learner barrier: 108 seams) plus unplanned-charge consumer guards in heat_energy.py/coordinator.py and value/null probes in tests/features_model.py",
+      "landed": "R11-N-CONFOUNDED-LEARNER (#3760)",
+      "in_tree_home": "dev/audit/rca/R11-N-confounded-learner.md",
+      "doc": [
+        "dev/audit/rca/R11-N-confounded-learner.md"
+      ]
+    },
     "R11-N-objective-as-money": {
       "class": "N-objective-as-money",
       "level": "class",
@@ -6302,24 +6318,24 @@
     "total": 10,
     "max_per_round": 6,
     "detector": null,
-    "barrier": null,
-    "status": "open",
+    "barrier": "The R11 N-confounded-learner barrier in tests/entities.py (_r11_confounded_learner_seams, _R11_CL_REGISTRY, _r11_confounded_learner_refusals): static AST scan enumerating every learner, fold, observe, ingest, refit, and split-consumer seam across custom_components/heatpump_optimizer/ (108 seams), requiring every guarded seam to retain its executable AST covariate guards and test probe anchor, paired with null, cohort, planted-seam, dropped-guard, and removed-probe controls, plus the R11-N-CONFOUNDED-LEARNER unplanned-DHW probes and null controls in tests/features_model.py and #2223/#3835 probes in tests/features.py.",
+    "status": "barriered",
     "nearest_existing": "P5",
     "mechanism_difference": "no gate is involved: the estimate itself is biased by a correlated regressor",
     "minted": "R10",
     "aliases": [],
     "rca": [
-      "R10-N-confounded-learner"
+      "R10-N-confounded-learner",
+      "R11-N-confounded-learner"
     ],
     "rules": [],
     "rca_planned": [],
     "trigger": {
       "per_round": true,
       "cross_round": true,
-      "barriered_any": false,
+      "barriered_any": true,
       "class_rca_on_record": true
-    },
-    "barrier_refusal": "No shipped check enumerates the class's seams: tests/features.py's '#2223' checks (landed 88192f730, #2563) pin the four instances by value (the dark gauge, each fold refusing a sunlit interval), and the RCA's registration arm, refusing a residual-fed fold with no covariate-error probe, was not built, so the next residual-fed learner is unchecked; status stays open (_status)."
+    }
   },
   "N-leaf-imports-solver": {
     "kind": "production",

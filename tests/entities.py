@@ -48188,4 +48188,287 @@ R.check(
     f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
 )
 
+R.section("R11 N-confounded-learner barrier: static AST learner enumerator and covariate-guard registry")
+
+_R11_CL_NAME_RE = re.compile(
+    r"^(?:_?(?:async_)?(?:learn|fold|observe)|ingest|record_override|record_quiet"
+    r"|heat_loss_refit|_propagated_slab|_closed_carrying_lower_zone"
+    r"|_track_curve_comfort|_record_accuracy|_interval_measured_heat_kw"
+    r"|_interval_space_power|span_heat|bridges_hot_water"
+    r"|slab_space_split|pending_unplanned_charge|unplanned_charge)"
+)
+_R11_CL_CALLS = frozenset({
+    "space_heat_kw", "ran_hot_water", "learner_newton_step",
+    "interval_space_heat_kw", "slab_space_split", "pending_unplanned_charge",
+    "unplanned_charge",
+})
+
+
+def _r11_cl_walk_defs(node, scope=()):
+    for ch in ast.iter_child_nodes(node):
+        if isinstance(ch, ast.ClassDef):
+            yield from _r11_cl_walk_defs(ch, scope + (ch.name,))
+        elif isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            qn = ".".join(scope + (ch.name,))
+            yield qn, ch
+            yield from _r11_cl_walk_defs(ch, scope + (ch.name,))
+        else:
+            yield from _r11_cl_walk_defs(ch, scope)
+
+
+_R11_CL_SCAN_CACHE: dict[str, dict[str, tuple[str, ...]]] = {}
+
+
+def _r11_cl_scan_module(src: str) -> dict[str, ast.AST]:
+    """Return ``qualname -> fn_ast`` for seams in one module source string."""
+    found = {}
+    tree = ast.parse(src)
+    for qn, fn in _r11_cl_walk_defs(tree):
+        calls = {
+            c.func.id if isinstance(c.func, ast.Name) else c.func.attr
+            for c in ast.walk(fn)
+            if isinstance(c, ast.Call) and (
+                (isinstance(c.func, ast.Name) and c.func.id in _R11_CL_CALLS)
+                or (isinstance(c.func, ast.Attribute) and c.func.attr in _R11_CL_CALLS)
+            )
+        }
+        if _R11_CL_NAME_RE.match(fn.name) or calls:
+            found[qn] = fn
+    return found
+
+
+def _r11_confounded_learner_seams(sources):
+    """Map ``(module, qualname)`` -> code-without-docstring for every seam."""
+    found = {}
+    for mod, src in sources.items():
+        cached = _R11_CL_SCAN_CACHE.get(src)
+        if cached is None:
+            cached = {qn: fn for qn, fn in _r11_cl_scan_module(src).items()}
+            _R11_CL_SCAN_CACHE[src] = cached
+        for qn, fn in cached.items():
+            found[(mod, qn)] = fn
+    return found
+
+
+_R11_CL_BODY_CACHE: dict[ast.AST, str] = {}
+
+
+def _r11_cl_code_text(fn):
+    cached = _R11_CL_BODY_CACHE.get(fn)
+    if cached is None:
+        stmts = fn.body
+        if (
+            stmts
+            and isinstance(stmts[0], ast.Expr)
+            and isinstance(stmts[0].value, ast.Constant)
+            and isinstance(stmts[0].value.value, str)
+        ):
+            stmts = stmts[1:]
+        cached = "\n".join(ast.unparse(s) for s in stmts)
+        _R11_CL_BODY_CACHE[fn] = cached
+    return cached
+
+
+_R11_CL_REGISTRY = {
+    ("accuracy.py", "heat_loss_refit"): ("guarded", ("max_residual", "min_delta"), "features_model.py", "R11-N-CONFOUNDED-LEARNER"),
+    ("approach.py", "ApproachProfile.observe"): ("guarded", ("sample", "floor_kw"), "features_plan.py", "ApproachProfile"),
+    ("boost.py", "learning_freeze"): ("non_parameter", "predicate returning boost freeze reason; updates no learned parameter"),
+    ("comfort_learning.py", "ComfortLearner.record_override"): ("guarded", ("contribution == 0.0",), "features.py", "record_override"),
+    ("comfort_learning.py", "ComfortLearner.record_quiet_period"): ("guarded", ("FLAT_PROFILE_BAND_FRACTION",), "features.py", "record_quiet_period"),
+    ("coordinator.py", "_learned_pair"): ("non_parameter", "stored parameter dict reader; updates no model parameter"),
+    ("coordinator.py", "_fold_flow_lift"): ("guarded", ("_learning_frozen", "Sample.SPACE_HEAT", "dhw_share"), "features.py", "_fold_flow_lift"),
+    ("coordinator.py", "_interval_measured_heat_kw"): ("guarded", ("interval_space_heat_kw",), "features_model.py", "R11-N-CONFOUNDED-LEARNER"),
+    ("coordinator.py", "_observe_hybrid_interval"): ("guarded", ("_interval_measured_heat_kw", "source_step"), "features_model.py", "_observe_hybrid_interval"),
+    ("coordinator.py", "_closed_carrying_lower_zone"): ("guarded", ("two_zone_enabled", "_interval_measured_heat_kw"), "features_model.py", "_closed_carrying_lower_zone"),
+    ("coordinator.py", "_propagated_slab"): ("guarded", ("slab_space_split", "_interval_measured_heat_kw"), "features_model.py", "R11-N-CONFOUNDED-LEARNER"),
+    ("coordinator.py", "_observe_heat_energy"): ("non_parameter", "HeatEnergyMeter cycle recorder feeding attribution upstream of learners"),
+    ("coordinator.py", "_space_evidence"): ("guarded", ("unplanned_charge",), "features.py", "_space_evidence"),
+    ("coordinator.py", "_async_learn_heat_span"): ("guarded", ("learning_freeze", "unplanned_charge"), "features.py", "_async_learn_heat_span"),
+    ("coordinator.py", "learner_progress_view"): ("non_parameter", "read-only sensor progress view; learns no parameter"),
+    ("coordinator.py", "_fold_away"): ("non_parameter", "away-floor view builder; learns no physical parameter"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._interval_space_power"): ("guarded", ("ran_hot_water", "unplanned_charge", "resistive"), "features.py", "_interval_space_power"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._learn_measured_cop"): ("guarded", ("_fold_measured_cop", "learns_cop"), "features.py", "_fold_measured_cop"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._fold_measured_cop"): ("guarded", ("_learning_frozen", "learning_freeze.space_heat", "_space_evidence"), "features.py", "_fold_measured_cop"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._fold_cop_evidence"): ("guarded", ("cop_sample", "heat_kw", "cop_curve_dhw"), "features.py", "_fold_cop_evidence"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): ("guarded", ("_learning_frozen", "heated", "is_throttling"), "features.py", "_async_learn_buffer_cooling"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._async_learn_house_heat_loss"): ("guarded", ("_replay_gate", "sunlit"), "features.py", "_async_learn_house_heat_loss"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._async_learn_interval"): ("guarded", ("_closed_carrying_lower_zone", "_observe_hybrid_interval", "_async_learn_house_heat_loss"), "features.py", "_async_learn_interval"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._async_learn_lower_floor_loss"): ("guarded", ("_replay_gate", "sunlit"), "features.py", "_async_learn_lower_floor_loss"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._learning_frozen"): ("non_parameter", "freeze gate helper; reads learning_freeze rules and updates no parameter"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._learning_view"): ("non_parameter", "diagnostic learning summary view; learns no parameter"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._async_learn_price_shape"): ("non_parameter", "exogenous spot-price day profile; not coupled to thermal/DHW covariates"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._track_curve_comfort"): ("guarded", ("_learning_frozen", "Sample.COMFORT"), "features.py", "_track_curve_comfort"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._fold_capacity_envelope"): ("guarded", ("nameplate", "heat_kw"), "features.py", "_fold_capacity_envelope"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._fold_solar_aperture"): ("guarded", ("solar_radiation", "residual"), "features.py", "_fold_solar_aperture"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._fold_internal_gains"): ("guarded", ("_learning_frozen", "sunlit"), "features.py", "_fold_internal_gains"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._observe_cop_health"): ("guarded", ("dhw_curve", "sensor"), "features.py", "_observe_cop_health"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._learner_snapshot_payloads"): ("non_parameter", "snapshot serializer/reader; learns no parameter"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._record_accuracy"): ("guarded", ("_accuracy_freeze_allows_sample", "pending_unplanned_charge", "draw_range.fold"), "features_model.py", "R11-N-CONFOUNDED-LEARNER"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._fold_score_sample"): ("non_parameter", "operation cost/savings ledger accumulator; learns no plant parameter"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._observe_frequency"): ("guarded", ("defrost_interval", "planned_draw_runs"), "features.py", "_observe_frequency"),
+    ("debugger.py", "DebugCollector.observe"): ("non_parameter", "diagnostic state ring buffer; learns no model parameter"),
+    ("defrost.py", "DefrostDerate.observe"): ("guarded", ("delivered_ratio <= 0", "DERATE_MIN"), "features.py", "DefrostDerate"),
+    ("defrost.py", "DefrostDerate.observe_duty"): ("guarded", ("duty",), "features.py", "DefrostDerate"),
+    ("defrost.py", "DefrostWindow.observe"): ("non_parameter", "per-interval defrost flag window; feeds _fold_measured_cop / _observe_frequency"),
+    ("dhw_draws.py", "DrawStats.fold"): ("non_parameter", "per-day DHW volume percentile accumulator; gated upstream by DhwProfileLearner"),
+    ("dhw_learning.py", "StandbyCooling.async_learn"): ("guarded", ("dhw_temp", "DHW_COOLING_MIN_SAMPLE_HOURS"), "features.py", "StandbyCooling"),
+    ("dhw_learning.py", "DhwProfileLearner.async_learn_dynamics"): ("guarded", ("plausible_c",), "features.py", "async_learn_dynamics"),
+    ("dhw_learning.py", "DhwProfileLearner._learn_released"): ("non_parameter", "freeze-release tracker for diagnostics; learns no parameter"),
+    ("dhw_learning.py", "DhwProfileLearner._learn_fall"): ("non_parameter", "standby-drop helper called by async_learn_dynamics"),
+    ("dhw_learning.py", "DhwProfileLearner.async_fold_draw_stats"): ("guarded", ("_external_heat_active", "demand_windows"), "features.py", "async_fold_draw_stats"),
+    ("dhw_learning.py", "DhwProfileLearner.async_learn_usage"): ("guarded", ("heated", "temp_drop"), "features.py", "async_learn_usage"),
+    ("disinfection.py", "DisinfectionSwitch.observe"): ("non_parameter", "legionella cycle state tracker; learns no model parameter"),
+    ("draw_range.py", "DrawRange.learned_max_kw"): ("non_parameter", "read-only property over learned ceiling; learns no parameter"),
+    ("draw_range.py", "DrawRange.observe_ceiling"): ("guarded", ("ceiling.append",), "features.py", "observe_ceiling"),
+    ("draw_range.py", "DrawRange.observed"): ("non_parameter", "read-only observation count/status helper"),
+    ("draw_range.py", "DrawRange.observe"): ("guarded", ("floor_kw",), "features_actuation.py", "observe"),
+    ("draw_range.py", "DrawRange.observe_idle"): ("guarded", ("idle.append",), "features.py", "observe_idle"),
+    ("draw_range.py", "fold"): ("guarded", ("frozen", "is_running_space", "_fold_window"), "features.py", "draw_range.fold"),
+    ("draw_range.py", "_fold_window"): ("guarded", ("not ceiling_frozen", "takes_ceiling", "not sweep and idle"), "features.py", "draw_range.fold"),
+    ("driving_grade.py", "fold"): ("non_parameter", "daily driving-grade score aggregator; learns no model parameter"),
+    ("duty_ledger.py", "observe"): ("non_parameter", "heat/DHW duty fraction counter for telemetry; learns no parameter"),
+    ("fabric_learning.py", "learned_zone_temperature"): ("non_parameter", "zone baseline temperature state selector; learns no parameter"),
+    ("fabric_learning.py", "fold_buffer_cooling"): ("guarded", ("BUFFER_COOLING_MIN_SAMPLE_HOURS", "BUFFER_COOLING_MAX_SAMPLE_HOURS"), "features_surface.py", "fold_buffer_cooling"),
+    ("fabric_learning.py", "fold_internal_gains"): ("guarded", ("np.clip", "INTERNAL_GAINS_MAX_FACTOR"), "features.py", "fold_internal_gains"),
+    ("fabric_learning.py", "fold_house_heat_loss"): ("guarded", ("learner_newton_step",), "features_surface.py", "fold_house_heat_loss"),
+    ("flow_lift.py", "FlowCurveBias.observe_temps"): ("non_parameter", "single-cycle supply/heat snapshot setter; bias learning is in FlowCurveBias.observe"),
+    ("flow_lift.py", "FlowCurveBias.observed"): ("non_parameter", "read-only snapshot check; learns no parameter"),
+    ("flow_lift.py", "FlowCurveBias.observe_cop"): ("guarded", ("elec_kwh",), "features.py", "observe_cop"),
+    ("flow_lift.py", "FlowCurveBias.observe"): ("guarded", ("FLOW_SUPPLY_MAX_C", "residual"), "features.py", "FlowCurveBias"),
+    ("flow_meter.py", "learns_cop"): ("non_parameter", "config capability predicate; learns no parameter"),
+    ("flow_meter.py", "observe_water"): ("guarded", ("read_heat_output_kw", "metered_run"), "features.py", "observe_water"),
+    ("freq_control.py", "FrequencyMap.observe"): ("guarded", ("FREQ_MAX_KW_PER_HZ", "hz_min"), "features.py", "FrequencyMap"),
+    ("heat_energy.py", "CounterDelta.observe"): ("non_parameter", "monotonic counter delta tracker; feeds heat_energy span"),
+    ("heat_energy.py", "ModeDwell.observe"): ("non_parameter", "mode dwell timer; feeds attribution"),
+    ("heat_energy.py", "observed_duty"): ("non_parameter", "cycle duty derivation; learns no model parameter"),
+    ("heat_energy.py", "unplanned_charge"): ("guarded", ("UNPLANNED_CHARGE_RISE_K", "not a.observed", "a.dhw"), "features.py", "unplanned_charge"),
+    ("heat_energy.py", "span_heat"): ("guarded", ("space_heat_kw", "resolution_refusal"), "features.py", "span_heat"),
+    ("heat_energy.py", "HeatEnergyMeter.observe_mode"): ("non_parameter", "mode state sampler; feeds ModeDwell"),
+    ("heat_energy.py", "HeatEnergyMeter.observe_cycle"): ("non_parameter", "cycle counter/tank snapshot recorder; feeds attribution and unplanned_charge"),
+    ("heat_energy.py", "HeatEnergyMeter.unplanned_charge"): ("guarded", ("unplanned_charge", "tank_c"), "features.py", "unplanned_charge"),
+    ("heat_energy.py", "HeatEnergyMeter.booked_dhw_share"): ("guarded", ("unplanned_charge", "dhw_share"), "features_inputs.py", "booked_dhw_share"),
+    ("heat_energy.py", "HeatEnergyMeter.served_space_alone"): ("guarded", ("unplanned_charge", "dhw <= 0.0"), "features.py", "served_space_alone"),
+    ("heat_energy.py", "HeatEnergyMeter.interval_space_heat_kw"): ("guarded", ("unplanned_charge", "space_heat_kw"), "features_model.py", "R11-N-CONFOUNDED-LEARNER"),
+    ("heat_energy.py", "HeatEnergyMeter.slab_space_split"): ("guarded", ("unplanned_charge", "SlabSplit"), "features_model.py", "R11-N-CONFOUNDED-LEARNER"),
+    ("heat_energy.py", "HeatEnergyMeter.pending_unplanned_charge"): ("guarded", ("unplanned_charge",), "features_model.py", "R11-N-CONFOUNDED-LEARNER"),
+    ("heat_energy.py", "HeatEnergyMeter.observe_counters"): ("non_parameter", "counter reset/read boundary upstream of span_heat"),
+    ("heat_energy.py", "HeatEnergyMeter._fold_dhw_step"): ("guarded", ("open_span", "shares"), "features.py", "bridges_hot_water"),
+    ("heat_energy.py", "HeatEnergyMeter.bridges_hot_water"): ("guarded", ("sees_dhw", "heater_on", "ran_hot_water"), "features.py", "bridges_hot_water"),
+    ("heat_energy.py", "close_span"): ("guarded", ("unplanned_charge",), "features.py", "close_span"),
+    ("hybrid_source.py", "observed"): ("non_parameter", "read-only hybrid observation accessor"),
+    ("hybrid_source.py", "observe"): ("non_parameter", "per-coordinator observation writer; replay guard is _observe_hybrid_interval"),
+    ("learner_progress.py", "learner_progress"): ("non_parameter", "pure status formatter for UI diagnostic entities"),
+    ("ledger.py", "MonthlyLedger.observe_meta_mean"): ("non_parameter", "electricity-price baseline ledger; no physical model parameter"),
+    ("ledger.py", "MonthlyLedger.observe_spot_and_settle_savings"): ("non_parameter", "billing/savings ledger; no physical model parameter"),
+    ("legionella.py", "FollowerCycle.observe"): ("non_parameter", "legionella follower schedule state; learns no parameter"),
+    ("legionella.py", "LegionellaGuard.async_observe"): ("non_parameter", "legionella thermal rise detector; learns no model parameter"),
+    ("price_model.py", "PriceShapeModel.observe_day"): ("non_parameter", "exogenous spot-price model; no thermal/DHW covariate"),
+    ("price_model.py", "PriceShapeModel.observe_day_quarters"): ("non_parameter", "exogenous 15-min price model; no thermal/DHW covariate"),
+    ("price_model.py", "PriceShapeLearner.fold"): ("non_parameter", "exogenous spot-price learner; no thermal/DHW covariate"),
+    ("price_tiles.py", "fold"): ("non_parameter", "exogenous 15-min price quartile display helper"),
+    ("pump_arbiter.py", "_observed"): ("non_parameter", "pump arbiter mode telemetry"),
+    ("pump_arbiter.py", "_observe"): ("non_parameter", "pump arbiter actuator observation"),
+    ("pump_mode.py", "_fold"): ("non_parameter", "pump mode schedule transition state"),
+    ("pump_signals.py", "observed_duty"): ("non_parameter", "pump duty reader; learns no parameter"),
+    ("sensor.py", "_learner_row"): ("non_parameter", "sensor entity row formatter; learns no parameter"),
+    ("snapshots.py", "SnapshotRing.observe_health"): ("non_parameter", "diagnostic health history ring; learns no parameter"),
+    ("snapshots.py", "SnapshotRing.observe_bias"): ("non_parameter", "diagnostic bias history ring; learns no parameter"),
+    ("tariff.py", "PeakTracker.observe"): ("non_parameter", "billing peak-power tariff tracker; learns no physical parameter"),
+    ("thermal_model.py", "learner_room_unread"): ("non_parameter", "room-sensor availability predicate upstream of learners"),
+    ("thermal_model.py", "learner_unmetered"): ("non_parameter", "unmetered install capability predicate"),
+    ("thermal_model.py", "learner_newton_step"): ("guarded", ("trust_region", "np.clip", "np.isfinite"), "features.py", "learner_newton_step"),
+    ("wear.py", "StartCounter.fold"): ("non_parameter", "compressor starts counter; learns no physical parameter"),
+}
+
+
+def _r11_confounded_learner_refusals(sources, registry, tests_map):
+    seams = _r11_confounded_learner_seams(sources)
+    errs = []
+    for k in sorted(set(seams) - set(registry)):
+        errs.append(f"unlisted: {k[0]}::{k[1]}")
+    for k in sorted(set(registry) - set(seams)):
+        errs.append(f"stale: {k[0]}::{k[1]}")
+    for k, entry in sorted(registry.items()):
+        if k not in seams:
+            continue
+        if entry[0] == "guarded":
+            _, toks, tfile, anchor = entry
+            body = _r11_cl_code_text(seams[k])
+            for tok in toks:
+                if tok not in body:
+                    errs.append(f"guard-missing: {k[0]}::{k[1]} lacks {tok!r}")
+            if anchor not in tests_map.get(tfile, ""):
+                errs.append(f"probe-missing: {k[0]}::{k[1]} lacks {anchor!r} in {tfile}")
+        elif entry[0] == "non_parameter":
+            if not isinstance(entry[1], str) or not entry[1].strip():
+                errs.append(f"empty-reason: {k[0]}::{k[1]}")
+        else:
+            errs.append(f"bad-kind: {k[0]}::{k[1]}")
+    return seams, errs
+
+
+_r11_cl_test_files = sorted({e[2] for e in _R11_CL_REGISTRY.values() if e[0] == "guarded"})
+_r11_cl_tests = {name: (Path("tests") / name).read_text() for name in _r11_cl_test_files}
+_r11_cl_seams, _r11_cl_live = _r11_confounded_learner_refusals(_r10_sources, _R11_CL_REGISTRY, _r11_cl_tests)
+R.check(
+    f"R11 N-confounded-learner barrier: static AST scan enumerates {len(_r11_cl_seams)} learner/fold/split seams "
+    "across the package with 0 unlisted/stale seams, every guarded learner keeping its executable AST guards and test probe anchor",
+    len(_r11_cl_seams) >= 100 and _r11_cl_live == [],
+    f"seams={len(_r11_cl_seams)} live={_r11_cl_live}",
+)
+
+# Positive controls pinning R10 #2223, R11 D12-s3-03 / D2-s3-09 / D2-s3-11 / D7-s2-01, and #3760 consumer seams:
+_R11_CL_COHORT = {
+    ("accuracy.py", "heat_loss_refit"),
+    ("fabric_learning.py", "fold_house_heat_loss"),
+    ("fabric_learning.py", "fold_internal_gains"),
+    ("coordinator.py", "_interval_measured_heat_kw"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._async_learn_lower_floor_loss"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._async_learn_house_heat_loss"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._fold_internal_gains"),
+    ("draw_range.py", "fold"),
+    ("draw_range.py", "DrawRange.observe_ceiling"),
+    ("flow_meter.py", "observe_water"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._fold_measured_cop"),
+    ("coordinator.py", "_propagated_slab"),
+    ("coordinator.py", "_observe_hybrid_interval"),
+    ("coordinator.py", "HeatPumpOptimizerCoordinator._record_accuracy"),
+}
+# Null control + perturbation controls (planted fold, unlisted newton caller, dropped guard, dropped probe):
+_, _r11_cl_null = _r11_confounded_learner_refusals({"helper.py": "def helper(x):\n    return x + 1\n"}, {}, {})
+_, _r11_cl_planted_fold = _r11_confounded_learner_refusals(
+    dict(_r10_sources, **{"planted.py": "def _fold_gain(x):\n    return x\n"}),
+    _R11_CL_REGISTRY, _r11_cl_tests,
+)
+_, _r11_cl_planted_call = _r11_confounded_learner_refusals(
+    dict(_r10_sources, **{"planted_call.py": "def compute_scale(a):\n    return learner_newton_step(*a)\n"}),
+    _R11_CL_REGISTRY, _r11_cl_tests,
+)
+_r11_cl_unguarded_coord = re.sub(
+    r"def _interval_measured_heat_kw\(coord: Any\)[^\n]*:\n(?:    [^\n]*\n|\n)*?    return [^\n]+\n",
+    "def _interval_measured_heat_kw(coord: Any):\n    return coord._flow_bias.heat_output_kw\n",
+    _r10_sources["coordinator.py"],
+    count=1,
+)
+_, _r11_cl_dropped_guard = _r11_confounded_learner_refusals(
+    dict(_r10_sources, **{"coordinator.py": _r11_cl_unguarded_coord}),
+    _R11_CL_REGISTRY, _r11_cl_tests,
+)
+_, _r11_cl_dropped_probe = _r11_confounded_learner_refusals(
+    _r10_sources, _R11_CL_REGISTRY,
+    dict(_r11_cl_tests, **{"features_model.py": _r11_cl_tests["features_model.py"].replace("R11-N-CONFOUNDED-LEARNER", "REMOVED")}),
+)
+R.check(
+    "R11 N-confounded-learner barrier controls: cohort covers R10/R11/3760 seams; null passes; planted _fold_gain, "
+    "planted learner_newton_step caller, stripped _interval_measured_heat_kw guard, and removed test probe each refuse",
+    _R11_CL_COHORT.issubset(_r11_cl_seams)
+    and all(_R11_CL_REGISTRY[k][0] == "guarded" for k in _R11_CL_COHORT)
+    and _r11_cl_null == []
+    and _r11_cl_planted_fold == ["unlisted: planted.py::_fold_gain"]
+    and _r11_cl_planted_call == ["unlisted: planted_call.py::compute_scale"]
+    and _r11_cl_dropped_guard == ["guard-missing: coordinator.py::_interval_measured_heat_kw lacks 'interval_space_heat_kw'"]
+    and len(_r11_cl_dropped_probe) >= 1 and all(e.startswith("probe-missing:") for e in _r11_cl_dropped_probe),
+    f"fold={_r11_cl_planted_fold} call={_r11_cl_planted_call} guard={_r11_cl_dropped_guard} probe={_r11_cl_dropped_probe}",
+)
+
 sys.exit(R.close("ENTITY CHECKS"))

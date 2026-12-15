@@ -1021,8 +1021,7 @@ def _interval_measured_heat_kw(coord: Any) -> float | None:
     The one place the substitution is decided, so the two interval learners
     and the slab estimate cannot diverge about what the interval delivered.
     """
-    a = heat_energy.meter_of(coord).attribution(coord._commanded_split())
-    return heat_energy.space_heat_kw(coord._flow_bias.heat_output_kw, a, integrated=False)
+    return heat_energy.meter_of(coord).interval_space_heat_kw(coord._flow_bias.heat_output_kw, coord._commanded_split())
 
 
 def _replay_step(
@@ -1160,14 +1159,15 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, in
     now = dt_util.now()
     dt_h = 0.0 if prior_at is None else utc_elapsed_seconds(now, prior_at) / 3600.0
     signals = coord._pump_signals
-    # Observed, the dwell's hours apportion the draw; none on space books 0 kW.
-    a = heat_energy.meter_of(coord).attribution(coord._commanded_split())
+    split = heat_energy.meter_of(coord).slab_space_split(
+        coord._commanded_split(), signals.space_heat, signals.mode_observed
+    )
     kw = draw_range.space_draw_kw(
         coord._accuracy.draw,
         coord._measured_power,
-        (a.space, a.dhw),
+        (split.space, split.dhw),
         shared=coord._immersion_active or signals.electric_heat.resistive_heat,
-        space_served=a.observed or signals.space_heat or not signals.mode_observed,
+        space_served=split.served,
     )
     if kw is not None and prior_at is not None and 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS and (state := await _replay_interval(
         coord, slab_prior(prior, interval), kw, prior_at, dt_h, "Slab estimate",
@@ -1329,15 +1329,15 @@ def _freq_fold_blocked(coord: Any) -> bool:
     return bool(frozen and ":" in frozen)
 
 
-def _accuracy_freeze_allows_sample(reason: str | None) -> bool:
+def _accuracy_freeze_allows_sample(reason: str | None, unplanned: bool = False) -> bool:
     """#1935: the boost freeze suppresses the prediction, not the sample.
 
     A boost interval's row is recorded — with its overlay tag and no
     predicted temperature — because a post-drift recommendation excludes
     override rows by that tag; every other freeze reason skips the sample
-    outright (D7-03/D7-05).
+    outright (D7-03/D7-05). An unplanned DHW charge skips the sample too (#3760).
     """
-    return reason is None or reason == boost.FREEZE_REASON
+    return not unplanned and (reason is None or reason == boost.FREEZE_REASON)
 
 
 def _planned_split(pending: dict[str, Any]) -> tuple[float, float]:
@@ -9832,7 +9832,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # above is set — open window, external heat, pump fault, or
                 # an unusable indoor sensor. Energy below is still
                 # accumulated: it really was drawn.
-                if _accuracy_freeze_allows_sample(indoor_frozen):
+                if _accuracy_freeze_allows_sample(indoor_frozen, heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"))):
                     self._accuracy.record(sample)
                 self._accumulate_energy(sample, elapsed, pending)
 
