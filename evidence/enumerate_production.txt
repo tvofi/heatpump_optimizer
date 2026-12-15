@@ -1,0 +1,2 @@
+SELF-TEST passed (63 arms)
+enumerate_production rc=0

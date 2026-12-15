@@ -1,0 +1,5 @@
+Setup-page SVG check (tests/setup_qa_render.mjs vs docs/img/model/hydronic-*.svg):
+- hydronic-coil.svg whitespace_normalized_body_equal: True
+- hydronic-single-buffer.svg whitespace_normalized_body_equal: True
+- hydronic-two-tank.svg whitespace_normalized_body_equal: True
+- Inline <style> differs only in design-token fallback literals (--hpo-space-*, --hpo-text-xs, --hpo-surface-2, --hpo-crit vs older literal/em values) and leading indentation on <path d="M 284 ...">; .invalid is unused in all three SVG bodies.

@@ -1,0 +1,8 @@
+probe 'Nov-Mar Mon-Fri 06:00-22:00 = 25': grid_fee_rules_implausible
+probe '= 11': grid_fee_rules_implausible
+probe '06:00-22:00 = 40': grid_fee_rules_implausible
+RESULT refused_rules=3 rules
+RESULT thread_factor=1.00
+RESULT load1=3.68
+RESULT swapins=0
+fee_refusal rc=0
