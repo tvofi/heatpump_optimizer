@@ -1,0 +1,12 @@
+=== mutant_run.py --probe --in-place --diff origin/main...HEAD at 9caa413cca9abdca4591cd27c65da46773e856a1 ===
+PROOF custom_components/heatpump_optimizer/config_flow.py:4111 LINE_REVERT: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/config_flow.py:1955 CONST_SWAP: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/diagnostics.py:138 GUARD_OFF: killed by tests/debug_collect.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/diagnostics.py:138 LINE_REVERT: killed by tests/debug_collect.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/replay_doc.py:452 GUARD_OFF: killed by tests/debug_collect.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:9548 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/pv.py:171 GUARD_OFF: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/pv_forecast.py:84 CONST_SWAP: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/pv_forecast.py:108 CMP_BOUND: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/pv_forecast.py:114 CMP_BOUND: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/pv_forecast.py:114 RETURN_DEL: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
