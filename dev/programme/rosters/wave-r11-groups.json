@@ -20020,7 +20020,9 @@
    },
    "issues": [],
    "fixes": [],
-   "carry": []
+   "carry": [
+    "Owner order 2026-12-15, folded into this group (same law as gap 2): HOT-WATER CHARGE TAPER AT THE OUTLET LIMIT. A separate tank heated through a jacket or coil via a diverter charges fast while the pump's outlet can stay a heat-exchanger approach above the tank, and collapses once the outlet reaches the pump's maximum. Measured on the owner's install (150 L jacket tank, pump outlet capped at 61-62 C, approach about 10-12 K), in DHW mode while the pump heats: 60 K/h at a 30-35 C tank, 33 K/h at 35-40, 15 K/h at 40-45, 3.7 K/h at 45-50, 1.5 K/h at 50-55; compressor stops inside a charge at a median outlet of 59 C. The plan prices the charge at full pump heat to the setpoint (about 33 to 55 C in 30 minutes), right below the knee and far too fast above it, so near the top it books charges that end short and are re-booked. Extend the gap-2 law (pump outlet = store temperature plus a charging approach) with the outlet ceiling: the heat a step can put into a DHW tank is bounded by what the pump can deliver at an outlet no higher than its maximum, the approach learned from the supply, return and tank entities where configured, a documented default otherwise; the DHW COP priced at that outlet. Control: a jacket-tank fixture whose modelled rise slows above (outlet ceiling minus approach) and stops at it; perturbation: remove the ceiling and the test goes red. Null control: an install whose setpoint sits below (ceiling minus approach) plans byte-identically. The D12 matrix of this group's brief gains the DHW rows (none; separate tank with diverter; combi store; wood coil) for this law. Evidence out of tree, section Gap 3 of the file the architect note names. Also note for the designer: dhw_heating_active stays true while the pump serves space heating, so it is not a measurement of DHW charging."
+   ]
   }
  ]
 }
