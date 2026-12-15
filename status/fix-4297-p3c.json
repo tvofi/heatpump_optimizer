@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "fd23b10007fc13de8008611db63c5106",
-  "updated_at": "2026-12-15T03:16:16Z",
-  "note": "pushing handoff-body after pushing code ref for PR #4297"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-outside-hybrid-source-p3c-4297-repair",
+    "refs/heads/handoff-body/r11-outside-hybrid-source-p3c-4297-repair"
+  ],
+  "updated_at": "2026-12-15T03:21:35Z",
+  "note": "repaired PR #4297 CI (archscore dS +0.0000, typing, entities, guard_pins, harness_headers, coverage); code 62f9d65a5a, body 81030c78b0"
 }
