@@ -13,6 +13,8 @@ Usage:
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -176,6 +178,9 @@ def _write_exec(path: Path, body: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(body, encoding="utf-8")
     path.chmod(0o755)
+
+
+_NESTED_ENV = "HPO_AGY_BRIDGE_NESTED_SELFTEST"
 
 
 def _self_test() -> int:
@@ -476,6 +481,52 @@ def _self_test() -> int:
         (cli_no_args.stdout == "{}\n", "CLI with no event arg emits {}"),
     ])
 
+    # 6. main(): fail-open when handle_event raises, --self-test dispatch, unknown-flag refusal
+    def _main_io(argv: list[str], stdin_text: str) -> tuple[object, str, str]:
+        old_in = sys.stdin
+        out_buf, err_buf = io.StringIO(), io.StringIO()
+        sys.stdin = io.StringIO(stdin_text)
+        try:
+            with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+                rc = main(argv)
+        finally:
+            sys.stdin = old_in
+        return rc, out_buf.getvalue(), err_buf.getvalue()
+
+    # expanduser raises RuntimeError on an unknown ~user; resolve raises ValueError on NUL
+    for bad_cwd in ("~nonexistent_hpo_user_999", "a\x00b"):
+        payload = json.dumps({"cwd": bad_cwd, "toolCall": {"args": {"CommandLine": "x", "TargetFile": "x"}}})
+        for ev, want in (("pre-bash", {"decision": "allow"}), ("pre-edit", {"decision": "allow"}), ("stop", {}), ("session-start", {})):
+            res = _main_io([ev], payload)
+            cases.append((res == (0, json.dumps(want) + "\n", ""), f"main {ev} fails open to {want} when handle_event raises (cwd={bad_cwd!r})"))
+    cases.extend([
+        (_main_io([], "") == (0, "{}\n", ""), "main with no event arg returns 0 and emits {}"),
+        (_main_io(["--bogus"], "")[0:2] == (2, ""), "main refuses an unknown --flag with exit 2 and no stdout"),
+        (_main_io(["--self-test", "x"], "")[0:2] == (2, ""), "main refuses --self-test with trailing args with exit 2"),
+    ])
+    for ev, want in (("pre-bash", b'{"decision": "allow"}\n'), ("stop", b"{}\n")):
+        cli_bad_utf8 = subprocess.run([sys.executable, "-I", __file__, ev], input=b"\xff\xfe", capture_output=True)
+        cases.append((
+            cli_bad_utf8.returncode == 0 and cli_bad_utf8.stdout == want,
+            f"CLI {ev} fails open on invalid UTF-8 stdin",
+        ))
+    cli_bogus = subprocess.run([sys.executable, "-I", __file__, "--bogus"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    cases.append((cli_bogus.returncode == 2 and cli_bogus.stdout == "", "CLI exits 2 on an unknown --flag"))
+    if os.environ.get(_NESTED_ENV) != "1":
+        cli_st = subprocess.run(
+            [sys.executable, "-I", __file__, "--self-test"],
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+            env={**os.environ, _NESTED_ENV: "1"},
+        )
+        last = cli_st.stdout.strip().splitlines()[-1:] or [""]
+        ran = last[0].split(" passed, ")[0]
+        cases.append((
+            cli_st.returncode == 0 and ran.isdigit() and int(ran) == len(cases) and last[0].endswith(" passed, 0 failed"),
+            "CLI --self-test runs the suite (nested run counts its tests)",
+        ))
+
     passed = 0
     failed = 0
     for cond, label in cases:
@@ -490,22 +541,20 @@ def _self_test() -> int:
     return 1 if failed else 0
 
 
-def main() -> int:
-    if len(sys.argv) < 2:
-        print("{}", flush=True)
-        return 0
-    cmd = sys.argv[1]
-    if cmd == "--self-test":
+def main(argv: list[str]) -> int:
+    if argv == ["--self-test"]:
         return _self_test()
+    if argv and argv[0].startswith("--"):
+        sys.stderr.write(f"agy_hook_bridge: unknown option {' '.join(argv)!r}\n{__doc__}")
+        return 2
+    cmd = argv[0] if argv else ""
     try:
-        raw = sys.stdin.read()
-        out = handle_event(cmd, raw)
+        out = handle_event(cmd, sys.stdin.read()) if cmd else {}
     except Exception:
         out = {"decision": "allow"} if cmd in ("pre-edit", "pre-bash") else {}
     sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\n")
-    sys.stdout.flush()
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
