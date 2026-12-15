@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-14T22:47:21Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "bc7d56b146cb975a085924005262eaa8",
+  "pushed_refs": [
+    "refs/heads/handoff/r11-outside-wood-masonry-heater",
+    "refs/heads/handoff-body/r11-outside-wood-masonry-heater"
+  ],
+  "updated_at": "2026-12-15T04:27:33Z",
+  "note": "PR #4301 repaired at 7b4a3a4066c2 (handoff + handoff-body eb04ba43fdcc verified; UX-HEALTH A fixed across 6 langs, 5 mutants probed)"
 }
