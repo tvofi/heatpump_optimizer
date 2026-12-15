@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T07:08:21Z",
+  "updated_at": "2026-12-15T07:15:04Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T07:08:20Z",
-      "step": "running mutant_run probes and brief_lint"
+      "last_activity_at": "2026-12-15T07:15:04Z",
+      "step": "running mutant_run PROOF 2"
     },
     {
       "id": "rev-4297-149895bb",
       "role": "reviewer",
       "started_at": "2026-12-15T06:22:16Z",
-      "last_activity_at": "2026-12-15T07:08:20Z",
-      "step": "running features_plan and card.mjs"
+      "last_activity_at": "2026-12-15T07:15:04Z",
+      "step": "evaluating PR 4297 evidence"
     },
     {
       "id": "rev-4307-a134d511",
       "role": "reviewer",
       "started_at": "2026-12-15T06:36:58Z",
-      "last_activity_at": "2026-12-15T07:08:20Z",
-      "step": "rendering review_packet and comment_ratchet"
+      "last_activity_at": "2026-12-15T07:15:04Z",
+      "step": "finalizing PR 4307 verdict"
     }
   ],
-  "load_avg": "9.15",
-  "mem_free_mb": 5078,
+  "load_avg": "3.98",
+  "mem_free_mb": 6784,
   "note": "polling queue; 3 active subagent(s)"
 }
