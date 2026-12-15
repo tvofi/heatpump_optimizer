@@ -1,2 +1,0 @@
-GREEN 0793299943b80a6bbd31ab6828c4b8ca822f3896 pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced
-classify rc=0

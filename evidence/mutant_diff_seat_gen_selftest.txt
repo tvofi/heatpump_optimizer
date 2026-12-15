@@ -1,0 +1,44 @@
+mutant_run: per-mutant timeout 45s (given)
+SURVIVED tools/audit/seat/seat_gen_selftest.py:86 LINE_REVERT  check("lock null: a dead holder pid is taken over", sg.lock(sd, 200, ps, lambda pid: 8)[0] == 0)
+SURVIVED tools/audit/seat/seat_gen_selftest.py:216 LINE_REVERT  "lock_no_command_match": ("    if held and held != mine and SESSION_RE.search(command(held)):", "    if held and held != mine:",
+SURVIVED tools/audit/seat/seat_gen_selftest.py:218 LINE_REVERT  "lock_own_pid": ("    if held and held != mine and SESSION_RE.search(command(held)):", "    if held and SESSION_RE.search(command(held)):",
+SURVIVED tools/audit/seat/seat_gen_selftest.py:86 CALL_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:74 CONST_SWAP  st_fn = lambda pid: starts(pid, 1)
+SURVIVED tools/audit/seat/seat_gen_selftest.py:88 CALL_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:100 CALL_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:104 CONST_SWAP  rc, msg = sg.lock(sd, 1000, ps, st_fn)
+SURVIVED tools/audit/seat/seat_gen_selftest.py:132 CONST_SWAP  dead = str(3 ** 22 + 1)
+SURVIVED tools/audit/seat/seat_gen_selftest.py:140 CONST_SWAP  capture_output=False, text=True)
+SURVIVED tools/audit/seat/seat_gen_selftest.py:157 CONST_SWAP  env={"HPO_STATE_DIR": d, "HPO_SESSION_PID": str(3 ** 22 + 1), "PATH": os.environ.get("PATH", "")},
+SURVIVED tools/audit/seat/seat_gen_selftest.py:167 CONST_SWAP  sg.resolve_session_pid([], env={}, self_pid=6, command=lambda p: "bash", parent=lambda p: 0)
+SURVIVED tools/audit/seat/seat_gen_selftest.py:174 CONST_SWAP  parent=lambda p: 1) == (os.getpid(), ""))
+SURVIVED tools/audit/seat/seat_gen_selftest.py:184 CONST_SWAP  capture_output=False, text=True)
+SURVIVED tools/audit/seat/seat_gen_selftest.py:189 CONST_SWAP  capture_output=False, text=True)
+SURVIVED tools/audit/seat/seat_gen_selftest.py:206 CONST_SWAP  sg.session_pid(6, lambda p: {2: "vim /usr/bin/antigravity", 3: "bash -c language_server",
+SURVIVED tools/audit/seat/seat_gen_selftest.py:207 CONST_SWAP  5: "vim /Applications/Google Antigravity.app/Contents/Resources/app/extensions/antigravity/bin/language_server_macos_arm64"}.get(p, "x"), lambda p: par(p, 0)) is None)
+SURVIVED tools/audit/seat/seat_gen_selftest.py:79 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:93 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:97 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:99 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:101 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:105 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:107 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:135 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:142 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:147 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:153 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:159 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:162 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:164 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:166 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:169 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:179 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:185 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:190 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:195 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:197 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:199 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:201 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:205 STMT_DEL  pass
+SURVIVED tools/audit/seat/seat_gen_selftest.py:211 STMT_DEL  pass
+RC=1

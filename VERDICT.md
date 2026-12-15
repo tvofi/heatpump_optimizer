@@ -1,52 +1,44 @@
-Fix review: blocked 0793299943b80a6bbd31ab6828c4b8ca822f3896 harness: token_ledger.py double-counts cached Gemini tokens in input_tokens/tokens/group_costs, drops snake_case usage_metadata, and four changed instruments ship unpinned diff branches
+Fix review: merge 98ee3e270cbd536607c8856580729208fc154c53
 
-bus-nonce: 5b1762a676dfead1b00edbef23d590be
-Round: 1
+bus-nonce: 37436f68504f527e6d803fe454f0d119
+Round: 2
 
-An approving review from @tvofi is required before merge for session_yield in CODEOWNERS. This review does not block on it.
+An approving review from @tvofi is required before merge for `tools/audit/seat/session_yield.py` (`.github/CODEOWNERS:81`). This review does not block on it.
 
-## Blocking defects
+## Round 1 blocking findings resolved
 
-1. **`tools/audit/seat/token_ledger.py:175-185,235` + self-test (`427-432,456-460`) double-count cached Gemini prompt tokens (`ev/adversarial_probes_tl.txt`).**
-   In Gemini's `UsageMetadata` schema (`ai.google.dev/api/generate-content`), `promptTokenCount` is the total effective prompt size **including** `cachedContentTokenCount` (`cachedContentTokenCount` is the cached subset of the prompt), whereas `token_ledger.py` `FIELDS` and `tools/plan/group_costs.py:178-180` treat `input_tokens` and `cache_read_input_tokens` as disjoint (`tokens = sum(d[k] for k in FIELDS)` and `usd = (input_tokens * i + ... + cache_read_input_tokens * i * 0.1) / 1e6`). Because `token_ledger.py:175-183` sets `input_tokens = int(um["promptTokenCount"])` without subtracting `cachedContentTokenCount`, every cached Gemini prompt token is counted twice in `tokens` (`round_metrics.py`) and billed at `1.1x` input rate instead of `0.1x` in `group_costs.py`.
-   - Reproduced in `ev/adversarial_probes_tl.txt`: `{"promptTokenCount": 1000, "cachedContentTokenCount": 800, "candidatesTokenCount": 50, "thoughtsTokenCount": 20}` (`gemini-3-pro`) produces `input_tokens=1000`, `output_tokens=70`, `cache_read_input_tokens=800`, `tokens=1870`, and `group_costs.load_tokens` computes `$0.00715` instead of `input_tokens=200`, `tokens=1070`, `$0.00315`.
-   - `token_ledger.py:427-432,456-460` pins this wrong arithmetic in `--self-test` (`120 + 40 + 0 + 50 = 210` instead of `70 + 40 + 0 + 50 = 160`).
+Delta reviewed (`git diff 0793299943b80a6bbd31ab6828c4b8ca822f3896..98ee3e270cbd536607c8856580729208fc154c53`, 6 files, +359/-99) and full three-dot diff against merge-base `518e7d94ee78dc36bb6c9ffd598f2755d38f4cac` (`origin/main...98ee3e270cbd536607c8856580729208fc154c53`, 16 files, +1276/-202):
 
-2. **`tools/audit/seat/token_ledger.py:171-185` accepts `usage_metadata` (snake_case) on line 171 then drops its tokens (`ev/adversarial_probes_tl.txt`).**
-   Line 171 extracts `um = n.get("usageMetadata") or n.get("usage_metadata") or ...`, but lines 175-183 inspect only camelCase keys (`promptTokenCount`, `candidatesTokenCount`, `thoughtsTokenCount`, `cacheCreationInputTokens`, `cachedContentTokenCount`). A `usage_metadata` payload with `prompt_token_count`, `cached_content_token_count`, `candidates_token_count` yields `got == {}` and `None`, emitting `0` rows (`(0, 1)` in `ev/adversarial_probes_tl.txt` Case 2).
+1. **Cached Gemini token double-counting fixed (`tools/audit/seat/token_ledger.py:183-197`, `ev/adversarial_probes.txt`, `ev/selftests.txt`):**
+   - `input_tokens = max(0, prompt - (cached or 0))` subtracts `cachedContentTokenCount` / `cached_content_token_count` from `promptTokenCount` / `prompt_token_count` and clamps at `0` for 100%-cached and over-cached records; `tokens = sum(d[k] for k in FIELDS)`.
+   - Adversarial probe reproduces `{"promptTokenCount": 1000, "cachedContentTokenCount": 800, "candidatesTokenCount": 50, "thoughtsTokenCount": 20}` (`gemini-3-pro`): `input_tokens=200`, `output_tokens=70`, `cache_creation_input_tokens=0`, `cache_read_input_tokens=800`, `tokens=1070`, `telemetry=partial:absent=cache_creation_input_tokens`, and `tools/plan/group_costs.load_tokens` computes `0.00315`. Zero-cache null control (`cached_content_token_count=0`, `prompt_token_count=200`, `candidates_token_count=50`, `thoughts_token_count=20`) keeps `input_tokens=200`, `tokens=270`, `0.00275`; over-cached (`50` prompt, `80` cached) clamps `input_tokens=0`.
+   - `--self-test` updated cleanly (`c1` `["local", "G-AGY", "fixer", "pro", "70", "40", "0", "50", "160"]`, `round_metrics.token_line` `2490`).
 
-3. **Core added production branches across 4 changed instruments survive `mutant_run.py` probes (`ev/mutant_diff_*.txt`).**
-   - `tools/audit/seat/ref_privacy.py` (2 of 15 production mutants survive `--self-test`): `ref_privacy.py:245 CMP_BOUND` (`len(n) > MIN_NAME` drops 3-char names such as `"bob"`) and `ref_privacy.py:288 LINE_REVERT` (removing `"local-tool-path"` from `CLASSES`, disabling `refusal()` on local tool paths because all new tests exercised `leaks`/`body_refusal`/`body_lines`/`content_refusals`/`scrub` rather than `refusal()`).
-   - `tools/audit/seat/token_ledger.py` (21 of 111 production mutants survive `--self-test --no-mutants`): including all Antigravity `_user_text()` extractors (`138 GUARD_OFF`, `140 GUARD_OFF`, `141 RETURN_DEL`, `142 RETURN_DEL` — the Antigravity test fixture used Claude `{"type": "user", "message": ...}` instead of `"role": "user"` or `CORTEX_STEP_TYPE_USER_INPUT`), `agy_sessions` dir/self-log branches (`103 CALL_DEL`, `108 GUARD_OFF`, `112 GUARD_OFF`, `114 CALL_DEL`), and `cacheCreationInputTokens` (`180 GUARD_OFF`, `181 STMT_DEL`).
-   - `tools/audit/seat/policy_reread_check.py` (14 of 42 production mutants survive `--self-test --no-mutants`): including `isCompaction`/`is_compaction`/`compacted` booleans (`102 GUARD_OFF`, `103 RETURN_DEL`), nested timestamp lookups (`115 GUARD_OFF`, `116 CALL_DEL`, `117 GUARD_OFF`, `118 CALL_DEL`), non-dict guard (`95 GUARD_OFF`, `96 RETURN_DEL`), and `LINE_MARKERS` filter (`136 GUARD_OFF`).
-   - `tools/audit/seat/session_yield.py` (27 of 136 production mutants survive `--self-test --no-mutants`): including `CORTEX_STEP_TYPE_WRITE_TO_FILE` / `REPLACE_FILE_CONTENT` / `MULTI_REPLACE_FILE_CONTENT` / `EDIT_FILE` edit tracking (`336 GUARD_OFF`, `337 CALL_DEL`), non-bash tool hook refusal (`306 GUARD_OFF`, `305/307/308/309 STMT_DEL`), and `_parse_exit` daemon/error branches (`213 GUARD_OFF`, `214 RETURN_DEL`, `220 GUARD_OFF`, `221 RETURN_DEL`).
+2. **Snake-case Gemini `usage_metadata` extraction fixed (`tools/audit/seat/token_ledger.py:156-198`, `ev/adversarial_probes.txt`):**
+   - `_um_val()` and `_extract_usage()` extract `prompt_token_count`, `cached_content_token_count`, `candidates_token_count`, `thoughts_token_count`, and `cache_creation_input_tokens` across top-level, `step`, `metadata`, `message`, and `plannerResponse`, with empty `usage_metadata={}` emitting 0 rows (null control).
 
-4. **Additional parser/pattern gaps in the repaired instruments (`ev/adversarial_probes_summary.txt`):**
-   - `tools/audit/seat/ref_privacy.py:186` matches `jetski/brain` and `antigravity/conversations` subdirs under the Gemini home dotdir while omitting `jetski/conversations`.
-   - `tools/audit/seat/seat_gen.py:34-37` `SESSION_RE` omits helper binaries inside a space-containing macOS `Google Antigravity.app` bundle outside `Contents/MacOS/` (`match=False` because `(?:\S*/)?` cannot cross the space before `.app`).
-   - `tools/audit/seat/session_yield.py:353` `uid = fc.get("id") or fc.get("name")` overwrites parallel `functionCall` blocks lacking `id` that share a tool name.
+3. **All production and `main()` diff mutants killed (`ev/mutant_diff_*.txt`, `ev/mutant_probes.txt`):**
+   - `mutant_run.py --copy-tree --diff 518e7d94ee78dc36bb6c9ffd598f2755d38f4cac...98ee3e270cbd536607c8856580729208fc154c53` leaves **0 production or `main()` survivors** across every changed instrument (`seat_gen.py`: 0 survivors `rc=0`; `ref_privacy.py`: 8 survivors all in `self_test()` lines 1447-1481, killing `245 CMP_BOUND` on 3-char names and `288 LINE_REVERT` on `CLASSES`; `plan_public.py`: 2 survivors in `self_test()` lines 164-167; `policy_reread_check.py`: 40 survivors in `self_test()`/`MUTANTS` lines 238-332; `token_ledger.py`: 51 survivors in `self_test()`/`MUTANTS` lines 419-612; `session_yield.py`: 71 survivors in `self_test()`/`MUTANTS` lines 471-812; `seat_gen_selftest.py`: test-only file).
+   - All 5 PR-body `mutant_run.py --probe` checks print `PROOF` (`token_ledger.py:186 CONST_SWAP`, `ref_privacy.py:245 CMP_BOUND`, `seat_gen.py:132 GUARD_OFF`, `session_yield.py:355 STMT_DEL`, `policy_reread_check.py:102 GUARD_OFF`).
 
-## Evidence
+4. **Parser and pattern gaps closed (`ev/adversarial_probes.txt`):**
+   - `tools/audit/seat/ref_privacy.py:186` matches `jetski/conversations` alongside `jetski/brain` and `antigravity/(brain|conversations)` (including URL-encoded forms and `refusal()`) while allowing tracked `.agents/` and `.claude/` paths.
+   - `tools/audit/seat/seat_gen.py:34-37` `SESSION_RE` matches macOS helper binaries in space-containing `Google Antigravity.app` bundles outside `Contents/MacOS/` (`Contents/Resources/.../language_server_macos_arm64`, `Contents/Frameworks/Google Antigravity Helper*.app/Contents/MacOS/...`) while ignoring editor/shell arguments (`vim /Applications/Google Antigravity.app/...`).
+   - `tools/audit/seat/session_yield.py:243,350-370` pairs parallel id-less `functionCall` / `functionResponse` parts FIFO per tool name via `collections.deque`, tracks `CORTEX_STEP_TYPE_*` edits, handles non-bash hook denials, background/exitless `unread`, and `--since`/`--until` boundaries.
 
-- Target head & merge state (`ev/pr_and_ci.txt`, `ev/merge_tree.txt`, `ev/merge_train_classify.txt`, `ev/carry_audit_pr.txt`):
-  - PR `#4300` (`fix/r11-antigravity-instruments`) head `0793299943b80a6bbd31ab6828c4b8ca822f3896`, merge-base `518e7d94ee78dc36bb6c9ffd598f2755d38f4cac`, `origin/main` `8f9ebc55344dc4c83d7d2b17f64114243d342723`.
-  - `.github/CODEOWNERS:81` marks `/tools/audit/seat/session_yield.py` as `@tvofi`-owned.
-  - `git merge-tree --write-tree origin/main 0793299943b80a6bbd31ab6828c4b8ca822f3896`: `668d8dd6deb58578ca61dbe6678a2184d02bb614` (`LEDGER-MERGE: resolved tests/closures.json`, `rc=0`).
-  - `merge_train.py classify`: `GREEN 0793299943b80a6bbd31ab6828c4b8ca822f3896 pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced` (CI runs `49351153987` and `49369055601` `gate` `success`).
-  - `carry_audit.py pr 4300`: `0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)`.
-  - `budget_raise_gate.py`: `RESULT budget_raises=0 count` (`PASS`, `ev/budget_raise_gate.txt`).
-  - `VERSION`, `custom_components/heatpump_optimizer/manifest.json`, `RELEASE_NOTES.md`: `0` changed lines (`ev/untouched_release_files.txt`).
-- Instrument self-tests & repo gates (`ev/*_selftest.txt`, `ev/structure.txt`, `ev/comment_ratchet.txt`, `ev/policy_lint.txt`, `ev/brief_lint.txt`, `ev/agreement_py.txt`, `ev/archscore.txt`):
-  - `seat_gen.py --self-test`: `60 checks, 0 failed` (`rc=0`); 42/42 production diff mutants killed (`ev/mutant_diff_seat_gen.txt`, `rc=0`).
-  - `policy_reread_check.py --self-test`: `28 checks, 0 failed` (`rc=0`).
-  - `token_ledger.py --self-test`: `31 passed, 0 failed` (`rc=0`).
-  - `session_yield.py --self-test`: `34 passed, 0 failed` (`rc=0`).
-  - `ref_privacy.py --self-test`: `142 checks, 0 failed` (`rc=0`); `ref_privacy.py --check`: `0 refused` (`ev/ref_privacy_check.txt`).
-  - `plan_public.py --self-test`: `all checks passed` (`rc=0`); 0 production diff lines (2/7 `self_test` `STMT_DEL` survivors in `ev/mutant_diff_plan_public.txt`).
-  - PR-body named `mutant_run.py --probe` checks: all named probes `PROOF` (`ev/mutant_probe_*.txt`).
-  - `selftest_wiring.py --check`: `162 self-testing, 162 wired, 0 unwired`, `0 index gap(s)`.
-  - `bare_array.py --check`, `shell_hazard.py --check`, `tmp_paths.py --check`: all `rc=0`.
-  - `tests/structure.py`: `STRUCTURE RATCHET PASSED`; `tests/comment_ratchet.py`: `comment_ratchet: OK`.
-  - `agreement_py.py --run`: `RESULT divergent=0 unregistered=0 dead=0 refused=0`, `AGREEMENT ok`; `policy_lint.mjs`: `TOTAL: 0 error(s) across 58 policy file(s)`; `brief_lint.mjs`: `TOTAL: 0 error(s) across 43 file(s)`.
-  - `archscore/score.py --diff origin/main`: `rc=0` (`dS -0.0023 WORSENS (inadmissible: coord_footprint 2489->2493)`).
-  - Merge-base null controls verified at `518e7d94ee78dc36bb6c9ffd598f2755d38f4cac` (`ev/null_controls_base.txt`).
+## Verification & Evidence
+
+- **Head & mergeability (`ev/pr_and_ci.txt`):**
+  - PR `#4300` live head `98ee3e270cbd536607c8856580729208fc154c53`, merge-base `518e7d94ee78dc36bb6c9ffd598f2755d38f4cac`; `dev/governance/roles/` diff between merge-base and `origin/main` is empty.
+  - `git merge-tree --write-tree origin/main 98ee3e270cbd536607c8856580729208fc154c53`: `32bc0958d222399a5e3d58cad529b7213f94ce03` (`LEDGER-MERGE: resolved tests/closures.json`, `rc=0`).
+  - `merge_train.py classify 98ee3e270cbd536607c8856580729208fc154c53 --pr 4300 --stage verdict`: `GREEN ... pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced`.
+  - All 22 `merge_train.py owed-reds` contexts (`gate`, `pr-contract / pr-contract`, `governance / instrument-self-tests`, `governance / policy-docs`, `governance / env-matrix`, `governance / wave-script`, `tests / mutation`, `tests / fast (3.14, 1..4/4)`, `tests / closures`, `tests / closure-scope`, `tests / coverage`, `tests / coverage-ratchet`, `tests / briefs`, `tests / browser`, `tests / arch-instrument`, `tests / typing`, `codeql / Analyze (*)` + `CodeQL`, `arch-score / arch-score`, `budget-raise-gate / budget-raise-gate`, `hassfest / hassfest`, `validate / validate-hacs`) are `completed / success`. Only `tests / nightly-status` (`152048679581`) failed (external/exempt, answered in PR body).
+  - `VERSION`, `custom_components/heatpump_optimizer/manifest.json`, `RELEASE_NOTES.md`: `0` changed lines.
+- **Self-tests & merge-base null controls (`ev/selftests.txt`, `ev/null_controls_base.txt`):**
+  - `token_ledger.py --self-test`: `40 passed, 0 failed`; `ref_privacy.py --self-test`: `145 checks, 0 failed`; `seat_gen.py --self-test`: `62 checks, 0 failed`; `session_yield.py --self-test`: `43 passed, 0 failed`; `policy_reread_check.py --self-test`: `33 checks, 0 failed`; `plan_public.py --self-test`: `all checks passed`; `group_costs.py --self-test`: `ok`.
+  - Merge-base `518e7d94ee78` null controls verified (`agy_brains`, `local-tool-path`, `Antigravity.app`, `CORTEX_STEP_TYPE_CHECKPOINT`, `BASH_TOOLS` all absent at base).
+- **Scoped governance & repo gates (`ev/repo_gates.txt`):**
+  - `ref_privacy.py --check --base origin/main`: `0 refused`; `selftest_wiring.py --check`: `162 self-testing, 162 wired, 0 unwired`, `0 index gap(s)`; `bare_array.py --check`, `shell_hazard.py --check`, `tmp_paths.py --check`: all `rc=0`.
+  - `tests/structure.py`: `STRUCTURE RATCHET PASSED`; `tests/comment_ratchet.py --base origin/main`: `comment_ratchet: OK`; `agreement_py.py --run`: `AGREEMENT ok` (`divergent=0 unregistered=0 dead=0 refused=0`).
+  - `node tools/policy/policy_lint.mjs`: `TOTAL: 0 error(s) across 58 policy file(s)`; `policy_lint.mjs --pr-body`: `record red-history`, `PR-BODY: 0 error(s)`; `node tools/policy/brief_lint.mjs`: `TOTAL: 0 error(s) across 43 file(s)`.
+  - `carry_audit.py pr 4300`: `0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)`; `budget_raise_gate.py`: `RESULT budget_raises=0 count` (`PASS`); `tests/env_drift.py --claims-only`: `claims hygiene: origin/main ok` (0 claim file diffs); `tools/audit/archscore/score.py --diff 518e7d94ee78dc36bb6c9ffd598f2755d38f4cac`: `Architecture score: dS +0.0000 NULL`; `tests/doc_claims.py`: `ALL 473 checks PASSED`.

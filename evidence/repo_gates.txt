@@ -1,3 +1,30 @@
+=== ref_privacy --check ===
+ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 1177 line(s) added since 518e7d94ee78 judged, 0 refused
+=== selftest_wiring ===
+selftest_wiring: 162 self-testing, 162 wired, 0 unwired
+selftest_wiring: 0 index gap(s)
+=== bare_array ===
+=== shell_hazard ===
+=== tmp_paths ===
+tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 518e7d94ee78
+=== agreement_py ===
+  pair rule-frontmatter-paths: 2 readers, 17 items, 0 divergent
+  pair finding-class-id: 3 readers, 94 items, 0 divergent
+  pair finder-report-form: 2 readers, 281 items, 0 divergent
+  pair merge-subject-pr: 4 readers, 2449 items, 0 divergent
+  merge-subject guard: 1704 first-parent commit(s) past 07a09406a, 97 merge call(s) in 12 file(s)
+  pair dead-member-liveness: 2 readers, 203 items, 0 divergent
+  pair governance-workflow-jobs: 2 readers, 58 items, 0 divergent
+  pair budget-raise: 2 readers, 88 items, 0 divergent
+  pair entity-names: 2 readers, 160 items, 0 divergent
+  pair attribution: 2 readers, 354 items, 0 divergent
+  pair raise-justification: 2 readers, 53 items, 0 divergent
+  pair stored-figure-block: 2 readers, 42 items, 0 divergent
+  discovery: 859 governance code files, 2985 distinct grammars, 37 shared by two or more files
+RESULT divergent=0 unregistered=0 dead=0 refused=0 seconds=34.7
+AGREEMENT ok
+agreement_py restore: 28 closure file(s), 28 covered by the wave-script restore list, 0 missing
+=== structure ===
 ########## counting-rule self-check ##########
   ok   84 counting rules hold
 ########## classes over 300 LOC (evidence; max_class_loc is the row) ##########
@@ -282,4 +309,290 @@ RESULT thread_factor=1.0 ratio
   ok   unloaded_package_imports 0 <= 0
 
 STRUCTURE RATCHET PASSED
-structure rc=0
+=== comment_ratchet ===
+RESULT base=518e7d94ee78 files=229 long_units_base=2262 long_units_head=2262
+comment_ratchet: OK
+=== policy_lint ===
+
+KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+
+TOTAL: 0 error(s) across 58 policy file(s)
+  skip     checkProvenance-pin    this clone is shallow, so a "no" from --is-ancestor may be the boundary rather than the graph, so neither direction can be driven
+
+FIXTURE ok: 96 error(s) hold 277 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+=== brief_lint ===
+
+== .claude/workflows/wave-3l-groups.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1067.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1295.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1300.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1308.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1320.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1330.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1336.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1395.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1398.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1412.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1454.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1459.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1463.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1617.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1644.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/programme/carries/carry-1645.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1646.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1647.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1648.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1649.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1651.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1652.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1653.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1654.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1655.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1659.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1660.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1668.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1686.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1743.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1747.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1757.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1776.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-1791.json ==
+  -- 0 error(s), 0 warning(s)
+
+== .claude/workflows/carry-1921.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/programme/carries/carry-3529.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/programme/carries/carry-3885.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/programme/carries/carry-4239.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-681.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-752.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-932.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/archive/carries/carry-962.json ==
+  -- 0 error(s), 0 warning(s)
+
+== dev/audit/README.md ==
+  -- 0 error(s), 0 warning(s)
+
+CARRY: 42 carry file(s) (dev/programme/carries/carry-<issue>.json)
+
+TOTAL: 0 error(s) across 43 file(s)
+
+== tools/policy/fixtures/wave-1b-931dffe.json ==
+  ERROR   [W1-G2] counts: states 22 for metrics in tests/structure_budgets.json; derived 21. Derive the count, do not carry one. (brief line 5)
+  ERROR   [W1-G11] path: tools/audit/round2/D3/verify3-assertions.patch: not in the tree, and no tag SHA is cited alongside it
+  ERROR   [W1-G5] path: tools/audit/round2/HARNESSES.md: not in the tree, and not present at its cited tag ref(s) [c398fc8, de668be, 757e164, audit-round2-evidence]
+  ERROR   [W1-G5] path: HARNESSES.md: not in the tree, and not present at its cited tag ref(s) [c398fc8, de668be, 757e164, audit-round2-evidence]
+  WARNING [W1-G5] path:line: tools/audit/README.md:244-255: no anchor text extracted near the citation; line range only
+  WARNING [W1-G5] path:line: tests/stress.py:1024: no anchor text extracted near the citation; line range only
+  ERROR   [W1-G6] path:line: optimizer.py:366-373: '_multi_start_minimize' not found near custom_components/heatpump_optimizer/optimizer.py:366-373; found at 12 places instead (lines 269, 275, 1663, 1697, 1714, ...), so the pin is ambiguous
+  ERROR   [W1-G8] metric: 'methods 255 <= 255' cites a literal value for dead_methods; #411 rule 4: a fixer must re-measure at their own merge base, a literal is always an error
+  ERROR   [W1-G8] metric: 'attrs 176 <= 176' cites a literal value for coordinator_attrs; #411 rule 4: a fixer must re-measure at their own merge base, a literal is always an error
+  ERROR   [W1-G13] path: tools/audit/round2/D4/card_geometry.mjs: not in the tree, and not present at its cited tag ref(s) [291ae76, 2385df6]
+  WARNING [W1-G14] path:line: tests/entities.py:6042-6062: 'does not run ahead' moved from tests/entities.py:6042-6062 to line 24900-24920, its one place in the file; re-pin with `brief_lint.mjs --repin`
+  ERROR   [W1-G14] version: VERSION 6.3.9 cited; live VERSION is 10.4.9
+  WARNING [W1-G15] path:line: env_drift.py:934-948: no anchor text extracted near the citation; line range only
+  ERROR   [W1-G9] path: model_sanity.py: not in the tree, and no tag SHA is cited alongside it
+  ERROR   [W1-G9] path:line (anchored): thermal_model.wood_share:1152 (custom_components/heatpump_optimizer/thermal_model.py): none of [break] found near custom_components/heatpump_optimizer/thermal_model.py:1152, or anywhere else in the file
+  ERROR   [W1-G9] symbol: 'wood_share_vec_parity': not found in the tracked tree (no tag cited either)
+  -- 12 error(s), 4 warning(s)
+
+FIXTURE ok: 12 error(s) pin the 931dffe acceptance (9 required)
+
+== tools/policy/fixtures/shape-defects.json ==
+  ERROR   [(index 0)] shape: group entry is not an object
+  ERROR   [(index 1)] shape: `group` is missing or is not a non-empty string
+  ERROR   [no-brief] shape: `brief` is missing or is not a non-empty string, so no citation in it can be checked
+  ERROR   [no-resume] shape: `resume` is missing or is not an object; the lane cannot be picked up cold without one
+  ERROR   [no-stage] shape: `resume.stage` is missing or is not a non-empty string
+  ERROR   [after-not-array] shape: `after` is present but is not an array
+  ERROR   [gates-not-bool] shape: `gates_finders` is present but is not true or false
+  ERROR   [twin] shape: duplicate group id; an `after` edge and a resume both become ambiguous
+  ERROR   [edge-probe] after: after: 'no-such-group' names no group in this file
+  ERROR   [no-resume] path: tests/no_such_probe_file.py: not in the tree, and no tag SHA is cited alongside it
+  -- 10 error(s), 0 warning(s)
+
+FIXTURE ok: 10 error(s) pin the shape-defects acceptance (10 required)
+
+== tools/policy/fixtures/count-drift.json ==
+  ERROR   [stale-count] counts: states 999 for metrics in tests/structure_budgets.json; derived 21. Derive the count, do not carry one. (brief line 1)
+  -- 1 error(s), 0 warning(s)
+
+COUNTS ok: 1 error(s) and 0 warning(s) on count-drift.json; 8 of 9 shared rule(s) run over a brief
+
+GUARD ok: an unexpected throw is reported as that roster's own error
+
+EXCLUDE ok: 1 symbol-search exclusion(s), each naming a prefix the tree has, none of the load-bearing ones dropped
+
+LOCATE ok: tools/audit/briefs/COMMON.md is read there beside a copy at dev/governance/roles/COMMON.md; a moved file and a directory resolve to the new path
+
+ISSUELESS ok: a live group with no issue warns; one with an issue, a done group and another schema do not
+
+ROSTER ok: rosterIssues indexes one int and two numeric-string issues by value, nothing for a non-numeric one, nothing a done group alone covers, and the live group where a done one also covers
+
+== tools/policy/fixtures/carry-990001.json ==
+  -- 0 error(s), 0 warning(s)
+
+== tools/policy/fixtures/carry-990002.json ==
+  ERROR   [carry-990002.json] carry: `issue` is 990009 but the filename says 990002; a seat looking for its own stage opens the filename
+  ERROR   [carry-990002.json] carry: `stage` is missing or is not a non-empty string; the issue number alone does not say what the stage is
+  ERROR   [carry-990002.json] carry: carry 0: `from` is missing or is not a non-empty string
+  ERROR   [carry-990002.json] carry: carry 0: `control` is missing or is not a non-empty string
+  ERROR   [carry-990002.json] carry: carry 0: `remeasure` is missing or is not a non-empty string
+  ERROR   [carry-990002.json] carry: carry 0: `effect` is "worth knowing", not one of narrows/invalidates/removes. The rule carries a finding on those three effects and refuses a threshold of importance; free text here is that threshold.
+  ERROR   [carry-990002.json] carry: carry 1: `brief` is missing or is not a non-empty string
+  ERROR   [carry-990002.json carry 0] path: tests/no_such_carry_probe.py: not in the tree, and no tag SHA is cited alongside it
+  -- 8 error(s), 0 warning(s)
+
+== tools/policy/fixtures/carry-990003.json ==
+  ERROR   [carry-990003.json] carry: `carries` is empty; a destination that exists and holds nothing reads exactly like a carry that was never written
+  -- 1 error(s), 0 warning(s)
+
+== tools/policy/fixtures/carry-990004.json ==
+  ERROR   [carry-990004.json] carry: issue 990004 already has a live roster group (wave-probe-groups.json PROBE-G1), whose `brief` is that stage's destination. Two destinations is the failure this file replaces: carry it to the group instead.
+  -- 1 error(s), 0 warning(s)
+
+CARRY ok: 10 error(s) pin the carry acceptance across three malformed fixtures, and the correct one produces no finding of any severity
+
+CONTROL ok: a carry control with no path, or an unresolvable one, is refused; one naming an existing harness is not; the legacy files are left out
+
+LEGACY-CONTROL ok: the default roster refuses a live-group collision and accepts an uncovered carry; the legacy set is within its cap and each member still needs the exemption
+
+LEGACY-LISTED-CLEAN ok: a listed carry that lints clean is refused, so is one held only by a stale path:line citation, one that needs the exemption otherwise is not, and the vacuous check is told apart
+
+TREEREV ok: treeListing lists the named revision (adds and deletes), differs from the checkout, and throws on an unresolvable one
+
+PLAYBOOK ok: the renamed fixture is refused for its 7 moved instruments and the null fixture lints clean
+
+REPIN ok: a moved pin warns with its line and is re-pinned; an ambiguous or lost anchor stays an error; a pin in place is untouched
+=== archscore vs merge-base ===
+Architecture score: dS +0.0000 NULL
+=== archscore vs origin/main ===
+Architecture score: dS -0.0023 WORSENS (inadmissible: coord_footprint 2489->2493)
+  coord_footprint 2489 -> 2493  -0.0023
+=== merge_train classify ===
+GREEN 98ee3e270cbd536607c8856580729208fc154c53 pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced
+=== carry_audit & budget_raise_gate ===
+=== carry_audit ===
+CARRY-AUDIT #4300: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
+=== budget_raise_gate ===
+# merge base 518e7d94ee78, head 98ee3e270cbd: 11 budget file(s): .claude/workflows/policy_budgets.json, dev/governance/config/machinery_budgets.json, dev/governance/config/machinery_target_budgets.json, tests/ci_budgets.json, tests/coverage_budgets.json, tests/cycle_budgets.json, tests/features_frozen_budgets.json, tests/mutation_budgets.json, tests/stress_budgets.json, tests/structure_budgets.json, tests/typing_budgets.json
+RESULT budget_raises=0 count
+PASS: no budget raise; no owner review is owed
+
+=== pr_body_lint ===
+  record   red-history           5 commit(s) between origin/main and this head, every failure conclusion across them: tests / nightly-status
+
+PR-BODY: 0 error(s) in /tmp/rev4300-ev/pr_body.md
+
+=== doc_claims.py ===
+-- fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+  ok   every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes
+  ok   null: the same texts read against a hold one minute longer are all found
+
+-- every mechanism number the prose states is the one production holds (I5, D5-s2-08)
+  ok   each of the 61 pairs is read from the text and states the production value
+  ok   null control: the four report-on-change probe ages planted back to one hour are four mismatches
+  ok   null control: the four report-on-change probe ages reworded are four unmatched pairs, not four skipped ones
+
+-- each reader fact has one home: no repeated paragraph or diagram, no unlinked document (I5, D5-s2-01)
+  ok   the corpus is README.md and every docs/*.md (anchor)
+  ok   no paragraph, fenced block or document breaks the one-home rule
+  ok   null control: a setup.md paragraph repeated in README is a dup_paragraph finding
+  ok   null control: how-it-works.md's sequence diagram copied into README is a dup_fence finding
+  ok   null control: CONTRIBUTING.md's one inbound link removed is a orphan_doc finding
+
+-- docs/setup.md's supported-installs table vs the code's gates (R11-DOCS-SUPPORTED-INSTALLS)
+  ok   docs/setup.md's block is the generator's output, line by line
+  ok   a page with no block is red (anchor)
+  ok   one flipped cell is red (null control)
+  ok   a production gate flipped moves the generated block (null control)
+  ok   the null-control row: a plan is published on every install --installs prints
+  ok   the observable reads false when the solve raises (its null control)
+  ok   every options-field gate is a row's or a declared not-user-facing one
+  ok   a new gated field no row names is red (null control)
+  ok   every row's gate is still referenced in its owning module
+  ok   a gate its module no longer references is red (null control)
+  ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
+
+ALL 473 checks PASSED

@@ -1,4 +1,0 @@
-# merge base 518e7d94ee78, head 0793299943b8: 11 budget file(s): .claude/workflows/policy_budgets.json, dev/governance/config/machinery_budgets.json, dev/governance/config/machinery_target_budgets.json, tests/ci_budgets.json, tests/coverage_budgets.json, tests/cycle_budgets.json, tests/features_frozen_budgets.json, tests/mutation_budgets.json, tests/stress_budgets.json, tests/structure_budgets.json, tests/typing_budgets.json
-RESULT budget_raises=0 count
-PASS: no budget raise; no owner review is owed
-budget_raise_gate rc=0

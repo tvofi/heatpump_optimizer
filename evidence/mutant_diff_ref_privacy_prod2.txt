@@ -1,4 +1,0 @@
-mutant_run: per-mutant timeout 45s (given)
-PROOF tools/audit/seat/ref_privacy.py:156 STMT_DEL: killed by tools/audit/seat/ref_privacy.py, which the diff changed; green on the head and on an inert edit
-SURVIVED tools/audit/seat/ref_privacy.py:288 LINE_REVERT: not killed, so no proof
-rp_prod2 rc=1

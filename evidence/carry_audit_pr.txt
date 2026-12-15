@@ -1,3 +1,0 @@
-NOTE stale tree: 0793299943b80a6bbd31ab6828c4b8ca822f3896 lacks origin/main 8f9ebc55344dc4c83d7d2b17f64114243d342723; roster read at origin/main
-CARRY-AUDIT #4300: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
-carry_audit rc=0
