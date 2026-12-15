@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-15T01:37:58Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "90a16a23f98abe3c8fc3f5485e6099e3",
+  "pushed_refs": [
+    "refs/heads/design/r11-docs-truth-audit"
+  ],
+  "updated_at": "2026-12-15T01:51:48Z",
+  "note": "revised design.md pushed (233b39c589b) fast-forward on 8cf3129e5a6; D6/claims C82-C83, build_docs/text_ledger/prepr CLI, README:400 wrap & tree_wide resolved; brief_lint & ref_privacy green"
 }
