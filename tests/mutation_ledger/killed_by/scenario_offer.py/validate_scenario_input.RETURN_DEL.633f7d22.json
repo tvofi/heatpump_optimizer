@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:validate_scenario_input RETURN_DEL 633f7d22",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return validate_entity_selection(hass, str(ent_id) if ent_id else None, source, feed_cur, factor)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=2."
+}
