@@ -1,0 +1,122 @@
+PR #4308 Scoped Checks, Mutation Probes, and Audit Harnesses
+Reviewed head SHA: 8c157394cf403e23b8e4dcb712815bc40e152b7a
+Merge-base: 2eef5317ed7c899d092e093bcd59977ccd6338fa
+
+Note on 2-vCPU VM Scope:
+- Unscoped tests/run.sh, tests/stress.py, full tests/replay.py, and unscoped prepr.sh were NOT run.
+- Full tests/entities.py (recorded at 2481.5 s in tests/closures.json) and tests/env_drift.py --all (hit 600 s per-command timeout) were scoped below; exact scopes are listed explicitly.
+
+1. Core Targeted Test Suites & Governance Ratchets
+- PYTHONPATH=tests/hastub python3 tests/features_model.py:
+  ALL 220 FEATURE CHECKS (MODEL SEAM) PASSED
+  (Includes 4 R11-N-CONFOUNDED-LEARNER checks covering _interval_measured_heat_kw, _propagated_slab, _observe_hybrid_interval, and _record_accuracy.)
+- PYTHONPATH=tests/hastub python3 tests/features_inputs.py:
+  ALL 107 FEATURE CHECKS (inputs) PASSED
+- PYTHONPATH=tests/hastub python3 tests/guard_pins.py:
+  ALL 602 GUARD PIN CHECKS PASSED
+- PYTHONPATH=tests/hastub python3 tests/structure.py:
+  RESULT module_excess_loc=21576 count
+  RESULT name_kept_members=37 count
+  RESULT seam_cut_total=416 count
+  RESULT unloaded_package_imports=0 count
+  RESULT thread_factor=1.0 ratio
+  STRUCTURE RATCHET PASSED (class_excess_loc 16599 <= 16599, max_class_loc 7499 <= 7499, max_cc 44 <= 44, max_method_loc 361 <= 361, coordinator_attrs 133 <= 133, coordinator_private_reach 0 <= 0, dead_methods 0 <= 0, dead_top_level_symbols 0 <= 0)
+- venv-ha python tests/typing_ruler.py --mypy:
+  === typing ruler (mypy 2.4.1, homeassistant-stubs 2026.9.3, stub-free) ===
+  ALL 9 typing-ruler checks PASSED
+- PYTHONPATH=tests/hastub python3 tests/comment_ratchet.py --base origin/main:
+  RESULT base=2eef5317ed7c files=229 long_units_base=2261 long_units_head=2261
+  comment_ratchet: OK
+- PYTHONPATH=tests/hastub python3 tests/env_drift.py --claims-only:
+  claims hygiene: origin/main ok
+  (Scope note: tests/env_drift.py --all timed out at 600 s on 2 vCPUs.)
+- tests/entities.py targeted slice (R11 N-confounded-learner barrier):
+  Executed R11 barrier slice: failures=0
+  (Static AST scan enumerates 108 seams with 0 unlisted/stale entries and passes its 4 synthetic controls; see ev/03_class_open_and_seams.txt for bypasses of unquantified learners/split consumers and guard-deletion probes. Full tests/entities.py omitted under 600 s cap.)
+- python3 tools/audit/archscore/score.py --diff origin/main:
+  Architecture score: dS +0.0000 NULL
+- python3 tools/pr/ci_predict.py --base origin/main:
+  CI PREDICT: no closures, fast, governance or instrument red predicted against 2eef5317ed7c (a data-file read is not seen)
+- python3 dev/audit/harnesses/features_freeze.py --check:
+  FEATURES FREEZE: HOLDS (0 refusal(s))
+- python3 tools/audit/fold_ledger.py check:
+  fold_ledger: 85 classes, 1226 instances, 336 in-tree judge survivors (rounds [8, 10, 11]), 189 rca entries
+  fold_ledger: 0 violation(s)
+- python3 -I tools/policy/budget_raise_gate.py --base 2eef5317ed7c --head 8c157394cf40 --pr 4308:
+  RESULT budget_raises=0 count
+  PASS: no budget raise; no owner review is owed
+
+2. Mutation Probe on PR Diff Hunks (tools/audit/seat/mutant_run.py --probe)
+Command:
+  PYTHONPATH=tests/hastub python3 tools/audit/seat/mutant_run.py --probe \
+    --diff "$(git merge-base origin/main HEAD)...HEAD" \
+    --cmd 'python3 tests/features_model.py' \
+    --mutant 'custom_components/heatpump_optimizer/coordinator.py:1168 LINE_REVERT' \
+    --mutant 'custom_components/heatpump_optimizer/coordinator.py:1170 LINE_REVERT' \
+    --mutant 'custom_components/heatpump_optimizer/coordinator.py:1340 LINE_REVERT' \
+    --mutant 'custom_components/heatpump_optimizer/heat_energy.py:598 RETURN_DEL'
+Output:
+  mutant_run: per-mutant timeout 276s = max(60, 3 x max(tests/features_model.py recorded 15s, this host's baseline 92.1s))
+  PROOF custom_components/heatpump_optimizer/coordinator.py:1168 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+  PROOF custom_components/heatpump_optimizer/coordinator.py:1170 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+  PROOF custom_components/heatpump_optimizer/coordinator.py:1340 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+  PROOF custom_components/heatpump_optimizer/heat_energy.py:598 RETURN_DEL: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+
+3. Round 11 Audit & Repro Harnesses (Executed at 8c157394cf403e23b8e4dcb712815bc40e152b7a)
+- dev/audit/rounds/round11/D12/s3/counter_spans.py --sees-dhw --no-mode:
+  RESULT arm=sees_dhw+no_mode+dhw_timer
+  RESULT cycles_ok=16 count (of 16)
+  RESULT plans_published=16 count
+  RESULT spans_closed=7 count
+  RESULT spans_with_dhw=0 count
+  RESULT spans_observed=0 count
+  RESULT spans_plan_dhw_share=1 count
+  RESULT bad_spans=0 count
+  RESULT spans_true_dhw=3 count
+  RESULT inflated_space_spans=2 count
+  RESULT inflated_spans_folded=0 count
+  RESULT space_spans_folded=2 count
+  RESULT cop_records=3 count
+  RESULT dhw_cop_records=0 count
+  RESULT dhw_cop_records_unseen=0 count
+- dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py:
+  ARM shape=short none=0.0000kWh counter=0.0000kWh mode=0.0000kWh coarse=0.0000kWh dip_equiv=0.9280kWh
+  ARM shape=long_a none=0.0000kWh counter=0.0000kWh mode=0.0000kWh coarse=0.0000kWh dip_equiv=0.9280kWh
+  ARM shape=long_b none=0.0000kWh counter=0.0000kWh mode=0.0000kWh coarse=0.0000kWh dip_equiv=0.9280kWh
+  ARM shape=unplanned none=0.9280kWh counter=0.0000kWh mode=0.0000kWh coarse=0.9280kWh dip_equiv=0.9280kWh
+  ARM shape=draw_then_charge none=0.9280kWh counter=0.9280kWh mode=0.9280kWh coarse=0.9280kWh dip_equiv=0.9280kWh
+  RESULT learner_takes_heat=True
+  RESULT booked_kwh_unplanned_counter_max=0.0000 kWh
+  RESULT booked_kwh_draw_then_charge_counter_min=0.9280 kWh
+  RESULT booked_kwh_planned_counter_max=0.0000 kWh
+  RESULT booked_kwh_unplanned_none_min=0.9280 kWh
+  RESULT booked_kwh_unplanned_coarse_min=0.9280 kWh
+- dev/audit/rounds/round11/D7/s2/m3_learner_freeze.py:
+  RESULT learners_universe=21 count
+  RESULT learners_examined=19 count
+  RESULT contaminated_ingest=0 count
+  (Note: table includes defrost on driver=settle with window=0, pumps=0, external=0, defrost=1, away=1; M3 covers freeze_reasons modes, not unplanned DHW.)
+- dev/audit/rounds/round11/D2/s3/m5_drawrange.py --run-samples 200:
+  RESULT narrowing_censored_kw=0.000 kW
+  RESULT narrowing_uncensored_agree_kw=0.000 kW
+  RESULT uncensored_overstated_learned_max_kw=4.000 kW
+- dev/audit/intake/4239/repro_slab_restart.py:
+  RESULT path=restart floor_return_sensor=False slab_before=24.245 slab_after=24.228 kwh_before=46.23 kwh_after=46.14 scale_before=1.23 scale_after=1.23 slab_key_on_disk=True stores_on_disk=10
+  RESULT path=reload floor_return_sensor=False slab_before=24.245 slab_after=24.228 kwh_before=46.23 kwh_after=46.14 scale_before=1.23 scale_after=1.23 slab_key_on_disk=True stores_on_disk=10
+  RESULT path=restart floor_return_sensor=True slab_before=27.996 slab_after=27.46 kwh_before=64.98 kwh_after=62.3 scale_before=1.23 scale_after=1.23 slab_key_on_disk=True stores_on_disk=10
+  RESULT path=reload floor_return_sensor=True slab_before=27.996 slab_after=26.2 kwh_before=64.98 kwh_after=56.0 scale_before=1.23 scale_after=1.23 slab_key_on_disk=True stores_on_disk=10
+  VERDICT slab_estimate=kept null_control_scale=kept
+- dev/audit/harnesses/r11_sysid_measured_heat.py:
+  RESULT booked r=1.00 lo=-0.00 hi=+0.00
+  RESULT booked r=0.85 lo=+16.32 hi=+17.17
+  RESULT booked r=1.15 lo=-12.70 hi=-12.09
+  RESULT measured r=1.00 lo=-0.00 hi=+0.00
+  RESULT measured r=0.85 lo=-0.00 hi=+0.00
+  RESULT measured r=1.15 lo=-0.00 hi=+0.00
+  RESULT mixed r=1.00 lo=-0.00 hi=+0.00
+  RESULT mixed r=0.85 lo=+5.34 hi=+5.78
+  RESULT mixed r=1.15 lo=-4.34 hi=-4.05
+- dev/audit/harnesses/twozone_lower_carry.py --restart-every 24 --cycles 96 --no-oracle-slab --power-entity:
+  CELL lower	house_scale=1.0000	truth_scale=1.0	baseline_lower=24.532	true_lower=24.532	true_upper=23.582	slab=27.276	true_slab=27.347	carry=0.273ms/96	replays=0	power=1.43	cycles=96	min_scale=1.0000	restart_every=24	warmup_from=1.43	oracle_slab=False
+  CELL no_lower	house_scale=0.8853	truth_scale=1.0	baseline_lower=24.302	true_lower=24.532	true_upper=23.582	slab=26.913	true_slab=27.347	carry=4.188ms/96	replays=92	power=1.43	cycles=96	min_scale=0.8539	restart_every=24	warmup_from=1.43	oracle_slab=False
+  CELL no_lower_no_indoor	house_scale=1.0000	truth_scale=1.0	baseline_lower=21.000	true_lower=24.532	true_upper=23.582	slab=23.744	true_slab=27.347	carry=0.143ms/96	replays=0	power=1.43	cycles=96	min_scale=1.0000	restart_every=24	warmup_from=1.43	oracle_slab=False
