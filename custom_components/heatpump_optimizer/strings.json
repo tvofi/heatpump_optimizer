@@ -1332,6 +1332,7 @@
           "pv_export_price": "Export compensation per kWh",
           "pv_export_price_entity": "Export compensation entity (optional)",
           "pv_production_entity": "Solar production sensor (optional)",
+          "pv_forecast_entities": "Solar production forecast sensors (optional)",
           "after_save": "After saving"
         },
         "data_description": {
@@ -1341,6 +1342,7 @@
           "pv_enabled": "Lets the plan run the heat pump on your own surplus instead of selling it for less than bought power costs.",
           "pv_peak_kw": "The array's rated peak output. Used to scale the production forecast.",
           "pv_production_entity": "Optional. A live production sensor replaces the forecast's current step with what the roof delivers now, capped at the installed capacity; later steps stay modelled.",
+          "pv_forecast_entities": "Optional. Up to 8 sensors whose attributes carry a production forecast series (such as forecast, detailedForecast, detailedHourly or watts). Covered 15-minute steps replace the built-in irradiance forecast without applying system efficiency or snow damping; uncovered, missing or stale steps (older than 1440 min) fall back to the model. House solar gain still uses your weather entity or Open-Meteo irradiance.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
         }
       },
@@ -1909,7 +1911,10 @@
       "hybrid_with_wood": "The second heat source and the wood furnace cannot both be on. Turn one of them off.",
       "room_source_needs_input": "Choose at least one sensor or switch for this room heat source so its heat release can be tracked.",
       "room_source_entity_shared": "This entity is already assigned to another heat source. Pick a separate entity or turn off the duplicate slot.",
-      "no_setting_found": "No setting matches that text. Try another word, or pick one from the list."
+      "no_setting_found": "No setting matches that text. Try another word, or pick one from the list.",
+      "too_many_pv_forecast_entities": "Choose at most 8 PV production forecast sensors.",
+      "pv_forecast_unreadable": "That sensor has no readable forecast series in its attributes (forecast, detailedForecast, detailedHourly or watts). A state-only sensor cannot supply a horizon.",
+      "pv_forecast_no_unit": "That forecast series has no recognised power or energy unit (W, kW, MW, mW, Wh, kWh or MWh). Set forecast_unit or unit_of_measurement on the sensor."
     },
     "abort": {
       "factory_reset_done": "Reset done. The integration has reloaded and is planning again. To undo the reset, run the Restore learned snapshot action.",

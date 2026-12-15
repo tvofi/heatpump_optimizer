@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pv_forecast.py:_worst_reason RETURN_DEL 88b4ddad",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return min(reasons, key=lambda r: (_REASON_SEVERITY.get(r, 99), r))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=4."
+}

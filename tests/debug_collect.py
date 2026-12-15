@@ -1306,6 +1306,41 @@ R.check(
     and not any(replay_doc.numeric(v) for v in (True, "nan", "inf", float("nan"))),
     f"{[(v, a, b) for v, a, b in _numeric_split if a != b]}",
 )
+# Round-11 D7-s3-04: _pv_time matches drift.utc_instant across naive and zoned instants,
+# even when the host timezone is not UTC.
+import os as _pv_os, time as _pv_time_mod  # noqa: E402
+from heatpump_optimizer import drift as _pv_drift  # noqa: E402
+_pv_time_probes = (
+    datetime(2026, 6, 15, 10, 0),
+    datetime(2026, 6, 15, 10, 0, tzinfo=timezone.utc),
+    datetime(2026, 6, 15, 12, 0, tzinfo=timezone(timedelta(hours=2))),
+    "2026-06-15T10:00:00",
+    "2026-06-15T12:00:00+02:00",
+)
+_pv_old_tz = _pv_os.environ.get("TZ")
+_pv_os.environ["TZ"] = "Asia/Tokyo"
+if hasattr(_pv_time_mod, "tzset"):
+    _pv_time_mod.tzset()
+try:
+    _pv_time_got = [
+        (v, replay_doc._pv_time(v),
+         _pv_drift.utc_instant(datetime.fromisoformat(v) if isinstance(v, str) else v))
+        for v in _pv_time_probes
+    ]
+    _pv_time_bad = [replay_doc._pv_time(v) for v in ("not-a-time", "", None, 123)]
+finally:
+    if _pv_old_tz is None:
+        _pv_os.environ.pop("TZ", None)
+    else:
+        _pv_os.environ["TZ"] = _pv_old_tz
+    if hasattr(_pv_time_mod, "tzset"):
+        _pv_time_mod.tzset()
+R.check(
+    "replay_doc._pv_time matches drift.utc_instant on every probe",
+    all(a == b and a is not None and a.tzinfo is timezone.utc for _, a, b in _pv_time_got)
+    and _pv_time_bad == [None, None, None, None],
+    f"{[(v, a, b) for v, a, b in _pv_time_got if a != b]} bad={_pv_time_bad}",
+)
 # R11-LATE-P2-REPLAY-FINITE: _number is the shape of every numeric attribute
 # and price-series value. It keeps a real number exactly when numeric does.
 # Its text and bool refusals are its own shape's: the probes compare numbers.
@@ -1476,6 +1511,45 @@ R.check(
     and _ok["states"] == {replay_doc.hashed_id("sensor.a", ""): [["t", "1", None, None]]},
     f"{_leaked if isinstance(_leaked, replay_doc.Refused) else type(_leaked).__name__} "
     f"{_unfit!r}",
+)
+from heatpump_optimizer import diagnostics as _pv_diag  # noqa: E402
+_pv_diag_red = _pv_diag._without_private_ids(("person.alice", ["device_tracker.bob"]))
+_pv_sealed_bad_attr = _sealed(_raw_doc(**{"sensor.a": [["t", "0", 123, None]]}))
+_pv_sealed_empty_fc = _sealed(_raw_doc(**{"sensor.fc": [["t", "0", {"forecast": [], "forecast_unit": "kW"}, None]]}))
+_pv_sealed_non_fc = _sealed(_raw_doc(**{"sensor.fc": [["t", "0", {"unit_of_measurement": "kW"}, None]]}))
+_pv_sealed_good_fc = _sealed(_raw_doc(**{
+    "sensor.fc": [["t", "0", {"detailedForecast": [
+        {"period_start": "2026-06-15T10:00:00+00:00", "pv_estimate": 2.0},
+        {"period_start": "2026-06-15T10:30:00+00:00", "pv_estimate": 3.0},
+    ]}, None]]
+}))
+_pv_p_rows, _pv_p_u, _pv_p_k, _pv_p_err = replay_doc.parse_pv_forecast_attributes({
+    "forecast": [
+        {"start": "2026-06-15T10:00:00+00:00", "end": "2026-06-15T10:00:00+00:00", "value": 1.0},
+        {"start": "2026-06-15T11:00:00+00:00", "end": "bad-end", "value": 2.0},
+        {"start": "2026-06-15T12:00:00+00:00", "end": "2026-06-15T12:30:00+00:00", "value": 4.0},
+    ],
+    "forecast_unit": "kW",
+})
+R.check(
+    "replay_doc PV forecast parser, seal canonicalisation, and diagnostics tuple redaction enforce every shape edge",
+    _pv_diag_red == ["**REDACTED**", ["**REDACTED**"]]
+    and replay_doc.parse_pv_forecast_attributes(None) == (None, None, None, "no_forecast_attribute")
+    and replay_doc.parse_pv_forecast_attributes(123) == (None, None, None, "no_forecast_attribute")
+    and replay_doc.parse_pv_forecast_attributes({"watts": [1, 2]}) == (None, None, None, "invalid_series")
+    and replay_doc.parse_pv_forecast_attributes({"forecast": "bad", "forecast_unit": "kW"}) == (None, None, None, "invalid_series")
+    and replay_doc.parse_pv_forecast_attributes({"forecast": 123, "forecast_unit": "kW"}) == (None, None, None, "invalid_series")
+    and replay_doc.parse_pv_forecast_attributes({"forecast": [{"start": "2026-06-15T10:00:00+00:00", "end": "2026-06-15T11:00:00+00:00", "value": 2.0}]}) == (None, None, None, "no_unit")
+    and replay_doc.parse_pv_forecast_attributes({"forecast": [{"start": "2026-06-15T10:00:00+00:00", "value": 2.0}], "forecast_unit": "kW", "forecast_kind": 123}) == (None, None, None, "invalid_series")
+    and replay_doc.parse_pv_forecast_attributes({"forecast": [{"start": "2026-06-15T10:00:00+00:00", "value": 2.0}], "forecast_unit": "kW", "forecast_kind": "bogus"}) == (None, None, None, "invalid_series")
+    and replay_doc.parse_pv_forecast_attributes({"forecast": [{"start": "2026-06-15T10:00:00+00:00", "value": 2.0}], "forecast_unit": "kW", "forecast_kind": "sample"})[1:] == ("kW", "sample", None)
+    and replay_doc.parse_pv_forecast_attributes({"detailedForecast": [{"period_start": "2026-06-15T10:00:00+00:00", "pv_estimate": 1.0}]}) == (None, None, None, "invalid_series")
+    and _pv_p_err is None and _pv_p_u == "kW" and _pv_p_k == "period" and len(_pv_p_rows or ()) == 1 and _pv_p_rows[0][2] == 4.0
+    and isinstance(_pv_sealed_bad_attr, dict)
+    and isinstance(_pv_sealed_empty_fc, dict) and "forecast_kind" not in (_pv_sealed_empty_fc["states"][replay_doc.hashed_id("sensor.fc", "")][0][2] or {})
+    and isinstance(_pv_sealed_non_fc, dict)
+    and isinstance(_pv_sealed_good_fc, dict) and (_pv_sealed_good_fc["states"][replay_doc.hashed_id("sensor.fc", "")][0][2] or {}).get("forecast_kind") == "period",
+    f"diag={_pv_diag_red!r} rows={_pv_p_rows!r} sealed={(type(_pv_sealed_bad_attr).__name__, type(_pv_sealed_good_fc).__name__)}",
 )
 _homes = [{"entity_id": f"sensor.price_{h}", "platform": "tibber", "unique_id": h,
            "translation_key": "electricity_price"} for h in ("home1", "home2")]

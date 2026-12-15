@@ -1332,6 +1332,7 @@
           "pv_export_price": "Ersättning per såld kWh",
           "pv_export_price_entity": "Entitet för ersättning (valfritt)",
           "pv_production_entity": "Sensor för solproduktion (valfritt)",
+          "pv_forecast_entities": "Prognossensorer för solproduktion (valfritt)",
           "after_save": "Efter sparande"
         },
         "data_description": {
@@ -1341,6 +1342,7 @@
           "pv_enabled": "Låter planen köra värmepumpen på ditt eget överskott i stället för att sälja det för mindre än vad köpt el kostar.",
           "pv_peak_kw": "Anläggningens installerade toppeffekt. Används för att skala produktionsprognosen.",
           "pv_production_entity": "Valfritt. En sensor med faktisk produktion ersätter prognosens aktuella steg med vad taket levererar just nu, högst den installerade effekten; senare steg förblir modellerade.",
+          "pv_forecast_entities": "Valfritt. Upp till 8 sensorer vars attribut innehåller en produktionsprognos (till exempel forecast, detailedForecast, detailedHourly eller watts). Täckta 15-minuterssteg ersätter den inbyggda instrålningsprognosen utan verkningsgrad eller snödämpning; otäckta, saknade eller inaktuella steg (äldre än 1440 min) faller tillbaka på modellen. Husets solvärmevinst använder fortfarande väderentiteten eller Open-Meteo.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
         }
       },
@@ -1909,7 +1911,10 @@
       "hybrid_with_wood": "Den extra värmekällan och vedpannan kan inte båda vara på. Stäng av en av dem.",
       "room_source_needs_input": "Välj minst en sensor eller brytare för denna rumsvärmekälla så att värmeavgivningen kan följas.",
       "room_source_entity_shared": "Den här entiteten är redan kopplad till en annan värmekälla. Välj en egen entitet eller stäng av den dubbla platsen.",
-      "no_setting_found": "Ingen inställning matchar texten. Prova ett annat ord, eller välj en i listan."
+      "no_setting_found": "Ingen inställning matchar texten. Prova ett annat ord, eller välj en i listan.",
+      "too_many_pv_forecast_entities": "Välj högst 8 prognossensorer för solproduktion.",
+      "pv_forecast_unreadable": "Sensorn saknar en läsbar prognosserie i sina attribut (forecast, detailedForecast, detailedHourly eller watts). En sensor med bara aktuellt värde kan inte ge en prognoshorisont.",
+      "pv_forecast_no_unit": "Prognosserien saknar en godkänd effekt- eller energienhet (W, kW, MW, mW, Wh, kWh eller MWh). Ange forecast_unit eller unit_of_measurement på sensorn."
     },
     "abort": {
       "factory_reset_done": "Återställningen är klar. Integrationen har laddats om och planerar igen. Kör åtgärden Återställ inlärd ögonblicksbild för att ångra återställningen.",
