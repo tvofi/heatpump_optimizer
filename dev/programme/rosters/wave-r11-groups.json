@@ -19921,6 +19921,53 @@
    "issues": [],
    "fixes": [],
    "carry": []
+  },
+  {
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "wave": 1,
+   "fixture": false,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "group": "R11-HOTFIX-REPLAY-CYCLE-COST",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [
+    "tests/replay.py"
+   ],
+   "owner_gate": null,
+   "findings": [],
+   "source": "programme",
+   "hotfix": true,
+   "hotfix_by": {
+    "rule": "owner-called",
+    "evidence": "tvofi 2026-12-14 in chat: \"Consider fixing ci so that it is more robust to runner flakes\"; PR #4296 head 56d0de39ff run 49503127358: attempt 2 FAIL synthetic-dhw-only.json cycle_cost cpu_ratio 2.239 > 2.084, attempt 3 FAIL install-away.json loop_cpu_ratio 0.2423 > 0.2275, attempt 4 green, same SHA"
+   },
+   "files": [
+    "tests/replay.py",
+    "tests/replay_budgets.json",
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "enumeration": "grep -n \"cycle_cost\\|cpu_ratio\\|loop_cpu_ratio\" tests/replay.py",
+   "architect_note": "Cut 2026-12-15 by the orchestrator under mandate 7736121456 (scope all). A preserved worktree /Users/timmalmstrom/hpo-seats/r11/fix-replay-synthetic-creep holds a partial optimizer.py edit from an earlier attempt; the fixer decides whether it is real creep reduction or discards it.",
+   "brief": "tests/replay.py's cycle_cost check fails one fixture at a time on the same SHA across reruns (see hotfix_by evidence); tests / nightly-status is also red on main (slow lane). Establish with numbers whether the offending ratios reflect real CPU creep from a merged change or runner variance the measurement cannot absorb. Fix the cause: reduce real cost, or make the measurement robust (e.g. repeat-and-take-min, more reference samples) without weakening the doubled-cost arms that prove the check detects a 2x regression. A budget raise in *_budgets.json needs the owner's confirmation before push (ratchet-budgets.md, 0013): stop and report if it is the only option. Failing test or measured null control first (fixer.md).",
+   "resume": {
+    "stage": "not-started",
+    "branch": null
+   }
   }
  ]
 }
