@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T00:53:45Z",
+  "updated_at": "2026-12-15T01:02:27Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-15T00:53:45Z",
-      "step": "running tests/harness_headers.py (D7 frontier)"
+      "last_activity_at": "2026-12-15T01:02:27Z",
+      "step": "running archscore/score.py --diff origin/main"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-15T00:53:45Z",
-      "step": "running structure ratchet after origin/main merge"
+      "last_activity_at": "2026-12-15T01:02:27Z",
+      "step": "running ref_privacy.py --check before handoff"
     },
     {
       "id": "rev-4295-72302d37",
       "role": "reviewer",
       "started_at": "2026-12-15T00:44:55Z",
-      "last_activity_at": "2026-12-15T00:53:45Z",
-      "step": "reviewing PR #4295 (structure and harnesses)"
+      "last_activity_at": "2026-12-15T01:02:27Z",
+      "step": "running doc_claims and config/parameter checks"
     }
   ],
-  "load_avg": "4.83",
-  "mem_free_mb": 6644,
-  "note": "3/3 active (at cap; holding drev-docs-truth-r2); 0 free slots"
+  "load_avg": "3.43",
+  "mem_free_mb": 6146,
+  "note": "3/3 active (at cap; holding drev-docs-truth-r2 and fix-docs-screenshots-card); 0 free slots"
 }
