@@ -18,13 +18,12 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OUTSIDE-HYBRID-SOURCE-P3C (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-WOOD-MASONRY-HEATER (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-SCENARIO-SAVINGS (stage in-progress, branch `fix/r11-owner-scenario-savings`): `git fetch origin fix/r11-owner-scenario-savings && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-OUTSIDE-SOLAR-FORECAST-SENSOR (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-ZERO-POWER-BUILDS-T3 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-ANTIGRAVITY-PORTS (stage in-progress, branch `fix/r11-antigravity-adoptions`): `git fetch origin fix/r11-antigravity-adoptions && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-AI-SETUP-ASSISTANT-P2 (stage in-progress, branch `fix/r11-ai-setup-assistant-p2`): `git fetch origin fix/r11-ai-setup-assistant-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-N-CONFOUNDED-LEARNER (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-AI-SETUP-ASSISTANT-P2, R11-ANTIGRAVITY-PORTS, R11-CLOSEOUT-CLEANUP, R11-DOCS-SCREENSHOTS-CARD, R11-N-CONFOUNDED-LEARNER, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-SOLAR-FORECAST-SENSOR, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OWNER-SCENARIO-SAVINGS, R11-ZERO-POWER-BUILDS-T3
+Ready next (after-edges satisfied; nothing open constrains them): R11-AI-SETUP-ASSISTANT-P2, R11-ANTIGRAVITY-PORTS, R11-CLOSEOUT-CLEANUP, R11-DOCS-SCREENSHOTS-CARD, R11-N-CONFOUNDED-LEARNER, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OWNER-SCENARIO-SAVINGS, R11-ZERO-POWER-BUILDS-T3
 
 ## Resume steps
 
