@@ -1,0 +1,85 @@
+origin/main=2eef5317ed7c899d092e093bcd59977ccd6338fa
+merge_base=f537f5b739fc7480f797ad7e8e5a57e4a70bfe46
+head=d2133d44a5829dd73565fd9230bab2d6170412ed
+parent1=cc93471b7a0e7adc6f02ae0bf4ca3f2147121275
+parent2=8782ef0bc8fe2717ffb0dc5d50196f212b876d74
+delta_parent2..head=0 lines
+delta_parent1..head files:
+ .agents/hooks.json                                 |  18 +-
+ .../heatpump_optimizer/coordinator.py              |  32 +-
+ .../heatpump_optimizer/fabric_learning.py          |  33 +-
+ .../heatpump_optimizer/thermal_model.py            |   9 +
+ dev/audit/config/supported_installs.json           |  21 +-
+ dev/audit/harnesses/twozone_lower_carry.py         |  41 +-
+ dev/programme/delivery/4290.md                     |   1 +
+ dev/programme/delivery/4300.md                     |   1 +
+ dev/programme/delivery/4304.md                     |   1 +
+ dev/programme/delivery/4305.md                     |   1 +
+ docs/configuration.md                              |   7 +-
+ docs/img/setup/01-first-screen.png                 | Bin 248902 -> 205369 bytes
+ docs/img/setup/02-optional-sensors.png             | Bin 567371 -> 667060 bytes
+ docs/img/setup/04-quick-setup.png                  | Bin 414787 -> 507103 bytes
+ docs/img/setup/06-prefill-result.png               | Bin 336820 -> 300951 bytes
+ docs/img/setup/07-wizard-temperatures.png          | Bin 291498 -> 342731 bytes
+ docs/img/setup/08-setup-overview.png               | Bin 261458 -> 212957 bytes
+ docs/index.html                                    |   4 +-
+ docs/setup.md                                      |  17 +-
+ tests/closures.json                                |   1 +
+ tests/features_model.py                            | 326 +++++++++++++-
+ ..._async_learn_interval.RETURN_DEL.2de3aa3a.json} |   6 +-
+ ...ator._update_current_state.BOOLOP.5398598b.json |   6 +
+ ...ator._update_current_state.BOOLOP.e4804c63.json |   6 +
+ ...r._update_current_state.GUARD_OFF.10fc64dd.json |   6 -
+ ...r._update_current_state.GUARD_OFF.5398598b.json |   6 +
+ ...r._update_current_state.GUARD_OFF.5bbf06c9.json |   6 -
+ ...r._update_current_state.GUARD_OFF.63d01c14.json |   6 -
+ ...r._update_current_state.GUARD_OFF.8398778f.json |   6 -
+ ...r._update_current_state.GUARD_OFF.a4c6d92a.json |   6 -
+ ...r._update_current_state.GUARD_OFF.e4804c63.json |   6 +
+ .../carried_lower_zone.BOOLOP.af8dfb79.json        |   6 +
+ .../carried_lower_zone.GUARD_OFF.af8dfb79.json     |   6 +
+ .../opening_lower_interval.GUARD_OFF.56326bdb.json |   6 +
+ ...opening_lower_interval.RETURN_DEL.a58a4498.json |   6 +
+ .../slab_prior.GUARD_OFF.b027261f.json             |   6 +
+ .../slab_prior.RETURN_DEL.edb87293.json            |   6 +
+ ...del.lower_zone_at_rest.RETURN_DEL.ee7262ce.json |   6 +
+ tests/structure_budgets.json                       |   8 +-
+ tools/audit/enumerate.py                           |  30 +-
+ tools/audit/seat/INSTRUMENTS.md                    |   2 +-
+ tools/audit/seat/instruments/plan_public.py.md     |   7 +-
+ .../seat/instruments/policy_reread_check.py.md     |  17 +-
+ tools/audit/seat/instruments/ref_privacy.py.md     |  21 +-
+ tools/audit/seat/instruments/seat_gen.py.md        |  17 +-
+ tools/audit/seat/instruments/session_yield.py.md   |  18 +-
+ tools/audit/seat/instruments/token_ledger.py.md    |  23 +-
+ tools/audit/seat/plan_public.py                    |  11 +
+ tools/audit/seat/policy_reread_check.py            | 203 ++++++++-
+ tools/audit/seat/ref_privacy.py                    |  67 ++-
+ tools/audit/seat/seat_gen.py                       |  53 ++-
+ tools/audit/seat/seat_gen_selftest.py              | 128 +++++-
+ tools/audit/seat/session_yield.py                  | 501 +++++++++++++++++----
+ tools/audit/seat/token_ledger.py                   | 408 +++++++++++++++--
+ tools/policy/agy_hook_bridge.py                    | 384 +++++++++++-----
+ tools/policy/rules_sync.mjs                        |  46 +-
+ 56 files changed, 2119 insertions(+), 440 deletions(-)
+three_dot_stat:
+ .agents/hooks.json                         |  36 ++
+ .agents/skills/policy-rules/SKILL.md       |  22 ++
+ .agents/skills/steward/SKILL.md            | 130 ++++++++
+ .claude/hooks/pre-edit.sh                  |  13 +
+ .github/CODEOWNERS                         |   2 +
+ .github/workflows/governance.yml           |   2 +
+ AGENTS.md                                  |  18 +-
+ dev/audit/config/scopes.json               |   2 +
+ dev/governance/config/corpus_excluded.json |   4 +-
+ dev/programme/delivery/4302.md             |   1 +
+ tests/closure.py                           |   3 +
+ tests/layout.json                          |   4 +-
+ tests/layout.py                            |   9 +-
+ tools/ci/selftest_closures.json            |   3 +-
+ tools/policy/agy_hook_bridge.py            | 511 +++++++++++++++++++++++++++++
+ tools/policy/policy_lint.mjs               |  29 +-
+ tools/policy/rules_sync.mjs                | 460 ++++++++++++++++++++++----
+ 17 files changed, 1166 insertions(+), 83 deletions(-)
+version_files_changed=0
+merge_tree=5c102c385d714b686cb563457fb86c4ebb56251b rc=0

@@ -1,0 +1,51 @@
+ref=f537f5b739fc7480f797ad7e8e5a57e4a70bfe46 seats=74
+ok D0 mode=cells seats=3 universe=3 [s1:3f/22880loc, s2:3f/22880loc, s3:3f/22880loc]
+ok D1 mode=cells seats=3 universe=121 [s1:121f/87464loc, s2:121f/87464loc, s3:121f/87464loc]
+ok D2 mode=cells seats=3 universe=121 [s1:121f/87464loc, s2:121f/87464loc, s3:121f/87464loc]
+ok D3 mode=cells seats=3 universe=203 [s1:12f/32034loc, s2:18f/18319loc, s3:173f/56710loc]
+ok D4 mode=cells seats=3 universe=18 [s1:18f/24050loc, s2:18f/24050loc, s3:18f/24050loc]
+FAIL D5 mode=cells seats=10 universe=1069 [s1:17f/0loc/0u, s2:450f/0loc/2266u, s3:62f/44420loc/3582u, s4:60f/62643loc/3944u, s5:83f/0loc/4490u, s6:115f/0loc/3801u, s7:1f/0loc/4454u, s8:186f/0loc/4638u, s9:71f/0loc/4324u, s10:41f/0loc/2523u]
+   over ledger.max_units 4500: s8 holds 4638 units
+FAIL D6 mode=files seats=11 universe=411 [s1:15f/0loc/4478u, s2:111f/0loc/4585u, s3:122f/87464loc/4350u, s4:1f/19599loc/3375u, s5:155f/0loc/3826u, s6:1f/0loc/2775u, s7:2f/0loc/2673u, s8:1f/0loc/2778u, s9:1f/0loc/2781u, s10:1f/0loc/2780u, s11:1f/0loc/2764u]
+   over ledger.max_units 4500: s2 holds 4585 units
+   static entry matches no classified path: .agents/skills/**
+ok D7 mode=cells seats=3 universe=121 [s1:121f/87464loc, s2:121f/87464loc, s3:121f/87464loc]
+ok D8 mode=cells seats=3 universe=6 [s1:6f/4917loc, s2:6f/4917loc, s3:6f/4917loc]
+ok D9 mode=cells seats=3 universe=122 [s1:122f/107063loc, s2:122f/107063loc, s3:122f/107063loc]
+ok D10 mode=cells seats=3 universe=143 [s1:143f/107063loc, s2:143f/107063loc, s3:143f/107063loc]
+ok D11 mode=cells seats=3 universe=1684 [s1:1684f/0loc, s2:1684f/0loc, s3:1684f/0loc]
+ok D12 mode=cells seats=3 universe=121 [s1:121f/87464loc, s2:121f/87464loc, s3:121f/87464loc]
+ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D16 mode=cells seats=3 universe=121 [s1:121f/87464loc, s2:121f/87464loc, s3:121f/87464loc]
+ok D17 mode=cells seats=3 universe=128 [s1:128f/87464loc, s2:128f/87464loc, s3:128f/87464loc]
+ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok coverage tracked=20878 in_universe=1977 excluded=18901 unclassified=0
+ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite
+base_rc=1
+ref=d2133d44a5829dd73565fd9230bab2d6170412ed seats=74
+ok D0 mode=cells seats=3 universe=3 [s1:3f/22880loc, s2:3f/22880loc, s3:3f/22880loc]
+ok D1 mode=cells seats=3 universe=121 [s1:121f/87464loc, s2:121f/87464loc, s3:121f/87464loc]
+ok D2 mode=cells seats=3 universe=121 [s1:121f/87464loc, s2:121f/87464loc, s3:121f/87464loc]
+ok D3 mode=cells seats=3 universe=203 [s1:12f/32034loc, s2:18f/18319loc, s3:173f/56710loc]
+ok D4 mode=cells seats=3 universe=18 [s1:18f/24050loc, s2:18f/24050loc, s3:18f/24050loc]
+FAIL D5 mode=cells seats=10 universe=1070 [s1:17f/0loc/0u, s2:450f/0loc/2266u, s3:62f/44420loc/3582u, s4:60f/62643loc/3944u, s5:83f/0loc/4490u, s6:115f/0loc/3801u, s7:1f/0loc/4454u, s8:186f/0loc/4639u, s9:71f/0loc/4324u, s10:42f/0loc/2538u]
+   over ledger.max_units 4500: s8 holds 4639 units
+FAIL D6 mode=files seats=11 universe=411 [s1:15f/0loc/4478u, s2:111f/0loc/4585u, s3:122f/87464loc/4350u, s4:1f/19599loc/3375u, s5:155f/0loc/3826u, s6:1f/0loc/2775u, s7:2f/0loc/2673u, s8:1f/0loc/2778u, s9:1f/0loc/2781u, s10:1f/0loc/2780u, s11:1f/0loc/2764u]
+   over ledger.max_units 4500: s2 holds 4585 units
+ok D7 mode=cells seats=3 universe=121 [s1:121f/87464loc, s2:121f/87464loc, s3:121f/87464loc]
+ok D8 mode=cells seats=3 universe=6 [s1:6f/4917loc, s2:6f/4917loc, s3:6f/4917loc]
+ok D9 mode=cells seats=3 universe=122 [s1:122f/107063loc, s2:122f/107063loc, s3:122f/107063loc]
+ok D10 mode=cells seats=3 universe=143 [s1:143f/107063loc, s2:143f/107063loc, s3:143f/107063loc]
+ok D11 mode=cells seats=3 universe=1688 [s1:1688f/0loc, s2:1688f/0loc, s3:1688f/0loc]
+ok D12 mode=cells seats=3 universe=121 [s1:121f/87464loc, s2:121f/87464loc, s3:121f/87464loc]
+ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D16 mode=cells seats=3 universe=121 [s1:121f/87464loc, s2:121f/87464loc, s3:121f/87464loc]
+ok D17 mode=cells seats=3 universe=128 [s1:128f/87464loc, s2:128f/87464loc, s3:128f/87464loc]
+ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok coverage tracked=20883 in_universe=1981 excluded=18902 unclassified=0
+ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite
+head_rc=1

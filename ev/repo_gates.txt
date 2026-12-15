@@ -1,0 +1,60 @@
+=== layout.py --guard ===
+layout: GUARD: 0 refusal(s) against f537f5b739fc
+layout_guard_rc=0
+=== layout.py --self-test ===
+  ok   gitignore self-test: rule 'config/': 2 finding(s), want 2
+  ok   gitignore self-test: rule '/config/': 0 finding(s), want 0
+layout self-test: ok
+=== structure.py ===
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+=== comment_ratchet.py ===
+RESULT base=f537f5b739fc files=229 long_units_base=2261 long_units_head=2261
+comment_ratchet: OK
+=== archscore ===
+Architecture score: dS +0.0000 NULL
+=== budget_raise_gate ===
+# merge base f537f5b739fc, head d2133d44a582: 11 budget file(s): .claude/workflows/policy_budgets.json, dev/governance/config/machinery_budgets.json, dev/governance/config/machinery_target_budgets.json, tests/ci_budgets.json, tests/coverage_budgets.json, tests/cycle_budgets.json, tests/features_frozen_budgets.json, tests/mutation_budgets.json, tests/stress_budgets.json, tests/structure_budgets.json, tests/typing_budgets.json
+RESULT budget_raises=0 count
+PASS: no budget raise; no owner review is owed
+=== outside.py ===
+ok   no workflow expands a contributor-named value (head ref, title, body) inside a run: block
+ok   tests.yml's laneskip step carries the same-repository conjunct: a fork head restores no lane proof and always runs
+outside self-test: 266 checks, 0 failed
+=== selftest_wiring & scope ===
+selftest_wiring: 164 self-testing, 164 wired, 0 unwired
+selftest_wiring: 0 index gap(s)
+=== selftest_scope ===
+selftest_scope static: 133 gated step(s), 0 problem(s)
+=== bare_array / shell_hazard / tmp_paths ===
+bare_array_check=0
+shell_hazard_check=0
+tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since f537f5b739fc
+tmp_paths_check=0
+=== pre-edit.sh --self-test ===
+  ok   END TO END: a git that cannot answer fails OPEN, not as not-main
+
+28 passed, 0 failed
+=== agreement_py ===
+  discovery: 860 governance code files, 2992 distinct grammars, 37 shared by two or more files
+RESULT divergent=0 unregistered=0 dead=0 refused=0 seconds=81.1
+AGREEMENT ok
+agreement_py restore: 28 closure file(s), 28 covered by the wave-script restore list, 0 missing
+=== ci_predict ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against f537f5b739fc (a data-file read is not seen)
+=== typing_ruler ===
+  ok   the lock check refuses a lock that disagrees with the budget
+  ok   guard 5: unset prints how to enable it and fails nothing
+  ok   the pinned census passed under HPO_TYPING_PYTHON
+
+ALL 12 typing-ruler source checks PASSED
+=== mutation_table ===
+  475 unpinned site(s) of 9474 candidate sites, 475 at the ratchet base f537f5b739fc7480f797ad7e8e5a57e4a70bfe46; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: no production code line added or modified against the base
+pin drivers: 38 of 38 recorded closures (scope changed: the scoped gate's selection; --scope full drives every closure)
+PIN KILLED -- 0 new unpinned site(s) against f537f5b739fc7480f797ad7e8e5a57e4a70bfe46 to drive
+
+PIN KILLED: nothing to pin
+=== ref_privacy --check ===
+ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 1060 line(s) added since f537f5b739fc judged, 0 refused

@@ -1,0 +1,18 @@
+=== .agents/hooks.json structure ===
+  SessionStart: flat list[0] keys=['command', 'type'] cmd=python3 -I ../tools/policy/agy_hook_bridge.py session-start
+  Stop: flat list[0] keys=['command', 'type'] cmd=python3 -I ../tools/policy/agy_hook_bridge.py stop
+  PreToolUse[0]: matcher=edit_file|write_file|write_to_file|replace_file_content|multi_replace_file_content hooks=1
+  PreToolUse[1]: matcher=run_command hooks=1
+=== live cwd=.agents/ contract probes ===
+  session-start keys: ['injectSteps'] msg_has_branch: True
+  pre-edit write_to_file (RELEASE_NOTES.md): deny
+  pre-edit replace_file_content (RELEASE_NOTES.md): deny
+  pre-edit multi_replace_file_content (RELEASE_NOTES.md): deny
+  pre-edit write_file (RELEASE_NOTES.md): deny
+  pre-edit edit_file (RELEASE_NOTES.md): deny
+  pre-edit edit_file (hooks.json): deny
+  pre-edit edit_file (SKILL.md): deny
+  pre-edit edit_file (README.md): allow
+  pre-bash pkill: deny
+  pre-bash kill pid: allow
+  stop clean: {}

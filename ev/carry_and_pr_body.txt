@@ -1,0 +1,30 @@
+=== carry_audit pr 4302 (rc=0) ===
+NOTE stale tree: d2133d44a5829dd73565fd9230bab2d6170412ed lacks origin/main 2eef5317ed7c899d092e093bcd59977ccd6338fa; roster read at origin/main
+CARRY-AUDIT #4302: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
+=== policy_lint --pr-body (rc=0) ===
+skip     red-history           neither GITHUB_TOKEN nor GH_TOKEN is set, so no check run could be read; every head before the one this ran on is UNCHECKED this run, not confirmed clean -- a red a later push cleared would not be named here
+
+PR-BODY: 0 error(s) in pr4302_body.md
+=== figure_lint --pr-body (rc=0) ===
+ok         node tools/policy/rules_sync.mjs --self-test
+             `tools/policy/rules_sync.mjs` is in the tree at this head
+  ok         python3 -I tools/policy/agy_hook_bridge.py --self-test
+             `tools/policy/agy_hook_bridge.py` is in the tree at this head
+  ok         bash .claude/hooks/pre-edit.sh --self-test
+             `.claude/hooks/pre-edit.sh` is in the tree at this head
+  ok         python3 -I tools/pr/outside.py --self-test
+             `tools/pr/outside.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tests/structure.py
+             `tests/structure.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tests/comment_ratchet.py --base origin/main
+             `tests/comment_ratchet.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tests/typing_ruler.py
+             `tests/typing_ruler.py` is in the tree at this head
+  ok         PYTHONPATH=tests/hastub python3 tools/audit/archscore/score.py --diff origin/main
+             `tools/audit/archscore/score.py` is in the tree at this head
+  ok         python3 -I tools/audit/seat/selftest_wiring.py --check
+             `tools/audit/seat/selftest_wiring.py` is in the tree at this head
+
+FIGURES: 9 resolved, 0 not verified, 0 refused
+=== figure_block verify (rc=0) ===
+figure_block verify: 0 stored block marker(s) refused

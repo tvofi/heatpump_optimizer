@@ -1,0 +1,15 @@
+rules_sync idempotent: rc=0 identical=True out=RULES-SYNC: 0 file(s) written, 10 source(s)
+rules_sync mutA (drop backslash escape): --self-test rc=1
+rules_sync mutB (nested SessionStart): --self-test rc=1
+rules_sync mutB2 (drop replace_file_content matcher): --self-test rc=1
+rules_sync mutC (.agents/hooks.json drift): --check rc=1
+policy_lint mutD (rogue .agents/skills/rogue/SKILL.md): rc=1
+layout.py mutE (drop .agents/skills/ from GUARD_EXEMPT): --self-test rc=1
+bridge HEAD bad_utf8: rc=0 out={"decision": "allow"}
+bridge HEAD tilde_cwd: rc=0 out={"decision": "allow"}
+bridge L504_STMT_DEL --self-test: rc=0
+bridge L504_STMT_DEL bad_utf8: rc=1 err=UnboundLocalError: cannot access local variable 'out' where it is not associated with a value
+bridge L504_STMT_DEL tilde_cwd: rc=1 err=UnboundLocalError: cannot access local variable 'out' where it is not associated with a value
+bridge L494_CMP_BOUND --self-test: rc=0 out='{}\n'
+bridge L498_GUARD_OFF --self-test: rc=0 out='{}\n'
+bridge L499_RETURN_DEL --self-test: rc=0 out='{}\n'
