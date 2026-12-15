@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T08:51:51Z",
+  "updated_at": "2026-12-15T08:58:31Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:04:23Z",
-      "last_activity_at": "2026-12-15T08:51:50Z",
-      "step": "running golden.py drift and env_drift"
+      "last_activity_at": "2026-12-15T08:58:31Z",
+      "step": "running golden drift and env_drift"
     },
     {
       "id": "fix-4295-r2",
       "role": "fixer",
       "started_at": "2026-12-15T03:19:00Z",
-      "last_activity_at": "2026-12-15T08:51:50Z",
-      "step": "mutation_table --base origin/main + ci_predict"
+      "last_activity_at": "2026-12-15T08:58:31Z",
+      "step": "running archscore and final verifier chain"
     },
     {
       "id": "fix-4297-mergemain",
       "role": "fixer",
       "started_at": "2026-12-15T07:50:25Z",
-      "last_activity_at": "2026-12-15T08:51:50Z",
+      "last_activity_at": "2026-12-15T08:58:31Z",
       "step": "running case_select entities.py (63 spans)"
     }
   ],
-  "load_avg": "3.82",
-  "mem_free_mb": 5780,
+  "load_avg": "5.28",
+  "mem_free_mb": 6283,
   "note": "polling: 3/3 active"
 }
