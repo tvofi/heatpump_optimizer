@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-15T05:37:42Z",
-  "note": "claimed rev-4302-d2133d44; dispatching pro reviewer"
+  "worker_conv": "4d627ab30dd34e01b04248f71d179ee4",
+  "updated_at": "2026-12-15T05:38:18Z",
+  "note": "dispatched pro reviewer for PR #4302 at d2133d44"
 }
