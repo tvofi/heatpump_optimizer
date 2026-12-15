@@ -2,6 +2,6 @@
   "state": "claimed",
   "worker": "cloud-1",
   "worker_conv": "fd23b10007fc13de8008611db63c5106",
-  "updated_at": "2026-12-15T00:45:04Z",
-  "note": "running tests/entities.py mutant verification for PR #4297"
+  "updated_at": "2026-12-15T01:02:19Z",
+  "note": "running ref_privacy.py --check before PR #4297 handoff"
 }
