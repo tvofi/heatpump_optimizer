@@ -1,7 +1,12 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-15T06:35:59Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "84bb975eda55610c0398afa7565e7786",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4307-0a486bba",
+    "refs/heads/probe/rev-4307-a134d511",
+    "refs/heads/review/4307"
+  ],
+  "updated_at": "2026-12-15T07:16:28Z",
+  "note": "Fix review PR #4307: merge a134d51136355659c3c5c24b2997e86ebfa8f4b3 at c59c44a1bf31 (green CI, 0 carry findings, docs/PNG/SVG checks pass)"
 }
