@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T08:16:04Z",
+  "updated_at": "2026-12-15T08:23:17Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:04:23Z",
-      "last_activity_at": "2026-12-15T08:16:04Z",
-      "step": "running golden/env_drift checks"
+      "last_activity_at": "2026-12-15T08:23:16Z",
+      "step": "running finite_boundary and env_drift checks"
     },
     {
       "id": "fix-4295-r2",
       "role": "fixer",
       "started_at": "2026-12-15T03:19:00Z",
-      "last_activity_at": "2026-12-15T08:16:04Z",
-      "step": "mutation_table pin-killed shard 4/4"
+      "last_activity_at": "2026-12-15T08:23:16Z",
+      "step": "mutation_table pin-killed shard 3/3"
     },
     {
       "id": "fix-4297-mergemain",
       "role": "fixer",
       "started_at": "2026-12-15T07:50:25Z",
-      "last_activity_at": "2026-12-15T08:16:04Z",
-      "step": "running comment_ratchet, case_select, ref_privacy"
+      "last_activity_at": "2026-12-15T08:23:16Z",
+      "step": "running archscore and r11_outside_hybrid_source"
     }
   ],
-  "load_avg": "3.29",
-  "mem_free_mb": 6656,
+  "load_avg": "4.25",
+  "mem_free_mb": 5269,
   "note": "polling: 3/3 active"
 }
