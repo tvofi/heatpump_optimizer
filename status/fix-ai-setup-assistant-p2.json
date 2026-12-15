@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "40d80b6b768a47eba21f8ea41b17dffb",
-  "updated_at": "2026-12-15T08:58:18Z",
-  "note": "running golden drift and env_drift"
+  "worker_conv": "3b8f9c671448dabdec6354dfd454e39c",
+  "updated_at": "2026-12-15T13:11:53Z",
+  "note": "resumed on claude after quota stop; finishing verification"
 }
