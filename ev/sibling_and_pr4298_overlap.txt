@@ -1,0 +1,71 @@
+Target design ref: refs/heads/design/r11-options-flow-consolidation @ 199df2d1f759d0ab312178d93c76f945e403b0f3
+Base commit: 1e98006662ec5ac48051aeb9899efa2f28e9bb51
+
+=== PR #4298 (fix/r11-owner-scenario-savings, R11-OWNER-SCENARIO-SAVINGS, approved design 5823e8b747) ===
+20:-menu of 27 pages — 25 with fields to fill in plus two read-only pages, an
+21:+menu of 28 pages — 26 with fields to fill in plus two read-only pages, an
+205:     _P("learning_features", "Advanced learning features", _ADVANCED),
+206:     _P("grid_connection", "Fuse and peak guards", _ADVANCED),
+207:     _P("grid_fees", "Transfer fees and contract", _ADVANCED),
+208:+    _P("scenario_savings", "Scenario savings", _ADVANCED),
+209:     _P("heat_curve", "Heat curve control", _ADVANCED),
+237:+    _F("scenario_savings", CONF_SCENARIO_SAVINGS_ENABLED, DEFAULT_SCENARIO_SAVINGS_ENABLED, bool),
+238:+    _F("scenario_savings", CONF_SCENARIO_SOURCE, DEFAULT_SCENARIO_SOURCE, _select(list(SCENARIO_SOURCES), "scenario_source")),
+239:+    _F("scenario_savings", CONF_SCENARIO_TEMPLATE, DEFAULT_SCENARIO_TEMPLATE, _select(list(SCENARIO_TEMPLATES), "scenario_template")),
+240:+    _F("scenario_savings", CONF_SCENARIO_FLAT_PRICE, DEFAULT_SCENARIO_FLAT_PRICE, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh"))),
+241:+    _F("scenario_savings", CONF_SCENARIO_SCALE, DEFAULT_SCENARIO_SCALE, _number(0, 10, 0.05)),
+242:+    _F("scenario_savings", CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, _ByHass(lambda hass, cur: _number(-10 * money_scale(figure_currency(hass, price_feed(cur))), 10 * money_scale(figure_currency(hass, price_feed(cur))), 0.01, f"{figure_currency(hass, price_feed(cur))}/kWh"))),
+243:+    _F("scenario_savings", CONF_SCENARIO_ENTITY, _STORED, _ByHass(lambda hass, cur: _scenario_offer().entity_selector(hass, cur))),
+244:+    _F("scenario_savings", CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR, _number(0.001, 1000, 0.01)),
+340:+    "scenario_savings": partial(_registry_save, check=lambda flow, submit, stored: _scenario_offer().async_validate_scenario_input(flow, submit, stored)),
+388:-There are **27 pages**: ten on the first menu, and seventeen more behind
+389:+There are **28 pages**: ten on the first menu, and eighteen more behind
+470:+            "scenario_savings",
+555:+        shows(r_direct, "scenario_savings")
+565:+    check("scenario_setup", "happy", "ticked user step opens scenario_savings", shows(r2_u, "scenario_savings"), str(r2_u.get("step_id")))
+568:+        "scenario_savings",
+613:+    r_untouched = await submit(opt_tpl, "scenario_savings", {const.CONF_SCENARIO_SAVINGS_ENABLED: False})
+618:+        shows_menu(r_untouched, "advanced") and f"{const.DOMAIN}_scenario_offer" not in ha_storage._DISK,
+637:+    r_bad_ent = await submit(opt_err, "scenario_savings", {
+647:+        shows(r_bad_ent, "scenario_savings")
+652:+    r_bad_cur = await submit(opt_err, "scenario_savings", {
+662:+        shows(r_bad_cur, "scenario_savings")
+667:+    r_rec_ok = await submit(opt_err, "scenario_savings", {
+687:+    r_turn_off = await submit(turn_off_flow, "scenario_savings", {const.CONF_SCENARIO_SAVINGS_ENABLED: False})
+695:+        shows_menu(r_turn_off, "advanced")
+
+=== dev/audit/rounds/round4/D6/claims.py (executed by tests/harness_headers.py via tests/run.sh:832) ===
+dev/audit/rounds/round4/D6/claims.py:564:_adv_menu = [k for k in _opt_step["advanced"]["menu_options"] if k != "advanced"]
+dev/audit/rounds/round4/D6/claims.py:573:   len(config_flow._OPTION_PAGES))
+dev/audit/rounds/round4/D6/claims.py:577:   len(config_flow._OPTION_PAGES))
+dev/audit/rounds/round4/D6/claims.py:581:# updated to "six on the first menu, and sixteen more behind", and the row
+dev/audit/rounds/round4/D6/claims.py:592:_menu = re.search(r"(\w+) on the first menu, and (\w+) more behind",
+dev/audit/rounds/round4/D6/claims.py:595:   f"{_menu.group(1)} on the first menu and {_menu.group(2)} more behind "
+dev/audit/rounds/round4/D6/claims.py:602:   "behind two menus", CMD,
+dev/audit/rounds/round4/D6/claims.py:604:   len(config_flow._OPTION_PAGES),
+dev/audit/rounds/round4/D6/claims.py:605:   "config_flow._OPTION_PAGES holds {m} pages, and README.md/configuration.md "
+dev/audit/rounds/round4/D6/claims.py:609:for _step in OPTIONS._MENU_LABELS:
+
+=== Unlisted sibling sites across tests/ and docs/ ===
+tests/doc_claims.py:750:        f"two-zone split\nand the power limits are on **Advanced settings → {thermal_expert_page}**" not in readme_para
+tests/doc_claims.py:763:        f"**Advanced settings → {thermal_expert_page}**; buffer tank volume "
+tests/doc_claims.py:2481:    ``**Advanced settings → Thermal model (expert)**``) and the word "page"
+tests/card.mjs:4077:        /Advanced settings/.test(dest),
+tests/card.mjs:4778:    /Wood-stove timing<span class="fact-sub">Configure → Advanced settings → Heating system and heat storage/.test(page)
+tests/card.mjs:4780:    && /Compressor frequency<span class="fact-sub">Configure → Advanced settings → Power and solar sensors/.test(page));
+tests/config_flow_steps.py:7225:        and shows_menu(saved, "init") and entry.options == {},
+tests/config_flow_steps.py:7283:        shows_menu(result, "init") and entry.options == {
+tests/config_flow_steps.py:7432:        shows_menu(saved_on, "init")
+tests/config_flow_steps.py:7550:        shows_menu(saved, "init") and entry.options == {
+tests/config_flow_steps.py:7988:        shows_menu(untouched_menu, "init")
+tests/config_flow_steps.py:8039:        shows_menu(saved, "init")
+tests/config_flow_steps.py:8326:        shows_menu(turned_on, "init")
+tests/config_flow_steps.py:8343:        shows_menu(untouched, "init")
+tests/config_flow_steps.py:9786:    check("opt_find_setting", "happy", "an empty submit returns to the first menu", shows_menu(back, "init"))
+tests/config_flow_steps.py:9817:          shows_menu(left, "init") and (dict(entry.data), dict(entry.options)) == before
+tests/config_flow_steps.py:9855:        if catalogue[f"{base}all_settings.title"] not in menu["menu_options"].values() or settings[0].page not in page[
+tests/nightly_ha.py:1249:    ``{}``. ``setup_overview`` returns the first menu. So do the find and
+tests/nightly_ha.py:1251:    advanced menu; the after-save key alone is ``InvalidData`` there (#3047).
+docs/setup.md:324:  first menu: the same house questions as at setup, each pre-filled with
+docs/configuration.md:423:The first-menu page is the schedule and the temperatures the tank is held
+docs/configuration.md:1400:Tank size, daily draw, inlet water and the disinfection extras. The first-menu
