@@ -19692,7 +19692,29 @@
     "docs/architecture.md",
     "docs/CONTRIBUTING.md",
     "tests/doc_claims.py",
-    "dev/audit/config/supported_installs.json"
+    "dev/audit/config/supported_installs.json",
+    "docs/index.html",
+    "DISCLAIMER.md",
+    "ROADMAP.md",
+    "blueprints/automation/charge_ev_from_grid_headroom.yaml",
+    "blueprints/automation/economy_mode_on_price_peak.yaml",
+    "blueprints/automation/notifications.yaml",
+    "blueprints/automation/notify_on_manual_plan.yaml",
+    "blueprints/automation/notify_wood_cheaper_window.yaml",
+    "tests/closures.json",
+    "tests/entities.py",
+    "docs/img/card/advisor-dark.png",
+    "docs/img/card/advisor-light.png",
+    "docs/img/card/setup-dark.png",
+    "docs/img/card/setup-light.png",
+    "docs/img/setup/01-first-screen.png",
+    "docs/img/setup/02-optional-sensors.png",
+    "docs/img/setup/03-menu.png",
+    "docs/img/setup/04-quick-setup.png",
+    "docs/img/setup/05-prefill-offer.png",
+    "docs/img/setup/06-prefill-result.png",
+    "docs/img/setup/07-wizard-temperatures.png",
+    "docs/img/setup/08-setup-overview.png"
    ],
    "brief": "Owner directive (2026-12-14): run a small set of capable audit agents to perform a full truthing read-through of `README.md` and user documentation (`docs/setup.md`, `docs/configuration.md`, `docs/dashboard-card.md`, `docs/how-it-works.md`, `docs/heat-curve.md`, `docs/ecl110.md`, `docs/automations.md`, `docs/architecture.md`, `docs/CONTRIBUTING.md`) against the live implementation (`custom_components/heatpump_optimizer/config_flow.py`, `custom_components/heatpump_optimizer/const.py`, `custom_components/heatpump_optimizer/coordinator.py`, `custom_components/heatpump_optimizer/optimizer.py`, `custom_components/heatpump_optimizer/thermal_model.py`, `custom_components/heatpump_optimizer/fabric_learning.py`, `custom_components/heatpump_optimizer/services.yaml`, `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`, and entity platforms). Verify every documented claim is true and no user-facing function, service, entity, or configuration option is omitted; land all verified corrections and extend `tests/doc_claims.py` and `dev/audit/config/supported_installs.json` where warranted.",
    "resume": {
@@ -19702,7 +19724,7 @@
     "last_step": null,
     "pr": null,
     "next_step": "multi-agent docs truth audit + fixer after R11-OPTIONS-FLOW-CONSOLIDATION and docs/feature groups merge",
-    "note": "added 2026-12-14 on owner direction for Round 11 closure (full truth and completeness docs audit); overlap admitted (R11-DOCS-SCREENSHOTS, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2, R11-AI-SETUP-ASSISTANT-P3, R11-OPTIONS-FLOW-CONSOLIDATION): owner directive 2026-12-14: sequenced after options-flow and open feature/docs groups"
+    "note": "added 2026-12-14 on owner direction for Round 11 closure (full truth and completeness docs audit); overlap admitted (R11-DOCS-SCREENSHOTS, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2, R11-AI-SETUP-ASSISTANT-P3, R11-OPTIONS-FLOW-CONSOLIDATION): owner directive 2026-12-14: sequenced after options-flow and open feature/docs groups | set-files files ['README.md', 'docs/setup.md', 'docs/configuration.md', 'docs/dashboard-card.md', 'docs/how-it-works.md', 'docs/heat-curve.md', 'docs/ecl110.md', 'docs/automations.md', 'docs/architecture.md', 'docs/CONTRIBUTING.md', 'tests/doc_claims.py', 'dev/audit/config/supported_installs.json'] -> ['README.md', 'docs/setup.md', 'docs/configuration.md', 'docs/dashboard-card.md', 'docs/how-it-works.md', 'docs/heat-curve.md', 'docs/ecl110.md', 'docs/automations.md', 'docs/architecture.md', 'docs/CONTRIBUTING.md', 'tests/doc_claims.py', 'dev/audit/config/supported_installs.json', 'docs/index.html', 'DISCLAIMER.md', 'ROADMAP.md', 'blueprints/automation/charge_ev_from_grid_headroom.yaml', 'blueprints/automation/economy_mode_on_price_peak.yaml', 'blueprints/automation/notifications.yaml', 'blueprints/automation/notify_on_manual_plan.yaml', 'blueprints/automation/notify_wood_cheaper_window.yaml', 'tests/closures.json', 'tests/entities.py', 'docs/img/card/advisor-dark.png', 'docs/img/card/advisor-light.png', 'docs/img/card/setup-dark.png', 'docs/img/card/setup-light.png', 'docs/img/setup/01-first-screen.png', 'docs/img/setup/02-optional-sensors.png', 'docs/img/setup/03-menu.png', 'docs/img/setup/04-quick-setup.png', 'docs/img/setup/05-prefill-offer.png', 'docs/img/setup/06-prefill-result.png', 'docs/img/setup/07-wizard-temperatures.png', 'docs/img/setup/08-setup-overview.png'] (cite design-verdict/r11-docs-truth-audit@ea871f3405)"
    },
    "issues": [],
    "fixes": []
