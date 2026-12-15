@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-15T07:40:09Z",
-  "note": "claimed; dispatching"
+  "worker_conv": "68a5eef7a327c996ea2c5d76e9b7a62a",
+  "updated_at": "2026-12-15T07:40:31Z",
+  "note": "merge-main reconcile started"
 }
