@@ -7104,6 +7104,13 @@ for _crd_name, _crd_kw in (("natural", {}), ("no buffer volume", {"config": {"bu
             and _cr_site(_crd) == "_self_priced_rounds",
             f"{_crd.ok[2]}; descended arms {_crd.desc}; rounds {len(getattr(_crd, 'rounds', []))}")
 
+_crd_loopa = _cr_solve(force=False, opt={"clamp_planned_levels": True, **_CR_STOPS},
+                       extra=[*_CR_DESC, (_wf_mod, "_avoid_priced_switches", lambda *a, **k: a[6])])
+R.check("clamped, priced stops on a coil still converges within both P1 caps without switch adoption (loop A alone)",
+        _crd_loopa.ok[:2] == (True, True) and _cr_ships_round(_crd_loopa, 0)
+        and len(getattr(_crd_loopa, "rounds", [])) == 1 and _cr_site(_crd_loopa) == "_self_priced_rounds",
+        f"{_crd_loopa.ok[2]}; rounds {len(getattr(_crd_loopa, 'rounds', []))}")
+
 
 # Synthetic warm-start S0 drift on descended arms (warm_start is None scaled 0.25x, simulating SIMD basin
 # divergence): base fails P1 while self-pricing absorbs the shift and keeps both P1 caps at 0.0000 K.
@@ -7138,7 +7145,7 @@ def _cr_dflip(planner, h, p_max, **k):
 
 _crd5 = _cr_solve(force=False, extra=[*_CR_DESC, (_wf_mod, "_dhw_build", _cr_dflip)])
 R.check("a descended arm whose self-pricing rounds do not converge ships its last round, never withdrawn",
-        _crd5.desc == ["both"] and getattr(_crd5, "dflips", 0) == 3 and len(getattr(_crd5, "rounds", [])) == 1
+        _crd5.desc == ["both"] and getattr(_crd5, "dflips", 0) == 9 and len(getattr(_crd5, "rounds", [])) == 1
         and _crd5.rounds[0][1].plan[1] is getattr(_crd5, "dlast", None)
         and _crd5.shipped.kept[1] is _crd5.rounds[0][1].requirement
         and not np.any(np.asarray(_crd5.shipped.dhw) > 0),
@@ -7277,6 +7284,9 @@ with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full
     _wf_mod._self_priced_rounds(_cr_sr_opt, _cr_sr_h, SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: np.zeros(4)),
                                 lambda d, s: (s, "ok", 0.0), 6.0, (_cr_sr_sp, _cr_sr_dhw, "ok"), None)
 _cr_sr_calls: list[int] = []
+_cr_sr_wt_calls: list[int] = []
+_cr_sr_fb_builds: list[int] = []
+_cr_sr_fb_spaces: list[int] = []
 with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full(4, 6.0)), \
         _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, s, d, pm: (s, np.asarray(d, float), s)), \
         _sa_mk.patch.object(_wf_mod, "_dhw_build", lambda p, h, pm, **k: (
@@ -7284,9 +7294,30 @@ with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full
             or SimpleNamespace(schedule=np.full(4, 1.0 + 1e-5 * len(_cr_sr_calls)), draw_rates=None), "r_conv")):
     _wf_mod._self_priced_rounds(_cr_sr_opt, _cr_sr_h, SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: np.zeros(4)),
                                 lambda d, s: (s, "ok", 0.0), 6.0, (np.zeros(4), np.zeros(4), "ok"), None)
+with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full(4, 6.0)), \
+        _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, s, d, pm: (s, np.asarray(d, float), s)), \
+        _sa_mk.patch.object(_wf_mod, "_dhw_build", lambda p, h, pm, **k: (
+            _cr_sr_wt_calls.append(len(_cr_sr_wt_calls))
+            or SimpleNamespace(schedule=np.full(4, 1.0 + 1e-5 * len(_cr_sr_wt_calls)), draw_rates=None), "r_wt")):
+    _wf_mod._self_priced_rounds(
+        _cr_sr_opt, _cr_sr_h,
+        SimpleNamespace(_dhw_coil_wood_forecast=lambda h, s, d: np.full(4, 0.5 if float(d[0]) >= 1.0 + 2e-5 - 1e-9 else 0.0)),
+        lambda d, s: (s, "ok", 0.0), 6.0, (np.zeros(4), np.zeros(4), "ok"), None)
+with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full(4, 6.0)), \
+        _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, s, d, pm: (s, np.asarray(d, float), s)), \
+        _sa_mk.patch.object(_wf_mod, "_dhw_build", lambda p, h, pm, **k: (
+            _cr_sr_fb_builds.append(len(_cr_sr_fb_builds))
+            or SimpleNamespace(schedule=np.full(4, 1.0 if len(_cr_sr_fb_builds) % 2 else 2.0), draw_rates=None), "r_fb")):
+    _cr_sr_fb_out = _wf_mod._self_priced_rounds(
+        _cr_sr_opt, _cr_sr_h,
+        SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: np.full(4, float(min(len(_cr_sr_fb_builds), 6)))),
+        lambda d, s: _cr_sr_fb_spaces.append(len(_cr_sr_fb_spaces)) or (s, "ok", 9.9),
+        6.0, (np.zeros(4), np.zeros(4), "ok"), None)
 R.check("_self_priced_rounds pins space_demand at dhw > 1e-6 and space >= headroom - 1e-3, and breaks on W convergence",
-        _cr_sr_seen == [[6.0, 5.0, 1.0, 5.0]] and len(_cr_sr_calls) == 2,
-        f"demands {_cr_sr_seen}; conv calls {len(_cr_sr_calls)}")
+        _cr_sr_seen == [[6.0, 5.0, 1.0, 5.0]] and len(_cr_sr_calls) == 2 and len(_cr_sr_wt_calls) == 3
+        and len(_cr_sr_fb_builds) == 7 and len(_cr_sr_fb_spaces) == 6 and _cr_sr_fb_out.score is None,
+        f"demands {_cr_sr_seen}; conv calls {len(_cr_sr_calls)}; wt {len(_cr_sr_wt_calls)}; "
+        f"fb {len(_cr_sr_fb_builds)}/{len(_cr_sr_fb_spaces)} score={_cr_sr_fb_out.score}")
 
 # The candidate pass builds at the coil read it is handed, else at the zero-power forecast (the no-coil and
 # all-off paths), on the switch fixture above.
