@@ -2,6 +2,6 @@
   "state": "claimed",
   "worker": "cloud-1",
   "worker_conv": "40d80b6b768a47eba21f8ea41b17dffb",
-  "updated_at": "2026-12-15T05:48:59Z",
-  "note": "entities.py and features.py closures recorded; features_plan.py strace recording"
+  "updated_at": "2026-12-15T06:05:17Z",
+  "note": "closures merged; running ci_predict.py --base origin/main"
 }
