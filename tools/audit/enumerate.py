@@ -55,7 +55,7 @@ nothing), so it leaves out PRODUCTION's universes, whose gates import the integr
 requirements; tests/doc_claims.py runs their arms as self_test(production=True), which
 `--self-test --production` runs from an interpreter the integration imports in.
 """
-import argparse, ast, collections, collections.abc, contextlib, importlib, inspect, io, itertools, json, os, re, shutil, subprocess, sys, tempfile, types
+import argparse, ast, collections, collections.abc, contextlib, dataclasses, importlib, inspect, io, itertools, json, os, re, shutil, subprocess, sys, tempfile, types
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -671,6 +671,21 @@ def si_gate(mod, spec):
                              f"read {sorted(views[0].log)}, {got[0]} empty, {got[1]} on one step")
             return got[0]
         return k5
+    if kind == "k6":
+        producer, cfg_cls, params_cls = si_symbol(mod, spec["producer"]), si_symbol(mod, "entry_config.EntryConfig"), si_symbol(mod, "thermal_model.ThermalParameters")
+        call, key = spec["call"], si_key(mod, spec["entity"])
+
+        class _Hass:
+            def __init__(self, st, eid):
+                self.states = types.SimpleNamespace(get=lambda target: st if target == eid else None)
+
+        def k6(c):
+            m, now = si_mapping(c), datetime.now(timezone.utc)
+            eid = m.get(key)
+            st = types.SimpleNamespace(entity_id=eid, state=spec["value"], attributes={"unit_of_measurement": spec["unit"]}, last_updated=now, last_changed=now) if eid else None
+            p = params_cls.from_config(m)
+            return getattr(dataclasses.replace(p, **producer(_Hass(st, eid), cfg_cls.from_mapping(m), p, now)), call) is not None
+        return k6
     raise Refuse(f"{INSTALLS}: unknown gate kind {kind!r} in {spec}")
 
 
@@ -1217,11 +1232,22 @@ def si_self_test(arm):
                             ("the indoor sensor and the room list bundled in one axis", lambda d: _si_bundle(d, "indoor", "rooms")),
                             ("the mixing valve and the buffer tank bundled in one axis", lambda d: _si_bundle(d, "buffer", "valve")),
                             ("a k5 projection declaring a field it does not read",
-                             lambda d: next(r for r in d["rows"] if r["gate"]["kind"] == "k5")["gate"].update(reads=["show_whatif", "cheaper"]))):
+                             lambda d: next(r for r in d["rows"] if r["gate"]["kind"] == "k5")["gate"].update(reads=["show_whatif", "cheaper"])),
+                            ("a buffer-room probe gate true on the number fallback (empty-M refusal)",
+                             lambda d: next(r for r in d["rows"] if r["id"] == "buffer-room-sensor")["gate"].update(call="buffer_room_temp"))):
             reg = json.loads((root / INSTALLS).read_text())
             edit(reg)
             (t / INSTALLS).write_text(json.dumps(reg))
             arm(f"si {label} is refused", _si_refused(t), "Refuse")
+        mod = si_production()
+        k6_row = next(r for r in json.loads((root / INSTALLS).read_text())["rows"] if r["id"] == "buffer-room-sensor")
+        k6_on_0 = si_gate(mod, {**k6_row["gate"], "value": "0.0"})
+        k6_unavail = si_gate(mod, {**k6_row["gate"], "value": "unavailable"})
+        k6_other = si_gate(mod, k6_row["gate"])
+        ent = si_key(mod, k6_row["gate"]["entity"])
+        arm("si k6 is True at 0.0 C (is not None, not truthy) and False when unavailable or unconfigured",
+            (k6_on_0({ent: "sensor.buffer_room"}), k6_unavail({ent: "sensor.buffer_room"}), k6_other({})),
+            (True, False, False))
     finally:
         shutil.rmtree(t, ignore_errors=True)
 
