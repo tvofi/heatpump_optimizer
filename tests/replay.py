@@ -1634,7 +1634,91 @@ def sanitiser_checks(paths: list[Path]) -> list[tuple[str, bool, str]]:
     res.append(("control:sanitise_clears",
                 not export.violations(export.sanitise(raw, conf, dropped), conf),
                 f"dropped {len(dropped)} value(s)"))
-    return res + leak_probes() + tibber_price_checks() + away_toggle_checks() + recorder_checks() + mask_checks() + leak_copy_checks() + cut_day_checks()
+    return res + leak_probes() + tibber_price_checks() + away_toggle_checks() + recorder_checks() + mask_checks() + leak_copy_checks() + cut_day_checks() + pv_forecast_checks()
+
+
+def pv_forecast_checks() -> list[tuple[str, bool, str]]:
+    """Replay canonicalisation round-trip (g2), by-path load, and r3c tuple *_entities redaction."""
+    from datetime import datetime, timedelta, timezone
+    import importlib.util
+    import numpy as np
+    import export
+    from heatpump_optimizer import diagnostics, pv_forecast
+
+    t0 = datetime(2026, 6, 15, 0, 0, tzinfo=timezone.utc)
+    starts = [t0 + timedelta(minutes=15 * i) for i in range(4)]
+    raw_cases = {
+        "detailedForecast": {
+            "detailedForecast": [
+                {"period_start": t0.isoformat(), "pv_estimate": 1.2},
+                {"period_start": (t0 + timedelta(minutes=30)).isoformat(), "pv_estimate": 2.4},
+            ]
+        },
+        "detailedHourly": {
+            "detailedHourly": [
+                {"period_start": t0.isoformat(), "pv_estimate": 1.5},
+                {"period_start": (t0 + timedelta(minutes=60)).isoformat(), "pv_estimate": 2.0},
+            ]
+        },
+        "watts": {
+            "watts": {
+                t0.isoformat(): 0.0,
+                (t0 + timedelta(minutes=30)).isoformat(): 600.0,
+                (t0 + timedelta(minutes=60)).isoformat(): 1200.0,
+            }
+        },
+        "canonical_wh": {
+            "unit_of_measurement": "Wh",
+            "forecast": [
+                {"start": t0.isoformat(), "end": (t0 + timedelta(minutes=30)).isoformat(), "value": 500.0},
+                {"start": (t0 + timedelta(minutes=30)).isoformat(), "end": (t0 + timedelta(minutes=60)).isoformat(), "value": 1000.0},
+            ],
+        },
+    }
+    conf = export.entry_keys(*export.default_const_paths())
+    res: list[tuple[str, bool, str]] = []
+    for name, raw_attrs in raw_cases.items():
+        dropped: list[str] = []
+        raw_doc = {
+            "format": export.FORMAT,
+            "entry": {"data": {"pv_forecast_entities": ["sensor.pv_fc"]}, "options": {}},
+            "states": {"sensor.pv_fc": [[t0.isoformat(), "0", raw_attrs, None]]},
+        }
+        san = export.sanitise(raw_doc, conf, dropped)
+        san_attrs = san["states"]["sensor.pv_fc"][0][2]
+        v_bad = export.violations(san, conf)
+        r_raw, u_raw, k_raw, _ = export._doc.parse_pv_forecast_attributes(raw_attrs)
+        r_san, u_san, k_san, _ = export._doc.parse_pv_forecast_attributes(san_attrs)
+        s_raw, c_raw, _ = pv_forecast.map_to_grid(r_raw, u_raw, k_raw, starts, 15)
+        s_san, c_san, _ = pv_forecast.map_to_grid(r_san, u_san, k_san, starts, 15)
+        eq = (not v_bad and list(c_raw) == list(c_san) and np.allclose(s_raw, s_san, atol=1e-9))
+        res.append((f"pv_forecast:roundtrip_{name}", bool(eq), f"violations={v_bad} c={list(c_san)}"))
+
+    # By-path load of replay_doc.py runs with no sibling imports in its module namespace.
+    doc_path = Path(export._doc.__file__)
+    spec = importlib.util.spec_from_file_location("_standalone_replay_doc", doc_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    rows, unit, kind, err = mod.parse_pv_forecast_attributes(raw_cases["detailedForecast"])
+    res.append((
+        "pv_forecast:bypath_replay_doc",
+        err is None and len(rows) == 2 and unit == "kW" and kind == "period",
+        f"rows={len(rows or ())} unit={unit} kind={kind} err={err}",
+    ))
+
+    # r3c: diagnostics._without_private_ids and replay_doc._entry_shape handle tuple *_entities.
+    redacted = diagnostics._without_private_ids({
+        "room_temperature_entities": ("person.alice", "sensor.room_1"),
+        "pv_forecast_entities": ("calendar.work", "sensor.pv_fc"),
+    })
+    res.append((
+        "pv_forecast:r3c_tuple_entities_redacted",
+        list(redacted["room_temperature_entities"]) == [diagnostics.REDACTED, "sensor.room_1"]
+        and list(redacted["pv_forecast_entities"]) == [diagnostics.REDACTED, "sensor.pv_fc"]
+        and export._doc._entry_shape("pv_forecast_entities", ("sensor.a", "bad id")) == ["sensor.a"],
+        repr(redacted),
+    ))
+    return res
 
 
 #: The review of #1508's leak probe (the first eleven): shapes of private data a recorder
