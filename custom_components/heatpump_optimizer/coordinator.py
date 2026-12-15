@@ -105,6 +105,7 @@ from .const import (
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET_ENTITY,
+    CONF_BUFFER_ROOM_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
     CONF_DHW_DISINFECTION_SWITCH_ENTITY,
     CONF_DHW_SCHEDULE_ENABLED,
@@ -227,7 +228,7 @@ from .fabric_learning import (
     HOUSE_LOSS_ALPHA,
     HeatLossLearned,
     LEARNER_TRUST_REGION as _LEARNER_TRUST_REGION,
-    carried_lower_zone,
+    carried_lower_zone, opening_lower_interval, slab_prior,
     fold_buffer_cooling,
     fold_house_heat_loss,
     fold_internal_gains,
@@ -1140,18 +1141,20 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
 
     The room stand-in opened every replay cold of that zone, learnt as house loss: the replay carries it (``carried_lower_zone``)
     for its readers, the house learner and a counter span opened here, neither folding without a room (``learner_room_unread``).
+    Until a replay has carried it this setup (``LOWER_ZONE_CARRIED``), the interval opens at ``lower_zone_at_rest``.
     """
     ctx, opening = _ctx_of(coord), coord._last_house_sample
     interval: FabricInterval | None = coord._close_fabric_interval()
     if opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
+        interval = opening_lower_interval(interval, coord._thermal_model, coord._current_weather())
         end = interval and await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h,
                                                   "Lower zone carry", _interval_measured_heat_kw(coord))
-        coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end)
+        coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end, coord._thermal_model)
     return interval
 
 
-async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) -> float | None:
-    """The unsensed slab, advanced from ``prior`` by the heat the meter says was delivered.
+async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, interval: FabricInterval | None = None) -> float | None:
+    """The unsensed slab, advanced from ``prior`` (at ``interval``'s opening lower zone) by the heat delivered.
 
     The plan's trajectory advances it by the heat COMMANDED; a pump drawing
     less left the difference in the slab, for the house learner to book as
@@ -1171,7 +1174,7 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) ->
         space_served=a.observed or signals.space_heat or not signals.mode_observed,
     )
     if kw is not None and prior_at is not None and 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS and (state := await _replay_interval(
-        coord, prior, kw, prior_at, dt_h, "Slab estimate",
+        coord, slab_prior(prior, interval), kw, prior_at, dt_h, "Slab estimate",
         _interval_measured_heat_kw(coord),
     )) is not None:
         return float(state.slab_temperature)
@@ -2971,6 +2974,18 @@ def _dhw_inlet_c(hass: HomeAssistant, entity_id: Any) -> float | None:
     return value if value is not None and -5.0 <= value <= 35.0 else None
 
 
+def _live_sensor_fields(hass: HomeAssistant, config: EntryConfig, params: ThermalParameters, now: datetime) -> dict[str, Any]:
+    """The model's live-sensor corrections, each falling back to its configured value, never a guess.
+
+    The inlet probe wins over the seasonal model (amplitude zero: the configured mean); the
+    buffer-room probe, read under the staleness rules, over ``None`` (``buffer_room_temp``'s tank room).
+    """
+    inlet = _dhw_inlet_c(hass, config.dhw_inlet_entity)
+    room = entry_reader(hass, config, now=dt_util.utcnow).read(CONF_BUFFER_ROOM_TEMP_ENTITY)
+    return {"dhw_inlet_current": params.seasonal_inlet_temp(now.timetuple().tm_yday) if inlet is None else inlet,
+            "buffer_room_current": room.value if room.ok else None}
+
+
 def _unit_scale_of(state: Any, attribute: str, table: dict[Any, float]) -> float:
     """Factor converting a weather entity's ``attribute`` unit to the model's.
 
@@ -4336,11 +4351,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         aperture_on = ctx._config.solar_aperture_learning_enabled
         gains_on = ctx._config.internal_gains_learning_enabled
-        # The inlet: live sensor wins, then the seasonal model, whose
-        # default amplitude of zero keeps it at the configured mean.
-        inlet = _dhw_inlet_c(self.hass, ctx._config.dhw_inlet_entity)
-        if inlet is None:
-            inlet = ctx._thermal_params.seasonal_inlet_temp(now.timetuple().tm_yday)
         return {
             "solar_aperture_scale": (
                 float(self._solar_aperture["scale"])
@@ -4353,7 +4363,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 if gains_on and self._internal_gains_profile is not None
                 else None
             ),
-            "dhw_inlet_current": inlet,
+            **_live_sensor_fields(self.hass, ctx._config, ctx._thermal_params, now),
             # #1067: what a direct plant's priced flow is read against (inert off).
             "flow_curve_bias": self._flow_bias.bias_k,
             "flow_curve_indoor_target": self.target_temperature,
@@ -5603,7 +5613,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
         fold = fold_buffer_cooling(
             self._buffer_cooling_rate, previous_temp, buffer_temp, dt_h, self._buffer_cooling_bounds(),
-            getattr(self, "_ctx", self)._thermal_params.tank_room_temp)
+            getattr(self, "_ctx", self)._thermal_params.buffer_room_temp)
         if fold is None:
             return
         observed, rate = fold
@@ -5799,7 +5809,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._cop_samples // 10 != cop_samples_before // 10:  # a release can fold several
             await self._async_save_thermal_learning()
         await boost.persist_room_source(self, self.effective_config, throttle=True)
-        return await _propagated_slab(self, prior, prior_at) if slab_unsensed else None
+        return await _propagated_slab(self, prior, prior_at, interval) if slab_unsensed else None
 
     async def _async_learn_lower_floor_loss(
         self, interval: FabricInterval | None, span_heat_kw: float | None = None
@@ -6553,7 +6563,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         lower_floor = reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY)
         if lower_floor.ok:
             state.lower_floor_temperature = lower_floor.value
-        elif floor_return.ok:
+        else:
             state.lower_floor_temperature = state.room_temperature
         self._audit_lower_floor_sensor()
         self._audit_comfort_band()
@@ -6700,6 +6710,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         slab_sensed = slab_seed.judge(self._config_notices, self.hass, floor_return,
                                       _ctx_of(self)._current_state.room_temperature, self._pump_signals, loop_stopped)
+        # Seed Cycle 0 before _async_learn_interval snapshots _last_house_sample (#4239, R11-D12-TWOZONE-LEARNER-P2).
+        if not slab_sensed and self.slab_keep.noted is None:
+            _ctx_of(self).publish(self, slab_temperature=await self.slab_keep.async_first_seed(
+                dt_util.now(), _ctx_of(self)._current_state, _ctx_of(self)._thermal_params))
         # The fabric model refined by how the interval went: last, on the full state.
         seed = await self._async_learn_interval(prior, slab_unsensed=not slab_sensed)
 
@@ -6709,16 +6723,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._thermal_model.update_ecl110_displace_state(state, float(displace_cmd), _ctx_of(self)._opt_config.dt_hours)
             self._ecl110_current_displace = state.ecl110_displace_command
 
-        # Last resort: the lower zone from the room; the slab, on this setup's first
-        # unsensed cycle, from the kept estimate, else room + 1 K (slab_keep, #4239).
-        # A stale or refused READING (slab_seed) takes this absent path.
-        if not slab_sensed:
-            if not lower_floor.ok:
-                state.lower_floor_temperature = state.room_temperature
-            if seed is not None:
-                state.slab_temperature = seed
-            elif self.slab_keep.noted is None:
-                state.slab_temperature = await self.slab_keep.async_first_seed(dt_util.now(), state, _ctx_of(self)._thermal_params)
+        if not slab_sensed and seed is not None:
+            state.slab_temperature = seed
         await self.slab_keep.async_note_cycle(state.slab_temperature, dt_util.now())
         _ctx_of(self).publish(self, state)
         self._refresh_model_corrections()
@@ -7144,12 +7150,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         datable = [(ts, values) for ts, values in parsed if ts is not None]
         timed = sorted(datable, key=lambda item: item[0])
-        outdoor: list[float] = []
-        wind: list[float] = []
-        precipitation: list[float] = []
-        solar: list[float] = []
-        humidity: list[float] = []
-
+        rows: list[tuple[float, float, float, float, float]] = []
         if timed:
             starts = [ts for ts, _ in timed]
             for step_start in step_starts:
@@ -7157,22 +7158,23 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # entry the first is the best information there is, and past
                 # the last the caller pads flat anyway.
                 idx = max(0, bisect_right(starts, step_start) - 1)
-                temp, gust, rain, irradiance, rh = timed[idx][1]
-                outdoor.append(temp)
-                wind.append(gust)
-                precipitation.append(rain)
-                solar.append(irradiance)
-                humidity.append(rh)
+                rows.append(timed[idx][1])
         else:
             # No timestamps at all: the old positional assumption, hourly
             # entries starting now.
-            for _, (temp, gust, rain, irradiance, rh) in parsed:
-                for _ in range(4):
-                    outdoor.append(temp)
-                    wind.append(gust)
-                    precipitation.append(rain)
-                    solar.append(irradiance)
-                    humidity.append(rh)
+            for _, row in parsed:
+                rows.extend((row,) * 4)
+        outdoor: list[float] = []
+        wind: list[float] = []
+        precipitation: list[float] = []
+        solar: list[float] = []
+        humidity: list[float] = []
+        for temp, gust, rain, irradiance, rh in rows:
+            outdoor.append(temp)
+            wind.append(gust)
+            precipitation.append(rain)
+            solar.append(irradiance)
+            humidity.append(rh)
 
         health = getattr(self, "_input_health", None)
         outdoor = hold_current_hour(

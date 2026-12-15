@@ -206,8 +206,6 @@ def _nonneg_or(value: float | None, default: float) -> float:
 
 
 def _as_entry_config(config: Mapping[str, Any] | EntryConfig | None) -> EntryConfig:
-    if isinstance(config, EntryConfig):
-        return config
     return EntryConfig.from_mapping(config or {})
 
 
@@ -323,16 +321,14 @@ def _integrate_flag_stored(
     delivered = 0.0
     burn_left = max(0.0, spec.burn_hours - t0_h)
     burn_dt = min(dt_h, burn_left)
-    if burn_dt > 0.0:
-        decay = math.exp(-burn_dt / tau)
-        e_next = charge_kw * tau + (e - charge_kw * tau) * decay
-        delivered += max(0.0, charge_kw * burn_dt + e - e_next)
-        e = max(0.0, e_next)
+    decay = math.exp(-burn_dt / tau)
+    e_next = charge_kw * tau + (e - charge_kw * tau) * decay
+    delivered += max(0.0, charge_kw * burn_dt + e - e_next)
+    e = max(0.0, e_next)
     tail_dt = dt_h - burn_dt
-    if tail_dt > 0.0:
-        e_next = max(0.0, e * math.exp(-tail_dt / tau))
-        delivered += max(0.0, e - e_next)
-        e = e_next
+    e_next = e * math.exp(-tail_dt / tau)
+    delivered += e - e_next
+    e = e_next
     return e, delivered, e / tau
 
 
