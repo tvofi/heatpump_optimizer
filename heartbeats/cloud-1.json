@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T01:02:27Z",
+  "updated_at": "2026-12-15T01:10:15Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-15T01:02:27Z",
-      "step": "running archscore/score.py --diff origin/main"
+      "last_activity_at": "2026-12-15T01:10:15Z",
+      "step": "running archscore/score.py on Part 2 head"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-15T01:02:27Z",
-      "step": "running ref_privacy.py --check before handoff"
+      "last_activity_at": "2026-12-15T01:10:15Z",
+      "step": "running entities slice check for PR #4297"
     },
     {
       "id": "rev-4295-72302d37",
       "role": "reviewer",
       "started_at": "2026-12-15T00:44:55Z",
-      "last_activity_at": "2026-12-15T01:02:27Z",
-      "step": "running doc_claims and config/parameter checks"
+      "last_activity_at": "2026-12-15T01:10:15Z",
+      "step": "running PR #4295 synthetic-dhw-only replay head check"
     }
   ],
-  "load_avg": "3.43",
-  "mem_free_mb": 6146,
-  "note": "3/3 active (at cap; holding drev-docs-truth-r2 and fix-docs-screenshots-card); 0 free slots"
+  "load_avg": "3.30",
+  "mem_free_mb": 6324,
+  "note": "3/3 active (at cap; holding drev-options-flow-r2 and fix-docs-screenshots-card); 0 free slots"
 }
