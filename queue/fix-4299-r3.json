@@ -1,0 +1,15 @@
+{
+  "id": "fix-4299-r3",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "r11-antigravity-local-ports",
+  "pr": 4299,
+  "head": "48590021fc35313a23c549b0a99227a855082e6f",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4299-r3.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-antigravity-local-ports",
+    "refs/heads/handoff-body/r11-antigravity-local-ports"
+  ],
+  "created_at": "2026-12-15T00:23:27Z"
+}
