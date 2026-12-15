@@ -52,7 +52,7 @@ protanopia or tritanopia, and every series reads at 3:1 against its panel.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/card/tile-dark.png">
-  <img alt="The dashboard tile: the dusk mark and title with an Idle status pill, a two-by-two grid of tiles reading price now, planned heating, plan cost and indoor temperature, the savings and score tiles, the folded Plan by reason and Why now headers with their one-line summaries, and the plan chart" src="img/card/tile-light.png">
+  <img alt="The dashboard tile: the dusk mark and title with a Heating space+DHW status pill, a two-by-two grid of tiles reading price now, planned heating, plan cost and indoor temperature, the savings and score tiles, the folded Plan by reason and Why now headers with their one-line summaries, and the plan chart" src="img/card/tile-light.png">
 </picture>
 
 The screenshots on this page are the shipped card, rendered in a headless
