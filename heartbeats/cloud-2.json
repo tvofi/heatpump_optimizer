@@ -1,9 +1,9 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T01:37:54Z",
+  "updated_at": "2026-12-15T01:37:58Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-14T22:47:25Z",
       "last_activity_at": "2026-12-15T01:37:54Z",
       "step": "running harness_headers.py and doc_claims.py on PR #4301"
+    },
+    {
+      "id": "design-docs-truth-r3",
+      "role": "designer",
+      "started_at": "2026-12-15T01:37:54Z",
+      "last_activity_at": "2026-12-15T01:37:54Z",
+      "step": "claimed; dispatching designer revision r3 for R11-DOCS-TRUTH-AUDIT"
     }
   ],
-  "load_avg": "2.66",
-  "mem_free_mb": 6852,
-  "note": "polling queue; 2 active subagent(s)"
+  "load_avg": "2.76",
+  "mem_free_mb": 6850,
+  "note": "polling queue; 3 active subagent(s)"
 }
