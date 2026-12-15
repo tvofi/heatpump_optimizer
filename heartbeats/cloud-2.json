@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T00:52:35Z",
+  "updated_at": "2026-12-15T00:59:28Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T00:52:35Z",
-      "step": "running mutation_table --pin-killed --scripts tests/features_surface.py on PR #4298"
+      "last_activity_at": "2026-12-15T00:59:28Z",
+      "step": "inspecting features_surface mutation_table shard output on PR #4298"
     },
     {
       "id": "fix-4301-wood",
       "role": "fixer",
       "started_at": "2026-12-14T22:47:25Z",
-      "last_activity_at": "2026-12-15T00:52:35Z",
-      "step": "running tests/features_surface.py verification on PR #4301"
+      "last_activity_at": "2026-12-15T00:59:28Z",
+      "step": "running node tests/card.mjs verification on PR #4301"
     },
     {
       "id": "design-options-flow-r2",
       "role": "designer",
       "started_at": "2026-12-15T00:44:55Z",
-      "last_activity_at": "2026-12-15T00:52:35Z",
-      "step": "auditing repo references and updating options-flow consolidation design"
+      "last_activity_at": "2026-12-15T00:59:28Z",
+      "step": "revising options-flow consolidation design.md (R11-OPTIONS-FLOW-CONSOLIDATION)"
     }
   ],
-  "load_avg": "3.88",
-  "mem_free_mb": 6121,
+  "load_avg": "2.44",
+  "mem_free_mb": 6346,
   "note": "polling queue; 3 active subagent(s)"
 }
