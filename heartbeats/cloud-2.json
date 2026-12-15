@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T03:44:02Z",
+  "updated_at": "2026-12-15T03:50:52Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T03:44:02Z",
-      "step": "pin_shard candidates"
+      "last_activity_at": "2026-12-15T03:50:51Z",
+      "step": "running verification / dependents"
     },
     {
       "id": "fix-4301-wood",
       "role": "fixer",
       "started_at": "2026-12-14T22:47:25Z",
-      "last_activity_at": "2026-12-15T03:44:02Z",
+      "last_activity_at": "2026-12-15T03:50:51Z",
       "step": "running verification / dependents"
     },
     {
       "id": "fix-n-confounded-learner",
       "role": "fixer",
       "started_at": "2026-12-15T03:01:48Z",
-      "last_activity_at": "2026-12-15T03:44:02Z",
-      "step": "working on #3760 and #4290"
+      "last_activity_at": "2026-12-15T03:50:51Z",
+      "step": "running verification / dependents"
     }
   ],
-  "load_avg": "2.30",
-  "mem_free_mb": 6571,
+  "load_avg": "3.51",
+  "mem_free_mb": 5636,
   "note": "polling queue; 3 active subagent(s)"
 }
