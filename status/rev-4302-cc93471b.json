@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-15T01:51:53Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "1c5481981be1c1438b9ab8b1fad50349",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4302-b75ea45a",
+    "refs/heads/review/4302"
+  ],
+  "updated_at": "2026-12-15T02:44:44Z",
+  "note": "verdict blocked cc93471b (0b4332d35) pushed to probe/rev-4302-b75ea45a & review/4302; .agents/hooks.json wrapper, agy_hook_bridge injectSteps, 41 unpinned mutants; ref_privacy green"
 }

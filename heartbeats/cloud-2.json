@@ -1,33 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T02:40:35Z",
+  "updated_at": "2026-12-15T02:44:44Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T02:40:35Z",
-      "step": "running final verification and handoff prep on PR #4298"
+      "last_activity_at": "2026-12-15T02:44:44Z",
+      "step": "running final verification & handoff prep on PR #4298"
     },
     {
       "id": "fix-4301-wood",
       "role": "fixer",
       "started_at": "2026-12-14T22:47:25Z",
-      "last_activity_at": "2026-12-15T02:40:35Z",
-      "step": "running node tests/card.mjs verification on PR #4301"
-    },
-    {
-      "id": "rev-4302-cc93471b",
-      "role": "reviewer",
-      "started_at": "2026-12-15T01:51:55Z",
-      "last_activity_at": "2026-12-15T02:40:35Z",
-      "step": "running tools/audit/check_scopes.py on PR #4302"
+      "last_activity_at": "2026-12-15T02:44:44Z",
+      "step": "running tests/config_flow_steps.py verification on PR #4301"
     }
   ],
-  "load_avg": "3.62",
-  "mem_free_mb": 6665,
-  "note": "polling queue; 3 active subagent(s)"
+  "load_avg": "2.18",
+  "mem_free_mb": 6582,
+  "note": "polling queue; 2 active subagent(s)"
 }
