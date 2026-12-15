@@ -228,7 +228,7 @@ from .fabric_learning import (
     HOUSE_LOSS_ALPHA,
     HeatLossLearned,
     LEARNER_TRUST_REGION as _LEARNER_TRUST_REGION,
-    carried_lower_zone,
+    carried_lower_zone, opening_lower_interval, slab_prior,
     fold_buffer_cooling,
     fold_house_heat_loss,
     fold_internal_gains,
@@ -1137,18 +1137,20 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
 
     The room stand-in opened every replay cold of that zone, learnt as house loss: the replay carries it (``carried_lower_zone``)
     for its readers, the house learner and a counter span opened here, neither folding without a room (``learner_room_unread``).
+    Until a replay has carried it this setup (``LOWER_ZONE_CARRIED``), the interval opens at ``lower_zone_at_rest``.
     """
     ctx, opening = _ctx_of(coord), coord._last_house_sample
     interval: FabricInterval | None = coord._close_fabric_interval()
     if opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
+        interval = opening_lower_interval(interval, coord._thermal_model, coord._current_weather())
         end = interval and await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h,
                                                   "Lower zone carry", _interval_measured_heat_kw(coord))
-        coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end)
+        coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end, coord._thermal_model)
     return interval
 
 
-async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) -> float | None:
-    """The unsensed slab, advanced from ``prior`` by the heat the meter says was delivered.
+async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, interval: FabricInterval | None = None) -> float | None:
+    """The unsensed slab, advanced from ``prior`` (at ``interval``'s opening lower zone) by the heat delivered.
 
     The plan's trajectory advances it by the heat COMMANDED; a pump drawing
     less left the difference in the slab, for the house learner to book as
@@ -1168,7 +1170,7 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) ->
         space_served=a.observed or signals.space_heat or not signals.mode_observed,
     )
     if kw is not None and prior_at is not None and 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS and (state := await _replay_interval(
-        coord, prior, kw, prior_at, dt_h, "Slab estimate",
+        coord, slab_prior(prior, interval), kw, prior_at, dt_h, "Slab estimate",
         _interval_measured_heat_kw(coord),
     )) is not None:
         return float(state.slab_temperature)
@@ -4914,8 +4916,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         def at(values: Any, index: int, fill: Any = None) -> Any:
             return values[index] if values and index < len(values) else fill
 
-        cfg = getattr(_ctx_of(self), "_config", None)
-        source_field = hybrid_source.step_price_field(cfg, hybrid_source.flags_of(self), getattr(self, "hass", None), entry_reader, dt_util.utcnow, cooling=cooling)
+        source_field = hybrid_source.step_price_field(getattr(_ctx_of(self), "_config", None), hybrid_source.flags_of(self), getattr(self, "hass", None), entry_reader, dt_util.utcnow, cooling=cooling)
         space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (result.space_cop, result.dhw_cop))
         space_forecast: list[SpaceForecastStep] = [
             {
@@ -5803,7 +5804,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await _async_learn_heat_span(self, clean)
         if self._cop_samples // 10 != cop_samples_before // 10:  # a release can fold several
             await self._async_save_thermal_learning()
-        return await _propagated_slab(self, prior, prior_at) if slab_unsensed else None
+        return await _propagated_slab(self, prior, prior_at, interval) if slab_unsensed else None
 
     async def _async_learn_lower_floor_loss(
         self, interval: FabricInterval | None, span_heat_kw: float | None = None
@@ -6556,7 +6557,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         lower_floor = reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY)
         if lower_floor.ok:
             state.lower_floor_temperature = lower_floor.value
-        elif floor_return.ok:
+        else:
             state.lower_floor_temperature = state.room_temperature
         self._audit_lower_floor_sensor()
         self._audit_comfort_band()
@@ -6703,6 +6704,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         slab_sensed = slab_seed.judge(self._config_notices, self.hass, floor_return,
                                       _ctx_of(self)._current_state.room_temperature, self._pump_signals, loop_stopped)
+        # Seed Cycle 0 before _async_learn_interval snapshots _last_house_sample (#4239, R11-D12-TWOZONE-LEARNER-P2).
+        if not slab_sensed and self.slab_keep.noted is None:
+            _ctx_of(self).publish(self, slab_temperature=await self.slab_keep.async_first_seed(
+                dt_util.now(), _ctx_of(self)._current_state, _ctx_of(self)._thermal_params))
         # The fabric model refined by how the interval went: last, on the full state.
         seed = await self._async_learn_interval(prior, slab_unsensed=not slab_sensed)
 
@@ -6712,16 +6717,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._thermal_model.update_ecl110_displace_state(state, float(displace_cmd), _ctx_of(self)._opt_config.dt_hours)
             self._ecl110_current_displace = state.ecl110_displace_command
 
-        # Last resort: the lower zone from the room; the slab, on this setup's first
-        # unsensed cycle, from the kept estimate, else room + 1 K (slab_keep, #4239).
-        # A stale or refused READING (slab_seed) takes this absent path.
-        if not slab_sensed:
-            if not lower_floor.ok:
-                state.lower_floor_temperature = state.room_temperature
-            if seed is not None:
-                state.slab_temperature = seed
-            elif self.slab_keep.noted is None:
-                state.slab_temperature = await self.slab_keep.async_first_seed(dt_util.now(), state, _ctx_of(self)._thermal_params)
+        if not slab_sensed and seed is not None:
+            state.slab_temperature = seed
         await self.slab_keep.async_note_cycle(state.slab_temperature, dt_util.now())
         _ctx_of(self).publish(self, state)
         self._refresh_model_corrections()
@@ -8036,10 +8033,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._mixing_valve_view,
         ):
             data = {**data, **view()}
-        data = {**data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self))}
+        ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
-        data = {**data, **_fold_away(self._away_state, data)}
-        data = {**data, **_energy_totals_view(self._energy_totals)}
+        data = {
+            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, data),
+            **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
+            **hybrid_source.coordinator_payload(
+                ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
+                thermal_params=ctx._thermal_params, thermal_model=self._thermal_model, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours),
+        }
         # The date the lifetime accumulators started: a number that answers
         # to no stated period reads as "very high", and this is the since.
         if self._energy_totals_since is None:
@@ -8056,7 +8058,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # diagnosis — one additive block, present even while everything in
         # it is gated off (it reads as empty/inert).
         data["insight"], data["freq_control"], data["currency"] = self._insight_view(), self._freq_view(), self.currency
-        ctx = _ctx_of(self)
         data["wood_fuel"] = wood_fuel_from_parts(
             ctx._config,
             external_heat=self._external_heat,
@@ -8068,9 +8069,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             local_tz=dt_util.DEFAULT_TIME_ZONE,
             partload_at=partload_factor,
         )
-        data.update(wood_fuel_price(ctx._config))
-        cooling = pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
-        data.update(hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), hass=self.hass, reader_fn=entry_reader, now_fn=dt_util.utcnow, thermal_params=ctx._thermal_params, thermal_model=self._thermal_model, result=result, cooling=cooling, partload_at=partload_factor, dt_hours=ctx._opt_config.dt_hours))
         # Only surface the manual-plan key while an override is actually active,
         # so a plan-free solve (the golden fixtures included) is byte-for-byte
         # unchanged from before this feature existed.
@@ -11039,14 +11037,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         cap_extra = None
         if "power_cap_kw" in overrides:
             cap_extra = np.full(len(horizon.prices), float(overrides["power_cap_kw"]))
-        whatif_cfg = quiet_windows.overridden_config(ctx._config, overrides)
-        _quiet = quiet_windows.compose_with_silent(cap_extra, whatif_cfg, ctx.hass.states.get, solve_at, len(horizon.prices), scratch_config.dt_hours, scratch_params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
+        _quiet = quiet_windows.compose_with_silent(cap_extra, quiet_windows.overridden_config(ctx._config, overrides), ctx.hass.states.get, solve_at, len(horizon.prices), scratch_config.dt_hours, scratch_params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
         wood_err, wood_kw, wood_sek = simulate_wood_slots(
             dict(overrides), ctx._config, len(horizon.prices), ctx._opt_config.dt_hours, solve_at)
         if wood_err:
             raise whatif.Refused(wood_err)
-        source, _ = hybrid_source.forecast(
-            whatif_cfg, hybrid_source.flags_of(self), entry_reader(ctx.hass, whatif_cfg, now=dt_util.utcnow), len(horizon.prices), cooling=bool(self._pump_signals.mode.cooling))
+        (source,) = (hybrid_source.forecast(ctx._config, hybrid_source.flags_of(self), entry_reader(ctx.hass, ctx._config, now=dt_util.utcnow), len(horizon.prices), cooling=bool(self._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,)
         return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), SolveInputs(**duty_switch.solved_fields(duty_switch.record_for(self), state),
             start_time=solve_at,
             held_start=held_start,

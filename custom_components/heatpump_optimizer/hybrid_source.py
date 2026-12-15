@@ -34,28 +34,19 @@ from .const import (
     CONF_HYBRID_SOURCE_ENABLED,
     CONF_HYBRID_SOURCE_HOLD_TEMP,
     CONF_HYBRID_SOURCE_OWNS_DHW,
-    CONF_TOPOLOGY_LAYOUT,
     DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
-    TOPOLOGY_NO_VALVE,
-    TOPOLOGY_SLAB_SHUNT,
-    TOPOLOGY_TWO_TANK_4WAY,
-    TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
 )
 from .inputs import UNBOUNDED
-from .thermal_model import ThermalParameters
+from .payload import HybridSource, HybridSourceView, SpaceForecastStep
+from .thermal_model import ThermalParameters, partload_factor
 from .valve_store import SecondSource, SourceStep
-from .wood_fuel import _derated, _plan_partload, cheaper_steps, wood_furnace_on
-
-#: D7: the series lift is modelled on ``single_tank_valve`` only; each other
-#: layout is refused with its own error key. ``slab_shunt`` never resolves (the
-#: model falls back from it), so its refusal reads the drawn key.
-_LAYOUT_REFUSALS = {
-    TOPOLOGY_NO_VALVE: "hybrid_needs_valve",
-    TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: "hybrid_direct_slab",
-    TOPOLOGY_TWO_TANK_4WAY: "hybrid_two_tank",
-    TOPOLOGY_SLAB_SHUNT: "hybrid_slab_shunt",
-}
-REFUSED_WITH_WOOD = "hybrid_with_wood"
+from .wood_fuel import (
+    cheaper_steps,
+    derated_cops,
+    hybrid_layout_refusal,
+    plan_partload,
+    wood_furnace_on,
+)
 
 HYBRID_STORE_VERSION = 1
 
@@ -108,6 +99,7 @@ class HybridFlags:
     manual: bool = False
 
 
+_DEFAULT_FLAGS = HybridFlags()
 _FLAGS: WeakKeyDictionary[Any, HybridFlags] = WeakKeyDictionary()
 
 
@@ -121,6 +113,7 @@ class Observed:
     interval: tuple[float, float] | None = None
 
 
+_DEFAULT_OBSERVED = Observed()
 _OBSERVED: WeakKeyDictionary[Any, Observed] = WeakKeyDictionary()
 
 
@@ -131,7 +124,7 @@ def configured(config: Mapping[str, Any] | None) -> TypeGuard[Mapping[str, Any]]
 
 def flags_of(coord: Any) -> HybridFlags:
     """The live flags of ``coord``; the defaults before a write or a restore."""
-    return _FLAGS.get(coord, HybridFlags())
+    return _FLAGS.get(coord, _DEFAULT_FLAGS) if type(coord).__weakrefoffset__ else _DEFAULT_FLAGS
 
 
 def flags_from(raw: Mapping[str, Any] | None) -> HybridFlags:
@@ -156,7 +149,7 @@ def changed(flags: HybridFlags, enabled: bool | None, manual: bool | None) -> Hy
 
 def observed(coord: Any) -> Observed:
     """``coord``'s last reading and replayed interval."""
-    return _OBSERVED.get(coord, Observed())
+    return _OBSERVED.get(coord, _DEFAULT_OBSERVED) if type(coord).__weakrefoffset__ else _DEFAULT_OBSERVED
 
 
 def observe(coord: Any, **fields: Any) -> None:
@@ -172,9 +165,11 @@ def refusal(config: Mapping[str, Any] | None) -> str | None:
     """
     if not configured(config):
         return None
-    drawn = config.get(CONF_TOPOLOGY_LAYOUT)
-    layout = drawn if drawn == TOPOLOGY_SLAB_SHUNT else ThermalParameters.from_config(dict(config)).topology_layout
-    return _LAYOUT_REFUSALS.get(layout) or (REFUSED_WITH_WOOD if wood_furnace_on(config) else None)
+    return hybrid_layout_refusal(
+        config,
+        ThermalParameters.from_config(dict(config)).topology_layout,
+        wood_furnace_on(config),
+    )
 
 
 def offered(config: Mapping[str, Any] | None) -> TypeGuard[Mapping[str, Any]]:
@@ -309,15 +304,11 @@ def comparison_cost(
     return round(cost, 3) if cost is not None else None
 
 
-def _seq(obj: Any, attr: str) -> list[Any]:
-    return list(getattr(obj, attr, None) or ())
-
-
 def _cops_at_tank(
     result: Any, thermal_model: Any, humidity_of: Sequence[float | None] | None,
 ) -> list[float]:
     """Per-step pump COP at the planned tank temperature (not multiplied by watch lift)."""
-    outdoor, tank_temps = _seq(result, "outdoor_temps"), _seq(result, "buffer_temp_trajectory")
+    outdoor, tank_temps = list(result.outdoor_temps or ()), list(result.buffer_temp_trajectory or ())
     hum = list(humidity_of) if humidity_of is not None else [None] * len(outdoor)
     out: list[float] = []
     for i, temp in enumerate(outdoor):
@@ -357,19 +348,31 @@ def _pump_heat_costs(prices: list[Any], cops: list[float], cooling: bool) -> lis
     ]
 
 
+def _planned_pump_kwh(p_sched: list[Any], cops: list[float], dt_hours: float) -> float:
+    return sum(max(0.0, float(p or 0.0)) * cops[i] * dt_hours for i, p in enumerate(p_sched) if i < len(cops))
+
+
+def _fuel_cost(result: Any, cost: float | None, avail_reason: str | None) -> float | None:
+    fuel_raw = getattr(result, "source_fuel_cost", None)
+    if fuel_raw is not None:
+        return round(float(fuel_raw), 3)
+    return 0.0 if (cost is not None and avail_reason is None) else None
+
+
 def _plan_metrics(
     cost: float | None, result: Any, thermal_params: Any, thermal_model: Any,
     *, cooling: bool, partload_at: Callable[[Any, float], float] | None,
     dt_hours: float, humidity_of: Sequence[float | None] | None, avail_reason: str | None,
-) -> dict[str, Any]:
-    prices, runs, sched, p_sched = (_seq(result, k) for k in ("prices", "heat_pump_on_schedule", "source_kw_schedule", "power_schedule"))
-    cops = _derated(_cops_at_tank(result, thermal_model, humidity_of), _plan_partload(thermal_params, result, partload_at))
+) -> HybridSource:
+    prices = list(result.prices or ())
+    runs = list(result.heat_pump_on_schedule or ())
+    sched = list(result.source_kw_schedule or ())
+    p_sched = list(result.power_schedule or ())
+    cops = derated_cops(_cops_at_tank(result, thermal_model, humidity_of), plan_partload(thermal_params, result, partload_at))
     pump_heat_cost = _pump_heat_costs(prices, cops, cooling)
     cheap = cheaper_steps(cost, prices, cops, runs) if (cost is not None and not cooling) else []
     planned_source_kwh = sum(float(x) for x in sched) * dt_hours
-    pump_kwh = sum(max(0.0, float(p or 0.0)) * cops[i] * dt_hours for i, p in enumerate(p_sched) if i < len(cops))
-    fuel_raw = getattr(result, "source_fuel_cost", None)
-    fuel_cost = round(float(fuel_raw), 3) if fuel_raw is not None else (0.0 if (cost is not None and avail_reason is None) else None)
+    pump_kwh = _planned_pump_kwh(p_sched, cops, dt_hours)
     return {
         "pump_heat_cost": pump_heat_cost,
         "cheaper_steps": cheap,
@@ -378,7 +381,7 @@ def _plan_metrics(
         "step_cheaper": [_step_label(cost, hc) for hc in pump_heat_cost],
         "planned_source_kwh": round(planned_source_kwh, 3),
         "planned_pump_heat_kwh": round(pump_kwh, 3),
-        "fuel_cost": fuel_cost,
+        "fuel_cost": _fuel_cost(result, cost, avail_reason),
         "source_alone_cost": round((pump_kwh + planned_source_kwh) * cost, 3) if cost is not None else None,
     }
 
@@ -398,9 +401,8 @@ def _view_status(
 def view_from_parts(
     config: Mapping[str, Any] | None, *, flags: HybridFlags, observed_state: Observed,
     cost_reading: Any = None, thermal_params: Any, thermal_model: Any, result: Any,
-    cooling: bool = False, partload_at: Callable[[Any, float], float] | None = None,
-    dt_hours: float = 0.25, humidity_of: Sequence[float | None] | None = None,
-) -> dict[str, Any]:
+    cooling: bool = False, dt_hours: float = 0.25,
+) -> HybridSource:
     """D9/D7 diagnostic payload block; empty when hybrid mode is unconfigured."""
     if not configured(config):
         return {}
@@ -410,16 +412,21 @@ def view_from_parts(
     facts = freeze_fields(config, flags, cooling=cooling, reading=observed_state.reading,
                           interval=observed_state.interval)
     space_frozen = bool(facts.get("hybrid_source"))
-    metrics = (_plan_metrics(cost, result, thermal_params, thermal_model, cooling=cooling,
-                             partload_at=partload_at, dt_hours=dt_hours, humidity_of=humidity_of,
-                             avail_reason=avail_reason)
-               if result is not None and refuse is None else {
-                   "pump_heat_cost": [], "cheaper_steps": [], "cheaper_hour_count": 0, "cheaper": False,
-                   "step_cheaper": [], "planned_source_kwh": 0.0, "planned_pump_heat_kwh": 0.0,
-                   "fuel_cost": None, "source_alone_cost": None,
-               })
-    return {
-        "status": _view_status(refuse, avail_reason, cost, metrics["planned_source_kwh"]),
+    metrics: HybridSource = (
+        _plan_metrics(
+            cost, result, thermal_params, thermal_model, cooling=cooling,
+            partload_at=partload_factor, dt_hours=dt_hours, humidity_of=None,
+            avail_reason=avail_reason,
+        )
+        if result is not None and refuse is None
+        else {
+            "pump_heat_cost": [], "cheaper_steps": [], "cheaper_hour_count": 0, "cheaper": False,
+            "step_cheaper": [], "planned_source_kwh": 0.0, "planned_pump_heat_kwh": 0.0,
+            "fuel_cost": None, "source_alone_cost": None,
+        }
+    )
+    out: HybridSource = {
+        "status": _view_status(refuse, avail_reason, cost, metrics.get("planned_source_kwh", 0.0)),
         "refusal": refuse,
         "freeze_reason": _freeze_reason(space_frozen, refuse, avail_reason, observed_state.interval),
         "space_learning_frozen": space_frozen,
@@ -428,14 +435,15 @@ def view_from_parts(
         "enabled": flags.enabled,
         "manual": flags.manual,
         "cost_per_kwh": cost,
-        **metrics,
     }
+    out.update(metrics)
+    return out
 
 
 def step_price_field(
     config: Mapping[str, Any] | None, flags: HybridFlags, hass: Any,
     reader_fn: Callable[..., Any], now_fn: Callable[[], Any], *, cooling: bool,
-) -> dict[str, float]:
+) -> SpaceForecastStep:
     """Optional ``heat_source_price`` step field for coordinator plan views."""
     if not configured(config):
         return {}
@@ -445,19 +453,18 @@ def step_price_field(
 
 def coordinator_payload(
     config: Mapping[str, Any] | None, *, flags: HybridFlags, observed_state: Observed,
-    hass: Any, reader_fn: Callable[..., Any], now_fn: Callable[[], Any],
-    thermal_params: Any, thermal_model: Any, result: Any, cooling: bool,
-    partload_at: Callable[[Any, float], float] | None, dt_hours: float,
-) -> dict[str, Any]:
+    reader_of: Callable[[], Any], thermal_params: Any, thermal_model: Any,
+    result: Any, cooling: bool = False, dt_hours: float = 0.25,
+) -> HybridSourceView:
     """Optional ``hybrid_source`` payload dict entry for coordinator data dicts."""
     if not configured(config):
         return {}
-    cost_rd = (reader_fn(hass, config, now=now_fn()).read(CONF_HYBRID_SOURCE_COST_ENTITY)
+    cost_rd = (reader_of().read(CONF_HYBRID_SOURCE_COST_ENTITY)
                if config.get(CONF_HYBRID_SOURCE_COST_ENTITY) else None)
     return {"hybrid_source": view_from_parts(
         config, flags=flags, observed_state=observed_state, cost_reading=cost_rd,
         thermal_params=thermal_params, thermal_model=thermal_model, result=result,
-        cooling=cooling, partload_at=partload_at, dt_hours=dt_hours,
+        cooling=cooling, dt_hours=dt_hours,
     )}
 
 

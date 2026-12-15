@@ -31,9 +31,8 @@ from . import mixing_valve
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
-from .wood_fuel import wood_furnace_on
+from .wood_fuel import hybrid_layout_refusal, wood_furnace_on
 from .const import (
-    CONF_TOPOLOGY_LAYOUT,
     CONF_TOPOLOGY_POSITIONS,
     TOPOLOGY_NO_VALVE,
     TOPOLOGY_SINGLE_TANK_VALVE,
@@ -1156,18 +1155,8 @@ def describe_setup(
     return setup
 
 
-_HYBRID_LAYOUT_REFUSALS = {
-    TOPOLOGY_NO_VALVE: "hybrid_needs_valve",
-    TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: "hybrid_direct_slab",
-    TOPOLOGY_TWO_TANK_4WAY: "hybrid_two_tank",
-    TOPOLOGY_SLAB_SHUNT: "hybrid_slab_shunt",
-}
-
-
 def _hybrid_setup_summary(config: Mapping[str, Any], label: str, layout_resolved: str, wood: bool) -> dict[str, Any]:
-    drawn = config.get(CONF_TOPOLOGY_LAYOUT)
-    layout = drawn if drawn == TOPOLOGY_SLAB_SHUNT else layout_resolved
-    refuse = _HYBRID_LAYOUT_REFUSALS.get(layout) or ("hybrid_with_wood" if wood else None)
+    refuse = hybrid_layout_refusal(config, layout_resolved, wood)
     return {
         "label": label,
         "modelled": refuse is None,

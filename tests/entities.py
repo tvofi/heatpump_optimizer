@@ -45448,6 +45448,7 @@ _egb3_resolve = {
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
+    "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, thermal_model=self._thermal_model, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
 _egb3_inline = {"two_tank", "view()", "data"}
 
@@ -46029,6 +46030,7 @@ _egb3_slice_producers = [("coordinator", v) for v in (
     "_thermal_view", "_dhw_view", "_learning_view", "_measurement_view", "_grid_view",
     "_ecl110_view", "_external_heat_view", "_input_health_view", "_mixing_valve_view",
     "_plan_settings_view")] + [("away", "as_dict"), ("disinfection", "view"),
+                              ("hybrid_source", "coordinator_payload"),
                               ("coordinator", "_energy_totals_view")]
 _egb3_payload_bases = _egb3_bases("Payload")
 _egb3_returns = {
