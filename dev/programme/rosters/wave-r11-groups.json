@@ -19652,7 +19652,27 @@
     "tests/config_flow_steps.py",
     "tests/golden/config_flow.json",
     "docs/configuration.md",
-    "docs/setup.md"
+    "docs/setup.md",
+    "custom_components/heatpump_optimizer/settings_index.py",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "tests/card.mjs",
+    "tests/card_drift.mjs",
+    "tests/entities.py",
+    "tests/doc_claims.py",
+    "tests/features.py",
+    "tests/golden.py",
+    "tests/nightly_ha.py",
+    "tests/golden/claimed_drift.txt",
+    "tests/golden/card_claimed_drift.txt",
+    "dev/audit/rounds/round4/D6/claims.py",
+    "dev/audit/rounds/round4/D6/claims.json",
+    "dev/audit/rounds/round4/D6/claims.md",
+    "README.md",
+    "docs/architecture.md",
+    "docs/dashboard-card.md",
+    "docs/heat-curve.md",
+    "docs/how-it-works.md",
+    "docs/index.html"
    ],
    "brief": "Owner directive (2026-12-14): consolidate `OptionsFlowHandler` in `custom_components/heatpump_optimizer/config_flow.py` (`_OPTION_PAGES`, `async_step_init`, `_TOP_MENU`, and submenus) so the first-level options menu presents at most 7 high-level categories. Sub-levels and sub-sub-levels (where helpful to avoid crowded screens and keep navigation logical) must use very intuitive, self-explanatory groupings so every setting is easy for a homeowner to locate, with clean parent Back navigation (`_save_or_menu` and submenu back links). Every existing options page and setting must remain reachable through the hierarchy with zero orphaned options, no renamed stored option keys, preserved `_OPTIONAL_ENTITY_KEYS` clearing semantics, updated `custom_components/heatpump_optimizer/strings.json` and language translation JSON files under custom_components/heatpump_optimizer/translations/, updated `tests/config_flow_steps.py` and `tests/golden/config_flow.json` (claimed per `dev/governance/rules/claim-files.md`), and matching updates in `docs/configuration.md` and `docs/setup.md`. Because size is L, run designer and design-review to map the complete Level-1, Level-2, and optional Level-3 taxonomy before fixer implements it.",
    "resume": {
@@ -19662,7 +19682,7 @@
     "last_step": null,
     "pr": null,
     "next_step": "designer after all open config_flow predecessors merge",
-    "note": "added 2026-12-14 on owner direction for Round 11 closure (<=7 top-level options categories); overlap admitted (R11-DOCS-SCREENSHOTS, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2, R11-AI-SETUP-ASSISTANT-P3): owner directive 2026-12-14: sequenced after open config_flow and docs predecessors"
+    "note": "added 2026-12-14 on owner direction for Round 11 closure (<=7 top-level options categories); overlap admitted (R11-DOCS-SCREENSHOTS, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2, R11-AI-SETUP-ASSISTANT-P3): owner directive 2026-12-14: sequenced after open config_flow and docs predecessors | set-files files ['custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/sv.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'tests/config_flow_steps.py', 'tests/golden/config_flow.json', 'docs/configuration.md', 'docs/setup.md'] -> ['custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/sv.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'tests/config_flow_steps.py', 'tests/golden/config_flow.json', 'docs/configuration.md', 'docs/setup.md', 'custom_components/heatpump_optimizer/settings_index.py', 'custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'tests/card.mjs', 'tests/card_drift.mjs', 'tests/entities.py', 'tests/doc_claims.py', 'tests/features.py', 'tests/golden.py', 'tests/nightly_ha.py', 'tests/golden/claimed_drift.txt', 'tests/golden/card_claimed_drift.txt', 'dev/audit/rounds/round4/D6/claims.py', 'dev/audit/rounds/round4/D6/claims.json', 'dev/audit/rounds/round4/D6/claims.md', 'README.md', 'docs/architecture.md', 'docs/dashboard-card.md', 'docs/heat-curve.md', 'docs/how-it-works.md', 'docs/index.html'] (cite design-verdict/r11-options-flow-consolidation@9bc5830451)"
    },
    "issues": [],
    "fixes": []
