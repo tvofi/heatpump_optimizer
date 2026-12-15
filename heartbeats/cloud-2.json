@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T06:35:59Z",
+  "updated_at": "2026-12-15T06:43:44Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T06:35:58Z",
-      "step": "running final typing_ruler"
+      "last_activity_at": "2026-12-15T06:43:44Z",
+      "step": "running final checks / body_push"
     },
     {
       "id": "rev-4297-149895bb",
       "role": "reviewer",
       "started_at": "2026-12-15T06:22:16Z",
-      "last_activity_at": "2026-12-15T06:35:58Z",
-      "step": "checking learner sites and features_plan"
+      "last_activity_at": "2026-12-15T06:43:44Z",
+      "step": "probing baseline vs PR #4297"
     },
     {
       "id": "rev-4307-a134d511",
       "role": "reviewer",
-      "started_at": "2026-12-15T06:35:58Z",
-      "last_activity_at": "2026-12-15T06:35:58Z",
-      "step": "claimed on cloud-2"
+      "started_at": "2026-12-15T06:36:58Z",
+      "last_activity_at": "2026-12-15T06:43:44Z",
+      "step": "running doc_claims, lint, build_docs, card.mjs"
     }
   ],
-  "load_avg": "3.28",
-  "mem_free_mb": 5903,
+  "load_avg": "9.95",
+  "mem_free_mb": 4600,
   "note": "polling queue; 3 active subagent(s)"
 }
