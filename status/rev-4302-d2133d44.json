@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "4d627ab30dd34e01b04248f71d179ee4",
-  "updated_at": "2026-12-15T06:59:32Z",
-  "note": "running check_scopes.py --self-test for PR #4302"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4302-d2133d44",
+    "refs/heads/probe/rev-4302-164bf10a"
+  ],
+  "updated_at": "2026-12-15T07:22:14Z",
+  "note": "blocked mutation-vacuous (agy_hook_bridge.py L504/L494/L498/L499); probe verified orphan, hpo-fixer, privacy clean"
 }
