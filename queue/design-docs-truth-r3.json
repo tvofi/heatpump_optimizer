@@ -1,0 +1,14 @@
+{
+  "id": "design-docs-truth-r3",
+  "role": "designer",
+  "model": "pro",
+  "topic": "R11-DOCS-TRUTH-AUDIT",
+  "pr": null,
+  "head": "8cf3129e5a6353009942fc63ca27d0db0524206e",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/design-docs-truth-r3.md",
+  "return_refs": [
+    "refs/heads/design/R11-DOCS-TRUTH-AUDIT"
+  ],
+  "created_at": "2026-12-15T01:28:41Z"
+}
