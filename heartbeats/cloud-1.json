@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T00:45:08Z",
+  "updated_at": "2026-12-15T00:53:45Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-15T00:45:08Z",
-      "step": "running derive_closures.sh tests/harness_headers.py"
+      "last_activity_at": "2026-12-15T00:53:45Z",
+      "step": "running tests/harness_headers.py (D7 frontier)"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-15T00:45:08Z",
-      "step": "running entities.py mutant verification for PR #4297"
+      "last_activity_at": "2026-12-15T00:53:45Z",
+      "step": "running structure ratchet after origin/main merge"
     },
     {
       "id": "rev-4295-72302d37",
       "role": "reviewer",
-      "started_at": "2026-12-15T00:45:08Z",
-      "last_activity_at": "2026-12-15T00:45:08Z",
-      "step": "reviewing PR #4295 at 72302d3727"
+      "started_at": "2026-12-15T00:44:55Z",
+      "last_activity_at": "2026-12-15T00:53:45Z",
+      "step": "reviewing PR #4295 (structure and harnesses)"
     }
   ],
-  "load_avg": "4.57",
-  "mem_free_mb": 5681,
-  "note": "completed fix-4299-r3; 3/3 active (holding design-options-flow-r2); 0 free slots"
+  "load_avg": "4.83",
+  "mem_free_mb": 6644,
+  "note": "3/3 active (at cap; holding drev-docs-truth-r2); 0 free slots"
 }
