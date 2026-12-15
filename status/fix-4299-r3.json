@@ -1,0 +1,7 @@
+{
+  "state": "claimed",
+  "worker": "cloud-1",
+  "worker_conv": "pending",
+  "updated_at": "2026-12-15T00:25:35Z",
+  "note": "claiming fix-4299-r3 on cloud-1"
+}
