@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T05:08:09Z",
+  "updated_at": "2026-12-15T05:14:57Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -9,18 +9,18 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T05:08:09Z",
-      "step": "running card.mjs / typing_ruler / ci_predict"
+      "last_activity_at": "2026-12-15T05:14:57Z",
+      "step": "running finite_boundary"
     },
     {
       "id": "fix-n-confounded-learner",
       "role": "fixer",
       "started_at": "2026-12-15T03:01:48Z",
-      "last_activity_at": "2026-12-15T05:08:09Z",
-      "step": "mutation_table scope changed"
+      "last_activity_at": "2026-12-15T05:14:57Z",
+      "step": "running doc_claims"
     }
   ],
-  "load_avg": "3.47",
-  "mem_free_mb": 5886,
+  "load_avg": "2.07",
+  "mem_free_mb": 5322,
   "note": "polling queue; 2 active subagent(s)"
 }
