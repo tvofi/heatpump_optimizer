@@ -1,8 +1,12 @@
 ## Head
 
-Part 1 of `R11-OUTSIDE-WOOD-MASONRY-HEATER` (addresses #4244 by `joonas141`; leaves #4244 open for Part 2 dashboard card and advisor integration) at `fabb4a9ae9e7a556e46f3925221a1e0f98d1a342` merged cleanly with `origin/main` (`2408386612`, `v10.4.9`).
+`7b4a3a4066c20f6b46b510038a28b1b11045cbfc` repairs PR `#4301` (`fix/r11-outside-wood-masonry-heater`), merges `origin/main` cleanly up to `f537f5b739fc7480f797ad7e8e5a57e4a70bfe46` (`f411f21f3` and `0053970417`), and fixes the CI failures observed at `466644acbde6c7f872f357dd65c8fce6c68fcf79`:
 
-Implements room-side heat sources outside the hydronic loop in pure `custom_components/heatpump_optimizer/room_source.py` with two independent slots (`a`, `b`; stored presets `masonry`, `stove`, `fireplace`, `other-stored`, and instantaneous presets `air-to-air`, `electric-panel`, `other-instant`), two-zone placement (`both`, `upper`, `lower`), restart persistence under `store.py` (`room_source`, hourly + unload), `learning_freeze.Facts` / `Evidence` gating, options UI under `Building` (`Room heat sources`) across `strings.json` and all six translations, `README.md` (`Removal`: 14 `.storage/` files) + `dev/audit/rounds/round4/D6/claims.{json,md}` (`C82`, `C83`, `C125`) + `tests/entities.py` (`_room_source_store` census) updates, and `docs/configuration.md` (`Room heat sources`) + `docs/how-it-works.md` + `docs/architecture.md` updates.
+- Card translations (`e8a30d0262`): added `health.input_room_source_{a,b}_{surface,power,flag}_entity` labels to `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` matching `strings.json` and all six translation catalogs (`en`, `sv`, `de`, `fi`, `nb`, `da`) with optional markers stripped (`UX-HEALTH A`).
+- Room-source estimation simplification (`e8a30d0262`, `db7c3368bc`): delegated `_as_entry_config` directly to `EntryConfig.from_mapping` and streamlined `_integrate_flag_stored` branches (`custom_components/heatpump_optimizer/room_source.py`), eliminating the three surviving mutants reported against `466644acbd`.
+- Post-merge compatibility fix (`7b4a3a4066c2`): updated `ThermalModel.lower_zone_at_rest` in `custom_components/heatpump_optimizer/thermal_model.py` to pass `loss` as a `zone_loss` tuple rather than unpacking `*loss` into `_two_zone_rates` after merging `#4290`, preserving both parents' clauses across `const.py`, `optimizer.py`, `coordinator.py`, `tests/golden/config_flow.json`, and `tests/structure_budgets.json`.
+
+Part 1 of `R11-OUTSIDE-WOOD-MASONRY-HEATER` (addresses #4244 by `joonas141`; leaves #4244 open for Part 2 dashboard card and advisor integration) implements room-side heat sources outside the hydronic loop in pure `custom_components/heatpump_optimizer/room_source.py` with two independent slots (`a`, `b`; stored presets `masonry`, `stove`, `fireplace`, `other-stored`, and instantaneous presets `air-to-air`, `electric-panel`, `other-instant`), two-zone placement (`both`, `upper`, `lower`), restart persistence under `store.py` (`room_source`, hourly + unload), `learning_freeze.Facts` / `Evidence` gating, options UI under `Building` (`Room heat sources`) across `strings.json` and all six translations, `README.md` (`Removal`: 14 `.storage/` files) + `dev/audit/rounds/round4/D6/claims.{json,md}` (`C82`, `C83`, `C125`) + `tests/entities.py` (`_room_source_store` census) updates, and `docs/configuration.md` (`Room heat sources`) + `docs/how-it-works.md` + `docs/architecture.md` updates.
 
 Design verdict `4c09497f` notes resolved:
 - Carry 0 (`saving-words`): `docs/configuration.md` (`Room heat sources`) states explicitly that room-source heat is excluded from the thermostat saving baseline, so displayed savings include heat-pump electricity displaced by the room fire or panel rather than optimiser scheduling alone.
@@ -13,7 +17,7 @@ Design verdict `4c09497f` notes resolved:
 
 ```text
 PROOF custom_components/heatpump_optimizer/room_source.py:66 CONST_SWAP: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
-PROOF custom_components/heatpump_optimizer/room_source.py:285 GUARD_OFF: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/room_source.py:283 GUARD_OFF: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
 PROOF custom_components/heatpump_optimizer/boost.py:882 GUARD_OFF: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
 PROOF custom_components/heatpump_optimizer/boost.py:893 GUARD_OFF: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
 PROOF custom_components/heatpump_optimizer/valve_store.py:523 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
@@ -26,9 +30,9 @@ PROOF custom_components/heatpump_optimizer/valve_store.py:523 LINE_REVERT: kille
 
 ## Architecture score
 
-Architecture score: dS +0.8876 (duplication_copies 10 -> 9, literal_clone_copies 114 -> 111; coordinator_private_reach = 0, unloaded_package_imports = 0).
+Architecture score: dS +0.8875 WORSENS (inadmissible: coord_footprint 2486->2513; params_over_10 6->8; duplication_copies 10 -> 9 +1.2276, literal_clone_copies 114 -> 111 +0.0381, coord_footprint 2486 -> 2513 -0.0156, params_over_10 6 -> 8 -0.3626; coordinator_private_reach = 0, unloaded_package_imports = 0).
 
-- `coord_footprint`: rises (`2493 -> 2520`) solely from coordinator integration hooks (`boost._room_source_store`, `boost.persist_room_source`, `boost.restore_room_source`, `room_source.states_for`, `_observe_hybrid_interval`, `_replay_interval`, `_solve_record`, `_build_data_dict`, `_update_external_heat_detection`) while keeping all estimation, forecast bounds, and serialization inside HA-free `room_source.py`.
+- `coord_footprint`: rises (`2486 -> 2513`) solely from coordinator integration hooks (`boost._room_source_store`, `boost.persist_room_source`, `boost.restore_room_source`, `room_source.states_for`, `_observe_hybrid_interval`, `_replay_interval`, `_solve_record`, `_build_data_dict`, `_update_external_heat_detection`) while keeping all estimation, forecast bounds, and serialization inside HA-free `room_source.py`.
 - `params_over_10`: rises (`6 -> 8`) because verdict `replay-signature` (`4c09497f`) places `room_heat_kw` after `house_heat_kw` on `_replay_step`, and `valve_store.single_valve_rates` appends optional `room_heat_kw: tuple[float, float] | None = None` behind its ten pinned positional arguments (`tests/arch_score_head.py`).
 
 ## Unpinned sites
@@ -40,41 +44,40 @@ Architecture score: dS +0.8876 (duplication_copies 10 -> 9, literal_clone_copies
 - `custom_components/heatpump_optimizer/boost.py:894 CMP_BOUND`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/boost.py:894 GUARD_OFF`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/boost.py:897 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/config_flow.py:616 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/config_flow.py:621 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/config_flow.py:623 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/config_flow.py:1610 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/config_flow.py:1641 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/config_flow.py:3835 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/config_flow.py:3835 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/config_flow.py:3852 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/const.py:1606 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/coordinator.py:8060 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/coordinator.py:10750 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/config_flow.py:617 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/config_flow.py:622 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/config_flow.py:624 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/config_flow.py:1611 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/config_flow.py:1642 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/config_flow.py:3828 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/config_flow.py:3828 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/config_flow.py:3845 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/const.py:1607 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:8062 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/coordinator.py:10752 CLAMP_DROP`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/learning_freeze.py:144 BOOLOP`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/learning_freeze.py:146 BOOLOP`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/optimizer.py:1009 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3372 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3374 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3374 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3375 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3375 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3377 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3378 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3378 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3530 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3532 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3533 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3533 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3582 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3582 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3953 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3956 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3956 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3957 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:3958 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:5934 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/optimizer.py:6198 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3362 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3364 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3364 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3365 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3365 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3367 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3368 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3368 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3520 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3522 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3523 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3523 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3572 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3572 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3943 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3951 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3951 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:3952 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:5929 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/optimizer.py:6193 BOOLOP`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:61 CONST`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:62 CONST`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:63 CONST`: pinned by `mutation-autofix`
@@ -92,153 +95,145 @@ Architecture score: dS +0.8876 (duplication_copies 10 -> 9, literal_clone_copies
 - `custom_components/heatpump_optimizer/room_source.py:203 CMP_BOUND`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:203 GUARD_OFF`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:205 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:209 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:211 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:215 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:237 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:254 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:259 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:264 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:264 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:280 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:285 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:285 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:293 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:294 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:298 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:302 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:303 CLAMP_DROP*2`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:304 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:305 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:307 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:213 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:235 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:252 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:257 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:262 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:262 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:278 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:283 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:283 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:291 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:292 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:296 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:300 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:301 CLAMP_DROP*2`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:302 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:303 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:305 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:312 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:313 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:313 GUARD_OFF`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:314 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:315 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:315 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:316 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:317 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:318 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:315 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:316 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:318 CLAMP_DROP`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:320 CLAMP_DROP`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:322 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:324 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:325 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:326 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:326 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:329 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:330 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:332 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:332 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:333 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:334 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:336 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:323 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:326 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:327 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:332 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:339 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:341 GUARD_OFF`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:343 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:345 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:347 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:349 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:350 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:356 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:356 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:358 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:358 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:358 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:360 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:367 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:367 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:368 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:370 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:381 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:382 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:386 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:345 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:346 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:352 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:352 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:354 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:354 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:354 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:356 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:363 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:363 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:364 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:366 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:377 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:378 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:382 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:386 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:388 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:389 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:389 GUARD_OFF`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:390 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:392 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:393 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:393 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:394 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:391 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:392 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:393 CLAMP_DROP`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:395 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:396 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:397 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:399 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:430 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:432 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:435 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:437 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:447 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:449 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:450 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:455 CLAMP_DROP*2`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:460 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:460 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:462 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:462 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:467 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:476 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:482 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:482 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:485 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:492 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:495 CMP_BOUND*2`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:495 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:502 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:502 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:502 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:426 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:428 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:431 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:433 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:443 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:445 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:446 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:451 CLAMP_DROP*2`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:456 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:456 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:458 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:458 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:463 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:472 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:478 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:478 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:481 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:488 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:491 CMP_BOUND*2`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:491 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:498 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:498 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:498 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:501 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:501 RETURN_DEL`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:505 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:505 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:509 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:509 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:511 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:511 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:514 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:519 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:519 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:521 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:522 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:526 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:526 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:529 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:529 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:530 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:531 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:533 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:535 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:540 CMP_BOUND*2`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:540 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:542 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:543 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:545 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:553 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:505 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:507 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:507 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:510 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:515 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:515 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:517 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:518 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:522 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:522 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:525 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:525 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:526 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:527 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:529 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:531 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:536 CMP_BOUND*2`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:536 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:538 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:539 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:541 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:549 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:549 GUARD_OFF`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:553 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:557 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:556 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:556 RETURN_DEL`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:560 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:560 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:564 CMP_BOUND`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:570 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:577 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:583 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:583 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:585 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:593 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:596 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:597 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:602 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:607 BOOLOP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:607 CMP_BOUND*2`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:607 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:566 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:573 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:579 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:579 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:581 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:589 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:592 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:593 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:598 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:603 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:603 CMP_BOUND*2`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:603 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:609 GUARD_OFF`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/room_source.py:613 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:617 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:620 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:624 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:625 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:640 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:647 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/room_source.py:664 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/thermal_model.py:3112 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/thermal_model.py:3114 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/thermal_model.py:4064 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/thermal_model.py:4066 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/thermal_model.py:4107 GUARD_OFF`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/thermal_model.py:4110 RETURN_DEL`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/thermal_model.py:4493 CLAMP_DROP*2`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/thermal_model.py:4494 CLAMP_DROP`: pinned by `mutation-autofix`
-- `custom_components/heatpump_optimizer/thermal_model.py:4498 CLAMP_DROP*2`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:616 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:620 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:621 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:636 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:643 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/room_source.py:660 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/thermal_model.py:3114 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/thermal_model.py:3116 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/thermal_model.py:4066 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/thermal_model.py:4068 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/thermal_model.py:4109 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/thermal_model.py:4112 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/thermal_model.py:4506 CLAMP_DROP*2`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/thermal_model.py:4507 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/thermal_model.py:4511 CLAMP_DROP*2`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/valve_store.py:63 GUARD_OFF`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/valve_store.py:67 GUARD_OFF`: pinned by `mutation-autofix`
 - `custom_components/heatpump_optimizer/valve_store.py:78 GUARD_OFF`: pinned by `mutation-autofix`
@@ -246,26 +241,28 @@ Architecture score: dS +0.8876 (duplication_copies 10 -> 9, literal_clone_copies
 
 ## Figures
 
-- `tests/features.py`: `6489/6489` checks passed (`tests/features_frozen_budgets.json` line budget `106242 == 106242`, `features_freeze.py --check` `0` refusals).
-- `tests/features_surface.py`: `696/696` checks passed (7-day fired-mass replay & planning, two-zone valve/batch parity, `#4252` carry, `boost` store guards/throttle, `two_zone_flow_set` mutant killer).
-- `tests/features_inputs.py`: `112/112` checks passed (B1-B4 forecast bounds, 12h/60m/cooling guards, D12 matrix, store bounds, freeze matrix).
-- `tests/features_model.py`: `196/196` checks passed (replay 9-arg vs 11-arg signature parity, external-heat/wood-furnace independence, pump observe isolation).
-- `tests/config_flow_steps.py`: `932/932` checks passed (`reconfigure_round_trips=1`, `options_close_round_trips=1`, `duplicate_aborts=1`).
-- `tests/finite_boundary.py`: `137/137` checks passed (`store_version_unsurfaced=0`).
+- `node tests/card.mjs`: `1745` checks passed (`ALL CARD CHECKS PASSED`), including all `UX-HEALTH A` checks across `en`, `sv`, `de`, `fi`, `nb`, `da`.
+- `node tests/card_drift.mjs`: `identical in all 50 states` (`origin/main = f537f5b739fc`, `tree = 7b4a3a4066c2`).
+- `tests/features_surface.py`: `696/696` checks passed.
+- `tests/features_inputs.py`: `115/115` checks passed.
+- `tests/features_model.py`: `218/218` checks passed.
+- `tests/config_flow_steps.py`: `935/935` checks passed (`flow_error_triples=69`, `unrecovered_flow_error_triples=0`, `flow_checks_covered=718/718`, `options_steps_covered=25/25`, `reauth_round_trips=1`, `reconfigure_round_trips=1`, `options_close_round_trips=1`, `duplicate_aborts=1`).
+- `tests/finite_boundary.py`: `137/137` checks passed (`store_version_unsurfaced=0`, `publish_*_leaks=0`).
 - `tests/guard_pins.py`: `602/602` checks passed.
-- `tests/doc_claims.py`: `474/474` checks passed.
 - `tests/arch_score_head.py`: `18/18` checks passed.
-- `tests/typing_ruler.py`: `9/9` mypy checks and `12/12` source checks passed (`0` errors across 122 source files).
+- `tests/typing_ruler.py`: `9/9` mypy checks and `12/12` source checks passed (`mypy 2.4.1`, `homeassistant-stubs 2026.9.3`, `0` errors).
 - `tests/wood_advisor.py`: `28/28` checks passed.
-- `dev/audit/rounds/round4/D6/claims.py`: `123` true, `0` false, `0` stale, `2` unverifiable (`C109`, `C111`).
-- `tests/md_tables.mjs`: `0` swallowed/orphaned/misrendered across `8` doc files.
-- `tests/golden.py --only config_flow` (`GOLDEN_MODE=strict`): `1/1` scenario unchanged; `tests/env_drift.py` `--claims-only` (`ok`), `origin/main` (`0` unclaimed drift / `0` stale across `5` sensitive scenarios).
-- `tests/structure.py` (`0` breaches on `fabb4a9ae9`; tightened `class_excess_loc 16606 -> 16466`, `max_class_loc 7512 -> 7493`, `module_excess_loc 21579 -> 21468`) and `tests/comment_ratchet.py` (`2262 -> 2262`, OK on `fabb4a9ae9`).
+- `dev/audit/rounds/round4/D6/claims.py --check`: `123` true, `0` false, `0` stale, `2` unverifiable (`C109`, `C111`); `arch_modules_on_disk=122`, `arch_map_listed=122`, `ha_module_level_importers=42`.
+- `node tests/md_tables.mjs`: `0` swallowed/orphaned/misrendered across `8` doc files (`self_test_fires=true`).
+- `tools/ci/selftest_scope.py`: `static` (`133` gated steps, `0` problems); `select --base f537f5b739fc` (`MODE: SCOPED -- 82 step(s) run`).
+- `tests/golden.py --only config_flow` (`GOLDEN_MODE=strict`): `1/1` scenario unchanged; `tests/env_drift.py --claims-only`: `ok`.
+- `tests/structure.py`: `STRUCTURE RATCHET PASSED` (`84` counting rules, `class_excess_loc=16468`, `max_class_loc=7480`, `module_excess_loc=21475`, `dead_methods=0`, `dead_top_level_symbols=0`); `tools/policy/budget_raise_gate.py`: `RESULT budget_raises=0 count` (`PASS: no budget raise; no owner review is owed`); `tests/comment_ratchet.py`: `OK` (`2261 -> 2261` across `230` files).
+- `tools/pr/ci_predict.py --base origin/main`: exit `0` (`201` diff-added unpinned lines / `208` unpinned sites out of `681` total unpinned <= `779` `max_unpinned_sites`; no closures, fast, governance, or instrument red predicted against `f537f5b739fc`).
 
 ## Red checks
 
-- `mutation`: 210 diff-added candidate sites remain unpinned locally (`tests/mutation_table.py --pin-killed` hit wall-clock budget after null-control baselines); 5 targeted mutants are proved (`PROOF`) above via `tools/audit/seat/mutant_run.py --probe`. Cheaper detector: GitHub Actions `mutation-autofix` (`--pin-killed`, `ci-autofix.md`) pins killed mutants automatically (~1-2 min CI job once the PR opens; no code defect, only unrun pin population). (Local macOS `tests/entities.py` hit `3092/3094` on Darwin host-only differences: Linux `/proc/self` descendant wait in `tools/coverage/coverage_tree.sh` and CPU-contended `py-spy` timing in `tests/nightly_ha.py`.)
-- `tests / mutation` at fabb4a9ae9e7: red by construction on the 210 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / mutation` at `7b4a3a4066c2`: red by construction on the `201` diff-added unpinned site lines (`208` sites; `681` total unpinned <= `779` `max_unpinned_sites`) under `## Unpinned sites`; `mutation-autofix` pins killed sites in CI after push (`tests/mutation_table.py --pin-killed` could not complete within the cloud 600s command timeout, while all 5 targeted `PROOF` probes above passed on `7b4a3a4066c2`).
+- Cloud execution limits excluded unscoped full-suite runs (`tests/run.sh`, `tests/features.py`, `tests/entities.py`, `tests/stress.py`, full `tests/replay.py`). `tests/doc_claims.py` printed `ALL 474 checks PASSED` right at the 600s host command timeout and exited `-1` during shutdown. CI executes the full gate on push.
 
 ## Forward-carry
 
