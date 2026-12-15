@@ -5473,14 +5473,21 @@ def _r11_scen_ext_placeholder_cov():
         _h_clean.states.set("sensor.nw_scen", FakeState("1.0", attributes={"hypothetical": True, "unit_of_measurement": "SEK/kWh"}))
         _flow = _rep.ScenarioExternalOfferRepairFlow()
         _flow.hass = _h_clean
+        _flow.data = None
+        _form_res = _aio.run(_flow.async_step_confirm(None))
         _conn_res = _aio.run(_flow._apply_connect(None, {_FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}, "SEK"))
+        _step_res = _aio.run(_flow.async_step_confirm({"offer_action": "connect", _FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}))
     finally:
         _ha_storage._DISK.clear()
         _ha_storage._DISK.update(_saved_disk)
     R.check(
-        "R11-SCEN-COV-5: external_offer_placeholder and _apply_connect empty error dict",
-        bool(_ph) and "github.com/tvofi/ha-nuclear-whatif" in _ph and _conn_res == {},
-        f"placeholder={_ph!r} conn_res={_conn_res!r}",
+        "R11-SCEN-COV-5: external_offer_placeholder, _apply_connect {}, and confirm create_entry",
+        bool(_ph)
+        and "github.com/tvofi/ha-nuclear-whatif" in _ph
+        and _form_res.get("type") == "form"
+        and _conn_res == {}
+        and _step_res.get("type") == "create_entry",
+        f"placeholder={_ph!r} form={_form_res!r} conn={_conn_res!r} step={_step_res!r}",
     )
 
 
