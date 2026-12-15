@@ -2,6 +2,6 @@
   "state": "claimed",
   "worker": "cloud-1",
   "worker_conv": "40d80b6b768a47eba21f8ea41b17dffb",
-  "updated_at": "2026-12-15T07:50:28Z",
-  "note": "running features.py case_select verification"
+  "updated_at": "2026-12-15T08:05:42Z",
+  "note": "resolving translation JSONs"
 }
