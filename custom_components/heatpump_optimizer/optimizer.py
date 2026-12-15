@@ -144,7 +144,7 @@ from . import duty_legs, heat_energy, runs
 
 _LOGGER = logging.getLogger(__name__)
 
-#: The share of the horizon's cheapest steps stored heat is bought back in:
+#: The share of the horizon's cheapest steps stored heat is bought back in: (null control)
 #: the settlement's refill price is that quantile of the window's prices, and
 #: under a part-load derate its refill rate is the heat spread over that share.
 _REFILL_PRICE_QUANTILE = 0.25
@@ -2150,6 +2150,7 @@ def _dhw_shortfall_k(requirement: Any, trajectory: Any) -> float:
     return 0.0 if requirement is None or trajectory is None else float(np.max(hot_water_gaps(requirement, trajectory), initial=0.0))
 
 _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price itself at its own walk
+_DESCENDED_PRICING_ROUNDS = 6  #: outer space+dhw rounds for descended arms before fixed-space re-pricing
 
 
 def _coopt_due(arm: str, wood: np.ndarray | None) -> bool:
@@ -2164,18 +2165,20 @@ def _self_priced_rounds(
     """Descended-arm self-pricing rounds on a coil; ships last round (or unchanged schedule) with requirement set."""
     space, dhw, status = plan
     walked, score = _walk_inputs(opt, space, dhw, p_max), None
-    for _ in range(_SELF_PRICED_ROUNDS):
+    for step in range(_DESCENDED_PRICING_ROUNDS + 3):
         headroom = duty_legs.space_headroom(p_max, dhw, opt._space_avail, _duty_floor(opt))
+        wt = planner._dhw_coil_wood_forecast(h, walked[2], walked[1])
         built, requirement = _dhw_build(
             planner, h, p_max, space_demand=np.where((dhw > 1e-6) & (space >= headroom - 1e-3), p_max, space),
-            wood_temps=planner._dhw_coil_wood_forecast(h, walked[2], walked[1]), placement_ban=ban)
+            wood_temps=wt, placement_ban=ban)
         if np.array_equal(built.schedule, dhw):
             dhw = built.schedule
             break
-        space, status, score = space_of(built.schedule, space)
         dhw = built.schedule
+        space, status, score = space_of(dhw, space) if step < _DESCENDED_PRICING_ROUNDS else (space, status, None)
         prior, walked = walked, _walk_inputs(opt, space, dhw, p_max)
-        if np.allclose(walked[1], prior[1], atol=1e-4) and np.allclose(walked[2], prior[2], atol=1e-6):
+        if (np.allclose(walked[1], prior[1], atol=1e-4) or step >= _DESCENDED_PRICING_ROUNDS) and np.allclose(
+                planner._dhw_coil_wood_forecast(h, walked[2], walked[1]), wt, atol=1e-2):
             break
     else:
         _LOGGER.debug(
@@ -5694,9 +5697,7 @@ class HeatPumpOptimizer:
         # Unpacked rather than accessed through ``h`` throughout: the body is
         # dense numpy, and ``h.prices * h.dt`` forty times over reads far worse
         # than the equations it is meant to express.
-        initial_state, prices, dt, n_steps = (
-            h.initial_state, h.prices, h.dt, h.n_steps
-        )
+        initial_state, prices, dt, n_steps = h.initial_state, h.prices, h.dt, h.n_steps
         weather = WeatherSeries.from_horizon(h)
         comfort_targets = h.comfort_targets
         solar_gains_per_step = h.solar_gains
@@ -5709,9 +5710,7 @@ class HeatPumpOptimizer:
         anticipatory_weights = self._anticipatory_weights(
             n_steps, dt, solar_gains_per_step, forecast_heat_loss_factors
         )
-        _space_traj, objective, objective_batch, paid_cost_of = (
-            self._solve_objectives(h)
-        )
+        _space_traj, objective, objective_batch, paid_cost_of = self._solve_objectives(h)
 
         # Initial guess: price-weighted, with the anticipatory weights reducing
         # power before solar periods.
