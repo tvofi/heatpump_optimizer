@@ -87,7 +87,9 @@ function mapClaudeHookCommand(cmd) {
 }
 
 function mapPreToolUseMatcher(matcher) {
-  if (/Edit|Write|MultiEdit|NotebookEdit/.test(matcher)) return 'edit_file|write_file'
+  if (/Edit|Write|MultiEdit|NotebookEdit/.test(matcher)) {
+    return 'edit_file|write_file|write_to_file|replace_file_content|multi_replace_file_content'
+  }
   if (/^Bash$/.test(matcher)) return 'run_command'
   throw new Error(`Unmapped PreToolUse matcher in .claude/settings.json: ${matcher}`)
 }
@@ -99,6 +101,13 @@ function renderAgentsHooks(settingsRaw) {
     throw new Error('.claude/settings.json is missing a hooks object')
   }
   const outHooks = {}
+  const mapEntryCmds = (entry) => {
+    const cmds = Array.isArray(entry?.hooks) ? entry.hooks : []
+    return cmds.map((h) => ({
+      type: 'command',
+      command: mapClaudeHookCommand(String(h?.command ?? '')),
+    }))
+  }
   for (const [eventName, entries] of Object.entries(srcHooks)) {
     if (!['SessionStart', 'PreToolUse', 'Stop'].includes(eventName)) {
       throw new Error(`Unmapped Claude hook event in .claude/settings.json: ${eventName}`)
@@ -106,17 +115,14 @@ function renderAgentsHooks(settingsRaw) {
     if (!Array.isArray(entries)) {
       throw new Error(`.claude/settings.json hooks.${eventName} must be an array`)
     }
-    outHooks[eventName] = entries.map((entry) => {
-      const cmds = Array.isArray(entry?.hooks) ? entry.hooks : []
-      const mappedCmds = cmds.map((h) => ({
-        type: 'command',
-        command: mapClaudeHookCommand(String(h?.command ?? '')),
+    if (eventName === 'PreToolUse' || eventName === 'PostToolUse') {
+      outHooks[eventName] = entries.map((entry) => ({
+        matcher: mapPreToolUseMatcher(String(entry?.matcher ?? '')),
+        hooks: mapEntryCmds(entry),
       }))
-      if (eventName === 'PreToolUse') {
-        return { matcher: mapPreToolUseMatcher(String(entry?.matcher ?? '')), hooks: mappedCmds }
-      }
-      return { hooks: mappedCmds }
-    })
+    } else {
+      outHooks[eventName] = entries.flatMap(mapEntryCmds)
+    }
   }
   return JSON.stringify({ hooks: outHooks }, null, 2) + '\n'
 }
@@ -337,12 +343,24 @@ function selfTest() {
       const hk = hj.hooks || {}
       ok(
         Array.isArray(hk.SessionStart) &&
+          hk.SessionStart.length === 1 &&
+          hk.SessionStart[0].type === 'command' &&
+          typeof hk.SessionStart[0].command === 'string' &&
+          !('hooks' in hk.SessionStart[0]) &&
           Array.isArray(hk.PreToolUse) &&
-          hk.PreToolUse.some((e) => e.matcher === 'edit_file|write_file') &&
-          hk.PreToolUse.some((e) => e.matcher === 'run_command') &&
+          hk.PreToolUse.some(
+            (e) =>
+              e.matcher === 'edit_file|write_file|write_to_file|replace_file_content|multi_replace_file_content' &&
+              Array.isArray(e.hooks),
+          ) &&
+          hk.PreToolUse.some((e) => e.matcher === 'run_command' && Array.isArray(e.hooks)) &&
           Array.isArray(hk.Stop) &&
+          hk.Stop.length === 1 &&
+          hk.Stop[0].type === 'command' &&
+          typeof hk.Stop[0].command === 'string' &&
+          !('hooks' in hk.Stop[0]) &&
           !('PreInvocation' in hk),
-        'hooks.json has Antigravity matchers and omits PreInvocation',
+        'hooks.json uses flat SessionStart/Stop handlers, Antigravity matchers, and omits PreInvocation',
       )
     }
     ok(

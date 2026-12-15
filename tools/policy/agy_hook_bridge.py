@@ -68,26 +68,31 @@ def _pre_edit_input(args: dict, cwd: str) -> dict | None:
         return None
     ti: dict[str, object] = {"file_path": path_val}
     for src_keys, dst_key in (
-        (("Content", "content"), "content"),
-        (("Replacement", "new_string"), "new_string"),
+        (("Content", "CodeContent", "content"), "content"),
+        (("Replacement", "ReplacementContent", "new_string"), "new_string"),
         (("NewSource", "new_source"), "new_source"),
     ):
         for sk in src_keys:
             if isinstance(args.get(sk), str):
                 ti[dst_key] = args[sk]
                 break
-    raw_edits = args.get("Edits") if "Edits" in args else args.get("edits")
-    if isinstance(raw_edits, list):
-        mapped = []
-        for item in raw_edits:
-            if isinstance(item, dict):
-                rep = item.get("Replacement")
-                if not isinstance(rep, str):
-                    rep = item.get("new_string")
-                mapped.append({"new_string": rep} if isinstance(rep, str) else {})
-            else:
-                mapped.append(item)
-        ti["edits"] = mapped
+    for edits_key in ("Edits", "ReplacementChunks", "edits"):
+        raw_edits = args.get(edits_key)
+        if isinstance(raw_edits, list):
+            mapped = []
+            for item in raw_edits:
+                if isinstance(item, dict):
+                    rep: str | None = None
+                    for rk in ("Replacement", "ReplacementContent", "new_string"):
+                        val = item.get(rk)
+                        if isinstance(val, str):
+                            rep = val
+                            break
+                    mapped.append({"new_string": rep} if rep is not None else {})
+                else:
+                    mapped.append(item)
+            ti["edits"] = mapped
+            break
     return {"tool_name": "Edit", "cwd": cwd, "tool_input": ti}
 
 
@@ -157,64 +162,181 @@ def handle_event(event: str, raw_stdin: str, *, default_root: Path | None = None
         msg = out.strip()
         if rc == 0 and msg:
             return {"injectSteps": [{"systemMessage": {"systemMessage": msg}}]}
-        return {}
-
-    if event == "stop":
+    elif event == "stop":
         active = bool(payload.get("continuationActive") or payload.get("stop_hook_active"))
         rc, out, err = _run_claude_hook(root, "stop-selfcheck.sh", {"stop_hook_active": active})
-        msg = (err or out).strip()
-        if msg or rc == 2:
-            return {"injectSteps": [{"systemMessage": {"systemMessage": msg or "stop-selfcheck flagged an issue"}}]}
-        return {}
+        if rc == 2:
+            reason = (err or out).strip() or "stop-selfcheck flagged an issue"
+            return {"decision": "continue", "reason": reason}
 
     return {}
 
 
+def _write_exec(path: Path, body: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body, encoding="utf-8")
+    path.chmod(0o755)
+
+
 def _self_test() -> int:
-    passed = 0
-    failed = 0
-
-    def check(cond: bool, label: str) -> None:
-        nonlocal passed, failed
-        if cond:
-            passed += 1
-            print(f"  ok   {label}")
-        else:
-            failed += 1
-            print(f"  FAIL {label}")
-
     repo = _repo_root()
     sys.path.insert(0, str(repo / "tests"))
     from throwaway_git import throwaway_git_init  # noqa: PLC0415
 
-    # 1. pre-bash: pkill deny vs kill 1234 allow + malformed JSON fail-open
+    cases: list[tuple[bool, str]] = []
+
+    # 1. Helper parsing & decision unit boundaries
+    cases.extend([
+        (_parse_payload("   \n\t") == {}, "_parse_payload returns {} on whitespace-only stdin"),
+        (_parse_payload("[]") is None, "_parse_payload returns None on non-dict JSON"),
+        (_parse_payload("{bad") is None, "_parse_payload returns None on invalid JSON"),
+        (_tool_args({"toolCall": {"args": {"a": 1}}, "tool_input": {"a": 2}}) == {"a": 1}, "_tool_args prefers toolCall.args"),
+        (_tool_args({"tool_input": {"a": 2}}) == {"a": 2}, "_tool_args falls back to tool_input dict"),
+        (_tool_args({"tool_input": "bad"}) == {}, "_tool_args returns {} for non-dict tool_input"),
+        (_pre_bash_input({"CommandLine": "echo 1"}, "/r") == {"tool_name": "Bash", "cwd": "/r", "tool_input": {"command": "echo 1"}}, "_pre_bash_input maps CommandLine"),
+        (_pre_bash_input({"command": "echo 2"}, "/r") == {"tool_name": "Bash", "cwd": "/r", "tool_input": {"command": "echo 2"}}, "_pre_bash_input falls back to command"),
+        (_pre_bash_input({}, "/r") is None, "_pre_bash_input returns None on missing command"),
+        (_pre_bash_input({"CommandLine": ""}, "/r") is None, "_pre_bash_input returns None on empty command"),
+        (_pre_edit_input({}, "/r") is None, "_pre_edit_input returns None when path is missing"),
+        (_pre_edit_input({"TargetFile": ""}, "/r") is None, "_pre_edit_input returns None on empty TargetFile"),
+        (
+            _pre_edit_input({"TargetFile": "/r/RELEASE_NOTES.md", "CodeContent": "## v9.9.9\n"}, "/r")
+            == {"tool_name": "Edit", "cwd": "/r", "tool_input": {"file_path": "/r/RELEASE_NOTES.md", "content": "## v9.9.9\n"}},
+            "_pre_edit_input extracts CodeContent for write_to_file",
+        ),
+        (
+            _pre_edit_input({"TargetFile": "/r/RELEASE_NOTES.md", "ReplacementContent": "## v9.9.9\n"}, "/r")
+            == {"tool_name": "Edit", "cwd": "/r", "tool_input": {"file_path": "/r/RELEASE_NOTES.md", "new_string": "## v9.9.9\n"}},
+            "_pre_edit_input extracts ReplacementContent for replace_file_content",
+        ),
+        (
+            _pre_edit_input({"file_path": "/r/nb.ipynb", "NewSource": "x = 1", "Content": 123}, "/r")
+            == {"tool_name": "Edit", "cwd": "/r", "tool_input": {"file_path": "/r/nb.ipynb", "new_source": "x = 1"}},
+            "_pre_edit_input maps NewSource and skips non-string fields",
+        ),
+        (
+            _pre_edit_input(
+                {
+                    "TargetFile": "/r/RELEASE_NOTES.md",
+                    "ReplacementChunks": [7, {"other": 1}, {"ReplacementContent": "## v1.0.0"}, {"new_string": "body"}],
+                },
+                "/r",
+            )
+            == {
+                "tool_name": "Edit",
+                "cwd": "/r",
+                "tool_input": {
+                    "file_path": "/r/RELEASE_NOTES.md",
+                    "edits": [7, {}, {"new_string": "## v1.0.0"}, {"new_string": "body"}],
+                },
+            },
+            "_pre_edit_input maps ReplacementChunks, non-dict entries, empty dicts, and new_string fallback",
+        ),
+        (_pre_tool_decision(0, "{not-json", "") == {"decision": "allow"}, "_pre_tool_decision handles malformed JSON on stdout"),
+        (
+            _pre_tool_decision(0, json.dumps({"permissionDecision": "deny", "permissionDecisionReason": "hook json deny"}), "")
+            == {"decision": "deny", "reason": "hook json deny"},
+            "translates permissionDecision==deny JSON to Antigravity deny",
+        ),
+        (
+            _pre_tool_decision(0, json.dumps({"hookSpecificOutput": {"permissionDecision": "deny"}}), "fallback err")
+            == {"decision": "deny", "reason": "fallback err"},
+            "_pre_tool_decision unpacks hookSpecificOutput wrapper and falls back to stderr",
+        ),
+        (_pre_tool_decision(2, "", "") == {"decision": "deny", "reason": "denied by repository hook"}, "_pre_tool_decision uses default deny reason on rc=2"),
+        (_pre_tool_decision(1, "", "nonfatal") == {"decision": "allow"}, "_pre_tool_decision allows rc=1 (only rc==2 denies)"),
+    ])
+
+    # 2. _repo_root lookup, _run_claude_hook missing/env/timeout fail-open, and empty-args guard
+    with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2, tempfile.TemporaryDirectory() as tmp3:
+        t1, t2, t3 = Path(tmp1), Path(tmp2), Path(tmp3)
+        nested = t1 / "sub" / "deep"
+        nested.mkdir(parents=True)
+        (t1 / ".claude" / "hooks").mkdir(parents=True)
+        (t2 / ".claude" / "hooks").mkdir(parents=True)
+        plain = t3 / "plain"
+        plain.mkdir()
+        cases.extend([
+            (_repo_root(str(nested), fallback=t2) == t1.resolve(), "_repo_root resolves cwd_hint ancestor over fallback"),
+            (_repo_root(str(plain), fallback=t2) == t2, "_repo_root falls back when cwd_hint has no .claude/hooks"),
+            (_repo_root(None, fallback=t2) == t2, "_repo_root uses fallback when cwd_hint is None"),
+            (_repo_root() == Path(__file__).resolve().parents[2], "_repo_root defaults to repository root"),
+            (_run_claude_hook(t1, "missing.sh", {}) == (0, "", ""), "_run_claude_hook returns (0, '', '') when script is missing"),
+        ])
+
+        env_echo = t1 / ".claude" / "hooks" / "env-echo.sh"
+        _write_exec(env_echo, "#!/bin/sh\nprintf '%s' \"$CLAUDE_PROJECT_DIR\"\n")
+        old_proj = os.environ.get("CLAUDE_PROJECT_DIR")
+        os.environ["CLAUDE_PROJECT_DIR"] = str(t2)
+        try:
+            env_rc, env_out, _ = _run_claude_hook(t1, "env-echo.sh", {})
+        finally:
+            if old_proj is None:
+                os.environ.pop("CLAUDE_PROJECT_DIR", None)
+            else:
+                os.environ["CLAUDE_PROJECT_DIR"] = old_proj
+        cases.append((env_rc == 0 and env_out == str(t1), "_run_claude_hook overrides CLAUDE_PROJECT_DIR to root"))
+
+        seen_timeouts: list[object] = []
+        real_run = subprocess.run
+
+        def _spy_ok(*a, **kw):
+            seen_timeouts.append(kw.get("timeout"))
+            return subprocess.CompletedProcess(a[0], 0, stdout="ok", stderr="")
+
+        def _spy_timeout(*a, **kw):
+            seen_timeouts.append(kw.get("timeout"))
+            raise subprocess.TimeoutExpired(a[0], kw.get("timeout") or 15)
+
+        try:
+            subprocess.run = _spy_ok
+            spy_res = _run_claude_hook(t1, "env-echo.sh", {})
+            subprocess.run = _spy_timeout
+            to_res = _run_claude_hook(t1, "env-echo.sh", {})
+        finally:
+            subprocess.run = real_run
+        cases.extend([
+            (spy_res == (0, "ok", "") and seen_timeouts == [15, 15], "_run_claude_hook passes timeout=15 to subprocess.run"),
+            (to_res == (0, "", ""), "_run_claude_hook fails open with (0, '', '') on timeout/exception"),
+        ])
+
+        # Stub pre-bash / pre-edit that deny if invoked: empty args must short-circuit allow before invoking them
+        _write_exec(t1 / ".claude" / "hooks" / "pre-bash.sh", "#!/bin/sh\necho invoked >&2\nexit 2\n")
+        _write_exec(t1 / ".claude" / "hooks" / "pre-edit.sh", "#!/bin/sh\necho invoked >&2\nexit 2\n")
+        cases.extend([
+            (handle_event("pre-bash", json.dumps({"toolCall": {"name": "run_command", "args": {}}, "cwd": str(t1)}), default_root=t1) == {"decision": "allow"}, "pre-bash with missing command skips hook and allows"),
+            (handle_event("pre-edit", json.dumps({"toolCall": {"name": "edit_file", "args": {}}, "cwd": str(t1)}), default_root=t1) == {"decision": "allow"}, "pre-edit with missing path skips hook and allows"),
+        ])
+
+    # 3. pre-bash: pkill deny vs kill 1234 allow, tool_input fallback, malformed JSON fail-open
     deny_bash = handle_event(
         "pre-bash",
         json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "pkill -f x"}}, "cwd": str(repo)}),
         default_root=repo,
     )
-    check(deny_bash.get("decision") == "deny" and bool(deny_bash.get("reason")), "pre-bash denies pkill")
-
+    deny_tool_input = handle_event(
+        "pre-bash",
+        json.dumps({"tool_input": {"command": "pkill -f x"}, "cwd": str(repo)}),
+        default_root=repo,
+    )
     allow_bash = handle_event(
         "pre-bash",
         json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "kill 1234"}}, "cwd": str(repo)}),
         default_root=repo,
     )
-    check(allow_bash == {"decision": "allow"}, "pre-bash allows kill 1234 (null control)")
+    cases.extend([
+        (deny_bash.get("decision") == "deny" and bool(deny_bash.get("reason")), "pre-bash denies pkill"),
+        (deny_tool_input.get("decision") == "deny", "pre-bash reads tool_input.command fallback"),
+        (allow_bash == {"decision": "allow"}, "pre-bash allows kill 1234 (null control)"),
+        (handle_event("pre-bash", "{not valid json", default_root=repo) == {"decision": "allow"}, "pre-bash fails open on malformed JSON"),
+    ])
 
-    bad_bash = handle_event("pre-bash", "{not valid json", default_root=repo)
-    check(bad_bash == {"decision": "allow"}, "pre-bash fails open on malformed JSON")
-
-    # 2. pre-edit: VERSION off main, .cursor/rules/*, .agents/skills/*, .agents/hooks.json deny vs README.md allow
+    # 4. pre-edit: generated/stamped targets across Antigravity tools vs README.md allow
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
         throwaway_git_init(t, "-q", "-b", "feature/test")
-        hooks_dir = t / ".claude" / "hooks"
-        hooks_dir.mkdir(parents=True, exist_ok=True)
         src_pre_edit = (repo / ".claude" / "hooks" / "pre-edit.sh").read_text(encoding="utf-8")
-        dst_pre_edit = hooks_dir / "pre-edit.sh"
-        dst_pre_edit.write_text(src_pre_edit, encoding="utf-8")
-        dst_pre_edit.chmod(0o755)
+        _write_exec(t / ".claude" / "hooks" / "pre-edit.sh", src_pre_edit)
 
         for rel, label in (
             ("VERSION", "pre-edit denies VERSION off main"),
@@ -227,76 +349,105 @@ def _self_test() -> int:
                 json.dumps({"toolCall": {"name": "edit_file", "args": {"TargetFile": str(t / rel)}}, "cwd": str(t)}),
                 default_root=t,
             )
-            check(out.get("decision") == "deny" and bool(out.get("reason")), label)
+            cases.append((out.get("decision") == "deny" and bool(out.get("reason")), label))
+
+        for tool_name, extra_args, label in (
+            ("write_to_file", {"CodeContent": "## v9.9.9\n"}, "write_to_file CodeContent"),
+            ("replace_file_content", {"ReplacementContent": "## v9.9.9\n"}, "replace_file_content ReplacementContent"),
+            ("multi_replace_file_content", {"ReplacementChunks": [{"ReplacementContent": "## v9.9.9\n"}]}, "multi_replace_file_content ReplacementChunks"),
+            ("edit_file", {"Edits": [{"Replacement": "## v9.9.9\n"}]}, "edit_file Edits"),
+        ):
+            res = handle_event(
+                "pre-edit",
+                json.dumps({"toolCall": {"name": tool_name, "args": {"TargetFile": str(t / "RELEASE_NOTES.md"), **extra_args}}, "cwd": str(t)}),
+                default_root=t,
+            )
+            cases.append((res.get("decision") == "deny", f"pre-edit denies RELEASE_NOTES heading via {label}"))
 
         allow_edit = handle_event(
             "pre-edit",
             json.dumps({"toolCall": {"name": "write_file", "args": {"Path": str(t / "README.md"), "Content": "ok"}}, "cwd": str(t)}),
             default_root=t,
         )
-        check(allow_edit == {"decision": "allow"}, "pre-edit allows README.md (null control)")
+        cases.extend([
+            (allow_edit == {"decision": "allow"}, "pre-edit allows README.md (null control)"),
+            (handle_event("pre-edit", "not-json", default_root=t) == {"decision": "allow"}, "pre-edit fails open on malformed JSON"),
+        ])
 
-        multi_heading = handle_event(
-            "pre-edit",
-            json.dumps({
-                "toolCall": {
-                    "name": "edit_file",
-                    "args": {"TargetFile": str(t / "RELEASE_NOTES.md"), "Edits": [{"Replacement": "## v9.9.9\n"}]},
-                },
-                "cwd": str(t),
-            }),
-            default_root=t,
-        )
-        check(multi_heading.get("decision") == "deny", "pre-edit denies RELEASE_NOTES heading inside Edits")
-
-        bad_edit = handle_event("pre-edit", "not-json", default_root=t)
-        check(bad_edit == {"decision": "allow"}, "pre-edit fails open on malformed JSON")
-
-    # 3. session-start & stop valid protojson + malformed stdin fail-open
+    # 5. session-start, stop (StopHookResult contract), unknown event, and CLI invocation
     ss = handle_event("session-start", json.dumps({"cwd": str(repo)}), default_root=repo)
     ss_steps = ss.get("injectSteps")
-    check(
-        isinstance(ss_steps, list)
-        and len(ss_steps) == 1
-        and isinstance(ss_steps[0].get("systemMessage", {}).get("systemMessage"), str)
-        and "branch:" in ss_steps[0]["systemMessage"]["systemMessage"],
-        "session-start emits injectSteps systemMessage",
-    )
-    check(handle_event("session-start", "bad json", default_root=repo) == {}, "session-start fails open on malformed JSON")
+    cases.extend([
+        (
+            isinstance(ss_steps, list)
+            and len(ss_steps) == 1
+            and isinstance(ss_steps[0].get("systemMessage", {}).get("systemMessage"), str)
+            and "branch:" in ss_steps[0]["systemMessage"]["systemMessage"],
+            "session-start emits injectSteps systemMessage",
+        ),
+        (handle_event("session-start", "bad json", default_root=repo) == {}, "session-start fails open on malformed JSON"),
+    ])
 
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
-        hooks_dir = t / ".claude" / "hooks"
-        hooks_dir.mkdir(parents=True, exist_ok=True)
-        stop_stub = hooks_dir / "stop-selfcheck.sh"
-        stop_stub.write_text("#!/bin/sh\necho 'stop warning' >&2\nexit 2\n", encoding="utf-8")
-        stop_stub.chmod(0o755)
-        st_warn = handle_event("stop", json.dumps({"cwd": str(t), "continuationActive": False}), default_root=t)
-        st_steps = st_warn.get("injectSteps")
-        check(
-            isinstance(st_steps, list)
-            and len(st_steps) == 1
-            and "stop warning" in st_steps[0].get("systemMessage", {}).get("systemMessage", ""),
-            "stop emits injectSteps when stop-selfcheck reports a warning",
-        )
-        stop_stub.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
-        check(
-            handle_event("stop", json.dumps({"cwd": str(t)}), default_root=t) == {},
-            "stop emits {} when clean (null control)",
-        )
-    check(handle_event("stop", "bad json", default_root=repo) == {}, "stop fails open on malformed JSON")
+        ss_stub = t / ".claude" / "hooks" / "session-start.sh"
+        _write_exec(ss_stub, "#!/bin/sh\nexit 1\n")
+        cases.append((handle_event("session-start", "{}", default_root=t) == {}, "session-start emits {} on non-zero exit"))
 
-    # 4. End-to-end CLI invocation, omitted cwd fallback, & JSON permissionDecision translation
-    no_cwd = handle_event(
-        "pre-bash",
-        json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "pkill x"}}}),
-    )
-    check(no_cwd.get("decision") == "deny", "resolves repo root via script parents when cwd is omitted")
-    check(
-        _pre_tool_decision(0, json.dumps({"permissionDecision": "deny", "permissionDecisionReason": "hook json deny"}), "")
-        == {"decision": "deny", "reason": "hook json deny"},
-        "translates permissionDecision==deny JSON to Antigravity deny",
-    )
+        stop_stub = t / ".claude" / "hooks" / "stop-selfcheck.sh"
+        _write_exec(
+            stop_stub,
+            "#!/bin/sh\ncat >/dev/null || true\necho 'stop warning' >&2\nexit 2\n",
+        )
+        st_block = handle_event("stop", json.dumps({"cwd": str(t), "continuationActive": False}), default_root=t)
+        cases.append((
+            st_block == {"decision": "continue", "reason": "stop warning"} and "injectSteps" not in st_block,
+            "stop rc=2 emits StopHookResult continue decision without injectSteps",
+        ))
+
+        _write_exec(stop_stub, "#!/bin/sh\ncat >/dev/null || true\nexit 2\n")
+        st_empty_reason = handle_event("stop", json.dumps({"cwd": str(t)}), default_root=t)
+        cases.append((
+            st_empty_reason == {"decision": "continue", "reason": "stop-selfcheck flagged an issue"},
+            "stop rc=2 with empty stderr/stdout uses default continue reason",
+        ))
+
+        _write_exec(stop_stub, "#!/bin/sh\ncat >/dev/null || true\necho 'uncommitted prod warning' >&2\nexit 0\n")
+        cases.append((
+            handle_event("stop", json.dumps({"cwd": str(t)}), default_root=t) == {},
+            "stop rc=0 with stderr warning still emits {} (never blocks)",
+        ))
+
+        for bad_rc in (1, 3):
+            _write_exec(stop_stub, f"#!/bin/sh\ncat >/dev/null || true\necho 'rc {bad_rc} msg' >&2\nexit {bad_rc}\n")
+            cases.append((
+                handle_event("stop", json.dumps({"cwd": str(t)}), default_root=t) == {},
+                f"stop rc={bad_rc} emits {{}} (only rc==2 blocks)",
+            ))
+
+        _write_exec(
+            stop_stub,
+            "#!/bin/sh\nif grep -q '\"stop_hook_active\": true'; then echo 'active=True' >&2; else echo 'active=False' >&2; fi\nexit 2\n",
+        )
+        cases.extend([
+            (
+                handle_event("stop", json.dumps({"cwd": str(t), "continuationActive": True}), default_root=t)
+                == {"decision": "continue", "reason": "active=True"},
+                "stop forwards continuationActive=True as stop_hook_active",
+            ),
+            (
+                handle_event("stop", json.dumps({"cwd": str(t), "continuationActive": False}), default_root=t)
+                == {"decision": "continue", "reason": "active=False"},
+                "stop forwards continuationActive=False as stop_hook_active",
+            ),
+        ])
+
+    cases.extend([
+        (handle_event("stop", "bad json", default_root=repo) == {}, "stop fails open on malformed JSON"),
+        (handle_event("unknown-event", "{}", default_root=repo) == {}, "unknown event returns {}"),
+    ])
+
+    no_cwd = handle_event("pre-bash", json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "pkill x"}}}))
     cli_deny = subprocess.run(
         [sys.executable, "-I", __file__, "pre-bash"],
         input=json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "pkill x"}}}),
@@ -304,7 +455,36 @@ def _self_test() -> int:
         text=True,
         check=True,
     )
-    check(json.loads(cli_deny.stdout).get("decision") == "deny", "CLI exits 0 and emits deny JSON on stdout")
+    cli_no_args = subprocess.run([sys.executable, "-I", __file__], capture_output=True, text=True, check=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        t_utf = Path(tmp)
+        _write_exec(t_utf / ".claude" / "hooks" / "pre-bash.sh", "#!/bin/sh\necho 'neka åäö' >&2\nexit 2\n")
+        cli_utf = subprocess.run(
+            [sys.executable, "-I", __file__, "pre-bash"],
+            input=json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "x"}}, "cwd": str(t_utf)}).encode("utf-8"),
+            capture_output=True,
+            check=True,
+        )
+        cases.append((
+            "neka åäö".encode("utf-8") in cli_utf.stdout,
+            "CLI emits unescaped UTF-8 JSON (ensure_ascii=False)",
+        ))
+
+    cases.extend([
+        (no_cwd.get("decision") == "deny", "resolves repo root via script parents when cwd is omitted"),
+        (json.loads(cli_deny.stdout).get("decision") == "deny", "CLI exits 0 and emits deny JSON on stdout"),
+        (cli_no_args.stdout == "{}\n", "CLI with no event arg emits {}"),
+    ])
+
+    passed = 0
+    failed = 0
+    for cond, label in cases:
+        if cond:
+            passed += 1
+            print(f"  ok   {label}")
+        else:
+            failed += 1
+            print(f"  FAIL {label}")
 
     print(f"\n{passed} passed, {failed} failed")
     return 1 if failed else 0

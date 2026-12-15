@@ -2,17 +2,13 @@
   "hooks": {
     "SessionStart": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 -I ../tools/policy/agy_hook_bridge.py session-start"
-          }
-        ]
+        "type": "command",
+        "command": "python3 -I ../tools/policy/agy_hook_bridge.py session-start"
       }
     ],
     "PreToolUse": [
       {
-        "matcher": "edit_file|write_file",
+        "matcher": "edit_file|write_file|write_to_file|replace_file_content|multi_replace_file_content",
         "hooks": [
           {
             "type": "command",
@@ -32,12 +28,8 @@
     ],
     "Stop": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 -I ../tools/policy/agy_hook_bridge.py stop"
-          }
-        ]
+        "type": "command",
+        "command": "python3 -I ../tools/policy/agy_hook_bridge.py stop"
       }
     ]
   }
