@@ -2,6 +2,6 @@
   "state": "claimed",
   "worker": "cloud-1",
   "worker_conv": "3da457a8af95e6c7702aaa17971c8529",
-  "updated_at": "2026-12-15T08:05:48Z",
-  "note": "running guard_pins and scoped tests"
+  "updated_at": "2026-12-15T08:23:13Z",
+  "note": "running archscore and r11_outside_hybrid_source"
 }
