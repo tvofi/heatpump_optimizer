@@ -3,6 +3,39 @@
  "workflow": ".github/workflows/governance.yml",
  "job": "instrument-self-tests",
  "steps": {
+  "agy-local-ports": {
+   "run_sha": "2811e2c08ea93ed080625890a578d3163c6d76632e6e6cbe2d6a39056912068e",
+   "files": [
+    "dev/audit/config/scopes.json",
+    "tests/throwaway_git.py",
+    "tools/audit/seat/agy_board.sh",
+    "tools/audit/seat/agy_capacity_sample.py",
+    "tools/audit/seat/agy_cloud_admin_merge.py",
+    "tools/audit/seat/agy_cloud_dispatch.py",
+    "tools/audit/seat/agy_cloud_health.py",
+    "tools/audit/seat/agy_compact_done.sh",
+    "tools/audit/seat/agy_dispatch_brief.py",
+    "tools/audit/seat/agy_sync_from_claude.py",
+    "tools/audit/seat/agy_wake.sh",
+    "tools/audit/seat/cloud_dispatch.py",
+    "tools/audit/seat/gh_read.py",
+    "tools/audit/seat/hpo_exec.sh",
+    "tools/audit/seat/proof_watch.py",
+    "tools/audit/seat/ref_privacy.py",
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/token_ledger.py",
+    "tools/audit/seat/topic_grammar.py"
+   ],
+   "probes": [],
+   "dirs": [
+    ".",
+    "tests",
+    "tools/audit/seat"
+   ],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "alert-lister-mutants": {
    "run_sha": "4fdd0d7ac03ca44bbd440822fe6860a555091f4f09e9d7c582af968c41acb45c",
    "files": [
@@ -12890,6 +12923,7 @@
    ],
    "probes": [
     ".",
+    "<unknown>",
     "tools",
     "tools/audit",
     "tools/audit/seat"
@@ -13424,6 +13458,15 @@
     "tools/audit/round4/**",
     "tools/audit/seat/INSTRUMENTS.md",
     "tools/audit/seat/a1_dispatch_arms.sh",
+    "tools/audit/seat/agy_board.sh",
+    "tools/audit/seat/agy_capacity_sample.py",
+    "tools/audit/seat/agy_cloud_admin_merge.py",
+    "tools/audit/seat/agy_cloud_dispatch.py",
+    "tools/audit/seat/agy_cloud_health.py",
+    "tools/audit/seat/agy_compact_done.sh",
+    "tools/audit/seat/agy_dispatch_brief.py",
+    "tools/audit/seat/agy_sync_from_claude.py",
+    "tools/audit/seat/agy_wake.sh",
     "tools/audit/seat/ancestry_calls.sh",
     "tools/audit/seat/autofix_statuses.sh",
     "tools/audit/seat/bare_array.py",
@@ -13469,6 +13512,7 @@
     "tools/audit/seat/heartbeat.sh",
     "tools/audit/seat/hooks/**",
     "tools/audit/seat/hooks_setup.py",
+    "tools/audit/seat/hpo_exec.sh",
     "tools/audit/seat/instruments/**",
     "tools/audit/seat/ledger.py",
     "tools/audit/seat/loop_ledger.py",
@@ -13700,6 +13744,8 @@
    ],
    "probes": [
     ".",
+    "<unknown>",
+    "__none__",
     "tests",
     "tools",
     "tools/audit",

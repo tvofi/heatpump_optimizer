@@ -4001,7 +4001,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # --- PV self-consumption (item 9) ----------------------------------
         self._pv_surplus: np.ndarray | None = None
         self._pv_summary: Pv = {}
-        self._pv_production: float | None = None
 
     def _init_frequency(self) -> None:
         """Inverter frequency (#61); #193 S6 split it out of the grid seam."""
@@ -7215,7 +7214,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
         return aligned
 
-    def _pv_surplus_series(self, solar: np.ndarray, n_steps: int) -> np.ndarray:
+    def _pv_surplus_series(self, solar: np.ndarray, n_steps: int, midnight: datetime | None = None, step_offset: int = 0) -> np.ndarray:
         """Forecast PV surplus per step, for the optimizer to price against.
 
         The prices themselves stay the raw import prices: the optimizer
@@ -7225,7 +7224,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         series here — the old approach — repriced a whole step on any surplus
         at all, however trivial.
         """
-        surplus, _ = self._pv_forecast(solar, n_steps)
+        surplus, _ = self._pv_forecast(solar, n_steps, midnight=midnight, step_offset=step_offset)
         self._pv_surplus = surplus
         return surplus
 
@@ -7299,7 +7298,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             solar_list = [s * SNOW_ROOF_DAMPING for s in solar_list]
 
         solar_array = np.array(solar_list, dtype=float)
-        surplus = self._pv_surplus_series(solar_array, n_steps)
+        surplus = self._pv_surplus_series(solar_array, n_steps, midnight, step_offset)
 
         return ForecastArrays(
             prices=prices,
@@ -9521,13 +9520,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     # ==================================================================
 
     def _pv_config(self) -> pv_model.PVConfig:
-        ctx = getattr(self, "_ctx", self)
+        c = getattr(self, "_ctx", self)._config
         return pv_model.PVConfig(
-            enabled=ctx._config.pv_enabled,
-            peak_kw=ctx._config.pv_peak_kw,
-            system_efficiency=ctx._config.pv_system_efficiency,
-            export_price=self._pv_export_price(),
-            production_entity=ctx._config.pv_production_entity,
+            enabled=c.pv_enabled, peak_kw=c.pv_peak_kw, system_efficiency=c.pv_system_efficiency,
+            export_price=self._pv_export_price(), production_entity=c.pv_production_entity,
+            forecast_entities=c.pv_forecast_entities,
         )
     def _pv_export_price(self) -> float:
         """Export compensation, preferring a live entity over the static value."""
@@ -9539,41 +9536,33 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return self.effective_config.pv_export_price
     def _pv_measured_production(self, config: pv_model.PVConfig) -> float | None:
         """Live production in kW from the configured entity, if readable."""
-        entity_id = config.production_entity
-        if not entity_id:
+        if not config.production_entity:
             return None
         # Under the age gate (D1-s2-02): a silent or future-stamped meter is
         # no measurement of step 0, whatever value it last held.
-        return entry_reader(
-            self.hass, getattr(self, "_ctx", self)._config, now=dt_util.utcnow
-        ).read_state_power_kw(CONF_PV_PRODUCTION_ENTITY, entity_id=entity_id, sign="clamp")
+        return entry_reader(self.hass, getattr(self, "_ctx", self)._config, now=dt_util.utcnow).read_state_power_kw(
+            CONF_PV_PRODUCTION_ENTITY, entity_id=config.production_entity, sign="clamp")
 
-    def _pv_forecast(
-        self, solar_rad: np.ndarray, n_steps: int
-    ) -> tuple[np.ndarray, Pv]:
+    def _pv_forecast(self, solar_rad: np.ndarray, n_steps: int, *,
+                     midnight: datetime | None = None, step_offset: int = 0) -> tuple[np.ndarray, Pv]:
         """Forecast PV surplus over the horizon."""
         config = self._pv_config()
-        if not config.enabled or config.peak_kw <= 0:
+        if not config.enabled or (config.peak_kw <= 0 and not config.forecast_entities):
             self._pv_summary = {}
-            self._pv_production = None
             return np.zeros(n_steps, dtype=float), {}
-        production = pv_model.forecast_production_kw(solar_rad[:n_steps], config)
-        # A meter on the inverter beats the irradiance model for the step being
-        # acted on right now; the rest of the horizon stays modelled.
-        self._pv_production = self._pv_measured_production(config)
-        if self._pv_production is not None and len(production):
-            production = production.copy()
-            production[0] = min(self._pv_production, config.peak_kw)
-        baseline = self._baseline_house_load(n_steps)
-        if not np.any(baseline > 0):
-            baseline = np.full(n_steps, config.default_baseline_kw, dtype=float)
-        surplus = pv_model.surplus_kw(production, baseline)
-        summary = pv_model.summarize(production, surplus, getattr(self, "_ctx", self)._opt_config.dt_hours)
-        summary["export_price"] = round(config.export_price, 4)
-        if self._pv_production is not None:
-            summary["measured_production_kw"] = round(self._pv_production, 3)
-        self._pv_summary = summary
-        return surplus, summary
+        ctx = getattr(self, "_ctx", self)
+        if config.forecast_entities:
+            from . import pv_forecast
+            user_kw, covered, reason = pv_forecast.read_forecast(
+                getattr(self, "entry", None), lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
+                config.forecast_entities, midnight, n_steps, step_offset)
+        else:
+            user_kw, covered, reason = None, None, None
+        surplus, self._pv_summary = pv_model.merge_forecast(
+            pv_model.forecast_production_kw(solar_rad[:n_steps], config), config,
+            self._baseline_house_load(n_steps), ctx._opt_config.dt_hours,
+            measured_kw=self._pv_measured_production(config), user_kw=user_kw, covered=covered, reason=reason)
+        return surplus, self._pv_summary
 
     # ==================================================================
     # Away / holiday mode (item 13)
