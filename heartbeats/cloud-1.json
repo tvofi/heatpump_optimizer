@@ -1,33 +1,26 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T03:16:23Z",
+  "updated_at": "2026-12-15T03:17:25Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-15T03:16:23Z",
+      "last_activity_at": "2026-12-15T03:17:25Z",
       "step": "running final tests/assistant.py"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-15T03:16:23Z",
+      "last_activity_at": "2026-12-15T03:17:25Z",
       "step": "running body_push.sh after pushing handoff code"
-    },
-    {
-      "id": "rev-4295-72302d37",
-      "role": "reviewer",
-      "started_at": "2026-12-15T00:44:55Z",
-      "last_activity_at": "2026-12-15T03:16:23Z",
-      "step": "preparing review verdict"
     }
   ],
-  "load_avg": "1.53",
-  "mem_free_mb": 7024,
-  "note": "3/3 active (at cap; queue 0 unclaimed); 0 free slots"
+  "load_avg": "2.34",
+  "mem_free_mb": 5736,
+  "note": "2/3 active (1 free slot; completed rev-4295-72302d37 BLOCKED; queue 0 unclaimed)"
 }
