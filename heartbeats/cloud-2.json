@@ -1,9 +1,9 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T00:32:06Z",
+  "updated_at": "2026-12-15T00:32:10Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-14T22:47:25Z",
       "last_activity_at": "2026-12-15T00:32:05Z",
       "step": "running mutant_run.py --probe on PR #4301"
+    },
+    {
+      "id": "design-docs-truth-r2",
+      "role": "designer",
+      "started_at": "2026-12-15T00:32:05Z",
+      "last_activity_at": "2026-12-15T00:32:05Z",
+      "step": "claimed; dispatching designer for r11-docs-truth-audit"
     }
   ],
-  "load_avg": "1.73",
-  "mem_free_mb": 6258,
-  "note": "polling queue; 2 active subagent(s)"
+  "load_avg": "2.07",
+  "mem_free_mb": 6301,
+  "note": "polling queue; 3 active subagent(s)"
 }
