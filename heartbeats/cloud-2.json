@@ -1,33 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T00:28:59Z",
+  "updated_at": "2026-12-15T00:32:06Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T00:28:59Z",
-      "step": "running final verification checks on PR #4298"
+      "last_activity_at": "2026-12-15T00:32:05Z",
+      "step": "running mutation_table --pin-killed --scripts tests/features_surface.py on PR #4298"
     },
     {
       "id": "fix-4301-wood",
       "role": "fixer",
       "started_at": "2026-12-14T22:47:25Z",
-      "last_activity_at": "2026-12-15T00:28:59Z",
-      "step": "running mutant_run.py --probe verification on PR #4301"
-    },
-    {
-      "id": "drev-options-flow",
-      "role": "design-review",
-      "started_at": "2026-12-15T00:07:36Z",
-      "last_activity_at": "2026-12-15T00:28:59Z",
-      "step": "running archscore/carry_audit checks and preparing VERDICT.md"
+      "last_activity_at": "2026-12-15T00:32:05Z",
+      "step": "running mutant_run.py --probe on PR #4301"
     }
   ],
-  "load_avg": "2.82",
-  "mem_free_mb": 6078,
-  "note": "polling queue; 3 active subagent(s)"
+  "load_avg": "1.73",
+  "mem_free_mb": 6258,
+  "note": "polling queue; 2 active subagent(s)"
 }
