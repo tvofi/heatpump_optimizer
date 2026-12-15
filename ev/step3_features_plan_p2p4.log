@@ -1,0 +1,27 @@
+
+=== Feature modules: the plan seam ===
+
+-- R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source in the objective
+  ok   part 2: the source's fuel is priced inside the objective: free fuel runs the pump zero kWh, fuel dearer than any pump heat leaves the source idle and the pump running (#4001)
+  ok   part 2 null control: no source, or a source with no cost, is the solve without one: same plan bit for bit, no fuel and no source schedule (#4001)
+  ok   part 2: the fuel is never in predicted_cost, which stays the electricity the plan buys (#4001)
+  ok   part 2: the batch twin equals the scalar objective bit for bit per row with the source priced, and the source moves the objective of a schedule that leaves heat to it (#4001)
+  ok   part 2: the terminal refill is capped at the source's price where it is cheaper, and unchanged where it is dearer (#4001)
+  ok   part 2: the plan's end state is replayed with the source's heat, and the savings reference is the pump alone: no reference path reads the source (#4001)
+  ok   part 2: a step with no cost, or past the forecast, carries no source capacity and no cost; a capacity below zero is published as none, a cost below zero carries no capacity and no fuel; the terminal cap reads the last step's cost, and only where the source is on there (#4001)
+  ok   part 2: the hot-water solve path publishes the source's kW schedule and its fuel (#4001)
+  ok   part 2 D12 matrix: on every layout, valve mode, tank volume and PV row a zero-capacity source is the solve without one bit for bit, and free fuel never plans more pump kWh (#4001)
+  ok   part 3b D12 rows (carry 17e604f4): on an on/off compressor, under the capacity tariff, with a combi store, a 10 or 35 L tank and a smart-read valve, a zero-capacity source is the solve without one bit for bit and free fuel never plans more pump kWh; with no valve the null holds (#4001)
+  ok   part 3b map-on fixture (carry 2b6ab7c0): the terminal refill follows the COP map, and one source price caps the low-COP map's refill while the high-COP map's stays its own (#4001)
+  ok   part 2: the hot-water planner reads no source (pricing pump hot water against it is part 5) (#4001)
+
+-- R11-OUTSIDE-HYBRID-SOURCE-P4 part 4 (#4001, Markus8510): planned fuel and refill cap
+  ok   part 4 failing test: pump forced off with dear boiler covering load cannot show positive saving (#4001)
+  ok   part 4: fuel_cost records hybrid == source_fuel_cost on both space-only and DHW paths (#4001)
+  ok   part 4 perturbation: doubling source_cost at fixed pump schedule doubles fuel_cost and drops saving by source_fuel_cost
+  ok   part 4 null: cost None, cap 0, and _start_gap_cost preserve mode-off savings and bit identity
+  ok   part 4 refill cap: cheap source_price caps deficit & surplus symmetrically, leaves dear, zero-gap (cop!=cop_buf), negative-spot and wood-only intact, and _settle_horizon applies end_price on DHW (#4001)
+CASES: SCOPED tests/features_plan.py -- 2 of 22 spans
+
+ALL 17 FEATURE CHECKS (PLAN SEAM) PASSED
+RC_FP_P2P4=0
