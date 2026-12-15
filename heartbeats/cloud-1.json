@@ -1,11 +1,11 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T05:25:42Z",
+  "updated_at": "2026-12-15T05:33:47Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
-  "load_avg": "3.53",
-  "mem_free_mb": 4340,
+  "load_avg": "3.42",
+  "mem_free_mb": 2699,
   "note": "polling: 2/3 active (fix-4295-r2 card.mjs; fix-ai-setup-assistant-p2 entities+features_plan closures), 1 free slot"
 }
