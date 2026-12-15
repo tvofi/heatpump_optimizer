@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "worker_conv": "cloud-2-pending",
-  "updated_at": "2026-12-15T02:44:48Z",
-  "note": "dispatched (cloud-2)"
+  "worker_conv": "3270f0c16091b8f8cb44b9296696571d",
+  "pushed_refs": [
+    "refs/heads/design-verdict/r11-docs-truth-audit"
+  ],
+  "updated_at": "2026-12-15T03:01:37Z",
+  "note": "verdict approve 233b39c589bf (d898e8c2b8) fast-forward on b292f51c03 to design-verdict/r11-docs-truth-audit (lowercase verdict.md only); all 3 revise points + D6/claims C82-C83 verified; ref_privacy green"
 }

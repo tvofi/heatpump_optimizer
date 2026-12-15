@@ -1,33 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T02:58:06Z",
+  "updated_at": "2026-12-15T03:01:37Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T02:58:06Z",
+      "last_activity_at": "2026-12-15T03:01:37Z",
       "step": "running mutation_table --pin-killed --scripts tests/features_surface.py on PR #4298"
     },
     {
       "id": "fix-4301-wood",
       "role": "fixer",
       "started_at": "2026-12-14T22:47:25Z",
-      "last_activity_at": "2026-12-15T02:58:06Z",
-      "step": "running tests/finite_boundary.py verification on PR #4301"
-    },
-    {
-      "id": "drev-docs-truth-r3",
-      "role": "design-review",
-      "started_at": "2026-12-15T02:44:50Z",
-      "last_activity_at": "2026-12-15T02:58:06Z",
-      "step": "running tests/harness_headers.py check for R11-DOCS-TRUTH-AUDIT r3"
+      "last_activity_at": "2026-12-15T03:01:37Z",
+      "step": "running tests/doc_claims.py verification on PR #4301"
     }
   ],
-  "load_avg": "4.65",
-  "mem_free_mb": 4605,
-  "note": "polling queue; 3 active subagent(s)"
+  "load_avg": "2.66",
+  "mem_free_mb": 6204,
+  "note": "polling queue; 2 active subagent(s)"
 }
