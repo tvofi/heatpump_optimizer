@@ -19968,6 +19968,59 @@
     "stage": "not-started",
     "branch": null
    }
+  },
+  {
+   "group": "R11-OWNER-TWO-TANK-COUPLING-COP",
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
+   "source": "user",
+   "seam": "store model",
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "model": {
+    "designer": "fable",
+    "design_reviewer": "fable",
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R11-OUTSIDE-WOOD-MASONRY-HEATER"
+   ],
+   "hot_files": [
+    "thermal_model.py",
+    "valve_store.py"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "tests/features_model.py",
+    "docs/how-it-works.md"
+   ],
+   "architect_note": "Owner order of 2026-12-15, folded into round 11, not started on folding. Checked against every open group on 2026-12-15: none covers either gap, so a group of its own. After R11-OUTSIDE-WOOD-MASONRY-HEATER, which edits the same wood-tank paths in thermal_model.py. L and a physics change to the store, so design-first (decision 0014). Private evidence from the owner's install, out of tree: /Users/timmalmstrom/hpo-orch/r10s6/reference/two-tank-model-gaps-EVIDENCE.md and the scripts beside it; copy no install-specific value into the tree.",
+   "brief": "Owner order (2026-12-15, folded into round 11): two gaps in how the valved store is modelled, found by comparing a week of the owner's measured data with the installed model.\n\n(1) TANK COUPLING. In two_tank_4way, _two_tank_rates gives the heat pump's heat to the buffer only and lets the wood tank change only by its fire, its valve draw and its loss, so without a fire it can only cool. Real installs often join the two tanks with a top and a bottom pipe, the heat pump drawing from the bottom pipe and returning into the buffer, so the heat pump charges both tanks. Measured on the owner's install with no fire: while the heat pump heated the house the wood tank rose 0.63 K/h (two thirds of half-hours above 0.3 K/h) beside the buffer's 2.18 K/h; with the pump off both fell about 1.5-1.8 K/h. Roughly a third of the pump's heat reached the wood tank. Consequences: the plan overstates how fast the buffer charges, understates the heat held in the wood tank, and wood savings and the wood-versus-heat-pump advice can book heat-pump heat as wood heat. Design: a coupling term between the tanks (exchange through the joining pipes, a function of the pump's flow and the tanks' temperatures) behind an explicit configuration of how the tanks are joined (joined top and bottom; separate), defaulting to today's behaviour, learnable or bounded from the two probes; mass and energy conserved, the wood ledger debited only for heat that came from the fire.\n\n(2) COP FLOW TEMPERATURE. compute_cop prices a throttled plant at the buffer temperature, but the pump's outlet runs above the tank it charges: on the owner's install +4.1 K median while space heating, about 7 % optimistic COP at -3 C by the Carnot ratio. Where the pump's supply and return are both configured and no meter backs cop_scale, cop_scale cannot learn this away. Design: price the flow at the tank plus a charging offset, measured from the supply and return entities where configured, a documented default spread otherwise, the same law for the plan, the settlement and the health watch (lift_factor).\n\nControls: failing tests first. (a) a two-tank fixture joined top and bottom, pump on, no fire: the wood tank warms and total stored energy equals pump heat minus delivery minus losses to 1e-6; perturbation: drop the coupling term and the wood tank cools, test red. (b) the COP at a given tank temperature falls when the measured supply-tank offset rises; perturbation: price at the tank and the test goes red. Null control: an install configured as separate tanks, or with no supply entity, plans byte-identically to today.\n\nD12 GENERALIZATION (owner rule 2026-12-04: every feature brief carries a combination matrix and a null control). Write the combination matrix over every D12 axis this change reaches (buffer modelled store, small or absent; secondary heat none, wood with a separate tank, wood coil, generic external heat, PV; mixing valve throttling or absent; DHW none, separate tank with diverter, combi store, wood coil; control surface; supply, return and flow-meter entities each present and absent; emitters; zones one or two; cooling none or a circuit), each row's expected behaviour, any axis not reached named with its reason, rows pinned with tests. Re-measure at your merge base.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "designer on fable after R11-OUTSIDE-WOOD-MASONRY-HEATER merges; design review before the fixer",
+    "note": "added 2026-12-15 on owner direction; checked against open groups, none fits; folded in, not started; overlap admitted (R11-OUTSIDE-WOOD-MASONRY-HEATER-P2, R11-OPTIONS-FLOW-CONSOLIDATION, R11-DOCS-TRUTH-AUDIT): owner order 2026-12-15: fold in, not started"
+   },
+   "issues": [],
+   "fixes": [],
+   "carry": []
   }
  ]
 }
