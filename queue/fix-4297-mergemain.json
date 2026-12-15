@@ -1,0 +1,15 @@
+{
+  "id": "fix-4297-mergemain",
+  "role": "fixer",
+  "model": "inherit",
+  "topic": "r11-outside-hybrid-source-p3c",
+  "pr": 4297,
+  "head": "149895bbb475fbc5acf46e3ab12bcaffc18e08dc",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4297-mergemain.md",
+  "return_refs": [
+    "refs/heads/handoff/r11-outside-hybrid-source-p3c",
+    "refs/heads/handoff-body/r11-outside-hybrid-source-p3c"
+  ],
+  "created_at": "2026-12-15T07:32:36Z"
+}
