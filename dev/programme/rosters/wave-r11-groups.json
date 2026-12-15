@@ -19867,6 +19867,60 @@
    "issues": [],
    "fixes": [],
    "carry": []
+  },
+  {
+   "group": "R11-OWNER-SETUP-PROCESS-VIEW",
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
+   "source": "user",
+   "seam": "card setup page",
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "model": {
+    "designer": "fable",
+    "design_reviewer": "fable",
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R11-OWNER-TOPOLOGY-ROLE-SLOTS"
+   ],
+   "hot_files": [
+    "www/heatpump-optimizer-card.js",
+    "topology.py"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "custom_components/heatpump_optimizer/topology.py",
+    "tests/card.mjs",
+    "docs/dashboard-card.md",
+    "docs/img/card/setup-dark.png",
+    "docs/img/card/setup-light.png"
+   ],
+   "architect_note": "Owner order of 2026-12-15, folded into round 11, not started on folding. L, so design-first (decision 0014): a designer on Fable investigates and designs, design review, then the fixer. After R11-OWNER-TOPOLOGY-ROLE-SLOTS, whose slots it reads. The owner's working prototype and reference hydraulics are out of tree at /Users/timmalmstrom/hpo-orch/r10s6/reference/ (process-view-REFERENCE.md first); they are private: copy no install-specific value into the tree.",
+   "brief": "Owner order (2026-12-15, folded into round 11): investigate, design and build a generalized, dynamic process view of the configured plant, a P&ID-style mimic that works for, and correctly visualizes, every installation type the integration supports, and make it the expanded view of the card's setup page (the setup tab's expanded dialog), where it is most useful. The owner built a working single-install prototype that they accepted; the designer studies it (and the reference notes beside it, out of tree, path in the architect note) for the visual language and the flow model, and generalizes it. Today's setup page draws boxes and edges from describe_setup(); the process view draws the same topology as plant.\n\nInvestigate first: the full population of supported installs (dev/audit/config/supported_installs.json, tools/audit/enumerate.py d12-cells, topology.LAYOUTS and layout_edges under every flag), what describe_setup() and the role slots publish, and which run conditions the integration exposes or can infer (heat pump on, duty served, defrost, DHW charging, external heat, pump states, valve position or command).\n\nDesign (designer.md, then design-review.md): one renderer whose geometry derives from the topology, not hand-placed per install: placement and routing rules for every layout (no_valve, single_tank_valve, two_tank_4way, valve_upper_direct_slab, slab_shunt drawn though unselectable), one or two zones, each emitter type, DHW none, tank with diverter, combi store, wood coil, buffer as store or as system water, wood and generic external heat, PV and cooling where drawn. Ports on the tank fronts, Ts marked as junctions, crossings bridged. A mass-flow model shared with the flow readout: measured values first, then documented estimates, mass conserved at every T and tank, each value labelled measured, set, assumed or calculated; flow animation speed proportional to mass flow, direction honest, nothing animated without flow, reduced motion respected. Equipment and pipes coloured by temperature with a light and a dark ramp; status lamps; tag plates; phone layout that keeps detail by panning. The design names how the view degrades when an optional entity is absent (shown empty or inferred and labelled, never invented) and how the setup page's existing editing (slot assignment, positions, layout matching) coexists with the view.\n\nBuild with failing tests first. Controls: (1) a layout matrix test that renders every supported cell headless and asserts no pipe passes through a label, no element overlaps another and every drawn edge is in layout_edges; perturbation: shift one label onto a pipe and the test goes red. (2) a mass-balance test over every cell and run state: every junction and tank sums to zero; perturbation: drop one segment's flow and it goes red. (3) the owner's reference install (two_tank_4way, wood coil, DHW tank with diverter, two zones) renders the hydraulics the reference notes describe, pinned as a golden.\n\nD12 GENERALIZATION (owner rule 2026-12-04: every feature brief carries a combination matrix and a null control). Write the combination matrix over every D12 axis (buffer modelled store, small or absent; secondary heat none, wood with a separate tank, wood coil, generic external heat, PV; mixing valve throttling or absent; DHW none, separate tank with diverter, combi store, wood coil; control surface on/off, set-point or heat curve, frequency, power; each optional sensor present and absent; emitters underfloor or radiators; zones one or two; cooling none or a circuit) with each row's expected drawing and flows, name any axis not reached with its reason, and pin the rows with tests. Null control: an install whose topology is unchanged renders the setup page's existing (non-expanded) content byte-identically, and a cell with no optional sensors shows every flow as estimated, none as measured. README and docs/dashboard-card.md describe the view, with fresh setup screenshots.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "designer on fable after R11-OWNER-TOPOLOGY-ROLE-SLOTS merges; design review before the fixer",
+    "note": "added 2026-12-15 on owner direction; folded in, not started; overlap admitted (R11-AI-SETUP-ASSISTANT-P3, R11-OPTIONS-FLOW-CONSOLIDATION, R11-DOCS-TRUTH-AUDIT, R11-OWNER-TOPOLOGY-ROLE-SLOTS): owner order 2026-12-15: fold in, not started"
+   },
+   "issues": [],
+   "fixes": [],
+   "carry": []
   }
  ]
 }
