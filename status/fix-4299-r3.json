@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "15ced256ae753148df89681660e0b08b",
-  "updated_at": "2026-12-15T00:26:43Z",
-  "note": "dispatched fix-4299-r3 on cloud-1"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-antigravity-local-ports",
+    "refs/heads/handoff-body/r11-antigravity-local-ports"
+  ],
+  "updated_at": "2026-12-15T00:44:02Z",
+  "note": "fixed agy_cloud_health.py:254 at 2879aa37b0; throwaway_git --check passes (0 refused)"
 }
