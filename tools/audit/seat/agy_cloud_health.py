@@ -251,7 +251,7 @@ def _self_test() -> int:
                 encoding="utf-8",
             )
             subprocess.run(["git", "-C", str(seed), "add", "."], env=s_env, check=True)
-            subprocess.run(["git", "-C", str(seed), "commit", "-qm", "init queue"], env=s_env, check=True)
+            subprocess.run(["git", "-C", str(seed), "commit", "-qm", "seed queue"], env=s_env, check=True)
             subprocess.run(["git", "-C", str(seed), "tag", "archive-tag"], env=s_env, check=True)
             throwaway_git_clone(seed, bare, "-q", "--bare")
             q_dest = Path(td) / "q_clone"
