@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T06:47:45Z",
+  "updated_at": "2026-12-15T06:54:57Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T06:47:45Z",
-      "step": "running card.mjs / verification"
+      "last_activity_at": "2026-12-15T06:54:57Z",
+      "step": "running card.mjs and policy_lint"
     },
     {
       "id": "rev-4297-149895bb",
       "role": "reviewer",
       "started_at": "2026-12-15T06:22:16Z",
-      "last_activity_at": "2026-12-15T06:47:45Z",
-      "step": "verifying hybrid_source and baseline harness"
+      "last_activity_at": "2026-12-15T06:54:57Z",
+      "step": "running plan_view and checking entities"
     },
     {
       "id": "rev-4307-a134d511",
       "role": "reviewer",
       "started_at": "2026-12-15T06:36:58Z",
-      "last_activity_at": "2026-12-15T06:47:45Z",
-      "step": "running doc_claims and card.mjs"
+      "last_activity_at": "2026-12-15T06:54:57Z",
+      "step": "running comment_ratchet and docs review"
     }
   ],
-  "load_avg": "10.30",
-  "mem_free_mb": 5907,
+  "load_avg": "6.19",
+  "mem_free_mb": 4836,
   "note": "polling queue; 3 active subagent(s)"
 }
