@@ -116,7 +116,7 @@ def _pv_time(raw: object) -> datetime | None:
             return None
     else:
         return None
-    return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
 
 
 def _pv_value(raw: object) -> float | None:
@@ -496,7 +496,7 @@ def sanitise(raw: Json, conf: frozenset[str], dropped: list[str]) -> Json:
             if attrs is not None:
                 if isinstance(attrs, Mapping) and any(k in attrs for k, _ in PV_FORECAST_SPELLING):
                     pv_rows, pv_unit, pv_kind, pv_err = parse_pv_forecast_attributes(attrs)
-                    if pv_err is None and pv_rows:
+                    if pv_rows is not None:
                         attrs = dict(attrs)
                         attrs["forecast"] = [
                             {"start": s.isoformat(),

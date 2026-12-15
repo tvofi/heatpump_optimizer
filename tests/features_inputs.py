@@ -24,12 +24,22 @@ from harness import FakeHass, FakeState, Results, UTC, minutes_ago
 from plants import _ct_params, _t2_coord
 from profiles import solve_inputs
 
+from heatpump_optimizer import config_flow as _br_cf
+from heatpump_optimizer import const as _br_const
+from heatpump_optimizer import entry_config as _br_ec
+
+
 from homeassistant.util import dt as _wp_dt
 
 from heatpump_optimizer import const as _in_const
 from heatpump_optimizer import external_heat as _wp_eh
 from heatpump_optimizer import flow_meter as _in
 from heatpump_optimizer import heat_energy
+from heatpump_optimizer.coordinator import _live_sensor_fields as _br_live
+from heatpump_optimizer.thermal_model import ThermalParameters as _BrTP
+from homeassistant.util import dt as _br_dt
+
+
 from heatpump_optimizer import pump_mode
 from heatpump_optimizer.external_heat import ExternalHeatConfig, ExternalHeatDetector, ExternalHeatObservation
 from heatpump_optimizer.pump_signals import PumpElectricHeat, PumpSignals
@@ -298,6 +308,25 @@ R.check(
     _cr_p_on.get("combi_dhw_fraction") == 0.25 and _cr_p_off.get("combi_dhw_fraction", 0.0) is None,
     f"{_cr_p_on.get('combi_dhw_fraction', 'absent')} {_cr_p_off.get('combi_dhw_fraction', 'absent')}",
 )
+
+
+R.section("the buffer-room sensor at the edge: options field, entry slot, live read (R11-D12-tank-ambient-entity)")
+
+# The sensor's model effects are tests/features_model.py's section of the same
+# group; here, the options flow offers it, the entry parses it, and the live
+# resolver hands its reading beside the inlet's.
+_br_lf = _br_live(FakeHass({"sensor.r": FakeState("4.0", unit="°C")}), _br_ec.EntryConfig.from_mapping(
+    {_br_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "sensor.r"}), _BrTP(), _br_dt.now())
+R.check("the live-sensor resolver returns the probe beside the inlet's configured mean (10 °C, no inlet probe)",
+        _br_lf == {"dhw_inlet_current": 10.0, "buffer_room_current": 4.0}, f"{_br_lf}")
+_br_slot = (_br_ec.EntryConfig.from_mapping({_br_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "sensor.r"}).buffer_room_temp_entity,
+            _br_ec.EntryConfig.from_mapping({}).buffer_room_temp_entity)
+R.check("the entry parses the sensor as an entity slot: its id, and unset when absent",
+        _br_slot == ("sensor.r", None), f"{_br_slot}")
+_br_rfield = [(f.step, f.group, f.default) for f in _br_cf._OPTION_FIELDS
+              if f.key == _br_const.CONF_BUFFER_ROOM_TEMP_ENTITY]
+R.check("the options flow offers the sensor once, beside the tank-room number on the heat-storage page",
+        _br_rfield == [("building", "plant_room", _br_cf._STORED)], f"{_br_rfield}")
 
 
 # --- R11-D12-no-indoor-house: with no indoor reading, what the house is ------
@@ -2360,7 +2389,7 @@ def _pvf_run_read(states: dict, entities: tuple[str, ...], *, now=_PVF_T0, n_ste
         calls += 1
         return _pvf_entry_reader(hass, cfg, now=lambda: now)
 
-    series, covered, reason = _pvf.read(owner, _mk_reader, entities, midnight, n_steps, step_offset)
+    series, covered, reason = _pvf.read_forecast(owner, _mk_reader, entities, midnight, n_steps, step_offset)
     return series, covered, reason, calls, owner
 
 
@@ -2569,12 +2598,12 @@ try:
     _pvf_bad_hass = FakeHass({})
     _pvf_ok_hass = FakeHass({"sensor.h": FakeState("0", attributes={"detailedForecast": _pvf_solcast_30}, last_updated=_PVF_T0)})
     _pvf_cfg = _PvfEntryConfig.from_mapping({_PVF_KEY: ["sensor.h"]})
-    _pvf.read(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
-    _pvf.read(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
+    _pvf.read_forecast(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
+    _pvf.read_forecast(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
     _pvf_n1 = len(_pvf_cap2.msgs)
-    _pvf.read(_pvf_owner, lambda: _pvf_entry_reader(_pvf_ok_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
+    _pvf.read_forecast(_pvf_owner, lambda: _pvf_entry_reader(_pvf_ok_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
     _pvf_n2 = len(_pvf_cap2.msgs)
-    _pvf.read(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
+    _pvf.read_forecast(_pvf_owner, lambda: _pvf_entry_reader(_pvf_bad_hass, _pvf_cfg, now=lambda: _PVF_T0), ("sensor.h",), _PVF_T0, 6, 0)
     _pvf_n3 = len(_pvf_cap2.msgs)
 finally:
     _pvf_latch._LOGGER.removeHandler(_pvf_cap2)
@@ -2602,6 +2631,131 @@ R.check(
     and _pvf_z_sum.get("forecast_sensor_steps") == 2
     and _pvf_z_sum.get("forecast_reason") == "partial_coverage",
     f"surplus={_pvf_z_surplus} sum={_pvf_z_sum}",
+)
+
+# 10. Direct edge-case coverage for map_to_grid and read_entity_state without InputHealth pollution.
+from heatpump_optimizer.inputs import read_entity_state as _pvf_read_es  # noqa: E402
+_pvf_starts_4 = [_PVF_T0 + timedelta(minutes=15 * i) for i in range(4)]
+_pvf_e0, _pvf_c0, _pvf_r0 = _pvf.map_to_grid(None, None, None, ())
+_pvf_e1, _pvf_c1, _pvf_r1 = _pvf.map_to_grid([(_PVF_T0, _PVF_T0 + timedelta(minutes=15), 2.0)], None, "period", _pvf_starts_4)
+_pvf_e2, _pvf_c2, _pvf_r2 = _pvf.map_to_grid([], "kW", "period", _pvf_starts_4)
+_pvf_e3, _pvf_c3, _pvf_r3 = _pvf.map_to_grid([(_PVF_T0, None, 2.0)], "kW", "period", _pvf_starts_4)
+_pvf_e4, _pvf_c4, _pvf_r4 = _pvf.map_to_grid([(_PVF_T0 + timedelta(minutes=15), _PVF_T0, 2.0)], "kW", "period", _pvf_starts_4)
+_pvf_gap_rows = [
+    (_PVF_T0, _PVF_T0 + timedelta(minutes=5), 2.0),
+    (_PVF_T0 + timedelta(minutes=1), _PVF_T0 + timedelta(minutes=4), 3.0),
+    (_PVF_T0 + timedelta(minutes=10), _PVF_T0 + timedelta(minutes=15), 4.0),
+]
+_pvf_g_v, _pvf_g_c, _pvf_g_r = _pvf.map_to_grid(_pvf_gap_rows, "kW", "period", _pvf_starts_4[:1])
+_pvf_s_past_v, _pvf_s_past_c, _pvf_s_past_r = _pvf.map_to_grid(
+    [(_PVF_T0 - timedelta(minutes=30), None, 1000.0)], "W", "sample", _pvf_starts_4[:1]
+)
+_pvf_s_one_v, _pvf_s_one_c, _pvf_s_one_r = _pvf.map_to_grid(
+    [(_PVF_T0 + timedelta(minutes=5), None, 1000.0)], "W", "sample", _pvf_starts_4[:1]
+)
+_pvf_es_hass = FakeHass({
+    "sensor.ok": FakeState("1", last_updated=_PVF_T0),
+    "sensor.old": FakeState("1", last_updated=_PVF_T0 - timedelta(minutes=1500)),
+})
+_pvf_es_cfg = _PvfEntryConfig.from_mapping({_in_const.CONF_STALENESS_ENABLED: True, _PVF_KEY: ["sensor.ok", "sensor.old"]})
+_pvf_es_rdr = _pvf_entry_reader(_pvf_es_hass, _pvf_es_cfg, now=lambda: _PVF_T0)
+_pvf_es_ok = _pvf_read_es(_pvf_es_rdr, _PVF_KEY, "sensor.ok")
+_pvf_es_old = _pvf_read_es(_pvf_es_rdr, _PVF_KEY, "sensor.old")
+_pvf_es_miss = _pvf_read_es(_pvf_es_rdr, _PVF_KEY, "sensor.missing")
+_pvf_es_empty = _pvf_read_es(_pvf_es_rdr, _PVF_KEY, "")
+R.check(
+    "map_to_grid edge shapes and read_entity_state degrade cleanly without polluting InputHealth",
+    _pvf_e0.size == 0 and _pvf_r0 is None
+    and _pvf_r1 == "no_unit"
+    and _pvf_r2 == "invalid_series" and _pvf_r3 == "invalid_series" and _pvf_r4 == "invalid_series"
+    and not bool(_pvf_g_c[0]) and _pvf_g_r == "partial_coverage"
+    and _pvf_s_past_r == "past_only" and _pvf_s_one_r == "partial_coverage"
+    and _pvf_es_ok[0] is not None and _pvf_es_ok[1] is None
+    and _pvf_es_old[1] == "stale"
+    and _pvf_es_miss == (None, "missing_entity")
+    and _pvf_es_empty == (None, "not_configured")
+    and _pvf_es_rdr.health.readings == {},
+    f"r={(_pvf_r0, _pvf_r1, _pvf_r2, _pvf_r3, _pvf_r4, _pvf_g_r, _pvf_s_past_r, _pvf_s_one_r)} "
+    f"es={(_pvf_es_ok[1], _pvf_es_old[1], _pvf_es_miss, _pvf_es_empty, _pvf_es_rdr.health.readings)}",
+)
+
+# 11. Exact mutant-killing boundaries for pv.merge_forecast, _pv_measured_production, and pv_forecast boundaries.
+from heatpump_optimizer import coordinator as _pvf_coord_mod, pv as _pvf_pv  # noqa: E402
+_pvf_old_er = _pvf_coord_mod.entry_reader
+_pvf_coord_nometer = _pvf_coord({})
+_pvf_coord_mod.entry_reader = lambda *a, **k: (_ for _ in ()).throw(AssertionError("entry_reader called without entity"))
+try:
+    _pvf_nometer_res = _pvf_coord_nometer._pv_measured_production(_pvf_coord_nometer._pv_config())
+finally:
+    _pvf_coord_mod.entry_reader = _pvf_old_er
+
+_pvf_pv_cfg_5 = _pvf_pv.PVConfig(enabled=True, peak_kw=5.0, system_efficiency=0.8, export_price=0.2, forecast_entities=("sensor.fc",))
+_pvf_pv_cfg_0 = _pvf_pv.PVConfig(enabled=True, peak_kw=0.0, system_efficiency=0.8, export_price=0.2, forecast_entities=("sensor.fc",))
+_pvf_s_cap, _pvf_sum_cap = _pvf_pv.merge_forecast(
+    [1.0, 2.0], _pvf_pv_cfg_5, [0.5, 0.5], 0.25,
+    measured_kw=8.0, user_kw=[7.0, 6.0], covered=[True, True],
+)
+_pvf_s_uncap, _pvf_sum_uncap = _pvf_pv.merge_forecast(
+    [2.0, 2.0], _pvf_pv_cfg_0, [0.5, 0.5], 0.25,
+    measured_kw=8.0, user_kw=[1.0, 1.0], covered=[False, False],
+)
+_, _pvf_sum_0 = _pvf_pv.merge_forecast([], _pvf_pv_cfg_0, [], 0.25)
+_, _pvf_sum_1 = _pvf_pv.merge_forecast([1.0], _pvf_pv_cfg_0, [0.0], 0.25, user_kw=[2.0], covered=[True])
+_, _pvf_sum_mix1 = _pvf_pv.merge_forecast([1.0, 1.0], _pvf_pv_cfg_0, [0.0, 0.0], 0.25, user_kw=[2.0, 2.0], covered=[True, False])
+
+_pvf_dup_v, _pvf_dup_c, _pvf_dup_r = _pvf.map_to_grid(
+    [(_PVF_T0, None, 2.0), (_PVF_T0, None, 4.0), (_PVF_T0 + timedelta(minutes=15), None, 6.0)],
+    "kW", "period", _pvf_starts_4[:2],
+)
+_pvf_uneven_v, _pvf_uneven_c, _pvf_uneven_r = _pvf.map_to_grid(
+    [(_PVF_T0, None, 2.0), (_PVF_T0 + timedelta(minutes=30), None, 4.0), (_PVF_T0 + timedelta(minutes=45), None, 6.0), (_PVF_T0 + timedelta(minutes=60), None, 8.0)],
+    "kW", "period", _pvf_starts_4[:2],
+)
+import asyncio as _pvf_asyncio  # noqa: E402
+_pvf_se_hass_ok = FakeHass({"sensor.pv_ok": FakeState("0", attributes={"unit": "kW", "forecast": [_pvf_step(0, 60, 2.0)]})})
+_pvf_se_8_errs = _pvf_asyncio.run(_pvf.save_errors(_pvf_se_hass_ok, ("sensor.pv_ok",) + tuple(f"sensor.pv_m{i}" for i in range(7))))
+_pvf_se_9_errs = _pvf_asyncio.run(_pvf.save_errors(_pvf_se_hass_ok, tuple(f"sensor.pv_m{i}" for i in range(9))))
+_pvf_zero_v, _pvf_zero_c, _pvf_zero_r = _pvf.map_to_grid([(_PVF_T0, _PVF_T0, 2.0)], "kWh", "period", _pvf_starts_4[:1])
+_pvf_eps_mean = _pvf._covered_step_mean([(0.0, 0.5, 2.0), (0.5 + 1e-6, 1.0 - 1e-6, 2.0)], 0.0, 1.0, 1.0)
+_pvf_gap_mean = _pvf._covered_step_mean([(0.0, 300.0, 2.0), (301.0, 900.0, 2.0)], 0.0, 900.0, 900.0)
+_pvf_ov_mean = _pvf._covered_step_mean([(0.0, 600.0, 2.0), (300.0, 900.0, 4.0)], 0.0, 900.0, 900.0)
+_, _, _pvf_s_eq_r = _pvf.map_to_grid(
+    [(_PVF_T0 - timedelta(minutes=15), None, 1000.0), (_PVF_T0, None, 1000.0)],
+    "W", "sample", _pvf_starts_4[:1],
+)
+_pvf_s_exact_v, _pvf_s_exact_c, _pvf_s_exact_r = _pvf.map_to_grid(
+    [(_PVF_T0, None, 1000.0), (_PVF_T0 + timedelta(minutes=15), None, 3000.0)],
+    "W", "sample", _pvf_starts_4[:1],
+)
+_, _, _pvf_s_empty_r = _pvf.map_to_grid([], "W", "sample", _pvf_starts_4[:1])
+_pvf_r_n0 = _pvf_run_read({"sensor.x": FakeState("0")}, ("sensor.x",), n_steps=0)
+_pvf_r_n1 = _pvf_run_read(
+    {"sensor.x": FakeState("0", unit="kW", attributes={"forecast": [_pvf_step(0, 15, 2.5)]}, last_updated=_PVF_T0)},
+    ("sensor.x",), n_steps=1,
+)
+R.check(
+    "pv.merge_forecast clamping, coordinator fast path, and pv_forecast boundary cases kill boundary mutants",
+    _pvf_nometer_res is None
+    and np.allclose(_pvf_s_cap, [4.5, 4.5], atol=1e-6) and _pvf_sum_cap["forecast_source"] == "sensor"
+    and np.allclose(_pvf_s_uncap, [7.5, 1.5], atol=1e-6) and _pvf_sum_uncap["forecast_source"] == "model"
+    and _pvf_sum_0["forecast_source"] == "model"
+    and _pvf_sum_1["forecast_source"] == "sensor"
+    and _pvf_sum_mix1["forecast_source"] == "mixed"
+    and list(_pvf_dup_c) == [True, True] and np.allclose(_pvf_dup_v, [3.0, 6.0]) and _pvf_dup_r is None
+    and list(_pvf_uneven_c) == [True, True] and np.allclose(_pvf_uneven_v, [2.0, 2.0]) and _pvf_uneven_r is None
+    and _pvf_se_8_errs == {}
+    and _pvf_se_9_errs == {_pvf.CONF_PV_FORECAST_ENTITIES: "too_many_pv_forecast_entities"}
+    and _pvf_zero_r == "invalid_series"
+    and _pvf_eps_mean is not None and abs(_pvf_eps_mean - 2.0) < 1e-6
+    and _pvf_gap_mean is None
+    and _pvf_ov_mean is not None and abs(_pvf_ov_mean - 3.0) < 1e-6
+    and _pvf_s_eq_r == "past_only"
+    and list(_pvf_s_exact_c) == [True] and np.allclose(_pvf_s_exact_v, [2.0]) and _pvf_s_exact_r is None
+    and _pvf_s_empty_r == "invalid_series"
+    and _pvf_r_n0[:4] == (None, None, None, 0)
+    and _pvf_r_n1[2] is None and np.allclose(_pvf_r_n1[0], [2.5]),
+    f"cap={_pvf_s_cap} src={(_pvf_sum_0['forecast_source'], _pvf_sum_1['forecast_source'], _pvf_sum_mix1['forecast_source'])} "
+    f"dup={(_pvf_dup_c, _pvf_dup_v, _pvf_dup_r)} eps={_pvf_eps_mean} ov={_pvf_ov_mean} exact={(_pvf_s_exact_c, _pvf_s_exact_v)}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

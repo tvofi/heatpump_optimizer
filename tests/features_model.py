@@ -38,9 +38,10 @@ from unittest import mock
 
 import numpy as np
 
-from harness import FakeEntry, FakeHass, Results
+from harness import FakeEntry, FakeHass, FakeState, Results
 
 from heatpump_optimizer import const as _tr_const
+from heatpump_optimizer import battery as _tr_bat
 from heatpump_optimizer import config_flow as _tr_cf
 from heatpump_optimizer import cop_law as _cm_law
 from heatpump_optimizer import entry_config as _tr_ec
@@ -1335,6 +1336,10 @@ _TR_PKG = Path(_cm_law.__file__).parent
 
 
 def _tr_params(room, **fields):
+    """The parameters at ``room``: the number option (None: unset), or ``("probe", °C)``,
+    the buffer-room sensor's live reading over the unset number (R11-D12-tank-ambient-entity)."""
+    if isinstance(room, tuple):
+        return replace(_tr_params(None, **fields), buffer_room_current=room[1])
     config = {} if room is None else {_tr_const.CONF_TANK_ROOM_TEMP: room}
     return replace(_CmTP.from_config(config), **fields)
 
@@ -1350,7 +1355,7 @@ def _tr_readers():
                 if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     walk(child, scope + (child.name,))
                     continue
-                if isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c") \
+                if isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c", "buffer_room_temp") \
                         and isinstance(child.ctx, ast.Load):
                     found.add((path.stem, ".".join(s for s in scope if not s.startswith("<"))))
                 walk(child, scope)
@@ -1368,9 +1373,62 @@ def _tr_fixed_ambients():
     return counts
 
 
-R.check("the fixed ambient names survive only as the default's definition and the two dataclass defaults",
-        _tr_fixed_ambients() == {("const", "DHW_COOLING_REFERENCE_AMBIENT_TEMP"): 3,
-                                 ("thermal_model", "TANK_ROOM_AMBIENT_TEMP"): 3},
+def _tr_literal_ambient_sites(tree):
+    """Line of every tank loss coefficient (``*_heat_loss_coefficient``, ``ua_kw_per_c``) paired with a
+    literal ambient in ``tree``: in one call beside an ``*ambient*`` keyword holding a number, or in
+    one product with a difference whose subtrahend is a number. The attribute readers above cannot
+    see a room written as ``20.0``."""
+    def is_loss(node):
+        return isinstance(node, ast.Attribute) and (node.attr.endswith("heat_loss_coefficient")
+                                                    or node.attr == "ua_kw_per_c")
+
+    def is_num(node):
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+            node = node.operand
+        return isinstance(node, ast.Constant) and type(node.value) in (int, float)
+
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            if any(is_loss(v) for v in list(node.args) + [k.value for k in node.keywords]) and any(
+                    k.arg and "ambient" in k.arg and is_num(k.value) for k in node.keywords):
+                found.append(node.lineno)
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+            if any(is_loss(a) and isinstance(b, ast.BinOp) and isinstance(b.op, ast.Sub) and is_num(b.right)
+                   for a, b in ((node.left, node.right), (node.right, node.left))):
+                found.append(node.lineno)
+    return sorted(found)
+
+
+# The predicate's own domain: each pairing shape it must catch, and each it must not.
+_TR_LIT_CORPUS = {
+    "S(loss_kw_per_c=p.buffer_tank_heat_loss_coefficient, ambient_temperature=20.0)": True,
+    "S(s.ua_kw_per_c, ambient=20)": True,
+    "S(\n  loss=p.wood_tank_heat_loss_coefficient,\n  room_ambient_c=-5.5)": True,
+    "q = p.buffer_tank_heat_loss_coefficient * (t - 20.0)": True,
+    "q = (t - 20) * store.ua_kw_per_c": True,
+    "S(loss_kw_per_c=p.buffer_tank_heat_loss_coefficient, ambient_temperature=p.buffer_room_temp)": False,
+    "S(loss_kw_per_c=0.0, ambient_temperature=20.0)": False,
+    "S(loss_kw_per_c=p.wood_tank_heat_loss_coefficient, ambient_temperature=True)": False,
+    "q = p.buffer_tank_heat_loss_coefficient * (t - p.tank_room_temp)": False,
+    "q = p.buffer_tank_heat_loss_coefficient * (20.0 - t)": False,
+}
+_tr_lit_wrong = {src: want for src, want in _TR_LIT_CORPUS.items()
+                 if bool(_tr_literal_ambient_sites(ast.parse(src))) != want}
+R.check("the literal-room rule catches every pairing shape in its corpus and nothing else", not _tr_lit_wrong,
+        f"{_tr_lit_wrong}")
+
+
+def _tr_literal_ambients():
+    """``[(module, line)]`` of every literal-room pairing in the production package."""
+    return [(path.stem, line) for path in sorted(_TR_PKG.glob("*.py"))
+            for line in _tr_literal_ambient_sites(ast.parse(path.read_text()))]
+
+
+R.check("no tank loss coefficient is paired with a literal room: every one reads its tank's room",
+        not _tr_literal_ambients(), f"{_tr_literal_ambients()}")
+R.check("the fixed ambient name survives only as the default's definition, its delta and its alias",
+        _tr_fixed_ambients() == {("const", "DHW_COOLING_REFERENCE_AMBIENT_TEMP"): 3},
         f"{_tr_fixed_ambients()}")
 
 _tr_p = {r: _tr_params(r) for r in _TR_ROOMS}
@@ -1548,21 +1606,41 @@ def _tr_baseline(room):
                                            np.zeros(n), np.zeros(n), np.zeros(n))[0]
 
 
+def _tr_coord(room, entry_id, probe=None, **options):
+    """A coordinator at ``room`` (as ``_tr_params``), its live corrections read once; ``probe``
+    overrides the buffer-room sensor's state (a ``FakeState``), configured whenever one is given."""
+    hass, opts = FakeHass(), dict(options)
+    if isinstance(room, tuple):
+        room, probe = None, FakeState(str(room[1]), unit="°C")
+    if probe is not None:
+        hass.states.set("sensor.buffer_room", probe)
+        opts[_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY] = "sensor.buffer_room"
+    if room is not None:
+        opts[_tr_const.CONF_TANK_ROOM_TEMP] = room
+    coord = Coord(hass, FakeEntry(data={"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"},
+                                  options=opts, entry_id=entry_id))
+    coord._refresh_model_corrections()
+    return coord
+
+
 def _tr_sweep(room):
-    opts = {} if room is None else {_tr_const.CONF_TANK_ROOM_TEMP: room}
-    coord = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor",
-                                              "outdoor_temp_entity": "sensor.outdoor"},
-                                        options=opts, entry_id=f"trs{room}"))
+    coord = _tr_coord(room, f"trs{room}")
     coord._thermal_params.dhw_enabled = True
     coord._prices = [{"total": 1.0}] * 24
     return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
 
 
+def _tr_battery(room, plant="two zones, valve, wood tank", **fields):
+    """The thermal-battery view's ``{tank: standing loss kW}``, its discharge rate and parameters; tanks at 50/55/70 °C."""
+    params = _tr_params(room, **{**_TR_PLANTS[plant], "dhw_enabled": True, **fields})
+    view = _tr_bat.build(params, _tr_state(params.wood_tank_configured), comfort_min=20.0, comfort_max=22.0,
+                         dhw_min=40.0, dhw_max=60.0, cop=3.0, slab_max=27.0)
+    losses = {c.name: c.standing_loss_kw for c in view.components if c.loss_kw_per_c and "floor" not in c.name}
+    return losses, view.discharge_rate_kw, params
+
+
 def _tr_buffer_learn(room):
-    opts = {} if room is None else {_tr_const.CONF_TANK_ROOM_TEMP: room}
-    coord = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor",
-                                              "outdoor_temp_entity": "sensor.outdoor"},
-                                        options=opts, entry_id=f"trb{room}"))
+    coord = _tr_coord(room, f"trb{room}")
     rates = []
     coord._buffer_cooling_bounds = lambda: (0.0, 1e9)
     coord._apply_buffer_cooling_rate = rates.append
@@ -1586,6 +1664,7 @@ def _tr_buffer_learn(room):
 
 _TR_DRIVERS = {
     # (module, reader): (driver(room), "colder must": "less" | "more" | "differ")
+    ("thermal_model", "ThermalParameters.buffer_room_temp"): (lambda r: _tr_params(r).buffer_room_temp, "less"),
     ("thermal_model", "dhw_store_of"): (lambda r: _tr_tm.dhw_store_of(_tr_params(r)).ambient_c, "less"),
     ("thermal_model", "combi_space_net_kw"): (
         lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
@@ -1629,6 +1708,7 @@ _TR_DRIVERS = {
     ("coordinator", "HeatPumpOptimizerCoordinator._dhw_setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r), "less"),
+    ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
 }
 # No hot-water tank: the sweep reads no room (it answers nothing). Stored or
 # seeded learner state reads none either: a rate learned before the option was
@@ -1750,6 +1830,241 @@ for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
         _tr_bad[_tr_k] = _tr_got[_tr_k]
 R.check("every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)",
         not _tr_bad, f"{_tr_bad}")
+
+R.section("the buffer's room follows an optional sensor, the number its fallback (R11-D12-tank-ambient-entity)")
+
+# One optional entity, ``buffer_room_temp_entity``, reads the air around the
+# buffer tank each refresh (``_live_sensor_fields``); ``buffer_room_temp`` is
+# that reading, else the tank-room number. The buffer and a combi store (which
+# is the buffer) follow it; the separate hot-water tank and the wood tank keep
+# the number. Every reader the AST census enumerates is driven again with the
+# probe live and the number unset: those reading ``buffer_room_temp`` (all but
+# the hot-water, wood and separate-store drivers) move as the number does; the
+# rest are bitwise inert. A probe reading the number's own 20 °C is the null
+# control, bitwise equal to no probe for every reader.
+_TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
+_TR_FOLLOWS = {
+    ("thermal_model", "ThermalParameters.buffer_room_temp"),
+    ("thermal_model", "combi_space_net_kw"),
+    ("valve_store", "single_valve_rates"),
+    ("valve_store", "valve_charge_demand"),
+    ("thermal_model", "ThermalModel._simulate_step_two_zone"),
+    ("thermal_model", "ThermalModel.simulate_trajectory_batch"),
+    ("optimizer", "_thermostat_demand"),
+    ("optimizer", "HeatPumpOptimizer._buffer_survival"),
+    ("optimizer", "HeatPumpOptimizer._buffer_charge_ceiling.net"),
+    ("sysid", "_held_state"),
+    ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"),
+    ("battery", "build"),
+}
+for _tr_r in (_TR_PROBE8, _TR_PROBE20):
+    _tr_p[_tr_r] = _tr_params(_tr_r)
+    _tr_combi[_tr_r] = _tr_tm.dhw_store_of(_tr_params(_tr_r, **_TR_PLANTS["two zones, valve, combi"]))
+    _tr_walks.update({(_tr_r, k): _tr_walk(_tr_r, k) for k in _TR_PLANTS})
+_tr_pgot = {k: (d(_TR_PROBE20), d(_TR_PROBE8)) for k, (d, _w) in _TR_DRIVERS.items()}
+_tr_pbad = {}
+for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
+    _tr_unset, _tr_20, _tr_8 = _tr_got[_tr_k]
+    _tr_p20, _tr_p8 = _tr_pgot[_tr_k]
+    if _tr_k in _TR_FOLLOWS:
+        _tr_ok = {"less": lambda: _tr_p8 < _tr_unset, "more": lambda: _tr_p8 > _tr_unset,
+                  "inert": lambda: np.allclose(_tr_p8, _tr_unset, rtol=1e-12, atol=0.0)}[_tr_way]()
+    else:
+        _tr_ok = _tr_same(_tr_p8, _tr_unset)
+    if not (_tr_ok and _tr_same(_tr_p20, _tr_unset)):
+        _tr_bad_row = (_tr_unset, _tr_p20, _tr_p8)
+        _tr_pbad[_tr_k] = _tr_bad_row
+R.check("a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit",
+        not _tr_pbad and set(_TR_FOLLOWS) <= set(_TR_DRIVERS), f"{_tr_pbad} {set(_TR_FOLLOWS) - set(_TR_DRIVERS)}")
+# The follow set is the readers of ``buffer_room_temp`` (and the combi store's
+# ``ambient_c``), never a hand list drifting from the code: each one the AST sees
+# reading the probe's property is in it, and each one in it reads it.
+_tr_buf_readers = set()
+for _tr_path in sorted(_TR_PKG.glob("*.py")):
+    def _tr_bwalk(node, scope, _stem=_tr_path.stem):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                _tr_bwalk(child, scope + (child.name,))
+                continue
+            if isinstance(child, ast.Attribute) and child.attr in ("buffer_room_temp", "buffer_room_current"):
+                _tr_buf_readers.add((_stem, ".".join(scope)))
+            _tr_bwalk(child, scope)
+    _tr_bwalk(ast.parse(_tr_path.read_text()), ())
+_tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields")}
+R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
+        _tr_buf_readers | {("thermal_model", "combi_space_net_kw")} == _TR_FOLLOWS,
+        f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
+_tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f in
+              ({}, _TR_PLANTS["two zones, valve, combi"])]
+R.check("the separate hot-water store keeps the 20 °C number under an 8 °C probe; the combi store, the buffer, takes it",
+        _tr_stores == [20.0, 8.0], f"{_tr_stores}")
+
+# The thermal-battery view publishes each tank's standing loss, which feeds its
+# discharge rate, autonomy and round-trip efficiency. Each tank loses to the air
+# the model gives it, never to a fixed 20 °C. The buffer (a combi store is the
+# buffer) reads ``buffer_room_temp``. The separate hot-water tank reads its
+# store's room, and the wood tank ``tank_room_temp``.
+_tr_bv = {r: _tr_battery(r) for r in (None, 20.0, 8.0, _TR_PROBE20, _TR_PROBE8, ("probe", -10.0))}
+_tr_bv_room = {k: {"buffer_tank": p.buffer_room_temp, "dhw_tank": p.dhw_store.ambient_c,
+                   "wood_tank": p.tank_room_temp} for k, (_l, _t, p) in _tr_bv.items()}
+_tr_bv_want = {k: {"buffer_tank": p.buffer_tank_heat_loss_coefficient * (50.0 - _tr_bv_room[k]["buffer_tank"]),
+                   "dhw_tank": p.dhw_store.ua_kw_per_c * (55.0 - _tr_bv_room[k]["dhw_tank"]),
+                   "wood_tank": p.wood_tank_heat_loss_coefficient * (70.0 - _tr_bv_room[k]["wood_tank"])}
+               for k, (_l, _t, p) in _tr_bv.items()}
+R.check("the battery view's buffer, hot-water and wood tanks each lose to the room the model gives that tank",
+        all(_tr_bv[k][0] == _tr_bv_want[k] for k in _tr_bv)
+        and [_tr_bv_room[k]["buffer_tank"] for k in (8.0, _TR_PROBE8, ("probe", -10.0))] == [8.0, 8.0, -10.0]
+        and [_tr_bv_room[_TR_PROBE8][t] for t in ("dhw_tank", "wood_tank")] == [20.0, 20.0],
+        f"{ {k: v[0] for k, v in _tr_bv.items()} }")
+_tr_bv_unset = _tr_battery(None)[0]
+_tr_bv_moved = {k: sorted(t for t in _tr_bv_unset if _tr_bv[k][0][t] > _tr_bv_unset[t]) for k in (8.0, _TR_PROBE8)}
+R.check("an 8 °C number raises every tank's loss; an 8 °C probe the buffer's alone; at 20 °C either is no change, bit for bit",
+        _tr_bv_moved == {8.0: ["buffer_tank", "dhw_tank", "wood_tank"], _TR_PROBE8: ["buffer_tank"]}
+        and _tr_bv[20.0][:2] == _tr_bv[_TR_PROBE20][:2] == _tr_bv[None][:2],
+        f"{_tr_bv_moved}")
+_tr_bv_combi = {r: _tr_battery(r, "two zones, valve, combi")[0] for r in (None, _TR_PROBE20, _TR_PROBE8)}
+R.check("combi: the one store, the buffer, follows the probe; no separate hot-water tank is counted beside it",
+        _tr_bv_combi[_TR_PROBE8]["buffer_tank"] > _tr_bv_combi[None]["buffer_tank"]
+        and _tr_bv_combi[_TR_PROBE20] == _tr_bv_combi[None] and "dhw_tank" not in _tr_bv_combi[None],
+        f"{_tr_bv_combi}")
+
+
+
+def _tr_warm_ceiling(room):
+    """The charge ceiling with no house draw (25 °C out), the pump's heat falling to 0 at 50 °C."""
+    opt = _tr_optimizer(room, buffer_tank_volume=750.0, buffer_max_temp=90.0)
+    p = opt.model.params
+    k = 1.0 / (10.0 * p.max_electrical_power)
+    with mock.patch.object(opt.model, "marginal_cop", lambda *a, store_temp, **kw: k * (50.0 - store_temp)):
+        return opt._buffer_charge_ceiling(25.0)
+
+
+# Air warmer than the buffer gives no standing gain. An outdoor buffer in
+# summer sun has such air, which the probe can report and the 35 °C-capped
+# number cannot. The ceiling closes where the pump's heat alone runs out, at
+# 50 °C; the 20 °C room's loss closes it below.
+_tr_warm = (_tr_warm_ceiling(("probe", 60.0)), _tr_warm_ceiling(None))
+R.check("under 60 °C air the charge ceiling takes no gain from it, closing at the pump's own 50 °C; a 20 °C room's loss closes it lower",
+        abs(_tr_warm[0] - 50.0) < 1e-6 and _tr_warm[1] < 50.0 - 1e-3, f"{_tr_warm}")
+
+# The read itself, at the coordinator's edge: every way a probe can be unusable
+# falls back to the number (12 °C here), never to a guess or a stale value.
+_TR_NOW = _tr_dt.utcnow()
+_TR_READS = {
+    "no sensor configured": (None, 12.0),
+    "a fresh reading": (FakeState("8.5", unit="°C", last_updated=_TR_NOW - timedelta(minutes=5)), 8.5),
+    "an untimestamped reading": (FakeState("-18.0", unit="°C"), -18.0),
+    "a Fahrenheit sensor": (FakeState("50", unit="°F"), 10.0),
+    "a reading above the tank room's option range": (FakeState("38.0", unit="°C"), 38.0),
+    "unavailable": (FakeState("unavailable"), 12.0),
+    "unknown": (FakeState("unknown"), 12.0),
+    "not a number": (FakeState("cold", unit="°C"), 12.0),
+    "a lost one-wire bus (-127 °C)": (FakeState("-127", unit="°C"), 12.0),
+    "stale past the quiet-store limit": (
+        FakeState("8.5", unit="°C", last_updated=_TR_NOW - timedelta(
+            minutes=_tr_const.INPUT_MAX_AGE_MINUTES[_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY] + 5)), 12.0),
+    "configured but absent from the state machine": ("absent", 12.0),
+}
+
+
+def _tr_read(probe):
+    coord = _tr_coord(12.0, f"trr{id(probe)}", probe=None if probe in (None, "absent") else probe,
+                      **({_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "sensor.gone"} if probe == "absent" else {}))
+    p = coord._thermal_params
+    return (p.buffer_room_temp, p.tank_room_temp, p.dhw_store.ambient_c)
+
+
+_tr_reads = {k: _tr_read(v[0]) for k, v in _TR_READS.items()}
+_tr_rbad = {k: v for k, v in _tr_reads.items() if v != (_TR_READS[k][1], 12.0, 12.0)}
+R.check("the buffer's room is the sensor's usable reading, else the number; the other tanks keep the number throughout",
+        not _tr_rbad, f"{_tr_rbad}")
+_tr_unconf = _tr_coord(None, "trunconf")._thermal_params
+R.check("null control: with no sensor configured the parameters carry no reading and read the 20 °C reference room",
+        (_tr_unconf.buffer_room_current, _tr_unconf.buffer_room_temp) == (None, 20.0),
+        f"{(_tr_unconf.buffer_room_current, _tr_unconf.buffer_room_temp)}")
+# The D12 combination matrix the entity reaches. Every row is driven through
+# the coordinator's own read, over six axes. Buffer: absent (one zone, no
+# valve) or present (two zones with a valve). Probe: absent, live or
+# unavailable. Number: unset or 12 °C. Secondary heat: none or a wood tank.
+# Hot water: none, a separate tank or combi. Season: heating (2 °C air under a
+# 50 °C buffer) or cooling (32 °C air over a 22 °C one). The plan has no
+# cooling duty, so the cooling season is the buffer gaining from warmer air.
+# Each row is compared with its own twin without a probe. A combi option with
+# no modelled buffer is no combi store.
+_TR_MX_BUFFER = {"absent": {}, "present": {"two_zone_enabled": True, "buffer_tank_volume": 300.0,
+                                           "mixing_valve_mode": _tr_mv.MODE_MANUAL}}
+_TR_MX_SECONDARY = {"none": {}, "wood": {"wood_tank_configured": True, "wood_tank_volume": 1000.0}}
+_TR_MX_DHW = {"none": {}, "separate": {"dhw_enabled": True},
+              "combi": {"dhw_enabled": True, "dhw_combi_tank_enabled": True}}
+_TR_MX_SEASON = {"heating": (2.0, 50.0), "cooling": (32.0, 22.0)}
+
+
+def _tr_mx(buffer, probe, number, secondary, dhw, season):
+    air, buf = _TR_MX_SEASON[season]
+    state = {"absent": None, "live": FakeState(str(air), unit="°C"), "unavailable": FakeState("unavailable")}[probe]
+    coord = _tr_coord(number, f"trmx{buffer}{probe}{number}{secondary}{dhw}{season}", probe=state)
+    fields = {**_TR_MX_BUFFER[buffer], **_TR_MX_SECONDARY[secondary], **_TR_MX_DHW[dhw]}
+    model = _CmTM(replace(coord._thermal_params, **fields))
+    st = replace(_tr_state(secondary == "wood"), buffer_tank_temperature=buf)
+    hours = np.arange(_TR_W) * 0.25
+    walks = (model.simulate_trajectory(st, np.zeros(_TR_W), _tr_weather, step_hours=hours),
+             model.simulate_trajectory_batch(st, np.zeros((1, _TR_W)), _tr_weather, step_hours=hours),
+             model.simulate_trajectory_with_dhw(st, np.zeros(_TR_W), np.zeros(_TR_W), _tr_weather,
+                                                step_hours=hours, dhw_draw_rates=np.zeros(_TR_W)),
+             {c.name: (c.ambient_temperature, c.standing_loss_kw) for c in _tr_bat.build(
+                 model.params, st, comfort_min=20.0, comfort_max=22.0, dhw_min=40.0, dhw_max=60.0,
+                 cop=3.0, slab_max=27.0).components if c.name.endswith("_tank")})
+    return model.params, walks
+
+
+_TR_MX_ROWS = [(b, pr, n, sc, d, se) for b in _TR_MX_BUFFER for pr in ("absent", "live", "unavailable")
+               for n in (None, 12.0) for sc in _TR_MX_SECONDARY for d in _TR_MX_DHW for se in _TR_MX_SEASON]
+_tr_mx = {row: _tr_mx(*row) for row in _TR_MX_ROWS}
+_tr_mxbad = {}
+for (_b, _pr, _n, _sc, _d, _se), (_tr_mp, _tr_mw) in _tr_mx.items():
+    _tr_twin_p, _tr_twin = _tr_mx[(_b, "absent", _n, _sc, _d, _se)]
+    _tr_number = 20.0 if _n is None else _n
+    _tr_room = _TR_MX_SEASON[_se][0] if _pr == "live" else _tr_number
+    _tr_way = 1.0 if _se == "cooling" else -1.0  # the direction the probe's air pulls the buffer
+    _tr_why = []
+    if (_tr_mp.buffer_room_temp, _tr_mp.tank_room_temp) != (_tr_room, _tr_number):
+        _tr_why.append(f"rooms {(_tr_mp.buffer_room_temp, _tr_mp.tank_room_temp)}")
+    # A combi option is a combi store only where the buffer is modelled (``combi_tank_active``).
+    _tr_cs = _tr_mp.combi_tank_active
+    if _tr_cs != (_d == "combi" and _b == "present"):
+        _tr_why.append(f"combi active {_tr_cs}")
+    if _tr_mp.dhw_store.ambient_c != (_tr_room if _tr_cs else _tr_number):
+        _tr_why.append(f"store {_tr_mp.dhw_store.ambient_c}")
+    # The battery view's tanks: the buffer (the combi store) in the probe's air, the rest in the number's.
+    _tr_vw = {"buffer_tank": _tr_room, "dhw_tank": _tr_number, "wood_tank": _tr_number}
+    if any(amb != _tr_vw[t] for t, (amb, _loss) in _tr_mw[3].items()) or (
+            "buffer_tank" in _tr_mw[3]) != _tr_mp.buffer_is_store:
+        _tr_why.append(f"battery view rooms {_tr_mw[3]}")
+    if _pr != "live":
+        if not _tr_same(_tr_mw, _tr_twin):
+            _tr_why.append("an unusable or absent probe moved the plan")
+    else:
+        _tr_buf = (_tr_mw[0][4][-1] - _tr_twin[0][4][-1]) * _tr_way
+        _tr_bat = (_tr_mw[1]["buffer"][0][-1] - _tr_twin[1]["buffer"][0][-1]) * _tr_way
+        _tr_hw = (_tr_mw[2][4][-1] - _tr_twin[2][4][-1]) * _tr_way
+        if _b == "present" and not (_tr_buf > 1e-6 and _tr_bat > 1e-6):
+            _tr_why.append(f"buffer moved {_tr_buf}, batch {_tr_bat}")
+        _tr_vloss = {t: v[1] - _tr_twin[3][t][1] for t, v in _tr_mw[3].items()}
+        if _b == "present" and not -_tr_way * _tr_vloss["buffer_tank"] > 1e-6:
+            _tr_why.append(f"the battery view's buffer loss moved {_tr_vloss}")
+        if any(v != 0.0 for t, v in _tr_vloss.items() if t != "buffer_tank"):
+            _tr_why.append(f"a battery view tank beside the buffer moved {_tr_vloss}")
+        if _b == "absent" and not _tr_same(_tr_mw[:2], _tr_twin[:2]):
+            _tr_why.append("an unmodelled buffer moved")
+        if _tr_cs and not _tr_hw > 1e-6:
+            _tr_why.append(f"the combi store moved {_tr_hw}")
+        if not _tr_cs and _tr_hw != 0.0:
+            _tr_why.append(f"a {_d} hot-water store moved {_tr_hw}")
+    if _tr_why:
+        _tr_mxbad[(_b, _pr, _n, _sc, _d, _se)] = _tr_why
+R.check(f"every one of the {len(_TR_MX_ROWS)} D12 rows: the probe moves the buffer and a combi store its air's way, battery view included, "
+        "the rest never; no probe or an unusable one is the number, bit for bit",
+        len(_TR_MX_ROWS) == 2 * 3 * 2 * 2 * 3 * 2 and not _tr_mxbad, f"{_tr_mxbad}")
 
 # R11-D12-curve-learner-surface (D12 survey pass 3, P3-G6): the curve bias reaches the
 # plant only through heat_curve.publish's sinks, so with none stored the learner
@@ -3445,33 +3760,53 @@ def _tl_read(c, entity, value):
     c.hass.states.set(entity, _TlState(str(round(value, 3)), attributes={"unit_of_measurement": "\u00b0C"}))
 
 
-def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0):
-    """``(house scale, baseline lower, true lower)`` after ``cycles`` real cycles at steady state."""
+def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0, slab_sensed=True, warmup_from=_TL_P, restart_every=0):
+    """``(house scale, baseline lower, true lower, worst scale)`` after ``cycles`` real cycles.
+
+    ``slab_sensed=False``: no oracle slab; a power entity reads the commanded kW, so the tree's own
+    estimate advances the slab (``_propagated_slab``).
+    """
+    _cm_storage._reset_store_disk()
     cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
            "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0}
     if lower_sensor:
         cfg["lower_floor_temp_entity"] = "sensor.lower"
-    c = _t2_coord(**cfg)
+    if not slab_sensed:
+        cfg["heat_pump_power_entity"] = "sensor.power"
+
+    def setup(learnt=None):
+        fresh = _t2_coord(**cfg)
+        if learnt is not None:
+            fresh._apply_house_heat_loss_scale(learnt._house_heat_loss_scale)
+            fresh._house_heat_loss_samples = learnt._house_heat_loss_samples
+        return fresh
+
+    c = setup()
     truth_model = _tl_copy.deepcopy(c._thermal_model)
     truth_model.params = replace(truth_model.params, house_heat_loss_scale=truth_scale)
     truth = _NlState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
                      slab_temperature=24.0, outdoor_temperature=_TL_OUT)
     for _ in range(3000):
-        truth = truth_model.simulate_step(truth, _TL_P, _TL_OUT, wind_speed=0.0, precipitation=0.0,
+        truth = truth_model.simulate_step(truth, warmup_from, _TL_OUT, wind_speed=0.0, precipitation=0.0,
                                           solar_radiation=0.0, dt_hours=_TL_DT, hour_of_day=1.0)
     truth = replace(truth, room_temperature=truth.upper_floor_temperature)
-    t, prev = _TL_T0, None
+    t, prev, worst = _TL_T0, None, truth_scale
     try:
-        for _ in range(cycles):
+        for i in range(cycles):
+            if restart_every and i and i % restart_every == 0:
+                c = setup(c)
             _tl_read(c, "sensor.outdoor", _TL_OUT)
             _tl_read(c, "sensor.indoor", truth.upper_floor_temperature)
             if lower_sensor:
                 _tl_read(c, "sensor.lower", truth.lower_floor_temperature)
+            if not slab_sensed:
+                c.hass.states.set("sensor.power", _TlState(str(_TL_P), attributes={"unit_of_measurement": "kW"}))
             _nl_dt.freeze(t)
-            if c._last_house_sample is not None and prev is not None:  # an oracle slab, every row alike
+            if slab_sensed and c._last_house_sample is not None and prev is not None:  # an oracle slab
                 c._last_house_sample = replace(c._last_house_sample, slab_temperature=prev.slab_temperature)
             c._current_action = {"power": _TL_P}
             _nl_aio.run(c._update_current_state())
+            worst = max(worst, c._house_heat_loss_scale, key=lambda v: abs(v - truth_scale))
             wind, rain = c._current_weather()
             prev, truth = truth, truth_model.simulate_step(
                 truth, _TL_P, _TL_OUT, wind_speed=wind, precipitation=rain, solar_radiation=0.0,
@@ -3480,14 +3815,15 @@ def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0):
             t += timedelta(hours=_TL_DT)
     finally:
         _nl_dt.freeze(None)
-    return c._house_heat_loss_scale, c._last_house_sample.lower_floor_temperature, truth.lower_floor_temperature
+    return (c._house_heat_loss_scale, c._last_house_sample.lower_floor_temperature,
+            truth.lower_floor_temperature, worst)
 
 
 _tl_rows = {
     "two-zone, no lower sensor": _tl_loop(192, lower_sensor=False),
     "two-zone, lower sensor (null)": _tl_loop(192, lower_sensor=True),
 }
-_tl_scale, _tl_lower, _tl_true = _tl_rows["two-zone, no lower sensor"]
+_tl_scale, _tl_lower, _tl_true, _ = _tl_rows["two-zone, no lower sensor"]
 R.check(
     "R11-D12-TWOZONE-NO-LOWER-LEARNER: with no lower-floor sensor the house scale holds at the plant's "
     "1.0 over 96 h of cycles, as the mapped sensor's row does, and the baseline's lower zone is the true one",
@@ -3497,19 +3833,132 @@ R.check(
 )
 
 
+# R11-D12-TWOZONE-LEARNER-P2: a setup (a restart, a reload) closes its first interval on the
+# room stand-in, since nothing persists the carried lower zone. Replayed from it, the carry
+# took the lower zone's time constant to recover. Meanwhile the house scale booked the gap as
+# loss (0.89 after 12 h at the finder's 1.43 kW, back at 1.0 after 4 days).
+# The first carried interval now opens at the model's lower zone at rest.
+_tl_setup = {
+    "two-zone, no lower sensor": _tl_loop(24, lower_sensor=False),
+    "two-zone, lower sensor (null)": _tl_loop(24, lower_sensor=True),
+}
+# With the slab estimated (no floor-return sensor, a power entity read), the slab's replay also
+# opened at the room stand-in. The slab settled about 1 K cold with the carried lower zone, and
+# the house scale booked it (0.90 after 4 days). It opens at the learners' opening lower zone now.
+_tl_slab = {
+    "two-zone, no lower sensor, slab estimated": _tl_loop(192, lower_sensor=False, slab_sensed=False),
+    "two-zone, lower sensor, slab estimated (null)": _tl_loop(192, lower_sensor=True, slab_sensed=False),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: with the slab estimated (power entity, no floor return) and no lower-floor "
+    "sensor the house scale holds at the plant's 1.0 over 96 h, as the mapped sensor's row does",
+    all(abs(v[0] - 1.0) < 0.01 for v in _tl_slab.values())
+    and abs(_tl_slab["two-zone, no lower sensor, slab estimated"][1]
+            - _tl_slab["two-zone, no lower sensor, slab estimated"][2]) < 0.15,
+    "\n".join(f"{k}: scale {v[0]:.4f} baseline lower {v[1]:.3f} true {v[2]:.3f}" for k, v in _tl_slab.items()),
+)
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: over a setup's first 12 h with no lower-floor sensor the house scale "
+    "holds at the plant's 1.0, as the mapped sensor's row does, and the baseline's lower zone is the true one",
+    all(abs(v[0] - 1.0) < 0.01 for v in _tl_setup.values())
+    and abs(_tl_setup["two-zone, no lower sensor"][1] - _tl_setup["two-zone, no lower sensor"][2]) < 0.05,
+    "\n".join(f"{k}: scale {v[0]:.4f} baseline lower {v[1]:.3f} true {v[2]:.3f}" for k, v in _tl_setup.items()),
+)
+# Cycle-0 unsensed slab seeding must reach ``_last_house_sample`` before Cycle 1 closes.
+# Without it, Cycle 1 opens at the unseeded 22 C default on cold starts and restarts.
+_tl_cold = {
+    "two-zone, no lower sensor, cold start, slab estimated": _tl_loop(
+        96, lower_sensor=False, slab_sensed=False, warmup_from=0.0),
+    "two-zone, lower sensor, cold start, slab estimated (null)": _tl_loop(
+        96, lower_sensor=True, slab_sensed=False, warmup_from=0.0),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: on a cold start with the slab estimated and no lower-floor sensor, "
+    "Cycle 0 seeds the baseline slab so house scale stays near 1.0 without +55 % overshoot",
+    abs(_tl_cold["two-zone, no lower sensor, cold start, slab estimated"][0] - 1.0) < 0.05
+    and abs(_tl_cold["two-zone, no lower sensor, cold start, slab estimated"][3] - 1.0) < 0.08
+    and abs(_tl_cold["two-zone, lower sensor, cold start, slab estimated (null)"][3] - 1.0) < 0.01,
+    "\n".join(f"{k}: scale {v[0]:.4f} min_scale {v[3]:.4f}" for k, v in _tl_cold.items()),
+)
+_tl_restart = {
+    "two-zone, no lower sensor, restart every 24, slab estimated": _tl_loop(
+        96, lower_sensor=False, slab_sensed=False, restart_every=24),
+    "two-zone, lower sensor, restart every 24, slab estimated (null)": _tl_loop(
+        96, lower_sensor=True, slab_sensed=False, restart_every=24),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: across restarts with the slab estimated and no lower-floor sensor, "
+    "Cycle 0 carries the slab_keep estimate into the baseline so house scale holds above 0.85",
+    _tl_restart["two-zone, no lower sensor, restart every 24, slab estimated"][0] > 0.85
+    and _tl_restart["two-zone, no lower sensor, restart every 24, slab estimated"][3] > 0.85
+    and abs(_tl_restart["two-zone, no lower sensor, restart every 24, slab estimated"][1]
+            - _tl_restart["two-zone, no lower sensor, restart every 24, slab estimated"][2]) < 0.3
+    and abs(_tl_restart["two-zone, lower sensor, restart every 24, slab estimated (null)"][3] - 1.0) < 0.01,
+    "\n".join(f"{k}: scale {v[0]:.4f} min_scale {v[3]:.4f} lower {v[1]:.3f}/{v[2]:.3f}"
+              for k, v in _tl_restart.items()),
+)
+
+
+def _tl_cycle0_seed(*, saved=None, heat_counter=False):
+    """``(ctx slab, baseline slab, baseline lower, span anchor slab)`` after Cycle 0."""
+    _cm_storage._reset_store_disk()
+    cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+           "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0,
+           "heat_pump_power_entity": "sensor.power"}
+    if heat_counter:
+        cfg["heat_pump_heat_energy_entity"] = "sensor.heat_kwh"
+    c = _t2_coord(**cfg)
+    if saved is not None:
+        _nl_aio.run(c.slab_keep.store().async_save({"slab_c": saved, "at": (_TL_T0 - timedelta(minutes=2)).isoformat()}))
+    _tl_read(c, "sensor.outdoor", _TL_OUT)
+    _tl_read(c, "sensor.indoor", 8.0)
+    c.hass.states.set("sensor.power", _TlState("1.43", attributes={"unit_of_measurement": "kW"}))
+    if heat_counter:
+        c.hass.states.set("sensor.heat_kwh", _TlState("10.0", attributes={"unit_of_measurement": "kWh"}))
+    _nl_dt.freeze(_TL_T0)
+    try:
+        _nl_aio.run(c._update_current_state())
+    finally:
+        _nl_dt.freeze(None)
+    anchor = _nl_cm.heat_energy.meter_of(c)._anchor
+    return (c._ctx._current_state.slab_temperature, c._last_house_sample.slab_temperature,
+            c._last_house_sample.lower_floor_temperature, None if anchor is None else anchor[0].slab_temperature)
+
+
+_tl_c0_cold = _tl_cycle0_seed()
+_tl_c0_kept = _tl_cycle0_seed(saved=25.0, heat_counter=True)
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: Cycle 0 baseline and heat-counter span anchor carry the seeded or restored "
+    "slab and lower stand-in rather than the unseeded 22.0 / 21.0 defaults",
+    _tl_c0_cold == (9.0, 9.0, 8.0, None)
+    and _tl_c0_kept[0] == _tl_c0_kept[1] == _tl_c0_kept[3]
+    and _tl_c0_kept[1] > 24.0 and _tl_c0_kept[2] == 8.0,
+    f"cold={_tl_c0_cold} kept={_tl_c0_kept}",
+)
+
+
 # The D12 matrix of the carry (zones x lower-floor sensor x indoor x floor return x heat
 # meter x interval), one closed interval each: who is carried, from what, and the interval
 # both learners replay handed on unchanged. ``_replay_interval`` is spied; the replay itself
 # is the closed loop's above.
-from heatpump_optimizer.fabric_learning import carried_lower_zone as _tl_carried  # noqa: E402
+from heatpump_optimizer.fabric_learning import (  # noqa: E402
+    LOWER_ZONE_CARRIED as _tl_carried_set,
+    carried_lower_zone as _tl_carried,
+    opening_lower_interval as _tl_opening,
+    slab_prior as _tl_slab_prior,
+)
 
 _TL_END = _NlState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=22.4,
                    slab_temperature=27.0, outdoor_temperature=-5.0)
 
 
 def _tl_carry(*, two_zone=True, lower=False, indoor=True, opened=True, gap_h=0.5, replay=_TL_END, measured_kw=None,
-              **config):
-    """``(baseline lower, replays, interval handed on unchanged, heat kW replayed)`` after one close at _NL_T1."""
+              carried=True, **config):
+    """``(baseline lower, replays, interval handed on, heat kW replayed, lower zone replayed from)`` after one close at _NL_T1.
+
+    ``carried``: a replay has carried the lower zone this setup; ``False`` is a setup's first carried interval.
+    The third field: the interval handed on is the one closed, its lower zone the one replayed from where a replay ran.
+    """
     cfg = {"outdoor_temp_entity": "sensor.outdoor", **config}
     if two_zone:
         cfg.update(upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
@@ -3518,6 +3967,8 @@ def _tl_carry(*, two_zone=True, lower=False, indoor=True, opened=True, gap_h=0.5
     if indoor:
         cfg["indoor_temp_entity"] = "sensor.indoor"
     c = _t2_coord(**cfg)
+    if carried:
+        _tl_carried_set.add(c._thermal_model)
     c._current_action, c._measured_power = {"power": 2.0}, measured_kw  # the power entity's read, kW
     c._current_state = replace(_NL_STATE, lower_floor_temperature=20.6)  # the opening's (an earlier carry)
     if opened:
@@ -3530,7 +3981,7 @@ def _tl_carry(*, two_zone=True, lower=False, indoor=True, opened=True, gap_h=0.5
     calls, seen, real = [], {}, (_nl_cm._replay_interval, c._close_fabric_interval)
 
     async def spy(coord, state, power, start, dt_h, label, heat_kw):
-        calls.append((label, heat_kw))
+        calls.append((label, heat_kw, state.lower_floor_temperature))
         return replay
 
     def close():
@@ -3542,8 +3993,11 @@ def _tl_carry(*, two_zone=True, lower=False, indoor=True, opened=True, gap_h=0.5
         handed = _nl_at(c, lambda: _nl_aio.run(_nl_cm._closed_carrying_lower_zone(c)))
     finally:
         _nl_cm._replay_interval = real[0]
-    return (c._last_house_sample.lower_floor_temperature, len(calls), handed is seen["interval"],
-            calls[0][1] if calls else None)
+    closed = seen["interval"]
+    replayed_from = calls[0][2] if calls else None
+    same = handed is closed or (handed is not None and closed is not None and replayed_from is not None and handed == closed._replace(
+        state=replace(closed.state, lower_floor_temperature=replayed_from)))
+    return (c._last_house_sample.lower_floor_temperature, len(calls), same, calls[0][1] if calls else None, replayed_from)
 
 
 _TL_CARRY_ROWS = {
@@ -3579,9 +4033,10 @@ _tl_meter = _nl_cm._interval_measured_heat_kw
 _nl_cm._interval_measured_heat_kw = lambda coord: 3.1
 try:
     _tl_carry_rows["two-zone, no lower sensor, house heat meter"] = _tl_carry()
+    _tl_setup_meter = _tl_carry(carried=False)
 finally:
     _nl_cm._interval_measured_heat_kw = _tl_meter
-_TL_KEPT = (21.0, 0, True, None)  # the stand-in snapshotted, no replay: the tree before the fix
+_TL_KEPT = (21.0, 0, True, None, None)  # the stand-in snapshotted, no replay: the tree before the fix
 R.check(
     "R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor and an indoor entity "
     "carry the baseline's lower zone -- the interval's replay end, whatever else is mapped (floor return, "
@@ -3593,17 +4048,151 @@ R.check(
         "one zone, no lower sensor": _TL_KEPT, "two-zone, lower sensor": _TL_KEPT,
         "two-zone, lower sensor, floor return": _TL_KEPT,
         "two-zone, no lower sensor, first close": _TL_KEPT,
-        "two-zone, no lower sensor": (22.4, 1, True, None),
+        "two-zone, no lower sensor": (22.4, 1, True, None, 20.6),
         "two-zone, no lower sensor, no indoor": _TL_KEPT,
-        "two-zone, no lower sensor, floor return": (22.4, 1, True, None),
-        "two-zone, no lower sensor, no interval (10 h gap)": (20.6, 0, True, None),
-        "two-zone, no lower sensor, replay failed": (20.6, 1, True, None),
-        "two-zone, no lower sensor, house heat meter": (22.4, 1, True, 3.1),
-        **{f"two-zone, no lower sensor, {k}": (22.4, 1, True, None) for k in _TL_AXIS_ROWS},
-        "two-zone, no lower sensor, power entity, unread (no interval)": (20.6, 0, True, None),
+        "two-zone, no lower sensor, floor return": (22.4, 1, True, None, 20.6),
+        "two-zone, no lower sensor, no interval (10 h gap)": (20.6, 0, True, None, None),
+        "two-zone, no lower sensor, replay failed": (20.6, 1, True, None, 20.6),
+        "two-zone, no lower sensor, house heat meter": (22.4, 1, True, 3.1, 20.6),
+        **{f"two-zone, no lower sensor, {k}": (22.4, 1, True, None, 20.6) for k in _TL_AXIS_ROWS},
+        "two-zone, no lower sensor, power entity, unread (no interval)": (20.6, 0, True, None, None),
         "two-zone, no lower sensor, no indoor, room list": _TL_KEPT,
     },
     "\n".join(f"{k}: {v}" for k, v in _tl_carry_rows.items()),
+)
+# R11-D12-TWOZONE-LEARNER-P2, the same matrix at a setup's first carried interval (no replay has
+# carried the lower zone yet). Where the carry replays, the interval opens at the model's lower
+# zone at rest from the opening state, replacing 20.6; elsewhere nothing moves.
+_TL_REST = _t2_coord(outdoor_temp_entity="sensor.outdoor", upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+_TL_OPEN_AT = _NL_T1 - timedelta(hours=0.5)
+_tl_rest = _TL_REST._thermal_model.lower_zone_at_rest(
+    replace(_NL_STATE, lower_floor_temperature=20.6), *_TL_REST._current_weather(),
+    _TL_OPEN_AT.hour + _TL_OPEN_AT.minute / 60.0)
+_tl_setup_rows = {k: _tl_carry(carried=False, **v) for k, v in _TL_CARRY_ROWS.items()}
+_tl_setup_rows["two-zone, no lower sensor, house heat meter"] = _tl_setup_meter
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: at a setup's first carried interval the replay, the carry's and both "
+    "learners', opens at the model's lower zone at rest on every carrying row of the matrix; the rows "
+    "that carry nothing are the carried matrix's",
+    _tl_rest != 20.6 and _tl_setup_rows == {
+        k: (v if v[4] is None else (*v[:4], _tl_rest)) for k, v in _tl_carry_rows.items()},
+    f"rest {_tl_rest}\n" + "\n".join(f"{k}: {v}" for k, v in _tl_setup_rows.items()),
+)
+# A setup's first successful replay marks the model carried so the second interval replays from the
+# carried end (22.4), not rest again; a failed first replay leaves it uncarried (still opens at rest).
+def _tl_two_closes(*, first_replay):
+    c = _t2_coord(outdoor_temp_entity="sensor.outdoor", indoor_temp_entity="sensor.indoor",
+                  upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+    c._current_action = {"power": 2.0}
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)
+    opened, real = [], _nl_cm._replay_interval
+
+    async def spy(coord, state, power, start, dt_h, label, heat_kw):
+        opened.append(state.lower_floor_temperature)
+        return first_replay if len(opened) == 1 else _TL_END
+
+    _nl_cm._replay_interval = spy
+    try:
+        for step in (0, 1, 2):
+            _nl_dt.freeze(_NL_T1 + timedelta(hours=0.5 * (step - 1)))
+            try:
+                _nl_aio.run(_nl_cm._closed_carrying_lower_zone(c))
+            finally:
+                _nl_dt.freeze(None)
+    finally:
+        _nl_cm._replay_interval = real
+    return opened
+
+
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: after a first successful carry replay the second interval opens at "
+    "its carried lower zone (22.4), while a failed first replay keeps opening at rest",
+    _tl_two_closes(first_replay=_TL_END) == [_tl_rest, 22.4]
+    and _tl_two_closes(first_replay=None) == [_tl_rest, _tl_rest],
+    f"ok={_tl_two_closes(first_replay=_TL_END)} fail={_tl_two_closes(first_replay=None)} rest={_tl_rest}",
+)
+# The rest solve itself, against the model's own trajectory: a plant stepped to steady state holds its
+# lower zone where ``lower_zone_at_rest`` puts it, at each of the finder's three powers.
+_tl_rest_err = []
+for _tl_p in (1.15, 1.29, 1.43):
+    _tl_st = _NlState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+                      slab_temperature=24.0, outdoor_temperature=_TL_OUT)
+    for _ in range(3000):
+        _tl_st = _TL_REST._thermal_model.simulate_step(_tl_st, _tl_p, _TL_OUT, wind_speed=0.0, precipitation=0.0,
+                                                       solar_radiation=0.0, dt_hours=_TL_DT, hour_of_day=1.0)
+    _tl_rest_err.append((_tl_p, _tl_st.lower_floor_temperature - _tl_st.upper_floor_temperature,
+                         _TL_REST._thermal_model.lower_zone_at_rest(_tl_st, 0.0, 0.0, 1.0) - _tl_st.lower_floor_temperature))
+R.check(
+    "lower_zone_at_rest is the steady state's lower zone (within 1e-6 K), above the upper one by over 0.5 K",
+    all(abs(e) < 1e-6 and g > 0.5 for _, g, e in _tl_rest_err),
+    str(_tl_rest_err),
+)
+# With a non-uniform internal_gains_profile, opening_lower_interval uses interval.start's hour + minute/60.
+_tl_prof_c = _t2_coord(outdoor_temp_entity="sensor.outdoor", indoor_temp_entity="sensor.indoor",
+                       upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+_tl_prof_c._thermal_model.params = replace(
+    _tl_prof_c._thermal_model.params, internal_gains_profile=tuple(0.5 if i == 12 else 0.0 for i in range(24)))
+_tl_prof_iv = _nl_cm.FabricInterval(
+    replace(_NL_STATE, lower_floor_temperature=20.6), _TL_OPEN_AT.replace(hour=12, minute=30), _NL_T1, 0.5, 2.0)
+R.check(
+    "opening_lower_interval evaluates lower_zone_at_rest at interval.start's hour",
+    abs(_tl_opening(_tl_prof_iv, _tl_prof_c._thermal_model, (0.0, 0.0)).state.lower_floor_temperature
+        - _tl_prof_c._thermal_model.lower_zone_at_rest(_tl_prof_iv.state, 0.0, 0.0, 12.5)) < 1e-9
+    and _tl_opening(_tl_prof_iv, _tl_prof_c._thermal_model, (0.0, 0.0)).state.lower_floor_temperature
+    != _tl_opening(_tl_prof_iv._replace(start=_TL_OPEN_AT.replace(hour=13, minute=0)),
+                   _tl_prof_c._thermal_model, (0.0, 0.0)).state.lower_floor_temperature,
+    "",
+)
+# R11-D12-TWOZONE-LEARNER-P2: the slab estimate's replay (``_propagated_slab``, slab unsensed) opens at the
+# learners' opening lower zone: the carried one (20.6), a setup's rest value, a mapped sensor's snapshot; the
+# cycle's state (21.0, the stand-in) only with no interval. One real ``_async_learn_interval`` per row.
+def _tl_slab_open(*, carried=True, **config):
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", "indoor_temp_entity": "sensor.indoor", **config}
+    if config.pop("two_zone", True):
+        cfg.update(upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+    cfg.pop("two_zone", None)
+    c = _t2_coord(**cfg)
+    if carried:
+        _tl_carried_set.add(c._thermal_model)
+    c._current_action = {"power": 2.0}
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=20.6 if carried else _NL_STATE.room_temperature)
+    _nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
+    try:
+        c._close_fabric_interval()
+    finally:
+        _nl_dt.freeze(None)
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)
+    opened, real = [], (_nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw)
+
+    async def spy(coord, state, power, start, dt_h, label, heat_kw):
+        if label == "Slab estimate":
+            opened.append(state.lower_floor_temperature)
+        return None
+
+    _nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw = spy, lambda *a, **k: 2.0
+    try:
+        _nl_at(c, lambda: _nl_aio.run(c._async_learn_interval(c._current_state, slab_unsensed=True)))
+    finally:
+        _nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw = real
+    return opened
+
+
+_tl_slab_rows = {
+    "two-zone, no lower sensor": _tl_slab_open(),
+    "two-zone, no lower sensor, setup's first": _tl_slab_open(carried=False),
+    "two-zone, no lower sensor, no interval (power entity unread)": _tl_slab_open(heat_pump_power_entity="sensor.power"),
+    "two-zone, lower sensor": _tl_slab_open(lower_floor_temp_entity="sensor.lower"),
+    "one zone": _tl_slab_open(two_zone=False),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: the slab estimate's replay opens at the learners' opening lower zone -- the "
+    "carried 20.6, a setup's rest value, a mapped sensor's snapshot -- and at the cycle's state only with no interval",
+    _tl_slab_rows == {
+        "two-zone, no lower sensor": [20.6], "two-zone, no lower sensor, setup's first": [_tl_rest],
+        "two-zone, no lower sensor, no interval (power entity unread)": [21.0],
+        "two-zone, lower sensor": [20.6], "one zone": [20.6],
+    },
+    "\n".join(f"{k}: {v}" for k, v in _tl_slab_rows.items()),
 )
 # The carry's second reader: a heat counter's span (re)opened this cycle anchors at the learners'
 # baseline (``HeatEnergyMeter.settle``), so its replay opens from the carried lower zone, as the
@@ -3700,10 +4289,14 @@ R.check(
 
 _tl_base = replace(_NL_STATE, lower_floor_temperature=21.0)
 R.check(
-    "carried_lower_zone moves the baseline's lower zone alone: to the replay's end, else the opening's",
+    "carried_lower_zone, opening_lower_interval, and slab_prior handle baseline carry, first-interval rest opening, and slab prior",
     _tl_carried(_tl_base, replace(_NL_STATE, lower_floor_temperature=20.6), _TL_END)
     == replace(_tl_base, lower_floor_temperature=22.4)
     and _tl_carried(_tl_base, replace(_NL_STATE, lower_floor_temperature=20.6), None)
+    == replace(_tl_base, lower_floor_temperature=20.6)
+    and _tl_opening(None, _TL_REST._thermal_model, (0.0, 0.0)) is None
+    and _tl_slab_prior(_tl_base, None) == _tl_base
+    and _tl_slab_prior(_tl_base, _nl_cm.FabricInterval(replace(_NL_STATE, lower_floor_temperature=20.6), _TL_OPEN_AT, _NL_T1, 0.5, 2.0))
     == replace(_tl_base, lower_floor_temperature=20.6),
     "",
 )

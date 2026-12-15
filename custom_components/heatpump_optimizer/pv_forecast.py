@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import statistics
 from collections.abc import Callable, Sequence
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import Any
 
 import numpy as np
@@ -24,8 +24,8 @@ from .const import (
     ENERGY_UNIT_TO_KWH,
     POWER_UNIT_TO_KW,
 )
-from .drift import utc_step_starts
-from .inputs import has_value
+from .drift import utc_instant, utc_step_starts
+from .inputs import has_value, read_entity_state
 from .log_latch import log_held
 from .plan_step import PLAN_STEP_MINUTES
 from .replay_doc import PV_FORECAST_SPELLING, parse_pv_forecast_attributes
@@ -48,17 +48,13 @@ _REASON_SEVERITY = {
 
 
 def _to_epoch(dt: datetime) -> float:
-    return (dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)).timestamp()
+    return utc_instant(dt).timestamp()
 
 
 def _unit_scale(unit: str | None, kind: str | None) -> tuple[str, float] | None:
-    if not unit:
-        return None
     if unit in POWER_UNIT_TO_KW:
         return "power", float(POWER_UNIT_TO_KW[unit])
-    if unit in ENERGY_UNIT_TO_KWH and kind == "period":
-        return "energy", float(ENERGY_UNIT_TO_KWH[unit])
-    return None
+    return ("energy", float(ENERGY_UNIT_TO_KWH[unit])) if unit in ENERGY_UNIT_TO_KWH and kind == "period" else None
 
 
 def _period_intervals(
@@ -81,10 +77,8 @@ def _period_intervals(
             p1 = _to_epoch(end_dt)
         elif idx + 1 < len(rows) and starts_s[idx + 1] > p0:
             p1 = starts_s[idx + 1]
-        elif median_spacing > 0.0:
-            p1 = p0 + median_spacing
         else:
-            continue
+            p1 = p0 + median_spacing
         if p1 <= p0:
             continue
         kw = val * scale if unit_kind == "power" else (val * scale) / ((p1 - p0) / 3600.0)
@@ -99,22 +93,20 @@ def _covered_step_mean(
     weighted = 0.0
     total_ov = 0.0
     for p0, p1, kw in intervals:
-        lo = a if a > p0 else p0
-        hi = b if b < p1 else p1
+        lo, hi = max(a, p0), min(b, p1)
         if hi > lo:
             ov = hi - lo
             spans.append((lo, hi))
             weighted += ov * kw
             total_ov += ov
-    if not spans or total_ov <= 0.0:
+    if not spans:
         return None
     spans.sort()
     merged_s = 0.0
     cur_lo, cur_hi = spans[0]
     for lo, hi in spans[1:]:
         if lo <= cur_hi + 1e-6:
-            if hi > cur_hi:
-                cur_hi = hi
+            cur_hi = max(cur_hi, hi)
         else:
             merged_s += cur_hi - cur_lo
             cur_lo, cur_hi = lo, hi
@@ -159,21 +151,16 @@ def _map_samples(
     covered = np.zeros(n_steps, dtype=bool)
     ts = np.array([_to_epoch(s) for s, _, _ in rows], dtype=float)
     kws = np.array([v * scale for _, _, v in rows], dtype=float)
-    if ts.size == 0:
-        return values, covered, "invalid_series"
     h_start = step_starts_s[0]
     if float(ts[-1]) <= h_start:
         return values, covered, "past_only"
-    if ts.size < 2:
-        return values, covered, "partial_coverage"
 
     t_first, t_last = float(ts[0]), float(ts[-1])
     for k, a in enumerate(step_starts_s):
         b = a + step_s
-        if t_first > a + 1e-9 or b > t_last + 1e-9:
+        if t_first > a or b > t_last:
             continue
-        inner = ts[(ts > a) & (ts < b)]
-        pts = np.concatenate(([a], inner, [b]))
+        pts = np.unique(np.concatenate(([a], np.clip(ts, a, b), [b])))
         ys = np.interp(pts, ts, kws)
         area = float(np.sum(0.5 * (ys[:-1] + ys[1:]) * (pts[1:] - pts[:-1])))
         values[k] = area / step_s
@@ -215,7 +202,7 @@ def _worst_reason(reasons: list[str]) -> str | None:
     return min(reasons, key=lambda r: (_REASON_SEVERITY.get(r, 99), r))
 
 
-def read(
+def read_forecast(
     owner: Any,
     reader_factory: Callable[[], Any],
     entities: Sequence[str],
@@ -240,13 +227,12 @@ def read(
     reasons: list[str] = []
 
     for entity_id in tuple(entities)[:MAX_PV_FORECAST_ENTITIES]:
-        reading = reader.read_state(
-            CONF_PV_FORECAST_ENTITIES, entity_id=entity_id, valid=lambda _s: True
+        state, problem = read_entity_state(
+            reader, CONF_PV_FORECAST_ENTITIES, entity_id
         )
-        if reading.problem is not None:
-            reasons.append(str(reading.problem))
+        if problem is not None:
+            reasons.append(str(problem))
             continue
-        state = reader.hass.states.get(entity_id)
         attrs = getattr(state, "attributes", None) if state is not None else None
         rows, unit, kind, err = parse_pv_forecast_attributes(attrs)
         if err is not None:
@@ -276,15 +262,8 @@ def read(
     return merged, covered, reason
 
 
-async def save_errors(
-    hass: Any, submit: dict[str, Any], stored: dict[str, Any]
-) -> dict[str, str]:
+async def save_errors(hass: Any, raw: Any) -> dict[str, str]:
     """Validate ``pv_forecast_entities`` on save of the ``solar_pv`` options page."""
-    raw = (
-        submit.get(CONF_PV_FORECAST_ENTITIES)
-        if CONF_PV_FORECAST_ENTITIES in submit
-        else stored.get(CONF_PV_FORECAST_ENTITIES)
-    )
     if not raw:
         return {}
     entities = (raw,) if isinstance(raw, str) else tuple(raw)
