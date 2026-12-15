@@ -1,0 +1,25 @@
+base=1e98006662ec5ac48051aeb9899efa2f28e9bb51
+head=cc93471b7a0e7adc6f02ae0bf4ca3f2147121275
+origin_main=f537f5b739fc7480f797ad7e8e5a57e4a70bfe46
+merge_tree_origin_main=e725d75dd30523fd4acb3fa0216f4e76de4ff8eb
+merge_tree_rc=0
+untouched_release_files=0
+changed_files:
+ .agents/hooks.json                         |  44 +++
+ .agents/skills/policy-rules/SKILL.md       |  22 ++
+ .agents/skills/steward/SKILL.md            | 130 +++++++++
+ .claude/hooks/pre-edit.sh                  |  13 +
+ .github/CODEOWNERS                         |   2 +
+ .github/workflows/governance.yml           |   2 +
+ AGENTS.md                                  |  18 +-
+ dev/audit/config/scopes.json               |   2 +
+ dev/governance/config/corpus_excluded.json |   4 +-
+ dev/programme/delivery/4302.md             |   1 +
+ tests/closure.py                           |   3 +
+ tests/layout.json                          |   4 +-
+ tests/layout.py                            |   9 +-
+ tools/ci/selftest_closures.json            |   3 +-
+ tools/policy/agy_hook_bridge.py            | 331 +++++++++++++++++++++
+ tools/policy/policy_lint.mjs               |  29 +-
+ tools/policy/rules_sync.mjs                | 442 ++++++++++++++++++++++++-----
+ 17 files changed, 976 insertions(+), 83 deletions(-)
