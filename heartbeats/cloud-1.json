@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T01:53:51Z",
+  "updated_at": "2026-12-15T02:02:57Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-15T01:53:51Z",
-      "step": "running comment_ratchet.py --base origin/main"
+      "last_activity_at": "2026-12-15T02:02:57Z",
+      "step": "running tests/doc_claims.py"
     },
     {
       "id": "fix-4297-p3c",
       "role": "fixer",
       "started_at": "2026-12-14T19:41:02Z",
-      "last_activity_at": "2026-12-15T01:53:51Z",
-      "step": "running tests/arch_score.py for PR #4297"
+      "last_activity_at": "2026-12-15T02:02:57Z",
+      "step": "running mutant_run.py on features_model.py"
     },
     {
       "id": "rev-4295-72302d37",
       "role": "reviewer",
       "started_at": "2026-12-15T00:44:55Z",
-      "last_activity_at": "2026-12-15T01:53:51Z",
-      "step": "running case_select.py features_plan for PR #4295"
+      "last_activity_at": "2026-12-15T02:02:57Z",
+      "step": "running case_select.py on tests/features_plan.py"
     }
   ],
-  "load_avg": "4.25",
-  "mem_free_mb": 5797,
-  "note": "3/3 active (at cap; holding fix-docs-screenshots-card and fix-n-confounded-learner); 0 free slots"
+  "load_avg": "3.34",
+  "mem_free_mb": 6426,
+  "note": "3/3 active (at cap; holding drev-docs-truth-r3, fix-docs-screenshots-card, fix-n-confounded-learner); 0 free slots"
 }
