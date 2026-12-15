@@ -1,0 +1,30 @@
+=== task-224 (--probe key mutants) ===
+mutant_run: per-mutant timeout 204s = max(60, 3 x max(no recorded script, this host's baseline 68.0s))
+PROOF tools/audit/enumerate.py:58 LINE_REVERT: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:674 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:687 RETURN_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:688 RETURN_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:1250 CONST_SWAP: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+probe rc=0
+
+=== mutant_probe_a (--probe lines 675..686) ===
+mutant_run: per-mutant timeout 78s = max(60, 3 x max(no recorded script, this host's baseline 26.1s))
+PROOF tools/audit/enumerate.py:675 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:676 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:680 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:683 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:684 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:685 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:686 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+probe_a rc=0
+
+=== mutant_probe_b (--probe lines 1242..1248) ===
+mutant_run: per-mutant timeout 76s = max(60, 3 x max(no recorded script, this host's baseline 25.2s))
+PROOF tools/audit/enumerate.py:1242 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:1243 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:1244 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:1245 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:1246 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+PROOF tools/audit/enumerate.py:1247 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit
+SURVIVED tools/audit/enumerate.py:1248 STMT_DEL: not killed, so no proof
+probe_b rc=1
