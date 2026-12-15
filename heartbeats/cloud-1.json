@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T05:10:26Z",
+  "updated_at": "2026-12-15T05:16:29Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -9,18 +9,18 @@
       "id": "fix-ai-setup-assistant-p2",
       "role": "fixer",
       "started_at": "2026-12-14T19:06:01Z",
-      "last_activity_at": "2026-12-15T05:10:25Z",
-      "step": "detached closure recording (entities.py and features.py)"
+      "last_activity_at": "2026-12-15T05:16:29Z",
+      "step": "features.py done; recording entities.py and features_plan.py closures"
     },
     {
       "id": "fix-4295-r2",
       "role": "fixer",
       "started_at": "2026-12-15T03:22:06Z",
-      "last_activity_at": "2026-12-15T05:10:25Z",
-      "step": "running tests/env_drift.py origin/main"
+      "last_activity_at": "2026-12-15T05:16:29Z",
+      "step": "running features_plan.py checks for PR #4295 r2"
     }
   ],
-  "load_avg": "3.07",
-  "mem_free_mb": 4636,
+  "load_avg": "3.21",
+  "mem_free_mb": 5307,
   "note": "2/3 active (1 free slot; queue 0 unclaimed)"
 }
