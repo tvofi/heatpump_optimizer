@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "d0d5395e61b79e33e002e4a263555ced",
-  "updated_at": "2026-12-15T08:58:22Z",
-  "note": "running archscore and final verifier chain"
+  "worker_conv": "7d3c9d6bd95e616a90c9b71c42b27188",
+  "updated_at": "2026-12-15T13:11:57Z",
+  "note": "resumed on claude after quota stop; final verifier chain"
 }
