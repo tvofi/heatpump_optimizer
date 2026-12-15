@@ -1,26 +1,33 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-15T07:16:28Z",
+  "updated_at": "2026-12-15T07:16:43Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "fix-4298-savings-r2",
       "role": "fixer",
       "started_at": "2026-12-14T20:43:25Z",
-      "last_activity_at": "2026-12-15T07:16:28Z",
+      "last_activity_at": "2026-12-15T07:16:43Z",
       "step": "running mutant_run verification"
     },
     {
       "id": "rev-4297-149895bb",
       "role": "reviewer",
       "started_at": "2026-12-15T06:22:16Z",
-      "last_activity_at": "2026-12-15T07:16:28Z",
+      "last_activity_at": "2026-12-15T07:16:43Z",
       "step": "evaluating PR 4297 verdict/evidence"
+    },
+    {
+      "id": "rev-4308-8c157394",
+      "role": "reviewer",
+      "started_at": "2026-12-15T07:16:43Z",
+      "last_activity_at": "2026-12-15T07:16:43Z",
+      "step": "claimed on cloud-2"
     }
   ],
-  "load_avg": "2.80",
-  "mem_free_mb": 6726,
-  "note": "polling queue; 2 active subagent(s)"
+  "load_avg": "2.78",
+  "mem_free_mb": 6610,
+  "note": "polling queue; 3 active subagent(s)"
 }
