@@ -1,8 +1,7 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-2",
-  "worker_conv": "cbfa3674de0901e3d6239498313bdb42",
-  "pushed_refs": [],
-  "updated_at": "2026-12-14T22:47:18Z",
-  "note": "rebound continuing active subagent cbfa3674de0901e3d6239498313bdb42 at commit 1a68d12ca8c4"
+  "worker_conv": "cloud-2-pending",
+  "updated_at": "2026-12-15T09:24:52Z",
+  "note": "superseded locally"
 }
