@@ -2,9 +2,9 @@
 """session_yield.py -- what the seats' transcripts say about rules, instruments and workflows.
 
     python3 -I tools/audit/seat/session_yield.py --projects DIR [--projects DIR ...]
-                                                  [--cloud-projects DIR ...] [--since ISO] [--until ISO]
-                                                  [--repo DIR]
-    python3 -I tools/audit/seat/session_yield.py --self-test
+                                                  [--cloud-projects DIR ...] [--agy-brain DIR ...]
+                                                  [--since ISO] [--until ISO] [--repo DIR]
+    python3 -I tools/audit/seat/session_yield.py --self-test [--no-mutants]
 
 WHY (R11-NO-READ-BUILDERS-C: part C of the approved R11-PRE-NO-READ-BUILDERS
 design, note 9edf64948f section C; decision 0018 section 3): three objects
@@ -12,25 +12,26 @@ were NO-READ because nothing counted them. Card E11-N-RULE-YIELD: a rule's
 loads. Card E11-N-INSTRUMENT-YIELD: an instrument's refusals with what
 followed. Card E11-N-GATE-CAUSE: a run line per `.claude/workflows/` script.
 All three are in the transcripts the token ledger already walks, so this reads
-them through `token_ledger.sessions()` (each session's own transcript and its
-subagent transcripts) and writes nothing.
+them through `token_ledger.sessions()` (Claude sessions/subagents and
+Antigravity `.system_generated/logs/transcript[_full].jsonl`) and writes nothing.
 
 THE SHAPES, measured in a seat transcript (the measurement is the self-test's
 fixture lines):
-  a rule load      an `attachment` line of type `nested_memory` whose path is
-                   `.claude/rules/<rule>.md` (a Read of a file the rule's
-                   globs match writes one; a Bash `sed` of it writes none);
-  a Bash exit      the `tool_result` of a Bash `tool_use`: `is_error` with the
-                   text `Exit code N` first, else exit 0;
-  a hook denial    a `tool_result` with `is_error` whose text begins
-                   `PreToolUse:` and names `hook error`, then `<name>:`.
+  a rule load      an `attachment` line of type `nested_memory` or a successful
+                   `Read`/`view_file` call whose path is `.claude/rules/<rule>.md`
+                   (a `Bash`/`run_command` `sed` of it writes none);
+  a shell exit     the `tool_result`/`functionResponse` of a `Bash` or
+                   `run_command` call (`Exit code N` or `The command exited with
+                   code N.`), or a `CORTEX_STEP_TYPE_RUN_COMMAND` step's `exitCode`;
+  a hook denial    a tool error whose text begins `PreToolUse:` or `BeforeTool:` /
+                   `agy_hook_bridge:` naming `hook error`/`refused`, then `<name>:`.
 
 LOADS. `load <rule> <n>` for every tracked `.claude/rules/*.md`, 0 included,
 so a rule nothing loaded prints 0 rather than vanishing.
 
 REFUSALS, by exit status, never by wording (note [P1]: the wording is not
 uniform enough to be the predicate). An instrument is a tracked file under
-`tools/` or `.claude/hooks/` named as a word of a Bash call's simple command.
+`tools/` or `.claude/hooks/` named as a word of a shell call's simple command.
 A call is attributed only when its LAST simple command names the instrument;
 any other call naming one prints `masked` (`| tail`, `; echo`, `|| true`),
 never a refusal or a zero. A refusal is an attributed non-zero exit, or a hook
@@ -53,7 +54,8 @@ OUTCOME, from the next attributed run of the same instrument in the same
 transcript file (a subagent's refusal is read within its own file):
   override  that run, or a `git push` after the refusal and before it, carries
             an OVERRIDES token;
-  fix       that run exits 0 and an Edit, Write or `git commit` came between;
+  fix       that run exits 0 and an edit (`Edit`, `Write`, `replace_file_content`,
+            `write_to_file`, etc.) or `git commit` came between;
   nothing   otherwise, the instrument never run again included.
 
 WORKFLOWS. `workflow <script> <UTC> <status>` per Workflow tool call: the
@@ -63,15 +65,16 @@ whose `<tool-use-id>` is the call's (measured: it lands as a `queued_command`
 attachment), `error` for a refused call, or `unnotified`.
 
 THE CLASSES. `--projects` dirs are the host's (local), `--cloud-projects` a
-cloud seat's own; a class given no dir prints NO-READ beside its counts, never
-0 (a cloud transcript lives only in its container; token_ledger.py, THE
-CLASS).
+cloud seat's own, `--agy-brain` an Antigravity conversation brain root; a class
+given no dir (or an absent `--agy-brain`) prints NO-READ beside its counts, never
+0 (a cloud transcript lives only in its container; token_ledger.py, THE CLASS).
 """
 from __future__ import annotations
 
 import argparse
 import collections
 import importlib.util
+import io
 import json
 import re
 import shlex
@@ -109,12 +112,17 @@ ASSIGN = re.compile(r"\A[A-Za-z_]\w*=")
 WRAPPERS = {"env", "timeout", "nice", "exec", "time", "command", "nohup", "stdbuf"}
 INTERPRETERS = r"(?:python[\d.]*|bash|sh|zsh|node)"
 EXIT = re.compile(r"\AExit code (-?\d+)\s*\n?")
+AGY_EXIT = re.compile(r"\A(?:Created At:[^\n]*\n(?:Completed At:[^\n]*\n)*\s*)?The command exited with code (-?\d+)\.\s*(?:\nOutput:\n?)?")
 HOOK = re.compile(r"\APreToolUse:(\S+) hook error: (?:\[[^\]]*\]: )?([\w.-]+):")
+AGY_HOOK = re.compile(r"\A(?:PreToolUse|BeforeTool|agy_hook_bridge)[: ]+(?:\S+ )?hook (?:error|refused|denied): (?:\[[^\]]*\]: )?([\w.-]+):", re.I)
 MARKER = re.compile(r"^\s*(?:[^:\n]*:\s*)?REFUSE[DS]?\b", re.M)
 REFUS = re.compile(r"(?i)refus")
 TRACEBACK = "Traceback (most recent call last):"
 SEPARATORS = {";", "&&", "||", "|", "&", "\n", "|&", ";;"}
-EDITS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+BASH_TOOLS = {"Bash", "run_command", "run_shell_command", "execute_command"}
+EDITS = {"Edit", "Write", "MultiEdit", "NotebookEdit",
+         "edit_file", "write_file", "write_to_file", "replace_file_content", "multi_replace_file_content"}
+READ_TOOLS = {"Read", "view_file", "read_file"}
 STRUCTURAL = ("usage", "crash", "not-run", "killed", "deferred", "unread", "masked", "marked at exit 0")
 NOTIFIED = re.compile(r"<task-notification>(?:(?!</task-notification>).)*?<tool-use-id>([\w-]+)</tool-use-id>"
                       r"(?:(?!</task-notification>).)*?<status>([\w-]+)</status>", re.S)
@@ -178,9 +186,39 @@ def instrument_of(words: list[str], files: set[str]) -> str | None:
 def _text(content) -> str:
     if isinstance(content, str):
         return content
+    if isinstance(content, dict):
+        for k in ("output", "combinedOutput", "stdout", "text", "content", "stderr", "error"):
+            v = content.get(k)
+            if isinstance(v, str) and v:
+                return v
     if isinstance(content, list):
-        return "\n".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in content)
+        return "\n".join(_text(b) if isinstance(b, dict) else str(b) for b in content)
     return ""
+
+
+def _stamp_of(o: dict) -> str:
+    nodes = [o, o["step"]] if isinstance(o.get("step"), dict) else [o]
+    for n in nodes:
+        for src in (n, n.get("metadata")):
+            if isinstance(src, dict):
+                for k in ("timestamp", "createdAt", "created_at"):
+                    v = src.get(k)
+                    if isinstance(v, str) and v:
+                        return v
+    return ""
+
+
+def _parse_exit(text: str, err: bool, explicit_rc=None) -> tuple[int | None, str]:
+    if "Tool is running as a background task" in text:
+        return None, text
+    em = EXIT.match(text) or AGY_EXIT.match(text)
+    if isinstance(explicit_rc, int) and not isinstance(explicit_rc, bool):
+        return explicit_rc, text[em.end():] if em else text
+    if em:
+        return int(em.group(1)), text[em.end():]
+    if err:
+        return None, text
+    return 0, text
 
 
 def classify(rc: int, out: str, instrument: str) -> str:
@@ -193,7 +231,7 @@ def classify(rc: int, out: str, instrument: str) -> str:
         return "deferred"
     if TRACEBACK in out:
         return "crash"
-    if rc == 2 and out.lstrip("\n").startswith("usage:"):
+    if rc == 2 and out.lstrip().startswith("usage:"):
         return "usage"
     return "refusal"
 
@@ -202,9 +240,72 @@ def read_file(path: Path, files: set[str], since: str = "", until: str = "") -> 
     """One transcript file's loads, calls (in order), and workflow runs."""
     loads: collections.Counter = collections.Counter()
     uses: dict = {}
+    named_uses: dict[str, collections.deque] = collections.defaultdict(collections.deque)
     events: list[dict] = []  # each: kind run|edit|push, with its fields, in file order
     workflows: list[dict] = []
     notified: dict = {}
+
+    def record_rule(p: str, t: str) -> None:
+        i = p.rfind(RULES_DIR)
+        if i >= 0 and p[i:] in files and (since <= t or not t) and (not until or t < until):
+            loads[p[i:]] += 1
+
+    def record_hook(t: str, text: str) -> bool:
+        hook = HOOK.match(text) or AGY_HOOK.match(text)
+        if not hook:
+            return False
+        grp = hook.group(hook.re.groups)
+        h = f".claude/hooks/{grp}.sh"
+        events.append({"kind": "run", "instrument": h if h in files else f"hook:{grp}",
+                       "row": "refusal", "rc": "hook", "t": t, "cmd": "", "out": text})
+        return True
+
+    def record_cmd(cmd: str, t: str, text: str, err: bool, explicit_rc=None, bg: bool = False) -> None:
+        if err and record_hook(t, text):
+            return
+        cmds = simple_commands(cmd)
+        bare = [list(dropwhile(ASSIGN.match, w)) for w in cmds]
+        if any(w[:1] == ["git"] and "commit" in w[1:3] for w in bare):
+            events.append({"kind": "edit"})
+        if any(w[:1] == ["git"] and "push" in w[1:4] for w in bare):
+            events.append({"kind": "push", "cmd": cmd})
+        named = [instrument_of(w, files) for w in cmds]
+        if not any(named):
+            return
+        last = named[-1]
+        ev = {"kind": "run", "instrument": last or next(n for n in named if n), "t": t, "cmd": cmd}
+        if not last:
+            ev["row"] = "masked"
+        elif bg:
+            ev["row"] = "unread"
+        else:
+            rc, out = _parse_exit(text, err, explicit_rc)
+            if rc is None:
+                ev["row"] = "unread"
+            else:
+                ev |= {"rc": rc, "out": out}
+                ev["row"] = (classify(rc, out, last) if rc else
+                             ("marked at exit 0" if MARKER.search(out) else "pass"))
+        events.append(ev)
+
+    def handle_result(uid: str, name: str, inp: dict, t: str, text: str, err: bool, explicit_rc=None) -> None:
+        if not (since <= t and (not until or t < until)):
+            return
+        if name == "Workflow":
+            script = (inp.get("name") or Path(str(inp.get("scriptPath") or "")).name
+                      or (re.search(r"""\bname:\s*['"]([^'"]+)""", str(inp.get("script") or "")) or [None, "-"])[1])
+            workflows.append({"script": script or "-", "t": t, "id": uid, "status": "error" if err else "unnotified"})
+        elif name in BASH_TOOLS:
+            cmd = str(inp.get("command") or inp.get("CommandLine") or inp.get("commandLine") or inp.get("cmd") or "")
+            bg = bool(inp.get("run_in_background") or inp.get("IsDaemon"))
+            record_cmd(cmd, t, text, err, explicit_rc, bg)
+        elif err and record_hook(t, text):
+            pass
+        elif name in READ_TOOLS and not err:
+            record_rule(str(inp.get("AbsolutePath") or inp.get("file_path") or inp.get("path") or inp.get("TargetFile") or ""), t)
+        elif name in EDITS:
+            events.append({"kind": "edit"})
+
     with open(path, encoding="utf-8", errors="replace") as f:
         for ln in f:
             try:
@@ -214,73 +315,59 @@ def read_file(path: Path, files: set[str], since: str = "", until: str = "") -> 
             if not isinstance(o, dict):
                 continue
             notified.update(NOTIFIED.findall(ln))
-            stamp = str(o.get("timestamp") or "")
+            stamp = _stamp_of(o)
             a = o.get("attachment")
             if o.get("type") == "attachment" and isinstance(a, dict) and a.get("type") == "nested_memory":
-                p = str(a.get("displayPath") or a.get("path") or "")
-                i = p.rfind(RULES_DIR)
-                if i >= 0 and (since <= stamp or not stamp) and (not until or stamp < until):
-                    loads[p[i:]] += 1
+                record_rule(str(a.get("displayPath") or a.get("path") or ""), stamp)
                 continue
+            step = o.get("step") if isinstance(o.get("step"), dict) else o
+            if isinstance(step.get("runCommand"), dict) and (since <= stamp and (not until or stamp < until)):
+                rcmd = step["runCommand"]
+                rc_val = rcmd.get("exitCode")
+                record_cmd(str(rcmd.get("commandLine") or rcmd.get("CommandLine") or rcmd.get("command") or ""),
+                           stamp, _text(rcmd), bool(rc_val), rc_val,
+                           bool(rcmd.get("background") or rcmd.get("isDaemon")))
+                continue
+            if step.get("type") in ("CORTEX_STEP_TYPE_WRITE_TO_FILE", "CORTEX_STEP_TYPE_REPLACE_FILE_CONTENT",
+                                    "CORTEX_STEP_TYPE_MULTI_REPLACE_FILE_CONTENT", "CORTEX_STEP_TYPE_EDIT_FILE"):
+                if since <= stamp and (not until or stamp < until):
+                    events.append({"kind": "edit"})
+                continue
+            blocks = []
             m = o.get("message")
-            if not isinstance(m, dict) or not isinstance(m.get("content"), list):
-                continue
-            for b in m["content"]:
+            if isinstance(m, dict) and isinstance(m.get("content"), list):
+                blocks.extend(m["content"])
+            for plist in (o.get("parts"), (o.get("candidate") or {}).get("content", {}).get("parts") if isinstance(o.get("candidate"), dict) else None):
+                if isinstance(plist, list):
+                    blocks.extend(plist)
+            for b in blocks:
                 if not isinstance(b, dict):
                     continue
                 if b.get("type") == "tool_use":
                     uses[b.get("id")] = (b, stamp)
-                    continue
-                if b.get("type") != "tool_result" or b.get("tool_use_id") not in uses:
-                    continue
-                use, t = uses.pop(b["tool_use_id"])
-                if not (since <= t and (not until or t < until)):
-                    continue
-                name, inp, text = use.get("name"), use.get("input") or {}, _text(b.get("content"))
-                err = bool(b.get("is_error"))
-                if name == "Workflow":
-                    script = (inp.get("name") or Path(str(inp.get("scriptPath") or "")).name
-                              or (re.search(r"""\bname:\s*['"]([^'"]+)""", str(inp.get("script") or "")) or [None, "-"])[1])
-                    workflows.append({"script": script or "-", "t": t, "id": b["tool_use_id"],
-                                      "status": "error" if err else "unnotified"})
-                    continue
-                hook = HOOK.match(text) if err else None
-                if hook:
-                    h = f".claude/hooks/{hook.group(2)}.sh"
-                    events.append({"kind": "run", "instrument": h if h in files else f"hook:{hook.group(2)}",
-                                   "row": "refusal", "rc": "hook", "t": t, "cmd": "", "out": text})
-                    continue
-                if name in EDITS:
-                    events.append({"kind": "edit"})
-                    continue
-                if name != "Bash":
-                    continue
-                cmd = str(inp.get("command") or "")
-                cmds = simple_commands(cmd)
-                bare = [list(dropwhile(ASSIGN.match, w)) for w in cmds]
-                if any(w[:2] == ["git", "commit"] or (w[:1] == ["git"] and "commit" in w[1:3]) for w in bare):
-                    events.append({"kind": "edit"})
-                if any(w[:1] == ["git"] and "push" in w[1:4] for w in bare):
-                    events.append({"kind": "push", "cmd": cmd})
-                named = [instrument_of(w, files) for w in cmds]
-                if not any(named):
-                    continue
-                last = named[-1]
-                ev = {"kind": "run", "instrument": last or next(n for n in named if n), "t": t, "cmd": cmd}
-                if not last:
-                    ev["row"] = "masked"
-                elif inp.get("run_in_background"):
-                    ev["row"] = "unread"
-                else:
-                    em = EXIT.match(text) if err else None
-                    if err and not em:
-                        ev["row"] = "unread"
+                elif isinstance(b.get("functionCall"), dict):
+                    fc = b["functionCall"]
+                    fc_id, fc_name = fc.get("id"), fc.get("name")
+                    entry = ({"id": fc_id or fc_name, "name": fc_name, "input": fc.get("args") or {}}, stamp)
+                    if fc_id:
+                        uses[fc_id] = entry
                     else:
-                        rc, out = (int(em.group(1)), text[em.end():]) if em else (0, text)
-                        ev |= {"rc": rc, "out": out}
-                        ev["row"] = (classify(rc, out, last) if rc else
-                                     ("marked at exit 0" if MARKER.search(out) else "pass"))
-                events.append(ev)
+                        named_uses[fc_name].append(entry)
+                elif b.get("type") == "tool_result" and b.get("tool_use_id") in uses:
+                    use, t = uses.pop(b["tool_use_id"])
+                    handle_result(b["tool_use_id"], str(use.get("name") or ""), use.get("input") or {},
+                                  t, _text(b.get("content")), bool(b.get("is_error")))
+                elif isinstance(b.get("functionResponse"), dict):
+                    fr = b["functionResponse"]
+                    fr_id, fr_name = fr.get("id"), fr.get("name")
+                    popped = uses.pop(fr_id, None) if fr_id else (named_uses[fr_name].popleft() if named_uses.get(fr_name) else None)
+                    if popped is not None:
+                        use, t = popped
+                        resp = fr.get("response")
+                        explicit_rc = resp.get("exitCode") if isinstance(resp, dict) else None
+                        err = bool(fr.get("is_error") or (isinstance(resp, dict) and resp.get("is_error")))
+                        handle_result(str(fr_id or fr_name or ""), str(use.get("name") or ""), use.get("input") or {},
+                                      t, _text(resp), err, explicit_rc)
     for w in workflows:
         if w["status"] != "error":
             w["status"] = notified.get(w["id"], w["status"])
@@ -317,10 +404,10 @@ def report(projects: dict[str, list[Path]], repo: Path, since: str = "", until: 
     files = tracked(repo)
     rules = sorted(f for f in files if f.startswith(RULES_DIR) and f.endswith(".md"))
     loads: collections.Counter = collections.Counter(dict.fromkeys(rules, 0))
-    counts = {c: {"sessions": 0, "subagents": 0} for c in CLASSES}
+    counts = {c: {"sessions": 0, "subagents": 0} for c in (*CLASSES, "agy")}
     scope: collections.Counter = collections.Counter()
     refusals, workflows = [], []
-    for cls in CLASSES:
+    for cls in (*CLASSES, "agy"):
         for proj in projects.get(cls) or ():
             for sid, main, subs in token_ledger.sessions(proj):
                 counts[cls]["sessions"] += 1
@@ -334,11 +421,18 @@ def report(projects: dict[str, list[Path]], repo: Path, since: str = "", until: 
                             scope[ev["row"]] += 1
                     refusals += [r | {"cls": cls, "file": where} for r in outcomes(got["events"])]
                     workflows += [w | {"cls": cls} for w in got["workflows"]]
-    read = {c: bool(projects.get(c)) for c in CLASSES}
+    read = {c: (any(Path(p).is_dir() for p in (projects.get("agy") or ())) if c == "agy" else bool(projects.get(c)))
+            for c in (*CLASSES, "agy")}
 
     def per(k: str) -> str:
         return ", ".join(f"{c} {counts[c][k] if read[c] else 'NO-READ'}" for c in CLASSES)
-    lines = [f"sessions read {per('sessions')}", f"subagent files read {per('subagents')}"]
+    agy_s = counts["agy"]["sessions"] if read["agy"] else "NO-READ"
+    agy_sub = counts["agy"]["subagents"] if read["agy"] else "NO-READ"
+    lines = [
+        f"sessions read {per('sessions')}",
+        f"subagent files read {per('subagents')}",
+        f"agy-brain sessions read {agy_s}, subagents {agy_sub}",
+    ]
     lines += [f"load {r} {n}" for r, n in sorted(loads.items())]
     oc = collections.Counter(r["outcome"] for r in refusals)
     lines.append(f"refusals {len(refusals)} (fix {oc['fix']}, override {oc['override']}, nothing {oc['nothing']})")
@@ -373,8 +467,10 @@ def _load(t: str, rule: str) -> str:
         "displayPath": f".claude/rules/{rule}", "content": "..."}}) + "\n"
 
 
-def self_test() -> int:
-    sys.path.insert(0, str(HERE.parents[2] / "tests"))
+def self_test(mutants: bool = True) -> int:
+    tests_dir = HERE.parents[2] / "tests" if len(HERE.parents) > 2 else Path("__none__")
+    if tests_dir.is_dir() and str(tests_dir) not in sys.path:
+        sys.path.insert(0, str(tests_dir))
     from throwaway_git import throwaway_git_init
     passed = failed = 0
 
@@ -493,11 +589,16 @@ def self_test() -> int:
         check("--since past every event reads 0 refusals and 0 loads (the window's null control)",
               "refusals 0 (fix 0, override 0, nothing 0)" in report({"local": [proj]}, repo, since=T(59))
               and "load .claude/rules/gate-scoping.md 0" in report({"local": [proj]}, repo, since=T(59)))
+        check("--until is exclusive at the boundary (T(1) excludes T(1) events)",
+              "refusals 0 (fix 0, override 0, nothing 0)" in report({"local": [proj]}, repo, until=T(1)))
         check("exit 3 is deferred only where the instrument declares it: from x.py it is a refusal",
               classify(3, "", "tools/audit/seat/x.py") == "refusal"
               and classify(3, "", "tools/audit/seat/merge_pr.sh") == "deferred")
-        check("exit 2 is usage only in argparse's form", classify(2, "usage: x\n", "t") == "usage"
+        check("exit 2 is usage only in argparse's form, even after leading blank lines",
+              classify(2, "\n  usage: x\n", "t") == "usage"
               and classify(2, "  REFUSE pr-body\n", "t") == "refusal")
+        check("_text unwraps nested dicts/strings in lists and _stamp_of returns '' when absent",
+              _text([{"output": "o1"}, "s2"]) == "o1\ns2" and _stamp_of({}) == "")
 
         # the null control: a session whose instruments refused nothing logs nothing
         quiet = Path(tmp) / "quiet"
@@ -517,28 +618,244 @@ def self_test() -> int:
             check("a --repo that is no checkout refuses", False)
         except Refusal:
             check("a --repo that is no checkout refuses", True)
+
+        brain = Path(tmp) / "agy_brain"
+        logs = brain / "agy-1" / ".system_generated" / "logs"
+        logs.mkdir(parents=True)
+        (logs / "transcript_full.jsonl").write_text(
+            json.dumps({"role": "model", "parts": []}) + "\n"
+            + json.dumps({"role": "model", "createdAt": T(1), "parts": [
+                {"functionCall": {"id": "vf1", "name": "view_file",
+                                  "args": {"AbsolutePath": str(repo / ".claude/rules/gate-scoping.md")}}},
+                {"functionCall": {"id": "sed1", "name": "run_command",
+                                  "args": {"CommandLine": "sed -n 1p .claude/rules/claim-files.md"}}},
+            ]}) + "\n"
+            + json.dumps({"role": "user", "createdAt": T(2), "parts": [
+                {"functionResponse": {"id": "vf1", "name": "view_file", "response": {"ok": True}}},
+                {"functionResponse": {"id": "sed1", "name": "run_command",
+                                      "response": {"output": "The command exited with code 0.\nOutput:\nx"}}},
+            ]}) + "\n"
+            + json.dumps({"role": "model", "createdAt": T(3), "parts": [
+                {"functionCall": {"id": "rc1", "name": "run_command",
+                                  "args": {"CommandLine": "bash tools/pr/prepr.sh --body-check b.md"}}},
+            ]}) + "\n"
+            + json.dumps({"role": "user", "createdAt": T(4), "parts": [
+                {"functionResponse": {"id": "rc1", "name": "run_command", "is_error": True,
+                                      "response": {"output": "Created At: x\n\nThe command exited with code 2.\nOutput:\nREFUSE: missing\n"}}},
+            ]}) + "\n"
+            + json.dumps({"role": "model", "createdAt": T(5), "parts": [
+                {"functionCall": {"id": "ed1", "name": "replace_file_content",
+                                  "args": {"TargetFile": "b.md"}}},
+            ]}) + "\n"
+            + json.dumps({"role": "user", "createdAt": T(6), "parts": [
+                {"functionResponse": {"id": "ed1", "name": "replace_file_content", "response": {"ok": True}}},
+            ]}) + "\n"
+            + json.dumps({"role": "model", "createdAt": T(7), "parts": [
+                {"functionCall": {"id": "rc2", "name": "run_command",
+                                  "args": {"CommandLine": "bash tools/pr/prepr.sh --body-check b.md"}}},
+            ]}) + "\n"
+            + json.dumps({"role": "user", "createdAt": T(8), "parts": [
+                {"functionResponse": {"id": "rc2", "name": "run_command",
+                                      "response": {"output": "The command exited with code 0.\nOutput:\n  ok\n"}}},
+            ]}) + "\n"
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_RUN_COMMAND", "metadata": {"createdAt": T(9)},
+                                   "runCommand": {"commandLine": "bash tools/pr/push.sh", "exitCode": 2,
+                                                  "combinedOutput": "REFUSE no body\n"}}}) + "\n"
+            + json.dumps({"role": "model", "createdAt": T(10), "parts": [
+                {"functionCall": {"id": "hk1", "name": "run_command", "args": {"CommandLine": "bash tools/pr/app_push.sh"}}},
+                {"functionCall": {"id": "bg1", "name": "run_command",
+                                  "args": {"CommandLine": "python3 -I tools/audit/seat/x.py", "IsDaemon": True}}},
+            ]}) + "\n"
+            + json.dumps({"role": "user", "createdAt": T(11), "parts": [
+                {"functionResponse": {"id": "hk1", "name": "run_command", "is_error": True,
+                                      "response": {"output": "BeforeTool:run_command hook error: [hook]: pre-bash: `app_push` refused\n"}}},
+                {"functionResponse": {"id": "bg1", "name": "run_command",
+                                      "response": {"output": "Tool is running as a background task"}}},
+            ]}) + "\n"
+        )
+        alines = report({"local": [proj], "agy": [brain]}, repo)
+        arow = {ln.split(" rc=")[0].removeprefix("refusal "): ln for ln in alines if ln.startswith("refusal ") and " agy " in ln}
+        check("antigravity report preserves lines[:2] and prints agy-brain session count",
+              alines[:3] == ["sessions read local 1, cloud NO-READ",
+                            "subagent files read local 1, cloud NO-READ",
+                            "agy-brain sessions read 1, subagents 0"])
+        check("antigravity absent --agy-brain prints NO-READ without zeroing (null control)",
+              lines[2:3] == ["agy-brain sessions read NO-READ, subagents NO-READ"])
+        check("antigravity view_file loads rule while run_command sed does not",
+              "load .claude/rules/gate-scoping.md 3" in alines
+              and "load .claude/rules/claim-files.md 1" in alines)
+        check("antigravity run_command exit code + replace_file_content -> fix, Cortex exitCode 2 -> nothing, BeforeTool hook -> hook refusal, IsDaemon -> unread",
+              f"outcome=fix agy agy-1 {T(3)}" in arow.get("tools/pr/prepr.sh", "")
+              and f"rc=2 outcome=nothing agy agy-1 {T(9)}" in arow.get("tools/pr/push.sh", "")
+              and f"rc=hook outcome=nothing agy agy-1 {T(10)}" in arow.get(".claude/hooks/pre-bash.sh", "")
+              and "tools/pr/app_push.sh" not in arow
+              and "scope unread 2" in alines)
+
+        brain2 = Path(tmp) / "agy_brain2"
+        logs2 = brain2 / "agy-2" / ".system_generated" / "logs"
+        logs2.mkdir(parents=True)
+        (logs2 / "transcript.jsonl").write_text(
+            # Parallel id-less functionCall parts sharing a tool name must not overwrite each other
+            json.dumps({"role": "model", "createdAt": T(1), "parts": [
+                {"functionCall": {"name": "view_file", "args": {"AbsolutePath": str(repo / ".claude/rules/gate-scoping.md")}}},
+                {"functionCall": {"name": "view_file", "args": {"AbsolutePath": str(repo / ".claude/rules/claim-files.md")}}},
+                {"functionCall": {"name": "run_command", "args": {"CommandLine": "bash tools/pr/prepr.sh"}}},
+                {"functionCall": {"name": "run_command", "args": {"CommandLine": "bash tools/pr/app_push.sh"}}},
+            ]}) + "\n"
+            + json.dumps({"role": "user", "createdAt": T(2), "parts": [
+                {"functionResponse": {"name": "view_file", "response": {"ok": True}}},
+                {"functionResponse": {"name": "view_file", "response": {"ok": True}}},
+                {"functionResponse": {"name": "run_command", "is_error": True,
+                                      "response": {"output": "The command exited with code 2.\nOutput:\nREFUSE: body\n"}}},
+                {"functionResponse": {"name": "run_command", "is_error": True,
+                                      "response": {"output": "The command exited with code 1.\nOutput:\nREFUSE: args\n"}}},
+            ]}) + "\n"
+            # Cortex step refusal -> CORTEX_STEP_TYPE_REPLACE_FILE_CONTENT -> Cortex pass = outcome=fix
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_RUN_COMMAND", "metadata": {"createdAt": T(3)},
+                                   "runCommand": {"commandLine": "bash tools/pr/push.sh", "exitCode": 2,
+                                                  "combinedOutput": "REFUSE: push\n"}}}) + "\n"
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_REPLACE_FILE_CONTENT", "metadata": {"createdAt": T(4)}}}) + "\n"
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_RUN_COMMAND", "metadata": {"createdAt": T(5)},
+                                   "runCommand": {"commandLine": "bash tools/pr/push.sh", "exitCode": 0,
+                                                  "combinedOutput": "ok\n"}}}) + "\n"
+            # Non-daemon background text, error without exit banner, and non-bash hook refusal on edit
+            + json.dumps({"role": "model", "createdAt": T(6), "parts": [
+                {"functionCall": {"id": "nd1", "name": "run_command", "args": {"CommandLine": "python3 -I tools/audit/seat/x.py"}}},
+                {"functionCall": {"id": "er1", "name": "run_command", "args": {"CommandLine": "python3 -I tools/audit/seat/x.py"}}},
+                {"functionCall": {"id": "eh1", "name": "replace_file_content", "args": {"TargetFile": "b.md"}}},
+            ]}) + "\n"
+            + json.dumps({"role": "user", "createdAt": T(7), "parts": [
+                {"functionResponse": {"id": "nd1", "name": "run_command",
+                                      "response": {"output": "Tool is running as a background task"}}},
+                {"functionResponse": {"id": "er1", "name": "run_command", "is_error": True,
+                                      "response": {"output": "command timed out"}}},
+                {"functionResponse": {"id": "eh1", "name": "replace_file_content", "is_error": True,
+                                      "response": {"output": "BeforeTool:replace_file_content hook error: [hook]: pre-edit: refused\n"}}},
+            ]}) + "\n"
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_RUN_COMMAND", "metadata": {"createdAt": T(8)},
+                                   "runCommand": {"commandLine": "bash tools/audit/seat/bus.sh", "exitCode": 1,
+                                                  "combinedOutput": "BUS refused\n"}}}) + "\n"
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_REPLACE_FILE_CONTENT", "metadata": {"createdAt": T(8)}}}) + "\n"
+            + json.dumps({"step": {"type": "CORTEX_STEP_TYPE_RUN_COMMAND", "metadata": {"createdAt": T(9)},
+                                   "runCommand": {"commandLine": "bash tools/audit/seat/bus.sh", "exitCode": 0,
+                                                  "combinedOutput": "ok\n"}}}) + "\n"
+        )
+        a2lines = report({"agy": [brain2]}, repo)
+        a2row = {ln.split(" rc=")[0].removeprefix("refusal "): ln for ln in a2lines if ln.startswith("refusal ")}
+        check("parallel id-less functionCall parts keep every rule load and refusal",
+              "load .claude/rules/gate-scoping.md 1" in a2lines
+              and "load .claude/rules/claim-files.md 1" in a2lines
+              and "tools/pr/prepr.sh" in a2row and "tools/pr/app_push.sh" in a2row)
+        check("CORTEX_STEP_TYPE_REPLACE_FILE_CONTENT resolves Cortex refusal to outcome=fix",
+              f"outcome=fix agy agy-2 {T(3)}" in a2row.get("tools/pr/push.sh", ""))
+        check("non-daemon background task and exitless error read unread while non-bash hook denial records hook refusal",
+              "scope unread 2" in a2lines and "hook:pre-edit" in a2row)
+        check("antigravity --until excludes Cortex steps at or after cutoff and --since is inclusive across arms",
+              "tools/pr/push.sh" not in "\n".join(report({"agy": [brain2]}, repo, until=T(3)))
+              and "outcome=fix" not in "\n".join(report({"agy": [brain2]}, repo, until=T(4)))
+              and "refusal tools/pr/prepr.sh " in "\n".join(report({"agy": [brain2]}, repo, since=T(1)))
+              and "refusal tools/pr/push.sh " in "\n".join(report({"agy": [brain2]}, repo, since=T(3)))
+              and "outcome=fix" in next((ln for ln in report({"agy": [brain2]}, repo, since=T(8))
+                                          if ln.startswith("refusal tools/audit/seat/bus.sh ")), ""))
+
+        r_abs = subprocess.run([sys.executable, "-I", str(HERE / "session_yield.py"), "--projects", str(proj),
+                                "--agy-brain", str(Path(tmp) / "absent_brain"), "--repo", str(repo)],
+                               capture_output=True, text=True)
+        check("CLI accepts absent --agy-brain leaving it NO-READ while keeping local reads",
+              r_abs.returncode == 0 and "agy-brain sessions read NO-READ, subagents NO-READ" in r_abs.stdout)
+        r_only = subprocess.run([sys.executable, "-I", str(HERE / "session_yield.py"), "--agy-brain", str(brain),
+                                 "--repo", str(repo)], capture_output=True, text=True)
+        check("CLI accepts --agy-brain alone without --projects",
+              r_only.returncode == 0 and "agy-brain sessions read 1, subagents 0" in r_only.stdout)
+        r_miss = subprocess.run([sys.executable, "-I", str(HERE / "session_yield.py"),
+                                 "--projects", str(Path(tmp) / "missing_proj"), "--repo", str(repo)],
+                                capture_output=True, text=True)
+        check("CLI still refuses absent --projects rc 2", r_miss.returncode == 2 and "REFUSED" in r_miss.stderr)
+        r_none = subprocess.run([sys.executable, "-I", str(HERE / "session_yield.py"), "--repo", str(repo)],
+                                capture_output=True, text=True)
+        check("CLI refuses absent --projects and --agy-brain rc 2",
+              r_none.returncode == 2 and "REFUSED" in r_none.stderr)
+    if mutants and not __import__("os").environ.get("_SY_SELFTEST_CHILD"):
+        r_nm = subprocess.run([sys.executable, "-I", __file__, "--self-test", "--no-mutants"],
+                              env={**__import__("os").environ, "_SY_SELFTEST_CHILD": "1"},
+                              capture_output=True, text=True)
+        check("--self-test --no-mutants skips in-process mutants",
+              r_nm.returncode == 0
+              and not any(ln.lstrip().startswith(("ok   mutant ", "FAIL mutant ")) for ln in r_nm.stdout.splitlines()))
+    if mutants:
+        code, mark, rest = Path(__file__).read_text().partition("#: (old, new, the check")
+        table, sep, tail = rest.partition("\n\ndef main(")
+        for mid, (old, new, case) in MUTANTS.items():
+            n = code.count(old) + tail.count(old)
+            if n != 1:
+                check(f"mutant {mid} applies (old string x{n})", False)
+                continue
+            with tempfile.TemporaryDirectory() as md:
+                mp = Path(md) / "session_yield.py"
+                (Path(md) / "token_ledger.py").write_text((HERE / "token_ledger.py").read_text())
+                mp.write_text(code.replace(old, new) + mark + table + sep + tail.replace(old, new))
+                spec = importlib.util.spec_from_file_location(f"sy_mutant_{mid}", mp)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                out_s = io.StringIO()
+                saved, sys.stdout = sys.stdout, out_s
+                try:
+                    mod.self_test(mutants=False)
+                finally:
+                    sys.stdout = saved
+            check(f"mutant {mid} killed by: {case}", f"FAIL {case}" in out_s.getvalue())
     print(f"session_yield self-test: {passed} passed, {failed} failed")
     return 1 if failed else 0
 
 
+#: (old, new, the check that must fail)
+MUTANTS = {
+    "agy_exit_banner_ignored": (
+        '    em = EXIT.match(text) or AGY_EXIT.match(text)',
+        '    em = EXIT.match(text)',
+        "antigravity run_command exit code + replace_file_content -> fix, Cortex exitCode 2 -> nothing, BeforeTool hook -> hook refusal, IsDaemon -> unread"),
+    "replace_file_content_not_edit": (
+        '         "edit_file", "write_file", "write_to_file", "replace_file_content", "multi_replace_file_content"}',
+        '         "edit_file", "write_file", "write_to_file", "multi_replace_file_content"}',
+        "antigravity run_command exit code + replace_file_content -> fix, Cortex exitCode 2 -> nothing, BeforeTool hook -> hook refusal, IsDaemon -> unread"),
+    "view_file_not_read": (
+        'READ_TOOLS = {"Read", "view_file", "read_file"}',
+        'READ_TOOLS = {"Read"}',
+        "antigravity view_file loads rule while run_command sed does not"),
+    "absent_agy_brain_zeroed": (
+        '    agy_s = counts["agy"]["sessions"] if read["agy"] else "NO-READ"',
+        '    agy_s = counts["agy"]["sessions"]',
+        "antigravity absent --agy-brain prints NO-READ without zeroing (null control)"),
+    "cortex_run_command_ignored": (
+        '            if isinstance(step.get("runCommand"), dict) and (since <= stamp and (not until or stamp < until)):',
+        '            if False:',
+        "antigravity run_command exit code + replace_file_content -> fix, Cortex exitCode 2 -> nothing, BeforeTool hook -> hook refusal, IsDaemon -> unread"),
+    "parallel_function_call_overwrite": (
+        '                    else:\n                        named_uses[fc_name].append(entry)',
+        '                    else:\n                        named_uses[fc_name].clear(); named_uses[fc_name].append(entry)',
+        "parallel id-less functionCall parts keep every rule load and refusal"),
+}
+
+
 def main(argv: list[str]) -> int:
-    if argv == ["--self-test"]:
-        return self_test()
+    if argv[:1] == ["--self-test"]:
+        return self_test(mutants="--no-mutants" not in argv)
     ap = argparse.ArgumentParser(prog="session_yield.py")
     ap.add_argument("--projects", action="append", default=[], type=Path)
     ap.add_argument("--cloud-projects", action="append", default=[], type=Path)
+    ap.add_argument("--agy-brain", action="append", default=[], type=Path)
     ap.add_argument("--since", default="")
     ap.add_argument("--until", default="")
     ap.add_argument("--repo", type=Path, default=HERE.parents[2])
     a = ap.parse_args(argv)
     try:
-        dirs = a.projects + a.cloud_projects
-        if not dirs:
-            raise Refusal("no --projects or --cloud-projects directory given")
-        missing = [str(p) for p in dirs if not p.is_dir()]
+        if not (a.projects or a.cloud_projects or a.agy_brain):
+            raise Refusal("no --projects, --cloud-projects, or --agy-brain directory given")
+        missing = [str(p) for p in a.projects + a.cloud_projects if not p.is_dir()]
         if missing:
             raise Refusal(f"no project directory: {', '.join(missing)}")
-        print("\n".join(report({"local": a.projects, "cloud": a.cloud_projects}, a.repo, a.since, a.until)))
+        print("\n".join(report({"local": a.projects, "cloud": a.cloud_projects, "agy": a.agy_brain},
+                               a.repo, a.since, a.until)))
     except Refusal as e:
         print(f"session_yield: REFUSED {e}", file=sys.stderr)
         return 2
