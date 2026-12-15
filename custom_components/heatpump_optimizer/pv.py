@@ -56,6 +56,8 @@ class PVConfig:
     #: is never at zero, and assuming zero would treat all production as
     #: surplus and over-value self-consumption.
     default_baseline_kw: float = 0.4
+    #: Optional user forecast entities (R11-OUTSIDE-SOLAR-FORECAST-SENSOR).
+    forecast_entities: tuple[str, ...] = ()
 
 
 def forecast_production_kw(
@@ -140,3 +142,70 @@ def summarize(
         "surplus_hours": round(float(np.sum(surplus > 1e-6) * dt_hours), 2),
         "peak_production_kw": round(float(np.max(production)) if production.size else 0.0, 2),
     }
+
+
+def _apply_meter_step0(
+    production: np.ndarray, measured_kw: float | None, peak_kw: float
+) -> np.ndarray:
+    """Replace step 0 with the live meter reading, capped only when ``peak_kw`` is set."""
+    if measured_kw is None or not len(production):
+        return production
+    out = production.copy()
+    out[0] = min(measured_kw, peak_kw) if peak_kw > 0 else measured_kw
+    return out
+
+
+def _forecast_summary(
+    summary: Pv,
+    n_steps: int,
+    export_price: float,
+    measured_kw: float | None,
+    cov: np.ndarray | None,
+    forecast_entities: tuple[str, ...],
+    reason: str | None,
+) -> Pv:
+    """Attach optional meter and user-sensor provenance keys to ``summary``."""
+    summary["export_price"] = round(export_price, 4)
+    if measured_kw is not None:
+        summary["measured_production_kw"] = round(measured_kw, 3)
+    if forecast_entities:
+        steps = int(np.sum(cov)) if cov is not None else 0
+        summary["forecast_source"] = (
+            "sensor" if steps == n_steps and n_steps > 0
+            else "mixed" if steps > 0
+            else "model"
+        )
+        summary["forecast_sensor_steps"] = steps
+        summary["forecast_reason"] = reason
+    return summary
+
+
+def merge_forecast(
+    modelled_kw: np.ndarray,
+    config: PVConfig,
+    baseline_kw: np.ndarray,
+    dt_hours: float,
+    *,
+    measured_kw: float | None = None,
+    user_kw: np.ndarray | None = None,
+    covered: np.ndarray | None = None,
+    reason: str | None = None,
+) -> tuple[np.ndarray, Pv]:
+    """Merge user forecast, irradiance model, live meter, and house baseline (P2)."""
+    production = np.asarray(modelled_kw, dtype=float)
+    n_steps = len(production)
+    cov = np.asarray(covered, dtype=bool)[:n_steps] if covered is not None else None
+    if cov is not None and user_kw is not None and n_steps:
+        production = np.where(cov, np.asarray(user_kw, dtype=float)[:n_steps], production)
+    if config.peak_kw > 0:
+        production = np.minimum(production, config.peak_kw)
+    production = _apply_meter_step0(production, measured_kw, config.peak_kw)
+    baseline = np.asarray(baseline_kw, dtype=float)
+    if not np.any(baseline > 0):
+        baseline = np.full(n_steps, config.default_baseline_kw, dtype=float)
+    surplus = surplus_kw(production, baseline)
+    summary = _forecast_summary(
+        summarize(production, surplus, dt_hours),
+        n_steps, config.export_price, measured_kw, cov, config.forecast_entities, reason,
+    )
+    return surplus, summary
