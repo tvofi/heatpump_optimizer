@@ -1,11 +1,11 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-15T06:45:07Z",
+  "updated_at": "2026-12-15T06:51:08Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
-  "load_avg": "3.50",
-  "mem_free_mb": 5966,
-  "note": "polling: 3/3 active (fix-ai-setup-assistant-p2 features.py; fix-4295-r2 features_model; rev-4302-d2133d44 policy_lint)"
+  "load_avg": "3.23",
+  "mem_free_mb": 5808,
+  "note": "polling: 3/3 active (fix-ai-setup-assistant-p2 features.py; fix-4295-r2 features_model; rev-4302-d2133d44 structure)"
 }
