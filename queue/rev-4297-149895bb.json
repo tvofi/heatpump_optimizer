@@ -1,0 +1,14 @@
+{
+  "id": "rev-4297-149895bb",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r11-outside-hybrid-source-p3c",
+  "pr": 4297,
+  "head": "149895bbb475fbc5acf46e3ab12bcaffc18e08dc",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4297-149895bb.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4297-*"
+  ],
+  "created_at": "2026-12-15T06:20:13Z"
+}
