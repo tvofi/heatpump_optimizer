@@ -49,6 +49,71 @@ TEXT_PLACEHOLDER: Final = "settings_text"
 FIND_STEP: Final = "find_setting"
 TEXT_STEP: Final = "all_settings"
 _NO_MATCH: Final = "no_setting_found"
+#: The first menu, and the entry every other menu ends with: it returns to
+#: the menu one level up, read from the menu it was picked on.
+INIT_STEP: Final = "init"
+BACK_STEP: Final = "back"
+BACK_LABEL: Final = "Back"
+
+
+class Menu(NamedTuple):
+    """One submenu of the options flow: its step, fallback label, and the
+    menu that lists it. A page is the flow's own ``_P`` with the same three
+    fields; the flow's node registry lists both, each under its parent."""
+
+    step: str
+    label: str
+    menu: str
+
+
+def pages_of(nodes: Sequence[Any]) -> tuple[Any, ...]:
+    """The leaf pages of a node registry, in its order: every node but a menu."""
+    return tuple(n for n in nodes if not isinstance(n, Menu))
+
+
+def menu_children(nodes: Sequence[Any], menu_id: str) -> dict[str, str]:
+    """``step -> fallback label`` for what ``menu_id`` lists, in registry
+    order, ending in Back on every menu but the first."""
+    labels = {n.step: n.label for n in nodes if n.menu == menu_id}
+    return labels if menu_id == INIT_STEP else {**labels, BACK_STEP: BACK_LABEL}
+
+
+def parent_of(nodes: Sequence[Any], step_id: str | None) -> str:
+    """The menu listing ``step_id``; the first menu for a step no node names."""
+    return next((n.menu for n in nodes if n.step == step_id), INIT_STEP)
+
+
+def menu_step(nodes: Sequence[Any], step_id: str
+              ) -> Callable[[_OptionsFlow, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
+    """The step of one submenu: its entries, labels translated."""
+
+    async def step(flow: _OptionsFlow, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await show_menu(flow, nodes, step_id)
+
+    return step
+
+
+async def show_menu(flow: _OptionsFlow, nodes: Sequence[Any], step_id: str) -> ConfigFlowResult:
+    """Show the menu ``step_id`` over ``nodes``."""
+    return flow.async_show_menu(step_id=step_id, menu_options=await translated_menu(
+        flow.hass, "options", step_id, menu_children(nodes, step_id)))
+
+
+async def parent_menu(flow: _OptionsFlow, nodes: Sequence[Any], step_id: str | None) -> ConfigFlowResult:
+    """Show the menu listing ``step_id``: where a page returns after a save,
+    and where Back goes from the menu ``step_id``."""
+    return await getattr(flow, f"async_step_{parent_of(nodes, step_id)}")()
+
+
+def back_step(nodes: Sequence[Any]
+              ) -> Callable[[_OptionsFlow, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
+    """The Back entry's step. The flow manager records the menu it was
+    picked on as ``cur_step``; Back shows that menu's parent."""
+
+    async def step(flow: _OptionsFlow, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await parent_menu(flow, nodes, (getattr(flow, "cur_step", None) or {}).get("step_id"))
+
+    return step
 
 
 class Setting(NamedTuple):
@@ -178,9 +243,9 @@ def matches(settings: Sequence[Setting], text: str) -> list[Setting]:
 
 
 def render(settings: Sequence[Setting], menus: Mapping[str, str]) -> str:
-    """Every setting as one fenced text block: a heading per page (behind its
-    menu's name where the page is not on the first menu), a sub-heading per
-    section, one ``label [key]: value`` line per field."""
+    """Every setting as one fenced text block: a heading per page (behind the
+    path of menus to it where the page is not on the first menu), a
+    sub-heading per section, one ``label [key]: value`` line per field."""
     lines: list[str] = []
     page = section = None
     for s in settings:
@@ -195,15 +260,27 @@ def render(settings: Sequence[Setting], menus: Mapping[str, str]) -> str:
     return "```text\n" + "\n".join(lines).strip("\n") + "\n```"
 
 
-async def _settings(flow: _OptionsFlow, pages: Sequence[Any],
+def _trail(nodes: Sequence[Any], step_id: str, translations: Mapping[str, str]) -> str:
+    """The menus from the first one down to ``step_id``, ``" > "``-joined,
+    each named as its parent lists it; empty for a page on the first menu."""
+    by_step = {n.step: n for n in nodes}
+    names: list[str] = []
+    node = by_step.get(by_step[step_id].menu)
+    while node is not None:
+        names.append(translations.get(f"component.{DOMAIN}.options.step.{node.menu}.menu_options.{node.step}")
+                     or node.label)
+        node = by_step.get(node.menu)
+    return " > ".join(reversed(names))
+
+
+async def _settings(flow: _OptionsFlow, nodes: Sequence[Any],
                     schema_of: Callable[..., vol.Schema]) -> tuple[list[Setting], dict[str, str]]:
     translations = await load_translations(flow.hass, "options")
     entry = flow._entry
+    pages = pages_of(nodes)
     settings = index(pages, schema_of, translations, flow._current, flow.hass,
                      [dict(entry.data), dict(entry.options)])
-    menus = {page.step: translations.get(f"component.{DOMAIN}.options.step.init.menu_options.{page.menu}", "")
-             for page in pages}
-    return settings, menus
+    return settings, {page.step: _trail(nodes, page.step, translations) for page in pages}
 
 
 def _pages(settings: Sequence[Setting], text: str) -> dict[str, str]:
@@ -215,22 +292,22 @@ def _pages(settings: Sequence[Setting], text: str) -> dict[str, str]:
             for step, title in titles.items()}
 
 
-def find_step(pages: Sequence[Any], schema_of: Callable[..., vol.Schema]
+def find_step(nodes: Sequence[Any], schema_of: Callable[..., vol.Schema]
               ) -> Callable[[_OptionsFlow, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
     """The find page's step: a dropdown of every setting that also takes free
     text. A picked setting, or text, shows a menu of the pages holding a
     match, each naming the matching settings; its row opens that page's own
-    step through the flow manager, as the two menus do. Text matching
-    nothing re-shows the form with an error; an empty submit returns to the
-    first menu."""
+    step through the flow manager, as the menus do. Text matching nothing
+    re-shows the form with an error; an empty submit returns to the menu
+    listing the find page."""
 
     async def step(flow: _OptionsFlow, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        settings, _menus = await _settings(flow, pages, schema_of)
+        settings, _menus = await _settings(flow, nodes, schema_of)
         errors: dict[str, str] = {}
         if user_input is not None:
             text = str(user_input.get(FIND_FIELD) or "").strip()
             if not text:
-                return await flow.async_step_init()
+                return await parent_menu(flow, nodes, FIND_STEP)
             if found := _pages(settings, text):
                 return flow.async_show_menu(step_id=FIND_STEP, menu_options=found)
             errors["base"] = _NO_MATCH
@@ -245,16 +322,16 @@ def find_step(pages: Sequence[Any], schema_of: Callable[..., vol.Schema]
     return step
 
 
-def text_step(pages: Sequence[Any], schema_of: Callable[..., vol.Schema]
+def text_step(nodes: Sequence[Any], schema_of: Callable[..., vol.Schema]
               ) -> Callable[[_OptionsFlow, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
     """The text page's step: every current setting as one block to read and
     copy. Saves nothing and offers no after-save choice; a submit returns to
-    the first menu."""
+    the menu listing the text page."""
 
     async def step(flow: _OptionsFlow, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return await flow.async_step_init()
-        settings, menus = await _settings(flow, pages, schema_of)
+            return await parent_menu(flow, nodes, TEXT_STEP)
+        settings, menus = await _settings(flow, nodes, schema_of)
         return flow.async_show_form(step_id=TEXT_STEP, data_schema=vol.Schema({}),
                                     description_placeholders={TEXT_PLACEHOLDER: render(settings, menus)})
 

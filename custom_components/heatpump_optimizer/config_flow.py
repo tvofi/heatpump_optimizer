@@ -1530,63 +1530,75 @@ class _F(NamedTuple):
     suggest: bool = False
 
 
-#: The pages a household actually revisits come first; everything else moves
-#: behind one extra click so the first menu reads as questions a user has, not
-#: as a map of the integration's internals. ``menu`` is the whole of that
-#: decision -- the two menus are a query over this column, in this order, and
-#: a page in neither would be unreachable.
+#: The options menus and their pages, each under the menu that lists it, in
+#: display order. The first menu holds at most seven entries, each a question
+#: a household has rather than a map of the integration's internals; a
+#: submenu groups the pages that answer it, and a third level only where a
+#: second-level menu would otherwise crowd. ``menu`` is the whole of that
+#: decision: every menu is a query over this column, so a page under no menu
+#: reachable from ``init`` is impossible rather than merely asserted.
 #:
 #: A submenu, not ``section()``: that groups fields inside one page and is a
 #: different question from this column. ``section()`` membership is the
 #: registry's ``group`` column, consumed by ``_page_schema``. The golden
 #: capture (#568) and the assertion walks that cover a grouped page both
 #: recurse, so a field inside a section stays visible to the fingerprint
-#: and to the selectors / bounds / submission helpers.
-_TOP: Final = "top"
-_ADVANCED: Final = "advanced"
+#: and to the selectors / bounds / submission helpers. A step key never
+#: changes with its place: renaming one would orphan the stored options of
+#: every entry that answered the page (``modbus_prefill`` reads a Tuya device
+#: too, and keeps its key).
+_M = settings_index.Menu
+_INIT: Final = settings_index.INIT_STEP
+_OVERVIEW, _COMFORT, _HOT_WATER_KIT = "menu_overview_setup", "menu_comfort_hot_water", "menu_hot_water_hardware"
+_SAVINGS, _GRID, _HEATING = "menu_savings_energy", "menu_grid", "menu_heating_building"
+_THERMAL, _SENSORS, _LEARNING = "menu_thermal_model", "menu_sensors", "menu_learning_system"
 
-_OPTION_PAGES: Final[tuple[_P, ...]] = (
-    _P("setup_overview", "Your system, as configured", _TOP),
-    # #4244: a setting found without knowing its page, and every setting as text.
-    _P("find_setting", "Find a setting", _TOP),
-    _P("all_settings", "All settings as text", _TOP),
-    _P("comfort", "Comfort and temperatures", _TOP),
-    _P("hot_water", "Hot water", _TOP),
-    _P("tuning", "Savings vs comfort", _TOP),
-    _P("grid", "Grid peak tariff", _TOP),
-    _P("away", "Away and holiday mode", _TOP),
-    # The pre-fill reads a heat pump DEVICE -- a Tuya integration's device is
-    # the primary source, the Modbus package the secondary one -- so it sits
-    # on the everyday menu, between the settings and the one-shot pages. The
-    # step key stays ``modbus_prefill``: renaming it would orphan the stored
-    # options of every entry that answered this page.
-    _P("modbus_prefill", "Pre-fill from a heat pump device", _TOP),
-    # #1258: the one-page house questions, reachable from Configure. Last of
-    # the top pages on purpose -- it is a deliberate re-answer of the whole
-    # questionnaire rather than a setting to revisit, so it sits at the end of
-    # the everyday menu rather than at its head.
-    _P("quick_setup", "Quick setup", _TOP),
-    _P("entities", "Sensors and entities", _ADVANCED),
-    _P("entities_metering", "Power and solar sensors", _ADVANCED),
-    _P("entities_pump", "Heat pump telemetry", _ADVANCED),
-    _P("rooms", "Room thermometers", _ADVANCED),
-    _P("building", "Heating system and heat storage", _ADVANCED),
-    _P("building_preset", "Building type and emitters", _ADVANCED),
-    _P("thermal_model", "Thermal model (expert)", _ADVANCED),
-    _P("thermal_model_zones", "Two-zone model", _ADVANCED),
-    _P("hot_water_tank", "Hot water tank and inlet", _ADVANCED),
-    _P("hot_water_pumps", "Hot water circulation", _ADVANCED),
-    _P("solar_pv", "Solar panels", _ADVANCED),
-    _P("learning", "Self-learning and diagnostics", _ADVANCED),
-    _P("learning_features", "Advanced learning features", _ADVANCED),
-    _P("grid_connection", "Fuse and peak guards", _ADVANCED),
-    _P("grid_fees", "Transfer fees and contract", _ADVANCED),
-    _P("heat_curve", "Heat curve control", _ADVANCED),
-    _P("assistant", "AI setup assistant", _ADVANCED),
+_MENU_NODES: Final[tuple[_P | settings_index.Menu, ...]] = (
+    _M(_OVERVIEW, "System overview & setup", _INIT),
+    # #4244: a setting found without knowing its page, one click from the top.
+    _P("find_setting", "Find a setting", _INIT),
+    _M(_COMFORT, "Comfort & hot water", _INIT),
+    _M(_SAVINGS, "Savings, grid & solar", _INIT),
+    _M(_HEATING, "Heating system & building", _INIT),
+    _M(_SENSORS, "Sensors & heat pump", _INIT),
+    _M(_LEARNING, "Learning, diagnostics & reset", _INIT),
+    _P("setup_overview", "Your system, as configured", _OVERVIEW),
+    # #1258: the one-page house questions, a deliberate re-answer of the
+    # whole questionnaire rather than a setting to revisit.
+    _P("quick_setup", "Quick setup", _OVERVIEW),
+    _P("modbus_prefill", "Pre-fill from a heat pump device", _OVERVIEW),
+    _P("assistant", "AI setup assistant", _OVERVIEW),
+    _P("all_settings", "All settings as text", _OVERVIEW),
+    _P("comfort", "Comfort and temperatures", _COMFORT),
+    _P("away", "Away and holiday mode", _COMFORT),
+    _P("rooms", "Room thermometers", _COMFORT),
+    _P("hot_water", "Hot water", _COMFORT),
+    _M(_HOT_WATER_KIT, "Hot water tank & circulation", _COMFORT),
+    _P("hot_water_tank", "Hot water tank and inlet", _HOT_WATER_KIT),
+    _P("hot_water_pumps", "Hot water circulation", _HOT_WATER_KIT),
+    _P("tuning", "Savings vs comfort", _SAVINGS),
+    _M(_GRID, "Grid tariffs & fuse protection", _SAVINGS),
+    _P("grid", "Grid peak tariff", _GRID),
+    _P("grid_fees", "Transfer fees and contract", _GRID),
+    _P("grid_connection", "Fuse and peak guards", _GRID),
+    _P("solar_pv", "Solar panels", _SAVINGS),
+    _P("building", "Heating system and heat storage", _HEATING),
+    _P("building_preset", "Building type and emitters", _HEATING),
+    _P("heat_curve", "Heat curve control", _HEATING),
+    _M(_THERMAL, "Thermal model & zones (expert)", _HEATING),
+    _P("thermal_model", "Thermal model (expert)", _THERMAL),
+    _P("thermal_model_zones", "Two-zone model", _THERMAL),
+    _P("entities", "Sensors and entities", _SENSORS),
+    _P("entities_metering", "Power and solar sensors", _SENSORS),
+    _P("entities_pump", "Heat pump telemetry", _SENSORS),
+    _P("learning", "Self-learning and diagnostics", _LEARNING),
+    _P("learning_features", "Advanced learning features", _LEARNING),
     # R10-FACTORY-RESET: an action behind a confirmation, not a settings page;
     # last, so no one meets it on the way to a setting.
-    _P("factory_reset", "Reset to factory defaults", _ADVANCED),
+    _P("factory_reset", "Reset to factory defaults", _LEARNING),
 )
+_OPTION_PAGES: Final = settings_index.pages_of(_MENU_NODES)
+_OPTION_MENUS: Final = tuple(n for n in _MENU_NODES if isinstance(n, settings_index.Menu))
 
 
 def _heat_curve_persistent(config: Mapping[str, Any]) -> bool:
@@ -3431,25 +3443,16 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     own validation, its error text and where it returns after a save.
     """
 
-    # Three views of ``_OPTION_PAGES``, kept under the names the suite reads:
-    # the flat roster of every leaf page, and the two menus that partition it.
-    # A page in neither menu is unreachable and a page in both renders twice,
-    # and deriving all three from one ``menu`` column is what makes those
-    # impossible rather than merely asserted. The synthetic ``advanced`` entry
-    # is deliberately not a member: it opens the second menu, not a form.
+    # Views of ``_MENU_NODES`` under the names the suite reads: every leaf
+    # page's fallback label, and the first menu.
     _MENU_LABELS = {page.step: page.label for page in _OPTION_PAGES}
-    _TOP_MENU = tuple(page.step for page in _OPTION_PAGES if page.menu == _TOP)
-    _ADVANCED_MENU = tuple(
-        page.step for page in _OPTION_PAGES if page.menu == _ADVANCED
-    )
+    _TOP_MENU = tuple(settings_index.menu_children(_MENU_NODES, _INIT))
 
     # Every entity slot offered with the two-armed default, and so exactly the
     # slots some page's save may clear. Derived rather than listed: the
     # hand-kept roster this replaces named ``away_return_entity``, which no
     # option page has ever offered.
     _OPTIONAL_ENTITY_KEYS = _FLOW_OPTIONAL_ENTITY_KEYS
-
-    _ADVANCED_LABEL = "Advanced settings"
 
     def __init__(self, config_entry: HeatPumpOptimizerConfigEntry) -> None:
         """Initialize options flow."""
@@ -3473,7 +3476,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             self.hass.config_entries.async_update_entry(self._entry, **identity)
         return self.async_create_entry(title="", data=options)
 
-    async def _save_or_menu(self, user_input: dict[str, Any]) -> ConfigFlowResult:
+    async def _save_or_menu(self, user_input: dict[str, Any], step_id: str | None = None) -> ConfigFlowResult:
         """Persist one page, then stay in the dialog or close it (#100).
 
         The default is the section menu: changing settings in two sections
@@ -3487,10 +3490,9 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         was rejected).
 
         The after-save choice is read here and stripped before the merge,
-        so it can never persist. ``cur_step`` -- set by
-        ``async_show_form`` on every render -- says which section's menu
-        to come back to, so the advanced pages return to the advanced
-        menu rather than the top one.
+        so it can never persist. The page returns to the menu listing it:
+        ``step_id``, else ``cur_step`` -- set by ``async_show_form`` on
+        every render -- names the page.
         """
         user_input = _omit_unstored_defaults(
             _omit_unstored_computed(
@@ -3511,10 +3513,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             options=options,
             **identity_update(self.hass, self._entry, options=options),
         )
-        step_id = (getattr(self, "cur_step", None) or {}).get("step_id")
-        if step_id in self._ADVANCED_MENU:
-            return await self.async_step_advanced()
-        return await self.async_step_init()
+        return await settings_index.parent_menu(
+            self, _MENU_NODES, step_id or (getattr(self, "cur_step", None) or {}).get("step_id"))
 
     async def _page(
         self, step_id: str, user_input: dict[str, Any] | None, *, placeholders: Mapping[str, str] | None = None
@@ -3530,7 +3530,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         if user_input is not None:
             errors, saved = await _SAVES[step_id](self, step_id, _flatten_section_input(user_input), current)
             if not errors:
-                return await self._save_or_menu(saved)
+                return await self._save_or_menu(saved, step_id)
             current = {**current, **saved}
         return self.async_show_form(
             step_id=step_id,
@@ -3548,12 +3548,6 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         return await self._page(step_id, user_input, placeholders={
             "preset_warning": _building_preset_warning(self.hass, self._current)})
 
-    async def _menu(self, step_id: str, steps: tuple[str, ...], **extra: str) -> ConfigFlowResult:
-        """One of the two menus over ``_OPTION_PAGES``, labels translated."""
-        labels = {**{step: self._MENU_LABELS[step] for step in steps}, **extra}
-        return self.async_show_menu(step_id=step_id, menu_options=await settings_index.translated_menu(
-            self.hass, "options", step_id, labels))
-
     @property
     def _assistant_ctx(self) -> assistant_flow.FlowContext:
         return assistant_runtime()
@@ -3562,15 +3556,27 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         """Show the top-level options menu, or open a staged assistant proposal."""
         if user_input is None and (staged := self._pop_staged()) is not None:
             return await self._open_staged_assistant(staged)
-        return await self._menu("init", self._TOP_MENU, advanced=self._ADVANCED_LABEL)
+        return await settings_index.show_menu(self, _MENU_NODES, _INIT)
 
-    async def async_step_advanced(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Show the advanced submenu of set-once pages."""
-        return await self._menu("advanced", self._ADVANCED_MENU)
+    async def _parent_menu(self, step_id: str) -> ConfigFlowResult:
+        """The menu listing ``step_id``: where a page left unsaved returns."""
+        return await settings_index.parent_menu(self, _MENU_NODES, step_id)
+
+    # One step per submenu of ``_MENU_NODES``, and the Back entry they end with.
+    async_step_menu_overview_setup = settings_index.menu_step(_MENU_NODES, _OVERVIEW)
+    async_step_menu_comfort_hot_water = settings_index.menu_step(_MENU_NODES, _COMFORT)
+    async_step_menu_hot_water_hardware = settings_index.menu_step(_MENU_NODES, _HOT_WATER_KIT)
+    async_step_menu_savings_energy = settings_index.menu_step(_MENU_NODES, _SAVINGS)
+    async_step_menu_grid = settings_index.menu_step(_MENU_NODES, _GRID)
+    async_step_menu_heating_building = settings_index.menu_step(_MENU_NODES, _HEATING)
+    async_step_menu_thermal_model = settings_index.menu_step(_MENU_NODES, _THERMAL)
+    async_step_menu_sensors = settings_index.menu_step(_MENU_NODES, _SENSORS)
+    async_step_menu_learning_system = settings_index.menu_step(_MENU_NODES, _LEARNING)
+    async_step_back = settings_index.back_step(_MENU_NODES)
 
     # #4244: the cross-page view of these pages is ``settings_index``'s.
-    async_step_find_setting = settings_index.find_step(_OPTION_PAGES, _page_schema)
-    async_step_all_settings = settings_index.text_step(_OPTION_PAGES, _page_schema)
+    async_step_find_setting = settings_index.find_step(_MENU_NODES, _page_schema)
+    async_step_all_settings = settings_index.text_step(_MENU_NODES, _page_schema)
 
     async def async_step_setup_overview(
         self, user_input: dict[str, Any] | None = None
@@ -3587,7 +3593,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         recommends.
         """
         if user_input is not None:
-            return await self.async_step_init()
+            return await self._parent_menu("setup_overview")
         # Read-only: no after-save choice, because this page saves nothing
         # -- offering the choice here would be a button that lies. It carries
         # no registry rows for the same reason.
@@ -3605,7 +3611,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         if user_input is None:
             return self.async_show_form(step_id="factory_reset", data_schema=_FACTORY_RESET_SCHEMA)
         if not user_input.get("confirm"):
-            return await self.async_step_advanced()
+            return await self._parent_menu("factory_reset")
         if (coord := getattr(self._entry, "runtime_data", None)) is None:
             return self.async_abort(reason="factory_reset_not_loaded")
         from .coordinator import async_factory_reset
@@ -3688,11 +3694,11 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
                 # dialog simply goes where the after-save choice sends it.
                 if user_input.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE:
                     return self._save({})
-                return await self.async_step_init()
+                return await self._parent_menu("quick_setup")
             derived = quick_setup.derive(answers)
             if user_input.get(CONF_AFTER_SAVE) is not None:
                 derived[CONF_AFTER_SAVE] = user_input[CONF_AFTER_SAVE]
-            return await self._save_or_menu(derived)
+            return await self._save_or_menu(derived, "quick_setup")
         return self.async_show_form(
             step_id="quick_setup",
             data_schema=_options_schema(dict(_quick_setup_schema(self._current, suggest_stored=True).schema)),
@@ -4060,7 +4066,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         self._prefill_offer = None
         if matched_prefix is not None:
             saved[CONF_MODBUS_PREFILL_PREFIX] = matched_prefix
-        return await self._save_or_menu(saved)
+        return await self._save_or_menu(saved, "modbus_prefill")
 
 
 async def _pv_forecast_errors(flow: Any, submit: dict[str, Any], stored: dict[str, Any]) -> dict[str, str]:

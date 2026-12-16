@@ -653,43 +653,108 @@
     "step": {
       "init": {
         "title": "Inställningar för Heat Pump Optimizer",
-        "description": "Välj vilken grupp av inställningar du vill ändra. Givare, husets fysik och styrningens hårdvara ligger under Avancerade inställningar.",
+        "description": "Välj vad du vill ändra. Varje grupp öppnar sidorna i den; Hitta en inställning söker bland alla sidor.",
         "menu_options": {
-          "setup_overview": "Ditt system, som det är inställt",
+          "menu_overview_setup": "Systemöversikt och installation",
           "find_setting": "Hitta en inställning",
-          "all_settings": "Alla inställningar som text",
-          "comfort": "Komfort och temperaturer",
-          "hot_water": "Varmvatten",
-          "tuning": "Besparing kontra komfort",
-          "grid": "Effekttariff",
-          "away": "Bortaläge och semester",
-          "modbus_prefill": "Förifyll från en värmepumpsenhet",
-          "quick_setup": "Snabb installation",
-          "advanced": "Avancerade inställningar"
+          "menu_comfort_hot_water": "Komfort och varmvatten",
+          "menu_savings_energy": "Besparing, elnät och sol",
+          "menu_heating_building": "Värmesystem och byggnad",
+          "menu_sensors": "Givare och värmepump",
+          "menu_learning_system": "Inlärning, diagnostik och återställning"
         }
       },
-      "advanced": {
-        "title": "Avancerade inställningar",
-        "description": "Inställningar du oftast bara rör en gång: givare, huset och dess termiska modell, solceller, självlärande och styrningens hårdvara.",
+      "menu_overview_setup": {
+        "title": "Systemöversikt och installation",
+        "description": "Se ditt system som det är konfigurerat, kör snabbinstallation, förifyll från en värmepumpsenhet eller bläddra bland alla inställningar som text.",
+        "menu_options": {
+          "setup_overview": "Ditt system, som det är inställt",
+          "quick_setup": "Snabb installation",
+          "modbus_prefill": "Förifyll från en värmepumpsenhet",
+          "assistant": "AI-installationsassistent",
+          "all_settings": "Alla inställningar som text",
+          "back": "Tillbaka"
+        }
+      },
+      "menu_comfort_hot_water": {
+        "title": "Komfort och varmvatten",
+        "description": "Dina komforttemperaturer, frånvaroperioder, rum och inställningar för varmvatten.",
+        "menu_options": {
+          "comfort": "Komfort och temperaturer",
+          "away": "Bortaläge och semester",
+          "rooms": "Rumstermometrar",
+          "hot_water": "Varmvatten",
+          "menu_hot_water_hardware": "Varmvattentank och cirkulation",
+          "back": "Tillbaka"
+        }
+      },
+      "menu_hot_water_hardware": {
+        "title": "Varmvattentank och cirkulation",
+        "description": "Varmvattentanken och cirkulationspumparna som hör till den.",
+        "menu_options": {
+          "hot_water_tank": "Varmvattentank och inlopp",
+          "hot_water_pumps": "VVC-cirkulation",
+          "back": "Tillbaka"
+        }
+      },
+      "menu_savings_energy": {
+        "title": "Besparing, elnät och sol",
+        "description": "Hur hårt du vill jaga besparingar, samt elnätsbolagets regler och dina solpaneler.",
+        "menu_options": {
+          "tuning": "Besparing kontra komfort",
+          "menu_grid": "Elnätstariffer och säkringsskydd",
+          "solar_pv": "Solceller",
+          "back": "Tillbaka"
+        }
+      },
+      "menu_grid": {
+        "title": "Elnätstariffer och säkringsskydd",
+        "description": "Elnätsbolagets effekttariff och överföringsavgifter, samt skydden som hindrar att huvudsäkringen löser ut.",
+        "menu_options": {
+          "grid": "Effekttariff",
+          "grid_fees": "Överföringsavgifter och avtal",
+          "grid_connection": "Säkring och effekttak",
+          "back": "Tillbaka"
+        }
+      },
+      "menu_heating_building": {
+        "title": "Värmesystem och byggnad",
+        "description": "Din byggnad, dess värmekurva och värmesystemets beteende.",
+        "menu_options": {
+          "building": "Värmesystem och värmelagring",
+          "building_preset": "Hustyp och värmesystem",
+          "heat_curve": "Värmekurvestyrning",
+          "menu_thermal_model": "Termisk modell och zoner (expert)",
+          "back": "Tillbaka"
+        }
+      },
+      "menu_thermal_model": {
+        "title": "Termisk modell och zoner (expert)",
+        "description": "Expertinställningar för den inlärda termiska modellen och dess zoner.",
+        "menu_options": {
+          "thermal_model": "Termisk modell (expert)",
+          "thermal_model_zones": "Tvåzonsmodell",
+          "back": "Tillbaka"
+        }
+      },
+      "menu_sensors": {
+        "title": "Givare och värmepump",
+        "description": "De givare och värmepumpsenheter som optimeraren läser och styr.",
         "menu_options": {
           "entities": "Givare och entiteter",
           "entities_metering": "Effekt- och solgivare",
           "entities_pump": "Värmepumps telemetri",
-          "rooms": "Rumstermometrar",
-          "building": "Värmesystem och värmelagring",
-          "building_preset": "Hustyp och värmesystem",
-          "thermal_model": "Termisk modell (expert)",
-          "thermal_model_zones": "Tvåzonsmodell",
-          "hot_water_tank": "Varmvattentank och inlopp",
-          "hot_water_pumps": "VVC-cirkulation",
-          "solar_pv": "Solceller",
+          "back": "Tillbaka"
+        }
+      },
+      "menu_learning_system": {
+        "title": "Inlärning, diagnostik och återställning",
+        "description": "Vad optimeraren lär sig, dess diagnostik och hur du återställer den.",
+        "menu_options": {
           "learning": "Självlärande och diagnostik",
           "learning_features": "Avancerade inlärningsfunktioner",
-          "grid_connection": "Säkring och effekttak",
-          "grid_fees": "Överföringsavgifter och avtal",
-          "heat_curve": "Värmekurvestyrning",
-          "assistant": "AI-installationsassistent",
-          "factory_reset": "Återställ till fabriksinställningar"
+          "factory_reset": "Återställ till fabriksinställningar",
+          "back": "Tillbaka"
         }
       },
       "setup_overview": {

@@ -653,43 +653,108 @@
     "step": {
       "init": {
         "title": "Optionen für Heat Pump Optimizer",
-        "description": "Wähle die Einstellungsgruppe, die du ändern möchtest. Sensoren, Gebäudephysik und Steuerungshardware findest du unter „Erweiterte Einstellungen“.",
+        "description": "Wählen Sie, was Sie ändern möchten. Jede Gruppe öffnet die darin enthaltenen Seiten; „Einstellung finden“ durchsucht alle Seiten.",
         "menu_options": {
-          "setup_overview": "Deine Anlage, wie konfiguriert",
+          "menu_overview_setup": "Systemübersicht & Einrichtung",
           "find_setting": "Einstellung finden",
-          "all_settings": "Alle Einstellungen als Text",
-          "comfort": "Komfort und Temperaturen",
-          "hot_water": "Warmwasser",
-          "tuning": "Einsparung oder Komfort",
-          "grid": "Lastspitzentarif des Netzes",
-          "away": "Abwesenheits- und Feiertagsmodus",
-          "modbus_prefill": "Aus einem Wärmepumpengerät vorbefüllen",
-          "quick_setup": "Schnelleinrichtung",
-          "advanced": "Erweiterte Einstellungen"
+          "menu_comfort_hot_water": "Komfort & Warmwasser",
+          "menu_savings_energy": "Einsparung, Netz & Solar",
+          "menu_heating_building": "Heizsystem & Gebäude",
+          "menu_sensors": "Sensoren & Wärmepumpe",
+          "menu_learning_system": "Lernen, Diagnose & Zurücksetzen"
         }
       },
-      "advanced": {
-        "title": "Erweiterte Einstellungen",
-        "description": "Einstellungen, die du in der Regel nur einmal anfasst: Sensoren, das Gebäude und sein thermisches Modell, Solarmodule, Selbstlernen und die Steuerungshardware.",
+      "menu_overview_setup": {
+        "title": "Systemübersicht & Einrichtung",
+        "description": "Sehen Sie Ihr System wie konfiguriert, starten Sie die Schnelleinrichtung, füllen Sie Werte aus einem Wärmepumpengerät vor oder durchsuchen Sie alle Einstellungen als Text.",
+        "menu_options": {
+          "setup_overview": "Deine Anlage, wie konfiguriert",
+          "quick_setup": "Schnelleinrichtung",
+          "modbus_prefill": "Aus einem Wärmepumpengerät vorbefüllen",
+          "assistant": "KI-Einrichtungsassistent",
+          "all_settings": "Alle Einstellungen als Text",
+          "back": "Zurück"
+        }
+      },
+      "menu_comfort_hot_water": {
+        "title": "Komfort & Warmwasser",
+        "description": "Ihre Komforttemperaturen, Abwesenheitszeiten, Räume und die Warmwasser-Einstellungen.",
+        "menu_options": {
+          "comfort": "Komfort und Temperaturen",
+          "away": "Abwesenheits- und Feiertagsmodus",
+          "rooms": "Raumthermometer",
+          "hot_water": "Warmwasser",
+          "menu_hot_water_hardware": "Warmwasserspeicher & Zirkulation",
+          "back": "Zurück"
+        }
+      },
+      "menu_hot_water_hardware": {
+        "title": "Warmwasserspeicher & Zirkulation",
+        "description": "Der Warmwasserspeicher und die zugehörigen Zirkulationspumpen.",
+        "menu_options": {
+          "hot_water_tank": "Warmwasserspeicher und Zulauf",
+          "hot_water_pumps": "Warmwasserzirkulation",
+          "back": "Zurück"
+        }
+      },
+      "menu_savings_energy": {
+        "title": "Einsparung, Netz & Solar",
+        "description": "Wie stark Einsparungen verfolgt werden, dazu die Regeln Ihres Netzbetreibers und Ihre Solaranlage.",
+        "menu_options": {
+          "tuning": "Einsparung oder Komfort",
+          "menu_grid": "Netztarife & Sicherungsschutz",
+          "solar_pv": "Solarmodule",
+          "back": "Zurück"
+        }
+      },
+      "menu_grid": {
+        "title": "Netztarife & Sicherungsschutz",
+        "description": "Der Spitzentarif und die Übertragungsentgelte Ihres Netzbetreibers sowie die Schutzfunktionen, die die Hauptsicherung vor dem Auslösen bewahren.",
+        "menu_options": {
+          "grid": "Lastspitzentarif des Netzes",
+          "grid_fees": "Netzentgelte und Vertrag",
+          "grid_connection": "Sicherung und Spitzenwächter",
+          "back": "Zurück"
+        }
+      },
+      "menu_heating_building": {
+        "title": "Heizsystem & Gebäude",
+        "description": "Ihr Gebäude, seine Heizkurve und das Verhalten des Heizsystems.",
+        "menu_options": {
+          "building": "Heizsystem und Wärmespeicher",
+          "building_preset": "Gebäudetyp und Heizflächen",
+          "heat_curve": "Heizkurvensteuerung",
+          "menu_thermal_model": "Thermisches Modell & Zonen (Experten)",
+          "back": "Zurück"
+        }
+      },
+      "menu_thermal_model": {
+        "title": "Thermisches Modell & Zonen (Experten)",
+        "description": "Experteneinstellungen für das gelernte thermische Modell und seine Zonen.",
+        "menu_options": {
+          "thermal_model": "Thermisches Modell (Experten)",
+          "thermal_model_zones": "Zwei-Zonen-Modell",
+          "back": "Zurück"
+        }
+      },
+      "menu_sensors": {
+        "title": "Sensoren & Wärmepumpe",
+        "description": "Die Sensoren und Wärmepumpen-Entitäten, die der Optimierer ausliest und steuert.",
         "menu_options": {
           "entities": "Sensoren und Entitäten",
           "entities_metering": "Leistungs- und Solarsensoren",
           "entities_pump": "Wärmepumpen-Telemetrie",
-          "rooms": "Raumthermometer",
-          "building": "Heizsystem und Wärmespeicher",
-          "building_preset": "Gebäudetyp und Heizflächen",
-          "thermal_model": "Thermisches Modell (Experten)",
-          "thermal_model_zones": "Zwei-Zonen-Modell",
-          "hot_water_tank": "Warmwasserspeicher und Zulauf",
-          "hot_water_pumps": "Warmwasserzirkulation",
-          "solar_pv": "Solarmodule",
+          "back": "Zurück"
+        }
+      },
+      "menu_learning_system": {
+        "title": "Lernen, Diagnose & Zurücksetzen",
+        "description": "Was der Optimierer lernt, seine Diagnose und wie Sie ihn zurücksetzen.",
+        "menu_options": {
           "learning": "Selbstlernen und Diagnose",
           "learning_features": "Erweiterte Lernfunktionen",
-          "grid_connection": "Sicherung und Spitzenwächter",
-          "grid_fees": "Netzentgelte und Vertrag",
-          "heat_curve": "Heizkurvensteuerung",
-          "assistant": "KI-Einrichtungsassistent",
-          "factory_reset": "Auf Werkseinstellungen zurücksetzen"
+          "factory_reset": "Auf Werkseinstellungen zurücksetzen",
+          "back": "Zurück"
         }
       },
       "setup_overview": {

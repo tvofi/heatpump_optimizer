@@ -653,43 +653,108 @@
     "step": {
       "init": {
         "title": "Heat Pump Optimizer -asetukset",
-        "description": "Valitse muutettava asetusryhmä. Anturit, rakennusfysiikka ja ohjauslaitteisto löytyvät kohdasta Lisäasetukset.",
+        "description": "Valitse, mitä haluat muuttaa. Jokainen ryhmä avaa sen sisältämät sivut; Etsi asetus hakee kaikilta sivuilta.",
         "menu_options": {
-          "setup_overview": "Järjestelmäsi sellaisena kuin se on määritetty",
+          "menu_overview_setup": "Järjestelmän yleiskatsaus ja asennus",
           "find_setting": "Etsi asetus",
-          "all_settings": "Kaikki asetukset tekstinä",
-          "comfort": "Mukavuus ja lämpötilat",
-          "hot_water": "Lämmin vesi",
-          "tuning": "Säästö vs. mukavuus",
-          "grid": "Verkon huipputariffi",
-          "away": "Poissaolo- ja lomatila",
-          "modbus_prefill": "Esitäytä lämpöpumppulaitteesta",
-          "quick_setup": "Pika-asennus",
-          "advanced": "Lisäasetukset"
+          "menu_comfort_hot_water": "Mukavuus ja lämmin vesi",
+          "menu_savings_energy": "Säästö, sähköverkko ja aurinko",
+          "menu_heating_building": "Lämmitysjärjestelmä ja rakennus",
+          "menu_sensors": "Anturit ja lämpöpumppu",
+          "menu_learning_system": "Oppiminen, diagnostiikka ja nollaus"
         }
       },
-      "advanced": {
-        "title": "Lisäasetukset",
-        "description": "Asetukset, joita yleensä muutetaan vain kerran: anturit, rakennus ja sen lämpömalli, aurinkopaneelit, itseoppiminen ja ohjauslaitteisto.",
+      "menu_overview_setup": {
+        "title": "Järjestelmän yleiskatsaus ja asennus",
+        "description": "Katso järjestelmäsi nykyiset asetukset, käynnistä pika-asennus, esitäytä arvot lämpöpumppulaitteesta tai selaa kaikkia asetuksia tekstinä.",
+        "menu_options": {
+          "setup_overview": "Järjestelmäsi sellaisena kuin se on määritetty",
+          "quick_setup": "Pika-asennus",
+          "modbus_prefill": "Esitäytä lämpöpumppulaitteesta",
+          "assistant": "Tekoälyavusteinen määritys",
+          "all_settings": "Kaikki asetukset tekstinä",
+          "back": "Takaisin"
+        }
+      },
+      "menu_comfort_hot_water": {
+        "title": "Mukavuus ja lämmin vesi",
+        "description": "Mukavuuslämpötilat, poissaolojaksot, huoneet ja lämpimän veden asetukset.",
+        "menu_options": {
+          "comfort": "Mukavuus ja lämpötilat",
+          "away": "Poissaolo- ja lomatila",
+          "rooms": "Huonelämpömittarit",
+          "hot_water": "Lämmin vesi",
+          "menu_hot_water_hardware": "Käyttövesivaraaja ja kierto",
+          "back": "Takaisin"
+        }
+      },
+      "menu_hot_water_hardware": {
+        "title": "Käyttövesivaraaja ja kierto",
+        "description": "Käyttövesivaraaja ja siihen kuuluvat kiertopumput.",
+        "menu_options": {
+          "hot_water_tank": "Käyttövesivaraaja ja sisääntulo",
+          "hot_water_pumps": "Lämpimän veden kierto",
+          "back": "Takaisin"
+        }
+      },
+      "menu_savings_energy": {
+        "title": "Säästö, sähköverkko ja aurinko",
+        "description": "Kuinka voimakkaasti säästöjä tavoitellaan sekä sähköverkkoyhtiön säännöt ja aurinkopaneelit.",
+        "menu_options": {
+          "tuning": "Säästö vs. mukavuus",
+          "menu_grid": "Sähköverkkotariffit ja sulakesuojaus",
+          "solar_pv": "Aurinkopaneelit",
+          "back": "Takaisin"
+        }
+      },
+      "menu_grid": {
+        "title": "Sähköverkkotariffit ja sulakesuojaus",
+        "description": "Sähköverkkoyhtiösi tehotariffi ja siirtomaksut sekä suojat, jotka estävät pääsulaketta palamasta.",
+        "menu_options": {
+          "grid": "Verkon huipputariffi",
+          "grid_fees": "Siirtomaksut ja sopimus",
+          "grid_connection": "Sulake ja huippusuojat",
+          "back": "Takaisin"
+        }
+      },
+      "menu_heating_building": {
+        "title": "Lämmitysjärjestelmä ja rakennus",
+        "description": "Rakennuksesi, sen lämpökäyrä ja lämmitysjärjestelmän toiminta.",
+        "menu_options": {
+          "building": "Lämmitysjärjestelmä ja lämmönvarastointi",
+          "building_preset": "Rakennustyyppi ja lämmönluovuttimet",
+          "heat_curve": "Lämmityskäyrän ohjaus",
+          "menu_thermal_model": "Lämpömalli ja vyöhykkeet (asiantuntija)",
+          "back": "Takaisin"
+        }
+      },
+      "menu_thermal_model": {
+        "title": "Lämpömalli ja vyöhykkeet (asiantuntija)",
+        "description": "Asiantuntija-asetukset opitulle lämpömallille ja sen vyöhykkeille.",
+        "menu_options": {
+          "thermal_model": "Lämpömalli (asiantuntija)",
+          "thermal_model_zones": "Kaksivyöhykemalli",
+          "back": "Takaisin"
+        }
+      },
+      "menu_sensors": {
+        "title": "Anturit ja lämpöpumppu",
+        "description": "Anturit ja lämpöpumppuentiteetit, joita optimoija lukee ja ohjaa.",
         "menu_options": {
           "entities": "Anturit ja entiteetit",
           "entities_metering": "Teho- ja aurinkoanturit",
           "entities_pump": "Lämpöpumpun telemetria",
-          "rooms": "Huonelämpömittarit",
-          "building": "Lämmitysjärjestelmä ja lämmönvarastointi",
-          "building_preset": "Rakennustyyppi ja lämmönluovuttimet",
-          "thermal_model": "Lämpömalli (asiantuntija)",
-          "thermal_model_zones": "Kaksivyöhykemalli",
-          "hot_water_tank": "Käyttövesivaraaja ja sisääntulo",
-          "hot_water_pumps": "Lämpimän veden kierto",
-          "solar_pv": "Aurinkopaneelit",
+          "back": "Takaisin"
+        }
+      },
+      "menu_learning_system": {
+        "title": "Oppiminen, diagnostiikka ja nollaus",
+        "description": "Mitä optimoija oppii, sen diagnostiikka ja miten se nollataan.",
+        "menu_options": {
           "learning": "Itseoppiminen ja diagnostiikka",
           "learning_features": "Edistyneet oppimisominaisuudet",
-          "grid_connection": "Sulake ja huippusuojat",
-          "grid_fees": "Siirtomaksut ja sopimus",
-          "heat_curve": "Lämmityskäyrän ohjaus",
-          "assistant": "Tekoälyavusteinen määritys",
-          "factory_reset": "Palauta tehdasasetukset"
+          "factory_reset": "Palauta tehdasasetukset",
+          "back": "Takaisin"
         }
       },
       "setup_overview": {

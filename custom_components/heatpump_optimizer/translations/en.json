@@ -653,43 +653,108 @@
     "step": {
       "init": {
         "title": "Heat Pump Optimizer options",
-        "description": "Pick the group of settings you want to change. Sensors, building physics and control hardware live under Advanced settings.",
+        "description": "Pick what you want to change. Each group opens the pages inside it; Find a setting searches every page.",
         "menu_options": {
-          "setup_overview": "Your system, as configured",
+          "menu_overview_setup": "System overview & setup",
           "find_setting": "Find a setting",
-          "all_settings": "All settings as text",
-          "comfort": "Comfort and temperatures",
-          "hot_water": "Hot water",
-          "tuning": "Savings vs comfort",
-          "grid": "Grid peak tariff",
-          "away": "Away and holiday mode",
-          "modbus_prefill": "Pre-fill from a heat pump device",
-          "quick_setup": "Quick setup",
-          "advanced": "Advanced settings"
+          "menu_comfort_hot_water": "Comfort & hot water",
+          "menu_savings_energy": "Savings, grid & solar",
+          "menu_heating_building": "Heating system & building",
+          "menu_sensors": "Sensors & heat pump",
+          "menu_learning_system": "Learning, diagnostics & reset"
         }
       },
-      "advanced": {
-        "title": "Advanced settings",
-        "description": "Settings you typically touch once: sensors, the building and its thermal model, solar panels, self-learning and the control hardware.",
+      "menu_overview_setup": {
+        "title": "System overview & setup",
+        "description": "See your system as configured, run quick setup, prefill from a heat pump device, or browse every setting as text.",
+        "menu_options": {
+          "setup_overview": "Your system, as configured",
+          "quick_setup": "Quick setup",
+          "modbus_prefill": "Pre-fill from a heat pump device",
+          "assistant": "AI setup assistant",
+          "all_settings": "All settings as text",
+          "back": "Back"
+        }
+      },
+      "menu_comfort_hot_water": {
+        "title": "Comfort & hot water",
+        "description": "Your comfort temperatures, away periods, rooms and hot water settings.",
+        "menu_options": {
+          "comfort": "Comfort and temperatures",
+          "away": "Away and holiday mode",
+          "rooms": "Room thermometers",
+          "hot_water": "Hot water",
+          "menu_hot_water_hardware": "Hot water tank & circulation",
+          "back": "Back"
+        }
+      },
+      "menu_hot_water_hardware": {
+        "title": "Hot water tank & circulation",
+        "description": "The hot water tank and the circulation pumps that serve it.",
+        "menu_options": {
+          "hot_water_tank": "Hot water tank and inlet",
+          "hot_water_pumps": "Hot water circulation",
+          "back": "Back"
+        }
+      },
+      "menu_savings_energy": {
+        "title": "Savings, grid & solar",
+        "description": "How hard to chase savings, plus your grid company's rules and your solar panels.",
+        "menu_options": {
+          "tuning": "Savings vs comfort",
+          "menu_grid": "Grid tariffs & fuse protection",
+          "solar_pv": "Solar panels",
+          "back": "Back"
+        }
+      },
+      "menu_grid": {
+        "title": "Grid tariffs & fuse protection",
+        "description": "Your grid company's peak tariff and transfer fees, and the guards that keep the main fuse from tripping.",
+        "menu_options": {
+          "grid": "Grid peak tariff",
+          "grid_fees": "Transfer fees and contract",
+          "grid_connection": "Fuse and peak guards",
+          "back": "Back"
+        }
+      },
+      "menu_heating_building": {
+        "title": "Heating system & building",
+        "description": "Your building, its heat curve and the heating system's behaviour.",
+        "menu_options": {
+          "building": "Heating system and heat storage",
+          "building_preset": "Building type and emitters",
+          "heat_curve": "Heat curve control",
+          "menu_thermal_model": "Thermal model & zones (expert)",
+          "back": "Back"
+        }
+      },
+      "menu_thermal_model": {
+        "title": "Thermal model & zones (expert)",
+        "description": "Expert settings for the learned thermal model and its zones.",
+        "menu_options": {
+          "thermal_model": "Thermal model (expert)",
+          "thermal_model_zones": "Two-zone model",
+          "back": "Back"
+        }
+      },
+      "menu_sensors": {
+        "title": "Sensors & heat pump",
+        "description": "The sensors and heat pump entities the optimizer reads and controls.",
         "menu_options": {
           "entities": "Sensors and entities",
           "entities_metering": "Power and solar sensors",
           "entities_pump": "Heat pump telemetry",
-          "rooms": "Room thermometers",
-          "building": "Heating system and heat storage",
-          "building_preset": "Building type and emitters",
-          "thermal_model": "Thermal model (expert)",
-          "thermal_model_zones": "Two-zone model",
-          "hot_water_tank": "Hot water tank and inlet",
-          "hot_water_pumps": "Hot water circulation",
-          "solar_pv": "Solar panels",
+          "back": "Back"
+        }
+      },
+      "menu_learning_system": {
+        "title": "Learning, diagnostics & reset",
+        "description": "What the optimizer learns, its diagnostics, and how to reset it.",
+        "menu_options": {
           "learning": "Self-learning and diagnostics",
           "learning_features": "Advanced learning features",
-          "grid_connection": "Fuse and peak guards",
-          "grid_fees": "Transfer fees and contract",
-          "heat_curve": "Heat curve control",
-          "assistant": "AI setup assistant",
-          "factory_reset": "Reset to factory defaults"
+          "factory_reset": "Reset to factory defaults",
+          "back": "Back"
         }
       },
       "setup_overview": {

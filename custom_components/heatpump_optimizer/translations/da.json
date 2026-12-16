@@ -653,43 +653,108 @@
     "step": {
       "init": {
         "title": "Indstillinger for Heat Pump Optimizer",
-        "description": "Vælg den gruppe indstillinger, du vil ændre. Sensorer, bygningsfysik og styringshardware findes under Avancerede indstillinger.",
+        "description": "Vælg, hvad du vil ændre. Hver gruppe åbner siderne i den; Find en indstilling søger på alle sider.",
         "menu_options": {
-          "setup_overview": "Dit system, som det er konfigureret",
+          "menu_overview_setup": "Systemoversigt og opsætning",
           "find_setting": "Find en indstilling",
-          "all_settings": "Alle indstillinger som tekst",
-          "comfort": "Komfort og temperaturer",
-          "hot_water": "Varmt vand",
-          "tuning": "Besparelse eller komfort",
-          "grid": "Spidstarif på nettet",
-          "away": "Fravær og ferietilstand",
-          "modbus_prefill": "Forudfyld fra en varmepumpeenhed",
-          "quick_setup": "Hurtig opsætning",
-          "advanced": "Avancerede indstillinger"
+          "menu_comfort_hot_water": "Komfort og varmt vand",
+          "menu_savings_energy": "Besparelse, elnet og sol",
+          "menu_heating_building": "Varmesystem og bygning",
+          "menu_sensors": "Sensorer og varmepumpe",
+          "menu_learning_system": "Læring, diagnostik og nulstilling"
         }
       },
-      "advanced": {
-        "title": "Avancerede indstillinger",
-        "description": "Indstillinger, du typisk rører én gang: sensorer, bygningen og dens termiske model, solceller, selvlæring og styringshardwaren.",
+      "menu_overview_setup": {
+        "title": "Systemoversigt og opsætning",
+        "description": "Se dit system som konfigureret, kør hurtig opsætning, forudfyld fra en varmepumpeenhed, eller gennemse alle indstillinger som tekst.",
+        "menu_options": {
+          "setup_overview": "Dit system, som det er konfigureret",
+          "quick_setup": "Hurtig opsætning",
+          "modbus_prefill": "Forudfyld fra en varmepumpeenhed",
+          "assistant": "AI-opsætningsassistent",
+          "all_settings": "Alle indstillinger som tekst",
+          "back": "Tilbage"
+        }
+      },
+      "menu_comfort_hot_water": {
+        "title": "Komfort og varmt vand",
+        "description": "Dine komforttemperaturer, fraværsperioder, rum og indstillinger for varmt vand.",
+        "menu_options": {
+          "comfort": "Komfort og temperaturer",
+          "away": "Fravær og ferietilstand",
+          "rooms": "Rumtermometre",
+          "hot_water": "Varmt vand",
+          "menu_hot_water_hardware": "Varmtvandsbeholder og cirkulation",
+          "back": "Tilbage"
+        }
+      },
+      "menu_hot_water_hardware": {
+        "title": "Varmtvandsbeholder og cirkulation",
+        "description": "Varmtvandsbeholderen og de cirkulationspumper, der hører til den.",
+        "menu_options": {
+          "hot_water_tank": "Varmtvandsbeholder og indløb",
+          "hot_water_pumps": "Cirkulation af varmt vand",
+          "back": "Tilbage"
+        }
+      },
+      "menu_savings_energy": {
+        "title": "Besparelse, elnet og sol",
+        "description": "Hvor hårdt du vil jagte besparelser, plus elselskabets regler og dine solceller.",
+        "menu_options": {
+          "tuning": "Besparelse eller komfort",
+          "menu_grid": "Nettariffer og sikringsbeskyttelse",
+          "solar_pv": "Solceller",
+          "back": "Tilbage"
+        }
+      },
+      "menu_grid": {
+        "title": "Nettariffer og sikringsbeskyttelse",
+        "description": "Elselskabets spidstarif og transportgebyrer samt de beskyttelser, der forhindrer, at hovedsikringen udløser.",
+        "menu_options": {
+          "grid": "Spidstarif på nettet",
+          "grid_fees": "Nettariffer og aftale",
+          "grid_connection": "Sikring og spidsbeskyttelse",
+          "back": "Tilbage"
+        }
+      },
+      "menu_heating_building": {
+        "title": "Varmesystem og bygning",
+        "description": "Din bygning, dens varmekurve og varmesystemets adfærd.",
+        "menu_options": {
+          "building": "Varmesystem og varmelager",
+          "building_preset": "Bygningstype og varmeafgivere",
+          "heat_curve": "Styring af varmekurve",
+          "menu_thermal_model": "Termisk modell og zoner (ekspert)",
+          "back": "Tilbage"
+        }
+      },
+      "menu_thermal_model": {
+        "title": "Termisk modell og zoner (ekspert)",
+        "description": "Ekspertindstillinger for den indlærte termiske model og dens zoner.",
+        "menu_options": {
+          "thermal_model": "Termisk model (ekspert)",
+          "thermal_model_zones": "Model med to zoner",
+          "back": "Tilbage"
+        }
+      },
+      "menu_sensors": {
+        "title": "Sensorer og varmepumpe",
+        "description": "De sensorer og varmepumpeenheder, som optimeringen læser og styrer.",
         "menu_options": {
           "entities": "Sensorer og entiteter",
           "entities_metering": "Effekt- og solsensorer",
           "entities_pump": "Varmepumpetelemetri",
-          "rooms": "Rumtermometre",
-          "building": "Varmesystem og varmelager",
-          "building_preset": "Bygningstype og varmeafgivere",
-          "thermal_model": "Termisk model (ekspert)",
-          "thermal_model_zones": "Model med to zoner",
-          "hot_water_tank": "Varmtvandsbeholder og indløb",
-          "hot_water_pumps": "Cirkulation af varmt vand",
-          "solar_pv": "Solceller",
+          "back": "Tilbage"
+        }
+      },
+      "menu_learning_system": {
+        "title": "Læring, diagnostik og nulstilling",
+        "description": "Hvad optimeringen lærer, dens diagnostik, og hvordan du nulstiller den.",
+        "menu_options": {
           "learning": "Selvlæring og diagnostik",
           "learning_features": "Avancerede læringsfunktioner",
-          "grid_connection": "Sikring og spidsbeskyttelse",
-          "grid_fees": "Nettariffer og aftale",
-          "heat_curve": "Styring af varmekurve",
-          "assistant": "AI-opsætningsassistent",
-          "factory_reset": "Nulstil til fabriksindstillinger"
+          "factory_reset": "Nulstil til fabriksindstillinger",
+          "back": "Tilbage"
         }
       },
       "setup_overview": {

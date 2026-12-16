@@ -322,10 +322,10 @@ class OptionsAssistantMixin(_OptionsFlowBase):
         @property
         def _current(self) -> dict[str, Any]: ...
         def _save(self, user_input: dict[str, Any]) -> ConfigFlowResult: ...
-        async def _save_or_menu(self, user_input: dict[str, Any]) -> ConfigFlowResult: ...
-        async def async_step_advanced(
-            self, user_input: dict[str, Any] | None = None
+        async def _save_or_menu(
+            self, user_input: dict[str, Any], step_id: str | None = None
         ) -> ConfigFlowResult: ...
+        async def _parent_menu(self, step_id: str) -> ConfigFlowResult: ...
 
     def _pop_staged(self) -> _StagedProposal | None:
         return _pop_staged_proposal(self.hass, self._entry.entry_id)
@@ -357,7 +357,7 @@ class OptionsAssistantMixin(_OptionsFlowBase):
 
         answer = str(user_input.get(assistant.ANSWER_FIELD) or "").strip()
         if not answer:
-            return await self.async_step_advanced()
+            return await self._parent_menu("assistant")
 
         catalog = await self._load_entry_catalog(ctx)
         parsed = assistant.parse_tuning_answer(answer, catalog, self._current, shape_tuple)
@@ -444,11 +444,14 @@ class OptionsAssistantMixin(_OptionsFlowBase):
         stored = self._current
         flat = ctx.flatten_input(dict(user_input))
         after_save = flat.pop(CONF_AFTER_SAVE, None)
+        # A review staged from the dashboard opened on the first menu, and
+        # returns there; one pasted here returns to the menu listing this page.
+        back = "init" if review_staged(self._assistant_review) else "assistant"
         review_keys = {item.key for item in (self._assistant_review or {}).get("items") or ()}
         kept = _kept_review_changes(flat, review_keys, stored, ctx.same_setting)
         if not kept:
             self._assistant_review = None
-            return self._save({}) if after_save == AFTER_SAVE_CLOSE else await self.async_step_advanced()
+            return self._save({}) if after_save == AFTER_SAVE_CLOSE else await self._parent_menu(back)
 
         catalog = await self._load_entry_catalog(ctx)
         if errs := _recheck_kept_errors(kept, catalog, stored):
@@ -460,7 +463,12 @@ class OptionsAssistantMixin(_OptionsFlowBase):
         self._assistant_review = None
         if after_save is not None:
             to_write[CONF_AFTER_SAVE] = after_save
-        return await self._save_or_menu(to_write)
+        return await self._save_or_menu(to_write, back)
+
+
+def review_staged(review: Mapping[str, Any] | None) -> bool:
+    """Whether an assistant review was staged from the dashboard."""
+    return isinstance((review or {}).get("staged_at"), datetime)
 
 
 def _answer_schema(multiline_factory: Callable[[], Any]) -> vol.Schema:
