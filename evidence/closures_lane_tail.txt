@@ -1,0 +1,7 @@
+19414:2026-12-13T08:31:29.9776524Z COPY-CLAIMED: tests/entities.py defines '_thermal_save', which is production's config_flow._thermal_save
+19415-2026-12-13T08:31:29.9777224Z 
+19416-2026-12-13T08:31:29.9777433Z 1 test-file symbol(s) share a name with production.
+19417-2026-12-13T08:31:29.9777891Z A test must import the production symbol, not re-implement
+19418-2026-12-13T08:31:29.9778349Z it: an assertion against a copy fails when the copy changes,
+19419-2026-12-13T08:31:29.9778796Z not when production does. See tests/README.md -- 'import the
+19420-2026-12-13T08:31:29.9779112Z real thing'.

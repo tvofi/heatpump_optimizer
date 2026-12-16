@@ -197,20 +197,15 @@
   ok   a combi tank without the buffer store (no throttling valve) is refused, not saved (#3225)
   ok   after its building error the same flow finishes
   ok   a combi tank over the buffer store is saved, and a changed type writes its preset (#3225)
-  ok   a kept combi type keeps its edited numbers; a changed one writes its preset (#3225)
   ok   the flow-curve lift with no valve saves cleanly (#1067)
   ok   empty building schema is toggle-only for wood
   ok   a stored top probe infers the wood block on
   ok   500 L volume alone stays toggle-only
   ok   submitting the toggle on persists it
-  ok   emptying the probe that rendered the wood block saves the block on as the explicit flag
   ok   toggle on shows probes, detection, type, packing, price, efficiency
   ok   learning schema has no external_heat detection keys
   ok   re-submitting the derived values as they are keeps the preset armed
   ok   editing a derived number disarms the questionnaire
-  ok   editing a derived zone value on the zones page disarms the questionnaire
-  ok   a part-load derate past its band's limit refuses the zones page's save
-  ok   after its thermal_model_zones error the same flow finishes
   ok   a malformed performance map is refused on its field and not stored; the corrected one saves
   ok   the performance map and the grid-fee rules are multiline text fields
   ok   enabling the preset derives physics from the answers
@@ -306,9 +301,6 @@
   ok   an untouched entities_metering page keeps heat_pump_heat_energy_entity
   ok   clearing heat_pump_heat_energy_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears heat_pump_heat_energy_entity (the old path)
-  ok   an untouched entities_metering page keeps heat_pump_cop_entity
-  ok   clearing heat_pump_cop_entity sticks once the manager validates the post
-  ok   the same clear without the schema call clears heat_pump_cop_entity (the old path)
   ok   an untouched entities_metering page keeps house_power_entity
   ok   clearing house_power_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears house_power_entity (the old path)
@@ -504,16 +496,6 @@
   ok   after its grid_connection error the same flow finishes
   ok   a valid silent-mode window and derate save onto their own keys (#1067)
   ok   a cleared silent-mode window saves as empty, not as the old schedule (#1067)
-  ok   a silent schedule at fraction 0.6 over a 3.0 kW floor on a on_off compressor is refused on the fraction (R11-D12-clamped-floor)
-  ok   after its grid_connection error the same flow finishes
-  ok   a silent schedule at fraction 0.9 over a 3.0 kW floor on a on_off compressor is saved (R11-D12-clamped-floor)
-  ok   a silent schedule at fraction 0.6 over a 3.0 kW floor on a modulating compressor is saved (R11-D12-clamped-floor)
-  ok   a silent schedule at fraction 0.6 over a 3.0 kW floor on a auto compressor is saved (R11-D12-clamped-floor)
-  ok   declaring on/off at a 3.0 kW floor with a kept 0.6 silent schedule is refused on the floor (R11-D12-clamped-floor)
-  ok   after its thermal_model error the same flow finishes
-  ok   declaring on/off at a 3.0 kW floor with no silent schedule saves (R11-D12-clamped-floor)
-  ok   the pre-fill save of a 0.6 silent schedule over an on/off 3.0 kW floor is refused on the fraction; at 0.9 it is not (R11-D12-clamped-floor)
-  ok   the silent-floor rule reads its whole domain right (9 rows: the boundary, the fraction floor, the uncapped fraction, the legacy key both ways, either half stored, a cleared window, the slack's edge)
   ok   disinfection control with no switch is refused, not saved (#1067)
   ok   after its hot_water_tank error the same flow finishes
   ok   disinfection control with a switch saves both keys (#1067)
@@ -523,8 +505,6 @@
   ok   control without a frequency number entity is refused on the mode field (#1067)
   ok   after its entities_metering error the same flow finishes
   ok   a flow sensor without both heat-pump water probes is refused and saves nothing; with both stored it saves (null control)
-  ok   after its entities_metering error the same flow finishes
-  ok   a COP sensor without a power meter or a heat counter is refused and saves nothing; saved beside a power meter it saves (null control)
   ok   after its entities_metering error the same flow finishes
   ok   the house probes pre-fill from the valve outlet and floor return; an untouched save stores neither
   ok   control with a frequency number entity saves (#1067)
@@ -581,7 +561,6 @@
   ok   the non-registry controls are transient: none is an option key anywhere
   ok   every field the questions page shares is declared where it lives
   ok   every field every page renders is a registry row for that page
-  ok   the peak guard's rows render only where the guard has a lever
   ok   the clearable roster is exactly the slots some page offers undefaulted
   ok   and every one of them re-renders its stored value as that field's pre-fill
 
@@ -631,14 +610,21 @@
 
 -- options: an absent key runs exactly as its form default
   ok   null control: two identical configs snapshot identically
+Invalid per-day DHW window 'x' for dhw_windows_mon (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+Invalid per-day DHW window 'x' for dhw_windows_tue (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+Invalid per-day DHW window 'x' for dhw_windows_wed (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+Invalid per-day DHW window 'x' for dhw_windows_thu (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+Invalid per-day DHW window 'x' for dhw_windows_fri (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+Invalid per-day DHW window 'x' for dhw_windows_sat (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
+Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
   ok   positive control: a non-default stored value is seen
-  .. 237 candidate key(s): 222 behave identically, 15 differ, 41 unobserved by the refresh, 91 with a named read not proven; 215 proven safe
+  .. 233 candidate key(s): 218 behave identically, 15 differ, 39 unobserved by the refresh, 89 with a named read not proven; 212 proven safe
   .. differs when stored at its default: comfort_temp_day_weekend: .after._ctx._config.comfort_temp_day_weekend: None != 21.0
   .. differs when stored at its default: comfort_temp_night_weekend: .after._ctx._config.comfort_temp_night_weekend: None != 19.5
   .. differs when stored at its default: day_end_hour_weekend: .after._ctx._config.day_end_hour_weekend: None != 22
   .. differs when stored at its default: day_start_hour_weekend: .after._ctx._config.day_start_hour_weekend: None != 7
-  .. differs when stored at its default: dhw_tank_volume: .after._peak_guard.lever: False != True
-  .. differs when stored at its default: dhw_windows: .after._peak_guard.lever: False != True
+  .. differs when stored at its default: dhw_tank_volume: .after._thermal_model.params._dhw_pattern_cache: None != [[[0.2077922077922078, 0.1038961038961039, 0.103896103896103
+  .. differs when stored at its default: dhw_windows: .after._thermal_model.params._dhw_pattern_cache: None != [[[0.2077922077922078, 0.1038961038961039, 0.103896103896103
   .. differs when stored at its default: holiday_comfort_temp_day: .after._ctx._config.holiday_comfort_temp_day: None != 21.0
   .. differs when stored at its default: holiday_comfort_temp_night: .after._ctx._config.holiday_comfort_temp_night: None != 19.5
   .. differs when stored at its default: holiday_day_end_hour: .after._ctx._config.holiday_day_end_hour: None != 22
@@ -649,7 +635,6 @@
   .. differs when stored at its default: wood_packing: .data.wood_fuel.packing: None != 'packed'
   .. differs when stored at its default: wood_type: .data.wood_fuel.type: None != 'mixed'
   .. unproven (unobserved and a named read not proven): dhw_windows_by_day
-  .. unproven (unobserved and a named read not proven): heat_pump_cop_sees_dhw
   .. unproven (unobserved and a named read not proven): space_setpoint_high_limit_entity
   .. unproven (unobserved and a named read not proven): space_setpoint_low_limit_entity
   .. unproven (unobserved and a named read not proven): tibber_token
@@ -944,7 +929,7 @@
   ok   each install's find options are the index entries, in order
 
 -- options: a when-row is listed exactly while its page shows it (#4244, D12)
-  ok   each of the 10 predicate pairs moves its rows in the index, the text and the find options alike
+  ok   each of the 8 predicate pairs moves its rows in the index, the text and the find options alike
   ok   the pairs flip every when-predicate the registry carries (none unflipped)
 
 -- options: the find page opens a setting's own page (#4244)
@@ -986,7 +971,7 @@
   ok   a failed translation load is logged with its traceback
 
 -- options: every optional entity slot, absent and mapped (#4244, D12)
-  ok   each of the 57 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
+  ok   each of the 56 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_max_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._partload_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
@@ -1022,7 +1007,7 @@
   ok   R11-LATE-P1-OPTIONS: config_flow._dhw_min_too_close on stored dhw_setpoint reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._dhw_min_too_close on stored dhw_min_temperature reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: null -- a well-typed stored setpoint still closes the deadband
-  ok   R11-LATE-P1-OPTIONS: config_flow._silent_schedule_errors reads a wrong-typed stored option as its default
+  ok   R11-LATE-P1-OPTIONS: config_flow._uncapped_schedule_errors reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: null -- a well-typed stored fraction of 1.0 is still refused
   ok   R11-LATE-P1-OPTIONS: null -- derive reads a well-typed area
   ok   R11-LATE-P1-OPTIONS: modbus_prefill._plant reads a wrong-typed stored option as its default
@@ -1043,10 +1028,10 @@
   ok   the context's entry id picks its entry; no id falls back to the first
   ok   a furnace on stays True unposted; a posted None saves as False
   ok   every rendered flow error is recovered on the flow that rendered it
-RESULT flow_error_triples=66
+RESULT flow_error_triples=62
 RESULT unrecovered_flow_error_triples=0
 
-RESULT flow_checks_covered=687/687 checks
+RESULT flow_checks_covered=670/670 checks
 RESULT step_user happy=7/7 error_branches=11/11
 RESULT step_user_sensors happy=2/2 error_branches=0/0
 RESULT step_finish_setup happy=5/5 error_branches=0/0
@@ -1066,20 +1051,20 @@ RESULT step_opt_init happy=5/5 error_branches=3/3
 RESULT step_opt_advanced happy=3/3 error_branches=0/0
 RESULT step_opt_setup_overview happy=4/4 error_branches=0/0
 RESULT step_opt_entities happy=53/53 error_branches=7/7
-RESULT step_opt_entities_metering happy=50/50 error_branches=6/6
+RESULT step_opt_entities_metering happy=47/47 error_branches=5/5
 RESULT step_opt_entities_pump happy=40/40 error_branches=0/0
 RESULT step_opt_comfort happy=7/7 error_branches=4/4
 RESULT step_opt_hot_water happy=17/17 error_branches=9/9
 RESULT step_opt_hot_water_tank happy=11/11 error_branches=3/3
 RESULT step_opt_hot_water_pumps happy=6/6 error_branches=0/0
-RESULT step_opt_building happy=38/38 error_branches=7/7
-RESULT step_opt_thermal_model happy=16/16 error_branches=3/3
-RESULT step_opt_thermal_model_zones happy=11/11 error_branches=1/1
+RESULT step_opt_building happy=36/36 error_branches=7/7
+RESULT step_opt_thermal_model happy=15/15 error_branches=2/2
+RESULT step_opt_thermal_model_zones happy=10/10 error_branches=0/0
 RESULT step_opt_tuning happy=3/3 error_branches=0/0
 RESULT step_opt_heat_curve happy=15/15 error_branches=9/9
 RESULT step_opt_building_preset happy=3/3 error_branches=0/0
 RESULT step_opt_grid happy=6/6 error_branches=5/5
-RESULT step_opt_grid_connection happy=8/8 error_branches=6/6
+RESULT step_opt_grid_connection happy=4/4 error_branches=5/5
 RESULT step_opt_grid_fees happy=7/7 error_branches=5/5
 RESULT step_opt_solar_pv happy=10/10 error_branches=0/0
 RESULT step_opt_away happy=11/11 error_branches=0/0
@@ -1094,4 +1079,8 @@ RESULT reconfigure_round_trips=1
 RESULT options_close_round_trips=1
 RESULT duplicate_aborts=1
 
-ALL 902 checks PASSED
+ALL 881 checks PASSED
+
+real	0m24.407s
+user	0m20.978s
+sys	0m0.264s
