@@ -127,7 +127,7 @@ SEAMS = {
               "setpoint_check rooms room_history room_record entry_config",
     "model": "thermal_model sysid accuracy comfort_learning curve_learning dhw_learning defrost learner_progress "
              "learning_freeze slab_seed drift flow_lift heat_curve presets batchmath cop_law",
-    "plan": "optimizer tariff price_model price_tiles pv battery grid_fee currency solve_gate plan_slots plan_step "
+    "plan": "optimizer tariff price_model price_tiles pv pv_forecast battery grid_fee currency solve_gate plan_slots plan_step "
             "whatif early_cutoff comfort_band comfort_floor quiet_windows silent_mode freq_control duty_ledger "
             "duty_legs duty_switch dhw_approach wear runs driving_grade process_worker",
     "dhw": "dhw_planner dhw_schedule dhw_draws dhw_start disinfection legionella draw_range wood_fuel circulation",
