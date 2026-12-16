@@ -1,2 +1,3 @@
 1797428707 INIT r11-ciproxy-4308-dfd5e05b
 1797428714 CKPT selftests all rc=0 after relaunch of 5 detached; structure, lints, owed-reds, closure ok; writing RESULT snapshot 28e7c2b16918
+1797428791 DONE VERDICT PASS for PR 4308 at dfd5e05b; result ref pushed
