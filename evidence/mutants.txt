@@ -1,9 +1,8 @@
-Mutants on the hand-resolved hunks at db4c8c6ffa8d763f12c9871a87c9eb0aba245133, each applied alone in a detached worktree and restored (git status clean after):
-1. tests/config_flow_steps.py: delete the "guard lever" _PREDICATE_PAIRS entry (main's side) -> `FAIL the pairs flip every when-predicate the registry carries (none unflipped)  [unflipped 1 of 11]`, `1 of 881 checks FAILED`. KILLED.
-2. tests/config_flow_steps.py: delete the "COP sensor" entry (branch side) -> `[unflipped 2 of 11]`, `1 of 881 checks FAILED`. KILLED.
-3. coordinator.py: drop has_lever from the power_guard import (branch side only) -> tests/features_inputs.py `NameError: name 'has_lever' is not defined`. KILLED.
-4. coordinator.py: drop cop_scale_step, learns_cop from the flow_meter import (main side only) -> tests/features_inputs.py `NameError: name 'learns_cop' is not defined`. KILLED.
-Golden: `golden.py --record --only config_flow` at the head leaves tests/golden/config_flow.json byte-identical (git status empty).
-vacuous_probe (proto/vacuous-probe) at head, base 5c7dbfa97d, live PR body: `VACUOUS-PROBE: PASS -- 9 changed production file(s); rule A 0, B 0, C 0 (17 line revert(s), 0 hand-owed)`.
-git merge-tree --write-tree origin/main(980d2c9e39) db4c8c6f: rc 0.
-env_drift.py --claims-only origin/main: `claims hygiene: origin/main ok`.
+null: SED MATCHED NOTHING
+B tests/config_flow_steps.py rc=1 :: 2 of 827 checks FAILED
+A tests/config_flow_steps.py rc=1 :: 1 of 827 checks FAILED
+C tests/features_inputs.py rc=0 :: ALL 71 FEATURE CHECKS (inputs) PASSED
+C tests/features_model.py rc=1 :: 1 of 165 FEATURE CHECKS (MODEL SEAM) FAILED
+ALLDONE
+null config_flow_steps rc=0 :: ALL 827 checks PASSED
+null features_model rc=0 :: ALL 165 FEATURE CHECKS (MODEL SEAM) PASSED
