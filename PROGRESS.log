@@ -4,3 +4,4 @@
 1797458798 CKPT WIP: registry, SI helpers, translations snapshot c819a1d9cdf7
 1797459169 HB alive
 1797459176 INBOX acked through 1
+1797459737 CKPT flow+assistant tests green; docs/entities builders running snapshot faeea595348b
