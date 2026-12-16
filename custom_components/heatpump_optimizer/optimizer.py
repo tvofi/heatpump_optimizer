@@ -6358,6 +6358,11 @@ class HeatPumpOptimizer:
                 gap = mass * (_capped(ref_end, store) - _capped(plan_end, store))
                 electrical += gap / cop_store - gap / cop
         cost = float(_bought_back(p, electrical, len(prices), self.config.dt_hours) * refill_price)
+        if include_dhw and source_price is not None:
+            # ``source_price`` heats space, never the tank: it caps the house's share alone (#4001).
+            house = [self._deferred_energy_cost(baseline_end, optimized_end, prices, outdoor_temps, caps=caps,
+                                                humidity=humidity, source_price=sp) for sp in (None, source_price)]
+            return cost - house[0] + house[1]
         return cap_deferred_cost(cost, stored_gap, source_price)
 
     def reference_day(self, inputs: SolveInputs) -> tuple[list[float], float]:
@@ -6500,7 +6505,7 @@ class HeatPumpOptimizer:
             include_dhw=True, caps=dhw_caps, humidity=h.humidity, source_price=source_price)
         return end - self._start_gap_cost(
             h.initial_state, weather, reference_targets, h.money_prices, h.outdoor_temps,
-            caps, h.humidity, space_baseline_cost, house_end,
+            caps, h.humidity, space_baseline_cost, house_end, source_price,
         )
 
     def _start_gap_cost(
@@ -6514,6 +6519,7 @@ class HeatPumpOptimizer:
         humidity: np.ndarray | None,
         space_baseline_cost: float,
         end_cost: float,
+        source_price: float | None = None,
     ) -> float:
         """The start's side of the stored-heat settlement (#2255), netted off the end's.
 
@@ -6522,14 +6528,13 @@ class HeatPumpOptimizer:
         warmer one is debited what its heat could displace (#2492): the space
         heat the thermostat buys plus the end's credit (``end_cost`` below 0),
         never more -- a summer house's passive warmth displaced nothing.
+        ``source_price`` values it at the space source's price, as the end's.
         """
         held = _held_reference(self.model, initial_state, weather, comfort_targets, self.config.target_temp)
         capped = self._deferred_energy_cost(
-            held, initial_state, prices, outdoor_temps, caps=caps, humidity=humidity,
-        )
+            held, initial_state, prices, outdoor_temps, caps=caps, humidity=humidity, source_price=source_price)
         uncapped = self._deferred_energy_cost(
-            held, initial_state, prices, outdoor_temps, caps=None, humidity=humidity,
-        )
+            held, initial_state, prices, outdoor_temps, caps=None, humidity=humidity, source_price=source_price)
         displaced = max(0.0, space_baseline_cost) + max(0.0, -end_cost)
         return max(min(capped, uncapped), -displaced)
 

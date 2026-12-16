@@ -5720,6 +5720,9 @@ _hs_p4_bal_pos0 = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_bal_a, _hs_p4_bal_
 _hs_p4_bal_posc = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_bal_a, _hs_p4_bal_b, _hs_p4_hi_px, _hs_p4_out_c, include_dhw=True, source_price=0.05)
 _hs_p4_bal_neg0 = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_bal_b, _hs_p4_bal_a, _hs_p4_hi_px, _hs_p4_out_c, include_dhw=True)
 _hs_p4_bal_negc = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_bal_b, _hs_p4_bal_a, _hs_p4_hi_px, _hs_p4_out_c, include_dhw=True, source_price=0.05)
+# The source heats space only: with the tank in the gap, its price caps the house's share alone.
+_hs_p4_bal_h0 = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_bal_a, _hs_p4_bal_b, _hs_p4_hi_px, _hs_p4_out_c)
+_hs_p4_bal_hc = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_bal_a, _hs_p4_bal_b, _hs_p4_hi_px, _hs_p4_out_c, source_price=0.05)
 _hs_p4_neg_el0 = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_warm, _hs_p4_cool, _hs_p4_neg_px, _hs_p4_out_c)
 _hs_p4_neg_elc = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_warm, _hs_p4_cool, _hs_p4_neg_px, _hs_p4_out_c, source_price=0.0)
 # _settle_horizon on DHW & wood-only (wood declares no refill cap)
@@ -5739,21 +5742,64 @@ _hs_p4_sh_wood = _hs_p4_ref_opt._settle_horizon(
     dhw_caps=_hs_p4_dhw_caps)
 R.check(
     "part 4 refill cap: cheap source_price caps deficit & surplus symmetrically, leaves dear, zero-gap (cop!=cop_buf), "
-    "negative-spot and wood-only intact, and _settle_horizon applies end_price on DHW (#4001)",
+    "negative-spot and wood-only intact, caps the house's share alone beside the tank, and _settle_horizon applies end_price (#4001)",
     0.0 < _hs_p4_cheap < _hs_p4_uncap
     and abs(_hs_p4_cheap - _hs_p4_gap_e * 0.05) < 1e-9
     and _hs_p4_dear == _hs_p4_uncap
     and abs(_hs_p4_cheap + _hs_p4_surp_cheap) < 1e-12
     and _hs_p4_surp_cheap > _hs_p4_surp_uncap
     and abs(_hs_p4_bal_gap) < 1e-12
-    and _hs_p4_bal_pos0 != 0.0 and _hs_p4_bal_posc == _hs_p4_bal_pos0
-    and _hs_p4_bal_neg0 != 0.0 and _hs_p4_bal_negc == _hs_p4_bal_neg0
+    and _hs_p4_bal_pos0 != 0.0 and _hs_p4_bal_hc != _hs_p4_bal_h0
+    and abs(_hs_p4_bal_posc - (_hs_p4_bal_pos0 - _hs_p4_bal_h0 + _hs_p4_bal_hc)) < 1e-9
+    and _hs_p4_bal_neg0 != 0.0 and _hs_p4_bal_negc != _hs_p4_bal_neg0
     and _hs_p4_neg_el0 < 0.0 and _hs_p4_neg_elc == _hs_p4_neg_el0
     and _hs_p4_sh_on < _hs_p4_sh_off
     and _hs_p4_sh_wood == _hs_p4_sh_off,
     f"uncap={_hs_p4_uncap} cheap={_hs_p4_cheap} dear={_hs_p4_dear} surp={_hs_p4_surp_cheap} "
-    f"bal=({_hs_p4_bal_pos0},{_hs_p4_bal_posc},{_hs_p4_bal_neg0},{_hs_p4_bal_negc}) "
+    f"bal=({_hs_p4_bal_pos0},{_hs_p4_bal_posc},{_hs_p4_bal_neg0},{_hs_p4_bal_negc},{_hs_p4_bal_h0},{_hs_p4_bal_hc}) "
     f"neg={(_hs_p4_neg_el0,_hs_p4_neg_elc)} sh={(_hs_p4_sh_on,_hs_p4_sh_off,_hs_p4_sh_wood)}",
+)
+
+# Fix review 22e34a8a defect 2: the start's side of the settlement is valued at the
+# source's price, as the end's is. An unlimited cheap source then books no saving
+# above the thermostat's whole bill on a cold or target-matched start. The tank's
+# share of the end stays the pump's to refill: the source heats space only.
+_hs_r3_opt = _dsp_om.HeatPumpOptimizer(
+    _dsp_om.ThermalModel(_dsp_om.ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=750.0, heat_loss_coefficient=0.25)),
+    _dsp_om.OptimizationConfig(horizon_hours=12.0, time_step_minutes=15.0, target_temp=21.0,
+                               min_temp=20.0, max_temp=22.0, comfort_weight=0.0, cycling_cost=0.0))
+_hs_r3_over = {}
+for _hs_r3_t in (18.0, 21.0):
+    _hs_r3_res = _hs_r3_opt.optimize(inputs=_dsp_om.SolveInputs(
+        state=_dsp_om.ThermalState(room_temperature=_hs_r3_t, slab_temperature=_hs_r3_t + 1.0,
+                                   buffer_tank_temperature=35.0, outdoor_temperature=-10.0,
+                                   dhw_temperature=50.0),
+        start_time=datetime(2026, 1, 10, tzinfo=UTC),
+        forecast=_dsp_om.ForecastSeries(
+            prices=np.full(48, 2.0), outdoor_temps=np.full(48, -10.0),
+            second_source=_hs_Src(capacity_kw=np.full(48, _hs_math.inf), design_spread_k=5.0),
+            source_cost=np.full(48, 0.05))))
+    if not _hs_r3_res.predicted_savings <= _hs_r3_res.baseline_cost:
+        _hs_r3_over[_hs_r3_t] = (_hs_r3_res.predicted_savings, _hs_r3_res.baseline_cost)
+_hs_r3_dhw_lo = _hs_replace(_hs_p4_warm, dhw_temperature=45.0)
+_hs_r3_dhw_hi = _hs_replace(_hs_p4_warm, dhw_temperature=55.0)
+
+
+def _hs_r3_tank_share(h, w):
+    return (_hs_p4_ref_opt._settle_horizon(h, w, h.comfort_targets, _hs_r3_dhw_hi, _hs_r3_dhw_lo, 1.0,
+                                           dhw_caps=_hs_p4_dhw_caps)
+            - _hs_p4_ref_opt._settle_horizon(h, w, h.comfort_targets, _hs_r3_dhw_hi, _hs_r3_dhw_hi, 1.0,
+                                             dhw_caps=_hs_p4_dhw_caps))
+
+
+_hs_r3_share_on = _hs_r3_tank_share(_hs_p4_h_cheap, _hs_p4_w_on)
+_hs_r3_share_off = _hs_r3_tank_share(_hs_p4_h_none, _hs_p4_w_off)
+R.check(
+    "part 4 settlement: a cheap unlimited source books no saving above the baseline bill on a cold or matched "
+    "start, and the tank's end share is priced as without the source (fix review 22e34a8a)",
+    not _hs_r3_over and _hs_r3_share_off > 1.0 and abs(_hs_r3_share_on - _hs_r3_share_off) < 1e-9,
+    f"over={_hs_r3_over} tank=({_hs_r3_share_on},{_hs_r3_share_off})",
 )
 
 R.section("hot-water approach learned per install (R11-OUTSIDE-DHW-APPROACH-LEARNER, Bankaifan #3529)")

@@ -2730,7 +2730,7 @@ def _hs_p4_coord_loop():
             if _i == 0:
                 c.hass.states.set("input_boolean.boiler", FakeState("off"))
             _hs_hy.observe(c, reading=SimpleNamespace(ok=True, flag=False, stale=False),
-                           interval=(2.0, 0.0) if _i == 0 else (0.0, 0.0))
+                           interval=(2.0, 0.0) if _i == 0 else (0.0, 0.0), settled=(2.0, 0.0) if _i == 0 else (0.0, 0.0))
         _hs_dt.freeze(t0 + timedelta(days=2))
         grid = c._grid_view()
     finally:
@@ -2751,6 +2751,149 @@ R.check(
     f"line={_hs_p4_e2e_line} row={_hs_p4_e2e_row}",
 )
 
+
+# Fix review 22e34a8a defect 1, driven through ``_update_current_state`` and ``_record_accuracy``.
+# Some intervals the fabric learners do not close: hot water, a short refresh, an unread meter,
+# no solve yet, the switch or cooling turning after the interval opened, a boiler turned on since
+# the last solve. Each is replayed under the source its settlement opened with, so the month
+# keeps a saving. A source available with no price still states none: the null control.
+import asyncio as _hs_aio  # noqa: E402
+from heatpump_optimizer.inputs import InputReader as _HsInReader  # noqa: E402
+
+
+def _hs_r3_coord(boiler="on", cost=0.5, mode_entity=False):
+    states = {
+        "sensor.indoor": FakeState("20.5", attributes={"unit_of_measurement": "\u00b0C"}),
+        "sensor.outdoor": FakeState("-5.0", attributes={"unit_of_measurement": "\u00b0C"}),
+        "sensor.dhw": FakeState("50.0", attributes={"unit_of_measurement": "\u00b0C"}),
+        "sensor.buffer": FakeState("25.0", attributes={"unit_of_measurement": "\u00b0C"}),
+        "sensor.hp_power": FakeState("1000", attributes={"unit_of_measurement": "W"}),
+        "input_boolean.boiler": FakeState(boiler),
+    }
+    cfg = {
+        "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+        "outdoor_temp_entity": "sensor.outdoor", "dhw_temp_entity": "sensor.dhw",
+        "buffer_tank_temp_entity": "sensor.buffer", "heat_pump_power_entity": "sensor.hp_power",
+        **_HS_P4_AV, "hybrid_source_cost": cost,
+    }
+    if mode_entity:
+        cfg["heat_pump_mode_entity"] = "select.hp_mode"
+    c = _hs_cm.HeatPumpOptimizerCoordinator(FakeHass(states), FakeEntry(data=cfg))
+    c._mode = "auto"
+    t0 = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc)
+    c._prices = [{"starts_at": (t0 + timedelta(hours=h)).isoformat(), "total": 2.0, "price": 2.0} for h in range(48)]
+    opt = SimpleNamespace(
+        timestamps=[t0 + timedelta(minutes=15 * i) for i in range(97)], room_temp_trajectory=[20.5] * 97,
+        slab_temp_trajectory=[21.5] * 97, upper_temp_trajectory=[], power_schedule=[1.0] * 96,
+        dhw_power_schedule=[0.0] * 96, baseline_power_schedule=[2.5] * 96, baseline_power_kw=2.5)
+    opt.sensor_trajectory = _HsMethodType(_HsOptRes.sensor_trajectory, opt)
+    opt.zone_trajectories = _HsMethodType(_HsOptRes.zone_trajectories, opt)
+    c._optimization_result = opt
+    for key, value in (("room_temperature", 20.5), ("outdoor_temperature", -5.0), ("dhw_temperature", 50.0),
+                       ("buffer_tank_temperature", 25.0)):
+        setattr(c._current_state, key, value)
+    return c, t0
+
+
+def _hs_r3_cycle(c, now, *, solve=True, dhw=False, watts="1000", cooling=False):
+    _hs_dt.freeze(now)
+    c.hass.states.set("sensor.hp_power", FakeState(watts, attributes={"unit_of_measurement": "W"}))
+    c._current_action = {"power": 1.0, "dhw_power": 2.0 if dhw else 0.0, "mode": "dhw" if dhw else "heat",
+                         "baseline_kw": 2.5}
+    if cooling:
+        c.hass.states.set("select.hp_mode", FakeState("Cooling", attributes={"options": ["Heating", "Cooling"]},
+                                                      last_updated=now, last_reported=now))
+
+    async def _run():
+        if solve:
+            _hs_hy.observe(c, reading=_hs_hy._read_inputs(c._config, _HsInReader(c.hass, c._config, now=now))[0])
+        await c._update_current_state()
+        c._record_accuracy()
+    _hs_aio.run(_run())
+
+
+def _hs_r3_month(c):
+    _hs_dt.freeze(datetime(2026, 2, 10, tzinfo=timezone.utc))
+    row = c._grid_view()["savings_months"][0]
+    return row.get("saving_hybrid_cost"), row.get("savings_sek"), (row.get("fuel_sek") or {}).get("hybrid")
+
+
+def _hs_r3_arms():
+    q, arms = timedelta(minutes=15), {}
+    try:
+        c, t0 = _hs_r3_coord()
+        _hs_r3_cycle(c, t0)
+        _hs_r3_cycle(c, t0 + q)
+        arms["A1_clean"] = _hs_r3_month(c)
+        _hs_r3_cycle(c, t0 + 2 * q, dhw=True)
+        arms["A2_dhw"] = _hs_r3_month(c)
+        for k in range(3, 7):
+            _hs_r3_cycle(c, t0 + k * q)
+        arms["A3_dhw_then_4_clean"] = _hs_r3_month(c)
+        c, t0 = _hs_r3_coord()
+        _hs_r3_cycle(c, t0)
+        _hs_r3_cycle(c, t0 + q)
+        _hs_r3_cycle(c, t0 + timedelta(minutes=20))
+        arms["B2_5min"] = _hs_r3_month(c)
+        c, t0 = _hs_r3_coord()
+        _hs_r3_cycle(c, t0)
+        _hs_r3_cycle(c, t0 + q)
+        _hs_aio.run(c.async_set_hybrid_source(enabled=False, refresh=False))
+        _hs_r3_cycle(c, t0 + 2 * q, solve=False)
+        arms["C1_disabled_after_open"] = _hs_r3_month(c)
+        c, t0 = _hs_r3_coord()
+        _hs_r3_cycle(c, t0, solve=False)
+        _hs_r3_cycle(c, t0 + q, solve=False)
+        arms["C2_no_solve"] = _hs_r3_month(c)
+        c, t0 = _hs_r3_coord(mode_entity=True)
+        c.hass.states.set("select.hp_mode", FakeState("Heating", attributes={"options": ["Heating", "Cooling"]},
+                                                      last_updated=t0, last_reported=t0))
+        _hs_r3_cycle(c, t0)
+        _hs_r3_cycle(c, t0 + q)
+        _hs_r3_cycle(c, t0 + 2 * q, solve=False, cooling=True)
+        arms["C3_cooling_after_open"] = _hs_r3_month(c)
+        c, t0 = _hs_r3_coord(boiler="off")
+        _hs_r3_cycle(c, t0)
+        c.hass.states.set("input_boolean.boiler", FakeState("on"))
+        _hs_r3_cycle(c, t0 + q, solve=False)
+        _hs_r3_cycle(c, t0 + 2 * q, solve=False)
+        arms["C4_boiler_on_since_solve"] = _hs_r3_month(c)
+        c, t0 = _hs_r3_coord()
+        _hs_r3_cycle(c, t0)
+        _hs_r3_cycle(c, t0 + q)
+        _hs_r3_cycle(c, t0 + 2 * q, watts="unavailable")
+        arms["D_meter_unavailable"] = _hs_r3_month(c)
+        c, t0 = _hs_r3_coord(cost=None)
+        for k in range(3):
+            _hs_r3_cycle(c, t0 + k * q)
+        arms["null_unpriced"] = _hs_r3_month(c)
+    finally:
+        _hs_dt.freeze(None)
+    return arms
+
+
+_hs_r3 = _hs_r3_arms()
+_hs_r3_kept = {k: v for k, v in _hs_r3.items() if k != "null_unpriced"}
+R.check(
+    "part 4 settlement through the real cycle: hot-water, short, unmetered, pre-solve, switched, cooled and "
+    "boiler-on intervals replay under the source the interval opened with and keep the month's saving; an "
+    "unpriced source still states none (fix review 22e34a8a)",
+    all(v[0] == "estimated" and v[1] is not None and v[2] and v[2] > 0.0 for v in _hs_r3_kept.values())
+    and _hs_r3["A2_dhw"][2] > _hs_r3["A1_clean"][2] < _hs_r3["B2_5min"][2] < _hs_r3["A2_dhw"][2]
+    and _hs_r3["A3_dhw_then_4_clean"][2] > _hs_r3["A2_dhw"][2]
+    and _hs_r3["null_unpriced"][0] == "not_counted" and _hs_r3["null_unpriced"][1] is None,
+    f"arms={_hs_r3}",
+)
+# The settlement replays only an interval that opened available and priced: a replay of
+# any other books nothing, so skipping it is the D9 saving, pinned by value.
+_hs_r3_steps = {k: _hs_hy.settlement_step(_HS_P4_CFG, {"hybrid_basis": True, "hybrid_reason": r, "hybrid_cost": c})
+                for k, r, c in (("ok", None, 0.5), ("off", "off", 0.5), ("unpriced", None, None), ("stale", "stale", 0.5))}
+R.check(
+    "part 4 settlement_step: a step only for an interval opened available and priced (fix review 22e34a8a)",
+    _hs_r3_steps["ok"] is not None and _hs_r3_steps["off"] is None and _hs_r3_steps["unpriced"] is None
+    and _hs_r3_steps["stale"] is None and _hs_hy.settlement_step(_HS_P4_CFG, None) is None,
+    f"steps={_hs_r3_steps}",
+)
 
 # ---------------------------------------------------------------------------
 # R11-MUTPIN-narrative: the narrative's two bounds, the noise floor of a

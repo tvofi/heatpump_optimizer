@@ -89,10 +89,13 @@ _FLAGS: WeakKeyDictionary[Any, HybridFlags] = WeakKeyDictionary()
 class Observed:
     """What the coordinator last read for the mode: the availability entity's
     reading at the last solve, and the executed interval's modelled source kWh
-    and store charge kWh from its replay (``None``: not replayed)."""
+    and store charge kWh from its replay (``None``: not replayed). ``settled`` is
+    the same for the interval the settlement closes, replayed whatever the fabric
+    learners' gates, under the source its settlement opened with; read once."""
 
     reading: Any = None
     interval: tuple[float, float] | None = None
+    settled: tuple[float, float] | None = None
 
 
 _OBSERVED: WeakKeyDictionary[Any, Observed] = WeakKeyDictionary()
@@ -138,6 +141,13 @@ def observe(coord: Any, **fields: Any) -> None:
     _OBSERVED[coord] = replace(observed(coord), **fields)
 
 
+def take_settled(coord: Any) -> tuple[float, float] | None:
+    """``coord``'s settled interval replay, cleared: booked once, so a cycle that replays none settles none."""
+    settled = observed(coord).settled
+    observe(coord, settled=None)
+    return settled
+
+
 def refusal(config: Mapping[str, Any] | None) -> str | None:
     """D7: why a configured mode cannot run on this plant, as an error key; ``None`` where it can.
 
@@ -175,6 +185,20 @@ def source_step(config: Mapping[str, Any] | None, flags: HybridFlags, reading: A
     """The source as the kernel takes it; ``None`` unless :func:`offered` and available on ``reading``."""
     if not offered(config) or _reason(config, flags, cooling, reading) is not None:
         return None
+    return _available_step(config)
+
+
+def settlement_step(config: Mapping[str, Any] | None, pending: Mapping[str, Any] | None) -> SourceStep | None:
+    """The source an interval's settlement opened with (:func:`pending_settlement`): its step where
+    available and priced then, ``None`` where the snapshot books no replayed kWh."""
+    if not offered(config) or not pending or not pending.get("hybrid_basis"):
+        return None
+    if pending.get("hybrid_reason") is not None or pending.get("hybrid_cost") is None:
+        return None
+    return _available_step(config)
+
+
+def _available_step(config: Mapping[str, Any]) -> SourceStep:
     capacity, hold = (_finite(config.get(key, 0.0)) or 0.0 for key in (CONF_HYBRID_SOURCE_CAPACITY_KW,
                                                                       CONF_HYBRID_SOURCE_HOLD_TEMP))
     return SourceStep(capacity if capacity > 0.0 else math.inf, hold if hold > 0.0 else None,
