@@ -1542,9 +1542,9 @@ def controls() -> list[tuple[str, bool, str]]:
                 f"{null}"))
     # Bounded per-class supersession, on a CONSTRUCTED table (the committed
     # rows are all before the anchor, so a check on them would be vacuous).
-    # The cut's anchor is later than every ``COST_CUTS`` entry, so reading the
-    # module's cuts instead of the argument finds another anchor; its factor is
-    # 2.0 so projecting a pre row is exact and a span edge is hit to the bit.
+    # The cut's anchor is later than every ``COST_CUTS`` entry. Reading the
+    # module's cuts instead of the argument finds another anchor. Its factor
+    # is 2.0, so projecting a pre row is exact and a span edge is hit to the bit.
     # The pre rows alone cut five bound classes, each given a post set of its
     # own (pooling the post jobs across classes changes a verdict):
     #   A {a1, a2} span 1.0-1.6, post {1.3, 1.9}: midpoint 1.57, inside -> gone.
