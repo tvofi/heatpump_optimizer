@@ -1,2 +1,7 @@
-body_push: REFUSE head-stale: ## Head does not name the handoff's code sha aab7708278633d405ba8e5880994655b7344d0e6; it names none
+review_packet: REFUSE brief-carries: carry 0 is not named in the body (`Carry N`)
+review_packet: REFUSE brief-carries: carry 1 is not named in the body (`Carry N`)
+review_packet: REFUSE brief-carries: carry 2 is not named in the body (`Carry N`)
+review-packet handoff: R11-AI-SETUP-ASSISTANT-P2 at 14ac81e76f2c, 3 live, 3 dispatched carries, 3 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
 exit 1
