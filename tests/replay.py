@@ -536,20 +536,10 @@ COST_DETECTION = 2.0
 #: 653.4-867.5, and sqrt(2) x its geometric midpoint is 1064.7 (floor 532.3);
 #: ``loop_cpu_ratio`` stays 0.2275. Job 146685971237's draw, before this
 #: cut's ``from``, projects to 798.6: inside that span, so the same two.
-#: Re-derived by the same rule (R11-HOTFIX-REPLAY-CYCLE-COST) over the table
-#: with CI's draws of 2026-12-13 to 12-16 appended (73 jobs, the rows of a
-#: fixture main does not carry left out) and the synthetic cut for 3a96a0182a
-#: (#4183). Synthetic cycle work rose 1.17x from 7a8e1c659a to main by cProfile
-#: call counts, the #4183 step plus a drift with no step over the merges
-#: before it, so its pre-2026-11-12 draws of the classes cut below 35.81 ms
-#: (ref23, ref28, ref31), which CI re-drew at current code, are retired from
-#: ``COST_DRAWS``: the new rulers fill the gaps between those classes, and with
-#: the old draws in the rule merges them into one class spanning more than
-#: 2x (10 ``draw_offenders``). The classes above keep their draws.
 COST_BUDGETS: dict[str, dict[str, float]] = {
-    "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1745},
-    "install-away.json": {"cpu_ratio": 1057.9654, "peak_kib": 3740.0,
-                                   "loop_cpu_ratio": 0.2441},
+    "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
+    "install-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
+                                   "loop_cpu_ratio": 0.2275},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
 #: fixture's runs in one job, its clean run and its three doubled arms
@@ -564,23 +554,25 @@ COST_BUDGETS: dict[str, dict[str, float]] = {
 #: open, ``[lo, hi)``; a job ruler outside all of them is graded on
 #: ``fallback_budget`` and ``runner_notice`` prints it loudly.
 COST_RUNNER_CLASSES: dict[str, tuple[float, float]] = {
-    "ref24": (20.3, 27.6),
-    "ref31": (27.6, 34.62),
-    "ref38": (34.62, 38.92),
-    "ref40": (38.92, 43.09),
-    "ref47": (43.09, 51.12),
+    "ref23": (19.36, 25.63),
+    "ref28": (25.63, 29.17),
+    "ref31": (29.17, 35.81),
+    "ref38": (35.81, 38.92),
+    "ref40": (38.92, 42.96),
+    "ref47": (42.96, 51.12),
     "ref53": (51.12, 57.34),
 }
 
 #: Per fixture and runner class, the budgets that differ by class, from the
 #: same rule: sqrt(2) x the geometric midpoint of the class's clean draws.
 COST_CLASS_BUDGETS: dict[str, dict[str, dict[str, float]]] = {
-    "synthetic-dhw-only.json": {"ref24": {'cpu_ratio': 3.3251},
-                                "ref31": {'cpu_ratio': 3.2578},
-                                "ref38": {'cpu_ratio': 2.3918},
-                                "ref40": {'cpu_ratio': 2.9145},
-                                "ref47": {'cpu_ratio': 2.5006},
-                                "ref53": {'cpu_ratio': 1.4361}},
+    "synthetic-dhw-only.json": {"ref23": {'cpu_ratio': 2.3796},
+                                "ref28": {'cpu_ratio': 2.0215},
+                                "ref31": {'cpu_ratio': 2.0841},
+                                "ref38": {'cpu_ratio': 2.192},
+                                "ref40": {'cpu_ratio': 2.5112},
+                                "ref47": {'cpu_ratio': 2.1188},
+                                "ref53": {'cpu_ratio': 1.316}},
 }
 #: Every CI draw on record: one row per job, fixture and run (``clean`` or a
 #: doubled arm) with its rulers and figures, harvested from the ``tests /
@@ -673,21 +665,6 @@ COST_CUTS: tuple[dict, ...] = (
                   "of the DHW path refines two more starts (_dhw_space_starts: the "
                   "reference thermostat's energy at 0.35x and 0.20x); warm solves keep "
                   "one start. A code cost, not a runner's: the box bounds it as CI would"},
-    {"commit": "3a96a0182a", "fixture": "synthetic-dhw-only.json", "metric": "cpu_ratio",
-      "from": "2026-12-13T12:23:15Z", "factor": 1.0912,
-      # #4183's merge (R11-HOTFIX-REPLAY-CYCLE-COST). ``from`` is the merge's
-      # time: the table's one draw before it on the new rows is main's nightly
-      # (job 150873224933). The factor is one 4-core Linux box's, as
-      # b392e366cd's: `replay_draws.py interleave --pre 980d2c9e39 --post
-      # 3a96a0182a --pairs 8`, cycle CPU (cpu_ratio x ref_ms) medians 83.9 ->
-      # 91.6 ms. CI's ref47 reads 1.8271 before and 1.8963-2.0037 after.
-      "evidence": "the DHW solve runs the undescended all-off arm through every stage "
-                  "call, the hot-water re-plans and its published walk (_lowest_arm, "
-                  "arm_through; D0-s3-02): cProfile of the synthetic --one at "
-                  "d6c5338c25 against 3a96a0182a, arm_through and _co_optimize 48 -> 96 "
-                  "calls, simulate_step 32303 -> 46127, _dhw_build 53 -> 58; the same "
-                  "replay at 18a60ea5f6 against 689f33e265 (#3736) reads 1.0062 on the "
-                  "box, so no synthetic cut is declared for it"},
 )
 #: A class border is a gap of at least this between two consecutive job
 #: rulers. On the draws of ``COST_DRAWS`` the largest step the rule leaves
