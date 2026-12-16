@@ -1,0 +1,8 @@
+== e78875523b95d679bea36f6c2c8833ebeb428534
+no probe, number unset (20)      buffer_room_temp=  20.0  battery buffer loss={'buffer_tank': 0.08078}  model loss=0.080780
+probe live -10 C                 buffer_room_temp= -10.0  battery buffer loss={'buffer_tank': 0.08078}  model loss=0.161561
+number 8 C, no probe             buffer_room_temp=   8.0  battery buffer loss={'buffer_tank': 0.08078}  model loss=0.113093
+== 40f7fe76bbd2b61dc369df692651a45885a84e5c
+no probe, number unset (20)      buffer_room_temp=  20.0  battery buffer loss={'buffer_tank': 0.08078}  model loss=0.080780
+probe live -10 C                 buffer_room_temp= -10.0  battery buffer loss={'buffer_tank': 0.161561}  model loss=0.161561
+number 8 C, no probe             buffer_room_temp=   8.0  battery buffer loss={'buffer_tank': 0.113093}  model loss=0.113093
