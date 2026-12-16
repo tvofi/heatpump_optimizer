@@ -1,0 +1,6 @@
+  ok   a reading past its age limit is stale, keeps its value, and its ok_value is None, on every key the coordinator reads ok_value from (R11-D3-PINS-ok-value)
+  ok   null control: a fresh reading on the same keys is ok and its ok_value equals its value
+
+ALL 95 FEATURE CHECKS (inputs) PASSED
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
