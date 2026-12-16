@@ -1,9 +1,0 @@
-== /root/wt/tests/golden/config_flow.json
-_seeded 245
-plain 216
-== /root/cfm.json
-_seeded 241
-plain 214
-== /root/cfa.json
-_seeded 245
-plain 218

@@ -1,0 +1,11 @@
+--- /tmp/tmp.fDiMIyVBmb/m_A/custom_components/heatpump_optimizer/config_flow.py.orig	2026-12-11 07:21:57.076976070 +0000
++++ /tmp/tmp.fDiMIyVBmb/m_A/custom_components/heatpump_optimizer/config_flow.py	2026-12-11 07:21:57.079952838 +0000
+@@ -3526,7 +3526,7 @@
+             if check is not None:
+                 errors = await check(cleaned, current)
+             errors = (errors or _written_entity_collision(merged) or needs_probes(cleaned, current)
+-                      or cop_entity_needs_power(cleaned, current) or house_meter_refusal(cleaned, current))
++                      or house_meter_refusal(cleaned, current))
+             if not errors:
+                 return await self._save_or_menu(
+                     house_meter_page(finish(cleaned, merged) if finish is not None else cleaned, current)
