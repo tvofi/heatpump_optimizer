@@ -3,3 +3,4 @@
 1797406737 CKPT scan of 13 main states in dc0facbae7^1..cd24b20638 started snapshot 2dc6f91e33fb
 1797407195 HB alive
 1797407799 HB alive
+1797408301 CKPT attributed 12-13 work step to #4183 by cProfile counts; profiling Nov-Dec cuts snapshot 752cc2b85f4f
