@@ -1063,22 +1063,54 @@ def _replay_step(
     )
 
 
-async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None) -> None:
+async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None, opening: Any = None,
+                                   opening_at: datetime | None = None) -> None:
     """The executed interval replayed with the source it ran under, for the hybrid freeze rows
-    (design 558aa60aa6 section 4a); no replay leaves it unknown, which fails closed."""
-    ctx, replayed = _ctx_of(coord), None
+    (design 558aa60aa6 section 4a); no replay leaves it unknown, which fails closed.
+
+    The settlement's interval (``Observed.settled``) is the span since ``opening_at`` whatever the
+    fabric gates closed (a hot-water, short or unmetered one too), under the source its settlement
+    opened with, so the month's fuel is replayed, not left unpriced (#4001)."""
+    ctx = _ctx_of(coord)
     step = hybrid_source.source_step(ctx._config, hybrid_source.flags_of(coord), hybrid_source.observed(coord).reading,
                                      cooling=bool(coord._pump_signals.mode.cooling))
-    if step is not None and interval is not None:
-        try:
-            replayed = await _await_off_loop(
-                coord.hass, _hybrid_replay, coord._thermal_model, interval.state, interval.power,
-                interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
-                interval.start.hour + interval.start.minute / 60.0, _interval_measured_heat_kw(coord),
-                coord._flow_bias.house_heat_kw, step)
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Hybrid source learning simulation failed: %s", err)
-    hybrid_source.observe(coord, interval=replayed)
+    replayed = await _hybrid_replayed(coord, interval, step, _interval_measured_heat_kw(coord))
+    settled_step = hybrid_source.settlement_step(ctx._config, coord._pending_prediction)
+    if settled_step is None or (interval is not None and settled_step == step):
+        settled = replayed if settled_step is not None else None
+    else:
+        settled = await _hybrid_replayed(coord, interval or _settlement_span(coord, opening, opening_at), settled_step, None)
+    hybrid_source.observe(coord, interval=replayed, settled=settled)
+
+
+async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: Any,
+                           heat_kw: float | None) -> tuple[float, float] | None:
+    """``interval`` replayed with ``step``'s source: (source kWh, store charge kWh); ``None`` without either or on a failure."""
+    if step is None or interval is None:
+        return None
+    try:
+        return await _await_off_loop(
+            coord.hass, _hybrid_replay, coord._thermal_model, interval.state, interval.power,
+            interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
+            interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step)
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.debug("Hybrid source learning simulation failed: %s", err)
+        return None
+
+
+def _settlement_span(coord: Any, opening: Any, opening_at: datetime | None) -> FabricInterval | None:
+    """The settled interval the fabric gates did not close: from ``opening`` to now, at the space power
+    the pump drew, else the one it was commanded (the settlement's own fallback); ``None`` without an opening."""
+    if opening is None or opening_at is None:
+        return None
+    now = dt_util.now()
+    dt_h = utc_elapsed_seconds(now, opening_at) / 3600.0
+    if not 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS:
+        return None
+    power = coord._interval_space_power()
+    if power is None:
+        power = _planned_split(coord._pending_prediction or {})[0]
+    return FabricInterval(opening, opening_at, now, dt_h, power)
 
 
 def _hybrid_replay(model: ThermalModel, *args: Any) -> tuple[float, float]:
@@ -3568,7 +3600,7 @@ def _freeze_facts(coord: Any) -> learning_freeze.Facts:
         away=bool(away.active),
         away_recovery=bool(away.recovery_active),
         **hybrid_source.freeze_fields(config, hybrid_source.flags_of(coord), cooling=bool(signals.mode.cooling),
-                                      **vars(hybrid_source.observed(coord))),
+                                      reading=(seen := hybrid_source.observed(coord)).reading, interval=seen.interval),
     )
 
 
@@ -5787,9 +5819,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ``slab_unsensed``: the slab advanced from ``prior`` (`_propagated_slab`), else
         ``None``. A heat counter's span folds last, on every learner's gates (#2261).
         """
-        prior_at = self._last_house_sample_time
+        prior_at, opening = self._last_house_sample_time, self._last_house_sample
         interval = await _closed_carrying_lower_zone(self)
-        await _observe_hybrid_interval(self, interval)
+        await _observe_hybrid_interval(self, interval, opening, prior_at)
         clean = {"lower": await self._async_learn_lower_floor_loss(interval)}
         clean["house"] = await self._async_learn_house_heat_loss(interval)
 
@@ -10047,7 +10079,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             actual = planned_space + planned_dhw
         energy = max(0.0, actual * elapsed_hours)
         self._ledger.observe_spot_and_settle_savings(
-            when, spot, {**pending, **hybrid_source.settled_snapshot(_ctx_of(self)._config, pending, hybrid_source.observed(self).interval, elapsed_hours)}, energy, elapsed_hours)
+            when, spot, {**pending, **hybrid_source.settled_snapshot(_ctx_of(self)._config, pending, hybrid_source.observed(self).settled, elapsed_hours)}, energy, elapsed_hours)
+        hybrid_source.observe(self, settled=None)  # booked once: a cycle that replays none settles none
         # T6 #65: the operation score's day book samples every interval
         # too — the flat-consumer baseline it replays against is the
         # time-mean spot price, idle hours included, but only hours whose
