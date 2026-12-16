@@ -326,7 +326,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"Output: push each verified step, fast-forward only, to refs/heads/{WIP_NS}/{topic} before "
             f"any wait on a background run, so an idle container loses nothing; never step-push to "
             f"handoff/{topic}, whose move updates the pull request. Hand off at your first clean "
-            "`tools/pr/prepr.sh` head (the body check included), fixing what it refuses; a main that has moved "
+            "`PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh` head (SCOPED only, owner ruling 2026-12-05: never a full or code-lane prepr; the body check included), fixing what it refuses; CI is the authority; a main that has moved "
             "since that run needs no re-merge and no second run, because the train re-proves the head on the "
             "current main. Merge origin/main and rerun prepr.sh only when "
             "`git merge-tree --write-tree origin/main HEAD` reports a conflict. If you must stop on a question, "
@@ -466,7 +466,8 @@ def _git(repo_dir: str, *argv: str, stdin: str | None = None) -> str:
 
 def _topic_of(group: dict) -> str:
     """The topic a group's seat returns under: its branch, less the `handoff/` prefix."""
-    return roster_lib.branch_of(group).removeprefix("handoff/")
+    b = roster_lib.branch_of(group)  # P-R11-DISPATCH-PART: a roster branch may be handoff/<t> or fix/<t>
+    return b.removeprefix("handoff/").removeprefix("fix/")
 
 
 def _tip(repo_dir: str, ref: str) -> str:
@@ -560,8 +561,9 @@ def part_line(group_id: str, pending: list[int], part: int) -> str:
     if not part:
         if len(pending) <= PART_CARRIES:
             return ""
+        nums = ", ".join(f"part {i + 1} = {r}" for i, r in enumerate(split.split(", ")))
         raise Refusal(f"{group_id} holds {len(pending)} pending carries, over the fixer's five (fixer.md): "
-                      f"dispatch serial parts, each at the previous part's handoff, with --part <k>: {split}")
+                      f"dispatch serial parts, each at the previous part's handoff, with --part <k> (1-based, k is the part number; {nums}): {split}")
     if len(pending) <= PART_CARRIES:
         raise Refusal(f"--part {part}: {group_id} holds five or fewer pending carries ({len(pending)}), no split")
     parts = split.split(", ")
@@ -1525,7 +1527,7 @@ def self_test() -> int:
     check("the fixer deletes the step ref only after body_push.sh succeeds",
           0 <= fx.find("body_push.sh t-1") < fx.find(f"`git push origin :{wip}`"))
     check("the fixer hands off at its first clean prepr.sh head and re-merges main only on a merge-tree conflict",
-          "Hand off at your first clean `tools/pr/prepr.sh` head" in fx
+          "Hand off at your first clean `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh` head" in fx
           and "needs no re-merge and no second run" in fx
           and 0 <= fx.find("Merge origin/main and rerun prepr.sh only when `git merge-tree --write-tree origin/main HEAD` reports a conflict")
           < fx.find("push the code to refs/heads/handoff/t-1")
