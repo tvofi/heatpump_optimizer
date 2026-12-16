@@ -1,0 +1,5 @@
+NOTE body item b9616ad9: R11-D12-tank-ambient-entity: R11-D12-tank-ambient-entity resolved on origin/handoff/audit-r11-roster
+NOTE body item 536b58e1: dismissed:earlier rounds' evidence records stay as written
+NOTE body item 305527aa: dismissed:the fire prompt's pin is the later instruction
+NOTE body item 44b8a2e1: dismissed:harness limit, not a repository defect
+CARRY-AUDIT: 6 finding item(s): 6 routed, 0 unrouted, 0 bad destination(s)

@@ -1,2 +1,0 @@
-_seeded/find_setting/setting/config 241 -> 242 added ['building/buffer_room_temp_entity'] removed [] order_kept True
-find_setting/setting/config 216 -> 217 added ['building/buffer_room_temp_entity'] removed [] order_kept True

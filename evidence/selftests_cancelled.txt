@@ -1,0 +1,6 @@
+12 Show the outside intake owing, answering once and refusing its fixtures completed skipped 2026-12-12T13:15:12Z 2026-12-12T13:15:12Z
+13 Show the bottleneck alert tripping each rule once and silent on its null control completed skipped 2026-12-12T13:15:12Z 2026-12-12T13:15:12Z
+14 Show the scorecard holding each of its lines to its null control completed skipped 2026-12-12T13:15:12Z 2026-12-12T13:15:12Z
+15 Show the stable tools ref promoting only a machinery-green commit of main, fast-forward completed success 2026-12-12T13:15:12Z 2026-12-12T13:15:13Z
+16 Show replay_draws passing gh's escape flag only where this gh has it completed skipped 2026-12-12T13:15:13Z 2026-12-12T13:15:13Z
+17 Show the round metrics reading unread on an empty input and each read on a planted one in_progress null 2026-12-12T13:15:13Z null
