@@ -10333,5 +10333,12 @@ async def options_room_source_steps():
           and d3.get(const.CONF_ROOM_SOURCE_A_KIND) == "electric-panel",
           str(res3))
 
+    # An unchanged active kind keeps the user's edited preset value (#4301)
+    keep = {const.CONF_ROOM_SOURCE_A_KIND: "masonry", const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.masonry_surf"}
+    flow4, _e4, _ = fresh_options(pre_options=keep)
+    res4 = await submit(flow4, "building", {**keep, const.CONF_ROOM_SOURCE_A_DECAY_HOURS: 25.0, **SAVE_CLOSE})
+    check("opt_building", "happy", "an unchanged room-source kind keeps the decay the user edited, not the preset",
+          (res4.get("data") or {}).get(const.CONF_ROOM_SOURCE_A_DECAY_HOURS) == 25.0, str(res4.get("data")))
+
 
 sys.exit(asyncio.run(main()))

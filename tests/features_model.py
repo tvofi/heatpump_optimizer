@@ -4360,4 +4360,60 @@ R.check(
     str(_rs_d_dhw.get("room_sources")),
 )
 
+# Room heat in the planner (#4301): horizon padding, deduction, settlement and buffer survival.
+_rs_hw = lambda rk, n=4: _tr_opt._horizon_weather(  # noqa: E731
+    _tr_opt.ForecastSeries(prices=np.ones(6), outdoor_temps=np.zeros(6), room_heat_kw=rk), n).room_heat_kw
+_rs_hw_pad = _rs_hw(np.array([[1.0, 2.0], [3.0, 4.0]]))
+_rs_hw_odd = _rs_hw(np.ones((4, 3)))
+R.check(
+    "the horizon's room heat is padded with zero rows to the horizon, cut to it, and None when all-zero or not (n, 2)",
+    _rs_hw_pad is not None and _rs_hw_pad.tolist() == [[1.0, 2.0], [3.0, 4.0], [0.0, 0.0], [0.0, 0.0]]
+    and _rs_hw(np.zeros((4, 2))) is None and _rs_hw_odd is None and _rs_hw(None) is None
+    and _rs_hw(np.ones((6, 2))).shape == (4, 2),
+    f"{_rs_hw_pad} {_rs_hw_odd}",
+)
+R.check(
+    "room heat deducts from the demand as a non-negative gain, and None leaves it",
+    _tr_opt._deduct_room_heat(5.0, (1.0, 1.0)) == 3.0 and _tr_opt._deduct_room_heat(5.0, (-1.0, -1.0)) == 5.0
+    and _tr_opt._deduct_room_heat(5.0, None) == 5.0,
+    "",
+)
+
+# Settlement: demand 0.2 K-to-kW less 0.5 kW gains; room heat of 1.65 kW floors step 0's delivered demand at zero.
+_rs_sw = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # noqa: E731
+    SimpleNamespace(
+        model=SimpleNamespace(
+            params=SimpleNamespace(two_zone_enabled=False, heat_loss_coefficient=0.2, internal_gains=0.5,
+                                   lower_floor_heat_loss_learned=0.1, upper_floor_area_ratio=0.5),
+            compute_cop=lambda out, humidity=None: 2.0, effective_heat_loss_coefficient=lambda u, w=0.0, p=0.0: u,
+            compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0)),
+        config=SimpleNamespace(target_temp=21.0), _stored_thermal_energy=lambda s: 0.0),
+    SimpleNamespace(
+        n_steps=3, humidity=None, comfort_targets=None, dt=0.5, room_heat_kw=rk,
+        initial_state=_RsTS(room_temperature=20.0, slab_temperature=20.0),
+        outdoor_temps=[10.0] * 3, wind_speeds=[0.0] * 3, precipitation=[0.0] * 3, solar_radiation=[0.0] * 3),
+    ([20.0, 21.0, 24.0, 29.0],) * 4, None, None)]
+_rs_sw_none, _rs_sw_heat = _rs_sw(None), _rs_sw([(0.8, 0.85)] * 3)
+R.check(
+    "the settlement's comfort shortfall subtracts room heat from the thermostat demand",
+    all(abs(g - w) < 1e-9 for g, w in zip(_rs_sw_none, [0.05, -0.15, -0.55]))
+    and all(abs(g - w) < 1e-9 for g, w in zip(_rs_sw_heat, [0.025, -0.15, -0.55])),
+    f"{_rs_sw_none} {_rs_sw_heat}",
+)
+
+# Buffer survival discounts by the demand the room heat leaves.
+_rs_bo = _tr_optimizer(None, buffer_tank_volume=750.0)
+_rs_bp, _rs_bout = _rs_bo.model.params, np.full(96, 5.0)
+_rs_bd = lambda room: _tr_opt.stored_heat_survival(  # noqa: E731
+    _rs_bp.buffer_tank_heat_loss_coefficient, 70.0, room, _rs_bp.buffer_room_temp)
+_rs_bhold = _tr_opt.hold_demand_kw(_rs_bp, _rs_bo.config.target_temp, 5.0)
+R.check(
+    "buffer survival: room heat lowers the demand the tank waits to spend; none or zero leaves it",
+    _rs_bo._buffer_survival(_rs_bout, None, 70.0, np.full((96, 2), 0.5)) == _rs_bd(_rs_bhold - 1.0) > 0.0
+    and _rs_bd(_rs_bhold - 1.0) < _rs_bd(_rs_bhold)
+    and _rs_bo._buffer_survival(_rs_bout, None, 70.0, np.zeros((96, 2))) == _rs_bd(_rs_bhold)
+    and _rs_bo._buffer_survival(_rs_bout, None, 70.0) == _rs_bd(_rs_bhold),
+    f"{_rs_bhold}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
