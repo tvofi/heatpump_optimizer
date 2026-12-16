@@ -2758,6 +2758,7 @@ R.check(
 # the last solve. Each is replayed under the source its settlement opened with, so the month
 # keeps a saving. A source available with no price still states none: the null control.
 import asyncio as _hs_aio  # noqa: E402
+from types import SimpleNamespace as _hs_ns  # noqa: E402
 from heatpump_optimizer.inputs import InputReader as _HsInReader  # noqa: E402
 
 
@@ -2863,6 +2864,12 @@ def _hs_r3_arms():
         _hs_r3_cycle(c, t0 + q)
         _hs_r3_cycle(c, t0 + 2 * q, watts="unavailable")
         arms["D_meter_unavailable"] = _hs_r3_month(c)
+        for gap in (100, 120, 150):  # past the learners' 1.5 h window; the settlement pairs to 2 h
+            c, t0 = _hs_r3_coord()
+            _hs_r3_cycle(c, t0)
+            _hs_r3_cycle(c, t0 + q)
+            _hs_r3_cycle(c, t0 + q + timedelta(minutes=gap))
+            arms[f"E_gap_{gap}min"] = _hs_r3_month(c)
         c, t0 = _hs_r3_coord(cost=None)
         for k in range(3):
             _hs_r3_cycle(c, t0 + k * q)
@@ -2873,7 +2880,7 @@ def _hs_r3_arms():
 
 
 _hs_r3 = _hs_r3_arms()
-_hs_r3_kept = {k: v for k, v in _hs_r3.items() if k != "null_unpriced"}
+_hs_r3_kept = {k: v for k, v in _hs_r3.items() if k not in ("null_unpriced", "E_gap_150min")}
 R.check(
     "part 4 settlement through the real cycle: hot-water, short, unmetered, pre-solve, switched, cooled and "
     "boiler-on intervals replay under the source the interval opened with and keep the month's saving; an "
@@ -2884,10 +2891,47 @@ R.check(
     and _hs_r3["null_unpriced"][0] == "not_counted" and _hs_r3["null_unpriced"][1] is None,
     f"arms={_hs_r3}",
 )
+R.check(
+    "part 4 settlement through the real cycle: a 100 or 120 min gap the settlement pairs replays its span and "
+    "books more fuel than the clean pair; a 150 min gap it does not pair books none (fix review ed94ab1a)",
+    _hs_r3["E_gap_120min"][2] > _hs_r3["E_gap_100min"][2] > _hs_r3["E_gap_150min"][2] == _hs_r3["A1_clean"][2]
+    and _hs_r3["E_gap_150min"][0] == "estimated",
+    f"arms={_hs_r3}",
+)
 # The settlement replays only an interval that opened available and priced: a replay of
 # any other books nothing, so skipping it is the D9 saving, pinned by value.
 _hs_r3_steps = {k: _hs_hy.settlement_step(_HS_P4_CFG, {"hybrid_basis": True, "hybrid_reason": r, "hybrid_cost": c})
                 for k, r, c in (("ok", None, 0.5), ("off", "off", 0.5), ("unpriced", None, None), ("stale", "stale", 0.5))}
+# The span the settlement replays exists exactly where the settlement pairs (``pairs_interval`` on the
+# pending's age, 0..2.5 h by 3 min), at the planned space power, not space plus hot water.
+def _hs_r3_spans():
+    t0, out = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc), []
+    try:
+        for i in range(51):
+            now = t0 + timedelta(minutes=3 * i)
+            _hs_dt.freeze(now)
+            c = _hs_ns(_pending_prediction={"when": t0, "space_power": 1.0, "dhw_power": 2.0})
+            span = _hs_cm._settlement_span(c, "opening", t0)
+            out.append((i * 0.05, span is not None, _hs_cm.pairs_interval(i * 0.05), span and span.power))
+    finally:
+        _hs_dt.freeze(None)
+    return out
+
+
+_hs_r3_span = _hs_r3_spans()
+R.check(
+    "part 4 _settlement_span: a span exactly where the settlement pairs, at the planned space power "
+    "(fix review ed94ab1a)",
+    all(got == paired for _, got, paired, _ in _hs_r3_span) and {p for *_, p in _hs_r3_span if p} == {1.0}
+    and sum(got for _, got, _, _ in _hs_r3_span) == 40,
+    f"spans={_hs_r3_span}",
+)
+_hs_r3_take = type("_HsTake", (), {})()
+_hs_hy.observe(_hs_r3_take, settled=(1.0, 0.0))
+R.check(
+    "part 4 take_settled: a replay books once; a second settlement with no new replay takes none",
+    (_hs_hy.take_settled(_hs_r3_take), _hs_hy.take_settled(_hs_r3_take)) == ((1.0, 0.0), None),
+)
 R.check(
     "part 4 settlement_step: a step only for an interval opened available and priced (fix review 22e34a8a)",
     _hs_r3_steps["ok"] is not None and _hs_r3_steps["off"] is None and _hs_r3_steps["unpriced"] is None
