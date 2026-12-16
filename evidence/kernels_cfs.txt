@@ -306,6 +306,9 @@
   ok   an untouched entities_metering page keeps heat_pump_heat_energy_entity
   ok   clearing heat_pump_heat_energy_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears heat_pump_heat_energy_entity (the old path)
+  ok   an untouched entities_metering page keeps heat_pump_cop_entity
+  ok   clearing heat_pump_cop_entity sticks once the manager validates the post
+  ok   the same clear without the schema call clears heat_pump_cop_entity (the old path)
   ok   an untouched entities_metering page keeps house_power_entity
   ok   clearing house_power_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears house_power_entity (the old path)
@@ -511,6 +514,8 @@
   ok   after its entities_metering error the same flow finishes
   ok   a flow sensor without both heat-pump water probes is refused and saves nothing; with both stored it saves (null control)
   ok   after its entities_metering error the same flow finishes
+  ok   a COP sensor without a power meter or a heat counter is refused and saves nothing; saved beside a power meter it saves (null control)
+  ok   after its entities_metering error the same flow finishes
   ok   the house probes pre-fill from the valve outlet and floor return; an untouched save stores neither
   ok   control with a frequency number entity saves (#1067)
   ok   a sensor-only observe install saves its own Hz range (#1067)
@@ -624,7 +629,7 @@ Invalid per-day DHW window 'x' for dhw_windows_fri (Invalid window 'x' (expected
 Invalid per-day DHW window 'x' for dhw_windows_sat (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
 Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
   ok   positive control: a non-default stored value is seen
-  .. 233 candidate key(s): 218 behave identically, 15 differ, 39 unobserved by the refresh, 89 with a named read not proven; 212 proven safe
+  .. 237 candidate key(s): 222 behave identically, 15 differ, 41 unobserved by the refresh, 91 with a named read not proven; 215 proven safe
   .. differs when stored at its default: comfort_temp_day_weekend: .after._ctx._config.comfort_temp_day_weekend: None != 21.0
   .. differs when stored at its default: comfort_temp_night_weekend: .after._ctx._config.comfort_temp_night_weekend: None != 19.5
   .. differs when stored at its default: day_end_hour_weekend: .after._ctx._config.day_end_hour_weekend: None != 22
@@ -641,6 +646,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   .. differs when stored at its default: wood_packing: .data.wood_fuel.packing: None != 'packed'
   .. differs when stored at its default: wood_type: .data.wood_fuel.type: None != 'mixed'
   .. unproven (unobserved and a named read not proven): dhw_windows_by_day
+  .. unproven (unobserved and a named read not proven): heat_pump_cop_sees_dhw
   .. unproven (unobserved and a named read not proven): space_setpoint_high_limit_entity
   .. unproven (unobserved and a named read not proven): space_setpoint_low_limit_entity
   .. unproven (unobserved and a named read not proven): tibber_token
@@ -935,7 +941,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   each install's find options are the index entries, in order
 
 -- options: a when-row is listed exactly while its page shows it (#4244, D12)
-  ok   each of the 9 predicate pairs moves its rows in the index, the text and the find options alike
+  ok   each of the 10 predicate pairs moves its rows in the index, the text and the find options alike
   ok   the pairs flip every when-predicate the registry carries (none unflipped)
 
 -- options: the find page opens a setting's own page (#4244)
@@ -977,7 +983,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   a failed translation load is logged with its traceback
 
 -- options: every optional entity slot, absent and mapped (#4244, D12)
-  ok   each of the 56 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
+  ok   each of the 57 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_max_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._partload_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
@@ -1034,10 +1040,10 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   the context's entry id picks its entry; no id falls back to the first
   ok   a furnace on stays True unposted; a posted None saves as False
   ok   every rendered flow error is recovered on the flow that rendered it
-RESULT flow_error_triples=63
+RESULT flow_error_triples=64
 RESULT unrecovered_flow_error_triples=0
 
-RESULT flow_checks_covered=675/675 checks
+RESULT flow_checks_covered=679/679 checks
 RESULT step_user happy=7/7 error_branches=11/11
 RESULT step_user_sensors happy=2/2 error_branches=0/0
 RESULT step_finish_setup happy=5/5 error_branches=0/0
@@ -1057,7 +1063,7 @@ RESULT step_opt_init happy=5/5 error_branches=3/3
 RESULT step_opt_advanced happy=3/3 error_branches=0/0
 RESULT step_opt_setup_overview happy=4/4 error_branches=0/0
 RESULT step_opt_entities happy=53/53 error_branches=7/7
-RESULT step_opt_entities_metering happy=47/47 error_branches=5/5
+RESULT step_opt_entities_metering happy=50/50 error_branches=6/6
 RESULT step_opt_entities_pump happy=40/40 error_branches=0/0
 RESULT step_opt_comfort happy=7/7 error_branches=4/4
 RESULT step_opt_hot_water happy=17/17 error_branches=9/9
@@ -1085,7 +1091,7 @@ RESULT reconfigure_round_trips=1
 RESULT options_close_round_trips=1
 RESULT duplicate_aborts=1
 
-ALL 887 checks PASSED
+ALL 892 checks PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === Initial config flow, walked end to end ===
@@ -1395,6 +1401,9 @@ cloud-setup kernels: SkylakeX exit 0
   ok   an untouched entities_metering page keeps heat_pump_heat_energy_entity
   ok   clearing heat_pump_heat_energy_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears heat_pump_heat_energy_entity (the old path)
+  ok   an untouched entities_metering page keeps heat_pump_cop_entity
+  ok   clearing heat_pump_cop_entity sticks once the manager validates the post
+  ok   the same clear without the schema call clears heat_pump_cop_entity (the old path)
   ok   an untouched entities_metering page keeps house_power_entity
   ok   clearing house_power_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears house_power_entity (the old path)
@@ -1600,6 +1609,8 @@ cloud-setup kernels: SkylakeX exit 0
   ok   after its entities_metering error the same flow finishes
   ok   a flow sensor without both heat-pump water probes is refused and saves nothing; with both stored it saves (null control)
   ok   after its entities_metering error the same flow finishes
+  ok   a COP sensor without a power meter or a heat counter is refused and saves nothing; saved beside a power meter it saves (null control)
+  ok   after its entities_metering error the same flow finishes
   ok   the house probes pre-fill from the valve outlet and floor return; an untouched save stores neither
   ok   control with a frequency number entity saves (#1067)
   ok   a sensor-only observe install saves its own Hz range (#1067)
@@ -1713,7 +1724,7 @@ Invalid per-day DHW window 'x' for dhw_windows_fri (Invalid window 'x' (expected
 Invalid per-day DHW window 'x' for dhw_windows_sat (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
 Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
   ok   positive control: a non-default stored value is seen
-  .. 233 candidate key(s): 218 behave identically, 15 differ, 39 unobserved by the refresh, 89 with a named read not proven; 212 proven safe
+  .. 237 candidate key(s): 222 behave identically, 15 differ, 41 unobserved by the refresh, 91 with a named read not proven; 215 proven safe
   .. differs when stored at its default: comfort_temp_day_weekend: .after._ctx._config.comfort_temp_day_weekend: None != 21.0
   .. differs when stored at its default: comfort_temp_night_weekend: .after._ctx._config.comfort_temp_night_weekend: None != 19.5
   .. differs when stored at its default: day_end_hour_weekend: .after._ctx._config.day_end_hour_weekend: None != 22
@@ -1730,6 +1741,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   .. differs when stored at its default: wood_packing: .data.wood_fuel.packing: None != 'packed'
   .. differs when stored at its default: wood_type: .data.wood_fuel.type: None != 'mixed'
   .. unproven (unobserved and a named read not proven): dhw_windows_by_day
+  .. unproven (unobserved and a named read not proven): heat_pump_cop_sees_dhw
   .. unproven (unobserved and a named read not proven): space_setpoint_high_limit_entity
   .. unproven (unobserved and a named read not proven): space_setpoint_low_limit_entity
   .. unproven (unobserved and a named read not proven): tibber_token
@@ -2024,7 +2036,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   each install's find options are the index entries, in order
 
 -- options: a when-row is listed exactly while its page shows it (#4244, D12)
-  ok   each of the 9 predicate pairs moves its rows in the index, the text and the find options alike
+  ok   each of the 10 predicate pairs moves its rows in the index, the text and the find options alike
   ok   the pairs flip every when-predicate the registry carries (none unflipped)
 
 -- options: the find page opens a setting's own page (#4244)
@@ -2066,7 +2078,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   a failed translation load is logged with its traceback
 
 -- options: every optional entity slot, absent and mapped (#4244, D12)
-  ok   each of the 56 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
+  ok   each of the 57 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_max_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._partload_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
@@ -2123,10 +2135,10 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   the context's entry id picks its entry; no id falls back to the first
   ok   a furnace on stays True unposted; a posted None saves as False
   ok   every rendered flow error is recovered on the flow that rendered it
-RESULT flow_error_triples=63
+RESULT flow_error_triples=64
 RESULT unrecovered_flow_error_triples=0
 
-RESULT flow_checks_covered=675/675 checks
+RESULT flow_checks_covered=679/679 checks
 RESULT step_user happy=7/7 error_branches=11/11
 RESULT step_user_sensors happy=2/2 error_branches=0/0
 RESULT step_finish_setup happy=5/5 error_branches=0/0
@@ -2146,7 +2158,7 @@ RESULT step_opt_init happy=5/5 error_branches=3/3
 RESULT step_opt_advanced happy=3/3 error_branches=0/0
 RESULT step_opt_setup_overview happy=4/4 error_branches=0/0
 RESULT step_opt_entities happy=53/53 error_branches=7/7
-RESULT step_opt_entities_metering happy=47/47 error_branches=5/5
+RESULT step_opt_entities_metering happy=50/50 error_branches=6/6
 RESULT step_opt_entities_pump happy=40/40 error_branches=0/0
 RESULT step_opt_comfort happy=7/7 error_branches=4/4
 RESULT step_opt_hot_water happy=17/17 error_branches=9/9
@@ -2174,7 +2186,7 @@ RESULT reconfigure_round_trips=1
 RESULT options_close_round_trips=1
 RESULT duplicate_aborts=1
 
-ALL 887 checks PASSED
+ALL 892 checks PASSED
 cloud-setup kernels: Haswell exit 0
 
 === Initial config flow, walked end to end ===
@@ -2484,6 +2496,9 @@ cloud-setup kernels: Haswell exit 0
   ok   an untouched entities_metering page keeps heat_pump_heat_energy_entity
   ok   clearing heat_pump_heat_energy_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears heat_pump_heat_energy_entity (the old path)
+  ok   an untouched entities_metering page keeps heat_pump_cop_entity
+  ok   clearing heat_pump_cop_entity sticks once the manager validates the post
+  ok   the same clear without the schema call clears heat_pump_cop_entity (the old path)
   ok   an untouched entities_metering page keeps house_power_entity
   ok   clearing house_power_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears house_power_entity (the old path)
@@ -2689,6 +2704,8 @@ cloud-setup kernels: Haswell exit 0
   ok   after its entities_metering error the same flow finishes
   ok   a flow sensor without both heat-pump water probes is refused and saves nothing; with both stored it saves (null control)
   ok   after its entities_metering error the same flow finishes
+  ok   a COP sensor without a power meter or a heat counter is refused and saves nothing; saved beside a power meter it saves (null control)
+  ok   after its entities_metering error the same flow finishes
   ok   the house probes pre-fill from the valve outlet and floor return; an untouched save stores neither
   ok   control with a frequency number entity saves (#1067)
   ok   a sensor-only observe install saves its own Hz range (#1067)
@@ -2802,7 +2819,7 @@ Invalid per-day DHW window 'x' for dhw_windows_fri (Invalid window 'x' (expected
 Invalid per-day DHW window 'x' for dhw_windows_sat (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
 Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
   ok   positive control: a non-default stored value is seen
-  .. 233 candidate key(s): 218 behave identically, 15 differ, 39 unobserved by the refresh, 89 with a named read not proven; 212 proven safe
+  .. 237 candidate key(s): 222 behave identically, 15 differ, 41 unobserved by the refresh, 91 with a named read not proven; 215 proven safe
   .. differs when stored at its default: comfort_temp_day_weekend: .after._ctx._config.comfort_temp_day_weekend: None != 21.0
   .. differs when stored at its default: comfort_temp_night_weekend: .after._ctx._config.comfort_temp_night_weekend: None != 19.5
   .. differs when stored at its default: day_end_hour_weekend: .after._ctx._config.day_end_hour_weekend: None != 22
@@ -2819,6 +2836,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   .. differs when stored at its default: wood_packing: .data.wood_fuel.packing: None != 'packed'
   .. differs when stored at its default: wood_type: .data.wood_fuel.type: None != 'mixed'
   .. unproven (unobserved and a named read not proven): dhw_windows_by_day
+  .. unproven (unobserved and a named read not proven): heat_pump_cop_sees_dhw
   .. unproven (unobserved and a named read not proven): space_setpoint_high_limit_entity
   .. unproven (unobserved and a named read not proven): space_setpoint_low_limit_entity
   .. unproven (unobserved and a named read not proven): tibber_token
@@ -3113,7 +3131,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   each install's find options are the index entries, in order
 
 -- options: a when-row is listed exactly while its page shows it (#4244, D12)
-  ok   each of the 9 predicate pairs moves its rows in the index, the text and the find options alike
+  ok   each of the 10 predicate pairs moves its rows in the index, the text and the find options alike
   ok   the pairs flip every when-predicate the registry carries (none unflipped)
 
 -- options: the find page opens a setting's own page (#4244)
@@ -3155,7 +3173,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   a failed translation load is logged with its traceback
 
 -- options: every optional entity slot, absent and mapped (#4244, D12)
-  ok   each of the 56 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
+  ok   each of the 57 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_max_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._partload_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
@@ -3212,10 +3230,10 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   the context's entry id picks its entry; no id falls back to the first
   ok   a furnace on stays True unposted; a posted None saves as False
   ok   every rendered flow error is recovered on the flow that rendered it
-RESULT flow_error_triples=63
+RESULT flow_error_triples=64
 RESULT unrecovered_flow_error_triples=0
 
-RESULT flow_checks_covered=675/675 checks
+RESULT flow_checks_covered=679/679 checks
 RESULT step_user happy=7/7 error_branches=11/11
 RESULT step_user_sensors happy=2/2 error_branches=0/0
 RESULT step_finish_setup happy=5/5 error_branches=0/0
@@ -3235,7 +3253,7 @@ RESULT step_opt_init happy=5/5 error_branches=3/3
 RESULT step_opt_advanced happy=3/3 error_branches=0/0
 RESULT step_opt_setup_overview happy=4/4 error_branches=0/0
 RESULT step_opt_entities happy=53/53 error_branches=7/7
-RESULT step_opt_entities_metering happy=47/47 error_branches=5/5
+RESULT step_opt_entities_metering happy=50/50 error_branches=6/6
 RESULT step_opt_entities_pump happy=40/40 error_branches=0/0
 RESULT step_opt_comfort happy=7/7 error_branches=4/4
 RESULT step_opt_hot_water happy=17/17 error_branches=9/9
@@ -3263,7 +3281,7 @@ RESULT reconfigure_round_trips=1
 RESULT options_close_round_trips=1
 RESULT duplicate_aborts=1
 
-ALL 887 checks PASSED
+ALL 892 checks PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === Initial config flow, walked end to end ===
@@ -3573,6 +3591,9 @@ cloud-setup kernels: Sandybridge exit 0
   ok   an untouched entities_metering page keeps heat_pump_heat_energy_entity
   ok   clearing heat_pump_heat_energy_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears heat_pump_heat_energy_entity (the old path)
+  ok   an untouched entities_metering page keeps heat_pump_cop_entity
+  ok   clearing heat_pump_cop_entity sticks once the manager validates the post
+  ok   the same clear without the schema call clears heat_pump_cop_entity (the old path)
   ok   an untouched entities_metering page keeps house_power_entity
   ok   clearing house_power_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears house_power_entity (the old path)
@@ -3778,6 +3799,8 @@ cloud-setup kernels: Sandybridge exit 0
   ok   after its entities_metering error the same flow finishes
   ok   a flow sensor without both heat-pump water probes is refused and saves nothing; with both stored it saves (null control)
   ok   after its entities_metering error the same flow finishes
+  ok   a COP sensor without a power meter or a heat counter is refused and saves nothing; saved beside a power meter it saves (null control)
+  ok   after its entities_metering error the same flow finishes
   ok   the house probes pre-fill from the valve outlet and floor return; an untouched save stores neither
   ok   control with a frequency number entity saves (#1067)
   ok   a sensor-only observe install saves its own Hz range (#1067)
@@ -3891,7 +3914,7 @@ Invalid per-day DHW window 'x' for dhw_windows_fri (Invalid window 'x' (expected
 Invalid per-day DHW window 'x' for dhw_windows_sat (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
 Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
   ok   positive control: a non-default stored value is seen
-  .. 233 candidate key(s): 218 behave identically, 15 differ, 39 unobserved by the refresh, 89 with a named read not proven; 212 proven safe
+  .. 237 candidate key(s): 222 behave identically, 15 differ, 41 unobserved by the refresh, 91 with a named read not proven; 215 proven safe
   .. differs when stored at its default: comfort_temp_day_weekend: .after._ctx._config.comfort_temp_day_weekend: None != 21.0
   .. differs when stored at its default: comfort_temp_night_weekend: .after._ctx._config.comfort_temp_night_weekend: None != 19.5
   .. differs when stored at its default: day_end_hour_weekend: .after._ctx._config.day_end_hour_weekend: None != 22
@@ -3908,6 +3931,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   .. differs when stored at its default: wood_packing: .data.wood_fuel.packing: None != 'packed'
   .. differs when stored at its default: wood_type: .data.wood_fuel.type: None != 'mixed'
   .. unproven (unobserved and a named read not proven): dhw_windows_by_day
+  .. unproven (unobserved and a named read not proven): heat_pump_cop_sees_dhw
   .. unproven (unobserved and a named read not proven): space_setpoint_high_limit_entity
   .. unproven (unobserved and a named read not proven): space_setpoint_low_limit_entity
   .. unproven (unobserved and a named read not proven): tibber_token
@@ -4202,7 +4226,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   each install's find options are the index entries, in order
 
 -- options: a when-row is listed exactly while its page shows it (#4244, D12)
-  ok   each of the 9 predicate pairs moves its rows in the index, the text and the find options alike
+  ok   each of the 10 predicate pairs moves its rows in the index, the text and the find options alike
   ok   the pairs flip every when-predicate the registry carries (none unflipped)
 
 -- options: the find page opens a setting's own page (#4244)
@@ -4244,7 +4268,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   a failed translation load is logged with its traceback
 
 -- options: every optional entity slot, absent and mapped (#4244, D12)
-  ok   each of the 56 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
+  ok   each of the 57 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_max_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._partload_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
@@ -4301,10 +4325,10 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   the context's entry id picks its entry; no id falls back to the first
   ok   a furnace on stays True unposted; a posted None saves as False
   ok   every rendered flow error is recovered on the flow that rendered it
-RESULT flow_error_triples=63
+RESULT flow_error_triples=64
 RESULT unrecovered_flow_error_triples=0
 
-RESULT flow_checks_covered=675/675 checks
+RESULT flow_checks_covered=679/679 checks
 RESULT step_user happy=7/7 error_branches=11/11
 RESULT step_user_sensors happy=2/2 error_branches=0/0
 RESULT step_finish_setup happy=5/5 error_branches=0/0
@@ -4324,7 +4348,7 @@ RESULT step_opt_init happy=5/5 error_branches=3/3
 RESULT step_opt_advanced happy=3/3 error_branches=0/0
 RESULT step_opt_setup_overview happy=4/4 error_branches=0/0
 RESULT step_opt_entities happy=53/53 error_branches=7/7
-RESULT step_opt_entities_metering happy=47/47 error_branches=5/5
+RESULT step_opt_entities_metering happy=50/50 error_branches=6/6
 RESULT step_opt_entities_pump happy=40/40 error_branches=0/0
 RESULT step_opt_comfort happy=7/7 error_branches=4/4
 RESULT step_opt_hot_water happy=17/17 error_branches=9/9
@@ -4352,7 +4376,6 @@ RESULT reconfigure_round_trips=1
 RESULT options_close_round_trips=1
 RESULT duplicate_aborts=1
 
-ALL 887 checks PASSED
+ALL 892 checks PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
-rc=0
