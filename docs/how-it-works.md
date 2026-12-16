@@ -793,7 +793,7 @@ zero confidence.
 Added per kWh moved through the grid, and increasingly by time of day: several
 Swedish grid companies charge roughly 25 öre/kWh more on winter weekdays 06–22.
 Tibber's price does not include it, and a price sensor includes it only if you
-added it there yourself. Configure it on **Advanced settings → Transfer fees and
+added it there yourself. Configure it on **Savings, grid & solar → Grid tariffs & fuse protection → Transfer fees and
 contract** — as
 time-of-use rules like `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`, as a flat figure,
 or as a live sensor — and every planned hour is priced at spot *plus* fee, which
@@ -1271,7 +1271,7 @@ response, getting the time constant and loss coefficient in days rather than the
 weeks passive learning needs. The step is small enough not to be noticed,
 comfort is a hard constraint (it aborts if the room drifts too far), and it will
 not repeat on a house that has already converged. It is off on a fresh install:
-switch on *Allow a one-off measurement experiment* under Advanced settings →
+switch on *Allow a one-off measurement experiment* under Learning, diagnostics & reset →
 Self-learning and diagnostics, and then trigger it with the **Run System
 Identification** button — until the option is on, that button does nothing but
 log that identification is disabled.

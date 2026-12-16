@@ -747,7 +747,7 @@ def check_two_zone_field_labels_and_placement() -> None:
     R.check(
         "...and does not claim the two-zone split lives on Thermal model "
         "(expert), which holds only the single-zone fields (D6-s1-02)",
-        f"two-zone split\nand the power limits are on **Advanced settings → {thermal_expert_page}**" not in readme_para
+        f"two-zone split\nand the power limits are on **Heating system & building → Thermal model & zones (expert) → {thermal_expert_page}**" not in readme_para
         and not re.search(
             r"two-zone split[^.]*\*\*[^*]*" + re.escape(thermal_expert_page), readme_para
         ),
@@ -760,7 +760,7 @@ def check_two_zone_field_labels_and_placement() -> None:
     _bad_para = (
         " and every value either one sets can be edited afterwards. The "
         "masses, losses, the two-zone split and the power limits are on "
-        f"**Advanced settings → {thermal_expert_page}**; buffer tank volume "
+        f"**Heating system & building → Thermal model & zones (expert) → {thermal_expert_page}**; buffer tank volume "
         "is on **Heating system and heat storage**."
     )
     R.check(
@@ -2407,9 +2407,21 @@ def check_option_labels() -> None:
     R.section("option fields the docs name are fields the forms show (I5)")
     en = json.loads((PKG / "translations" / "en.json").read_text())
     steps = en.get("options", {}).get("step", {})
-    menu = {v: k for s in ("init", "advanced")
-            for k, v in steps.get(s, {}).get("menu_options", {}).items()}
-    R.check("the options flow keeps its init and advanced menus (anchor)", bool(menu))
+    menu: dict[str, str] = {}
+    seen_menus: set[str] = set()
+
+    def walk_menu(step_id: str) -> None:
+        seen_menus.add(step_id)
+        for k, v in steps.get(step_id, {}).get("menu_options", {}).items():
+            if k == "back":
+                continue
+            menu.setdefault(v, k)
+            if "menu_options" in steps.get(k, {}) and k not in seen_menus:
+                walk_menu(k)
+
+    walk_menu("init")
+    R.check("the options flow keeps its init menu and the submenus under it (anchor)",
+            bool(menu) and len(seen_menus) > 1, f"{len(seen_menus)} menu(s)")
 
     def labels(node, out):
         if isinstance(node, dict):
@@ -2478,7 +2490,7 @@ def page_placement_problems(corpus: dict[str, str], titles: dict[str, str],
     """(claims, wrong): italic field labels in a sentence naming a bold options page.
 
     A sentence that names one or more options pages in bold (``**Hot water**``,
-    ``**Advanced settings → Thermal model (expert)**``) and the word "page"
+    ``**Heating system & building → Thermal model & zones (expert) → Thermal model (expert)**``) and the word "page"
     places every italic field label in it on one of those pages; the field's
     real page is the step whose form renders the label.
     """
@@ -5063,8 +5075,14 @@ def menu_title_mismatches(strings: dict) -> tuple[int, list[str]]:
         steps = strings.get(flow, {}).get("step", {})
         for body in steps.values():
             for key, label in (body.get("menu_options") or {}).items():
+                if key == "back":
+                    continue
                 title = steps.get(key, {}).get("title")
                 if title is None:
+                    # A submenu a menu opens must carry the title that names it.
+                    if "menu_options" in steps.get(key, {}):
+                        pairs += 1
+                        bad.append(f"{flow}.step.{key}: menu {label!r}, no title")
                     continue
                 pairs += 1
                 if title != label:

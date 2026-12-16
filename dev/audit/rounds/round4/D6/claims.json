@@ -245,16 +245,16 @@
  {
   "id": "C28",
   "source": "docs/configuration.md",
-  "claim": "ten on the first menu and eighteen more behind Advanced settings",
+  "claim": "a three-level menu whose first level has seven entries",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=(10, 18) measured=(10, 18)",
+  "result": "documented=(3, 7) measured=(3, 7)",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C29",
   "source": "docs/architecture.md:module map",
-  "claim": "config_flow.py -- Setup flow plus 28 option pages behind two menus",
+  "claim": "config_flow.py -- Setup flow plus 28 option pages in a three-level menu",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
   "result": "documented=28 measured=28",
   "verdict": "true",

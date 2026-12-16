@@ -1035,11 +1035,17 @@ def _prod_mod(name: str):
     raise ImportError(name)
 
 
-def option_step_ids(pages=None) -> tuple[str, ...]:
-    """``init``, ``advanced``, then every ``_OPTION_PAGES`` step. Derived."""
-    if pages is None:
-        pages = _prod_mod("config_flow")._OPTION_PAGES
-    return ("init", "advanced") + tuple(page.step for page in pages)
+def option_step_ids(nodes=None) -> tuple[str, ...]:
+    """``init``, every submenu id, then every leaf page step of
+    ``_MENU_NODES`` ("back" is an entry, not a step to open). Derived."""
+    if nodes is None:
+        nodes = _prod_mod("config_flow")._MENU_NODES
+    menu = _prod_mod("settings_index").Menu
+    return (
+        ("init",)
+        + tuple(n.step for n in nodes if isinstance(n, menu))
+        + tuple(n.step for n in nodes if not isinstance(n, menu))
+    )
 
 
 def load_services_catalog(path: Path | None = None) -> dict:
@@ -1246,9 +1252,10 @@ def option_resubmit(step: str, current: dict) -> dict:
     are flat. Home Assistant validates the shown schema before the handler
     runs, so a flat resubmit is ``InvalidData`` on every grouped page.
     Four pages save nothing and show no after-save choice, so each posts
-    ``{}``. ``setup_overview`` returns the first menu. So do the find and
-    text pages (#4244). ``factory_reset`` is unconfirmed by it and returns the
-    advanced menu; the after-save key alone is ``InvalidData`` there (#3047).
+    ``{}``. ``setup_overview`` and ``all_settings`` return their menu
+    (``menu_overview_setup``), ``find_setting`` an empty submit the first
+    menu (#4244). ``factory_reset`` is unconfirmed by it and returns
+    ``menu_learning_system``; the after-save key alone is ``InvalidData`` there (#3047).
     ``tests/config_flow_steps.py`` applies every page's shown schema to this
     payload, so a fifth such page fails there, not only here.
     """
@@ -1903,32 +1910,38 @@ def _growth_snapshot(hass) -> tuple[int, int, int]:
     )
 
 
-async def _async_open_options_step(hass, entry, step: str, advanced: frozenset[str]):
+async def _async_open_options_step(hass, entry, step: str, nodes=None):
+    """Open ``step`` by picking each menu entry down its parent chain from init."""
+    cf = _prod_mod("config_flow")
+    nodes = cf._MENU_NODES if nodes is None else nodes
+    settings_index = _prod_mod("settings_index")
+    chain = [step]
+    while chain[0] != "init":
+        parent = settings_index.parent_of(nodes, chain[0])
+        if parent == "init":
+            break
+        chain.insert(0, parent)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     if step == "init":
         return result
-    if step == "advanced" or step in advanced:
+    for hop in chain:
         result = await hass.config_entries.options.async_configure(
-            _flow_id(result), {"next_step_id": "advanced"}
+            _flow_id(result), {"next_step_id": hop}
         )
-        if step == "advanced":
-            return result
-    return await hass.config_entries.options.async_configure(
-        _flow_id(result), {"next_step_id": step}
-    )
+    return result
 
 
 async def _async_check_a5_options(checks: Checks, hass, entry) -> None:
     cf = _prod_mod("config_flow")
-    expected = option_step_ids(cf._OPTION_PAGES)
-    advanced = frozenset(page.step for page in cf._OPTION_PAGES if page.menu == cf._ADVANCED)
+    expected = option_step_ids(cf._MENU_NODES)
+    menus = ("init", *(n.step for n in cf._MENU_NODES if isinstance(n, _prod_mod("settings_index").Menu)))
     before = stored_effective(entry.data, entry.options)
     results = []
     for step in expected:
         try:
-            result = await _async_open_options_step(hass, entry, step, advanced)
+            result = await _async_open_options_step(hass, entry, step)
             kind = _flow_kind(result)
-            if step not in ("init", "advanced") and kind == "form":
+            if step not in menus and kind == "form":
                 current = {**dict(entry.data), **dict(entry.options)}
                 for payload in option_resubmits(step, current):
                     result = await hass.config_entries.options.async_configure(
@@ -2264,14 +2277,14 @@ async def _async_check_hb(checks: Checks, hass, entry) -> None:
     values = hb_values(float(current()[HB_KEY]), 1 + HB_MENU_SAVES)
 
     async def untouched():
-        result = await _async_open_options_step(hass, entry, HB_PAGE, frozenset())
+        result = await _async_open_options_step(hass, entry, HB_PAGE)
         await flows.async_configure(_flow_id(result), option_resubmit(HB_PAGE, current()))
-        result = await _async_open_options_step(hass, entry, HB_PAGE, frozenset())
+        result = await _async_open_options_step(hass, entry, HB_PAGE)
         flows.async_abort(_flow_id(result))
         await _async_hb_settle(hass, eid)
 
     async def changed():
-        result = await _async_open_options_step(hass, entry, HB_PAGE, frozenset())
+        result = await _async_open_options_step(hass, entry, HB_PAGE)
         await flows.async_configure(_flow_id(result), heartbeat_payload(
             HB_PAGE, current(), HB_KEY, values[0], const.AFTER_SAVE_CLOSE))
         await _async_hb_settle(hass, eid)

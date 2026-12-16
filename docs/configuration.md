@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 28 options pages behind two menus
+- [Changing settings later](#changing-settings-later) — the 28 options pages in a three-level menu
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -208,7 +208,7 @@ That is the whole questionnaire path — the two-zone and solar pages are skippe
 deliberately. Their fields, once written, are what switches the two-zone model
 on, and a fresh install should not be given a two-zone model it did not ask
 for. If your house does have two independently modelled floors, turn it on
-afterwards on **Advanced settings → Thermal model (expert)**.
+afterwards on **Heating system & building → Thermal model & zones (expert) → Thermal model (expert)**.
 
 #### Thermal model & optimization
 
@@ -311,50 +311,70 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **28 pages**: ten on the first menu, and eighteen more behind
-**Advanced settings**. Three of the ten save nothing — *Your system, as
-configured* and *All settings as text* are read-only, and *Find a setting*
-only opens another page — and the last advanced page, *Reset to factory defaults*, is an
-action behind a confirmation rather than settings. Each page saves on its own, so changing one setting never touches
+There are **28 pages** in a three-level menu whose first level has seven
+entries: six groups and *Find a setting*. A group opens a menu of its pages,
+and two groups hold a further group, so a page can sit two levels down; every
+menu below the first ends with a *Back* entry. Three of the pages save
+nothing — *Your system, as configured* and *All settings as text* are
+read-only, and *Find a setting* only opens another page — and one more,
+*Reset to factory defaults*, is an action behind a confirmation rather than
+settings. Each page saves on its own, so changing one setting never touches
 another page's values. Every page also ends with one shared navigation
 control, described once here rather than twenty-three times below:
 
 | Setting | Default | Choices | What it means |
 |---|---|---|---|
-| After saving | Menu | Menu / Close | Saving writes through immediately; this chooses where the dialog goes next. *Menu* returns to the section menu — the advanced menu on the advanced pages — so you can change settings on several pages without reopening the dialog. *Close* saves and closes. The choice itself is never stored. |
+| After saving | Menu | Menu / Close | Saving writes through immediately; this chooses where the dialog goes next. *Menu* returns to the menu the page belongs to, so you can change settings on several pages without reopening the dialog. *Close* saves and closes. The choice itself is never stored. |
 
-| First menu | What lives there |
+Each first-level entry and the pages it opens (a page two levels down is noted in its description as sitting under its group):
+
+| System overview & setup | What lives there |
 |---|---|
 | Your system, as configured | A read-only picture of your setup, drawn from the same description the card's setup tab uses |
-| Find a setting | Opens the page a setting lives on, picked from a list or matched from a word of its name or description |
-| All settings as text | Every current setting, one line each, to read or copy |
-| Comfort and temperatures | The temperature band, the heating day, weekend and holiday profiles, and the mold guard |
-| Hot water | Time frames, the temperatures the tank is held to, and anti-legionella |
-| Savings vs comfort | The weights, the interval, what a compressor start costs, and caution with guessed prices |
-| Grid peak tariff | The monthly capacity charge and the clock it is measured on |
-| Away and holiday mode | An occupancy source, a holiday calendar, and the two setback temperatures |
-| Pre-fill from a heat pump device | Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved |
 | Quick setup | The one-page house questions from [initial setup](#initial-setup), pre-filled with this entry's own answers: change one and submit to re-derive the thermal model; untouched, nothing is written |
+| Pre-fill from a heat pump device | Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved |
+| AI setup assistant | Copy a redacted brief to an external assistant and review pasted `hpo-suggest/1` suggestions before saving |
+| All settings as text | Every current setting, one line each, to read or copy |
 
-| Advanced settings | What lives there |
+| Find a setting | What lives there |
+|---|---|
+| Find a setting | Opens the page a setting lives on, picked from a list or matched from a word of its name or description |
+
+| Comfort & hot water | What lives there |
+|---|---|
+| Comfort and temperatures | The temperature band, the heating day, weekend and holiday profiles, and the mold guard |
+| Away and holiday mode | An occupancy source, a holiday calendar, and the two setback temperatures |
+| Room thermometers | Optional room thermostats or temperature sensors: their average and spread, and whether a cold room raises the planned minimum |
+| Hot water | Time frames, the temperatures the tank is held to, and anti-legionella |
+| Hot water tank and inlet | Under **Hot water tank & circulation**. Volume, daily draw, inlet water, greywater, disinfection extras |
+| Hot water circulation | Under **Hot water tank & circulation**. The DHW loop pump and its lead time |
+
+| Savings, grid & solar | What lives there |
+|---|---|
+| Savings vs comfort | The weights, the interval, what a compressor start costs, and caution with guessed prices |
+| Grid peak tariff | Under **Grid tariffs & fuse protection**. The monthly capacity charge and the clock it is measured on |
+| Transfer fees and contract | Under **Grid tariffs & fuse protection**. DSO product, per-kWh fees, the fixed-contract comparison |
+| Fuse and peak guards | Under **Grid tariffs & fuse protection**. Main fuse, the fuse cap, the live peak guard, the heat pump's silent mode |
+| Solar panels | Array size, efficiency, export compensation |
+
+| Heating system & building | What lives there |
+|---|---|
+| Heating system and heat storage | Mixing valve, buffer tank, wood furnace, the heating circulation pump |
+| Building type and emitters | The questionnaire again, plus windows and weather sensitivity |
+| Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
+| Thermal model (expert) | Under **Thermal model & zones (expert)**. The raw single-zone masses, losses, COP and power limits |
+| Two-zone model | Under **Thermal model & zones (expert)**. The two-zone switch and the per-floor numbers |
+
+| Sensors & heat pump | What lives there |
 |---|---|
 | Sensors and entities | Price source, weather, room and tank sensors, the on/off switch |
 | Power and solar sensors | Irradiance, the three power/energy meters, compressor frequency |
 | Heat pump telemetry | Mode, defrost, online, fault |
-| Room thermometers | Optional room thermostats or temperature sensors: their average and spread, and whether a cold room raises the planned minimum |
-| Heating system and heat storage | Mixing valve, buffer tank, wood furnace, the heating circulation pump |
-| Building type and emitters | The questionnaire again, plus windows and weather sensitivity |
-| Thermal model (expert) | The raw single-zone masses, losses, COP and power limits |
-| Two-zone model | The two-zone switch and the per-floor numbers |
-| Hot water tank and inlet | Volume, daily draw, inlet water, greywater, disinfection extras |
-| Hot water circulation | The DHW loop pump and its lead time |
-| Solar panels | Array size, efficiency, export compensation |
+
+| Learning, diagnostics & reset | What lives there |
+|---|---|
 | Self-learning and diagnostics | The staleness watchdog, comfort learning, identification, the price prior and a week of debug data |
 | Advanced learning features | Outage recovery, weather/plant learners, curve learning |
-| Fuse and peak guards | Main fuse, the fuse cap, the live peak guard, the heat pump's silent mode |
-| Transfer fees and contract | DSO product, per-kWh fees, the fixed-contract comparison |
-| Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
-| AI setup assistant | Copy a redacted brief to an external assistant and review pasted `hpo-suggest/1` suggestions before saving |
 | Reset to factory defaults | The settings, the learned values, or both, back to a fresh installation; undone by `restore_learned_snapshot` |
 
 ### Your system, as configured
@@ -428,9 +448,9 @@ Four mold-guard fields complete the page:
 
 ### Hot water
 
-The first-menu page is the schedule and the temperatures the tank is held
-to. Tank size, inlet water and the circulation pumps live on their own
-advanced pages.
+This page, under **Comfort & hot water**, is the schedule and the temperatures
+the tank is held to. Tank size, inlet water and the circulation pumps live on
+their own pages under **Comfort & hot water → Hot water tank & circulation**.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
@@ -522,7 +542,7 @@ warmth.
 The monthly capacity charge. Many grid companies bill on your highest hours,
 which means stacking hot water and space heating into the same cheap hour can
 cost more than it saves. Transfer fees, the main fuse and the live peak guard
-are on their own advanced pages.
+are on their own pages under **Savings, grid & solar → Grid tariffs & fuse protection**.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
@@ -1405,8 +1425,8 @@ energy meter beside it, which the page checks.
 
 ### Hot water tank and inlet
 
-Tank size, daily draw, inlet water and the disinfection extras. The first-menu
-**Hot water** page is the schedule and the hold temperatures.
+Tank size, daily draw, inlet water and the disinfection extras. The
+**Comfort & hot water → Hot water** page is the schedule and the hold temperatures.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
@@ -1566,7 +1586,7 @@ Copies a redacted configuration brief and prompt for an external AI assistant an
 
 | Setting | Default | What it means |
 |---|---|---|
-| Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON object from your external AI assistant (at most 12 items) and submit to review each proposed change. Leave empty to return to Advanced settings. |
+| Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON object from your external AI assistant (at most 12 items) and submit to review each proposed change. Leave empty to return to **System overview & setup**. |
 
 As cited capability guidance (estimated, not a measured floor in this repository): any assistant producing one `hpo-suggest/1` JSON object works for copy/paste; for local or self-hosted models, size at least an 8k-token context window (estimated at ~3 bytes per token for the 12 kB prompt-plus-brief cap) and ~7B-parameter class or larger for JSON schema reliability.
 

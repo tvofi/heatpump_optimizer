@@ -15598,7 +15598,7 @@ R.check(
     "the options step shows the scope and the confirmation; unconfirmed, nothing changes (null control)",
     _fr_cancel[0]["type"] == "form" and _fr_cancel[0]["step_id"] == "factory_reset"
     and set(map(str, _fr_cancel[0]["data_schema"].schema)) == {"scope", "confirm"}
-    and _fr_cancel[1]["type"] == "menu" and _fr_cancel[1]["step_id"] == "advanced"
+    and _fr_cancel[1]["type"] == "menu" and _fr_cancel[1]["step_id"] == "menu_learning_system"
     and _fr_cancel[2] == (False, False) and _fr_cancel[3].unloaded == [] and _fr_cancel[3].set_up == [],
     f"{_fr_cancel[1]}, changed {_fr_cancel[2]}",
 )
@@ -15654,9 +15654,10 @@ R.check(
     f"{_fr_off[1]}, changed {_fr_off[2]}",
 )
 R.check(
-    "the advanced menu offers the reset, labelled by the translations",
-    "factory_reset" in _fr_flow.HeatPumpOptimizerOptionsFlow._ADVANCED_MENU
-    and all(_fi_json.loads(_FrPath(p).read_text())["options"]["step"]["advanced"]["menu_options"].get("factory_reset")
+    "the learning menu offers the reset, labelled by the translations",
+    "factory_reset" in _fr_flow.settings_index.menu_children(
+        _fr_flow._MENU_NODES, "menu_learning_system")
+    and all(_fi_json.loads(_FrPath(p).read_text())["options"]["step"]["menu_learning_system"]["menu_options"].get("factory_reset")
             for p in ("custom_components/heatpump_optimizer/strings.json",
                       *(f"custom_components/heatpump_optimizer/{c}" for c in SHIPPED_CATALOGUES))),
 )
