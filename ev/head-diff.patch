@@ -1,0 +1,22 @@
+diff --git a/tools/ci/selftest_closures.json b/tools/ci/selftest_closures.json
+index fe81c278e1..f4c2de45ae 100644
+--- a/tools/ci/selftest_closures.json
++++ b/tools/ci/selftest_closures.json
+@@ -6980,6 +6980,7 @@
+     "tests/plants.py",
+     "tests/profiles.py",
+     "tests/replay.py",
++    "tests/replay_cost_draws.tsv",
+     "tests/rolling.py",
+     "tests/run.sh",
+     "tests/stress.py",
+@@ -7209,7 +7210,8 @@
+     "tools/policy/vendor/package.json"
+    ],
+    "dirs": [
+-    "tests"
++    "tests",
++    "tests/hastub"
+    ],
+    "index": true,
+    "objects": false,
