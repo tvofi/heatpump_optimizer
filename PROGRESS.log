@@ -3,3 +3,4 @@
 1797417429 CKPT features freeze netted out (30251e90); replay base/head runs 1 of 3 done snapshot cd2d11119856
 1797417716 HB alive
 1797418321 HB alive
+1797418362 CKPT replay 3x base/head done; entities head+base running snapshot 3ad9437ad7e5
