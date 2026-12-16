@@ -960,7 +960,7 @@ Full theory, with every mechanism and its defaults:
 ## Changing settings after setup
 
 Open the integration and choose **Configure**. Instead of one long form you get a
-menu of 28 pages — 26 with fields to fill in plus two read-only pages, an
+menu of 29 pages — 27 with fields to fill in plus two read-only pages, an
 overview of your system and every setting as text — and each settings page
 saves independently. The pages you revisit sit at the top; everything you
 typically set once lives one click further, under **Advanced settings**.
