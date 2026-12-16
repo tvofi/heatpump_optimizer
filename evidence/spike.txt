@@ -1,0 +1,12 @@
+  REFUSED  replay_cuts: the first cut of tests/replay.py COST_CUTS, unperturbed, is already red, so nothing is measured
+RESULT read=0 ignored=0 declared_none=0 blind=0 dead=0 refused=1 runs=0 seconds=0.3
+FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+--- head grader copied in
+  read     replay_cuts fixture
+  read     replay_cuts metric
+  read     replay_cuts from
+  read     replay_cuts factor
+  ignored  replay_cuts commit
+  BLIND    replay_cuts `evidence` = "17bb738485^ against 17bb738485, the synthetic replay's clean cpu_ratio, alternating order, one 4-core Linux box (ruler 26.7-31.0 ms): post/pre medians 0.87, not the CI classes' 0.61-0.66. The cut removes a per-minimize library rescan whose cost is the runner's, not the code's, so the box bounds the direction and the factor is CI's; tools/audit/seat/replay_draws.py interleave re-runs the box arm": perturbed, tests/replay.py level_shift_offenders + derive_cost_classes over cost_draws stays green
+RESULT read=4 ignored=1 declared_none=0 blind=1 dead=0 refused=0 runs=6 seconds=0.4
+FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
