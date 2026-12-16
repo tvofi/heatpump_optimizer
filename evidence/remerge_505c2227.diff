@@ -1,0 +1,42 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 16814 + both deltas = 16802
+  max_class_loc: 7529 + both deltas = 7517
+  module_excess_loc: 21530 + both deltas = 21539
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: refused tests/golden/claimed_drift.txt
+CONFLICTING CLAIMS: both sides rewrote the same scenario's claims
+  config_flow: this branch ['R11-D12-tank-ambient-entity: the heat-storage page\'s plant_room section gains buffer_room_temp_entity (an optional temperature-sensor EntitySelector, no default), so the seed and the seeded and plain renders each gain one field, and the find_setting page\'s setting select (main\'s settings index) gains the option building/buffer_room_temp_entity in both the plain and the seeded render (216 to 217 and 241 to 242 options); every moved leaf (5: the 3 fields "present on one side only", ADDED at this head, and the 2 option lists, one entry added and none removed) belongs to this setting. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture configures the sensor, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.']; the merge brings in (deleted)
+A claim excuses one release's golden diff and is written for
+that diff alone, and a may-drift line exempts its fixture, so no
+rule says which of two lines is meant. Every other scenario and
+fixture merges per side. Resolve these by hand: keep the lines
+that describe THIS branch's diff and delete the rest.
+LEDGER-MERGE: resolved tests/closures.json
+commit 505c222757d68be102cb26b560d7cc8d69d739a9
+Merge: c9c2ead7ee 5c7dbfa97d
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Dec 13 09:41:59 2026 +0000
+
+    Merge origin/main (5c7dbfa97d, v10.4.5 stamp) into fix/r11-d12-tank-ambient-entity
+    
+    Conflicts: tests/golden/config_flow.json re-recorded at the merged tree
+    (golden.py --record --only config_flow); tests/golden/claimed_drift.txt
+    takes main's file plus this branch's config_flow claim at claims-for 10.4.5.
+
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+remerge CONFLICT (content): Merge conflict in tests/golden/claimed_drift.txt
+index 7e2f7c169e..62ce11ce63 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -67,10 +67,7 @@
+ # v10.4.5: find a setting, restart hand-back grace, DHW running signal, two-zone, clamped and peak-guard fixes. The stamp empties the list; the
+ # next branch restates its own footprint, claims included.
+ #
+-<<<<<<< tests/golden/claimed_drift.txt (this branch)
+-config_flow # R11-D12-tank-ambient-entity: the heat-storage page's plant_room section gains buffer_room_temp_entity (an optional temperature-sensor EntitySelector, no default), so the seed and the seeded and plain renders each gain one field, and the find_setting page's setting select (main's settings index) gains the option building/buffer_room_temp_entity in both the plain and the seeded render (216 to 217 and 241 to 242 options); every moved leaf (5: the 3 fields "present on one side only", ADDED at this head, and the 2 option lists, one entry added and none removed) belongs to this setting. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture configures the sensor, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
+-=======
+->>>>>>> tests/golden/claimed_drift.txt (incoming)
++config_flow # R11-D12-tank-ambient-entity: the heat-storage page's plant_room section gains buffer_room_temp_entity (an optional temperature-sensor EntitySelector, no default), so the seed and the seeded and plain renders each gain one field, and the find_setting page's setting select (main's settings index) gains the option building/buffer_room_temp_entity in both the plain and the seeded render (214 to 215 and 241 to 242 options, measured against main 5c7dbfa97d); every moved leaf (5: the 3 fields "present on one side only", ADDED at this head, and the 2 option lists, one entry added and none removed) belongs to this setting. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture configures the sensor, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
+ # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+ # (option (a)): the move's margin is inside the noise band (objective rel
+ # -1.2171e-03, deterministic on one box), so which runner sees it move is the
