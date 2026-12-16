@@ -1,0 +1,6 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(tests/assistant.py recorded 2s, this host's baseline 2.2s))
+PROOF custom_components/heatpump_optimizer/assistant.py:406 GUARD_OFF: killed by tests/assistant.py, which the diff changed; green on the head and on an inert edit
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(tests/assistant.py recorded 2s, this host's baseline 2.2s))
+PROOF custom_components/heatpump_optimizer/assistant_flow.py:177 GUARD_OFF: killed by tests/assistant.py, which the diff changed; green on the head and on an inert edit
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(tests/assistant.py recorded 2s, this host's baseline 2.0s))
+PROOF custom_components/heatpump_optimizer/config_flow.py:1780 LINE_REVERT: killed by tests/assistant.py, which the diff changed; green on the head and on an inert edit
