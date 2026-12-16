@@ -48733,6 +48733,7 @@ _R11_CL_REGISTRY = {
     ('pump_mode.py', '_fold'): ('non_parameter', 'pump mode schedule transition state'),
     ('pump_signals.py', 'observed_duty'): ('non_parameter', 'pump duty reader; learns no parameter'),
     ('room_record.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('scenario_offer.py', 'async_save_offer_state'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('sensor.py', '_learner_row'): ('non_parameter', 'sensor entity row formatter; learns no parameter'),
     ('services.py', 'handle_factory_reset'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('services.py', 'handle_restore_snapshot'): ('non_parameter', _R11_CL_WHY["orch"]),
