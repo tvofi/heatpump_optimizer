@@ -1074,7 +1074,7 @@ async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None, 
     replayed = await _hybrid_replayed(coord, interval, step, _interval_measured_heat_kw(coord))
     settled_step = hybrid_source.settlement_step(ctx._config, coord._pending_prediction)
     settled = replayed if interval is not None and settled_step == step else await _hybrid_replayed(
-        coord, (interval or _settlement_span(coord, opening, opening_at)) if settled_step else None, settled_step, None)
+        coord, (interval or _settlement_span(coord._pending_prediction, opening, opening_at)) if settled_step else None, settled_step, None)
     hybrid_source.observe(coord, interval=replayed, settled=settled)
 
 
@@ -1093,11 +1093,11 @@ async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: An
         return None
 
 
-def _settlement_span(coord: Any, opening: Any, opening_at: datetime | None) -> FabricInterval | None:
-    """The settled interval the fabric gates did not close, from ``opening`` to now at the commanded
+def _settlement_span(pending: dict[str, Any] | None, opening: Any, opening_at: datetime | None) -> FabricInterval | None:
+    """The settled interval the fabric gates did not close, from ``opening`` to now at ``pending``'s commanded
     space power (the settlement's own fallback); ``None`` without an opening or where the settlement pairs none."""
-    now, pending = dt_util.now(), coord._pending_prediction or {}
-    if opening is None or opening_at is None or "when" not in pending or not pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= 0.0:
+    now = dt_util.now()
+    if not pending or "when" not in pending or opening is None or opening_at is None or not pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= 0.0:
         return None
     return FabricInterval(opening, opening_at, now, dt_h, _planned_split(pending)[0])
 

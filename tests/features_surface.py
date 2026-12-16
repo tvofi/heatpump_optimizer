@@ -2758,7 +2758,6 @@ R.check(
 # the last solve. Each is replayed under the source its settlement opened with, so the month
 # keeps a saving. A source available with no price still states none: the null control.
 import asyncio as _hs_aio  # noqa: E402
-from types import SimpleNamespace as _hs_ns  # noqa: E402
 from heatpump_optimizer.inputs import InputReader as _HsInReader  # noqa: E402
 
 
@@ -2910,11 +2909,10 @@ def _hs_r3_spans():
         for i in range(51):
             now = t0 + timedelta(minutes=3 * i)
             _hs_dt.freeze(now)
-            c = _hs_ns(_pending_prediction={"when": t0, "space_power": 1.0, "dhw_power": 2.0})
-            span = _hs_cm._settlement_span(c, "opening", t0)
+            span = _hs_cm._settlement_span({"when": t0, "space_power": 1.0, "dhw_power": 2.0}, "opening", t0)
             out.append((i * 0.05, span is not None, _hs_cm.pairs_interval(i * 0.05), span and span.power))
         _hs_dt.freeze(t0 + timedelta(minutes=15))  # a paired settlement whose opening is stamped now spans nothing
-        out.append((0.25, _hs_cm._settlement_span(_hs_ns(_pending_prediction={"when": t0}), "opening",
+        out.append((0.25, _hs_cm._settlement_span({"when": t0}, "opening",
                                                   t0 + timedelta(minutes=15)) is not None, False, None))
     finally:
         _hs_dt.freeze(None)
