@@ -1,13 +1,12 @@
-# Target PR #4295 head: 72302d372700a08ab742bba535c8a99bc85d4f76
-# Merge-base: 3a8d14d2e8491715a8117198428017d6e0f8b177
 
 === DEFECT 1: Coordinator real-cycle hybrid settlement probes ===
-[A1_after_clean_space_interval] obs_interval=(5.440625000000002, 2.752083333333335) fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[A1_after_clean_space_interval] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
 [A2_after_DHW_interval] obs_interval=None fuel_sek={'hybrid': 2.72} savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.25, 'count': 1} basis={'sum': 1.0, 'count': 1}
 [A3_after_4_clean_intervals_still_poisoned] obs_interval=(5.440624999999997, 2.7713338702351757) fuel_sek={'hybrid': 13.6} savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.25, 'count': 1} basis={'sum': 1.0, 'count': 1}
-[B1_before_short_refresh] obs_interval=(5.440625000000002, 2.752083333333335) fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+[B1_before_short_refresh] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
 [B2_after_5min_refresh] obs_interval=None fuel_sek={'hybrid': 2.72} savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.08333333333333333, 'count': 1} basis={'sum': 1.0, 'count': 1}
-[C1_before_disable] obs_interval=(5.440625000000002, 2.752083333333335) fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[C1_before_disable] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
 [C1_after_disable_between_t0_t1] obs_interval=None fuel_sek={'hybrid': 2.72} savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.25, 'count': 1} basis={'sum': 1.0, 'count': 1}
 [C2_before_first_solve_observed_reading_None] obs_interval=None fuel_sek=None savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.25, 'count': 1} basis={'sum': 1.0, 'count': 1}
 [C3_cooling_starts_between_t0_t1] obs_interval=None fuel_sek={'hybrid': 2.72} savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.25, 'count': 1} basis={'sum': 1.0, 'count': 1}
