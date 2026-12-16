@@ -1,2 +1,3 @@
 1797455557 INIT r11-outside-hybrid-source-p4-4295-r4-1216
 1797455565 HB alive
+1797455670 CKPT span bound by pairs_interval; probe 100/120 estimated snapshot 6d387fdb401d
