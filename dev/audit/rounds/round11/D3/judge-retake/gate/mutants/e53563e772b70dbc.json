@@ -1,0 +1,1 @@
+{"kind": "CMP_BOUND", "file": "custom_components/heatpump_optimizer/optimizer.py", "line": 4229, "old": "        solar_peak_mask = solar_radiation > 200.0", "new": "        solar_peak_mask = solar_radiation >= 200.0", "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory CMP_BOUND ed2d6ba6"}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/binary_sensor.py:MoldFloorBreachBinarySensor._plan_outdoor_now CMP_BOUND 689fc3e1",
+  "killed_by": "tests/entities.py",
+  "old": "            if dt_util.as_utc(start) <= now < dt_util.as_utc(end):",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --in-place --spec` (NULL survived): CMP_BOUND (`if dt_util.as_utc(start) < now < dt_util.as_utc(end):` and `if dt_util.as_utc(start) <= now <= dt_util.as_utc(end):`) each took tests/entities.py from rc=0 to rc=1 on the check 'at a step boundary the step starting there covers now, not the one ending'. Each of the 2 sites under this anchor was killed."
+}

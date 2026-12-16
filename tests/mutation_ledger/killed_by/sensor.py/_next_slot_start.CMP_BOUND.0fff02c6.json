@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:_next_slot_start CMP_BOUND 0fff02c6",
+  "killed_by": "tests/entities.py",
+  "old": "    return slots[1 if opens else 0].get(\"start\") if len(slots) > opens else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return slots[1 if opens else 0].get(\"start\") if len(slots) >= opens else None`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=1."
+}

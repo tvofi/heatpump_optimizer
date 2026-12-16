@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._immersion_dhw_margin CMP_BOUND 0c70935f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if when >= cutoff:",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`if when > cutoff:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

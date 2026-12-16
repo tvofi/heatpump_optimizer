@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_approach.py:_tally CMP_BOUND 20b05b7e",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= _TALLY_MAX",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return isinstance(value, int) and not isinstance(value, bool) and 0 < value <= _TALLY_MAX`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

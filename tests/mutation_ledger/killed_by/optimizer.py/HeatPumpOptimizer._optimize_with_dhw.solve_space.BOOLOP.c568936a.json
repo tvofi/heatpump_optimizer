@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw.solve_space BOOLOP c568936a",
+  "killed_by": "tests/features_plan.py",
+  "old": "                *(() if arm == _BOTH and first is None else (arm, first)),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`*(() if arm == _BOTH or first is None else (arm, first)),`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
+}

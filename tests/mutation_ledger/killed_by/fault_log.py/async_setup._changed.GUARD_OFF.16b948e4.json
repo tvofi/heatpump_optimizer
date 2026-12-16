@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fault_log.py:async_setup._changed GUARD_OFF 16b948e4",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if not rec.closed:",
+  "reason": "Re-measured 2026-11-29 when the fault-record span moved from tests/features.py to tests/features_surface.py: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=7. First recorded by `mutation_table.py --pin-killed` against tests/features.py."
+}

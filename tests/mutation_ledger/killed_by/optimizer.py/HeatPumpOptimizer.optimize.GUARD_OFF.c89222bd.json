@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize GUARD_OFF c89222bd",
+  "killed_by": "tests/features.py",
+  "old": "        if repair_caps is not None:",
+  "reason": "GUARD_OFF (`if False:`) run by hand on the #234 block of tests/features.py (`features_block.py`, from `# #234: extra_starts must be` to `# The recommendation is surfaced`): ok=4 at the head, 2 of 3 FAILED under the mutant (the cap-tighten re-solve never passed extra_starts into _solve, and the seeded arm never ran). The line replaces `if power_caps is not None and throttling:`, whose GUARD_OFF row tests/features.py held."
+}

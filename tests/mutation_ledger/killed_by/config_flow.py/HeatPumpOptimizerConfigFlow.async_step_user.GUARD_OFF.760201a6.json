@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_user GUARD_OFF 760201a6",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "                    if verdict == \"invalid_auth\":",
+  "reason": "Recorded by R11-MUTPIN-config-flow: `mutation_table.py --anchor '<this anchor>' --scripts tests/config_flow_steps.py` at a5dbe3d3a0 printed killed by tests/config_flow_steps.py for GUARD_OFF (`if False:`), beside its comment-only null control surviving."
+}

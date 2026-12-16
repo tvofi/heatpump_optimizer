@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:<module> GUARD_OFF e1433e05",
+  "old": "if TYPE_CHECKING:",
+  "reason": "Equivalent (GUARD_OFF, `if TYPE_CHECKING:` -> `if False:`): the block imports ThermalModel, ThermalParameters and ThermalState for annotations only, and the module has `from __future__ import annotations`, so no annotation is evaluated at run time and no name the block binds is read outside one; the import exists for type checkers, which read the source, not the run. Survival measured by `tools/audit/seat/mutant_run.py --spec` against the R11-OUTSIDE-HYBRID-SOURCE block of tests/features.py, which kills every other arm of the same expression.",
+  "verdict": "equivalent"
+}

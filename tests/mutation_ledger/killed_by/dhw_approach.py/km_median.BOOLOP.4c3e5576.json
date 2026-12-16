@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_approach.py:km_median BOOLOP 4c3e5576",
+  "killed_by": "tests/features_plan.py",
+  "old": "        events = sum(1 for s in samples if s.passed and s.minutes == t)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`events = sum(1 for s in samples if s.passed or s.minutes == t)`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=7."
+}

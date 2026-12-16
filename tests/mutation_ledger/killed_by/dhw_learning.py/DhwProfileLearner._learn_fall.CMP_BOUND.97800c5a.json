@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner._learn_fall CMP_BOUND 97800c5a",
+  "killed_by": "tests/features_inputs.py",
+  "old": "                                         weekend=fall.now.weekday() >= 5)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`weekend=fall.now.weekday() > 5)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

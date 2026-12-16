@@ -1,0 +1,99 @@
+#3737 R11-CARRY-DRAWMAP rc=1
+    OWED carry: R11-CARRY-DRAWMAP carry[0] has no disposition line: mark-carry R11-CARRY-DRAWMAP 0 implemented 35402f781750 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CARRY-DRAWMAP carry[1] has no disposition line: mark-carry R11-CARRY-DRAWMAP 1 implemented 35402f781750 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CARRY-DRAWMAP carry[2] has no disposition line: mark-carry R11-CARRY-DRAWMAP 2 implemented 35402f781750 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CARRY-DRAWMAP carry[3] has no disposition line: mark-carry R11-CARRY-DRAWMAP 3 implemented 35402f781750 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CARRY-DRAWMAP carry[4] has no disposition line: mark-carry R11-CARRY-DRAWMAP 4 implemented 35402f781750 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CARRY-DRAWMAP carry[5] has no disposition line: mark-carry R11-CARRY-DRAWMAP 5 implemented 35402f781750 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CARRY-DRAWMAP carry[6] has no disposition line: mark-carry R11-CARRY-DRAWMAP 6 implemented 35402f781750 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CARRY-DRAWMAP carry[7] has no disposition line: mark-carry R11-CARRY-DRAWMAP 7 implemented 35402f781750 | moved <GROUP> | dismissed <why>
+    ... 8 more
+#3728 R11-SEAM-kernel-step rc=1
+    OWED carry: R11-SEAM-kernel-step carry[0] has no disposition line: mark-carry R11-SEAM-kernel-step 0 implemented 4ebd430fbff9 | moved <GROUP> | dismissed <why>
+#3812 R11-SEAM-actuation-release rc=1
+    OWED carry: R11-SEAM-actuation-release carry[0] has no disposition line: mark-carry R11-SEAM-actuation-release 0 implemented 9276ddf6b122 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-SEAM-actuation-release carry[1] has no disposition line: mark-carry R11-SEAM-actuation-release 1 implemented 9276ddf6b122 | moved <GROUP> | dismissed <why>
+#3825 R11-SEAM-tests rc=1
+    OWED carry: R11-SEAM-tests carry[0] has no disposition line: mark-carry R11-SEAM-tests 0 implemented 3210fcd7334a | moved <GROUP> | dismissed <why>
+#3738 R11-SEAM-cycle-solve rc=1
+    OWED carry: R11-SEAM-cycle-solve carry[0] has no disposition line: mark-carry R11-SEAM-cycle-solve 0 implemented f52e700df1d2 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-SEAM-cycle-solve carry[1] has no disposition line: mark-carry R11-SEAM-cycle-solve 1 implemented f52e700df1d2 | moved <GROUP> | dismissed <why>
+#3871 R11-OWNER-CARD-EXTERNAL-HEAT rc=1
+    OWED carry: R11-OWNER-CARD-EXTERNAL-HEAT carry[0] has no disposition line: mark-carry R11-OWNER-CARD-EXTERNAL-HEAT 0 implemented 34c7a3f61003 | moved <GROUP> | dismissed <why>
+#3838 R11-OUTSIDE-ROOMS-3B rc=1
+    OWED carry: R11-OUTSIDE-ROOMS-3B carry[0] has no disposition line: mark-carry R11-OUTSIDE-ROOMS-3B 0 implemented bdcfee6dcc96 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OUTSIDE-ROOMS-3B carry[1] has no disposition line: mark-carry R11-OUTSIDE-ROOMS-3B 1 implemented bdcfee6dcc96 | moved <GROUP> | dismissed <why>
+#3906 R11-PRE-TOKEN-LEDGER rc=1
+    OWED carry: R11-PRE-TOKEN-LEDGER carry[0] has no disposition line: mark-carry R11-PRE-TOKEN-LEDGER 0 implemented 8f22a3b28429 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-PRE-TOKEN-LEDGER carry[1] has no disposition line: mark-carry R11-PRE-TOKEN-LEDGER 1 implemented 8f22a3b28429 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-PRE-TOKEN-LEDGER carry[2] has no disposition line: mark-carry R11-PRE-TOKEN-LEDGER 2 implemented 8f22a3b28429 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-PRE-TOKEN-LEDGER carry[3] has no disposition line: mark-carry R11-PRE-TOKEN-LEDGER 3 implemented 8f22a3b28429 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-PRE-TOKEN-LEDGER carry[4] has no disposition line: mark-carry R11-PRE-TOKEN-LEDGER 4 implemented 8f22a3b28429 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-PRE-TOKEN-LEDGER carry[5] has no disposition line: mark-carry R11-PRE-TOKEN-LEDGER 5 implemented 8f22a3b28429 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-PRE-TOKEN-LEDGER carry[6] has no disposition line: mark-carry R11-PRE-TOKEN-LEDGER 6 implemented 8f22a3b28429 | moved <GROUP> | dismissed <why>
+#3835 R11-SEAM-learners rc=1
+    OWED carry: R11-SEAM-learners carry[0] has no disposition line: mark-carry R11-SEAM-learners 0 implemented d66452586467 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-SEAM-learners carry[1] has no disposition line: mark-carry R11-SEAM-learners 1 implemented d66452586467 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-SEAM-learners carry[2] has no disposition line: mark-carry R11-SEAM-learners 2 implemented d66452586467 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-SEAM-learners carry[3] has no disposition line: mark-carry R11-SEAM-learners 3 implemented d66452586467 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-SEAM-learners carry[4] has no disposition line: mark-carry R11-SEAM-learners 4 implemented d66452586467 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-SEAM-learners carry[5] has no disposition line: mark-carry R11-SEAM-learners 5 implemented d66452586467 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-SEAM-learners carry[6] has no disposition line: mark-carry R11-SEAM-learners 6 implemented d66452586467 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-SEAM-learners carry[7] has no disposition line: mark-carry R11-SEAM-learners 7 implemented d66452586467 | moved <GROUP> | dismissed <why>
+    ... 8 more
+#3908 R11-PREPR-STEP-TIMING rc=1
+    OWED carry: R11-PREPR-STEP-TIMING carry[0] has no disposition line: mark-carry R11-PREPR-STEP-TIMING 0 implemented fd93aa3e9b16 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-PREPR-STEP-TIMING carry[1] has no disposition line: mark-carry R11-PREPR-STEP-TIMING 1 implemented fd93aa3e9b16 | moved <GROUP> | dismissed <why>
+#3914 R11-SEAM-wallclock-dst rc=1
+    OWED carry: R11-SEAM-wallclock-dst carry[0] has no disposition line: mark-carry R11-SEAM-wallclock-dst 0 implemented cb2026c3b563 | moved <GROUP> | dismissed <why>
+#3925 R11-LATE-P2-ZONE-GATE rc=1
+    OWED carry: R11-LATE-P2-ZONE-GATE carry[0] has no disposition line: mark-carry R11-LATE-P2-ZONE-GATE 0 implemented 98541868add7 | moved <GROUP> | dismissed <why>
+#3940 R11-OWNER-FEATURES-SPLIT rc=1
+    OWED carry: R11-OWNER-FEATURES-SPLIT carry[0] has no disposition line: mark-carry R11-OWNER-FEATURES-SPLIT 0 implemented a59a1b0d9ac7 | moved <GROUP> | dismissed <why>
+#3883 R11-OWNER-STEP-KICK rc=1
+    OWED carry: R11-OWNER-STEP-KICK carry[0] has no disposition line: mark-carry R11-OWNER-STEP-KICK 0 implemented b0a4ae22dee6 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-STEP-KICK carry[1] has no disposition line: mark-carry R11-OWNER-STEP-KICK 1 implemented b0a4ae22dee6 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-STEP-KICK carry[2] has no disposition line: mark-carry R11-OWNER-STEP-KICK 2 implemented b0a4ae22dee6 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-STEP-KICK carry[3] has no disposition line: mark-carry R11-OWNER-STEP-KICK 3 implemented b0a4ae22dee6 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-STEP-KICK carry[4] has no disposition line: mark-carry R11-OWNER-STEP-KICK 4 implemented b0a4ae22dee6 | moved <GROUP> | dismissed <why>
+#3942 R11-CLOSEOUT-CLEANUP rc=1
+    OWED carry: R11-CLOSEOUT-CLEANUP carry[0] has no disposition line: mark-carry R11-CLOSEOUT-CLEANUP 0 implemented 66464081cbb2 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CLOSEOUT-CLEANUP carry[1] has no disposition line: mark-carry R11-CLOSEOUT-CLEANUP 1 implemented 66464081cbb2 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CLOSEOUT-CLEANUP carry[2] has no disposition line: mark-carry R11-CLOSEOUT-CLEANUP 2 implemented 66464081cbb2 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CLOSEOUT-CLEANUP carry[3] has no disposition line: mark-carry R11-CLOSEOUT-CLEANUP 3 implemented 66464081cbb2 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CLOSEOUT-CLEANUP carry[4] has no disposition line: mark-carry R11-CLOSEOUT-CLEANUP 4 implemented 66464081cbb2 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CLOSEOUT-CLEANUP carry[5] has no disposition line: mark-carry R11-CLOSEOUT-CLEANUP 5 implemented 66464081cbb2 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CLOSEOUT-CLEANUP carry[6] has no disposition line: mark-carry R11-CLOSEOUT-CLEANUP 6 implemented 66464081cbb2 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-CLOSEOUT-CLEANUP carry[7] has no disposition line: mark-carry R11-CLOSEOUT-CLEANUP 7 implemented 66464081cbb2 | moved <GROUP> | dismissed <why>
+    ... 10 more
+#3952 R11-RCA-CLASS-I1 rc=1
+    OWED carry: R11-RCA-CLASS-I1 carry[0] has no disposition line: mark-carry R11-RCA-CLASS-I1 0 implemented 6050fc1ffac2 | moved <GROUP> | dismissed <why>
+#3882 R11-OWNER-FROST-HOLD rc=1
+    OWED carry: R11-OWNER-FROST-HOLD carry[0] has no disposition line: mark-carry R11-OWNER-FROST-HOLD 0 implemented 6d57b453b249 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-FROST-HOLD carry[1] has no disposition line: mark-carry R11-OWNER-FROST-HOLD 1 implemented 6d57b453b249 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-FROST-HOLD carry[2] has no disposition line: mark-carry R11-OWNER-FROST-HOLD 2 implemented 6d57b453b249 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-FROST-HOLD carry[3] has no disposition line: mark-carry R11-OWNER-FROST-HOLD 3 implemented 6d57b453b249 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-FROST-HOLD carry[4] has no disposition line: mark-carry R11-OWNER-FROST-HOLD 4 implemented 6d57b453b249 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-FROST-HOLD carry[5] has no disposition line: mark-carry R11-OWNER-FROST-HOLD 5 implemented 6d57b453b249 | moved <GROUP> | dismissed <why>
+#3953 R11-SELFTEST-SCOPE-P3 rc=1
+    OWED carry: R11-SELFTEST-SCOPE-P3 carry[0] has no disposition line: mark-carry R11-SELFTEST-SCOPE-P3 0 implemented 59376231bf3c | moved <GROUP> | dismissed <why>
+    OWED carry: R11-SELFTEST-SCOPE-P3 carry[1] has no disposition line: mark-carry R11-SELFTEST-SCOPE-P3 1 implemented 59376231bf3c | moved <GROUP> | dismissed <why>
+    OWED carry: R11-SELFTEST-SCOPE-P3 carry[2] has no disposition line: mark-carry R11-SELFTEST-SCOPE-P3 2 implemented 59376231bf3c | moved <GROUP> | dismissed <why>
+    OWED carry: R11-SELFTEST-SCOPE-P3 carry[3] has no disposition line: mark-carry R11-SELFTEST-SCOPE-P3 3 implemented 59376231bf3c | moved <GROUP> | dismissed <why>
+#3955 R11-NO-READ-BUILDERS-C rc=1
+    OWED carry: R11-NO-READ-BUILDERS-C carry[0] has no disposition line: mark-carry R11-NO-READ-BUILDERS-C 0 implemented d33d125f6d4c | moved <GROUP> | dismissed <why>
+#3945 R11-PRODUCT-TEXT-PINS rc=1
+    OWED carry: R11-PRODUCT-TEXT-PINS carry[0] has no disposition line: mark-carry R11-PRODUCT-TEXT-PINS 0 implemented a07ed5fb1a78 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-PRODUCT-TEXT-PINS carry[1] has no disposition line: mark-carry R11-PRODUCT-TEXT-PINS 1 implemented a07ed5fb1a78 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-PRODUCT-TEXT-PINS carry[2] has no disposition line: mark-carry R11-PRODUCT-TEXT-PINS 2 implemented a07ed5fb1a78 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-PRODUCT-TEXT-PINS carry[3] has no disposition line: mark-carry R11-PRODUCT-TEXT-PINS 3 implemented a07ed5fb1a78 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-PRODUCT-TEXT-PINS carry[4] has no disposition line: mark-carry R11-PRODUCT-TEXT-PINS 4 implemented a07ed5fb1a78 | moved <GROUP> | dismissed <why>
+#3869 R11-OWNER-MODE-LEGS rc=1
+    OWED carry: R11-OWNER-MODE-LEGS carry[0] has no disposition line: mark-carry R11-OWNER-MODE-LEGS 0 implemented 04c40aaed423 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-MODE-LEGS carry[1] has no disposition line: mark-carry R11-OWNER-MODE-LEGS 1 implemented 04c40aaed423 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-MODE-LEGS carry[2] has no disposition line: mark-carry R11-OWNER-MODE-LEGS 2 implemented 04c40aaed423 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-MODE-LEGS carry[3] has no disposition line: mark-carry R11-OWNER-MODE-LEGS 3 implemented 04c40aaed423 | moved <GROUP> | dismissed <why>
+    OWED carry: R11-OWNER-MODE-LEGS carry[4] has no disposition line: mark-carry R11-OWNER-MODE-LEGS 4 implemented 04c40aaed423 | moved <GROUP> | dismissed <why>
+#3954 R11-RECARRY-HEAD-RULE rc=1
+    OWED carry: R11-RECARRY-HEAD-RULE carry[0] has no disposition line: mark-carry R11-RECARRY-HEAD-RULE 0 implemented 46626b09d783 | moved <GROUP> | dismissed <why>
+TALLY cases=22 owed=22 clean=0

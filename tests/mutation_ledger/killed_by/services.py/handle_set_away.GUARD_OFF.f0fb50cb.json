@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:handle_set_away GUARD_OFF f0fb50cb",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if \"active\" in call.data:",
+  "reason": "Recorded by hand for R11-MUTPIN-services, 2026-12-05: GUARD_OFF (`if False:`) fails tests/features_surface.py's check \"set_away hands the coordinator exactly the fields the call carried\" (KILLED), measured by tools/audit/seat/mutant_run.py --spec against 3f27f27d60 plus this group's checks; the unedited tree passes it (NULL SURVIVED), and at 3f27f27d60 without the checks the same mutant SURVIVED."
+}

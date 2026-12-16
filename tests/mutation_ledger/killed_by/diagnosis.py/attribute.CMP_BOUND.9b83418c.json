@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/diagnosis.py:attribute CMP_BOUND 9b83418c",
+  "killed_by": "tests/features_model.py",
+  "old": "        if abs(value - planned_value) < 1e-9:",
+  "reason": "Killed at 8f97edbb0a by `mutant_run.py --spec` (NULL survived) through tests/features_model.py: CMP_BOUND (`if abs(value - planned_value) <= 1e-9:`) fails \"a realised value equal to the planned one costs no swap simulation, and one differing by exactly the 1e-9 tolerance is swapped\" -- a realised value 1e-9 from the planned one is skipped: 1 simulate_step call, not 2."
+}

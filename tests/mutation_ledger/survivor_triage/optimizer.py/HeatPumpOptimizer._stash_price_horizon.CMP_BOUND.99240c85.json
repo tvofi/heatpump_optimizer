@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._stash_price_horizon CMP_BOUND 99240c85",
+  "old": "        if price_sigma is not None and self.config.price_risk_lambda > 0.0:",
+  "reason": "`price_risk_lambda >= 0.0` differs from `> 0.0` only at lambda == 0, where the mutant computes `risk = 0.0 * _padded_nonneg(sigma)`: all zeros (the padding is non-negative and finite), so `np.any(risk > 0.0)` is False and `prices` is returned untouched, as the original returns it. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}

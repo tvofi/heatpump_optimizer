@@ -1,0 +1,1 @@
+{"kind": "GUARD_OFF", "file": "custom_components/heatpump_optimizer/sysid.py", "line": 1606, "old": "                    if fits(q, bound):", "new": "                    if False:", "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._size_step_power GUARD_OFF 1dc96d9b"}

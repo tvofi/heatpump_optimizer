@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._narrative_view CLAMP_DROP e7bcbc6b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        dt_hours = max(getattr(self, \"_ctx\", self)._opt_config.time_step_minutes, 1.0) / 60.0",
+  "reason": "Recorded by the R11-SEAM-cycle-reporting-p2 fixer (tests/guard_pins.py, whole script): CLAMP_DROP (`dt_hours = (getattr(self, \"_ctx\", self)._opt_config.time_step_minutes) / 60.0`) took it from rc=0 failed=0 to rc=1 failed=1 (D3-wave 7398de952c9d1510)."
+}

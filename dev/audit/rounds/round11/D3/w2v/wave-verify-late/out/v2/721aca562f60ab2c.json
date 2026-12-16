@@ -1,0 +1,94 @@
+{
+ "key": "721aca562f60ab2c",
+ "line": 3080,
+ "fn": "newton",
+ "mutant": {
+  "kind": "GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "line": 3080,
+  "old": "    if not np.isfinite(target):",
+  "new": "    if False:",
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:learner_newton_step GUARD_OFF b2765a37"
+ },
+ "n_rows": 4000,
+ "n_in_domain": 45,
+ "n_differing": 264,
+ "n_differing_in_domain": 0,
+ "n_differing_out_of_domain": 264,
+ "constructed": [],
+ "first_diffs": [
+  [
+   "rand3",
+   false,
+   null,
+   [
+    "nan",
+    "nan"
+   ]
+  ],
+  [
+   "rand25",
+   false,
+   null,
+   [
+    "nan",
+    "nan"
+   ]
+  ],
+  [
+   "rand82",
+   false,
+   null,
+   [
+    "nan",
+    "nan"
+   ]
+  ],
+  [
+   "rand98",
+   false,
+   null,
+   [
+    "nan",
+    "nan"
+   ]
+  ],
+  [
+   "rand112",
+   false,
+   null,
+   [
+    "1.1649735663003011",
+    "1.4270926187178687"
+   ]
+  ],
+  [
+   "rand120",
+   false,
+   null,
+   [
+    "nan",
+    "nan"
+   ]
+  ],
+  [
+   "rand137",
+   false,
+   null,
+   [
+    "nan",
+    "nan"
+   ]
+  ],
+  [
+   "rand154",
+   false,
+   null,
+   [
+    "nan",
+    "nan"
+   ]
+  ]
+ ],
+ "load1": 1.03076171875
+}

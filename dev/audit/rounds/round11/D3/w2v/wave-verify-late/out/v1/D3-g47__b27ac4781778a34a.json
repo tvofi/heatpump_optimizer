@@ -1,0 +1,11 @@
+{
+ "rc": 0,
+ "stdout": "INPUT {'current': 1.0, 'base_u': 0.5, 'capacity': 1e-06, 'residual': 0.1, 'delta_t': 10.0, 'dt_hours': 0.25, 'trust_region': 0.1, 'alpha': 0.2} base=None mut=(0.99999992, 0.999999984) DIFF\nINPUT {'current': 1.0, 'base_u': 0.5, 'capacity': 9.99999e-07, 'residual': 0.1, 'delta_t': 10.0, 'dt_hours': 0.25, 'trust_region': 0.1, 'alpha': 0.2} base=None mut=None same\nCONTROL {'current': 1.0, 'base_u': 0.5, 'capacity': 1.001e-06, 'residual': 0.1, 'delta_t': 10.0, 'dt_hours': 0.25, 'trust_region': 0.1, 'alpha': 0.2} base=(0.99999991992, 0.999999983984) mut=(0.99999991992, 0.999999983984) same\nCONTROL {'current': 1.0, 'base_u': 0.5, 'capacity': 20000.0, 'residual': 0.1, 'delta_t': 10.0, 'dt_hours': 0.25, 'trust_region': 0.1, 'alpha': 0.2} base=(0.9, 0.9800000000000001) mut=(0.9, 0.9800000000000001) same\nCONTROL {'current': 1.0, 'base_u': 0.5, 'capacity': 0.0, 'residual': 0.1, 'delta_t': 10.0, 'dt_hours': 0.25, 'trust_region': 0.1, 'alpha': 0.2} base=None mut=None same\nRESULT null_control_differing=0 count (of 3)\nRESULT inputs_differing=1 count (of 2)\nRESULT baseline_value=None\nRESULT mutant_value=(0.99999992, 0.999999984)\n",
+ "stderr": "",
+ "key": "b27ac4781778a34a",
+ "box": "D3-g47",
+ "probe": "dev/audit/rounds/round11/D3/s1/wave/D3-g47/probes/probe_b27ac4781778a34a.py",
+ "wall_s": 0.2,
+ "load1_start": 0.88671875,
+ "load1_end": 0.88671875
+}

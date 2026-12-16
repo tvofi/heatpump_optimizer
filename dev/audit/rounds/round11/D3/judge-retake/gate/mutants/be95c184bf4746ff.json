@@ -1,0 +1,1 @@
+{"kind": "GUARD_OFF", "file": "custom_components/heatpump_optimizer/optimizer.py", "line": 4211, "old": "        if n == 0:", "new": "        if False:", "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory GUARD_OFF 2641a2a6"}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._settle_defrost CMP_BOUND 4069a6cf",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if 0.25 * interval_s <= window.seconds <= 3.0 * interval_s:",
+  "reason": "Recorded by hand for R11-D3-PINS-fabric (D3-wave 0c99189b, D3-wave df697cc0): `mutation_table.py --pin-killed` reaches only diff-added sites. CMP_BOUND (`if 0.25 * interval_s < window.seconds <= 3.0 * interval_s:`; `if 0.25 * interval_s <= window.seconds < 3.0 * interval_s:`) fails tests/guard_pins.py (KILLED) on every site of this anchor, measured by `bash dev/audit/rounds/round11/D3/pins-fabric/run.sh ledger_guard_pins` (tools/audit/seat/mutant_run.py; the unedited tree passes it, NULL SURVIVED)."
+}

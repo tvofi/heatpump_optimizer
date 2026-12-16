@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/prefill_offer.py:qualifies RETURN_DEL 26f86aef",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return tabled > 0 or fallback_roles(resolution) >= minimum",
+  "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
+}
