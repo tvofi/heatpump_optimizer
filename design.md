@@ -1,20 +1,17 @@
-# Design: R11-OWNER-SETUP-PROCESS-VIEW: the process view of the configured plant (re-cut 3)
+# Design: R11-OWNER-SETUP-PROCESS-VIEW: the process view of the configured plant (re-cut 4)
 
-Base `1d7240111eec75c1ff5afcf6fc5c25f37e8dbde2`, the design head this re-cut starts from. The code is read at `7c4763c024278bf0069601d5aa0c47791942471e`, the base's merge base with main. The predecessor R11-OWNER-TOPOLOGY-ROLE-SLOTS has no handoff head. Under the owner's decoupling ruling (2026-12-16 19:30Z) this note designs against its roster brief at `handoff/audit-r11-roster`, cross-checked against its unhanded WIP head `912cca6058`, whose rows are provisional (†, §7a). Reference: the owner's prototype and notes at owner commit `d34445d9a6`. Per the owner ruling of 2026-12-16 21:17Z, this note takes only the prototype's **flow model and part semantics**. Its visual language is replaced by §2b, derived from the card.
+Base `3efca419f5cf325ea99f6190ce0aa23aa48b92f3` (dispatch head; it is its own merge base with `origin/main`), code read there. Starts from the approved design `200aab2d1628ebaebf9aedc92adff010028306b7` and the owner prototype at `d34445d9a6` (ref `reference/r11-process-view-prototype`). This re-cut changes §2b (visual language), alternative 7, control (4) and the reviewer's check. It also answers the four fixer notes of verdict `4d36349c56`. The flow model (§2a), the `plant` contract (§2), the D12 matrix (§5), the evidence plan (§6, apart from (4)) and §7 are kept from 200aab2d. Card line numbers are now at the base. The fixer re-reads them at its merge base. The predecessor's status is unchanged from 200aab2d: R11-OWNER-TOPOLOGY-ROLE-SLOTS has no handoff head, and † rows stay provisional.
 
-## 0. Answer to verdict ebec17cb64 (revise at 1d7240111e) and the owner ruling
+## 0. Answers: owner ruling 2026-12-16 ~22:38Z and verdict 4d36349c56
 
 | item | answer | where |
 |---|---|---|
-| 1. C3's flow golden cannot be recorded and contradicts §2 | C3's flows are pinned on synthetic states. Their expected values are computed from this note's own rules (§2a), written into the test beside each input. Prototype parity is claimed only where a measurement bypasses every changed estimate: **dhw_B_meter**, with `CONF_HEAT_METER_SEES_DHW` on, and **future_slots** on the house loop only. Each is listed with its value. `live` is dropped. `valvepos_pump` is dropped too: the base has no valve-position key. | §6 C3 |
-| 2. A buffer drawn absent when it is configured | The vessel is drawn from configured volume and presence. `buffer_is_store` only labels it, and never removes the tank. Four predicates (absent, small, pass-through, store), four matrix rows. | §2 parts, §5 |
-| 3. Where the flow meter sits | The part/port of `flow_meter_entity` and of `heat_pump_thermal_power_entity` is a function of `CONF_HEAT_METER_SEES_DHW`. Off, it is the A (space) leg past the diverter. On, it is the common HP leg. Outside that leg the value is not a measurement of the pipe. The flag gets a D12 row with both levels and a C2 perturbation. | §7a, §5, §6 |
-| note hp-mdot-no-q | HP on, no meter, no Q: Q = `max_electrical_power`·`cop_nominal_floored`, the model's design power (`thermal_model.py`, `flow_target_for_indoor`). Then ṁ = Q/(cp·`emitter_design_delta_t_floored`), labelled assumed. With a power reading, the power reading replaces `max_electrical_power`. | §2a |
-| note boiler-loop-mdot | While burning, the boiler loop takes the same design ṁ, labelled assumed. It is a closed loop wood_boiler↔wood_tank, so its value enters no other balance. | §2a |
-| note design-heat-formula | The tree has no design-heat-demand function. The assumed house loop is the design power above over cp·`emitter_design_delta_t_floored`. | §2a |
-| owner ruling 21:17Z | The "carried over (visual language)" list is deleted. §2b derives colours, type, icons, spacing, motion and wording from the card's tokens, setup-page rules and `STRINGS`. It names each source and gives a check that rejects anything else (control (4)). | §2b, §6 |
-
-Verdicts 6c0067383e points 1–3 stay resolved, as ebec17cb64 recorded: the plumbing keys belong to R11-OWNER-TWO-TANK-COUPLING-COP, the DHW kind is derived, and §7a–c is unchanged in form.
+| owner: "much closer to the prototype … SCADA-like plant overview … real valve symbols, real but stylized tanks, boilers, heat pump" | §2b is rewritten. The drawing takes the prototype's **layout and symbol set**: the column template, domed tanks with front ports, a boiler cabinet, an outdoor unit, P&ID valves, pump circles, emitters and tag plates. Colour, type, spacing, strokes and wording still come only from card tokens and `STRINGS`. The clauses "no pictorial equipment" and "plain setup box only" are dropped. | §2b, mock (§8) |
+| owner: the ruling on the prototype's colours and voice still stands | No `TEMP_STOPS` colour, no prototype hex, no Swedish literal. Control (4) checks tokens and strings and allows the symbol library. | §2b, §6 (4) |
+| note measured-overlay-motion | The dash on the **pipe body** marks an estimate, statically. The **flow overlay** is a separate dot train that moves on every pipe with \|ṁ\| ≥ 0.01, measured or estimated. A measured flow is therefore solid and moving. C2/(4) assert this. Perturbation: a static measured overlay goes red. | §2b motion, §6 |
+| note buffer-absent-semantics | "absent" means nothing is configured, captioned "no buffer configured", never "no buffer". The quick setup's "no" leaves `DEFAULT_BUFFER_TANK_VOLUME` (35 L), so a fresh install reads **small**. P1-a carries that row. | §2, §5 |
+| note svg-status-pill | The status pill is drawn inside the SVG from the tone token pairs (`--hpo-ok`/`-bg`, `--hpo-warn`/`-bg`, `--hpo-crit`/`-bg`, idle `--hpo-ink-2` on `--hpo-surface-2`, accent `--hpo-accent` on `--hpo-surface-2`), as a dot followed by a word. No new tone is added. | §2b |
+| note ramp-contrast-samples | (4) samples the ramp at 11 points per theme, not only at its ends. | §6 (4) |
 
 ## 1. Scope and size
 
@@ -29,7 +26,7 @@ Verdicts 6c0067383e points 1–3 stay resolved, as ebec17cb64 recorded: the plum
   - `heat_pump`, and the hybrid source (`CONF_HYBRID_SOURCE_ENABLED`, in series on the HP supply);
   - the diverter, only with a separate DHW tank;
   - **buffer**, `presence` by these predicates:
-    - **absent**: `CONF_BUFFER_TANK_VOLUME` is not in the options and `CONF_BUFFER_TANK_TEMP_ENTITY` is unset. A quick setup that answers "no buffer" writes no volume (`quick_setup.py`). It is drawn as a header pipe pair with the caption "no buffer configured". The `buffer_tank` edges map to the header.
+    - **absent**: `CONF_BUFFER_TANK_VOLUME` is not in the options and `CONF_BUFFER_TANK_TEMP_ENTITY` is unset. A quick setup that answers "no buffer" writes no volume (`quick_setup.py`). It is drawn as a header pipe pair with the caption "no buffer configured" (never "no buffer"). The `buffer_tank` edges map to the header. The quick setup's "no" leaves `DEFAULT_BUFFER_TANK_VOLUME` (35 L), which reads as small, not absent.
     - **small**: a volume is set below `BUFFER_STORE_MIN_VOLUME`, or only the probe is set, in which case the model's 35 L default applies. It is drawn as a short vessel with the existing caption `setup.buffer_too_small`.
     - **pass-through**: volume ≥ `BUFFER_STORE_MIN_VOLUME` and `buffer_is_store` false (no throttling valve). It is a full vessel with the caption "no valve to store with".
     - **store**: `buffer_is_store` true. A full vessel, no caption.
@@ -88,55 +85,84 @@ Geometry derives from `plant`:
 - **Dropped from the prototype**: the 0.25 kg/s house loop, `upper_share` 0.6, 5 K, the near_full spill, the boiler loop from `rise`, burn detection from history, `SLOT_PATTERNS` and `fallback_entities`, and the `known ? … : true` defaults. No `plant` means no view.
 - **Labels**: measured, set, assumed and calculated. `set` is used only for the commanded run state and for the valve position from `mixing_valve_write_entity`. A stopped loop is static. An unknown run state is static and labelled unknown. A pipe with no probe is not temperature-coloured (§2b). An absent optional entity shows the empty plate, never a number.
 
-### 2b. Visual language: derived from the card, never from the prototype
+### 2b. Visual language: the prototype's plant drawing, in the card's tokens and voice
 
-**Sources read.** All are at the code SHA above. Line numbers are re-read by the fixer at its merge base.
+**Sources** (base SHA):
 - `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`:
-  - `CARD_TOKENS` (:7483), `CARD_SCALE_TOKENS` (:7525), `tokenDeclarations` (:7545) and `cardStyleBlock` (:7567);
-  - the setup-page rules `.setup-svg` … `.setup-value` (:8206-8292) and `.status-pill` with its tones (:7683-7709);
-  - `.dlg-tabs`/`.dlg-tab` (:8190-8204);
-  - `SETUP_BADGE_GLYPH` (:5649), `_reducedMotion` (:5429) and the reduced-motion rule (:7983);
-  - `setupSvgHtml` (:6758) and `_setupPageHtml` (:19085);
-  - `SERIES_DEFS` (:4911; `outdoor` :5003), and the chart's dash meaning, "a dashed promise and a solid measurement" (:13936-13947);
-  - `STRINGS` (:47; the `setup.*` keys :673-791, `replay.measured`, `advisor.estimated`).
-- `docs/dashboard-card.md` (:408, em sizing and the single font size).
-- `dev/governance/dimensions/criteria/D4-criteria.md` (P2 contrast, P3 one look).
+  - `CARD_TOKENS` (:7579), `CARD_SCALE_TOKENS` (:7623) and `tokenDeclarations` (:7641);
+  - `SERIES_DEFS` (:5007; `outdoor` :5099) and `SETUP_BADGE_GLYPH` (:5745);
+  - `.status-pill` tones (:7779-7805), `.dlg-tabs` (:8286) and the `.setup-*` tiers (:8302-8395);
+  - `_reducedMotion` (:5525) and the reduced-motion rule (:8079);
+  - "a dashed promise and a solid measurement" (:14032);
+  - `STRINGS` (:47).
+- The prototype `process-view-prototype.js` at `d34445d9a6`, for **geometry and symbol shapes only**: `_mimic`, `LAYOUTS`, `vessel`, `pump`, the valve paths and the outdoor unit.
 
-**Theme.** Light and dark come from `hass.themes.darkMode` through `tokenDeclarations`, never `prefers-color-scheme` (the card's own refusal, :18709). The process SVG sits in a `.setup-svg > g`, so it inherits the setup page's ink rule: `--hpo-ink`/`--hpo-ink-2` on `--hpo-surface-2`.
+**Layout: the prototype's SCADA overview, generalised.** One wide canvas, read left to right in flow rank, with the prototype's columns:
+1. the secondary source (boiler, or the external-heat mark);
+2. the secondary store (wood tank);
+3. the coupling and mixing column (4-way, or 3-way, valve between the tanks);
+4. the primary store (buffer, or the header pair when it is absent);
+5. heat pump and diverter: the outdoor unit below the stores, the diverter above it;
+6. consumers on the right: emitters stacked by zone, the DHW tank below them.
 
-**Colour.** Only `--hpo-*` tokens, plus one derived ramp:
-- **Parts**: the setup card primitive, `.setup-box` (`--hpo-surface-2` fill, `--hpo-divider` stroke 1). A tank is that box in tall proportion. Its temperature is an inner strip at the probe heights, painted by the ramp.
-- **Temperature ramp**: a linear interpolation between exactly two existing tokens of the active theme. Cold is `--hpo-series-outdoor` (the card's temperature blue). Hot is `--hpo-heat`. The domain is 10 °C to the plant's highest configured max temperature. It is computed in JS from `CARD_TOKENS` for the current darkMode, and introduces no literal. The prototype's TEMP_STOPS and `--hpo-temp-*` are not built. Cooling needs no reversed ramp, because the colour follows the probe.
-- **Pipe without a probe**: the `.setup-pipe` style (`--hpo-text-2`, stroke 1.5, opacity 0.55), the setup page's own uncoloured pipe.
-- **Run state and alarms**: `.status-pill` tones, never lamps. `tone-ok` for running, `tone-idle` for stopped, `tone-warn` for defrost or capacity-limited, `tone-crit` for fault or offline, and `tone-accent` for DHW charging.
+Routing:
+- the supply header runs along the top lane and the return header along the bottom lane;
+- ports sit on tank fronts at top, mid and bottom;
+- Ts are dots, and crossings are bridged with a surface-coloured halo;
+- tag plates sit in reserved bands beside their part.
 
-**Typography.** No font-family: the card inherits HA's. SVG text uses the setup tiers: part title 13/600 (`.setup-title`), readings 12 tabular-nums (`.setup-slot`) with value weight 600 (`.setup-value`), captions and flow labels 11 (`.setup-slot.lead`). Muted text is `--hpo-text-2`. Chrome outside the SVG is sized by `--hpo-text-*` × `--hpo-type-scale`.
+An absent column collapses, and the next one moves left. The geometry still derives from `plant` (§2): the prototype's hand-placed coordinates become the template's column widths and lane heights, never per-install placements. On a phone the same canvas pans, with no text shrink, as the brief orders.
 
-**Icons.** Part identity is the `.type-badge` disc: 18 units, rim 1, glyph stroke 1.5 in `--hpo-accent`, round caps, no fill. Existing `SETUP_BADGE_GLYPH` keys are reused. Parts without one (pump, diverter, radiator, floor, pv, cooling) get new keys in the same grammar and the same map. The view adds no `ha-icon`, no mdi and no pictorial equipment: no fan, flames, flue, domed ends, sight glass or flanges.
+**Symbol library** (new top-level PROCESS_SYMBOLS, one entry per part kind, unit-sized paths):
+- **valves** in ISO 10628 / P&ID grammar:
+  - 2-way bow-tie;
+  - 3-way, as bow-tie plus a stem triangle, with ports labelled A, B and AB. It is *diverting* when one AB inlet feeds two outlets (the DHW diverter). It is *mixing* when two inlets meet one outlet (the 3-way shunt). Port roles come from `plant.ports`;
+  - 4-way: four triangles meeting at the centre;
+  - an actuator box "M" on a stem for a motorised valve.
 
-**Spacing and strokes.**
-- Lanes, label bands and gaps are multiples of `--hpo-space-1`…`5` (4/8/12/16/24) in SVG units.
-- Stroke widths come only from the card's tiers: 1 (outline), 1.5 (icon and uncoloured pipe), 1.8 (coil) and 3.5 (the setup editor's pipe). A temperature-coloured pipe is 3.5.
-- Radii: `--hpo-radius-s`/`-m` and pill.
-- Dash patterns come only from the card's set: `2 2`, `3 3`, `4 3`. **Dashed means estimated**, as the chart already uses it (:13936). An assumed or calculated ṁ's flow overlay is dashed. A measured one is solid.
+  The open path's triangles take the `tone-ok` pair, and a closed one the neutral part style.
+- **pump**: a circle with an inscribed triangle pointing in the flow direction. Running takes the `tone-ok` pair, stopped the neutral style.
+- **tanks**: a vertical vessel with domed ends and front ports. The temperature is shown as horizontal strata clipped to the shell, each painted by the ramp at the height interpolated between probes. A probe-less tank is neutral. The DHW tank draws its variant:
+  - jacket: an outer shell around an inner vessel;
+  - internal coil: an accent coil at stroke 1.8, as `.setup-pipe.coil-pipe`;
+  - combi: a vessel inside the buffer.
 
-**Motion.** The card has no animation today: only 0.15 s and 120 ms transitions gated by `_reducedMotion`. The flow overlay is the one new motion, and the brief orders it:
-- a linear `stroke-dashoffset` on the existing dash pattern, at 160·|ṁ| px/s clamped to [7, 150];
-- direction by sign;
-- none below 0.01 kg/s;
-- with reduced motion (`_reducedMotion()` and the :7983 rule), the same dashes, static.
+  The small buffer is short. The absent buffer is the header pair.
+- **wood boiler**: a cabinet with a flue stub, a loading door and a fire door. While burning, the fire door takes `--hpo-heat`. No flame, no glow, no smoke, and nothing animated.
+- **heat pump**: an outdoor-unit cabinet with a fan grille (three rings, three blades, static) and a small display plate showing the supply reading.
+- **emitters**: a radiator is a panel with vertical fins; underfloor is a slab with a serpentine loop. The fins and loop are ramp-coloured from the supply and floor probes.
+- **pv**: a panel grid. **cooling**: a fan-coil box. **external heat**: the `heat_source` badge glyph on a plain cabinet.
+- **tag plate**: `--hpo-surface` fill with a `--hpo-divider` stroke 1 and `--hpo-radius-s`. Its caption is at 11 in `--hpo-ink-2`, and its value at 12/600 with tabular numerals. The label (measured, set, assumed or calculated) follows the value in the caption tier.
+- **status pill (in SVG)**: a pill-radius rect in the tone's `-bg`, a 3.5 dot and a 12/500 word in the tone colour. The tones are the five `.status-pill` pairs, and nothing else.
 
-Nothing else moves.
+`SETUP_BADGE_GLYPH` stays the setup page's vocabulary, and Setup mode is unchanged. The symbols are a second, separate set.
 
-**Wording** (`STRINGS`, six languages, the card's voice):
-- buttons and switch labels in sentence case ("Setup", "Process");
-- in-diagram captions lower-case and terse, like `setup.not_configured`;
-- the empty plate reuses `setup.not_configured` ("not configured"), and the admin action reuses `setup.assign` ("Assign");
-- the small buffer reuses `setup.buffer_too_small`;
-- new keys for the labels: "measured" (as `replay.measured`, lower-cased), "set", "assumed", "calculated", "no buffer configured", "no valve to store with" and "typical plumbing (not configured)";
-- no Swedish literal or place name from the prototype.
+**Colour.** Only `--hpo-*` tokens, which `tokenDeclarations(darkMode)` switches on `hass.themes.darkMode`, never `prefers-color-scheme`. The process SVG sits in `.setup-svg > g`, so it gets the ink rule.
+- **Equipment**: fill `--hpo-surface-2`, outline `--hpo-ink-2` at 1.5.
+- **Temperature ramp**: linear sRGB between `--hpo-series-outdoor` at 10 °C and `--hpo-heat` at the plant's highest configured max temperature. It is computed in JS from `CARD_TOKENS` for the active theme. `color-mix(in srgb, var(--hpo-heat) p%, var(--hpo-series-outdoor))` is the same value, and either form passes (4). No `TEMP_STOPS` and no `--hpo-temp-*`.
+- **A pipe without a probe**: the `.setup-pipe` style (`--hpo-text-2`, 1.5, opacity 0.55).
+- **Run states**: the in-SVG pill. Running is `tone-ok`, stopped `tone-idle`, defrost or capacity-limited `tone-warn`, fault or offline `tone-crit`, and DHW charging `tone-accent`.
 
-**Switch.** Setup | Process reuses the `.dlg-tabs`/`.dlg-tab` tablist pattern: role tablist, `.active`, and the focus-visible ring. It does not add a segmented control.
+**Typography.** No font-family. The part title is 13/600, readings 12 tabular with values at 600, and captions 11. Chrome outside the SVG uses `--hpo-text-*` × `--hpo-type-scale`.
+
+**Strokes and spacing.**
+- Widths are the card's tiers: 1, 1.5, 1.8 and 3.5. A temperature pipe is 3.5. The overlay dot is 1.8.
+- The halo is the one addition: 9, in `--hpo-surface`. It is only behind a bridge, and is drawn as background, not ink.
+- Lanes and bands are multiples of `--hpo-space-1…5`. Radii are `--hpo-radius-s`/`-m`/pill.
+- Dash patterns are the card's `2 2`, `3 3` and `4 3`, plus the overlay's dot train `0 9` (round caps). That pattern is new, because the moving carrier cannot be a dash once dash means estimate.
+
+**Estimated and moving.** A pipe body whose ṁ is assumed or calculated is dashed `4 3`, keeping the card's "dashed promise, solid measurement". A measured or no-flow pipe body is solid. On every pipe with |ṁ| ≥ 0.01, measured or not, the overlay is a `--hpo-surface` dot train animated by `stroke-dashoffset` at 160·|ṁ| px/s, clamped to [7, 150]. Its direction follows the sign of ṁ. Nothing moves below 0.01 kg/s. Under `_reducedMotion()` and the :8079 rule the dots stay static. No other element moves: fan, pump, flames, glow and smoke are all static or absent.
+
+**Wording.** Every visible string is `L(key)` in all six languages: sentence case for titles and buttons, lower case for in-drawing captions. Reused keys: `setup.not_configured`, `setup.assign` and `setup.buffer_too_small`. New keys:
+- part titles: "Wood boiler", "Wood tank", "Buffer tank", "Heat pump", "Hot water tank", "Upper zone", "Lower zone", "mixing valve" and "diverter";
+- port and caption words: "top", "bottom", "jacket", "cold in", "hot out", "supply" and "return";
+- labels: "measured", "set", "assumed" and "calculated";
+- states: "running", "stopped", "defrost", "fault" and "offline";
+- captions: "no buffer configured", "no valve to store with" and "typical plumbing (not configured)".
+
+No Swedish literal, and no place name or install value.
+
+**Switch.** Setup | Process reuses `.dlg-tabs`/`.dlg-tab`.
 
 ## 3. Alternatives, and why each lost
 
@@ -151,8 +177,9 @@ Nothing else moves.
    - What would change this: demand from non-optimizer users, or a second integration publishing an equivalent plant.
 5. **A stored DHW answer.** Lost: it would be a second copy of the combi and coil keys.
 6. **This group owns the plumbing keys.** Lost: the coupling design is approved and is the keys' only computational reader.
-7. **The prototype's visual language behind tokens** (`--hpo-temp-*` stops, pictorial equipment). Lost: the owner ruled it out on 2026-12-16. It would also add the card's first colour set that is not in `CARD_TOKENS`, and its first decorative animation.
+7. **The prototype's palette and voice behind tokens** (`--hpo-temp-*` stops, its literals, its Swedish captions, flame and fan animation). Lost: the owner ruled out its colours and voice (21:17Z, standing at 22:38Z); they would add the card's first colour set outside `CARD_TOKENS` and its first decorative motion. Its **shapes** are taken (22:38Z).
 8. **A buffer role from `buffer_is_store` alone.** Lost: it drew every no_valve buffer of 100 L or more as a pipe (verdict ebec17cb64, point 2).
+9. **Plain setup boxes with badge glyphs** (re-cut 3). Lost: owner ruling 22:38Z, the plant must read as a SCADA overview with real symbols.
 
 ## 4. Sibling sites (commands)
 
@@ -171,7 +198,7 @@ Null control on every row: the keys other than `plant` are byte-identical.
 | axis level | drawing | flows | test |
 |---|---|---|---|
 | buffer absent (no volume, no probe) | header pipe pair, "no buffer configured" | one loop, HP ṁ = house ṁ | P1-a, C2 |
-| buffer small (< `BUFFER_STORE_MIN_VOLUME`, or probe only) | short vessel, `setup.buffer_too_small` | one loop through the vessel | P1-a, C2 |
+| buffer small (< `BUFFER_STORE_MIN_VOLUME`, probe only, or the quick setup's 35 L `DEFAULT_BUFFER_TANK_VOLUME`) | short vessel, `setup.buffer_too_small` | one loop through the vessel | P1-a, C2 |
 | buffer large, no throttling valve | full vessel, "no valve to store with" | one loop through the vessel (pass-through) | P1-a, C2 |
 | buffer store (`buffer_is_store`) | full vessel | decoupled at the tank, sum zero | P1-a, C2 |
 | two_tank_4way × joined/separate × inlet | template §2 | conservation at each T | P1-a, C2, C3 |
@@ -180,7 +207,7 @@ Null control on every row: the keys other than `plant` are byte-identical.
 | DHW none / separate + diverter / combi × 4 types / wood coil | — / diverter + tank / buffer→dhw per type / preheat coil | — / diverter follows duty / potable static / potable static | P1-a, C2 |
 | `CONF_HEAT_METER_SEES_DHW` off / on (with a separate DHW tank) | meter plate on the A leg / on the common leg | DHW charging: off → A leg measured ≈ 0, B and common assumed or calculated; on → common and B measured | C2, C2-s |
 | control surface on/off, set-point/curve, power, frequency | pill only | run state from switch or power; frequency from `compressor_freq_sensor` once the predecessor publishes it, otherwise **unreached** | C2 |
-| emitters floor / radiators; zones one / two | badge by `zone_emitters`; one or two branches + T | split by `CONF_RADIATOR_POWER_FRACTION` (assumed), or meters | C1, C2 |
+| emitters floor / radiators; zones one / two | radiator or slab symbol by `zone_emitters`; one or two branches + T | split by `CONF_RADIATOR_POWER_FRACTION` (assumed), or meters | C1, C2 |
 | cooling none / circuit | — / cooling part | colour follows probes, same direction | P1-a (perturbation) |
 | each §7a key present / absent (one generated row per key) | plate filled / `setup.not_configured` | consumer moves from estimate to measured / back | C2-s |
 | no optional sensor at all | plates empty | zero `measured` labels | null |
@@ -222,24 +249,38 @@ Failing tests first.
     - **future_slots**: house flow meter 0.31 kg/s. The house loop is 0.31, measured.
   - Not claimed: `live` (install-specific), `valvepos_pump` (no position key), and every scenario that reads the 0.25/0.6/5 K/near_full/rise estimates.
   - The golden carries synthetic numbers only. It is config-derived, so it is not a claimed fixture.
-- **(4) Visual-language check**, the owner ruling's control. Over every fixture cell's process SVG and the process view's CSS rules:
-  1. every `fill`, `stroke`, `color` and `stop-color` is `none`, `currentColor`, `var(--hpo-…)` naming a key of `CARD_TOKENS` or `CARD_SCALE_TOKENS`, or a ramp value equal to the ramp function of the two named tokens for that theme. No other hex, rgb or hsl literal is allowed;
-  2. every font-size is in {11, 12, 13} or a `--hpo-text-*` token. Weights are in {400, 500, 600}, and no `font-family` appears;
-  3. stroke widths are in {1, 1.5, 1.8, 3.5}, and dash arrays in {`2 2`, `3 3`, `4 3`};
-  4. every glyph is a `SETUP_BADGE_GLYPH` key;
-  5. every visible text is `L(key)` with the key present in all six languages;
-  6. motion exists only on overlays with |ṁ| ≥ 0.01, and none under reduced motion. No `@keyframes` or `animation` outside the flow overlay.
+- **(4) Token-and-voice check** (owner rulings of 21:17Z and 22:38Z), over every fixture cell's process SVG, in both themes, and over the process view's CSS:
+  1. Every `fill`, `stroke`, `color` and `stop-color` must be one of:
+     - `none` or `currentColor`;
+     - `var(--hpo-…)` naming a key of `CARD_TOKENS` or `CARD_SCALE_TOKENS` (the allow-list is generated from them, never typed);
+     - a ramp value equal to `ramp(t)` from the two named tokens for that theme;
+     - `url(#…)` to a clip path.
 
-  Perturbations: a prototype TEMP_STOPS colour in one pipe, a 2.5 stroke, and a literal "Värmepump" each turn it red. It runs in both themes, and the ramp endpoints meet D4-criteria P2's non-text contrast against `--hpo-surface`.
+     No other hex, rgb or hsl literal is allowed.
+  2. Font sizes are 11, 12 or 13, or a `--hpo-text-*` token. Weights are 400, 500 or 600, and no `font-family` appears.
+  3. Stroke widths are 1, 1.5, 1.8 or 3.5, and 9 only on .pv-halo. Dash arrays are `2 2`, `3 3` or `4 3`, and `0 9` only on .pv-flow.
+  4. **Shapes are free.** Any path from PROCESS_SYMBOLS or `SETUP_BADGE_GLYPH` passes. The check reads paint and text, never geometry.
+  5. Every visible text is `L(key)`, with the key present in all six languages.
+  6. Motion: an `animation` occurs only on .pv-flow, and on every .pv-flow whose \|ṁ\| ≥ 0.01, measured included. It is absent below 0.01 and under reduced motion. No other `@keyframes` or `animation` occurs.
+  7. Ramp contrast: 11 samples per theme reach the D4-criteria P2 non-text ratio of 3:1 against `--hpo-surface`.
+
+  Perturbations, each turning (4) red:
+  - a prototype `TEMP_STOPS` colour on one pipe;
+  - a 2.5 stroke;
+  - the literal "Värmepump";
+  - a static overlay on a measured flowing pipe;
+  - an animated fan.
+- **Symbol presence**, the owner's "real symbols", in C1: every `mixing_valve` part renders the 3- or 4-way valve symbol for its kind, the diverter renders the 3-way, every pump renders a circle with a triangle, and every tank renders a domed vessel. Perturbation: render the 4-way as a plain box and the test goes red.
 - **Null controls**: Setup mode's `setupSvgHtml` output is byte-identical, and a cell with no sensors has zero `measured` labels.
 - **`tests/card_browser.mjs`**: real Chromium on the reference cell, desktop and phone width (panning, no text shrink), in both themes.
 
-**Reviewer's check for the ruling**, without running anything: `git diff <merge-base>...<head> -- custom_components/heatpump_optimizer/www/` shows these three things:
+**Reviewer's check for the rulings**, without running anything. `git diff <merge-base>...<head> -- custom_components/heatpump_optimizer/www/` shows:
 - no new `CARD_TOKENS` entry;
-- no hex literal in the process-view functions;
-- no identifier among TEMP_STOPS, flame, fan, flue or sight-glass.
+- no hex, rgb or hsl literal in the process-view functions or in PROCESS_SYMBOLS;
+- no identifier `TEMP_STOPS`, and no flame, smoke or glow element;
+- `@keyframes` only for .pv-flow.
 
-New `SETUP_BADGE_GLYPH` keys are allowed. Then control (4) runs green, and goes red under its perturbations.
+Symbol paths (valves, tanks, boiler, outdoor unit, pump, emitters) are allowed. Then (4) runs green, and red under each perturbation.
 
 **Mutation targets:**
 - the junction sum;
@@ -250,7 +291,9 @@ New `SETUP_BADGE_GLYPH` keys are allowed. Then control (4) runs green, and goes 
 - the `meter_leg` gate;
 - the §7c default;
 - measured-over-estimate precedence;
-- the token allow-list in (4).
+- the token allow-list in (4);
+- the overlay's motion gate (\|ṁ\| ≥ 0.01, not the label);
+- the valve-kind → symbol map (3-way vs 4-way, diverting vs mixing).
 
 **Docs:** `README.md`, `docs/dashboard-card.md`, `docs/img/card/setup-dark.png` and `docs/img/card/setup-light.png`.
 
@@ -284,3 +327,163 @@ Every other row of re-cut 2's §7a (`git show 1d7240111eec75c1ff5afcf6fc5c25f37e
 - Owed, Carry: R11-OUTSIDE-HYBRID-SOURCE (in series on the supply).
 - Owed, Carry: R11-OUTSIDE-WOOD-MASONRY-HEATER (maps to room_heat_source).
 - Received: Carry 0 (P1). Carry 1 goes to R11-OWNER-TWO-TANK-COUPLING-COP.
+
+## 8. Mock: a sample plant, light above, dark below
+
+This is the reference cell's topology with synthetic values: `two_tank_4way`, wood, a separate DHW tank with a diverter, and two zones. The state is HP running on space heating and the boiler stopped. The literals are those of `CARD_TOKENS` and `SERIES_DEFS.outdoor`, in the two theme blocks only, as `tokenDeclarations` emits them. Everything else is `var(--hpo-…)` or a ramp `color-mix` of two tokens. The valve legs are calculated (dashed), and the supply, return and HP loop are measured (solid). Dots move on every flowing pipe and are static under reduced motion. To render, save the block as `.svg` and open it in a browser.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 1060" width="960" height="1060" font-family="system-ui,sans-serif">
+<style>
+/* Theme blocks: the literals of CARD_TOKENS / SERIES_DEFS outdoor, as tokenDeclarations(darkMode) emits them. Nothing below names a colour. */
+.light{--hpo-surface:#ffffff;--hpo-surface-2:#f7f9fb;--hpo-divider:#e0e0e0;--hpo-ink:#212121;--hpo-ink-2:#727272;--hpo-accent:#026aa8;--hpo-heat:#d2601f;--hpo-series-outdoor:#3b7dd8;--hpo-ok:#1c7350;--hpo-ok-bg:#e8f1ed;--hpo-warn:#8a5a00;--hpo-warn-bg:#fbf1de}
+.dark{--hpo-surface:#1c1c1c;--hpo-surface-2:#242a30;--hpo-divider:#3a3a3a;--hpo-ink:#e1e1e1;--hpo-ink-2:#9b9b9b;--hpo-accent:#4fb3f0;--hpo-heat:#d2601f;--hpo-series-outdoor:#4b95e8;--hpo-ok:#1fad6b;--hpo-ok-bg:#1c3027;--hpo-warn:#e3b25a;--hpo-warn-bg:#352c1a}
+.bg{fill:var(--hpo-surface)}
+.eq{fill:var(--hpo-surface-2);stroke:var(--hpo-ink-2);stroke-width:1.5;stroke-linejoin:round}
+.ln{fill:none;stroke:var(--hpo-ink-2);stroke-width:1.5;stroke-linecap:round}
+.thin{fill:none;stroke:var(--hpo-ink-2);stroke-width:1}
+.pipe{fill:none;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+.est{stroke-dasharray:4 3;stroke-linecap:butt}
+.idle{stroke:var(--hpo-ink-2);stroke-width:1.5;opacity:.55}
+.flow{fill:none;stroke:var(--hpo-surface);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:0 9;animation:pv 1s linear infinite}
+@keyframes pv{to{stroke-dashoffset:-9}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.halo{fill:none;stroke:var(--hpo-surface);stroke-width:9}
+.tee{stroke:var(--hpo-surface);stroke-width:1.5}
+.port{fill:var(--hpo-surface);stroke:var(--hpo-ink-2);stroke-width:1.5}
+.vb{fill:var(--hpo-surface-2);stroke:var(--hpo-ink);stroke-width:1.5;stroke-linejoin:round}
+.vb.open{fill:var(--hpo-ok-bg);stroke:var(--hpo-ok)}
+.pb{fill:var(--hpo-surface-2);stroke:var(--hpo-ink-2);stroke-width:1.5}
+.pb.run{fill:var(--hpo-ok-bg);stroke:var(--hpo-ok)}
+.pt{fill:var(--hpo-ink-2)}.pt.run{fill:var(--hpo-ok)}
+.plate{fill:var(--hpo-surface);stroke:var(--hpo-divider);stroke-width:1}
+.t{font-size:13px;font-weight:600;fill:var(--hpo-ink)}
+.r{font-size:12px;fill:var(--hpo-ink);font-variant-numeric:tabular-nums}.r b{font-weight:600}
+.c{font-size:11px;fill:var(--hpo-ink-2)}
+.pill-ok{fill:var(--hpo-ok-bg)}.pill-ok-t{fill:var(--hpo-ok);font-size:12px;font-weight:500}
+.pill-idle{fill:var(--hpo-surface-2)}.pill-idle-t{fill:var(--hpo-ink-2);font-size:12px;font-weight:500}
+.coil{fill:none;stroke:var(--hpo-accent);stroke-width:1.8;stroke-linecap:round}
+/* temperature ramp: linear between --hpo-series-outdoor (10 °C) and --hpo-heat (plant max, 80 °C here) */
+.T20{stroke:color-mix(in srgb,var(--hpo-heat) 14%,var(--hpo-series-outdoor))}.F20{fill:color-mix(in srgb,var(--hpo-heat) 14%,var(--hpo-series-outdoor))}
+.T30{stroke:color-mix(in srgb,var(--hpo-heat) 29%,var(--hpo-series-outdoor))}.F30{fill:color-mix(in srgb,var(--hpo-heat) 29%,var(--hpo-series-outdoor))}
+.T34{stroke:color-mix(in srgb,var(--hpo-heat) 34%,var(--hpo-series-outdoor))}.F34{fill:color-mix(in srgb,var(--hpo-heat) 34%,var(--hpo-series-outdoor))}
+.T38{stroke:color-mix(in srgb,var(--hpo-heat) 40%,var(--hpo-series-outdoor))}.F38{fill:color-mix(in srgb,var(--hpo-heat) 40%,var(--hpo-series-outdoor))}
+.T41{stroke:color-mix(in srgb,var(--hpo-heat) 44%,var(--hpo-series-outdoor))}.F41{fill:color-mix(in srgb,var(--hpo-heat) 44%,var(--hpo-series-outdoor))}
+.T44{stroke:color-mix(in srgb,var(--hpo-heat) 49%,var(--hpo-series-outdoor))}.F44{fill:color-mix(in srgb,var(--hpo-heat) 49%,var(--hpo-series-outdoor))}
+.T45{stroke:color-mix(in srgb,var(--hpo-heat) 50%,var(--hpo-series-outdoor))}.F45{fill:color-mix(in srgb,var(--hpo-heat) 50%,var(--hpo-series-outdoor))}
+.T48{stroke:color-mix(in srgb,var(--hpo-heat) 54%,var(--hpo-series-outdoor))}.F48{fill:color-mix(in srgb,var(--hpo-heat) 54%,var(--hpo-series-outdoor))}
+.T52{stroke:color-mix(in srgb,var(--hpo-heat) 60%,var(--hpo-series-outdoor))}.F52{fill:color-mix(in srgb,var(--hpo-heat) 60%,var(--hpo-series-outdoor))}
+.T56{stroke:color-mix(in srgb,var(--hpo-heat) 66%,var(--hpo-series-outdoor))}.F56{fill:color-mix(in srgb,var(--hpo-heat) 66%,var(--hpo-series-outdoor))}
+.T60{stroke:color-mix(in srgb,var(--hpo-heat) 71%,var(--hpo-series-outdoor))}.F60{fill:color-mix(in srgb,var(--hpo-heat) 71%,var(--hpo-series-outdoor))}
+.T66{stroke:color-mix(in srgb,var(--hpo-heat) 80%,var(--hpo-series-outdoor))}.F66{fill:color-mix(in srgb,var(--hpo-heat) 80%,var(--hpo-series-outdoor))}
+.shade{fill:var(--hpo-surface);opacity:.18}
+.inner{fill:var(--hpo-surface);opacity:.82}
+.fire{fill:var(--hpo-surface-2)}
+</style>
+<defs>
+ <clipPath id="cw"><path d="M190 140 Q190 110 240 110 Q290 110 290 140 V370 Q290 400 240 400 Q190 400 190 370Z"/></clipPath>
+ <clipPath id="cb"><path d="M400 140 Q400 110 450 110 Q500 110 500 140 V370 Q500 400 450 400 Q400 400 400 370Z"/></clipPath>
+ <clipPath id="cd"><path d="M750 300 Q750 280 785 280 Q820 280 820 300 V410 Q820 430 785 430 Q750 430 750 410Z"/></clipPath>
+ <!-- symbol library (pv-sym-*): P&ID grammar, strokes from the card tiers -->
+ <symbol id="valve2" overflow="visible"><path class="vb" d="M-10-7 L0 0 L-10 7Z M10-7 L0 0 L10 7Z"/></symbol>
+ <symbol id="pump" overflow="visible"><circle r="12" class="pb run"/><path class="pt run" d="M-5-7 L8 0 L-5 7Z"/></symbol>
+ <symbol id="pumpoff" overflow="visible"><circle r="12" class="pb"/><path class="pt" d="M-5-7 L8 0 L-5 7Z"/></symbol>
+ <g id="plant">
+  <rect class="bg" width="960" height="520"/>
+  <!-- ===== pipes ===== -->
+  <!-- boiler loop (stopped: static, ramp by probe) -->
+  <path class="pipe T60" d="M130 160 H190"/><path class="pipe T38" d="M190 370 H130"/>
+  <!-- coupling top / bottom between tanks (calculated: dashed) -->
+  <path class="pipe T60 est" d="M290 140 H400"/>
+  <path class="pipe T30 est" d="M290 370 H400"/><path class="flow" d="M400 370 H290"/>
+  <!-- valve draws: wood mid (calculated) and buffer mid (calculated) -->
+  <path class="pipe T45 est" d="M290 255 H333"/><path class="flow" d="M290 255 H333" style="animation-duration:2.2s"/>
+  <path class="pipe T38 est" d="M400 255 H357"/><path class="flow" d="M400 255 H357" style="animation-duration:1.4s"/>
+  <!-- valve return leg from bottom coupling (calculated) -->
+  <path class="pipe T30 est" d="M345 370 V267"/><path class="flow" d="M345 370 V267"/>
+  <!-- supply riser and header (measured: solid) -->
+  <path class="pipe T41" d="M345 243 V60 H780"/><path class="flow" d="M345 243 V60 H780" style="animation-duration:.5s"/>
+  <path class="pipe T41" d="M780 60 V200 H800"/><path class="flow" d="M780 60 V200 H800" style="animation-duration:.9s"/>
+  <path class="pipe T41" d="M780 80 H800"/>
+  <!-- returns: emitters -> return header -> bottom coupling tee -->
+  <path class="pipe T30" d="M930 80 H948 V490 H370 V370"/><path class="flow" d="M930 80 H948 V490 H370 V370" style="animation-duration:.5s"/>
+  <path class="pipe T30" d="M930 225 H948"/>
+  <!-- heat pump: inlet from buffer bottom, supply to diverter AB, A leg to buffer -->
+  <path class="pipe T30" d="M500 370 H545 V415 H560"/><path class="flow" d="M500 370 H545 V415 H560" style="animation-duration:.6s"/>
+  <path class="pipe T45" d="M620 360 V312"/><path class="flow" d="M620 360 V312" style="animation-duration:.6s"/>
+  <path class="pipe T45" d="M608 300 H530 V200 H500"/><path class="flow" d="M608 300 H530 V200 H500" style="animation-duration:.6s"/>
+  <!-- B leg to DHW jacket, and jacket return (no flow, no probe: setup-pipe style) -->
+  <path class="pipe idle" d="M632 300 H740"/><path class="pipe idle" d="M740 420 H720 V490"/>
+  <!-- potable: cold in, hot out (static) -->
+  <path class="pipe T20" d="M890 420 H830"/><path class="pipe T60" d="M785 270 V252 H880"/>
+  <!-- bridge: supply riser over top coupling; tees -->
+  <path class="halo" d="M345 130 V150"/><path class="pipe T41" d="M345 128 V152"/>
+  <circle class="tee F30" cx="345" cy="370" r="4.5"/><circle class="tee F30" cx="370" cy="370" r="4.5"/>
+  <circle class="tee F41" cx="780" cy="60" r="4.5"/><circle class="tee F41" cx="780" cy="80" r="4.5"/>
+  <circle class="tee F30" cx="948" cy="225" r="4.5"/><circle class="tee F30" cx="720" cy="490" r="4.5"/>
+  <!-- ===== equipment ===== -->
+  <!-- wood boiler: cabinet, flue, loading and fire doors; not burning -->
+  <g><rect class="eq" x="62" y="104" width="16" height="36" rx="2"/>
+   <rect class="eq" x="20" y="140" width="110" height="250" rx="6"/>
+   <rect class="eq" x="34" y="160" width="82" height="70" rx="4"/>
+   <rect class="eq" x="34" y="250" width="82" height="84" rx="4"/><rect class="fire" x="46" y="266" width="58" height="52" rx="3"/>
+   <text class="t" x="20" y="92">Wood boiler</text>
+   <rect class="pill-idle" x="20" y="400" width="74" height="22" rx="11"/><circle cx="32" cy="411" r="3.5" class="pt"/><text class="pill-idle-t" x="40" y="415">stopped</text></g>
+  <use href="#pumpoff" x="160" y="160"/>
+  <!-- wood tank, domed, ramp-filled, ports on the front -->
+  <g><g clip-path="url(#cw)"><rect class="F66" x="190" y="110.0" width="100" height="41.9"/><rect class="F60" x="190" y="151.4" width="100" height="41.9"/><rect class="F56" x="190" y="192.9" width="100" height="41.9"/><rect class="F52" x="190" y="234.3" width="100" height="41.9"/><rect class="F48" x="190" y="275.7" width="100" height="41.9"/><rect class="F44" x="190" y="317.1" width="100" height="41.9"/><rect class="F38" x="190" y="358.6" width="100" height="41.9"/></g>
+   <path class="eq" style="fill:none" d="M190 140 Q190 110 240 110 Q290 110 290 140 V370 Q290 400 240 400 Q190 400 190 370Z"/>
+   <rect class="inner" x="205" y="160" width="70" height="44" rx="4"/><text class="r" x="240" y="178" text-anchor="middle"><tspan font-weight="600">66 °C</tspan></text><text class="c" x="240" y="195" text-anchor="middle">top</text>
+   <rect class="inner" x="205" y="318" width="70" height="44" rx="4"/><text class="r" x="240" y="336" text-anchor="middle"><tspan font-weight="600">38 °C</tspan></text><text class="c" x="240" y="353" text-anchor="middle">bottom</text>
+   <text class="t" x="190" y="100">Wood tank</text></g>
+  <!-- buffer tank -->
+  <g><g clip-path="url(#cb)"><rect class="F44" x="400" y="110.0" width="100" height="48.8"/><rect class="F44" x="400" y="158.3" width="100" height="48.8"/><rect class="F41" x="400" y="206.7" width="100" height="48.8"/><rect class="F38" x="400" y="255.0" width="100" height="48.8"/><rect class="F34" x="400" y="303.3" width="100" height="48.8"/><rect class="F30" x="400" y="351.7" width="100" height="48.8"/></g>
+   <path class="eq" style="fill:none" d="M400 140 Q400 110 450 110 Q500 110 500 140 V370 Q500 400 450 400 Q400 400 400 370Z"/>
+   <rect class="inner" x="415" y="234" width="70" height="44" rx="4"/><text class="r" x="450" y="252" text-anchor="middle"><tspan font-weight="600">43 °C</tspan></text><text class="c" x="450" y="269" text-anchor="middle">buffer</text>
+   <text class="t" x="400" y="100">Buffer tank</text></g>
+  <g class="ports"><circle class="port" cx="290" cy="140" r="3.5"/><circle class="port" cx="290" cy="255" r="3.5"/><circle class="port" cx="290" cy="370" r="3.5"/>
+   <circle class="port" cx="400" cy="140" r="3.5"/><circle class="port" cx="400" cy="255" r="3.5"/><circle class="port" cx="400" cy="370" r="3.5"/>
+   <circle class="port" cx="500" cy="200" r="3.5"/><circle class="port" cx="500" cy="370" r="3.5"/></g>
+  <!-- 4-way mixing valve with actuator -->
+  <g><path class="vb" d="M331 245 L345 255 L331 265Z M359 245 L345 255 L359 265Z M335 241 L345 255 L355 241Z M335 269 L345 255 L355 269Z"/>
+   <path class="ln" d="M351 249 L366 232"/><rect class="eq" x="360" y="214" width="24" height="18" rx="3"/><text class="c" x="372" y="227" text-anchor="middle">M</text>
+   <rect class="plate" x="300" y="16" width="112" height="34" rx="6"/><text class="c" x="308" y="29">mixing valve</text><text class="r" x="308" y="44"><tspan font-weight="600">42 %</tspan> <tspan class="c">set</tspan></text></g>
+  <!-- circulation pump + supply plate -->
+  <use href="#pump" x="600" y="60"/>
+  <rect class="plate" x="556" y="80" width="150" height="34" rx="6"/><text class="c" x="564" y="93">supply · 0.31 kg/s</text><text class="r" x="564" y="108"><tspan font-weight="600">41.2 °C</tspan> <tspan class="c">measured</tspan></text>
+  <!-- emitters -->
+  <g><rect class="eq" x="800" y="40" width="130" height="64" rx="4"/>
+   <path class="pipe T41" style="stroke-width:1.8" d="M812 48 V96 M826 48 V96 M840 48 V96 M854 48 V96 M868 48 V96 M882 48 V96 M896 48 V96 M910 48 V96"/>
+   <text class="t" x="800" y="30">Upper zone · radiators</text>
+   <text class="r" x="800" y="122">indoor <tspan font-weight="600">21.4 °C</tspan></text></g>
+  <g><rect class="eq" x="800" y="170" width="130" height="64" rx="3"/>
+   <path class="pipe T38" style="stroke-width:1.8" d="M800 200 H912 a6 6 0 0 0 0-12 H818 a6 6 0 0 1 0-12 H918 M912 200 a6 6 0 0 1 0 12 H818 a6 6 0 0 0 0 12 H930"/>
+   <text class="t" x="800" y="160">Lower zone · floor</text></g>
+  <!-- heat pump outdoor unit: cabinet, fan grille, blades -->
+  <g><rect class="eq" x="560" y="360" width="140" height="100" rx="6"/>
+   <circle class="eq" cx="610" cy="410" r="36"/><circle class="thin" cx="610" cy="410" r="26"/><circle class="thin" cx="610" cy="410" r="16"/>
+   <path class="ln" d="M610 410 C604 392 618 384 624 392 Z M610 410 C628 410 632 424 622 428 Z M610 410 C598 424 586 418 590 410 Z"/>
+   <rect class="eq" x="656" y="374" width="32" height="20" rx="3"/><text class="c" x="672" y="388" text-anchor="middle">45°</text>
+   <text class="t" x="560" y="478">Heat pump</text>
+   <rect class="pill-ok" x="560" y="486" width="74" height="22" rx="11"/><circle cx="572" cy="497" r="3.5" class="pt run"/><text class="pill-ok-t" x="580" y="501">running</text></g>
+  <rect class="plate" x="790" y="446" width="120" height="34" rx="6"/><text class="c" x="798" y="459">power · supply/return</text><text class="r" x="798" y="474"><tspan font-weight="600">1.8 kW</tspan> · 45/38 °C</text>
+  <!-- diverter: 3-way, A open (space), B closed -->
+  <g><path class="vb open" d="M608 294 L620 300 L608 306Z"/><path class="vb" d="M632 294 L620 300 L632 306Z"/><path class="vb open" d="M614 312 L620 300 L626 312Z"/>
+   <text class="c" x="598" y="292" text-anchor="end">A</text><text class="c" x="642" y="292">B</text>
+   <text class="c" x="620" y="282" text-anchor="middle">diverter</text></g>
+  <!-- DHW tank: jacket shell and inner vessel -->
+  <g><path class="eq" d="M740 296 Q740 270 785 270 Q830 270 830 296 V414 Q830 440 785 440 Q740 440 740 414Z"/>
+   <g clip-path="url(#cd)"><rect class="F52" x="750" y="280.0" width="70" height="38.0"/><rect class="F52" x="750" y="317.5" width="70" height="38.0"/><rect class="F48" x="750" y="355.0" width="70" height="38.0"/><rect class="F44" x="750" y="392.5" width="70" height="38.0"/></g>
+   <rect class="inner" x="755" y="332" width="60" height="40" rx="4"/><text class="r" x="785" y="349" text-anchor="middle"><tspan font-weight="600">52 °C</tspan></text><text class="c" x="785" y="364" text-anchor="middle">hot water</text>
+   <text class="t" x="842" y="300">Hot water tank</text><text class="c" x="842" y="316">jacket</text>
+   <text class="c" x="892" y="424">cold in</text><text class="c" x="884" y="256">hot out</text></g>
+  <circle class="port" cx="740" cy="300" r="3.5"/><circle class="port" cx="740" cy="420" r="3.5"/>
+  <!-- outdoor plate and legend -->
+  <rect class="plate" x="20" y="460" width="90" height="34" rx="6"/><text class="c" x="28" y="473">outdoor</text><text class="r" x="28" y="488"><tspan font-weight="600">−3.5 °C</tspan></text>
+  <text class="c" x="130" y="506">solid = measured flow · dashed = estimated · dots move with flow</text>
+ </g>
+</defs>
+<g class="light"><use href="#plant"/></g>
+<g class="dark" transform="translate(0,540)"><use href="#plant"/></g>
+</svg>
+```
