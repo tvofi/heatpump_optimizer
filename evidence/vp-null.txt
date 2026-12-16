@@ -1,0 +1,3 @@
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/wood_fuel.py:705 -- no result in the body for the line restored to its base text ('cops=_derated('); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/wood_fuel.py:708 -- no result in the body for the line restored to its base text ('_plan_partload(thermal_params, result, partload_at),'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE: FAIL -- 6 changed production file(s); rule A 0, B 0, C 9 (9 line revert(s), 0 hand-owed)

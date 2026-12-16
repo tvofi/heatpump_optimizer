@@ -1,6 +1,0 @@
-mutant_run: per-mutant timeout 900s (given)
-SURVIVED NULL
-SURVIVED sensor.py:1531:LINE_REVERT
-SURVIVED sensor.py:1704:LINE_REVERT
-SURVIVED sensor.py:1705:LINE_REVERT
-SURVIVED sensor.py:1706:LINE_REVERT

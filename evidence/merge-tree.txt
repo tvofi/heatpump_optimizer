@@ -1,2 +1,9 @@
-116d24ce080fc43490797b4ed476e0e5610ca923
+MERGE-CLAIM: resolved tests/golden/card_claimed_drift.txt
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.md
+  dev/audit/rounds/round4/D6/claims.md: merged by tools/merge/d6_register.py merge_md
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.json
+  dev/audit/rounds/round4/D6/claims.json: merged by tools/merge/d6_register.py merge_json
+  re-run the gate that owns this file before pushing
+09a1bc3ce1ad8b3900b32b542ee8101a7f8f4887
 rc=0
