@@ -54,15 +54,14 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    needs no person.
 4. **Goldens that move are claimed by whoever measured the drift**, in
    `tests/golden/claimed_drift.txt` or `card_claimed_drift.txt`, with the
-   expected direction per fixture. `claims-for:` stays at the live `VERSION`.
+   expected direction per fixture.
 5. **Measure the gate's scope, then run what it names.** Derive it:
 
        D=$(mktemp -d); python3 tests/closure.py select \
          --diff $(git merge-base origin/main HEAD) --workdir "$D"
        cat "$D/scope.txt"; cat "$D/scope.run"
 
-   Key on the **mode line**, never the count (`CLAUDE.md` rule 1). Run what
-   `scope.run` and `tests/run.sh`'s `run_always` lines name, with
+   Run what `scope.run` and `tests/run.sh`'s `run_always` lines name, with
    `PYTHONPATH=tests/hastub`, leaving the rest to CI (`tests/README.md`, "The
    scoped gate"): `MODE: FULL` is a diff the gate cannot scope (a gate file,
    a doc, a scratch file: keep the body out), not CI to reproduce.
@@ -72,7 +71,9 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    **Running locally does not discharge CI.** What `scope.run` names is green,
    every red `prepr.sh` step 6d predicts is repaired before the handoff
    (a red `UNDER-SCOPED` or `INHERITED CLAIMS` is answered by naming it), and
-   the body passes `tools/pr/prepr.sh`, run on a committed tree. **Prepr runs scoped** (tvofi, 2026-11-15):
+   the body passes `tools/pr/prepr.sh`, run on a committed tree, and answers each
+   line it prints from the D12 matrix check or a changed instrument's bare
+   self-test. **Prepr runs scoped** (tvofi, 2026-11-15):
    `PREPR_SKIP_CLOSURES=1`, plus `PREPR_SKIP_CODE=1` for a text-only delta
    since the last clean run; a full run only where the change reaches what
    only it measures, the reason in the body.
@@ -279,8 +280,7 @@ several; `CoordinatorContext` additions), moves none of the first group.
 `python3 tests/structure.py` name what moved at your merge base. Outside the
 coordinator class a split moves the maxima *down*; re-record them.
 
-A raise is the owner's, confirmed before the push (`CLAUDE.md` rule 2); zero
-headroom is no veto on new functionality or the better fix (#398). **The ask and the PR body list every
+Zero headroom is no veto on new functionality or the better fix (#398). **The ask and the PR body list every
 payment you considered and why each was not taken**, measured where possible,
 never a bare assertion; the reviewer judges them (`fix-review.md` step 14).
 

@@ -7,11 +7,11 @@ from numbers import Real
 from typing import Any, Final, NamedTuple, overload
 
 DOMAIN: Final = "heatpump_optimizer"
-#: Entity ids that name a person or a household calendar, anywhere in a
-#: string: the away presence and holiday calendar options hold them, and an
-#: input problem's message repeats the id it is about. Diagnostics redacts
-#: them (R9-UX-7, #1795), so the debug bundle's replay half carries none (#2271).
-PRIVATE_ENTITY_ID: Final = re.compile(r"\b(?:person|calendar)\.[a-z0-9_]+")
+#: Entity ids that name a household member (a person, or a device_tracker,
+#: which away.py reads as one) or a household calendar, anywhere in a string:
+#: the away presence and holiday options hold them, and an input problem echoes
+#: them. Diagnostics redacts them (R9-UX-7, #1795), the replay half too (#2271).
+PRIVATE_ENTITY_ID: Final = re.compile(r"\b(?:person|device_tracker|calendar)\.[a-z0-9_]+")
 # The platforms that set entities up, mirrored from ``PLATFORM_LIST`` in
 # __init__.py. Diagnostics is not one: it is discovered from diagnostics.py.
 PLATFORMS: Final = [
@@ -147,6 +147,7 @@ CONF_HOUSE_POWER_ENTITY: Final = "house_power_entity"
 #     below, which only ``fault_log.py`` reads.
 CONF_HEAT_PUMP_MODE_ENTITY: Final = "heat_pump_mode_entity"
 CONF_HEAT_PUMP_DEFROST_ENTITY: Final = "heat_pump_defrost_entity"
+CONF_HEAT_PUMP_DUTY_ENTITY: Final = "heat_pump_duty_entity"  # the duty under way, ``pump_mode.served_duty``
 CONF_HEAT_PUMP_ONLINE_ENTITY: Final = "heat_pump_online_entity"
 CONF_HEAT_PUMP_FAULT_ENTITY: Final = "heat_pump_fault_entity"
 #: The pump's fault-description entities (R11-OWNER-FAULT-TEXT): 1 to
@@ -647,6 +648,7 @@ CONF_PV_EFFICIENCY: Final = "pv_system_efficiency"
 CONF_PV_EXPORT_PRICE: Final = "pv_export_price"
 CONF_PV_EXPORT_PRICE_ENTITY: Final = "pv_export_price_entity"
 CONF_PV_PRODUCTION_ENTITY: Final = "pv_production_entity"
+CONF_PV_FORECAST_ENTITIES: Final = "pv_forecast_entities"
 
 DEFAULT_PV_ENABLED: Final = False
 DEFAULT_PV_PEAK_KW: Final = 0.0
@@ -1010,6 +1012,7 @@ CONF_DHW_INLET_SEASONAL_AMPLITUDE: Final = "dhw_inlet_seasonal_amplitude"
 DEFAULT_DHW_INLET_SEASONAL_AMPLITUDE: Final = 0.0
 CONF_DHW_INLET_ENTITY: Final = "dhw_inlet_entity"  # live sensor wins over model
 CONF_TANK_ROOM_TEMP: Final = "tank_room_temperature"  # °C air every storage tank loses heat to
+CONF_BUFFER_ROOM_TEMP_ENTITY: Final = "buffer_room_temp_entity"  # live air around the buffer wins over the number
 #: Fraction of drain heat a greywater recovery unit returns to the inlet.
 CONF_GREYWATER_RECOVERY: Final = "greywater_recovery_effectiveness"
 DEFAULT_GREYWATER_RECOVERY: Final = 0.0
@@ -1332,11 +1335,16 @@ CONF_COMPRESSOR_FREQ_ENTITY: Final = "compressor_freq_entity"
 #: value — feedback read from one can never diverge, which makes the
 #: watchdog decorative and teaches the map against a frozen setpoint.
 CONF_COMPRESSOR_FREQ_SENSOR: Final = "compressor_freq_sensor"
-#: Optional water mass-flow sensor on the heating circuit (#2016). With the
-#: supply and return temperatures it gives the heat the pump hands the water
-#: (``flow_meter.read_heat_output_kw``), used only while the install has
-#: neither a power nor a frequency signal.
+#: Optional water mass-flow sensor in the heat pump's own loop (#2016), on its
+#: supply and return probes' water, upstream of any mixing valve or secondary
+#: source; past a DHW diverter on the space side, or before it with
+#: ``CONF_HEAT_METER_SEES_DHW`` on. Measured heat (``flow_meter``).
 CONF_FLOW_METER_ENTITY: Final = "flow_meter_entity"
+# Optional house-circuit meter on the emitters' water, after any valve or buffer:
+# the heat they received (``flow_meter.read_house_heat_kw``), never the pump's.
+CONF_HOUSE_FLOW_METER_ENTITY: Final = "house_flow_meter_entity"
+CONF_HOUSE_SUPPLY_TEMP_ENTITY: Final = "house_supply_temp_entity"
+CONF_HOUSE_RETURN_TEMP_ENTITY: Final = "house_return_temp_entity"
 #: Optional sensor carrying the heat the pump delivers, in W or kW (#1955
 #: fold e). The direct reading of what the flow meter estimates, so it
 #: outranks the meter whenever it is configured, and with a power entity it
@@ -1355,11 +1363,19 @@ METER_SOURCE_METER: Final = "meter"
 METER_SOURCE_ESTIMATE: Final = "estimate"
 DEFAULT_METER_SOURCE: Final = METER_SOURCE_AUTO
 ESTIMATE_ID_MARK: Final = "estimat"
-#: Whether the heat reading (the heat counter, else the thermal power entity)
-#: sees the hot-water circuit, as a meter ahead of the diverter does. Declared,
+#: Whether the heat reading (the heat counter, else the thermal power entity,
+#: else the flow meter) sees the hot-water circuit, as a meter ahead of the diverter does. Declared,
 #: never assumed: off, a hot-water interval records no measured COP.
 CONF_HEAT_METER_SEES_DHW: Final = "heat_meter_sees_dhw"
 DEFAULT_HEAT_METER_SEES_DHW: Final = False
+#: An instantaneous COP sensor (#4002), the COP evidence alone (``flow_meter.read_cop``), with a
+#: source and a hot-water flag of its own (``thermal_model.probe_install``). Off, the learner below
+#: takes no evidence and the plan prices the law in force at the configured ``cop_scale``.
+CONF_COP_ENTITY: Final = "heat_pump_cop_entity"
+CONF_COP_SOURCE: Final = "heat_pump_cop_source"
+CONF_COP_SEES_DHW: Final = "heat_pump_cop_sees_dhw"
+CONF_COP_LEARNING_ENABLED: Final = "cop_learning_enabled"
+DEFAULT_COP_LEARNING_ENABLED: Final = True
 CONF_FREQ_CONTROL_MODE: Final = "freq_control_mode"
 #: The two frequency-control stages. Anything unrecognised in config reads
 #: as observe. Here rather than in ``freq_control`` because ``entry_config``
@@ -1816,7 +1832,9 @@ SERVICE_SET_BOOST: Final = "set_boost"
 # The buffer tank key is defined after the staleness table above, so its age
 # limit is registered here rather than inline.
 INPUT_MAX_AGE_MINUTES[CONF_BUFFER_TANK_TEMP_ENTITY] = QUIET_STORE_MAX_AGE_MINUTES
+INPUT_MAX_AGE_MINUTES[CONF_BUFFER_ROOM_TEMP_ENTITY] = QUIET_STORE_MAX_AGE_MINUTES  # quiet air; stale: the number
 INPUT_MAX_AGE_MINUTES[CONF_PV_PRODUCTION_ENTITY] = 30.0
+INPUT_MAX_AGE_MINUTES[CONF_PV_FORECAST_ENTITIES] = 1440.0
 # Matches the indoor sensor: it is the same kind of measurement, read on the
 # same cycle. A key missing from this table gets no age limit at all, which
 # silently disables the staleness watchdog for it.
@@ -1875,6 +1893,7 @@ INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_FAULT_ENTITY] = 60.0
 # buying no heat. Matched to the power meter's horizon — it is the same kind
 # of fast signal, read on the same cycle.
 INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_DEFROST_ENTITY] = 30.0
+INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_DUTY_ENTITY] = 30.0  # as fast as defrost; stale reads as no duty
 # Online is a liveness signal, so an old one is worth nothing by definition.
 # Note what this horizon does NOT do: in cloud mode a pump that has dropped
 # off the network still produces a *fresh* online entity saying "off",
@@ -1903,12 +1922,27 @@ INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY] = 30.0
 INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_RETURN_TEMP_ENTITY] = 30.0
 # Flow is read with those two temperatures, so it shares their horizon.
 INPUT_MAX_AGE_MINUTES[CONF_FLOW_METER_ENTITY] = 30.0
+INPUT_MAX_AGE_MINUTES.update(dict.fromkeys(  # the house circuit's three, on the pump loop's horizon
+    (CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY), 30.0))
 # A thermal meter is read with the electrical one it is divided by.
 INPUT_MAX_AGE_MINUTES[CONF_THERMAL_POWER_ENTITY] = 30.0
+INPUT_MAX_AGE_MINUTES[CONF_COP_ENTITY] = 30.0  # a COP reading is that ratio, at the same instant
 
 # Humidity drives the mold floor: a frozen sensor would hold a raised floor
 # forever, so it gets the reader's indoor-scale limit.
 INPUT_MAX_AGE_MINUTES[CONF_INDOOR_HUMIDITY_ENTITY] = 120.0
+
+# The hybrid second heat source's keys (#4001); hybrid_source.py says what each means.
+CONF_HYBRID_SOURCE_ENABLED: Final = "hybrid_source_enabled"
+CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: Final = "hybrid_source_availability_entity"
+CONF_HYBRID_SOURCE_OWNS_DHW: Final = "hybrid_source_owns_dhw"
+CONF_HYBRID_SOURCE_COST: Final = "hybrid_source_cost"
+CONF_HYBRID_SOURCE_COST_ENTITY: Final = "hybrid_source_cost_entity"
+CONF_HYBRID_SOURCE_CAPACITY_KW: Final = "hybrid_source_capacity_kw"
+CONF_HYBRID_SOURCE_HOLD_TEMP: Final = "hybrid_source_hold_temp"
+CONF_HYBRID_SOURCE_DESIGN_SPREAD: Final = "hybrid_source_design_spread"
+DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K: Final = 5.0  # an underfloor circuit's; radiators about 10
+INPUT_MAX_AGE_MINUTES[CONF_HYBRID_SOURCE_COST_ENTITY] = 26 * 60.0  # a daily fuel price, plus two hours (D6)
 
 # The limits above are for a source that polls: one seen re-reporting an
 # unchanged value, whose silence therefore means it stopped. A source that
@@ -1924,6 +1958,7 @@ INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
     CONF_POWER_ENTITY: math.inf,  # 0 W through an idle spell
     CONF_ENERGY_ENTITY: math.inf,  # a counter holds while the pump idles
     CONF_HEAT_ENERGY_ENTITY: math.inf,  # and so does the heat it delivered
+    CONF_HYBRID_SOURCE_COST_ENTITY: math.inf,  # a price helper reports only when the price changes
     CONF_HOUSE_POWER_ENTITY: math.inf,  # a quiet circuit holds its reading
     CONF_HEAT_PUMP_MODE_ENTITY: math.inf,  # changes only when the mode does
     # Water at rest stays inside its report threshold, and flow holds 0 while
@@ -1931,8 +1966,10 @@ INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: math.inf,
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: math.inf,
     CONF_FLOW_METER_ENTITY: math.inf,
+    **dict.fromkeys((CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY), math.inf),
     # Heat holds 0 kW while the pump idles, as electricity does.
     CONF_THERMAL_POWER_ENTITY: math.inf,
+    CONF_COP_ENTITY: math.inf,  # a helper's ratio holds while its two inputs do
     # The room probe's own humidity channel: the room's quiet-store bound.
     CONF_INDOOR_HUMIDITY_ENTITY: QUIET_STORE_MAX_AGE_MINUTES,
 }
@@ -1960,6 +1997,7 @@ INPUT_PLAUSIBLE_RANGE_C: Final = {
     CONF_INDOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C,
     CONF_LOWER_FLOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C,
     CONF_OUTDOOR_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C,
+    CONF_BUFFER_ROOM_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C,  # an outdoor buffer's air is outdoor air
     CONF_DHW_TEMP_ENTITY: WATER_RANGE_C,
     CONF_FLOOR_RETURN_TEMP_ENTITY: FLOOR_WATER_RANGE_C,
     CONF_BUFFER_TANK_TEMP_ENTITY: WATER_RANGE_C,
@@ -1968,11 +2006,16 @@ INPUT_PLAUSIBLE_RANGE_C: Final = {
     CONF_WOOD_TANK_TOP_ENTITY: WATER_RANGE_C,
     CONF_WOOD_TANK_BOTTOM_ENTITY: WATER_RANGE_C,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: WATER_RANGE_C,
+    **dict.fromkeys((CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY), WATER_RANGE_C),
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: WATER_RANGE_C,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY: WATER_RANGE_C,
     CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY: WATER_RANGE_C,
     CONF_EXTERNAL_HEAT_ENTITY: FLUE_RANGE_C,
 }
+#: Slots offered for a quantity other than a temperature. Their window gates
+#: a temperature or a unitless reading only. A boiler power sensor at 12000 W
+#: in the external-heat slot is a reading, not a fault code (#4001).
+INPUT_RANGE_TEMPERATURE_ONLY: Final = frozenset({CONF_EXTERNAL_HEAT_ENTITY})
 
 
 # --- Entity families (N-name-sort barrier, #1760) ---------------------------

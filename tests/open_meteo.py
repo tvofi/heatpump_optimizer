@@ -84,7 +84,7 @@ def _load_module():
     pkg.__path__ = [SRC]
     sys.modules["hpo"] = pkg
 
-    for name in ("const", "drift", "open_meteo"):
+    for name in ("const", "drift", "replay_doc", "open_meteo"):
         spec = importlib.util.spec_from_file_location(
             f"hpo.{name}", os.path.join(SRC, f"{name}.py")
         )
@@ -422,7 +422,9 @@ check(
 
 print("\n== source precedence ==")
 
-client = om.OpenMeteoSolar(hass=None, latitude=60.061, longitude=16.995)
+#: The tree's placeholder location, the pair tests/debug_collect.py uses.
+PLACE_LAT, PLACE_LON = 59.334591, 18.063240
+client = om.OpenMeteoSolar(hass=None, latitude=PLACE_LAT, longitude=PLACE_LON)
 check("a fresh client reports unavailable", not client.available)
 check(
     "an unavailable client returns None rather than 0",
@@ -462,8 +464,8 @@ check(
     approx(client.irradiance_for(datetime(2026, 8, 21, 10, 30, tzinfo=UTC), timedelta(minutes=15)), 500.0),
 )
 check("current_irradiance prefers the newest observation", approx(client.current_irradiance(now), 400.0))
-check("coordinate matching tolerates float noise", client.matches(60.0610000001, 16.995))
-check("coordinate matching rejects a different place", not client.matches(59.0, 16.995))
+check("coordinate matching tolerates float noise", client.matches(PLACE_LAT + 1e-10, PLACE_LON))
+check("coordinate matching rejects a different place", not client.matches(59.0, PLACE_LON))
 
 d = client.diagnostics()
 check("diagnostics report both series", d["forecast_points"] == 5 and d["observed_points"] == 4)
@@ -565,9 +567,11 @@ class _FakeSession:
     def __init__(self, responses):
         self._responses = list(responses)
         self.calls = []
+        self.params = []
 
     def get(self, url, params=None, timeout=None):
         self.calls.append(url)
+        self.params.append(params)
         item = self._responses.pop(0)
         if isinstance(item, BaseException):
             raise item
@@ -578,7 +582,7 @@ def run(coro):
     return asyncio.run(coro)
 
 
-fc = om.OpenMeteoSolar(hass=None, latitude=60.061, longitude=16.995)
+fc = om.OpenMeteoSolar(hass=None, latitude=PLACE_LAT, longitude=PLACE_LON)
 
 check(
     "_get_json returns the parsed body on HTTP 200",
@@ -630,7 +634,19 @@ hourly_body = {
     "relative_humidity_2m": [80.0, 80.0, 75.0, 70.0, 65.0, 68.0],
     "snowfall": [0.0, 0.0, 0.0, 0.1, 0.0, 0.0],
 }
-fc2 = om.OpenMeteoSolar(hass=None, latitude=60.061, longitude=16.995)
+# Both requests send the coordinate at two places, the ceiling for one leaving
+# the install (replay_doc.MAX_COORDINATE_DECIMALS), never the six it was given.
+_point_client = om.OpenMeteoSolar(hass=None, latitude=12.345678, longitude=-45.678912)
+_point_session = _FakeSession([_FakeResponse(500), _FakeResponse(500)])
+run(_point_client._fetch_forecast(_point_session))
+run(_point_client._fetch_observed(_point_session))
+_point_sent = [(p["latitude"], p["longitude"]) for p in _point_session.params]
+check(
+    "the forecast and satellite requests send the coordinate at two decimal places",
+    _point_sent == [("12.35", "-45.68"), ("12.35", "-45.68")],
+    repr(_point_sent),
+)
+fc2 = om.OpenMeteoSolar(hass=None, latitude=PLACE_LAT, longitude=PLACE_LON)
 hourly_series = run(fc2._fetch_forecast(_FakeSession([_FakeResponse(200, {"hourly": hourly_body})])))
 check(
     "_fetch_forecast falls back to the hourly block with no minutely_15",
@@ -677,7 +693,7 @@ fine_times = [
     )
     for i in range(24)
 ]
-fc3 = om.OpenMeteoSolar(hass=None, latitude=60.061, longitude=16.995)
+fc3 = om.OpenMeteoSolar(hass=None, latitude=PLACE_LAT, longitude=PLACE_LON)
 fine_series = run(
     fc3._fetch_forecast(
         _FakeSession(
@@ -711,7 +727,7 @@ hourly_body_long = {
     "relative_humidity_2m": [70.0] * 30,
     "snowfall": [0.0] * 30,
 }
-fc4 = om.OpenMeteoSolar(hass=None, latitude=60.061, longitude=16.995)
+fc4 = om.OpenMeteoSolar(hass=None, latitude=PLACE_LAT, longitude=PLACE_LON)
 short_series = run(
     fc4._fetch_forecast(
         _FakeSession(
@@ -760,7 +776,7 @@ now_refresh = datetime(2026, 8, 21, 12, 0, tzinfo=UTC)
 # Both endpoints succeed: last_success is set and a pre-existing failure
 # streak clears (the "recovered" log branch needs _failures already nonzero).
 _patch_session(_FakeSession([_FakeResponse(200, good_body), _FakeResponse(200, good_body)]))
-refresh_client = om.OpenMeteoSolar(hass=_StubHass(), latitude=60.061, longitude=16.995)
+refresh_client = om.OpenMeteoSolar(hass=_StubHass(), latitude=PLACE_LAT, longitude=PLACE_LON)
 refresh_client._failures = 2
 ok = run(refresh_client.async_refresh(now_refresh, force=True))
 check(
@@ -773,7 +789,7 @@ check(
 # survives untouched, and the streak counts 1 then 2 (the first-failure
 # warning and the subsequent-failure debug branches).
 _patch_session(_FakeSession([_FakeResponse(500, None), _FakeResponse(500, None)]))
-fail_client = om.OpenMeteoSolar(hass=_StubHass(), latitude=60.061, longitude=16.995)
+fail_client = om.OpenMeteoSolar(hass=_StubHass(), latitude=PLACE_LAT, longitude=PLACE_LON)
 fail_client._forecast = hourly_series  # simulate a previously successful refresh
 first_ok = run(fail_client.async_refresh(now_refresh, force=True))
 check(
@@ -792,7 +808,7 @@ check(
 # Throttling: a call inside the minimum refresh interval, without force,
 # must not touch the network at all.
 _patch_session(_FakeSession([_FakeResponse(200, good_body), _FakeResponse(200, good_body)]))
-throttle_client = om.OpenMeteoSolar(hass=_StubHass(), latitude=60.061, longitude=16.995)
+throttle_client = om.OpenMeteoSolar(hass=_StubHass(), latitude=PLACE_LAT, longitude=PLACE_LON)
 run(throttle_client.async_refresh(now_refresh, force=True))
 throttled_session = _FakeSession([])  # any .get() call here would IndexError
 _patch_session(throttled_session)
@@ -836,7 +852,7 @@ for _shape, _value in _HOSTILE_SHAPES.items():
         _patch_session(
             _FakeSession([_FakeResponse(200, _forecast_body), _FakeResponse(200, {"hourly": _value})])
         )
-        _client = om.OpenMeteoSolar(hass=_StubHass(), latitude=60.061, longitude=16.995)
+        _client = om.OpenMeteoSolar(hass=_StubHass(), latitude=PLACE_LAT, longitude=PLACE_LON)
         _client._observed = hourly_series
         try:
             _ok, _err = run(_client.async_refresh(now_refresh, force=True)), ""
@@ -859,7 +875,7 @@ def _raising_parse(*_a, **_k):
 
 om._parse_block = _raising_parse
 _patch_session(_FakeSession([_FakeResponse(200, good_body), _FakeResponse(200, good_body)]))
-_fenced = om.OpenMeteoSolar(hass=_StubHass(), latitude=60.061, longitude=16.995)
+_fenced = om.OpenMeteoSolar(hass=_StubHass(), latitude=PLACE_LAT, longitude=PLACE_LON)
 try:
     _fenced_ok, _fenced_err = run(_fenced.async_refresh(now_refresh, force=True)), ""
 except Exception as exc:  # noqa: BLE001
@@ -902,7 +918,7 @@ if os.environ.get("HEATPUMP_LIVE"):
     except ImportError:
         ssl_context = ssl.create_default_context()
 
-    lat, lon = 60.061, 16.995
+    lat, lon = PLACE_LAT, PLACE_LON
 
     def q(params: dict) -> str:
         return "?" + urllib.parse.urlencode(params)

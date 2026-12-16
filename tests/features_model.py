@@ -11,6 +11,17 @@ Markus8510). It prices a user performance map, outdoor x supply -> COP, through
 ``thermal_model``'s COP law and its batch twin. It also covers the options
 flow's refusal of a malformed map, and the learned COP scale's restart when
 the law moves.
+
+The second span is R11-OUTSIDE-HYBRID-SOURCE part 1 (outside request #4001 by
+Markus8510): a priced second heat source lifting the valve's flow in series,
+through thermal_model's step, trajectories and batch.
+
+The third and fourth are R11-OWNER-FLOW-METER-HEAT-P2: the house circuit's
+meter at the replay's emitter node, its options-flow slots, sysid's measured
+heat, and the coordinator's wiring of each.
+
+The fifth is R11-OUTSIDE-HYBRID-SOURCE-P3 part 3a (#4001, Markus8510): the
+hybrid source's freeze rows, its two switches, their store and availability.
 """
 from __future__ import annotations
 
@@ -20,16 +31,17 @@ import io
 import sys
 import tokenize
 from dataclasses import astuple, replace
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
 
-from harness import FakeEntry, FakeHass, Results
+from harness import FakeEntry, FakeHass, FakeState, Results
 
 from heatpump_optimizer import const as _tr_const
+from heatpump_optimizer import battery as _tr_bat
 from heatpump_optimizer import config_flow as _tr_cf
 from heatpump_optimizer import cop_law as _cm_law
 from heatpump_optimizer import entry_config as _tr_ec
@@ -38,10 +50,12 @@ from heatpump_optimizer import mixing_valve as _tr_mv
 from heatpump_optimizer import optimizer as _tr_opt
 from heatpump_optimizer import sysid as _tr_sysid
 from heatpump_optimizer import thermal_model as _tr_tm
+from heatpump_optimizer import valve_store as _tr_vs
 from heatpump_optimizer.dhw_learning import DhwProfileLearner as _TrLearner
 from heatpump_optimizer import sensor as _cm_sensor
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer.coordinator import _publish_params as _cm_publish, _watch_lift as _cm_watch_lift
+from heatpump_optimizer.drift import Cusum
 from homeassistant.helpers import storage as _cm_storage
 from homeassistant.util import dt as _tr_dt
 from heatpump_optimizer.thermal_model import ThermalModel as _CmTM, ThermalParameters as _CmTP, ThermalState
@@ -393,6 +407,922 @@ R.check("a baseline key reads as its bucket and curve, writes back as itself, an
         and (_cm_law.lift_curve(None), _cm_law.lift_curve(_cm_model().params.cop_map)) == ("lift", "maplift"),
         f"{[_cm_law.baseline_bucket(k) for k in _CM_KEYS]} {_cm_unknown}")
 
+
+# --- R11-D12-no-indoor-learners: the learners' evidence with no indoor sensor --
+# Design ec9e6994aa: with no indoor entity, a single-zone model and a room list,
+# the house learner, curve comfort, the one-step and lead-time accuracy, and the
+# drift watch's input health read the whole list's mean. They do so only while
+# every room reads usably at both ends of the interval (``rooms.whole_since``).
+# Else the rooms-partial freeze; no list or two-zone keeps not_configured.
+R.section("R11-D12-no-indoor-learners: the learners' evidence with no indoor sensor")
+import asyncio as _nl_aio  # noqa: E402
+from datetime import datetime as _NlDatetime, timedelta  # noqa: E402
+
+from harness import UTC as _NL_UTC  # noqa: E402
+from plants import _t2_coord  # noqa: E402
+from homeassistant.util import dt as _nl_dt  # noqa: E402
+from heatpump_optimizer import coordinator as _nl_cm  # noqa: E402
+from heatpump_optimizer import rooms as _nl_rooms  # noqa: E402
+from heatpump_optimizer.const import CONF_ROOM_TEMPERATURE_ENTITIES as _NL_KEY  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationResult as _NlResult  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _NlState  # noqa: E402
+from heatpump_optimizer import sysid as _nl_sysid  # noqa: E402
+from heatpump_optimizer import thermal_model as _nl_tm  # noqa: E402
+from heatpump_optimizer.snapshots import BIAS_TRIP_DAYS as _NL_TRIP  # noqa: E402
+
+
+def _nl_plan(room, start):
+    """A plan whose room trajectory is ``room`` from ``start``, 15 min steps."""
+    n = len(room)
+    return _NlResult(
+        power_schedule=[0.0] * n, room_temp_trajectory=list(room), slab_temp_trajectory=list(room),
+        timestamps=[start + timedelta(minutes=15 * i) for i in range(n)], prices=[0.0] * n,
+        predicted_cost=0.0, baseline_cost=0.0, predicted_savings=0.0, savings_percentage=0.0,
+        optimal_setpoints=list(room), status="optimal",
+    )
+
+
+_NL_PARTIAL, _NL_UNCONF = _nl_tm.ROOMS_PARTIAL_FREEZE, _nl_tm.INDOOR_UNCONFIGURED_FREEZE
+
+
+def _nl_list(temps):
+    """A room list: a float reads, None is a stale room."""
+    return tuple(_nl_rooms.RoomReading(entity_id=f"climate.r{i}", temperature_c=t, target_c=22.0, hvac_mode="heat",
+                                 problem=None if t is not None else "stale")
+                 for i, t in enumerate(temps))
+
+
+# The list cases, at the design's two ends: one room and twenty.
+_NL_ONE, _NL_ONE_OFF = _nl_list([20.9]), _nl_list([None])
+_NL_20 = _nl_list([20.4, 21.4] * 10)
+_NL_20_11 = _nl_list([20.4, 21.4] * 5 + [20.9] + [None] * 9)
+_NL_20_9 = _nl_list([20.4, 21.4] * 4 + [20.9] + [None] * 11)
+_nl_whole = {
+    "one read": _nl_rooms.whole_c(_NL_ONE, False), "one unread": _nl_rooms.whole_c(_NL_ONE_OFF, False),
+    "20 whole": _nl_rooms.whole_c(_NL_20, False), "11 of 20 (quorum)": _nl_rooms.whole_c(_NL_20_11, False),
+    "9 of 20": _nl_rooms.whole_c(_NL_20_9, False), "20 whole, two-zone": _nl_rooms.whole_c(_NL_20, True),
+    "no list": _nl_rooms.whole_c((), False),
+}
+R.check(
+    "R11-D12-no-indoor-learners: rooms.whole_c is the whole list's mean, and rooms.house_c's "
+    "when whole; None with one room unusable, quorum met or not, on a two-zone model, or no list",
+    {k: None if v is None else round(v, 9) for k, v in _nl_whole.items()} == {
+        "one read": 20.9, "one unread": None, "20 whole": 20.9, "11 of 20 (quorum)": None,
+        "9 of 20": None, "20 whole, two-zone": None, "no list": None,
+    } and _nl_whole["20 whole"] == _nl_rooms.house_c(_NL_20, False, 0.0)
+    and _nl_rooms.house_c(_NL_20_11, False, 0.0) is not None,
+    str(_nl_whole),
+)
+_nl_pred = {
+    (indoor, whole): _nl_tm.learner_room_unread({"indoor_temp_entity": "sensor.indoor"} if indoor else {}, whole)
+    for indoor in (True, False) for whole in (None, True, False)
+}
+R.check(
+    "R11-D12-no-indoor-learners: learner_room_unread: an indoor entity answers None whatever the "
+    "list; without one, no list evidence (None) is not_configured, whole None, partial rooms_partial; "
+    "config None invents nothing",
+    _nl_pred == {(True, None): None, (True, True): None, (True, False): None,
+                 (False, None): _NL_UNCONF, (False, True): None, (False, False): _NL_PARTIAL}
+    and _nl_tm.learner_room_unread(None, False) is None,
+    str(_nl_pred),
+)
+
+_NL_T1 = _NlDatetime(2026, 2, 1, 3, 0, 0, tzinfo=_NL_UTC)  # dark: the house learner replays only dark intervals
+_NL_STATE = _NlState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0,
+                         slab_temperature=27.0, outdoor_temperature=-5.0)
+_NL_TWO_ZONE = {"upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0,
+                "lower_floor_temp_entity": "sensor.lower"}
+
+
+def _nl_coord(opening, now, *, indoor=False, two_zone=False, **config):
+    """A coordinator one interval (0.5 h to _NL_T1) after a baseline at which the list
+    read ``opening``; it reads ``now`` at _NL_T1. The house is the whole mean, as
+    ``house_level`` writes it, else 20.9 (the indoor reading, or a stand-in)."""
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", "curve_learning_enabled": True,
+           "ecl110_displace_set_topic": "ecl/set", **(_NL_TWO_ZONE if two_zone else {}), **config}
+    if indoor:
+        cfg["indoor_temp_entity"] = "sensor.indoor"
+    if now:
+        cfg[_NL_KEY] = [r.entity_id for r in now]
+    c = _t2_coord(**cfg)
+    c._current_state = replace(_NL_STATE)
+    _nl_rooms.record(c, opening or ())
+    _nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
+    try:
+        c._close_fabric_interval()  # the baseline, and the list's bit beside it (F1)
+    finally:
+        _nl_dt.freeze(None)
+    _nl_rooms.record(c, now or ())
+    house = _nl_rooms.whole_c(now or (), two_zone)
+    observed = 20.9 if house is None else house
+    c._current_state = replace(_NL_STATE, room_temperature=observed, upper_floor_temperature=observed)
+    c._current_action = {"power": 2.0}
+    c._mode = _nl_cm.MODE_AUTO
+    return c
+
+
+def _nl_at(c, call):
+    _nl_dt.freeze(_NL_T1)
+    try:
+        return call()
+    finally:
+        _nl_dt.freeze(None)
+
+
+def _nl_outputs(c):
+    """Every output the design names, for one coordinator, at _NL_T1."""
+    ctx = getattr(c, "_ctx", c)
+    out = {"health": c._inputs_unhealthy()}
+    # Curve comfort: a day's margin recorded or not (before the close, as the cycle runs it).
+    _nl_at(c, lambda: c._track_curve_comfort(_NL_T1))
+    out["curve"] = c._curve_day_worst is not None
+    # One-step sample and lead score: a promise 0.6 K warm settles now.
+    c._accuracy.note_lead_prediction(_NL_T1, 3.0, ctx._current_state.room_temperature + 0.6)
+    c._pending_prediction = {"when": _NL_T1 - timedelta(minutes=30), "predicted_temp": 21.0, "power": 2.0}
+    _nl_at(c, c._record_accuracy)
+    sample = c._accuracy.samples[-1] if c._accuracy.samples else None
+    out["sample"] = None if sample is None or sample.actual_temp is None else round(sample.actual_temp, 6)
+    out["lead scored"] = not c._accuracy.lead_pending
+    # The house learner, last: its interval is the one the rig closed.
+    interval = _nl_at(c, c._close_fabric_interval)
+    clean = _nl_at(c, lambda: _nl_aio.run(c._async_learn_house_heat_loss(interval)))
+    out["house"] = (c._house_heat_loss_samples, c._learner_freezes.last, clean)
+    out["sysid"] = _nl_sysid.hold_reason(getattr(c, "_pump_signals", None), None, ctx._config, _NL_T1)
+    return out
+
+
+_NL_ROWS = {  # the design's D12 matrix rows 1-10
+    "1 indoor, no list": dict(opening=None, now=None, indoor=True),
+    "2 indoor, list whole": dict(opening=_NL_20, now=_NL_20, indoor=True),
+    "2 indoor, list partial": dict(opening=_NL_20_11, now=_NL_20_11, indoor=True),
+    "3 no indoor, no list": dict(opening=None, now=None),
+    "4 one room read": dict(opening=_NL_ONE, now=_NL_ONE),
+    "5 one room unread": dict(opening=_NL_ONE, now=_NL_ONE_OFF),
+    "6 20 rooms whole": dict(opening=_NL_20, now=_NL_20),
+    "7 11 of 20 (quorum)": dict(opening=_NL_20_11, now=_NL_20_11),
+    "8 9 of 20": dict(opening=_NL_20_9, now=_NL_20_9),
+    "9 whole now, partial at baseline": dict(opening=_NL_20_11, now=_NL_20),
+    "10 two-zone, list whole": dict(opening=_NL_20, now=_NL_20, two_zone=True),
+}
+_nl_rows = {k: _nl_outputs(_nl_coord(**v)) for k, v in _NL_ROWS.items()}
+_NL_LEARNS = {"health": None, "curve": True, "sample": 20.9, "lead scored": True, "house": (1, None, True)}
+_NL_HELD = {"health": _NL_PARTIAL, "curve": False, "sample": None, "lead scored": False,
+            "house": (0, _NL_PARTIAL, False), "sysid": _NL_UNCONF}
+_NL_UNSET = {"health": None, "curve": False, "sample": None, "lead scored": False,
+             "house": (0, _NL_UNCONF, False), "sysid": _NL_UNCONF}
+R.check(
+    "R11-D12-no-indoor-learners: the D12 matrix (indoor x list x quorum x zones), each output: "
+    "an indoor install learns from its sensor whatever the list (rows 1-2); no indoor and no "
+    "list, or two-zone, stays not_configured with healthy inputs (3, 10); one room or twenty "
+    "whole at both ends learn from the mean -- house fold, curve day, one-step sample 20.9, lead "
+    "scored, span clean (4, 6); one room unusable, quorum met or not, or partial at the baseline "
+    "learn nothing and the day is unhealthy (5, 7-9; 9 leaves the counter span unclean, F2); the "
+    "experiment holds as not_configured on every no-indoor row (R2)",
+    _nl_rows == {
+        "1 indoor, no list": {**_NL_LEARNS, "sysid": None},
+        "2 indoor, list whole": {**_NL_LEARNS, "sysid": None},
+        "2 indoor, list partial": {**_NL_LEARNS, "sysid": None},
+        "3 no indoor, no list": _NL_UNSET,
+        "4 one room read": {**_NL_LEARNS, "sysid": _NL_UNCONF},
+        "5 one room unread": _NL_HELD,
+        "6 20 rooms whole": {**_NL_LEARNS, "sysid": _NL_UNCONF},
+        "7 11 of 20 (quorum)": _NL_HELD,
+        "8 9 of 20": _NL_HELD,
+        "9 whole now, partial at baseline": _NL_HELD,
+        "10 two-zone, list whole": _NL_UNSET,
+    },
+    "\n".join(f"{k}: {v}" for k, v in _nl_rows.items()),
+)
+
+
+# R11-D12-no-indoor-lower-floor (P3-G1, 66fcb7282b64): the lower-floor learner's replay
+# couples the lower zone to an upper one started at the house state, the 21.0 stand-in
+# with no indoor entity, so it takes the house learner's freeze, a room list or not.
+def _nl_lower(**row):
+    c = _nl_coord(**row)
+    interval = _nl_at(c, c._close_fabric_interval)
+    clean = _nl_at(c, lambda: _nl_aio.run(c._async_learn_lower_floor_loss(interval)))
+    return c._lower_floor_loss_samples, c._learner_freezes.last, clean
+
+
+_NL_LOWER_ROWS = {  # indoor x lower-floor sensor x list x zones
+    "two-zone, indoor, no list": dict(opening=None, now=None, indoor=True, two_zone=True),
+    "two-zone, indoor, list whole": dict(opening=_NL_20, now=_NL_20, indoor=True, two_zone=True),
+    "two-zone, no indoor, no list": dict(opening=None, now=None, two_zone=True),
+    "two-zone, no indoor, list whole": dict(opening=_NL_20, now=_NL_20, two_zone=True),
+    "two-zone, indoor, no lower sensor": dict(opening=None, now=None, indoor=True, two_zone=True,
+                                              lower_floor_temp_entity=None),
+    "two-zone, no indoor, list whole, no lower sensor": dict(opening=_NL_20, now=_NL_20, two_zone=True,
+                                                             lower_floor_temp_entity=None),
+    "one zone, indoor": dict(opening=None, now=None, indoor=True, lower_floor_temp_entity="sensor.lower"),
+    "one zone, no indoor, list whole": dict(opening=_NL_20, now=_NL_20, lower_floor_temp_entity="sensor.lower"),
+}
+_nl_lower_rows = {k: _nl_lower(**v) for k, v in _NL_LOWER_ROWS.items()}
+_NL_LOWER_OFF = (0, None, False)  # the learner's own config gate: not run, nothing recorded
+R.check(
+    "R11-D12-no-indoor-lower-floor: two zones and a lower-floor sensor learn the ratio with an "
+    "indoor entity, a list or not, and freeze not_configured without one, a whole list or not; "
+    "no lower-floor sensor, or one zone, never runs it",
+    _nl_lower_rows == {
+        "two-zone, indoor, no list": (1, None, True), "two-zone, indoor, list whole": (1, None, True),
+        "two-zone, no indoor, no list": (0, _NL_UNCONF, False),
+        "two-zone, no indoor, list whole": (0, _NL_UNCONF, False),
+        "two-zone, indoor, no lower sensor": _NL_LOWER_OFF,
+        "two-zone, no indoor, list whole, no lower sensor": _NL_LOWER_OFF,
+        "one zone, indoor": _NL_LOWER_OFF, "one zone, no indoor, list whole": _NL_LOWER_OFF,
+    },
+    "\n".join(f"{k}: {v}" for k, v in _nl_lower_rows.items()),
+)
+
+# F1: the list's bit advances with the fabric baseline, in ``_close_fabric_interval``,
+# and nowhere else: a refresh that reads the list between two closes moves neither.
+def _nl_f1():
+    c = _nl_coord(_NL_20, _NL_20)  # a whole baseline
+    seen = {"baseline whole": (_nl_rooms.whole_since(c, False), c._last_house_sample_time)}
+    _nl_rooms.record(c, _NL_20_11)  # a refresh reads a room unusable, no close
+    seen["refresh, partial"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    _nl_rooms.record(c, _NL_20)  # the next refresh, whole again: the baseline was not moved
+    seen["refresh, whole"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    _nl_rooms.record(c, _NL_20_11)
+    _nl_at(c, c._close_fabric_interval)  # a close on a partial list
+    _nl_rooms.record(c, _NL_20)
+    seen["closed partial, now whole"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    _nl_at(c, c._close_fabric_interval)  # the interval closing now opened partial
+    seen["one more close"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    _nl_dt.freeze(_NL_T1 + timedelta(hours=0.5))
+    try:
+        c._close_fabric_interval()
+    finally:
+        _nl_dt.freeze(None)
+    seen["two closes whole"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    return seen
+
+
+_nl_f1_seen = _nl_f1()
+_NL_T0 = _NL_T1 - timedelta(hours=0.5)
+R.check(
+    "R11-D12-no-indoor-learners F1: the list's baseline bit and the house sample advance "
+    "together, at a close only: a refresh reading a room unusable and then whole again leaves "
+    "the baseline whole; a close on a partial list makes the next interval partial until a "
+    "close on a whole one opens the interval after it",
+    _nl_f1_seen == {
+        "baseline whole": (True, _NL_T0), "refresh, partial": (False, _NL_T0),
+        "refresh, whole": (True, _NL_T0), "closed partial, now whole": (True, _NL_T1),
+        "one more close": (False, _NL_T1),
+        "two closes whole": (True, _NL_T1 + timedelta(hours=0.5)),
+    },
+    str(_nl_f1_seen),
+)
+
+
+# Row 11: lead filing (design-verdict 326001f137, fixer note 1). At rooms partial the
+# solve files no room lead promise; the tank's lead record and the day-ahead
+# replay's promise are filed as on every other install (the replay's measured
+# line is the one-step sample, which the gate above already withholds).
+def _nl_file(opening, now, **kw):
+    c = _nl_coord(opening, now, **kw)
+    c._dhw_probe_temperature = lambda: 50.0
+    mid = _NL_T1.replace(hour=0)  # PROMISE_HOUR: the solve that files the day's promise
+    plan = replace(_nl_plan([20.9] * 100, mid), dhw_temp_trajectory=[50.0 + 0.01 * i for i in range(100)])
+    _nl_at(c, lambda: c._file_lead_predictions(plan, mid))
+    return (len(c._accuracy.lead_pending), list(c._dhw_accuracy.lead_pending), sorted(c._accuracy.promises))
+
+
+_nl_files = {k: _nl_file(**_NL_ROWS[k]) for k in (
+    "1 indoor, no list", "3 no indoor, no list", "6 20 rooms whole", "7 11 of 20 (quorum)",
+    "9 whole now, partial at baseline")}
+_nl_tank, _nl_promise = _nl_files["1 indoor, no list"][1], _nl_files["1 indoor, no list"][2]
+R.check(
+    "R11-D12-no-indoor-learners row 11: at rooms partial no room lead promise is filed; an "
+    "indoor install, a no-list install and a whole list file every bucket; the tank's lead "
+    "record and the replay's promise are identical on every row",
+    {k: v[0] for k, v in _nl_files.items()} == {
+        "1 indoor, no list": 5, "3 no indoor, no list": 5, "6 20 rooms whole": 5,
+        "7 11 of 20 (quorum)": 0, "9 whole now, partial at baseline": 0}
+    and len(_nl_tank) == 5 and len(_nl_promise) == 1
+    and all(v[1] == _nl_tank and v[2] == _nl_promise for v in _nl_files.values()),
+    str({k: (v[0], len(v[1]), v[2]) for k, v in _nl_files.items()}),
+)
+
+
+# Row 12 (R1): the drift watch. A model 0.6 K warm against a whole list for six
+# days alarms and justifies the rollback. One partial heartbeat (the first,
+# before any sample, which takes the weekly snapshot) still alarms. The snapshot
+# is then tagged unhealthy, which best_restore skips, and no rollback is
+# justified (fixer note 2: indoor parity). The indoor install is
+# the null control; no list and no indoor is today's: no sample, no alarm.
+def _nl_drift(opening, now, partial_first=False, **kw):
+    c = _nl_coord(opening, now, **kw)
+    c._snapshots_loaded = True
+    alarm_day = None
+    for d in range(6):
+        for k in range(12):
+            at = _NL_T1 + timedelta(days=d, hours=2 * k)
+            c._pending_prediction = {"when": at - timedelta(minutes=30), "predicted_temp": 21.5, "power": 2.0}
+            _nl_dt.freeze(at)
+            try:
+                if partial_first and d == 0 and k == 0:
+                    _nl_rooms.record(c, _NL_20_11)
+                if k in (0, 11):  # two heartbeats a day: the day's health is worst-of-day
+                    _nl_aio.run(c._async_watch_learning_drift())
+                    _nl_rooms.record(c, now or ())
+                c._record_accuracy()
+            finally:
+                _nl_dt.freeze(None)
+        if alarm_day is None and c._snapshot_ring.alarmed:
+            alarm_day = d + 1
+    ring = c._snapshot_ring
+    bias = c._accuracy.temperature_bias()
+    return (None if bias is None else round(bias, 6), alarm_day, ring.auto_rollback_justified,
+            [(snap["healthy"], snap["unhealthy_input"]) for snap in ring.snapshots])
+
+
+_nl_drifts = {
+    "indoor (null control)": _nl_drift(None, None, indoor=True),
+    "no indoor, no list (today)": _nl_drift(None, None),
+    "20 rooms whole": _nl_drift(_NL_20, _NL_20),
+    "20 rooms, one partial heartbeat": _nl_drift(_NL_20, _NL_20, partial_first=True),
+}
+R.check(
+    "R11-D12-no-indoor-learners row 12: the drift watch alarms on day "
+    f"{_NL_TRIP} on a whole list as on an indoor sensor, rollback justified, snapshot healthy; "
+    "a partial heartbeat alarms with the snapshot tagged rooms_partial and no rollback; no "
+    "list and no indoor never alarms",
+    _nl_drifts == {
+        "indoor (null control)": (0.6, _NL_TRIP, True, [(True, None)]),
+        "no indoor, no list (today)": (None, None, False, [(True, None)]),
+        "20 rooms whole": (0.6, _NL_TRIP, True, [(True, None)]),
+        "20 rooms, one partial heartbeat": (0.6, _NL_TRIP, False, [(False, _NL_PARTIAL)]),
+    },
+    str(_nl_drifts),
+)
+
+
+from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
+
+# R11-OUTSIDE-HYBRID-SOURCE part 1 (#4001, Markus8510): a priced second source in
+# series on the valve's flow. The store gives its share of each emitter
+# circuit's heat, (min(tank, lift) - return) / (lift - return), the source the
+# rest. The expected figures below come from the water-side balance written
+# out here (mass flow from the design point), never from the kernel's own
+# expression.
+import math as _hy_math  # noqa: E402
+from dataclasses import replace as _hy_replace  # noqa: E402
+
+from heatpump_optimizer import valve_store as _hy_vs  # noqa: E402
+from heatpump_optimizer.thermal_model import WeatherSeries as _hy_WS  # noqa: E402
+
+
+def _hy_water_side(flow, zone, tank, spread_k, design_dt_k, q_kw, hold=None):
+    """(return degC, store kW, source kW) from the circulating water: its
+    capacity rate is the emitters' design output over the design spread."""
+    w_kw_per_k = q_kw / (flow - zone) * design_dt_k / spread_k
+    ret = flow - q_kw / w_kw_per_k
+    lift = flow if hold is None else max(flow, hold)
+    leaves_store = min(tank, lift)
+    store = w_kw_per_k * (leaves_store - ret) * (flow - ret) / (lift - ret)
+    return ret, store, q_kw - store
+
+
+def _hy_lift(flow, zone, tank, spread_k, design_dt_k, q_kw, cap=_hy_math.inf, hold=None):
+    (st,), (src,) = _hy_vs.series_lift(
+        [(q_kw, zone)], flow, tank, lambda d: d,
+        _hy_vs.SourceStep(cap, hold, spread_k), design_dt_k)
+    return float(st), float(src)
+
+
+_hy_rows = {
+    "11K": (_hy_water_side(35.0, 24.0, 30.0, 5.0, 11.0, 2.0), _hy_lift(35.0, 24.0, 30.0, 5.0, 11.0, 2.0)),
+    "15K": (_hy_water_side(35.0, 24.0, 30.0, 5.0, 15.0, 2.0), _hy_lift(35.0, 24.0, 30.0, 5.0, 15.0, 2.0)),
+}
+R.check(
+    "hybrid source: curve 35, spread 5 K, slab 24, tank 30 at a design flow-to-zone of 11 K "
+    "returns at 30, so the store gives nothing and the source the whole delivery; at 15 K the "
+    "return is 31.33, the store's share near -0.36 (the source warms it) and the source's "
+    "near 1.36 of the delivery, each as the water-side balance gives it",
+    abs(_hy_rows["11K"][0][0] - 30.0) < 1e-9
+    and abs(_hy_rows["11K"][1][0]) < 1e-9 and abs(_hy_rows["11K"][1][1] - 2.0) < 1e-9
+    and abs(_hy_rows["15K"][0][0] - 31.0 - 1.0 / 3.0) < 1e-9
+    and abs(_hy_rows["15K"][1][0] / 2.0 + 4.0 / 11.0) < 1e-9
+    and abs(_hy_rows["15K"][1][1] / 2.0 - 15.0 / 11.0) < 1e-9
+    and all(abs(_hy_rows[k][1][0] - _hy_rows[k][0][1]) < 1e-9 for k in _hy_rows),
+    str(_hy_rows),
+)
+_hy_hold = (_hy_water_side(35.0, 24.0, 40.0, 5.0, 15.0, 2.0, hold=50.0),
+            _hy_lift(35.0, 24.0, 40.0, 5.0, 15.0, 2.0, hold=50.0))
+_hy_top = [_hy_lift(35.0, 24.0, t, 5.0, 15.0, 2.0, hold=h) for t, h in ((35.0, None), (60.0, None), (50.0, 50.0))]
+_hy_cap = _hy_lift(35.0, 24.0, 30.0, 5.0, 11.0, 2.0, cap=0.5)
+R.check(
+    "hybrid source: a source holding its section at 50 lowers the store's share at a 40 tank as "
+    "the water side has it; a tank at or above the lift-to temperature books no source heat; a "
+    "0.5 kW capacity clips the source and the emitters get less",
+    abs(_hy_hold[1][0] - _hy_hold[0][1]) < 1e-9 and 0.0 < _hy_hold[1][0] < 2.0
+    and all(src == 0.0 and st == 2.0 for st, src in _hy_top)
+    and _hy_cap == (0.0, 0.5),
+    f"hold {_hy_hold}; at the lift {_hy_top}; capped {_hy_cap}",
+)
+
+# A tank under the return with a 1 kW source: the store would take 2.909 kW
+# and the source give 4.909. Clipped to 1 kW, the emitters would go negative.
+# So they get nothing, and the store takes the source's 1 kW. A tank above the
+# lift draws 2 kW from the store, which a 0.5 kW energy bound scales down.
+_hy_floor = _hy_lift(35.0, 24.0, 26.0, 5.0, 15.0, 2.0, cap=1.0)
+(_hy_bst,), (_hy_bsrc,) = _hy_vs.series_lift(
+    [(2.0, 24.0)], 35.0, 40.0, lambda d: np.minimum(d, 0.5),
+    _hy_vs.SourceStep(_hy_math.inf, None, 5.0), 15.0)
+R.check(
+    "hybrid source: a capacity clip never sends the emitters below zero (the store then takes "
+    "only the source's heat), and the tank's energy bound caps the store's draw",
+    _hy_floor == (-1.0, 1.0) and (float(_hy_bst), float(_hy_bsrc)) == (0.5, 0.0),
+    f"floor {_hy_floor}; bound {float(_hy_bst)}, {float(_hy_bsrc)}",
+)
+
+
+def _hy_params(two_zone, design_dt=15.0, litres=750.0):
+    p = ThermalParameters()
+    p.mixing_valve_mode = _mv.MODE_MANUAL
+    p.mixing_valve_target = 21.0
+    p.buffer_tank_volume = litres
+    p.emitter_design_delta_t = design_dt
+    p.two_zone_enabled = two_zone
+    return p
+
+
+def _hy_run(two_zone, cap, tank=30.0, n=24, power=1.5, litres=750.0):
+    m = ThermalModel(_hy_params(two_zone, litres=litres))
+    st = ThermalState(room_temperature=20.0, slab_temperature=22.0, upper_floor_temperature=20.0,
+                      lower_floor_temperature=20.0, buffer_tank_temperature=tank,
+                      outdoor_temperature=-5.0)
+    src = None if cap is None else _hy_vs.SecondSource(
+        capacity_kw=np.full(n, cap), design_spread_k=5.0)
+    w = _hy_WS(outdoor_temps=np.full(n, -5.0), second_source=src)
+    sc = m.simulate_trajectory(st, np.full(n, power), w)
+    ba = m.simulate_trajectory_batch(st, np.full((2, n), power), w)
+    return sc, ba
+
+
+_hy_res = {}
+for _hy_tz in (False, True):
+    _hy_off, _hy_offb = _hy_run(_hy_tz, None)
+    _hy_zero, _hy_zerob = _hy_run(_hy_tz, 0.0)
+    _hy_on, _hy_onb = _hy_run(_hy_tz, _hy_math.inf)
+    _hy_capd, _ = _hy_run(_hy_tz, 0.3)
+    _hy_hot, _ = _hy_run(_hy_tz, _hy_math.inf, tank=58.0, n=1, power=0.0)
+    # 35 L subdivides each step eightfold: the source's kW is averaged over
+    # the sub-steps in the scalar step as in the batch twin.
+    _hy_sub, _hy_subb = _hy_run(_hy_tz, 0.8, litres=35.0)
+    _hy_res[_hy_tz] = {
+        "zero is off": all(np.array_equal(a, b) for a, b in zip(_hy_off[:7], _hy_zero[:7]))
+        and all(np.array_equal(_hy_offb[k], _hy_zerob[k]) for k in _hy_offb if _hy_offb[k] is not None)
+        and _hy_off[7] is None and not _hy_zero[7].any(),
+        "source books": float(_hy_on[7].sum()) > 1.0,
+        "room warmer": float(_hy_on[0][-1]) > float(_hy_off[0][-1]),
+        "batch parity": all(np.array_equal(_hy_onb[k][r], np.asarray(_hy_on[i]))
+                            for r in (0, 1)
+                            for k, i in (("room", 0), ("slab", 1), ("upper", 2), ("lower", 3),
+                                         ("buffer", 4), ("refused", 5), ("source", 7))),
+        "sub-step parity": all(np.array_equal(_hy_subb[k][1], np.asarray(_hy_sub[i]))
+                               for k, i in (("room", 0), ("buffer", 4), ("source", 7)))
+        and float(_hy_sub[7].sum()) > 0.0,
+        "cap clips": float(_hy_capd[7].max()) <= 0.3 + 1e-12 and float(_hy_capd[0][-1]) < float(_hy_on[0][-1]),
+        "tank at lift": float(_hy_hot[7][0]) == 0.0,
+        "off parity": all(np.array_equal(_hy_offb[k][0], np.asarray(_hy_off[i]))
+                          for k, i in (("room", 0), ("upper", 2), ("buffer", 4))),
+    }
+    # Free heat behind the valve (no wood tank): the scalar step and the batch
+    # twin take it into the single tank alike.
+    _hy_xm = ThermalModel(_hy_params(_hy_tz))
+    _hy_xs = ThermalState(room_temperature=20.0, slab_temperature=22.0, upper_floor_temperature=20.0,
+                          lower_floor_temperature=20.0, buffer_tank_temperature=30.0,
+                          outdoor_temperature=-5.0)
+    _hy_xw = _hy_WS(outdoor_temps=np.full(8, -5.0), external_heat_kw=np.full(8, 3.0))
+    _hy_xt = _hy_xm.simulate_trajectory(_hy_xs, np.full(8, 1.5), _hy_xw)
+    _hy_xb = _hy_xm.simulate_trajectory_batch(_hy_xs, np.full((1, 8), 1.5), _hy_xw)
+    _hy_res[_hy_tz]["free heat parity"] = all(
+        np.array_equal(_hy_xb[k][0], np.asarray(_hy_xt[i])) for k, i in (("room", 0), ("buffer", 4)))
+# No valve, no store to lift past: the source is read as absent in the scalar
+# walk and the batch twin, and the hot-water trajectory's space side carries
+# the source as the space-only one does.
+for _hy_tz in (False, True):
+    _hy_np = _hy_params(_hy_tz)
+    _hy_np.mixing_valve_mode = _mv.MODE_NONE
+    _hy_nm = ThermalModel(_hy_np)
+    _hy_ns = ThermalState(room_temperature=20.0, slab_temperature=22.0, upper_floor_temperature=20.0,
+                          lower_floor_temperature=20.0, buffer_tank_temperature=30.0,
+                          outdoor_temperature=-5.0)
+    _hy_nw = [_hy_WS(outdoor_temps=np.full(8, -5.0), second_source=src) for src in (
+        None, _hy_vs.SecondSource(capacity_kw=np.full(8, _hy_math.inf), design_spread_k=5.0))]
+    _hy_nt = [_hy_nm.simulate_trajectory(_hy_ns, np.full(8, 1.5), w) for w in _hy_nw]
+    _hy_nb = _hy_nm.simulate_trajectory_batch(_hy_ns, np.full((1, 8), 1.5), _hy_nw[1])
+    _hy_res[f"no valve {_hy_tz}"] = {
+        "unchanged": all(np.array_equal(a, b) for a, b in zip(_hy_nt[0][:5], _hy_nt[1][:5])),
+        "nothing booked": not _hy_nt[1][7].any() and not _hy_nb["source"].any(),
+    }
+    _hy_dm = ThermalModel(_hy_params(_hy_tz))
+    _hy_dw = _hy_WS(outdoor_temps=np.full(8, -5.0), second_source=_hy_vs.SecondSource(
+        capacity_kw=np.full(8, 0.8), design_spread_k=5.0))
+    _hy_cool = _hy_replace(_hy_ns, buffer_tank_temperature=23.0)  # under the curve: the source works
+    _hy_dt = _hy_dm.simulate_trajectory_with_dhw(
+        _hy_cool, np.full(8, 1.5), np.zeros(8), _hy_dw, step_hours=7.0 + 0.25 * np.arange(8))
+    _hy_ds = _hy_dm.simulate_trajectory(_hy_cool, np.full(8, 1.5), _hy_dw)
+    _hy_res[f"hot-water walk {_hy_tz}"] = {
+        "same space": all(np.array_equal(_hy_dt[j], _hy_ds[i]) for j, i in ((0, 0), (5, 4), (7, 7)))
+        and float(_hy_ds[7].sum()) > 0.0,
+    }
+# The layouts the mode refuses read as no source: a slab on raw tank water
+# (no curve to lift to) and the wood tank's own store.
+for _hy_lay, _hy_wood in (("valve_upper_direct_slab", None), ("two_tank_4way", 40.0)):
+    _hy_lp = _hy_params(True)
+    _hy_lp.wood_tank_configured = _hy_wood is not None
+    _hy_lp.topology_layout_override = _hy_lay
+    _hy_lm = ThermalModel(_hy_lp)
+    _hy_ls = ThermalState(room_temperature=20.0, slab_temperature=22.0, upper_floor_temperature=20.0,
+                          lower_floor_temperature=20.0, buffer_tank_temperature=23.0,
+                          wood_tank_temperature=_hy_wood, outdoor_temperature=-5.0)
+    _hy_lw = [_hy_WS(outdoor_temps=np.full(8, -5.0), second_source=src) for src in (
+        None, _hy_vs.SecondSource(capacity_kw=np.full(8, _hy_math.inf), design_spread_k=5.0))]
+    _hy_lt = [_hy_lm.simulate_trajectory(_hy_ls, np.full(8, 1.5), w) for w in _hy_lw]
+    _hy_lb = _hy_lm.simulate_trajectory_batch(_hy_ls, np.full((1, 8), 1.5), _hy_lw[1])
+    _hy_res[_hy_lay] = {
+        "layout": _hy_lp.topology_layout == _hy_lay,
+        "unchanged": all(np.array_equal(a, b) for a, b in zip(_hy_lt[0][:5], _hy_lt[1][:5])),
+        "nothing booked": not _hy_lt[1][7].any() and not _hy_lb["source"].any(),
+    }
+R.check(
+    "hybrid source in the kernel, single- and two-zone: zero capacity is the source off bit for "
+    "bit; an uncapped source books heat and warms the house; the batch twin matches the scalar "
+    "walk to the bit, source track included; a 0.3 kW capacity clips the track and the room "
+    "sags; a tank above the curve books none",
+    all(all(v.values()) for v in _hy_res.values()),
+    str(_hy_res),
+)
+
+# Edges of the law, each against the water side or plain arithmetic. A
+# circuit half a kelvin under the curve has its return and span under 1 K. A
+# zone above the curve has no delivery and a zero span. A capacity and a
+# store draw sit under 1 kW.
+_hy_thin = (_hy_water_side(35.0, 34.5, 30.0, 5.0, 15.0, 0.5), _hy_lift(35.0, 34.5, 30.0, 5.0, 15.0, 0.5))
+_hy_cold = _hy_lift(35.0, 36.0, 30.0, 5.0, 15.0, 0.0)
+_hy_small_cap = _hy_lift(35.0, 24.0, 30.0, 5.0, 11.0, 0.8, cap=0.3)
+(_hy_sb,), _ = _hy_vs.series_lift(
+    [(0.8, 24.0)], 35.0, 40.0, lambda d: np.minimum(d, 0.4),
+    _hy_vs.SourceStep(_hy_math.inf, None, 5.0), 15.0)
+R.check(
+    "hybrid source at the law's edges: a circuit half a kelvin under the curve splits as the "
+    "water side has it; a zone above the curve books nothing; a 0.3 kW capacity under a 0.8 kW "
+    "source clips it to 0.3; a 0.4 kW energy bound scales a 0.8 kW store draw to 0.4",
+    abs(_hy_thin[1][0] - _hy_thin[0][1]) < 1e-9 and abs(_hy_thin[1][1] - _hy_thin[0][2]) < 1e-9
+    and _hy_cold == (0.0, 0.0) and _hy_small_cap == (0.0, 0.3) and float(_hy_sb) == 0.4,
+    f"thin {_hy_thin}; cold {_hy_cold}; capped {_hy_small_cap}; bounded {float(_hy_sb)}",
+)
+
+# Each circuit's emitter heat is its store share plus its source share
+# (invariant iii), with the zones just under the curve, in both valve laws;
+# a zero-capacity step source is the step without one.
+_hy_p2 = _hy_params(True)
+_hy_ua2 = _hy_vs.two_zone_uas(_hy_p2)
+_hy_f2 = 30.0
+_hy_c2 = _hy_vs.two_zone_lift(
+    _hy_p2, (29.9, 29.8, 26.0), _hy_f2, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+_hy_p1 = _hy_params(False)
+_hy_fl1 = _hy_vs.valve_flow_set(_hy_p1, None, -5.0, _hy_p1.heat_loss_coefficient, _hy_vs.valve_ua(_hy_p1))
+_hy_c1 = _hy_vs.single_valve_rates(
+    _hy_p1, 26.0, _hy_fl1 - 0.1, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25,
+    _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+_hy_z1 = [_hy_vs.single_valve_rates(
+    _hy_p1, 26.0, 22.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25, src)
+    for src in (None, _hy_vs.SourceStep(0.0, None, 5.0))]
+R.check(
+    "hybrid source: each circuit's emitter heat is its store plus its source share, a tenth of "
+    "a kelvin under the curve too, in the two-zone and single-zone laws; a zero-capacity step "
+    "source is the step without one",
+    abs(float(_hy_c2[0] + _hy_c2[2]) - _hy_ua2[0] * (_hy_f2 - 29.9)) < 1e-12
+    and abs(float(_hy_c2[1] + _hy_c2[3]) - _hy_ua2[1] * (_hy_f2 - 29.8)) < 1e-12
+    and abs(float(_hy_c1[0]) - _hy_vs.valve_ua(_hy_p1) * 0.1) < 1e-9
+    and all(float(a) == float(b) for a, b in zip(*_hy_z1)),
+    f"two-zone {[float(x) for x in _hy_c2]}; single {float(_hy_c1[0])}; zero cap {_hy_z1}",
+)
+
+# A hold under the curve lifts to the curve, the larger of the two. A zone
+# above the curve draws nothing from either side, in both valve laws. A small
+# tank's energy bound is taken above the coldest zone the circuits feed. A
+# wood reading on a single-tank valve is no second store.
+_hy_low_hold = (_hy_lift(35.0, 24.0, 30.0, 5.0, 15.0, 2.0, hold=30.0), _hy_lift(35.0, 24.0, 30.0, 5.0, 15.0, 2.0))
+_hy_hot2 = _hy_vs.two_zone_lift(
+    _hy_p2, (31.0, 29.8, 26.0), _hy_f2, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+_hy_hot1 = _hy_vs.single_valve_rates(
+    _hy_p1, 26.0, _hy_fl1 + 1.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25,
+    _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+_hy_hold_src = _hy_vs.SourceStep(_hy_math.inf, 40.0, 5.0)
+_hy_hot2h = _hy_vs.two_zone_lift(_hy_p2, (31.0, 31.0, 26.0), _hy_f2, 0.0, 0.0, 0.25, _hy_hold_src)
+_hy_hot1h = _hy_vs.single_valve_rates(
+    _hy_p1, 26.0, _hy_fl1 + 1.0, 3.0, -5.0, _hy_p1.heat_loss_coefficient, None, 0.25, _hy_hold_src)
+_hy_tiny = _hy_params(True, litres=2.0)
+_hy_tb = _hy_vs.two_zone_lift(
+    _hy_tiny, (25.0, 20.0, 40.0), 30.0, 0.0, 0.0, 0.25, _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+_hy_tb_want = _hy_vs.buffer_capacity(_hy_tiny) * (40.0 - 20.0) / 0.25
+_hy_wood_st = ThermalState(buffer_tank_temperature=40.0, wood_tank_temperature=60.0)
+_hy_wood_p = _hy_params(True)
+_hy_wood_p.wood_tank_configured = True
+_hy_wood_p.topology_layout_override = "two_tank_4way"
+R.check(
+    "hybrid source: a hold under the curve lifts to the curve; a zone above the curve gets "
+    "nothing from the store or the source in either valve law; a 2 l tank's draw is bounded "
+    "above the colder zone (20 C, not 25 C); a wood reading behind a single-tank valve is no "
+    "second store, behind the two-tank layout it is",
+    _hy_low_hold[0] == _hy_low_hold[1]
+    and float(_hy_hot2[0]) == 0.0 and float(_hy_hot2[2]) == 0.0
+    and float(_hy_hot1[0]) == 0.0 and float(_hy_hot1[3]) == 0.0
+    and all(float(x) == 0.0 for x in _hy_hot2h) and float(_hy_hot1h[0]) == 0.0
+    and float(_hy_hot1h[3]) == 0.0
+    and abs(float(_hy_tb[0] + _hy_tb[1]) - _hy_tb_want) < 1e-12 and float(_hy_tb[2] + _hy_tb[3]) == 0.0
+    and _hy_vs.two_tank_active(_hy_params(True), _hy_wood_st) is False
+    and _hy_vs.two_tank_active(_hy_wood_p, _hy_wood_st) is True,
+    f"hold {_hy_low_hold}; zone above {[float(x) for x in _hy_hot2]} / {float(_hy_hot1[0])}; "
+    f"bounded {float(_hy_tb[0] + _hy_tb[1])} want {_hy_tb_want}",
+)
+
+# The single-zone step's balance: emitter heat is the store's share plus the
+# source's (invariant iii), and the tank pays only its share.
+_hy_p = _hy_params(False)
+_hy_flow = _hy_vs.valve_flow_set(_hy_p, None, -5.0, _hy_p.heat_loss_coefficient, _hy_vs.valve_ua(_hy_p))
+_hy_ret = _hy_water_side(_hy_flow, 22.0, 30.0, 5.0, 15.0, 1.0)[0]
+_hy_q, _hy_dT, _, _hy_src = _hy_vs.single_valve_rates(
+    _hy_p, _hy_ret, 22.0, 3.0, -5.0, _hy_p.heat_loss_coefficient, None, 0.25,
+    _hy_vs.SourceStep(_hy_math.inf, None, 5.0))
+_hy_loss = _hy_p.buffer_tank_heat_loss_coefficient * (_hy_ret - 20.0)
+_hy_emit = _hy_vs.valve_ua(_hy_p) * (_hy_flow - 22.0)
+R.check(
+    "hybrid source, single-zone step: with the tank at the return the slab gets the whole curve "
+    "delivery from the source and the tank keeps the pump's heat less its loss",
+    abs(float(_hy_q) - _hy_emit) < 1e-9 and abs(float(_hy_src) - _hy_emit) < 1e-9
+    and abs(float(_hy_dT) * _hy_vs.buffer_capacity(_hy_p) - (3.0 - _hy_loss)) < 1e-9,
+    f"emitters {float(_hy_q):.6f} want {_hy_emit:.6f}, source {float(_hy_src):.6f}, "
+    f"tank {float(_hy_dT) * _hy_vs.buffer_capacity(_hy_p):.6f} want {3.0 - _hy_loss:.6f}",
+)
+
+# D12 rows the kernel's source argument reaches beyond the arms above (owner
+# order 2026-12-04/05; the matrix is the PR body's). Each row runs the source
+# on, single- and two-zone, at one step (750 l) and at two sub-steps (100 l),
+# against its null: the row's own feature off reads as the feature absent.
+# Combi store: the hot-water side's net flux rides into the space step as
+# buffer_exo_kw beside the source. The walk, the space trajectory fed the
+# walk's own flux series and the batch twin agree to the bit, source track
+# included, and the warmer store takes over source heat. Free heat: the same
+# with external_heat_kw. Separate tank: a hot-water charge leaves the space
+# side and its source track as the space-only walk has them.
+from heatpump_optimizer.thermal_model import combi_dhw_net_series as _hy_combi_net  # noqa: E402
+
+_hy_d12 = {}
+_hy_hrs = 7.0 + 0.25 * np.arange(8)
+for _hy_tz in (False, True):
+    for _hy_l in (750.0, 100.0):
+        _hy_cp = _hy_params(_hy_tz, litres=_hy_l)
+        _hy_cp.dhw_enabled = True
+        _hy_cp.dhw_combi_tank_enabled = True
+        _hy_cm = ThermalModel(_hy_cp)
+        _hy_cs = ThermalState(room_temperature=20.0, slab_temperature=22.0,
+                              upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+                              buffer_tank_temperature=23.0, dhw_temperature=23.0,
+                              outdoor_temperature=-5.0)
+        _hy_cw = _hy_WS(outdoor_temps=np.full(8, -5.0), second_source=_hy_vs.SecondSource(
+            capacity_kw=np.full(8, _hy_math.inf), design_spread_k=5.0))
+        _hy_ct = _hy_cm.simulate_trajectory_with_dhw(
+            _hy_cs, np.full(8, 1.5), np.full(8, 1.0), _hy_cw, step_hours=_hy_hrs)
+        _hy_cx = _hy_combi_net(_hy_cm, _hy_ct[5], np.full(8, 1.0),
+                               _hy_cm.dhw_draw_rates(_hy_hrs % 24.0), np.full(8, -5.0))
+        _hy_ce = _hy_replace(_hy_cw, buffer_exo_kw=_hy_cx)
+        _hy_csc = _hy_cm.simulate_trajectory(_hy_cs, np.full(8, 1.5), _hy_ce)
+        _hy_cb = _hy_cm.simulate_trajectory_batch(_hy_cs, np.full((1, 8), 1.5), _hy_ce)
+        _hy_c0 = _hy_cm.simulate_trajectory(_hy_cs, np.full(8, 1.5), _hy_cw)
+        _hy_cz = _hy_cm.simulate_trajectory(
+            _hy_cs, np.full(8, 1.5), _hy_replace(_hy_cw, buffer_exo_kw=np.zeros(8)))
+        _hy_fw = _hy_replace(_hy_cw, external_heat_kw=np.full(8, 3.0))
+        _hy_ft = _hy_cm.simulate_trajectory(_hy_cs, np.full(8, 1.5), _hy_fw)
+        _hy_fb = _hy_cm.simulate_trajectory_batch(_hy_cs, np.full((1, 8), 1.5), _hy_fw)
+        _hy_fz = _hy_cm.simulate_trajectory(
+            _hy_cs, np.full(8, 1.5), _hy_replace(_hy_cw, external_heat_kw=np.zeros(8)))
+        _hy_d12[f"tz {_hy_tz} {_hy_l:g} l"] = {
+            "combi active": _hy_cp.combi_tank_active
+            and _hy_cm._substeps_and_loss(0.0, 0.0, 0.25)[0] == (1 if _hy_l == 750.0 else 2),
+            "combi walk is the space step fed its flux": all(
+                np.array_equal(_hy_ct[j], _hy_csc[i]) for j, i in ((0, 0), (1, 1), (5, 4), (7, 7))),
+            "combi batch twin": all(np.array_equal(_hy_cb[k][0], np.asarray(_hy_ct[j]))
+                                    for k, j in (("room", 0), ("buffer", 5), ("source", 7))),
+            "combi flux takes source heat": float(_hy_cx.min()) > 0.0
+            and float(_hy_ct[7].sum()) < float(_hy_c0[7].sum()),
+            "combi null": all(np.array_equal(a, b) for a, b in zip(_hy_c0[:6], _hy_cz[:6]))
+            and np.array_equal(_hy_c0[7], _hy_cz[7]),
+            "free heat batch twin": all(np.array_equal(_hy_fb[k][0], np.asarray(_hy_ft[i]))
+                                        for k, i in (("room", 0), ("slab", 1), ("buffer", 4), ("source", 7))),
+            "free heat takes source heat": float(_hy_ft[7].sum()) < float(_hy_c0[7].sum()),
+            "free heat null": all(np.array_equal(a, b) for a, b in zip(_hy_c0[:6], _hy_fz[:6]))
+            and np.array_equal(_hy_c0[7], _hy_fz[7]),
+        }
+    _hy_sp = _hy_params(_hy_tz)
+    _hy_sp.dhw_enabled = True
+    _hy_sm = ThermalModel(_hy_sp)
+    _hy_ss = ThermalState(room_temperature=20.0, slab_temperature=22.0, upper_floor_temperature=20.0,
+                          lower_floor_temperature=20.0, buffer_tank_temperature=23.0,
+                          dhw_temperature=40.0, outdoor_temperature=-5.0)
+    _hy_sw = [_hy_sm.simulate_trajectory_with_dhw(
+        _hy_ss, np.full(8, 1.5), np.full(8, d), _hy_cw, step_hours=_hy_hrs) for d in (0.0, 1.0)]
+    _hy_so = _hy_sm.simulate_trajectory(_hy_ss, np.full(8, 1.5), _hy_cw)
+    _hy_d12[f"tz {_hy_tz} separate tank"] = {
+        "space side as the space-only walk": all(
+            np.array_equal(_hy_sw[1][j], _hy_so[i]) for j, i in ((0, 0), (1, 1), (5, 4), (7, 7)))
+        and float(_hy_so[7].sum()) > 0.0,
+        "the charge is live": float(_hy_sw[1][4][-1]) > float(_hy_sw[0][4][-1]),
+    }
+# A wood probe on a single-zone valve: the layout stays single_tank_valve, so
+# the probe's reading is no second store and the source lifts as without one;
+# the null is the same with the source off.
+_hy_wd = {}
+for _hy_on in (False, True):
+    _hy_ww = _hy_WS(outdoor_temps=np.full(8, -5.0), second_source=_hy_vs.SecondSource(
+        capacity_kw=np.full(8, _hy_math.inf), design_spread_k=5.0) if _hy_on else None)
+    _hy_wr = []
+    for _hy_cfg, _hy_wt in ((False, None), (True, None), (True, 60.0)):
+        _hy_wp = _hy_params(False)
+        _hy_wp.wood_tank_configured = _hy_cfg
+        _hy_wr.append((_hy_wp.topology_layout, ThermalModel(_hy_wp).simulate_trajectory(
+            ThermalState(room_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=23.0,
+                         wood_tank_temperature=_hy_wt, outdoor_temperature=-5.0),
+            np.full(8, 1.5), _hy_ww)))
+    _hy_wd[_hy_on] = {
+        "layout": all(lay == "single_tank_valve" for lay, _ in _hy_wr),
+        "as without a probe": all(
+            all(np.array_equal(a, b) for a, b in zip(_hy_wr[0][1][:6], r[1][:6]))
+            and ((r[1][7] is None) if not _hy_on else np.array_equal(_hy_wr[0][1][7], r[1][7]))
+            for r in _hy_wr[1:]),
+        "source books": (not _hy_on) or float(_hy_wr[2][1][7].sum()) > 1.0,
+    }
+R.check(
+    "hybrid source, D12 rows: a combi store's hot-water flux travels with the source through the "
+    "scalar step and the batch twin to the bit at one and two sub-steps, single- and two-zone, "
+    "and takes over source heat; free heat with the source alike; a separate tank's charge leaves "
+    "the space side as the space-only walk; a wood probe on a single-zone valve is no second store "
+    "and the source lifts as without one; each feature at zero reads as absent",
+    all(all(v.values()) for v in _hy_d12.values()) and all(all(v.values()) for v in _hy_wd.values()),
+    f"{_hy_d12} {_hy_wd}",
+)
+
+# The batch twin's store law at its floor: `_valve_two_zone_batch`, lifted
+# out of `simulate_trajectory_batch` by this part. A store a tenth of a
+# millikelvin above the coldest zone, the pump off, has less to give than its
+# own loss, so the scalar step zeroes the emitters. The batch twin must too,
+# to the bit, not keep the trickle the warm sliver would draw.
+_hy_fp = _hy_params(True)
+_hy_fm = ThermalModel(_hy_fp)
+_hy_fs = ThermalState(room_temperature=25.0, slab_temperature=26.0, upper_floor_temperature=25.0,
+                      lower_floor_temperature=25.0, buffer_tank_temperature=25.0001,
+                      outdoor_temperature=-5.0)
+_hy_fw = _hy_WS(outdoor_temps=np.full(4, -5.0))
+_hy_ft = _hy_fm.simulate_trajectory(_hy_fs, np.zeros(4), _hy_fw)
+_hy_fb = _hy_fm.simulate_trajectory_batch(_hy_fs, np.zeros((1, 4)), _hy_fw)
+R.check(
+    "two-zone valve batch twin at the store's floor: a store just above the coldest zone with the "
+    "pump off gives the emitters nothing, bit for bit as the scalar step",
+    all(np.array_equal(_hy_fb[k][0], np.asarray(_hy_ft[i]))
+        for k, i in (("room", 0), ("slab", 1), ("upper", 2), ("lower", 3), ("buffer", 4))),
+    f"upper scalar {np.asarray(_hy_ft[2]).tolist()} batch {_hy_fb['upper'][0].tolist()}",
+)
+
+R.section("the CUSUM latch edges and its starvation release (R11-MUTPIN-drift)")
+
+_CU_T = datetime(2026, 1, 15, 7, 0, tzinfo=UTC)
+# Both latch edges are inclusive. Dyadic inputs make each total exact:
+# 1.75 - 0.25 lands ON the 1.5 trip line, then 1.5 - 0.875 - 0.25 lands ON
+# the default release line 1.5 / 4 = 0.375.
+_cu_edge = Cusum(threshold=1.5, drift=0.25, side=-1)
+_cu_trip = _cu_edge.update(_CU_T, -1.75)
+R.check("a statistic landing exactly on the threshold trips the detector",
+        _cu_trip and _cu_edge.tripped and _cu_edge.stat == 1.5,
+        f"stat {_cu_edge.stat!r}; the trip line is `stat >= threshold`")
+_cu_rel = _cu_edge.update(_CU_T + timedelta(minutes=30), 0.875)
+R.check("a statistic decaying exactly onto the release level releases it",
+        _cu_rel and not _cu_edge.tripped and _cu_edge.stat == 0.375,
+        f"stat {_cu_edge.stat!r}; the release line is `stat <= threshold / 4`")
+
+_cu_quiet = Cusum(threshold=1.2, drift=0.08, side=-1)
+_cu_quiet.update(_CU_T, -0.4)
+_cu_quiet_evidence = list(_cu_quiet.evidence)
+R.check("an untripped detector is never 'released as stale', however long unfed",
+        not _cu_quiet.release_if_starved(_CU_T + timedelta(hours=10), 6.0)
+        and not _cu_quiet.tripped and _cu_quiet.stat > 0.0
+        and _cu_quiet.evidence == _cu_quiet_evidence,
+        "starvation releases a latch; a quiet detector keeps its statistic")
+
+_cu_blind = Cusum(threshold=1.2, drift=0.08, side=-1)
+_cu_blind.load({"stat": 2.0, "tripped": True})  # a pre-cap payload, no last_fed
+R.check("an unknown feed history is never released on first sight, even at a zero-hour window",
+        not _cu_blind.release_if_starved(_CU_T, 0.0)
+        and _cu_blind.tripped and _cu_blind.last_fed == _CU_T,
+        "the clock starts now; releasing needs an observed gap")
+
+
+# ---------------------------------------------------------------------------
+# R11 D12 P2-G4: each drawn zone's emitter is published, so the card types the
+# box from the answer the model derives its slab store from rather than from
+# the box's position. The single-zone house is modelled from the lower answer
+# (`presets.derive`'s loop emitter), so the house's emitter is that answer,
+# pinned here against the model's own slab mass. An answer not given, or not
+# one of `presets.EMITTERS`, is None. With no answer at all the field is
+# absent. That is the null control: an install that never answered describes
+# itself, and so renders its goldens, as before, and the card draws the
+# positional picture.
+# ---------------------------------------------------------------------------
+R.section("R11 D12 P2-G4: the setup description publishes each zone's emitter")
+
+from heatpump_optimizer import const as _ze_const  # noqa: E402
+from heatpump_optimizer import presets as _ze_presets  # noqa: E402
+from heatpump_optimizer import topology as _ze_topo  # noqa: E402
+
+
+def _ze(two_zone, **answers):
+    cfg = {"two_zone_mode": "on" if two_zone else "off"}
+    for k, v in answers.items():
+        cfg[{"upper": _ze_const.CONF_UPPER_EMITTER, "lower": _ze_const.CONF_LOWER_EMITTER}[k]] = v
+    return _ze_topo.describe_setup(cfg).get("zone_emitters")
+
+
+_ze_rows = {
+    (two, up, lo): _ze(two, **{k: v for k, v in (("upper", up), ("lower", lo)) if v is not None})
+    for two in (False, True)
+    for up in (*_ze_presets.EMITTERS, None, "steam")
+    for lo in (*_ze_presets.EMITTERS, None, "steam")
+}
+
+
+def _ze_want(two, up, lo):
+    def ok(a):
+        return a if a in _ze_presets.EMITTERS else None
+    want = {"upper_zone": ok(up), "lower_zone": ok(lo)} if two else {"upper_zone": ok(lo), "lower_zone": None}
+    return want if any(want.values()) else None
+
+
+R.check(
+    f"zone emitters: every row of the matrix publishes each drawn zone's answer ({len(_ze_rows)} rows)",
+    len(_ze_rows) == 32 and all(v == _ze_want(*k) for k, v in _ze_rows.items()),
+    str([(k, v) for k, v in _ze_rows.items() if v != _ze_want(*k)][:4]),
+)
+
+
+def _ze_slab(up, lo):
+    return _ze_presets.derive(_ze_presets.BuildingPreset(upper_emitter=up, lower_emitter=lo).validate())[
+        "slab_thermal_mass"]
+
+
+R.check(
+    "zone emitters: the single-zone house is drawn from the answer the model reads "
+    "(the slab follows the lower answer, never the upper)",
+    _ze(False, upper="floor", lower="radiators")["upper_zone"] == "radiators"
+    and _ze_slab("floor", "radiators") == _ze_slab("radiators", "radiators")
+    and _ze_slab("floor", "radiators") != _ze_slab("floor", "floor"),
+    f"{_ze(False, upper='floor', lower='radiators')} "
+    f"{_ze_slab('floor', 'radiators')} {_ze_slab('radiators', 'radiators')} {_ze_slab('floor', 'floor')}",
+)
+
+
+# The floor-loop return probe is drawn in the lower-zone box and sits on that
+# zone's emitter loop, so its label names the lower answer. A radiator lower
+# floor's probe is a radiator-loop return, never a "floor loop" inside a box
+# titled "Lower floor (radiators)". Null control: floor, not given or invalid
+# keep the label every install had; one zone draws no such slot.
+def _ze_loop_labels(two, up, lo, language):
+    cfg = {"two_zone_mode": "on" if two else "off"}
+    if up is not None:
+        cfg[_ze_const.CONF_UPPER_EMITTER] = up
+    if lo is not None:
+        cfg[_ze_const.CONF_LOWER_EMITTER] = lo
+    return [s["label"] for s in _ze_topo.describe_setup(cfg, language)["slots"]
+            if s["key"] == _ze_const.CONF_FLOOR_RETURN_TEMP_ENTITY]
+
+
+_ze_loop_want = {
+    "en": ("Floor loop return", "Radiator loop return"),
+    "sv": ("Golvslingans retur", "Radiatorkretsens retur"),
+    "de": ("Fußbodenkreis-Rücklauf", "Heizkörperkreis-Rücklauf"),
+}
+_ze_loop_rows = {
+    (two, up, lo, lang): _ze_loop_labels(two, up, lo, lang)
+    for (two, up, lo) in _ze_rows for lang in _ze_loop_want
+}
+
+
+def _ze_loop_expect(two, up, lo, lang):
+    return [_ze_loop_want[lang][lo == "radiators"]] if two else []
+
+
+R.check(
+    f"zone emitters: the floor-loop return slot is named by the lower answer ({len(_ze_loop_rows)} rows)",
+    len(_ze_loop_rows) == 96
+    and all(v == _ze_loop_expect(*k) for k, v in _ze_loop_rows.items()),
+    str([(k, v) for k, v in _ze_loop_rows.items() if v != _ze_loop_expect(*k)][:4]),
+)
+
+
 R.section("every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)")
 
 # One option, ``tank_room_temperature``, names the air around every storage
@@ -406,6 +1336,10 @@ _TR_PKG = Path(_cm_law.__file__).parent
 
 
 def _tr_params(room, **fields):
+    """The parameters at ``room``: the number option (None: unset), or ``("probe", °C)``,
+    the buffer-room sensor's live reading over the unset number (R11-D12-tank-ambient-entity)."""
+    if isinstance(room, tuple):
+        return replace(_tr_params(None, **fields), buffer_room_current=room[1])
     config = {} if room is None else {_tr_const.CONF_TANK_ROOM_TEMP: room}
     return replace(_CmTP.from_config(config), **fields)
 
@@ -421,7 +1355,7 @@ def _tr_readers():
                 if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     walk(child, scope + (child.name,))
                     continue
-                if isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c") \
+                if isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c", "buffer_room_temp") \
                         and isinstance(child.ctx, ast.Load):
                     found.add((path.stem, ".".join(s for s in scope if not s.startswith("<"))))
                 walk(child, scope)
@@ -439,9 +1373,62 @@ def _tr_fixed_ambients():
     return counts
 
 
-R.check("the fixed ambient names survive only as the default's definition and the two dataclass defaults",
-        _tr_fixed_ambients() == {("const", "DHW_COOLING_REFERENCE_AMBIENT_TEMP"): 3,
-                                 ("thermal_model", "TANK_ROOM_AMBIENT_TEMP"): 3},
+def _tr_literal_ambient_sites(tree):
+    """Line of every tank loss coefficient (``*_heat_loss_coefficient``, ``ua_kw_per_c``) paired with a
+    literal ambient in ``tree``: in one call beside an ``*ambient*`` keyword holding a number, or in
+    one product with a difference whose subtrahend is a number. The attribute readers above cannot
+    see a room written as ``20.0``."""
+    def is_loss(node):
+        return isinstance(node, ast.Attribute) and (node.attr.endswith("heat_loss_coefficient")
+                                                    or node.attr == "ua_kw_per_c")
+
+    def is_num(node):
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+            node = node.operand
+        return isinstance(node, ast.Constant) and type(node.value) in (int, float)
+
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            if any(is_loss(v) for v in list(node.args) + [k.value for k in node.keywords]) and any(
+                    k.arg and "ambient" in k.arg and is_num(k.value) for k in node.keywords):
+                found.append(node.lineno)
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+            if any(is_loss(a) and isinstance(b, ast.BinOp) and isinstance(b.op, ast.Sub) and is_num(b.right)
+                   for a, b in ((node.left, node.right), (node.right, node.left))):
+                found.append(node.lineno)
+    return sorted(found)
+
+
+# The predicate's own domain: each pairing shape it must catch, and each it must not.
+_TR_LIT_CORPUS = {
+    "S(loss_kw_per_c=p.buffer_tank_heat_loss_coefficient, ambient_temperature=20.0)": True,
+    "S(s.ua_kw_per_c, ambient=20)": True,
+    "S(\n  loss=p.wood_tank_heat_loss_coefficient,\n  room_ambient_c=-5.5)": True,
+    "q = p.buffer_tank_heat_loss_coefficient * (t - 20.0)": True,
+    "q = (t - 20) * store.ua_kw_per_c": True,
+    "S(loss_kw_per_c=p.buffer_tank_heat_loss_coefficient, ambient_temperature=p.buffer_room_temp)": False,
+    "S(loss_kw_per_c=0.0, ambient_temperature=20.0)": False,
+    "S(loss_kw_per_c=p.wood_tank_heat_loss_coefficient, ambient_temperature=True)": False,
+    "q = p.buffer_tank_heat_loss_coefficient * (t - p.tank_room_temp)": False,
+    "q = p.buffer_tank_heat_loss_coefficient * (20.0 - t)": False,
+}
+_tr_lit_wrong = {src: want for src, want in _TR_LIT_CORPUS.items()
+                 if bool(_tr_literal_ambient_sites(ast.parse(src))) != want}
+R.check("the literal-room rule catches every pairing shape in its corpus and nothing else", not _tr_lit_wrong,
+        f"{_tr_lit_wrong}")
+
+
+def _tr_literal_ambients():
+    """``[(module, line)]`` of every literal-room pairing in the production package."""
+    return [(path.stem, line) for path in sorted(_TR_PKG.glob("*.py"))
+            for line in _tr_literal_ambient_sites(ast.parse(path.read_text()))]
+
+
+R.check("no tank loss coefficient is paired with a literal room: every one reads its tank's room",
+        not _tr_literal_ambients(), f"{_tr_literal_ambients()}")
+R.check("the fixed ambient name survives only as the default's definition, its delta and its alias",
+        _tr_fixed_ambients() == {("const", "DHW_COOLING_REFERENCE_AMBIENT_TEMP"): 3},
         f"{_tr_fixed_ambients()}")
 
 _tr_p = {r: _tr_params(r) for r in _TR_ROOMS}
@@ -565,8 +1552,8 @@ def _tr_learner(room):
     learner = _TrLearner(FakeHass(), f"tr{room}", lambda: _tr_params(room, dhw_enabled=True),
                          publish=lambda *a, **k: None, frozen=lambda *a, **k: None,
                          heating_active=lambda: False, external_heat_active=lambda: False)
-    asyncio.run(learner.async_learn_cooling(50.0, 49.0, 2.0))
-    return learner.cooling_rate, learner._standby_rate(50.0)
+    asyncio.run(learner.standby.async_learn(50.0, 49.0, 2.0))
+    return learner.standby.rate, learner.standby.at(50.0)
 
 
 # Standing loss is a function of the tank's height above its room alone: half a
@@ -574,12 +1561,12 @@ def _tr_learner(room):
 # reference difference, in either room.
 _tr_half = [_TrLearner(FakeHass(), f"trh{r}", lambda r=r: _tr_params(r, dhw_enabled=True),
                        publish=lambda *a, **k: None, frozen=lambda *a, **k: None, heating_active=lambda: False,
-                       external_heat_active=lambda: False)._standby_rate(r + 0.5) for r in (20.0, 8.0)]
+                       external_heat_active=lambda: False).standby.at(r + 0.5) for r in (20.0, 8.0)]
 R.check("half a kelvin above its room, a tank's standby rate is the rate x 0.5 / 25 in a 20 and an 8 °C room",
         _tr_half == [_tr_params(None).dhw_cooling_rate * 0.5 / _tr_const.DHW_COOLING_REFERENCE_DELTA] * 2,
         f"{_tr_half}")
 _tr_below = _TrLearner(FakeHass(), "trb8", lambda: _tr_params(8.0, dhw_enabled=True), publish=None, frozen=None,
-                       heating_active=None, external_heat_active=None)._standby_rate(7.0)
+                       heating_active=None, external_heat_active=None).standby.at(7.0)
 R.check("a tank below its room is modelled with no standby cooling, never a negative one", _tr_below == 0.0,
         f"{_tr_below}")
 
@@ -619,21 +1606,41 @@ def _tr_baseline(room):
                                            np.zeros(n), np.zeros(n), np.zeros(n))[0]
 
 
+def _tr_coord(room, entry_id, probe=None, **options):
+    """A coordinator at ``room`` (as ``_tr_params``), its live corrections read once; ``probe``
+    overrides the buffer-room sensor's state (a ``FakeState``), configured whenever one is given."""
+    hass, opts = FakeHass(), dict(options)
+    if isinstance(room, tuple):
+        room, probe = None, FakeState(str(room[1]), unit="°C")
+    if probe is not None:
+        hass.states.set("sensor.buffer_room", probe)
+        opts[_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY] = "sensor.buffer_room"
+    if room is not None:
+        opts[_tr_const.CONF_TANK_ROOM_TEMP] = room
+    coord = Coord(hass, FakeEntry(data={"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"},
+                                  options=opts, entry_id=entry_id))
+    coord._refresh_model_corrections()
+    return coord
+
+
 def _tr_sweep(room):
-    opts = {} if room is None else {_tr_const.CONF_TANK_ROOM_TEMP: room}
-    coord = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor",
-                                              "outdoor_temp_entity": "sensor.outdoor"},
-                                        options=opts, entry_id=f"trs{room}"))
+    coord = _tr_coord(room, f"trs{room}")
     coord._thermal_params.dhw_enabled = True
     coord._prices = [{"total": 1.0}] * 24
     return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
 
 
+def _tr_battery(room, plant="two zones, valve, wood tank", **fields):
+    """The thermal-battery view's ``{tank: standing loss kW}``, its discharge rate and parameters; tanks at 50/55/70 °C."""
+    params = _tr_params(room, **{**_TR_PLANTS[plant], "dhw_enabled": True, **fields})
+    view = _tr_bat.build(params, _tr_state(params.wood_tank_configured), comfort_min=20.0, comfort_max=22.0,
+                         dhw_min=40.0, dhw_max=60.0, cop=3.0, slab_max=27.0)
+    losses = {c.name: c.standing_loss_kw for c in view.components if c.loss_kw_per_c and "floor" not in c.name}
+    return losses, view.discharge_rate_kw, params
+
+
 def _tr_buffer_learn(room):
-    opts = {} if room is None else {_tr_const.CONF_TANK_ROOM_TEMP: room}
-    coord = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor",
-                                              "outdoor_temp_entity": "sensor.outdoor"},
-                                        options=opts, entry_id=f"trb{room}"))
+    coord = _tr_coord(room, f"trb{room}")
     rates = []
     coord._buffer_cooling_bounds = lambda: (0.0, 1e9)
     coord._apply_buffer_cooling_rate = rates.append
@@ -657,14 +1664,15 @@ def _tr_buffer_learn(room):
 
 _TR_DRIVERS = {
     # (module, reader): (driver(room), "colder must": "less" | "more" | "differ")
+    ("thermal_model", "ThermalParameters.buffer_room_temp"): (lambda r: _tr_params(r).buffer_room_temp, "less"),
     ("thermal_model", "dhw_store_of"): (lambda r: _tr_tm.dhw_store_of(_tr_params(r)).ambient_c, "less"),
     ("thermal_model", "combi_space_net_kw"): (
         lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
-    ("thermal_model", "_single_valve_rates"): (
-        lambda r: _tr_tm._single_valve_rates(_tr_tm_model(r, "one zone, valve").params, 50.0, 24.0, 0.0,
-                                             -5.0, 0.1, None, 0.25)[1], "less"),
-    ("thermal_model", "valve_charge_demand"): (
-        lambda r: _tr_tm.valve_charge_demand(_tr_tm_model(r), _tr_state(False), 2.0, -5.0, 0.0, 0.0, 0.25),
+    ("valve_store", "single_valve_rates"): (
+        lambda r: _tr_vs.single_valve_rates(_tr_tm_model(r, "one zone, valve").params, 50.0, 24.0, 0.0,
+                                            -5.0, 0.1, None, 0.25)[1], "less"),
+    ("valve_store", "valve_charge_demand"): (
+        lambda r: _tr_vs.valve_charge_demand(_tr_tm_model(r), _tr_state(False), 2.0, -5.0, 0.0, 0.0, 0.25),
         "more"),
     ("thermal_model", "_valve_two_zone_delivery"): (
         lambda r: _tr_walks[(r, "two zones, valve, wood tank")][0][6][-1], "less"),
@@ -676,6 +1684,8 @@ _TR_DRIVERS = {
         lambda r: _tr_walks[(r, "two zones, no valve")][0][4][-1], "less"),
     ("thermal_model", "ThermalModel.simulate_trajectory_batch"): (
         lambda r: _tr_walks[(r, "two zones, valve, wood tank")][1]["buffer"][0][-1], "less"),
+    ("thermal_model", "_valve_two_zone_batch"): (
+        lambda r: _tr_walks[(r, "two zones, valve, wood tank")][1]["wood"][0][-1], "less"),
     ("optimizer", "_thermostat_demand"): (
         lambda r: _tr_opt._thermostat_demand(_tr_tm_model(r, "two zones, no valve"), _tr_state(False), 21.0,
                                              -5.0, 0.0, 0.0, 0.0, 0.25, 1.0), "more"),
@@ -689,8 +1699,8 @@ _TR_DRIVERS = {
     # Held on its ceiling, the clamp buys exactly the standing loss at 60 °C:
     # the 8 °C room's (60 - 8) over the 20 °C room's (60 - 20), at one COP.
     ("dhw_planner", "DhwPlanner._clamp_dhw_to_capacity"): (lambda r: float(_tr_clamp(r)[1]), "more"),
-    ("dhw_learning", "DhwProfileLearner._standby_rate"): (lambda r: _tr_learner(r)[1], "more"),
-    ("dhw_learning", "DhwProfileLearner.async_learn_cooling"): (lambda r: _tr_learner(r)[0], "less"),
+    ("dhw_learning", "StandbyCooling.at"): (lambda r: _tr_learner(r)[1], "more"),
+    ("dhw_learning", "StandbyCooling.async_learn"): (lambda r: _tr_learner(r)[0], "less"),
     # The tank's room enters the held balance's tank row only, which fixes the
     # hold power Q -- a value _held_state discards -- so its state is inert to it.
     ("sysid", "_held_state"): (
@@ -698,6 +1708,7 @@ _TR_DRIVERS = {
     ("coordinator", "HeatPumpOptimizerCoordinator._dhw_setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r), "less"),
+    ("battery", "build"): (lambda r: _tr_battery(r)[1], "more"),
 }
 # No hot-water tank: the sweep reads no room (it answers nothing). Stored or
 # seeded learner state reads none either: a rate learned before the option was
@@ -710,7 +1721,7 @@ for _tr_r in _TR_ROOMS:
     _tr_c._prices = [{"total": 1.0}] * 24
     _tr_nodhw.append((_tr_c._dhw_setpoint_sweep(), _tr_c._buffer_cooling_rate,
                       _TrLearner(FakeHass(), f"trl{_tr_r}", lambda r=_tr_r: _tr_params(r, dhw_cooling_rate=0.7),
-                                 publish=None, frozen=None, heating_active=None, external_heat_active=None).cooling_rate))
+                                 publish=None, frozen=None, heating_active=None, external_heat_active=None).standby.rate))
 R.check("no hot-water tank: no sweep in any room; the buffer and hot-water rates seed the same in every room",
         _tr_nodhw[0] == _tr_nodhw[1] == _tr_nodhw[2] and _tr_nodhw[0][0] == {} and _tr_nodhw[0][2] == 0.7,
         f"{_tr_nodhw}")
@@ -819,5 +1830,2476 @@ for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
         _tr_bad[_tr_k] = _tr_got[_tr_k]
 R.check("every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)",
         not _tr_bad, f"{_tr_bad}")
+
+R.section("the buffer's room follows an optional sensor, the number its fallback (R11-D12-tank-ambient-entity)")
+
+# One optional entity, ``buffer_room_temp_entity``, reads the air around the
+# buffer tank each refresh (``_live_sensor_fields``); ``buffer_room_temp`` is
+# that reading, else the tank-room number. The buffer and a combi store (which
+# is the buffer) follow it; the separate hot-water tank and the wood tank keep
+# the number. Every reader the AST census enumerates is driven again with the
+# probe live and the number unset: those reading ``buffer_room_temp`` (all but
+# the hot-water, wood and separate-store drivers) move as the number does; the
+# rest are bitwise inert. A probe reading the number's own 20 °C is the null
+# control, bitwise equal to no probe for every reader.
+_TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
+_TR_FOLLOWS = {
+    ("thermal_model", "ThermalParameters.buffer_room_temp"),
+    ("thermal_model", "combi_space_net_kw"),
+    ("valve_store", "single_valve_rates"),
+    ("valve_store", "valve_charge_demand"),
+    ("thermal_model", "ThermalModel._simulate_step_two_zone"),
+    ("thermal_model", "ThermalModel.simulate_trajectory_batch"),
+    ("optimizer", "_thermostat_demand"),
+    ("optimizer", "HeatPumpOptimizer._buffer_survival"),
+    ("optimizer", "HeatPumpOptimizer._buffer_charge_ceiling.net"),
+    ("sysid", "_held_state"),
+    ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"),
+    ("battery", "build"),
+}
+for _tr_r in (_TR_PROBE8, _TR_PROBE20):
+    _tr_p[_tr_r] = _tr_params(_tr_r)
+    _tr_combi[_tr_r] = _tr_tm.dhw_store_of(_tr_params(_tr_r, **_TR_PLANTS["two zones, valve, combi"]))
+    _tr_walks.update({(_tr_r, k): _tr_walk(_tr_r, k) for k in _TR_PLANTS})
+_tr_pgot = {k: (d(_TR_PROBE20), d(_TR_PROBE8)) for k, (d, _w) in _TR_DRIVERS.items()}
+_tr_pbad = {}
+for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
+    _tr_unset, _tr_20, _tr_8 = _tr_got[_tr_k]
+    _tr_p20, _tr_p8 = _tr_pgot[_tr_k]
+    if _tr_k in _TR_FOLLOWS:
+        _tr_ok = {"less": lambda: _tr_p8 < _tr_unset, "more": lambda: _tr_p8 > _tr_unset,
+                  "inert": lambda: np.allclose(_tr_p8, _tr_unset, rtol=1e-12, atol=0.0)}[_tr_way]()
+    else:
+        _tr_ok = _tr_same(_tr_p8, _tr_unset)
+    if not (_tr_ok and _tr_same(_tr_p20, _tr_unset)):
+        _tr_bad_row = (_tr_unset, _tr_p20, _tr_p8)
+        _tr_pbad[_tr_k] = _tr_bad_row
+R.check("a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit",
+        not _tr_pbad and set(_TR_FOLLOWS) <= set(_TR_DRIVERS), f"{_tr_pbad} {set(_TR_FOLLOWS) - set(_TR_DRIVERS)}")
+# The follow set is the readers of ``buffer_room_temp`` (and the combi store's
+# ``ambient_c``), never a hand list drifting from the code: each one the AST sees
+# reading the probe's property is in it, and each one in it reads it.
+_tr_buf_readers = set()
+for _tr_path in sorted(_TR_PKG.glob("*.py")):
+    def _tr_bwalk(node, scope, _stem=_tr_path.stem):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                _tr_bwalk(child, scope + (child.name,))
+                continue
+            if isinstance(child, ast.Attribute) and child.attr in ("buffer_room_temp", "buffer_room_current"):
+                _tr_buf_readers.add((_stem, ".".join(scope)))
+            _tr_bwalk(child, scope)
+    _tr_bwalk(ast.parse(_tr_path.read_text()), ())
+_tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields")}
+R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
+        _tr_buf_readers | {("thermal_model", "combi_space_net_kw")} == _TR_FOLLOWS,
+        f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
+_tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f in
+              ({}, _TR_PLANTS["two zones, valve, combi"])]
+R.check("the separate hot-water store keeps the 20 °C number under an 8 °C probe; the combi store, the buffer, takes it",
+        _tr_stores == [20.0, 8.0], f"{_tr_stores}")
+
+# The thermal-battery view publishes each tank's standing loss, which feeds its
+# discharge rate, autonomy and round-trip efficiency. Each tank loses to the air
+# the model gives it, never to a fixed 20 °C. The buffer (a combi store is the
+# buffer) reads ``buffer_room_temp``. The separate hot-water tank reads its
+# store's room, and the wood tank ``tank_room_temp``.
+_tr_bv = {r: _tr_battery(r) for r in (None, 20.0, 8.0, _TR_PROBE20, _TR_PROBE8, ("probe", -10.0))}
+_tr_bv_room = {k: {"buffer_tank": p.buffer_room_temp, "dhw_tank": p.dhw_store.ambient_c,
+                   "wood_tank": p.tank_room_temp} for k, (_l, _t, p) in _tr_bv.items()}
+_tr_bv_want = {k: {"buffer_tank": p.buffer_tank_heat_loss_coefficient * (50.0 - _tr_bv_room[k]["buffer_tank"]),
+                   "dhw_tank": p.dhw_store.ua_kw_per_c * (55.0 - _tr_bv_room[k]["dhw_tank"]),
+                   "wood_tank": p.wood_tank_heat_loss_coefficient * (70.0 - _tr_bv_room[k]["wood_tank"])}
+               for k, (_l, _t, p) in _tr_bv.items()}
+R.check("the battery view's buffer, hot-water and wood tanks each lose to the room the model gives that tank",
+        all(_tr_bv[k][0] == _tr_bv_want[k] for k in _tr_bv)
+        and [_tr_bv_room[k]["buffer_tank"] for k in (8.0, _TR_PROBE8, ("probe", -10.0))] == [8.0, 8.0, -10.0]
+        and [_tr_bv_room[_TR_PROBE8][t] for t in ("dhw_tank", "wood_tank")] == [20.0, 20.0],
+        f"{ {k: v[0] for k, v in _tr_bv.items()} }")
+_tr_bv_unset = _tr_battery(None)[0]
+_tr_bv_moved = {k: sorted(t for t in _tr_bv_unset if _tr_bv[k][0][t] > _tr_bv_unset[t]) for k in (8.0, _TR_PROBE8)}
+R.check("an 8 °C number raises every tank's loss; an 8 °C probe the buffer's alone; at 20 °C either is no change, bit for bit",
+        _tr_bv_moved == {8.0: ["buffer_tank", "dhw_tank", "wood_tank"], _TR_PROBE8: ["buffer_tank"]}
+        and _tr_bv[20.0][:2] == _tr_bv[_TR_PROBE20][:2] == _tr_bv[None][:2],
+        f"{_tr_bv_moved}")
+_tr_bv_combi = {r: _tr_battery(r, "two zones, valve, combi")[0] for r in (None, _TR_PROBE20, _TR_PROBE8)}
+R.check("combi: the one store, the buffer, follows the probe; no separate hot-water tank is counted beside it",
+        _tr_bv_combi[_TR_PROBE8]["buffer_tank"] > _tr_bv_combi[None]["buffer_tank"]
+        and _tr_bv_combi[_TR_PROBE20] == _tr_bv_combi[None] and "dhw_tank" not in _tr_bv_combi[None],
+        f"{_tr_bv_combi}")
+
+
+
+def _tr_warm_ceiling(room):
+    """The charge ceiling with no house draw (25 °C out), the pump's heat falling to 0 at 50 °C."""
+    opt = _tr_optimizer(room, buffer_tank_volume=750.0, buffer_max_temp=90.0)
+    p = opt.model.params
+    k = 1.0 / (10.0 * p.max_electrical_power)
+    with mock.patch.object(opt.model, "marginal_cop", lambda *a, store_temp, **kw: k * (50.0 - store_temp)):
+        return opt._buffer_charge_ceiling(25.0)
+
+
+# Air warmer than the buffer gives no standing gain. An outdoor buffer in
+# summer sun has such air, which the probe can report and the 35 °C-capped
+# number cannot. The ceiling closes where the pump's heat alone runs out, at
+# 50 °C; the 20 °C room's loss closes it below.
+_tr_warm = (_tr_warm_ceiling(("probe", 60.0)), _tr_warm_ceiling(None))
+R.check("under 60 °C air the charge ceiling takes no gain from it, closing at the pump's own 50 °C; a 20 °C room's loss closes it lower",
+        abs(_tr_warm[0] - 50.0) < 1e-6 and _tr_warm[1] < 50.0 - 1e-3, f"{_tr_warm}")
+
+# The read itself, at the coordinator's edge: every way a probe can be unusable
+# falls back to the number (12 °C here), never to a guess or a stale value.
+_TR_NOW = _tr_dt.utcnow()
+_TR_READS = {
+    "no sensor configured": (None, 12.0),
+    "a fresh reading": (FakeState("8.5", unit="°C", last_updated=_TR_NOW - timedelta(minutes=5)), 8.5),
+    "an untimestamped reading": (FakeState("-18.0", unit="°C"), -18.0),
+    "a Fahrenheit sensor": (FakeState("50", unit="°F"), 10.0),
+    "a reading above the tank room's option range": (FakeState("38.0", unit="°C"), 38.0),
+    "unavailable": (FakeState("unavailable"), 12.0),
+    "unknown": (FakeState("unknown"), 12.0),
+    "not a number": (FakeState("cold", unit="°C"), 12.0),
+    "a lost one-wire bus (-127 °C)": (FakeState("-127", unit="°C"), 12.0),
+    "stale past the quiet-store limit": (
+        FakeState("8.5", unit="°C", last_updated=_TR_NOW - timedelta(
+            minutes=_tr_const.INPUT_MAX_AGE_MINUTES[_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY] + 5)), 12.0),
+    "configured but absent from the state machine": ("absent", 12.0),
+}
+
+
+def _tr_read(probe):
+    coord = _tr_coord(12.0, f"trr{id(probe)}", probe=None if probe in (None, "absent") else probe,
+                      **({_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "sensor.gone"} if probe == "absent" else {}))
+    p = coord._thermal_params
+    return (p.buffer_room_temp, p.tank_room_temp, p.dhw_store.ambient_c)
+
+
+_tr_reads = {k: _tr_read(v[0]) for k, v in _TR_READS.items()}
+_tr_rbad = {k: v for k, v in _tr_reads.items() if v != (_TR_READS[k][1], 12.0, 12.0)}
+R.check("the buffer's room is the sensor's usable reading, else the number; the other tanks keep the number throughout",
+        not _tr_rbad, f"{_tr_rbad}")
+_tr_unconf = _tr_coord(None, "trunconf")._thermal_params
+R.check("null control: with no sensor configured the parameters carry no reading and read the 20 °C reference room",
+        (_tr_unconf.buffer_room_current, _tr_unconf.buffer_room_temp) == (None, 20.0),
+        f"{(_tr_unconf.buffer_room_current, _tr_unconf.buffer_room_temp)}")
+# The D12 combination matrix the entity reaches. Every row is driven through
+# the coordinator's own read, over six axes. Buffer: absent (one zone, no
+# valve) or present (two zones with a valve). Probe: absent, live or
+# unavailable. Number: unset or 12 °C. Secondary heat: none or a wood tank.
+# Hot water: none, a separate tank or combi. Season: heating (2 °C air under a
+# 50 °C buffer) or cooling (32 °C air over a 22 °C one). The plan has no
+# cooling duty, so the cooling season is the buffer gaining from warmer air.
+# Each row is compared with its own twin without a probe. A combi option with
+# no modelled buffer is no combi store.
+_TR_MX_BUFFER = {"absent": {}, "present": {"two_zone_enabled": True, "buffer_tank_volume": 300.0,
+                                           "mixing_valve_mode": _tr_mv.MODE_MANUAL}}
+_TR_MX_SECONDARY = {"none": {}, "wood": {"wood_tank_configured": True, "wood_tank_volume": 1000.0}}
+_TR_MX_DHW = {"none": {}, "separate": {"dhw_enabled": True},
+              "combi": {"dhw_enabled": True, "dhw_combi_tank_enabled": True}}
+_TR_MX_SEASON = {"heating": (2.0, 50.0), "cooling": (32.0, 22.0)}
+
+
+def _tr_mx(buffer, probe, number, secondary, dhw, season):
+    air, buf = _TR_MX_SEASON[season]
+    state = {"absent": None, "live": FakeState(str(air), unit="°C"), "unavailable": FakeState("unavailable")}[probe]
+    coord = _tr_coord(number, f"trmx{buffer}{probe}{number}{secondary}{dhw}{season}", probe=state)
+    fields = {**_TR_MX_BUFFER[buffer], **_TR_MX_SECONDARY[secondary], **_TR_MX_DHW[dhw]}
+    model = _CmTM(replace(coord._thermal_params, **fields))
+    st = replace(_tr_state(secondary == "wood"), buffer_tank_temperature=buf)
+    hours = np.arange(_TR_W) * 0.25
+    walks = (model.simulate_trajectory(st, np.zeros(_TR_W), _tr_weather, step_hours=hours),
+             model.simulate_trajectory_batch(st, np.zeros((1, _TR_W)), _tr_weather, step_hours=hours),
+             model.simulate_trajectory_with_dhw(st, np.zeros(_TR_W), np.zeros(_TR_W), _tr_weather,
+                                                step_hours=hours, dhw_draw_rates=np.zeros(_TR_W)),
+             {c.name: (c.ambient_temperature, c.standing_loss_kw) for c in _tr_bat.build(
+                 model.params, st, comfort_min=20.0, comfort_max=22.0, dhw_min=40.0, dhw_max=60.0,
+                 cop=3.0, slab_max=27.0).components if c.name.endswith("_tank")})
+    return model.params, walks
+
+
+_TR_MX_ROWS = [(b, pr, n, sc, d, se) for b in _TR_MX_BUFFER for pr in ("absent", "live", "unavailable")
+               for n in (None, 12.0) for sc in _TR_MX_SECONDARY for d in _TR_MX_DHW for se in _TR_MX_SEASON]
+_tr_mx = {row: _tr_mx(*row) for row in _TR_MX_ROWS}
+_tr_mxbad = {}
+for (_b, _pr, _n, _sc, _d, _se), (_tr_mp, _tr_mw) in _tr_mx.items():
+    _tr_twin_p, _tr_twin = _tr_mx[(_b, "absent", _n, _sc, _d, _se)]
+    _tr_number = 20.0 if _n is None else _n
+    _tr_room = _TR_MX_SEASON[_se][0] if _pr == "live" else _tr_number
+    _tr_way = 1.0 if _se == "cooling" else -1.0  # the direction the probe's air pulls the buffer
+    _tr_why = []
+    if (_tr_mp.buffer_room_temp, _tr_mp.tank_room_temp) != (_tr_room, _tr_number):
+        _tr_why.append(f"rooms {(_tr_mp.buffer_room_temp, _tr_mp.tank_room_temp)}")
+    # A combi option is a combi store only where the buffer is modelled (``combi_tank_active``).
+    _tr_cs = _tr_mp.combi_tank_active
+    if _tr_cs != (_d == "combi" and _b == "present"):
+        _tr_why.append(f"combi active {_tr_cs}")
+    if _tr_mp.dhw_store.ambient_c != (_tr_room if _tr_cs else _tr_number):
+        _tr_why.append(f"store {_tr_mp.dhw_store.ambient_c}")
+    # The battery view's tanks: the buffer (the combi store) in the probe's air, the rest in the number's.
+    _tr_vw = {"buffer_tank": _tr_room, "dhw_tank": _tr_number, "wood_tank": _tr_number}
+    if any(amb != _tr_vw[t] for t, (amb, _loss) in _tr_mw[3].items()) or (
+            "buffer_tank" in _tr_mw[3]) != _tr_mp.buffer_is_store:
+        _tr_why.append(f"battery view rooms {_tr_mw[3]}")
+    if _pr != "live":
+        if not _tr_same(_tr_mw, _tr_twin):
+            _tr_why.append("an unusable or absent probe moved the plan")
+    else:
+        _tr_buf = (_tr_mw[0][4][-1] - _tr_twin[0][4][-1]) * _tr_way
+        _tr_bat = (_tr_mw[1]["buffer"][0][-1] - _tr_twin[1]["buffer"][0][-1]) * _tr_way
+        _tr_hw = (_tr_mw[2][4][-1] - _tr_twin[2][4][-1]) * _tr_way
+        if _b == "present" and not (_tr_buf > 1e-6 and _tr_bat > 1e-6):
+            _tr_why.append(f"buffer moved {_tr_buf}, batch {_tr_bat}")
+        _tr_vloss = {t: v[1] - _tr_twin[3][t][1] for t, v in _tr_mw[3].items()}
+        if _b == "present" and not -_tr_way * _tr_vloss["buffer_tank"] > 1e-6:
+            _tr_why.append(f"the battery view's buffer loss moved {_tr_vloss}")
+        if any(v != 0.0 for t, v in _tr_vloss.items() if t != "buffer_tank"):
+            _tr_why.append(f"a battery view tank beside the buffer moved {_tr_vloss}")
+        if _b == "absent" and not _tr_same(_tr_mw[:2], _tr_twin[:2]):
+            _tr_why.append("an unmodelled buffer moved")
+        if _tr_cs and not _tr_hw > 1e-6:
+            _tr_why.append(f"the combi store moved {_tr_hw}")
+        if not _tr_cs and _tr_hw != 0.0:
+            _tr_why.append(f"a {_d} hot-water store moved {_tr_hw}")
+    if _tr_why:
+        _tr_mxbad[(_b, _pr, _n, _sc, _d, _se)] = _tr_why
+R.check(f"every one of the {len(_TR_MX_ROWS)} D12 rows: the probe moves the buffer and a combi store its air's way, battery view included, "
+        "the rest never; no probe or an unusable one is the number, bit for bit",
+        len(_TR_MX_ROWS) == 2 * 3 * 2 * 2 * 3 * 2 and not _tr_mxbad, f"{_tr_mxbad}")
+
+# R11-D12-curve-learner-surface (D12 survey pass 3, P3-G6): the curve bias reaches the
+# plant only through heat_curve.publish's sinks, so with none stored the learner
+# collects no evidence, a stored bias is not loaded, and the option row is not offered.
+# The matrix crosses four axes, every cell driven. Surface: none, ECL110 set, ECL110
+# legacy, number offset, input_number offset, persistent. Learning: on, off. Room list:
+# absent, mapped. Stored bias: 0 (no evidence) or BIAS_MIN (on the clamp). The state
+# topic alone is a read, no sink, so it is a second "none" row.
+from harness import FakeState as _ClsState  # noqa: E402
+from heatpump_optimizer.curve_learning import BIAS_MIN as _CLS_BIAS_MIN  # noqa: E402
+
+_CLS_SURFACES = {
+    "none": {},
+    "state_topic_only": {"ecl110_state_topic": "ecl/state"},
+    "ecl110_set": {"ecl110_displace_set_topic": "ecl/set"},
+    "ecl110_legacy": {"ecl110_command_topic": "ecl/cmd"},
+    "number_offset": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "offset"},
+    "input_number_offset": {"heat_curve_displace_entity": "input_number.curve", "heat_curve_target_kind": "offset"},
+    "persistent": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "persistent"},
+}
+_CLS_SINKLESS = ("none", "state_topic_only")
+_CLS_ROOMS = {
+    "absent": ({}, {}),
+    "mapped": ({"room_temperature_entities": ["climate.r1"]},
+               {"climate.r1": _ClsState("heat", attributes={"current_temperature": 22.5, "temperature": 21.0})}),
+}
+
+
+def _cls_cell(surface, learning, rooms, stored):
+    extra_cfg, extra_states = _CLS_ROOMS[rooms]
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+           "curve_learning_enabled": learning, **_CLS_SURFACES[surface], **extra_cfg}
+    c = Coord(FakeHass({"sensor.indoor": _ClsState("22.5"), **extra_states}), FakeEntry(data=cfg))
+    c._learning_frozen = lambda *keys, **_kw: None
+    c._load_t4b_learners({"curve_learner": {"bias": stored}})  # the store loader's and the snapshot restore's parser
+    c._current_state.room_temperature = 22.5
+    c._track_curve_comfort(_tr_dt.now().replace(hour=12))
+    offered = any(row.key == "curve_learning_enabled"
+                  for row in _tr_cf._page_rows("learning_features", dict(c._ctx._config.raw)))
+    return {"tracked": c._curve_day != "", "bias": c._curve_learner.bias, "offered": offered}
+
+
+_cls_cells = {(s, l, r, b): _cls_cell(s, l, r, b) for s in _CLS_SURFACES for l in (True, False)
+              for r in _CLS_ROOMS for b in (0.0, _CLS_BIAS_MIN)}
+_cls_wrong = {
+    k: v for k, v in _cls_cells.items()
+    if v != {"tracked": k[1] and k[0] not in _CLS_SINKLESS,
+             "bias": 0.0 if k[0] in _CLS_SINKLESS else k[3],
+             "offered": k[0] not in _CLS_SINKLESS}
+}
+R.check(
+    "the curve learner runs, keeps a stored bias and is offered only where a displace sink exists "
+    "(R11-D12-curve-learner-surface)",
+    len(_cls_cells) == 56 and not _cls_wrong,
+    f"{len(_cls_cells)} cells; wrong {_cls_wrong}",
+)
+
+R.section("the diagnosis's finite, no-op and threshold guards (R11-MUTPIN-diagnosis)")
+
+# diagnosis.attribute re-runs one interval through the thermal model, one
+# realised input swapped in at a time. Three guards decide which swaps run
+# and which shifts publish; each case drives one at its edge.
+from heatpump_optimizer import diagnosis as _dg_mod  # noqa: E402
+
+_dg_model = _tr_tm.ThermalModel(_tr_tm.ThermalParameters())
+_dg_state = _tr_tm.ThermalState(room_temperature=20.0, slab_temperature=25.0, outdoor_temperature=0.0)
+_dg_planned = {"electrical_power": 2.0, "outdoor_temp": 0.0, "wind_speed": 2.0, "solar_radiation": 0.0,
+               "external_heat_kw": 0.0, "dt_hours": 1.0, "humidity": None, "hour_of_day": None}
+_dg_base = _dg_mod._room_after(_dg_model, _dg_state, _dg_planned)
+
+# An infinite realised outdoor reading drives the real model's room to +-inf:
+# swapped in, it would publish an infinite contribution and an infinite
+# unexplained term. The finite guard skips it, as it skips nan.
+_dg_inf = [_dg_mod.attribute(_dg_model, _dg_state, _dg_planned, {"outdoor_temp": _v}, _dg_base)
+           for _v in (float("inf"), float("-inf"))]
+R.check(
+    "an infinite realised value is skipped: no contribution, a finite unexplained term",
+    all(r is not None and r["contributions"] == {} and np.isfinite(r["unexplained"]) for r in _dg_inf),
+    f"{_dg_inf}",
+)
+
+
+class _DgEchoModel:
+    """Duck model whose room after a step IS the outdoor input, counting its
+    simulate_step calls: a swap's room shift equals the outdoor difference
+    exactly, so both thresholds in ``attribute`` are driven at their bounds."""
+
+    params = SimpleNamespace(two_zone_enabled=False)
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def simulate_step(self, *args, outdoor_temp, **kwargs):
+        self.calls += 1
+        return SimpleNamespace(room_temperature=outdoor_temp)
+
+
+def _dg_echo(realised_outdoor):
+    model = _DgEchoModel()
+    report = _dg_mod.attribute(model, _dg_state, {"outdoor_temp": 0.0}, {"outdoor_temp": realised_outdoor}, 0.0)
+    return model.calls, report["contributions"]
+
+
+_dg_rows = {v: _dg_echo(v) for v in (0.0, 1e-9, 0.005)}
+R.check(
+    "a realised value equal to the planned one costs no swap simulation, and one differing by "
+    "exactly the 1e-9 tolerance is swapped",
+    _dg_rows[0.0] == (1, {}) and _dg_rows[1e-9][0] == 2,
+    f"{_dg_rows}",
+)
+R.check(
+    "a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped",
+    _dg_rows[0.005] == (2, {"outdoor_temp": 0.005}),
+    f"{_dg_rows}",
+)
+
+R.section("R11-SEAM-REASON-TEXT-SPLICE: a refused system-identification press names its cause in the user's language")
+# The press used to splice arm_refusal's English into {reason}, so sv and de read an English fragment. The census
+# drives every cause in ARM_REFUSAL_KEYS from real inputs and asserts it reached each. It reads the catalogue each
+# cause raises under: en spells exactly the text the press spliced (null control), sv and de carry none of the
+# cause's English words.
+import copy as _rts_copy  # noqa: E402
+import json as _rts_json  # noqa: E402
+import pickle as _rts_pickle  # noqa: E402
+import re as _rts_re  # noqa: E402
+
+from heatpump_optimizer import draw_range as _rts_dr  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _rts_plant  # noqa: E402
+from plants import _CP_PROBE_CFG, _CP_T0, _cp_cfg, _CpOnCfg  # noqa: E402
+
+
+class _RtsOff(dict):
+    """An entry with the experiment switched off."""
+
+    system_identification_enabled = False
+
+
+def _rts_store(samples, days_ago):
+    """A draw store whose newest ceiling sample is ``days_ago`` old (12 samples: a learned top)."""
+    store, newest = _rts_dr.DrawRange(), (_CP_T0 - timedelta(days=days_ago)).timestamp()
+    for k in range(samples):
+        store.observe_ceiling(3.0, newest - (samples - 1 - k) * 1800.0)
+    return store
+
+
+class _RtsSilent(_tr_sysid.SystemIdentification):
+    """An arm refused with no cause published: ``arm_refusal``'s own fallback."""
+
+    def arm(self, *args, **kwargs):
+        return False
+
+
+def _rts(samples=482, cfg=None, draw=None, plant=None, last_run=None, sweep=False, ident=None):
+    ident = ident if ident is not None else _tr_sysid.SystemIdentification(_cp_cfg())
+    ident.last_run = last_run
+    return _tr_sysid.arm_refusal(ident, _CP_T0, _CpOnCfg() if cfg is None else cfg, plant, samples,
+                               _rts_dr.DrawRange() if draw is None else draw, sweep)
+
+
+_rts_probe = _CpOnCfg(_CP_PROBE_CFG)
+_rts_recent = _CP_T0 - timedelta(days=3)
+_rts_running = _tr_sysid.SystemIdentification(_cp_cfg())
+_rts_running_armed = _tr_sysid.arm_from_config(_rts_running, _CP_T0, _rts_probe, None, 482, _rts_dr.DrawRange())
+_rts_causes = {
+    "running": _rts(cfg=_rts_probe, ident=_rts_running),
+    "sweep_no_flow": _rts(plant=_rts_plant(), sweep=True),
+    "sweep_narrow": _rts(cfg=_rts_probe, plant=_rts_plant(min_electrical_power=2.0, max_electrical_power=2.0),
+                         sweep=True),
+    "slab_unconfigured": _rts(samples=150, plant=_rts_plant(slab_heat_transfer=0.0)),
+    "cannot_arm": _rts(ident=_RtsSilent(_cp_cfg())),
+    "converged_no_flow": _rts(),
+    "fit_recent_no_flow": _rts(samples=150, last_run=_rts_recent),
+    "converged_probe_recent": _rts(cfg=_rts_probe, draw=_rts_store(12, 1)),
+    "fit_recent_probe_recent": _rts(samples=150, cfg=_rts_probe, draw=_rts_store(12, 1), last_run=_rts_recent),
+}
+_RTS_PRE = "System identification was not armed for {entry_ids}: "
+_RTS_TR = Path(__file__).resolve().parents[1] / "custom_components" / "heatpump_optimizer" / "translations"
+# Every catalogue the integration ships but en, read from the directory: a language added later is held to the same
+# rule, and the precondition below refuses a census that reads fewer catalogues than the tree carries.
+_RTS_LANGS = sorted(p.stem for p in _RTS_TR.glob("*.json") if p.stem != "en")
+_rts_cat = {lang: _rts_json.loads((_RTS_TR / f"{lang}.json").read_text(encoding="utf-8"))["exceptions"]
+            for lang in ("en", *_RTS_LANGS)}
+
+
+def _rts_render(lang, cause):
+    """The press's message for ``cause`` in ``lang``, or ``None`` where the catalogue has no key for it."""
+    msg = _rts_cat[lang].get(f"system_identification_not_armed_{getattr(cause, 'key', None)}")
+    return None if msg is None else msg["message"].format(entry_ids="E", **cause.values)
+
+
+def _rts_english_words(lang, cause):
+    text = _rts_render(lang, cause)
+    return ["<no key>"] if text is None else sorted(
+        w for w in set(_rts_re.findall(r"[a-z]{4,}", str(cause))) if _rts_re.search(rf"\b{w}\b", text))
+
+
+R.check(
+    "every cause arm_refusal answers is reached from real inputs, and is the key the census names "
+    "(precondition: the census drives each of ARM_REFUSAL_KEYS); the switch off answers the keyed 'disabled'",
+    _rts_running_armed is True
+    and {k: getattr(c, "key", None) for k, c in _rts_causes.items()} == {k: k for k in _rts_causes}
+    and sorted(_rts_causes) == sorted(_tr_sysid.ARM_REFUSAL_KEYS)
+    and getattr(_rts(cfg=_RtsOff()), "key", None) == "disabled",
+    repr({k: (getattr(c, "key", None), str(c)) for k, c in _rts_causes.items()}),
+)
+_rts_vals = {"fit_days": "1.0", "fit_min_days": "7", "probe_days": "2.0", "probe_min_days": "30"}
+
+
+def _rts_published(reason):
+    """``arm_refusal``'s answer where the refused arm published ``reason`` as its result."""
+    ident = _RtsSilent(_cp_cfg())
+    ident.result = _tr_sysid.SysIdResult(completed=False, reason=reason)
+    return getattr(_rts(ident=ident), "key", None)
+
+
+_rts_domain = {k: _rts_published(_tr_sysid.ArmCause(k, **_rts_vals)) for k in _tr_sysid._ARM_CAUSE_TEXT}
+_rts_domain.update({"plain str": _rts_published("house already converged"), "empty": _rts_published("")})
+R.check(
+    "the refusal predicate's domain: a published cause the press can translate answers as itself; a part of a "
+    "composite, 'disabled', a plain or an empty string answers cannot_arm",
+    _rts_domain == {**{k: k if k in _tr_sysid.ARM_REFUSAL_KEYS else "cannot_arm" for k in _tr_sysid._ARM_CAUSE_TEXT},
+                    "plain str": "cannot_arm", "empty": "cannot_arm"},
+    repr(_rts_domain),
+)
+R.check(
+    "a cause copies and pickles as the keyed cause it is, as a str must (deepcopy, pickle round trip)",
+    all(type(d) is type(c) and [(x, getattr(x, "key", None), getattr(x, "values", None)) for x in (c, d)].count(
+        (c, getattr(c, "key", None), getattr(c, "values", None))) == 2 for c in _rts_causes.values()
+        for d in (_rts_copy.deepcopy(c), _rts_pickle.loads(_rts_pickle.dumps(c)))),
+)
+R.check(
+    "null control: each cause's en message is exactly the English the press spliced into {reason}",
+    all(_rts_render("en", c) == _RTS_PRE.format(entry_ids="E") + str(c) for c in _rts_causes.values()),
+    repr([(k, _rts_render("en", c)) for k, c in _rts_causes.items()
+          if _rts_render("en", c) != _RTS_PRE.format(entry_ids="E") + str(c)]),
+)
+R.check(
+    "every shipped language but en renders each refusal's cause in its language: no English word of the cause in "
+    "the message (precondition: the census reads sv and de among them)",
+    {"sv", "de"} <= set(_RTS_LANGS)
+    and all(not _rts_english_words(lang, c) and _rts_render(lang, c) != _rts_render("en", c)
+            for lang in _RTS_LANGS for c in _rts_causes.values()),
+    repr([(lang, k, _rts_english_words(lang, c)) for lang in _RTS_LANGS for k, c in _rts_causes.items()
+          if _rts_english_words(lang, c)]),
+)
+
+
+R.section("The DHW planner prices the coil at the published plan's wood (R11-NIGHTLY-COLD-RANK P1)")
+# The wood temperatures the DHW planner prices the coil at must be the ones the
+# published plan's coil reads, and the draws it credits the ones that coil
+# applies. The planner once re-derived the coil's drain beside the physics
+# (RCA coil-drain: +2.1 K, then -3.5 K on this fixture). A check reading the
+# step-start wood passed a 0.67 K over-credit that breached the DHW floor at a
+# low cop_scale, so the read compared is the physics' own mid-step one.
+#
+# Object identity, never value or recording order, decides which build priced
+# the published schedule. Equal schedules from two arms are distinct objects,
+# and so are an entry's and a replan's in one arm. _wf_pair takes three records.
+# The published walk is the walk whose output `is shipped.walk`. The published
+# build B is the build whose schedule `is` the hot-water input of the
+# _realize_joint call whose output `is shipped.dhw`. The requirement build Q is
+# the build whose requirement `is shipped.kept[1]`, which _lowest_arm restores.
+# The pricing build P is Q when Q's schedule is within production's own
+# adoption tolerance of B's, else B. That tolerance is _co_optimize's
+# `np.allclose(replanned, dhw_power, atol=1e-4)`. A published schedule priced
+# at zero space power is not filtered out: these checks exist to catch it.
+import heatpump_optimizer.optimizer as _wf_mod  # noqa: E402
+import heatpump_optimizer.thermal_model as _wf_tm  # noqa: E402
+from heatpump_optimizer.dhw_planner import DhwPlanner as _WfPlanner  # noqa: E402
+from plants import (  # noqa: E402
+    _wf_mk,
+    _WF_START,
+    _WF_SC,
+    solve_inputs,
+    _WF_ADOPT_ATOL,
+    _WF_WOOD_CAP_K,
+    _WF_DRAW_CAP_KW,
+    _wf_window,
+    _wf_one,
+    _wf_pair,
+    _wf_verdict,
+    _wf_real_sim,
+    _wf_real_red,
+    _wf_real_pd,
+    _wf_real_build,
+    _wf_real_joint,
+    _wf_real_lowest,
+    _wf_applied,
+    _wf_pd,
+    _wf_builds,
+    _wf_joints,
+    _wf_walks,
+    _wf_shipped,
+    _wf_sim_spy,
+    _wf_red_spy,
+    _wf_pd_spy,
+    _wf_build_spy,
+    _wf_joint_spy,
+    _wf_lowest_spy,
+)
+
+
+_wf_b = _wf_mk(**_WF_SC["wood_coil"])
+_wf_ext = np.zeros(len(_wf_b["prices"]))
+_wf_ext[:96] = 8.0 * (1.0 - np.arange(min(96, _wf_ext.size)) / 96.0)
+_wf_tm.ThermalModel.simulate_trajectory_with_dhw = _wf_sim_spy
+_wf_tm.dhw_coil_draw_reduction = _wf_red_spy
+_WfPlanner._dhw_planner_draws = _wf_pd_spy
+_WfPlanner._build_dhw_requirements = _wf_build_spy
+_wf_mod._realize_joint = _wf_joint_spy
+_wf_mod._lowest_arm = _wf_lowest_spy
+try:
+    _wf_res = _wf_b["optimizer"].optimize(inputs=solve_inputs(
+        initial_state=_wf_b["state"],
+        prices=_wf_b["prices"],
+        outdoor_temps=_wf_b["outdoor"],
+        wind_speeds=_wf_b["wind"],
+        precipitation=_wf_b["rain"],
+        solar_radiation=_wf_b["solar"],
+        start_time=_WF_START,
+        external_heat_kw=_wf_ext,
+    ))
+finally:
+    _wf_tm.ThermalModel.simulate_trajectory_with_dhw = _wf_real_sim
+    _wf_tm.dhw_coil_draw_reduction = _wf_real_red
+    _WfPlanner._dhw_planner_draws = _wf_real_pd
+    _WfPlanner._build_dhw_requirements = _wf_real_build
+    _wf_mod._realize_joint = _wf_real_joint
+    _wf_mod._lowest_arm = _wf_real_lowest
+_wf_ok1, _wf_ok2, _wf_why = (
+    _wf_verdict(_wf_builds, _wf_joints, _wf_walks, _wf_shipped[-1],
+                len(np.asarray(_wf_res.dhw_power_schedule)))
+    if len(_wf_shipped) == 1 else (False, False, f"{len(_wf_shipped)} shipped arms")
+)
+R.check(
+    "the wood temps the DHW planner prices the coil at are the published plan's",
+    _wf_ok1,
+    f"{_wf_why} ({len(_wf_builds)} builds, {len(_wf_walks)} walks)",
+)
+R.check(
+    "and the draws it credits are the draws the published plan's coil applies, step by step",
+    _wf_ok2,
+    _wf_why,
+)
+
+
+# The pairing over hand-built records, each isolating one way a pairing by
+# value or by order takes the wrong build. Every record keeps its own arrays,
+# so equal values are distinct objects, as production's builds are.
+def _wf_rec(read, applied, sched, wood, credited, site, req=None):
+    walk = SimpleNamespace(out=object(), read=np.asarray(read, float), applied=list(applied))
+    build = SimpleNamespace(schedule=np.array(sched, float), requirement=np.zeros(4) if req is None else req,
+                            wood=np.asarray(wood, float), credited=credited, site=site)
+    return walk, build
+
+
+def _wf_ship(walk, dhw, requirement):
+    out = (np.zeros(4), dhw)
+    return out, SimpleNamespace(walk=walk.out, dhw=dhw, kept=(None, requirement, None))
+
+
+_wf_r = np.array([60.0, 59.0, 58.0, 57.0])
+_wf_ap = np.array([0.10, 0.20, 0.30, 0.40])
+_wf_s = np.array([0.0, 2.0, 2.0, 0.0])
+
+# R1: two arms, equal schedules, woods 1 K and draws 1e-3 kW apart; the first
+# arm ships, the second runs last.
+_r1_w1, _r1_b1 = _wf_rec(_wf_r, _wf_ap, _wf_s, _wf_r, _wf_ap.copy(), "arm1")
+_r1_w2, _r1_b2 = _wf_rec(_wf_r + 1.0, _wf_ap + 1e-3, _wf_s, _wf_r + 1.0, _wf_ap + 1e-3, "arm2")
+_r1_j1, _r1_ship = _wf_ship(_r1_w1, _r1_b1.schedule, _r1_b1.requirement)
+_r1_j2, _ = _wf_ship(_r1_w2, _r1_b2.schedule, _r1_b2.requirement)
+_r1 = _wf_verdict([_r1_b1, _r1_b2], [(_r1_b1.schedule, _r1_j1), (_r1_b2.schedule, _r1_j2)],
+                  [_r1_w1, _r1_w2], _r1_ship, 4)
+
+# R2: one arm; the entry is published, the replan within the adoption
+# tolerance is the requirement kept, its wood the walk's; the entry's is 3.5 K off.
+_r2_w, _r2_e = _wf_rec(_wf_r, _wf_ap, _wf_s, _wf_r + 3.5, _wf_ap + 0.05, "entry")
+_, _r2_q = _wf_rec(_wf_r, _wf_ap, _wf_s + 5e-5, _wf_r, _wf_ap.copy(), "replan", req=np.ones(4))
+_r2_j, _r2_ship = _wf_ship(_r2_w, _r2_e.schedule, _r2_q.requirement)
+_r2 = _wf_verdict([_r2_e, _r2_q], [(_r2_e.schedule, _r2_j)], [_r2_w], _r2_ship, 4)
+
+# R2b: R2 with the credited draws taken through the build window, the replan
+# making no _dhw_planner_draws call of its own: it has no credited draws.
+_r2b_calls = [_wf_ap.copy()]
+_r2b_e = SimpleNamespace(**{**vars(_r2_e), "credited": _wf_window(_r2b_calls, 0, 1)})
+_r2b_q = SimpleNamespace(**{**vars(_r2_q), "credited": _wf_window(_r2b_calls, 1, 1)})
+_r2b = _wf_verdict([_r2b_e, _r2b_q], [(_r2b_e.schedule, _r2_j)], [_r2_w], _r2_ship, 4)
+
+# R3: the entry is published and the replan's schedule lies outside the
+# tolerance (the replan lost on score; its requirement stays assigned).
+_r3_w, _r3_e = _wf_rec(_wf_r, _wf_ap, _wf_s, _wf_r + 3.5, _wf_ap.copy(), "entry")
+_, _r3_q = _wf_rec(_wf_r, _wf_ap, _wf_s + 1e-2, _wf_r, _wf_ap.copy(), "replan", req=np.ones(4))
+_r3_j, _r3_ship = _wf_ship(_r3_w, _r3_e.schedule, _r3_q.requirement)
+_r3 = _wf_verdict([_r3_e, _r3_q], [(_r3_e.schedule, _r3_j)], [_r3_w], _r3_ship, 4)
+
+# R4: a priced-switch build is published, priced at a wood 2 K off the walk's.
+_r4_w, _r4_s = _wf_rec(_wf_r, _wf_ap, _wf_s, _wf_r + 2.0, _wf_ap.copy(), "_avoid_priced_switches")
+_r4_j, _r4_ship = _wf_ship(_r4_w, _r4_s.schedule, _r4_s.requirement)
+_r4 = _wf_verdict([_r4_s], [(_r4_s.schedule, _r4_j)], [_r4_w], _r4_ship, 4)
+
+for _wf_name, _wf_row, _wf_want in (
+    ("R1: among equal schedules from two arms, the shipped arm's build is priced", _r1, (True, True)),
+    ("R2: the kept replan within the adoption tolerance prices a published entry schedule", _r2, (True, True)),
+    ("R2b: a replan with no draws call of its own has no credited draws", _r2b, (True, False)),
+    ("R3: a published entry priced off the walk, its replan outside the tolerance, is refused", _r3, (False, True)),
+    ("R4: a published priced-switch build priced off the walk is refused", _r4, (False, True)),
+):
+    R.check(f"the coil-wood pairing, {_wf_name}", _wf_row[:2] == _wf_want, str(_wf_row))
+
+# ===========================================================================
+R.section("R11-OWNER-FLOW-METER-HEAT-P2: the house circuit's meter at the emitter node")
+# Item (d): simulate_step's house_heat_kw drives the valve laws' emitter factor
+# (valve_store.metered_step); item (f): the slots; item (g): sysid's heat input.
+from heatpump_optimizer import thermal_model as _hm_tm  # noqa: E402
+from heatpump_optimizer import valve_store as _hm_vs  # noqa: E402
+from heatpump_optimizer import flow_meter as _hm_fm  # noqa: E402
+from heatpump_optimizer import sysid as _hm_sysid  # noqa: E402
+from heatpump_optimizer import const as _hm_c  # noqa: E402
+from heatpump_optimizer.inputs import InputReader as _hm_Reader  # noqa: E402
+from heatpump_optimizer.coordinator import _replay_step as _hm_replay  # noqa: E402
+from harness import FakeState, minutes_ago  # noqa: E402
+
+_HM_DT = 0.25
+_HM_NOW = datetime(2026, 1, 15, 3, 0, tzinfo=UTC)
+
+
+def _hm_model(vol=300.0, **kw):
+    p = _hm_tm.ThermalParameters(mixing_valve_mode=kw.pop("mode", "manual"), buffer_tank_volume=vol, **kw)
+    s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                            buffer_tank_temperature=45.0, upper_floor_temperature=20.0)
+    return _hm_tm.ThermalModel(p), s
+
+
+def _hm_metered(vol, f, cap=None, **kw):
+    """(n_sub, rel. error of the published mean, passes, unconverged, shortfall, mean, house, state)."""
+    m, s = _hm_model(vol, **kw)
+    n = m._substeps_and_loss(0.0, 0.0, _HM_DT)[0]
+    m.simulate_step(s, 1.0, 0.0)
+    house = m._step_emitter_kwh / _HM_DT * f
+    saved = _hm_vs.METERED_CORRECTIONS
+    _hm_vs.METERED_CORRECTIONS = saved if cap is None else cap
+    try:
+        out = m.simulate_step(s, 1.0, 0.0, house_heat_kw=house)
+    finally:
+        _hm_vs.METERED_CORRECTIONS = saved
+    mean = m._step_emitter_kwh / _HM_DT
+    return (n, mean / house - 1, m._step_house.passes, m._step_house.unconverged,
+            m._step_house.shortfall_kw, mean, house, out)
+
+
+# dr-nsub: the amended note's measured table, buffer L -> per k {0.5, 0.8, 1.2, 1.5}.
+_HM_TABLE = {10: (0.0, 0.0019, -0.1581, -0.3325), 35: (0.0, 0.0, -0.1455, -0.3279),
+             100: (0.0, 0.0, 0.0, 0.0), 300: (0.0, 0.0, 0.0, 0.0)}
+_HM_BOUND = {(10, 1.2), (10, 1.5), (35, 1.2), (35, 1.5)}
+_hm_rows = {}
+for _vol, _errs in _HM_TABLE.items():
+    for _f, _want in zip((0.5, 0.8, 1.2, 1.5), _errs):
+        _hm_rows[(_vol, _f)] = _r = _hm_metered(_vol, _f)
+        _n, _e, _passes, _unc, _short, _mean, _house, _st = _r
+        _ok = abs(_e - _want) <= 5e-4 and _passes <= 5
+        if (_vol, _f) in _HM_BOUND:
+            _ok = (_ok and _unc and _e < -0.10 and _short == _house - _mean
+                   and _st.buffer_tank_temperature >= _st.slab_temperature)
+        elif (_vol, _f) == (10, 0.8):
+            _ok = _ok and _unc and _passes == 5
+        else:
+            _ok = _ok and not _unc and abs(_e) <= 1e-4
+        R.check(f"dr-nsub: a {_vol} L buffer metered at {_f} x modelled reads the note's error {_want:+.4f}",
+                _ok, f"n_sub={_n} err={_e:+.6f} passes={_passes} unconverged={_unc} shortfall={_short:+.5f}")
+_hm_null = [_hm_rows[(300, _f)] for _f in (0.5, 0.8, 1.2, 1.5)]
+R.check(
+    "dr-nsub null control: at n_sub 1 (300 L) two passes deliver the metered kW exactly",
+    all(r[0] == 1 and r[2] == 2 and r[5] == r[6] for r in _hm_null),
+    str([(r[0], r[2], r[5] - r[6]) for r in _hm_null]),
+)
+_hm_single = _hm_metered(10, 0.5, cap=0)
+R.check(
+    "dr-nsub: without the corrections (cap 0) a 10 L step over-delivers +0.7563, so the iteration is what closes it",
+    abs(_hm_single[1] - 0.7563) <= 5e-4 and _hm_single[2] == 2,
+    f"err={_hm_single[1]:+.6f} passes={_hm_single[2]}",
+)
+_hm_m, _hm_s = _hm_model(300.0)
+R.check(
+    "a house meter reading 0 kW (circuit pump off) gives the emitters nothing",
+    _hm_m.simulate_step(_hm_s, 1.0, 0.0, house_heat_kw=0.0) is not None and _hm_m._step_emitter_kwh == 0.0
+    and not _hm_m._step_house.unconverged,
+    f"{_hm_m._step_emitter_kwh}",
+)
+
+# Unvalved and direct-slab layouts: the keyword is accepted and not read.
+for _mode_label, _kw in (("no valve", {"mode": "none"}),):
+    _hm_m, _hm_s = _hm_model(300.0, **_kw)
+    _a = _hm_m.simulate_step(_hm_s, 1.0, 0.0)
+    _b = _hm_m.simulate_step(_hm_s, 1.0, 0.0, house_heat_kw=7.0)
+    R.check(f"{_mode_label}: the house meter is not read (the pump's heat is the emitters')",
+            _a == _b and _hm_m._step_house == _hm_vs.MeteredStep(), str(_hm_m._step_house))
+# Modelled zero with heat metered: unforced, flagged, nothing fabricated.
+_hm_m, _hm_s = _hm_model(300.0)
+_hm_cold = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=30.0, outdoor_temperature=0.0,
+                               buffer_tank_temperature=25.0, upper_floor_temperature=20.0)
+_a = _hm_m.simulate_step(_hm_cold, 0.0, 0.0)
+_b = _hm_m.simulate_step(_hm_cold, 0.0, 0.0, house_heat_kw=3.0)
+R.check(
+    "a step the model gives the emitters nothing while the meter reads heat is left unforced and flagged",
+    _a == _b and _hm_m._step_house.unforced and _hm_m._step_house.shortfall_kw == 3.0,
+    f"{_hm_m._step_house}",
+)
+# Factor composition (note dr-double): k on the law once, never k^2.
+_hm_p = _hm_tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=300.0)
+_q1 = _hm_vs.single_valve_rates(_hm_p, 45.0, 24.0, 3.0, 0.0, 0.2, None, 0.25)[0]
+_q2 = _hm_vs.single_valve_rates(_hm_p, 45.0, 24.0, 3.0, 0.0, 0.2, None, 0.25, emitter_factor=0.7)[0]
+R.check("the single-zone law with factor k delivers k x its factor-1 kW while unbound", abs(_q2 - 0.7 * _q1) < 1e-12,
+        f"{_q1} {_q2}")
+R.check(
+    "lift_delivery's no-source branch returns the store law's (already scaled) delivery as given",
+    _hm_vs.lift_delivery(_hm_p, _hm_s, (1.5, 2.5), 3.0, 0.1, 45.0, 0.25, None, emitter_factor=3.0) == (1.5, 2.5, 0.0, 0.0),
+)
+# Emitter axis: two zones at radiator_power_fraction 0, 0.4 and 1; single zone floor and radiators.
+for _frac in (0.0, 0.4, 1.0):
+    _r = _hm_metered(300.0, 0.7, two_zone_enabled=True, radiator_power_fraction=_frac)
+    R.check(f"two zones at radiator_power_fraction {_frac}: the emitters' mean equals the metered kW",
+            abs(_r[1]) <= 1e-9 and not _r[3], f"err={_r[1]} passes={_r[2]}")
+for _label, _mass in (("floor", 8.0), ("radiators", 0.5)):
+    _r = _hm_metered(300.0, 0.7, slab_thermal_mass=_mass)
+    R.check(f"single zone, {_label} emitter store: the emitters' mean equals the metered kW",
+            abs(_r[1]) <= 1e-9, f"err={_r[1]}")
+# External heat into the step: k unchanged while the bound does not bind.
+_hm_m, _hm_s = _hm_model(300.0)
+_hm_m.simulate_step(_hm_s, 1.0, 0.0, house_heat_kw=2.0)
+_e0 = _hm_m._step_emitter_kwh
+_hm_m.simulate_step(_hm_s, 1.0, 0.0, external_heat_kw=1.5, house_heat_kw=2.0)
+R.check("external heat into the step leaves the metered emitter delivery unchanged on a large store",
+        abs(_e0 - _hm_m._step_emitter_kwh) < 1e-9, f"{_e0} {_hm_m._step_emitter_kwh}")
+# The replay passes the house meter's value and computes nothing.
+_hm_m, _hm_s = _hm_model(300.0)
+_direct = _hm_m.simulate_step(_hm_s, 1.0, 0.0, wind_speed=0.0, precipitation=0.0,
+                              solar_radiation=_hm_s.solar_radiation, dt_hours=_HM_DT, hour_of_day=3.0,
+                              house_heat_kw=2.0)
+R.check(
+    "the interval replay hands the house meter's kW to the step as given",
+    _hm_replay(_hm_m, _hm_s, 1.0, 0.0, (0.0, 0.0), _HM_DT, 3.0, None, 2.0) == _direct
+    and _hm_replay(_hm_m, _hm_s, 1.0, 0.0, (0.0, 0.0), _HM_DT, 3.0, None) != _direct,
+)
+
+
+# The reader (flow_meter.read_house_heat_kw).
+def _hm_reader(cfg=None, flow="15.0", unit="L/min", sup="35.0", ret="30.0", age=1, drop=()):
+    states = {
+        "sensor.hflow": FakeState(flow, last_updated=minutes_ago(age + 3, _HM_NOW), last_reported=minutes_ago(age, _HM_NOW), unit=unit),
+        "sensor.hsup": FakeState(sup, last_updated=minutes_ago(age + 3, _HM_NOW), last_reported=minutes_ago(age, _HM_NOW), unit="°C"),
+        "sensor.hret": FakeState(ret, last_updated=minutes_ago(age + 3, _HM_NOW), last_reported=minutes_ago(age, _HM_NOW), unit="°C"),
+    }
+    full = {_hm_c.CONF_HOUSE_FLOW_METER_ENTITY: "sensor.hflow", _hm_c.CONF_HOUSE_SUPPLY_TEMP_ENTITY: "sensor.hsup",
+            _hm_c.CONF_HOUSE_RETURN_TEMP_ENTITY: "sensor.hret", **(cfg or {})}
+    for k in drop:
+        full.pop(k)
+    return _hm_Reader(FakeHass(states), full, now=lambda: _HM_NOW), full
+
+
+_hm_kw = _hm_fm.read_house_heat_kw(*_hm_reader())
+R.check("the house reader: 15 L/min over a 5 K drop is the pump reader's 5.22 kW", abs(_hm_kw - 5.22) < 1e-9, f"{_hm_kw}")
+_hm_units = {u: _hm_fm.read_house_heat_kw(*_hm_reader(flow=repr(0.25 / f), unit=u))
+             for u, f in _hm_c.FLOW_UNIT_TO_KG_S.items()}
+R.check(
+    "every listed flow unit gives the same kW for the same 0.25 kg/s (all eight), an unlisted unit none",
+    len(_hm_units) == 8 and all(abs(v - _hm_fm.thermal_output_kw(0.25, 35.0, 30.0)) < 1e-9 for v in _hm_units.values())
+    and _hm_fm.read_house_heat_kw(*_hm_reader(unit="gal/min")) is None,
+    str(_hm_units),
+)
+R.check(
+    "the house reader is None with any of its three keys unset (null control: no keys, no reading)",
+    all(_hm_fm.read_house_heat_kw(*_hm_reader(drop=(k,))) is None for k in _hm_fm.HOUSE_HEAT_KEYS)
+    and _hm_fm.read_house_heat_kw(*_hm_reader(drop=_hm_fm.HOUSE_HEAT_KEYS)) is None,
+)
+R.check("a stale house probe or flow is no reading", _hm_fm.read_house_heat_kw(*_hm_reader(age=45)) is None)
+R.check("a circuit flow under the run floor is 0 kW: the emitters receive nothing",
+        _hm_fm.read_house_heat_kw(*_hm_reader(flow="0.5")) == 0.0)
+R.check("a drop of zero or less with water moving is None (a cooling circuit or swapped probes)",
+        _hm_fm.read_house_heat_kw(*_hm_reader(sup="30.0", ret="30.0")) is None
+        and _hm_fm.read_house_heat_kw(*_hm_reader(sup="28.0", ret="30.0")) is None)
+R.check("a cooling mode is None", _hm_fm.read_house_heat_kw(*_hm_reader(), cooling=True) is None)
+R.check(
+    "the house meter never reaches the pump's heat: read_heat_output_kw and measured_heat ignore its keys",
+    _hm_fm.read_heat_output_kw(*_hm_reader()) is None
+    and not _hm_tm.probe_install(_hm_reader()[1]).measured_heat,
+)
+
+# Item (f): the slots.
+_HM_V = {_hm_c.CONF_MIXING_VALVE_MODE: "manual", _hm_c.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.vout",
+         _hm_c.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.fret", _hm_c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf",
+         _hm_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.hps", _hm_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.hpr"}
+_HS, _HR = _hm_c.CONF_HOUSE_SUPPLY_TEMP_ENTITY, _hm_c.CONF_HOUSE_RETURN_TEMP_ENTITY
+_HF = _hm_c.CONF_HOUSE_FLOW_METER_ENTITY
+_hm_two = {**_HM_V, _hm_c.CONF_TWO_ZONE_MODE: "on"}
+_hm_nov = {k: v for k, v in _HM_V.items() if k != _hm_c.CONF_MIXING_VALVE_MODE}
+_hm_dir = {k: v for k, v in _hm_nov.items() if k != _hm_c.CONF_BUFFER_TANK_TEMP_ENTITY}
+R.check(
+    "the pre-fill rows: valve (outlet + floor return on one zone, outlet only on two), buffer, direct, none",
+    _hm_fm.house_probe_suggestions(_HM_V) == {_HS: "sensor.vout", _HR: "sensor.fret"}
+    and _hm_fm.house_probe_suggestions(_hm_two)[_HR] is None
+    and _hm_fm.house_probe_suggestions(_hm_nov) == {_HS: "sensor.buf", _HR: None}
+    and _hm_fm.house_probe_suggestions(_hm_dir) == {_HS: "sensor.hps", _HR: "sensor.hpr"}
+    and _hm_fm.house_probe_suggestions({}) == {_HS: None, _HR: None},
+    str([_hm_fm.house_probe_suggestions(c) for c in (_HM_V, _hm_two, _hm_nov, _hm_dir)]),
+)
+R.check(
+    "a kept pre-fill is never stored without a house flow sensor; with one, shared, partly shared and separate probes are kept",
+    _hm_fm.house_meter_page({_HS: "sensor.vout", _HR: "sensor.fret", "x": 1}, _HM_V) == {"x": 1}
+    and _hm_fm.house_meter_page({_HF: "sensor.f", _HS: "sensor.vout", _HR: "sensor.fret"}, _HM_V)
+    == {_HF: "sensor.f", _HS: "sensor.vout", _HR: "sensor.fret"}
+    and _hm_fm.house_meter_page({_HF: "sensor.f", _HS: "sensor.vout", _HR: "sensor.new"}, _HM_V)[_HR] == "sensor.new"
+    and _hm_fm.house_meter_page({_HF: "sensor.f", _HS: "sensor.a", _HR: "sensor.b"}, _HM_V)[_HS] == "sensor.a",
+)
+R.check(
+    "null control: a page without the house keys saves exactly what was submitted",
+    _hm_fm.house_meter_page({"a": 1, "b": None}, {}) == {"a": 1, "b": None},
+)
+_hm_slab = {**_hm_two, _hm_c.CONF_TOPOLOGY_LAYOUT: _hm_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB}
+R.check(
+    "the save refusals: a house flow sensor without both probes; on the direct-slab layout; none otherwise",
+    _hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "sensor.a"}, _HM_V) == {"base": "house_flow_meter_needs_probes"}
+    and _hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "a", _HR: "b"}, _hm_slab)
+    == {"base": "house_flow_meter_direct_slab"}
+    and _hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "a", _HR: "b"}, _HM_V) == {}
+    and _hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "a", _HR: "b"}, _hm_two) == {}
+    and _hm_fm.house_meter_refusal({"x": 1}, {_HF: "sensor.f"}) == {},
+    str(_hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "a", _HR: "b"}, _hm_slab)),
+)
+
+# Item (g): sysid's heat input.
+_hm_si = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
+_hm_si.arm(_HM_NOW)
+_hm_si.phase, _hm_si.phase_started, _hm_si._baseline_temp = _hm_sysid.PHASE_SETTLING, _HM_NOW, 20.0
+_hm_t = [_HM_NOW + timedelta(minutes=15 * i) for i in range(4)]
+_hm_cheap = np.full(96, 0.5)
+for _i, (_t, _meas) in enumerate(zip(_hm_t, (None, 4.0, None, 2.5))):
+    vars(_hm_si).update(_hm_sysid.step_detached(_hm_si, dict(
+        now=_t, room_temp=20.0, outdoor_temp=0.0, price=0.5, price_horizon=_hm_cheap, learner_samples=0,
+        max_power_kw=6.0, cop=3.0, plan_power_kw=1.0, measured_heat_kw=_meas,
+        interval_start=_hm_t[_i - 1] if _i else None))[0])
+_hm_s3 = _hm_si.samples
+R.check(
+    "sysid books the interval's measured heat on the sample it began at, flagged, and keeps the estimate on None",
+    [(s.power_kw, s.measured) for s in _hm_s3] == [(4.0, True), (3.0, False), (2.5, True), (3.0, False)],
+    str([(s.when.minute, s.power_kw, s.measured) for s in _hm_s3]),
+)
+_hm_relax = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
+_hm_relax.samples = [_hm_sysid.SysIdSample(_HM_NOW, 20.0, 0.0, 0.0, _hm_sysid.PHASE_RELAX)]
+_hm_relax.book_measured(1.5, _HM_NOW, _HM_NOW + timedelta(minutes=30))
+R.check("a relax sample keeps its estimate: only settle and step samples are booked",
+        (_hm_relax.samples[0].power_kw, _hm_relax.samples[0].measured) == (0.0, False))
+R.check(
+    "the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)",
+    _hm_s3[0].when == _hm_t[0] and _hm_s3[1].when == _hm_t[1],
+)
+# The pairing guard (orchestrator ruling on the (g) pairing): the last sample
+# is booked only within half a cycle of the interval's start, here a 30 min
+# interval. A skipped step leaves it a cycle off, so nothing is written; so do
+# an interval with no start, no end, or an end not past its start. The
+# half-cycle edge itself is booked.
+_hm_half = timedelta(minutes=15)
+
+
+def _hm_guard(start, end=...):
+    si = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
+    si.samples = [_hm_sysid.SysIdSample(_HM_NOW, 20.0, 0.0, 3.0, _hm_sysid.PHASE_STEP)]
+    si.book_measured(4.0, start, (start and start + 2 * _hm_half) if end is ... else end)
+    return si.samples[0].power_kw, si.samples[0].measured
+
+
+_hm_gd = {k: _hm_guard(v) for k, v in (
+    ("same", _HM_NOW), ("edge", _HM_NOW - _hm_half), ("edge+", _HM_NOW + _hm_half),
+    ("skipped", _HM_NOW - 2 * _hm_half), ("past edge", _HM_NOW + _hm_half + timedelta(seconds=1)),
+    ("no start", None))}
+_hm_gd["no end"] = _hm_guard(_HM_NOW, None)
+_hm_gd["end at start"] = _hm_guard(_HM_NOW, _HM_NOW)
+_hm_gd["no start, an end"] = _hm_guard(None, _HM_NOW)  # the meter's first cycle: cycle[0] unread
+R.check("sysid books the measured heat only onto a last sample within half a cycle of the interval's start; "
+        "a skipped step's sample, one past the edge and no start keep the estimate",
+        _hm_gd == {"same": (4.0, True), "edge": (4.0, True), "edge+": (4.0, True), "skipped": (3.0, False),
+                   "past edge": (3.0, False), "no start": (3.0, False), "no end": (3.0, False),
+                   "end at start": (3.0, False), "no start, an end": (3.0, False)}, str(_hm_gd))
+# The window is the cycle in force (verdict/4200 on b046055a): step_detached reads it as
+# the step's ``now`` less ``interval_start``, never the fixed CYCLE_HOURS. Over every
+# optimization_interval the options flow offers (10 to 120 min in 5s) and 5 min: a skipped
+# step's sample, one cycle before the start, keeps its estimate, and a taken step's is booked.
+def _hm_axis(minutes, skipped):
+    si = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
+    si.arm(_HM_NOW)
+    si.phase, si.phase_started, si._baseline_temp = _hm_sysid.PHASE_SETTLING, _HM_NOW, 20.0
+    si.samples = [_hm_sysid.SysIdSample(_HM_NOW, 20.0, 0.0, 3.0, _hm_sysid.PHASE_SETTLING)]
+    start = _HM_NOW + timedelta(minutes=minutes if skipped else 0)
+    vars(si).update(_hm_sysid.step_detached(si, dict(
+        now=start + timedelta(minutes=minutes), room_temp=20.0, outdoor_temp=0.0, price=0.5,
+        price_horizon=_hm_cheap, learner_samples=0, max_power_kw=6.0, cop=3.0, plan_power_kw=1.0,
+        measured_heat_kw=4.0, interval_start=start))[0])
+    return si.samples[0].power_kw, si.samples[0].measured
+
+
+_hm_ax = {(m, s): _hm_axis(m, s) for m in range(5, 125, 5) for s in (False, True)}
+R.check("sysid's pairing window is half the cycle in force: at every interval a skipped step's sample keeps "
+        "its estimate and a taken step's is booked",
+        len(_hm_ax) == 48 and all(v == ((3.0, False) if s else (4.0, True)) for (_m, s), v in _hm_ax.items()),
+        str({k: v for k, v in _hm_ax.items() if v != ((3.0, False) if k[1] else (4.0, True))}))
+_hm_vm = _hm_sysid._candidate_model(0.2, 3.0, 0.3, 8.0, 1.0, _hm_tm.ThermalParameters(mixing_valve_mode="manual"))
+_hm_vs0 = _hm_sysid._held_state(_hm_vm, 20.0, 0.0)
+# A COP that pays the lift: 3.0 at the outdoor reading, 2.0 at the tank's flow.
+# The default law reads no flow here, where the flag changes nothing.
+_hm_vm.compute_cop = lambda outdoor, humidity=None, flow_temp=None: 3.0 if flow_temp is None else 2.0
+_d_est = _hm_sysid._valve_drive(_hm_vm, _hm_vs0, 3.0, 0.0, 0.25)
+_d_meas = _hm_sysid._valve_drive(_hm_vm, _hm_vs0, 3.0, 0.0, 0.25, True)
+_d_ref = _hm_vm.simulate_step(_hm_vs0, electrical_power=3.0 / _hm_vm.compute_cop(0.0), outdoor_temp=0.0,
+                              dt_hours=0.25, measured_heat_kw=3.0)
+R.check(
+    "a flagged sample charges the throttled tank with its metered heat; an unflagged one keeps today's COP division",
+    _d_meas == _d_ref and _d_est == _hm_sysid._valve_drive(_hm_vm, _hm_vs0, 3.0, 0.0, 0.25)
+    and _d_meas.buffer_tank_temperature > _d_est.buffer_tank_temperature,
+    f"{_d_meas.buffer_tank_temperature} {_d_est.buffer_tank_temperature}",
+)
+
+# Carry 3: the house meter does not widen measured_heat, so the COP learner's
+# readers stay where P1 left them. MeasuredCop._admits at this head: the house
+# meter's install is admitted (True, as at the base), P1's flow-heat install
+# is not (False at both ends), the one-probe twin is (True at both ends).
+from heatpump_optimizer import accuracy as _hm_acc  # noqa: E402
+_HM_PW = {_hm_c.CONF_POWER_ENTITY: "sensor.p"}
+_hm_house_cfg = {**_HM_PW, _HF: "sensor.hf", _HS: "sensor.hs", _HR: "sensor.hr"}
+_hm_flow_cfg = {**_HM_PW, _hm_c.CONF_FLOW_METER_ENTITY: "sensor.f", _hm_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.s",
+                _hm_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.r"}
+_hm_one = {k: v for k, v in _hm_flow_cfg.items() if k != _hm_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY}
+_hm_admits = [_hm_acc.MeasuredCop._admits(_hm_acc.ASK_UNOBTAINABLE, object(), _hm_tm.probe_install(c).measured_heat)
+              for c in (_hm_house_cfg, _hm_flow_cfg, _hm_one)]
+R.check("carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True",
+        _hm_admits == [True, False, True], str(_hm_admits))
+# The stored latch (check B, ruling 38f909719a: keep today's ScaleProbe.reset).
+# A stored does_not_follow loads with the restore due. On a measured-heat
+# install the cycle's reset(True) drops it: no scale is owed, and the stored
+# COP scale stays until heat folds walk it. The estimate twin keeps it.
+_hm_latch = _hm_acc.ScaleProbe.from_dict({"scale_response": "does_not_follow"})
+_hm_due = _hm_latch.restore_due
+_hm_latch.reset(_hm_tm.probe_install(_hm_flow_cfg).measured_heat)
+_hm_twin = _hm_acc.ScaleProbe.from_dict({"scale_response": "does_not_follow"})
+_hm_twin.reset(_hm_tm.probe_install(_hm_one).measured_heat)
+R.check(
+    "carry 3: a stored does_not_follow on a measured-heat install owes no scale after the reset (the stored scale "
+    "stands); on the estimate twin the configured scale is restored",
+    _hm_due and _hm_latch.owed_scale(lambda: 1.0, _HM_NOW) is None and _hm_latch.owed is None
+    and _hm_twin.owed_scale(lambda: 1.0, _HM_NOW) == 1.0,
+)
+
+# D12 rows on the reached axes the grid above leaves. A hybrid source in
+# series: store share plus source sum to the metered mean, the source booked
+# and moving down with it (below the return it also warms the store). The R3
+# two-tank 4-way plant with a wood tank. The DHW wood coil, applied in the
+# trajectory loop and never in simulate_step: the metered step is identical
+# with the coil on and off.
+_hm_src = _hm_vs.SourceStep(capacity_kw=float("inf"), hold_temp_c=None, design_spread_k=5.0)
+for _label, _kw in (("one zone", {}), ("two zones", {"two_zone_enabled": True})):
+    _hm_m, _hm_s = _hm_model(300.0, **_kw)
+    _hm_cool = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                                   buffer_tank_temperature=26.0, upper_floor_temperature=20.0)
+    _hm_m.simulate_step(_hm_cool, 1.0, 0.0, source=_hm_src)
+    _m0, _src0 = _hm_m._step_emitter_kwh / _HM_DT, _hm_m._step_source_kw
+    # The store's share per sub-step, read where the valve law returns it
+    # (lift_delivery). The _step_emitter_kwh ledger is what metered_step
+    # converges on. A ledger dropping the source's kW would converge the
+    # store alone onto the metered kW, over-delivering by the source's.
+    _hm_lifts = []
+    _hm_lift0 = _hm_tm.lift_delivery
+
+    def _hm_lift(*a, **k):
+        out = _hm_lift0(*a, **k)
+        _hm_lifts.append(out[0] + out[1])
+        return out
+
+    _hm_tm.lift_delivery = _hm_lift
+    try:
+        _hm_m.simulate_step(_hm_cool, 1.0, 0.0, source=_hm_src, house_heat_kw=0.6 * _m0)
+    finally:
+        _hm_tm.lift_delivery = _hm_lift0
+    _m1, _src1 = _hm_m._step_emitter_kwh / _HM_DT, _hm_m._step_source_kw
+    _hm_n = _hm_m._substeps_and_loss(0.0, 0.0, _HM_DT)[0]
+    _hm_store1 = sum(_hm_lifts[-_hm_n:]) / _hm_n
+    R.check(f"hybrid source on, {_label}: the store's and the source's heat sum to the metered mean, the source booked",
+            _src0 > 0.0 and abs(_m1 / (0.6 * _m0) - 1.0) <= 1e-4 and 0.0 < _src1 < _src0,
+            f"m0={_m0:.4f} src0={_src0:.4f} m1={_m1:.4f} src1={_src1:.4f} {_hm_m._step_house}")
+    if _kw:  # lift_delivery is the two-zone valve law's; the single-zone step books its ledger apart
+        R.check("hybrid source on, two zones: the forced pass's store delivery (lift_delivery) plus "
+                "_step_source_kw equals house_heat_kw, read apart from the emitter ledger",
+                len(_hm_lifts) % _hm_n == 0 and len(_hm_lifts) >= 2 * _hm_n
+                and abs((_hm_store1 + _src1) / (0.6 * _m0) - 1.0) <= 1e-4,
+                f"n={_hm_n} calls={len(_hm_lifts)} store1={_hm_store1:.4f} src1={_src1:.4f} house={0.6 * _m0:.4f}")
+# The cycle's cooling argument (coordinator._update_current_state's
+# observe_water call): a pump in a cooling mode refuses the house meter's
+# reading, which read_house_heat_kw does only when the coordinator passes the
+# arbiter's cooling mode. Driven through the real cycle, the mode select at
+# cool and, as the null control, at heat.
+import asyncio as _hm_aio  # noqa: E402
+
+from harness import FakeEntry as _HmEntry, FakeHass as _HmHass  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _HmCoord  # noqa: E402
+
+
+def _hm_cycle_house_kw(mode):
+    hass = _HmHass({"sensor.indoor": FakeState("21.4"), "sensor.outdoor": FakeState("-3.0"),
+                    "select.mode": FakeState(mode), "sensor.hflow": FakeState("15.0", unit="L/min"),
+                    "sensor.hsup": FakeState("35.0", unit="°C"), "sensor.hret": FakeState("30.0", unit="°C")})
+    coord = _HmCoord(hass, _HmEntry(data={
+        "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        "heat_pump_mode_entity": "select.mode", _HF: "sensor.hflow", _HS: "sensor.hsup", _HR: "sensor.hret"}))
+    _hm_aio.run(coord._update_current_state())
+    return coord._flow_bias.house_heat_kw
+
+
+_hm_cyc = {m: _hm_cycle_house_kw(m) for m in ("heat", "cool")}
+R.check("the cycle refuses the house meter's heat while the pump reads a cooling mode "
+        "(null control: in heat the same sensors fold 15 L/min over 5 K)",
+        _hm_cyc["cool"] is None and _hm_cyc["heat"] is not None and abs(_hm_cyc["heat"] - 5.22) < 0.01,
+        f"{_hm_cyc}")
+_hm_r3 = dict(two_zone_enabled=True, wood_tank_configured=True, topology_layout_override="two_tank_4way",
+              wood_tank_volume=500.0)
+_hm_m, _ = _hm_model(200.0, **_hm_r3)
+_hm_s3w = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                              buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+_hm_m.simulate_step(_hm_s3w, 1.0, 0.0)
+_m0 = _hm_m._step_emitter_kwh / _HM_DT
+_hm_out3 = _hm_m.simulate_step(_hm_s3w, 1.0, 0.0, house_heat_kw=0.8 * _m0)
+R.check("R3, two tanks behind a 4-way valve: the emitters' mean equals the metered kW, each tank above its zone",
+        _hm_m.params.two_tank_modelled and abs(_hm_m._step_emitter_kwh / _HM_DT / (0.8 * _m0) - 1.0) <= 1e-4
+        and _hm_out3.buffer_tank_temperature >= _hm_out3.slab_temperature,
+        f"{_hm_m._step_house} two_tank={_hm_m.params.two_tank_modelled}")
+_hm_coil = []
+for _on in (False, True):
+    _hm_m, _ = _hm_model(200.0, dhw_wood_coil_enabled=_on, **_hm_r3)
+    _hm_coil.append((_hm_m.simulate_step(_hm_s3w, 1.0, 0.0, house_heat_kw=2.0), _hm_m._step_house))
+R.check("the DHW wood coil is unreached by the replay: the metered R3 step is identical with it on and off",
+        _hm_coil[0] == _hm_coil[1])
+
+# The throttled rollout the fit reads (sysid._path_error -> _simulate_slab_path
+# -> _valve_drive) carries each sample's flag: under a COP that pays the lift,
+# the same series flagged measured rolls out differently from the estimate.
+_hm_tz = _hm_tm.ThermalParameters(mixing_valve_mode="manual")
+_hm_series = (np.array([20.0, 20.1, 20.3, 20.4, 20.5, 20.6, 20.6]), np.zeros(7), np.array([1.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0]),
+              np.full(6, 0.25))
+_hm_real_cop = _hm_tm.ThermalModel.compute_cop
+_hm_tm.ThermalModel.compute_cop = lambda self, outdoor, humidity=None, flow_temp=None: 3.0 if flow_temp is None else 2.0
+try:
+    _hm_x = np.array([np.log(0.2), np.log(3.0), 0.3])
+    _hm_err = [_hm_sysid._path_error(*_hm_series, np.full(7, flag), (8.0, 1.0), _hm_tz)(_hm_x) for flag in (False, True)]
+finally:
+    _hm_tm.ThermalModel.compute_cop = _hm_real_cop
+R.check("the fit's throttled rollout charges a flagged sample's metered heat: its path differs from the estimate's",
+        not np.array_equal(_hm_err[0], _hm_err[1]), f"{_hm_err[0][-1]} {_hm_err[1][-1]}")
+
+# The direct-slab layout: only the radiators' water passes a house meter, so the
+# keyword is not read there (and the options flow refuses the key).
+_hm_m, _hm_s = _hm_model(300.0, two_zone_enabled=True, topology_layout_override="valve_upper_direct_slab")
+_a = _hm_m.simulate_step(_hm_s, 1.0, 0.0)
+_b = _hm_m.simulate_step(_hm_s, 1.0, 0.0, house_heat_kw=7.0)
+R.check("valve upper, direct slab: the house meter is not read",
+        _hm_m.params.slab_fed_direct and _a == _b and _hm_m._step_house == _hm_vs.MeteredStep(), str(_hm_m._step_house))
+# The pump-loop probe warning: logged where a valve or a probed buffer separates
+# the loops, silent on a direct plant and for probes of the house's own water.
+import logging as _hm_logging  # noqa: E402
+
+
+class _HmLog(_hm_logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.seen = []
+
+    def emit(self, record):
+        self.seen.append(record.getMessage())
+
+
+def _hm_warned(page, current):
+    h = _HmLog()
+    log = _hm_logging.getLogger(_hm_fm.__name__)
+    log.addHandler(h)
+    try:
+        _hm_fm.house_meter_page(page, current)
+    finally:
+        log.removeHandler(h)
+    return any("heat pump loop probe" in m for m in h.seen)
+
+
+_hm_pump_in = {_HF: "sensor.f", _HS: "sensor.hps", _HR: "sensor.x"}
+R.check(
+    "a pump-loop probe in a house slot is warned about behind a valve or probed buffer, never on a direct plant or for "
+    "the house's own probes",
+    _hm_warned(_hm_pump_in, _HM_V) and _hm_warned(_hm_pump_in, _hm_nov) and not _hm_warned(_hm_pump_in, _hm_dir)
+    and not _hm_warned({_HF: "sensor.f", _HS: "sensor.vout", _HR: "sensor.x"}, _HM_V),
+)
+
+# Boundaries: a flow exactly at the run floor is water moving; a modelled zero
+# with nothing metered is not "unforced" (no heat was fabricated or refused);
+# the rollout's series carries each sample's flag as its fifth column.
+R.check("a house flow exactly at MIN_RUN_FLOW_KG_S reads heat, not the circuit-off 0 kW",
+        (_hm_fm.read_house_heat_kw(*_hm_reader(flow=repr(_hm_fm.MIN_RUN_FLOW_KG_S), unit="kg/s")) or 0.0) > 0.0)
+_hm_m, _hm_s = _hm_model(300.0)
+_hm_m.simulate_step(_hm_cold, 0.0, 0.0, house_heat_kw=0.0)
+R.check("a modelled zero with 0 kW metered leaves nothing unforced", _hm_m._step_house == _hm_vs.MeteredStep(0.0, False),
+        str(_hm_m._step_house))
+_hm_ser = _hm_sysid._slab_series([_hm_sysid.SysIdSample(_HM_NOW + timedelta(minutes=10 * i), 20.0, 0.0, 1.0,
+                                                         _hm_sysid.PHASE_STEP, i % 2 == 0) for i in range(7)])
+R.check("the rollout's series carries each sample's measured flag",
+        _hm_ser is not None and list(_hm_ser[4]) == [True, False, True, False, True, False, True])
+
+R.section("R11-OWNER-FLOW-METER-HEAT-P2: the coordinator passes the house meter and the measured heat")
+# The coordinator computes nothing: the flow-bias holder's house kW reaches
+# _replay_step through the one interval replay (_replay_interval reads it on
+# the loop) for both fabric learners and the slab propagation, and the
+# pump's measured heat reaches sysid's booking (step_detached).
+from heatpump_optimizer import coordinator as _hw_cm  # noqa: E402
+from plants import _t2_coord as _hw_coord  # noqa: E402
+
+_hw_calls = []
+_hw_real = (_hw_cm._replay_step, _hw_cm._replay_interval, _hw_cm.draw_range.space_draw_kw)
+
+
+def _hw_step(*args):
+    _hw_calls.append(("step", args[-1]))
+    return _hw_real[0](*args)
+
+
+async def _hw_interval(coord, *args):
+    _hw_calls.append((args[4], "replay"))
+    return await _hw_real[1](coord, *args)
+
+
+_hw_c = _hw_coord()
+_hw_c._flow_bias.house_heat_kw = 2.5
+_hw_t0 = _hw_cm.dt_util.now()
+_hw_cm._replay_step, _hw_cm._replay_interval = _hw_step, _hw_interval
+_hw_cm.draw_range.space_draw_kw = lambda *a, **k: 2.0
+try:
+    asyncio.run(_hw_cm._replay_fabric(_hw_c, _hw_cm.FabricInterval(
+        _hw_c._current_state, _hw_t0 - timedelta(minutes=15), _hw_t0, 0.25, 1.0), None, "House heat loss"))
+    _hw_fabric = list(_hw_calls)
+    _hw_calls.clear()
+    asyncio.run(_hw_cm._propagated_slab(_hw_c, _hw_c._current_state, _hw_t0 - timedelta(minutes=15)))
+    _hw_slab = list(_hw_calls)
+finally:
+    _hw_cm._replay_step, _hw_cm._replay_interval, _hw_cm.draw_range.space_draw_kw = _hw_real
+R.check("the house meter's kW reaches a fabric learner's replay step as given",
+        ("House heat loss", "replay") in _hw_fabric and ("step", 2.5) in _hw_fabric, str(_hw_fabric))
+R.check("and the unsensed slab's propagation, which replays the same interval",
+        ("Slab estimate", "replay") in _hw_slab and ("step", 2.5) in _hw_slab, str(_hw_slab))
+
+
+async def _hw_no_process(hass, fn, *args):
+    raise _hw_cm.ProcessWorkerUnavailable("features_model: executor route")
+
+
+_hw_host = _hw_coord()
+_hw_sid = _hw_host._sysid
+_hw_sid.arm(_hw_t0)
+_hw_sid.phase, _hw_sid.phase_started = _tr_sysid.PHASE_SETTLING, _hw_t0
+_hw_sid._baseline_temp = _hw_host._current_state.room_temperature
+_hw_sid.samples = [_tr_sysid.SysIdSample(_hw_t0, _hw_host._current_state.room_temperature, 0.0, 1.0,
+                                         _tr_sysid.PHASE_SETTLING)]
+_hw_saved = (_hw_cm._await_process, _hw_cm._interval_measured_heat_kw, _tr_sysid.hold_reason,
+             _tr_sysid.sweep_hold_reason)
+_hw_cm._await_process, _hw_cm._interval_measured_heat_kw = _hw_no_process, lambda c: 4.2
+_tr_sysid.hold_reason = _tr_sysid.sweep_hold_reason = lambda *a, **k: None
+try:
+    # The heat-energy meter's cycle is the interval the measured heat is
+    # attributed over; its start is the time sysid's last sample began.
+    _hw_cm.heat_energy.meter_of(_hw_host).cycle = (_hw_t0, _hw_t0 + timedelta(minutes=30))
+    asyncio.run(_hw_host._run_system_identification(np.array([1.0])))
+finally:
+    (_hw_cm._await_process, _hw_cm._interval_measured_heat_kw, _tr_sysid.hold_reason,
+     _tr_sysid.sweep_hold_reason) = _hw_saved
+_hw_first = _hw_host._sysid.samples[0]
+R.check("the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged",
+        _hw_first.power_kw == 4.2 and _hw_first.measured, f"{_hw_host._sysid.samples[:2]} phase={_hw_host._sysid.phase}")
+
+
+# R11-OUTSIDE-HYBRID-SOURCE-P3 (part 3a of #4001, Markus8510; design 558aa60aa6
+# sections 3 and 4a): the hybrid source's freeze rows, flags and availability.
+# Nothing offers the mode before part 3b, so each check drives it by constructed config.
+from harness import FakeState  # noqa: E402
+from heatpump_optimizer import boost as _hy_boost  # noqa: E402
+from heatpump_optimizer import coordinator as _hy_cm  # noqa: E402
+from heatpump_optimizer import hybrid_source as _hy  # noqa: E402
+from heatpump_optimizer import pump_mode as _hy_pm  # noqa: E402
+from heatpump_optimizer import learning_freeze as _hy_lf  # noqa: E402
+from heatpump_optimizer import switch as _hy_sw  # noqa: E402
+from heatpump_optimizer.const import CONF_DHW_TEMP_ENTITY as _HY_DHW_KEY  # noqa: E402
+
+_HY_K = _hy_lf.Sample
+_HY_ALL = tuple(_HY_K)
+
+_HY_SPACE = {_HY_K.ROOM_AIR, _HY_K.OCCUPANCY, _HY_K.COMFORT, _HY_K.SPACE_HEAT, _HY_K.METERED_SPACE_HEAT}
+_HY_ADD = [
+    (_hy_lf.Facts(hybrid_source=True), "hybrid_source", _HY_SPACE),
+    (_hy_lf.Facts(hybrid_store_charge=True), "hybrid_store_charge", {_HY_K.PLANT}),
+    (_hy_lf.Facts(hybrid_owns_dhw=True), "hybrid_owns_dhw", {_HY_K.TANK_DRAW}),
+]
+_hy_add_bad = [
+    (want, kind.value) for facts, want, kinds in _HY_ADD for kind in _HY_ALL
+    if _hy_lf.reason(facts, ("k",), kind) != (want if kind in kinds else None)
+]
+R.check(
+    "each hybrid freeze row refuses exactly D8's kinds (never CEILING or DELIVERED_RATIO) and "
+    "ranks after every shared reason and after away and away recovery, so a sensor reason is "
+    "never masked; it ranks before the unplanned-charge evidence",
+    not _hy_add_bad
+    and _hy_lf.reason(_hy_lf.Facts(away_recovery=True, hybrid_source=True), ("k",), _HY_K.COMFORT) == "away_recovery"
+    and _hy_lf.reason(_hy_lf.Facts(away=True, hybrid_owns_dhw=True), ("k",), _HY_K.TANK_DRAW) == "away"
+    and _hy_lf.reason(_hy_lf.Facts(unusable={"k": "stale"}, hybrid_source=True), ("k",), _HY_K.ROOM_AIR) == "stale:k"
+    and _hy_lf.reason(_hy_lf.Facts(hybrid_source=True), ("k",), _HY_K.SPACE_HEAT,
+                   _hy_lf.Evidence(unplanned_charge=True)) == "hybrid_source",
+    f"bad={_hy_add_bad}",
+)
+
+_HY_F = _hy.HybridFlags
+
+
+def _hy_av(flags=_HY_F(), cooling=False, mapped=True, state=True, stale=False):
+    return _hy.availability_reason(flags, cooling=cooling, mapped=mapped, state=state, stale=stale)
+
+
+_HY_AV = {
+    "unmapped": (_hy_av(mapped=False, state=None), None),
+    "on": (_hy_av(), None),
+    "off": (_hy_av(state=False), "off"),
+    "unknown": (_hy_av(state=None), "unknown"),
+    "stale": (_hy_av(state=True, stale=True), "stale"),
+    "cooling": (_hy_av(cooling=True), "cooling"),
+    "cooling unmapped": (_hy_av(cooling=True, mapped=False), "cooling"),
+    "disabled": (_hy_av(_HY_F(enabled=False)), "disabled"),
+    "disabled unmapped": (_hy_av(_HY_F(enabled=False), mapped=False), "disabled"),
+    "disabled and manual": (_hy_av(_HY_F(enabled=False, manual=True)), "disabled"),
+    "manual": (_hy_av(_HY_F(manual=True)), "manual"),
+    "manual under cooling": (_hy_av(_HY_F(manual=True), cooling=True), "manual"),
+}
+_hy_av_bad = {k: got for k, (got, want) in _HY_AV.items() if got != want}
+R.check(
+    "availability is the enabled flag AND the mapped entity: unmapped is always, off is off, "
+    "unknown and stale are their own reasons, cooling is unavailable; a disabled source wins "
+    "over manual, manual over cooling; the defaults are enabled and not manual",
+    not _hy_av_bad and _HY_F() == _HY_F(enabled=True, manual=False),
+    f"bad={_hy_av_bad}",
+)
+
+_HY_CFG = {"hybrid_source_enabled": True}
+_HY_DHW = {**_HY_CFG, "hybrid_source_owns_dhw": True}
+_HY_MAP = {"hybrid_source_availability_entity": "input_boolean.boiler"}
+
+
+def _hy_read(ok, flag, stale=False):
+    return SimpleNamespace(ok=ok, flag=flag, stale=stale)
+
+
+#: part 3b: an available source whose interval replay modelled no heat; ``None`` is no replay.
+_HY_IDLE = (0.0, 0.0)
+
+
+def _hy_ff(cfg, reading=None, flags=_HY_F(), cooling=False, interval=_HY_IDLE):
+    return _hy.freeze_fields(cfg, flags, cooling=cooling, reading=reading, interval=interval)
+
+
+_HY_FF = {
+    "unmapped": (_hy_ff(_HY_DHW), (False, True)),
+    "on": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, True)), (False, True)),
+    "on, not owner": (_hy_ff({**_HY_CFG, **_HY_MAP}, _hy_read(True, True)), (False, False)),
+    "off": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, False)), (False, False)),
+    "unknown": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, None)), (True, False)),
+    "unusable word": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, True)), (True, False)),
+    "stale": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, True, stale=True)), (True, False)),
+    "cooling": (_hy_ff(_HY_DHW, cooling=True), (False, False)),
+    "disabled": (_hy_ff(_HY_DHW, flags=_HY_F(enabled=False)), (False, False)),
+    "manual": (_hy_ff(_HY_DHW, flags=_HY_F(manual=True)), (True, False)),
+    "available, not replayed (3b)": (_hy_ff(_HY_DHW, interval=None), (True, True)),
+    "off, not replayed (3b)": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, False), interval=None), (False, False)),
+}
+_hy_ff_bad = {k: got for k, (got, (src, dhw)) in _HY_FF.items()
+              if got != {"hybrid_source": src, "hybrid_store_charge": False, "hybrid_owns_dhw": dhw}}
+R.check(
+    "the hybrid facts: manual, an unknown or unusable entity and a stale one raise the space row "
+    "(r2: stale frozen apart from a definite off); off, disabled and cooling raise nothing; the "
+    "source owns hot water only while available and flagged; an unconfigured mode adds no field; "
+    "a mapped entity with no reading yet is unknown (fail closed), and so is an available source "
+    "whose interval was not replayed (part 3b)",
+    not _hy_ff_bad and _hy_ff({}) == {} and _hy_ff({**_HY_MAP}) == {},
+    f"bad={_hy_ff_bad}",
+)
+
+
+def _hy_coord_of(states=None, **cfg):
+    data = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+            "outdoor_temp_entity": "sensor.outdoor", **cfg}
+    return Coord(FakeHass({"sensor.indoor": FakeState("21.0", unit="°C"), "sensor.outdoor": FakeState("-5.0", unit="°C"), **(states or {})}), FakeEntry(data=data))
+
+
+def _hy_ask(kind, flags=None, states=None, key=_hy_cm.CONF_INDOOR_TEMP_ENTITY, **cfg):
+    c = _hy_coord_of(states, **cfg)
+    if flags is not None:
+        _hy._FLAGS[c] = flags
+    _hy.observe(c, interval=_HY_IDLE)  # part 3b: replayed, nothing modelled
+    return c._learning_frozen(key, sample=kind)
+
+
+_HY_ENT = {"hybrid_source_availability_entity": "input_boolean.boiler"}
+_hy_coord = {
+    "unconfigured, manual flag set": _hy_ask(_HY_K.ROOM_AIR, _HY_F(manual=True)),
+    "manual": _hy_ask(_HY_K.ROOM_AIR, _HY_F(manual=True), **_HY_CFG),
+    "manual, comfort": _hy_ask(_HY_K.COMFORT, _HY_F(manual=True), **_HY_CFG),
+    "manual, ceiling": _hy_ask(_HY_K.CEILING, _HY_F(manual=True), **_HY_CFG),
+    "defaults, unmapped": _hy_ask(_HY_K.ROOM_AIR, **_HY_CFG),
+    "disabled, mapped": _hy_ask(_HY_K.ROOM_AIR, _HY_F(enabled=False), **_HY_CFG, **_HY_ENT),
+    "mapped, not yet read": _hy_ask(_HY_K.ROOM_AIR, **_HY_CFG, **_HY_ENT),
+    "owns dhw, unmapped, draw": _hy_ask(_HY_K.TANK_DRAW, key=_HY_DHW_KEY, **_HY_DHW),
+    "owns dhw, disabled, draw": _hy_ask(_HY_K.TANK_DRAW, _HY_F(enabled=False), key=_HY_DHW_KEY, **_HY_DHW),
+    "not owner, unmapped, draw": _hy_ask(_HY_K.TANK_DRAW, key=_HY_DHW_KEY, **_HY_CFG),
+    "manual, indoor key absent": _hy_ask(_HY_K.ROOM_AIR, _HY_F(manual=True), indoor_temp_entity="", **_HY_CFG),
+}
+_HY_COORD_WANT = {
+    "unconfigured, manual flag set": None, "manual": "hybrid_source", "manual, comfort": "hybrid_source",
+    "manual, ceiling": None, "defaults, unmapped": None, "disabled, mapped": None,
+    "mapped, not yet read": "hybrid_source", "owns dhw, unmapped, draw": "hybrid_owns_dhw",
+    "owns dhw, disabled, draw": None, "not owner, unmapped, draw": None,
+    "manual, indoor key absent": "hybrid_source",
+}
+R.check(
+    "on a real coordinator the hybrid rows read the flags and the mapping: manual and a mapped "
+    "entity with no reading yet freeze the space kinds, a disabled source does not, the ceiling "
+    "ask is admitted, a draw is refused only while the source owns hot water and is available; "
+    "with the indoor key absent manual still freezes the space kinds; with the mode unconfigured "
+    "a set flag changes nothing (D12 null)",
+    _hy_coord == _HY_COORD_WANT,
+    f"got={_hy_coord}",
+)
+_hy_null = _hy_coord_of()
+_hy._FLAGS[_hy_null] = _HY_F(enabled=False, manual=True)
+R.check(
+    "mode unconfigured: the coordinator's freeze facts equal the base's field for field, every "
+    "hybrid field false (D12 null control)",
+    _hy_cm._freeze_facts(_hy_null) == replace(
+        _hy_cm._freeze_facts(_hy_null), hybrid_source=False, hybrid_store_charge=False, hybrid_owns_dhw=False),
+    f"{_hy_cm._freeze_facts(_hy_null)}",
+)
+
+
+def _hy_cooling_facts(mode, flags=None, **cfg):
+    c = _hy_coord_of(**_HY_CFG, **cfg)
+    if flags is not None:
+        _hy._FLAGS[c] = flags
+    c._pump_signals = replace(c._pump_signals, mode=mode, mode_observed=True)
+    _hy.observe(c, interval=_HY_IDLE)  # part 3b: replayed, nothing modelled
+    f = _hy_cm._freeze_facts(c)
+    return f.hybrid_source, f.hybrid_owns_dhw
+
+
+_hy_cool = {
+    (row, name): _hy_cooling_facts(mode, flags, **cfg)
+    for row, (flags, cfg) in {
+        "owns dhw, unmapped": (None, {"hybrid_source_owns_dhw": True}),
+        "mapped, not yet read": (None, _HY_ENT),
+        "manual": (_HY_F(manual=True), {}),
+    }.items()
+    for name, mode in (("heat", _hy_pm.MODES[_hy_pm.MODE_HEAT]), ("cool", _hy_pm.MODES[_hy_pm.MODE_COOL]),
+                       ("cool+dhw", _hy_pm.MODES[_hy_pm.MODE_COOL_DHW]))
+}
+R.check(
+    "on a real coordinator the pump's observed cooling mode reaches the hybrid facts: a source owning hot "
+    "water, or a mapped entity not yet read, raises its row in heating and nothing in either "
+    "cooling mode; manual raises the space row in every mode (manual outranks cooling)",
+    _hy_cool == {
+        ("owns dhw, unmapped", "heat"): (False, True), ("owns dhw, unmapped", "cool"): (False, False),
+        ("owns dhw, unmapped", "cool+dhw"): (False, False),
+        ("mapped, not yet read", "heat"): (True, False), ("mapped, not yet read", "cool"): (False, False),
+        ("mapped, not yet read", "cool+dhw"): (False, False),
+        ("manual", "heat"): (True, False), ("manual", "cool"): (True, False), ("manual", "cool+dhw"): (True, False),
+    },
+    f"{_hy_cool}",
+)
+
+
+async def _hy_restart(cfg, raw=_hy.HYBRID_STORE_VERSION, write=None):
+    entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **cfg},
+                      entry_id=f"hy_{len(_cm_storage._DISK)}_{id(cfg)}")
+    key = f"heatpump_optimizer_{entry.entry_id}_hybrid_source"
+    if raw is not _hy.HYBRID_STORE_VERSION:
+        _cm_storage._DISK[key] = raw
+        _cm_storage._VERSIONS[key] = 1  # written by part 3a's release: a version bump must migrate it
+    first = Coord(FakeHass(), entry)
+    await _hy_boost.restore_session(first, first._adopt_away_override, first._config, first._entity_state)
+    if write:
+        await first.async_set_hybrid_source(**write, refresh=False)
+    second = Coord(FakeHass(), entry)
+    await _hy_boost.restore_session(second, second._adopt_away_override, second._config, second._entity_state)
+    return _hy.flags_of(second), key in _cm_storage._DISK
+
+
+async def _hy_race():
+    """A toggle made after the restore has read the store, before it adopts, survives the restore."""
+    entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **_HY_CFG}, entry_id="hy_race")
+    key = f"heatpump_optimizer_{entry.entry_id}_hybrid_source"
+    _cm_storage._DISK[key] = '{"enabled": false, "manual": false}'
+    c = Coord(FakeHass(), entry)
+    real, reads = _cm_storage.Store.async_load, []
+
+    async def _io_load(self):  # a real load yields to the loop after its read, as the executor job does
+        data = await real(self)
+        if self._key == key:
+            reads.append(True)
+            await asyncio.sleep(0)
+        return data
+
+    _cm_storage.Store.async_load = _io_load
+    try:
+        _hy_boost.spawn_restore_session(c, lambda coro: asyncio.get_running_loop().create_task(coro),
+                                        c._adopt_away_override, c._config, c._entity_state)
+        for _ in range(200):
+            if reads:
+                break
+            await asyncio.sleep(0)
+        await c.async_set_hybrid_source(enabled=True, refresh=False)
+        await _hy_boost.session_restored(c)  # the restore has adopted what it read
+    finally:
+        _cm_storage.Store.async_load = real
+    return _hy.flags_of(c), _cm_storage._DISK[key], bool(reads)
+
+
+_hy_store = {
+    "fresh": asyncio.run(_hy_restart(_HY_CFG)),
+    "predating": asyncio.run(_hy_restart(_HY_CFG, '{"enabled": false}')),
+    "unreadable": asyncio.run(_hy_restart(_HY_CFG, '{"enabled": "no", "manual": 3}')),
+    "not a mapping": asyncio.run(_hy_restart(_HY_CFG, '[1, 2]')),
+    "toggled": asyncio.run(_hy_restart(_HY_CFG, write={"enabled": False, "manual": True})),
+    "manual only": asyncio.run(_hy_restart(_HY_CFG, write={"manual": True})),
+    "unconfigured write": asyncio.run(_hy_restart({}, write={"manual": True})),
+    "toggle during the restore": asyncio.run(_hy_race()),
+}
+R.check(
+    "the flags persist across a restart through async_set_hybrid_source; a fresh, predating, "
+    "unreadable or non-mapping store restores the defaults field by field; an unconfigured mode "
+    "neither writes nor restores (no file is created); a toggle made while the restore is pending "
+    "waits for it and is not overwritten by it",
+    _hy_store["fresh"] == (_HY_F(), False)
+    and _hy_store["predating"] == (_HY_F(enabled=False), True)
+    and _hy_store["unreadable"] == (_HY_F(), True)
+    and _hy_store["not a mapping"] == (_HY_F(), True)
+    and _hy_store["toggled"] == (_HY_F(enabled=False, manual=True), True)
+    and _hy_store["manual only"] == (_HY_F(manual=True), True)
+    and _hy_store["unconfigured write"] == (_HY_F(), False)
+    and _hy_store["toggle during the restore"] == (_HY_F(), '{"enabled": true, "manual": false}', True),
+    f"{_hy_store}",
+)
+
+
+def _hy_switches(cfg):
+    added = []
+    c = _hy_coord_of(**cfg)
+    entry = FakeEntry(data=dict(c._config), entry_id="hy_sw")
+    entry.runtime_data = c
+    asyncio.run(_hy_sw.async_setup_entry(c.hass, entry, lambda ents: added.extend(ents)))
+    return sorted((type(e).__name__, e._attr_translation_key, e._attr_unique_id) for e in added
+                  if type(e).__name__.startswith("Hybrid"))
+
+
+async def _hy_toggle():
+    c = _hy_coord_of(**_HY_CFG)
+    refreshed = []
+
+    async def _refresh():
+        refreshed.append(True)
+
+    c.async_request_refresh = _refresh
+    entry = FakeEntry(data=dict(c._config), entry_id="hy_toggle")
+    seen = []
+    pair = (_hy_sw.HybridSourceSwitch(c, entry), _hy_sw.HybridManualSwitch(c, entry))
+    for cls, action in ((_hy_sw.HybridSourceSwitch, "async_turn_off"), (_hy_sw.HybridManualSwitch, "async_turn_on"),
+                        (_hy_sw.HybridSourceSwitch, "async_turn_on"), (_hy_sw.HybridManualSwitch, "async_turn_off"),
+                        (_hy_sw.HybridManualSwitch, "async_turn_on"), (_hy_sw.HybridSourceSwitch, "async_turn_off")):
+        ent = cls(c, entry)
+        ent.hass = c.hass
+        written = []
+        ent.async_write_ha_state = lambda: written.append(True)
+        await getattr(ent, action)()
+        seen.append((ent.is_on, tuple(sw.is_on for sw in pair), _hy.flags_of(c), bool(written)))
+    await c.async_set_hybrid_source(manual=True)
+    return seen, len(refreshed), _hy.flags_of(c)
+
+
+_hy_tg = asyncio.run(_hy_toggle())
+R.check(
+    "each hybrid switch writes its own flag through async_set_hybrid_source and reads it back; "
+    "both switches read their own flag at every state, the two where enabled and manual differ "
+    "included; the switch publishes its state at once without awaiting the refresh, the setter's "
+    "default refresh runs once",
+    _hy_tg == ([(False, (False, False), _HY_F(enabled=False), True),
+                (True, (False, True), _HY_F(enabled=False, manual=True), True),
+                (True, (True, True), _HY_F(manual=True), True),
+                (False, (True, False), _HY_F(), True),
+                (True, (True, True), _HY_F(manual=True), True),
+                (False, (False, True), _HY_F(enabled=False, manual=True), True)], 1, _HY_F(enabled=False, manual=True)),
+    f"{_hy_tg}",
+)
+R.check(
+    "the two hybrid switches exist only with the mode configured, each under its own translation "
+    "key and registry key",
+    _hy_switches({}) == []
+    and [(n, k, u.rsplit("_", 2)[-2:]) for n, k, u in _hy_switches(_HY_CFG)] == [
+        ("HybridManualSwitch", "hybrid_manual", ["hybrid", "manual"]),
+        ("HybridSourceSwitch", "hybrid_source", ["hybrid", "source"])],
+    f"off={_hy_switches({})} on={_hy_switches(_HY_CFG)}",
+)
+
+
+# R11-OUTSIDE-HYBRID-SOURCE-P3B (part 3b of #4001, Markus8510; design 558aa60aa6
+# sections 3 to 5): the options, the D7 refusals, the cost and availability
+# reads that reach ForecastSeries, and the interval replay filling the facts.
+import json  # noqa: E402
+import math  # noqa: E402
+
+from heatpump_optimizer import const as _hb_c  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _HbState  # noqa: E402
+
+_HB_V = {_hb_c.CONF_MIXING_VALVE_MODE: "manual", _hb_c.CONF_BUFFER_TANK_VOLUME: 750.0}
+_HB_ON = {**_HY_CFG, **_HB_V, "hybrid_source_cost": 0.5}
+_HB_TWO = {**_HB_V, _hb_c.CONF_TWO_ZONE_MODE: "on"}
+_HB_WT = {_hb_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top"}
+
+
+def _hb_refused(submit, current=None):
+    errors = asyncio.run(_tr_cf.HeatPumpOptimizerOptionsFlow._plumbing_errors(None, submit, current or {}))
+    return errors.get("hybrid_source_enabled")
+
+
+_hb_d7 = {
+    "single tank valve": _hb_refused({**_HY_CFG, **_HB_V}),
+    "smart_read valve": _hb_refused({**_HY_CFG, _hb_c.CONF_MIXING_VALVE_MODE: "smart_read"}),
+    "two zones on": _hb_refused({**_HY_CFG, **_HB_TWO}),
+    "two zones auto": _hb_refused({**_HY_CFG, **_HB_V, _hb_c.CONF_TWO_ZONE_MODE: "auto"}),
+    "valve none": _hb_refused({**_HY_CFG, _hb_c.CONF_MIXING_VALVE_MODE: "none"}),
+    "valve absent": _hb_refused(dict(_HY_CFG)),
+    "direct slab": _hb_refused({**_HY_CFG, **_HB_TWO, _hb_c.CONF_TOPOLOGY_LAYOUT: _hb_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB}),
+    "two tank": _hb_refused({**_HY_CFG, **_HB_TWO, **_HB_WT}),
+    "slab shunt drawn": _hb_refused({**_HY_CFG, **_HB_V, _hb_c.CONF_TOPOLOGY_LAYOUT: _hb_c.TOPOLOGY_SLAB_SHUNT}),
+    "wood group, one tank": _hb_refused({**_HY_CFG, **_HB_V, _hb_c.CONF_WOOD_FURNACE_ENABLED: True}),
+    "wood probe, wood off": _hb_refused({**_HY_CFG, **_HB_TWO, **_HB_WT, _hb_c.CONF_WOOD_FURNACE_ENABLED: False}),
+    "stored mode, valve removed": _hb_refused({_hb_c.CONF_MIXING_VALVE_MODE: "none"}, {**_HY_CFG, **_HB_V}),
+    "unconfigured, valve none": _hb_refused({_hb_c.CONF_MIXING_VALVE_MODE: "none"}),
+    "unconfigured, wood": _hb_refused({**_HB_V, _hb_c.CONF_WOOD_FURNACE_ENABLED: True}),
+}
+_HB_D7_WANT = {
+    "single tank valve": None, "smart_read valve": None, "two zones on": None, "two zones auto": None,
+    "valve none": "hybrid_needs_valve", "valve absent": "hybrid_needs_valve", "direct slab": "hybrid_direct_slab",
+    "two tank": "hybrid_two_tank", "slab shunt drawn": "hybrid_slab_shunt", "wood group, one tank": "hybrid_with_wood",
+    "wood probe, wood off": None, "stored mode, valve removed": "hybrid_needs_valve",
+    "unconfigured, valve none": None, "unconfigured, wood": None,
+}
+_hb_langs = {f.stem: json.loads(f.read_text())["options"] for f in (Path(__file__).resolve().parents[1] / "custom_components/heatpump_optimizer/translations").glob("*.json")}
+_hb_untranslated = sorted(
+    (lang, k) for lang, o in _hb_langs.items()
+    for k in [*_HB_D7_WANT.values(), *[r.key for r in _tr_cf._OPTION_FIELDS if r.group == "hybrid"]]
+    if k is not None and k not in o["error"] and k not in o["step"]["building"]["sections"]["hybrid"]["data"])
+R.check(
+    "D7 on the options flow's plumbing page: the mode is accepted on single_tank_valve, single- or "
+    "two-zone, and refused with its own error key on no valve, the direct-fed slab, the two-tank layout, "
+    "a drawn slab shunt and the wood group, also when a later save removes the valve under a stored "
+    "mode; unconfigured adds no error (D12 null); every key is translated in all six languages",
+    _hb_d7 == _HB_D7_WANT and not _hb_untranslated and sorted(_hb_langs) == ["da", "de", "en", "fi", "nb", "sv"],
+    f"got={_hb_d7} untranslated={_hb_untranslated}",
+)
+
+_HB_NEW = _tr_dt.utcnow()
+_HB_OLD = _HB_NEW - timedelta(days=2)
+
+
+def _hb_record(states=None, flags=None, cooling=False, **cfg):
+    from heatpump_optimizer.plan_step import plan_step_start as _pss
+    c = _hy_coord_of(states, **cfg)
+    if flags is not None:
+        _hy._FLAGS[c] = flags
+    if cooling:
+        c._pump_signals = replace(c._pump_signals, mode=_hy_pm.MODES[_hy_pm.MODE_COOL], mode_observed=True)
+    now, z = _pss(_tr_dt.now()), np.zeros(8)
+    horizon = _hy_cm.ForecastArrays(np.ones(8), z, z, z, z, np.ones(8, dtype=bool), z)
+    f = c._solve_record(now, horizon).inputs.forecast
+    n = len(horizon.prices)
+    if f.second_source is None:
+        return None if f.source_cost is None else "cost without source", n
+    src = f.second_source
+    return (float(src.capacity_kw[0]) if n else None, src.hold_temp_c, src.design_spread_k,
+            None if not n else float(f.source_cost[0]), len(src.capacity_kw) == len(f.source_cost) == n), n
+
+
+_HB_AV = {"hybrid_source_availability_entity": "input_boolean.boiler"}
+_HB_CE = {"hybrid_source_cost_entity": "sensor.oil_price"}
+_hb_rec = {
+    "priced, unmapped": _hb_record(**_HB_ON),
+    "capacity, hold, spread": _hb_record(**_HB_ON, hybrid_source_capacity_kw=12.0, hybrid_source_hold_temp=55.0,
+                                         hybrid_source_design_spread=10.0),
+    "season on": _hb_record({"input_boolean.boiler": FakeState("on")}, **_HB_ON, **_HB_AV),
+    "season on, two days unchanged": _hb_record({"input_boolean.boiler": FakeState("on", last_updated=_HB_OLD)}, **_HB_ON, **_HB_AV),
+    "season off": _hb_record({"input_boolean.boiler": FakeState("off")}, **_HB_ON, **_HB_AV),
+    "season unknown": _hb_record({"input_boolean.boiler": FakeState("unknown")}, **_HB_ON, **_HB_AV),
+    "season entity missing": _hb_record(**_HB_ON, **_HB_AV),
+    "cost entity fresh": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_NEW)}, **_HB_ON, **_HB_CE),
+    "cost entity stale": _hb_record({"sensor.oil_price": FakeState(
+        "0.8", last_updated=_HB_OLD - timedelta(days=1), last_reported=_HB_OLD)}, **_HB_ON, **_HB_CE),
+    "cost entity quiet, on change": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_OLD)}, **_HB_ON, **_HB_CE),
+    "cost entity below zero": _hb_record({"sensor.oil_price": FakeState("-0.2", last_updated=_HB_NEW)}, **_HB_ON, **_HB_CE),
+    "cost entity only, fresh": _hb_record({"sensor.oil_price": FakeState("0.8", last_updated=_HB_NEW)},
+                                          **{**_HB_ON, "hybrid_source_cost": None}, **_HB_CE),
+    "no cost": _hb_record(**{**_HB_ON, "hybrid_source_cost": None}),
+    "free fuel": _hb_record(**{**_HB_ON, "hybrid_source_cost": 0.0}),
+    "capacity 0.5 kW": _hb_record(**_HB_ON, hybrid_source_capacity_kw=0.5),
+    "disabled": _hb_record(flags=_HY_F(enabled=False), **_HB_ON),
+    "manual": _hb_record(flags=_HY_F(manual=True), **_HB_ON),
+    "cooling": _hb_record(cooling=True, **_HB_ON),
+    "no valve (carry 9c9c21e3)": _hb_record(**{**_HB_ON, _hb_c.CONF_MIXING_VALVE_MODE: "none"}),
+    "wood group": _hb_record(**_HB_ON, wood_furnace_enabled=True),
+    "unconfigured": _hb_record(**{**_HB_ON, "hybrid_source_enabled": False}),
+}
+_hb_n = _hb_rec["priced, unmapped"][1]
+_hb_src = (math.inf, None, 5.0, 0.5, True)
+_HB_REC_WANT = {
+    "priced, unmapped": _hb_src, "capacity, hold, spread": (12.0, 55.0, 10.0, 0.5, True),
+    "season on": _hb_src, "season on, two days unchanged": _hb_src, "season off": None, "season unknown": None,
+    "season entity missing": None, "cost entity fresh": (math.inf, None, 5.0, 0.8, True), "cost entity stale": _hb_src, "cost entity quiet, on change": (math.inf, None, 5.0, 0.8, True),
+    "cost entity below zero": _hb_src, "cost entity only, fresh": (math.inf, None, 5.0, 0.8, True),
+    "no cost": None, "free fuel": (math.inf, None, 5.0, 0.0, True), "capacity 0.5 kW": (0.5, None, 5.0, 0.5, True),
+    "disabled": None, "manual": None, "cooling": None, "no valve (carry 9c9c21e3)": None,
+    "wood group": None, "unconfigured": None,
+}
+R.check(
+    "the scheduled solve's forecast carries the source held across the horizon at the entered or the "
+    "fresh entity's cost: no source while the season switch is off, unknown or missing, without a cost, "
+    "disabled, manual, cooling, on a refused layout (no valve passes no second_source: verdict "
+    "a53e831ab7 finding 1) or with the wood group; a stale or negative cost entity falls back to the "
+    "number; a season switch unchanged for two days still reads on, a re-reporting cost entity two days past its last report is stale while one reporting only on change is not (D6)",
+    _hb_n == 8 and {k: v for k, (v, _) in _hb_rec.items()} == _HB_REC_WANT,
+    f"n={_hb_n} got={ {k: v for k, (v, _) in _hb_rec.items()} }",
+)
+_hb_null = _hy_coord_of({"input_boolean.boiler": FakeState("on")}, **_HB_V, **_HB_AV)
+_hb_now = _tr_dt.now()
+_hb_z = np.zeros(8)
+_hb_null_f = _hb_null._solve_record(_hb_now, _hy_cm.ForecastArrays(
+    np.ones(8), _hb_z, _hb_z, _hb_z, _hb_z, np.ones(8, dtype=bool), _hb_z)).inputs.forecast
+R.check(
+    "mode unconfigured, a season switch still stored: the solve's forecast has no source fields and no "
+    "hybrid entity reading is recorded, field for field the base's forecast (D12 null control)",
+    _hb_null_f.second_source is None and _hb_null_f.source_cost is None and _hy.observed(_hb_null) == _hy.Observed(),
+    f"{_hb_null_f.second_source} {_hb_null_f.source_cost}",
+)
+
+
+def _hb_replayed(tank, flags=None, interval=True, heat=None, house=None, **cfg):
+    """The coordinator after ``_observe_hybrid_interval`` replayed one 15-minute interval from
+    ``tank``; ``heat`` is the heat meter's interval kW (``_interval_measured_heat_kw``),
+    ``house`` the house flow meter's (``_flow_bias.house_heat_kw``), ``None`` each meter absent."""
+    c = _hy_coord_of(**{**_HB_ON, **cfg})
+    if flags is not None:
+        _hy._FLAGS[c] = flags
+    c._flow_bias.house_heat_kw = house
+    state = _HbState(room_temperature=20.5, slab_temperature=21.0, upper_floor_temperature=20.5,
+                     lower_floor_temperature=20.5, outdoor_temperature=-5.0, buffer_tank_temperature=tank)
+    start = datetime(2026, 1, 10, 3, 30, tzinfo=UTC)
+    real, meter = _hy_cm._await_off_loop, _hy_cm._interval_measured_heat_kw
+
+    async def _seen(hass, fn, *args):
+        _HB_HOURS.add(args[6])  # the replay's hour of day
+        _HB_METERS.append(args[7:9])  # the heat and house meters the step received
+        return await real(hass, fn, *args)
+
+    _hy_cm._await_off_loop, _hy_cm._interval_measured_heat_kw = _seen, lambda _c: heat
+    try:
+        asyncio.run(_hy_cm._observe_hybrid_interval(
+            c, _hy_cm.FabricInterval(state, start, start + timedelta(minutes=15), 0.25, 1.5) if interval else None))
+    finally:
+        _hy_cm._await_off_loop, _hy_cm._interval_measured_heat_kw = real, meter
+    return c
+
+
+def _hb_interval(tank, flags=None, interval=True, **cfg):
+    c = _hb_replayed(tank, flags, interval, **cfg)
+    f = _hy_cm._freeze_facts(c)
+    seen = _hy.observed(c).interval
+    return (f.hybrid_source, f.hybrid_store_charge, None if seen is None else seen[0] > 0.0)
+
+
+_HB_HOURS: set[float] = set()
+_HB_METERS: list[tuple[float | None, float | None]] = []
+
+
+_hb_iv = {
+    "tank 15, under the return": _hb_interval(15.0),
+    "tank 28, between return and curve": _hb_interval(28.0),
+    "tank 70, above the curve": _hb_interval(70.0),
+    "hold 60, tank 40": _hb_interval(40.0, hybrid_source_hold_temp=60.0),
+    "no interval": _hb_interval(28.0, interval=False),
+    "disabled": _hb_interval(15.0, _HY_F(enabled=False)),
+    "manual": _hb_interval(70.0, _HY_F(manual=True)),
+    "no valve, available": _hb_interval(15.0, **{_hb_c.CONF_MIXING_VALVE_MODE: "none"}),
+}
+_HB_IV_WANT = {
+    "tank 15, under the return": (True, True, True), "tank 28, between return and curve": (True, False, True),
+    "tank 70, above the curve": (False, False, False), "hold 60, tank 40": (True, False, True),
+    "no interval": (True, False, None), "disabled": (False, False, None), "manual": (True, False, None),
+    "no valve, available": (True, False, None),
+}
+R.check(
+    "the executed interval is replayed with the source it ran under: modelled source heat raises the "
+    "space row, a tank under the return (negative store share) the store-charge row, a tank above the "
+    "curve neither; a source holding its section above the tank delivers; with no replay while "
+    "available (no interval, or a refused layout the kernel cannot model) the space row fails closed; "
+    "disabled replays nothing and raises nothing; manual freezes without a replay; a third of a kWh "
+    "delivered and a fifth charged each raise their row; the replay runs at the interval's hour (03:30)",
+    _hb_iv == _HB_IV_WANT and _HB_HOURS == {3.5}
+    and _hy_ff(_HY_CFG, interval=(0.3, 0.2)) == {"hybrid_source": True, "hybrid_store_charge": True, "hybrid_owns_dhw": False},
+    f"got={_hb_iv} small={_hy_ff(_HY_CFG, interval=(0.3, 0.2))}",
+)
+
+
+# D12 rows of the replayed interval (review a0466dec): the zone axis and the two meters the
+# replay reads. The kernel's own curve places each tank, so a row is the law, not a literal.
+_HB_ONE, _HB_2Z = {}, {_hb_c.CONF_TWO_ZONE_MODE: "on"}
+_HB_ZONES = {"one zone": _HB_ONE, "two zones on": _HB_2Z, "auto, no zone key": {_hb_c.CONF_TWO_ZONE_MODE: "auto"},
+             "auto, a zone key": {_hb_c.CONF_TWO_ZONE_MODE: "auto", _hb_c.CONF_RADIATOR_POWER_FRACTION: 0.4}}
+
+
+def _hb_curve(**cfg):
+    """The curve the valve holds on the fixture's interval, degC: the flow the source lifts to
+    (``hold_temp_c`` unset), from the kernel's own law for the layout ``cfg`` resolves to."""
+    m = _hy_coord_of(**{**_HB_ON, **cfg})._thermal_model
+    p, (wind, rain) = m.params, (0.0, 0.0)
+    if p.two_zone_enabled:
+        return float(_hy_vs.two_zone_flow_set(p, None, -5.0, m._zone_loss(wind, rain)))
+    u = m.effective_heat_loss_coefficient(p.heat_loss_coefficient, wind, rain)
+    return float(_hy_vs.valve_flow_set(p, None, -5.0, u, _hy_vs.valve_ua(p)))
+
+
+def _hb_cells(**cfg):
+    """(two-zone kernel, curve, per tank row: (space row, store row, replayed kWh)): under every
+    return (15), between return and curve (curve - 1 K) and above the curve (curve + 0.5 K)."""
+    curve, out = _hb_curve(**cfg), []
+    for tank in (15.0, curve - 1.0, curve + 0.5):
+        c = _hb_replayed(tank, **cfg)
+        f = _hy_cm._freeze_facts(c)
+        out.append((f.hybrid_source, f.hybrid_store_charge, _hy.observed(c).interval))
+    return _hy_coord_of(**{**_HB_ON, **cfg})._thermal_params.two_zone_enabled, curve, out
+
+
+_hb_zc = {k: _hb_cells(**v) for k, v in _HB_ZONES.items()}
+_hb_zr = {k: (two, [r[:2] for r in rows]) for k, (two, _, rows) in _hb_zc.items()}
+_hb_kwh28 = {k: _hy.observed(_hb_replayed(28.0, **v)).interval for k, v in (("one", _HB_ONE), ("two", _HB_2Z))}
+R.check(
+    "the replayed interval on each zone layout (one / two on / auto): the source lifts each circuit "
+    "to its own kernel's curve, so a tank under the return raises both rows, one between return and "
+    "curve the space row only, one above the curve neither, on two zones as on one; auto without a "
+    "zone key replays the one-zone figures exactly and auto with one the two-zone figures; the "
+    "two-zone curve sits below 28 C and the one-zone curve above it, so a 28 C tank delivers source "
+    "heat on one zone and none on two (review a0466dec's (2.8156, 0.0) against (0.0, 0.0))",
+    all(rows == [(True, True), (True, False), (False, False)] for _, rows in _hb_zr.values())
+    and [two for two, _ in _hb_zr.values()] == [False, True, False, True]
+    and all(r[2][0] > 0.0 for _, _, rows in _hb_zc.values() for r in rows[:2])
+    and all(r[2] == (0.0, 0.0) for _, _, rows in _hb_zc.values() for r in rows[2:])
+    and _hb_zc["auto, no zone key"] == _hb_zc["one zone"] and _hb_zc["auto, a zone key"] == _hb_zc["two zones on"]
+    and _hb_zc["two zones on"][1] < 28.0 < _hb_zc["one zone"][1]
+    and _hb_kwh28["one"][0] > 0.0 and _hb_kwh28["two"] == (0.0, 0.0),
+    f"{_hb_zc} 28C={_hb_kwh28}",
+)
+
+_HB_SMALL = {_hb_c.CONF_BUFFER_TANK_VOLUME: 10.0}
+
+
+def _hb_heat_rows(**cfg):
+    """Source kWh at tank 24 C for no heat meter, then 0, 2 and 8 kW measured."""
+    return [_hy.observed(_hb_replayed(24.0, heat=h, **cfg)).interval[0] for h in (None, 0.0, 2.0, 8.0)]
+
+
+_HB_METERS.clear()
+_hb_heat = {(z, v): _hb_heat_rows(**zc, **vc) for z, zc in (("one", _HB_ONE), ("two", _HB_2Z))
+            for v, vc in (("750 L", {}), ("10 L", _HB_SMALL))}
+_hb_heat_seen = list(_HB_METERS)
+R.check(
+    "the replayed interval with a heat meter present or absent, on one zone and two: the step "
+    "receives the meter's kW as the pump's heat (absent: None, the draw times the COP); behind a "
+    "750 L tank the energy bound is slack, so the source's share, set by the tank against the curve "
+    "and return, moves by no bit; behind 10 L the bound binds, so more measured pump heat leaves the "
+    "source less to give (0 > 2 > 8 kW, strictly), and no meter differs from a metered 0 kW",
+    all(len(set(r)) == 1 for (z, v), r in _hb_heat.items() if v == "750 L")
+    and all(r[1] > r[2] > r[3] > 0.0 and r[0] != r[1] for (z, v), r in _hb_heat.items() if v == "10 L")
+    and [m[0] for m in _hb_heat_seen] == [None, 0.0, 2.0, 8.0] * 4,
+    f"{_hb_heat} seen={_hb_heat_seen}",
+)
+
+
+def _hb_house_rows(**cfg):
+    """(source kWh, store charge kWh) under every return (15 C) and between return and curve
+    (curve - 1 K), for no house meter, then 1 and 4 kW metered."""
+    tanks = (15.0, _hb_curve(**cfg) - 1.0)
+    return [[_hy.observed(_hb_replayed(t, house=h, **cfg)).interval for h in (None, 1.0, 4.0)] for t in tanks]
+
+
+_HB_METERS.clear()
+_hb_house = {z: _hb_house_rows(**zc) for z, zc in (("one", _HB_ONE), ("two", _HB_2Z))}
+_hb_house_seen = [m[1] for m in _HB_METERS]
+R.check(
+    "the replayed interval with a house flow meter present or absent, on one zone and two: the step "
+    "receives the meter's kW and its emitters deliver it, so under the return the source's kWh less "
+    "what it charged into the store is the metered kW times the 0.25 h; the source scales with the "
+    "metered delivery (4 kW gives four times 1 kW's kWh) and keeps each row's sign: the store-charge "
+    "row raised under the return only; absent, the unmetered row of the zone check",
+    all(abs((s - q) - h * 0.25) < 1e-3 and q > 0.0
+        for rows in _hb_house.values() for (s, q), h in zip(rows[0][1:], (1.0, 4.0)))
+    and all(abs(r[2][0] - 4.0 * r[1][0]) < 1e-3 * r[2][0] and r[1][0] > 0.0 and r[1][1] == r[2][1] == 0.0
+            for r in (rows[1] for rows in _hb_house.values()))
+    and _hb_house["one"][0][0] == _hb_zc["one zone"][2][0][2] and _hb_house["two"][1][0] == _hb_zc["two zones on"][2][1][2]
+    and _hb_house_seen == [None, 1.0, 4.0] * 4,
+    f"{_hb_house} seen={_hb_house_seen}",
+)
+
+
+# Carries 0(3) and 1 row 12 (from #4147): the generic source reads as no wood.
+from heatpump_optimizer.wood_fuel import wood_furnace_on as _hb_wood_on  # noqa: E402
+
+_HB_WOOD = {**_HB_V, _hb_c.CONF_WOOD_FURNACE_ENABLED: True, _hb_c.CONF_EXTERNAL_HEAT_ENABLED: True,
+            _hb_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top"}
+
+
+def _hb_wood_sites(**cfg):
+    c = _hy_coord_of(**cfg)
+    p = c._thermal_params
+    return (_hb_wood_on(c._config), c._external_heat_config().enabled, p.two_tank_modelled, p.topology_layout)
+
+
+_hb_ws = {
+    "hybrid": _hb_wood_sites(**_HB_ON),
+    "hybrid, two zones": _hb_wood_sites(**_HB_ON, **{_hb_c.CONF_TWO_ZONE_MODE: "on"}),
+    "wood": _hb_wood_sites(**_HB_WOOD),
+    "wood, hybrid keys stored": _hb_wood_sites(**_HB_WOOD, **{k: v for k, v in _HB_ON.items() if k.startswith("hybrid")}),
+}
+R.check(
+    "the hybrid source is no wood (carries 0(3), 1 row 12 of #4147): wood_furnace_on stays false, the "
+    "external-heat detector stays off and no wood tank is modelled; null on a wood install: the same "
+    "four sites read alike with the hybrid keys stored beside it",
+    _hb_ws["hybrid"] == (False, False, False, "single_tank_valve")
+    and _hb_ws["hybrid, two zones"] == (False, False, False, "single_tank_valve")
+    and _hb_ws["wood"] == _hb_ws["wood, hybrid keys stored"] and _hb_ws["wood"][:2] == (True, True),
+    f"{_hb_ws}",
+)
+
+
+
+def _hb_wiring():
+    """The two coordinator hooks: the solve build records the season switch's reading, and the
+    interval learner replaces the replayed interval (here with none: no baseline yet)."""
+    c = _hy_coord_of({"input_boolean.boiler": FakeState("off")}, **_HB_ON, **_HB_AV)
+    before = _hy_cm._freeze_facts(c).hybrid_source
+    z = np.zeros(8)
+    c._solve_record(_tr_dt.now(), _hy_cm.ForecastArrays(np.ones(8), z, z, z, z, np.ones(8, dtype=bool), z))
+    after = (_hy.observed(c).reading.flag, _hy_cm._freeze_facts(c).hybrid_source)
+    _hy.observe(c, interval=(1.0, 0.0))
+    asyncio.run(c._async_learn_interval(c._ctx._current_state, slab_unsensed=False))
+    return before, after, _hy.observed(c).interval
+
+
+_hb_wire = _hb_wiring()
+_hb_ec = _tr_ec.EntryConfig.from_mapping({})
+R.check(
+    "the coordinator's two hooks: a mapped season switch reads unknown (frozen) until a solve reads it "
+    "off (not frozen); the interval learner replaces the replayed interval (none without a baseline); "
+    "EntryConfig parses the four numbers to the form's defaults (0, 0, 5 K, none)",
+    _hb_wire == (True, (False, False), None)
+    and (_hb_ec.hybrid_source_capacity_kw, _hb_ec.hybrid_source_hold_temp, _hb_ec.hybrid_source_design_spread,
+         _hb_ec.hybrid_source_cost) == (0.0, 0.0, 5.0, None),
+    f"{_hb_wire} {_hb_ec.hybrid_source_capacity_kw, _hb_ec.hybrid_source_hold_temp}",
+)
+
+
+# R11-D12-TWOZONE-NO-LOWER-LEARNER: on two zones with no lower-floor sensor configured, the
+# fabric baseline's lower zone is the model's, carried by each interval's replay
+# (``_closed_carrying_lower_zone``). The state's room-temperature stand-in opened every
+# replay about 1 K cold, and the house scale learnt the missing heat as loss. Below, a
+# closed loop of the real ``_update_current_state`` runs on a plant stepped by a frozen
+# copy of the coordinator's own model, so a learner that reads it right owes scale 1.0.
+R.section("R11-D12-TWOZONE-NO-LOWER-LEARNER: the unsensed lower zone carried by the replay")
+import copy as _tl_copy  # noqa: E402
+from heatpump_optimizer import coordinator as _tl_cm  # noqa: E402
+from harness import FakeState as _TlState  # noqa: E402
+
+_TL_OUT, _TL_DT, _TL_P = -3.0, 0.5, 1.43  # the finder's warmest arm: its true lower floor ~1 K above the upper
+_TL_T0 = _NlDatetime(2026, 2, 1, 1, 0, 0, tzinfo=_NL_UTC)
+
+
+def _tl_read(c, entity, value):
+    c.hass.states.set(entity, _TlState(str(round(value, 3)), attributes={"unit_of_measurement": "\u00b0C"}))
+
+
+def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0, slab_sensed=True, warmup_from=_TL_P, restart_every=0):
+    """``(house scale, baseline lower, true lower, worst scale)`` after ``cycles`` real cycles.
+
+    ``slab_sensed=False``: no oracle slab; a power entity reads the commanded kW, so the tree's own
+    estimate advances the slab (``_propagated_slab``).
+    """
+    _cm_storage._reset_store_disk()
+    cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+           "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0}
+    if lower_sensor:
+        cfg["lower_floor_temp_entity"] = "sensor.lower"
+    if not slab_sensed:
+        cfg["heat_pump_power_entity"] = "sensor.power"
+
+    def setup(learnt=None):
+        fresh = _t2_coord(**cfg)
+        if learnt is not None:
+            fresh._apply_house_heat_loss_scale(learnt._house_heat_loss_scale)
+            fresh._house_heat_loss_samples = learnt._house_heat_loss_samples
+        return fresh
+
+    c = setup()
+    truth_model = _tl_copy.deepcopy(c._thermal_model)
+    truth_model.params = replace(truth_model.params, house_heat_loss_scale=truth_scale)
+    truth = _NlState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+                     slab_temperature=24.0, outdoor_temperature=_TL_OUT)
+    for _ in range(3000):
+        truth = truth_model.simulate_step(truth, warmup_from, _TL_OUT, wind_speed=0.0, precipitation=0.0,
+                                          solar_radiation=0.0, dt_hours=_TL_DT, hour_of_day=1.0)
+    truth = replace(truth, room_temperature=truth.upper_floor_temperature)
+    t, prev, worst = _TL_T0, None, truth_scale
+    try:
+        for i in range(cycles):
+            if restart_every and i and i % restart_every == 0:
+                c = setup(c)
+            _tl_read(c, "sensor.outdoor", _TL_OUT)
+            _tl_read(c, "sensor.indoor", truth.upper_floor_temperature)
+            if lower_sensor:
+                _tl_read(c, "sensor.lower", truth.lower_floor_temperature)
+            if not slab_sensed:
+                c.hass.states.set("sensor.power", _TlState(str(_TL_P), attributes={"unit_of_measurement": "kW"}))
+            _nl_dt.freeze(t)
+            if slab_sensed and c._last_house_sample is not None and prev is not None:  # an oracle slab
+                c._last_house_sample = replace(c._last_house_sample, slab_temperature=prev.slab_temperature)
+            c._current_action = {"power": _TL_P}
+            _nl_aio.run(c._update_current_state())
+            worst = max(worst, c._house_heat_loss_scale, key=lambda v: abs(v - truth_scale))
+            wind, rain = c._current_weather()
+            prev, truth = truth, truth_model.simulate_step(
+                truth, _TL_P, _TL_OUT, wind_speed=wind, precipitation=rain, solar_radiation=0.0,
+                dt_hours=_TL_DT, hour_of_day=t.hour + t.minute / 60.0)
+            truth = replace(truth, room_temperature=truth.upper_floor_temperature)
+            t += timedelta(hours=_TL_DT)
+    finally:
+        _nl_dt.freeze(None)
+    return (c._house_heat_loss_scale, c._last_house_sample.lower_floor_temperature,
+            truth.lower_floor_temperature, worst)
+
+
+_tl_rows = {
+    "two-zone, no lower sensor": _tl_loop(192, lower_sensor=False),
+    "two-zone, lower sensor (null)": _tl_loop(192, lower_sensor=True),
+}
+_tl_scale, _tl_lower, _tl_true, _ = _tl_rows["two-zone, no lower sensor"]
+R.check(
+    "R11-D12-TWOZONE-NO-LOWER-LEARNER: with no lower-floor sensor the house scale holds at the plant's "
+    "1.0 over 96 h of cycles, as the mapped sensor's row does, and the baseline's lower zone is the true one",
+    abs(_tl_scale - 1.0) < 0.01 and abs(_tl_lower - _tl_true) < 0.05
+    and abs(_tl_rows["two-zone, lower sensor (null)"][0] - 1.0) < 0.01,
+    "\n".join(f"{k}: scale {v[0]:.4f} baseline lower {v[1]:.3f} true {v[2]:.3f}" for k, v in _tl_rows.items()),
+)
+
+
+# R11-D12-TWOZONE-LEARNER-P2: a setup (a restart, a reload) closes its first interval on the
+# room stand-in, since nothing persists the carried lower zone. Replayed from it, the carry
+# took the lower zone's time constant to recover. Meanwhile the house scale booked the gap as
+# loss (0.89 after 12 h at the finder's 1.43 kW, back at 1.0 after 4 days).
+# The first carried interval now opens at the model's lower zone at rest.
+_tl_setup = {
+    "two-zone, no lower sensor": _tl_loop(24, lower_sensor=False),
+    "two-zone, lower sensor (null)": _tl_loop(24, lower_sensor=True),
+}
+# With the slab estimated (no floor-return sensor, a power entity read), the slab's replay also
+# opened at the room stand-in. The slab settled about 1 K cold with the carried lower zone, and
+# the house scale booked it (0.90 after 4 days). It opens at the learners' opening lower zone now.
+_tl_slab = {
+    "two-zone, no lower sensor, slab estimated": _tl_loop(192, lower_sensor=False, slab_sensed=False),
+    "two-zone, lower sensor, slab estimated (null)": _tl_loop(192, lower_sensor=True, slab_sensed=False),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: with the slab estimated (power entity, no floor return) and no lower-floor "
+    "sensor the house scale holds at the plant's 1.0 over 96 h, as the mapped sensor's row does",
+    all(abs(v[0] - 1.0) < 0.01 for v in _tl_slab.values())
+    and abs(_tl_slab["two-zone, no lower sensor, slab estimated"][1]
+            - _tl_slab["two-zone, no lower sensor, slab estimated"][2]) < 0.15,
+    "\n".join(f"{k}: scale {v[0]:.4f} baseline lower {v[1]:.3f} true {v[2]:.3f}" for k, v in _tl_slab.items()),
+)
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: over a setup's first 12 h with no lower-floor sensor the house scale "
+    "holds at the plant's 1.0, as the mapped sensor's row does, and the baseline's lower zone is the true one",
+    all(abs(v[0] - 1.0) < 0.01 for v in _tl_setup.values())
+    and abs(_tl_setup["two-zone, no lower sensor"][1] - _tl_setup["two-zone, no lower sensor"][2]) < 0.05,
+    "\n".join(f"{k}: scale {v[0]:.4f} baseline lower {v[1]:.3f} true {v[2]:.3f}" for k, v in _tl_setup.items()),
+)
+# Cycle-0 unsensed slab seeding must reach ``_last_house_sample`` before Cycle 1 closes.
+# Without it, Cycle 1 opens at the unseeded 22 C default on cold starts and restarts.
+_tl_cold = {
+    "two-zone, no lower sensor, cold start, slab estimated": _tl_loop(
+        96, lower_sensor=False, slab_sensed=False, warmup_from=0.0),
+    "two-zone, lower sensor, cold start, slab estimated (null)": _tl_loop(
+        96, lower_sensor=True, slab_sensed=False, warmup_from=0.0),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: on a cold start with the slab estimated and no lower-floor sensor, "
+    "Cycle 0 seeds the baseline slab so house scale stays near 1.0 without +55 % overshoot",
+    abs(_tl_cold["two-zone, no lower sensor, cold start, slab estimated"][0] - 1.0) < 0.05
+    and abs(_tl_cold["two-zone, no lower sensor, cold start, slab estimated"][3] - 1.0) < 0.08
+    and abs(_tl_cold["two-zone, lower sensor, cold start, slab estimated (null)"][3] - 1.0) < 0.01,
+    "\n".join(f"{k}: scale {v[0]:.4f} min_scale {v[3]:.4f}" for k, v in _tl_cold.items()),
+)
+_tl_restart = {
+    "two-zone, no lower sensor, restart every 24, slab estimated": _tl_loop(
+        96, lower_sensor=False, slab_sensed=False, restart_every=24),
+    "two-zone, lower sensor, restart every 24, slab estimated (null)": _tl_loop(
+        96, lower_sensor=True, slab_sensed=False, restart_every=24),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: across restarts with the slab estimated and no lower-floor sensor, "
+    "Cycle 0 carries the slab_keep estimate into the baseline so house scale holds above 0.85",
+    _tl_restart["two-zone, no lower sensor, restart every 24, slab estimated"][0] > 0.85
+    and _tl_restart["two-zone, no lower sensor, restart every 24, slab estimated"][3] > 0.85
+    and abs(_tl_restart["two-zone, no lower sensor, restart every 24, slab estimated"][1]
+            - _tl_restart["two-zone, no lower sensor, restart every 24, slab estimated"][2]) < 0.3
+    and abs(_tl_restart["two-zone, lower sensor, restart every 24, slab estimated (null)"][3] - 1.0) < 0.01,
+    "\n".join(f"{k}: scale {v[0]:.4f} min_scale {v[3]:.4f} lower {v[1]:.3f}/{v[2]:.3f}"
+              for k, v in _tl_restart.items()),
+)
+
+
+def _tl_cycle0_seed(*, saved=None, heat_counter=False):
+    """``(ctx slab, baseline slab, baseline lower, span anchor slab)`` after Cycle 0."""
+    _cm_storage._reset_store_disk()
+    cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+           "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0,
+           "heat_pump_power_entity": "sensor.power"}
+    if heat_counter:
+        cfg["heat_pump_heat_energy_entity"] = "sensor.heat_kwh"
+    c = _t2_coord(**cfg)
+    if saved is not None:
+        _nl_aio.run(c.slab_keep.store().async_save({"slab_c": saved, "at": (_TL_T0 - timedelta(minutes=2)).isoformat()}))
+    _tl_read(c, "sensor.outdoor", _TL_OUT)
+    _tl_read(c, "sensor.indoor", 8.0)
+    c.hass.states.set("sensor.power", _TlState("1.43", attributes={"unit_of_measurement": "kW"}))
+    if heat_counter:
+        c.hass.states.set("sensor.heat_kwh", _TlState("10.0", attributes={"unit_of_measurement": "kWh"}))
+    _nl_dt.freeze(_TL_T0)
+    try:
+        _nl_aio.run(c._update_current_state())
+    finally:
+        _nl_dt.freeze(None)
+    anchor = _nl_cm.heat_energy.meter_of(c)._anchor
+    return (c._ctx._current_state.slab_temperature, c._last_house_sample.slab_temperature,
+            c._last_house_sample.lower_floor_temperature, None if anchor is None else anchor[0].slab_temperature)
+
+
+_tl_c0_cold = _tl_cycle0_seed()
+_tl_c0_kept = _tl_cycle0_seed(saved=25.0, heat_counter=True)
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: Cycle 0 baseline and heat-counter span anchor carry the seeded or restored "
+    "slab and lower stand-in rather than the unseeded 22.0 / 21.0 defaults",
+    _tl_c0_cold == (9.0, 9.0, 8.0, None)
+    and _tl_c0_kept[0] == _tl_c0_kept[1] == _tl_c0_kept[3]
+    and _tl_c0_kept[1] > 24.0 and _tl_c0_kept[2] == 8.0,
+    f"cold={_tl_c0_cold} kept={_tl_c0_kept}",
+)
+
+
+# The D12 matrix of the carry (zones x lower-floor sensor x indoor x floor return x heat
+# meter x interval), one closed interval each: who is carried, from what, and the interval
+# both learners replay handed on unchanged. ``_replay_interval`` is spied; the replay itself
+# is the closed loop's above.
+from heatpump_optimizer.fabric_learning import (  # noqa: E402
+    LOWER_ZONE_CARRIED as _tl_carried_set,
+    carried_lower_zone as _tl_carried,
+    opening_lower_interval as _tl_opening,
+    slab_prior as _tl_slab_prior,
+)
+
+_TL_END = _NlState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=22.4,
+                   slab_temperature=27.0, outdoor_temperature=-5.0)
+
+
+def _tl_carry(*, two_zone=True, lower=False, indoor=True, opened=True, gap_h=0.5, replay=_TL_END, measured_kw=None,
+              carried=True, **config):
+    """``(baseline lower, replays, interval handed on, heat kW replayed, lower zone replayed from)`` after one close at _NL_T1.
+
+    ``carried``: a replay has carried the lower zone this setup; ``False`` is a setup's first carried interval.
+    The third field: the interval handed on is the one closed, its lower zone the one replayed from where a replay ran.
+    """
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", **config}
+    if two_zone:
+        cfg.update(upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+    if lower:
+        cfg["lower_floor_temp_entity"] = "sensor.lower"
+    if indoor:
+        cfg["indoor_temp_entity"] = "sensor.indoor"
+    c = _t2_coord(**cfg)
+    if carried:
+        _tl_carried_set.add(c._thermal_model)
+    c._current_action, c._measured_power = {"power": 2.0}, measured_kw  # the power entity's read, kW
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=20.6)  # the opening's (an earlier carry)
+    if opened:
+        _nl_dt.freeze(_NL_T1 - timedelta(hours=gap_h))
+        try:
+            c._close_fabric_interval()
+        finally:
+            _nl_dt.freeze(None)
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)  # the room stand-in
+    calls, seen, real = [], {}, (_nl_cm._replay_interval, c._close_fabric_interval)
+
+    async def spy(coord, state, power, start, dt_h, label, heat_kw):
+        calls.append((label, heat_kw, state.lower_floor_temperature))
+        return replay
+
+    def close():
+        seen["interval"] = real[1]()
+        return seen["interval"]
+
+    _nl_cm._replay_interval, c._close_fabric_interval = spy, close
+    try:
+        handed = _nl_at(c, lambda: _nl_aio.run(_nl_cm._closed_carrying_lower_zone(c)))
+    finally:
+        _nl_cm._replay_interval = real[0]
+    closed = seen["interval"]
+    replayed_from = calls[0][2] if calls else None
+    same = handed is closed or (handed is not None and closed is not None and replayed_from is not None and handed == closed._replace(
+        state=replace(closed.state, lower_floor_temperature=replayed_from)))
+    return (c._last_house_sample.lower_floor_temperature, len(calls), same, calls[0][1] if calls else None, replayed_from)
+
+
+_TL_CARRY_ROWS = {
+    "one zone, no lower sensor": dict(two_zone=False),
+    "two-zone, lower sensor": dict(lower=True),
+    "two-zone, lower sensor, floor return": dict(lower=True, floor_return_temp_entity="sensor.ret"),
+    "two-zone, no lower sensor, first close": dict(opened=False),
+    "two-zone, no lower sensor": dict(),
+    "two-zone, no lower sensor, no indoor": dict(indoor=False),
+    "two-zone, no lower sensor, floor return": dict(floor_return_temp_entity="sensor.ret"),
+    "two-zone, no lower sensor, no interval (10 h gap)": dict(gap_h=10.0),
+    "two-zone, no lower sensor, replay failed": dict(replay=None),
+}
+# Every other D12 axis, each present on the carrying install (two zones, indoor, no lower sensor).
+_TL_AXIS_ROWS = {
+    "power entity, read": dict(heat_pump_power_entity="sensor.power", measured_kw=2.0),
+    "power entity, unread (no interval)": dict(heat_pump_power_entity="sensor.power"),
+    "thermal power entity": dict(heat_pump_thermal_power_entity="sensor.heat_kw"),
+    "heat energy counter": dict(heat_pump_heat_energy_entity="sensor.heat_kwh"),
+    "room list": dict(room_temperature_entities=["sensor.r1", "sensor.r2"]),
+    "buffer tank": dict(buffer_tank_volume=300.0, buffer_tank_temp_entity="sensor.buffer"),
+    "mixing valve": dict(mixing_valve_mode="manual"),
+    "DHW tank": dict(dhw_enabled=True, dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw"),
+    "secondary heat (wood)": dict(wood_furnace_enabled=True),
+    "emitters (radiator share)": dict(radiator_power_fraction=0.5),
+    "no cooling circuit": dict(no_cooling_circuit=True),
+}
+_TL_CARRY_ROWS.update({f"two-zone, no lower sensor, {k}": v for k, v in _TL_AXIS_ROWS.items()})
+_TL_CARRY_ROWS["two-zone, no lower sensor, no indoor, room list"] = dict(
+    indoor=False, room_temperature_entities=["sensor.r1", "sensor.r2"])
+_tl_carry_rows = {k: _tl_carry(**v) for k, v in _TL_CARRY_ROWS.items()}
+_tl_meter = _nl_cm._interval_measured_heat_kw
+_nl_cm._interval_measured_heat_kw = lambda coord: 3.1
+try:
+    _tl_carry_rows["two-zone, no lower sensor, house heat meter"] = _tl_carry()
+    _tl_setup_meter = _tl_carry(carried=False)
+finally:
+    _nl_cm._interval_measured_heat_kw = _tl_meter
+_TL_KEPT = (21.0, 0, True, None, None)  # the stand-in snapshotted, no replay: the tree before the fix
+R.check(
+    "R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor and an indoor entity "
+    "carry the baseline's lower zone -- the interval's replay end, whatever else is mapped (floor return, "
+    "power, thermal power, heat counter, room list, buffer, valve, DHW, wood, emitters, cooling), the house "
+    "meter's heat replayed; with no interval (a gap, an unread power entity) or a failed replay the "
+    "opening's holds; the first close, one zone, a mapped lower sensor and no indoor entity, a room list "
+    "or not (no reader), keep the stand-in and replay nothing; every row hands on the interval it closed",
+    _tl_carry_rows == {
+        "one zone, no lower sensor": _TL_KEPT, "two-zone, lower sensor": _TL_KEPT,
+        "two-zone, lower sensor, floor return": _TL_KEPT,
+        "two-zone, no lower sensor, first close": _TL_KEPT,
+        "two-zone, no lower sensor": (22.4, 1, True, None, 20.6),
+        "two-zone, no lower sensor, no indoor": _TL_KEPT,
+        "two-zone, no lower sensor, floor return": (22.4, 1, True, None, 20.6),
+        "two-zone, no lower sensor, no interval (10 h gap)": (20.6, 0, True, None, None),
+        "two-zone, no lower sensor, replay failed": (20.6, 1, True, None, 20.6),
+        "two-zone, no lower sensor, house heat meter": (22.4, 1, True, 3.1, 20.6),
+        **{f"two-zone, no lower sensor, {k}": (22.4, 1, True, None, 20.6) for k in _TL_AXIS_ROWS},
+        "two-zone, no lower sensor, power entity, unread (no interval)": (20.6, 0, True, None, None),
+        "two-zone, no lower sensor, no indoor, room list": _TL_KEPT,
+    },
+    "\n".join(f"{k}: {v}" for k, v in _tl_carry_rows.items()),
+)
+# R11-D12-TWOZONE-LEARNER-P2, the same matrix at a setup's first carried interval (no replay has
+# carried the lower zone yet). Where the carry replays, the interval opens at the model's lower
+# zone at rest from the opening state, replacing 20.6; elsewhere nothing moves.
+_TL_REST = _t2_coord(outdoor_temp_entity="sensor.outdoor", upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+_TL_OPEN_AT = _NL_T1 - timedelta(hours=0.5)
+_tl_rest = _TL_REST._thermal_model.lower_zone_at_rest(
+    replace(_NL_STATE, lower_floor_temperature=20.6), *_TL_REST._current_weather(),
+    _TL_OPEN_AT.hour + _TL_OPEN_AT.minute / 60.0)
+_tl_setup_rows = {k: _tl_carry(carried=False, **v) for k, v in _TL_CARRY_ROWS.items()}
+_tl_setup_rows["two-zone, no lower sensor, house heat meter"] = _tl_setup_meter
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: at a setup's first carried interval the replay, the carry's and both "
+    "learners', opens at the model's lower zone at rest on every carrying row of the matrix; the rows "
+    "that carry nothing are the carried matrix's",
+    _tl_rest != 20.6 and _tl_setup_rows == {
+        k: (v if v[4] is None else (*v[:4], _tl_rest)) for k, v in _tl_carry_rows.items()},
+    f"rest {_tl_rest}\n" + "\n".join(f"{k}: {v}" for k, v in _tl_setup_rows.items()),
+)
+# A setup's first successful replay marks the model carried so the second interval replays from the
+# carried end (22.4), not rest again; a failed first replay leaves it uncarried (still opens at rest).
+def _tl_two_closes(*, first_replay):
+    c = _t2_coord(outdoor_temp_entity="sensor.outdoor", indoor_temp_entity="sensor.indoor",
+                  upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+    c._current_action = {"power": 2.0}
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)
+    opened, real = [], _nl_cm._replay_interval
+
+    async def spy(coord, state, power, start, dt_h, label, heat_kw):
+        opened.append(state.lower_floor_temperature)
+        return first_replay if len(opened) == 1 else _TL_END
+
+    _nl_cm._replay_interval = spy
+    try:
+        for step in (0, 1, 2):
+            _nl_dt.freeze(_NL_T1 + timedelta(hours=0.5 * (step - 1)))
+            try:
+                _nl_aio.run(_nl_cm._closed_carrying_lower_zone(c))
+            finally:
+                _nl_dt.freeze(None)
+    finally:
+        _nl_cm._replay_interval = real
+    return opened
+
+
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: after a first successful carry replay the second interval opens at "
+    "its carried lower zone (22.4), while a failed first replay keeps opening at rest",
+    _tl_two_closes(first_replay=_TL_END) == [_tl_rest, 22.4]
+    and _tl_two_closes(first_replay=None) == [_tl_rest, _tl_rest],
+    f"ok={_tl_two_closes(first_replay=_TL_END)} fail={_tl_two_closes(first_replay=None)} rest={_tl_rest}",
+)
+# The rest solve itself, against the model's own trajectory: a plant stepped to steady state holds its
+# lower zone where ``lower_zone_at_rest`` puts it, at each of the finder's three powers.
+_tl_rest_err = []
+for _tl_p in (1.15, 1.29, 1.43):
+    _tl_st = _NlState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+                      slab_temperature=24.0, outdoor_temperature=_TL_OUT)
+    for _ in range(3000):
+        _tl_st = _TL_REST._thermal_model.simulate_step(_tl_st, _tl_p, _TL_OUT, wind_speed=0.0, precipitation=0.0,
+                                                       solar_radiation=0.0, dt_hours=_TL_DT, hour_of_day=1.0)
+    _tl_rest_err.append((_tl_p, _tl_st.lower_floor_temperature - _tl_st.upper_floor_temperature,
+                         _TL_REST._thermal_model.lower_zone_at_rest(_tl_st, 0.0, 0.0, 1.0) - _tl_st.lower_floor_temperature))
+R.check(
+    "lower_zone_at_rest is the steady state's lower zone (within 1e-6 K), above the upper one by over 0.5 K",
+    all(abs(e) < 1e-6 and g > 0.5 for _, g, e in _tl_rest_err),
+    str(_tl_rest_err),
+)
+# With a non-uniform internal_gains_profile, opening_lower_interval uses interval.start's hour + minute/60.
+_tl_prof_c = _t2_coord(outdoor_temp_entity="sensor.outdoor", indoor_temp_entity="sensor.indoor",
+                       upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+_tl_prof_c._thermal_model.params = replace(
+    _tl_prof_c._thermal_model.params, internal_gains_profile=tuple(0.5 if i == 12 else 0.0 for i in range(24)))
+_tl_prof_iv = _nl_cm.FabricInterval(
+    replace(_NL_STATE, lower_floor_temperature=20.6), _TL_OPEN_AT.replace(hour=12, minute=30), _NL_T1, 0.5, 2.0)
+R.check(
+    "opening_lower_interval evaluates lower_zone_at_rest at interval.start's hour",
+    abs(_tl_opening(_tl_prof_iv, _tl_prof_c._thermal_model, (0.0, 0.0)).state.lower_floor_temperature
+        - _tl_prof_c._thermal_model.lower_zone_at_rest(_tl_prof_iv.state, 0.0, 0.0, 12.5)) < 1e-9
+    and _tl_opening(_tl_prof_iv, _tl_prof_c._thermal_model, (0.0, 0.0)).state.lower_floor_temperature
+    != _tl_opening(_tl_prof_iv._replace(start=_TL_OPEN_AT.replace(hour=13, minute=0)),
+                   _tl_prof_c._thermal_model, (0.0, 0.0)).state.lower_floor_temperature,
+    "",
+)
+# R11-D12-TWOZONE-LEARNER-P2: the slab estimate's replay (``_propagated_slab``, slab unsensed) opens at the
+# learners' opening lower zone: the carried one (20.6), a setup's rest value, a mapped sensor's snapshot; the
+# cycle's state (21.0, the stand-in) only with no interval. One real ``_async_learn_interval`` per row.
+def _tl_slab_open(*, carried=True, **config):
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", "indoor_temp_entity": "sensor.indoor", **config}
+    if config.pop("two_zone", True):
+        cfg.update(upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+    cfg.pop("two_zone", None)
+    c = _t2_coord(**cfg)
+    if carried:
+        _tl_carried_set.add(c._thermal_model)
+    c._current_action = {"power": 2.0}
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=20.6 if carried else _NL_STATE.room_temperature)
+    _nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
+    try:
+        c._close_fabric_interval()
+    finally:
+        _nl_dt.freeze(None)
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)
+    opened, real = [], (_nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw)
+
+    async def spy(coord, state, power, start, dt_h, label, heat_kw):
+        if label == "Slab estimate":
+            opened.append(state.lower_floor_temperature)
+        return None
+
+    _nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw = spy, lambda *a, **k: 2.0
+    try:
+        _nl_at(c, lambda: _nl_aio.run(c._async_learn_interval(c._current_state, slab_unsensed=True)))
+    finally:
+        _nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw = real
+    return opened
+
+
+_tl_slab_rows = {
+    "two-zone, no lower sensor": _tl_slab_open(),
+    "two-zone, no lower sensor, setup's first": _tl_slab_open(carried=False),
+    "two-zone, no lower sensor, no interval (power entity unread)": _tl_slab_open(heat_pump_power_entity="sensor.power"),
+    "two-zone, lower sensor": _tl_slab_open(lower_floor_temp_entity="sensor.lower"),
+    "one zone": _tl_slab_open(two_zone=False),
+}
+R.check(
+    "R11-D12-TWOZONE-LEARNER-P2: the slab estimate's replay opens at the learners' opening lower zone -- the "
+    "carried 20.6, a setup's rest value, a mapped sensor's snapshot -- and at the cycle's state only with no interval",
+    _tl_slab_rows == {
+        "two-zone, no lower sensor": [20.6], "two-zone, no lower sensor, setup's first": [_tl_rest],
+        "two-zone, no lower sensor, no interval (power entity unread)": [21.0],
+        "two-zone, lower sensor": [20.6], "one zone": [20.6],
+    },
+    "\n".join(f"{k}: {v}" for k, v in _tl_slab_rows.items()),
+)
+# The carry's second reader: a heat counter's span (re)opened this cycle anchors at the learners'
+# baseline (``HeatEnergyMeter.settle``), so its replay opens from the carried lower zone, as the
+# per-cycle learners' does. One real ``_async_learn_interval`` per row, the counter's first read
+# opening the span at _NL_T1; ``_replay_interval`` is spied as above.
+def _tl_span(*, two_zone=True, lower=False, replay=_TL_END):
+    """``(span anchor's lower zone, baseline's lower zone)`` after one learn at _NL_T1 opening a span."""
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", "indoor_temp_entity": "sensor.indoor",
+           "heat_pump_heat_energy_entity": "sensor.heat_kwh"}
+    if two_zone:
+        cfg.update(upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+    if lower:
+        cfg["lower_floor_temp_entity"] = "sensor.lower"
+    c = _t2_coord(**cfg)
+    c._current_action = {"power": 2.0}
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=20.6)
+    _nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
+    try:
+        c._close_fabric_interval()
+    finally:
+        _nl_dt.freeze(None)
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)
+    meter = _nl_cm.heat_energy.meter_of(c)
+    meter.observe_counters(_NL_T1, 100.0, None, configured=True, cadence_h=0.5, bounds_h=(0.25, 6.0), max_heat_kw=10.0)
+    real = _nl_cm._replay_interval
+
+    async def spy(coord, state, power, start, dt_h, label, heat_kw):
+        return replay
+
+    _nl_cm._replay_interval = spy
+    try:
+        _nl_at(c, lambda: _nl_aio.run(c._async_learn_interval(c._current_state, slab_unsensed=False)))
+    finally:
+        _nl_cm._replay_interval = real
+    anchor = meter._anchor[0] if meter._anchor is not None else None
+    return (None if anchor is None else anchor.lower_floor_temperature, c._last_house_sample.lower_floor_temperature)
+
+
+_tl_span_rows = {
+    "two-zone, no lower sensor, heat counter": _tl_span(),
+    "two-zone, no lower sensor, heat counter, replay failed": _tl_span(replay=None),
+    "two-zone, lower sensor, heat counter": _tl_span(lower=True),
+    "one zone, heat counter": _tl_span(two_zone=False),
+}
+R.check(
+    "R11-D12-TWOZONE-NO-LOWER-LEARNER: a heat counter's span opened on two zones with no lower-floor "
+    "sensor anchors at the carried lower zone (the replay's end, else the opening's), the baseline the "
+    "learners read; a mapped lower sensor and one zone anchor at the read state",
+    _tl_span_rows == {
+        "two-zone, no lower sensor, heat counter": (22.4, 22.4),
+        "two-zone, no lower sensor, heat counter, replay failed": (20.6, 20.6),
+        "two-zone, lower sensor, heat counter": (21.0, 21.0),
+        "one zone, heat counter": (21.0, 21.0),
+    },
+    "\n".join(f"{k}: {v}" for k, v in _tl_span_rows.items()),
+)
+
+# Every fabric replay steps the interval from its opening state, outdoor included: the carry, a
+# learner's replay and the slab propagation, with the outdoor moved by 4 K over the interval.
+_tl_steps, _tl_step_real = [], _nl_cm._replay_step
+
+
+def _tl_step(*args):
+    _tl_steps.append(args[3])
+    return _tl_step_real(*args)
+
+
+_tl_oc = _t2_coord(outdoor_temp_entity="sensor.outdoor", indoor_temp_entity="sensor.indoor",
+                   upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+_tl_oc._current_action = {"power": 2.0}
+_tl_oc._current_state = replace(_NL_STATE, outdoor_temperature=-9.0)
+_nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
+try:
+    _tl_oc._close_fabric_interval()
+finally:
+    _nl_dt.freeze(None)
+_tl_oc._current_state = replace(_NL_STATE, outdoor_temperature=-5.0)
+_tl_draw = _nl_cm.draw_range.space_draw_kw
+_nl_cm._replay_step, _nl_cm.draw_range.space_draw_kw = _tl_step, lambda *a, **k: 2.0  # the slab's heat, as above
+try:
+    _tl_oi = _nl_at(_tl_oc, lambda: _nl_aio.run(_nl_cm._closed_carrying_lower_zone(_tl_oc)))
+    _nl_aio.run(_nl_cm._replay_fabric(_tl_oc, _tl_oi, None, "House heat loss"))
+    _nl_at(_tl_oc, lambda: _nl_aio.run(_nl_cm._propagated_slab(
+        _tl_oc, replace(_NL_STATE, outdoor_temperature=-9.0), _NL_T1 - timedelta(hours=0.5))))
+finally:
+    _nl_cm._replay_step, _nl_cm.draw_range.space_draw_kw = _tl_step_real, _tl_draw
+R.check(
+    "every fabric replay (the carry, a learner, the slab) reads the opening state's outdoor, -9, not the "
+    "current -5",
+    _tl_steps == [-9.0, -9.0, -9.0],
+    str(_tl_steps),
+)
+
+
+_tl_base = replace(_NL_STATE, lower_floor_temperature=21.0)
+R.check(
+    "carried_lower_zone, opening_lower_interval, and slab_prior handle baseline carry, first-interval rest opening, and slab prior",
+    _tl_carried(_tl_base, replace(_NL_STATE, lower_floor_temperature=20.6), _TL_END)
+    == replace(_tl_base, lower_floor_temperature=22.4)
+    and _tl_carried(_tl_base, replace(_NL_STATE, lower_floor_temperature=20.6), None)
+    == replace(_tl_base, lower_floor_temperature=20.6)
+    and _tl_opening(None, _TL_REST._thermal_model, (0.0, 0.0)) is None
+    and _tl_slab_prior(_tl_base, None) == _tl_base
+    and _tl_slab_prior(_tl_base, _nl_cm.FabricInterval(replace(_NL_STATE, lower_floor_temperature=20.6), _TL_OPEN_AT, _NL_T1, 0.5, 2.0))
+    == replace(_tl_base, lower_floor_temperature=20.6),
+    "",
+)
+
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

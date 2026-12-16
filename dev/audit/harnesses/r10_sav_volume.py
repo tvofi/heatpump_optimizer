@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """R10-SAV-COMFORT (#2492, carries 2 and 4): the month row's volume and timing terms.
 
-WHY IT EXISTS. The D15 triage of the owner's diagnostics bundle found the
+WHY IT EXISTS. The D15 triage of a live diagnostics bundle found the
 open month negative by volume, not by price timing: the booked thermostat is
 a modelled kWh, the actual a metered one, and the plan's model under-read the
 meter 1.56x. Pricing both sides at one price left the negative month whole.
-The owner's specification (2026-10-24) is a thermostat at the power levels the
+The specification (2026-10-24) is a thermostat at the power levels the
 pump recorded, priced over the same profile, so that at one flat price the
 timing term is 0 and only the volume difference may remain.
 

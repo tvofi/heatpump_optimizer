@@ -71,8 +71,8 @@ MUTANTS = [
     # re-dispatches without moving, and refuses a stub with no pin.
     ("cloud_dispatch-1", "cloud_dispatch.py", "pin=_snapshot(repo_dir, ref, prompt))",
      'pin=_tip(repo_dir, ref) or "0" * 40)'),
-    ("cloud_dispatch-2", "cloud_dispatch.py", 'nonce) + " " + FOOTER_BAN + "\\n"\n            f"Your full brief',
-     'nonce) + "\\n"\n            f"Your full brief'),
+    ("cloud_dispatch-2", "cloud_dispatch.py", "return (_role_block(role) + _seat_line(role, repo, pr, head, topic, nonce)",
+     "return (_seat_line(role, repo, pr, head, topic, nonce)"),
     ("cloud_dispatch-3", "cloud_dispatch.py", "            return parent[0]\n", "            pass\n"),
     ("cloud_dispatch-4", "cloud_dispatch.py", "if publish_ref and not is_head(pin):", "if False:"),
     # r10-flow-design-stages-p2 B: a group's carries reach its PROMPT.md.

@@ -123,11 +123,11 @@ R.check(
     and kept_sample["accuracy_sample"]["predicted_cost"] == 1.0,
     f"absent={absent} empty={empty_sample} listed={listed} kept={kept_sample}",
 )
-kept = debugger._kept({"rows": [1, good]}, "rows", NEEDS)
+kept_ring = debugger._kept({"rows": [1, good]}, "rows", NEEDS)
 R.check(
     "a stored item that is not a dict is dropped and does not stop the ring loading",
-    kept == [good],
-    str(kept),
+    kept_ring == [good],
+    str(kept_ring),
 )
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
@@ -413,17 +413,17 @@ from heatpump_optimizer import diagnostics as diagnostics_mod
 from heatpump_optimizer.accuracy import AccuracySample, AccuracyTracker
 
 
-def _sample(minutes, predicted, actual):
+def _accuracy_row(minutes, predicted, actual):
     # A cost is always written: the domain declares predicted_cost not nullable.
     return AccuracySample(when=T0 + timedelta(minutes=minutes), predicted_cost=1.0,
                           predicted_temp=predicted, actual_temp=actual).as_dict()
 
 
 acc_key = debugger.store_keys("dbg")["accuracy"]
-clean = {acc_key: (1, {"accuracy": {"samples": [_sample(0, 21.0, 20.5)]}})}
+clean = {acc_key: (1, {"accuracy": {"samples": [_accuracy_row(0, 21.0, 20.5)]}})}
 nan = {acc_key: (1, {"accuracy": {"samples": [
-    {**_sample(0, 21.0, 20.5), "predicted_temp": float("nan")}]}})}
-off = {acc_key: (1, {"accuracy": {"samples": [_sample(0, 21.0, 20.5)]}, "junk": 1})}
+    {**_accuracy_row(0, 21.0, 20.5), "predicted_temp": float("nan")}]}})}
+off = {acc_key: (1, {"accuracy": {"samples": [_accuracy_row(0, 21.0, 20.5)]}, "junk": 1})}
 reports = [debugger.store_report(s)[acc_key] for s in (clean, nan, off)]
 R.check(
     "the store self-test names a field off its domain and a leaf the quarantine scrubs, "
@@ -435,9 +435,9 @@ R.check(
 )
 live = AccuracyTracker()
 for minutes in range(3):
-    live.samples.append(AccuracySample.from_dict(_sample(minutes, 21.0, 21.0)))
+    live.samples.append(AccuracySample.from_dict(_accuracy_row(minutes, 21.0, 21.0)))
 stored_acc = {"accuracy": {"samples": [
-    _sample(0, 21.0, 20.0), _sample(15, 21.0, 20.0), {"t": "nope"}]}}
+    _accuracy_row(0, 21.0, 20.0), _accuracy_row(15, 21.0, 20.0), {"t": "nope"}]}}
 monitor = debugger.accuracy_report(stored_acc, live)
 R.check(
     "the monitor self-test re-derives bias from the stored window beside the live one, "
@@ -792,7 +792,7 @@ async def _near_cap():
     hass = _disk_hass(tempfile.gettempdir())
     collector = debugger.DebugCollector(hass, "near", lambda c: c.close())
     collector.started_at = T0
-    collector.rows = [_row(indoor_temp=21.0, prices_rows=96, accuracy_sample=_sample(0, 21.0, 20.5))
+    collector.rows = [_row(indoor_temp=21.0, prices_rows=96, accuracy_sample=_accuracy_row(0, 21.0, 20.5))
                       for _ in range(300)]
     debugger._COLLECTORS[coord] = collector
     saved = debugger.INLINE_CAP_BYTES, debugger.DOWNLOAD_HEADROOM_BYTES
@@ -1095,6 +1095,24 @@ R.check(
     and _check_download(street_replay) == [],
     str(street["debug"]["manifest"].get("replay")),
 )
+# The away option's entity, whatever its domain, leaves no copy of its id. The
+# presence picker admits a binary_sensor, which away.py reads either by a
+# presence/occupancy device class or as a generic away toggle, and either can
+# follow one person. PRIVATE_ENTITY_ID keys on the domain and keeps every
+# other binary_sensor. A binary_sensor under another option (the wood furnace's
+# heat input) is the over-redaction control: it still reaches the download.
+_AWAY_TOGGLE, _WOOD_ON = "binary_sensor.annas_phone_home", "binary_sensor.wood_burner_on"
+_away_kw = {"plant_entry": {"away_presence_entity": _AWAY_TOGGLE,
+                            "external_heat_entity": _WOOD_ON}}
+_away_dl = asyncio.run(_replay_download(**_away_kw))
+_away_blob = json.dumps(_away_dl, default=str)
+R.check(
+    "a binary_sensor chosen as the away toggle leaves the download redacted wherever it sat, "
+    "while another option's binary_sensor survives",
+    _AWAY_TOGGLE not in _away_blob and _WOOD_ON in _away_blob
+    and _away_dl["config"]["away_presence_entity"] == diagnostics_mod.REDACTED,
+    f"download={_AWAY_TOGGLE in _away_blob} control={_WOOD_ON in _away_blob}",
+)
 no_price = asyncio.run(_replay_download(price_source="tibber"))
 R.check(
     "with the Tibber source and no price sensor the replay half is refused as the export "
@@ -1194,6 +1212,61 @@ R.check(
 )
 
 
+# -- the replay keeps what the house grade reads ---------------------------------
+# ``presets.house_grade`` (the coordinator's house score) grades the learned
+# house against the typical house of the entry's own building answers, so a
+# replayed document that dropped one would grade against the default. The keys
+# are those the grade itself reads off the entry, recorded at the call, never a
+# list written here; answers away from every default make each read matter.
+from heatpump_optimizer import presets as presets_mod  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
+
+
+class _ReadKeys(dict):
+    """A config that records every key read through ``get`` or ``[]``."""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.read: set[str] = set()
+
+    def get(self, key, default=None):
+        self.read.add(key)
+        return super().get(key, default)
+
+    def __getitem__(self, key):
+        self.read.add(key)
+        return super().__getitem__(key)
+
+
+_hg_answers = {
+    const_mod.CONF_BUILDING_STRUCTURE: presets_mod.STRUCTURE_MASONRY,
+    const_mod.CONF_BUILDING_ERA: presets_mod.ERA_PRE_1960,
+    const_mod.CONF_BUILDING_FOUNDATION: presets_mod.FOUNDATION_BASEMENT,
+    const_mod.CONF_HEATED_AREA: 230.0,
+}
+_hg_cfg = _ReadKeys(_hg_answers)
+_hg_params = ThermalParameters.from_config(dict(_hg_cfg))
+_hg_full = presets_mod.house_grade(_hg_params, 1.0, _hg_cfg)
+_hg_conf_names = {v for k, v in vars(const_mod).items() if k.startswith("CONF_") and isinstance(v, str)}
+_hg_read = _hg_cfg.read & _hg_conf_names
+_hg_kept = replay_doc.conf_keys(vars(const_mod))
+R.check(
+    "every entry key the house grade reads travels in the replay document's allowlist",
+    bool(_hg_read) and set(_hg_answers) <= _hg_read and _hg_read <= _hg_kept,
+    f"read {sorted(_hg_read)}; missing {sorted(_hg_read - _hg_kept)}",
+)
+_hg_replayed = presets_mod.house_grade(
+    _hg_params, 1.0, {k: v for k, v in _hg_cfg.items() if k in _hg_kept})
+_hg_bare = presets_mod.house_grade(
+    _hg_params, 1.0, {k: v for k, v in _hg_cfg.items() if k not in _hg_read})
+R.check(
+    "so the replayed entry grades the house as the install does; the null: without "
+    "the answers it grades otherwise",
+    _hg_replayed == _hg_full and _hg_bare[0] != _hg_full[0],
+    f"install {_hg_full[0]:.2f}, replayed {_hg_replayed[0]:.2f}, without {_hg_bare[0]:.2f}",
+)
+
+
 # -- replay_doc's rules, each at the inputs that separate its branches ----------
 # The download above drives the rules with one install; these drive the edges it
 # never reaches (a non-dict payload, a malformed series row, a refusal by
@@ -1232,6 +1305,41 @@ R.check(
     all(a == b for _, a, b in _numeric_split)
     and not any(replay_doc.numeric(v) for v in (True, "nan", "inf", float("nan"))),
     f"{[(v, a, b) for v, a, b in _numeric_split if a != b]}",
+)
+# Round-11 D7-s3-04: _pv_time matches drift.utc_instant across naive and zoned instants,
+# even when the host timezone is not UTC.
+import os as _pv_os, time as _pv_time_mod  # noqa: E402
+from heatpump_optimizer import drift as _pv_drift  # noqa: E402
+_pv_time_probes = (
+    datetime(2026, 6, 15, 10, 0),
+    datetime(2026, 6, 15, 10, 0, tzinfo=timezone.utc),
+    datetime(2026, 6, 15, 12, 0, tzinfo=timezone(timedelta(hours=2))),
+    "2026-06-15T10:00:00",
+    "2026-06-15T12:00:00+02:00",
+)
+_pv_old_tz = _pv_os.environ.get("TZ")
+_pv_os.environ["TZ"] = "Asia/Tokyo"
+if hasattr(_pv_time_mod, "tzset"):
+    _pv_time_mod.tzset()
+try:
+    _pv_time_got = [
+        (v, replay_doc._pv_time(v),
+         _pv_drift.utc_instant(datetime.fromisoformat(v) if isinstance(v, str) else v))
+        for v in _pv_time_probes
+    ]
+    _pv_time_bad = [replay_doc._pv_time(v) for v in ("not-a-time", "", None, 123)]
+finally:
+    if _pv_old_tz is None:
+        _pv_os.environ.pop("TZ", None)
+    else:
+        _pv_os.environ["TZ"] = _pv_old_tz
+    if hasattr(_pv_time_mod, "tzset"):
+        _pv_time_mod.tzset()
+R.check(
+    "replay_doc._pv_time matches drift.utc_instant on every probe",
+    all(a == b and a is not None and a.tzinfo is timezone.utc for _, a, b in _pv_time_got)
+    and _pv_time_bad == [None, None, None, None],
+    f"{[(v, a, b) for v, a, b in _pv_time_got if a != b]} bad={_pv_time_bad}",
 )
 # R11-LATE-P2-REPLAY-FINITE: _number is the shape of every numeric attribute
 # and price-series value. It keeps a real number exactly when numeric does.
@@ -1404,6 +1512,45 @@ R.check(
     f"{_leaked if isinstance(_leaked, replay_doc.Refused) else type(_leaked).__name__} "
     f"{_unfit!r}",
 )
+from heatpump_optimizer import diagnostics as _pv_diag  # noqa: E402
+_pv_diag_red = _pv_diag._without_private_ids(("person.alice", ["device_tracker.bob"]))
+_pv_sealed_bad_attr = _sealed(_raw_doc(**{"sensor.a": [["t", "0", 123, None]]}))
+_pv_sealed_empty_fc = _sealed(_raw_doc(**{"sensor.fc": [["t", "0", {"forecast": [], "forecast_unit": "kW"}, None]]}))
+_pv_sealed_non_fc = _sealed(_raw_doc(**{"sensor.fc": [["t", "0", {"unit_of_measurement": "kW"}, None]]}))
+_pv_sealed_good_fc = _sealed(_raw_doc(**{
+    "sensor.fc": [["t", "0", {"detailedForecast": [
+        {"period_start": "2026-06-15T10:00:00+00:00", "pv_estimate": 2.0},
+        {"period_start": "2026-06-15T10:30:00+00:00", "pv_estimate": 3.0},
+    ]}, None]]
+}))
+_pv_p_rows, _pv_p_u, _pv_p_k, _pv_p_err = replay_doc.parse_pv_forecast_attributes({
+    "forecast": [
+        {"start": "2026-06-15T10:00:00+00:00", "end": "2026-06-15T10:00:00+00:00", "value": 1.0},
+        {"start": "2026-06-15T11:00:00+00:00", "end": "bad-end", "value": 2.0},
+        {"start": "2026-06-15T12:00:00+00:00", "end": "2026-06-15T12:30:00+00:00", "value": 4.0},
+    ],
+    "forecast_unit": "kW",
+})
+R.check(
+    "replay_doc PV forecast parser, seal canonicalisation, and diagnostics tuple redaction enforce every shape edge",
+    _pv_diag_red == ["**REDACTED**", ["**REDACTED**"]]
+    and replay_doc.parse_pv_forecast_attributes(None) == (None, None, None, "no_forecast_attribute")
+    and replay_doc.parse_pv_forecast_attributes(123) == (None, None, None, "no_forecast_attribute")
+    and replay_doc.parse_pv_forecast_attributes({"watts": [1, 2]}) == (None, None, None, "invalid_series")
+    and replay_doc.parse_pv_forecast_attributes({"forecast": "bad", "forecast_unit": "kW"}) == (None, None, None, "invalid_series")
+    and replay_doc.parse_pv_forecast_attributes({"forecast": 123, "forecast_unit": "kW"}) == (None, None, None, "invalid_series")
+    and replay_doc.parse_pv_forecast_attributes({"forecast": [{"start": "2026-06-15T10:00:00+00:00", "end": "2026-06-15T11:00:00+00:00", "value": 2.0}]}) == (None, None, None, "no_unit")
+    and replay_doc.parse_pv_forecast_attributes({"forecast": [{"start": "2026-06-15T10:00:00+00:00", "value": 2.0}], "forecast_unit": "kW", "forecast_kind": 123}) == (None, None, None, "invalid_series")
+    and replay_doc.parse_pv_forecast_attributes({"forecast": [{"start": "2026-06-15T10:00:00+00:00", "value": 2.0}], "forecast_unit": "kW", "forecast_kind": "bogus"}) == (None, None, None, "invalid_series")
+    and replay_doc.parse_pv_forecast_attributes({"forecast": [{"start": "2026-06-15T10:00:00+00:00", "value": 2.0}], "forecast_unit": "kW", "forecast_kind": "sample"})[1:] == ("kW", "sample", None)
+    and replay_doc.parse_pv_forecast_attributes({"detailedForecast": [{"period_start": "2026-06-15T10:00:00+00:00", "pv_estimate": 1.0}]}) == (None, None, None, "invalid_series")
+    and _pv_p_err is None and _pv_p_u == "kW" and _pv_p_k == "period" and len(_pv_p_rows or ()) == 1 and _pv_p_rows[0][2] == 4.0
+    and isinstance(_pv_sealed_bad_attr, dict)
+    and isinstance(_pv_sealed_empty_fc, dict) and "forecast_kind" not in (_pv_sealed_empty_fc["states"][replay_doc.hashed_id("sensor.fc", "")][0][2] or {})
+    and isinstance(_pv_sealed_non_fc, dict)
+    and isinstance(_pv_sealed_good_fc, dict) and (_pv_sealed_good_fc["states"][replay_doc.hashed_id("sensor.fc", "")][0][2] or {}).get("forecast_kind") == "period",
+    f"diag={_pv_diag_red!r} rows={_pv_p_rows!r} sealed={(type(_pv_sealed_bad_attr).__name__, type(_pv_sealed_good_fc).__name__)}",
+)
 _homes = [{"entity_id": f"sensor.price_{h}", "platform": "tibber", "unique_id": h,
            "translation_key": "electricity_price"} for h in ("home1", "home2")]
 try:
@@ -1412,14 +1559,15 @@ except replay_doc.Refused as err:
     _none_chosen = err
 R.check(
     "with two live Tibber homes the entry's own price_entity decides, and without one "
-    "the choice is refused with both candidates listed",
+    "the choice is refused by count, naming neither candidate (the bundle carries the "
+    "text; tests/replay.py pins the export's exit listing both)",
     replay_doc.choose_price_entity({"price_entity": "sensor.price_home2"}, _homes,
                                    lambda e: True) == "sensor.price_home2"
     and replay_doc.choose_price_entity({"price_entity": "sensor.price_home2"}, _homes,
                                        lambda e: e.endswith("home1")) == "sensor.price_home1"
     and isinstance(_none_chosen, replay_doc.Refused)
     and "found 2 usable of 2" in str(_none_chosen)
-    and "sensor.price_home1, sensor.price_home2" in str(_none_chosen),
+    and "price_home" not in str(_none_chosen),
     repr(_none_chosen),
 )
 
@@ -1640,15 +1788,15 @@ async def _clean_download(value_pass):
         _value_pass_restore(saved)
 
 
-def _leaves(node, path=""):
+def _walk_leaves(node, path=""):
     """``(path, key or value)`` for every key and every leaf of ``node``."""
     if isinstance(node, dict):
         for key, value in node.items():
             yield f"{path}.{key}", key
-            yield from _leaves(value, f"{path}.{key}")
+            yield from _walk_leaves(value, f"{path}.{key}")
     elif isinstance(node, (list, tuple)):
         for i, value in enumerate(node):
-            yield from _leaves(value, f"{path}[{i}]")
+            yield from _walk_leaves(value, f"{path}[{i}]")
     else:
         yield path, node
 
@@ -1659,7 +1807,7 @@ def _private(text):
 
 def _carrying(download):
     """Every path of ``download`` whose key or value still holds a private value."""
-    return sorted({path for path, leaf in _leaves(download) if _private(leaf)})
+    return sorted({path for path, leaf in _walk_leaves(download) if _private(leaf)})
 
 
 planted_dl = asyncio.run(_planted_download())
@@ -1690,8 +1838,8 @@ R.check(
     _carrying(planted_dl) == [],
     "; ".join(_carrying(planted_dl)),
 )
-_untouched = {(path, repr(leaf)) for path, leaf in _leaves(planted_dl)}
-_moved = [path for path, leaf in _leaves(planted_open)
+_untouched = {(path, repr(leaf)) for path, leaf in _walk_leaves(planted_dl)}
+_moved = [path for path, leaf in _walk_leaves(planted_open)
           if not _private(path) and not _private(leaf) and (path, repr(leaf)) not in _untouched]
 R.check(
     "the null control: every field of the planted download that holds no private value "
@@ -1738,7 +1886,7 @@ R.check(
 
 # -- #2814, P119: the download says when it was taken, and how old each part is --
 # The payload's ``plan_age_minutes`` is the plan's age when the payload was
-# built; the owner's bundle read 0.8 for a plan 14 minutes old at the export.
+# built; the live bundle read 0.8 for a plan 14 minutes old at the export.
 # The finished collection's rows are as old as the collection's end, which the
 # manifest did not say: ``days`` is the configured length.
 from heatpump_optimizer import drift  # noqa: E402
@@ -2186,6 +2334,8 @@ _PRECEDENCE_ROWS = [
      lambda r, k: r.read(k)),
     ("implausible", CONF_FLOW_METER_ENTITY, "-1", "kg/s",
      lambda r, k: r.read_flow_kg_s(k)),
+    ("no_flow", CONF_FLOW_METER_ENTITY, "0", "kg/s",
+     lambda r, k: r.read_flow_kg_s(k, min_kg_s=0.02)),
     ("unknown_unit", CONF_POWER_ENTITY, "2", "furlong",
      lambda r, k: r.read_power_kw(k)),
     ("unknown_value", CONF_OUTDOOR_TEMP_ENTITY, "banana", None,
@@ -2776,7 +2926,7 @@ R.check(
 
 
 def _boom_doc(*_a, **_k):
-    raise RuntimeError("history broke")
+    raise RuntimeError("history broke reading sensor.price_home1")
 
 
 _saved_doc = debugger.replay_document
@@ -2796,12 +2946,31 @@ async def _no_entry():
 
 
 _bare = asyncio.run(_no_entry())
+
+
+def _boom_history(*_a, **_k):
+    raise RuntimeError("query failed for sensor.price_home1")
+
+
+_saved_history = debugger.recorder_history.get_significant_states
+debugger.recorder_history.get_significant_states = _boom_history
+try:
+    _unqueried = asyncio.run(_replay_download(raw=True))
+finally:
+    debugger.recorder_history.get_significant_states = _saved_history
+R.check(
+    "a recorder history query that fails leaves the manifest saying the recorder could not "
+    "be read, by the error's class and not its text (which named an id)",
+    _unqueried["replay"] is None
+    and _unqueried["manifest"]["replay"] == "the recorder could not be read: RuntimeError",
+    str(_unqueried["manifest"].get("replay")),
+)
 R.check(
     "a replay half that fails to build leaves the manifest saying the recorder could not "
-    "be read and the bundle fitted without it; with no entry the bundle is not fitted "
-    "and has no replay half",
+    "be read, by the error's class and not its text (which named an id), and the bundle "
+    "fitted without it; with no entry the bundle is not fitted and has no replay half",
     _broke["replay"] is None
-    and _broke["manifest"]["replay"] == "the recorder could not be read: RuntimeError('history broke')"
+    and _broke["manifest"]["replay"] == "the recorder could not be read: RuntimeError"
     and _bare["replay"] is None and _bare["manifest"]["replay"] is None
     and _bare["manifest"]["dropped"] == [],
     f"{_broke['manifest'].get('replay')} {_bare['manifest'].get('replay')}",

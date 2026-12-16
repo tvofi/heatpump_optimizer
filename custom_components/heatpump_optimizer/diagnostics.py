@@ -38,9 +38,9 @@ setup one.
 R9-UX-7 (#1795) adds what the published payload says about the last cycle:
 the last diagnosis, the input states, a plan summary (counts and totals, no
 per-step series) and the learning view. Two kinds of entity id are an
-exception to "ids are kept": a ``person.*`` id names a member of the
-household and a ``calendar.*`` id a family calendar, and the away and
-holiday options hold them. They are redacted wherever they appear, inside a
+exception to "ids are kept": a ``person.*`` or ``device_tracker.*`` id names
+a member of the household and a ``calendar.*`` id a family calendar, and the
+away and holiday options hold them (``PRIVATE_ENTITY_ID``). They are redacted wherever they appear, inside a
 message string too, because an input problem echoes the id it is about.
 
 R10-DIAG-REDACT: a keyed pass removes a value only under its key, and D15's
@@ -56,7 +56,7 @@ leak check does not, so a two-letter name cannot blank every word holding it.
 summary's ``plan_age_minutes`` is measured at that instant from
 ``last_optimization``. The published value is the age when the payload was
 built, up to one optimisation interval earlier, so a 14-minute-old plan read
-0.8 in the owner's bundle.
+0.8 in the live bundle.
 
 Its residue: the input watchdog's view is judged at the export -- every age,
 including the age its problem messages render, and both verdicts beside them,
@@ -80,7 +80,10 @@ from homeassistant.util import dt as dt_util
 from . import heat_curve
 from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_hold, fault_log, flow_anchor, frost_hold
 from . import pump_arbiter, replay_doc, room_record
-from .const import CONF_COP_SCALE, CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID
+from .const import (
+    CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_RETURN_ENTITY, CONF_COP_SCALE, CONF_HOLIDAY_CALENDAR_ENTITY,
+    CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
+)
 from .drift import stored_age_seconds
 from .inputs import OUTRANKS_STALE, describe_problem, health_summary
 from .thermal_model import probe_install
@@ -94,14 +97,23 @@ from .payload import LearningView
 
 _LOGGER = logging.getLogger(__name__)
 
+#: The options holding the household's away entities. The presence picker admits
+#: a binary_sensor, which away.py reads by a presence device class or as a generic
+#: away toggle, and either can follow one person. PRIVATE_ENTITY_ID keys on the
+#: domain and keeps every other binary_sensor, so these go by key. The keyed
+#: passes then remove each value wherever else it appears.
+AWAY_ENTITY_KEYS = frozenset({
+    CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_RETURN_ENTITY, CONF_HOLIDAY_CALENDAR_ENTITY})
+
 #: Keys whose values never leave the instance, at any depth: the Tibber
 #: credential, the location (``LOCATION_KEYS``), and the entry name, which is
 #: free text the user typed and
 #: which nothing outside the config flow's entry title reads. Redacting
 #: ``name`` at any depth is deliberate even though it is a common key --
 #: blanking an internal label a future summary adds is a far cheaper failure
-#: than publishing a household name, and a privacy control fails safe.
-TO_REDACT = {CONF_TIBBER_TOKEN, CONF_NAME, *LOCATION_KEYS}
+#: than publishing a household name, and a privacy control fails safe. The away
+#: options' entities go by key whatever their domain (``AWAY_ENTITY_KEYS``).
+TO_REDACT = {CONF_TIBBER_TOKEN, CONF_NAME, *LOCATION_KEYS, *AWAY_ENTITY_KEYS}
 
 #: The input watchdog's published keys (the coordinator's input health view).
 INPUT_KEYS = (
@@ -118,12 +130,12 @@ INPUT_KEYS = (
 
 
 def _without_private_ids(value: Any) -> Any:
-    """``value`` with every person and calendar entity id redacted, at any depth."""
+    """``value`` with every ``PRIVATE_ENTITY_ID`` entity id redacted, at any depth."""
     if isinstance(value, str):
         return PRIVATE_ENTITY_ID.sub(REDACTED, value)
     if isinstance(value, Mapping):
         return {key: _without_private_ids(item) for key, item in value.items()}
-    if isinstance(value, list):
+    if isinstance(value, (list, tuple)):
         return [_without_private_ids(item) for item in value]
     return value
 
@@ -156,6 +168,18 @@ def _without_values(value: Any, private: frozenset[str]) -> Any:
     # Any other leaf is matched whole, by its text. A flag's, "True", and
     # None's are shorter than any value searched for.
     return REDACTED if str(value) in private else value
+
+
+def redacted(payload: dict[str, Any], sources: Any) -> dict[str, Any]:
+    """``payload`` through every pass an export takes: person and calendar ids,
+    each ``TO_REDACT`` key at any depth, then every value ``sources`` holds
+    under such a key wherever else it appears. The one composition the
+    download and the settings text (``settings_index``) share, so the two
+    cannot redact differently."""
+    out: dict[str, Any] = _without_values(
+        async_redact_data(_without_private_ids(payload), TO_REDACT),
+        frozenset(_private_values(sources)))
+    return out
 
 
 def _over_age(problem: Any) -> bool:
@@ -413,12 +437,10 @@ async def async_get_config_entry_diagnostics(
     # summary starts carrying is covered without a second decision here --
     # the debug bundle's payload snapshots and store documents included. The
     # value pass then finds what they removed under any other key.
-    private = frozenset(_private_values([dict(entry.data), dict(entry.options)]))
+    sources = [dict(entry.data), dict(entry.options)]
 
     def redact(payload: dict[str, Any]) -> dict[str, Any]:
-        redacted: dict[str, Any] = _without_values(
-            async_redact_data(_without_private_ids(payload), TO_REDACT), private)
-        return redacted
+        return redacted(payload, sources)
 
     # Every key but the debug bundle, redacted first: the passes are idempotent,
     # so the last one over the whole file cannot grow what is measured here.

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory CMP_BOUND ed2d6ba6",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        solar_peak_mask = solar_radiation > 200.0",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`solar_peak_mask = solar_radiation >= 200.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

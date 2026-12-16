@@ -5,8 +5,9 @@ Run: python3 -I tools/audit/seat/remerge_main_selftest.py
 
 Copies remerge_main.sh, pr_args.sh and gh_read.py into a throwaway repo beside a
 bare origin, with a fake `gh` and a fake tools/pr/app_push.sh that prints PUSHED
-only when the worktree is attached to the branch (as the real one refuses a
-detached HEAD). The detached case must end non-zero with `REMERGE FAILED ... at
+unless REFUSE_PUSH is set, the detached case's refusal (the real one refuses a
+detached HEAD; remerge_main.sh now attaches the worktree with `checkout -B`
+before it pushes, so the stub cannot read the refusal off the worktree). The detached case must end non-zero with `REMERGE FAILED ... at
 push`; the attached case must end 0 (null control). --mutant plants the old
 tail (RESULT with no exit) and expects the detached case to be seen passing,
 i.e. the self-test to fail.
@@ -41,13 +42,18 @@ def sh(*a, cwd=None, env=None):
     return subprocess.run(a, cwd=cwd, capture_output=True, text=True, env={**throwaway_git_env(), **(env or {})})
 
 
-def case(root, script, detached, main_adds=None, env=None):
-    """One remerge of fix/x. main_adds: a path committed on the origin's main after the clone, so
-    the checkout holding the tools is behind origin/main by one commit touching it."""
+def case(root, script, detached, main_adds=None, env=None, promote=True):
+    """One remerge of fix/x. main_adds: a path committed on the origin's main after the clone and,
+    with `promote`, toolchain/stable moved to it, so the checkout holding the tools is behind the
+    promoted ref by one commit touching it."""
     o, r, w = root / "o", root / "r", root / "w"
     for d in (o, r, w):
         shutil.rmtree(d, ignore_errors=True)
     throwaway_git_init(o, "-q", "-b", "main")
+    for drv in ("tests/env_drift.py", "tools/merge/ledger_merge.py"):  # merge_main_with_drivers' installers, stubbed
+        (o / drv).parent.mkdir(parents=True, exist_ok=True)
+        (o / drv).write_text("")
+    sh("git", "add", "tests", "tools", cwd=o)
     for name, branch in (("a", None), ("b", "fix/x"), ("c", "main")):
         if branch and branch != "main":
             sh("git", "checkout", "-q", "-b", branch, cwd=o)
@@ -56,14 +62,15 @@ def case(root, script, detached, main_adds=None, env=None):
         (o / name).write_text(name)
         sh("git", "add", name, cwd=o)
         sh("git", "commit", "-qm", name, cwd=o)
+    sh("git", "branch", "toolchain/stable", "main", cwd=o)  # the promoted tools ref pr_tools_fresh reads
     throwaway_git_clone(o, r, "-q")
-    for f in ("pr_args.sh", "gh_read.py"):
+    for f in ("pr_args.sh", "gh_read.py", "toolchain.py"):
         (r / "tools/audit/seat").mkdir(parents=True, exist_ok=True)
         shutil.copy(SEAT / f, r / "tools/audit/seat" / f)
     (r / "tools/audit/seat/remerge_main.sh").write_text(script)
     (r / "tools/pr").mkdir(parents=True, exist_ok=True)
     (r / "tools/pr/app_push.sh").write_text(
-        '#!/bin/bash\nW=$3\nif git -C "$W" symbolic-ref -q HEAD >/dev/null; then echo PUSHED; '
+        '#!/bin/bash\nif [ -z "${REFUSE_PUSH:-}" ]; then echo PUSHED; '
         'else echo "REFUSE: worktree HEAD is not the committed tip"; fi\n')
     (r / "tests").mkdir(exist_ok=True)
     (r / "tests/env_drift.py").write_text("")
@@ -86,9 +93,11 @@ def case(root, script, detached, main_adds=None, env=None):
         (o / main_adds).write_text("main moved\n")
         sh("git", "add", main_adds, cwd=o)
         sh("git", "commit", "-qm", "main: " + main_adds, cwd=o)
+        if promote:
+            sh("git", "branch", "-f", "toolchain/stable", "main", cwd=o)
     before = sh("git", "rev-parse", "HEAD", cwd=w).stdout
     run = sh("bash", "tools/audit/seat/remerge_main.sh", "1", str(w), "fix/x", str(body), cwd=r,
-             env={"PATH": f"{bindir}:{os.environ['PATH']}", **(env or {})})
+             env={"PATH": f"{bindir}:{os.environ['PATH']}", **({"REFUSE_PUSH": "1"} if detached else {}), **(env or {})})
     run.unmoved = sh("git", "rev-parse", "HEAD", cwd=w).stdout == before
     return run
 
@@ -126,10 +135,11 @@ def fork_case(root, script, mode, head_repo=FORK):
     sh("git", "update-ref", "refs/pull/1/head", "HEAD", cwd=o)
     sh("git", "checkout", "-q", "main", cwd=o)
     commit("c", "main")
+    sh("git", "branch", "toolchain/stable", "main", cwd=o)
     refs = lambda: sh("git", "for-each-ref", "--format=%(refname) %(objectname)", cwd=o).stdout  # noqa: E731
     before = refs()
     throwaway_git_clone(o, r, "-q")
-    for f in ("pr_args.sh", "gh_read.py"):
+    for f in ("pr_args.sh", "gh_read.py", "toolchain.py"):
         (r / "tools/audit/seat").mkdir(parents=True, exist_ok=True)
         shutil.copy(SEAT / f, r / "tools/audit/seat" / f)
     (r / "tools/audit/seat/remerge_main.sh").write_text(script.replace("sleep 5;", ""))
@@ -191,22 +201,25 @@ def main():
         stale = case(root, script, False, "tools/pr/zz")
         stale_seat = case(root, script, False, "tools/audit/seat/zz")
         docs = case(root, script, False, "docs/zz")
+        unpromoted = case(root, script, False, "tools/pr/zz", promote=False)
         allow = case(root, script, False, "tools/pr/zz", {"HPO_ALLOW_STALE_TOOLS": "1"})
         fork = fork_checks(root, script)
     checks = {
         "a refused push (detached worktree) exits non-zero and says REMERGE FAILED at push":
             det.returncode != 0 and "REMERGE FAILED 1 at push" in det.stdout,
         "null control: the attached worktree pushes and exits 0": att.returncode == 0 and "PUSHED" in att.stdout,
-        # PC-1113-10's first addendum: the tools' checkout behind origin/main under tools/ (pr_tools_fresh)
-        "a checkout behind origin/main by a commit under tools/pr refuses: one REMERGE FAILED line at fresh "
+        # PC-1113-10's first addendum: the tools' checkout behind the promoted ref (pr_tools_fresh)
+        "a checkout behind toolchain/stable by a commit under tools/pr refuses: one REMERGE FAILED line at fresh "
         "naming STALE CHECKOUT and the count, nothing merged or pushed":
             stale.returncode != 0 and "PUSHED" not in stale.stdout and stale.unmoved
-            and any(ln.startswith("REMERGE FAILED 1 at fresh: STALE CHECKOUT ") and "by 1 commit(s)" in ln
-                    for ln in stale.stdout.splitlines()),
+            and any(ln.startswith("REMERGE FAILED 1 at fresh: STALE CHECKOUT ") and " behind toolchain/stable "
+                    in ln and "by 1 commit(s)" in ln for ln in stale.stdout.splitlines()),
+        "null control: origin/main ahead under tools/pr with no promotion is no refusal; the remerge pushes":
+            unpromoted.returncode == 0 and "PUSHED" in unpromoted.stdout and "STALE CHECKOUT" not in unpromoted.stdout,
         "... and under tools/audit/seat alike":
             stale_seat.returncode != 0 and "REMERGE FAILED 1 at fresh: STALE CHECKOUT" in stale_seat.stdout
             and "PUSHED" not in stale_seat.stdout,
-        "null control: origin/main ahead only under docs/ is no refusal; the remerge pushes":
+        "null control: a promotion only under docs/ is no refusal; the remerge pushes":
             docs.returncode == 0 and "PUSHED" in docs.stdout and "STALE CHECKOUT" not in docs.stdout,
         "HPO_ALLOW_STALE_TOOLS=1 names the stale tools in a NOTICE and goes on to the push":
             allow.returncode == 0 and "PUSHED" in allow.stdout and "remerge: NOTICE: STALE CHECKOUT" in allow.stdout,

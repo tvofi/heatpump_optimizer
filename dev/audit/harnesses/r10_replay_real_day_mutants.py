@@ -13,7 +13,7 @@ must turn red, and the unmutated copy (the null) must be all green.
 The fast tier runs, per mutant, ``tests/replay.py``'s ``controls()``,
 ``sanitiser_checks()`` over the committed fixtures and
 ``synthetic_reproduces()`` in a fresh interpreter -- seconds each. The slow
-tier (``--replay``) replays ``tests/replay/owner-2026-10-30-away.json``
+tier (``--replay``) replays ``tests/replay/install-away.json``
 through ``tests/replay.py --one`` for the mutants only a recorded day can see
 (the controls never run ``run_fixture``), minutes each.
 
@@ -48,7 +48,7 @@ def repo_root(start):
 
 ROOT = repo_root(__file__)
 COPIED = ("tests", "tools", "custom_components")
-OWNER = "tests/replay/owner-2026-10-30-away.json"
+OWNER = "tests/replay/install-away.json"
 MARK = "<<<replay-json>>>"  # tests/replay.py MARK
 
 EXPORT, CUT, LANE = "tools/replay/export.py", "tools/replay/cut_day.py", "tests/replay.py"
@@ -158,7 +158,7 @@ FAST = [
      '"away": [\n   [\n    "2026-10-30T15:42:54.058467+00:00",\n    true,\n'
      '    "2026-10-31T19:00:00+00:00"\n   ],\n   [\n    "2026-10-30T18:39:25.778625+00:00",\n'
      '    false,\n    null\n   ]\n  ],',
-     '"away": [],', "away_coverage:owner-2026-10-30-away.json"),
+     '"away": [],', "away_coverage:install-away.json"),
     ("no commanded cycle required", LANE,
      "        if not any(o.get(\"commanded_return\") for o in observations):\n",
      "        if False:\n", "control:away:coverage_needs_a_commanded_cycle"),

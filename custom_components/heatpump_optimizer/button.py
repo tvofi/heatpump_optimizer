@@ -179,8 +179,8 @@ class SystemIdentificationButton(_OptimizerButtonBase):
             raise ServiceValidationError(
                 f"System identification was not armed for {self._entry.entry_id}: {refused}",
                 translation_domain=DOMAIN,
-                translation_key="system_identification_not_armed",
-                translation_placeholders={"entry_ids": self._entry.entry_id, "reason": refused},
+                translation_key=f"system_identification_not_armed_{refused.key}",
+                translation_placeholders={"entry_ids": self._entry.entry_id, **refused.values},
             )
 
 
@@ -266,11 +266,15 @@ class DiagnoseIntervalButton(_OptimizerButtonBase):
         try:
             await self.coordinator.async_diagnose_interval()
         except ProcessWorkerUnavailable as err:
+            # The worker's own text is for the log, not the user's language.
+            _LOGGER.warning(
+                "The interval diagnosis could not run for %s: %s", self._entry.entry_id, err
+            )
             raise HomeAssistantError(
-                f"The interval diagnosis could not run for {self._entry.entry_id}: {err}",
+                f"The interval diagnosis could not run for {self._entry.entry_id}",
                 translation_domain=DOMAIN,
                 translation_key="diagnose_interval_failed",
-                translation_placeholders={"entry_ids": self._entry.entry_id, "error": str(err)},
+                translation_placeholders={"entry_ids": self._entry.entry_id},
             ) from err
 
 

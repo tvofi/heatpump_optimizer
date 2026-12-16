@@ -93,6 +93,7 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa:
 from heatpump_optimizer import coordinator as _coord_mod  # noqa: E402
 from heatpump_optimizer import store as _store  # noqa: E402
 from heatpump_optimizer import price_tiles as _price_tiles_mod  # noqa: E402
+from heatpump_optimizer import price_model as _price_model  # noqa: E402
 from heatpump_optimizer.store import QuarantiningStore, _sanitize  # noqa: E402
 from homeassistant.util import dt as _dt_util  # noqa: E402
 from homeassistant.helpers import storage as _storage  # noqa: E402
@@ -199,6 +200,25 @@ R.check(
     _absurd == {"f": None, "i": None, "j": None, "s": None, "k": [None]},
     f"scrubbed={_absurd!r}",
 )
+# The int arm's bound is inclusive, as the float arm's (``-1e15`` above):
+# an int of magnitude exactly ``ABSURD`` is poisoned, one below is kept.
+_int_edge = _sanitize({"at": int(_store.ABSURD), "neg": -int(_store.ABSURD), "below": int(_store.ABSURD) - 1})
+R.check(
+    "an int of magnitude exactly ABSURD is quarantined and one below is kept (the int bound is inclusive)",
+    _int_edge == {"at": None, "neg": None, "below": int(_store.ABSURD) - 1},
+    f"scrubbed={_int_edge!r}",
+)
+# The shortest instant leaf, ``YYYY-MM-DDTHH:MM`` (16 characters), is bounded
+# beyond the clock and kept inside it. A date-only day key is no instant.
+_bi_bound = _dt.datetime(2026, 1, 1, tzinfo=_dt.timezone.utc)
+_bi_got = [_store._bound_instants(v, _bi_bound, "probe")
+           for v in ("2030-01-01T00:00", "2025-06-01T12:00", "2030-01-01")]
+R.check(
+    "a minute-precision stamp (16 characters) beyond the clock is bounded; inside it, "
+    "and a date-only key, are kept",
+    _bi_got == ["2026-01-01T00:00:00", "2025-06-01T12:00", "2030-01-01"],
+    f"bounded={_bi_got!r}",
+)
 
 
 # ---------------------------------------------------------------------------
@@ -211,6 +231,8 @@ def _build_coord() -> HeatPumpOptimizerCoordinator:
         const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
         const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
         const.CONF_DHW_TANK_VOLUME: 180.0,
+        # A displace sink: without one the stored curve learner is not loaded.
+        const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set",
     }
     return HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
 
@@ -257,6 +279,7 @@ def _healthy_payloads() -> dict[str, dict]:
         from heatpump_optimizer import boost, away
         run(boost.persist(coord))
         run(away.persist_override(coord, coord._away_state))
+        run(boost.set_hybrid_source(coord, {"hybrid_source_enabled": True}, enabled=False, manual=True))
     except Exception as exc:  # pragma: no cover - diagnostic only
         print("note: boost/away persist skipped: %r" % (exc,))
     try:
@@ -269,6 +292,10 @@ def _healthy_payloads() -> dict[str, dict]:
     from heatpump_optimizer import duty_switch
     duty_switch.record_for(coord).learner.directions["dhw_space"].book(
         _dt.datetime(2026, 1, 1, 12, 0, 0, tzinfo=_dt.timezone.utc), True, 480.0)
+    # The learned hot-water approach's record (R11-OUTSIDE-DHW-APPROACH-LEARNER): samples, flag, tally.
+    from heatpump_optimizer import dhw_approach
+    duty_switch.record_for(coord).learner.approach = dhw_approach.Approach(
+        (dhw_approach.Sample(12.0, True, False),), True, 1)
     run(duty_switch._persist(duty_switch.record_for(coord)))
     from heatpump_optimizer import off_restore
     _off = run(off_restore._armed_record(coord.hass, coord.entry))
@@ -276,6 +303,7 @@ def _healthy_payloads() -> dict[str, dict]:
     run(off_restore._save(_off))
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
+    run(_save_slab_state(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     disk = {k: json.loads(v) for k, v in _storage._DISK.items()}
@@ -504,6 +532,18 @@ async def _load_fault_log(coord):
     await fault_log.async_setup(coord.hass, coord.entry, EntryConfig.from_mapping(_FAULT_LOG_CONFIG))
 
 
+async def _load_slab_state(coord):
+    """The slab record's one reader, the first seed, installed as the first cycle installs it (#4239)."""
+    ctx = _coord_mod._ctx_of(coord)
+    state = ctx._current_state
+    state.slab_temperature = await coord.slab_keep.async_first_seed(_dt_util.now(), state, ctx._thermal_params)
+
+
+async def _save_slab_state(coord):
+    """Seed both fields: the live slab noted now, which the first note writes (#4239)."""
+    await coord.slab_keep.async_note_cycle(_coord_mod._ctx_of(coord)._current_state.slab_temperature, _dt_util.now())
+
+
 async def _save_fault_log(coord):
     """Seed every field: two closed rows (one late, one with no code), the tally and an open row."""
     from heatpump_optimizer import fault_log
@@ -532,6 +572,7 @@ LOADERS = {
     "dhw_legionella": lambda c: c._legionella.async_load(),
     "boost": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_session(c, c._adopt_away_override, c._config, c._entity_state),
     "away": lambda c: __import__("heatpump_optimizer.away", fromlist=["x"]).restore_override(c, c._adopt_away_override, c._config, c._entity_state),
+    "hybrid_source": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_session(c, c._adopt_away_override, {**c._config, "hybrid_source_enabled": True}, c._entity_state),
     "pump_duty": lambda c: __import__("heatpump_optimizer.pump_arbiter", fromlist=["x"])._load(c),
     "duty_switch": lambda c: (lambda m: m._load(m.record_for(c)))(__import__("heatpump_optimizer.duty_switch", fromlist=["x"])),
     "notifier": _load_notifier,
@@ -539,6 +580,7 @@ LOADERS = {
     "off_restore": lambda c: __import__("heatpump_optimizer.off_restore", fromlist=["x"])._armed_record(c.hass, c.entry),
     "room_history": lambda c: (lambda m: m._load(m._record_for(c)))(__import__("heatpump_optimizer.room_record", fromlist=["x"])),
     "fault_log": _load_fault_log,
+    "slab_state": _load_slab_state,
 }
 
 R.check(
@@ -615,6 +657,8 @@ def _kinds_arm() -> None:
         ("day refuses a ten-character value that does not parse",
          dom("day"), "2026-13-45", False),
         ("day refuses a compact date of another length", dom("day"), "20260101", False),
+        ("day refuses a non-padded date strptime reads", dom("day"), "2026-1-5", False),
+        ("day refuses an ISO week date of ten characters", dom("day"), "2026-W01-1", False),
         ("day admits an ISO day", dom("day"), "2026-01-31", True),
         ("month refuses a seven-character value that does not parse",
          dom("month"), "2026-13", False),
@@ -633,6 +677,33 @@ def _kinds_arm() -> None:
         if _store.in_domain(domain, value, (label, domain, value, want) in keys) is not want
     ]
     R.check("each kind's shape and parse conjuncts decide alone", not bad, f"{bad}")
+
+    # The day rule's domain (R11-SEAM-store-cells-loaders-P2 block): a generated
+    # corpus of every day 2000..2030 as the writer stores it (date.isoformat),
+    # and of each seventh day spelt every other way a parse may read it. The
+    # rule admits a value exactly when it is a writer's day.
+    writer, day = set(), _dt.date(2000, 1, 1)
+    while day.year < 2031:
+        writer.add(day.isoformat())
+        day += _dt.timedelta(days=1)
+    corpus = sorted(writer)
+    for text in corpus[::7]:
+        y, m, d = text.split("-")
+        when = _dt.date.fromisoformat(text)
+        iy, iw, wd = when.isocalendar()
+        corpus += [f"{y}-{int(m)}-{int(d)}", f"{y}-{m}-{int(d)}", f"{y}-{int(m)}-{d}", f"{y}{m}{d}",
+                   f"{y}/{m}/{d}", f" {text}", f"{text} ", f"{text}T00:00", f"+{text}", f"{text}\n",
+                   f"{iy}-W{iw:02d}-{wd}", f"{iy}W{iw:02d}{wd}", f"{y}-{when.timetuple().tm_yday:03d}",
+                   "".join(chr(0xFF10 + int(c)) if c.isdigit() else c for c in text)]
+    corpus += ["", "x", "2026-02-30", None, 2, True, b"2026-01-01", ["2026-01-01"]]
+    day_rule = _price_model.is_iso_day
+    wrong = [v for v in corpus if day_rule(v) != (isinstance(v, str) and v in writer)]
+    shared = [v for v in corpus if _store.in_domain(dom("day"), v) != (v is not None and v != "" and day_rule(v))]
+    print(f"RESULT day_rule_corpus={len(corpus)} count")
+    R.check(
+        "the day rule admits exactly the writer's days, and the store's day domain is that rule",
+        len(writer) == 11323 and not wrong and not shared, f"wrong={wrong[:5]} shared={shared[:5]}",
+    )
 
     # The debug row's accuracy-sample declarations are the sample's own fields,
     # read off the production row (AccuracySample.as_dict), never another
@@ -841,7 +912,7 @@ def _native_alias_check() -> None:
 
     Home Assistant 2026.11 moved the climate temperature API to the native
     names and made the old ones deprecated wrappers, which log for every
-    class still defining them; the supported floor (2025.2.0) has no native
+    class still defining them; the floor hacs.json declares has no native
     names and reads only the old ones. One stub entity, defining only the
     native members, is built against a base class of each shape: without
     the native names the three old names must be the scrubbed native
@@ -1289,11 +1360,20 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     coord._away_state.override_active = True
     coord._away_state.override_return_iso = (_A4_NOW + _dt.timedelta(hours=20)).isoformat()
     run(away.persist_override(coord, coord._away_state))
+    # Both hybrid flags off their defaults, so a loader keeping either default is seen.
+    run(boost.set_hybrid_source(coord, {"hybrid_source_enabled": True}, enabled=False, manual=True))
     arbiter = importlib.import_module("heatpump_optimizer.pump_arbiter")
-    arbiter.state_for(coord).written["dhw_setpoint"] = (55.0, t0)
+    # Every slot the record holds, so each (value, at) declaration is swept.
+    record = importlib.import_module("heatpump_optimizer.arbiter_record")
+    arbiter.state_for(coord).written.update({
+        "mode": (sorted(record.OWN_MODES)[0], t0), "dhw_setpoint": (55.0, t0),
+        "space_setpoint": (21.0, t0), "silent": (True, t0),
+        **{key: (1, t0) for key in sorted(record.NIGHT_KEYS)}})
     run(arbiter._persist(coord))
     duty = importlib.import_module("heatpump_optimizer.duty_switch")
     duty.record_for(coord).learner.directions["dhw_space"].book(t0, True, 480.0)
+    approach = importlib.import_module("heatpump_optimizer.dhw_approach")
+    duty.record_for(coord).learner.approach = approach.Approach((approach.Sample(12.0, True, False),), True, 1)
     run(duty._persist(duty.record_for(coord)))
     off = importlib.import_module("heatpump_optimizer.off_restore")
     held = run(off._armed_record(coord.hass, coord.entry))
@@ -1304,6 +1384,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(off._save(held))
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
+    run(_save_slab_state(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     disk = {k: json.loads(v) for k, v in _storage._DISK.items()}
@@ -1575,6 +1656,7 @@ def _with_instants(payload, when, zone):
 #: opts out, fails the arm: an exemption is reviewed, never inferred.
 LEAD_OPT_OUTS = {
     "away": "the user-set return time; no system maximum exists",
+    "hybrid_source": "two user switches and no instant: nothing to bound",
     "notifier": "a manual plan's expiry, the owner's instant, is a key; bounding it rewrites the key",
 }
 
@@ -1932,7 +2014,7 @@ def _a6_enrich(coord, t0) -> None:
     coord._ledger.add(t0 - _dt.timedelta(days=40), "spot", kwh=3.0, sek=4.0)
     coord._month_reports["2025-12"] = coord._freeze_month_report("2025-12")
     coord._score_day = {"day": ld, "kwh": 2.0, "sek": 3.0, "spot_sum": 4.0, "spot_h": 2.0,
-                        "free_streak": 1.0}
+                        "kwh_lo": 1.0, "sek_lo": 1.0, "free_streak": 1.0}
     coord._operation_score = 72.0
     coord._start_counter.months["2026-01"] = 3
     coord._start_counter.lifetime = 9
@@ -1980,6 +2062,7 @@ def _a6_savers():
         "dhw_legionella": lambda c: c._legionella.async_save(),
         "boost": lambda c: mod("boost").persist(c),
         "away": lambda c: mod("away").persist_override(c, c._away_state),
+        "hybrid_source": lambda c: mod("boost").set_hybrid_source(c, {"hybrid_source_enabled": True}),
         "pump_duty": lambda c: mod("pump_arbiter")._persist(c),
         "duty_switch": lambda c: mod("duty_switch")._persist(mod("duty_switch").record_for(c)),
         "notifier": _save_notifier,
@@ -1987,6 +2070,7 @@ def _a6_savers():
         "off_restore": lambda c: mod("off_restore")._save(mod("off_restore")._RECORDS[c.entry]),
         "room_history": lambda c: mod("room_record")._persist(mod("room_record")._record_for(c)),
         "fault_log": lambda c: mod("fault_log")._save(mod("fault_log")._RECORDS[c.entry]),
+        "slab_state": _save_slab_state,
     }
 
 
@@ -2105,97 +2189,13 @@ def _a6_sampled(seed, path) -> bool:
 _A6_WRONG = (None, "x", [1])
 _A6_GONE = object()  # a leaf the load dropped
 
-#: The cell-only declarations whose bad value already cost other leaves when the
-#: cell half of the cost sweep landed (R11-OUTSIDE-HONEST-METERED-FLOOR p2, at
-#: head 2469c526), each with the most other leaves it cost. Each owes a
-#: ``whole=`` reason or a loader that keeps its neighbours (Carry:
-#: R11-INTAKE-R10-RESIDUE). The sweep refuses a cell-only field missing here
-#: that costs any other leaf, one listed here whose cost grew past its entry,
-#: and an entry whose field no longer costs one (stale: delete it).
-_A6_CELL_SPENT = {
-    "accuracy:accuracy/draw/idle/#": 1,
-    "accuracy:accuracy/lead_pending/#/#": 2,
-    "accuracy:accuracy/samples/#/t": 11,
-    "accuracy:comfort/configured_weight": 8,
-    "accuracy:comfort/evidence": 7,
-    "accuracy:comfort/history/#/delta_c": 1,
-    "accuracy:comfort/history/#/indoor_temp": 1,
-    "accuracy:comfort/history/#/planned_setpoint": 1,
-    "accuracy:comfort/history/#/relative_price": 1,
-    "accuracy:comfort/history/#/t": 1,
-    "accuracy:comfort/learned_weight": 8,
-    "accuracy:comfort/overrides": 7,
-    "accuracy:defrost/counts/#/#": 1,
-    "accuracy:defrost/duty/#/#": 2,
-    "accuracy:defrost/duty_counts/#/#": 2,
-    "accuracy:defrost/factors/#/#": 1,
-    "accuracy:dhw_accuracy/lead_pending/#/#": 2,
-    "accuracy:dhw_accuracy/samples/#/t": 11,
-    "accuracy:peaks/peaks/#": 3,
-    "accuracy:peaks/window_factor": 3,
-    "accuracy:peaks/window_samples": 2,
-    "accuracy:peaks/window_sum": 2,
-    "accuracy:peaks/window_weight": 3,
-    "accuracy:peaks/window_wsum": 3,
-    "away:migrated_helpers": 2,
-    "debug:snapshots/#/cycle": 2,
-    "debug:snapshots/#/data": 2,
-    "debug:snapshots/#/t": 2,
-    "dhw_draws:reservoirs/evening/#": 2,
-    "dhw_draws:reservoirs/morning/#": 1,
-    "dhw_legionella:last_attempt": 1,
-    "ledger:fuse_advisor/candidate_fuse_a": 8,
-    "ledger:fuse_advisor/candidate_kw": 8,
-    "ledger:fuse_advisor/comfort_shortfall_c": 8,
-    "ledger:fuse_advisor/cost_delta_sek_month": 8,
-    "ledger:fuse_advisor/current_fuse_a": 8,
-    "ledger:fuse_advisor/feasible": 8,
-    "ledger:fuse_advisor/month": 8,
-    "ledger:fuse_advisor/worst_margin_kw": 8,
-    "ledger:ledger/months/2025-12/lines/spot/kwh": 1,
-    "ledger:ledger/months/2025-12/lines/spot/sek": 1,
-    "ledger:ledger/months/2026-01/lines/savings_baseline/kwh": 3,
-    "ledger:ledger/months/2026-01/lines/savings_baseline/sek": 3,
-    "ledger:ledger/months/2026-01/meta/spot_price/count": 3,
-    "ledger:ledger/months/2026-01/meta/spot_price/sum": 3,
-    "ledger:month_reports/2025-12/basis/#": 10,
-    "ledger:month_reports/2025-12/compressor_starts": 10,
-    "ledger:month_reports/2025-12/contract_comparison/hourly_spot_sek": 10,
-    "ledger:month_reports/2025-12/contract_comparison/kwh": 10,
-    "ledger:month_reports/2025-12/contract_comparison/month": 10,
-    "ledger:month_reports/2025-12/lines/spot/kwh": 10,
-    "ledger:month_reports/2025-12/lines/spot/sek": 10,
-    "ledger:month_reports/2025-12/month": 10,
-    "ledger:month_reports/2025-12/reasons_reconcile": 10,
-    "ledger:month_reports/2025-12/total_kwh": 10,
-    "ledger:month_reports/2025-12/total_sek": 10,
-    "ledger:price_tiles/target_plus_1/days/#/count": 5,
-    "ledger:price_tiles/target_plus_1/days/#/day": 5,
-    "ledger:price_tiles/target_plus_1/days/#/sum": 5,
-    "ledger:price_tiles/target_plus_1/overrides/comfort_temp_day": 1,
-    "ledger:price_tiles/target_plus_1/overrides/target_temp": 1,
-    "ledger:score_day/day": 5,
-    "ledger:score_day/free_streak": 5,
-    "ledger:score_day/kwh": 5,
-    "ledger:score_day/sek": 5,
-    "ledger:score_day/spot_h": 5,
-    "ledger:score_day/spot_sum": 5,
-    "price_model:days_seen/#": 1,
-    "pump_duty:written/dhw_setpoint/#": 1,
-    "thermal_learning:capacity_envelope/-1/#": 1,
-    "thermal_learning:capacity_envelope/3/#": 1,
-    "thermal_learning:cop_baseline_measured/4/#": 1,
-    "thermal_learning:cop_baseline_measured/4:dhw/#": 1,
-    "thermal_learning:flow_bias/bias_k": 1,
-    "thermal_learning:flow_bias/samples": 1,
-    "thermal_learning:freq_map/2/#": 1,
-    "thermal_learning:freq_map/3/#": 1,
-    "thermal_learning:freq_map/4/#": 1,
-    "thermal_learning:freq_map/6/#": 1,
-    "thermal_learning:measured_cop/at": 3,
-    "thermal_learning:measured_cop/cop": 3,
-    "thermal_learning:measured_cop/dhw_temp": 3,
-}
+#: The cell-only declarations whose bad value costs other leaves, each with the
+#: most other leaves it costs. Empty since R11-SEAM-store-cells-loaders-P2 gave
+#: each entry the cell half of the sweep recorded at #3714 a ``whole=`` reason
+#: or a loader that keeps its neighbours. The sweep refuses a cell-only field
+#: missing here that costs any other leaf, one listed here whose cost grew past
+#: its entry, and an entry whose field no longer costs one (stale: delete it).
+_A6_CELL_SPENT: dict[str, int] = {}
 
 
 def _a6_cell_refusals(cell: dict) -> list[str]:
@@ -2376,6 +2376,71 @@ def _a6_store(store, seed, savers, out):
                     out["unreached"].add(f"{label} in-domain {sub!r} came back {held!r}")
 
 
+def _duty_night_bounds_check() -> None:
+    """The duty record's loader admits a night register exactly where its
+    declaration does, at each edge of the clock field and one past it: the
+    domain sweep's probes land far outside (R11-SEAM-store-cells part 5)."""
+    from heatpump_optimizer import arbiter_record
+    rows = []
+    for slot in sorted(arbiter_record.NIGHT_KEYS):
+        for key in (f"written/{slot}/0", f"night_before/{slot}"):
+            domain = _store.DOMAINS["pump_duty"][key]
+            for value in (int(domain.lo) - 1, int(domain.lo), int(domain.hi), int(domain.hi) + 1):
+                rows.append((key, value, arbiter_record.writable(slot, value), _store.in_domain(domain, value)))
+    split = [r for r in rows if r[2] != r[3]]
+    R.check(
+        "the duty record's loader admits a night register exactly where store.py declares it, "
+        "at each clock edge and one past it",
+        not split and {r[2] for r in rows} == {True, False} and len(rows) == 8 * len(arbiter_record.NIGHT_KEYS),
+        f"rows={len(rows)} split={split[:4]}",
+    )
+
+
+#: The pair reason and the clock edges, as literals. Reading either off the
+#: declaration stays green when that declaration is reverted to its base line.
+_DUTY_PAIR = "an unreadable value or time drops the slot's (value, at) pair"
+_DUTY_EDGES = {
+    "night_start_hour": (0, 23), "night_end_hour": (0, 23),
+    "night_start_minute": (0, 59), "night_end_minute": (0, 59),
+}
+
+
+def _duty_written_pair_check() -> None:
+    """Each value field the three line-reverts touch is declared to drop its
+    pair, and the loader does drop it, against literals rather than the table."""
+    from heatpump_optimizer import arbiter_record
+    table = _store.DOMAINS["pump_duty"]
+    keys = ("written/silent/0", *(f"written/{slot}/0" for slot in _DUTY_EDGES))
+    bare = [k for k in keys if table[k].whole != _DUTY_PAIR]
+    split = []
+    for slot, (lo, hi) in _DUTY_EDGES.items():
+        domain = table[f"written/{slot}/0"]
+        for value in (lo - 1, lo, hi, hi + 1):
+            inside = lo <= value <= hi
+            if arbiter_record.writable(slot, value) is not inside or _store.in_domain(domain, value) is not inside:
+                split.append((slot, value))
+    at = "2026-01-10T06:00:00+00:00"
+    doc = {"written": {
+        "mode": ["heat", at], "silent": ["on", at],
+        "night_start_hour": [24, at], "night_start_minute": [0, at],
+        "night_end_hour": [6, at], "night_end_minute": [60, at],
+    }}
+    _storage._DISK.clear()
+    _storage._VERSIONS.clear()
+    saved = arbiter_record.store_of(FakeHass({}), "pair")
+    asyncio.run(saved.async_save(doc))
+    held = arbiter_record.ArbiterState()
+    asyncio.run(arbiter_record.load_record(
+        held, lambda: arbiter_record.store_of(FakeHass({}), "pair"), FakeHass({})))
+    loaded = {slot: value for slot, (value, _at) in held.written.items()}
+    R.check(
+        "a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, "
+        "and those value fields are declared whole for that reason",
+        not bare and not split and loaded == {"mode": "heat", "night_start_minute": 0, "night_end_hour": 6},
+        f"bare={bare} split={split[:4]} loaded={loaded}",
+    )
+
+
 #: The peak list's planted marker: the loader pairs it with its labels by index.
 _A6_PEAKS_ZIPPED = "the billed-peak mean ranks the peaks, zipped with `peak_days`"
 
@@ -2504,6 +2569,100 @@ def _a6_order_free_checks(of) -> None:
     )
 
 
+#: Each subtree :func:`_a6_kept_arm` removes, as the load at the base wrote it back.
+_A6_ABSENT = {
+    "away override": {"active": False, "migrated_helpers": True, "return_time": None},
+    "comfort": {"configured_weight": 5.0, "evidence": 0.0, "history": [], "last_update": None,
+                "learned_weight": 5.0, "overrides": 0},
+    "days seen": [], "fuse advice": {}, "ledger months": {}, "month reports": {}, "score day": {},
+    "tile overrides": None,
+}
+
+
+#: Days that parse as a date but are not the ISO day the writer stores, each
+#: sorting after every real day: non-padded, and an ISO week date, which
+#: ``date.fromisoformat`` reads from Python 3.11.
+_A6_LOOSE_DAYS = ["2026-1-5", "2026-W01-1"]
+#: A seen-set at its retention.
+_A6_FULL_DAYS = [(_dt.date(2025, 1, 1) + _dt.timedelta(days=i)).isoformat()
+                 for i in range(_price_model.DAYS_SEEN_RETENTION)]
+
+
+def _a6_kept_arm(seeds, savers) -> dict:
+    """Each loader R11-SEAM-store-cells-loaders-P2 changed, through the real
+    loader and saver. A present row plants one bad leaf in a populated
+    subtree: its record goes and every other record stays. An absent row
+    removes the subtree: the load is what it was before the change (the D12
+    null control, its values held as literals)."""
+    def back(store, change):
+        mutant = json.loads(json.dumps(seeds[store]))
+        change(mutant)
+        return _a6_roundtrip(store, mutant, savers)[0] or {}
+
+    def without(d, *keys):
+        return {k: v for k, v in d.items() if k not in keys}
+
+    led, acc, away = seeds["ledger"], seeds["accuracy"], seeds["away"]
+    month, report = led["ledger"]["months"]["2026-01"], led["month_reports"]["2025-12"]
+    book, tile, comfort = led["score_day"], led["price_tiles"]["target_plus_1"], acc["comfort"]
+    reset = {**comfort, "learned_weight": comfort["configured_weight"], "evidence": 0.0, "overrides": 0}
+    row = {"t": "x", **{k: 1.0 for k in ("delta_c", "indoor_temp", "planned_setpoint", "relative_price")}}
+    present = {
+        "ledger: a bad line costs its line only": (back("ledger", lambda m: m["ledger"]["months"]["2026-01"][
+            "lines"].update(grid={"kwh": "x", "sek": 1.0}))["ledger"]["months"].get("2026-01"), month),
+        "ledger: a bad meta mean costs its mean only": (back("ledger", lambda m: m["ledger"]["months"]["2026-01"][
+            "meta"].update(bad={"sum": 1.0, "count": "x"}))["ledger"]["months"].get("2026-01"), month),
+        "receipt: a bad start count costs itself": (back("ledger", lambda m: m["month_reports"]["2025-12"].update(
+            compressor_starts="x"))["month_reports"].get("2025-12"), without(report, "compressor_starts")),
+        "receipt: a bad comparison costs the comparison": (back("ledger", lambda m: m["month_reports"]["2025-12"][
+            "contract_comparison"].update(kwh="x"))["month_reports"].get("2025-12"),
+            without(report, "contract_comparison")),
+        "receipt: a stored receipt that is no mapping is dropped alone": (back("ledger", lambda m: m[
+            "month_reports"].update({"2025-11": [1]}))["month_reports"], led["month_reports"]),
+        "receipt: a bad reconciling line drops the receipt": (back("ledger", lambda m: m["month_reports"]["2025-12"][
+            "lines"]["spot"].update(kwh="x"))["month_reports"].get("2025-12"), None),
+        "book: a bad energy cell zeroes its pair, and the cheap share it splits goes with it": (back(
+            "ledger", lambda m: m["score_day"].update(kwh="x"))["score_day"],
+            {**without(book, "kwh_lo", "sek_lo"), "kwh": 0.0, "sek": 0.0}),
+        "book: a bad cheap-share cell drops that pair only": (back("ledger", lambda m: m["score_day"].update(
+            sek_lo="x"))["score_day"], without(book, "kwh_lo", "sek_lo")),
+        "book: a bad day keeps the free-day streak": (back("ledger", lambda m: m["score_day"].update(day="x"))[
+            "score_day"], {"free_streak": book["free_streak"]}),
+        "tiles: a bad override keeps its sibling": (back("ledger", lambda m: m["price_tiles"]["target_plus_1"][
+            "overrides"].update(target_temp="x"))["price_tiles"]["target_plus_1"].get("overrides"),
+            without(tile["overrides"], "target_temp")),
+        "price model: an unparseable day is dropped alone from either seen-set": (
+            (lambda after: [after["days_seen"], after["quarter_days_seen"]])(back("price_model", lambda m: (
+                m["days_seen"].append("x"), m["quarter_days_seen"].append(2)))),
+            [seeds["price_model"]["days_seen"], seeds["price_model"]["quarter_days_seen"]]),
+        "price model: a day the store's day domain refuses is dropped alone from either seen-set": (
+            (lambda after: [after["days_seen"], after["quarter_days_seen"]])(back("price_model", lambda m: (
+                m["days_seen"].extend(_A6_LOOSE_DAYS), m["quarter_days_seen"].extend(_A6_LOOSE_DAYS)))),
+            [seeds["price_model"]["days_seen"], seeds["price_model"]["quarter_days_seen"]]),
+        "price model: a refused day evicts no real day from a full seen-set": (
+            back("price_model", lambda m: m.update(days_seen=_A6_FULL_DAYS + _A6_LOOSE_DAYS))["days_seen"],
+            _A6_FULL_DAYS),
+        "comfort: an estimator reset keeps the history and its clock": (back("accuracy", lambda m: m["comfort"].update(
+            evidence="x"))["comfort"], reset),
+        "comfort: a bad history row is dropped alone": (back("accuracy", lambda m: m["comfort"]["history"].append(
+            row))["comfort"], comfort),
+        "away: an unreadable migration flag keeps the override": (without(back("away", lambda m: m.update(
+            migrated_helpers=None)), "migrated_helpers"), without(away, "migrated_helpers")),
+    }
+    absent = {
+        "ledger months": back("ledger", lambda m: m["ledger"].pop("months"))["ledger"].get("months"),
+        "month reports": back("ledger", lambda m: m.pop("month_reports")).get("month_reports"),
+        "score day": back("ledger", lambda m: m.pop("score_day")).get("score_day"),
+        "tile overrides": back("ledger", lambda m: m["price_tiles"]["target_plus_1"].pop("overrides"))[
+            "price_tiles"]["target_plus_1"].get("overrides"),
+        "fuse advice": back("ledger", lambda m: m.pop("fuse_advisor")).get("fuse_advisor"),
+        "days seen": back("price_model", lambda m: m.pop("days_seen")).get("days_seen"),
+        "comfort": back("accuracy", lambda m: m.pop("comfort")).get("comfort"),
+        "away override": back("away", lambda m: m.clear()),
+    }
+    return {"present": present, "absent": absent}
+
+
 def _domain_arm() -> None:
     import time
     from zoneinfo import ZoneInfo
@@ -2575,6 +2734,7 @@ def _domain_arm() -> None:
         cell_control = [r for r in _a6_cell_refusals(cell_out["cell"])
                         if r.startswith("accuracy:accuracy/draw/config/# ")]
         order_free = _a6_order_free_arm(seeds, savers)
+        kept = _a6_kept_arm(seeds, savers)
     finally:
         _dt_util.freeze(None)
         _dt_util.DEFAULT_TIME_ZONE = zone_before
@@ -2666,6 +2826,20 @@ def _domain_arm() -> None:
         f"refused={cell_control}",
     )
     _a6_order_free_checks(order_free)
+    wrong = {k: f"{got!r} != {want!r}" for k, (got, want) in kept["present"].items() if got != want}
+    R.check(
+        "a bad leaf in a populated store subtree costs only its own record through the real "
+        "loader: a ledger line or mean, a receipt field, a day-book pair, a tile override, a "
+        "seen day, the comfort estimator or a history row, the away flag (R11-SEAM-store-cells P2)",
+        len(kept["present"]) == 16 and not wrong,
+        f"wrong={wrong}",
+    )
+    print(f"  KEPT_ABSENT {kept['absent']}")
+    R.check(
+        "with each such subtree absent the load is what it was before the change (D12 null control)",
+        kept["absent"] == _A6_ABSENT,
+        f"absent={kept['absent']}",
+    )
     R.check(
         "every in-domain probe reaches live state (the out-probes are not vacuous)",
         not out["unreached"],
@@ -2936,10 +3110,11 @@ def _version_arm(by_name) -> None:
         reads.append(self)
         return await real_load(self)
 
-    def _surfaced(coord, key: str) -> tuple[bool, bool]:
+    def _surfaced(coord, key: str, newer: bool) -> tuple[bool, bool]:
         warned = any(lvl >= logging.WARNING and key in msg for lvl, msg in seen)
         issued = any(
-            kw.get("translation_key") == "store_version"
+            # #3798: a newer document's sentence is its own key; an older one keeps store_version.
+            kw.get("translation_key") == ("store_version_newer" if newer else "store_version")
             and kw.get("translation_placeholders", {}).get("store") == key
             for _d, _i, kw in getattr(coord.hass, "issues", None) or []
         )
@@ -3002,7 +3177,7 @@ def _version_arm(by_name) -> None:
                     asyncio.run(st.async_save(healthy))
                     if key not in _storage._DISK:
                         overwritten.append(f"{name}@reload:unsaved")
-                warned, issued = _surfaced(coord, key)
+                warned, issued = _surfaced(coord, key, lag < 0)
                 # One below a store with its own migration is that migration's,
                 # no mismatch: it surfaces nothing. features.py pins what it migrates to.
                 migrated = lag == 1 and type(stores[key])._async_migrate_func is not (
@@ -3052,7 +3227,7 @@ def _version_arm(by_name) -> None:
     # The default hook's branches, directly: a major mismatch surfaces, older
     # or newer, and a minor-only one (same major) does not -- Home Assistant
     # then reads the document as stored on the NotImplementedError the hook
-    # raises either way. Newer matters at the 2025.2.0 floor, which has no
+    # raises either way. Newer matters at the floor hacs.json declares, which has no
     # UnsupportedStorageVersionError and hands a downgrade to this hook; the
     # stub models only the later releases' refusal, so this drives it here.
     verdicts = []
@@ -3098,14 +3273,14 @@ def _version_arm(by_name) -> None:
     _storage._DISK.pop(fkey, None)
     _storage._VERSIONS.pop(fkey, None)
     R.check(
-        "a store whose hook was handed a newer document (the 2025.2.0 floor's "
+        "a store whose hook was handed a newer document (the declared floor's "
         "downgrade) does not save over it (#1869)",
         floor_saves == 0 and minor_saves == 1,
         f"saves after the hook saw a newer major={floor_saves}; after a "
         f"minor-only mismatch={minor_saves} (want 1)",
     )
     # The ledger's own hook migrates a v1 document alone: any other major --
-    # a newer one the 2025.2.0 floor hands it on a downgrade -- or a v1
+    # a newer one the declared floor hands it on a downgrade -- or a v1
     # document that is not a mapping falls through to the default's refusal,
     # never into migrate_ledger_v1 and never to a silent None.
     ledger_verdicts = []
@@ -3216,14 +3391,14 @@ def _version_arm(by_name) -> None:
 
 
 def _version_floor_import() -> None:
-    """``store.py`` imports at the 2025.2.0 floor, where Home Assistant has no
+    """``store.py`` imports at the floor hacs.json declares, where Home Assistant has no
     ``UnsupportedStorageVersionError`` (it arrives in 2026.3).
 
     The stub defines the class, so every other check here imports a tree the
     floor cannot: the module is executed afresh, beside the live one, with
     the class taken out of the stub -- the floor's shape. An import that
     fails fails every module that persists anything, and the integration
-    with them (#1869's nightly-ha 2025.2.0 arm).
+    with them (#1869's nightly-ha floor arm).
     """
     import importlib.util
 
@@ -3240,7 +3415,7 @@ def _version_floor_import() -> None:
         _storage.UnsupportedStorageVersionError = held
         sys.modules.pop(name, None)
     R.check(
-        "store.py imports at the 2025.2.0 floor, which has no "
+        "store.py imports at the declared floor, which has no "
         "UnsupportedStorageVersionError (#1869)",
         got == "ok:QuarantiningStore",
         f"got={got}",
@@ -3251,7 +3426,7 @@ def _version_concurrent_reads() -> None:
     """Two reads in flight, and a reader whose read has landed.
 
     Home Assistant's ``Store.async_load`` parks a second concurrent load on
-    the first's future (``_load_future``, 2025.2.0 and since); the stub has no
+    the first's future (``_load_future``, at the declared floor and since); the stub has no
     such dedupe, so it is wrapped in one here. A migration's write-back from
     the first read must not wait on the second, which waits on the first. And
     once a task's read has landed, that task is a writer like any other: its
@@ -3529,6 +3704,8 @@ def _main() -> int:
     _store_rules_arm(by_name)
     _class_arm()
     _domain_arm()
+    _duty_night_bounds_check()
+    _duty_written_pair_check()
     _kinds_arm()
     _publish_arm()
     _no_rewrap_check()

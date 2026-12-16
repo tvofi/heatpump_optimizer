@@ -29,11 +29,12 @@ from scipy.optimize import linprog
 
 from . import pv
 from .const import DHW_QUANTILE_MIN_EVENTS
-from .dhw_charges import SHORTFALL_K, ChargeRuns, commit_charges, whole_charges
+from .dhw_charges import SHORTFALL_K, ChargeRuns, commit_charges, run_levels, whole_charges
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
     FULL_DAY,
     Window,
+    binding_windows,
     cyclic_span,
     format_windows,
     hour_in_windows,
@@ -87,9 +88,9 @@ def _dhw_windows_at(
 
 def _dhw_next_window_hours(
     start: datetime, hours_mod: np.ndarray, weekdays: np.ndarray | None, windows: list[Window],
-    params: ThermalParameters, holiday_flags: np.ndarray | None,
+    params: ThermalParameters, holiday_flags: np.ndarray | None, dt: float,
 ) -> float | None:
-    """Hours to the next demand window in the day's windows (D17-s3-51), never the flat union.
+    """Hours until the plan binds the next window of the day's (D17-s3-51; #4242), never the flat union.
 
     Today's are the ones ``in_window[0]`` tests (entry 1); tomorrow's the first step past
     midnight's, else, on a horizon ending first, the next weekday's with no holiday tier.
@@ -104,7 +105,7 @@ def _dhw_next_window_hours(
     else:
         nxt = None if weekdays is None else [cyclic_span(int(d), int(d) + 1, 7)[-1] for d in weekdays[1:2]]
         tomorrow = _dhw_windows_at(params, nxt, 0, windows, None)
-    return hours_until_next_window(start, today, tomorrow)
+    return hours_until_next_window(start, binding_windows(today, dt), binding_windows(tomorrow, dt))
 
 
 # How far either side of a contended step space heating may look for spare
@@ -142,6 +143,28 @@ def _within_ceiling(requirement: Any, max_temp: Any) -> tuple[np.ndarray, np.nda
     was raised for it."""
     ceiling = np.asarray(max_temp, dtype=float)
     return np.minimum(np.asarray(requirement, dtype=float), ceiling), ceiling
+
+
+def shortfall_price(prices: np.ndarray) -> float:
+    """One kelvin of hot water short for one step, in ``prices``' currency: the cost LP's slack price."""
+    return 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
+
+
+def hot_water_gaps(requirement: Any, temps: Any) -> np.ndarray:
+    """How far the tank sits under each step's requirement, K: ``temps`` one longer leads with the
+    initial tank temperature, which is not a planned one and is dropped."""
+    req, planned = np.asarray(requirement, dtype=float), np.asarray(temps, dtype=float)
+    planned = planned[1:] if planned.size > req.size else planned
+    steps = min(planned.size, req.size)
+    return req[:steps] - planned[:steps]
+
+
+def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> float:
+    """A walk's hot-water shortfall at ``shortfall_price``: each step short by more than
+    ``SHORTFALL_K`` pays its gap, K, as the cost LP's slack does; zero where every step holds."""
+    gaps = hot_water_gaps(requirement, temps)
+    short = gaps[gaps > SHORTFALL_K]
+    return shortfall_price(prices) * float(np.sum(short)) if short.size else 0.0
 
 
 def _forced_off_with(
@@ -357,10 +380,10 @@ class _Horizon(Protocol):
 
 
 class _PlannerConfig(Protocol):
-    """The one optimizer setting the planner prices with."""
+    """The optimizer settings the planner prices and sizes blocks with."""
 
-    @property
-    def pv_export_price(self) -> float: ...
+    pv_export_price: float
+    clamp_planned_levels: bool
 
 
 class DhwPlanner:
@@ -820,7 +843,7 @@ class DhwPlanner:
         hours = np.asarray(h.step_hours, dtype=float) % 24.0
         raw = np.asarray(self.model.dhw_draw_rates(hours), dtype=float)
         read = np.empty(n)
-        *_, wood = self.model.simulate_trajectory_with_dhw(
+        *_, wood, _ = self.model.simulate_trajectory_with_dhw(
             h.initial_state,
             power,
             (
@@ -882,16 +905,13 @@ class DhwPlanner:
         idle_min_temp = min(store.store_temp_for_tap(params.dhw_idle_min_temp), dhw_min_temp)
 
         hours_mod = np.asarray(step_hours, dtype=float) % 24.0
-        # Weekly windows (#3): when the configured spec names days, the
-        # window set is chosen per step from that step's own weekday.
-        # `step_weekdays` is None on the flat (dayless) spec every install
-        # already has, and `windows_for_day` then returns the fallback
-        # unchanged -- the every-day behaviour, bit for bit. The per-weekday
-        # overrides (#1260) ride the same array: a flat spec with overrides
-        # set computes weekdays too, and `windows_for_day` applies the
-        # whole precedence chain (override > holiday > default) per step.
+        # Each step's windows are its own weekday's (#3), through the whole
+        # precedence chain (override #1260 > holiday > default) of
+        # `windows_for_day`; `step_weekdays` is None on a flat spec without
+        # overrides, which then reads the fallback, every day. A window binds
+        # from the step it opens in (#4242, ``binding_windows``).
         def day(index: int) -> list[Window]:
-            return _dhw_windows_at(params, step_weekdays, index, windows, holiday_flags)
+            return binding_windows(_dhw_windows_at(params, step_weekdays, index, windows, holiday_flags), dt)
 
         in_window = np.array(
             [hour_in_windows(float(h), day(i + 1)) for i, h in enumerate(hours_mod)], dtype=bool
@@ -924,7 +944,7 @@ class DhwPlanner:
             # is computed, so the two can never diverge.
             stats = params.dhw_window_ready_energy
             if stats:
-                label = draw_window_label(float(hours_mod[start_idx]), windows)
+                label = draw_window_label(float(hours_mod[start_idx]), windows, dt)
                 entry = stats.get(label)
                 if entry is not None:
                     try:
@@ -971,7 +991,7 @@ class DhwPlanner:
         *,
         p_max: float,
         space_demand: np.ndarray | None = None,
-        p_run_cap: float | None = None,
+        run_caps: np.ndarray | None = None,
         blocked: bool = False,
         off_steps: np.ndarray | None = None,
         wood_temps: np.ndarray | None = None,
@@ -1025,20 +1045,13 @@ class DhwPlanner:
         )
         tank_exo_kw = store.space_flux(tank_exo_kw)
 
-        # The pump serves DHW as an on/off block, not a trickle, so the planner
-        # allocates at a realistic run power and never below the level at which
-        # the pump would actually be considered running. An external total-power
-        # cap (fuse guard, shadow solves) bounds the block too — otherwise a
-        # DHW slot alone could blow through the very limit the cap encodes.
-        # Two accepted approximations: the cap is the horizon's *minimum*
-        # (a single low-headroom step throttles every block — conservative,
-        # never over the line), and the 0.1 kW planning floor still wins
-        # below it, because a fuse leaving under 100 W for hot water is not
-        # a plan, it is an infeasibility the breach report already states.
-        p_dhw_run = max(0.1, min(p_max * 0.8, p_max))
-        if p_run_cap is not None:
-            p_dhw_run = max(0.1, min(p_dhw_run, float(p_run_cap)))
-        min_run_power = min(p_dhw_run, max(0.15, self.model.params.min_electrical_power * 0.6))
+        # An external per-step cap (fuse guard, envelope, silent window) bounds
+        # the block too, or a DHW slot alone could blow through the very limit
+        # the cap encodes; a step it leaves no running level is off for hot water.
+        p_dhw_run, min_run_power, off_steps = run_levels(
+            p_max, params.min_electrical_power,
+            self.config.clamp_planned_levels, run_caps, off_steps,
+        )
 
         # What a DHW block actually costs per kWh at each step, with the
         # surplus-covered fraction at the export price. Everything below that
@@ -1248,7 +1261,7 @@ class DhwPlanner:
             mask = whole_charges(self.charge_runs, schedule, mask)
             schedule = np.where(mask, 0.0, schedule)
 
-        next_window = _dhw_next_window_hours(h.start_time, hours_mod, step_weekdays, windows, params, holiday_flags)
+        next_window = _dhw_next_window_hours(h.start_time, hours_mod, step_weekdays, windows, params, holiday_flags, dt)
 
         # A manual plan overrides *timing* last, after the economics and the
         # external-heat suppression, because it expresses the user's explicit
@@ -1447,12 +1460,9 @@ class DhwPlanner:
         for _ in range(2):
             energy_max = np.maximum(cop * heat_per_cop_kw(params, p_dhw_max) * dt, 1e-9)
             # Shortfall slack keeps the program feasible when the requirement
-            # simply cannot be met (cold start, undersized pump); it is priced
-            # far above any real electricity cost so it is only ever used as a
-            # last resort.
-            shortfall_price = 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
+            # simply cannot be met (cold start, undersized pump).
             objective = np.concatenate(
-                [prices / cop, np.full(n_steps, shortfall_price)]
+                [prices / cop, np.full(n_steps, shortfall_price(prices))]
                 + ([premium * dt] if premium is not None else [])
             )
 

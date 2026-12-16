@@ -572,15 +572,16 @@ review_freeze() { # <pr> <head> <verdict refs file>: prints VERDICT, REVIEW or U
   else ps="probe=${ps:0:8} held by the relay (dispose it to release)"; fi
   echo "REVIEW dispatch=${v% *} at=${v#* } $ps"
 }
-# THE TOOLS TREE (P283). update_pr.sh refuses a checkout behind origin/main under the tools
-# (pr_args.sh's pr_tools_fresh), and the relay's own checkout is stale whenever main moves them;
+# THE TOOLS TREE (P283). update_pr.sh refuses a checkout behind origin/toolchain/stable under the
+# seat paths (pr_args.sh's pr_tools_fresh), and the relay's own checkout is stale whenever a promotion moves them;
 # the relay never moves that checkout, because bash reads a running script from its file as it
 # goes. So it runs update_pr.sh from a worktree it owns, <state>/relay-tools-<k> for update slot k
 # (R11-CARRY-RELAY-P12: one tree per concurrent update), added once detached and checked out at
-# origin/main before each update when clean. One that is dirty, or held by another update (the mkdir
+# origin/toolchain/stable, the promoted ref that rule reads, before each update when clean. One that is dirty, or held by another update (the mkdir
 # lock <state>/relay-tools-<k>.lock naming a live pid: the relay's while it levels, then the job's
 # wrapper, which frees it at its end; a dead pid's is taken over), is refused by name and left
 # untouched; the update waits for the next pass.
+TOOLS_REF=toolchain/stable  # toolchain.py REF: the promoted tools ref
 tools_level() { # <state> <slot>: prints the levelled tree's seat directory, or why not: rc 75 busy, 2 refused
   local tw=$1/relay-tools-$2 o
   if ! mkdir "$tw.lock" 2>/dev/null; then
@@ -588,14 +589,15 @@ tools_level() { # <state> <slot>: prints the levelled tree's seat directory, or 
     if [ -n "$o" ] && kill -0 "$o" 2>/dev/null; then echo "the relay's tools tree $tw is busy (pid $o)"; return 75; fi  # mut:toolsbusy
   fi
   echo "$$" > "$tw.lock/pid"
-  git fetch -q origin main 2>/dev/null || { rm -rf "$tw.lock"; echo "origin/main could not be fetched for the relay's tools tree"; return 2; }
-  [ -e "$tw/.git" ] || git worktree add -q --detach "$tw" origin/main 2>/dev/null \
+  git fetch -q origin "+refs/heads/$TOOLS_REF:refs/remotes/origin/$TOOLS_REF" 2>/dev/null \
+    || { rm -rf "$tw.lock"; echo "origin/$TOOLS_REF could not be fetched for the relay's tools tree"; return 2; }
+  [ -e "$tw/.git" ] || git worktree add -q --detach "$tw" "origin/$TOOLS_REF" 2>/dev/null \
     || { rm -rf "$tw.lock"; echo "the relay's tools tree $tw could not be added"; return 2; }
   if [ -n "$(git -C "$tw" status --porcelain --untracked-files=no 2>/dev/null)" ]; then  # mut:toolsdirty
     rm -rf "$tw.lock"; echo "the relay's tools tree $tw is dirty; it is left as it is"; return 2
   fi
-  git -C "$tw" checkout -q --detach origin/main 2>/dev/null \
-    || { rm -rf "$tw.lock"; echo "the relay's tools tree $tw could not check out origin/main"; return 2; }  # mut:toolslevel
+  git -C "$tw" checkout -q --detach "origin/$TOOLS_REF" 2>/dev/null \
+    || { rm -rf "$tw.lock"; echo "the relay's tools tree $tw could not check out origin/$TOOLS_REF"; return 2; }  # mut:toolslevel
   echo "$tw/tools/audit/seat"
 }
 body_only_owed() { # <pr> <topic> <body sha> <head> <why>: a body-only handoff left unapplied is owed while its body tip is newer than the head's commit
@@ -1166,6 +1168,19 @@ carry_fold_arm() { # one pass over handoff-wip/<topic> stops whose kept body's R
   mv -f "$memo.$$" "$memo"; level_set carry-fold "$state/cloud-level-fold.$$"; rm -f "$state/cloud-wip.$$" "$state/cloud-merged.$$"
 }
 
+# THE RELAY'S OWN FRESHNESS (carry 0, PC-1113-10's first addendum): a relay launched from a checkout
+# far behind the tools ref ran every arm with tools main had replaced. Each pass judges the checkout it
+# runs from by toolchain.py `behind --bound 0` (pr_tools_fresh's rule) before any arm; stale, or the ref
+# absent or unreadable, it prints one RELAY-STALE line and runs no arm, and a --loop goes on to the next
+# pass, never exits: tick_loop's restart, or the operator, moves the checkout. HPO_ALLOW_STALE_TOOLS=1
+# prints the NOTICE and runs the arms. HPO_RELAY_CHECKOUT names the checkout judged (the self-test's).
+relay_fresh() {
+  local why rc=0
+  why=$(python3 -I "$HERE/toolchain.py" behind "${HPO_RELAY_CHECKOUT:-$HERE}" --bound 0 --fetch 2>&1) || rc=$?
+  if [ "$rc" = 0 ]; then [ -z "$why" ] || echo "cloud_relay: $why"; return 0; fi
+  echo "cloud_relay: RELAY-STALE ${why##*toolchain: }: no arm runs this pass; move this checkout to origin/$TOOLS_REF (tick_loop restarts the relay)"
+  return 1
+}
 pass() { # [--confirm] [--log FILE] [--loop [--interval N]]
   local every=120 loop=""
   while [ $# -gt 0 ]; do case $1 in
@@ -1179,8 +1194,11 @@ pass() { # [--confirm] [--log FILE] [--loop [--interval N]]
     # a failed listing leaves no file and each arm lists for itself.
     local pst=${HPO_STATE_DIR:-$HOME/.local/state/hpo}; mkdir -p "$pst"
     open_prs > "$pst/cloud-prs-open.$$" 2>/dev/null || rm -f "$pst/cloud-prs-open.$$"
-    probe_arm; [ -z "${CONFIRM:-}" ] || confirm_arm; handoff_arm; carry_fold_arm; rm -f "$pst/cloud-prs-open.$$"
-    stuck_arm; noreturn_arm; [ -z "$loop" ] && return 0; sleep "$every"; done
+    if relay_fresh; then  # mut:relayfresh
+      probe_arm; [ -z "${CONFIRM:-}" ] || confirm_arm; handoff_arm; carry_fold_arm
+      stuck_arm; noreturn_arm
+    fi
+    rm -f "$pst/cloud-prs-open.$$"; [ -z "$loop" ] && return 0; sleep "$every"; done
 }
 
 self_test() {
@@ -1194,6 +1212,12 @@ self_test() {
   git remote add origin "$t/o.git"
   h=0123456789abcdef0123456789abcdef01234567; n=0123456789abcdef0123456789abcdef
   export HPO_STATE_DIR=$t/state
+  # relay_fresh judges HPO_RELAY_CHECKOUT: a clone of a scratch origin whose toolchain/stable is at its
+  # main, so every row passes it unless the row moves that ref (the carry-0 rows below).
+  ( throwaway_git_init "$t/tco" -q -b main && mkdir -p "$t/tco/tools/audit/seat" && echo 0 > "$t/tco/tools/audit/seat/x" \
+    && git -C "$t/tco" add -A && git -C "$t/tco" commit -qm tc0 && git -C "$t/tco" branch toolchain/stable \
+    && throwaway_git_clone -q "$t/tco" "$t/tcw" ) || exit 1
+  export HPO_RELAY_CHECKOUT=$t/tcw
   # The rows below written before detached updates (R11-CARRY-RELAY-P12) read an update's tail after one handoff_arm.
   # The shim keeps them reading the production arm: one pass launches, the jobs end, the next pass reaps (a pass that
   # launched nothing is the whole call, so a line printed once per pass stays once); a row
@@ -1366,6 +1390,29 @@ EOF
   chk "a pass prints its state dir, ledger and log once" 0 test "$(grep -cxF "cloud_relay: state dir $t/state, ledger $t/state/cloud-relayed, log $PS" <<< "$out")" = 1
   out=$( (handoff_arm() { :; }; probe_arm() { :; }; stuck_arm() { :; }; noreturn_arm() { :; }; CONFIRM= LOG=$PS; pass; pass) 2>&1 )
   chk "and once per pass (two passes, two lines)" 0 test "$(grep -c '^cloud_relay: state dir ' <<< "$out")" = 2
+  # carry 0: the relay's own checkout against toolchain/stable, judged once per pass before any arm.
+  tcmain() { echo "$1" > "$t/tco/tools/audit/seat/x" && git -C "$t/tco" commit -qam "tc $1"; }
+  tcpromote() { git -C "$t/tco" branch -f toolchain/stable main; }
+  fpass() { ( for a in probe_arm confirm_arm handoff_arm carry_fold_arm stuck_arm noreturn_arm; do eval "$a() { echo $a >> \"\$t/fa.order\"; }"; done
+    LOG=$PS; pass "$@" ) > "$t/fa.out" 2>&1; echo $? > "$t/fa.rc"; tr '\n' ' ' < "$t/fa.order" 2>/dev/null; rm -f "$t/fa.order"; }
+  FA="probe_arm handoff_arm carry_fold_arm stuck_arm noreturn_arm "
+  tcmain 1; CONFIRM= ; FO=$(fpass)
+  chk "null control: main moving past the relay's checkout with no promotion stales nothing; every arm runs" 0 \
+    test "$FO|$(grep -c RELAY-STALE "$t/fa.out")" = "$FA|0"
+  tcpromote; FO=$(fpass)
+  chk "a promotion of a seat path past the relay's checkout: one RELAY-STALE line naming STALE CHECKOUT, and no arm runs" 0 \
+    test "$FO|$(grep -c '^cloud_relay: RELAY-STALE STALE CHECKOUT [0-9a-f]\{12\} behind toolchain/stable [0-9a-f]\{12\} by 1 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py: no arm runs this pass' "$t/fa.out")|$(cat "$t/fa.rc")" = "|1|0"
+  FO=$( sleep() { [ ! -e "$t/fa.slept" ] || exit 7; : > "$t/fa.slept"; }; fpass --loop --interval 1 ); rm -f "$t/fa.slept"
+  chk "a stale --loop never exits on it: two passes, two RELAY-STALE lines, no arm, ended only by the loop's own sleep" 0 \
+    test "$FO|$(grep -c RELAY-STALE "$t/fa.out")|$(cat "$t/fa.rc")" = "|2|7"
+  FO=$(HPO_ALLOW_STALE_TOOLS=1 fpass)
+  chk "HPO_ALLOW_STALE_TOOLS=1: the NOTICE is printed and every arm runs" 0 \
+    test "$FO|$(grep -c '^cloud_relay: NOTICE: STALE CHECKOUT' "$t/fa.out")|$(grep -c RELAY-STALE "$t/fa.out")" = "$FA|1|0"
+  git -C "$t/tcw" pull -q --ff-only origin main; FO=$(fpass)
+  chk "null control: the checkout moved to the promoted ref runs every arm again" 0 test "$FO|$(grep -c RELAY-STALE "$t/fa.out")" = "$FA|0"
+  git -C "$t/tco" branch -D -q toolchain/stable; FO=$(fpass); tcpromote
+  chk "an absent toolchain/stable is RELAY-STALE naming the init command, never a pass" 0 \
+    test "$FO|$(grep -c '^cloud_relay: RELAY-STALE .*promote --init' "$t/fa.out")" = "|1"
   # ev/ names differing only in case (carry 8): refused by name, nothing pushed
   rm -f "$t/pushed"
   # The colliding trees are built in the object database only (hash-object, mktree, commit-tree): no
@@ -1802,21 +1849,23 @@ EOF
   chk "and updates nothing" 0 test ! -e "$t/hupdated"
   chk "and owes handoff-hold-malformed naming the release file" 0 grep -q "^OWED .* handoff-hold-malformed $rf -\$" "$LOG.level"
   rm -f "$rf"; git -C "$t/o.git" update-ref -d refs/heads/verdict/41; rm -f "$t/hupdated" "$t/bus/dispatched.keep"; HPO_RELAY_UPDATE=$ustub; : > "$LOG"
-  # P283: the update runs from the relay's own tools tree, levelled to origin/main, never from
-  # this checkout. The scratch main carries a stand-in update_pr.sh holding pr_tools_fresh's test.
+  # P283: the update runs from the relay's own tools tree, levelled to origin/toolchain/stable, never
+  # from this checkout nor at main's newer tip. The scratch main carries a stand-in update_pr.sh
+  # holding pr_tools_fresh's test against that ref.
   rm -rf "$t/tm"; throwaway_git_init "$t/tm" -q; mkdir -p "$t/tm/tools/audit/seat"
-  printf '#!/bin/bash\nd=$(cd "$(dirname "$0")" && pwd)\nn=$(git -C "$d" rev-list --count HEAD..origin/main -- :/tools)\n[ "$n" = 0 ] || { echo "REFUSE STALE CHECKOUT behind by $n"; exit 1; }\necho "$(git -C "$d" rev-parse HEAD) $1 $2" >> "%s/tupdated"\n' "$t" > "$t/tm/tools/audit/seat/update_pr.sh"
+  printf '#!/bin/bash\nd=$(cd "$(dirname "$0")" && pwd)\nn=$(git -C "$d" rev-list --count HEAD..origin/toolchain/stable -- :/tools)\n[ "$n" = 0 ] || { echo "REFUSE STALE CHECKOUT behind by $n"; exit 1; }\necho "$(git -C "$d" rev-parse HEAD) $1 $2" >> "%s/tupdated"\n' "$t" > "$t/tm/tools/audit/seat/update_pr.sh"
   tmc() { git -C "$t/tm" add -A && git -C "$t/tm" -c user.name=t -c user.email=t@t commit -qm "$1"; }
   tmc tools-a; TA=$(git -C "$t/tm" rev-parse HEAD); echo b > "$t/tm/tools/audit/seat/x"; tmc tools-b; TB=$(git -C "$t/tm" rev-parse HEAD)
-  git -C "$t/o.git" fetch -qf "$t/tm" "HEAD:refs/heads/main"; git fetch -q origin main
+  git -C "$t/o.git" fetch -qf "$t/tm" "HEAD:refs/heads/main" "HEAD:refs/heads/toolchain/stable"
+  echo c > "$t/tm/tools/audit/seat/x"; tmc tools-c; git -C "$t/o.git" fetch -qf "$t/tm" "HEAD:refs/heads/main"; git fetch -q origin main
   TW=$t/state/relay-tools-0; git worktree add -q --detach "$TW" "$TA"
   # The relay's own checkout, stale: a copy of the seat whose update_pr.sh refuses as the guard would.
   rm -rf "$t/seat"; cp -R "$HERE" "$t/seat"; printf '#!/bin/bash\necho "REFUSE STALE CHECKOUT (the relay checkout)"; exit 1\n' > "$t/seat/update_pr.sh"
   keep_here=$HERE; HERE=$t/seat; rm -f "$t/tupdated"
   ho=$(HPO_RELAY_UPDATE= handoff_arm 2>&1)
-  chk "a relayed update runs from the levelled tools tree, at origin/main, and passes the guard (P283)" 0 \
+  chk "a relayed update runs from the levelled tools tree, at origin/toolchain/stable, and passes the guard (P283)" 0 \
     test "$(cat "$t/tupdated" 2>/dev/null)" = "$TB fix/topic-a-pr $HS2"
-  chk "the tools tree was moved from the commit behind to origin/main" 0 test "$(git -C "$TW" rev-parse HEAD)" = "$TB"
+  chk "the tools tree was moved from the commit behind to the promoted ref, never to main's newer tip" 0 test "$(git -C "$TW" rev-parse HEAD)" = "$TB"
   chk "and its lock is released after the update" 0 test ! -e "$TW.lock"
   chk "the relay's own checkout is never moved or run" 1 grep -q "the relay checkout" <<< "$ho"
   git -C "$TW" checkout -q --detach "$TA"; echo dirty >> "$TW/tools/audit/seat/update_pr.sh"; rm -f "$t/tupdated" "$t/state/cloud-handoff-failed"
@@ -2217,8 +2266,8 @@ $cfo2") $(calls 67)" = "1 1"
   # The production route, no HPO_RELAY_UPDATE: the scratch main's update_pr.sh is the lead stub,
   # so the relay's own launch runs it from its levelled tools tree (tools_level, P283). The relay
   # is a copy, so no route (a mutant's included) reaches the real update_pr.sh.
-  cp "$t/lead.sh" "$t/tm/tools/audit/seat/update_pr.sh"; tmc lead; git -C "$t/o.git" fetch -qf "$t/tm" "HEAD:refs/heads/main"
-  mkdir -p "$t/seat" && cp "$HERE/cloud_relay.sh" "$HERE/pr_args.sh" "$HERE/topic_grammar.py" "$t/seat/" && cp "$t/lead.sh" "$t/seat/update_pr.sh"
+  cp "$t/lead.sh" "$t/tm/tools/audit/seat/update_pr.sh"; tmc lead; git -C "$t/o.git" fetch -qf "$t/tm" "HEAD:refs/heads/main" "HEAD:refs/heads/toolchain/stable"
+  mkdir -p "$t/seat" && cp "$HERE/cloud_relay.sh" "$HERE/pr_args.sh" "$HERE/topic_grammar.py" "$HERE/toolchain.py" "$t/seat/" && cp "$t/lead.sh" "$t/seat/update_pr.sh"
   HPO_RELAY_UPDATE= stoprelay "$t/seat/cloud_relay.sh" 2; lk=$(test -e "$t/state/relay-tools-0.lock" && echo held || echo free)
   kill -TERM "$(head -n 1 "$t/tpids")"; jobend; stopend
   chk "with no stub, the relay launches the levelled tree's update_pr.sh as a job and returns, the slot's lock held by the job; a TERM ends the update in its own order and frees the slot (was: runs update_pr.sh beside it as the lead)" \

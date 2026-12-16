@@ -62,7 +62,10 @@
   `cloud_relay.sh pass [--confirm] [--log FILE] [--loop [--interval N]]` is the
   orchestrator's whole beat as ONE entry point (it replaces the session-local
   `relay_watch.sh`): a driver calls it once per tick, or `--loop` repeats it
-  (default every 120 s). A pass takes the one open-PR listing, then runs the relay arm above,
+  (default every 120 s). A pass first judges its own checkout by `toolchain.py behind --bound 0`:
+  behind `origin/toolchain/stable` on the seat paths, or that ref absent, it prints one
+  `cloud_relay: RELAY-STALE <why>` line and runs no arm (a `--loop` goes on; carry 0 of
+  R11-TOOLCHAIN-FRESHNESS). Fresh, it takes the one open-PR listing, then runs the relay arm above,
   then with `--confirm` the confirm arm, then the handoff arm (which launches
   its updates as jobs and never waits on one, so a pass ends in seconds and a
   verdict returning during an update posts on the next pass), then the stuck arm. Stuck arm (a
@@ -120,9 +123,9 @@
   `cloud_relay.sh held <pr>` answers from the same file (rc 0 held, 1 not, 2
   malformed) for a driver that updates PRs itself.
   Tools tree (P283): the update runs `update_pr.sh` from `<state>/relay-tools-<k>`, one per update slot,
-  a worktree the relay adds once detached and checks out at origin/main before
-  each update when clean, so `pr_tools_fresh` passes however stale the relay's
-  own checkout is (never moved: bash reads a running script as it goes). A
+  a worktree the relay adds once detached and checks out at origin/toolchain/stable
+  (the promoted ref `pr_tools_fresh` reads) before each update when clean, so it passes
+  however stale the relay's own checkout is (never moved: bash reads a running script as it goes). A
   dirty tree is refused by name, left untouched and owed as `handoff-update`;
   one held by a live relay or job (`relay-tools-<k>.lock`, the job's wrapper pid
   once launched, freed at the job's end; a dead pid's taken over) is

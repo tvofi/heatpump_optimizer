@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_space_only CLAMP_DROP e50408a5",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        initial_power = np.clip(initial_power, p_min, p_max)",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CLAMP_DROP (`initial_power = (initial_power)`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer e50408a5 price-shaped start inside the pump band'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}

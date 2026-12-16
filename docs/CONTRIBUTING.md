@@ -18,7 +18,8 @@ any other account is refused by the `pr-contract` check.
 - **One pull request per head.** Do not open a second pull request from the
   same commit; close the old one and push a new commit first.
 - **Body.** Use the headings of `.github/PULL_REQUEST_TEMPLATE.md`. Each is
-  content or `n/a: <reason>`.
+  content or `n/a: <reason>`, except `## Head`, which names the pull
+  request's 40-character head commit.
 - **Never edit** `VERSION`, the `version` in the integration's
   `manifest.json`, or the `RELEASE_NOTES.md` heading. Versions are assigned
   after the merge.
@@ -44,15 +45,21 @@ accept, review or maintain a contribution.
 
 | Paths | What happens |
 |---|---|
-| `custom_components/`, `blueprints/`, `README.md`, and `*.md`, `*.png`, `*.svg` under `docs/` (not `docs/site/`) | Accepted on CI and your review alone. |
-| Other files under `tests/` and `docs/` (test scripts, `docs/index.html`, `docs/site/`, the figure scripts under `docs/img/`) | Accepted only after the owner, or the project's tooling on his behalf, has read that part of the diff and approved it at your head commit. |
-| Everything else: `.github/`, `tools/`, `.claude/`, `dev/governance/`, any `*_budgets.json`, `tests/closures.json`, `tests/golden/`, `tests/mutation_ledger/`, the test runner files, files in the repository root other than `README.md`, and any new top-level directory | Refused. Open an issue; the project's own tooling makes that change. |
+| `custom_components/`, `blueprints/`, `README.md`, the pull request's own delivery row `dev/programme/delivery/<its number>.md`, and `*.md`, `*.png`, `*.svg` under `docs/` (not `docs/site/`, nor a file `.github/CODEOWNERS` gives an owner) | Accepted on CI and your review alone. |
+| Other files under `tests/` and `docs/` (test scripts, `docs/index.html`, `docs/site/`, the figure scripts under `docs/img/`), and any other file `.github/CODEOWNERS` gives an owner, such as some files under `dev/audit/` | Accepted only after the owner, or the project's tooling on his behalf, has read that part of the diff and approved it at your head commit. |
+| Everything else: `.github/`, `tools/`, `.claude/`, `.cursor/`, the policy files (`dev/governance/`, `tests/README.md` and the others `tools/policy/policy_lint.mjs` lists), any `*_budgets.json`, `tests/closures.json`, `tests/golden/`, `tests/mutation_ledger/`, the test runner files, files in the repository root other than `README.md`, and any new top-level directory | Refused. Open an issue; the project's own tooling makes that change. |
 
 A fix normally adds its failing test by editing an existing test script. A fix
 that needs a new tracked file outside `docs/`, a changed golden fixture or a
 budget edit cannot be accepted as written.
 
-CI runs every lane on every push from a fork; nothing is skipped.
+A fork's pull request is tested like any other: CI runs only the test
+scripts your diff can reach, as measured in `tests/closures.json`, stands the
+machinery lanes down for a diff that touches only the product, and skips the
+CodeQL analysis for a diff touching neither `custom_components/` nor
+`.github/`. Once merged, the push to `main` always runs the CodeQL analysis,
+and runs every lane in full when it touches the product (`custom_components/`,
+`README.md`, `hacs.json`, `LICENSE`) or `.github/`.
 
 ## The review
 

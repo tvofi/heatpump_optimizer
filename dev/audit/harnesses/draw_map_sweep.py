@@ -237,7 +237,7 @@ def _night(sweep: bool):
             before = len(coord.draw.ceiling)
             dr.fold(coord.draw, round(pump.kw(), 3), (pending["kw"], 0.0), coord.params, frozen=False,
                     distorted=False, defrost=False, command=pending["cmd"],
-                    experiment_s=pending["when"] if pending["sid"] else None)
+                    span=dr.Span(pending["when"], pending["when"], experiment=True) if pending["sid"] else None)
             if len(coord.draw.ceiling) > before:
                 ceiling_rows.append((round(pump.kw(), 3), pending["when"]))
         if sweep and (why := sysid.sweep_hold_reason(s, lambda: pa.sweep_band_k(coord.arbiter_inputs()))):

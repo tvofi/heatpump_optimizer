@@ -116,6 +116,19 @@ def ledger_units(dim, d, files_of, units):
             for seat, blocks in d["seats"].items()}
 
 
+def hermetic_caps(scopes, tree, units):
+    """A copy of scopes whose every ledger cap is its dimension's largest seat at this tree plus one.
+
+    A cap bounds a sum over all the files a seat holds, so two pull requests each under it merge
+    over it, a red no diff owns (dev/audit/rca/instrument-selftest-main-red.md); --self-test pins
+    the checker on this copy, and the committed cap is the default run's, at the round's baseline."""
+    out = copy.deepcopy(scopes)
+    for dim, d in out.items():
+        if not dim.startswith("_") and "ledger" in d:
+            d["ledger"]["max_units"] = max(ledger_units(dim, d, resolver(d, tree)[1], units).values(), default=0) + 1
+    return out
+
+
 def classify_errors(d, tree, uni, dim=None):
     """The measured line: classified paths in neither or both, static entries naming nothing or unreasoned.
     A ledger dimension must draw one, and D5's must classify every suffix text_ledger reads comments from."""
@@ -1105,6 +1118,9 @@ def main():
     seats = sum(len(d["seats"]) for k, d in scopes.items() if not k.startswith("_"))
     print(f"ref={subprocess.check_output(['git','-C',a.repo,'rev-parse',a.ref],text=True).strip()} seats={seats}")
     if a.self_test:
+        # Every arm below reads the hermetic caps, so the tree's headroom under a committed cap,
+        # which any merge spends, cannot redden a self-test; the cap's own arms read its boundary.
+        committed, scopes = scopes, hermetic_caps(scopes, tree, units)
         # Two perturbations, each checked alone so neither masks the other: a
         # block owned twice (D1's first seat's block copied into its second) and
         # cells owned by nobody (D2's last seat emptied). Seat keys are read off
@@ -1216,7 +1232,20 @@ def main():
         r_dead, _ = _q(deadst)
         bare_st = copy.deepcopy(scopes); bare_st["D6"]["static"]["dev/archive/**"] = " "
         r_bare, _ = _q(bare_st)
+        def at_cap(dim, delta):
+            b = copy.deepcopy(scopes)
+            per = ledger_units(dim, b[dim], resolver(b[dim], tree)[1], units)
+            top = max(per, key=per.get)
+            b[dim]["ledger"]["max_units"] = per[top] + delta
+            return _q(b), top
+        (r_eq, _), _top = at_cap("D5", 0)
+        (r_lo, o_lo), top5 = at_cap("D5", -1)
+        uncapped = lambda sc: {k: ({**v, "ledger": {**v["ledger"], "max_units": None}} if isinstance(v, dict) and "ledger" in v else v)
+                               for k, v in sc.items()}
         cov.update({
+            "the hermetic caps differ from the committed scopes in max_units alone": uncapped(scopes) == uncapped(committed),
+            "a D5 seat exactly at its cap passes": r_eq,
+            "a D5 cap one under its largest seat refuses that seat by name": not r_lo and f": {top5} holds" in o_lo,
             "null control: the live D5 and D6 pass the cap and the line": live_l,
             "a seat over ledger.max_units is refused by name": not r_cap and "over ledger.max_units 1: s1 holds" in o_cap,
             "a classified path in neither universe nor static is refused": not r_un and "classified in neither universe nor static: dev/archive/README.md" in o_un,
@@ -1224,7 +1253,8 @@ def main():
             "a static entry naming nothing is refused": not r_dead,
             "a static entry with no reason is refused": not r_bare,
         })
-        print(f"   ledger arms: live {live_l}, cap refused {not r_cap}, line refused {not r_un}/{not r_both}/{not r_dead}/{not r_bare}")
+        print(f"   ledger arms: live {live_l}, cap refused {not r_cap}, line refused {not r_un}/{not r_both}/{not r_dead}/{not r_bare}; "
+              f"D5 at its cap {r_eq}, one under refuses {top5} {not r_lo}")
         # D5's comment line (fix review 3571, class-open): the verdict's plant, a committed
         # .claude/workflows/zz-planted.js holding one comment, is now a unit of a D5 seat; the same
         # plant in .claude/ (another dimension covers it, D5 does not) is refused by name; and the D6 null control,

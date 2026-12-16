@@ -3,7 +3,7 @@
     PYTHONPATH=tests/hastub:tests:custom_components \\
         python3 dev/audit/harnesses/r11_two_zone_slab.py
 
-The finder's harness (``r10_sav_held_install.py``) reads the owner's replay
+The finder's harness (``r10_sav_held_install.py``) reads the recorded replay's
 install, the one committed bundle with a two-zone valve-fed slab. This one
 reads the golden fixtures' two-zone house (``profiles.house(two_zone=True)``,
 valve ``manual`` at 21 C, 750 l buffer capped at 70 C: ``valve_storage``'s
@@ -29,7 +29,8 @@ import numpy as np
 
 from heatpump_optimizer.optimizer import _thermostat_held_state
 from heatpump_optimizer.thermal_model import (
-    ThermalModel, ThermalParameters, ThermalState, WeatherSeries, _valve_draw_circuits)
+    ThermalModel, ThermalParameters, ThermalState, WeatherSeries)
+from heatpump_optimizer.valve_store import _valve_draw_circuits
 from profiles import house
 
 

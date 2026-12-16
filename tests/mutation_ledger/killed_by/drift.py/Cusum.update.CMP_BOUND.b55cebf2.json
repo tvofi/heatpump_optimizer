@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:Cusum.update CMP_BOUND b55cebf2",
+  "killed_by": "tests/features_model.py",
+  "old": "        if not self.tripped and self.stat >= self.threshold:",
+  "reason": "Measured by `tools/audit/seat/mutant_run.py --spec` against 08b333b852: CMP_BOUND (`>=` -> `>`) took tests/features_model.py from rc=0 failed=0 to rc=1, failing 'a statistic landing exactly on the threshold trips the detector'; the spec's NULL mutant survived, and the same mutant survived tests/features_model.py at base 3f27f27d60, before the check landed."
+}

@@ -1,0 +1,8 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/runs.py:_mean_excess CLAMP_DROP 2642504f",
+  "due": "2027-01-11",
+  "old": "    for j in range(max(int(age_h // bin_h), 0), min(levels.size, int(np.ceil((age_h + dt) / bin_h)))):",
+  "owner": "debt:D3-s3",
+  "reason": "Survived every check of tests/features_plan.py's approach section (its 15 checks, including the six checks this repair to pull request 3907 added, which kill 25 of the diff's 30 unpinned sites), driven one mutant at a time with a comment-only null control surviving beside it; two clamps share this anchor. Dropping `min(levels.size, ceil(...))` to `levels.size` is equivalent on every input: a bin j past ceil((age_h + dt) / bin_h) - 1 starts at or after age_h + dt, so its overlap is <= 0 and the next line's `overlap > 0.0` skips it. Dropping `max(int(age_h // bin_h), 0)` differs only for age_h < 0, which _mean_excess's one caller (_received_row) never passes: its age starts at 0.0 or at a positive approach.age_h and grows by dt. Not shown equivalent for a negative age. Measured at 9983dab637 plus the repair's checks.",
+  "verdict": "gap"
+}

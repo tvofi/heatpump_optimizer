@@ -1,7 +1,7 @@
 """The ``hpo-replay/1`` document: its allowlist, its sanitiser and ``violations``.
 
 One copy, read by both writers of the document (#2271): ``tools/replay/export.py``,
-which builds it from the recorder's SQLite file on the owner's box, and the
+which builds it from the recorder's SQLite file on the install's own box, and the
 debug bundle's replay half (``debugger.py``), which builds it at download time
 from Home Assistant's recorder history API. A rule changed here changes both,
 and ``tests/replay.py`` checks each against the same ``violations``.
@@ -33,6 +33,7 @@ import json
 import math
 import re
 from collections.abc import Callable, Iterable, Mapping
+from datetime import datetime, timezone
 from typing import Any, cast
 
 #: A JSON object as the document holds it.
@@ -79,6 +80,7 @@ ATTRIBUTE_KEYS = frozenset({
     "raw_today", "raw_tomorrow", "today", "tomorrow", "currency",
     "min", "max", "start_time", "end_time",
     "hvac_action", "current_temperature", "heat_pump_on", "power_kw",
+    "forecast", "forecast_unit", "forecast_kind",
 })
 KEY = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)?$")  # a key, or an entity id
 #: A host followed by a path, with or without a scheme ("nas.example.se/cam").
@@ -90,6 +92,115 @@ CURRENCY = re.compile(r"^[A-Z]{3}$")
 _DROP = object()
 SERIES_TIME_KEYS = frozenset({"start", "end", "starts_at"})
 SERIES_VALUE_KEYS = frozenset({"value", "price", "total"})
+
+_PV_FORECAST_DEFS: tuple[tuple[tuple[str, ...], dict[str, str | None]], ...] = (
+    (("forecast",), {"shape": "rows", "start": "start", "end": "end", "value": "value",
+                     "unit": None, "kind": None}),
+    (("detailedForecast", "detailedHourly"), {"shape": "rows", "start": "period_start", "end": "period_end",
+                                             "value": "pv_estimate", "unit": "kW", "kind": "period"}),
+    (("watts",), {"shape": "map", "unit": "W", "kind": "sample"}),
+)
+#: Accepted PV production forecast spellings in precedence order (design §3, §5).
+PV_FORECAST_SPELLING: tuple[tuple[str, dict[str, str | None]], ...] = tuple(
+    (name, spec) for names, spec in _PV_FORECAST_DEFS for name in names
+)
+
+
+def _pv_time(raw: object) -> datetime | None:
+    if isinstance(raw, datetime):
+        dt = raw
+    elif isinstance(raw, str) and raw.strip():
+        try:
+            dt = datetime.fromisoformat(raw.strip())
+        except ValueError:
+            return None
+    else:
+        return None
+    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+
+
+def _pv_value(raw: object) -> float | None:
+    if not isinstance(raw, (str, int, float)) or not numeric(raw):
+        return None
+    val = float(raw)
+    return val if val >= 0.0 else None
+
+
+def _pv_raw_entries(
+    raw: object, spec: dict[str, str | None]
+) -> list[tuple[object, object, object]] | None:
+    if spec["shape"] == "map":
+        if not isinstance(raw, Mapping):
+            return None
+        return [(k, None, v) for k, v in raw.items()]
+    if not isinstance(raw, list):
+        return None
+    sk, ek, vk = spec["start"] or "start", spec["end"] or "end", spec["value"] or "value"
+    return [
+        (item.get(sk), item.get(ek) if ek in item else item.get("end"), item.get(vk))
+        for item in raw
+        if isinstance(item, Mapping)
+    ]
+
+
+def _pv_rows_from_spelling(
+    raw: object, spec: dict[str, str | None]
+) -> list[tuple[datetime, datetime | None, float]] | None:
+    entries = _pv_raw_entries(raw, spec)
+    if entries is None:
+        return None
+    by_start: dict[datetime, tuple[datetime, datetime | None, float]] = {}
+    for raw_start, raw_end, raw_val in entries:
+        s = _pv_time(raw_start)
+        val = _pv_value(raw_val)
+        if s is None or val is None:
+            continue
+        e = _pv_time(raw_end) if raw_end is not None else None
+        if raw_end is not None and (e is None or e <= s):
+            continue
+        by_start[s] = (s, e, val)
+    return [by_start[k] for k in sorted(by_start)]
+
+
+def _pv_attr_meta(
+    attrs: Mapping[str, Any], attr_name: str, spec: dict[str, str | None]
+) -> tuple[str | None, str | None, str | None]:
+    if attr_name != "forecast":
+        return spec["unit"], spec["kind"], None
+    raw_u = attrs.get("forecast_unit") or attrs.get("unit") or attrs.get("unit_of_measurement")
+    unit = raw_u.strip() if isinstance(raw_u, str) and raw_u.strip() else None
+    if unit is None:
+        return None, None, "no_unit"
+    raw_k = attrs.get("forecast_kind")
+    if raw_k is None:
+        return unit, "period", None
+    if isinstance(raw_k, str) and raw_k.strip() in ("period", "sample"):
+        return unit, raw_k.strip(), None
+    return None, None, "invalid_series"
+
+
+def parse_pv_forecast_attributes(
+    attrs: Mapping[str, Any] | None,
+) -> tuple[tuple[tuple[datetime, datetime | None, float], ...] | None, str | None, str | None, str | None]:
+    """Parse one entity's attributes into canonical ``(rows, unit, kind, error)``."""
+    if not isinstance(attrs, Mapping):
+        return None, None, None, "no_forecast_attribute"
+    seen_attr = False
+    first_err: str | None = None
+    for attr_name, spec in PV_FORECAST_SPELLING:
+        if attr_name not in attrs:
+            continue
+        seen_attr = True
+        unit, kind, meta_err = _pv_attr_meta(attrs, attr_name, spec)
+        if meta_err is not None:
+            first_err = first_err or meta_err
+            continue
+        rows = _pv_rows_from_spelling(attrs.get(attr_name), spec)
+        if not rows or (kind == "period" and len(rows) == 1 and rows[0][1] is None):
+            first_err = first_err or "invalid_series"
+            continue
+        return tuple(rows), unit, kind, None
+    return None, None, None, (first_err or "invalid_series") if seen_attr else "no_forecast_attribute"
 LABEL = re.compile(r"^[A-Za-z\u00b0][A-Za-z0-9 _+\-./()\u00b0%\u00b2\u00b3]{0,39}$")
 ISO_TIME = re.compile(r"^\d{4}-\d\d-\d\d([T ][\d:.]+([+-]\d\d:\d\d|Z)?)?$")
 #: A street address: a word of three letters or more, a space, underscore or
@@ -159,7 +270,10 @@ def choose_price_entity(
     A candidate must also have a numeric state in force during the window
     (``recorded(entity_id)``). The entry's own ``price_entity``, when it names
     one of them, decides between homes; otherwise exactly one must remain,
-    and anything else is refused with the candidates listed.
+    and anything else is refused by count. The refusal names no id, as every
+    refusal here: the debug bundle carries its text, and a Tibber price
+    sensor's id is derived from the home's address. The export names them on
+    its own terminal.
     """
     candidates = tibber_price_candidates(registry)
     live = [c for c in candidates if recorded(c)]
@@ -168,13 +282,10 @@ def choose_price_entity(
         return chosen
     if len(live) == 1:
         return live[0]
-    listed = ", ".join(
-        f"{c}{'' if c in live else ' (no numeric state in the window)'}"
-        for c in candidates) or "none"
     raise Refused(
         f"the Tibber price source needs a recorded price sensor; found "
         f"{len(live)} usable of {len(candidates)} Tibber price sensor(s) in the "
-        f"registry: {listed}. Pass --price-entity SENSOR"
+        f"registry. Pass --price-entity SENSOR"
     )
 
 
@@ -317,11 +428,11 @@ def _time(value: object) -> object:
 
 ATTRIBUTE_SHAPES: dict[str, Callable[[object], object]] = {
     **{k: _unit for k in ("unit_of_measurement", "temperature_unit",
-                          "wind_speed_unit", "precipitation_unit")},
-    **{k: _snake for k in ("device_class", "state_class", "hvac_action")},
+                          "wind_speed_unit", "precipitation_unit", "forecast_unit")},
+    **{k: _snake for k in ("device_class", "state_class", "hvac_action", "forecast_kind")},
     **{k: _number for k in ("temperature", "wind_speed", "precipitation", "min",
                             "max", "current_temperature", "power_kw")},
-    **{k: _series for k in ("raw_today", "raw_tomorrow", "today", "tomorrow")},
+    **{k: _series for k in ("raw_today", "raw_tomorrow", "today", "tomorrow", "forecast")},
     "options": _options,
     "currency": lambda v: v if v is None or (isinstance(v, str) and CURRENCY.match(v)) else _DROP,
     "start_time": _time,
@@ -338,7 +449,7 @@ def _entry_shape(key: str, value: object) -> object:
             return value
         return _DROP
     if key.endswith("_entities"):
-        if isinstance(value, list):
+        if isinstance(value, (list, tuple)):
             return [v for v in value if isinstance(v, str) and ENTITY_ID.match(v)]
         return _DROP
     if isinstance(value, str) and re.search(r"\s", value):
@@ -383,6 +494,18 @@ def sanitise(raw: Json, conf: frozenset[str], dropped: list[str]) -> Json:
         clean_rows = []
         for updated, state, attrs, reported in rows:
             if attrs is not None:
+                if isinstance(attrs, Mapping) and any(k in attrs for k, _ in PV_FORECAST_SPELLING):
+                    pv_rows, pv_unit, pv_kind, pv_err = parse_pv_forecast_attributes(attrs)
+                    if pv_rows is not None:
+                        attrs = dict(attrs)
+                        attrs["forecast"] = [
+                            {"start": s.isoformat(),
+                             **({"end": e.isoformat()} if e is not None else {}),
+                             "value": v}
+                            for s, e, v in pv_rows
+                        ]
+                        attrs["forecast_unit"] = pv_unit
+                        attrs["forecast_kind"] = pv_kind
                 attrs = _keep_keys(attrs, ATTRIBUTE_KEYS, dropped, _attr_shape)
             # A state's text is judged by the closing ``clean_value``, as every string is.
             clean_rows.append([updated, state, attrs, reported])

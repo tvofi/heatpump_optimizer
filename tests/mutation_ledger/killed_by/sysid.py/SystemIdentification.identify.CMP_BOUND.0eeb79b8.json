@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CMP_BOUND 0eeb79b8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                    if ua_ss > 0.0 and abs(ua_ss - ua) / ua > 0.10:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): the CMP_BOUND mutant `ua_ss >= 0.0` fails the `R11-MUTPIN-sysid 0eeb79b8` check of tests/guard_pins.py, which requires a noise-free heat-sink house (true gains -0.1 kW, fitted gains clipped to 0, so an unheated settle reads ua_ss = 0) to complete; the mutant refuses it as drift. NULL mutant survived. The anchor's other CMP_BOUND mutant, `abs(ua_ss - ua) / ua >= 0.10`, differs only where that ratio is exactly 0.10. Measured: on an A1-plant series whose last settle power p moves the outcome, bisecting p to adjacent floats (3.6959430403294373 completes, ...378 refuses) and walking 1500 ulps either side, the original and the mutant agree at all 3000 inputs, so the ratio steps over 0.10 and the tie is not computed. No check kills it, so a per-site re-drive of that mutant does not reproduce this pin; the ledger holds one disposition per anchor (Carry: R11-MUTATION-SURVIVOR-ROUTING)."
+}

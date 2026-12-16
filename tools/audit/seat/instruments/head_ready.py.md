@@ -9,8 +9,9 @@
   not ready with one cause (`moved`, `conflict`, `red-introduced`,
   `red-inherited`, `unread`). When: never run directly; ask
   `merge_train.py classify <head> --pr N --stage <stage>`, whose
-  `Train.readiness` gathers the facts (main's tip read only when the head is
-  red) and appends `stage: <stage> <answer> cause: <cause> reds: <name>=<class>`
+  `Train.readiness` gathers the facts (`Train.readiness_facts`; main's tip
+  read only when the head is red; `orchestrator_tick.py` and `proof_watch.py`
+  call it in-process) and appends `stage: <stage> <answer> cause: <cause> reds: <name>=<class>`
   to its usual line, exit codes unchanged in meaning (GREEN 0, RED 1, WAIT 3,
   APPROVAL-OWED 4, REFUSE 2). Row `inherited-named` is the owner's open
   ruling on an inherited red named in the body; it refuses at every stage

@@ -41,7 +41,7 @@ def setup(tz, price_p="winter_typical", weather_p="winter_cold", start=datetime(
     return opt,m,pr,ot,wi,ra,so,st,start
 
 def score_plan(m,pw,st,ot,wi,ra,so,pr,minT=16.5):
-    room,slab,up,lo,_,_,_=m.simulate_trajectory(st,pw,WeatherSeries(outdoor_temps=ot,wind_speeds=wi,precipitation=ra,solar_radiation=so),dt_hours=DT)
+    room,slab,up,lo,_,_,_,_=m.simulate_trajectory(st,pw,WeatherSeries(outdoor_temps=ot,wind_speeds=wi,precipitation=ra,solar_radiation=so),dt_hours=DT)
     r=room[1:]
     cost=float(np.sum(pr*pw*DT))
     viol=float(np.maximum(0,minT-r).sum())
@@ -335,7 +335,7 @@ _full_ms_7 = _optm_dhw._multi_start_minimize
 def _loose_ftol_7(*a, **kw):
     kw = dict(kw)
     _opts = dict(kw.get("options") or {})
-    _opts["ftol"] = 1e-3
+    _opts["ftol"] = max(float(_opts.get("ftol", 0.0)), 1e-3)
     kw["options"] = _opts
     return _full_scoped_7(*a, **kw)
 
@@ -357,17 +357,28 @@ with _mock_dhw.patch.object(_optm_dhw, "_multi_start_minimize", _loose_ms_7):
     ))
 _c7l, _v7l, _, _ = score_plan(_m7, np.asarray(_r7l.power_schedule),
                               _st7, _ot7, _wi7, _ra7, _so7, _pr7)
+_j70, _b70 = float(_r7.objective_value), float(_r7.dhw_breach_cost)
+_j7l, _b7l = float(_r7l.objective_value), float(_r7l.dhw_breach_cost)
 pin_result("stop-rule loosened arm",_r7l,_m7,_st7,_ot7,_wi7,_ra7,_so7,_pr7,dhw=True)
-print(f" stop-prod : cost {_c70:7.2f}  viol {_v70:.3f}")
-print(f" stop-rule: cost {_c7l:7.2f}  viol {_v7l:.3f}")
-# The bound is half the smallest healthy gap measured across kernels, the
-# derivation this check has used since #1207 (0.99 against 2.6%, then 2.5%
-# against #1725's 5.04%): 0.84 against +1.687%, every kernel of the
-# r10_ftol_cell_search.py matrix reading that gap to the digit.
+print(f" stop-prod : obj {_j70:7.2f}  space {_c70:7.2f}  viol {_v70:.3f}")
+print(f" stop-rule: obj {_j7l:7.2f}  space {_c7l:7.2f}  viol {_v7l:.3f}")
+# Re-derived for the two-zone 0.20x guess seed (#921, R11-D0-GUESS-ENERGY-SEED).
+# score_plan sums only space electricity and ignores terminal stored heat
+# (deferred_energy_cost). With the 0.20x guess seed, ftol 1e-3 stops early at
+# space 78.47 vs production 80.22 on Haswell, Sandybridge, Nehalem, and SkylakeX
+# (#4240). Stores end 4.89 SEK emptier (19.19 vs 14.30), and 0/18 two-zone
+# cells in r10_ftol_cell_search.py stay positive on score_plan across kernels.
+# 17/18 fail on Haswell; winter_narrow:shoulder fails on Sandybridge (-1.69%)
+# and Nehalem (-5.21%). On the production objective (identical DHW schedule
+# and breach 2385.988161), ftol 1e-6 reaches 106.468948 (Haswell, Nehalem) or
+# 106.468947 (Sandybridge) vs 108.722029 at ftol 1e-3: +2.072% across kernels
+# (+0.358% over 1e-4 / 1e-5). The bound is half that gap (1.03%, #1207/#1725).
 R.check("the production stop rule (ftol) buys a materially better plan",
-        _v7l <= 1e-6 and _c70 <= _c7l * (1.0 - 0.0084),
-        f"ftol 1e-6 {_c70:.2f} vs loosened 1e-3 both sites {_c7l:.2f} "
-        f"({100.0*(_c7l-_c70)/_c7l:.2f}% gap, bound 0.84%)")
+        _v7l <= 1e-6 and _b70 <= _b7l + 1e-6
+        and _j70 + _b70 <= _j7l + _b7l and _j70 <= _j7l * (1.0 - 0.0103),
+        f"ftol 1e-6 {_j70:.2f} (space {_c70:.2f}, breach {_b70:.2f}) vs "
+        f"loosened 1e-3 {_j7l:.2f} (space {_c7l:.2f}, breach {_b7l:.2f}) "
+        f"({100.0*(_j7l-_j70)/_j7l:.2f}% gap, bound 1.03%)")
 
 # Challenger 6: the ZERO-RANGE-BOUND path (#286/#287). Every solve above
 # leaves each variable a strictly positive range. One forced-off manual pin
@@ -952,5 +963,150 @@ R.check("from a 35 C tank the two-zone continuation ships no plan worse than "
         _cont_on <= _cont_off,
         f"shipped {_cont_on:.6f} against {_cont_off:.6f} with the continuation "
         f"removed: the refined start replaced the plain one")
+
+R.section("the DHW path's space multi-start brackets the thermostat and guess anchors (D0-s1-01)")
+# The two-zone DHW solve's first space multi-start (`_solve_space` through
+# `_relaxed_plans`) anchored its bang-bang seeds on the smooth price guess,
+# while the space-only path anchors on the reference thermostat's demand
+# (`_compute_baseline_power`). The challenger is the same call handed, beside
+# production's own starts, bang-bang at _LOW_ENERGY_START_FRACTION and
+# _DEEP_LOW_ENERGY_START_FRACTION of the thermostat's energy and, two-zone
+# only, at _DEEP_LOW_ENERGY_START_FRACTION of the guess's: the three seeds
+# this section pins. The clipped schedule wins the two-zone flat cell on
+# Nehalem alone (-0.114), so it pins no fix. Before `_dhw_space_starts` took
+# the thermostat's 0.35x and 0.20x seeds, the call shipped 0.758
+# (winter_typical) and 0.231 (winter_moderate) above the challenger at
+# 44bcd60824 on Haswell. Before it took the guess's 0.20x seed on two-zone,
+# flat shipped 0.173058 above it on Haswell and 0.183427 on Nehalem at
+# 3d7b9f6f88 (`r11_d0_solver_basins.py probe flat`; +0.226739 on Sandybridge;
+# -0.185 on SkylakeX at 308922ce70). Single-zone stays at 4 structural starts
+# (tests/features.py; combi keeps 88.123771, 0.000058 < ftol). The other cells
+# are the D12 rows the seed set serves, each won by a different start of it, so
+# a start dropped from the set fails the cell it wins.
+import golden as _seed_golden  # noqa: E402
+
+_SEED_WOOD = dict(_seed_golden.SCENARIOS["wood_coil"])
+#: The finder's cells, then the D12 rows the DHW path's seed builder reaches
+#: beyond them, each at winter_typical. A combi store: the space solve sees the
+#: hot-water flux. Priced switch stops: `_relaxed_plans`' second descent cuts
+#: the starts to the unpriced bound. A wood DHW coil behind a mixing valve and
+#: a buffer, its wood-tank sensor read (`_wood_covered_share` scales the
+#: thermostat seeds) and absent (it scales nothing).
+_SEED_CELLS = {
+    "winter_typical": dict(two_zone=True, price_profile="winter_typical"),
+    "winter_moderate": dict(two_zone=True, price_profile="winter_moderate"),
+    "flat": dict(two_zone=True, price_profile="flat"),
+    # Single zone, 48 h, flat prices: the half-headroom start's cell. Without
+    # it this call shipped 0.386 above the plan it reaches.
+    "flat-48h": dict(price_profile="flat", hours=48),
+    # Single zone, an away setback (golden `away_setback`): the thermostat 0.20x
+    # seed's cell, and why that seed rides on one zone too. With it gated to two
+    # zones this call shipped 0.219 to 0.252 above the plan it reaches, on each
+    # of SkylakeX, Haswell, Sandybridge and Nehalem.
+    "away-setback": dict(_seed_golden.SCENARIOS["away_setback"]),
+    "combi": dict(config_overrides={
+        "mixing_valve_mode": "smart_write", "buffer_tank_volume": 504.0,
+        "dhw_combi_tank_enabled": True, "combi_potable_volume_l": 40.0}),
+    "priced-stops": dict(two_zone=True, opt_overrides={
+        "cycling_cost": 0.5, "duty_switch_stop_probability": (0.3, 0.3),
+        "duty_switch_off_seconds": (600.0, 600.0)}),
+    "wood-coil": _SEED_WOOD,
+    "wood-coil-unsensed": dict(_SEED_WOOD, state_overrides=dict(
+        _SEED_WOOD["state_overrides"], wood_tank_temperature=None)),
+}
+
+
+def _seed_race(spec: dict) -> tuple[float, float, int, int]:
+    """(f_prod, f_challenger, production candidates, challenger candidates)."""
+    s = _seed_golden.make(dhw=True, **spec)
+    o = s["optimizer"]
+    first: dict = {}
+    real_base = o._compute_baseline_power
+    real_starts = _kb_mod._dhw_space_starts
+
+    def rec_starts(guess, init_base, reference_power, headroom, *a):
+        first.setdefault("guess_kwh", float(np.sum(np.minimum(init_base, headroom)) * DT))
+        return real_starts(guess, init_base, reference_power, headroom, *a)
+
+    def rec_ms(objective, candidates, bounds, *a, **kw):
+        res = _cont_real_ms(objective, candidates, bounds, *a, **kw)
+        if "objective" not in first and kw.get("args"):
+            first.update(objective=objective, candidates=list(candidates), bounds=bounds,
+                         kw=dict(kw), x=np.asarray(res.x, float))
+        return res
+
+    def rec_base(*a, **kw):
+        out = real_base(*a, **kw)
+        first.setdefault("reference", np.asarray(out[0], float))
+        return out
+
+    with _kb_mock.patch.object(_kb_mod, "_multi_start_minimize", rec_ms), \
+            _kb_mock.patch.object(o, "_compute_baseline_power", rec_base), \
+            _kb_mock.patch.object(_kb_mod, "_dhw_space_starts", rec_starts):
+        o.optimize(inputs=solve_inputs(
+            initial_state=s["state"], prices=s["prices"], outdoor_temps=s["outdoor"],
+            wind_speeds=s["wind"], precipitation=s["rain"], solar_radiation=s["solar"],
+            start_time=_seed_golden.START))
+    args = first["kw"]["args"]
+    lo, hi = (np.array(b, dtype=float) for b in zip(*first["bounds"]))
+    ref = first["reference"][:len(lo)]
+    energy = float(np.sum(np.minimum(ref, hi)) * DT)
+    p_max = o.model.params.max_electrical_power
+    ranked = [(energy, f) for f in (_kb_mod._LOW_ENERGY_START_FRACTION,
+                                     _kb_mod._DEEP_LOW_ENERGY_START_FRACTION)]
+    if spec.get("two_zone"):
+        ranked.append((first["guess_kwh"], _kb_mod._DEEP_LOW_ENERGY_START_FRACTION))
+    seeds = [np.clip(_kb_mod._price_ranked_start(s["prices"][:len(lo)], e * f, p_max, DT), lo, hi)
+             for e, f in ranked]
+    cands = first["candidates"] + seeds
+    challenger = _cont_real_ms(first["objective"], cands, first["bounds"], **first["kw"])
+    f_prod = float(first["objective"](first["x"], *args))
+    f_chal = float(first["objective"](np.asarray(challenger.x, float), *args))
+    return f_prod, f_chal, len(first["candidates"]), len(cands)
+
+
+for _seed_p, _seed_spec in _SEED_CELLS.items():
+    _fp, _fc, _nc, _nch = _seed_race(_seed_spec)
+    print(f"RESULT dhw_seed_gap[{_seed_p}] f_prod={_fp:.6f} f_challenger={_fc:.6f} "
+          f"gap={_fp - _fc:+.6f} candidates={_nc} challenger_candidates={_nch}")
+    R.check(f"DHW {_seed_p}: the first space multi-start reaches the plan "
+            f"its anchored seeds reach",
+            _fp - _fc <= 1e-9 * abs(_fp),
+            f"shipped {_fp:.6f}, the same call with the thermostat's 0.35x and 0.20x "
+            f"and, two-zone, the guess's 0.20x seeds added reaches {_fc:.6f}: the DHW "
+            f"path's seed set does not hold them")
+# Design choice, pinned as structure: the thermostat's 0.35x seed and the
+# guess's 0.20x seed are two-zone starts only (mirroring _space_only_starts).
+# On single-zone flat, the thermostat 0.35x seed won only under Nehalem;
+# single-zone stays at its 4 structural starts (tests/features.py).
+_g_n = 96
+_g_prices = np.linspace(0.5, 2.0, _g_n)
+_g_head = np.full(_g_n, 3.0)
+_g_ref = np.full(_g_n, 1.0)
+_g_args = (np.full(_g_n, 1.5), np.full(_g_n, 1.5), _g_ref, _g_head, _g_prices, 3.0, DT)
+_g_035 = np.minimum(_kb_mod._price_ranked_start(
+    _g_prices, float(np.sum(_g_ref) * DT) * _kb_mod._LOW_ENERGY_START_FRACTION, 3.0, DT), _g_head)
+_g_guess_020 = np.minimum(_kb_mod._price_ranked_start(
+    _g_prices, float(np.sum(_g_args[1]) * DT) * _kb_mod._DEEP_LOW_ENERGY_START_FRACTION, 3.0, DT), _g_head)
+
+
+def _g_has(target: np.ndarray, two_zone: bool) -> bool:
+    return any(np.array_equal(st, target) for st in _kb_mod._dhw_space_starts(*_g_args, two_zone))
+
+
+R.check("the DHW path's thermostat 0.35x seed is a two-zone start only",
+        _g_has(_g_035, True) and not _g_has(_g_035, False),
+        f"two-zone carries it: {_g_has(_g_035, True)}, single zone carries it: {_g_has(_g_035, False)}")
+R.check("the DHW path's guess 0.20x seed is a two-zone start only",
+        _g_has(_g_guess_020, True) and not _g_has(_g_guess_020, False),
+        f"two-zone carries it: {_g_has(_g_guess_020, True)}, single zone carries it: {_g_has(_g_guess_020, False)}")
+# Every start lies inside the headroom the DHW charge leaves. Here the charge
+# takes 2 kW of the 3 kW pump on the 24 cheapest steps, where every bang-bang
+# start would otherwise put the whole pump.
+_g_cap = np.where(np.arange(_g_n) < 24, 1.0, 3.0)
+_g_over = max(float(np.max(st - _g_cap)) for st in _kb_mod._dhw_space_starts(
+    np.minimum(_g_args[0], _g_cap), *_g_args[1:3], _g_cap, *_g_args[4:], True))
+R.check("every start of the DHW path's space set lies inside the DHW charge's headroom",
+        _g_over <= 0.0, f"a start exceeds the headroom by {_g_over:.3f} kW")
 
 sys.exit(R.close("OPTIMALITY CHECKS"))

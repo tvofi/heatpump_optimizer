@@ -32,7 +32,7 @@ import json  # noqa: E402
 import time  # noqa: E402
 from datetime import datetime, timedelta  # noqa: E402
 
-FIXTURES = {"synthetic-dhw-only.json": 1.0, "owner-2026-10-30-away.json": 0.5}
+FIXTURES = {"synthetic-dhw-only.json": 1.0, "install-away.json": 0.5}
 SV_TAIL = str.maketrans({"å": "z\u0001", "ä": "z\u0002", "ö": "z\u0003"})
 COLLATE = {"en": lambda n: n.casefold(),
            "sv": lambda n: n.casefold().translate(SV_TAIL),

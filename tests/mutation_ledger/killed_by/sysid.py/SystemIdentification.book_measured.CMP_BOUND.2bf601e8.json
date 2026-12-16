@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.book_measured CMP_BOUND 2bf601e8",
+  "killed_by": "tests/features_model.py",
+  "old": "                last := self.samples[-1]).phase in (PHASE_SETTLING, PHASE_STEP) and abs(last.when - start) * 2 <= end - start:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`last := self.samples[-1]).phase in (PHASE_SETTLING, PHASE_STEP) and abs(last.when - start) * 2 < end - start:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -13,6 +13,7 @@ import asyncio
 import sys
 from datetime import datetime, timedelta, timezone
 from dataclasses import replace
+from functools import partial
 from types import SimpleNamespace
 
 sys.path.insert(0, "tests")
@@ -93,6 +94,420 @@ def _snap(**kw):
     )
 
 
+# --- R11-OWNER-HEAT-BLOCK: the card's block panel (design c8db6534) ---------
+
+H = timedelta(hours=1)
+_BASE = {
+    "mode": "heating", "power": 3.0, "power_normalized": 0.5, "heat_pump_on": True,
+    "setpoint": 22.0, "displace_value": 2.0, "dhw_power": 1.5, "dhw_heating_active": True,
+    "valve_target": 45.0, "space_reason": "cheap_price", "dhw_reason": "dhw_window",
+}
+_SPECS = boost_mod.BoostOverlay(6.0, 24.0, 8.0, ecl_min=-10.0)
+
+
+def _panel_coord(*, dhw=True, snap=None, config=None, states=None):
+    coord = _Coord(snap if snap is not None else _snap(config=config), {"dhw_enabled": dhw})
+    if states is not None:
+        coord.hass.states = type(coord.hass.states)(states)
+    if snap is None:
+        coord._snap = _snap(config=config or {})
+        coord._snap = replace(coord._snap, hass=coord.hass)
+    coord.persists = []
+    coord.hass.async_create_task = lambda coro: (coord.persists.append(1), coro.close())
+    return coord
+
+
+def _applied(coord, base=None):
+    boost_mod._PLAN_BASES[coord] = dict(base or _BASE)
+    boost_mod.apply(coord, _SPECS)
+    return coord._current_action
+
+
+def _press_all(coord, hours=6, active=True, **kw):
+    real = boost_mod.persist
+
+    async def _no_persist(_c):
+        return None
+
+    boost_mod.persist = _no_persist
+    try:
+        asyncio.run(boost_mod.set_block(coord, boost_mod.CHANNEL_ALL, active, refresh=False,
+                                        duration=timedelta(hours=hours), **kw))
+    finally:
+        boost_mod.persist = real
+
+
+def _verdict(coord, held, snap, now):
+    """``boost.apply``'s hold-off call, on a given snapshot and instant."""
+    boost_mod.hold_off(held, partial(boost_mod.block_release_reason, coord, now=now, snap=snap), now)
+
+
+def _link(coord, switch: str | None, value=None):
+    """The supply gate's block link over the coordinator's real readings,
+    the switch set to ``switch`` first (``None``: left as it is)."""
+    from heatpump_optimizer import supply_hold  # noqa: PLC0415
+    if switch is not None:
+        coord.hass.states.set("switch.hp", FakeState(switch))
+    return supply_hold.block_link(coord, coord.arbiter_inputs(), None, value)
+
+
+def _heat_block_panel() -> None:
+    now = boost_mod.dt_util.now
+    # Evidence 3: the DHW arm of a six-hour general block.
+    c = _panel_coord()
+    _press_all(c)
+    t = now()
+    held = boost_mod.held_for(c)
+    act = _applied(c)
+    check("a six-hour panel block zeroes hot water and space, tagged as a block",
+          lambda: act["dhw_power"] == 0.0 and not act["dhw_heating_active"] and act["power"] == 0.0
+          and act["dhw_reason"] == act["space_reason"] == "block")
+    check("the arbiter drops hot water and space at +3 h of a six-hour block (past the switches' two)",
+          lambda: arb._without_block(c, "both", t + 3 * H) == "idle"
+          and arb._without_block(c, "dhw", t + 3 * H) == "idle")
+    _press_all(c, active=False)
+    check("cancel clears both channels", lambda: held.blocked == {})
+
+    # Evidence 6: the full block switches the supply; a single-channel block does not.
+    full = _panel_coord()
+    _press_all(full)
+    act = _applied(full)
+    fh = boost_mod.held_for(full)
+    plan_snap = _snap(plan=SimpleNamespace(timestamps=[NOW], power_schedule=[3.0]))
+    check("a full block: heat_pump_on false, mode idle, and step_supply off",
+          lambda: act["heat_pump_on"] is False and act["mode"] == "idle"
+          and arb.step_supply(plan_snap, fh, now()) is False)
+    one = _panel_coord()
+    asyncio.run(boost_mod.set_block(one, "space", True, refresh=False))
+    act1 = _applied(one)
+    check("invariant: a single-channel space block keeps heat_pump_on and the plan's mode",
+          lambda: act1["heat_pump_on"] is True and act1["mode"] == "heating"
+          and not boost_mod.held_for(one).full_block())
+    # Evidence 7: ECL displace follows the zeroed action.
+    check("a blocked space step publishes the ECL displace minimum; null control: unblocked keeps the plan's",
+          lambda: act1["displace_value"] == -10.0
+          and _applied(_panel_coord())["displace_value"] == 2.0)
+    check("setpoint-row: a block leaves the planned setpoint (record_setpoint_override's baseline)",
+          lambda: act1["setpoint"] == 22.0 and act["setpoint"] == 22.0)
+    check("valve-target: a blocked step keeps the plan's valve target",
+          lambda: act["valve_target"] == 45.0)
+
+    # Evidence 8: a floor holds the block off, it resumes, and expiry ends it.
+    cold_room = SimpleNamespace(room_temperature=ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C,
+                                outdoor_temperature=5.0, dhw_temperature=50.0)
+    rf = _panel_coord(snap=_snap(state=cold_room))
+    _press_all(rf)
+    rh = boost_mod.held_for(rf)
+    t0 = now()
+    _verdict(rf, rh, rf._snap, t0)
+    check("the room at its floor holds the space block off and keeps it",
+          lambda: rh.held_off["space"][0] == boost_mod.RELEASE_ROOM and "space" in rh.blocked
+          and not rh.full_block(t0))
+    check("held off, the arbiter serves space again while hot water stays blocked",
+          lambda: arb._without_block(rf, "both", t0) == "space")
+    act_rf = _applied(rf)
+    check("held off, the space duty is the plan's and the supply follows the plan",
+          lambda: act_rf["power"] == 3.0 and act_rf["heat_pump_on"] is True)
+    warm_room = replace(rf._snap, state=SimpleNamespace(
+        room_temperature=ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C + 0.6,
+        outdoor_temperature=5.0, dhw_temperature=50.0))
+    _verdict(rf, rh, warm_room, t0 + timedelta(minutes=30))
+    check("recovered +0.6 K inside the 60 min minimum: still held off",
+          lambda: "space" in rh.held_off)
+    _verdict(rf, rh, warm_room, t0 + timedelta(minutes=61))
+    check("recovered +0.6 K after 60 min: the block resumes",
+          lambda: "space" not in rh.held_off and rh.block_in_force("space", t0 + timedelta(minutes=61)))
+    rh.expire(rh.blocked["space"])
+    check("at its end the block is gone, its verdict with it",
+          lambda: "space" not in rh.blocked and "space" not in rh.held_off)
+
+    # Evidence 9: hysteresis. Room oscillating +-0.1 K at the plan line, cold.
+    def resumes(margins: bool) -> list[int]:
+        plan = SimpleNamespace(timestamps=[NOW + i * timedelta(minutes=15) for i in range(40)],
+                               optimal_setpoints=[21.0] * 40)
+        cc = _panel_coord(snap=_snap(plan=plan))
+        ch = boost_mod.held_for(cc)
+        ch.set("space", True, NOW, block=True, duration=6 * H)
+        saved = boost_mod.RESUME_ROOM_K, boost_mod.RESUME_OUTDOOR_K, boost_mod.HOLD_OFF_MIN
+        if not margins:
+            boost_mod.RESUME_ROOM_K, boost_mod.RESUME_OUTDOOR_K, boost_mod.HOLD_OFF_MIN = 0.0, 0.0, timedelta(0)
+        out, was = [], False
+        try:
+            for i in range(16):
+                at = NOW + i * timedelta(minutes=15)
+                state = SimpleNamespace(room_temperature=21.0 + (0.1 if i % 2 else -0.1),
+                                        outdoor_temperature=-15.0, dhw_temperature=50.0)
+                _verdict(cc, ch, replace(cc._snap, state=state), at)
+                off = "space" in ch.held_off
+                if was and not off:
+                    out.append(i)
+                was = off
+        finally:
+            boost_mod.RESUME_ROOM_K, boost_mod.RESUME_OUTDOOR_K, boost_mod.HOLD_OFF_MIN = saved
+        return out
+
+    flaps, damped = resumes(False), resumes(True)
+
+    def flaps_min() -> list[int]:
+        # Margins zeroed, the 60 min minimum kept: the minimum alone bounds the rate.
+        saved = boost_mod.RESUME_ROOM_K, boost_mod.RESUME_OUTDOOR_K
+        boost_mod.RESUME_ROOM_K = boost_mod.RESUME_OUTDOOR_K = 0.0
+        try:
+            return resumes(True)
+        finally:
+            boost_mod.RESUME_ROOM_K, boost_mod.RESUME_OUTDOOR_K = saved
+    check("hysteresis: a room +-0.1 K at the plan line never clears the +0.5 K resume margin in 4 h; "
+          "null control (margins and minimum zeroed) flaps",
+          lambda: damped == [] and len(flaps) >= 6)
+    check("a block held off resumes at most once per 60 min (the minimum), whatever the reading",
+          lambda: len(flaps_min()) >= 2 and all(b - a >= 4 for a, b in zip(flaps_min(), flaps_min()[1:])))
+
+    # Evidence 4: the cooling arm.
+    cfg = {"heat_pump_mode_entity": "select.mode", "heat_pump_switch_entity": "switch.hp"}
+    cool = _panel_coord(config=cfg, states={"select.mode": FakeState("cool"), "switch.hp": FakeState("on")})
+    _press_all(cool)
+    _applied(cool)
+    ch = boost_mod.held_for(cool)
+    inp = cool.arbiter_inputs()
+    from heatpump_optimizer import supply_hold  # noqa: PLC0415
+    cooling = arb.cooling_mode(inp) is not None
+    check("precondition: the select reads cooling and the switch reads on",
+          lambda: cooling and supply_hold.switch_reads_on(inp) is True)
+    out = _link(cool, None)
+    check("a full block over cooling writes the supply OFF, marks it and persists the mark",
+          lambda: out is False and ch.cool_off is True and len(cool.persists) >= 1)
+    check("null control: with no block and no mark the link passes cooling's None",
+          lambda: _link(_panel_coord(config=cfg, states={"select.mode": FakeState("cool"), "switch.hp": FakeState("on")}), None) is None)
+    # cooling-holdoff-resume: a DHW hold-off ends the full block; ON once resumes cooling.
+    ch.held_off["dhw"] = (boost_mod.RELEASE_LEGIONELLA, now())
+    resumed = _link(cool, "off")
+    check("a DHW hold-off during a full block in cooling writes ON once (R-B), mark kept until it lands",
+          lambda: resumed is True and ch.cool_off is True)
+    landed = _link(cool, "on")
+    check("the ON landed: the mark clears and the link writes nothing more",
+          lambda: landed is None and ch.cool_off is False)
+    ch.held_off.pop("dhw")
+    rearmed = _link(cool, "on")
+    check("the block resumes: OFF again and the mark re-armed",
+          lambda: rearmed is False and ch.cool_off is True)
+    _press_all(cool, active=False)
+    ended = _link(cool, "off")
+    check("the block ends: ON once over cooling", lambda: ended is True)
+    off_first = _panel_coord(config=cfg, states={"select.mode": FakeState("cool"), "switch.hp": FakeState("off")})
+    _press_all(off_first)
+    _applied(off_first)
+    out_off = _link(off_first, None)
+    oh = boost_mod.held_for(off_first)
+    _press_all(off_first, active=False)
+    check("marker-only-if-on: a switch already off is not marked, and nothing turns it on at the end",
+          lambda: out_off is False and oh.cool_off is False
+          and _link(off_first, None) is None)
+
+    # Evidence 5: cooling with no supply switch cannot be stopped; the switch says so.
+    no_sw = _panel_coord(config={"heat_pump_mode_entity": "select.mode"},
+                         states={"select.mode": FakeState("cool")})
+    _press_all(no_sw)
+    attrs = switch_mod.BlockSpaceSwitch(no_sw, no_sw.entry).extra_state_attributes
+    attrs_sw = switch_mod.BlockSpaceSwitch(cool, cool.entry)
+    _press_all(cool)
+    check("cooling with no supply switch: the space block switch reports cooling not blocked; null control: with one, absent",
+          lambda: attrs.get("cooling_not_blocked") is True
+          and "cooling_not_blocked" not in (attrs_sw.extra_state_attributes or {}))
+
+    # Evidence 10: a frost hold acts past the block link.
+    import inspect  # noqa: PLC0415
+    from heatpump_optimizer import coordinator as coord_mod  # noqa: PLC0415
+    from heatpump_optimizer import frost_hold  # noqa: PLC0415
+    src = inspect.getsource(coord_mod.HeatPumpOptimizerCoordinator._write_supply)
+    chain = inspect.getsource(supply_hold.gated)
+    chain = chain[chain.index("gates:"):]
+    check("the block link sits after supply_write and inside hold_supply, the frost gate and the fault gate",
+          lambda: "supply_hold.block_link" in src
+          and chain.index("supply_write(") < chain.index("link)") < chain.index("hold_supply(")
+          < chain.index("frost)") < chain.index("fault_hold.gate"))
+    real_active = frost_hold._active
+    frost_hold._active = lambda _h, _i: True
+    try:
+        fsnap = _snap(config=cfg)
+        fsnap = replace(fsnap, hass=FakeHass({"switch.hp": FakeState("off")}))
+        forced = frost_hold.gate(arb.state_for(_Coord()), lambda: fsnap, False)
+    finally:
+        frost_hold._active = real_active
+    check("a latched frost hold turns the block link's OFF into ON", lambda: forced is True)
+
+    # Evidence 11: the learners freeze inside a space block, with a tail after.
+    lc = _panel_coord()
+    _press_all(lc, hours=4)
+    frozen_in = boost_mod.space_learning_frozen(lc)
+    lh = boost_mod.held_for(lc)
+    _press_all(lc, active=False)
+    check("a space block freezes the learners and its cancel leaves a settling tail",
+          lambda: frozen_in and lh.space_settle_until is not None and boost_mod.space_learning_frozen(lc))
+    check("null control: no block, no freeze", lambda: not boost_mod.space_learning_frozen(_panel_coord()))
+
+    _survivor_kills()
+    _d12_matrix()
+
+
+def _survivor_kills() -> None:
+    """One check per site the diff's mutation pass left alive."""
+    rail = arb.COLD_RAIL_C
+    near = _snap(state=SimpleNamespace(room_temperature=None, outdoor_temperature=rail + 0.5, dhw_temperature=50.0))
+    clear = _snap(state=SimpleNamespace(room_temperature=None, outdoor_temperature=rail + 1.5, dhw_temperature=50.0))
+    check("the outdoor resume margin: 0.5 K above the rail still holds off, 1.5 K resumes; null: no margin, none",
+          lambda: boost_mod.block_release_reason(None, "space", NOW, near, resume=True) == boost_mod.RELEASE_COLD
+          and boost_mod.block_release_reason(None, "space", NOW, clear, resume=True) is None
+          and boost_mod.block_release_reason(None, "space", NOW, near) is None)
+    real_window = boost_mod._window_open
+    boost_mod._window_open = lambda _s, _n: True
+    try:
+        tank = lambda t: _snap(state=SimpleNamespace(room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=t))  # noqa: E731
+        held_tank = boost_mod.block_release_reason(None, "dhw", NOW, tank(41.5), resume=True)
+        free_tank = boost_mod.block_release_reason(None, "dhw", NOW, tank(42.5), resume=True)
+        plain = boost_mod.block_release_reason(None, "dhw", NOW, tank(41.5))
+    finally:
+        boost_mod._window_open = real_window
+    check("the tank resume margin: 1.5 K above its minimum still holds off, 2.5 K resumes; null: no margin, none",
+          lambda: held_tank == boost_mod.RELEASE_TANK and free_tank is None and plain is None)
+    fe = boost_mod.BoostState()
+    fe.set("space", True, NOW, block=True, duration=4 * H)
+    check("a space block projects the learners' freeze to its end plus the tail of its length",
+          lambda: fe.freeze_end() == NOW + 4 * H + boost_mod.settle_tail(4 * H))
+    at_floor = ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C
+    room_snap = _snap(state=SimpleNamespace(room_temperature=at_floor + 0.3, outdoor_temperature=5.0, dhw_temperature=50.0))
+    check("the room resume margin: 0.3 K above the floor still holds off; null: no margin, none",
+          lambda: boost_mod.block_release_reason(None, "space", NOW, room_snap, resume=True) == boost_mod.RELEASE_ROOM
+          and boost_mod.block_release_reason(None, "space", NOW, room_snap) is None)
+    dc = _panel_coord()
+    _press_all(dc)
+    boost_mod.held_for(dc).held_off["dhw"] = (boost_mod.RELEASE_LEGIONELLA, NOW)
+    check("a held-off DHW block: the arbiter serves hot water again while space stays blocked",
+          lambda: arb._without_block(dc, "both", boost_mod.dt_util.now()) == "dhw")
+    from heatpump_optimizer import payload as payload_mod  # noqa: PLC0415
+    check("a blocked channel's reason is an idle code: the settlement books no planned heat on it",
+          lambda: payload_mod.REASON_BLOCK in payload_mod.IDLE_REASONS)
+    import inspect  # noqa: PLC0415
+    from heatpump_optimizer import coordinator as coord_mod  # noqa: PLC0415
+    check("the coordinator hands the overlay the ECL displace minimum a space block writes",
+          lambda: "ecl_min=float(self._ecl110_displace_min)"
+          in inspect.getsource(coord_mod.HeatPumpOptimizerCoordinator._overlay_boost))
+    sc = _panel_coord()
+    _press_all(sc)
+    real_leg = arb.duty_switch.served_leg
+    arb.duty_switch.served_leg = lambda *_a, **_k: "leg"
+    try:
+        t = boost_mod.dt_util.now()
+        plan_snap = _snap(plan=SimpleNamespace(timestamps=[t - timedelta(minutes=1)], power_schedule=[3.0]))
+        in_force = arb._share(sc, plan_snap, "both", t)
+        boost_mod.held_for(sc).held_off["space"] = (boost_mod.RELEASE_ROOM, t)
+        boost_mod.held_for(sc).held_off["dhw"] = (boost_mod.RELEASE_TANK, t)
+        held = arb._share(sc, plan_snap, "both", t)
+    finally:
+        arb.duty_switch.served_leg = real_leg
+    check("a block in force keeps the step's duty; held off, duty_switch's leg order applies again",
+          lambda: in_force == "both" and held == "leg")
+    tail_only = boost_mod.BoostState()
+    tail_only.space_settle_until = NOW + H
+    check("null control: no boost and no block project no freeze, a running tail projects itself",
+          lambda: boost_mod.BoostState().freeze_end() is None and tail_only.freeze_end() == NOW + H)
+    spent = boost_mod.BoostState()
+    spent.space_settle_until, spent.space_boosted = NOW - H, 3 * H
+    spent.set("space", True, NOW, block=True)
+    check("a space block pressed after a spent tail starts the boosted sum afresh",
+          lambda: spent.space_boosted == timedelta(0))
+    pc = _panel_coord()
+    boost_mod.held_for(pc).blocked["space"] = boost_mod.dt_util.now() - timedelta(seconds=1)
+    _applied(pc)
+    check("a space block ending at a cycle persists its learner tail; null control: no block, no write",
+          lambda: len(pc.persists) == 1 and (_applied(_panel_coord()) is not None)
+          and boost_mod.held_for(pc).space_settle_until is not None)
+    stray = boost_mod.BoostState()
+    stray.held_off["dhw"] = (boost_mod.RELEASE_TANK, NOW)
+    boost_mod.hold_off(stray, lambda _c, resume=False: None, NOW)
+    check("a verdict whose block is gone is dropped", lambda: stray.held_off == {})
+    edge = boost_mod.BoostState()
+    edge.set("space", True, NOW, block=True, duration=6 * H)
+    edge.held_off["space"] = (boost_mod.RELEASE_ROOM, NOW)
+    boost_mod.hold_off(edge, lambda _c, resume=False: None, NOW + boost_mod.HOLD_OFF_MIN)
+    check("a held-off block resumes at exactly the 60 min minimum", lambda: edge.held_off == {})
+    warm = boost_mod.BoostState()
+    warm.set("space", True, NOW, block=True)
+    warm.set("dhw", True, NOW, block=True)
+    warm.channels = boost_mod.CHANNELS
+    check("a full block outside cooling passes a held-back None: no OFF written over a write the gate withheld",
+          lambda: boost_mod.supply_link(warm, None, cooling=False, switch_on=True, now=NOW) is None
+          and not warm.cool_off)
+    held_sw = _panel_coord(snap=_snap(state=SimpleNamespace(
+        room_temperature=ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C, outdoor_temperature=5.0, dhw_temperature=50.0)))
+    _press_all(held_sw)
+    _applied(held_sw)
+    attrs = switch_mod.BlockSpaceSwitch(held_sw, held_sw.entry).extra_state_attributes
+    check("a held-off block's switch keeps its window and says why it is held off",
+          lambda: attrs.get("block_release") == boost_mod.RELEASE_ROOM and "finishes_at" in attrs)
+
+
+def _d12_matrix() -> None:
+    """D12: per setup, what the full block suppresses and what still acts.
+
+    Each row builds the setup's action keys, applies a full block and the
+    null control (no block): the null action must equal the plan base byte
+    for byte, the blocked one must carry the row's suppression.
+    """
+    rows = [
+        # (setup, has_dhw, base overrides, predicate on the blocked action)
+        ("supply switch only", True, {}, lambda a: a["heat_pump_on"] is False),
+        ("ECL displace", True, {}, lambda a: a["displace_value"] == -10.0 and a["heat_pump_on"] is False),
+        ("setpoint writers (attributes only)", True, {}, lambda a: a["setpoint"] == 22.0),
+        ("compressor frequency", True, {}, lambda a: a["power"] == 0.0 and a["power_normalized"] == 0.0),
+        ("DHW tank or combi", True, {}, lambda a: a["dhw_power"] == 0.0 and not a["dhw_heating_active"]),
+        ("tankless", False, {"dhw_power": 0.0, "dhw_heating_active": False},
+         lambda a: a["heat_pump_on"] is False and a["power"] == 0.0),
+        ("buffer / mixing valve", True, {}, lambda a: a["valve_target"] == 45.0),
+        ("no power_normalized key (fixed-mode row)", True, {"power_normalized": None},
+         lambda a: a["power"] == 0.0 and "power_normalized" not in a),
+    ]
+    for setup, dhw, over, pred in rows:
+        base = {k: v for k, v in {**_BASE, **over}.items() if v is not None}
+        null = _applied(_panel_coord(dhw=dhw), base)
+        c = _panel_coord(dhw=dhw)
+        _press_all(c)
+        blocked = _applied(c, base)
+        check(f"D12 {setup}: the full block suppresses its write; null control byte-identical",
+              lambda: null == base and pred(blocked))
+    # Duty control: the arbiter's idle row past a full block, the plan's duty without one.
+    dc = _panel_coord()
+    _press_all(dc)
+    check("D12 duty control: a full block serves the idle row; null control keeps the duty",
+          lambda: arb._without_block(dc, "both", boost_mod.dt_util.now()) == "idle"
+          and arb._without_block(_panel_coord(), "both", NOW) == "both")
+    # Sensors absent: the room floor cannot fire, the cold lease counts an unknown room; no outdoor, no lease.
+    no_room = SimpleNamespace(room_temperature=None, outdoor_temperature=-15.0, dhw_temperature=50.0)
+    no_out = SimpleNamespace(room_temperature=None, outdoor_temperature=None, dhw_temperature=50.0)
+    check("D12 room sensor absent: cold lease holds the block off; outdoor absent too: nothing does",
+          lambda: boost_mod.block_release_reason(None, "space", NOW, _snap(state=no_room)) == boost_mod.RELEASE_COLD
+          and boost_mod.block_release_reason(None, "space", NOW, _snap(state=no_out)) is None)
+    # D12 E9: cooling x tankless, the row the extend filter protects: with the
+    # space block freed, an extension starts no full block, so the link writes
+    # no OFF over cooling. Null control: the same extension over a live block keeps it OFF.
+    cfg = {"heat_pump_mode_entity": "select.mode", "heat_pump_switch_entity": "switch.hp"}
+    links = {}
+    for row, free in (("freed", True), ("live", False)):
+        c = _panel_coord(dhw=False, config=cfg, states={"select.mode": FakeState("cool"), "switch.hp": FakeState("on")})
+        _press_all(c, hours=4)
+        _applied(c)
+        first = _link(c, None)
+        if free:
+            asyncio.run(boost_mod.set_block(c, "space", False, refresh=False))
+            _applied(c)
+            first = (first, _link(c, "off"), _link(c, "on"))
+        _press_all(c, extend=H)
+        _applied(c)
+        links[row] = (first, _link(c, "off" if not free else "on"))
+    check("D12 E9 cooling, tankless, space block freed: extend writes no OFF over cooling; "
+          "null control: over a live block the supply stays OFF",
+          lambda: links["freed"] == ((False, True, None), None) and links["live"] == (False, False))
+
+
 def main() -> int:
     check("BLOCK_HOURS is 2", lambda: boost_mod.BLOCK_HOURS == 2)
     check(
@@ -115,8 +530,8 @@ def main() -> int:
     ended.blocked["space"] = NOW
     ended.expire(NOW)
     check(
-        "expiry at the end drops the block and does not settle a block",
-        lambda: "space" not in ended.blocked and ended.space_settle_until is None,
+        "expiry at the end drops a space block and settles its learner tail",
+        lambda: "space" not in ended.blocked and ended.space_settle_until is not None,
     )
 
     far = boost_mod.BoostState()
@@ -256,20 +671,20 @@ def main() -> int:
         lambda: boost_mod.block_release_reason(_Coord(cold), "space", NOW, cold)
         == boost_mod.RELEASE_COLD,
     )
-    rail = SimpleNamespace(state=SimpleNamespace(
+    rail = _snap(state=SimpleNamespace(
         outdoor_temperature=arb.COLD_RAIL_C, room_temperature=18.0,
-    ), plan_stale=False, plan=plan)
-    below = SimpleNamespace(state=SimpleNamespace(
+    ), plan=plan)
+    below = _snap(state=SimpleNamespace(
         outdoor_temperature=arb.COLD_RAIL_C - 0.1, room_temperature=18.0,
-    ), plan_stale=False, plan=plan)
+    ), plan=plan)
     check(
         "the cold rail is strict below its threshold",
         lambda: arb.block_cold_lease(rail, NOW) is False
         and arb.block_cold_lease(below, NOW) is True,
     )
-    missing = SimpleNamespace(state=SimpleNamespace(
+    missing = _snap(state=SimpleNamespace(
         outdoor_temperature=-11.0, room_temperature=None,
-    ), plan_stale=False, plan=plan)
+    ), plan=plan)
     check(
         "a missing room below the rail counts",
         lambda: arb.block_cold_lease(missing, NOW) is True,
@@ -316,10 +731,11 @@ def main() -> int:
     finally:
         boost_mod._store = real_store
     check(
-        "a due cycle releases the block before the overlay and asks to persist",
-        lambda: "dhw" not in boost_mod.held_for(apply_c).blocked
+        "a due cycle holds the block off before the overlay, keeps it, and persists nothing",
+        lambda: "dhw" in boost_mod.held_for(apply_c).blocked
+        and boost_mod.held_for(apply_c).held_off["dhw"][0] == boost_mod.RELEASE_LEGIONELLA
         and apply_c._current_action["dhw_power"] == 0.5
-        and len(scheduled) == 1,
+        and len(scheduled) == 0,
     )
 
     bare = SimpleNamespace(data={}, hass=FakeHass())
@@ -402,17 +818,18 @@ def main() -> int:
 
     stale_block = _Coord(warm, {"dhw_legionella_due_in_hours": 1.0, "horizon_hours": 24.0})
     boost_mod.held_for(stale_block).blocked["dhw"] = clock - timedelta(hours=3)
-    dropped = boost_mod.release_blocked(stale_block, warm, clock)
+    _verdict(stale_block, boost_mod.held_for(stale_block), warm, clock)
     check(
-        "an already-expired block is not released",
-        lambda: dropped is False and "dhw" in boost_mod.held_for(stale_block).blocked,
+        "an already-expired block is not held off",
+        lambda: boost_mod.held_for(stale_block).held_off == {} and "dhw" in boost_mod.held_for(stale_block).blocked,
     )
     live = _Coord(warm)
     boost_mod.held_for(live).set("space", True, clock, block=True)
+    _verdict(live, boost_mod.held_for(live), warm, clock)
     check(
-        "a live block with no floor is kept",
-        lambda: boost_mod.release_blocked(live, warm, clock) is False
-        and "space" in boost_mod.held_for(live).blocked,
+        "a live block with no floor is kept in force",
+        lambda: boost_mod.held_for(live).held_off == {}
+        and boost_mod.held_for(live).block_in_force("space", clock),
     )
 
     refresh = _Coord(warm)
@@ -423,9 +840,11 @@ def main() -> int:
     )
     refused = _Coord(warm, {"dhw_legionella_due_in_hours": 1.0, "horizon_hours": 24.0})
     asyncio.run(boost_mod.set_block(refused, "dhw", True, refresh=False))
+    _verdict(refused, boost_mod.held_for(refused), refused.arbiter_inputs(), boost_mod.dt_util.now())
     check(
-        "a due cycle refuses the on-press",
-        lambda: "dhw" not in boost_mod.held_for(refused).blocked,
+        "a due cycle holds the on-press off and keeps it (R-B: the block resumes)",
+        lambda: "dhw" in boost_mod.held_for(refused).blocked
+        and not boost_mod.held_for(refused).block_in_force("dhw"),
     )
 
     entry = FakeEntry()
@@ -479,9 +898,8 @@ def main() -> int:
         "a DHW block turns both into space",
         lambda: arb._without_block(dhw_only_block, "both", NOW) == "space",
     )
-    equal = SimpleNamespace(
+    equal = _snap(
         state=SimpleNamespace(outdoor_temperature=-11.0, room_temperature=21.0),
-        plan_stale=False,
         plan=SimpleNamespace(timestamps=[NOW], optimal_setpoints=[21.0]),
     )
     check(
@@ -495,8 +913,8 @@ def main() -> int:
     arb_held = arb.state_for(arb_coord)
     asyncio.run(arb._arbitrate(arb_coord, arb_held, warm, "observe", boost_mod.dt_util.now()))
     check(
-        "the arbiter releases a block a floor forbids before it serves a duty",
-        lambda: "dhw" not in boost_mod.held_for(arb_coord).blocked,
+        "the arbiter pops no block a floor forbids: the verdict is boost.apply's, the block kept",
+        lambda: "dhw" in boost_mod.held_for(arb_coord).blocked,
     )
     both_off = _Coord(warm)
     boost_mod.held_for(both_off).set("space", True, NOW, block=True)
@@ -508,6 +926,11 @@ def main() -> int:
 
     disinfection_checks()
     hysteresis_checks()
+    try:
+        _heat_block_panel()
+    except Exception as exc:  # noqa: BLE001 - a section that raises is red
+        R.check("_heat_block_panel runs", False, f"{type(exc).__name__}: {exc}")
+    _dhw_evidence()
     _ledger_kept()
     return R.close("BLOCK DUTY CHECKS")
 
@@ -1194,7 +1617,7 @@ def hysteresis_checks() -> None:
     check("null control: with no hysteresis read the ledger has no start temperature",
           lambda: held_row(_hyst_snap(None))["start_below"] is None)
     row = {"start": NOW, "planned": "dhw", "tank": 52.0, "measured": True, "ran": False,
-           "dhw_mode": False, "start_below": 51.0}
+           "dhw_mode": False, "dhw_read": True, "dhw_echo": False, "start_below": 51.0}
 
     def verdict(tank=52.0, **over):
         return duty_ledger.step_verdict({**row, "tank": tank, **over}, tank)["verdict"]
@@ -1233,7 +1656,7 @@ def hysteresis_checks() -> None:
         for minute, tank, dhw, kw in passes:
             inp = SimpleNamespace(state=SimpleNamespace(dhw_temperature=tank), plan=None)
             duty_ledger.observe(held, inp, "dhw" if minute < 15 else None, t0 + timedelta(minutes=minute),
-                                ran=kw >= 0.3, dhw_mode=dhw, start_below=None, faulted=False)
+                                ran=kw >= 0.3, dhw_mode=dhw, dhw_echo=dhw, start_below=None, faulted=False)
         return list(held.log)
 
     def bankaifan(close_c=45.3, open_c=45.3, at=15):
@@ -1277,7 +1700,7 @@ def hysteresis_checks() -> None:
         for minute, tank in passes:
             duty_ledger.observe(held, SimpleNamespace(state=SimpleNamespace(dhw_temperature=tank), plan=None),
                                 "dhw" if minute < 15 else None, t0 + timedelta(minutes=minute),
-                                ran=None, dhw_mode=False, start_below=None, faulted=False)
+                                ran=None, dhw_mode=False, dhw_echo=False, start_below=None, faulted=False)
         return held.log[-1]
 
     check("with no meter reading a flat-tank step is unknown; null control, a tank rise reads hot water delivered",
@@ -1479,6 +1902,206 @@ def _solve_winter_mild(hysteresis, dhw_pins=None, setpoint_c=None, attrs=None, u
             np.asarray(result.dhw_temp_trajectory, dtype=float))
 
 
+def _dhw_evidence() -> None:
+    """R11-OUTSIDE-DHW-EVIDENCE (nickles-lee, #4243): what a pass counts as hot water when the mode select
+    shows its own write. Rows of the approved design's D12 matrix (49fe4a3176 section 5), each driven
+    through ``pump_arbiter._observe`` over one step and closed: the readers, the precedence and the verdict."""
+    from heatpump_optimizer import inputs as inputs_mod
+    from heatpump_optimizer import pump_mode
+    from homeassistant import const as ha_const
+
+    def climate(state="heat", action=None):
+        return FakeState(state, attributes={} if action is None else {"hvac_action": action})
+
+    def read(*args):
+        return inputs_mod.read_dhw_running(*args)
+
+    check("the DHW climate's hvac_action decides: heating True, idle and off False, any other action unread",
+          lambda: [read(FakeHass({"climate.dhw": climate(action=a)}), "climate.dhw")
+                   for a in ("heating", "idle", "off", "defrosting", "preheating")]
+          == [True, False, False, None, None])
+    check("with no hvac_action the climate's mode decides only off: off False, heat or auto unread",
+          lambda: [read(FakeHass({"climate.dhw": climate(s)}), "climate.dhw") for s in ("off", "heat", "auto")]
+          == [False, None, None])
+    check("an unavailable or unknown climate, a missing one or none configured is unread, whatever its action",
+          lambda: [read(FakeHass({"climate.dhw": climate(s, "heating")}), "climate.dhw")
+                   for s in ("unavailable", "unknown")] == [None, None]
+          and read(FakeHass({}), "climate.dhw") is None and read(FakeHass({}), None) is None)
+    check("null control: only a climate answers; a number or water_heater set-point carrying the same "
+          "attributes is unread",
+          lambda: [read(FakeHass({e: climate("off", "heating")}), e) for e in ("number.dhw", "water_heater.dhw")]
+          == [None, None])
+    def back(*args):
+        return inputs_mod.reads_back(*args)
+
+    check("a select with assumed_state true does not read back; absent, false or no state reads back",
+          lambda: back(FakeHass({"select.m": FakeState("Heating", attributes={"assumed_state": True})}), "select.m")
+          is False
+          and back(FakeHass({"select.m": FakeState("Heating", attributes={"assumed_state": False})}), "select.m")
+          and back(FakeHass({"select.m": FakeState("Heating")}), "select.m")
+          and back(FakeHass({}), "select.m") and back(FakeHass({}), None))
+    check("the attribute read is Home Assistant's ATTR_ASSUMED_STATE (pinned upstream by ha_contract's const probe)",
+          lambda: inputs_mod.ASSUMED_STATE_ATTR == ha_const.ATTR_ASSUMED_STATE == "assumed_state")
+    def pick(*args):
+        return duty_ledger.dhw_evidence(*args)
+
+    check("precedence: the climate's reading overrules the select; without it a select that reads back decides, "
+          "one that does not is no evidence",
+          lambda: [pick(None, c, m, b) for c in (True, False) for m in (True, False) for b in (True, False)]
+          == [True] * 4 + [False] * 4
+          and [pick(None, None, m, b) for m in (True, False) for b in (True, False)] == [True, None, False, None])
+    check("precedence: the actual-duty role's reading overrules the climate and the select: dhw True; space, "
+          "defrost and idle False, whatever the others read",
+          lambda: [pick(d, c, m, b) for d in ("dhw", "space", "defrost", "idle") for c in (True, False, None)
+                   for m in (True, False) for b in (True, False)] == [True] * 12 + [False] * 36)
+
+    t0 = datetime(2026, 12, 5, 10, 0, tzinfo=UTC)
+    params = ThermalParameters()
+
+    def step(planned="dhw", *, select="DHW (Hot Water)", assumed=False, dhw="number", tank=(40.0, None),
+             kw=2.0, duty=None, duty_age_min=0):
+        """One step, passes at 0, 1, 5, 10 and 14 min, closed by a pass at 15: its closed row.
+
+        ``dhw`` is the DHW set-point entity: ``number``, ``none``, or a climate ``(state, action)``.
+        ``duty`` is the actual-duty sensor's state (``heat_pump_duty_entity``), ``None`` unconfigured, last
+        reported ``duty_age_min`` minutes before the wall clock the reader's age gate reads."""
+        states = {}
+        config = {"pump_duty_mode": "observe"}
+        if duty is not None:
+            seen = datetime.now(UTC) - timedelta(minutes=duty_age_min)
+            states["sensor.duty"] = FakeState(duty, last_updated=seen, last_reported=seen)
+            config["heat_pump_duty_entity"] = "sensor.duty"
+        if select is not None:
+            attrs = {"options": list(pump_mode.MODES), **({"assumed_state": True} if assumed else {})}
+            states["select.mode"] = FakeState(select, attributes=attrs)
+            config["heat_pump_mode_entity"] = "select.mode"
+        if dhw == "number":
+            states["number.dhw"] = FakeState("50", attributes={"min": 30, "max": 70, "step": 1})
+            config["dhw_setpoint_entity"] = "number.dhw"
+        elif dhw != "none":
+            states["climate.dhw"] = climate(*dhw)
+            config["dhw_setpoint_entity"] = "climate.dhw"
+        held = arb.ArbiterState()
+        for minute in (0, 1, 5, 10, 14, 15):
+            snap = replace(_snap(config=config), hass=FakeHass(states), measured_power_kw=kw,
+                           thermal=SimpleNamespace(params=params),
+                           state=SimpleNamespace(dhw_temperature=tank[1] if minute == 15 else tank[0]))
+            arb._observe(held, snap, planned if minute < 15 else None, t0 + timedelta(minutes=minute))
+        return held.log[-1]
+
+    def got(row):
+        return row["actual"], row["verdict"]
+
+    flat, rose, one = (40.0, 40.1), (40.0, 42.0), (40.0, None)
+    # Null control (rows 1, 2, 7, 10-readback): no climate evidence and a select that reads back.
+    check("row 1 null control: readback select, tank both ends, hot-water step: flat no-rise, rose delivered "
+          "(also with no DHW set-point entity)",
+          lambda: [got(step(tank=t, dhw=d)) for d in ("number", "none") for t in (flat, rose)]
+          == [("dhw", "no-rise"), ("dhw", "delivered")] * 2)
+    check("row 2 null control: readback select, tank one end: the mode decides, DHW delivered, Heating "
+          "space-instead, with the mode's minutes",
+          lambda: got(step()) == ("dhw", "delivered") and step()["dhw_min"] == 15
+          and got(step(select="Heating")) == ("space", "space-instead"))
+    check("row 7 null control: no mode select, tank one end: a run reads space unless the tank rose",
+          lambda: got(step(select=None)) == ("space", "space-instead")
+          and got(step(select=None, tank=rose)) == ("dhw", "delivered"))
+    check("row 10 readback: Heating + DHW on a both step, tank one end, delivered as before",
+          lambda: got(step("both", select="Heating + DHW")) == ("space", "delivered"))
+    # Rows 3, 4, 10-assumed: an assumed_state select with no climate evidence, hot-water steps.
+    check("row 3: assumed_state select, tank both ends: flat closes no-rise with actual unread, rose delivered",
+          lambda: got(step(assumed=True, tank=flat)) == (None, "no-rise")
+          and got(step(assumed=True, tank=rose)) == ("dhw", "delivered"))
+    check("row 4: assumed_state select showing DHW, tank one end: the write no longer decides, unknown, "
+          "a both step too, and no hot-water minutes are counted from the echo",
+          lambda: [got(step(p, assumed=True)) for p in ("dhw", "both")] == [(None, "unknown")] * 2
+          and step(assumed=True)["dhw_min"] == 0)
+    check("row 10 assumed: Heating + DHW on a both step, tank one end: unknown",
+          lambda: got(step("both", select="Heating + DHW", assumed=True)) == (None, "unknown"))
+    check("row 4 a missing tank reading at the open closes unknown too; unmeasured stays unknown",
+          lambda: got(step(assumed=True, tank=(None, 40.0))) == (None, "unknown")
+          and got(step(assumed=True, kw=None)) == (None, "unknown"))
+    # Rows 4s, 4i, 4b: a second null control, no climate evidence on an assumed_state select changes no
+    # space, idle or baseline step.
+    check("row 4s: assumed_state select, space step ran: delivered on a Heating echo (one end, flat, both "
+          "ends), dhw-instead on a DHW echo or a rise, as at base",
+          lambda: [got(step("space", select="Heating", assumed=True, tank=t)) for t in (one, flat)]
+          == [("space", "delivered")] * 2
+          and [got(step("space", assumed=True, tank=t)) for t in (one, flat, rose)] == [("dhw", "dhw-instead")] * 3
+          and got(step("space", select="Heating", assumed=True, tank=rose)) == ("dhw", "dhw-instead"))
+    check("row 4i: assumed_state select, idle step ran: space-instead on a Heating echo, dhw-instead on a DHW "
+          "echo (this arm kills the echo's fold) or a rise, as at base",
+          lambda: [got(step("idle", select="Heating", assumed=True, tank=t)) for t in (one, flat)]
+          == [("space", "space-instead")] * 2
+          and [got(step("idle", assumed=True, tank=t)) for t in (one, flat)] == [("dhw", "dhw-instead")] * 2
+          and got(step("idle", select="Heating", assumed=True, tank=rose)) == ("dhw", "dhw-instead"))
+    check("rows 4s/4i: on an assumed_state select the echo's minutes are not hot-water minutes (dhw_min 0); "
+          "a readback select keeps them",
+          lambda: step("space", assumed=True)["dhw_min"] == 0 and step("idle", assumed=True)["dhw_min"] == 0
+          and step("space")["dhw_min"] == 15)
+    check("row 4b: assumed_state select: an unplanned step is baseline, an idle pump idle-based, unmeasured unknown",
+          lambda: got(step(None, assumed=True)) == ("dhw", "baseline")
+          and got(step("space", assumed=True, kw=0.0)) == ("idle", "idle-instead")
+          and got(step("dhw", assumed=True, kw=0.0, tank=(30.0, None))) == ("idle", "idle-instead")
+          and got(step("space", assumed=True, kw=None)) == (None, "unknown"))
+    # Rows 5, 6, 8, 11: the DHW climate's evidence.
+    check("row 5: a DHW climate off with no action overrules a select showing DHW: space-instead, either select",
+          lambda: [got(step(assumed=a, dhw=("off", None))) for a in (False, True)] == [("space", "space-instead")] * 2)
+    check("row 6: the climate's action decides: heating delivered on a Heating select, idle space-instead on "
+          "a DHW one",
+          lambda: got(step(select="Heating", assumed=True, dhw=("heat", "heating"))) == ("dhw", "delivered")
+          and step(select="Heating", assumed=True, dhw=("heat", "heating"))["dhw_min"] == 15
+          and got(step(dhw=("heat", "idle"))) == ("space", "space-instead"))
+    check("row 6 a flat tank at both ends still closes a climate-read hot-water run no-rise",
+          lambda: got(step(dhw=("heat", "heating"), tank=flat)) == ("dhw", "no-rise"))
+    check("row 8: a climate unavailable, or heat with no action, falls to the select rule (row 2 or 4)",
+          lambda: [got(step(dhw=d)) for d in (("unavailable", "heating"), ("heat", None))]
+          == [("dhw", "delivered")] * 2
+          and [got(step(assumed=True, dhw=d)) for d in (("unavailable", "heating"), ("heat", None))]
+          == [(None, "unknown")] * 2)
+    check("row 11: a climate heating on a space step the select shows as Heating is dhw-instead",
+          lambda: got(step("space", select="Heating", dhw=("heat", "heating"))) == ("dhw", "dhw-instead"))
+    check("null control for row 11: with a number as the DHW set-point the same space step on a Heating select is delivered",
+          lambda: got(step("space", select="Heating")) == ("space", "delivered"))
+    # Rows 12-15: the actual-duty sensor (heat_pump_duty_entity, #4223), each crossed with the readback select,
+    # the assumed_state select and the climate-off evidence. Cells: `pair CONF_HEAT_PUMP_DUTY_ENTITY=present &
+    # CONF_HEAT_PUMP_MODE_ENTITY=present|absent` and `pair CONF_DHW_SETPOINT_ENTITY=present|absent &
+    # CONF_HEAT_PUMP_DUTY_ENTITY=present`; the sensor absent is rows 1-11 (the null control).
+    evidences = ({}, {"assumed": True}, {"dhw": ("off", None)})
+    check("row 12 duty hot_water: delivered with the hot-water minutes under a readback, an assumed_state and a "
+          "climate-off select, also with a climate idle, no mode select or no DHW set-point",
+          lambda: [got(step(duty="hot_water", **e)) for e in evidences] == [("dhw", "delivered")] * 3
+          and [step(duty="hot_water", **e)["dhw_min"] for e in evidences] == [15] * 3
+          and got(step(duty="hot_water", dhw=("heat", "idle"))) == ("dhw", "delivered")
+          and got(step(duty="hot_water", select=None)) == ("dhw", "delivered")
+          and got(step(duty="hot_water", dhw="none", assumed=True)) == ("dhw", "delivered"))
+    check("row 13 duty heating: a readback select showing DHW no longer closes delivered (#4243): space-instead "
+          "with no hot-water minutes, under each select, over a climate heating and with no DHW set-point",
+          lambda: [got(step(duty="heating", **e)) for e in evidences] == [("space", "space-instead")] * 3
+          and [step(duty="heating", **e)["dhw_min"] for e in evidences] == [0] * 3
+          and got(step(duty="heating", dhw=("heat", "heating"))) == ("space", "space-instead")
+          and got(step(duty="heating", dhw="none")) == ("space", "space-instead"))
+    check("row 13 a flat tank at both ends under duty heating is space-instead, a tank rise still delivered",
+          lambda: got(step(duty="heating", tank=flat)) == ("space", "space-instead")
+          and got(step(duty="heating", assumed=True, tank=rose)) == ("dhw", "delivered"))
+    check("row 14 duty idle (no_request) or defrost on a run: not hot water, space-instead, under each select",
+          lambda: [got(step(duty=d, **e)) for d in ("no_request", "defrost") for e in evidences]
+          == [("space", "space-instead")] * 6)
+    check("row 15 duty stale, unavailable or a word the vocabulary does not hold: unread, so each select closes "
+          "as with no sensor (rows 2, 4, 5)",
+          lambda: [got(step(duty=d, duty_age_min=a, **e)) for d, a in (("hot_water", 120), ("heating", 120),
+                                                                         ("unavailable", 0), ("pumping", 0))
+                   for e in evidences]
+          == [("dhw", "delivered"), (None, "unknown"), ("space", "space-instead")] * 4)
+    check("row 15 null control: the sensor fresh at 29 min is read, stale past its 30 min age is not",
+          lambda: got(step(duty="heating", duty_age_min=29)) == ("space", "space-instead")
+          and got(step(duty="heating", duty_age_min=31)) == ("dhw", "delivered"))
+    check("rows 12-13 on space and idle steps: duty heating delivers a space step on an assumed DHW echo, duty "
+          "hot_water makes it dhw-instead on a Heating select; an idle step that ran on duty heating is space-instead",
+          lambda: got(step("space", assumed=True, duty="heating")) == ("space", "delivered")
+          and got(step("space", select="Heating", duty="hot_water")) == ("dhw", "dhw-instead")
+          and got(step("idle", assumed=True, duty="heating")) == ("space", "space-instead"))
+
+
 def _ledger_kept() -> None:
     """R11-OUTSIDE-DUTY-LEDGER-KEPT: the ledger kept, its write reasons and its sensor, end to end."""
     import asyncio as _asyncio
@@ -1571,7 +2194,7 @@ def _ledger_kept() -> None:
         inp = SimpleNamespace(state=SimpleNamespace(dhw_temperature=45.3), plan=None)
         for minute in (0, 5, 10, 14, 15):
             _dl.observe(held, inp, "dhw" if minute < 15 else None, _dl_past + timedelta(minutes=minute),
-                        ran=False, dhw_mode=False, start_below=None, faulted=faulted and minute == 5)
+                        ran=False, dhw_mode=False, dhw_echo=False, start_below=None, faulted=faulted and minute == 5)
         return held
 
 
@@ -1607,7 +2230,7 @@ def _ledger_kept() -> None:
     _dl_open = _dl_rec.ArbiterState()
     for minute in (0, 5, 10, 14):
         _dl.observe(_dl_open, SimpleNamespace(state=SimpleNamespace(dhw_temperature=45.3), plan=None), "dhw",
-                    _dl_past + timedelta(minutes=minute), ran=None, dhw_mode=False, start_below=None, faulted=False)
+                    _dl_past + timedelta(minutes=minute), ran=None, dhw_mode=False, dhw_echo=False, start_below=None, faulted=False)
     _dl_end = _dl_past + timedelta(minutes=15)
     _dl_edges = {off: _dl.close(dict(_dl_open.step), _dl_end + off, 48.0)["tank_close"]
                  for off in (timedelta(0), _dl.CLOSE_GRACE, _dl.CLOSE_GRACE + timedelta(seconds=1),

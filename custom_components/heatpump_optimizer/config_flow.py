@@ -17,7 +17,6 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import entity_registry as er, selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.translation import async_get_translations
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
@@ -65,6 +64,7 @@ from .const import (
     CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
     FAULT_TEXT_ENTITIES_MAX,
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+    CONF_HEAT_PUMP_DUTY_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
@@ -147,7 +147,12 @@ from .const import (
     CONF_SLAB_THERMAL_MASS,
     CONF_SLAB_HEAT_TRANSFER,
     CONF_HEAT_PUMP_COP_NOMINAL,
+    CONF_COP_ENTITY,
+    CONF_COP_LEARNING_ENABLED,
     CONF_COP_MAP,
+    CONF_COP_SEES_DHW,
+    CONF_COP_SOURCE,
+    DEFAULT_COP_LEARNING_ENABLED,
     CONF_COP_MAP_INCLUDES_DEFROST,
     DEFAULT_COP_MAP,
     DEFAULT_COP_MAP_INCLUDES_DEFROST,
@@ -163,6 +168,7 @@ from .const import (
     CONF_UPPER_FLOOR_AREA_RATIO,
     CONF_BUFFER_TANK_VOLUME,
     CONF_TANK_ROOM_TEMP,
+    CONF_BUFFER_ROOM_TEMP_ENTITY,
     COMBI_TANK_CUSTOM,
     COMBI_TANK_PRESETS,
     CONF_COMBI_DHW_EFFECTIVENESS,
@@ -410,6 +416,9 @@ from .const import (
     CONF_COMPRESSOR_FREQ_ENTITY,
     CONF_COMPRESSOR_FREQ_SENSOR,
     CONF_FLOW_METER_ENTITY,
+    CONF_HOUSE_FLOW_METER_ENTITY,
+    CONF_HOUSE_SUPPLY_TEMP_ENTITY,
+    CONF_HOUSE_RETURN_TEMP_ENTITY,
     CONF_THERMAL_POWER_ENTITY,
     CONF_THERMAL_POWER_SOURCE,
     CONF_POWER_SOURCE,
@@ -450,6 +459,7 @@ from .const import (
     CONF_PV_EXPORT_PRICE,
     CONF_PV_EXPORT_PRICE_ENTITY,
     CONF_PV_PRODUCTION_ENTITY,
+    CONF_PV_FORECAST_ENTITIES,
     DEFAULT_PV_ENABLED,
     DEFAULT_PV_PEAK_KW,
     DEFAULT_PV_EFFICIENCY,
@@ -493,15 +503,30 @@ from . import (
     grid_fee,
     mixing_valve,
     modbus_prefill,
+    power_guard,
     prefill_offer,
     presets,
     quick_setup,
     rooms,
+    settings_index,
     topology,
 )
 from .wood_fuel import wood_furnace_on
+from . import hybrid_source as hy
+from .const import (
+    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
+    CONF_HYBRID_SOURCE_CAPACITY_KW,
+    CONF_HYBRID_SOURCE_COST,
+    CONF_HYBRID_SOURCE_COST_ENTITY,
+    CONF_HYBRID_SOURCE_DESIGN_SPREAD,
+    CONF_HYBRID_SOURCE_ENABLED,
+    CONF_HYBRID_SOURCE_HOLD_TEMP,
+    CONF_HYBRID_SOURCE_OWNS_DHW,
+    DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+)
 from .entry_config import placed
-from . import cop_law
+from . import cop_law, silent_mode
+from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
 from .thermal_model import (
     ThermalParameters,
     dhw_enabled_from_config,
@@ -745,18 +770,17 @@ RANGE_ZONE_THERMAL_MASS: Final = (0.25, 60.0)
 RANGE_ZONE_HEAT_LOSS: Final = (0.001, 1.0)
 
 
-# Shown on the expert page while the questionnaire is armed. English here
-# is the fallback; the translated text lives beside the page's own strings.
-# Shown on the expert page while the questionnaire is armed. Home Assistant
-# validates strings.json against a fixed schema, and a step may only carry
-# title/description/data/data_description/menu_options/submit/sections -- a
-# free-standing sentence under the step is rejected by hassfest. A
-# description *placeholder* is substituted verbatim by the frontend, so the
-# text has to be chosen here, by language, rather than looked up.
+# Shown on the expert page while the questionnaire is armed, English the
+# fallback. hassfest rejects a free-standing sentence under a step (only
+# title/description/data/data_description/menu_options/submit/sections), and
+# the frontend substitutes a description *placeholder* verbatim: chosen here.
 PRESET_WARNING: Final = {
     "en": "Deriving from the building type is switched on, so saving Building type and emitters recalculates the house thermal mass, heat loss, slab mass and slab transfer below (and the two-zone values) from the questionnaire, overwriting whatever is here. Changing any of those fields to a different value switches the derivation off, so your value stays; simply saving this page again does not.",
     "sv": "Härledning från hustypen är påslagen, så när sidan Hustyp och värmesystem sparas räknas husets värmekapacitet, värmeförlust, plattans termiska massa och värmeöverföring nedan (samt tvåzonsvärdena) om från formuläret och skriver över det som står här. Ändrar du något av de fälten till ett annat värde stängs härledningen av, så att ditt värde blir kvar; att bara spara sidan igen gör det inte.",
     "de": "Die Ableitung aus dem Gebäudetyp ist eingeschaltet. Beim Speichern der Seite „Gebäudetyp und Heizflächen“ werden deshalb die thermische Masse des Hauses, der Wärmeverlust sowie die thermische Masse und der Wärmeübergang des Estrichs unten (und die Zweizonenwerte) aus dem Fragebogen neu berechnet und überschreiben, was hier steht. Änderst du eines dieser Felder auf einen anderen Wert, wird die Ableitung ausgeschaltet und dein Wert bleibt erhalten; die Seite nur erneut zu speichern, genügt dafür nicht.",
+    "fi": "Johtaminen rakennustyypistä on päällä, joten kun sivu Rakennustyyppi ja lämmönluovuttimet tallennetaan, talon lämpömassa, lämpöhäviö, laatan lämpömassa ja laatan lämmönsiirto alla (sekä kahden vyöhykkeen arvot) lasketaan kyselyn perusteella uudelleen ja ne korvaavat tässä olevat arvot. Jos muutat jonkin näistä kentistä eri arvoon, johtaminen kytkeytyy pois päältä ja arvosi säilyy; pelkkä tämän sivun tallentaminen uudelleen ei kytke sitä pois.",
+    "nb": "Utledning fra bygningstypen er slått på, så når siden Bygningstype og varmeavgivere lagres, beregnes husets termiske masse, varmetap, platens termiske masse og platens varmeoverføring nedenfor (og verdiene for to soner) på nytt fra spørreskjemaet og overskriver det som står her. Endrer du ett av disse feltene til en annen verdi, slås utledningen av, slik at verdien din blir stående; å bare lagre denne siden på nytt gjør ikke det.",
+    "da": "Udledning fra bygningstypen er slået til, så når siden Bygningstype og varmeafgivere gemmes, genberegnes husets termiske masse, varmetab, pladens termiske masse og pladens varmeoverførsel nedenfor (og værdierne for to zoner) ud fra spørgeskemaet og overskriver det, der står her. Ændrer du et af disse felter til en anden værdi, slås udledningen fra, så din værdi bevares; blot at gemme denne side igen gør det ikke.",
 }
 
 # Everything ``presets.derive`` writes into the entry, in the order the
@@ -1314,34 +1338,6 @@ def _quick_setup_schema(
     )
 
 
-async def _translated_menu(
-    hass: HomeAssistant, flow_type: str, step_id: str, labels: dict[str, str]
-) -> dict[str, str]:
-    """Menu entries as explicit ``step id -> label`` pairs.
-
-    Passing plain step ids instead would leave the frontend to translate
-    them, and it renders an empty row when that lookup comes back empty,
-    which shows up as a menu of unreadable blank lines. Supplying the label
-    ourselves means the menu is always legible; the translation is still
-    used whenever it resolves.
-    """
-    labels = dict(labels)
-    try:
-        translations = await async_get_translations(
-            hass, hass.config.language, flow_type, {DOMAIN}
-        )
-    except Exception:  # noqa: BLE001 - a menu must never fail to render
-        _LOGGER.debug("Could not load %s menu translations", flow_type, exc_info=True)
-        return labels
-
-    prefix = f"component.{DOMAIN}.{flow_type}.step.{step_id}.menu_options."
-    for entry in labels:
-        translated = translations.get(f"{prefix}{entry}")
-        if translated:
-            labels[entry] = translated
-    return labels
-
-
 def _user_credentials_fields() -> dict[Any, Any]:
     """Name, price source and weather — token only when the source is Tibber."""
     return {
@@ -1575,6 +1571,9 @@ _ADVANCED: Final = "advanced"
 
 _OPTION_PAGES: Final[tuple[_P, ...]] = (
     _P("setup_overview", "Your system, as configured", _TOP),
+    # #4244: a setting found without knowing its page, and every setting as text.
+    _P("find_setting", "Find a setting", _TOP),
+    _P("all_settings", "All settings as text", _TOP),
     _P("comfort", "Comfort and temperatures", _TOP),
     _P("hot_water", "Hot water", _TOP),
     _P("tuning", "Savings vs comfort", _TOP),
@@ -1704,10 +1703,17 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities_metering", CONF_ENERGY_ENTITY, _STORED, _entity_of('sensor', 'energy'), group="meters"),
     _F("entities_metering", CONF_HEAT_ENERGY_ENTITY, _STORED, _entity_of('sensor', 'energy'), group="meters"),
     _F("entities_metering", CONF_HEAT_METER_SEES_DHW, DEFAULT_HEAT_METER_SEES_DHW, selector.BooleanSelector(), group="meters"),
+    _F("entities_metering", CONF_COP_ENTITY, _STORED, _entity_of('sensor'), group="meters"),  # #4002: the COP evidence alone
+    _F("entities_metering", CONF_COP_SOURCE, DEFAULT_METER_SOURCE, _select(_METER_SOURCES, "meter_source"), when=lambda c: bool(c.get(CONF_COP_ENTITY)), group="meters"),
+    _F("entities_metering", CONF_COP_SEES_DHW, _Computed(lambda cur, hass: cur.get(CONF_HEAT_METER_SEES_DHW, DEFAULT_HEAT_METER_SEES_DHW)), selector.BooleanSelector(), when=lambda c: bool(c.get(CONF_COP_ENTITY)), group="meters"),
     _F("entities_metering", CONF_HOUSE_POWER_ENTITY, _STORED, _entity_of('sensor', 'power'), group="meters"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY, _STORED, _entity_of('number'), group="compressor"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_SENSOR, _STORED, _entity_of('sensor', 'frequency'), group="compressor"),
     _F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of('sensor'), group="compressor"),
+    # The house circuit's meter, on the emitters' water; its probes pre-fill from that water's (flow_meter).
+    _F("entities_metering", CONF_HOUSE_FLOW_METER_ENTITY, _STORED, _entity_of('sensor'), group="compressor"),
+    _F("entities_metering", CONF_HOUSE_SUPPLY_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="compressor"),
+    _F("entities_metering", CONF_HOUSE_RETURN_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="compressor"),
     # Two words, not a toggle: "control" is the moment actuation begins (T7 #61).
     _F("entities_metering", CONF_FREQ_CONTROL_MODE, DEFAULT_FREQ_CONTROL_MODE, _select([FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL], "freq_control_mode"), group="compressor"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ, _number(1, 250, 1, 'Hz'), group="compressor"),
@@ -1738,6 +1744,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # So the domain list comes from ``topology.FLAG_DOMAINS`` directly, which
     # is the same tuple the card slots' flags are built from.
     _F("entities_pump", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
+    _F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED, _entity_of(["sensor", "select", "input_select"])),
     _F("entities_pump", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
     _F("entities_pump", CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
     # The water the pump is moving (#1067). Options-only for the same reason
@@ -1819,6 +1826,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),
     _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
     _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room"),
+    _F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="plant_room"),
     _F("building", CONF_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_ENABLED, selector.BooleanSelector(), group="combi"),
     _F("building", CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, _select([*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM], 'dhw_combi_tank_type'), group="combi"),
     _F("building", CONF_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_DHW_EFFECTIVENESS, _number(0.1, 1.0, 0.01), group="combi"),
@@ -1839,6 +1847,14 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_WOOD_PRICE_SEK_M3, _SUGGESTED, _ByHass(lambda hass, cur: _money(10000, 10, hass, cur, "/m³")), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_FURNACE_EFFICIENCY, DEFAULT_WOOD_FURNACE_EFFICIENCY, _number(10, 95, 1, '%', slider=True), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_LIGHTING_LEAD_MINUTES, DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _number(0, 240, 15, 'min', slider=True), when=wood_furnace_on, group="wood"),
+    _F("building", CONF_HYBRID_SOURCE_ENABLED, False, bool, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_COST, _SUGGESTED, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh")), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_COST_ENTITY, _STORED, _entity_of(['sensor', 'input_number']), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, _STORED, _entity_of(['binary_sensor', 'switch', 'input_boolean']), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_CAPACITY_KW, 0.0, _number(0, 100, 0.5, 'kW'), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_HOLD_TEMP, 0.0, _number(0, 90, 1, '°C'), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, _number(2, 30, 0.5, 'K'), when=hy.configured, group="hybrid"),
+    _F("building", CONF_HYBRID_SOURCE_OWNS_DHW, False, bool, when=hy.configured, group="hybrid"),
     _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(['switch', 'input_boolean']), group="circulation"),
     # -- thermal_model
     _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone),
@@ -1852,6 +1868,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("thermal_model", CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, _SUGGESTED, _number(0, MAX_HEAT_PUMP_COP_PARTLOAD_DERATE, 0.01)),
     _F("thermal_model", CONF_COP_MAP, _Suggested(DEFAULT_COP_MAP), _multiline_text()),
     _F("thermal_model", CONF_COP_MAP_INCLUDES_DEFROST, _Suggested(DEFAULT_COP_MAP_INCLUDES_DEFROST), selector.BooleanSelector()),
+    _F("thermal_model", CONF_COP_LEARNING_ENABLED, _Suggested(DEFAULT_COP_LEARNING_ENABLED), selector.BooleanSelector()),
     # -- thermal_model_zones
     _F("thermal_model_zones", CONF_TWO_ZONE_MODE, _Suggested(TWO_ZONE_MODE_AUTO), _select(list(TWO_ZONE_MODES), 'two_zone_mode'), group="mode"),
     _F("thermal_model_zones", CONF_UPPER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones"),
@@ -1917,8 +1934,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("grid_connection", CONF_MAIN_FUSE_A, DEFAULT_MAIN_FUSE_A, _number(0, 125, 1, 'A')),
     _F("grid_connection", CONF_MAIN_FUSE_PHASES, DEFAULT_MAIN_FUSE_PHASES, _number(1, 3, 1, slider=True)),
     _F("grid_connection", CONF_FUSE_GUARD_ENABLED, DEFAULT_FUSE_GUARD_ENABLED, bool),
-    _F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool),
-    _F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True)),
+    _F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool, when=power_guard.has_lever),
+    _F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True), when=power_guard.has_lever),
     _F("grid_connection", CONF_SILENT_MODE_WINDOWS, DEFAULT_SILENT_MODE_WINDOWS, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
     _F("grid_connection", CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION, _number(CAPACITY_FLOOR_FRACTION, 1.0, 0.05, slider=True)),
     # -- grid_fees
@@ -1935,6 +1952,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("solar_pv", CONF_PV_EXPORT_PRICE, DEFAULT_PV_EXPORT_PRICE, _number(0, 10, 0.01)),
     _F("solar_pv", CONF_PV_EXPORT_PRICE_ENTITY, _STORED, _entity_of('sensor')),
     _F("solar_pv", CONF_PV_PRODUCTION_ENTITY, _STORED, _entity_of('sensor', 'power')),
+    _F("solar_pv", CONF_PV_FORECAST_ENTITIES, _STORED, _entity_of('sensor', multiple=True)),
     # -- away
     _F("away", CONF_AWAY_PRESENCE_ENTITY, _STORED, _entity_of(['person', 'device_tracker', 'calendar', 'binary_sensor'])),
     _F("away", CONF_HOLIDAY_CALENDAR_ENTITY, _STORED, _entity_of('calendar')),
@@ -1956,7 +1974,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("learning_features", CONF_CAPACITY_CURVE_ENABLED, DEFAULT_CAPACITY_CURVE_ENABLED, bool, group="model"),
     _F("learning_features", CONF_SOLAR_APERTURE_LEARNING_ENABLED, DEFAULT_SOLAR_APERTURE_LEARNING_ENABLED, bool, group="model"),
     _F("learning_features", CONF_INTERNAL_GAINS_LEARNING_ENABLED, DEFAULT_INTERNAL_GAINS_LEARNING_ENABLED, bool, group="model"),
-    _F("learning_features", CONF_CURVE_LEARNING_ENABLED, DEFAULT_CURVE_LEARNING_ENABLED, bool, group="model"),
+    _F("learning_features", CONF_CURVE_LEARNING_ENABLED, DEFAULT_CURVE_LEARNING_ENABLED, bool, when=heat_curve.commanded, group="model"),
     # -- modbus_prefill: only the prefix is a row; the preview it opens is
     # built from the rows of the keys it suggests (``_prefill_schema``).
     _F("modbus_prefill", CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
@@ -1990,14 +2008,10 @@ def _field_marker(row: _F, current: dict[str, Any], hass: HomeAssistant) -> Any:
             return vol.Optional(
                 row.key, description={"suggested_value": existing}
             )
-        if row.key == CONF_HOUSE_POWER_ENTITY:
-            suggestion = topology.suggest_house_power_entity(
-                None, _house_power_candidates(hass)
-            )
-            if suggestion:
-                return vol.Optional(
-                    row.key, description={"suggested_value": suggestion}
-                )
+        suggestion = (topology.suggest_house_power_entity(None, _house_power_candidates(hass))
+                      if row.key == CONF_HOUSE_POWER_ENTITY else house_probe_suggestions(current).get(row.key))
+        if suggestion:
+            return vol.Optional(row.key, description={"suggested_value": suggestion})
         return vol.Optional(row.key)
     if default is _SUGGESTED:
         return _suggested_optional(current, row.key)
@@ -2042,15 +2056,19 @@ def _section_inner(value: Any) -> vol.Schema | None:
     return inner if isinstance(inner, vol.Schema) else None
 
 
-#: A page's refusal: the submit (flattened, cleared rows nulled) and the stored
-#: config in, the per-field errors out (empty to save).
-_PageCheck = Callable[[dict[str, Any], dict[str, Any]], Awaitable[dict[str, str]]]
-#: What a page saves, from the accepted submit and the submit merged over the
-#: stored config (before any cleared row is nulled).
-_PageFinish = Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]]
+#: A page's refusal: the flow, the submit (flattened, cleared rows nulled) and
+#: the stored config in, the per-field errors out (empty to save).
+_PageCheck = Callable[[Any, dict[str, Any], dict[str, Any]], Awaitable[dict[str, str]]]
+#: What a page saves, from the accepted submit, the submit merged over the
+#: stored config (before any cleared row is nulled) and the stored config.
+_PageFinish = Callable[[dict[str, Any], dict[str, Any], dict[str, Any]], dict[str, Any]]
+#: One page's save, judged and shaped but never written: ``(flow, step, flat
+#: submit, stored config) -> (errors, what to save)``. On a refusal the second
+#: item is what the re-rendered form shows.
+_Prepare = Callable[[Any, str, dict[str, Any], dict[str, Any]], Awaitable[tuple[dict[str, str], dict[str, Any]]]]
 
 
-def _warn_legionella_ceiling(submit: dict[str, Any], merged: dict[str, Any]) -> dict[str, Any]:
+def _warn_legionella_ceiling(submit: dict[str, Any], merged: dict[str, Any], _stored: Any) -> dict[str, Any]:
     """Warned, never blocked -- see the setup flow's DHW step."""
     warning = _dhw_legionella_warning(submit, merged)
     if warning is not None:
@@ -2065,7 +2083,7 @@ def _warn_legionella_ceiling(submit: dict[str, Any], merged: dict[str, Any]) -> 
     return submit
 
 
-def _peak_window_as_int(submit: dict[str, Any], _merged: dict[str, Any]) -> dict[str, Any]:
+def _peak_window_as_int(submit: dict[str, Any], _merged: dict[str, Any], _stored: Any) -> dict[str, Any]:
     cleaned = dict(submit)
     window = cleaned.get(CONF_PEAK_TARIFF_WINDOW)
     if window is not None:
@@ -2076,7 +2094,7 @@ def _peak_window_as_int(submit: dict[str, Any], _merged: dict[str, Any]) -> dict
     return cleaned
 
 
-def _apply_dso_catalog(cleaned: dict[str, Any], _merged: dict[str, Any]) -> dict[str, Any]:
+def _apply_dso_catalog(cleaned: dict[str, Any], _merged: dict[str, Any], _stored: Any) -> dict[str, Any]:
     applied = grid_fee.apply_catalog(cleaned.get(CONF_DSO_PRODUCT))
     if applied:
         cleaned.update(applied)
@@ -2410,17 +2428,25 @@ def _written_entity_collision(merged: Mapping[str, Any]) -> dict[str, str]:
     return {}
 
 
-def _uncapped_schedule_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+def _silent_schedule_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
     """A kept night-mode schedule whose power fraction in force is 1.0 caps
-    nothing (D17-s2-04); the pre-fill page shows the fraction beside it
-    (``_PREFILL_PAIRED``), so the refusal lands on that field."""
-    if not saved.get(CONF_SILENT_MODE_WINDOWS):
-        return {}
+    nothing (D17-s2-04); one that caps under an on/off compressor's floor
+    leaves it nothing (``_silent_floor_errors``). The pre-fill page shows the
+    fraction beside it (``_PREFILL_PAIRED``), so either refusal lands there."""
     fraction = comfort_band.effective(
         saved, current, CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION
     )
-    if fraction >= 1.0:
+    if saved.get(CONF_SILENT_MODE_WINDOWS) and fraction >= 1.0:
         return {CONF_SILENT_MODE_FRACTION: "silent_mode_fraction_uncapped"}
+    return _silent_floor_errors(saved, current, CONF_SILENT_MODE_FRACTION)
+
+
+def _silent_floor_errors(saved: Mapping[str, Any], current: Mapping[str, Any], field: str) -> dict[str, str]:
+    """``silent_mode.no_level_left`` on what a save touching either half of the
+    pair would store (the compressor's mode rides the floor's page), refused on ``field``."""
+    pair = {CONF_SILENT_MODE_WINDOWS, CONF_SILENT_MODE_FRACTION, CONF_HEAT_PUMP_MIN_POWER, CONF_HEAT_PUMP_MAX_POWER}
+    if saved.keys() & pair and silent_mode.no_level_left({**current, **saved}):
+        return {field: "silent_mode_under_floor"}
     return {}
 
 
@@ -2448,7 +2474,7 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
         if problem is not None:
             errors[key] = problem
     if CONF_SILENT_MODE_WINDOWS not in errors:
-        errors.update(_uncapped_schedule_errors(saved, current))
+        errors.update(_silent_schedule_errors(saved, current))
     if {CONF_DHW_SETPOINT, CONF_DHW_MIN_TEMP} & saved.keys() and _dhw_min_too_close(
         saved, current
     ):
@@ -2512,16 +2538,18 @@ def _omit_unstored_computed(
 #: The DHW pair is presence-inferred (either key switches hot-water planning
 #: on); the wood trio and the wood-valve probe publish ``None`` while absent;
 #: the Tibber token could not be shown equivalent, and the initial flow
-#: always stores it; the two set-point limit sensors are read only inside a
-#: running feedback loop, which no refresh of an idle install reaches, so
-#: their absence is not shown equivalent either. ``tests/config_flow_steps.py``
+#: always stores it; the set-point limit sensors are read only in a running
+#: feedback loop, which no idle refresh reaches; the emitter answers reach the
+#: setup diagram only when given; the hybrid source's two entities and its
+#: hot-water flag are read only with that mode on. ``tests/config_flow_steps.py``
 #: derives this whole set and fails when it moves.
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
     CONF_WOOD_TYPE, CONF_WOOD_PACKING, CONF_WOOD_FURNACE_EFFICIENCY,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
-    CONF_TIBBER_TOKEN,
+    CONF_TIBBER_TOKEN, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
+    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HYBRID_SOURCE_OWNS_DHW,
 })
 
 
@@ -2635,16 +2663,58 @@ def _clear_absent(
     return cleaned
 
 
-async def _fault_text_errors(submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
+async def _fault_text_errors(_flow: Any, submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
     """A fault-text list is at most ``FAULT_TEXT_ENTITIES_MAX`` entities: the selector caps nothing."""
     too_many = len(submit.get(CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES) or ()) > FAULT_TEXT_ENTITIES_MAX
     return {CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: "too_many_fault_text_entities"} if too_many else {}
 
 
-async def _room_list_errors(submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
+async def _room_list_errors(_flow: Any, submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
     """A room list is at most ``rooms.ROOMS_MAX`` entities."""
     too_many = len(submit.get(CONF_ROOM_TEMPERATURE_ENTITIES) or ()) > rooms.ROOMS_MAX
     return {CONF_ROOM_TEMPERATURE_ENTITIES: "too_many_rooms"} if too_many else {}
+
+
+async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dict[str, Any], *,
+                         check: _PageCheck | None = None, finish: _PageFinish | None = None
+                         ) -> tuple[dict[str, str], dict[str, Any]]:
+    """Sequence (a), a registry page's (#597): null the stored entity rows the
+    user emptied (``_clear_absent``, judged over the submit merged onto the
+    stored config, so a block the same submit turns off still clears its own
+    slots; a page with no ``_STORED`` row has nothing to null), refuse with
+    ``check`` and the four shared refusals, shape what is saved with ``finish``."""
+    merged = {**stored, **flat}
+    cleaned = _clear_absent(flat, step, merged)
+    errors = await check(flow, cleaned, stored) if check is not None else {}
+    if errors := errors or _written_entity_collision(merged) or needs_probes(cleaned, stored) or house_meter_refusal(
+            cleaned, stored) or cop_entity_needs_power(cleaned, stored):
+        return errors, cleaned
+    return {}, house_meter_page(cleaned if finish is None else finish(cleaned, merged, stored), stored)
+
+
+async def _thermal_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
+                        ) -> tuple[dict[str, str], dict[str, Any]]:
+    """Sequence (b), the two thermal pages': power, part-load, COP-map and
+    silent-floor refusals, then a hand-edited derived value disarms the
+    questionnaire."""
+    if errors := (
+            _power_errors(flat, stored) or _partload_errors(flat, stored)
+            or cop_law.map_errors(flat.get(CONF_COP_MAP), CONF_COP_MAP)
+            or _silent_floor_errors(flat, stored, CONF_HEAT_PUMP_MIN_POWER)
+    ):
+        return errors, flat
+    saved = dict(flat)
+    _disarm_preset_on_derived_edit(saved, stored)
+    return {}, saved
+
+
+async def _preset_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
+                       ) -> tuple[dict[str, str], dict[str, Any]]:
+    """Sequence (c), the questionnaire's: switched on, it derives the physics."""
+    saved = dict(flat)
+    if saved.get(CONF_BUILDING_PRESET_ENABLED):
+        saved.update(_derive_preset(saved, stored))
+    return {}, saved
 
 
 def _setup_overview_form(
@@ -2752,9 +2822,6 @@ class HeatPumpOptimizerConfigFlow(
             step_id="user",
             data_schema=schema,
             errors=errors,
-            description_placeholders={
-                "tibber_info": "Get your token from https://developer.tibber.com",
-            },
         )
 
     async def async_step_user_sensors(
@@ -2947,7 +3014,7 @@ class HeatPumpOptimizerConfigFlow(
         """
         return self.async_show_menu(
             step_id="finish_setup",
-            menu_options=await _translated_menu(
+            menu_options=await settings_index.translated_menu(
                 self.hass,
                 "config",
                 "finish_setup",
@@ -3056,7 +3123,7 @@ class HeatPumpOptimizerConfigFlow(
         """
         return self.async_show_menu(
             step_id="building",
-            menu_options=await _translated_menu(
+            menu_options=await settings_index.translated_menu(
                 self.hass,
                 "config",
                 "building",
@@ -3227,16 +3294,7 @@ class HeatPumpOptimizerConfigFlow(
                 # from the parameters that end up in force — which also
                 # covers the set_thermal_parameters service, a path no form
                 # validator can see.
-                warning = _dhw_legionella_warning(user_input, self._data)
-                if warning is not None:
-                    _LOGGER.warning(
-                        "Hot water: the anti-legionella cycle at %s °C is "
-                        "above the %s °C charge limit, so the tank is taken "
-                        "above that limit every %s days",
-                        warning["legionella_temp"],
-                        warning["setpoint"],
-                        warning["interval_days"],
-                    )
+                _warn_legionella_ceiling(user_input, self._data, None)
                 self._data.update(user_input)
                 return await self.async_step_weather_sensitivity()
 
@@ -3370,19 +3428,17 @@ class HeatPumpOptimizerConfigFlow(
 
 
 def _registry_step(
-    step_id: str, check: _PageCheck | None = None
+    step_id: str, placeholders: Callable[[HomeAssistant, dict[str, Any]], Mapping[str, str]] | None = None
 ) -> Callable[[HeatPumpOptimizerOptionsFlow, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
-    """The step method of a page that is ``_page`` alone: no check bound to
-    the flow, nothing shaping what is saved. What the page shows and says is
-    the registry's (``_OPTION_PAGES``, ``_OPTION_FIELDS``) and its translations',
-    and so is whether a save clears: only a page with a ``_STORED`` row has a
-    slot to null (``_page``)."""
-    clear = any(row.default is _STORED for row in _OPTION_FIELDS if row.step == step_id)
+    """The step method of a page that is ``_page`` alone. What the page shows
+    and says is the registry's (``_OPTION_PAGES``, ``_OPTION_FIELDS``), its
+    translations' and ``placeholders``' (from ``hass`` and the stored config);
+    how it saves is its row of ``_SAVES``."""
 
     async def step(
         flow: HeatPumpOptimizerOptionsFlow, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        return await flow._page(step_id, user_input, clear=clear, check=check)
+        return await flow._page(step_id, user_input, placeholders=placeholders and placeholders(flow.hass, flow._current))
 
     return step
 
@@ -3416,11 +3472,6 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
     # option page has ever offered.
     _OPTIONAL_ENTITY_KEYS = tuple(
         dict.fromkeys(row.key for row in _OPTION_FIELDS if row.default is _STORED)
-    )
-    _ENTITIES_PUMP_KEYS = tuple(
-        row.key
-        for row in _OPTION_FIELDS
-        if row.step == "entities_pump" and row.default is _STORED
     )
 
     _ADVANCED_LABEL = "Advanced settings"
@@ -3491,42 +3542,21 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         return await self.async_step_init()
 
     async def _page(
-        self,
-        step_id: str,
-        user_input: dict[str, Any] | None,
-        *,
-        clear: bool = False,
-        check: _PageCheck | None = None,
-        finish: _PageFinish | None = None,
-        placeholders: Mapping[str, str] | None = None,
+        self, step_id: str, user_input: dict[str, Any] | None, *, placeholders: Mapping[str, str] | None = None
     ) -> ConfigFlowResult:
-        """One registry page (#597): save the submit, or show the form.
+        """One options page: save the submit, or show the form.
 
-        Every options page is this one sequence: lift the ``section()``
-        groups, null the stored entity rows the user emptied (``clear``),
-        refuse the submit with ``check``'s errors, shape what is saved with
-        ``finish``, and otherwise re-render the rejected form with what was
-        typed rather than with the stored values the user was changing.
-
-        ``clear`` hands the submit to ``_clear_absent``, judged over the
-        SUBMISSION merged onto the stored config, so a block the same submit
-        turns off still clears its own slots. A page with no ``_STORED`` row
-        passes ``clear=False``: there is nothing to null.
+        The submit, ``section()`` groups lifted, runs the page's row of
+        ``_SAVES``; a refusal re-renders the form with what was typed rather
+        than with the stored values the user was changing.
         """
         errors: dict[str, str] = {}
         current = self._current
         if user_input is not None:
-            flat = _flatten_section_input(user_input)
-            merged = {**current, **flat}
-            cleaned = _clear_absent(flat, step_id, merged) if clear else flat
-            if check is not None:
-                errors = await check(cleaned, current)
-            errors = errors or _written_entity_collision(merged)
+            errors, saved = await _SAVES[step_id](self, step_id, _flatten_section_input(user_input), current)
             if not errors:
-                return await self._save_or_menu(
-                    finish(cleaned, merged) if finish is not None else cleaned
-                )
-            current = {**current, **cleaned}
+                return await self._save_or_menu(saved)
+            current = {**current, **saved}
         return self.async_show_form(
             step_id=step_id,
             errors=errors,
@@ -3537,57 +3567,29 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
     async def _thermal_model_page(
         self, step_id: str, user_input: dict[str, Any] | None
     ) -> ConfigFlowResult:
-        """One of the split thermal_model pages: save through the shared
-        submit path, or show the form with the building-preset warning."""
-        outcome = await self._try_thermal_model_save(user_input)
-        if not isinstance(outcome, tuple):
-            return outcome
-        errors, current = outcome
-        return self.async_show_form(
-            step_id=step_id,
-            errors=errors,
-            description_placeholders={
-                "preset_warning": _building_preset_warning(self.hass, current)
-            },
-            data_schema=_page_schema(step_id, current, self.hass),
-        )
+        """One of the split thermal_model pages, with the building-preset
+        warning; neither page carries the questionnaire's switch, so the
+        stored config answers it."""
+        return await self._page(step_id, user_input, placeholders={
+            "preset_warning": _building_preset_warning(self.hass, self._current)})
 
-    async def _try_thermal_model_save(
-        self, user_input: dict[str, Any] | None
-    ) -> ConfigFlowResult | tuple[dict[str, str], dict[str, Any]]:
-        """Shared submit path for the split thermal_model pages."""
-        errors: dict[str, str] = {}
-        current = self._current
-        if user_input is not None:
-            user_input = _flatten_section_input(user_input)
-            errors = _power_errors(user_input, current) or _partload_errors(user_input, current) or cop_law.map_errors(user_input.get(CONF_COP_MAP), CONF_COP_MAP)
-            if not errors:
-                saved = dict(user_input)
-                _disarm_preset_on_derived_edit(saved, self._current)
-                return await self._save_or_menu(saved)
-            current = {**current, **user_input}
-        return errors, current
+    async def _menu(self, step_id: str, steps: tuple[str, ...], **extra: str) -> ConfigFlowResult:
+        """One of the two menus over ``_OPTION_PAGES``, labels translated."""
+        labels = {**{step: self._MENU_LABELS[step] for step in steps}, **extra}
+        return self.async_show_menu(step_id=step_id, menu_options=await settings_index.translated_menu(
+            self.hass, "options", step_id, labels))
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show the top-level options menu."""
-        labels = {step: self._MENU_LABELS[step] for step in self._TOP_MENU}
-        labels["advanced"] = self._ADVANCED_LABEL
-        return self.async_show_menu(
-            step_id="init",
-            menu_options=await _translated_menu(self.hass, "options", "init", labels),
-        )
+        return await self._menu("init", self._TOP_MENU, advanced=self._ADVANCED_LABEL)
 
-    async def async_step_advanced(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_advanced(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show the advanced submenu of set-once pages."""
-        labels = {step: self._MENU_LABELS[step] for step in self._ADVANCED_MENU}
-        return self.async_show_menu(
-            step_id="advanced",
-            menu_options=await _translated_menu(self.hass, "options", "advanced", labels),
-        )
+        return await self._menu("advanced", self._ADVANCED_MENU)
+
+    # #4244: the cross-page view of these pages is ``settings_index``'s.
+    async_step_find_setting = settings_index.find_step(_OPTION_PAGES, _page_schema)
+    async_step_all_settings = settings_index.text_step(_OPTION_PAGES, _page_schema)
 
     async def async_step_setup_overview(
         self, user_input: dict[str, Any] | None = None
@@ -3715,13 +3717,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             ),
         )
 
-    async def async_step_entities(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Change which Home Assistant entities the optimizer reads."""
-        return await self._page(
-            "entities", user_input, clear=True, check=self._entities_errors
-        )
+    # Which Home Assistant entities the optimizer reads.
+    async_step_entities = _registry_step("entities")
 
     async def _entities_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
@@ -3752,13 +3749,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
                 errors[CONF_TIBBER_TOKEN] = "cannot_connect"
         return errors
 
-    async def async_step_entities_metering(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Solar, power and compressor frequency sensors."""
-        return await self._page(
-            "entities_metering", user_input, clear=True, check=self._metering_errors
-        )
+    # Solar, power and compressor frequency sensors.
+    async_step_entities_metering = _registry_step("entities_metering")
 
     async def _metering_errors(
         self, submit: dict[str, Any], _current: dict[str, Any]
@@ -3769,33 +3761,20 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             errors[CONF_FREQ_CONTROL_MODE] = "freq_control_needs_number"
         return errors
 
-    async_step_entities_pump = _registry_step("entities_pump", _fault_text_errors)
+    async_step_entities_pump = _registry_step("entities_pump")
 
-    async_step_rooms = _registry_step("rooms", _room_list_errors)
+    async_step_rooms = _registry_step("rooms")
 
-    async def async_step_comfort(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """How warm the house should be, and when."""
-        return await self._page("comfort", user_input, clear=True, check=self._comfort_errors)
+    # How warm the house should be, and when.
+    async_step_comfort = _registry_step("comfort")
 
     async def _comfort_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
         return _band_errors(submit, current)
 
-    async def async_step_hot_water(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """When hot water is needed and how hot it has to be."""
-        return await self._page(
-            "hot_water",
-            user_input,
-            clear=True,
-            check=self._hot_water_errors,
-            finish=_warn_legionella_ceiling,
-            placeholders=_WINDOW_PLACEHOLDERS,
-        )
+    # When hot water is needed and how hot it has to be.
+    async_step_hot_water = _registry_step("hot_water", lambda _hass, _stored: _WINDOW_PLACEHOLDERS)
 
     async def _hot_water_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
@@ -3816,13 +3795,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             errors[CONF_DHW_MIN_TEMP] = "dhw_min_too_close"
         return errors
 
-    async def async_step_hot_water_tank(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Tank size, inlet water, advanced DHW learning and the pump's switch."""
-        return await self._page(
-            "hot_water_tank", user_input, clear=True, check=self._disinfection_errors
-        )
+    # Tank size, inlet water, advanced DHW learning and the pump's switch.
+    async_step_hot_water_tank = _registry_step("hot_water_tank")
 
     async def _disinfection_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
@@ -3840,34 +3814,19 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
 
     async_step_hot_water_pumps = _registry_step("hot_water_pumps")
 
-    async def async_step_building(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """The heating system's plumbing: valve, tanks, and the heat split.
-
-        One page for everything between the heat sources and the emitters —
-        the mixing valve, the buffer tank as a store, and the wood-furnace
-        tank with its probes. The purely structural properties (windows, wind and rain) live on
-        *Building type and emitters* instead.
-
-        The write-target kind (#398) is validated here rather than trusted:
-        "flow" asks for the same flow curve `_command_valve_target` reuses
-        from the two-zone model, so selecting it without that model
-        configured is caught as an error instead of being saved and
-        silently skipped every write cycle.
-        """
-        return await self._page(
-            "building",
-            user_input,
-            clear=True,
-            check=self._plumbing_errors,
-            finish=self._building_finish,
-        )
+    # The heating system's plumbing: everything between the heat sources and
+    # the emitters -- the mixing valve, the buffer tank as a store, and the
+    # wood-furnace tank with its probes. Windows, wind and rain live on
+    # *Building type and emitters* instead.
+    async_step_building = _registry_step("building")
 
     async def _plumbing_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
-        """The write-target kind (#398) and the flow-curve lift (#1067), validated."""
+        """The write-target kind (#398), the flow-curve lift (#1067) and the hybrid source's layout (D7), validated
+        rather than trusted: "flow" asks for the flow curve `_command_valve_target`
+        reuses from the two-zone model, so selecting it without that model is an
+        error instead of a save silently skipped every write cycle."""
         errors: dict[str, str] = {}
         merged = {**current, **submit}
         params = ThermalParameters.from_config(merged)
@@ -3886,11 +3845,14 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         if merged.get(CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
             # #3225: judged by the model's own predicate, never a copy of it.
             errors[CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
+        if refused := hy.refusal(merged):
+            errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
         return errors
 
-    def _building_finish(self, cleaned: dict[str, Any], merged: dict[str, Any]) -> dict[str, Any]:
+    @staticmethod
+    def _building_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
         """The wood flag, then the combi type's pre-fill of its two numbers."""
-        return _combi_preset_fill(self._building_wood_flag(cleaned, merged), self._current)
+        return _combi_preset_fill(HeatPumpOptimizerOptionsFlow._building_wood_flag(cleaned, merged), stored)
 
     @staticmethod
     def _building_wood_flag(cleaned: dict[str, Any], merged: dict[str, Any]) -> dict[str, Any]:
@@ -3932,46 +3894,18 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
 
     async_step_tuning = _registry_step("tuning")
 
-    async def async_step_heat_curve(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Heat-curve offset control: ECL110 over MQTT, or a number entity."""
-        return await self._page("heat_curve", user_input, clear=True, check=partial(_heat_curve_errors, self.hass))
+    # Heat-curve offset control: ECL110 over MQTT, or a number entity.
+    async_step_heat_curve = _registry_step("heat_curve")
 
-    async def async_step_building_preset(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Describe the building in terms a homeowner can actually answer.
+    # The building in terms a homeowner can answer: what the house is made of,
+    # roughly when it was built and what the heat comes out of, from which
+    # ``_preset_save`` derives the kWh/°C nobody knows. Enabled, it overwrites
+    # the numbers on *House and heating system*, which stays available for
+    # anyone with a real energy declaration.
+    async_step_building_preset = _registry_step("building_preset")
 
-        The numeric thermal page asks for kWh/°C, which nobody knows. This page
-        asks what the house is made of, roughly when it was built and what the
-        heat comes out of, then derives the physics. Enabling it overwrites the
-        numeric values on the *House and heating system* page, which stays
-        available for anyone with a real energy declaration.
-        """
-        current = self._current
-        if user_input is not None:
-            user_input = _flatten_section_input(user_input)
-            saved = dict(user_input)
-            if saved.get(CONF_BUILDING_PRESET_ENABLED):
-                saved.update(_derive_preset(saved, current))
-            return await self._save_or_menu(saved)
-        return self.async_show_form(
-            step_id="building_preset",
-            data_schema=_page_schema("building_preset", current, self.hass),
-        )
-
-    async def async_step_grid(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Peak capacity tariff hours and pricing."""
-        return await self._page(
-            "grid",
-            user_input,
-            check=self._peak_tariff_errors,
-            finish=_peak_window_as_int,
-            placeholders=_fee_placeholders(self.hass, self._current),
-        )
+    # Peak capacity tariff hours and pricing.
+    async_step_grid = _registry_step("grid", _fee_placeholders)
 
     async def _peak_tariff_errors(
         self, submit: dict[str, Any], _current: dict[str, Any]
@@ -3992,7 +3926,6 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             # A cleared text field is absent, and options merge over setup
             # data, so an absent window would silently keep the old one.
             None if user_input is None else {CONF_SILENT_MODE_WINDOWS: "", **user_input},
-            check=self._silent_window_errors,
             placeholders=_WINDOW_PLACEHOLDERS,
         )
 
@@ -4002,20 +3935,10 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         problem = dhw_spec_problem(submit[CONF_SILENT_MODE_WINDOWS])
         if problem == DHW_ERROR_TOO_SHORT:
             problem = "silent_mode_window_too_short"
-        return {} if problem is None else {CONF_SILENT_MODE_WINDOWS: problem}
+        return {CONF_SILENT_MODE_WINDOWS: problem} if problem else _silent_floor_errors(submit, _current, CONF_SILENT_MODE_FRACTION)
 
-    async def async_step_grid_fees(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Transfer fees and contract shadow price."""
-        return await self._page(
-            "grid_fees",
-            user_input,
-            clear=True,
-            check=self._grid_fee_errors,
-            finish=_apply_dso_catalog,
-            placeholders=_fee_placeholders(self.hass, self._current),
-        )
+    # Transfer fees and contract shadow price.
+    async_step_grid_fees = _registry_step("grid_fees", _fee_placeholders)
 
     async def _grid_fee_errors(
         self, submit: dict[str, Any], _current: dict[str, Any]
@@ -4032,19 +3955,11 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
 
     async_step_away = _registry_step("away")
 
-    async def async_step_learning(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Watchdogs and the opt-in learning features.
-
-        Nothing is cleaned here, and nothing can be: this page declares no
-        ``_STORED`` row, so ``_clear_absent`` would have nothing to null.
-        External-heat detection moved to ``async_step_building``, which owns
-        clearing its own entity; a clearing loop left behind on this page
-        wrote ``None`` over whatever that page had stored, on every save
-        (#542).
-        """
-        return await self._page("learning", user_input)
+    # Watchdogs and the opt-in learning features. This page declares no
+    # ``_STORED`` row, so ``_clear_absent`` nulls nothing here: a clearing loop
+    # once left on it wrote ``None`` over the building page's external-heat
+    # entity on every save (#542).
+    async_step_learning = _registry_step("learning")
 
     async_step_learning_features = _registry_step("learning_features")
 
@@ -4165,3 +4080,36 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         if matched_prefix is not None:
             saved[CONF_MODBUS_PREFILL_PREFIX] = matched_prefix
         return await self._save_or_menu(saved)
+
+
+async def _pv_forecast_errors(flow: Any, submit: dict[str, Any], stored: dict[str, Any]) -> dict[str, str]:
+    from . import pv_forecast
+    return await pv_forecast.save_errors(flow.hass, submit[CONF_PV_FORECAST_ENTITIES] if CONF_PV_FORECAST_ENTITIES in submit else stored.get(CONF_PV_FORECAST_ENTITIES))
+
+#: Every option page's save sequence (``_Prepare``): the registry sequence
+#: with the page's own check and finish, the two thermal pages', the
+#: questionnaire's. A page's save runs through its row here and nothing else;
+#: ``HeatPumpOptimizerOptionsFlow._page`` reads it.
+_SAVES: Final[dict[str, _Prepare]] = {
+    "entities": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._entities_errors),
+    "entities_metering": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._metering_errors),
+    "entities_pump": partial(_registry_save, check=_fault_text_errors),
+    "rooms": partial(_registry_save, check=_room_list_errors),
+    "comfort": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._comfort_errors),
+    "hot_water": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._hot_water_errors, finish=_warn_legionella_ceiling),
+    "hot_water_tank": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._disinfection_errors),
+    "hot_water_pumps": _registry_save,
+    "building": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._plumbing_errors, finish=HeatPumpOptimizerOptionsFlow._building_finish),
+    "thermal_model": _thermal_save,
+    "thermal_model_zones": _thermal_save,
+    "tuning": _registry_save,
+    "heat_curve": partial(_registry_save, check=lambda flow, submit, stored: _heat_curve_errors(flow.hass, submit, stored)),
+    "building_preset": _preset_save,
+    "grid": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._peak_tariff_errors, finish=_peak_window_as_int),
+    "grid_connection": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._silent_window_errors),
+    "grid_fees": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._grid_fee_errors, finish=_apply_dso_catalog),
+    "solar_pv": partial(_registry_save, check=_pv_forecast_errors),
+    "away": _registry_save,
+    "learning": _registry_save,
+    "learning_features": _registry_save,
+}

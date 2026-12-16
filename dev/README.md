@@ -331,6 +331,7 @@ flowchart TB
     jobs -->|"runs"| docs
     jobs -->|"runs"| rq
     jobs -->|"runs"| opr
+    jobs -->|"runs"| post
     docs -->|"runs"| page
     docs -->|"writes"| sdoc
     rq -->|"runs"| redit
@@ -385,6 +386,7 @@ cites any file but that script.
 | beat_jobs.py | runs | state_docs.py | `tools/audit/seat/beat_jobs.py`: `"tools/audit/seat/state_docs.py", "--push"` |
 | beat_jobs.py | runs | roster_queue.py | `tools/audit/seat/beat_jobs.py`: `"tools/audit/seat/roster_queue.py", "pass"` |
 | beat_jobs.py | runs | open_pr.sh | `tools/audit/seat/beat_jobs.py`: `"tools/audit/seat/open_driver.py", "--board"` |
+| beat_jobs.py | runs | postmerge.py | `tools/audit/seat/beat_jobs.py`: `"tools/audit/seat/postmerge.py", "drain"` |
 | state_docs.py | runs | plan_page.py | `tools/audit/seat/state_docs.py`: `str(SEAT / "plan_page.py")` |
 | state_docs.py | writes | state documents and plan page | `tools/audit/seat/state_docs.py`: `f"{commit}:refs/heads/{state_ref}"` |
 | roster_queue.py | runs | roster_edit.py | `tools/audit/seat/roster_queue.py`: `"--lint-cwd", a.lint_clone, "--push"]` |
@@ -395,7 +397,7 @@ cites any file but that script.
 | merge_train.py | writes | main | `tools/audit/seat/merge_train.py`: `"--merge", "--match-head-commit"` |
 | merge_train.py | writes | train-hold ref | `tools/audit/seat/merge_train.py`: `git/refs/heads/train-hold` |
 | merge_train.py | writes | pull request | `tools/audit/seat/merge_train.py`: `["gh", "pr", "ready", str(pr), "--repo", t.repo]` |
-| merge_train.py | runs | postmerge.py | `tools/audit/seat/merge_train.py`: `tool("postmerge"), str(pr), "--repo"` |
+| merge_train.py | runs | postmerge.py | `tools/audit/seat/merge_train.py`: `"--queue-state", q, "--defer"` |
 | postmerge.py | runs | roster_sync.py | `tools/audit/seat/postmerge.py`: `/roster_sync.py", "--repo", repo, "--apply"` |
 | postmerge.py | writes | obligations ledger | `tools/audit/seat/postmerge.py`: `"open", "postmerge-owed"` |
 | roster_sync.py | runs | roster_edit.py | `tools/audit/seat/roster_sync.py`: `roster_edit.write_roster(` |
@@ -487,8 +489,10 @@ The parts, one by one:
   run is live it creates and refreshes the `train-hold` ref and deletes it
   on release, and the record beat in `.github/workflows/nightly.yml` skips
   while that ref's commit is under an hour old.
-  After each merge it runs `tools/audit/seat/postmerge.py`, which opens
-  `postmerge-owed` for a step that failed.
+  After each merge it spools the merge with `tools/audit/seat/postmerge.py
+  --defer` and starts a detached `postmerge.py drain`, which opens
+  `postmerge-owed` for a step that failed; the `postmerge-drain` job is its
+  backstop.
 - **The relay's hold list** is a file under the state directory, one pull
   request number per line. No script writes it; the relay's header says
   only the orchestrator does.
@@ -497,8 +501,9 @@ The parts, one by one:
   the relay's carry fold each call. `tools/audit/seat/roster_queue.py`,
   the `roster-drain` job, drains queued edits into it, and
   `tools/audit/seat/roster_sync.py`, run by `tools/audit/seat/postmerge.py`
-  after a merge, derives a group's stage from its pull request's state. No
-  beat job runs `tools/audit/seat/roster_sync.py`.
+  after a merge (once per drain pass under the roster writer lease),
+  derives a group's stage from its pull request's state. The only beat job
+  that reaches it is `postmerge-drain`, through that drain.
 - **The plan model** is `tools/plan/replan.py`. The `plan-beat` job runs it,
   then `tools/audit/seat/state_docs.py`, which renders the state documents,
   runs `tools/audit/seat/plan_page.py` for the plan page and pushes both in

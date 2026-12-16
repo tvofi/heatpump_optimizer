@@ -124,8 +124,8 @@ review owns the site); file content a push publishes outside a tracked diff --
 a bus ref's evidence tree, a handoff body -- (the guard reads ref names,
 messages and commit identities; CONTENT reads tracked diffs); on a runner, an
 account name standing alone, since a runner knows only its own; compressed
-content (a .gz or .zip blob is judged as its compressed bytes, which spell no
-path); text in an encoding neither ASCII-compatible nor UTF-16; base64 (a path
+content other than gzip (a .zip blob is judged as its compressed bytes, which
+spell no path; a gzip blob is judged decompressed, `blob_text`); text in an encoding neither ASCII-compatible nor UTF-16; base64 (a path
 inside an encoded run, as a .har or an HTML report embeds one, is judged as the
 encoded text, which spells no path; no decoder is run, since decoding every
 base64-looking run is not sound); text encoded twice or JSON-escaped (`\\/Users\\/<x>`);
@@ -137,6 +137,7 @@ checkout's scopes.json cannot be read.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import os
 import re
@@ -150,6 +151,9 @@ SELF = "tools/audit/seat/ref_privacy.py"
 #: The fixed accounts of a container (root), the CI runner (runner) and the
 #: cloud seat image (user, cloud-setup.sh): public by construction.
 PUBLIC_ACCOUNTS = frozenset({"root", "runner", "user"})
+#: Tool-runtime account names excluded from generic `account-name` word matching so
+#: instrument and branch names stay publishable while their `/home/<name>` stays protected.
+GENERIC_ACCOUNT_NAMES = frozenset({"antigravity"})
 MIN_NAME = 3
 HASH_HEX = 8
 
@@ -175,6 +179,15 @@ _HOST_PATH = re.compile(
 #: (git's own default is <user>@<hostname>, often `.local`).
 PRIVATE_EMAIL_SUFFIXES = (".local", ".localdomain", ".lan", ".internal", ".localhost", ".home.arpa")
 _SCRATCH_ROOT = re.compile(r"tmp[/-]+claude-\d+(?![0-9])")
+_DG = r"\." + "gemini"
+_DC = r"\." + "claude"
+_LOCAL_TOOL_TAIL = (
+    r"~/(?:" + _DG + r"|" + _DC + r")(?:/[^\s\"'`<>()]*)?"
+    r"|" + _DG + r"/(?:config|(?:antigravity(?:-(?:cli|ide))?|jetski)/(?:brain|conversations))(?:/[^\s\"'`<>()]*)?"
+    r"|" + _DC + r"/(?:projects|todos|plans|settings\.local\.json|history\.jsonl)(?:/[^\s\"'`<>()]*)?"
+)
+_LOCAL_TOOL_PATH = re.compile(r"(?<![A-Za-z0-9_])(?:" + _LOCAL_TOOL_TAIL + r")(?![\w.-])", re.I)
+_LOCAL_TOOL_SCRUB = re.compile(r"(?<![A-Za-z0-9_])(?:" + _LOCAL_TOOL_TAIL + r")", re.I)
 _REF_CHARS = re.compile(r"^[A-Za-z0-9._/-]+$")
 _SLUG_UNSAFE = re.compile(r"[^A-Za-z0-9_]+")
 
@@ -229,7 +242,8 @@ class Identity:
     def made(homes, names, uid, hosts=(), owner_only=()) -> "Identity":
         hs = tuple(sorted({h.rstrip("/") for h in homes if h and h.rstrip("/")}))
         ns = tuple(sorted({n.casefold() for n in names
-                           if len(n) >= MIN_NAME and n.casefold() not in PUBLIC_ACCOUNTS}))
+                           if len(n) >= MIN_NAME and n.casefold() not in PUBLIC_ACCOUNTS
+                           and n.casefold() not in GENERIC_ACCOUNT_NAMES}))
         hn = {h.casefold().rstrip(".") for h in hosts if h}
         hn |= {h.split(".", 1)[0] for h in hn}
         return Identity(hs, ns, uid, tuple(sorted(h for h in hn if h and h != "localhost")),
@@ -271,7 +285,7 @@ def leaks(text: str, ident: Identity) -> list[str]:
     return [c for c in CLASSES if c in both]
 
 
-CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "host-path", "owner-only-id")
+CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "host-path", "owner-only-id", "local-tool-path")
 
 #: TOOL ATTRIBUTION (R10-FLY-NO-FOOTERS). The owner's ruling (tvofi,
 #: 2026-10-22): "please have your seats not post claude code footers,
@@ -337,6 +351,8 @@ def _leaks(text: str, ident: Identity) -> list[str]:
         found.append("host-path")
     if owner_only_id(text, ident.owner_only):
         found.append("owner-only-id")
+    if _LOCAL_TOOL_PATH.search(folded):
+        found.append("local-tool-path")
     return found
 
 
@@ -398,7 +414,7 @@ def refusal(ref: str, messages=(), ident: Identity | None = None, emails=(), ado
 #: The classes a comment body is judged on: this host's own identity, and any
 #: session temp root. A comment may quote another home (a planted fixture's
 #: home under another account), so the generic host-path class is a ref-name rule only.
-BODY_CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "owner-only-id")
+BODY_CLASSES = ("home-directory", "account-name", "uid", "scratch-root", "owner-only-id", "local-tool-path")
 
 
 def body_refusal(text: str, ident: Identity | None = None) -> str | None:
@@ -691,12 +707,23 @@ def name_refusals(paths, ident: Identity | None = None) -> list[str]:
     return out
 
 
+#: The first two bytes of every gzip member (RFC 1952).
+GZIP_MAGIC = b"\x1f\x8b"
+
 def blob_text(data: bytes) -> str:
-    """A blob as the content check reads it. Text is UTF-8 (undecodable bytes
-    replaced). A blob holding a NUL byte has its NULs dropped and every other
-    byte kept one-for-one (Latin-1), so the ASCII a binary carries -- a path in
-    an image's metadata, or UTF-16 text, whose ASCII is every other byte -- reads
-    as the guard's classes see it. A segment between two newlines is a "line"."""
+    """A blob as the content check reads it. A gzip blob is read decompressed
+    (its compressed bytes spell no path: `git grep` and this check both missed
+    the host paths a compressed record carried), or as it is when it does not
+    decompress. Text is UTF-8 (undecodable bytes replaced). A blob holding a NUL
+    byte has its NULs dropped and every other byte kept one-for-one (Latin-1),
+    so the ASCII a binary carries -- a path in an image's metadata, or UTF-16
+    text, whose ASCII is every other byte -- reads as the guard's classes see
+    it. A segment between two newlines is a "line"."""
+    if data[:2] == GZIP_MAGIC:
+        try:
+            data = gzip.decompress(data)
+        except (OSError, EOFError):
+            pass
     if b"\0" in data:
         return data.replace(b"\0", b"").decode("latin-1")
     return data.decode("utf-8", "replace")
@@ -766,6 +793,7 @@ def scrub(text: str, ident: Identity) -> str:
     text = re.sub(r"(?:/private)?" + MAC_TEMP + r"/[\w-]+/[\w-]+/T(?![\w-])", "<tmp>", text)
     for h in sorted(ident.homes, key=len, reverse=True):
         text = re.sub(_home_re(h), "~", text, flags=re.IGNORECASE)
+    text = _LOCAL_TOOL_SCRUB.sub("<local-tool-path>", text)
     for nm in ident.names:
         text = re.sub(r"(?<![A-Za-z0-9])" + re.escape(nm) + r"(?![A-Za-z0-9])", "<owner-home>", text,
                       flags=re.IGNORECASE)
@@ -1240,6 +1268,9 @@ def self_test() -> int:
         Path(td, "nul.bin").write_bytes(b"bin\0\nran at " + under("Users", "someone", "w").encode() + b"\n")
         Path(td, "u16.txt").write_bytes(("ran at " + under("Users", "someone", "w") + "\n").encode("utf-16-le"))
         Path(td, "clean.bin").write_bytes(b"\x89PNG\0\0\x01ran at ~/w\n\0")
+        Path(td, "rec.json.gz").write_bytes(gzip.compress(("ran at " + under("Users", "someone", "w") + "\n").encode(), mtime=0))
+        Path(td, "clean.json.gz").write_bytes(gzip.compress(b"ran at ~/w\n", mtime=0))
+        Path(td, "torn.gz").write_bytes(GZIP_MAGIC + b"\x08torn, ran at ~/w\n")
         os.makedirs(Path(td, "rounds", f"-Users-{fake_name}-proj"))
         Path(td, "rounds", f"-Users-{fake_name}-proj", "x.log").write_text("ok\n")  # the leak is the NAME
         os.makedirs(Path(td, "fresh"))
@@ -1283,15 +1314,20 @@ def self_test() -> int:
            any(b.startswith("nul.bin:") for b in bad), str(bad))
         ok("and so is UTF-16 text naming one, its NULs dropped",
            any(b.startswith("u16.txt:") for b in bad), str(bad))
+        ok("a gzip blob naming one is refused: it is judged decompressed",
+           any(b.startswith("rec.json.gz:1: host-path") for b in bad), str(bad))
+        ok("a gzip blob naming none, and one that does not decompress, pass (the null controls)",
+           not any(b.startswith(("clean.json.gz:", "torn.gz:")) for b in bad), str(bad))
         ok("a file added under a dash-mangled home is refused by its name, never echoing it (round 3)",
            any(b.startswith("added path #") and "account-name, host-path in the name" in b
                and fake_name not in b for b in bad), str(bad))
         ok("an ordinary new path passes by name and content (the null control)",
            not any(b.startswith("fresh/") for b in bad) and sum("in the name" in b for b in bad) == 1, str(bad))
         ok("a NUL-bearing file naming no host passes (the null control), and nothing else is charged",
-           not any(b.startswith("clean.bin:") for b in bad) and len(bad) == 5, str(bad))
+           not any(b.startswith("clean.bin:") for b in bad) and len(bad) == 6, str(bad))
         Path(td, "rec.log").write_text("clean\n" + scrub(stock + "File " + scratch + "/x.py\n", fid))
-        for f in ("moved.log", "other.log", "nul.bin", "u16.txt", f"rounds/-Users-{fake_name}-proj/x.log"):
+        for f in ("moved.log", "other.log", "nul.bin", "u16.txt", "rec.json.gz",
+                  f"rounds/-Users-{fake_name}-proj/x.log"):
             Path(td, f).unlink()
         g("add", "-A"); g("commit", "-q", "-m", "scrubbed")
         ok("the scrubbed tree's diff is refused nothing (scrub is the remedy)",
@@ -1403,6 +1439,51 @@ def self_test() -> int:
        wired.owner_only == (odim,) and refusal("handoff/x", [("the message", own_id)], wired) == "owner-only-id in the message"
        and Identity.of_host().owner_only == owner_only_dims() and "owner-only-id" in CLASSES and "owner-only-id" in BODY_CLASSES,
        str(wired.owner_only))
+
+    agy_home = under("home", "antigravity")
+    with mock.patch.dict(os.environ, {"HOME": agy_home, "USER": "antigravity", "LOGNAME": "antigravity"}), \
+            mock.patch.object(_pwd, "getpwuid", return_value=mock.Mock(pw_name="antigravity", pw_dir=agy_home)):
+        agy_id = Identity.of_host()
+    ok("antigravity VM user is excluded from generic account-name matching while keeping its home directory",
+       "antigravity" not in agy_id.names and agy_home in agy_id.homes
+       and refusal("handoff/r11-antigravity-instruments", [("the message", "Add antigravity support")], agy_id) is None
+       and body_refusal("Supports antigravity instruments and docs.\n", agy_id) is None,
+       str(agy_id))
+    ok("antigravity VM home path is still refused as home-directory and host-path and scrubbed to ~",
+       leaks("see " + agy_home + "/work", agy_id) == ["home-directory", "host-path"]
+       and body_refusal("Path: " + agy_home + "/work", agy_id) == "home-directory in the body"
+       and scrub("At " + agy_home + "/work for antigravity", agy_id) == "At ~/work for antigravity",
+       str(leaks("see " + agy_home + "/work", agy_id)))
+
+    g_cfg = "." + "gemini/" + "config/settings.json"
+    g_brain = "." + "gemini/" + "antigravity/" + "brain/conv-1/plan.md"
+    j_conv = "." + "gemini/" + "jetski/" + "conversations/conv-2/state.pb"
+    g_home = "~/" + "." + "gemini/antigravity/cache"
+    c_proj = "~/" + "." + "claude/projects/repo/s1.jsonl"
+    c_loc = "." + "claude/" + "projects/repo/s1.jsonl"
+    for label, sample in (("dot-gemini config", g_cfg), ("dot-gemini brain", g_brain),
+                          ("dot-gemini jetski-conv", j_conv),
+                          ("home-dot-gemini", g_home), ("home-dot-claude", c_proj), ("dot-claude-projects", c_loc)):
+        ok(f"local-tool-path refuses {label} across leaks, refusal, body_lines, content_refusals, and scrub",
+           "local-tool-path" in leaks(sample, fid)
+           and refusal("handoff/x", [("the message", "see " + sample)], fid) == "local-tool-path in the message"
+           and "local-tool-path" in (body_refusal("see " + sample, fid) or "")
+           and body_lines("ok\nsee " + sample + "\n", fid) == ["line 2: local-tool-path in the body"]
+           and len(content_refusals([("dev/x.md", 1, sample)], fid)) == 1
+           and leaks(scrub("see " + sample, fid), fid) == [],
+           str((sample, leaks(sample, fid), scrub("see " + sample, fid))))
+    ok("URL-encoded local-tool-path filters through CLASSES cleanly",
+       leaks("see%20" + j_conv, fid) == ["local-tool-path"], str(leaks("see%20" + j_conv, fid)))
+    bob_id = Identity.made({under("home", "bob")}, {"bob", "al"}, 4243)
+    ok("3-char account names match MIN_NAME while 2-char names stay excluded (null control)",
+       bob_id.names == ("bob",) and leaks("user bob", bob_id) == ["account-name"]
+       and leaks("user al", bob_id) == [], str(bob_id.names))
+    ok("legitimate in-repo .agents and .claude tracked paths and placeholders pass (null control)",
+       all(leaks(t, fid) == [] for t in (
+           ".agents/rules/gate-scoping.md", ".agents/skills/s/SKILL.md", ".agents/workflows/w.md",
+           ".claude/rules/gate-scoping.md", ".claude/hooks/pre-bash.sh", ".claude/skills/s/SKILL.md",
+           ".claude/workflows/w.md", ".claude/settings.json", ".gemini/<subdir>")),
+       str([leaks(t, fid) for t in (".agents/rules/gate-scoping.md", ".claude/rules/gate-scoping.md")]))
     print(f"ref_privacy self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 

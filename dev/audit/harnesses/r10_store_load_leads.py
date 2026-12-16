@@ -160,7 +160,7 @@ class DhwDynamics(Lead):
         learner.heating_since_sample = False
 
     def writer(self, c): return lambda: c._dhw_learner.async_learn_dynamics(54.0)
-    def reading(self, c): return c._dhw_learner.cooling_samples
+    def reading(self, c): return c._dhw_learner.standby.samples
     def stored_reading(self): return 5
 
 

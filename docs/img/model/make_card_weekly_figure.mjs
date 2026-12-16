@@ -1,15 +1,15 @@
 // Regenerates docs/img/model/card-dhw-band-weekly.png: the shipped card's enlarged
 // Plan page across a Friday and a Saturday, with a per-weekday hot-water
-// schedule (`weekdays 07:30-08:30, weekend 19:00-21:00`) in force, so the
-// tank's dashed lower edge is held at the 45 degree minimum inside Friday's
-// morning window and Saturday's evening window and runs free outside them.
+// schedule (`weekdays 07:30-08:30, weekend 19:00-21:00`) in force. The tank's
+// dashed lower edge is held at the 45 degree minimum inside Friday's morning
+// window and Saturday's evening window and runs free outside them.
 //
 // The card is the real one, in real Chromium (a picture OF the card, like
 // card-plan-chart.png and docs/img/card/*; the older picture was taken from an
 // earlier card design and nothing re-ran it). Only the payload is built here:
 // the solved one-day payload tests/plan_view.py writes, repeated onto a
-// second day shifted to start on a Friday, with the second day's prices
-// marked estimated and its evening lower edge 2.5 degrees under the tank curve
+// second day shifted to start on a Friday. The second day's prices are marked
+// estimated, and its evening lower edge sits 2.5 degrees under the tank curve
 // (which sits at or above the 45 degree minimum) so the clamp is visible.
 //
 //   python3 tests/plan_view.py

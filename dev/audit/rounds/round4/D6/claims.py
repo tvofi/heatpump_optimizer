@@ -469,8 +469,9 @@ eq("C17", "README.md:## Services", "the Services table names exactly services.ya
    sorted(m.group(1) for m in re.finditer(r"^\| `([a-z_]+)` \|",
           re.search(r"^## Services\n(.*?)(?=^## )", README, re.M | re.S).group(1), re.M)),
    sorted(SERVICES_YAML))
-eq("C18", "README.md + docs/configuration.md", "set_thermal_parameters takes 31 fields",
-   CMD, 31, len(schema_keys(SCHEMAS["set_thermal_parameters"])))
+eq("C18", "README.md + docs/configuration.md",
+   "set_thermal_parameters takes 31 model fields plus entry_id",
+   CMD, 31, len(schema_keys(SCHEMAS["set_thermal_parameters"]) - {"entry_id"}))
 eq("C19", "docs/configuration.md", "simulate_plan takes 19 optional fields", CMD,
    19, len(schema_keys(SCHEMAS["simulate_plan"])))
 # Same shape as C28: the documented side is the sentence, not a literal 7
@@ -609,7 +610,10 @@ for _step in OPTIONS._MENU_LABELS:
     _h = getattr(OPTIONS, f"async_step_{_step}", None)
     if _h is None:
         continue
-    _flow = OPTIONS(FakeEntry(data={const.CONF_TIBBER_TOKEN: "t"}))
+    # A heat-curve output is the peak guard's lever: without one the
+    # grid_connection page offers neither guard row (R11-D12-peak-guard-lever).
+    _flow = OPTIONS(FakeEntry(data={const.CONF_TIBBER_TOKEN: "t",
+                                    const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl110/displace/set"}))
     _flow.hass = FakeHass()
     _sch = asyncio.run(_h(_flow, None)).get("data_schema")
     if _sch is None:
@@ -1038,10 +1042,11 @@ _store_suffixes = sorted(
                    _STORE_SRC))
 )
 _readme_stores = sorted(set(re.findall(r"heatpump_optimizer_<entry id>_([a-z_]+)", README)))
-eq("C82", "README.md:Removal", "every entry keeps its learners and ledgers in twelve "
+_readme_count = re.search(r"learners and ledgers in (\w+) files", README).group(1)
+eq("C82", "README.md:Removal", f"every entry keeps its learners and ledgers in {_readme_count} "
    "files under .storage/, named", CMD, _readme_stores, _store_suffixes)
-eq("C83", "README.md:Removal", "the count in that sentence is twelve", CMD,
-   12, len(_store_suffixes))
+eq("C83", "README.md:Removal", f"the count in that sentence is {_readme_count}", CMD,
+   _NUM_WORD[_readme_count], len(_store_suffixes))
 _frontend_src = (PKG / "frontend.py").read_text()
 from heatpump_optimizer import frontend as _frontend  # noqa: E402
 eq("C84", "README.md:Removal", "the registered Lovelace resource is "
@@ -1270,8 +1275,10 @@ claim("C112", "strings.json + translations/*.json",
                str({k: len(v) for k, v in _missing.items()}))
       + f", extra={ {k: len(v) for k, v in _extra.items()} }",
       "true" if not any(_missing.values()) and not any(_extra.values()) else "false")
-eq("C113", "README.md", "entity names are translated into English, Swedish and German", CMD,
-   ["de", "en", "sv"], sorted(TRANS))
+eq("C113", "README.md",
+   "entity names are translated into 6 languages (English, Swedish, German, "
+   "Finnish, Norwegian Bokmål and Danish)", CMD,
+   ["da", "de", "en", "fi", "nb", "sv"], sorted(TRANS))
 # The climate entity deliberately carries no translation key: with
 # ``_attr_has_entity_name`` and ``_attr_name = None`` it takes the device name.
 _untranslated = sorted(
@@ -1335,7 +1342,11 @@ for _step, _sch in PAGES.items():
         if type(_v).__name__ != "SelectSelector":
             continue
         _key = str(getattr(_marker, "schema", _marker))
-        _vals = [o["value"] if isinstance(o, dict) else o for o in _v.config.get("options")]
+        # An option given as {value, label} carries its own label, translated
+        # where it is built (the find page's settings, #4244); only a bare
+        # value needs a selector translation.
+        _vals = [o for o in _v.config.get("options") if not (isinstance(o, dict) and o.get("label"))]
+        _vals = [o["value"] if isinstance(o, dict) else o for o in _vals]
         _tr = STRINGS["selector"].get(_v.config.get("translation_key") or "", {}).get(
             "options", {})
         _untr = [x for x in _vals if x not in _tr]

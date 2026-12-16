@@ -2628,11 +2628,13 @@ B
   # nothing to land and the dispatch goes on; with the sentinel gone `${raw%x}` cuts it to `R10-LIVE_`,
   # read as `R10-LIVE`, which holds no carry (lroster '[]'), and the dispatch is refused CARRY-MISSING.
   # The premise is read from roster_lib.GROUP_NAME itself, so a widened group-id shape that turns the
-  # sentinel token into a destination fails here, not as an unexplained CARRY-MISSING below.
+  # sentinel token into a destination fails here, not as an unexplained CARRY-MISSING below. The
+  # premise and the fixture read one variable, so neither can be respelled alone.
+  sentinel_tok=R10-LIVE_x
   python3 -I -c 'import re, sys; sys.path.insert(0, sys.argv[1]); import roster_lib as r
-sys.exit(0 if not re.fullmatch(r.GROUP_NAME, "R10-LIVE_x") and re.fullmatch(r.GROUP_NAME, "R10-LIVE") else 1)' "$ROOT/tools/audit/seat"
+sys.exit(0 if not re.fullmatch(r.GROUP_NAME, sys.argv[2]) and re.fullmatch(r.GROUP_NAME, "R10-LIVE") else 1)' "$ROOT/tools/audit/seat" "$sentinel_tok"
   expect "the sentinel fixture's token is no group id under roster_lib.GROUP_NAME, and its cut form is one (CARRY-LANDED-SENTINEL premise)" $?
-  printf '## Forward-carry\n\n- The census misses the store seam. Carry: R10-LIVE_x\n' > "$W/body31"
+  printf '## Forward-carry\n\n- The census misses the store seam. Carry: %s\n' "$sentinel_tok" > "$W/body31"
   lroster '[]'
   out=$(HEADREF=fix/unrelated-x BUS_GH="bash $W/ghstub2" run dispatch 7 "$h1" cmsg_L6 2>&1); rc=$?
   [ $rc = 0 ] && ! outhas -q 'CARRY-MISSING' && outhas -q '^bus-nonce: '

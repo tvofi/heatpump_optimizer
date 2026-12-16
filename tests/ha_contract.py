@@ -411,6 +411,10 @@ INVENTORY: dict[str, Entry] = {
     "homeassistant.const.UnitOfVolume": H("string constants, probed"),
     "homeassistant.const.PERCENTAGE": H("a constant, probed"),
     "homeassistant.const.ATTR_TEMPERATURE": H("a constant, probed"),
+    "homeassistant.const.ATTR_ASSUMED_STATE": H(
+        "a constant, probed: inputs.ASSUMED_STATE_ATTR is held to it (block_duty), so the duty ledger "
+        "reads the attribute an optimistic template select publishes (#4243)"
+    ),
     # -- core ---------------------------------------------------------------
     "homeassistant.core.HomeAssistant": S(
         "a bare marker class. Tests use harness.FakeHass, never this",
@@ -1462,6 +1466,43 @@ def _runtime_data_absent():
 
     assert "runtime_data" in ConfigEntry.__annotations__
     assert not hasattr(ConfigEntry, "runtime_data")
+
+
+@contract(
+    "homeassistant.config_entries.ConfigEntry",
+    "disabled_by is a keyword defaulting to None, the attribute an unload reads to tell a disable",
+    cite="config_entries.py -- ConfigEntry.__init__'s `disabled_by: ConfigEntryDisabler | None = None`; "
+    "async_set_disabled_by sets it before `await self.async_reload(entry_id)`",
+)
+def _disabled_by_keyword():
+    import inspect
+
+    from homeassistant.config_entries import ConfigEntry
+
+    param = inspect.signature(ConfigEntry.__init__).parameters["disabled_by"]
+    assert param.default is None and param.kind is inspect.Parameter.KEYWORD_ONLY
+
+
+@contract(
+    "homeassistant.config_entries.ConfigEntry",
+    "a Home Assistant stop only cancels the entry's setup retry: no unload, runtime_data kept",
+    cite="config_entries.py -- ConfigEntries._async_shutdown (EVENT_HOMEASSISTANT_STOP) calls "
+    "`entry.async_shutdown()`, whose body is `self.async_cancel_retry_setup()`",
+)
+def _stop_does_not_unload():
+    from homeassistant.config_entries import ConfigEntry
+
+    calls = []
+
+    class Probe:  # any other attribute the stop read would raise AttributeError
+        runtime_data = "kept"
+
+        def async_cancel_retry_setup(self):
+            calls.append("cancel")
+
+    probe = Probe()
+    ConfigEntry.async_shutdown(probe)
+    assert calls == ["cancel"] and probe.runtime_data == "kept"
 
 
 @contract(
@@ -3245,6 +3286,7 @@ def _p_units():
             out[f"{group}.{name}"] = str(value)
     out["PERCENTAGE"] = str(const.PERCENTAGE)
     out["ATTR_TEMPERATURE"] = str(const.ATTR_TEMPERATURE)
+    out["ATTR_ASSUMED_STATE"] = str(const.ATTR_ASSUMED_STATE)
     out["CONF_NAME"] = str(const.CONF_NAME)
     out["EVENT_HOMEASSISTANT_STOP"] = str(const.EVENT_HOMEASSISTANT_STOP)
     return out

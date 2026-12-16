@@ -219,12 +219,14 @@ def writable(slot: str, value: Any) -> bool:
     """Whether ``value`` is one the arbiter could have written to ``slot``.
 
     A restored record is compared and rewritten on every pass, so one of any
-    other shape raised there on every cycle (D1-s3-03).
+    other shape raised there on every cycle (D1-s3-03). A night register
+    holds a clock field: an hour past 23 or a minute past 59 was never written.
     """
     if slot == "mode":
         return isinstance(value, str) and value in OWN_MODES
     if slot == "silent":
         return value is True or value is False
     if slot in NIGHT_KEYS:
-        return isinstance(value, int) and not isinstance(value, bool)
+        top = 23 if slot.endswith("_hour") else 59
+        return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= top
     return slot in SLOTS and isinstance(value, (int, float)) and not isinstance(value, bool)

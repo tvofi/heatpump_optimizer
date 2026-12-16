@@ -57,6 +57,7 @@ from .const import (
     INPUT_MAX_AGE_MINUTES,
     INPUT_ON_CHANGE_MAX_AGE_MINUTES,
     INPUT_PLAUSIBLE_RANGE_C,
+    INPUT_RANGE_TEMPERATURE_ONLY,
     POWER_UNIT_TO_KW,
     PRICE_ENERGY_TO_KWH,
     PRICE_MAJOR_SYMBOLS,
@@ -127,6 +128,10 @@ class InputReading:
     #: Stale for control, but no Input Problem: a pushed pump flag past its
     #: limit (:data:`PUSHED_FLAG_KEYS`).
     quiet: bool = False
+    #: The state's ``unit_of_measurement`` as ``read`` found it, ``None``
+    #: without one: ``value`` is already in model units, so this names the
+    #: quantity, never a second conversion (#4001).
+    unit: Any = None
 
     @property
     def ok(self) -> bool:
@@ -141,6 +146,11 @@ class InputReading:
         return (
             self.value is not None or self.text is not None
         ) and self.problem is None
+
+    @property
+    def ok_value(self) -> float | None:
+        """The number when the reading may be used, else ``None``."""
+        return self.value if self.ok else None
 
     @property
     def stale(self) -> bool:
@@ -268,17 +278,24 @@ def state_age(state: Any, now: datetime) -> timedelta | None:
     return now - stamp
 
 
-def plausible_c(key: str, value_c: float) -> bool:
+def plausible_c(key: str, value_c: float, unit: Any = None) -> bool:
     """Whether ``value_c`` lies in the physical window of what ``key`` measures.
 
-    ``True`` for a key with no window. The boundary D1-s5-52 found missing:
+    ``True`` for a key with no window, and for a reading of a slot in
+    :data:`~.const.INPUT_RANGE_TEMPERATURE_ONLY` whose ``unit`` is neither
+    absent nor a temperature: the window is a temperature window (#4001). The boundary D1-s5-52 found missing:
     a DS18B20 reports -127 degC for a lost bus and 85 degC for a power-on
     reset, both finite numbers in the right unit, and ``read`` delivered
     them as measurements to every consumer. See
     :data:`~.const.INPUT_PLAUSIBLE_RANGE_C` for the windows.
     """
     window = INPUT_PLAUSIBLE_RANGE_C.get(key)
-    return window is None or window[0] <= value_c <= window[1]
+    if window is None:
+        return True
+    if (key in INPUT_RANGE_TEMPERATURE_ONLY and unit is not None
+            and str(unit).strip() not in TEMPERATURE_UNIT_TO_C):
+        return True
+    return window[0] <= value_c <= window[1]
 
 
 def max_age_for(
@@ -541,6 +558,37 @@ def read_setpoint(hass: Any, entity_id: str | None) -> float | None:
     """The set-point in degC, or ``None`` when it cannot be read."""
     reading = setpoint_and_unit(hass, entity_id)
     return None if reading is None else reading[0]
+
+
+#: Home Assistant's ``ATTR_ASSUMED_STATE``: an entity that sets it shows what
+#: it was last told, not what its device reports (an ``optimistic`` template).
+ASSUMED_STATE_ATTR = "assumed_state"
+#: A DHW climate's ``hvac_action`` -> whether hot water is being made (#4243).
+_DHW_ACTIONS = {"heating": True, "idle": False, "off": False}
+
+
+def read_dhw_running(hass: Any, entity_id: str | None) -> bool | None:
+    """Whether the DHW set-point entity reports hot water being made, ``None`` unread.
+
+    Only a ``climate`` answers: its ``hvac_action`` decides (``heating``
+    yes, ``idle`` or ``off`` no, any other action unread), and with none its
+    HVAC mode ``off`` is no. Any other mode is unread, as an enabled
+    thermostat is not a running one; so is an unavailable or unknown state.
+    """
+    state = hass.states.get(entity_id) if entity_id and entity_id.startswith("climate.") else None
+    mode = getattr(state, "state", None)
+    if mode in (None, "unavailable", "unknown"):
+        return None
+    action = (getattr(state, "attributes", None) or {}).get("hvac_action")
+    if action is not None:
+        return _DHW_ACTIONS.get(str(action))
+    return False if mode == "off" else None
+
+
+def reads_back(hass: Any, entity_id: str | None) -> bool:
+    """Whether the entity's state is its device's reading: not when it sets ``assumed_state``."""
+    state = hass.states.get(entity_id) if entity_id else None
+    return (getattr(state, "attributes", None) or {}).get(ASSUMED_STATE_ATTR) is not True
 
 
 #: The widest temperature difference :func:`read_temperature_delta_k` reads
@@ -1080,12 +1128,7 @@ class InputReader:
     def _age_minutes(self, state: Any) -> float | None:
         """Minutes since the sensor last reported, or ``None`` if not knowable.
 
-        ``last_reported`` is preferred where Home Assistant provides it:
-        ``last_updated`` only moves when the state *object* changes, so a live
-        sensor re-reporting an unchanged value — a stable tank overnight — was
-        flagged stale while a genuinely dead sensor looked no different. A dead
-        sensor stops reporting too, so the fail-closed intent is preserved.
-        The chain and the comparison are :func:`state_age`'s.
+        The stamp chain (:func:`state_stamp`) and the comparison are :func:`state_age`'s.
         """
         age = state_age(state, self._utcnow())
         # A stamp ahead of now is not freshness. Clamping to 0.0 made a
@@ -1216,8 +1259,9 @@ class InputReader:
             return self.health.record(reading)
 
         reading.value = value
+        reading.unit = state_unit(state)
         self._age_gate(reading, state)
-        if not plausible_c(key, value):
+        if not plausible_c(key, value, reading.unit):
             # A sensor fault code is not a measurement at any age: withheld
             # outright, where a stale value stays readable (D1-s5-52).
             reading.value = None
@@ -1303,8 +1347,7 @@ class InputReader:
         )
         flag = parse_bool(reading.text, strict=strict_now)
         if flag is None:
-            if reading.problem is None:
-                reading.problem = "not_boolean"
+            _set_problem(reading, "not_boolean")
             return reading
         # Set even on a stale reading, mirroring ``read`` keeping ``value``:
         # ``ok`` is already False, and a caller that deliberately wants the
@@ -1321,8 +1364,7 @@ class InputReader:
         converted = normalize_power_kw(reading.value, state_unit(state))
         if converted is None:
             reading.value = None
-            if reading.problem is None:
-                reading.problem = "unknown_unit"
+            _set_problem(reading, "unknown_unit")
             return reading
         reading.value = converted
         return reading
@@ -1335,10 +1377,11 @@ class InputReader:
             return None
         return state_power_kw(self.hass.states.get(entity_id), sign=sign)
 
-    def read_flow_kg_s(self, key: str) -> InputReading:
+    def read_flow_kg_s(self, key: str, *, min_kg_s: float | None = None) -> InputReading:
         """Read a water-flow entity and normalise it to kg/s (#2016).
 
-        An unknown unit and a negative reading are absent, not adopted.
+        An unknown unit and a negative reading are absent, not adopted; a flow
+        under ``min_kg_s``, where water must move (``flow_meter.metered_run``), is ``no_flow``.
         """
         reading = self.read(key)
         if reading.value is None:
@@ -1350,6 +1393,8 @@ class InputReader:
             _set_problem(reading, "unknown_unit" if converted is None else "implausible")
             return reading
         reading.value = converted
+        if min_kg_s is not None and converted < min_kg_s:
+            _set_problem(reading, "no_flow")
         return reading
 
 
@@ -1400,6 +1445,14 @@ def read_room(reader: InputReader, entity_id: str) -> RoomReading:
 def read_rooms(reader: InputReader, entity_ids: Collection[str]) -> tuple[RoomReading, ...]:
     """:func:`read_room` over the configured list, in its order."""
     return tuple(read_room(reader, entity_id) for entity_id in entity_ids)
+
+
+def read_entity_state(reader: InputReader, key: str, entity_id: str) -> tuple[Any, str | None]:
+    """Read one list-configured entity's state through ``reader``'s gates without recording ``InputHealth``."""
+    reading, state = reader._begin(key, None, entity_id)
+    if state is not None:
+        reader._age_gate(reading, state)
+    return state, reading.problem
 
 
 def has_value(state: Any) -> bool:
@@ -1536,6 +1589,7 @@ def stale_summary(health: InputHealth) -> str:
 PROBLEM_WORDS: dict[str, str] = {
     "implausible": "outside its plausible range",
     "missing_entity": "entity not found",
+    "no_flow": "no flow while the compressor runs",
     "not_boolean": "not a yes/no flag",
     "not_numeric": "not a number",
     "stale": "stale",

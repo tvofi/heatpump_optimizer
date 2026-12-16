@@ -33,12 +33,18 @@ set_boost:
           options:
           - dhw
           - space
+          - all
     entry_id:
       selector:
         text: null
     active:
       default: true
       example: true
+      selector:
+        boolean: null
+    block:
+      default: false
+      example: false
       selector:
         boolean: null
     duration:
@@ -329,6 +335,9 @@ set_thermal_parameters:
           max: 30
           step: 1
           unit_of_measurement: °C
+    entry_id:
+      selector:
+        text: null
 simulate_plan:
   fields:
     target_temp:

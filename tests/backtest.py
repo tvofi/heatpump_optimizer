@@ -69,7 +69,7 @@ def build_case(two_zone: bool, dhw: bool):
 
 def score(model, opt_cfg, power, price_series, outdoor, wind, rain, solar, state):
     """Cost and realised comfort of an arbitrary power schedule."""
-    room, slab, upper, lower, _, _, _ = model.simulate_trajectory(
+    room, slab, upper, lower, _, _, _, _ = model.simulate_trajectory(
         initial_state=state,
         power_schedule=power,
         weather=WeatherSeries(
@@ -235,12 +235,10 @@ for label, two_zone, price_key, weather_key in SCENARIOS:
     # spends 3.35 against the optimizer's 4.02 but ends 4.3 kWh colder, which
     # settles at 1.01 SEK. Its true cost is 4.36.
     caps = optimizer._settlement_caps(outdoor)
-    opt_end = optimizer._replay_end_state(
-        state, optimized, outdoor, wind, rain, solar, DT
-    )
-    greedy_end = optimizer._replay_end_state(
-        state, candidates["greedy cheapest"], outdoor, wind, rain, solar, DT
-    )
+    day = WeatherSeries(
+        outdoor_temps=outdoor, wind_speeds=wind, precipitation=rain, solar_radiation=solar)
+    opt_end = optimizer._replay_end_state(state, optimized, day, DT)
+    greedy_end = optimizer._replay_end_state(state, candidates["greedy cheapest"], day, DT)
     greedy_settled = greedy["cost"] + optimizer._deferred_energy_cost(
         opt_end, greedy_end, price_series, outdoor, caps=caps
     )
@@ -347,7 +345,7 @@ def _storage_arm(volume: float, price_profile: str):
     # reference the integration's own settlement uses. Symmetric because the
     # arms are peers, not a plan against a thermostat: a surplus carried into
     # tomorrow is worth exactly what a deficit costs.
-    room, slab, upper, lower, buf, _, _ = model.simulate_trajectory(
+    room, slab, upper, lower, buf, _, _, _ = model.simulate_trajectory(
         state, power,
         WeatherSeries(outdoor_temps=outdoor, wind_speeds=wind,
                       precipitation=rain, solar_radiation=solar),
@@ -438,7 +436,7 @@ def _furnace_arm(informed: bool, burn: np.ndarray):
     power = np.asarray(result.power_schedule)
     # Score under the real physics: the fire burns whether or not the plan
     # knew about it.
-    room, slab, upper, lower, _, _, _ = model.simulate_trajectory(
+    room, slab, upper, lower, _, _, _, _ = model.simulate_trajectory(
         state, power,
         WeatherSeries(outdoor_temps=outdoor, wind_speeds=wind,
                       precipitation=rain, solar_radiation=solar,

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:windows_for_day CLAMP_DROP 6cf2a321",
+  "killed_by": "tests/features.py",
+  "old": "        index = max(0, min(6, int(weekday)))",
+  "reason": "Recorded by `mutation_table.py --drain`: CLAMP_DROP (`index = (0)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=8. Each of the 2 sites under this anchor was killed."
+}

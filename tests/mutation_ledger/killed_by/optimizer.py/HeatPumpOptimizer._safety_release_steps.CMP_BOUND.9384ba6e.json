@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps CMP_BOUND 9384ba6e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                pinned_off = not _pin_is_free(pin) and pin < 0.5",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CMP_BOUND (`pinned_off = not _pin_is_free(pin) and pin <= 0.5`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 9384ba6e floor under a 0.5 pin is no breach'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}

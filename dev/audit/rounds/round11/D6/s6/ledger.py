@@ -164,7 +164,8 @@ def existence(p):
                 modes = getattr(e, "_attr_preset_modes", None) or getattr(e, "preset_modes", None) or []
                 return (f"climate offers preset {p[6]}", p[6] in modes, f"preset_modes={modes}")
             if len(p) == 6:
-                return (f"{key} publishes attribute {attr}", attr in F["strings"], "string constant")
+                return (f"{key} publishes attribute {attr}", attr in F["strings"] or any(
+                    t[:1] == "\0" and re.fullmatch(t[1:], attr) for t in F["strings"]), "string constant")
             return (f"{key}.{attr} can hold {p[6]}", p[6] in F["strings"], "string constant")
     if p[0] == "services":
         svc = p[1]
@@ -179,7 +180,11 @@ def existence(p):
             return (f"service {svc} groups section {p[3]}", True, "services.yaml section")
         return (f"service {svc} is registered", True, "async_register_services")
     if p[0] in ("issues", "exceptions"):
-        return (f"{p[0][:-1]} key {p[1]} is raised by production", p[1] in F["strings"], f"string constant {p[1]!r} {'found' if p[1] in F['strings'] else 'absent'}")
+        # R11-SEAM-product-text port: a key built from a reason code (#3798),
+        # f"windows_{reason}", is raised when its f-string template matches it.
+        hit = p[1] in F["strings"] or any(
+            t[:1] == "\0" and re.fullmatch(t[1:], p[1]) for t in F["strings"])
+        return (f"{p[0][:-1]} key {p[1]} is raised by production", hit, f"string constant or template for {p[1]!r} {'found' if hit else 'absent'}")
     return None
 
 
@@ -282,7 +287,7 @@ print(f"RESULT ledger_check_rc={r.returncode}")
 print(f"RESULT perturb={A.perturb}")
 _tc = time.thread_time()
 print("RESULT thread_factor=%.3f" % (time.process_time() / _tc if _tc else 1.0))
-print("RESULT load1=%s" % open("/proc/loadavg").read().split()[0])
+print("RESULT load1=%s" % os.getloadavg()[0])
 try:
     sw = [l for l in open("/proc/vmstat") if l.startswith("pswpin")][0].split()[1]
 except Exception:  # noqa: BLE001

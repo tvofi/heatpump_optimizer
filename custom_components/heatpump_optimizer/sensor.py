@@ -24,7 +24,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import duty_ledger, duty_switch, narrative, pump_arbiter, room_history, room_record
 from . import topology
-from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE
+from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE, COP_REFUSED_LEARNING_OFF
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
@@ -34,7 +34,6 @@ from .const import (
     CONF_HEAT_CURVE_DISPLACE_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
-    CONF_COP_SCALE,
     DEFAULT_DHW_MIN_TEMP,
     DEFAULT_DHW_SETPOINT,
     DHW_MIN_TEMP_SETPOINT_MARGIN,
@@ -58,7 +57,7 @@ from .entry_config import EntryConfig
 from .payload import Payload
 from .mixing_valve import is_throttling
 from .thermal_model import dhw_enabled_from_config, feedback_gaps
-from .wood_fuel import saving_includes_wood
+from .wood_fuel import saving_includes_wood, saving_wood_cost
 
 if TYPE_CHECKING:
     _SensorMixinBase = HeatPumpOptimizerEntity
@@ -569,9 +568,12 @@ class MonthlySavingsSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
             "receipts": data.get("receipts") or [],
             "plan_replay": data.get("plan_replay"),
             # The state is the metered saving the receipt states: with wood
-            # configured it includes wood's heat and not firewood's cost.
+            # configured it includes wood's heat, and ``saving_wood_cost``
+            # says whether firewood's estimated cost is subtracted.
             "saving_includes_wood": saving_includes_wood(data),
         }
+        if (wood_cost := saving_wood_cost(data)) is not None:
+            attrs["saving_wood_cost"] = wood_cost
         waiting = self._waiting_for
         if waiting is not None:
             attrs["waiting_for"] = waiting
@@ -711,10 +713,10 @@ class CurrentCOPSensor(HeatPumpOptimizerSensorBase):
 class IndoorTempSensor(_PayloadNumberMixin, _MeasuredTemperatureMixin, HeatPumpOptimizerSensorBase):
     """Indoor temperature — unavailable while the thermometer does not read.
 
-    The coordinator still writes ``ThermalState.room_temperature``'s 21.0 °C
-    constructor default into the payload when no indoor entity is configured
-    (A3(e)). Publishing that number as an available temperature sensor is
-    indistinguishable from a room that really is at 21.0 °C. Availability
+    Without the reading the coordinator writes ``coordinator.house_level``'s
+    stand-in into the payload -- the room list's mean, the plan's own
+    trajectory or ``ThermalState``'s 21.0 °C default (A3(e)) -- which is not
+    this thermometer's reading, so it is not published as one. Availability
     follows the same ``reading_ok`` key as the upper-floor sensor: both are
     the indoor thermometer.
     """
@@ -1073,8 +1075,8 @@ class UpperFloorTempSensor(_PayloadNumberMixin, _MeasuredTemperatureMixin, HeatP
     """The upper zone's temperature — which is the indoor thermometer.
 
     There is no separate upper-floor input. The coordinator sets
-    ``upper_floor_temperature = indoor.value`` in the same branch that sets
-    ``room_temperature``, on the integration's stated two-zone convention
+    ``upper_floor_temperature`` to the value it sets ``room_temperature`` to
+    (``coordinator.house_level``), on the integration's stated two-zone convention
     that the indoor sensor is the upper floor, and no ``UPPER_FLOOR_TEMP``
     configuration key exists anywhere in the package. So this entity has
     always published, to the last decimal, the value Indoor Temperature
@@ -1754,12 +1756,8 @@ class MeasuredPowerSensor(PayloadFlagMixin, _PayloadNumberMixin, HeatPumpOptimiz
 class ObservedCOPSensor(
     _PayloadNumberMixin, _WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase
 ):
-    """COP derived from measured electrical input, not from the nameplate curve.
-
-    Every plan is priced through COP, so an error here is an error in every
-    cost the integration reports. With a measured power entity it stops being
-    an assumption and becomes an observable.
-    """
+    """COP derived from measured electrical input, not from the nameplate curve; with
+    COP learning off (#4002) nothing folds, so it awaits nothing and shows no latch."""
 
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
@@ -1775,8 +1773,14 @@ class ObservedCOPSensor(
         return None if cop is None else round(cop, 2)
 
     @property
+    def native_value(self) -> float | None:  # a latch from before the switch is no reading of now
+        return None if self._data().get("cop_refusal") == COP_REFUSED_LEARNING_OFF else super().native_value
+
+    @property
     def _waiting_for(self) -> str | None:
         data = self._data()
+        if data.get("cop_refusal") == COP_REFUSED_LEARNING_OFF:
+            return None
         if not data.get("measured_power_available"):
             return "measured_power_entity"
         if data.get("cop_observability") == COP_ESTIMATED:
@@ -1796,10 +1800,9 @@ class ObservedCOPSensor(
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         data = self._data()
-        _cop = CONF_COP_SCALE
         return {
             "waiting_for": self._waiting_for,
-            _cop: data.get(_cop),
+            "cop_scale": data.get("cop_scale"),  # the payload's key, as the coordinator writes it
             "cop_samples": data.get("cop_samples"),
             # The latch outlives every later refusal, so its time is part of
             # the reading; the refusal is the latest interval's own code
@@ -1807,9 +1810,7 @@ class ObservedCOPSensor(
             "measured_at": data.get("measured_cop_at"),
             "last_refusal": data.get("cop_refusal"),
             "observability": data.get("cop_observability"),
-            # The same curve the Estimated COP sensor publishes, so observed
-            # and modelled can be compared side by side. The previous source,
-            # current_action["cop"], is a key nothing ever writes.
+            # The modelled curve at the payload's outdoor reading, beside the observed COP.
             "modelled_cop": self._modelled_cop(data),
             "defrost_derate": data.get("defrost_derate"),
             "defrost_samples": data.get("defrost_samples"),
@@ -2130,7 +2131,7 @@ def _pump_min_power(band: Any) -> dict[str, Any]:
 _MAX_ROW = {k: k for k in ("configured_max_kw", "planned_max_kw", "learned_max_kw", "samples", "since_s")}
 _MIN_ROW = {
     "configured_min_kw": "configured_min_kw", "planned_min_kw": "planned_min_kw",
-    "learned_min_kw": "learned_min_kw", "samples": "min_samples",
+    "learned_min_kw": "learned_min_kw", "samples": "min_samples", "approach_kwh": "approach_kwh",
 }
 
 

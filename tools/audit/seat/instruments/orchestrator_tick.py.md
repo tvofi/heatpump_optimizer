@@ -7,8 +7,10 @@
   BLOCKED, DIRTY with the conflicted files `git merge-tree` names under
   GitHub's merge, no local driver run (the
   claimnotes repair only when all are claim files; a content conflict goes
-  back to its fixer), NOT REVIEWABLE at a head whose required context
-  concluded red -- except RAISE APPROVAL OWED (review it, then approve under
+  back to its fixer), NOT REVIEWABLE (its cause appended) at a head whose
+  required red `head_ready.py`'s review stage reads not ready, over
+  `Train.readiness_facts` gathered once per head per pass (`ledger.review_level`
+  picks the line) -- except RAISE APPROVAL OWED (review it, then approve under
   the owner or the mandate, never its fixer) where `merge_train.approval_owed`
   reads the red as a budget raise's owed approval alone (P345), zero-run heads, absent required contexts, twin heads, claim
   stamps, staleness behind main; worker seats judged from the work they were
@@ -44,7 +46,8 @@
   each open PR (the identity off `app_approve.sh`, the grammar `bus.sh`'s;
   the round-10 orchestrator, 2026-10-18), each decided by `ledger.verdict_levels`:
   `MERGE-READY: #N <head8>` for a
-  merge verdict at the current head on a CLEAN or UNSTABLE PR (`... carried from
+  merge verdict at the current head on a CLEAN or UNSTABLE PR whose merge stage
+  (`head_ready.py`, over one_pr's one gathering) reads ready (`... carried from
   <verdict8>` when the verdict is at an older head that `app_approve.sh --carry`,
   the train's predicate, carries to the head; APPROVAL-OWED and UNLEVELLED alike), and
   `BLOCKED-UNFIXED: #N <head8>` for a blocked verdict at the current head with

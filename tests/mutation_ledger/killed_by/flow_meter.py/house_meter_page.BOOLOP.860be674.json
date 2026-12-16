@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_meter.py:house_meter_page BOOLOP 860be674",
+  "killed_by": "tests/features_model.py",
+  "old": "    if _separated(saved) and pump & {saved.get(k) for k in probes}:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if _separated(saved) or pump & {saved.get(k) for k in probes}:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -238,10 +238,10 @@ def _is(a: object, b: float, tol: float = 1e-9) -> bool:
 #: Temperature sensors that publish a SETPOINT the configuration supplies,
 #: not a reading of the house, by translation key, with the config value each
 #: is made of. Such a sensor equal to a ``ThermalState`` default is no leaked
-#: default when its configured value says the same: the owner's install
+#: default when its configured value says the same: the reporting install
 #: configures ``max_temperature`` 21.0, which ``mixing_valve.recommend_target``
 #: publishes as the valve target, and 21.0 is also ``room_temperature``'s
-#: default (14 offenders a cycle on owner-2026-10-30-away.json before this).
+#: default (14 offenders a cycle on install-away.json before this).
 #: Keyed on the entity AND the configured value, so the same 21.0 on a reading
 #: entity, or the setpoint at a default the config does not hold, still fires
 #: (``control:no_default:setpoint``). The climate entity's target is left out
@@ -398,7 +398,7 @@ def frozen_offenders(
             # Two distinct NON-ZERO matched values at least: a published 0.0
             # beside an input idling at 0.0 is a coincidence of zeros, not a
             # mirror, and so is one value met once beside those zeros (the
-            # owner's day: power_ratio 1.55 = mean(0/0.5, 1.55/0.5) on the cycle
+            # recorded day: power_ratio 1.55 = mean(0/0.5, 1.55/0.5) on the cycle
             # the pump read 1.55 kW). A mirror is seen at two values it tracked;
             # a 0/x signal that mirrors only one non-zero value is not judged.
             if len(matched) < MIRROR_MIN_HITS or len(matched) * 2 < len(both) \
@@ -484,7 +484,7 @@ COST_DETECTION = 2.0
 #: synthetic cycle's CPU on CI's runners to 0.61-0.66x: every runner class,
 #: not only the classes drawn since, by projecting each pre-cut draw through
 #: the cut ``COST_CUTS`` declares (R10-HOTFIX-REPLAY-CLASS-CUT).
-#: ``owner-2026-10-30-away.json`` (R10-REPLAY-REAL-DAY), the same rule, sqrt(2)
+#: ``install-away.json`` (R10-REPLAY-REAL-DAY), the same rule, sqrt(2)
 #: x the geometric midpoint of the readings' extremes, from the clean ``--one``
 #: replays of 2026-10-31/11-01: ``cpu_ratio`` over the Linux readings -- one CI
 #: ``replay`` job (249.0) and two 4-core boxes (217.8-278.7, 231.8-290.5) --
@@ -516,15 +516,30 @@ COST_DETECTION = 2.0
 #: ``cpu_ratio`` is keyed by runner class, ``COST_CLASS_BUDGETS``.
 #: Owner ``cpu_ratio`` re-derived by the same rule for 2c84a85c8c (#3602), the
 #: cut ``COST_CUTS`` declares: its engaged solve adds the commit stage to every
-#: space solve of the clamped owner install, and CI's clean owner draws moved
+#: space solve of the clamped recorded install, and CI's clean recorded-day draws moved
 #: from 204.2-271.2 to 383.1-453.8. Every draw before the cut projected by its
 #: factor, the owner draws span 361.9-480.5, one budget holds them, and sqrt(2)
 #: x their geometric midpoint is 589.7 (floor 294.8). ``loop_cpu_ratio`` the
 #: rule leaves at 0.2154.
+#: Re-derived by the same rule for 689f33e265 (#3736) and 8a3ed5e2e8 (#4070),
+#: the cuts ``COST_CUTS`` declares, over the table with main's nightly
+#: ``slow`` owner draws of 2026-11-18 to 2026-12-11 appended: CI's clean owner
+#: draws had moved from 383.1-455.5 to 527.4-612.3 (R11-RED-4174-BISECT).
+#: Every draw projected through the three owner cuts, sqrt(2) x the geometric
+#: midpoint is 802.1 (floor 401.1); ``loop_cpu_ratio`` 0.2275.
+#: Job 146685971237 (run 47819551238, ref_ms 24.22) read cpu_ratio 601.6347
+#: on the clamped-caps head, where a cap under the floor is an Off step: inside
+#: those draws, so the rule over the table including it returns the same two.
+#: Owner ``cpu_ratio`` re-derived by the same rule for b392e366cd, the fourth
+#: owner cut: the two-zone DHW path's first space solve runs seven starts, not
+#: five (D0-s1-01). Every draw projected through the four owner cuts spans
+#: 653.4-867.5, and sqrt(2) x its geometric midpoint is 1064.7 (floor 532.3);
+#: ``loop_cpu_ratio`` stays 0.2275. Job 146685971237's draw, before this
+#: cut's ``from``, projects to 798.6: inside that span, so the same two.
 COST_BUDGETS: dict[str, dict[str, float]] = {
     "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
-    "owner-2026-10-30-away.json": {"cpu_ratio": 589.6842, "peak_kib": 3740.0,
-                                   "loop_cpu_ratio": 0.2154},
+    "install-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
+                                   "loop_cpu_ratio": 0.2275},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
 #: fixture's runs in one job, its clean run and its three doubled arms
@@ -592,7 +607,7 @@ COST_CUTS: tuple[dict, ...] = (
                   "cost is the runner's, not the code's, so the box bounds the "
                   "direction and the factor is CI's; "
                   "tools/audit/seat/replay_draws.py interleave re-runs the box arm"},
-    {"commit": "2c84a85c8c", "fixture": "owner-2026-10-30-away.json", "metric": "cpu_ratio",
+    {"commit": "2c84a85c8c", "fixture": "install-away.json", "metric": "cpu_ratio",
       "from": "2026-11-16T19:03:07Z", "factor": 1.7719,
       # #3602's merge (R11-OUTSIDE-HONEST-STARTS-RUNS). ``from`` is the merge's
       # time, not a branch commit's: no draw of the table carries the
@@ -601,13 +616,55 @@ COST_CUTS: tuple[dict, ...] = (
       # the old level. The CI runners' own factor: the geometric midpoint of
       # the clean draws after ``from`` (383.13-453.80, 26 jobs) over that of
       # the draws before it (204.23-271.15), 1.7719.
-      "evidence": "the owner install plans clamped levels, so its solve is engaged "
+      "evidence": "the recorded install plans clamped levels, so its solve is engaged "
                   "(start_price 0.3) and every space solve adds the commit stage "
                   "(_commit_runs, _resolved_runs' L-BFGS-B per run) after the relaxed "
                   "descent; no priced stop, so the unpriced second descent never runs "
                   "(_relaxed_plans returned one plan in all 58 calls of one replay). "
                   "The factor is CI's, as 17bb738485's is; no interleaved box arm: "
-                  "the owner replay costs about 12 CPU-minutes a run"},
+                  "the recorded replay costs about 12 CPU-minutes a run"},
+    {"commit": "689f33e265", "fixture": "install-away.json", "metric": "cpu_ratio",
+      "from": "2026-11-20T20:03:54Z", "factor": 1.1945,
+      # #3736's merge (R11-SEAM-solver), found by ordering main's nightly
+      # ``slow`` owner draws on the first-parent history (R11-RED-4174-BISECT).
+      # The CI runners' own factor: the geometric midpoint of main's clean
+      # draws after ``from`` and before 8a3ed5e2e8 (452.97-549.79, 16 jobs)
+      # over that of the draws between 2c84a85c8c's cut and ``from``
+      # (383.13-455.53, 29 jobs), 1.1945.
+      "evidence": "the space-only start set gains the all-off start and the "
+                  "price-ranked seeds at the reference's own energy (D0-s3-02, "
+                  "D0-s2-01; _space_only_starts, _lower_bound_start), and the "
+                  "all-off plan rides into _commit_runs beside the descent's run. "
+                  "One 4-core Linux box, the parent and the merge replayed "
+                  "concurrently: cycle CPU (cpu_ratio x ref_ms) 14467 -> 17136 ms, "
+                  "1.18x"},
+    {"commit": "8a3ed5e2e8", "fixture": "install-away.json", "metric": "cpu_ratio",
+      "from": "2026-12-04T20:25:16Z", "factor": 1.1388,
+      # #4070's merge (R11-HOTFIX-SOLVE-COST), found the same way. The CI
+      # runners' own factor: the geometric midpoint of main's clean draws
+      # after ``from`` (527.44-612.27, 9 jobs) over that of the draws between
+      # 689f33e265's cut and ``from`` (452.97-549.79, 16 jobs), 1.1388.
+      "evidence": "a descent prices the capacity threshold as a softplus "
+                  "(tariff.threshold_excess, DESCENT_HINGE_KW 0.002 kW), which is "
+                  "positive on every window: a plan under the owner's threshold, "
+                  "every window's excess under _PEAK_TIE_BAND, reads as a tied "
+                  "plateau and takes _smooth_topk_sum's bisection where the hard "
+                  "hinge took the no-excess exit; a 40-row peak_cost_batch of such "
+                  "plans costs 2.1-2.9 ms against 0.015 ms. One 4-core Linux box, "
+                  "the parent and the merge replayed concurrently twice: cycle CPU "
+                  "(cpu_ratio x ref_ms) 18066 -> 20255 ms and 16650 -> 18945 ms, "
+                  "1.12x and 1.14x"},
+    {"commit": "b392e366cd", "fixture": "install-away.json", "metric": "cpu_ratio",
+      "from": "2026-12-12T17:30:00Z", "factor": 1.3273,
+      # After every draw of COST_DRAWS (the last 2026-12-11T00:58:18Z): no
+      # CI draw carries the commit before its pull request merges.
+      # The factor is one 4-core Linux box's, sequential and loaded pairs:
+      # the geometric midpoint of the head's draws (854.838, 888.5842) over
+      # main a5dbe3d3a0's (664.2844, 649.0441). CI's own is not yet drawn.
+      "evidence": "the owner install is two-zone with DHW, so every initial space solve "
+                  "of the DHW path refines two more starts (_dhw_space_starts: the "
+                  "reference thermostat's energy at 0.35x and 0.20x); warm solves keep "
+                  "one start. A code cost, not a runner's: the box bounds it as CI would"},
 )
 #: A class border is a gap of at least this between two consecutive job
 #: rulers. On the draws of ``COST_DRAWS`` the largest step the rule leaves
@@ -623,7 +680,7 @@ COST_CLASS_GAP_MS = 2.0
 #: is fixture-independent and stays on the fixtures not named here, which the
 #: driver requires to exist.
 COST_ARMS_SKIPPED: dict[str, str] = {
-    "owner-2026-10-30-away.json": "a real install's solve: 16 cycles, most of the "
+    "install-away.json": "a real install's solve: 16 cycles, most of the "
     "lane's wall time (its own 'cycles over' line), so four would overrun the "
     "replay job; the arms run on the synthetic fixture",
 }
@@ -651,7 +708,7 @@ REPLAY_SIZING_DRAW = {"owner_s": 2424.3, "owner_cpu_ratio": 532.0176, "rest_s": 
 #: active command and their replay must carry it for at least one cycle
 #: (``away_offenders``'s ``expect_commanded``). A design choice: coverage is
 #: declared here, so a fixture cut without the command is refused, not passed.
-AWAY_COVERED = frozenset({"owner-2026-10-30-away.json"})
+AWAY_COVERED = frozenset({"install-away.json"})
 #: A reference solve after every this many cycles, beside the ones before
 #: and after the day, so the unit tracks the runner through the replay.
 COST_REF_EVERY = 8
@@ -1033,7 +1090,7 @@ def budget_wall_s(draw: dict[str, float] = REPLAY_SIZING_DRAW) -> float:
     """The lane's wall time on the sizing draw's runner with the owner fixture
     at its ``COST_BUDGETS`` ``cpu_ratio``: the most the lane may take before
     its cost check goes red, so the job's cap must leave headroom over it."""
-    budget = COST_BUDGETS["owner-2026-10-30-away.json"]["cpu_ratio"]
+    budget = COST_BUDGETS["install-away.json"]["cpu_ratio"]
     return draw["owner_s"] * budget / draw["owner_cpu_ratio"] + draw["rest_s"]
 
 
@@ -1105,7 +1162,7 @@ def controls() -> list[tuple[str, bool, str]]:
          inv_no_default([rec(device_class="temperature", state=21.0)], defaults, [21.0]))
     # A setpoint sensor at the value its config option holds is no default; the
     # same value on a reading, or the setpoint at a default the config does not
-    # hold, still is (owner-2026-10-30-away.json: max_temperature 21.0).
+    # hold, still is (install-away.json: max_temperature 21.0).
     valve = dict(device_class="temperature", key="valve_target_recommendation",
                  entity_id="sensor.valve_target_recommendation")
     conf = {"max_temperature": 21.0}
@@ -1148,7 +1205,7 @@ def controls() -> list[tuple[str, bool, str]]:
          frozen_offenders({"sensor.out": [1.0, 3.0, 1.0, 3.0, 3.0]}, inp),
          frozen_offenders({"sensor.out": [1.0, 3.0, 1.0, 3.0, 2.0]}, inp)
          + frozen_offenders({"sensor.zero": [0.0] * 5}, {"sensor.idle": [0.0] * 4 + [2.0]}))
-    # One non-zero value met once beside idle zeros (owner-2026-10-30-away.json,
+    # One non-zero value met once beside idle zeros (install-away.json,
     # prediction_accuracy.power_ratio against heat_pump_power) is no mirror; a
     # value that tracked the input at two non-zero values and then stuck is.
     pair("not_frozen:one_value_beside_zeros",
@@ -1342,6 +1399,98 @@ def controls() -> list[tuple[str, bool, str]]:
                 f"failures held {held[0]}, over the ref53 border {over[0]}, unbanded "
                 f"{under[0]}; unbanded notice printed "
                 f"{'WARNING runner class unknown' in under[1]}"))
+    # Confirmation: single CPU/loop ceiling spike recovers; persistent 2x regression fails.
+    # Non-spike failures, clean passes, short doublings, zero counts, and skipped arms never confirm.
+    def confirm_run(first_clean: dict, second_clean: dict | None, *,
+                    extra_results: dict | None = None, drop_arm: str | None = None,
+                    arm_injected: dict[str, float] | None = None,
+                    arm_over: dict[str, dict] | None = None,
+                    cycles: int = 1, entities: int = 1) -> tuple[int, int]:
+        import contextlib
+        import io
+        from harness import Results
+        runs = draws[("127046649273", syn)]
+        arms = {k: {"cost": {**c, "injected_ratio": (arm_injected or {}).get(k, 1.0),
+                             **((arm_over or {}).get(k) or {})}}
+                for k, c in runs.items() if k != "clean" and k != drop_arm}
+        results = {"cycle_cost": [], **(extra_results or {})}
+        first = {"cost": dict(first_clean), "cycles": cycles, "entities": entities,
+                 "results": results, "counts": {k: len(v) for k, v in results.items()}}
+        ran = [(Path(syn), first, arms)]
+        calls = 0
+
+        def remeasure(_path: Path) -> dict | None:
+            nonlocal calls
+            calls += 1
+            if second_clean is None:
+                return None
+            return {"cost": dict(second_clean), "cycles": 1, "entities": 1, "seconds": 1.0,
+                    "results": {"cycle_cost": []}, "counts": {"cycle_cost": 0}}
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            rep = Results("control")
+            grade_ran(rep, ran, remeasure=remeasure)
+        return rep.failures, calls
+
+    base_clean = draws[("127046649273", syn)]["clean"]
+    spike_cpu = {**base_clean, "cpu_ratio": base_clean["cpu_ratio"] * 2.0}
+    spike_loop = {**base_clean, "loop_cpu_ratio": base_clean["loop_cpu_ratio"] * 2.0}
+    spike_mem = {**base_clean, "peak_kib": base_clean["peak_kib"] * 2.0}
+    too_loose = {**base_clean, "cpu_ratio": base_clean["cpu_ratio"] * 0.1}
+    c_clean = confirm_run(base_clean, base_clean)
+    c_cpu_ok = confirm_run(spike_cpu, base_clean)
+    c_loop_ok = confirm_run(spike_loop, base_clean)
+    c_cpu_2x = confirm_run(spike_cpu, spike_cpu)
+    c_loop_2x = confirm_run(spike_loop, spike_loop)
+    c_none = confirm_run(spike_cpu, None)
+    c_mem = confirm_run(spike_mem, base_clean)
+    c_cpu_mem = confirm_run({**spike_cpu, "peak_kib": spike_mem["peak_kib"]}, base_clean)
+    c_floor = confirm_run(too_loose, base_clean)
+    c_func = confirm_run(spike_cpu, base_clean, extra_results={"comfort": ["excursion"]})
+    c_arm = all(r[0] > 0 and r[1] == 0 for r in (
+        confirm_run(spike_cpu, base_clean, drop_arm="cpu"),
+        confirm_run(spike_cpu, base_clean, drop_arm="memory"),
+        confirm_run(spike_cpu, base_clean, drop_arm="loop")))
+    c_arm_miss = confirm_run(spike_cpu, base_clean, arm_over={"cpu": {"cpu_ratio": base_clean["cpu_ratio"]}})
+    c_short_cpu = confirm_run(spike_cpu, base_clean, arm_injected={"cpu": 0.5})
+    c_short_loop = confirm_run(spike_cpu, base_clean, arm_injected={"loop": 0.5})
+    c_zero_cyc = confirm_run(spike_cpu, base_clean, cycles=0)
+    c_zero_ent = confirm_run(spike_cpu, base_clean, entities=0)
+    skip_name = next(iter(COST_ARMS_SKIPPED))
+    skip_hots = {k: {"cost": {"injected_ratio": 1.0}} for k in ("cpu", "memory", "loop")}
+    skip_graded = {
+        "clean": ["cpu_ratio 99 over its budget 1"],
+        "arms": {"cpu": ["cpu_ratio 2 over its budget 1"],
+                 "memory": ["peak_kib 2 over its budget 1"],
+                 "loop": ["loop_cpu_ratio 2 over its budget 1"]},
+    }
+    skip_base_ok = should_confirm_cpu_spike(
+        syn, {"cycles": 1, "entities": 1, "results": {}}, skip_hots, skip_graded)
+    skip_blocked = not should_confirm_cpu_spike(
+        skip_name, {"cycles": 1, "entities": 1, "results": {}}, skip_hots, skip_graded)
+    res.append(("control:cycle_cost:cpu_spike_confirmation",
+                c_clean == (0, 0)
+                and c_cpu_ok == (0, 1) and c_loop_ok == (0, 1)
+                and c_cpu_2x[0] > 0 and c_cpu_2x[1] == 1
+                and c_loop_2x[0] > 0 and c_loop_2x[1] == 1
+                and c_none[0] > 0 and c_none[1] == 1
+                and c_mem[0] > 0 and c_mem[1] == 0
+                and c_cpu_mem[0] > 0 and c_cpu_mem[1] == 0
+                and c_floor[0] > 0 and c_floor[1] == 0
+                and c_func[0] > 0 and c_func[1] == 0
+                and c_arm
+                and c_arm_miss[0] > 0 and c_arm_miss[1] == 0
+                and c_short_cpu[0] > 0 and c_short_cpu[1] == 0
+                and c_short_loop[0] > 0 and c_short_loop[1] == 0
+                and c_zero_cyc[0] > 0 and c_zero_cyc[1] == 0
+                and c_zero_ent[0] > 0 and c_zero_ent[1] == 0
+                and skip_base_ok and skip_blocked,
+                f"clean={c_clean}, cpu_ok={c_cpu_ok}, loop_ok={c_loop_ok}, "
+                f"cpu_2x={c_cpu_2x}, loop_2x={c_loop_2x}, none={c_none}, "
+                f"mem={c_mem}, cpu_mem={c_cpu_mem}, floor={c_floor}, func={c_func}, "
+                f"arm={c_arm}, arm_miss={c_arm_miss}, short_cpu={c_short_cpu}, "
+                f"short_loop={c_short_loop}, zero_cyc={c_zero_cyc}, zero_ent={c_zero_ent}, "
+                f"skip_base_ok={skip_base_ok}, skip_blocked={skip_blocked}"))
     pair("cycle_cost:arms_skipped_never_everywhere",
          arms_skip_offenders({"a.json", "b.json"}, {"a.json", "b.json"}),
          arms_skip_offenders({"a.json"}, {"a.json", "b.json"}))
@@ -1379,10 +1528,10 @@ def controls() -> list[tuple[str, bool, str]]:
     res.append(("control:headroom:cap_read_is_linear", unread is None and took_s < 0.25,
                 f"read {unread} in {took_s:.3f} s"))
     pair("away:covered_names_are_committed",
-         away_covered_offenders({"owner-2026-10-30-awya.json"},
-                                {"owner-2026-10-30-away.json"}),
-         away_covered_offenders({"owner-2026-10-30-away.json"},
-                                {"owner-2026-10-30-away.json"}))
+         away_covered_offenders({"install-awya.json"},
+                                {"install-away.json"}),
+         away_covered_offenders({"install-away.json"},
+                                {"install-away.json"}))
     pair("cycle_cost:short_doubling", short_doubling(0.93), short_doubling(1.0001))
     pair("cycle_cost:unmetered_doubling", short_doubling(float("nan")), short_doubling(1.0))
     held = {"t": "t", "commanded_return": "r", "active": True, "override": True,
@@ -1413,6 +1562,38 @@ def controls() -> list[tuple[str, bool, str]]:
     return res
 
 
+#: The tree's placeholder location (central Stockholm, ``tests/debug_collect.py``'s
+#: pair) at the export's two decimals: the only location a committed fixture holds.
+PLACEHOLDER_LOCATION = (59.33, 18.06)
+#: A calendar date in a file name.
+DATED_NAME = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def fixture_identity_offenders(name: str, fixture: dict) -> list[str]:
+    """What ties a committed fixture to one household: a date in its name (the
+    name is quoted wherever the fixture is cited), or an entry location other
+    than ``PLACEHOLDER_LOCATION``. The export keeps that location to two
+    decimals whoever's install it is. A quick-setup building answer other than
+    the questionnaire's own default (``config_flow._QUESTIONNAIRE_DEFAULTS``)
+    also ties it. The export keeps the answers -- ``presets.house_grade``
+    grades against them -- so a real day has both replaced before it is
+    committed."""
+    from heatpump_optimizer.config_flow import _QUESTIONNAIRE_DEFAULTS
+
+    out = [f"{name}: a date in the name"] if DATED_NAME.search(name) else []
+    entry = fixture.get("entry") or {}
+    for section in ("data", "options"):
+        values = entry.get(section) or {}
+        loc = values.get("solar_location")
+        if loc is not None and (not isinstance(loc, dict) or (
+                loc.get("latitude"), loc.get("longitude")) != PLACEHOLDER_LOCATION):
+            out.append(f"{name}: entry.{section}.solar_location is not the placeholder")
+        out += [f"{name}: entry.{section}.{key} is not the questionnaire default"
+                for key, default in _QUESTIONNAIRE_DEFAULTS.items()
+                if key in values and values[key] != default]
+    return out
+
+
 def sanitiser_checks(paths: list[Path]) -> list[tuple[str, bool, str]]:
     """The export's rules, and nightly_ha's A10 coordinate rule, on each fixture."""
     import export
@@ -1430,6 +1611,15 @@ def sanitiser_checks(paths: list[Path]) -> list[tuple[str, bool, str]]:
         res.append((f"away_coverage:{path.name}",
                     not away_coverage_offenders(path.name, events),
                     f"{len(events)} away event(s)"))
+        wrong = fixture_identity_offenders(path.name, json.loads(path.read_text()))
+        res.append((f"fixture_identity:{path.name}", not wrong, "; ".join(wrong)))
+    # The null control: a dated name, a location off the placeholder and a
+    # building answer off the questionnaire default are each named.
+    off = fixture_identity_offenders(
+        "install-" + "2026-01-02" + "-away.json",
+        {"entry": {"options": {"solar_location": {"latitude": 59.0, "longitude": 18.06},
+                               "building_era": "pre_1960"}}})
+    res.append(("control:fixture_identity_names_each", len(off) == 3, "; ".join(off)))
     # The null control: an unsanitised payload is refused by the same rules.
     raw = {"format": export.FORMAT, "entry": {"data": {"tibber_token": "abc123xyz",
            "solar_location": {"latitude": 59.334591}}, "options": {}},
@@ -1444,7 +1634,91 @@ def sanitiser_checks(paths: list[Path]) -> list[tuple[str, bool, str]]:
     res.append(("control:sanitise_clears",
                 not export.violations(export.sanitise(raw, conf, dropped), conf),
                 f"dropped {len(dropped)} value(s)"))
-    return res + leak_probes() + tibber_price_checks() + recorder_checks() + mask_checks() + leak_copy_checks() + cut_day_checks()
+    return res + leak_probes() + tibber_price_checks() + away_toggle_checks() + recorder_checks() + mask_checks() + leak_copy_checks() + cut_day_checks() + pv_forecast_checks()
+
+
+def pv_forecast_checks() -> list[tuple[str, bool, str]]:
+    """Replay canonicalisation round-trip (g2), by-path load, and r3c tuple *_entities redaction."""
+    from datetime import datetime, timedelta, timezone
+    import importlib.util
+    import numpy as np
+    import export
+    from heatpump_optimizer import diagnostics, pv_forecast
+
+    t0 = datetime(2026, 6, 15, 0, 0, tzinfo=timezone.utc)
+    starts = [t0 + timedelta(minutes=15 * i) for i in range(4)]
+    raw_cases = {
+        "detailedForecast": {
+            "detailedForecast": [
+                {"period_start": t0.isoformat(), "pv_estimate": 1.2},
+                {"period_start": (t0 + timedelta(minutes=30)).isoformat(), "pv_estimate": 2.4},
+            ]
+        },
+        "detailedHourly": {
+            "detailedHourly": [
+                {"period_start": t0.isoformat(), "pv_estimate": 1.5},
+                {"period_start": (t0 + timedelta(minutes=60)).isoformat(), "pv_estimate": 2.0},
+            ]
+        },
+        "watts": {
+            "watts": {
+                t0.isoformat(): 0.0,
+                (t0 + timedelta(minutes=30)).isoformat(): 600.0,
+                (t0 + timedelta(minutes=60)).isoformat(): 1200.0,
+            }
+        },
+        "canonical_wh": {
+            "unit_of_measurement": "Wh",
+            "forecast": [
+                {"start": t0.isoformat(), "end": (t0 + timedelta(minutes=30)).isoformat(), "value": 500.0},
+                {"start": (t0 + timedelta(minutes=30)).isoformat(), "end": (t0 + timedelta(minutes=60)).isoformat(), "value": 1000.0},
+            ],
+        },
+    }
+    conf = export.entry_keys(*export.default_const_paths())
+    res: list[tuple[str, bool, str]] = []
+    for name, raw_attrs in raw_cases.items():
+        dropped: list[str] = []
+        raw_doc = {
+            "format": export.FORMAT,
+            "entry": {"data": {"pv_forecast_entities": ["sensor.pv_fc"]}, "options": {}},
+            "states": {"sensor.pv_fc": [[t0.isoformat(), "0", raw_attrs, None]]},
+        }
+        san = export.sanitise(raw_doc, conf, dropped)
+        san_attrs = san["states"]["sensor.pv_fc"][0][2]
+        v_bad = export.violations(san, conf)
+        r_raw, u_raw, k_raw, _ = export._doc.parse_pv_forecast_attributes(raw_attrs)
+        r_san, u_san, k_san, _ = export._doc.parse_pv_forecast_attributes(san_attrs)
+        s_raw, c_raw, _ = pv_forecast.map_to_grid(r_raw, u_raw, k_raw, starts, 15)
+        s_san, c_san, _ = pv_forecast.map_to_grid(r_san, u_san, k_san, starts, 15)
+        eq = (not v_bad and list(c_raw) == list(c_san) and np.allclose(s_raw, s_san, atol=1e-9))
+        res.append((f"pv_forecast:roundtrip_{name}", bool(eq), f"violations={v_bad} c={list(c_san)}"))
+
+    # By-path load of replay_doc.py runs with no sibling imports in its module namespace.
+    doc_path = Path(export._doc.__file__)
+    spec = importlib.util.spec_from_file_location("_standalone_replay_doc", doc_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    rows, unit, kind, err = mod.parse_pv_forecast_attributes(raw_cases["detailedForecast"])
+    res.append((
+        "pv_forecast:bypath_replay_doc",
+        err is None and len(rows) == 2 and unit == "kW" and kind == "period",
+        f"rows={len(rows or ())} unit={unit} kind={kind} err={err}",
+    ))
+
+    # r3c: diagnostics._without_private_ids and replay_doc._entry_shape handle tuple *_entities.
+    redacted = diagnostics._without_private_ids({
+        "room_temperature_entities": ("person.alice", "sensor.room_1"),
+        "pv_forecast_entities": ("calendar.work", "sensor.pv_fc"),
+    })
+    res.append((
+        "pv_forecast:r3c_tuple_entities_redacted",
+        list(redacted["room_temperature_entities"]) == [diagnostics.REDACTED, "sensor.room_1"]
+        and list(redacted["pv_forecast_entities"]) == [diagnostics.REDACTED, "sensor.pv_fc"]
+        and export._doc._entry_shape("pv_forecast_entities", ("sensor.a", "bad id")) == ["sensor.a"],
+        repr(redacted),
+    ))
+    return res
 
 
 #: The review of #1508's leak probe (the first eleven): shapes of private data a recorder
@@ -1478,8 +1752,8 @@ LEAK_PROBES = {
     "n11_host_path_unit": {"unit_of_measurement": "home.local/api/x"},
     "entry_n13_text_in_entity_key": {"weather_entity": "Storgatan 12 Stockholm"},
     "n14_mac_no_colons": {"options": ["aabbccddeeff"]},
-    # The owner's street address (R10-REPLAY-REAL-DAY): a street and its house
-    # number as a text state, and free text in an entry key the allowlist keeps.
+    # A street address (R10-REPLAY-REAL-DAY): a street and its house number as
+    # a text state, and free text in an entry key the allowlist keeps.
     "state_street_number": {"state": "Exempelgatan 12B"},
     "entry_free_text": {"ecl110_state_topic": "Anna Exempel"},
 }
@@ -1659,7 +1933,58 @@ def tibber_price_checks() -> list[tuple[str, bool, str]]:
                                                "price_entity": "sensor.nordpool_kwh_se3_sek"}),
             lambda o: o.startswith("None rows=")),
     }
-    return [(f"tibber_price:{name}", ok(out), out) for name, (out, ok) in cases.items()]
+    res = [(f"tibber_price:{name}", ok(out), out) for name, (out, ok) in cases.items()]
+    # The refusal itself names no candidate, two homes undecided or one home
+    # unrecorded: the debug bundle carries its text (``debug.manifest.replay``),
+    # and a Tibber price sensor's id is derived from the home's address. Only
+    # the export's exit lists them (``two_homes_refused`` above, the control).
+    import export
+
+    reg = [{"entity_id": r[0], "platform": "tibber", "unique_id": r[1],
+            "translation_key": r[2]} for r in both]
+    said = []
+    for rows, recorded in ((reg, lambda eid: True), (reg[:1], lambda eid: False)):
+        try:
+            said.append(f"chose {export._doc.choose_price_entity({}, rows, recorded)}")
+        except export._doc.Refused as err:
+            said.append(str(err))
+    res.append(("tibber_price:refusal_names_no_candidate",
+                all(t.startswith("the Tibber price source") and a not in t and b not in t
+                    for t in said), " | ".join(said)))
+    return res
+
+
+def away_toggle_checks() -> list[tuple[str, bool, str]]:
+    """A binary_sensor chosen as the away toggle leaves the export only by its role
+    (``mask_ids``): its id, which can follow one person, appears nowhere in the
+    document, while its readings are carried under ``binary_sensor.away_presence``."""
+    import export
+    import synthesize
+
+    toggle = "binary_sensor.annas_phone_home"
+    series, data = synthesize._series, synthesize.ENTRY_DATA
+    synthesize.ENTRY_DATA = {**data, "away_presence_entity": toggle}
+
+    def patched(series=series):
+        out = series()
+        out[toggle] = [(synthesize.DAY + timedelta(hours=h), "on" if h % 2 else "off", {})
+                       for h in range(-1, 24)]
+        return out
+
+    synthesize._series = patched
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            db = synthesize.write_install(Path(tmp))
+            with contextlib.redirect_stderr(io.StringIO()):
+                payload = export.build_export(
+                    Path(tmp), db, 1, (synthesize.DAY + timedelta(days=1)).date().isoformat(),
+                    None, [], None)
+        text = json.dumps(payload)
+        return [("away_toggle:export_carries_role_not_id",
+                 "annas_phone" not in text and "binary_sensor.away_presence" in text,
+                 f"id present={'annas_phone' in text}")]
+    finally:
+        synthesize._series, synthesize.ENTRY_DATA = series, data
 
 
 # --- the recorder a ``recorder: db_url`` names, and the masked document --------
@@ -1909,6 +2234,20 @@ def recorder_checks() -> list[tuple[str, bool, str]]:
                     "neither SQLite nor" in bad
                     and not any(c in bad for c in (_CANARY_KEY, _CANARY_USER, "core-mariadb", "ftp:"))
                     and bad == plain, bad[-200:]))
+        # A password holding a URL delimiter, raw as SQLAlchemy's grammar admits
+        # (password: anything up to the first `@`), reaches the driver whole and
+        # is printed nowhere: urlsplit would end the host at it and print the rest
+        # as a port. A delimiter-free password is the control.
+        for name, key in (("slash", "Kq7/zrT2vB"), ("hash", "Kq7#zrT2vB"),
+                          ("query", "Kq7?zrT2vB"), ("plain", "Kq7zrT2vBx")):
+            try:
+                delim, said = _export_mariadb(fake, tmp, db_url=_DB_URL.replace(_CANARY_KEY, key))
+            except ValueError as err:
+                delim, said = None, f"uncaught {err}"
+            res.append((f"recorder:db_url_password_with_delimiter_read:{name}",
+                        delim is not None and fake.kwargs.get("password") == key
+                        and fake.kwargs.get("host") == "core-mariadb"
+                        and "zrT2" not in said, "password fragment printed or not passed whole"))
         flag, _ = _export_mariadb(fake, tmp, db_url=_DB_URL.replace("homeassistant", "hadb"))
         res.append(("recorder:db_url_flag_read", flag is not None
                     and fake.kwargs.get("database") == "hadb", str(fake.kwargs.get("database"))))
@@ -2310,11 +2649,15 @@ def leak_copy_checks() -> list[tuple[str, bool, str]]:
     return res
 
 
+#: The return time ``_week_doc``'s away command sets.
+_WEEK_RETURN = "2026-11-02T08:00:00+00:00"
+
+
 def _week_doc() -> dict:
     """Two invented days of a sealed export: a thermometer every five minutes
     with its unit on the first row only, the away switch and its return time
     set together on day two (a restart's ``unavailable`` between), and a
-    second switch the owner toggled on its own."""
+    second switch the user toggled on its own."""
     tz = "Europe/Stockholm"
     t0 = datetime(2026, 10, 29, tzinfo=timezone(timedelta(hours=1)))
 
@@ -2323,7 +2666,7 @@ def _week_doc() -> dict:
 
     thermo = [[at(m), f"{20 + (m % 60) / 100:.2f}", {"unit_of_measurement": "°C"} if m == 0
                else None, None] for m in range(-30, 48 * 60, 5)]
-    away_on, other_on = 24 * 60 + 16 * 60 + 42.9, 20 * 60 + 59
+    away_on, other_on = 24 * 60 + 9 * 60 + 7.4, 20 * 60 + 59
     return {"format": "hpo-replay/1", "time_zone": tz, "recorder_schema": 53,
             "window": {"start": t0.isoformat(), "end": (t0 + timedelta(days=2)).isoformat()},
             "entry": {"data": {"indoor_temp_entity": "sensor.indoor_temp"}, "options": {}},
@@ -2334,14 +2677,14 @@ def _week_doc() -> dict:
                 "sensor.price": [[at(h * 60), f"{1 + h / 100:.2f}", None, None]
                                  for h in range(-1, 48)],
                 "datetime.e_00000000aa": [[at(-30), "unknown", None, None],
-                                          [at(away_on), "2026-10-31T19:00:00+00:00", None, None],
+                                          [at(away_on), _WEEK_RETURN, None, None],
                                           [at(away_on + 60), "unavailable", None, None],
-                                          [at(away_on + 61), "2026-10-31T19:00:00+00:00", None, None],
-                                          [at(away_on + 177), "unknown", None, None]],
+                                          [at(away_on + 61), _WEEK_RETURN, None, None],
+                                          [at(away_on + 131), "unknown", None, None]],
                 "switch.e_00000000bb": [[at(-30), "off", None, None], [at(away_on), "on", None, None],
                                         [at(away_on + 60), "unavailable", None, None],
                                         [at(away_on + 61), "on", None, None],
-                                        [at(away_on + 177), "off", None, None]],
+                                        [at(away_on + 131), "off", None, None]],
                 "switch.e_00000000cc": [[at(-30), "off", None, None], [at(other_on), "on", None, None],
                                         [at(other_on + 123), "off", None, None],
                                         [at(away_on + 60), "unavailable", None, None],
@@ -2377,12 +2720,23 @@ def cut_day_checks() -> list[tuple[str, bool, str]]:
                 str(sorted(day["states"]))))
     events = day["controls"]["away"]
     res.append(("cut_day:away_command_from_the_paired_switch_restart_skipped",
-                [e[1:] for e in events] == [[True, "2026-10-31T19:00:00+00:00"], [False, None]]
-                and events[0][0].startswith("2026-10-30T16:42"), str(events)))
+                [e[1:] for e in events] == [[True, _WEEK_RETURN], [False, None]]
+                and _ts(events[0][0]) == _ts("2026-10-30T09:15:00+01:00"), str(events)))
+    # The minute every published entity went away, as recorded (off the grid).
+    t0_day2 = _ts(doc["states"]["switch.e_00000000bb"][2][0]).replace(second=0, microsecond=0)
     res.append(("cut_day:reload_is_every_published_entity_gone_and_no_input",
-                day["controls"]["reloads"] == [(t0_day2 := _ts(events[0][0]).replace(
-                    second=0, microsecond=0) + timedelta(minutes=60)).isoformat()],
+                day["controls"]["reloads"] == [cut_day.on_grid(t0_day2, _ts(day["window"]["start"]))
+                                               .isoformat()],
                 str(day["controls"]["reloads"])))
+    # A control keeps no time finer than the lane reads: each sits on the cut's
+    # grid (or its end), the instant the lane first applies it. The null: the
+    # recorded switch-on time itself is off the grid, so the check can fail.
+    on_grid = set(instants) | {_ts(day["window"]["end"])}
+    times = [e[0] for e in events] + day["controls"]["reloads"]
+    recorded_on = _ts(doc["states"]["switch.e_00000000bb"][1][0])
+    res.append(("cut_day:control_times_on_the_lane_grid",
+                bool(times) and all(_ts(t) in on_grid for t in times)
+                and recorded_on not in on_grid, str(times)))
     restart = json.loads(json.dumps(doc))
     restart["states"]["sensor.indoor_temp"].append(
         [t0_day2.isoformat(), "unavailable", None, None])
@@ -2934,7 +3288,8 @@ def child_env(tz: str) -> dict[str, str]:
     return env
 
 
-def replay_one(R, path: Path, step_minutes: int | None, inject: str | None) -> dict | None:
+def replay_one(R, path: Path, step_minutes: int | None, inject: str | None,
+               label_suffix: str = "") -> dict | None:
     """One fixture in its own interpreter, BLAS pinned to one thread."""
     env = child_env(json.loads(path.read_text()).get("time_zone") or "UTC")
     cmd = [sys.executable, str(Path(__file__).resolve()), "--one", str(path)]
@@ -2944,7 +3299,8 @@ def replay_one(R, path: Path, step_minutes: int | None, inject: str | None) -> d
         cmd += ["--inject-cost", inject]
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=ROOT)
     line = next((ln for ln in proc.stdout.splitlines() if ln.startswith(MARK)), None)
-    label = f"{path.name}: the replay ran to the end" + (f" ({inject} doubled)" if inject else "")
+    suffix = f" ({inject} doubled)" if inject else (f" ({label_suffix})" if label_suffix else "")
+    label = f"{path.name}: the replay ran to the end{suffix}"
     if not R.check(label, line is not None,
                    f"rc={proc.returncode}: {proc.stderr.strip()[-600:]}"):
         return None
@@ -2973,12 +3329,20 @@ SYSID_KERNELS = ("identify", "identify_slab", "_size_step_power", "_unadoptable"
 #: ``away`` holds the set_away override with a return ahead and the house
 #: below its recovery target (D14-s1-01: the recovery estimate); ``learner``
 #: opens the space-heating learners' gates, which the DHW-only fixture keeps
-#: shut, so the interval replay runs.
-KERNEL_ARMS = {"base": 3.0, "fallback": 3.0, "sysid": 6.0, "away": 3.0, "learner": 3.0}
+#: shut, so the interval replay runs; ``whatif`` replays the recorded day,
+#: whose steady plan prices the fuse advisor's what-if reference days
+#: (``whatif.reference_days``), a seam the DHW-only day never reaches
+#: (D14-s3-03); its first cycle prices them, so half an hour (one cycle at the
+#: 30-minute step) reaches the seam. Each arm: (fixture, hours replayed).
+_SYNTHETIC = "synthetic-dhw-only.json"
+KERNEL_ARMS = {"base": (_SYNTHETIC, 3.0), "fallback": (_SYNTHETIC, 3.0),
+               "sysid": (_SYNTHETIC, 6.0), "away": (_SYNTHETIC, 3.0),
+               "learner": (_SYNTHETIC, 3.0),
+               "whatif": ("install-away.json", 0.5)}
 
 
-def kernel_routes(arm: str, hours: float) -> dict:
-    """Kernel calls per route over ``hours`` of the synthetic day, in this process."""
+def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
+    """Kernel calls per route over ``hours`` of ``fixture``'s day, in this process."""
     import threading
     from collections import Counter
 
@@ -3126,7 +3490,7 @@ def kernel_routes(arm: str, hours: float) -> dict:
         # power on a DHW-only day) are their business, not this arm's.
         cm.HeatPumpOptimizerCoordinator._learning_frozen = lambda self, *a, **k: None
         cm.HeatPumpOptimizerCoordinator._interval_space_power = lambda self: 3.0
-    src = json.loads((FIXTURES / "synthetic-dhw-only.json").read_text())
+    src = json.loads((FIXTURES / fixture).read_text())
     start = datetime.fromisoformat(src["window"]["start"])
     src["window"]["end"] = (start + timedelta(hours=hours)).isoformat()
     with tempfile.TemporaryDirectory() as tmp:
@@ -3138,13 +3502,16 @@ def kernel_routes(arm: str, hours: float) -> dict:
             "sites": dict(sites.most_common(8)), "worker_sites": dict(worker_sites)}
 
 
-def kernel_checks() -> list[tuple[str, bool, str]]:
-    """Each arm in its own interpreter (patches never leak), run side by side."""
-    tz = json.loads((FIXTURES / "synthetic-dhw-only.json").read_text()).get("time_zone") or "UTC"
+def kernel_checks(arms: tuple[str, ...] = tuple(KERNEL_ARMS)) -> list[tuple[str, bool, str]]:
+    """Each arm in its own interpreter (patches never leak), run side by side;
+    ``arms`` narrows the run to those arms' checks (``--kernel-checks``)."""
+    def tz(fixture):
+        return json.loads((FIXTURES / fixture).read_text()).get("time_zone") or "UTC"
+
     procs = {arm: subprocess.Popen(
         [sys.executable, str(Path(__file__).resolve()), "--kernels", arm],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-        env=child_env(tz), cwd=ROOT) for arm in KERNEL_ARMS}
+        env=child_env(tz(KERNEL_ARMS[arm][0])), cwd=ROOT) for arm in arms}
     runs: dict[str, dict | None] = {}
     for arm, proc in procs.items():
         out, err = proc.communicate()
@@ -3152,11 +3519,12 @@ def kernel_checks() -> list[tuple[str, bool, str]]:
         runs[arm] = None if line is None else json.loads(line[len(MARK):])
         if line is None:
             print(f"  P10 arm {arm}: rc={proc.returncode}: {err.strip()[-600:]}")
-    return kernel_verdicts(runs)
+    verdicts = kernel_verdicts(runs)
+    return [verdicts[arm] for arm in arms]
 
 
-def kernel_verdicts(runs: dict[str, dict | None]) -> list[tuple[str, bool, str]]:
-    """The P10 barrier over the arms' counts (``None``: the arm did not run)."""
+def kernel_verdicts(runs: dict[str, dict | None]) -> dict[str, tuple[str, bool, str]]:
+    """The P10 barrier over the arms' counts (``None``: the arm did not run), by arm."""
     def got(arm, key):
         return ((runs.get(arm) or {}).get("counts") or {}).get(key, 0)
 
@@ -3171,44 +3539,104 @@ def kernel_verdicts(runs: dict[str, dict | None]) -> list[tuple[str, bool, str]]
         return seam in (run.get("worker_sites") or {}) or any(
             k.split(" ")[1] == seam for k in run.get("sites") or {})
 
-    return [
-        ("P10: on a replayed day no model kernel runs on the event loop or an "
-         "executor thread; every one runs in the process worker",
-         runs.get("base") is not None and got("base", "worker") > 0
-         and got("base", "loop") == 0 and got("base", "executor") == 0,
-         detail("base")),
-        ("P10: with the process route unusable the kernels land on the executor "
-         "(the #511 trade, counted), never on the loop",
-         runs.get("fallback") is not None and got("fallback", "executor") > 0
-         and got("fallback", "loop") == 0,
-         detail("fallback")),
-        ("P10: an armed system identification sizes, gates and fits its night "
-         "in the process worker, never on the loop",
-         runs.get("sysid") is not None and got("sysid", "phase:done") == 1
-         and got("sysid", "loop") == 0 and got("sysid", "executor") == 0
-         and got("sysid", "worker:identify") + got("sysid", "worker:identify_slab") > 0,
-         detail("sysid")),
-        ("P10: an away override's recovery estimate simulates the ramp in the "
-         "process worker, never on the loop (D14-s1-01)",
-         reached("away", "away.py:estimate_recovery_hours")
-         and got("away", "loop") == 0 and got("away", "executor") == 0,
-         detail("away")),
-        ("P10: the space-heating learners replay the elapsed interval in the "
-         "process worker, never on the loop",
-         reached("learner", "coordinator.py:_replay_interval")
-         and got("learner", "loop") == 0 and got("learner", "executor") == 0,
-         detail("learner")),
-    ]
+    return {
+        "base": (
+            "P10: on a replayed day no model kernel runs on the event loop or an "
+            "executor thread; every one runs in the process worker",
+            runs.get("base") is not None and got("base", "worker") > 0
+            and got("base", "loop") == 0 and got("base", "executor") == 0,
+            detail("base")),
+        "fallback": (
+            "P10: with the process route unusable the kernels land on the executor "
+            "(the #511 trade, counted), never on the loop",
+            runs.get("fallback") is not None and got("fallback", "executor") > 0
+            and got("fallback", "loop") == 0,
+            detail("fallback")),
+        "sysid": (
+            "P10: an armed system identification sizes, gates and fits its night "
+            "in the process worker, never on the loop",
+            runs.get("sysid") is not None and got("sysid", "phase:done") == 1
+            and got("sysid", "loop") == 0 and got("sysid", "executor") == 0
+            and got("sysid", "worker:identify") + got("sysid", "worker:identify_slab") > 0,
+            detail("sysid")),
+        "away": (
+            "P10: an away override's recovery estimate simulates the ramp in the "
+            "process worker, never on the loop (D14-s1-01)",
+            reached("away", "away.py:estimate_recovery_hours")
+            and got("away", "loop") == 0 and got("away", "executor") == 0,
+            detail("away")),
+        "learner": (
+            "P10: the space-heating learners replay the elapsed interval in the "
+            "process worker, never on the loop",
+            reached("learner", "coordinator.py:_replay_interval")
+            and got("learner", "loop") == 0 and got("learner", "executor") == 0,
+            detail("learner")),
+        "whatif": (
+            "P10: the fuse advisor's what-if prices its reference days in the "
+            "process worker, never on the loop (D14-s3-03)",
+            reached("whatif", "whatif.py:reference_days")
+            and got("whatif", "loop") == 0 and got("whatif", "executor") == 0,
+            detail("whatif")),
+    }
 
 
-def grade_ran(R, ran: list[tuple[Path, dict, dict[str, dict]]]) -> None:
-    """Grade every fixture the lane replayed on the job's rulers (``job_cost``):
-    print each one's grading lines, the loud fallback notice included, and
-    check its clean run within budget and each doubled arm over it. The
-    ``cycle_cost:lane_prints_notice`` control drives it with an unbanded ruler."""
+def cpu_spike_only(offenders: list[str]) -> bool:
+    """True when every clean offender is a cpu_ratio or loop_cpu_ratio ceiling overrun."""
+    return bool(offenders) and all(
+        o.startswith(("cpu_ratio ", "loop_cpu_ratio ")) and " over its budget " in o
+        for o in offenders)
+
+
+def arms_detected(hots: dict[str, dict], graded_arms: dict[str, list[str]]) -> bool:
+    """True when every present doubled arm fired over budget on its metric."""
+    for kind, key in (("cpu", "cpu_ratio"), ("memory", "peak_kib"),
+                      ("loop", "loop_cpu_ratio")):
+        if kind not in hots:
+            return False
+        offenders = graded_arms.get(kind, [])
+        if not any(o.startswith(f"{key} ") and "over its budget" in o for o in offenders):
+            return False
+        if kind != "memory" and short_doubling(hots[kind]["cost"].get("injected_ratio", float("nan"))):
+            return False
+    return True
+
+
+def should_confirm_cpu_spike(name: str, out: dict, hots: dict[str, dict],
+                             graded: dict) -> bool:
+    """True when only a clean CPU/loop ceiling spike failed and arms still detect."""
+    if name in COST_ARMS_SKIPPED:
+        return False
+    if not (out.get("cycles", 0) > 0 and out.get("entities", 0) > 0):
+        return False
+    if any(out.get("results", {}).values()):
+        return False
+    return cpu_spike_only(graded["clean"]) and arms_detected(hots, graded["arms"])
+
+
+def grade_ran(R, ran: list[tuple[Path, dict, dict[str, dict]]], remeasure=None) -> None:
+    """Grade every fixture the lane replayed on the job's rulers (``job_cost``).
+    Print grading lines and check clean runs within budget and doubled arms over it.
+    Confirm a single clean CPU/loop ceiling spike once (never loops)."""
     rulers = job_rulers([r["cost"] for _, out, hots in ran for r in (out, *hots.values())]) \
         if ran else (float("nan"), float("nan"))
-    for path, out, hots in ran:
+    final = list(ran)
+    if remeasure is not None:
+        changed = False
+        for idx, (path, out, hots) in enumerate(final):
+            initial = job_cost(path.name, out["cost"], {k: h["cost"] for k, h in hots.items()},
+                               rulers)
+            if should_confirm_cpu_spike(path.name, out, hots, initial):
+                print(f"  {path.name}: CPU/loop ceiling spike ({' | '.join(initial['clean'])}); "
+                      "confirming with 1x re-measure")
+                confirm = remeasure(path)
+                if confirm is not None:
+                    print(f"  {confirm['cycles']} cycles over {confirm['entities']} entities "
+                          f"in {confirm.get('seconds', '?')} s; cost {confirm['cost']}")
+                    final[idx] = (path, confirm, hots)
+                    changed = True
+        if changed:
+            rulers = job_rulers([r["cost"] for _, out, hots in final for r in (out, *hots.values())])
+    for path, out, hots in final:
         R.section(f"graded {path.name}")
         graded = job_cost(path.name, out["cost"], {k: h["cost"] for k, h in hots.items()},
                           rulers)
@@ -3243,10 +3671,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--one", type=Path, help=argparse.SUPPRESS)
     ap.add_argument("--inject-cost", choices=("cpu", "memory", "loop"), help=argparse.SUPPRESS)
     ap.add_argument("--kernels", choices=tuple(KERNEL_ARMS), help=argparse.SUPPRESS)
+    ap.add_argument("--kernel-checks", nargs="+", choices=tuple(KERNEL_ARMS), metavar="ARM",
+                    help="run only these P10 arms' checks; rc 1 when one fails")
     args = ap.parse_args(argv)
 
+    if args.kernel_checks:
+        verdicts = kernel_checks(tuple(args.kernel_checks))
+        for name, ok, detail in verdicts:
+            print(f"{'ok  ' if ok else 'FAIL'} {name}  [{detail}]")
+        return 0 if all(ok for _, ok, _ in verdicts) else 1
+
     if args.kernels:
-        print(MARK + json.dumps(kernel_routes(args.kernels, KERNEL_ARMS[args.kernels])))
+        print(MARK + json.dumps(kernel_routes(args.kernels, *KERNEL_ARMS[args.kernels])))
         return 0
 
     if args.one:
@@ -3294,7 +3730,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  {kind} doubled: cost {hot['cost']}")
                     hots[kind] = hot
         ran.append((path, out, hots))
-    grade_ran(R, ran)
+    grade_ran(R, ran, remeasure=lambda p: replay_one(R, p, args.step_minutes, None, "confirmation"))
     # The arms prove the instrument sees a doubling: the skip list names only
     # committed fixtures and leaves at least one to them, so the full lane
     # (nightly, and every pull request that reaches it) always runs them.

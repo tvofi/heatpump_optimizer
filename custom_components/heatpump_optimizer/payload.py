@@ -107,6 +107,11 @@ REASON_PUMP_MODE = "pump_mode"
 #: heating" was the costliest attribution category (#2256).
 REASON_BOOST = "boost"
 
+#: A channel is empty because the user blocked it with a block switch or the
+#: card's block panel (``boost.py``). Neither the plan nor the pump's mode
+#: chose that. The settlement books no planned heat on it (an idle code).
+REASON_BLOCK = "block"
+
 #: The user selected the global comfort mode, which commands a fixed share of
 #: nameplate power. Like ``REASON_BOOST`` it is a whole-action cause and not a
 #: plan step's reason; without it that mode's draw booked "untagged".
@@ -139,7 +144,7 @@ REASON_UNTAGGED = "untagged"
 #: and planned to another.
 IDLE_REASONS = frozenset({
     REASON_IDLE, REASON_IDLE_OTHER, REASON_IDLE_FUSE, REASON_IDLE_SOLAR,
-    REASON_IDLE_DEARER, REASON_IDLE_COASTING, REASON_PUMP_MODE,
+    REASON_IDLE_DEARER, REASON_IDLE_COASTING, REASON_PUMP_MODE, REASON_BLOCK,
 })
 
 #: The ledger lines a resistive element's kWh book under, one per source
@@ -300,6 +305,12 @@ class SavingsMonth(TypedDict, total=False):
     # What the plan saved by delivering less comfort than the schedule:
     # published beside ``savings_sek``, not netted out of it.
     comfort_sek: float
+    # Per heat source, its estimated fuel cost subtracted from ``savings_sek``
+    # (``ledger.FUEL_LINE_PREFIX``); absent where the month booked none.
+    fuel_sek: NotRequired[dict[str, float]]
+    # With wood configured, ``wood_fuel.saving_wood_cost``'s answer for the
+    # row: "not_counted" where the month holds unpriced wood hours.
+    saving_wood_cost: NotRequired[str]
 
 
 class NarrativeItem(TypedDict):
@@ -444,6 +455,8 @@ class HeatPumpSignals(TypedDict, total=False):
     dhw_booster_started: bool
     resistive_heat: bool
     compressor_draw_distorted: bool
+    duty: str | None  # the actual-duty role's reading; absent without one (#3529)
+    duty_since: str | None
 
 
 class ElectricHeatSignals(TypedDict, total=False):
@@ -670,6 +683,9 @@ class Pv(TypedDict, total=False):
     peak_production_kw: float
     export_price: float
     measured_production_kw: float
+    forecast_source: str
+    forecast_sensor_steps: int
+    forecast_reason: str | None
 
 
 class DhwCandidate(TypedDict):
@@ -730,6 +746,8 @@ class SpaceForecastStep(TypedDict, total=False):
     lower: float | None
     reason: str | None
     pv_surplus: float | None
+    #: ``price`` over the step's planned COP, per kWh of heat (``heat_price``).
+    heat_price: float | None
 
 
 class DhwForecastStep(TypedDict, total=False):
@@ -742,6 +760,7 @@ class DhwForecastStep(TypedDict, total=False):
     dhw_temp_lo: float | None
     dhw_temp_hi: float | None
     reason: str | None
+    heat_price: float | None
 
 
 class SpacePlan(TypedDict, total=False):
@@ -785,6 +804,9 @@ class AssemblerSlice(TypedDict, total=False):
     freq_control: FreqControl
     currency: str
     wood_fuel: WoodFuel
+    # On a wood house, the firewood price per kWh the saving subtracts, None
+    # where not estimable (``wood_fuel.wood_fuel_price``); absent without wood.
+    wood_fuel_sek_per_kwh: NotRequired[float | None]
     manual_plan: ManualPlan
 
 

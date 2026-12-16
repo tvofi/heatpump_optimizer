@@ -101,6 +101,8 @@ import logging  # noqa: E402
 import pathlib  # noqa: E402
 import re  # noqa: E402
 import sys  # noqa: E402
+from functools import partial  # noqa: E402
+from unittest.mock import patch  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(
@@ -125,7 +127,7 @@ from golden import (  # noqa: E402
     schema_fingerprint,
 )
 
-from heatpump_optimizer import config_flow, const, quick_setup, topology  # noqa: E402
+from heatpump_optimizer import config_flow, const, quick_setup, settings_index, topology  # noqa: E402
 from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
 from heatpump_optimizer.freq_control import (  # noqa: E402
     FREQ_MODE_CONTROL,
@@ -1519,6 +1521,65 @@ async def temperature_error_branches():
         await recover(flow, "temperature", TEMPERATURE_ANSWERS, SETUP_FINISH)
 
 
+def comfort_band_edges():
+    """Each band rule at its own edge, on the base band and the weekend pair.
+
+    The probes above sit well inside or outside the band; these sit on the
+    boundary each comparison draws, so a strict rule turned inclusive (or the
+    reverse) changes the findings. The weekend pair goes through
+    ``_pair_violations``, which the holiday pair shares. Defaults: target 21,
+    band 19-23, day 21, night 19.5, day 7-22; the night selector stops at
+    ``COMFORT_TEMP_NIGHT_SELECTOR_MAX``, so a minimum above it is exempt from
+    the night lower edge and a minimum at it is not.
+    """
+    from heatpump_optimizer import comfort_band
+
+    R.section("comfort band: every rule at its own edge")
+    c = const
+    top = c.COMFORT_TEMP_NIGHT_SELECTOR_MAX
+    at_top = {c.CONF_MIN_TEMP: top, c.CONF_TARGET_TEMP: top, c.CONF_MAX_TEMP: top + 1,
+              c.CONF_COMFORT_TEMP_DAY: top, c.CONF_COMFORT_TEMP_NIGHT: top}
+    above_top = {c.CONF_MIN_TEMP: top + 1, c.CONF_TARGET_TEMP: top + 1,
+                 c.CONF_MAX_TEMP: top + 1, c.CONF_COMFORT_TEMP_DAY: top + 1,
+                 c.CONF_COMFORT_TEMP_NIGHT: top}
+    probes = [
+        ("night above day refused", {c.CONF_COMFORT_TEMP_NIGHT: 21.5},
+         [(c.CONF_COMFORT_TEMP_NIGHT, "night_above_day")]),
+        ("day and night on the minimum pass",
+         {c.CONF_COMFORT_TEMP_DAY: 19.0, c.CONF_COMFORT_TEMP_NIGHT: 19.0}, []),
+        ("night on the minimum passes", {c.CONF_COMFORT_TEMP_NIGHT: 19.0}, []),
+        ("day on the maximum passes", {c.CONF_COMFORT_TEMP_DAY: 23.0}, []),
+        ("night below a minimum at the selector top refused",
+         {**at_top, c.CONF_COMFORT_TEMP_NIGHT: top - 1},
+         [(c.CONF_COMFORT_TEMP_NIGHT, "comfort_outside_band")]),
+        ("night below a minimum above the selector top exempt", above_top, []),
+        ("weekend night equal to weekend day passes",
+         {c.CONF_COMFORT_TEMP_DAY_WEEKEND: 21.0, c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 21.0}, []),
+        ("weekend day starting at its end refused",
+         {c.CONF_DAY_START_HOUR_WEEKEND: 10, c.CONF_DAY_END_HOUR_WEEKEND: 10},
+         [(c.CONF_DAY_END_HOUR_WEEKEND, "day_window_empty")]),
+        ("weekend day and night on the minimum pass",
+         {c.CONF_COMFORT_TEMP_DAY_WEEKEND: 19.0, c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 19.0}, []),
+        ("weekend night on the minimum passes", {c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 19.0}, []),
+        ("weekend day on the maximum passes", {c.CONF_COMFORT_TEMP_DAY_WEEKEND: 23.0}, []),
+        ("weekend day and night on the maximum pass",
+         {c.CONF_COMFORT_TEMP_DAY_WEEKEND: 23.0, c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 23.0}, []),
+        ("weekend night below the band refused", {c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 18.5},
+         [(c.CONF_COMFORT_TEMP_NIGHT_WEEKEND, "comfort_outside_band")]),
+        ("weekend night below a minimum at the selector top refused",
+         {**at_top, c.CONF_COMFORT_TEMP_DAY_WEEKEND: top,
+          c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: top - 1},
+         [(c.CONF_COMFORT_TEMP_NIGHT_WEEKEND, "comfort_outside_band")]),
+        ("weekend night below a minimum above the selector top exempt",
+         {**above_top, c.CONF_COMFORT_TEMP_DAY_WEEKEND: top + 1,
+          c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: top}, []),
+    ]
+    for name, candidate, expected in probes:
+        got = [(v.field, v.code) for v in comfort_band.violations(candidate, {})]
+        R.check(f"comfort band edge: {name}", got == expected,
+                f"got {got}, want {expected}")
+
+
 # ---------------------------------------------------------------------------
 # reauth: refused entry point, refused confirm, unreachable, then fixed.
 # ---------------------------------------------------------------------------
@@ -1787,6 +1848,138 @@ async def options_fault_text_list():
     )
 
 
+async def options_pv_forecast_list():
+    """R11-OUTSIDE-SOLAR-FORECAST-SENSOR: PV forecast entities on solar_pv, capped at 8 and validated."""
+    R.section("options: PV forecast sensor list saves valid/missing/unavailable and refuses >8, state-only, or no-unit")
+    key = const.CONF_PV_FORECAST_ENTITIES
+    flow, entry, _ = fresh_options()
+    shown = await flow.async_step_solar_pv(None)
+    widget = next((v for k, v in shown["data_schema"].schema.items() if str(k) == key), None)
+    check(
+        "opt_pv_forecast",
+        "happy",
+        "the solar_pv page renders the pv_forecast_entities multi-sensor selector",
+        shows(shown, "solar_pv") and widget is not None and widget.config.get("multiple") is True,
+        f"step={shown.get('step_id')!r} widget={widget!r}",
+    )
+    nine = [f"sensor.pv_day_{i}" for i in range(9)]
+    refused_many = await submit(flow, "solar_pv", {key: nine})
+    check(
+        "opt_pv_forecast",
+        "error",
+        "more than 8 forecast entities are refused with too_many_pv_forecast_entities",
+        shows(refused_many, "solar_pv")
+        and refused_many.get("errors", {}).get(key) == "too_many_pv_forecast_entities",
+        f"errors={refused_many.get('errors')!r}",
+    )
+    flow.hass.states.set("sensor.pv_state_only", FakeState("3.5", unit="kW"))
+    refused_state = await submit(flow, "solar_pv", {key: ["sensor.pv_state_only"]})
+    check(
+        "opt_pv_forecast",
+        "error",
+        "a live state-only entity with no accepted forecast attribute is refused with pv_forecast_unreadable",
+        shows(refused_state, "solar_pv")
+        and refused_state.get("errors", {}).get(key) == "pv_forecast_unreadable",
+        f"errors={refused_state.get('errors')!r}",
+    )
+    flow.hass.states.set(
+        "sensor.pv_no_unit",
+        FakeState("0", attributes={"forecast": [{"start": "2026-06-15T10:00:00+00:00", "end": "2026-06-15T11:00:00+00:00", "value": 2.0}]}),
+    )
+    refused_unit = await submit(flow, "solar_pv", {key: ["sensor.pv_no_unit"]})
+    check(
+        "opt_pv_forecast",
+        "error",
+        "a canonical forecast entity with no unit is refused with pv_forecast_no_unit",
+        shows(refused_unit, "solar_pv")
+        and refused_unit.get("errors", {}).get(key) == "pv_forecast_no_unit",
+        f"errors={refused_unit.get('errors')!r}",
+    )
+    flow.hass.states.set("sensor.pv_unavail", FakeState("unavailable"))
+    flow.hass.states.set(
+        "sensor.pv_solcast",
+        FakeState("0", attributes={"detailedForecast": [
+            {"period_start": "2026-06-15T10:00:00+00:00", "pv_estimate": 2.5},
+            {"period_start": "2026-06-15T10:30:00+00:00", "pv_estimate": 3.0},
+        ]}),
+    )
+    good = ["sensor.pv_solcast", "sensor.pv_unavail", "sensor.pv_missing"]
+    saved = await recover(flow, "solar_pv", {key: good, **SAVE_CLOSE})
+    check(
+        "opt_pv_forecast",
+        "happy",
+        "valid, unavailable, and missing entities save cleanly through the solar_pv page",
+        (saved.get("data") or {}).get(key) == good,
+        f"saved={(saved.get('data') or {}).get(key)!r} result={saved!r}"[:200],
+    )
+    flow2, entry2, _ = fresh_options(pre_options={key: ["sensor.pv_solcast"]})
+    await flow2.async_step_solar_pv(None)
+    await submit(flow2, "solar_pv", {})
+    check(
+        "opt_pv_forecast",
+        "happy",
+        "an emptied solar_pv submit clears the stored pv_forecast_entities list",
+        key in entry2.options and entry2.options[key] is None,
+        f"options={entry2.options.get(key, 'absent')!r}",
+    )
+    from heatpump_optimizer import pv_forecast as _pvf_cf  # noqa: PLC0415
+    flow.hass.states.set(
+        "sensor.pv_bad_unit",
+        FakeState("0", attributes={"unit": "degC", "forecast": [{"start": "2026-06-15T10:00:00+00:00", "end": "2026-06-15T11:00:00+00:00", "value": 2.0}]}),
+    )
+    refused_degc = await submit(flow, "solar_pv", {key: ["sensor.pv_bad_unit"]})
+    no_hass_errs = await _pvf_cf.save_errors(None, "sensor.pv_solcast")
+    eight_ok = ["sensor.pv_solcast"] + [f"sensor.pv_missing_{i}" for i in range(7)]
+    valid_errs = await _pvf_cf.save_errors(flow.hass, eight_ok)
+    check(
+        "opt_pv_forecast",
+        "error",
+        "a forecast entity with an unknown unit is refused with pv_forecast_no_unit, 8 valid/missing entities return {}, and save_errors without hass returns {}",
+        shows(refused_degc, "solar_pv")
+        and refused_degc.get("errors", {}).get(key) == "pv_forecast_no_unit"
+        and no_hass_errs == {}
+        and valid_errs == {},
+        f"errors={refused_degc.get('errors')!r} no_hass={no_hass_errs!r} valid={valid_errs!r}",
+    )
+
+
+async def page_save_table():
+    """Every options page saves through its one row of ``_SAVES``, and a page
+    writes what that row returns, nothing else (R11-AI-SETUP-ASSISTANT p1)."""
+    R.section("options: every page's save is one row of the save table")
+    saves = config_flow._SAVES
+    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"}
+    R.check("the save table holds one row per registry page but the pre-fill page's own sequence",
+            set(saves) == pages, f"extra={sorted(set(saves) - pages)} missing={sorted(pages - set(saves))}")
+    calls = []
+
+    async def row(_flow, step, flat, stored, *, refuse=False):
+        calls.append((step, dict(flat), dict(stored)))
+        return ({"base": "probe"}, {const.CONF_PRICE_WEIGHT: 9.0}) if refuse else ({}, {**flat, const.CONF_PRICE_WEIGHT: 7.0})
+
+    for refuse in (False, True):
+        flow, entry, _ = fresh_options()
+        before = dict(entry.options)
+        with patch.dict(saves, {"tuning": partial(row, refuse=refuse)}):
+            result = await flow.async_step_tuning({"weights": {const.CONF_PRICE_WEIGHT: 3.0}})
+        step, flat, stored = calls[-1]
+        R.check("the page hands its row the step, the flattened submit and the stored config",
+                step == "tuning" and flat == {const.CONF_PRICE_WEIGHT: 3.0} and stored == {**entry.data, **before},
+                f"{calls[-1]!r}")
+        if refuse:
+            R.check("a refusing row writes nothing and re-renders its own second item with its errors",
+                    dict(entry.options) == before and result.get("errors") == {"base": "probe"}
+                    and schema_default(result, const.CONF_PRICE_WEIGHT) == 9.0, f"{result.get('errors')!r}")
+            with patch.dict(saves, {"tuning": row}):  # the same flow, recovered (the census below)
+                closed = await flow.async_step_tuning({"weights": {const.CONF_PRICE_WEIGHT: 3.0},
+                                                       config_flow.CONF_AFTER_SAVE: config_flow.AFTER_SAVE_CLOSE})
+            R.check("the refused flow saves once its row accepts",
+                    (closed.get("data") or {}).get(const.CONF_PRICE_WEIGHT) == 7.0, f"{closed!r}"[:300])
+        else:
+            R.check("an accepting row's output is what the page saves",
+                    entry.options.get(const.CONF_PRICE_WEIGHT) == 7.0, f"{dict(entry.options)!r}")
+
+
 async def options_menus():
     R.section("options: the two menus")
     flow, entry, _ = fresh_options()
@@ -1799,6 +1992,8 @@ async def options_menus():
         and list(top.get("menu_options", {}))
         == [
             "setup_overview",
+            "find_setting",
+            "all_settings",
             "comfort",
             "hot_water",
             "tuning",
@@ -2575,6 +2770,38 @@ async def options_advanced_pages():
         and config_flow.ThermalParameters.from_config({**BASE_ENTRY_DATA, **saved}).combi_tank_active,
         f"options={saved}",
     )
+    # The pre-fill compares with the STORED type: numbers edited under a kept
+    # type stand, and a change back to the default type writes its preset.
+    combi_store = {
+        const.CONF_DHW_ENABLED: True,
+        const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_MANUAL,
+        const.CONF_BUFFER_TANK_VOLUME: 504.0,
+        const.CONF_DHW_COMBI_TANK_ENABLED: True,
+        const.CONF_DHW_COMBI_TANK_TYPE: "external_station",
+    }
+    combi_saves = {}
+    for kind in ("external_station", const.DEFAULT_DHW_COMBI_TANK_TYPE):
+        flow, entry, _ = fresh_options(combi_store)
+        await flow.async_step_building(None)
+        await submit(flow, "building", {
+            **BUILDING_PAGE_ANSWERS, **combi_store, const.CONF_DHW_COMBI_TANK_TYPE: kind,
+            const.CONF_COMBI_DHW_EFFECTIVENESS: 0.6, const.CONF_COMBI_POTABLE_VOLUME_L: 12.0})
+        # Read as the model does: a value equal to an unstored default is omitted.
+        combi_saves[kind] = (entry.options.get(const.CONF_DHW_COMBI_TANK_TYPE),
+                             entry.options.get(const.CONF_COMBI_DHW_EFFECTIVENESS,
+                                               const.DEFAULT_COMBI_DHW_EFFECTIVENESS),
+                             entry.options.get(const.CONF_COMBI_POTABLE_VOLUME_L,
+                                               const.DEFAULT_COMBI_POTABLE_VOLUME_L))
+    preset = const.COMBI_TANK_PRESETS[const.DEFAULT_DHW_COMBI_TANK_TYPE]
+    check(
+        "opt_building",
+        "happy",
+        "a kept combi type keeps its edited numbers; a changed one writes its preset (#3225)",
+        combi_saves == {"external_station": ("external_station", 0.6, 12.0),
+                        const.DEFAULT_DHW_COMBI_TANK_TYPE: (const.DEFAULT_DHW_COMBI_TANK_TYPE,
+                                                            preset.effectiveness, preset.potable_volume_l)},
+        f"saved={combi_saves}",
+    )
 
     flow, entry, _ = fresh_options()
     await flow.async_step_building(None)
@@ -2652,6 +2879,23 @@ async def options_advanced_pages():
         f"{result.get('type')}/{result.get('step_id')} "
         f"enabled={entry.options.get(const.CONF_WOOD_FURNACE_ENABLED)!r}",
     )
+    # The block is judged over the submit merged onto the stored config: a
+    # stored probe rendered it on, so emptying that probe with no toggle in
+    # the submit keeps the block on as the explicit flag, the probe cleared.
+    flow, entry, _ = fresh_options(
+        pre_options={const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top"}
+    )
+    await flow.async_step_building(None)
+    result = await submit(flow, "building", {const.CONF_WOOD_TANK_VOLUME: 600.0})
+    check(
+        "opt_building",
+        "happy",
+        "emptying the probe that rendered the wood block saves the block on as the explicit flag",
+        shows_menu(result, "advanced")
+        and entry.options.get(const.CONF_WOOD_FURNACE_ENABLED) is True
+        and entry.options.get(const.CONF_WOOD_TANK_TOP_ENTITY) is None,
+        f"options={dict(entry.options)}",
+    )
     flow, entry, _ = fresh_options(
         pre_options={const.CONF_WOOD_FURNACE_ENABLED: True}
     )
@@ -2717,6 +2961,36 @@ async def options_advanced_pages():
         and entry.options.get(const.CONF_HOUSE_THERMAL_MASS) == stored_mass + 2.0,
         f"preset={entry.options.get(const.CONF_BUILDING_PRESET_ENABLED)!r}",
     )
+    # The zones page saves through the thermal sequence too (its own row of
+    # ``_SAVES``): a zone value the questionnaire derives, edited here,
+    # disarms it, and the sequence's part-load refusal holds on this page.
+    # Design choice: the refusal is judged on the submit, whichever page.
+    flow, entry, _ = fresh_options({const.CONF_BUILDING_PRESET_ENABLED: True})
+    await flow.async_step_thermal_model_zones(None)
+    result = await submit(flow, "thermal_model_zones", {const.CONF_UPPER_FLOOR_THERMAL_MASS: 7.5})
+    check(
+        "opt_thermal_model_zones",
+        "happy",
+        "editing a derived zone value on the zones page disarms the questionnaire",
+        shows_menu(result, "advanced")
+        and entry.options.get(const.CONF_BUILDING_PRESET_ENABLED) is False
+        and entry.options.get(const.CONF_UPPER_FLOOR_THERMAL_MASS) == 7.5,
+        f"options={dict(entry.options)}",
+    )
+    flow, entry, _ = fresh_options()
+    await flow.async_step_thermal_model_zones(None)
+    result = await submit(flow, "thermal_model_zones", {const.CONF_UPPER_FLOOR_THERMAL_MASS: 7.5,
+                                                        const.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: 1.0})
+    check(
+        "opt_thermal_model_zones",
+        "error",
+        "a part-load derate past its band's limit refuses the zones page's save",
+        shows(result, "thermal_model_zones")
+        and result.get("errors") == {const.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: "partload_derate_above_limit"}
+        and not entry.options,
+        f"errors={result.get('errors')} options={dict(entry.options)}",
+    )
+    await recover(flow, "thermal_model_zones", {const.CONF_UPPER_FLOOR_THERMAL_MASS: 7.5, **SAVE_CLOSE})
     # The performance map (#4002, Markus8510): a malformed map is refused on
     # its field at save and nothing is stored; a valid one saves as typed.
     flow, entry, _ = fresh_options()
@@ -3161,6 +3435,7 @@ async def entity_clear_survives_the_flow_manager():
     )
 
     not_presented: dict[str, list[str]] = {}
+    _HOUSE_PROBES = (const.CONF_HOUSE_SUPPLY_TEMP_ENTITY, const.CONF_HOUSE_RETURN_TEMP_ENTITY)
     for step in pages:
         keys = [row.key for row in rows if row.step == step]
         seed = {row.key: _stored_seed(row, row.key) for row in rows if row.step == step}
@@ -3170,7 +3445,14 @@ async def entity_clear_survives_the_flow_manager():
         # The set-point limit sensors render only for a water unit, a field
         # of the same page.
         seed[config_flow.CONF_SPACE_SETPOINT_UNIT] = "return"
+        # The hybrid source's block (#4001) is refused beside wood and without a
+        # valve (D7), so its slots are driven under their own gate.
+        hybrid = {row.key for row in rows if row.group == "hybrid"}
+        hybrid_seed = {**seed, config_flow.CONF_WOOD_FURNACE_ENABLED: False,
+                       config_flow.CONF_HYBRID_SOURCE_ENABLED: True, config_flow.CONF_MIXING_VALVE_MODE: "manual"}
+        wood_seed = seed
         for key in keys:
+            seed = hybrid_seed if key in hybrid else wood_seed
             flow, entry, _ = fresh_options(pre_options=seed)
             shown = await getattr(flow, f"async_step_{step}")(None)
             schema = shown["data_schema"]
@@ -3191,6 +3473,39 @@ async def entity_clear_survives_the_flow_manager():
                 f"stored {seed[key]!r}, untouched save produced "
                 f"{entry.options.get(key)!r}",
             )
+
+            if key in _HOUSE_PROBES:
+                # R11-OWNER-FLOW-METER-HEAT-P2: a house probe cleared while the
+                # seed keeps the house flow sensor is the save rule's refusal
+                # (flow_meter.house_meter_refusal), so the stored probe stays;
+                # clearing the flow sensor with it saves the clear.
+                flow, entry, _ = fresh_options(pre_options=seed)
+                shown = await getattr(flow, f"async_step_{step}")(None)
+                schema = shown["data_schema"]
+                refused = await getattr(flow, f"async_step_{step}")(schema(_nested_drop(_untouched_post(schema), key)))
+                check(
+                    f"opt_{step}",
+                    "error",
+                    f"clearing {key} while the house flow sensor stays set is refused and keeps it",
+                    (refused.get("errors") or {}).get("base") == "house_flow_meter_needs_probes"
+                    and entry.options.get(key) == seed[key],
+                    f"errors={refused.get('errors')} stored {entry.options.get(key)!r}",
+                )
+                both = _nested_drop(_nested_drop(_untouched_post(schema), key), const.CONF_HOUSE_FLOW_METER_ENTITY)
+                await recover(flow, step, {**both, **SAVE_CLOSE})
+                flow, entry, _ = fresh_options(pre_options=seed)
+                shown = await getattr(flow, f"async_step_{step}")(None)
+                schema = shown["data_schema"]
+                await getattr(flow, f"async_step_{step}")(schema(
+                    _nested_drop(_nested_drop(_untouched_post(schema), key), const.CONF_HOUSE_FLOW_METER_ENTITY)))
+                check(
+                    f"opt_{step}",
+                    "happy",
+                    f"clearing {key} with the house flow sensor clears both",
+                    entry.options.get(key) is None and entry.options.get(const.CONF_HOUSE_FLOW_METER_ENTITY) is None,
+                    f"stored {entry.options.get(key)!r} flow {entry.options.get(const.CONF_HOUSE_FLOW_METER_ENTITY)!r}",
+                )
+                continue
 
             # The browser's post for the same form with THIS picker cleared,
             # then the manager's own validation of it.
@@ -4188,6 +4503,97 @@ async def residual_statement_branches():
         f"stored={entry.options.get(const.CONF_SILENT_MODE_WINDOWS)!r}",
     )
 
+    # R11-D12-clamped-floor: on a declared on/off compressor a kept silent
+    # schedule whose ceiling (silent_mode.ceiling_kw) is under the minimum
+    # power leaves the pump no level to run at, so the window plans it off: the
+    # page refuses it on the fraction. Fraction 0.6 of 3.5 kW is 2.1 kW, under
+    # a 3.0 kW floor; 0.9 is 3.15 kW. Null rows: modulating, undeclared (the
+    # probe decides at run time), and a floor under the ceiling all save.
+    _sf_plant = {const.CONF_HEAT_PUMP_MIN_POWER: 3.0, const.CONF_HEAT_PUMP_MAX_POWER: 3.5}
+    for modulation, fraction, refused in (
+        (const.COMPRESSOR_MODULATION_ON_OFF, 0.6, True),
+        (const.COMPRESSOR_MODULATION_ON_OFF, 0.9, False),
+        (const.COMPRESSOR_MODULATION_MODULATING, 0.6, False),
+        (const.COMPRESSOR_MODULATION_AUTO, 0.6, False),
+    ):
+        flow, entry, _ = fresh_options({**_sf_plant, const.CONF_COMPRESSOR_MODULATION: modulation})
+        await flow.async_step_grid_connection(None)
+        result = await submit(flow, "grid_connection", {
+            **GRID_CONNECTION_ANSWERS, const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00",
+            const.CONF_SILENT_MODE_FRACTION: fraction})
+        errors = result.get("errors") or {}
+        check(
+            "opt_grid_connection", "error" if refused else "happy",
+            f"a silent schedule at fraction {fraction} over a 3.0 kW floor on a {modulation} compressor is "
+            f"{'refused on the fraction' if refused else 'saved'} (R11-D12-clamped-floor)",
+            (errors == {const.CONF_SILENT_MODE_FRACTION: "silent_mode_under_floor"}
+             and const.CONF_SILENT_MODE_FRACTION not in entry.options and shows(result, "grid_connection"))
+            if refused else (not errors and entry.options.get(const.CONF_SILENT_MODE_FRACTION) == fraction),
+            f"errors={errors} stored={entry.options.get(const.CONF_SILENT_MODE_FRACTION)!r}",
+        )
+        if refused:
+            await recover(flow, "grid_connection", {**GRID_CONNECTION_ANSWERS, **SAVE_CLOSE})
+    # The other half of the pair: the thermal page raising the floor, or
+    # declaring on/off, under a kept 0.6 schedule is refused on the floor; the
+    # same save with no schedule kept is the null row.
+    for kept, refused in (("22:00-06:00", True), ("", False)):
+        flow, entry, _ = fresh_options({const.CONF_HEAT_PUMP_MAX_POWER: 3.5, const.CONF_SILENT_MODE_WINDOWS: kept,
+                                        const.CONF_SILENT_MODE_FRACTION: 0.6})
+        await flow.async_step_thermal_model(None)
+        result = await submit(flow, "thermal_model", {
+            const.CONF_HEAT_PUMP_MIN_POWER: 3.0, const.CONF_HEAT_PUMP_MAX_POWER: 3.5,
+            const.CONF_COMPRESSOR_MODULATION: const.COMPRESSOR_MODULATION_ON_OFF})
+        errors = result.get("errors") or {}
+        check(
+            "opt_thermal_model", "error" if refused else "happy",
+            f"declaring on/off at a 3.0 kW floor with {'a kept 0.6 silent schedule is refused on the floor' if refused else 'no silent schedule saves'} (R11-D12-clamped-floor)",
+            (errors == {const.CONF_HEAT_PUMP_MIN_POWER: "silent_mode_under_floor"}
+             and const.CONF_HEAT_PUMP_MIN_POWER not in entry.options)
+            if refused else (not errors and entry.options.get(const.CONF_HEAT_PUMP_MIN_POWER) == 3.0),
+            f"errors={errors} stored={entry.options.get(const.CONF_HEAT_PUMP_MIN_POWER)!r}",
+        )
+        if refused:
+            await recover(flow, "thermal_model", {const.CONF_HEAT_PUMP_MIN_POWER: 2.0, **SAVE_CLOSE})
+    # The pre-fill page's rule (_prefill_errors), on a save carrying the schedule.
+    _sf_onoff = {**_sf_plant, const.CONF_COMPRESSOR_MODULATION: const.COMPRESSOR_MODULATION_ON_OFF}
+    check(
+        "device_prefill", "error",
+        "the pre-fill save of a 0.6 silent schedule over an on/off 3.0 kW floor is refused on the fraction; "
+        "at 0.9 it is not (R11-D12-clamped-floor)",
+        config_flow._prefill_errors({const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00", const.CONF_SILENT_MODE_FRACTION: 0.6}, _sf_onoff)
+        == {const.CONF_SILENT_MODE_FRACTION: "silent_mode_under_floor"}
+        and config_flow._prefill_errors({const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00", const.CONF_SILENT_MODE_FRACTION: 0.9}, _sf_onoff) == {},
+    )
+    # The predicate's domain: the ceiling at the floor exactly is no refusal;
+    # a fraction under CAPACITY_FLOOR_FRACTION reads as that floor; 1.0 is the
+    # uncapped rule's, never this one's; legacy clamp_planned_levels True is a
+    # declared on/off compressor.
+    _sf = config_flow._silent_floor_errors
+    _sf_win = {const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00"}
+    _sf_rows = (
+        ({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_onoff, const.CONF_HEAT_PUMP_MIN_POWER: 2.1}, {}),
+        ({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_onoff, const.CONF_HEAT_PUMP_MIN_POWER: 2.1 + 1e-6}, {"f": "silent_mode_under_floor"}),
+        ({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.1}, {**_sf_onoff, const.CONF_HEAT_PUMP_MIN_POWER: 2.0}, {}),
+        ({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 1.0}, {**_sf_onoff, const.CONF_HEAT_PUMP_MAX_POWER: 2.0}, {}),
+        ({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_plant, const.CONF_CLAMP_PLANNED_LEVELS: True}, {"f": "silent_mode_under_floor"}),
+        ({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_plant, const.CONF_CLAMP_PLANNED_LEVELS: False}, {}),
+        ({const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_onoff, const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00"}, {"f": "silent_mode_under_floor"}),
+        ({const.CONF_SILENT_MODE_WINDOWS: ""}, {**_sf_onoff, const.CONF_SILENT_MODE_FRACTION: 0.6}, {}),
+    )
+    # The slack's boundary: a floor exactly 1e-9 over the ceiling (asserted, not assumed) is float
+    # noise and no refusal; at any closer slack, or with <=, it would be refused.
+    _sf_at = config_flow.silent_mode.ceiling_kw(0.6, 3.5) + 1e-9
+    _sf_rows += (({**_sf_win, const.CONF_SILENT_MODE_FRACTION: 0.6}, {**_sf_onoff, const.CONF_HEAT_PUMP_MIN_POWER: _sf_at}, {}),)
+    _sf_bad = [i for i, (saved, current, want) in enumerate(_sf_rows) if _sf(saved, current, "f") != want]
+    _sf_bad += [] if _sf_at - 1e-9 == config_flow.silent_mode.ceiling_kw(0.6, 3.5) else ["the boundary row's precondition"]
+    check(
+        "opt_grid_connection", "happy",
+        f"the silent-floor rule reads its whole domain right ({len(_sf_rows)} rows: the boundary, the "
+        "fraction floor, the uncapped fraction, the legacy key both ways, either half stored, a cleared window, "
+        "the slack's edge)",
+        not _sf_bad, f"wrong rows {_sf_bad}",
+    )
+
     # #1067 W1067-G5: control of the pump's disinfection switch needs the
     # switch. Control with none is refused on the mode's own field and saves
     # nothing; control with one saves both keys; observe with none (the
@@ -4310,6 +4716,72 @@ async def residual_statement_branches():
         flow,
         "entities_metering",
         {const.CONF_COMPRESSOR_FREQ_ENTITY: "number.freq", const.CONF_FREQ_CONTROL_MODE: "control", **SAVE_CLOSE},
+    )
+    # R11-OWNER-FLOW-METER-HEAT (b): a flow sensor is measured heat only with
+    # both of the heat pump's water probes, so saving one without them is
+    # refused (``flow_meter.needs_probes``); with both stored it saves.
+    _probes = (const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
+    _flow_save = {const.CONF_FLOW_METER_ENTITY: "sensor.flow", **SAVE_CLOSE}
+    refused_flow, refused_entry, _ = fresh_options({_probes[0]: "sensor.sup", _probes[1]: None})
+    await refused_flow.async_step_entities_metering(None)
+    refused = await submit(refused_flow, "entities_metering", _flow_save)
+    refused_options = dict(refused_entry.options)
+    flow, _, _ = fresh_options({_probes[0]: "sensor.sup", _probes[1]: "sensor.ret"})
+    await flow.async_step_entities_metering(None)
+    saved = await submit(flow, "entities_metering", _flow_save)
+    check(
+        "opt_entities_metering",
+        "error",
+        "a flow sensor without both heat-pump water probes is refused and saves nothing; "
+        "with both stored it saves (null control)",
+        shows(refused, "entities_metering")
+        and (refused.get("errors") or {}).get("base") == "flow_meter_needs_probes"
+        and const.CONF_FLOW_METER_ENTITY not in refused_options
+        and saved.get("type") == "create_entry"
+        and (saved.get("data") or {}).get(const.CONF_FLOW_METER_ENTITY) == "sensor.flow",
+        f"errors={refused.get('errors')} refused={refused_options!r} saved={str(saved)[:200]}",
+    )
+    await recover(refused_flow, "entities_metering", dict(SAVE_CLOSE))
+    # R11-OUTSIDE-COP-SOURCE part 2 (#4002, Markus8510): a COP sensor with
+    # neither a power meter nor a heat counter is refused
+    # (``flow_meter.cop_entity_needs_power``); saved beside a power meter it saves.
+    _cop_save = {const.CONF_COP_ENTITY: "sensor.cop", **SAVE_CLOSE}
+    refused_flow, refused_entry, _ = fresh_options()
+    await refused_flow.async_step_entities_metering(None)
+    refused = await submit(refused_flow, "entities_metering", _cop_save)
+    refused_options = dict(refused_entry.options)
+    flow, _, _ = fresh_options()
+    await flow.async_step_entities_metering(None)
+    saved = await submit(flow, "entities_metering", {const.CONF_POWER_ENTITY: "sensor.hp_power", **_cop_save})
+    check(
+        "opt_entities_metering",
+        "error",
+        "a COP sensor without a power meter or a heat counter is refused and saves nothing; "
+        "saved beside a power meter it saves (null control)",
+        shows(refused, "entities_metering")
+        and (refused.get("errors") or {}).get("base") == "cop_entity_needs_power"
+        and const.CONF_COP_ENTITY not in refused_options
+        and saved.get("type") == "create_entry"
+        and (saved.get("data") or {}).get(const.CONF_COP_ENTITY) == "sensor.cop",
+        f"errors={refused.get('errors')} refused={refused_options!r} saved={str(saved)[:200]}",
+    )
+    await recover(refused_flow, "entities_metering", dict(SAVE_CLOSE))
+    # R11-OWNER-FLOW-METER-HEAT-P2 (f): behind a valve the house probes pre-fill
+    # from the valve outlet and the floor return; the browser posts the pre-fill
+    # back untouched, and without a house flow sensor neither is stored.
+    _hs, _hr = const.CONF_HOUSE_SUPPLY_TEMP_ENTITY, const.CONF_HOUSE_RETURN_TEMP_ENTITY
+    flow, entry, _ = fresh_options({const.CONF_MIXING_VALVE_MODE: "manual",
+                                    const.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.vout",
+                                    const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.fret"})
+    shown = await flow.async_step_entities_metering(None)
+    pre = (suggested_value(shown, _hs), suggested_value(shown, _hr))
+    await flow.async_step_entities_metering(shown["data_schema"](_untouched_post(shown["data_schema"])))
+    check(
+        "opt_entities_metering",
+        "happy",
+        "the house probes pre-fill from the valve outlet and floor return; an untouched save stores neither",
+        pre == ("sensor.vout", "sensor.fret") and _hs not in entry.options and _hr not in entry.options,
+        f"pre={pre} stored={entry.options.get(_hs)!r}/{entry.options.get(_hr)!r}",
     )
     flow, entry, _ = fresh_options()
     await flow.async_step_entities_metering(None)
@@ -4610,26 +5082,33 @@ async def options_cross_page_save_scope():
 # page, with the null control that an ungrouped page gains nothing.
 # ---------------------------------------------------------------------------
 
-#: The wood block is the only ``when``-gated block in the registry, and it is
-#: revealed by this toggle. Seeded so the pages below cover those rows too;
+#: The wood block is revealed by its toggle, and the hybrid source's block
+#: (#4001) by its own. Seeded so the pages below cover those rows too;
 #: without it eight of the building page's fields never render and the
 #: assertions pass over a smaller tree than the flow really has. The per-day
 #: block (#1260) reveals on its own toggle the same way, and so do the heat
 #: curve's kind persistent rows on their stored kind.
 REGISTRY_SEED = {
     const.CONF_WOOD_FURNACE_ENABLED: True,
+    const.CONF_HYBRID_SOURCE_ENABLED: True,
     const.CONF_DHW_WINDOWS_BY_DAY: True,
     const.CONF_HEAT_CURVE_TARGET_KIND: const.HEAT_CURVE_KIND_PERSISTENT,
     # A water space set-point reveals its lift and ceiling.
     const.CONF_SPACE_SETPOINT_UNIT: "flow",
+    # A heat-curve output is a peak-guard lever: it reveals the guard's two
+    # rows (R11-D12-peak-guard-lever).
+    const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl110/displace/set",
 }
 #: The render check's seed: a power switch also reveals the frost hold's two
-#: rows, and a mode select the no-cooling-circuit row. Kept apart, as the
-#: clearable roster needs both pickers offered undefaulted.
+#: rows, a mode select the no-cooling-circuit row, an ECL110 command topic
+#: the curve learner's row, and a COP sensor its source and hot-water rows.
+#: Kept apart, as the clearable roster needs the pickers offered undefaulted.
 REGISTRY_RENDER_SEED = {
     **REGISTRY_SEED,
     const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp",
     const.CONF_HEAT_PUMP_MODE_ENTITY: "select.hp_mode",
+    const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set",
+    const.CONF_COP_ENTITY: "sensor.cop",
 }
 
 
@@ -4730,6 +5209,9 @@ async def registry_drives_every_page():
     # and never stored -- the page aborts the flow after the reset, so nothing
     # reaches the entry's options. Keyed on the production schema.
     transient["factory_reset"] = {str(key) for key in config_flow._FACTORY_RESET_SCHEMA.schema}
+    # #4244: the find page's one field picks a page to open; it is flow control
+    # and never saved (``options_find_setting`` asserts the entry is unchanged).
+    transient["find_setting"] = {settings_index.FIND_FIELD}
     # The rest of that page's fields are not its own declarations but the
     # building pages': the questionnaire's one field list serves two flows by
     # design (``_questionnaire_fields``), and the two wood probes are the
@@ -4789,6 +5271,33 @@ async def registry_drives_every_page():
         "every field every page renders is a registry row for that page",
         not undeclared and not unrendered,
         f"rendered but not declared {undeclared}, declared but not rendered {unrendered}",
+    )
+
+    # R11-D12-peak-guard-lever: the guard's rows are offered only where it has
+    # a lever -- hot water in the plan or a heat-curve output -- read off the
+    # rendered page, one arm per lever and the lever-less null.
+    _pg_keys = {const.CONF_PEAK_GUARD_ENABLED, const.CONF_PEAK_GUARD_MARGIN_KW}
+    _pg_arms = {
+        "none": ({}, False),
+        "dhw": ({const.CONF_DHW_TANK_VOLUME: 200.0}, True),
+        "dhw_switched_off": ({const.CONF_DHW_ENABLED: False, const.CONF_DHW_TANK_VOLUME: 200.0}, False),
+        "ecl110_set": ({const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set"}, True),
+        "ecl110_legacy": ({const.CONF_ECL110_COMMAND_TOPIC: "ecl/cmd"}, True),
+        "curve_entity": ({const.CONF_HEAT_CURVE_DISPLACE_ENTITY: "number.curve"}, True),
+    }
+    _pg_wrong = {}
+    for _arm, (_seed, _want) in _pg_arms.items():
+        _shown = rendered_keys(
+            await bare_options(_seed).async_step_grid_connection(None)
+        )
+        if (_pg_keys <= _shown) is not _want or (_pg_keys & _shown and not _want):
+            _pg_wrong[_arm] = sorted(_pg_keys & _shown)
+    check(
+        "registry",
+        "happy",
+        "the peak guard's rows render only where the guard has a lever",
+        not _pg_wrong,
+        f"wrong arms (arm: guard rows shown): {_pg_wrong}",
     )
 
     # The clearable roster. At the merge base this was a hand-kept tuple that
@@ -4885,6 +5394,8 @@ async def registry_walk_recurses():
         const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
         const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
         const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+        # #3529: the duty under way, same page.
+        const.CONF_HEAT_PUMP_DUTY_ENTITY,
         # #1067 again: the pump's own supply and return water, same page.
         const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
         const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
@@ -5218,7 +5729,7 @@ async def menu_label_translations():
     Flow = config_flow.HeatPumpOptimizerOptionsFlow
     untranslated = {step: Flow._MENU_LABELS[step] for step in Flow._TOP_MENU}
     untranslated["advanced"] = Flow._ADVANCED_LABEL
-    real = config_flow.async_get_translations
+    real = settings_index.async_get_translations
 
     async def _stub(result):
         async def _get(hass, language, category, integrations=None):
@@ -5226,12 +5737,12 @@ async def menu_label_translations():
                 raise result
             return result
 
-        config_flow.async_get_translations = _get
+        settings_index.async_get_translations = _get
         try:
             flow, _, _ = fresh_options()
             return await flow.async_step_init(None)
         finally:
-            config_flow.async_get_translations = real
+            settings_index.async_get_translations = real
 
     menu = await _stub(RuntimeError("translations unavailable"))
     check(
@@ -5971,7 +6482,26 @@ _NOOP_CONTEXT = {
     const.CONF_PEAK_TARIFF_MONTHS: {const.CONF_PEAK_TARIFF_ENABLED: True},
     const.CONF_PEAK_TARIFF_HOURS: {const.CONF_PEAK_TARIFF_ENABLED: True},
     const.CONF_PV_PRODUCTION_ENTITY: {const.CONF_PV_ENABLED: True, const.CONF_PV_PEAK_KW: 5.0},
+    const.CONF_PV_FORECAST_ENTITIES: {const.CONF_PV_ENABLED: True, const.CONF_PV_PEAK_KW: 5.0},
     const.CONF_AWAY_DHW_MIN_TEMP: {const.CONF_AWAY_PRESENCE_ENTITY: "input_boolean.away"},
+    # The flow sensor is read only with both of the heat pump's water probes.
+    const.CONF_FLOW_METER_ENTITY: {
+        const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.hp_supply",
+        const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.hp_return",
+    },
+    # The house circuit's meter is read only with all three of its keys.
+    const.CONF_HOUSE_FLOW_METER_ENTITY: {
+        const.CONF_HOUSE_SUPPLY_TEMP_ENTITY: "sensor.house_supply",
+        const.CONF_HOUSE_RETURN_TEMP_ENTITY: "sensor.house_return",
+    },
+    const.CONF_HOUSE_SUPPLY_TEMP_ENTITY: {
+        const.CONF_HOUSE_FLOW_METER_ENTITY: "sensor.house_flow",
+        const.CONF_HOUSE_RETURN_TEMP_ENTITY: "sensor.house_return",
+    },
+    const.CONF_HOUSE_RETURN_TEMP_ENTITY: {
+        const.CONF_HOUSE_FLOW_METER_ENTITY: "sensor.house_flow",
+        const.CONF_HOUSE_SUPPLY_TEMP_ENTITY: "sensor.house_supply",
+    },
     const.CONF_MIXING_VALVE_WRITE_TARGET_KIND: {
         const.CONF_MIXING_VALVE_MODE: "smart_write",
         const.CONF_MIXING_VALVE_WRITE_ENTITY: "number.valve",
@@ -5984,6 +6514,7 @@ _NOOP_ALT = {
     const.CONF_PEAK_TARIFF_MONTHS: "1,2,3",
     const.CONF_PEAK_TARIFF_HOURS: "7-20",
     const.CONF_PV_PRODUCTION_ENTITY: "sensor.pv",
+    const.CONF_PV_FORECAST_ENTITIES: ["sensor.pv_fc"],
     const.CONF_HOLIDAY_DHW_WINDOWS: "10:00-12:00",
     const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.heat_pump",
 }
@@ -6445,6 +6976,14 @@ async def untouched_option_pages_do_not_reload():
         const.CONF_DHW_ENABLED not in minimal
         and not config_flow.dhw_enabled_from_config(minimal)
     )
+    # A `_DYNAMIC` row (the building questionnaire) posts the keys its builder
+    # returns, each at the default it shows, so those keys are read from the
+    # builder rather than from the row's own empty key.
+    def _dynamic_keys(row):
+        if row.default is not config_flow._DYNAMIC:
+            return []
+        return [str(getattr(k, "schema", k)) for k in row.widget(minimal)]
+
     expected = [
         page.step for page in config_flow._OPTION_PAGES
         if any(
@@ -6453,6 +6992,10 @@ async def untouched_option_pages_do_not_reload():
             and not (
                 no_dhw
                 and row.key in config_flow._DHW_PRESENCE_PAIR_DEFAULTS
+            )
+            or any(
+                k in config_flow._ABSENT_IS_NOT_DEFAULT and k not in minimal
+                for k in _dynamic_keys(row)
             )
             for row in config_flow._page_rows(page.step, minimal)
         )
@@ -6598,7 +7141,7 @@ async def nightly_a5_after_migration_fits_every_page():
     R.check(
         "the migration stores the window as the whole number the grid page's save stores",
         type(current.get(window)) is int and current.get(window) == config_flow._peak_window_as_int(
-            {window: before.get(window)}, {})[window],
+            {window: before.get(window)}, {}, {})[window],
         f"stored {current.get(window)!r}",
     )
     shown_pages = []
@@ -8089,6 +8632,7 @@ async def r9_f5_text_and_menu_findings():
         "prefill_device_unreadable",
         "flow_target_needs_two_zone",
         "silent_mode_window_too_short",
+        "silent_mode_under_floor",
     )
     for name, catalog in catalogues.items():
         config_step = catalog["config"]["step"]["device_prefill"]
@@ -8406,7 +8950,7 @@ PAGE_REJECTIONS = {
     "hot_water": ({const.CONF_DHW_ENABLED: True}, {const.CONF_DHW_WINDOWS: "nonsense"}),
     "hot_water_tank": ({}, {const.CONF_DHW_DISINFECTION_MODE: FREQ_MODE_CONTROL}),
     "building": (
-        {const.CONF_WOOD_FURNACE_ENABLED: True},
+        {const.CONF_WOOD_FURNACE_ENABLED: True, const.CONF_HYBRID_SOURCE_ENABLED: True},
         {
             const.CONF_WOOD_FURNACE_ENABLED: True,
             const.CONF_MIXING_VALVE_WRITE_TARGET_KIND: "flow",
@@ -8423,7 +8967,7 @@ PAGE_FIXES = {
     "comfort": COMFORT_PAGE_ANSWERS,
     "hot_water": HOT_WATER_PAGE_ANSWERS,
     "hot_water_tank": {const.CONF_DHW_DISINFECTION_MODE: "observe"},
-    "building": {const.CONF_WOOD_FURNACE_ENABLED: True},
+    "building": {const.CONF_WOOD_FURNACE_ENABLED: True, const.CONF_HYBRID_SOURCE_ENABLED: False},
     "grid": GRID_PEAK_ANSWERS,
     "grid_connection": {const.CONF_SILENT_MODE_WINDOWS: ""},
     "grid_fees": GRID_FEES_ANSWERS,
@@ -8436,7 +8980,7 @@ def _page_stored_entities(step, base):
     rows = [
         row
         for row in config_flow._page_rows(
-            step, {**base, const.CONF_WOOD_FURNACE_ENABLED: True}
+            step, {**base, const.CONF_WOOD_FURNACE_ENABLED: True, const.CONF_HYBRID_SOURCE_ENABLED: True}
         )
         if row.default is config_flow._STORED
     ]
@@ -8979,10 +9523,10 @@ def stored_options_of_the_wrong_type() -> None:
 
     # The pre-fill page's uncapped-schedule rule, on the stored fraction.
     windows = {const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00"}
-    same(lambda v: config_flow._uncapped_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: v}),
-         config_flow._uncapped_schedule_errors(windows, {}), "config_flow._uncapped_schedule_errors")
+    same(lambda v: config_flow._silent_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: v}),
+         config_flow._silent_schedule_errors(windows, {}), "config_flow._silent_schedule_errors")
     R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored fraction of 1.0 is still refused",
-            config_flow._uncapped_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: 1.0})
+            config_flow._silent_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: 1.0})
             == {const.CONF_SILENT_MODE_FRACTION: "silent_mode_fraction_uncapped"})
 
     R.check("R11-LATE-P1-OPTIONS: null -- derive reads a well-typed area",
@@ -8998,6 +9542,612 @@ def stored_options_of_the_wrong_type() -> None:
          "modbus_prefill._plant")
     R.check("R11-LATE-P1-OPTIONS: null -- _plant scales by a well-typed nominal COP",
             ceiling_kw(2.0) == 3.5, f"{ceiling_kw(2.0)!r}")
+
+
+class _RacingStates:
+    """A state machine whose key list still names an entity that is gone."""
+
+    def __init__(self, states):
+        self._states = states
+
+    def keys(self):
+        return ["sensor.removed_meanwhile", *self._states]
+
+    def get(self, entity_id):
+        return self._states.get(entity_id)
+
+
+async def helper_boundaries():
+    """The edge each config_flow helper decides, pinned at the edge itself.
+
+    Each check sits on an input where the helper's own predicate alone
+    separates two answers, with a control beside it.
+    """
+    R.section("config_flow helpers: the boundary each one decides")
+    from heatpump_optimizer import device_prefill
+
+    # A Tibber answer that is neither 200 nor 401/403 is a connectivity
+    # answer: the user must not be sent to retype a correct token.
+    real = install_session(config_flow, FakeSession([(503, None)]))
+    try:
+        verdict = await config_flow.validate_tibber_token(FakeHass(), "tok")
+    finally:
+        config_flow.async_get_clientsession = real
+    check("_helpers", "error", "a Tibber 503 reads as cannot_connect, not as a bad token",
+          verdict == "cannot_connect", repr(verdict))
+
+    # Half-bounded number fields still widen on the bound they have.
+    box = selector.NumberSelectorMode.BOX
+    min_only = selector.NumberSelector(selector.NumberSelectorConfig(min=0, step=1, mode=box))
+    max_only = selector.NumberSelector(selector.NumberSelectorConfig(max=10, step=1, mode=box))
+    low = config_flow._widen_to_fit(min_only, [-5])
+    high = config_flow._widen_to_fit(max_only, [25])
+    check("_helpers", "happy", "a min-only field widens its min to a stored -5",
+          low is not None and low.config["min"] <= -5, repr(low and low.config))
+    check("_helpers", "happy", "a max-only field widens its max to a stored 25",
+          high is not None and high.config["max"] >= 25, repr(high and high.config))
+    # An unbounded field returns before converting any value: this stored
+    # integer overflows float(), so converting it would raise.
+    unbounded = selector.NumberSelector(selector.NumberSelectorConfig(mode=box))
+    try:
+        outcome = repr(config_flow._widen_to_fit(unbounded, [10**400]))
+    except OverflowError as err:
+        outcome = f"OverflowError: {err}"
+    check("_helpers", "error", "an unbounded field never converts a stored value",
+          outcome == "None", outcome)
+
+    # A value exactly on one bound leaves that bound as declared, type
+    # included, while the other bound widens: the golden fingerprint
+    # records the config verbatim, so 0 turning into 0.0 is a change.
+    bounded = selector.NumberSelector(selector.NumberSelectorConfig(min=0, max=10, step=1, mode=box))
+    on_min = config_flow._widen_to_fit(bounded, [0, 20]).config
+    on_max = config_flow._widen_to_fit(bounded, [-5, 10]).config
+    check("_helpers", "error", "a stored value on a bound leaves that bound exactly as declared",
+          repr(on_min["min"]) == "0" and repr(on_max["max"]) == "10", f"{on_min} {on_max}")
+
+    # A page with nothing to widen keeps the very schema object it declared.
+    untouched = vol.Schema({vol.Optional("n", default=5): bounded})
+    fitted, widened = config_flow._fit_stored_values(untouched)
+    check("_helpers", "happy", "an in-range page keeps its own schema object",
+          fitted is untouched and widened == [], f"same={fitted is untouched} widened={widened}")
+
+    # A disinfection cycle that is switched off warns about nothing, even
+    # when its temperature sits above the charge limit.
+    temps = {const.CONF_DHW_SETPOINT: 52, const.CONF_DHW_LEGIONELLA_TEMP: 60}
+    off = config_flow._dhw_legionella_warning({**temps, const.CONF_DHW_LEGIONELLA_ENABLED: False}, {})
+    on = config_flow._dhw_legionella_warning({**temps, const.CONF_DHW_LEGIONELLA_ENABLED: True}, {})
+    check("_helpers", "error", "a disabled legionella cycle above the limit gives no warning",
+          off is None and on is not None, f"off={off!r} on={on!r}")
+
+    # An id the state machine lists but no longer holds is not a candidate.
+    racing = FakeHass()
+    racing.states = _RacingStates({"sensor.house_power": FakeState("120", attributes={"friendly_name": "House"})})
+    ids = [c["entity_id"] for c in config_flow._house_power_candidates(racing)]
+    check("_helpers", "error", "a listed entity with no state is not a house-power candidate",
+          ids == ["sensor.house_power"], repr(ids))
+
+    # A suggestion exactly on its field's bound fits the field.
+    widget = config_flow._prefill_row(const.CONF_DHW_MIN_TEMP).widget
+    lo, hi = widget.config["min"], widget.config["max"]
+    fits = [config_flow._prefill_fits(const.CONF_DHW_MIN_TEMP, v) for v in (lo - 1, lo, hi, hi + 1)]
+    check("_helpers", "error", "a prefill on its field's min or max fits; one past either does not",
+          fits == [False, True, True, False], f"{lo}-1,{lo},{hi},{hi}+1 -> {fits}")
+
+    # A record with no name of its own, or only its id for a name, is
+    # absent from the map, so the page prints the bare id once.
+    hass = FakeHass({"sensor.named": FakeState("1", attributes={"friendly_name": "Flow temperature"})})
+    records = [
+        device_prefill.EntityRecord(platform="p", unique_id="a", entity_id="sensor.named"),
+        device_prefill.EntityRecord(platform="p", unique_id="b", entity_id="sensor.bare"),
+        device_prefill.EntityRecord(platform="p", unique_id="c", entity_id="sensor.echo",
+                                    original_name="sensor.echo"),
+    ]
+    names = config_flow._display_names(hass, records)
+    check("_helpers", "error", "only a real friendly name enters the display map",
+          names == {"sensor.named": "Flow temperature"}, repr(names))
+
+    # A number posted over a number of the other type is a change unless
+    # the two are equal: int(1.5) == 1 must not read as "only its type".
+    same = [config_flow._same_setting(s, p) for s, p in ((1.5, 1), (1, 1.5), (1, 1.0), (None, "sensor.x"))]
+    check("_helpers", "error", "1.5 vs 1 differ both ways, 1 vs 1.0 is the same, the miss is False",
+          same[:3] == [False, False, True] and same[3] is False, repr(same))
+
+    # A sourced flow changes the entry its context names, not the first
+    # one; with no id to go by, the first entry is the fallback.
+    hass = FakeHass()
+    first, second = FakeEntry(entry_id="first"), FakeEntry(entry_id="second")
+    hass.config_entries.entries.extend([first, second])
+    flow = fresh_flow(hass)
+    flow.context = {"entry_id": "second"}
+    named = flow._entry_from_context()
+    flow.context = {}
+    unnamed = flow._entry_from_context()
+    check("_helpers", "error", "the context's entry id picks its entry; no id falls back to the first",
+          named is second and unnamed is first,
+          f"named={getattr(named, 'entry_id', named)} unnamed={getattr(unnamed, 'entry_id', unnamed)}")
+
+    # The building page's wood flag: a furnace on in the merged config is
+    # written as True even when this page did not post it; a posted falsy
+    # value that is not a bool is saved as the bool False.
+    wood = const.CONF_WOOD_FURNACE_ENABLED
+    flag = config_flow.HeatPumpOptimizerOptionsFlow._building_wood_flag
+    kept_on = flag({}, {wood: True})
+    cleared = flag({wood: None}, {wood: None})
+    check("_helpers", "error", "a furnace on stays True unposted; a posted None saves as False",
+          kept_on.get(wood) is True and cleared.get(wood) is False, f"on={kept_on} cleared={cleared}")
+
+
+# ---------------------------------------------------------------------------
+# #4244 (joonas141): find a setting without knowing its page, and every
+# setting as text. ``settings_index`` owns both; these drive it through the
+# options flow and through its own ``index``, never a copy of either.
+# ---------------------------------------------------------------------------
+def options_catalogue(lang):
+    """A shipped catalogue's ``options`` tree, flattened the way Home
+    Assistant's ``async_get_translations`` returns it."""
+    pkg = pathlib.Path(config_flow.__file__).parent
+    path = pkg / ("strings.json" if lang is None else f"translations/{lang}.json")
+    flat = {}
+
+    def walk(node, prefix):
+        for key, value in node.items():
+            if isinstance(value, dict):
+                walk(value, f"{prefix}{key}.")
+            else:
+                flat[f"{prefix}{key}"] = value
+
+    walk(json.loads(path.read_text(encoding="utf-8"))["options"], f"component.{const.DOMAIN}.options.")
+    return flat
+
+
+def index_of(flow, translations=None):
+    """``settings_index.index`` over this flow's entry, as the two steps call it."""
+    entry = flow._entry
+    return settings_index.index(
+        config_flow._OPTION_PAGES, config_flow._page_schema,
+        options_catalogue("en") if translations is None else translations,
+        flow._current, flow.hass, [dict(entry.data), dict(entry.options)])
+
+
+async def with_catalogue(catalogue, run):
+    """``run()`` with the flow's translation load answering ``catalogue``."""
+    real = settings_index.async_get_translations
+
+    async def _get(hass, language, category, integrations=None):
+        if isinstance(catalogue, Exception):
+            raise catalogue
+        return catalogue
+
+    settings_index.async_get_translations = _get
+    try:
+        return await run()
+    finally:
+        settings_index.async_get_translations = real
+
+
+def text_lines(result):
+    """The ``label [key]: value`` lines of the text page, keyed by key."""
+    text = result["description_placeholders"][settings_index.TEXT_PLACEHOLDER]
+    return text, {m.group(1): m.group(0) for m in re.finditer(r"^.* \[([a-z0-9_]+)\]: .*$", text, re.M)}
+
+
+def d12_installs():
+    """The golden coordinator scenarios and every install of
+    ``tools/audit/enumerate.py d12-installs --installs``, by name."""
+    import importlib.util
+
+    import golden
+
+    root = pathlib.Path(__file__).resolve().parent.parent
+    spec = importlib.util.spec_from_file_location("_hpo_enumerate", root / "tools/audit/enumerate.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    installs = {name: dict(cfg) for name, cfg in golden.coordinator_scenarios().items()}
+    installs.update({f"d12 {i['name']}": i["config"] for i in module.si_installs(str(root))})
+    two_zone = {const.CONF_TWO_ZONE_MODE: "on", "upper_floor_thermal_mass": 4.0, "lower_floor_thermal_mass": 6.0}
+    installs["two-zone, lower-floor sensor absent"] = {**two_zone, const.CONF_LOWER_FLOOR_TEMP_ENTITY: None}
+    installs["two-zone, lower-floor sensor mapped"] = {**two_zone, const.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.lower"}
+    return installs
+
+
+async def options_settings_index_generic():
+    """Every install x every page: the index lists exactly what the page shows."""
+    R.section("options: the settings index lists every field each page shows, per install (#4244)")
+    installs = d12_installs()
+    indexed = [p.step for p in config_flow._OPTION_PAGES
+               if any(r.step == p.step for r in config_flow._OPTION_FIELDS)]
+    pages_without_rows = sorted(set(config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS) - set(indexed))
+    check("opt_all_settings", "happy",
+          "the pages with no registry row are exactly the overview, Quick setup, the reset and the two new pages",
+          pages_without_rows == sorted(["setup_overview", "quick_setup", "factory_reset",
+                                        "find_setting", "all_settings"]), str(pages_without_rows))
+    transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
+    mismatched, raised, text_off, find_off = {}, [], [], []
+    for name, cfg in [*installs.items(), ("bare_options", None)]:
+        flow = bare_options() if cfg is None else fresh_options(pre_options=cfg)[0]
+        try:
+            settings = index_of(flow)
+            for page in indexed:
+                shown = rendered_keys(await getattr(flow, f"async_step_{page}")(None)) - transient.get(page, set())
+                listed = {s.key for s in settings if s.step == page}
+                if shown != listed:
+                    mismatched[f"{name}/{page}"] = sorted(shown ^ listed)
+            text, lines = text_lines(await flow.async_step_all_settings(None))
+            if len(lines) != len(settings) or text.count("\n[") or len(re.findall(r" \[[a-z0-9_]+\]: ", text)) != len(settings):
+                text_off.append(name)
+            form = await flow.async_step_find_setting(None)
+            values = [o["value"] for o in form["data_schema"].schema[settings_index.FIND_FIELD].config["options"]]
+            if values != [f"{s.step}/{s.key}" for s in settings]:
+                find_off.append(name)
+        except Exception as err:  # noqa: BLE001 - the row under test is "no install raises"
+            raised.append(f"{name}: {err!r}")
+    check("opt_all_settings", "happy",
+          f"each of {len(installs) + 1} installs: every registry page's index keys equal the keys the driven page renders",
+          not mismatched and not raised and len(installs) > 20, f"{mismatched} {raised}")
+    check("opt_all_settings", "happy", "each install's text page carries one line per index entry",
+          not text_off and not raised, str(text_off))
+    check("opt_find_setting", "happy", "each install's find options are the index entries, in order",
+          not find_off and not raised, str(find_off))
+
+
+#: One install pair per ``when`` predicate of ``_OPTION_FIELDS``: (on, off).
+_PREDICATE_PAIRS = {
+    "wood": ({const.CONF_WOOD_FURNACE_ENABLED: True}, {const.CONF_WOOD_FURNACE_ENABLED: False}),
+    "zones": ({const.CONF_TWO_ZONE_MODE: "off"},
+              {const.CONF_TWO_ZONE_MODE: "on", "upper_floor_thermal_mass": 4.0, "lower_floor_thermal_mass": 6.0}),
+    "power switch": ({const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}, {const.CONF_HEAT_PUMP_SWITCH_ENTITY: None}),
+    "water set-point": ({const.CONF_SPACE_SETPOINT_UNIT: "flow"}, {const.CONF_SPACE_SETPOINT_UNIT: "indoor"}),
+    "mode entity": ({const.CONF_HEAT_PUMP_MODE_ENTITY: "select.hp_mode"}, {const.CONF_HEAT_PUMP_MODE_ENTITY: None}),
+    "heat curve": ({const.CONF_HEAT_CURVE_TARGET_KIND: const.HEAT_CURVE_KIND_PERSISTENT},
+                   {const.CONF_HEAT_CURVE_TARGET_KIND: "offset"}),
+    "day windows": ({const.CONF_DHW_WINDOWS_BY_DAY: True}, {const.CONF_DHW_WINDOWS_BY_DAY: False}),
+    "curve sink": ({const.CONF_HEAT_CURVE_DISPLACE_ENTITY: "number.curve_displace"},
+                   {const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None, const.CONF_ECL110_DISPLACE_SET_TOPIC: "",
+                    const.CONF_ECL110_COMMAND_TOPIC: ""}),
+    "hybrid source": ({const.CONF_HYBRID_SOURCE_ENABLED: True}, {const.CONF_HYBRID_SOURCE_ENABLED: False}),
+    "COP sensor": ({const.CONF_COP_ENTITY: "sensor.hp_cop"}, {const.CONF_COP_ENTITY: None}),
+    "guard lever": ({const.CONF_DHW_ENABLED: True},
+                    {const.CONF_DHW_ENABLED: False, const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None,
+                     const.CONF_ECL110_DISPLACE_SET_TOPIC: "", const.CONF_ECL110_COMMAND_TOPIC: ""}),
+}
+
+
+async def options_settings_index_predicates():
+    """Each ``when`` predicate flipped: its rows enter and leave the index, the
+    find options and the text together. The census asserts its preconditions:
+    every predicate of the registry is flipped by exactly the pairs here."""
+    R.section("options: a when-row is listed exactly while its page shows it (#4244, D12)")
+    rows = config_flow._OPTION_FIELDS
+    predicates = {row.when for row in rows if row.when is not None}
+    flipped, wrong = set(), {}
+    for axis, (on, off) in _PREDICATE_PAIRS.items():
+        flow_on, flow_off = fresh_options(pre_options=on)[0], fresh_options(pre_options=off)[0]
+        moved = {p for p in predicates if p(flow_on._current) and not p(flow_off._current)}
+        flipped |= moved
+        keys = {row.key for row in rows if row.when in moved}
+        views = []
+        for flow in (flow_on, flow_off):
+            _text, lines = text_lines(await flow.async_step_all_settings(None))
+            form = await flow.async_step_find_setting(None)
+            found = {o["value"].split("/", 1)[1]
+                     for o in form["data_schema"].schema[settings_index.FIND_FIELD].config["options"]}
+            views.append(({s.key for s in index_of(flow)}, set(lines), found))
+        if not moved or not all(keys <= v for v in views[0]) or any(keys & v for v in views[1]):
+            wrong[axis] = sorted(keys)
+    check("opt_all_settings", "happy",
+          f"each of the {len(_PREDICATE_PAIRS)} predicate pairs moves its rows in the index, the text and the find options alike",
+          not wrong, str(wrong))
+    check("opt_all_settings", "happy", "the pairs flip every when-predicate the registry carries (none unflipped)",
+          flipped == predicates, f"unflipped {len(predicates - flipped)} of {len(predicates)}")
+
+
+async def options_find_setting():
+    R.section("options: the find page opens a setting's own page (#4244)")
+    await with_catalogue(options_catalogue("en"), _find_setting_walk)
+
+
+async def _find_setting_walk():
+    flow, entry, hass = fresh_options()
+    before = (dict(entry.data), dict(entry.options))
+    settings = index_of(flow)
+    shown = await flow.async_step_find_setting(None)
+    check("opt_find_setting", "happy", "the find page is a form whose one field is a select taking free text",
+          shows(shown, "find_setting")
+          and shown["data_schema"].schema[settings_index.FIND_FIELD].config.get("custom_value") is True)
+    target = next(s for s in settings if s.step == "hot_water_tank")
+    picked = await submit(flow, "find_setting", {settings_index.FIND_FIELD: f"{target.step}/{target.key}"})
+    # A menu row is routed by the flow manager to the step it names, called with no input.
+    opened = await getattr(flow, f"async_step_{next(iter(picked.get('menu_options', {'none': ''})))}")(None)
+    direct = await flow.async_step_hot_water_tank(None)
+    check("opt_find_setting", "happy",
+          "a picked setting lists its one page, naming it, and that row opens the form its menu opens",
+          shows_menu(picked, "find_setting") and list(picked["menu_options"]) == ["hot_water_tank"]
+          and target.label in picked["menu_options"]["hot_water_tank"]
+          and shows(opened, "hot_water_tank") and rendered_keys(opened) == rendered_keys(direct),
+          str(picked.get("menu_options")))
+    one = next(s for s in settings if len({t.step for t in settings_index.matches(settings, s.label)}) == 1)
+    found = await submit(flow, "find_setting", {settings_index.FIND_FIELD: one.label.upper()})
+    check("opt_find_setting", "happy", "free text matching one page lists that page alone, case-folded",
+          shows_menu(found, "find_setting") and list(found.get("menu_options", {})) == [one.step],
+          f"{one.label!r} -> {found.get('menu_options')}")
+    word = "temperature"
+    pages = list(dict.fromkeys(s.step for s in settings_index.matches(settings, word)))
+    several = await submit(flow, "find_setting", {settings_index.FIND_FIELD: word})
+    check("opt_find_setting", "happy", "free text matching several pages lists exactly those pages",
+          shows_menu(several, "find_setting") and list(several.get("menu_options", {})) == pages and len(pages) > 1,
+          f"{list(several.get('menu_options', {}))} want {pages}")
+    none = await submit(flow, "find_setting", {settings_index.FIND_FIELD: "qqzzxx"})
+    check("opt_find_setting", "error", "text matching nothing re-shows the form with the no-match error",
+          shows(none, "find_setting") and none.get("errors") == {"base": "no_setting_found"})
+    back = await submit(flow, "find_setting", {settings_index.FIND_FIELD: "  "})
+    check("opt_find_setting", "happy", "an empty submit returns to the first menu", shows_menu(back, "init"))
+    check("opt_find_setting", "happy", "finding, opening and leaving writes nothing to the entry",
+          (dict(entry.data), dict(entry.options)) == before and not hass.config_entries.updated)
+    description = next(s for s in settings if s.description and s.description.casefold() not in s.label.casefold())
+    probe = description.description.split(".")[0][:40]
+    check("opt_find_setting", "happy", "free text is matched against descriptions and keys too",
+          description in settings_index.matches(settings, probe)
+          and any(s.key == "dhw_setpoint" for s in settings_index.matches(settings, "DHW_SETPOINT")))
+    # The no-match error recovered on the same flow: a picked setting, saved.
+    await recover(flow, "find_setting", {settings_index.FIND_FIELD: "tuning/price_weight"},
+                  (("tuning", SAVE_CLOSE),))
+
+
+async def options_all_settings():
+    R.section("options: every setting as text, redacted (#4244)")
+    flow, entry, hass = fresh_options(pre_options={const.CONF_INDOOR_TEMP_ENTITY: None})
+    before = (dict(entry.data), dict(entry.options))
+    page = await flow.async_step_all_settings(None)
+    text, lines = text_lines(page)
+    check("opt_all_settings", "happy", "the text page is a form with no field, its text in a fenced block",
+          shows(page, "all_settings") and not page["data_schema"].schema and text.startswith("```text\n")
+          and text.endswith("\n```"))
+    check("opt_all_settings", "happy", "an unmapped optional slot reads empty, not dropped",
+          lines.get(const.CONF_INDOOR_TEMP_ENTITY, "").endswith(f"[{const.CONF_INDOOR_TEMP_ENTITY}]: "),
+          lines.get(const.CONF_INDOOR_TEMP_ENTITY, "absent"))
+    mapped, *_ = fresh_options(pre_options={const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor"})
+    _t, mapped_lines = text_lines(await mapped.async_step_all_settings(None))
+    check("opt_all_settings", "happy", "a mapped slot reads its entity id",
+          mapped_lines.get(const.CONF_INDOOR_TEMP_ENTITY, "").endswith(": sensor.indoor"))
+    left = await submit(flow, "all_settings", {})
+    check("opt_all_settings", "happy", "a submit returns to the first menu and writes nothing",
+          shows_menu(left, "init") and (dict(entry.data), dict(entry.options)) == before
+          and not hass.config_entries.updated)
+    # A probe suggestion is shown in an empty slot, never taken as its value.
+    buffered = fresh_options(pre_options={const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer_probe"})[0]
+    suggested = {key for page in config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS
+                 if any(r.step == page for r in config_flow._OPTION_FIELDS)
+                 for marker, _w in _presented_fields((await getattr(buffered, f"async_step_{page}")(None))["data_schema"])
+                 if (getattr(marker, "description", None) or {}).get("suggested_value") == "sensor.buffer_probe"
+                 for key in [str(marker)] if key != const.CONF_BUFFER_TANK_TEMP_ENTITY}
+    values = {s.key: s.value for s in index_of(buffered)}
+    check("opt_all_settings", "happy", "a slot showing a probe suggestion reads empty (the suggestion is shown on its page)",
+          suggested and all(values.get(k) == "" for k in suggested), f"{suggested} -> {[values.get(k) for k in suggested]}")
+    # A stored empty value is no setting: its line reads what the page
+    # pre-fills, as an unset key does (settings_index._raw's empty branch).
+    unset = {s.key: s.value for s in index_of(fresh_options()[0])}[const.CONF_PEAK_TARIFF_WINDOW]
+    emptied = {repr(empty): {s.key: s.value for s in index_of(
+        fresh_options(pre_options={const.CONF_PEAK_TARIFF_WINDOW: empty})[0])}[const.CONF_PEAK_TARIFF_WINDOW]
+        for empty in ("", [], {})}
+    check("opt_all_settings", "happy", "a stored empty value reads the pre-filled default, as an unset key does",
+          unset != "" and set(emptied.values()) == {unset}, f"unset {unset!r} -> {emptied}")
+
+
+async def options_settings_index_languages():
+    R.section("options: labels, page titles and sections in each shipped language (#4244)")
+    flow, *_ = fresh_options()
+    off = {}
+    for lang in ("en", *TRANSLATED_LANGS):
+        catalogue = options_catalogue(lang)
+        settings = index_of(flow, catalogue)
+        base = f"component.{const.DOMAIN}.options.step."
+        bad = [s.key for s in settings
+               if s.page != catalogue.get(f"{base}{s.step}.title")
+               or s.label != catalogue.get(f"{base}{s.step}.sections.{s.section and next(k for k, v in catalogue.items() if k.startswith(f'{base}{s.step}.sections.') and k.endswith('.name') and v == s.section).split('.')[-2]}.data.{s.key}"
+                                           if s.section else f"{base}{s.step}.data.{s.key}")]
+        if bad:
+            off[lang] = bad[:5]
+        page = await with_catalogue(catalogue, lambda: flow.async_step_all_settings(None))
+        menu = await with_catalogue(catalogue, lambda: flow.async_step_init(None))
+        if catalogue[f"{base}all_settings.title"] not in menu["menu_options"].values() or settings[0].page not in page[
+                "description_placeholders"][settings_index.TEXT_PLACEHOLDER]:
+            off.setdefault(lang, []).append("menu or text")
+    check("opt_all_settings", "happy", "in every shipped language each label and page title is that catalogue's",
+          not off, str(off))
+    catalogue = options_catalogue("fi")
+    first = index_of(flow, catalogue)[0]
+    dropped = {k: v for k, v in catalogue.items() if not k.endswith(f".data.{first.key}")}
+    fallen = index_of(flow, dropped)[0]
+    check("opt_all_settings", "happy", "a missing label falls back to the key, never raising",
+          fallen.label == first.key and first.label != first.key)
+    failing = await with_catalogue(RuntimeError("no catalogue"), lambda: flow.async_step_all_settings(None))
+    check("opt_all_settings", "error", "a failed translation load still renders the text, in the registry's own labels",
+          shows(failing, "all_settings"), str(failing.get("type")))
+
+
+async def options_settings_index_private():
+    """The token, the entry name, the location, person ids and the home
+    coordinates a default pre-fills appear nowhere: not in the text, not in a
+    find option label, not in any index value."""
+    R.section("options: what the text and the find page print is redacted (#4244)")
+    token, name, person = "tok-SECRET-4244-abcdef", "Villa Kallioniemi", "person.anna_secret"
+    stored = {"latitude": 61.234567, "longitude": 23.765432}
+    leaks = {}
+
+    async def printed(flow):
+        text = text_lines(await flow.async_step_all_settings(None))[0]
+        form = await flow.async_step_find_setting(None)
+        labels = " ".join(o["label"] for o in form["data_schema"].schema[settings_index.FIND_FIELD].config["options"])
+        return text, labels, " ".join(s.value for s in index_of(flow))
+
+    flow, entry, _ = fresh_options(pre_options={
+        const.CONF_TIBBER_TOKEN: token, const.CONF_AWAY_PRESENCE_ENTITY: person,
+        const.CONF_SOLAR_LOCATION: stored})
+    entry.data = {**entry.data, "name": name}
+    for where, blob in zip(("text", "labels", "values"), await printed(flow)):
+        found = [secret for secret in (token, name, person, "61.234567", "23.765432") if secret in blob]
+        if found:
+            leaks[f"stored/{where}"] = found
+    for coordinates in ((60.987654, 24.123456), (60.5, 24.1)):
+        flow, entry, hass = fresh_options(pre_options={
+            const.CONF_SOLAR_LOCATION: None,
+            # A second line carrying the home latitude: removed by the value pass.
+            const.CONF_MODBUS_PREFILL_PREFIX: f"hp{coordinates[0]}"})
+        hass.config.latitude, hass.config.longitude = coordinates
+        text, labels, values = await printed(flow)
+        line = text_lines(await flow.async_step_all_settings(None))[1].get(const.CONF_SOLAR_LOCATION, "absent")
+        # The key pass: the solar line is redacted whatever the length of its numbers.
+        if not line.endswith(": **REDACTED**") or any(str(c) in line or str(c) in labels for c in coordinates):
+            leaks[f"home {coordinates}/solar line"] = line
+        # The value pass, at or above LEAK_MIN_CHARS: no other line keeps them either.
+        if len(str(coordinates[0])) >= 6 and any(str(c) in blob for c in coordinates for blob in (text, values)):
+            leaks[f"home {coordinates}/other lines"] = [str(c) for c in coordinates if str(c) in text + values]
+    check("opt_all_settings", "happy",
+          "no token, entry name, person id, stored location or home coordinate is printed, short or long",
+          not leaks, str(leaks))
+    # The value pass renames a key holding a private value: an entry name that
+    # is part of an option key, or of the payload's own key, still opens both
+    # pages, each value read back unchanged. The name above, part of no key,
+    # is the null control.
+    plain = {s.key: s.value for s in index_of(fresh_options()[0])}
+    misread = {}
+    for part in ("comfort", "pump_power", "heat_pump", "settings"):
+        flow, entry, _ = fresh_options()
+        entry.data = {**entry.data, "name": part}
+        try:
+            await flow.async_step_all_settings(None)
+            await flow.async_step_find_setting(None)
+            values = {s.key: s.value for s in index_of(flow)}
+        except KeyError as err:
+            misread[part] = repr(err)
+            continue
+        renamed = [key for key in plain if part in key]
+        if not renamed and part != "settings" or any(values[key] != plain[key] for key in renamed):
+            misread[part] = {key: (plain[key], values[key]) for key in renamed}
+    check("opt_all_settings", "happy",
+          "an entry name inside a key opens both pages and reads every value back by position",
+          not misread, str(misread))
+    # Decision 7's "next source": a default computed from hass or from a
+    # redacted key, printed under an ordinary key on another line. With the
+    # solar row removed, the home coordinates reach the private set only as
+    # themselves, and a planted redacted default only through the printed map.
+    real = config_flow._OPTION_FIELDS
+    text_widget = selector.TextSelector(selector.TextSelectorConfig())
+    planted = "zz-planted-4244"
+    config_flow._OPTION_FIELDS = (*(r for r in real if r.key != const.CONF_SOLAR_LOCATION), *(
+        config_flow._F("solar_pv", key, config_flow._Computed(of), text_widget) for key, of in (
+            ("home_echo", lambda cur, hass: f"near {hass.config.latitude}"),
+            ("latitude", lambda cur, hass: planted),
+            ("planted_echo", lambda cur, hass: f"copy {planted}"))))
+    try:
+        flow, _entry, hass = fresh_options()
+        hass.config.latitude = 60.987654
+        text = text_lines(await flow.async_step_all_settings(None))[0]
+    finally:
+        config_flow._OPTION_FIELDS = real
+    check("opt_all_settings", "happy",
+          "a default drawn from the home coordinates or from a redacted key is removed from every line",
+          "[home_echo]: near **REDACTED**" in text and "[planted_echo]: copy **REDACTED**" in text
+          and "60.987654" not in text and planted not in text and "[latitude]: **REDACTED**" in text,
+          " | ".join(line for line in text.splitlines() if "echo" in line or "[latitude]" in line))
+
+
+async def options_settings_index_perturbed():
+    """The harness moves under its perturbations: a dropped registry row
+    leaves the index and the text; one changed value changes one line."""
+    R.section("options: the settings index follows the registry and the stored values (#4244)")
+    flow, *_ = fresh_options()
+    base_text = text_lines(await flow.async_step_all_settings(None))[0]
+    real = config_flow._OPTION_FIELDS
+    dropped = next(r for r in real if r.step == "comfort" and r.when is None and r.default is not config_flow._DYNAMIC)
+    config_flow._OPTION_FIELDS = tuple(r for r in real if r is not dropped)
+    try:
+        cut_text, cut_lines = text_lines(await flow.async_step_all_settings(None))
+        cut_keys = {s.key for s in index_of(flow) if s.step == "comfort"}
+    finally:
+        config_flow._OPTION_FIELDS = real
+    check("opt_all_settings", "happy", "a row dropped from the registry leaves the index and the text",
+          dropped.key not in cut_keys and f"[{dropped.key}]" not in cut_text and f"[{dropped.key}]" in base_text)
+    changed, *_ = fresh_options(pre_options={const.CONF_DHW_SETPOINT: 52.5})
+    new_text = text_lines(await changed.async_step_all_settings(None))[0]
+    diff = [(a, b) for a, b in zip(base_text.splitlines(), new_text.splitlines(), strict=True) if a != b]
+    check("opt_all_settings", "happy", "one changed option changes its own line and no other",
+          len(diff) == 1 and diff[0][1].endswith(f"[{const.CONF_DHW_SETPOINT}]: 52.5"), str(diff))
+
+
+async def options_settings_text_layout():
+    """The text page's headings, a non-ASCII value, and a failed load's log."""
+    R.section("options: the text page's page and section headings (#4244)")
+    room = "sensor.kök_värme"
+    flow, *_ = fresh_options(pre_options={const.CONF_ROOM_TEMPERATURE_ENTITIES: [room]})
+    catalogue = options_catalogue("en")
+    text, lines = text_lines(await with_catalogue(catalogue, lambda: flow.async_step_all_settings(None)))
+    base = f"component.{const.DOMAIN}.options.step."
+    menu_of = {p.step: p.menu for p in config_flow._OPTION_PAGES}
+    want, page, section = [], None, None
+    for s in index_of(flow, catalogue):
+        if s.step != page:
+            page, section = s.step, None
+            title = catalogue[f"{base}{s.step}.title"]
+            behind = catalogue.get(f"{base}init.menu_options.{menu_of[s.step]}")
+            want.append(f"# {behind} > {title}" if behind else f"# {title}")
+        if s.section and s.section != section:
+            section = s.section
+            want.append(f"## {s.section}")
+    got = [line for line in text.splitlines() if line.startswith("#")]
+    check("opt_all_settings", "happy",
+          "one heading per page, behind 'Advanced settings' on the advanced menu, and one per section, in order",
+          got == want and any(line.startswith("# Advanced settings > ") for line in got)
+          and any(line.startswith("## ") for line in got), f"{len(got)} vs {len(want)}: {got[:4]}")
+    check("opt_all_settings", "happy", "a non-ASCII value prints as written, not escaped",
+          lines.get(const.CONF_ROOM_TEMPERATURE_ENTITIES, "").endswith(f'["{room}"]'),
+          lines.get(const.CONF_ROOM_TEMPERATURE_ENTITIES, "absent"))
+    records = []
+    handler = logging.Handler(logging.DEBUG)
+    handler.emit = records.append
+    logger = logging.getLogger(settings_index.__name__)
+    logger.addHandler(handler)
+    level = logger.level
+    logger.setLevel(logging.DEBUG)
+    try:
+        await with_catalogue(RuntimeError("no catalogue"), lambda: flow.async_step_all_settings(None))
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(level)
+    check("opt_all_settings", "error", "a failed translation load is logged with its traceback",
+          any(r.exc_info and isinstance(r.exc_info[1], RuntimeError) for r in records), str(len(records)))
+
+
+async def options_settings_index_optional_slots():
+    """Every optional entity slot, absent and mapped, on the base install:
+    a slot its page shows is listed both ways (empty / its entity id), one
+    its page hides is listed neither way; none is dropped or invented. An away
+    option's entity prints redacted, as Download diagnostics prints it."""
+    from heatpump_optimizer.diagnostics import AWAY_ENTITY_KEYS, REDACTED
+
+    R.section("options: every optional entity slot, absent and mapped (#4244, D12)")
+    slots = config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS
+    wrong = {}
+    for key in slots:
+        absent = fresh_options(pre_options={key: None})[0]
+        mapped = fresh_options(pre_options={key: f"sensor.probe_{key}"})[0]
+        rows = {}
+        for arm, flow in (("absent", absent), ("mapped", mapped)):
+            shown = set()
+            for page in {r.step for r in config_flow._OPTION_FIELDS if r.key == key}:
+                shown |= rendered_keys(await getattr(flow, f"async_step_{page}")(None))
+            _t, lines = text_lines(await flow.async_step_all_settings(None))
+            values = [s.value for s in index_of(flow) if s.key == key]
+            rows[arm] = (key in shown, key in lines, values)
+        want_absent = (rows["absent"][0], rows["absent"][0], [""] if rows["absent"][0] else [])
+        printed = REDACTED if key in AWAY_ENTITY_KEYS else f"sensor.probe_{key}"
+        want_mapped = (rows["mapped"][0], rows["mapped"][0], [printed] if rows["mapped"][0] else [])
+        if rows["absent"] != want_absent or rows["mapped"] != want_mapped:
+            wrong[key] = rows
+    check("opt_all_settings", "happy",
+          f"each of the {len(slots)} optional entity slots: listed exactly when its page shows it, "
+          "empty when absent and its entity id when mapped",
+          not wrong and len(slots) > 20, str(wrong)[:600])
 
 
 async def main() -> int:
@@ -9020,8 +10170,10 @@ async def main() -> int:
     await walk_questionnaire()
     await walk_expert()
     await temperature_error_branches()
+    comfort_band_edges()
     await reauth_round_trip()
     await seam_config_one_place()
+    await page_save_table()
     await options_menus()
     await options_walk()
     await options_advanced_pages()
@@ -9055,7 +10207,18 @@ async def main() -> int:
     await options_cleared_price_entity_is_refused()
     await options_room_list()
     await options_fault_text_list()
+    await options_pv_forecast_list()
+    await options_settings_index_generic()
+    await options_settings_index_predicates()
+    await options_find_setting()
+    await options_all_settings()
+    await options_settings_index_languages()
+    await options_settings_index_private()
+    await options_settings_index_perturbed()
+    await options_settings_text_layout()
+    await options_settings_index_optional_slots()
     stored_options_of_the_wrong_type()
+    await helper_boundaries()
 
     rendered, recovered = LEDGER.error_triples()
     residual = sorted(f"{k}/{s}/{c}" for k, s, c in rendered - recovered)

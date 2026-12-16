@@ -121,8 +121,10 @@ action:
                 {% if data.saving_pct is not none
                 %}({{ data.saving_pct | round(0) }} %) {% endif
                 %}less than a plain thermostat would have{% endif %}.
-                {%- if data.saving_sek is not none and data.saving_includes_wood %}
-                The saving includes heat from wood. Firewood's cost is not counted.
+                {%- if data.saving_sek is not none and data.saving_wood_cost == 'estimated' %}
+                The saving subtracts an estimated firewood cost.
+                {%- elif data.saving_sek is not none and data.saving_includes_wood %}
+                The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.
                 {%- endif %}
                 {%- if data.saving_below_meter_floor %}
                 No saving is stated for a month whose baseline used under half the energy the meter recorded: a baseline that low is a fault, not a saving.

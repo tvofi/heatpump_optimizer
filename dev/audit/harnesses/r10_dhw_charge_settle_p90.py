@@ -35,9 +35,9 @@ from datetime import datetime, timedelta
 import numpy as np
 
 from heatpump_optimizer import dhw_learning as dl
-from heatpump_optimizer.const import DHW_COOLING_RATE_MAX
+from heatpump_optimizer.const import DEFAULT_TANK_ROOM_TEMP, DHW_COOLING_RATE_MAX
 from heatpump_optimizer.dhw_draws import labels_for
-from heatpump_optimizer.thermal_model import TANK_ROOM_AMBIENT_TEMP, ThermalParameters
+from heatpump_optimizer.thermal_model import ThermalParameters
 
 STEP_MIN = 5
 DAYS = 28
@@ -92,7 +92,7 @@ def run(
     learner.async_save_draws = _noop
     learner.async_save_profile = _noop
     true_rate = 0.3
-    learner.cooling_rate = rate if rate is not None else true_rate
+    learner.standby.rate = rate if rate is not None else true_rate
     dl.dt_util = types.SimpleNamespace(now=lambda: clock[0])
 
     rng = np.random.default_rng(SEED)
@@ -103,7 +103,7 @@ def run(
     loop = asyncio.new_event_loop()
     for i in range(DAYS * 24 * 60):
         day, minute = divmod(i, 24 * 60)
-        t_true -= true_rate * (t_true - TANK_ROOM_AMBIENT_TEMP) / 25.0 / 60.0
+        t_true -= true_rate * (t_true - DEFAULT_TANK_ROOM_TEMP) / 25.0 / 60.0
         if draw_min <= minute < draw_min + 15:  # the morning draw, over 15 min
             t_true -= draws_kwh[day] / 15.0 / cap
         since_charge = minute - CHARGE_START_MIN
@@ -122,7 +122,7 @@ def run(
     out = {
         "usage_points": usage_points[0],
         "profile_h7": round(learner.hourly_profile[7], 4),
-        "cooling_rate": round(learner.cooling_rate, 4),
+        "cooling_rate": round(learner.standby.rate, 4),
     }
     for label in labels_for(params.dhw_demand_windows):
         q = stats.quantile(label, 0.9)
