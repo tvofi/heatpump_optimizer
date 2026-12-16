@@ -1,0 +1,15 @@
+377a378,379
+> -coord_all_features # R11-OWNER-WOOD-COST-SAVING (owner ruling 2026-12-02): the fixture configures wood with no firewood price, so wood_fuel.saving_wood_cost reads "not_counted": the monthly_savings sensor gains saving_wood_cost "not_counted" and the payload gains wood_fuel_sek_per_kwh null. Both leaves are new, ADDED at this head, float-free, and inserted by hand into the committed file (a --record here rewrites solver value leaves this host computes differently, so none is re-recorded); no existing value moves and savings_months stays empty. No other fixture configures wood on the coordinator, so every other fixture is byte-identical to the merge base.
+> -config_flow # R11-OWNER-FLOW-METER-HEAT-P2: the metering page's compressor section gains the house circuit's flow sensor and supply and return probes (EntitySelectors, _STORED), so the seed and the seeded and plain renders each gain three fields; every moved leaf is "present on one side only", ADDED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture sets the keys, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
+424,425c426,427
+< - "class_excess_loc": 16928,
+< + "class_excess_loc": 16929,
+---
+> - "class_excess_loc": 17002,
+> + "class_excess_loc": 17003,
+428,429c430,431
+< - "module_excess_loc": 21478,
+< + "module_excess_loc": 21493,
+---
+> - "module_excess_loc": 21568,
+> + "module_excess_loc": 21583,
