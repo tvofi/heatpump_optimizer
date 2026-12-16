@@ -5761,9 +5761,9 @@ R.check(
 )
 
 # Fix review 22e34a8a defect 2: the start's side of the settlement is valued at the
-# source's price as the end's is, so an unlimited cheap source cannot book a saving
-# above the thermostat's whole bill on a cold or a target-matched start; and the
-# tank's share of the end stays the pump's to refill, the source heating space only.
+# source's price, as the end's is. An unlimited cheap source then books no saving
+# above the thermostat's whole bill on a cold or target-matched start. The tank's
+# share of the end stays the pump's to refill: the source heats space only.
 _hs_r3_opt = _dsp_om.HeatPumpOptimizer(
     _dsp_om.ThermalModel(_dsp_om.ThermalParameters(
         mixing_valve_mode="manual", buffer_tank_volume=750.0, heat_loss_coefficient=0.25)),

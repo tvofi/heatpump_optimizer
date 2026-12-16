@@ -2752,12 +2752,11 @@ R.check(
 )
 
 
-# Fix review 22e34a8a defect 1, through the real cycle (``_update_current_state`` then
-# ``_record_accuracy``): an interval the fabric learners do not close (hot water, a short
-# refresh, an unread meter, before the first solve, the switch or cooling turning after it
-# opened, a boiler turned on since the last solve) is replayed under the source its
-# settlement opened with, so the month keeps a saving; a source available with no price
-# still states none (the null control), as does one the month never saw priced.
+# Fix review 22e34a8a defect 1, driven through ``_update_current_state`` and ``_record_accuracy``.
+# Some intervals the fabric learners do not close: hot water, a short refresh, an unread meter,
+# no solve yet, the switch or cooling turning after the interval opened, a boiler turned on since
+# the last solve. Each is replayed under the source its settlement opened with, so the month
+# keeps a saving. A source available with no price still states none: the null control.
 import asyncio as _hs_aio  # noqa: E402
 from dataclasses import replace as _hs_rep  # noqa: E402
 from heatpump_optimizer import pump_mode as _hs_pm  # noqa: E402
