@@ -2758,8 +2758,6 @@ R.check(
 # the last solve. Each is replayed under the source its settlement opened with, so the month
 # keeps a saving. A source available with no price still states none: the null control.
 import asyncio as _hs_aio  # noqa: E402
-from dataclasses import replace as _hs_rep  # noqa: E402
-from heatpump_optimizer import pump_mode as _hs_pm  # noqa: E402
 from heatpump_optimizer.inputs import InputReader as _HsInReader  # noqa: E402
 
 
@@ -2800,10 +2798,8 @@ def _hs_r3_coord(boiler="on", cost=0.5, mode_entity=False):
 def _hs_r3_cycle(c, now, *, solve=True, dhw=False, watts="1000", cooling=False):
     _hs_dt.freeze(now)
     c.hass.states.set("sensor.hp_power", FakeState(watts, attributes={"unit_of_measurement": "W"}))
-    mode = _hs_pm.MODE_DHW if dhw else _hs_pm.MODE_HEAT
     c._current_action = {"power": 1.0, "dhw_power": 2.0 if dhw else 0.0, "mode": "dhw" if dhw else "heat",
                          "baseline_kw": 2.5}
-    c._pump_signals = _hs_rep(c._pump_signals, mode=_hs_pm.MODES[mode], mode_observed=True)
     if cooling:
         c.hass.states.set("select.hp_mode", FakeState("Cooling", attributes={"options": ["Heating", "Cooling"]},
                                                       last_updated=now, last_reported=now))
