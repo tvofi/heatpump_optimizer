@@ -1,0 +1,30 @@
+543,544c543,544
+<              max_heat_kw=params.max_electrical_power * params.cop_nominal_floored,
+<          )
+---
+>          return HeatStep(kwh * self.booked_dhw_share(plan_split), kwh * dhw_share(a) if a.observed else kwh,
+>                          hours, self.heat.quantum)
+981d980
+<      "health.input_grid_fee_entity": "Live fee sensor",
+982a982
+>      "health.input_heat_pump_duty_entity": "Duty under way",
+998d997
+<      "health.input_grid_fee_entity": "Sensor för aktuell avgift",
+999a999
+>      "health.input_heat_pump_duty_entity": "Pågående drift",
+1015d1014
+<      "health.input_grid_fee_entity": "Live-Entgelt-Sensor",
+1016a1016
+>      "health.input_heat_pump_duty_entity": "Laufender Betrieb",
+1032d1031
+<      "health.input_grid_fee_entity": "Reaaliaikainen maksuanturi",
+1033a1033
+>      "health.input_heat_pump_duty_entity": "Käynnissä oleva toiminto",
+1049d1048
+<      "health.input_grid_fee_entity": "Sensor for direkte avgift",
+1050a1050
+>      "health.input_heat_pump_duty_entity": "Pågående drift",
+1066d1065
+<      "health.input_grid_fee_entity": "Live-sensor for gebyr",
+1067a1067
+>      "health.input_heat_pump_duty_entity": "Igangværende drift",
