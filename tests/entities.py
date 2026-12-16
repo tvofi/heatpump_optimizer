@@ -23,6 +23,7 @@ What this catches that nothing else does:
 """
 from __future__ import annotations
 
+import itertools
 import subprocess
 import ast
 import asyncio
@@ -113,6 +114,7 @@ from heatpump_optimizer import (
     button,
     config_flow,
     const,
+    mixing_valve,
     sensor,
     topology,
 )
@@ -8226,20 +8228,16 @@ _SIGNAL_KEYS = (
 )
 # #1067: three more, on the same page and just as optional -- the pump's own
 # electric backup heater, its hot-water tank booster, and night (silent) mode.
-# They are OPTIONS-ONLY: deliberately absent from ``topology._SLOTS``, on the
-# precedent of the compressor-frequency keys, because they are not places on
-# the plant diagram. That is what keeps ``ASSIGNABLE_KEYS`` at the size
-# ``assign_entity`` and docs/configuration.md both document, so the checks
-# below that read ``ASSIGNABLE_KEYS`` run over the card-slot subset only.
+# Card slots at the heat pump since the owner order of 2026-12-15 (every
+# optional role published), with the shared flag domains.
 _PUMP_ONLY_KEYS = (
     const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
     const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
 )
 # #1067 again, with the group's second half: the pump's own supply (flow) and
-# return water. Options-only for the same reason -- a reading off the machine
-# is not a place on the plant diagram -- but a TEMPERATURE picker rather than
-# a flag one, so they get their own loop below.
+# return water -- card slots too, but a TEMPERATURE picker rather than a flag
+# one, so they get their own loop below.
 _PUMP_TEMP_KEYS = (
     const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
     const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
@@ -8275,10 +8273,9 @@ for _key in _PUMP_PAGE_KEYS:
         config_flow._clear_absent({}, "entities_pump", {_key: "sensor.stored"}).get(_key, "kept") is None,
         "options merge over setup data, so an absent key restores the old value",
     )
-# The card-slot subset: these four have a row in ``topology._SLOTS``, so the
-# picker and the assign service must offer one list rather than two spellings
-# of it.
-for _key in _SIGNAL_KEYS:
+# Every key on this page has a row in ``topology._SLOTS``, so the picker and
+# the assign service must offer one list rather than two spellings of it.
+for _key in _PUMP_PAGE_KEYS:
     R.check(
         f"{_key} is a topology slot, so the card and the service agree",
         _key in topology.ASSIGNABLE_KEYS,
@@ -8289,17 +8286,9 @@ for _key in _SIGNAL_KEYS:
         and _pump_domains(_key) == list(topology.ASSIGNABLE_KEYS[_key]),
         "one list, or the diagram offers what the service would refuse",
     )
-# The options-only three have no slot to agree with, so what they owe instead
-# is that they are NOT assignable -- adding them would change the documented
-# key list `assign_entity` publishes -- and that their pickers still come from
-# the one flag-domain tuple rather than a repeated literal.
+# The three flags' slot domains are the one flag-domain tuple, not a
+# repeated literal.
 for _key in _PUMP_ONLY_KEYS:
-    R.check(
-        f"{_key} is options-only, not a card slot",
-        _key not in topology.ASSIGNABLE_KEYS,
-        "assign_entity's key list and docs/configuration.md document a fixed "
-        "set of assignable slots; these three are not places on the diagram",
-    )
     R.check(
         f"the picker for {_key} offers the shared flag domains",
         _pump_domains(_key) == list(topology.FLAG_DOMAINS),
@@ -8310,12 +8299,6 @@ for _key in _PUMP_ONLY_KEYS:
 # temperature picker owes that a flag picker does not: a device class, so the
 # list a user scrolls is thermometers rather than every sensor in the house.
 for _key in _PUMP_TEMP_KEYS:
-    R.check(
-        f"{_key} is options-only, not a card slot",
-        _key not in topology.ASSIGNABLE_KEYS,
-        "a reading off the pump is not a place on the plant diagram, and "
-        "adding it would change the documented assignable key list",
-    )
     R.check(
         f"the picker for {_key} is a temperature sensor picker",
         _pump_domains(_key) == ["sensor"]
@@ -8344,10 +8327,197 @@ R.check(
     "copy, comparing against it would prove nothing",
 )
 
+# Owner order 2026-12-15: every optional entity role the integration has a key
+# for is published as a slot of ``setup_topology``, so a card or dashboard can
+# adopt the reading the moment an install assigns it. The roles are the union
+# of two rules -- every entity picker the options flow draws, and every
+# ``const.CONF_*_ENTITY``/``_ENTITIES`` name -- and each is a ``_SLOTS`` row or
+# listed here with the reason it is deliberately unpublished. A row dropped
+# from ``_SLOTS`` leaves its key in neither and turns this red.
+_TARIFF = "a price input, not a reading of the plant: no place on any layout"
+_LIST = "a list of entities; a slot holds exactly one"
+_HOUSEHOLD = "the household's plans, not a reading of the plant"
+_MODE_BOUND = (
+    "a control write target bound to the control mode chosen beside it on "
+    "its options page, which assign_entity cannot set"
+)
+_UNPUBLISHED_ROLES = {
+    const.CONF_PRICE_ENTITY: _TARIFF,
+    const.CONF_GRID_FEE_ENTITY: _TARIFF,
+    const.CONF_PV_EXPORT_PRICE_ENTITY: _TARIFF,
+    const.CONF_HYBRID_SOURCE_COST_ENTITY: _TARIFF,
+    const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY:
+        "the hybrid source has no drawn place on any catalog layout",
+    const.CONF_WEATHER_ENTITY: "a forecast service, not a probe on the plant",
+    const.CONF_PV_FORECAST_ENTITIES: _LIST,
+    const.CONF_ROOM_TEMPERATURE_ENTITIES: _LIST,
+    const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: _LIST,
+    const.CONF_HOLIDAY_CALENDAR_ENTITY: _HOUSEHOLD,
+    const.CONF_AWAY_PRESENCE_ENTITY: _HOUSEHOLD,
+    const.CONF_AWAY_RETURN_ENTITY: _HOUSEHOLD,
+    const.CONF_SPACE_SETPOINT_ENTITY: _MODE_BOUND,
+    const.CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY: _MODE_BOUND,
+    const.CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY: _MODE_BOUND,
+    const.CONF_DHW_SETPOINT_ENTITY: _MODE_BOUND,
+    const.CONF_SPACE_HYSTERESIS_ENTITY: _MODE_BOUND,
+    const.CONF_DHW_HYSTERESIS_ENTITY: _MODE_BOUND,
+    const.CONF_HEAT_CURVE_DISPLACE_ENTITY: _MODE_BOUND,
+    const.CONF_COMPRESSOR_FREQ_ENTITY: _MODE_BOUND
+    + "; its reading is compressor_freq_sensor, which is a slot",
+}
+_role_pickers = {
+    row.key
+    for row in config_flow._OPTION_FIELDS
+    if isinstance(row.widget, config_flow.selector.EntitySelector)
+}
+_role_consts = {
+    getattr(const, _n)
+    for _n in dir(const)
+    if _n.startswith("CONF_")
+    and (_n.endswith("_ENTITY") or _n.endswith("_ENTITIES"))
+}
+_roles = _role_pickers | _role_consts
+R.check(
+    "the role census sees both rules' members",
+    const.CONF_COMPRESSOR_FREQ_SENSOR in _role_pickers
+    and const.CONF_AWAY_RETURN_ENTITY in _role_consts
+    and len(_role_pickers) > len(topology.ASSIGNABLE_KEYS),
+    "the census's own precondition: a rule that returned nothing would make "
+    "every check below vacuous",
+)
+R.check(
+    "every optional entity role is a setup slot or deliberately unpublished",
+    _roles == set(topology.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES),
+    f"unplaced: {sorted(_roles - set(topology.ASSIGNABLE_KEYS) - set(_UNPUBLISHED_ROLES))}; "
+    f"stale: {sorted((set(topology.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES)) - _roles)}",
+)
+R.check(
+    "no role is both a slot and listed as unpublished",
+    not (set(topology.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES)),
+    f"{sorted(set(topology.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES))}",
+)
+R.check(
+    "every slot's options picker reads the slot's own domains or a narrower set",
+    all(
+        set(row.widget.config["filter"][0]["domain"])
+        <= set(topology.ASSIGNABLE_KEYS[row.key])
+        for row in config_flow._OPTION_FIELDS
+        if row.key in topology.ASSIGNABLE_KEYS
+        and isinstance(row.widget, config_flow.selector.EntitySelector)
+    ),
+    "a picker offering a domain the assign service refuses is two lists",
+)
+
+# The D12 matrix for the slots the owner order added (R11-OWNER-TOPOLOGY-ROLE-
+# SLOTS): over every layout cell describe_setup's place map reads -- zones,
+# hot water, every valve mode, wood furnace, buffer store or none, each
+# emitter, the wood coil -- each added slot appears exactly where a slot that
+# predates it shares its place (the place is drawn), the valve's write target
+# only in smart-write mode, empty when unassigned and never fabricated, with
+# its slot's domains. Null control: assigning every added key changes nothing
+# but those slots' own entity fields.
+_ADDED_SLOT_KEYS = (
+    const.CONF_FLOW_METER_ENTITY, const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
+    const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, const.CONF_THERMAL_POWER_ENTITY,
+    const.CONF_HEAT_PUMP_DUTY_ENTITY, const.CONF_HEAT_ENERGY_ENTITY,
+    const.CONF_COP_ENTITY, const.CONF_COMPRESSOR_FREQ_SENSOR,
+    const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+    const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
+    const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+    const.CONF_HOUSE_FLOW_METER_ENTITY, const.CONF_HOUSE_SUPPLY_TEMP_ENTITY,
+    const.CONF_HOUSE_RETURN_TEMP_ENTITY, const.CONF_SPACE_PUMP_ENTITY,
+    const.CONF_INDOOR_HUMIDITY_ENTITY, const.CONF_BUFFER_ROOM_TEMP_ENTITY,
+    const.CONF_MIXING_VALVE_WRITE_ENTITY, const.CONF_VVC_PUMP_ENTITY,
+    const.CONF_DHW_INLET_ENTITY, const.CONF_DHW_DISINFECTION_SWITCH_ENTITY,
+)
+R.check(
+    "every added slot key is a slot",
+    set(_ADDED_SLOT_KEYS) <= set(topology.ASSIGNABLE_KEYS)
+    and len(set(_ADDED_SLOT_KEYS)) == len(_ADDED_SLOT_KEYS),
+)
+_d12_cells = list(itertools.product(
+    (const.TWO_ZONE_MODE_OFF, const.TWO_ZONE_MODE_ON),
+    (False, True),  # hot water
+    tuple(mixing_valve.SELECTABLE_MODES),
+    (False, True),  # wood furnace
+    (0, 500),  # buffer litres: none, a store
+    ("floor", "radiators"),  # lower-zone emitter
+    (False, True),  # wood coil
+))
+_d12_bad: list[str] = []
+_d12_places_seen: set[str] = set()
+for _tz, _dhw, _vm, _wood, _buf, _emit, _coil in _d12_cells:
+    _cfg = {
+        const.CONF_TWO_ZONE_MODE: _tz,
+        const.CONF_DHW_ENABLED: _dhw,
+        const.CONF_MIXING_VALVE_MODE: _vm,
+        const.CONF_WOOD_FURNACE_ENABLED: _wood,
+        const.CONF_BUFFER_TANK_VOLUME: _buf,
+        const.CONF_LOWER_EMITTER: _emit,
+        const.CONF_DHW_WOOD_COIL_ENABLED: _coil,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top" if _wood else None,
+    }
+    _cell = f"{_tz}/{_dhw}/{_vm}/{_wood}/{_buf}/{_emit}/{_coil}"
+    _bare = topology.describe_setup(_cfg)
+    _old = [sl for sl in _bare["slots"] if sl["key"] not in _ADDED_SLOT_KEYS]
+    _drawn = {sl["place"] for sl in _old}
+    _d12_places_seen |= _drawn
+    for _key, _place, _label, _domains, _class in topology._SLOTS:
+        if _key not in _ADDED_SLOT_KEYS:
+            continue
+        _got = [sl for sl in _bare["slots"] if sl["key"] == _key]
+        _want = _place in _drawn and (
+            _key != const.CONF_MIXING_VALVE_WRITE_ENTITY
+            or _vm == mixing_valve.MODE_SMART_WRITE
+        )
+        if bool(_got) != _want:
+            _d12_bad.append(f"{_cell}: {_key} shown={bool(_got)} want={_want}")
+        elif _got and (
+            _got[0]["entity"] is not None
+            or _got[0]["domains"] != list(topology.ASSIGNABLE_KEYS[_key])
+            or _got[0]["place"] != _place
+        ):
+            _d12_bad.append(f"{_cell}: {_key} published {_got[0]}")
+    _full = topology.describe_setup(
+        {**_cfg, **{k: f"sensor.{k}" for k in _ADDED_SLOT_KEYS}}
+    )
+    _strip = lambda d: {  # noqa: E731
+        **d,
+        "slots": [
+            {**sl, "entity": None} if sl["key"] in _ADDED_SLOT_KEYS else sl
+            for sl in d["slots"]
+        ],
+    }
+    if _strip(_full) != _bare:
+        _d12_bad.append(f"{_cell}: assigning the added keys moved more than their slots")
+    for sl in _full["slots"]:
+        if sl["key"] in _ADDED_SLOT_KEYS and sl["entity"] != f"sensor.{sl['key']}":
+            _d12_bad.append(f"{_cell}: {sl['key']} lost its assignment")
+R.check(
+    f"the added slots follow their places over all {len(_d12_cells)} D12 cells",
+    not _d12_bad,
+    "; ".join(_d12_bad[:5]),
+)
+R.check(
+    "the D12 cells reach every place an added slot is homed at, and its absence",
+    {p for k, p, *_ in topology._SLOTS if k in _ADDED_SLOT_KEYS} <= _d12_places_seen
+    and any(
+        sl["key"] == const.CONF_VVC_PUMP_ENTITY
+        for sl in topology.describe_setup({const.CONF_DHW_ENABLED: True})["slots"]
+    )
+    and not any(
+        sl["key"] == const.CONF_VVC_PUMP_ENTITY
+        for sl in topology.describe_setup({const.CONF_DHW_ENABLED: False})["slots"]
+    ),
+    "the census's own precondition: a matrix that never drew the hot-water "
+    "tank, or never hid it, would pass its presence check vacuously",
+)
+
 # #1067 W1067-G5: the pump's own disinfection switch and its observe/control
-# mode, on the hot_water_tank page. Options-only on the same precedent as the
-# pump slots above; the picker offers the two writable flag domains, not the
-# read-only ones, because control mode turns it on and off.
+# mode, on the hot_water_tank page. The switch is a card slot at the hot water
+# tank; the mode is a choice, not an entity, so it is none. The picker offers
+# the two writable flag domains, not the read-only ones, because control mode
+# turns it on and off.
 _dis_flow = options(FakeEntry(options={const.CONF_TIBBER_TOKEN: "t"}))
 _dis_flow.hass = FakeHass()
 _dis_schema = asyncio.run(_dis_flow.async_step_hot_water_tank(None))["data_schema"]
@@ -8361,8 +8531,8 @@ for _key in (const.CONF_DHW_DISINFECTION_SWITCH_ENTITY, const.CONF_DHW_DISINFECT
         "a required field here would break every existing install on save",
     )
     R.check(
-        f"{_key} is options-only, not a card slot",
-        _key not in topology.ASSIGNABLE_KEYS,
+        f"{_key} is a card slot exactly when it names an entity",
+        (_key in topology.ASSIGNABLE_KEYS) == _key.endswith("_entity"),
     )
 R.check(
     "the disinfection switch can be cleared again once set",
