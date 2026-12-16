@@ -61025,9 +61025,7 @@ R.check(
 # WRITES to the user's heat pump had never been driven.
 R.section("W5-G8 h: the repair flow and the away instant (#195)")
 
-from heatpump_optimizer import repairs as _g8_rep  # noqa: E402
-# The fix flow clears its issue through issues.clear_issue, the module owning the registry edge.
-from heatpump_optimizer import issues as _g8_issues  # noqa: E402
+from heatpump_optimizer import issues as _g8_issues, repairs as _g8_rep  # noqa: E402
 from heatpump_optimizer import datetime as _g8_dtmod  # noqa: E402
 from heatpump_optimizer import topology as _g8_topo  # noqa: E402
 from heatpump_optimizer.setpoint_check import ISSUE_DHW as _G8_I_DHW  # noqa: E402
