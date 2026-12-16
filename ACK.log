@@ -1,0 +1,1 @@
+ack 1 1797461497 NOTE Context (orchestrator): #4297 holds a Fix review: merge at 7679b3c3 (probe/rev-4297-b373df3c df9bc413). Keep your change to the conflict resolution only (tests/card.mjs and any driver-resolved files), so the reviewer's verdict carries on the resolution delta; touch no production code.
