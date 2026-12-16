@@ -35796,7 +35796,7 @@ _fl_expected_curve = flow_lift.curve_supply_temp(
 # a residual pinned at the clamp cannot say which curve produced it.
 _fl_fold_supply = _fl_expected_curve + 6.0
 _fl_fold_ok._flow_bias.observe_temps(_fl_fold_supply)
-_fold_flow_lift(_fl_fold_ok, _T6)
+_fold_flow_lift(_fl_fold_ok, _T6, _fl_fold_ok._commanded_split())
 R.check(
     "the control: a space-dominant interval with a fresh supply reading folds",
     _fl_fold_ok._flow_bias.samples == 1,
@@ -35863,7 +35863,7 @@ for _fl_name, _fl_kwargs, _fl_mutate in (
     _fl_blocked = _fl_coord(**_fl_kwargs)
     if _fl_mutate is not None:
         _fl_mutate(_fl_blocked)
-    _fold_flow_lift(_fl_blocked, _T6)
+    _fold_flow_lift(_fl_blocked, _T6, _fl_blocked._commanded_split())
     R.check(
         f"with {_fl_name} nothing folds",
         _fl_blocked._flow_bias.samples == 0
@@ -35879,14 +35879,14 @@ _fl_valve = {}
 for _fl_zone in ("off", "on"):
     for _fl_mode in ("none", "manual", "smart_read", "smart_write"):
         _fl_v = _fl_coord(two_zone_mode=_fl_zone, mixing_valve_mode=_fl_mode)
-        _fold_flow_lift(_fl_v, _T6)
+        _fold_flow_lift(_fl_v, _T6, _fl_v._commanded_split())
         _fl_valve[(_fl_zone, _fl_mode)] = _fl_v._flow_bias.samples
 # The other end of the learner's range: a bias already on its clamp, learned
 # before the valve was configured, is held as it was, not moved.
 _fl_clamped = _fl_coord(two_zone_mode="off", mixing_valve_mode="manual")
 _fl_clamped._flow_bias.observe(_fl_expected_curve - 50.0, _fl_expected_curve)
 _fl_held = _fl_clamped._flow_bias.as_dict()
-_fold_flow_lift(_fl_clamped, _T6)
+_fold_flow_lift(_fl_clamped, _T6, _fl_clamped._commanded_split())
 _fl_valve["clamped held"] = (
     _fl_clamped._flow_bias.as_dict() == _fl_held
     and abs(_fl_held["bias_k"]) == flow_lift.FLOW_BIAS_CLAMP_K
@@ -78885,7 +78885,7 @@ R.check(
 _cf_fl = _cf_coord()
 _cf_learn(_cf_fl, 2.2)
 _cf_fl._flow_bias.observe_temps(35.0)
-_fold_flow_lift(_cf_fl, _T6)
+_fold_flow_lift(_cf_fl, _T6, _cf_fl._commanded_split())
 R.check(
     "the flow-lift fold takes the same floor: a 14 kW nameplate at 2.2 kW folds",
     _cf_fl._flow_bias.samples == 1,
@@ -78909,7 +78909,7 @@ def _cf_fl_window(dhw_h, space_h):
         *([_cf_he.Segment(start, _cf_he.DHW)] if dhw_h else []),
         _cf_he.Segment(_T6 - timedelta(hours=space_h), _cf_he.SPACE),
     ]
-    _fold_flow_lift(coord, _T6)
+    _fold_flow_lift(coord, _T6, coord._commanded_split())
     return coord._commanded_split(), meter.attribution(coord._commanded_split()), coord._flow_bias.samples
 
 
@@ -79397,7 +79397,7 @@ def _df_coord3(warm):
     coord._current_state.outdoor_temperature = 8.0
     coord._learn_measured_cop(coord._accuracy.draw)
     coord._flow_bias.observe_temps(35.0)
-    _fold_flow_lift(coord, _T6)
+    _fold_flow_lift(coord, _T6, coord._commanded_split())
     view = _cf_diag._coordinator_snapshot(coord)["cop_learner"]
     return coord._cop_samples, coord._flow_bias.samples, view["power_floor_kw"], view["last_refusal"]
 
@@ -79424,7 +79424,7 @@ def _df_fl_at(warm, under_kw):
     coord._current_action = {"power": floor - under_kw, "dhw_power": 0.0}
     coord._current_state.outdoor_temperature = 8.0
     coord._flow_bias.observe_temps(35.0)
-    _fold_flow_lift(coord, _T6)
+    _fold_flow_lift(coord, _T6, coord._commanded_split())
     return round(floor, 9), coord._flow_bias.samples
 
 
@@ -87786,7 +87786,7 @@ def _cv_room_air(latch):
     f._current_state.outdoor_temperature = -10.0
     f._flow_bias.observe_temps(30.0)
     before = f._flow_bias.samples
-    _cv_cm._fold_flow_lift(f, dt_util.now())
+    _cv_cm._fold_flow_lift(f, dt_util.now(), f._commanded_split())
     out["flow_bias_folds"] = f._flow_bias.samples - before
     return out
 
@@ -105318,7 +105318,7 @@ def _uc_flow(rise, dhw_kw=0.0, observed=False):
         m.dwell.observe(t0, _uc_he.SPACE, t0)
         m.cycle = (t0, t0 + _lf_td(minutes=30))
     c._flow_bias.observe_temps(flow_lift.curve_supply_temp(c._thermal_model, -5.0, c.target_temperature) + 6.0)
-    _fold_flow_lift(c, _T6)
+    _fold_flow_lift(c, _T6, c._commanded_split())
     return c._flow_bias.samples, round(c._flow_bias.bias_k, 6)
 
 

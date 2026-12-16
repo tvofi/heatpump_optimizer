@@ -944,7 +944,7 @@ def _cop_fold_blocked(coord: Any) -> bool:
     )
 
 
-def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float] | None = None) -> None:
+def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> None:
     """#1067: fold this interval's supply-vs-curve residual into the bias.
 
     Six gates, and each is somebody else's question already answered:
@@ -969,7 +969,7 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float] | None
     the one place a cycle's observations are booked, gives every observer the
     cycle's timestamp so none can disagree about when "this cycle" was.
 
-    ``split``: the closed interval's plan split, which the supply describes (#3760); ``None`` the plan in force.
+    ``split``: the closed interval's plan split, which the supply describes, not the plan in force (#3760).
     """
     del now  # the fold is not time-weighted; see the docstring
     ctx = getattr(coord, "_ctx", coord)
@@ -979,7 +979,6 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float] | None
     params = ctx._thermal_params
     if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.two_zone_enabled:
         return
-    split = coord._commanded_split() if split is None else split
     if split[0] + split[1] < draw_range.power_floor_kw(coord._accuracy.draw, params):
         return
     # An unplanned charge runs the supply at the tank's charge temperature (#3760).
@@ -1368,9 +1367,8 @@ def _settle_interval_diag(
     if diag is None or sample.actual_temp is None:
         return
     ctx = getattr(coord, "_ctx", coord)
-    meter, split = heat_energy.meter_of(coord), _planned_split(pending)
-    a = meter.attribution(split)  # an unplanned charge drew the whole meter into the tank (#3760)
-    share = 0.0 if meter.unplanned_charge(split) else draw_range.space_share(a.space, a.dhw)
+    # The meter's own booking: the hot water's share, all of it on an unplanned charge (#3760).
+    share = 1.0 - heat_energy.meter_of(coord).booked_dhw_share(_planned_split(pending))
     coord._last_interval_record = {
         "when": now.isoformat(timespec="seconds"),
         "state": diag["state"],
@@ -9677,7 +9675,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         value = finite_float(best[1]) if best is not None else None
         return value if value is not None and 0.0 <= value <= 100.0 else None
 
-    def _settle_defrost(self, sample: AccuracySample, window: Any, split: tuple[float, float] | None = None) -> None:
+    def _settle_defrost(self, sample: AccuracySample, window: Any, unplanned: bool = False) -> None:
         """Teach the derate from the interval that has just been settled.
 
         With a legible flag the derate learns from **measured duty**, in every
@@ -9719,8 +9717,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Carries 0-1 (item 0116e1a6): a pump that sets its own power draws
         # what it decides, so drawn over asked is no delivery ratio there.
         ignored = self._measured_cop.scale_response == draw_range.ASK_IGNORED
-        unplanned = heat_energy.meter_of(self).pending_unplanned_charge(split)  # the settled split's: a tank charge (#3760)
-        if ratio is not None and in_frost_band(outdoor) and not _cop_fold_blocked(self) and self._learning_frozen(
+        if ratio is not None and in_frost_band(outdoor) and not _cop_fold_blocked(self) and self._learning_frozen(  # a tank charge is no ratio (#3760)
                 sample=learning_freeze.Sample.DELIVERED_RATIO, evidence=learning_freeze.Evidence(unplanned_charge=unplanned, ask_ignored=ignored)) is None:
             self._defrost.observe(outdoor, sample.humidity, ratio)
 
@@ -9820,7 +9817,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # above is set — open window, external heat, pump fault, or
                 # an unusable indoor sensor. Energy below is still
                 # accumulated: it really was drawn.
-                if _accuracy_freeze_allows_sample(indoor_frozen, heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"))):
+                unplanned = heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"))  # #3760: one verdict per interval
+                if _accuracy_freeze_allows_sample(indoor_frozen, unplanned):
                     self._accuracy.record(sample)
                 self._accumulate_energy(sample, elapsed, pending)
 
@@ -9832,7 +9830,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # other reason — "defrosting" alone is exempted, because
                 # that interval is the derate's own evidence (#944).
                 if power_frozen in (None, "defrosting"):
-                    self._settle_defrost(sample, defrost_window, pending.get("split"))
+                    self._settle_defrost(sample, defrost_window, unplanned)
 
         self._pending_prediction = {
             "when": now,
