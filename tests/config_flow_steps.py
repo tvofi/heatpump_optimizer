@@ -10200,6 +10200,17 @@ async def scenario_savings_flow_checks():
         and r_direct.get("description_placeholders", {}).get("currency") == "SEK",
         repr(r_direct.get("description_placeholders")),
     )
+    # The setup form saves through its own menu, so it carries no options-page after-save field; the
+    # options page built by the same _page_schema does (the null control).
+    setup_keys = {str(k) for k in r_direct["data_schema"].schema}
+    options_keys = {str(k) for k in config_flow._page_schema("scenario_savings", {}, FakeHass()).schema}
+    check(
+        "scenario_setup",
+        "happy",
+        "the setup scenario_savings form omits the after-save field the options page appends",
+        const.CONF_AFTER_SAVE not in setup_keys and const.CONF_AFTER_SAVE in options_keys,
+        f"setup={sorted(setup_keys)!r} options={sorted(options_keys)!r}",
+    )
 
     # 2. Ticked user step reaches scenario_savings; submitting False declines both and skips field validation (N15)
     ha_storage._DISK.clear()
