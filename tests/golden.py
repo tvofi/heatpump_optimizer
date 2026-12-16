@@ -925,6 +925,13 @@ def coordinator_scenarios() -> dict[str, dict]:
             "system_identification_enabled": True,
             "compressor_cycling_cost": 0.5,
         },
+        "coord_pv_forecast_sensor": {
+            **base,
+            "pv_enabled": True,
+            "pv_peak_kw": 8.0,
+            "pv_export_price": 0.3,
+            "pv_forecast_entities": ["sensor.pv_forecast"],
+        },
     }
 
 
@@ -978,13 +985,32 @@ def capture_coordinator(config: dict) -> dict:
 
 
 def _capture_coordinator(config: dict) -> dict:
-    from harness import FakeEntry, FakeHass
+    from harness import FakeEntry, FakeHass, FakeState
     from heatpump_optimizer.coordinator import (
         HeatPumpOptimizerCoordinator,
         _with_sensor_advisor,
     )
 
     hass = FakeHass()
+    for eid in config.get("pv_forecast_entities") or ():
+        t0 = START.replace(tzinfo=SCENARIO_ZONE)
+        hass.states.set(
+            eid,
+            FakeState(
+                "0",
+                attributes={
+                    "detailedForecast": [
+                        {
+                            "period_start": (t0 + timedelta(minutes=30 * i)).isoformat(),
+                            "pv_estimate": round(max(0.0, 5.0 * math.sin(math.pi * (i - 12) / 24.0)), 3)
+                            if 12 <= i <= 36 else 0.0,
+                        }
+                        for i in range(48)
+                    ]
+                },
+                last_updated=t0,
+            ),
+        )
     entry = FakeEntry(data=config)
     coord = HeatPumpOptimizerCoordinator(hass, entry)
 
