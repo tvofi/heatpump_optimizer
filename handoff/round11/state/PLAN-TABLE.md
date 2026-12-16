@@ -395,7 +395,7 @@ gantt
 | R11-OWNER-SETUP-PROCESS-VIEW | CORE | 5 | not-started | - | opus/opus | - | Owner order (2026-12-15, folded into round 11): investigate, design and build a generalized, dynamic process view of the configured plant, a P&ID-style mimic... |  |
 | R11-HOTFIX-REPLAY-CYCLE-COST | CORE | 1 | not-started | - | opus/opus | - | tests/replay.py's cycle_cost check fails one fixture at a time on the same SHA across reruns (see hotfix_by evidence); tests / nightly-status is also red on... |  |
 | R11-OWNER-TWO-TANK-COUPLING-COP | CORE | 2 | not-started | - | opus/opus | - | Owner order (2026-12-15, folded into round 11): two gaps in how the valved store is modelled, found by comparing a week of the owner's measured data with the... |  |
-| R11-REPLAY-COST-CLASS-RULE | CORE | 1 | in-progress | - | opus/opus | - | Redesign the replay cycle-cost class rule in tests/replay.py so the replay lane stays sensitive to a 2x cycle on every runner class while absorbing measured,... |  |
+| R11-REPLAY-COST-CLASS-RULE | CORE | 1 | carries-open | - | opus/opus | - | Redesign the replay cycle-cost class rule in tests/replay.py so the replay lane stays sensitive to a 2x cycle on every runner class while absorbing measured,... |  |
 
 ## ETA
 
