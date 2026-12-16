@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.11
+# claims-for: 10.4.12
 #
-# v10.4.11: user solar forecast sensor option and two-zone lower-zone learner. The stamp empties the list; the
+# v10.4.12: self-priced descended coil arms and the hot-water learner barrier. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
