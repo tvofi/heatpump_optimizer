@@ -8,3 +8,4 @@
 1797433222 HB alive
 1797433827 HB alive
 1797434431 HB alive
+1797434816 DONE ciproxy 4296 r2: VERDICT FAIL (run.sh rc=1, tests/stress.py); selftests rc=0; result pushed to ciproxy/4296-416ae3a4-r2
