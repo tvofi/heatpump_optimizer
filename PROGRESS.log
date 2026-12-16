@@ -9,3 +9,4 @@
 1797457696 CKPT stale pin dropped; pin-killed re-running snapshot 164ba1f67048
 1797457978 HB alive
 1797458582 HB alive
+1797458990 CKPT scoped scripts green, kernels green; waiting on pin-killed snapshot 6621460e7f06
