@@ -448,6 +448,7 @@ def _avoid_priced_switches(
     objective: Callable[..., float],
     p_max: float,
     incumbent: tuple[np.ndarray, np.ndarray, str],
+    wood_temps: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, str]:
     """Try one hot-water plan placed where no priced switch follows it.
 
@@ -459,6 +460,7 @@ def _avoid_priced_switches(
     incumbent holds its. A refused candidate leaves the incumbent's
     requirement and availability in place. Not on a combi store, whose
     hot-water plan is a feasibility repair and never a scored candidate.
+    Built at ``wood_temps`` where given, else at the zero-power coil forecast.
     """
     space, dhw, _ = incumbent
     stops = _priced_stops(opt)
@@ -472,8 +474,8 @@ def _avoid_priced_switches(
     try:
         ban = duty_legs.switch_ban(shipped, stops, floor, _leg_rule(opt))
         plan, requirement = _dhw_build(
-            planner, h, p_max,
-            wood_temps=planner._dhw_coil_wood_forecast(h), placement_ban=ban,
+            planner, h, p_max, placement_ban=ban,
+            wood_temps=planner._dhw_coil_wood_forecast(h) if wood_temps is None else wood_temps,
         )
         forced_on = (
             np.zeros(ban.shape, dtype=bool) if h.dhw_pins is None
@@ -744,25 +746,6 @@ def _padded_mask(mask: Any, n_steps: int) -> np.ndarray | None:
     head = np.asarray(mask, dtype=bool)[:n_steps]
     head = np.pad(head, (0, n_steps - head.size))
     return head if bool(np.any(head)) else None
-
-
-def _space_breach_due(
-    power_caps_extra: np.ndarray | None,
-    space_blocked: bool,
-    off_steps: np.ndarray | None,
-    n_steps: int,
-) -> bool:
-    """Whether the plan must publish the space floor-breach figure (#1910).
-
-    True for an external cap, a blocked mode channel, or a quiet Off
-    window: all three are the same question — how far below its floor did
-    a bound the plan accepted push the house.
-    """
-    return (
-        power_caps_extra is not None
-        or space_blocked
-        or _padded_mask(off_steps, n_steps) is not None
-    )
 
 
 def _publish_quiet_actions(
@@ -1384,17 +1367,6 @@ _COMFORT_FLOOR_L1 = 2.0
 # averages two zones rather than summing them.
 _COMFORT_PULL_SINGLE_ZONE = 0.025
 _COMFORT_PULL_TWO_ZONE = 0.0125
-
-# Every candidate the seam is handed is refined; the refined count is derived
-# from the candidate list itself, not from a separate constant. A fixed cut
-# used to sit here (_MULTI_START_SOLVES = 4) and, per the comment R1-D0-02
-# then carried, "every candidate is now refined" -- an invariant a later fix
-# in the same class silently broke: #1295's warm start hands a FIFTH candidate
-# on every production cycle, and the cut discarded the worst-scoring
-# structural seed (R6 D0-02, #1378, measured at 80/80 cells). The extra
-# refinement is one short L-BFGS-B run of a lead that converges almost
-# immediately, and the stress gate's per-scenario budgets police the runtime,
-# exactly as they did for the 2->4 raise.
 
 # The low-energy bang-bang seed (R1-D0-01): the historical candidates all
 # anchored to the same TOTAL energy (the baseline's), and on
@@ -2171,6 +2143,65 @@ def _dhw_shortfall_k(requirement: Any, trajectory: Any) -> float:
     return 0.0 if requirement is None or trajectory is None else float(np.max(hot_water_gaps(requirement, trajectory), initial=0.0))
 
 _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price itself at its own walk
+_DESCENDED_PRICING_ROUNDS = 6  #: outer space+dhw rounds for descended arms before fixed-space re-pricing
+
+
+def _coopt_due(arm: str, wood: np.ndarray | None) -> bool:
+    """Whether ``_co_optimize`` runs for ``arm`` given entry ``wood`` (skipped on descended coil arms)."""
+    return arm == _OFF or wood is None
+
+
+def _self_priced_rounds(
+    opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, space_of: Callable[..., Any],
+    p_max: float, plan: tuple[np.ndarray, np.ndarray, str], ban: Any,
+) -> SimpleNamespace:
+    """Descended-arm self-pricing rounds on a coil; ships last round (or unchanged schedule) with requirement set."""
+    space, dhw, status = plan
+    walked, score = _walk_inputs(opt, space, dhw, p_max), None
+    for step in range(_DESCENDED_PRICING_ROUNDS + 3):
+        headroom = duty_legs.space_headroom(p_max, dhw, opt._space_avail, _duty_floor(opt))
+        assert (wt := planner._dhw_coil_wood_forecast(h, walked[2], walked[1])) is not None
+        built, requirement = _dhw_build(
+            planner, h, p_max, space_demand=np.where((dhw > 1e-6) & (space >= headroom - 1e-3), p_max, space),
+            wood_temps=wt, placement_ban=ban)
+        if np.array_equal(built.schedule, dhw):
+            dhw = built.schedule
+            break
+        dhw = built.schedule
+        space, status, score = space_of(dhw, space) if step < _DESCENDED_PRICING_ROUNDS else (space, status, None)
+        prior, walked = walked, _walk_inputs(opt, space, dhw, p_max)
+        assert (wt_after := planner._dhw_coil_wood_forecast(h, walked[2], walked[1])) is not None
+        if (np.allclose(walked[1], prior[1], atol=1e-4) or step >= _DESCENDED_PRICING_ROUNDS) and np.allclose(
+                wt_after, wt, atol=1e-2):
+            break
+    else:
+        _LOGGER.debug("Descended hot water unconverged: W moved %.6f", np.max(np.abs(np.r_[walked[1:]] - np.r_[prior[1:]])))
+    opt._dhw_requirement = requirement
+    return SimpleNamespace(score=score, plan=(space, dhw, status), requirement=requirement,
+                           draws=built.draw_rates, walked=walked, avail=opt._space_avail)
+
+
+def _self_priced_descent(
+    opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, space_of: Callable[..., Any],
+    objective: Callable[..., float], p_max: float, plan: tuple[np.ndarray, np.ndarray, str],
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, str]:
+    """A descended arm's self-priced walk on a coil, never withdrawn: loop A, switch candidate at W, loop B."""
+    kept = _self_priced_rounds(opt, h, planner, space_of, p_max, plan, None)
+    moved = _avoid_priced_switches(
+        opt, h, planner, space_of, objective, p_max, kept.plan,
+        wood_temps=planner._dhw_coil_wood_forecast(h, kept.walked[2], kept.walked[1]),
+    )
+    if moved is not kept.plan:
+        assert (stops := _priced_stops(opt)) is not None
+        ban = duty_legs.switch_ban(kept.walked[0], stops, _duty_floor(opt), _leg_rule(opt))
+        cand = _self_priced_rounds(opt, h, planner, space_of, p_max, moved, ban)
+        kept_score = float(objective(*kept.plan[:2], None, kept.avail)) if kept.score is None else kept.score
+        cand_score = float(objective(*cand.plan[:2], None, cand.avail)) if cand.score is None else cand.score
+        if _hot_water_better(opt, h, cand.draws, (kept_score, *kept.plan[:2], kept.requirement),
+                             (cand_score, *cand.plan[:2], cand.requirement)):
+            return (*cand.walked, cand.plan[2])
+    opt._space_avail, opt._dhw_requirement = kept.avail, kept.requirement
+    return (*kept.walked, kept.plan[2])
 
 
 def _published_walk(
@@ -2180,9 +2211,12 @@ def _published_walk(
     """An arm's published (space, dhw, heat, status): past the priced-switch candidate, at W. The all-off arm on
     a coil (an entry ``wood`` forecast) builds at the coil read of its last walk inputs and re-scopes until W
     repeats, so the build it ships, its own last, is priced at the pair it publishes. If W does not repeat within
-    the rounds it returns ``None``: the arm is withdrawn, never ranked (D0-s3-02)."""
+    the rounds it returns ``None``: the arm is withdrawn, never ranked (D0-s3-02). A descended arm on a coil
+    prices itself through :func:`_self_priced_descent` and is never withdrawn."""
     space, dhw, status = plan
     if arm != _OFF or wood is None:
+        if wood is not None:
+            return _self_priced_descent(opt, h, planner, space_of, objective, p_max, plan)
         space, dhw, status = _avoid_priced_switches(opt, h, planner, space_of, objective, p_max, plan)
         return (*_walk_inputs(opt, space, dhw, p_max), status)
     walked = _walk_inputs(opt, space, dhw, p_max)
@@ -5124,9 +5158,7 @@ class HeatPumpOptimizer:
         carries the resolved per-step quiet actions beside it, for the plan
         sensor to draw.
         """
-        if _space_breach_due(
-            power_caps_extra, space_blocked, off_steps, n_steps
-        ):
+        if power_caps_extra is not None or space_blocked or _padded_mask(off_steps, n_steps) is not None:
             trajectory = np.asarray(
                 result.sensor_trajectory(self.model.params.two_zone_enabled),
                 dtype=float,
@@ -6009,10 +6041,12 @@ class HeatPumpOptimizer:
             """One descent arm through every stage call, the hot-water re-plans and the published walk."""
             space_of = partial(solve_space, arm=arm)
             space, status, best_score = space_of(optimal_dhw, None, first=first)
-            space, dhw, status = self._co_optimize(
-                h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
-                solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
-            )
+            dhw = optimal_dhw
+            if _coopt_due(arm, entry_wood):
+                space, dhw, status = self._co_optimize(
+                    h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
+                    solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
+                )
             if (published := _published_walk(
                     self, h, planner, space_of, objective, p_max, (space, dhw, status), arm, entry_wood)) is None:
                 return None

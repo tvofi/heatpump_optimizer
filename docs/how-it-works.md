@@ -117,8 +117,15 @@ same hot-water re-plans, and ships only where its published simulation scores
 it lower. With a wood-tank coil its hot water is then planned again at the
 coil's reading of the very simulation that publishes it, round after round
 until that simulation repeats; if it has not settled within three rounds the
-all-off plan is dropped for that cycle and a refined plan ships. Either way the
-hot water is priced against the plan that ships. The all-off plan is
+all-off plan is dropped for that cycle and a refined plan ships. A refined
+coil plan skips the mid-step re-plan, starting from its entry solve to
+self-price its hot water the same way without withdrawal. It re-solves space
+and hot water for up to six rounds, then re-prices the hot water with the
+space plan held for up to three more; if that does not settle, it ships its
+last one. A hot-water placement moved away from a
+priced compressor switch is planned at that same coil reading, and re-priced
+with the move held if adopted. Either way the hot water is
+priced against the plan that ships. The all-off plan is
 there because every other one buys energy: on a day whose cheapest plan buys
 none, such as negative prices on a storage plant, a descent from the others
 can stop short of it. Each refined candidate costs one full solve on the
