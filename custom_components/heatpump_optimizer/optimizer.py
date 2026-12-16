@@ -5097,8 +5097,11 @@ class HeatPumpOptimizer:
         return comfort_targets, temp_min_bounds, temp_max_bounds, (comfort_floors, mold_floors, lifts)
 
     def _build_space_power_caps(
-        self, n_steps: int, power_caps_extra: np.ndarray | None,
-        space_blocked: bool, off_steps: np.ndarray | None = None,
+        self,
+        n_steps: int,
+        power_caps_extra: np.ndarray | None,
+        space_blocked: bool,
+        off_steps: np.ndarray | None = None,
     ) -> tuple[bool, np.ndarray | None, np.ndarray | None]:
         """The per-step space-power ceiling, and whether the valve throttles."""
         # Per-step ceiling on space power, lowered by the buffer-cap loop
@@ -5106,7 +5109,9 @@ class HeatPumpOptimizer:
         # guard and shadow solves). It exists only when a valve can charge
         # the tank OR extra caps were supplied, so every no-valve, no-cap
         # install stays byte-for-byte identical.
-        throttling = mixing_valve.is_throttling(self.model.params.mixing_valve_mode)
+        throttling = mixing_valve.is_throttling(
+            self.model.params.mixing_valve_mode
+        )
         p_max = self.model.params.max_electrical_power
         power_caps: np.ndarray | None = None
         caps_extra_arr: np.ndarray | None = None
@@ -5160,7 +5165,10 @@ class HeatPumpOptimizer:
         sensor to draw.
         """
         if power_caps_extra is not None or space_blocked or _padded_mask(off_steps, n_steps) is not None:
-            trajectory = np.asarray(result.sensor_trajectory(self.model.params.two_zone_enabled), dtype=float)
+            trajectory = np.asarray(
+                result.sensor_trajectory(self.model.params.two_zone_enabled),
+                dtype=float,
+            )
             # Trajectories carry n+1 entries with index 0 the *initial*
             # state — the same convention the objectives use (`room_t[1:]`
             # vs bounds). Judging the starting temperature against the cap
@@ -5362,13 +5370,18 @@ class HeatPumpOptimizer:
         outdoor_temps = weather.outdoor_temps
         humidity = weather.humidity
         schedule = np.asarray(result.power_schedule, dtype=float)
-        # The refusal check must simulate the same physics the
-        # objective did — with #53's profile active, flat internal
-        # gains would judge the caps on a trajectory the solve does
-        # not believe.
         _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
-            initial_state=initial_state, power_schedule=schedule, weather=weather,
-            dt_hours=dt, valve_targets=valve_targets, step_hours=step_hours)
+            initial_state=initial_state,
+            power_schedule=schedule,
+            weather=weather,
+            dt_hours=dt,
+            valve_targets=valve_targets,
+            # The refusal check must simulate the same physics the
+            # objective did — with #53's profile active, flat internal
+            # gains would judge the caps on a trajectory the solve does
+            # not believe.
+            step_hours=step_hours,
+        )
         if refused is None:
             return False
         changed, floor = False, _duty_floor(self)
@@ -5416,11 +5429,18 @@ class HeatPumpOptimizer:
         p_max = self.model.params.max_electrical_power
         for _ in range(_SAFETY_REPAIR_ROUNDS):
             if not self._tighten_buffer_caps(
-                weather, initial_state, result, power_caps, dt, valve_targets=valve_targets, step_hours=step_hours
+                weather, initial_state, result, power_caps, dt,
+                valve_targets=valve_targets,
+                step_hours=step_hours,
             ):
                 break
             extras = _cap_tighten_starts(
-                np.asarray(result.power_schedule, dtype=float), power_caps, prices, dt, p_max)
+                np.asarray(result.power_schedule, dtype=float),
+                power_caps,
+                prices,
+                dt,
+                p_max,
+            )
             # Extra seeds can only add basins now that every candidate is
             # refined (no refinement cut to displace them). Run both arms
             # anyway; seeds may only win.
@@ -5697,7 +5717,9 @@ class HeatPumpOptimizer:
         # Unpacked rather than accessed through ``h`` throughout: the body is
         # dense numpy, and ``h.prices * h.dt`` forty times over reads far worse
         # than the equations it is meant to express.
-        initial_state, prices, dt, n_steps = h.initial_state, h.prices, h.dt, h.n_steps
+        initial_state, prices, dt, n_steps = (
+            h.initial_state, h.prices, h.dt, h.n_steps
+        )
         weather = WeatherSeries.from_horizon(h)
         comfort_targets = h.comfort_targets
         solar_gains_per_step = h.solar_gains
@@ -5710,7 +5732,9 @@ class HeatPumpOptimizer:
         anticipatory_weights = self._anticipatory_weights(
             n_steps, dt, solar_gains_per_step, forecast_heat_loss_factors
         )
-        _space_traj, objective, objective_batch, paid_cost_of = self._solve_objectives(h)
+        _space_traj, objective, objective_batch, paid_cost_of = (
+            self._solve_objectives(h)
+        )
 
         # Initial guess: price-weighted, with the anticipatory weights reducing
         # power before solar periods.
@@ -5793,8 +5817,16 @@ class HeatPumpOptimizer:
             status = f"failed ({e})"
 
         # Simulate with optimal schedule, as received (``_shipped_and_received``)
-        room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, wood_temps, source_kw = _space_traj(
-            _shipped_and_received(self, optimal_power, None, None)[2])
+        (
+            room_temps,
+            slab_temps,
+            upper_temps,
+            lower_temps,
+            buffer_temps,
+            _,
+            wood_temps,
+            source_kw,
+        ) = _space_traj(_shipped_and_received(self, optimal_power, None, None)[2])
         # The achieved objective, for candidate comparison across valve
         # schedules. One extra evaluation, robust on the failure path too.
         achieved_objective = float(objective(optimal_power))
@@ -6619,8 +6651,16 @@ class HeatPumpOptimizer:
             state = self.model.simulate_step(
                 state, float(power_schedule[i]), outdoor_temps[i],
                 wind_speeds[i], precipitation[i], solar_radiation[i], dt,
-                external_heat_kw=float(external_heat_kw[i]) if external_heat_kw is not None else 0.0,
-                valve_target=float(valve_targets[i]) if valve_targets is not None else None,
+                external_heat_kw=(
+                    float(external_heat_kw[i])
+                    if external_heat_kw is not None
+                    else 0.0
+                ),
+                valve_target=(
+                    float(valve_targets[i])
+                    if valve_targets is not None
+                    else None
+                ),
                 humidity=_step_humidity(humidity, i),
                 source=None if second_source is None else second_source.at(i),
             )
