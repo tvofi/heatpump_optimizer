@@ -137,7 +137,9 @@
     ".claude/rules/*.md",
     ".claude/workflows/{audit,web}-*.js",
     ".claude/workflows/web-fragments.md",
-    ".cursor/rules/*.mdc"
+    ".cursor/rules/*.mdc",
+    ".agents/skills/*/SKILL.md",
+    ".agents/hooks.json"
    ]
   },
   {
