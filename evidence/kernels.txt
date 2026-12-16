@@ -1,0 +1,401 @@
+
+=== AI setup assistant (part 2: core + Design C) ===
+
+-- 1. Registry suggestible marks and assertion
+  ok   _F declares suggest field
+  ok   marked rows match design.md section 3 page-for-page
+  ok   every marked key has exactly one owning page
+  ok   zero never-suggestible keys are marked
+  ok   assertion refuses marked _ByHass row
+  ok   assertion refuses marked _Computed row
+  ok   assertion refuses TWO_ZONE_FIELDS without zone gate
+
+-- 2. Catalog gates, D12 matrix, and shape guard
+  ok   null control 3: full-feature catalog is subset of page fields
+  ok   null control 4: dropping DHW, wood, PV, or zone shrinks catalog
+  ok   DHW absent refuses tank key and volume with distinct classes
+  ok   combi key refused when combi disabled
+  ok   buffer registry-copy controls kill unmark and shape guard separately
+  ok   zone key refused by gate normally and by shape guard when gate removed
+  ok   wood and PV gates allow active rows and refuse gated or unmarked rows
+  ok   all never-suggestible rows (R2, plant shape, nameplate, money, enums, entities, heat_curve, away) refused
+  ok   validator rejects off-step, out-of-range, wrong-type, R2, unknown, layout without clamping
+  ok   parser rejects NaN/Infinity constants
+  ok   parser rejects > 12 items
+  ok   enumerated predicate domain corpus passes (N=53)
+
+-- 3. Tuning brief path table, privacy planted values, caps, and null control 7
+  ok   full-feature tuning brief <= 8 kB and prompt + brief <= 12 kB
+  ok   planted secrets absent by substring
+  ok   coordinates absent as numeric leaves down to 2 decimals
+  ok   unstored catalog key reads 'unset' rather than default
+  ok   roles carry booleans only and inputs carries integer count only
+  ok   null control 7: removing 'residual' row removes only that leaf
+  ok   wrong-type leaf refuses the brief
+  ok   setup brief <= 8kB and prompt <= 12kB
+  ok   setup parser accepts valid questionnaire levels and refuses layout/valve/PV/invalid enum
+
+-- 4. Hand-edit equality, atomic refusal, staging slot, setup, services, privacy
+  ok   hand-edit equality on hot_water_tank (dhw_daily_consumption)
+  ok   hand-edit equality on hot_water_pumps (vvc_lead_minutes)
+  ok   hand-edit equality on building (tank_room_temperature)
+  ok   hand-edit equality on building_preset (window_area)
+  ok   hand-edit equality on thermal_model (house_thermal_mass)
+  ok   hand-edit equality on thermal_model_zones (inter_zone_heat_transfer)
+  ok   hand-edit equality on tuning (price_weight)
+  ok   hand-edit equality on solar_pv (pv_system_efficiency)
+  ok   hand-edit equality on learning (comfort_learning_enabled)
+  ok   hand-edit equality on learning_features (outage_recovery_enabled)
+  ok   building save matches hand edit and preserves mapped wood/buffer entity slots
+  ok   multi-page atomic refusal: flow_curve_cop_enabled error leaves price_weight unwritten
+  ok   null control 5: restating stored values shows empty review and calls async_update_entry 0 times
+  ok   export_tuning_brief returns brief and prompt
+  ok   suggest_settings with stage=True returns accepted and stages nothing in options
+  ok   prompt, brief, answer, and reasons never appear in logs
+  ok   live staging slot opens review on init with staged notice
+  ok   single-use pop returns next init to normal menu
+  ok   expired slot (> 5 min) drops and shows normal menu
+  ok   unload clears staged slot
+  ok   finish_setup offers assistant_setup
+  ok   assistant_setup pre-fills quick_setup as suggested_value without persisting yet
+  ok   export_tuning_brief and suggest_settings registered as SupportsResponse.ONLY admin services
+  ok   control surface parity: service and options review accept/refuse identical keys
+  ok   null control 1: unused assistant leaves data, options, and diagnostics byte-identical
+  ok   custom catalog excludes custom_value, unknown widget, and false when-gate while keeping closed select
+  ok   joint shape guard, duplicate key, non-finite number, wrong-type select, and _same_value checked
+  ok   select brief block includes options
+  ok   brief scalar/enum/source/size-cap guards raise ValueError
+  ok   flow handles export/review/setup error branches and dynamic stored save cleanly
+  ok   admin services raise translated errors on ambiguity, brief failure, >12 items, and bad format
+  ok   boundary controls kill exact limits, unchanged tracking, summary placeholders, and empty-stage guard
+
+-- Mutation survivor kills
+  ok   survivor: brief cap accepts exactly the 8 kB cap
+  ok   survivor: brief cap refuses cap+1 bytes
+  ok   survivor: prompt cap accepts exactly the 12 kB cap
+  ok   survivor: prompt cap refuses cap+1 bytes
+  ok   survivor: brief config block marks an absent key unset
+  ok   survivor: brief config block keeps finite out-of-range number
+  ok   survivor: fractional step kept
+  ok   survivor: row without suggest attr is unmarked in catalog
+  ok   survivor: unmarked _ByHass row passes assertion
+  ok   survivor: marked non-suggestible widget refused
+  ok   survivor: duplicate marked key on two pages refused
+  ok   survivor: markdown link keeps text only
+  ok   survivor: _same_value tolerance is 1e-9 relative
+  ok   survivor: step grid with no minimum is anchored at 0
+  ok   survivor: shape_bool row reported
+  ok   survivor: shape_enum stored value reported
+  ok   survivor: shape_enum absent reports unset
+  ok   survivor: inputs without section report 0
+  ok   survivor: prompt keeps non-ascii
+  ok   survivor: heated area 25 accepted
+  ok   survivor: heated area 1500 refused
+  ok   survivor: summary headers present
+  ok   survivor: review slot cleared when nothing kept
+  ok   survivor: review slot cleared after save
+  ok   survivor: two-page review save equals hand saves in page order
+
+ALL 85 assistant checks PASSED
+cloud-setup kernels: SkylakeX exit 0
+
+=== AI setup assistant (part 2: core + Design C) ===
+
+-- 1. Registry suggestible marks and assertion
+  ok   _F declares suggest field
+  ok   marked rows match design.md section 3 page-for-page
+  ok   every marked key has exactly one owning page
+  ok   zero never-suggestible keys are marked
+  ok   assertion refuses marked _ByHass row
+  ok   assertion refuses marked _Computed row
+  ok   assertion refuses TWO_ZONE_FIELDS without zone gate
+
+-- 2. Catalog gates, D12 matrix, and shape guard
+  ok   null control 3: full-feature catalog is subset of page fields
+  ok   null control 4: dropping DHW, wood, PV, or zone shrinks catalog
+  ok   DHW absent refuses tank key and volume with distinct classes
+  ok   combi key refused when combi disabled
+  ok   buffer registry-copy controls kill unmark and shape guard separately
+  ok   zone key refused by gate normally and by shape guard when gate removed
+  ok   wood and PV gates allow active rows and refuse gated or unmarked rows
+  ok   all never-suggestible rows (R2, plant shape, nameplate, money, enums, entities, heat_curve, away) refused
+  ok   validator rejects off-step, out-of-range, wrong-type, R2, unknown, layout without clamping
+  ok   parser rejects NaN/Infinity constants
+  ok   parser rejects > 12 items
+  ok   enumerated predicate domain corpus passes (N=53)
+
+-- 3. Tuning brief path table, privacy planted values, caps, and null control 7
+  ok   full-feature tuning brief <= 8 kB and prompt + brief <= 12 kB
+  ok   planted secrets absent by substring
+  ok   coordinates absent as numeric leaves down to 2 decimals
+  ok   unstored catalog key reads 'unset' rather than default
+  ok   roles carry booleans only and inputs carries integer count only
+  ok   null control 7: removing 'residual' row removes only that leaf
+  ok   wrong-type leaf refuses the brief
+  ok   setup brief <= 8kB and prompt <= 12kB
+  ok   setup parser accepts valid questionnaire levels and refuses layout/valve/PV/invalid enum
+
+-- 4. Hand-edit equality, atomic refusal, staging slot, setup, services, privacy
+  ok   hand-edit equality on hot_water_tank (dhw_daily_consumption)
+  ok   hand-edit equality on hot_water_pumps (vvc_lead_minutes)
+  ok   hand-edit equality on building (tank_room_temperature)
+  ok   hand-edit equality on building_preset (window_area)
+  ok   hand-edit equality on thermal_model (house_thermal_mass)
+  ok   hand-edit equality on thermal_model_zones (inter_zone_heat_transfer)
+  ok   hand-edit equality on tuning (price_weight)
+  ok   hand-edit equality on solar_pv (pv_system_efficiency)
+  ok   hand-edit equality on learning (comfort_learning_enabled)
+  ok   hand-edit equality on learning_features (outage_recovery_enabled)
+  ok   building save matches hand edit and preserves mapped wood/buffer entity slots
+  ok   multi-page atomic refusal: flow_curve_cop_enabled error leaves price_weight unwritten
+  ok   null control 5: restating stored values shows empty review and calls async_update_entry 0 times
+  ok   export_tuning_brief returns brief and prompt
+  ok   suggest_settings with stage=True returns accepted and stages nothing in options
+  ok   prompt, brief, answer, and reasons never appear in logs
+  ok   live staging slot opens review on init with staged notice
+  ok   single-use pop returns next init to normal menu
+  ok   expired slot (> 5 min) drops and shows normal menu
+  ok   unload clears staged slot
+  ok   finish_setup offers assistant_setup
+  ok   assistant_setup pre-fills quick_setup as suggested_value without persisting yet
+  ok   export_tuning_brief and suggest_settings registered as SupportsResponse.ONLY admin services
+  ok   control surface parity: service and options review accept/refuse identical keys
+  ok   null control 1: unused assistant leaves data, options, and diagnostics byte-identical
+  ok   custom catalog excludes custom_value, unknown widget, and false when-gate while keeping closed select
+  ok   joint shape guard, duplicate key, non-finite number, wrong-type select, and _same_value checked
+  ok   select brief block includes options
+  ok   brief scalar/enum/source/size-cap guards raise ValueError
+  ok   flow handles export/review/setup error branches and dynamic stored save cleanly
+  ok   admin services raise translated errors on ambiguity, brief failure, >12 items, and bad format
+  ok   boundary controls kill exact limits, unchanged tracking, summary placeholders, and empty-stage guard
+
+-- Mutation survivor kills
+  ok   survivor: brief cap accepts exactly the 8 kB cap
+  ok   survivor: brief cap refuses cap+1 bytes
+  ok   survivor: prompt cap accepts exactly the 12 kB cap
+  ok   survivor: prompt cap refuses cap+1 bytes
+  ok   survivor: brief config block marks an absent key unset
+  ok   survivor: brief config block keeps finite out-of-range number
+  ok   survivor: fractional step kept
+  ok   survivor: row without suggest attr is unmarked in catalog
+  ok   survivor: unmarked _ByHass row passes assertion
+  ok   survivor: marked non-suggestible widget refused
+  ok   survivor: duplicate marked key on two pages refused
+  ok   survivor: markdown link keeps text only
+  ok   survivor: _same_value tolerance is 1e-9 relative
+  ok   survivor: step grid with no minimum is anchored at 0
+  ok   survivor: shape_bool row reported
+  ok   survivor: shape_enum stored value reported
+  ok   survivor: shape_enum absent reports unset
+  ok   survivor: inputs without section report 0
+  ok   survivor: prompt keeps non-ascii
+  ok   survivor: heated area 25 accepted
+  ok   survivor: heated area 1500 refused
+  ok   survivor: summary headers present
+  ok   survivor: review slot cleared when nothing kept
+  ok   survivor: review slot cleared after save
+  ok   survivor: two-page review save equals hand saves in page order
+
+ALL 85 assistant checks PASSED
+cloud-setup kernels: Haswell exit 0
+
+=== AI setup assistant (part 2: core + Design C) ===
+
+-- 1. Registry suggestible marks and assertion
+  ok   _F declares suggest field
+  ok   marked rows match design.md section 3 page-for-page
+  ok   every marked key has exactly one owning page
+  ok   zero never-suggestible keys are marked
+  ok   assertion refuses marked _ByHass row
+  ok   assertion refuses marked _Computed row
+  ok   assertion refuses TWO_ZONE_FIELDS without zone gate
+
+-- 2. Catalog gates, D12 matrix, and shape guard
+  ok   null control 3: full-feature catalog is subset of page fields
+  ok   null control 4: dropping DHW, wood, PV, or zone shrinks catalog
+  ok   DHW absent refuses tank key and volume with distinct classes
+  ok   combi key refused when combi disabled
+  ok   buffer registry-copy controls kill unmark and shape guard separately
+  ok   zone key refused by gate normally and by shape guard when gate removed
+  ok   wood and PV gates allow active rows and refuse gated or unmarked rows
+  ok   all never-suggestible rows (R2, plant shape, nameplate, money, enums, entities, heat_curve, away) refused
+  ok   validator rejects off-step, out-of-range, wrong-type, R2, unknown, layout without clamping
+  ok   parser rejects NaN/Infinity constants
+  ok   parser rejects > 12 items
+  ok   enumerated predicate domain corpus passes (N=53)
+
+-- 3. Tuning brief path table, privacy planted values, caps, and null control 7
+  ok   full-feature tuning brief <= 8 kB and prompt + brief <= 12 kB
+  ok   planted secrets absent by substring
+  ok   coordinates absent as numeric leaves down to 2 decimals
+  ok   unstored catalog key reads 'unset' rather than default
+  ok   roles carry booleans only and inputs carries integer count only
+  ok   null control 7: removing 'residual' row removes only that leaf
+  ok   wrong-type leaf refuses the brief
+  ok   setup brief <= 8kB and prompt <= 12kB
+  ok   setup parser accepts valid questionnaire levels and refuses layout/valve/PV/invalid enum
+
+-- 4. Hand-edit equality, atomic refusal, staging slot, setup, services, privacy
+  ok   hand-edit equality on hot_water_tank (dhw_daily_consumption)
+  ok   hand-edit equality on hot_water_pumps (vvc_lead_minutes)
+  ok   hand-edit equality on building (tank_room_temperature)
+  ok   hand-edit equality on building_preset (window_area)
+  ok   hand-edit equality on thermal_model (house_thermal_mass)
+  ok   hand-edit equality on thermal_model_zones (inter_zone_heat_transfer)
+  ok   hand-edit equality on tuning (price_weight)
+  ok   hand-edit equality on solar_pv (pv_system_efficiency)
+  ok   hand-edit equality on learning (comfort_learning_enabled)
+  ok   hand-edit equality on learning_features (outage_recovery_enabled)
+  ok   building save matches hand edit and preserves mapped wood/buffer entity slots
+  ok   multi-page atomic refusal: flow_curve_cop_enabled error leaves price_weight unwritten
+  ok   null control 5: restating stored values shows empty review and calls async_update_entry 0 times
+  ok   export_tuning_brief returns brief and prompt
+  ok   suggest_settings with stage=True returns accepted and stages nothing in options
+  ok   prompt, brief, answer, and reasons never appear in logs
+  ok   live staging slot opens review on init with staged notice
+  ok   single-use pop returns next init to normal menu
+  ok   expired slot (> 5 min) drops and shows normal menu
+  ok   unload clears staged slot
+  ok   finish_setup offers assistant_setup
+  ok   assistant_setup pre-fills quick_setup as suggested_value without persisting yet
+  ok   export_tuning_brief and suggest_settings registered as SupportsResponse.ONLY admin services
+  ok   control surface parity: service and options review accept/refuse identical keys
+  ok   null control 1: unused assistant leaves data, options, and diagnostics byte-identical
+  ok   custom catalog excludes custom_value, unknown widget, and false when-gate while keeping closed select
+  ok   joint shape guard, duplicate key, non-finite number, wrong-type select, and _same_value checked
+  ok   select brief block includes options
+  ok   brief scalar/enum/source/size-cap guards raise ValueError
+  ok   flow handles export/review/setup error branches and dynamic stored save cleanly
+  ok   admin services raise translated errors on ambiguity, brief failure, >12 items, and bad format
+  ok   boundary controls kill exact limits, unchanged tracking, summary placeholders, and empty-stage guard
+
+-- Mutation survivor kills
+  ok   survivor: brief cap accepts exactly the 8 kB cap
+  ok   survivor: brief cap refuses cap+1 bytes
+  ok   survivor: prompt cap accepts exactly the 12 kB cap
+  ok   survivor: prompt cap refuses cap+1 bytes
+  ok   survivor: brief config block marks an absent key unset
+  ok   survivor: brief config block keeps finite out-of-range number
+  ok   survivor: fractional step kept
+  ok   survivor: row without suggest attr is unmarked in catalog
+  ok   survivor: unmarked _ByHass row passes assertion
+  ok   survivor: marked non-suggestible widget refused
+  ok   survivor: duplicate marked key on two pages refused
+  ok   survivor: markdown link keeps text only
+  ok   survivor: _same_value tolerance is 1e-9 relative
+  ok   survivor: step grid with no minimum is anchored at 0
+  ok   survivor: shape_bool row reported
+  ok   survivor: shape_enum stored value reported
+  ok   survivor: shape_enum absent reports unset
+  ok   survivor: inputs without section report 0
+  ok   survivor: prompt keeps non-ascii
+  ok   survivor: heated area 25 accepted
+  ok   survivor: heated area 1500 refused
+  ok   survivor: summary headers present
+  ok   survivor: review slot cleared when nothing kept
+  ok   survivor: review slot cleared after save
+  ok   survivor: two-page review save equals hand saves in page order
+
+ALL 85 assistant checks PASSED
+cloud-setup kernels: Sandybridge exit 0
+
+=== AI setup assistant (part 2: core + Design C) ===
+
+-- 1. Registry suggestible marks and assertion
+  ok   _F declares suggest field
+  ok   marked rows match design.md section 3 page-for-page
+  ok   every marked key has exactly one owning page
+  ok   zero never-suggestible keys are marked
+  ok   assertion refuses marked _ByHass row
+  ok   assertion refuses marked _Computed row
+  ok   assertion refuses TWO_ZONE_FIELDS without zone gate
+
+-- 2. Catalog gates, D12 matrix, and shape guard
+  ok   null control 3: full-feature catalog is subset of page fields
+  ok   null control 4: dropping DHW, wood, PV, or zone shrinks catalog
+  ok   DHW absent refuses tank key and volume with distinct classes
+  ok   combi key refused when combi disabled
+  ok   buffer registry-copy controls kill unmark and shape guard separately
+  ok   zone key refused by gate normally and by shape guard when gate removed
+  ok   wood and PV gates allow active rows and refuse gated or unmarked rows
+  ok   all never-suggestible rows (R2, plant shape, nameplate, money, enums, entities, heat_curve, away) refused
+  ok   validator rejects off-step, out-of-range, wrong-type, R2, unknown, layout without clamping
+  ok   parser rejects NaN/Infinity constants
+  ok   parser rejects > 12 items
+  ok   enumerated predicate domain corpus passes (N=53)
+
+-- 3. Tuning brief path table, privacy planted values, caps, and null control 7
+  ok   full-feature tuning brief <= 8 kB and prompt + brief <= 12 kB
+  ok   planted secrets absent by substring
+  ok   coordinates absent as numeric leaves down to 2 decimals
+  ok   unstored catalog key reads 'unset' rather than default
+  ok   roles carry booleans only and inputs carries integer count only
+  ok   null control 7: removing 'residual' row removes only that leaf
+  ok   wrong-type leaf refuses the brief
+  ok   setup brief <= 8kB and prompt <= 12kB
+  ok   setup parser accepts valid questionnaire levels and refuses layout/valve/PV/invalid enum
+
+-- 4. Hand-edit equality, atomic refusal, staging slot, setup, services, privacy
+  ok   hand-edit equality on hot_water_tank (dhw_daily_consumption)
+  ok   hand-edit equality on hot_water_pumps (vvc_lead_minutes)
+  ok   hand-edit equality on building (tank_room_temperature)
+  ok   hand-edit equality on building_preset (window_area)
+  ok   hand-edit equality on thermal_model (house_thermal_mass)
+  ok   hand-edit equality on thermal_model_zones (inter_zone_heat_transfer)
+  ok   hand-edit equality on tuning (price_weight)
+  ok   hand-edit equality on solar_pv (pv_system_efficiency)
+  ok   hand-edit equality on learning (comfort_learning_enabled)
+  ok   hand-edit equality on learning_features (outage_recovery_enabled)
+  ok   building save matches hand edit and preserves mapped wood/buffer entity slots
+  ok   multi-page atomic refusal: flow_curve_cop_enabled error leaves price_weight unwritten
+  ok   null control 5: restating stored values shows empty review and calls async_update_entry 0 times
+  ok   export_tuning_brief returns brief and prompt
+  ok   suggest_settings with stage=True returns accepted and stages nothing in options
+  ok   prompt, brief, answer, and reasons never appear in logs
+  ok   live staging slot opens review on init with staged notice
+  ok   single-use pop returns next init to normal menu
+  ok   expired slot (> 5 min) drops and shows normal menu
+  ok   unload clears staged slot
+  ok   finish_setup offers assistant_setup
+  ok   assistant_setup pre-fills quick_setup as suggested_value without persisting yet
+  ok   export_tuning_brief and suggest_settings registered as SupportsResponse.ONLY admin services
+  ok   control surface parity: service and options review accept/refuse identical keys
+  ok   null control 1: unused assistant leaves data, options, and diagnostics byte-identical
+  ok   custom catalog excludes custom_value, unknown widget, and false when-gate while keeping closed select
+  ok   joint shape guard, duplicate key, non-finite number, wrong-type select, and _same_value checked
+  ok   select brief block includes options
+  ok   brief scalar/enum/source/size-cap guards raise ValueError
+  ok   flow handles export/review/setup error branches and dynamic stored save cleanly
+  ok   admin services raise translated errors on ambiguity, brief failure, >12 items, and bad format
+  ok   boundary controls kill exact limits, unchanged tracking, summary placeholders, and empty-stage guard
+
+-- Mutation survivor kills
+  ok   survivor: brief cap accepts exactly the 8 kB cap
+  ok   survivor: brief cap refuses cap+1 bytes
+  ok   survivor: prompt cap accepts exactly the 12 kB cap
+  ok   survivor: prompt cap refuses cap+1 bytes
+  ok   survivor: brief config block marks an absent key unset
+  ok   survivor: brief config block keeps finite out-of-range number
+  ok   survivor: fractional step kept
+  ok   survivor: row without suggest attr is unmarked in catalog
+  ok   survivor: unmarked _ByHass row passes assertion
+  ok   survivor: marked non-suggestible widget refused
+  ok   survivor: duplicate marked key on two pages refused
+  ok   survivor: markdown link keeps text only
+  ok   survivor: _same_value tolerance is 1e-9 relative
+  ok   survivor: step grid with no minimum is anchored at 0
+  ok   survivor: shape_bool row reported
+  ok   survivor: shape_enum stored value reported
+  ok   survivor: shape_enum absent reports unset
+  ok   survivor: inputs without section report 0
+  ok   survivor: prompt keeps non-ascii
+  ok   survivor: heated area 25 accepted
+  ok   survivor: heated area 1500 refused
+  ok   survivor: summary headers present
+  ok   survivor: review slot cleared when nothing kept
+  ok   survivor: review slot cleared after save
+  ok   survivor: two-page review save equals hand saves in page order
+
+ALL 85 assistant checks PASSED
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
