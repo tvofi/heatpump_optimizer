@@ -1,3 +1,0 @@
-  DIFF config_flow
-1 of 1 GOLDEN SCENARIOS CHANGED
-exit=1

@@ -1,6 +1,0 @@
-5c7dbfa97d /_seeded/find_setting/setting/config 241
-5c7dbfa97d /find_setting/setting/config 214
-cef803483c /_seeded/find_setting/setting/config 242
-cef803483c /find_setting/setting/config 215
-added {'building/buffer_room_temp_entity'} removed set() order_kept True
-added {'building/buffer_room_temp_entity'} removed set() order_kept True
