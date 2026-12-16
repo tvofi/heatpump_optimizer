@@ -5720,6 +5720,9 @@ _hs_p4_bal_pos0 = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_bal_a, _hs_p4_bal_
 _hs_p4_bal_posc = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_bal_a, _hs_p4_bal_b, _hs_p4_hi_px, _hs_p4_out_c, include_dhw=True, source_price=0.05)
 _hs_p4_bal_neg0 = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_bal_b, _hs_p4_bal_a, _hs_p4_hi_px, _hs_p4_out_c, include_dhw=True)
 _hs_p4_bal_negc = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_bal_b, _hs_p4_bal_a, _hs_p4_hi_px, _hs_p4_out_c, include_dhw=True, source_price=0.05)
+# The source heats space only: with the tank in the gap, its price caps the house's share alone.
+_hs_p4_bal_h0 = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_bal_a, _hs_p4_bal_b, _hs_p4_hi_px, _hs_p4_out_c)
+_hs_p4_bal_hc = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_bal_a, _hs_p4_bal_b, _hs_p4_hi_px, _hs_p4_out_c, source_price=0.05)
 _hs_p4_neg_el0 = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_warm, _hs_p4_cool, _hs_p4_neg_px, _hs_p4_out_c)
 _hs_p4_neg_elc = _hs_p4_ref_opt._deferred_energy_cost(_hs_p4_warm, _hs_p4_cool, _hs_p4_neg_px, _hs_p4_out_c, source_price=0.0)
 # _settle_horizon on DHW & wood-only (wood declares no refill cap)
@@ -5739,24 +5742,25 @@ _hs_p4_sh_wood = _hs_p4_ref_opt._settle_horizon(
     dhw_caps=_hs_p4_dhw_caps)
 R.check(
     "part 4 refill cap: cheap source_price caps deficit & surplus symmetrically, leaves dear, zero-gap (cop!=cop_buf), "
-    "negative-spot and wood-only intact, and _settle_horizon applies end_price on DHW (#4001)",
+    "negative-spot and wood-only intact, caps the house's share alone beside the tank, and _settle_horizon applies end_price (#4001)",
     0.0 < _hs_p4_cheap < _hs_p4_uncap
     and abs(_hs_p4_cheap - _hs_p4_gap_e * 0.05) < 1e-9
     and _hs_p4_dear == _hs_p4_uncap
     and abs(_hs_p4_cheap + _hs_p4_surp_cheap) < 1e-12
     and _hs_p4_surp_cheap > _hs_p4_surp_uncap
     and abs(_hs_p4_bal_gap) < 1e-12
-    and _hs_p4_bal_pos0 != 0.0 and _hs_p4_bal_posc == _hs_p4_bal_pos0
-    and _hs_p4_bal_neg0 != 0.0 and _hs_p4_bal_negc == _hs_p4_bal_neg0
+    and _hs_p4_bal_pos0 != 0.0 and _hs_p4_bal_hc != _hs_p4_bal_h0
+    and abs(_hs_p4_bal_posc - (_hs_p4_bal_pos0 - _hs_p4_bal_h0 + _hs_p4_bal_hc)) < 1e-9
+    and _hs_p4_bal_neg0 != 0.0 and _hs_p4_bal_negc != _hs_p4_bal_neg0
     and _hs_p4_neg_el0 < 0.0 and _hs_p4_neg_elc == _hs_p4_neg_el0
     and _hs_p4_sh_on < _hs_p4_sh_off
     and _hs_p4_sh_wood == _hs_p4_sh_off,
     f"uncap={_hs_p4_uncap} cheap={_hs_p4_cheap} dear={_hs_p4_dear} surp={_hs_p4_surp_cheap} "
-    f"bal=({_hs_p4_bal_pos0},{_hs_p4_bal_posc},{_hs_p4_bal_neg0},{_hs_p4_bal_negc}) "
+    f"bal=({_hs_p4_bal_pos0},{_hs_p4_bal_posc},{_hs_p4_bal_neg0},{_hs_p4_bal_negc},{_hs_p4_bal_h0},{_hs_p4_bal_hc}) "
     f"neg={(_hs_p4_neg_el0,_hs_p4_neg_elc)} sh={(_hs_p4_sh_on,_hs_p4_sh_off,_hs_p4_sh_wood)}",
 )
 
-# Fix review e1c615fe defect 2: the start's side of the settlement is valued at the
+# Fix review 22e34a8a defect 2: the start's side of the settlement is valued at the
 # source's price as the end's is, so an unlimited cheap source cannot book a saving
 # above the thermostat's whole bill on a cold or a target-matched start; and the
 # tank's share of the end stays the pump's to refill, the source heating space only.
@@ -5793,7 +5797,7 @@ _hs_r3_share_on = _hs_r3_tank_share(_hs_p4_h_cheap, _hs_p4_w_on)
 _hs_r3_share_off = _hs_r3_tank_share(_hs_p4_h_none, _hs_p4_w_off)
 R.check(
     "part 4 settlement: a cheap unlimited source books no saving above the baseline bill on a cold or matched "
-    "start, and the tank's end share is priced as without the source (fix review e1c615fe)",
+    "start, and the tank's end share is priced as without the source (fix review 22e34a8a)",
     not _hs_r3_over and _hs_r3_share_off > 1.0 and abs(_hs_r3_share_on - _hs_r3_share_off) < 1e-9,
     f"over={_hs_r3_over} tank=({_hs_r3_share_on},{_hs_r3_share_off})",
 )
