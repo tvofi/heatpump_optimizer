@@ -6,3 +6,4 @@
 1797457304 CKPT pending passed in; footprint paid; class_excess_loc re-recorded snapshot f84fcc0f1bb5
 1797457355 CKPT probes re-run at 8d66cad2: gap fixed, round-2 rows identical snapshot 3dfb43d894f1
 1797457374 HB alive
+1797457696 CKPT stale pin dropped; pin-killed re-running snapshot 164ba1f67048
