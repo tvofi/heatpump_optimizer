@@ -1,2 +1,3 @@
 1797406652 INIT r11-zero-power-builds-t3-4296-repair-1216
 1797406661 HB alive
+1797406816 CKPT re-wrap restored, AST identical to head; module_excess_loc 21607 vs main 21573 snapshot 2556493bb682
