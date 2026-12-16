@@ -2,3 +2,4 @@
 1797406661 HB alive
 1797406816 CKPT re-wrap restored, AST identical to head; module_excess_loc 21607 vs main 21573 snapshot 2556493bb682
 1797407265 HB alive
+1797407490 CKPT doc fixed; module_excess_loc raised +34 under mandate snapshot 2d6b480b8723
