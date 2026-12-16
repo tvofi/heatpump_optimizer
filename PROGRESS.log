@@ -1,1 +1,2 @@
 1797428147 INIT r11-ciproxy-4297-412c2ba2
+1797435346 DONE ciproxy-4297 VERDICT FAIL: gate rc=0, selftests 6/83 nonzero, result pushed to ciproxy/4297-412c2ba2
