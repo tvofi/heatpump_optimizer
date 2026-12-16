@@ -1545,8 +1545,8 @@ def controls() -> list[tuple[str, bool, str]]:
     # The cut's anchor is later than every ``COST_CUTS`` entry. Reading the
     # module's cuts instead of the argument finds another anchor. Its factor
     # is 2.0, so projecting a pre row is exact and a span edge is hit to the bit.
-    # The pre rows alone cut five bound classes, each given a post set of its
-    # own (pooling the post jobs across classes changes a verdict):
+    # The pre rows alone cut five bound classes, each with its own post set.
+    # Pooling the post jobs across classes changes a verdict.
     #   A {a1, a2} span 1.0-1.6, post {1.3, 1.9}: midpoint 1.57, inside -> gone.
     #     p1, created at the anchor itself, is post: without it 1.9, outside.
     #   B {b1, b2} span 1.0-1.1, post {1.8, 1.8}: 1.8, outside -> kept.
