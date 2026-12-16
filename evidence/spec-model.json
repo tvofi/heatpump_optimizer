@@ -1,60 +1,54 @@
 [
  {
-  "name": "coordinator.py:8035:LINE_REVERT",
+  "name": "coordinator.py:8033:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/coordinator.py",
   "old": "        ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None",
   "new": "        data = {**data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self))}"
  },
  {
-  "name": "coordinator.py:11039:LINE_REVERT",
+  "name": "coordinator.py:11041:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/coordinator.py",
   "old": "            forecast=horizon.series(None if wood_kw is None else np.asarray(wood_kw, dtype=float), source=source),",
   "new": "            forecast=horizon.series(None if wood_kw is None else np.asarray(wood_kw, dtype=float)),"
  },
  {
-  "name": "hybrid_source.py:127:LINE_REVERT",
+  "name": "hybrid_source.py:137:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/hybrid_source.py",
   "old": "    return _FLAGS.get(coord, _DEFAULT_FLAGS) if type(coord).__weakrefoffset__ else _DEFAULT_FLAGS",
   "new": "    return _FLAGS.get(coord, HybridFlags())"
  },
  {
-  "name": "hybrid_source.py:152:LINE_REVERT",
+  "name": "hybrid_source.py:162:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/hybrid_source.py",
   "old": "    return _OBSERVED.get(coord, _DEFAULT_OBSERVED) if type(coord).__weakrefoffset__ else _DEFAULT_OBSERVED",
   "new": "    return _OBSERVED.get(coord, Observed())"
  },
  {
-  "name": "sensor.py:1531:LINE_REVERT",
-  "file": "custom_components/heatpump_optimizer/sensor.py",
-  "old": "            \"why_now\", \"hybrid_source\",",
-  "new": "            \"why_now\","
- },
- {
-  "name": "sensor.py:1704:LINE_REVERT",
+  "name": "sensor.py:1728:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/sensor.py",
   "old": "        attrs, d = super().extra_state_attributes, self._data()",
   "new": "        attrs = super().extra_state_attributes"
  },
  {
-  "name": "sensor.py:1705:LINE_REVERT",
+  "name": "sensor.py:1729:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/sensor.py",
   "old": "        extra = {k: v for k in (\"why_now\", \"hybrid_source\") if (v := d.get(k))}",
   "new": "        why_now = self._data().get(\"why_now\")"
  },
  {
-  "name": "sensor.py:1706:LINE_REVERT",
+  "name": "sensor.py:1730:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/sensor.py",
   "old": "        return {**attrs, **extra} if extra else attrs",
   "new": "        return {**attrs, \"why_now\": why_now} if why_now else attrs"
  },
  {
-  "name": "wood_fuel.py:726:LINE_REVERT",
+  "name": "wood_fuel.py:705:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/wood_fuel.py",
   "old": "        cops=derated_cops(",
   "new": "        cops=_derated("
  },
  {
-  "name": "wood_fuel.py:729:LINE_REVERT",
+  "name": "wood_fuel.py:708:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/wood_fuel.py",
   "old": "            plan_partload(thermal_params, result, partload_at),",
   "new": "            _plan_partload(thermal_params, result, partload_at),"

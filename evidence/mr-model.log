@@ -1,6 +1,12 @@
-mutant_run: per-mutant timeout 900s (given)
+mutant_run: per-mutant timeout 76s = max(60, 3 x max(tests/features_model.py recorded 15s, this host's baseline 25.2s))
 SURVIVED NULL
-KILLED coordinator.py:8035:LINE_REVERT
-KILLED coordinator.py:11039:LINE_REVERT
-KILLED wood_fuel.py:726:LINE_REVERT
-KILLED wood_fuel.py:729:LINE_REVERT
+KILLED coordinator.py:8033:LINE_REVERT
+KILLED coordinator.py:11041:LINE_REVERT
+KILLED hybrid_source.py:137:LINE_REVERT
+KILLED hybrid_source.py:162:LINE_REVERT
+SURVIVED sensor.py:1728:LINE_REVERT
+SURVIVED sensor.py:1729:LINE_REVERT
+SURVIVED sensor.py:1730:LINE_REVERT
+KILLED wood_fuel.py:705:LINE_REVERT
+KILLED wood_fuel.py:708:LINE_REVERT
+DONE rc=0

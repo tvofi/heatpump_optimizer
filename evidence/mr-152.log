@@ -1,3 +1,0 @@
-mutant_run: per-mutant timeout 900s (given)
-SURVIVED NULL
-SURVIVED hybrid_source.py:152:LINE_REVERT
