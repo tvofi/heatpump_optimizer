@@ -53,7 +53,7 @@ _RE_MD_IMAGE: Final = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 _RE_MD_LINK: Final = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 _RE_URL: Final = re.compile(r"(?:https?://|ftp://|www\.)\S+", re.IGNORECASE)
 _RE_MD_CHARS: Final = re.compile(r"[*_`#\[\]~>]")
-_RE_SPACE: Final = re.compile(r"(?:[\x00-\x1f\x7f]|\s)+")
+_RE_SPACE: Final = re.compile(r"[\x00-\x1f\x7f\s]+")
 
 #: Fallback enum values if a registry row does not supply options directly.
 _FALLBACK_SELECT_OPTIONS: Final[dict[str, tuple[str, ...]]] = {
@@ -345,7 +345,7 @@ def _same_value(stored: Any, proposed: Any) -> bool:
         return type(stored) is type(proposed) and stored == proposed
     if isinstance(stored, (int, float)) and isinstance(proposed, (int, float)):
         return math.isclose(float(stored), float(proposed), rel_tol=1e-9, abs_tol=1e-9)
-    return stored == proposed
+    return bool(stored == proposed)
 
 
 def _is_on_step_grid(value: float, minimum: float | None, step: float) -> bool:

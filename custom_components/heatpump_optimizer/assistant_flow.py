@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timedelta
-from typing import Any, Final, NamedTuple
+from typing import TYPE_CHECKING, Any, Final, NamedTuple
 
 import voluptuous as vol
 
@@ -20,6 +20,19 @@ from . import assistant, diagnostics, settings_index
 from .const import AFTER_SAVE_CLOSE, CONF_AFTER_SAVE, DOMAIN
 from .thermal_model import ThermalParameters, dhw_enabled_from_config, two_zone_from_config
 from .wood_fuel import wood_furnace_on
+
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
+
+    from .coordinator import HeatPumpOptimizerConfigEntry
+
+    # The mixins are typed against the flow class they are mixed into; at run
+    # time they stay plain classes, so the host's MRO is unchanged.
+    _OptionsFlowBase = OptionsFlow
+    _ConfigFlowBase = ConfigFlow
+else:
+    _OptionsFlowBase = object
+    _ConfigFlowBase = object
 
 _STAGING_BUCKET: Final = "_assistant_staged"
 _ERROR_KEYS: Final[dict[str, str]] = {
@@ -120,7 +133,8 @@ def build_entry_brief(
 
 def _staging_map(hass: HomeAssistant) -> dict[str, _StagedProposal]:
     domain_data = hass.data.setdefault(DOMAIN, {})
-    return domain_data.setdefault(_STAGING_BUCKET, {})
+    staged: dict[str, _StagedProposal] = domain_data.setdefault(_STAGING_BUCKET, {})
+    return staged
 
 
 def stage_proposal(
@@ -294,11 +308,24 @@ async def _prepare_review_pages(
     return None, to_write
 
 
-class OptionsAssistantMixin:
+class OptionsAssistantMixin(_OptionsFlowBase):
     """Options flow step and review/apply logic for the AI setup assistant."""
 
-    _assistant_ctx: FlowContext
     _assistant_review: dict[str, Any] | None = None
+
+    if TYPE_CHECKING:
+        # Supplied by ``config_flow.HeatPumpOptimizerOptionsFlow``.
+        _entry: HeatPumpOptimizerConfigEntry
+
+        @property
+        def _assistant_ctx(self) -> FlowContext: ...
+        @property
+        def _current(self) -> dict[str, Any]: ...
+        def _save(self, user_input: dict[str, Any]) -> ConfigFlowResult: ...
+        async def _save_or_menu(self, user_input: dict[str, Any]) -> ConfigFlowResult: ...
+        async def async_step_advanced(
+            self, user_input: dict[str, Any] | None = None
+        ) -> ConfigFlowResult: ...
 
     def _pop_staged(self) -> _StagedProposal | None:
         return _pop_staged_proposal(self.hass, self._entry.entry_id)
@@ -307,7 +334,7 @@ class OptionsAssistantMixin:
         translations = await settings_index.load_translations(self.hass, "options")
         return build_entry_catalog(self.hass, self._entry, ctx, translations)
 
-    async def _open_staged_assistant(self, staged: _StagedProposal) -> Any:
+    async def _open_staged_assistant(self, staged: _StagedProposal) -> ConfigFlowResult:
         self._assistant_review = {
             "items": staged.items,
             "refused": staged.refused,
@@ -317,7 +344,7 @@ class OptionsAssistantMixin:
 
     async def async_step_assistant(
         self, user_input: dict[str, Any] | None = None
-    ) -> Any:
+    ) -> ConfigFlowResult:
         """Two-step copy/paste tuning assistant inside Options."""
         if self._assistant_review is not None:
             if user_input is None:
@@ -348,7 +375,7 @@ class OptionsAssistantMixin:
 
     async def _render_assistant_export(
         self, ctx: FlowContext, *, errors: dict[str, str] | None = None
-    ) -> Any:
+    ) -> ConfigFlowResult:
         translations = await settings_index.load_translations(self.hass, "options")
         try:
             _cat, _brief, prompt = build_entry_brief(self.hass, self._entry, ctx, translations)
@@ -372,7 +399,7 @@ class OptionsAssistantMixin:
         *,
         errors: dict[str, str] | None = None,
         submitted: Mapping[str, Any] | None = None,
-    ) -> Any:
+    ) -> ConfigFlowResult:
         ctx = self._assistant_ctx
         review = self._assistant_review or {}
         stored = self._current
@@ -412,7 +439,7 @@ class OptionsAssistantMixin:
             },
         )
 
-    async def _submit_assistant_review(self, user_input: dict[str, Any]) -> Any:
+    async def _submit_assistant_review(self, user_input: dict[str, Any]) -> ConfigFlowResult:
         ctx = self._assistant_ctx
         stored = self._current
         flat = ctx.flatten_input(dict(user_input))
@@ -426,9 +453,9 @@ class OptionsAssistantMixin:
         catalog = await self._load_entry_catalog(ctx)
         if errs := _recheck_kept_errors(kept, catalog, stored):
             return await self._render_assistant_review(errors=errs, submitted=kept)
-        errs, to_write = await _prepare_review_pages(self, ctx, catalog, kept, stored)
-        if errs:
-            return await self._render_assistant_review(errors=errs, submitted=kept)
+        page_errs, to_write = await _prepare_review_pages(self, ctx, catalog, kept, stored)
+        if page_errs:
+            return await self._render_assistant_review(errors=page_errs, submitted=kept)
 
         self._assistant_review = None
         if after_save is not None:
@@ -441,15 +468,24 @@ def _answer_schema(multiline_factory: Callable[[], Any]) -> vol.Schema:
     return vol.Schema({vol.Optional(assistant.ANSWER_FIELD, default=""): multiline_factory()})
 
 
-class ConfigAssistantMixin:
+class ConfigAssistantMixin(_ConfigFlowBase):
     """First-time setup assistant entry that pre-fills ``quick_setup``."""
 
     _assistant_setup_suggestions: dict[str, Any] | None = None
     _assistant_multiline: Callable[[], Any]
 
+    if TYPE_CHECKING:
+        # Supplied by ``config_flow.HeatPumpOptimizerConfigFlow``.
+        async def async_step_finish_setup(
+            self, user_input: dict[str, Any] | None = None
+        ) -> ConfigFlowResult: ...
+        async def async_step_quick_setup(
+            self, user_input: dict[str, Any] | None = None
+        ) -> ConfigFlowResult: ...
+
     async def async_step_assistant_setup(
         self, user_input: dict[str, Any] | None = None
-    ) -> Any:
+    ) -> ConfigFlowResult:
         """Show setup brief/prompt and parse answer to pre-fill ``quick_setup``."""
         errors: dict[str, str] = {}
         if user_input is not None:
