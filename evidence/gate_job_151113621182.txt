@@ -1,5 +1,0 @@
-2026-12-13T14:59:23.3296354Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
-2026-12-13T14:59:23.4220523Z ##[group]Run python3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"
-2026-12-13T14:59:23.4221108Z [36;1mpython3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"[0m
-2026-12-13T14:59:23.4257482Z   KIND: edit
-2026-12-13T14:59:25.7884898Z FAIL run(s) [49124320476] at this head are still being judged; their gate decides
