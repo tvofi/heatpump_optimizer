@@ -4,3 +4,4 @@
 1797461497 INBOX acked through 1
 1797461678 CKPT body drafted, vacuous probe PASS, scoped prepr running snapshot 3fb9e8070db2
 1797461932 HB alive
+1797462105 DONE HANDOFF b1e5fbbae9: merged origin/main into #4297, tests/card.mjs union resolved, scoped prepr rc=0
