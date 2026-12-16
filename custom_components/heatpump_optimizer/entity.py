@@ -175,6 +175,11 @@ def payload_number(
     return value
 
 
+#: Types ``_finite`` returns unchanged, matched exactly: none is a float, a
+#: container or a numpy type, so the ``isinstance`` chain returns each as is.
+_FINITE_LEAVES = frozenset({int, str, bool, type(None)})
+
+
 def _finite(value: Any) -> Any:
     """Plain, finite Python for everything an entity publishes, recursively.
 
@@ -207,7 +212,22 @@ def _finite(value: Any) -> Any:
     every entity, and the order matters: ``np.float64`` *subclasses*
     ``float``, so it has to be unwrapped before the finite test or it walks
     through that test unchanged.
+
+    The exact built-in types come first, read by ``type`` alone: this walk
+    runs over every published attribute on every write, on the event loop,
+    and was the largest share of a replay cycle's loop-thread CPU. A subclass
+    (``np.float64`` among them) is not its base's exact type, so it falls
+    through to the ``isinstance`` chain below, and every value maps as before.
     """
+    kind = type(value)
+    if kind is float:
+        return value if math.isfinite(value) else None
+    if kind in _FINITE_LEAVES:
+        return value
+    if kind is dict:
+        return {key: _finite(item) for key, item in value.items()}
+    if kind is list:
+        return [_finite(item) for item in value]
     if isinstance(value, np.ndarray):
         return _finite(value.tolist())
     if isinstance(value, np.generic):
