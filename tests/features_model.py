@@ -4735,7 +4735,7 @@ for _deliv, _cc in _p3c_wl_c.items():
     _cc._current_action = {"power": 2.5, "dhw_heating": False}
     _cc._commanded_power = lambda: 2.5
     _hy.observe(_cc, interval=(2.0, 0.0) if _deliv else (0.0, 0.0))
-    _p3c_fold(_cc, _HB_NEW)
+    _p3c_fold(_cc, _HB_NEW, _cc._commanded_split())
 _p3c_wl0, _p3c_wl1 = _p3c_wl(_p3c_wl_c[False], False), _p3c_wl(_p3c_wl_c[True], False)
 R.check(
     "dr3-loop: _watch_lift divisor is unchanged by source delivery and _fold_flow_lift stays frozen while delivering",
