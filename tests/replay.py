@@ -1531,6 +1531,7 @@ def controls() -> list[tuple[str, bool, str]]:
                 and under[0] == 0 and "WARNING runner class unknown" in under[1]
                 and f"borrowed from class {by_lo[0]}" in under[1]
                 and loose[0] > 0 and "cannot see" in loose[1]
+                and 1.0 < COST_DRIFT_NULL < COST_DETECTION
                 and not null[0] and not null[1]
                 and any("cpu_ratio" in o and "over its budget" in o for o in null[2]),
                 f"failures held {held[0]}, over the ref53 border {over[0]}, unbanded "
@@ -1541,34 +1542,53 @@ def controls() -> list[tuple[str, bool, str]]:
                 f"{null}"))
     # Bounded per-class supersession, on a CONSTRUCTED table (the committed
     # rows are all before the anchor, so a check on them would be vacuous).
-    # The cut's anchor is later than every ``COST_CUTS`` entry, so reading the
-    # module's cuts instead of the argument finds another anchor. The pre rows
-    # alone cut two bound classes: A {a1, a2} (span 1.0-1.6, border 25.5) and
-    # B {b1, b2} (span 1.0-1.1). A's post midpoint is sqrt(1.3 x 1.9) = 1.57,
-    # inside its span, so A is superseded. B's is 1.8, outside, so B is kept.
-    # p1, created at the anchor itself, is post: without it A's midpoint is
-    # 1.9, outside. a1 is a loop outlier, so budgets centred on it would key
+    # The cut's anchor is later than every ``COST_CUTS`` entry. Reading the
+    # module's cuts instead of the argument finds another anchor. Its factor
+    # is 2.0, so projecting a pre row is exact and a span edge is hit to the bit.
+    # The pre rows alone cut five bound classes, each with its own post set.
+    # Pooling the post jobs across classes changes a verdict.
+    #   A {a1, a2} span 1.0-1.6, post {1.3, 1.9}: midpoint 1.57, inside -> gone.
+    #     p1, created at the anchor itself, is post: without it 1.9, outside.
+    #   B {b1, b2} span 1.0-1.1, post {1.8, 1.8}: 1.8, outside -> kept.
+    #   C {c1, c2} span 1.0-1.35, post {1.0, 1.8}: the geometric midpoint 1.342
+    #     is inside -> gone. The arithmetic 1.4 and the pooled post's 1.378 are
+    #     outside. q1 sits on C's lower border (35.5): a post job at a band's
+    #     lower edge belongs to it.
+    #   E {e1, e2} span 1.0-1.5, post {1.5}: the midpoint is the span's top
+    #     edge -> gone (the edge is inside).
+    #   D {d1, d2} span 1.0-1.95, post {1.0}, the bottom edge -> gone. Every job
+    #     of D is superseded, so D keeps all of them and d2 = 1.95 sets the
+    #     flat budget's top.
+    # a1 is a loop outlier, so budgets centred on it would key
     # ``loop_cpu_ratio`` by class.
     anchor = "2030-01-01T00:00:00Z"
     cut = {"commit": "ctl", "fixture": syn, "metric": "cpu_ratio", "from": anchor,
-           "factor": 1.25, "evidence": "constructed"}
-    rows = [("a1", "2029-12-01T00:00:00Z", 20.0, 1.00, 0.5), ("a2", "2029-12-01T00:00:00Z", 21.0, 1.60, 0.1),
-            ("b1", "2029-12-01T00:00:00Z", 30.0, 1.00, 0.1), ("b2", "2029-12-01T00:00:00Z", 31.0, 1.10, 0.1),
-            ("p1", anchor, 22.5, 1.30, 0.1), ("p2", "2030-01-02T00:00:00Z", 24.0, 1.90, 0.1),
-            ("p3", "2030-01-02T00:00:00Z", 26.0, 1.80, 0.1), ("p4", "2030-01-02T00:00:00Z", 28.0, 1.80, 0.1)]
+           "factor": 2.0, "evidence": "constructed"}
+    pre_t, post_t = "2029-12-01T00:00:00Z", "2030-01-02T00:00:00Z"
+    rows = [("a1", pre_t, 20.0, 1.00, 0.5), ("a2", pre_t, 21.0, 1.60, 0.1),
+            ("b1", pre_t, 30.0, 1.00, 0.1), ("b2", pre_t, 31.0, 1.10, 0.1),
+            ("c1", pre_t, 40.0, 1.00, 0.1), ("c2", pre_t, 41.0, 1.35, 0.1),
+            ("e1", pre_t, 50.0, 1.00, 0.1), ("e2", pre_t, 51.0, 1.50, 0.1),
+            ("d1", pre_t, 60.0, 1.00, 0.1), ("d2", pre_t, 60.5, 1.95, 0.1),
+            ("p1", anchor, 22.5, 1.30, 0.1), ("p2", post_t, 24.0, 1.90, 0.1),
+            ("p3", post_t, 26.0, 1.80, 0.1), ("p4", post_t, 28.0, 1.80, 0.1),
+            ("q1", post_t, 35.5, 1.00, 0.1), ("q2", post_t, 43.0, 1.80, 0.1),
+            ("r2", post_t, 53.0, 1.50, 0.1), ("r1", post_t, 63.0, 1.00, 0.1)]
     with tempfile.TemporaryDirectory() as td:
         tsv = Path(td) / "draws.tsv"
         tsv.write_text("\n".join(["\t".join(("job run event created jobname fixture arm ref_ms "
                                               "loop_ref_ms cpu_ratio peak_kib loop_cpu_ratio").split())]
                                  + ["\t".join(map(str, (j, 1, "push", c, "replay", syn, "clean", r,
-                                                        100.0, (v / 1.25 if c < anchor else v),
+                                                        100.0, (v / cut["factor"] if c < anchor else v),
                                                         2000.0, lv)))
                                     for j, c, r, v, lv in rows]) + "\n")
         sdraws, screated = cost_draws(tsv, cuts=(cut,)), cost_draw_created(tsv)
     sup = superseded_jobs(sdraws, syn, screated, (cut,))
     sbands, skeyed, sflat = derive_cost_classes(sdraws, syn, created=screated, cuts=(cut,))
     sval = {j: sdraws[(j, syn)]["clean"]["cpu_ratio"] for j, *_ in rows}
-    kept = ("p1", "p2", "p3", "p4", "b1", "b2")
+    # d1, d2 are superseded too, yet their class holds nothing else: it keeps both.
+    dropped = {"a1", "a2", "c1", "c2", "e1", "e2"}
+    kept = tuple(j for j, *_ in rows if j not in dropped)
     saved = (dict(COST_RUNNER_CLASSES), COST_CLASS_BUDGETS.get(syn), COST_BUDGETS.get(syn))
     COST_RUNNER_CLASSES.clear()
     COST_RUNNER_CLASSES.update(sbands)
@@ -1586,7 +1606,8 @@ def controls() -> list[tuple[str, bool, str]]:
         COST_CLASS_BUDGETS[syn], COST_BUDGETS[syn] = saved[1], saved[2]
     _, _, with_a1 = derive_cost_classes(sdraws, syn, created=screated, cuts=())
     res.append(("control:cycle_cost:supersession",
-                sup == {"a1", "a2"}
+                sup == dropped | {"d1", "d2"}
+                and {25.0, 27.0, 29.0} <= {hi for _, hi in sbands.values()}
                 and any(lo <= 20.0 < hi for lo, hi in sbands.values())
                 and sflat["cpu_ratio"] == cost_centre([sval[j] for j in kept])
                 and "loop_cpu_ratio" in sflat and "loop_cpu_ratio" not in with_a1
