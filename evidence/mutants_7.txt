@@ -1,0 +1,8 @@
+mutant_run: per-mutant timeout 274s = max(60, 3 x max(no recorded script, this host's baseline 91.2s))
+PROOF custom_components/heatpump_optimizer/optimizer.py:4151 LINE_REVERT: killed by dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:4267 LINE_REVERT: killed by dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:4594 LINE_REVERT: killed by dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:5798 LINE_REVERT: killed by dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:5989 LINE_REVERT: killed by dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:6020 LINE_REVERT: killed by dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:6060 LINE_REVERT: killed by dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py, which the diff changed; green on the head and on an inert edit
