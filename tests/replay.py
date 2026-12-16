@@ -684,16 +684,16 @@ COST_CUTS: tuple[dict, ...] = (
 #: (``loop_cut_factor``). The growth no listed step carries (merges under
 #: 15000 calls each) is spread over the listed ones pro rata, so their
 #: product is the measured total. #3925 (98541868ad) is not listed: with the
-#: fast path its span calls fall (2659192 -> 2650120).
+#: fast path its span calls fall (2659384 -> 2650312).
 LOOP_CREEP_STEPS: tuple[tuple[str, str, int, int], ...] = (
-    ("5bc009bc82", "2026-11-08T05:21:09Z", 2188658, 2294930),  # #3274 why-now widget
-    ("3231c071b2", "2026-11-09T06:28:23Z", 2301218, 2517808),  # #3291 partload residue
-    ("ebf90bd27f", "2026-11-09T16:24:34Z", 2521918, 2537566),  # #3331
-    ("4ebd430fbf", "2026-11-21T22:33:24Z", 2564891, 2581503),  # #3728
-    ("d664525864", "2026-11-26T13:48:59Z", 2619604, 2650491),  # #3835
-    ("aab57f4d16", "2026-12-01T06:59:30Z", 2666235, 2705290),  # #3930
-    ("78efa66b59", "2026-12-06T16:49:58Z", 2766232, 2783802),  # #3907
-    ("ed1cfa11e5", "2026-12-10T18:30:52Z", 2806034, 2882738),  # #4201 outside thermal price
+    ("5bc009bc82", "2026-11-08T05:21:09Z", 2188850, 2295122),  # #3274 why-now widget
+    ("3231c071b2", "2026-11-09T06:28:23Z", 2301410, 2518000),  # #3291 partload residue
+    ("ebf90bd27f", "2026-11-09T16:24:34Z", 2522110, 2537758),  # #3331
+    ("4ebd430fbf", "2026-11-21T22:33:24Z", 2565083, 2581695),  # #3728
+    ("d664525864", "2026-11-26T13:48:59Z", 2619605, 2650492),  # #3835
+    ("aab57f4d16", "2026-12-01T06:59:30Z", 2666593, 2705648),  # #3930
+    ("78efa66b59", "2026-12-06T16:49:58Z", 2766399, 2783969),  # #3907
+    ("ed1cfa11e5", "2026-12-10T18:30:52Z", 2806201, 2882905),  # #4201 outside thermal price
 )
 #: Per fixture, its loop-thread CPU (``loop_cpu_ratio`` x ``loop_ref_ms``)
 #: at 7c4763c024 over 6715d97332, both with the fast path, medians on one
