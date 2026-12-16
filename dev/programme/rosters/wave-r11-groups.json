@@ -19477,10 +19477,11 @@
    "architect_note": "Owner directive 2026-12-14: land all Antigravity harness adoptions, instrument ports, and local plugin script ports in tracked repository files without colliding on hot files across three disjoint PR lanes (adoptions, tracked instrument updates, and local port scripts).",
    "group": "R11-ANTIGRAVITY-PORTS",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r11-antigravity-adoptions",
     "note": "Three disjoint tracked PR lanes in flight under owner directive 2026-12-14: r11-antigravity-adoptions (AGENTS, rules_sync, workspace skills/hook bridge), r11-antigravity-instruments (seat_gen, policy_reread_check, token_ledger, session_yield, ref_privacy, plan_public, docs), and r11-antigravity-local-ports (tracked Antigravity orchestrator/cloud/capacity/sync/wake scripts under tools/audit/seat/).",
-    "pr": 4302
+    "pr": 4302,
+    "commit": "b07ba1e0a4ec9f2f5f6b398eb8a05caa9e338e85"
    },
    "carry": [],
    "brief": "Owner directive (2026-12-14): port the Claude-specific policy, instrument, and local plugin orchestrator machinery into tracked repository files for Antigravity without breaking Claude Code lanes or exceeding structural/policy ratchets. Split into three file-disjoint PRs under this group: (1) adoptions lane on AGENTS.md and tools/policy/rules_sync.mjs adding generated workspace skills and hook bridge with prompt-cache stability; (2) instrument lane updating tools/audit/seat/seat_gen.py, tools/audit/seat/policy_reread_check.py, tools/audit/seat/token_ledger.py, tools/audit/seat/session_yield.py, tools/audit/seat/ref_privacy.py, tools/audit/seat/plan_public.py, and usage docs under tools/audit/seat/INSTRUMENTS.md for Antigravity session locks, compaction markers, brain token/yield telemetry, and privacy guards; (3) local ports lane adding tracked Antigravity cloud dispatch, cloud health, admin merge, dispatch brief, Claude sync, board monitor, wake watcher, compact proof, shell wrapper, and account-C capacity token sampler scripts under the seat tools directory with offline self-tests, shell/path hygiene, and docs."
