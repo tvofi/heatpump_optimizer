@@ -1,0 +1,9 @@
+########## classes over 300 LOC (evidence; max_class_loc is the row) ##########
+  class_excess_loc = 16588 (every class's span past 300, summed; the coordinator's 648 helper lines count in its span)
+RESULT class_excess_loc=16588 count
+RESULT max_class_loc=7490 count
+RESULT module_excess_loc=21631 count
+  ok   class_excess_loc 16588 <= 16588
+  ok   max_class_loc 7490 <= 7490
+  ok   module_excess_loc 21631 <= 21631
+STRUCTURE RATCHET PASSED

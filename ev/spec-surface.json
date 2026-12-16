@@ -1,0 +1,26 @@
+[
+ {
+  "name": "sensor.py:1728:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "        attrs, d = super().extra_state_attributes, self._data()",
+  "new": "        attrs = super().extra_state_attributes"
+ },
+ {
+  "name": "sensor.py:1729:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "        extra = {k: v for k in (\"why_now\", \"hybrid_source\") if (v := d.get(k))}",
+  "new": "        why_now = self._data().get(\"why_now\")"
+ },
+ {
+  "name": "sensor.py:1730:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "        return {**attrs, **extra} if extra else attrs",
+  "new": "        return {**attrs, \"why_now\": why_now} if why_now else attrs"
+ },
+ {
+  "name": "sensor.py:1539:DEL_UNRECORDED",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "            # and its per-step lists change at every replan.\n            \"hybrid_source\",",
+  "new": "            # and its per-step lists change at every replan."
+ }
+]
