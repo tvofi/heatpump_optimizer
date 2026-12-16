@@ -222,13 +222,17 @@ def shift(table: Path | None, cuts: bool) -> int:
     return out
 
 
-def interleave(pre: Path, post: Path, pairs: int, fixture: str) -> int:
+def interleave(pre: Path, post: Path, pairs: int, fixture: str,
+               pre_fixture: str | None = None) -> int:
     """Alternate two trees' ``--one`` replays of one fixture, ``pairs`` times.
 
     Prints per run and as medians the two graded ratios and the work behind
     them: cycle CPU (``cpu_ratio`` x ``ref_ms``) and loop-thread CPU
     (``loop_cpu_ratio`` x ``loop_ref_ms``), so a step in either share is
     attributed on one box with the rulers' own drift divided out.
+    ``pre_fixture`` names the fixture in the pre tree where it was renamed
+    since (``install-away.json`` was ``owner-2026-10-30-away.json`` before
+    8dde6f8bb6).
     """
     import os
     import statistics
@@ -237,8 +241,9 @@ def interleave(pre: Path, post: Path, pairs: int, fixture: str) -> int:
     for i in range(pairs):
         for arm in (("pre", "post") if i % 2 == 0 else ("post", "pre")):
             tree = pre if arm == "pre" else post
+            name = (pre_fixture or fixture) if arm == "pre" else fixture
             run = subprocess.run(
-                [sys.executable, "tests/replay.py", "--one", f"tests/replay/{fixture}"],
+                [sys.executable, "tests/replay.py", "--one", f"tests/replay/{name}"],
                 cwd=tree, capture_output=True, text=True,
                 env={**os.environ, "PYTHONPATH": "tests/hastub"})
             line = next((ln for ln in run.stdout.splitlines()
@@ -315,10 +320,11 @@ def main(argv: list[str] | None = None) -> int:
     i.add_argument("--pre", type=Path, required=True)
     i.add_argument("--post", type=Path, required=True)
     i.add_argument("--fixture", default="synthetic-dhw-only.json")
+    i.add_argument("--pre-fixture", default=None)
     i.add_argument("--pairs", type=int, default=12)
     args = ap.parse_args(argv)
     if args.cmd == "interleave":
-        return interleave(args.pre, args.post, args.pairs, args.fixture)
+        return interleave(args.pre, args.post, args.pairs, args.fixture, args.pre_fixture)
     if args.cmd == "shift":
         return shift(args.table, not args.no_cuts)
     if args.cmd == "grade":
