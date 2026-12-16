@@ -6,3 +6,4 @@
 1797418362 CKPT replay 3x base/head done; entities head+base running snapshot 3ad9437ad7e5
 1797418981 HB alive
 1797419586 HB alive
+1797419733 DONE handoff 30251e90: entities freeze repaired; replay not PR-caused (measured)
