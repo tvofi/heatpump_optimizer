@@ -1,0 +1,4 @@
+  FAIL and where the re-priced candidate ranks no lower, the incumbent's last round ships, its state restored  [max |priced - published coil read| 0.0000 K over 96 steps; max |credited - applied| 0.000000 kW over 96 steps (96 coil calls); P=_self_priced_rounds B=_self_priced_rounds Q=_self_priced_rounds; rounds 2]
+  FAIL when _self_priced_rounds breaks on round 0 (score is None), _self_priced_descent evaluates objective(*plan[:2], None, avail) using each round's saved avail  [avail0 True; solves 0; scores [(53.19915444052631, 54.88215371220444)]; sc0 53.19915444052631 wrong 54.762153712204444]
+2 of 347 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1

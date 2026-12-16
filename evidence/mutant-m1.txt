@@ -1,0 +1,4 @@
+  FAIL an adopted priced-switch candidate re-prices with its ban held and ships its own last round where it ranks lower; the candidate is priced at the incumbent's own walk  [max |priced - published coil read| 0.0000 K over 96 steps; max |credited - applied| 0.000000 kW over 96 steps (96 coil calls); P=_self_priced_rounds B=_self_priced_rounds Q=_self_priced_rounds; rounds 2]
+  FAIL and where the re-priced candidate ranks no lower, the incumbent's last round ships, its state restored  [max |priced - published coil read| 0.0000 K over 96 steps; max |credited - applied| 0.000000 kW over 96 steps (96 coil calls); P=_self_priced_rounds B=_self_priced_rounds Q=_self_priced_rounds; rounds 2]
+2 of 347 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1
