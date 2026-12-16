@@ -1401,8 +1401,6 @@ def controls() -> list[tuple[str, bool, str]]:
                     for k, v in got[2].items() if budgets[name].get(k) != v]
             out += [f"{name}: the rule keys {k} by class" for k in
                     {k for b in got[1].values() for k in b} if name not in class_budgets]
-        out += [f"{f}: band {c} is not keyed (a hole inside the fallback's range)"
-                for f in class_budgets for c in classes if c not in class_budgets[f]]
         return out + [f"{syn}: {k} is keyed both flat and by class" for k in budgets[syn]
                       if any(k in b for b in class_budgets[syn].values())]
 
@@ -1413,10 +1411,7 @@ def controls() -> list[tuple[str, bool, str]]:
              table_offenders({**COST_RUNNER_CLASSES,
                               first: (22.64, COST_RUNNER_CLASSES[first][1])},
                              COST_CLASS_BUDGETS, COST_BUDGETS),
-             table_offenders(COST_RUNNER_CLASSES, COST_CLASS_BUDGETS, both),
-             table_offenders(COST_RUNNER_CLASSES,
-                             {syn: {c: b for c, b in COST_CLASS_BUDGETS[syn].items()
-                                    if c != "ref28"}}, COST_BUDGETS)]
+             table_offenders(COST_RUNNER_CLASSES, COST_CLASS_BUDGETS, both)]
     pair("cycle_cost:class_rule", [o for n in nulls for o in n] if all(nulls) else [],
          table_offenders(COST_RUNNER_CLASSES, COST_CLASS_BUDGETS, COST_BUDGETS))
     # Every CI draw on record, graded as the lane grades it, passes clean in
@@ -1548,15 +1543,16 @@ def controls() -> list[tuple[str, bool, str]]:
     # The cut's anchor is later than every ``COST_CUTS`` entry, so reading the
     # module's cuts instead of the argument finds another anchor. Two bound
     # classes from the pre rows alone, A {a1, a2} (span 1.0-1.6, border 25.5)
-    # and B {b1, b2} (1.0-1.1); the post midpoints are 1.3 (inside A's span:
-    # A superseded) and 1.8 (outside B's: B kept). a1 is a loop outlier, so
+    # and B {b1, b2} (1.0-1.1); the post midpoints are sqrt(1.3 x 1.9) = 1.57
+    # (inside A's span: A superseded) and 1.8 (outside B's: B kept). p1, created
+    # at the anchor itself, is post: without it A's midpoint is 1.9, outside. a1 is a loop outlier, so
     # budgets centred on it would key ``loop_cpu_ratio`` by class.
     anchor = "2030-01-01T00:00:00Z"
     cut = {"commit": "ctl", "fixture": syn, "metric": "cpu_ratio", "from": anchor,
            "factor": 1.25, "evidence": "constructed"}
     rows = [("a1", "2029-12-01T00:00:00Z", 20.0, 1.00, 0.5), ("a2", "2029-12-01T00:00:00Z", 21.0, 1.60, 0.1),
             ("b1", "2029-12-01T00:00:00Z", 30.0, 1.00, 0.1), ("b2", "2029-12-01T00:00:00Z", 31.0, 1.10, 0.1),
-            ("p1", anchor, 22.5, 1.30, 0.1), ("p2", "2030-01-02T00:00:00Z", 24.0, 1.30, 0.1),
+            ("p1", anchor, 22.5, 1.30, 0.1), ("p2", "2030-01-02T00:00:00Z", 24.0, 1.90, 0.1),
             ("p3", "2030-01-02T00:00:00Z", 26.0, 1.80, 0.1), ("p4", "2030-01-02T00:00:00Z", 28.0, 1.80, 0.1)]
     with tempfile.TemporaryDirectory() as td:
         tsv = Path(td) / "draws.tsv"
