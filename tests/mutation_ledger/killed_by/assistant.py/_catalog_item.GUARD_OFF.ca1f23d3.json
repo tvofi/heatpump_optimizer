@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant.py:_catalog_item GUARD_OFF ca1f23d3",
+  "killed_by": "tests/assistant.py",
+  "old": "    if not getattr(row, \"suggest\", False) or not row.key or entry is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+}

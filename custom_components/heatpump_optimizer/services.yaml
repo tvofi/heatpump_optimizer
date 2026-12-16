@@ -628,3 +628,22 @@ debug_collect:
     entry_id:
       selector:
         text: null
+export_tuning_brief:
+  fields:
+    entry_id:
+      selector:
+        text: null
+suggest_settings:
+  fields:
+    entry_id:
+      selector:
+        text: null
+    answer:
+      required: true
+      selector:
+        text:
+          multiline: true
+    stage:
+      default: false
+      selector:
+        boolean: null
