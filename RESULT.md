@@ -3,7 +3,7 @@ target=HEAD
 main=ed8258cbcfa9aec655f749244a0d218d11e0afd2
 merged-tree=2c9b83801f3979d6914465a49662bd1e57e81b0e
 run.sh rc=0 MODE: SCOPED -- 38 script(s) run, 3 scoped out; 40 TEST SCRIPT(S) PASSED; 2 SCOPED OUT AND NOT RUN (tests/arch_score.py, tests/ha_contract.py)
-selftests rc=0 83 step(s) selected via selftest_scope.py select; 82 run without failure, update-pr rc=1 is ENV: its script sources $RUNNER_TEMP/bg/lib.sh, which the workflow's launch step creates and this runner did not run
+selftests rc=1 83 step(s) selected via selftest_scope.py select; 82 passed, 1 failed: update-pr rc=1, which is ENV: its script sources $RUNNER_TEMP/bg/lib.sh, created by the workflow launch step, which this runner did not run
 structure rc=0
 policy_lint rc=0 brief_lint rc=0
 closure-no-copies rc=0
