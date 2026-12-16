@@ -11,3 +11,4 @@
 1797420085 HB alive
 1797420690 HB alive
 1797421295 HB alive
+1797421376 DONE ciproxy-4308 83fc7191: VERDICT FAIL (run.sh entities.py; 5 env-caused selftest fails), result ref pushed
