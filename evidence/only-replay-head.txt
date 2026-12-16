@@ -1,0 +1,8 @@
+  read     replay_cuts fixture
+  read     replay_cuts metric
+  read     replay_cuts from
+  read     replay_cuts factor
+  read     replay_cuts evidence
+  ignored  replay_cuts commit
+RESULT read=5 ignored=1 declared_none=0 blind=0 dead=0 refused=0 runs=6 seconds=0.4
+FIELD COVERAGE ok
