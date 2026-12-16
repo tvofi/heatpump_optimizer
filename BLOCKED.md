@@ -1,6 +1,6 @@
 Question: route (a) -- the 3a96a0182a cut plus a re-cut of the synthetic draw set by derive_cost_classes -- turns `control:cycle_cost:lane_prints_notice` red, because the rule's fallback budget (max of the class budgets) can no longer see a 2x cycle on the slowest class's job. May this group (c) also declare the measured pre-#4183 drift as a synthetic COST_CUTS entry for the window 7a8e1c659a..dc0facbae7^1 (factor 1.108, cProfile call counts; no single commit), or (d) change the fallback rule / that control (out of scope as route (b)), or should the red be left to the class-rule redesign?
 
-Seat fixer-r11-hotfix-replay-cycle-cost (resume1), base origin/main b07ba1e0a4 (2026-12-16T06:42Z). Code is on this ref's second parent, 82b0fbdd-line commit "replay: re-derive the cost tables for #4183's intended all-off arm" (tests/replay.py, tests/replay_cost_draws.tsv); not handed off, prepr not run: the head is red on its own lane.
+Seat fixer-r11-hotfix-replay-cycle-cost (resume1), base origin/main b07ba1e0a4 (2026-12-16T06:42Z). Code is commit d1848e39fa (this ref reaches it through 170ea845d7), titled "replay: re-derive the cost tables for #4183's intended all-off arm" (tests/replay.py, tests/replay_cost_draws.tsv); not handed off, prepr not run: the head is red on its own lane.
 
 ## Refusing command
 `PYTHONPATH=tests/hastub python3 tests/replay.py` at the head:
@@ -20,7 +20,7 @@ cProfile of `tests/replay.py --one tests/replay/synthetic-dhw-only.json`, call c
   Agrees with fixer-r11-hotfix-nightly-1216 (213c43c3ed): #4183 +6.0% total calls, +10.8% spread 7a8e1c659a -> dc0facbae7^1 with no step.
   Wall-clock scan of 13 main states, 4 rounds, is box noise (min cycle 78.4 at edae518476, 78.1 at cd24b20638).
 
-## What the rule gives (head of the second parent)
+## What the rule gives (at d1848e39fa)
 CI draws: `replay_draws.py fetch --ci-runs 160 --nightly-runs 40` + `parse`: 365 rows, 73 jobs, 2026-12-13..12-16; 11 rows of owner-2026-10-30-away.json (branch-only fixture, 8dde6f8bb6) left out.
 Without retiring draws, the new rulers (21-31 ms) fill the ref23/28/31 gaps and the rule merges them (ref30, 19.36-35.81): 10 draw_offenders (job 124914706691 clean 1.218 under budget 2.471's floor; 127042207792 clean 2.475 over).
 Retiring the 212 pre-2026-11-12 synthetic rows of the classes below 35.81 ms: draw_offenders 0, level_shift 0; bands ref24 (20.3, 27.6), ref31 (27.6, 34.62), ref38, ref40, ref47, ref53; synthetic cpu_ratio ref24 3.3251, ref31 3.2578, ref38 2.3918, ref40 2.9145, ref47 2.5006, ref53 1.4361; loop 0.1527 -> 0.1745; install-away cpu 1064.6876 -> 1057.9654, loop 0.2275 -> 0.2441.
