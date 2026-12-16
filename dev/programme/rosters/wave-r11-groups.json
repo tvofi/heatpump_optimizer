@@ -19561,7 +19561,7 @@
     "branch": "fix/r11-ai-setup-assistant-p2",
     "commit": null,
     "last_step": null,
-    "pr": null,
+    "pr": 4314,
     "next_step": "fixer -> handoff/r11-ai-setup-assistant-p2",
     "note": "part 2 of approved design c2f7dd7b69 (verdict 4ff78a55a0) following #4271 (6c144025f8); overlap admitted (R11-DOCS-SCREENSHOTS, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2): serial part 2 (core + design C) of approved design c2f7dd7b69 (verdict 4ff78a55a0) after #4271 (6c144025f8)"
    }
