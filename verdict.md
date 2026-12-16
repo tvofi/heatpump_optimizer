@@ -1,37 +1,55 @@
-Design review: revise 6e46279eb3d8ecf94a3a90a686183751f17cc00f architecture-unsound
+Design review: revise 1d7240111eec75c1ff5afcf6fc5c25f37e8dbde2 harness
 
-Note 1 of at most 3. Reviewed from a detached worktree at 6e46279eb3; tree checks at the named base 7c4763c024 (every symbol the note cites resolves there: topology.py `_SLOTS` :120, `layout_edges` :838, `describe_setup` :943; card `_setupPageHtml`, `slotLive`, `LayoutEditor`, `_reducedMotion`). Predecessor slot list read from the R11-OWNER-TOPOLOGY-ROLE-SLOTS brief at handoff/audit-r11-roster c9e95f145b. Sibling designs read: r11-owner-two-tank-coupling-cop, r11-outside-hybrid-source (+p2), r11-outside-wood-masonry-heater, r11-options-flow-consolidation, r11-reintake-card-slot-floor (all `approve`). vacuous_probe: not applicable, there is no code.
+Note 2 of at most 3. Reviewed from a detached worktree at 1d7240111e. Tree checks at base 7c4763c024: every symbol the note cites resolves there, and all 21 `_SLOTS` keys (topology.py:120) have a §7a row. Reference read at owner commit d34445d9a6: process-view-REFERENCE.md, process-view-PREWORK.md, process-view-prototype.js (`_runState`, `_dhwCharging`, `_flowModel` :817-935) and process-view-flow-test.js. Sibling designs read: r11-owner-two-tank-coupling-cop at 62a8dc6759 (approved), and r11-owner-flow-meter-heat at 2651b7376e (approved) with its p2. vacuous_probe does not apply because there is no code.
+
+## Previous points (verdict 6c0067383e)
+
+- 1 (two owners for the plumbing answers): resolved. design.md:9 and :43-52 now read the coupling group's keys and validity rule: offered on two_tank_4way only, refused elsewhere, a missing key reads as separate. This matches coupling design.md:34 and :116, and this group adds no key, service argument or editor.
+- 2 (second copy of the DHW kind): resolved. design.md:10 and :31 derive combi, its type and the coil from the existing CONF_* keys, and alternative 5 (:108) records the refusal.
+- 3 (consumption points): resolved. §7a covers every base slot and the predecessor's provisional keys. §7b maps place to part, and §7c gives the default, with a test and a perturbation (:236).
 
 ## Revise points
 
-1. architecture-unsound (design-review step 5, two designs claim one seam): design.md:37-43 and :171. This note has P1 build the tank-coupling and heat-pump-inlet answers as a new `plumbing` argument of `apply_topology`, together with the setup-tab editor for them, and says R11-OWNER-TWO-TANK-COUPLING-COP "reads the stored plumbing options key that P1 names". The approved design/r11-owner-two-tank-coupling-cop (verdict approve 9a1dd03…/its head) builds the same two answers itself (its line 34, its P2 in services.py/topology.py/const.py, its P3 setup-tab editor and test (e)/(g)), offers them **only on two_tank_4way**, and has `handle_apply_topology` refuse them on every other layout (its line 116). This note instead gives each answer "its layout default" on every layout. That leaves two builders for one stored key and editor, and two validity rules for it. Fix wanted: name one owner of the stored answers and their editor. Either (a) this group consumes the coupling group's keys and editor (`after:` it) and adds only the answers it lacks, or (b) this group owns them and the coupling design's P2/P3 is re-cut to read them. In either case, state one layout-validity rule that both designs use. Which group goes first is `decision: orchestrator`; the note must still stop claiming a seam another approved design builds.
+1. harness (step 4): design.md:155, C3's flow golden.
+   - **Problem 1: the fixer cannot record it.** C3 is "pinned to the prototype's `_flowModel` outputs … the fixer records those once by running the owner's file". process-view-flow-test.js runs only inside the owner's live dashboard: it finds the custom element in `document` and uses its live `_hass`. Its `live` scenario is the owner's real states, so its output is install-specific and may not enter the tree.
+   - **Problem 2: the outputs contradict the note's own §2 "Changed" list (:84-93).** The prototype uses:
+     - house loop 0.25 kg/s (the note: design heat over cp·ΔT);
+     - `upper_share` 0.6 (the note: `CONF_RADIATOR_POWER_FRACTION`);
+     - 5 K (the note: `emitter_design_delta_t`);
+     - the near_full spill (the note drops it);
+     - the boiler loop from `rise` (the note drops it).
 
-2. architecture-unsound (second copy of a config fact): design.md:40, "DHW heating: jacket, coil or combi" as a new stored answer. Combi and wood coil are already config: `CONF_DHW_COMBI_TANK_ENABLED`/`CONF_DHW_COMBI_TANK_TYPE`, `CONF_DHW_WOOD_COIL_ENABLED`, which the coupling design reuses (its line 34) and which this note's own §2 :26 reads for the dhw_tank variant. A stored answer that can say "combi" while the option says otherwise is a second copy that can contradict the first. Fix wanted: derive combi and coil from the existing keys. Store a new answer only for what they cannot express (for example jacket versus coil on a separate tank), valid only where it does not contradict them, and have `apply_topology` refuse a contradiction.
+     The burning_hpA scenario depends on near_full and rise. So a correct re-derivation cannot equal the pinned outputs.
+   - **Fix wanted:**
+     - pin C3's flows on synthetic states, with expected values computed from the note's own stated rules;
+     - claim prototype parity only on the scenarios where a measurement bypasses every changed estimate, and name them (e.g. dhw_B_meter: 24 L/min gives HP ṁ 0.4 kg/s on the B leg; valvepos_pump: f = 0.30);
+     - drop `live`.
 
-3. class-open (owner ruling 2026-12-16 19:30Z: name every point where the view consumes topology output): design.md:161-168. The table names only the predecessor's ten slot keys, but §2 consumes existing slots that it does not list:
-   - run state: `heat_pump_defrost_entity` (defrost, :70), `heat_pump_mode_entity` (cooling, :35, :126), `external_heat_entity` (wood flow, :114);
-   - status lamps: `heat_pump_switch_entity`, `heat_pump_online_entity`, `heat_pump_fault_entity`;
-   - flow and `set`: `power_entity` (:127);
-   - colour: `buffer_tank_temp_entity`, `dhw_temp_entity`, `wood_tank_top_entity`/`wood_tank_bottom_entity`, `floor_return_temp_entity`, `valve_outlet_temp_entity`, `mixing_valve_target_entity`.
+   C3's hydraulics assertions against REFERENCE.md's bullets are correct as written.
+2. class-open (step 3, D12 buffer axis): design.md:28 and :126.
+   - **Problem:** the drawing role comes from `buffer_is_store`. At the base (thermal_model.py:292) that is true only with a throttling valve and a volume ≥ `BUFFER_STORE_MIN_VOLUME` (const.py:1469, 100 L). So every no_valve install with a real buffer, which PREWORK §1 says is a pass-through tank, would be drawn as a header pipe. That draws a configured part as absent.
+   - **Fix wanted:**
+     - draw the vessel from the configured volume and presence. `buffer_is_store` then labels "store or not" and never removes the tank;
+     - state the predicate for "absent" and for "small" (Carry 0 item 1 needs both);
+     - give the matrix separate rows: store, small, absent, and large without a valve.
+3. class-open (step 1 and step 5, the flow meter's place): design.md:197.
+   - **Problem:** `flow_meter_entity` is pinned to "HP supply pipe" in every duty. At the base, const.py:1338-1341 places that meter past the DHW diverter on the space side by default, or before the diverter only with `CONF_HEAT_METER_SEES_DHW` on. The approved r11-owner-flow-meter-heat (b) keeps both places. With the default, the meter reads near zero while the pump charges DHW, so the B leg is pinned "measured" at ~0 while the HP runs. The same declaration covers `heat_pump_thermal_power_entity` (const.py:1365-1368) as the Q source for the assumed ṁ.
+   - **Fix wanted:**
+     - make the §7a part/port for both keys a function of `CONF_HEAT_METER_SEES_DHW`: the A leg when it is off, the common leg when it is on;
+     - outside its leg, the value is not a measurement of that pipe;
+     - add the flag as a D12 row with both levels, and as a C2 perturbation.
 
-   The tag-plate row ("every slot's place") also has no place→part mapping. The plant parts pumps, diverter, hybrid_source, pv and room_heat_source (:21-31) are not places in `describe_setup`'s present map, and the predecessor will choose places for its new slots (flow meters, pumps, house return; its brief allows new places). So where each tag lands is not yet a one-row delta. The predecessor brief also says "at least" these keys, plus every CONF_* optional key the coordinator reads, so more slots may arrive.
+## Decisions
 
-   Fix wanted:
-   - one lookup table keyed by slot key that covers every slot the view reads, existing and new, with columns consumer (colour, flow, run state, lamp) and plant part/port;
-   - a place→part table for tag plates;
-   - a stated default for a slot key absent from the table (tag plate at its place's part, consumed by nothing else), so that a predecessor addition or re-placement is one row and never a renderer change.
-
-## Decisions routed, not revise points
-
-- `decision: orchestrator`: §1's proposal to cut P1 (plant vocabulary, Carry 0 and Carry 1) into its own group by `roster_edit.py append-group`. The scope is larger than L, and the note itself proposes the split. Point 1's ordering is also to be decided here.
-- `decision: owner`: control (3)'s golden is pinned without the reference notes, which no seat on origin can read (design.md:5, :148). Whether the owner accepts checking it at the code-owner review, or supplies the notes before the fixer starts, is the owner's ruling, and it is quoted on the approve verdict.
-- Packaging: the note recommends in-card (§3 item 4), so no owner ruling is needed before the fixer. The placement checks out at the base: the setup page is already the setup tab of the one expanded dialog (card `_setupPageHtml`, reached through the dialog's page switch), so a Setup | Process switch there is inside the expanded view, and the non-expanded card is untouched.
+- Control (3)'s reference-notes question (`decision: owner` in note 1) is settled. Owner order 2026-12-16 20:24Z: "The owner has supplied the prototype … judge the note against process-view-prototype.js and REFERENCE.md; the owner wants the design to build on it, so control 3 can now be pinned against it." Copy no install-specific value; design.md:166 holds that.
+- Packaging: the note recommends in-card (:102-107), so no owner ruling is owed before the fixer.
+- Split: P1 is sized M (:16), so it is not split, per the orchestrator decision. The group total of M + L stays with the orchestrator, as before.
+- Plumbing answers: R11-OWNER-TWO-TANK-COUPLING-COP (orchestrator decision), which the note follows.
 
 ## Notes for the fixer
 
-- Cooling is published as a top-level `cooling` key (design.md:35), but the Carry 0 control's perturbation says "drop the cooling part" (:140). The test should perturb the key the shape actually publishes, and the test must go red when that key is dropped. Carry: R11-OWNER-SETUP-PROCESS-VIEW (item cooling-perturbation)
-- The `set` label (:67) comes from `heat_pump_on` and the valve write, which are commands, not flow values. The flow figure labelled `set` needs a stated source (the commanded state times the assumed or measured rate), or the label should apply to the run state rather than to ṁ. Carry: R11-OWNER-SETUP-PROCESS-VIEW (item set-label-source)
-- D12 control-surface row (:127): no slot carries compressor frequency at the base, so "frequency where mapped" is unreachable unless the predecessor adds one. Name it unreached with that reason, or point it at the predecessor's key. Carry: R11-OWNER-SETUP-PROCESS-VIEW (item frequency-surface)
-- D12 row "each optional sensor present / absent" (:128) is one collapsed row. The tests enumerate each slot key present and absent, per the round-note D12 order. Carry: R11-OWNER-SETUP-PROCESS-VIEW (item per-sensor-rows)
+- When the HP is on with no meter and no Q, the ṁ source is unstated. The prototype assumes 0.3 kg/s. At the base, the thermal power key is unset on most installs, so this is the common branch. State the rule (for example power × nominal COP over cp·`emitter_design_delta_t`, labelled assumed) and test it. Carry: R11-OWNER-SETUP-PROCESS-VIEW (item hp-mdot-no-q)
+- With `rise` and history dropped, the boiler loop ṁ while burning is unstated. The prototype uses (stored rise + wood draw)/(cp·10 K), clamped [0.05, 0.8]. Name the estimate and its label. Carry: R11-OWNER-SETUP-PROCESS-VIEW (item boiler-loop-mdot)
+- "design heat" (:88) needs its formula from `estimate` named once, so C2's assumed house loop is reproducible. Carry: R11-OWNER-SETUP-PROCESS-VIEW (item design-heat-formula)
 
-Seat tokens: TOKENS input_tokens=62 output_tokens=46128 cache_creation_input_tokens=233114 cache_read_input_tokens=1886361 turns=30 (at verdict time)
+Seat tokens: reported in refs/heads/tokens/design-reviewer-r11-owner-setup-process-view after this push.
