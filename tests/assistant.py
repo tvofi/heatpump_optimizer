@@ -1345,6 +1345,13 @@ async def test_mutation_survivor_kills() -> None:
     R.check("survivor: prompt cap refuses cap+1 bytes",
             _raises(lambda: assistant._render_prompt(small, "en", "H.", "scope", "T", extra="y" * (cap - base_len + 1))))
 
+    one_item = assistant._CatalogItem("p", "tuning", "p", None, "number", 0.0, 10.0, 0.5, None)
+    one_cat = assistant.CatalogSnapshot({"p": one_item}, frozenset(), frozenset(), {})
+    R.check("survivor: brief config block marks an absent key unset",
+            assistant._brief_config_block(one_cat, {})["p"]["value"] == "unset")
+    R.check("survivor: brief config block keeps finite out-of-range number",
+            assistant._brief_config_block(one_cat, {"p": 99.0})["p"]["value"] == 99.0)
+
     # 2. number step.
     R.check("survivor: fractional step kept", assistant._number_widget_spec({"step": 0.5, "min": 0, "max": 5})["step"] == 0.5)
 
