@@ -1,39 +1,43 @@
-Design review: revise 0dd3bbc59a4c13b100d9982ee33490f2bae2b134 harness
+Design review: revise 5741d9bf4be5e47b5048c1320b5bfd5eac2cfc3e architecture-unsound
 
-Seat design-reviewer-r11-replay-cost-class-rule; design.md at 0dd3bbc59a (detached worktree); base ed8258cbcfa9aec655f749244a0d218d11e0afd2. Nothing re-run: there is no code. vacuous_probe.py not run: the commit carries design.md only, no code diff for rules A/B/C to read.
+Seat design-reviewer-r11-replay-cost-class-rule, round 2; design.md at 5741d9bf4b (detached worktree), diff against 0dd3bbc59a; base ed8258cbcfa9aec655f749244a0d218d11e0afd2. Nothing re-run: there is no code. vacuous_probe.py not run: the commit carries design.md only, so rules A/B/C have no code diff to read.
+
+## Round-1 points
+- Point 1 (harness, the (C) factor): answered. design.md:28-44 counts a CI pair only when its pre side is a class span at or after dc0facbae7^1. It finds one job (150873224933), so it falls back to the box arm 980d2c9e39 -> 3a96a0182a, 1.0912. That is the factor the 0dd3bbc59a figures used, so they stand for unbounded (B) (design.md:54-57). The commit message names the window (design.md:43-44).
+- Point 2 (architecture-unsound, the grader split): answered. design.md:81-88 makes p1 -> p2 required and drops "no `after` edges".
 
 ## Revise points
 
-1. design.md:60-63 (C), against design.md:68-73 -- harness: the factor rule the design prefers puts the unattributed drift inside the "attributed" cut. The precedent it names (689f33e265/8a3ed5e2e8) takes the pre side as the draws between the fixture's previous cut and `from`. For synthetic that is 17bb738485's 2026-11-08 to 2026-12-13. The table's last synthetic draw is 2026-11-11T00:48:46Z (ed8258cb tests/replay_cost_draws.tsv), and the drift window 7a8e1c659a -> dc0facbae7^1 (+10.8 %, no step; BLOCKED.md at 213c43c3ed) lies wholly inside that span. So the CI midpoint ratio measures about 6.0 % + 10.8 %, not #4183's step. That is the window cut the brief refused, under the label of an attributed cut, and it is a factor the brief forbids hand-setting in effect. It also lifts every class (B) does not supersede. In addition, the measured result in section 3 was made with the box factor, not with the rule (C) prefers: ref38 2.3918 = 2.192 x 1.0912 and ref53 1.4361 = 1.316 x 1.0912 (base tests/replay.py:568-575). Fix wanted:
-   - The (C) factor is the measurement of #4183's step alone. A CI pair counts only when its pre side is code at or after dc0facbae7^1 (the drift window's end). Failing that, use the box interleave 980d2c9e39 -> 3a96a0182a (1.0912), cross-checked against the cProfile step d6c5338c25 -> 3a96a0182a (+6.0 % calls).
-   - Restate section 3's figures under the factor that rule returns.
-   - The commit message names the window.
-2. design.md:150-157 (section 8) -- architecture-unsound (step 2, a grader changed inside the PR that relies on it): the tree already answers the conditional "the fixer confirms whether the grader is pinned".
-   - ed8258cb .github/workflows/governance.yml:241-242: field coverage "runs only once the base carries it, so it is always the base's pinned copy".
-   - governance.yml:262: a diff touching `tools/policy` runs it.
-   - So one PR carrying the verdict fix and the second synthetic cut is graded by the base's verdict, which section 6 measures red on two synthetic cuts.
-   Fix wanted: state the split as required, not contingent: p1 (the REPLAY_CUTS verdict's full-cut substitution, tools/policy/field_coverage.mjs:229-233) merges first; p2 = (A)+(B)+(C) + draws + controls, after p1. Strike "no `after` edges" (design.md:150). The roster edge is `decision: orchestrator`, below.
+1. design.md:17-23 and :78-79 -- architecture-unsound: the bound does not bound the residual, and the raise justification's "under bounded (B) no unattributed share is absorbed" does not follow from the rule as written.
+   - The test is existential. A pre-anchor row is superseded when *a* post-anchor clean job with a ruler within `COST_CLASS_GAP_MS` lies inside the class's projected pre span (design.md:18-21).
+   - After supersession, the class is cut from the post-anchor rows. That includes the above-band ones that design.md:22 calls "the unattributed residual". So one in-band post job pulls in the whole post distribution, residual included.
+   - Whether the residual is absorbed therefore depends on the class's span width and its count of post draws, not on the size of the residual. At ed8258cb the synthetic classes differ widely in span at the same code. The ruler ~53 jobs of 2026-11-01 read clean 1.4437-1.4636 (1.4 %). The ruler ~33 jobs of the same day read 1.7608-1.9383 (10 %). The table is tests/replay_cost_draws.tsv, jobs 124890480814, 124930317310, 124943257170 and 124914706691, 124920331674, 124944189425, 124948874573. In a class as wide as the ~33 one, a +10.8 % level shift can leave the lower tail of its post draws inside the pre span, so the residual is absorbed. A narrow class keeps it visible.
+   - The degenerate case fails the other way. For a class with one pre-anchor job the span is a point, and pure noise supersedes nothing.
+   - D1 asks the owner to choose "bounded" on the claim that "the +10.8 % stays visible" (design.md:96-97). The rule does not guarantee that.
+   - Fix wanted: state the bound on the class level, not per draw. For example, supersede a class's pre-anchor rows only when the geometric midpoint of its post-anchor clean draws, which is the statistic `COST_CLASS_BUDGETS` centres on (base tests/replay.py:577-578), lies inside the projected pre span widened by nothing the fixer chooses. Otherwise state what the rule does bound, and restate design.md:78-79 and :96-97 to match.
+   - Also say which derivation defines "the row's class" (design.md:20). The bands are derived after the skip (design.md:50-52), so the bound needs the pre-skip classes or the base COST_RUNNER_CLASSES, named.
+
+2. design.md:57-61 -- harness: the shape the design chooses is unmeasured, and so is the brief's null control under it.
+   - "Under bounded (B) they are not yet measured" and "the residual is expected to surface as named offenders". This is a deterministic derivation over the spike head d1848e39fa's table, which the note's other figures were measured on.
+   - Neither the brief's null nor the cost of D1's "bounded" branch is shown. The null is an injected 2x cycle on job 127046649273's class being caught while the measured drift alone is not. Section 4 (design.md:63-69) carries the legs over from unbounded (B), where that job was ref50's only job.
+   - Fix wanted: measure the class-level bound from point 1 on d1848e39fa's table and put the results in the note before D1 goes to the owner:
+     - bands, synthetic budgets, superseded rows per class, and `level_shift_offenders`/`draw_offenders`;
+     - the class and budget of 127046649273;
+     - the three null legs (as drawn, x 1.1079, x 2).
+   - If the measurement reads `tests / replay` red at p2's head, say so as D1's measured cost, not as a stop condition left to the fixer (design.md:60-61).
 
 ## Decisions routed (no revise points; open until ruled, and no fixer is dispatched before each ruling is quoted on the verdict)
-
-- decision: owner -- (B) re-centres every class that has a fresh draw on post-anchor rows, so the unattributed +10.8 % is absorbed once any attributed cut is declared. design.md:145 says so ("the 10.8 % drift absorbed only through (B)'s supersession at that attributed cut").
-  - As a standing rule, the next attributed cut of any size absorbs whatever unattributed residual has built up since the classes' last draws. Nothing bounds that residual.
-  - The 2026-12-16 ruling, as the brief quotes it, allows a re-record "only where a bisect attributes the creep to intended merged behaviour".
-  - The brief's own null ("the measured drift alone is not [caught]") presupposes the drift is tolerated.
-  - The owner rules either way: whether a declared cut may carry the unattributed residual, or supersession is bounded to rows whose superseding draw lies inside the cut's projected band, with the residual left visible.
-- decision: orchestrator -- the p1 -> p2 `after` edge (revise point 2). Also the order against open PR #4296 (fix/r11-zero-power-builds-t3). It changes synthetic-dhw-only's solve path (optimizer.py: descended arms skip `_co_optimize`), and its body reports `tests / replay` red on `synthetic-dhw-only.json: cycle_cost`. If it merges inside the harvest window or the (C) factor window, it is another level shift under those draws.
+- decision: owner -- D1 (design.md:92-102): may a declared cut absorb the unattributed residual? Still open. The orchestrator NOTE (CMD 1) reports a default "BOUNDED" under mandate 7761231887. The note records it pending owner confirmation, which this seat keeps. It can be ruled meaningfully only on point 2's measurement.
+- decision: orchestrator -- D2 (design.md:103-106): the p1 -> p2 `after` edge, and #4296 landing before p2's draws are harvested. The note reports this decided by CMD 1. This seat cannot read that command, so the ruling is to be quoted on the approving verdict. The recommendation that a #4296 level shift be declared as its own cut by rule (C) fits the rule.
 
 ## Checked, no point
-- Step 1, seam: tests/replay.py owns the rule (base :539-589, :789-1053). replay_draws.py (:182, :186, :213-216, :336-338) and field_coverage.mjs (:216-234) only read it. No production path is touched, so the D12 matrix is not reachable.
-- Step 3, sibling sites: `git grep -nE 'fallback_budget|class_budget\(|derive_cost_classes|cost_draws\(|draw_offenders|draw_rulers|runner_notice|COST_RUNNER_CLASSES|COST_CLASS_BUDGETS|COST_CUTS'` over `*.py *.mjs *.sh *.yml` outside dev/, and `largest class budget|FALLBACK budget|runner_class_fallback|lane_prints_notice` tree-wide. Every live hit is in section 6. The rest are dev/ records.
-- Step 5, D7 and designs in flight: of the design/* refs naming tests/replay.py, none claims the cost-class rule as a seam. #4296 overlaps by measurement only (decision above).
-- Step 6, cost: size L. The hot files are tests/replay.py, tests/replay_cost_draws.tsv and tools/policy/field_coverage.mjs, split in two parts. That fits L.
+- Step 1, seam: unchanged from round 1. tests/replay.py owns the rule. replay_draws.py and field_coverage.mjs only read it. No production path, so no D12 row is reachable.
+- Step 3, sibling sites: §6 is kept from 0dd3bbc59a, which round 1 checked. The new keyed-hole assertion (design.md:13-15) sits in `class_rule`, inside the same seam.
+- Step 5, designs in flight: `git ls-remote origin 'refs/heads/design/*'`, then each design.md grepped for replay.py|replay_cost_draws|field_coverage.mjs. None claims the cost-class rule. design/r11-hotfix-solve-cost (344738bb57, 2026-12-03) names a ref31 `COST_CLASS_BUDGETS` raise only as an owner option (its §4.3). design/r11-zero-power-builds-t3 (5b13f25a88) is #4296, covered by D2.
+- Step 6, cost: size L, three hot files, two parts. That fits.
+- Fixer items from round 1: a-holes (design.md:13-15), b-anchor (:24-26), c-from (:46-48), null-selfref (:66-69) and roster-files (:76-77) are answered in the note.
 
 ## Notes for the fixer
-- (B) reads its anchor from the module's COST_CUTS, while `cost_draws` projects by its `cuts` argument. A caller that passes a different cut set gets two cut sets in one derivation. Take the anchor from the cuts used for the projection, or refuse a mismatch. Carry: R11-REPLAY-COST-CLASS-RULE (item b-anchor)
-- (A) assumes "a ruler in no band lies under the lowest edge or at/above the highest" (design.md:36). `runner_class` also requires `c in keyed` (base tests/replay.py:812-814), so a band that is not keyed for a fixture is a hole inside the range. Assert full keying in `class_rule`, or grade a hole explicitly. Carry: R11-REPLAY-COST-CLASS-RULE (item a-holes)
-- (C) `from` is the merge time, 2026-12-13T12:23:15Z. The precedent at base tests/replay.py:589-594 uses the commit's own time unless no PR draw carries the branch's code earlier (2c84a85c8c's note). Check the harvested rows for #4183 branch draws before the merge and state the result. Carry: R11-REPLAY-COST-CLASS-RULE (item c-from)
-- After (B), 127046649273 is the single job of ref50, whose budget is sqrt(2) x its own clean (2.2067 = 1.5604 x 1.4142). The brief's null on it therefore holds for any drift under 1.414 and does not move under (A) or (B) reverted. The mutants of (A) and (B) must be killed by the edge legs and by the supersession null, as section 7 lists, never by this leg. Carry: R11-REPLAY-COST-CLASS-RULE (item null-selfref)
-- The roster's `files` names tests/replay_budgets.json, which does not exist at ed8258cb. The budgets live in tests/replay.py, so budget-raise-gate (*_budgets.json) does not key on this raise. The `## Raise justification` the brief requires is still owed. Carry: R11-REPLAY-COST-CLASS-RULE (item roster-files)
+- The bound null (design.md:68-69), "the band bound removed reproduces the unbounded tables", kills the "inside -> always true" mutant only if some row in the table actually fails the bound. Name that row in the control. Carry: R11-REPLAY-COST-CLASS-RULE (item bound-null-row)
 
-TOKENS input_tokens=48 output_tokens=22983 cache_creation_input_tokens=89530 cache_read_input_tokens=2217338 turns=24 (at drafting)
+TOKENS input_tokens=19 output_tokens=8575 cache_creation_input_tokens=61294 cache_read_input_tokens=738425 turns=10 (at drafting)
