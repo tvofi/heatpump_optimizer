@@ -4526,6 +4526,26 @@ R.check(
     f"cls={_hs_cls} on={_hs_ent_on and (_hs_ent_on.native_value, _hs_ent_on.extra_state_attributes)}",
 )
 
+# The space-plan sensor carries the hybrid block beside why_now for the card;
+# the DHW plan never does, it is absent without one, and the recorder skips it.
+_hs_plan_blk = {"status": "active", "cost_per_kwh": 0.25, "pump_heat_cost": [0.147]}
+_hs_plan_attrs = [
+    cls(_LoCoord(data), FakeEntry(data=_hs_on_cfg)).extra_state_attributes
+    for cls, data in (
+        (_hs_sensor_mod.SpaceHeatingPlanSensor, {"hybrid_source": _hs_plan_blk}),
+        (_hs_sensor_mod.DHWHeatingPlanSensor, {"hybrid_source": _hs_plan_blk}),
+        (_hs_sensor_mod.SpaceHeatingPlanSensor, {}),
+    )
+]
+R.check(
+    "the space plan publishes hybrid_source unrecorded; the DHW plan does not; none without one",
+    _hs_plan_attrs[0].get("hybrid_source") == _hs_plan_blk
+    and "hybrid_source" not in _hs_plan_attrs[1]
+    and "hybrid_source" not in _hs_plan_attrs[2]
+    and "hybrid_source" in _hs_sensor_mod.SpaceHeatingPlanSensor._unrecorded_attributes,
+    f"attrs={[a.get('hybrid_source') for a in _hs_plan_attrs]}",
+)
+
 _hs_tr_root = _TkPath(__file__).resolve().parents[1] / "custom_components/heatpump_optimizer"
 _hs_json_err = []
 for _rel in ["strings.json", *(f"translations/{lg}.json" for lg in _hs_langs)]:

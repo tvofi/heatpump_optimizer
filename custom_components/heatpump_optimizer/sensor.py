@@ -1520,7 +1520,12 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
     # for nothing history can use.
     _unrecorded_attributes = frozenset(
         {
-            "forecast", "slots", "setup_topology", "manual_override", "dhw_windows", "dhw_windows_spec",
+            "forecast",
+            "slots",
+            "setup_topology",
+            "manual_override",
+            "dhw_windows",
+            "dhw_windows_spec",
             # The #1269 ranking: read by the card from the live coordinator,
             # like the two above it, and worth no SD-card writes per update.
             "sensor_advisor",
@@ -1528,7 +1533,10 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             "wood_fuel",
             # The space plan's current-step drivers (R10-WHY-NOW-WIDGET):
             # card-only, and new at every step.
-            "why_now", "hybrid_source",
+            "why_now",
+            # The second heat source's diagnostic block (#4001): card-only,
+            # and its per-step lists change at every replan.
+            "hybrid_source",
         }
     )
     _plan_key: str = ""
@@ -1588,7 +1596,11 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 # Likewise the configured hot-water windows, in the spec
                 # grammar, so the schedule editor can be used before a solve
                 # -- once there is hot water to schedule (above).
-                **({"dhw_windows_spec": self.coordinator.configured_dhw_windows()} if dhw_configured else {}),
+                **(
+                    {"dhw_windows_spec": self.coordinator.configured_dhw_windows()}
+                    if dhw_configured
+                    else {}
+                ),
                 **_quiet_windows_attributes(self.coordinator, self._data()),  # #1910
                 # The currency every cost figure on this device is priced in,
                 # published so the dashboard card labels its axis from the
@@ -1598,8 +1610,13 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 # The projection statement rides the empty path too: the
                 # period question is about what the numbers MEAN, and it has
                 # the same answer before the first plan as after it.
-                "projection": "planned for the optimization horizon ahead; recomputed on every replan. Not a measurement and not accumulated.",
-                "horizon_hours": float((self._data()).get("horizon_hours", 24.0)),
+                "projection": (
+                    "planned for the optimization horizon ahead; recomputed "
+                    "on every replan. Not a measurement and not accumulated."
+                ),
+                "horizon_hours": float(
+                    (self._data()).get("horizon_hours", 24.0)
+                ),
                 "wood_fuel": (self._data()).get("wood_fuel"),
             }
         slots = plan.get("slots", [])
@@ -1609,7 +1626,9 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
         # straight from the optimizer's predictive info -- None whenever no
         # override is in force, which is what keeps the attribute absent
         # and the payload byte-identical on an unchanged install.
-        resolved_spec = (data.get("predictive_info") or {}).get("dhw_windows_resolved")
+        resolved_spec = (data.get("predictive_info") or {}).get(
+            "dhw_windows_resolved"
+        )
         return {
             "plan_kind": self._plan_kind,
             "space_blocked": bool(data.get("heat_pump_signals", {}).get("space_blocked")),
@@ -1664,8 +1683,13 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                     # reconfigured -- a slider whose maximum was fixed at
                     # render time against a stale setpoint is the same class
                     # of bug `_draftRuns` had in v3.2.0.
-                    "dhw_min_temperature_max": _dhw_min_ceiling(data.get("dhw_setpoint")),
-                } if dhw_configured else {}),
+                    "dhw_min_temperature_max": _dhw_min_ceiling(
+                        data.get("dhw_setpoint")
+                    ),
+                }
+                if dhw_configured
+                else {}
+            ),
             **_quiet_windows_attributes(self.coordinator, data),  # #1910
             # The active manual override (or None). The card reads this to show
             # which slots are pinned and which pins safety had to release.

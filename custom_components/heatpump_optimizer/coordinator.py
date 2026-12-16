@@ -11025,14 +11025,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # advisor (#3) and, later, the what-if tiles (#39).
         cap_extra = None
         if "power_cap_kw" in overrides:
-            cap_extra = np.full(len(horizon.prices), float(overrides["power_cap_kw"]))
+            cap_extra = np.full(
+                len(horizon.prices), float(overrides["power_cap_kw"])
+            )
         _quiet = quiet_windows.compose_with_silent(cap_extra, quiet_windows.overridden_config(ctx._config, overrides), ctx.hass.states.get, solve_at, len(horizon.prices), scratch_config.dt_hours, scratch_params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
         wood_err, wood_kw, wood_sek = simulate_wood_slots(
-            dict(overrides), ctx._config, len(horizon.prices), ctx._opt_config.dt_hours, solve_at)
+            dict(overrides), ctx._config, len(horizon.prices),
+            ctx._opt_config.dt_hours, solve_at,
+        )
         if wood_err:
             raise whatif.Refused(wood_err)
         (source,) = (hybrid_source.forecast(ctx._config, hybrid_source.flags_of(self), entry_reader(ctx.hass, ctx._config, now=dt_util.utcnow), len(horizon.prices), cooling=bool(self._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,)
-        return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), SolveInputs(**duty_switch.solved_fields(duty_switch.record_for(self), state),
+        return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), SolveInputs(
+            **duty_switch.solved_fields(duty_switch.record_for(self), state),
             start_time=solve_at,
             held_start=held_start,
             approach=draw_range.solve_approach(self._accuracy.draw, scratch_params, solve_at.timestamp()),

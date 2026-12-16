@@ -27,11 +27,11 @@ from typing import Any, Final
 
 import numpy as np
 
-from . import mixing_valve
+from . import hybrid_source, mixing_valve
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
-from .wood_fuel import hybrid_layout_refusal, wood_furnace_on
+from .wood_fuel import wood_furnace_on
 from .const import (
     CONF_TOPOLOGY_POSITIONS,
     TOPOLOGY_NO_VALVE,
@@ -1151,12 +1151,12 @@ def describe_setup(
     if any(zone_emitters.values()):
         setup["zone_emitters"] = zone_emitters
     if config.get(CONF_HYBRID_SOURCE_ENABLED):
-        setup["hybrid_source"] = _hybrid_setup_summary(config, _tr("Second heat source", language), p.topology_layout, wood)
+        setup["hybrid_source"] = _hybrid_setup_summary(config, _tr("Second heat source", language))
     return setup
 
 
-def _hybrid_setup_summary(config: Mapping[str, Any], label: str, layout_resolved: str, wood: bool) -> dict[str, Any]:
-    refuse = hybrid_layout_refusal(config, layout_resolved, wood)
+def _hybrid_setup_summary(config: Mapping[str, Any], label: str) -> dict[str, Any]:
+    refuse = hybrid_source.refusal(config)
     return {
         "label": label,
         "modelled": refuse is None,
