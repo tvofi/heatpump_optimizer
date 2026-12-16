@@ -1,0 +1,3 @@
+BASELINE
+  tests/features_model.py rc=0 ALL 197 FEATURE CHECKS (MODEL SEAM) PASSED
+  tests/features_inputs.py rc=0 ALL 75 FEATURE CHECKS (inputs) PASSED
