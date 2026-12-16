@@ -4,3 +4,4 @@
 1797418435 HB alive
 1797418805 CKPT ledger+vacuous probe clean; prepr running snapshot 44f6c2e8247e
 1797419039 HB alive
+1797420001 DONE blocked CARRY-LANDED; code 77cb0cf583 on handoff/, body kept on -body wip
