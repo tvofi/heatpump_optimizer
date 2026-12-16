@@ -1,0 +1,4 @@
+head seams 298 consumers 137 mutators 109 trip 119
+head refusals []
+null M7 settle_defrost token removed: ["guard-missing: coordinator.py::HeatPumpOptimizerCoordinator._settle_defrost decides on no 'unplanned_charge=unplanned'"]
+null M1 interval_space_heat_kw guard removed: ["guard-missing: heat_energy.py::HeatEnergyMeter.interval_space_heat_kw decides on no 'unplanned_charge'"]
