@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:dump GUARD_OFF 802a0df3",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        if not spec.stored or (st := states.get(s)) is None or st.unknown:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
