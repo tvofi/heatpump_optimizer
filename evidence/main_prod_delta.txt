@@ -1,0 +1,3 @@
+ .../heatpump_optimizer/coordinator.py              |  4 +-
+ custom_components/heatpump_optimizer/draw_range.py | 52 +++++++++++++++++-----
+ 2 files changed, 42 insertions(+), 14 deletions(-)

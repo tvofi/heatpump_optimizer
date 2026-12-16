@@ -1,0 +1,20 @@
+31296f226b a2453ea7bd 12c3eaaad8 tvofi Merge remote-tracking branch 'origin/main' into fix/r11-d12-tank-ambient-entity
+12c3eaaad8 a70a1db678 5bdfed3400 tvofi Merge pull request #4138 from tvofi/fix/r11-ci-mutation-budget-pr
+a70a1db678 d30c3c1c4c 42a18038fb tvofi Merge pull request #4195 from tvofi/fix/r11-d12-idle-floor
+d30c3c1c4c 1664b55c46 f844ed5317 tvofi Merge pull request #4209 from tvofi/fix/r11-hotfix-d5-s10-recut-pr
+1664b55c46 30fe9f9428 d4d424e764 tvofi Merge pull request #4210 from tvofi/fix/r11-hotfix-guardpins-buffer-heading
+d4d424e764 47976162df tvofi record: the delivery row for #4210
+47976162df 4ba86c8060 44bcd60824 tvofi Merge remote-tracking branch 'origin/main' into fix/r11-hotfix-guardpins-buffer-heading
+f844ed5317 c1a4f2e18e tvofi record: the delivery row for #4209
+4ba86c8060 2c2d7a2dc3 hpo-fixer guard_pins: read the System water heading for a non-store buffer
+c1a4f2e18e 2c2d7a2dc3 tvofi audit: re-cut D5 seat s10, moving dev/audit/harnesses/** to s2 (hotfix)
+42a18038fb 2486e7c406 037b184326 github-actions[bot] ci: merge main
+5bdfed3400 aab3c0ca89 02e8a1e9ae github-actions[bot] ci: merge main
+2486e7c406 5d3fe577df bc7d3ead59 tvofi Merge commit 'bc7d3ead59d29c542e7abf9f9bed0f036f6ad9f4' into fix/r11-d12-idle-floor
+bc7d3ead59 5d3fe577df hpo-fixer test(draw_range): pin the coordinator's plan_idle decision on the heat-curve surface and over its whole input domain
+aab3c0ca89 7f164b6dcb e6d75d77a8 tvofi Merge commit 'e6d75d77a81ace7b7262b0d697c2e49dc44bc0cb' into fix/r11-ci-mutation-budget-pr
+e6d75d77a8 7f164b6dcb hpo-fixer mutation_budgets: re-record max_unpinned_sites 945 -> 779 at the head's measured total
+5d3fe577df b899376e31 github-actions[bot] ci: pin killed mutants
+b899376e31 4c3fba4928 tvofi record: the delivery row for #4195
+4c3fba4928 f225ec452a fadeb8cda1 tvofi Merge remote-tracking branch 'origin/main' into fix/r11-d12-idle-floor
+7f164b6dcb 2a462a0a63 0f62c9d2cc tvofi Merge remote-tracking branch 'origin/main' into fix/r11-ci-mutation-budget-pr
