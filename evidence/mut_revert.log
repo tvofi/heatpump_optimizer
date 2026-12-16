@@ -62,7 +62,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-11T08:03:34.713965+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-10T08:08:57.262937+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -161,15 +161,6 @@ No electricity price data available; skipping optimization until prices can be f
   ok   #3795 null: exactly a window of days is kept whole, folded or loaded
   ok   #3795: a full list the previous release stored loads whole
 
--- firewood's estimated cost against the planned saving (R11-OWNER-WOOD-COST-SAVING)
-  ok   planned fuel lists only a priced, registered supplier: no price, a None price or an unregistered source plan none
-  ok   space-only solve: a priced fire lowers the planned saving by price x the burn's kWh, and doubling the price doubles the drop
-  ok   space-only solve: the firewood price moves no plan: schedules and objective equal the unpriced solve's
-  ok   space-only solve: no price, or a price with no fire forecast, keeps the saving bit for bit
-  ok   hot-water joint solve: a priced fire lowers the planned saving by price x the burn's kWh, and doubling the price doubles the drop
-  ok   hot-water joint solve: the firewood price moves no plan: schedules and objective equal the unpriced solve's
-  ok   hot-water joint solve: no price, or a price with no fire forecast, keeps the saving bit for bit
-
 -- The descent's capacity threshold (R11-HOTFIX-SOLVE-COST)
   ok   the descent's softplus width is the design's 0.002 kW: on each of four BLAS kernels it cuts shoulder/tariff+pv+cycle's committed evaluations to at most 0.76x the hard hinge's, where 0.0005 kW leaves 1.10x on one; a wider one moves more plans further
   ok   the descent's threshold excess is the hard hinge but for at most hinge_kw * ln 2, reached at the threshold
@@ -189,7 +180,7 @@ No electricity price data available; skipping optimization until prices can be f
   ok   each descent's relaxed plan is clipped into its own box, the operand's to the headroom and the unpriced one's to the bound no stop cuts, alone or both (R11-SEAM-solver-coopt)
 
 -- R11-D17-lower-setpoint-max: the published lower-zone set-point stays at or below max_temperature
-  ok   R11-D17-lower-setpoint-max: the published lower-zone set-point never exceeds max_temperature and reaches it at full power; one zone publishes none
+  FAIL R11-D17-lower-setpoint-max: the published lower-zone set-point never exceeds max_temperature and reaches it at full power; one zone publishes none  [[(True, 0.0, 23.0, [19.0, 19.0, 19.0, 19.4, 19.8, 20.2, 20.6, 21.0, 21.4, 21.8, 22.2, 22.6, 23.0, 23.0, 23.0], [19.0, 19.0, 19.0, 19.5, 20.0, 20.5, 21.0, 21.5, 22.0, 22.5, 23.0, 23.5, 24.0, 24.0, 24.0]), (True, 0.0, 25.0, [19.0, 19.0, 19.0, 19.6, 20.2, 20.8, 21.4, 22.0, 22.6, 23.2, 23.8, 24.4, 25.0, 25.0, 25.0], [19.0, 19.0, 19.0, 19.7, 20.4, 21.1, 21.8, 22.5, 23.2, 23.9, 24.6, 25.3, 26.0, 26.0, 26.0]), (True, 1.0, 23.0, [19.0, 19.0, 19.0, 19.4, 19.8, 20.2, 20.6, 21.0, 21.4, 21.8, 22.2, 22.6, 23.0, 23.0, 23.0], [19.0, 19.0, 19.0, 19.5, 20.0, 20.5, 21.0, 21.5, 22.0, 22.5, 23.0, 23.5, 24.0, 24.0, 24.0]), (True, 1.0, 25.0, [19.0, 19.0, 19.0, 19.6, 20.2, 20.8, 21.4, 22.0, 22.6, 23.2, 23.8, 24.4, 25.0, 25.0, 25.0], [19.0, 19.0, 19.0, 19.7, 20.4, 21.1, 21.8, 22.5, 23.2, 23.9, 24.6, 25.3, 26.0, 26.0, 26.0])]]
 
 -- D14-s3-02: the solve an unload cancels, and the forecast both solve builds hand the solve
   ok   an entry unload mid-solve reaps its job: the next job does not wait out the orphan
@@ -209,55 +200,5 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
   ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
 
--- R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source in the objective
-  ok   part 2: the source's fuel is priced inside the objective: free fuel runs the pump zero kWh, fuel dearer than any pump heat leaves the source idle and the pump running (#4001)
-  ok   part 2 null control: no source, or a source with no cost, is the solve without one: same plan bit for bit, no fuel and no source schedule (#4001)
-  ok   part 2: the fuel is never in predicted_cost, which stays the electricity the plan buys (#4001)
-  ok   part 2: the batch twin equals the scalar objective bit for bit per row with the source priced, and the source moves the objective of a schedule that leaves heat to it (#4001)
-  ok   part 2: the terminal refill is capped at the source's price where it is cheaper, and unchanged where it is dearer (#4001)
-  ok   part 2: the plan's end state is replayed with the source's heat, and the savings reference is the pump alone: no reference path reads the source (#4001)
-  ok   part 2: a step with no cost, or past the forecast, carries no source capacity and no cost; a capacity below zero is published as none, a cost below zero carries no capacity and no fuel; the terminal cap reads the last step's cost, and only where the source is on there (#4001)
-  ok   part 2: the hot-water solve path publishes the source's kW schedule and its fuel (#4001)
-  ok   part 2 D12 matrix: on every layout, valve mode, tank volume and PV row a zero-capacity source is the solve without one bit for bit, and free fuel never plans more pump kWh (#4001)
-  ok   part 2: the hot-water planner reads no source (pricing pump hot water against it is part 5) (#4001)
-
--- the plan publishes each step's heat price: its price over the COP it planned (#4167)
-  ok   each published space COP is the first COP the simulator prices that step at, under every COP source, a valve, two zones and a humidity forecast (#4167)
-  ok   a humidity forecast moves the published space COP only through a learned defrost derate: with one it differs from the nameplate law, without one it equals it (#4201 verdict 56ec2387; null control)
-  ok   the COP source moves the published COP: map, learned scale and flow-priced valve each differ from the nameplate law (#4167 perturbation)
-  heat price sub-steps: n_sub=13, max |first - mean| COP=0.1542
-  ok   with sub-steps the published COP is the first sub-step's (#4167)
-  ok   the published hot-water COP is the planner's own profile at the published tank trajectory (#4167)
-  ok   no hot-water channel publishes no hot-water COP; a combi store publishes none either (#4167)
-  ok   a throttled plan without a tank trajectory publishes no space COP, never a guessed flow (#4167)
-  ok   a tank trajectory exactly one entry per step is enough for both channels' COPs (#4167)
-  ok   heat price: price over COP to 3 decimals, sign kept; None on a missing price, a non-finite or non-positive COP, and past either list (#4167)
-  ok   while the pump reads cooling every heat price is None (#4167)
-  ok   each space and hot-water forecast row carries price over that channel's planned COP (#4167)
-  ok   past a short price_known or pv_surplus list a row reads known and no surplus, never an error (#4167 views fold)
-  ok   without a hot-water channel the hot-water rows' heat price is None and the space rows' is valued (#4167)
-  ok   while the pump's mode reads cooling, no published row carries a heat price; heating mode does (#4167)
-  ok   a step priced from the learned prior carries a heat price, marked by its row's price_known (#4167)
-  ok   a step PV surplus covers carries the import price over its COP, not the export price (#4167)
-  ok   a negative price gives a negative heat price (#4167)
-  ok   a row's heat price divides the plan's unrounded price, not the row's rounded one (#4201 price_rounded_view)
-
--- D12: the published COPs over every supported install crossed with each optional COP input (#4201)
-  ok   census precondition: every supported-install axis, control level and invariant either moves a ThermalParameters field and is crossed below, or moves none and so reaches no COP (#4201)
-  D12 heat-price matrix: 5 install axes -> 32 installs x 5 COP sources x 2 derates x 3 humidities = 960 cells
-  ok   in every cell each published space COP is the first COP the simulator prices that step at (#4201)
-  ok   D12 row: humidity (ambient or forecast, against absent) moves the space COP iff a learned derate is read (not under a map declaring defrost) (#4201)
-  ok   D12 row: a learned derate moves the space COP iff humidity is present and the law reads it (#4201)
-  ok   D12 row: each COP source moves the space COP from the nameplate law; the curve lift only off a valve, whose tank is the flow (#4201)
-  ok   D12 row: a throttling valve moves the space COP (#4201)
-  ok   D12 row: humidity moves the hot-water COP iff a learned derate is read (#4201)
-  ok   D12 row: a map or scale moves the hot-water COP; the curve lift does not, the tank is its flow (#4201)
-  ok   D12 row: null control: a buffer tank, wood, two zones or a hot-water tank never moves the space COP (#4201)
-  ok   D12 row: the planned tank temperature moves the space COP iff a throttling valve makes it the flow (#4201)
-  ok   D12 row: a hot-water tank publishes a hot-water COP on every install with one, none without (#4201)
-
--- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
-  ok   on each bound of the first guard caps returns None before building the step grid
-
-ALL 213 FEATURE CHECKS (PLAN SEAM) PASSED
-EXIT 0
+1 of 166 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1
