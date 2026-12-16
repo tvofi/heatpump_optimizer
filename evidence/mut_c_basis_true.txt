@@ -1,5 +1,0 @@
-MUTANT c_basis_true rc=1 fails=14 KILLED
-      FAIL  COP-SOURCE-CARD: with learning on under a map every meter row says the map is in force and one factor is learned (en)
-      FAIL  COP-SOURCE-CARD: with learning off under a map every meter row is the map's stated reading at its scale (en)
-      FAIL  COP-SOURCE-CARD: with learning on under a map every meter row says the map is in force and one factor is learned (sv)
-      FAIL  COP-SOURCE-CARD: with learning off under a map every meter row is the map's stated reading at its scale (sv)

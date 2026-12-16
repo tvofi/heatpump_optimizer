@@ -1,4 +1,4 @@
- heatpump-optimizer-card  v10.4.5 
+ heatpump-optimizer-card  v10.4.7 
 defined elements: heatpump-optimizer-card, heatpump-optimizer-card-editor
 customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card","description":"Plots heat-pump price, power and temperature plans on one shared time axis with per-series toggles.","preview":true}]
   ok    the card carries a dictionary for every language the integration ships, and no other
@@ -1340,7 +1340,7 @@ customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card
   ok    carry D4: a clock past every published step keeps the full-extent fallback
   ok    carry D4: seven minutes into a step, the card still draws that step
   ok    the card element defines at most 26 members of its own (26)
-  ok    the card markup gate's claim file is stamped for v10.4.5
+  ok    the card markup gate's claim file is stamped for v10.4.7
   ok    a docs-only three-dot moves nothing a claim excuses
   ok    the card source moves something a claim excuses
   ok    justifiesCardClaim names the card and nothing beside it

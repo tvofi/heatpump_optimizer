@@ -1,6 +1,6 @@
- heatpump-optimizer-card  v10.4.5 
- heatpump-optimizer-card  v10.4.5 
-card_drift: fdd6a273a1afb2b0e45aa914144be618a33c3084 = fdd6a273a1af, tree = 2002990e68da, 50 states
+ heatpump-optimizer-card  v10.4.7 
+ heatpump-optimizer-card  v10.4.7 
+card_drift: 6c144025f8a133b7da92805306946a22d2fdd83a = 6c144025f8a1, tree = ede9e0a22793, 50 states
   identical  no_plan
   identical  no_plan_expanded
   identical  plan_inline

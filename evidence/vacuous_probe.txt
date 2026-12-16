@@ -1,1 +1,7 @@
-VACUOUS-PROBE: PASS -- 1 changed production file(s); rule A 0, B 0, C 0 (1 line revert(s), 0 hand-owed)
+PROOF custom_components/heatpump_optimizer/sensor.py:27 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/sensor.py:1777 RETURN_DEL: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/sensor.py:1782 GUARD_OFF: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/sensor.py:1783 RETURN_DEL: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/sensor.py:1803 STMT_DEL: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+ADVISORY custom_components/heatpump_optimizer/sensor.py:1803 STMT_DEL rule C: the mutant edits no line the diff added, so its kill pins a neighbour
+PROOF custom_components/heatpump_optimizer/sensor.py:1805 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit

@@ -1,7 +1,0 @@
-MUTANT s_native rc=1 fails=2 KILLED
-      FAIL with COP learning off the observed-COP sensor waits for nothing and states the switch, on every meter class, never a perpetual wait or a stale latch  [{'none': (True, None, None, 'cop_learning_
-    1 of 690 FEATURE CHECKS (surface) FAILED
-MUTANT s_guard rc=1 fails=2 KILLED
-      FAIL with COP learning off the observed-COP sensor waits for nothing and states the switch, on every meter class, never a perpetual wait or a stale latch  [{'none': (False, None, 'measured_power_ent
-    1 of 690 FEATURE CHECKS (surface) FAILED
-MUTANT c_basis_true rc=1 fails=0 SURVIVED

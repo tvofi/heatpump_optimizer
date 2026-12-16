@@ -1,1 +1,0 @@
-MUTANT c_tone rc=0 fails=0 SURVIVED

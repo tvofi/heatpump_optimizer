@@ -1,1 +1,1 @@
-WAIT 2002990e68daf6366bcc1738d538adaa8a83ad30 pending: gate red: none
+GREEN ede9e0a22793fa4f4870e291075220e83b12cda7 pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced
