@@ -1,0 +1,11 @@
+  ok   a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped
+
+ALL 99 FEATURE CHECKS (MODEL SEAM) PASSED
+features_model rc=0
+  ok   observe_water runs after this cycle's mode read and heat-energy observation, so its run state reads this cycle's duty
+
+ALL 52 FEATURE CHECKS (inputs) PASSED
+features_inputs rc=0
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED

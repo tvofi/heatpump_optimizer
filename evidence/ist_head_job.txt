@@ -1,0 +1,6 @@
+failure
+25 Show a planted owner-only canary reaching no public path of the audit pipeline
+57 Show the self-tests outside tools/audit/seat/ refusing their own fixtures
+2026-12-10T03:53:54.6933004Z RESULT arms=48 failed=1
+2026-12-10T03:53:54.6933719Z OWNER-ONLY CHANNEL BROKEN: SCOPES null: the planned shape (five seats over four steps and five sources, an empty file universe, owner_only) passes check_scopes
+2026-12-10T03:57:11.3256876Z SELF-TEST FAILED (accepted: owned twice False, unowned False; coverage arms {'null control: the live D16 and D17 pass': True, 'a D16 block owned by two seats is refused': True, 'a D17 seat emptied leaves its cells unowned': True, 'a D17 kind the enumerator does not print
