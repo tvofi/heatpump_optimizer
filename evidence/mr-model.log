@@ -1,0 +1,6 @@
+mutant_run: per-mutant timeout 900s (given)
+SURVIVED NULL
+KILLED coordinator.py:8035:LINE_REVERT
+KILLED coordinator.py:11039:LINE_REVERT
+KILLED wood_fuel.py:726:LINE_REVERT
+KILLED wood_fuel.py:729:LINE_REVERT
