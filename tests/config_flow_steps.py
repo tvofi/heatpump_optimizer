@@ -1749,7 +1749,7 @@ async def options_room_list():
         "opt_rooms",
         "happy",
         "a submitted list saves as the list",
-        shows_menu(result, "advanced") and saved == ["climate.a", "sensor.c"],
+        shows_menu(result, "menu_comfort_hot_water") and saved == ["climate.a", "sensor.c"],
         f"saved={saved!r}",
     )
     flow2, entry2, _ = fresh_options(pre_options={key: ["climate.a"]})
@@ -1782,7 +1782,7 @@ async def options_room_list():
         "a list longer than 32 rooms is refused; null control, 32 saves",
         shows(refused, "rooms") and refused.get("errors", {}).get(key) == "too_many_rooms"
         and key not in entry4.options
-        and shows_menu(await submit(flow4, "rooms", {key: too_many[:32]}), "advanced")
+        and shows_menu(await submit(flow4, "rooms", {key: too_many[:32]}), "menu_comfort_hot_water")
         and entry4.options.get(key) == too_many[:32],
         f"errors={refused.get('errors')!r}",
     )
@@ -1831,7 +1831,7 @@ async def options_fault_text_list():
         shows(refused, "entities_pump")
         and refused.get("errors", {}).get(key) == "too_many_fault_text_entities"
         and key not in entry.options
-        and shows_menu(await submit(flow, "entities_pump", {key: members[:4]}), "advanced")
+        and shows_menu(await submit(flow, "entities_pump", {key: members[:4]}), "menu_sensors")
         and entry.options.get(key) == members[:4],
         f"errors={refused.get('errors')!r} saved={entry.options.get(key)!r}",
     )
@@ -1981,81 +1981,95 @@ async def page_save_table():
 
 
 async def options_menus():
-    R.section("options: the two menus")
+    R.section("options: the menu tree")
+    Flow = config_flow.HeatPumpOptimizerOptionsFlow
+    nodes = config_flow._MENU_NODES
+    submenus = [n for n in nodes if isinstance(n, settings_index.Menu)]
     flow, entry, _ = fresh_options()
     top = await flow.async_step_init(None)
+    init_entries = [n.step for n in nodes if n.menu == "init"]
     check(
         "opt_init",
         "happy",
-        "the top menu offers the revisited pages plus Quick setup and Advanced, in order",
+        "the first menu offers exactly _TOP_MENU, at most seven entries, in registry order",
         shows_menu(top, "init")
-        and list(top.get("menu_options", {}))
-        == [
-            "setup_overview",
-            "find_setting",
-            "all_settings",
-            "comfort",
-            "hot_water",
-            "tuning",
-            "grid",
-            "away",
-            "modbus_prefill",
-            "quick_setup",
-            "advanced",
-        ],
+        and list(top.get("menu_options", {})) == list(Flow._TOP_MENU) == init_entries
+        and len(init_entries) <= 7,
         str(list(top.get("menu_options", {}))),
     )
-    advanced = await flow.async_step_advanced(None)
+    options_of = {}
+    for menu in submenus:
+        shown = await getattr(flow, f"async_step_{menu.step}")(None)
+        options_of[menu.step] = list(shown.get("menu_options", {}))
+        check(
+            "opt_init",
+            "happy",
+            f"the {menu.step} menu lists its children in order, then Back",
+            shows_menu(shown, menu.step)
+            and options_of[menu.step]
+            == [n.step for n in nodes if n.menu == menu.step] + ["back"],
+            str(options_of[menu.step]),
+        )
+    # every leaf reached exactly once walking from the first menu, depth <= 3
+    reached, deepest = [], 0
+
+    def walk(menu_id, depth):
+        nonlocal deepest
+        deepest = max(deepest, depth)
+        for step in (init_entries if menu_id == "init" else options_of[menu_id][:-1]):
+            if step in options_of:
+                walk(step, depth + 1)
+            else:
+                reached.append(step)
+
+    walk("init", 1)
+    leaves = [p.step for p in config_flow._OPTION_PAGES]
     check(
-        "opt_advanced",
+        "opt_init",
         "happy",
-        "the advanced menu lists the set-once pages, in order",
-        shows_menu(advanced, "advanced")
-        and list(advanced.get("menu_options", {}))
-        == [
-            "entities",
-            "entities_metering",
-            "entities_pump",
-            "rooms",
-            "building",
-            "building_preset",
-            "thermal_model",
-            "thermal_model_zones",
-            "hot_water_tank",
-            "hot_water_pumps",
-            "solar_pv",
-            "learning",
-            "learning_features",
-            "grid_connection",
-            "grid_fees",
-            "heat_curve",
-            "assistant",
-            "factory_reset",
-        ],
-        str(list(advanced.get("menu_options", {}))),
+        "every page is reachable from the first menu exactly once, within three levels",
+        sorted(reached) == sorted(leaves) and len(set(reached)) == len(reached) and deepest <= 3,
+        f"reached={len(reached)} leaves={len(leaves)} depth={deepest}",
     )
+    check(
+        "opt_init",
+        "error",
+        "null control: a page dropped from a menu would be caught as unreachable",
+        sorted(reached[1:]) != sorted(leaves),
+    )
+    for menu_id, parent in (("menu_grid", "menu_savings_energy"), ("menu_sensors", "init")):
+        flow_b, _, _ = fresh_options()
+        await getattr(flow_b, f"async_step_{menu_id}")(None)
+        back = await flow_b.async_step_back(None)
+        check(
+            "opt_init",
+            "happy",
+            f"Back on {menu_id} shows its parent menu {parent}",
+            shows_menu(back, parent),
+            f"{back.get('type')}/{back.get('step_id')}",
+        )
     # The owner's rename + lift (Part of #201): a Tuya device is the primary
     # pre-fill source and the Modbus package the secondary one, so the entry
-    # is labelled for the device, not the transport, and sits on the first
-    # menu an everyday user opens rather than behind Advanced settings. The
-    # internal key stays ``modbus_prefill`` -- renaming it would orphan every
-    # stored entry that answered the page.
+    # is labelled for the device, not the transport. The internal key stays
+    # ``modbus_prefill`` -- renaming it would orphan every stored entry that
+    # answered the page.
+    overview = await flow.async_step_menu_overview_setup(None)
     check(
         "opt_init",
         "happy",
         "the pre-fill entry is labelled for any heat pump device, not only Modbus",
-        top.get("menu_options", {}).get("modbus_prefill")
+        overview.get("menu_options", {}).get("modbus_prefill")
         == "Pre-fill from a heat pump device",
-        f"label={top.get('menu_options', {}).get('modbus_prefill')!r}",
+        f"label={overview.get('menu_options', {}).get('modbus_prefill')!r}",
     )
     check(
         "opt_init",
         "happy",
-        "the pre-fill page sits on the first menu, off the advanced one",
-        "modbus_prefill" in top.get("menu_options", {})
-        and "modbus_prefill" not in advanced.get("menu_options", {}),
-        f"init has it: {'modbus_prefill' in top.get('menu_options', {})}, "
-        f"advanced has it: {'modbus_prefill' in advanced.get('menu_options', {})}",
+        "modbus_prefill is under menu_overview_setup",
+        "modbus_prefill" in overview.get("menu_options", {})
+        and "modbus_prefill" not in top.get("menu_options", {}),
+        f"overview has it: {'modbus_prefill' in overview.get('menu_options', {})}, "
+        f"first menu has it: {'modbus_prefill' in top.get('menu_options', {})}",
     )
 
 
@@ -2092,7 +2106,7 @@ async def options_walk():
         "opt_setup_overview",
         "happy",
         "leaving the overview returns to the menu and saves nothing",
-        shows_menu(result, "init") and not entry.options and not hass.config_entries.updated,
+        shows_menu(result, "menu_overview_setup") and not entry.options and not hass.config_entries.updated,
         f"options={sorted(entry.options)} updated={hass.config_entries.updated}",
     )
 
@@ -2102,8 +2116,8 @@ async def options_walk():
     check(
         "opt_comfort",
         "happy",
-        "a valid comfort page saves and returns to the top menu",
-        shows_menu(result, "init")
+        "a valid comfort page saves and returns to its menu",
+        shows_menu(result, "menu_comfort_hot_water")
         and entry.options.get(const.CONF_TARGET_TEMP) == 21.0
         and entry.options.get(const.CONF_INDOOR_HUMIDITY_ENTITY) == "sensor.living_humidity"
         and hass.config_entries.updated == ["opts-1"],
@@ -2129,7 +2143,7 @@ async def options_walk():
         "opt_hot_water",
         "happy",
         "a valid hot-water page saves and warns about the legionella pair",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_comfort_hot_water")
         and entry.options.get(const.CONF_DHW_SETPOINT) == 52.0
         and any("legionella" in w for w in warnings),
         f"{result.get('type')}/{result.get('step_id')} warned={warnings[:1]}",
@@ -2151,7 +2165,7 @@ async def options_walk():
         "opt_hot_water",
         "happy",
         "the DHW set-point entity round-trips on the hot_water page",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_comfort_hot_water")
         and _hw_entry.options.get(const.CONF_DHW_SETPOINT_ENTITY) == "number.dhw_sp",
         f"got {_hw_entry.options.get(const.CONF_DHW_SETPOINT_ENTITY)!r}",
     )
@@ -2164,7 +2178,7 @@ async def options_walk():
         "opt_hot_water",
         "happy",
         "clearing the DHW set-point entity writes None",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_comfort_hot_water")
         and _hw_entry.options.get(const.CONF_DHW_SETPOINT_ENTITY) is None,
         f"got {_hw_entry.options.get(const.CONF_DHW_SETPOINT_ENTITY)!r}",
     )
@@ -2200,8 +2214,8 @@ async def options_walk():
     check(
         "opt_tuning",
         "happy",
-        "the tuning page saves and returns to the top menu",
-        shows_menu(result, "init") and entry.options.get(const.CONF_PRICE_WEIGHT) == 2.0,
+        "the tuning page saves and returns to its menu",
+        shows_menu(result, "menu_savings_energy") and entry.options.get(const.CONF_PRICE_WEIGHT) == 2.0,
         f"{result.get('type')}/{result.get('step_id')} "
         f"price_weight={entry.options.get(const.CONF_PRICE_WEIGHT)}",
     )
@@ -2215,7 +2229,7 @@ async def options_walk():
         "opt_grid",
         "happy",
         "the grid page saves, converting the window dropdown to minutes",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_grid")
         # "60" is the default; it is not written for an entry that never
         # stored the window (_omit_unstored_defaults), and runs as 60 absent.
         and entry.options.get(const.CONF_PEAK_TARIFF_WINDOW, const.DEFAULT_PEAK_TARIFF_WINDOW) == 60
@@ -2242,7 +2256,7 @@ async def options_walk():
         "opt_away",
         "happy",
         "the away page saves temperatures and keeps an optional person",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_comfort_hot_water")
         and entry.options.get(const.CONF_AWAY_TEMPERATURE) == 17.0
         and entry.options.get(const.CONF_AWAY_PRESENCE_ENTITY) == "person.home"
         and const.CONF_AWAY_RETURN_ENTITY not in entry.options,
@@ -2372,7 +2386,7 @@ async def options_advanced_pages():
         "opt_entities",
         "happy",
         "an unchanged token skips the probe and cleared slots stick as None",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_sensors")
         and entry.options.get(const.CONF_INDOOR_TEMP_ENTITY) is None
         and entry.options.get(const.CONF_HEAT_PUMP_SWITCH_ENTITY) is None
         and quiet_session.posts == 0,
@@ -2452,7 +2466,7 @@ async def options_advanced_pages():
         "opt_entities",
         "happy",
         "the space set-point entity and unit round-trip on the entities page",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_sensors")
         and entry.options.get(const.CONF_SPACE_SETPOINT_ENTITY) == "number.space_sp"
         and entry.options.get(const.CONF_SPACE_SETPOINT_UNIT) == "flow",
         f"entity={entry.options.get(const.CONF_SPACE_SETPOINT_ENTITY)!r} "
@@ -2477,7 +2491,7 @@ async def options_advanced_pages():
         "opt_entities",
         "happy",
         "clearing the space set-point entity writes None",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_sensors")
         and entry.options.get(const.CONF_SPACE_SETPOINT_ENTITY) is None,
         f"got {entry.options.get(const.CONF_SPACE_SETPOINT_ENTITY)!r}",
     )
@@ -2496,7 +2510,7 @@ async def options_advanced_pages():
         "opt_entities",
         "happy",
         "a changed token that validates is written to the options",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_sensors")
         and entry.options.get(const.CONF_TIBBER_TOKEN) == "tok-rotated"
         and rotated_session.posts == 1,
         f"token={entry.options.get(const.CONF_TIBBER_TOKEN)!r} "
@@ -2512,8 +2526,8 @@ async def options_advanced_pages():
     check(
         "opt_building",
         "happy",
-        "the building page saves to the advanced menu, clearing its entity slots",
-        shows_menu(result, "advanced")
+        "the building page saves to its menu, clearing its entity slots",
+        shows_menu(result, "menu_heating_building")
         and entry.options.get(const.CONF_BUFFER_TANK_VOLUME) == 250.0
         and entry.options.get(const.CONF_MIXING_VALVE_TARGET_ENTITY) is None
         and entry.options.get(const.CONF_WOOD_TANK_TOP_ENTITY) is None
@@ -2583,7 +2597,7 @@ async def options_advanced_pages():
         "opt_building",
         "happy",
         "'flow' with the two-zone model configured saves cleanly (#398)",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_heating_building")
         and entry.options.get(const.CONF_MIXING_VALVE_WRITE_TARGET_KIND)
         == config_flow.mixing_valve.WRITE_TARGET_FLOW,
         f"options={entry.options.get(const.CONF_MIXING_VALVE_WRITE_TARGET_KIND)!r}",
@@ -2647,7 +2661,7 @@ async def options_advanced_pages():
         "opt_building",
         "happy",
         "'flow' with two_zone_mode=on saves cleanly even without zone keys (D12-01)",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_heating_building")
         and entry.options.get(const.CONF_MIXING_VALVE_WRITE_TARGET_KIND)
         == config_flow.mixing_valve.WRITE_TARGET_FLOW,
         f"options={entry.options.get(const.CONF_MIXING_VALVE_WRITE_TARGET_KIND)!r}",
@@ -2815,7 +2829,7 @@ async def options_advanced_pages():
         "opt_building",
         "happy",
         "the flow-curve lift with no valve saves cleanly (#1067)",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_heating_building")
         and entry.options.get(const.CONF_FLOW_CURVE_COP_ENABLED) is True,
         f"options={entry.options.get(const.CONF_FLOW_CURVE_COP_ENABLED)!r}",
     )
@@ -2875,7 +2889,7 @@ async def options_advanced_pages():
         "opt_building",
         "happy",
         "submitting the toggle on persists it",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_heating_building")
         and entry.options.get(const.CONF_WOOD_FURNACE_ENABLED) is True,
         f"{result.get('type')}/{result.get('step_id')} "
         f"enabled={entry.options.get(const.CONF_WOOD_FURNACE_ENABLED)!r}",
@@ -2892,7 +2906,7 @@ async def options_advanced_pages():
         "opt_building",
         "happy",
         "emptying the probe that rendered the wood block saves the block on as the explicit flag",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_heating_building")
         and entry.options.get(const.CONF_WOOD_FURNACE_ENABLED) is True
         and entry.options.get(const.CONF_WOOD_TANK_TOP_ENTITY) is None,
         f"options={dict(entry.options)}",
@@ -2944,7 +2958,7 @@ async def options_advanced_pages():
         "opt_thermal_model",
         "happy",
         "re-submitting the derived values as they are keeps the preset armed",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_thermal_model")
         and const.CONF_BUILDING_PRESET_ENABLED not in entry.options,
         f"preset={entry.options.get(const.CONF_BUILDING_PRESET_ENABLED)!r}",
     )
@@ -2957,7 +2971,7 @@ async def options_advanced_pages():
         "opt_thermal_model",
         "happy",
         "editing a derived number disarms the questionnaire",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_thermal_model")
         and entry.options.get(const.CONF_BUILDING_PRESET_ENABLED) is False
         and entry.options.get(const.CONF_HOUSE_THERMAL_MASS) == stored_mass + 2.0,
         f"preset={entry.options.get(const.CONF_BUILDING_PRESET_ENABLED)!r}",
@@ -2973,7 +2987,7 @@ async def options_advanced_pages():
         "opt_thermal_model_zones",
         "happy",
         "editing a derived zone value on the zones page disarms the questionnaire",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_thermal_model")
         and entry.options.get(const.CONF_BUILDING_PRESET_ENABLED) is False
         and entry.options.get(const.CONF_UPPER_FLOOR_THERMAL_MASS) == 7.5,
         f"options={dict(entry.options)}",
@@ -3041,7 +3055,7 @@ async def options_advanced_pages():
         "opt_building_preset",
         "happy",
         "enabling the preset derives physics from the answers",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_heating_building")
         and entry.options.get(const.CONF_BUILDING_PRESET_ENABLED) is True
         and const.CONF_HOUSE_THERMAL_MASS in entry.options
         and entry.options[const.CONF_HOUSE_THERMAL_MASS] != stored_mass,
@@ -3059,7 +3073,7 @@ async def options_advanced_pages():
         "opt_building_preset",
         "happy",
         "a disabled preset saves the answers without deriving physics",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_heating_building")
         and entry.options.get(const.CONF_BUILDING_PRESET_ENABLED) is False
         and const.CONF_HOUSE_THERMAL_MASS not in entry.options,
         f"mass={entry.options.get(const.CONF_HOUSE_THERMAL_MASS)!r}",
@@ -3073,7 +3087,7 @@ async def options_advanced_pages():
         "opt_solar_pv",
         "happy",
         "the solar page saves, clearing an absent production entity",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_savings_energy")
         and entry.options.get(const.CONF_PV_PEAK_KW) == 8.5
         and entry.options.get(const.CONF_PV_PRODUCTION_ENTITY) is None
         and entry.options.get(const.CONF_PV_EXPORT_PRICE_ENTITY) == "sensor.export_price",
@@ -3086,7 +3100,7 @@ async def options_advanced_pages():
         "opt_learning",
         "happy",
         "the learning page saves its watchdogs and does not carry detection",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_learning_system")
         and entry.options.get(const.CONF_SYSID_ENABLED) is True
         and const.CONF_EXTERNAL_HEAT_ENABLED not in entry.options,
         f"external={entry.options.get(const.CONF_EXTERNAL_HEAT_ENTITY)!r} "
@@ -3099,7 +3113,7 @@ async def options_advanced_pages():
         "opt_heat_curve",
         "happy",
         "the heat curve page saves its MQTT wiring",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_heating_building")
         and entry.options.get(const.CONF_ECL110_COMMAND_TOPIC) == "ecl/cmd"
         # 1.5 h is the default: unwritten for an entry that never stored it.
         and entry.options.get(
@@ -3127,7 +3141,7 @@ async def options_advanced_pages():
         _got = (result.get("errors") or {}).get(const.CONF_HEAT_CURVE_DISPLACE_ENTITY)
         check(
             "opt_heat_curve", "error" if _want else "happy", _label,
-            _got == _want and (shows_menu(result, "advanced") == (_want is None)),
+            _got == _want and (shows_menu(result, "menu_heating_building") == (_want is None)),
             f"errors={result.get('errors')!r} type={result.get('type')!r}",
         )
         if _want:
@@ -3874,7 +3888,7 @@ async def options_error_branches():
         "opt_grid",
         "happy",
         "the documented peak-hours form saves and reaches the coordinator's mask",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_grid")
         and not result.get("errors")
         and stored == "07:00-19:00"
         and mask == ((7.0, 19.0),),
@@ -3902,7 +3916,7 @@ async def options_error_branches():
         "opt_grid",
         "happy",
         "an uncoercible peak window falls back to the default, not the string",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_grid")
         and stored_window == const.DEFAULT_PEAK_TARIFF_WINDOW
         and isinstance(stored_window, int),
         f"stored={stored_window!r} want={const.DEFAULT_PEAK_TARIFF_WINDOW!r}",
@@ -4120,7 +4134,7 @@ async def residual_statement_branches():
         "opt_entities_metering",
         "happy",
         "a location whose default cannot be recomputed is kept, not dropped",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_sensors")
         and kept_entry.options.get(const.CONF_SOLAR_LOCATION) == posted_home,
         f"{result.get('type')}/{result.get('step_id')} "
         f"kept={kept_entry.options.get(const.CONF_SOLAR_LOCATION)!r}",
@@ -4134,7 +4148,7 @@ async def residual_statement_branches():
         "opt_entities_metering",
         "happy",
         "the same location over a working hass is dropped as the computed default",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_sensors")
         and const.CONF_SOLAR_LOCATION not in dropped_entry.options,
         f"stored={dropped_entry.options.get(const.CONF_SOLAR_LOCATION)!r}",
     )
@@ -4151,7 +4165,7 @@ async def residual_statement_branches():
         "opt_grid",
         "happy",
         "a window coerced over a stored string keeps the stored string type",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_grid")
         and stored_window == "60"
         and isinstance(stored_window, str),
         f"stored={stored_window!r}",
@@ -4165,7 +4179,7 @@ async def residual_statement_branches():
         "opt_entities",
         "happy",
         "a posted number that is not the stored string's value keeps the posted value",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_sensors")
         and entry.options.get(const.CONF_PRICE_SOURCE) == 5,
         f"stored={entry.options.get(const.CONF_PRICE_SOURCE)!r}",
     )
@@ -4177,7 +4191,7 @@ async def residual_statement_branches():
         "opt_entities",
         "happy",
         "a posted '0.25' over a stored 0.25 keeps the stored float",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_sensors")
         and stored_vat == 0.25
         and isinstance(stored_vat, float),
         f"stored={stored_vat!r}",
@@ -4189,7 +4203,7 @@ async def residual_statement_branches():
         "opt_entities",
         "happy",
         "a posted string the stored number cannot parse keeps the posted string",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_sensors")
         and entry.options.get(const.CONF_PRICE_VAT) == "not-a-number",
         f"stored={entry.options.get(const.CONF_PRICE_VAT)!r}",
     )
@@ -4271,7 +4285,7 @@ async def residual_statement_branches():
         "opt_entities",
         "happy",
         "an untouched stored price sensor satisfies the entity source and is kept",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_sensors")
         and not result.get("errors")
         and stored_price_entry.options.get(const.CONF_PRICE_ENTITY)
         == "sensor.stored_price",
@@ -4314,7 +4328,7 @@ async def residual_statement_branches():
         "opt_hot_water",
         "happy",
         "a valid holiday window spec saves onto its own field",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_comfort_hot_water")
         and entry.options.get(const.CONF_HOLIDAY_DHW_WINDOWS)
         == "weekends 08:00-09:00",
         f"stored={entry.options.get(const.CONF_HOLIDAY_DHW_WINDOWS)!r}",
@@ -4365,7 +4379,7 @@ async def residual_statement_branches():
         "opt_hot_water",
         "happy",
         "an untouched save stores neither the toggle nor any day field",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_comfort_hot_water")
         and const.CONF_DHW_WINDOWS_BY_DAY not in entry.options
         and not any(key in entry.options for key in const.CONF_DHW_WINDOWS_DAY),
         f"stored={sorted(entry.options)}",
@@ -4413,7 +4427,7 @@ async def residual_statement_branches():
         "opt_hot_water",
         "happy",
         "a valid per-day save stores the two specs, not seven keys, and reads per-day on from them",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_comfort_hot_water")
         # The flag equals the default the saved specs derive (D17-s1-02), so
         # it is not stored; the entry still reads as per-day on.
         and const.CONF_DHW_WINDOWS_BY_DAY not in entry.options
@@ -4443,7 +4457,7 @@ async def residual_statement_branches():
         "opt_hot_water",
         "happy",
         "switching the toggle off keeps the stored specs for a later re-enable",
-        shows_menu(result, "init")
+        shows_menu(result, "menu_comfort_hot_water")
         and entry.options.get(const.CONF_DHW_WINDOWS_BY_DAY) is False
         and entry.options.get(const.CONF_DHW_WINDOWS_DAY[5]) == "10:00-12:00",
         f"stored={sorted(entry.options)}",
@@ -4840,7 +4854,7 @@ async def residual_statement_branches():
         "opt_grid_fees",
         "happy",
         "a catalog DSO product writes its own rules and mode over the page",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_grid")
         and entry.options.get(const.CONF_GRID_FEE_RULES)
         == catalog_row["grid_fee_rules"]
         and entry.options.get(const.CONF_GRID_FEE_MODE)
@@ -5179,7 +5193,8 @@ async def registry_drives_every_page():
         name[len("async_step_") :]
         for name in dir(Flow)
         if name.startswith("async_step_")
-    } - {"init", "advanced"}
+    } - {"init", "back", *(n.step for n in config_flow._MENU_NODES
+                          if isinstance(n, settings_index.Menu))}
     check(
         "registry",
         "happy",
@@ -5729,12 +5744,13 @@ async def widening_refusals():
 # ---------------------------------------------------------------------------
 async def menu_label_translations():
     R.section("options: menu labels, translated and not")
-    Flow = config_flow.HeatPumpOptimizerOptionsFlow
-    untranslated = {step: Flow._MENU_LABELS[step] for step in Flow._TOP_MENU}
-    untranslated["advanced"] = Flow._ADVANCED_LABEL
+    nodes = config_flow._MENU_NODES
+    menus = [settings_index.INIT_STEP] + [
+        n.step for n in nodes if isinstance(n, settings_index.Menu)
+    ]
     real = settings_index.async_get_translations
 
-    async def _stub(result):
+    async def _stub(menu_id, result):
         async def _get(hass, language, category, integrations=None):
             if isinstance(result, Exception):
                 raise result
@@ -5743,56 +5759,59 @@ async def menu_label_translations():
         settings_index.async_get_translations = _get
         try:
             flow, _, _ = fresh_options()
-            return await flow.async_step_init(None)
+            return await getattr(flow, f"async_step_{menu_id}")(None)
         finally:
             settings_index.async_get_translations = real
 
-    menu = await _stub(RuntimeError("translations unavailable"))
-    check(
-        "opt_init",
-        "error",
-        "a failed translation lookup still renders every menu label",
-        menu.get("menu_options") == untranslated
-        and all(menu.get("menu_options", {}).values()),
-        str(menu.get("menu_options")),
-    )
+    for menu_id in menus:
+        untranslated = settings_index.menu_children(nodes, menu_id)
+        first = next(iter(untranslated))
+        menu = await _stub(menu_id, RuntimeError("translations unavailable"))
+        check(
+            "opt_init",
+            "error",
+            f"a failed translation lookup still renders every label of {menu_id}",
+            menu.get("menu_options") == untranslated
+            and all(menu.get("menu_options", {}).values()),
+            str(menu.get("menu_options")),
+        )
 
-    # The resolving arm, keyed the way Home Assistant flattens translations:
-    # component.<domain>.<category>.<path>, so this is the key a real
-    # install would actually return for the options menu's comfort entry.
-    prefix = f"component.{config_flow.DOMAIN}.options.step.init.menu_options."
-    menu = await _stub({f"{prefix}comfort": "Komfort"})
-    labels = menu.get("menu_options", {})
-    check(
-        "opt_init",
-        "happy",
-        "a resolved translation replaces that entry's label and no other",
-        labels.get("comfort") == "Komfort"
-        and {k: v for k, v in labels.items() if k != "comfort"}
-        == {k: v for k, v in untranslated.items() if k != "comfort"},
-        str(labels),
-    )
-    # Two null controls for the key format. A translation filed under the
-    # INITIAL flow's category must not reach the options menu, and an empty
-    # string is not a translation -- taking it would blank the row this
-    # whole mechanism exists to keep legible.
-    wrong = f"component.{config_flow.DOMAIN}.config.step.init.menu_options.comfort"
-    menu = await _stub({wrong: "Wrong flow"})
-    check(
-        "opt_init",
-        "error",
-        "a translation from the other flow's category is not used",
-        menu.get("menu_options", {}).get("comfort") == untranslated["comfort"],
-        str(menu.get("menu_options", {}).get("comfort")),
-    )
-    menu = await _stub({f"{prefix}comfort": ""})
-    check(
-        "opt_init",
-        "error",
-        "an empty translation keeps the built-in label, not a blank row",
-        menu.get("menu_options", {}).get("comfort") == untranslated["comfort"],
-        str(menu.get("menu_options", {}).get("comfort")),
-    )
+        # The resolving arm, keyed the way Home Assistant flattens translations:
+        # component.<domain>.<category>.<path>, so this is the key a real
+        # install would actually return for this menu's first entry.
+        prefix = f"component.{config_flow.DOMAIN}.options.step.{menu_id}.menu_options."
+        menu = await _stub(menu_id, {f"{prefix}{first}": "Komfort"})
+        labels = menu.get("menu_options", {})
+        check(
+            "opt_init",
+            "happy",
+            f"a resolved translation replaces that entry's label and no other on {menu_id}",
+            labels.get(first) == "Komfort"
+            and {k: v for k, v in labels.items() if k != first}
+            == {k: v for k, v in untranslated.items() if k != first},
+            str(labels),
+        )
+        # Two null controls for the key format. A translation filed under the
+        # INITIAL flow's category must not reach the options menu, and an empty
+        # string is not a translation -- taking it would blank the row this
+        # whole mechanism exists to keep legible.
+        wrong = f"component.{config_flow.DOMAIN}.config.step.{menu_id}.menu_options.{first}"
+        menu = await _stub(menu_id, {wrong: "Wrong flow"})
+        check(
+            "opt_init",
+            "error",
+            f"a translation from the other flow's category is not used on {menu_id}",
+            menu.get("menu_options", {}).get(first) == untranslated[first],
+            str(menu.get("menu_options", {}).get(first)),
+        )
+        menu = await _stub(menu_id, {f"{prefix}{first}": ""})
+        check(
+            "opt_init",
+            "error",
+            f"an empty translation keeps the built-in label, not a blank row on {menu_id}",
+            menu.get("menu_options", {}).get(first) == untranslated[first],
+            str(menu.get("menu_options", {}).get(first)),
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -6174,7 +6193,7 @@ async def self_check():
             {**GRID_PEAK_ANSWERS, const.CONF_PEAK_TARIFF_HOURS: "07:00-19:00"},
         )
         stored = entry.options.get(const.CONF_PEAK_TARIFF_HOURS)
-        caught = not (shows_menu(result, "init") and stored == "07:00-19:00")
+        caught = not (shows_menu(result, "menu_grid") and stored == "07:00-19:00")
         outcomes.append(
             (
                 "peak hours validated with the fee-rules grammar (#327)",
@@ -7322,7 +7341,7 @@ async def options_modbus_prefill():
         "null control: no Modbus entities, no suggestions, and the save writes nothing",
         shows(preview, step) and rendered_keys(preview) == set()
         and preview.get("description_placeholders", {}).get("found") == "0"
-        and shows_menu(saved, "init") and entry.options == {},
+        and shows_menu(saved, "menu_overview_setup") and entry.options == {},
         f"offered {rendered_keys(preview)} placeholders={preview.get('description_placeholders')} "
         f"options={entry.options}",
     )
@@ -7380,7 +7399,7 @@ async def options_modbus_prefill():
     check(
         f"opt_{step}", "happy",
         "the save writes what was kept, never a blank or None, and not the default prefix",
-        shows_menu(result, "init") and entry.options == {
+        shows_menu(result, "menu_overview_setup") and entry.options == {
             const.CONF_DHW_SETPOINT: 52.0,
             const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00",
             const.CONF_SILENT_MODE_FRACTION: 0.5,
@@ -7529,7 +7548,7 @@ async def options_modbus_prefill():
     check(
         f"opt_{step}", "happy",
         "'flow' through the pre-fill saves cleanly on two_zone_mode=on (D12-01 null control)",
-        shows_menu(saved_on, "init")
+        shows_menu(saved_on, "menu_overview_setup")
         and entry_on.options.get(const.CONF_MIXING_VALVE_WRITE_TARGET_KIND)
         == config_flow.mixing_valve.WRITE_TARGET_FLOW,
         f"options={entry_on.options.get(const.CONF_MIXING_VALVE_WRITE_TARGET_KIND)!r}",
@@ -7647,7 +7666,7 @@ async def options_device_prefill():
     check(
         f"opt_{step}", "happy",
         "the save writes what was kept, and never the transient device pick or a prefix",
-        shows_menu(saved, "init") and entry.options == {
+        shows_menu(saved, "menu_overview_setup") and entry.options == {
             const.CONF_DHW_SETPOINT: 50.0,
             const.CONF_DHW_TEMP_ENTITY: f"sensor.{slug}_dhw_tank_temperature",
         },
@@ -7957,9 +7976,9 @@ async def options_quick_setup():
     top = await flow.async_step_init(None)
     check(
         "opt_quick_setup", "happy",
-        "Configure offers Quick setup on the top menu, beside Advanced",
-        shows_menu(top, "init")
-        and list(top.get("menu_options", {}))[-2:] == ["quick_setup", "advanced"],
+        "Configure offers Quick setup under System overview & setup, not on the top menu",
+        shows_menu(top, "init") and "quick_setup" not in top.get("menu_options", {})
+        and "quick_setup" in (await flow.async_step_menu_overview_setup(None)).get("menu_options", {}),
         str(list(top.get("menu_options", {}))),
     )
 
@@ -8085,7 +8104,7 @@ async def options_quick_setup():
     check(
         "opt_quick_setup", "happy",
         "an untouched submit writes nothing and returns to the menu",
-        shows_menu(untouched_menu, "init")
+        shows_menu(untouched_menu, "menu_overview_setup")
         and config_entry.options == before
         and not config_hass.config_entries.updated,
         f"options={sorted(config_entry.options)} "
@@ -8136,7 +8155,7 @@ async def options_quick_setup():
         "opt_quick_setup", "happy",
         "submitting writes quick_setup.derive's keys onto the entry's options "
         "and returns to the menu",
-        shows_menu(saved, "init")
+        shows_menu(saved, "menu_overview_setup")
         and hass.config_entries.updated
         and set(entry.options) <= set(derived) | set(options_before)
         and not any(
@@ -8423,7 +8442,7 @@ async def config_flow_device_prefill_offer():
     check(
         "opt_modbus_prefill", "happy",
         "the pre-fill page offers the switch, and turning it on stores it",
-        shows_menu(turned_on, "init")
+        shows_menu(turned_on, "menu_overview_setup")
         and entry.options == {_POST1_SWITCH: True}
         and config_flow._prefill_offer_stored(hass) is True,
         f"options={entry.options}",
@@ -8440,7 +8459,7 @@ async def config_flow_device_prefill_offer():
     check(
         "opt_modbus_prefill", "happy",
         "#1107: an untouched switch at its default is not stored by the pre-fill page",
-        shows_menu(untouched, "init")
+        shows_menu(untouched, "menu_overview_setup")
         and entry.options == {}
         and config_flow._prefill_offer_stored(hass) is False,
         f"options={entry.options}",
@@ -9117,7 +9136,7 @@ async def options_rejected_page_rerenders_the_clear():
         "happy",
         "a cleared silent-mode window saves as no window, on an ungrouped page",
         not grouped
-        and shows_menu(result, "advanced")
+        and shows_menu(result, "menu_grid")
         and entry.options.get(const.CONF_SILENT_MODE_WINDOWS) == "",
         f"grouped={grouped} type={result.get('type')} "
         f"stored={entry.options.get(const.CONF_SILENT_MODE_WINDOWS)!r}",
@@ -9169,7 +9188,7 @@ async def options_cleared_price_entity_is_refused():
         "opt_entities",
         "happy",
         "replacing the stored price entity saves the new one",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_sensors")
         and not result.get("errors")
         and entry.options.get(const.CONF_PRICE_ENTITY) == "sensor.other",
         f"type={result.get('type')} errors={result.get('errors')} "
@@ -9201,7 +9220,7 @@ async def options_cleared_price_entity_is_refused():
         "opt_entities",
         "happy",
         "switching to Tibber with a token saves it and nulls the cleared price entity",
-        shows_menu(result, "advanced")
+        shows_menu(result, "menu_sensors")
         and not result.get("errors")
         and entry.options.get(const.CONF_TIBBER_TOKEN) == "t"
         and const.CONF_PRICE_ENTITY in entry.options
@@ -9913,8 +9932,8 @@ async def options_all_settings():
     check("opt_all_settings", "happy", "a mapped slot reads its entity id",
           mapped_lines.get(const.CONF_INDOOR_TEMP_ENTITY, "").endswith(": sensor.indoor"))
     left = await submit(flow, "all_settings", {})
-    check("opt_all_settings", "happy", "a submit returns to the first menu and writes nothing",
-          shows_menu(left, "init") and (dict(entry.data), dict(entry.options)) == before
+    check("opt_all_settings", "happy", "a submit returns to its menu and writes nothing",
+          shows_menu(left, "menu_overview_setup") and (dict(entry.data), dict(entry.options)) == before
           and not hass.config_entries.updated)
     # A probe suggestion is shown in an empty slot, never taken as its value.
     buffered = fresh_options(pre_options={const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer_probe"})[0]
@@ -9951,7 +9970,7 @@ async def options_settings_index_languages():
         if bad:
             off[lang] = bad[:5]
         page = await with_catalogue(catalogue, lambda: flow.async_step_all_settings(None))
-        menu = await with_catalogue(catalogue, lambda: flow.async_step_init(None))
+        menu = await with_catalogue(catalogue, lambda: flow.async_step_menu_overview_setup(None))
         if catalogue[f"{base}all_settings.title"] not in menu["menu_options"].values() or settings[0].page not in page[
                 "description_placeholders"][settings_index.TEXT_PLACEHOLDER]:
             off.setdefault(lang, []).append("menu or text")
@@ -10086,21 +10105,31 @@ async def options_settings_text_layout():
     catalogue = options_catalogue("en")
     text, lines = text_lines(await with_catalogue(catalogue, lambda: flow.async_step_all_settings(None)))
     base = f"component.{const.DOMAIN}.options.step."
-    menu_of = {p.step: p.menu for p in config_flow._OPTION_PAGES}
+    nodes = config_flow._MENU_NODES
+
+    def trail(step):
+        out = []
+        while (parent := settings_index.parent_of(nodes, step)) != "init":
+            out.append(catalogue[f"{base}{parent}.menu_options.{step}"])
+            step = parent
+        out.append(catalogue[f"{base}init.menu_options.{step}"])
+        return out[:0:-1]
+
     want, page, section = [], None, None
     for s in index_of(flow, catalogue):
         if s.step != page:
             page, section = s.step, None
             title = catalogue[f"{base}{s.step}.title"]
-            behind = catalogue.get(f"{base}init.menu_options.{menu_of[s.step]}")
-            want.append(f"# {behind} > {title}" if behind else f"# {title}")
+            want.append("# " + " > ".join([*trail(s.step), title]))
         if s.section and s.section != section:
             section = s.section
             want.append(f"## {s.section}")
     got = [line for line in text.splitlines() if line.startswith("#")]
     check("opt_all_settings", "happy",
-          "one heading per page, behind 'Advanced settings' on the advanced menu, and one per section, in order",
-          got == want and any(line.startswith("# Advanced settings > ") for line in got)
+          "one heading per page, behind its menu path, and one per section, in order",
+          got == want
+          and "# Savings, grid & solar > Grid tariffs & fuse protection > Grid peak tariff" in got
+          and "# Comfort & hot water > Comfort and temperatures" in got
           and any(line.startswith("## ") for line in got), f"{len(got)} vs {len(want)}: {got[:4]}")
     check("opt_all_settings", "happy", "a non-ASCII value prints as written, not escaped",
           lines.get(const.CONF_ROOM_TEMPERATURE_ENTITIES, "").endswith(f'["{room}"]'),

@@ -1530,23 +1530,13 @@ class _F(NamedTuple):
     suggest: bool = False
 
 
-#: The options menus and their pages, each under the menu that lists it, in
-#: display order. The first menu holds at most seven entries, each a question
-#: a household has rather than a map of the integration's internals; a
-#: submenu groups the pages that answer it, and a third level only where a
-#: second-level menu would otherwise crowd. ``menu`` is the whole of that
-#: decision: every menu is a query over this column, so a page under no menu
-#: reachable from ``init`` is impossible rather than merely asserted.
-#:
-#: A submenu, not ``section()``: that groups fields inside one page and is a
-#: different question from this column. ``section()`` membership is the
-#: registry's ``group`` column, consumed by ``_page_schema``. The golden
-#: capture (#568) and the assertion walks that cover a grouped page both
-#: recurse, so a field inside a section stays visible to the fingerprint
-#: and to the selectors / bounds / submission helpers. A step key never
-#: changes with its place: renaming one would orphan the stored options of
-#: every entry that answered the page (``modbus_prefill`` reads a Tuya device
-#: too, and keeps its key).
+#: The options menus and their pages, each under the menu listing it, in
+#: display order: at most seven entries on ``init``, each a question a
+#: household has; a third level only where a submenu would crowd. Every menu
+#: is a query over ``menu``, so an unreachable page cannot be written. A
+#: submenu, not ``section()``, which groups fields inside one page (the
+#: ``group`` column). A step key never changes with its place: renaming one
+#: orphans the stored options of every entry that answered the page.
 _M = settings_index.Menu
 _INIT: Final = settings_index.INIT_STEP
 _OVERVIEW, _COMFORT, _HOT_WATER_KIT = "menu_overview_setup", "menu_comfort_hot_water", "menu_hot_water_hardware"
@@ -1598,7 +1588,6 @@ _MENU_NODES: Final[tuple[_P | settings_index.Menu, ...]] = (
     _P("factory_reset", "Reset to factory defaults", _LEARNING),
 )
 _OPTION_PAGES: Final = settings_index.pages_of(_MENU_NODES)
-_OPTION_MENUS: Final = tuple(n for n in _MENU_NODES if isinstance(n, settings_index.Menu))
 
 
 def _heat_curve_persistent(config: Mapping[str, Any]) -> bool:

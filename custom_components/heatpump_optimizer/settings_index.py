@@ -101,8 +101,11 @@ async def show_menu(flow: _OptionsFlow, nodes: Sequence[Any], step_id: str) -> C
 
 async def parent_menu(flow: _OptionsFlow, nodes: Sequence[Any], step_id: str | None) -> ConfigFlowResult:
     """Show the menu listing ``step_id``: where a page returns after a save,
-    and where Back goes from the menu ``step_id``."""
-    return await getattr(flow, f"async_step_{parent_of(nodes, step_id)}")()
+    and where Back goes from the menu ``step_id``. The first menu is the
+    flow's own step, which may open a staged proposal instead."""
+    if (parent := parent_of(nodes, step_id)) == INIT_STEP:
+        return await flow.async_step_init()
+    return await show_menu(flow, nodes, parent)
 
 
 def back_step(nodes: Sequence[Any]

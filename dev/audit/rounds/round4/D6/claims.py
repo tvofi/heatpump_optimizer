@@ -562,8 +562,14 @@ eq("C25", "docs/configuration.md", "the count in that sentence is 21", CMD,
 # --- C26..C31 options pages ------------------------------------------------
 OPTIONS = config_flow.HeatPumpOptimizerOptionsFlow
 _opt_step = STRINGS["options"]["step"]
-_init_menu = [k for k in _opt_step["init"]["menu_options"] if k != "advanced"]
-_adv_menu = [k for k in _opt_step["advanced"]["menu_options"] if k != "advanced"]
+_init_menu = [k for k in _opt_step["init"]["menu_options"] if k != "back"]
+
+
+def _menu_depth(step_id):
+    """Levels of the options menu tree below ``step_id`` ("back" skipped), counting itself."""
+    kids = [k for k in _opt_step[step_id]["menu_options"]
+            if k != "back" and "menu_options" in _opt_step.get(k, {})]
+    return 1 + max((_menu_depth(k) for k in kids), default=0)
 # C26/C27/C29's labels are derived from the sentence each reads, on C28's
 # #1148 precedent: a literal count frozen at authoring time ("a menu of 22
 # pages") regenerated the register quoting a number the document no longer
@@ -580,7 +586,8 @@ eq("C27", "docs/configuration.md", f"There are {_cfg_pages.group(1)} pages", CMD
 # C28's `documented` side is RE-READ from the sentence, like C26/C27/C29 above
 # (#1148). It was the literal (6, 15), and a comparand frozen at authoring time
 # cannot go stale relative to itself: docs/configuration.md was CORRECTLY
-# updated to "six on the first menu, and sixteen more behind", and the row
+# updated to "six on the first menu, and sixteen more behind" (since replaced by
+# the three-level menu's own wording, re-read the same way), and the row
 # regenerated to `false` against a document that is RIGHT. Publishing that
 # would put a false accusation into D6's evidence of record, which a later seat
 # reads as established fact -- and nothing would have caught it, because the
@@ -591,17 +598,16 @@ _NUM_WORD = {
     "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
     "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
 }
-_menu = re.search(r"(\w+) on the first menu, and (\w+) more behind",
+_menu = re.search(r"in a (\w+)-level menu whose first level has (\w+)\s+entries",
                   DOCS["configuration.md"])
 eq("C28", "docs/configuration.md",
-   f"{_menu.group(1)} on the first menu and {_menu.group(2)} more behind "
-   "Advanced settings", CMD,
+   f"a {_menu.group(1)}-level menu whose first level has {_menu.group(2)} entries", CMD,
    (_NUM_WORD[_menu.group(1)], _NUM_WORD[_menu.group(2)]),
-   (len(_init_menu), len(_adv_menu)))
+   (_menu_depth("init"), len(_init_menu)))
 _arch_pages = re.search(r"plus (\d+) option pages", DOCS["architecture.md"])
 eq("C29", "docs/architecture.md:module map",
    f"config_flow.py -- Setup flow plus {_arch_pages.group(1)} option pages "
-   "behind two menus", CMD,
+   "in a three-level menu", CMD,
    int(_arch_pages.group(1)),
    len(config_flow._OPTION_PAGES),
    "config_flow._OPTION_PAGES holds {m} pages, and README.md/configuration.md "

@@ -900,6 +900,54 @@ async def test_hand_edit_equality_and_staging():
     unl_res = await flow_unl.async_step_init(None)
     R.check("unload clears staged slot", unl_res.get("type") == "menu")
 
+    # Return target: a staged review goes back to init, a pasted one to the menu listing the page.
+    async def _staged_flow(val):
+        await services.handle_suggest_settings(
+            hs,
+            SimpleNamespace(data={"entry_id": es.entry_id, "answer": _answer_json((c.CONF_PRICE_WEIGHT, val, "ret")), "stage": True}),
+        )
+        fl = config_flow.HeatPumpOptimizerOptionsFlow(es)
+        fl.hass = hs
+        opened = await fl.async_step_init(None)
+        assert opened.get("step_id") == "assistant", opened
+        return fl
+
+    def _pasted_flow():
+        hp, ep = _new_entry(_base_config(), {c.CONF_PRICE_WEIGHT: 1.0})
+        fp = config_flow.HeatPumpOptimizerOptionsFlow(ep)
+        fp.hass = hp
+        return fp
+
+    fl_empty = _pasted_flow()
+    await fl_empty.async_step_assistant(None)
+    res = await fl_empty.async_step_assistant({assistant.ANSWER_FIELD: "  "})
+    R.check("empty answer returns to menu_overview_setup",
+            res.get("type") == "menu" and res.get("step_id") == "menu_overview_setup", repr(res))
+
+    fl_pk = _pasted_flow()
+    await fl_pk.async_step_assistant(None)
+    await fl_pk.async_step_assistant({assistant.ANSWER_FIELD: _answer_json((c.CONF_PRICE_WEIGHT, 3.0, "w"))})
+    res = await fl_pk.async_step_assistant({c.CONF_PRICE_WEIGHT: 3.0})
+    R.check("pasted review saved returns to menu_overview_setup",
+            res.get("type") == "menu" and res.get("step_id") == "menu_overview_setup", repr(res))
+
+    fl_sk = await _staged_flow(3.5)
+    res = await fl_sk.async_step_assistant({c.CONF_PRICE_WEIGHT: 3.5})
+    R.check("staged review saved returns to init",
+            res.get("type") == "menu" and res.get("step_id") == "init", repr(res))
+
+    fl_sn = await _staged_flow(4.0)
+    res = await fl_sn.async_step_assistant({})
+    R.check("staged review with no change returns to init",
+            res.get("type") == "menu" and res.get("step_id") == "init", repr(res))
+
+    fl_pn = _pasted_flow()
+    await fl_pn.async_step_assistant(None)
+    await fl_pn.async_step_assistant({assistant.ANSWER_FIELD: _answer_json((c.CONF_PRICE_WEIGHT, 3.0, "w"))})
+    res = await fl_pn.async_step_assistant({})
+    R.check("pasted review with no change returns to menu_overview_setup",
+            res.get("type") == "menu" and res.get("step_id") == "menu_overview_setup", repr(res))
+
     # First-time setup assistant pre-fills quick_setup.
     h_setup = FakeHass()
     setup_flow = config_flow.HeatPumpOptimizerConfigFlow()

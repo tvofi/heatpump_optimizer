@@ -794,7 +794,7 @@ own advisor sensors, not from the card.*
   (`flow_meter_entity`): without one of them the planner cannot see what the
   pump really draws. The row names the four classes and the config key each
   would use; any one is enough. The row names the options step that holds
-  them (Configure → Advanced settings → Power and solar sensors); **Open
+  them (Configure → Sensors & heat pump → Power and solar sensors); **Open
   settings** opens this integration's entry, whose **Configure** starts that
   flow, and **Dismiss** hides the row in this browser.
 
@@ -949,7 +949,7 @@ Every card ends with a **Configure** button naming the options page that
 owns its inputs, for example *Heating system and heat storage*. Home
 Assistant has no link into a single options page, so the button opens this
 integration in **Settings → Devices & services**, where **Configure →
-Advanced settings** leads to the page the button names; the line above the
+Find a setting** (or the matching group) leads to the page the button names; the line above the
 drawing says so once.
 
 These are three real layouts, drawn by the card's own renderer rather than by
