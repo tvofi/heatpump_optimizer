@@ -446,6 +446,14 @@ class SpanClose(NamedTuple):
 NO_SPAN = SpanClose(None, None, 0.0, None, 0.0, None, (None, Attribution(0.0, 0.0, False)), False, False, False)
 
 
+class SlabSplit(NamedTuple):
+    """Interval space/DHW split and whether space heating was served."""
+
+    space: float
+    dhw: float
+    served: bool
+
+
 @dataclass
 class HeatEnergyMeter:
     """One coordinator's heat and electric counters, its mode dwell and the open span."""
@@ -564,6 +572,30 @@ class HeatEnergyMeter:
             return False
         a = self.attribution(plan_split)
         return a.dhw <= 0.0 < a.space and not self.unplanned_charge(plan_split)
+
+    def interval_space_heat_kw(
+        self, heat_kw: float | None, plan_split: tuple[float, float]
+    ) -> float | None:
+        """Interval space-heating heat output: whole-unit rule, never an unplanned charge."""
+        if self.unplanned_charge(plan_split):
+            return None
+        return space_heat_kw(heat_kw, self.attribution(plan_split), integrated=False)
+
+    def slab_space_split(
+        self, plan_split: tuple[float, float], space_heat: bool, mode_observed: bool
+    ) -> SlabSplit:
+        """Attribution split and whether space was served (never on an unplanned charge)."""
+        a = self.attribution(plan_split)
+        return SlabSplit(
+            a.space,
+            a.dhw,
+            not self.unplanned_charge(plan_split)
+            and (a.observed or space_heat or not mode_observed),
+        )
+
+    def pending_unplanned_charge(self, plan_split: tuple[float, float] | None) -> bool:
+        """Whether a pending interval's commanded split saw an unplanned DHW tank charge."""
+        return plan_split is not None and self.unplanned_charge(plan_split)
 
     def attribution(self, plan_split: tuple[float, float]) -> Attribution:
         """This cycle's interval, split by the dwell where observed, else by ``plan_split``."""

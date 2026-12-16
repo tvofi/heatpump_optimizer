@@ -3682,7 +3682,7 @@ def _lrn_pin_738102c9():
              mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
              mock.patch.object(coordinator_mod.draw_range, "power_floor_kw", lambda draw, params: 0.0), \
              mock.patch.object(coordinator_mod, "_cop_fold_blocked", lambda coord: False):
-            coordinator_mod._fold_flow_lift(c, None)
+            coordinator_mod._fold_flow_lift(c, None, c._commanded_split())
         return c._flow_bias.samples
     return fold(float("nan")) == 0 and fold(-5.0) == 1
 

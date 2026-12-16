@@ -164,6 +164,8 @@
   "tools/audit/round9/fixplan/standing.md",
   "tools/pr/README.md",
   "dev/README.md",
-  "tools/audit/seat/beatd_shims/git"
+  "tools/audit/seat/beatd_shims/git",
+  ".agents/skills/policy-rules/SKILL.md",
+  ".agents/skills/steward/SKILL.md"
  ]
 }
