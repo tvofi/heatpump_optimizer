@@ -3,3 +3,4 @@
 1797450092 CKPT investigation started; subagents mapping topology/card/signals snapshot f35f5cef005e
 1797450210 CKPT investigation reports in; measuring edge cells snapshot 3a8d7ed258d8
 1797450405 CKPT design pushed 6e46279e snapshot ef47ce2d1ece
+1797450415 DONE design returned 6e46279eb3d8ecf94a3a90a686183751f17cc00f; proposes P1/P2 split; owner reference unreadable from cloud
