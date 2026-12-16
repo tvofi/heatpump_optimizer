@@ -3110,10 +3110,13 @@ class WeatherSeries:
         )
 
 
-def _step_room_heat(room_heat_kw: np.ndarray | None, i: int) -> tuple[float, float] | None:
+def _room_heat_steps(room_heat_kw: np.ndarray | None, n_steps: int) -> list[tuple[float, float] | None]:
+    """A trajectory's room-side heat per step (upper, lower kW), ``None``
+    throughout without one: built once per trajectory, so an install with no
+    room source pays no per-step call (stress.py's production-call channel)."""
     if room_heat_kw is None:
-        return None
-    return float(room_heat_kw[i, 0]), float(room_heat_kw[i, 1])
+        return [None] * n_steps
+    return [(float(room_heat_kw[i, 0]), float(room_heat_kw[i, 1])) for i in range(n_steps)]
 
 
 class ThermalModel:
@@ -4259,6 +4262,7 @@ class ThermalModel:
         room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, wood_temps = _seeded_tracks(initial_state, n_steps)
         buffer_refused = np.zeros(n_steps)
         lift, source_kw = source_steps(weather.second_source, n_steps)
+        room_steps = _room_heat_steps(room_kw, n_steps)
 
         # The hour only matters when a learned gains profile exists (#53);
         # this loop runs thousands of times per solve, so the per-step
@@ -4276,7 +4280,7 @@ class ThermalModel:
                 humidity=float(humidity[i]) if humidity is not None else None,
                 hour_of_day=float(gains_clock[i]) % 24.0 if gains_clock is not None else None,
                 buffer_exo_kw=0.0 if buffer_exo is None else float(buffer_exo[i]),
-                source=lift[i], room_heat_kw=_step_room_heat(room_kw, i),
+                source=lift[i], room_heat_kw=room_steps[i],
             )
             room_temps[i + 1], slab_temps[i + 1] = state.room_temperature, state.slab_temperature
             upper_temps[i + 1], lower_temps[i + 1] = state.upper_floor_temperature, state.lower_floor_temperature
@@ -4383,6 +4387,7 @@ class ThermalModel:
         room_kw = weather.room_heat_kw
         n_steps = heat_per_cop.shape[1]
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
+        room_steps = _room_heat_steps(room_kw, n_steps)
 
         room = np.zeros((heat_per_cop.shape[0], n_steps + 1))
         slab = np.zeros_like(room)
@@ -4453,7 +4458,7 @@ class ThermalModel:
             ext_i = float(external_heat_kw[i]) if external_heat_kw is not None else 0.0
             ext = np.maximum(0.0, ext_i)
             exo_i = 0.0 if buffer_exo is None else float(buffer_exo[i])
-            room_i = _step_room_heat(room_kw, i)
+            room_i = room_steps[i]
             src_i = lift.at(i) if lift is not None and lifts else None
             source_acc: Any = 0.0  # the second source's kW, summed over sub-steps
             hum_i = float(humidity[i]) if humidity is not None else None
@@ -4646,6 +4651,7 @@ class ThermalModel:
         dhw_temps = np.zeros(n_steps + 1)
         dhw_temps[0] = initial_state.dhw_temperature
         lift, source_kw = source_steps(weather.second_source, n_steps)
+        room_steps = _room_heat_steps(room_kw, n_steps)
 
         state = initial_state
         # The DHW refill coil (v3.15.1): active only with the two-tank
@@ -4679,7 +4685,7 @@ class ThermalModel:
                 hour_of_day=float(hours[i]) if gains_hours_matter else None,
                 buffer_exo_kw=exo_i,
                 source=lift[i],
-                room_heat_kw=_step_room_heat(room_kw, i),
+                room_heat_kw=room_steps[i],
             )
             source_kw[i] = self._step_source_kw
 
