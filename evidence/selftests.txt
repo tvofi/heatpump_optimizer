@@ -1,2 +1,0 @@
-hunks self-test: PASS
-d12_reach self-test: PASS

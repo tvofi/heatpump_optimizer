@@ -1,2 +1,0 @@
-pair CONF_LOWER_FLOOR_TEMP_ENTITY=absent & two_zone_mode=on	not run
-pair CONF_LOWER_FLOOR_TEMP_ENTITY=present & two_zone_mode=on	simulation	tests/features.py::row11
