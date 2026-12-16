@@ -1,50 +1,44 @@
-Design review: approve 200aab2d1628ebaebf9aedc92adff010028306b7
+Design review: revise 108352785e210dc5da6d4c749db4d96519fb9789 privacy
 
-Note 3 of at most 3. Reviewed from a detached worktree at 200aab2d16. Delta read: `git diff 1d7240111e..200aab2d16` (design.md only). Tree checks were at code SHA 7c4763c024: every CONF_*/const symbol the note cites resolves in const.py. thermal_model.py has `buffer_is_store` (:292), `cop_nominal_floored` (:717), `emitter_design_delta_t_floored` (:722), and `flow_target_for_indoor` with design_power = max_electrical_power·cop_nominal_floored (:3392). The card has `CARD_TOKENS` (:7483, `--hpo-heat` :7501, `--hpo-series-<key>` :7518), `SETUP_BADGE_GLYPH` (:5649), `.status-pill` tones (:7683-7709), `.dlg-tabs` (:8190), `.setup-*` tiers 13/600, 12, 11, strokes 1/1.5/1.8/3.5 (:8206-8292, :8375), the darkMode read (:18712), and zero `@keyframes`/`animation`. STRINGS keys `setup.not_configured`, `setup.assign`, `setup.buffer_too_small`, `replay.measured` and `advisor.estimated` exist in all six languages (en sv de fi nb da). vacuous_probe does not apply because there is no code.
+Round 4, reviewed from a detached worktree at 108352785e. The change since 200aab2d16 is to design.md only. Mocks 1 and 2 were rendered headless in Chromium and compared with mock H (f135ae34) and with the reference hydraulics (d34445d9a6, process-view-REFERENCE.md "Owner's hydraulics"). There is no code, so vacuous_probe does not apply.
 
-## Previous points (verdict ebec17cb64)
+## Revise point
 
-- 1 (harness, C3 flow golden): resolved. design.md:219-224 pins the flows on synthetic states, with expected values from §2a. Parity is claimed only for dhw_B_meter (flag on) and future_slots, and `live` and `valvepos_pump` are dropped.
-- 2 (class-open, buffer drawn absent): resolved. design.md:31-35 draws the vessel from volume and presence and makes `buffer_is_store` a label only. §5 has four rows (:173-176), and the perturbation is at :200.
-- 3 (class-open, meter place): resolved. `plant.meter_leg` (:50) follows `CONF_HEAT_METER_SEES_DHW` (const.py:1337-1340, :1369-1370). §7a (:273-274) gives both keys the leg rule, §5 has both levels (:181), and the C2 perturbation is at :215.
-- Notes hp-mdot-no-q, boiler-loop-mdot and design-heat-formula: answered at :12-14 and :82-86, using the tree's own design power (thermal_model.py:3392).
+- privacy: design.md:398. The note says no install-specific value enters the tree, then quotes two of them: "47.97 kWh" and "750 L". The note sits on a pushed ref of a public repository. The owner acceptance (22:38Z/23:05Z order, binding on this seat) says to revise a note that copies any install-specific value. Fix: name the values by kind, not by value. For example, "the prototype's stored-energy figure, its tank volumes, its building-model constants, its burn-window times and any place name". Then make the (a) null-control scan load that list from the out-of-tree reference at test time, or state it as kinds, so no literal is committed. The same sentence was already in 200aab2d16 and 4a7a894f25, so the approval at 4d36349c56 missed it. No other entity id or install value is in the note: a scan for HA entity-id patterns found none, and the mock values are synthetic.
 
-## Owner ruling 2026-12-16 21:17Z (visual language), checked against §2b and control (4)
+## Owner acceptance, checked against the note
 
-- §2b (:91-139) takes colour, type, icons, spacing, motion and wording only from the card's tokens, setup-page rules and STRINGS.
-- It deletes the prototype's look: TEMP_STOPS, lamps, pictorial equipment and Swedish literals (alternative 7, :154). The prototype supplies only the flow model and part semantics (:3, :73-89).
-- The temperature ramp is derived from two existing tokens. I measured its non-text contrast against `--hpo-surface` at 11 samples per theme:
-  - light 3.87–4.63;
-  - dark 4.20–5.49.
+- 22:38Z, SCADA-like plant overview with real symbols in the integration's voice: met.
+  - Mock 1 draws P&ID valves: a 4-way and a 3-way diverter, each with an actuator.
+  - It draws domed tanks with strata and front ports, a boiler cabinet with flue and fire window, an outdoor unit, pumps with run rings, radiators and an underfloor serpentine.
+  - Paint is `--hpo-*` only. The extractor found no hex outside the theme blocks. §2b, §6(4).1-3 and C1's symbol-presence rule pin all of this.
+- 23:05Z, "heavily inspired by H": met. The plant room is left and the house section with floors is right. Pipes are fat, ramp-coloured and carry dots, with few large figures and `--hpo-ok` rings (§2b canvas template, mock 1).
+- 23:05Z, KPI strip: met. §2b's tile table is derived from `plant`, reuses `.tile`, and keeps `tilesHtml` byte-identical as the null control.
+- "No grid": met. There is one `--hpo-surface` rect and no `<pattern>`. §6(4).8 asserts it with a `<pattern>` perturbation. Neither mock has a pattern element.
+- 23:05Z, the owner's hydraulics render correctly: met. Every reference bullet maps to an assertion in §6(a) 1-9, and mock 1 draws each:
+  - both U-shaped coupling pipes on the front faces;
+  - the 4-way drawing both mid ports plus a bottom-pipe T, feeding both floors in parallel through one T;
+  - diverter A teeing into the buffer mid-port pipe between the port and the valve, and B to the jacket;
+  - the HP inlet at a bottom-pipe T;
+  - the zone and jacket returns joined by a T into the bottom pipe;
+  - cold in through the wood coil to the DHW tank;
+  - the boiler loop top-in and bottom-out through its charging pump.
 
-  Every sample clears D4 P2's 3:1, midpoints included.
-- Control (4) (:225-242) enforces the ruling. It has an allow-list generated from `CARD_TOKENS`, and three perturbations: a prototype colour, a 2.5 stroke, and the literal "Värmepump".
-- Privacy (:257) keeps every install-specific value out.
+  Six perturbations pin it. The jacket-against-coil fact gets a display-only plumbing answer (§2, alternative 5), routed to the coupling group by carry.
+- 23:05Z, fully generalised: met. Geometry is a function of `plant` alone. Three tests pin it: (b1) locality over every enumerated cell, (b2) the owner fixture byte-equal to its enumerated cell, and (b3) a source check refusing `layout`, entity-id and part-id literals and free numerics. Each test has a perturbation. Alternative 11 records why a hand-placed owner drawing loses.
 
-## Sibling designs
+## Steps 1-6
 
-- r11-owner-two-tank-coupling-cop and r11-owner-flow-meter-heat: unchanged since ebec17cb64. This note reads the coupling keys and the meter flag, and writes neither.
-- design/R11-OWNER-CARD-EXTERNAL-HEAT (6ed233f99c) is the only other open card design. It names no setup page, badge, pill or motion, so the two claim no common seam.
-
-## Decisions
-
-- Packaging: in-card (:146-151). No owner ruling is owed before the fixer.
-- Split of M + L: the orchestrator decides (:23), as before.
-- The plumbing keys belong to R11-OWNER-TWO-TANK-COUPLING-COP (orchestrator decision). The order is `after:` both predecessors (:262).
+- Seam: P1 is additive `plant` in topology.py, and P2 is card-only and reads `setup_topology` and `hass.states`. Unchanged since 200aab2d16.
+- D12 matrix §5: it gains the exchanger row and the KPI-strip row, and every other row stands. Unreached rows are named with reasons: masonry heater, potable draw and valve position feedback.
+- Evidence: the (a) assertions can fail today because the view does not exist. The previous note's motion contradiction is resolved: design.md:178 animates every pipe with |ṁ| ≥ 0.01, measured included, and §6(4).6 has the perturbation for it.
+- Siblings and cost: unchanged. `after:` names both predecessors (§7), and the orchestrator decides the M + L split.
 
 ## Notes for the fixer
 
-- design.md:121 and :124 contradict each other. A measured overlay is "solid", but motion is "stroke-dashoffset on the existing dash pattern", so a measured flow, the most trustworthy one, would never animate. The brief orders animation proportional to ṁ on every flowing segment.
-  - Keep the estimate distinction inside the card's grammar without making the moving pattern carry it. For example, the reading's label carries measured/assumed/calculated, and every flowing overlay moves on one card dash.
-  - Add a C2/(4) assertion that a measured segment with |ṁ| ≥ 0.01 animates. Perturbation: a static solid measured overlay turns it red.
+- The owner's reference install has its valve actuator offline, at a manual position. Mock 1 labels the valve "42 % set". Under §2a, `set` means a commanded position from `mixing_valve_write_entity`. While the online entity reads offline, show the position as unknown or manual and the state as offline, not as a set value. Add an assertion beside §6(a) 3. Carry: R11-OWNER-SETUP-PROCESS-VIEW (item valve-offline-set)
 
-  Carry: R11-OWNER-SETUP-PROCESS-VIEW (item measured-overlay-motion)
-- The rationale at design.md:32 misreads quick_setup.py:24-27. There, "no" means "not a store" and leaves the shipped 35 L default (`DEFAULT_BUFFER_TANK_VOLUME`; entry_config.py:270), while the model still simulates a 35 L tank.
-  - The "absent" predicate stays as "nothing configured", with the caption "no buffer configured" and never "no buffer".
-  - The P1-a rows include a fresh install whose building page wrote 35 L, which reads as small.
+## Decisions
 
-  Carry: R11-OWNER-SETUP-PROCESS-VIEW (item buffer-absent-semantics)
-- `.status-pill` is HTML with a `::before` dot (card.js:7683-7709), so it cannot enter the SVG as it stands. Draw the in-SVG pill from the same tone tokens (`--hpo-ok`/`-bg`, `--hpo-warn`/`-bg`, `--hpo-crit`/`-bg`), so control (4)'s allow-list still passes, or place it in HTML beside the SVG. Do not add a new tone. Carry: R11-OWNER-SETUP-PROCESS-VIEW (item svg-status-pill)
-- Run the ramp contrast check in control (4) over sampled ramp values, not only the endpoints (:233). Carry: R11-OWNER-SETUP-PROCESS-VIEW (item ramp-contrast-samples)
-
-Seat tokens: the harness reports no count to this seat.
+- Packaging is in-card, and no owner ruling is owed before the fixer.
+- The M + L split stays with the orchestrator.
