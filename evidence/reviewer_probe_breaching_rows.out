@@ -1,0 +1,5 @@
+(head 627bdeebad, PYTHONPATH=tests/hastub:tests:custom_components python3 reviewer_probe_breaching_rows.py; -10 C, tank 15 C, every descent arm forced)
+separate store, cold tank 15C, no buffer: priced f4f8855ad9304481 arms 17.307 short 0.008 x3 | unpriced f4f8855ad9304481 same plan: True
+separate store, cold tank 15C, 750 l buffer valve: priced ada6185e836b6aec arms 1999.803 short 1.523 x3 | unpriced ada6185e836b6aec arms 19.527 same plan: True
+separate store, two zones, cold tank: priced 43005e2aadaf0347 arms 1998.072 short 1.523 x3 | unpriced 43005e2aadaf0347 arms 17.796 same plan: True
+combi no buffer, cold tank: priced 027c7affb73492e7 arms 17.282 short 0.008 x3 | unpriced same plan: True
