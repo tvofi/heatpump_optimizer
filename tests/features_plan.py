@@ -5756,6 +5756,48 @@ R.check(
     f"neg={(_hs_p4_neg_el0,_hs_p4_neg_elc)} sh={(_hs_p4_sh_on,_hs_p4_sh_off,_hs_p4_sh_wood)}",
 )
 
+# Fix review e1c615fe defect 2: the start's side of the settlement is valued at the
+# source's price as the end's is, so an unlimited cheap source cannot book a saving
+# above the thermostat's whole bill on a cold or a target-matched start; and the
+# tank's share of the end stays the pump's to refill, the source heating space only.
+_hs_r3_opt = _dsp_om.HeatPumpOptimizer(
+    _dsp_om.ThermalModel(_dsp_om.ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=750.0, heat_loss_coefficient=0.25)),
+    _dsp_om.OptimizationConfig(horizon_hours=12.0, time_step_minutes=15.0, target_temp=21.0,
+                               min_temp=20.0, max_temp=22.0, comfort_weight=0.0, cycling_cost=0.0))
+_hs_r3_over = {}
+for _hs_r3_t in (18.0, 21.0):
+    _hs_r3_res = _hs_r3_opt.optimize(inputs=_dsp_om.SolveInputs(
+        state=_dsp_om.ThermalState(room_temperature=_hs_r3_t, slab_temperature=_hs_r3_t + 1.0,
+                                   buffer_tank_temperature=35.0, outdoor_temperature=-10.0,
+                                   dhw_temperature=50.0),
+        start_time=datetime(2026, 1, 10, tzinfo=UTC),
+        forecast=_dsp_om.ForecastSeries(
+            prices=np.full(48, 2.0), outdoor_temps=np.full(48, -10.0),
+            second_source=_hs_Src(capacity_kw=np.full(48, _hs_math.inf), design_spread_k=5.0),
+            source_cost=np.full(48, 0.05))))
+    if not _hs_r3_res.predicted_savings <= _hs_r3_res.baseline_cost:
+        _hs_r3_over[_hs_r3_t] = (_hs_r3_res.predicted_savings, _hs_r3_res.baseline_cost)
+_hs_r3_dhw_lo = _hs_replace(_hs_p4_warm, dhw_temperature=45.0)
+_hs_r3_dhw_hi = _hs_replace(_hs_p4_warm, dhw_temperature=55.0)
+
+
+def _hs_r3_tank_share(h, w):
+    return (_hs_p4_ref_opt._settle_horizon(h, w, h.comfort_targets, _hs_r3_dhw_hi, _hs_r3_dhw_lo, 1.0,
+                                           dhw_caps=_hs_p4_dhw_caps)
+            - _hs_p4_ref_opt._settle_horizon(h, w, h.comfort_targets, _hs_r3_dhw_hi, _hs_r3_dhw_hi, 1.0,
+                                             dhw_caps=_hs_p4_dhw_caps))
+
+
+_hs_r3_share_on = _hs_r3_tank_share(_hs_p4_h_cheap, _hs_p4_w_on)
+_hs_r3_share_off = _hs_r3_tank_share(_hs_p4_h_none, _hs_p4_w_off)
+R.check(
+    "part 4 settlement: a cheap unlimited source books no saving above the baseline bill on a cold or matched "
+    "start, and the tank's end share is priced as without the source (fix review e1c615fe)",
+    not _hs_r3_over and _hs_r3_share_off > 1.0 and abs(_hs_r3_share_on - _hs_r3_share_off) < 1e-9,
+    f"over={_hs_r3_over} tank=({_hs_r3_share_on},{_hs_r3_share_off})",
+)
+
 R.section("hot-water approach learned per install (R11-OUTSIDE-DHW-APPROACH-LEARNER, Bankaifan #3529)")
 # Bankaifan's 60 s series (#3529, comment 7556716141), cut by dev/audit/harnesses/dhw_short_charge.py.
 import bisect as _ap_bisect  # noqa: E402
