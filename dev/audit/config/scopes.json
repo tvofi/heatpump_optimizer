@@ -550,6 +550,7 @@
    "dev/governance/decisions/**": "decision records, history of what was decided and why; the role contracts and rules they changed are measured",
    "docs/design/**": "dated design records of shipped features; the user docs that describe them now are measured",
    "{.claude,.cursor}/rules/**": "generated from dev/governance/rules/ by tools/policy/rules_sync.mjs, whose --check refuses drift; the source is measured",
+   ".agents/skills/**": "generated from dev/governance/rules/ and .claude/skills/ by tools/policy/rules_sync.mjs, whose --check refuses drift; the sources are measured",
    "tools/policy/fixtures/**": "the policy linters' test fixtures, wrong on purpose"
   },
   "seats": {
@@ -951,6 +952,7 @@
    ".github/**",
    ".claude/**",
    ".cursor/**",
+   ".agents/**",
    "tools/**",
    "dev/audit/{README.md,config/**,harnesses/**,rca/**,waves/**}",
    "CLAUDE.md",

@@ -319,9 +319,9 @@ def exempt(old: str, new: str | None, line: str) -> bool:
 # the policy-lint config, whose keys are spelt old ON PURPOSE (`canon`'s
 # spelling until R9-RO-9 retires `canon`, so a key spelt new matches nothing);
 # root-cause records, whose subject is often the old path that broke; and the
-# generated rule copies, whose text is their source's (guarded at the source,
-# and `rules_sync.mjs --check` refuses a copy that drifts from it).
-GUARD_EXEMPT = ("dev/governance/config/", "dev/audit/rca/", ".claude/rules/", ".cursor/rules/")
+# the generated rule/skill copies, whose text is their source's (guarded at the
+# source, and `rules_sync.mjs --check` refuses a copy that drifts from it).
+GUARD_EXEMPT = ("dev/governance/config/", "dev/audit/rca/", ".claude/rules/", ".cursor/rules/", ".agents/skills/")
 
 
 def landed(files: list[str], retired: list[dict],
@@ -529,7 +529,7 @@ def guard_self_test() -> int:
                         {"name": "tools", "globs": ["tools/**"], "why": "t"},
                         {"name": "arch", "globs": ["arch/**"], "why": "t"},
                         {"name": "twin", "globs": ["docs/twin.md"], "why": "t"},
-                        {"name": "rules", "globs": [".claude/rules/*.md", ".cursor/rules/*.mdc"], "why": "t"}],
+                        {"name": "rules", "globs": [".claude/rules/*.md", ".cursor/rules/*.mdc", ".agents/skills/*/SKILL.md"], "why": "t"}],
          "historical": ["arch/"],
          "ref_namespaces": ["ns/"],
          "retired": [{"old": "old/gone.sh", "new": "tools/gone.sh", "since": "1"},
@@ -553,6 +553,7 @@ def guard_self_test() -> int:
          (), {"new-reference": 1}),
         ("the citation in a generated .claude/rules copy", {".claude/rules/r.md": cites}, (), {}),
         ("the citation in a generated .cursor/rules copy", {".cursor/rules/r.mdc": cites}, (), {}),
+        ("the citation in a generated .agents/skills copy", {".agents/skills/s/SKILL.md": cites}, (), {}),
         ("a stale command with an unkeyed marker", {"tools/t.sh": "bash old/gone.sh  # layout:old\n"}, (), {"new-reference": 1}),
         ("a stale command beside a locate of another path", {"tools/t.sh": "locate('x'); bash old/gone.sh\n"}, (),
          {"new-reference": 1}),
