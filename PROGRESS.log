@@ -13,3 +13,4 @@
 1797452186 HB alive
 1797452790 HB alive
 1797452801 CKPT BLOCKED pushed: owner question on loop budget re-derivation snapshot 2ced4372d1b4
+1797452804 DONE blocked: loop creep attributed (74.9% to 9 merges); loop budget re-derivation needs owner; fast path -4.8% box
