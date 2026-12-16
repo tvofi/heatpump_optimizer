@@ -19646,7 +19646,6 @@
     "R11-OUTSIDE-WOOD-MASONRY-HEATER",
     "R11-OUTSIDE-SOLAR-FORECAST-SENSOR",
     "R11-AI-SETUP-ASSISTANT-P2",
-    "R11-AI-SETUP-ASSISTANT-P3",
     "R11-DOCS-SCREENSHOTS",
     "R11-OWNER-SCENARIO-SAVINGS"
    ],
@@ -19847,9 +19846,7 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "after": [
-    "R11-OPTIONS-FLOW-CONSOLIDATION"
-   ],
+   "after": [],
    "hot_files": [
     "topology.py",
     "www/heatpump-optimizer-card.js"
