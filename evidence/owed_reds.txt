@@ -1,6 +1,3 @@
-=== 4. merge_train classify ===
-GREEN 69690264b71515f0c90702b7cf4dae2d243261e5 pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced
-classify_verdict_rc=0
 arch-score / arch-score
 budget-raise-gate / budget-raise-gate
 codeql / Analyze (actions)

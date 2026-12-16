@@ -1,42 +1,26 @@
-Fix review: merge 69690264b71515f0c90702b7cf4dae2d243261e5
+Fix review: merge 80cc72b965c4f4071fcdb78cdcc8b00d078b267c
 
-bus-nonce: e80db4b057f2c6617aaab65b62557dac
+bus-nonce: 8674619d5c2ded1b780e38dca72c56b7
+pending-ci: gate
 
-Round 6 of review for PR #4271 (`fix/r11-ai-setup-assistant`, `R11-AI-SETUP-ASSISTANT` part 1: the page save table), fast delta verification over Round 5 (`refs/heads/probe/rev-4271-e21fbded` `b207ef5cea3159e9f4cfb684b61e607e87461f4f` on `e21fbded2d545b0807091e02905be58dfde29919`), measured from a detached worktree at `69690264b71515f0c90702b7cf4dae2d243261e5` (`ev/HEAD.txt`). Round 5 already completed full verification of `e21fbded2d545b0807091e02905be58dfde29919` (`config_flow_steps 908/908`, `features_model 194/194`, 2 delta hand mutants killed, `mutation_table --pin-killed` 0 new sites) and returned `merge`; `69690264b7` adds only `ci: merge main` (`3d7b9f6f88b39f038ec22b5887984ea524913536`) with zero branch-authored changes.
+Round 2 of review for #4271 (R11-AI-SETUP-ASSISTANT part 1): a delta review over 7ed74a6f79430dd70320a05602a2d8526336c9c8, measured at 80cc72b965c4f4071fcdb78cdcc8b00d078b267c. `review_carry.py 7ed74a6f 80cc72b9` prints `FRESH-REVIEW`, so this round covers the delta and the previous block.
 
-## Evidence (delta verified on `69690264b71515f0c90702b7cf4dae2d243261e5` vs `origin/main` `3d7b9f6f88b39f038ec22b5887984ea524913536`)
+## Evidence
 
-- **Review carry & branch-only diff (step 12)**:
-  - `python3 -I tools/audit/seat/review_carry.py e21fbded2d545b0807091e02905be58dfde29919 69690264b71515f0c90702b7cf4dae2d243261e5` exits 0: `review_carry: CARRY` (`0 of 1 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range`; `69690264b  ci: merge main`; `ev/review_carry.log`).
-  - `git diff --stat $(git merge-base origin/main 69690264b7)...69690264b7` touches the exact same 20 files (`299 insertions(+), 288 deletions(-)`) as Round 5 (`e21fbded2d`), with `diff -u` of the two branch-only diffs (`ev/patch_equality.log`) showing only line-offset and `structure_budgets.json` base-value adjustments from merging `origin/main` `3d7b9f6f88b3` (`ev/delta_diff.log`, `ev/patch_equality.log`).
-  - `VERSION`, `custom_components/heatpump_optimizer/manifest.json`, `RELEASE_NOTES.md`, and `tests/golden/` are untouched in `origin/main...69690264b7` (`ev/delta_diff.log`).
-- **Merge-tree & live CI readiness (steps 11, 13 & card C8)**:
-  - `git merge-tree --write-tree origin/main 69690264b71515f0c90702b7cf4dae2d243261e5` exits 0 (`21cef145335878118344ec620d1d3ce219f869a4`; `ev/merge_tree.log`).
-  - `python3 -I tools/audit/seat/merge_train.py classify 69690264b71515f0c90702b7cf4dae2d243261e5 --repo tvofi/heatpump_optimizer --pr 4271 --stage verdict` exits 0: `GREEN 69690264b71515f0c90702b7cf4dae2d243261e5 pending: none red: none stage: verdict ready cause: none reds: tests / nightly-status=introduced` (`ev/classify_and_ci.log`).
-  - Live `check-runs` on `69690264b7` (`ev/ci_checks_69690264.log`): all 22 required contexts returned by `merge_train.py owed-reds` — including `gate` (`151538239271`), `pr-contract / pr-contract` (`151536957335`), `tests / mutation` (`151506627837`), `arch-score / arch-score` (`151506627464`), `tests / closures` (`151507230692`), `tests / closure-scope`, `tests / briefs`, `tests / coverage`, `tests / coverage-ratchet`, `tests / typing`, `tests / browser`, `tests / arch-instrument`, `tests / lane-proofs`, `tests / graders-head-copy`, all 4 `tests / fast (3.14, 1..4/4)` shards, `governance / policy-docs`, `governance / env-matrix`, `governance / wave-script`, `governance / instrument-self-tests`, `budget-raise-gate / budget-raise-gate`, `hassfest / hassfest`, `validate / validate-hacs`, and all `CodeQL` checks — concluded `success`. Only non-gating `tests / nightly-status` (`151506628001`, excluded from `owed-reds`) failed.
-- **Quick targeted checks (`69690264b7`)**:
-  - `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED` (`class_excess_loc=16606 <= 16606`, `module_excess_loc=21581 <= 21581`, `max_class_loc=7512`, `dead_methods=0`, `dead_top_level_symbols=0`, `seam_cut_total=415`, zero widened budgets against `origin/main` `3d7b9f6f88b3`'s `16746`/`21648`; `ev/structure.log`).
-  - `PYTHONPATH=tests/hastub python3 tests/env_drift.py --claims-only origin/main`: `claims hygiene: origin/main ok` (`ev/env_drift.log`).
-  - `PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py`: `ALL 908 checks PASSED` (`RESULT flow_checks_covered=693/693 checks`, `RESULT options_steps_covered=25/25 pages`, `RESULT flow_error_triples=67`, `RESULT unrecovered_flow_error_triples=0`; `ev/config_flow_steps.log`).
-  - `python3 -I tools/audit/carry_audit.py check` across PR `#4271` body and comments: `CARRY-AUDIT: 4 finding item(s): 4 routed, 0 unrouted, 0 bad destination(s)`, `carry_audit_rc=0` (`ev/carry_audit.log`).
-- **Carried Round 5 checks (`e21fbded2d545b0807091e02905be58dfde29919`)**:
-  - `features_model.py` (`194/194`), 2 delta hand mutants (`M_4273_plumbing_guard_off`, `M_4271_saves_building_drop_check`) killed, `mutation_table.py --pin-killed` (`0 new unpinned site(s)`), and `golden.py --only config_flow` (`ALL 1 GOLDEN SCENARIOS UNCHANGED`) remain carried under `review_carry: CARRY`.
-
-## Notes
-
-- Note: body: PR #4271 still carries prior-round text in `## Mutation proof` and `## Red checks` (as noted in Round 5). Carry: dismissed: paperwork only (C5); non-blocking under a merge verdict
-- Note: ci: `tests / nightly-status` failed on `69690264b7` (`151506628001`), carried from main's scheduled nightly failure. Carry: dismissed: non-gating check excluded from merge_train.py owed-reds and external to PR #4271's diff
-
-RESULT round=6
-RESULT head=69690264b71515f0c90702b7cf4dae2d243261e5
-RESULT carried_from=e21fbded2d545b0807091e02905be58dfde29919
-RESULT origin_main=3d7b9f6f88b39f038ec22b5887984ea524913536
-RESULT review_carry=CARRY
-RESULT merge_tree_rc=0
-RESULT classify_verdict_rc=0
-RESULT structure_rc=0
-RESULT env_drift_rc=0
-RESULT config_flow_steps_passed=908/908
-RESULT carry_audit_rc=0
-RESULT class_excess_loc=16606
-RESULT module_excess_loc=21581
+- RESULT prior block resolved, run by this seat at the head with the finder's harness, `tests/config_flow_steps.py` (`PYTHONPATH=tests/hastub`; driver ev/mut_driver.sh, log ev/mutants.log). The unmutated baseline reads `ALL 887 checks PASSED`. `_SAVES["thermal_model_zones"]` -> `_registry_save` (config_flow.py:4060) is KILLED: 2 FAIL, `editing a derived zone value on the zones page disarms the questionnaire` (preset stays True) and `a part-load derate past its band's limit refuses the zones page's save` (errors None, derate stored). `_building_finish` with `stored` -> `{}` (3815) is KILLED on `a kept combi type keeps its edited numbers; a changed one writes its preset (#3225)`. `_building_finish` skipping `_building_wood_flag` is KILLED on `emptying the probe that rendered the wood block saves the block on as the explicit flag` (no `wood_furnace_enabled` saved). Two neighbours I added also die: dropping the `_combi_preset_fill` call, and passing `merged` for `stored`. Each check fails on the behaviour its own text states.
+- RESULT the new checks do not re-implement production. They drive `async_step_*` and `submit`, then read `entry.options` and `result["errors"]`. The expected numbers come from the `const.COMBI_TANK_PRESETS` data and from literals typed into the submit. No pre-fill, inference or limit formula is recomputed in the test.
+- RESULT production is unchanged by the repair. I compared `git diff a331d3f698...7ed74a6f -- custom_components` with `git diff 31acef601d...80cc72b9 -- custom_components`, ignoring index lines: they differ only in hunk line offsets (+1, from main's merge). Every `custom_components/` change in `git diff 7ed74a6f 80cc72b9` comes from main's merges (power_guard.py, strings and translations, the card). The PR touches none of those lines, so nothing in that delta widens the scope.
+- RESULT the rename `_thermal_save` -> `_expert_page_posted_save` in `tests/entities.py` is mechanical: 5 sites. `python3 tests/closure.py no-copies` at the head prints `closure: no test file defines a symbol production also defines`.
+- RESULT `class_excess_loc` re-record: `python3 tests/structure.py` at the head measures `class_excess_loc=16668`, `max_class_loc=7522`, `module_excess_loc=21457`. All three equal `tests/structure_budgets.json` at the head (`recorded_at` 5c7dbfa97d). Against merge base 31acef601d every changed budget falls (16804 -> 16668, 21524 -> 21457), so nothing is raised. Commit 75cd275576's message gives the reason: the ledger driver summed to 16665, but the merged tree measures 16668.
+- RESULT all kernels (`cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py`): `ran SkylakeX Haswell Sandybridge Nehalem; red on none`, each `ALL 887 checks PASSED` (ev/kernels_cfs.txt).
+- RESULT vacuous probe at the head, `--base 31acef601d`: `VACUOUS-PROBE: PASS -- 1 changed production file(s); rule A 0, B 0, C 0 (5 line revert(s), 0 hand-owed)` (ev/vacuous_probe.txt).
+- RESULT step 13: origin/main is now 3a96a0182a. `git merge-tree --write-tree origin/main 80cc72b9` exits 0, and stderr reads `LEDGER-MERGE: resolved tests/structure_budgets.json` (ev/merge_tree.txt). The REST API reads `mergeable_state: dirty` because GitHub has no ledger driver. The merge is clean here, so this is no block.
+- RESULT steps 4/5: `git diff 31acef601d...80cc72b9` touches no golden, claim file, `VERSION`, manifest or `RELEASE_NOTES.md` heading. `python3 tests/env_drift.py --all 31acef601d` (the merge base): `NO UNCLAIMED DRIFT: 56 scenario(s) checked against 31acef601d...`, `NO STALE FIXTURE`, rc 0 (ev/env_drift_mergebase.txt). The same run against the current origin/main 3a96a0182a reads `1 UNCLAIMED DRIFT(S)` on `start_below_band` (ev/env_drift.txt). That fixture moved in main's own #4183 (optimizer.py, claimed in main's `claimed_drift.txt` at `start_below_band  # #4183 P2`), which landed after this PR's merge base, so it is a two-dot artifact of main moving and not this PR. The train re-proves the head on the current main.
+- RESULT null control: the head's `tests/config_flow_steps.py` on the base's `custom_components/` stops at `AttributeError: ... no attribute '_SAVES'`, as the body states (ev/newchecks_at_base_production.txt). The new checks cannot run in isolation at the base, so a fix-reverted run is not available. The previous round recorded the base-equivalent mutants surviving at a331d3f698, so these checks close a gap that predates the PR.
+- RESULT figures re-derived at the head: `ALL 887 checks PASSED`; structure figures as above; no-copies as above. I did not re-run `closure.py select --diff 5c7dbfa97d` or `doc_claims.py`.
+- RESULT D12: the delta is test-only plus main's merges, and no plant axis is reached beyond the previous round's options-save matrix.
+- RESULT CI: I polled `merge_train.py classify 80cc72b9 --pr 4271` from about 12:30Z to 13:01Z, at least 60 s apart. Every read was `WAIT 80cc72b965c4f4071fcdb78cdcc8b00d078b267c pending: gate red: none` (ev/classify.log). The live check-runs at 13:01Z still show `tests / coverage` and `tests / mutation` in progress, and an early `gate` run concluded failure; classify reads it as pending, not red (ev/checks.txt). Every other completed check is success or skipped. This verdict carries `pending-ci: gate` for the relay.
+- RESULT step 11: owed-reds is printed in ev/. The body's `## Red checks` answers `tests / mutation` at 7ed74a6f (designed state, autofix pinned it) and names `tests / closures`, which is not owed. No owed red has concluded at this head yet: classify reads `red: none`.
+- Note: stale-body: `## Null control` and `## Figures` each carry one garbled line (``NO UNCLAIMED DRIFT: ... rc 0_MODE=drift python3 tests/golden.py``): a pasted output spliced into a command. Paperwork only.
+- Note: tests/entities.py: the body records the wood-flag mutant killed by `tests/entities.py` rc 1 with the failing check not isolated. I did not re-run it; the kill this round rests on `tests/config_flow_steps.py`.
+- Round 2; no re-cut owed. Step 10: forward-carry `none`, and none owed by the delta. Step 16 does not apply.
