@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:offer_store RETURN_DEL 6fbbc5dc",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return QuarantiningStore(hass, SCENARIO_OFFER_STORE_VERSION, _OFFER_STORE_KEY, lead=None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

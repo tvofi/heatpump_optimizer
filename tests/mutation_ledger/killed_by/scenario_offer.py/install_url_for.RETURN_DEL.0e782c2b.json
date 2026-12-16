@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:install_url_for RETURN_DEL 0e782c2b",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return f\"https://github.com/{EXTERNAL_REPO}#installation\"",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

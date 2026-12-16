@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:_external_installed BOOLOP 622e579f",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if entries is not None and entries.async_entries(EXTERNAL_INTEGRATION_DOMAIN):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if entries is not None or entries.async_entries(EXTERNAL_INTEGRATION_DOMAIN):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}
