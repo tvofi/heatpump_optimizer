@@ -289,6 +289,7 @@
         "description": "Merkintä luodaan vasta, kun tämä ohjattu toiminto päättyy. Voit pysähtyä tähän ja aloittaa toimitetuilla oletuksilla — lämpötilat, rakennus, lämmin vesi ja sääherkkyys voi asettaa myöhemmin kohdassa Asetukset — tai jatkaa niiden sivujen läpi nyt.",
         "menu_options": {
           "quick_setup": "Pika-asennus (suositus)",
+          "assistant_setup": "Tekoälyavusteinen määritys",
           "temperature": "Jatka asennusta",
           "finish_now": "Viimeistele asennus nyt"
         }
@@ -376,6 +377,16 @@
           "heat_pump_fault_entity": "Pumpun vikahälytys (Tuya-integraation Fault Alarm, GCHV-paketin HP Alarm), ehdotetaan vain, kun tämä paikka on tyhjä. Sen säilyttäminen keskeyttää optimoijan oppimisen pumpun ilmoittaessa viasta ja hylkää virheellisen käyttökytkinmittauksen. Kun Vikalukitus on päällä (oletus), 10 minuuttia päällä ollut vika keskeyttää myös ohjauksen, kunnes se poistuu. GCHV-hälytysrekisterit ilmoittavat myös ei-estäviä varoituksia, jotka luetaan tässä myös vikana.",
           "heat_pump_fault_text_entities": "Pumpun vikakuvausanturi (Tuya-integraation Fault Description), ehdotetaan vain, kun tämä paikka on tyhjä. Kunkin vian koodit, alku ja loppu tallennetaan sitten kohtaan Lataa diagnostiikkatiedot."
         }
+      },
+      "assistant_setup": {
+        "title": "Tekoälyavusteinen määritys",
+        "description": "Ehdotukset voivat olla virheellisiä. Tarkistat jokaisen arvon seuraavassa vaiheessa ennen tallennusta. Kopioitaessa ja liitettäessä vain alla oleva anonymisoitu tiivistelmä poistuu Home Assistantista valitsemaasi avustajaan; mukavuus- tai käyttövesilämpötiloja ei ehdoteta koskaan.\n\n{summary}",
+        "data": {
+          "assistant_answer": "Avustajan JSON-vastaus"
+        },
+        "data_description": {
+          "assistant_answer": "Kopioi yllä oleva kehote tekoälyavustajalle, liitä sen hpo-suggest/1 JSON-vastaus tähän (enintään 12 kohtaa) ja lähetä esitäyttääksesi pika-asetuksen. Jätä tyhjäksi palataksesi."
+        }
       }
     },
     "error": {
@@ -398,7 +409,9 @@
       "stored_value_out_of_range": "Tämä arvo on kentän tavallisesti hyväksymän alueen ulkopuolella. Aluetta laajennettiin, jotta sivun voi silti tallentaa — tarkista arvo ja korjaa se, jos se näyttää väärältä.",
       "flow_target_needs_two_zone": "\"Menoveden lämpötila\" johdetaan kaksivyöhykkeisen rakennusmallin omasta menovesikäyrästä, jota tässä kohteessa ei ole määritetty. Määritä ensin kaksivyöhykemalli tai jätä tämä arvoon \"Sisälämpötila\".",
       "prefill_device_unreadable": "Laitetta ei voitu lukea. Sen integraatiolle ei ole vielä määritystä täällä, tai mikään sen entiteeteistä ei sisällä arvoa. Jätä laite tyhjäksi ohittaaksesi esitäytön ja jatkaaksesi asennusta; Modbus-paketin etuliitereitti on asetussivulla kohdassa Esitäytä lämpöpumppulaitteesta.",
-      "heat_curve_entity_in_use": "Lämmityskäyrän siirtymäentiteettiin kirjoittaa jo optimoija toiseen tarkoitukseen (asetusarvo, venttiili, kompressori tai tila). Valitse jollekin niistä eri entiteetti."
+      "heat_curve_entity_in_use": "Lämmityskäyrän siirtymäentiteettiin kirjoittaa jo optimoija toiseen tarkoitukseen (asetusarvo, venttiili, kompressori tai tila). Valitse jollekin niistä eri entiteetti.",
+      "assistant_bad_format": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen tai jätä kenttä tyhjäksi palataksesi.",
+      "assistant_too_many": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen."
     },
     "abort": {
       "already_configured": "Tämä integraatio on jo otettu käyttöön.",
@@ -622,6 +635,18 @@
     },
     "quiet_windows_overlap_silent": {
       "message": "Päällekkäiset hiljaiset aikajaksot: poiskytkentäjakso {window} menee päällekkäin äänettömän jakson {other} kanssa päivänä {day}"
+    },
+    "assistant_entry_id_required": {
+      "message": "Useita Heat Pump Optimizer -määrityksiä on ladattu; anna entry_id."
+    },
+    "assistant_brief_failed": {
+      "message": "Tiivistelmää ei voitu muodostaa tälle kokoonpanolle; tarkista tallennetut arvot ja yritä uudelleen."
+    },
+    "assistant_bad_format": {
+      "message": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen tai jätä kenttä tyhjäksi palataksesi."
+    },
+    "assistant_too_many": {
+      "message": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen."
     }
   },
   "options": {
@@ -663,6 +688,7 @@
           "grid_connection": "Sulake ja huippusuojat",
           "grid_fees": "Siirtomaksut ja sopimus",
           "heat_curve": "Lämmityskäyrän ohjaus",
+          "assistant": "Tekoälyavusteinen määritys",
           "factory_reset": "Palauta tehdasasetukset"
         }
       },
@@ -1803,6 +1829,118 @@
           "scope": "Asetukset, opitut arvot tai molemmat.",
           "confirm": "Mikään ei muutu, ellei tätä ruksata: lähetettäessä ruksaamattomana valikko palaa takaisin."
         }
+      },
+      "assistant": {
+        "title": "Tekoälyavusteinen määritys",
+        "description": "{stage_banner}\n\nEhdotukset voivat olla virheellisiä, ja tarkistat jokaisen muutoksen ennen tallennusta. Kopioitaessa ja liitettäessä vain suodatettu määritystiivistelmä poistuu Home Assistantista valitsemaasi avustajaan. Mukavuus- tai käyttövesilämpötiloja ei ehdoteta koskaan.\n\n{summary}",
+        "data": {
+          "assistant_answer": "Avustajan JSON-vastaus",
+          "after_save": "Tallennuksen jälkeen",
+          "dhw_daily_consumption": "Päivittäin käytetty lämmin vesi",
+          "dhw_cooling_rate": "Varaajan lämpöhäviö (opittu)",
+          "dhw_inlet_temp": "Kylmän veden tulolämpötila",
+          "dhw_inlet_seasonal_amplitude": "Tulevan veden vuodenaikavaihtelu",
+          "greywater_recovery_effectiveness": "Harmaan veden lämmöntalteenoton hyötysuhde",
+          "shower_flow_lpm": "Suihkun virtaama",
+          "vvc_lead_minutes": "Käynnistä kierto ennen aikajaksoa",
+          "flow_curve_cop_enabled": "Hinnoittele menoveden lämpötilan nosto (ei sekoitusventtiiliä)",
+          "tank_room_temperature": "Varaajahuoneen lämpötila",
+          "combi_dhw_effectiveness": "Lämmönsiirtimen hyötysuhde",
+          "external_heat_min_rise": "Lämpötilan nousu, joka lasketaan todisteeksi",
+          "external_heat_decay_minutes": "Kuinka kauan oletusta jatketaan sen loputtua",
+          "wood_furnace_efficiency": "Kattilan hyötysuhde",
+          "wood_lighting_lead_minutes": "Sytytä kattila näin kauan ennen edullisempaa jaksoa",
+          "house_thermal_mass": "Talon lämpömassa (kWh/°C)",
+          "house_heat_loss_coefficient": "Lämpöhäviökerroin (kW/°C)",
+          "slab_thermal_mass": "Lattialaatan lämpömassa (kWh/°C)",
+          "slab_heat_transfer": "Laatan ja huoneen välinen lämmönsiirto (kW/°C)",
+          "upper_floor_thermal_mass": "Yläkerran lämpömassa (kWh/°C)",
+          "lower_floor_thermal_mass": "Alakerran lämpömassa (kWh/°C)",
+          "upper_floor_heat_loss": "Yläkerran lämpöhäviö (kW/°C)",
+          "lower_floor_heat_loss": "Alakerran lämpöhäviö (kW/°C)",
+          "inter_zone_heat_transfer": "Vyöhykkeiden välinen lämmönsiirto (kW/°C)",
+          "radiator_power_fraction": "Pattereille menevän lämmön osuus",
+          "upper_floor_area_ratio": "Yläkerran pinta-alasuhde",
+          "solar_orientation_factor": "Aurinkosuuntakerroin",
+          "price_weight": "Kuinka voimakkaasti tavoitellaan alhaisia hintoja",
+          "comfort_weight": "Kuinka tarkasti lämpötila pidetään",
+          "optimization_interval": "Laske uudelleen",
+          "price_risk_lambda": "Varovaisuus arvattujen hintojen kanssa",
+          "confidence_margins_enabled": "Pidä turvamarginaali, kun malli on epävarma",
+          "wear_autotune_enabled": "Anna toteutuneen kulumisen säätää käynnistyskustannusta",
+          "price_tiles_enabled": "Päivitä hintalaatat jokaisen ratkaisun jälkeen",
+          "window_area": "Aurinkoon päin olevien ikkunoiden pinta-ala",
+          "solar_heat_gain_coefficient": "Kuinka paljon auringonvaloa ikkunat päästävät läpi",
+          "wind_sensitivity_factor": "Tuuliherkkyys",
+          "rain_heat_loss_multiplier": "Sadeherkkyys",
+          "pv_system_efficiency": "Järjestelmän kokonaishyötysuhde",
+          "comfort_learning_enabled": "Opi mukavuusmieltymykseni ohituksista",
+          "system_identification_enabled": "Salli kertaluonteinen mittauskoe",
+          "price_prior_enabled": "Arvioi hinnat julkaistun horisontin jälkeen",
+          "outage_recovery_enabled": "Porrastettu palautuminen sähkökatkon jälkeen",
+          "open_window_relax_enabled": "Kevennä lämmitystä ikkunan ollessa auki",
+          "immersion_feedback_enabled": "Suunnittele upotusvastuksen käytön ympärille",
+          "precip_type_enabled": "Erota lumi sateesta ennusteessa",
+          "snow_roof_factor_enabled": "Oleta vähemmän aurinkoa runsaan lumisateen jälkeen",
+          "capacity_curve_enabled": "Suunnittele mitatun lämpöpumpun kapasiteetin sisällä",
+          "solar_aperture_learning_enabled": "Opi, kuinka paljon aurinkoa ikkunat todella päästävät läpi",
+          "internal_gains_learning_enabled": "Opi talouden päivittäinen lämpörytmi",
+          "curve_learning_enabled": "Opi lämmityskäyrän korjaus"
+        },
+        "data_description": {
+          "assistant_answer": "Kopioi yllä oleva kehote tekoälyavustajalle, liitä sen hpo-suggest/1 JSON-vastaus tähän (enintään 12 kohtaa) ja lähetä tarkistaaksesi ehdotetut muutokset. Jätä tyhjäksi palataksesi.",
+          "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi.",
+          "dhw_daily_consumption": "Suunnilleen kuinka monta litraa lämmintä vettä kotitaloutesi käyttää päivässä. Käytetään laskemaan, kuinka paljon varastoidaan ennen kutakin jaksoa.",
+          "dhw_cooling_rate": "Kuinka nopeasti varaaja jäähtyy, kun kukaan ei käytä lämmintä vettä, mitattuna 45 °C:ssa 20 °C:n huoneessa. Tämä on vain lähtökohta: integraatio mittaa varaajasi todellisen jäähtymisen ja tarkentaa arvoa automaattisesti. Lämpöä hyvin pitävä varaaja voidaan ladata pidemmälle etukäteen, jolloin suurempi osa lämmityksestä osuu edullisiin tunteihin.",
+          "dhw_inlet_temp": "Varaajan täyttävän kylmän veden vuosikeskilämpötila. Ruotsalainen oletus 10 °C on oikea useimmille kodeille; muuta sitä vain, jos olet mitannut omasi.",
+          "dhw_inlet_seasonal_amplitude": "Kuinka monta astetta tuleva vesi vaihtelee tuon keskiarvon ympärillä vuoden aikana — kylmimmillään helmikuun lopussa, lämpimimmillään loppukesällä. Jätä arvoon 0, jos haluat käsitellä sen vakiona.",
+          "greywater_recovery_effectiveness": "Jos viemäriveden lämmöntalteenottoyksikkö esilämmittää tulevaa vettä, osuus viemärin lämmöstä, jonka se palauttaa. 0 tarkoittaa, ettei sellaista ole asennettu.",
+          "shower_flow_lpm": "Suihkupäänne virtaama. Käytetään vain muuntamaan varaajan sisältö suihkuminuuteiksi Käyttövesi: sekoitettu -anturissa.",
+          "vvc_lead_minutes": "Kuinka kauan ennen lämpimän veden aikajaksoa kiertopumppu käynnistyy, jotta piiri on jo kuuma aikajakson alkaessa.",
+          "flow_curve_cop_enabled": "Oletuksena pois. Järjestelmälle ilman sekoitusventtiiliä, jossa pumppu syöttää patterit tai lattiapiirit suoraan. Kun päällä, suunnitelmat ja kustannukset huomioivat pumpun tekevän enemmän työtä kuumemman veden tuottamiseksi: menoveden lämpötila otetaan mallin omasta säätökäyrästä plus menoveden lämpötila-anturista opittu poikkeama, jos sinulla on sellainen. Anturin kanssa hyötysuhteen terveysvalvonta arvioi pumppua myös yhteisessä vesilämpötilassa, joten kuumempaa menovettä ei raportoida kompressorin vikaantumisena, ja se ohittaa jokaisen jakson, jolla anturilla ei ole tuoretta lukemaa, joten anturin ollessa pois käytöstä valvonta ei arvioi tilalämmitystä lainkaan. Opittu poikkeama voi laskea menovettä enintään 15 K mallin käyrän alapuolelle ja nostaa sen enintään 75 °C:n menoveteen. Ei käytettävissä sekoitusventtiilin kanssa, jonka varaajan lämpötila jo määrää hinnan.",
+          "tank_room_temperature": "Varastovaraajien (käyttövesi, puskuri, puu ja yhdistelmä) ympärillä olevan ilman keskilämpötila, johon ne menettävät seisontalämpöä. Pidä 20 °C sisätiloissa oleville varaajille; aseta lämmittämättömän kellarin, autotallin tai ulkorakennuksen vuosikeskiarvo, jos varaajasi ovat siellä.",
+          "combi_dhw_effectiveness": "Kuinka lähelle varaajan lämpötilaa hanavesi pääsee tavallisella käyttövirtaamallasi, väliltä 0,1–1: (hana − kylmä tulo) / (varaaja − kylmä tulo). Noin 0,85 kierukalle, 0,95 säiliö säiliössä -ratkaisulle ja 0,75 tuorevesiasemalle. Aseman hyötysuhde laskee virtaaman kasvaessa, joten lue sen taulukko tyypillisellä virtaamallasi; valmistajat suosittelevat enintään 60 °C:ta primääripuolella kalkkeutumisen estämiseksi. Oman arvosi mittaamiseksi: anna lämpimän veden valua täydellä virtaamalla muutaman minuutin ajan lämpömittari virrassa samalla, kun luet samaa varaajan anturia, jota optimoija käyttää; tee se täyteen ladatulla varaajalla, koska varaaja, jonka yläosa on anturia lämpimämpi, lukee korkeammalle; tee sitten sama kylmällä hanalla ja syötä kylmä arvo kohtaan Käyttövesivaraaja ja sisääntulo → Kylmän veden tulolämpötila.",
+          "external_heat_min_rise": "Nosta tätä, jos normaali toiminta laukaisee sen. Tulen ohittaminen maksaa yhden tarpeettoman lämmityskierron; sen virheellinen olettaminen voi jättää sinut ilman lämmintä vettä.",
+          "external_heat_decay_minutes": "Kuinka kauan havaitun ulkoisen lämmön oletetaan jatkavan vaikutustaan todisteiden hälvettyä. Pidempi aika pidättelee suunnitelmaa pidempään tulen palettua loppuun.",
+          "wood_furnace_efficiency": "Osuus puun energiasta, joka päätyy varaajaan, prosentteina.",
+          "wood_lighting_lead_minutes": "Kuinka kauan ennen jaksoa, jossa puu voittaa lämpöpumpun, kattila sytytetään, jotta se on ohittanut lämpenemisvaiheensa ja lataa varaajaa jakson alkaessa. Asettaa sytytysjakson Puu halvempaa kuin lämpöpumppu -anturille.",
+          "house_thermal_mass": "Kuinka paljon lämpöä huoneilma, kalusteet ja kevyet rakenteet varaavat astetta kohti — noin 0,02 kWh/°C lämmitetyn pinta-alan neliömetriä (m²) kohti puutalossa, 0,05 tai enemmän kivitalossa. Lattialämmitteisessä talossa raskas lattia ja lämmitetty laatta lasketaan erikseen kohdassa Lattialaatan lämpömassa, joten tämä luku yksin ei kata koko rakennusta. Yksivyöhykkeisessä patteritalossa raskas lattia lisätään sen sijaan tähän lukuun, koska patteripiiri itse sisältää lähes olemattoman määrän lämpöä. Kaksivyöhykkeisessä talossa kunkin kerroksen massa asetetaan sen sijaan Kaksivyöhykemalli-sivulla, joten tätä kenttää tarjotaan vain yhdelle vyöhykkeelle.",
+          "house_heat_loss_coefficient": "Kuinka nopeasti talo menettää lämpöä ulkolämpötilaeroa kohti asteen verran. Kerro sisä- ja ulkolämpötilan erolla, niin saat tarvittavan lämmitystehon: 0,25 kW/°C 20 asteen erolla tarkoittaa noin 5 kW:a.",
+          "slab_thermal_mass": "Asteeseen varastoitunut lämpö siinä, minkä kautta lämpö luovutetaan: lattialämmitteisessä talossa betonilaatta — puskuri, jonka ansiosta lattian voi kytkeä pois päältä hintapiikkien ajaksi — tai patterien kohdalla patteripiirin vesi ja teräs, mikä on paljon vähemmän. 100 m²:n patteritalossa arvo on noin 0,2 kWh/°C, samankokoisessa lämmitetyssä laatassa noin 10.",
+          "slab_heat_transfer": "Kuinka nopeasti lämpö siirtyy tästä varastosta huoneeseen. Pienemmät arvot tarkoittavat hidasta, vaisua lattiaa, joka täytyy ladata pidemmälle etukäteen. Patteripiiri on nopeampi, vaikka sen arvo on pienempi, koska se sisältää paljon vähemmän lämpöä: noin 0,2 100 m²:lle, kun samankokoisella lattialla noin 1.",
+          "upper_floor_thermal_mass": "Vain kaksivyöhykejärjestelmille. Asteeseen varastoitunut lämpö pattereilla lämmitetyssä yläkerrassa. Yleensä paljon pienempi kuin laatassa, joten tämä vyöhyke reagoi nopeammin.",
+          "lower_floor_thermal_mass": "Vain kaksivyöhykejärjestelmille. Asteeseen varastoitunut lämpö laattalämmitteisessä alakerrassa.",
+          "upper_floor_heat_loss": "Vain kaksivyöhykejärjestelmille. Kuinka nopeasti yläkerta menettää lämpöä ulkolämpötilaeroa kohti asteen verran.",
+          "lower_floor_heat_loss": "Vain kaksivyöhykejärjestelmille. Kuinka nopeasti alakerta menettää lämpöä ulkolämpötilaeroa kohti asteen verran.",
+          "inter_zone_heat_transfer": "Kuinka paljon lämpöä siirtyy kerrosten välillä. Suuremmat arvot tarkoittavat, että toisen kerroksen lämmittäminen lämmittää myös toista, mikä on tyypillistä avoimelle porrashuoneelle.",
+          "radiator_power_fraction": "Vain kaksivyöhykejärjestelmille. 0 tarkoittaa, että kaikki lämpö menee lattialaattaan, 1 että kaikki menee pattereille. 0,4 tarkoittaa 40 prosenttia pattereille.",
+          "upper_floor_area_ratio": "Yläkerrassa olevan kokonaislattiapinta-alan osuus. 0,5 tarkoittaa, että kerrokset ovat saman kokoiset.",
+          "solar_orientation_factor": "Kuinka hyvin ikkunat ovat auringon suunnassa vuorokauden aikana. 1,0 sopii enimmäkseen etelään päin oleville ikkunoille; pienennä sitä itään tai länteen päin oleville ikkunoille, jotka saavat aurinkoa vain osan päivästä.",
+          "price_weight": "Suurempi arvo tarkoittaa, että optimoija yrittää kovemmin siirtää lämmitystä edullisiin tunteihin, mikä sallii lämpötilan vaihdella enemmän.",
+          "comfort_weight": "Yllä olevan asetuksen vastapaino ja tehokkain säätimesi. Sitä mitataan sallimaasi vaihteluväliin nähden, joten välin laajentaminen tekee optimoijasta rohkeamman. Noin 5 antaa talon ajelehtia vapaasti sallitulla välillä suurimpien säästöjen saamiseksi; 10 pitää sen selvästi lähempänä tavoitetta; 20 tai enemmän toimii lähes kuin tavallinen termostaatti.",
+          "optimization_interval": "Kuinka usein suunnitelma lasketaan uudelleen tuoreilla hinnoilla ja säällä. Useammin reagoi nopeammin, mutta tekee enemmän työtä.",
+          "price_risk_lambda": "Julkaistun horisontin jälkeen hinnat arvioidaan oppimastasi päivämuodosta. Tämä lisää näihin arvauksiin lisämaksun, joka on suhteessa siihen, kuinka pielessä ne ovat yleensä olleet, jotta suunnitelma lakkaa pitämästä arvattua halpaa yötä varmana. 0 luottaa arvauksiin sellaisinaan.",
+          "confidence_margins_enabled": "Suunnitelma, joka lupaa 19,0 °C kahdentoista tunnin päähän, nojaa kahdentoista tunnin ennusteeseen, ja optimoija tietää omasta historiastaan, kuinka pieleen ne menevät. Kun tämä on päällä, mukavuusalaraja nousee täsmälleen tuon odotetun virheen verran — enintään 0,8 °C ja pienenee olemattomiin tarkkuuden parantuessa — joten syvät hintoja hyödyntävät jäähtymiset tehdään vain siellä, missä malli on ansainnut luottamuksen.",
+          "wear_autotune_enabled": "Kun päällä, käynnistyskohtainen kulumishinta (vaihtokustannus jaettuna nimelliskäynnistyksillä) muodostaa alarajan yllä olevalle kompressorin käynnistyskustannukselle, joten suunnitelmat eivät enää aliarvioi kustannusta, jonka olet tehnyt eksplisiittiseksi. Tämä on ainoa oivallusominaisuus, joka muuttaa suunnitelmia.",
+          "price_tiles_enabled": "Jokaisen ajastetun optimoinnin jälkeen hinnoitellaan yksi mitä jos -laatta — mukavuusaikataulu aste alempana, aste ylempänä ja teho rajattuna 75 %:iin, vuorotellen, kukin keskiarvona 30 päivältä. Oletuksena pois, koska jokainen laatta maksaa ylimääräisiä ratkaisuja oikeaa suoritinaikaa: yhden asteen laatalle yksi, tehorajalaatalle enintään kolme.",
+          "window_area": "Neliömetreinä se lasipinta-ala, johon aurinko paistaa suoraan. Käytetään ilmaisen aurinkolämmön ennustamiseen.",
+          "solar_heat_gain_coefficient": "0,6 on tyypillinen nykyaikaiselle kolminkertaiselle lasitukselle. Suurempi arvo tarkoittaa enemmän ilmaista lämpöä aurinkoisina päivinä.",
+          "wind_sensitivity_factor": "Kuinka paljon ylimääräistä lämpöä talo menettää tuulen m/s:a kohti. Nosta arvoa, jos talo jäähtyy selvästi tuulisina päivinä, jolloin optimoija esilämmittää etukäteen.",
+          "rain_heat_loss_multiplier": "Ylimääräinen lämpöhäviö sateen aikana. 1,0 tarkoittaa, ettei sade vaikuta mitään.",
+          "pv_system_efficiency": "Kaikki auringonvalon ja mittarin välillä: invertterihäviöt, paneelin lämpötila, lika, suuntaus. 0,8 on tyypillinen.",
+          "comfort_learning_enabled": "Joka kerta kun ohitat lämpötilan, kerrot suunnitelman menneen liian pitkälle yhteen suuntaan. Tämä säätää mukavuusasetusta hitaasti sen perusteella. Opittu arvo näytetään omassa anturissaan, ja sen nollaamiseen on painike.",
+          "system_identification_enabled": "Antaa optimoijan ajaa tarkoituksellisia lämmityskokeita leutona, edullisena yönä, ja vasta kun painat jotakin niiden painikkeista: lämmitysaskel, joka mittaa talosi suoraan sen sijaan, että odotettaisiin viikkoja päättelyä, koetin, joka ajaa lämpöpumpun huipulle mittaamaan sen todellisen enimmäisen, ja pyyhkäisy, joka pitää lämpöpumpun enintään viidellä tasolla tehoalueensa läpi. Talon askel pidetään liian pienenä huomattavaksi. Koetin ja pyyhkäisy ajavat lämpöpumpun alueensa ääripäihin jopa kaksi ja puoli tuntia ja keskeyttävät lämpimän veden sen ajaksi. Kukin pysähtyy, jos huonelämpötila ajautuu.",
+          "price_prior_enabled": "Huomisen hinnat saapuvat noin kello 13:00. Siihen asti tämä täyttää horisontin loppuosan oppimastasi päivän hintamuodosta, ja suunnitelma merkitsee, mitkä tunnit on arvioitu. Pois päältä horisontin loppuosa toistaa viimeisen hinnan, mikä piilottaa jokaisen edessä olevan edullisen tunnin.",
+          "outage_recovery_enabled": "Katkon jälkeen kaikki käynnistyy kerralla — kylmä talo, kylmä varaaja, koko naapurusto — mikä on juuri se hetki, kun uusi kuukausittainen tehohuippu asetetaan. Kun tämä on päällä, pitkä päivitysten aukko avaa kahden tunnin palautumisikkunan, jossa tehomaksu otetaan vakavasti ensimmäisestä kilowatista lähtien ja lämmin vesi jonottaa 45 minuuttia tilalämmityksen perässä, ellei varaaja ole todella vajaa.",
+          "open_window_relax_enabled": "Avoimen ikkunan tunnistin pysäyttää oppimisen aina — se osa on ilmainen ja aina päällä. Tämä lisäksi laskee alinta suunnitelman hyväksymää sisälämpötilaa 1 °C, ei koskaan alle 15 °C:n, kun ikkuna näyttää olevan auki, jotta lämpöpumppu lakkaa maksamasta puutarhan lämmityksestä. Oletuksena pois, koska se siirtää todellista lämpöä: väärin merkitty ikkuna tarkoittaa hieman viileämpää taloa.",
+          "immersion_feedback_enabled": "Kun varaajan sähköinen upotusvastus astuu toistuvasti kuvaan, suunnitelma ei lämmitä vettä riittävän aikaisin. Kun tämä on päällä, toistuva upotusvastuksen käyttö nostaa lämpimän veden suunnittelumarginaalia, jotta lämpöpumppu ehtii ensin, ja lisäkustannus näkyy omalla rivillään säästökirjanpidossa.",
+          "precip_type_enabled": "Sade kastelee rakennuksen vaipan ja lisää lämpöhäviötä; lumi ei. Ilman tätä lumisateen ennuste käsitellään sateena ja suunnitelma ostaa lämpöä märälle seinälle, joka pysyy kuivana. Tarvitsee Open-Meteo-yhteyden lumitietoja varten.",
+          "snow_roof_factor_enabled": "Kahden päivän ajan runsaan lumisateen jälkeen mallinnettu auringon lämpökuorma puolitetaan — katon lasien ja matalien talvi-ikkunoiden lumi estää auringon, johon suunnitelma laski. Tarkoituksella karkea: kerroin ja pitoaika, ei sulamismalli.",
+          "capacity_curve_enabled": "Tyyppikilven enimmäisarvo on laboratorioluku. Tämä oppii, kuinka paljon lämpöä pumppu on todella tuottanut kullakin ulkolämpötilalla, ja suunnittelee sen sisällä, joten pakkasjakson suunnitelma lakkaa lupaamasta tehoa, jota kone ei ole koskaan tuottanut. Se voi vain karsia optimismia — vähintään 60 % tyyppikilven arvosta on aina käytettävissä.",
+          "solar_aperture_learning_enabled": "Ikkunapinta-ala ja varjostus ovat määritettyjä arvauksia. Tämä vertaa aurinkoisten tuntien ennusteita siihen, mitä todella tapahtui, ja skaalaa auringon lämpökuorman sen mukaan, kolmanneksen ja kaksinkertaisen välillä määritettyyn arvoon nähden.",
+          "internal_gains_learning_enabled": "Ihmiset, ruoanlaitto ja laitteet lämmittävät taloa päivittäisellä rytmillä, jota tasainen vakio ei näe. Tämä oppii tuntikohtaisen profiilin pimeiden tuntien ennustevirheistä, kevyesti sidottuna määritettyyn arvoon, jotta se pysyy tarkennuksena eikä uudelleenkirjoituksena.",
+          "curve_learning_enabled": "Useimmat lämmityskäyrät asetettiin kerran, varovaisesti, asentajan toimesta, joka ei koskaan palannut. Tämä oppii pysyvän korjauksen päiviltä, jotka pitivät mukavuuden reilulla varalla — hiipien viileämmäksi enintään kuusi kymmenesosaa astetta viikossa ja palaten asentajan käyrään välittömästi mukavuuden pettäessä. Se voi vain jäähdyttää liian kuuman käyrän, ei koskaan lämmittää."
+        }
       }
     },
     "error": {
@@ -1861,7 +1999,10 @@
       "no_setting_found": "Mikään asetus ei vastaa tekstiä. Kokeile toista sanaa tai valitse asetus luettelosta.",
       "too_many_pv_forecast_entities": "Valitse enintään 8 aurinkotuotannon ennusteanturia.",
       "pv_forecast_unreadable": "Anturin attribuuteissa ei ole luettavaa ennustesarjaa (forecast, detailedForecast, detailedHourly tai watts). Pelkän tilan näyttävä anturi ei anna ennustejaksoa.",
-      "pv_forecast_no_unit": "Ennustesarjalla ei ole tunnistettavaa teho- tai energiayksikköä (W, kW, MW, mW, Wh, kWh tai MWh). Aseta anturille forecast_unit tai unit_of_measurement."
+      "pv_forecast_no_unit": "Ennustesarjalla ei ole tunnistettavaa teho- tai energiayksikköä (W, kW, MW, mW, Wh, kWh tai MWh). Aseta anturille forecast_unit tai unit_of_measurement.",
+      "assistant_bad_format": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen tai jätä kenttä tyhjäksi palataksesi.",
+      "assistant_too_many": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen.",
+      "assistant_brief_failed": "Tiivistelmää ei voitu muodostaa tälle kokoonpanolle; tarkista tallennetut arvot ja yritä uudelleen."
     },
     "abort": {
       "factory_reset_done": "Palautus tehty. Integraatio on ladattu uudelleen ja suunnittelee taas. Peruuttaaksesi palautuksen suorita toiminto Palauta opittu tilannekuva.",
@@ -3120,6 +3261,34 @@
         "scope": {
           "name": "Laajuus",
           "description": "Asetukset, opitut arvot tai molemmat."
+        }
+      }
+    },
+    "export_tuning_brief": {
+      "name": "Vie tekoälyn määritystiivistelmä",
+      "description": "Palauttaa anonymisoidun määritystiivistelmän ja kehotteen tekoälyavustajalle muuttamatta asetuksia, entiteettejä tai tallennustilaa. Vain järjestelmänvalvoja voi suorittaa tämän toiminnon.",
+      "fields": {
+        "entry_id": {
+          "name": "Määrityskohde",
+          "description": "Rajaa vienti yhteen määrityskohteeseen. Valinnainen, kun vain yksi kohde on ladattu."
+        }
+      }
+    },
+    "suggest_settings": {
+      "name": "Tarkista tekoälyn asetusehdotukset",
+      "description": "Jäsentää ja tarkistaa hpo-suggest/1-vastauksen kohteen aktiivista luetteloa ja laitteistorajaa vasten tallentamatta asetuksia. Kun stage on tosi, hyväksytyt muutokset pidetään viisi minuuttia tarkistettavaksi Määritä-valikossa. Vain järjestelmänvalvoja voi suorittaa tämän toiminnon.",
+      "fields": {
+        "entry_id": {
+          "name": "Määrityskohde",
+          "description": "Rajaa tarkistus yhteen määrityskohteeseen. Valinnainen, kun vain yksi kohde on ladattu."
+        },
+        "answer": {
+          "name": "Avustajan vastaus",
+          "description": "Avustajan hpo-suggest/1 JSON-vastaus (enintään 12 kohtaa)."
+        },
+        "stage": {
+          "name": "Valmistele Määritä-näkymään",
+          "description": "Säilytä kelvolliset muutokset muistissa viisi minuuttia, jotta Määritä avaa tarkistuslomakkeen."
         }
       }
     }
