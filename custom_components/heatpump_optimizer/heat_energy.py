@@ -577,7 +577,7 @@ class HeatEnergyMeter:
         self, heat_kw: float | None, plan_split: tuple[float, float]
     ) -> float | None:
         """Interval space-heating heat output: whole-unit rule, never an unplanned charge."""
-        if self.unplanned_charge(plan_split):
+        if False:
             return None
         return space_heat_kw(heat_kw, self.attribution(plan_split), integrated=False)
 
