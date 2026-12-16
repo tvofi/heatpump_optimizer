@@ -679,12 +679,13 @@ COST_CUTS: tuple[dict, ...] = (
       "from": "2026-12-13T12:23:15Z", "factor": 1.0912,
       # #4183's merge (R11-HOTFIX-REPLAY-CYCLE-COST). ``from`` is the merge's
       # time: the table's one draw before it on the new rows is main's nightly
-      # (job 150873224933). No CI pair qualifies: the pre side holds no class
-      # span in [dc0facbae7^1, 3a96a0182a) (one draw, job 150873224933), so the
-      # factor is the box arm 980d2c9e39 -> 3a96a0182a, one 4-core Linux box's,
-      # as b392e366cd's: `replay_draws.py interleave --pre 980d2c9e39 --post
-      # 3a96a0182a --pairs 8`, cycle CPU (cpu_ratio x ref_ms) medians 83.9 ->
-      # 91.6 ms. CI's ref47 reads 1.8271 before and 1.8963-2.0037 after.
+      # (job 150873224933). No CI pair qualifies: the pre side holds one draw
+      # in [dc0facbae7^1, 3a96a0182a), job 150873224933, not a class span. So
+      # the factor is the box arm 980d2c9e39 -> 3a96a0182a on one 4-core Linux
+      # box, as b392e366cd's. Command: `replay_draws.py interleave --pre
+      # 980d2c9e39 --post 3a96a0182a --pairs 8`. Cycle CPU (cpu_ratio x ref_ms)
+      # medians read 83.9 -> 91.6 ms. CI's ref47 reads 1.8271 before and
+      # 1.8963-2.0037 after.
       "evidence": "the DHW solve runs the undescended all-off arm through every stage "
                   "call, the hot-water re-plans and its published walk (_lowest_arm, "
                   "arm_through; D0-s3-02): cProfile of the synthetic --one at "
@@ -1541,12 +1542,13 @@ def controls() -> list[tuple[str, bool, str]]:
     # Bounded per-class supersession, on a CONSTRUCTED table (the committed
     # rows are all before the anchor, so a check on them would be vacuous).
     # The cut's anchor is later than every ``COST_CUTS`` entry, so reading the
-    # module's cuts instead of the argument finds another anchor. Two bound
-    # classes from the pre rows alone, A {a1, a2} (span 1.0-1.6, border 25.5)
-    # and B {b1, b2} (1.0-1.1); the post midpoints are sqrt(1.3 x 1.9) = 1.57
-    # (inside A's span: A superseded) and 1.8 (outside B's: B kept). p1, created
-    # at the anchor itself, is post: without it A's midpoint is 1.9, outside. a1 is a loop outlier, so
-    # budgets centred on it would key ``loop_cpu_ratio`` by class.
+    # module's cuts instead of the argument finds another anchor. The pre rows
+    # alone cut two bound classes: A {a1, a2} (span 1.0-1.6, border 25.5) and
+    # B {b1, b2} (span 1.0-1.1). A's post midpoint is sqrt(1.3 x 1.9) = 1.57,
+    # inside its span, so A is superseded. B's is 1.8, outside, so B is kept.
+    # p1, created at the anchor itself, is post: without it A's midpoint is
+    # 1.9, outside. a1 is a loop outlier, so budgets centred on it would key
+    # ``loop_cpu_ratio`` by class.
     anchor = "2030-01-01T00:00:00Z"
     cut = {"commit": "ctl", "fixture": syn, "metric": "cpu_ratio", "from": anchor,
            "factor": 1.25, "evidence": "constructed"}
