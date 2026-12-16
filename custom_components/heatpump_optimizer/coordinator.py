@@ -944,11 +944,8 @@ def _cop_fold_blocked(coord: Any) -> bool:
     )
 
 
-def _fold_flow_lift(coord: Any, now: datetime) -> None:
+def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> None:
     """#1067: fold this interval's supply-vs-curve residual into the bias.
-
-    Module-level on ``_cop_fold_blocked``'s precedent: as a method it would cost
-    ``coordinator_methods`` and a seam edge for four reads and one learner call.
 
     Six gates, and each is somebody else's question already answered:
 
@@ -971,6 +968,8 @@ def _fold_flow_lift(coord: Any, now: datetime) -> None:
     ``now`` is unused and taken anyway: ``_record_accuracy``'s per-cycle block,
     the one place a cycle's observations are booked, gives every observer the
     cycle's timestamp so none can disagree about when "this cycle" was.
+
+    ``split``: the closed interval's plan split, which the supply describes, not the plan in force (#3760).
     """
     del now  # the fold is not time-weighted; see the docstring
     ctx = getattr(coord, "_ctx", coord)
@@ -980,16 +979,15 @@ def _fold_flow_lift(coord: Any, now: datetime) -> None:
     params = ctx._thermal_params
     if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.two_zone_enabled:
         return
-    commanded = coord._commanded_power()
-    if commanded < draw_range.power_floor_kw(coord._accuracy.draw, params):
+    if split[0] + split[1] < draw_range.power_floor_kw(coord._accuracy.draw, params):
         return
     # An unplanned charge runs the supply at the tank's charge temperature (#3760).
     if coord._learning_frozen(CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
-                              evidence=_space_evidence(coord, coord._commanded_split())) is not None:
+                              evidence=_space_evidence(coord, split)) is not None:
         return
     if _cop_fold_blocked(coord):
         return
-    a = heat_energy.meter_of(coord).attribution(coord._commanded_split())
+    a = heat_energy.meter_of(coord).attribution(split)
     if a.space + a.dhw <= 1e-6 or heat_energy.dhw_share(a) > coord._COP_CURVE_SHARE:
         return
     curve = curve_supply_temp(
@@ -1369,8 +1367,8 @@ def _settle_interval_diag(
     if diag is None or sample.actual_temp is None:
         return
     ctx = getattr(coord, "_ctx", coord)
-    a = heat_energy.meter_of(coord).attribution(_planned_split(pending))
-    share = draw_range.space_share(a.space, a.dhw)
+    # The meter's own booking: the hot water's share, all of it on an unplanned charge (#3760).
+    share = 1.0 - heat_energy.meter_of(coord).booked_dhw_share(_planned_split(pending))
     coord._last_interval_record = {
         "when": now.isoformat(timespec="seconds"),
         "state": diag["state"],
@@ -4001,7 +3999,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # --- PV self-consumption (item 9) ----------------------------------
         self._pv_surplus: np.ndarray | None = None
         self._pv_summary: Pv = {}
-        self._pv_production: float | None = None
 
     def _init_frequency(self) -> None:
         """Inverter frequency (#61); #193 S6 split it out of the grid seam."""
@@ -7213,7 +7210,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
         return aligned
 
-    def _pv_surplus_series(self, solar: np.ndarray, n_steps: int) -> np.ndarray:
+    def _pv_surplus_series(self, solar: np.ndarray, n_steps: int, midnight: datetime | None = None, step_offset: int = 0) -> np.ndarray:
         """Forecast PV surplus per step, for the optimizer to price against.
 
         The prices themselves stay the raw import prices: the optimizer
@@ -7223,7 +7220,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         series here — the old approach — repriced a whole step on any surplus
         at all, however trivial.
         """
-        surplus, _ = self._pv_forecast(solar, n_steps)
+        surplus, _ = self._pv_forecast(solar, n_steps, midnight=midnight, step_offset=step_offset)
         self._pv_surplus = surplus
         return surplus
 
@@ -7297,7 +7294,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             solar_list = [s * SNOW_ROOF_DAMPING for s in solar_list]
 
         solar_array = np.array(solar_list, dtype=float)
-        surplus = self._pv_surplus_series(solar_array, n_steps)
+        surplus = self._pv_surplus_series(solar_array, n_steps, midnight, step_offset)
 
         return ForecastArrays(
             prices=prices,
@@ -9519,13 +9516,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     # ==================================================================
 
     def _pv_config(self) -> pv_model.PVConfig:
-        ctx = getattr(self, "_ctx", self)
+        c = getattr(self, "_ctx", self)._config
         return pv_model.PVConfig(
-            enabled=ctx._config.pv_enabled,
-            peak_kw=ctx._config.pv_peak_kw,
-            system_efficiency=ctx._config.pv_system_efficiency,
-            export_price=self._pv_export_price(),
-            production_entity=ctx._config.pv_production_entity,
+            enabled=c.pv_enabled, peak_kw=c.pv_peak_kw, system_efficiency=c.pv_system_efficiency,
+            export_price=self._pv_export_price(), production_entity=c.pv_production_entity,
+            forecast_entities=c.pv_forecast_entities,
         )
     def _pv_export_price(self) -> float:
         """Export compensation, preferring a live entity over the static value."""
@@ -9537,41 +9532,33 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return self.effective_config.pv_export_price
     def _pv_measured_production(self, config: pv_model.PVConfig) -> float | None:
         """Live production in kW from the configured entity, if readable."""
-        entity_id = config.production_entity
-        if not entity_id:
+        if not config.production_entity:
             return None
         # Under the age gate (D1-s2-02): a silent or future-stamped meter is
         # no measurement of step 0, whatever value it last held.
-        return entry_reader(
-            self.hass, getattr(self, "_ctx", self)._config, now=dt_util.utcnow
-        ).read_state_power_kw(CONF_PV_PRODUCTION_ENTITY, entity_id=entity_id, sign="clamp")
+        return entry_reader(self.hass, getattr(self, "_ctx", self)._config, now=dt_util.utcnow).read_state_power_kw(
+            CONF_PV_PRODUCTION_ENTITY, entity_id=config.production_entity, sign="clamp")
 
-    def _pv_forecast(
-        self, solar_rad: np.ndarray, n_steps: int
-    ) -> tuple[np.ndarray, Pv]:
+    def _pv_forecast(self, solar_rad: np.ndarray, n_steps: int, *,
+                     midnight: datetime | None = None, step_offset: int = 0) -> tuple[np.ndarray, Pv]:
         """Forecast PV surplus over the horizon."""
         config = self._pv_config()
-        if not config.enabled or config.peak_kw <= 0:
+        if not config.enabled or (config.peak_kw <= 0 and not config.forecast_entities):
             self._pv_summary = {}
-            self._pv_production = None
             return np.zeros(n_steps, dtype=float), {}
-        production = pv_model.forecast_production_kw(solar_rad[:n_steps], config)
-        # A meter on the inverter beats the irradiance model for the step being
-        # acted on right now; the rest of the horizon stays modelled.
-        self._pv_production = self._pv_measured_production(config)
-        if self._pv_production is not None and len(production):
-            production = production.copy()
-            production[0] = min(self._pv_production, config.peak_kw)
-        baseline = self._baseline_house_load(n_steps)
-        if not np.any(baseline > 0):
-            baseline = np.full(n_steps, config.default_baseline_kw, dtype=float)
-        surplus = pv_model.surplus_kw(production, baseline)
-        summary = pv_model.summarize(production, surplus, getattr(self, "_ctx", self)._opt_config.dt_hours)
-        summary["export_price"] = round(config.export_price, 4)
-        if self._pv_production is not None:
-            summary["measured_production_kw"] = round(self._pv_production, 3)
-        self._pv_summary = summary
-        return surplus, summary
+        ctx = getattr(self, "_ctx", self)
+        if config.forecast_entities:
+            from . import pv_forecast
+            user_kw, covered, reason = pv_forecast.read_forecast(
+                getattr(self, "entry", None), lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
+                config.forecast_entities, midnight, n_steps, step_offset)
+        else:
+            user_kw, covered, reason = None, None, None
+        surplus, self._pv_summary = pv_model.merge_forecast(
+            pv_model.forecast_production_kw(solar_rad[:n_steps], config), config,
+            self._baseline_house_load(n_steps), ctx._opt_config.dt_hours,
+            measured_kw=self._pv_measured_production(config), user_kw=user_kw, covered=covered, reason=reason)
+        return surplus, self._pv_summary
 
     # ==================================================================
     # Away / holiday mode (item 13)
@@ -9688,7 +9675,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         value = finite_float(best[1]) if best is not None else None
         return value if value is not None and 0.0 <= value <= 100.0 else None
 
-    def _settle_defrost(self, sample: AccuracySample, window: Any) -> None:
+    def _settle_defrost(self, sample: AccuracySample, window: Any, unplanned: bool = False) -> None:
         """Teach the derate from the interval that has just been settled.
 
         With a legible flag the derate learns from **measured duty**, in every
@@ -9730,8 +9717,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Carries 0-1 (item 0116e1a6): a pump that sets its own power draws
         # what it decides, so drawn over asked is no delivery ratio there.
         ignored = self._measured_cop.scale_response == draw_range.ASK_IGNORED
-        if ratio is not None and in_frost_band(outdoor) and not _cop_fold_blocked(self) and self._learning_frozen(
-                sample=learning_freeze.Sample.DELIVERED_RATIO, evidence=learning_freeze.Evidence(ask_ignored=ignored)) is None:
+        if ratio is not None and in_frost_band(outdoor) and not _cop_fold_blocked(self) and self._learning_frozen(  # a tank charge is no ratio (#3760)
+                sample=learning_freeze.Sample.DELIVERED_RATIO, evidence=learning_freeze.Evidence(unplanned_charge=unplanned, ask_ignored=ignored)) is None:
             self._defrost.observe(outdoor, sample.humidity, ratio)
 
     def _record_accuracy(self) -> None:
@@ -9751,9 +9738,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # T7 #61: one frequency sample for the kW-per-Hz map (plus the
         # control watchdog, when that stage is armed).
         self._observe_frequency()
-        # #1067: and one supply-vs-curve residual, on the same cycle and from
-        # the same timestamp. Inert until a supply slot is mapped.
-        _fold_flow_lift(self, now)
         power_frozen = self._learning_frozen(CONF_POWER_ENTITY)  # read once: the defrost settlement below gates on it too
         # The meter read now closes the interval ``pending`` governed, so the
         # draw pairs with that interval's ask and set-point, not the next one's
@@ -9761,6 +9745,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # prediction recording no split is none, and a dwell that saw hot water moves only the approach's run clock.
         if pending is not None and pending.get("split") is not None and pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0):
             # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
+            _fold_flow_lift(self, now, pending["split"])  # #1067: the closing interval's supply residual, on its split
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, evidence=_space_evidence(self, pending["split"]))
             draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config)))
 
@@ -9832,7 +9817,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # above is set — open window, external heat, pump fault, or
                 # an unusable indoor sensor. Energy below is still
                 # accumulated: it really was drawn.
-                if _accuracy_freeze_allows_sample(indoor_frozen, heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"))):
+                unplanned = heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"))  # #3760: one verdict per interval
+                if _accuracy_freeze_allows_sample(indoor_frozen, unplanned):
                     self._accuracy.record(sample)
                 self._accumulate_energy(sample, elapsed, pending)
 
@@ -9844,7 +9830,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # other reason — "defrosting" alone is exempted, because
                 # that interval is the derate's own evidence (#944).
                 if power_frozen in (None, "defrosting"):
-                    self._settle_defrost(sample, defrost_window)
+                    self._settle_defrost(sample, defrost_window, unplanned)
 
         self._pending_prediction = {
             "when": now,

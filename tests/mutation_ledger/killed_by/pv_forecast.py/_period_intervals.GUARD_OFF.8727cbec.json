@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pv_forecast.py:_period_intervals GUARD_OFF 8727cbec",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        elif idx + 1 < len(rows) and starts_s[idx + 1] > p0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

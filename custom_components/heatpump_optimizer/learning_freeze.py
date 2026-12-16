@@ -126,7 +126,8 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
                                       Sample.METERED_SPACE_HEAT}), lambda f, e: f.hybrid_source),
     (REASON_HYBRID_STORE_CHARGE, frozenset({Sample.PLANT}), lambda f, e: f.hybrid_store_charge),
     (REASON_HYBRID_OWNS_DHW, frozenset({Sample.TANK_DRAW}), lambda f, e: f.hybrid_owns_dhw),
-    (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT}),
+    # The delivered ratio reads the whole meter against a space ask: a tank charge is no derate (#3760).
+    (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.DELIVERED_RATIO}),
      lambda f, e: e.unplanned_charge),
     (REASON_AT_RUNNING_FLOOR, frozenset({Sample.CEILING}), lambda f, e: e.at_running_floor),
     (REASON_CHARGE_OPEN, frozenset({Sample.TANK_DRAW}), lambda f, e: e.charge_open),

@@ -1008,6 +1008,8 @@ jobs:
           python3 -I tools/plan/group_costs.py --self-test
           python3 -I tools/plan/size_durations.py --self-test
           node tools/policy/policy_lint.mjs --self-test
+          node tools/policy/rules_sync.mjs --self-test
+          python3 -I tools/policy/agy_hook_bridge.py --self-test
           python3 -I tools/policy/record-predicate/row_files_replay.py --self-test
           bash tools/pr/approve_held_runs.sh --self-test
           python3 -I tools/pr/gate_priority.py --self-test
@@ -1468,6 +1470,36 @@ jobs:
           set -o pipefail
           python3 -I tools/audit/seat/offline_spy.py --self-test | tee "$RUNNER_TEMP/offline-spy-self-test.txt"
           grep -Eq '^offline_spy self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/offline-spy-self-test.txt"
+
+      - name: Show the Antigravity local ports refusing unset env, host paths, and invalid states
+        id: agy-local-ports
+        if: ${{ !cancelled() && steps.scope.outputs.agy-local-ports == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/seat/agy_cloud_dispatch.py --self-test | tee "$RUNNER_TEMP/agy-cloud-dispatch-self-test.txt"
+          grep -Eq '^agy_cloud_dispatch self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-cloud-dispatch-self-test.txt"
+          python3 -I tools/audit/seat/agy_cloud_health.py --self-test | tee "$RUNNER_TEMP/agy-cloud-health-self-test.txt"
+          grep -Eq '^agy_cloud_health self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-cloud-health-self-test.txt"
+          python3 -I tools/audit/seat/agy_cloud_admin_merge.py --self-test | tee "$RUNNER_TEMP/agy-cloud-admin-merge-self-test.txt"
+          grep -Eq '^agy_cloud_admin_merge self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-cloud-admin-merge-self-test.txt"
+          python3 -I tools/audit/seat/agy_dispatch_brief.py --self-test | tee "$RUNNER_TEMP/agy-dispatch-brief-self-test.txt"
+          grep -Eq '^agy_dispatch_brief self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-dispatch-brief-self-test.txt"
+          python3 -I tools/audit/seat/agy_sync_from_claude.py --self-test | tee "$RUNNER_TEMP/agy-sync-from-claude-self-test.txt"
+          grep -Eq '^agy_sync_from_claude self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-sync-from-claude-self-test.txt"
+          python3 -I tools/audit/seat/agy_capacity_sample.py --self-test | tee "$RUNNER_TEMP/agy-capacity-sample-self-test.txt"
+          grep -Eq '^agy_capacity_sample self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-capacity-sample-self-test.txt"
+          bash -n tools/audit/seat/agy_board.sh
+          bash tools/audit/seat/agy_board.sh --self-test | tee "$RUNNER_TEMP/agy-board-self-test.txt"
+          grep -Eq '^agy_board self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-board-self-test.txt"
+          bash -n tools/audit/seat/agy_wake.sh
+          bash tools/audit/seat/agy_wake.sh --self-test | tee "$RUNNER_TEMP/agy-wake-self-test.txt"
+          grep -Eq '^agy_wake self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-wake-self-test.txt"
+          bash -n tools/audit/seat/agy_compact_done.sh
+          bash tools/audit/seat/agy_compact_done.sh --self-test | tee "$RUNNER_TEMP/agy-compact-done-self-test.txt"
+          grep -Eq '^agy_compact_done self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/agy-compact-done-self-test.txt"
+          bash -n tools/audit/seat/hpo_exec.sh
+          bash tools/audit/seat/hpo_exec.sh --self-test | tee "$RUNNER_TEMP/hpo-exec-self-test.txt"
+          grep -Eq '^hpo_exec self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/hpo-exec-self-test.txt"
 
       # A throwaway git repository built without the shared helper
       # (R9-RCA-stamp-race): git >= 2.54 detaches a repack after a commit in
