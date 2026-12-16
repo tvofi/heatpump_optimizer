@@ -315,6 +315,7 @@
         "description": "An entry is created only when this flow finishes. You can stop here and start with shipped defaults — temperatures, the building, hot water and weather sensitivity can be set later in Options — or continue through those screens now.",
         "menu_options": {
           "quick_setup": "Quick setup (recommended)",
+          "assistant_setup": "AI setup assistant",
           "temperature": "Continue setup",
           "finish_now": "Finish setup now"
         }
@@ -402,6 +403,16 @@
           "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
           "heat_pump_fault_text_entities": "The pump's fault description sensor (the Tuya integration's Fault Description), suggested only while this slot is empty. Each fault's codes, start and end are then kept for Download diagnostics."
         }
+      },
+      "assistant_setup": {
+        "title": "AI setup assistant",
+        "description": "Suggestions may be wrong. You review every value on the next step before anything is saved. When using copy and paste, only the anonymized setup brief below leaves Home Assistant to whichever assistant you paste it into; comfort and hot-water temperatures are never proposed.\n\n{summary}",
+        "data": {
+          "assistant_answer": "Assistant JSON reply"
+        },
+        "data_description": {
+          "assistant_answer": "Copy the prompt above into your AI assistant, paste its hpo-suggest/1 JSON reply here (at most 12 items), and submit to pre-fill Quick setup. Leave empty to go back."
+        }
       }
     },
     "error": {
@@ -428,7 +439,9 @@
       "scenario_entity_required": "Select a scenario price entity when using an entity or external scenario source.",
       "scenario_entity_not_price": "The selected entity does not provide hypothetical scenario prices.",
       "scenario_currency_mismatch": "The scenario entity's currency differs from the price feed currency — set a currency conversion factor other than 1.0.",
-      "scenario_invalid_number": "Enter a valid finite scenario value within range."
+      "scenario_invalid_number": "Enter a valid finite scenario value within range.",
+      "assistant_bad_format": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back.",
+      "assistant_too_many": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again."
     },
     "abort": {
       "already_configured": "This integration is already set up.",
@@ -652,6 +665,18 @@
     },
     "quiet_windows_overlap_silent": {
       "message": "Overlapping quiet windows: the off window {window} overlaps the silent window {other} on {day}"
+    },
+    "assistant_entry_id_required": {
+      "message": "Multiple Heat Pump Optimizer config entries are loaded; specify entry_id."
+    },
+    "assistant_brief_failed": {
+      "message": "Could not build the tuning brief for this configuration; verify stored values and try again."
+    },
+    "assistant_bad_format": {
+      "message": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back."
+    },
+    "assistant_too_many": {
+      "message": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again."
     }
   },
   "options": {
@@ -694,6 +719,7 @@
           "grid_fees": "Transfer fees and contract",
           "scenario_savings": "Scenario savings",
           "heat_curve": "Heat curve control",
+          "assistant": "AI setup assistant",
           "factory_reset": "Reset to factory defaults"
         }
       },
@@ -1860,6 +1886,118 @@
           "scope": "Settings, learned values, or both.",
           "confirm": "Nothing changes unless this is ticked: submitted unticked, the menu comes back."
         }
+      },
+      "assistant": {
+        "title": "AI setup assistant",
+        "description": "{stage_banner}\n\nSuggestions may be wrong, and every change is yours to review before anything is saved. When copying and pasting, only the redacted configuration brief leaves Home Assistant to whichever assistant you paste it into. Comfort and hot-water temperatures are never proposed.\n\n{summary}",
+        "data": {
+          "assistant_answer": "Assistant JSON reply",
+          "after_save": "After saving",
+          "dhw_daily_consumption": "Hot water used per day",
+          "dhw_cooling_rate": "Tank heat loss (learned)",
+          "dhw_inlet_temp": "Cold water inlet temperature",
+          "dhw_inlet_seasonal_amplitude": "Seasonal inlet swing",
+          "greywater_recovery_effectiveness": "Greywater heat recovery effectiveness",
+          "shower_flow_lpm": "Shower flow rate",
+          "vvc_lead_minutes": "Start circulation before a time frame",
+          "flow_curve_cop_enabled": "Price the supply temperature lift (no mixing valve)",
+          "tank_room_temperature": "Tank room temperature",
+          "combi_dhw_effectiveness": "Exchanger effectiveness",
+          "external_heat_min_rise": "Temperature rise that counts as evidence",
+          "external_heat_decay_minutes": "How long to keep assuming it after it stops",
+          "wood_furnace_efficiency": "Furnace efficiency",
+          "wood_lighting_lead_minutes": "Light the furnace this long before a cheaper window",
+          "house_thermal_mass": "House thermal mass (kWh/°C)",
+          "house_heat_loss_coefficient": "Heat loss coefficient (kW/°C)",
+          "slab_thermal_mass": "Slab floor thermal mass (kWh/°C)",
+          "slab_heat_transfer": "Slab-to-room heat transfer (kW/°C)",
+          "upper_floor_thermal_mass": "Upper floor thermal mass (kWh/°C)",
+          "lower_floor_thermal_mass": "Lower floor thermal mass (kWh/°C)",
+          "upper_floor_heat_loss": "Upper floor heat loss (kW/°C)",
+          "lower_floor_heat_loss": "Lower floor heat loss (kW/°C)",
+          "inter_zone_heat_transfer": "Inter-zone heat transfer (kW/°C)",
+          "radiator_power_fraction": "Share of heat going to radiators",
+          "upper_floor_area_ratio": "Upper floor area ratio",
+          "solar_orientation_factor": "Solar orientation factor",
+          "price_weight": "How hard to chase low prices",
+          "comfort_weight": "How strictly to hold the temperature",
+          "optimization_interval": "Recalculate every",
+          "price_risk_lambda": "Caution with guessed prices",
+          "confidence_margins_enabled": "Hold a safety margin where the model is unsure",
+          "wear_autotune_enabled": "Let realised wear tune the cycling cost",
+          "price_tiles_enabled": "Refresh price tiles after each solve",
+          "window_area": "Window area facing the sun",
+          "solar_heat_gain_coefficient": "How much sunlight the windows let through",
+          "wind_sensitivity_factor": "Wind sensitivity",
+          "rain_heat_loss_multiplier": "Rain sensitivity",
+          "pv_system_efficiency": "Overall system efficiency",
+          "comfort_learning_enabled": "Learn my comfort preference from overrides",
+          "system_identification_enabled": "Allow a one-off measurement experiment",
+          "price_prior_enabled": "Estimate prices past the published horizon",
+          "outage_recovery_enabled": "Staggered recovery after a power cut",
+          "open_window_relax_enabled": "Ease heating while a window is open",
+          "immersion_feedback_enabled": "Plan around immersion heater use",
+          "precip_type_enabled": "Tell snow from rain in the forecast",
+          "snow_roof_factor_enabled": "Assume less sun after heavy snowfall",
+          "capacity_curve_enabled": "Plan within measured heat pump capacity",
+          "solar_aperture_learning_enabled": "Learn how much sun the windows really admit",
+          "internal_gains_learning_enabled": "Learn the household's daily heat rhythm",
+          "curve_learning_enabled": "Learn a correction to the heat curve"
+        },
+        "data_description": {
+          "assistant_answer": "Copy the prompt above into your AI assistant, paste its hpo-suggest/1 JSON reply here (at most 12 items), and submit to review each proposed change. Leave empty to go back.",
+          "after_save": "Saving writes through immediately; this chooses where the dialog goes next.",
+          "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
+          "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours.",
+          "dhw_inlet_temp": "Yearly average temperature of the cold water refilling the tank. The Swedish default of 10 °C is right for most homes; change it only if you have measured yours.",
+          "dhw_inlet_seasonal_amplitude": "How many degrees the incoming water swings around that average over the year — coldest in late February, warmest in late summer. Leave at 0 to treat it as constant.",
+          "greywater_recovery_effectiveness": "If a drain water heat recovery unit pre-warms the incoming water, the fraction of drain heat it returns. 0 means none installed.",
+          "shower_flow_lpm": "Your shower head's flow. Only used to translate the tank's content into shower minutes on the DHW Mixed Water sensor.",
+          "vvc_lead_minutes": "How long before a hot water time frame the circulation pump starts, so the loop is already hot when the time frame opens.",
+          "flow_curve_cop_enabled": "Off by default. For a system with no mixing valve, where the pump feeds the radiators or floor loops directly. When on, plans and costs account for the pump working harder to make hotter water: the supply temperature is taken from the model's own weather curve, plus the offset learned from the supply water temperature sensor if you have one. With that sensor, the efficiency health watch also judges the pump at a common water temperature, so a hotter supply is not reported as a failing compressor, and it skips any interval where the sensor has no fresh reading, so while that sensor is unavailable the watch does not judge space heating at all. The learned offset can lower the supply at most 15 K below the model's curve and can raise it at most to a 75 °C supply. Not available with a mixing valve, whose tank temperature already sets the price.",
+          "tank_room_temperature": "Average air temperature around the storage tanks (hot water, buffer, wood and combi alike), which they lose standing heat to. Keep 20 °C for tanks indoors; set the yearly average of an unheated cellar, garage or outbuilding where yours stand there.",
+          "combi_dhw_effectiveness": "How close the tap water gets to the tank temperature at your usual draw flow, from 0.1 to 1: (tap − cold inlet) / (tank − cold inlet). About 0.85 for a coil, 0.95 for a tank-in-tank and 0.75 for a fresh-water station. A station's effectiveness falls as the flow rises, so read its table at your typical flow; manufacturers recommend at most 60 °C on the primary side against scaling. To measure yours: let hot water run at full flow for a few minutes with a thermometer in the stream while you read the same tank sensor the optimizer uses, do it with a fully charged tank, since a tank that is warmer at the top than at the sensor reads higher; then do the same with the cold tap, and enter the cold value under Hot water tank and inlet → Cold water inlet temperature.",
+          "external_heat_min_rise": "Raise this if normal operation triggers it. Missing a fire costs one unnecessary heating cycle; wrongly assuming one can leave you without hot water.",
+          "external_heat_decay_minutes": "How long detected external heat is assumed to keep contributing after the evidence fades. Longer holds the plan back further after a fire burns down.",
+          "wood_furnace_efficiency": "Share of the wood's energy that reaches the tank, percent.",
+          "wood_lighting_lead_minutes": "How long before a window where wood beats the heat pump to light the furnace, so it is past its warm-up and charging the tank as the window opens. Sets the lighting window on the Wood Cheaper Than Heat Pump sensor.",
+          "house_thermal_mass": "How much heat the room air, furnishings and light fabric store per degree — roughly 0.02 kWh/°C per m² of heated area for a timber house, 0.05 or more for stone. In a floor-heated house the heavy floor and heated slab are counted separately under Slab floor thermal mass, so this figure alone is not the whole building. In a one-zone radiator house the heavy floor is added to this figure instead, because the radiator circuit itself holds almost no heat. A two-zone house sets each floor's mass on the Two-zone model page instead, so this field is offered for one zone only.",
+          "house_heat_loss_coefficient": "How fast the house loses heat per degree of difference to outside. Multiply by the indoor-outdoor gap to get the heating power needed: 0.25 kW/°C at 20 degrees difference means about 5 kW.",
+          "slab_thermal_mass": "Heat stored per degree in whatever the heat is delivered through: the concrete slab of a floor-heated house — the buffer that lets the floor be switched off during price peaks — or, with radiators, the water and steel of the radiator circuit, which is far smaller. A radiator house of 100 m² lands near 0.2 kWh/°C, a heated slab of the same size near 10.",
+          "slab_heat_transfer": "How quickly heat moves from that store into the room. Lower values mean a slow, sluggish floor that has to be charged further in advance. A radiator circuit is faster even though its value is lower, because it holds far less heat: about 0.2 for 100 m², against about 1 for a floor of the same size.",
+          "upper_floor_thermal_mass": "Two-zone systems only. Heat stored per degree in the radiator-heated upper floor. Usually much lower than the slab, so this zone reacts faster.",
+          "lower_floor_thermal_mass": "Two-zone systems only. Heat stored per degree in the slab-heated lower floor.",
+          "upper_floor_heat_loss": "Two-zone systems only. How fast the upper floor loses heat per degree of difference to outside.",
+          "lower_floor_heat_loss": "Two-zone systems only. How fast the lower floor loses heat per degree of difference to outside.",
+          "inter_zone_heat_transfer": "How much heat drifts between the two floors. Higher values mean heating one floor warms the other as well, typical for an open stairwell.",
+          "radiator_power_fraction": "Two-zone systems only. 0 means all heat goes to the floor slab, 1 means all of it goes to the radiators. 0.4 means 40 percent to radiators.",
+          "upper_floor_area_ratio": "Share of the total floor area that sits upstairs. 0.5 means the two floors are the same size.",
+          "solar_orientation_factor": "How well the windows face the sun over a day. 1.0 suits mostly south-facing glazing; lower it for east or west facing windows that only catch part of the day.",
+          "price_weight": "Higher means the optimizer works harder to move heating into cheap hours, at the cost of letting the temperature swing more.",
+          "comfort_weight": "The counterweight to the setting above, and the most effective knob you have. It is measured against the range you allow, so widening that range makes the optimizer bolder. Around 5 lets the house drift freely inside your allowed range for the biggest savings; 10 keeps it noticeably closer to target; 20 or more behaves almost like an ordinary thermostat.",
+          "optimization_interval": "How often the plan is recalculated against fresh prices and weather. More often reacts quicker but does more work.",
+          "price_risk_lambda": "Beyond the published horizon prices are estimated from your learned daily shape. This adds a premium to those guesses proportional to how wrong they have tended to be, so the plan stops treating a guessed cheap night as bankable. 0 trusts the guesses at face value.",
+          "confidence_margins_enabled": "A plan that promises 19.0 °C twelve hours ahead rests on a twelve-hour prediction, and the optimizer knows from its own history how wrong those get. With this on, the comfort floor rises by exactly that expected error — capped at 0.8 °C and shrinking to nothing as accuracy improves — so deep price-riding coasts are taken only where the model has earned the trust.",
+          "wear_autotune_enabled": "When on, the wear price per start (replacement cost divided by rated starts) becomes a floor under the compressor cycling cost above, so plans stop understating a cost you have made explicit. This is the only insight feature that changes plans.",
+          "price_tiles_enabled": "After each scheduled optimization, price one what-if tile — the comfort schedule one degree lower, one degree higher, and power capped at 75 %, in rotation, each averaged over 30 days. Off by default because each tile costs extra solves of real CPU: one for a degree tile, up to three for the power-cap tile.",
+          "window_area": "Square metres of glazing that gets direct sun. Used to predict free solar heating.",
+          "solar_heat_gain_coefficient": "0.6 is typical for modern triple glazing. Higher means more free heat on sunny days.",
+          "wind_sensitivity_factor": "How much extra heat the house loses per m/s of wind. Raise it if the house noticeably cools down on windy days, so the optimizer pre-heats beforehand.",
+          "rain_heat_loss_multiplier": "Extra heat loss while it is raining. 1.0 means rain makes no difference.",
+          "pv_system_efficiency": "Everything between sunlight and the meter: inverter losses, panel temperature, dirt, orientation. 0.8 is typical.",
+          "comfort_learning_enabled": "Every time you override the temperature, you are saying the plan went too far in one direction. This slowly adjusts the comfort setting from that. The learned value is shown on its own sensor and there is a button to reset it.",
+          "system_identification_enabled": "Lets the optimizer run deliberate heating experiments on a mild, cheap night, and only after you press one of their buttons: a heating step that measures your house directly instead of waiting weeks to infer it, a probe that runs the heat pump at its top to measure its real maximum, and a sweep that holds the heat pump at up to five levels across its power range. The house step is kept too small to notice. The probe and the sweep drive the heat pump to the ends of its range for up to two and a half hours and pause hot water meanwhile. Each stops if the room temperature drifts.",
+          "price_prior_enabled": "Tomorrow's prices arrive around 13:00. Until then this fills the rest of the horizon from your learned daily price shape, and the plan marks which hours are estimated. Switched off, the rest of the horizon repeats the last price, which hides every cheap hour ahead.",
+          "outage_recovery_enabled": "After an outage everything restarts at once — cold house, cold tank, the whole neighbourhood — which is exactly when a new monthly capacity peak gets set. With this on, a long gap in updates opens a two-hour recovery window where the capacity charge is taken seriously from the first kW and hot water queues 45 minutes behind space heating, unless the tank is genuinely low.",
+          "open_window_relax_enabled": "The open-window detector always pauses learning — that part is free and always on. This additionally lowers the coldest indoor temperature the plan accepts by 1 °C, never below 15 °C, while a window appears to be open, so the heat pump stops paying to heat the garden. Off by default because it moves real heat: a wrongly flagged window means a slightly cooler house.",
+          "immersion_feedback_enabled": "When the tank's electric immersion element keeps stepping in, the plan is not heating water early enough. With this on, repeated immersion use raises the hot-water planning margin so the heat pump gets there first, and the extra cost shows up as its own line in the savings ledger.",
+          "precip_type_enabled": "Rain soaks the building envelope and increases heat loss; snow does not. Without this, a snowy forecast is treated as rain and the plan buys heat for a wet wall that stays dry. Needs the Open-Meteo connection for the snow data.",
+          "snow_roof_factor_enabled": "For two days after heavy snowfall, the modelled solar gain is halved — snow on roof glazing and low winter panes blocks the sun the plan was counting on. Deliberately crude: a factor and a holding period, not a melt model.",
+          "capacity_curve_enabled": "The nameplate maximum is a laboratory number. This learns how much heat the pump has actually delivered at each outdoor temperature and plans within it, so a cold-snap plan stops promising output the machine has never produced. It can only trim optimism — at least 60% of nameplate always stays available.",
+          "solar_aperture_learning_enabled": "Window area and shading are configured guesses. This compares sunny-hour predictions with what actually happened and scales the solar gain accordingly, between a third and double the configured value.",
+          "internal_gains_learning_enabled": "People, cooking and appliances heat the house on a daily rhythm the flat constant cannot see. This learns a per-hour profile from dark-hour prediction errors, gently tethered to the configured value so it stays a refinement, not a rewrite.",
+          "curve_learning_enabled": "Most heat curves were set once, conservatively, by an installer who never came back. This learns a standing correction from days that held comfort with room to spare — creeping cooler by at most six tenths of a degree per week, and snapping back to the installer's curve instantly on any comfort miss. It can only cool an over-hot curve, never heat."
+        }
       }
     },
     "error": {
@@ -1922,7 +2060,10 @@
       "scenario_invalid_number": "Enter a valid finite scenario value within range.",
       "too_many_pv_forecast_entities": "Choose at most 8 PV production forecast sensors.",
       "pv_forecast_unreadable": "That sensor has no readable forecast series in its attributes (forecast, detailedForecast, detailedHourly or watts). A state-only sensor cannot supply a horizon.",
-      "pv_forecast_no_unit": "That forecast series has no recognised power or energy unit (W, kW, MW, mW, Wh, kWh or MWh). Set forecast_unit or unit_of_measurement on the sensor."
+      "pv_forecast_no_unit": "That forecast series has no recognised power or energy unit (W, kW, MW, mW, Wh, kWh or MWh). Set forecast_unit or unit_of_measurement on the sensor.",
+      "assistant_bad_format": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back.",
+      "assistant_too_many": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again.",
+      "assistant_brief_failed": "Could not build the tuning brief for this configuration; verify stored values and try again."
     },
     "abort": {
       "factory_reset_done": "Reset done. The integration has reloaded and is planning again. To undo the reset, run the Restore learned snapshot action.",
@@ -3228,6 +3369,34 @@
         "scope": {
           "name": "Scope",
           "description": "Settings, learned values, or both."
+        }
+      }
+    },
+    "export_tuning_brief": {
+      "name": "Export AI Tuning Brief",
+      "description": "Return the redacted configuration brief and prompt for an AI tuning assistant without modifying any option, entity, or store. Only an administrator can run this action.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Restrict the export to one config entry. Optional when only one entry is loaded."
+        }
+      }
+    },
+    "suggest_settings": {
+      "name": "Validate AI Setting Suggestions",
+      "description": "Parse and validate an hpo-suggest/1 reply against the entry's active catalog and plant-shape guard without writing options. With stage set to true, holds accepted changes for five minutes for one Configure review. Only an administrator can run this action.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Restrict validation to one config entry. Optional when only one entry is loaded."
+        },
+        "answer": {
+          "name": "Assistant reply",
+          "description": "The assistant's hpo-suggest/1 JSON response (up to 12 setting items)."
+        },
+        "stage": {
+          "name": "Stage for Configure",
+          "description": "Hold valid non-unchanged changes in memory for five minutes so opening Configure lands on the review form."
         }
       }
     }

@@ -485,11 +485,14 @@ entities off its device here only when another entry has switched the pre-fill
 offer on (off by default) and a device qualifies; Quick setup reads them in any
 case, in step 3.
 
-**3 · The finish menu: Quick setup, Continue setup or Finish setup now.** After
-those two screens the flow asks **Finish setup now?** — three answers, all of
-which end with a working entry. **Quick setup (recommended)** asks one page of
+**3 · The finish menu: Quick setup, AI setup assistant, Continue setup or Finish setup now.** After
+those two screens the flow asks **Finish setup now?** — four choices when you add an entry, all of
+which end with a working install. **Quick setup (recommended)** asks one page of
 questions about the house, reads the heat pump's entities automatically and
-returns to this menu; **Continue setup** walks the wizard screens below;
+returns to this menu; **AI setup assistant** exports a redacted setup brief
+and accepts an `hpo-suggest/1` reply to pre-fill **Quick setup** for review
+(comfort and hot-water temperatures are never proposed, and suggestions may be
+wrong); **Continue setup** walks the wizard screens below;
 **Finish setup now** goes straight to the review with shipped defaults you
 refine later in Options.
 
@@ -833,7 +836,7 @@ that deliver them.
 
 ## Services
 
-16 services are registered under the `heatpump_optimizer` domain. Field-level
+18 services are registered under the `heatpump_optimizer` domain. Field-level
 detail for each — including all 31 fields of `set_thermal_parameters` — is in
 [docs/configuration.md](./docs/configuration.md). Worked automation examples — an
 EV charger following the Cost Power Headroom sensor, mode switching on price — are in
@@ -857,11 +860,15 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 | `debug_collect` | Start, stop or read the week of debug data that Download diagnostics carries | Optional |
 | `assign_entity` | Assign or clear one optional sensor slot | Optional |
 | `apply_topology` | Store the hydronic layout and the box positions from the setup editor | Optional |
+| `export_tuning_brief` | Return the redacted tuning brief and prompt for an AI assistant without writing options or stores | Always |
+| `suggest_settings` | Validate an `hpo-suggest/1` JSON reply against the active catalog and plant-shape guard, optionally staging it for one Configure review | Always |
 
-**Eight of them need an administrator**: `set_thermal_parameters`,
+**Ten of them need an administrator**: `set_thermal_parameters`,
 `apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
-`debug_collect`, `reset_heat_loss_learners` and `restore_learned_snapshot`,
-the ones that change the configuration or what the integration has learned.
+`debug_collect`, `reset_heat_loss_learners`, `restore_learned_snapshot`
+(the eight that change the configuration or what the integration has learned),
+plus `export_tuning_brief` and `suggest_settings` (read-only AI setup assistant
+actions).
 A logged-in user who is not an administrator gets an *Unauthorized* error, and
 the card hides the buttons that would call them; automations and scripts,
 which run with no user, can call them. The other eight — running the
@@ -953,12 +960,15 @@ Full theory, with every mechanism and its defaults:
 ## Changing settings after setup
 
 Open the integration and choose **Configure**. Instead of one long form you get a
-menu of 28 pages — 26 with fields to fill in plus two read-only pages, an
+menu of 29 pages — 27 with fields to fill in plus two read-only pages, an
 overview of your system and every setting as text — and each settings page
 saves independently. The pages you revisit sit at the top; everything you
 typically set once lives one click further, under **Advanced settings**.
 **Find a setting** opens the page a setting lives on from a word of its name,
-so you need not know which page holds it.
+so you need not know which page holds it. **AI setup assistant** under **Advanced
+settings** lets you copy a redacted brief to an external assistant and paste
+back up to 12 `hpo-suggest/1` suggestions to review before saving (comfort and
+hot-water temperatures are never proposed, and suggestions may be wrong).
 
 Each page and what it covers is listed under
 [Changing settings later](./docs/configuration.md#changing-settings-later).
@@ -1128,10 +1138,17 @@ What leaves your Home Assistant, and what stays:
   Assistant home location unless you change it — is sent to Open-Meteo
   (`api.open-meteo.com` and `satellite-api.open-meteo.com`) as a coordinate.
   Nothing is sent while the source is the weather entity.
-- **Nothing else.** The integration makes no other outbound request of its
-  own, and has no telemetry, analytics or usage reporting. Heat-curve commands
-  go to your own MQTT broker through Home Assistant, and notifications are
-  Home Assistant events that your own automations deliver.
+- **Nothing else by default.** The integration makes no other outbound request
+  of its own, and has no telemetry, analytics or usage reporting. Heat-curve
+  commands go to your own MQTT broker through Home Assistant, and notifications
+  are Home Assistant events that your own automations deliver.
+- **AI setup assistant** (copy/paste, opt-in). When you export a brief and
+  paste it into an external AI assistant, only that redacted text brief (never
+  your Tibber token, entry name, coordinates, entity IDs, or personal entities)
+  leaves Home Assistant to whichever assistant you paste it into.
+  Suggestions may be wrong, you review every change before saving, and comfort
+  and hot-water temperatures are never proposed. An install that never opens the
+  assistant exports or sends nothing.
 - **Stored locally.** The token and your settings live in the config entry;
   learned state and ledgers live in the files under `.storage/` listed in
   [Removal](#removal).
