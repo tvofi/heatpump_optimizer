@@ -5302,7 +5302,7 @@ _EC_RESIDUAL = {
 #: not a loaded entry's configuration.
 _EC_NOT_ENTRY = {
     "config_flow.py", "quick_setup.py", "modbus_prefill.py", "services.py",
-    "device_prefill.py", "prefill_offer.py", "const.py",
+    "device_prefill.py", "prefill_offer.py", "const.py", "assistant.py", "assistant_flow.py",
 }
 _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
@@ -9793,7 +9793,7 @@ for _step in options._MENU_LABELS:
     if not _sresult.get("menu_options"):
         _odd_outcomes.append(f"{_step}: menu without menu_options")
         continue
-    if _step in ("setup_overview", "factory_reset", "find_setting", "all_settings"):
+    if _step in ("setup_overview", "factory_reset", "find_setting", "all_settings", "assistant"):
         # The read-only pages: back to the menu with nothing written. The
         # overview, and the find and text pages (#4244), whose empty submit
         # returns the first menu. And the factory reset (R10-FACTORY-RESET):
@@ -15774,7 +15774,7 @@ try:
         _dup_first_result.get("type") == "menu"
         and _dup_first_result.get("step_id") == "finish_setup"
         and tuple(_dup_first_result.get("menu_options", {}))
-        == ("quick_setup", "temperature", "finish_now"),
+        == ("quick_setup", "assistant_setup", "temperature", "finish_now"),
         str(_dup_first_result)[:160],
     )
     R.check(
@@ -17845,6 +17845,17 @@ R.check(
     "which read live parameters and the interval record off the loop",
 )
 
+_asst_brief = _svc_call(const.SERVICE_EXPORT_TUNING_BRIEF)
+_asst_sug = _svc_call(
+    const.SERVICE_SUGGEST_SETTINGS,
+    {"answer": '{"format": "hpo-suggest/1", "items": []}', "stage": False},
+)
+R.check(
+    "export_tuning_brief and suggest_settings return responses without touching options",
+    "brief" in _asst_brief and "prompt" in _asst_brief and _asst_sug.get("staged") is False,
+    f"brief={_asst_brief} sug={_asst_sug}",
+)
+
 _svc_registered = set(
     _svc_hass.services.async_services().get(const.DOMAIN, {})
 )
@@ -17865,6 +17876,8 @@ _svc_covered = {
     const.SERVICE_DEBUG_COLLECT,
     const.SERVICE_RESET_HEAT_LOSS,
     const.SERVICE_FACTORY_RESET,
+    const.SERVICE_EXPORT_TUNING_BRIEF,
+    const.SERVICE_SUGGEST_SETTINGS,
 }
 R.check(
     "every registered service was invoked above",

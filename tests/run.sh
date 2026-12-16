@@ -642,6 +642,8 @@ lane_units() {
   # and invalid submissions, the duplicate abort and the reauth round
   # trip, against the real validation code over the fake Tibber session.
   run "$PYTHON" tests/config_flow_steps.py
+  # AI setup assistant pure core, Design C review/save atomicity, and staging slot.
+  run "$PYTHON" tests/assistant.py
   # The coordinator-cycle lane (D9-s3-02): solves, payload and retained
   # bytes, optimizer yields and loop-side calls per _async_update_data
   # cycle, against tests/cycle_budgets.json. Counts and bytes only, so it
