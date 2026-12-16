@@ -1,0 +1,38 @@
+## closure select
+## bugclasses json
+ok True
+## fold_ledger
+fold_ledger: 85 classes, 1226 instances, 336 in-tree judge survivors (rounds [8, 10, 11]), 188 rca entries
+fold_ledger: 0 violation(s)
+## vacuous probe
+VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0 (0 line revert(s), 0 hand-owed)
+## versions untouched
+(empty = untouched)
+## closure select --files <diff>
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+  MODE: SCOPED -- 0 script(s) run, 41 scoped out.
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  gate. Set GATE_SCOPE=full to run everything here and now.
+## INERT prefixes covering new files
+318:    "dev/programme/",
+365:    "dev/audit/",
+567:HANDOVER_DIRS = ("dev/programme/", "docs/")
+630:    "dev/audit/config/supported_installs.json",
+638:    "dev/audit/config/ci_priority.json",
+## structure
+  ok   seam_cut_total 415 <= 415
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+## grep d12 prepr.sh at base
+0
+## review_carry 2e068d4f 89f1a265
+  89f1a2656  ci: merge main
+review_carry: FRESH-REVIEW
+## ledger names only in D12.md among roles/dims
+b6d3339453a3f6c1506da57cf74d2e717871498e:dev/governance/dimensions/D1.md
+b6d3339453a3f6c1506da57cf74d2e717871498e:dev/governance/dimensions/D12.md
+b6d3339453a3f6c1506da57cf74d2e717871498e:dev/governance/dimensions/D8.md
