@@ -48755,9 +48755,6 @@ _R11_CL_REGISTRY = {
     ('thermal_model.py', 'learner_unmetered'): ('non_parameter', 'unmetered install capability predicate'),
     ('wear.py', 'StartCounter.fold'): ('non_parameter', 'compressor starts counter; learns no physical parameter'),
 }
-# <<< R11-CL-CENSUS
-
-
 def _r11_cl_gut(src, qualname):
     """``src`` with every guard position :func:`_r11_cl_tests_text` reads inside ``qualname`` made ``True``."""
     tree = ast.parse(src)
@@ -48772,6 +48769,7 @@ def _r11_cl_gut(src, qualname):
                     n.value = ast.Constant(True)
             return ast.unparse(tree)
     raise KeyError(qualname)
+# <<< R11-CL-CENSUS
 
 
 R.section("R11 N-confounded-learner barrier: the census of learner, fold and split-consumer seams, each dispositioned")
