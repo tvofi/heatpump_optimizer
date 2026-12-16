@@ -1,0 +1,1 @@
+(empty: git diff --stat 2757ee47...fbb072e3 -- VERSION RELEASE_NOTES.md custom_components/heatpump_optimizer/manifest.json prints nothing)

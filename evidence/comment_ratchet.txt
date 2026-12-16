@@ -1,2 +1,0 @@
-RESULT base=41015b806c54 files=229 long_units_base=2262 long_units_head=2262
-comment_ratchet: OK
