@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant.py:_brief_config_block GUARD_OFF ece8b222",
+  "killed_by": "tests/assistant.py",
+  "old": "                if item.kind == \"number\" and (isinstance(raw_val, bool) or not isinstance(raw_val, (int, float)) or not math.isfinite(float(raw_val))):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
+}

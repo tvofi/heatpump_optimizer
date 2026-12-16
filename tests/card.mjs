@@ -14248,7 +14248,8 @@ check("without an indoor reading the corner now label is absent",
   const open = (page, v = {}) => {
     for (const k of Object.keys(store)) if (/dismiss/.test(k)) delete store[k];
     made = [];
-    regAt = regs.length;
+    regs.length = 0;
+    regAt = 0;
     if (v.make) return v.make();
     const c = new Card();
     c.setConfig({ type: "custom:heatpump-optimizer-card", ...(v.config || {}) });
@@ -14706,6 +14707,11 @@ check("without an indoor reading the corner now label is absent",
     { name: "health+debug_off", page: "health", prep: (c) => { c._debug = null; c._debugAt = Date.now(); c._render(); } },
     { name: "setup+picker", page: "setup", prep: (c) => press(c, ".setup-hit") },
     { name: "setup+layout", page: "setup", prep: (c) => press(c, ".layout-edit-toggle") },
+    { name: "setup+assistant_proposal", page: "setup", prep: (c) => {
+      c._asstAnswer = "{\"format\":\"hpo-suggest/1\",\"items\":[{\"key\":\"price_weight\",\"value\":1.5,\"reason\":\"test\"}]}";
+      c._asstResult = { accepted: [{ key: "price_weight", current: 1.0, value: 1.5, reason: "test" }], refused: [] };
+      c._render();
+    } },
     { name: "editor", make: () => {
       // The rig's createElement makes a plain stub node, not the registered
       // class, so the editor is built from its constructor.
@@ -15794,6 +15800,70 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     srcPaths.length > 0 && /stroke-dasharray/.test(srcPaths[0])
     && dChips.includes("heat_source:chip off"),
     JSON.stringify({ paths: srcPaths.length, dChips }));
+}
+
+// --- AI setup assistant section on Setup tab (R11-AI-SETUP-ASSISTANT-P2) ---
+{
+  const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  st[DEFAULT_SPACE].attributes.setup_topology = {
+    layout: "single_buffer",
+    slots: [{ key: "indoor_temp_entity", label: "Indoor", role: "sensor", entity_id: "sensor.in" }],
+  };
+  const nonAdmin = new Card();
+  nonAdmin.setConfig({ type: "custom:heatpump-optimizer-card" });
+  nonAdmin.hass = { states: st, user: { is_admin: false }, callService: async () => ({}) };
+  nonAdmin._onCardClick({});
+  nonAdmin.dialog.page = "setup";
+  nonAdmin._render();
+  check("setup assistant section is hidden from non-admin users",
+    !nonAdmin.shadowRoot.querySelector(".setup-assistant"));
+
+  const calls = [];
+  const adminCard = new Card();
+  adminCard.setConfig({ type: "custom:heatpump-optimizer-card" });
+  adminCard.hass = {
+    states: st,
+    user: { is_admin: true },
+    callWS: async () => ({ config_entry_id: "01JASSISTANTENTRY" }),
+    callService: async (domain, svc, data) => {
+      calls.push([domain, svc, data]);
+      if (svc === "export_tuning_brief") return { response: { prompt: "PROMPT <script>bad</script>" } };
+      if (svc === "suggest_settings") {
+        return {
+          response: {
+            accepted: [{ key: "price_weight", current: 1.0, value: 1.5, reason: "<b>safe</b>" }],
+            refused: [{ key: "target_temp", reason_class: "not-suggestible" }],
+            unchanged: [],
+            staged: Boolean(data.stage),
+          },
+        };
+      }
+      return {};
+    },
+  };
+  adminCard._onCardClick({});
+  adminCard.dialog.page = "setup";
+  adminCard._render();
+  const exportBtn = adminCard.shadowRoot.querySelector(".asst-export");
+  check("setup assistant section renders for admins with export, validate, apply",
+    Boolean(exportBtn && adminCard.shadowRoot.querySelector(".asst-validate")
+    && adminCard.shadowRoot.querySelector(".asst-apply")));
+  await Promise.all((exportBtn._listeners.click || []).map((f) => f({ stopPropagation() {}, preventDefault() {} })));
+  const briefEl = adminCard.shadowRoot.querySelector(".asst-brief");
+  check("Show what is sent calls export_tuning_brief and HTML-escapes prompt",
+    calls.some(([, svc]) => svc === "export_tuning_brief")
+    && briefEl && !collect(adminCard.shadowRoot).join("\n").includes("<script>bad</script>"));
+  adminCard._asstAnswer = '{"format":"hpo-suggest/1","items":[{"key":"price_weight","value":1.5,"reason":"ok"}]}';
+  const validateBtn = adminCard.shadowRoot.querySelector(".asst-validate");
+  await Promise.all((validateBtn._listeners.click || []).map((f) => f({ stopPropagation() {}, preventDefault() {} })));
+  const applyBtn = adminCard.shadowRoot.querySelector(".asst-apply");
+  check("validate renders table and enables apply button",
+    Boolean(adminCard.shadowRoot.querySelector(".asst-table") && applyBtn
+    && applyBtn.getAttribute("disabled") == null && (applyBtn._listeners.click || []).length > 0
+    && calls.some(([, svc, d]) => svc === "suggest_settings" && d.stage === false)));
+  await Promise.all((applyBtn._listeners.click || []).map((f) => f({ stopPropagation() {}, preventDefault() {} })));
+  check("apply calls suggest_settings with stage true",
+    calls.some(([, svc, d]) => svc === "suggest_settings" && d.stage === true));
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

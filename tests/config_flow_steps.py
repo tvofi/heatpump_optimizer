@@ -680,7 +680,7 @@ def shows(result, step_id):
     return result.get("type") == "form" and result.get("step_id") == step_id
 
 
-FINISH_SETUP_OPTIONS = ("quick_setup", "temperature", "finish_now")
+FINISH_SETUP_OPTIONS = ("quick_setup", "assistant_setup", "temperature", "finish_now")
 
 
 def offers_finish_setup(result):
@@ -2029,6 +2029,7 @@ async def options_menus():
             "grid_connection",
             "grid_fees",
             "heat_curve",
+            "assistant",
             "factory_reset",
         ],
         str(list(advanced.get("menu_options", {}))),
@@ -5212,6 +5213,8 @@ async def registry_drives_every_page():
     # #4244: the find page's one field picks a page to open; it is flow control
     # and never saved (``options_find_setting`` asserts the entry is unchanged).
     transient["find_setting"] = {settings_index.FIND_FIELD}
+    from heatpump_optimizer import assistant as _assistant_mod
+    transient["assistant"] = {_assistant_mod.ANSWER_FIELD}
     # The rest of that page's fields are not its own declarations but the
     # building pages': the questionnaire's one field list serves two flows by
     # design (``_questionnaire_fields``), and the two wood probes are the
@@ -9758,8 +9761,8 @@ async def options_settings_index_generic():
                if any(r.step == p.step for r in config_flow._OPTION_FIELDS)]
     pages_without_rows = sorted(set(config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS) - set(indexed))
     check("opt_all_settings", "happy",
-          "the pages with no registry row are exactly the overview, Quick setup, the reset and the two new pages",
-          pages_without_rows == sorted(["setup_overview", "quick_setup", "factory_reset",
+          "the pages with no registry row are the overview, Quick setup, assistant, reset, find and all_settings",
+          pages_without_rows == sorted(["setup_overview", "quick_setup", "assistant", "factory_reset",
                                         "find_setting", "all_settings"]), str(pages_without_rows))
     transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
     mismatched, raised, text_off, find_off = {}, [], [], []

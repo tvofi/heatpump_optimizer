@@ -1,0 +1,513 @@
+"""Home Assistant flow mixins and staging slot for the AI setup assistant.
+
+Owns the options-flow assistant page, atomic page-grouped review save, the
+single-use 5-minute staging slot in ``hass.data``, and the setup-flow entry.
+Receives config_flow tables via ``FlowContext`` to avoid circular imports.
+"""
+from __future__ import annotations
+
+import json
+from collections.abc import Callable, Mapping, Sequence
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any, Final, NamedTuple
+
+import voluptuous as vol
+
+from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
+
+from . import assistant, diagnostics, settings_index
+from .const import AFTER_SAVE_CLOSE, CONF_AFTER_SAVE, DOMAIN
+from .thermal_model import ThermalParameters, dhw_enabled_from_config, two_zone_from_config
+from .wood_fuel import wood_furnace_on
+
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
+
+    from .coordinator import HeatPumpOptimizerConfigEntry
+
+    # The mixins are typed against the flow class they are mixed into; at run
+    # time they stay plain classes, so the host's MRO is unchanged.
+    _OptionsFlowBase = OptionsFlow
+    _ConfigFlowBase = ConfigFlow
+else:
+    _OptionsFlowBase = object
+    _ConfigFlowBase = object
+
+_STAGING_BUCKET: Final = "_assistant_staged"
+_ERROR_KEYS: Final[dict[str, str]] = {
+    "unknown-format": "assistant_bad_format",
+    "malformed-item": "assistant_bad_format",
+    "too-many-items": "assistant_too_many",
+}
+
+
+class FlowContext(NamedTuple):
+    """Tables and pure helpers passed in by ``config_flow``."""
+
+    option_pages: Sequence[Any]
+    option_fields: Sequence[Any]
+    page_rows: Callable[[str, dict[str, Any]], list[Any]]
+    page_schema: Callable[[str, dict[str, Any], HomeAssistant], vol.Schema]
+    prefill_fields: Callable[[Any, Mapping[str, Any], Mapping[str, Any]], dict[Any, Any]]
+    options_schema: Callable[[dict[Any, Any]], vol.Schema]
+    saves: Mapping[str, Callable[..., Any]]
+    optional_entity_keys: tuple[str, ...]
+    in_force: Callable[[Any], dict[str, Any]]
+    flatten_input: Callable[[dict[str, Any]], dict[str, Any]]
+    same_setting: Callable[[Any, Any], bool]
+    dynamic_marker: Any
+    multiline_text: Callable[[], Any]
+
+
+class _StagedProposal(NamedTuple):
+    """One dashboard-staged proposal awaiting Configure review."""
+
+    items: tuple[assistant.AcceptedSuggestion, ...]
+    refused: tuple[assistant.RefusedSuggestion, ...]
+    staged_at: datetime
+
+
+def page_gates() -> dict[str, Callable[[Mapping[str, Any]], bool]]:
+    """Page gates built from existing thermal predicates."""
+    return assistant.build_page_gates(two_zone_from_config, dhw_enabled_from_config)
+
+
+def shape_tuple(config: Mapping[str, Any]) -> tuple[bool, bool, bool, bool, bool]:
+    """Plant shape 5-tuple from ``ThermalParameters.from_config`` and ``wood_furnace_on``."""
+    params = ThermalParameters.from_config(config)
+    return (
+        bool(params.dhw_enabled),
+        bool(params.two_zone_enabled),
+        bool(params.buffer_is_store),
+        bool(params.combi_tank_active),
+        bool(wood_furnace_on(config)),
+    )
+
+
+def build_entry_catalog(
+    hass: HomeAssistant,
+    entry: Any,
+    ctx: FlowContext,
+    translations: Mapping[str, str],
+) -> assistant.CatalogSnapshot:
+    """Build the active suggestible catalog for ``entry``."""
+    stored = ctx.in_force(entry)
+    entries = settings_index.index(
+        ctx.option_pages,
+        ctx.page_schema,
+        translations,
+        stored,
+        hass,
+        [dict(entry.data), dict(entry.options)],
+    )
+    return assistant.build_catalog(
+        entries, ctx.option_fields, stored, page_gates(), assistant.build_row_gates()
+    )
+
+
+def build_entry_brief(
+    hass: HomeAssistant,
+    entry: Any,
+    ctx: FlowContext,
+    translations: Mapping[str, str],
+    *,
+    now: datetime | None = None,
+) -> tuple[assistant.CatalogSnapshot, dict[str, Any], str]:
+    """Build catalog, redacted tuning brief, and full English prompt."""
+    catalog = build_entry_catalog(hass, entry, ctx, translations)
+    stored = ctx.in_force(entry)
+    sections = diagnostics.redacted_published_sections(hass, entry, now or dt_util.utcnow())
+    brief = assistant.build_tuning_brief(
+        catalog,
+        stored,
+        shape_tuple,
+        ctx.optional_entity_keys,
+        sections,
+        registry_rows=ctx.option_fields,
+    )
+    lang = getattr(getattr(hass, "config", None), "language", "en") or "en"
+    prompt = assistant.render_tuning_prompt(brief, lang)
+    return catalog, brief, prompt
+
+
+def _staging_map(hass: HomeAssistant) -> dict[str, _StagedProposal]:
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    staged: dict[str, _StagedProposal] = domain_data.setdefault(_STAGING_BUCKET, {})
+    return staged
+
+
+def stage_proposal(
+    hass: HomeAssistant,
+    entry_id: str,
+    items: Sequence[assistant.AcceptedSuggestion],
+    refused: Sequence[assistant.RefusedSuggestion],
+    *,
+    now: datetime | None = None,
+) -> _StagedProposal:
+    """Store one single-use proposal for ``entry_id`` in ``hass.data``."""
+    slot = _StagedProposal(
+        items=tuple(items),
+        refused=tuple(refused),
+        staged_at=now or dt_util.utcnow(),
+    )
+    _staging_map(hass)[entry_id] = slot
+    return slot
+
+
+def _staged_bucket(hass: HomeAssistant) -> dict[str, _StagedProposal] | None:
+    all_data = getattr(hass, "data", None)
+    domain_data = all_data.get(DOMAIN) if isinstance(all_data, dict) else None
+    bucket = domain_data.get(_STAGING_BUCKET) if isinstance(domain_data, dict) else None
+    return bucket if isinstance(bucket, dict) else None
+
+
+def _pop_staged_proposal(
+    hass: HomeAssistant,
+    entry_id: str,
+    *,
+    now: datetime | None = None,
+) -> _StagedProposal | None:
+    """Pop and return a live staged proposal, dropping any expired slot."""
+    bucket = _staged_bucket(hass)
+    slot = bucket.pop(entry_id, None) if bucket is not None else None
+    if slot is None:
+        return None
+    ref_now = now or dt_util.utcnow()
+    if (ref_now - slot.staged_at) > timedelta(seconds=assistant.STAGING_TTL_SECONDS):
+        return None
+    return slot
+
+
+def clear_staged_proposal(hass: HomeAssistant, entry_id: str) -> None:
+    """Drop any unpopped proposal for ``entry_id`` on unload or removal."""
+    if (bucket := _staged_bucket(hass)) is not None:
+        bucket.pop(entry_id, None)
+
+
+def _page_submit_as_stored(
+    ctx: FlowContext,
+    step: str,
+    stored: dict[str, Any],
+    kept: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Build one page's submit as stored values overlaid with ``kept``."""
+    submit: dict[str, Any] = {}
+    for row in ctx.page_rows(step, stored):
+        if row.default is ctx.dynamic_marker:
+            for marker in row.widget(stored):
+                key = str(getattr(marker, "schema", marker))
+                if key in stored:
+                    submit[key] = stored[key]
+        elif row.key in stored:
+            submit[row.key] = stored[row.key]
+    submit.update(kept)
+    return submit
+
+
+def _revalidate_items(
+    items: Sequence[assistant.AcceptedSuggestion],
+    refused: Sequence[assistant.RefusedSuggestion],
+    catalog: assistant.CatalogSnapshot,
+    stored: Mapping[str, Any],
+    same_fn: Callable[[Any, Any], bool],
+) -> tuple[tuple[assistant.AcceptedSuggestion, ...], tuple[assistant.RefusedSuggestion, ...]]:
+    """Re-apply catalog, value validation, stored-equality, and shape guard."""
+    payload = {
+        "format": assistant.ANSWER_FORMAT_VERSION,
+        "items": [{"key": i.key, "value": i.value, "reason": i.reason} for i in items],
+    }
+    parsed = assistant.parse_tuning_answer(json.dumps(payload), catalog, stored, shape_tuple)
+    kept = tuple(
+        item
+        for item in parsed.accepted
+        if not (item.key in stored and stored[item.key] is not None and same_fn(stored[item.key], item.value))
+    )
+    return kept, tuple(refused) + parsed.refused
+
+
+def _format_review_summary(
+    items: Sequence[assistant.AcceptedSuggestion],
+    refused: Sequence[assistant.RefusedSuggestion],
+    stored: Mapping[str, Any],
+    catalog: assistant.CatalogSnapshot,
+) -> str:
+    lines: list[str] = []
+    if items:
+        lines.append("Proposed changes:")
+        for item in items:
+            cur = stored.get(item.key, "unset")
+            label = catalog.items[item.key].label if item.key in catalog.items else item.key
+            lines.append(f"- {label} (`{item.key}`): {cur} -> {item.value} — {item.reason}")
+    else:
+        lines.append("No changes to apply (suggestions match current settings or were refused).")
+    if refused:
+        lines.append("\nRefused:")
+        for r in refused:
+            lines.append(f"- `{r.key}` ({r.reason_class}): {r.detail}")
+    return "\n".join(lines)
+
+
+def _kept_review_changes(
+    flat: Mapping[str, Any],
+    review_keys: set[str],
+    stored: Mapping[str, Any],
+    same_fn: Callable[[Any, Any], bool],
+) -> dict[str, Any]:
+    """Keep submitted review values that differ from currently stored settings."""
+    return {
+        key: value
+        for key, value in flat.items()
+        if key in review_keys
+        and value not in (None, "")
+        and not (key in stored and stored[key] is not None and same_fn(stored[key], value))
+    }
+
+
+def _recheck_kept_errors(
+    kept: Mapping[str, Any],
+    catalog: assistant.CatalogSnapshot,
+    stored: Mapping[str, Any],
+) -> dict[str, str]:
+    """Re-validate edited review values against bounds and shape guard."""
+    payload = {
+        "format": assistant.ANSWER_FORMAT_VERSION,
+        "items": [{"key": k, "value": v, "reason": ""} for k, v in kept.items()],
+    }
+    recheck = assistant.parse_tuning_answer(json.dumps(payload), catalog, stored, shape_tuple)
+    if not recheck.refused:
+        return {}
+    return {r.key: "stored_value_out_of_range" for r in recheck.refused if r.key in kept} or {
+        "base": "assistant_bad_format"
+    }
+
+
+async def _prepare_review_pages(
+    flow: Any,
+    ctx: FlowContext,
+    catalog: assistant.CatalogSnapshot,
+    kept: Mapping[str, Any],
+    stored: Mapping[str, Any],
+) -> tuple[dict[str, str] | None, dict[str, Any]]:
+    """Run every touched page's save handler before committing any options."""
+    grouped: dict[str, dict[str, Any]] = {}
+    for key, value in kept.items():
+        grouped.setdefault(catalog.owning_pages[key], {})[key] = value
+    running = dict(stored)
+    to_write: dict[str, Any] = {}
+    for page in ctx.option_pages:
+        if page.step not in grouped:
+            continue
+        page_submit = _page_submit_as_stored(ctx, page.step, running, grouped[page.step])
+        errs, saved = await ctx.saves[page.step](flow, page.step, page_submit, running)
+        if errs:
+            mapped = {(ek if ek in kept or ek == "base" else "base"): ev for ek, ev in errs.items()}
+            return mapped, {}
+        running.update(saved)
+        to_write.update(saved)
+    return None, to_write
+
+
+class OptionsAssistantMixin(_OptionsFlowBase):
+    """Options flow step and review/apply logic for the AI setup assistant."""
+
+    _assistant_review: dict[str, Any] | None = None
+
+    if TYPE_CHECKING:
+        # Supplied by ``config_flow.HeatPumpOptimizerOptionsFlow``.
+        _entry: HeatPumpOptimizerConfigEntry
+
+        @property
+        def _assistant_ctx(self) -> FlowContext: ...
+        @property
+        def _current(self) -> dict[str, Any]: ...
+        def _save(self, user_input: dict[str, Any]) -> ConfigFlowResult: ...
+        async def _save_or_menu(self, user_input: dict[str, Any]) -> ConfigFlowResult: ...
+        async def async_step_advanced(
+            self, user_input: dict[str, Any] | None = None
+        ) -> ConfigFlowResult: ...
+
+    def _pop_staged(self) -> _StagedProposal | None:
+        return _pop_staged_proposal(self.hass, self._entry.entry_id)
+
+    async def _load_entry_catalog(self, ctx: FlowContext) -> assistant.CatalogSnapshot:
+        translations = await settings_index.load_translations(self.hass, "options")
+        return build_entry_catalog(self.hass, self._entry, ctx, translations)
+
+    async def _open_staged_assistant(self, staged: _StagedProposal) -> ConfigFlowResult:
+        self._assistant_review = {
+            "items": staged.items,
+            "refused": staged.refused,
+            "staged_at": staged.staged_at,
+        }
+        return await self._render_assistant_review()
+
+    async def async_step_assistant(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Two-step copy/paste tuning assistant inside Options."""
+        if self._assistant_review is not None:
+            if user_input is None:
+                return await self._render_assistant_review()
+            return await self._submit_assistant_review(user_input)
+
+        ctx = self._assistant_ctx
+        if user_input is None:
+            return await self._render_assistant_export(ctx)
+
+        answer = str(user_input.get(assistant.ANSWER_FIELD) or "").strip()
+        if not answer:
+            return await self.async_step_advanced()
+
+        catalog = await self._load_entry_catalog(ctx)
+        parsed = assistant.parse_tuning_answer(answer, catalog, self._current, shape_tuple)
+        if parsed.error:
+            err_key = _ERROR_KEYS.get(parsed.error, "assistant_bad_format")
+            return await self._render_assistant_export(
+                ctx, errors={assistant.ANSWER_FIELD: err_key}
+            )
+        self._assistant_review = {
+            "items": parsed.accepted,
+            "refused": parsed.refused,
+            "staged_at": None,
+        }
+        return await self._render_assistant_review()
+
+    async def _render_assistant_export(
+        self, ctx: FlowContext, *, errors: dict[str, str] | None = None
+    ) -> ConfigFlowResult:
+        translations = await settings_index.load_translations(self.hass, "options")
+        try:
+            _cat, _brief, prompt = build_entry_brief(self.hass, self._entry, ctx, translations)
+            body = prompt
+        except ValueError:
+            body = "Could not build a tuning brief for the current state."
+            errors = {**(errors or {}), "base": "assistant_brief_failed"}
+        schema = _answer_schema(ctx.multiline_text)
+        return self.async_show_form(
+            step_id="assistant",
+            data_schema=schema,
+            errors=errors or {},
+            description_placeholders={
+                "stage_banner": "Copy the prompt below into your assistant and paste its JSON reply.",
+                "summary": body,
+            },
+        )
+
+    async def _render_assistant_review(
+        self,
+        *,
+        errors: dict[str, str] | None = None,
+        submitted: Mapping[str, Any] | None = None,
+    ) -> ConfigFlowResult:
+        ctx = self._assistant_ctx
+        review = self._assistant_review or {}
+        stored = self._current
+        catalog = await self._load_entry_catalog(ctx)
+        valid_items, refused = _revalidate_items(
+            review.get("items") or (),
+            review.get("refused") or (),
+            catalog,
+            stored,
+            ctx.same_setting,
+        )
+        self._assistant_review = {**review, "items": valid_items, "refused": refused}
+
+        proposed = {item.key: item.value for item in valid_items}
+        fields = (
+            ctx.prefill_fields(proposed, submitted if submitted is not None else proposed, stored)
+            if proposed
+            else {}
+        )
+        schema = ctx.options_schema(fields)
+        staged_at = review.get("staged_at")
+        if isinstance(staged_at, datetime):
+            banner = (
+                f"Assistant proposal staged from the dashboard at {staged_at.strftime('%Y-%m-%d %H:%M UTC')}. "
+                "Review every suggested change below before saving."
+            )
+        else:
+            banner = "Assistant proposal review. Review every suggested change below before saving."
+
+        return self.async_show_form(
+            step_id="assistant",
+            data_schema=schema,
+            errors=errors or {},
+            description_placeholders={
+                "stage_banner": banner,
+                "summary": _format_review_summary(valid_items, refused, stored, catalog),
+            },
+        )
+
+    async def _submit_assistant_review(self, user_input: dict[str, Any]) -> ConfigFlowResult:
+        ctx = self._assistant_ctx
+        stored = self._current
+        flat = ctx.flatten_input(dict(user_input))
+        after_save = flat.pop(CONF_AFTER_SAVE, None)
+        review_keys = {item.key for item in (self._assistant_review or {}).get("items") or ()}
+        kept = _kept_review_changes(flat, review_keys, stored, ctx.same_setting)
+        if not kept:
+            self._assistant_review = None
+            return self._save({}) if after_save == AFTER_SAVE_CLOSE else await self.async_step_advanced()
+
+        catalog = await self._load_entry_catalog(ctx)
+        if errs := _recheck_kept_errors(kept, catalog, stored):
+            return await self._render_assistant_review(errors=errs, submitted=kept)
+        page_errs, to_write = await _prepare_review_pages(self, ctx, catalog, kept, stored)
+        if page_errs:
+            return await self._render_assistant_review(errors=page_errs, submitted=kept)
+
+        self._assistant_review = None
+        if after_save is not None:
+            to_write[CONF_AFTER_SAVE] = after_save
+        return await self._save_or_menu(to_write)
+
+
+def _answer_schema(multiline_factory: Callable[[], Any]) -> vol.Schema:
+    """Return the single-field paste schema used by setup and options assistant steps."""
+    return vol.Schema({vol.Optional(assistant.ANSWER_FIELD, default=""): multiline_factory()})
+
+
+class ConfigAssistantMixin(_ConfigFlowBase):
+    """First-time setup assistant entry that pre-fills ``quick_setup``."""
+
+    _assistant_setup_suggestions: dict[str, Any] | None = None
+    _assistant_multiline: Callable[[], Any]
+
+    if TYPE_CHECKING:
+        # Supplied by ``config_flow.HeatPumpOptimizerConfigFlow``.
+        async def async_step_finish_setup(
+            self, user_input: dict[str, Any] | None = None
+        ) -> ConfigFlowResult: ...
+        async def async_step_quick_setup(
+            self, user_input: dict[str, Any] | None = None
+        ) -> ConfigFlowResult: ...
+
+    async def async_step_assistant_setup(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show setup brief/prompt and parse answer to pre-fill ``quick_setup``."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            answer = str(user_input.get(assistant.ANSWER_FIELD) or "").strip()
+            if not answer:
+                return await self.async_step_finish_setup()
+            parsed = assistant.parse_setup_answer(answer)
+            if parsed.error:
+                errors[assistant.ANSWER_FIELD] = _ERROR_KEYS.get(parsed.error, "assistant_bad_format")
+            elif not parsed.accepted and parsed.refused:
+                errors[assistant.ANSWER_FIELD] = "assistant_bad_format"
+            else:
+                self._assistant_setup_suggestions = {item.key: item.value for item in parsed.accepted}
+                return await self.async_step_quick_setup()
+
+        lang = getattr(getattr(self.hass, "config", None), "language", "en") or "en"
+        brief = assistant.build_setup_brief()
+        prompt = assistant.render_setup_prompt(brief, lang)
+        schema = _answer_schema(self._assistant_multiline)
+        return self.async_show_form(
+            step_id="assistant_setup",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"summary": prompt},
+        )

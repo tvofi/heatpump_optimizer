@@ -361,6 +361,9 @@
     "diagnose_interval": {
       "service": "mdi:stethoscope"
     },
+    "export_tuning_brief": {
+      "service": "mdi:file-export-outline"
+    },
     "factory_reset": {
       "service": "mdi:restore"
     },
@@ -387,6 +390,9 @@
     },
     "simulate_plan": {
       "service": "mdi:chart-timeline-variant"
+    },
+    "suggest_settings": {
+      "service": "mdi:auto-fix"
     }
   }
 }
