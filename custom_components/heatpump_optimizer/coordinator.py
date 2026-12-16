@@ -1077,7 +1077,7 @@ async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None, 
     replayed = await _hybrid_replayed(coord, interval, step, _interval_measured_heat_kw(coord))
     settled_step = hybrid_source.settlement_step(ctx._config, coord._pending_prediction)
     settled = replayed if interval is not None and settled_step == step else await _hybrid_replayed(
-        coord, settled_step and (interval or _settlement_span(coord, opening, opening_at)), settled_step, None)
+        coord, (interval or _settlement_span(coord, opening, opening_at)) if settled_step else None, settled_step, None)
     hybrid_source.observe(coord, interval=replayed, settled=settled)
 
 
@@ -1087,10 +1087,10 @@ async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: An
     if step is None or interval is None:
         return None
     try:
-        return await _await_off_loop(
+        return cast(tuple[float, float], await _await_off_loop(
             coord.hass, _hybrid_replay, coord._thermal_model, interval.state, interval.power,
             interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
-            interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step)
+            interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step))
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("Hybrid source learning simulation failed: %s", err)
         return None
@@ -1100,8 +1100,7 @@ def _settlement_span(coord: Any, opening: Any, opening_at: datetime | None) -> F
     """The settled interval the fabric gates did not close, from ``opening`` to now at the commanded
     space power (the settlement's own fallback); ``None`` without an opening or past the learners' window."""
     now = dt_util.now()
-    dt_h = 0.0 if opening is None or opening_at is None else utc_elapsed_seconds(now, opening_at) / 3600.0
-    if not 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS:
+    if opening is None or opening_at is None or not 0.0 < (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= HOUSE_LOSS_MAX_SAMPLE_HOURS:
         return None
     return FabricInterval(opening, opening_at, now, dt_h, _planned_split(coord._pending_prediction or {})[0])
 
