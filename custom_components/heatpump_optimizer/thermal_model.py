@@ -3110,12 +3110,6 @@ class WeatherSeries:
         )
 
 
-def _step_room_heat(room_heat_kw: np.ndarray | None, i: int) -> tuple[float, float] | None:
-    if room_heat_kw is None:
-        return None
-    return float(room_heat_kw[i, 0]), float(room_heat_kw[i, 1])
-
-
 class ThermalModel:
     """Thermal model supporting single-zone, two-zone, and DHW operation."""
 
@@ -4276,7 +4270,7 @@ class ThermalModel:
                 humidity=float(humidity[i]) if humidity is not None else None,
                 hour_of_day=float(gains_clock[i]) % 24.0 if gains_clock is not None else None,
                 buffer_exo_kw=0.0 if buffer_exo is None else float(buffer_exo[i]),
-                source=lift[i], room_heat_kw=_step_room_heat(room_kw, i),
+                source=lift[i], room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])),
             )
             room_temps[i + 1], slab_temps[i + 1] = state.room_temperature, state.slab_temperature
             upper_temps[i + 1], lower_temps[i + 1] = state.upper_floor_temperature, state.lower_floor_temperature
@@ -4453,7 +4447,7 @@ class ThermalModel:
             ext_i = float(external_heat_kw[i]) if external_heat_kw is not None else 0.0
             ext = np.maximum(0.0, ext_i)
             exo_i = 0.0 if buffer_exo is None else float(buffer_exo[i])
-            room_i = _step_room_heat(room_kw, i)
+            room_i = None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1]))
             src_i = lift.at(i) if lift is not None and lifts else None
             source_acc: Any = 0.0  # the second source's kW, summed over sub-steps
             hum_i = float(humidity[i]) if humidity is not None else None
@@ -4679,7 +4673,7 @@ class ThermalModel:
                 hour_of_day=float(hours[i]) if gains_hours_matter else None,
                 buffer_exo_kw=exo_i,
                 source=lift[i],
-                room_heat_kw=_step_room_heat(room_kw, i),
+                room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])),
             )
             source_kw[i] = self._step_source_kw
 

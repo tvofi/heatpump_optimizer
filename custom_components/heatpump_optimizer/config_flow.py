@@ -388,32 +388,17 @@ from .const import (
     DEFAULT_METER_SOURCE,
     METER_SOURCE_AUTO,
     METER_SOURCE_ESTIMATE,
-    METER_SOURCE_METER,
-    CONF_HEAT_ENERGY_ENTITY,
-    CONF_COMPRESSOR_FREQ_MIN_HZ,
-    CONF_COMPRESSOR_FREQ_MAX_HZ,
-    DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
-    DEFAULT_COMPRESSOR_FREQ_MAX_HZ,
-    CONF_FREQ_CONTROL_MODE,
-    DEFAULT_FREQ_CONTROL_MODE,
-    CONF_PUMP_DUTY_MODE,
-    DEFAULT_PUMP_DUTY_MODE,
-    CONF_FAULT_HOLD,
-    DEFAULT_FAULT_HOLD,
-    CONF_NO_COOLING_CIRCUIT, DEFAULT_NO_COOLING_CIRCUIT,
-    PUMP_DUTY_MODES,
-    CONF_MODE_LEG_HEAT_MIN_MINUTES,
-    CONF_MODE_LEG_DHW_MIN_MINUTES,
-    DEFAULT_MODE_LEG_MIN_MINUTES,
-    CONF_SPACE_HYSTERESIS_ENTITY,
-    CONF_DHW_HYSTERESIS_ENTITY,
-    CONF_MOLD_GUARD_ENABLED,
-    DEFAULT_MOLD_GUARD_ENABLED,
+    METER_SOURCE_METER, CONF_HEAT_ENERGY_ENTITY, CONF_COMPRESSOR_FREQ_MIN_HZ, CONF_COMPRESSOR_FREQ_MAX_HZ,
+    DEFAULT_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ, CONF_FREQ_CONTROL_MODE, DEFAULT_FREQ_CONTROL_MODE,
+    CONF_PUMP_DUTY_MODE, DEFAULT_PUMP_DUTY_MODE, CONF_FAULT_HOLD, DEFAULT_FAULT_HOLD,
+    CONF_NO_COOLING_CIRCUIT, DEFAULT_NO_COOLING_CIRCUIT, PUMP_DUTY_MODES,
+    CONF_MODE_LEG_HEAT_MIN_MINUTES, CONF_MODE_LEG_DHW_MIN_MINUTES, DEFAULT_MODE_LEG_MIN_MINUTES,
+    CONF_SPACE_HYSTERESIS_ENTITY, CONF_DHW_HYSTERESIS_ENTITY, CONF_MOLD_GUARD_ENABLED, DEFAULT_MOLD_GUARD_ENABLED,
     CONF_INDOOR_HUMIDITY_ENTITY, CONF_THERMAL_BRIDGE_FRSI, DEFAULT_THERMAL_BRIDGE_FRSI,
     CONF_MOLD_FLOOR_BREACH_MARGIN, DEFAULT_MOLD_FLOOR_BREACH_MARGIN,
     CONF_PV_ENABLED, CONF_PV_PEAK_KW, CONF_PV_EFFICIENCY, CONF_PV_EXPORT_PRICE,
-    CONF_PV_EXPORT_PRICE_ENTITY, CONF_PV_PRODUCTION_ENTITY, DEFAULT_PV_ENABLED,
-    DEFAULT_PV_PEAK_KW, DEFAULT_PV_EFFICIENCY, DEFAULT_PV_EXPORT_PRICE,
+    CONF_PV_EXPORT_PRICE_ENTITY, CONF_PV_PRODUCTION_ENTITY, CONF_PV_FORECAST_ENTITIES,
+    DEFAULT_PV_ENABLED, DEFAULT_PV_PEAK_KW, DEFAULT_PV_EFFICIENCY, DEFAULT_PV_EXPORT_PRICE,
     CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_TEMPERATURE, CONF_AWAY_DHW_MIN_TEMP,
     DEFAULT_AWAY_TEMPERATURE, DEFAULT_AWAY_DHW_MIN_TEMP, CONF_SYSID_ENABLED, DEFAULT_SYSID_ENABLED,
     CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT, CONF_COMFORT_LEARNING_ENABLED, DEFAULT_COMFORT_LEARNING_ENABLED,
@@ -423,6 +408,8 @@ from .const import (
     CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
     DEFAULT_BUILDING_PRESET_ENABLED, DEFAULT_HEATED_AREA,
     ROOM_SOURCE_KINDS, ROOM_SOURCE_KIND_NONE, ROOM_SOURCE_SLOTS, ROOM_SOURCE_ZONES, ROOM_SOURCE_ZONE_BOTH,
+    CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_A_FLAG_ENTITY,
+    CONF_ROOM_SOURCE_B_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY, CONF_ROOM_SOURCE_B_FLAG_ENTITY,
 )
 from . import heat_curve
 from .inputs import number_reading
@@ -1611,16 +1598,12 @@ def _rs_when(slot: str, pred: Callable[[str | None], bool], tag: str) -> Callabl
     return _gate
 
 
-def _flag_entity() -> Any:
-    return _entity_of(list(topology.FLAG_DOMAINS))
+def _flag_entity() -> selector.EntitySelector:
+    return selector.EntitySelector(selector.EntitySelectorConfig(filter=[{"domain": list(topology.FLAG_DOMAINS)}]))
 
 
 def _room_source_fields() -> tuple[_F, ...]:
-    spec = (
-        ("zone", ROOM_SOURCE_ZONE_BOTH, _ZONE_SELECT, "active"),
-        ("surface_entity", _STORED, _entity_of("sensor", "temperature"), "stored"),
-        ("power_entity", _STORED, _entity_of("sensor", "power"), "instant"),
-        ("flag_entity", _STORED, _flag_entity(), "active"),
+    num_spec = (
         ("surface_coeff", _SUGGESTED, _number(0.0, 2.0, 0.01, "kW/°C"), "stored"),
         ("firing_kwh", _SUGGESTED, _number(0.5, 200.0, 0.5, "kWh"), "stored"),
         ("burn_hours", _SUGGESTED, _number(0.1, 12.0, 0.1, "h"), "stored"),
@@ -1628,18 +1611,21 @@ def _room_source_fields() -> tuple[_F, ...]:
         ("factor", _SUGGESTED, _number(0.1, 10.0, 0.1), "instant"),
         ("rated_kw", _SUGGESTED, _number(0.0, 50.0, 0.1, "kW"), "active"),
     )
-    preds = {
-        "active": lambda k: rs.kind_is_stored(k) or rs.kind_is_instant(k),
-        "stored": rs.kind_is_stored,
-        "instant": rs.kind_is_instant,
-    }
-    rows: list[_F] = []
-    for s in ROOM_SOURCE_SLOTS:
-        gates = {tag: _rs_when(s, fn, tag) for tag, fn in preds.items()}
-        rows.append(_F("building", f"room_source_{s}_kind", ROOM_SOURCE_KIND_NONE, _KIND_SELECT, group="room_source"))
-        for suffix, default, widget, gate in spec:
-            rows.append(_F("building", f"room_source_{s}_{suffix}", default, widget, when=gates[gate], group="room_source"))
-    return tuple(rows)
+    preds = {"active": lambda k: rs.kind_is_stored(k) or rs.kind_is_instant(k), "stored": rs.kind_is_stored, "instant": rs.kind_is_instant}
+    gates = {s: {tag: _rs_when(s, fn, tag) for tag, fn in preds.items()} for s in ROOM_SOURCE_SLOTS}
+    def _slot(s: str, surf: _F, pwr: _F, flg: _F) -> tuple[_F, ...]:
+        return (_F("building", f"room_source_{s}_kind", ROOM_SOURCE_KIND_NONE, _KIND_SELECT, group="room_source"),
+                _F("building", f"room_source_{s}_zone", ROOM_SOURCE_ZONE_BOTH, _ZONE_SELECT, when=gates[s]["active"], group="room_source"),
+                surf, pwr, flg,
+                *(_F("building", f"room_source_{s}_{sfx}", d, w, when=gates[s][g], group="room_source") for sfx, d, w, g in num_spec))
+    return (
+        *_slot("a", _F("building", CONF_ROOM_SOURCE_A_SURFACE_ENTITY, _STORED, _entity_of("sensor", "temperature"), when=gates["a"]["stored"], group="room_source"),
+               _F("building", CONF_ROOM_SOURCE_A_POWER_ENTITY, _STORED, _entity_of("sensor", "power"), when=gates["a"]["instant"], group="room_source"),
+               _F("building", CONF_ROOM_SOURCE_A_FLAG_ENTITY, _STORED, _flag_entity(), when=gates["a"]["active"], group="room_source")),
+        *_slot("b", _F("building", CONF_ROOM_SOURCE_B_SURFACE_ENTITY, _STORED, _entity_of("sensor", "temperature"), when=gates["b"]["stored"], group="room_source"),
+               _F("building", CONF_ROOM_SOURCE_B_POWER_ENTITY, _STORED, _entity_of("sensor", "power"), when=gates["b"]["instant"], group="room_source"),
+               _F("building", CONF_ROOM_SOURCE_B_FLAG_ENTITY, _STORED, _flag_entity(), when=gates["b"]["active"], group="room_source")),
+    )
 
 
 #: The heating ceiling and the manual high limit: one water set-point range, °C.
@@ -1945,6 +1931,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("solar_pv", CONF_PV_EXPORT_PRICE, DEFAULT_PV_EXPORT_PRICE, _number(0, 10, 0.01)),
     _F("solar_pv", CONF_PV_EXPORT_PRICE_ENTITY, _STORED, _entity_of('sensor')),
     _F("solar_pv", CONF_PV_PRODUCTION_ENTITY, _STORED, _entity_of('sensor', 'power')),
+    _F("solar_pv", CONF_PV_FORECAST_ENTITIES, _STORED, _entity_of('sensor', multiple=True)),
     # -- away
     _F("away", CONF_AWAY_PRESENCE_ENTITY, _STORED, _entity_of(['person', 'device_tracker', 'calendar', 'binary_sensor'])),
     _F("away", CONF_HOLIDAY_CALENDAR_ENTITY, _STORED, _entity_of('calendar')),
@@ -4072,6 +4059,10 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         return await self._save_or_menu(saved)
 
 
+async def _pv_forecast_errors(flow: Any, submit: dict[str, Any], stored: dict[str, Any]) -> dict[str, str]:
+    from . import pv_forecast
+    return await pv_forecast.save_errors(flow.hass, submit[CONF_PV_FORECAST_ENTITIES] if CONF_PV_FORECAST_ENTITIES in submit else stored.get(CONF_PV_FORECAST_ENTITIES))
+
 #: Every option page's save sequence (``_Prepare``): the registry sequence
 #: with the page's own check and finish, the two thermal pages', the
 #: questionnaire's. A page's save runs through its row here and nothing else;
@@ -4094,7 +4085,7 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "grid": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._peak_tariff_errors, finish=_peak_window_as_int),
     "grid_connection": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._silent_window_errors),
     "grid_fees": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._grid_fee_errors, finish=_apply_dso_catalog),
-    "solar_pv": _registry_save,
+    "solar_pv": partial(_registry_save, check=_pv_forecast_errors),
     "away": _registry_save,
     "learning": _registry_save,
     "learning_features": _registry_save,

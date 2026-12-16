@@ -4631,6 +4631,23 @@ R.check(
     f"u={_rm_cu.upper_floor_temperature:.4f}/{_rm_c0.upper_floor_temperature:.4f} l={_rm_cl.lower_floor_temperature:.4f}",
 )
 
+# Each trajectory path hands the zone columns to its step in order (upper, lower).
+_rm_ws_u = _RmWS(outdoor_temps=_rm_np.full(8, -5.0), room_heat_kw=_rm_np.tile([2.0, 0.0], (8, 1)))
+_rm_ws_l = _RmWS(outdoor_temps=_rm_np.full(8, -5.0), room_heat_kw=_rm_np.tile([0.0, 2.0], (8, 1)))
+_rm_zone_paths = {
+    k: [f(w) for w in (_rm_ws_u, _rm_ws_l)] for k, f in {
+        "scalar": lambda w: _rm_m2.simulate_trajectory(_rm_s2, _rm_pwr_b, w, dt_hours=0.25)[2:4],
+        "batch": lambda w: (lambda b: (b["upper"][0], b["lower"][0]))(
+            _rm_m2.simulate_trajectory_batch(_rm_s2, _rm_pwr_b[None, :], w, dt_hours=0.25)),
+        "dhw": lambda w: _rm_m2.simulate_trajectory_with_dhw(_rm_s2, _rm_pwr_b, _rm_np.zeros(8), w, dt_hours=0.25)[2:4],
+    }.items()
+}
+R.check(
+    "every trajectory path warms the floor its room-heat column names: upper-only heat warms the upper floor more, lower-only the lower",
+    all(u[0][1] > l[0][1] and l[1][1] > u[1][1] for u, l in _rm_zone_paths.values()),
+    str({k: (u[0][1], l[0][1], u[1][1], l[1][1]) for k, (u, l) in _rm_zone_paths.items()}),
+)
+
 # Valve layouts: room heat lowers valve_store.valve_flow_set cleanly behind valve (single & two-zone)
 _rm_pv = _rm_replace(_rm_p, mixing_valve_mode="manual", buffer_tank_volume=300.0)
 _rm_pv2 = _rm_replace(_rm_p2, mixing_valve_mode="manual", buffer_tank_volume=300.0)
