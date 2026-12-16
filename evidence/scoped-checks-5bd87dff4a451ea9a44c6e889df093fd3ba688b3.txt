@@ -1,0 +1,5 @@
+head: 5bd87dff4a451ea9a44c6e889df093fd3ba688b3
+rules_sync.mjs --check: RULES-SYNC ok
+tests/layout.py: layout self-test ok
+git merge-tree --write-tree origin/main HEAD: exit 0
+PR checks: only red tests / nightly-status (baseline)

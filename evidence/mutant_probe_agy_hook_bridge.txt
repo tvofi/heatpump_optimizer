@@ -1,7 +1,0 @@
-mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 3.2s))
-PROOF tools/policy/agy_hook_bridge.py:30 CONST_SWAP: killed by tools/policy/agy_hook_bridge.py, which the diff changed; green on the head and on an inert edit
-PROOF tools/policy/agy_hook_bridge.py:125 CONST_SWAP: killed by tools/policy/agy_hook_bridge.py, which the diff changed; green on the head and on an inert edit
-PROOF tools/policy/agy_hook_bridge.py:125 GUARD_OFF: killed by tools/policy/agy_hook_bridge.py, which the diff changed; green on the head and on an inert edit
-PROOF tools/policy/agy_hook_bridge.py:158 GUARD_OFF: killed by tools/policy/agy_hook_bridge.py, which the diff changed; green on the head and on an inert edit
-PROOF tools/policy/agy_hook_bridge.py:166 GUARD_OFF: killed by tools/policy/agy_hook_bridge.py, which the diff changed; green on the head and on an inert edit
-probe_rc=0
