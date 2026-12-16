@@ -40,22 +40,13 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY,
     TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
     topology_layout_valid,
-    CONF_BUFFER_ROOM_TEMP_ENTITY,
     CONF_BUFFER_TANK_TEMP_ENTITY,
-    CONF_COMPRESSOR_FREQ_SENSOR,
-    CONF_COP_ENTITY,
-    CONF_DHW_DISINFECTION_SWITCH_ENTITY,
-    CONF_DHW_INLET_ENTITY,
     CONF_DHW_TEMP_ENTITY,
     CONF_ENERGY_ENTITY,
     CONF_EXTERNAL_HEAT_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_FLOW_METER_ENTITY,
-    CONF_HEAT_ENERGY_ENTITY,
-    CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
-    CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
-    CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
     CONF_HEAT_PUMP_DUTY_ENTITY,
     CONF_HEAT_PUMP_FAULT_ENTITY,
     CONF_HEAT_PUMP_MODE_ENTITY,
@@ -67,7 +58,6 @@ from .const import (
     CONF_HOUSE_POWER_ENTITY,
     CONF_HOUSE_RETURN_TEMP_ENTITY,
     CONF_HOUSE_SUPPLY_TEMP_ENTITY,
-    CONF_INDOOR_HUMIDITY_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_EMITTER,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
@@ -139,8 +129,6 @@ _POWER = "power"
 _ENERGY = "energy"
 _IRRADIANCE = "irradiance"
 _FLOW = "volume_flow_rate"
-_FREQUENCY = "frequency"
-_HUMIDITY = "humidity"
 # The readings below are each read as a plain sensor by their consumer, so
 # the slot accepts exactly the domains the options-flow picker for the same
 # key offers: one list, or the card would offer what the options page refuses.
@@ -185,19 +173,6 @@ _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
     (CONF_THERMAL_POWER_ENTITY, "heat_pump", "Heat output", _SENSOR, _POWER),
     (CONF_HEAT_PUMP_DUTY_ENTITY, "heat_pump", "Duty under way",
      ("sensor", "select", "input_select"), None),
-    (CONF_HEAT_ENERGY_ENTITY, "heat_pump", "Heat energy meter", _SENSOR,
-     _ENERGY),
-    (CONF_COP_ENTITY, "heat_pump", "Measured COP", _SENSOR, None),
-    (CONF_COMPRESSOR_FREQ_SENSOR, "heat_pump", "Compressor frequency",
-     _SENSOR, _FREQUENCY),
-    # The pump's own electric heat and its capacity limit, flags like the
-    # defrost and fault rows above.
-    (CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, "heat_pump",
-     "Electric backup heater", _FLAG, None),
-    (CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, "heat_pump", "Hot water booster heater",
-     _FLAG, None),
-    (CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, "heat_pump",
-     "Capacity limit (night mode)", _FLAG, None),
     # The house circuit, on the emitters' water (``flow_meter``), and the pump
     # that circulates it. Homed in the house box, the one place every layout
     # draws, rather than on the valve, which a direct-fed house does not have.
@@ -209,12 +184,8 @@ _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
      _SENSOR, _TEMPERATURE),
     (CONF_SPACE_PUMP_ENTITY, "upper_zone", "Space-heating circulation pump",
      _RELAY, None),
-    (CONF_INDOOR_HUMIDITY_ENTITY, "upper_zone", "Indoor humidity", _SENSOR,
-     _HUMIDITY),
     (CONF_BUFFER_TANK_TEMP_ENTITY, "buffer_tank", "Buffer tank temperature",
      _TEMP, _TEMPERATURE),
-    (CONF_BUFFER_ROOM_TEMP_ENTITY, "buffer_tank",
-     "Buffer tank room temperature", _SENSOR, _TEMPERATURE),
     (CONF_MIXING_VALVE_TARGET_ENTITY, "mixing_valve", "Valve target", _TEMP,
      _TEMPERATURE),
     # The entity the valve's set-point is written to: writable domains only.
@@ -224,10 +195,6 @@ _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
      _TEMPERATURE),
     (CONF_VVC_PUMP_ENTITY, "dhw_tank", "Hot water circulation pump", _RELAY,
      None),
-    (CONF_DHW_INLET_ENTITY, "dhw_tank", "Cold water inlet", _SENSOR,
-     _TEMPERATURE),
-    (CONF_DHW_DISINFECTION_SWITCH_ENTITY, "dhw_tank",
-     "Legionella disinfection switch", _RELAY, None),
     # A stove sensor is a thermometer on some installs and a contact on
     # others, which is why it accepts four domains; ranking one of them would
     # push the other three down for no reason.
@@ -261,16 +228,6 @@ ASSIGNABLE_KEYS: dict[str, tuple[str, ...]] = {
 #: language. English is the key and the fallback, so an unlisted string, or any
 #: other language, reads as it always did. The card's own text is its own table.
 _SV: dict[str, str] = {
-    "Heat energy meter": "Värmeenergimätare",
-    "Measured COP": "Uppmätt värmefaktor",
-    "Compressor frequency": "Kompressorfrekvens",
-    "Electric backup heater": "Elpatron",
-    "Hot water booster heater": "Varmvattnets elpatron",
-    "Capacity limit (night mode)": "Effektbegränsning (nattläge)",
-    "Indoor humidity": "Luftfuktighet inomhus",
-    "Buffer tank room temperature": "Temperatur i buffertankens rum",
-    "Cold water inlet": "Kallvatteninlopp",
-    "Legionella disinfection switch": "Legionellabrytare",
     "Outdoor temperature": "Utetemperatur",
     "Solar radiation": "Solinstrålning",
     "PV production": "Solcellsproduktion",
@@ -383,16 +340,6 @@ _SV: dict[str, str] = {
 
 #: German, keyed and falling back the same way (R10-I18N-DE).
 _DE: dict[str, str] = {
-    "Heat energy meter": "Wärmemengenzähler",
-    "Measured COP": "Gemessene Leistungszahl",
-    "Compressor frequency": "Verdichterfrequenz",
-    "Electric backup heater": "Elektrischer Zuheizer",
-    "Hot water booster heater": "Warmwasser-Heizstab",
-    "Capacity limit (night mode)": "Leistungsbegrenzung (Nachtmodus)",
-    "Indoor humidity": "Luftfeuchte innen",
-    "Buffer tank room temperature": "Raumtemperatur am Pufferspeicher",
-    "Cold water inlet": "Kaltwasserzulauf",
-    "Legionella disinfection switch": "Legionellen-Schalter",
     "Valve set-point control": "Sollwertsteuerung des Ventils",
     "Heat pump loop flow": "Durchfluss im Wärmepumpenkreis",
     "Heat pump supply": "Vorlauf der Wärmepumpe",
@@ -530,16 +477,6 @@ _DE: dict[str, str] = {
 
 #: Finnish, keyed and falling back the same way (R11-OWNER-LANGUAGES).
 _FI: dict[str, str] = {
-    "Heat energy meter": "Lämpöenergiamittari",
-    "Measured COP": "Mitattu lämpökerroin",
-    "Compressor frequency": "Kompressorin taajuus",
-    "Electric backup heater": "Sähkövastus",
-    "Hot water booster heater": "Käyttöveden lisävastus",
-    "Capacity limit (night mode)": "Tehonrajoitus (yötila)",
-    "Indoor humidity": "Sisäilman kosteus",
-    "Buffer tank room temperature": "Puskurisäiliön tilan lämpötila",
-    "Cold water inlet": "Kylmän veden tulo",
-    "Legionella disinfection switch": "Legionellakytkin",
     "Valve set-point control": "Venttiilin asetusarvon ohjaus",
     "Heat pump loop flow": "Lämpöpumppupiirin virtaus",
     "Heat pump supply": "Lämpöpumpun meno",
@@ -628,16 +565,6 @@ _FI: dict[str, str] = {
 
 #: Norwegian Bokmål, keyed and falling back the same way (R11-OWNER-LANGUAGES).
 _NB: dict[str, str] = {
-    "Heat energy meter": "Varmeenergimåler",
-    "Measured COP": "Målt varmefaktor",
-    "Compressor frequency": "Kompressorfrekvens",
-    "Electric backup heater": "Elektrisk tilskuddsvarme",
-    "Hot water booster heater": "Varmtvannets elkolbe",
-    "Capacity limit (night mode)": "Effektbegrensning (nattmodus)",
-    "Indoor humidity": "Luftfuktighet innendørs",
-    "Buffer tank room temperature": "Romtemperatur ved buffertanken",
-    "Cold water inlet": "Kaldtvannsinntak",
-    "Legionella disinfection switch": "Legionellabryter",
     "Valve set-point control": "Ventilens settpunktstyring",
     "Heat pump loop flow": "Varmepumpekretsens strømning",
     "Heat pump supply": "Varmepumpens tur",
@@ -727,16 +654,6 @@ _NB: dict[str, str] = {
 
 #: Danish, keyed and falling back the same way (R11-OWNER-LANGUAGES).
 _DA: dict[str, str] = {
-    "Heat energy meter": "Varmeenergimåler",
-    "Measured COP": "Målt virkningsgrad",
-    "Compressor frequency": "Kompressorfrekvens",
-    "Electric backup heater": "Elektrisk tilskudsvarme",
-    "Hot water booster heater": "Varmtvandets elpatron",
-    "Capacity limit (night mode)": "Effektbegrænsning (nattilstand)",
-    "Indoor humidity": "Luftfugtighed indendørs",
-    "Buffer tank room temperature": "Rumtemperatur ved buffertanken",
-    "Cold water inlet": "Koldtvandstilgang",
-    "Legionella disinfection switch": "Legionellakontakt",
     "Valve set-point control": "Ventilens sætpunktsstyring",
     "Heat pump loop flow": "Varmepumpekredsens gennemstrømning",
     "Heat pump supply": "Varmepumpens fremløb",

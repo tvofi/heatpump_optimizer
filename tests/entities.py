@@ -8228,8 +8228,8 @@ _SIGNAL_KEYS = (
 )
 # #1067: three more, on the same page and just as optional -- the pump's own
 # electric backup heater, its hot-water tank booster, and night (silent) mode.
-# Card slots at the heat pump since the owner order of 2026-12-15 (every
-# optional role published), with the shared flag domains.
+# They have no row in ``topology._SLOTS``: the unpublished register below
+# names why, so their pickers read the shared flag domains directly.
 _PUMP_ONLY_KEYS = (
     const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
@@ -8273,9 +8273,9 @@ for _key in _PUMP_PAGE_KEYS:
         config_flow._clear_absent({}, "entities_pump", {_key: "sensor.stored"}).get(_key, "kept") is None,
         "options merge over setup data, so an absent key restores the old value",
     )
-# Every key on this page has a row in ``topology._SLOTS``, so the picker and
+# The keys on this page with a row in ``topology._SLOTS``: the picker and
 # the assign service must offer one list rather than two spellings of it.
-for _key in _PUMP_PAGE_KEYS:
+for _key in _SIGNAL_KEYS + _PUMP_TEMP_KEYS:
     R.check(
         f"{_key} is a topology slot, so the card and the service agree",
         _key in topology.ASSIGNABLE_KEYS,
@@ -8286,9 +8286,14 @@ for _key in _PUMP_PAGE_KEYS:
         and _pump_domains(_key) == list(topology.ASSIGNABLE_KEYS[_key]),
         "one list, or the diagram offers what the service would refuse",
     )
-# The three flags' slot domains are the one flag-domain tuple, not a
-# repeated literal.
+# The three flags have no slot to agree with; their pickers still come from
+# the one flag-domain tuple rather than a repeated literal.
 for _key in _PUMP_ONLY_KEYS:
+    R.check(
+        f"{_key} is not a card slot",
+        _key not in topology.ASSIGNABLE_KEYS,
+        "the unpublished register below names why",
+    )
     R.check(
         f"the picker for {_key} offers the shared flag domains",
         _pump_domains(_key) == list(topology.FLAG_DOMAINS),
@@ -8337,6 +8342,12 @@ R.check(
 _TARIFF = "a price input, not a reading of the plant: no place on any layout"
 _LIST = "a list of entities; a slot holds exactly one"
 _HOUSEHOLD = "the household's plans, not a reading of the plant"
+_FANOUT = (
+    "a reading the owner order reaches and this group left unplaced: "
+    "topology.py would read more than the const fan-out cap "
+    "(structure.py const_modules_over_50); moving the slot table to a module "
+    "of its own is the payment that publishes it"
+)
 _MODE_BOUND = (
     "a control write target bound to the control mode chosen beside it on "
     "its options page, which assign_entity cannot set"
@@ -8362,8 +8373,17 @@ _UNPUBLISHED_ROLES = {
     const.CONF_SPACE_HYSTERESIS_ENTITY: _MODE_BOUND,
     const.CONF_DHW_HYSTERESIS_ENTITY: _MODE_BOUND,
     const.CONF_HEAT_CURVE_DISPLACE_ENTITY: _MODE_BOUND,
-    const.CONF_COMPRESSOR_FREQ_ENTITY: _MODE_BOUND
-    + "; its reading is compressor_freq_sensor, which is a slot",
+    const.CONF_COMPRESSOR_FREQ_ENTITY: _MODE_BOUND,
+    const.CONF_BUFFER_ROOM_TEMP_ENTITY: _FANOUT,
+    const.CONF_COMPRESSOR_FREQ_SENSOR: _FANOUT,
+    const.CONF_COP_ENTITY: _FANOUT,
+    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY: _FANOUT,
+    const.CONF_DHW_INLET_ENTITY: _FANOUT,
+    const.CONF_HEAT_ENERGY_ENTITY: _FANOUT,
+    const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: _FANOUT,
+    const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: _FANOUT,
+    const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: _FANOUT,
+    const.CONF_INDOOR_HUMIDITY_ENTITY: _FANOUT,
 }
 _role_pickers = {
     row.key
@@ -8419,16 +8439,10 @@ R.check(
 _ADDED_SLOT_KEYS = (
     const.CONF_FLOW_METER_ENTITY, const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
     const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, const.CONF_THERMAL_POWER_ENTITY,
-    const.CONF_HEAT_PUMP_DUTY_ENTITY, const.CONF_HEAT_ENERGY_ENTITY,
-    const.CONF_COP_ENTITY, const.CONF_COMPRESSOR_FREQ_SENSOR,
-    const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
-    const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
-    const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+    const.CONF_HEAT_PUMP_DUTY_ENTITY,
     const.CONF_HOUSE_FLOW_METER_ENTITY, const.CONF_HOUSE_SUPPLY_TEMP_ENTITY,
     const.CONF_HOUSE_RETURN_TEMP_ENTITY, const.CONF_SPACE_PUMP_ENTITY,
-    const.CONF_INDOOR_HUMIDITY_ENTITY, const.CONF_BUFFER_ROOM_TEMP_ENTITY,
     const.CONF_MIXING_VALVE_WRITE_ENTITY, const.CONF_VVC_PUMP_ENTITY,
-    const.CONF_DHW_INLET_ENTITY, const.CONF_DHW_DISINFECTION_SWITCH_ENTITY,
 )
 R.check(
     "every added slot key is a slot",
@@ -8514,10 +8528,10 @@ R.check(
 )
 
 # #1067 W1067-G5: the pump's own disinfection switch and its observe/control
-# mode, on the hot_water_tank page. The switch is a card slot at the hot water
-# tank; the mode is a choice, not an entity, so it is none. The picker offers
-# the two writable flag domains, not the read-only ones, because control mode
-# turns it on and off.
+# mode, on the hot_water_tank page. Neither is a card slot (the unpublished
+# register below names why for the switch); the picker offers the two
+# writable flag domains, not the read-only ones, because control mode turns
+# it on and off.
 _dis_flow = options(FakeEntry(options={const.CONF_TIBBER_TOKEN: "t"}))
 _dis_flow.hass = FakeHass()
 _dis_schema = asyncio.run(_dis_flow.async_step_hot_water_tank(None))["data_schema"]
@@ -8531,8 +8545,8 @@ for _key in (const.CONF_DHW_DISINFECTION_SWITCH_ENTITY, const.CONF_DHW_DISINFECT
         "a required field here would break every existing install on save",
     )
     R.check(
-        f"{_key} is a card slot exactly when it names an entity",
-        (_key in topology.ASSIGNABLE_KEYS) == _key.endswith("_entity"),
+        f"{_key} is options-only, not a card slot",
+        _key not in topology.ASSIGNABLE_KEYS,
     )
 R.check(
     "the disinfection switch can be cleared again once set",
