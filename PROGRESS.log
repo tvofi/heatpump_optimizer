@@ -1,3 +1,4 @@
 1797426598 INIT r11-replay-cost-class-rule-rev3
 1797426608 HB alive
 1797426613 INBOX acked through 1
+1797426629 CKPT read verdict 57c675c5 + CMD 1; starting rev2 measurement snapshot cc8d15e60996
