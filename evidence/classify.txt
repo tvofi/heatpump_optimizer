@@ -1,3 +1,11 @@
-RED a2453ea7bdbba914d4f27fb772c869ece7d13eaa pending: gate red: none introduced: 2
-INTRODUCED Show a planted owner-only canary reaching no public path of the audit pipeline
-INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures
+WAIT c330432a54109459ff6a9d16ee04c03f4b2eda9b pending: gate red: none
+rc=3
+06:15:28 rc=3 WAIT c330432a54109459ff6a9d16ee04c03f4b2eda9b pending: gate red: none
+06:16:30 rc=3 WAIT c330432a54109459ff6a9d16ee04c03f4b2eda9b pending: gate red: none
+06:17:31 rc=3 WAIT c330432a54109459ff6a9d16ee04c03f4b2eda9b pending: gate red: none
+06:18:33 rc=3 WAIT c330432a54109459ff6a9d16ee04c03f4b2eda9b pending: gate red: none
+06:19:34 rc=3 WAIT c330432a54109459ff6a9d16ee04c03f4b2eda9b pending: gate red: none
+06:20:36 rc=3 WAIT c330432a54109459ff6a9d16ee04c03f4b2eda9b pending: gate red: none
+06:21:37 rc=3 WAIT c330432a54109459ff6a9d16ee04c03f4b2eda9b pending: gate red: none
+06:22:39 rc=3 WAIT c330432a54109459ff6a9d16ee04c03f4b2eda9b pending: gate red: none
+06:23:40 rc=3 WAIT c330432a54109459ff6a9d16ee04c03f4b2eda9b pending: gate red: none
