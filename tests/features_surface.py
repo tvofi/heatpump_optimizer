@@ -2913,6 +2913,9 @@ def _hs_r3_spans():
             c = _hs_ns(_pending_prediction={"when": t0, "space_power": 1.0, "dhw_power": 2.0})
             span = _hs_cm._settlement_span(c, "opening", t0)
             out.append((i * 0.05, span is not None, _hs_cm.pairs_interval(i * 0.05), span and span.power))
+        _hs_dt.freeze(t0 + timedelta(minutes=15))  # a paired settlement whose opening is stamped now spans nothing
+        out.append((0.25, _hs_cm._settlement_span(_hs_ns(_pending_prediction={"when": t0}), "opening",
+                                                  t0 + timedelta(minutes=15)) is not None, False, None))
     finally:
         _hs_dt.freeze(None)
     return out
