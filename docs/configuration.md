@@ -105,7 +105,7 @@ whose controller takes nothing over MQTT never touches the topics.
 
 ### 3 · The finish menu — Finish setup now?
 
-After the optional sensors the flow asks **Finish setup now?** with three answers, drawn in the diagram above: **Quick setup (recommended)**, **Continue setup** and **Finish setup now**. Quick setup and its pre-fill return to this menu; Continue setup runs the screens numbered 4 to 7 below; Finish setup now goes to the review. Nothing else on this menu has fields of its own.
+After the optional sensors the flow asks **Finish setup now?** with four answers when adding a fresh entry: **Quick setup (recommended)**, **AI setup assistant**, **Continue setup** and **Finish setup now**. **Quick setup** and its pre-fill return to this menu; **AI setup assistant** exports a redacted setup brief and parses a pasted `hpo-suggest/1` JSON answer to pre-fill **Quick setup** with suggested values (suggestions may be wrong, you review them before saving, and comfort and hot-water temperatures are never proposed); **Continue setup** runs the screens numbered 4 to 7 below; **Finish setup now** goes to the review. Nothing else on this menu has fields of its own.
 
 ### The Quick setup screen
 
@@ -160,6 +160,14 @@ empty skips the screen. Where each suggestion comes from is listed under
 | Capacity limited (night mode) | read from the device | Suggested only while the slot is empty. |
 | Fault alarm | read from the device | Suggested only while the slot is empty: the Tuya integration's *Fault Alarm*, the GCHV Modbus package's *HP Alarm*. Keeping it brings the install under the readers of that slot: learning pauses while the pump reports a fault, and a duty-switch measurement with a fault in it is discarded. With *Fault hold* on, a fault on for 10 minutes suspends actuation (see [A pump that reports a fault](#a-pump-that-reports-a-fault)). The GCHV alarm registers also report non-blocking warnings, and *HP Alarm* reads on for those too. |
 | Fault text | read from the device | Suggested only while the slot is empty, as a one-entity list: the Tuya integration's *Fault Description*. A GCHV package's four alarm sensors are not suggested; pick them on **Heat pump telemetry**. |
+
+### The AI setup assistant screen
+
+Available from **Finish setup now?** when adding a new entry (see [AI setup assistant](#ai-setup-assistant) for disclaimers, privacy scope, and model guidance).
+
+| Setting | Default | What it means |
+|---|---|---|
+| Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON reply from an external AI assistant to pre-fill **Quick setup** with suggested values, or leave empty to return to **Finish setup now?**. |
 
 ### 4 · Temperature settings
 
@@ -367,6 +375,7 @@ control, described once here rather than twenty-four times below:
 | Transfer fees and contract | DSO product, per-kWh fees, the fixed-contract comparison |
 | Scenario savings | Optional counterfactual savings comparison against a built-in template or external price integration |
 | Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
+| AI setup assistant | Copy a redacted brief to an external assistant and review pasted `hpo-suggest/1` suggestions before saving |
 | Reset to factory defaults | The settings, the learned values, or both, back to a fresh installation; undone by `restore_learned_snapshot` |
 
 ### Your system, as configured
@@ -1585,6 +1594,21 @@ nothing over MQTT never touches these topics. See
 | Most writes a day to a stored parameter | 12 | 0–48 | Kind persistent only: writes in one local day, the write back on off included, one always kept for it; 0 or 1 writes nothing. 12 rests partly on forum figures and estimates; see [heat-curve.md](heat-curve.md#kind-persistent-a-stored-curve-parameter). |
 | Least time between writes to a stored parameter | 60 min | 15–360, 15 steps | Kind persistent only: after a write, the next waits at least this long. 60 min is an estimate of three radiator response times. |
 
+### AI setup assistant
+
+Copies a redacted configuration brief and prompt for an external AI assistant and lets you paste back up to 12 `hpo-suggest/1` JSON suggestions. Suggestions are reviewed individually before saving, and every page's own validation and save sequence runs atomically before any option changes.
+
+- **Suggestions may be wrong.** Verify every proposed value against your house and plant before saving.
+- **You review every change.** Leaving the review form unchanged or clearing proposed fields writes nothing.
+- **What leaves Home Assistant (copy/paste).** Only the redacted brief and prompt leave Home Assistant to whichever assistant you paste them into — never your Tibber token, entry name, coordinates, entity IDs, or personal entities.
+- **No comfort or hot-water temperatures.** Comfort temperatures and domestic hot-water temperature set-points are never proposed (`not-suggestible`).
+
+| Setting | Default | What it means |
+|---|---|---|
+| Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON object from your external AI assistant (at most 12 items) and submit to review each proposed change. Leave empty to return to Advanced settings. |
+
+As cited capability guidance (estimated, not a measured floor in this repository): any assistant producing one `hpo-suggest/1` JSON object works for copy/paste; for local or self-hosted models, size at least an 8k-token context window (estimated at ~3 bytes per token for the 12 kB prompt-plus-brief cap) and ~7B-parameter class or larger for JSON schema reliability.
+
 ### Reset to factory defaults
 
 Returns the entry to the state of a fresh installation. Pick the scope and
@@ -1681,20 +1705,24 @@ feeding the buffer tank — its heat is folded in rather than stored separately.
 
 ## Services
 
-16 services are registered under the `heatpump_optimizer` domain. The twelve
+18 services are registered under the `heatpump_optimizer` domain. The fourteen
 that act on a specific config entry also accept an `entry_id`: optional on
-eleven, where omitting it applies the call to every loaded entry, which is what a
-single-heat-pump install wants, and required on `factory_reset`. Of those twelve,
+thirteen, where omitting it applies the call to every loaded entry (or requires
+`entry_id` on `export_tuning_brief` and `suggest_settings` when multiple entries
+are loaded), and required on `factory_reset`. Of those fourteen,
 `assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect`,
 `factory_reset` and `set_thermal_parameters` write configuration back into the entry —
 `debug_collect`'s start turns the collection option on, which reloads the
-entry — and the other six act on the running coordinator. `run_optimization`,
-`set_away`, `set_mode` and `simulate_plan` always act on every loaded entry.
+entry — `export_tuning_brief` and `suggest_settings` are read-only AI setup
+assistant actions (staging at most an in-memory proposal), and the other six
+act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
+`simulate_plan` always act on every loaded entry.
 
-Eight services need an administrator: `set_thermal_parameters`,
+Ten services need an administrator: `set_thermal_parameters`,
 `apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
 `debug_collect` (all three of its actions, `status` included),
-`reset_heat_loss_learners` and `restore_learned_snapshot`. A call from a
+`reset_heat_loss_learners`, `restore_learned_snapshot`,
+`export_tuning_brief` and `suggest_settings`. A call from a
 logged-in user who is not an administrator fails with *Unauthorized* and
 changes nothing; a call with no user — an automation, a script — runs as
 before. The other eight are open to every user.
@@ -1722,6 +1750,8 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `diagnose_interval` | `entry_id` | optional |
 | `debug_collect` | `action` (required), `entry_id` | optional |
 | `set_boost` | `channel` (required), `duration` or `extend`, `active`, `block`, `entry_id` | — |
+| `export_tuning_brief` | `entry_id` | always |
+| `suggest_settings` | `answer` (required), `stage`, `entry_id` | always |
 
 **`run_optimization`** fetches prices and weather and re-solves the 24-hour plan
 immediately. The **Optimize Now** button does the same thing. A run that cannot
@@ -1902,6 +1932,10 @@ the stored collection larger, and the whole collection is rewritten once an
 hour: on an entry reading about 27 sensors that is roughly 11 to 17 MB written
 on its seventh day, against under 2 MB without the minute readings, so leave
 the option off when no bug report needs it.
+
+**`export_tuning_brief`** (administrator only, returns response) builds and returns the redacted configuration brief and prompt (`brief`, `prompt`, `entry_id`) for an entry without modifying any option, entity, or store. Accepts an optional `entry_id` (required when more than one entry is loaded).
+
+**`suggest_settings`** (administrator only, returns response) parses and validates an `hpo-suggest/1` JSON `answer` against the entry's active suggestible catalog and plant-shape guard without writing options or store files. Accepts `answer` (required), optional `entry_id`, and `stage` (boolean, default `false`); when `stage` is `true` and accepted changes exist, holds them in memory for 5 minutes for one single-use review upon opening **Configure**.
 
 ---
 

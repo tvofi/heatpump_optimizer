@@ -252,6 +252,10 @@
      "Quick setup (recommended)"
     ],
     [
+     "assistant_setup",
+     "AI setup assistant"
+    ],
+    [
      "temperature",
      "Continue setup"
     ],
@@ -1001,6 +1005,10 @@
     "Heat curve control"
    ],
    [
+    "assistant",
+    "AI setup assistant"
+   ],
+   [
     "factory_reset",
     "Reset to factory defaults"
    ]
@@ -1172,6 +1180,17 @@
  },
  "_seeded": {
   "all_settings": {},
+  "assistant": {
+   "assistant_answer": {
+    "config": {
+     "multiline": "True",
+     "type": "'text'"
+    },
+    "default": "''",
+    "required": "Optional",
+    "selector": "TextSelector"
+   }
+  },
   "away": {
    "after_save": {
     "config": {
@@ -4433,6 +4452,17 @@
   }
  },
  "all_settings": {},
+ "assistant": {
+  "assistant_answer": {
+   "config": {
+    "multiline": "True",
+    "type": "'text'"
+   },
+   "default": "''",
+   "required": "Optional",
+   "selector": "TextSelector"
+  }
+ },
  "away": {
   "after_save": {
    "config": {
