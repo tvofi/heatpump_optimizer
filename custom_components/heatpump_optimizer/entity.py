@@ -217,7 +217,7 @@ def _finite(value: Any) -> Any:
     runs over every published attribute on every write, on the event loop,
     and was the largest share of a replay cycle's loop-thread CPU. A subclass
     (``np.float64`` among them) is not its base's exact type, so it falls
-    through to the ``isinstance`` chain below, and every value maps as before.
+    through to ``_finite_foreign``, and every value maps as before.
     """
     kind = type(value)
     if kind is float:
@@ -228,6 +228,13 @@ def _finite(value: Any) -> Any:
         return {key: _finite(item) for key, item in value.items()}
     if kind is list:
         return [_finite(item) for item in value]
+    return _finite_foreign(value)
+
+
+def _finite_foreign(value: Any) -> Any:
+    """``_finite`` for a value of no exact built-in type it matches: numpy
+    arrays and scalars unwrapped, subclasses of float, dict and list, and
+    tuples, by ``isinstance`` in that order; anything else unchanged."""
     if isinstance(value, np.ndarray):
         return _finite(value.tolist())
     if isinstance(value, np.generic):
