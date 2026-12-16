@@ -1,50 +1,23 @@
-Fix review: merge 249f4f503b7262bebe4db6baed646399026657e7
+Fix review: merge 1ace291d7b54246066494f2f9aa9ece0a23eca8e
 
-bus-nonce: 3aa2699f4a87813faa6c11e599e2bb4d
+bus-nonce: aab9c03e633ae705877b03baa9dd1815
 pending-ci: gate
 
-Round 3 review of PR #4175. This is a delta round over the reviewed head 5f7c80ee43938923fb3a9a7f183bf756d5526ed8, whose verdict was `merge`. Merge base: c2661b8329e35a662b0e2282c87f9cb5cbfbbfaf.
-
-## Scope
-
-The delta `git diff 5f7c80ee43 249f4f503b` has three parts:
-- seven merges;
-- `4d73ab4dfd`, which rejoins two lines in `config_flow.py` and `coordinator.py`;
-- `966125d238`, which adds the PR's five card keys to the fi, nb and da tables in `www/heatpump-optimizer-card.js`.
-
-Six merges are git-resolved: `git merge-tree --write-tree <p1> <p2>` equals the merge's tree for bc6bb0a3c1, 1e28fad385, cad558e7b2, 7842e1cdc4, 0ca06a5c7e and 249f4f503b. One merge is hand-resolved: `10acfc344b`, main faedc1c7cf into 7842e1cdc4. Its conflicts are in:
-- `config_flow.py`, `coordinator.py`, `flow_lift.py` and `flow_meter.py`;
-- strings and en/de/sv;
-- `tests/config_flow_steps.py`.
-
-The resolution also adds this PR's option keys to main's new `da.json`, `fi.json` and `nb.json`. The body's `## Head` lists exactly these hunks.
-
-The widening is limited to the production code in that resolution, which could put reviewed code at a non-obvious risk:
-- the metering page's refusal chain, `config_flow.py:3528-3529` at the head;
-- `observe_water`'s merged signature and body, `flow_meter.py:337-360`;
-- the coordinator's one call, `coordinator.py:6647-6648`;
-- `FlowCurveBias`'s merged fields, `flow_lift.py:148-161`.
-
-The risk: one side's refusal, field or `cooling` argument is silently dropped or shadowed. I read all four. Both sides are kept, `observe_water`'s body calls `observe_temps(..., house_heat_kw=read_house_heat_kw(reader, config, cooling))` and then `observe_cop(...)`, and the `cooling=` keyword follows the positional `meter`, `power_kw`.
+Raise: no-payment-exists -- `class_excess_loc` 16825 -> 16826 (+1) and `module_excess_loc` 21533 -> 21568 (+35), measured by `python3 tests/structure.py` at this head (merge base f5c94d305a = origin/main, so the head is its own merge with main; `ev/structure.txt`); `max_class_loc` reads 7542, main's value, no longer raised. Payments: (1)-(6) taken in earlier rounds; (7) `flow_meter.cop_scale_step`, the payment the previous verdict named, taken at 46f258afed, paying -10 on each of the three rows; (8) moving the four keys out of `const.py` refused soundly (each read by config_flow, thermal_model.probe_install, flow_meter and the coordinator; a shared key lives in `const.py`); (9) const.py +10 is four keys, one default, two max-age entries and one three-line comment that is the only place the switch's off behaviour is stated; (10) config_flow.py +9 is five import names, three `_OPTION_FIELDS` rows and one refusal clause, payable only by joining lines (a formatting move); (11) thermal_model.py +12 is three probe fields, `reads_cop`, two hoisted locals in `probe_install` read twice each, and field docstrings, already net of the two fields payment (4) removed; (12) coordinator.py +4 is imports, the freeze key and the fold wiring, plus the one helper docstring line (+1 class_excess_loc). My hunt for a missed payment: `flow_meter.py` is 368 lines, under MODULE_LOC_LIMIT 2000, so moving code there would pay module_excess_loc for free, but the only movable residual logic is `InstallCapability`'s fields/properties and `probe_install`, which own the install probe in thermal_model; moving them would split one dataclass across modules, worse architecture, not better. No remaining payment improves the code.
 
 ## Evidence
 
-- Hand mutants on the resolution, each applied alone to a `git archive` of the head (`ev/mut_*.diff`, `ev/mutants.txt`):
-  - A: drop `cop_entity_needs_power` from the chain. `tests/config_flow_steps.py` reads `1 of 827 checks FAILED`, "a COP sensor without a power meter or a heat counter is refused ...".
-  - B: drop `house_meter_refusal`. `2 of 827 checks FAILED`, "clearing house_supply_temp_entity while the house flow sensor stays set is refused ..." and the return-temperature twin.
-  - C: drop `cooling=` from the coordinator's `observe_water` call. `tests/features_model.py` reads `1 of 165 ... FAILED`, "the cycle refuses the house meter's heat while the pump reads a cooling mode", with `{'heat': 5.22, 'cool': 5.22}`. `tests/features_inputs.py` stays green under C, so the kill is `features_model.py`'s.
-  - Null at the head: `config_flow_steps` `ALL 827 checks PASSED`, `features_model` `ALL 165 ... PASSED` (`ev/null_*.txt`).
-- Vacuous probe (`proto/vacuous-probe`), base c2661b8329, live PR body: `VACUOUS-PROBE: FAIL -- ... rule A 0, B 0, C 15 (16 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.txt`). The body does record these sites (`## Mutation proof`), but in grouped form (`coordinator.py` 1230, 3347, ...), which the probe does not parse. Only `coordinator.py:5310` appears as a `file:line` key, and it is the one site the probe does not list.
-- I re-ran all 16 sites myself at this head: `mutant_run.py --probe --diff c2661b8329...HEAD --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_inputs.py'`, one `--mutant '<file>:<line> LINE_REVERT'` per site, run in a worktree at 249f4f503b. Result: `16 PROOF ... killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit`, rc=0 (`ev/probe16.txt`). No mutant survives, so step 1 has no survivor to list (`survivor_list.py`). The probe's C lines are a gap in the body's format, recorded under Findings.
-- Merge with main: `git merge-tree --write-tree origin/main 249f4f503b` exits rc=0 at origin/main 13ff565ec0. Its stderr reads `MERGE-CLAIM: resolved tests/golden/claimed_drift.txt` and `LEDGER-MERGE: resolved` (`ev/merge_tree.txt`). GitHub's `mergeable_state: dirty` is that claim-file conflict, which the driver resolves (step 13), so it is not a block.
-- Claims, VERSION, manifest and notes heading: `git diff c2661b8329...249f4f503b` is empty for `VERSION`, `manifest.json` and `RELEASE_NOTES.md`. The only claim-file line is the PR's own `config_flow` claim, unchanged from the reviewed rounds (`ev/version_claims.txt`).
-- Head: REST `pulls/4175` reads head 249f4f503b7262bebe4db6baed646399026657e7, which the body's `## Head` names.
-- Previous verdict's findings: one note only (root-cause-answered), carried as dismissed. Nothing is open.
-- CI: `python3 tools/audit/seat/merge_train.py classify 249f4f503b7262bebe4db6baed646399026657e7 --pr 4175` re-run every ~75 s from 07:21 to 07:52 UTC, exit 3 every time, last line `WAIT 249f4f503b7262bebe4db6baed646399026657e7 pending: gate red: none` (`ev/classify_log.txt`). No red at this head. Only `gate` is pending, so it goes on the `pending-ci:` line. The relay posts the verdict only once CI is green at this head.
-- Kernels: no `--kernels` run in this round. The delta's production code is the merge resolution's argument plumbing and refusal chain, not a solve, and the killing scripts above are float-free config and flag checks.
-- Round 1 harness figures (`dev/audit/harnesses/r11_cop_source.py`) are not re-taken. Mutants A to C show the resolution keeps both sides' behaviour, and the PR's own production hunks are unchanged outside the resolved lines.
-
-## Findings
-
-- Note: body-format: the live body's `## Mutation proof` lists the 16 LINE_REVERT sites in grouped form (`coordinator.py` 1230, 3347, ...), which `vacuous_probe.py` cannot read: at this head it prints `FAIL ... C 15`. Re-run by the reviewer at 249f4f503b, all 16 read `PROOF` (`ev/probe16.txt`), so no mutant is vacuous. The round note reads a rule-C line as a block. Under fix-review.md C5, a gap in the body that hides no surviving mutant is paperwork and becomes a note; this conflict is recorded as pending owner confirmation. Carry: dismissed: substance verified by the reviewer's 16 PROOF run at this head; re-keying the sites as `file:line` lines is the body owner's edit
-- Note: seat-comms: `seat_comms.sh loop 600` was stopped at the harness's background time limit during the CI wait. Heartbeats after that were not sent; ckpt and inbox ran at each step. Carry: dismissed: host limits of this seat
+- RESULT review scope: delta over 81b547365806 (packet `## Review scope: delta`). The branch's own commits in the range: 46f258afed (payment), b35980529b (test), c4fcd97b10 (ledger pins), 57c8ed3224 (test), merges 3a210136e6 / de818fd2c8 / 8bf090a8ae / 1ace291d7b; the rest is main.
+- RESULT metric-gamed resolved? yes. The payment the previous verdict named is in the diff verbatim: `coordinator.py` `_fold_cop_evidence`'s 11-line EWMA step and clip replaced by `cop_scale_step(self._cop_scale, target_scale, COP_LEARNING_ALPHA, COP_LEARNING_MAX_STEP)`; `flow_meter.cop_scale_step` is pure; the constants stay in coordinator and are passed. Float order unchanged: `(1.0 - alpha) * cop_scale + alpha * target_scale` clipped to `cop_scale -/+ cop_scale * max_step`, the original's expressions in the original order. `max_class_loc` back to 7542 (main's), no raise.
+- RESULT `PYTHONPATH=tests/hastub python3 tests/features_inputs.py` at head: `ALL 96 FEATURE CHECKS (inputs) PASSED`; `tests/guard_pins.py`: `ALL 602 GUARD PIN CHECKS PASSED` (`ev/head_features_inputs.txt`, `ev/head_guard_pins.txt`).
+- RESULT mutation proof (my own mutants, each applied alone to the head worktree, then restored; `ev/mut_*.txt`): `step = max_step` (step-absolute) KILLED by features_inputs (`(2.05, 1.95, 2.05)`); clip dropped KILLED (`(2.2, 1.8, 2.05)`); `return float(cop_scale)` KILLED (4 checks); alpha swapped KILLED; upper bound widened 10x KILLED; call-site swap of COP_LEARNING_ALPHA / COP_LEARNING_MAX_STEP survives features_inputs but KILLED by tests/guard_pins.py (1 of 602). The two ledger pins c4fcd97b10 adds (CLAMP_DROP, RETURN_DEL, killed by features_inputs) agree with these runs.
+- RESULT 57c8ed3224 (test-only): `tests/config_flow_steps.py` at head `ALL 880 checks PASSED`; with the `"COP sensor"` pair deleted `1 of 880 checks FAILED`, `[unflipped 2 of 10]`, the figure the body quotes.
+- RESULT `vacuous_probe.py` (proto/vacuous-probe) at head vs f5c94d305a with the PR body: `VACUOUS-PROBE: PASS -- 9 changed production file(s); rule A 0, B 0, C 0 (17 line revert(s), 0 hand-owed)`.
+- RESULT archscore: `python3 tools/audit/archscore/score.py --diff f5c94d305a` at head: `Architecture score: dS +0.0012 IMPROVES`, `coord_footprint 2483 -> 2481`. The body quotes `2485 -> 2483` against the older base cf026a6036; the dS is identical, and the absolute figures moved with main, not the PR.
+- RESULT structure: `class_excess_loc=16826`, `max_class_loc=7542`, `module_excess_loc=21568`, all `ok` at their budgets, rc 0.
+- RESULT claims: `env_drift.py --claims-only f5c94d305a`: `claims hygiene: ... ok`. `closure.py no-copies`: rc 0, `no test file defines a symbol production also defines`.
+- RESULT VERSION, manifest version and RELEASE_NOTES heading untouched against the merge base.
+- RESULT merge: `git merge-tree --write-tree origin/main 1ace291d7b` exit 0; origin/main equals the merge base f5c94d305a.
+- RESULT the previous `root-cause-unanswered: tests / closures` is answered in the body's `## Red checks`: cause (`slab_seed.kept` from main's #4239 colliding with `tests/debug_collect.py`'s `kept`), cheaper detector named (`closure.py no-copies`, under a second, skipped by `PREPR_SKIP_CLOSURES=1`), repaired by main's `kept_ring`, which the head carries. no-copies is rc 0 at this head.
+- RESULT D12: the delta's production change is a behaviour-preserving extraction; it reaches no new axis, and the matrix reviewed at 81b54736 stands. Widening: none; the extraction puts no reviewed code at a risk CI would miss (the mutants above and guard_pins pin it).
+- RESULT live checks at head 1ace291d7b (check-runs API, 07:04Z, `ev/checks.txt`; owed set `ev/owed_reds.txt`): every completed run green or skipped except `budget-raise-gate / budget-raise-gate` (owed, failure): it is the raise's approval, which the orchestrator gives under mandate 6893738184 after this verdict (`Raise: no-payment-exists` above); the body answers it. `tests / coverage` and `tests / mutation` still in progress. `merge_train.py classify 1ace291d7b --pr 4175` polled 06:32Z-07:04Z, every read `WAIT 1ace291d7b54246066494f2f9aa9ece0a23eca8e pending: gate red: none` (rc 3; `ev/classify_final.txt`), so the verdict carries `pending-ci: gate`. PR head re-read at 07:04Z: still 1ace291d7b.

@@ -102,6 +102,23 @@
   ok   comfort band: comfort_outside_band (night) stores nothing
   ok   after its temperature error the same flow finishes
 
+-- comfort band: every rule at its own edge
+  ok   comfort band edge: night above day refused
+  ok   comfort band edge: day and night on the minimum pass
+  ok   comfort band edge: night on the minimum passes
+  ok   comfort band edge: day on the maximum passes
+  ok   comfort band edge: night below a minimum at the selector top refused
+  ok   comfort band edge: night below a minimum above the selector top exempt
+  ok   comfort band edge: weekend night equal to weekend day passes
+  ok   comfort band edge: weekend day starting at its end refused
+  ok   comfort band edge: weekend day and night on the minimum pass
+  ok   comfort band edge: weekend night on the minimum passes
+  ok   comfort band edge: weekend day on the maximum passes
+  ok   comfort band edge: weekend day and night on the maximum pass
+  ok   comfort band edge: weekend night below the band refused
+  ok   comfort band edge: weekend night below a minimum at the selector top refused
+  ok   comfort band edge: weekend night below a minimum above the selector top exempt
+
 -- reauth: refused, unreachable, then fixed
   ok   the reauth flow opens on a one-field confirm form
   ok   the refused old token is invalid_tibber_token, not a network error
@@ -295,11 +312,11 @@
   ok   clearing house_flow_meter_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears house_flow_meter_entity (the old path)
   ok   an untouched entities_metering page keeps house_supply_temp_entity
-  FAIL clearing house_supply_temp_entity while the house flow sensor stays set is refused and keeps it  [errors=None stored None]
+  ok   clearing house_supply_temp_entity while the house flow sensor stays set is refused and keeps it
   ok   after its entities_metering error the same flow finishes
   ok   clearing house_supply_temp_entity with the house flow sensor clears both
   ok   an untouched entities_metering page keeps house_return_temp_entity
-  FAIL clearing house_return_temp_entity while the house flow sensor stays set is refused and keeps it  [errors=None stored None]
+  ok   clearing house_return_temp_entity while the house flow sensor stays set is refused and keeps it
   ok   after its entities_metering error the same flow finishes
   ok   clearing house_return_temp_entity with the house flow sensor clears both
   ok   an untouched entities_pump page keeps heat_pump_mode_entity
@@ -326,6 +343,9 @@
   ok   an untouched entities_pump page keeps heat_pump_backup_heater_entity
   ok   clearing heat_pump_backup_heater_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears heat_pump_backup_heater_entity (the old path)
+  ok   an untouched entities_pump page keeps heat_pump_duty_entity
+  ok   clearing heat_pump_duty_entity sticks once the manager validates the post
+  ok   the same clear without the schema call clears heat_pump_duty_entity (the old path)
   ok   an untouched entities_pump page keeps heat_pump_dhw_booster_entity
   ok   clearing heat_pump_dhw_booster_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears heat_pump_dhw_booster_entity (the old path)
@@ -506,6 +526,8 @@
 
 -- options: a page's save stays inside its own schema (#542)
   ok   a no-op save on the setup_overview page leaves keys it never offered alone
+  ok   a no-op save on the find_setting page leaves keys it never offered alone
+  ok   a no-op save on the all_settings page leaves keys it never offered alone
   ok   a no-op save on the comfort page leaves keys it never offered alone
   ok   a no-op save on the hot_water page leaves keys it never offered alone
   ok   a no-op save on the tuning page leaves keys it never offered alone
@@ -593,7 +615,7 @@ Invalid per-day DHW window 'x' for dhw_windows_fri (Invalid window 'x' (expected
 Invalid per-day DHW window 'x' for dhw_windows_sat (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
 Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
   ok   positive control: a non-default stored value is seen
-  .. 236 candidate key(s): 221 behave identically, 15 differ, 41 unobserved by the refresh, 89 with a named read not proven; 214 proven safe
+  .. 237 candidate key(s): 222 behave identically, 15 differ, 41 unobserved by the refresh, 91 with a named read not proven; 215 proven safe
   .. differs when stored at its default: comfort_temp_day_weekend: .after._ctx._config.comfort_temp_day_weekend: None != 21.0
   .. differs when stored at its default: comfort_temp_night_weekend: .after._ctx._config.comfort_temp_night_weekend: None != 19.5
   .. differs when stored at its default: day_end_hour_weekend: .after._ctx._config.day_end_hour_weekend: None != 22
@@ -897,6 +919,57 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   five fault-text entities are refused with their own error; null control, four save
   ok   after its entities_pump error the same flow finishes
   ok   an emptied submit clears the stored list (null control: the list was stored)
+
+-- options: the settings index lists every field each page shows, per install (#4244)
+  ok   the pages with no registry row are exactly the overview, Quick setup, the reset and the two new pages
+  ok   each of 30 installs: every registry page's index keys equal the keys the driven page renders
+  ok   each install's text page carries one line per index entry
+  ok   each install's find options are the index entries, in order
+
+-- options: a when-row is listed exactly while its page shows it (#4244, D12)
+  ok   each of the 8 predicate pairs moves its rows in the index, the text and the find options alike
+  FAIL the pairs flip every when-predicate the registry carries (none unflipped)  [unflipped 2 of 10]
+
+-- options: the find page opens a setting's own page (#4244)
+  ok   the find page is a form whose one field is a select taking free text
+  ok   a picked setting lists its one page, naming it, and that row opens the form its menu opens
+  ok   free text matching one page lists that page alone, case-folded
+  ok   free text matching several pages lists exactly those pages
+  ok   text matching nothing re-shows the form with the no-match error
+  ok   an empty submit returns to the first menu
+  ok   finding, opening and leaving writes nothing to the entry
+  ok   free text is matched against descriptions and keys too
+  ok   after its find_setting error the same flow finishes
+
+-- options: every setting as text, redacted (#4244)
+  ok   the text page is a form with no field, its text in a fenced block
+  ok   an unmapped optional slot reads empty, not dropped
+  ok   a mapped slot reads its entity id
+  ok   a submit returns to the first menu and writes nothing
+  ok   a slot showing a probe suggestion reads empty (the suggestion is shown on its page)
+  ok   a stored empty value reads the pre-filled default, as an unset key does
+
+-- options: labels, page titles and sections in each shipped language (#4244)
+  ok   in every shipped language each label and page title is that catalogue's
+  ok   a missing label falls back to the key, never raising
+  ok   a failed translation load still renders the text, in the registry's own labels
+
+-- options: what the text and the find page print is redacted (#4244)
+  ok   no token, entry name, person id, stored location or home coordinate is printed, short or long
+  ok   an entry name inside a key opens both pages and reads every value back by position
+  ok   a default drawn from the home coordinates or from a redacted key is removed from every line
+
+-- options: the settings index follows the registry and the stored values (#4244)
+  ok   a row dropped from the registry leaves the index and the text
+  ok   one changed option changes its own line and no other
+
+-- options: the text page's page and section headings (#4244)
+  ok   one heading per page, behind 'Advanced settings' on the advanced menu, and one per section, in order
+  ok   a non-ASCII value prints as written, not escaped
+  ok   a failed translation load is logged with its traceback
+
+-- options: every optional entity slot, absent and mapped (#4244, D12)
+  ok   each of the 57 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_max_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._partload_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
@@ -953,10 +1026,10 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   the context's entry id picks its entry; no id falls back to the first
   ok   a furnace on stays True unposted; a posted None saves as False
   ok   every rendered flow error is recovered on the flow that rendered it
-RESULT flow_error_triples=60
+RESULT flow_error_triples=62
 RESULT unrecovered_flow_error_triples=0
 
-RESULT flow_checks_covered=635/637 checks
+RESULT flow_checks_covered=673/674 checks
 RESULT step_user happy=7/7 error_branches=11/11
 RESULT step_user_sensors happy=2/2 error_branches=0/0
 RESULT step_finish_setup happy=5/5 error_branches=0/0
@@ -976,8 +1049,8 @@ RESULT step_opt_init happy=5/5 error_branches=3/3
 RESULT step_opt_advanced happy=3/3 error_branches=0/0
 RESULT step_opt_setup_overview happy=4/4 error_branches=0/0
 RESULT step_opt_entities happy=53/53 error_branches=7/7
-RESULT step_opt_entities_metering happy=50/50 error_branches=4/6
-RESULT step_opt_entities_pump happy=37/37 error_branches=0/0
+RESULT step_opt_entities_metering happy=50/50 error_branches=6/6
+RESULT step_opt_entities_pump happy=40/40 error_branches=0/0
 RESULT step_opt_comfort happy=7/7 error_branches=4/4
 RESULT step_opt_hot_water happy=17/17 error_branches=9/9
 RESULT step_opt_hot_water_tank happy=11/11 error_branches=3/3
@@ -1004,4 +1077,4 @@ RESULT reconfigure_round_trips=1
 RESULT options_close_round_trips=1
 RESULT duplicate_aborts=1
 
-2 of 827 checks FAILED
+1 of 880 checks FAILED

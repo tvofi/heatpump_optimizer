@@ -87,5 +87,41 @@ No weather forecast available — using current conditions. Predictive optimizat
   ok   a counter span folds the sensor's electric-weighted mean once, at its close, weighed by the power reading or, without one, the electric counter's step; a span with no reading refuses no_cop_reading
   ok   with the COP learner off no counter span folds: every cycle and every span close reads cop_learning_off
   ok   a span frozen or refused at its close still drops its readings, so the next span folds its own alone
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-02-01T12:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+  ok   the coordinator's cycle read weighs the sensor's readings into the counter span through observe_water: its close publishes 4.5 by the power reading, by the electric counter, or by both; with neither no cycle has electricity and the span publishes none; null control, no COP sensor publishes none (review 9c643e3b7685, M2)
+  FAIL the COP scale's step is clipped to max_step times the scale, not max_step itself: at scale 2 a far target moves it to 2.1 or 1.9; null control, a target in band takes the plain EWMA step to 2.05  [(2.2, 1.8, 2.05)]
 
-ALL 71 FEATURE CHECKS (inputs) PASSED
+-- #3769 R11-RECUT-dhw-charge-heat: a charge the plan never flagged, read by its metered heat
+  ok   a charge the plan never flagged books no draw for its start dip when the counter's hot-water heat over it is the tank's net rise, with or without a mode entity, and teaches no usage hour; null control, the same readings with the heat of a real 4 K draw's refill book the draw in full and teach the hour; with no counter both book the 4 K, as before (D2-s3-08, #3769)
+  ok   a charge whose heat is the net rise plus half the fall books half the fall's draw: the balance, not a rule over the readings, decides it
+  ok   the episode books as without the counter when the counter step is coarser than the booking (5 kWh), no hot-water heat flows within DHW_CHARGE_SETTLE_HOURS of the fall, the counter goes unread at the next sample, or an away interval falls inside it; a flagged charge books none (the planned control); a wood burn books none (the fold's own skip)
+  ok   a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books what the unmetered learner books over the same readings, the 4 K in full, and teaches the hour; no partial share is taken across the cut
+  ok   a plant-frozen, away or 7 h-late sample ending the draw's own fall books nothing and teaches no hour, metered or not: ending an episode never learns the interval that ended it
+  ok   a dip spread over two samples books nothing; a one-interval charge whose reading recovers after it books nothing; a 3 K draw on the interval closing the episode books once, 3 K; a charge with more heat than the net rise and the fall books the falls one by one and no more; a charge past DHW_COOLING_MAX_SAMPLE_HOURS books as without the counter; the unmetered learner books each fall in full (null control)
+  ok   a plain draw is learned alike with and without the counter: its booking, both day-type profiles and their day counts, on a Saturday and after a charge's provisional fold
+  ok   the meter's hot-water step: an unobserved space-plan cycle the tank rose past the band over is all hot water (2 kWh), a flat one is no hot water but may have been all of it (max 2 kWh), an observed hot-water cycle is hot water flat or not; a counter not declared to see the hot water, or one unread at the previous cycle, gives none, as does a caller that does not say (the default) and a meter that never read; a counter that did not move is a step of none
+  ok   a counter unread at the previous cycle gives no step even when it reads now and has risen since its last read two cycles back; read at every cycle, the last cycle's 2 kWh is its step
+  ok   an unflagged fall is held, an unheated interval ending exactly DHW_CHARGE_SETTLE_HOURS after it joins the wait, and the next unheated one releases all three as booked without the counter
+  ok   the coordinator's cycle read gives the learner the counter's hot-water step where the counter is declared to see the hot water; not declared, or with the immersion element on, none
+  ok   the coordinator's cycle hands the DHW learner the counter's hot-water step once it read at two cycles and is declared to see the hot water (2 kWh over a flat tank: none evidenced, all of it possible); a counter not declared to see it hands none, and the first cycle none
+
+-- R11-OUTSIDE-HYBRID-SOURCE-P2 part E (#4001, Markus8510): the external-heat slot read by its unit
+  ok   part E: a W or kW power reading in the external-heat slot is accepted, unit carried, not range-gated as a flue temperature (#4001)
+  ok   part E: a temperature reading is still gated at FLUE_RANGE_C, in degC and in degF converted (#4001)
+  ok   part E null control: a unitless reading is gated at FLUE_RANGE_C as before (#4001)
+  ok   part E: FLUE_RANGE_C's upper end is inside the window, a hair above it is not (#4202)
+  ok   part E: a power sensor reads on above 100 W: 12 kW and 12000 W on, 31 W and 0.031 kW of standby off (#4001)
+  ok   part E: a unitless 0/1 reads off/on; any other unitless number is a flue probe exactly as before (12 off, 45 and 900 on) (#4001)
+  ok   part E: a degC flue probe reads as before, a degF one converted once, and an energy unit reads nothing (#4001)
+  ok   part E null control: an absent or unavailable slot reads nothing, as before (#4001)
+
+-- a stale reading keeps its value and withholds its ok_value, at every coordinator site (R11-D3-PINS-ok-value)
+  ok   census precondition: every coordinator ok_value line is a dhw/buffer reading or an inline read of a census key by the census's read, and every census key's read applies an age limit
+  ok   a reading past its age limit is stale, keeps its value, and its ok_value is None, on every key the coordinator reads ok_value from (R11-D3-PINS-ok-value)
+  ok   null control: a fresh reading on the same keys is ok and its ok_value equals its value
+
+1 of 96 FEATURE CHECKS (inputs) FAILED
