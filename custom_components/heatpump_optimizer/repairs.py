@@ -6,7 +6,6 @@ test must ``import repairs`` or the file is an orphan and forces MODE: FULL.
 """
 from __future__ import annotations
 
-import importlib
 from typing import Any
 
 import voluptuous as vol
@@ -15,6 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
 
+from . import scenario_offer
 from .const import (
     CONF_SCENARIO_CURRENCY_FACTOR,
     CONF_SCENARIO_ENTITY,
@@ -29,10 +29,6 @@ from .inputs import write_setpoint
 from .issues import clear_issue
 from .price_model import price_feed
 from .setpoint_check import ISSUE_DHW, ISSUE_SPACE
-
-
-def _scenario_offer() -> Any:
-    return importlib.import_module(".scenario_offer", __package__)
 
 
 class DhwSetpointRepairFlow(RepairsFlow):
@@ -79,12 +75,11 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
     async def _apply_connect(
         self, entry: Any, user_input: dict[str, Any], feed_cur: str
     ) -> dict[str, str]:
-        offer = _scenario_offer()
         entity_id = user_input.get(CONF_SCENARIO_ENTITY)
         factor = finite_float(user_input.get(CONF_SCENARIO_CURRENCY_FACTOR))
         if factor is None or not (0.001 <= factor <= 1000.0):
             return {CONF_SCENARIO_CURRENCY_FACTOR: "scenario_invalid_number"}
-        errors: dict[str, str] = offer.validate_entity_selection(
+        errors: dict[str, str] = scenario_offer.validate_entity_selection(
             self.hass, entity_id, SCENARIO_SOURCE_EXTERNAL, feed_cur, factor
         )
         if errors:
@@ -99,13 +94,12 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
             }
             self.hass.config_entries.async_update_entry(entry, options=new_opts)
             await self.hass.config_entries.async_reload(entry.entry_id)
-        await offer.async_mark_accepted(self.hass, connect=True)
-        clear_issue(self.hass, offer.ISSUE_EXTERNAL_OFFER)
+        await scenario_offer.async_mark_accepted(self.hass, connect=True)
+        clear_issue(self.hass, scenario_offer.ISSUE_EXTERNAL_OFFER)
         return {}
 
     def _offer_schema(self, user_input: dict[str, Any] | None) -> vol.Schema:
-        offer = _scenario_offer()
-        cands = offer.candidate_external_entities(self.hass)
+        cands = scenario_offer.candidate_external_entities(self.hass)
         given = user_input if isinstance(user_input, dict) else {}
         default_ent = given.get(CONF_SCENARIO_ENTITY) or (cands[0] if cands else None)
         default_factor = given.get(CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR)
@@ -121,16 +115,15 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
                 vol.Optional(
                     CONF_SCENARIO_ENTITY,
                     description={"suggested_value": default_ent} if default_ent else None,
-                ): offer.entity_selector(self.hass, {CONF_SCENARIO_SOURCE: SCENARIO_SOURCE_EXTERNAL}),
-                vol.Optional(CONF_SCENARIO_CURRENCY_FACTOR, default=default_factor): offer.currency_factor_selector(),
+                ): scenario_offer.entity_selector(self.hass, {CONF_SCENARIO_SOURCE: SCENARIO_SOURCE_EXTERNAL}),
+                vol.Optional(CONF_SCENARIO_CURRENCY_FACTOR, default=default_factor): scenario_offer.currency_factor_selector(),
             }
         )
 
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
-        offer = _scenario_offer()
-        entry = offer.target_hpo_entry(self.hass, self.data)
+        entry = scenario_offer.target_hpo_entry(self.hass, self.data)
         merged = (
             {**(getattr(entry, "data", {}) or {}), **(getattr(entry, "options", {}) or {})}
             if entry is not None
@@ -141,8 +134,8 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
 
         if user_input is not None:
             if str(user_input.get("offer_action") or "connect") == "decline":
-                await offer.async_mark_declined(self.hass, connect=True)
-                clear_issue(self.hass, offer.ISSUE_EXTERNAL_OFFER)
+                await scenario_offer.async_mark_declined(self.hass, connect=True)
+                clear_issue(self.hass, scenario_offer.ISSUE_EXTERNAL_OFFER)
                 return self.async_create_entry(data={})
             errors = await self._apply_connect(entry, user_input, feed_cur)
             if not errors:

@@ -3637,7 +3637,7 @@ def _sco_lo_through(arm, first):
     _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
     _sco_lo_opt._combi_dhw_fraction = f"fraction {arm}"
     kept = getattr(_sco_om, "_arm_state", lambda o: (o._space_avail, o._dhw_requirement))(_sco_lo_opt)
-    return SimpleNamespace(objective_value=_sco_lo_scores[arm], dhw_breach_cost=0.0, arm=arm, kept=kept, dhw_shortfall_k=0.0)
+    return SimpleNamespace(objective_value=_sco_lo_scores[arm], dhw_breach_cost=0.0, arm=arm, kept=kept)
 
 
 _sco_lo_scores = {"off": 4.0, "both": 3.0, "operand": 1.0, "unpriced": 2.0}
@@ -6830,7 +6830,7 @@ import dataclasses  # noqa: E402
 
 
 def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=(), pins=None, approach=None,
-              blocked=False, gate=None):
+              blocked=False):
     """One wood_coil solve with the P1 fade-8 kW heat, every record spied; the row's verdict and records."""
     sc = dict(_WF_SC["wood_coil"])
     sc["config_overrides"] = {**sc["config_overrides"], **(config or {})}
@@ -6839,7 +6839,7 @@ def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=
     for rows in (_wf_applied, _wf_pd, _wf_builds, _wf_joints, _wf_walks, _wf_shipped):
         rows.clear()
     _cr_rec.clear()
-    _cr_rec.update(avoid_arms=[], loops=[], ranked=[], joint_space=[], off_scopes=[], force=force, gate=gate)
+    _cr_rec.update(avoid_arms=[], loops=[], ranked=[], joint_space=[], off_scopes=[], force=force)
     patches = [
         (_wf_tm.ThermalModel, "simulate_trajectory_with_dhw", _wf_sim_spy), (_wf_tm, "dhw_coil_draw_reduction", _wf_red_spy),
         (_WfPlanner, "_dhw_planner_draws", _wf_pd_spy), (_WfPlanner, "_build_dhw_requirements", _wf_build_spy),
@@ -6876,9 +6876,7 @@ def _cr_loop_builds(row):
 
 # T1: forced, the all-off arm ships its loop's last build, both P1 caps hold, and the published DHW floor
 # is that build's requirement (outer-plan-fields). Red at 45822d096a: 0.0622 K / 5.8e-4 kW, P = the entry build.
-# The hot-water gate is held open here (orchestrator ruling 2026-12-12 14:02Z): on this fixture it fires, the
-# row after this one.
-_cr1 = _cr_solve(extra=[(_wf_mod, "_off_breaches_hot_water", lambda off, descended: False)])
+_cr1 = _cr_solve()
 R.check("T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps",
         _cr1.ok[:2] == (True, True) and _cr_site(_cr1) == "_published_walk"
         and _cr1.shipped.kept[1] is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None
@@ -6921,21 +6919,15 @@ R.check("every space solve starts inside the guess band [0.5 p_min, 0.8 p_max], 
         f"raw [{float(np.min(_cr_ib_raw, initial=np.inf)):.3f}, {float(np.max(_cr_ib_raw, initial=-np.inf)):.3f}]")
 
 
-# T1 under the hot-water gate: the all-off arm's walk falls more than 0.05 K under its own requirement and the
-# descended arm's stays within it, so the gate withdraws the converged all-off arm and the descended arm ships.
-def _cr_gate_spy(off, descended):
-    out = _cr_real_gate(off, descended)
-    _cr_rec["gate"].append((off.dhw_shortfall_k, descended.dhw_shortfall_k, out))
-    return out
-
-
-_cr_real_gate = _wf_mod._off_breaches_hot_water
-_cr1g = _cr_solve(extra=[(_wf_mod, "_off_breaches_hot_water", _cr_gate_spy)], gate=[])
-R.check("T1 under the hot-water gate: the converged all-off arm, under its own hot-water requirement beside a "
-        "descended arm within it, is withdrawn and the descended arm ships",
-        [g for *_, g in _cr1g.gate] == [True] and _cr1g.gate[0][1] <= 0.05 < _cr1g.gate[0][0]
-        and len(_cr1g.loops) == 1 and _cr1g.loops[0] is not None and _cr_site(_cr1g) != "_published_walk",
-        f"gate (off K, descended K, withdrawn) {_cr1g.gate}; site {_cr_site(_cr1g)}")
+# T1 unforced: with the walk's hot-water shortfall priced (R11-D0-COMBI-DHW-BREACH-PRICE), the breaching
+# all-off arm loses to the descended arm that holds its requirement, so the descended arm ships without a
+# separate shortfall gate.
+_cr1g = _cr_solve(force=False)
+R.check("T1 unforced: the breaching all-off arm loses to a holding descended arm on breach-priced ranking",
+        _cr1g.ok[:2] == (True, True) and len(_cr1g.loops) == 1 and _cr1g.loops[0] is not None
+        and _cr1g.shipped.dhw_breach_cost == 0.0 and _cr_site(_cr1g) != "_published_walk"
+        and not hasattr(_cr1g.shipped, "dhw_shortfall_k"),
+        f"breach_cost {_cr1g.shipped.dhw_breach_cost}; site {_cr_site(_cr1g)}")
 # T1 on the D12 buffer axis: the same coil house with no buffer volume.
 _cr1nb = _cr_solve(config={"buffer_tank_volume": 0.0})
 R.check("T1 with no buffer volume: the coil's forced all-off arm ships its self-priced build within both P1 caps",
@@ -6944,11 +6936,8 @@ R.check("T1 with no buffer volume: the coil's forced all-off arm ships its self-
         f"{_cr1nb.ok[2]}; loops {len(_cr1nb.loops)}; buffer a store {_cr1nb.store}")
 
 # T2: priced stops and a start price; the all-off arm makes no priced-switch candidate (no :492 build).
-# The hot-water gate is held open as in T1: with the walk's shortfall priced (R11-D0-COMBI-DHW-BREACH-PRICE)
-# the descended arm here adopts a plan that holds its requirement, so the gate withdraws the all-off arm.
 _cr2 = _cr_solve(opt={"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0),
-                      "duty_switch_off_seconds": (501.0, 0.0)},
-                 extra=[(_wf_mod, "_off_breaches_hot_water", lambda off, descended: False)])
+                      "duty_switch_off_seconds": (501.0, 0.0)})
 R.check("T2: with priced stops the all-off arm on a coil runs no priced-switch candidate and ships its loop build",
         _cr2.ok[:2] == (True, True) and _cr_site(_cr2) == "_published_walk"
         and "off" not in _cr2.avoid_arms and _cr2.avoid_arms,
@@ -7072,19 +7061,242 @@ R.check("the self-pricing loop withdraws a walk that does not repeat and ships i
         and _cr_fx[0] is not None and _cr_fx[1] == 2 and _cr_fx[2] == "r2",
         f"moving {_cr_mv[1:]} {_cr_mv[0] is None}; fixed {_cr_fx[1:]}")
 
-# The hot-water gate and the shortfall it reads, on hand-built values. The ruling's bound is 0.05 K: the
-# all-off arm strictly over it, the descended arm at or under it. The walk's initial tank is dropped only when
-# the walk is longer than the requirement. An absent or empty input, or a walk over it, reads 0.0.
+# The shortfall helper on hand-built values. The walk's initial tank is dropped only when the walk is longer
+# than the requirement. An absent or empty input, or a walk over it, reads 0.0.
 _cr_k = _wf_mod._dhw_shortfall_k
-_cr_gate = [_cr_real_gate(SimpleNamespace(dhw_shortfall_k=o), SimpleNamespace(dhw_shortfall_k=d))
-            for o, d in ((0.06, 0.0), (0.05, 0.0), (0.06, 0.05), (0.06, 0.06), (0.04, 0.0))]
 _cr_short = [_cr_k(None, [40.0]), _cr_k([50.0], None), _cr_k([50.0], []), _cr_k([], [40.0]),
              _cr_k([50.0, 50.0], [49.0, 50.0]), _cr_k([50.0, 50.0], [40.0, 49.0, 50.5]),
              _cr_k([50.0, 50.0], [40.0, 49.0, 50.0, 30.0]), _cr_k([50.0, 50.0, 50.0], [49.0, 50.0]),
              _cr_k([50.0, 50.0], [60.0, 60.0, 60.0])]
-R.check("the hot-water gate withdraws only an all-off arm over 0.05 K beside a descended arm at or under it, "
-        "and the shortfall reads the planned steps alone",
-        _cr_gate == [True, False, True, False, False] and _cr_short == [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0],
-        f"gate {_cr_gate}; shortfall {_cr_short}")
+R.check("the shortfall helper reads the planned steps alone and returns 0.0 for absent or empty inputs",
+        _cr_short == [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0],
+        f"shortfall {_cr_short}")
+
+
+# ---------------------------------------------------------------------------
+# R11-OUTSIDE-SOLAR-FORECAST-SENSOR: planner, meter, snow and summary paths
+# ---------------------------------------------------------------------------
+R.section("R11-OUTSIDE-SOLAR-FORECAST-SENSOR: PV forecast sensors with meter, snow, planners and baselines")
+from heatpump_optimizer import const as _pvp_const  # noqa: E402
+from heatpump_optimizer import open_meteo as _pvp_om  # noqa: E402
+from heatpump_optimizer import pv as _pvp_pv  # noqa: E402
+from heatpump_optimizer import pv_forecast as _pvp_fc  # noqa: E402
+from heatpump_optimizer.dhw_planner import DhwPlanner as _PvpDhwPlanner  # noqa: E402
+from heatpump_optimizer.inputs import entry_reader as _pvp_reader  # noqa: E402
+
+_PVP_T0 = datetime(2026, 6, 15, 0, 0, tzinfo=UTC)
+_PVP_KEY = _pvp_const.CONF_PV_FORECAST_ENTITIES
+
+
+def _pvp_coord(states: dict, **cfg_over) -> Coord:
+    hass = FakeHass(states)
+    cfg = {
+        _pvp_const.CONF_WEATHER_ENTITY: "weather.home",
+        _pvp_const.CONF_PV_ENABLED: True,
+        _pvp_const.CONF_PV_PEAK_KW: 6.0,
+        _pvp_const.CONF_PV_EFFICIENCY: 0.8,
+        _pvp_const.CONF_PV_EXPORT_PRICE: 0.2,
+        **cfg_over,
+    }
+    entry = _DsFakeEntry(data=cfg)
+    _sa_dt.freeze(_PVP_T0)
+    try:
+        c = Coord(hass, entry)
+        c._prices = [
+            {"total": 1.0, "starts_at": (_PVP_T0 + timedelta(hours=h)).isoformat(), "level": "NORMAL"}
+            for h in range(24)
+        ]
+        return c
+    finally:
+        _sa_dt.freeze(None)
+
+
+def _pvp_rows(pairs):
+    return [{"start": (_PVP_T0 + timedelta(minutes=m0)).isoformat(),
+             "end": (_PVP_T0 + timedelta(minutes=m1)).isoformat(), "value": v} for m0, m1, v in pairs]
+
+
+def _pvp_call(coord: Coord, solar_rad: np.ndarray, n_steps: int) -> tuple[np.ndarray, dict]:
+    _sa_dt.freeze(_PVP_T0)
+    try:
+        return coord._pv_forecast(solar_rad, n_steps, midnight=_PVP_T0, step_offset=0)
+    finally:
+        _sa_dt.freeze(None)
+
+
+# 1. P3 removal + null control when key unset: no _pv_production attribute, legacy 5/6 summary keys.
+_pvp_null = _pvp_coord({})
+_pvp_null_s, _pvp_null_sum = _pvp_call(_pvp_null, np.full(8, 500.0), 8)
+R.check(
+    "P3 removes coordinator._pv_production and leaves the summary shape untouched when pv_forecast_entities is unset",
+    not hasattr(_pvp_null, "_pv_production")
+    and set(_pvp_null_sum) == {"forecast_production_kwh", "forecast_surplus_kwh", "surplus_hours",
+                               "peak_production_kw", "export_price"}
+    and np.allclose(_pvp_null_s, np.full(8, 2.0)),  # 500/1000 * 6.0 * 0.8 - 0.4 = 2.0
+    f"has_attr={hasattr(_pvp_null, '_pv_production')} keys={sorted(_pvp_null_sum)} s={_pvp_null_s[0]}",
+)
+
+# 2. Meter present vs absent, and g4 (meter present, key set, peak_kw == 0 -> step 0 uncapped meter).
+_pvp_fc_st = FakeState("0", unit="kW", attributes={"forecast": _pvp_rows([(0, 60, 3.0)])}, last_updated=_PVP_T0)
+_pvp_c_nometer = _pvp_coord({"sensor.fc": _pvp_fc_st}, **{_PVP_KEY: ["sensor.fc"]})
+_pvp_s_nometer, _pvp_sum_nometer = _pvp_call(_pvp_c_nometer, np.full(4, 100.0), 4)
+
+_pvp_c_meter = _pvp_coord(
+    {"sensor.fc": _pvp_fc_st, "sensor.meter": FakeState("8.5", unit="kW", last_updated=_PVP_T0)},
+    **{_PVP_KEY: ["sensor.fc"], _pvp_const.CONF_PV_PRODUCTION_ENTITY: "sensor.meter"},
+)
+_pvp_s_meter, _pvp_sum_meter = _pvp_call(_pvp_c_meter, np.full(4, 100.0), 4)
+
+_pvp_c_g4 = _pvp_coord(
+    {"sensor.fc": _pvp_fc_st, "sensor.meter": FakeState("8.5", unit="kW", last_updated=_PVP_T0)},
+    **{_PVP_KEY: ["sensor.fc"], _pvp_const.CONF_PV_PRODUCTION_ENTITY: "sensor.meter", _pvp_const.CONF_PV_PEAK_KW: 0.0},
+)
+_pvp_s_g4, _pvp_sum_g4 = _pvp_call(_pvp_c_g4, np.full(4, 100.0), 4)
+R.check(
+    "step 0 takes the meter capped at peak_kw when positive, uncapped when peak_kw is 0 (g4), and user forecast when absent",
+    np.allclose(_pvp_s_nometer, [2.6, 2.6, 2.6, 2.6])
+    and np.allclose(_pvp_s_meter, [5.6, 2.6, 2.6, 2.6])
+    and _pvp_sum_meter.get("measured_production_kw") == 8.5
+    and np.allclose(_pvp_s_g4, [8.1, 2.6, 2.6, 2.6])
+    and _pvp_sum_g4.get("forecast_source") == "sensor",
+    f"nometer={_pvp_s_nometer} meter={_pvp_s_meter} g4={_pvp_s_g4}",
+)
+
+# 3. Roof snow damping (g3): covered steps stay on user forecast; uncovered steps take damped irradiance.
+_pvp_partial_st = FakeState("0", unit="kW", attributes={"forecast": _pvp_rows([(0, 30, 4.0)])}, last_updated=_PVP_T0)
+_pvp_snow_c = _pvp_coord(
+    {"sensor.fc": _pvp_partial_st},
+    **{_PVP_KEY: ["sensor.fc"], _pvp_const.CONF_SNOW_ROOF_FACTOR_ENABLED: True},
+)
+_pvp_snow_c._weather_forecast = [
+    {"datetime": (_PVP_T0 + timedelta(hours=h)).isoformat(), "temperature": -2.0,
+     "wind_speed": 2.0, "precipitation": 0.0, "humidity": 80.0}
+    for h in range(12)
+]
+_pvp_snow_c._solar_radiation_forecast = [1000.0] * 12
+_pvp_snow_c._last_heavy_snow = _PVP_T0 - timedelta(hours=1)
+_sa_dt.freeze(_PVP_T0)
+try:
+    _pvp_snow_arr = _pvp_snow_c._forecast_arrays(_PVP_T0)
+finally:
+    _sa_dt.freeze(None)
+# First 2 steps covered by user sensor (4.0 - 0.4 = 3.6); steps 2..3 damped 50% irradiance -> 0.5*6*0.8 - 0.4 = 2.0.
+R.check(
+    "roof snow damping leaves covered forecast steps untouched while damping uncovered modelled steps (g3)",
+    np.allclose(_pvp_snow_arr.pv_surplus[:4], [3.6, 3.6, 2.0, 2.0], atol=1e-6)
+    and _pvp_snow_c._pv_summary.get("forecast_source") == "mixed",
+    f"snow_pv={_pvp_snow_arr.pv_surplus[:4]} sum={_pvp_snow_c._pv_summary}",
+)
+
+# 4. Export price (entity present vs absent, export price 0) and house power baseline (present vs absent).
+_pvp_exp_c = _pvp_coord(
+    {"sensor.fc": _pvp_fc_st, "sensor.exp": FakeState("0.45", unit="SEK/kWh", last_updated=_PVP_T0),
+     "sensor.house": FakeState("1.5", unit="kW", last_updated=_PVP_T0)},
+    **{_PVP_KEY: ["sensor.fc"], _pvp_const.CONF_PV_EXPORT_PRICE_ENTITY: "sensor.exp",
+       _pvp_const.CONF_HOUSE_POWER_ENTITY: "sensor.house"},
+)
+_pvp_exp_c._measured_house_power = 1.5
+_pvp_exp_c._measured_power = None
+_pvp_exp_s, _pvp_exp_sum = _pvp_call(_pvp_exp_c, np.full(4, 100.0), 4)
+_pvp_zero_exp_c = _pvp_coord({"sensor.fc": _pvp_fc_st}, **{_PVP_KEY: ["sensor.fc"], _pvp_const.CONF_PV_EXPORT_PRICE: 0.0})
+_pvp_zexp_s, _pvp_zexp_sum = _pvp_call(_pvp_zero_exp_c, np.full(4, 100.0), 4)
+R.check(
+    "export price entity sets export_price without changing surplus, and house power meter shifts baseline load",
+    np.allclose(_pvp_exp_s, [1.5, 1.5, 1.5, 1.5], atol=1e-6)
+    and _pvp_exp_sum.get("export_price") == 0.45
+    and np.allclose(_pvp_zexp_s, [2.6, 2.6, 2.6, 2.6], atol=1e-6)
+    and _pvp_zexp_sum.get("export_price") == 0.0,
+    f"exp={_pvp_exp_s}/{_pvp_exp_sum} zexp={_pvp_zexp_s}",
+)
+
+# 5. solar_source weather vs open_meteo and CONF_SOLAR_RADIATION_ENTITY present vs absent leave covered steps equal.
+_pvp_rad_sets = []
+for _pvp_src in ("weather", "open_meteo"):
+    for _pvp_has_rad in (False, True):
+        _sts = {"sensor.fc": _pvp_fc_st}
+        _cfg_s = {_PVP_KEY: ["sensor.fc"], _pvp_const.CONF_SOLAR_FORECAST_SOURCE: _pvp_src}
+        if _pvp_has_rad:
+            _sts["sensor.rad"] = FakeState("950", unit="W/m²", last_updated=_PVP_T0)
+            _cfg_s[_pvp_const.CONF_SOLAR_RADIATION_ENTITY] = "sensor.rad"
+        _c_s = _pvp_coord(_sts, **_cfg_s)
+        _c_s._weather_forecast = [{"datetime": (_PVP_T0 + timedelta(hours=h)).isoformat(), "temperature": 15.0,
+                                   "wind_speed": 1.0, "precipitation": 0.0, "humidity": 80.0} for h in range(4)]
+        _c_s._solar_radiation_forecast = [200.0] * 4
+        if _pvp_src == "open_meteo":
+            _om_s = _pvp_om.OpenMeteoSolar(_c_s.hass, latitude=59.3, longitude=18.0)
+            _om_s._forecast = _pvp_om.IrradianceSeries(
+                times=tuple(_PVP_T0 + timedelta(hours=h + 1) for h in range(4)),
+                values=(900.0, 900.0, 900.0, 900.0),
+                resolution=timedelta(hours=1),
+            )
+            _c_s._open_meteo = _om_s
+        _sa_dt.freeze(_PVP_T0)
+        try:
+            _arr_s = _c_s._forecast_arrays(_PVP_T0)
+        finally:
+            _sa_dt.freeze(None)
+        _pvp_rad_sets.append(tuple(np.round(_arr_s.pv_surplus[:4], 6)))
+R.check(
+    "covered user forecast steps are invariant across weather/open_meteo and solar_radiation_entity cells",
+    len(set(_pvp_rad_sets)) == 1 and _pvp_rad_sets[0] == (2.6, 2.6, 2.6, 2.6),
+    str(_pvp_rad_sets),
+)
+
+# 6. Both HeatPumpOptimizer (with/without buffer tank) and DhwPlanner price the user pv_surplus.
+_pvp_n = 24
+_pvp_opt_cfg = _DspCfg(horizon_hours=6.0, time_step_minutes=15.0, pv_export_price=0.2)
+_pvp_prm = _DspTP(dhw_enabled=True, dhw_tank_volume=200.0, dhw_setpoint=55.0, dhw_min_temp=45.0,
+                  buffer_tank_volume=200.0, min_electrical_power=1.0, max_electrical_power=4.0)
+_pvp_hi_c = _pvp_coord(
+    {"sensor.fc": FakeState("0", unit="kW", attributes={"forecast": _pvp_rows([(0, 360, 4.4)])}, last_updated=_PVP_T0)},
+    **{_PVP_KEY: ["sensor.fc"]},
+)
+_pvp_hi_surplus, _ = _pvp_call(_pvp_hi_c, np.zeros(_pvp_n), _pvp_n)  # 4.4 - 0.4 = 4.0 kW
+_pvp_lo_surplus = np.zeros(_pvp_n)
+_pvp_prices = np.full(_pvp_n, 2.0)
+_pvp_out = np.full(_pvp_n, 2.0)
+_pvp_dhw_prices_hi = _PvpDhwPlanner(_DspTM(_pvp_prm), _pvp_opt_cfg, pv_surplus=_pvp_hi_surplus)._dhw_planning_prices(
+    _pvp_prices, 2.0,
+)
+_pvp_dhw_prices_lo = _PvpDhwPlanner(_DspTM(_pvp_prm), _pvp_opt_cfg, pv_surplus=_pvp_lo_surplus)._dhw_planning_prices(
+    _pvp_prices, 2.0,
+)
+_pvp_state_buf = _dsp_om.ThermalState(
+    room_temperature=19.2, upper_floor_temperature=19.2, lower_floor_temperature=19.2,
+    slab_temperature=19.5, outdoor_temperature=2.0, buffer_tank_temperature=30.0, dhw_temperature=46.0,
+)
+_pvp_state_nb = _dsp_om.ThermalState(
+    room_temperature=19.2, upper_floor_temperature=19.2, lower_floor_temperature=19.2,
+    slab_temperature=19.5, outdoor_temperature=2.0,
+)
+_pvp_opt = _DspOpt(_DspTM(_pvp_prm), _pvp_opt_cfg)
+_pvp_res_hi = _pvp_opt.optimize(inputs=solve_inputs(
+    initial_state=_pvp_state_buf, prices=_pvp_prices, outdoor_temps=_pvp_out,
+    start_time=_PVP_T0, pv_surplus=_pvp_hi_surplus,
+))
+_pvp_res_lo = _pvp_opt.optimize(inputs=solve_inputs(
+    initial_state=_pvp_state_buf, prices=_pvp_prices, outdoor_temps=_pvp_out,
+    start_time=_PVP_T0, pv_surplus=_pvp_lo_surplus,
+))
+_pvp_nb_prm = _DspTP(dhw_enabled=False, buffer_tank_volume=0.0, min_electrical_power=1.0, max_electrical_power=4.0)
+_pvp_nobuf_opt = _DspOpt(_DspTM(_pvp_nb_prm), _pvp_opt_cfg)
+_pvp_nb_hi = _pvp_nobuf_opt.optimize(inputs=solve_inputs(
+    initial_state=_pvp_state_nb, prices=_pvp_prices, outdoor_temps=_pvp_out,
+    start_time=_PVP_T0, pv_surplus=_pvp_hi_surplus,
+))
+_pvp_nb_lo = _pvp_nobuf_opt.optimize(inputs=solve_inputs(
+    initial_state=_pvp_state_nb, prices=_pvp_prices, outdoor_temps=_pvp_out,
+    start_time=_PVP_T0, pv_surplus=_pvp_lo_surplus,
+))
+R.check(
+    "both HeatPumpOptimizer (with and without buffer) and DhwPlanner price the user pv_surplus",
+    float(_pvp_res_hi.pv_self_consumed_kwh) > float(_pvp_res_lo.pv_self_consumed_kwh)
+    and float(_pvp_nb_hi.pv_self_consumed_kwh) > float(_pvp_nb_lo.pv_self_consumed_kwh)
+    and float(np.max(_pvp_dhw_prices_hi)) < float(np.min(_pvp_dhw_prices_lo)),
+    f"opt={_pvp_res_hi.pv_self_consumed_kwh}/{_pvp_res_lo.pv_self_consumed_kwh} "
+    f"nobuf={_pvp_nb_hi.pv_self_consumed_kwh}/{_pvp_nb_lo.pv_self_consumed_kwh} "
+    f"dhw_px={_pvp_dhw_prices_hi[0]}/{_pvp_dhw_prices_lo[0]}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
+

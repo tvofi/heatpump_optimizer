@@ -15,7 +15,6 @@ import asyncio
 import contextvars
 import copy
 import functools
-import importlib
 import inspect
 import json
 import logging
@@ -106,6 +105,7 @@ from .const import (
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET_ENTITY,
+    CONF_BUFFER_ROOM_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
     CONF_DHW_DISINFECTION_SWITCH_ENTITY,
     CONF_DHW_SCHEDULE_ENABLED,
@@ -228,7 +228,7 @@ from .fabric_learning import (
     HOUSE_LOSS_ALPHA,
     HeatLossLearned,
     LEARNER_TRUST_REGION as _LEARNER_TRUST_REGION,
-    carried_lower_zone,
+    carried_lower_zone, opening_lower_interval, slab_prior,
     fold_buffer_cooling,
     fold_house_heat_loss,
     fold_internal_gains,
@@ -254,6 +254,7 @@ from . import topology
 from . import pv as pv_model
 from . import presets
 from . import running_signal
+from . import scenario_offer, scenario_savings
 from .accuracy import (
     COP_REFUSED_BLENDED,
     COP_REFUSED_DISTORTED,
@@ -579,10 +580,6 @@ def _within_window(value: float | None, window: tuple[float, float]) -> float | 
     """``value`` inside ``window``, else ``None``: refused, not raised."""
     lo, hi = window
     return value if value is None or lo <= value <= hi else None
-
-
-def _scenario_mod(name: str) -> Any:
-    return importlib.import_module(f".{name}", __package__)
 
 
 #: One forecast step, as the clock ``drift.utc_step_starts`` walks; its
@@ -1133,18 +1130,20 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
 
     The room stand-in opened every replay cold of that zone, learnt as house loss: the replay carries it (``carried_lower_zone``)
     for its readers, the house learner and a counter span opened here, neither folding without a room (``learner_room_unread``).
+    Until a replay has carried it this setup (``LOWER_ZONE_CARRIED``), the interval opens at ``lower_zone_at_rest``.
     """
     ctx, opening = _ctx_of(coord), coord._last_house_sample
     interval: FabricInterval | None = coord._close_fabric_interval()
     if opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
+        interval = opening_lower_interval(interval, coord._thermal_model, coord._current_weather())
         end = interval and await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h,
                                                   "Lower zone carry", _interval_measured_heat_kw(coord))
-        coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end)
+        coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end, coord._thermal_model)
     return interval
 
 
-async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) -> float | None:
-    """The unsensed slab, advanced from ``prior`` by the heat the meter says was delivered.
+async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, interval: FabricInterval | None = None) -> float | None:
+    """The unsensed slab, advanced from ``prior`` (at ``interval``'s opening lower zone) by the heat delivered.
 
     The plan's trajectory advances it by the heat COMMANDED; a pump drawing
     less left the difference in the slab, for the house learner to book as
@@ -1164,7 +1163,7 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) ->
         space_served=a.observed or signals.space_heat or not signals.mode_observed,
     )
     if kw is not None and prior_at is not None and 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS and (state := await _replay_interval(
-        coord, prior, kw, prior_at, dt_h, "Slab estimate",
+        coord, slab_prior(prior, interval), kw, prior_at, dt_h, "Slab estimate",
         _interval_measured_heat_kw(coord),
     )) is not None:
         return float(state.slab_temperature)
@@ -2960,6 +2959,18 @@ def _dhw_inlet_c(hass: HomeAssistant, entity_id: Any) -> float | None:
     return value if value is not None and -5.0 <= value <= 35.0 else None
 
 
+def _live_sensor_fields(hass: HomeAssistant, config: EntryConfig, params: ThermalParameters, now: datetime) -> dict[str, Any]:
+    """The model's live-sensor corrections, each falling back to its configured value, never a guess.
+
+    The inlet probe wins over the seasonal model (amplitude zero: the configured mean); the
+    buffer-room probe, read under the staleness rules, over ``None`` (``buffer_room_temp``'s tank room).
+    """
+    inlet = _dhw_inlet_c(hass, config.dhw_inlet_entity)
+    room = entry_reader(hass, config, now=dt_util.utcnow).read(CONF_BUFFER_ROOM_TEMP_ENTITY)
+    return {"dhw_inlet_current": params.seasonal_inlet_temp(now.timetuple().tm_yday) if inlet is None else inlet,
+            "buffer_room_current": room.value if room.ok else None}
+
+
 def _unit_scale_of(state: Any, attribute: str, table: dict[Any, float]) -> float:
     """Factor converting a weather entity's ``attribute`` unit to the model's.
 
@@ -3651,8 +3662,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         boost.spawn_restore_session(
             self, self._spawn, self._adopt_away_override, config, self._entity_state
         )
-        if config.scenario_savings_enabled:
-            _scenario_mod("scenario_offer").register_backfill_runtime(hass, entry, opt_config, self._thermal_model, self._spawn, self.async_request_refresh)
+        scenario_offer.register_backfill_runtime(hass, entry, config, opt_config, self._thermal_model, self._spawn, self.async_request_refresh)
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             hass.async_create_task(self.async_request_refresh()), 60.0 * config.optimization_interval)
@@ -3985,7 +3995,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # --- PV self-consumption (item 9) ----------------------------------
         self._pv_surplus: np.ndarray | None = None
         self._pv_summary: Pv = {}
-        self._pv_production: float | None = None
 
     def _init_frequency(self) -> None:
         """Inverter frequency (#61); #193 S6 split it out of the grid seam."""
@@ -4326,11 +4335,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         aperture_on = ctx._config.solar_aperture_learning_enabled
         gains_on = ctx._config.internal_gains_learning_enabled
-        # The inlet: live sensor wins, then the seasonal model, whose
-        # default amplitude of zero keeps it at the configured mean.
-        inlet = _dhw_inlet_c(self.hass, ctx._config.dhw_inlet_entity)
-        if inlet is None:
-            inlet = ctx._thermal_params.seasonal_inlet_temp(now.timetuple().tm_yday)
         return {
             "solar_aperture_scale": (
                 float(self._solar_aperture["scale"])
@@ -4343,7 +4347,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 if gains_on and self._internal_gains_profile is not None
                 else None
             ),
-            "dhw_inlet_current": inlet,
+            **_live_sensor_fields(self.hass, ctx._config, ctx._thermal_params, now),
             # #1067: what a direct plant's priced flow is read against (inert off).
             "flow_curve_bias": self._flow_bias.bias_k,
             "flow_curve_indoor_target": self.target_temperature,
@@ -5597,7 +5601,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
         fold = fold_buffer_cooling(
             self._buffer_cooling_rate, previous_temp, buffer_temp, dt_h, self._buffer_cooling_bounds(),
-            getattr(self, "_ctx", self)._thermal_params.tank_room_temp)
+            getattr(self, "_ctx", self)._thermal_params.buffer_room_temp)
         if fold is None:
             return
         observed, rate = fold
@@ -5791,7 +5795,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await _async_learn_heat_span(self, clean)
         if self._cop_samples // 10 != cop_samples_before // 10:  # a release can fold several
             await self._async_save_thermal_learning()
-        return await _propagated_slab(self, prior, prior_at) if slab_unsensed else None
+        return await _propagated_slab(self, prior, prior_at, interval) if slab_unsensed else None
 
     async def _async_learn_lower_floor_loss(
         self, interval: FabricInterval | None, span_heat_kw: float | None = None
@@ -6544,7 +6548,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         lower_floor = reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY)
         if lower_floor.ok:
             state.lower_floor_temperature = lower_floor.value
-        elif floor_return.ok:
+        else:
             state.lower_floor_temperature = state.room_temperature
         self._audit_lower_floor_sensor()
         self._audit_comfort_band()
@@ -6691,6 +6695,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         slab_sensed = slab_seed.judge(self._config_notices, self.hass, floor_return,
                                       _ctx_of(self)._current_state.room_temperature, self._pump_signals, loop_stopped)
+        # Seed Cycle 0 before _async_learn_interval snapshots _last_house_sample (#4239, R11-D12-TWOZONE-LEARNER-P2).
+        if not slab_sensed and self.slab_keep.noted is None:
+            _ctx_of(self).publish(self, slab_temperature=await self.slab_keep.async_first_seed(
+                dt_util.now(), _ctx_of(self)._current_state, _ctx_of(self)._thermal_params))
         # The fabric model refined by how the interval went: last, on the full state.
         seed = await self._async_learn_interval(prior, slab_unsensed=not slab_sensed)
 
@@ -6700,16 +6708,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._thermal_model.update_ecl110_displace_state(state, float(displace_cmd), _ctx_of(self)._opt_config.dt_hours)
             self._ecl110_current_displace = state.ecl110_displace_command
 
-        # Last resort: the lower zone from the room; the slab, on this setup's first
-        # unsensed cycle, from the kept estimate, else room + 1 K (slab_keep, #4239).
-        # A stale or refused READING (slab_seed) takes this absent path.
-        if not slab_sensed:
-            if not lower_floor.ok:
-                state.lower_floor_temperature = state.room_temperature
-            if seed is not None:
-                state.slab_temperature = seed
-            elif self.slab_keep.noted is None:
-                state.slab_temperature = await self.slab_keep.async_first_seed(dt_util.now(), state, _ctx_of(self)._thermal_params)
+        if not slab_sensed and seed is not None:
+            state.slab_temperature = seed
         await self.slab_keep.async_note_cycle(state.slab_temperature, dt_util.now())
         _ctx_of(self).publish(self, state)
         self._refresh_model_corrections()
@@ -7135,12 +7135,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         datable = [(ts, values) for ts, values in parsed if ts is not None]
         timed = sorted(datable, key=lambda item: item[0])
-        outdoor: list[float] = []
-        wind: list[float] = []
-        precipitation: list[float] = []
-        solar: list[float] = []
-        humidity: list[float] = []
-
+        rows: list[tuple[float, float, float, float, float]] = []
         if timed:
             starts = [ts for ts, _ in timed]
             for step_start in step_starts:
@@ -7148,22 +7143,23 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # entry the first is the best information there is, and past
                 # the last the caller pads flat anyway.
                 idx = max(0, bisect_right(starts, step_start) - 1)
-                temp, gust, rain, irradiance, rh = timed[idx][1]
-                outdoor.append(temp)
-                wind.append(gust)
-                precipitation.append(rain)
-                solar.append(irradiance)
-                humidity.append(rh)
+                rows.append(timed[idx][1])
         else:
             # No timestamps at all: the old positional assumption, hourly
             # entries starting now.
-            for _, (temp, gust, rain, irradiance, rh) in parsed:
-                for _ in range(4):
-                    outdoor.append(temp)
-                    wind.append(gust)
-                    precipitation.append(rain)
-                    solar.append(irradiance)
-                    humidity.append(rh)
+            for _, row in parsed:
+                rows.extend((row,) * 4)
+        outdoor: list[float] = []
+        wind: list[float] = []
+        precipitation: list[float] = []
+        solar: list[float] = []
+        humidity: list[float] = []
+        for temp, gust, rain, irradiance, rh in rows:
+            outdoor.append(temp)
+            wind.append(gust)
+            precipitation.append(rain)
+            solar.append(irradiance)
+            humidity.append(rh)
 
         health = getattr(self, "_input_health", None)
         outdoor = hold_current_hour(
@@ -7210,7 +7206,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
         return aligned
 
-    def _pv_surplus_series(self, solar: np.ndarray, n_steps: int) -> np.ndarray:
+    def _pv_surplus_series(self, solar: np.ndarray, n_steps: int, midnight: datetime | None = None, step_offset: int = 0) -> np.ndarray:
         """Forecast PV surplus per step, for the optimizer to price against.
 
         The prices themselves stay the raw import prices: the optimizer
@@ -7220,7 +7216,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         series here — the old approach — repriced a whole step on any surplus
         at all, however trivial.
         """
-        surplus, _ = self._pv_forecast(solar, n_steps)
+        surplus, _ = self._pv_forecast(solar, n_steps, midnight=midnight, step_offset=step_offset)
         self._pv_surplus = surplus
         return surplus
 
@@ -7294,7 +7290,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             solar_list = [s * SNOW_ROOF_DAMPING for s in solar_list]
 
         solar_array = np.array(solar_list, dtype=float)
-        surplus = self._pv_surplus_series(solar_array, n_steps)
+        surplus = self._pv_surplus_series(solar_array, n_steps, midnight, step_offset)
 
         return ForecastArrays(
             prices=prices,
@@ -7864,9 +7860,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Prices, the capacity tariff and PV, i.e. what a kWh actually costs."""
         tariff = self._capacity_tariff()
         forecast = self._weather_forecast
-        scen_cfg = _ctx_of(self)._config
-        now_view = dt_util.now()
-        grid: GridView = {
+        return {
             "current_price": self._get_current_price(),
             # The level the advisors' monthly figures are priced at (#2257).
             "recent_kwh_price": self._ledger.recent_kwh_price(dt_util.now()),
@@ -7896,15 +7890,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "billed_peak_kw": round(self._peak_tracker.billed_peak_kw(tariff), 2),
             "peak_threshold_kw": round(self._peak_tracker.threshold_kw(tariff), 2),
             "peak_month": self._peak_tracker.month,
-            "pv_enabled": scen_cfg.pv_enabled,
+            "pv_enabled": _ctx_of(self)._config.pv_enabled,
             "pv": self._pv_summary,
-            "savings_months": [] if scen_cfg.scenario_savings_enabled else self._ledger.savings_months(now_view, wood_configured=wood_furnace_on(scen_cfg)),
+            **scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now()),
             "receipts": [self._month_reports[k] for k in sorted(self._month_reports)],
             "plan_replay": self._accuracy.replay(dt_util.now()),
         }
-        if scen_cfg.scenario_savings_enabled:
-            grid.update(cast("GridView", _scenario_mod("scenario_offer").grid_view_bundle(self.hass, scen_cfg, self._ledger, self._current_spot_price(), now_view)))
-        return grid
 
     def _ecl110_view(self) -> Ecl110View:
         """Heat-curve control state for the ECL110 integration."""
@@ -8124,8 +8115,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "ledger", {"price_tiles": {name: part}}))
         finally:
             self._book_starts(self._start_counter.restore(stored.get("starts") if stored else None))
-            if _ctx_of(self)._config.scenario_savings_enabled:
-                _scenario_mod("scenario_offer").on_ledger_loaded(self.hass, self.entry, self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
+            scenario_offer.on_ledger_loaded(self.hass, self.entry, self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
 
     def _schedule_ledger_save(self) -> None:
         """Persist the ledger without blocking the settlement path."""
@@ -9517,13 +9507,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     # ==================================================================
 
     def _pv_config(self) -> pv_model.PVConfig:
-        ctx = getattr(self, "_ctx", self)
+        c = getattr(self, "_ctx", self)._config
         return pv_model.PVConfig(
-            enabled=ctx._config.pv_enabled,
-            peak_kw=ctx._config.pv_peak_kw,
-            system_efficiency=ctx._config.pv_system_efficiency,
-            export_price=self._pv_export_price(),
-            production_entity=ctx._config.pv_production_entity,
+            enabled=c.pv_enabled, peak_kw=c.pv_peak_kw, system_efficiency=c.pv_system_efficiency,
+            export_price=self._pv_export_price(), production_entity=c.pv_production_entity,
+            forecast_entities=c.pv_forecast_entities,
         )
     def _pv_export_price(self) -> float:
         """Export compensation, preferring a live entity over the static value."""
@@ -9535,41 +9523,33 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return self.effective_config.pv_export_price
     def _pv_measured_production(self, config: pv_model.PVConfig) -> float | None:
         """Live production in kW from the configured entity, if readable."""
-        entity_id = config.production_entity
-        if not entity_id:
+        if not config.production_entity:
             return None
         # Under the age gate (D1-s2-02): a silent or future-stamped meter is
         # no measurement of step 0, whatever value it last held.
-        return entry_reader(
-            self.hass, getattr(self, "_ctx", self)._config, now=dt_util.utcnow
-        ).read_state_power_kw(CONF_PV_PRODUCTION_ENTITY, entity_id=entity_id, sign="clamp")
+        return entry_reader(self.hass, getattr(self, "_ctx", self)._config, now=dt_util.utcnow).read_state_power_kw(
+            CONF_PV_PRODUCTION_ENTITY, entity_id=config.production_entity, sign="clamp")
 
-    def _pv_forecast(
-        self, solar_rad: np.ndarray, n_steps: int
-    ) -> tuple[np.ndarray, Pv]:
+    def _pv_forecast(self, solar_rad: np.ndarray, n_steps: int, *,
+                     midnight: datetime | None = None, step_offset: int = 0) -> tuple[np.ndarray, Pv]:
         """Forecast PV surplus over the horizon."""
         config = self._pv_config()
-        if not config.enabled or config.peak_kw <= 0:
+        if not config.enabled or (config.peak_kw <= 0 and not config.forecast_entities):
             self._pv_summary = {}
-            self._pv_production = None
             return np.zeros(n_steps, dtype=float), {}
-        production = pv_model.forecast_production_kw(solar_rad[:n_steps], config)
-        # A meter on the inverter beats the irradiance model for the step being
-        # acted on right now; the rest of the horizon stays modelled.
-        self._pv_production = self._pv_measured_production(config)
-        if self._pv_production is not None and len(production):
-            production = production.copy()
-            production[0] = min(self._pv_production, config.peak_kw)
-        baseline = self._baseline_house_load(n_steps)
-        if not np.any(baseline > 0):
-            baseline = np.full(n_steps, config.default_baseline_kw, dtype=float)
-        surplus = pv_model.surplus_kw(production, baseline)
-        summary = pv_model.summarize(production, surplus, getattr(self, "_ctx", self)._opt_config.dt_hours)
-        summary["export_price"] = round(config.export_price, 4)
-        if self._pv_production is not None:
-            summary["measured_production_kw"] = round(self._pv_production, 3)
-        self._pv_summary = summary
-        return surplus, summary
+        ctx = getattr(self, "_ctx", self)
+        if config.forecast_entities:
+            from . import pv_forecast
+            user_kw, covered, reason = pv_forecast.read_forecast(
+                getattr(self, "entry", None), lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
+                config.forecast_entities, midnight, n_steps, step_offset)
+        else:
+            user_kw, covered, reason = None, None, None
+        surplus, self._pv_summary = pv_model.merge_forecast(
+            pv_model.forecast_production_kw(solar_rad[:n_steps], config), config,
+            self._baseline_house_load(n_steps), ctx._opt_config.dt_hours,
+            measured_kw=self._pv_measured_production(config), user_kw=user_kw, covered=covered, reason=reason)
+        return surplus, self._pv_summary
 
     # ==================================================================
     # Away / holiday mode (item 13)
@@ -9878,7 +9858,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in SETTLEMENT_KEYS},
             # On a wood house, whether wood heats it and, where it does, its fuel.
             **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
-            **(_scenario_mod("scenario_offer").pending_scenario_field(self.hass, ctx._config, self._current_spot_price(), now) if ctx._config.scenario_savings_enabled else {}),
+            **scenario_offer.pending_scenario_field(self.hass, ctx._config, self._current_spot_price(), now),
         }
     def _dhw_probe_temperature(self) -> float | None:
         """The tank's MEASURED temperature, or ``None`` when there is none.
@@ -10058,10 +10038,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if actual is None:
             actual = planned_total
         energy = max(0.0, actual * elapsed_hours)
-        scen_cfg = _ctx_of(self)._config
+        ctx = getattr(self, "_ctx", self)
         settled = self._ledger.observe_spot_and_settle_savings(when, spot, pending, energy, elapsed_hours)
-        if settled and scen_cfg.scenario_savings_enabled:
-            _scenario_mod("scenario_savings").book_interval(self._ledger, when, scen_cfg, pending, energy, elapsed_hours, settled, utc_now=dt_util.utcnow())
+        scenario_savings.maybe_book_interval(self._ledger, when, ctx._config, pending, energy, elapsed_hours, settled, clock=dt_util.utcnow)
         # T6 #65: the operation score's day book samples every interval
         # too — the flat-consumer baseline it replays against is the
         # time-mean spot price, idle hours included, but only hours whose
@@ -10107,7 +10086,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # on top of it — the lines must sum to the metered energy, or every
         # cross-line total overstates. The fee line keeps the full energy:
         # resistive kWh pay the grid fee like any other.
-        ctx = getattr(self, "_ctx", self)
         resistive_line, resistive_kwh = resistive_carve_out(
             self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=ctx._config.immersion_feedback_enabled,
             actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,

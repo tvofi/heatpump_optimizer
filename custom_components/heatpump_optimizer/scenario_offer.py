@@ -21,6 +21,7 @@ from .grid_fee import GridFeeSchedule
 from .inputs import normalize_price_per_kwh
 from .issues import set_issue
 from .ledger import MonthlyLedger, month_key
+from .payload import GridView
 from .price_model import price_feed
 from .store import QuarantiningStore, load_mapping
 from .thermal_model import ThermalModel
@@ -319,13 +320,26 @@ def schedule_offer_discovery(hass: HomeAssistant, entry: Any) -> None:
         )
         return
 
+    unsub: Callable[[], None] | None = None
+
     @callback
     def _on_started(_event: Any) -> None:
+        nonlocal unsub
+        unsub = None
         hass.async_create_task(
             async_maybe_offer_external_integration(hass), name="heatpump_optimizer_scenario_offer"
         )
 
-    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _on_started))
+    @callback
+    def _cancel_started() -> None:
+        nonlocal unsub
+        cb = unsub
+        unsub = None
+        if cb is not None:
+            cb()
+
+    unsub = hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _on_started)
+    entry.async_on_unload(_cancel_started)
 
 
 def _er_entity_by_suffix(hass: HomeAssistant, entry_id: str, suffix: str) -> str | None:
@@ -388,7 +402,7 @@ def grid_view_bundle(
     ledger: MonthlyLedger,
     spot_price: float | None,
     now: datetime,
-) -> dict[str, Any]:
+) -> GridView:
     """Return ``savings_months`` plus optional ``scenario_savings`` view fields."""
     wood = wood_furnace_on(cfg)
     sav_rows = ledger.savings_months(now, wood_configured=wood)
@@ -673,12 +687,15 @@ def schedule_backfill(
 def register_backfill_runtime(
     hass: HomeAssistant,
     entry: Any,
+    config: EntryConfig,
     opt_config: Any,
     thermal_model: ThermalModel,
     spawn_fn: Callable[[Any], Any],
     refresh_fn: Callable[[], Any],
 ) -> None:
     """Register coordinator runtime refs for ledger-load backfill without extra coordinator edges."""
+    if not config.scenario_savings_enabled:
+        return
     eid = getattr(entry, "entry_id", "default")
     bucket = hass.data.setdefault(_RUNTIME_KEY, {})
     bucket[eid] = {

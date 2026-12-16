@@ -998,10 +998,12 @@
           "plant_room": {
             "name": "Rommet tankene står i",
             "data": {
-              "tank_room_temperature": "Temperatur i tankrommet"
+              "tank_room_temperature": "Temperatur i tankrommet",
+              "buffer_room_temp_entity": "Lufttemperatursensor ved buffertanken (valgfritt)"
             },
             "data_description": {
-              "tank_room_temperature": "Gjennomsnittlig lufttemperatur rundt lagertankene (varmtvann, buffer, ved og kombi), som de taper stående varme til. Behold 20 °C for tanker innendørs; sett årsgjennomsnittet for en uoppvarmet kjeller, garasje eller uthus der dine står."
+              "tank_room_temperature": "Gjennomsnittlig lufttemperatur rundt lagertankene (varmtvann, buffer, ved og kombi), som de taper stående varme til. Behold 20 °C for tanker innendørs; sett årsgjennomsnittet for en uoppvarmet kjeller, garasje eller uthus der dine står.",
+              "buffer_room_temp_entity": "En temperatursensor i luften rundt buffertanken, for en buffer utendørs eller i et uoppvarmet rom. Når den er satt, erstatter den aktuelle målingen tankrommets temperatur ovenfor for bufferen (og en kombitank, som er bufferen) alene; mens den er utilgjengelig eller utdatert, brukes tallet ovenfor. Varmtvanns- og vedtanker beholder tallet."
             }
           },
           "combi": {
@@ -1310,6 +1312,7 @@
           "pv_export_price": "Kompensasjon for eksport per kWh",
           "pv_export_price_entity": "Entitet for eksportkompensasjon (valgfritt)",
           "pv_production_entity": "Sensor for solproduksjon (valgfritt)",
+          "pv_forecast_entities": "Prognosesensorer for solproduksjon (valgfritt)",
           "after_save": "Etter lagring"
         },
         "data_description": {
@@ -1319,6 +1322,7 @@
           "pv_enabled": "Lar planen kjøre varmepumpen på ditt eget overskudd i stedet for å selge det for mindre enn kjøpt strøm koster.",
           "pv_peak_kw": "Anleggets oppgitte toppeffekt. Brukes til å skalere produksjonsprognosen.",
           "pv_production_entity": "Valgfritt. En sensor for direkte produksjon erstatter prognosens nåværende trinn med det taket leverer nå, begrenset til installert effekt; senere trinn forblir modellert.",
+          "pv_forecast_entities": "Valgfritt. Opptil 8 sensorer der attributtene inneholder en produksjonsprognose (slik som forecast, detailedForecast, detailedHourly eller watts). Dekkede 15-minutters steg erstatter den innebygde innstrålingsprognosen uten systemvirkningsgrad eller snødemping; udekkede, manglende eller utdaterte steg (eldre enn 1440 min) faller tilbake til modellen. Husets solvarmegevinst bruker fortsatt værentiteten eller Open-Meteo.",
           "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre."
         }
       },
@@ -1915,7 +1919,10 @@
       "scenario_entity_required": "Velg en scenarioprissensor når du bruker en entitet eller ekstern scenariokilde.",
       "scenario_entity_not_price": "Den valgte entiteten leverer ikke hypotetiske scenariopriser.",
       "scenario_currency_mismatch": "Scenarioentitetens valuta avviker fra prisstrømmens valuta — angi en valutaomregningsfaktor forskjellig fra 1.0.",
-      "scenario_invalid_number": "Skriv inn en gyldig endelig scenarioverdi innenfor området."
+      "scenario_invalid_number": "Skriv inn en gyldig endelig scenarioverdi innenfor området.",
+      "too_many_pv_forecast_entities": "Velg høyst 8 prognosesensorer for solproduksjon.",
+      "pv_forecast_unreadable": "Sensoren har ingen lesbar prognoseserie i attributtene sine (forecast, detailedForecast, detailedHourly eller watts). En sensor med bare nåverdi kan ikke gi en prognosehorisont.",
+      "pv_forecast_no_unit": "Prognoseserien mangler en gjenkjent effekt- eller energienhet (W, kW, MW, mW, Wh, kWh eller MWh). Sett forecast_unit eller unit_of_measurement på sensoren."
     },
     "abort": {
       "factory_reset_done": "Tilbakestillingen er ferdig. Integrasjonen har lastet på nytt og planlegger igjen. For å angre tilbakestillingen, kjør handlingen Gjenopprett lært øyeblikksbilde.",

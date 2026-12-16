@@ -134,6 +134,7 @@ class EntryConfig(Mapping[str, Any]):
     # Entity slots.
     away_presence_entity: str | None = _entity_slot()
     away_return_entity: str | None = _entity_slot()
+    buffer_room_temp_entity: str | None = _entity_slot()
     compressor_freq_entity: str | None = _entity_slot()
     compressor_freq_sensor: str | None = _entity_slot()
     dhw_disinfection_switch_entity: str | None = _entity_slot()
@@ -171,6 +172,8 @@ class EntryConfig(Mapping[str, Any]):
     room_temperature_entities: tuple[str, ...] = _key((), _entities)
     # The pump's fault-description entities (R11-OWNER-FAULT-TEXT), a list too.
     heat_pump_fault_text_entities: tuple[str, ...] = _key((), _entities)
+    # User PV production forecast sensors (R11-OUTSIDE-SOLAR-FORECAST-SENSOR).
+    pv_forecast_entities: tuple[str, ...] = _key((), _entities)
 
     # Switches.
     capacity_curve_enabled: bool = _key(const.DEFAULT_CAPACITY_CURVE_ENABLED, _flag)
@@ -466,6 +469,7 @@ _WIRING: dict[str, str] = {
     "name": "the entry's name (Home Assistant's CONF_NAME), not a setting",
     const.CONF_COMPRESSOR_FREQ_SENSOR: "an entity assignment",
     const.CONF_ROOM_TEMPERATURE_ENTITIES: "entity assignments: the room thermometers",
+    const.CONF_PV_FORECAST_ENTITIES: "entity assignments: PV production forecast sensors",
     const.CONF_PRICE_SOURCE: "the price source",
     const.CONF_TIBBER_TOKEN: "the price source's credential",
     const.CONF_SOLAR_FORECAST_SOURCE: "the solar feed, the price source's sibling: "

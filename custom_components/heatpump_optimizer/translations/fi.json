@@ -998,10 +998,12 @@
           "plant_room": {
             "name": "Huone, jossa varaajat sijaitsevat",
             "data": {
-              "tank_room_temperature": "Varaajahuoneen lämpötila"
+              "tank_room_temperature": "Varaajahuoneen lämpötila",
+              "buffer_room_temp_entity": "Puskurivaraajan ympäristön lämpötila-anturi (valinnainen)"
             },
             "data_description": {
-              "tank_room_temperature": "Varastovaraajien (käyttövesi, puskuri, puu ja yhdistelmä) ympärillä olevan ilman keskilämpötila, johon ne menettävät seisontalämpöä. Pidä 20 °C sisätiloissa oleville varaajille; aseta lämmittämättömän kellarin, autotallin tai ulkorakennuksen vuosikeskiarvo, jos varaajasi ovat siellä."
+              "tank_room_temperature": "Varastovaraajien (käyttövesi, puskuri, puu ja yhdistelmä) ympärillä olevan ilman keskilämpötila, johon ne menettävät seisontalämpöä. Pidä 20 °C sisätiloissa oleville varaajille; aseta lämmittämättömän kellarin, autotallin tai ulkorakennuksen vuosikeskiarvo, jos varaajasi ovat siellä.",
+              "buffer_room_temp_entity": "Lämpötila-anturi puskurivaraajaa ympäröivässä ilmassa, ulkona tai lämmittämättömässä tilassa olevaa puskuria varten. Kun se on asetettu, sen ajantasainen lukema korvaa yllä olevan varaajahuoneen lämpötilan vain puskurille (ja yhdistelmävaraajalle, joka on puskuri); kun lukema ei ole saatavilla tai on vanhentunut, käytetään yllä olevaa lukua. Käyttövesi- ja puuvaraajat käyttävät edelleen lukua."
             }
           },
           "combi": {
@@ -1310,6 +1312,7 @@
           "pv_export_price": "Myyntikorvaus kWh:a kohti",
           "pv_export_price_entity": "Myyntikorvauksen entiteetti (valinnainen)",
           "pv_production_entity": "Aurinkotuotannon anturi (valinnainen)",
+          "pv_forecast_entities": "Aurinkotuotannon ennusteanturit (valinnainen)",
           "after_save": "Tallennuksen jälkeen"
         },
         "data_description": {
@@ -1319,6 +1322,7 @@
           "pv_enabled": "Antaa suunnitelman ajaa lämpöpumppua omalla ylijäämälläsi sen sijaan, että se myytäisiin halvemmalla kuin ostosähkö maksaa.",
           "pv_peak_kw": "Paneelien nimellishuipputeho. Käytetään tuotantoennusteen skaalaamiseen.",
           "pv_production_entity": "Valinnainen. Reaaliaikainen tuotantoanturi korvaa ennusteen nykyisen askeleen sillä, mitä katto tuottaa nyt, rajattuna asennettuun tehoon; myöhemmät askeleet pysyvät mallinnettuina.",
+          "pv_forecast_entities": "Valinnainen. Enintään 8 anturia, joiden attribuuteissa on tuotantoennustesarja (kuten forecast, detailedForecast, detailedHourly tai watts). Katetut 15 minuutin jaksot korvaavat sisäisen säteilyennusteen ilman järjestelmän hyötysuhdetta tai lumenvaimennusta; kattamattomat, puuttuvat tai vanhentuneet jaksot (yli 1440 min) palaavat malliin. Talon aurinkolämpö käyttää silti sääentiteetin tai Open-Meteon säteilyä.",
           "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi."
         }
       },
@@ -1915,7 +1919,10 @@
       "scenario_entity_required": "Valitse skenaariohinta-anturi, kun käytät anturi- tai ulkoista skenaariolähdettä.",
       "scenario_entity_not_price": "Valittu entiteetti ei tarjoa hypoteettisia skenaariohintoja.",
       "scenario_currency_mismatch": "Skenaarioentiteetin valuutta eroaa hintasyötteen valuutasta — aseta valuuttakerroin muuksi kuin 1.0.",
-      "scenario_invalid_number": "Syötä kelvollinen äärellinen skenaarioarvo sallitulla välillä."
+      "scenario_invalid_number": "Syötä kelvollinen äärellinen skenaarioarvo sallitulla välillä.",
+      "too_many_pv_forecast_entities": "Valitse enintään 8 aurinkotuotannon ennusteanturia.",
+      "pv_forecast_unreadable": "Anturin attribuuteissa ei ole luettavaa ennustesarjaa (forecast, detailedForecast, detailedHourly tai watts). Pelkän tilan näyttävä anturi ei anna ennustejaksoa.",
+      "pv_forecast_no_unit": "Ennustesarjalla ei ole tunnistettavaa teho- tai energiayksikköä (W, kW, MW, mW, Wh, kWh tai MWh). Aseta anturille forecast_unit tai unit_of_measurement."
     },
     "abort": {
       "factory_reset_done": "Palautus tehty. Integraatio on ladattu uudelleen ja suunnittelee taas. Peruuttaaksesi palautuksen suorita toiminto Palauta opittu tilannekuva.",

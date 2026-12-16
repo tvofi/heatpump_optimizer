@@ -35,9 +35,9 @@ from datetime import datetime, timedelta
 import numpy as np
 
 from heatpump_optimizer import dhw_learning as dl
-from heatpump_optimizer.const import DHW_COOLING_RATE_MAX
+from heatpump_optimizer.const import DEFAULT_TANK_ROOM_TEMP, DHW_COOLING_RATE_MAX
 from heatpump_optimizer.dhw_draws import labels_for
-from heatpump_optimizer.thermal_model import TANK_ROOM_AMBIENT_TEMP, ThermalParameters
+from heatpump_optimizer.thermal_model import ThermalParameters
 
 STEP_MIN = 5
 DAYS = 28
@@ -103,7 +103,7 @@ def run(
     loop = asyncio.new_event_loop()
     for i in range(DAYS * 24 * 60):
         day, minute = divmod(i, 24 * 60)
-        t_true -= true_rate * (t_true - TANK_ROOM_AMBIENT_TEMP) / 25.0 / 60.0
+        t_true -= true_rate * (t_true - DEFAULT_TANK_ROOM_TEMP) / 25.0 / 60.0
         if draw_min <= minute < draw_min + 15:  # the morning draw, over 15 min
             t_true -= draws_kwh[day] / 15.0 / cap
         since_charge = minute - CHARGE_START_MIN

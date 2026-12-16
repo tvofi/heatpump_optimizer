@@ -998,10 +998,12 @@
           "plant_room": {
             "name": "Rummet tankarna står i",
             "data": {
-              "tank_room_temperature": "Temperatur i tankrummet"
+              "tank_room_temperature": "Temperatur i tankrummet",
+              "buffer_room_temp_entity": "Temperaturgivare vid ackumulatortanken (valfritt)"
             },
             "data_description": {
-              "tank_room_temperature": "Medeltemperaturen i luften runt förrådstankarna (varmvatten, ackumulator, ved och kombitank lika), som de förlorar stilleståndsvärme till. Behåll 20 °C för tankar inomhus; ange årsmedelvärdet för en ouppvärmd källare, ett garage eller en uthusbyggnad om dina står där."
+              "tank_room_temperature": "Medeltemperaturen i luften runt förrådstankarna (varmvatten, ackumulator, ved och kombitank lika), som de förlorar stilleståndsvärme till. Behåll 20 °C för tankar inomhus; ange årsmedelvärdet för en ouppvärmd källare, ett garage eller en uthusbyggnad om dina står där.",
+              "buffer_room_temp_entity": "En temperaturgivare i luften runt ackumulatortanken, för en tank utomhus eller i ett ouppvärmt utrymme. Om satt ersätter dess mätvärde tankrummets temperatur ovan för ackumulatortanken (och en kombitank, som är ackumulatortanken) enbart; medan den är otillgänglig eller inaktuell används talet ovan. Varmvatten- och vedtankar behåller talet."
             }
           },
           "combi": {
@@ -1310,6 +1312,7 @@
           "pv_export_price": "Ersättning per såld kWh",
           "pv_export_price_entity": "Entitet för ersättning (valfritt)",
           "pv_production_entity": "Sensor för solproduktion (valfritt)",
+          "pv_forecast_entities": "Prognossensorer för solproduktion (valfritt)",
           "after_save": "Efter sparande"
         },
         "data_description": {
@@ -1319,6 +1322,7 @@
           "pv_enabled": "Låter planen köra värmepumpen på ditt eget överskott i stället för att sälja det för mindre än vad köpt el kostar.",
           "pv_peak_kw": "Anläggningens installerade toppeffekt. Används för att skala produktionsprognosen.",
           "pv_production_entity": "Valfritt. En sensor med faktisk produktion ersätter prognosens aktuella steg med vad taket levererar just nu, högst den installerade effekten; senare steg förblir modellerade.",
+          "pv_forecast_entities": "Valfritt. Upp till 8 sensorer vars attribut innehåller en produktionsprognos (till exempel forecast, detailedForecast, detailedHourly eller watts). Täckta 15-minuterssteg ersätter den inbyggda instrålningsprognosen utan verkningsgrad eller snödämpning; otäckta, saknade eller inaktuella steg (äldre än 1440 min) faller tillbaka på modellen. Husets solvärmevinst använder fortfarande väderentiteten eller Open-Meteo.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
         }
       },
@@ -1915,7 +1919,10 @@
       "scenario_entity_required": "Välj en scenarioprissensor när en entitet eller extern scenariokälla används.",
       "scenario_entity_not_price": "Den valda entiteten tillhandahåller inte hypotetiska scenariopriser.",
       "scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från prisflödets valuta — ange en valutaomräkningsfaktor skild från 1.0.",
-      "scenario_invalid_number": "Ange ett giltigt ändligt scenariovärde inom tillåtet intervall."
+      "scenario_invalid_number": "Ange ett giltigt ändligt scenariovärde inom tillåtet intervall.",
+      "too_many_pv_forecast_entities": "Välj högst 8 prognossensorer för solproduktion.",
+      "pv_forecast_unreadable": "Sensorn saknar en läsbar prognosserie i sina attribut (forecast, detailedForecast, detailedHourly eller watts). En sensor med bara aktuellt värde kan inte ge en prognoshorisont.",
+      "pv_forecast_no_unit": "Prognosserien saknar en godkänd effekt- eller energienhet (W, kW, MW, mW, Wh, kWh eller MWh). Ange forecast_unit eller unit_of_measurement på sensorn."
     },
     "abort": {
       "factory_reset_done": "Återställningen är klar. Integrationen har laddats om och planerar igen. Kör åtgärden Återställ inlärd ögonblicksbild för att ångra återställningen.",

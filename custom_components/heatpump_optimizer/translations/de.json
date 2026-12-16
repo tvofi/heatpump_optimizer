@@ -998,10 +998,12 @@
           "plant_room": {
             "name": "Raum, in dem die Speicher stehen",
             "data": {
-              "tank_room_temperature": "Temperatur im Speicherraum"
+              "tank_room_temperature": "Temperatur im Speicherraum",
+              "buffer_room_temp_entity": "Temperatursensor am Pufferstandort (optional)"
             },
             "data_description": {
-              "tank_room_temperature": "Mittlere Lufttemperatur um die Speicher (Warmwasser, Puffer, Holz und Kombispeicher gleichermaßen), an die sie Stillstandswärme verlieren. Behalte 20 °C für Speicher im Haus; trage den Jahresmittelwert eines unbeheizten Kellers, einer Garage oder eines Nebengebäudes ein, wenn deine dort stehen."
+              "tank_room_temperature": "Mittlere Lufttemperatur um die Speicher (Warmwasser, Puffer, Holz und Kombispeicher gleichermaßen), an die sie Stillstandswärme verlieren. Behalte 20 °C für Speicher im Haus; trage den Jahresmittelwert eines unbeheizten Kellers, einer Garage oder eines Nebengebäudes ein, wenn deine dort stehen.",
+              "buffer_room_temp_entity": "Ein Temperatursensor in der Luft um den Pufferspeicher, für einen Puffer im Freien oder in einem unbeheizten Raum. Wenn gesetzt, ersetzt sein Messwert die obige Speicherraumtemperatur nur für den Puffer (und einen Kombispeicher, der der Puffer ist); solange er nicht verfügbar oder veraltet ist, gilt die obige Zahl. Warmwasser- und Holzspeicher behalten die Zahl."
             }
           },
           "combi": {
@@ -1310,6 +1312,7 @@
           "pv_export_price": "Einspeisevergütung pro kWh",
           "pv_export_price_entity": "Entität der Einspeisevergütung (optional)",
           "pv_production_entity": "Sensor der Solarerzeugung (optional)",
+          "pv_forecast_entities": "Prognosesensoren für Solarerzeugung (optional)",
           "after_save": "Nach dem Speichern"
         },
         "data_description": {
@@ -1319,6 +1322,7 @@
           "pv_enabled": "Lässt den Plan die Wärmepumpe mit deinem eigenen Überschuss betreiben, statt ihn für weniger zu verkaufen, als Netzstrom kostet.",
           "pv_peak_kw": "Die Nennspitzenleistung der Anlage. Dient zur Skalierung der Erzeugungsprognose.",
           "pv_production_entity": "Optional. Ein Live-Erzeugungssensor ersetzt den aktuellen Schritt der Prognose durch das, was das Dach gerade liefert, begrenzt auf die installierte Leistung; spätere Schritte bleiben modelliert.",
+          "pv_forecast_entities": "Optional. Bis zu 8 Sensoren, deren Attribute eine Erzeugungsprognose enthalten (etwa forecast, detailedForecast, detailedHourly oder watts). Abgedeckte 15-Minuten-Schritte ersetzen die eingebaute Strahlungsprognose ohne Systemwirkungsgrad oder Schneedämpfung; fehlende, veraltete (über 1440 min) oder nicht abgedeckte Schritte fallen auf das Modell zurück. Der solare Wärmegewinn des Hauses nutzt weiterhin die Wetter-Entität oder Open-Meteo.",
           "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog als Nächstes führt."
         }
       },
@@ -1915,7 +1919,10 @@
       "scenario_entity_required": "Wähle einen Szenario-Preissensor aus, wenn eine Entität oder externe Szenario-Quelle verwendet wird.",
       "scenario_entity_not_price": "Die ausgewählte Entität liefert keine hypothetischen Szenariopreise.",
       "scenario_currency_mismatch": "Die Währung der Szenario-Entität weicht von der Preisfeed-Währung ab — setze einen Umrechnungsfaktor ungleich 1.0.",
-      "scenario_invalid_number": "Gib einen gültigen endlichen Szenariowert innerhalb des Bereichs ein."
+      "scenario_invalid_number": "Gib einen gültigen endlichen Szenariowert innerhalb des Bereichs ein.",
+      "too_many_pv_forecast_entities": "Wählen Sie höchstens 8 PV-Prognosesensoren aus.",
+      "pv_forecast_unreadable": "Dieser Sensor enthält keine lesbare Prognosereihe in seinen Attributen (forecast, detailedForecast, detailedHourly oder watts). Ein reiner Zustandssensor liefert keinen Prognosehorizont.",
+      "pv_forecast_no_unit": "Diese Prognosereihe hat keine erkannte Leistungs- oder Energieeinheit (W, kW, MW, mW, Wh, kWh oder MWh). Setzen Sie forecast_unit oder unit_of_measurement."
     },
     "abort": {
       "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernten Snapshot wiederherstellen“ aus.",

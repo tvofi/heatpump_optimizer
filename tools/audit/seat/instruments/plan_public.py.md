@@ -12,6 +12,7 @@
   rc 2 and nothing written when there is no state ref or no page at the newest
   one (the workflow deploys without a plan and warns); rc 1 and nothing written
   for a page that is not an HTML document or that `ref_privacy` reads a host
-  path, account name, uid, session scratch root or a tool's attribution in --
-  the deploy goes red rather than publish it. `--self-test` drives every arm
-  offline over a faked git.
+  path, account name, uid, session scratch root, local-tool path (`.gemini`
+  config/brain or host-local Claude state; in-repo `.agents/` paths pass), or a
+  tool's attribution in -- the deploy goes red rather than publish it.
+  `--self-test` drives every arm offline over a faked git.

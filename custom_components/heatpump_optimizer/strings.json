@@ -998,10 +998,12 @@
           "plant_room": {
             "name": "Room the tanks stand in",
             "data": {
-              "tank_room_temperature": "Tank room temperature"
+              "tank_room_temperature": "Tank room temperature",
+              "buffer_room_temp_entity": "Buffer room temperature sensor (optional)"
             },
             "data_description": {
-              "tank_room_temperature": "Average air temperature around the storage tanks (hot water, buffer, wood and combi alike), which they lose standing heat to. Keep 20 °C for tanks indoors; set the yearly average of an unheated cellar, garage or outbuilding where yours stand there."
+              "tank_room_temperature": "Average air temperature around the storage tanks (hot water, buffer, wood and combi alike), which they lose standing heat to. Keep 20 °C for tanks indoors; set the yearly average of an unheated cellar, garage or outbuilding where yours stand there.",
+              "buffer_room_temp_entity": "A temperature sensor in the air around the buffer tank, for a buffer outdoors or in an unheated space. When set, its live reading replaces the tank room temperature above for the buffer (and a combi tank, which is the buffer) only; while it is unavailable or stale, the number above is used. Hot water and wood tanks keep the number."
             }
           },
           "combi": {
@@ -1310,6 +1312,7 @@
           "pv_export_price": "Export compensation per kWh",
           "pv_export_price_entity": "Export compensation entity (optional)",
           "pv_production_entity": "Solar production sensor (optional)",
+          "pv_forecast_entities": "Solar production forecast sensors (optional)",
           "after_save": "After saving"
         },
         "data_description": {
@@ -1319,6 +1322,7 @@
           "pv_enabled": "Lets the plan run the heat pump on your own surplus instead of selling it for less than bought power costs.",
           "pv_peak_kw": "The array's rated peak output. Used to scale the production forecast.",
           "pv_production_entity": "Optional. A live production sensor replaces the forecast's current step with what the roof delivers now, capped at the installed capacity; later steps stay modelled.",
+          "pv_forecast_entities": "Optional. Up to 8 sensors whose attributes carry a production forecast series (such as forecast, detailedForecast, detailedHourly or watts). Covered 15-minute steps replace the built-in irradiance forecast without applying system efficiency or snow damping; uncovered, missing or stale steps (older than 1440 min) fall back to the model. House solar gain still uses your weather entity or Open-Meteo irradiance.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
         }
       },
@@ -1915,7 +1919,10 @@
       "scenario_entity_required": "Select a scenario price entity when using an entity or external scenario source.",
       "scenario_entity_not_price": "The selected entity does not provide hypothetical scenario prices.",
       "scenario_currency_mismatch": "The scenario entity's currency differs from the price feed currency — set a currency conversion factor other than 1.0.",
-      "scenario_invalid_number": "Enter a valid finite scenario value within range."
+      "scenario_invalid_number": "Enter a valid finite scenario value within range.",
+      "too_many_pv_forecast_entities": "Choose at most 8 PV production forecast sensors.",
+      "pv_forecast_unreadable": "That sensor has no readable forecast series in its attributes (forecast, detailedForecast, detailedHourly or watts). A state-only sensor cannot supply a horizon.",
+      "pv_forecast_no_unit": "That forecast series has no recognised power or energy unit (W, kW, MW, mW, Wh, kWh or MWh). Set forecast_unit or unit_of_measurement on the sensor."
     },
     "abort": {
       "factory_reset_done": "Reset done. The integration has reloaded and is planning again. To undo the reset, run the Restore learned snapshot action.",

@@ -1848,6 +1848,101 @@ async def options_fault_text_list():
     )
 
 
+async def options_pv_forecast_list():
+    """R11-OUTSIDE-SOLAR-FORECAST-SENSOR: PV forecast entities on solar_pv, capped at 8 and validated."""
+    R.section("options: PV forecast sensor list saves valid/missing/unavailable and refuses >8, state-only, or no-unit")
+    key = const.CONF_PV_FORECAST_ENTITIES
+    flow, entry, _ = fresh_options()
+    shown = await flow.async_step_solar_pv(None)
+    widget = next((v for k, v in shown["data_schema"].schema.items() if str(k) == key), None)
+    check(
+        "opt_pv_forecast",
+        "happy",
+        "the solar_pv page renders the pv_forecast_entities multi-sensor selector",
+        shows(shown, "solar_pv") and widget is not None and widget.config.get("multiple") is True,
+        f"step={shown.get('step_id')!r} widget={widget!r}",
+    )
+    nine = [f"sensor.pv_day_{i}" for i in range(9)]
+    refused_many = await submit(flow, "solar_pv", {key: nine})
+    check(
+        "opt_pv_forecast",
+        "error",
+        "more than 8 forecast entities are refused with too_many_pv_forecast_entities",
+        shows(refused_many, "solar_pv")
+        and refused_many.get("errors", {}).get(key) == "too_many_pv_forecast_entities",
+        f"errors={refused_many.get('errors')!r}",
+    )
+    flow.hass.states.set("sensor.pv_state_only", FakeState("3.5", unit="kW"))
+    refused_state = await submit(flow, "solar_pv", {key: ["sensor.pv_state_only"]})
+    check(
+        "opt_pv_forecast",
+        "error",
+        "a live state-only entity with no accepted forecast attribute is refused with pv_forecast_unreadable",
+        shows(refused_state, "solar_pv")
+        and refused_state.get("errors", {}).get(key) == "pv_forecast_unreadable",
+        f"errors={refused_state.get('errors')!r}",
+    )
+    flow.hass.states.set(
+        "sensor.pv_no_unit",
+        FakeState("0", attributes={"forecast": [{"start": "2026-06-15T10:00:00+00:00", "end": "2026-06-15T11:00:00+00:00", "value": 2.0}]}),
+    )
+    refused_unit = await submit(flow, "solar_pv", {key: ["sensor.pv_no_unit"]})
+    check(
+        "opt_pv_forecast",
+        "error",
+        "a canonical forecast entity with no unit is refused with pv_forecast_no_unit",
+        shows(refused_unit, "solar_pv")
+        and refused_unit.get("errors", {}).get(key) == "pv_forecast_no_unit",
+        f"errors={refused_unit.get('errors')!r}",
+    )
+    flow.hass.states.set("sensor.pv_unavail", FakeState("unavailable"))
+    flow.hass.states.set(
+        "sensor.pv_solcast",
+        FakeState("0", attributes={"detailedForecast": [
+            {"period_start": "2026-06-15T10:00:00+00:00", "pv_estimate": 2.5},
+            {"period_start": "2026-06-15T10:30:00+00:00", "pv_estimate": 3.0},
+        ]}),
+    )
+    good = ["sensor.pv_solcast", "sensor.pv_unavail", "sensor.pv_missing"]
+    saved = await recover(flow, "solar_pv", {key: good, **SAVE_CLOSE})
+    check(
+        "opt_pv_forecast",
+        "happy",
+        "valid, unavailable, and missing entities save cleanly through the solar_pv page",
+        (saved.get("data") or {}).get(key) == good,
+        f"saved={(saved.get('data') or {}).get(key)!r} result={saved!r}"[:200],
+    )
+    flow2, entry2, _ = fresh_options(pre_options={key: ["sensor.pv_solcast"]})
+    await flow2.async_step_solar_pv(None)
+    await submit(flow2, "solar_pv", {})
+    check(
+        "opt_pv_forecast",
+        "happy",
+        "an emptied solar_pv submit clears the stored pv_forecast_entities list",
+        key in entry2.options and entry2.options[key] is None,
+        f"options={entry2.options.get(key, 'absent')!r}",
+    )
+    from heatpump_optimizer import pv_forecast as _pvf_cf  # noqa: PLC0415
+    flow.hass.states.set(
+        "sensor.pv_bad_unit",
+        FakeState("0", attributes={"unit": "degC", "forecast": [{"start": "2026-06-15T10:00:00+00:00", "end": "2026-06-15T11:00:00+00:00", "value": 2.0}]}),
+    )
+    refused_degc = await submit(flow, "solar_pv", {key: ["sensor.pv_bad_unit"]})
+    no_hass_errs = await _pvf_cf.save_errors(None, "sensor.pv_solcast")
+    eight_ok = ["sensor.pv_solcast"] + [f"sensor.pv_missing_{i}" for i in range(7)]
+    valid_errs = await _pvf_cf.save_errors(flow.hass, eight_ok)
+    check(
+        "opt_pv_forecast",
+        "error",
+        "a forecast entity with an unknown unit is refused with pv_forecast_no_unit, 8 valid/missing entities return {}, and save_errors without hass returns {}",
+        shows(refused_degc, "solar_pv")
+        and refused_degc.get("errors", {}).get(key) == "pv_forecast_no_unit"
+        and no_hass_errs == {}
+        and valid_errs == {},
+        f"errors={refused_degc.get('errors')!r} no_hass={no_hass_errs!r} valid={valid_errs!r}",
+    )
+
+
 async def page_save_table():
     """Every options page saves through its one row of ``_SAVES``, and a page
     writes what that row returns, nothing else (R11-AI-SETUP-ASSISTANT p1)."""
@@ -6388,6 +6483,7 @@ _NOOP_CONTEXT = {
     const.CONF_PEAK_TARIFF_MONTHS: {const.CONF_PEAK_TARIFF_ENABLED: True},
     const.CONF_PEAK_TARIFF_HOURS: {const.CONF_PEAK_TARIFF_ENABLED: True},
     const.CONF_PV_PRODUCTION_ENTITY: {const.CONF_PV_ENABLED: True, const.CONF_PV_PEAK_KW: 5.0},
+    const.CONF_PV_FORECAST_ENTITIES: {const.CONF_PV_ENABLED: True, const.CONF_PV_PEAK_KW: 5.0},
     const.CONF_AWAY_DHW_MIN_TEMP: {const.CONF_AWAY_PRESENCE_ENTITY: "input_boolean.away"},
     # The flow sensor is read only with both of the heat pump's water probes.
     const.CONF_FLOW_METER_ENTITY: {
@@ -6419,6 +6515,7 @@ _NOOP_ALT = {
     const.CONF_PEAK_TARIFF_MONTHS: "1,2,3",
     const.CONF_PEAK_TARIFF_HOURS: "7-20",
     const.CONF_PV_PRODUCTION_ENTITY: "sensor.pv",
+    const.CONF_PV_FORECAST_ENTITIES: ["sensor.pv_fc"],
     const.CONF_HOLIDAY_DHW_WINDOWS: "10:00-12:00",
     const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.heat_pump",
     const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_EXTERNAL,
@@ -8813,7 +8910,7 @@ async def setup_widgets_are_the_registry_rows():
             in_registry += 1
             if not any(
                 (
-                    isinstance(row.widget, config_flow._ByHass)
+                    isinstance(row.widget, (config_flow._ByHass, config_flow._EntityByHass))
                     and type(widget) is type(built := row.widget.of(flow.hass, {}))
                     and getattr(widget, "config", None) == getattr(built, "config", None)
                 )
@@ -8908,7 +9005,7 @@ def _stored_seed(row, tag):
     same way."""
     widget = (
         row.widget.of(FakeHass(), {})
-        if isinstance(row.widget, config_flow._ByHass)
+        if isinstance(row.widget, (config_flow._ByHass, config_flow._EntityByHass))
         else row.widget
     )
     if isinstance(widget, selector.NumberSelector):
@@ -10336,6 +10433,7 @@ async def main() -> int:
     await options_cleared_price_entity_is_refused()
     await options_room_list()
     await options_fault_text_list()
+    await options_pv_forecast_list()
     await options_settings_index_generic()
     await options_settings_index_predicates()
     await options_find_setting()
