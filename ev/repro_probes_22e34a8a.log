@@ -1,0 +1,31 @@
+
+=== DEFECT 1: Coordinator real-cycle hybrid settlement probes ===
+[A1_after_clean_space_interval] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[A2_after_DHW_interval] obs_interval=None fuel_sek={'hybrid': 2.72} savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.25, 'count': 1} basis={'sum': 1.0, 'count': 1}
+[A3_after_4_clean_intervals_still_poisoned] obs_interval=(5.440624999999997, 2.7713338702351757) fuel_sek={'hybrid': 13.6} savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.25, 'count': 1} basis={'sum': 1.0, 'count': 1}
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+[B1_before_short_refresh] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[B2_after_5min_refresh] obs_interval=None fuel_sek={'hybrid': 2.72} savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.08333333333333333, 'count': 1} basis={'sum': 1.0, 'count': 1}
+[C1_before_disable] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[C1_after_disable_between_t0_t1] obs_interval=None fuel_sek={'hybrid': 2.72} savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.25, 'count': 1} basis={'sum': 1.0, 'count': 1}
+[C2_before_first_solve_observed_reading_None] obs_interval=None fuel_sek=None savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.25, 'count': 1} basis={'sum': 1.0, 'count': 1}
+[C3_cooling_starts_between_t0_t1] obs_interval=None fuel_sek={'hybrid': 2.72} savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.25, 'count': 1} basis={'sum': 1.0, 'count': 1}
+[C4_boiler_turned_on_since_last_solve] obs_interval=None fuel_sek=None savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.25, 'count': 1} basis={'sum': 1.0, 'count': 1}
+[D_power_sensor_unavailable_1_interval] obs_interval=None fuel_sek={'hybrid': 2.72} savings_sek=None saving_hybrid_cost=not_counted unpriced_hrs={'sum': 0.25, 'count': 1} basis={'sum': 1.0, 'count': 1}
+
+=== DEFECT 2: Optimizer refill cap & DHW probes ===
+[cold_start_18C] baseline_cost=99.7145 predicted_cost=0.0000 fuel_cost={'hybrid': 8.06328200305339} deferred_cost=-61.3410 predicted_savings=152.9923 (exceeds_baseline=True) he_cap=-2.4756 he_uncap=-49.2036 sg_inferred=58.8655
+[matched_start_21C] baseline_cost=99.7145 predicted_cost=0.0000 fuel_cost={'hybrid': 7.098833838024509} deferred_cost=-17.3066 predicted_savings=109.9223 (exceeds_baseline=True) he_cap=-1.4137 he_uncap=-28.0992 sg_inferred=15.8929
+[warm_start_22.5C] baseline_cost=99.7145 predicted_cost=0.0000 fuel_cost={'hybrid': 6.616609755510071} deferred_cost=5.0537 predicted_savings=88.0443 (exceeds_baseline=False) he_cap=-0.5398 he_uncap=-10.7290 sg_inferred=-5.5935
+
+=== DEFECT 2B: include_dhw=True caps DHW deficit with space boiler source_price ===
+[DHW 55C vs 45C, identical house] dhw_uncap=3.1273 SEK, dhw_cap_at_space_boiler_0.05=0.1160 SEK
+
+=== UNIT EDGE CASES: hybrid_source, ledger round-trip, valve_store ===
+settled dt=0: {'hybrid_basis': True, 'fuel': {'hybrid': [None, 0.5]}}
+settled source_kwh=0: {'hybrid_basis': True}
+settled source_kwh=-0.1: {'hybrid_basis': True}
+settled cost=0.0: {'hybrid_basis': True, 'fuel': {'hybrid': [4.0, 0.0]}}
+cap_deferred_cost cases: {'none_sp': 10.0, 'pos_gap_cap': 2.5, 'neg_gap_cap': -2.5, 'mismatch_pos_cost_neg_gap': 10.0, 'zero_gap': 10.0, 'neg_sp': -2.5}
+source_planned_sek cases: {'scalar': 0.75, 'array_cost': 0.8, 'zero_cost': 0.0, 'zero_heat': 0.0}
+ledger round-trip parity: True removed parity: True row: [{'month': '2026-01', 'baseline_sek': 20.0, 'actual_sek': 10.0, 'savings_sek': -10.0, 'savings_pct': -50.0, 'old_basis': False, 'below_meter_floor': False, 'estimated': False, 'meter_calibration': 1.0, 'calibration_basis': 'meter', 'stored_heat_sek': 0.0, 'comfort_sek': 0.0, 'fuel_sek': {'hybrid': 20.0}, 'saving_hybrid_cost': 'estimated'}]
