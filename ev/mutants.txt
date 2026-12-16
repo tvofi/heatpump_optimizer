@@ -1,0 +1,15 @@
+### custom_components/heatpump_optimizer/scenario_offer.py:409 GUARD_OFF
+mutant_run: per-mutant timeout 338s = max(60, 3 x max(tests/features_surface.py recorded 113s, this host's baseline 50.5s))
+PROOF custom_components/heatpump_optimizer/scenario_offer.py:409 GUARD_OFF: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+### custom_components/heatpump_optimizer/scenario_offer.py:432 GUARD_OFF
+mutant_run: per-mutant timeout 338s = max(60, 3 x max(tests/features_surface.py recorded 113s, this host's baseline 44.8s))
+SURVIVED custom_components/heatpump_optimizer/scenario_offer.py:432 GUARD_OFF: not killed, so no proof
+### custom_components/heatpump_optimizer/scenario_offer.py:697 GUARD_OFF
+mutant_run: per-mutant timeout 338s = max(60, 3 x max(tests/features_surface.py recorded 113s, this host's baseline 43.8s))
+SURVIVED custom_components/heatpump_optimizer/scenario_offer.py:697 GUARD_OFF: not killed, so no proof
+### custom_components/heatpump_optimizer/scenario_offer.py:720 GUARD_OFF
+mutant_run: per-mutant timeout 338s = max(60, 3 x max(tests/features_surface.py recorded 113s, this host's baseline 44.2s))
+SURVIVED custom_components/heatpump_optimizer/scenario_offer.py:720 GUARD_OFF: not killed, so no proof
+### custom_components/heatpump_optimizer/scenario_savings.py:747 GUARD_OFF
+mutant_run: per-mutant timeout 338s = max(60, 3 x max(tests/features_surface.py recorded 113s, this host's baseline 44.4s))
+SURVIVED custom_components/heatpump_optimizer/scenario_savings.py:747 GUARD_OFF: not killed, so no proof

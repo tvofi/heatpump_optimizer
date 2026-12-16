@@ -1,0 +1,6 @@
+### custom_components/heatpump_optimizer/scenario_offer.py:432 GUARD_OFF | tests/golden.py
+VACUOUS custom_components/heatpump_optimizer/scenario_offer.py:432 GUARD_OFF rule B: the killing check fails on the unmutated head (UNMEASURED on this host (linux): the command exited 1 on the unedited tree)
+### custom_components/heatpump_optimizer/scenario_offer.py:432 GUARD_OFF | tests/debug_collect.py
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(tests/debug_collect.py recorded 1s, this host's baseline 1.7s))
+SURVIVED custom_components/heatpump_optimizer/scenario_offer.py:432 GUARD_OFF: not killed, so no proof
+### custom_components/heatpump_optimizer/scenario_offer.py:432 GUARD_OFF | tests/features_plan.py
