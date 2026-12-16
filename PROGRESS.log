@@ -3,3 +3,4 @@
 1797430102 CKPT p1 committed 8d74d80f22, self-test kills revert snapshot 5c144f653c62
 1797430237 HB alive
 1797430841 HB alive
+1797431380 CKPT p1 prepr clean at 8d74d80f22; entities running snapshot b10e0677305a
