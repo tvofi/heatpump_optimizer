@@ -1,0 +1,3 @@
+  FAIL off-arm byte-identity on a coil: _co_optimize and the all-off loop run unchanged without pinned demand  [co_arms ['off', 'both']; t6_co ['off', 'both']; off demands 1]
+1 of 347 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1
