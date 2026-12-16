@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:refusal GUARD_OFF 4b22edb4",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "                if entity_id in foreign:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}
