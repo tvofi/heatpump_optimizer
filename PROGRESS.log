@@ -3,3 +3,4 @@
 1797448607 HB alive
 1797448862 CKPT probe re-run: both prior defects resolved; mutants + env_drift running snapshot c9849febd313
 1797449212 HB alive
+1797449612 DONE blocked ed94ab1a class-open: settlement span window; verdict at probe/rev-4295-f912b67e 79e8874f
