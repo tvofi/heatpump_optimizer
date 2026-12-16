@@ -1,0 +1,9 @@
+review_carry: 72302d372 -> 22e34a8a6  main=origin/main
+  branch-only commits: 2
+  why: 0 of 2 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
+  6c87e6ea7  ci: merge main
+  22e34a8a6  ci: merge main
+review_carry: CARRY
+--- PR-own custom_components diff identical (72302d37 vs 22e34a8a, three-dot): rc 0
+a1ffa3d8ad359281ea5ebb36b98e1cbeeb0b9464
+merge-tree rc=0
