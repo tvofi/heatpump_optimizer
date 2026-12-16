@@ -1,11 +1,3 @@
-=== 7. tests/config_flow_steps.py ===
-Invalid per-day DHW window 'x' for dhw_windows_mon (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
-Invalid per-day DHW window 'x' for dhw_windows_tue (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
-Invalid per-day DHW window 'x' for dhw_windows_wed (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
-Invalid per-day DHW window 'x' for dhw_windows_thu (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
-Invalid per-day DHW window 'x' for dhw_windows_fri (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
-Invalid per-day DHW window 'x' for dhw_windows_sat (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
-Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
 
 === Initial config flow, walked end to end ===
   ok   option_range reads the options table's own number selector for its key
@@ -415,12 +407,6 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   an untouched building page keeps external_heat_entity
   ok   clearing external_heat_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears external_heat_entity (the old path)
-  ok   an untouched building page keeps hybrid_source_cost_entity
-  ok   clearing hybrid_source_cost_entity sticks once the manager validates the post
-  ok   the same clear without the schema call clears hybrid_source_cost_entity (the old path)
-  ok   an untouched building page keeps hybrid_source_availability_entity
-  ok   clearing hybrid_source_availability_entity sticks once the manager validates the post
-  ok   the same clear without the schema call clears hybrid_source_availability_entity (the old path)
   ok   an untouched building page keeps space_circulation_pump_entity
   ok   clearing space_circulation_pump_entity sticks once the manager validates the post
   ok   the same clear without the schema call clears space_circulation_pump_entity (the old path)
@@ -646,7 +632,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
 -- options: an absent key runs exactly as its form default
   ok   null control: two identical configs snapshot identically
   ok   positive control: a non-default stored value is seen
-  .. 244 candidate key(s): 229 behave identically, 15 differ, 44 unobserved by the refresh, 97 with a named read not proven; 219 proven safe
+  .. 237 candidate key(s): 222 behave identically, 15 differ, 41 unobserved by the refresh, 91 with a named read not proven; 215 proven safe
   .. differs when stored at its default: comfort_temp_day_weekend: .after._ctx._config.comfort_temp_day_weekend: None != 21.0
   .. differs when stored at its default: comfort_temp_night_weekend: .after._ctx._config.comfort_temp_night_weekend: None != 19.5
   .. differs when stored at its default: day_end_hour_weekend: .after._ctx._config.day_end_hour_weekend: None != 22
@@ -664,9 +650,6 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   .. differs when stored at its default: wood_type: .data.wood_fuel.type: None != 'mixed'
   .. unproven (unobserved and a named read not proven): dhw_windows_by_day
   .. unproven (unobserved and a named read not proven): heat_pump_cop_sees_dhw
-  .. unproven (unobserved and a named read not proven): hybrid_source_availability_entity
-  .. unproven (unobserved and a named read not proven): hybrid_source_cost_entity
-  .. unproven (unobserved and a named read not proven): hybrid_source_owns_dhw
   .. unproven (unobserved and a named read not proven): space_setpoint_high_limit_entity
   .. unproven (unobserved and a named read not proven): space_setpoint_low_limit_entity
   .. unproven (unobserved and a named read not proven): tibber_token
@@ -961,7 +944,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   each install's find options are the index entries, in order
 
 -- options: a when-row is listed exactly while its page shows it (#4244, D12)
-  ok   each of the 11 predicate pairs moves its rows in the index, the text and the find options alike
+  ok   each of the 10 predicate pairs moves its rows in the index, the text and the find options alike
   ok   the pairs flip every when-predicate the registry carries (none unflipped)
 
 -- options: the find page opens a setting's own page (#4244)
@@ -1003,7 +986,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   a failed translation load is logged with its traceback
 
 -- options: every optional entity slot, absent and mapped (#4244, D12)
-  ok   each of the 59 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
+  ok   each of the 57 optional entity slots: listed exactly when its page shows it, empty when absent and its entity id when mapped
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._power_errors on stored heat_pump_max_power reads a wrong-typed stored option as its default
   ok   R11-LATE-P1-OPTIONS: config_flow._partload_errors on stored heat_pump_min_power reads a wrong-typed stored option as its default
@@ -1060,10 +1043,10 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
   ok   the context's entry id picks its entry; no id falls back to the first
   ok   a furnace on stays True unposted; a posted None saves as False
   ok   every rendered flow error is recovered on the flow that rendered it
-RESULT flow_error_triples=67
+RESULT flow_error_triples=66
 RESULT unrecovered_flow_error_triples=0
 
-RESULT flow_checks_covered=693/693 checks
+RESULT flow_checks_covered=687/687 checks
 RESULT step_user happy=7/7 error_branches=11/11
 RESULT step_user_sensors happy=2/2 error_branches=0/0
 RESULT step_finish_setup happy=5/5 error_branches=0/0
@@ -1089,7 +1072,7 @@ RESULT step_opt_comfort happy=7/7 error_branches=4/4
 RESULT step_opt_hot_water happy=17/17 error_branches=9/9
 RESULT step_opt_hot_water_tank happy=11/11 error_branches=3/3
 RESULT step_opt_hot_water_pumps happy=6/6 error_branches=0/0
-RESULT step_opt_building happy=44/44 error_branches=7/7
+RESULT step_opt_building happy=38/38 error_branches=7/7
 RESULT step_opt_thermal_model happy=16/16 error_branches=3/3
 RESULT step_opt_thermal_model_zones happy=11/11 error_branches=1/1
 RESULT step_opt_tuning happy=3/3 error_branches=0/0
@@ -1111,5 +1094,4 @@ RESULT reconfigure_round_trips=1
 RESULT options_close_round_trips=1
 RESULT duplicate_aborts=1
 
-ALL 908 checks PASSED
-config_flow_steps_rc=0
+ALL 902 checks PASSED

@@ -1,3 +1,0 @@
-=== 6. tests/env_drift.py --claims-only origin/main ===
-claims hygiene: origin/main ok
-env_drift_rc=0

@@ -1,7 +1,0 @@
-=== 1. review_carry ===
-review_carry: e21fbded2 -> 69690264b  main=origin/main
-  branch-only commits: 1
-  why: 0 of 1 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
-  69690264b  ci: merge main
-review_carry: CARRY
-review_carry_rc=0
