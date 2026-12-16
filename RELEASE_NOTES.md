@@ -1,3 +1,18 @@
+## v10.4.13
+
+**Patch stamp: 4 merges since v10.4.12: the AI setup assistant's second part, which suggests settings from an exported brief (`#4314`), and the replay cost class rule's first part (`#4315`).**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4314 AI setup assistant, part 2: suggest settings from an exported brief (`R11-AI-SETUP-ASSISTANT-P2`).
+
+### Evidence, tests and tooling
+
+- #4315 Replay cost: the replay_cuts verdict substitutes the perturbed first cut (class rule p1, `R11-REPLAY-COST-CLASS-RULE`).
+- #4316, #4318 Absorb main's measured self-test reads.
+
 ## v10.4.12
 
 **Patch stamp: 8 merges since v10.4.11: self-priced hot-water rounds for descended wood-tank coil arms (`#4296`), a barrier on unplanned hot-water learner consumers (`#4308`), refreshed card screenshots and docs (`#4307`), and Antigravity seat tooling (`#4302`).**
