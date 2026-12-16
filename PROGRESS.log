@@ -80,3 +80,4 @@
 1797455221 CKPT round 5 ~145m snapshot 1f473964eea1
 1797455792 HB alive
 1797456397 HB alive
+1797456609 CKPT round 5 voided by mid-run commit; round 6 started at bc4d3f8248 snapshot 957807a16b69
