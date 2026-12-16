@@ -22,10 +22,20 @@
   ok   no fault source: no record, no listener, no stop hook, no store, and the section is null
   ok   the flag slot's section: source flag, the 30 s row with a null code, newest last; a code text equal to the entry's name comes out redacted, row and tally key alike, while E-codes are kept
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
+Could not persist the fault record: disk full
+Traceback (most recent call last):
+  File "/root/mut/tmp.BiFt4tVM94/custom_components/heatpump_optimizer/store.py", line 947, in save_held
+    await save()
+  File "/root/mut/tmp.BiFt4tVM94/tests/features_surface.py", line 498, in async_save
+    raise OSError("disk full")
+OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
+heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this one; no migration reads it, so its loader starts afresh
   ok   a fault record saved at store version 1 loads whole and saves back at 1: its row, its open E5 continued by an E5 read, its start; null control, a document stamped version 2 is refused, so the record starts afresh with the E5 opened at the read
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   through async_setup_entry: the download's coordinator.fault_log shows the open E5 read at setup, and async_unload_entry saves it; null control, an entry with no fault slot has a null section and no store
   ok   a synthetic day of one 4-hour P3 and twelve 40-second E5s gives 13 rows and an E5 tally of 12; null control, sampling the same day once per 30-minute cycle, today's path, sees at most 2
 
@@ -56,6 +66,9 @@
   ok   fabric: no interval start, no elapsed time or no thermal mass hands the profile back unseeded
   ok   fabric: the house step is learner_newton_step on the fitted zone's terms
   ok   fabric: the stored anchors in one zone and in two
+Learned house heat loss scale 1.300 (fitted against 0.1500 kW/°C, 2000 samples) cannot be expressed against the newly configured 0.0150 kW/°C: resetting to the configuration
+Learned lower floor loss ratio 2.500 (3000 samples) cannot be expressed against the newly configured lower floor loss: resetting to the configuration
+Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°C: resetting to the configuration
   ok   fabric: the re-anchor is None below its gate, zeroes evidence a later basis voids, and resets with the count
   ok   fabric: confidence is 0 with no evidence or a negative count, and one alpha after one sample
   ok   fabric: the coordinator holds the module's own objects, not copies
@@ -103,17 +116,216 @@
   ok   frost hold: null control: the same latch with the optimizer in auto freezes them
   ok   frost hold: the early cut-off writes no turn_off while the hold applies; null control: it cuts
   ok   frost hold, real coordinator: an idle step at -3 °C leaves the switch on
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
   ok   frost hold, real coordinator: null control: the same step with the option off switches it off
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
   ok   frost hold, real coordinator: null control: the same step at +4 °C switches it off
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
   ok   frost hold, real coordinator: a stale sensor holds, though the state reads a back-filled +5.0 °C
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
   ok   frost hold, real coordinator: no sensor: a forecast of -2 °C holds
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
   ok   frost hold, real coordinator: no sensor: null control: a forecast of +6 °C does not
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
   ok   frost hold, real coordinator: no sensor and no forecast holds
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
   ok   frost hold, real coordinator: a switch read off on a cold idle step is switched on at once (no MIN_PAUSE); null control: at +4 °C main's OFF is written
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
   ok   frost hold: the observe ledger scores the held step frost-hold and the diagnostics name no reading as the cause; null control: at +4 °C neither
   ok   frost hold, real coordinator: the learners freeze on the unmetered hold and the cycle's cut-off wiring asks the hold; null control: at +4 °C neither
   ok   frost hold: an early cut-off armed or wired with no frost answer never holds
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
   ok   frost hold: a held OFF is logged as the frost hold; null control: at +4 °C nothing is
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
   ok   frost hold replay: over 24 h no turn_off lands while the latch is set, where main writes some; the latch was set for the cold and the stale stretches and not at a warm 00:00; null control: opted out, the switch calls are main's
   figure: frost hold replay: turn_off while latched 0 (main 34), latched minutes 1020 of 1440, turn_off in all 14 (main 48); opted out == main: True
   ok   frost hold, control on Tuya: an idle step held writes Heating and the space floor; null control: the same idle step not held writes no mode
@@ -134,6 +346,7 @@
   ok   the admin gate wraps exactly the eight actions that write configuration or learned state
   ok   every other registered action is plain (registered: sixteen)
   ok   each admin action keeps its response mode through the helper
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [space heating only, without optional sensors] the entry sets up
   ok   [space heating only, without optional sensors] a payload is driven for every admin action
   ok   [space heating only, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
@@ -157,15 +370,23 @@
   ok   [space heating only, without optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [space heating only, without optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [space heating only, without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [space heating only, without optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [space heating only, without optional sensors] apply_schedule: an administrator reaches the handler
   ok   [space heating only, without optional sensors] apply_topology: an administrator reaches the handler
   ok   [space heating only, without optional sensors] assign_entity: an administrator reaches the handler
   ok   [space heating only, without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [space heating only, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [space heating only, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [space heating only, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [space heating only, without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [space heating only, with optional sensors] the entry sets up
   ok   [space heating only, with optional sensors] a payload is driven for every admin action
   ok   [space heating only, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
@@ -189,15 +410,23 @@
   ok   [space heating only, with optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [space heating only, with optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [space heating only, with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [space heating only, with optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [space heating only, with optional sensors] apply_schedule: an administrator reaches the handler
   ok   [space heating only, with optional sensors] apply_topology: an administrator reaches the handler
   ok   [space heating only, with optional sensors] assign_entity: an administrator reaches the handler
   ok   [space heating only, with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [space heating only, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [space heating only, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [space heating only, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [space heating only, with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [space and hot water, without optional sensors] the entry sets up
   ok   [space and hot water, without optional sensors] a payload is driven for every admin action
   ok   [space and hot water, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
@@ -221,15 +450,23 @@
   ok   [space and hot water, without optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [space and hot water, without optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [space and hot water, without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [space and hot water, without optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [space and hot water, without optional sensors] apply_schedule: an administrator reaches the handler
   ok   [space and hot water, without optional sensors] apply_topology: an administrator reaches the handler
   ok   [space and hot water, without optional sensors] assign_entity: an administrator reaches the handler
   ok   [space and hot water, without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [space and hot water, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [space and hot water, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [space and hot water, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [space and hot water, without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [space and hot water, with optional sensors] the entry sets up
   ok   [space and hot water, with optional sensors] a payload is driven for every admin action
   ok   [space and hot water, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
@@ -253,15 +490,23 @@
   ok   [space and hot water, with optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [space and hot water, with optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [space and hot water, with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [space and hot water, with optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [space and hot water, with optional sensors] apply_schedule: an administrator reaches the handler
   ok   [space and hot water, with optional sensors] apply_topology: an administrator reaches the handler
   ok   [space and hot water, with optional sensors] assign_entity: an administrator reaches the handler
   ok   [space and hot water, with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [space and hot water, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [space and hot water, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [space and hot water, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [space and hot water, with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [combi tank, without optional sensors] the entry sets up
   ok   [combi tank, without optional sensors] a payload is driven for every admin action
   ok   [combi tank, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
@@ -285,15 +530,23 @@
   ok   [combi tank, without optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [combi tank, without optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [combi tank, without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [combi tank, without optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [combi tank, without optional sensors] apply_schedule: an administrator reaches the handler
   ok   [combi tank, without optional sensors] apply_topology: an administrator reaches the handler
   ok   [combi tank, without optional sensors] assign_entity: an administrator reaches the handler
   ok   [combi tank, without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [combi tank, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [combi tank, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [combi tank, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [combi tank, without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [combi tank, with optional sensors] the entry sets up
   ok   [combi tank, with optional sensors] a payload is driven for every admin action
   ok   [combi tank, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
@@ -317,15 +570,23 @@
   ok   [combi tank, with optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [combi tank, with optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [combi tank, with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [combi tank, with optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [combi tank, with optional sensors] apply_schedule: an administrator reaches the handler
   ok   [combi tank, with optional sensors] apply_topology: an administrator reaches the handler
   ok   [combi tank, with optional sensors] assign_entity: an administrator reaches the handler
   ok   [combi tank, with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [combi tank, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [combi tank, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [combi tank, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [combi tank, with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [two zones, without optional sensors] the entry sets up
   ok   [two zones, without optional sensors] a payload is driven for every admin action
   ok   [two zones, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
@@ -354,10 +615,18 @@
   ok   [two zones, without optional sensors] apply_topology: an administrator reaches the handler
   ok   [two zones, without optional sensors] assign_entity: an administrator reaches the handler
   ok   [two zones, without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [two zones, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [two zones, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [two zones, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [two zones, without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [two zones, with optional sensors] the entry sets up
   ok   [two zones, with optional sensors] a payload is driven for every admin action
   ok   [two zones, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
@@ -386,10 +655,18 @@
   ok   [two zones, with optional sensors] apply_topology: an administrator reaches the handler
   ok   [two zones, with optional sensors] assign_entity: an administrator reaches the handler
   ok   [two zones, with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [two zones, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [two zones, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [two zones, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [two zones, with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [hybrid (backup heater), without optional sensors] the entry sets up
   ok   [hybrid (backup heater), without optional sensors] a payload is driven for every admin action
   ok   [hybrid (backup heater), without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
@@ -413,15 +690,23 @@
   ok   [hybrid (backup heater), without optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [hybrid (backup heater), without optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [hybrid (backup heater), without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [hybrid (backup heater), without optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [hybrid (backup heater), without optional sensors] apply_schedule: an administrator reaches the handler
   ok   [hybrid (backup heater), without optional sensors] apply_topology: an administrator reaches the handler
   ok   [hybrid (backup heater), without optional sensors] assign_entity: an administrator reaches the handler
   ok   [hybrid (backup heater), without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [hybrid (backup heater), without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [hybrid (backup heater), without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [hybrid (backup heater), with optional sensors] the entry sets up
   ok   [hybrid (backup heater), with optional sensors] a payload is driven for every admin action
   ok   [hybrid (backup heater), with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
@@ -445,15 +730,23 @@
   ok   [hybrid (backup heater), with optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [hybrid (backup heater), with optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [hybrid (backup heater), with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [hybrid (backup heater), with optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [hybrid (backup heater), with optional sensors] apply_schedule: an administrator reaches the handler
   ok   [hybrid (backup heater), with optional sensors] apply_topology: an administrator reaches the handler
   ok   [hybrid (backup heater), with optional sensors] assign_entity: an administrator reaches the handler
   ok   [hybrid (backup heater), with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [hybrid (backup heater), with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [hybrid (backup heater), with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [outside source (wood furnace), without optional sensors] the entry sets up
   ok   [outside source (wood furnace), without optional sensors] a payload is driven for every admin action
   ok   [outside source (wood furnace), without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
@@ -477,15 +770,23 @@
   ok   [outside source (wood furnace), without optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [outside source (wood furnace), without optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [outside source (wood furnace), without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [outside source (wood furnace), without optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [outside source (wood furnace), without optional sensors] apply_schedule: an administrator reaches the handler
   ok   [outside source (wood furnace), without optional sensors] apply_topology: an administrator reaches the handler
   ok   [outside source (wood furnace), without optional sensors] assign_entity: an administrator reaches the handler
   ok   [outside source (wood furnace), without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [outside source (wood furnace), without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [outside source (wood furnace), without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   [outside source (wood furnace), with optional sensors] the entry sets up
   ok   [outside source (wood furnace), with optional sensors] a payload is driven for every admin action
   ok   [outside source (wood furnace), with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
@@ -509,14 +810,21 @@
   ok   [outside source (wood furnace), with optional sensors] diagnose_interval (read-only) runs for user-id
   ok   [outside source (wood furnace), with optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [outside source (wood furnace), with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   [outside source (wood furnace), with optional sensors] set_thermal_parameters: an administrator reaches the handler
   ok   [outside source (wood furnace), with optional sensors] apply_schedule: an administrator reaches the handler
   ok   [outside source (wood furnace), with optional sensors] apply_topology: an administrator reaches the handler
   ok   [outside source (wood furnace), with optional sensors] assign_entity: an administrator reaches the handler
   ok   [outside source (wood furnace), with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
   ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
   ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
   ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [outside source (wood furnace), with optional sensors] factory_reset: an administrator reaches the handler
 
 -- firewood's estimated cost against the metered saving (R11-OWNER-WOOD-COST-SAVING)
@@ -528,6 +836,8 @@
   ok   the receipt event's saving_wood_cost is its month row's whatever price is in force when it fires: estimated beside a saving that subtracted firewood, not_counted beside a withheld one, absent without wood; an optional key of the fired data
   ok   the fired receipt carries every listed key, null where unset, but saving_wood_cost only where set
   ok   an interval no plan covered books no fuel line, as it books no saving; the row's saving is in whole cents
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
   ok   the coordinator hands the solve the firewood price and books the snapshot's fuel from the detector; without wood the price is None and the snapshot has no fuel
   ok   a house without wood keeps its rows bit for bit: no fuel line, no fuel_sek, no saving_wood_cost
   ok   wood with a price, a coil and the detector off is never estimated: no price in force, every interval unpriced, no saving stated; with the detector on and no fire the saving stands, estimated
@@ -625,6 +935,7 @@
   ok   null control: the bare-template rule refuses a bare comfort_band_contradiction in each translation the package ships, every one but en
   ok   no exception message keeps an {error} slot for English text but the marked update_failed and tibber_fetch_failed (#3798)
   ok   the {error}-slot rule reads a service key that regains the slot
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   apply_schedule refuses dhw_windows 'ab-07:00' as windows_invalid_time, filled with the user's own token (#3798)
   ok   apply_schedule refuses dhw_windows '06:75-07:00' as windows_invalid_minute, filled with the user's own token (#3798)
   ok   apply_schedule refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
@@ -633,8 +944,10 @@
   ok   apply_schedule refuses dhw_windows '07:00-07:00' as windows_empty_range, filled with the user's own token (#3798)
   ok   an off window overlapping only a silent window is refused with the silent wording and the day's selector token (#1910, #3798)
   ok   an off window overlapping a hot-water window is refused with the hot-water wording and the day's selector token (#1910, #3798)
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
   ok   simulate_plan with wood slots (0.0 l, no wood fuel configured) is refused as simulate_plan_invalid_wood_slots (#3798)
+No electricity price data available; skipping optimization until prices can be fetched
   ok   simulate_plan with a plan but no prices is refused as simulate_plan_no_prices (#3798)
   ok   set_thermal_parameters refuses quiet_off_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
   ok   simulate_plan refuses quiet_silent_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
@@ -653,6 +966,7 @@
   ok   apply_manual_plan refuses two overlapping slots as manual_plan_slots_overlap, filled with the call's own values (#3798)
   ok   apply_manual_plan refuses an expiry in the past as manual_plan_expiry_not_future, filled with the call's own values (#3798)
   ok   apply_manual_plan refuses a second slot past the window as manual_plan_slot_beyond_window, filled with the call's own values (#3798)
+The interval diagnosis could not run for test_entry: process worker cannot start: tk-planted
   ok   the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
   ok   simulate_plan rows read every shipped catalogue
   ok   simulate_plan answers {'error': 'invalid_windows: ab', 'error_reason': 'invalid_time', 'error_token': 'ab'} as 'windows_invalid_time', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
@@ -691,22 +1005,55 @@
   ok   a radiator lower zone names the loop probe 'Radiator loop return'; an underfloor or upper-zone answer, or one zone, relabels nothing (null control)
 
 -- #4239: the slab estimate kept across an unload and a setup
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   no floor-return sensor, saved slab state none (null control): the first cycle seeds 22.000 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   no floor-return sensor, saved slab state fresh, 2 min: the first cycle seeds 24.979 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   no floor-return sensor, saved slab state valid, 6 h: the first cycle seeds 22.532 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   no floor-return sensor, saved slab state stale, past one slab time constant: the first cycle seeds 22.000 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+heatpump_optimizer_sk_slab_state: stored instant 2026-12-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-12-10 12:00:00+00:00
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   no floor-return sensor, saved slab state stamped 1 h ahead of the clock: the first cycle seeds 22.000 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   no floor-return sensor, saved slab state slab not a number: the first cycle seeds 22.000 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   no floor-return sensor, saved slab state no stamp: the first cycle seeds 22.000 (advanced by the model's own relaxation, else room + 1 K) (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   a power entity mapped: the first cycle seeds the kept estimate, and room + 1 K with none saved (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   an accepted floor-return reading seeds the slab as before; a saved state is not applied over it (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   a refused floor-return reading takes the restored estimate, and room + 1 K with none saved (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   a stale floor-return reading takes the restored estimate, and room + 1 K with none saved (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   two zones with a lower-floor thermometer: the kept slab relaxes toward the lower floor, and room + 1 K with none saved (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   two zones with no lower-floor thermometer: the kept slab relaxes toward the room, and room + 1 K with none saved (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   a pump reading cooling restores the kept estimate alike, and room + 1 K with none saved (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
   ok   a floor-return reading while the space circulation pump reads off seeds nothing: the slab takes the restored estimate, and room + 1 K with none saved (#4239, note 2)
   ok   null control: the pump reading on, or unavailable, leaves the accepted reading to seed as before (#4239, note 2)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   a later cycle with no plan to propagate: a stopped loop's reading leaves the slab where it was; a running loop's merges it (#4239, note 2)
   ok   slab_seed.refusal(): a stopped loop refuses a plausible reading as no_flow; a running one does not (#4239, note 2)
   ok   slab_seed.kept(): a raw stamp ahead of now, and a stamp the store bounded to now, are both refused (#4239)
@@ -716,10 +1063,26 @@
   ok   an unload before the setup's first cycle writes nothing (#4239)
   ok   a record that has restored and noted copies with copy.deepcopy, its noted pair with it (#4239)
   ok   the write cadence: a note at the instant of the last write, or inside the hour, writes nothing; one an hour on, or behind a clock set back, writes (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   restart: the estimate noted at the last cycle is saved at unload and restored, advanced by two minutes offline, not room + 1 K, at the second setup's first cycle (#4239)
   ok   restart: written at the setup's first cycle, not again 15 minutes on, again past the hour, and at unload only when the last noted estimate was not yet written (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   reload: the estimate noted at the last cycle is saved at unload and restored, advanced by two minutes offline, not room + 1 K, at the second setup's first cycle (#4239)
   ok   reload: written at the setup's first cycle, not again 15 minutes on, again past the hour, and at unload only when the last noted estimate was not yet written (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
   ok   an accepted floor-return reading after a restart reads two merges from the default, after a reload one; the kept estimate is applied after neither (#4239)
 
 -- R11-OUTSIDE-COP-SOURCE-CARD: the observed-COP sensor with COP learning off

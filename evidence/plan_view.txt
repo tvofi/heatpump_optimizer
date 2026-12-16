@@ -21,5 +21,5 @@ status pill: fixed comfort mode on an off step ('heating', True, False)
 status pill grid: actions 240 climate heating 144 residual (heating, no channel over the share) 54 parted 0
 status pill census: steps 96 heating steps 39 parted []
 status pill next_slot_start: {('opens', True): '2026-01-15T23:00:00', ('opens', False): '2026-01-15T23:00:00', ('late', True): '2026-01-15T23:00:00', ('late', False): '2026-01-15T23:00:00', ('opens alone', True): None, ('opens alone', False): None, ('no slot', True): None, ('no slot', False): None}
-wrote /private/tmp/plandata-c4440d373ca4.json
+wrote /tmp/plandata-822e9fee8627.json
 plan reason codes, price provenance and slot energy OK
