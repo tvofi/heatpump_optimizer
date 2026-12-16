@@ -226,8 +226,12 @@ const REPLAY_CUTS = {
   ignore: {
     commit: 'names the cut for its reader; the projection reads factor and from, the shift reads from, fixture, metric, factor and evidence',
   },
-  async verdict(obj) {
-    const code = "import json,sys\nsys.path[:0]=['tests','tests/hastub']\nimport replay as R\ncut=(json.loads(sys.argv[1]),)\nsyn='synthetic-dhw-only.json'\nraw=R.cost_draws(cuts=())\n_,off=R.level_shift_offenders(raw,R.cost_draw_created(),syn,cuts=cut)\nkeyed=R.derive_cost_classes(R.cost_draws(cuts=cut),syn)[1]\nprint('red' if off or keyed!=R.COST_CLASS_BUDGETS[syn] else 'green')"
+  // The perturbed first cut replaces COST_CUTS[0] inside the module's full
+  // tuple: the tables are derived under every cut, so a verdict over the first
+  // alone reads red on any tree declaring a second synthetic one.
+  // `prelude` runs after the import; the self-test doctors the module with it.
+  async verdict(obj, prelude = '') {
+    const code = `import json,sys\nsys.path[:0]=['tests','tests/hastub']\nimport replay as R\n${prelude}\ncuts=(json.loads(sys.argv[1]),)+tuple(R.COST_CUTS[1:])\nsyn='synthetic-dhw-only.json'\nraw=R.cost_draws(cuts=())\n_,off=R.level_shift_offenders(raw,R.cost_draw_created(),syn,cuts=cuts)\nkeyed=R.derive_cost_classes(R.cost_draws(cuts=cuts),syn)[1]\nprint('red' if off or keyed!=R.COST_CLASS_BUDGETS[syn] else 'green')`
     const { code: rc, out } = await run('python3', ['-I', '-c', code, JSON.stringify(obj)])
     return rc === 0 ? out.trim() : `error:exit ${rc}: ${out.trim().split('\n').pop()}`
   },
@@ -687,6 +691,15 @@ async function selfTest() {
     RUNS.census(rr, { run: (rep, cs) => { ran = cs }, censuses: [], rows: () => ['archscore.dead_y', 'archscore.family_orphan_overrides'] })
     t("main's census arm runs the registry pass (an ungated row is REFUSED) and then the planted runs", rr.refused.length === 1 && /archscore\.dead_y/.test(rr.refused[0]) && Array.isArray(ran))
     t('main runs every arm --only can name, census among them', Object.keys(RUNS).join(',') === 'hooks,ruleset,budgets,approvals,replay_cuts,registry,census')
+  }
+  {
+    // REPLAY_CUTS on a tree declaring a second synthetic cut, its tables
+    // re-derived under every cut as a re-record leaves them: the unperturbed
+    // first cut reads green, its evidence emptied reads red.
+    const second = "R.COST_CUTS=R.COST_CUTS+({'commit':'probe','fixture':'synthetic-dhw-only.json','metric':'cpu_ratio','from':'2026-11-30T00:00:00Z','factor':1.5,'evidence':'probe'},)\nR.COST_CLASS_BUDGETS['synthetic-dhw-only.json']=R.derive_cost_classes(R.cost_draws(),'synthetic-dhw-only.json')[1]"
+    const first = REPLAY_CUTS.load()
+    t('replay_cuts: a second synthetic cut leaves the unperturbed first cut green', await REPLAY_CUTS.verdict(first, second) === 'green')
+    t('replay_cuts: and its emptied evidence still red', await REPLAY_CUTS.verdict({ ...first, evidence: '' }, second) === 'red')
   }
   const saved = { ...DECLARED }
   try {
