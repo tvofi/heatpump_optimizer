@@ -1,0 +1,9 @@
+[G_indoor_unavail_before] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[G_indoor_unavail_after] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 5.44} savings_sek=-3.94 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[G_indoor_unavail_then_clean] obs_interval=(5.440624999999997, 2.654131944444442) fuel_sek={'hybrid': 8.16} savings_sek=-5.91 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count':
+[G_outdoor_unavail_before] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1
+[G_outdoor_unavail_after] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 5.44} savings_sek=-3.94 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[G_outdoor_unavail_then_clean] obs_interval=(5.440624999999997, 2.654131944444442) fuel_sek={'hybrid': 8.16} savings_sek=-5.91 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count'
+[G_double_settle_before] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[G_double_settle_after] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 5.44} savings_sek=-3.94 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[G_double_settle_then_clean] obs_interval=(10.881249999999998, 5.212499999999999) fuel_sek={'hybrid': 10.88} savings_sek=-8.63 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count'
