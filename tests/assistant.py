@@ -1318,12 +1318,177 @@ async def test_edge_branches_and_errors() -> None:
     )
 
 
+async def test_mutation_survivor_kills() -> None:
+    from heatpump_optimizer import assistant, assistant_flow, const as c
+
+    R.section("Mutation survivor kills")
+    # 1. size caps at the exact boundary.
+    def _brief_of(n_bytes):
+        base = len(json.dumps({"p": ""}, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+        return {"p": "x" * (n_bytes - base)}
+
+    def _raises(fn):
+        try:
+            fn()
+            return False
+        except ValueError:
+            return True
+
+    b8192, b8193 = _brief_of(8192), _brief_of(8193)
+    R.check("survivor: brief cap accepts exactly the 8 kB cap", not _raises(lambda: assistant._render_prompt(b8192, "en", "H.", "scope", "T")))
+    R.check("survivor: brief cap refuses cap+1 bytes", _raises(lambda: assistant._render_prompt(b8193, "en", "H.", "scope", "T")))
+    small = {"p": "x"}
+    cap = 12288
+    base_len = len(assistant._render_prompt(small, "en", "H.", "scope", "T").encode("utf-8"))
+    at_cap = assistant._render_prompt(small, "en", "H.", "scope", "T", extra="y" * (cap - base_len))
+    R.check("survivor: prompt cap accepts exactly the 12 kB cap", len(at_cap.encode("utf-8")) == cap)
+    R.check("survivor: prompt cap refuses cap+1 bytes",
+            _raises(lambda: assistant._render_prompt(small, "en", "H.", "scope", "T", extra="y" * (cap - base_len + 1))))
+
+    # 2. number step.
+    R.check("survivor: fractional step kept", assistant._number_widget_spec({"step": 0.5, "min": 0, "max": 5})["step"] == 0.5)
+
+    # 3-5. registry mark handling.
+    unmarked = SimpleNamespace(key="zz_unmarked", step="tuning", widget=bool, default=1.0, when=None)
+    cat = assistant.build_catalog([SimpleNamespace(key="zz_unmarked", label="Z", section=None)], [unmarked], {})
+    R.check("survivor: row without suggest attr is unmarked in catalog",
+            "zz_unmarked" not in cat.items and "zz_unmarked" not in cat.marked_keys and "zz_unmarked" not in cat.owning_pages)
+
+    def _assert_marks(rows):
+        try:
+            assistant.assert_registry_marks(
+                rows,
+                two_zone_fields=TWO_ZONE_FIELDS,
+                page_gates=assistant_flow.page_gates(),
+                by_hass_type=config_flow._ByHass,
+                computed_type=config_flow._Computed,
+                zone_gate_fn=config_flow.two_zone_from_config,
+            )
+            return ""
+        except AssertionError as err:
+            return str(err) or "AssertionError"
+
+    by_hass_unmarked = SimpleNamespace(
+        key="zz_h", step="tuning", widget=config_flow._ByHass(lambda hass, cur: None), default=1.0, when=None
+    )
+    R.check("survivor: unmarked _ByHass row passes assertion", _assert_marks([by_hass_unmarked]) == "")
+
+    class TextSelector:
+        pass
+
+    bad_widget = SimpleNamespace(key="zz_t", step="tuning", widget=TextSelector(), default="", when=None, suggest=True)
+    R.check("survivor: marked non-suggestible widget refused", "non-suggestible widget" in _assert_marks([bad_widget]))
+    dup_a = SimpleNamespace(key="zz_d", step="tuning", widget=bool, default=False, when=None, suggest=True)
+    dup_b = SimpleNamespace(key="zz_d", step="building", widget=bool, default=False, when=None, suggest=True)
+    R.check("survivor: duplicate marked key on two pages refused", "multiple pages" in _assert_marks([dup_a, dup_b]))
+
+    # 6-8. helpers.
+    R.check("survivor: markdown link keeps text only",
+            assistant._sanitize_reason("[docs](relative/path)") == "docs"
+            and assistant._sanitize_reason("see [docs](https://a.example/b) now") == "see docs now")
+    R.check("survivor: _same_value tolerance is 1e-9 relative", assistant._same_value(1000.0, 1000.0000005) is True)
+    R.check("survivor: step grid with no minimum is anchored at 0", assistant._is_on_step_grid(0.6, None, 0.3) is True)
+
+    # 9. brief rows from a custom path table.
+    table = (
+        assistant._BriefEntry("dhw_on", "shape_bool", ("dhw_on",), "boolean"),
+        assistant._BriefEntry(c.CONF_TWO_ZONE_MODE, "shape_enum", (c.CONF_TWO_ZONE_MODE,), "enum"),
+        assistant._BriefEntry("stale_count", "inputs", ("stale_inputs",), "len"),
+    )
+    empty_cat = assistant.build_catalog([], [], {})
+    valid_mode = assistant.TWO_ZONE_MODES[0]
+
+    def _brief(stored):
+        return assistant.build_tuning_brief(
+            empty_cat, stored, lambda cfg: (True, False, False, False, False), (), {},
+            registry_rows=config_flow._OPTION_FIELDS, path_table=table,
+        )
+
+    set_brief = _brief({c.CONF_TWO_ZONE_MODE: valid_mode})
+    unset_brief = _brief({})
+    R.check("survivor: shape_bool row reported", set_brief["shape"]["dhw_on"] is True)
+    R.check("survivor: shape_enum stored value reported", set_brief["shape"][c.CONF_TWO_ZONE_MODE] == valid_mode)
+    R.check("survivor: shape_enum absent reports unset", unset_brief["shape"][c.CONF_TWO_ZONE_MODE] == "unset")
+    R.check("survivor: inputs without section report 0", set_brief["inputs"]["stale_count"] == 0
+            and type(set_brief["inputs"]["stale_count"]) is int)
+
+    # 10-11. setup prompt and area bounds.
+    R.check("survivor: prompt keeps non-ascii", "m²" in assistant.render_setup_prompt(assistant.build_setup_brief(), "en"))
+
+    def _area(v):
+        return assistant.parse_setup_answer(_answer_json((c.CONF_HEATED_AREA, v, "r")))
+
+    R.check("survivor: heated area 25 accepted", [i.key for i in _area(25.0).accepted] == [c.CONF_HEATED_AREA])
+    R.check("survivor: heated area 1500 refused", not _area(1500.0).accepted)
+
+    # 12. review summary.
+    acc = assistant.AcceptedSuggestion(c.CONF_PRICE_WEIGHT, 2.0, "up", "tuning")
+    ref = assistant.RefusedSuggestion("zz_k", 1, "unknown", "nope")
+    both = assistant_flow._format_review_summary([acc], [ref], {}, empty_cat)
+    none = assistant_flow._format_review_summary([], [], {}, empty_cat)
+    R.check("survivor: summary headers present", "Proposed changes:" in both and "Refused:" in both and "No changes to apply" in none)
+
+    # 13. review slot cleared.
+    def _new(options):
+        hass = FakeHass()
+        hass.states._states = {}
+        entry = FakeEntry(data=_base_config(), options=dict(options))
+        hass.config_entries.entries.append(entry)
+        return hass, entry
+
+    flows = []
+    for submit_value in (2.0, 3.0):
+        hass, entry = _new({c.CONF_PRICE_WEIGHT: 2.0})
+        flow = config_flow.HeatPumpOptimizerOptionsFlow(entry)
+        flow.hass = hass
+        await flow.async_step_assistant(None)
+        await flow.async_step_assistant({assistant.ANSWER_FIELD: _answer_json((c.CONF_PRICE_WEIGHT, 3.0, "w"))})
+        await flow.async_step_assistant({c.CONF_PRICE_WEIGHT: submit_value})
+        flows.append(flow)
+    R.check("survivor: review slot cleared when nothing kept", flows[0]._assistant_review is None)
+    R.check("survivor: review slot cleared after save", flows[1]._assistant_review is None)
+
+    # 14. two-page review save equals the two hand saves in page order.
+    async def _two_page(seed, items, pages):
+        h1, e1 = _new(seed)
+        f1 = config_flow.HeatPumpOptimizerOptionsFlow(e1)
+        f1.hass = h1
+        await f1.async_step_assistant(None)
+        await f1.async_step_assistant({assistant.ANSWER_FIELD: _answer_json(*((k, v, "r") for k, v in items))})
+        await f1.async_step_assistant(dict(items))
+        h2, e2 = _new(seed)
+        f2 = config_flow.HeatPumpOptimizerOptionsFlow(e2)
+        f2.hass = h2
+        for page, key, val in pages:
+            stored = {**e2.data, **e2.options}
+            sub = {r.key: stored[r.key] for r in config_flow._page_rows(page, stored)
+                   if r.default is not config_flow._DYNAMIC and r.key in stored}
+            sub[key] = val
+            await getattr(f2, f"async_step_{page}")(sub)
+        return dict(e1.options) == dict(e2.options), e1.options, e2.options
+
+    # The thermal page restates the mass the preset page derives: only a save that
+    # sees the preset page's output keeps the questionnaire armed.
+    hp, ep = _new({c.CONF_BUILDING_PRESET_ENABLED: True})
+    fp = config_flow.HeatPumpOptimizerOptionsFlow(ep)
+    fp.hass = hp
+    await fp.async_step_building_preset({c.CONF_BUILDING_PRESET_ENABLED: True, c.CONF_WINDOW_AREA: 24.0})
+    derived_mass = ep.options[c.CONF_HOUSE_THERMAL_MASS]
+    ok14, o1, o2 = await _two_page(
+        {c.CONF_BUILDING_PRESET_ENABLED: True},
+        [(c.CONF_WINDOW_AREA, 24.0), (c.CONF_HOUSE_THERMAL_MASS, derived_mass)],
+        [("building_preset", c.CONF_WINDOW_AREA, 24.0), ("thermal_model", c.CONF_HOUSE_THERMAL_MASS, derived_mass)],
+    )
+    R.check("survivor: two-page review save equals hand saves in page order", ok14, f"rev={o1} hand={o2}")
+
+
 def main() -> int:
     test_registry_and_assertions()
     test_catalog_gates_and_shape_guard()
     test_brief_privacy_and_caps()
     asyncio.run(test_hand_edit_equality_and_staging())
     asyncio.run(test_edge_branches_and_errors())
+    asyncio.run(test_mutation_survivor_kills())
     return R.close("assistant checks")
 
 
