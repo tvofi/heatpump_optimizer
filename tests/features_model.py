@@ -4535,7 +4535,7 @@ R.check(
 )
 
 
-def _nc_flow_lift(closed, following, rise_k=0.0):
+def _nc_flow_lift(closed, following, rise_k=0.0, observed_space=False):
     """Flow-curve bias samples after _record_accuracy closes ``closed`` with ``following`` already commanded."""
     c = _t2_coord(indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
                   heat_pump_power_entity="sensor.power", dhw_enabled=True,
@@ -4544,6 +4544,7 @@ def _nc_flow_lift(closed, following, rise_k=0.0):
     _tl_read(c, "sensor.outdoor", 0.0)
     _nl_cm._ctx_of(c).publish(c, replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
                                           outdoor_temperature=0.0))
+    _nc_tank(c, rise_k, observed_space=observed_space)
     _nc_he.meter_of(c).tank_c = (54.0, 54.0 + rise_k)
     c._current_action = {"power": following[0], "dhw_power": following[1]}
     c._flow_bias.observe_temps(55.0, heat_output_kw=None)
@@ -4563,12 +4564,15 @@ _nc_lifts = {
     "space_then_dhw_null": _nc_flow_lift((2.0, 0.0), (0.0, 2.0)),
     # The closed space interval's tank rose: an unplanned charge by its split, whatever follows.
     "unplanned_then_dhw": _nc_flow_lift((2.0, 0.0), (0.0, 2.0), rise_k=_NC_RISE),
+    # D12 mode-entity row: the dwell saw space alone through a planned charge, so the closed interval is space.
+    "observed_space_planned_dhw": _nc_flow_lift((0.0, 2.0), (0.0, 2.0), observed_space=True),
 }
 R.check(
     "R11-N-CONFOUNDED-LEARNER: _fold_flow_lift reads the closed interval's split, so a hot-water interval "
     "followed by a space ask, or an unplanned charge followed by a hot-water ask, folds no supply residual; "
     "a space interval folds whatever follows (null controls)",
-    _nc_lifts == {"dhw_then_space": 0, "space_then_space_null": 1, "space_then_dhw_null": 1, "unplanned_then_dhw": 0},
+    _nc_lifts == {"dhw_then_space": 0, "space_then_space_null": 1, "space_then_dhw_null": 1, "unplanned_then_dhw": 0,
+                  "observed_space_planned_dhw": 1},
     str(_nc_lifts),
 )
 
