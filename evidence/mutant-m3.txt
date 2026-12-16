@@ -1,4 +1,0 @@
-  FAIL a descended arm whose self-pricing rounds do not converge ships its last round, never withdrawn  [flips 6; descended arms ['both']; 0 published builds (ran on nothing / ambiguous)]
-  FAIL _self_priced_rounds pins space_demand at dhw > 1e-6 and space >= headroom - 1e-3, and breaks on W convergence  [demands [[6.0, 5.0, 1.0, 5.0]]; conv calls 2; wt 3; fb 6/6 score=9.9]
-2 of 347 FEATURE CHECKS (PLAN SEAM) FAILED
-rc=1
