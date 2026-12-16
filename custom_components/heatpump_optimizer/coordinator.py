@@ -1076,10 +1076,8 @@ async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None, 
                                      cooling=bool(coord._pump_signals.mode.cooling))
     replayed = await _hybrid_replayed(coord, interval, step, _interval_measured_heat_kw(coord))
     settled_step = hybrid_source.settlement_step(ctx._config, coord._pending_prediction)
-    if settled_step is None or (interval is not None and settled_step == step):
-        settled = replayed if settled_step is not None else None
-    else:
-        settled = await _hybrid_replayed(coord, interval or _settlement_span(coord, opening, opening_at), settled_step, None)
+    settled = replayed if interval is not None and settled_step == step else await _hybrid_replayed(
+        coord, settled_step and (interval or _settlement_span(coord, opening, opening_at)), settled_step, None)
     hybrid_source.observe(coord, interval=replayed, settled=settled)
 
 
@@ -1099,18 +1097,13 @@ async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: An
 
 
 def _settlement_span(coord: Any, opening: Any, opening_at: datetime | None) -> FabricInterval | None:
-    """The settled interval the fabric gates did not close: from ``opening`` to now, at the space power
-    the pump drew, else the one it was commanded (the settlement's own fallback); ``None`` without an opening."""
-    if opening is None or opening_at is None:
-        return None
+    """The settled interval the fabric gates did not close, from ``opening`` to now at the commanded
+    space power (the settlement's own fallback); ``None`` without an opening or past the learners' window."""
     now = dt_util.now()
-    dt_h = utc_elapsed_seconds(now, opening_at) / 3600.0
+    dt_h = 0.0 if opening is None or opening_at is None else utc_elapsed_seconds(now, opening_at) / 3600.0
     if not 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS:
         return None
-    power = coord._interval_space_power()
-    if power is None:
-        power = _planned_split(coord._pending_prediction or {})[0]
-    return FabricInterval(opening, opening_at, now, dt_h, power)
+    return FabricInterval(opening, opening_at, now, dt_h, _planned_split(coord._pending_prediction or {})[0])
 
 
 def _hybrid_replay(model: ThermalModel, *args: Any) -> tuple[float, float]:
@@ -10079,8 +10072,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             actual = planned_space + planned_dhw
         energy = max(0.0, actual * elapsed_hours)
         self._ledger.observe_spot_and_settle_savings(
-            when, spot, {**pending, **hybrid_source.settled_snapshot(_ctx_of(self)._config, pending, hybrid_source.observed(self).settled, elapsed_hours)}, energy, elapsed_hours)
-        hybrid_source.observe(self, settled=None)  # booked once: a cycle that replays none settles none
+            when, spot, {**pending, **hybrid_source.settled_snapshot(_ctx_of(self)._config, pending, hybrid_source.take_settled(self), elapsed_hours)}, energy, elapsed_hours)
         # T6 #65: the operation score's day book samples every interval
         # too — the flat-consumer baseline it replays against is the
         # time-mean spot price, idle hours included, but only hours whose

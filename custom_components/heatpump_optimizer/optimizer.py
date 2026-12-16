@@ -6360,10 +6360,9 @@ class HeatPumpOptimizer:
         cost = float(_bought_back(p, electrical, len(prices), self.config.dt_hours) * refill_price)
         if include_dhw and source_price is not None:
             # ``source_price`` heats space, never the tank: it caps the house's share alone (#4001).
-            def house(price: float | None) -> float:
-                return self._deferred_energy_cost(
-                    baseline_end, optimized_end, prices, outdoor_temps, caps=caps, humidity=humidity, source_price=price)
-            return cost - house(None) + house(source_price)
+            house = [self._deferred_energy_cost(baseline_end, optimized_end, prices, outdoor_temps, caps=caps,
+                                                humidity=humidity, source_price=sp) for sp in (None, source_price)]
+            return cost - house[0] + house[1]
         return cap_deferred_cost(cost, stored_gap, source_price)
 
     def reference_day(self, inputs: SolveInputs) -> tuple[list[float], float]:

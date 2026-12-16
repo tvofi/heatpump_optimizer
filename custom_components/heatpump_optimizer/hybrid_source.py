@@ -141,6 +141,13 @@ def observe(coord: Any, **fields: Any) -> None:
     _OBSERVED[coord] = replace(observed(coord), **fields)
 
 
+def take_settled(coord: Any) -> tuple[float, float] | None:
+    """``coord``'s settled interval replay, cleared: booked once, so a cycle that replays none settles none."""
+    settled = observed(coord).settled
+    observe(coord, settled=None)
+    return settled
+
+
 def refusal(config: Mapping[str, Any] | None) -> str | None:
     """D7: why a configured mode cannot run on this plant, as an error key; ``None`` where it can.
 
