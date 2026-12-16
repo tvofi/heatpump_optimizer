@@ -2623,6 +2623,63 @@ R.check(
     f"counts={_rs_counts}",
 )
 
+# Further #4301 edges: decay of the core lead, the observe_cycle step, recovery log, horizon fill and forecast bounds.
+def _rs_try(fn, *args):
+    try:
+        return fn(*args)
+    except Exception as exc:  # noqa: BLE001
+        return type(exc).__name__
+
+
+_rs_ok = lambda **kw: _InNs(ok=True, **kw)  # noqa: E731
+_rs_cl = _rs_mod._step_stored(_rs_sp, _rs_mod.SlotState(core_lead_kwh=5.0, last_at=_rs_fs), _rs_ok(value=21.0), _rs_ok(flag=False),
+                              None, None, "estimated", 21.0, _rs_now, 1.0)
+_rs_ce = _t2_coord(**{k: v for k, v in _rs_cfg_stored.items() if "flag" not in k})
+_rs_ce_cfg = _rs_ce._ctx._config
+_rs_ce_dts, _rs_ce_lv = [], []
+_rs_ce_recs = []
+
+
+class _RsCap2(_rs_log.Handler):
+    def emit(self, r):
+        if "Room source slot" in r.getMessage():
+            _rs_ce_recs.append(r.levelno)
+
+
+_rs_ce_h, _rs_ce_lvl = _RsCap2(), _rs_lg.level
+_rs_lg.addHandler(_rs_ce_h)
+_rs_lg.setLevel(_rs_log.INFO)
+try:
+    for _rs_ce_min, _rs_ce_upd in ((0, 0), (60, 60), (125, 60), (130, 60), (135, 135), (140, 140)):
+        _rs_ce_t = _rs_t0 + timedelta(minutes=_rs_ce_min)
+        _rs_ce_rd = _InReader(FakeHass({"sensor.masonry_surf": FakeState("31.0", last_updated=_rs_t0 + timedelta(minutes=_rs_ce_upd))}),
+                              _rs_ce_cfg, now=lambda t=_rs_ce_t: t)
+        _rs_ce_a = _rs_mod.observe_cycle(_rs_mod.states_for(_rs_ce), _rs_ce_rd, _rs_ce_t, 21.0, _rs_ce_cfg)["a"]
+        _rs_ce_dts.append(None if _rs_ce_a.unknown else _rs_ce_a.delivered_kwh / _rs_ce_a.mean_kw)
+finally:
+    _rs_lg.removeHandler(_rs_ce_h)
+    _rs_lg.setLevel(_rs_ce_lvl)
+_rs_fh_calls: list = []
+_rs_fh_a = _rs_mod._fill_horizon(5, 1.0, 3.0, lambda a, b: 1.0)
+_rs_fh_b = _rs_mod._fill_horizon(5, 1.0, 2.5, lambda a, b: _rs_fh_calls.append((a, b)) or 1.0)
+R.check(
+    "room-source stored step decays a non-firing core lead; observe_cycle's first step is the configured interval and a later one the "
+    "elapsed hours; the recovery line logs once, at the unknown-to-known cycle; an unconfigured entry reads no params",
+    0.0 < _rs_cl.core_lead_kwh < 5.0 and _rs_cl.stored_kwh == _rs_cl.core_lead_kwh
+    and abs(_rs_ce_dts[0] - _rs_ce_cfg.optimization_interval / 60.0) < 1e-9 and abs(_rs_ce_dts[1] - 1.0) < 1e-9
+    and _rs_ce_dts[2:4] == [None, None] and _rs_ce_recs == [_rs_log.WARNING, _rs_log.INFO]
+    and _rs_try(_rs_mod._active_weighted, _rs_cfg_stored, {}, _InNs(upper_floor_area_ratio="x")) == [],
+    f"dts={_rs_ce_dts} recs={_rs_ce_recs}",
+)
+R.check(
+    "room-source horizon fill stops at the cap (no step starts at it), clips the last step to it, and an all-zero fill is None; "
+    "a zero release is None even at a zero step",
+    [float(v) for v in _rs_fh_a] == [1.0, 1.0, 1.0, 0.0, 0.0] and _rs_fh_calls == [(0, 1.0), (1.0, 2.0), (2.0, 2.5)]
+    and _rs_mod._fill_horizon(3, 1.0, 3.0, lambda a, b: 0.0) is None
+    and _rs_try(_rs_mod._instant_forecast, _rs_mod.SlotState(release_kw=0.0), 0.0, 4, 0.0) is None,
+    f"{_rs_fh_calls}",
+)
+
 # ---------------------------------------------------------------------------
 # R11-OUTSIDE-SOLAR-FORECAST-SENSOR: user PV production forecast sensors
 # ---------------------------------------------------------------------------
