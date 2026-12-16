@@ -7,3 +7,4 @@
 1797443969 HB alive
 1797444477 CKPT code+controls+harness committed, prepr scoped running snapshot 77b528d4fe79
 1797444573 HB alive
+1797444977 DONE blocked: body_push CARRY-LANDED (carry to R11-HOTFIX-REPLAY-CYCLE-COST); code at handoff/r11-replay-cost-class-rule 267c51d83e, prepr rc=0
