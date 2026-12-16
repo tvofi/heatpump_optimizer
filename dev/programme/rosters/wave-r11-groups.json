@@ -19977,7 +19977,10 @@
    "resume": {
     "stage": "not-started",
     "branch": null
-   }
+   },
+   "carry": [
+    "From r11-replay-cost-class-rule, body item 645c8049: Under D3 (i), the live lane reads 12 ref23 synthetic jobs (2026-12-13..16, the union above) over the flat `loop_cpu_ratio` 0.1527. ref28 and ref31 read over on `cpu_ratio`. The design measured only the `cpu_ratio` residual. The bisect that attributes the ref28/ref31 residual must also take the loop-thread share. It must not re-record the flat loop budget without an attributing step (the 2026-12-16 ruling). Re-measure with the harness above, at that stage's merge base. Lands in `dev/programme/rosters/wave-r11-groups.json`, group R11-HOTFIX-REPLAY-CYCLE-COST's `brief`. Carry: R11-HOTFIX-REPLAY-CYCLE-COST (items 645c8049)"
+   ]
   },
   {
    "group": "R11-OWNER-TWO-TANK-COUPLING-COP",
