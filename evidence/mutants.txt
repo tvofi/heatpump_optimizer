@@ -1,0 +1,9 @@
+mutant optimizer.py:1370 buffer_room_temp->tank_room_temp
+  FAIL a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit  [{('optimizer', '_thermostat_demand'): (2.0107804238565983, 2.0107804238565983, 2.0107804238565983)} set()]
+  FAIL the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer  [[('optimizer', '_thermostat_demand'), ('thermal_model', 'combi_space_net_kw')]]
+2 of 99 FEATURE CHECKS (MODEL SEAM) FAILED
+mutant optimizer.py:6210 buffer_room_temp->tank_room_temp
+  FAIL a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit  [{('optimizer', 'HeatPumpOptimizer._buffer_charge_ceiling.net'): (66.79156760685146, 66.79156760685146, 66.79156760685146)} set()]
+  FAIL the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer  [[('optimizer', 'HeatPumpOptimizer._buffer_charge_ceiling.net'), ('thermal_model', 'combi_space_net_kw')]]
+  FAIL under 60 °C air the charge ceiling takes no gain from it, closing at the pump's own 50 °C; a 20 °C room's loss closes it lower  [(48.582327836193144, 48.582327836193144)]
+3 of 99 FEATURE CHECKS (MODEL SEAM) FAILED
