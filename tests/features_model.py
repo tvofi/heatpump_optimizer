@@ -4301,5 +4301,284 @@ R.check(
     "",
 )
 
+# ===========================================================================
+R.section("R11-N-CONFOUNDED-LEARNER: unplanned DHW charges guard interval heat, slab propagation, and accuracy refit")
+from heatpump_optimizer import accuracy as _nc_acc  # noqa: E402
+from heatpump_optimizer import heat_energy as _nc_he  # noqa: E402
+from heatpump_optimizer import hybrid_source as _nc_hs  # noqa: E402
+from heatpump_optimizer import learning_freeze as _nc_lf  # noqa: E402
+
+
+def _nc_tank(c, rise_k, *, dhw_kw=0.0, observed_space=False, observed_mixed=False):
+    """Arm one coordinator at _NL_T1 with ``rise_k`` across the DHW tank."""
+    _nc_he.meter_of(c).tank_c = (50.0, 50.0 + rise_k)
+    c._current_action = {"power": 2.0, "dhw_power": dhw_kw}
+    if observed_space or observed_mixed:
+        m, t0 = _nc_he.meter_of(c), _NL_T1 - timedelta(minutes=30)
+        m.dwell.observe(t0, _nc_he.SPACE, t0)
+        if observed_mixed:
+            m.dwell.observe(t0 + timedelta(minutes=15), _nc_he.DHW, t0 + timedelta(minutes=15))
+        m.cycle = (t0, _NL_T1)
+    return c
+
+
+def _nc_unmetered_heat(rise_k, *, dhw_kw=0.0, observed_space=False, observed_mixed=False):
+    """Unmetered switch+setpoint install with a heat meter seeing DHW."""
+    c = _t2_coord(
+        indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
+        heat_pump_switch_entity="switch.hp", space_setpoint_entity="number.flow_sp",
+        heat_pump_thermal_power_entity="sensor.heat", dhw_enabled=True, dhw_tank_volume=200.0,
+        dhw_temp_entity="sensor.dhw", heat_meter_sees_dhw=True,
+        two_zone_mode="always", upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0,
+        lower_floor_temp_entity="sensor.lower",
+    )
+    for eid in ("sensor.indoor", "sensor.outdoor", "sensor.lower"):
+        _tl_read(c, eid, 20.8 if eid != "sensor.outdoor" else 0.0)
+    _nc_tank(c, rise_k, dhw_kw=dhw_kw, observed_space=observed_space, observed_mixed=observed_mixed)
+    c._flow_bias.observe_temps(45.0, heat_output_kw=6.0)
+    st_open = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
+                      lower_floor_temperature=21.0, slab_temperature=25.0)
+    _nl_cm._ctx_of(c).publish(c, replace(st_open, room_temperature=20.8, upper_floor_temperature=20.8,
+                                          lower_floor_temperature=20.8))
+    iv = _nl_cm.FabricInterval(st_open, _NL_T1 - timedelta(minutes=30), _NL_T1, 0.5, 2.0)
+    imh = _nl_cm._interval_measured_heat_kw(c)
+    freeze = _nl_cm._replay_gate(c, iv, None, _nl_tm.UNMETERED_POWER_FREEZE)[2]
+    clean_low = _nl_at(c, lambda: _nl_aio.run(c._async_learn_lower_floor_loss(iv)))
+    clean_house = _nl_at(c, lambda: _nl_aio.run(c._async_learn_house_heat_loss(iv)))
+    return imh, c._house_heat_loss_samples, c._lower_floor_loss_samples, freeze, clean_house and clean_low
+
+
+_NC_RISE = _nc_he.UNPLANNED_CHARGE_RISE_K + 0.5
+_nc_unm = {
+    "unplanned": _nc_unmetered_heat(_NC_RISE),
+    "no_rise": _nc_unmetered_heat(0.0),
+    "planned_dhw": _nc_unmetered_heat(_NC_RISE, dhw_kw=0.5),
+    "observed_space": _nc_unmetered_heat(_NC_RISE, observed_space=True),
+    "observed_mixed": _nc_unmetered_heat(0.0, observed_mixed=True),
+}
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _interval_measured_heat_kw refuses an unplanned DHW charge so an unmetered "
+    "heat-metered install keeps house and lower-floor learners frozen; null controls fold on no rise or observed space (#3760)",
+    _nc_unm["unplanned"] == (None, 0, 0, _nl_tm.UNMETERED_POWER_FREEZE, True)
+    and _nc_unm["planned_dhw"] == (None, 0, 0, _nl_tm.UNMETERED_POWER_FREEZE, True)
+    and _nc_unm["observed_mixed"] == (None, 0, 0, _nl_tm.UNMETERED_POWER_FREEZE, True)
+    and _nc_unm["no_rise"] == (6.0, 1, 1, None, True)
+    and _nc_unm["observed_space"] == (6.0, 1, 1, None, True),
+    str(_nc_unm),
+)
+
+
+def _nc_slab(rise_k, *, power_kw=2.0, heat_kw=None, observed_space=False):
+    """Unsensed slab propagation after 30 min under power-only or heat-metered readings."""
+    cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+           "dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.dhw",
+           "heat_pump_power_entity": "sensor.power", "two_zone_mode": "always",
+           "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0}
+    if heat_kw is not None:
+        cfg["heat_pump_thermal_power_entity"] = "sensor.heat"
+        cfg["heat_meter_sees_dhw"] = True
+    c = _t2_coord(**cfg)
+    _nc_tank(c, rise_k, observed_space=observed_space)
+    if power_kw == 0.0:
+        c._current_action = {"power": 0.0, "dhw_power": 0.0}
+    c._measured_power = power_kw
+    if heat_kw is not None:
+        c._flow_bias.observe_temps(45.0, heat_output_kw=heat_kw)
+    prior = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
+                    lower_floor_temperature=21.0, slab_temperature=25.0)
+    _nl_cm._ctx_of(c).publish(c, prior)
+    return _nl_at(c, lambda: _nl_aio.run(_nl_cm._propagated_slab(c, prior, _NL_T1 - timedelta(minutes=30))))
+
+
+_nc_slabs = {
+    "unplanned_power": _nc_slab(_NC_RISE, power_kw=2.0),
+    "unplanned_heat": _nc_slab(_NC_RISE, power_kw=2.0, heat_kw=6.0),
+    "no_heat_null": _nc_slab(0.0, power_kw=0.0),
+    "space_power_null": _nc_slab(0.0, power_kw=2.0),
+    "observed_space_null": _nc_slab(_NC_RISE, power_kw=2.0, heat_kw=6.0, observed_space=True),
+}
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _propagated_slab books zero space heat on an unplanned DHW charge matching "
+    "passive cooling, while genuine space intervals warm the unsensed slab (null controls)",
+    abs(_nc_slabs["unplanned_power"] - _nc_slabs["no_heat_null"]) < 1e-6
+    and abs(_nc_slabs["unplanned_heat"] - _nc_slabs["no_heat_null"]) < 1e-6
+    and _nc_slabs["space_power_null"] > 25.0
+    and _nc_slabs["observed_space_null"] > 25.0,
+    str(_nc_slabs),
+)
+
+
+def _nc_hybrid(rise_k):
+    """Measured heat handed to _hybrid_replay during _observe_hybrid_interval."""
+    c = _t2_coord(**_HB_ON, dhw_enabled=True, dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw",
+                  heat_pump_thermal_power_entity="sensor.heat", heat_meter_sees_dhw=True)
+    _nc_tank(c, rise_k)
+    c._flow_bias.observe_temps(45.0, heat_output_kw=6.0)
+    seen, real = [], _nl_cm._hybrid_replay
+    iv = _nl_cm.FabricInterval(replace(_NL_STATE, buffer_tank_temperature=28.0),
+                               _NL_T1 - timedelta(minutes=30), _NL_T1, 0.5, 2.0)
+
+    def spy(model, *args):
+        seen.append(args[6])
+        return real(model, *args)
+
+    _nl_cm._hybrid_replay = spy
+    try:
+        _nl_at(c, lambda: _nl_aio.run(_nl_cm._observe_hybrid_interval(c, iv)))
+    finally:
+        _nl_cm._hybrid_replay = real
+    return seen, _nc_hs.observed(c).interval is not None
+
+
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _observe_hybrid_interval receives None (not DHW kW) on an unplanned charge, "
+    "and 6.0 kW with no tank rise (null control)",
+    _nc_hybrid(_NC_RISE) == ([None], True) and _nc_hybrid(0.0) == ([6.0], True),
+    f"{_nc_hybrid(_NC_RISE)} {_nc_hybrid(0.0)}",
+)
+
+
+def _nc_refit_record(rise_k, dhw_kw=0.0):
+    """_record_accuracy outcome (recorded AccuracySample count, dhw kWh) across an interval."""
+    c = _t2_coord(indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
+                  heat_pump_power_entity="sensor.power", dhw_enabled=True,
+                  dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw")
+    _tl_read(c, "sensor.indoor", 20.4)
+    _tl_read(c, "sensor.outdoor", 0.0)
+    _nl_cm._ctx_of(c).publish(c, replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
+                                          outdoor_temperature=0.0))
+    _nc_tank(c, rise_k, dhw_kw=dhw_kw)
+    c._measured_power = 2.0
+    c._pending_prediction = {
+        "when": _NL_T1 - timedelta(minutes=30), "split": (2.0, dhw_kw),
+        "power": 2.0 + dhw_kw, "space_power": 2.0, "dhw_power": dhw_kw,
+        "predicted_temp": 21.0, "outdoor": 0.0, "solar": 0.0,
+    }
+    _nl_at(c, c._record_accuracy)
+    return (
+        len(c._accuracy.samples),
+        round(c._energy_totals["dhw_energy_kwh"], 6),
+        round(c._energy_totals["space_energy_kwh"], 6),
+        _nc_acc.heat_loss_refit(c._accuracy.samples, current_scale=1.0, base_u=0.25, capacity=10.0,
+                                dt_hours=0.5, min_delta=6.0, max_residual=1.0,
+                                settle=timedelta(0), since=None)["pairs"],
+        _nc_lf.REASON_UNPLANNED_CHARGE,
+    )
+
+
+_nc_acc_rows = {
+    "unplanned": _nc_refit_record(_NC_RISE),
+    "no_rise_null": _nc_refit_record(0.0),
+    "planned_share_null": _nc_refit_record(_NC_RISE, dhw_kw=0.5),
+}
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _record_accuracy drops unplanned DHW charges from AccuracySample/heat_loss_refit "
+    "while keeping DHW energy totals; clean space and planned-share intervals record (null controls)",
+    _nc_acc_rows["unplanned"][:4] == (0, 1.0, 0.0, 0)
+    and _nc_acc_rows["no_rise_null"][:4] == (1, 0.0, 1.0, 1)
+    and _nc_acc_rows["planned_share_null"][:4] == (1, 0.2, 0.8, 1),
+    str(_nc_acc_rows),
+)
+
+
+
+def _nc_settle(rise_k, dhw_kw=0.0, *, observed_space=False, outdoor=2.0):
+    """Defrost derate folds and the diagnosis triple's space power for one settled frost-band interval."""
+    c = _t2_coord(indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
+                  heat_pump_power_entity="sensor.power", dhw_enabled=True,
+                  dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw")
+    _tl_read(c, "sensor.indoor", 20.4)
+    _tl_read(c, "sensor.outdoor", outdoor)
+    _nl_cm._ctx_of(c).publish(c, replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
+                                          outdoor_temperature=outdoor))
+    _nc_tank(c, rise_k, dhw_kw=dhw_kw, observed_space=observed_space)
+    c._measured_power = 3.0
+    c._pending_prediction = {
+        "when": _NL_T1 - timedelta(minutes=30), "split": (1.5, dhw_kw),
+        "power": 1.5 + dhw_kw, "space_power": 1.5, "dhw_power": dhw_kw,
+        "predicted_temp": 21.0, "outdoor": outdoor, "solar": 0.0,
+        "diag": {"state": {}, "planned": {}},
+    }
+    _nl_at(c, c._record_accuracy)
+    folds = sum(sum(row) for row in c._defrost.counts)
+    return folds, round(c._last_interval_record["realised"]["electrical_power"], 6)
+
+
+_nc_settles = {
+    "unplanned": _nc_settle(_NC_RISE),
+    "no_rise_null": _nc_settle(0.0),
+    "planned_share_null": _nc_settle(_NC_RISE, dhw_kw=0.5),
+    # D12 rows: a mode entity's dwell saw space alone over the rise (no unplanned charge), and a mild interval.
+    "observed_space_null": _nc_settle(_NC_RISE, observed_space=True),
+    "mild_unplanned": _nc_settle(_NC_RISE, outdoor=10.0),
+    "mild_no_rise_null": _nc_settle(0.0, outdoor=10.0),
+}
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _settle_defrost folds no delivered ratio from an unplanned DHW charge "
+    "(learning_freeze DELIVERED_RATIO refuses it); no rise and a planned charge fold as before (null controls)",
+    _nc_settles["unplanned"][0] == 0
+    and _nc_settles["no_rise_null"][0] == 1
+    and _nc_settles["planned_share_null"][0] == 1
+    and _nc_settles["observed_space_null"][0] == 1
+    and _nc_settles["mild_unplanned"][0] == 0 and _nc_settles["mild_no_rise_null"][0] == 0,
+    str(_nc_settles),
+)
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _settle_interval_diag books no space power from an unplanned DHW charge "
+    "(the meter's draw was the tank's); no rise books it all, a planned charge its space share (null controls)",
+    _nc_settles["unplanned"][1] == 0.0
+    and _nc_settles["no_rise_null"][1] == 3.0
+    and _nc_settles["planned_share_null"][1] == 2.25
+    and _nc_settles["observed_space_null"][1] == 3.0
+    and _nc_settles["mild_unplanned"][1] == 0.0 and _nc_settles["mild_no_rise_null"][1] == 3.0,
+    str(_nc_settles),
+)
+
+
+def _nc_flow_lift(closed, following, rise_k=0.0, observed_space=False, floor_frac=None):
+    """Flow-curve bias samples after _record_accuracy closes ``closed`` with ``following`` already commanded."""
+    c = _t2_coord(indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
+                  heat_pump_power_entity="sensor.power", dhw_enabled=True,
+                  dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw")
+    _tl_read(c, "sensor.indoor", 20.4)
+    _tl_read(c, "sensor.outdoor", 0.0)
+    _nl_cm._ctx_of(c).publish(c, replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
+                                          outdoor_temperature=0.0))
+    _nc_tank(c, rise_k, observed_space=observed_space)
+    _nc_he.meter_of(c).tank_c = (54.0, 54.0 + rise_k)
+    c._current_action = {"power": following[0], "dhw_power": following[1]}
+    c._flow_bias.observe_temps(55.0, heat_output_kw=None)
+    c._measured_power = 2.0
+    if floor_frac is not None:  # the closed space ask at a fraction of the running floor: at it folds, under it not
+        closed = (floor_frac * _nl_cm.draw_range.power_floor_kw(c._accuracy.draw, _nl_cm._ctx_of(c)._thermal_params), 0.0)
+    c._pending_prediction = {
+        "when": _NL_T1 - timedelta(minutes=30), "split": closed,
+        "power": sum(closed), "space_power": closed[0], "dhw_power": closed[1],
+        "predicted_temp": 21.0, "outdoor": 0.0, "solar": 0.0,
+    }
+    _nl_at(c, c._record_accuracy)
+    return c._flow_bias.samples
+
+
+_nc_lifts = {
+    "dhw_then_space": _nc_flow_lift((0.0, 2.0), (2.0, 0.0)),
+    "space_then_space_null": _nc_flow_lift((2.0, 0.0), (2.0, 0.0)),
+    "space_then_dhw_null": _nc_flow_lift((2.0, 0.0), (0.0, 2.0)),
+    # The closed space interval's tank rose: an unplanned charge by its split, whatever follows.
+    "unplanned_then_dhw": _nc_flow_lift((2.0, 0.0), (0.0, 2.0), rise_k=_NC_RISE),
+    # D12 mode-entity row: the dwell saw space alone through a planned charge, so the closed interval is space.
+    "observed_space_planned_dhw": _nc_flow_lift((0.0, 2.0), (0.0, 2.0), observed_space=True),
+    "at_floor_null": _nc_flow_lift((2.0, 0.0), (2.0, 0.0), floor_frac=1.0),
+    "under_floor": _nc_flow_lift((2.0, 0.0), (2.0, 0.0), floor_frac=0.5),
+}
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _fold_flow_lift reads the closed interval's split, so a hot-water interval "
+    "followed by a space ask, or an unplanned charge followed by a hot-water ask, folds no supply residual; "
+    "a space interval folds whatever follows (null controls)",
+    _nc_lifts == {"dhw_then_space": 0, "space_then_space_null": 1, "space_then_dhw_null": 1, "unplanned_then_dhw": 0,
+                  "observed_space_planned_dhw": 1, "at_floor_null": 1,
+                  "under_floor": 0},
+    str(_nc_lifts),
+)
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
