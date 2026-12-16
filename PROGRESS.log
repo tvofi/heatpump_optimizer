@@ -3,3 +3,4 @@
 1797406332 HB alive
 1797406636 HB alive
 1797406939 HB alive
+1797410481 DONE ciproxy 4297 a4499927: VERDICT FAIL pushed to ciproxy/4297-a4499927 (selftests 57/83 nonzero, unattributed; gate rc=0)
