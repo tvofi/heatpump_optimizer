@@ -20075,7 +20075,11 @@
     "stage": "not-started",
     "branch": null,
     "note": "overlap admitted (R11-HOTFIX-REPLAY-CYCLE-COST): shares tests/replay.py with R11-HOTFIX-REPLAY-CYCLE-COST, which this group supersedes (held)"
-   }
+   },
+   "carry": [
+    "From #0 (r11-replay-cost-class-rule), body item 1fc501c0: p2 of the approved design: (A) the nearest-outer-class fallback, (B) bounded per-class supersession, (C) the 3a96a0182a cut at factor 1.0912, and the controls. It lands without the harvest, under the D3 (i) ruling. It is a split part the approved plan names, `after:` this pull request. Its controls must kill the (B) mutants on a constructed table with post-anchor rows, never on the committed table, where they are vacuous (verdict note b-kills-under-d3i). It must also name the bound-class and final-band partitions apart at each call site (note bound-vs-band-partition). Lands in `dev/programme/rosters/wave-r11-groups.json`, group R11-REPLAY-COST-CLASS-RULE's `brief`. Carry: R11-REPLAY-COST-CLASS-RULE (items 1fc501c0)",
+    "From #0 (r11-replay-cost-class-rule), body item c3016add: fixer-step-5: contradiction: fixer.md step 5 asks for a split as \"a WIP handoff until p1 is on main\". This seat's brief deletes the step ref after the return, and it gives the seat one topic. So p2 is carried to its own group, for dispatch from main after this merges, rather than held as WIP. Carry: R11-REPLAY-COST-CLASS-RULE (items c3016add)"
+   ]
   }
  ]
 }
