@@ -50053,7 +50053,6 @@ R.check(
 # On the hot-water path the reference's cost includes the tank's, and house
 # heat displaces space-heat purchases only: the bound handed to the start
 # settlement is the space reference's cost, strictly below baseline_cost.
-import inspect as _hs_inspect
 import unittest.mock as _hs_mock
 
 _hd_cfg = _hb_house(two_zone=False, dhw=True)
@@ -50068,9 +50067,7 @@ _hd_real_def = _hd_opt._deferred_energy_cost
 
 
 def _hd_record(*a, **k):
-    # Read by parameter name: a parameter appended to the signature shifts a positional read.
-    b = _hs_inspect.signature(_hd_real).bind(*a, **k).arguments
-    _hd_bounds.append(b["space_baseline_cost"])
+    _hd_bounds.append((b := inspect.signature(_hd_real).bind(*a, **k).arguments)["space_baseline_cost"])
     _hd_ends.append((b["end_cost"], list(_hd_settled)))
     return _hd_real(*a, **k)
 
