@@ -62,9 +62,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.4.11
+# claims-for: 10.4.13
 #
-# v10.4.11: user solar forecast sensor option and two-zone lower-zone learner. The stamp empties the list; the
+# v10.4.13: AI setup assistant part 2. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
@@ -815,3 +815,11 @@
 # carry a may-drift entry whose judged key, baseline_cost, it cannot excuse, so
 # those five are suspended above for this release. Direction per fixture,
 # baseline_cost base -> head:
+
+# R11-AI-SETUP-ASSISTANT-P2: this branch claims config_flow and nothing else.
+# `_initial.finish_setup.menu` adds `assistant_setup` (length 3 -> 4),
+# `_menu.advanced` adds `assistant` before `factory_reset` (length 17 -> 18),
+# and `assistant` / `_seeded.assistant` record the new assistant step's prompt
+# form schema (ADD-ONLY on those four leaves). Recorded in config_flow.json as
+# well as claimed; no solver, coordinator, or plan fixture changes.
+

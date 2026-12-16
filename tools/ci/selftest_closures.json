@@ -6280,6 +6280,7 @@
     "dev/audit/rounds/round11/J/late-D3",
     "dev/audit/rounds/round11/J/late-D3/top6",
     "dev/audit/rounds/round11/J/late-D3/top6/findings",
+    "dev/audit/rounds/round11/REINTAKE",
     "dev/audit/rounds/round11/evaluation",
     "dev/audit/rounds/round11/product-reads",
     "dev/audit/rounds/round11/sweep",
@@ -6979,6 +6980,7 @@
     "tests/plants.py",
     "tests/profiles.py",
     "tests/replay.py",
+    "tests/replay_cost_draws.tsv",
     "tests/rolling.py",
     "tests/run.sh",
     "tests/stress.py",
@@ -7208,7 +7210,8 @@
     "tools/policy/vendor/package.json"
    ],
    "dirs": [
-    "tests"
+    "tests",
+    "tests/hastub"
    ],
    "index": true,
    "objects": false,
@@ -10051,6 +10054,7 @@
     "dev/audit/rounds/round11/J/late-D3/.gitattributes",
     "dev/audit/rounds/round11/J/late-D3/top6/.gitattributes",
     "dev/audit/rounds/round11/J/late-D3/top6/findings/.gitattributes",
+    "dev/audit/rounds/round11/REINTAKE/.gitattributes",
     "dev/audit/rounds/round11/evaluation/.gitattributes",
     "dev/audit/rounds/round11/product-reads/.gitattributes",
     "dev/audit/rounds/round11/sweep/.gitattributes",
@@ -11458,6 +11462,7 @@
     "dev/audit/rounds/round11/J/late-D3",
     "dev/audit/rounds/round11/J/late-D3/top6",
     "dev/audit/rounds/round11/J/late-D3/top6/findings",
+    "dev/audit/rounds/round11/REINTAKE",
     "dev/audit/rounds/round11/evaluation",
     "dev/audit/rounds/round11/product-reads",
     "dev/audit/rounds/round11/sweep",

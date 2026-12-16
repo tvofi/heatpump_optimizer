@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.11
+# claims-for: 10.4.13
 #
-# v10.4.11: user solar forecast sensor option and two-zone lower-zone learner. The stamp empties the list; the
+# v10.4.13: AI setup assistant part 2. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
@@ -846,6 +846,14 @@
 # (renderChart's laneCount) holds one lane fewer and the plot panels above it
 # re-flow taller. These two states are the ones whose topology publishes dhw
 # false under an editing chart; card_drift reports every other state identical.
+
+# R11-AI-SETUP-ASSISTANT-P2: the Setup page renders the admin-only AI setup
+# assistant section (.setup-assistant with Show what is sent, paste box,
+# Validate, Apply, disclaimer, and stage hint) at the end of _setupPageHtml
+# when setup topology is present. Exactly these six Setup-page states render
+# _setupPageHtml with topology (picker_open_filtered, layout_editing_*, and the
+# three setup_* states); setup_not_published and every other state render
+# byte-identically to origin/main. ADD-ONLY inside .setup-page.
 no_plan  # adds --hpo-series-heat_source colour token to <style>
 no_plan_expanded  # adds --hpo-series-heat_source colour token to <style>
 plan_inline  # adds --hpo-series-heat_source colour token to <style>
@@ -896,3 +904,4 @@ history_deep_panned  # adds --hpo-series-heat_source colour token to <style>
 history_no_power  # adds --hpo-series-heat_source colour token to <style>
 history_unavailable  # adds --hpo-series-heat_source colour token to <style>
 history_pending  # adds --hpo-series-heat_source colour token to <style>
+
