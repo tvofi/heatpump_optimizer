@@ -2680,6 +2680,72 @@ R.check(
     f"{_rs_fh_calls}",
 )
 
+# Further #4301 edges (2): forecast caps and guards, releasing threshold, bounded floats, restore guards, view.
+_rs_SS = _rs_mod.SlotState
+_rs_isp = _rs_mod.specs({_in_const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", _in_const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.panel_on"})[0]
+_rs_arr = lambda a: None if a is None or isinstance(a, str) else [round(float(v), 6) for v in a]  # noqa: E731
+_rs_exps: list = []
+_rs_math0 = _rs_mod.math
+
+
+class _RsMath:
+    def __getattr__(self, name):
+        return getattr(_rs_math0, name)
+
+    def exp(self, x):
+        _rs_exps.append(x)
+        return _rs_math0.exp(x)
+
+
+_rs_mod.math = _RsMath()
+try:
+    _rs_budget = _rs_mod._stored_forecast(replace(_rs_sp, decay_hours=0.5), _rs_SS(stored_kwh=10.0), 100.0, 8, 0.25)
+finally:
+    _rs_mod.math = _rs_math0
+_rs_nocap = _rs_mod.slot_forecast(replace(_rs_sp, rated_kw=0.0), _rs_SS(stored_kwh=8.0), 4, 0.25)
+_rs_lift = _rs_mod.slot_forecast(_rs_sp, _rs_SS(stored_kwh=40.0, release_kw=0.5), 4, 0.25)
+R.check(
+    "room-source forecast: the instant series is the release capped at the step cap (a zero cap is no cap) and ramps over a partial "
+    "last step; a per-step stored cap binds, a zero cap is no cap, rated power lifts a smaller release's cap, a spent 0.8*E budget stops "
+    "the fill, a zero decay is clamped and a zero stored energy with an invalid size is None",
+    _rs_arr(_rs_mod._instant_forecast(_rs_SS(release_kw=4.0), 1.0, 4, 0.25)) == [1.0] * 4
+    and _rs_arr(_rs_mod._instant_forecast(_rs_SS(release_kw=2.0), 0.0, 4, 0.25)) == [2.0] * 4
+    and _rs_arr(_rs_mod._instant_forecast(_rs_SS(release_kw=2.0), 5.0, 5, 0.4)) == [2.0, 2.0, 1.0, 0.0, 0.0]
+    and _rs_try(_rs_mod._stored_forecast, _rs_sp, _rs_SS(stored_kwh=0.0), 1.0, -1, 0.25) is None
+    and _rs_arr(_rs_try(_rs_mod._stored_forecast, _rs_sp0, _rs_SS(stored_kwh=5.0), 10.0, 4, 0.25)) is not None
+    and len(_rs_exps) == 2 * int(np.count_nonzero(_rs_budget))
+    and _rs_arr(_rs_mod._stored_forecast(_rs_sp, _rs_SS(stored_kwh=40.0), 1.0, 8, 0.25)) == [1.0] * 8
+    and _rs_nocap is not None and float(_rs_nocap[0]) > 0.0
+    and abs(float(_rs_lift[0]) - _rs_sp.rated_kw) < 1e-9,
+    f"exps={len(_rs_exps)} budget={_rs_arr(_rs_budget)} lift={_rs_arr(_rs_lift)}",
+)
+R.check(
+    "room-source slot_forecast: an unknown slot or a zero step is None for both kinds; releasing needs mean power above 0.05 kW; "
+    "freeze fields are empty when unconfigured",
+    _rs_mod.slot_forecast(_rs_sp, _rs_SS(unknown=True, stored_kwh=5.0), 4, 0.25) is None
+    and _rs_mod.slot_forecast(_rs_isp, _rs_SS(unknown=True, release_kw=2.0), 4, 0.25) is None
+    and _rs_try(_rs_mod.slot_forecast, _rs_sp, _rs_SS(stored_kwh=5.0), 4, 0.0) is None
+    and _rs_try(_rs_mod.slot_forecast, _rs_isp, _rs_SS(release_kw=2.0), 4, 0.0) is None
+    and _rs_mod._is_releasing(_rs_SS(mean_kw=0.05)) is False and _rs_mod._is_releasing(_rs_SS(mean_kw=0.0501)) is True
+    and _rs_mod.freeze_fields({}, {}) == {},
+    "",
+)
+_rs_rst: dict = {}
+_rs_rst_err = [_rs_try(_rs_mod.restore, _rs_rst, _rs_cfg_stored, raw, _rs_t0) for raw in (None, [], {"a": {"stored_kwh": 5.0}})]
+_rs_fut = {"a": {"at": (_rs_t0 + timedelta(hours=10)).isoformat(), "stored_kwh": 20.0}}
+_rs_rst_fut = {}
+_rs_mod.restore(_rs_rst_fut, _rs_cfg_stored, _rs_fut, _rs_t0)
+R.check(
+    "room-source bounded floats keep both ends and drop None or out-of-range; restore ignores a non-mapping record set, a missing "
+    "stamp, keeps a future stamp undecayed; view is None unconfigured and lists a configured slot",
+    _rs_mod._bounded_float(None, 0.0, 1.0) is None and _rs_mod._bounded_float(5.0, 0.0, 1.0) is None
+    and _rs_mod._bounded_float(0.0, 0.0, 1.0) == 0.0 and _rs_mod._bounded_float(1.0, 0.0, 1.0) == 1.0
+    and _rs_rst_err == [None, None, None] and _rs_rst == {}
+    and abs(_rs_rst_fut["a"].stored_kwh - 20.0) < 1e-9
+    and _rs_mod.view({}, {}) is None and _rs_mod.view({"a": _rs_SS()}, _rs_cfg_stored)["a"]["kind"] == "masonry",
+    f"err={_rs_rst_err} fut={_rs_rst_fut}",
+)
+
 # ---------------------------------------------------------------------------
 # R11-OUTSIDE-SOLAR-FORECAST-SENSOR: user PV production forecast sensors
 # ---------------------------------------------------------------------------
