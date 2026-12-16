@@ -1095,11 +1095,11 @@ async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: An
 
 def _settlement_span(coord: Any, opening: Any, opening_at: datetime | None) -> FabricInterval | None:
     """The settled interval the fabric gates did not close, from ``opening`` to now at the commanded
-    space power (the settlement's own fallback); ``None`` without an opening or past the learners' window."""
-    now = dt_util.now()
-    if opening is None or opening_at is None or not 0.0 < (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= HOUSE_LOSS_MAX_SAMPLE_HOURS:
+    space power (the settlement's own fallback); ``None`` without an opening or where the settlement pairs none."""
+    now, pending = dt_util.now(), coord._pending_prediction or {}
+    if opening is None or opening_at is None or "when" not in pending or not pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= 0.0:
         return None
-    return FabricInterval(opening, opening_at, now, dt_h, _planned_split(coord._pending_prediction or {})[0])
+    return FabricInterval(opening, opening_at, now, dt_h, _planned_split(pending)[0])
 
 
 def _hybrid_replay(model: ThermalModel, *args: Any) -> tuple[float, float]:
