@@ -61026,6 +61026,8 @@ R.check(
 R.section("W5-G8 h: the repair flow and the away instant (#195)")
 
 from heatpump_optimizer import repairs as _g8_rep  # noqa: E402
+# The fix flow clears its issue through issues.clear_issue, the module owning the registry edge.
+from heatpump_optimizer import issues as _g8_issues  # noqa: E402
 from heatpump_optimizer import datetime as _g8_dtmod  # noqa: E402
 from heatpump_optimizer import topology as _g8_topo  # noqa: E402
 from heatpump_optimizer.setpoint_check import ISSUE_DHW as _G8_I_DHW  # noqa: E402
@@ -61052,12 +61054,12 @@ def _g8_fix(data, user_input=None, refuse_clear=False):
     flow.hass = _G8RepHass()
     flow.data = data
     reg = _G8LegIssues(refuse=refuse_clear)
-    real = _g8_rep.ir.async_delete_issue
+    real = _g8_issues.ir.async_delete_issue
     try:
-        _g8_rep.ir.async_delete_issue = reg.async_delete_issue
+        _g8_issues.ir.async_delete_issue = reg.async_delete_issue
         result = _t6_call(_asyncio.run, flow.async_step_init(user_input))
     finally:
-        _g8_rep.ir.async_delete_issue = real
+        _g8_issues.ir.async_delete_issue = real
     return result, flow.hass.services.calls, reg
 
 
