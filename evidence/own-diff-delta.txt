@@ -1,0 +1,38 @@
+64a65,70
+> -              "tank_room_temperature": "Rumtemperatur i tankrummet"
+> +              "tank_room_temperature": "Rumtemperatur i tankrummet",
+> +              "buffer_room_temp_entity": "Lufttemperaturføler ved buffertanken (valgfri)"
+> -              "tank_room_temperature": "Gennemsnitlig lufttemperatur omkring lagertankene (varmt vand, buffer, brænde og kombi), som de taber stående varme til. Behold 20 °C for tanke indendørs; sæt årsgennemsnittet for en uopvarmet kælder, garage eller udhus, hvor dine står der."
+> +              "tank_room_temperature": "Gennemsnitlig lufttemperatur omkring lagertankene (varmt vand, buffer, brænde og kombi), som de taber stående varme til. Behold 20 °C for tanke indendørs; sæt årsgennemsnittet for en uopvarmet kælder, garage eller udhus, hvor dine står der.",
+> +              "buffer_room_temp_entity": "En temperaturføler i luften omkring buffertanken, til en buffer udendørs eller i et uopvarmet rum. Når den er sat, erstatter dens aktuelle måling tankrummets temperatur ovenfor for bufferen (og en kombitank, som er bufferen) alene; mens den er utilgængelig eller forældet, bruges tallet ovenfor. Varmtvands- og brændetanke beholder tallet."
+76a83,94
+> -              "tank_room_temperature": "Varaajahuoneen lämpötila"
+> +              "tank_room_temperature": "Varaajahuoneen lämpötila",
+> +              "buffer_room_temp_entity": "Puskurivaraajan ympäristön lämpötila-anturi (valinnainen)"
+> -              "tank_room_temperature": "Varastovaraajien (käyttövesi, puskuri, puu ja yhdistelmä) ympärillä olevan ilman keskilämpötila, johon ne menettävät seisontalämpöä. Pidä 20 °C sisätiloissa oleville varaajille; aseta lämmittämättömän kellarin, autotallin tai ulkorakennuksen vuosikeskiarvo, jos varaajasi ovat siellä."
+> +              "tank_room_temperature": "Varastovaraajien (käyttövesi, puskuri, puu ja yhdistelmä) ympärillä olevan ilman keskilämpötila, johon ne menettävät seisontalämpöä. Pidä 20 °C sisätiloissa oleville varaajille; aseta lämmittämättömän kellarin, autotallin tai ulkorakennuksen vuosikeskiarvo, jos varaajasi ovat siellä.",
+> +              "buffer_room_temp_entity": "Lämpötila-anturi puskurivaraajaa ympäröivässä ilmassa, ulkona tai lämmittämättömässä tilassa olevaa puskuria varten. Kun se on asetettu, sen ajantasainen lukema korvaa yllä olevan varaajahuoneen lämpötilan vain puskurille (ja yhdistelmävaraajalle, joka on puskuri); kun lukema ei ole saatavilla tai on vanhentunut, käytetään yllä olevaa lukua. Käyttövesi- ja puuvaraajat käyttävät edelleen lukua."
+> -              "tank_room_temperature": "Temperatur i tankrommet"
+> +              "tank_room_temperature": "Temperatur i tankrommet",
+> +              "buffer_room_temp_entity": "Lufttemperatursensor ved buffertanken (valgfritt)"
+> -              "tank_room_temperature": "Gjennomsnittlig lufttemperatur rundt lagertankene (varmtvann, buffer, ved og kombi), som de taper stående varme til. Behold 20 °C for tanker innendørs; sett årsgjennomsnittet for en uoppvarmet kjeller, garasje eller uthus der dine står."
+> +              "tank_room_temperature": "Gjennomsnittlig lufttemperatur rundt lagertankene (varmtvann, buffer, ved og kombi), som de taper stående varme til. Behold 20 °C for tanker innendørs; sett årsgjennomsnittet for en uoppvarmet kjeller, garasje eller uthus der dine står.",
+> +              "buffer_room_temp_entity": "En temperatursensor i luften rundt buffertanken, for en buffer utendørs eller i et uoppvarmet rom. Når den er satt, erstatter den aktuelle målingen tankrommets temperatur ovenfor for bufferen (og en kombitank, som er bufferen) alene; mens den er utilgjengelig eller utdatert, brukes tallet ovenfor. Varmtvanns- og vedtanker beholder tallet."
+89a108,110
+> +    "health.input_buffer_room_temp_entity": "Puskurivaraajan ympäristön lämpötila-anturi",
+> +    "health.input_buffer_room_temp_entity": "Lufttemperatursensor ved buffertanken",
+> +    "health.input_buffer_room_temp_entity": "Lufttemperaturføler ved buffertanken",
+424,429c445,450
+< - "class_excess_loc": 16983,
+< + "class_excess_loc": 16984,
+< - "max_class_loc": 7582,
+< + "max_class_loc": 7577,
+< - "module_excess_loc": 21557,
+< + "module_excess_loc": 21572,
+---
+> - "class_excess_loc": 16963,
+> + "class_excess_loc": 16964,
+> - "max_class_loc": 7568,
+> + "max_class_loc": 7563,
+> - "module_excess_loc": 21538,
+> + "module_excess_loc": 21553,

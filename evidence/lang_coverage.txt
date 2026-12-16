@@ -1,0 +1,10 @@
+custom_components/heatpump_optimizer/translations/da.json 2
+custom_components/heatpump_optimizer/translations/de.json 2
+custom_components/heatpump_optimizer/translations/en.json 2
+custom_components/heatpump_optimizer/translations/fi.json 2
+custom_components/heatpump_optimizer/translations/nb.json 2
+custom_components/heatpump_optimizer/translations/sv.json 2
+custom_components/heatpump_optimizer/strings.json 2
+card langs:
+6
+6
