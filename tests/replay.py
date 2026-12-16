@@ -1550,15 +1550,15 @@ def controls() -> list[tuple[str, bool, str]]:
     #   A {a1, a2} span 1.0-1.6, post {1.3, 1.9}: midpoint 1.57, inside -> gone.
     #     p1, created at the anchor itself, is post: without it 1.9, outside.
     #   B {b1, b2} span 1.0-1.1, post {1.8, 1.8}: 1.8, outside -> kept.
-    #   C {c1, c2} span 1.0-1.35, post {1.0, 1.8}: geometric midpoint 1.342
-    #     inside -> gone; the arithmetic 1.4 and the pooled post's 1.378 are
+    #   C {c1, c2} span 1.0-1.35, post {1.0, 1.8}: the geometric midpoint 1.342
+    #     is inside -> gone. The arithmetic 1.4 and the pooled post's 1.378 are
     #     outside. q1 sits on C's lower border (35.5): a post job at a band's
     #     lower edge belongs to it.
     #   E {e1, e2} span 1.0-1.5, post {1.5}: the midpoint is the span's top
     #     edge -> gone (the edge is inside).
-    #   D {d1, d2} span 1.0-1.95, post {1.0} (the span's bottom edge) -> gone:
-    #     every job of the class is superseded, so it keeps all of them and
-    #     d2 = 1.95 sets the flat budget's top.
+    #   D {d1, d2} span 1.0-1.95, post {1.0}, the bottom edge -> gone. Every job
+    #     of D is superseded, so D keeps all of them and d2 = 1.95 sets the
+    #     flat budget's top.
     # a1 is a loop outlier, so budgets centred on it would key
     # ``loop_cpu_ratio`` by class.
     anchor = "2030-01-01T00:00:00Z"
