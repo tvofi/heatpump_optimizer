@@ -34,19 +34,29 @@ from .const import (
     CONF_HYBRID_SOURCE_ENABLED,
     CONF_HYBRID_SOURCE_HOLD_TEMP,
     CONF_HYBRID_SOURCE_OWNS_DHW,
+    CONF_TOPOLOGY_LAYOUT,
     DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+    TOPOLOGY_NO_VALVE,
+    TOPOLOGY_SLAB_SHUNT,
+    TOPOLOGY_TWO_TANK_4WAY,
+    TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
 )
 from .inputs import UNBOUNDED
 from .payload import HybridSource, HybridSourceView, SpaceForecastStep
 from .thermal_model import ThermalParameters, partload_factor
 from .valve_store import SecondSource, SourceStep
-from .wood_fuel import (
-    cheaper_steps,
-    derated_cops,
-    hybrid_layout_refusal,
-    plan_partload,
-    wood_furnace_on,
-)
+from .wood_fuel import cheaper_steps, derated_cops, plan_partload, wood_furnace_on
+
+#: D7: the series lift is modelled on ``single_tank_valve`` only; each other
+#: layout is refused with its own error key. ``slab_shunt`` never resolves (the
+#: model falls back from it), so its refusal reads the drawn key.
+_LAYOUT_REFUSALS = {
+    TOPOLOGY_NO_VALVE: "hybrid_needs_valve",
+    TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: "hybrid_direct_slab",
+    TOPOLOGY_TWO_TANK_4WAY: "hybrid_two_tank",
+    TOPOLOGY_SLAB_SHUNT: "hybrid_slab_shunt",
+}
+REFUSED_WITH_WOOD = "hybrid_with_wood"
 
 HYBRID_STORE_VERSION = 1
 
@@ -165,11 +175,9 @@ def refusal(config: Mapping[str, Any] | None) -> str | None:
     """
     if not configured(config):
         return None
-    return hybrid_layout_refusal(
-        config,
-        ThermalParameters.from_config(dict(config)).topology_layout,
-        wood_furnace_on(config),
-    )
+    drawn = config.get(CONF_TOPOLOGY_LAYOUT)
+    layout = drawn if drawn == TOPOLOGY_SLAB_SHUNT else ThermalParameters.from_config(dict(config)).topology_layout
+    return _LAYOUT_REFUSALS.get(layout) or (REFUSED_WITH_WOOD if wood_furnace_on(config) else None)
 
 
 def offered(config: Mapping[str, Any] | None) -> TypeGuard[Mapping[str, Any]]:

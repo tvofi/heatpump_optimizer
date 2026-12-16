@@ -2520,6 +2520,19 @@ R.check(
         FakeCoordinator({**_NO_DHW_DATA, "space_plan": _LIVE_SPACE_PLAN}), ENTRY).extra_state_attributes,
     "the space-plan sensor's attribute block is the card's only why_now source",
 )
+# #4001: the space-plan sensor carries the second heat source's diagnostic
+# block beside why_now, the DHW plan never does, and it is absent without one.
+_HY_BLOCK = {"status": "active", "cost_per_kwh": 0.25, "pump_heat_cost": [0.147]}
+_hy_plan_data = {**_NO_DHW_DATA, "dhw_enabled": True, "space_plan": _LIVE_SPACE_PLAN,
+                 "dhw_plan": _LIVE_SPACE_PLAN, "hybrid_source": _HY_BLOCK}
+R.check(
+    "#4001: the space plan publishes hybrid_source; the DHW plan does not; none without one",
+    sensor.SpaceHeatingPlanSensor(FakeCoordinator(_hy_plan_data), ENTRY).extra_state_attributes.get("hybrid_source") == _HY_BLOCK
+    and "hybrid_source" not in sensor.DHWHeatingPlanSensor(FakeCoordinator(_hy_plan_data), ENTRY).extra_state_attributes
+    and "hybrid_source" not in sensor.SpaceHeatingPlanSensor(
+        FakeCoordinator({**_NO_DHW_DATA, "space_plan": _LIVE_SPACE_PLAN}), ENTRY).extra_state_attributes,
+    "the card reads the hybrid block from the space-plan sensor's attributes",
+)
 _no_dhw_on_attrs = sensor.SpaceHeatingPlanSensor(
     FakeCoordinator(
         {**_NO_DHW_DATA, "dhw_enabled": True, "space_plan": _LIVE_SPACE_PLAN}
@@ -2597,6 +2610,12 @@ R.check(
     "the space plan keeps why_now out of the recorder (R10-WHY-NOW-WIDGET)",
     "why_now" in sensor.SpaceHeatingPlanSensor._unrecorded_attributes,
     "card-only, and new at every step: worth no SD-card writes per update",
+)
+R.check(
+    "the plan sensors keep hybrid_source out of the recorder (#4001)",
+    "hybrid_source" in sensor.SpaceHeatingPlanSensor._unrecorded_attributes
+    and "hybrid_source" in sensor.DHWHeatingPlanSensor._unrecorded_attributes,
+    "card-only per-step lists, rewritten at every replan",
 )
 
 # Optional inputs must degrade cleanly.

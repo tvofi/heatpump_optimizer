@@ -4359,13 +4359,12 @@ _p3c_view = _hy.view_from_parts(
     thermal_model=_p3c_model,
     result=_p3c_res,
 )
-_p3c_cops = _p3c_wf.derated_cops(
-    [_p3c_model.compute_cop(float(_p3c_res.outdoor_temps[i]), humidity=None, flow_temp=_p3c_res.buffer_temp_trajectory[i])
-     for i in range(4)],
-    _p3c_wf.plan_partload(_p3c_tp, _p3c_res, _p3c_tm.partload_factor),
-)
-_p3c_want_costs = [round(_p3c_res.prices[i] / _p3c_cops[i], 3) for i in range(4)]
-_p3c_want_cheap = _p3c_wf.cheaper_steps(0.25, _p3c_res.prices, _p3c_cops, _p3c_res.heat_pump_on_schedule)
+# Pinned by value, not by re-running the formula (tests/README.md): price over
+# the pump COP at the planned tank temperature, part-load derated, recorded at
+# this fixture (COPs 2.7125, 2.566, 2.5375, 2.45). Step 1 alone runs below the
+# source's 0.25/kWh, so it is the one cheaper step.
+_p3c_want_costs = [0.147, 0.468, 0.118, 0.653]
+_p3c_want_cheap = [False, True, False, False]
 _p3c_c_on = _hy_coord_of(**{**_HB_ON, _hb_c.CONF_HYBRID_SOURCE_COST: 0.25})
 _p3c_c_on._optimization_result = _p3c_res
 _p3c_d_on = _p3c_c_on._build_data_dict()
@@ -4385,6 +4384,12 @@ R.check(
         thermal_params=_p3c_ctx(_p3c_c_on)._thermal_params, thermal_model=_p3c_c_on._thermal_model,
         result=_p3c_res),
     f"view={_p3c_view}",
+)
+
+R.check(
+    "a coordinator that cannot be weakly referenced reads the default flags and observation, never a TypeError",
+    _hy.observed(object()) == _hy.Observed() and _hy.flags_of(object()) == _HY_F(),
+    "WeakKeyDictionary.get raises TypeError on a key it cannot weakly reference",
 )
 
 # D7 refused stored mode + 9cdf6c3d learning-freeze reason
