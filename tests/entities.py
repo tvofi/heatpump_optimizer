@@ -114,6 +114,7 @@ from heatpump_optimizer import (
     config_flow,
     const,
     sensor,
+    settings_index,
     topology,
 )
 from golden import (  # noqa: E402
@@ -730,11 +731,27 @@ def _step_texts(body, kind):
         yield from (_sec.get(kind) or {}).items()
 
 
+_SUBMENUS = [n for n in config_flow._MENU_NODES if isinstance(n, settings_index.Menu)]
+_SUBMENU_IDS = [m.step for m in _SUBMENUS]
+
+
+def _walk_menu(menu_id="init"):
+    """Leaf steps reachable from ``menu_id`` through the strings' menu_options,
+    depth-first in listed order, "back" and submenu ids excluded."""
+    for key in _opt_strings[menu_id]["menu_options"]:
+        if key == "back":
+            continue
+        if key in _SUBMENU_IDS:
+            yield from _walk_menu(key)
+        else:
+            yield key
+
+
 _page_labels = [
-    label
-    for step in ("init", "advanced")
-    for key, label in _opt_strings[step]["menu_options"].items()
-    if key != "advanced"
+    _opt_strings[menu_id]["menu_options"][key]
+    for menu_id in ("init", *_SUBMENU_IDS)
+    for key in _opt_strings[menu_id]["menu_options"]
+    if key != "back" and key not in _SUBMENU_IDS
 ]
 _pages_claim = _re.search(r"menu of (\d+) pages", readme)
 R.check(
@@ -8126,48 +8143,61 @@ R.check(
 for step in ("building_preset", "grid", "solar_pv", "away", "learning", "thermal_model"):
     R.check(f"the {step} page is offered in the menu", step in options._MENU_LABELS)
 
-# v4.0.0: the menu is two-level. ``_MENU_LABELS`` stays the flat roster of
-# every leaf page — this file and the golden capture walk it expecting each
-# entry to render a form — and the two tuples partition it between the top
-# menu and the advanced submenu. A page in neither menu is unreachable; a
-# page in both renders twice.
-#
-# Since #223 all three are views of ``_OPTION_PAGES``'s ``menu`` column, so
-# the check below is true by construction and is kept as a guard against that
-# derivation being undone rather than as a live invariant. The one with teeth
-# moved to ``registry_drives_every_page`` in tests/config_flow_steps.py: a
-# page in the table with no handler, or a handler no menu offers.
-_top = set(options._TOP_MENU)
-_advanced = set(options._ADVANCED_MENU)
+# The menu is a tree of ``_MENU_NODES``. ``_MENU_LABELS`` stays the flat
+# roster of every leaf page -- this file and the golden capture walk it
+# expecting each entry to render a form. A page no menu reaches is
+# unreachable; a page two menus list renders twice.
+_leaf_steps = [p.step for p in config_flow._OPTION_PAGES]
+_reached = list(_walk_menu())
 R.check(
-    "the top and advanced menus partition the pages exactly",
-    not (_top & _advanced) and (_top | _advanced) == set(options._MENU_LABELS),
-    f"overlap {sorted(_top & _advanced)}, "
-    f"unpartitioned {sorted((_top | _advanced) ^ set(options._MENU_LABELS))}",
+    "every leaf page is reachable from init exactly once",
+    sorted(_reached) == sorted(_leaf_steps) and len(_reached) == len(set(_reached)),
+    f"reached {len(_reached)}, leaves {len(_leaf_steps)}, "
+    f"diff {sorted(set(_reached) ^ set(_leaf_steps))}",
+)
+
+
+def _menu_depth(step, seen=()):
+    """Menus entered to reach ``step``; cycles and a missing parent raise."""
+    node = next(n for n in config_flow._MENU_NODES if n.step == step)
+    assert node.menu not in seen, f"cycle at {node.menu}"
+    return 1 if node.menu == "init" else 1 + _menu_depth(node.menu, (*seen, node.menu))
+
+
+R.check(
+    "the menu tree is acyclic and at most 3 levels deep",
+    max(_menu_depth(s) for s in [*_leaf_steps, *_SUBMENU_IDS]) <= 3,
+    str({s: _menu_depth(s) for s in _leaf_steps}),
 )
 R.check(
-    "'advanced' is a menu, not a page",
-    "advanced" not in options._MENU_LABELS
-    and hasattr(options, "async_step_advanced"),
-    "a menu entry in _MENU_LABELS would be walked here expecting a form",
+    "init offers at most 7 entries and every submenu id is a menu, not a page",
+    len(options._TOP_MENU) <= 7
+    and not set(_SUBMENU_IDS) & set(options._MENU_LABELS)
+    and all(hasattr(options, f"async_step_{m}") for m in _SUBMENU_IDS)
+    and hasattr(options, "async_step_back"),
+    f"top {len(options._TOP_MENU)}, a menu entry in _MENU_LABELS would be walked here expecting a form",
 )
 
 _menu_flow = options(FakeEntry())
 _menu_flow.hass = FakeHass()
 _top_menu = asyncio.run(_menu_flow.async_step_init(None))
 R.check(
-    "the top menu is the everyday pages plus Advanced",
+    "the top menu lists its children in registry order, without Back",
     _top_menu["type"] == "menu"
-    and list(_top_menu["menu_options"]) == list(options._TOP_MENU) + ["advanced"],
+    and list(_top_menu["menu_options"]) == list(options._TOP_MENU)
+    and list(_top_menu["menu_options"])
+    == [n.step for n in config_flow._MENU_NODES if n.menu == "init"],
     str(list(_top_menu.get("menu_options", []))),
 )
-_advanced_menu = asyncio.run(_menu_flow.async_step_advanced(None))
-R.check(
-    "the advanced submenu offers exactly the advanced pages",
-    _advanced_menu["type"] == "menu"
-    and list(_advanced_menu["menu_options"]) == list(options._ADVANCED_MENU),
-    str(list(_advanced_menu.get("menu_options", []))),
-)
+for _sm in _SUBMENUS:
+    _sm_menu = asyncio.run(getattr(_menu_flow, f"async_step_{_sm.step}")(None))
+    R.check(
+        f"the {_sm.step} submenu lists its children in registry order, ending in Back",
+        _sm_menu["type"] == "menu"
+        and list(_sm_menu["menu_options"])
+        == [n.step for n in config_flow._MENU_NODES if n.menu == _sm.step] + ["back"],
+        str(list(_sm_menu.get("menu_options", []))),
+    )
 
 for key in (
     const.CONF_POWER_ENTITY,
@@ -11373,15 +11403,27 @@ for _flow_name in ("config", "options"):
         )
 
 menu = strings["options"]["step"]["init"]["menu_options"]
-advanced_menu = strings["options"]["step"]["advanced"]["menu_options"]
+_menu_ids = ("init", *_SUBMENU_IDS)
+_flow_menus = {
+    m: list(settings_index.menu_children(config_flow._MENU_NODES, m)) for m in _menu_ids
+}
 R.check(
-    "the two menus in strings.json match the flow, in order",
-    list(menu) == list(options._TOP_MENU) + ["advanced"]
-    and list(advanced_menu) == list(options._ADVANCED_MENU),
-    f"init {list(menu)}, advanced {list(advanced_menu)}",
+    "the menus in strings.json (init and every submenu) match the flow, in order",
+    all(list(strings["options"]["step"][m]["menu_options"]) == _flow_menus[m] for m in _menu_ids),
+    str({m: list(strings["options"]["step"][m]["menu_options"]) for m in _menu_ids
+         if list(strings["options"]["step"][m]["menu_options"]) != _flow_menus[m]}),
 )
+for _lang in TRANSLATED_LANGS:
+    R.check(
+        f"the {_lang} menus carry the same keys, in order, as strings.json",
+        all(list(files[_lang]["options"]["step"][m]["menu_options"]) == _flow_menus[m]
+            for m in _menu_ids),
+        str([m for m in _menu_ids
+             if list(files[_lang]["options"]["step"][m]["menu_options"]) != _flow_menus[m]]),
+    )
 
-for _step_id, _base in (("init", menu), ("advanced", advanced_menu)):
+for _step_id in _menu_ids:
+    _base = strings["options"]["step"][_step_id]["menu_options"]
     for _lang in TRANSLATED_LANGS:
         _tr_menu = files[_lang]["options"]["step"][_step_id]["menu_options"]
         R.check(
@@ -16630,7 +16672,7 @@ R.check(
     const.CONF_AFTER_SAVE not in _wt._entry.options,
     str(sorted(_wt._entry.options)),
 )
-# An advanced page comes back to the advanced menu, not the top one.
+# A saved page comes back to its own parent menu, not the top one.
 # (_translated_menu under the stub resolves to the step keys, so the
 # assertion reads keys, not labels.)
 _adv = options(FakeEntry())
@@ -16640,11 +16682,13 @@ _advres = asyncio.run(_adv.async_step_solar_pv(_adv._entry.options))
 _adv_keys = [m[0] if isinstance(m, (tuple, list)) else m
              for m in (_advres.get("menu_options") or [])]
 R.check(
-    "an advanced page returns to the advanced menu",
+    "a saved page returns to its parent menu (solar_pv -> menu_savings_energy)",
     _advres.get("type") == "menu"
+    and _advres.get("step_id") == "menu_savings_energy"
     and "solar_pv" in _adv_keys
+    and "tuning" in _adv_keys
     and "comfort" not in _adv_keys
-    and "advanced" not in _adv_keys,
+    and "menu_savings_energy" not in _adv_keys,
     f"menu: {_adv_keys}",
 )
 # The close choice keeps the historical behaviour exactly.
@@ -20205,10 +20249,10 @@ R.check(
     f"{[n for n in (*_nightly.A5_INSIDE, *_nightly.A8_INSIDE, *_nightly.A9_INSIDE) if n.startswith('a4:')]}",
 )
 _a5_steps_src = _inspect.getsource(_nightly.option_step_ids)
-_a5_derived = _nightly.option_step_ids(config_flow._OPTION_PAGES)
+_a5_derived = _nightly.option_step_ids(config_flow._MENU_NODES)
 R.check(
-    "A5 walks _OPTION_PAGES plus the two menus, not a carried 23",
-    _a5_derived == ("init", "advanced") + tuple(p.step for p in config_flow._OPTION_PAGES)
+    "A5 walks _OPTION_PAGES plus every menu, not a carried 23",
+    _a5_derived == ("init", *_SUBMENU_IDS) + tuple(p.step for p in config_flow._OPTION_PAGES)
     and "23" not in _a5_steps_src,
     f"steps={_a5_derived} src_has_23={'23' in _a5_steps_src}",
 )
@@ -20223,7 +20267,7 @@ R.check(
 _a5_pages_ok = _nightly.Checks()
 _nightly.check_a5_pages(
     _a5_pages_ok,
-    [{"step": s, "kind": "menu" if s in ("init", "advanced") else "save"} for s in _a5_derived],
+    [{"step": s, "kind": "menu" if s in ("init", *_SUBMENU_IDS) else "save"} for s in _a5_derived],
     _a5_derived,
 )
 _a5_pages_bad = _nightly.Checks()
@@ -20606,8 +20650,8 @@ _a5_opts = dict(_a5_seed["options"])
 _a5_data = dict(_a5_seed["data"])
 _a5_walk = {**_a5_data, **_a5_opts}
 _a5_before_b = _nightly.stored_effective_bytes(_a5_data, _a5_opts)
-for _a5_step in _nightly.option_step_ids(config_flow._OPTION_PAGES):
-    if _a5_step in ("init", "advanced", "setup_overview"):
+for _a5_step in _nightly.option_step_ids(config_flow._MENU_NODES):
+    if _a5_step in ("init", *_SUBMENU_IDS, "setup_overview"):
         continue
     _a5_flat = config_flow._flatten_section_input(
         config_flow._page_schema(_a5_step, _a5_walk, FakeHass())(

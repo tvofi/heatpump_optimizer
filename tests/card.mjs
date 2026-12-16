@@ -4074,7 +4074,7 @@ check("the hand-scheduled reason has a label",
       const dest = (/<p class="setup-dest">([\s\S]*?)<\/p>/.exec(voice.active) || [])[1] || "";
       check("and the page states once where that page is",
         (voice.active.match(/class="setup-dest"/g) || []).length === 1 &&
-        /Advanced settings/.test(dest),
+        /Find a setting/.test(dest),
         dest || "(no caption)");
       // The harmony study's reconciliation of the Badge (H2): the drawing's
       // own tiers, and the disc hidden because the box's accessible name
@@ -4160,12 +4160,22 @@ check("the hand-scheduled reason has a label",
     // derived from the string key (`setup.page_<step>`), so this reads the
     // card's own map rather than a second copy of it. Every place the chip can
     // be drawn for resolves through STRINGS to the label
-    // `translations/en.json` publishes for that step in the advanced menu.
+    // `translations/en.json` publishes for that step in the options menu tree.
     {
       const en = JSON.parse(fs.readFileSync(
         path.join(testsDir, "..", "custom_components", "heatpump_optimizer",
           "translations", "en.json"), "utf8"));
-      const menu = en.options.step.advanced.menu_options;
+      // Menus reachable from init (submenus walked recursively, "back"
+      // skipped): step -> label.
+      const menu = {};
+      const walkMenu = (id) => {
+        for (const [k, v] of Object.entries(en.options.step[id].menu_options)) {
+          if (k === "back" || k in menu) continue;
+          menu[k] = v;
+          if (en.options.step[k] && en.options.step[k].menu_options) walkMenu(k);
+        }
+      };
+      walkMenu("init");
       const strings = vm.runInContext("STRINGS.en", ctx);
       const map = vm.runInContext("SETUP_CONFIGURE_PAGE", ctx);
       const places = Object.entries(map);
@@ -4775,12 +4785,12 @@ const restartStates = (patch = {}) => {
   // #2257 item 7: no URL reaches an options-flow step, so each row names the
   // step its button's entry link leads to, and the button links this entry.
   check("each enable-to-see row names the options step that turns it on",
-    /Wood-stove timing<span class="fact-sub">Configure → Advanced settings → Heating system and heat storage/.test(page)
-    && /Fuse size<span class="fact-sub">Configure → Grid peak tariff/.test(page)
-    && /Compressor frequency<span class="fact-sub">Configure → Advanced settings → Power and solar sensors/.test(page));
+    /Wood-stove timing<span class="fact-sub">Configure → Heating system &amp; building → Heating system and heat storage/.test(page)
+    && /Fuse size<span class="fact-sub">Configure → Savings, grid &amp; solar → Grid tariffs &amp; fuse protection → Grid peak tariff/.test(page)
+    && /Compressor frequency<span class="fact-sub">Configure → Sensors &amp; heat pump → Power and solar sensors/.test(page));
   const ntStep = mkInbox(noTiles).html();
   check("the price-of-a-degree opt-in names Savings vs comfort",
-    /Price of a degree<span class="fact-sub">Configure → Savings vs comfort/.test(ntStep));
+    /Price of a degree<span class="fact-sub">Configure → Savings, grid &amp; solar → Savings vs comfort/.test(ntStep));
   {
     const o = mkInbox(inboxStates());
     o.c.hass.callWS = async (msg) => ({ entity_id: msg.entity_id, config_entry_id: "01JADVISORENTRY" });
@@ -15109,8 +15119,8 @@ check("without an indoor reading the corner now label is absent",
   // 1. Navigation text names the options flow's own menu labels in the same
   // language. A `setup.page_<step>` string is that step's label. Each
   // comma clause of an `advisor.step_<step>` string ("Configure → A → B,
-  // then C → D") walks the menus (an init page, or the init menu's
-  // advanced entry then an advanced page). One clause ends on the
+  // then C → D") walks the menu tree from init: each segment is the label of
+  // an entry (never "back") of the menu the previous one opened. One clause ends on the
   // step's own page. The de drift this group fixed ("Wärmespeicherung",
   // "Einsparungen vs. Komfort", "Netz-Spitzentarif") passed the en-only
   // Configure-chip check.
@@ -15119,8 +15129,30 @@ check("without an indoor reading the corner now label is absent",
   for (const lang of langs) {
     const st = JSON.parse(read(`translations/${lang}.json`)).options.step;
     const init = st.init.menu_options;
-    const adv = st.advanced.menu_options;
-    const label = (step) => adv[step] ?? init[step];
+    const flat = {};
+    const collect = (id) => {
+      for (const [k, v] of Object.entries(st[id].menu_options)) {
+        if (k === "back" || k in flat) continue;
+        flat[k] = v;
+        if (st[k] && st[k].menu_options) collect(k);
+      }
+    };
+    collect("init");
+    const label = (step) => flat[step];
+    // One walk: each segment a label of a (non-back) entry at the current level.
+    const walkOk = (w) => {
+      let level = init;
+      for (let i = 0; i < w.length; i++) {
+        const hit = Object.entries(level).find(([k, v]) => k !== "back" && v === w[i]);
+        if (!hit) return false;
+        const sub = st[hit[0]] && st[hit[0]].menu_options;
+        if (i === w.length - 1) return !sub;
+        if (!sub) return false;
+        level = sub;
+      }
+      return false;
+    };
+    const initRe = new RegExp(",\\s*\\S+\\s+(?=" + Object.values(init).map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")");
     for (const [key, text] of Object.entries(tbl[lang])) {
       if (key.startsWith("setup.page_")) {
         navSeen++;
@@ -15129,12 +15161,9 @@ check("without an indoor reading the corner now label is absent",
       } else if (key.startsWith("advisor.step_")) {
         navSeen++;
         const own = label(key.slice("advisor.step_".length));
-        const walks = text.split(/,\s*\S+\s+/).map((c, i) => c.split("→").map((s) => s.trim()).slice(i === 0 ? 1 : 0));
+        const walks = text.split(initRe).map((c, i) => c.split("→").map((s) => s.trim()).slice(i === 0 ? 1 : 0));
         for (const w of walks) {
-          const ok = w.length === 1
-            ? Object.values(init).includes(w[0]) && w[0] !== init.advanced
-            : w.length === 2 && w[0] === init.advanced && Object.values(adv).includes(w[1]);
-          if (!ok) navBad.push(`${lang} ${key}: ${JSON.stringify(w)} is no menu path`);
+          if (!walkOk(w)) navBad.push(`${lang} ${key}: ${JSON.stringify(w)} is no menu path`);
         }
         // A step id that is no options page (`metering` names the opt-in, not a
         // page) is held to the walk alone.

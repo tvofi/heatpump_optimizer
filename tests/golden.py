@@ -1296,12 +1296,17 @@ def capture_config_flow() -> dict:
             initial_pages[step] = schema_fingerprint(result.get("data_schema"))
     pages["_initial"] = initial_pages
 
-    # The two-level menu (v4.0.0) is structure the schemas cannot see: which
-    # page sits on which menu, and in what order. Recorded as ordered pairs,
+    # The menu tree is structure the schemas cannot see: which page sits on
+    # which menu, and in what order. Recorded as ordered pairs,
     # because ``sort_keys`` would alphabetise a dict and silently drop the
     # order users actually see.
     menus = {}
-    for step in ("init", "advanced"):
+    from heatpump_optimizer import config_flow, settings_index
+
+    for step in (
+        "init",
+        *(n.step for n in config_flow._MENU_NODES if isinstance(n, settings_index.Menu)),
+    ):
         result = asyncio.run(getattr(flow, f"async_step_{step}")())
         menus[step] = [[k, v] for k, v in result["menu_options"].items()]
     pages["_menu"] = menus
