@@ -1,4 +1,0 @@
-71c71
-< config_flow # R11-OUTSIDE-COP-SOURCE part 2 (#4002, Markus8510): the metering page's meters section gains heat_pump_cop_entity (an EntitySelector) and, shown with it, heat_pump_cop_source (the meter
----
-> config_flow # R11-D12-tank-ambient-entity: the heat-storage page's plant_room section gains buffer_room_temp_entity (an optional temperature-sensor EntitySelector, no default), so the seed and the s
