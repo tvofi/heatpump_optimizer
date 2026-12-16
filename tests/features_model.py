@@ -4535,7 +4535,7 @@ R.check(
 )
 
 
-def _nc_flow_lift(closed, following, rise_k=0.0, observed_space=False, at_floor=False):
+def _nc_flow_lift(closed, following, rise_k=0.0, observed_space=False, floor_frac=None):
     """Flow-curve bias samples after _record_accuracy closes ``closed`` with ``following`` already commanded."""
     c = _t2_coord(indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
                   heat_pump_power_entity="sensor.power", dhw_enabled=True,
@@ -4549,8 +4549,8 @@ def _nc_flow_lift(closed, following, rise_k=0.0, observed_space=False, at_floor=
     c._current_action = {"power": following[0], "dhw_power": following[1]}
     c._flow_bias.observe_temps(55.0, heat_output_kw=None)
     c._measured_power = 2.0
-    if at_floor:  # the closed space ask sits exactly on the running floor, which folds
-        closed = (_nl_cm.draw_range.power_floor_kw(c._accuracy.draw, _nl_cm._ctx_of(c)._thermal_params), 0.0)
+    if floor_frac is not None:  # the closed space ask at a fraction of the running floor: at it folds, under it not
+        closed = (floor_frac * _nl_cm.draw_range.power_floor_kw(c._accuracy.draw, _nl_cm._ctx_of(c)._thermal_params), 0.0)
     c._pending_prediction = {
         "when": _NL_T1 - timedelta(minutes=30), "split": closed,
         "power": sum(closed), "space_power": closed[0], "dhw_power": closed[1],
@@ -4568,14 +4568,16 @@ _nc_lifts = {
     "unplanned_then_dhw": _nc_flow_lift((2.0, 0.0), (0.0, 2.0), rise_k=_NC_RISE),
     # D12 mode-entity row: the dwell saw space alone through a planned charge, so the closed interval is space.
     "observed_space_planned_dhw": _nc_flow_lift((0.0, 2.0), (0.0, 2.0), observed_space=True),
-    "at_floor_null": _nc_flow_lift((2.0, 0.0), (2.0, 0.0), at_floor=True),
+    "at_floor_null": _nc_flow_lift((2.0, 0.0), (2.0, 0.0), floor_frac=1.0),
+    "under_floor": _nc_flow_lift((2.0, 0.0), (2.0, 0.0), floor_frac=0.5),
 }
 R.check(
     "R11-N-CONFOUNDED-LEARNER: _fold_flow_lift reads the closed interval's split, so a hot-water interval "
     "followed by a space ask, or an unplanned charge followed by a hot-water ask, folds no supply residual; "
     "a space interval folds whatever follows (null controls)",
     _nc_lifts == {"dhw_then_space": 0, "space_then_space_null": 1, "space_then_dhw_null": 1, "unplanned_then_dhw": 0,
-                  "observed_space_planned_dhw": 1, "at_floor_null": 1},
+                  "observed_space_planned_dhw": 1, "at_floor_null": 1,
+                  "under_floor": 0},
     str(_nc_lifts),
 )
 
