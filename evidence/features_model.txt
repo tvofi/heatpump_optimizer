@@ -1,0 +1,3 @@
+  ok   a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped
+
+ALL 93 FEATURE CHECKS (MODEL SEAM) PASSED
