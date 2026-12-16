@@ -13278,6 +13278,14 @@ class _StrSub(str):
     pass
 
 
+class _DictSub(dict):
+    pass
+
+
+class _ListSub(list):
+    pass
+
+
 _scrub_domain = [
     (1.5, 1.5, float), (float("inf"), None, type(None)), (float("-inf"), None, type(None)),
     (float("nan"), None, type(None)), (_FloatSub("inf"), None, type(None)),
@@ -13285,6 +13293,7 @@ _scrub_domain = [
     (_np.float64(2.0), 2.0, float), (_np.bool_(True), True, bool), (True, True, bool),
     (3, 3, int), ("x", "x", str), (_StrSub("y"), "y", _StrSub), (None, None, type(None)),
     ((1.5, float("nan")), (1.5, None), tuple),
+    (_DictSub(k=float("inf")), {"k": None}, dict), (_ListSub([float("nan")]), [None], list),
     ({"a": [1, {"b": float("inf")}]}, {"a": [1, {"b": None}]}, dict),
 ]
 _scrub_wrong = [
