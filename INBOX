@@ -1,0 +1,1 @@
+1 1797428806 NOTE ORCHESTRATOR: before the self-test waiter steps, run governance.yml's step 'Start the five slowest self-tests beside the rest of the job' (id launch) with the same RUNNER_TEMP: it writes $RUNNER_TEMP/bg/lib.sh, which beatd/open-pr/pr-args/prepr/update-pr's waiters source. Without it those five fail on a missing lib.sh, a replay fault, not a check result.
