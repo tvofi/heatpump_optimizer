@@ -19817,10 +19817,11 @@
    "effort": "high",
    "brief": "Routed from R11-D12-TWOZONE-LEARNER-P2 carry 1 (36117e2512) and Issue #3760 (class N-confounded-learner): verify all 7 sweep instances listed in dev/audit/rounds/round11/sweep-N-confounded-learner.md and Issue #3760 using the D14 enumerator/probes on origin/handoff/audit-r11-register (plus coordinator _fold_measured_cop and _async_learn_lower_floor_loss per-consumer value probes, and PR #4290 Forward-carry residual #4239/#4251 cold/restart slab seed measured via dev/audit/intake/4239/repro_slab_restart.py and dev/audit/harnesses/twozone_lower_carry.py). Land verified fixes with failing test + mutation proof + null controls, add the static N-confounded-learner enumerator barrier/check under tests/ (or record an explicit barrier refusal decision per dev/governance/rules/defect-root-cause.md and dev/governance/roles/root-cause.md), and close Issue #3760 cleanly.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
     "note": "overlap admitted (R11-OUTSIDE-WOOD-MASONRY-HEATER-P2): CARRY-ONLY-OPEN routing for #3760 from R11-D12-TWOZONE-LEARNER-P2 (36117e2512); distinct unobserved-DHW and slab-seed seams",
-    "pr": 4308
+    "pr": 4308,
+    "commit": "9c6f6d93eb5e263254c10d60dbee5fc5f7f8f723"
    }
   },
   {
