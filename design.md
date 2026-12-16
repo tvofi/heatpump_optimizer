@@ -1,6 +1,6 @@
 # Design: R11-AI-SETUP-ASSISTANT-P3 (design A: AI Task transport over part 2's core)
 
-Inherits the approved parent note design/r11-ai-setup-assistant c2f7dd7b69eaf092becf8ea31334ce0e237398c5 (`Design review: approve`, verdict 4ff78a55a01b9a6b6fad7888215a70794d6eb9ec) and, where it points back, its revision 1 f37d7043a1 section 3 ("A's call", "Disclaimers", "Minimum model capability"). Nothing the parent settled is re-opened: catalog, path table, parser, shape guard, page save table, review, staging slot, admin-only actions and the mixin seam stand as merged. This note settles only what A adds. Base: 3c9e55217d209d7f9ff5726a3cfe9473d2d1d8ee (part 2 merged as #4314); code read there. `origin/main` is 3efca419f5, the v10.4.13 stamp, whose diff touches only the version, notes and claim files. Upstream read: Home Assistant 2026.12.2 in `/opt/hpo/venv-ha` (the typed version). Evidence class: no finder harness: owner report (parent's). `AF` is `custom_components/heatpump_optimizer/assistant_flow.py`, `CF` is `config_flow.py`, the card is `www/heatpump-optimizer-card.js`. Names in *italics* are new.
+Inherits the approved parent note design/r11-ai-setup-assistant c2f7dd7b69eaf092becf8ea31334ce0e237398c5 (`Design review: approve`, verdict 4ff78a55a01b9a6b6fad7888215a70794d6eb9ec) and, where it points back, its revision 1 f37d7043a1 section 3 ("A's call", "Disclaimers", "Minimum model capability"). Nothing the parent settled is re-opened: catalog, path table, parser, shape guard, page save table, review, staging slot, admin-only actions and the mixin seam stand as merged. This note settles only what A adds. Base: 3c9e55217d209d7f9ff5726a3cfe9473d2d1d8ee (part 2 merged as #4314); code read there. `origin/main` is 3efca419f5, the v10.4.13 stamp, whose diff touches only the version, notes and claim files. Upstream read: Home Assistant 2026.12.2 in `/opt/hpo/venv-ha` (the typed version). Evidence class: no finder harness: owner report (parent's). `AF` is `custom_components/heatpump_optimizer/assistant_flow.py`, `CF` is `config_flow.py`, the card is `www/heatpump-optimizer-card.js`. Names in *italics* are new. **Revision 1** answers design-verdict/r11-ai-setup-assistant-p3 64ae3865bc (revise a84b613a84, point 1: the `services.yaml` floor row) in sections 3, 5 and 6, and folds the verdict's five fixer notes into section 8; nothing else changed. Code base for the revision: 3efca419f5cf325ea99f6190ce0aa23aa48b92f3 (`origin/main`, diff over 3c9e55217d touches only version, notes and claim files).
 
 ## 1. Facts at the base and upstream
 
@@ -42,9 +42,9 @@ The call runs inside `asyncio.timeout(60)`. The data's key set is exactly those 
 The caller turns each into one form error or one action error. Nothing is written and no repair issue is raised (parent invariant 6). Nothing of the prompt, response or reasons is logged (parent invariant 3).
 
 **Surfaces.**
-1. *Options page* (`async_step_assistant`, submit 1). When available, an optional entity selector (domain `ai_task`, supported_features GENERATE_DATA) joins the paste field, and its description carries the A disclaimer. A submit with only the entity calls the transport with the shown prompt and goes on to the review exactly as a paste does. Both filled is the error *assistant_one_source*. Neither filled is today's back-to-menu. When not available, the schema is byte-identical to part 2's.
+1. *Options page* (`async_step_assistant`, submit 1). When available, an optional entity selector (domain `ai_task`, supported_features GENERATE_DATA) joins the paste field; the feature filter is allowed here only because this selector is built in Python and only when availability holds, so the floor never resolves it, and its description carries the A disclaimer. A submit with only the entity calls the transport with the shown prompt and goes on to the review exactly as a paste does. Both filled is the error *assistant_one_source*. Neither filled is today's back-to-menu. When not available, the schema is byte-identical to part 2's.
 2. *First-time setup.* `finish_setup` gains *assistant_setup_ai_task* only when available. Its step, in `ConfigAssistantMixin`, shows the setup prompt, an optional free-text description passed as `notes`, the entity selector and the A disclaimer. The transport's answer goes through `parse_setup_answer`, then to `quick_setup` as C does. The entity pick and the notes are flow-local and never stored (class N-entry-data-placement).
-3. *Action* `suggest_settings`. `answer` becomes Optional, and a new optional *ai_task_entity* (`cv.entity_id`) is added. The handler needs exactly one of the two, else `ServiceValidationError` *assistant_one_source*. With the entity, the handler builds the prompt from the same brief it returns and calls the transport. Unavailable or failed raises `ServiceValidationError` or `HomeAssistantError` with the keys *assistant_ai_task_unavailable* and *assistant_ai_task_failed*. The response keys are unchanged. `services.yaml`: `answer` loses `required`, and *ai_task_entity* has an entity selector filtered as on the page.
+3. *Action* `suggest_settings`. `answer` becomes Optional, and a new optional *ai_task_entity* (`cv.entity_id`) is added. The handler needs exactly one of the two, else `ServiceValidationError` *assistant_one_source*. With the entity, the handler builds the prompt from the same brief it returns and calls the transport. Unavailable or failed raises `ServiceValidationError` or `HomeAssistantError` with the keys *assistant_ai_task_unavailable* and *assistant_ai_task_failed*. The response keys are unchanged. `services.yaml`: `answer` loses `required`, and *ai_task_entity* has an entity selector filtered by `domain: ai_task` **only**. No `supported_features` filter: upstream resolves that string by importing `homeassistant.components.ai_task` (helpers/selector.py:92-120, ModuleNotFoundError -> Invalid), `services.yaml` fields are validated on load (helpers/service.py:169), and an Invalid makes the loader return `{}` for the whole file (service.py:476-482), so at the floor 2025.6.0 every heatpump_optimizer action would lose its description and fields, breaking A1. The feature bit is owned by the handler's availability check and upstream's own entity check (`task.py:119-162`, mapped to unavailable).
 4. *Card* (setup tab, admins). The picker is shown when `hass.services.ai_task?.generate_data` exists and an `ai_task.` state has bit 1. "Ask" calls `suggest_settings` with `{ai_task_entity, stage: false}`. Apply sends the returned accepted items as an hpo-suggest/1 text in `answer` with `stage: true`, the way rev 1's Apply does, so the model is not asked twice and validation runs again. With no ai_task the tab renders byte-identically.
 
 ```
@@ -80,6 +80,7 @@ Sites: `grep -rn "parse_tuning_answer\|parse_setup_answer\|suggest_settings" cus
 |---|---|---|
 | HA version | floor 2025.6.0 (no ai_task service) | menu, page schema, card tab and action identical to part 2; the action with an entity raises unavailable |
 | HA version | typed 2026.12.x with the stub | A rendered on all four surfaces |
+| HA version | `services.yaml` at floor and typed | every field selector of every action validates under upstream's selector validator; no entity filter names a `supported_features` string of a domain absent at the floor, so the descriptions and fields of all actions load at 2025.6.0 |
 | ai_task presence | service only, no entity | hidden |
 | ai_task presence | entity without bit 1 | hidden |
 | ai_task presence | entity removed between render and submit | unavailable error |
@@ -103,6 +104,7 @@ Sites: `grep -rn "parse_tuning_answer\|parse_setup_answer\|suggest_settings" cus
 2. The stub registered but A never chosen: no `async_call` to ai_task is recorded.
 3. A C paste with an entity present: result identical to part 2's.
 4. Removing the availability check makes floor row 1 fail.
+5. Re-adding `supported_features: [ai_task.AITaskEntityFeature.GENERATE_DATA]` to *ai_task_entity* in `services.yaml` makes the services.yaml floor row fail on the PR gate (offline check) and in the floor image (contract).
 
 ## 6. Evidence plan
 
@@ -113,6 +115,10 @@ Sites: `grep -rn "parse_tuning_answer\|parse_setup_answer\|suggest_settings" cus
   - parser parity over part 2's cells;
   - the call-data key set and `instructions` equal to the shown prompt;
   - the structure literal validated by upstream's `selector.selector` in `/opt/hpo/venv-ha` through `tests/ha_contract.py`, so a selector shape upstream refuses fails here.
+- **`services.yaml` floor row, two checks** (today no test under `tests/` runs upstream's selector validator on it, and the stub never loads the file):
+  - a contract in `tests/ha_contract.py` on upstream helpers/selector.py's validate_selector: every `fields.*.selector` of every action in `custom_components/heatpump_optimizer/services.yaml` validates. It runs against `/opt/hpo/venv-ha` (typed) and in the nightly floor image, where the feature string fails to import;
+  - an offline PR-gate check in `tests/entities.py` beside its `services.yaml` reads: every `supported_features` string under an `entity` filter names a domain whose `module:homeassistant.components.<domain>` answer in `tests/ha_floor_names.json` is true; a missing key or `false` refuses. The fixer records any new floor answer with `tests/ha_floor.py record` (its header's procedure), never by hand.
+  - Both are shown failing with the feature filter re-added and passing without it; both runs go in the body.
 - The card: `node tests/card.mjs` gets cases for the picker hidden and shown, Ask and Apply. Its call shapes are asserted.
 - `tests/entities.py`: translations, `services.yaml` fields, the manifest's `after_dependencies`. `tests/doc_claims.py`: the README sentence.
 - Mutation targets:
@@ -125,7 +131,8 @@ Sites: `grep -rn "parse_tuning_answer\|parse_setup_answer\|suggest_settings" cus
   - the key enum;
   - the one-source checks on page and action;
   - the setup menu gate;
-  - the card gate.
+  - the card gate;
+  - the `services.yaml` *ai_task_entity* filter (null control 5: re-adding the feature filter fails both checks).
 
   The round note's vacuous probe and `tools/audit/archscore/score.py --diff` run before handoff.
 - **Floor fact owed by the fixer.** A missing `after_dependencies` integration must not fail setup at 2025.6.0. The fixer reads `homeassistant/loader.py` at the 2025.6.0 tag, records the reading in `tests/ha_contract.py` and stops if it fails setup.
@@ -143,3 +150,11 @@ One pull request, after R11-AI-SETUP-ASSISTANT-P2 (merged). No p1/p2 split: noth
 - No earliest release carrying both ai_task.generate_data and ObjectSelector `fields` was read. If a release in between refuses the structure, the result is a failed error (section 3), and nothing is written. Carry: R11-AI-SETUP-ASSISTANT-P3
 - Google's `_format_schema` treatment of nullable optional fields is unread. The rename rule takes absent or null alike. Carry: R11-AI-SETUP-ASSISTANT-P3
 - A provider may log a bad reply itself (OpenAI does on JSON error). That is the provider's retention, named by the disclaimer. Carry: dismissed: outside this integration's code
+
+## 8. Fixer brief: notes carried from design review round 1
+
+- **readme-placement.** README.md "## Data and privacy" carries no assistant sentence at the base; part 2's text sits under the assistant section. Place the A sentence where `tests/doc_claims.py` pins part 2's, and name the place in the body. This replaces section 3's "beside part 2's". Carry: R11-AI-SETUP-ASSISTANT-P3
+- **setup-step-disclaimers.** The new first-time A setup step carries all three statements plus the R2 line (the assistant never proposes comfort or hot-water temperatures), as the parent c2f7dd7b69 section 3 requires at each config-flow assistant step, not only the third statement. Section 3's surface 2 reads that way. Carry: R11-AI-SETUP-ASSISTANT-P3
+- **card-drift-browser.** Run `tests/card_drift.mjs` and `tests/card_browser.mjs` for the tab; null control 1 holds the card goldens byte-identical, so claim nothing. Carry: R11-AI-SETUP-ASSISTANT-P3
+- **number-selector-mode.** The structure's *value_number* keeps a NumberSelector config with no min, max or mode: upstream infers `box` (helpers/selector.py:1496-1505), and an explicit slider is refused, which the `tests/ha_contract.py` structure validation catches. Carry: R11-AI-SETUP-ASSISTANT-P3
+- **consolidation-rebase.** design/r11-options-flow-consolidation (9a1dd03326) re-homes the options assistant page under a new menu; whichever merges second re-runs the page-schema floor-vs-typed test after its rebase. Carry: R11-AI-SETUP-ASSISTANT-P3
