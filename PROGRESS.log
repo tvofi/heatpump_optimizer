@@ -7,3 +7,4 @@
 1797456058 HB alive
 1797456268 CKPT packet rendered; prior verdict e6ec7cbf94 read; delta review starting snapshot d8f9a33bd9b8
 1797456663 HB alive
+1797456811 CKPT mutants re-run: 5 prior survivors killed; structure/archscore re-derived; kernels running snapshot bab854b8bec0
