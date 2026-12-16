@@ -2884,6 +2884,16 @@ R.check(
     and _hs_r3["null_unpriced"][0] == "not_counted" and _hs_r3["null_unpriced"][1] is None,
     f"arms={_hs_r3}",
 )
+# The settlement replays only an interval that opened available and priced: a replay of
+# any other books nothing, so skipping it is the D9 saving, pinned by value.
+_hs_r3_steps = {k: _hs_hy.settlement_step(_HS_P4_CFG, {"hybrid_basis": True, "hybrid_reason": r, "hybrid_cost": c})
+                for k, r, c in (("ok", None, 0.5), ("off", "off", 0.5), ("unpriced", None, None), ("stale", "stale", 0.5))}
+R.check(
+    "part 4 settlement_step: a step only for an interval opened available and priced (fix review 22e34a8a)",
+    _hs_r3_steps["ok"] is not None and _hs_r3_steps["off"] is None and _hs_r3_steps["unpriced"] is None
+    and _hs_r3_steps["stale"] is None and _hs_hy.settlement_step(_HS_P4_CFG, None) is None,
+    f"steps={_hs_r3_steps}",
+)
 
 # ---------------------------------------------------------------------------
 # R11-MUTPIN-narrative: the narrative's two bounds, the noise floor of a
