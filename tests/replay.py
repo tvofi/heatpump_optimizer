@@ -672,19 +672,19 @@ COST_CUTS: tuple[dict, ...] = (
                   "reference thermostat's energy at 0.35x and 0.20x); warm solves keep "
                   "one start. A code cost, not a runner's: the box bounds it as CI would"},
 )
-#: The loop thread's creep from 6715d97332 (where the flat synthetic
-#: ``loop_cpu_ratio`` was recorded) to 7c4763c024, as declared cuts
-#: (R11-HOTFIX-REPLAY-CYCLE-COST): each named merge, its merge time, and the
-#: loop-span calls before and after it with ``entity._finite``'s exact-type
-#: fast path applied to both trees (``dev/audit/harnesses/r11_replay_loop_span.py
-#: count``). No single step separates on one box: each merge timed against its
-#: parent read inside the A/A spread, so a step's factor is its fixture's
-#: interleaved total over the whole range, fast path applied at both ends,
-#: apportioned by the step's share of the span-call growth these steps carry
-#: (``loop_cut_factor``). The growth no listed step carries (merges under
-#: 15000 calls each) is spread over the listed ones pro rata, so their
-#: product is the measured total. #3925 (98541868ad) is not listed: with the
-#: fast path its span calls fall (2659384 -> 2650312).
+#: The loop thread's creep as declared cuts (R11-HOTFIX-REPLAY-CYCLE-COST),
+#: from 6715d97332, where the flat synthetic ``loop_cpu_ratio`` was recorded,
+#: to 7c4763c024. A row is a named merge, its merge time, and the loop-span
+#: calls before and after it. Both trees carry ``entity._finite``'s exact-type
+#: fast path (``dev/audit/harnesses/r11_replay_loop_span.py count``). No single
+#: step separates on one box: each merge timed against its parent read inside
+#: the A/A spread. A step's factor is therefore its fixture's interleaved total
+#: over the whole range, fast path applied at both ends. That total is
+#: apportioned by the step's share of the listed steps' span-call growth
+#: (``loop_cut_factor``). Merges under 15000 calls each are not listed.
+#: Their growth is spread over the listed steps pro rata, so the steps'
+#: product is the measured total. Neither is merge 98541868ad listed: with
+#: the fast path its span calls fall (2659384 -> 2650312).
 LOOP_CREEP_STEPS: tuple[tuple[str, str, int, int], ...] = (
     ("5bc009bc82", "2026-11-08T05:21:09Z", 2188850, 2295122),  # #3274 why-now widget
     ("3231c071b2", "2026-11-09T06:28:23Z", 2301410, 2518000),  # #3291 partload residue
