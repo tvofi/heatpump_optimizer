@@ -989,6 +989,15 @@ layout can be saved, and the page says which one it matched, or what the
 closest one is missing. Colors follow your Home Assistant theme in both
 light and dark mode.
 
+Administrators also see an **AI setup assistant** section below the diagram:
+**Show what is sent** previews the redacted tuning brief and prompt (`export_tuning_brief`),
+the reply box and **Validate** run deterministic checks without changing settings
+(`suggest_settings`), and **Apply** stages accepted changes for five minutes
+and links to the integration settings, where pressing **Configure** opens the
+review form (single-use; proposals not opened within five minutes or opened
+elsewhere must be applied again). Suggestions may be wrong, you review every
+value before saving, and comfort and hot-water temperatures are never proposed.
+
 ## Keyboard and screen readers
 
 Everything the card lets you click is a real button: the legend chips, the

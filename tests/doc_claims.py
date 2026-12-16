@@ -515,9 +515,9 @@ def check_initial_setup_menu() -> None:
     )
     menu = dict(second.get("menu_options") or {})
     R.check(
-        "async_step_finish_setup still shows a menu with these three options "
+        "async_step_finish_setup still shows a menu with these four options "
         "(anchor)",
-        set(menu) == {"quick_setup", "temperature", "finish_now"},
+        set(menu) == {"quick_setup", "assistant_setup", "temperature", "finish_now"},
         repr(menu),
     )
     unnamed = [
