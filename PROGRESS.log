@@ -31,3 +31,4 @@
 1797461772 HB alive
 1797462506 HB alive
 1797462896 CKPT returned: handoff bd2c3c1745, body 120e0826b5 snapshot 8bb4c7bbe6e8
+1797462900 DONE returned at bd2c3c1745: loop budgets re-derived via COST_CUTS loop cuts, fast path handed off
