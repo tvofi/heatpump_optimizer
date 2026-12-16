@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.12
+# claims-for: 10.4.13
 #
-# v10.4.12: self-priced descended coil arms and the hot-water learner barrier. The stamp empties the list; the
+# v10.4.13: AI setup assistant part 2. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
@@ -849,10 +849,4 @@
 # _setupPageHtml with topology (picker_open_filtered, layout_editing_*, and the
 # three setup_* states); setup_not_published and every other state render
 # byte-identically to origin/main. ADD-ONLY inside .setup-page.
-setup_single_buffer # admin Setup page gains .setup-assistant block at end of .setup-page
-setup_two_tank # admin Setup page gains .setup-assistant block at end of .setup-page
-setup_coil # admin Setup page gains .setup-assistant block at end of .setup-page
-layout_editing_dragged # admin Setup page gains .setup-assistant block at end of .setup-page
-layout_editing_tidy # admin Setup page gains .setup-assistant block at end of .setup-page
-picker_open_filtered # admin Setup page gains .setup-assistant block at end of .setup-page
 
