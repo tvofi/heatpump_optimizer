@@ -944,7 +944,7 @@ def _cop_fold_blocked(coord: Any) -> bool:
     )
 
 
-def _fold_flow_lift(coord: Any, now: datetime) -> None:
+def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float] | None = None) -> None:
     """#1067: fold this interval's supply-vs-curve residual into the bias.
 
     Module-level on ``_cop_fold_blocked``'s precedent: as a method it would cost
@@ -971,6 +971,10 @@ def _fold_flow_lift(coord: Any, now: datetime) -> None:
     ``now`` is unused and taken anyway: ``_record_accuracy``'s per-cycle block,
     the one place a cycle's observations are booked, gives every observer the
     cycle's timestamp so none can disagree about when "this cycle" was.
+
+    ``split`` is the closed interval's plan split, which the supply reading
+    describes; by then the plan in force is the next one's (#3760). ``None``
+    reads the plan in force, for a caller with no closed interval.
     """
     del now  # the fold is not time-weighted; see the docstring
     ctx = getattr(coord, "_ctx", coord)
@@ -980,16 +984,19 @@ def _fold_flow_lift(coord: Any, now: datetime) -> None:
     params = ctx._thermal_params
     if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.two_zone_enabled:
         return
-    commanded = coord._commanded_power()
+    if split is None:
+        split, commanded = coord._commanded_split(), coord._commanded_power()
+    else:
+        commanded = split[0] + split[1]
     if commanded < draw_range.power_floor_kw(coord._accuracy.draw, params):
         return
     # An unplanned charge runs the supply at the tank's charge temperature (#3760).
     if coord._learning_frozen(CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
-                              evidence=_space_evidence(coord, coord._commanded_split())) is not None:
+                              evidence=_space_evidence(coord, split)) is not None:
         return
     if _cop_fold_blocked(coord):
         return
-    a = heat_energy.meter_of(coord).attribution(coord._commanded_split())
+    a = heat_energy.meter_of(coord).attribution(split)
     if a.space + a.dhw <= 1e-6 or heat_energy.dhw_share(a) > coord._COP_CURVE_SHARE:
         return
     curve = curve_supply_temp(
@@ -1369,8 +1376,10 @@ def _settle_interval_diag(
     if diag is None or sample.actual_temp is None:
         return
     ctx = getattr(coord, "_ctx", coord)
-    a = heat_energy.meter_of(coord).attribution(_planned_split(pending))
-    share = draw_range.space_share(a.space, a.dhw)
+    meter, split = heat_energy.meter_of(coord), _planned_split(pending)
+    a = meter.attribution(split)
+    # An unplanned charge drew the whole meter into the tank (#3760): no space power.
+    share = 0.0 if meter.unplanned_charge(split) else draw_range.space_share(a.space, a.dhw)
     coord._last_interval_record = {
         "when": now.isoformat(timespec="seconds"),
         "state": diag["state"],
@@ -9677,7 +9686,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         value = finite_float(best[1]) if best is not None else None
         return value if value is not None and 0.0 <= value <= 100.0 else None
 
-    def _settle_defrost(self, sample: AccuracySample, window: Any) -> None:
+    def _settle_defrost(self, sample: AccuracySample, window: Any,
+                        split: tuple[float, float] | None = None) -> None:
         """Teach the derate from the interval that has just been settled.
 
         With a legible flag the derate learns from **measured duty**, in every
@@ -9695,6 +9705,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         — the more so here, where the inference is known to be biased
         optimistic and structurally blind to the very event it is standing in
         for (see ``defrost.py``).
+
+        ``split`` is the settled interval's plan split: an unplanned charge over it
+        is no delivery ratio (#3760).
         """
         outdoor = sample.outdoor_temp
         if outdoor is None:
@@ -9719,8 +9732,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Carries 0-1 (item 0116e1a6): a pump that sets its own power draws
         # what it decides, so drawn over asked is no delivery ratio there.
         ignored = self._measured_cop.scale_response == draw_range.ASK_IGNORED
+        unplanned = heat_energy.meter_of(self).pending_unplanned_charge(split)
         if ratio is not None and in_frost_band(outdoor) and not _cop_fold_blocked(self) and self._learning_frozen(
-                sample=learning_freeze.Sample.DELIVERED_RATIO, evidence=learning_freeze.Evidence(ask_ignored=ignored)) is None:
+                sample=learning_freeze.Sample.DELIVERED_RATIO,
+                evidence=learning_freeze.Evidence(unplanned_charge=unplanned, ask_ignored=ignored)) is None:
             self._defrost.observe(outdoor, sample.humidity, ratio)
 
     def _record_accuracy(self) -> None:
@@ -9742,7 +9757,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._observe_frequency()
         # #1067: and one supply-vs-curve residual, on the same cycle and from
         # the same timestamp. Inert until a supply slot is mapped.
-        _fold_flow_lift(self, now)
+        # The interval ``pending`` governed is the one closing; none paired, none folded.
+        if pending is not None and pending.get("split") is not None and pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0):
+            _fold_flow_lift(self, now, pending["split"])
         power_frozen = self._learning_frozen(CONF_POWER_ENTITY)  # read once: the defrost settlement below gates on it too
         # The meter read now closes the interval ``pending`` governed, so the
         # draw pairs with that interval's ask and set-point, not the next one's
@@ -9833,7 +9850,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # other reason — "defrosting" alone is exempted, because
                 # that interval is the derate's own evidence (#944).
                 if power_frozen in (None, "defrosting"):
-                    self._settle_defrost(sample, defrost_window)
+                    self._settle_defrost(sample, defrost_window, pending.get("split"))
 
         self._pending_prediction = {
             "when": now,
