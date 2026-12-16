@@ -5,3 +5,4 @@
 1797430841 HB alive
 1797431380 CKPT p1 prepr clean at 8d74d80f22; entities running snapshot b10e0677305a
 1797431587 HB alive
+1797431830 DONE p1 at handoff 8d74d80f22; BLOCKED CARRY-LANDED on p2 carry
