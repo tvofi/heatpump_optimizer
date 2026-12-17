@@ -93,6 +93,12 @@ def ai_task_entity_selector() -> selector.EntitySelector:
     )
 
 
+def transport_errors(hass: HomeAssistant, err: AssistantTransportError) -> dict[str, str]:
+    """Key a transport error on the entity field while the re-rendered form shows it, else ``base``."""
+    field = assistant.AI_TASK_FIELD if ai_task_available(hass) else "base"
+    return {field: TRANSPORT_ERROR_KEYS[err.kind]}
+
+
 async def async_answer_from_ai_task(
     hass: HomeAssistant, entity_id: str, instructions: str, keys: Sequence[str]
 ) -> str:
@@ -455,9 +461,7 @@ class OptionsAssistantMixin(_OptionsFlowBase):
             try:
                 answer = await async_answer_from_ai_task(self.hass, entity, prompt, tuple(catalog.items))
             except AssistantTransportError as err:
-                return await self._render_assistant_export(
-                    ctx, errors={assistant.AI_TASK_FIELD: TRANSPORT_ERROR_KEYS[err.kind]}
-                )
+                return await self._render_assistant_export(ctx, errors=transport_errors(self.hass, err))
             err_field = "base"
         parsed = assistant.parse_tuning_answer(answer, catalog, self._current, shape_tuple)
         if parsed.error:
@@ -635,7 +639,7 @@ class ConfigAssistantMixin(_ConfigFlowBase):
             try:
                 text = await async_answer_from_ai_task(self.hass, entity, instructions, assistant.SETUP_KEYS)
             except AssistantTransportError as err:
-                errors[assistant.AI_TASK_FIELD] = TRANSPORT_ERROR_KEYS[err.kind]
+                errors.update(transport_errors(self.hass, err))
             else:
                 parsed = assistant.parse_setup_answer(text)
                 if parsed.error:

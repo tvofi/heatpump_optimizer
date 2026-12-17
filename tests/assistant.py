@@ -1696,7 +1696,33 @@ async def test_ai_task_transport() -> None:
     await flow.async_step_assistant(None)
     hass.states._states.pop(GOOD)
     res = await flow.async_step_assistant({assistant.AI_TASK_FIELD: GOOD})
-    R.check("presence: entity removed before submit is unavailable", res["errors"] == {assistant.AI_TASK_FIELD: "assistant_ai_task_unavailable"} and calls == [])
+    R.check("presence: last entity removed before submit errors on base, the field gone",
+            res["errors"] == {"base": "assistant_ai_task_unavailable"} and calls == []
+            and assistant.AI_TASK_FIELD not in _field_keys(res), str(res.get("errors")))
+    # Null control: another capable entity remains, so the field is still shown and keeps the error.
+    hass, entry, flow, calls = _mk(stub={GOOD: 1, "ai_task.other": 1})
+    await flow.async_step_assistant(None)
+    hass.states._states.pop(GOOD)
+
+    def _gone(_data):
+        raise ServiceValidationError("entity not found")
+    box["v"] = _gone
+    res = await flow.async_step_assistant({assistant.AI_TASK_FIELD: GOOD})
+    box["v"] = _typed((c.CONF_PRICE_WEIGHT, 3.0, "w"))
+    R.check("presence: entity removed while another remains keeps the error on the shown field",
+            res["errors"] == {assistant.AI_TASK_FIELD: "assistant_ai_task_unavailable"}
+            and assistant.AI_TASK_FIELD in _field_keys(res), str(res.get("errors")))
+    hass, entry, flow, calls = _mk(stub={GOOD: 1})
+    s3 = config_flow.HeatPumpOptimizerConfigFlow()
+    s3.hass = hass
+    await s3.async_step_user({"name": "N", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "weather.home"})
+    await s3.async_step_user_sensors({})
+    await s3.async_step_assistant_setup_ai_task(None)
+    hass.states._states.pop(GOOD)
+    res = await s3.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "", assistant.AI_TASK_FIELD: GOOD})
+    R.check("presence: setup entity removed before submit errors on base, the field gone",
+            res.get("step_id") == "assistant_setup_ai_task" and res["errors"] == {"base": "assistant_ai_task_unavailable"}
+            and assistant.AI_TASK_FIELD not in _field_keys(res) and calls == [], str(res.get("errors")))
 
     # --- outcomes (page and action) ---
     async def _page(value, **patches):
