@@ -20,7 +20,7 @@ clears `tests/entities.py`'s history reds (#1693, #1699, #1704).
 
 `/tmp/hpo-gate.lock` holds two leases; `tests/gate_lock.py needs-lease` names a script's:
 `lease`, exclusive, measuring the machine (`tests/stress.py`, `tests/harness_headers.py`);
-`slot`, one of `$HPO_HEAVY_SLOTS` (four): unrecorded, or `closures.json` seconds at or above
+`slot`, one of `$HPO_HEAVY_SLOTS` (four): unrecorded, or recorded seconds (`tests/closures_recorded/`) at or above
 `SLOT_MIN_SECONDS`; else `none`. `prepr.sh` takes one at its first heavy step. Arrival orders
 each priority band; a dead or expired ticket is skipped. An expired or abandoned lease is
 free, a slot once its pid is gone. A `lease` wait ends at the script's recorded seconds, rc 76: `run.sh` names it unrun. `flock-wrap`

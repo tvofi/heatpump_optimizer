@@ -321,12 +321,11 @@ def run_cmd(argv: list[str], cwd: Path, timeout: float) -> int:
 
 
 def recorded_seconds(argv: list[str], root: Path, cwd: Path | None = None) -> tuple[str, float] | None:
-    """(script, seconds) for the first command word that is a script tests/closures.json records
-    (`features_block.py` drives `tests/features.py`), None where the command names none."""
-    try:
-        recorded = json.loads((root / "tests" / "closures.json").read_text(encoding="utf-8")).get("recorded", {})
-    except (OSError, ValueError, AttributeError):
-        return None
+    """(script, seconds) for the first command word that is a script `root`'s tests/closures_recorded/
+    records (`features_block.py` drives `tests/features.py`), None where the command names none."""
+    sys.path.insert(0, str(ROOT / "tests"))
+    import closure  # noqa: PLC0415  (tests/closure.py owns the recordings: recorded_table)
+    recorded = closure.recorded_table(root / "tests" / "closures.json")
     for word in argv:
         rel = os.path.relpath(os.path.join(str(cwd or root), word), str(root)) if not os.path.isabs(word) \
             else os.path.relpath(word, str(root))
@@ -1249,19 +1248,21 @@ def _revert_probe_checks(check, repo: Path, g, drive, env, left) -> None:
     rc, out, err = drive("--spec", str(spec), "--cmd", "python3 check_fix.py")
     check("bound: with nothing recorded the per-mutant timeout is the 60 s floor over this host's baseline",
           "per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline " in err)
-    w("tests/closures.json", json.dumps({"recorded": {"check_fix.py": {"seconds": 40.0, "rc": 0}}}))
+    w("tests/closures_recorded/check_fix.py.json", json.dumps({"seconds": 40.0, "rc": 0}))
     g("add", "-A")
     g("commit", "-q", "-m", "record")
     rc, out, err = drive("--spec", str(spec), "--cmd", "python3 check_fix.py")
     check("bound: a script tests/closures.json records 40 s for gets 3 x 40 = 120 s per mutant",
           "per-mutant timeout 120s = max(60, 3 x max(check_fix.py recorded 40s, " in err)
-    w("tests/closures.json", json.dumps({"recorded": {"check_fix.py": {"seconds": 400.0}, "tests/features.py": {"seconds": 9.0}}}))
+    w("tests/closures_recorded/check_fix.py.json", json.dumps({"seconds": 400.0}))
+    w("tests/closures_recorded/tests/features.py.json", json.dumps({"seconds": 9.0}))
     check("bound: the unedited run's own bound is 600 s, or 3 x the recorded seconds where that is longer",
           Bound(["python3", "check_ne.py"], repo, None).baseline() == BASELINE_FLOOR_S == 600.0
           and Bound(["python3", "check_fix.py"], repo, None).baseline() == 1200.0)
     check("bound: features_block.py reads tests/features.py's recorded seconds",
           recorded_seconds(["python3", "tools/audit/seat/features_block.py", "M"], repo) == ("tests/features.py", 9.0))
-    g("checkout", "--", "tests/closures.json")
+    g("checkout", "--", "tests/closures_recorded")
+    g("clean", "-fdq", "--", "tests/closures_recorded")
     rc, out, err = drive("--spec", str(spec), "--cmd", "python3 check_fix.py", "--timeout", "7")
     check("bound: an explicit --timeout is used as given", "per-mutant timeout 7s (given)" in err)
 

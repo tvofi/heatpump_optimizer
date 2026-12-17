@@ -1137,8 +1137,8 @@ R.check(
 )
 
 # #934 (D3-INST): two claims the suite makes about its own cost. First,
-# closures.json is the only per-script timing table in the tree, and the
-# two differential guards' `recorded` seconds are the cheap stub
+# the per-script recordings (tests/closures_recorded/) are the only timing
+# table in the tree, and the two differential guards' recorded seconds are the cheap stub
 # invocations derive_closures.sh records with (golden.py --only
 # __no_such_scenario__, env_drift.py --cache-key <ref> --all) -- 0.5 s
 # recorded against a standalone golden.py run the judge measured at
@@ -18901,6 +18901,8 @@ def _gl_stub_tree(td: Path) -> Path:
     the real gate_lock.py beside them: what runs under the lease is observable."""
     (td / "tests").mkdir(parents=True)
     (td / "tests/gate_lock.py").write_text((_closure.ROOT / "tests/gate_lock.py").read_text())
+    # gate_lock reads the recordings through closure.recorded_table.
+    (td / "tests/closure.py").write_text((_closure.ROOT / "tests/closure.py").read_text())
     for name in ("stress", "other", "harness_headers"):
         (td / f"tests/{name}.py").write_text(
             f"from pathlib import Path; Path('{td}/{name}.ran').write_text('1')\n")
@@ -19009,7 +19011,8 @@ def _gl_run_sh_wait_unrun() -> dict[str, tuple[bool, str]]:
     fns = "".join(_re.findall(r"(?ms)^(?:scope_script|run_always|leased)\(\) \{.*?^\}\n", text))
     with _tempfile.TemporaryDirectory() as tds:
         td = _gl_stub_tree(Path(tds) / "t")
-        (td / "tests/closures.json").write_text('{"recorded": {"tests/stress.py": {"seconds": 1}}}')
+        (td / "tests/closures_recorded/tests").mkdir(parents=True)
+        (td / "tests/closures_recorded/tests/stress.py.json").write_text('{"seconds": 1}')
         lock = Path(tds) / "lock"
         script = td / "drive.sh"
         script.write_text("PYTHON=%s; LANE=x; step=0; WAIT_UNRUN=\n%s\nrun_always \"$PYTHON\" tests/stress.py\n"
