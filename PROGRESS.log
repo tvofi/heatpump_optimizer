@@ -26,3 +26,4 @@
 1797464865 HB alive
 1797465315 HB alive
 1797465920 HB alive
+1797466329 DONE returned: handoff/r11-owner-topology-role-slots 292b600c, body 6313469a; step-ref deletes refused HTTP 403 (handoff-wip and -body left)
