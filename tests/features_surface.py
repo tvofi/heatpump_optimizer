@@ -4600,5 +4600,308 @@ R.check(
     f"no_data={_hs_avail_no_data and _hs_avail_no_data.available} fail={_hs_avail_fail and _hs_avail_fail.available}",
 )
 
+# R11-OUTSIDE-WOOD-MASONRY-HEATER (#4244, joonas141): room-side heat source.
+# Failing test first: on the 7-day fired-mass fixture (40 kWh/day, tau=10 h,
+# fired 07:00 for 1.5 h) the plan schedules less pump heat than release-removed.
+# With the source tracked, house scale folds inside the null arm's band;
+# with the release removed, house scale folds below it.
+# ---------------------------------------------------------------------------
+R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room-side heat source forecast & replay")
+import asyncio as _rm_aio  # noqa: E402
+from dataclasses import replace as _rm_replace  # noqa: E402
+import numpy as _rm_np  # noqa: E402
+from harness import UTC as _RM_UTC  # noqa: E402
+from homeassistant.util import dt as _rm_dt  # noqa: E402
+from plants import _t2_coord  # noqa: E402
+from heatpump_optimizer import coordinator as _rm_cm  # noqa: E402
+from heatpump_optimizer.inputs import InputReader as _RmReader  # noqa: E402
+from heatpump_optimizer.thermal_model import (  # noqa: E402
+    ThermalModel as _RmTM,
+    ThermalParameters as _RmTP,
+    ThermalState as _RmTS,
+)
+_RM_T1 = datetime(2026, 2, 1, 3, 0, 0, tzinfo=_RM_UTC)
+_RM_STATE = _RmTS(
+    room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0,
+    slab_temperature=27.0, outdoor_temperature=-5.0,
+)
+
+
+def _rm_at(c, call):
+    _rm_dt.freeze(_RM_T1)
+    try:
+        return call()
+    finally:
+        _rm_dt.freeze(None)
+from heatpump_optimizer import room_source as _rm_src  # noqa: E402
+from heatpump_optimizer.optimizer import (  # noqa: E402
+    ForecastSeries as _RmForecast,
+    HeatPumpOptimizer as _RmOpt,
+    OptimizationConfig as _RmOptCfg,
+    SolveInputs as _RmSolveInputs,
+)
+from plants import room_fired_mass_trace as _rm_trace  # noqa: E402
+
+
+def _rm_simulate_truth(trace, *, outdoor_c=-5.0, dt_h=0.25):
+    """True house with fired mass warming room air directly (scale = 1.0)."""
+    p = _RmTP(
+        room_thermal_mass=6.0, heat_loss_coefficient=0.20,
+        slab_thermal_mass=8.0, slab_heat_transfer=1.5,
+        internal_gains=0.3, min_electrical_power=0.6, max_electrical_power=4.0,
+    )
+    m = _RmTM(p)
+    st = _RmTS(room_temperature=21.0, slab_temperature=23.5, outdoor_temperature=outdoor_c)
+    states = [st]
+    for row in trace:
+        st = m.simulate_step(
+            st, 0.7, outdoor_c, dt_hours=dt_h,
+            room_heat_kw=(0.5 * row["mean_kw"], 0.5 * row["mean_kw"]),
+        )
+        states.append(st)
+    return p, states
+
+
+def _rm_fold_scale(trace, states, extra_cfg):
+    """Run dark 15-minute intervals through the coordinator's house-loss learner."""
+    dt_h = 0.25
+    t0 = datetime(2026, 1, 1, 0, 0, tzinfo=_RM_UTC)
+    c = _t2_coord(
+        indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
+        house_thermal_mass=6.0, house_heat_loss_coefficient=0.20,
+        slab_thermal_mass=8.0, slab_heat_transfer=1.5, internal_gains=0.3,
+        optimization_interval=15,
+        **extra_cfg,
+    )
+    c._current_state = _rm_replace(states[0], outdoor_temperature=-5.0)
+    for i, row in enumerate(trace):
+        now = t0 + timedelta(minutes=15 * (i + 1))
+        _rm_dt.freeze(now)
+        try:
+            surf_c = states[i].room_temperature + row["release_kw"] / 0.08
+            reader = _RmReader(
+                FakeHass({
+                    "sensor.indoor": FakeState(f"{states[i + 1].room_temperature:.6f}", last_updated=now),
+                    "sensor.outdoor": FakeState("-5.0", last_updated=now),
+                    "sensor.masonry_surface": FakeState(f"{surf_c:.4f}", last_updated=now),
+                    "binary_sensor.masonry_fire": FakeState("on" if row["flag"] else "off", last_updated=now),
+                }),
+                c._ctx._config,
+                now=lambda _n=now: _n,
+            )
+            _rm_src.observe_cycle(
+                _rm_src.states_for(c), reader, now, states[i].room_temperature, c._ctx._config, dt_h=dt_h,
+            )
+            interval = _rm_cm.FabricInterval(states[i], now - timedelta(minutes=15), now, dt_h, 0.7)
+            c._current_state = _rm_replace(states[i + 1], outdoor_temperature=-5.0)
+            _rm_aio.run(c._async_learn_house_heat_loss(interval))
+        finally:
+            _rm_dt.freeze(None)
+    return c._house_heat_loss_scale
+
+
+_rm_fired_trace = _rm_trace(days=7, firing_kwh=40.0, tau_h=10.0, fire_hour=7.0, burn_h=1.5, surface_coeff=0.08)
+_rm_null_trace = _rm_trace(days=7, firing_kwh=0.0, tau_h=10.0, fire_hour=7.0, burn_h=1.5, surface_coeff=0.08)
+_rm_p, _rm_fired_states = _rm_simulate_truth(_rm_fired_trace)
+_, _rm_null_states = _rm_simulate_truth(_rm_null_trace)
+_rm_cfg = {
+    "room_source_a_kind": "masonry",
+    "room_source_a_surface_entity": "sensor.masonry_surface",
+    "room_source_a_flag_entity": "binary_sensor.masonry_fire",
+    "room_source_a_surface_coeff": 0.08,
+    "room_source_a_firing_kwh": 40.0,
+    "room_source_a_burn_hours": 1.5,
+    "room_source_a_decay_hours": 10.0,
+}
+_rm_scale_fired = _rm_fold_scale(_rm_fired_trace, _rm_fired_states, _rm_cfg)
+_rm_scale_removed = _rm_fold_scale(_rm_fired_trace, _rm_fired_states, {})
+_rm_scale_null = _rm_fold_scale(_rm_null_trace, _rm_null_states, {})
+
+# Plan comparison on peak hour (09:00 after firing) vs release-removed.
+_rm_opt = _RmOpt(_RmTM(_rm_p), _RmOptCfg(target_temp=21.0, min_temp=20.0, max_temp=23.0, time_step_minutes=15))
+_rm_n = 48
+_rm_prices = _rm_np.full(_rm_n, 1.5)
+_rm_out = _rm_np.full(_rm_n, -5.0)
+_rm_st0 = _rm_fired_states[36]  # 09:00 day 0 after 2h firing
+_rm_fc_now = datetime(2026, 1, 1, 9, 0, tzinfo=_RM_UTC)
+_rm_fc_coord = _t2_coord(**_rm_cfg)
+_rm_src.states_for(_rm_fc_coord)["a"] = _rm_src.SlotState(stored_kwh=_rm_fired_trace[35]["stored_kwh"], release_kw=_rm_fired_trace[35]["release_kw"])
+_rm_slot_st = _rm_src.forecast(_rm_src.states_for(_rm_fc_coord), _rm_cfg, _rm_p, _rm_n, 0.25, cooling=False)
+_rm_res_fired = _rm_opt.optimize(
+    inputs=_RmSolveInputs(
+        state=_rm_st0,
+        forecast=_RmForecast(prices=_rm_prices, outdoor_temps=_rm_out, room_heat_kw=_rm_slot_st),
+        start_time=_rm_fc_now,
+    ),
+)
+_rm_res_removed = _rm_opt.optimize(
+    inputs=_RmSolveInputs(
+        state=_rm_st0,
+        forecast=_RmForecast(prices=_rm_prices, outdoor_temps=_rm_out),
+        start_time=_rm_fc_now,
+    ),
+)
+R.check(
+    "fired masonry heater plans strictly less pump electricity than release-removed",
+    float(_rm_np.sum(_rm_res_fired.power_schedule)) < float(_rm_np.sum(_rm_res_removed.power_schedule)) - 0.5,
+    f"fired={float(_rm_np.sum(_rm_res_fired.power_schedule)):.3f} removed={float(_rm_np.sum(_rm_res_removed.power_schedule)):.3f}",
+)
+R.check(
+    "7-day house scale folds inside the null arm's band of truth while release-removed folds below it",
+    abs(_rm_scale_fired - _rm_scale_null) <= 0.05 and abs(_rm_scale_fired - 1.0) <= 0.05
+    and _rm_scale_removed < _rm_scale_fired - 0.15,
+    f"fired={_rm_scale_fired:.4f} null={_rm_scale_null:.4f} removed={_rm_scale_removed:.4f}",
+)
+
+# D12 axes: indoor absent/present, layouts & valve_store, two-zone upper/lower/both + #4252 carry,
+# batch bitwise parity, payload view & D4 baseline exclusion.
+from heatpump_optimizer import valve_store as _rm_vs  # noqa: E402
+from heatpump_optimizer.const import CONF_ROOM_SOURCE_A_KIND, CONF_ROOM_SOURCE_A_ZONE  # noqa: E402
+
+# Two-zone + zone placement (upper, lower, both) + batch parity
+_rm_p2 = _RmTP(
+    two_zone_enabled=True, upper_floor_thermal_mass=4.0, lower_floor_thermal_mass=6.0,
+    slab_thermal_mass=8.0, slab_heat_transfer=1.5, upper_floor_heat_loss=0.10,
+    lower_floor_heat_loss=0.12,
+    inter_zone_transfer=0.2, upper_floor_area_ratio=0.4, radiator_power_fraction=0.6,
+    internal_gains=0.3, min_electrical_power=0.5, max_electrical_power=4.0,
+)
+_rm_m2 = _RmTM(_rm_p2)
+_rm_s2 = _RmTS(room_temperature=21.0, slab_temperature=23.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=-5.0)
+_rm_cu = _rm_m2.simulate_step(_rm_s2, 1.0, -5.0, dt_hours=0.25, room_heat_kw=(2.0, 0.0))
+_rm_cl = _rm_m2.simulate_step(_rm_s2, 1.0, -5.0, dt_hours=0.25, room_heat_kw=(0.0, 2.0))
+_rm_c0 = _rm_m2.simulate_step(_rm_s2, 1.0, -5.0, dt_hours=0.25)
+_rm_cnull = _rm_m2.simulate_step(_rm_s2, 1.0, -5.0, dt_hours=0.25, room_heat_kw=None)
+from heatpump_optimizer.thermal_model import WeatherSeries as _RmWS  # noqa: E402
+_rm_ws_b = _RmWS(outdoor_temps=_rm_np.full(8, -5.0), room_heat_kw=_rm_np.tile([1.2, 0.8], (8, 1)))
+_rm_pwr_b = _rm_np.full(8, 1.0)
+_rm_tr_sc = _rm_m2.simulate_trajectory(_rm_s2, _rm_pwr_b, _rm_ws_b, dt_hours=0.25)
+_rm_tr_bt = _rm_m2.simulate_trajectory_batch(_rm_s2, _rm_pwr_b[None, :], _rm_ws_b, dt_hours=0.25)
+R.check(
+    "two-zone flux warms its targeted floor; None is bit-identical; batch twin matches scalar bitwise",
+    _rm_cu.upper_floor_temperature > _rm_c0.upper_floor_temperature
+    and _rm_cl.lower_floor_temperature > _rm_c0.lower_floor_temperature
+    and _rm_cu.lower_floor_temperature == _rm_c0.lower_floor_temperature
+    and _rm_cnull == _rm_c0
+    and _rm_np.array_equal(_rm_tr_bt["upper"][0], _rm_tr_sc[2]) and _rm_np.array_equal(_rm_tr_bt["lower"][0], _rm_tr_sc[3]),
+    f"u={_rm_cu.upper_floor_temperature:.4f}/{_rm_c0.upper_floor_temperature:.4f} l={_rm_cl.lower_floor_temperature:.4f}",
+)
+
+# Each trajectory path hands the zone columns to its step in order (upper, lower).
+_rm_ws_u = _RmWS(outdoor_temps=_rm_np.full(8, -5.0), room_heat_kw=_rm_np.tile([2.0, 0.0], (8, 1)))
+_rm_ws_l = _RmWS(outdoor_temps=_rm_np.full(8, -5.0), room_heat_kw=_rm_np.tile([0.0, 2.0], (8, 1)))
+_rm_zone_paths = {
+    k: [f(w) for w in (_rm_ws_u, _rm_ws_l)] for k, f in {
+        "scalar": lambda w: _rm_m2.simulate_trajectory(_rm_s2, _rm_pwr_b, w, dt_hours=0.25)[2:4],
+        "batch": lambda w: (lambda b: (b["upper"][0], b["lower"][0]))(
+            _rm_m2.simulate_trajectory_batch(_rm_s2, _rm_pwr_b[None, :], w, dt_hours=0.25)),
+        "dhw": lambda w: _rm_m2.simulate_trajectory_with_dhw(_rm_s2, _rm_pwr_b, _rm_np.zeros(8), w, dt_hours=0.25)[2:4],
+    }.items()
+}
+R.check(
+    "every trajectory path warms the floor its room-heat column names: upper-only heat warms the upper floor more, lower-only the lower",
+    all(u[0][1] > l[0][1] and l[1][1] > u[1][1] for u, l in _rm_zone_paths.values()),
+    str({k: (u[0][1], l[0][1], u[1][1], l[1][1]) for k, (u, l) in _rm_zone_paths.items()}),
+)
+
+# Valve layouts: room heat lowers valve_store.valve_flow_set cleanly behind valve (single & two-zone)
+_rm_pv = _rm_replace(_rm_p, mixing_valve_mode="manual", buffer_tank_volume=300.0)
+_rm_pv2 = _rm_replace(_rm_p2, mixing_valve_mode="manual", buffer_tank_volume=300.0)
+R.check(
+    "valve_store.valve_flow_set and two_zone_flow_set drop when room heat relieves room demand",
+    _rm_vs.valve_flow_set(_rm_pv, 22.0, -5.0, 0.2, 1.5, room_heat_kw=(1.0, 1.0)) < _rm_vs.valve_flow_set(_rm_pv, 22.0, -5.0, 0.2, 1.5)
+    and _rm_vs.valve_flow_set(_rm_pv2, 22.0, -5.0, 0.1, 1.5, 0.12, room_heat_kw=(1.0, 1.0)) < _rm_vs.valve_flow_set(_rm_pv2, 22.0, -5.0, 0.1, 1.5, 0.12)
+    and _rm_vs.two_zone_flow_set(_rm_pv2, None, -5.0, (0.1, 0.12), room_heat_kw=(1.0, 1.0)) < _rm_vs.two_zone_flow_set(_rm_pv2, None, -5.0, (0.1, 0.12)),
+    "",
+)
+
+# Indoor entity absent -> learners remain not_configured; lower-floor absent -> #4252 carry carries lower zone with room heat
+from heatpump_optimizer.thermal_model import learner_room_unread as _rm_lr_unread  # noqa: E402
+
+_rm_no_in = _t2_coord(outdoor_temp_entity="sensor.outdoor", **_rm_cfg)
+_rm_has_in = _t2_coord(indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor", **_rm_cfg)
+_rm_d_null = _t2_coord()._build_data_dict()
+_rm_d_cfg = _rm_has_in._build_data_dict()
+_rm_mod_res_base = _rm_opt.optimize(inputs=_RmSolveInputs(state=_rm_st0, forecast=_RmForecast(prices=_rm_prices, outdoor_temps=_rm_out), start_time=_rm_fc_now))
+_rm_c2_nolo = _t2_coord(
+    indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
+    two_zone_mode="on", upper_floor_thermal_mass=4.0, lower_floor_thermal_mass=6.0,
+    upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.12,
+    **_rm_cfg, room_source_a_zone="lower",
+)
+_rm_src._STATES[_rm_c2_nolo] = {"a": _rm_src.SlotState(release_kw=2.0, mean_kw=2.0, last_at=_RM_T1)}
+_rm_c2_nolo_cold = _t2_coord(
+    indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
+    two_zone_mode="on", upper_floor_thermal_mass=4.0, lower_floor_thermal_mass=6.0,
+    upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.12,
+)
+for _rm_carry_c in (_rm_c2_nolo, _rm_c2_nolo_cold):
+    _rm_carry_c._current_action = {"power": 2.0}
+    _rm_carry_c._current_state = _rm_replace(_RM_STATE, lower_floor_temperature=21.0)
+    _rm_dt.freeze(_RM_T1 - timedelta(hours=0.25))
+    try:
+        _rm_carry_c._close_fabric_interval()
+    finally:
+        _rm_dt.freeze(None)
+    _rm_at(_rm_carry_c, lambda _c=_rm_carry_c: _rm_aio.run(_rm_cm._closed_carrying_lower_zone(_c)))
+R.check(
+    "payload view exists only when configured; baseline excludes room source (D4); no-indoor stays not_configured; #4252 carry carries room flux",
+    "room_sources" not in _rm_d_null and "room_sources" in _rm_d_cfg
+    and _rm_res_fired.baseline_power_schedule == _rm_mod_res_base.baseline_power_schedule
+    and _rm_res_fired.baseline_cost == _rm_mod_res_base.baseline_cost
+    and _rm_res_fired.predicted_savings > _rm_mod_res_base.predicted_savings
+    and _rm_lr_unread(_rm_no_in._ctx._config).startswith("not_configured")
+    and _rm_c2_nolo._last_house_sample.lower_floor_temperature > _rm_c2_nolo_cold._last_house_sample.lower_floor_temperature,
+    f"lo_warm={_rm_c2_nolo._last_house_sample.lower_floor_temperature:.4f} lo_cold={_rm_c2_nolo_cold._last_house_sample.lower_floor_temperature:.4f}",
+)
+
+from heatpump_optimizer import boost as _rm_boost  # noqa: E402
+_rm_store_orig = _rm_boost._room_source_store
+_rm_store_saves: list[dict] = []
+_rm_store_builds = 0
+
+
+class _RmSpyStore:
+    async def async_load(self):
+        raise AssertionError("unconfigured restore must not touch store")
+
+    async def async_save(self, data):
+        _rm_store_saves.append(data)
+
+
+def _rm_spy_store(coord):
+    global _rm_store_builds
+    _rm_store_builds += 1
+    return _RmSpyStore()
+
+
+_rm_boost._room_source_store = _rm_spy_store
+try:
+    _rm_unconf = _t2_coord()
+    _rm_aio.run(_rm_boost.restore_room_source(_rm_unconf, {}))
+    _rm_aio.run(_rm_boost.persist_room_source(_rm_unconf, {}, throttle=False))
+    _rm_unconf_builds = _rm_store_builds
+    _rm_dt.freeze(_RM_T1)
+    try:
+        _rm_aio.run(_rm_boost.persist_room_source(_rm_fc_coord, _rm_cfg, throttle=True))
+        _rm_dt.freeze(_RM_T1 + timedelta(seconds=10))
+        _rm_aio.run(_rm_boost.persist_room_source(_rm_fc_coord, _rm_cfg, throttle=True))
+        _rm_throttled = len(_rm_store_saves)
+        _rm_aio.run(_rm_boost.persist_room_source(_rm_fc_coord, _rm_cfg, throttle=False))
+        _rm_unthrottled = len(_rm_store_saves)
+        _rm_src._STATES[_rm_fc_coord] = {}
+        _rm_aio.run(_rm_boost.persist_room_source(_rm_fc_coord, _rm_cfg, throttle=False))
+        _rm_empty_skip = len(_rm_store_saves)
+    finally:
+        _rm_dt.freeze(None)
+finally:
+    _rm_boost._room_source_store = _rm_store_orig
+    _rm_boost._ROOM_SAVED_AT.pop(_rm_fc_coord, None)
+
+R.check(
+    "room-source boost persistence skips unconfigured entries, respects 1h throttle unless throttle=False, and skips empty dumps",
+    _rm_unconf_builds == 0 and _rm_throttled == 1 and _rm_unthrottled == 2 and _rm_empty_skip == 2,
+    f"unconf={_rm_unconf_builds} saves=({_rm_throttled},{_rm_unthrottled},{_rm_empty_skip})",
+)
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

@@ -41,6 +41,7 @@ def valve_flow_set(
     p: ThermalParameters, valve_target: float | None, outdoor_temp: float,
     heat_loss_coefficient: float, emitter_ua: float,
     lower_heat_loss_coefficient: float = 0.0,
+    room_heat_kw: tuple[float, float] | None = None,
 ) -> float:
     """The flow temperature the valve regulates to this step. A per-step
     ``valve_target`` (how a commanded valve holds its charge) beats the
@@ -59,8 +60,12 @@ def valve_flow_set(
         k_slab = p.slab_heat_transfer_floored
         emitter_ua = emitter_ua * k_slab / (emitter_ua + k_slab)
         free_heat_kw = p.internal_gains
+        if room_heat_kw is not None:
+            free_heat_kw += room_heat_kw[0] + room_heat_kw[1]
     elif p.slab_fed_direct:
         heat_loss_coefficient += lower_heat_loss_coefficient
+        if room_heat_kw is not None:
+            free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
     else:
         r, c, k_slab = p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_heat_transfer_floored
         ua_rad = p.radiator_power_fraction * emitter_ua
@@ -70,6 +75,8 @@ def valve_flow_set(
         w_lower = r * c + (1.0 - r) * (ua_rad + heat_loss_coefficient + c)
         w_sum = w_upper + w_lower
         free_heat_kw = (w_upper * r + w_lower * (1.0 - r)) * p.internal_gains / w_sum
+        if room_heat_kw is not None:
+            free_heat_kw += (w_upper * room_heat_kw[0] + w_lower * room_heat_kw[1]) / w_sum
         emitter_ua = (w_upper * ua_rad + w_lower * ua_slab) / w_sum
         heat_loss_coefficient = (
             w_upper * heat_loss_coefficient + w_lower * lower_heat_loss_coefficient) / w_sum
@@ -103,6 +110,7 @@ def single_valve_rates(
     p: ThermalParameters, T_buf: Any, T_slab: Any, thermal_power: Any,
     outdoor_temp: float, u_eff: float, valve_target: float | None,
     dt_hours: float, source: SourceStep | None = None, *, emitter_factor: float = 1.0,
+    room_heat_kw: tuple[float, float] | None = None,
 ) -> tuple[Any, Any, Any, Any]:
     """The single-zone tank behind a valve: (slab delivery kW, dT_buf K/h,
     refused kW, second-source kW), floats or batch arrays through one
@@ -116,7 +124,7 @@ def single_valve_rates(
     """
     ua = valve_ua(p)
     c_buf = buffer_capacity(p)
-    flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua)
+    flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua, room_heat_kw=room_heat_kw)
     q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
         T_buf - p.buffer_room_temp
     )
@@ -237,7 +245,7 @@ def valve_top_equilibrium(
     def rates(x: np.ndarray) -> np.ndarray:
         return np.array(model._two_zone_rates(
             x[0], x[1], x[2], outdoor_temp, ua_rad * (t_rad - x[0]),
-            ua_floor * (t_floor - x[2]), u_upper, u_lower, solar_radiation, None))
+            ua_floor * (t_floor - x[2]), (u_upper, u_lower), solar_radiation, None))
 
     x0 = np.array([state.upper_floor_temperature, state.lower_floor_temperature, state.slab_temperature])
     at_x0 = rates(x0)
@@ -505,13 +513,14 @@ def two_tank_active(p: ThermalParameters, state: ThermalState) -> bool:
 
 def two_zone_flow_set(
     p: ThermalParameters, valve_target: float | None, outdoor_temp: float, zone_loss: tuple[float, float],
+    room_heat_kw: tuple[float, float] | None = None,
 ) -> Any:
     """The curve the two-zone valve holds this step, which the store law and
     the source's lift both read. The plan lowers it between charging and the
     price peak so the tank keeps its heat for when it is worth most, which a
     fixed target physically cannot do."""
     ua_rad, ua_floor = two_zone_uas(p)
-    return valve_flow_set(p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1])
+    return valve_flow_set(p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1], room_heat_kw)
 
 
 def lift_delivery(

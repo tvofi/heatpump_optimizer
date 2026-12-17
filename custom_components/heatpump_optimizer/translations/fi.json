@@ -1086,6 +1086,57 @@
             "data_description": {
               "space_circulation_pump_entity": "Lämmityksen kiertopumppua ohjaava kytkin. Kun asetettu, pumppu pysäytetään vain aikaväleillä, jotka ovat todistettavasti joutilaita ja lämpimiä — se käy aina, kun lämpöä on suunniteltu, kun ulkona on pakkasta tai kun jokin huone on lähellä mukavuusalarajaansa."
             }
+          },
+          "room_source": {
+            "name": "Huonelämmönlähteet",
+            "data": {
+              "room_source_a_kind": "Huonelämmönlähde A",
+              "room_source_a_zone": "Lähteen A lämmitettävä vyöhyke",
+              "room_source_a_surface_entity": "Lähteen A pintalämpötila-anturi (valinnainen)",
+              "room_source_a_power_entity": "Lähteen A tehoanturi (valinnainen)",
+              "room_source_a_flag_entity": "Lähteen A poltto- tai käyntianturi (valinnainen)",
+              "room_source_a_surface_coeff": "Lähteen A pinnan lämmönluovutuskerroin",
+              "room_source_a_firing_kwh": "Lähteen A tyypillinen lämmitysenergia",
+              "room_source_a_burn_hours": "Lähteen A paloaika",
+              "room_source_a_decay_hours": "Lähteen A jäähtymisaikavakio",
+              "room_source_a_factor": "Lähteen A COP tai lämpökerroin",
+              "room_source_a_rated_kw": "Lähteen A nimellislämpöteho",
+              "room_source_b_kind": "Huonelämmönlähde B",
+              "room_source_b_zone": "Lähteen B lämmitettävä vyöhyke",
+              "room_source_b_surface_entity": "Lähteen B pintalämpötila-anturi (valinnainen)",
+              "room_source_b_power_entity": "Lähteen B tehoanturi (valinnainen)",
+              "room_source_b_flag_entity": "Lähteen B poltto- tai käyntianturi (valinnainen)",
+              "room_source_b_surface_coeff": "Lähteen B pinnan lämmönluovutuskerroin",
+              "room_source_b_firing_kwh": "Lähteen B tyypillinen lämmitysenergia",
+              "room_source_b_burn_hours": "Lähteen B paloaika",
+              "room_source_b_decay_hours": "Lähteen B jäähtymisaikavakio",
+              "room_source_b_factor": "Lähteen B COP tai lämpökerroin",
+              "room_source_b_rated_kw": "Lähteen B nimellislämpöteho"
+            },
+            "data_description": {
+              "room_source_a_kind": "Vesikiertoisen lämmönjaon ulkopuolinen huoneilmaa suoraan lämmittävä lähde. Valitse tyyppi ja anna vähintään yksi anturi tai kytkin alla.",
+              "room_source_a_zone": "Mitä kerrosta tämä lähde lämmittää kaksivyöhykemallissa.",
+              "room_source_a_surface_entity": "Varaavan takan tai kamiinan pintalämpötila-anturi.",
+              "room_source_a_power_entity": "Ilmalämpöpumpun tai sähkölämmittimen sähkötehomittari.",
+              "room_source_a_flag_entity": "Polton tai käynnin ilmaiseva kytkin tai binäärianturi.",
+              "room_source_a_surface_coeff": "Lämmöntuotto huonelämpötilan ylittävää astetta kohti (kW/°C). Esitäytetään valitun tyypin mukaan.",
+              "room_source_a_firing_kwh": "Yhden tyypillisen lämmityskerran luovuttama energia (kWh).",
+              "room_source_a_burn_hours": "Tyypillinen aktiivisen palamisen kesto (tuntia).",
+              "room_source_a_decay_hours": "Varastoituneen lämmön eksponentiaalinen aikavakio (tuntia).",
+              "room_source_a_factor": "Lämpötehon suhde mitattuun sähkötehoon.",
+              "room_source_a_rated_kw": "Nimellinen lämpöteho (kW) pelkällä käyntitiedolla ja varaavan piikin rajaajana.",
+              "room_source_b_kind": "Valinnainen toinen huonelämmönlähde, asetetaan itsenäisesti paikasta A.",
+              "room_source_b_zone": "Lähteen B lämmitettävä vyöhyke kaksivyöhykemallissa.",
+              "room_source_b_surface_entity": "Pintalämpötila-anturi lähteelle B.",
+              "room_source_b_power_entity": "Sähkötehoanturi lähteelle B.",
+              "room_source_b_flag_entity": "Poltto- tai käyntianturi lähteelle B.",
+              "room_source_b_surface_coeff": "Pinnan lämmönluovutuskerroin lähteelle B (kW/°C).",
+              "room_source_b_firing_kwh": "Tyypillinen lämmitysenergia lähteelle B (kWh).",
+              "room_source_b_burn_hours": "Paloaika lähteelle B (tuntia).",
+              "room_source_b_decay_hours": "Jäähtymisaikavakio lähteelle B (tuntia).",
+              "room_source_b_factor": "Lämpökerroin lähteelle B.",
+              "room_source_b_rated_kw": "Nimellislämpöteho (kW) lähteelle B."
+            }
           }
         }
       },
@@ -1996,6 +2047,8 @@
       "hybrid_two_tank": "Toista lämmönlähdettä ei ole mallinnettu kahden varaajan asettelussa. Valitse yhden varaajan venttiiliasettelu tai kytke lähde pois.",
       "hybrid_slab_shunt": "Toista lämmönlähdettä ei ole mallinnettu laattapiirin shunttiventtiilin kanssa. Valitse yhden varaajan venttiiliasettelu tai kytke lähde pois.",
       "hybrid_with_wood": "Toinen lämmönlähde ja puukattila eivät voi olla molemmat päällä. Kytke toinen pois.",
+      "room_source_needs_input": "Valitse tälle huonelämmönlähteelle vähintään yksi anturi tai kytkin, jotta lämmöntuottoa voidaan seurata.",
+      "room_source_entity_shared": "Tämä entiteetti on jo määritetty toiselle lämmönlähteelle. Valitse toinen entiteetti tai poista päällekkäinen paikka käytöstä.",
       "no_setting_found": "Mikään asetus ei vastaa tekstiä. Kokeile toista sanaa tai valitse asetus luettelosta.",
       "too_many_pv_forecast_entities": "Valitse enintään 8 aurinkotuotannon ennusteanturia.",
       "pv_forecast_unreadable": "Anturin attribuuteissa ei ole luettavaa ennustesarjaa (forecast, detailedForecast, detailedHourly tai watts). Pelkän tilan näyttävä anturi ei anna ennustejaksoa.",
@@ -2131,6 +2184,25 @@
         "birch": "Koivu",
         "pine": "Mänty",
         "mixed": "Sekapuu"
+      }
+    },
+    "room_source_kind": {
+      "options": {
+        "none": "Ei mitään (pois)",
+        "masonry": "Varaava takka tai vuolukivitakka (suuri massa)",
+        "stove": "Kamiina tai kevyttakka (keskimassa)",
+        "fireplace": "Avotakka (pieni massa)",
+        "other-stored": "Muu varaava lämmönlähde",
+        "air-to-air": "Ilmalämpöpumppu",
+        "electric-panel": "Suora sähkölämmitin tai patteri",
+        "other-instant": "Muu välitön lämmönlähde"
+      }
+    },
+    "room_source_zone": {
+      "options": {
+        "both": "Molemmat kerrokset",
+        "upper": "Yläkerta",
+        "lower": "Alakerta"
       }
     },
     "wood_packing": {

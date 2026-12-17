@@ -1256,6 +1256,33 @@ hold their values, so on a house the boiler heats most of the winter they
 learn only in the hours the heat pump carries alone. Under cooling the source
 is not planned.
 
+**Room heat sources.** Up to two heat sources that warm room air directly outside the hydronic loop — a masonry or soapstone heater, wood stove, fireplace, air-to-air heat pump or electric panel. Stored kinds integrate firing heat and exponentially decay over time (pre-filled defaults: masonry `10 h` decay / `30 kWh` / `2 h` burn / `0.08 kW/°C`, stove `1.5 h` / `8 kWh` / `1.5 h`, fireplace `0.5 h` / `5 kWh` / `1.5 h`, other stored `4 h` / `15 kWh` / `1.5 h`), bounded to `80 %` of remaining stored heat and at most the shorter of `3` time constants or `24 h` (saved across restarts with decay). Instantaneous kinds (`air-to-air` factor `3.0` / `2.0 kW`, `electric-panel` or `other-instant` factor `1.0` / `1.0 kW`) project at most `1 h` ahead from the power meter or rated output. A room source never heats hot water, projects `0 kW` under cooling, and pauses learning as `room_source_unmodelled` if its numeric sensor goes stale past `60 min` or an on/off flag stays on past `12 h`. While a healthy release runs, the house and lower-floor heat-loss learners and lead-time accuracy continue folding using the modelled room heat; occupancy internal-gains learning folds only while all releasing slots are power-metered; heat-curve bias learning and active system identification stand down and hold their last values until release ends. Because the savings baseline excludes room-source heat (matching the wood furnace reference rule), the reported saving includes the heat-pump electricity displaced by the stove, fireplace or panel rather than isolating optimiser-only scheduling gains.
+
+| Setting | Default | Range | What it does |
+|---|---|---|---|
+| Room heat source A | None (off) | None · Masonry · Stove · Fireplace · Other stored · Air-to-air · Electric panel · Other instant | Picks slot A's kind and reveals its fields once selected. Pre-fills slot numbers from the chosen kind. |
+| Source A heated zone | Both floors | Both floors · Upper floor · Lower floor | Assigns slot A's release to a zone in two-zone houses; ignored on single-zone layouts. |
+| Source A surface temperature sensor (optional) | none | `sensor` (`temperature`) | Reads a masonry or stove surface probe to estimate stored heat and track releases. |
+| Source A electrical power sensor (optional) | none | `sensor` (`power`) | Reads power draw of an air-to-air unit or panel; multiplied by the factor below as measured heat. |
+| Source A firing or on/off sensor (optional) | none | `binary_sensor` / `switch` / `input_boolean` | Signals an active fire or run; trusted for up to `12 h` continuously before failing closed. |
+| Source A surface heat-release coefficient | preset default | 0–2.0 kW/°C | Converts surface-to-room temperature excess into thermal output (`kW`). |
+| Source A typical firing energy | preset default | 0.5–200 kWh | Typical batch heat energy added per firing when using a flag or core-lead compensation. |
+| Source A burn duration | preset default | 0.1–12 h | Typical combustion length of one firing batch while the flag stays on. |
+| Source A decay time constant | preset default | 0.1–48 h | Stored-heat decay constant `tau` (`10 h` for masonry, `1.5 h` for stove, `0.5 h` for fireplace). |
+| Source A COP or heat multiplier | preset default | 0.1–10 | Multiplies measured electrical power (`3.0` for air-to-air, `1.0` for resistance panels). |
+| Source A rated heat output | preset default | 0–50 kW | Heat output while on without a power sensor, and step ceiling on stored releases. |
+| Room heat source B | None (off) | Same kinds as slot A | Independent second room-side heat source slot. |
+| Source B heated zone | Both floors | Both floors · Upper floor · Lower floor | Assigns slot B's release in two-zone houses. |
+| Source B surface temperature sensor (optional) | none | `sensor` (`temperature`) | Surface temperature probe for slot B. |
+| Source B electrical power sensor (optional) | none | `sensor` (`power`) | Electrical power meter for slot B. |
+| Source B firing or on/off sensor (optional) | none | `binary_sensor` / `switch` / `input_boolean` | Firing or run switch for slot B. |
+| Source B surface heat-release coefficient | preset default | 0–2.0 kW/°C | Surface heat-release coefficient for slot B. |
+| Source B typical firing energy | preset default | 0.5–200 kWh | Typical firing batch energy for slot B. |
+| Source B burn duration | preset default | 0.1–12 h | Typical burn duration for slot B. |
+| Source B decay time constant | preset default | 0.1–48 h | Exponential decay time constant for slot B. |
+| Source B COP or heat multiplier | preset default | 0.1–10 | Power multiplier for slot B. |
+| Source B rated heat output | preset default | 0–50 kW | Rated output for slot B. |
+
 ### Building type and emitters
 
 The same six questions as the setup questionnaire, plus the structural

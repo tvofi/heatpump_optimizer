@@ -33,6 +33,11 @@ REASON_ASK_IGNORED = "ask_ignored"
 REASON_HYBRID_SOURCE = "hybrid_source"
 REASON_HYBRID_STORE_CHARGE = "hybrid_store_charge"
 REASON_HYBRID_OWNS_DHW = "hybrid_owns_dhw"
+REASON_ROOM_SOURCE_UNMODELLED = "room_source_unmodelled"
+REASON_ROOM_SOURCE = "room_source"
+ROOM_HEAT_UNSEEN = "unseen"
+ROOM_HEAT_ACCOUNTED = "accounted"
+ROOM_HEAT_EXCLUDED = "excluded"
 
 
 class Sample(enum.Enum):
@@ -89,6 +94,10 @@ class Facts:
     hybrid_store_charge: bool = False
     #: ``hybrid_source``: the source owns hot water and is available
     hybrid_owns_dhw: bool = False
+    #: ``room_source``: any slot delivered a mean above the 0.05 kW noise floor
+    room_source_releasing: bool = False
+    #: ``room_source``: a probe is stale or unreadable, or a flag was on past 12 h
+    room_source_unknown: bool = False
 
 
 @dataclass(frozen=True)
@@ -103,9 +112,14 @@ class Evidence:
     charge_open: bool = False
     #: ``accuracy``: ``MeasuredCop.scale_response`` reads the ask ignored
     ask_ignored: bool = False
+    #: ``room_source``: whether the caller accounts for (or ignores) room-source heat
+    room_heat: str = ROOM_HEAT_UNSEEN
 
 
 NO_EVIDENCE = Evidence()
+ACCOUNTED_ROOM_EVIDENCE = Evidence(room_heat=ROOM_HEAT_ACCOUNTED)
+EXCLUDED_ROOM_EVIDENCE = Evidence(room_heat=ROOM_HEAT_EXCLUDED)
+_ROOM_SOURCE_KINDS = frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT})
 
 
 def space_heat(metered: bool) -> Sample:
@@ -126,6 +140,10 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
                                       Sample.METERED_SPACE_HEAT}), lambda f, e: f.hybrid_source),
     (REASON_HYBRID_STORE_CHARGE, frozenset({Sample.PLANT}), lambda f, e: f.hybrid_store_charge),
     (REASON_HYBRID_OWNS_DHW, frozenset({Sample.TANK_DRAW}), lambda f, e: f.hybrid_owns_dhw),
+    (REASON_ROOM_SOURCE_UNMODELLED, _ROOM_SOURCE_KINDS,
+     lambda f, e: f.room_source_unknown and e.room_heat != ROOM_HEAT_EXCLUDED),
+    (REASON_ROOM_SOURCE, _ROOM_SOURCE_KINDS,
+     lambda f, e: f.room_source_releasing and e.room_heat == ROOM_HEAT_UNSEEN),
     # The delivered ratio reads the whole meter against a space ask: a tank charge is no derate (#3760).
     (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.DELIVERED_RATIO}),
      lambda f, e: e.unplanned_charge),

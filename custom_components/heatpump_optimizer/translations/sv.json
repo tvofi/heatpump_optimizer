@@ -1086,6 +1086,57 @@
             "data_description": {
               "space_circulation_pump_entity": "En brytare som styr värmesystemets cirkulationspump. Om satt pausas pumpen bara i stunder som bevisligen är sysslolösa och varma — den går alltid när värme är planerad, när det är minusgrader ute eller när något rum är nära sin komfortgräns."
             }
+          },
+          "room_source": {
+            "name": "Rumsvärmekällor",
+            "data": {
+              "room_source_a_kind": "Rumsvärmekälla A",
+              "room_source_a_zone": "Källa A uppvärmd zon",
+              "room_source_a_surface_entity": "Källa A yttemperaturgivare (valfritt)",
+              "room_source_a_power_entity": "Källa A effektmätare (valfritt)",
+              "room_source_a_flag_entity": "Källa A eldnings- eller driftgivare (valfritt)",
+              "room_source_a_surface_coeff": "Källa A ytans värmeavgivningskoefficient",
+              "room_source_a_firing_kwh": "Källa A typisk eldningsenergi",
+              "room_source_a_burn_hours": "Källa A brinntid",
+              "room_source_a_decay_hours": "Källa A avsvalningstidskonstant",
+              "room_source_a_factor": "Källa A COP eller värmefaktor",
+              "room_source_a_rated_kw": "Källa A märkeffekt",
+              "room_source_b_kind": "Rumsvärmekälla B",
+              "room_source_b_zone": "Källa B uppvärmd zon",
+              "room_source_b_surface_entity": "Källa B yttemperaturgivare (valfritt)",
+              "room_source_b_power_entity": "Källa B effektmätare (valfritt)",
+              "room_source_b_flag_entity": "Källa B eldnings- eller driftgivare (valfritt)",
+              "room_source_b_surface_coeff": "Källa B ytans värmeavgivningskoefficient",
+              "room_source_b_firing_kwh": "Källa B typisk eldningsenergi",
+              "room_source_b_burn_hours": "Källa B brinntid",
+              "room_source_b_decay_hours": "Källa B avsvalningstidskonstant",
+              "room_source_b_factor": "Källa B COP eller värmefaktor",
+              "room_source_b_rated_kw": "Källa B märkeffekt"
+            },
+            "data_description": {
+              "room_source_a_kind": "En värmekälla som värmer rumsluften direkt utanför vattenkretsen. Välj typ och lägg till minst en givare eller brytare nedan.",
+              "room_source_a_zone": "Vilken våning denna källa värmer i tvåzonsmodellen.",
+              "room_source_a_surface_entity": "Yttemperaturgivare på kakelugn, täljstenskamin eller braskamin.",
+              "room_source_a_power_entity": "Elmätare på luft-luftvärmepump eller elradiator.",
+              "room_source_a_flag_entity": "Brytare eller binärgivare som visar eldning eller drift.",
+              "room_source_a_surface_coeff": "Värmeavgivning per grad över rumstemperaturen (kW/°C). Förifylls från vald typ.",
+              "room_source_a_firing_kwh": "Avgiven värmeenergi per typisk eldning (kWh).",
+              "room_source_a_burn_hours": "Typisk aktiv brinntid per brasa (timmar).",
+              "room_source_a_decay_hours": "Exponentiell tidskonstant för lagrad värme (timmar).",
+              "room_source_a_factor": "Förhållande mellan avgiven värme och uppmätt eleffekt.",
+              "room_source_a_rated_kw": "Märkeffekt (kW) utan effektmätare och övre gräns för lagrad avgivning.",
+              "room_source_b_kind": "Valfri andra rumsvärmekälla, inställd oberoende av plats A.",
+              "room_source_b_zone": "Vilken zon källa B värmer i tvåzonsmodellen.",
+              "room_source_b_surface_entity": "Yttemperaturgivare för plats B.",
+              "room_source_b_power_entity": "Effektmätare för plats B.",
+              "room_source_b_flag_entity": "Eldnings- eller driftgivare för plats B.",
+              "room_source_b_surface_coeff": "Ytans värmeavgivningskoefficient för plats B (kW/°C).",
+              "room_source_b_firing_kwh": "Typisk eldningsenergi för plats B (kWh).",
+              "room_source_b_burn_hours": "Brinntid för plats B (timmar).",
+              "room_source_b_decay_hours": "Avsvalningstidskonstant för plats B (timmar).",
+              "room_source_b_factor": "Värmefaktor för plats B.",
+              "room_source_b_rated_kw": "Märkeffekt (kW) för plats B."
+            }
           }
         }
       },
@@ -1996,6 +2047,8 @@
       "hybrid_two_tank": "Den extra värmekällan modelleras inte i tvåtankslayouten. Välj layouten med en tank och ventil eller stäng av källan.",
       "hybrid_slab_shunt": "Den extra värmekällan modelleras inte med en shunt på golvkretsen. Välj layouten med en tank och ventil eller stäng av källan.",
       "hybrid_with_wood": "Den extra värmekällan och vedpannan kan inte båda vara på. Stäng av en av dem.",
+      "room_source_needs_input": "Välj minst en sensor eller brytare för denna rumsvärmekälla så att värmeavgivningen kan följas.",
+      "room_source_entity_shared": "Den här entiteten är redan kopplad till en annan värmekälla. Välj en egen entitet eller stäng av den dubbla platsen.",
       "no_setting_found": "Ingen inställning matchar texten. Prova ett annat ord, eller välj en i listan.",
       "too_many_pv_forecast_entities": "Välj högst 8 prognossensorer för solproduktion.",
       "pv_forecast_unreadable": "Sensorn saknar en läsbar prognosserie i sina attribut (forecast, detailedForecast, detailedHourly eller watts). En sensor med bara aktuellt värde kan inte ge en prognoshorisont.",
@@ -2118,6 +2171,25 @@
         "birch": "Björk",
         "pine": "Tall",
         "mixed": "Blandved"
+      }
+    },
+    "room_source_kind": {
+      "options": {
+        "none": "Ingen (av)",
+        "masonry": "Kakelugn eller täljstenskamin (tung massa)",
+        "stove": "Braskamin (medeltung massa)",
+        "fireplace": "Öppen spis (lätt massa)",
+        "other-stored": "Annan lagrande värmekälla",
+        "air-to-air": "Luft-luftvärmepump",
+        "electric-panel": "Direktverkande elradiator",
+        "other-instant": "Annan direktverkande värmekälla"
+      }
+    },
+    "room_source_zone": {
+      "options": {
+        "both": "Båda våningarna",
+        "upper": "Övervåning",
+        "lower": "Undervåning"
       }
     },
     "wood_packing": {

@@ -36,6 +36,7 @@ from homeassistant.util import dt as dt_util
 
 from . import away as away_mode
 from . import hybrid_source
+from . import room_source
 from .drift import utc_elapsed_seconds, utc_shift
 from .const import (
     BOOST_MAX_HOURS,
@@ -865,13 +866,47 @@ async def set_hybrid_source(
         await refresh()
 
 
+_ROOM_SOURCE = "room source state"
+_ROOM_SAVED_AT: WeakKeyDictionary[Any, datetime] = WeakKeyDictionary()
+
+
+def _room_source_store(coord: Any) -> QuarantiningStore[dict[str, Any]]:
+    return QuarantiningStore(
+        coord.hass, room_source.ROOM_SOURCE_STORE_VERSION,
+        f"{DOMAIN}_{coord.entry.entry_id}_room_source", lead=None,
+    )
+
+
+async def restore_room_source(coord: Any, config: Mapping[str, Any]) -> None:
+    """Restore decaying room-source stored state after restart."""
+    if not room_source.configured(config):
+        return
+    raw = await load_mapping(_room_source_store(coord), _ROOM_SOURCE)
+    room_source.restore(room_source.states_for(coord), config, raw, dt_util.now())
+
+
+async def persist_room_source(coord: Any, config: Mapping[str, Any], *, throttle: bool = True) -> None:
+    """Persist room-source stored state hourly during cycles or at unload."""
+    if not room_source.configured(config):
+        return
+    now = dt_util.now()
+    if throttle and (prev := _ROOM_SAVED_AT.get(coord)) is not None:
+        if utc_elapsed_seconds(now, prev) < 3600.0:
+            return
+    data = room_source.dump(room_source.states_for(coord), config, now)
+    if not data:
+        return
+    await save_held(coord, _ROOM_SOURCE, lambda: _room_source_store(coord).async_save(data))
+    _ROOM_SAVED_AT[coord] = now
+
+
 async def restore_session(
     coord: Any,
     adopt_away: Callable[[dict[str, Any]], away_mode.AwayState],
     config: Mapping[str, Any],
     read_entity: away_mode.EntityReader,
 ) -> None:
-    """Away override, boost channels and the hybrid source's flags, one spawn from the coordinator.
+    """Away override, boost channels and the hybrid/room source flags, one spawn from the coordinator.
 
     The away half's inputs pass through to ``away_mode.restore_override``
     (#1739); the boost half keeps only the coordinator's public surface.
@@ -880,6 +915,7 @@ async def restore_session(
     await restore(coord)
     if hybrid_source.configured(config):
         hybrid_source.adopt(coord, hybrid_source.flags_from(await load_mapping(_hybrid_store(coord), _HYBRID)))
+    await restore_room_source(coord, config)
 
 
 def spawn_restore_session(

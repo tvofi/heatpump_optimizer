@@ -970,6 +970,23 @@ class ExternalHeatView(TypedDict, total=False):
     external_heat: ExternalHeat
 
 
+class RoomSourceSlot(TypedDict):
+    kind: str
+    zone: str
+    accuracy: str
+    release_kw: float
+    stored_kwh: float
+    firing_since: str | None
+    unknown: bool
+    unknown_reason: str | None
+    mean_kw: float
+    delivered_kwh: float
+
+
+class RoomSourcesView(TypedDict, total=False):
+    room_sources: dict[str, RoomSourceSlot]
+
+
 class InputHealthView(TypedDict, total=False):
     input_health: str
     stale_inputs: list[str]
@@ -1118,6 +1135,7 @@ class Payload(
     GridView,
     Ecl110View,
     ExternalHeatView,
+    RoomSourcesView,
     InputHealthView,
     RoomsView,
     MixingValveView,

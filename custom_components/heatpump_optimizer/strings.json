@@ -1086,6 +1086,57 @@
             "data_description": {
               "space_circulation_pump_entity": "A switch controlling the heating circulation pump. When set, the pump is paused only in slots that are provably idle and warm — it always runs when heat is planned, when it is freezing outside, or when any room is near its comfort floor."
             }
+          },
+          "room_source": {
+            "name": "Room heat sources",
+            "data": {
+              "room_source_a_kind": "Room heat source A",
+              "room_source_a_zone": "Source A heated zone",
+              "room_source_a_surface_entity": "Source A surface temperature sensor (optional)",
+              "room_source_a_power_entity": "Source A electrical power sensor (optional)",
+              "room_source_a_flag_entity": "Source A firing or on/off sensor (optional)",
+              "room_source_a_surface_coeff": "Source A surface heat-release coefficient",
+              "room_source_a_firing_kwh": "Source A typical firing energy",
+              "room_source_a_burn_hours": "Source A burn duration",
+              "room_source_a_decay_hours": "Source A decay time constant",
+              "room_source_a_factor": "Source A COP or heat multiplier",
+              "room_source_a_rated_kw": "Source A rated heat output",
+              "room_source_b_kind": "Room heat source B",
+              "room_source_b_zone": "Source B heated zone",
+              "room_source_b_surface_entity": "Source B surface temperature sensor (optional)",
+              "room_source_b_power_entity": "Source B electrical power sensor (optional)",
+              "room_source_b_flag_entity": "Source B firing or on/off sensor (optional)",
+              "room_source_b_surface_coeff": "Source B surface heat-release coefficient",
+              "room_source_b_firing_kwh": "Source B typical firing energy",
+              "room_source_b_burn_hours": "Source B burn duration",
+              "room_source_b_decay_hours": "Source B decay time constant",
+              "room_source_b_factor": "Source B COP or heat multiplier",
+              "room_source_b_rated_kw": "Source B rated heat output"
+            },
+            "data_description": {
+              "room_source_a_kind": "A heat source heating room air directly outside the hydronic loop (masonry stove, wood stove, fireplace, air-to-air heat pump or direct electric heater). Choose a kind and add at least one sensor or switch below.",
+              "room_source_a_zone": "Which floor zone this source warms in two-zone mode.",
+              "room_source_a_surface_entity": "Surface temperature probe on a masonry or thermal-mass heater.",
+              "room_source_a_power_entity": "Electrical power meter on an air-to-air heat pump or electric panel.",
+              "room_source_a_flag_entity": "On/off switch or binary sensor indicating a firing or running heat source.",
+              "room_source_a_surface_coeff": "Heat output per degree above room temperature (kW/°C). Pre-filled from the chosen kind.",
+              "room_source_a_firing_kwh": "Delivered heat energy per typical firing batch (kWh). Pre-filled from the chosen kind.",
+              "room_source_a_burn_hours": "Typical length of active combustion when firing (hours). Pre-filled from the chosen kind.",
+              "room_source_a_decay_hours": "Exponential cooling time constant of stored heat (hours). Pre-filled from the chosen kind.",
+              "room_source_a_factor": "Ratio of thermal heat output to measured electrical power (1.0 for electric resistance, ~3.0 for air-to-air).",
+              "room_source_a_rated_kw": "Rated thermal output (kW) used when only an on/off flag is configured, or to bound stored peaks.",
+              "room_source_b_kind": "Optional second room-side heat source slot, configured independently of slot A.",
+              "room_source_b_zone": "Which floor zone slot B warms in two-zone mode.",
+              "room_source_b_surface_entity": "Surface temperature probe for slot B.",
+              "room_source_b_power_entity": "Electrical power meter for slot B.",
+              "room_source_b_flag_entity": "On/off switch or binary sensor for slot B.",
+              "room_source_b_surface_coeff": "Heat output per degree above room temperature for slot B (kW/°C).",
+              "room_source_b_firing_kwh": "Delivered heat energy per typical firing batch for slot B (kWh).",
+              "room_source_b_burn_hours": "Typical burn duration for slot B (hours).",
+              "room_source_b_decay_hours": "Exponential decay time constant for slot B (hours).",
+              "room_source_b_factor": "Thermal-to-electrical multiplier for slot B.",
+              "room_source_b_rated_kw": "Rated thermal output (kW) for slot B."
+            }
           }
         }
       },
@@ -1996,6 +2047,8 @@
       "hybrid_two_tank": "The second heat source is not modelled on the two-tank layout. Choose the single-tank valve layout or turn the source off.",
       "hybrid_slab_shunt": "The second heat source is not modelled with a shunt on the slab circuit. Choose the single-tank valve layout or turn the source off.",
       "hybrid_with_wood": "The second heat source and the wood furnace cannot both be on. Turn one of them off.",
+      "room_source_needs_input": "Choose at least one sensor or switch for this room heat source so its heat release can be tracked.",
+      "room_source_entity_shared": "This entity is already assigned to another heat source. Pick a separate entity or turn off the duplicate slot.",
       "no_setting_found": "No setting matches that text. Try another word, or pick one from the list.",
       "too_many_pv_forecast_entities": "Choose at most 8 PV production forecast sensors.",
       "pv_forecast_unreadable": "That sensor has no readable forecast series in its attributes (forecast, detailedForecast, detailedHourly or watts). A state-only sensor cannot supply a horizon.",
@@ -2137,6 +2190,25 @@
       "options": {
         "packed": "Packed (stacked)",
         "loose": "Loose (dumped)"
+      }
+    },
+    "room_source_kind": {
+      "options": {
+        "none": "None (off)",
+        "masonry": "Masonry or soapstone heater (high mass)",
+        "stove": "Wood stove (medium mass)",
+        "fireplace": "Fireplace (light mass)",
+        "other-stored": "Other stored heat source",
+        "air-to-air": "Air-to-air heat pump",
+        "electric-panel": "Direct electric panel or radiator",
+        "other-instant": "Other instantaneous heat source"
+      }
+    },
+    "room_source_zone": {
+      "options": {
+        "both": "Both floors",
+        "upper": "Upper floor",
+        "lower": "Lower floor"
       }
     },
     "space_setpoint_unit": {

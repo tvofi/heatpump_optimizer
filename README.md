@@ -397,7 +397,7 @@ things are left behind on purpose, because deleting them is your call:
   removal: a heat-curve entity is the one exception, written back when the
   integration unloads (0 for an offset, the value it held before the first
   write for a stored parameter).
-- **The learned state.** Every entry keeps its learners and ledgers in thirteen files
+- **The learned state.** Every entry keeps its learners and ledgers in fourteen files
   under `.storage/` in your configuration directory, and Home Assistant does not
   delete an integration's store files with the entry:
   `heatpump_optimizer_<entry id>_thermal_learning`,
@@ -411,9 +411,11 @@ things are left behind on purpose, because deleting them is your call:
   `heatpump_optimizer_<entry id>_dhw_legionella`,
   `heatpump_optimizer_<entry id>_manual_plan`,
   `heatpump_optimizer_<entry id>_away`,
-  `heatpump_optimizer_<entry id>_boost` and
+  `heatpump_optimizer_<entry id>_boost`,
   `heatpump_optimizer_<entry id>_hybrid_source` (written only with a hybrid
-  second heat source configured). Delete them by hand for a clean
+  second heat source configured) and
+  `heatpump_optimizer_<entry id>_room_source` (written only when a stored room
+  heat source is configured). Delete them by hand for a clean
   slate; a re-added entry gets a new id and never reads them.
 - **The dashboard card.** The Lovelace resource the integration registered,
   `/heatpump_optimizer_static/heatpump-optimizer-card.js`, stays in

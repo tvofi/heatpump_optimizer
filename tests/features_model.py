@@ -4828,4 +4828,282 @@ def _p3c_unit_edges() -> bool:
 
 R.check("hybrid_source P3c unit edge checks cover metrics, freeze reasons, and extractors", _p3c_unit_edges())
 
+
+# ---------------------------------------------------------------------------
+
+
+# R11-OUTSIDE-WOOD-MASONRY-HEATER (#4244, joonas141): replay signature parity,
+# DHW independence (no external_heat_active / wood_furnace_inferred bleed), and pump_duty observe/off.
+R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: replay signature & DHW independence")
+from heatpump_optimizer import coordinator as _rs_coord_mod  # noqa: E402
+from heatpump_optimizer import room_source as _rs_plan_mod  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _RsTS  # noqa: E402
+
+_rs_seen_args: list[tuple] = []
+_rs_real_off_loop = _rs_coord_mod._await_off_loop
+
+
+async def _rs_spy_off_loop(hass, fn, *args, **kwargs):
+    _rs_seen_args.append((fn, args))
+    return fn(*args, **kwargs)
+
+
+_rs_coord_mod._await_off_loop = _rs_spy_off_loop
+try:
+    _rs_c_none = _rs_coord_mod.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
+    _rs_st = _RsTS(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=-5.0)
+    _rs_t = _NlDatetime(2026, 2, 1, 12, 0, tzinfo=_NL_UTC)
+    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_none, _rs_st, 1.5, _rs_t, 0.25, "House", 4.0))
+    _rs_none_args = list(_rs_seen_args[-1][1])
+    _rs_c_zero = _rs_coord_mod.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", "room_source_a_kind": "masonry", "room_source_a_surface_entity": "sensor.ms"}))
+    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_st, 1.5, _rs_t, 0.25, "House", 4.0))
+    _rs_empty_args = list(_rs_seen_args[-1][1])
+    _rs_plan_mod._STATES[_rs_c_zero] = {"a": _rs_plan_mod.SlotState(mean_kw=0.0, last_at=_rs_t)}
+    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_st, 1.5, _rs_t, 0.25, "House", 4.0))
+    _rs_zero_args = list(_rs_seen_args[-1][1])
+    _rs_plan_mod._STATES[_rs_c_zero] = {"a": _rs_plan_mod.SlotState(mean_kw=2.0, last_at=_rs_t)}
+    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_st, 1.5, _rs_t, 0.25, "House", 4.0))
+    _rs_act_args = list(_rs_seen_args[-1][1])
+finally:
+    _rs_coord_mod._await_off_loop = _rs_real_off_loop
+
+# DHW / wood-furnace independence + observe/off non-actuation
+from heatpump_optimizer.wood_fuel import wood_furnace_on as _rs_wood_on  # noqa: E402
+_rs_c_dhw = _rs_coord_mod.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", "dhw_enabled": True, "dhw_temp_entity": "sensor.dhw", "pump_duty_mode": "observe", "room_source_a_kind": "masonry", "room_source_a_surface_entity": "sensor.ms"}))
+_rs_plan_mod._STATES[_rs_c_dhw] = {"a": _rs_plan_mod.SlotState(release_kw=2.5, stored_kwh=25.0, mean_kw=2.5, last_at=_rs_t)}
+_rs_d_dhw = _rs_c_dhw._build_data_dict()
+R.check(
+    "replay arguments match baseline identically when no room source releases, and put room_heat_kw after house_heat_kw when active",
+    len(_rs_none_args) == 9 and _rs_zero_args[1:] == _rs_none_args[1:]
+    and _rs_zero_args == _rs_empty_args
+    and len(_rs_act_args) == 11 and _rs_act_args[:9] == _rs_zero_args
+    and _rs_act_args[9] is None and _rs_act_args[10] == (1.0, 1.0),
+    f"none={len(_rs_none_args)} zero={len(_rs_zero_args)} act={_rs_act_args[8:]}",
+)
+R.check(
+    "active room source leaves external_heat_active False and never feeds wood_furnace_inferred; pump observe writes nothing",
+    not _rs_c_dhw._external_heat_active and not _rs_d_dhw.get("external_heat_active", False)
+    and not _rs_wood_on(_rs_c_dhw._ctx._config) and not _rs_d_dhw["wood_fuel"]["ready"]
+    and "room_sources" in _rs_d_dhw,
+    str(_rs_d_dhw.get("room_sources")),
+)
+
+R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the planner, the walks and the valve laws")
+# Room heat in the planner (#4301): horizon padding, deduction, settlement and buffer survival.
+_rs_hw = lambda rk, n=4: _tr_opt._horizon_weather(  # noqa: E731
+    _tr_opt.ForecastSeries(prices=np.ones(6), outdoor_temps=np.zeros(6), room_heat_kw=rk), n).room_heat_kw
+_rs_hw_pad = _rs_hw(np.array([[1.0, 2.0], [3.0, 4.0]]))
+_rs_hw_odd = _rs_hw(np.ones((4, 3)))
+R.check(
+    "the horizon's room heat is padded with zero rows to the horizon, cut to it, and None when all-zero or not (n, 2)",
+    _rs_hw_pad is not None and _rs_hw_pad.tolist() == [[1.0, 2.0], [3.0, 4.0], [0.0, 0.0], [0.0, 0.0]]
+    and _rs_hw(np.zeros((4, 2))) is None and _rs_hw_odd is None and _rs_hw(None) is None
+    and _rs_hw(np.ones((6, 2))).shape == (4, 2),
+    f"{_rs_hw_pad} {_rs_hw_odd}",
+)
+R.check(
+    "room heat deducts from the demand as a non-negative gain, and None leaves it",
+    _tr_opt._deduct_room_heat(5.0, (1.0, 1.0)) == 3.0 and _tr_opt._deduct_room_heat(5.0, (-1.0, -1.0)) == 5.0
+    and _tr_opt._deduct_room_heat(5.0, None) == 5.0,
+    "",
+)
+
+# Settlement: demand 0.2 K-to-kW less 0.5 kW gains; room heat of 1.65 kW floors step 0's delivered demand at zero.
+_rs_sw = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # noqa: E731
+    SimpleNamespace(
+        model=SimpleNamespace(
+            params=SimpleNamespace(two_zone_enabled=False, heat_loss_coefficient=0.2, internal_gains=0.5,
+                                   lower_floor_heat_loss_learned=0.1, upper_floor_area_ratio=0.5),
+            compute_cop=lambda out, humidity=None: 2.0, effective_heat_loss_coefficient=lambda u, w=0.0, p=0.0: u,
+            compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0)),
+        config=SimpleNamespace(target_temp=21.0), _stored_thermal_energy=lambda s: 0.0),
+    SimpleNamespace(
+        n_steps=3, humidity=None, comfort_targets=None, dt=0.5, room_heat_kw=rk,
+        initial_state=_RsTS(room_temperature=20.0, slab_temperature=20.0),
+        outdoor_temps=[10.0] * 3, wind_speeds=[0.0] * 3, precipitation=[0.0] * 3, solar_radiation=[0.0] * 3),
+    ([20.0, 21.0, 24.0, 29.0],) * 4, None, None)]
+_rs_sw_none, _rs_sw_heat = _rs_sw(None), _rs_sw([(0.8, 0.85)] * 3)
+R.check(
+    "the settlement's comfort shortfall subtracts room heat from the thermostat demand",
+    all(abs(g - w) < 1e-9 for g, w in zip(_rs_sw_none, [0.05, -0.15, -0.55]))
+    and all(abs(g - w) < 1e-9 for g, w in zip(_rs_sw_heat, [0.025, -0.15, -0.55])),
+    f"{_rs_sw_none} {_rs_sw_heat}",
+)
+
+# Buffer survival discounts by the demand the room heat leaves.
+_rs_bo = _tr_optimizer(None, buffer_tank_volume=750.0)
+_rs_bp, _rs_bout = _rs_bo.model.params, np.full(96, 5.0)
+_rs_bd = lambda room: _tr_opt.stored_heat_survival(  # noqa: E731
+    _rs_bp.buffer_tank_heat_loss_coefficient, 70.0, room, _rs_bp.buffer_room_temp)
+_rs_bhold = _tr_opt.hold_demand_kw(_rs_bp, _rs_bo.config.target_temp, 5.0)
+R.check(
+    "buffer survival: room heat lowers the demand the tank waits to spend; none or zero leaves it",
+    _rs_bo._buffer_survival(_rs_bout, None, 70.0, np.full((96, 2), 0.5)) == _rs_bd(_rs_bhold - 1.0) > 0.0
+    and _rs_bd(_rs_bhold - 1.0) < _rs_bd(_rs_bhold)
+    and _rs_bo._buffer_survival(_rs_bout, None, 70.0, np.zeros((96, 2))) == _rs_bd(_rs_bhold)
+    and _rs_bo._buffer_survival(_rs_bout, None, 70.0) == _rs_bd(_rs_bhold),
+    f"{_rs_bhold}",
+)
+
+# The batch twin keeps the scalar step's ceilings: a wood tank charged hard at
+# or above its ceiling walks as the scalar walk does, and a zero step moves nothing.
+_wc_p = _tr_params(None, **_TR_PLANTS["two zones, valve, wood tank"])
+_wc_w = replace(_tr_weather, external_heat_kw=np.full(_TR_W, 30.0))
+_wc_res = {}
+for _wc_k, _wc_wood, _wc_buf, _wc_dt in (
+        ("wood at the ceiling", 94.5, 50.0, 0.25), ("wood above it", 97.0, 50.0, 0.25),
+        ("zero step, both at their ceilings", _tr_const.WOOD_TANK_MAX_TEMP, _wc_p.buffer_max_temp, 0.0)):
+    _wc_m = _CmTM(_wc_p)
+    _wc_s = replace(_tr_state(True), wood_tank_temperature=_wc_wood, buffer_tank_temperature=_wc_buf)
+    _wc_sc = _wc_m.simulate_trajectory(_wc_s, np.full(_TR_W, 3.0), _wc_w, dt_hours=_wc_dt)
+    _wc_b = _wc_m.simulate_trajectory_batch(_wc_s, np.full((1, _TR_W), 3.0), _wc_w, dt_hours=_wc_dt)
+    _wc_res[_wc_k] = (np.array_equal(_wc_sc[6], _wc_b["wood"][0]), np.array_equal(_wc_sc[4], _wc_b["buffer"][0])
+                      and np.array_equal(_wc_sc[5], _wc_b["refused"][0]),
+                      float(_wc_b["wood"].max()), bool(np.isfinite(_wc_b["buffer"]).all()))
+R.check("batch walk equals the scalar walk, wood and buffer, with the wood ceiling binding and a zero step",
+        all(a and b and c for a, b, _, c in _wc_res.values())
+        and _wc_res["wood at the ceiling"][2] <= _tr_const.WOOD_TANK_MAX_TEMP + 1e-9, f"{_wc_res}")
+
+# A slab fed direct holds the curve against the room heat too: the free heat lowers the flow it asks for.
+_vd_p = _hy_params(True)
+_vd_p.topology_layout_override = "valve_upper_direct_slab"
+_vd_f = [_tr_vs.valve_flow_set(_vd_p, None, -5.0, 0.3, _tr_vs.valve_ua(_vd_p), 0.2, rk) for rk in (None, (1.0, 1.0))]
+R.check("a direct-slab valve's flow set drops with the room heat: (1, 1) kW sits under none",
+        _vd_p.slab_fed_direct and _vd_f[1] < _vd_f[0], f"{_vd_f}")
+
+# Every call site that carries the room heat (#4301): each check drives the function holding the line, with 0.8 kW a zone.
+_rh = np.full((96, 2), 0.8)
+_rh_cold = np.full(96, -5.0)
+_rh_o = _tr_optimizer(None)
+_rh_tc = [_rh_o._terminal_cost(np.ones(96), _rh_cold, None, None, None, rk)[0](*[np.array([v]) for v in (20.0, 20.0, 20.0, 20.0, 80.0)])
+          for rk in (None, _rh)]
+R.check("the terminal cost prices less unstored heat once room heat lowers its settlement caps",
+        _rh_tc[1] < _rh_tc[0] - 1e-6, f"{_rh_tc}")
+
+
+from contextlib import suppress as _rh_suppress  # noqa: E402
+
+
+class _RhStop(Exception):
+    pass
+
+
+def _rh_solve(opt, name, room):
+    """The arguments the solve hands ``opt.<name>``, stopped at that call."""
+    seen = []
+
+    def spy(*a, **k):
+        seen.append((a, k))
+        raise _RhStop
+    with mock.patch.object(opt, name, spy), _rh_suppress(_RhStop):
+        opt.optimize(inputs=_tr_opt.SolveInputs(
+            state=_tr_state(False), start_time=datetime(2026, 1, 5),
+            forecast=_tr_opt.ForecastSeries(prices=np.linspace(1.0, 2.0, 96), outdoor_temps=_rh_cold, room_heat_kw=room)))
+    return seen[0]
+
+
+_rh_term = _rh_solve(_rh_o, "_terminal_cost", _rh)[0]
+R.check("the solve's objective builds its terminal cost with the horizon's room heat",
+        len(_rh_term) == 6 and np.array_equal(_rh_term[5], _rh), f"{_rh_term[5:]}")
+_rh_dhw = [_rh_solve(_tr_optimizer(None, dhw_enabled=True), "_settle_horizon", rk)[1]["dhw_caps"]["slab"] for rk in (None, _rh)]
+R.check("the hot-water solve settles against caps that room heat lowers: the slab's sits under none",
+        _rh_dhw[1] < _rh_dhw[0] - 1e-6, f"{_rh_dhw}")
+
+
+def _rh_settle(rk):
+    h = SimpleNamespace(outdoor_temps=_rh_cold, humidity=None, room_heat_kw=rk, money_prices=None, initial_state=None)
+    with mock.patch.object(_rh_o, "_deferred_energy_cost", lambda *a, caps, **k: caps["slab"]), \
+            mock.patch.object(_rh_o, "_start_gap_cost", lambda *a, **k: 0.0):
+        return _rh_o._settle_horizon(h, None, None, None, None, 0.0)
+
+
+_rh_set = [_rh_settle(rk) for rk in (None, _rh)]
+R.check("the end-of-horizon settlement books the horizon's room heat into its caps",
+        _rh_set[1] < _rh_set[0] - 1e-6, f"{_rh_set}")
+
+# The tank's charge ceiling rises once room heat carries the house: through the caps and on its own.
+_rh_bo = _tr_optimizer(None, buffer_tank_volume=750.0, buffer_max_temp=90.0)
+with mock.patch.object(_rh_bo.model, "marginal_cop", lambda *a, store_temp, **k: 0.002 * (90.0 - store_temp)):
+    _rh_ceil = [_rh_bo._settlement_caps(np.full(96, 5.0), room_heat_kw=rk)["buffer"] for rk in (None, np.full((96, 2), 3.0))]
+    _rh_ceil_own = [_rh_bo._buffer_charge_ceiling(5.0, None, rk) for rk in (None, (3.0, 3.0))]
+R.check("room heat raises the buffer's charge ceiling, in the settlement caps and in the ceiling itself",
+        _rh_ceil[1] > _rh_ceil[0] + 1.0 and _rh_ceil_own[1] > _rh_ceil_own[0] + 1.0, f"{_rh_ceil} {_rh_ceil_own}")
+
+# Scalar and batch walks agree with room heat, at one sub-step and at many, and the room ends warmer for it.
+_rh_bad, _rh_warm = [], []
+for _rh_plant in ("one zone, valve", "two zones, valve"):
+    for _rh_dt in (0.25, 4.0):
+        _rh_m, _rh_pw = _CmTM(_tr_params(None, **_TR_PLANTS[_rh_plant])), np.full(_TR_W, 3.0)
+        _rh_w = replace(_tr_weather, room_heat_kw=np.full((_TR_W, 2), 0.8))
+        _rh_sc = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _rh_w, dt_hours=_rh_dt)
+        _rh_b = _rh_m.simulate_trajectory_batch(_tr_state(False), _rh_pw[None], _rh_w, dt_hours=_rh_dt)
+        _rh_none = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _tr_weather, dt_hours=_rh_dt)
+        _rh_bad += [(_rh_plant, _rh_dt, k) for i, k in enumerate(("room", "slab", "upper", "lower", "buffer", "refused"))
+                    if not np.array_equal(_rh_sc[i], _rh_b[k][0])]
+        _rh_warm.append(_rh_sc[0][-1] > _rh_none[0][-1] + 1e-3 and (_rh_m._substeps_and_loss(0.0, 0.0, _rh_dt)[0] > 1) == (_rh_dt > 1.0))
+R.check("with room heat the scalar walk equals the batch walk, valved one and two zones, one sub-step and many",
+        not _rh_bad and all(_rh_warm), f"{_rh_bad} {_rh_warm}")
+
+# A metered step and the single-zone valve law take the room heat too.
+_rh_mm = _CmTM(_tr_params(None, **_TR_PLANTS["two zones, valve"]))
+_rh_met = [_rh_mm.simulate_step(_tr_state(False), 3.0, -5.0, 0.0, 0.0, 0.0, 0.25, house_heat_kw=1.0, room_heat_kw=rk)
+           for rk in (None, (0.8, 0.8))]
+R.check("a metered step still warms the zones with room heat",
+        _rh_met[1].upper_floor_temperature + _rh_met[1].lower_floor_temperature
+        > _rh_met[0].upper_floor_temperature + _rh_met[0].lower_floor_temperature + 1e-3,
+        f"{[(s.upper_floor_temperature, s.lower_floor_temperature) for s in _rh_met]}")
+_rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
+_rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
+R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
+
+# Two-zone (#4301 review, D12 row two_zone_mode x zone): only the lower column relieves the slab, at both planner sites.
+_tz_p = _tr_params(None, **_TR_PLANTS["two zones, valve"])
+_tz_cap = {k: _tr_opt.slab_settlement_cap(_tz_p, 21.0, -5.0, rk)
+           for k, rk in (("none", None), ("upper", (2.0, 0.0)), ("lower", (0.0, 2.0)), ("both", (1.0, 1.0)))}
+R.check("two zones: upper-only room heat leaves the slab settlement cap where None leaves it; lower or both lower it",
+        _tz_p.two_zone_enabled and _tz_cap["upper"] == _tz_cap["none"]
+        and _tz_cap["lower"] < _tz_cap["both"] < _tz_cap["none"], f"{_tz_cap}")
+_rs_sw2 = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # noqa: E731
+    SimpleNamespace(
+        model=SimpleNamespace(
+            params=SimpleNamespace(two_zone_enabled=True, heat_loss_coefficient=0.2, internal_gains=0.5,
+                                   lower_floor_heat_loss_learned=0.2, upper_floor_area_ratio=0.5),
+            compute_cop=lambda out, humidity=None: 2.0, effective_heat_loss_coefficient=lambda u, w=0.0, p=0.0: u,
+            compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0)),
+        config=SimpleNamespace(target_temp=21.0), _stored_thermal_energy=lambda s: 0.0),
+    SimpleNamespace(
+        n_steps=3, humidity=None, comfort_targets=None, dt=0.5, room_heat_kw=rk,
+        initial_state=_RsTS(room_temperature=20.0, slab_temperature=20.0, upper_floor_temperature=20.0,
+                            lower_floor_temperature=20.0),
+        outdoor_temps=[10.0] * 3, wind_speeds=[0.0] * 3, precipitation=[0.0] * 3, solar_radiation=[0.0] * 3),
+    ([20.0, 21.0, 24.0, 29.0],) * 4, None, None)]
+_tz_sw = {k: _rs_sw2(rk) for k, rk in (("none", None), ("upper", [(1.9, 0.0)] * 3), ("lower", [(0.0, 1.9)] * 3))}
+R.check("two zones: the floor-demand walk ignores upper-only room heat and subtracts lower heat from step 0's demand",
+        _tz_sw["upper"] == _tz_sw["none"] and _tz_sw["lower"][0] < _tz_sw["none"][0] - 1e-6, f"{_tz_sw}")
+
+# Emitter floor (D12 row layout slab_shunt / valve_upper_direct_slab): a fired day vs the release removed moves the
+# unsensed slab estimate through _propagated_slab -> _replay_interval; a zero release is byte-identical to no source.
+def _ef_slab(layout, mean_kw):
+    cfg = {"heat_pump_power_entity": "sensor.power", "two_zone_mode": "always",
+           "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0, "topology_layout": layout,
+           "mixing_valve_mode": _tr_mv.MODE_MANUAL, "buffer_tank_volume": 300.0}
+    if mean_kw is not None:
+        cfg.update(room_source_a_kind="masonry", room_source_a_surface_entity="sensor.ms", room_source_a_zone="lower")
+    c = _t2_coord(**cfg)
+    if mean_kw is not None:
+        _rs_plan_mod._STATES[c] = {"a": _rs_plan_mod.SlotState(mean_kw=mean_kw, last_at=_NL_T1)}
+    c._measured_power = 2.0
+    prior = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
+                    lower_floor_temperature=21.0, slab_temperature=25.0)
+    _nl_cm._ctx_of(c).publish(c, prior)
+    return _nl_at(c, lambda: _nl_aio.run(_nl_cm._propagated_slab(c, prior, _NL_T1 - timedelta(minutes=30))))
+
+
+_ef = {(lay, k): _ef_slab(lay, kw) for lay in ("slab_shunt", "valve_upper_direct_slab")
+       for k, kw in (("unset", None), ("removed", 0.0), ("fired", 3.0))}
+R.check("emitter floor: a fired room source moves the unsensed slab estimate, a removed release equals no source exactly",
+        all(_ef[(lay, "removed")] == _ef[(lay, "unset")] and _ef[(lay, "fired")] is not None
+            and abs(_ef[(lay, "fired")] - _ef[(lay, "removed")]) > 1e-6
+            for lay in ("slab_shunt", "valve_upper_direct_slab")), f"{_ef}")
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
