@@ -17238,6 +17238,35 @@ R.check(
     _su_steps["trailing"] == ["heatpump_optimizer_refresh"],
     str(_su_steps),
 )
+async def _su_away_change():
+    """A presence entity changing what it means, through the away watch's listener."""
+    from types import SimpleNamespace
+
+    from heatpump_optimizer import away as _su_away
+
+    hass, entry, held, calls = _StartupHass(), FakeEntry(), [], []
+
+    async def refresh():
+        calls.append(1)
+
+    saved = _su_away.async_track_state_change_event
+    _su_away.async_track_state_change_event = lambda _h, _ids, cb: held.append(cb) or (lambda: None)
+    try:
+        _su_away._watch(hass, entry, "person.someone", lambda _e, st: st, refresh)
+        held[0](SimpleNamespace(data={"old_state": "home", "new_state": "not_home"}))
+        await asyncio.gather(*hass.running)
+    finally:
+        _su_away.async_track_state_change_event = saved
+    return hass.tracked, hass.names, calls
+
+
+R.check(
+    "HOTFIX-STARTUP-TRACKED: a presence change asks for its refresh through an entry "
+    "background task, never a tracked one",
+    asyncio.run(_su_away_change()) == ([], ["heatpump_optimizer_away_refresh"], [1]),
+    str(asyncio.run(_su_away_change())),
+)
+
 R.check(
     "HOTFIX-STARTUP-TRACKED null control: the light first refresh is still awaited "
     "by setup, which returns with its payload published and the solve not yet started",
