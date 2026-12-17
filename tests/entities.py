@@ -14413,18 +14413,24 @@ R.check(
 from heatpump_optimizer import ledger as _sav_ledger_mod  # noqa: E402
 
 
-def _sav_store(*, wood_basis=True, priced=True, open_basis=None, closed_basis=None):
+def _sav_store(*, wood=True, wood_basis=True, priced=True, hybrid_unpriced=False,
+               open_baseline_kw=2.0, open_basis=None, closed_basis=None):
     """A ledger with 48 settled hours in November and in December 2026."""
     led = _sav_ledger_mod.MonthlyLedger()
     pending = {"baseline_kw": 2.0, "power": 1.0, "stored_kw_th": 0.0, "comfort_kw": 0.0,
-               "steady_cop": 3.0, "wood_heated": False}
+               "steady_cop": 3.0, **({"wood_heated": False} if wood else {})}
     for start in (datetime(2026, 11, 10), datetime(2026, 12, 1)):
         for hour in range(48):
             snap = dict(pending)
-            if not wood_basis and start.month == 12 and hour == 0:
+            if start.month == 12:
+                snap["baseline_kw"] = open_baseline_kw
+            if wood and not wood_basis and start.month == 12 and hour == 0:
                 snap.pop("wood_heated")  # booked by a release before the fuel basis
             if not priced and start.month == 12 and hour == 5:
                 snap.update(wood_heated=True, fuel={"wood": [None, None]})
+            if hybrid_unpriced:
+                unpriced = start.month == 12 and hour == 5
+                snap.update(hybrid_basis=True, fuel={"hybrid": [None if unpriced else 0.0, 1.0]})
             led.observe_spot_and_settle_savings(start + timedelta(hours=hour), 1.0, snap, 1.2, 1.0)
     for key, basis in (("2026-11", closed_basis), ("2026-12", open_basis)):
         if basis is not None:
@@ -14435,17 +14441,24 @@ def _sav_store(*, wood_basis=True, priced=True, open_basis=None, closed_basis=No
 _SAV_NOW = datetime(2026, 12, 3)
 
 
-def _sav_sensor_from(led, wood=True):
-    rows = led.savings_months(_SAV_NOW, wood_configured=wood)
+def _sav_sensor_from(led, wood=True, hybrid=False):
+    rows = led.savings_months(_SAV_NOW, wood_configured=wood, hybrid_configured=hybrid)
     return rows, sensor.MonthlySavingsSensor(FakeCoordinator({**DATA, "savings_months": rows}), ENTRY)
 
 
-for _sav_label, _sav_kwargs, _sav_reason in (
-    ("open month booked before its fuel basis", {"wood_basis": False}, "fuel_unpriced"),
-    ("open month with unpriced wood hours", {"priced": False}, "fuel_unpriced"),
-    ("open month on an old reference basis", {"open_basis": 4}, "old_basis"),
+# D12 rows: wood (basis missing, unpriced), a hybrid source unpriced, and no
+# secondary heat (old reference basis, the meter floor).
+for _sav_label, _sav_kwargs, _sav_cfg, _sav_reason in (
+    ("wood: open month booked before its fuel basis", {"wood_basis": False}, {}, "fuel_unpriced"),
+    ("wood: open month with unpriced wood hours", {"priced": False}, {}, "fuel_unpriced"),
+    ("hybrid: open month with unpriced hybrid hours", {"wood": False, "hybrid_unpriced": True},
+     {"wood": False, "hybrid": True}, "fuel_unpriced"),
+    ("no secondary heat: open month on an old reference basis", {"wood": False, "open_basis": 4},
+     {"wood": False}, "old_basis"),
+    ("no secondary heat: open month under the meter floor", {"wood": False, "open_baseline_kw": 0.2},
+     {"wood": False}, "below_meter_floor"),
 ):
-    _sav_rows, _sav_w = _sav_sensor_from(_sav_store(**_sav_kwargs))
+    _sav_rows, _sav_w = _sav_sensor_from(_sav_store(**_sav_kwargs), **_sav_cfg)
     _sav_attrs = _sav_w.extra_state_attributes
     R.check(
         f"MonthlySavingsSensor stays available naming why the open saving is withheld ({_sav_label})",
@@ -14466,14 +14479,18 @@ _sav_rows_ok, _sav_ok = _sav_sensor_from(_sav_store())
 _sav_rows_restart, _sav_restart = _sav_sensor_from(
     _sav_ledger_mod.MonthlyLedger.from_dict(_sav_store().as_dict()))
 _sav_rows_change, _sav_change = _sav_sensor_from(_sav_store(closed_basis=4))
+_sav_rows_plain, _sav_plain = _sav_sensor_from(_sav_store(wood=False), wood=False)
 R.check(
     "MonthlySavingsSensor states the open saving on an unchanged basis, the same after a restart and a basis change",
     _sav_ok.available and _sav_ok.native_value is not None and _sav_ok.native_value > 0
     and _sav_ok.extra_state_attributes.get("waiting_for") is None
     and _sav_rows_restart == _sav_rows_ok and _sav_restart.native_value == _sav_ok.native_value
     and _sav_change.native_value == _sav_ok.native_value
-    and _sav_rows_change[0]["old_basis"] and _sav_rows_change[0]["savings_sek"] is None,
-    f"{_sav_ok.native_value!r} / {_sav_restart.native_value!r} / {_sav_change.native_value!r}",
+    and _sav_rows_change[0]["old_basis"] and _sav_rows_change[0]["savings_sek"] is None
+    and _sav_plain.native_value is not None and _sav_plain.native_value > 0
+    and _sav_plain.extra_state_attributes.get("waiting_for") is None,
+    f"{_sav_ok.native_value!r} / {_sav_restart.native_value!r} / {_sav_change.native_value!r} "
+    f"/ {_sav_plain.native_value!r}",
 )
 _sav_roll = sensor.MonthlySavingsSensor(FakeCoordinator(
     {**DATA, "savings_months": [{"month": "2026-01", "estimated": False, "savings_sek": 80.0}]}), ENTRY)
