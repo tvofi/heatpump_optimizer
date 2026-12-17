@@ -17150,6 +17150,67 @@ R.check(
     _reg_entry.background_tasks == ["heatpump_optimizer_first_solve"],
     str(_reg_entry.background_tasks),
 )
+class _StartupHass(FakeHass):
+    """Upstream's two task buckets (core.py ``_async_add_hass_job``): start-up
+    waits on ``_tasks`` and never on ``_background_tasks``. A tracked task is
+    recorded by its coroutine's name and closed, as FakeHass closes it; a
+    background one is recorded and run, so the job it awaits is seen."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.tracked: list[str] = []
+        self.background: list[str] = []
+        self.running: list = []
+
+    def async_create_task(self, coro, name=None, eager_start=True):
+        self.tracked.append(coro.__qualname__)
+        coro.close()
+        return None
+
+    def async_create_background_task(self, coro, name, eager_start=True):
+        self.background.append(coro.__qualname__)
+        task = asyncio.get_running_loop().create_task(coro)
+        self.running.append(task)
+        return task
+
+    def async_run_hass_job(self, job, background=False):
+        coro = job.target()
+        if background:
+            return self.async_create_background_task(coro, "job")
+        self.async_create_task(coro)
+        return None
+
+
+async def _startup_setup():
+    """Set an entry up and let every background task it launched land."""
+    hass = _StartupHass()
+    entry = FakeEntry(data={**_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home"})
+    _seed_prices(hass)
+    await ha_setup_entry(integration, hass, entry)
+    light = entry.runtime_data.data is not None and not hass.background[1:]
+    while any(not t.done() for t in hass.running):
+        await asyncio.gather(*hass.running, return_exceptions=True)
+    await ha_unload_entry(integration, hass, entry)
+    return hass, light
+
+
+_su_hass, _su_light = asyncio.run(_startup_setup())
+_su_refresh = ("async_refresh", "_async_refresh", "async_request_refresh", "_handle_timer_finish")
+R.check(
+    "HOTFIX-STARTUP-TRACKED: setting an entry up schedules no refresh among the tasks "
+    "Home Assistant's start-up waits on; the deferred first solve's debounced job "
+    "runs as a background task",
+    not [q for q in _su_hass.tracked if q.rsplit(".", 1)[-1] in _su_refresh]
+    and "DataUpdateCoordinator.async_refresh" in _su_hass.background,
+    f"tracked={_su_hass.tracked} background={_su_hass.background}",
+)
+R.check(
+    "HOTFIX-STARTUP-TRACKED null control: the light first refresh is still awaited "
+    "by setup, which returns with its payload published and the solve not yet started",
+    _su_light,
+    f"background={_su_hass.background}",
+)
+
 R.check(
     "an entry's setup registers nothing and replaces no handler",
     dict(_reg_hass.services.async_services().get(const.DOMAIN, {}))
