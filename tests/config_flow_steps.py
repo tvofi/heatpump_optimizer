@@ -3850,6 +3850,20 @@ async def options_comfort_holiday_setback():
         str(result.get("errors")),
     )
 
+    # On the floor itself the weekend pair saves (the edge is inclusive).
+    flow, entry, _ = fresh_options()
+    result = await submit(flow, "comfort", {
+        **raised, const.CONF_COMFORT_TEMP_DAY_WEEKEND: 19.5, const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 19.5,
+        const.CONF_DAY_START_HOUR_WEEKEND: 8, const.CONF_DAY_END_HOUR_WEEKEND: 23,
+    })
+    check(
+        "opt_comfort",
+        "happy",
+        "a weekend day and night exactly on the everyday minimum save",
+        result.get("type") == "create_entry",
+        f"{result.get('type')} {result.get('errors')}",
+    )
+
     # The holiday pair keeps its top edge and night <= day; the refusal is
     # visible: its section opens and carries the code under its own name.
     for label, pair, field, code in (
