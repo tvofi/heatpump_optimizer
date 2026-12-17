@@ -13,3 +13,4 @@
 1797502064 CKPT entities repairs committed; probes + entities rerun snapshot 13749dd99c23
 1797503917 CKPT final closure derivations (entities.py) snapshot 701bc1f474bc
 1797506292 CKPT closures committed; recording entities.py for partial merge snapshot 499a1f8d6c1f
+1797509610 DONE P1 code at handoff/r11-owner-setup-process-view-p1 76a8bde6c6; body_push REFUSED CARRY-LANDED, BLOCKED.md on handoff-wip
