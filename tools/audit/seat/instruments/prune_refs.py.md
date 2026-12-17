@@ -29,3 +29,15 @@
   A tag the remote holds at another sha (a lease refusal moved the ref after
   its tag went up) is not retargeted: the new tip is archived as
   `archive/<name>.<sha12>` and the delete check accepts either spelling.
+
+  `--lossless` (round 11 closeout) deletes a ref only on proof: its tip is in
+  main, or a pull request from it merged or closed and
+  `git merge-tree --write-tree main <tip>` returns main's own tree. Every
+  other ref is kept as `keep-unproven-unmerged`; it requires `--roster-file`.
+  In every mode a ref an open pull request names (head, base, a body token)
+  or a live roster group names (`branch_of`, a token of its record) is kept as
+  `keep-named-by-open-pr-or-group`. The text output ends with one line per
+  family: its refs, its deletions and each keep rule's count. The closeout
+  dry run is `prune_refs.py --lossless --dry-run --roster-file <roster>
+  --prs-file <prs.json>`, its PR file carrying `state`, `headRefName`,
+  `baseRefName` and `body`.
