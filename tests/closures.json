@@ -2636,6 +2636,7 @@
    "tests/ci_budgets.json",
    "tests/ci_ratchet.py",
    "tests/closures.json",
+   "tests/closures_recorded/",
    "tests/comment_ratchet.py",
    "tests/config_flow_steps.py",
    "tests/coverage_budgets.json",
