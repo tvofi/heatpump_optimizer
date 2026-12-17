@@ -21235,11 +21235,17 @@ class _A9Hass:
             await asyncio.wait(pending)
 
 
-def _a9_series(spawn) -> list:
-    """``a9:no_growth``'s result when each reload runs ``spawn``."""
+def _a9_series(spawn, in_flight: int = 0) -> list:
+    """``a9:no_growth``'s result when each reload runs ``spawn``.
+
+    ``in_flight`` bounded background tasks are running when the check starts,
+    as setup's own solve can be.
+    """
 
     async def _drive():
         hass = _A9Hass(spawn)
+        for _ in range(in_flight):
+            hass.background(asyncio.sleep(0.02))
         checks = _nightly.Checks()
         await _nightly._async_check_a9(checks, hass, hass.entry)
         for task in list(hass._background_tasks):
@@ -21268,6 +21274,9 @@ async def _a9_never() -> None:
 _a9_bounded = _a9_series(lambda h: h.background(asyncio.sleep(0.02)))
 _a9_leak_bg = _a9_series(lambda h: h.background(_a9_never()))
 _a9_leak_loop = _a9_series(lambda h: h.loop.create_task(_a9_never()))
+_a9_leak_busy = _a9_series(
+    lambda h: h.loop.create_task(_a9_never()), in_flight=_nightly.A9_RELOADS + 1
+)
 R.check(
     "a9:no_growth samples after the reload's background work settles, and a leak still grows",
     _a9_bounded is not None
@@ -21275,8 +21284,11 @@ R.check(
     and _a9_leak_bg is not None
     and not _a9_leak_bg[0]
     and _a9_leak_loop is not None
-    and not _a9_leak_loop[0],
-    f"bounded solve={_a9_bounded} background leak={_a9_leak_bg} loop leak={_a9_leak_loop}",
+    and not _a9_leak_loop[0]
+    and _a9_leak_busy is not None
+    and not _a9_leak_busy[0],
+    f"bounded solve={_a9_bounded} background leak={_a9_leak_bg} loop leak={_a9_leak_loop} "
+    f"leak under setup work in flight={_a9_leak_busy}",
 )
 R.check(
     "A9's growth ceiling is the first sample, not a hard zero",
