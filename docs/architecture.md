@@ -307,9 +307,7 @@ custom_components/heatpump_optimizer/
 ├── climate.py            # Virtual climate entity: modes, presets, DHW status
 ├── switch.py             # Away, Block DHW, Block Space Heating,
 │                         #   Boost Space Heating, DHW Boost, Optimizer Active,
-│                         #   External Heat Block Override; and, with a hybrid
-│                         #   second source, Second Heat Source and its
-│                         #   Manual Control
+│                         #   External Heat Block Override
 ├── datetime.py           # The away-override return instant, as one datetime entity
 ├── frontend.py           # Serves and registers the Lovelace card
 ├── services.py           # The domain's 18 services: schemas, handlers and registration
