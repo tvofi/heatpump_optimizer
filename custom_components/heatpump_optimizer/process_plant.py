@@ -45,7 +45,6 @@ BUFFER_SMALL = "small"
 BUFFER_PASS_THROUGH = "pass_through"
 BUFFER_STORE = "store"
 
-_TANKS = ("buffer_tank", "wood_tank")
 _ZONES = ("upper_zone", "lower_zone")
 _VALVES = ("mixing_valve", "slab_shunt")
 
@@ -230,8 +229,6 @@ def _add_pipes(b: _Builder) -> None:
             b.pipe(edge, "return", return_tee, return_in)
         else:
             b.pipe(edge, "return", return_out, return_in, **leg)
-    if first_zone_edge is None:
-        del b.parts["pump_space"]
 
 
 def describe_plant(
