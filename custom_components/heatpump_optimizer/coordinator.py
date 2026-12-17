@@ -1073,27 +1073,24 @@ async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None, 
     ctx = _ctx_of(coord)
     step = hybrid_source.source_step(ctx._config, hybrid_source.flags_of(coord), hybrid_source.observed(coord).reading,
                                      cooling=bool(coord._pump_signals.mode.cooling))
-    room_kw = room_source.interval_kw(room_source.states_for(coord), ctx._config, ctx._thermal_params)
-    replayed = await _hybrid_replayed(coord, interval, step, _interval_measured_heat_kw(coord), room_kw)
+    replayed = await _hybrid_replayed(coord, interval, step, _interval_measured_heat_kw(coord))
     settled_step = hybrid_source.settlement_step(ctx._config, coord._pending_prediction)
-    span = (interval or _settlement_span(coord._pending_prediction, opening, opening_at)) if settled_step else None
     settled = replayed if interval is not None and settled_step == step else await _hybrid_replayed(
-        coord, span, settled_step, None, room_kw)
+        coord, (interval or _settlement_span(coord._pending_prediction, opening, opening_at)) if settled_step else None, settled_step, None)
     hybrid_source.observe(coord, interval=replayed, settled=settled)
 
 
 async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: Any,
-                           heat_kw: float | None, room_kw: tuple[float, float] | None) -> tuple[float, float] | None:
-    """``interval`` replayed with ``step``'s source and ``room_kw``, the room sources' ``(upper, lower)`` kW:
-    (source kWh, store charge kWh); ``None`` without either or on a failure."""
+                           heat_kw: float | None) -> tuple[float, float] | None:
+    """``interval`` replayed with ``step``'s source and the room sources' heat: (source kWh, store charge kWh); ``None`` without either or on a failure."""
     if step is None or interval is None:
         return None
+    room_kw = room_source.interval_kw(room_source.states_for(coord), (ctx := _ctx_of(coord))._config, ctx._thermal_params)
     try:
         return cast(tuple[float, float], await _await_off_loop(
             coord.hass, _hybrid_replay, coord._thermal_model, interval.state, interval.power,
             interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
-            interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step,
-            *((room_kw,) if room_kw is not None else ())))
+            interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step, *((room_kw,) if room_kw is not None else ())))
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("Hybrid source learning simulation failed: %s", err)
         return None
