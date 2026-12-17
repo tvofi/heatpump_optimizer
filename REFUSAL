@@ -1,10 +1,53 @@
-CARRY-STATUS R11-OWNER-SETUP-PROCESS-VIEW body item 93ed3cfb: a status line on its own carry, lands nothing: '- Carry 2 (from #4321, item e8d8bad2, ten roles unpublished for `_FANOUT`): not built in P1, which p'
-CARRY-MISSING R11-OUTSIDE-WOOD-MASONRY-HEATER body item 7f22d122: not in its brief or carries: '- Carry 0 (owner order 2026-12-15, the topology cannot express the supported population): built in P'
-CARRY-MISSING R11-OWNER-TWO-TANK-COUPLING-COP body item 53bfc958: not in its brief or carries: '- Carry 1 (owner ruling 2026-12-15, plumbing answers on the setup tab): not built here; the approved'
-CARRY-MISSING R11-OWNER-TWO-TANK-COUPLING-COP body item c1896141: not in its brief or carries: '- The stored hot-water exchanger answer (jacket | coil, separate tank only, missing = coil), its `ap'
-CARRY-MISSING R11-OWNER-SETUP-PROCESS-VIEW body item a51a4999: not in its brief or carries: "- The coupling template's joined/separate and heat-pump-inlet readings from the coupling keys, accep"
-CARRY-MISSING R11-OWNER-SETUP-PROCESS-VIEW body item 13728cd3: not in its brief or carries: "- P2 per the design's split: the card's process view, acceptance (b1)-(b3), C1, C2, C2-s, symbol pre"
-CARRY-LANDED: 5 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 9700a28d8b56, and CI runs nothing on a conflict; merge the base first
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:61 BOOLOP: if p.buffer_tank_volume == DEFAULT_BUFFER_TANK_VOLUME and no
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:61 GUARD_OFF: if p.buffer_tank_volume == DEFAULT_BUFFER_TANK_VOLUME and no
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:63 CMP_BOUND: if p.buffer_tank_volume < BUFFER_STORE_MIN_VOLUME:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:63 GUARD_OFF: if p.buffer_tank_volume < BUFFER_STORE_MIN_VOLUME:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:65 RETURN_DEL: return BUFFER_STORE if p.buffer_is_store else BUFFER_PASS_TH
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:71 RETURN_DEL: return value if value in COMBI_TANK_PRESETS or value == COMB
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:76 GUARD_OFF: if isinstance(value, str):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:78 RETURN_DEL: return [str(entity) for entity in value if entity]
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:101 GUARD_OFF: if new:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:109 BOOLOP: if b.parts[tank]["kind"] == "buffer" and b.parts[tank]["pres
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:109 GUARD_OFF: if b.parts[tank]["kind"] == "buffer" and b.parts[tank]["pres
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:111 GUARD_OFF: if side == "return":
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:113 BOOLOP: if b.layout == TOPOLOGY_TWO_TANK_4WAY and any(dst == "mixing
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:113 GUARD_OFF: if b.layout == TOPOLOGY_TWO_TANK_4WAY and any(dst == "mixing
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:115 RETURN_DEL: return f"{tank}.top"
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:120 GUARD_OFF: if b.parts[valve].get("ways") == 4:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:122 RETURN_DEL: return f"{valve}.a"
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:131 GUARD_OFF: if src == "heat_pump":
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:133 GUARD_OFF: if src in _VALVES:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:135 RETURN_DEL: return _tank_port(b, src, "supply"), _tank_port(b, src, "ret
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:140 GUARD_OFF: if dst in _ZONES:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:142 GUARD_OFF: if dst == "dhw_tank":
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:144 GUARD_OFF: if dst in _VALVES:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:147 RETURN_DEL: return f"{dst}.{port}", _tank_port(b, dst, "return")
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:153 GUARD_OFF: if hybrid_source.configured(config):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:157 GUARD_OFF: if "wood_tank" in places:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:167 GUARD_OFF: if valve in places:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:168 BOOLOP: four_way = valve == "mixing_valve" and b.layout == TOPOLOGY_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:175 GUARD_OFF: if separate:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:191 BOOLOP: if config.get(CONF_EXTERNAL_HEAT_ENABLED) and "wood_tank" no
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:191 GUARD_OFF: if config.get(CONF_EXTERNAL_HEAT_ENABLED) and "wood_tank" no
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:193 GUARD_OFF: if config.get(CONF_PV_ENABLED):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:195 BOOLOP: if config.get(CONF_HEAT_PUMP_MODE_ENTITY) and not config.get
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:195 GUARD_OFF: if config.get(CONF_HEAT_PUMP_MODE_ENTITY) and not config.get
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:203 GUARD_OFF: if "dhw_tank" in places:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:206 GUARD_OFF: if zone in places:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:226 GUARD_OFF: if src in _VALVES:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:228 GUARD_OFF: elif dst in _VALVES:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:242 GUARD_OFF: if edge == ("wood_tank", "dhw_tank"):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:247 BOOLOP: via: list[str] = [part for part in ("hybrid_source", "divert
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:248 GUARD_OFF: if edge == first_zone_edge:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:253 BOOLOP: if dst in _ZONES and fed[src] > 1:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:253 CMP_BOUND: if dst in _ZONES and fed[src] > 1:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:253 GUARD_OFF: if dst in _ZONES and fed[src] > 1:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:288 GUARD_OFF: if p.topology_layout == TOPOLOGY_TWO_TANK_4WAY:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:292 RETURN_DEL: return plant
+CI PREDICT: 46 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against 173db73555bc -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
