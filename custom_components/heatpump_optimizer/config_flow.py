@@ -39,125 +39,51 @@ class _ShowFormParent(Protocol):
     ) -> ConfigFlowResult: ...
 
 from .const import (
-    FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION,
-    CONF_TIBBER_TOKEN, CONF_PRICE_SOURCE, CONF_PRICE_ENTITY, CONF_PRICE_VAT, CONF_PRICE_SURCHARGE,
-    DEFAULT_PRICE_SOURCE, DEFAULT_PRICE_VAT, DEFAULT_PRICE_SURCHARGE, PRICE_SOURCE_ENTITY, PRICE_SOURCES,
-    CONF_WEATHER_ENTITY, CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY,
-    CONF_HEAT_PUMP_SWITCH_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_DEFROST_ENTITY,
-    CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_HEAT_PUMP_FAULT_ENTITY, CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
-    FAULT_TEXT_ENTITIES_MAX, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, CONF_HEAT_PUMP_DUTY_ENTITY,
-    CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
-    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
-    CONF_SOLAR_RADIATION_ENTITY, CONF_SOLAR_FORECAST_SOURCE, CONF_SOLAR_LOCATION,
-    DEFAULT_SOLAR_FORECAST_SOURCE, SOLAR_SOURCES, CONF_FLOOR_RETURN_TEMP_ENTITY,
-    CONF_BUFFER_MAX_TEMP, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_ROOM_TEMPERATURE_ENTITIES,
-    CONF_ROOM_LIFT_ENABLED, DEFAULT_ROOM_LIFT_ENABLED,
-    CONF_MIXING_VALVE_MODE, CONF_MIXING_VALVE_TARGET, CONF_MIXING_VALVE_TARGET_ENTITY,
-    CONF_MIXING_VALVE_WRITE_ENTITY, CONF_MIXING_VALVE_WRITE_TARGET_KIND,
+    FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
+    CONF_PRICE_SOURCE, CONF_PRICE_ENTITY, CONF_PRICE_VAT, CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SOURCE,
+    DEFAULT_PRICE_VAT, DEFAULT_PRICE_SURCHARGE, PRICE_SOURCE_ENTITY, PRICE_SOURCES, CONF_WEATHER_ENTITY,
+    CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SWITCH_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY,
+    CONF_HEAT_PUMP_DEFROST_ENTITY, CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_HEAT_PUMP_FAULT_ENTITY,
+    CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, FAULT_TEXT_ENTITIES_MAX, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+    CONF_HEAT_PUMP_DUTY_ENTITY, CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_SOLAR_RADIATION_ENTITY,
+    CONF_SOLAR_FORECAST_SOURCE, CONF_SOLAR_LOCATION, DEFAULT_SOLAR_FORECAST_SOURCE, SOLAR_SOURCES,
+    CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_BUFFER_MAX_TEMP, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_ROOM_TEMPERATURE_ENTITIES,
+    CONF_ROOM_LIFT_ENABLED, DEFAULT_ROOM_LIFT_ENABLED, CONF_MIXING_VALVE_MODE, CONF_MIXING_VALVE_TARGET,
+    CONF_MIXING_VALVE_TARGET_ENTITY, CONF_MIXING_VALVE_WRITE_ENTITY, CONF_MIXING_VALVE_WRITE_TARGET_KIND,
     DEFAULT_BUFFER_MAX_TEMP, DEFAULT_TANK_ROOM_TEMP, DEFAULT_MIXING_VALVE_TARGET,
     DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED,
-    CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY,
-    CONF_ECL110_COMMAND_TOPIC, CONF_ECL110_DISPLACE_SET_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY,
-    CONF_HEAT_CURVE_OFFSET_BAND_K, CONF_HEAT_CURVE_PERSISTENT_BAND_K,
-    CONF_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES,
-    CONF_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY,
-    CONF_HEAT_CURVE_TARGET_KIND,
-    DEFAULT_HEAT_CURVE_OFFSET_BAND_K,
-    DEFAULT_HEAT_CURVE_PERSISTENT_BAND_K,
-    DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES,
-    DEFAULT_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY,
-    DEFAULT_HEAT_CURVE_TARGET_KIND,
-    HEAT_CURVE_KIND_PERSISTENT,
-    HEAT_CURVE_OFFSET_BAND_RANGE_K,
-    HEAT_CURVE_PERSISTENT_BAND_RANGE_K,
-    HEAT_CURVE_PERSISTENT_MIN_DWELL_RANGE_MINUTES,
-    HEAT_CURVE_PERSISTENT_WRITES_PER_DAY_RANGE,
-    HEAT_CURVE_TARGET_KINDS,
-    CONF_ECL110_STATE_TOPIC,
-    CONF_ECL110_QOS,
-    CONF_ECL110_RETAIN,
-    CONF_ECL110_DISPLACE_MIN,
-    CONF_ECL110_DISPLACE_MAX,
-    CONF_ECL110_PID_TIME_CONSTANT,
-    CONF_TARGET_TEMP,
-    CONF_MIN_TEMP,
-    CONF_MAX_TEMP,
-    CONF_COMFORT_TEMP_DAY,
-    CONF_COMFORT_TEMP_NIGHT,
-    CONF_COMFORT_TEMP_DAY_WEEKEND,
-    CONF_COMFORT_TEMP_NIGHT_WEEKEND,
-    CONF_DAY_START_HOUR_WEEKEND,
-    CONF_DAY_END_HOUR_WEEKEND,
-    CONF_HOLIDAY_CALENDAR_ENTITY,
-    CONF_HOLIDAY_DHW_WINDOWS,
-    CONF_HOLIDAY_COMFORT_DAY,
-    CONF_HOLIDAY_COMFORT_NIGHT,
-    CONF_HOLIDAY_DAY_START_HOUR,
-    CONF_HOLIDAY_DAY_END_HOUR,
-    AFTER_SAVE_CLOSE,
-    AFTER_SAVE_MENU,
-    CONF_AFTER_SAVE,
-    COMFORT_TEMP_DAY_SELECTOR_MAX,
-    COMFORT_TEMP_DAY_SELECTOR_MIN,
-    COMFORT_TEMP_NIGHT_SELECTOR_MAX,
-    COMFORT_TEMP_NIGHT_SELECTOR_MIN,
-    CONF_DAY_START_HOUR,
-    CONF_DAY_END_HOUR,
-    CONF_HOUSE_THERMAL_MASS,
-    CONF_HOUSE_HEAT_LOSS_COEFFICIENT,
-    CONF_SLAB_THERMAL_MASS,
-    CONF_SLAB_HEAT_TRANSFER,
-    CONF_HEAT_PUMP_COP_NOMINAL,
-    CONF_COP_ENTITY,
-    CONF_COP_LEARNING_ENABLED,
-    CONF_COP_MAP,
-    CONF_COP_SEES_DHW,
-    CONF_COP_SOURCE,
-    DEFAULT_COP_LEARNING_ENABLED,
-    CONF_COP_MAP_INCLUDES_DEFROST,
-    DEFAULT_COP_MAP,
-    DEFAULT_COP_MAP_INCLUDES_DEFROST,
-    CONF_HEAT_PUMP_MAX_POWER,
-    CONF_HEAT_PUMP_MIN_POWER,
-    CONF_HEAT_PUMP_COP_PARTLOAD_DERATE,
-    CONF_UPPER_FLOOR_THERMAL_MASS,
-    CONF_LOWER_FLOOR_THERMAL_MASS,
-    CONF_UPPER_FLOOR_HEAT_LOSS,
-    CONF_LOWER_FLOOR_HEAT_LOSS,
-    CONF_INTER_ZONE_TRANSFER,
-    CONF_RADIATOR_POWER_FRACTION,
-    CONF_UPPER_FLOOR_AREA_RATIO,
-    CONF_BUFFER_TANK_VOLUME,
-    CONF_TANK_ROOM_TEMP,
-    CONF_BUFFER_ROOM_TEMP_ENTITY,
-    COMBI_TANK_CUSTOM,
-    COMBI_TANK_PRESETS,
-    CONF_COMBI_DHW_EFFECTIVENESS,
-    CONF_COMBI_POTABLE_VOLUME_L,
-    CONF_DHW_COMBI_LEGIONELLA_FORCE,
-    CONF_DHW_COMBI_TANK_ENABLED,
-    CONF_DHW_COMBI_TANK_TYPE,
-    DEFAULT_COMBI_DHW_EFFECTIVENESS,
-    DEFAULT_COMBI_POTABLE_VOLUME_L,
-    DEFAULT_DHW_COMBI_LEGIONELLA_FORCE,
-    DEFAULT_DHW_COMBI_TANK_ENABLED,
-    DEFAULT_DHW_COMBI_TANK_TYPE,
-    CONF_WINDOW_AREA,
-    POSITIVE_PARAM_FLOOR,
-    CONF_SOLAR_ORIENTATION_FACTOR,
-    CONF_SOLAR_HEAT_GAIN_COEFF,
-    CONF_DHW_TANK_VOLUME,
-    CONF_DHW_SETPOINT,
-    CONF_DHW_SETPOINT_ENTITY,
-    CONF_DHW_MIN_TEMP,
-    CONF_DHW_DAILY_CONSUMPTION,
-    CONF_DHW_COOLING_RATE,
-    CONF_DHW_SCHEDULE_ENABLED,
-    CONF_DHW_WINDOWS,
-    CONF_DHW_WINDOWS_BY_DAY,
-    CONF_DHW_WINDOWS_DAY,
-    CONF_DHW_IDLE_MIN_TEMP,
-    CONF_DHW_LEGIONELLA_ENABLED,
+    CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_ECL110_COMMAND_TOPIC, CONF_ECL110_DISPLACE_SET_TOPIC,
+    CONF_HEAT_CURVE_DISPLACE_ENTITY, CONF_HEAT_CURVE_OFFSET_BAND_K, CONF_HEAT_CURVE_PERSISTENT_BAND_K,
+    CONF_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, CONF_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY,
+    CONF_HEAT_CURVE_TARGET_KIND, DEFAULT_HEAT_CURVE_OFFSET_BAND_K, DEFAULT_HEAT_CURVE_PERSISTENT_BAND_K,
+    DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, DEFAULT_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY,
+    DEFAULT_HEAT_CURVE_TARGET_KIND, HEAT_CURVE_KIND_PERSISTENT, HEAT_CURVE_OFFSET_BAND_RANGE_K,
+    HEAT_CURVE_PERSISTENT_BAND_RANGE_K, HEAT_CURVE_PERSISTENT_MIN_DWELL_RANGE_MINUTES,
+    HEAT_CURVE_PERSISTENT_WRITES_PER_DAY_RANGE, HEAT_CURVE_TARGET_KINDS, CONF_ECL110_STATE_TOPIC,
+    CONF_ECL110_QOS, CONF_ECL110_RETAIN, CONF_ECL110_DISPLACE_MIN, CONF_ECL110_DISPLACE_MAX,
+    CONF_ECL110_PID_TIME_CONSTANT, CONF_TARGET_TEMP, CONF_MIN_TEMP, CONF_MAX_TEMP, CONF_COMFORT_TEMP_DAY,
+    CONF_COMFORT_TEMP_NIGHT, CONF_COMFORT_TEMP_DAY_WEEKEND, CONF_COMFORT_TEMP_NIGHT_WEEKEND,
+    CONF_DAY_START_HOUR_WEEKEND, CONF_DAY_END_HOUR_WEEKEND, CONF_HOLIDAY_CALENDAR_ENTITY,
+    CONF_HOLIDAY_DHW_WINDOWS, CONF_HOLIDAY_COMFORT_DAY, CONF_HOLIDAY_COMFORT_NIGHT,
+    CONF_HOLIDAY_DAY_START_HOUR, CONF_HOLIDAY_DAY_END_HOUR, AFTER_SAVE_CLOSE, AFTER_SAVE_MENU,
+    CONF_AFTER_SAVE, COMFORT_TEMP_DAY_SELECTOR_MAX, COMFORT_TEMP_DAY_SELECTOR_MIN,
+    COMFORT_TEMP_NIGHT_SELECTOR_MAX, COMFORT_TEMP_NIGHT_SELECTOR_MIN, CONF_DAY_START_HOUR,
+    CONF_DAY_END_HOUR, CONF_HOUSE_THERMAL_MASS, CONF_HOUSE_HEAT_LOSS_COEFFICIENT, CONF_SLAB_THERMAL_MASS,
+    CONF_SLAB_HEAT_TRANSFER, CONF_HEAT_PUMP_COP_NOMINAL, CONF_COP_ENTITY, CONF_COP_LEARNING_ENABLED, CONF_COP_MAP,
+    CONF_COP_SEES_DHW, CONF_COP_SOURCE, DEFAULT_COP_LEARNING_ENABLED, CONF_COP_MAP_INCLUDES_DEFROST,
+    DEFAULT_COP_MAP, DEFAULT_COP_MAP_INCLUDES_DEFROST, CONF_HEAT_PUMP_MAX_POWER, CONF_HEAT_PUMP_MIN_POWER,
+    CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, CONF_UPPER_FLOOR_THERMAL_MASS, CONF_LOWER_FLOOR_THERMAL_MASS,
+    CONF_UPPER_FLOOR_HEAT_LOSS, CONF_LOWER_FLOOR_HEAT_LOSS, CONF_INTER_ZONE_TRANSFER,
+    CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_BUFFER_TANK_VOLUME, CONF_TANK_ROOM_TEMP,
+    CONF_BUFFER_ROOM_TEMP_ENTITY, COMBI_TANK_CUSTOM, COMBI_TANK_PRESETS, CONF_COMBI_DHW_EFFECTIVENESS,
+    CONF_COMBI_POTABLE_VOLUME_L, CONF_DHW_COMBI_LEGIONELLA_FORCE, CONF_DHW_COMBI_TANK_ENABLED,
+    CONF_DHW_COMBI_TANK_TYPE, DEFAULT_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_POTABLE_VOLUME_L,
+    DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_TYPE,
+    CONF_WINDOW_AREA, POSITIVE_PARAM_FLOOR, CONF_SOLAR_ORIENTATION_FACTOR, CONF_SOLAR_HEAT_GAIN_COEFF,
+    CONF_DHW_TANK_VOLUME, CONF_DHW_SETPOINT, CONF_DHW_SETPOINT_ENTITY, CONF_DHW_MIN_TEMP,
+    CONF_DHW_DAILY_CONSUMPTION, CONF_DHW_COOLING_RATE, CONF_DHW_SCHEDULE_ENABLED, CONF_DHW_WINDOWS,
+    CONF_DHW_WINDOWS_BY_DAY, CONF_DHW_WINDOWS_DAY, CONF_DHW_IDLE_MIN_TEMP, CONF_DHW_LEGIONELLA_ENABLED,
     CONF_DHW_LEGIONELLA_TEMP,
     CONF_DHW_LEGIONELLA_INTERVAL_DAYS,
     CONF_DHW_INLET_TEMP,
@@ -410,6 +336,11 @@ from .const import (
     ROOM_SOURCE_KINDS, ROOM_SOURCE_KIND_NONE, ROOM_SOURCE_SLOTS, ROOM_SOURCE_ZONES, ROOM_SOURCE_ZONE_BOTH,
     CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_A_FLAG_ENTITY,
     CONF_ROOM_SOURCE_B_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY, CONF_ROOM_SOURCE_B_FLAG_ENTITY,
+    CONF_SCENARIO_SAVINGS_ENABLED, DEFAULT_SCENARIO_SAVINGS_ENABLED, CONF_SCENARIO_SOURCE,
+    DEFAULT_SCENARIO_SOURCE, SCENARIO_SOURCES, CONF_SCENARIO_TEMPLATE, DEFAULT_SCENARIO_TEMPLATE,
+    SCENARIO_TEMPLATES, CONF_SCENARIO_FLAT_PRICE, DEFAULT_SCENARIO_FLAT_PRICE, CONF_SCENARIO_SCALE,
+    DEFAULT_SCENARIO_SCALE, CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, CONF_SCENARIO_ENTITY,
+    CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR,
 )
 from . import heat_curve
 from .inputs import number_reading
@@ -465,6 +396,7 @@ from .dhw_schedule import (
     spec_problem as dhw_spec_problem,
 )
 from .freq_control import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE
+from . import scenario_offer
 
 # What the hot-water pages' error text quotes (audit D4-08, #171): the
 # shortest time frame the form accepts, which is one planning step.
@@ -1470,6 +1402,12 @@ class _ByHass(NamedTuple):
     of: Callable[[HomeAssistant, Mapping[str, Any]], Any]
 
 
+class _EntityByHass(NamedTuple):
+    """An entity-selector widget built dynamically from hass and the current config."""
+
+    of: Callable[[HomeAssistant, Mapping[str, Any]], Any]
+
+
 class _P(NamedTuple):
     """One option page: its fallback menu label, and which menu shows it."""
 
@@ -1550,6 +1488,7 @@ _OPTION_PAGES: Final[tuple[_P, ...]] = (
     _P("learning_features", "Advanced learning features", _ADVANCED),
     _P("grid_connection", "Fuse and peak guards", _ADVANCED),
     _P("grid_fees", "Transfer fees and contract", _ADVANCED),
+    _P("scenario_savings", "Scenario savings", _ADVANCED),
     _P("heat_curve", "Heat curve control", _ADVANCED),
     _P("assistant", "AI setup assistant", _ADVANCED),
     # R10-FACTORY-RESET: an action behind a confirmation, not a settings page;
@@ -1642,6 +1581,7 @@ def _room_source_fields() -> tuple[_F, ...]:
 
 #: The heating ceiling and the manual high limit: one water set-point range, °C.
 _WATER_LIMIT_C: Final = _number(FLOW_LIMIT_C_MIN, FLOW_HEAT_C_MAX, 0.5, '°C')
+
 
 #: Every field the options flow presents, in the order each page renders them.
 _OPTION_FIELDS: Final[tuple[_F, ...]] = (
@@ -1931,6 +1871,15 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("grid_fees", CONF_GRID_FEE_RULES, DEFAULT_GRID_FEE_RULES, _multiline_text()),
     _F("grid_fees", CONF_GRID_FEE_ENTITY, _STORED, _entity_of('sensor')),
     _F("grid_fees", CONF_CONTRACT_FIXED_PRICE, DEFAULT_CONTRACT_FIXED_PRICE, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh"))),
+    # -- scenario_savings
+    _F("scenario_savings", CONF_SCENARIO_SAVINGS_ENABLED, DEFAULT_SCENARIO_SAVINGS_ENABLED, bool),
+    _F("scenario_savings", CONF_SCENARIO_SOURCE, DEFAULT_SCENARIO_SOURCE, _select(list(SCENARIO_SOURCES), "scenario_source")),
+    _F("scenario_savings", CONF_SCENARIO_TEMPLATE, DEFAULT_SCENARIO_TEMPLATE, _select(list(SCENARIO_TEMPLATES), "scenario_template")),
+    _F("scenario_savings", CONF_SCENARIO_FLAT_PRICE, DEFAULT_SCENARIO_FLAT_PRICE, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh"))),
+    _F("scenario_savings", CONF_SCENARIO_SCALE, DEFAULT_SCENARIO_SCALE, _number(0, 10, 0.05)),
+    _F("scenario_savings", CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, _ByHass(lambda hass, cur: _number(-10 * money_scale(figure_currency(hass, price_feed(cur))), 10 * money_scale(figure_currency(hass, price_feed(cur))), 0.01, f"{figure_currency(hass, price_feed(cur))}/kWh"))),
+    _F("scenario_savings", CONF_SCENARIO_ENTITY, _STORED, _EntityByHass(lambda hass, cur: scenario_offer.entity_selector(hass, cur))),
+    _F("scenario_savings", CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR, _number(0.001, 1000, 0.01)),
     # -- solar_pv
     _F("solar_pv", CONF_PV_ENABLED, DEFAULT_PV_ENABLED, bool),
     _F("solar_pv", CONF_PV_PEAK_KW, DEFAULT_PV_PEAK_KW, _number(0, 100, 0.1, 'kWp')),
@@ -2122,7 +2071,7 @@ def _flatten_section_input(user_input: dict[str, Any]) -> dict[str, Any]:
 
 
 def _page_schema(
-    step: str, current: dict[str, Any], hass: HomeAssistant
+    step: str, current: dict[str, Any], hass: HomeAssistant, *, include_after_save: bool = True
 ) -> vol.Schema:
     """One option page's schema, queried from the registry.
 
@@ -2143,7 +2092,7 @@ def _page_schema(
         if row.default is _DYNAMIC:
             buckets[group].update(row.widget(current))
             continue
-        widget = row.widget.of(hass, current) if isinstance(row.widget, _ByHass) else row.widget
+        widget = row.widget.of(hass, current) if isinstance(row.widget, (_ByHass, _EntityByHass)) else row.widget
         buckets[group][_field_marker(row, current, hass)] = widget
     fields: dict[Any, Any] = {}
     emitted_group = False
@@ -2157,7 +2106,7 @@ def _page_schema(
             {"collapsed": emitted_group},
         )
         emitted_group = True
-    return _options_schema(fields)
+    return _options_schema(fields) if include_after_save else vol.Schema(fields)
 
 
 def _prefill_row(key: str) -> _F:
@@ -2791,8 +2740,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                 if not user_input.get(CONF_PRICE_ENTITY):
                     errors[CONF_PRICE_ENTITY] = "price_entity_required"
                 else:
-                    self._data.update(user_input)
-                    return await self.async_step_user_sensors()
+                    return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, user_input))
             else:
                 token = user_input.get(CONF_TIBBER_TOKEN)
                 if not token:
@@ -2804,10 +2752,12 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                     elif verdict != "ok":
                         errors[CONF_TIBBER_TOKEN] = "cannot_connect"
                     else:
-                        self._data.update(user_input)
-                        return await self.async_step_user_sensors()
+                        return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, user_input))
 
-        schema = vol.Schema(_user_credentials_fields())
+        fields = _user_credentials_fields()
+        if self._reconfigure_entry is None:
+            fields[vol.Optional(CONF_SCENARIO_SAVINGS_ENABLED, default=False)] = bool
+        schema = vol.Schema(fields)
         if self._reconfigure_entry is not None:
             schema = self.add_suggested_values_to_schema(
                 schema, _in_force(self._reconfigure_entry)
@@ -2817,6 +2767,12 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
             data_schema=schema,
             errors=errors,
         )
+
+    async def async_step_scenario_savings(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Optional setup wizard step for counterfactual Scenario savings."""
+        return cast("ConfigFlowResult", await scenario_offer.run_config_scenario_step(self, user_input, _flatten_section_input, _page_schema))
 
     async def async_step_user_sensors(
         self, user_input: dict[str, Any] | None = None
@@ -3939,6 +3895,12 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             errors[CONF_GRID_FEE_RULES] = fee_problem
         return errors
 
+    async def async_step_scenario_savings(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show and persist the counterfactual Scenario savings options page."""
+        return cast("ConfigFlowResult", await scenario_offer.run_options_scenario_step(self, user_input, _flatten_section_input))
+
     async_step_solar_pv = _registry_step("solar_pv")
 
     async_step_away = _registry_step("away")
@@ -4096,6 +4058,7 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "grid": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._peak_tariff_errors, finish=_peak_window_as_int),
     "grid_connection": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._silent_window_errors),
     "grid_fees": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._grid_fee_errors, finish=_apply_dso_catalog),
+    "scenario_savings": partial(_registry_save, check=lambda flow, submit, stored: scenario_offer.async_validate_scenario_input(flow, submit, stored)),
     "solar_pv": partial(_registry_save, check=_pv_forecast_errors),
     "away": _registry_save,
     "learning": _registry_save,
