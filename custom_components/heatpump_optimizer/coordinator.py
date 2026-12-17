@@ -4372,9 +4372,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # #1067: what a direct plant's priced flow is read against (inert off).
             "flow_curve_bias": self._flow_bias.bias_k,
             "flow_curve_indoor_target": self.target_temperature,
-            **self._flow_bias.charge_fields(charge_offset_priors(
-                bool(ctx._config.heat_pump_supply_temp_entity), ctx._thermal_params.dhw_store.combi,
-                ctx._thermal_params.pump_max_outlet_c)),
+            **self._flow_bias.charge_fields(charge_offset_priors(bool(ctx._config.heat_pump_supply_temp_entity), ctx._thermal_params.dhw_store.combi, ctx._thermal_params.pump_max_outlet_c)),
         }
 
     def _dhw_plan_fields(self, now: datetime) -> dict[str, Any]:

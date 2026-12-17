@@ -341,11 +341,12 @@ class FlowCurveBias:
         that is nothing of the kind -- the exact failure the horizons in
         ``INPUT_MAX_AGE_MINUTES`` exist to prevent.
         """
-        return {
-            "bias_k": round(float(self.bias_k), 4),
-            "samples": int(self.samples),
-        } | {name: w.as_dict() for name, w in (("charge_space", self.charge_space), ("charge_dhw", self.charge_dhw))
-             if w.samples}
+        out: dict[str, Any] = {"bias_k": round(float(self.bias_k), 4), "samples": int(self.samples)}
+        if self.charge_space.samples:  # written only once sampled: an unsampled store keeps its document
+            out["charge_space"] = self.charge_space.as_dict()
+        if self.charge_dhw.samples:
+            out["charge_dhw"] = self.charge_dhw.as_dict()
+        return out
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> "FlowCurveBias":
