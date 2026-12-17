@@ -2971,7 +2971,7 @@ async def options_advanced_pages():
         "happy",
         "hybrid source with wood off and mixing valve saves",
         (_hy_saved.get("data") or {}).get(const.CONF_HYBRID_SOURCE_ENABLED) is True
-        and shows_menu(_hy_menu, "advanced")
+        and shows_menu(_hy_menu, "menu_heating_building")
         and entry_ok.options.get(const.CONF_HYBRID_SOURCE_ENABLED) is True,
         f"data={(_hy_saved.get('data') or {}).get(const.CONF_HYBRID_SOURCE_ENABLED)!r} "
         f"opts={entry_ok.options.get(const.CONF_HYBRID_SOURCE_ENABLED)!r}",
