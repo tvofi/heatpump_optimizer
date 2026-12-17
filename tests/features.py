@@ -15655,8 +15655,7 @@ R.check(
 )
 R.check(
     "the learning menu offers the reset, labelled by the translations",
-    "factory_reset" in _fr_flow.settings_index.menu_children(
-        _fr_flow._MENU_NODES, "menu_learning_system")
+    "factory_reset" in _fr_flow.settings_index.menu_children(_fr_flow._MENU_NODES, "menu_learning_system")
     and all(_fi_json.loads(_FrPath(p).read_text())["options"]["step"]["menu_learning_system"]["menu_options"].get("factory_reset")
             for p in ("custom_components/heatpump_optimizer/strings.json",
                       *(f"custom_components/heatpump_optimizer/{c}" for c in SHIPPED_CATALOGUES))),
