@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_price.py:space_heat_cops RETURN_DEL e91730f0",
+  "killed_by": "tests/plan_view.py",
+  "old": "    return derated_cops(list(result.space_cop or ()), plan_partload(thermal_params, result, partload_at))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
+}
