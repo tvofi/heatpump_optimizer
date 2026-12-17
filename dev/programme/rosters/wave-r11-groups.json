@@ -19669,7 +19669,8 @@
    "carry": [
     "From r11-owner-topology-role-slots, body item 8c0e5004: Pre-existing, not moved by this diff: 17 of the 21 earlier slots accept more domains than their options picker offers. For example, temperature slots accept `number`/`input_number` and the picker only `sensor`; `heat_pump_switch_entity` accepts `input_boolean`/`climate` and the picker only `switch`. The card can assign what the options page never offers. Found by comparing `config_flow._OPTION_FIELDS` filters with `ASSIGNABLE_KEYS`. `tests/entities.py` now pins the picker set \u2286 the slot set, which holds. Carry: R11-OPTIONS-FLOW-CONSOLIDATION (items 8c0e5004)",
     "From r11-ai-setup-assistant-p3, body item 632d40ca: design/r11-options-flow-consolidation re-homes the options assistant page; whichever merges second re-runs the page-schema floor-vs-typed check (`tests/assistant.py` `test_ai_task_transport`) after its merge. Carry: R11-OPTIONS-FLOW-CONSOLIDATION (items 632d40ca)",
-    "From r11-owner-topology-4321-hh-1217, body item dc8bdb95: No mixing-valve position feedback key exists. The owner\u2019s dashboard maps the snake-case form of mixing valve position entity; adding the key in the mixing-valve family is a new stored option key, the options flow\u2019s seam. Carry: R11-OPTIONS-FLOW-CONSOLIDATION (items dc8bdb95)"
+    "From r11-owner-topology-4321-hh-1217, body item dc8bdb95: No mixing-valve position feedback key exists. The owner\u2019s dashboard maps the snake-case form of mixing valve position entity; adding the key in the mixing-valve family is a new stored option key, the options flow\u2019s seam. Carry: R11-OPTIONS-FLOW-CONSOLIDATION (items dc8bdb95)",
+    "From r11-options-flow-consolidation-4324-mm2-1217, body item 1ff25902: Received from #4325's merge verdict (`refs/heads/probe/rev-4325-8d05bab9` `3fbd6a7507`): an AI Task entity that loses availability between render and submit had its error keyed on `ai_task_entity` in `OptionsAssistantMixin.async_step_assistant` and `ConfigAssistantMixin.async_step_assistant_setup_ai_task`, a field the re-render omits, so no message showed. Built here (`019465be49`, `## Head`). Carry: R11-OPTIONS-FLOW-CONSOLIDATION (items 1ff25902)"
    ]
   },
   {
@@ -20160,7 +20161,11 @@
     "note": "cut 2026-12-17 by the orchestrator under mandate 7761231887 to receive R11-OWNER-TOPOLOGY-ROLE-SLOTS carries 0 and 1 (items 97efb1e4, df55a259)"
    },
    "issues": [],
-   "fixes": []
+   "fixes": [],
+   "carry": [
+    "From r11-options-flow-consolidation-4324-mm2-1217, body item 7e3d8ff8: From R11-OWNER-TOPOLOGY-ROLE-SLOTS (orchestrator NOTE 1): no mixing-valve position feedback option key exists; adding one is a new stored option key, which the decoupling ruling keeps out of this group. R11-OWNER-TOPOLOGY-ROLE-SLOTS is carries-open and `carry_audit.py check --pr-group R11-OPTIONS-FLOW-CONSOLIDATION` lists no live group after this one. Carry: R11-OWNER-ROLE-SLOT-PICKERS (orchestrator ruling 2026-12-17: the new group receives the option-key question) (items 7e3d8ff8)",
+    "From r11-options-flow-consolidation-4324-mm2-1217, body item c709805f: Carry 0 (roster, from R11-OWNER-TOPOLOGY-ROLE-SLOTS body item 8c0e5004): 17 of 21 earlier slots accept more domains than their options picker offers (`_OPTION_FIELDS` selector filters against `ASSIGNABLE_KEYS`). Not built here: widening a picker changes which entities an options page offers, a selector decision this diff does not touch (every `_OPTION_FIELDS` row is unchanged, under the owner decoupling ruling 2026-12-16), and narrowing a slot removes a card assignment; either needs that seam's choice of direction, and R11-OWNER-TOPOLOGY-ROLE-SLOTS is carries-open with no live group after this one (same audit). Carry: R11-OWNER-ROLE-SLOT-PICKERS (orchestrator ruling 2026-12-17: pickers widen to slot domains, slots never narrow) (items c709805f)"
+   ]
   }
  ]
 }
