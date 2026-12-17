@@ -596,6 +596,40 @@ R.check(
     and not any(e._attr_translation_key == "duty_step" for e in sensors),
     f"{len(_duty_all)} vs {len(sensors)}: {[e._attr_translation_key for e in duty_sensors]}",
 )
+# R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001): the second heat source diagnostic sensor exists only when
+# hybrid_source_enabled is on (null control leaves default 62 sensors untouched). Registered even
+# on D7-refused stored layouts so the diagnostic sensor explains the refusal.
+_hy_sensor_fc = FakeCoordinator({
+    **DATA,
+    "hybrid_source": {
+        "status": "active", "refusal": None, "freeze_reason": "delivering",
+        "space_learning_frozen": True, "available": True, "availability_reason": None,
+        "enabled": True, "manual": False, "cost_per_kwh": 0.25, "cheaper": True,
+        "cheaper_hour_count": 1, "cheaper_steps": [True], "step_cheaper": ["source"],
+        "pump_heat_cost": [0.4], "planned_source_kwh": 2.0, "planned_pump_heat_kwh": 3.0,
+        "fuel_cost": 0.5, "source_alone_cost": 1.25,
+    },
+})
+_hy_sensor_fc._config = {"hybrid_source_enabled": True}
+_hy_sensor_all = collect(sensor, coordinator=_hy_sensor_fc)
+hybrid_sensors = [e for e in _hy_sensor_all if e._attr_translation_key == "hybrid_source"]
+_hy_ref_fc = FakeCoordinator({
+    **DATA,
+    "hybrid_source": {"status": "refused", "refusal": "hybrid_needs_valve", "freeze_reason": "refused_unmodelled", "space_learning_frozen": True},
+})
+_hy_ref_fc._config = {"hybrid_source_enabled": True, "mixing_valve_mode": "none"}
+_hy_ref_sensors = [e for e in collect(sensor, coordinator=_hy_ref_fc) if e._attr_translation_key == "hybrid_source"]
+R.check(
+    "hybrid_source_enabled adds HybridSourceSensor on modelled and refused layouts; null control holds none",
+    len(_hy_sensor_all) == len(sensors) + 1 and len(hybrid_sensors) == 1
+    and hybrid_sensors[0].entity_category == "diagnostic"
+    and hybrid_sensors[0].native_value == "active"
+    and hybrid_sensors[0].extra_state_attributes.get("freeze_reason") == "delivering"
+    and len(_hy_ref_sensors) == 1 and _hy_ref_sensors[0].native_value == "refused"
+    and _hy_ref_sensors[0].extra_state_attributes.get("refusal") == "hybrid_needs_valve"
+    and not any(e._attr_translation_key == "hybrid_source" for e in sensors),
+    f"{len(_hy_sensor_all)} vs {len(sensors)}: {[e._attr_translation_key for e in hybrid_sensors]}",
+)
 # R11-OUTSIDE-ROOMS-P2: the floor lift the last solve was given rides the spread sensor.
 _ROOM_LIFT = {"size": 0.5, "entity": "climate.a", "gate": None}
 _room_lift_coord = FakeCoordinator({**DATA, "rooms": {**_ROOM_BLOCK, "lift": _ROOM_LIFT}})
@@ -14641,7 +14675,7 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors)]
+    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors, *hybrid_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
     + [("switch", s) for s in (*switches, *hybrid_switches)]
@@ -45440,6 +45474,7 @@ _egb3_resolve = {
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
     "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now())": ("scenario_offer", "grid_view_bundle"),
+    "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, thermal_model=self._thermal_model, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
 _egb3_inline = {"two_tank", "view()", "data"}
 
@@ -46021,6 +46056,7 @@ _egb3_slice_producers = [("coordinator", v) for v in (
     "_thermal_view", "_dhw_view", "_learning_view", "_measurement_view", "_grid_view",
     "_ecl110_view", "_external_heat_view", "_input_health_view", "_mixing_valve_view",
     "_plan_settings_view")] + [("away", "as_dict"), ("disinfection", "view"),
+                              ("hybrid_source", "coordinator_payload"),
                               ("coordinator", "_energy_totals_view")]
 _egb3_payload_bases = _egb3_bases("Payload")
 _egb3_returns = {

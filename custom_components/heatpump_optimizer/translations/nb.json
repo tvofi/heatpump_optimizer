@@ -2821,6 +2821,44 @@
       },
       "indoor_temperature_predicted": {
         "name": "Innetemperatur (predikert)"
+      },
+      "hybrid_source": {
+        "name": "Ekstra varmekilde",
+        "state": {
+          "active": "Aktiv",
+          "standby": "I beredskap",
+          "no_cost": "Ingen pris",
+          "disabled": "Deaktivert",
+          "manual": "Manuell styring",
+          "cooling": "Kjølemodus",
+          "off": "Av for sesongen",
+          "unknown": "Tilgjengelighet ukjent",
+          "stale": "Tilgjengelighet utdatert",
+          "refused": "Ikke kompatibel med oppsettet"
+        },
+        "state_attributes": {
+          "refusal": {
+            "name": "Hvorfor oppsettet ikke modellerer kilden",
+            "state": {
+              "hybrid_needs_valve": "Krever en strupende shuntventil",
+              "hybrid_direct_slab": "Underetasjen mates direkte uten shuntventil",
+              "hybrid_two_tank": "Totanksoppsett med fireveisventil modelleres ikke",
+              "hybrid_slab_shunt": "Separat gulvshunt modelleres ikke",
+              "hybrid_with_wood": "Ikke kompatibel med vedfyring"
+            }
+          },
+          "freeze_reason": {
+            "name": "Hvorfor romlæring er frosset",
+            "state": {
+              "delivering": "Frosset: kilden leverte varme i forrige intervall",
+              "manual": "Frosset: manuell styring er på, så kildevarmen er ukjent",
+              "unknown": "Frosset: sesongbryterens tilstand er ukjent",
+              "stale": "Frosset: sesongbryterens tilstand er utdatert",
+              "unreplayed": "Frosset: kilden er tilgjengelig og intervallet er ikke spilt av ennå",
+              "refused_unmodelled": "Frosset: lagret modus kan ikke modelleres på dette oppsettet mens bryteren er på og kilden tilgjengelig"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {

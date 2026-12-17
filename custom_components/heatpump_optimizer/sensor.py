@@ -22,7 +22,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import duty_ledger, duty_switch, narrative, pump_arbiter, room_history, room_record
+from . import duty_ledger, duty_switch, hybrid_source, narrative, pump_arbiter, room_history, room_record
 from . import topology
 from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE, COP_REFUSED_LEARNING_OFF
 from .const import (
@@ -289,6 +289,8 @@ async def async_setup_entry(
     # The duty ledger runs while the pump duty option is not off; changing it reloads the entry.
     if pump_arbiter.duty_mode(coordinator.effective_config) != pump_arbiter.DUTY_OFF:
         entities.append(DutyStepSensor(coordinator, entry))
+    if hybrid_source.configured(coordinator.effective_config):
+        entities.append(HybridSourceSensor(coordinator, entry))
 
     async_add_entities(entities)
 
@@ -1002,6 +1004,25 @@ class DutyStepSensor(HeatPumpOptimizerSensorBase):
         return {**self._log[-1], "counts": dict(Counter(r["verdict"] for r in self._log if r["start"][:10] == day))} if day else {}
 
 
+class HybridSourceSensor(HeatPumpOptimizerSensorBase):
+    """Status and diagnostics of the hybrid second heat source (#4001)."""
+    _attr_device_class, _attr_entity_category = SensorDeviceClass.ENUM, EntityCategory.DIAGNOSTIC
+    _attr_options, _key, _attr_translation_key = list(hybrid_source.STATES), "hybrid_source", "hybrid_source"
+    _unrecorded_attributes = frozenset({"pump_heat_cost", "cheaper_steps", "step_cheaper"})
+
+    @property
+    def available(self) -> bool:
+        return bool(super().available and isinstance(self._data().get("hybrid_source"), Mapping))
+
+    @property
+    def native_value(self) -> str | None:
+        return hybrid_source.sensor_value(self._data())
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return hybrid_source.sensor_attrs(self._data())
+
+
 class ScheduleSensor(HeatPumpOptimizerSensorBase):
     """The raw solve, step by step. **Deprecated**; use
     ``optimization_schedule_steps`` (#558 D6).
@@ -1515,6 +1536,9 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             # The space plan's current-step drivers (R10-WHY-NOW-WIDGET):
             # card-only, and new at every step.
             "why_now",
+            # The second heat source's diagnostic block (#4001): card-only,
+            # and its per-step lists change at every replan.
+            "hybrid_source",
         }
     )
     _plan_key: str = ""
@@ -1703,9 +1727,9 @@ class SpaceHeatingPlanSensor(_PlanSensorBase):
         """The plan's attributes, and the current step's why-now drivers
         (R10-WHY-NOW-WIDGET): absent while the plan has none, the card's
         "no data"."""
-        attrs = super().extra_state_attributes
-        why_now = self._data().get("why_now")
-        return {**attrs, "why_now": why_now} if why_now else attrs
+        attrs, d = super().extra_state_attributes, self._data()
+        extra = {k: v for k in ("why_now", "hybrid_source") if (v := d.get(k))}
+        return {**attrs, **extra} if extra else attrs
 
 
 class DHWHeatingPlanSensor(_DHWEntityMixin, _PlanSensorBase):

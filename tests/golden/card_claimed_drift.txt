@@ -19,11 +19,16 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.13
+# claims-for: 10.4.14
 #
-# v10.4.13: AI setup assistant part 2. The stamp empties the list; the
+# v10.4.14: second heat source sensor with diagnostics, summary and heat-price series. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+
+# R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, @Markus8510): third comparison heat-price
+# series (heat_source). Every rendered card state's <style> gains its colour token
+# (--hpo-series-heat_source); charts and chips are unchanged without heat_source_price
+# (hiddenByDefault + chipNeedsData). editor_schema adds the heat_source toggle, off.
 
 # R11-OUTSIDE-THERMAL-PRICE (#4167, requested by rasenschachmatt): the heat price
 # series heat_space and heat_dhw. Every state's <style> gains their two colour
