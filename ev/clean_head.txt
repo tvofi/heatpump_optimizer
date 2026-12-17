@@ -1,0 +1,4 @@
+ALL 143 FEATURE CHECKS (inputs) PASSED
+features_inputs rc=0
+ALL 249 FEATURE CHECKS (MODEL SEAM) PASSED
+features_model rc=0
