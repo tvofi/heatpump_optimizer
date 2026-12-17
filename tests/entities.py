@@ -17160,6 +17160,7 @@ class _StartupHass(FakeHass):
         super().__init__()
         self.tracked: list[str] = []
         self.background: list[str] = []
+        self.names: list[str] = []
         self.running: list = []
 
     def async_create_task(self, coro, name=None, eager_start=True):
@@ -17169,6 +17170,7 @@ class _StartupHass(FakeHass):
 
     def async_create_background_task(self, coro, name, eager_start=True):
         self.background.append(coro.__qualname__)
+        self.names.append(name)
         task = asyncio.get_running_loop().create_task(coro)
         self.running.append(task)
         return task
@@ -17182,19 +17184,39 @@ class _StartupHass(FakeHass):
 
 
 async def _startup_setup():
-    """Set an entry up and let every background task it launched land."""
+    """Set an entry up and let every background task it launched land; then an
+    input returning, and a request landing on a running solve (its trailing
+    refresh), each while Home Assistant is still starting."""
+    from heatpump_optimizer import solve_gate as _su_gate
+
     hass = _StartupHass()
     entry = FakeEntry(data={**_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home"})
     _seed_prices(hass)
+
+    async def settle():
+        while any(not t.done() for t in hass.running):
+            await asyncio.gather(*hass.running, return_exceptions=True)
+
     await ha_setup_entry(integration, hass, entry)
     light = entry.runtime_data.data is not None and not hass.background[1:]
-    while any(not t.done() for t in hass.running):
-        await asyncio.gather(*hass.running, return_exceptions=True)
+    await settle()
+    coord, steps = entry.runtime_data, {}
+    mark = len(hass.names)
+    coord._input_returns.request()
+    await settle()
+    steps["input return"] = hass.names[mark:]
+    mark = len(hass.names)
+    coord._refresh_task = asyncio.current_task()
+    await coord.async_request_refresh()  # lands on a running solve: absorbed
+    coord._refresh_task = None
+    await coord.async_refresh()  # that solve ends; the trailing refresh follows it
+    await settle()
+    steps["trailing"] = hass.names[mark:]
     await ha_unload_entry(integration, hass, entry)
-    return hass, light
+    return hass, light, steps
 
 
-_su_hass, _su_light = asyncio.run(_startup_setup())
+_su_hass, _su_light, _su_steps = asyncio.run(_startup_setup())
 _su_refresh = ("async_refresh", "_async_refresh", "async_request_refresh", "_handle_timer_finish")
 R.check(
     "HOTFIX-STARTUP-TRACKED: setting an entry up schedules no refresh among the tasks "
@@ -17203,6 +17225,18 @@ R.check(
     not [q for q in _su_hass.tracked if q.rsplit(".", 1)[-1] in _su_refresh]
     and "DataUpdateCoordinator.async_refresh" in _su_hass.background,
     f"tracked={_su_hass.tracked} background={_su_hass.background}",
+)
+R.check(
+    "HOTFIX-STARTUP-TRACKED: an input returning while Home Assistant starts asks for its "
+    "refresh through an entry background task",
+    _su_steps["input return"][:1] == ["heatpump_optimizer_refresh"],
+    str(_su_steps),
+)
+R.check(
+    "HOTFIX-STARTUP-TRACKED: a request landing on a running solve is followed by one "
+    "trailing refresh, launched as an entry background task",
+    _su_steps["trailing"] == ["heatpump_optimizer_refresh"],
+    str(_su_steps),
 )
 R.check(
     "HOTFIX-STARTUP-TRACKED null control: the light first refresh is still awaited "
@@ -46593,6 +46627,11 @@ _R11_LOGGER_HANDOVERS = {
     # only on the success -> failure transition (its last_update_success
     # latch) and at INFO on recovery, so it cannot flood.
     ("coordinator.py", "_LOGGER -> super().__init__"): 1,
+    # The request-refresh debouncer built with the background flag: upstream's
+    # coordinator hands this same logger to the same class when none is passed,
+    # and helpers/debounce.py logs through it only an unexpected exception
+    # from the refresh job, which the coordinator's own refresh catches.
+    ("coordinator.py", "_LOGGER -> Debouncer"): 1,
     # Prose docstrings that name a logger, each by the hash of its exact text,
     # so a reworded or replaced one is read again: none is a program any
     # evaluator runs (R11 #3729 round 6).
