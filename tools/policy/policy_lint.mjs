@@ -6927,7 +6927,8 @@ const AUTOFIX_BOT_COMMITS = {
   name: 'github-actions[bot]',
   email: '41898282+github-actions[bot]@users.noreply.github.com',
   messages: {
-    'ci: re-record closures': { paths: ['tests/closures.json'], mayAdd: true },
+    // tests/closures_recorded/: one recording per script (tests/closure.py RECORDED_REL).
+    'ci: re-record closures': { paths: ['tests/closures.json', 'tests/closures_recorded/'], mayAdd: true },
     'ci: drop inherited claims': {
       paths: ['tests/golden/claimed_drift.txt', 'tests/golden/card_claimed_drift.txt'], mayAdd: false },
     // A path ending in `/` is a directory the commit may add files under
