@@ -3071,13 +3071,13 @@
     "From #4329, body item 0a7807da: Follow-up: the real-Home-Assistant lane `tests / nightly-ha (floor)` and `(stable)` are red at this head on `a9:no_growth` (`ceiling tasks=1 ...; max t/l/s=3/47/19`). On PR #4324's head 2b6a7aaf the same check reads `max t/l/s=1/47/19`, ok. The likely mechanism is the one this PR introduces. `_async_check_a9` samples `asyncio.all_tasks` after `async_reload` plus `hass.async_block_till_done()`, which waits on tracked tasks only. The reloaded entry's first solve (an entry background task, plus the debouncer's background job) is now still in flight when the sample is taken, where before the tracked job was awaited first. A bounded in-flight solve (+2) fits this better than a leak, which would grow with each of the 5 reloads. I could not see the per-sample series; it is not in the log, only its max. `nightly-ha` is not in `merge_train.py owed-reds`, so it neither blocks nor owes an answer. Once this merges, main's Nightly runs the lane and will go red unless the lane waits for background tasks before sampling (for example `async_block_till_done(wait_background_tasks=True)` at the a9 samples), or unless it counts only the integration's tracked tasks. Control to carry: the lane's a9 must stay red under a planted per-reload task leak after the change. Carry: R11-CLOSEOUT-CLEANUP (items 0a7807da)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "commit": "66464081cbb2fb07db21bf3be5dbd23a74affdd4",
     "branch": "fix/r11-closeout-cleanup-p2",
     "last_step": null,
     "next_step": "part 2 of 3, at round end after every other round-11 group is closed: its pending carries (the closeout carries the recut of 2026-12-02 left here, the class-issue re-run among them), then the closeout instrument run its brief names",
     "note": "created 2026-11-15 by the round-11 orchestrator on tvofi's ruling; supersedes R10-CLOSEOUT-CLEANUP | set-files files ['tools/audit/seat/closeout.py', 'tools/audit/seat/prune_refs.py'] -> ['tools/audit/seat/closeout.py', 'tools/audit/seat/prune_refs.py', 'tools/audit/seat/round_metrics.py', 'tools/audit/seat/round_metrics_selftest.py', 'tools/audit/seat/loop_ledger.py', 'tools/audit/check_scopes.py', 'dev/governance/decisions/0018-objective-function.md']",
-    "pr": null
+    "pr": 4334
    }
   },
   {
@@ -19022,9 +19022,9 @@
    "brief": "Owner item, design first (designer.md, decision 0014). Owner ask (tvofi, 2026-12-13): an opt-in scenario savings column (user-facing name \"Scenario savings\") of hypothetical savings for each month on the card's savings tab. Offered (off by default) during initial setup, configurable later in the options/config flow, and toggleable directly on the card's savings tab. The column is fed by one of two sources: (a) a configurable price-scenario template this group builds, with several hypothetical scenarios (for example a flat price, a scaled or offset copy of the actual day-ahead series, or a user-supplied price entity), or (b) the owner's public integration ha-nuclear-whatif (https://github.com/tvofi/ha-nuclear-whatif), which publishes hypothetical Nordic day-ahead prices. Hypothetical savings are computed by re-pricing each month's actual consumption and plan under the scenario prices, with the same savings definition the tab already uses. User documentation describes both sources, the setup/config/card toggles, and what the column does and does not mean. NEUTRALITY (owner, binding): the nuclear integration is one selectable price scenario, never an opinion; nothing in code, strings, docs, the PR or commits states or implies a view on it (CLAUDE.md 'What the repository may carry'); it is described only by what it provides. GENERALIZATION (owner 12-04): the design carries a D12 combination matrix (single/two-zone, DHW/combi/none, price feeds incl. none, missing scenario entity, partial months) and a null control: with the option off, the tab, store and diagnostics are byte-identical to today. The existing what-if code and strings (const.py, coordinator.py, R11-D4-WHATIF-REFUSED-TEXT) are an unrelated feature: do not reuse or extend them, and choose names, keys and strings that cannot be confused with them. APPROVED ADDITION (owner ruling, tvofi, 2026-12-13: \"Do it as you recommend, in the group that already owns this. Clearly describe it as an example of a scenario saving source and clearly label it as hypothetical/counterfactual.\"): the setup step and the Scenario savings settings offer ha-nuclear-whatif as one example of a scenario savings source. (1) The text describes it as an example source. (2) It labels that source's figures as hypothetical and counterfactual wherever the offer or the figures appear. (3) It states plainly that the source is the owner's own integration. (4) The offer is off by default, made once, and a no is remembered; nothing that works today depends on it. (5) Install goes through the user's own Home Assistant marketplace, using its redirect link to the integration's listing with the install button, 1 to 3 clicks; an install without the marketplace gets a plain link to the install instructions; this integration never downloads or installs another integration's code itself. (6) After a restart, the integration detects the installed ha-nuclear-whatif and offers to connect it; no data flows before the user opts in. (7) The design states the data contract between the two integrations, the D12 combination matrix with a null control (declining changes nothing), and every user-facing string in all six languages. (8) The design confirms and cites the current Home Assistant marketplace rules on integrations offering other integrations. Ordering: after R11-AI-SETUP-ASSISTANT, whose part 1 (#4271) owns the setup save table.",
    "carry": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r11-owner-scenario-savings",
-    "commit": null,
+    "commit": "0fb5ed843b38c21ae7664ccf79678301867e92b0",
     "last_step": null,
     "pr": 4298,
     "next_step": "designer (opus, cloud) -> design/R11-OWNER-SCENARIO-SAVINGS, then design review",
@@ -19906,7 +19906,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "pr": null,
+    "pr": 4331,
     "next_step": "designer on fable after R11-OWNER-TOPOLOGY-ROLE-SLOTS merges; design review before the fixer",
     "note": "added 2026-12-15 on owner direction; folded in, not started; overlap admitted (R11-AI-SETUP-ASSISTANT-P3, R11-OPTIONS-FLOW-CONSOLIDATION, R11-DOCS-TRUTH-AUDIT, R11-OWNER-TOPOLOGY-ROLE-SLOTS): owner order 2026-12-15: fold in, not started"
    },
@@ -20018,7 +20018,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "pr": null,
+    "pr": 4333,
     "next_step": "designer on fable after R11-OUTSIDE-WOOD-MASONRY-HEATER merges; design review before the fixer",
     "note": "added 2026-12-15 on owner direction; checked against open groups, none fits; folded in, not started; overlap admitted (R11-OUTSIDE-WOOD-MASONRY-HEATER-P2, R11-OPTIONS-FLOW-CONSOLIDATION, R11-DOCS-TRUTH-AUDIT): owner order 2026-12-15: fold in, not started"
    },
