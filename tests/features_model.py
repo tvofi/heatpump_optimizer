@@ -4442,4 +4442,89 @@ _vd_f = [_tr_vs.valve_flow_set(_vd_p, None, -5.0, 0.3, _tr_vs.valve_ua(_vd_p), 0
 R.check("a direct-slab valve's flow set drops with the room heat: (1, 1) kW sits under none",
         _vd_p.slab_fed_direct and _vd_f[1] < _vd_f[0], f"{_vd_f}")
 
+# Every call site that carries the room heat (#4301): each check drives the function holding the line, with 0.8 kW a zone.
+_rh = np.full((96, 2), 0.8)
+_rh_cold = np.full(96, -5.0)
+_rh_o = _tr_optimizer(None)
+_rh_tc = [_rh_o._terminal_cost(np.ones(96), _rh_cold, None, None, None, rk)[0](*[np.array([v]) for v in (20.0, 20.0, 20.0, 20.0, 80.0)])
+          for rk in (None, _rh)]
+R.check("the terminal cost prices less unstored heat once room heat lowers its settlement caps",
+        _rh_tc[1] < _rh_tc[0] - 1e-6, f"{_rh_tc}")
+
+
+from contextlib import suppress as _rh_suppress  # noqa: E402
+
+
+class _RhStop(Exception):
+    pass
+
+
+def _rh_solve(opt, name, room):
+    """The arguments the solve hands ``opt.<name>``, stopped at that call."""
+    seen = []
+
+    def spy(*a, **k):
+        seen.append((a, k))
+        raise _RhStop
+    with mock.patch.object(opt, name, spy), _rh_suppress(_RhStop):
+        opt.optimize(inputs=_tr_opt.SolveInputs(
+            state=_tr_state(False), start_time=datetime(2026, 1, 5),
+            forecast=_tr_opt.ForecastSeries(prices=np.linspace(1.0, 2.0, 96), outdoor_temps=_rh_cold, room_heat_kw=room)))
+    return seen[0]
+
+
+_rh_term = _rh_solve(_rh_o, "_terminal_cost", _rh)[0]
+R.check("the solve's objective builds its terminal cost with the horizon's room heat",
+        len(_rh_term) == 6 and np.array_equal(_rh_term[5], _rh), f"{_rh_term[5:]}")
+_rh_dhw = [_rh_solve(_tr_optimizer(None, dhw_enabled=True), "_settle_horizon", rk)[1]["dhw_caps"]["slab"] for rk in (None, _rh)]
+R.check("the hot-water solve settles against caps that room heat lowers: the slab's sits under none",
+        _rh_dhw[1] < _rh_dhw[0] - 1e-6, f"{_rh_dhw}")
+
+
+def _rh_settle(rk):
+    h = SimpleNamespace(outdoor_temps=_rh_cold, humidity=None, room_heat_kw=rk, money_prices=None, initial_state=None)
+    with mock.patch.object(_rh_o, "_deferred_energy_cost", lambda *a, caps, **k: caps["slab"]), \
+            mock.patch.object(_rh_o, "_start_gap_cost", lambda *a, **k: 0.0):
+        return _rh_o._settle_horizon(h, None, None, None, None, 0.0)
+
+
+_rh_set = [_rh_settle(rk) for rk in (None, _rh)]
+R.check("the end-of-horizon settlement books the horizon's room heat into its caps",
+        _rh_set[1] < _rh_set[0] - 1e-6, f"{_rh_set}")
+
+# The tank's charge ceiling rises once room heat carries the house: through the caps and on its own.
+_rh_bo = _tr_optimizer(None, buffer_tank_volume=750.0, buffer_max_temp=90.0)
+with mock.patch.object(_rh_bo.model, "marginal_cop", lambda *a, store_temp, **k: 0.002 * (90.0 - store_temp)):
+    _rh_ceil = [_rh_bo._settlement_caps(np.full(96, 5.0), room_heat_kw=rk)["buffer"] for rk in (None, np.full((96, 2), 3.0))]
+    _rh_ceil_own = [_rh_bo._buffer_charge_ceiling(5.0, None, rk) for rk in (None, (3.0, 3.0))]
+R.check("room heat raises the buffer's charge ceiling, in the settlement caps and in the ceiling itself",
+        _rh_ceil[1] > _rh_ceil[0] + 1.0 and _rh_ceil_own[1] > _rh_ceil_own[0] + 1.0, f"{_rh_ceil} {_rh_ceil_own}")
+
+# Scalar and batch walks agree with room heat, at one sub-step and at many, and the room ends warmer for it.
+_rh_bad, _rh_warm = [], []
+for _rh_plant in ("one zone, valve", "two zones, valve"):
+    for _rh_dt in (0.25, 4.0):
+        _rh_m, _rh_pw = _CmTM(_tr_params(None, **_TR_PLANTS[_rh_plant])), np.full(_TR_W, 3.0)
+        _rh_w = replace(_tr_weather, room_heat_kw=np.full((_TR_W, 2), 0.8))
+        _rh_sc = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _rh_w, dt_hours=_rh_dt)
+        _rh_b = _rh_m.simulate_trajectory_batch(_tr_state(False), _rh_pw[None], _rh_w, dt_hours=_rh_dt)
+        _rh_none = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _tr_weather, dt_hours=_rh_dt)
+        _rh_bad += [(_rh_plant, _rh_dt, k) for i, k in enumerate(("room", "slab", "upper", "lower", "buffer", "refused"))
+                    if not np.array_equal(_rh_sc[i], _rh_b[k][0])]
+        _rh_warm.append(_rh_sc[0][-1] > _rh_none[0][-1] + 1e-3 and (_rh_m._substeps_and_loss(0.0, 0.0, _rh_dt)[0] > 1) == (_rh_dt > 1.0))
+R.check("with room heat the scalar walk equals the batch walk, valved one and two zones, one sub-step and many",
+        not _rh_bad and all(_rh_warm), f"{_rh_bad} {_rh_warm}")
+
+# A metered step and the single-zone valve law take the room heat too.
+_rh_mm = _CmTM(_tr_params(None, **_TR_PLANTS["two zones, valve"]))
+_rh_met = [_rh_mm.simulate_step(_tr_state(False), 3.0, -5.0, 0.0, 0.0, 0.0, 0.25, house_heat_kw=1.0, room_heat_kw=rk)
+           for rk in (None, (0.8, 0.8))]
+R.check("a metered step still warms the zones with room heat",
+        _rh_met[1].upper_floor_temperature + _rh_met[1].lower_floor_temperature
+        > _rh_met[0].upper_floor_temperature + _rh_met[0].lower_floor_temperature + 1e-3,
+        f"{[(s.upper_floor_temperature, s.lower_floor_temperature) for s in _rh_met]}")
+_rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
+_rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
+R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
