@@ -1,0 +1,2 @@
+  FAIL R11-SCEN-OFF-1: offer declined reads zero scenario states, registers no backfill runtime and spawns no backfill  [pend={'scenario_price': None} reads=['sensor.nw_eur', 'sensor.nw_eur'] rt=[] unload=0 spawn=[]]
+1 of 793 FEATURE CHECKS (surface) FAILED
