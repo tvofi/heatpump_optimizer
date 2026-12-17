@@ -1,0 +1,1 @@
+ack 1 1797537882 STOP Orchestrator: STOP. The owner reports the install recovered by itself a few minutes after the reboot, with no log entries: the plan sensors were unavailable only while the first background solve ran (the #4329 start-up behaviour), not a defect. Open no PR and push no fix; run done and end.
