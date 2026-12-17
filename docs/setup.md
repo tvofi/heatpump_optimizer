@@ -163,8 +163,9 @@ optimizer trusts its own model of the room, which drifts over time.
 ## The choice: three ways to finish
 
 After the two required screens the flow asks **Finish setup now?** — a menu
-with up to four answers (Quick setup and the AI setup assistant are offered only
-until the house has been described):
+with up to five answers (Quick setup and both AI setup assistant entries are
+offered only until the house has been described, and the AI Task entry only when
+an AI Task entity can generate data):
 
 ![The finish-setup menu: Quick setup (recommended), Continue setup, Finish setup now](img/setup/03-menu.png)
 
