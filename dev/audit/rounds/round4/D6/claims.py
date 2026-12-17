@@ -51,8 +51,8 @@ against a document that is CORRECT.
     RESULT claims_false=0
     RESULT claims_stale=0
     RESULT claims_unverifiable=2    (1 with --links; the checker runs the default)
-    RESULT config_defaults_compared=98
-    RESULT config_ranges_compared=105
+    RESULT config_defaults_compared=102
+    RESULT config_ranges_compared=109
     RESULT arch_map_missing=0
     RESULT arch_map_phantom=0
     RESULT ha_importers_unnamed=0
@@ -549,14 +549,20 @@ claim("C23", "README.md:## Services",
       CMD, f"documented={_returns_doc}, registered={_reg}, mismatches={_resp_bad}",
       "true" if not _resp_bad else "false")
 
-eq("C24", "docs/configuration.md", "assign_entity's `key` is one of 21 assignable "
-   "configuration keys, listed", CMD,
+# C24/C25's labels quote the document's own count (C26's #1148 precedent), and
+# the count is read across any wrap: a reflow put a line break before
+# "assignable" and the old single-space pattern matched nothing.
+_assignable_n = re.search(r"one of\s+the\s+(\d+)\s+assignable",
+                          DOCS["configuration.md"])
+eq("C24", "docs/configuration.md", "assign_entity's `key` is one of "
+   f"{_assignable_n.group(1)} assignable configuration keys, listed", CMD,
    sorted(re.findall(r"`([a-z0-9_]+_entity)`",
-          re.search(r"assignable configuration keys \((.*?)\) and `entity_id`",
+          re.search(r"assignable\s+configuration\s+keys\s+\((.*?)\)\s+and\s+`entity_id`",
                     DOCS["configuration.md"], re.S).group(1))),
    sorted(topology.ASSIGNABLE_KEYS))
-eq("C25", "docs/configuration.md", "the count in that sentence is 21", CMD,
-   int(re.search(r"one of\s+the (\d+) assignable", DOCS["configuration.md"]).group(1)),
+eq("C25", "docs/configuration.md",
+   f"the count in that sentence is {_assignable_n.group(1)}", CMD,
+   int(_assignable_n.group(1)),
    len(topology.ASSIGNABLE_KEYS))
 
 # --- C26..C31 options pages ------------------------------------------------
