@@ -332,8 +332,6 @@ def recorded_seconds(argv: list[str], root: Path, cwd: Path | None = None) -> tu
         rel = os.path.relpath(os.path.join(str(cwd or root), word), str(root)) if not os.path.isabs(word) \
             else os.path.relpath(word, str(root))
         rel = "tests/features.py" if rel.endswith("features_block.py") else rel
-        if rel.startswith(".."):
-            continue
         try:
             row = json.loads((root / RECORDED_DIR / (rel + ".json")).read_text(encoding="utf-8"))
         except (OSError, ValueError):
