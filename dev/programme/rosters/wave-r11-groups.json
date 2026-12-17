@@ -20105,6 +20105,62 @@
     "branch": null,
     "pr": 4330
    }
+  },
+  {
+   "group": "R11-OWNER-ROLE-SLOT-PICKERS",
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "source": "user",
+   "seam": "setup topology",
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R11-OPTIONS-FLOW-CONSOLIDATION"
+   ],
+   "hot_files": [
+    "config_flow.py",
+    "topology.py"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/topology.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "tests/config_flow_steps.py",
+    "tests/golden/config_flow.json",
+    "docs/configuration.md"
+   ],
+   "brief": "Follow-on to R11-OWNER-TOPOLOGY-ROLE-SLOTS (merged as #4321), cut by the orchestrator under mandate 7761231887 because both of its pending carries arrived after its handoff and every live group on the setup-topology seam had already handed off. Starts from main once R11-OPTIONS-FLOW-CONSOLIDATION (#4324) merges, since that group rewrites the options pages this one edits. Part 1, the picker domains: some role slots in topology.py accept more entity domains than the options picker in config_flow.py offers for the same key, because the picker rows in `_OPTION_FIELDS` filter against a narrower domain list than `ASSIGNABLE_KEYS` gives that slot. Re-measure the mismatched slots at your merge base (derive the count, never carry the one in the carry text). Direction, decided by the orchestrator under the mandate: widen each picker to the slot's accepted domains, never narrow a slot, because narrowing removes an assignment a user may already hold while widening only adds choices. Part 2, the mixing-valve position feedback: the carry records that no stored option key exists for a mixing-valve position feedback entity. Add one only if a role slot or the card reads such a position today; if nothing reads it, the fixer records that measurement in the body and builds nothing. A new key is optional, has no default and needs no migration. D12 matrix: run the picker check across every setup the topology describes (single source, hybrid source, wood heater, two tanks, mixing valve on and off). Null control: every stored option of an existing entry reads back unchanged after the change, and a slot whose picker already matched its domains shows an identical picker.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "fixer after R11-OPTIONS-FLOW-CONSOLIDATION merges",
+    "note": "cut 2026-12-17 by the orchestrator under mandate 7761231887 to receive R11-OWNER-TOPOLOGY-ROLE-SLOTS carries 0 and 1 (items 97efb1e4, df55a259)"
+   },
+   "issues": [],
+   "fixes": []
   }
  ]
 }
