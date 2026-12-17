@@ -4639,7 +4639,19 @@ _PV_TOGGLES = {
 }
 
 
+# Carry 0's population: every install the D12 enumerator generates.
+import subprocess as _pv_sp
+
+_pv_installs = _fl_json.loads(_pv_sp.run(
+    [sys.executable, "tools/audit/enumerate.py", "d12-installs", "--installs"],
+    capture_output=True, text=True, check=True,
+    cwd=_fl_pathlib.Path(__file__).resolve().parent.parent,
+).stdout)
+
+
 def _pv_cells():
+    for install in _pv_installs:
+        yield f"d12-installs {install['name']}", dict(install["config"])
     for layout, zones, wood, dhw, buffer, valve in _pv_it.product(
         [key for key, item in _pv_topo.LAYOUTS.items() if item.selectable],
         (False, True), (False, True), _PV_DHW, _PV_BUFFER, (False, True),
@@ -4748,7 +4760,7 @@ for _pv_layout in _pv_topo.LAYOUTS:
         _pv_failures[f"catalog {_pv_layout}"] = _pv_bad
 R.check(
     f"R11-OWNER-SETUP-PROCESS-VIEW P1-a: every cell's plant is distinct and complete, each pipe a drawn edge ({_pv_count} cells)",
-    not _pv_failures and _pv_count > 0,
+    not _pv_failures and _pv_count > 0 and len(_pv_installs) > 0,
     str(dict(list(_pv_failures.items())[:3])),
 )
 
