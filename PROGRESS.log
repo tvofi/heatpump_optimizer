@@ -1,3 +1,4 @@
 1797525579 INIT r11-closeout-cleanup-p2-1217
 1797525589 HB alive
 1797525724 CKPT BLOCKED.md pushed: part 2 nothing in scope; Question on carry 43 snapshot 5e789c7792fc
+1797525729 DONE blocked: part 2 nothing in scope to build (answered on main at 66464081); Question on carry 43 nightly_ha.py
