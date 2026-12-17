@@ -128,6 +128,19 @@ class FakeStates:
     def keys(self):
         return self._states.keys()
 
+    def async_all(self, domain_filter=None):
+        """Upstream ``StateMachine.async_all``: each state carries its ``entity_id``."""
+        if isinstance(domain_filter, str):
+            domain_filter = (domain_filter,)
+        out = []
+        for entity_id, state in self._states.items():
+            if domain_filter is not None and entity_id.split(".", 1)[0] not in domain_filter:
+                continue
+            if not hasattr(state, "entity_id"):
+                state.entity_id = entity_id
+            out.append(state)
+        return out
+
 
 class FakeBus:
     """The slice of ``hass.bus`` the integration touches: one-shot listeners.
@@ -259,18 +272,24 @@ class FakeServices:
 
     def __init__(self) -> None:
         self.calls = []
+        self.call_flags = []
         self._registry: dict[str, dict] = {}
         self._schemas: dict[tuple, object] = {}
         self.supports_response: dict[tuple, object] = {}
 
     async def async_call(self, domain, service, data=None, blocking=False, context=None, **kwargs):
         self.calls.append((domain, service, data))
+        self.call_flags.append((blocking, kwargs.get("return_response", False)))
         handler = self._registry.get(domain, {}).get(service)
         if handler is None:
             return None
         schema = self._schemas.get((domain, service))
         payload = schema(dict(data or {})) if schema is not None else dict(data or {})
         return await handler(FakeServiceCall(domain, service, payload, context))
+
+    def has_service(self, domain, service) -> bool:
+        """Upstream ``ServiceRegistry.has_service``: both names compare lower-cased."""
+        return service.lower() in self._registry.get(domain.lower(), {})
 
     def async_register(self, domain, service, handler, schema=None, supports_response=None, **kwargs):
         # ``supports_response`` is upstream's fifth positional parameter, which

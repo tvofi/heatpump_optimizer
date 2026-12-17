@@ -316,6 +316,7 @@
         "menu_options": {
           "quick_setup": "Hurtigoppsett (anbefalt)",
           "assistant_setup": "AI-oppsettsassistent",
+          "assistant_setup_ai_task": "AI-oppsettsassistent med en AI Task-entitet",
           "temperature": "Fortsett oppsettet",
           "finish_now": "Fullfør oppsettet nå"
         }
@@ -413,6 +414,18 @@
         "data_description": {
           "assistant_answer": "Kopier ledeteksten ovenfor inn i AI-assistenten, lim inn JSON-svaret i formatet hpo-suggest/1 her (høyst 12 punkter), og send inn for å forhåndsutfylle Hurtigoppsett. La stå tomt for å gå tilbake."
         }
+      },
+      "assistant_setup_ai_task": {
+        "title": "AI-oppsettsassistent via en entitet",
+        "description": "Forslagene kan være feil. Du går gjennom hver verdi i neste steg før noe lagres. Home Assistant sender teksten som vises her og beskrivelsen du skriver til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid. Komfort- og varmtvannstemperaturer foreslås aldri.\n\n{summary}",
+        "data": {
+          "assistant_notes": "Beskriv huset ditt (valgfritt)",
+          "ai_task_entity": "AI Task-entitet"
+        },
+        "data_description": {
+          "assistant_notes": "Fritekst som legges til i ledeteksten ovenfor, for eksempel etasjer, oppvarmet areal, varmeavgivere. Lagres ikke.",
+          "ai_task_entity": "Home Assistant sender teksten som vises her og beskrivelsen du skriver til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid. La stå tomt for å gå tilbake."
+        }
       }
     },
     "error": {
@@ -441,7 +454,9 @@
       "scenario_currency_mismatch": "Scenarioentitetens valuta avviker fra prisstrømmens valuta — angi en valutaomregningsfaktor forskjellig fra 1.0.",
       "scenario_invalid_number": "Skriv inn en gyldig endelig scenarioverdi innenfor området.",
       "assistant_bad_format": "Svaret kunne ikke leses som et hpo-suggest/1 JSON-objekt. Lim inn assistentens JSON-svar på nytt, eller la feltet stå tomt for å gå tilbake.",
-      "assistant_too_many": "Svaret inneholder flere enn 12 punkter. Be assistenten om høyst 12 innstillinger og lim inn på nytt."
+      "assistant_too_many": "Svaret inneholder flere enn 12 punkter. Be assistenten om høyst 12 innstillinger og lim inn på nytt.",
+      "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generere data er tilgjengelig. Velg en annen entitet eller bruk kopier-og-lim-inn-assistenten.",
+      "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten."
     },
     "abort": {
       "already_configured": "Denne integrasjonen er allerede satt opp.",
@@ -677,6 +692,15 @@
     },
     "assistant_too_many": {
       "message": "Svaret inneholder flere enn 12 punkter. Be assistenten om høyst 12 innstillinger og lim inn på nytt."
+    },
+    "assistant_one_source": {
+      "message": "Fyll ut enten svarfeltet eller AI Task-entiteten, ikke begge."
+    },
+    "assistant_ai_task_unavailable": {
+      "message": "Ingen AI Task-entitet som kan generere data er tilgjengelig. Velg en annen entitet eller bruk kopier-og-lim-inn-assistenten."
+    },
+    "assistant_ai_task_failed": {
+      "message": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten."
     }
   },
   "options": {
@@ -1892,6 +1916,7 @@
         "description": "{stage_banner}\n\nForslag kan være feil, og du gjennomgår hver endring før noe lagres. Ved kopiering og liming forlater bare det redigerte konfigurasjonssammendraget Home Assistant til assistenten du limer det inn i. Komfort- og varmtvannstemperaturer foreslås aldri.\n\n{summary}",
         "data": {
           "assistant_answer": "Assistentens JSON-svar",
+          "ai_task_entity": "AI Task-entitet",
           "after_save": "Etter lagring",
           "dhw_daily_consumption": "Varmtvann brukt per dag",
           "dhw_cooling_rate": "Varmetap i tanken (lært)",
@@ -1946,6 +1971,7 @@
         },
         "data_description": {
           "assistant_answer": "Kopier ledeteksten ovenfor inn i AI-assistenten, lim inn JSON-svaret i formatet hpo-suggest/1 her (høyst 12 punkter), og send inn for å gjennomgå foreslåtte endringer. La stå tomt for å gå tilbake.",
+          "ai_task_entity": "Velg en AI Task-entitet for å spørre direkte i stedet for å lime inn. Home Assistant sender teksten som vises her til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid. Fyll ut enten dette eller svarfeltet, ikke begge.",
           "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre.",
           "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
           "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer.",
@@ -2063,7 +2089,10 @@
       "pv_forecast_no_unit": "Prognoseserien mangler en gjenkjent effekt- eller energienhet (W, kW, MW, mW, Wh, kWh eller MWh). Sett forecast_unit eller unit_of_measurement på sensoren.",
       "assistant_bad_format": "Svaret kunne ikke leses som et hpo-suggest/1 JSON-objekt. Lim inn assistentens JSON-svar på nytt, eller la feltet stå tomt for å gå tilbake.",
       "assistant_too_many": "Svaret inneholder flere enn 12 punkter. Be assistenten om høyst 12 innstillinger og lim inn på nytt.",
-      "assistant_brief_failed": "Kunne ikke lage konfigurasjonssammendraget for gjeldende oppsett; kontroller lagrede verdier og prøv igjen."
+      "assistant_brief_failed": "Kunne ikke lage konfigurasjonssammendraget for gjeldende oppsett; kontroller lagrede verdier og prøv igjen.",
+      "assistant_one_source": "Fyll ut enten svarfeltet eller AI Task-entiteten, ikke begge.",
+      "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generere data er tilgjengelig. Velg en annen entitet eller bruk kopier-og-lim-inn-assistenten.",
+      "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten."
     },
     "abort": {
       "factory_reset_done": "Tilbakestillingen er ferdig. Integrasjonen har lastet på nytt og planlegger igjen. For å angre tilbakestillingen, kjør handlingen Gjenopprett lært øyeblikksbilde.",
@@ -3430,7 +3459,11 @@
         },
         "answer": {
           "name": "Assistentens svar",
-          "description": "Assistentens hpo-suggest/1 JSON-svar (opptil 12 innstillingspunkter)."
+          "description": "Assistentens hpo-suggest/1 JSON-svar (opptil 12 innstillingspunkter). Oppgi nøyaktig ett av answer og ai_task_entity."
+        },
+        "ai_task_entity": {
+          "name": "AI Task-entitet",
+          "description": "Spør denne AI Task-entiteten i stedet for å sende et svar. Oppgi nøyaktig ett av answer og ai_task_entity. Home Assistant sender teksten som vises her til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid."
         },
         "stage": {
           "name": "Klargjør for Konfigurer",

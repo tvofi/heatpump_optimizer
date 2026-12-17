@@ -165,6 +165,7 @@
   "name:homeassistant.helpers.aiohttp_client:async_get_clientsession": true,
   "name:homeassistant.helpers.config_validation:boolean": true,
   "name:homeassistant.helpers.config_validation:config_entry_only_config_schema": true,
+  "name:homeassistant.helpers.config_validation:entity_id": true,
   "name:homeassistant.helpers.config_validation:string": true,
   "name:homeassistant.helpers.device_registry:DeviceEntryType": true,
   "name:homeassistant.helpers.dispatcher:async_dispatcher_connect": true,

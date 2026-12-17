@@ -42658,6 +42658,7 @@ _ET_KEYS = {
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
     "factory_reset_not_applied": {"entry_id"}, "boost_all_needs_block": set(), "block_length_needs_all": {"channel"},  # R11-OWNER-HEAT-BLOCK
     **{f"assistant_{k}": set() for k in ("entry_id_required", "brief_failed", "bad_format", "too_many")},  # R11-AI-SETUP-ASSISTANT-P2
+    **{f"assistant_{k}": set() for k in ("one_source", "ai_task_unavailable", "ai_task_failed")},  # R11-AI-SETUP-ASSISTANT-P3
 }
 
 

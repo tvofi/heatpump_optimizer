@@ -173,10 +173,15 @@ with three answers:
 |---|---|
 | **Quick setup (recommended)** | One page of questions about the house, then a page where you can pick the heat pump's device and check the settings read from its entities (leave it empty to skip). See [below](#quick-setup-recommended). |
 | **AI setup assistant** | Copy a redacted setup prompt/brief into an external AI assistant and paste its `hpo-suggest/1` JSON reply to pre-fill **Quick setup** with suggested values. Suggestions may be wrong, you review every value before saving, only the anonymized brief leaves Home Assistant to whichever assistant you paste it into, and comfort and hot-water temperatures are never proposed. |
+| **AI setup assistant with an AI Task entity** | Shown only when Home Assistant has an AI Task entity that supports Generate data. Pick it instead of pasting and its reply pre-fills **Quick setup**. Suggestions may be wrong and you review every value before saving. Home Assistant sends the prompt shown and the description you type to that entity; its provider, or your own local model, receives it and applies its own retention. The entity must honour a structured output, and each request has a 60-second limit. |
 | **Continue setup** | The full wizard: temperatures, the building, the heat pump, hot water, weather sensitivity. See [below](#continue-setup--the-full-wizard). |
 | **Finish setup now** | Go straight to the review screen, then create the entry with shipped defaults; refine everything later in Options. |
 
 As cited capability guidance (estimated, not a measured floor in this repository): any assistant capable of emitting one `hpo-suggest/1` JSON object works for copy and paste; for self-hosted or local models, aim for at least an 8k-token context window (sized for the 12 kB prompt-plus-brief cap at an estimated ~3 bytes per token) and roughly ~7B-parameter class or larger for reliable JSON schema adherence.
+
+### AI setup assistant via an entity
+
+The menu entry **AI setup assistant with an AI Task entity** (above) opens this screen; its fields are listed in [the configuration reference](configuration.md#ai-setup-assistant-via-an-entity).
 
 Two things worth knowing about this menu:
 
