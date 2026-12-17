@@ -11459,7 +11459,13 @@ for _row in config_flow._OPTION_FIELDS:
              str(getattr(_k, "schema", _k)))
         )
 _setup_render_errors = []
-for _name, _handler in sorted(vars(config_flow.HeatPumpOptimizerConfigFlow).items()):
+# Every step the integration defines, on the flow class or a mixin of this package
+# (assistant_flow.ConfigAssistantMixin), never Home Assistant's own base steps.
+_setup_steps = {
+    _n: _h for _klass in reversed(config_flow.HeatPumpOptimizerConfigFlow.__mro__)
+    if _klass.__module__.startswith("heatpump_optimizer") for _n, _h in vars(_klass).items()
+}
+for _name, _handler in sorted(_setup_steps.items()):
     if not _name.startswith("async_step_") or _name == "async_step_reconfigure":
         continue
     _lflow = config_flow.HeatPumpOptimizerConfigFlow()
