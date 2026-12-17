@@ -4856,5 +4856,153 @@ R.check("null control: with the learner on the same meter rows wait as before, a
                    "cop_sensor_estimate": (True, 2.4, None), "no_sample_yet": (False, None, "first_cop_sample")},
         f"{_lo_on!r}")
 
+# R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, Markus8510): HybridSourceSensor,
+# describe_setup hybrid slot/summary, and all six shipped translations.
+R.section("R11-OUTSIDE-HYBRID-SOURCE-P3C: sensor, describe_setup and six languages")
+from heatpump_optimizer import hybrid_source as _hs_mod, sensor as _hs_sensor_mod  # noqa: E402
+from homeassistant.helpers.entity import EntityCategory as _HsCat  # noqa: E402
+
+_hs_base_cfg = {"tibber_token": "x", "weather_entity": "weather.home", _tr_const.CONF_MIXING_VALVE_MODE: "manual",
+                _tr_const.CONF_BUFFER_TANK_VOLUME: 750.0}
+_hs_off_setup = _pt_topo.describe_setup(_hs_base_cfg, "en")
+_hs_on_cfg = {**_hs_base_cfg, _tr_const.CONF_HYBRID_SOURCE_ENABLED: True, _tr_const.CONF_HYBRID_SOURCE_COST: 0.25,
+              _tr_const.CONF_HYBRID_SOURCE_CAPACITY_KW: 12.0, _tr_const.CONF_HYBRID_SOURCE_HOLD_TEMP: 55.0,
+              _tr_const.CONF_HYBRID_SOURCE_OWNS_DHW: True}
+_hs_on_setup = _pt_topo.describe_setup(_hs_on_cfg, "en")
+_hs_ref_setup = _pt_topo.describe_setup(
+    {**_hs_base_cfg, _tr_const.CONF_MIXING_VALVE_MODE: "none", _tr_const.CONF_HYBRID_SOURCE_ENABLED: True}, "en")
+R.check(
+    "describe_setup omits hybrid_source when mode is off (null control) and publishes modelled/refused details when on",
+    "hybrid_source" not in _hs_off_setup
+    and _hs_on_setup.get("hybrid_source", {}).get("modelled") is True
+    and _hs_on_setup.get("hybrid_source", {}).get("refusal") is None
+    and _hs_on_setup.get("hybrid_source", {}).get("capacity_kw") == 12.0
+    and _hs_ref_setup.get("hybrid_source", {}).get("modelled") is False
+    and _hs_ref_setup.get("hybrid_source", {}).get("refusal") == "hybrid_needs_valve",
+    f"off={_hs_off_setup.get('hybrid_source')} on={_hs_on_setup.get('hybrid_source')} ref={_hs_ref_setup.get('hybrid_source')}",
+)
+
+_hs_langs = ("en", "sv", "de", "fi", "nb", "da")
+_hs_summaries = {lg: _pt_topo.render_text_summary(_pt_topo.describe_setup(_hs_on_cfg, lg)) for lg in _hs_langs}
+_hs_ref_summaries = {lg: _pt_topo.render_text_summary(_pt_topo.describe_setup(
+    {**_hs_base_cfg, _tr_const.CONF_MIXING_VALVE_MODE: "none", _tr_const.CONF_HYBRID_SOURCE_ENABLED: True}, lg))
+    for lg in _hs_langs}
+_hs_off_sum = _pt_topo.render_text_summary(_hs_off_setup)
+R.check(
+    "render_text_summary leaves off setups byte-identical and translates the hybrid section across all six languages",
+    _hs_off_sum == _pt_topo.render_text_summary(_pt_topo.describe_setup({**_hs_base_cfg, _tr_const.CONF_HYBRID_SOURCE_ENABLED: False}, "en"))
+    and all(_hs_summaries[lg] != _hs_summaries["en"] for lg in _hs_langs if lg != "en")
+    and all(_hs_ref_summaries[lg] != _hs_ref_summaries["en"] for lg in _hs_langs if lg != "en")
+    and "12 kW" in _hs_summaries["en"],
+    f"langs={list(_hs_summaries)}",
+)
+
+# HybridSourceSensor class, conditional registration, states, attributes, and 6-language JSON translations
+_hs_cls = getattr(_hs_sensor_mod, "HybridSourceSensor", None)
+_hs_added_off, _hs_added_on = [], []
+_hs_fc_off = SimpleNamespace(effective_config=_hs_base_cfg, data={}, currency="SEK", last_update_success=True)
+_hs_fc_on = SimpleNamespace(
+    effective_config=_hs_on_cfg,
+    currency="SEK",
+    last_update_success=True,
+    data={
+        "hybrid_source": {
+            "status": "active", "refusal": None, "freeze_reason": "delivering", "space_learning_frozen": True,
+            "available": True, "availability_reason": None, "enabled": True, "manual": False,
+            "cost_per_kwh": 0.25, "cheaper": True, "cheaper_hour_count": 2, "cheaper_steps": [False, True],
+            "step_cheaper": ["pump", "source"], "pump_heat_cost": [0.15, 0.45],
+            "planned_source_kwh": 3.0, "planned_pump_heat_kwh": 4.0, "fuel_cost": 0.75, "source_alone_cost": 1.75,
+        }
+    },
+)
+for _flag, _fc, _bucket in ((False, _hs_fc_off, _hs_added_off), (True, _hs_fc_on, _hs_added_on)):
+    _e = FakeEntry(data=_hs_on_cfg if _flag else _hs_base_cfg, entry_id=f"hs_{_flag}")
+    _e.runtime_data = _fc
+    _hs_fc_off.entry = _e
+    _hs_fc_on.entry = _e
+    asyncio.run(_hs_sensor_mod.async_setup_entry(FakeHass(), _e, _bucket.extend))
+_hs_ent_on = next((x for x in _hs_added_on if isinstance(x, _hs_cls)), None) if _hs_cls else None
+_hs_ent_empty = _hs_cls(SimpleNamespace(effective_config=_hs_on_cfg, data=None, currency="SEK", last_update_success=False, entry=FakeEntry(data=_hs_on_cfg)), FakeEntry(data=_hs_on_cfg)) if _hs_cls else None
+
+R.check(
+    "HybridSourceSensor registers only when hybrid_source_enabled is on, uses diagnostic ENUM, and reads block",
+    _hs_cls is not None
+    and not any(isinstance(x, _hs_cls) for x in _hs_added_off)
+    and _hs_ent_on is not None
+    and _hs_ent_on.entity_category == _HsCat.DIAGNOSTIC
+    and _hs_ent_on.available is True
+    and _hs_ent_on.native_value == "active"
+    and _hs_ent_on.extra_state_attributes.get("planned_source_kwh") == 3.0
+    and _hs_ent_on.extra_state_attributes.get("freeze_reason") == "delivering"
+    and _hs_ent_empty.available is False and _hs_ent_empty.native_value is None,
+    f"cls={_hs_cls} on={_hs_ent_on and (_hs_ent_on.native_value, _hs_ent_on.extra_state_attributes)}",
+)
+
+# The space-plan sensor carries the hybrid block beside why_now for the card;
+# the DHW plan never does, it is absent without one, and the recorder skips it.
+_hs_plan_blk = {"status": "active", "cost_per_kwh": 0.25, "pump_heat_cost": [0.147]}
+_hs_plan_attrs = [
+    cls(_LoCoord(data), FakeEntry(data=_hs_on_cfg)).extra_state_attributes
+    for cls, data in (
+        (_hs_sensor_mod.SpaceHeatingPlanSensor, {"hybrid_source": _hs_plan_blk}),
+        (_hs_sensor_mod.DHWHeatingPlanSensor, {"hybrid_source": _hs_plan_blk}),
+        (_hs_sensor_mod.SpaceHeatingPlanSensor, {}),
+    )
+]
+R.check(
+    "the space plan publishes hybrid_source unrecorded; the DHW plan does not; none without one",
+    _hs_plan_attrs[0].get("hybrid_source") == _hs_plan_blk
+    and "hybrid_source" not in _hs_plan_attrs[1]
+    and "hybrid_source" not in _hs_plan_attrs[2]
+    and "hybrid_source" in _hs_sensor_mod.SpaceHeatingPlanSensor._unrecorded_attributes,
+    f"attrs={[a.get('hybrid_source') for a in _hs_plan_attrs]}",
+)
+
+_hs_tr_root = _TkPath(__file__).resolve().parents[1] / "custom_components/heatpump_optimizer"
+_hs_json_err = []
+for _rel in ["strings.json", *(f"translations/{lg}.json" for lg in _hs_langs)]:
+    _doc = json.loads((_hs_tr_root / _rel).read_text())
+    _node = _doc.get("entity", {}).get("sensor", {}).get("hybrid_source")
+    if not isinstance(_node, dict) or not _node.get("name"):
+        _hs_json_err.append(f"{_rel}:missing")
+        continue
+    for _st in _hs_mod.STATES:
+        if _st not in _node.get("state", {}):
+            _hs_json_err.append(f"{_rel}:state.{_st}")
+    for _rk in ("hybrid_needs_valve", "hybrid_direct_slab", "hybrid_two_tank", "hybrid_slab_shunt", "hybrid_with_wood"):
+        if _rk not in _node.get("state_attributes", {}).get("refusal", {}).get("state", {}):
+            _hs_json_err.append(f"{_rel}:refusal.{_rk}")
+    for _fk in getattr(_hs_mod, "FREEZE_REASONS", ()):
+        if _fk not in _node.get("state_attributes", {}).get("freeze_reason", {}).get("state", {}):
+            _hs_json_err.append(f"{_rel}:freeze.{_fk}")
+if not json.loads((_hs_tr_root / "icons.json").read_text()).get("entity", {}).get("sensor", {}).get("hybrid_source", {}).get("default"):
+    _hs_json_err.append("icons.json:missing")
+R.check(
+    "strings.json, all six translations and icons.json cover HybridSourceSensor name, states, refusal and freeze_reason",
+    not _hs_json_err,
+    ", ".join(_hs_json_err[:12]),
+)
+
+_hs_avail_no_data = _hs_cls(
+    SimpleNamespace(effective_config=_hs_on_cfg, data={}, currency="SEK", last_update_success=True, entry=FakeEntry(data=_hs_on_cfg)),
+    FakeEntry(data=_hs_on_cfg),
+) if _hs_cls else None
+_hs_avail_fail = _hs_cls(
+    SimpleNamespace(effective_config=_hs_on_cfg, data={"hybrid_source": {"status": "standby"}}, currency="SEK",
+                    last_update_success=False, entry=FakeEntry(data=_hs_on_cfg)),
+    FakeEntry(data=_hs_on_cfg),
+) if _hs_cls else None
+R.check(
+    "render_text_summary covers hybrid summary boundaries and HybridSourceSensor.available requires both live poll and payload dict",
+    ("55 °C" in _hs_summaries["en"] and "* cost: 0.25" in _hs_summaries["en"]
+     and "* owns hot water" in _hs_summaries["en"]
+     and "unlimited, top-up to curve" in _hs_ref_summaries["en"]
+     and "* cost:" not in _hs_ref_summaries["en"]
+     and "* owns hot water" not in _hs_ref_summaries["en"]
+     and _hs_avail_no_data is not None and _hs_avail_no_data.available is False
+     and _hs_avail_fail is not None and _hs_avail_fail.available is False),
+    f"no_data={_hs_avail_no_data and _hs_avail_no_data.available} fail={_hs_avail_fail and _hs_avail_fail.available}",
+)
+
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
