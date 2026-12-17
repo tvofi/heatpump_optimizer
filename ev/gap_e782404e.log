@@ -1,0 +1,22 @@
+
+=== DEFECT 1: Coordinator real-cycle hybrid settlement probes ===
+[H_gap=45min_after] obs_interval=(9.052095793249785, 0.894732511999786) fuel_sek={'hybrid': 7.25} savings_sek=-4.25 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[H_gap=45min_then_2clean] obs_interval=(5.440624999999997, 2.75626517602934) fuel_sek={'hybrid': 12.69} savings_sek=-8.19 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+[H_gap=60min_after] obs_interval=(10.881249999999998, 0.1584374999999998) fuel_sek={'hybrid': 8.16} savings_sek=-4.41 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[H_gap=60min_then_2clean] obs_interval=(5.440624999999999, 2.7781373962743854) fuel_sek={'hybrid': 13.6} savings_sek=-8.35 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+[H_gap=90min_after] obs_interval=(16.602368301000375, 1.3129339260003778) fuel_sek={'hybrid': 11.02} savings_sek=-5.77 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[H_gap=90min_then_2clean] obs_interval=(5.440624999999999, 2.803169422808107) fuel_sek={'hybrid': 16.46} savings_sek=-9.71 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+[H_gap=100min_after] obs_interval=None fuel_sek={'hybrid': 11.54} savings_sek=-5.79 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[H_gap=100min_then_2clean] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 16.98} savings_sek=-9.73 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T13:55:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+[H_gap=120min_after] obs_interval=None fuel_sek={'hybrid': 12.29} savings_sek=-5.54 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[H_gap=120min_then_2clean] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 17.73} savings_sek=-9.48 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T14:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+[H_gap=180min_after] obs_interval=None fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[H_gap=180min_then_2clean] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 8.16} savings_sek=-5.91 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T15:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 12:00:00+00:00
+[H_gap=360min_after] obs_interval=None fuel_sek={'hybrid': 2.72} savings_sek=-1.97 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
+[H_gap=360min_then_2clean] obs_interval=(5.440624999999999, 2.6062499999999993) fuel_sek={'hybrid': 8.16} savings_sek=-5.91 saving_hybrid_cost=estimated unpriced_hrs=None basis={'sum': 1.0, 'count': 1}
