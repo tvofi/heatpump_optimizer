@@ -84,8 +84,7 @@ FIRST_SOLVE_PENDING_KEYS = ("first_solve_pending_since", "first_solve_pending_bo
 
 def mark_first_solve_pending(payload: Mapping[str, Any], bound: timedelta) -> dict[str, Any]:
     """``payload`` plus the first-solve marker: due since now, for at most ``bound``."""
-    since_key, bound_key = FIRST_SOLVE_PENDING_KEYS
-    return {**payload, since_key: datetime.now(UTC), bound_key: bound.total_seconds()}
+    return {**payload, "first_solve_pending_since": datetime.now(UTC), "first_solve_pending_bound_s": bound.total_seconds()}
 
 
 def gate_for(owner: Any) -> SolveGate:

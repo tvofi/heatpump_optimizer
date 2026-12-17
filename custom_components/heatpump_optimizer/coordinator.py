@@ -6101,9 +6101,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
-            payload = solve_gate.mark_first_solve_pending(self._build_data_dict(), self.update_interval)
+            payload = self._build_data_dict()
             log_held(self.entry, _UPDATE_FAILED, False)
-            return payload
+            return solve_gate.mark_first_solve_pending(payload, self.update_interval)
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216, same as _async_update_data's wrapper: this path also
             # runs _fetch_tibber_prices, whose latch has already logged the

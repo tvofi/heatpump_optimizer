@@ -856,6 +856,11 @@ const STRINGS = {
     "errors.diag_space": "Space heating",
     "errors.diag_dhw": "DHW",
     "errors.no_plan_data": "No plan data available yet.",
+    "startup.ha_starting": "Home Assistant is starting…",
+    "startup.first_solve": "Calculating the first plan…",
+    "startup.pill_planning": "Planning…",
+    "startup.pill_planning_title": "The first plan is being calculated; it normally lands within one optimization interval.",
+    "startup.page_waiting": "Waiting for the first plan.",
     "errors.diag_not_found":
       "{label}: no entity found. Looked for <code>{id}</code>. Check the " +
       "entity id in Developer Tools &gt; States and set " +
@@ -1817,6 +1822,11 @@ const STRINGS = {
     "errors.diag_space": "Uppvärmning",
     "errors.diag_dhw": "Varmvatten",
     "errors.no_plan_data": "Ingen plandata tillgänglig ännu.",
+    "startup.ha_starting": "Home Assistant startar…",
+    "startup.first_solve": "Beräknar den första planen…",
+    "startup.pill_planning": "Planerar…",
+    "startup.pill_planning_title": "Den första planen beräknas; den kommer normalt inom ett optimeringsintervall.",
+    "startup.page_waiting": "Väntar på den första planen.",
     "errors.diag_not_found":
       "{label}: ingen entitet hittades. Letade efter <code>{id}</code>. " +
       "Kontrollera entitets-id:t under Utvecklarverktyg &gt; Tillstånd " +
@@ -2638,6 +2648,11 @@ const STRINGS = {
     "errors.diag_space": "Raumheizung",
     "errors.diag_dhw": "Warmwasser",
     "errors.no_plan_data": "Noch keine Plandaten verfügbar.",
+    "startup.ha_starting": "Home Assistant startet…",
+    "startup.first_solve": "Der erste Plan wird berechnet…",
+    "startup.pill_planning": "Plane…",
+    "startup.pill_planning_title": "Der erste Plan wird berechnet; er liegt normalerweise innerhalb eines Optimierungsintervalls vor.",
+    "startup.page_waiting": "Warte auf den ersten Plan.",
     "errors.diag_not_found": "{label}: keine Entität gefunden. Gesucht wurde <code>{id}</code>. Prüfe die Entitäts-ID unter Entwicklerwerkzeuge &gt; Zustände und setze <code>{kind}_entity</code> in der Kartenkonfiguration.",
     "errors.diag_unavailable": "{label}: <code>{id}</code> ist {state}.",
     "errors.diag_no_forecast": "{label}: <code>{id}</code> hat noch kein Prognose-Attribut. Es erscheint nach dem ersten Optimierungslauf.",
@@ -3398,6 +3413,11 @@ const STRINGS = {
     "errors.diag_space": "Tilojen lämmitys",
     "errors.diag_dhw": "Käyttövesi",
     "errors.no_plan_data": "Suunnitelmatietoja ei ole vielä saatavilla.",
+    "startup.ha_starting": "Home Assistant käynnistyy…",
+    "startup.first_solve": "Lasketaan ensimmäistä suunnitelmaa…",
+    "startup.pill_planning": "Suunnitellaan…",
+    "startup.pill_planning_title": "Ensimmäistä suunnitelmaa lasketaan; se valmistuu yleensä yhden optimointivälin kuluessa.",
+    "startup.page_waiting": "Odotetaan ensimmäistä suunnitelmaa.",
     "errors.diag_not_found": "{label}: entiteettiä ei löytynyt. Etsittiin tunnusta <code>{id}</code>. Tarkista entiteetin tunnus kohdassa Kehittäjätyökalut &gt; Tilat ja aseta <code>{kind}_entity</code> kortin asetuksissa.",
     "errors.diag_unavailable": "{label}: <code>{id}</code> on {state}.",
     "errors.diag_no_forecast": "{label}: kohteella <code>{id}</code> ei ole vielä forecast-attribuuttia. Se ilmestyy ensimmäisen optimointiajon jälkeen.",
@@ -4151,6 +4171,11 @@ const STRINGS = {
     "errors.diag_space": "Romoppvarming",
     "errors.diag_dhw": "Varmtvann",
     "errors.no_plan_data": "Ingen plandata tilgjengelig ennå.",
+    "startup.ha_starting": "Home Assistant starter…",
+    "startup.first_solve": "Beregner den første planen…",
+    "startup.pill_planning": "Planlegger…",
+    "startup.pill_planning_title": "Den første planen beregnes; den kommer normalt innen ett optimeringsintervall.",
+    "startup.page_waiting": "Venter på den første planen.",
     "errors.diag_not_found": "{label}: ingen entitet funnet. Lette etter <code>{id}</code>. Sjekk entitets-ID-en under Utviklerverktøy &gt; Tilstander og sett <code>{kind}_entity</code> i kortets konfigurasjon.",
     "errors.diag_unavailable": "{label}: <code>{id}</code> er {state}.",
     "errors.diag_no_forecast": "{label}: <code>{id}</code> har ingen forecast-attributt ennå. Den vises etter den første optimaliseringskjøringen.",
@@ -4904,6 +4929,11 @@ const STRINGS = {
     "errors.diag_space": "Rumopvarmning",
     "errors.diag_dhw": "Varmt brugsvand",
     "errors.no_plan_data": "Der er endnu ingen plandata.",
+    "startup.ha_starting": "Home Assistant starter…",
+    "startup.first_solve": "Beregner den første plan…",
+    "startup.pill_planning": "Planlægger…",
+    "startup.pill_planning_title": "Den første plan beregnes; den kommer normalt inden for ét optimeringsinterval.",
+    "startup.page_waiting": "Venter på den første plan.",
     "errors.diag_not_found": "{label}: ingen entitet fundet. Ledte efter <code>{id}</code>. Tjek entitets-id'et under Udviklerværktøjer &gt; Tilstande, og angiv <code>{kind}_entity</code> i kortets konfiguration.",
     "errors.diag_unavailable": "{label}: <code>{id}</code> er {state}.",
     "errors.diag_no_forecast": "{label}: <code>{id}</code> har endnu ingen prognoseattribut. Den vises efter den første optimeringskørsel.",
@@ -9418,6 +9448,42 @@ function bandRow(s, t, unit) {
 // they publish, and the memos that make asking cheap. Reads `host.hass` and
 // `host.config` and nothing else on the host; owns no DOM and renders
 // nothing. The first collaborator out of the god class (PR 1 of #136).
+/** Where the card is in start-up, from the space plan sensor alone: "first_solve"
+ * (setup done, the first plan due within the marker's bound), "ha_starting"
+ * (Home Assistant itself is not running yet) or null (today's output). Every
+ * doubt is null. `host` is the PlanSource. */
+function startupPhase(host) {
+  const st = host.stateOf(host.resolveEntity("space"));
+  if (st && st.state === "no plan") {
+    const a = st.attributes || {};
+    const since = typeof a.first_solve_pending_since === "string" ? Date.parse(a.first_solve_pending_since) : NaN;
+    const bound = a.first_solve_pending_bound_s;
+    return Number.isFinite(since) && finiteNum(bound) && bound > 0
+      && Math.abs(Date.now() - since) < bound * 1000 ? "first_solve" : null;
+  }
+  const core = host.hass && host.hass.config && host.hass.config.state;
+  return (!st || (st.attributes && st.attributes.restored === true))
+    && (core === "NOT_RUNNING" || core === "STARTING") ? "ha_starting" : null;
+}
+
+/** The instant the first-solve marker stops holding, or null. */
+function startupDeadline(host) {
+  if (startupPhase(host) !== "first_solve") return null;
+  const a = host.stateOf(host.resolveEntity("space")).attributes;
+  return Date.parse(a.first_solve_pending_since) + a.first_solve_pending_bound_s * 1000;
+}
+
+/** In the first-solve phase, one re-render at the marker's bound, so the text
+ * falls back to today's without any state change. Re-armed on every hass. */
+function armStartupTimer(card) {
+  clearTimeout(card._startupTimer);
+  card._startupTimer = null;
+  const at = card.plan && card._hass && card._config ? startupDeadline(card.plan) : null;
+  if (at !== null) {
+    card._startupTimer = setTimeout(() => card._maybeRender(false), Math.max(0, at - Date.now()) + 1);
+  }
+}
+
 class PlanSource {
   constructor(host) {
     this.host = host;
@@ -9758,6 +9824,14 @@ class PlanSource {
    * kind. One owner, because the two call sites used to spell the same three
    * lines twice (ARCH2-s5 C4). */
   noPlanHtml() {
+    const phase = startupPhase(this);
+    if (phase) {
+      const dhw = this.stateOf(this.resolveEntity("dhw"));
+      const hideDhw = phase === "ha_starting"
+        && (!dhw || (dhw.attributes && dhw.attributes.restored === true));
+      return `<div class="empty">${L(`startup.${phase}`)}${hideDhw ? "" : `<br>
+      ${this.diagnose("dhw")}`}</div>`;
+    }
     return `<div class="empty">${L("errors.no_plan_data")}<br>
       ${this.diagnose("space")}<br>
       ${this.diagnose("dhw")}</div>`;
@@ -12898,6 +12972,10 @@ function statusPill(plan, now) {
   const plans = [space, dhw].filter(Boolean);
   if (!plans.length) return null;
   if (plans.every((st) => st.state === "no plan")) {
+    if (startupPhase(plan) === "first_solve") {
+      return { key: "planning", tone: "idle", text: L("startup.pill_planning"),
+        title: L("startup.pill_planning_title") };
+    }
     return { key: "fallback", tone: "crit", text: L("status.fallback"),
       title: L("status.fallback_title") };
   }
@@ -13446,7 +13524,7 @@ function advisorRowHtml(host, row) {
   if (row.status !== "ready") {
     const text = row.status === "waiting"
       ? L("advisor.waiting", { reason: row.reason })
-      : L("advisor.unavailable");
+      : L(startupPhase(host.plan) === "first_solve" ? "startup.page_waiting" : "advisor.unavailable");
     return `<div class="fact-inbox-row fact-${row.status}"><span class="fact-text">${esc(text)}</span></div>`;
   }
   const value = row.value === null ? L("advisor.no_value")
@@ -13507,7 +13585,7 @@ function advisorInboxHtml(host) {
   return `<div class="fact-head"><span class="fact-title">${esc(L("advisor.inbox_heading"))}</span></div>
     ${(rows.length ? rows.map((r) => advisorRowHtml(host, r)).join("")
       : feedback.length ? ""
-        : `<div class="empty">${esc(L("advisor.inbox_empty"))}</div>`)
+        : `<div class="empty">${esc(L(startupPhase(host.plan) === "first_solve" ? "startup.page_waiting" : "advisor.inbox_empty"))}</div>`)
       + (feedback.length ? feedbackRowHtml(feedback) : "")}
     <div class="fact-head"><span class="fact-title">${esc(L("advisor.optin_heading"))}</span></div>
     ${optIn}`;
@@ -13715,7 +13793,11 @@ function healthInputsHtml(plan) {
 
 function healthPlanHtml(plan) {
   const age = planAge(plan, Date.now());
-  if (!age) return "";
+  if (!age) {
+    return startupPhase(plan) === "first_solve"
+      ? `<h3 class="health-h">${esc(L("health.plan"))}</h3><div class="health-plan">${healthRow("", L("startup.page_waiting"), "", "")}</div>`
+      : "";
+  }
   const next = plan.statEntity("_next_optimization");
   const due = next ? (Date.parse(next.state) - Date.now()) / 60000 : NaN;
   const steps = plan.forecast(plan.resolveEntity("space")) || plan.forecast(plan.resolveEntity("dhw"));
@@ -13761,7 +13843,8 @@ function healthWaitingWhy(plan, id) {
 
 function healthLearningHtml(plan) {
   const rows = HEALTH_WAITING.filter(([, sfx]) => healthWaiting(plan.statEntity(sfx)))
-    .map(([id]) => healthRow("", L(`health.learn_${id}`), healthWaitingWhy(plan, id), ""));
+    .map(([id]) => healthRow("", L(`health.learn_${id}`),
+      startupPhase(plan) === "first_solve" ? L("startup.page_waiting") : healthWaitingWhy(plan, id), ""));
   return rows.length ? `<div class="health-learning"><h3 class="health-h">${esc(L("health.learning"))}</h3>${rows.join("")}</div>` : "";
 }
 
@@ -14228,7 +14311,7 @@ function advisorPageHtml(host) {
     // sensor is configured. Same shape as the savings page's empty copy
     // -- a page that explains itself rather than drawing an empty table.
     return `<div class="setup-page advisor-page">${inbox}<div class="empty">
-      ${esc(L("advisor.empty"))}</div>
+      ${esc(L(startupPhase(host.plan) === "first_solve" ? "startup.page_waiting" : "advisor.empty"))}</div>
       <div class="setup-result" role="status"></div></div>`;
   }
   const spread = (row) => {
@@ -18899,6 +18982,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       Promise.resolve(hass.loadBackendTranslation("exceptions", "heatpump_optimizer"))
         .catch(() => {});
     }
+    armStartupTimer(this);
     this._maybeRender(false);
   }
 
@@ -19030,6 +19114,8 @@ class HeatpumpOptimizerCard extends HTMLElement {
   }
 
   disconnectedCallback() {
+    clearTimeout(this._startupTimer);
+    this._startupTimer = null;
     // Nothing of this card may outlive it on the document.
     this._teardown();
     // A slot drag or a pan in flight parked handlers on `window`, and the
@@ -19093,6 +19179,8 @@ class HeatpumpOptimizerCard extends HTMLElement {
       // plan data changing, so both belong in the signature.
       ACTIVE_LANG,
       this.plan.currency(),
+      startupPhase(this.plan),
+      this._hass && this._hass.config ? this._hass.config.state : "-",
       // The headline reads its own sensors; leaving them out would freeze
       // the row at whatever the first render saw. The tile row reads the
       // indoor sensor and the clock, and the pill the clock (R9-UI-3).
@@ -19489,7 +19577,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       // The one empty-state shape the no-plan, setup and advisor pages
       // use (H3c).
       const emptyBanner = scenStatus ? `<style>${SCENARIO_SAVINGS_CSS}</style>${scenarioBannerHtml(scenStatus)}` : "";
-      return `${emptyBanner}<div class="empty">${esc(L("savings.empty"))}</div>`;
+      return `${emptyBanner}<div class="empty">${esc(L(startupPhase(this.plan) === "first_solve" ? "startup.page_waiting" : "savings.empty"))}</div>`;
     }
     // The rows come from the monthly savings sensor, so the unit they are
     // denominated in is that sensor's own declaration -- the rule the

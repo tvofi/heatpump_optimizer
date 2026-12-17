@@ -2,13 +2,14 @@ import fs from "fs";
 import vm from "vm";
 import path from "path";
 import crypto from "crypto";
+import { execFileSync } from "child_process";
 import { fileURLToPath } from "url";
 import { makeCardContext, CLAIM_FILE, parseClaims, claimVersionError, frozenDateClass,
          CARD_PATH as CLAIMED_CARD_PATH, CAPTURE_SOURCES,
          justifiesSolverClaim, justifiesCardClaim, movesClaimable,
          threeDotFiles, claimsAreThisBranchs, sameClaimMap, judgeCardClaims,
          historyApi, historyFixture, HISTORY_IDS, flushHistory, AD_PRONE_NAME, cardNames,
-         withActuals, realisticHistory, haStamp, HA_HISTORY_ROW_KEYS, namesSlotTarget } from "./card_rig.mjs";
+         withActuals, buildCard, realisticHistory, haStamp, HA_HISTORY_ROW_KEYS, namesSlotTarget } from "./card_rig.mjs";
 
 // Plan payload written by tests/plan_view.py earlier in the run. The path is
 // argv[2], or HPO_PLANDATA, or a default derived from this checkout's tests/
@@ -16136,6 +16137,283 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   const ap2 = calls.filter(([, s, d]) => s === "suggest_settings" && d.stage === true);
   check("a paste Validate after Ask returns Apply to the paste path",
     ap2.length === 2 && ap2[1][2].answer === c._asstAnswer && !("ai_task_entity" in ap2[1][2]));
+}
+
+// R11-OWNER-CARD-STARTUP-LOADING: the card says "loading" instead of an error
+// while Home Assistant starts (phase 1) and while the first plan is solved
+// (phase 3). Every doubt renders today's text byte for byte; the null
+// controls assert that text exactly and the absence of every startup.* string.
+{
+  const SP = DEFAULT_SPACE, DH = DEFAULT_DHW;
+  const START = {
+    ha_starting: "Home Assistant is starting…", first_solve: "Calculating the first plan…",
+    pill: "Planning…", pill_title: "The first plan is being calculated; it normally lands within one optimization interval.",
+    waiting: "Waiting for the first plan.",
+  };
+  const noStartup = (d) => Object.values(START).every((t) => !d.includes(t));
+  const iso = (ms) => new Date(ms).toISOString().replace("Z", "+00:00");
+  const mk = (over) => ({ first_solve_pending_since: iso(FROZEN - 60e3), first_solve_pending_bound_s: 1800, ...over });
+  const np = (kind, attrs) => ({ state: "no plan", attributes: { plan_kind: kind, friendly_name: kind,
+    ...(kind === "space" ? { setup_topology: setupTopo() } : {}), ...attrs } });
+  const restored = () => ({ state: "unavailable", attributes: { restored: true, supported_features: 0 } });
+  const stOf = (space, dhw) => ({ ...(space ? { [SP]: space } : {}), ...(dhw ? { [DH]: dhw } : {}) });
+  const dumpOf = (c) => collect(c.shadowRoot).join("\n");
+  const cardOf = (states, coreState, hassExtra) => buildCard(Card, states, {},
+    { ...(coreState === undefined ? {} : { config: { state: coreState } }), ...(hassExtra || {}) });
+  // Today's strings, spelled out.
+  const SPACE_NF = `Space heating: <code>${SP}</code> has no forecast attribute yet. It appears after the first optimization run.`;
+  const DHW_NF = `DHW: <code>${DH}</code> has no forecast attribute yet. It appears after the first optimization run.`;
+  const SPACE_MISSING = `Space heating: no entity found. Looked for <code>${SP}</code>. Check the entity id in Developer Tools &gt; States and set <code>space_entity</code> in the card config.`;
+  const DHW_MISSING = `DHW: no entity found. Looked for <code>${DH}</code>. Check the entity id in Developer Tools &gt; States and set <code>dhw_entity</code> in the card config.`;
+  const unavail = (label, id, s = "unavailable") => `${label}: <code>${id}</code> is ${s}.`;
+  const today = (space, dhw) => `<div class="empty">No plan data available yet.<br>\n      ${space}<br>\n      ${dhw}</div>`;
+  const pillOf = (d) => { const m = d.match(/<span class="status-pill tone-(\w+)" data-status="(\w+)"[^>]*>([^<]*)</);
+    return m ? { tone: m[1], key: m[2], text: m[3] } : null; };
+  const isToday = (name, d, space, dhw) => check(`startup null control ${name}: today's text, no startup text`,
+    d.includes(today(space, dhw)) && noStartup(d), (/<div class="empty">[\s\S]{0,300}/.exec(d) || [d.slice(0, 200)])[0]);
+  const phase3 = (over, dhw) => stOf(np("space", mk(over)), dhw === null ? null : (dhw || np("dhw", {})));
+  const page = (c, name) => { if (!c.dialog.expanded) c.dialog.open(); c.dialog.page = name; c._render(); return dumpOf(c); };
+  const count = (d, t) => d.split(t).length - 1;
+
+  // Phase 1: Home Assistant itself is starting.
+  for (const core of ["NOT_RUNNING", "STARTING"]) {
+    const d = dumpOf(cardOf(stOf(restored(), restored()), core));
+    check(`startup phase 1 (${core}, both restored): the body says Home Assistant is starting, DHW line suppressed`,
+      d.includes(`<div class="empty">${START.ha_starting}</div>`) && !d.includes("No plan data") && !d.includes("<code>")
+      && !pillOf(d), d.slice(0, 300));
+  }
+  const d1 = dumpOf(cardOf({}, "STARTING"));
+  check("startup phase 1: no plan entity yet reads Home Assistant is starting", d1.includes(`<div class="empty">${START.ha_starting}</div>`), d1.slice(0, 200));
+  const d1b = dumpOf(cardOf(stOf(restored(), np("dhw", {})), "STARTING"));
+  check("startup phase 1: a live DHW sensor keeps today's DHW line",
+    d1b.includes(`<div class="empty">${START.ha_starting}<br>\n      ${DHW_NF}</div>`), d1b.slice(0, 300));
+
+  // Phase 3: the first plan is being solved.
+  for (const core of ["RUNNING", "STARTING", "NOT_RUNNING", undefined]) {
+    const c = cardOf(phase3(), core);
+    const d = dumpOf(c), p = pillOf(d);
+    check(`startup phase 3 (${core}): body says calculating, DHW line is today's, pill is Planning`,
+      d.includes(`<div class="empty">${START.first_solve}<br>\n      ${DHW_NF}</div>`) && !d.includes("No plan data")
+      && !!p && p.key === "planning" && p.tone === "idle" && p.text === START.pill && d.includes(START.pill_title)
+      && !d.includes(START.ha_starting), JSON.stringify(p));
+  }
+  check("startup phase 3: a marker up to one bound in the future (clock skew) still holds",
+    dumpOf(cardOf(phase3({ first_solve_pending_since: iso(FROZEN + 60e3) }), "RUNNING")).includes(START.first_solve));
+  check("startup phase 3: a marker one bound-ish old but inside the bound holds",
+    dumpOf(cardOf(phase3({ first_solve_pending_since: iso(FROZEN - 1799e3) }), "RUNNING")).includes(START.first_solve));
+  const noDhw = dumpOf(cardOf(phase3({}, null), "RUNNING"));
+  check("startup phase 3: with no DHW sensor the DHW line is today's not-found line, never loading",
+    noDhw.includes(`<div class="empty">${START.first_solve}<br>\n      ${DHW_MISSING}</div>`) && count(noDhw, START.first_solve) === 1);
+
+  // Phase 3 dialog pages. Phase 1 never opens the dialog (it cannot be opened there).
+  const gapId = SP.replace("_plan_space_heating", "") + "_sensor_gap_advisor";
+  const pageStates = (extra, marker) => ({ ...(marker === false ? stOf(np("space", {}), np("dhw", {})) : phase3()), ...extra });
+  const SAV = SP.replace("_plan_space_heating", "") + "_plan_monthly_savings";
+  const pageProbe = (marker) => {
+    const mkc = (extra) => cardOf(pageStates(extra, marker), "RUNNING");
+    return {
+      row: page(mkc({ [gapId]: { state: "unavailable", attributes: {} } }), "advisor"),
+      inbox: page(mkc({}), "advisor"),
+      health: page(mkc({ [SAV]: { state: "unavailable", attributes: {} } }), "health"),
+      savings: page(mkc({}), "savings"),
+    };
+  };
+  const ph = pageProbe(true);
+  check("startup phase 3 dialog: an unavailable advisor row reads waiting",
+    /<div class="fact-inbox-row fact-error"><span class="fact-text">Waiting for the first plan\.<\/span>/.test(ph.row)
+    && !ph.row.includes("This advice is unavailable right now"));
+  check("startup phase 3 dialog: advisor inbox-empty and the page's empty text read waiting",
+    count(ph.inbox, `<div class="empty">${START.waiting}`) === 1 && count(ph.inbox, START.waiting) >= 2
+    && !ph.inbox.includes("Every optional temperature sensor"), String(count(ph.inbox, START.waiting)));
+  check("startup phase 3 dialog: Health Plan block and Still-learning rows read waiting",
+    count(ph.health, START.waiting) >= 2 && ph.health.includes("Still learning") && ph.health.includes("Savings this month")
+    && !ph.health.includes("Needs a few settled days"), String(count(ph.health, START.waiting)));
+  check("startup phase 3 dialog: savings empty text reads waiting",
+    ph.savings.includes(`<div class="empty">${START.waiting}</div>`) && !ph.savings.includes("No settled savings months yet."));
+
+  // Unconfigured-keys null control: no marker, RUNNING -> today's output on body, pill and every dialog page.
+  const nm = pageProbe(false);
+  const nmBody = dumpOf(cardOf(pageStates({}, false), "RUNNING"));
+  check("startup unconfigured null control: no marker, RUNNING renders today's body and pill",
+    nmBody.includes(today(SPACE_NF, DHW_NF)) && noStartup(nmBody) && pillOf(nmBody).key === "fallback" && pillOf(nmBody).tone === "crit");
+  check("startup unconfigured null control: every dialog page is today's",
+    nm.row.includes("This advice is unavailable right now") && nm.inbox.includes("Every optional temperature sensor")
+    && nm.savings.includes("No settled savings months yet.") && nm.health.includes("Still learning")
+    && [nm.row, nm.inbox, nm.health, nm.savings].every(noStartup));
+
+  // Null controls (a)-(h) of the design.
+  isToday("(a) RUNNING, restored", dumpOf(cardOf(stOf(restored(), restored()), "RUNNING")),
+    unavail("Space heating", SP), unavail("DHW", DH));
+  for (const core of ["STOPPING", "FINAL_WRITE", "STOPPED", undefined, "running", "BOGUS"]) {
+    isToday(`(b) ${core} with restored states`, dumpOf(cardOf(stOf(restored(), restored()), core)),
+      unavail("Space heating", SP), unavail("DHW", DH));
+  }
+  isToday("(b) restored flag not exactly true", dumpOf(cardOf(
+    stOf({ state: "unavailable", attributes: { restored: "true" } }, restored()), "STARTING")),
+    unavail("Space heating", SP), unavail("DHW", DH));
+  for (const core of ["RUNNING", "STARTING"]) {
+    isToday(`(c) space unavailable, not restored, ${core}`, dumpOf(cardOf(
+      stOf({ state: "unavailable", attributes: {} }, { state: "unavailable", attributes: {} }), core)),
+      unavail("Space heating", SP), unavail("DHW", DH));
+  }
+  for (const core of ["RUNNING", "STARTING", undefined]) {
+    const d = dumpOf(cardOf(stOf(np("space", {}), np("dhw", {})), core));
+    isToday(`(d) no plan, no marker, ${core}`, d, SPACE_NF, DHW_NF);
+    check(`startup null control (d) ${core}: the crit fallback pill remains`, pillOf(d).key === "fallback" && pillOf(d).tone === "crit");
+  }
+  isToday("(f) space entity absent, RUNNING", dumpOf(cardOf({}, "RUNNING")), SPACE_MISSING, DHW_MISSING);
+  const bad = [["since in the past beyond the bound", { first_solve_pending_since: iso(FROZEN - 1801e3) }],
+    ["since in the future by the bound", { first_solve_pending_since: iso(FROZEN + 1801e3) }],
+    ["since malformed", { first_solve_pending_since: "not a date" }],
+    ["since empty", { first_solve_pending_since: "" }],
+    ["since missing", { first_solve_pending_since: undefined }],
+    ["since a number", { first_solve_pending_since: FROZEN }],
+    ["bound 0", { first_solve_pending_bound_s: 0 }], ["bound negative", { first_solve_pending_bound_s: -5 }],
+    ["bound NaN", { first_solve_pending_bound_s: NaN }], ["bound a string", { first_solve_pending_bound_s: "1800" }],
+    ["bound missing", { first_solve_pending_bound_s: undefined }], ["bound null", { first_solve_pending_bound_s: null }]];
+  for (const [what, over] of bad) {
+    const d = dumpOf(cardOf(phase3(over), "RUNNING"));
+    isToday(`(e) ${what}`, d, SPACE_NF, DHW_NF);
+    check(`startup null control (e) ${what}: the crit fallback pill remains`, pillOf(d).key === "fallback" && pillOf(d).tone === "crit");
+  }
+  // (g) STARTING + restored, then Home Assistant reaches RUNNING.
+  {
+    const states = stOf(restored(), restored());
+    const c = cardOf(states, "STARTING");
+    const before = dumpOf(c).includes(START.ha_starting);
+    c.hass = { states, config: { state: "RUNNING" } };
+    const after = dumpOf(c);
+    check("startup null control (g): STARTING then RUNNING re-renders to today's text",
+      before && after.includes(today(unavail("Space heating", SP), unavail("DHW", DH))) && noStartup(after));
+  }
+  // (h) the bound elapses with no new state: the armed timer re-renders to today's text.
+  {
+    const live = new Map();
+    const realST = ctx.setTimeout, realCT = ctx.clearTimeout, realDate = ctx.Date;
+    ctx.setTimeout = (fn, ms) => { const id = realST(fn, ms); live.set(id, { fn, ms }); return id; };
+    ctx.clearTimeout = (id) => { live.delete(id); realCT(id); };
+    try {
+      const states = phase3();
+      const c = cardOf(states, "RUNNING");
+      const armed = [...live.entries()].filter(([, t]) => t.ms > 1000e3 && t.ms < 1900e3);
+      const wantMs = (FROZEN - 60e3) + 1800e3 - FROZEN + 1;
+      check("startup (h): exactly one re-render timer is armed, at since + bound",
+        armed.length === 1 && armed[0][1].ms === wantMs, JSON.stringify([...live.values()].map((t) => t.ms)));
+      check("startup (h): before the bound the text is the first-solve text", dumpOf(c).includes(START.first_solve));
+      ctx.Date = frozenDateClass(RealDate, FROZEN + 1801e3);
+      if (armed.length) armed[0][1].fn();
+      const d = dumpOf(c);
+      check("startup (h): the timer's re-render at the bound shows today's text and the fallback pill",
+        d.includes(today(SPACE_NF, DHW_NF)) && noStartup(d) && pillOf(d).key === "fallback");
+      ctx.Date = realDate;
+      const c2 = cardOf(states, "RUNNING");
+      c2.hass = { states, config: { state: "RUNNING" } };
+      const mine = () => [...live.values()].filter((t) => t.ms > 1000e3 && t.ms < 1900e3).length;
+      const before = mine();
+      c2.hass = { states, config: { state: "RUNNING" } };
+      check("startup (h): re-arming on a new hass leaves the count of live timers unchanged", mine() === before, `${before} -> ${mine()}`);
+      c2.disconnectedCallback();
+      check("startup (h): disconnecting the card clears its armed timer", mine() === before - 1, `${before} -> ${mine()}`);
+    } finally { ctx.setTimeout = realST; ctx.clearTimeout = realCT; ctx.Date = realDate; }
+  }
+
+  // D12: every axis tools/audit/enumerate.py prints maps to a DESIGN §4 row, and each row's cell holds.
+  {
+    const out = execFileSync("python3", ["tools/audit/enumerate.py", "d12-cells"], { cwd: path.join(testsDir, ".."), encoding: "utf8" });
+    const ROWS = {
+      buffer: ["layout", "BUFFER_TANK_TEMP_ENTITY", "BUFFER_ROOM_TEMP_ENTITY"],
+      extra_heat: ["EXTERNAL_HEAT_ENTITY", "HEAT_PUMP_BACKUP_HEATER_ENTITY", "HYBRID_SOURCE_AVAILABILITY_ENTITY",
+        "HYBRID_SOURCE_COST_ENTITY", "wood_type", "wood_packing", "WOOD_TANK_TOP_ENTITY", "WOOD_TANK_BOTTOM_ENTITY"],
+      valve: ["mixing_valve_mode", "valve_write_target", "MIXING_VALVE_TARGET_ENTITY", "MIXING_VALVE_WRITE_ENTITY", "VALVE_OUTLET_TEMP_ENTITY"],
+      dhw: ["combi_tank", "tank_volume", "DHW_TEMP_ENTITY", "DHW_SETPOINT_ENTITY", "DHW_INLET_ENTITY", "DHW_HYSTERESIS_ENTITY",
+        "DHW_DISINFECTION_SWITCH_ENTITY", "HEAT_PUMP_DHW_BOOSTER_ENTITY", "VVC_PUMP_ENTITY"],
+      two_zone: ["two_zone_mode", "LOWER_FLOOR_TEMP_ENTITY", "FLOOR_RETURN_TEMP_ENTITY"],
+      prices: ["price_source", "PRICE_ENTITY", "price_shape", "grid_fee_mode", "GRID_FEE_ENTITY", "PV_EXPORT_PRICE_ENTITY", "SCENARIO_ENTITY"],
+      operation_mode: ["operation_mode"], language: ["language"], ha_version: ["ha_version_floor", "ha_version_typed"],
+      physics: ["climate", "compressor_modulation", "emitter", "energy_unit", "era", "flow_unit", "foundation",
+        "heat_curve_target_kind", "house_size", "power_unit", "pump_duty_mode", "solar_source", "space_setpoint_unit",
+        "structure", "temperature_unit"],
+    };
+    const rowOf = (axis) => {
+      const bare = axis.replace(/^CONF_/, "");
+      for (const [row, names] of Object.entries(ROWS)) if (names.includes(bare)) return row;
+      return /_ENTITY$|_ENTITIES$/.test(bare) ? "other_entity" : null;
+    };
+    const axes = new Set(), surfaces = [], unparsed = [];
+    for (const line of out.split("\n").filter(Boolean)) {
+      let m;
+      if ((m = /^level (\S+?)=(\S+)\t.+$/.exec(line))) axes.add(m[1]);
+      else if ((m = /^surface (card|blueprint) (\S+)\t.+$/.exec(line))) surfaces.push([m[1], m[2]]);
+      else unparsed.push(line);
+    }
+    check("D12 startup: every line of d12-cells parses", unparsed.length === 0 && axes.size > 0, unparsed.join(" | "));
+    const unmapped = [...axes].filter((a) => !rowOf(a));
+    check(`D12 startup: all ${axes.size} axes map to a DESIGN §4 row`, unmapped.length === 0, unmapped.join(", "));
+    const rows = new Set([...axes].map(rowOf).filter(Boolean));
+    const asBuffer = (name) => {
+      const c = cardOf(phase3(), "RUNNING"); const d = dumpOf(c), p = pillOf(d);
+      const g = page(cardOf({ ...phase3(), [gapId]: { state: "unavailable", attributes: {} } }, "RUNNING"), "advisor");
+      check(`D12 startup row ${name}: body first_solve, pill planning, unavailable advisor row reads waiting`,
+        d.includes(START.first_solve) && !!p && p.key === "planning" && g.includes("fact-error\"><span class=\"fact-text\">" + START.waiting));
+    };
+    const FIX = {
+      buffer: () => asBuffer("buffer"), extra_heat: () => asBuffer("extra_heat"), other_entity: () => asBuffer("other_entity"),
+      physics: () => asBuffer("physics"), two_zone: () => asBuffer("two_zone"),
+      valve: () => {
+        const v = SP.replace("_plan_space_heating", "") + "_valve_target_recommendation";
+        const g = page(cardOf({ ...phase3(), [v]: { state: "unavailable", attributes: {} } }, "RUNNING"), "advisor");
+        const none = page(cardOf(phase3(), "RUNNING"), "advisor");
+        check("D12 startup row valve: the valve advisor row reads waiting; with no valve sensor no such row exists",
+          g.includes("fact-error\"><span class=\"fact-text\">" + START.waiting) && !none.includes("fact-error"));
+      },
+      dhw: () => {
+        const w = dumpOf(cardOf(phase3(), "RUNNING"));
+        const dId = SP.replace("_plan_space_heating", "") + "_dhw_setpoint_advisor";
+        const g = page(cardOf({ ...phase3(), [dId]: { state: "unavailable", attributes: {} } }, "RUNNING"), "advisor");
+        const wo = dumpOf(cardOf(phase3({}, null), "RUNNING"));
+        check("D12 startup row dhw: with DHW the line is no-forecast and the advisor row waits; without, not-found, never loading",
+          w.includes(START.first_solve) && w.includes(DHW_NF) && pillOf(w).key === "planning"
+          && g.includes("fact-error\"><span class=\"fact-text\">" + START.waiting)
+          && wo.includes(START.first_solve) && wo.includes(DHW_MISSING) && count(wo, START.first_solve) === 1 && pillOf(wo).key === "planning");
+      },
+      prices: () => {
+        const d = dumpOf(cardOf(stOf({ state: "unavailable", attributes: {} }, np("dhw", {})), "RUNNING"));
+        check("D12 startup row prices: a price outage leaves the space sensor unavailable, not restored: today's text",
+          d.includes(`<div class="empty">No plan data available yet.<br>\n      ${unavail("Space heating", SP)}<br>`) && noStartup(d));
+        asBuffer("prices");
+      },
+      operation_mode: () => {
+        const d = dumpOf(cardOf(stOf(np("space", {}), np("dhw", {})), "RUNNING"));
+        check("D12 startup row operation_mode: after the first full cycle (no marker) today's output returns",
+          d.includes(today(SPACE_NF, DHW_NF)) && pillOf(d).key === "fallback" && noStartup(d));
+        asBuffer("operation_mode");
+      },
+      language: () => {
+        const T = { en: ["Calculating the first plan…", "Planning…"], sv: ["Beräknar den första planen…", "Planerar…"],
+          de: ["Der erste Plan wird berechnet…", "Plane…"], fi: ["Lasketaan ensimmäistä suunnitelmaa…", "Suunnitellaan…"],
+          nb: ["Beregner den første planen…", "Planlegger…"], da: ["Beregner den første plan…", "Planlægger…"] };
+        const bad2 = Object.entries(T).filter(([lang, [body, pill]]) => {
+          const d = dumpOf(cardOf(phase3(), "RUNNING", { language: lang }));
+          return !(d.includes(`<div class="empty">${body}<br>`) && pillOf(d).text === pill);
+        }).map(([l]) => l);
+        check("D12 startup row language: all six tables carry the first-solve body and pill", bad2.length === 0, bad2.join(","));
+      },
+      ha_version: () => {
+        const bad3 = ["NOT_RUNNING", "STARTING", "RUNNING"].filter((core) => {
+          const d = dumpOf(cardOf(phase3(), core)); return !(d.includes(START.first_solve) && pillOf(d).key === "planning");
+        });
+        check("D12 startup row ha_version: first_solve holds at every config.state", bad3.length === 0, bad3.join(","));
+      },
+    };
+    for (const row of rows) {
+      if (!FIX[row]) check(`D12 startup row ${row} has a fixture`, false);
+      else FIX[row]();
+    }
+    const card = surfaces.filter(([k]) => k === "card"), bps = surfaces.filter(([k]) => k === "blueprint");
+    check("D12 startup surfaces: the card is the subject, and no blueprint reads a marker key",
+      card.length === 1 && bps.length > 0 && bps.every(([, p]) =>
+        !/first_solve_pending/.test(fs.readFileSync(path.join(testsDir, "..", p), "utf8"))), JSON.stringify(surfaces.length));
+  }
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

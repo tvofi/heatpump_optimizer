@@ -71,6 +71,7 @@ precedence:
 |---|---|
 | **Manual plan until HH:MM** | You applied a plan by hand; it holds until the time shown. |
 | **Fallback: pump's own curve** | Neither plan sensor has a plan, so the optimizer actuates nothing and the pump follows its own heating curve. |
+| **Planning…** | Setup has finished and the first plan is still being calculated, for at most one optimization interval. Without that wait the pill would read Fallback. |
 | **Plan stale** | No new plan for longer than three solve intervals, and never less than 90 minutes: the same rule the integration uses to stop acting on an old plan. |
 | **External heat detected** | The External Heat Source sensor is on: something other than the heat pump, such as a stove, is warming the tanks, and planned heating is held back while they stay warm enough. |
 | **Heating space**, **Heating DHW** or **Heating space+DHW** | A space heating step, a hot water step, or both, is heating right now. |
@@ -79,6 +80,13 @@ precedence:
 Hovering the stale, fallback or external heat pill says what the pump does meanwhile. With no
 plan sensor at all the pill is left out, because the card's diagnostics already
 say why.
+
+While Home Assistant is still starting, the card says "Home Assistant is
+starting…" in place of its no-plan message. Once setup has finished and the
+first plan is being calculated, it says "Calculating the first plan…" instead,
+for at most one optimization interval. If the plan has not landed by then, or
+Home Assistant is already running with the sensor missing or unavailable, the
+card returns to its diagnostic message.
 
 ### The stat tiles
 
@@ -813,7 +821,9 @@ own advisor sensors, not from the card.*
 A row reads its own state: an advisor still learning says what it is waiting
 for, and one that is unavailable says "This advice is unavailable right now".
 Home Assistant hides an entity's attributes while it is unavailable, so that
-row has no reason to show. When there is nothing to do, the page says "Nothing
+row has no reason to show. While the first plan is still being calculated, this
+row, the empty advisor text, the Health tab's Plan and Still learning rows and
+the savings page's empty text all read "Waiting for the first plan." When there is nothing to do, the page says "Nothing
 to do: the plan is already as cheap as your settings allow."
 
 **More advice, once turned on** offers the price of a degree (while its tiles are off), wood-stove timing,
