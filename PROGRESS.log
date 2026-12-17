@@ -16,3 +16,4 @@
 1797500474 INBOX acked through 1
 1797500676 CKPT prepr scoped rc=0 at a5e62ce633; doc_claims + pin-killed running snapshot 939d3a402074
 1797501077 HB alive
+1797501367 DONE returned: handoff a5e62ce633, body 695d0bd3ce; freeze seam split, stress = main
