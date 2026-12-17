@@ -41866,13 +41866,15 @@ R.check(
 _CRV_WALLS = "plan_view\t9000\nfeatures\t5\n"
 _CRV_Q = _coverage_revalidation(floor_fails=True, lanes="4", walls=_CRV_WALLS)
 _CRV_QO = _coverage_revalidation(floor_fails=False, lanes="4", walls=_CRV_WALLS)
-_CRV_Q_NULL = _coverage_revalidation(floor_fails=False, lanes="4")
+# The null run leaves W5P_LANES empty, the default: one lane per CPU, which
+# on a multi-CPU host is the queue (a count of one would leave it unused).
+_CRV_Q_NULL = _coverage_revalidation(floor_fails=False, lanes="")
 R.check(
     "the coverage lanes' queue runs each script once, longest-timed unit first",
     _CRV_Q[1] == _CRV_RAN and _CRV_Q[0] == _CRV_RUNS
     and _CRV_QO[1] == _CRV_NULL_RAN == _CRV_Q_NULL[1]
     and _CRV_QO[6].split() == ["measure", "doc_claims", "measure", "plan_view"]
-    and len(_CRV_Q_NULL[6].split()) == 2,
+    and (len(_CRV_Q_NULL[6].split()) == 2 or (_os.cpu_count() or 1) < 2),
     f"4 lanes, floor FAIL: executions {_CRV_Q[1]} (want {_CRV_RAN}); floor "
     f"met: executions {_CRV_QO[1]} (want {_CRV_NULL_RAN}), first unit "
     f"{_CRV_QO[6]!r} (want doc_claims then plan_view); no walls.tsv: first "

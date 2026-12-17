@@ -233,7 +233,9 @@ measure() {
 # coveragerc, and the final combine below reads the same per/ directory
 # whichever order its files were written in, so coverage.json is the union it
 # was serially. W5P_LANES=1 is that serial run, kept as the reference the
-# byte-identity proof compares against; the default is one lane per CPU.
+# byte-identity proof compares against; the default is one lane per CPU,
+# counted with the OMP_* caps above unset (GNU nproc obeys OMP_NUM_THREADS,
+# and the export above made it count one).
 # The fixed three-lane split this replaces (features / boost_drift_replay /
 # the rest) was cut when boost_drift_replay took 2925 s; by 2026-12 it took
 # 340-780 s and the rest lane carried entities, features_plan and 25 more,
@@ -248,7 +250,7 @@ measure() {
 # re-validation below can re-run a full-measure plan the same way.
 run_plan() {
   [ -f "$OUT/scripts.tsv" ] || printf 'script\texit\twall_s\n' > "$OUT/scripts.tsv"
-  local lanes="${W5P_LANES:-$(nproc 2> /dev/null || echo 1)}" q="$WORK/queue" n=0 u rc=0 pids=""
+  local lanes="${W5P_LANES:-$(env -u OMP_NUM_THREADS -u OMP_THREAD_LIMIT nproc 2> /dev/null || echo 1)}" q="$WORK/queue" n=0 u rc=0 pids=""
   case "$lanes" in ''|*[!0-9]*|0) echo "W5P_LANES must be a positive integer" >&2; exit 2 ;; esac
   if [ "$lanes" -eq 1 ]; then measure "$PLAN" || exit 1; return; fi
   rm -rf "$q" "$q.taken"; mkdir -p "$q" "$q.taken"
