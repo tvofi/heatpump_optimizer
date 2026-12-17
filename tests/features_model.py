@@ -5056,4 +5056,54 @@ _rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
 _rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
 R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
 
+# Two-zone (#4301 review, D12 row two_zone_mode x zone): only the lower column relieves the slab, at both planner sites.
+_tz_p = _tr_params(None, **_TR_PLANTS["two zones, valve"])
+_tz_cap = {k: _tr_opt.slab_settlement_cap(_tz_p, 21.0, -5.0, rk)
+           for k, rk in (("none", None), ("upper", (2.0, 0.0)), ("lower", (0.0, 2.0)), ("both", (1.0, 1.0)))}
+R.check("two zones: upper-only room heat leaves the slab settlement cap where None leaves it; lower or both lower it",
+        _tz_p.two_zone_enabled and _tz_cap["upper"] == _tz_cap["none"]
+        and _tz_cap["lower"] < _tz_cap["both"] < _tz_cap["none"], f"{_tz_cap}")
+_rs_sw2 = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # noqa: E731
+    SimpleNamespace(
+        model=SimpleNamespace(
+            params=SimpleNamespace(two_zone_enabled=True, heat_loss_coefficient=0.2, internal_gains=0.5,
+                                   lower_floor_heat_loss_learned=0.2, upper_floor_area_ratio=0.5),
+            compute_cop=lambda out, humidity=None: 2.0, effective_heat_loss_coefficient=lambda u, w=0.0, p=0.0: u,
+            compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0)),
+        config=SimpleNamespace(target_temp=21.0), _stored_thermal_energy=lambda s: 0.0),
+    SimpleNamespace(
+        n_steps=3, humidity=None, comfort_targets=None, dt=0.5, room_heat_kw=rk,
+        initial_state=_RsTS(room_temperature=20.0, slab_temperature=20.0, upper_floor_temperature=20.0,
+                            lower_floor_temperature=20.0),
+        outdoor_temps=[10.0] * 3, wind_speeds=[0.0] * 3, precipitation=[0.0] * 3, solar_radiation=[0.0] * 3),
+    ([20.0, 21.0, 24.0, 29.0],) * 4, None, None)]
+_tz_sw = {k: _rs_sw2(rk) for k, rk in (("none", None), ("upper", [(1.9, 0.0)] * 3), ("lower", [(0.0, 1.9)] * 3))}
+R.check("two zones: the floor-demand walk ignores upper-only room heat and subtracts lower heat from step 0's demand",
+        _tz_sw["upper"] == _tz_sw["none"] and _tz_sw["lower"][0] < _tz_sw["none"][0] - 1e-6, f"{_tz_sw}")
+
+# Emitter floor (D12 row layout slab_shunt / valve_upper_direct_slab): a fired day vs the release removed moves the
+# unsensed slab estimate through _propagated_slab -> _replay_interval; a zero release is byte-identical to no source.
+def _ef_slab(layout, mean_kw):
+    cfg = {"heat_pump_power_entity": "sensor.power", "two_zone_mode": "always",
+           "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0, "topology_layout": layout,
+           "mixing_valve_mode": _tr_mv.MODE_MANUAL, "buffer_tank_volume": 300.0}
+    if mean_kw is not None:
+        cfg.update(room_source_a_kind="masonry", room_source_a_surface_entity="sensor.ms", room_source_a_zone="lower")
+    c = _t2_coord(**cfg)
+    if mean_kw is not None:
+        _rs_plan_mod._STATES[c] = {"a": _rs_plan_mod.SlotState(mean_kw=mean_kw, last_at=_NL_T1)}
+    c._measured_power = 2.0
+    prior = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
+                    lower_floor_temperature=21.0, slab_temperature=25.0)
+    _nl_cm._ctx_of(c).publish(c, prior)
+    return _nl_at(c, lambda: _nl_aio.run(_nl_cm._propagated_slab(c, prior, _NL_T1 - timedelta(minutes=30))))
+
+
+_ef = {(lay, k): _ef_slab(lay, kw) for lay in ("slab_shunt", "valve_upper_direct_slab")
+       for k, kw in (("unset", None), ("removed", 0.0), ("fired", 3.0))}
+R.check("emitter floor: a fired room source moves the unsensed slab estimate, a removed release equals no source exactly",
+        all(_ef[(lay, "removed")] == _ef[(lay, "unset")] and _ef[(lay, "fired")] is not None
+            and abs(_ef[(lay, "fired")] - _ef[(lay, "removed")]) > 1e-6
+            for lay in ("slab_shunt", "valve_upper_direct_slab")), f"{_ef}")
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
