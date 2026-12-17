@@ -5180,7 +5180,11 @@ _tt_capc = _tt_tm.dhw_cap_per_cop_kw(_tt_cap.params, 52.0)
 _tt_pw = _tt_tm.dhw_power_kw(_tt_cap.params, 52.0, 2.0 * _tt_capc)
 R.check("(c) inverse leg: asking past the taper buys the power that delivers exactly the taper",
         abs(float(_tt_tm.dhw_heat_kw(_tt_cap.params, _tt_cop, 52.0, _tt_tm.heat_per_cop_kw(_tt_cap.params, _tt_pw)))
-            - _tt_cop * _tt_capc) < 1e-12 and _tt_pw < 2.0, f"{_tt_pw}")
+            - _tt_cop * _tt_capc) < 1e-12 and _tt_pw < 2.0
+        and _tt_pw == _tt_tm.power_for_heat_per_cop_kw(_tt_cap.params, _tt_capc)
+        and _tt_tm.dhw_added_power_kw(_tt_cap.params, 52.0, 0.1, 2.0 * _tt_capc)
+        == _tt_tm.added_power_for_heat_per_cop_kw(_tt_cap.params, 0.1, _tt_capc - _tt_tm.heat_per_cop_kw(_tt_cap.params, 0.1)),
+        f"{_tt_pw}")
 
 # (h) null controls HW-N1/N2/N3 (design section 8).
 _tt_n1 = _tt_tm.ThermalModel(_tt_tm.ThermalParameters.from_config({}))
