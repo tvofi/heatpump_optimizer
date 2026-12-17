@@ -14405,6 +14405,7 @@ R.check(
     == _ATTR_RICH["savings_months"],
     repr(_ready_sav.native_value),
 )
+# >>> R11-MONTHLY-SAVINGS: dev/audit/harnesses/r11_monthly_savings_sensor.py execs this block.
 # D8-s1-03 made a sensor with no open saving unavailable; Home Assistant then
 # drops every attribute, so the Savings tab lost each closed month's row and
 # receipt while the open month waited, and the withholding reason was
@@ -14500,6 +14501,8 @@ R.check(
     and _sav_roll.extra_state_attributes.get("waiting_for") == "open_month_coverage",
     repr(_sav_roll.extra_state_attributes.get("waiting_for")),
 )
+
+# <<< R11-MONTHLY-SAVINGS
 
 # The census the fact needs (sweep-P2 F18). Every waits-for-evidence sensor
 # the platform builds is available exactly when it has a value, on the empty,
