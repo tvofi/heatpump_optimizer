@@ -611,15 +611,21 @@ class FakeEntry:
         self._on_unload.append(func)
 
     def async_create_background_task(self, hass, target, name, eager_start=True):
-        """Upstream hands the task to ``hass`` (eagerly started) and cancels
-        it at unload; this hands it to the fake hass's ``async_create_task``,
-        closes it where there is none, and cancels a real task at unload."""
+        """Upstream hands the task to ``hass.async_create_background_task`` and
+        cancels it at unload; this does where the fake hass has that method,
+        else hands it to ``async_create_task``, closes it where there is
+        neither, and cancels a real task at unload."""
         self.background_tasks.append(name)
+        background = getattr(hass, "async_create_background_task", None)
         create = getattr(hass, "async_create_task", None)
-        if create is None:
+        if background is not None:
+            task = background(target, name, eager_start)
+        elif create is None:
             target.close()
             return None
-        task = create(target)
+        else:
+            # Upstream passes eager_start on; a deferred start stays deferred.
+            task = create(target) if eager_start else create(target, eager_start=False)
         if task is not None and hasattr(task, "cancel"):
             self.async_on_unload(lambda: task.cancel() and None)
         return task
