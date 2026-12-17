@@ -243,9 +243,9 @@ the outdoor temperature.
 Control goes through ordinary Home Assistant entities, in three kinds: the
 on/off switch, the heat curve (reached one of three ways, a row each below) and
 the compressor frequency. Each kind is optional, the three kinds are independent
-of each other, and with none of them configured (and *Pump duty control*, below,
-left Off) "the plan is published on sensors for your own automations to
-act on" — pricing and planning without actuating anything.
+of each other, and with none of them configured "the plan is published on sensors for your own automations to
+act on" — pricing and planning without actuating anything, as long as *Pump duty
+control*, below, stays Off.
 
 | Control path | You provide | The optimizer writes |
 |---|---|---|
