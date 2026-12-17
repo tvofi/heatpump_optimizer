@@ -1,3 +1,4 @@
 1797551449 INIT r11-rev-4327
 1797551457 HB alive
 1797551539 CKPT setup+packet read; worktree at head snapshot 178fc01efcad
+1797551728 DONE returned blocked class-open on probe/rev-4327-f2d8e703 693e3e7c
