@@ -1857,16 +1857,20 @@ On an entry with no hot water, `dhw_windows`, `dhw_min_temperature` and
 `dhw_setpoint` are validated but not stored, so a schedule never switches hot
 water on; that is `apply_topology`'s `dhw` field.
 
-**`assign_entity`** assigns or clears one optional sensor slot: `key` is one of
-the 21 assignable configuration keys (`outdoor_temp_entity`,
-`solar_radiation_entity`, `pv_production_entity`, `indoor_temp_entity`,
-`lower_floor_temp_entity`, `floor_return_temp_entity`,
-`heat_pump_switch_entity`, `heat_pump_power_entity`, `heat_pump_energy_entity`,
-`house_power_entity`, `heat_pump_mode_entity`, `heat_pump_defrost_entity`,
-`heat_pump_online_entity`, `heat_pump_fault_entity`,
+**`assign_entity`** assigns or clears one optional slot: `key` is one of the 32
+assignable configuration keys (`outdoor_temp_entity`, `solar_radiation_entity`,
+`pv_production_entity`, `indoor_temp_entity`, `lower_floor_temp_entity`,
+`floor_return_temp_entity`, `heat_pump_switch_entity`, `heat_pump_power_entity`,
+`heat_pump_energy_entity`, `house_power_entity`, `heat_pump_mode_entity`,
+`heat_pump_defrost_entity`, `heat_pump_online_entity`, `heat_pump_fault_entity`,
+`flow_meter_entity`, `heat_pump_supply_temp_entity`,
+`heat_pump_return_temp_entity`, `heat_pump_thermal_power_entity`,
+`heat_pump_duty_entity`, `house_flow_meter_entity`, `house_supply_temp_entity`,
+`house_return_temp_entity`, `space_circulation_pump_entity`,
 `buffer_tank_temp_entity`, `mixing_valve_target_entity`,
-`dhw_temp_entity`, `external_heat_entity`, `wood_tank_top_entity`,
-`wood_tank_bottom_entity`, `valve_outlet_temp_entity`) and `entity_id` is the
+`mixing_valve_write_entity`, `dhw_temp_entity`, `vvc_pump_entity`,
+`external_heat_entity`, `wood_tank_top_entity`, `wood_tank_bottom_entity`,
+`valve_outlet_temp_entity`) and `entity_id` is the
 entity to put there — an empty string clears the slot. `manual_setpoint` is an
 optional number, 0–30, stored as the valve's indoor target when the slot is
 `mixing_valve_target_entity` and ignored on any other slot. The entity must

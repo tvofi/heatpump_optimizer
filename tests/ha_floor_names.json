@@ -204,6 +204,8 @@
   "name:homeassistant.helpers.translation:async_get_translations": true,
   "name:homeassistant.helpers.update_coordinator:CoordinatorEntity": true,
   "name:homeassistant.helpers.update_coordinator:DataUpdateCoordinator": true,
+  "name:homeassistant.helpers.update_coordinator:Debouncer": true,
+  "name:homeassistant.helpers.update_coordinator:REQUEST_REFRESH_DEFAULT_COOLDOWN": true,
   "name:homeassistant.helpers.update_coordinator:UpdateFailed": true,
   "name:homeassistant.helpers:config_validation": true,
   "name:homeassistant.helpers:entity_registry": true,

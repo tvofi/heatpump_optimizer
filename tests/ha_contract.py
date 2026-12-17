@@ -827,8 +827,9 @@ INVENTORY: dict[str, Entry] = {
         "inlined from helpers/debounce.py (a second module would be a file "
         "the closures table does not measure): cooldown+immediate semantics "
         "as upstream -- the first call runs the function, calls inside the "
-        "cooldown coalesce into one trailing run. eager_start and the "
-        "background arm are not modelled",
+        "cooldown coalesce into one trailing run. The background flag picks the "
+        "bucket through the fake hass's async_run_hass_job where it has one, "
+        "inline otherwise; eager_start is not modelled",
         absent=("async_schedule_call",),
     ),
     "homeassistant.helpers.update_coordinator.UpdateFailed": F(
@@ -1892,6 +1893,45 @@ def _request_refresh_debounced():
     coalesced, total = asyncio.run(main())
     assert coalesced == 1, f"{coalesced} runs for two coalesced requests"
     assert total == 2
+
+
+@contract(
+    "homeassistant.helpers.update_coordinator.Debouncer",
+    "a background debouncer runs its job in hass's background bucket, never the tracked one start-up waits on",
+    cite="helpers/debounce.py -- `async_run_hass_job(self._job, background=self._background)`",
+)
+def _debouncer_background_job():
+    import asyncio
+    import logging
+
+    from homeassistant.helpers.update_coordinator import Debouncer
+
+    async def main():
+        buckets = []
+
+        class Hass:
+            loop = asyncio.get_running_loop()
+
+            def async_run_hass_job(self, job, *args, background=False):
+                buckets.append(background)
+                return self.loop.create_task(getattr(job, "target", job)())
+
+        runs = []
+
+        async def job():
+            runs.append(1)
+
+        hass = Hass()
+        for background in (True, False):
+            d = Debouncer(hass, logging.getLogger("contract"), cooldown=0.01,
+                          immediate=True, function=job, background=background)
+            await d.async_call()
+            d.async_cancel()
+        return buckets, runs
+
+    buckets, runs = asyncio.run(main())
+    assert buckets == [True, False], f"buckets {buckets}"
+    assert runs == [1, 1], f"runs {runs}"
 
 
 @contract(
