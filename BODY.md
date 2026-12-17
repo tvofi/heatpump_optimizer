@@ -1,0 +1,154 @@
+R11-OWNER-SETUP-PROCESS-VIEW, part P1 only (orchestrator ruling on handoff-wip/r11-owner-setup-process-view eed8522f: option (c), the approved design's own split, design f60a68b943 section 1, verdict 62e1ec56). `describe_setup` gains an additive `plant` key: parts, ports, pipes, junctions, rooms, `meter_leg`, `estimate` and `templates`, pure over config and the model's own `ThermalParameters`. Every pipe names the `layout_edges` edge it implements; a part no edge names is a `via` on such a pipe or `host`ed by a part that is. No P2 surface (card, geometry, KPI strip) is built.
+
+Stacked on #4321 (R11-OWNER-TOPOLOGY-ROLE-SLOTS) at head 64bd3ba2a5, merged into this branch per the owner order of 2026-12-17T06:15Z; this PR opens after #4321 merges. Files #4321 also touches that this diff changes: `custom_components/heatpump_optimizer/topology.py` (one import, one key in `describe_setup`'s return), `tests/golden/claimed_drift.txt` (the six `coord_*` claim lines #4321 added, extended with `; setup_topology.plant added`, plus one paragraph), `tests/entities.py` (one `wood_furnace_on` disposition for `process_plant.py::_add_hosted`, one `_EC_RESIDUAL` entry for `process_plant.py`). The design requires the first two; the registries require the third.
+
+Placement: the design names `topology.py` as owner of "a pure function over config called from `describe_setup`". The function lives in a new module, `process_plant.py`, called from `describe_setup`: `topology.py` is past the module size threshold (`module_excess_loc` sits at its cap in `tests/structure_budgets.json`), so the same function inside it raises that metric, and the plant vocabulary is a concept of its own (fixer.md step 17, one owner per concern). Raised here, not a change to the contract the design states.
+
+Buffer absence, departure from section 2's predicate, forced and raised: the design reads absent as "`CONF_BUFFER_TANK_VOLUME` is not in the options and the probe is unset". The options flow cannot keep that distinction: `config_flow._ABSENT_FALLBACKS` lists the volume, so an untouched page drops a posted default and an absent volume and the stored default are one state, which `tests/config_flow_steps.py`'s `absent_fallbacks_are_proven` asserts (it went red, 2 of 923, on the first cut, which read the raw key). So absent here is "no probe and the model's default volume". Consequence: a real tank of exactly the default volume with no probe reads absent; giving it a probe or any other volume reads it as a vessel. The alternative, moving the volume to `_ABSENT_IS_NOT_DEFAULT`, lost: an untouched options save would then store the default and turn every no-buffer install into a small buffer.
+
+Keys that exist at this head only: no tank-coupling, heat-pump-inlet or hot-water-exchanger key exists (the coupling group R11-OWNER-TWO-TANK-COUPLING-COP has not handed off). So `templates.coupling` on `two_tank_4way` is the design's missing-key reading, `{"tanks": "separate", "typical": true}`, and a separate DHW tank's `exchanger` is the design's missing-answer reading, `coil` with `typical: true`. Moved to P2 or to the coupling group (see Forward-carry): acceptance (a) and its perturbations, acceptance (b1)-(b3), C1, C2, C2-s, symbol presence, control (4), the card null controls, the `card_browser.mjs` screenshots, the per-cell `plant` fixture export (its one consumer is P2's `tests/card.mjs`), and the P1 additions that need a stored exchanger answer (offered only with a separate tank, refused by `apply_topology` otherwise).
+
+## Head
+
+Measured at 908b437b8e54bf2e0ee3a7f761b54fc187ba8489, on origin/main 173db73555bcffc771bffa235a073468fe63deec merged with #4321's head 64bd3ba2a5549749337897de93e2470044f9bdd3 (merge base 173db73555), 2026-12-17T11:58Z.
+
+## Mutation proof
+
+Killing check: `PYTHONPATH=tests/hastub python3 tests/features_surface.py`, the `surface` seam script that `dev/audit/harnesses/features_freeze.py`'s module table homes `process_plant.py` in (no row names it, so the default seam). Its section "R11-OWNER-SETUP-PROCESS-VIEW P1: describe_setup's plant, the process view's vocabulary" holds the 8 checks; `tests/features.py` is byte-identical to #4321's head (the freeze refused the block there first).
+
+Failing first: the checks run with `process_plant.py` removed and `topology.py` at 64bd3ba2a5 stop at `ImportError: cannot import name 'process_plant'`.
+
+`python3 tools/audit/seat/mutant_run.py --diff 173db73555...HEAD --path custom_components/heatpump_optimizer/process_plant.py --cmd '<the block, then in tests/features.py>'` at b4b969c7ac drew 140 mutants of the module and printed no `SURVIVED` line (the driver prints only survivors; its first run on an earlier head printed 26, each answered by the pipe-graph, rooms, hosted-part and duplicate-pipe checks now in the section).
+
+Probes at this head, each `--probe --diff 173db73555...HEAD --mutant '<site>' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_surface.py'`:
+- PROOF custom_components/heatpump_optimizer/process_plant.py:63 CMP_BOUND: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+- PROOF custom_components/heatpump_optimizer/process_plant.py:253 CMP_BOUND: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+- PROOF custom_components/heatpump_optimizer/process_plant.py:291 CONST_SWAP: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+
+The design's named perturbations, by hand at this head, each run of the killing check and reverted:
+- drop the cooling part: `FAIL ... P1-a: every cell's plant is distinct and complete` (1 of 776 failed)
+- buffer pass-through mapped to absent: `FAIL ... P1-a: the buffer's presence follows its four predicates` (1 of 776)
+- `meter_leg` hard-coded `"a"`: `FAIL ... P1: meter_leg follows heat_meter_sees_dhw` (1 of 776)
+- exchanger default `jacket`: `FAIL ... P1: a separate tank with no exchanger answer reads coil, typical` (1 of 776)
+- the added `describe_setup` line (HAND-OWED, not drawn) replaced by `"plant": {}`: `KeyError: 'parts'`.
+
+Vacuous probe (round note, `proto/vacuous-probe`): `python3 vacuous_probe.py --repo . --head HEAD --base 64bd3ba2a5 --body BODY.md` prints `VACUOUS-PROBE: PASS -- rule A 0, B 0, C 0`. Against the merge base 173db73555 it prints 11 rule-C lines, every one at a line #4321 changed (`config_flow.py` 1678-1830, `topology.py:1264-1265`), none at a line of this diff: they are #4321's to answer in its own body.
+
+## Null control
+
+- Inert edit (a trailing comment on `process_plant.py`): the killing check prints `ALL 776 FEATURE CHECKS (surface) PASSED`.
+- Every key of `describe_setup` other than `plant` is unchanged: the six `coord_*` captures were recorded at the head and only `setup_topology.plant` spliced into the committed files; a leaf-by-leaf comparison against `git show 173db73555:tests/golden/<name>.json` reads `moved 0` for all six, `added outside plant 0` for all six. Had any other leaf moved, `moved` would be non-zero (a full `--record` here did move battery and `slots` leaves, which is why it was not committed).
+- An install that sets none of the plant's optional keys gets the same `plant` as before any of them existed: no stored key is added, so options are untouched.
+
+## Figures
+
+- `PYTHONPATH=tests/hastub python3 tests/features_surface.py` at the head: `ALL 776 FEATURE CHECKS (surface) PASSED`, 8 of them this section's; P1-a reports its cell count in its own label (the product of 4 selectable layouts x 2 zone levels x 2 wood levels x 7 hot-water levels x 4 buffer levels x 2 valve levels, plus the minimal and two-tank bases each alone and with each of 6 toggles, plus the 5 catalog layouts through `describe_plant`). Null control: any cell failing prints its label and problems in the detail.
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`. A first cut failed `functions_cc_over_15 27 > 25` and then `duplication_copies 4 > 3`; both were paid by splitting `_add_parts`/`_add_pipes` and passing one ports tuple, not by a raise.
+- `python3 tools/audit/archscore/score.py --diff 64bd3ba2a5549749337897de93e2470044f9bdd3`: `Architecture score: dS +0.0000 NULL` (this diff alone). A first cut read `dS -2.1517 WORSENS (duplication_copies 10->12)`: two clone classes in `process_plant.py` (`_tank_draw_port`/`_tank_return_port`, `_add_parallel_zone`/`_add_return`), paid by one `_tank_port(side)` and one `_Builder.tee`.
+- `PYTHONPATH=tests/hastub python3 tests/env_drift.py --all 173db73555` at the head: `NO UNCLAIMED DRIFT: 57 scenario(s)`, `NO STALE FIXTURE: 57 committed fixture(s)`, rc 0; the six `coord_*` claims read `4 leaves moved (... ; setup_topology.plant added)`. Null control: before the splice the same command printed `6 COMMITTED FIXTURE(S) ARE STALE`, on `setup_topology.plant` paths only, rc 1.
+- `PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py`: `ALL 923 checks PASSED`. Null control: the first cut, which read the raw volume key, printed `2 of 923 checks FAILED` (`absent_fallbacks_are_proven`).
+- `PYTHONPATH=tests/hastub python3 tests/entities.py`: `1 of 3122 ENTITY CHECKS FAILED`, the deployment-shape closure check, which reads `tests/entities.py`'s own recorded closure and passes once that closure is re-derived in this diff (`--record-only`, then `closure.py merge --partial --allow-failures`). Before the repairs it printed 10 failures: the module map, the `wood_furnace_on` P2 owners seam at `process_plant.py::_add_hosted`, the entry-read classification of `process_plant.py`, and the `tests/features.py` freeze arms.
+- `PYTHONPATH=tests/hastub python3 tests/doc_claims.py`: `ALL 474 checks PASSED`. Null control: with the block's first comment it printed the comment ratchet `long units 460 -> 461`.
+
+## D12 matrix
+
+Axes the change reaches, each row driven by the block (the P1-a product, or the named check):
+
+| axis | levels | check |
+|---|---|---|
+| buffer | absent (no probe, default volume, stored or not) / probe only -> small / default volume + probe -> small / under `BUFFER_STORE_MIN_VOLUME` -> small / at the minimum, no valve -> pass_through / large + valve -> store | presence check (9 rows, each edge) and P1-a (4 levels) |
+| mixing valve | absent / 3-way / 4-way on `two_tank_4way` / slab shunt (catalog only) | P1-a, pipe-graph check |
+| layout | the 4 selectable layouts x valve x zones; slab shunt through `describe_plant` | P1-a, pipe-graph check |
+| secondary heat | none / wood (tank + boiler + charging pump) / external room heat with wood off / hybrid (series on the HP supply) / PV (hosted) | P1-a expected-part rule, toggles |
+| DHW | none / separate + diverter / separate + wood coil / combi x 4 types | P1-a, exchanger check, legs check |
+| zones / emitters | one / two (parallel behind one T); emitter from `zone_emitters` | P1-a, pipe-graph check |
+| cooling | none / `heat_pump_mode_entity` set and `no_cooling_circuit` false | P1-a toggle |
+| heat meter | `heat_meter_sees_dhw` off -> `a` / on -> `common` | legs check |
+| room probes | none / one string / list with blanks | rooms check |
+| control surface, optional sensors | not read by `plant` (P2's flow model reads them) | n/a: unreached by P1 |
+
+Null control for the matrix: the golden row above (0 moved leaves outside `plant`).
+
+## Unpinned sites
+
+`python3 tests/mutation_table.py --pin-killed --base origin/main`, before `tests/features.py`'s closure was re-derived: `PIN KILLED: nothing to pin`, every `process_plant.py` site `no recorded closure reaches` it. After the re-derivation it names `46 new unpinned site(s)` over 4 files, driver `tests/features.py`, null control `process_plant.py:42 NULL_COMMENT survived every driver`; each mutant runs the whole of `tests/features.py`, so the local run was stopped at its 110 s bound. Disposition for all 46: pinned by mutation-autofix, whose lane mutates `custom_components/` (every site is under it). The diff's own mutants are already killed by the block (Mutation proof: 140 drawn, 0 survived).
+
+- custom_components/heatpump_optimizer/process_plant.py:61 BOOLOP: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:61 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:63 CMP_BOUND: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:63 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:65 RETURN_DEL: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:71 RETURN_DEL: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:76 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:78 RETURN_DEL: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:101 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:109 BOOLOP: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:109 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:111 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:113 BOOLOP: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:113 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:115 RETURN_DEL: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:120 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:122 RETURN_DEL: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:131 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:133 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:135 RETURN_DEL: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:140 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:142 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:144 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:147 RETURN_DEL: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:153 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:157 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:167 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:168 BOOLOP: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:175 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:191 BOOLOP: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:191 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:193 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:195 BOOLOP: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:195 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:203 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:206 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:226 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:228 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:242 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:247 BOOLOP: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:248 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:253 BOOLOP: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:253 CMP_BOUND: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:253 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:288 GUARD_OFF: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+- custom_components/heatpump_optimizer/process_plant.py:292 RETURN_DEL: pinned by mutation-autofix (its lane mutates custom_components/); killed locally by tests/features_surface.py (see Mutation proof)
+
+## Architecture score
+
+Architecture score: dS +0.0000 (this diff against 64bd3ba2a5; command in `## Figures`).
+
+## Red checks
+
+Predicted by `tools/pr/ci_predict.py` at the head (no pull request exists yet):
+- `tests / closures`: none predicted at the head. The first cut read UNDER-SCOPED `process_plant.py` (a new module imported by `topology.py`) on 31 scripts; each closure is re-derived in this diff with `derive_closures.sh --single`, and `tests/entities.py`'s by `--record-only` then `closure.py merge --partial --allow-failures`, because its one failing check is the deployment-shape check that reads its own closure. Cheaper detector: `ci_predict.py` already predicts it locally in `prepr.sh` (under a minute); none cheaper exists.
+- `tests / mutation`: the 46 added sites under `## Unpinned sites`, each pinned by mutation-autofix. Cheaper detector: `ci_predict.py` predicts them locally; none cheaper exists.
+
+Reds on commits of #4321 merged into this branch (ancestry, read from each commit's check runs), none on a commit of this diff; each is #4321's to answer, and none is caused here:
+- `tests / coverage-ratchet`: red at 64bd3ba2a5, 6bf291d6c5 and d27609c2ce (#4321). This diff is not its cause; the cheaper detector, if any, is #4321's finding.
+- `tests / mutation`: red at 6bf291d6c5 (#4321), pinned by its later `ci: pin killed mutants` commit 64bd3ba2a5.
+- `gate`: red at 6bf291d6c5, d27609c2ce and 7147ae744e (#4321), the umbrella of the reds listed here.
+- `pr-contract / pr-contract`: red at d27609c2ce (#4321).
+- `tests / fast (3.14, 4/4)`, `tests / fast (3.14, 2/4)`: red at d27609c2ce and 7147ae744e (#4321).
+
+## Forward-carry
+
+- The stored hot-water exchanger answer (jacket | coil, separate tank only, missing = coil), its `apply_topology` refusal on other tanks, and `plant`'s reading of it: the design's own carry item dhw-exchanger-answer. `plant` reads the missing default until it lands. Carry: R11-OWNER-TWO-TANK-COUPLING-COP
+- The coupling template's joined/separate and heat-pump-inlet readings from the coupling keys, acceptance (a) and its perturbations (tanks separate -> 1, inlet at buffer bottom -> 5), and the coupling-key template read as a mutation target: they need the coupling keys. Carry: R11-OWNER-SETUP-PROCESS-VIEW
+- P2 per the design's split: the card's process view, acceptance (b1)-(b3), C1, C2, C2-s, symbol presence, control (4), the card null controls, `card_browser.mjs` screenshots, and the per-cell `plant` fixture export. Carry: R11-OWNER-SETUP-PROCESS-VIEW
+
+## Friction
+
+pin-killed: cost: each of the 46 sites drives the whole `tests/features_surface.py` and its seam siblings, so the coordinator's before-handoff `mutation_table.py --pin-killed` cannot finish in a seat; the same pins are mutation-autofix's in CI. Carry: dismissed: the CI lane covers it
+closure-derive: cost: a new production module reached only through `topology.py` read `MODE: FULL`, then UNDER-SCOPED on 31 closures; re-deriving them one script at a time under strace took about three hours of this seat (`tests/entities.py` about 40 min, twice). Carry: dismissed: the cost is the documented closure-derivation path
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
