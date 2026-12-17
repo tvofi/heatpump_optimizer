@@ -1,0 +1,72 @@
+diff --git a/tests/mutation_ledger/killed_by/entity.py/_finite.GUARD_OFF.49e05a78.json b/tests/mutation_ledger/killed_by/entity.py/_finite.GUARD_OFF.49e05a78.json
+new file mode 100644
+index 0000000000..80e674e3db
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/entity.py/_finite.GUARD_OFF.49e05a78.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/entity.py:_finite GUARD_OFF 49e05a78",
++  "killed_by": "tests/entities.py",
++  "old": "    if kind is float:",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=2."
++}
+diff --git a/tests/mutation_ledger/killed_by/entity.py/_finite.GUARD_OFF.754a06d3.json b/tests/mutation_ledger/killed_by/entity.py/_finite.GUARD_OFF.754a06d3.json
+new file mode 100644
+index 0000000000..b459803405
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/entity.py/_finite.GUARD_OFF.754a06d3.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/entity.py:_finite GUARD_OFF 754a06d3",
++  "killed_by": "tests/entities.py",
++  "old": "    if kind is list:",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=2."
++}
+diff --git a/tests/mutation_ledger/killed_by/entity.py/_finite.GUARD_OFF.d3caf364.json b/tests/mutation_ledger/killed_by/entity.py/_finite.GUARD_OFF.d3caf364.json
+new file mode 100644
+index 0000000000..9019c4392a
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/entity.py/_finite.GUARD_OFF.d3caf364.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/entity.py:_finite GUARD_OFF d3caf364",
++  "killed_by": "tests/structure.py",
++  "old": "    if kind in _FINITE_LEAVES:",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
++}
+diff --git a/tests/mutation_ledger/killed_by/entity.py/_finite.GUARD_OFF.e86fe452.json b/tests/mutation_ledger/killed_by/entity.py/_finite.GUARD_OFF.e86fe452.json
+new file mode 100644
+index 0000000000..0238cdad5b
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/entity.py/_finite.GUARD_OFF.e86fe452.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/entity.py:_finite GUARD_OFF e86fe452",
++  "killed_by": "tests/entities.py",
++  "old": "    if kind is dict:",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=2."
++}
+diff --git a/tests/mutation_ledger/killed_by/entity.py/_finite.RETURN_DEL.76455684.json b/tests/mutation_ledger/killed_by/entity.py/_finite.RETURN_DEL.76455684.json
+new file mode 100644
+index 0000000000..5be83af27d
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/entity.py/_finite.RETURN_DEL.76455684.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/entity.py:_finite RETURN_DEL 76455684",
++  "killed_by": "tests/structure.py",
++  "old": "    return _finite_foreign(value)",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
++}
+diff --git a/tests/mutation_ledger/killed_by/entity.py/_finite_foreign.GUARD_OFF.da029f63.json b/tests/mutation_ledger/killed_by/entity.py/_finite_foreign.GUARD_OFF.da029f63.json
+new file mode 100644
+index 0000000000..f5fcd0ff9c
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/entity.py/_finite_foreign.GUARD_OFF.da029f63.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/entity.py:_finite_foreign GUARD_OFF da029f63",
++  "killed_by": "tests/entities.py",
++  "old": "    if isinstance(value, tuple):",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=2."
++}

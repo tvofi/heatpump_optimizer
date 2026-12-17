@@ -1,0 +1,23 @@
+== r231 7 of 3112 ENTITY CHECKS FAILED
+  FAIL no numpy scalar leaves any sensor's state or attributes (#173)  [comfort_weight, compressor_starts, contract_comparison, dhw_heating_plan, dhw_heavy_day, dhw_mixed
+  FAIL the schedule's solar gain is published as a plain float  [<class 'numpy.float64'>]
+  FAIL np.float64, a float subclass, is converted rather than waved through  [<class 'numpy.float64'>]
+  FAIL np.bool_ becomes a plain bool  [<class 'numpy.bool'>]
+  FAIL the finite scrub converts an ndarray recursively, non-finite to None  [array([[1.5, inf],
+  FAIL the finite scrub maps each exact type and a subclass of it as the isinstance chain does  [inf, np.float64(inf), np.float64(2.0), np.True_, (1.5, nan), {'k': inf}, 
+== revert 1 of 3112 ENTITY CHECKS FAILED
+  FAIL the finite scrub reaches no isinstance for plain floats, ints, strings, None, dicts and lists  [43 isinstance call(s)]
+  FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['apply_schedule__dup', 'set_mode__dup', 'simulate_plan__dup']; missing=[]]
+  FAIL hb:positive_control  [a 600 ms spin read as 731.2 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+== g225 2 of 3112 ENTITY CHECKS FAILED
+  FAIL the finite scrub reaches no isinstance for plain floats, ints, strings, None, dicts and lists  [24 isinstance call(s)]
+  FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['apply_schedule__dup', 'assign_entity__dup', 'set_away__dup']; missing=[]]
+  FAIL hb:positive_control  [a 600 ms spin read as 749.5 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 601.2 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  FAIL and main() passes the committed table at its own recorded count (the null control)  [the recorded value must grade green at the tree it was recorded on]
+== g223 1 of 3112 ENTITY CHECKS FAILED
+  FAIL the finite scrub reaches no isinstance for plain floats, ints, strings, None, dicts and lists  [6 isinstance call(s)]
+  FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['assign_entity__dup', 'export_tuning_brief__dup', 'reset_heat_loss_learners__dup']; missing=
+  FAIL hb:positive_control  [a 600 ms spin read as 731.2 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.5 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]

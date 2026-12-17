@@ -1,0 +1,41 @@
+ok   the finite scrub maps each exact type and a subclass of it as the isinstance chain does
+ok   the finite scrub reaches no isinstance for plain floats, ints, strings, None, dicts and lists
+ok   P: np.bool_ -> bool
+ok   P: np.float64(1.5) -> float
+ok   P: np.float32 -> float
+ok   P: ndarray -> nested list, non-finite None
+ok   P: dict w/ numpy leaf
+ok   P: tuple w/ nan
+PROBE PASS 0
+cloud-setup kernels: SkylakeX exit 0
+ok   the finite scrub maps each exact type and a subclass of it as the isinstance chain does
+ok   the finite scrub reaches no isinstance for plain floats, ints, strings, None, dicts and lists
+ok   P: np.bool_ -> bool
+ok   P: np.float64(1.5) -> float
+ok   P: np.float32 -> float
+ok   P: ndarray -> nested list, non-finite None
+ok   P: dict w/ numpy leaf
+ok   P: tuple w/ nan
+PROBE PASS 0
+cloud-setup kernels: Haswell exit 0
+ok   the finite scrub maps each exact type and a subclass of it as the isinstance chain does
+ok   the finite scrub reaches no isinstance for plain floats, ints, strings, None, dicts and lists
+ok   P: np.bool_ -> bool
+ok   P: np.float64(1.5) -> float
+ok   P: np.float32 -> float
+ok   P: ndarray -> nested list, non-finite None
+ok   P: dict w/ numpy leaf
+ok   P: tuple w/ nan
+PROBE PASS 0
+cloud-setup kernels: Sandybridge exit 0
+ok   the finite scrub maps each exact type and a subclass of it as the isinstance chain does
+ok   the finite scrub reaches no isinstance for plain floats, ints, strings, None, dicts and lists
+ok   P: np.bool_ -> bool
+ok   P: np.float64(1.5) -> float
+ok   P: np.float32 -> float
+ok   P: ndarray -> nested list, non-finite None
+ok   P: dict w/ numpy leaf
+ok   P: tuple w/ nan
+PROBE PASS 0
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none

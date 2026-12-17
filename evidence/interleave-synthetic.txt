@@ -1,0 +1,16 @@
+pair 1 pre cpu_ratio 2.3265 loop_cpu_ratio 0.1511 cycle_ms 55.4212 loop_ms 10.6974 ref_ms 23.82 loop_ref_ms 70.80
+pair 1 post cpu_ratio 2.5423 loop_cpu_ratio 0.1878 cycle_ms 58.9957 loop_ms 13.3010 ref_ms 23.21 loop_ref_ms 70.83
+pair 2 post cpu_ratio 2.4948 loop_cpu_ratio 0.1783 cycle_ms 58.1567 loop_ms 12.8773 ref_ms 23.31 loop_ref_ms 72.22
+pair 2 pre cpu_ratio 2.2717 loop_cpu_ratio 0.1436 cycle_ms 54.4688 loop_ms 10.1857 ref_ms 23.98 loop_ref_ms 70.93
+pair 3 pre cpu_ratio 2.3086 loop_cpu_ratio 0.1527 cycle_ms 56.4455 loop_ms 10.9739 ref_ms 24.45 loop_ref_ms 71.87
+pair 3 post cpu_ratio 2.4133 loop_cpu_ratio 0.1780 cycle_ms 57.3091 loop_ms 12.6992 ref_ms 23.75 loop_ref_ms 71.34
+pair 4 post cpu_ratio 2.4036 loop_cpu_ratio 0.1703 cycle_ms 55.9491 loop_ms 12.1403 ref_ms 23.28 loop_ref_ms 71.29
+pair 4 pre cpu_ratio 2.3806 loop_cpu_ratio 0.1462 cycle_ms 54.6783 loop_ms 10.5733 ref_ms 22.97 loop_ref_ms 72.32
+pair 5 pre cpu_ratio 2.2277 loop_cpu_ratio 0.1398 cycle_ms 51.8687 loop_ms 9.8816 ref_ms 23.28 loop_ref_ms 70.68
+pair 5 post cpu_ratio 2.5073 loop_cpu_ratio 0.1791 cycle_ms 58.7768 loop_ms 13.0188 ref_ms 23.44 loop_ref_ms 72.69
+pair 6 post cpu_ratio 2.4522 loop_cpu_ratio 0.1768 cycle_ms 57.6782 loop_ms 12.7586 ref_ms 23.52 loop_ref_ms 72.16
+pair 6 pre cpu_ratio 2.2896 loop_cpu_ratio 0.1407 cycle_ms 53.3856 loop_ms 10.0563 ref_ms 23.32 loop_ref_ms 71.47
+medians cpu_ratio pre 2.2991 post 2.4735; post/pre 1.0759
+medians loop_cpu_ratio pre 0.1449 post 0.1781; post/pre 1.2295
+medians cycle_ms pre 54.5736 post 57.9174; post/pre 1.0613
+medians loop_ms pre 10.3795 post 12.8180; post/pre 1.2349
