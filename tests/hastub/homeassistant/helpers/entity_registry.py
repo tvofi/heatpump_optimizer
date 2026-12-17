@@ -36,6 +36,7 @@ class RegistryEntry:
     # Why an entry is disabled (#2271): upstream's RegistryEntryDisabler, a
     # string enum, or None while enabled.
     disabled_by: str | None = None
+    entity_category: str | None = None
 
 
 class EntityRegistry:

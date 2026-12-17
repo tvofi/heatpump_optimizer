@@ -4,6 +4,7 @@
   "after_dependencies": [
     "ai_task",
     "mqtt",
+    "nuclear_whatif",
     "recorder"
   ],
   "categories": [
