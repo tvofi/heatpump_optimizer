@@ -1,3 +1,4 @@
 1797496138 INIT r11-hotfix-startup-tracked-refresh
 1797496148 HB alive
 1797496214 CKPT setup OK; worktree cut at 173db735; reading upstream Debouncer snapshot d79863c1cb15
+1797496596 CKPT design: background debouncer + entry-background refresh seams; editing snapshot 87515e994eca
