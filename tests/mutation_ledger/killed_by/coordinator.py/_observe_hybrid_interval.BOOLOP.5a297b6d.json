@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_observe_hybrid_interval BOOLOP 5a297b6d",
+  "killed_by": "tests/features_surface.py",
+  "old": "    settled = replayed if interval is not None and settled_step == step else await _hybrid_replayed(",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`settled = replayed if interval is not None or settled_step == step else await _hybrid_replayed(`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+}
