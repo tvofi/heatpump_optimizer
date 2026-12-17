@@ -1,0 +1,13 @@
+### custom_components/heatpump_optimizer/scenario_offer.py:432 GUARD_OFF
+mutant_run: per-mutant timeout 338s = max(60, 3 x max(tests/features_surface.py recorded 113s, this host's baseline 53.5s))
+SURVIVED custom_components/heatpump_optimizer/scenario_offer.py:432 GUARD_OFF: not killed, so no proof
+### custom_components/heatpump_optimizer/scenario_offer.py:697 GUARD_OFF
+mutant_run: per-mutant timeout 338s = max(60, 3 x max(tests/features_surface.py recorded 113s, this host's baseline 53.3s))
+SURVIVED custom_components/heatpump_optimizer/scenario_offer.py:697 GUARD_OFF: not killed, so no proof
+### custom_components/heatpump_optimizer/scenario_offer.py:720 GUARD_OFF
+mutant_run: per-mutant timeout 338s = max(60, 3 x max(tests/features_surface.py recorded 113s, this host's baseline 50.0s))
+SURVIVED custom_components/heatpump_optimizer/scenario_offer.py:720 GUARD_OFF: not killed, so no proof
+### custom_components/heatpump_optimizer/scenario_savings.py:747 GUARD_OFF
+mutant_run: per-mutant timeout 338s = max(60, 3 x max(tests/features_surface.py recorded 113s, this host's baseline 54.6s))
+SURVIVED custom_components/heatpump_optimizer/scenario_savings.py:747 GUARD_OFF: not killed, so no proof
+ALLDONE
