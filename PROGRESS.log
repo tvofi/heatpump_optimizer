@@ -1,2 +1,3 @@
 1797506700 INIT r11-options-flow-consolidation-4324-cf-1217
 1797506710 HB alive
+1797506958 CKPT reproduced: merge interaction; fix applied to tests/config_flow_steps.py snapshot 3cb53dba984c
