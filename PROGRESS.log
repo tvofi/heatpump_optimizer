@@ -8,3 +8,4 @@
 1797484142 HB alive
 1797484301 CKPT delta read; production unchanged 5a2027c4..788c7424; re-running 4 guard mutants snapshot ca9ef1108b99
 1797484745 HB alive
+1797485272 DONE blocked 788c7424 mutation-vacuous: 4 scenario guards still survive; verdict at probe/rev-4298-9f9d2aca 88295dcd
