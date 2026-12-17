@@ -1,0 +1,6 @@
+closeout.plan_refs shape           dispatch/a   delete-merged-into-main          archive-delete
+closeout.plan_refs shape           handoff/u    residue-closed-pr                archive-delete
+closeout.plan_refs shape           main         keep                             keep
+prune_refs main --lossless shape   dispatch/a   keep-named-by-open-pr-or-group   keep
+prune_refs main --lossless shape   handoff/u    keep-unproven-unmerged           keep
+prune_refs main --lossless shape   main         keep                             keep

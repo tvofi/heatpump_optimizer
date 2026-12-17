@@ -1,0 +1,4 @@
+SELF-TEST PASS (128 checks)
+closeout: REFUSE: --orch-root is required (it names the state directory this run may collect; there is no default)
+closeout self-test: 53 checks, 0 failed
+5060daba51884f1fc4fa56d091f4252b70686da2
