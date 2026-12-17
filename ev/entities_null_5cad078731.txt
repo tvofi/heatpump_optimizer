@@ -1,0 +1,3 @@
+617:  FAIL every optional entity role is a setup slot or deliberately unpublished  [unplaced: ['scenario_entity']; stale: []]
+41a42
+>   FAIL every optional entity role is a setup slot or deliberately unpublished  

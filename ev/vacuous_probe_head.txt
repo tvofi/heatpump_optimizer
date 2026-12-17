@@ -1,0 +1,4 @@
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/config_flow.py:2056 -- no result in the body for the line restored to its base text ('step: str, current: dict[str, Any], hass: HomeAssistant'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/config_flow.py:2077 -- no result in the body for the line restored to its base text ('widget = row.widget.of(hass, current) if isinstance(row.widget, _ByHas'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/config_flow.py:2091 -- no result in the body for the line restored to its base text ('return _options_schema(fields)'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE: FAIL -- 13 changed production file(s); rule A 0, B 0, C 3 (6 line revert(s), 0 hand-owed)
