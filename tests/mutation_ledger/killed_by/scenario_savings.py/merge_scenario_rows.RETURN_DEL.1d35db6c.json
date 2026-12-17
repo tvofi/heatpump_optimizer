@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:merge_scenario_rows RETURN_DEL 1d35db6c",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return [_merge_one_row(row, ledger, basis, open_m, now, wood_configured) for row in rows]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

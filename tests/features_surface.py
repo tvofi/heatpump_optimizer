@@ -4743,6 +4743,18 @@ def _r11_scen_surface_accounting() -> None:
         _rows_n18[0]["scenario_coverage"] == 1.0,
         repr(_rows_n18),
     )
+    _led_off = _ML()
+    _cfg_flat_off = _EC.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: False, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT, _c.CONF_SCENARIO_FLAT_PRICE: 1.5})
+    for h in range(4):
+        _t = _m_open + _td(hours=h)
+        _ok = _led_off.observe_spot_and_settle_savings(_t, 1.0, {"baseline_kw": 2.0, "comfort_kw": 0.5, "power": 1.0, "grid_fee": 0.0}, 1.0, 1.0)
+        _ss.maybe_book_interval(_led_off, _t, _cfg_flat_off, {"grid_fee": 0.0, "baseline_kw": 2.0, "comfort_kw": 0.5, "scenario_price": 1.5}, 1.0, 1.0, _ok, clock=lambda: _m_open)
+    _off_keys = sorted(k for m in _led_off.months.values() for part in ("lines", "meta") for k in m.get(part, {}) if k.startswith("scenario"))
+    R.check(
+        "R11-SCEN-OFF-2: a disabled install books no scenario line or meta on a settled primary interval",
+        _ok is True and _off_keys == [],
+        repr(_off_keys),
+    )
     _cfg_sc2 = _EC.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: True, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE, _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_SCALED, _c.CONF_SCENARIO_SCALE: 2.0, _c.CONF_SCENARIO_OFFSET: 0.1})
     _ss.backfill_analytical(_led_n18, _cfg_sc2, _GFS(), _now)
     _rows_n18b = _ss.merge_scenario_rows(_led_n18.savings_months(_now), _led_n18, _cfg_sc2, _now)
@@ -5455,6 +5467,38 @@ def _r11_scen_coverage_and_mutants() -> None:
         and _res_of_dec.get("type") != "form"
         and _of_decl_offer.get("data", _of_decl_offer).get("connect_declined") is True,
         f"hmaps={_hmaps_bf!r} res=({_res_disabled},{_res_abort}) clean={_task_cleaned} saves={_save_count} pend={_pend_field!r}",
+    )
+
+    # Offer declined: a disabled install with a configured scenario entity leaves no scenario footprint.
+    _cfg_dis_ext = _ECfg.from_mapping({_c.CONF_SCENARIO_SAVINGS_ENABLED: False, _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_EXTERNAL, _c.CONF_SCENARIO_ENTITY: "sensor.nw_eur", _c.CONF_SCENARIO_CURRENCY_FACTOR: 11.4})
+    _reads_dis: list[str] = []
+    _get_orig = _h_fl.states.get
+    _h_fl.states.get = lambda eid, *a: (_reads_dis.append(eid), _get_orig(eid, *a))[1]
+    try:
+        _pend_dis = _so.pending_scenario_field(_h_fl, _cfg_dis_ext, 2.0, _ts_now)
+    finally:
+        del _h_fl.states.get
+    _h_dis = FakeHass()
+    _unload_dis: list = []
+    _spawn_dis: list[str] = []
+    _e_dis = FakeEntry(entry_id="e_dis", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={_c.CONF_SCENARIO_SAVINGS_ENABLED: False})
+    _e_dis.async_on_unload = _unload_dis.append
+    _e_dis.async_create_background_task = lambda _h, coro, name="": (_spawn_dis.append(name), coro.close())[1]
+    _so.register_backfill_runtime(_h_dis, _e_dis, _cfg_dis_ext, _oc_bf, _tm_bf, lambda res: res, lambda: None)
+    _rt_dis = dict(_h_dis.data.get(_so._RUNTIME_KEY, {}))
+    _unload_n_dis = len(_unload_dis)
+    # A runtime left registered under an enabled config must not start a backfill for an entry now disabled.
+    _so.register_backfill_runtime(_h_dis, _e_dis, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda res: res, lambda: None)
+    _led_dis = _led.MonthlyLedger()
+    _led_dis.add(_ts_now, "savings_baseline", kwh=1.0, sek=1.0)
+    _led_dis_before = _json.dumps(_led_dis.months, sort_keys=True, default=str)
+    _so.on_ledger_loaded(_h_dis, _e_dis, _led_dis, lambda: _gf.GridFeeSchedule(), lambda: None)
+    R.check(
+        "R11-SCEN-OFF-1: offer declined reads zero scenario states, registers no backfill runtime and spawns no backfill",
+        _pend_dis == {} and _reads_dis == []
+        and _rt_dis == {} and _unload_n_dis == 0
+        and _spawn_dis == [] and _json.dumps(_led_dis.months, sort_keys=True, default=str) == _led_dis_before,
+        f"pend={_pend_dis!r} reads={_reads_dis!r} rt={sorted(_rt_dis)!r} unload={_unload_n_dis} spawn={_spawn_dis!r}",
     )
 
     # -- scenario_savings.py uncovered branches ------------------------------
