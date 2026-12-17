@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 28 options pages behind two menus
+- [Changing settings later](#changing-settings-later) — the 29 options pages behind two menus
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -54,6 +54,26 @@ reported as a connection problem rather than as a bad token.
 | Tibber API token | — (**required with the Tibber source**) | Reads your hourly electricity prices. Create one at developer.tibber.com. The field still shows when the price source is a price entity — not needed then, so leave it empty. |
 | Price sensor (Nord Pool or similar) | — (**required with the price-entity source**) | A `sensor` publishing the current electricity price, read instead of Tibber. |
 | Weather forecast | — (**required**) | A `weather` entity supplying outdoor temperature, wind and rain for the next 24 hours. The optimizer plans ahead, so a forecast is not optional. |
+| Configure optional scenario savings | off | Opens an optional screen right after this one to compare realized savings against a counterfactual price scenario (template or external integration). |
+
+### Scenario savings
+
+Shown only when **Configure optional scenario savings** is checked on Screen 1.
+Compares realized savings against an alternative electricity price scenario
+without affecting optimization, control, or primary savings ledgers; see
+[Scenario savings](#scenario-savings-1) under *Changing settings later* for the
+full field ranges.
+
+| Setting | Default | What it means |
+|---|---|---|
+| Enable scenario savings | off | Enables counterfactual scenario tracking for this entry. |
+| Scenario source | Template | Chooses a built-in price template or an external integration (`ha-nuclear-whatif`). |
+| Template mode | Flat price | Chooses flat price, scaled spot price, or an external sensor when using a template. |
+| Flat price | 1.0 per kWh | Constant counterfactual price before grid fees in flat mode. |
+| Price scale factor | 1.0 | Spot-price multiplier in scaled mode. |
+| Price offset | 0.0 per kWh | Fixed adder in feed currency per kWh after scaling in scaled mode. |
+| Scenario price entity | none | Sensor supplying counterfactual prices in sensor or external mode. |
+| Currency conversion factor | 1.0 | Multiplier converting the scenario entity's currency into the feed currency. |
 
 ### 2 · Optional sensors
 
@@ -85,7 +105,7 @@ whose controller takes nothing over MQTT never touches the topics.
 
 ### 3 · The finish menu — Finish setup now?
 
-After the optional sensors the flow asks **Finish setup now?** with four answers when adding a fresh entry: **Quick setup (recommended)**, **AI setup assistant**, **Continue setup** and **Finish setup now**. **Quick setup** and its pre-fill return to this menu; **AI setup assistant** exports a redacted setup brief and parses a pasted `hpo-suggest/1` JSON answer to pre-fill **Quick setup** with suggested values (suggestions may be wrong, you review them before saving, and comfort and hot-water temperatures are never proposed); **Continue setup** runs the screens numbered 4 to 7 below; **Finish setup now** goes to the review. Nothing else on this menu has fields of its own.
+After the optional sensors the flow asks **Finish setup now?** with four answers when adding a fresh entry: **Quick setup (recommended)**, **AI setup assistant**, **Continue setup** and **Finish setup now**, and a fifth, **AI setup assistant with an AI Task entity**, when Home Assistant has an AI Task entity that supports Generate data. **Quick setup** and its pre-fill return to this menu; **AI setup assistant** exports a redacted setup brief and parses a pasted `hpo-suggest/1` JSON answer to pre-fill **Quick setup** with suggested values (suggestions may be wrong, you review them before saving, and comfort and hot-water temperatures are never proposed); **Continue setup** runs the screens numbered 4 to 7 below; **Finish setup now** goes to the review. Nothing else on this menu has fields of its own.
 
 ### The Quick setup screen
 
@@ -148,6 +168,15 @@ Available from **Finish setup now?** when adding a new entry (see [AI setup assi
 | Setting | Default | What it means |
 |---|---|---|
 | Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON reply from an external AI assistant to pre-fill **Quick setup** with suggested values, or leave empty to return to **Finish setup now?**. |
+
+### AI setup assistant via an entity
+
+This is the same screen without the pasting: describe your house (optional, not stored), pick an **AI Task entity**, and the reply pre-fills **Quick setup** the same way. Leave the entity empty to go back. The entity is asked once per submit, with a 60-second limit; if it is unavailable or does not answer in time, the screen says so and nothing is saved.
+
+| Setting | Default | What it means |
+|---|---|---|
+| Describe your house (optional) | *(empty)* | Optional free text added to the prompt shown. Not stored. |
+| AI Task entity | *(empty)* | The entity to ask. Only entities that support Generate data are offered. Home Assistant sends the prompt shown and your description to it; its provider, or your own local model, receives it and applies its own retention. |
 
 ### 4 · Temperature settings
 
@@ -311,13 +340,13 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **28 pages**: ten on the first menu, and eighteen more behind
+There are **29 pages**: ten on the first menu, and nineteen more behind
 **Advanced settings**. Three of the ten save nothing — *Your system, as
 configured* and *All settings as text* are read-only, and *Find a setting*
 only opens another page — and the last advanced page, *Reset to factory defaults*, is an
 action behind a confirmation rather than settings. Each page saves on its own, so changing one setting never touches
 another page's values. Every page also ends with one shared navigation
-control, described once here rather than twenty-three times below:
+control, described once here rather than twenty-four times below:
 
 | Setting | Default | Choices | What it means |
 |---|---|---|---|
@@ -353,8 +382,9 @@ control, described once here rather than twenty-three times below:
 | Advanced learning features | Outage recovery, weather/plant learners, curve learning |
 | Fuse and peak guards | Main fuse, the fuse cap, the live peak guard, the heat pump's silent mode |
 | Transfer fees and contract | DSO product, per-kWh fees, the fixed-contract comparison |
+| Scenario savings | Optional counterfactual savings comparison against a built-in template or external price integration |
 | Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
-| AI setup assistant | Copy a redacted brief to an external assistant and review pasted `hpo-suggest/1` suggestions before saving |
+| AI setup assistant | Copy a redacted brief to an external assistant, or ask an AI Task entity directly, and review the `hpo-suggest/1` suggestions before saving |
 | Reset to factory defaults | The settings, the learned values, or both, back to a fresh installation; undone by `restore_learned_snapshot` |
 
 ### Your system, as configured
@@ -1528,6 +1558,24 @@ reads SEK, that is a label, not a constraint.
 | Live fee sensor | none | a sensor | For grids with dynamic fees. Its value is added to every planned hour. |
 | Fixed contract price to compare | 0.0 per kWh | 0–10, 0.01 steps | If you could have a fixed-price contract, its price per kWh. The Cost Contract Comparison sensor then shows what this month would have cost on it. 0 leaves that column out. |
 
+### Scenario savings
+
+Optional counterfactual savings comparison against an alternative electricity
+price scenario (a built-in template or an external hypothetical price integration
+such as `ha-nuclear-whatif`). Leaving it off keeps optimization, control, primary
+savings ledgers, and store files unchanged.
+
+| Setting | Default | Choices / range | What it means |
+|---|---|---|---|
+| Enable scenario savings | off | on/off | Turns counterfactual scenario booking, D1 analytical/LTS backfill, and the optional card column on or off. |
+| Scenario source | Template | Template / External integration (`ha-nuclear-whatif`) | Selects a built-in price template or a separate counterfactual price integration (`nuclear_whatif`). |
+| Template mode | Flat price | Flat price / Scaled spot price / Price sensor | Selects how the Template source derives the counterfactual energy price before grid transfer fees. |
+| Flat price | 1.0 per kWh | 0–10, 0.01 steps | Constant counterfactual energy price in feed currency before grid fees when Template mode is Flat price. |
+| Price scale factor | 1.0 | 0–10, 0.05 steps | Multiplier applied to the spot price when Template mode is Scaled spot price. |
+| Price offset | 0.0 per kWh | -10–10, 0.01 steps | Fixed adder in feed currency per kWh added after scaling when Template mode is Scaled spot price. |
+| Scenario price entity | none | sensor entity | Price sensor providing counterfactual prices for the Price sensor template or the External integration source. |
+| Currency conversion factor | 1.0 | 0.001–1000, 0.01 steps | Multiplier converting the scenario entity's currency into the feed currency when they differ. |
+
 ### Heat curve control
 
 For a weather-compensated controller whose heat curve the optimizer shifts,
@@ -1563,13 +1611,15 @@ Copies a redacted configuration brief and prompt for an external AI assistant an
 - **Suggestions may be wrong.** Verify every proposed value against your house and plant before saving.
 - **You review every change.** Leaving the review form unchanged or clearing proposed fields writes nothing.
 - **What leaves Home Assistant (copy/paste).** Only the redacted brief and prompt leave Home Assistant to whichever assistant you paste them into — never your Tibber token, entry name, coordinates, entity IDs, or personal entities.
+- **What leaves Home Assistant (AI Task entity).** Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention. Nothing is sent unless you pick an entity and submit.
 - **No comfort or hot-water temperatures.** Comfort temperatures and domestic hot-water temperature set-points are never proposed (`not-suggestible`).
 
 | Setting | Default | What it means |
 |---|---|---|
 | Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON object from your external AI assistant (at most 12 items) and submit to review each proposed change. Leave empty to return to Advanced settings. |
+| AI Task entity | *(empty)* | Shown only when Home Assistant has an AI Task entity that supports Generate data. Pick one instead of pasting to ask it directly; fill either this or the reply field, not both. The same review follows. |
 
-As cited capability guidance (estimated, not a measured floor in this repository): any assistant producing one `hpo-suggest/1` JSON object works for copy/paste; for local or self-hosted models, size at least an 8k-token context window (estimated at ~3 bytes per token for the 12 kB prompt-plus-brief cap) and ~7B-parameter class or larger for JSON schema reliability.
+As cited capability guidance (estimated, not a measured floor in this repository): any assistant producing one `hpo-suggest/1` JSON object works for copy/paste; for local or self-hosted models, size at least an 8k-token context window (estimated at ~3 bytes per token for the 12 kB prompt-plus-brief cap) and ~7B-parameter class or larger for JSON schema reliability. An AI Task entity must support Generate data and honour a structured output, and each request has a 60-second limit; the context and model-size figures remain estimates.
 
 ### Reset to factory defaults
 
@@ -1713,7 +1763,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `debug_collect` | `action` (required), `entry_id` | optional |
 | `set_boost` | `channel` (required), `duration` or `extend`, `active`, `block`, `entry_id` | — |
 | `export_tuning_brief` | `entry_id` | always |
-| `suggest_settings` | `answer` (required), `stage`, `entry_id` | always |
+| `suggest_settings` | `answer`, `ai_task_entity` (exactly one of the two), `stage`, `entry_id` | always |
 
 **`run_optimization`** fetches prices and weather and re-solves the 24-hour plan
 immediately. The **Optimize Now** button does the same thing. A run that cannot
@@ -1808,16 +1858,20 @@ On an entry with no hot water, `dhw_windows`, `dhw_min_temperature` and
 `dhw_setpoint` are validated but not stored, so a schedule never switches hot
 water on; that is `apply_topology`'s `dhw` field.
 
-**`assign_entity`** assigns or clears one optional sensor slot: `key` is one of
-the 21 assignable configuration keys (`outdoor_temp_entity`,
-`solar_radiation_entity`, `pv_production_entity`, `indoor_temp_entity`,
-`lower_floor_temp_entity`, `floor_return_temp_entity`,
-`heat_pump_switch_entity`, `heat_pump_power_entity`, `heat_pump_energy_entity`,
-`house_power_entity`, `heat_pump_mode_entity`, `heat_pump_defrost_entity`,
-`heat_pump_online_entity`, `heat_pump_fault_entity`,
+**`assign_entity`** assigns or clears one optional slot: `key` is one of the 32
+assignable configuration keys (`outdoor_temp_entity`, `solar_radiation_entity`,
+`pv_production_entity`, `indoor_temp_entity`, `lower_floor_temp_entity`,
+`floor_return_temp_entity`, `heat_pump_switch_entity`, `heat_pump_power_entity`,
+`heat_pump_energy_entity`, `house_power_entity`, `heat_pump_mode_entity`,
+`heat_pump_defrost_entity`, `heat_pump_online_entity`, `heat_pump_fault_entity`,
+`flow_meter_entity`, `heat_pump_supply_temp_entity`,
+`heat_pump_return_temp_entity`, `heat_pump_thermal_power_entity`,
+`heat_pump_duty_entity`, `house_flow_meter_entity`, `house_supply_temp_entity`,
+`house_return_temp_entity`, `space_circulation_pump_entity`,
 `buffer_tank_temp_entity`, `mixing_valve_target_entity`,
-`dhw_temp_entity`, `external_heat_entity`, `wood_tank_top_entity`,
-`wood_tank_bottom_entity`, `valve_outlet_temp_entity`) and `entity_id` is the
+`mixing_valve_write_entity`, `dhw_temp_entity`, `vvc_pump_entity`,
+`external_heat_entity`, `wood_tank_top_entity`, `wood_tank_bottom_entity`,
+`valve_outlet_temp_entity`) and `entity_id` is the
 entity to put there — an empty string clears the slot. `manual_setpoint` is an
 optional number, 0–30, stored as the valve's indoor target when the slot is
 `mixing_valve_target_entity` and ignored on any other slot. The entity must
@@ -1899,7 +1953,7 @@ the option off when no bug report needs it.
 
 **`export_tuning_brief`** (administrator only, returns response) builds and returns the redacted configuration brief and prompt (`brief`, `prompt`, `entry_id`) for an entry without modifying any option, entity, or store. Accepts an optional `entry_id` (required when more than one entry is loaded).
 
-**`suggest_settings`** (administrator only, returns response) parses and validates an `hpo-suggest/1` JSON `answer` against the entry's active suggestible catalog and plant-shape guard without writing options or store files. Accepts `answer` (required), optional `entry_id`, and `stage` (boolean, default `false`); when `stage` is `true` and accepted changes exist, holds them in memory for 5 minutes for one single-use review upon opening **Configure**.
+**`suggest_settings`** (administrator only, returns response) parses and validates an `hpo-suggest/1` JSON answer against the entry's active suggestible catalog and plant-shape guard without writing options or store files. Accepts exactly one of `answer` and `ai_task_entity` (an AI Task entity asked with the same prompt `export_tuning_brief` returns, 60-second limit, the reply then validated as a pasted `answer` would be), optional `entry_id`, and `stage` (boolean, default `false`); when `stage` is `true` and accepted changes exist, holds them in memory for 5 minutes for one single-use review upon opening **Configure**.
 
 ---
 
