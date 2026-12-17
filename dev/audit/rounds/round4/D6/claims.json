@@ -209,18 +209,18 @@
  {
   "id": "C24",
   "source": "docs/configuration.md",
-  "claim": "assign_entity's `key` is one of 21 assignable configuration keys, listed",
+  "claim": "assign_entity's `key` is one of 32 assignable configuration keys, listed",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=['buffer_tank_temp_entity', 'dhw_temp_entity', 'external_heat_entity', 'floor_return_temp_entity', 'heat_pump_defrost_entity', 'heat_pump_energy_entity', 'heat_pump_fault_entity', 'heat_pump_mode_entity', 'heat_pump_online_entity', 'heat_pump_power_entity', 'heat_pump_switch_entity', 'house_power_entity', 'indoor_temp_entity', 'lower_floor_temp_entity', 'mixing_valve_target_entity', 'outdoor_temp_entity', 'pv_production_entity', 'solar_radiation_entity', 'valve_outlet_temp_entity', 'wood_tank_bottom_entity', 'wood_tank_top_entity'] measured=['buffer_tank_temp_entity', 'dhw_temp_entity', 'external_heat_entity', 'floor_return_temp_entity', 'heat_pump_defrost_entity', 'heat_pump_energy_entity', 'heat_pump_fault_entity', 'heat_pump_mode_entity', 'heat_pump_online_entity', 'heat_pump_power_entity', 'heat_pump_switch_entity', 'house_power_entity', 'indoor_temp_entity', 'lower_floor_temp_entity', 'mixing_valve_target_entity', 'outdoor_temp_entity', 'pv_production_entity', 'solar_radiation_entity', 'valve_outlet_temp_entity', 'wood_tank_bottom_entity', 'wood_tank_top_entity']",
+  "result": "documented=['buffer_tank_temp_entity', 'dhw_temp_entity', 'external_heat_entity', 'floor_return_temp_entity', 'flow_meter_entity', 'heat_pump_defrost_entity', 'heat_pump_duty_entity', 'heat_pump_energy_entity', 'heat_pump_fault_entity', 'heat_pump_mode_entity', 'heat_pump_online_entity', 'heat_pump_power_entity', 'heat_pump_return_temp_entity', 'heat_pump_supply_temp_entity', 'heat_pump_switch_entity', 'heat_pump_thermal_power_entity', 'house_flow_meter_entity', 'house_power_entity', 'house_return_temp_entity', 'house_supply_temp_entity', 'indoor_temp_entity', 'lower_floor_temp_entity', 'mixing_valve_target_entity', 'mixing_valve_write_entity', 'outdoor_temp_entity', 'pv_production_entity', 'solar_radiation_entity', 'space_circulation_pump_entity', 'valve_outlet_temp_entity', 'vvc_pump_entity', 'wood_tank_bottom_entity', 'wood_tank_top_entity'] measured=['buffer_tank_temp_entity', 'dhw_temp_entity', 'external_heat_entity', 'floor_return_temp_entity', 'flow_meter_entity', 'heat_pump_defrost_entity', 'heat_pump_duty_entity', 'heat_pump_energy_entity', 'heat_pump_fault_entity', 'heat_pump_mode_entity', 'heat_pump_online_entity', 'heat_pump_power_entity', 'heat_pump_return_temp_entity', 'heat_pump_supply_temp_entity', 'heat_pump_switch_entity', 'heat_pump_thermal_power_entity', 'house_flow_meter_entity', 'house_power_entity', 'house_return_temp_entity', 'house_supply_temp_entity', 'indoor_temp_entity', 'lower_floor_temp_entity', 'mixing_valve_target_entity', 'mixing_valve_write_entity', 'outdoor_temp_entity', 'pv_production_entity', 'solar_radiation_entity', 'space_circulation_pump_entity', 'valve_outlet_temp_entity', 'vvc_pump_entity', 'wood_tank_bottom_entity', 'wood_tank_top_entity']",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C25",
   "source": "docs/configuration.md",
-  "claim": "the count in that sentence is 21",
+  "claim": "the count in that sentence is 32",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=21 measured=21",
+  "result": "documented=32 measured=32",
   "verdict": "true",
   "truth": ""
  },
@@ -373,7 +373,7 @@
   "source": "manifest.json",
   "claim": "manifest version equals VERSION",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented='10.4.13' measured='10.4.13'",
+  "result": "documented='10.4.14' measured='10.4.14'",
   "verdict": "true",
   "truth": ""
  },

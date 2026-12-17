@@ -62,9 +62,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.4.13
+# claims-for: 10.4.14
 #
-# v10.4.13: AI setup assistant part 2. The stamp empties the list; the
+# v10.4.14: second heat source sensor with diagnostics, summary and heat-price series. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 coord_all_features  # setup_topology.slots 18 -> 28 entries, added slots empty

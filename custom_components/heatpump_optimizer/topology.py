@@ -40,15 +40,6 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY,
     TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
     topology_layout_valid,
-    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
-    CONF_HYBRID_SOURCE_CAPACITY_KW,
-    CONF_HYBRID_SOURCE_COST,
-    CONF_HYBRID_SOURCE_COST_ENTITY,
-    CONF_HYBRID_SOURCE_DESIGN_SPREAD,
-    CONF_HYBRID_SOURCE_ENABLED,
-    CONF_HYBRID_SOURCE_HOLD_TEMP,
-    CONF_HYBRID_SOURCE_OWNS_DHW,
-    DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
     CONF_ENERGY_ENTITY,
@@ -1088,6 +1079,19 @@ def layout_edges(
     return edges
 
 
+def _slot_driven(key: str, valve_mode: str) -> bool:
+    """Whether a present place's slot has a consumer under this valve mode.
+
+    The valve's write target is driven only in smart-write mode
+    (``coordinator._command_valve_target``); in any other throttling mode the
+    slot would offer a control nothing writes. Every other slot is driven.
+    """
+    return (
+        key != CONF_MIXING_VALVE_WRITE_ENTITY
+        or valve_mode == mixing_valve.MODE_SMART_WRITE
+    )
+
+
 def _zone_emitters(
     config: Mapping[str, Any], *, two_zone: bool
 ) -> dict[str, str | None]:
@@ -1161,13 +1165,7 @@ def describe_setup(
         }
         for key, place, label, domains, device_class in _SLOTS
         if present.get(_place_home(place, two_tank=two_tank), True)
-        # The valve's write target is driven only in smart-write mode
-        # (``coordinator._command_valve_target``); in any other throttling
-        # mode the slot would offer a control nothing writes.
-        and (
-            key != CONF_MIXING_VALVE_WRITE_ENTITY
-            or p.mixing_valve_mode == mixing_valve.MODE_SMART_WRITE
-        )
+        and _slot_driven(key, p.mixing_valve_mode)
     ]
     # The active layout's drawn edges, composed from the catalog — the card
     # draws these rather than hardcoding pipes, so drawing and physics can
@@ -1259,25 +1257,9 @@ def describe_setup(
     # before; the card reads an absent field as the positional picture.
     if any(zone_emitters.values()):
         setup["zone_emitters"] = zone_emitters
-    if config.get(CONF_HYBRID_SOURCE_ENABLED):
-        setup["hybrid_source"] = _hybrid_setup_summary(config, _tr("Second heat source", language))
+    if hybrid_source.configured(config):
+        setup["hybrid_source"] = hybrid_source.setup_summary(config, _tr("Second heat source", language))
     return setup
-
-
-def _hybrid_setup_summary(config: Mapping[str, Any], label: str) -> dict[str, Any]:
-    refuse = hybrid_source.refusal(config)
-    return {
-        "label": label,
-        "modelled": refuse is None,
-        "refusal": refuse,
-        "owns_dhw": bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),
-        "cost": finite_float(config.get(CONF_HYBRID_SOURCE_COST)),
-        "cost_entity": config.get(CONF_HYBRID_SOURCE_COST_ENTITY) or None,
-        "availability_entity": config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) or None,
-        "capacity_kw": finite_float(config.get(CONF_HYBRID_SOURCE_CAPACITY_KW)) or 0.0,
-        "hold_temp_c": finite_float(config.get(CONF_HYBRID_SOURCE_HOLD_TEMP)) or 0.0,
-        "design_spread_k": finite_float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD)) or DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
-    }
 
 
 def _slot_lines(setup: dict[str, Any], place: str) -> list[str]:
