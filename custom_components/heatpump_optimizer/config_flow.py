@@ -1675,7 +1675,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities_metering", CONF_POWER_ENTITY, _STORED, _entity_of('sensor', 'power'), group="meters"),
     # Meter, vendor estimate, or read from the entity's id (R10-HOTFIX-COP-UNMEASURED).
     _F("entities_metering", CONF_POWER_SOURCE, DEFAULT_METER_SOURCE, _select(_METER_SOURCES, "meter_source"), group="meters"),
-    _F("entities_metering", CONF_THERMAL_POWER_ENTITY, _STORED, _entity_of('sensor', 'power'), group="meters"),
+    _F("entities_metering", CONF_THERMAL_POWER_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_THERMAL_POWER_ENTITY]), 'power'), group="meters"),
     _F("entities_metering", CONF_THERMAL_POWER_SOURCE, DEFAULT_METER_SOURCE, _select(_METER_SOURCES, "meter_source"), group="meters"),
     _F("entities_metering", CONF_ENERGY_ENTITY, _STORED, _entity_of('sensor', 'energy'), group="meters"),
     _F("entities_metering", CONF_HEAT_ENERGY_ENTITY, _STORED, _entity_of('sensor', 'energy'), group="meters"),
@@ -1686,11 +1686,11 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities_metering", CONF_HOUSE_POWER_ENTITY, _STORED, _entity_of('sensor', 'power'), group="meters"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY, _STORED, _entity_of('number'), group="compressor"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_SENSOR, _STORED, _entity_of('sensor', 'frequency'), group="compressor"),
-    _F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of('sensor'), group="compressor"),
+    _F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_FLOW_METER_ENTITY])), group="compressor"),
     # The house circuit's meter, on the emitters' water; its probes pre-fill from that water's (flow_meter).
-    _F("entities_metering", CONF_HOUSE_FLOW_METER_ENTITY, _STORED, _entity_of('sensor'), group="compressor"),
-    _F("entities_metering", CONF_HOUSE_SUPPLY_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="compressor"),
-    _F("entities_metering", CONF_HOUSE_RETURN_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="compressor"),
+    _F("entities_metering", CONF_HOUSE_FLOW_METER_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HOUSE_FLOW_METER_ENTITY])), group="compressor"),
+    _F("entities_metering", CONF_HOUSE_SUPPLY_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HOUSE_SUPPLY_TEMP_ENTITY]), 'temperature'), group="compressor"),
+    _F("entities_metering", CONF_HOUSE_RETURN_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HOUSE_RETURN_TEMP_ENTITY]), 'temperature'), group="compressor"),
     # Two words, not a toggle: "control" is the moment actuation begins (T7 #61).
     _F("entities_metering", CONF_FREQ_CONTROL_MODE, DEFAULT_FREQ_CONTROL_MODE, _select([FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL], "freq_control_mode"), group="compressor"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ, _number(1, 250, 1, 'Hz'), group="compressor"),
@@ -1713,24 +1713,19 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # by ``fault_log``; options-only like the flags below.
     _F("entities_pump", CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, _STORED, _entity_of(['sensor', 'text', 'input_text'], multiple=True)),
     _F("entities_pump", CONF_FAULT_HOLD, DEFAULT_FAULT_HOLD, selector.BooleanSelector()),
-    # The pump's own electric heat and its night mode. Options-only, with no
-    # row in ``topology._SLOTS`` -- the precedent is the compressor-frequency
-    # pair above, which is options-only for the same reason: they are not
-    # places on the plant diagram, and adding them would change the 21
-    # assignable keys `assign_entity` and docs/configuration.md both name.
-    # So the domain list comes from ``topology.FLAG_DOMAINS`` directly, which
-    # is the same tuple the card slots' flags are built from.
+    # The pump's own electric heat, its tank booster and its capacity limit:
+    # no row in ``topology._SLOTS`` (tests/entities.py's unpublished register
+    # names why), so the domain list comes from ``topology.FLAG_DOMAINS``
+    # directly, the same tuple the card slots' flags are built from.
     _F("entities_pump", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
-    _F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED, _entity_of(["sensor", "select", "input_select"])),
+    _F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_DUTY_ENTITY]))),
     _F("entities_pump", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
     _F("entities_pump", CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
-    # The water the pump is moving (#1067). Options-only for the same reason
-    # the three flags above are: they are readings off the pump, not places
-    # on the plant diagram, and ``ASSIGNABLE_KEYS`` is the documented set the
-    # card and `assign_entity` share. A temperature device class each, the
-    # same picker every other water temperature on the plant uses.
-    _F("entities_pump", CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature')),
-    _F("entities_pump", CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature')),
+    # The water the pump is moving (#1067): card slots at the heat pump, so
+    # the domains are the slot's, narrowed to thermometers like every other
+    # water temperature on the plant.
+    _F("entities_pump", CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY]), 'temperature')),
+    _F("entities_pump", CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_RETURN_TEMP_ENTITY]), 'temperature')),
     # -- rooms: a list, cleared to None like an entity slot when emptied.
     _F("rooms", CONF_ROOM_TEMPERATURE_ENTITIES, _STORED, _room_thermometers()),
     _F("rooms", CONF_ROOM_LIFT_ENABLED, DEFAULT_ROOM_LIFT_ENABLED, bool),
@@ -1791,13 +1786,13 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("hot_water_tank", CONF_DHW_DISINFECTION_MODE, DEFAULT_DHW_DISINFECTION_MODE, _select([FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL], 'dhw_disinfection_mode'), group="disinfection"),
     _F("hot_water_tank", CONF_SHOWER_FLOW_LPM, DEFAULT_SHOWER_FLOW_LPM, _number(4, 20, 0.5, 'L/min'), group="tank", suggest=True),
     # -- hot_water_pumps
-    _F("hot_water_pumps", CONF_VVC_PUMP_ENTITY, _STORED, _entity_of(['switch', 'input_boolean'])),
+    _F("hot_water_pumps", CONF_VVC_PUMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_VVC_PUMP_ENTITY]))),
     _F("hot_water_pumps", CONF_VVC_LEAD_MINUTES, DEFAULT_VVC_LEAD_MINUTES, _number(0, 120, 5, 'min', slider=True), suggest=True),
     # -- building
     _F("building", CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE, _select(list(mixing_valve.SELECTABLE_MODES), 'mixing_valve_mode'), group="valve"),
     _F("building", CONF_MIXING_VALVE_TARGET, DEFAULT_MIXING_VALVE_TARGET, _number(0, 30, 0.5, '°C'), group="valve"),
     _F("building", CONF_MIXING_VALVE_TARGET_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="valve"),
-    _F("building", CONF_MIXING_VALVE_WRITE_ENTITY, _STORED, _entity_of(['number', 'input_number', 'climate']), group="valve"),
+    _F("building", CONF_MIXING_VALVE_WRITE_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_MIXING_VALVE_WRITE_ENTITY])), group="valve"),
     _F("building", CONF_MIXING_VALVE_WRITE_TARGET_KIND, DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _select(list(mixing_valve.WRITE_TARGET_KINDS), 'mixing_valve_write_target_kind'), group="valve"),
     _F("building", CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED, selector.BooleanSelector(), group="valve", suggest=True),
     _F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),
@@ -1832,7 +1827,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_HYBRID_SOURCE_HOLD_TEMP, 0.0, _number(0, 90, 1, '°C'), when=hy.configured, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, _number(2, 30, 0.5, 'K'), when=hy.configured, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_OWNS_DHW, False, bool, when=hy.configured, group="hybrid"),
-    _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(['switch', 'input_boolean']), group="circulation"),
+    _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_SPACE_PUMP_ENTITY])), group="circulation"),
     # -- thermal_model
     _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone, suggest=True),
     _F("thermal_model", CONF_HOUSE_HEAT_LOSS_COEFFICIENT, _SUGGESTED, _number(*RANGE_HOUSE_HEAT_LOSS, 0.01, 'kW/°C'), when=_single_zone, suggest=True),
