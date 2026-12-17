@@ -1640,9 +1640,9 @@
          "buffer_tank",
          "upper_zone"
         ],
-        "from_port": "j_return_buffer_tank",
-        "side": "return",
-        "to_port": "buffer_tank.return",
+        "from_port": "j_supply_buffer_tank",
+        "side": "supply",
+        "to_port": "upper_zone.in",
         "via": []
        },
        {
@@ -1650,9 +1650,9 @@
          "buffer_tank",
          "upper_zone"
         ],
-        "from_port": "j_supply_buffer_tank",
-        "side": "supply",
-        "to_port": "upper_zone.in",
+        "from_port": "j_return_buffer_tank",
+        "side": "return",
+        "to_port": "buffer_tank.return",
         "via": []
        },
        {
@@ -2740,9 +2740,9 @@
          "buffer_tank",
          "upper_zone"
         ],
-        "from_port": "j_return_buffer_tank",
-        "side": "return",
-        "to_port": "buffer_tank.return",
+        "from_port": "j_supply_buffer_tank",
+        "side": "supply",
+        "to_port": "upper_zone.in",
         "via": []
        },
        {
@@ -2750,9 +2750,9 @@
          "buffer_tank",
          "upper_zone"
         ],
-        "from_port": "j_supply_buffer_tank",
-        "side": "supply",
-        "to_port": "upper_zone.in",
+        "from_port": "j_return_buffer_tank",
+        "side": "return",
+        "to_port": "buffer_tank.return",
         "via": []
        },
        {
