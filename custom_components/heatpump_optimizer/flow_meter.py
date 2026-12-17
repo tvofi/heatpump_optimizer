@@ -30,6 +30,7 @@ from . import const, mixing_valve
 from .flow_lift import read_water_temps
 from .heat_energy import DHW, SPACE, observed_duty
 from .thermal_model import FLOW_HEAT_KEYS, UNMETERED_POWER_FREEZE, ThermalParameters, probe_install
+from .valve_store import charging_outlet_c
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -341,6 +342,15 @@ def space_reference_cop(
     if not observed or supply_c is None:
         return float(model.compute_cop(outdoor_c))
     return float(model.compute_cop_dhw(outdoor_c, supply_c))
+
+
+def dhw_reference_temp(params: Any, tank_c: float, observed: bool, supply_c: float | None) -> float:
+    """The water temperature a hot-water interval's evidence is judged at, degC:
+    the supply it ran at when observed (as :func:`space_reference_cop`), else the
+    outlet the plan priced the charge at (``valve_store.charging_outlet_c``)."""
+    if observed and supply_c is not None:
+        return supply_c
+    return float(charging_outlet_c(tank_c, params.charge_offset_dhw_k, params.pump_max_outlet_c))
 
 
 def observe_water(

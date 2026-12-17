@@ -237,7 +237,6 @@
   "coordinator._ctx_of": "core",
   "coordinator._publish_params": "core",
   "coordinator._diagnose_payload": "core",
-  "coordinator._fold_charge": "core",
   "coordinator._fold_flow_lift": "core",
   "coordinator._freq_fold_blocked": "core",
   "coordinator._async_earn_heat_basis": "learning",

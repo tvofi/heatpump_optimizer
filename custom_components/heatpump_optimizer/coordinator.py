@@ -241,7 +241,6 @@ from .fabric_learning import (
 )
 from . import circulation
 from . import cop_law
-from .valve_store import charging_outlet_c
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
@@ -348,7 +347,7 @@ from .freq_control import (
     resolve_reading,
 )
 from .flow_lift import FlowCurveBias, charge_offset_priors, curve_supply_temp
-from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop
+from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop, dhw_reference_temp
 from .power_guard import GuardState, has_lever, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import HELD_BY, Freeze, FreezeRecord, LearnerInputs, log_skip, learner_progress, snapshot_rates
@@ -945,21 +944,6 @@ def _cop_fold_blocked(coord: Any) -> bool:
     )
 
 
-def _fold_charge(coord: Any, split: tuple[float, float]) -> None:
-    """The closing interval's charging-offset sample (R11-OWNER-TWO-TANK-COUPLING-COP), on the
-    flow-lift fold's running and distortion gates, at the probes the entry configures."""
-    ctx, cfg = getattr(coord, "_ctx", coord), coord.effective_config
-    a = heat_energy.meter_of(coord).attribution(split)
-    if split[0] + split[1] < draw_range.power_floor_kw(coord._accuracy.draw, ctx._thermal_params) \
-            or _cop_fold_blocked(coord) or a.space + a.dhw <= 1e-6:
-        return
-    st = ctx._current_state
-    coord._flow_bias.fold_charge(
-        heat_energy.dhw_share(a), coord._COP_CURVE_SHARE,
-        st.buffer_tank_temperature if cfg.get(CONF_BUFFER_TANK_TEMP_ENTITY) else None,
-        st.dhw_temperature if cfg.get(CONF_DHW_TEMP_ENTITY) else None, ctx._thermal_params.pump_max_outlet_c)
-
-
 def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> None:
     """#1067: fold this interval's supply-vs-curve residual into the bias.
 
@@ -981,6 +965,10 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
       interval runs the supply at the tank's charge temperature;
     * no throttling valve on a single-zone house: its supply is the valve's tank charge.
 
+    The charging offsets (R11-OWNER-TWO-TANK-COUPLING-COP) take this interval's
+    sample past the first, second and fourth gates and the attribution: a hot-water
+    interval and a valve's tank charge are the samples they learn from.
+
     ``now`` is unused and taken anyway: ``_record_accuracy``'s per-cycle block,
     the one place a cycle's observations are booked, gives every observer the
     cycle's timestamp so none can disagree about when "this cycle" was.
@@ -992,19 +980,23 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
     supply = coord._flow_bias.last_supply_c
     if supply is None:
         return
-    params = ctx._thermal_params
-    if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.two_zone_enabled:
+    params, st, cfg = ctx._thermal_params, ctx._current_state, coord.effective_config
+    if split[0] + split[1] < draw_range.power_floor_kw(coord._accuracy.draw, params) or _cop_fold_blocked(coord):
         return
-    if split[0] + split[1] < draw_range.power_floor_kw(coord._accuracy.draw, params):
+    a = heat_energy.meter_of(coord).attribution(split)
+    if a.space + a.dhw <= 1e-6:
+        return
+    coord._flow_bias.fold_charge(
+        heat_energy.dhw_share(a), coord._COP_CURVE_SHARE,
+        st.buffer_tank_temperature if cfg.get(CONF_BUFFER_TANK_TEMP_ENTITY) else None,
+        st.dhw_temperature if cfg.get(CONF_DHW_TEMP_ENTITY) else None, params.pump_max_outlet_c)
+    if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.two_zone_enabled:
         return
     # An unplanned charge runs the supply at the tank's charge temperature (#3760).
     if coord._learning_frozen(CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
                               evidence=_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)) is not None:
         return
-    if _cop_fold_blocked(coord):
-        return
-    a = heat_energy.meter_of(coord).attribution(split)
-    if a.space + a.dhw <= 1e-6 or heat_energy.dhw_share(a) > coord._COP_CURVE_SHARE:
+    if heat_energy.dhw_share(a) > coord._COP_CURVE_SHARE:
         return
     curve = curve_supply_temp(
         coord._thermal_model,
@@ -5325,17 +5317,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         outdoor = ctx._current_state.outdoor_temperature
         bias = self._flow_bias
         heat_kw, a = span or (bias.heat_output_kw, heat_energy.meter_of(self).attribution(self._commanded_split()))
-        space_ref = (space_reference_cop(self._thermal_model, outdoor, heat_kw is not None or bias.cop_reading is not None,
-                                         bias.last_supply_c), False, None)
+        observed = heat_kw is not None or bias.cop_reading is not None
+        space_ref = (space_reference_cop(self._thermal_model, outdoor, observed, bias.last_supply_c), False, None)
         if not self._pump_signals.mode_observed:
             return space_ref
         duty = heat_energy.cop_duty(a, self._COP_CURVE_SHARE)
         if duty == heat_energy.SPACE:
             return space_ref
-        if duty == heat_energy.DHW:  # judged at the supply it ran at, else the outlet the plan priced
-            p, supply = self._thermal_model.params, bias.last_supply_c
-            at = supply if supply is not None and (heat_kw is not None or bias.cop_reading is not None) else charging_outlet_c(
-                float(ctx._current_state.dhw_temperature), p.charge_offset_dhw_k, p.pump_max_outlet_c)
+        if duty == heat_energy.DHW:
+            at = dhw_reference_temp(self._thermal_model.params, float(ctx._current_state.dhw_temperature),
+                                    observed, bias.last_supply_c)
             return self._thermal_model.compute_cop_dhw(outdoor, at), True, at
         return None, False, None
     def _learn_measured_cop(self, draw: draw_range.DrawRange | None = None) -> None:
@@ -9769,7 +9760,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if pending is not None and pending.get("split") is not None and pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0):
             # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
             _fold_flow_lift(self, now, pending["split"])  # #1067: the closing interval's supply residual, on its split
-            _fold_charge(self, pending["split"])
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
                                                  evidence=_space_evidence(self, pending["split"], room_heat=learning_freeze.ROOM_HEAT_EXCLUDED))
             draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config)))
