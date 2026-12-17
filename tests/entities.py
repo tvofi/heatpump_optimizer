@@ -13338,6 +13338,68 @@ R.check(
     and not _numpy_leaves(_arr_scrubbed),
     repr(_arr_scrubbed),
 )
+# R11-HOTFIX-REPLAY-CYCLE-COST: the scrub walks every published attribute on
+# every write, on the event loop, and was the largest share of a replay
+# cycle's loop-thread CPU. Plain values are matched by exact type before the
+# isinstance chain. The domain below is each arm's exact type and a subclass
+# of it, so a subclass that the exact match must not catch still maps as the
+# chain maps it.
+
+
+class _FloatSub(float):
+    pass
+
+
+class _StrSub(str):
+    pass
+
+
+class _DictSub(dict):
+    pass
+
+
+class _ListSub(list):
+    pass
+
+
+_scrub_domain = [
+    (1.5, 1.5, float), (float("inf"), None, type(None)), (float("-inf"), None, type(None)),
+    (float("nan"), None, type(None)), (_FloatSub("inf"), None, type(None)),
+    (_FloatSub(2.5), 2.5, _FloatSub), (_np.float64(_np.inf), None, type(None)),
+    (_np.float64(2.0), 2.0, float), (_np.bool_(True), True, bool), (True, True, bool),
+    (3, 3, int), ("x", "x", str), (_StrSub("y"), "y", _StrSub), (None, None, type(None)),
+    ((1.5, float("nan")), (1.5, None), tuple),
+    (_DictSub(k=float("inf")), {"k": None}, dict), (_ListSub([float("nan")]), [None], list),
+    ({"a": [1, {"b": float("inf")}]}, {"a": [1, {"b": None}]}, dict),
+]
+_scrub_wrong = [
+    repr(given)
+    for given, want, kind in _scrub_domain
+    if not (_entity_base._finite(given) == want and type(_entity_base._finite(given)) is kind)
+]
+R.check(
+    "the finite scrub maps each exact type and a subclass of it as the isinstance chain does",
+    not _scrub_wrong,
+    ", ".join(_scrub_wrong),
+)
+_scrub_isinstance: list[int] = [0]
+
+
+def _count_isinstance(frame, event, arg):
+    if event == "c_call" and arg is isinstance:
+        _scrub_isinstance[0] += 1
+
+
+sys.setprofile(_count_isinstance)
+try:
+    _entity_base._finite({"a": [1.5, 2, "x", None, True, {"b": float("inf")}]})
+finally:
+    sys.setprofile(None)
+R.check(
+    "the finite scrub reaches no isinstance for plain floats, ints, strings, None, dicts and lists",
+    _scrub_isinstance[0] == 0,
+    f"{_scrub_isinstance[0]} isinstance call(s)",
+)
 
 # --- D8-03 (#174): one object-id prefix for the hot-water domain -----------
 #
