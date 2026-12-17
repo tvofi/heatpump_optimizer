@@ -290,6 +290,7 @@
         "menu_options": {
           "quick_setup": "Pika-asennus (suositus)",
           "assistant_setup": "Tekoälyavusteinen määritys",
+          "assistant_setup_ai_task": "Tekoälyavusteinen määritys AI Task -entiteetillä",
           "temperature": "Jatka asennusta",
           "finish_now": "Viimeistele asennus nyt"
         }
@@ -387,6 +388,18 @@
         "data_description": {
           "assistant_answer": "Kopioi yllä oleva kehote tekoälyavustajalle, liitä sen hpo-suggest/1 JSON-vastaus tähän (enintään 12 kohtaa) ja lähetä esitäyttääksesi pika-asetuksen. Jätä tyhjäksi palataksesi."
         }
+      },
+      "assistant_setup_ai_task": {
+        "title": "Tekoälyavusteinen määritys entiteetin kautta",
+        "description": "Ehdotukset voivat olla virheellisiä. Tarkistat jokaisen arvon seuraavassa vaiheessa ennen kuin mitään tallennetaan. Home Assistant lähettää tässä näytetyn tekstin ja kirjoittamasi kuvauksen valitsemallesi AI Task -entiteetille; sen palveluntarjoaja tai oma paikallinen mallisi vastaanottaa sen ja soveltaa omaa säilytysaikaansa. Mukavuus- ja käyttövesilämpötiloja ei koskaan ehdoteta.\n\n{summary}",
+        "data": {
+          "assistant_notes": "Kuvaile talosi (valinnainen)",
+          "ai_task_entity": "AI Task -entiteetti"
+        },
+        "data_description": {
+          "assistant_notes": "Vapaa teksti, joka lisätään yllä olevaan kehotteeseen, esimerkiksi kerrokset, lämmitetty ala, lämmönluovuttimet. Ei tallenneta.",
+          "ai_task_entity": "Home Assistant lähettää tässä näytetyn tekstin ja kirjoittamasi kuvauksen valitsemallesi AI Task -entiteetille; sen palveluntarjoaja tai oma paikallinen mallisi vastaanottaa sen ja soveltaa omaa säilytysaikaansa. Jätä tyhjäksi palataksesi."
+        }
       }
     },
     "error": {
@@ -411,7 +424,9 @@
       "prefill_device_unreadable": "Laitetta ei voitu lukea. Sen integraatiolle ei ole vielä määritystä täällä, tai mikään sen entiteeteistä ei sisällä arvoa. Jätä laite tyhjäksi ohittaaksesi esitäytön ja jatkaaksesi asennusta; Modbus-paketin etuliitereitti on asetussivulla kohdassa Esitäytä lämpöpumppulaitteesta.",
       "heat_curve_entity_in_use": "Lämmityskäyrän siirtymäentiteettiin kirjoittaa jo optimoija toiseen tarkoitukseen (asetusarvo, venttiili, kompressori tai tila). Valitse jollekin niistä eri entiteetti.",
       "assistant_bad_format": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen tai jätä kenttä tyhjäksi palataksesi.",
-      "assistant_too_many": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen."
+      "assistant_too_many": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen.",
+      "assistant_ai_task_unavailable": "Dataa tuottamaan kykenevää AI Task -entiteettiä ei ole saatavilla. Valitse toinen entiteetti tai käytä kopioi ja liitä -avustajaa.",
+      "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa."
     },
     "abort": {
       "already_configured": "Tämä integraatio on jo otettu käyttöön.",
@@ -647,6 +662,15 @@
     },
     "assistant_too_many": {
       "message": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen."
+    },
+    "assistant_one_source": {
+      "message": "Täytä joko vastauskenttä tai AI Task -entiteetti, älä molempia."
+    },
+    "assistant_ai_task_unavailable": {
+      "message": "Dataa tuottamaan kykenevää AI Task -entiteettiä ei ole saatavilla. Valitse toinen entiteetti tai käytä kopioi ja liitä -avustajaa."
+    },
+    "assistant_ai_task_failed": {
+      "message": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa."
     }
   },
   "options": {
@@ -1900,6 +1924,7 @@
         "description": "{stage_banner}\n\nEhdotukset voivat olla virheellisiä, ja tarkistat jokaisen muutoksen ennen tallennusta. Kopioitaessa ja liitettäessä vain suodatettu määritystiivistelmä poistuu Home Assistantista valitsemaasi avustajaan. Mukavuus- tai käyttövesilämpötiloja ei ehdoteta koskaan.\n\n{summary}",
         "data": {
           "assistant_answer": "Avustajan JSON-vastaus",
+          "ai_task_entity": "AI Task -entiteetti",
           "after_save": "Tallennuksen jälkeen",
           "dhw_daily_consumption": "Päivittäin käytetty lämmin vesi",
           "dhw_cooling_rate": "Varaajan lämpöhäviö (opittu)",
@@ -1954,6 +1979,7 @@
         },
         "data_description": {
           "assistant_answer": "Kopioi yllä oleva kehote tekoälyavustajalle, liitä sen hpo-suggest/1 JSON-vastaus tähän (enintään 12 kohtaa) ja lähetä tarkistaaksesi ehdotetut muutokset. Jätä tyhjäksi palataksesi.",
+          "ai_task_entity": "Liittämisen sijaan valitse AI Task -entiteetti kysyäksesi suoraan. Home Assistant lähettää tässä näytetyn tekstin valitsemallesi AI Task -entiteetille; sen palveluntarjoaja tai oma paikallinen mallisi vastaanottaa sen ja soveltaa omaa säilytysaikaansa. Täytä joko tämä tai vastauskenttä, älä molempia.",
           "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi.",
           "dhw_daily_consumption": "Suunnilleen kuinka monta litraa lämmintä vettä kotitaloutesi käyttää päivässä. Käytetään laskemaan, kuinka paljon varastoidaan ennen kutakin jaksoa.",
           "dhw_cooling_rate": "Kuinka nopeasti varaaja jäähtyy, kun kukaan ei käytä lämmintä vettä, mitattuna 45 °C:ssa 20 °C:n huoneessa. Tämä on vain lähtökohta: integraatio mittaa varaajasi todellisen jäähtymisen ja tarkentaa arvoa automaattisesti. Lämpöä hyvin pitävä varaaja voidaan ladata pidemmälle etukäteen, jolloin suurempi osa lämmityksestä osuu edullisiin tunteihin.",
@@ -2067,7 +2093,10 @@
       "pv_forecast_no_unit": "Ennustesarjalla ei ole tunnistettavaa teho- tai energiayksikköä (W, kW, MW, mW, Wh, kWh tai MWh). Aseta anturille forecast_unit tai unit_of_measurement.",
       "assistant_bad_format": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen tai jätä kenttä tyhjäksi palataksesi.",
       "assistant_too_many": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen.",
-      "assistant_brief_failed": "Tiivistelmää ei voitu muodostaa tälle kokoonpanolle; tarkista tallennetut arvot ja yritä uudelleen."
+      "assistant_brief_failed": "Tiivistelmää ei voitu muodostaa tälle kokoonpanolle; tarkista tallennetut arvot ja yritä uudelleen.",
+      "assistant_one_source": "Täytä joko vastauskenttä tai AI Task -entiteetti, älä molempia.",
+      "assistant_ai_task_unavailable": "Dataa tuottamaan kykenevää AI Task -entiteettiä ei ole saatavilla. Valitse toinen entiteetti tai käytä kopioi ja liitä -avustajaa.",
+      "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa."
     },
     "abort": {
       "factory_reset_done": "Palautus tehty. Integraatio on ladattu uudelleen ja suunnittelee taas. Peruuttaaksesi palautuksen suorita toiminto Palauta opittu tilannekuva.",
@@ -3387,7 +3416,11 @@
         },
         "answer": {
           "name": "Avustajan vastaus",
-          "description": "Avustajan hpo-suggest/1 JSON-vastaus (enintään 12 kohtaa)."
+          "description": "Avustajan hpo-suggest/1 JSON-vastaus (enintään 12 kohtaa). Anna täsmälleen yksi kentistä answer ja ai_task_entity."
+        },
+        "ai_task_entity": {
+          "name": "AI Task -entiteetti",
+          "description": "Kysy tältä AI Task -entiteetiltä vastauksen antamisen sijaan. Anna täsmälleen yksi kentistä answer ja ai_task_entity. Home Assistant lähettää tässä näytetyn tekstin valitsemallesi AI Task -entiteetille; sen palveluntarjoaja tai oma paikallinen mallisi vastaanottaa sen ja soveltaa omaa säilytysaikaansa."
         },
         "stage": {
           "name": "Valmistele Määritä-näkymään",
