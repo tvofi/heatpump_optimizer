@@ -1,0 +1,8 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/entity.py:223 GUARD_OFF: if kind is float:
+    ADDED UNPINNED custom_components/heatpump_optimizer/entity.py:225 GUARD_OFF: if kind in _FINITE_LEAVES:
+    ADDED UNPINNED custom_components/heatpump_optimizer/entity.py:227 GUARD_OFF: if kind is dict:
+    ADDED UNPINNED custom_components/heatpump_optimizer/entity.py:229 GUARD_OFF: if kind is list:
+    ADDED UNPINNED custom_components/heatpump_optimizer/entity.py:231 RETURN_DEL: return _finite_foreign(value)
+MUTATION TABLE REFUSED -- 466 unpinned site(s) against 461 at the ratchet base 5d70fc9773fd0db5c7846595ab011c00f88266eb, 5 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+FAIL tests / mutation: failure (this run)
+NIGHTLY FAILED: mutation-ledger-push, slow failed last night.

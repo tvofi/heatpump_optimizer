@@ -1,0 +1,5 @@
+cuts total 22 without loop creep 6
+synthetic-dhw-only.json with cuts: {'loop_cpu_ratio': 0.1838} | without loop cuts: {'loop_cpu_ratio': 0.1527} | committed: {'peak_kib': 2686.0, 'loop_cpu_ratio': 0.1838}
+install-away.json with cuts: {'cpu_ratio': 1064.6876, 'loop_cpu_ratio': 0.2503} | without loop cuts: {'cpu_ratio': 1064.6876, 'loop_cpu_ratio': 0.2275} | committed: {'cpu_ratio': 1064.6876, 'peak_kib': 3740.0, 'loop_cpu_ratio': 0.2503}
+synthetic-dhw-only.json product 1.2128 total 1.2128
+install-away.json product 1.2097 total 1.2095
