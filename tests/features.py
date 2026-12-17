@@ -48465,7 +48465,7 @@ _r11m_eur = _r11m_money_units("EUR/kWh")
 _r11m_huf = _r11m_money_units(None)
 R.check(
     "R11-SEAM-money: on a HUF instance priced in EUR the money fields, the fee page and its bound are in EUR",
-    _r11m_eur == (["EUR", "EUR/kWh", "EUR/kWh", "EUR/kWh", "EUR/m³"], "EUR", "10",
+    _r11m_eur == (["EUR", "EUR/kWh", "EUR/kWh", "EUR/kWh", "EUR/kWh", "EUR/kWh", "EUR/m³"], "EUR", "10",
                   {"grid_fee_rules": _r11m_gf.ERROR_IMPLAUSIBLE}),
     repr(_r11m_eur),
 )
@@ -48476,7 +48476,7 @@ R.check(
 _r11m_stale = _r11m_money_units("EUR/kWh", source="tibber")
 R.check(
     "R11-SEAM-money: with no feed code, or a Tibber source, the options dialog keeps the instance currency",
-    _r11m_huf == (["HUF", "HUF/kWh", "HUF/kWh", "HUF/kWh", "HUF/m³"], "HUF", "500", {})
+    _r11m_huf == (["HUF", "HUF/kWh", "HUF/kWh", "HUF/kWh", "HUF/kWh", "HUF/kWh", "HUF/m³"], "HUF", "500", {})
     and _r11m_money_units("öre/kWh") == _r11m_huf
     and _r11m_stale == _r11m_huf,
     f"{_r11m_huf!r} / {_r11m_money_units('öre/kWh')!r} / {_r11m_stale!r}",
@@ -61025,7 +61025,7 @@ R.check(
 # WRITES to the user's heat pump had never been driven.
 R.section("W5-G8 h: the repair flow and the away instant (#195)")
 
-from heatpump_optimizer import repairs as _g8_rep  # noqa: E402
+from heatpump_optimizer import issues as _g8_issues, repairs as _g8_rep  # noqa: E402
 from heatpump_optimizer import datetime as _g8_dtmod  # noqa: E402
 from heatpump_optimizer import topology as _g8_topo  # noqa: E402
 from heatpump_optimizer.setpoint_check import ISSUE_DHW as _G8_I_DHW  # noqa: E402
@@ -61052,12 +61052,12 @@ def _g8_fix(data, user_input=None, refuse_clear=False):
     flow.hass = _G8RepHass()
     flow.data = data
     reg = _G8LegIssues(refuse=refuse_clear)
-    real = _g8_rep.ir.async_delete_issue
+    real = _g8_issues.ir.async_delete_issue
     try:
-        _g8_rep.ir.async_delete_issue = reg.async_delete_issue
+        _g8_issues.ir.async_delete_issue = reg.async_delete_issue
         result = _t6_call(_asyncio.run, flow.async_step_init(user_input))
     finally:
-        _g8_rep.ir.async_delete_issue = real
+        _g8_issues.ir.async_delete_issue = real
     return result, flow.hass.services.calls, reg
 
 
