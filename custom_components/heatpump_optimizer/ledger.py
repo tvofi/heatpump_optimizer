@@ -26,7 +26,7 @@ from typing import Any, Callable, Mapping, cast
 
 import numpy as np
 
-from .const import finite_float
+from .const import HYBRID_SOURCE, finite_float
 from .payload import (
     RESISTIVE_LINES,
     ContractComparison,
@@ -126,10 +126,37 @@ FUEL_LINE_PREFIX = "savings_fuel_"
 #: snapshot: its wood line covers the month. A wood house's month without it
 #: was booked before the fuel line existed and states no saving.
 FUEL_BASIS_META = "fuel_basis"
+HYBRID_FUEL_BASIS_META = "hybrid_fuel_basis"
 
 #: Per source, the settled hours it heated with no estimable fuel figure:
 #: the source's name plus this suffix. A month holding any states no saving.
 UNPRICED_META_SUFFIX = "_unpriced_hours"
+
+
+def _has_hybrid_snapshot(pending: Mapping[str, Any]) -> bool:
+    return pending.get("hybrid_basis") is True or HYBRID_SOURCE in (pending.get("fuel") or {})
+
+
+def hybrid_month(month: Mapping[str, Any], hybrid_configured: bool = False) -> bool:
+    """Whether ``month`` has a hybrid source configured or recorded."""
+    meta = month.get("meta") or {}
+    lines = month.get("lines") or {}
+    return (
+        hybrid_configured
+        or HYBRID_FUEL_BASIS_META in meta
+        or (FUEL_LINE_PREFIX + HYBRID_SOURCE) in lines
+        or (HYBRID_SOURCE + UNPRICED_META_SUFFIX) in meta
+    )
+
+
+def _fuel_lines_sek(month: Mapping[str, Any], factor: float) -> dict[str, float]:
+    """Per-source SEK from a month's ``FUEL_LINE_PREFIX`` lines, scaled by ``factor``."""
+    lines = month.get("lines") or {}
+    return {
+        name.removeprefix(FUEL_LINE_PREFIX): float(entry.get("sek", 0.0)) * factor
+        for name in sorted(lines)
+        if name.startswith(FUEL_LINE_PREFIX) and isinstance(entry := lines[name], dict)
+    }
 
 #: Booked reference kWh over metered kWh below which a row states no saving.
 #: A thermostat that used under half the pump's metered energy over a month of
@@ -413,6 +440,8 @@ class MonthlyLedger:
             self._book_fuel(when, pending.get("fuel") or {}, dt)
             if first and pending.get("wood_heated") is not None:
                 self._entry(when, "meta", FUEL_BASIS_META, {"sum": 1.0, "count": 1})
+            if first and _has_hybrid_snapshot(pending):
+                self._entry(when, "meta", HYBRID_FUEL_BASIS_META, {"sum": 1.0, "count": 1})
 
     def add_savings_settlement(
         self,
@@ -556,7 +585,9 @@ class MonthlyLedger:
             return None
         return self.line(month, actual_line)["kwh"] / plan_kwh
 
-    def savings_months(self, now: datetime, *, wood_configured: bool = False) -> list[SavingsMonth]:
+    def savings_months(
+        self, now: datetime, *, wood_configured: bool = False, hybrid_configured: bool = False,
+    ) -> list[SavingsMonth]:
         """Published rows: months that booked savings_baseline, oldest first.
 
         One basis for every cell: the intervals a plan covered, priced at
@@ -588,6 +619,7 @@ class MonthlyLedger:
             if "savings_baseline" not in lines:
                 continue
             wood = wood_month(self.months[key], wood_configured)
+            hybrid = hybrid_month(self.months[key], hybrid_configured)
             calibration, calibration_basis = applied_calibration(
                 self.meter_calibration(key), self.meter_calibration(key, wood_free=True), wood)
             scale = 1.0 if calibration is None else calibration
@@ -603,7 +635,7 @@ class MonthlyLedger:
                 continue
             baseline_sek, actual_sek = round(baseline_sek * factor, 2), round(actual_sek * factor, 2)
             stored_sek, comfort_sek = stored_sek * factor, comfort_sek * factor
-            fuel_sek, unpriced, extra = self._fuel_columns(key, factor, wood)
+            fuel_sek, unpriced, extra = self._fuel_columns(key, factor, wood, hybrid)
             saved = round(baseline_sek - actual_sek - fuel_sek, 2)
             old_basis = self.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
             # The booked lines, never the calibrated column, which cancels the meter.
@@ -628,21 +660,20 @@ class MonthlyLedger:
             )
         return rows
 
-    def _fuel_columns(self, key: str, factor: float, wood: bool) -> tuple[float, bool, SavingsMonth]:
-        """A row's fuel: the SEK its sources' fuel lines subtract, scaled by
-        ``factor`` and never by calibration. Also whether a source heated
-        unpriced, or a wood month predates its line (``FUEL_BASIS_META``),
-        where the row states no saving, and the row's added keys:
-        ``fuel_sek`` per source where any was booked, ``saving_wood_cost`` with wood."""
+    def _fuel_columns(self, key: str, factor: float, wood: bool, hybrid: bool = False
+                      ) -> tuple[float, bool, SavingsMonth]:
+        """A row's fuel SEK, unpriced status, and ``fuel_sek``/wood/hybrid labels."""
         month = self.months[key]
-        fuel = {name.removeprefix(FUEL_LINE_PREFIX): self.line(key, name)["sek"] * factor
-                for name in sorted(month.get("lines") or {}) if name.startswith(FUEL_LINE_PREFIX)}
+        fuel = _fuel_lines_sek(month, factor)
         meta = month.get("meta") or {}
         unpriced = any(name.endswith(UNPRICED_META_SUFFIX) for name in meta) or (
-            wood and FUEL_BASIS_META not in meta)
-        extra: SavingsMonth = {"fuel_sek": {source: round(sek, 2) for source, sek in fuel.items()}} if fuel else {}
+            wood and FUEL_BASIS_META not in meta) or (
+            hybrid and HYBRID_FUEL_BASIS_META not in meta)
+        extra: SavingsMonth = {"fuel_sek": {s: round(sek, 2) for s, sek in fuel.items()}} if fuel else {}
         if wood:
             extra["saving_wood_cost"] = "not_counted" if unpriced else "estimated"
+        if hybrid:
+            extra["saving_hybrid_cost"] = "not_counted" if unpriced else "estimated"
         return sum(fuel.values()), unpriced, extra
 
     # -- persistence --------------------------------------------------------
@@ -665,11 +696,8 @@ class MonthlyLedger:
                     clean[str(key)] = month
                 dropped += 1 if month is None else lost
             if dropped:
-                _LOGGER.warning(
-                    "Quarantined %d malformed ledger month(s) or entries on load; "
-                    "the rest of the ledger was kept",
-                    dropped,
-                )
+                _LOGGER.warning("Quarantined %d malformed ledger month(s) or entries on load; "
+                                "the rest of the ledger was kept", dropped)
             ledger.months = clean
             ledger._prune()
         return ledger

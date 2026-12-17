@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_settlement_span GUARD_OFF 832d06e6",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if not pending or \"when\" not in pending or opening is None or opening_at is None or not pairs_interval(_utc_age_seconds(now, pending[\"when\"]) / 3600.0) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
