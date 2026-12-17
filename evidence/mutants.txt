@@ -1,0 +1,37 @@
+head fa053d712aaa50638deca0eb2cd11b84ce549d5c
+closeout self-test: 53 checks, 0 failed
+SELF-TEST PASS (108 checks)
+-- MUTANT tools/audit/seat/prune_refs.py: <else "MERGED" if r.get("merged_at") else "CLOSED"> => <else "CLOSED">
+  FAIL  live_prs: REST rows map to the gh pr list shape (OPEN, MERGED, CLOSED)
+SELF-TEST FAIL (107 checks)
+-- MUTANT tools/audit/seat/prune_refs.py: <pulls?state=all"> => <pulls?state=open">
+  FAIL  live_prs: no `gh pr` (GraphQL) call, one REST page of state=all
+SELF-TEST FAIL (107 checks)
+-- MUTANT tools/audit/seat/prune_refs.py: <max_pages=-(-limit // gh_read.PER_PAGE))> => <max_pages=100)>
+  FAIL  live_prs: more than `limit` pull requests raises after limit/100 pages, never truncates
+SELF-TEST FAIL (107 checks)
+-- MUTANT tools/audit/seat/prune_refs.py: <max_pages=-(-limit // gh_read.PER_PAGE))> => <max_pages=limit // gh_read.PER_PAGE)>
+SELF-TEST PASS (108 checks)
+-- MUTANT tools/audit/seat/prune_refs.py: <        raise RuntimeError(f"pull requests of {repo} unread: {why}")> => <        return []>
+  FAIL  live_prs: a failed read raises, never an empty list
+  FAIL  live_prs: more than `limit` pull requests raises after limit/100 pages, never truncates
+SELF-TEST FAIL (106 checks)
+-- MUTANT tools/audit/seat/prune_refs.py: <"OPEN" if r["state"] == "open"> => <"OPEN" if r["state"] != "closed">
+SELF-TEST PASS (108 checks)
+-- MUTANT tools/audit/seat/prune_refs.py: <    return r.returncode, r.stdout if r.returncode == 0 else r.stderr> => <    return r.returncode, r.stdout>
+SELF-TEST PASS (108 checks)
+-- MUTANT tools/audit/seat/closeout.py: <for r in rows if "pull_request" not in r]> => <for r in rows]>
+  FAIL  open_issues reads REST and drops pull requests
+closeout self-test: 53 checks, 1 failed
+-- MUTANT tools/audit/seat/closeout.py: <        return None if code else [> => <        return [] if code else [>
+  FAIL  a refused read is None for both lists, never empty
+closeout self-test: 53 checks, 1 failed
+-- MUTANT tools/audit/seat/closeout.py: <            return None
+> => <            return []
+>
+  FAIL  a refused read is None for both lists, never empty
+closeout self-test: 53 checks, 1 failed
+-- MUTANT tools/audit/seat/closeout.py: <gh_run = staticmethod(prune_refs._gh_run)> => <gh_run = staticmethod(lambda a: prune_refs._gh_run(a))>
+  FAIL  the live reader is prune_refs' REST runner
+closeout self-test: 53 checks, 1 failed
+worktree dirty lines after restore: 0

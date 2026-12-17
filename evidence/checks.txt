@@ -1,0 +1,9 @@
+# head fa053d712aaa50638deca0eb2cd11b84ce549d5c base 173db73555bcffc771bffa235a073468fe63deec
+VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0 (0 line revert(s), 0 hand-owed)
+  MODE: SCOPED -- 0 script(s) run, 42 scoped out.
+fa2ce9e05ba5a0c87708f6a67c40e15121aff2cf
+merge-tree rc=0
+dev/programme/delivery/4326.md
+tools/audit/seat/closeout.py
+tools/audit/seat/prune_refs.py
+live_prs at review time: 3228 Counter({'MERGED': 3048, 'CLOSED': 172, 'OPEN': 8})
