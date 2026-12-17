@@ -28723,8 +28723,8 @@ _HPO_SERVICE_MAP = {
     "restore_learned_snapshot": "handle_restore_snapshot",
     "diagnose_interval": "handle_diagnose_interval",
     "debug_collect": "handle_debug_collect",
-    "reset_heat_loss_learners": "handle_reset_heat_loss",
-    "factory_reset": "handle_factory_reset",
+    "reset_heat_loss_learners": "handle_reset_heat_loss", "factory_reset": "handle_factory_reset",
+    "export_tuning_brief": "handle_export_tuning_brief", "suggest_settings": "handle_suggest_settings",
 }
 _hpo_hass = FakeHass()
 _asyncio.run(_ha_setup_component(_integ, _hpo_hass))
@@ -42656,8 +42656,8 @@ _ET_KEYS = {
     "tibber_auth_failed": {"status"},
     "debug_collect_inactive": {"entry_id"},
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
-    "factory_reset_not_applied": {"entry_id"},
-    "boost_all_needs_block": set(), "block_length_needs_all": {"channel"},  # R11-OWNER-HEAT-BLOCK
+    "factory_reset_not_applied": {"entry_id"}, "boost_all_needs_block": set(), "block_length_needs_all": {"channel"},  # R11-OWNER-HEAT-BLOCK
+    **{f"assistant_{k}": set() for k in ("entry_id_required", "brief_failed", "bad_format", "too_many")},  # R11-AI-SETUP-ASSISTANT-P2
 }
 
 
@@ -42740,8 +42740,7 @@ _GER_REQUIRED = {
     "set_mode": {"mode": "auto"}, "set_away": {"active": True}, "set_boost": {"channel": "space"},
     "debug_collect": {"action": "status"},
     "assign_entity": {"key": "outdoor_temp_entity", "entity_id": ""},
-    "apply_topology": {"layout": "no_valve"},
-    "factory_reset": {"scope": "settings"},
+    "apply_topology": {"layout": "no_valve"}, "factory_reset": {"scope": "settings"}, "suggest_settings": {"answer": "{}"},
 }
 _ger_actions = sorted(_et_idle.services.async_services()[_DOMAIN])
 _ger_bad, _ger_unreached = [], []

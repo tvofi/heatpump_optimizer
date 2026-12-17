@@ -1945,6 +1945,8 @@ _ad_admin = {
     "debug_collect": "handle_debug_collect",  # entry option on start, bundle on stop
     "reset_heat_loss_learners": "handle_reset_heat_loss",  # learned state
     "restore_learned_snapshot": "handle_restore_snapshot",  # learned state
+    "export_tuning_brief": "handle_export_tuning_brief",  # redacted tuning brief (SupportsResponse.ONLY)
+    "suggest_settings": "handle_suggest_settings",  # assistant validation/staging (SupportsResponse.ONLY)
 }
 _ad_read_only = {
     "simulate_plan": "handle_simulate_plan",
@@ -2044,6 +2046,8 @@ def _ad_payloads(entry_id: str) -> dict[str, dict]:
         "debug_collect": {"entry_id": entry_id, "action": "status"},
         "reset_heat_loss_learners": {"entry_id": entry_id},
         "restore_learned_snapshot": {"entry_id": entry_id},
+        "export_tuning_brief": {"entry_id": entry_id},
+        "suggest_settings": {"entry_id": entry_id, "answer": '{"format":"hpo-suggest/1","items":[]}'},
         "factory_reset": {"entry_id": entry_id, "scope": "learners"},
     }
 
@@ -2146,13 +2150,13 @@ def _ad_registry_census() -> None:
         if getattr(handler, "func", None) is _ad_ha_service._async_admin_handler
     }
     R.check(
-        "the admin gate wraps exactly the eight actions that write configuration or learned state",
+        "the admin gate wraps the eight write actions and two assistant actions",
         gated == set(_ad_admin),
         f"gated {sorted(gated)}",
     )
     R.check(
-        "every other registered action is plain (registered: sixteen)",
-        set(registered) - gated == set(registered) - set(_ad_admin) and len(registered) == 16,
+        "every other registered action is plain (registered: eighteen)",
+        set(registered) - gated == set(registered) - set(_ad_admin) and len(registered) == 18,
         f"plain {sorted(set(registered) - gated)}",
     )
     responses = {
@@ -2161,7 +2165,11 @@ def _ad_registry_census() -> None:
     R.check(
         "each admin action keeps its response mode through the helper",
         responses == {
-            name: ("none" if name == "set_thermal_parameters" else "optional")
+            name: (
+                "none"
+                if name == "set_thermal_parameters"
+                else ("only" if name in ("export_tuning_brief", "suggest_settings") else "optional")
+            )
             for name in _ad_admin
         },
         str(responses),
