@@ -2713,6 +2713,44 @@
       },
       "indoor_temperature_predicted": {
         "name": "Indoor Temperature (Predicted)"
+      },
+      "hybrid_source": {
+        "name": "Second Heat Source",
+        "state": {
+          "active": "Active",
+          "standby": "Standby",
+          "no_cost": "No price",
+          "disabled": "Disabled",
+          "manual": "Manual control",
+          "cooling": "Cooling mode",
+          "off": "Off for season",
+          "unknown": "Availability unknown",
+          "stale": "Availability stale",
+          "refused": "Not compatible with layout"
+        },
+        "state_attributes": {
+          "refusal": {
+            "name": "Why this layout cannot model the source",
+            "state": {
+              "hybrid_needs_valve": "Requires a throttling mixing valve",
+              "hybrid_direct_slab": "Lower floor feeds direct without a mixing valve",
+              "hybrid_two_tank": "Two-tank 4-way valve layout is not modelled",
+              "hybrid_slab_shunt": "Separate slab shunt is not modelled",
+              "hybrid_with_wood": "Not compatible with a wood furnace"
+            }
+          },
+          "freeze_reason": {
+            "name": "Why space learning is frozen",
+            "state": {
+              "delivering": "Frozen: source heat was delivered in the last interval",
+              "manual": "Frozen: manual control is on, so source heat is unknown",
+              "unknown": "Frozen: season switch state is unknown",
+              "stale": "Frozen: season switch state is stale",
+              "unreplayed": "Frozen: source is available and the interval has not been replayed yet",
+              "refused_unmodelled": "Frozen: saved mode cannot be modelled on this layout while the switch is on and the source is available"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {

@@ -2713,6 +2713,44 @@
       },
       "indoor_temperature_predicted": {
         "name": "Indetemperatur (forudsagt)"
+      },
+      "hybrid_source": {
+        "name": "Ekstra varmekilde",
+        "state": {
+          "active": "Aktiv",
+          "standby": "I beredskab",
+          "no_cost": "Ingen pris",
+          "disabled": "Deaktiveret",
+          "manual": "Manuel styring",
+          "cooling": "Køletilstand",
+          "off": "Fra for sæsonen",
+          "unknown": "Tilgængelighed ukendt",
+          "stale": "Tilgængelighed forældet",
+          "refused": "Ikke kompatibel med opsætningen"
+        },
+        "state_attributes": {
+          "refusal": {
+            "name": "Hvorfor opsætningen ikke modellerer kilden",
+            "state": {
+              "hybrid_needs_valve": "Kræver en droslende shuntventil",
+              "hybrid_direct_slab": "Underetagen forsynes direkte uden shuntventil",
+              "hybrid_two_tank": "Totanksopsætning med firevejsventil modelleres ikke",
+              "hybrid_slab_shunt": "Separat gulvshunt modelleres ikke",
+              "hybrid_with_wood": "Ikke kompatibel med brændefyr"
+            }
+          },
+          "freeze_reason": {
+            "name": "Hvorfor rumlæring er fastfrosset",
+            "state": {
+              "delivering": "Fastfrosset: kilden leverede varme i forrige interval",
+              "manual": "Fastfrosset: manuel styring er aktiv, så kildevarmen er ukendt",
+              "unknown": "Fastfrosset: sæsonkontaktens tilstand er ukendt",
+              "stale": "Fastfrosset: sæsonkontaktens tilstand er forældet",
+              "unreplayed": "Fastfrosset: kilden er tilgængelig og intervallet er ikke afspillet endnu",
+              "refused_unmodelled": "Fastfrosset: gemt tilstand kan ikke modelleres på denne opsætning, mens kontakten er tændt og kilden tilgængelig"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {

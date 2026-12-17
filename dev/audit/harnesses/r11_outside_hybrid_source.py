@@ -157,3 +157,156 @@ for label, two_zone in (("single", False), ("two-zone", True)):
               f"pump {sum(res.power_schedule) * 0.25:6.2f} kWh source "
               f"{0.0 if res.source_kw_schedule is None else sum(res.source_kw_schedule) * 0.25:6.2f} kWh")
 om.HeatPumpOptimizer._optimize_space_only = _real
+
+# Part 3c carry n6: away.estimate_recovery_hours is pump-only and over-estimates when
+# a second source is available; measured here without passing capacity to away.py.
+import asyncio as _asyncio  # noqa: E402
+from dataclasses import replace as _replace  # noqa: E402
+from datetime import timedelta as _timedelta  # noqa: E402
+from heatpump_optimizer import (  # noqa: E402
+    away as _away,
+    const as _c,
+    flow_anchor as _flow_anchor,
+    flow_meter as _flow_meter,
+    heat_energy as _heat_energy,
+    hybrid_source as _hy,
+    room_record as _room_record,
+    rooms as _rooms,
+    slab_seed as _slab_seed,
+    thermal_model as tm,
+)
+from heatpump_optimizer.coordinator import (  # noqa: E402
+    HeatPumpOptimizerCoordinator as _Coord,
+    _ctx_of,
+    _fold_flow_lift,
+    _watch_lift,
+)
+from heatpump_optimizer.inputs import entry_reader as _entry_reader  # noqa: E402
+from harness import FakeEntry as _FakeEntry, FakeHass as _FakeHass, FakeState as _FakeState  # noqa: E402
+from homeassistant.helpers import storage as _storage  # noqa: E402
+from homeassistant.util import dt as _dt  # noqa: E402
+
+_p_n6 = _replace(
+    tm.ThermalParameters.from_config({
+        _c.CONF_MIXING_VALVE_MODE: "manual",
+        _c.CONF_BUFFER_TANK_VOLUME: 750.0,
+        _c.CONF_BUFFER_MAX_TEMP: 55.0,
+    }),
+    max_electrical_power=2.0, min_electrical_power=0.5,
+)
+_m_n6 = tm.ThermalModel(_p_n6)
+_st_n6 = tm.ThermalState(room_temperature=17.5, slab_temperature=17.5, lower_floor_temperature=17.5, buffer_tank_temperature=22.0)
+
+
+def _n6_with_source(step_obj):
+    s = _replace(_st_n6)
+    for i in range(int(round(_away.MAX_RECOVERY_HOURS / 0.25))):
+        if s.room_temperature >= 19.5:
+            return i * 0.25
+        s = _m_n6.simulate_step(s, _p_n6.max_electrical_power, -2.0, dt_hours=0.25, source=step_obj)
+    return _away.MAX_RECOVERY_HOURS
+
+
+_n6_pump = _away.estimate_recovery_hours(_m_n6, _st_n6, 19.5, -2.0)
+_n6_topup = _n6_with_source(tm.SourceStep(12.0, None, 5.0))
+_n6_hold55 = _n6_with_source(tm.SourceStep(12.0, 55.0, 5.0))
+print(f"n6 [pump=2.0kW out=-2C 17.5->19.5C tank=22C]: pump_only={_n6_pump:.2f} h "
+      f"source_topup={_n6_topup:.2f} h source_12kw_hold55={_n6_hold55:.2f} h")
+
+
+# Part 3c carry dr3-loop: outlet, return and flow learners across a synthetic season
+# with and without source delivery (558aa60aa6 section 4 & Carry dr3-loop).
+async def _dr3_season(two_zone: bool, mode_on: bool, deliver: bool):
+    _storage._reset_store_disk()
+    now_end = datetime(2026, 12, 14, 6, 45, tzinfo=timezone.utc)
+    t0 = now_end - _timedelta(minutes=15 * 120)
+    cfg = {
+        "tibber_token": "x", "weather_entity": "weather.home",
+        _c.CONF_MIXING_VALVE_MODE: "manual", _c.CONF_BUFFER_TANK_VOLUME: 750.0, _c.CONF_BUFFER_MAX_TEMP: 55.0,
+        _c.CONF_TWO_ZONE_MODE: "on" if two_zone else "off",
+        _c.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor", _c.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+        _c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.room1", "sensor.room2"],
+        _c.CONF_POWER_ENTITY: "sensor.hp_power", _c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.hp_supply",
+        _c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.hp_return", _c.CONF_FLOW_METER_ENTITY: "sensor.flow",
+        _c.CONF_THERMAL_POWER_ENTITY: "sensor.thermal_power", _c.CONF_THERMAL_POWER_SOURCE: "heat_pump",
+        _c.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.valve_outlet", _c.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.floor_return",
+        _c.CONF_COP_ENTITY: "sensor.cop", _c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.tank",
+        _c.CONF_FLOW_CURVE_COP_ENABLED: True,
+        _c.CONF_HYBRID_SOURCE_ENABLED: mode_on,
+        _c.CONF_HYBRID_SOURCE_COST: 0.15 if mode_on else None,
+        _c.CONF_HYBRID_SOURCE_CAPACITY_KW: 12.0, _c.CONF_HYBRID_SOURCE_HOLD_TEMP: 55.0,
+    }
+    hass = _FakeHass()
+    c = _Coord(hass, _FakeEntry(data=cfg, entry_id=f"dr3_{two_zone}_{mode_on}_{deliver}"))
+    c._commanded_power = lambda: 2.5
+    c._current_action = {"power": 2.5, "dhw_heating": False}
+    served, ctx = None, _ctx_of(c)
+
+    def put(eid, val, unit, ts):
+        s = _FakeState(val, unit=unit)
+        s.last_updated = s.last_changed = s.last_reported = ts
+        hass.states.set(eid, s)
+
+    for i in range(1, 120):
+        ts = t0 + _timedelta(minutes=15 * i)
+        _dt.freeze(ts)
+        out_c = -6.0 + (i % 12) * 1.1
+        call = (i % 6) < 3
+        r1 = 20.5 + (0.4 if call else -0.2) + (0.8 if deliver else 0.0)
+        r2 = 20.0 + (0.3 if call else -0.1) + (0.5 if deliver else 0.0)
+        fr_v = 32.0 if deliver else 27.0
+        vo_v = 38.0 if deliver else 33.0
+        put("sensor.outdoor", f"{out_c:.1f}", "°C", ts)
+        put("sensor.indoor", "21.0", "°C", ts)
+        put("sensor.room1", f"{r1:.2f}", "°C", ts)
+        put("sensor.room2", f"{r2:.2f}", "°C", ts)
+        put("sensor.hp_power", "2.5", "kW", ts)
+        put("sensor.hp_supply", "46.0" if deliver else "35.0", "°C", ts)
+        put("sensor.hp_return", "38.0" if deliver else "30.0", "°C", ts)
+        put("sensor.flow", "0.35", "kg/s", ts)
+        put("sensor.thermal_power", "8.5" if deliver else "6.0", "kW", ts)
+        put("sensor.valve_outlet", f"{vo_v:.1f}", "°C", ts)
+        put("sensor.floor_return", f"{fr_v:.1f}", "°C", ts)
+        put("sensor.cop", "4.2" if deliver else "3.5", None, ts)
+        put("sensor.tank", "28.0", "°C", ts)
+        if mode_on:
+            _hy.observe(c, interval=(3.0, 0.5) if deliver else (0.0, 0.0))
+        reader = _entry_reader(hass, ctx._config, now=ts)
+        _rooms.record(c, [_rooms.RoomReading("sensor.room1", r1, 21.0, call, "heat"),
+                          _rooms.RoomReading("sensor.room2", r2, 20.5, call, "heat")])
+        _flow_meter.observe_water(c._flow_bias, reader, c.effective_config, running=True,
+                                  signals=c._pump_signals, meter=_heat_energy.meter_of(c),
+                                  power_kw=2.5, cooling=False)
+        _fold_flow_lift(c, ts)
+        wl = _watch_lift(c, False)
+        fr = reader.read(_c.CONF_FLOOR_RETURN_TEMP_ENTITY)
+        vo = reader.read(_c.CONF_VALVE_OUTLET_TEMP_ENTITY)
+        if fr.ok:
+            _slab_seed.seed(c._thermal_model, ctx._current_state, fr.value, c._pump_signals, False)
+        served = _flow_anchor.note(served, "space", ts, _timedelta(minutes=15),
+                                   vo.ok_value if vo.ok else None, 2.5, 0.5)
+        await _room_record.async_note_cycle(
+            c, ts, _rooms.readings_of(c),
+            _room_record.House(out_c, fr.ok_value if fr.ok else None, 2.5 if call else 0.0, space_alone=True),
+        )
+    _dt.freeze(None)
+    return {
+        "flow_bias_k": round(c._flow_bias.bias_k, 4),
+        "flow_samples": c._flow_bias.samples,
+        "watch_lift": (round(wl[0], 4), wl[1]) if wl else None,
+        "heat_output_kw": c._flow_bias.heat_output_kw,
+        "last_supply_c": c._flow_bias.last_supply_c,
+        "slab_c": round(ctx._current_state.slab_temperature, 4),
+        "anchor_inlet_c": None if served.space_inlet is None else served.space_inlet[0],
+        "room_house": (_room_record.report_of(c) or {}).get("house"),
+    }
+
+
+async def _print_dr3():
+    for tz in (False, True):
+        for label, on, d in (("off", False, False), ("on_idle", True, False), ("on_deliv", True, True)):
+            print(f"dr3-loop tz={tz} {label}: {await _dr3_season(tz, on, d)}")
+
+
+_asyncio.run(_print_dr3())
+
