@@ -1276,6 +1276,9 @@ _PROSE_COUNT_SHAPES: tuple[tuple[str, re.Pattern[str], tuple[tuple[str, str], ..
     ("the module total",
      re.compile(r"\b(?P<n>\d+) modules\b"),
      (("n", "modules"),)),
+    ("the .storage file count",
+     re.compile(r"\b(?P<n>\d+)\s+files\s+under\s+`?\.storage/`?"),
+     (("n", "store_domains"),)),
 )
 
 # FG-1 (2026-11-26): the shapes whose count the reader corpus must NOT state.
@@ -1343,7 +1346,7 @@ def tree_count_facts() -> dict[str, int]:
     ``_OPTION_PAGES`` table with the pages the translation catalog actually
     renders a field on.
     """
-    from heatpump_optimizer import config_flow
+    from heatpump_optimizer import config_flow, store
 
     module_level = {
         name for name, tree in _PKG_TREES.items()
@@ -1363,6 +1366,7 @@ def tree_count_facts() -> dict[str, int]:
         "services": len(services),
         "options_pages": len(pages),
         "editable_options_pages": sum(1 for step in pages if step in rendering),
+        "store_domains": len(store.DOMAINS),
         **{f"fields_of_{name}": len(keys - {"entry_id"}) for name, keys in services.items()},
     }
 
@@ -1429,7 +1433,7 @@ def check_prose_tree_counts() -> None:
     claims, unread = prose_count_census(CORPUS, facts)
     tree_wide = ("modules", "modules_importing_homeassistant",
                  "modules_free_of_homeassistant", "services",
-                 "options_pages", "editable_options_pages")
+                 "options_pages", "editable_options_pages", "store_domains")
     print("  derived: " + ", ".join(f"{key}={facts[key]}" for key in tree_wide))
     R.check(
         "every tree-wide quantity a count shape names measured positive "

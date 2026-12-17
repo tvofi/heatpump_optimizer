@@ -299,14 +299,17 @@ custom_components/heatpump_optimizer/
 ├── binary_sensor.py      # Away Mode, External Heat Source, Input Problem,
 │                         #   Mold Floor Breach, Open Window Detected,
 │                         #   Wood Cheaper Than Heat Pump
-├── button.py             # Optimize now, run identification, reset comfort
+├── button.py             # Optimize now, run identification, arm the
+│                         #   power-response sweep, reset comfort
 │                         #   weight, reset heat loss, diagnose last interval;
 │                         #   finalize the debug collection while that option
 │                         #   is on
 ├── climate.py            # Virtual climate entity: modes, presets, DHW status
 ├── switch.py             # Away, Block DHW, Block Space Heating,
 │                         #   Boost Space Heating, DHW Boost, Optimizer Active,
-│                         #   External Heat Block Override
+│                         #   External Heat Block Override; and, with a hybrid
+│                         #   second source, Second Heat Source and its
+│                         #   Manual Control
 ├── datetime.py           # The away-override return instant, as one datetime entity
 ├── frontend.py           # Serves and registers the Lovelace card
 ├── services.py           # The domain's 18 services: schemas, handlers and registration

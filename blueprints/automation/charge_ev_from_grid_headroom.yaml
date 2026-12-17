@@ -4,9 +4,10 @@ blueprint:
     Start a simple EV charger whenever the optimizer's Cost Power Headroom
     sensor opens up enough room on the grid, and stop it again when the
     headroom shrinks. The sensor is min(main fuse, capacity threshold)
-    minus the current house draw, clamped at zero, in kW. It stays
-    unavailable while nothing bounds the house: set a main fuse size in
-    the options, or enable a capacity tariff, and it appears.
+    minus the current house draw, clamped at zero, in kW. The sensor is
+    disabled by default: enable it on the integration's device page. It
+    stays unavailable while nothing bounds the house: set a main fuse size
+    in the options, or enable a capacity tariff, and it reports.
   domain: automation
   author: tvofi
   source_url: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml

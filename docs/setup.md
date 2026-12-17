@@ -162,11 +162,12 @@ optimizer trusts its own model of the room, which drifts over time.
 ## The choice: three ways to finish
 
 After the two required screens the flow asks **Finish setup now?** — a menu
-with three answers:
+with up to four answers (Quick setup and the AI setup assistant are offered only
+until the house has been described):
 
 ![The finish-setup menu: Quick setup (recommended), Continue setup, Finish setup now](img/setup/03-menu.png)
 
-*Three answers, all of which end with a working entry.*
+*Every answer ends with a working entry; the AI setup assistant pre-fills Quick setup first.*
 
 | Menu entry | What it does |
 |---|---|

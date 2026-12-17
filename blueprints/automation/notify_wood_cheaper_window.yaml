@@ -7,8 +7,8 @@ blueprint:
     Wood Cheaper Than Heat Pump sensor carries today's windows in its
     cheaper_windows attribute and the lighting window in lighting_start and
     lighting_end; the lead time is the "Light the furnace this long before a
-    cheaper window" option on the wood page. One notification at the send
-    time, and optionally a follow-up later the same day, until a configured
+    cheaper window" option on the Heating system and heat storage page.
+    One notification at the send time, and optionally a follow-up later the same day, until a configured
     time, when a replan brings a window that is not yet open and overlaps no
     window the plan had before. A day with no cheaper window sends nothing.
   domain: automation

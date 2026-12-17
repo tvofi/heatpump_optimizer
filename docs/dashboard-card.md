@@ -21,7 +21,7 @@ each panel with its own scale:
     for steps the plan assumed as silent or off, from the plan sensor's
     resolved actions. The chips appear only while those steps exist.
 - **Temperatures** (°C)
-  - **Outdoor temperature** (smooth dashed-blue line)
+  - **Outdoor temperature** (smooth blue line)
   - **DHW tank temperature** (smooth line, with the prediction's expected
     error drawn as a dashed pair around it)
   - **House temperature** (smooth line; upper/lower zones drawn as dashed
@@ -368,10 +368,11 @@ yourself and yours wins in every language.
 
 Prices are labelled with the first currency the card can find:
 
-1. `currency:` in the card config.
+1. A figure's own declared unit (the savings sensor's).
 2. The `currency` attribute the plan sensors publish.
-3. Home Assistant's own configured currency.
-4. `SEK`, as a last resort.
+3. `currency:` in the card config, used only where the plan sensors publish none.
+4. Home Assistant's own configured currency.
+5. `SEK`, as a last resort.
 
 That currency labels the price axis, the tooltip and the slot editor's running
 total. It relabels; it does not convert.
@@ -911,7 +912,7 @@ figure of its own.* The page shows, top to bottom:
   opens the integration's page in Home Assistant, whose menu has the same
   download. The file holds the last diagnosis, the input states, a plan
   summary (counts and totals, no per-step series) and the learning view, with
-  the token, the entry name, every `person.*` and `calendar.*` entity id and
+  the token, the entry name, every `person.*`, `device_tracker.*` and `calendar.*` entity id and
   the location removed.
 - **Debug collection.** Off until a bug report asks for one: **Start**
   records a week of cycles and minute readings into the diagnostics file, and the row counts the
@@ -1109,7 +1110,8 @@ The form offers every documented option:
 - **The three plan sensors**, as entity pickers filtered to this integration's
   own sensors rather than to every sensor in the house.
 - **Hours to show**, as a number box stepping whole hours from 1 to 168.
-- **Show the schedule editor** and **Show the headline stats**, as toggles.
+- **Show the schedule editor**, **Show the headline stats** and **Show the boost
+  controls**, as toggles.
 - **Currency**, as a dropdown of the likely codes that still accepts any other
   ISO code typed in.
 - **Series shown by default**, as an expandable group of one toggle per
@@ -1141,7 +1143,7 @@ hours: 24                                # optional, hours forward to plot, defa
 what_if: true                            # optional, schedule editor in the enlarged view
 show_stats: true                         # optional, headline row under the header
 show_boost: true                         # optional, the boost row under the tiles
-currency: SEK                            # optional, overrides the resolved currency
+currency: SEK                            # optional, used only where the plan sensors publish none
 series:                                  # optional, initial per-series visibility
   price: true
   dhw_slots: true
@@ -1167,7 +1169,7 @@ series:                                  # optional, initial per-series visibili
 | `solar_entity` | string  | `sensor.heat_pump_optimizer_solar_irradiance`, else auto-detected | Entity id of the solar irradiance sensor (its `forecast` attribute supplies `ghi`). |
 | `hours`        | number  | `24`                           | How many hours forward to plot. Must be from `1` to `168`: the visual editor's box steps whole hours from that same floor, and a YAML value below or above the range is refused rather than plotted. |
 | `what_if`      | boolean | `true`                         | Show the slot lanes and schedule editor in the enlarged view. Editing is local to the card; only the Simulate, Save and Apply buttons reach Home Assistant. |
-| `currency`     | string  | plan sensor's, else HA's, else `SEK` | Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then Home Assistant's configured currency, then `SEK`. Only override this if your price feed disagrees with all of them. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
+| `currency`     | string  | plan sensor's, else HA's, else `SEK` | Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then this key, then Home Assistant's configured currency, then `SEK`. This key fills in only where the plan sensors publish no currency, before Home Assistant's and `SEK`. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
 | `show_stats`   | boolean | `true`                         | Show the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
 | `show_boost`   | boolean | `true`                         | Show the boost row under the tiles and on the Plan page. It is drawn only for the boost switches of this card's heat pump. |
 | `series`       | map     | all `true` but `heat_space`, `heat_dhw`, and `heat_source` | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`, `heat_space`, `heat_dhw`, `heat_source`. The three heat price series start hidden. |

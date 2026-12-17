@@ -1273,8 +1273,8 @@ comfort is a hard constraint (it aborts if the room drifts too far), and it will
 not repeat on a house that has already converged. It is off on a fresh install:
 switch on *Allow a one-off measurement experiment* under Advanced settings →
 Self-learning and diagnostics, and then trigger it with the **Run System
-Identification** button — until the option is on, that button does nothing but
-log that identification is disabled.
+Identification** button — until the option is on, a press on that button is
+refused with the message that system identification is turned off.
 
 **The ceiling probe.** While the pump's maximum is not learned yet, and after
 that once the house has converged or while the fit waits for its 30-day gap,

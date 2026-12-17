@@ -4,7 +4,7 @@ blueprint:
     Raise a notification while an apply_manual_plan override is active.
     The optimizer's plan sensors carry a manual_override attribute with
     the expiry time while the override is in force; the attribute is
-    absent otherwise. The pins constrain timing only: safety still
+    null otherwise. The pins constrain timing only: safety still
     releases any slot the tank minimum, the legionella clock or the
     comfort floor cannot honour, and released slots are reported in the
     same manual_override attribute.
@@ -16,7 +16,7 @@ blueprint:
       name: Plan Space Heating sensor
       description: >-
         The optimizer's space heating plan sensor, whose manual_override
-        attribute appears while a manual plan is pinned. Entity ids are
+        attribute is set (not null) while a manual plan is pinned. Entity ids are
         fixed at `sensor.heat_pump_optimizer_*` regardless of the entry name.
         An install upgraded from before the id moved
         to its current form keeps the older
