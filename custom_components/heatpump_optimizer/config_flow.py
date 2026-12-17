@@ -414,6 +414,8 @@ from .const import (
 from . import heat_curve
 from .inputs import number_reading
 from . import (
+    assistant,
+    assistant_flow,
     comfort_band,
     device_prefill,
     duty_legs,
@@ -446,6 +448,7 @@ from .entry_config import placed
 from . import cop_law, silent_mode
 from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
 from .thermal_model import (
+    TWO_ZONE_FIELDS,
     ThermalParameters,
     dhw_enabled_from_config,
     partload_derate_limit,
@@ -1178,7 +1181,9 @@ _QUESTIONNAIRE_DEFAULTS: Final[dict[str, Any]] = {
 }
 
 
-def _questionnaire_fields(current: dict[str, Any]) -> dict[Any, Any]:
+def _questionnaire_fields(
+    current: dict[str, Any], suggested: Mapping[str, Any] | None = None
+) -> dict[Any, Any]:
     """The building questionnaire, shared by initial setup and options.
 
     One field list, two flows: the initial ``building_describe`` step and the
@@ -1196,7 +1201,11 @@ def _questionnaire_fields(current: dict[str, Any]) -> dict[Any, Any]:
         CONF_LOWER_EMITTER: _select(list(presets.EMITTERS), "emitter"),
     }
     return {
-        vol.Optional(key, default=current.get(key, default)): widgets[key]
+        (
+            vol.Optional(key, description={"suggested_value": suggested[key]})
+            if suggested is not None and key in suggested
+            else vol.Optional(key, default=current.get(key, default))
+        ): widgets[key]
         for key, default in _QUESTIONNAIRE_DEFAULTS.items()
     }
 
@@ -1216,7 +1225,10 @@ def _derive_preset(answers: dict[str, Any], current: dict[str, Any]) -> dict[str
 
 
 def _quick_setup_schema(
-    current: dict[str, Any], *, suggest_stored: bool = False
+    current: dict[str, Any],
+    *,
+    suggest_stored: bool = False,
+    suggested: Mapping[str, Any] | None = None,
 ) -> vol.Schema:
     """The quick-setup page: the house in five yes/no answers plus the questionnaire.
 
@@ -1244,19 +1256,17 @@ def _quick_setup_schema(
     """
     questions = dict.fromkeys(quick_setup.FIELD_QUESTIONS)
     if suggest_stored:
-        suggested = quick_setup.suggested_answers(current)
+        stored_q = quick_setup.suggested_answers(current)
         question_fields = {
-            (
-                vol.Optional(
-                    field, description={"suggested_value": suggested[field]}
-                )
-            ): selector.BooleanSelector()
+            vol.Optional(field, description={"suggested_value": stored_q[field]}): selector.BooleanSelector()
             for field in questions
         }
     else:
         question_fields = {
-            vol.Optional(
-                field, default=quick_setup.SHIPPED_ANSWERS[field]
+            (
+                vol.Optional(field, description={"suggested_value": suggested[field]})
+                if suggested is not None and field in suggested
+                else vol.Optional(field, default=quick_setup.SHIPPED_ANSWERS[field])
             ): selector.BooleanSelector()
             for field in questions
         }
@@ -1267,7 +1277,7 @@ def _quick_setup_schema(
             _suggested_optional(
                 current, CONF_WOOD_TANK_BOTTOM_ENTITY
             ): _prefill_row(CONF_WOOD_TANK_BOTTOM_ENTITY).widget,
-            **_questionnaire_fields(current),
+            **_questionnaire_fields(current, suggested),
         }
     )
 
@@ -1486,6 +1496,7 @@ class _F(NamedTuple):
     required: bool = False
     when: Callable[[dict[str, Any]], bool] | None = None
     group: str | None = None
+    suggest: bool = False
 
 
 #: The pages a household actually revisits come first; everything else moves
@@ -1540,6 +1551,7 @@ _OPTION_PAGES: Final[tuple[_P, ...]] = (
     _P("grid_connection", "Fuse and peak guards", _ADVANCED),
     _P("grid_fees", "Transfer fees and contract", _ADVANCED),
     _P("heat_curve", "Heat curve control", _ADVANCED),
+    _P("assistant", "AI setup assistant", _ADVANCED),
     # R10-FACTORY-RESET: an action behind a confirmation, not a settings page;
     # last, so no one meets it on the way to a setting.
     _P("factory_reset", "Reset to factory defaults", _ADVANCED),
@@ -1778,36 +1790,36 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("hot_water", CONF_DHW_LEGIONELLA_INTERVAL_DAYS, DEFAULT_DHW_LEGIONELLA_INTERVAL_DAYS, _number(1, 30, 1, 'days', slider=True), group="legionella"),
     # -- hot_water_tank
     _F("hot_water_tank", CONF_DHW_TANK_VOLUME, DEFAULT_DHW_TANK_VOLUME, _number(50, 1500, 10, 'L'), group="tank"),
-    _F("hot_water_tank", CONF_DHW_DAILY_CONSUMPTION, DEFAULT_DHW_DAILY_CONSUMPTION, _number(50, 1500, 10, 'L/day'), group="tank"),
-    _F("hot_water_tank", CONF_DHW_COOLING_RATE, DEFAULT_DHW_COOLING_RATE, _number(0.05, 3.0, 0.05, '°C/h'), group="tank"),
-    _F("hot_water_tank", CONF_DHW_INLET_TEMP, DEFAULT_DHW_INLET_TEMP, _number(2, 25, 0.5, '°C'), group="inlet"),
-    _F("hot_water_tank", CONF_DHW_INLET_SEASONAL_AMPLITUDE, DEFAULT_DHW_INLET_SEASONAL_AMPLITUDE, _number(0, 8, 0.5, '°C'), group="inlet"),
+    _F("hot_water_tank", CONF_DHW_DAILY_CONSUMPTION, DEFAULT_DHW_DAILY_CONSUMPTION, _number(50, 1500, 10, 'L/day'), group="tank", suggest=True),
+    _F("hot_water_tank", CONF_DHW_COOLING_RATE, DEFAULT_DHW_COOLING_RATE, _number(0.05, 3.0, 0.05, '°C/h'), group="tank", suggest=True),
+    _F("hot_water_tank", CONF_DHW_INLET_TEMP, DEFAULT_DHW_INLET_TEMP, _number(2, 25, 0.5, '°C'), group="inlet", suggest=True),
+    _F("hot_water_tank", CONF_DHW_INLET_SEASONAL_AMPLITUDE, DEFAULT_DHW_INLET_SEASONAL_AMPLITUDE, _number(0, 8, 0.5, '°C'), group="inlet", suggest=True),
     _F("hot_water_tank", CONF_DHW_INLET_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="inlet"),
-    _F("hot_water_tank", CONF_GREYWATER_RECOVERY, DEFAULT_GREYWATER_RECOVERY, _number(0, 0.9, 0.05, None, slider=True), group="recovery"),
+    _F("hot_water_tank", CONF_GREYWATER_RECOVERY, DEFAULT_GREYWATER_RECOVERY, _number(0, 0.9, 0.05, None, slider=True), group="recovery", suggest=True),
     _F("hot_water_tank", CONF_DHW_QUANTILE_TARGETS_ENABLED, DEFAULT_DHW_QUANTILE_TARGETS_ENABLED, selector.BooleanSelector(), group="disinfection"),
     _F("hot_water_tank", CONF_DHW_FREE_DISINFECTION_ENABLED, DEFAULT_DHW_FREE_DISINFECTION_ENABLED, selector.BooleanSelector(), group="disinfection"),
     _F("hot_water_tank", CONF_DHW_ELASTIC_LEGIONELLA_ENABLED, DEFAULT_DHW_ELASTIC_LEGIONELLA_ENABLED, selector.BooleanSelector(), group="disinfection"),
     _F("hot_water_tank", CONF_DHW_LEGIONELLA_MIN_INTERVAL_DAYS, DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS, _number(1, 14, 1, 'days', slider=True), group="disinfection"),
     _F("hot_water_tank", CONF_DHW_DISINFECTION_SWITCH_ENTITY, _STORED, _entity_of(['switch', 'input_boolean']), group="disinfection"),
     _F("hot_water_tank", CONF_DHW_DISINFECTION_MODE, DEFAULT_DHW_DISINFECTION_MODE, _select([FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL], 'dhw_disinfection_mode'), group="disinfection"),
-    _F("hot_water_tank", CONF_SHOWER_FLOW_LPM, DEFAULT_SHOWER_FLOW_LPM, _number(4, 20, 0.5, 'L/min'), group="tank"),
+    _F("hot_water_tank", CONF_SHOWER_FLOW_LPM, DEFAULT_SHOWER_FLOW_LPM, _number(4, 20, 0.5, 'L/min'), group="tank", suggest=True),
     # -- hot_water_pumps
     _F("hot_water_pumps", CONF_VVC_PUMP_ENTITY, _STORED, _entity_of(['switch', 'input_boolean'])),
-    _F("hot_water_pumps", CONF_VVC_LEAD_MINUTES, DEFAULT_VVC_LEAD_MINUTES, _number(0, 120, 5, 'min', slider=True)),
+    _F("hot_water_pumps", CONF_VVC_LEAD_MINUTES, DEFAULT_VVC_LEAD_MINUTES, _number(0, 120, 5, 'min', slider=True), suggest=True),
     # -- building
     _F("building", CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE, _select(list(mixing_valve.SELECTABLE_MODES), 'mixing_valve_mode'), group="valve"),
     _F("building", CONF_MIXING_VALVE_TARGET, DEFAULT_MIXING_VALVE_TARGET, _number(0, 30, 0.5, '°C'), group="valve"),
     _F("building", CONF_MIXING_VALVE_TARGET_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="valve"),
     _F("building", CONF_MIXING_VALVE_WRITE_ENTITY, _STORED, _entity_of(['number', 'input_number', 'climate']), group="valve"),
     _F("building", CONF_MIXING_VALVE_WRITE_TARGET_KIND, DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _select(list(mixing_valve.WRITE_TARGET_KINDS), 'mixing_valve_write_target_kind'), group="valve"),
-    _F("building", CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED, selector.BooleanSelector(), group="valve"),
+    _F("building", CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED, selector.BooleanSelector(), group="valve", suggest=True),
     _F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),
     _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
-    _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room"),
+    _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room", suggest=True),
     _F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="plant_room"),
     _F("building", CONF_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_ENABLED, selector.BooleanSelector(), group="combi"),
     _F("building", CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, _select([*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM], 'dhw_combi_tank_type'), group="combi"),
-    _F("building", CONF_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_DHW_EFFECTIVENESS, _number(0.1, 1.0, 0.01), group="combi"),
+    _F("building", CONF_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_DHW_EFFECTIVENESS, _number(0.1, 1.0, 0.01), group="combi", suggest=True),
     _F("building", CONF_COMBI_POTABLE_VOLUME_L, DEFAULT_COMBI_POTABLE_VOLUME_L, _number(0, 500, 1, 'L'), group="combi"),
     _F("building", CONF_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, selector.BooleanSelector(), group="combi"),
     _F("building", CONF_WOOD_FURNACE_ENABLED, _Computed(lambda cur, hass: wood_furnace_on(cur)), bool, group="wood"),
@@ -1818,13 +1830,13 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_DHW_WOOD_COIL_ENABLED, DEFAULT_DHW_WOOD_COIL_ENABLED, bool, when=wood_furnace_on, group="wood"),
     _F("building", CONF_EXTERNAL_HEAT_ENABLED, DEFAULT_EXTERNAL_HEAT_ENABLED, bool, when=wood_furnace_on, group="wood"),
     _F("building", CONF_EXTERNAL_HEAT_ENTITY, _STORED, _entity_of(['binary_sensor', 'switch', 'input_boolean', 'sensor']), when=wood_furnace_on, group="wood"),
-    _F("building", CONF_EXTERNAL_HEAT_MIN_RISE, DEFAULT_EXTERNAL_HEAT_MIN_RISE, _number(0.5, 10, 0.1, '°C/h'), when=wood_furnace_on, group="wood"),
-    _F("building", CONF_EXTERNAL_HEAT_DECAY_MINUTES, DEFAULT_EXTERNAL_HEAT_DECAY_MINUTES, _number(15, 360, 15, 'min', slider=True), when=wood_furnace_on, group="wood"),
+    _F("building", CONF_EXTERNAL_HEAT_MIN_RISE, DEFAULT_EXTERNAL_HEAT_MIN_RISE, _number(0.5, 10, 0.1, '°C/h'), when=wood_furnace_on, group="wood", suggest=True),
+    _F("building", CONF_EXTERNAL_HEAT_DECAY_MINUTES, DEFAULT_EXTERNAL_HEAT_DECAY_MINUTES, _number(15, 360, 15, 'min', slider=True), when=wood_furnace_on, group="wood", suggest=True),
     _F("building", CONF_WOOD_TYPE, DEFAULT_WOOD_TYPE, _select(list(WOOD_TYPES), 'wood_type'), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_PACKING, DEFAULT_WOOD_PACKING, _select(list(WOOD_PACKINGS), 'wood_packing'), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_PRICE_SEK_M3, _SUGGESTED, _ByHass(lambda hass, cur: _money(10000, 10, hass, cur, "/m³")), when=wood_furnace_on, group="wood"),
-    _F("building", CONF_WOOD_FURNACE_EFFICIENCY, DEFAULT_WOOD_FURNACE_EFFICIENCY, _number(10, 95, 1, '%', slider=True), when=wood_furnace_on, group="wood"),
-    _F("building", CONF_WOOD_LIGHTING_LEAD_MINUTES, DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _number(0, 240, 15, 'min', slider=True), when=wood_furnace_on, group="wood"),
+    _F("building", CONF_WOOD_FURNACE_EFFICIENCY, DEFAULT_WOOD_FURNACE_EFFICIENCY, _number(10, 95, 1, '%', slider=True), when=wood_furnace_on, group="wood", suggest=True),
+    _F("building", CONF_WOOD_LIGHTING_LEAD_MINUTES, DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _number(0, 240, 15, 'min', slider=True), when=wood_furnace_on, group="wood", suggest=True),
     _F("building", CONF_HYBRID_SOURCE_ENABLED, False, bool, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_COST, _SUGGESTED, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh")), when=hy.configured, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_COST_ENTITY, _STORED, _entity_of(['sensor', 'input_number']), when=hy.configured, group="hybrid"),
@@ -1836,10 +1848,10 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     *_room_source_fields(),
     _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(['switch', 'input_boolean']), group="circulation"),
     # -- thermal_model
-    _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone),
-    _F("thermal_model", CONF_HOUSE_HEAT_LOSS_COEFFICIENT, _SUGGESTED, _number(*RANGE_HOUSE_HEAT_LOSS, 0.01, 'kW/°C'), when=_single_zone),
-    _F("thermal_model", CONF_SLAB_THERMAL_MASS, _SUGGESTED, _number(*RANGE_SLAB_THERMAL_MASS, 0.5, 'kWh/°C')),
-    _F("thermal_model", CONF_SLAB_HEAT_TRANSFER, _SUGGESTED, _number(*RANGE_SLAB_HEAT_TRANSFER, 0.1, 'kW/°C')),
+    _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone, suggest=True),
+    _F("thermal_model", CONF_HOUSE_HEAT_LOSS_COEFFICIENT, _SUGGESTED, _number(*RANGE_HOUSE_HEAT_LOSS, 0.01, 'kW/°C'), when=_single_zone, suggest=True),
+    _F("thermal_model", CONF_SLAB_THERMAL_MASS, _SUGGESTED, _number(*RANGE_SLAB_THERMAL_MASS, 0.5, 'kWh/°C'), suggest=True),
+    _F("thermal_model", CONF_SLAB_HEAT_TRANSFER, _SUGGESTED, _number(*RANGE_SLAB_HEAT_TRANSFER, 0.1, 'kW/°C'), suggest=True),
     _F("thermal_model", CONF_HEAT_PUMP_COP_NOMINAL, _SUGGESTED, _number(1.5, 6.0, 0.1)),
     _F("thermal_model", CONF_HEAT_PUMP_MAX_POWER, _SUGGESTED, _number(1, 20, 0.5, 'kW')),
     _F("thermal_model", CONF_HEAT_PUMP_MIN_POWER, _SUGGESTED, _number(0, 10, 0.5, 'kW')),
@@ -1850,25 +1862,25 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("thermal_model", CONF_COP_LEARNING_ENABLED, _Suggested(DEFAULT_COP_LEARNING_ENABLED), selector.BooleanSelector()),
     # -- thermal_model_zones
     _F("thermal_model_zones", CONF_TWO_ZONE_MODE, _Suggested(TWO_ZONE_MODE_AUTO), _select(list(TWO_ZONE_MODES), 'two_zone_mode'), group="mode"),
-    _F("thermal_model_zones", CONF_UPPER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones"),
-    _F("thermal_model_zones", CONF_LOWER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones"),
-    _F("thermal_model_zones", CONF_UPPER_FLOOR_HEAT_LOSS, _SUGGESTED, _number(*RANGE_ZONE_HEAT_LOSS, 0.01, 'kW/°C'), group="zones"),
-    _F("thermal_model_zones", CONF_LOWER_FLOOR_HEAT_LOSS, _SUGGESTED, _number(*RANGE_ZONE_HEAT_LOSS, 0.01, 'kW/°C'), group="zones"),
-    _F("thermal_model_zones", CONF_INTER_ZONE_TRANSFER, _SUGGESTED, _number(POSITIVE_PARAM_FLOOR, 3.0, 0.1, 'kW/°C'), group="zones"),
-    _F("thermal_model_zones", CONF_RADIATOR_POWER_FRACTION, _SUGGESTED, _number(0.0, 1.0, 0.05, slider=True), group="split"),
-    _F("thermal_model_zones", CONF_UPPER_FLOOR_AREA_RATIO, _SUGGESTED, _number(0.1, 0.9, 0.05, slider=True), group="split"),
-    _F("thermal_model_zones", CONF_SOLAR_ORIENTATION_FACTOR, _SUGGESTED, _number(0.0, 1.0, 0.05, slider=True), group="split"),
+    _F("thermal_model_zones", CONF_UPPER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones", suggest=True),
+    _F("thermal_model_zones", CONF_LOWER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones", suggest=True),
+    _F("thermal_model_zones", CONF_UPPER_FLOOR_HEAT_LOSS, _SUGGESTED, _number(*RANGE_ZONE_HEAT_LOSS, 0.01, 'kW/°C'), group="zones", suggest=True),
+    _F("thermal_model_zones", CONF_LOWER_FLOOR_HEAT_LOSS, _SUGGESTED, _number(*RANGE_ZONE_HEAT_LOSS, 0.01, 'kW/°C'), group="zones", suggest=True),
+    _F("thermal_model_zones", CONF_INTER_ZONE_TRANSFER, _SUGGESTED, _number(POSITIVE_PARAM_FLOOR, 3.0, 0.1, 'kW/°C'), group="zones", suggest=True),
+    _F("thermal_model_zones", CONF_RADIATOR_POWER_FRACTION, _SUGGESTED, _number(0.0, 1.0, 0.05, slider=True), group="split", suggest=True),
+    _F("thermal_model_zones", CONF_UPPER_FLOOR_AREA_RATIO, _SUGGESTED, _number(0.1, 0.9, 0.05, slider=True), group="split", suggest=True),
+    _F("thermal_model_zones", CONF_SOLAR_ORIENTATION_FACTOR, _SUGGESTED, _number(0.0, 1.0, 0.05, slider=True), group="split", suggest=True),
     # -- tuning
-    _F("tuning", CONF_PRICE_WEIGHT, DEFAULT_PRICE_WEIGHT, _number(0.1, 10, 0.1), required=True, group="weights"),
-    _F("tuning", CONF_COMFORT_WEIGHT, DEFAULT_COMFORT_WEIGHT, _number(0.1, 20, 0.1), required=True, group="weights"),
-    _F("tuning", CONF_OPTIMIZATION_INTERVAL, DEFAULT_OPTIMIZATION_INTERVAL, _number(10, 120, 5, 'min', slider=True), required=True, group="weights"),
+    _F("tuning", CONF_PRICE_WEIGHT, DEFAULT_PRICE_WEIGHT, _number(0.1, 10, 0.1), required=True, group="weights", suggest=True),
+    _F("tuning", CONF_COMFORT_WEIGHT, DEFAULT_COMFORT_WEIGHT, _number(0.1, 20, 0.1), required=True, group="weights", suggest=True),
+    _F("tuning", CONF_OPTIMIZATION_INTERVAL, DEFAULT_OPTIMIZATION_INTERVAL, _number(10, 120, 5, 'min', slider=True), required=True, group="weights", suggest=True),
     _F("tuning", CONF_CYCLING_COST, DEFAULT_CYCLING_COST, _number(0, 10, 0.05), group="wear"),
-    _F("tuning", CONF_PRICE_RISK_LAMBDA, DEFAULT_PRICE_RISK_LAMBDA, _number(0.0, 2.0, 0.05), group="risk"),
-    _F("tuning", CONF_CONFIDENCE_MARGINS_ENABLED, DEFAULT_CONFIDENCE_MARGINS_ENABLED, bool, group="risk"),
+    _F("tuning", CONF_PRICE_RISK_LAMBDA, DEFAULT_PRICE_RISK_LAMBDA, _number(0.0, 2.0, 0.05), group="risk", suggest=True),
+    _F("tuning", CONF_CONFIDENCE_MARGINS_ENABLED, DEFAULT_CONFIDENCE_MARGINS_ENABLED, bool, group="risk", suggest=True),
     _F("tuning", CONF_COMPRESSOR_REPLACEMENT_COST, DEFAULT_COMPRESSOR_REPLACEMENT_COST, _ByHass(lambda hass, cur: _money(100000, 100, hass, cur)), group="wear"),
     _F("tuning", CONF_COMPRESSOR_RATED_STARTS, DEFAULT_COMPRESSOR_RATED_STARTS, _number(1000, 1000000, 1000), group="wear"),
-    _F("tuning", CONF_WEAR_AUTOTUNE_ENABLED, DEFAULT_WEAR_AUTOTUNE_ENABLED, bool, group="wear"),
-    _F("tuning", CONF_PRICE_TILES_ENABLED, DEFAULT_PRICE_TILES_ENABLED, bool, group="risk"),
+    _F("tuning", CONF_WEAR_AUTOTUNE_ENABLED, DEFAULT_WEAR_AUTOTUNE_ENABLED, bool, group="wear", suggest=True),
+    _F("tuning", CONF_PRICE_TILES_ENABLED, DEFAULT_PRICE_TILES_ENABLED, bool, group="risk", suggest=True),
     # -- heat_curve
     # R5-D12-01: the topic fields suggest EMPTY, never the shipped default
     # topics -- with no topic stored the coordinator runs no MQTT surface at
@@ -1895,10 +1907,10 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # -- building_preset
     _F("building_preset", "", _DYNAMIC, _questionnaire_fields, group="questionnaire"),
     _F("building_preset", CONF_BUILDING_PRESET_ENABLED, DEFAULT_BUILDING_PRESET_ENABLED, bool, group="derivation"),
-    _F("building_preset", CONF_WINDOW_AREA, DEFAULT_WINDOW_AREA, _number(POSITIVE_PARAM_FLOOR, 50, 0.5, 'm²'), group="climate"),
-    _F("building_preset", CONF_SOLAR_HEAT_GAIN_COEFF, DEFAULT_SOLAR_HEAT_GAIN_COEFF, _number(0.1, 1.0, 0.05, slider=True), group="climate"),
-    _F("building_preset", CONF_WIND_SENSITIVITY, DEFAULT_WIND_SENSITIVITY, _number(0.0, 0.5, 0.01), group="climate"),
-    _F("building_preset", CONF_RAIN_HEAT_LOSS_MULTIPLIER, DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER, _number(1.0, 1.5, 0.01), group="climate"),
+    _F("building_preset", CONF_WINDOW_AREA, DEFAULT_WINDOW_AREA, _number(POSITIVE_PARAM_FLOOR, 50, 0.5, 'm²'), group="climate", suggest=True),
+    _F("building_preset", CONF_SOLAR_HEAT_GAIN_COEFF, DEFAULT_SOLAR_HEAT_GAIN_COEFF, _number(0.1, 1.0, 0.05, slider=True), group="climate", suggest=True),
+    _F("building_preset", CONF_WIND_SENSITIVITY, DEFAULT_WIND_SENSITIVITY, _number(0.0, 0.5, 0.01), group="climate", suggest=True),
+    _F("building_preset", CONF_RAIN_HEAT_LOSS_MULTIPLIER, DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER, _number(1.0, 1.5, 0.01), group="climate", suggest=True),
     # -- grid
     _F("grid", CONF_PEAK_TARIFF_ENABLED, DEFAULT_PEAK_TARIFF_ENABLED, bool),
     _F("grid", CONF_PEAK_TARIFF_PRICE, DEFAULT_PEAK_TARIFF_PRICE, _number(0, 500, 1)),
@@ -1927,7 +1939,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # -- solar_pv
     _F("solar_pv", CONF_PV_ENABLED, DEFAULT_PV_ENABLED, bool),
     _F("solar_pv", CONF_PV_PEAK_KW, DEFAULT_PV_PEAK_KW, _number(0, 100, 0.1, 'kWp')),
-    _F("solar_pv", CONF_PV_EFFICIENCY, DEFAULT_PV_EFFICIENCY, _number(0.3, 1.0, 0.01, slider=True)),
+    _F("solar_pv", CONF_PV_EFFICIENCY, DEFAULT_PV_EFFICIENCY, _number(0.3, 1.0, 0.01, slider=True), suggest=True),
     _F("solar_pv", CONF_PV_EXPORT_PRICE, DEFAULT_PV_EXPORT_PRICE, _number(0, 10, 0.01)),
     _F("solar_pv", CONF_PV_EXPORT_PRICE_ENTITY, _STORED, _entity_of('sensor')),
     _F("solar_pv", CONF_PV_PRODUCTION_ENTITY, _STORED, _entity_of('sensor', 'power')),
@@ -1940,20 +1952,20 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # -- learning
     _F("learning", CONF_STALENESS_ENABLED, DEFAULT_STALENESS_ENABLED, bool),
     _F("learning", CONF_STALENESS_SCALE, DEFAULT_STALENESS_SCALE, _number(STALENESS_SCALE_MIN, STALENESS_SCALE_MAX, 0.5, slider=True)),
-    _F("learning", CONF_COMFORT_LEARNING_ENABLED, DEFAULT_COMFORT_LEARNING_ENABLED, bool),
-    _F("learning", CONF_SYSID_ENABLED, DEFAULT_SYSID_ENABLED, bool),
-    _F("learning", CONF_PRICE_PRIOR_ENABLED, DEFAULT_PRICE_PRIOR_ENABLED, bool),
+    _F("learning", CONF_COMFORT_LEARNING_ENABLED, DEFAULT_COMFORT_LEARNING_ENABLED, bool, suggest=True),
+    _F("learning", CONF_SYSID_ENABLED, DEFAULT_SYSID_ENABLED, bool, suggest=True),
+    _F("learning", CONF_PRICE_PRIOR_ENABLED, DEFAULT_PRICE_PRIOR_ENABLED, bool, suggest=True),
     _F("learning", CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT, bool),
     # -- learning_features
-    _F("learning_features", CONF_OUTAGE_RECOVERY_ENABLED, DEFAULT_OUTAGE_RECOVERY_ENABLED, bool, group="weather"),
-    _F("learning_features", CONF_OPEN_WINDOW_RELAX_ENABLED, DEFAULT_OPEN_WINDOW_RELAX_ENABLED, bool, group="weather"),
-    _F("learning_features", CONF_IMMERSION_FEEDBACK_ENABLED, DEFAULT_IMMERSION_FEEDBACK_ENABLED, bool, group="plant"),
-    _F("learning_features", CONF_PRECIP_TYPE_ENABLED, DEFAULT_PRECIP_TYPE_ENABLED, bool, group="weather"),
-    _F("learning_features", CONF_SNOW_ROOF_FACTOR_ENABLED, DEFAULT_SNOW_ROOF_FACTOR_ENABLED, bool, group="weather"),
-    _F("learning_features", CONF_CAPACITY_CURVE_ENABLED, DEFAULT_CAPACITY_CURVE_ENABLED, bool, group="model"),
-    _F("learning_features", CONF_SOLAR_APERTURE_LEARNING_ENABLED, DEFAULT_SOLAR_APERTURE_LEARNING_ENABLED, bool, group="model"),
-    _F("learning_features", CONF_INTERNAL_GAINS_LEARNING_ENABLED, DEFAULT_INTERNAL_GAINS_LEARNING_ENABLED, bool, group="model"),
-    _F("learning_features", CONF_CURVE_LEARNING_ENABLED, DEFAULT_CURVE_LEARNING_ENABLED, bool, when=heat_curve.commanded, group="model"),
+    _F("learning_features", CONF_OUTAGE_RECOVERY_ENABLED, DEFAULT_OUTAGE_RECOVERY_ENABLED, bool, group="weather", suggest=True),
+    _F("learning_features", CONF_OPEN_WINDOW_RELAX_ENABLED, DEFAULT_OPEN_WINDOW_RELAX_ENABLED, bool, group="weather", suggest=True),
+    _F("learning_features", CONF_IMMERSION_FEEDBACK_ENABLED, DEFAULT_IMMERSION_FEEDBACK_ENABLED, bool, group="plant", suggest=True),
+    _F("learning_features", CONF_PRECIP_TYPE_ENABLED, DEFAULT_PRECIP_TYPE_ENABLED, bool, group="weather", suggest=True),
+    _F("learning_features", CONF_SNOW_ROOF_FACTOR_ENABLED, DEFAULT_SNOW_ROOF_FACTOR_ENABLED, bool, group="weather", suggest=True),
+    _F("learning_features", CONF_CAPACITY_CURVE_ENABLED, DEFAULT_CAPACITY_CURVE_ENABLED, bool, group="model", suggest=True),
+    _F("learning_features", CONF_SOLAR_APERTURE_LEARNING_ENABLED, DEFAULT_SOLAR_APERTURE_LEARNING_ENABLED, bool, group="model", suggest=True),
+    _F("learning_features", CONF_INTERNAL_GAINS_LEARNING_ENABLED, DEFAULT_INTERNAL_GAINS_LEARNING_ENABLED, bool, group="model", suggest=True),
+    _F("learning_features", CONF_CURVE_LEARNING_ENABLED, DEFAULT_CURVE_LEARNING_ENABLED, bool, when=heat_curve.commanded, group="model", suggest=True),
     # -- modbus_prefill: only the prefix is a row; the preview it opens is
     # built from the rows of the keys it suggests (``_prefill_schema``).
     _F("modbus_prefill", CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
@@ -1964,6 +1976,15 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # restart and applies install-wide.
     _F("modbus_prefill", CONF_PREFILL_OFFER, DEFAULT_PREFILL_OFFER, selector.BooleanSelector()),
 )
+assistant.assert_registry_marks(
+    _OPTION_FIELDS,
+    two_zone_fields=TWO_ZONE_FIELDS,
+    page_gates=assistant_flow.page_gates(),
+    by_hass_type=_ByHass,
+    computed_type=_Computed,
+    zone_gate_fn=two_zone_from_config,
+)
+_FLOW_OPTIONAL_ENTITY_KEYS: Final = tuple(dict.fromkeys(row.key for row in _OPTION_FIELDS if row.default is _STORED))
 
 
 def option_range(key: str) -> tuple[float, float]:
@@ -2721,9 +2742,7 @@ _FACTORY_RESET_SCHEMA: Final = vol.Schema({
 })
 
 
-class HeatPumpOptimizerConfigFlow(
-    _StoredValuesAlwaysFit, config_entries.ConfigFlow, domain=DOMAIN
-):
+class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredValuesAlwaysFit, config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Heat Pump Optimizer."""
 
     VERSION = CONFIG_ENTRY_VERSION
@@ -2736,6 +2755,7 @@ class HeatPumpOptimizerConfigFlow(
     #: ``_prefill`` shape, with the wizard's own data as the target, so a
     #: refusal re-renders the notes the preview showed.
     _device_prefill: tuple[tuple[str, ...], dict[str, str]] | None = None
+    _assistant_multiline = staticmethod(_multiline_text)
 
     def __init__(self) -> None:
         """Initialize the config flow."""
@@ -2991,23 +3011,14 @@ class HeatPumpOptimizerConfigFlow(
         answers store the same key, so a user who described their house
         that way is not offered a second questionnaire either.
         """
-        return self.async_show_menu(
-            step_id="finish_setup",
-            menu_options=await settings_index.translated_menu(
-                self.hass,
-                "config",
-                "finish_setup",
-                {
-                    **(
-                        {}
-                        if CONF_BUILDING_STRUCTURE in self._data
-                        else {"quick_setup": "Quick setup (recommended)"}
-                    ),
-                    "temperature": "Continue setup",
-                    "finish_now": "Finish setup now",
-                },
-            ),
-        )
+        qs = {} if CONF_BUILDING_STRUCTURE in self._data else {"quick_setup": "Quick setup (recommended)", "assistant_setup": "AI setup assistant"}
+        return self.async_show_menu(step_id="finish_setup", menu_options=await settings_index.translated_menu(
+            self.hass, "config", "finish_setup", {**qs, "temperature": "Continue setup", "finish_now": "Finish setup now"},
+        ))
+
+    async def async_step_assistant_setup(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Render or process the AI setup assistant pre-fill step."""
+        return await super().async_step_assistant_setup(user_input)
 
     async def async_step_finish_now(
         self, user_input: dict[str, Any] | None = None
@@ -3051,12 +3062,13 @@ class HeatPumpOptimizerConfigFlow(
         switch, which keeps governing only the auto-offer on the ordinary path.
         """
         if user_input is not None:
+            self._assistant_setup_suggestions = None
             self._data.update(quick_setup.derive(dict(user_input)))
             return await self.async_step_device_prefill()
 
         return self.async_show_form(
             step_id="quick_setup",
-            data_schema=_quick_setup_schema(self._data),
+            data_schema=_quick_setup_schema(self._data, suggested=self._assistant_setup_suggestions),
         )
 
     async def async_step_temperature(
@@ -3422,7 +3434,7 @@ def _registry_step(
     return step
 
 
-class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.OptionsFlow):
+class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _StoredValuesAlwaysFit, config_entries.OptionsFlow):
     """Handle options flow for Heat Pump Optimizer.
 
     The options are split into a menu of focused pages rather than one very
@@ -3449,9 +3461,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
     # slots some page's save may clear. Derived rather than listed: the
     # hand-kept roster this replaces named ``away_return_entity``, which no
     # option page has ever offered.
-    _OPTIONAL_ENTITY_KEYS = tuple(
-        dict.fromkeys(row.key for row in _OPTION_FIELDS if row.default is _STORED)
-    )
+    _OPTIONAL_ENTITY_KEYS = _FLOW_OPTIONAL_ENTITY_KEYS
 
     _ADVANCED_LABEL = "Advanced settings"
 
@@ -3558,8 +3568,14 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         return self.async_show_menu(step_id=step_id, menu_options=await settings_index.translated_menu(
             self.hass, "options", step_id, labels))
 
+    @property
+    def _assistant_ctx(self) -> assistant_flow.FlowContext:
+        return assistant_runtime()
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Show the top-level options menu."""
+        """Show the top-level options menu, or open a staged assistant proposal."""
+        if user_input is None and (staged := self._pop_staged()) is not None:
+            return await self._open_staged_assistant(staged)
         return await self._menu("init", self._TOP_MENU, advanced=self._ADVANCED_LABEL)
 
     async def async_step_advanced(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -3590,6 +3606,10 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         # -- offering the choice here would be a button that lies. It carries
         # no registry rows for the same reason.
         return _setup_overview_form(self, self._current)
+
+    async def async_step_assistant(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Delegate the advanced AI setup assistant menu page to OptionsAssistantMixin."""
+        return await super().async_step_assistant(user_input)
 
     async def async_step_factory_reset(
         self, user_input: dict[str, Any] | None = None
@@ -3689,11 +3709,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             return await self._save_or_menu(derived)
         return self.async_show_form(
             step_id="quick_setup",
-            data_schema=_options_schema(
-                dict(
-                    _quick_setup_schema(self._current, suggest_stored=True).schema
-                )
-            ),
+            data_schema=_options_schema(dict(_quick_setup_schema(self._current, suggest_stored=True).schema)),
         )
 
     # Which Home Assistant entities the optimizer reads.
@@ -4090,3 +4106,14 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "learning": _registry_save,
     "learning_features": _registry_save,
 }
+
+
+def assistant_runtime() -> assistant_flow.FlowContext:
+    """Flow tables and schema builders passed to ``assistant_flow`` and ``services``."""
+    return assistant_flow.FlowContext(
+        option_pages=_OPTION_PAGES, option_fields=_OPTION_FIELDS, page_rows=_page_rows,
+        page_schema=_page_schema, prefill_fields=_prefill_fields, options_schema=_options_schema,
+        saves=_SAVES, optional_entity_keys=_FLOW_OPTIONAL_ENTITY_KEYS, in_force=_in_force,
+        flatten_input=_flatten_section_input, same_setting=_same_setting,
+        dynamic_marker=_DYNAMIC, multiline_text=_multiline_text,
+    )

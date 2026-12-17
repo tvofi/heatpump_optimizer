@@ -134,8 +134,9 @@ series are shown.
 
 ### Heat price
 
-Two series start hidden: **Heat price, heating** and **Heat price, hot
-water** (keys `heat_space` and `heat_dhw`). Each is the electricity price the
+Two series start hidden, plus a third when a second heat source has a cost:
+**Heat price, heating**, **Heat price, hot water**, and **Heat price, second
+source** (keys `heat_space`, `heat_dhw`, and `heat_source`). Each is the electricity price the
 plan priced a step at divided by the COP the plan expects for that step, so it
 reads in your currency per kWh of heat, on the same axis as the electricity
 price. Turn one on with its chip, or with `series` in the config. The COP is
@@ -147,8 +148,10 @@ because they run at different COPs in the same hour; a step the pump is not
 planned to run still has a value, what heat would cost there.
 
 The hot-water chip is absent on an install with no hot-water channel and on a
-combi store, whose hot water is priced with the space heating. While the
-pump's mode reads cooling, neither series has a value and neither chip shows.
+combi store, whose hot water is priced with the space heating. The second-source
+chip appears only when a modelled second heat source is enabled, automatic, and
+priced. While the pump's mode reads cooling, these heat-price series have no
+value and their chips do not show.
 
 ## Reading the chart
 
@@ -989,6 +992,15 @@ layout can be saved, and the page says which one it matched, or what the
 closest one is missing. Colors follow your Home Assistant theme in both
 light and dark mode.
 
+Administrators also see an **AI setup assistant** section below the diagram:
+**Show what is sent** previews the redacted tuning brief and prompt (`export_tuning_brief`),
+the reply box and **Validate** run deterministic checks without changing settings
+(`suggest_settings`), and **Apply** stages accepted changes for five minutes
+and links to the integration settings, where pressing **Configure** opens the
+review form (single-use; proposals not opened within five minutes or opened
+elsewhere must be applied again). Suggestions may be wrong, you review every
+value before saving, and comfort and hot-water temperatures are never proposed.
+
 ## Keyboard and screen readers
 
 Everything the card lets you click is a real button: the legend chips, the
@@ -1143,13 +1155,14 @@ series:                                  # optional, initial per-series visibili
   solar: true
   heat_space: false
   heat_dhw: false
+  heat_source: false
 ```
 
 | Option         | Type    | Default                        | Description |
 |----------------|---------|--------------------------------|-------------|
 | `type`         | string  | —                              | Must be `custom:heatpump-optimizer-card`. |
 | `title`        | string  | localized                      | Card header text. Left out, it is the built-in default for the frontend language (`Heat pump plan`, `Värmepumpsplan`, `Wärmepumpenplan`). An explicit empty string renders no header text. |
-| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the space-heating plan sensor (its `forecast` attribute supplies `price`, `outdoor`, `space_power`, `room`, `upper`, `lower`, `heat_price`). |
+| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the space-heating plan sensor (its `forecast` attribute supplies `price`, `outdoor`, `space_power`, `room`, `upper`, `lower`, `heat_price`, `heat_source_price`). |
 | `dhw_entity`   | string  | `sensor.heat_pump_optimizer_plan_dhw_heating`, else auto-detected | Entity id of the DHW plan sensor (its `forecast` attribute supplies `dhw_power`, `dhw_temp`, the `dhw_temp_lo`/`dhw_temp_hi` expected-error band, its own `heat_price`, and `price`/`outdoor` fallbacks). |
 | `solar_entity` | string  | `sensor.heat_pump_optimizer_solar_irradiance`, else auto-detected | Entity id of the solar irradiance sensor (its `forecast` attribute supplies `ghi`). |
 | `hours`        | number  | `24`                           | How many hours forward to plot. Must be from `1` to `168`: the visual editor's box steps whole hours from that same floor, and a YAML value below or above the range is refused rather than plotted. |
@@ -1157,7 +1170,7 @@ series:                                  # optional, initial per-series visibili
 | `currency`     | string  | plan sensor's, else HA's, else `SEK` | Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then Home Assistant's configured currency, then `SEK`. Only override this if your price feed disagrees with all of them. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
 | `show_stats`   | boolean | `true`                         | Show the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
 | `show_boost`   | boolean | `true`                         | Show the boost row under the tiles and on the Plan page. It is drawn only for the boost switches of this card's heat pump. |
-| `series`       | map     | all `true` but `heat_space` and `heat_dhw` | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`, `heat_space`, `heat_dhw`. The two heat price series start hidden. |
+| `series`       | map     | all `true` but `heat_space`, `heat_dhw`, and `heat_source` | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`, `heat_space`, `heat_dhw`, `heat_source`. The three heat price series start hidden. |
 
 ### Entity discovery
 

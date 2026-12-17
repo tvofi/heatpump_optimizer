@@ -114,13 +114,16 @@ Read the diagram as four regions.
 
 ```text
 custom_components/heatpump_optimizer/
-├── __init__.py           # Setup and unload, the 16 services, entry migrations
+├── __init__.py           # Setup and unload, the 18 services, entry migrations
 ├── const.py              # Every config key, default and tuning constant
 ├── entry_config.py       # The entry's configuration, parsed once: one default
 │                         #   and one coercion per key
 ├── store.py              # The store-load boundary: a Store whose loads refuse
 │                         #   non-finite numeric leaves
-├── config_flow.py        # Setup flow plus 27 option pages behind two menus
+├── config_flow.py        # Setup flow plus 28 option pages behind two menus
+├── assistant.py          # Pure AI setup assistant core: catalog projection,
+│                         #   shape guard, redacted brief table, hpo-suggest/1 parser
+├── assistant_flow.py     # Flow mixins and 5-minute single-use staging slot
 ├── settings_index.py     # Every option field across the pages: find a setting, and all
 │                         #   settings as redacted text
 ├── coordinator.py        # The update loop: read, fetch, solve, actuate, learn, publish
@@ -307,7 +310,7 @@ custom_components/heatpump_optimizer/
 │                         #   External Heat Block Override
 ├── datetime.py           # The away-override return instant, as one datetime entity
 ├── frontend.py           # Serves and registers the Lovelace card
-├── services.py           # The domain's 16 services: schemas, handlers and registration
+├── services.py           # The domain's 18 services: schemas, handlers and registration
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by
 │                         #   Download diagnostics
@@ -320,7 +323,7 @@ custom_components/heatpump_optimizer/
 ├── www/                  # The dashboard card, one self-contained file
 ├── brand/                # Icon and logo
 ├── icon.png              # Integration icon
-├── services.yaml         # The 16 service definitions
+├── services.yaml         # The 18 service definitions
 ├── strings.json          # UI strings
 ├── translations/
 │   ├── da.json           # Danish
@@ -337,7 +340,7 @@ custom_components/heatpump_optimizer/
 These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
-and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
+and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
 `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `repairs`, `room_record`, `running_signal`, `services`, `settings_index`, `slab_keep`,
 `store`, `supply_hold`. No module outside that set touches it: `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.

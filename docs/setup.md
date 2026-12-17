@@ -171,8 +171,11 @@ with three answers:
 | Menu entry | What it does |
 |---|---|
 | **Quick setup (recommended)** | One page of questions about the house, then a page where you can pick the heat pump's device and check the settings read from its entities (leave it empty to skip). See [below](#quick-setup-recommended). |
+| **AI setup assistant** | Copy a redacted setup prompt/brief into an external AI assistant and paste its `hpo-suggest/1` JSON reply to pre-fill **Quick setup** with suggested values. Suggestions may be wrong, you review every value before saving, only the anonymized brief leaves Home Assistant to whichever assistant you paste it into, and comfort and hot-water temperatures are never proposed. |
 | **Continue setup** | The full wizard: temperatures, the building, the heat pump, hot water, weather sensitivity. See [below](#continue-setup--the-full-wizard). |
 | **Finish setup now** | Go straight to the review screen, then create the entry with shipped defaults; refine everything later in Options. |
+
+As cited capability guidance (estimated, not a measured floor in this repository): any assistant capable of emitting one `hpo-suggest/1` JSON object works for copy and paste; for self-hosted or local models, aim for at least an 8k-token context window (sized for the 12 kB prompt-plus-brief cap at an estimated ~3 bytes per token) and roughly ~7B-parameter class or larger for reliable JSON schema adherence.
 
 Two things worth knowing about this menu:
 
@@ -310,10 +313,10 @@ defaults once you confirm one last overview of what will be created:
 on purpose — it is a sensor this setup could use and does not have.*
 
 Everything the overview shows can be changed afterwards: open the integration
-and choose **Configure**, which presents the 27 options pages described in
+and choose **Configure**, which presents the 28 options pages described in
 [configuration.md](configuration.md#changing-settings-later) — with **Quick
 setup** among the everyday pages, for an install that wants to answer the
-house questions now — and the
+house questions now, and **AI setup assistant** under **Advanced settings** — and the
 [README](../README.md#changing-settings-after-setup).
 
 ## Already have an entry?

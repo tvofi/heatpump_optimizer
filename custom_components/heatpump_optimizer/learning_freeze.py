@@ -144,7 +144,8 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
      lambda f, e: f.room_source_unknown and e.room_heat != ROOM_HEAT_EXCLUDED),
     (REASON_ROOM_SOURCE, _ROOM_SOURCE_KINDS,
      lambda f, e: f.room_source_releasing and e.room_heat == ROOM_HEAT_UNSEEN),
-    (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT}),
+    # The delivered ratio reads the whole meter against a space ask: a tank charge is no derate (#3760).
+    (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.DELIVERED_RATIO}),
      lambda f, e: e.unplanned_charge),
     (REASON_AT_RUNNING_FLOOR, frozenset({Sample.CEILING}), lambda f, e: e.at_running_floor),
     (REASON_CHARGE_OPEN, frozenset({Sample.TANK_DRAW}), lambda f, e: e.charge_open),

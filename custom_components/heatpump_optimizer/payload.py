@@ -748,6 +748,8 @@ class SpaceForecastStep(TypedDict, total=False):
     pv_surplus: float | None
     #: ``price`` over the step's planned COP, per kWh of heat (``heat_price``).
     heat_price: float | None
+    #: Hybrid second source's cost per kWh of heat, when configured and priced.
+    heat_source_price: float | None
 
 
 class DhwForecastStep(TypedDict, total=False):
@@ -1099,6 +1101,31 @@ class SolvedSlice(TypedDict, total=False):
     why_now: WhyNow
 
 
+class HybridSource(TypedDict, total=False):
+    status: str
+    refusal: str | None
+    freeze_reason: str | None
+    space_learning_frozen: bool
+    available: bool
+    availability_reason: str | None
+    enabled: bool
+    manual: bool
+    cost_per_kwh: float | None
+    pump_heat_cost: list[float | None]
+    cheaper_steps: list[bool]
+    cheaper_hour_count: int
+    cheaper: bool
+    step_cheaper: list[str | None]
+    planned_source_kwh: float
+    planned_pump_heat_kwh: float
+    fuel_cost: float | None
+    source_alone_cost: float | None
+
+
+class HybridSourceView(TypedDict, total=False):
+    hybrid_source: HybridSource
+
+
 class Payload(
     AssemblerSlice,
     ThermalView,
@@ -1115,6 +1142,7 @@ class Payload(
     AwayView,
     EnergyTotals,
     SolvedSlice,
+    HybridSourceView,
     total=False,
 ):
     """The coordinator's ``data``: one key per published attribute.

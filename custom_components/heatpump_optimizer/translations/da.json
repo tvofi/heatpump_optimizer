@@ -289,6 +289,7 @@
         "description": "En post oprettes først, når dette forløb er færdigt. Du kan stoppe her og starte med de medfølgende standardværdier — temperaturer, bygningen, varmt vand og vejrfølsomhed kan indstilles senere under Indstillinger — eller fortsætte gennem disse skærmbilleder nu.",
         "menu_options": {
           "quick_setup": "Hurtig opsætning (anbefalet)",
+          "assistant_setup": "AI-opsætningsassistent",
           "temperature": "Fortsæt opsætningen",
           "finish_now": "Afslut opsætningen nu"
         }
@@ -376,6 +377,16 @@
           "heat_pump_fault_entity": "Pumpens fejlalarm (Tuya-integrationens Fault Alarm, GCHV-pakkens HP Alarm), foreslået kun mens denne plads er tom. Hvis du beholder den, sætter optimeringen sin indlæring på pause, mens pumpen rapporterer en fejl, og kasserer en måling af driftsskift, der indeholder en fejl. Med Fejlpause slået til (standard) suspenderer en fejl, der har været til i 10 minutter, også styringen, indtil den er væk. GCHV-alarmregistrene rapporterer også advarsler, der ikke blokerer, og som også læses som en fejl her.",
           "heat_pump_fault_text_entities": "Pumpens sensor for fejlbeskrivelse (Tuya-integrationens Fault Description), foreslået kun mens denne plads er tom. Hver fejls koder, start og slut gemmes derefter til Download diagnostik."
         }
+      },
+      "assistant_setup": {
+        "title": "AI-opsætningsassistent",
+        "description": "Forslag kan være forkerte. Du gennemgår hver værdi i næste trin, før noget gemmes. Ved kopiering og indsættelse forlader kun det anonymiserede opsætningsoverblik nedenfor Home Assistant til den assistent, du indsætter det i; komfort- og varmtvandstemperaturer foreslås aldrig.\n\n{summary}",
+        "data": {
+          "assistant_answer": "Assistentens JSON-svar"
+        },
+        "data_description": {
+          "assistant_answer": "Kopiér prompten ovenfor til din AI-assistent, indsæt dens hpo-suggest/1 JSON-svar her (højst 12 punkter), og indsend for at forudfylde Hurtig opsætning. Lad feltet stå tomt for at gå tilbage."
+        }
       }
     },
     "error": {
@@ -398,7 +409,9 @@
       "stored_value_out_of_range": "Denne værdi er uden for det interval, dette felt normalt accepterer. Intervallet blev udvidet, så siden stadig kan gemmes — kontrollér værdien, og ret den, hvis den ser forkert ud.",
       "flow_target_needs_two_zone": "\"Fremløbstemperatur\" udledes af den egen fremløbskurve i modellen med to zoner, som denne post ikke har konfigureret. Konfigurér først modellen med to zoner, eller lad dette stå på \"Indetemperatur\".",
       "prefill_device_unreadable": "Den enhed kunne ikke læses. Dens integration har ikke nogen kobling her endnu, eller ingen af dens entiteter har en værdi. Lad enheden stå tom for at springe forudfyldningen over og fortsætte opsætningen; ruten med Modbus-pakkens præfiks findes på indstillingssiden under Forudfyld fra en varmepumpeenhed.",
-      "heat_curve_entity_in_use": "Entiteten for varmekurvens forskydning skrives allerede af optimeringen til et andet formål (et setpunkt, ventilen, kompressoren eller tilstanden). Vælg en anden entitet til en af dem."
+      "heat_curve_entity_in_use": "Entiteten for varmekurvens forskydning skrives allerede af optimeringen til et andet formål (et setpunkt, ventilen, kompressoren eller tilstanden). Vælg en anden entitet til en af dem.",
+      "assistant_bad_format": "Svaret kunne ikke læses som et hpo-suggest/1 JSON-objekt. Indsæt assistentens JSON-svar igen, eller lad feltet stå tomt for at gå tilbage.",
+      "assistant_too_many": "Svaret indeholder mere end 12 punkter. Bed assistenten om højst 12 indstillinger og indsæt svaret igen."
     },
     "abort": {
       "already_configured": "Denne integration er allerede sat op.",
@@ -622,6 +635,18 @@
     },
     "quiet_windows_overlap_silent": {
       "message": "Overlappende stille tidsrum: slukketidsrummet {window} overlapper det lydsvage tidsrum {other} på {day}"
+    },
+    "assistant_entry_id_required": {
+      "message": "Flere Heat Pump Optimizer-poster er indlæst; angiv entry_id."
+    },
+    "assistant_brief_failed": {
+      "message": "Kunne ikke opbygge konfigurationsgrundlaget for denne opsætning; kontrollér gemte værdier og prøv igen."
+    },
+    "assistant_bad_format": {
+      "message": "Svaret kunne ikke læses som et hpo-suggest/1 JSON-objekt. Indsæt assistentens JSON-svar igen, eller lad feltet stå tomt for at gå tilbage."
+    },
+    "assistant_too_many": {
+      "message": "Svaret indeholder mere end 12 punkter. Bed assistenten om højst 12 indstillinger og indsæt svaret igen."
     }
   },
   "options": {
@@ -663,6 +688,7 @@
           "grid_connection": "Sikring og spidsbeskyttelse",
           "grid_fees": "Nettariffer og aftale",
           "heat_curve": "Styring af varmekurve",
+          "assistant": "AI-opsætningsassistent",
           "factory_reset": "Nulstil til fabriksindstillinger"
         }
       },
@@ -1854,6 +1880,118 @@
           "scope": "Indstillinger, indlærte værdier eller begge dele.",
           "confirm": "Intet ændres, medmindre dette er afkrydset: sendes det uden afkrydsning, kommer menuen tilbage."
         }
+      },
+      "assistant": {
+        "title": "AI-opsætningsassistent",
+        "description": "{stage_banner}\n\nForslag kan være forkerte, og du gennemgår hver ændring, før noget gemmes. Ved kopiering og indsættelse forlader kun det redigerede konfigurationsgrundlag Home Assistant til den assistent, du indsætter det i. Komfort- og varmtvandstemperaturer foreslås aldrig.\n\n{summary}",
+        "data": {
+          "assistant_answer": "Assistentens JSON-svar",
+          "after_save": "Efter gem",
+          "dhw_daily_consumption": "Brugt varmt vand pr. dag",
+          "dhw_cooling_rate": "Tankens varmetab (indlært)",
+          "dhw_inlet_temp": "Temperatur på koldtvandsindløb",
+          "dhw_inlet_seasonal_amplitude": "Årstidsudsving i indløbet",
+          "greywater_recovery_effectiveness": "Effektivitet af varmegenvinding fra gråt spildevand",
+          "shower_flow_lpm": "Flow i bruser",
+          "vvc_lead_minutes": "Start cirkulation før et tidsrum",
+          "flow_curve_cop_enabled": "Prissæt løftet af fremløbstemperaturen (ingen blandeventil)",
+          "tank_room_temperature": "Rumtemperatur i tankrummet",
+          "combi_dhw_effectiveness": "Vekslerens effektivitet",
+          "external_heat_min_rise": "Temperaturstigning, der tæller som tegn",
+          "external_heat_decay_minutes": "Hvor længe det skal antages at fortsætte, efter det stopper",
+          "wood_furnace_efficiency": "Kedlens virkningsgrad",
+          "wood_lighting_lead_minutes": "Tænd op i kedlen så længe før et billigere tidsrum",
+          "house_thermal_mass": "Husets termiske masse (kWh/°C)",
+          "house_heat_loss_coefficient": "Varmetabskoefficient (kW/°C)",
+          "slab_thermal_mass": "Gulvpladens termiske masse (kWh/°C)",
+          "slab_heat_transfer": "Varmeoverførsel fra gulvplade til rum (kW/°C)",
+          "upper_floor_thermal_mass": "Øverste etages termiske masse (kWh/°C)",
+          "lower_floor_thermal_mass": "Nederste etages termiske masse (kWh/°C)",
+          "upper_floor_heat_loss": "Øverste etages varmetab (kW/°C)",
+          "lower_floor_heat_loss": "Nederste etages varmetab (kW/°C)",
+          "inter_zone_heat_transfer": "Varmeoverførsel mellem zoner (kW/°C)",
+          "radiator_power_fraction": "Andel af varmen til radiatorer",
+          "upper_floor_area_ratio": "Øverste etages arealforhold",
+          "solar_orientation_factor": "Solorienteringsfaktor",
+          "price_weight": "Hvor hårdt der skal jagtes lave priser",
+          "comfort_weight": "Hvor strengt temperaturen skal holdes",
+          "optimization_interval": "Genberegn hver",
+          "price_risk_lambda": "Forsigtighed med gættede priser",
+          "confidence_margins_enabled": "Hold en sikkerhedsmargin, hvor modellen er usikker",
+          "wear_autotune_enabled": "Lad det realiserede slid justere cykluspriser",
+          "price_tiles_enabled": "Opdater prisfliser efter hver beregning",
+          "window_area": "Vinduesareal mod solen",
+          "solar_heat_gain_coefficient": "Hvor meget sollys vinduerne lukker ind",
+          "wind_sensitivity_factor": "Vindfølsomhed",
+          "rain_heat_loss_multiplier": "Regnfølsomhed",
+          "pv_system_efficiency": "Samlet systemvirkningsgrad",
+          "comfort_learning_enabled": "Lær mine komfortpræferencer af tilsidesættelser",
+          "system_identification_enabled": "Tillad et enkeltstående måleeksperiment",
+          "price_prior_enabled": "Estimer priser ud over den offentliggjorte horisont",
+          "outage_recovery_enabled": "Forskudt genopretning efter et strømsvigt",
+          "open_window_relax_enabled": "Dæmp varmen, mens et vindue er åbent",
+          "immersion_feedback_enabled": "Planlæg omkring brug af elpatron",
+          "precip_type_enabled": "Skeln sne fra regn i prognosen",
+          "snow_roof_factor_enabled": "Antag mindre sol efter kraftigt snefald",
+          "capacity_curve_enabled": "Planlæg inden for varmepumpens målte kapacitet",
+          "solar_aperture_learning_enabled": "Lær, hvor meget sol vinduerne reelt lukker ind",
+          "internal_gains_learning_enabled": "Lær husstandens daglige varmerytme",
+          "curve_learning_enabled": "Lær en korrektion af varmekurven"
+        },
+        "data_description": {
+          "assistant_answer": "Kopiér prompten ovenfor til din AI-assistent, indsæt dens hpo-suggest/1 JSON-svar her (højst 12 punkter), og indsend for at gennemgå foreslåede ændringer. Lad feltet stå tomt for at gå tilbage.",
+          "after_save": "Gem skriver straks igennem; dette vælger, hvor dialogen går hen bagefter.",
+          "dhw_daily_consumption": "Cirka hvor mange liter varmt vand din husstand bruger pr. dag. Bruges til at beregne, hvor meget der skal lagres før hver periode.",
+          "dhw_cooling_rate": "Hvor hurtigt tanken køler af, når ingen bruger varmt vand, målt ved 45 °C i et rum på 20 °C. Det er kun et udgangspunkt: integrationen måler din tanks faktiske afkøling og finjusterer den automatisk. En tank, der holder godt på varmen, kan oplades længere tid i forvejen, så mere af opvarmningen lander i billige timer.",
+          "dhw_inlet_temp": "Årsgennemsnitlig temperatur på det kolde vand, der fylder tanken op igen. Den svenske standard på 10 °C passer til de fleste hjem; ændr den kun, hvis du har målt din.",
+          "dhw_inlet_seasonal_amplitude": "Hvor mange grader det indgående vand svinger omkring dette gennemsnit over året — koldest i slutningen af februar, varmest sidst på sommeren. Lad stå på 0 for at behandle det som konstant.",
+          "greywater_recovery_effectiveness": "Hvis en enhed til varmegenvinding fra afløbsvand forvarmer det indgående vand, den andel af afløbsvarmen, den giver tilbage. 0 betyder ingen installeret.",
+          "shower_flow_lpm": "Din brusers flow. Bruges kun til at omsætte tankens indhold til brugsminutter i bruseren på sensoren Varmt vand: blandet.",
+          "vvc_lead_minutes": "Hvor lang tid før et tidsrum for varmt vand cirkulationspumpen starter, så kredsen allerede er varm, når tidsrummet åbner.",
+          "flow_curve_cop_enabled": "Fra som standard. Til et system uden blandeventil, hvor pumpen forsyner radiatorerne eller gulvslyngerne direkte. Når det er slået til, tager planer og omkostninger højde for, at pumpen arbejder hårdere for at lave varmere vand: fremløbstemperaturen tages fra modellens egen vejrkurve plus den forskydning, der er indlært fra sensoren for fremløbsvandets temperatur, hvis du har en. Med den sensor vurderer overvågningen af effektivitet også pumpen ved en fælles vandtemperatur, så et varmere fremløb ikke rapporteres som en kompressor, der svigter, og den springer ethvert interval over, hvor sensoren ikke har en frisk måling, så mens sensoren er utilgængelig, vurderer overvågningen slet ikke rumopvarmning. Den indlærte forskydning kan sænke fremløbet højst 15 K under modellens kurve og hæve det højst til et fremløb på 75 °C. Ikke tilgængelig med en blandeventil, hvis tanktemperatur allerede sætter prisen.",
+          "tank_room_temperature": "Gennemsnitlig lufttemperatur omkring lagertankene (varmt vand, buffer, brænde og kombi), som de taber stående varme til. Behold 20 °C for tanke indendørs; sæt årsgennemsnittet for en uopvarmet kælder, garage eller udhus, hvor dine står der.",
+          "combi_dhw_effectiveness": "Hvor tæt hanevandet kommer på tanktemperaturen ved dit sædvanlige tapningsflow, fra 0,1 til 1: (hane − koldt indløb) / (tank − koldt indløb). Cirka 0,85 for en spiral, 0,95 for en tank-i-tank og 0,75 for en friskvandsstation. En stations effektivitet falder, når flowet stiger, så læs dens tabel ved dit typiske flow; producenter anbefaler højst 60 °C på primærsiden mod kalkaflejring. Sådan måler du din: lad det varme vand løbe ved fuldt flow i nogle minutter med et termometer i strålen, mens du aflæser den samme tanksensor, som optimeringen bruger; gør det med en fuldt opladet tank, da en tank, der er varmere i toppen end ved sensoren, giver en højere aflæsning; gør derefter det samme med koldtvandshanen, og indtast den kolde værdi under Varmtvandsbeholder og indløb → Temperatur på koldtvandsindløb.",
+          "external_heat_min_rise": "Hæv denne, hvis normal drift udløser den. At overse et bål koster én unødvendig opvarmningscyklus; forkert at antage et kan efterlade dig uden varmt vand.",
+          "external_heat_decay_minutes": "Hvor længe registreret ekstern varme antages at blive ved med at bidrage, efter at tegnene aftager. Længere holder planen mere tilbage, efter at et bål er brændt ned.",
+          "wood_furnace_efficiency": "Den andel af brændets energi, der når tanken, i procent.",
+          "wood_lighting_lead_minutes": "Hvor længe før et tidsrum, hvor brænde slår varmepumpen, kedlen skal tændes, så den er forbi opvarmningen og lader tanken, når tidsrummet åbner. Fastsætter tændingstidsrummet på sensoren Brænde: billigere end varmepumpe.",
+          "house_thermal_mass": "Hvor meget varme rumluften, indretningen og den lette konstruktion lagrer pr. grad — cirka 0,02 kWh/°C pr. m² opvarmet areal for et træhus, 0,05 eller mere for sten. I et hus med gulvvarme regnes det tunge gulv og den opvarmede plade for sig under Gulvpladens termiske masse, så dette tal alene er ikke hele bygningen. I et radiatorhus med én zone lægges det tunge gulv i stedet til dette tal, fordi selve radiatorkredsen næsten ikke rummer varme. Et hus med to zoner fastsætter hver etages masse på siden Model med to zoner i stedet, så dette felt tilbydes kun for én zone.",
+          "house_heat_loss_coefficient": "Hvor hurtigt huset taber varme pr. graders forskel til ude. Gang med forskellen mellem inde og ude for at få det nødvendige varmebehov: 0,25 kW/°C ved 20 graders forskel giver cirka 5 kW.",
+          "slab_thermal_mass": "Varme lagret pr. grad i det, varmen afgives gennem: betonpladen i et hus med gulvvarme — bufferen, der gør det muligt at slå gulvet fra i prisspidser — eller, med radiatorer, vandet og stålet i radiatorkredsen, som er langt mindre. Et radiatorhus på 100 m² lander omkring 0,2 kWh/°C, en opvarmet plade af samme størrelse omkring 10.",
+          "slab_heat_transfer": "Hvor hurtigt varmen bevæger sig fra dette lager ud i rummet. Lavere værdier betyder et langsomt, trægt gulv, der skal lades op længere tid i forvejen. En radiatorkreds er hurtigere, selv om værdien er lavere, fordi den rummer langt mindre varme: cirka 0,2 for 100 m² mod cirka 1 for et gulv af samme størrelse.",
+          "upper_floor_thermal_mass": "Kun til systemer med to zoner. Varme lagret pr. grad i den radiatoropvarmede øverste etage. Normalt meget lavere end gulvpladen, så denne zone reagerer hurtigere.",
+          "lower_floor_thermal_mass": "Kun til systemer med to zoner. Varme lagret pr. grad i den nederste etage med opvarmet gulvplade.",
+          "upper_floor_heat_loss": "Kun til systemer med to zoner. Hvor hurtigt øverste etage taber varme pr. graders forskel til ude.",
+          "lower_floor_heat_loss": "Kun til systemer med to zoner. Hvor hurtigt nederste etage taber varme pr. graders forskel til ude.",
+          "inter_zone_heat_transfer": "Hvor meget varme der driver mellem de to etager. Højere værdier betyder, at opvarmning af den ene etage også varmer den anden, typisk ved en åben trappeopgang.",
+          "radiator_power_fraction": "Kun til systemer med to zoner. 0 betyder, at al varme går til gulvpladen, 1 at alt går til radiatorerne. 0,4 betyder 40 procent til radiatorer.",
+          "upper_floor_area_ratio": "Den del af det samlede etageareal, der ligger ovenpå. 0,5 betyder, at de to etager er lige store.",
+          "solar_orientation_factor": "Hvor godt vinduerne vender mod solen i løbet af en dag. 1,0 passer til overvejende sydvendte ruder; sæt den lavere for øst- eller vestvendte vinduer, som kun fanger en del af dagen.",
+          "price_weight": "Højere betyder, at optimeringen arbejder hårdere på at flytte opvarmning til billige timer, på bekostning af større temperatursving.",
+          "comfort_weight": "Modvægten til indstillingen ovenfor og det mest effektive greb, du har. Den måles mod det interval, du tillader, så et bredere interval gør optimeringen dristigere. Omkring 5 lader huset drive frit inden for dit tilladte interval og giver de største besparelser; 10 holder det mærkbart tættere på målet; 20 eller mere opfører sig næsten som en almindelig termostat.",
+          "optimization_interval": "Hvor ofte planen genberegnes ud fra friske priser og nyt vejr. Oftere giver hurtigere reaktion, men mere arbejde.",
+          "price_risk_lambda": "Ud over den offentliggjorte horisont estimeres priserne ud fra din indlærte daglige form. Dette lægger en præmie oven på de gæt, proportional med hvor forkerte de har tendens til at være, så planen holder op med at behandle en gættet billig nat som sikker. 0 stoler på gættene til pålydende.",
+          "confidence_margins_enabled": "En plan, der lover 19,0 °C tolv timer frem, hviler på en tolv timers forudsigelse, og optimeringen kender fra sin egen historik, hvor forkerte de bliver. Når det er slået til, stiger komfortbunden med netop den forventede fejl — begrænset til 0,8 °C og skrumpende til intet, efterhånden som nøjagtigheden forbedres — så dybe priskørsler med nedkøling kun tages, hvor modellen har fortjent tilliden.",
+          "wear_autotune_enabled": "Når det er slået til, bliver sliddet pr. start (udskiftningspris divideret med normerede starter) en bund under prisen for kompressorcykling ovenfor, så planer holder op med at undervurdere en omkostning, du har gjort eksplicit. Dette er den eneste indsigtsfunktion, der ændrer planer.",
+          "price_tiles_enabled": "Efter hver planlagt optimering prissættes én what-if-flise — komfortplanen én grad lavere, én grad højere og effekt begrænset til 75 %, på skift, hver gennemsnitsberegnet over 30 dage. Fra som standard, fordi hver flise koster ekstra beregninger med reel CPU: én for en gradflise, op til tre for flisen med effektgrænse.",
+          "window_area": "Kvadratmeter glasareal, der får direkte sol. Bruges til at forudsige gratis solvarme.",
+          "solar_heat_gain_coefficient": "0,6 er typisk for moderne trelagsruder. Højere betyder mere gratis varme på solrige dage.",
+          "wind_sensitivity_factor": "Hvor meget ekstra varme huset taber pr. m/s vind. Hæv den, hvis huset mærkbart køler af på blæsende dage, så optimeringen forvarmer i forvejen.",
+          "rain_heat_loss_multiplier": "Ekstra varmetab, mens det regner. 1,0 betyder, at regn ikke gør nogen forskel.",
+          "pv_system_efficiency": "Alt mellem sollys og måleren: vekselretter-tab, paneltemperatur, snavs, orientering. 0,8 er typisk.",
+          "comfort_learning_enabled": "Hver gang du tilsidesætter temperaturen, siger du, at planen gik for langt i én retning. Dette justerer langsomt komfortindstillingen ud fra det. Den indlærte værdi vises på sin egen sensor, og der er en knap til at nulstille den.",
+          "system_identification_enabled": "Lader optimeringen køre bevidste opvarmningseksperimenter en mild, billig nat, og kun efter du trykker på en af deres knapper: et opvarmningstrin, der måler dit hus direkte i stedet for at vente uger på at udlede det, en sonde, der kører varmepumpen på toppen for at måle dens reelle maksimum, og et sweep, der holder varmepumpen på op til fem niveauer på tværs af dens effektområde. Husets trin holdes for lille til at kunne mærkes. Sonden og sweepet driver varmepumpen til enderne af dens område i op til to en halv time og sætter varmt vand på pause imens. Hver stopper, hvis rumtemperaturen driver.",
+          "price_prior_enabled": "Morgendagens priser kommer omkring kl. 13:00. Indtil da udfylder dette resten af horisonten ud fra din indlærte daglige prisform, og planen markerer, hvilke timer der er estimeret. Slået fra gentager resten af horisonten den sidste pris, hvilket skjuler hver billig time forude.",
+          "outage_recovery_enabled": "Efter et udfald genstarter alt på én gang — koldt hus, kold tank, hele kvarteret — og det er netop da, en ny månedlig effektspids sættes. Når dette er slået til, åbner et langt hul i opdateringerne et to timers genopretningsvindue, hvor effektgebyret tages alvorligt fra den første kW, og varmt vand står i kø 45 minutter bag rumopvarmning, medmindre tanken reelt er lav.",
+          "open_window_relax_enabled": "Detektoren for åbent vindue sætter altid indlæringen på pause — den del er gratis og altid slået til. Dette sænker desuden den koldeste indetemperatur, planen accepterer, med 1 °C, aldrig under 15 °C, mens et vindue ser ud til at være åbent, så varmepumpen holder op med at betale for at opvarme haven. Fra som standard, fordi det flytter reel varme: et forkert markeret vindue betyder et lidt køligere hus.",
+          "immersion_feedback_enabled": "Når tankens elektriske elpatron bliver ved med at træde til, opvarmer planen ikke vandet tidligt nok. Når dette er slået til, hæver gentagen brug af elpatronen marginen for planlægning af varmt vand, så varmepumpen når frem først, og den ekstra omkostning vises som sin egen linje i besparelsesregnskabet.",
+          "precip_type_enabled": "Regn gennemvander bygningens klimaskærm og øger varmetabet; sne gør ikke. Uden dette behandles en snedækket prognose som regn, og planen køber varme til en våd væg, der forbliver tør. Kræver Open-Meteo-forbindelsen for snedata.",
+          "snow_roof_factor_enabled": "I to dage efter kraftigt snefald halveres den modellerede solindstråling — sne på tagruder og lave vinterruder blokerer den sol, planen regnede med. Bevidst primitivt: en faktor og en holdeperiode, ikke en smeltemodel.",
+          "capacity_curve_enabled": "Typeskiltets maksimum er et laboratorietal. Dette lærer, hvor meget varme pumpen faktisk har leveret ved hver udetemperatur, og planlægger inden for det, så en plan for en kuldeperiode holder op med at love en ydelse, som maskinen aldrig har produceret. Den kan kun beskære optimisme — mindst 60 % af typeskiltet er altid til rådighed.",
+          "solar_aperture_learning_enabled": "Vinduesareal og skygge er konfigurerede gæt. Dette sammenligner forudsigelser for solrige timer med det, der faktisk skete, og skalerer solvarmen derefter, mellem en tredjedel og det dobbelte af den konfigurerede værdi.",
+          "internal_gains_learning_enabled": "Personer, madlavning og apparater opvarmer huset i en daglig rytme, som den flade konstant ikke kan se. Dette lærer en profil pr. time ud fra forudsigelsesfejl i de mørke timer, løst bundet til den konfigurerede værdi, så det forbliver en finjustering og ikke en omskrivning.",
+          "curve_learning_enabled": "De fleste varmekurver blev sat én gang, forsigtigt, af en installatør, der aldrig kom tilbage. Dette lærer en stående korrektion af dage, der holdt komforten med god margin — kryber køligere med højst seks tiendedele af en grad om ugen og springer øjeblikkeligt tilbage til installatørens kurve ved ethvert komfortsvigt. Den kan kun køle en for varm kurve, aldrig opvarme."
+        }
       }
     },
     "error": {
@@ -1914,7 +2052,10 @@
       "no_setting_found": "Ingen indstilling passer til teksten. Prøv et andet ord, eller vælg en på listen.",
       "too_many_pv_forecast_entities": "Vælg højst 8 prognosesensorer for solproduktion.",
       "pv_forecast_unreadable": "Sensoren har ingen læsbar prognoseserie i sine attributter (forecast, detailedForecast, detailedHourly eller watts). En sensor med kun aktuel tilstand kan ikke give en horisont.",
-      "pv_forecast_no_unit": "Prognoseserien mangler en genkendt effekt- eller energienhed (W, kW, MW, mW, Wh, kWh eller MWh). Angiv forecast_unit eller unit_of_measurement på sensoren."
+      "pv_forecast_no_unit": "Prognoseserien mangler en genkendt effekt- eller energienhed (W, kW, MW, mW, Wh, kWh eller MWh). Angiv forecast_unit eller unit_of_measurement på sensoren.",
+      "assistant_bad_format": "Svaret kunne ikke læses som et hpo-suggest/1 JSON-objekt. Indsæt assistentens JSON-svar igen, eller lad feltet stå tomt for at gå tilbage.",
+      "assistant_too_many": "Svaret indeholder mere end 12 punkter. Bed assistenten om højst 12 indstillinger og indsæt svaret igen.",
+      "assistant_brief_failed": "Kunne ikke opbygge konfigurationsgrundlaget for denne opsætning; kontrollér gemte værdier og prøv igen."
     },
     "abort": {
       "factory_reset_done": "Nulstillingen er udført. Integrationen er genindlæst og planlægger igen. For at fortryde nulstillingen skal du køre handlingen Gendan indlært snapshot.",
@@ -2644,6 +2785,44 @@
       },
       "indoor_temperature_predicted": {
         "name": "Indetemperatur (forudsagt)"
+      },
+      "hybrid_source": {
+        "name": "Ekstra varmekilde",
+        "state": {
+          "active": "Aktiv",
+          "standby": "I beredskab",
+          "no_cost": "Ingen pris",
+          "disabled": "Deaktiveret",
+          "manual": "Manuel styring",
+          "cooling": "Køletilstand",
+          "off": "Fra for sæsonen",
+          "unknown": "Tilgængelighed ukendt",
+          "stale": "Tilgængelighed forældet",
+          "refused": "Ikke kompatibel med opsætningen"
+        },
+        "state_attributes": {
+          "refusal": {
+            "name": "Hvorfor opsætningen ikke modellerer kilden",
+            "state": {
+              "hybrid_needs_valve": "Kræver en droslende shuntventil",
+              "hybrid_direct_slab": "Underetagen forsynes direkte uden shuntventil",
+              "hybrid_two_tank": "Totanksopsætning med firevejsventil modelleres ikke",
+              "hybrid_slab_shunt": "Separat gulvshunt modelleres ikke",
+              "hybrid_with_wood": "Ikke kompatibel med brændefyr"
+            }
+          },
+          "freeze_reason": {
+            "name": "Hvorfor rumlæring er fastfrosset",
+            "state": {
+              "delivering": "Fastfrosset: kilden leverede varme i forrige interval",
+              "manual": "Fastfrosset: manuel styring er aktiv, så kildevarmen er ukendt",
+              "unknown": "Fastfrosset: sæsonkontaktens tilstand er ukendt",
+              "stale": "Fastfrosset: sæsonkontaktens tilstand er forældet",
+              "unreplayed": "Fastfrosset: kilden er tilgængelig og intervallet er ikke afspillet endnu",
+              "refused_unmodelled": "Fastfrosset: gemt tilstand kan ikke modelleres på denne opsætning, mens kontakten er tændt og kilden tilgængelig"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -3192,6 +3371,34 @@
         "scope": {
           "name": "Omfang",
           "description": "Indstillinger, indlærte værdier eller begge dele."
+        }
+      }
+    },
+    "export_tuning_brief": {
+      "name": "Eksportér AI-konfigurationsgrundlag",
+      "description": "Returnerer det redigerede konfigurationsgrundlag og prompten til en AI-assistent uden at ændre indstillinger, entiteter eller lagring. Kun en administrator kan køre denne handling.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Begræns eksporten til én post. Valgfrit når kun én post er indlæst."
+        }
+      }
+    },
+    "suggest_settings": {
+      "name": "Validér AI-indstillingsforslag",
+      "description": "Fortolker og validerer et hpo-suggest/1-svar mod postens aktive katalog og anlægsværn uden at skrive indstillinger. Med stage sat til sand holdes godkendte ændringer i fem minutter til gennemgang i Konfigurér. Kun en administrator kan køre denne handling.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Begræns valideringen til én post. Valgfrit når kun én post er indlæst."
+        },
+        "answer": {
+          "name": "Assistentens svar",
+          "description": "Assistentens hpo-suggest/1 JSON-svar (højst 12 indstillingspunkter)."
+        },
+        "stage": {
+          "name": "Klargør til Konfigurér",
+          "description": "Hold gyldige ændringer i hukommelsen i fem minutter, så Konfigurér åbner gennemgangsformularen."
         }
       }
     }
