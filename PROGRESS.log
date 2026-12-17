@@ -1,3 +1,4 @@
 1797525319 INIT r11-outside-hybrid-source-p5-perf-1217
 1797525329 HB alive
 1797525929 CKPT replay base vs head x4 each done; stress x3 each started snapshot 9cecaeccc6f1
+1797525933 HB alive
