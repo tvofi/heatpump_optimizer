@@ -4,3 +4,4 @@
 1797514778 HB alive
 1797514813 CKPT tests green, vacuous probe PASS, prepr scoped running snapshot 02c5207942cb
 1797515383 HB alive
+1797515928 DONE handoff 84f05ed569: briefs and comment-ratchet reds repaired, scoped prepr rc=0
