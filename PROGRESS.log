@@ -2,3 +2,4 @@
 1797496148 HB alive
 1797496214 CKPT setup OK; worktree cut at 173db735; reading upstream Debouncer snapshot d79863c1cb15
 1797496596 CKPT design: background debouncer + entry-background refresh seams; editing snapshot 87515e994eca
+1797496728 CKPT fix committed 7e0aed45, pushed to handoff-wip; running scoped scripts + base control snapshot 51a993dbf581
