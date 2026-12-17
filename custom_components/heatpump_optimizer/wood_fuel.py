@@ -603,7 +603,7 @@ def build_wood_fuel_view(
     return view
 
 
-def _derated(cops: list[float], partload: Sequence[float]) -> list[float]:
+def derated_cops(cops: list[float], partload: Sequence[float]) -> list[float]:
     """``cops`` times each step's part-load factor; a step past ``partload``
     (and every step, when it is empty) keeps its COP."""
     return [c * f for c, f in zip(cops, partload, strict=False)] + cops[len(partload):]
@@ -702,10 +702,10 @@ def wood_fuel_from_parts(
     return build_wood_fuel_view(
         config,
         prices=list(result.prices) if result is not None else [],
-        cops=_derated(
+        cops=derated_cops(
             _cops(result.outdoor_temps if result is not None else [],
                   thermal_model.compute_cop),
-            _plan_partload(thermal_params, result, partload_at),
+            plan_partload(thermal_params, result, partload_at),
         ),
         runs=(
             list(result.heat_pump_on_schedule or []) if result is not None else []
@@ -718,7 +718,7 @@ def wood_fuel_from_parts(
     )
 
 
-def _plan_partload(
+def plan_partload(
     thermal_params: Any, result: Any, partload_at: PartloadAt | None
 ) -> list[float]:
     """Per step, the COP multiplier at the plan's own total draw (space plus

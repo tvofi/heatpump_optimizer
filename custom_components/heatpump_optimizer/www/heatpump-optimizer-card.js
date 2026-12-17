@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.4.12";
+const CARD_VERSION = "10.4.14";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -394,7 +394,9 @@ const STRINGS = {
     "series.solar": "Solar irradiance",
     "series.heat_space": "Heat price, heating",
     "series.heat_dhw": "Heat price, hot water",
+    "series.heat_source": "Heat price, second source",
     "series.heat_note": "Electricity price ÷ planned COP at the start of the step, before part-load losses.",
+    "series.heat_source_note": "Second heat source's fuel cost per kWh of heat delivered.",
     "series.heat_unit": "/kWh heat",
     "wood.alert":
       "Burning wood is cheaper than at least one remaining heat-pump hour.",
@@ -1368,7 +1370,9 @@ const STRINGS = {
     "series.solar": "Solinstrålning",
     "series.heat_space": "Värmepris, uppvärmning",
     "series.heat_dhw": "Värmepris, varmvatten",
+    "series.heat_source": "Värmepris, extern källa",
     "series.heat_note": "Elpris ÷ planerad COP vid stegets början, före dellastförluster.",
+    "series.heat_source_note": "Externa värmekällans kostnad per producerad kWh värme.",
     "series.heat_unit": "/kWh värme",
     "wood.alert":
       "Vedeldning är billigare än minst en återstående värmepumpstimme.",
@@ -2282,7 +2286,9 @@ const STRINGS = {
     "series.solar": "Sonneneinstrahlung",
     "series.heat_space": "Wärmepreis, Heizung",
     "series.heat_dhw": "Wärmepreis, Warmwasser",
+    "series.heat_source": "Wärmepreis, externe Quelle",
     "series.heat_note": "Strompreis ÷ geplanter COP zu Beginn des Schritts, vor Teillastverlusten.",
+    "series.heat_source_note": "Kosten pro gelieferter kWh Wärme der externen Quelle.",
     "series.heat_unit": "/kWh Wärme",
     "wood.alert": "Holz zu verbrennen ist günstiger als mindestens eine verbleibende Wärmepumpenstunde.",
     "away.toggle": "Abwesend",
@@ -3023,7 +3029,9 @@ const STRINGS = {
     "series.solar": "Auringon säteily",
     "series.heat_space": "Lämmön hinta, tilalämmitys",
     "series.heat_dhw": "Lämmön hinta, lämmin vesi",
+    "series.heat_source": "Lämmön hinta, ulkoinen lähde",
     "series.heat_note": "Sähkön hinta ÷ suunniteltu COP askeleen alussa, ennen osakuormahäviöitä.",
+    "series.heat_source_note": "Ulkoisen lämmönlähteen kustannus tuotettua kWh lämpöä kohti.",
     "series.heat_unit": "/kWh lämpöä",
     "wood.alert": "Puun poltto on edullisempaa kuin vähintään yksi jäljellä oleva lämpöpumpputunti.",
     "away.toggle": "Poissa",
@@ -3757,7 +3765,9 @@ const STRINGS = {
     "series.solar": "Solinnstråling",
     "series.heat_space": "Varmepris, romoppvarming",
     "series.heat_dhw": "Varmepris, varmtvann",
+    "series.heat_source": "Varmepris, ekstern kilde",
     "series.heat_note": "Strømpris ÷ planlagt COP ved stegets start, før dellasttap.",
+    "series.heat_source_note": "Ekstern varmekildes kostnad per levert kWh varme.",
     "series.heat_unit": "/kWh varme",
     "wood.alert": "Vedfyring er billigere enn minst én gjenstående varmepumpetime.",
     "away.toggle": "Borte",
@@ -4491,7 +4501,9 @@ const STRINGS = {
     "series.solar": "Solindstråling",
     "series.heat_space": "Varmepris, rumopvarmning",
     "series.heat_dhw": "Varmepris, varmt vand",
+    "series.heat_source": "Varmepris, ekstern kilde",
     "series.heat_note": "Elpris ÷ planlagt COP ved trinnets start, før dellasttab.",
+    "series.heat_source_note": "Ekstern varmekildes omkostning pr. leveret kWh varme.",
     "series.heat_unit": "/kWh varme",
     "wood.alert": "Det er billigere at fyre med brænde end i mindst én resterende varmepumpetime.",
     "away.toggle": "Ude",
@@ -5226,6 +5238,23 @@ const SERIES_DEFS = [
     field: "heat_price",
     areaOpacity: 0,
     dash: "2 2",
+    style: "stepArea",
+    hiddenByDefault: true,
+    chipNeedsData: true,
+  },
+  {
+    key: "heat_source",
+    labelKey: "series.heat_source",
+    axis: "price",
+    unitKey: "series.heat_unit",
+    noteKey: "series.heat_source_note",
+    panel: "price",
+    color: "#14532d",
+    colorDark: "#86efac",
+    sensor: "space",
+    field: "heat_source_price",
+    areaOpacity: 0,
+    dash: "6 3",
     style: "stepArea",
     hiddenByDefault: true,
     chipNeedsData: true,
