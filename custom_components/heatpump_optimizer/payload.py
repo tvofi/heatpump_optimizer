@@ -804,6 +804,8 @@ class AssemblerSlice(TypedDict, total=False):
     current_action: CurrentAction
     last_optimization: datetime | None
     next_optimization: datetime | None
+    first_solve_pending_since: datetime
+    first_solve_pending_bound_s: float
     plan_age_minutes: float | None
     plan_stale: bool
     weather_forecast_stale_hours: float | None

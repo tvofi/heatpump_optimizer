@@ -1505,6 +1505,10 @@ def _next_slot_start(plan: dict[str, Any], slots: list[Any]) -> str | None:
     return slots[1 if opens else 0].get("start") if len(slots) > opens else None
 
 
+_PROJECTION = "planned for the optimization horizon ahead; recomputed on every replan. Not a measurement and not accumulated."
+_FIRST_SOLVE_KEYS = ("first_solve_pending_since", "first_solve_pending_bound_s")  # the light refresh's marker (R11-OWNER-CARD-STARTUP-LOADING)
+
+
 class _PlanSensorBase(HeatPumpOptimizerSensorBase):
     """Shared behaviour for the two full-horizon plan sensors.
 
@@ -1612,14 +1616,12 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 # The projection statement rides the empty path too: the
                 # period question is about what the numbers MEAN, and it has
                 # the same answer before the first plan as after it.
-                "projection": (
-                    "planned for the optimization horizon ahead; recomputed "
-                    "on every replan. Not a measurement and not accumulated."
-                ),
+                "projection": _PROJECTION,
                 "horizon_hours": float(
                     (self._data()).get("horizon_hours", 24.0)
                 ),
                 "wood_fuel": (self._data()).get("wood_fuel"),
+                **{k: v for k in _FIRST_SOLVE_KEYS if (v := self._data().get(k)) is not None},
             }
         slots = plan.get("slots", [])
         next_slot = _next_slot_start(plan, slots)
@@ -1642,10 +1644,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             # replan. Stated so the plan sensors and the lifetime
             # accumulators (DHW Cost (lifetime) and friends) cannot be
             # read as the same number with different magnitudes.
-            "projection": (
-                "planned for the optimization horizon ahead; recomputed on "
-                "every replan. Not a measurement and not accumulated."
-            ),
+            "projection": _PROJECTION,
             "horizon_hours": float((self._data()).get("horizon_hours", 24.0)),
             "total_energy_kwh": plan.get("total_energy_kwh", 0.0),
             "total_cost": plan.get("total_cost", 0.0),

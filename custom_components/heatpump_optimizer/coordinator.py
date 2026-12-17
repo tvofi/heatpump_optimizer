@@ -5977,21 +5977,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # below, because on the inline path it is the CALLER's task (#533).
         self._refresh_task = asyncio.current_task()
         try:
-            await self._update_current_state()
-
-            # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
-            await self._fetch_tibber_prices()
-
-            await self._fetch_weather_forecast()
-
-            # Refresh Open-Meteo irradiance, if that is the selected source.
-            # Deliberately after the weather fetch: it overrides whatever
-            # irradiance the weather entity did or did not supply.
-            await self._fetch_solar_forecast()
-
-            # Fold any newly complete price day into the learned diurnal shape,
-            # which is what fills the horizon past the published data.
-            await self._async_learn_price_shape()
+            await self._async_read_inputs()
 
             if self._mode in (MODE_AUTO, MODE_ECONOMY):
                 solve_gate.gate_for(self).reason = await self.async_run_optimization()
@@ -6072,6 +6058,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if not solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):
             await super().async_request_refresh()
 
+    async def _async_read_inputs(self) -> None:
+        """Every cycle's reads, in order: sensors, prices, weather, solar, the price shape."""
+        await self._update_current_state()
+        # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
+        await self._fetch_tibber_prices()
+        await self._fetch_weather_forecast()
+        # Refresh Open-Meteo irradiance, if that is the selected source.
+        # Deliberately after the weather fetch: it overrides whatever
+        # irradiance the weather entity did or did not supply.
+        await self._fetch_solar_forecast()
+        # Fold any newly complete price day into the learned diurnal shape,
+        # which is what fills the horizon past the published data.
+        await self._async_learn_price_shape()
+
     async def _async_first_refresh_light(self) -> Payload:
         """The setup-time refresh: publish something valid without solving.
 
@@ -6096,16 +6096,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return _republish_handover_ages(self, handover)
 
         try:
-            await self._update_current_state()
-            await self._fetch_tibber_prices()
-            await self._fetch_weather_forecast()
-            await self._fetch_solar_forecast()
-            await self._async_learn_price_shape()
+            await self._async_read_inputs()
             _LOGGER.debug(
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
             payload = self._build_data_dict()
+            payload.update(first_solve_pending_since=dt_util.utcnow(), first_solve_pending_bound_s=60.0 * _ctx_of(self)._config.optimization_interval)
             log_held(self.entry, _UPDATE_FAILED, False)
             return payload
         except (UpdateFailed, ConfigEntryAuthFailed):
