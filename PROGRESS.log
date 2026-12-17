@@ -10,3 +10,4 @@
 1797524695 CKPT entry + red repairs committed snapshot 80065175e6a7
 1797524744 HB alive
 1797525348 HB alive
+1797525411 DONE returned: handoff/r11-ci-coverage-runtime-exempt-1217 at 86952667, exemption entry + 2 PR-caused reds repaired
