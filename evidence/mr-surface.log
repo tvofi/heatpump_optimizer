@@ -1,7 +1,0 @@
-mutant_run: per-mutant timeout 201s = max(60, 3 x max(tests/features_surface.py recorded 36s, this host's baseline 66.9s))
-SURVIVED NULL
-KILLED sensor.py:1728:LINE_REVERT
-KILLED sensor.py:1729:LINE_REVERT
-KILLED sensor.py:1730:LINE_REVERT
-KILLED sensor.py:1539:DEL_UNRECORDED
-DONE rc=0
