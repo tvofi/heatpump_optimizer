@@ -6,3 +6,4 @@
 1797491895 HB alive
 1797492164 CKPT prepr scoped running at d5d982a797 snapshot de3db966376f
 1797492617 HB alive
+1797492988 DONE handoff d5d982a797: A5 _prod_mod duplicate-import fix + advisor figures redrawn; body pushed
