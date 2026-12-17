@@ -10,7 +10,7 @@ Keys that exist at this head only: no tank-coupling, heat-pump-inlet or hot-wate
 
 ## Head
 
-Measured at 908b437b8e54bf2e0ee3a7f761b54fc187ba8489, on origin/main 173db73555bcffc771bffa235a073468fe63deec merged with #4321's head 64bd3ba2a5549749337897de93e2470044f9bdd3 (merge base 173db73555), 2026-12-17T11:58Z.
+Measured at 76a8bde6c6634d5cfe1145fbfe4d88ee83bbfbc1, on origin/main 173db73555bcffc771bffa235a073468fe63deec merged with #4321's head 64bd3ba2a5549749337897de93e2470044f9bdd3 (merge base 173db73555), 2026-12-17T12:08Z.
 
 ## Mutation proof
 
@@ -42,7 +42,7 @@ Vacuous probe (round note, `proto/vacuous-probe`): `python3 vacuous_probe.py --r
 
 ## Figures
 
-- `PYTHONPATH=tests/hastub python3 tests/features_surface.py` at the head: `ALL 776 FEATURE CHECKS (surface) PASSED`, 8 of them this section's; P1-a reports its cell count in its own label (the product of 4 selectable layouts x 2 zone levels x 2 wood levels x 7 hot-water levels x 4 buffer levels x 2 valve levels, plus the minimal and two-tank bases each alone and with each of 6 toggles, plus the 5 catalog layouts through `describe_plant`). Null control: any cell failing prints its label and problems in the detail.
+- `PYTHONPATH=tests/hastub python3 tests/features_surface.py` at the head: `ALL 776 FEATURE CHECKS (surface) PASSED`, 8 of them this section's; P1-a reports its cell count in its own label (the 22 `enumerate.py d12-installs` installs, plus the product of 4 selectable layouts x 2 zone levels x 2 wood levels x 7 hot-water levels x 4 buffer levels x 2 valve levels, plus the minimal and two-tank bases each alone and with each of 6 toggles, plus the 5 catalog layouts through `describe_plant`). Null control: any cell failing prints its label and problems in the detail.
 - `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`. A first cut failed `functions_cc_over_15 27 > 25` and then `duplication_copies 4 > 3`; both were paid by splitting `_add_parts`/`_add_pipes` and passing one ports tuple, not by a raise.
 - `python3 tools/audit/archscore/score.py --diff 64bd3ba2a5549749337897de93e2470044f9bdd3`: `Architecture score: dS +0.0000 NULL` (this diff alone). A first cut read `dS -2.1517 WORSENS (duplication_copies 10->12)`: two clone classes in `process_plant.py` (`_tank_draw_port`/`_tank_return_port`, `_add_parallel_zone`/`_add_return`), paid by one `_tank_port(side)` and one `_Builder.tee`.
 - `PYTHONPATH=tests/hastub python3 tests/env_drift.py --all 173db73555` at the head: `NO UNCLAIMED DRIFT: 57 scenario(s)`, `NO STALE FIXTURE: 57 committed fixture(s)`, rc 0; the six `coord_*` claims read `4 leaves moved (... ; setup_topology.plant added)`. Null control: before the splice the same command printed `6 COMMITTED FIXTURE(S) ARE STALE`, on `setup_topology.plant` paths only, rc 1.
@@ -139,6 +139,9 @@ Reds on commits of #4321 merged into this branch (ancestry, read from each commi
 
 ## Forward-carry
 
+- Carry 0 (owner order 2026-12-15, the topology cannot express the supported population): built in P1. `plant` expresses each named gap that has a configuration key: (1) no buffer (`presence: absent`, the header pair) and a small one; (2) generic external heat without a wood tank (`room_heat_source`); (3) PV; (4) the cooling circuit; (5) the hybrid series source (a `via` on the heat-pump supply); (7) the combi store types; (8) room lists. Its control is the P1-a check, over every `enumerate.py d12-installs` cell and every D12 axis level, with the cooling-drop perturbation red; its null control is the golden row (every `edges` byte-identical). Not built: (6) the masonry heater has no key (the design maps it to `room_heat_source` when R11-OUTSIDE-WOOD-MASONRY-HEATER lands it), and (9) port-level plumbing is Carry 1's. Carry: R11-OUTSIDE-WOOD-MASONRY-HEATER
+- Carry 1 (owner ruling 2026-12-15, plumbing answers on the setup tab): not built here; the approved design gives it to the coupling group (section 7, "Carry 1 goes to R11-OWNER-TWO-TANK-COUPLING-COP"), and P1 reads its missing-answer defaults (`templates.coupling`, `exchanger: coil, typical`). Carry: R11-OWNER-TWO-TANK-COUPLING-COP
+- Carry 2 (from #4321, item e8d8bad2, ten roles unpublished for `_FANOUT`): not built in P1, which publishes no slot; the roles are slot-table rows the P2 process view consumes (design section 7a). Carry: R11-OWNER-SETUP-PROCESS-VIEW
 - The stored hot-water exchanger answer (jacket | coil, separate tank only, missing = coil), its `apply_topology` refusal on other tanks, and `plant`'s reading of it: the design's own carry item dhw-exchanger-answer. `plant` reads the missing default until it lands. Carry: R11-OWNER-TWO-TANK-COUPLING-COP
 - The coupling template's joined/separate and heat-pump-inlet readings from the coupling keys, acceptance (a) and its perturbations (tanks separate -> 1, inlet at buffer bottom -> 5), and the coupling-key template read as a mutation target: they need the coupling keys. Carry: R11-OWNER-SETUP-PROCESS-VIEW
 - P2 per the design's split: the card's process view, acceptance (b1)-(b3), C1, C2, C2-s, symbol presence, control (4), the card null controls, `card_browser.mjs` screenshots, and the per-cell `plant` fixture export. Carry: R11-OWNER-SETUP-PROCESS-VIEW
