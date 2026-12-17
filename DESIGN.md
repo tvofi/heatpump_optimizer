@@ -1,12 +1,20 @@
 # R11-SHARED-LIST-FRAGMENTS, parts C2 (claim fragments) and S3 (structure budget delta fragments)
 
-Architect note (designer.md), round 2. Read at `origin/main` 99d5cea938 (no predecessor handoff
-head: K1 is dispatched, unbuilt), re-read at the same SHA for this revise. Inputs: the shared-list
-study (sections 2-5) and the round-1 verdict at `design-verdict/R11-SHARED-LIST-FRAGMENTS`
-97b3c1f79e; its eight required changes are answered where marked **R1**-**R8**, its notes n1-n8 are
-fixer constraints (last section). Readers were enumerated at that SHA with
-`git grep -n -e claimed_drift -e claimnotes -e claims-for -e CLAIM_FILE` and
-`git grep -n -e structure_budgets -e _budgets.json`, archives and round records excluded as historical.
+Architect note (designer.md), round 3. Read at `origin/main` 99d5cea938 (no predecessor handoff
+head: K1 is dispatched, unbuilt); `origin/main` still reads 99d5cea938 for this revise, so every line
+reference below resolves there. Inputs: the shared-list study (sections 2-5), the round-1 verdict
+97b3c1f79e (required changes **R1**-**R8**, notes n1-n8) and the round-2 verdict 9166be1f56 (one
+required change, **R9** below; notes n9-n12 are fixer constraints, n13 is dismissed by the verdict).
+
+**Reader sweep (R9).** At 99d5cea938:
+`git grep -n -e claimed_drift -e card_claimed_drift -e claims-for -e claimnotes -e _budgets.json 99d5cea938`
+returns 4231 lines in 2742 files. 3453 lines in 2584 files are historical records and are excluded:
+`dev/audit/rounds/`, `dev/audit/rca/`, `dev/archive/`, `dev/programme/rosters/`,
+`dev/programme/triage/`, `dev/programme/plan-*`, `dev/programme/RULINGS.md`,
+`dev/audit/config/bugclasses.json`. The other 778 lines in 158 files were each read and are assigned
+below to a part, to "no change" (they name another `*_budgets.json` table, read keys only, or read
+a path as fixture text), or to the historical class (decision records, delivery rows, `docs/design/`,
+`RELEASE_NOTES.md`, `tools/policy/fixtures/`, and the `dev/audit/harnesses/` files the parts do not name).
 
 New names (not in the tree, by design): `tools/policy/budget_fragments.py`,
 `tests/golden/may_drift.txt`, `tests/golden/claims/`, `tests/structure_budgets.d/`, and the
@@ -91,10 +99,14 @@ archive keeps the suspension line. `restore_suspended` and `rewrite_claims`
 
 Stamp recognition: `release_stamp_holds` keeps parent count 1, `stamp_ref_allows`, VERSION strictly
 ahead, and replaces the `claims-for:` clauses with "no fragment under `claims/{solver,card}/` at
-HEAD, and `released/v<VERSION>.txt` added iff the parent held one". `STAMP_WRITES` becomes a
-predicate over `git diff --name-status`: today's set, `A` of that archive, `D` under
-`claims/{solver,card}/`, `D` of the two legacy files (once), and in S3b `M` of
-`tests/structure_budgets.json` and `D` under `tests/structure_budgets.d/`.
+HEAD, no claim line in either legacy file while it exists, and `released/v<VERSION>.txt` added iff
+the parent held a fragment or a legacy claim line". `STAMP_WRITES` becomes a predicate over
+`git diff --name-status`: today's set (which already holds `M` of both legacy files), `A` of that
+archive, `D` under `claims/{solver,card}/`, and in S3b `M` of `tests/structure_budgets.json` and `D`
+under `tests/structure_budgets.d/`. **No stamp deletes a legacy file (R9):** a stamp may not write
+`tests/closures.json`, `tests/case_closures.json` or `tests/closure.py`, and deleting the files
+leaves stale entries in all three, so the deletion is C2c's, an ordinary pull request whose own gate
+runs `tests/closure.py`.
 
 **Transition (R7).** Open PRs #4333, #4331, #4324, #4301 edit `claimed_drift.txt`. C2a leaves both
 legacy files on main byte-for-byte and reads a branch's authored lines in them as one more fragment,
@@ -102,10 +114,11 @@ so no in-flight branch moves. In the C2a-C2b-first-stamp window the legacy file 
 `inherited_claims_error`, and the `claims-autofix` job keeps repairing it exactly as today, so
 `ci-autofix.md`'s "wait for the bot" stays true for that file; an inherited *fragment* is never the
 job's: its message names the hand remedy. The first stamp after C2b archives the legacy notes and
-deletes both files; a branch still editing them meets one modify/delete conflict, answered by moving
-its lines into a fragment. C2c, after that stamp, removes the driver and retires the job, the
-legacy arm of `inherited_claims_error` and `apply_inherited_claims` together: no window has an
-inherited red without its repairer. `_may_drift` reads `may_drift.txt` only; a `# may-drift:` line a
+claims and leaves both files as their header comments, as today's stamp empties them. C2c, after
+that stamp, deletes both files, removes the driver and retires the job, the legacy arm of
+`inherited_claims_error` and `apply_inherited_claims` together: no window has an inherited red
+without its repairer. A branch still editing a legacy file meets one modify/delete conflict at C2c's
+merge, answered by moving its lines into a fragment. `_may_drift` reads `may_drift.txt` only; a `# may-drift:` line a
 branch removed from the legacy file reads as a `suspend-may-drift:` of that name (none of the four
 PRs does).
 
@@ -188,9 +201,26 @@ carries the supersession: the orchestrator writes it when this design is approve
   `restore_suspended`, `:689` `rewrite_claims`, `:3197` `CLAIM_FILES`;
   `tools/audit/seat/orchestrator_tick.py:141` `CLAIMS_FOR`;
   `dev/audit/harnesses/ci-version-edit/recheck_stamp_forgery.py` re-pointed at the new clauses.
+- C2b, further sites **(R9)**: `tools/release/stamp.py:159-162` is the one `CLAIM_FILES` list (the
+  verdict's `:160-161` and the note's former `:3197` are the same tuple): its uses are the rewrite
+  loop at `:3197-3212`, the staged paths at `:3243-3246` and the dry-run self-test at `:1979-2001`, all
+  re-pointed at the archive write; the `rewrite_claims`/`restore_suspended` self-tests at
+  `:1077-1117` and the docstring at `:123` retire with those functions.
+  `tools/audit/seat/orchestrator_tick.py:137` `CLAIM_FILES` and the `claims` check at `:1508-1525`
+  (a touched claim file's `claims-for:` against VERSION) retire with `claims-for:`, with their
+  self-test at `:3477-3487` and the docstring at `:36`; a fragment carries no stamp to check.
+  `dev/programme/HANDOVER.md:178-179` and `:1064` (the stamp emptying `claims-for:`) are updated in
+  C2b's diff, outside the policy set.
 - C2a `tests/closure.py:487` `UNIT_DIRS` gains `tests/golden/claims/` and `may_drift.txt`;
   `tools/audit/merge_fastpath.py:32` `CLAIM_FILES`; `tools/pr/prepr.sh:5041` step 6 lists added
   fragments and refuses foreign ones.
+- C2a, further sites **(R9)**: `tools/pr/prepr.sh:3110-3135`, step 6's self-test fixture, gains the
+  fragment arms beside its legacy-file arms (an own added fragment passes; a copy of main's fragment
+  is refused naming the hand remedy; a fork-point fragment modified is refused); its legacy arms stay
+  until C2c. `tools/audit/seat/merge_train.py:11815` (the "workflow, claim, budget and grader changes
+  go serial" fixture) and `:12237`/`:12245` (overlap-grade cars) gain a
+  `tests/golden/claims/solver/x.txt` twin of the claim car, so `merge_fastpath`'s claim class is
+  pinned on a fragment. `.github/workflows/tests.yml:14` header comment names the fragment layout.
 - C2c `.github/workflows/tests.yml:2891` claims-autofix job and `tests/env_drift.py:1730`
   `apply_inherited_claims` (R7); `tools/policy/policy_lint.mjs:6926` `AUTOFIX_BOT_COMMITS` entry;
   `tools/pr/app_approve.sh:253` inherited carry rule and `:266` `claim_driver_wrote`;
@@ -201,6 +231,33 @@ carries the supersession: the orchestrator writes it when this design is approve
   `claimnotes`; `.claude/hooks/session-start.sh:95`; `.gitattributes` lines 13-14;
   `tests/closure.py:2705` remedy text; `dev/audit/harnesses/claim_merge_census.py` and
   `dev/audit/harnesses/claim_merge_mutants.py` headed historical-only.
+- C2c, further sites **(R9)**:
+  - The deletion of both legacy files, with everything that names them in the same diff:
+    `tests/closure.py:4189-4207`, the #527 shrink guard, drops `tests/golden/card_claimed_drift.txt`
+    from `raw_six` (the five left stay a strict subset of `tests/card_drift.mjs`'s closure, so the pin
+    holds at both ends) and its count wording; `tests/closure.py:1886` comment. The stale closure
+    entries are re-derived in the same diff: `tests/closures.json:1122` (`tests/card.mjs`), `:1274`
+    (`tests/card_drift.mjs`), `:2665-2666` (`tests/entities.py`), `:3161-3162`
+    (`tests/env_drift.py`), `:4739-4740` (`tests/golden.py`), and `tests/case_closures.json:328`
+    (its `files` inventory); if K1 has landed, the same entries in K1's per-script files.
+  - `tools/audit/seat/merge_train.py:1135-1155` `dirty_repair` and the `text_merge` docstring
+    ("absorb main locally with the claimnotes driver"): a conflict in a claim file becomes a content
+    conflict like any other, since fragments cannot conflict; its K15 (c) self-test at `:11280-11346`
+    and the `:1586` comment go with it.
+  - `tools/audit/seat/orchestrator_tick.py:4819-4867`, the claimnotes repair self-test, mirrors the
+    same change.
+  - `tools/pr/app_approve.sh:334` (the `merge=claimnotes` lookup in `.gitattributes`) and `:514`
+    (the claimnotes union arm), beside `:253`/`:266`; the `claimnotes` arm of `driver_wrote` at
+    `:269-275`, the `:74` comment, the claimnotes fixtures at `:1851-1943`, and the
+    `claims: drop the claims main already carries` carry fixtures at `:960-966`, which retire with
+    the `AUTOFIX_BOT_COMMITS` entry.
+  - `tools/pr/merge_main_bot.py:391` and `:645-688`, the claimnotes fixtures around `claim_driver`;
+    `tools/audit/seat/review_carry.py:439` fixture beside `:480`; `.claude/hooks/session-start.sh:12`,
+    `:93-96` and its self-test at `:201-204`; `.github/workflows/tests.yml:2820` and `:2913` inside
+    the job; `.gitattributes:4` comment.
+  - Instrument pages: `tools/audit/seat/INSTRUMENTS.md:107`,
+    `tools/audit/seat/instruments/remerge_main.sh.md:3`, `orchestrator_tick.py.md:9`,
+    `merge_train.py.md:121`, `app_approve.sh.md:7`.
 - Docs readers **(R4)**: `tests/README.md:302` and `:425` (C2b: `claims-for:`, the card file path),
   `tests/run.sh:792` comment (C2a path).
 - S3a `tests/structure.py:3648` `ratchet`; `tools/policy/budget_raise_gate.py:756`
@@ -209,18 +266,48 @@ carries the supersession: the orchestrator writes it when this design is approve
   `STRUCTURE_BUDGETS`, `:3433` `SUFFIX`, lines 3459 and 3730 (each becomes `is_budget_path`);
   `tools/pr/outside.py:207` refused paths gain the fragment directory; `tests/closure.py:487` gains
   `tests/structure_budgets.d/`.
+- S3a, further sites **(R9)**:
+  - `tools/policy/agreement.mjs:493`, the `budget-raise` concept, and its Python twin
+    `tools/policy/agreement_py.py:325` `budget_raise()`: the corpus gains a fragment-only raise row
+    and a fragment-only lowering row, and `raises_between` and `Train.raise_hold` must agree on both.
+  - `tools/pr/prepr.sh:2522-2541`, the raise-gate self-test, copies `budget_raise_gate.py` alone into
+    a throwaway repository; it copies `budget_fragments.py` beside it and gains a fragment-only
+    raise branch (constraint d2).
+  - `tools/policy/budget_raise_gate.py:1465-1610` self-test gains fragment-only raise, lowering and
+    malformed-fragment arms; `:12` docstring.
+  - `tools/audit/seat/merge_train.py:1541` `RAISE_FIXTURE`, `:6094` (the `show_fail` fixture keyed
+    on the `_budgets.json` suffix, which also answers fragment reads), and `:11815-11830` (the
+    structure-budget batching fixtures, which gain a fragment-only twin); docstrings at `:85`,
+    `:118`, `:3419`, `:7182`. `tools/audit/seat/queue_pre_flight.py:548` follows `RAISE_FIXTURE`;
+    `:55` docstring.
+  - `tools/pr/outside.py:732-752` self-test gains a `tests/structure_budgets.d/x.json` path that must
+    classify R; `:38` docstring. `tools/policy/policy_lint.mjs:4259-4260` fixtures gain a
+    fragment-only path; `:7341` comment. `.github/workflows/budget-raise-gate.yml:2` comment.
+  - `tests/features.py:43540-43548` and `tests/entities.py:39012-39112` drive the real ratchet over a
+    scratch table by swapping `BUDGET_FILE` (constraint d1).
 - S3b `tests/structure.py:3576` `record_budgets`; `tools/release/stamp.py:3197` fold;
   `tools/merge/ledger_merge.py:97` `LEDGERS` and `.gitattributes` drop the structure entry;
   fixtures `tools/pr/app_approve.sh:1950` (re-pointed at another ledger), `tools/pr/app_push.sh:1205`,
-  `tools/pr/prepr.sh:3341`.
+  `tools/pr/prepr.sh:3341`; `tests/features.py:43540` `_hpo_g_record` (a `record_budgets` fixture)
+  asserts the fragment write; `tools/merge/ledger_merge.py:638` self-test arm and `:9-34` docstring
+  drop the structure table.
 - No change: `tools/policy/counts.mjs`, `tools/policy/brief_lint.mjs`,
   `tools/policy/field_coverage.mjs` (keys only); `tools/pr/ci_predict.py`;
-  `dev/governance/rules/ratchet-budgets.md` (policy caps only).
+  `dev/governance/rules/ratchet-budgets.md` (policy caps only). From the R9 sweep:
+  `tools/audit/seat/orchestrator_tick.py:4425` (reads the gate's log; the path is fixture text),
+  `tools/pr/app_approve.sh:1995` (a content-change carry refusal, path-agnostic),
+  `tools/pr/app_push.sh:266` (comment on `--base`), `tools/ci/prelude.py:969` (machinery fixture),
+  `tools/audit/seat/bus.sh:2728` (reads `outside.py`'s class), `.github/CODEOWNERS:85` (comment);
+  every hit naming only `mutation_`, `coverage_`, `stress_`, `typing_`, `cycle_`, `ci_`, `policy_`,
+  `machinery_` or `features_frozen_budgets.json`, those tables keep no fragments;
+  `tools/ci/selftest_closures.json` names no claim file and is re-measured by its own absorb job;
+  `.agents/skills/policy-rules/SKILL.md:14-15` and the `.claude/rules/`, `.cursor/rules/` copies
+  regenerate with `rules_sync.mjs`.
 
 ## Policy diff (owner's approving review at merge)
 
 - **C2a**: `CLAUDE.md` rule 3 (claims in the branch's own fragment, identity rule, may-drift file,
-  suspension line, legacy files accepted until the first stamp after C2b);
+  suspension line, legacy files accepted until C2c deletes them);
   `dev/governance/rules/claim-files.md` rewritten short (layout, identity, suspension, foreign
   refusal, shape grammar, transition, n7, n8); `dev/governance/roles/fixer.md` step 4 path;
   `dev/governance/rules/ci-autofix.md` `INHERITED CLAIMS` row scoped to the legacy files.
@@ -228,7 +315,8 @@ carries the supersession: the orchestrator writes it when this design is approve
 - **C2c**: `claim-files.md` drops the driver and the transition; `ci-autofix.md` drops the
   `INHERITED CLAIMS` row; `CLAUDE.md` index lines for `ci-autofix.md` ("three jobs" -> two) and
   `claim-files.md`; `dev/governance/roles/orchestrator.md:159` (section 6, the `claimnotes` driver
-  sentence) **(R4)**.
+  sentence) **(R4)**; `ci-autofix.md`'s `paths:` frontmatter (lines 5-6) drops the two legacy
+  files with them.
 - **S3a**: none (readers only). **S3b**: `CLAUDE.md` rule 2 (count = base keys less `recorded_at`; a
   re-record writes the branch's fragment; a raise is a positive delta graded on the effective table);
   `fixer.md` budget paragraph.
@@ -240,8 +328,8 @@ carries the supersession: the orchestrator writes it when this design is approve
 | part | size | after | failing test first | mutation targets | null control |
 |---|---|---|---|---|---|
 | C2a readers, may_drift.txt, identity | L | K1 merged | entities.py: an added solver fragment excuses its drift, a fork-point one excuses nothing, a path `origin/main` holds is refused; JS twin via `judgeCardClaims` | `authored_claims_of`, foreign test, `suspended_of`, coverage set, the origin/main-held test | at 99d5cea938: authored maps of #4333/#4331/#4324/#4301 identical under old and new readers; `_may_drift` 20 names equal; coverage `None` |
-| C2b stamp compaction, claims-for retirement | M | C2a | stamp.py self-test: two fragments -> archive written, both deleted, `release_stamp_holds` true; same tree with two parents false; `card.mjs` passes with no legacy card file | `release_stamp_holds` clauses, `compact_fragments` deletion list, `stamp_claims_error` | archive = fragments + legacy files; a stamp with no fragment writes none |
-| C2c driver and claims-autofix retirement | M | first stamp after C2b | session-start expects no `merge.claimnotes`; app_approve refuses a claimnotes-driver tree; no workflow job writes `ci: drop inherited claims` | `gitattributes_error` gone; `bot_paths` arms | `git merge-tree` of two fragment-adding branches: no conflict |
+| C2b stamp compaction, claims-for retirement | M | C2a | stamp.py self-test: two fragments -> archive written, both deleted, `release_stamp_holds` true; same tree with two parents false; `card.mjs` passes with a header-only legacy card file carrying no `claims-for:` line | `release_stamp_holds` clauses, `compact_fragments` deletion list, `stamp_claims_error` | archive = fragments + legacy files; a stamp with no fragment writes none |
+| C2c legacy deletion, driver and claims-autofix retirement | M | first stamp after C2b | session-start expects no `merge.claimnotes`; app_approve refuses a claimnotes-driver tree; no workflow job writes `ci: drop inherited claims`; `card.mjs` and `closure.py`'s #527 guard pass with both legacy files deleted | `gitattributes_error` gone; `bot_paths` arms | `git merge-tree` of two fragment-adding branches: no conflict |
 | S3a loader and readers (p1) | L | C2b | structure.py self-test: base 10 + fragments -3, +1 -> 8; raise gate, `raiseJustification` and `file_class` read a fragment-only `+1` as a raise | `effective_budgets` sum, `is_budget_path`, fragment skip in `raises_between` | `effective_budgets(origin/main)` equals the table; replay of the last 20 structure-touching merges: ledgermerge `sum` = base + fragments |
 | S3b writer switch, fold, base lock (p2) | M | S3a, C2b | `--record` writes only `own_fragment`; fold equality refusal; a branch editing an existing base value refused | fold equality, base-value lock, `own_fragment` selection | a stamp with no fragment leaves the base byte-identical but `recorded_at` |
 
@@ -255,7 +343,7 @@ Hot files against the 9 open PRs (`gh pr list --state open --json files`): `test
 Policy-bearing parts (C2a, C2b, C2c, S3b) merge serial on the owner's review. Carries: none owed or
 received; the R8 supersession is a roster edit, not a carry.
 
-## Fixer constraints (verdict notes n1-n8)
+## Fixer constraints (verdict notes n1-n12, designer additions d1-d2)
 
 - n1: `claim_fragments` reads only `claims/solver/*.txt` and `claims/card/*.txt`; an added path
   anywhere else under `tests/golden/claims/`, `released/` included, is refused outside the stamp.
@@ -274,3 +362,29 @@ received; the R8 supersession is a roster edit, not a carry.
   later branches at once, where a legacy-file suspension bound them until the stamp.
 - n8: `claim-files.md` states that `tools/pr/outside.py` refuses `tests/golden/` to outside PRs,
   so an outside contributor's claim rides our own PR's fragment.
+- n9: identity rule (b)'s "path `origin/main` already holds" reads the run's reference,
+  `GOLDEN_REF` (`origin/main` on a pull request, `HEAD^1` on main's push run;
+  `tests/env_drift.py:1399` `fork_point`, `:2986`), never a literal `origin/main`, which on main's
+  push run is HEAD and would refuse every newly merged fragment.
+- n10: `raiseJustification`'s `--budget-paths` spawn fails closed as the `--check-body` spawn does:
+  a status other than 0 is a refusal naming the failure, never "no budget path".
+- n11: each `tests/entities.py` fixture that writes a legacy claim file moves with the function it
+  pins, in that function's part. The sweep's clusters, all claim-term: `25484-25534`
+  (`_unstamped_problem`, C2b), `25596-25598` (`_1255_ONE`, C2a), `26144-26318`, `26414-26521`,
+  `26641-26662`, `26780-26820`, `26920`, `27009-27131`, `27189-27250`, `27312-27397`,
+  `27564-27587`, `27631-27679`, `28067`, `34395-34420`, `34590-34591`, `47890-47927`.
+  `capture_reaches(["tests/golden/claimed_drift.txt"])` at `47890` takes a fragment path by C2c.
+- n12, checked at 99d5cea938: `dev/governance/rules/claim-files.md`'s `paths:` is already
+  `tests/golden/**`, which matches `tests/golden/claims/**` and `tests/golden/may_drift.txt`, so it
+  needs no new glob. `dev/governance/rules/ci-autofix.md` (lines 5-6) names only the two legacy
+  files and gains no fragment glob, since no fragment is ever the bot's (C2a's message names the
+  hand remedy); C2c drops those two lines.
+- d1: in working-tree mode `effective_budgets` finds the fragment directory relative to the table
+  it was given (`BUDGET_FILE.parent / "structure_budgets.d"`), never from the repository root, so
+  the fixtures that swap `BUDGET_FILE` for a scratch table (`tests/features.py:43540-43548`,
+  `tests/entities.py:39012-39112`) read zero fragments and not the live tree's deltas.
+- d2: every Python reader loads `budget_fragments.py` by file path from its own `__file__`
+  (`importlib.util.spec_from_file_location`), never by `import` resolution: the gate runs under
+  `python3 -I`, which leaves the script directory off `sys.path`. The gate loads it from its own
+  directory, which `budget-raise-gate.yml` restores (`tools/policy/*.py`) and prepr's fixture
+  populates (`tools/pr/prepr.sh:2522-2541`).
