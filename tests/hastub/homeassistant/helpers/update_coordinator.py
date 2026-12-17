@@ -18,6 +18,7 @@ the 2025.2.0 floor it warns and continues, so skipping it changes nothing).
 """
 
 import asyncio
+from types import SimpleNamespace
 from typing import Generic, TypeVar
 
 from homeassistant.exceptions import (
@@ -43,8 +44,12 @@ class Debouncer:
     environment's, recorded here rather than papered over.
     """
 
-    def __init__(self, hass, logger, *, cooldown, immediate, function=None):
+    def __init__(self, hass, logger, *, cooldown, immediate, function=None,
+                 background=False):
         self.hass = hass
+        # Upstream's flag: the job runs in hass's background bucket, which
+        # start-up never waits on, rather than its tracked one.
+        self._background = background
         self.logger = logger
         self.cooldown = cooldown
         self.immediate = immediate
@@ -76,12 +81,24 @@ class Debouncer:
         try:
             if self._timer_task is not None:
                 return
-            result = self._function()
-            if asyncio.iscoroutine(result):
-                await result
+            await self._run_job()
         finally:
             self._executing = False
             self._schedule_timer()
+
+    async def _run_job(self) -> None:
+        """Upstream's ``hass.async_run_hass_job(job, background=...)``, awaited;
+        inline where the fake hass has no such method."""
+        run = getattr(self.hass, "async_run_hass_job", None)
+        if run is not None:
+            # Upstream passes a HassJob; its ``target`` is what a hass reads.
+            task = run(SimpleNamespace(target=self._function), background=self._background)
+            if task is not None:
+                await task
+            return
+        result = self._function()
+        if asyncio.iscoroutine(result):
+            await result
 
     async def _handle_timer_finish(self) -> None:
         self._execute_at_end_of_timer = False
@@ -91,9 +108,7 @@ class Debouncer:
         try:
             if self._timer_task is not None:
                 return
-            result = self._function()
-            if asyncio.iscoroutine(result):
-                await result
+            await self._run_job()
         finally:
             self._executing = False
             self._schedule_timer()
@@ -103,6 +118,10 @@ class Debouncer:
         if not self._execute_at_end_of_timer:
             return
         self._execute_at_end_of_timer = False
+        if self._background and hasattr(self.hass, "async_create_background_task"):
+            self.hass.async_create_background_task(
+                self._handle_timer_finish(), "debouncer finish cooldown")
+            return
         create = getattr(self.hass, "async_create_task", None)
         if create is None:
             return
@@ -136,7 +155,8 @@ _DataT = TypeVar("_DataT")
 
 class DataUpdateCoordinator(Generic[_DataT]):
     def __init__(self, hass, logger=None, *, name=None, update_interval=None,
-                 config_entry=None, always_update=True, **_ignored):
+                 config_entry=None, always_update=True,
+                 request_refresh_debouncer=None, **_ignored):
         self.hass = hass
         self.logger = logger
         self.name = name
@@ -165,13 +185,16 @@ class DataUpdateCoordinator(Generic[_DataT]):
         # counter era: the call is recorded so an override that forgets
         # `super().async_shutdown()` is visible to a test.
         self.base_shutdown_called = False
-        self._debounced_refresh = Debouncer(
-            hass,
-            logger,
-            cooldown=REQUEST_REFRESH_DEFAULT_COOLDOWN,
-            immediate=True,
-            function=self.async_refresh,
-        )
+        if request_refresh_debouncer is None:
+            request_refresh_debouncer = Debouncer(
+                hass,
+                logger,
+                cooldown=REQUEST_REFRESH_DEFAULT_COOLDOWN,
+                immediate=True,
+            )
+        # Upstream's either way: a passed debouncer has its function replaced.
+        request_refresh_debouncer._function = self.async_refresh
+        self._debounced_refresh = request_refresh_debouncer
         # Upstream registers shutdown on the entry it was built for; the
         # entry manager runs it when the entry goes away.
         on_unload = getattr(config_entry, "async_on_unload", None) \

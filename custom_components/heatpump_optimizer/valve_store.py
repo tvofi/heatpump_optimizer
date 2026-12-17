@@ -595,3 +595,21 @@ def metered_step(
     shortfall = house_kw - delivered_kw
     model._step_house = MeteredStep(shortfall, False, abs(shortfall) > METERED_TOLERANCE * house_kw, passes)
     return result
+
+
+def source_planned_sek(cost: np.ndarray | float, heat: np.ndarray, dt: float) -> float:
+    """One supplier's planned fuel over the horizon: vector or scalar price times heat."""
+    if isinstance(cost, np.ndarray):
+        return fuel_cost(cost, heat, dt)
+    return float(cost) * float(np.sum(heat)) * dt
+
+
+def cap_deferred_cost(cost: float, stored_gap: float, source_price: float | None) -> float:
+    """Cap terminal refill/credit at the refill-face supplier's heat price (#4001)."""
+    if source_price is None:
+        return cost
+    if stored_gap > 0.0:
+        return min(cost, stored_gap * source_price)
+    if stored_gap < 0.0:
+        return max(cost, stored_gap * source_price)
+    return cost
