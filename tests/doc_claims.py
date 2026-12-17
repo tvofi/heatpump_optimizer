@@ -1366,7 +1366,8 @@ def tree_count_facts() -> dict[str, int]:
         "services": len(services),
         "options_pages": len(pages),
         "editable_options_pages": sum(1 for step in pages if step in rendering),
-        "store_domains": len(store.DOMAINS),
+        # Per entry: the integration-wide scenario_offer store is no entry's file.
+        "store_domains": len(set(store.DOMAINS) - {"scenario_offer"}),
         **{f"fields_of_{name}": len(keys - {"entry_id"}) for name, keys in services.items()},
     }
 

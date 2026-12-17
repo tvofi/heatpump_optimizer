@@ -1746,9 +1746,9 @@ R.check(
     f"registered: {'scenario_offer' in _store_mod.DOMAINS}",
 )
 R.check(
-    "the README's store-file count is the census, not a carried word",
-    f"in {len(_store_mod.DOMAINS)} files" in _removal_text,
-    f"census is {len(_store_mod.DOMAINS)}, README does not say 'in {len(_store_mod.DOMAINS)} files'",
+    "the README's per-entry store-file count is the census, not a carried word",
+    f"in {len(_store_suffixes)} files" in _removal_text,
+    f"census is {len(_store_suffixes)}, README does not say 'in {len(_store_suffixes)} files'",
 )
 _hacs_floor = json.loads(Path("hacs.json").read_text())["homeassistant"]
 R.check(
