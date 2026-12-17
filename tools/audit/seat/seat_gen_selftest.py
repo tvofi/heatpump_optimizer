@@ -223,11 +223,11 @@ MUTANTS = {
                          "lock: dead caller pid fails closed with UNREADABLE"),
     "session_re_antigravity": (
         '    r"(?:^(?:\\S*/)?(?:claude|[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?)(?:\\s|$)"\n'
-        '    r"|^/(?:[^\\s/]+/)*(?:Google\\s+)?Antigravity\\.app/Contents/(?:MacOS/\\S+|Frameworks/(?:[^\\n]+/)*MacOS/\\S+|(?:\\S+/)*(?:[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?))(?:\\s|$))"',
+        '    r"|^/(?:[^\\s/]+/)*(?:Google\\s+)?Antigravity\\.app/Contents/(?:MacOS/\\S+|Frameworks/(?:[^\\n]+/)?MacOS/\\S+|(?:\\S+/)?(?:[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?))(?:\\s|$))"',
         '    r"(?:^|/)claude(?:\\s|$)"',
         "session_pid: finds antigravity host binary"),
     "session_re_macos_helper": (
-        '    r"|^/(?:[^\\s/]+/)*(?:Google\\s+)?Antigravity\\.app/Contents/(?:MacOS/\\S+|Frameworks/(?:[^\\n]+/)*MacOS/\\S+|(?:\\S+/)*(?:[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?))(?:\\s|$))"',
+        '    r"|^/(?:[^\\s/]+/)*(?:Google\\s+)?Antigravity\\.app/Contents/(?:MacOS/\\S+|Frameworks/(?:[^\\n]+/)?MacOS/\\S+|(?:\\S+/)?(?:[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?))(?:\\s|$))"',
         '    r"|^/(?:[^\\s/]+/)*(?:Google\\s+)?Antigravity\\.app/Contents/MacOS/\\S+(?:\\s|$))"',
         "session_pid: finds macOS Antigravity.app helper binary outside Contents/MacOS/"),
     "env_session_pid": ('    elif env.get("HPO_SESSION_PID", ""):', '    elif False:',
