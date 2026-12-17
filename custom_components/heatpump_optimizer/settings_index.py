@@ -295,22 +295,22 @@ def _pages(settings: Sequence[Setting], text: str) -> dict[str, str]:
             for step, title in titles.items()}
 
 
-def find_step(nodes: Sequence[Any], schema_of: Callable[..., vol.Schema]
+def find_step(pages: Sequence[Any], schema_of: Callable[..., vol.Schema]
               ) -> Callable[[_OptionsFlow, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
     """The find page's step: a dropdown of every setting that also takes free
     text. A picked setting, or text, shows a menu of the pages holding a
     match, each naming the matching settings; its row opens that page's own
     step through the flow manager, as the menus do. Text matching nothing
-    re-shows the form with an error; an empty submit returns to the menu
-    listing the find page."""
+    re-shows the form with an error; an empty submit returns to the first
+    menu, which lists the find page."""
 
     async def step(flow: _OptionsFlow, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        settings, _menus = await _settings(flow, nodes, schema_of)
+        settings, _menus = await _settings(flow, pages, schema_of)
         errors: dict[str, str] = {}
         if user_input is not None:
             text = str(user_input.get(FIND_FIELD) or "").strip()
             if not text:
-                return await parent_menu(flow, nodes, FIND_STEP)
+                return await flow.async_step_init()
             if found := _pages(settings, text):
                 return flow.async_show_menu(step_id=FIND_STEP, menu_options=found)
             errors["base"] = _NO_MATCH

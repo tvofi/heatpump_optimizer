@@ -3564,7 +3564,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     async_step_back = settings_index.back_step(_MENU_NODES)
 
     # #4244: the cross-page view of these pages is ``settings_index``'s.
-    async_step_find_setting = settings_index.find_step(_MENU_NODES, _page_schema)
+    async_step_find_setting = settings_index.find_step(_OPTION_PAGES, _page_schema)
     async_step_all_settings = settings_index.text_step(_MENU_NODES, _page_schema)
 
     async def async_step_setup_overview(
