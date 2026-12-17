@@ -2,3 +2,4 @@
 1797551376 INIT r11-rev-4335
 1797551385 HB alive
 1797551871 CKPT mutants run; CodeQL at head re-raises 3 py/redos on rewritten lines snapshot 2ede5c52410b
+1797551943 DONE verdict pushed: blocked class-open (CodeQL py/redos re-raised on 3 rewritten sites) at probe/rev-4335-ec503eae 30d43a81bf
