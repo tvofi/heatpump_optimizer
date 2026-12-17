@@ -948,13 +948,15 @@ async def test_hand_edit_equality_and_staging():
     )
     fl_fs = config_flow.HeatPumpOptimizerOptionsFlow(es)
     fl_fs.hass = hs
-    res = await fl_fs.async_step_find_setting({"setting": ""})
-    R.check("find_setting empty submit with staged proposal opens the staged review",
+    fl_fs.cur_step = {"step_id": "menu_sensors"}
+    res = await fl_fs.async_step_back(None)
+    R.check("Back to the first menu with staged proposal opens the staged review",
             res.get("type") == "form" and res.get("step_id") == "assistant", repr(res))
     fl_fn = config_flow.HeatPumpOptimizerOptionsFlow(es)
     fl_fn.hass = hs
-    res = await fl_fn.async_step_find_setting({"setting": ""})
-    R.check("find_setting empty submit with nothing staged returns to init",
+    fl_fn.cur_step = {"step_id": "menu_sensors"}
+    res = await fl_fn.async_step_back(None)
+    R.check("Back to the first menu with nothing staged returns to init",
             res.get("type") == "menu" and res.get("step_id") == "init", repr(res))
 
     fl_pn = _pasted_flow()
