@@ -2627,6 +2627,31 @@ R.check(
     f"args tail {[a[-2:] for a in _rs_hk]}, interval_kw {_rs_ikw}",
 )
 
+# The settlement replay (#4295) runs the span since the previous house sample, the window
+# ``room_source.observe_cycle`` averages ``mean_kw`` over, so it carries the same room heat:
+# a fabric interval under another settled source, and the span the fabric gates left open.
+_rs_sk = {}
+_rs_real = (_rs_co._hybrid_replay, _rs_co.hybrid_source.source_step, _rs_co.hybrid_source.settlement_step,
+            _rs_co._settlement_span)
+_rs_span = SimpleNamespace(state=_rs_h._current_state, power=2.0, dt_h=0.5, start=_rs_t0)
+_rs_co.hybrid_source.source_step = lambda *a, **k: "STEP"
+_rs_co.hybrid_source.settlement_step = lambda *a, **k: "SETTLE"
+_rs_co._settlement_span = lambda *a, **k: _rs_span
+try:
+    for _rs_case, _rs_iv in (("interval", _rs_span), ("span", None)):
+        _rs_sk[_rs_case] = []
+        _rs_co._hybrid_replay = lambda *a, _l=_rs_sk[_rs_case]: _l.append(a) or (0.0, 0.0)
+        asyncio.run(_rs_co._observe_hybrid_interval(_rs_h, _rs_iv, _rs_h._current_state, _rs_t0))
+finally:
+    (_rs_co._hybrid_replay, _rs_co.hybrid_source.source_step, _rs_co.hybrid_source.settlement_step,
+     _rs_co._settlement_span) = _rs_real
+_rs_tails = {k: [a[-2:] for a in v] for k, v in _rs_sk.items()}
+R.check(
+    "the settlement replay carries the room source's interval heat, on a fabric interval and on the open span",
+    _rs_tails == {"interval": [("STEP", _rs_ikw), ("SETTLE", _rs_ikw)], "span": [("SETTLE", _rs_ikw)]},
+    f"args tails {_rs_tails}, interval_kw {_rs_ikw}",
+)
+
 _rs_arr = np.array([[0.5, 0.25]] * 4)
 _rs_z = np.zeros(4)
 _rs_ser = _rs_co.ForecastArrays(np.ones(4), _rs_z, _rs_z, _rs_z, _rs_z, np.ones(4, dtype=bool), _rs_z).series(None, None, None, _rs_arr)
