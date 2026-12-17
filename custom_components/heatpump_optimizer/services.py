@@ -1600,7 +1600,7 @@ async def handle_export_tuning_brief(hass: HomeAssistant, call: ServiceCall) -> 
 async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Validate and optionally stage an assistant reply without writing options."""
     data = dict(call.data)
-    answer = data.get("answer")
+    answer: str = data.get("answer") or ""
     entity = data.get("ai_task_entity")
     if bool(answer) == bool(entity):
         raise ServiceValidationError(

@@ -78,11 +78,17 @@ def ai_task_entity_selector() -> selector.EntitySelector:
 
     Built only when ``ai_task_available``: upstream resolves the feature string
     by importing ``homeassistant.components.ai_task``, which the floor lacks.
+    ``supported_features`` sits under ``filter``: the legacy top-level keys
+    upstream accepts are only integration, domain and device_class.
     """
     return selector.EntitySelector(
         selector.EntitySelectorConfig(
-            domain=AI_TASK_DOMAIN,
-            supported_features=["ai_task.AITaskEntityFeature.GENERATE_DATA"],
+            filter=[
+                {
+                    "domain": AI_TASK_DOMAIN,
+                    "supported_features": ["ai_task.AITaskEntityFeature.GENERATE_DATA"],
+                }
+            ],
         )
     )
 

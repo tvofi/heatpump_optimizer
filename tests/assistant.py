@@ -1743,8 +1743,11 @@ async def test_ai_task_transport() -> None:
     page = await flow.async_step_assistant(None)
     sel = {str(getattr(k, "schema", k)): v for k, v in page["data_schema"].schema.items()}[assistant.AI_TASK_FIELD]
     R.check("selector: ai_task entity field is an EntitySelector on ai_task/GENERATE_DATA",
-            isinstance(sel, assistant_flow.selector.EntitySelector) and sel.config.get("domain") == "ai_task"
-            and list(sel.config.get("supported_features")) == ["ai_task.AITaskEntityFeature.GENERATE_DATA"], repr(sel))
+            isinstance(sel, assistant_flow.selector.EntitySelector)
+            and set(sel.config) == {"filter"}
+            and sel.config["filter"] == [{"domain": "ai_task",
+                                          "supported_features": ["ai_task.AITaskEntityFeature.GENERATE_DATA"]}],
+            repr(sel))
     await flow.async_step_assistant({assistant.AI_TASK_FIELD: GOOD})
     R.check("call flags: generate_data is blocking with return_response", hass.services.call_flags[-1] == (True, True), str(hass.services.call_flags))
 
