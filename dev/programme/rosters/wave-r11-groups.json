@@ -19594,9 +19594,9 @@
    ],
    "brief": "Owner item, part 3 (design A) of the approved AI setup assistant design (read origin/design/r11-ai-setup-assistant at c2f7dd7b69eaf092becf8ea31334ce0e237398c5 and origin/design-verdict/r11-ai-setup-assistant at 4ff78a55a01b9a6b6fad7888215a70794d6eb9ec in full, plus STUDY.md at 7e2ab38f31 on origin/study/ai-setup-assistant). Starts from main after R11-AI-SETUP-ASSISTANT-P2 merges. Scope: add Home Assistant ai-task entity transport over part 2's shared core and review path: declare ai-task under `after_dependencies` in `custom_components/heatpump_optimizer/manifest.json`; call the Home Assistant ai-task generate-data action with structured output schema (never passing llm-api) and a 60-second timeout; add the optional ai-task entity selector on the options-flow assistant page, in the suggest-settings admin action in `custom_components/heatpump_optimizer/services.py` and `custom_components/heatpump_optimizer/services.yaml`, and in the Lovelace card setup tab in `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`; gate the first-time `finish_setup` ai-task option so it renders only when the ai-task generate-data action is registered and an ai-task entity exists (hidden at the Home Assistant floor version); deliver the transport-specific third disclaimer statement across `custom_components/heatpump_optimizer/strings.json`, all six files under `custom_components/heatpump_optimizer/translations/` and the card strings table, plus minimum model capability guidance in `docs/setup.md` and `docs/configuration.md`; and add an ai-task stub under `tests/hastub` checked against upstream at the typed version with D12 floor-vs-typed, timeout/error-fallback, and parser-parity tests. Null control: an install with no ai-task integration or never invoking the assistant stores no new key, makes no outbound request, and keeps design C behaviour identical at both floor and typed Home Assistant versions.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": null,
+    "commit": "03af72532ea62021b5f61d46442bfd5c6c87de58",
     "last_step": null,
     "pr": 4325,
     "next_step": "fixer after R11-AI-SETUP-ASSISTANT-P2 merges",
