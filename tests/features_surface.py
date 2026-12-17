@@ -5212,9 +5212,8 @@ R.check(
     == [("separate", "coil", True), ("internal_coil", None, False)],
     str(_pv_exchanger),
 )
-# Each published field at each level of its D12 row: a zone's emitter at both
-# answers and none, the combi variant per type (an unknown one reads the
-# default), the wood coil off and on, and every hosted part's host and role.
+# Each published field at each level of its D12 row. The emitter per zone,
+# the combi variant per type, the wood coil both ways, each host and role.
 _pv_emitters = {
     answers: [(p["id"], p["emitter"]) for p in _pv_topo.describe_setup({
         _pv_c.CONF_TWO_ZONE_MODE: "on",
