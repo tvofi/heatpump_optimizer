@@ -31,3 +31,16 @@ code. The group now runs the design's own section-1 split: P1 (M) stacked on
 #4321 now; P2 (L) after the two-tank group's coupling keys land. The two-tank
 group's first seat rotated at its context budget with P1 in progress and was
 resumed from its checkpoint.
+
+## Deviation (af): later parts start at their predecessor's handoff; closeout tooling built now (2026-12-17T07:12Z)
+
+Owner order repeated 2026-12-17T07:10Z: "Pull closure earlier, add workarounds where safe".
+
+1. `R11-OWNER-TWO-TANK-COUPLING-COP` P2 starts stacked on P1's handoff head, P3 on P2's, and
+   `R11-OWNER-SETUP-PROCESS-VIEW` P2 on TWO-TANK P2's, each before its predecessor merges. The
+   design's order (P1 -> P2 -> P3, one store-model seam, P2 reads P1's offset) is kept; only the
+   start moves from merge to handoff. Each part's PR opens after its predecessor merges.
+2. `R11-CLOSEOUT-CLEANUP` and `R11-CLOSEOUT-BRANCH-CLEANUP` build their tooling now as normal
+   reviewed pull requests (closeout.py derives the round's own closeout group; the branch-pruning
+   check with --dry-run and --self-test) and record a dry run in the body. Nothing is applied,
+   pruned or deleted before round end; the apply step keeps every after-edge.
