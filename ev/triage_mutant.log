@@ -1,0 +1,18 @@
+mutant: coordinator.py:1093 'return None' -> 'pass' (_hybrid_replayed except arm), worktree at 16567c7b2afbd0290eab717575839be46c3a7fe8
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index ea8f9dface..bfaefcf2b8 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -1090,7 +1090,7 @@ async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: An
+             interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step))
+     except Exception as err:  # noqa: BLE001
+         _LOGGER.debug("Hybrid source learning simulation failed: %s", err)
+-        return None
++        pass
+ 
+ 
+ def _settlement_span(pending: dict[str, Any] | None, opening: Any, opening_at: datetime | None) -> FabricInterval | None:
+check: env PYTHONPATH=tests/hastub python3 tests/features_surface.py
+ALL 777 FEATURE CHECKS (surface) PASSED
+
+[exited with code 0]
