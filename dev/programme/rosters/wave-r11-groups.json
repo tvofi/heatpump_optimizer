@@ -19842,9 +19842,9 @@
    "architect_note": "Owner order of 2026-12-15, folded into round 11, not started on folding. After R11-OPTIONS-FLOW-CONSOLIDATION because both change which optional entities the setup surfaces name and both touch the card. R11-OWNER-SETUP-PROCESS-VIEW depends on this group: the process view reads these slots.",
    "brief": "Owner order (2026-12-15, folded into round 11): publish every optional entity role the integration has a config key for in the setup_topology description, so the card and any dashboard can adopt a measured value the moment an install configures it. Today topology.describe_setup() lists only the _SLOTS subset, and the frontend has no other channel to the configuration (no websocket command; attributes only). Add a _SLOTS row (place, label, Swedish text in _SV, accepted domains, device class for ranking) for at least: flow_meter_entity (heat-pump loop flow), house_flow_meter_entity, house_return_temp_entity, heat_pump_duty_entity (the duty under way, pump_mode.served_duty vocabulary), space_circulation_pump_entity, vvc_pump_entity, mixing_valve_write_entity, heat_pump_supply_temp_entity, heat_pump_return_temp_entity and heat_pump_thermal_power_entity. Read const.py, flow_meter.py, pump_mode.py and mixing_valve.py for each key's meaning and domains. If the integration has, or this change finds it should have, a valve position feedback key, put it in the mixing-valve key family and name it for the position it reports (an owner dashboard already maps the snake-case form of mixing valve position entity). ASSIGNABLE_KEYS and POSITION_PLACES derive from _SLOTS, so the assign service and the picker follow; any new place must be one the card's setup page draws, or one that lands in its elsewhere group without breaking a saved position (issue 546's failure). Control: a test that every CONF_* optional entity key the coordinator reads either has a _SLOTS row or is listed, with a reason, as deliberately unpublished; perturbation: drop one row and the test goes red. Re-measure at your merge base.\n\nD12 GENERALIZATION (owner rule 2026-12-04: every feature brief carries a combination matrix and a null control). Before building, write the combination matrix over every D12 axis this change reaches (dev/governance/dimensions/D12.md; cells from python3 tools/audit/enumerate.py d12-cells): buffer (modelled store; small or absent); secondary heat (none; wood with a separate tank; wood coil; generic external heat; PV); mixing valve (throttling; absent); DHW (none; separate tank with diverter; combi store; wood coil); control surface (on/off; set-point or heat curve; frequency; power); each new optional slot present and absent; emitters (underfloor; radiators); zones (one; two); cooling (none; a circuit). Expected per row: a slot appears only where its place is present on that layout (describe_setup's present map), an absent entity publishes as an empty slot, never a fabricated one, and the setup page and assign service accept exactly the published domains. Name each axis the change does not reach as unreached with its reason, and pin the rows with tests. Null control: an install that configures none of the new keys publishes the same setup_topology as before, apart from the new empty slots, compared key by key.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": null,
+    "commit": "d42a3b30101a6147b61f17f05038748840878869",
     "last_step": null,
     "pr": 4321,
     "next_step": "fixer after R11-OPTIONS-FLOW-CONSOLIDATION merges",
@@ -20099,8 +20099,9 @@
    "reviewerModel": "opus",
    "brief": "Carry fa94e1a9 from #4297, verified OPEN at main 2d8a4d093d: the hybrid sensor and the plan chart price pump heat with different COPs, so they can disagree on which source is cheaper on a step. The sensor side, hybrid_source.py near line 451, prices pump heat with derated_cops over _cops_at_tank (the planned tank temperature, with part-load derating) and feeds cheaper_steps; the chart side, coordinator.py near line 4941, prices space heat with heat_price.heat_prices over result.space_cop, which reads the tank temperature only in a throttling valve mode and applies no derating. Make one COP the single source for both (decide which is physically right and say why), and pin agreement with a test that fails when the two are priced differently on a step where the cheaper source flips (null control: the same test passes on a step where both prices agree by construction). Re-measure at your merge base; numbers here are snapshots.",
    "resume": {
-    "stage": "not-started",
-    "branch": null
+    "stage": "in-progress",
+    "branch": null,
+    "pr": 4330
    }
   }
  ]
