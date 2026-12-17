@@ -669,6 +669,7 @@ def _merge_one_row(
     open_m: str,
     now: datetime,
     wood_configured: bool,
+    hybrid_configured: bool,
 ) -> SavingsMonth:
     key = row["month"]
     mdata = ledger.months.get(key)
@@ -695,6 +696,7 @@ def _merge_one_row(
         key,
         now,
         wood_configured=wood_configured,
+        hybrid_configured=hybrid_configured,
         baseline_name=SCENARIO_BASELINE_LINE,
         actual_name=SCENARIO_ACTUAL_LINE,
         comfort_name=SCENARIO_COMFORT_LINE,
@@ -723,13 +725,14 @@ def merge_scenario_rows(
     now: datetime,
     *,
     wood_configured: bool = False,
+    hybrid_configured: bool = False,
 ) -> list[SavingsMonth]:
     """Attach counterfactual scenario columns to primary ``SavingsMonth`` rows."""
     if not cfg.scenario_savings_enabled:
         return rows
     basis = scenario_basis(cfg)
     open_m = month_key(now)
-    return [_merge_one_row(row, ledger, basis, open_m, now, wood_configured) for row in rows]
+    return [_merge_one_row(row, ledger, basis, open_m, now, wood_configured, hybrid_configured) for row in rows]
 
 
 def maybe_book_interval(

@@ -14,7 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er, selector
 from homeassistant.loader import async_get_integration
 
-from . import const as c, scenario_savings
+from . import const as c, hybrid_source, scenario_savings
 from .currency import declared_currency, figure_currency
 from .entry_config import EntryConfig
 from .grid_fee import GridFeeSchedule
@@ -404,11 +404,11 @@ def grid_view_bundle(
     now: datetime,
 ) -> GridView:
     """Return ``savings_months`` plus optional ``scenario_savings`` view fields."""
-    wood = wood_furnace_on(cfg)
-    sav_rows = ledger.savings_months(now, wood_configured=wood)
+    wood, hybrid = wood_furnace_on(cfg), hybrid_source.offered(cfg)
+    sav_rows = ledger.savings_months(now, wood_configured=wood, hybrid_configured=hybrid)
     if not cfg.scenario_savings_enabled:
         return {"savings_months": sav_rows}
-    sav_rows = scenario_savings.merge_scenario_rows(sav_rows, ledger, cfg, now, wood_configured=wood)
+    sav_rows = scenario_savings.merge_scenario_rows(sav_rows, ledger, cfg, now, wood_configured=wood, hybrid_configured=hybrid)
     cur = figure_currency(hass, price_feed(cfg))
     _, status, label = entry_live_scenario_state(hass, cfg, cur, spot_price, now)
     return {
