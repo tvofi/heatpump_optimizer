@@ -2053,7 +2053,8 @@ def _flatten_section_input(user_input: dict[str, Any]) -> dict[str, Any]:
 
 
 def _page_schema(
-    step: str, current: dict[str, Any], hass: HomeAssistant, *, include_after_save: bool = True
+    step: str, current: dict[str, Any], hass: HomeAssistant, *, include_after_save: bool = True,
+    errors: Mapping[str, str] | None = None,
 ) -> vol.Schema:
     """One option page's schema, queried from the registry.
 
@@ -2062,7 +2063,9 @@ def _page_schema(
     key would otherwise drop the fields already collected. A page whose
     rows carry no group stays flat. ``after_save`` is appended outside
     every section so it is never nested. Sections emit in first-seen
-    group order; fields inside a section keep table order.
+    group order; fields inside a section keep table order. Every section
+    after the first renders collapsed, unless one of its fields carries an
+    entry of ``errors``: a refusal must be visible where it lands.
     """
     buckets: dict[str | None, dict[Any, Any]] = {}
     order: list[str | None] = []
@@ -2083,12 +2086,36 @@ def _page_schema(
         if group is None:
             fields.update(bucket)
             continue
+        refused = any(_marker_key(marker) in (errors or {}) for marker in bucket)
         fields[group] = section(
             vol.Schema(bucket),
-            {"collapsed": emitted_group},
+            {"collapsed": emitted_group and not refused},
         )
         emitted_group = True
     return _options_schema(fields) if include_after_save else vol.Schema(fields)
+
+
+def _marker_key(marker: Any) -> str:
+    """The option key a voluptuous marker (or a bare section name) stands for."""
+    return str(getattr(marker, "schema", marker))
+
+
+def _section_errors(schema: vol.Schema, errors: dict[str, str]) -> dict[str, str]:
+    """``errors``, each section holding a refused field also keyed by its name.
+
+    The form's errors are flat while its fields nest: Home Assistant renders
+    an error beside the top-level item whose name keys it, so one keyed by a
+    field inside a ``section()`` reaches no item and the save fails silently
+    (R11-OWNER-COMFORT-HOLIDAY-BAND). The section's own key carries the first
+    such code, beside the field's, unless an error already holds that key.
+    """
+    lifted = dict(errors)
+    for marker, value in schema.schema.items():
+        inner = _section_inner(value)
+        codes = [errors[k] for k in map(_marker_key, inner.schema) if k in errors] if inner is not None else []
+        if codes:
+            lifted.setdefault(_marker_key(marker), codes[0])
+    return lifted
 
 
 def _prefill_row(key: str) -> _F:
@@ -3479,11 +3506,12 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             if not errors:
                 return await self._save_or_menu(saved)
             current = {**current, **saved}
+        schema = _page_schema(step_id, current, self.hass, errors=errors)
         return self.async_show_form(
             step_id=step_id,
-            errors=errors,
+            errors=_section_errors(schema, errors),
             description_placeholders=placeholders,
-            data_schema=_page_schema(step_id, current, self.hass),
+            data_schema=schema,
         )
 
     async def _thermal_model_page(

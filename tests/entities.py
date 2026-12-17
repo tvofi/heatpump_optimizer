@@ -16778,7 +16778,7 @@ _empty_opts = _b3_submit(
 R.check(
     "an empty day reaches comfort_band on the options page as day_window_empty",
     _empty_opts.get("type") == "form"
-    and _empty_opts.get("errors") == {const.CONF_DAY_END_HOUR: "day_window_empty"},
+    and _empty_opts.get("errors") == {const.CONF_DAY_END_HOUR: "day_window_empty", "schedule": "day_window_empty"},
     f"type {_empty_opts.get('type')}, errors {_empty_opts.get('errors')}",
 )
 _empty_setup = _b3_submit(
@@ -18214,6 +18214,50 @@ R.check(
     "a target inside the band is stored as before",
     _svc_coord._opt_config.target_temp == 22.0
     and _svc_entry.options.get(const.CONF_TARGET_TEMP) == 22.0,
+)
+
+# R11-OWNER-COMFORT-HOLIDAY-BAND: a holiday pair is a setback below the
+# everyday minimum, so a stored 18 / 19.5 holiday under a 19.5 minimum is no
+# contradiction on any entry point -- apply_schedule, the climate slider and
+# the repair audit -- on each D12 row the band reaches (hot water on and off,
+# one zone and two); a holiday above the ceiling still is (positive control).
+_hol_bad = []
+for _hol_dhw in (True, False):
+    for _hol_zones in (const.TWO_ZONE_MODE_OFF, const.TWO_ZONE_MODE_ON):
+        for _hol_day, _hol_ok in ((19.5, True), (23.5, False)):
+            _hol_hass = FakeHass()
+            _seed_prices(_hol_hass)
+            _hol_entry = FakeEntry(data={
+                **_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home",
+                const.CONF_DHW_ENABLED: _hol_dhw, const.CONF_TWO_ZONE_MODE: _hol_zones})
+            _hol_entry.options = {
+                const.CONF_MIN_TEMP: 19.5, const.CONF_HOLIDAY_COMFORT_DAY: _hol_day,
+                const.CONF_HOLIDAY_COMFORT_NIGHT: 18.0}
+            asyncio.run(ha_setup_entry(integration, _hol_hass, _hol_entry))
+            _hol_row = f"dhw={_hol_dhw} zones={_hol_zones} holiday_day={_hol_day}"
+            try:
+                asyncio.run(_hol_hass.services.async_call(
+                    const.DOMAIN, const.SERVICE_APPLY_SCHEDULE, {"comfort_temp_day": 21.5}))
+                _hol_sched = _hol_entry.options.get(const.CONF_COMFORT_TEMP_DAY) == 21.5
+            except ServiceValidationError:
+                _hol_sched = False
+            _hol_coord = _hol_entry.runtime_data
+            try:
+                asyncio.run(_hol_coord.async_set_target_temperature(21.5))
+                _hol_slider = _hol_entry.options.get(const.CONF_TARGET_TEMP) == 21.5
+            except ServiceValidationError:
+                _hol_slider = False
+            asyncio.run(_hol_coord._update_current_state())
+            _hol_issue = any(i[1] == "comfort_band_contradiction" for i in getattr(_hol_hass, "issues", []))
+            # apply_schedule refuses only what it introduces, so it saves on both.
+            _hol_want = (True, _hol_ok, not _hol_ok)
+            if (_hol_sched, _hol_slider, _hol_issue) != _hol_want:
+                _hol_bad.append(f"{_hol_row}: got {(_hol_sched, _hol_slider, _hol_issue)} want {_hol_want}")
+R.check(
+    "a holiday setback below the minimum passes apply_schedule, the slider and the repair audit on every "
+    "hot-water and zone row; a holiday above the ceiling is still a contradiction (R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    not _hol_bad,
+    "; ".join(_hol_bad),
 )
 
 _svc_call(
