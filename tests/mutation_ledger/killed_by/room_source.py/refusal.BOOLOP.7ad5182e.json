@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:refusal BOOLOP 7ad5182e",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "        if not has_probe and not spec.flag_entity:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not has_probe or not spec.flag_entity:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=17."
+}

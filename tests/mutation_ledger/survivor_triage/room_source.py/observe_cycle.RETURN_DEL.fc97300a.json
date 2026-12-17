@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:observe_cycle RETURN_DEL fc97300a",
+  "old": "        return {}",
+  "reason": "Equivalent: without the early `return {}` an empty `active` falls through to the same end state: the loop runs zero times, states.clear() and states.update({}) leave states empty, and a fresh empty dict is returned.",
+  "verdict": "equivalent"
+}

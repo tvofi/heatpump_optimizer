@@ -1086,6 +1086,57 @@
             "data_description": {
               "space_circulation_pump_entity": "En bryter som styrer sirkulasjonspumpen til oppvarmingen. Når den er satt, settes pumpen bare på pause i tidsrom som beviselig er ledige og varme — den går alltid når varme er planlagt, når det er frost ute, eller når et rom er nær sin komfortgrense."
             }
+          },
+          "room_source": {
+            "name": "Romvarmekilder",
+            "data": {
+              "room_source_a_kind": "Romvarmekilde A",
+              "room_source_a_zone": "Kilde A oppvarmet sone",
+              "room_source_a_surface_entity": "Kilde A overflatetemperatursensor (valgfritt)",
+              "room_source_a_power_entity": "Kilde A effektmåler (valgfritt)",
+              "room_source_a_flag_entity": "Kilde A fyrings- eller på/av-sensor (valgfritt)",
+              "room_source_a_surface_coeff": "Kilde A overflatens varmeavgivelseskoeffisient",
+              "room_source_a_firing_kwh": "Kilde A typisk fyringsenergi",
+              "room_source_a_burn_hours": "Kilde A brenntid",
+              "room_source_a_decay_hours": "Kilde A tidskonstant for avkjøling",
+              "room_source_a_factor": "Kilde A COP eller varmefaktor",
+              "room_source_a_rated_kw": "Kilde A nominell varmeeffekt",
+              "room_source_b_kind": "Romvarmekilde B",
+              "room_source_b_zone": "Kilde B oppvarmet sone",
+              "room_source_b_surface_entity": "Kilde B overflatetemperatursensor (valgfritt)",
+              "room_source_b_power_entity": "Kilde B effektmåler (valgfritt)",
+              "room_source_b_flag_entity": "Kilde B fyrings- eller på/av-sensor (valgfritt)",
+              "room_source_b_surface_coeff": "Kilde B overflatens varmeavgivelseskoeffisient",
+              "room_source_b_firing_kwh": "Kilde B typisk fyringsenergi",
+              "room_source_b_burn_hours": "Kilde B brenntid",
+              "room_source_b_decay_hours": "Kilde B tidskonstant for avkjøling",
+              "room_source_b_factor": "Kilde B COP eller varmefaktor",
+              "room_source_b_rated_kw": "Kilde B nominell varmeeffekt"
+            },
+            "data_description": {
+              "room_source_a_kind": "En varmekilde som varmer romluften direkte utenfor vannkretsen. Velg en type og legg til minst én sensor eller bryter under.",
+              "room_source_a_zone": "Hvilken etasje denne kilden varmer i to-sonemodell.",
+              "room_source_a_surface_entity": "Overflatetemperatursensor på masseovn eller vedovn.",
+              "room_source_a_power_entity": "Strømeffektmåler på luft-til-luft-varmepumpe eller panelovn.",
+              "room_source_a_flag_entity": "Bryter eller binærsensor som viser fyring eller drift.",
+              "room_source_a_surface_coeff": "Varmeavgivelse per grad over romtemperatur (kW/°C). Forhåndsutfylles etter valgt type.",
+              "room_source_a_firing_kwh": "Avgitt varmeenergi per typisk fyring (kWh).",
+              "room_source_a_burn_hours": "Typisk forbrenningsvarighet per innlegg (timer).",
+              "room_source_a_decay_hours": "Eksponentiell tidskonstant for lagret varme (timer).",
+              "room_source_a_factor": "Forhold mellom avgitt varme og målt elektrisk effekt.",
+              "room_source_a_rated_kw": "Nominell varmeeffekt (kW) uten effektmåler og øvre grense for lagret avgivelse.",
+              "room_source_b_kind": "Valgfri annen romvarmekilde, konfigurert uavhengig av plass A.",
+              "room_source_b_zone": "Hvilken sone kilde B varmer i to-sonemodell.",
+              "room_source_b_surface_entity": "Overflatetemperatursensor for plass B.",
+              "room_source_b_power_entity": "Effektmåler for plass B.",
+              "room_source_b_flag_entity": "Fyrings- eller driftssensor for plass B.",
+              "room_source_b_surface_coeff": "Varmeavgivelseskoeffisient for plass B (kW/°C).",
+              "room_source_b_firing_kwh": "Typisk fyringsenergi for plass B (kWh).",
+              "room_source_b_burn_hours": "Brenntid for plass B (timer).",
+              "room_source_b_decay_hours": "Tidskonstant for avkjøling for plass B (timer).",
+              "room_source_b_factor": "Varmefaktor for plass B.",
+              "room_source_b_rated_kw": "Nominell varmeeffekt (kW) for plass B."
+            }
           }
         }
       },
@@ -1996,6 +2047,8 @@
       "hybrid_two_tank": "Den ekstra varmekilden er ikke modellert i totanksoppsettet. Velg oppsettet med én tank og ventil eller slå av kilden.",
       "hybrid_slab_shunt": "Den ekstra varmekilden er ikke modellert med en shunt på gulvkretsen. Velg oppsettet med én tank og ventil eller slå av kilden.",
       "hybrid_with_wood": "Den ekstra varmekilden og vedfyringen kan ikke begge være på. Slå av en av dem.",
+      "room_source_needs_input": "Velg minst én sensor eller bryter for denne romvarmekilden slik at varmeavgivelsen kan følges.",
+      "room_source_entity_shared": "Denne entiteten er allerede tildelt en annen varmekilde. Velg en egen entitet eller slå av duplikatplassen.",
       "no_setting_found": "Ingen innstilling passer til teksten. Prøv et annet ord, eller velg en fra listen.",
       "too_many_pv_forecast_entities": "Velg høyst 8 prognosesensorer for solproduksjon.",
       "pv_forecast_unreadable": "Sensoren har ingen lesbar prognoseserie i attributtene sine (forecast, detailedForecast, detailedHourly eller watts). En sensor med bare nåverdi kan ikke gi en prognosehorisont.",
@@ -2131,6 +2184,25 @@
         "birch": "Bjørk",
         "pine": "Furu",
         "mixed": "Blandet"
+      }
+    },
+    "room_source_kind": {
+      "options": {
+        "none": "Ingen (av)",
+        "masonry": "Masseovn eller klebersteinsovn (stor masse)",
+        "stove": "Vedovn (middels masse)",
+        "fireplace": "Peis (liten masse)",
+        "other-stored": "Annen lagrende varmekilde",
+        "air-to-air": "Luft-til-luft-varmepumpe",
+        "electric-panel": "Panelovn eller direkte elvarme",
+        "other-instant": "Annen øyeblikkelig varmekilde"
+      }
+    },
+    "room_source_zone": {
+      "options": {
+        "both": "Begge etasjer",
+        "upper": "Overetasje",
+        "lower": "Underetasje"
       }
     },
     "wood_packing": {

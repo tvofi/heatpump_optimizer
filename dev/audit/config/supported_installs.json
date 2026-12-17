@@ -104,6 +104,12 @@
     "_heat_curve_persistent": "a kind of the curve entity (stored parameter) the curve row already gates; the kind changes write limits, not availability",
     "<lambda> no_cooling_circuit": "the cooling-circuit field's gate is an unnamed lambda on the mode entity; cooling holds the space writers at run time (the pump's mode reading cooling), which no install key decides, so no row can cite it",
     "<lambda> heat_pump_cop_sees_dhw": "the COP sensor's hot-water coverage, revealed only once a COP sensor is set: it decides which runs the sensor's reading grades, not which features the install has; no other COP evidence source (power meter, heat meter) is an install row either",
-    "<lambda> heat_pump_cop_source": "the COP sensor's meter-or-estimate source, revealed only once a COP sensor is set: it decides whether a reading is graded as measured, not which features the install has; no other COP evidence source (power meter, heat meter) is an install row either"
+    "<lambda> heat_pump_cop_source": "the COP sensor's meter-or-estimate source, revealed only once a COP sensor is set: it decides whether a reading is graded as measured, not which features the install has; no other COP evidence source (power meter, heat meter) is an install row either",
+    "_rs_active_a": "UI reveal gate for slot A of room heat sources on the building options page",
+    "_rs_stored_a": "UI reveal gate for stored thermal-mass fields on room heat source slot A",
+    "_rs_instant_a": "UI reveal gate for instant room-heat fields on room heat source slot A",
+    "_rs_active_b": "UI reveal gate for slot B of room heat sources on the building options page",
+    "_rs_stored_b": "UI reveal gate for stored thermal-mass fields on room heat source slot B",
+    "_rs_instant_b": "UI reveal gate for instant room-heat fields on room heat source slot B"
   }
 }

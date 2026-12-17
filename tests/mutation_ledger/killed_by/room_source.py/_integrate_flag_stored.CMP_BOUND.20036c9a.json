@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:_integrate_flag_stored CMP_BOUND 20036c9a",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if firing_since is None or dt_h <= 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if firing_since is None or dt_h < 0.0:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

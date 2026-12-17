@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._buffer_survival CLAMP_DROP 76cd152e",
+  "killed_by": "tests/features_model.py",
+  "old": "            demand = max(0.0, demand - room_mean)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`demand = (0.0)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

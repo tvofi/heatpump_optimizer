@@ -125,12 +125,18 @@ def _entity_slot() -> Any:
     return _key(None, _entity)
 
 
+def _rs_kind_slot() -> Any:
+    return _key(const.ROOM_SOURCE_KIND_NONE, _one_of(frozenset(const.ROOM_SOURCE_KINDS)))
+
+
+def _rs_zone_slot() -> Any:
+    return _key(const.ROOM_SOURCE_ZONE_BOTH, _one_of(frozenset(const.ROOM_SOURCE_ZONES)))
+
+
 @dataclass(frozen=True, eq=False)
 class EntryConfig(Mapping[str, Any]):
     """One entry's merged data and options, each declared key parsed once."""
-
     raw: Mapping[str, Any] = field(default_factory=lambda: MappingProxyType({}), repr=False)
-
     # Entity slots.
     away_presence_entity: str | None = _entity_slot()
     away_return_entity: str | None = _entity_slot()
@@ -166,6 +172,12 @@ class EntryConfig(Mapping[str, Any]):
     space_setpoint_entity: str | None = _entity_slot()
     vvc_pump_entity: str | None = _entity_slot()
     weather_entity: str | None = _entity_slot()
+    room_source_a_surface_entity: str | None = _entity_slot()
+    room_source_a_power_entity: str | None = _entity_slot()
+    room_source_a_flag_entity: str | None = _entity_slot()
+    room_source_b_surface_entity: str | None = _entity_slot()
+    room_source_b_power_entity: str | None = _entity_slot()
+    room_source_b_flag_entity: str | None = _entity_slot()
     # The room thermometers (#3616): an entity list, not a slot.
     room_temperature_entities: tuple[str, ...] = _key((), _entities)
     # The pump's fault-description entities (R11-OWNER-FAULT-TEXT), a list too.
@@ -318,7 +330,18 @@ class EntryConfig(Mapping[str, Any]):
     hybrid_source_capacity_kw: float = _key(0.0, finite_float)
     hybrid_source_hold_temp: float = _key(0.0, finite_float)
     hybrid_source_design_spread: float = _key(const.DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, finite_float)
-
+    room_source_a_surface_coeff: float | None = _key(None, finite_float)
+    room_source_a_firing_kwh: float | None = _key(None, finite_float)
+    room_source_a_burn_hours: float | None = _key(None, finite_float)
+    room_source_a_decay_hours: float | None = _key(None, finite_float)
+    room_source_a_factor: float | None = _key(None, finite_float)
+    room_source_a_rated_kw: float | None = _key(None, finite_float)
+    room_source_b_surface_coeff: float | None = _key(None, finite_float)
+    room_source_b_firing_kwh: float | None = _key(None, finite_float)
+    room_source_b_burn_hours: float | None = _key(None, finite_float)
+    room_source_b_decay_hours: float | None = _key(None, finite_float)
+    room_source_b_factor: float | None = _key(None, finite_float)
+    room_source_b_rated_kw: float | None = _key(None, finite_float)
     # A fraction this version cannot read caps nothing: None, not the default.
     silent_mode_power_fraction: float | None = _key(const.DEFAULT_SILENT_MODE_FRACTION, _refused_number)
     space_setpoint_high_limit_c: float | None = _key(None, _refused_number)
@@ -364,7 +387,10 @@ class EntryConfig(Mapping[str, Any]):
     solar_forecast_source: str = _key(const.DEFAULT_SOLAR_FORECAST_SOURCE, _text)
     solar_location: Any = _key(None, _as_stored)
     space_setpoint_unit: str = _key(const.DEFAULT_SPACE_SETPOINT_UNIT, _one_of(frozenset(const.SPACE_SETPOINT_UNITS)))
-
+    room_source_a_kind: str = _rs_kind_slot()
+    room_source_a_zone: str = _rs_zone_slot()
+    room_source_b_kind: str = _rs_kind_slot()
+    room_source_b_zone: str = _rs_zone_slot()
     @classmethod
     def from_mapping(cls, merged: Mapping[str, Any]) -> EntryConfig:
         """Parse ``merged``: an absent key is its default, a present one its parse.
