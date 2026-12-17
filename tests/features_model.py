@@ -4888,7 +4888,7 @@ R.check(
     str(_rs_d_dhw.get("room_sources")),
 )
 
-R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the planner, the walks and the valve laws")
+R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the planner, its caps and the emitter floor")
 # Room heat in the planner (#4301): horizon padding, deduction, settlement and buffer survival.
 _rs_hw = lambda rk, n=4: _tr_opt._horizon_weather(  # noqa: E731
     _tr_opt.ForecastSeries(prices=np.ones(6), outdoor_temps=np.zeros(6), room_heat_kw=rk), n).room_heat_kw
@@ -4945,32 +4945,6 @@ R.check(
     f"{_rs_bhold}",
 )
 
-# The batch twin keeps the scalar step's ceilings: a wood tank charged hard at
-# or above its ceiling walks as the scalar walk does, and a zero step moves nothing.
-_wc_p = _tr_params(None, **_TR_PLANTS["two zones, valve, wood tank"])
-_wc_w = replace(_tr_weather, external_heat_kw=np.full(_TR_W, 30.0))
-_wc_res = {}
-for _wc_k, _wc_wood, _wc_buf, _wc_dt in (
-        ("wood at the ceiling", 94.5, 50.0, 0.25), ("wood above it", 97.0, 50.0, 0.25),
-        ("zero step, both at their ceilings", _tr_const.WOOD_TANK_MAX_TEMP, _wc_p.buffer_max_temp, 0.0)):
-    _wc_m = _CmTM(_wc_p)
-    _wc_s = replace(_tr_state(True), wood_tank_temperature=_wc_wood, buffer_tank_temperature=_wc_buf)
-    _wc_sc = _wc_m.simulate_trajectory(_wc_s, np.full(_TR_W, 3.0), _wc_w, dt_hours=_wc_dt)
-    _wc_b = _wc_m.simulate_trajectory_batch(_wc_s, np.full((1, _TR_W), 3.0), _wc_w, dt_hours=_wc_dt)
-    _wc_res[_wc_k] = (np.array_equal(_wc_sc[6], _wc_b["wood"][0]), np.array_equal(_wc_sc[4], _wc_b["buffer"][0])
-                      and np.array_equal(_wc_sc[5], _wc_b["refused"][0]),
-                      float(_wc_b["wood"].max()), bool(np.isfinite(_wc_b["buffer"]).all()))
-R.check("batch walk equals the scalar walk, wood and buffer, with the wood ceiling binding and a zero step",
-        all(a and b and c for a, b, _, c in _wc_res.values())
-        and _wc_res["wood at the ceiling"][2] <= _tr_const.WOOD_TANK_MAX_TEMP + 1e-9, f"{_wc_res}")
-
-# A slab fed direct holds the curve against the room heat too: the free heat lowers the flow it asks for.
-_vd_p = _hy_params(True)
-_vd_p.topology_layout_override = "valve_upper_direct_slab"
-_vd_f = [_tr_vs.valve_flow_set(_vd_p, None, -5.0, 0.3, _tr_vs.valve_ua(_vd_p), 0.2, rk) for rk in (None, (1.0, 1.0))]
-R.check("a direct-slab valve's flow set drops with the room heat: (1, 1) kW sits under none",
-        _vd_p.slab_fed_direct and _vd_f[1] < _vd_f[0], f"{_vd_f}")
-
 # Every call site that carries the room heat (#4301): each check drives the function holding the line, with 0.8 kW a zone.
 _rh = np.full((96, 2), 0.8)
 _rh_cold = np.full(96, -5.0)
@@ -5011,7 +4985,8 @@ R.check("the hot-water solve settles against caps that room heat lowers: the sla
 
 
 def _rh_settle(rk):
-    h = SimpleNamespace(outdoor_temps=_rh_cold, humidity=None, room_heat_kw=rk, money_prices=None, initial_state=None)
+    h = SimpleNamespace(outdoor_temps=_rh_cold, humidity=None, room_heat_kw=rk, money_prices=None, initial_state=None,
+                        second_source=None, source_cost=None)
     with mock.patch.object(_rh_o, "_deferred_energy_cost", lambda *a, caps, **k: caps["slab"]), \
             mock.patch.object(_rh_o, "_start_gap_cost", lambda *a, **k: 0.0):
         return _rh_o._settle_horizon(h, None, None, None, None, 0.0)
@@ -5028,33 +5003,6 @@ with mock.patch.object(_rh_bo.model, "marginal_cop", lambda *a, store_temp, **k:
     _rh_ceil_own = [_rh_bo._buffer_charge_ceiling(5.0, None, rk) for rk in (None, (3.0, 3.0))]
 R.check("room heat raises the buffer's charge ceiling, in the settlement caps and in the ceiling itself",
         _rh_ceil[1] > _rh_ceil[0] + 1.0 and _rh_ceil_own[1] > _rh_ceil_own[0] + 1.0, f"{_rh_ceil} {_rh_ceil_own}")
-
-# Scalar and batch walks agree with room heat, at one sub-step and at many, and the room ends warmer for it.
-_rh_bad, _rh_warm = [], []
-for _rh_plant in ("one zone, valve", "two zones, valve"):
-    for _rh_dt in (0.25, 4.0):
-        _rh_m, _rh_pw = _CmTM(_tr_params(None, **_TR_PLANTS[_rh_plant])), np.full(_TR_W, 3.0)
-        _rh_w = replace(_tr_weather, room_heat_kw=np.full((_TR_W, 2), 0.8))
-        _rh_sc = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _rh_w, dt_hours=_rh_dt)
-        _rh_b = _rh_m.simulate_trajectory_batch(_tr_state(False), _rh_pw[None], _rh_w, dt_hours=_rh_dt)
-        _rh_none = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _tr_weather, dt_hours=_rh_dt)
-        _rh_bad += [(_rh_plant, _rh_dt, k) for i, k in enumerate(("room", "slab", "upper", "lower", "buffer", "refused"))
-                    if not np.array_equal(_rh_sc[i], _rh_b[k][0])]
-        _rh_warm.append(_rh_sc[0][-1] > _rh_none[0][-1] + 1e-3 and (_rh_m._substeps_and_loss(0.0, 0.0, _rh_dt)[0] > 1) == (_rh_dt > 1.0))
-R.check("with room heat the scalar walk equals the batch walk, valved one and two zones, one sub-step and many",
-        not _rh_bad and all(_rh_warm), f"{_rh_bad} {_rh_warm}")
-
-# A metered step and the single-zone valve law take the room heat too.
-_rh_mm = _CmTM(_tr_params(None, **_TR_PLANTS["two zones, valve"]))
-_rh_met = [_rh_mm.simulate_step(_tr_state(False), 3.0, -5.0, 0.0, 0.0, 0.0, 0.25, house_heat_kw=1.0, room_heat_kw=rk)
-           for rk in (None, (0.8, 0.8))]
-R.check("a metered step still warms the zones with room heat",
-        _rh_met[1].upper_floor_temperature + _rh_met[1].lower_floor_temperature
-        > _rh_met[0].upper_floor_temperature + _rh_met[0].lower_floor_temperature + 1e-3,
-        f"{[(s.upper_floor_temperature, s.lower_floor_temperature) for s in _rh_met]}")
-_rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
-_rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
-R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
 
 # Two-zone (#4301 review, D12 row two_zone_mode x zone): only the lower column relieves the slab, at both planner sites.
 _tz_p = _tr_params(None, **_TR_PLANTS["two zones, valve"])
@@ -5105,5 +5053,59 @@ R.check("emitter floor: a fired room source moves the unsensed slab estimate, a 
         all(_ef[(lay, "removed")] == _ef[(lay, "unset")] and _ef[(lay, "fired")] is not None
             and abs(_ef[(lay, "fired")] - _ef[(lay, "removed")]) > 1e-6
             for lay in ("slab_shunt", "valve_upper_direct_slab")), f"{_ef}")
+
+R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the walks and the valve laws")
+# The batch twin keeps the scalar step's ceilings: a wood tank charged hard at
+# or above its ceiling walks as the scalar walk does, and a zero step moves nothing.
+_wc_p = _tr_params(None, **_TR_PLANTS["two zones, valve, wood tank"])
+_wc_w = replace(_tr_weather, external_heat_kw=np.full(_TR_W, 30.0))
+_wc_res = {}
+for _wc_k, _wc_wood, _wc_buf, _wc_dt in (
+        ("wood at the ceiling", 94.5, 50.0, 0.25), ("wood above it", 97.0, 50.0, 0.25),
+        ("zero step, both at their ceilings", _tr_const.WOOD_TANK_MAX_TEMP, _wc_p.buffer_max_temp, 0.0)):
+    _wc_m = _CmTM(_wc_p)
+    _wc_s = replace(_tr_state(True), wood_tank_temperature=_wc_wood, buffer_tank_temperature=_wc_buf)
+    _wc_sc = _wc_m.simulate_trajectory(_wc_s, np.full(_TR_W, 3.0), _wc_w, dt_hours=_wc_dt)
+    _wc_b = _wc_m.simulate_trajectory_batch(_wc_s, np.full((1, _TR_W), 3.0), _wc_w, dt_hours=_wc_dt)
+    _wc_res[_wc_k] = (np.array_equal(_wc_sc[6], _wc_b["wood"][0]), np.array_equal(_wc_sc[4], _wc_b["buffer"][0])
+                      and np.array_equal(_wc_sc[5], _wc_b["refused"][0]),
+                      float(_wc_b["wood"].max()), bool(np.isfinite(_wc_b["buffer"]).all()))
+R.check("batch walk equals the scalar walk, wood and buffer, with the wood ceiling binding and a zero step",
+        all(a and b and c for a, b, _, c in _wc_res.values())
+        and _wc_res["wood at the ceiling"][2] <= _tr_const.WOOD_TANK_MAX_TEMP + 1e-9, f"{_wc_res}")
+
+# A slab fed direct holds the curve against the room heat too: the free heat lowers the flow it asks for.
+_vd_p = _hy_params(True)
+_vd_p.topology_layout_override = "valve_upper_direct_slab"
+_vd_f = [_tr_vs.valve_flow_set(_vd_p, None, -5.0, 0.3, _tr_vs.valve_ua(_vd_p), 0.2, rk) for rk in (None, (1.0, 1.0))]
+R.check("a direct-slab valve's flow set drops with the room heat: (1, 1) kW sits under none",
+        _vd_p.slab_fed_direct and _vd_f[1] < _vd_f[0], f"{_vd_f}")
+
+# Scalar and batch walks agree with room heat, at one sub-step and at many, and the room ends warmer for it.
+_rh_bad, _rh_warm = [], []
+for _rh_plant in ("one zone, valve", "two zones, valve"):
+    for _rh_dt in (0.25, 4.0):
+        _rh_m, _rh_pw = _CmTM(_tr_params(None, **_TR_PLANTS[_rh_plant])), np.full(_TR_W, 3.0)
+        _rh_w = replace(_tr_weather, room_heat_kw=np.full((_TR_W, 2), 0.8))
+        _rh_sc = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _rh_w, dt_hours=_rh_dt)
+        _rh_b = _rh_m.simulate_trajectory_batch(_tr_state(False), _rh_pw[None], _rh_w, dt_hours=_rh_dt)
+        _rh_none = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _tr_weather, dt_hours=_rh_dt)
+        _rh_bad += [(_rh_plant, _rh_dt, k) for i, k in enumerate(("room", "slab", "upper", "lower", "buffer", "refused"))
+                    if not np.array_equal(_rh_sc[i], _rh_b[k][0])]
+        _rh_warm.append(_rh_sc[0][-1] > _rh_none[0][-1] + 1e-3 and (_rh_m._substeps_and_loss(0.0, 0.0, _rh_dt)[0] > 1) == (_rh_dt > 1.0))
+R.check("with room heat the scalar walk equals the batch walk, valved one and two zones, one sub-step and many",
+        not _rh_bad and all(_rh_warm), f"{_rh_bad} {_rh_warm}")
+
+# A metered step and the single-zone valve law take the room heat too.
+_rh_mm = _CmTM(_tr_params(None, **_TR_PLANTS["two zones, valve"]))
+_rh_met = [_rh_mm.simulate_step(_tr_state(False), 3.0, -5.0, 0.0, 0.0, 0.0, 0.25, house_heat_kw=1.0, room_heat_kw=rk)
+           for rk in (None, (0.8, 0.8))]
+R.check("a metered step still warms the zones with room heat",
+        _rh_met[1].upper_floor_temperature + _rh_met[1].lower_floor_temperature
+        > _rh_met[0].upper_floor_temperature + _rh_met[0].lower_floor_temperature + 1e-3,
+        f"{[(s.upper_floor_temperature, s.lower_floor_temperature) for s in _rh_met]}")
+_rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
+_rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
+R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

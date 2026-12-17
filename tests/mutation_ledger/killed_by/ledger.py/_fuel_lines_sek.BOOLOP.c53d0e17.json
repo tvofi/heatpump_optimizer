@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:_fuel_lines_sek BOOLOP c53d0e17",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if name.startswith(FUEL_LINE_PREFIX) and isinstance(entry := lines[name], dict)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if name.startswith(FUEL_LINE_PREFIX) or isinstance(entry := lines[name], dict)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=8."
+}
