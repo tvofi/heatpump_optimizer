@@ -53,8 +53,8 @@ def buffer_presence(config: Mapping[str, Any], p: ThermalParameters) -> str:
     """How the buffer exists on this install.
 
     Absent when no probe is configured and the volume is the model's
-    default: the quick setup's "no buffer" writes no volume, and the options
-    flow stores no default it was not given, so an unset volume and the
+    default. The quick setup's "no buffer" writes no volume, and the options
+    flow stores no default it was not given. So an unset volume and the
     default one are the same stored state (``config_flow._ABSENT_FALLBACKS``).
     A probe means a tank, which at that volume reads as small.
     """
