@@ -5202,4 +5202,64 @@ R.check("HW-N3: a supply probe and no ceiling -- no taper; the COP moves to tank
         and _tt_n3.marginal_cop(-3.0, "dhw", 45.0) == _tt_n3.compute_cop_dhw(-3.0, 55.0)
         and _tt_n3.marginal_cop(-3.0, "dhw", 45.0) < _tt_n3.compute_cop_dhw(-3.0, 45.0))
 
+# (f) evidence is judged at the supply it ran at: the learned offset never enters a known water temperature.
+from heatpump_optimizer import flow_meter as _tt_fm, heat_price as _tt_hp  # noqa: E402
+_tt_fmod = _tt_model(charge_offset_dhw_k=7.0, charge_offset_space_k=6.0, pump_max_outlet_c=60.0)
+R.check("(f) a measured supply S: the space reference is compute_cop_dhw(S), the hot-water reference temperature is S",
+        _tt_fm.space_reference_cop(_tt_fmod, -3.0, True, 52.0) == _tt_fmod.compute_cop_dhw(-3.0, 52.0)
+        == _tt_model().compute_cop_dhw(-3.0, 52.0)
+        and _tt_fm.dhw_reference_temp(_tt_fmod.params, 48.0, True, 52.0) == 52.0)
+R.check("(f) unobserved, or no fresh supply: the hot-water reference is the outlet the plan priced, ceiling included",
+        (_tt_fm.dhw_reference_temp(_tt_fmod.params, 48.0, False, 52.0),
+         _tt_fm.dhw_reference_temp(_tt_fmod.params, 48.0, True, None),
+         _tt_fm.dhw_reference_temp(_tt_fmod.params, 57.0, False, None),
+         _tt_fm.dhw_reference_temp(_tt_model().params, 48.0, False, None)) == (55.0, 55.0, 60.0, 48.0))
+
+# (h) r2-n2: the published hot-water heat price follows the planner's profile, at tank + offset.
+_tt_hpm = _tt_model(dhw_enabled=True, charge_offset_dhw_k=8.0)
+_tt_hpt = np.array([40.0, 45.0, 50.0, 55.0])
+_tt_hpc = _tt_hp.dhw_cops(_tr_dp.DhwPlanner(_tt_hpm, _tr_opt.OptimizationConfig(horizon_hours=1, time_step_minutes=15)),
+                          np.full(4, -3.0), None, _tt_hpt, None)
+R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature",
+        _tt_hpc == [float(_tt_hpm.marginal_cop(-3.0, "dhw", float(t))) for t in _tt_hpt]
+        and _tt_hpc[0] < float(_tt_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_tt_hpc}")
+
+
+# r3-n2: a disinfection above the pump's ceiling. The taper stops the pump's charge at the ceiling, where
+# standby loss still runs, so no pump ramp reaches the top: the walk demands none (no floor the pump cannot
+# hold), and the cycle keeps its top for the disinfection element; without a ceiling the ramp is unchanged.
+def _tt_runup(ceiling):
+    params = replace(_tr_params(None, dhw_enabled=True), charge_offset_dhw_k=10.0, pump_max_outlet_c=ceiling)
+    planner = _tr_dp.DhwPlanner(_CmTM(params), _tr_opt.OptimizationConfig(horizon_hours=24, time_step_minutes=15))
+    horizon = SimpleNamespace(n_steps=96, dt=0.25, outdoor_temps=np.zeros(96), humidity=None)
+    res = planner._dhw_legionella_ceilings(
+        horizon, params=params, draw_rates=np.zeros(96), floor_temps=np.full(96, 40.0), p_dhw_run=2.0,
+        legionella_due=True, legionella_hour=12.0, legionella_step=48)
+    return np.asarray(res.runup_temps[:48], dtype=float), float(res.max_temp[48])
+
+
+_tt_ru55, _tt_ru = _tt_runup(55.0), _tt_runup(None)
+R.check("r3-n2: a ceiling under the disinfection top demands no pump run-up; the cycle keeps its top; no ceiling ramps",
+        not np.any(_tt_ru55[0]) and _tt_ru55[1] == _tt_ru[1] > 55.0 and float(_tt_ru[0][47]) > 55.0,
+        f"ceil {_tt_ru55[0][40:48]} free {_tt_ru[0][40:48]} top {_tt_ru55[1]}")
+R.check("r3-n2: the pump adds no heat to a tank at or above its ceiling (only the pump's share is clipped)",
+        _tt_cap.simulate_dhw_step(56.0, 2.0, 0.0, draw_power=0.0)
+        == _tt_cap.simulate_dhw_step(56.0, 0.0, 0.0, draw_power=0.0)
+        < _tt_free.simulate_dhw_step(56.0, 2.0, 0.0, draw_power=0.0))
+
+# r3-n3: a long approach (supply still under the tank) and cooling give no sample; only a charge past the tank does.
+_tt_ap = _tt_fl.FlowCurveBias()
+for _tt_sup in (30.0, 35.0, 40.0, 44.0, 45.9, 47.0, 52.0, 56.0, 57.0, 58.0, 58.0):
+    _tt_ap.observe_temps(_tt_sup)
+    _tt_ap.fold_charge(1.0, 0.25, None, 46.0, None)
+_tt_ap.observe_temps(20.0)
+_tt_ap.fold_charge(0.0, 0.25, 24.0, None, None)  # cooling: supply under the buffer
+R.check("r3-n3: approach samples under the tank and a cooling interval are dropped; the median is the charge's",
+        (_tt_ap.charge_dhw.samples, _tt_ap.charge_space.samples, _tt_ap.charge_dhw.offset_k(10.0))
+        == ([1.0, 6.0, 10.0, 11.0, 12.0, 12.0], [], 10.5), f"{_tt_ap.charge_dhw.samples}")
+
+# D12: no throttling valve -- the space COP ignores the buffer, so the offset changes nothing.
+R.check("D12 valve absent: the unthrottled space COP is the same at every charging offset",
+        len({_tt_model(charge_offset_space_k=k).marginal_cop(-3.0, "buffer", 45.0) for k in (0.0, 5.0, 12.0)}) == 1)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
