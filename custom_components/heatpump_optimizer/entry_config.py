@@ -349,7 +349,6 @@ class EntryConfig(Mapping[str, Any]):
     scenario_scale: float = _key(const.DEFAULT_SCENARIO_SCALE, finite_float)
     scenario_offset: float = _key(const.DEFAULT_SCENARIO_OFFSET, finite_float)
     scenario_currency_factor: float = _key(const.DEFAULT_SCENARIO_CURRENCY_FACTOR, _nonzero_number)
-
     # A fraction this version cannot read caps nothing: None, not the default.
     silent_mode_power_fraction: float | None = _key(const.DEFAULT_SILENT_MODE_FRACTION, _refused_number)
     space_setpoint_high_limit_c: float | None = _key(None, _refused_number)
@@ -401,7 +400,6 @@ class EntryConfig(Mapping[str, Any]):
     room_source_b_zone: str = _rs_zone_slot()
     scenario_source: str = _key(const.DEFAULT_SCENARIO_SOURCE, _one_of(frozenset(const.SCENARIO_SOURCES)))
     scenario_template: str = _key(const.DEFAULT_SCENARIO_TEMPLATE, _one_of(frozenset(const.SCENARIO_TEMPLATES)))
-
     @classmethod
     def from_mapping(cls, merged: Mapping[str, Any]) -> EntryConfig:
         """Parse ``merged``: an absent key is its default, a present one its parse.
