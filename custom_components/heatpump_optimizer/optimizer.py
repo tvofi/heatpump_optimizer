@@ -1248,10 +1248,7 @@ def _reference_cop(
     """The COP the reference's step prices its draw at, as the step does:
     behind a valve the tank is the flow temperature."""
     valved = mixing_valve.is_throttling(model.params.mixing_valve_mode)
-    return model.compute_cop(
-        outdoor_temp, humidity=humidity,
-        flow_temp=state.buffer_tank_temperature if valved else None,
-    )
+    return model.marginal_cop(outdoor_temp, "buffer", state.buffer_tank_temperature if valved else None, humidity)
 
 
 def _thermostat_demand_two_zone(

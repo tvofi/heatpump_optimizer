@@ -241,6 +241,7 @@ from .fabric_learning import (
 )
 from . import circulation
 from . import cop_law
+from .valve_store import charging_outlet_c
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
@@ -4516,7 +4517,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 * max(0.5 * (t + params.dhw_min_temp) - params.dhw_store.ambient_c, 0.0)
                 * 24.0
             )
-            cop = max(float(self._thermal_model.compute_cop_dhw(outdoor, t)), 0.5)
+            cop = max(float(self._thermal_model.marginal_cop(outdoor, "dhw", t)), 0.5)
             cost_day = mean_price * power_for_heat_per_cop_kw(
                 params, (standby_kwh + draw_day_kwh) / cop, hours=24.0)
             # Can a tank at this setpoint cover the heaviest window from
@@ -5315,9 +5316,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         duty = heat_energy.cop_duty(a, self._COP_CURVE_SHARE)
         if duty == heat_energy.SPACE:
             return space_ref
-        if duty == heat_energy.DHW:
-            tank = float(ctx._current_state.dhw_temperature)
-            return self._thermal_model.compute_cop_dhw(outdoor, tank), True, tank
+        if duty == heat_energy.DHW:  # judged at the supply it ran at, else the outlet the plan priced
+            p, supply = self._thermal_model.params, bias.last_supply_c
+            at = supply if supply is not None and (heat_kw is not None or bias.cop_reading is not None) else charging_outlet_c(
+                float(ctx._current_state.dhw_temperature), p.charge_offset_dhw_k, p.pump_max_outlet_c)
+            return self._thermal_model.compute_cop_dhw(outdoor, at), True, at
         return None, False, None
     def _learn_measured_cop(self, draw: draw_range.DrawRange | None = None) -> None:
         """Fold this interval into the COP learner (``draw``: the running-draw evidence), unless it is turned

@@ -55,10 +55,10 @@ from .thermal_model import (
     _step_humidity,
     dhw_coil_draw_reduction,
     dhw_draw_scale,
-    added_power_for_heat_per_cop_kw,
-    delivered_heat_kw,
+    dhw_added_power_kw,
+    dhw_heat_kw,
+    dhw_power_kw,
     heat_per_cop_kw,
-    power_for_heat_per_cop_kw,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -452,10 +452,8 @@ class DhwPlanner:
         # standby, the behaviour the demand time frames exist to avoid.
         p = self.model.params
         cop_dhw = max(
-            self.model.compute_cop_dhw(
-                float(np.mean(outdoor_temps)), dhw_setpoint,
-                humidity=_mean_humidity(humidity),
-            ),
+            self.model.marginal_cop(
+                float(np.mean(outdoor_temps)), "dhw", dhw_setpoint, _mean_humidity(humidity)),
             1e-3,
         )
         store = p.dhw_store
@@ -463,7 +461,7 @@ class DhwPlanner:
         # The reference house has no wood side, so no refill coil: whatever the
         # coil saves counts in the saving (owner ruling, 2026-11-04).
         baseline_dhw = np.full(
-            n_steps, power_for_heat_per_cop_kw(p, (p.dhw_draw_power + standby_loss) / cop_dhw))
+            n_steps, dhw_power_kw(p, dhw_setpoint, (p.dhw_draw_power + standby_loss) / cop_dhw))
         # All three figures are piecewise in the PV surplus, like the objective.
         # The baseline house would self-consume the same sun, so pricing only
         # the optimized plan that way would manufacture fictitious savings.
@@ -725,13 +723,11 @@ class DhwPlanner:
                 # m+1 is step m+1's own weather and draw, not step m's.
                 nxt = m + 1
                 cop = max(
-                    self.model.compute_cop_dhw(
-                        float(outdoor_temps[nxt]), need,
-                        humidity=_step_humidity(humidity, nxt),
-                    ),
+                    self.model.marginal_cop(
+                        float(outdoor_temps[nxt]), "dhw", need, _step_humidity(humidity, nxt)),
                     0.5,
                 )
-                rise = delivered_heat_kw(params, cop, p_dhw_run) * dt / c_dhw
+                rise = dhw_heat_kw(params, cop, need, heat_per_cop_kw(params, p_dhw_run)) * dt / c_dhw
                 drawn = (float(draw_rates[nxt]) - _exo_at(exo_kw, nxt)) * dt / c_dhw
                 need = (need + drawn - gain - rise) / max(decay, 1e-6)
                 if need > boost_top:
@@ -1327,10 +1323,8 @@ class DhwPlanner:
             [
                 max(
                     1.0,
-                    self.model.compute_cop_dhw(
-                        float(outdoor_temps[i]), float(tank_temps[i]),
-                        humidity=_step_humidity(humidity, i),
-                    ),
+                    self.model.marginal_cop(
+                        float(outdoor_temps[i]), "dhw", float(tank_temps[i]), _step_humidity(humidity, i)),
                 )
                 for i in range(len(outdoor_temps))
             ]
@@ -1418,10 +1412,8 @@ class DhwPlanner:
 
         # COP is temperature dependent; solve once against the requirement
         # level, then re-solve against the trajectory the first pass produced.
-        cop = self._dhw_cop_profile(
-            outdoor_temps,
-            np.maximum(requirement, ctx.store.store_temp_for_tap(params.dhw_min_temp)), humidity
-        )
+        cop_temps = np.maximum(requirement, ctx.store.store_temp_for_tap(params.dhw_min_temp))
+        cop = self._dhw_cop_profile(outdoor_temps, cop_temps, humidity)
 
         # --- Capacity contention with space heating -------------------------
         # Without this the DHW plan happily fills the cheapest hours right up
@@ -1458,7 +1450,7 @@ class DhwPlanner:
 
         best: np.ndarray | None = None
         for _ in range(2):
-            energy_max = np.maximum(cop * heat_per_cop_kw(params, p_dhw_max) * dt, 1e-9)
+            energy_max = np.maximum(dhw_heat_kw(params, cop, cop_temps, heat_per_cop_kw(params, p_dhw_max)) * dt, 1e-9)
             # Shortfall slack keeps the program feasible when the requirement
             # simply cannot be met (cold start, undersized pump).
             objective = np.concatenate(
@@ -1521,7 +1513,7 @@ class DhwPlanner:
                 return best
             energy = np.asarray(solution[:n_steps], dtype=float)
             best = np.clip(
-                power_for_heat_per_cop_kw(params, energy / (cop * dt)), 0.0, p_dhw_max
+                dhw_power_kw(params, cop_temps, energy / (cop * dt)), 0.0, p_dhw_max
             )
 
             # Refine the COP estimate against the tank temperatures this plan
@@ -1530,7 +1522,7 @@ class DhwPlanner:
             refined = self._dhw_cop_profile(outdoor_temps, temps[:-1], humidity)
             if np.allclose(refined, cop, rtol=0.02):
                 break
-            cop = refined
+            cop, cop_temps = refined, temps[:-1]
 
         return best
 
@@ -1749,8 +1741,8 @@ class DhwPlanner:
                     ),
                     0.5,
                 )
-                needed = added_power_for_heat_per_cop_kw(
-                    params, plan[j], float(deficit[b]) * c_dhw / max(dt * cop_j, 1e-6))
+                needed = dhw_added_power_kw(
+                    params, float(temps[j]), plan[j], float(deficit[b]) * c_dhw / max(dt * cop_j, 1e-6))
                 # The room bound is sized against the HIGHEST COP that could
                 # apply at this step, not the marginal one used to size the
                 # need: the simulation delivers `compute_cop_dhw` thermal kWh
@@ -1759,13 +1751,11 @@ class DhwPlanner:
                 # respect.
                 cop_room = max(
                     cop_j,
-                    self.model.compute_cop_dhw(
-                        float(outdoor_temps[j]), float(temps[j]),
-                        humidity=_step_humidity(humidity, j),
-                    ),
+                    self.model.marginal_cop(
+                        float(outdoor_temps[j]), "dhw", float(temps[j]), _step_humidity(humidity, j)),
                 )
-                room_kw = added_power_for_heat_per_cop_kw(
-                    params, plan[j], float(room_c[j_local]) * c_dhw / max(dt * cop_room, 1e-6))
+                room_kw = dhw_added_power_kw(
+                    params, float(temps[j]), plan[j], float(room_c[j_local]) * c_dhw / max(dt * cop_room, 1e-6))
                 add = min(
                     float(np.clip(needed, min_run_power, headroom[j_local])),
                     room_kw,
@@ -1855,10 +1845,7 @@ class DhwPlanner:
 
         for i in range(len(plan)):
             cop = max(
-                self.model.compute_cop_dhw(
-                    float(outdoor_temps[i]), temp,
-                    humidity=_step_humidity(humidity, i),
-                ),
+                self.model.marginal_cop(float(outdoor_temps[i]), "dhw", temp, _step_humidity(humidity, i)),
                 0.1,
             )
             # Headroom in kW electrical: how much may be delivered this step
@@ -1894,9 +1881,7 @@ class DhwPlanner:
             q_loss = ua * (temp - store.ambient_c)
             headroom_c = float(ceiling[i]) - temp
             exo_i = _exo_at(exo_kw, i)
-            allowed = power_for_heat_per_cop_kw(
-                params, (headroom_c * capacity / dt + q_draw + q_loss - exo_i) / cop
-            )
+            allowed = dhw_power_kw(params, temp, (headroom_c * capacity / dt + q_draw + q_loss - exo_i) / cop)
             plan[i] = float(np.clip(plan[i], 0.0, max(0.0, allowed)))
 
             # Stepped through the same simulation the planners use, so the
@@ -1904,7 +1889,7 @@ class DhwPlanner:
             temp = float(
                 self.model.simulate_dhw_step(
                     dhw_temp=temp,
-                    dhw_power_thermal=delivered_heat_kw(params, cop, plan[i]),
+                    dhw_power_thermal=dhw_heat_kw(params, cop, temp, heat_per_cop_kw(params, plan[i])),
                     hour_of_day=0.0,
                     dt_hours=dt,
                     draw_power=float(draw_rates[i]),
@@ -2157,14 +2142,12 @@ class DhwPlanner:
             for j in candidates:
                 cop = max(
                     1.0,
-                    self.model.compute_cop_dhw(
-                        float(outdoor_temps[j]), float(requirement[k]),
-                        humidity=_step_humidity(humidity, j),
-                    ),
+                    self.model.marginal_cop(
+                        float(outdoor_temps[j]), "dhw", float(requirement[k]), _step_humidity(humidity, j)),
                 )
-                spare_thermal_kwh = (
-                    heat_per_cop_kw(params, p_dhw_max) - heat_per_cop_kw(params, plan[j])
-                ) * cop * dt
+                full, now = (dhw_heat_kw(params, 1.0, float(temps[j]), heat_per_cop_kw(params, q))
+                             for q in (p_dhw_max, plan[j]))
+                spare_thermal_kwh = (full - now) * cop * dt
                 # Heat added at step j raises every later tank temperature, so
                 # the ceiling has to be respected across the whole stretch the
                 # heat is stored for — not just at step j. With a per-step
@@ -2183,7 +2166,7 @@ class DhwPlanner:
                 )
                 if take <= 1e-6:
                     continue
-                plan[j] += added_power_for_heat_per_cop_kw(params, plan[j], take / (cop * dt))
+                plan[j] += dhw_added_power_kw(params, float(temps[j]), plan[j], take / (cop * dt))
                 # Never plan a run below the pump's practical minimum: a
                 # fraction of a kW cannot be delivered by an on/off DHW valve.
                 if 0.0 < plan[j] < min_run_power:

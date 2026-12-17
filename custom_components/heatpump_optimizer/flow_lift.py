@@ -37,6 +37,7 @@ from typing import Any
 import numpy as np
 
 from .const import (
+    CONF_DHW_COMBI_TANK_ENABLED,
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
 )
@@ -270,3 +271,76 @@ class FlowCurveBias:
         )
         learner.samples = samples
         return learner
+
+
+#: The space charging offset's prior, K: the outlet over the buffer it charges,
+#: where a supply probe exists but has not yet given FLOW_BIAS_MIN_SAMPLES samples.
+#: With no supply probe the offset is 0 (the owner's ruling OD1): an unmeasured
+#: spread is not priced.
+CHARGE_OFFSET_SPACE_PRIOR_K = 5.0
+#: Hot water through a jacket or coil (a separate tank, a wood coil): the usual
+#: exchanger approach at rated heat, K. A combi store is charged directly and takes
+#: the space prior.
+CHARGE_OFFSET_COIL_PRIOR_K = 10.0
+#: The learned offsets' bounds, K: the space and the hot-water median.
+CHARGE_OFFSET_SPACE_MAX_K = 15.0
+CHARGE_OFFSET_DHW_MAX_K = 25.0
+#: A hot-water sample with the supply this close to the pump's maximum outlet,
+#: K, is dropped: the outlet is held at the ceiling there, not at an offset.
+CHARGE_CEILING_BAND_K = 2.0
+#: How many recent samples the median is taken over: a day of 15-minute cycles.
+CHARGE_OFFSET_WINDOW = 96
+
+
+def charge_offset_priors(config: Any, ceiling_c: float | None) -> tuple[float, float]:
+    """``(space, hot water)`` charging offsets, K, before any sample.
+
+    Both 0 with no supply probe, but a configured pump ceiling opts the hot
+    water into the taper at its documented default."""
+    supply = bool(config.get(CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY))
+    space = CHARGE_OFFSET_SPACE_PRIOR_K if supply else 0.0
+    if not supply and ceiling_c is None:
+        return space, 0.0
+    combi = bool(config.get(CONF_DHW_COMBI_TANK_ENABLED, False))
+    return space, CHARGE_OFFSET_SPACE_PRIOR_K if combi else CHARGE_OFFSET_COIL_PRIOR_K
+
+
+@dataclass
+class ChargeOffset:
+    """The pump's outlet above the store it charges, learned as the median of
+    (supply - store) over charging samples; the prior below
+    FLOW_BIAS_MIN_SAMPLES of them."""
+
+    max_k: float
+    samples: list[float] = field(default_factory=list)
+
+    def observe(self, supply: float | None, store: float | None, returned: float | None = None,
+                ceiling_c: float | None = None) -> None:
+        """Fold one charging sample. Dropped: a missing or non-finite reading,
+        a supply not above the return (the pump is not delivering), and a
+        supply within CHARGE_CEILING_BAND_K of the pump's ceiling."""
+        if supply is None or store is None or not np.isfinite(supply) or not np.isfinite(store):
+            return
+        if returned is not None and not supply > returned:
+            return
+        if ceiling_c is not None and supply >= ceiling_c - CHARGE_CEILING_BAND_K:
+            return
+        self.samples = (self.samples + [float(supply) - float(store)])[-CHARGE_OFFSET_WINDOW:]
+
+    def offset_k(self, prior_k: float) -> float:
+        """The learned median, clipped to [0, max_k]; ``prior_k`` until enough samples."""
+        if len(self.samples) < FLOW_BIAS_MIN_SAMPLES:
+            return prior_k
+        return float(np.clip(np.median(self.samples), 0.0, self.max_k))
+
+    def as_dict(self) -> list[float]:
+        """The sample window, rounded, for the learning store."""
+        return [round(x, 3) for x in self.samples]
+
+    def restore(self, data: Any) -> None:
+        """Load a stored window; anything unusable leaves the learner empty."""
+        try:
+            got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
+        except (TypeError, ValueError):
+            return
+        self.samples = [x for x in got if np.isfinite(x)]

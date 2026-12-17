@@ -28,6 +28,36 @@ def buffer_capacity(p: ThermalParameters) -> float:
 
 
 
+#: A charging offset below this, kelvin, prices the store itself: a learner
+#: with no evidence, or an install with no supply probe, reads 0 and every
+#: price is the one before the outlet law existed (R11-OWNER-TWO-TANK-COUPLING-COP).
+CHARGE_OFFSET_MIN_K = 0.5
+
+
+def charging_outlet_c(store_c: Any, offset_k: float, ceiling_c: float | None = None) -> Any:
+    """The pump's outlet while it charges a store at ``store_c``, degC:
+    the store plus the charging offset, never above the pump's maximum
+    outlet where one is configured. Elementwise, so the batch twin's rows
+    take the scalar step's own float."""
+    if not offset_k >= CHARGE_OFFSET_MIN_K:
+        return store_c
+    outlet = store_c + offset_k
+    return outlet if ceiling_c is None else np.minimum(outlet, ceiling_c)
+
+
+def dhw_heat_cap_kw(full_kw: Any, temp_c: Any, offset_k: float, ceiling_c: float | None) -> Any | None:
+    """The most heat a hot-water charge puts into a tank at ``temp_c``, kW.
+
+    A heat exchanger of conductance ``full_kw / offset_k`` (the pump's full
+    heat across its charging offset) between the tank and an outlet held at
+    the ceiling: the charge slows above ``ceiling - offset`` and stops at the
+    ceiling. ``full_kw`` may be the heat per unit of COP, which the taper
+    scales alike. ``None`` with no ceiling or no offset: nothing tapers."""
+    if ceiling_c is None or not offset_k >= CHARGE_OFFSET_MIN_K:
+        return None
+    return np.maximum(full_kw * (ceiling_c - temp_c) / offset_k, 0.0)
+
+
 def valve_ua(p: ThermalParameters) -> float:
     """Every emitter's conductance behind a valve, kW/K, backed out of the
     nameplate output at the design flow-to-zone difference."""

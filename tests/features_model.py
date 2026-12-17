@@ -5106,4 +5106,100 @@ R.check("emitter floor: a fired room source moves the unsensed slab estimate, a 
             and abs(_ef[(lay, "fired")] - _ef[(lay, "removed")]) > 1e-6
             for lay in ("slab_shunt", "valve_upper_direct_slab")), f"{_ef}")
 
+# R11-OWNER-TWO-TANK-COUPLING-COP part 1 (owner order 2026-12-15, design 62a8dc6759): one charging law
+# at the pump outlet -- a store is priced at store + charging offset, capped at the pump's maximum outlet,
+# and every hot-water power<->heat conversion runs through one forward/inverse pair bounded by the taper.
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP: the charging law at the pump outlet")
+from heatpump_optimizer import flow_lift as _tt_fl, thermal_model as _tt_tm  # noqa: E402
+from heatpump_optimizer import valve_store as _tt_vs  # noqa: E402
+
+
+def _tt_model(**over):
+    p = _tt_tm.ThermalParameters()
+    for k, v in over.items():
+        setattr(p, k, v)
+    return _tt_tm.ThermalModel(p)
+
+
+# (b) the COP of a throttled buffer falls as the charging offset rises; perturbation: price at the tank.
+_tt_b = [_tt_model(cop_flow_carnot=True, charge_offset_space_k=k).marginal_cop(-3.0, "buffer", 45.0)
+         for k in (0.0, 4.1, 10.0)]
+R.check("(b) a throttled buffer's COP falls as the measured supply-over-tank offset rises",
+        _tt_b[0] > _tt_b[1] > _tt_b[2], f"{_tt_b}")
+_tt_bm = _tt_model(cop_flow_carnot=True, charge_offset_space_k=7.0, pump_max_outlet_c=50.0)
+_tt_bt = np.array([30.0, 41.0, 45.0, 60.0])
+R.check("(b) the batch twin prices each tank at the scalar step's outlet, bit for bit, the ceiling included",
+        [float(x) for x in _tt_bm._batch_cop(-3.0, None, _tt_bt, True)]
+        == [_tt_bm.marginal_cop(-3.0, "buffer", float(t)) for t in _tt_bt],
+        f"{_tt_bm._batch_cop(-3.0, None, _tt_bt, True)}")
+R.check("(b) the outlet: store plus offset, capped at the ceiling; under 0.5 K the store itself",
+        (_tt_vs.charging_outlet_c(45.0, 4.1), _tt_vs.charging_outlet_c(45.0, 4.1, 47.0),
+         _tt_vs.charging_outlet_c(45.0, 0.4, 40.0)) == (49.1, 47.0, 45.0))
+# OD1 (ruled): no supply probe prices the store; a probe takes the 5 K prior, and the hot water its own.
+_tt_pr = {name: _tt_fl.charge_offset_priors(cfg, ceil) for name, cfg, ceil in (
+    ("none", {}, None), ("supply", {"heat_pump_supply_temp_entity": "sensor.s"}, None),
+    ("ceiling", {}, 61.0), ("combi", {"dhw_combi_tank_enabled": True}, 61.0))}
+R.check("priors: no probe and no ceiling 0/0; a probe 5/10; a ceiling alone 0/10; a combi store 0/5",
+        _tt_pr == {"none": (0.0, 0.0), "supply": (5.0, 10.0), "ceiling": (0.0, 10.0), "combi": (0.0, 5.0)},
+        f"{_tt_pr}")
+_tt_lo = _tt_fl.ChargeOffset(max_k=25.0)
+for _tt_s in (55.0, 56.0, 50.0, 60.5, 57.0, 58.0, 59.0):  # tank 46; the 60.5 sits in the ceiling band
+    _tt_lo.observe(_tt_s, 46.0, ceiling_c=62.0)
+_tt_lo.observe(52.0, 46.0, returned=53.0)  # supply not above the return: dropped
+R.check("learner: the median of supply - tank, the ceiling band and a supply below its return dropped, prior below 5",
+        (_tt_fl.ChargeOffset(max_k=25.0).offset_k(10.0), len(_tt_lo.samples), _tt_lo.offset_k(10.0)) == (10.0, 6, 10.5),
+        f"{_tt_lo.samples}")
+
+# (c) a jacket tank with a ceiling: the rise slows above ceiling - offset and stops at the ceiling.
+_tt_kw = dict(dhw_enabled=True, max_electrical_power=2.0, charge_offset_dhw_k=10.0)
+_tt_n = 48
+_tt_sched, _tt_out, _tt_draw = np.full(_tt_n, 2.0), np.full(_tt_n, -3.0), np.zeros(_tt_n)
+_tt_cap = _tt_model(pump_max_outlet_c=55.0, **_tt_kw)  # below the 60 C rating
+_tt_free = _tt_model(**_tt_kw)
+_tt_ct = _tt_cap.simulate_dhw_only(30.0, _tt_sched, _tt_out, _tt_draw)
+_tt_ft = _tt_free.simulate_dhw_only(30.0, _tt_sched, _tt_out, _tt_draw)
+_tt_rise = np.diff(_tt_ct)
+_tt_knee = int(np.argmax(_tt_ct[:-1] > 45.0))
+R.check("(c) below the knee the capped tank rises as the uncapped one; above it the rise slows and stops under the ceiling",
+        np.allclose(_tt_ct[:_tt_knee + 1], _tt_ft[:_tt_knee + 1]) and _tt_rise[_tt_knee + 1] < _tt_rise[_tt_knee - 1]
+        and float(np.max(_tt_ct)) <= 55.0 + 1e-9 and float(np.max(_tt_ft)) > 55.0 and _tt_rise[-1] < 0.25,
+        f"knee={_tt_knee} temps={np.round(_tt_ct, 2)}")
+_tt_k = _tt_knee - 2
+_tt_ref = _tt_ct.copy()
+_tt_ref[_tt_k + 1:] = 0.0
+_tt_cap.extend_dhw_temps(_tt_ref, _tt_k, _tt_sched, _tt_out, _tt_draw)
+_tt_walk = [30.0]
+for _i in range(_tt_n):  # the forward law step by step, as the plan's clamp steps it
+    _tt_walk.append(_tt_cap.simulate_dhw_step(
+        _tt_walk[-1], _tt_tm.dhw_charge_kw(_tt_cap, _tt_walk[-1], 2.0, -3.0), 0.0, draw_power=0.0))
+R.check("(c) refresh leg: the refresh from mid-horizon and the published trajectory equal the forward law's walk",
+        float(np.max(np.abs(_tt_ref - np.array(_tt_walk)))) < 1e-9 and float(np.max(np.abs(_tt_ct - np.array(_tt_walk)))) < 1e-9,
+        f"{np.max(np.abs(_tt_ref - np.array(_tt_walk)))}")
+_tt_cop = _tt_cap.marginal_cop(-3.0, "dhw", 52.0)
+_tt_capc = _tt_tm.dhw_cap_per_cop_kw(_tt_cap.params, 52.0)
+_tt_pw = _tt_tm.dhw_power_kw(_tt_cap.params, 52.0, 2.0 * _tt_capc)
+R.check("(c) inverse leg: asking past the taper buys the power that delivers exactly the taper",
+        abs(float(_tt_tm.dhw_heat_kw(_tt_cap.params, _tt_cop, 52.0, _tt_tm.heat_per_cop_kw(_tt_cap.params, _tt_pw)))
+            - _tt_cop * _tt_capc) < 1e-12 and _tt_pw < 2.0, f"{_tt_pw}")
+
+# (h) null controls HW-N1/N2/N3 (design section 8).
+_tt_n1 = _tt_tm.ThermalModel(_tt_tm.ThermalParameters.from_config({}))
+_tt_n1t = _tt_n1.simulate_dhw_only(30.0, _tt_sched, _tt_out, _tt_draw)
+_tt_old = [30.0]
+for _i in range(_tt_n):  # the law before this change: the tank's own COP at full pump heat
+    _tt_old.append(_tt_n1.simulate_dhw_step(_tt_old[-1], _tt_n1.compute_cop_dhw(-3.0, _tt_old[-1])
+                                            * _tt_tm.heat_per_cop_kw(_tt_n1.params, 2.0), 0.0, draw_power=0.0))
+R.check("HW-N1: no supply probe and no ceiling -- offsets 0, no taper, the trajectory bit for bit the old law's",
+        (_tt_n1.params.charge_offset_dhw_k, _tt_n1.params.charge_offset_space_k, _tt_n1.params.pump_max_outlet_c,
+         _tt_tm.dhw_cap_per_cop_kw(_tt_n1.params, 50.0)) == (0.0, 0.0, None, None)
+        and [float(x) for x in _tt_n1t] == _tt_old, f"{_tt_n1t[:4]} {_tt_old[:4]}")
+_tt_n2 = _tt_model(pump_max_outlet_c=61.0, **_tt_kw)
+R.check("HW-N2: with a ceiling, a tank at or below ceiling - offset charges at full pump heat (the cap never binds)",
+        all(float(_tt_tm.dhw_heat_kw(_tt_n2.params, 2.5, t, 2.0)) == 2.5 * 2.0 for t in (30.0, 45.0, 51.0)))
+_tt_n3 = _tt_model(**_tt_kw)
+R.check("HW-N3: a supply probe and no ceiling -- no taper; the COP moves to tank + offset (OD2)",
+        _tt_tm.dhw_cap_per_cop_kw(_tt_n3.params, 58.0) is None
+        and _tt_n3.marginal_cop(-3.0, "dhw", 45.0) == _tt_n3.compute_cop_dhw(-3.0, 55.0)
+        and _tt_n3.marginal_cop(-3.0, "dhw", 45.0) < _tt_n3.compute_cop_dhw(-3.0, 45.0))
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

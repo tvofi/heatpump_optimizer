@@ -48,7 +48,7 @@ from .valve_store import (
     MeteredStep, SecondSource, SourceStep, buffer_capacity, lift_delivery, metered_step, single_valve_rates,
     source_lifts, source_steps, source_track, two_tank_active, two_zone_flow_set, two_zone_lift,
     two_zone_uas, valve_flow_set,
-    valve_ua,
+    valve_ua, charging_outlet_c, dhw_heat_cap_kw,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
 from .const import (
@@ -116,7 +116,7 @@ from .const import (
     HEAT_LOSS_MAX_SOLAR_W_M2,
     topology_layout_valid,
 )
-from .flow_lift import FLOW_SUPPLY_MAX_C, curve_supply_temp
+from .flow_lift import FLOW_SUPPLY_MAX_C, charge_offset_priors, curve_supply_temp
 from .entry_config import EntryConfig
 from .const import finite_float
 from .wood_fuel import wood_furnace_on
@@ -451,6 +451,13 @@ class ThermalParameters:
     flow_curve_cop: bool = False
     flow_curve_bias: float = 0.0  # K, pushed per cycle by the coordinator
     flow_curve_indoor_target: float = 21.0  # °C, the curve's indoor target
+    #: The pump's outlet above the store it charges, K (``valve_store.charging_outlet_c``):
+    #: the space buffer's and the hot-water tank's, priors from ``flow_lift.charge_offset_priors``,
+    #: learned values pushed per cycle by the coordinator; 0 prices the store itself.
+    charge_offset_space_k: float = 0.0
+    charge_offset_dhw_k: float = 0.0
+    #: The pump's maximum outlet temperature, °C, a machine rating; None: no ceiling.
+    pump_max_outlet_c: float | None = None
     inter_zone_transfer: float = DEFAULT_INTER_ZONE_TRANSFER  # kW/°C
     radiator_power_fraction: float = DEFAULT_RADIATOR_POWER_FRACTION  # 0-1
     #: Share of the heated area on the upper floor; splits internal gains.
@@ -1120,6 +1127,9 @@ class ThermalParameters:
         )
 
         values["two_zone_enabled"] = two_zone_from_config(config)
+        values["pump_max_outlet_c"] = finite_float(config.get(const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP))
+        values["charge_offset_space_k"], values["charge_offset_dhw_k"] = charge_offset_priors(
+            config, values["pump_max_outlet_c"])
         values["dhw_enabled"] = dhw_enabled_from_config(config)
 
         # Demand windows: fall back to the default schedule when the stored
@@ -2246,9 +2256,10 @@ def dhw_charge_kw(
     humidity: float | None = None,
 ) -> float:
     """The heat a DHW draw of ``dhw_power_kw`` puts into a store at ``temp``,
-    at the DHW COP: the charge term of the separate tank and the combi store."""
-    cop = model.compute_cop_dhw(outdoor_temp, temp, humidity=humidity)
-    return float(cop * heat_per_cop_kw(model.params, dhw_power_kw))
+    at the DHW COP at the pump's outlet, bounded by the taper (:func:`dhw_heat_kw`):
+    the charge term of the separate tank and the combi store."""
+    cop = model.marginal_cop(outdoor_temp, "dhw", temp, humidity)
+    return float(dhw_heat_kw(model.params, cop, temp, heat_per_cop_kw(model.params, dhw_power_kw)))
 
 
 def combi_dhw_net_series(
@@ -2644,6 +2655,41 @@ def added_power_for_heat_per_cop_kw(
         return heat_per_cop
     return power_for_heat_per_cop_kw(
         params, heat_per_cop_kw(params, power_kw) + heat_per_cop) - power_kw
+
+
+def dhw_cap_per_cop_kw(params: ThermalParameters, temp: Any) -> Any | None:
+    """The hot-water charge's taper at the pump's maximum outlet, as heat per
+    unit of COP (``valve_store.dhw_heat_cap_kw`` at the pump's full draw; the
+    COP cancels), or ``None`` where nothing tapers. Every hot-water power<->heat
+    conversion takes it through the three functions below and nowhere else."""
+    if params.pump_max_outlet_c is None:
+        return None
+    return dhw_heat_cap_kw(heat_per_cop_kw(params, params.max_electrical_power), temp,
+                           params.charge_offset_dhw_k, params.pump_max_outlet_c)
+
+
+def dhw_heat_kw(params: ThermalParameters, cop: Any, temp: Any, heat_per_cop: Any) -> Any:
+    """The forward hot-water charge law: the heat ``heat_per_cop`` puts into a
+    tank at ``temp`` at ``cop``, bounded by the taper; ``cop * heat_per_cop`` bit
+    for bit where nothing tapers."""
+    cap = dhw_cap_per_cop_kw(params, temp)
+    return cop * (heat_per_cop if cap is None else np.minimum(heat_per_cop, cap))
+
+
+def dhw_power_kw(params: ThermalParameters, temp: Any, heat_per_cop: Any) -> Any:
+    """The inverse: the draw for a heat per unit of COP at ``temp``; asking past
+    the taper buys only the taper, so no plan books a charge that ends short."""
+    cap = dhw_cap_per_cop_kw(params, temp)
+    return power_for_heat_per_cop_kw(params, heat_per_cop if cap is None else np.minimum(heat_per_cop, cap))
+
+
+def dhw_added_power_kw(params: ThermalParameters, temp: Any, power_kw: Any, heat_per_cop: Any) -> Any:
+    """The inverse for a top-up of a step already at ``power_kw``: the increment
+    buys only the room left under the taper."""
+    cap = dhw_cap_per_cop_kw(params, temp)
+    if cap is not None:
+        heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - heat_per_cop_kw(params, power_kw), 0.0))
+    return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop)
 
 
 def delivered_heat_kw(params: ThermalParameters, cop: Any, electrical_power: Any) -> Any:
@@ -3312,16 +3358,16 @@ class ThermalModel:
         a no-op whenever no valve throttles, so unthrottled paths return the
         plain curve bit for bit.
         """
+        p = self.params
         if store == "dhw":
+            tank = store_temp if store_temp is not None else p.dhw_setpoint
             return self.compute_cop_dhw(
-                outdoor_temp,
-                store_temp if store_temp is not None else self.params.dhw_setpoint,
+                outdoor_temp, charging_outlet_c(tank, p.charge_offset_dhw_k, p.pump_max_outlet_c),
                 humidity=humidity,
             )
-        if store == "buffer":
-            return self.compute_cop(
-                outdoor_temp, humidity=humidity, flow_temp=store_temp
-            )
+        if store == "buffer" and store_temp is not None:
+            return self.compute_cop(outdoor_temp, humidity=humidity, flow_temp=charging_outlet_c(
+                store_temp, p.charge_offset_space_k, p.pump_max_outlet_c))
         return self.compute_cop(outdoor_temp, humidity=humidity)
 
     def compute_cop_dhw(
@@ -3576,6 +3622,10 @@ class ThermalModel:
         """
         q_draw = self.dhw_draw_rate(hour_of_day) if draw_power is None else draw_power
         store = self.params.dhw_store if store is None else store
+        ceiling = self.params.pump_max_outlet_c
+        if ceiling is not None and dhw_power_thermal > 0.0:  # the pump never lifts the tank past its outlet
+            dhw_power_thermal = min(dhw_power_thermal, max(ceiling - dhw_temp, 0.0)
+                                    * store.capacity_kwh_per_c / max(dt_hours, 1e-6))
         (new_temp, self._step_dhw_refused, self._step_dhw_floor_injected,
          self._step_dhw_draw_kw) = store_step(
             store, dhw_temp,
@@ -3631,16 +3681,13 @@ class ThermalModel:
         outdoor = np.asarray(outdoor_temps, dtype=float)
         draws = np.asarray(draw_rates, dtype=float)
         temp = float(temps[from_step])
-        compute_cop = self.compute_cop_dhw
         simulate_step = self.simulate_dhw_step
         store = self.params.dhw_store
         for i in range(from_step, heat_per_cop.size):
-            cop = compute_cop(
-                outdoor[i], temp, humidity=None if humidity is None else humidity[i]
-            )
+            cop = self.marginal_cop(outdoor[i], "dhw", temp, None if humidity is None else humidity[i])
             temp = simulate_step(
                 dhw_temp=temp,
-                dhw_power_thermal=cop * heat_per_cop[i],
+                dhw_power_thermal=dhw_heat_kw(self.params, cop, temp, heat_per_cop[i]),
                 hour_of_day=0.0,
                 dt_hours=dt_hours,
                 draw_power=draws[i],
@@ -3692,9 +3739,8 @@ class ThermalModel:
         # precomputed COP cannot stand in; unvalved it is the caller's.
         cop = _cop
         if throttled or cop is None:
-            cop = self.compute_cop(
-                outdoor_temp, humidity=humidity,
-                flow_temp=state.buffer_tank_temperature if throttled else None)
+            cop = self.marginal_cop(
+                outdoor_temp, "buffer", state.buffer_tank_temperature if throttled else None, humidity)
         # Free thermal input (a wood furnace, item 28) joins the pump's output
         # at the hydronic mix. It is heat, not electricity, so it never touches
         # the COP and costs the plan nothing. The pump's own term is measured
@@ -3791,7 +3837,7 @@ class ThermalModel:
         # In the two-tank model this is the HP tank's own temperature — the
         # fix issue #40 exists for: a wood burn heats the *wood* tank, so it
         # can no longer penalize the modelled COP or eat cap headroom.
-        cop = self.compute_cop(outdoor_temp, humidity=humidity, flow_temp=state.buffer_tank_temperature if throttled else None)
+        cop = self.marginal_cop(outdoor_temp, "buffer", state.buffer_tank_temperature if throttled else None, humidity)
         # Free thermal input (a wood furnace, item 28) joins the pump's output
         # at the hydronic mix — into the tank when a valve exists, straight to
         # the emitters when not, exactly like the pump's own heat. It is heat,
@@ -4301,6 +4347,8 @@ class ThermalModel:
         either scalar step passes the tank as its flow temperature.
         """
         p = self.params
+        if flow_carnot_eligible:
+            T_buf = charging_outlet_c(T_buf, p.charge_offset_space_k, p.pump_max_outlet_c)
         if p.cop_map is not None:
             tank = flow_carnot_eligible and p.cop_flow_carnot
             curve = self.curve_flow_temp(out_i) if p.flow_curve_cop and not p.cop_flow_carnot else None

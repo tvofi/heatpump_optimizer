@@ -207,6 +207,8 @@ CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: Final = (
 # behind a buffer or a mixing valve it is different water entirely, and
 # filling the floor-return slot with it gives a wrong slab.
 CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: Final = "heat_pump_supply_temp_entity"
+#: The pump's maximum outlet temperature, degC (a machine rating); absent: no ceiling.
+CONF_HEAT_PUMP_MAX_OUTLET_TEMP: Final = "heat_pump_max_outlet_temp"
 CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: Final = "heat_pump_return_temp_entity"
 
 # Power units the optional entities may report in, normalised to kW. Assuming
