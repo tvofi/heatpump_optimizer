@@ -7,3 +7,4 @@
 1797489417 HB alive
 1797489481 CKPT charging law and tests (b)(c)(h) in, WIP pushed snapshot 8506755b773d
 1797489765 CKPT P1 core + learners pushed; BLOCKED.md rotation at f3f782c885 snapshot 82c421b0f3a5
+1797489769 DONE rotated at context budget; resume from handoff-wip f3f782c885
