@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_analytical_formula RETURN_DEL a98f1d6a",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return (alpha, beta + (1.0 - alpha) * f0) if f0 is not None else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
