@@ -12,3 +12,4 @@
 1797497858 CKPT buffer-absence fix committed; deriving entities.py snapshot c5fa6ec98c97
 1797502064 CKPT entities repairs committed; probes + entities rerun snapshot 13749dd99c23
 1797503917 CKPT final closure derivations (entities.py) snapshot 701bc1f474bc
+1797506292 CKPT closures committed; recording entities.py for partial merge snapshot 499a1f8d6c1f
