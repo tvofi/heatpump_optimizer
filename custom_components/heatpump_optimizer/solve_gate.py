@@ -29,6 +29,11 @@ ordinary request, which trails what runs (N-solve-recompute).
 
 THE RUN-NOW PATH. The Optimize Now button and the ``run_optimization``
 action are one refresh, fetch to publish (D17-s3-01): ``async_optimize_now``.
+
+THE FIRST SOLVE. The setup-time refresh publishes without solving; its payload
+says so, with the instant and the bound past which the card stops reading it
+as "calculating the first plan". A full cycle builds a fresh payload without
+it, so nothing latches.
 """
 from __future__ import annotations
 
@@ -36,6 +41,7 @@ import asyncio
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from weakref import WeakKeyDictionary
 
@@ -71,6 +77,15 @@ class SolveGate:
 
 
 _GATES: WeakKeyDictionary[Any, SolveGate] = WeakKeyDictionary()
+
+#: The two payload keys :func:`mark_first_solve_pending` adds, read by the plan sensors.
+FIRST_SOLVE_PENDING_KEYS = ("first_solve_pending_since", "first_solve_pending_bound_s")
+
+
+def mark_first_solve_pending(payload: Mapping[str, Any], bound: timedelta) -> dict[str, Any]:
+    """``payload`` plus the first-solve marker: due since now, for at most ``bound``."""
+    since_key, bound_key = FIRST_SOLVE_PENDING_KEYS
+    return {**payload, since_key: datetime.now(UTC), bound_key: bound.total_seconds()}
 
 
 def gate_for(owner: Any) -> SolveGate:
