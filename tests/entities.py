@@ -48796,7 +48796,8 @@ R.check(
 # The mixin's contract for a subclass that names no precondition: it fails
 # loud on `available` rather than reading as available with no evidence. A
 # subclass is a reachable input (the mixin is a base every waits-for-evidence
-# sensor builds on); every in-tree one overrides `_waiting_for`.
+# sensor builds on); every in-tree one overrides `_waiting_for`. Six since
+# MonthlySavingsSensor left the mixin: it stays available while it waits.
 class _MpNoWaitingFor(sensor._WaitsForEvidenceMixin, sensor.HeatPumpOptimizerSensorBase):
     _key, _attr_translation_key = "mp_no_waiting_for", "plan_narrative"
 
@@ -48812,7 +48813,7 @@ _mp_wfe_inherit = sorted(
 R.check(
     "mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, "
     "and every in-tree subclass overrides it",
-    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 7 and not _mp_wfe_inherit,
+    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 6 and not _mp_wfe_inherit,
     f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
 )
 
