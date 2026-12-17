@@ -12,3 +12,4 @@
 1797499112 CKPT head 25be632ede: FakeEntry eager_start fidelity; rerunning features+entities snapshot eb18b9e0dac5
 1797499169 HB alive
 1797499774 HB alive
+1797499802 CKPT waiting on mutants (4) and final-head entities/features snapshot c77200ab7ca9
