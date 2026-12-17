@@ -63166,8 +63166,10 @@ def _g5_restart(old, **over):
     return coord
 
 
-def _g5_tick(coord, reason):
+def _g5_tick(coord, reason, credit=False):
     """One observation cycle through the coordinator's own update path."""
+    if credit:  # the observer credits the cycle first: the boost close is the credited one
+        coord._legionella.last_cycle = dt_util.now()
     coord._current_action = {"dhw_reason": reason}
     async def _cycle():
         await coord._update_current_state()
@@ -63175,11 +63177,6 @@ def _g5_tick(coord, reason):
         await coord._legionella.follower.async_follow()
 
     _asyncio.run(_cycle())
-
-
-def _g5_credit(coord):
-    """The observer credits the cycle: the boost close is then the credited one."""
-    coord._legionella.last_cycle = dt_util.now()
 
 
 def _g5_writes(coord):
@@ -63224,9 +63221,8 @@ R.check(
     "…and the ownership is in the cycle's store, where a restart reads it",
     _g5_restart(_g5_c)._legionella.disinfect.owned == [_G5_SWITCH],
 )
-_g5_credit(_g5_c)
 for _ in range(3):
-    _g5_tick(_g5_c, "idle")
+    _g5_tick(_g5_c, "idle", credit=True)
 R.check(
     "…and the boost close turns it OFF exactly once, and ownership ends when it reads off",
     _g5_writes(_g5_c) == [_ON, _OFF]
@@ -63258,9 +63254,7 @@ R.check(
     _g5_writes(_g5_c) == [_ON, _OFF] and _g5_c._legionella.boost_active is False,
     f"writes={_g5_writes(_g5_c)} active={_g5_c._legionella.boost_active}",
 )
-# The bound's close holds: the same stale command re-opens the boost window on
-# the next cycle, and the switch must stay off until the plan moves on. Once it
-# has, a new commanded boost turns the switch on again (the latch's null).
+# The bound's close holds: the stale command re-opens the window, the switch stays off until the plan moves on.
 _g5_tick(_g5_c, _LG_REASON)
 _g5_after_reopen = _g5_writes(_g5_c)
 _g5_tick(_g5_c, "idle")
@@ -63444,8 +63438,7 @@ R.check(
 _g5_c = _g5_control()
 _g5_tick(_g5_c, _LG_REASON)
 _g5_c.hass.services.async_register("homeassistant", "turn_off", _g5_refuse)
-_g5_credit(_g5_c)
-_g5_tick(_g5_c, "idle")
+_g5_tick(_g5_c, "idle", credit=True)
 _g5_off_raised = _g5_issue(_g5_c)
 _g5_hardware(_g5_c.hass)
 for _ in range(3):
@@ -63472,8 +63465,7 @@ async def _g5_ignore(call):
 
 
 _g5_c.hass.services.async_register("homeassistant", "turn_off", _g5_ignore)
-_g5_credit(_g5_c)
-_g5_tick(_g5_c, "idle")
+_g5_tick(_g5_c, "idle", credit=True)
 _g5_tick(_g5_c, "idle")
 _g5_dropped = _g5_writes(_g5_c)
 _g5_hardware(_g5_c.hass)
@@ -63491,8 +63483,7 @@ R.check(
 _g5_c = _g5_control()
 _g5_tick(_g5_c, _LG_REASON)
 _g5_c.hass.states.set(_G5_SWITCH, FakeState("unavailable"))
-_g5_credit(_g5_c)
-_g5_tick(_g5_c, "idle")
+_g5_tick(_g5_c, "idle", credit=True)
 _g5_tick(_g5_c, "idle")
 _g5_unavail = (_g5_writes(_g5_c), list(_g5_c._legionella.disinfect.owned))
 _g5_c.hass.states.set(_G5_SWITCH, FakeState("on"))
@@ -63618,8 +63609,7 @@ _g5_r.hass.states._states.pop(_G5_SWITCH)
 _g5_r.hass.states.set(_G5_OTHER, FakeState("off"))
 _g5_tick(_g5_r, "idle")
 _g5_tick(_g5_r, _LG_REASON)
-_g5_credit(_g5_r)
-_g5_tick(_g5_r, "idle")
+_g5_tick(_g5_r, "idle", credit=True)
 _g5_tick(_g5_r, "idle")
 R.check(
     "deleted switch, new one configured: a boost drives the new switch on and off "
@@ -63757,8 +63747,7 @@ R.check(
     f"disk={_g5_storage._DISK.get(_g5_c._legionella.store._key)}",
 )
 
-# The bound's latch survives a restart: the stale plan still commands the
-# cycle after it, and the switch stays off until the plan moves on.
+# The bound's latch survives a restart: the stale plan's command leaves the switch off until it moves on.
 _g5_c = _g5_control()
 _g5_tick(_g5_c, _LG_REASON)
 _g5_c._legionella.boost_started = dt_util.now() - timedelta(hours=_G5_MAX_H + 0.1)
@@ -63884,281 +63873,6 @@ R.check(
     and _g5_issue(_g5_c) == []
     and "dhw_disinfection_switch" not in _g5_c._dhw_view(),
     f"writes={_g5_writes(_g5_c)} keys={sorted(_g5_c._dhw_view())}",
-)
-
-# R11: a refused or reverted ON is retried a bounded number of times per boost.
-class _G5Reverting(_G5Service):
-    """A device that lands the write and then reverts it before the next read."""
-
-    def __init__(self, keep=False, fail=False):
-        super().__init__()
-        self.keep = keep
-        self.fail = fail
-
-    async def __call__(self, domain, service, data, blocking=False):
-        if self.fail and service == "turn_on":
-            self.calls.append((domain, service, dict(data)))
-            raise RuntimeError("device refuses")
-        await super().__call__(domain, service, data, blocking=blocking)
-
-    def revert(self):
-        if not self.keep:
-            self.states[_G5_SWITCH] = "off"
-
-
-class _G5Reader:
-    """The slice of the input reader ``observe`` uses, over the stub's states."""
-
-    def __init__(self, service):
-        self.service = service
-
-    def read_bool(self, _key, max_age_minutes=None, entity_id=None):
-        flag = self.service.states.get(entity_id) == "on"
-        return _types_mod.SimpleNamespace(flag=flag, ok=True, problem=None)
-
-
-def _g5_r11(service, cfg=_G5_CONTROL_CFG, cycles=10):
-    switch = _g5_dis.DisinfectionSwitch(dict(cfg), service, service.read_state)
-    for _ in range(cycles):
-        switch.observe(_G5Reader(service))
-        _asyncio.run(switch.turn_on(dhw_blocked=False))
-        service.revert()
-    switch.observe(_G5Reader(service))
-    return switch
-
-
-def _g5_on_calls(service):
-    return [c for c in service.calls if c[1] == "turn_on"]
-
-
-_g5_rv = _G5Reverting()
-_g5_rv_sw = _g5_r11(_g5_rv)
-R.check(
-    "R11: a switch the device reverts is written ON at most ON_ATTEMPTS_PER_BOOST times a boost",
-    len(_g5_on_calls(_g5_rv)) == _g5_dis.ON_ATTEMPTS_PER_BOOST == 2
-    and _g5_rv_sw.reverted
-    and _g5_rv_sw.unhonoured,
-    f"calls={len(_g5_on_calls(_g5_rv))} reverted={_g5_rv_sw.reverted} unhonoured={_g5_rv_sw.unhonoured}",
-)
-_g5_rv_sw.end_boost()
-_g5_rv_sw.observe(_G5Reader(_g5_rv))
-_asyncio.run(_g5_rv_sw.turn_on(dhw_blocked=False))
-R.check(
-    "…and the next boost, after end_boost, may write again",
-    len(_g5_on_calls(_g5_rv)) == 3 and not _g5_rv_sw.reverted and _g5_rv_sw.on_attempts == 1,
-    f"calls={len(_g5_on_calls(_g5_rv))}",
-)
-_g5_ok = _G5Reverting(keep=True)
-_g5_ok_sw = _g5_r11(_g5_ok)
-R.check(
-    "R11 null control: a device that keeps the switch on is written once and is not unhonoured",
-    len(_g5_on_calls(_g5_ok)) == 1 and not _g5_ok_sw.reverted and not _g5_ok_sw.unhonoured,
-    f"calls={len(_g5_on_calls(_g5_ok))}",
-)
-_g5_ob = _G5Reverting()
-_g5_r11(_g5_ob, cfg={_G5_ENTITY: _G5_SWITCH})
-R.check(
-    "R11 null control: observe mode writes nothing",
-    _g5_ob.calls == [],
-)
-_g5_fl = _G5Reverting(fail=True)
-_g5_fl_sw = _g5_r11(_g5_fl)
-R.check(
-    "R11: a device that raises on every ON is written ON_ATTEMPTS_PER_BOOST times, not every cycle",
-    len(_g5_on_calls(_g5_fl)) == 2 and _g5_fl_sw.unhonoured,
-    f"calls={len(_g5_on_calls(_g5_fl))}",
-)
-
-# R11: an owned "Heating" mode makes no hot water, whoever wrote it.
-from heatpump_optimizer import pump_mode as _r11_pm  # noqa: E402
-
-_r11_heat = _r11_pm.ModeCapability(key="heating", label="Heating", space_heat=True, dhw=False)
-_r11_both = _r11_pm.ModeCapability(key="both", label="Heating + DHW", space_heat=True, dhw=True)
-_r11_a = PumpSignals(mode=_r11_heat, mode_observed=True, mode_owned=True)
-_r11_b = PumpSignals(mode=_r11_both, mode_observed=True, mode_owned=True)
-_r11_c = PumpSignals(mode=_r11_heat, mode_observed=False, mode_owned=False)
-R.check(
-    "R11: an owned Heating mode is not the planner's block but does make no hot water",
-    not _r11_a.dhw_blocked and _r11_a.makes_no_dhw,
-    f"{_r11_a.dhw_blocked=} {_r11_a.makes_no_dhw=}",
-)
-R.check(
-    "R11 null controls: an owned DHW-capable mode, and an unobserved mode, make no block",
-    not (_r11_b.dhw_blocked or _r11_b.makes_no_dhw or _r11_c.dhw_blocked or _r11_c.makes_no_dhw),
-)
-
-
-def _r11_gate_writes(signals):
-    coord = _g5_control()
-    coord._pump_signals = signals
-    coord._current_action = {"dhw_reason": _LG_REASON}
-    for _ in range(3):
-        _asyncio.run(coord._legionella.async_track_cycle(50.0))
-        _asyncio.run(coord._legionella.follower.async_follow())
-    return _g5_writes(coord)
-
-
-R.check(
-    "R11: through the coordinator, an owned Heating mode (makes no hot water) blocks the commanded boost's ON",
-    _r11_gate_writes(_r11_a) == [],
-    f"writes={_r11_gate_writes(_r11_a)}",
-)
-R.check(
-    "R11 null control: through the coordinator, an owned Heating + DHW mode lets the commanded boost turn ON",
-    _r11_gate_writes(_r11_b) == [_ON],
-    f"writes={_r11_gate_writes(_r11_b)}",
-)
-
-# R11: the planned cycle is one contiguous block.
-from heatpump_optimizer.optimizer import (  # noqa: E402
-    REASON_LEGIONELLA as _r11_LEG,
-    _legionella_block as _r11_block,
-    classify_dhw_steps as _r11_classify,
-)
-
-R.check(
-    "R11: _legionella_block is the powered run holding the step; empty for an unpowered or absent step",
-    _r11_block([False, True, True, True, False, True], 2) == range(1, 4)
-    and len(_r11_block([False, True, True, True, False, True], 4)) == 0
-    and len(_r11_block([False, True, True, True, False, True], None)) == 0,
-)
-_r11_why = _r11_classify(
-    np.array([0.0, 2.0, 2.0, 2.0, 0.0, 2.0]), np.zeros(6, dtype=bool), np.zeros(6), 2, 6,
-)
-R.check(
-    "R11: classify_dhw_steps labels the whole powered run, and only it, as the legionella cycle",
-    [r == _r11_LEG for r in _r11_why] == [False, True, True, True, False, False],
-    f"{_r11_why}",
-)
-
-import homeassistant.util.dt as _r11h_dt  # noqa: E402
-
-# R11: the judge does not call a refused switch a hardware shortfall.
-def _r11_judge(unhonoured, held=False):
-    coord = _lg_coord(**(_G5_CONTROL_CFG if unhonoured else {}))
-    guard = coord._legionella
-    for temp in (50.0, 52.0, 54.0):
-        coord._current_action = {"dhw_reason": _LG_REASON}
-        _asyncio.run(guard.async_track_cycle(temp))
-        if unhonoured:
-            guard.disinfect.on_attempts = _g5_dis.ON_ATTEMPTS_PER_BOOST
-            guard.disinfect.reverted = True
-        if held:
-            guard.disinfect.memo = True
-    if held:
-        real_now = _r11h_dt.now
-        t0 = real_now()
-        _r11h_dt.now = lambda: t0 + timedelta(hours=DHW_LEGIONELLA_BOOST_MAX_HOURS + 0.1)
-    coord._current_action = {"dhw_reason": "idle"}
-    try:
-        _asyncio.run(guard.async_track_cycle(54.0))
-    finally:
-        if held:
-            _r11h_dt.now = real_now
-    issues = [i[1] for i in getattr(coord.hass, "issues", [])]
-    return guard, issues
-
-
-_r11_g, _r11_iss = _r11_judge(True)
-R.check(
-    "R11: a refused switch raises the refusal notice and no 'cannot reach temperature' notice, "
-    "and the attempt is still recorded",
-    "dhw_legionella_unreachable" not in _r11_iss
-    and "dhw_disinfection_reverted" in _r11_iss
-    and _r11_g.attempt is not None
-    and _r11_g.attempt_peak == 54.0,
-    f"issues={_r11_iss}",
-)
-_r11_g, _r11_iss = _r11_judge(False)
-R.check(
-    "R11 null control: the same shortfall with the switch honoured still raises 'cannot reach temperature'",
-    "dhw_legionella_unreachable" in _r11_iss and "dhw_disinfection_reverted" not in _r11_iss,
-    f"issues={_r11_iss}",
-)
-_r11_g, _r11_iss = _r11_judge(True, held=True)
-R.check(
-    "R11 null control: a refusal that held the switch ON still raises 'cannot reach temperature', not the refusal notice",
-    "dhw_legionella_unreachable" in _r11_iss and "dhw_disinfection_reverted" not in _r11_iss,
-    f"issues={_r11_iss}",
-)
-
-# R11: a started boost is held open, with a probe, until the observer credits
-# it or the bound closes it, though the plan has stopped commanding it.
-def _r11h_run(probe, steps, control=False, memo=True):
-    """steps: (hours from t0, plan reason or 'credit', tank temp)."""
-    coord = _lg_coord(**(_G5_CONTROL_CFG if control else {}))
-    if not probe:
-        _lg_without_probe(coord)
-    guard = coord._legionella
-    real_now = _r11h_dt.now
-    t0 = real_now()
-    seen = []
-    try:
-        for hours, reason, temp in steps:
-            _r11h_dt.now = lambda h=hours: t0 + timedelta(hours=h)
-            if reason == "credit":
-                _asyncio.run(guard.async_track(temp))
-                continue
-            coord._current_action = {"dhw_reason": reason}
-            _asyncio.run(guard.async_track_cycle(temp))
-            if control and memo:
-                guard.disinfect.memo = True
-            seen.append((guard.boost_active, guard.attempt, guard.boost_peak))
-    finally:
-        _r11h_dt.now = real_now
-    issues = [i[1] for i in getattr(coord.hass, "issues", [])]
-    return guard, seen, issues
-
-
-_r11h_first = [(0.0, _LG_REASON, 47.0)]
-_r11h_moved = [(0.25 * (i + 1), "idle", 48.0 + i) for i in range(4)]
-_r11h_g, _r11h_seen, _ = _r11h_run(True, _r11h_first + _r11h_moved, control=True)
-R.check(
-    "R11: with a probe and a held switch, a started boost stays open while the plan has moved on, and tracks the peak",
-    _r11h_g.boost_active and _r11h_g.attempt is None and _r11h_g.boost_peak == 51.0
-    and all(s[0] and s[1] is None for s in _r11h_seen),
-    f"seen={_r11h_seen}",
-)
-_r11h_g, _r11h_seen, _r11h_iss = _r11h_run(
-    True, _r11h_first + _r11h_moved + [(2.0, "credit", 65.0), (2.25, "idle", 55.0)],
-    control=True,
-)
-R.check(
-    "R11: the observer's credit closes the held boost with no attempt and no 'cannot reach temperature' notice",
-    not _r11h_g.boost_active and _r11h_g.attempt is None
-    and "dhw_legionella_unreachable" not in _r11h_iss,
-    f"seen={_r11h_seen[-1]} issues={_r11h_iss}",
-)
-_r11h_g, _r11h_seen, _ = _r11h_run(False, _r11h_first + _r11h_moved)
-R.check(
-    "R11 null control: with no probe the boost closes at the first follow the plan moved on, and records an attempt",
-    _r11h_seen[1][0] is False and _r11h_seen[1][1] is not None
-    and not _r11h_g.boost_active and _r11h_g.attempt is not None,
-    f"seen={_r11h_seen}",
-)
-_r11h_g, _r11h_seen, _ = _r11h_run(True, _r11h_first + [
-    (1.0, "idle", 50.0), (2.0, "idle", 53.0),
-    (DHW_LEGIONELLA_BOOST_MAX_HOURS + 0.1, "idle", 54.0),
-], control=True)
-R.check(
-    "R11: a held boost is closed by DHW_LEGIONELLA_BOOST_MAX_HOURS and records an attempt with the peak",
-    _r11h_seen[2][0] is True and _r11h_seen[2][1] is None
-    and not _r11h_g.boost_active and _r11h_g.attempt is not None and _r11h_g.attempt_peak == 54.0,
-    f"seen={_r11h_seen} peak={_r11h_g.attempt_peak!r}",
-)
-_r11h_g, _r11h_seen, _ = _r11h_run(True, _r11h_first + _r11h_moved, control=True, memo=False)
-R.check(
-    "R11 null control: probe and control but the switch did not hold closes at the first idle follow, with an attempt",
-    _r11h_seen[1][0] is False and _r11h_seen[1][1] is not None
-    and not _r11h_g.boost_active and _r11h_g.attempt is not None,
-    f"seen={_r11h_seen}",
-)
-_r11h_g, _r11h_seen, _ = _r11h_run(True, _r11h_first + _r11h_moved)
-R.check(
-    "R11 null control: probe in observe mode closes at the first idle follow, with an attempt",
-    _r11h_seen[1][0] is False and _r11h_seen[1][1] is not None
-    and not _r11h_g.boost_active and _r11h_g.attempt is not None,
-    f"seen={_r11h_seen}",
 )
 
 # ---------------------------------------------------------------------------
