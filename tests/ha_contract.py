@@ -3306,10 +3306,17 @@ def _ai_task_filter_needs_module():
 
     from homeassistant.helpers import selector
 
+    # The shape assistant_flow.ai_task_entity_selector builds: under ``filter``,
+    # since the legacy top-level schema refuses supported_features whether or
+    # not the module imports, which would make this contract pass vacuously.
     config = {
         "entity": {
-            "domain": "ai_task",
-            "supported_features": ["ai_task.AITaskEntityFeature.GENERATE_DATA"],
+            "filter": [
+                {
+                    "domain": "ai_task",
+                    "supported_features": ["ai_task.AITaskEntityFeature.GENERATE_DATA"],
+                }
+            ]
         }
     }
     try:
