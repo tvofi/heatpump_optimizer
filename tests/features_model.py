@@ -4700,9 +4700,9 @@ R.check(
 )
 
 # D12 matrix for P5: every valve mode x part-load derate x cooling. The sensor's
-# pump heat cost is the chart's heat price wherever the source is offered; the
-# no-valve layout is refused and publishes none; cooling prices nothing on
-# either side; at the default derate (0) the chart is the bare space_cop price,
+# pump heat cost is the chart's heat price wherever the source is offered. The
+# no-valve layout is refused and publishes none. Cooling prices nothing on
+# either side. At the default derate (0) the chart is the bare space_cop price,
 # as before (null control).
 _p5_mx_bad = {}
 for _mode in ("manual", "smart_read", "smart_write", "none"):
