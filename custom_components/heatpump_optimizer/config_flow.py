@@ -2992,7 +2992,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         answers store the same key, so a user who described their house
         that way is not offered a second questionnaire either.
         """
-        qs = {} if CONF_BUILDING_STRUCTURE in self._data else {"quick_setup": "Quick setup (recommended)", "assistant_setup": "AI setup assistant"}
+        qs = {} if CONF_BUILDING_STRUCTURE in self._data else {"quick_setup": "Quick setup (recommended)", "assistant_setup": "AI setup assistant", **({"assistant_setup_ai_task": "AI setup assistant with an AI Task entity"} if assistant_flow.ai_task_available(self.hass) else {})}
         return self.async_show_menu(step_id="finish_setup", menu_options=await settings_index.translated_menu(
             self.hass, "config", "finish_setup", {**qs, "temperature": "Continue setup", "finish_now": "Finish setup now"},
         ))

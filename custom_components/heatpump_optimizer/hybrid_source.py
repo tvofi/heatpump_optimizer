@@ -36,6 +36,7 @@ from .const import (
     CONF_HYBRID_SOURCE_OWNS_DHW,
     CONF_TOPOLOGY_LAYOUT,
     DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+    HYBRID_SOURCE,
     TOPOLOGY_NO_VALVE,
     TOPOLOGY_SLAB_SHUNT,
     TOPOLOGY_TWO_TANK_4WAY,
@@ -118,10 +119,13 @@ _FLAGS: WeakKeyDictionary[Any, HybridFlags] = WeakKeyDictionary()
 class Observed:
     """What the coordinator last read for the mode: the availability entity's
     reading at the last solve, and the executed interval's modelled source kWh
-    and store charge kWh from its replay (``None``: not replayed)."""
+    and store charge kWh from its replay (``None``: not replayed). ``settled`` is
+    the same for the interval the settlement closes, replayed whatever the fabric
+    learners' gates, under the source its settlement opened with; read once."""
 
     reading: Any = None
     interval: tuple[float, float] | None = None
+    settled: tuple[float, float] | None = None
 
 
 _DEFAULT_OBSERVED = Observed()
@@ -166,6 +170,13 @@ def observed(coord: Any) -> Observed:
 def observe(coord: Any, **fields: Any) -> None:
     """Record a new reading or replayed interval for ``coord``."""
     _OBSERVED[coord] = replace(observed(coord), **fields)
+
+
+def take_settled(coord: Any) -> tuple[float, float] | None:
+    """``coord``'s settled interval replay, cleared: booked once, so a cycle that replays none settles none."""
+    settled = observed(coord).settled
+    observe(coord, settled=None)
+    return settled
 
 
 def refusal(config: Mapping[str, Any] | None) -> str | None:
@@ -222,10 +233,38 @@ def source_step(config: Mapping[str, Any] | None, flags: HybridFlags, reading: A
     """The source as the kernel takes it; ``None`` unless :func:`offered` and available on ``reading``."""
     if not offered(config) or _reason(config, flags, cooling, reading) is not None:
         return None
+    return _available_step(config)
+
+
+def settlement_step(config: Mapping[str, Any] | None, pending: Mapping[str, Any] | None) -> SourceStep | None:
+    """The source an interval's settlement opened with (:func:`pending_settlement`): its step where
+    available and priced then, ``None`` where the snapshot books no replayed kWh."""
+    if not offered(config) or not pending or not pending.get("hybrid_basis"):
+        return None
+    if pending.get("hybrid_reason") is not None or pending.get("hybrid_cost") is None:
+        return None
+    return _available_step(config)
+
+
+def _available_step(config: Mapping[str, Any]) -> SourceStep:
     capacity, hold = (_finite(config.get(key, 0.0)) or 0.0 for key in (CONF_HYBRID_SOURCE_CAPACITY_KW,
                                                                       CONF_HYBRID_SOURCE_HOLD_TEMP))
     return SourceStep(capacity if capacity > 0.0 else math.inf, hold if hold > 0.0 else None,
                       float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K)))
+
+
+def _read_inputs(config: Mapping[str, Any], reader: Any) -> tuple[Any, float | None]:
+    avail, priced = config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY), config.get(CONF_HYBRID_SOURCE_COST_ENTITY)
+    reading = reader.read_bool(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, max_age_minutes=UNBOUNDED) if avail else None
+    cost = cost_per_kwh(config, reader.read(CONF_HYBRID_SOURCE_COST_ENTITY) if priced else None)
+    return reading, cost
+
+
+def _reading_reason(config: Mapping[str, Any], flags: HybridFlags, reading: Any, *, cooling: bool) -> str | None:
+    mapped = bool(config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY))
+    state = None if reading is None or not reading.ok else reading.flag
+    stale = False if reading is None else bool(reading.stale)
+    return availability_reason(flags, cooling=cooling, mapped=mapped, state=state, stale=stale)
 
 
 def forecast(config: Mapping[str, Any], flags: HybridFlags, reader: Any, n_steps: int, *,
@@ -236,15 +275,48 @@ def forecast(config: Mapping[str, Any], flags: HybridFlags, reader: Any, n_steps
     its age is no staleness, as the fault flag's is not."""
     if not configured(config):
         return {}, None
-    avail, priced = config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY), config.get(CONF_HYBRID_SOURCE_COST_ENTITY)
-    reading = reader.read_bool(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, max_age_minutes=UNBOUNDED) if avail else None
-    cost = cost_per_kwh(config, reader.read(CONF_HYBRID_SOURCE_COST_ENTITY) if priced else None)
+    reading, cost = _read_inputs(config, reader)
     step = source_step(config, flags, reading, cooling=cooling)
     if step is None or cost is None:
         return {}, reading
     return {"second_source": SecondSource(capacity_kw=np.full(n_steps, step.capacity_kw),
                                           hold_temp_c=step.hold_temp_c, design_spread_k=step.design_spread_k),
             "source_cost": np.full(n_steps, cost)}, reading
+
+
+def pending_settlement(
+    config: Mapping[str, Any], flags: HybridFlags, reader: Any, *, cooling: bool,
+) -> dict[str, Any]:
+    """Capture interval-start hybrid availability reason, fuel price, and basis for settlement."""
+    if not offered(config):
+        return {}
+    reading, cost = _read_inputs(config, reader)
+    return {
+        "hybrid_basis": True,
+        "hybrid_reason": _reading_reason(config, flags, reading, cooling=cooling),
+        "hybrid_cost": cost,
+    }
+
+
+def settled_snapshot(
+    config: Mapping[str, Any],
+    pending: Mapping[str, Any],
+    interval: tuple[float, float] | None,
+    dt_h: float,
+) -> dict[str, Any]:
+    """Turn interval-start capture and replayed ``(source_kwh, charged_kwh)`` into ledger snapshot."""
+    if not offered(config):
+        return {}
+    reason = pending.get("hybrid_reason")
+    if reason in (REASON_DISABLED, REASON_OFF, REASON_COOLING):
+        return {"hybrid_basis": True}
+    cost = pending.get("hybrid_cost")
+    if reason is not None or interval is None or dt_h <= 0.0:
+        return {"hybrid_basis": True, "fuel": {HYBRID_SOURCE: [None, cost]}}
+    source_kwh = interval[0]
+    if source_kwh <= 0.0:
+        return {"hybrid_basis": True}
+    return {"hybrid_basis": True, "fuel": {HYBRID_SOURCE: [source_kwh / dt_h, cost]}}
 
 
 def replay_kwh(step: Callable[..., Any], model: Any, *args: Any) -> tuple[float, float]:

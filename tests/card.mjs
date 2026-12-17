@@ -3540,6 +3540,60 @@ check("the hand-scheduled reason has a label",
     rcpWoodGone[0] === rcpWoodUnEn.join("|") && rcpWoodGone[1] === rcpWoodEstEn.join("|") &&
     /Saved 148\.00 SEK/.test(rcpWood("en", "estimated", true)) && !/Saved [0-9.]+ SEK/.test(rcpWood("en", "not_counted", true)),
     rcpWoodGone.join(" || "));
+  // R11-OUTSIDE-HYBRID-SOURCE-P4 (p2-card / carry 2acc8dde): hybrid source
+  // cost note and badge on both the savings receipt and the monthly table.
+  const rcpHybrid = (lang, cost, removed = false) => {
+    const st = JSON.parse(JSON.stringify(rcpStates));
+    const savAttr = st["sensor.heat_pump_optimizer_monthly_savings"].attributes;
+    if (removed) delete savAttr.hybrid_source;
+    Object.assign(savAttr.savings_months[0], {
+      saving_hybrid_cost: cost,
+      savings_sek: cost === "not_counted" ? null : 148.0,
+      savings_pct: cost === "not_counted" ? null : 50.0,
+    });
+    const c = build(st);
+    c.hass = { states: st, language: lang };
+    c._onCardClick({});
+    c.dialog.page = "savings";
+    c._render();
+    return collect(c.shadowRoot).join("\n");
+  };
+  const rcpHybridNotes = (page) => [
+    (page.match(/receipt-hybrid-note">([^<]*)/) || [])[1] || "",
+    (page.match(/savings-hybrid-note"[^>]*>([^<]*)/) || [])[1] || "",
+    (page.match(/savings-hybrid">([^<]*)/) || [])[1] || "",
+  ];
+  const hyNoteEn = "The saving includes heat from the second heat source. Its cost is not counted: the price or the interval's modelled heat is missing.";
+  const hyNoteSv = "Sparandet inkluderar värme från den extra värmekällan. Dess kostnad räknas inte: priset eller intervallets modellerade värme saknas.";
+  const hyEstEn = "The saving subtracts the second heat source's fuel cost.";
+  const hyEstSv = "Sparandet drar av den extra värmekällans bränslekostnad.";
+  const rcpHyUnEn = rcpHybridNotes(rcpHybrid("en", "not_counted"));
+  const rcpHyUnSv = rcpHybridNotes(rcpHybrid("sv-SE", "not_counted"));
+  check("a hybrid month whose cost is not counted states no saving, is badged, and says why on the receipt and the table (en, sv)",
+    rcpHyUnEn.join("|") === `${hyNoteEn}|${hyNoteEn}|second source not counted` &&
+    rcpHyUnSv.join("|") === `${hyNoteSv}|${hyNoteSv}|extrakälla ej räknad` &&
+    !/Saved [0-9.]+ SEK/.test(rcpHybrid("en", "not_counted")),
+    `${rcpHyUnEn.join("|")} || ${rcpHyUnSv.join("|")}`);
+  const rcpHyEstEn = rcpHybridNotes(rcpHybrid("en", "estimated"));
+  const rcpHyEstSv = rcpHybridNotes(rcpHybrid("sv-SE", "estimated"));
+  check("a hybrid month with an estimated cost says on the receipt and the table that it subtracts fuel (en, sv), unbadged",
+    rcpHyEstEn.join("|") === `${hyEstEn}|${hyEstEn}|` &&
+    rcpHyEstSv.join("|") === `${hyEstSv}|${hyEstSv}|` &&
+    /Saved 148\.00 SEK/.test(rcpHybrid("en", "estimated")),
+    `${rcpHyEstEn.join("|")} || ${rcpHyEstSv.join("|")}`);
+  check("all 6 card languages translate hybrid savings strings cleanly",
+    ["en", "sv-SE", "de", "fi", "nb", "da"].every((lang) => {
+      const un = rcpHybridNotes(rcpHybrid(lang, "not_counted"));
+      const est = rcpHybridNotes(rcpHybrid(lang, "estimated"));
+      return un.every((s) => s.length > 0 && !s.startsWith("savings.")) && est[0].length > 0 && est[1].length > 0 && !est[0].startsWith("savings.");
+    }));
+  check("no hybrid note and no hybrid badge without hybrid",
+    rcpHybridNotes(rcpPage).join("") === "");
+  const rcpHyGone = ["not_counted", "estimated"].map((cost) => rcpHybridNotes(rcpHybrid("en", cost, true)).join("|"));
+  check("a month booked with hybrid keeps its note and badge once hybrid is removed, by its own row",
+    rcpHyUnEn[0].length > 0 && rcpHyGone[0] === rcpHyUnEn.join("|") && rcpHyGone[1] === rcpHyEstEn.join("|") &&
+    /Saved 148\.00 SEK/.test(rcpHybrid("en", "estimated", true)) && !/Saved [0-9.]+ SEK/.test(rcpHybrid("en", "not_counted", true)),
+    rcpHyGone.join(" || "));
   // R10-SAV-METER-FLOOR: a month whose booked reference fell under the meter
   // floor states no saving; the receipt and the table say why, in en and sv.
   // The null control is the page above: no row under the floor, no note.
@@ -13698,7 +13752,7 @@ check("without an indoor reading the corner now label is absent",
         for (const [k, v] of Object.entries(n)) {
           if (k === "data" && v && typeof v === "object") {
             for (const [f, l] of Object.entries(v)) {
-              if (f.endsWith("_entity") && typeof l === "string") (fields[f] ||= []).push([path.concat(k), l]);
+              if (f.endsWith("_entity") && f !== "ai_task_entity" && typeof l === "string") (fields[f] ||= []).push([path.concat(k), l]);
             }
           }
           walk(v, path.concat(k));
@@ -15864,6 +15918,82 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   await Promise.all((applyBtn._listeners.click || []).map((f) => f({ stopPropagation() {}, preventDefault() {} })));
   check("apply calls suggest_settings with stage true",
     calls.some(([, svc, d]) => svc === "suggest_settings" && d.stage === true));
+}
+
+// --- AI setup assistant: AI Task entity picker (R11-AI-SETUP-ASSISTANT-P3) ---
+{
+  const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  st[DEFAULT_SPACE].attributes.setup_topology = {
+    layout: "single_buffer",
+    slots: [{ key: "indoor_temp_entity", label: "Indoor", role: "sensor", entity_id: "sensor.in" }],
+  };
+  const stub = { stopPropagation() {}, preventDefault() {} };
+  const fire = (el) => Promise.all((el._listeners.click || []).map((f) => f(stub)));
+  const mk = (states, services) => {
+    const calls = [];
+    const c = new Card();
+    c.setConfig({ type: "custom:heatpump-optimizer-card" });
+    c.hass = {
+      states, services, user: { is_admin: true },
+      callWS: async () => ({ config_entry_id: "01JASSISTANTENTRY" }),
+      callService: async (domain, svc, data) => {
+        calls.push([domain, svc, data]);
+        return { response: {
+          accepted: [{ key: "price_weight", current: 1.0, value: 1.5, reason: "ok" }],
+          refused: [], unchanged: [], staged: Boolean(data.stage) } };
+      },
+    };
+    c._onCardClick({});
+    c.dialog.page = "setup";
+    c._render();
+    return { c, calls };
+  };
+  const withAi = { ...st,
+    "ai_task.b": { state: "unknown", attributes: { supported_features: 1 } },
+    "ai_task.a": { state: "unknown", attributes: { supported_features: 3 } },
+    "ai_task.img": { state: "unknown", attributes: { supported_features: 4 } } };
+  const svc = { ai_task: { generate_data: {} } };
+
+  const none = mk(st, {});
+  check("AI Task picker hidden without the ai_task generate_data service",
+    !none.c.shadowRoot.querySelector(".asst-ai-entity") && !none.c.shadowRoot.querySelector(".asst-ask"));
+  const noSvc = mk(withAi, {});
+  check("AI Task picker hidden with entities but no ai_task service",
+    !noSvc.c.shadowRoot.querySelector(".asst-ask"));
+  const noBit = mk({ ...st, "ai_task.img": withAi["ai_task.img"] }, svc);
+  check("AI Task picker hidden with the service but no entity supporting generate data",
+    !noBit.c.shadowRoot.querySelector(".asst-ask"));
+
+  const { c, calls } = mk(withAi, svc);
+  const sel = c.shadowRoot.querySelector(".asst-ai-entity");
+  const html = collect(c.shadowRoot).join("\n");
+  check("AI Task picker shown with service and capable entities, sorted, incapable omitted",
+    Boolean(sel && c.shadowRoot.querySelector(".asst-ask") && c.shadowRoot.querySelector(".asst-note"))
+    && html.indexOf("ai_task.a") !== -1 && html.indexOf("ai_task.a") < html.indexOf("ai_task.b")
+    && !html.includes("ai_task.img"));
+
+  await fire(c.shadowRoot.querySelector(".asst-ask"));
+  const ask = calls.filter(([, s]) => s === "suggest_settings");
+  check("Ask calls suggest_settings with exactly entry_id, ai_task_entity, stage false",
+    ask.length === 1 && JSON.stringify(Object.keys(ask[0][2]).sort()) === '["ai_task_entity","entry_id","stage"]'
+    && ask[0][2].ai_task_entity === "ai_task.a" && ask[0][2].stage === false && !("answer" in ask[0][2]));
+  check("Ask renders the result and enables Apply",
+    Boolean(c.shadowRoot.querySelector(".asst-table"))
+    && c.shadowRoot.querySelector(".asst-apply").getAttribute("disabled") == null);
+
+  await fire(c.shadowRoot.querySelector(".asst-apply"));
+  const ap = calls.filter(([, s, d]) => s === "suggest_settings" && d.stage === true);
+  const parsed = ap.length === 1 && JSON.parse(ap[0][2].answer);
+  check("Apply after Ask sends the accepted items as answer text, stage true, no entity",
+    ap.length === 1 && !("ai_task_entity" in ap[0][2]) && parsed.format === "hpo-suggest/1"
+    && JSON.stringify(parsed.items) === JSON.stringify([{ key: "price_weight", value: 1.5, reason: "ok" }]));
+
+  c._asstAnswer = '{"format":"hpo-suggest/1","items":[]}';
+  await fire(c.shadowRoot.querySelector(".asst-validate"));
+  await fire(c.shadowRoot.querySelector(".asst-apply"));
+  const ap2 = calls.filter(([, s, d]) => s === "suggest_settings" && d.stage === true);
+  check("a paste Validate after Ask returns Apply to the paste path",
+    ap2.length === 2 && ap2[1][2].answer === c._asstAnswer && !("ai_task_entity" in ap2[1][2]));
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

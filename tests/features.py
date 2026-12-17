@@ -42658,6 +42658,7 @@ _ET_KEYS = {
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
     "factory_reset_not_applied": {"entry_id"}, "boost_all_needs_block": set(), "block_length_needs_all": {"channel"},  # R11-OWNER-HEAT-BLOCK
     **{f"assistant_{k}": set() for k in ("entry_id_required", "brief_failed", "bad_format", "too_many")},  # R11-AI-SETUP-ASSISTANT-P2
+    **{f"assistant_{k}": set() for k in ("one_source", "ai_task_unavailable", "ai_task_failed")},  # R11-AI-SETUP-ASSISTANT-P3
 }
 
 
@@ -50065,10 +50066,10 @@ _hd_real = _hd_opt._start_gap_cost
 _hd_real_def = _hd_opt._deferred_energy_cost
 
 
-def _hd_record(*a):
-    _hd_bounds.append(a[-2])
-    _hd_ends.append((a[-1], list(_hd_settled)))
-    return _hd_real(*a)
+def _hd_record(*a, **k):
+    _hd_bounds.append((b := inspect.signature(_hd_real).bind(*a, **k).arguments)["space_baseline_cost"])
+    _hd_ends.append((b["end_cost"], list(_hd_settled)))
+    return _hd_real(*a, **k)
 
 
 def _hd_record_def(*a, **k):

@@ -8549,6 +8549,50 @@ R.check(
     not _d12_bad,
     "; ".join(_d12_bad[:5]),
 )
+# The same census against LITERAL places and device classes, read from no
+# production table: the check above takes each place from topology._SLOTS, so
+# a row re-homed or re-classed there moves its own expectation with it.
+_ADDED_SLOT_WANT = {
+    const.CONF_FLOW_METER_ENTITY: ("heat_pump", "volume_flow_rate"),
+    const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: ("heat_pump", "temperature"),
+    const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: ("heat_pump", "temperature"),
+    const.CONF_THERMAL_POWER_ENTITY: ("heat_pump", "power"),
+    const.CONF_HEAT_PUMP_DUTY_ENTITY: ("heat_pump", None),
+    const.CONF_HOUSE_FLOW_METER_ENTITY: ("upper_zone", "volume_flow_rate"),
+    const.CONF_HOUSE_SUPPLY_TEMP_ENTITY: ("upper_zone", "temperature"),
+    const.CONF_HOUSE_RETURN_TEMP_ENTITY: ("upper_zone", "temperature"),
+    const.CONF_SPACE_PUMP_ENTITY: ("upper_zone", None),
+    const.CONF_MIXING_VALVE_WRITE_ENTITY: ("mixing_valve", None),
+    const.CONF_VVC_PUMP_ENTITY: ("dhw_tank", None),
+}
+_lit_bad: list[str] = []
+for _tz, _dhw, _vm, _wood, _buf, _emit, _coil in _d12_cells:
+    _slots = topology.describe_setup({
+        const.CONF_TWO_ZONE_MODE: _tz,
+        const.CONF_DHW_ENABLED: _dhw,
+        const.CONF_MIXING_VALVE_MODE: _vm,
+        const.CONF_WOOD_FURNACE_ENABLED: _wood,
+        const.CONF_BUFFER_TANK_VOLUME: _buf,
+        const.CONF_LOWER_EMITTER: _emit,
+        const.CONF_DHW_WOOD_COIL_ENABLED: _coil,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top" if _wood else None,
+    })["slots"]
+    for _key, (_place, _class) in _ADDED_SLOT_WANT.items():
+        _shown = {
+            "heat_pump": True,
+            "upper_zone": True,
+            "mixing_valve": _vm == mixing_valve.MODE_SMART_WRITE,
+            "dhw_tank": _dhw,
+        }[_place]
+        _got = [(sl["place"], sl["device_class"]) for sl in _slots if sl["key"] == _key]
+        if _got != ([(_place, _class)] if _shown else []):
+            _lit_bad.append(f"{_tz}/{_dhw}/{_vm}/{_wood}/{_buf}/{_emit}/{_coil}: {_key} {_got}")
+R.check(
+    f"each added slot sits at its literal place with its literal device class "
+    f"over all {len(_d12_cells)} D12 cells",
+    set(_ADDED_SLOT_WANT) == set(_ADDED_SLOT_KEYS) and not _lit_bad,
+    "; ".join(_lit_bad[:5]),
+)
 R.check(
     "the D12 cells reach every place an added slot is homed at, and its absence",
     {p for k, p, *_ in topology._SLOTS if k in _ADDED_SLOT_KEYS} <= _d12_places_seen
@@ -11680,7 +11724,13 @@ for _row in config_flow._OPTION_FIELDS:
              str(getattr(_k, "schema", _k)))
         )
 _setup_render_errors = []
-for _name, _handler in sorted(vars(config_flow.HeatPumpOptimizerConfigFlow).items()):
+# Every step the integration defines, on the flow class or a mixin of this package
+# (assistant_flow.ConfigAssistantMixin), never Home Assistant's own base steps.
+_setup_steps = {
+    _n: _h for _klass in reversed(config_flow.HeatPumpOptimizerConfigFlow.__mro__)
+    if _klass.__module__.startswith("heatpump_optimizer") for _n, _h in vars(_klass).items()
+}
+for _name, _handler in sorted(_setup_steps.items()):
     if not _name.startswith("async_step_") or _name == "async_step_reconfigure":
         continue
     _lflow = config_flow.HeatPumpOptimizerConfigFlow()
@@ -11911,6 +11961,64 @@ _ut_planted["set_thermal_parameters"]["fields"]["house_thermal_mass"]["selector"
 _ut_planted["simulate_plan"]["fields"]["planted_field"] = {"selector": {"text": None}}
 R.check("null control: a planted out-of-range selector max and a planted field no schema names are both refused",
         len(_ut_bad := _ut_field_findings(_ut_planted)) == 2, repr(_ut_bad))
+
+
+def _ai_filter_findings(catalog: dict, answers: dict) -> list[str]:
+    """Entity-selector ``supported_features`` strings that name a domain whose module the floor does not record as
+    present. At 2025.6.0 such a string fails to import and the whole services.yaml loses its descriptions."""
+    out = []
+
+    def walk(node, where):
+        if isinstance(node, dict):
+            entity = node.get("entity")
+            for feature in (entity.get("supported_features") or []) if isinstance(entity, dict) else []:
+                domain = str(feature).split(".", 1)[0]
+                if answers.get(f"module:homeassistant.components.{domain}") is not True:
+                    out.append(f"{where}: {feature} names a module the floor is not recorded to have")
+            for key, child in node.items():
+                walk(child, f"{where}.{key}")
+        elif isinstance(node, list):
+            for index, child in enumerate(node):
+                walk(child, f"{where}[{index}]")
+
+    walk(catalog, "services")
+    return out
+
+
+_ai_answers = _p11_snap["answers"]
+R.check("no services.yaml entity selector filters on a supported_features string whose module the 2025.6.0 floor "
+        "lacks (the ai_task_entity selector carries no filter)",
+        not (_ai_bad := _ai_filter_findings(services, _ai_answers)), repr(_ai_bad))
+_ai_planted = json.loads(json.dumps(services))
+_ai_planted["suggest_settings"]["fields"]["ai_task_entity"]["selector"]["entity"]["supported_features"] = [
+    "ai_task.AITaskEntityFeature.GENERATE_DATA"]
+R.check("null control: a planted supported_features filter naming ai_task is refused while the floor records no "
+        "ai_task module, and accepted once it records one",
+        len(_ai_filter_findings(_ai_planted, _ai_answers)) == 1
+        and not _ai_filter_findings(
+            _ai_planted, {**_ai_answers, "module:homeassistant.components.ai_task": True}),
+        repr(_ai_filter_findings(_ai_planted, _ai_answers)))
+
+import homeassistant.components.ai_task as _ai_up
+from heatpump_optimizer import assistant as _ai_assistant, assistant_flow as _ai_const
+
+R.check("assistant_flow's AI_TASK_* literals equal the upstream names the stub carries and tests/ha_contract.py pins at "
+        "real Home Assistant (the module is absent at the floor, so they are not imported)",
+        (_ai_const.AI_TASK_DOMAIN, _ai_const.AI_TASK_SERVICE_GENERATE_DATA, _ai_const.AI_TASK_FEATURE_GENERATE_DATA)
+        == (_ai_up.DOMAIN, _ai_up.SERVICE_GENERATE_DATA, int(_ai_up.AITaskEntityFeature.GENERATE_DATA)))
+_ai_contract_src = pathlib.Path("tests/ha_contract.py").read_text()
+_ai_ns: dict = {}
+exec(ast.get_source_segment(_ai_contract_src, next(
+    n for n in ast.parse(_ai_contract_src).body if isinstance(n, ast.FunctionDef) and n.name == "_suggest_structure")),
+    _ai_ns)
+R.check("tests/ha_contract.py's inlined structure equals assistant.suggest_structure for a pair of keys and for the "
+        "setup catalog, so the selectors it validates upstream are the ones sent",
+        all(_ai_ns["_suggest_structure"](keys) == _ai_assistant.suggest_structure(keys)
+            for keys in (["a", "b"], _ai_assistant.SETUP_KEYS)))
+R.check("services.yaml suggest_settings.ai_task_entity is an entity selector on domain ai_task, exactly the selector "
+        "ha_contract validates upstream, and the manifest lists ai_task among after_dependencies",
+        services["suggest_settings"]["fields"]["ai_task_entity"]["selector"] == {"entity": {"domain": "ai_task"}}
+        and "ai_task" in json.loads((ROOT / "manifest.json").read_text())["after_dependencies"])
 try:
     _UT_SCHEMAS["set_thermal_parameters"]({"planted_probe": 1.0})
     _ut_probe_refused = False
