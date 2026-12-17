@@ -726,11 +726,6 @@ SERVICE_FACTORY_RESET: Final = "factory_reset"
 #: R11-AI-SETUP-ASSISTANT — export tuning brief and validate pasted assistant suggestions.
 SERVICE_EXPORT_TUNING_BRIEF: Final = "export_tuning_brief"
 SERVICE_SUGGEST_SETTINGS: Final = "suggest_settings"
-# Upstream names read as literals because homeassistant.components.ai_task does
-# not exist at the 2025.6.0 floor; tests/ha_contract.py pins them to upstream.
-AI_TASK_DOMAIN: Final = "ai_task"
-AI_TASK_SERVICE_GENERATE_DATA: Final = "generate_data"
-AI_TASK_FEATURE_GENERATE_DATA: Final = 1
 MANUAL_PLAN_STORE_VERSION: Final = 1
 # A full solve is seconds of CPU. Dragging a slider must not trigger one per
 # pixel, so simulation requests are rate-limited to this interval.

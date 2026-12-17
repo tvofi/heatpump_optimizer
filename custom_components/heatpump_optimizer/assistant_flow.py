@@ -20,14 +20,7 @@ from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 
 from . import assistant, diagnostics, settings_index
-from .const import (
-    AFTER_SAVE_CLOSE,
-    AI_TASK_DOMAIN,
-    AI_TASK_FEATURE_GENERATE_DATA,
-    AI_TASK_SERVICE_GENERATE_DATA,
-    CONF_AFTER_SAVE,
-    DOMAIN,
-)
+from .const import AFTER_SAVE_CLOSE, CONF_AFTER_SAVE, DOMAIN
 from .thermal_model import ThermalParameters, dhw_enabled_from_config, two_zone_from_config
 from .wood_fuel import wood_furnace_on
 
@@ -51,6 +44,11 @@ _ERROR_KEYS: Final[dict[str, str]] = {
     "too-many-items": "assistant_too_many",
 }
 
+# Upstream names read as literals because homeassistant.components.ai_task does
+# not exist at the 2025.6.0 floor; tests/ha_contract.py pins them to upstream.
+AI_TASK_DOMAIN: Final = "ai_task"
+AI_TASK_SERVICE_GENERATE_DATA: Final = "generate_data"
+AI_TASK_FEATURE_GENERATE_DATA: Final = 1
 # Core applies no timeout to generate_data and no provider bounds the read.
 AI_TASK_TIMEOUT_SECONDS: Final = 60
 _AI_TASK_NAME: Final = "Heat Pump Optimizer settings suggestion"

@@ -1540,7 +1540,7 @@ async def test_ai_task_transport() -> None:
             return None
         return ([(i.key, i.value) for i in rev["items"]], [(r.key, r.reason_class) for r in rev["refused"]])
 
-    R.check("literals equal upstream names", (c.AI_TASK_DOMAIN, c.AI_TASK_SERVICE_GENERATE_DATA, c.AI_TASK_FEATURE_GENERATE_DATA)
+    R.check("literals equal upstream names", (assistant_flow.AI_TASK_DOMAIN, assistant_flow.AI_TASK_SERVICE_GENERATE_DATA, assistant_flow.AI_TASK_FEATURE_GENERATE_DATA)
             == (ai_task.DOMAIN, ai_task.SERVICE_GENERATE_DATA, int(ai_task.AITaskEntityFeature.GENERATE_DATA)))
     R.check("timeout constant is 60 s", assistant_flow.AI_TASK_TIMEOUT_SECONDS == 60)
     R.check("transport error keys", assistant_flow.TRANSPORT_ERROR_KEYS == {

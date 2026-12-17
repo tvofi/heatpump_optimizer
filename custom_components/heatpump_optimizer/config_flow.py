@@ -3006,10 +3006,6 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         """Render or process the AI setup assistant pre-fill step."""
         return await super().async_step_assistant_setup(user_input)
 
-    async def async_step_assistant_setup_ai_task(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Render or process the AI Task variant of the setup assistant."""
-        return await super().async_step_assistant_setup_ai_task(user_input)
-
     async def async_step_finish_now(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:

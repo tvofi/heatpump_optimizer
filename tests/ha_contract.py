@@ -550,6 +550,12 @@ INVENTORY: dict[str, Entry] = {
         "cv.boolean in three service schemas",
         issue="#577",
     ),
+    "homeassistant.helpers.config_validation.entity_id": F(
+        "lower-cases, then matches core's VALID_ENTITY_ID (slug domain, a dot, "
+        "slug object id, no double underscore past the first character), "
+        "else vol.Invalid; read at 2025.6.0 helpers/config_validation.py "
+        "entity_id and core.py valid_entity_id"
+    ),
     "homeassistant.helpers.config_validation.positive_int": D(
         "upstream is vol.All(vol.Coerce(int), vol.Range(min=0)); the stub is "
         "int(), which accepts a negative",
@@ -1450,6 +1456,20 @@ def _cv_boolean_strings():
     assert boolean("false") is False
     assert boolean("off") is False
     assert raises(lambda: boolean("maybe"))
+
+
+@contract(
+    "homeassistant.helpers.config_validation.entity_id",
+    "an entity id is lower-cased and a malformed one is refused",
+    cite="helpers/config_validation.py -- entity_id: `string(value).lower()`, then valid_entity_id",
+)
+def _cv_entity_id():
+    from homeassistant.helpers.config_validation import entity_id
+
+    assert entity_id("AI_Task.OpenAI") == "ai_task.openai"
+    assert raises(lambda: entity_id("not an entity"))
+    assert raises(lambda: entity_id("ai__task.x"))
+    assert raises(lambda: entity_id("ai_task._x"))
 
 
 @contract(

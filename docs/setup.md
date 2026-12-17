@@ -178,6 +178,10 @@ with three answers:
 
 As cited capability guidance (estimated, not a measured floor in this repository): any assistant capable of emitting one `hpo-suggest/1` JSON object works for copy and paste; for self-hosted or local models, aim for at least an 8k-token context window (sized for the 12 kB prompt-plus-brief cap at an estimated ~3 bytes per token) and roughly ~7B-parameter class or larger for reliable JSON schema adherence.
 
+### AI setup assistant via an entity
+
+The menu entry **AI setup assistant with an AI Task entity** (above) opens this screen; its fields are listed in [the configuration reference](configuration.md#ai-setup-assistant-via-an-entity).
+
 Two things worth knowing about this menu:
 
 - **It belongs to adding a new entry, and Quick setup also to changing one.**

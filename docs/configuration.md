@@ -149,11 +149,13 @@ Available from **Finish setup now?** when adding a new entry (see [AI setup assi
 |---|---|---|
 | Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON reply from an external AI assistant to pre-fill **Quick setup** with suggested values, or leave empty to return to **Finish setup now?**. |
 
-**AI setup assistant with an AI Task entity** is the same screen without the pasting: describe your house (optional, not stored), pick an **AI Task entity**, and the reply pre-fills **Quick setup** the same way. Leave the entity empty to go back. The entity is asked once per submit, with a 60-second limit; if it is unavailable or does not answer in time, the screen says so and nothing is saved.
+### AI setup assistant via an entity
+
+This is the same screen without the pasting: describe your house (optional, not stored), pick an **AI Task entity**, and the reply pre-fills **Quick setup** the same way. Leave the entity empty to go back. The entity is asked once per submit, with a 60-second limit; if it is unavailable or does not answer in time, the screen says so and nothing is saved.
 
 | Setting | Default | What it means |
 |---|---|---|
-| Describe your house | *(empty)* | Optional free text added to the prompt shown. Not stored. |
+| Describe your house (optional) | *(empty)* | Optional free text added to the prompt shown. Not stored. |
 | AI Task entity | *(empty)* | The entity to ask. Only entities that support Generate data are offered. Home Assistant sends the prompt shown and your description to it; its provider, or your own local model, receives it and applies its own retention. |
 
 ### 4 · Temperature settings

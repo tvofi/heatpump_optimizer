@@ -11729,9 +11729,9 @@ R.check("null control: a planted supported_features filter naming ai_task is ref
         repr(_ai_filter_findings(_ai_planted, _ai_answers)))
 
 import homeassistant.components.ai_task as _ai_up
-from heatpump_optimizer import assistant as _ai_assistant, const as _ai_const
+from heatpump_optimizer import assistant as _ai_assistant, assistant_flow as _ai_const
 
-R.check("const's AI_TASK_* literals equal the upstream names the stub carries and tests/ha_contract.py pins at "
+R.check("assistant_flow's AI_TASK_* literals equal the upstream names the stub carries and tests/ha_contract.py pins at "
         "real Home Assistant (the module is absent at the floor, so they are not imported)",
         (_ai_const.AI_TASK_DOMAIN, _ai_const.AI_TASK_SERVICE_GENERATE_DATA, _ai_const.AI_TASK_FEATURE_GENERATE_DATA)
         == (_ai_up.DOMAIN, _ai_up.SERVICE_GENERATE_DATA, int(_ai_up.AITaskEntityFeature.GENERATE_DATA)))
