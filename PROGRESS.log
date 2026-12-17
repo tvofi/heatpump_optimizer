@@ -29,3 +29,4 @@
 1797532963 HB alive
 1797533944 HB alive
 1797533949 INBOX acked through 2
+1797534409 CKPT merged bot pins b072e51d; killed 113 BOOLOP by test; pinning 113+242 locally; ETA handoff ~45 min snapshot e12ff02242cd
