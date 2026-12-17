@@ -2526,6 +2526,107 @@ R.check(
     f"rel={_rs_ask_rel} meas={_rs_gains_meas} unk=({_rs_unk_a},{_rs_unk_u},{_rs_unk_x}) furn={_rs_furn_beats}",
 )
 
+# #4301 call sites: each learner and each replay or solve step reaches the room source through its own line.
+from heatpump_optimizer import coordinator as _rs_co  # noqa: E402
+from heatpump_optimizer.plan_step import plan_step_start as _rs_pss  # noqa: E402
+
+_rs_rel = {"a": _rs_mod.SlotState(release_kw=1.5, mean_kw=1.5, accuracy="estimated", last_at=_rs_t0)}
+
+
+def _rs_live(**extra):
+    c = _t2_coord(**_rs_cfg_stored, **extra)
+    _rs_mod._STATES[c] = dict(_rs_rel)
+    c._current_state.outdoor_temperature = -5.0
+    c._current_action = {"power": 3.0, "dhw_power": 0.0}
+    c._measured_power = 2.6
+    c._flow_bias.observe_temps(55.0)
+    return c
+
+
+_rs_f = _rs_live()
+_rs_co._fold_flow_lift(_rs_f, _rs_t0)
+_rs_b = _rs_live()
+_rs_b._last_buffer_temp_sample, _rs_b._last_buffer_sample_time, _rs_b._buffer_heating_since_sample = 50.0, _rs_t0, False
+_wp_dt.freeze(_rs_t0 + timedelta(hours=1))
+try:
+    asyncio.run(_rs_b._async_learn_buffer_cooling(48.0))
+finally:
+    _wp_dt.freeze(None)
+R.check(
+    "a releasing room source is excluded, not frozen, for the flow-lift fold and the buffer-cooling learner",
+    _rs_f._flow_bias.samples == 1 and _rs_b._learner_freezes.last is None,
+    f"flow samples {_rs_f._flow_bias.samples}, buffer freeze {_rs_b._learner_freezes.last!r}",
+)
+
+_rs_a = _rs_live(indoor_temp_entity="sensor.in", power_entity="sensor.pwr")
+_rs_a._current_state.room_temperature = 21.0
+_rs_a.hass.states.set("sensor.in", FakeState("21.0"))
+_rs_a.hass.states.set("sensor.pwr", FakeState("1500"))
+_rs_settled = []
+_rs_a._settle_defrost = lambda *a, **k: _rs_settled.append("defrost")
+_rs_a._accuracy.score_lead_predictions = lambda *a, **k: _rs_settled.append("lead")
+_rs_a._pending_prediction = {"when": _rs_t0 - timedelta(minutes=30), "predicted_temp": 20.5, "power": 2.0,
+                             "solar": 0.0, "outdoor": -2.0, "split": _rs_a._commanded_split()}
+_wp_dt.freeze(_rs_t0)
+try:
+    _rs_a._record_accuracy()
+finally:
+    _wp_dt.freeze(None)
+R.check(
+    "while a room source releases, the lead-time settlement (accounted) and the defrost settlement (excluded) still run",
+    _rs_settled == ["lead", "defrost"],
+    f"settled {_rs_settled}",
+)
+
+_rs_h, _rs_hk = _rs_live(), []
+_rs_real = _rs_co._hybrid_replay, _rs_co.hybrid_source.source_step
+_rs_co._hybrid_replay = lambda *a: _rs_hk.append(a) or (0.0, 0.0)
+_rs_co.hybrid_source.source_step = lambda *a, **k: "STEP"
+try:
+    asyncio.run(_rs_co._observe_hybrid_interval(_rs_h, SimpleNamespace(state=_rs_h._current_state, power=2.0, dt_h=0.5, start=_rs_t0)))
+finally:
+    _rs_co._hybrid_replay, _rs_co.hybrid_source.source_step = _rs_real
+_rs_ikw = _rs_mod.interval_kw(_rs_mod.states_for(_rs_h), _rs_h._ctx._config, _rs_h._ctx._thermal_params)
+R.check(
+    "the hybrid replay step carries the room source's interval heat as its last argument",
+    len(_rs_hk) == 1 and _rs_ikw is not None and _rs_hk[0][-1] == _rs_ikw and _rs_hk[0][-2] == "STEP",
+    f"args tail {[a[-2:] for a in _rs_hk]}, interval_kw {_rs_ikw}",
+)
+
+_rs_arr = np.array([[0.5, 0.25]] * 4)
+_rs_z = np.zeros(4)
+_rs_ser = _rs_co.ForecastArrays(np.ones(4), _rs_z, _rs_z, _rs_z, _rs_z, np.ones(4, dtype=bool), _rs_z).series(None, None, None, _rs_arr)
+_rs_sr = _rs_live()
+_rs_mod._STATES[_rs_sr] = {"a": _rs_mod.SlotState(stored_kwh=40.0, release_kw=4.0)}
+_rs_sr_f = _rs_sr._solve_record(_rs_pss(_rs_t0), _rs_co.ForecastArrays(np.ones(8), np.zeros(8), np.zeros(8), np.zeros(8), np.zeros(8), np.ones(8, dtype=bool), np.zeros(8))).inputs.forecast
+R.check(
+    "ForecastArrays.series hands the room heat to the series, and the solve record builds it from room_source.forecast",
+    _rs_ser.room_heat_kw is _rs_arr and _rs_sr_f.room_heat_kw is not None and float(np.max(_rs_sr_f.room_heat_kw)) > 0.0,
+    f"series {_rs_ser.room_heat_kw!r}, solve {_rs_sr_f.room_heat_kw!r}",
+)
+
+_rs_k, _rs_tl, _rs_ev, _rs_tick = _rs_live(), [], [], [0]
+_rs_k._external_heat.update, _rs_upd = (lambda obs: _rs_ev.append(obs.now) or _rs_upd(obs)), _rs_k._external_heat.update
+
+
+def _rs_ticking():
+    _rs_tick[0] += 1
+    return _rs_t0 + timedelta(seconds=_rs_tick[0])
+
+
+_rs_real_tl, _rs_real_now = _rs_co.tank_levels, _wp_dt.now
+_rs_co.tank_levels = lambda *a: _rs_tl.append(a[-1]) or _rs_real_tl(*a)
+_wp_dt.now = _rs_ticking
+try:
+    _rs_k._update_external_heat_detection()
+finally:
+    _rs_co.tank_levels, _wp_dt.now = _rs_real_tl, _rs_real_now
+R.check(
+    "the external-heat cycle reads the clock once: the tank levels and the observation share one instant",
+    len(_rs_tl) == 1 and len(_rs_ev) == 1 and _rs_tl[0] == _rs_ev[0],
+    f"tank_levels now {_rs_tl}, observation now {_rs_ev}",
+)
+
 # Edge values of the room-source estimator (#4301): bounds, clamps and guards.
 _rs_sp = _rs_mod.specs(_rs_cfg_stored)[0]
 _rs_ia = _rs_mod._integrate_flag_stored
