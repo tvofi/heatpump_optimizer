@@ -170,7 +170,7 @@ class Ctx:
 
     def open_prs(self):
         try:
-            return prune_refs.live_prs(self.repo, 3000, run=self.gh_run)
+            return prune_refs.live_prs(self.repo, run=self.gh_run)
         except RuntimeError:
             return None
 

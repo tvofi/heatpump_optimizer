@@ -232,7 +232,7 @@ def _gh_run(argv: list) -> tuple:
     return r.returncode, r.stdout if r.returncode == 0 else r.stderr
 
 
-def live_prs(repo: str, limit: int, run=_gh_run) -> list:
+def live_prs(repo: str, limit: int = 10000, run=_gh_run) -> list:
     """Every pull request as `gh pr list --json number,state,headRefName` shapes
     it, read over REST: a cloud seat's proxy refuses `gh pr list`'s GraphQL.
     `gh_read.read_pages` owns the paging and refuses past `limit` rather than
@@ -1181,6 +1181,16 @@ def _self_test_live_prs(results: list) -> None:
     except RuntimeError:
         raised = True
     _check("live_prs: a failed read raises, never an empty list", raised, results)
+    full = "".join(json.dumps(dict(rows[0], number=n)) + "\n" for n in range(100))
+    try:
+        live_prs("o/r", 100, run=lambda argv: (0, full))
+        raised = False
+    except RuntimeError:
+        raised = True
+    _check("live_prs: more than `limit` pull requests raises, never truncates", raised, results)
+    _check("null control: exactly `limit` on a short last page reads them all",
+           len(live_prs("o/r", 200, run=lambda argv: (0, full if argv[2].endswith("page=1") else ""))) == 100,
+           results)
 
 
 def self_test() -> int:
@@ -1401,7 +1411,8 @@ def main(argv: list) -> int:
     ap.add_argument("--topic", default="",
                     help="restrict to one topic's refs; refused whole when "
                          "its content is not on main or it has an open PR")
-    ap.add_argument("--prs-limit", type=int, default=3000)
+    ap.add_argument("--prs-limit", type=int, default=10000,
+                    help="refused, never truncated, past this many")
     ap.add_argument("--archive-scope", choices=("all", "orphans", "none"),
                     default="all")
     ap.add_argument("--keep-residue", action="store_true")
