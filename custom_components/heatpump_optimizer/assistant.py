@@ -787,3 +787,63 @@ def parse_setup_answer(raw_text: str) -> _ParsedSuggestions:
         owning_pages={key: "quick_setup" for key in _SETUP_CATALOG},
     )
     return parse_tuning_answer(raw_text, setup_catalog, {}, lambda _cfg: (False, False, False, False, False))
+
+
+AI_TASK_FIELD: Final = "ai_task_entity"
+NOTES_FIELD: Final = "assistant_notes"
+SETUP_KEYS: Final = tuple(_SETUP_CATALOG)
+_VALUE_FIELDS: Final = ("value_number", "value_boolean", "value_text")
+
+
+def suggest_structure(keys: Iterable[str]) -> dict[str, Any]:
+    """AI Task structure for an ``hpo-suggest/1`` answer over ``keys``.
+
+    One optional value field per JSON kind, because no selector serialises to an
+    untyped value and the parser refuses coercion; ``answer_from_structured``
+    renames the one filled field back to ``value``.
+    """
+    return {
+        "format": {"required": True, "selector": {"select": {"options": [ANSWER_FORMAT_VERSION]}}},
+        "items": {
+            "required": True,
+            "selector": {
+                "object": {
+                    "multiple": True,
+                    "fields": {
+                        "key": {"required": True, "selector": {"select": {"options": list(keys)}}},
+                        "reason": {"required": True, "selector": {"text": {}}},
+                        "value_number": {"selector": {"number": {}}},
+                        "value_boolean": {"selector": {"boolean": {}}},
+                        "value_text": {"selector": {"text": {}}},
+                    },
+                }
+            },
+        },
+    }
+
+
+def _item_from_structured(item: Any) -> Any:
+    """Rename an item's one non-null value field to ``value``; else pass it through."""
+    if not isinstance(item, dict) or "value" in item:
+        return item
+    filled = [field for field in _VALUE_FIELDS if item.get(field) is not None]
+    if len(filled) != 1:
+        return item
+    renamed = {k: v for k, v in item.items() if k not in _VALUE_FIELDS}
+    renamed["value"] = item[filled[0]]
+    return renamed
+
+
+def answer_from_structured(data: Any) -> str:
+    """Map AI Task structured ``data`` to the answer text the parsers read.
+
+    Nothing is converted or rounded: a dict keeps every key it returned, each
+    item only has its value field renamed, so a shape the parser refuses for a
+    pasted answer is refused here alike.
+    """
+    if not isinstance(data, dict):
+        return ""
+    mapped = dict(data)
+    if isinstance(mapped.get("items"), list):
+        mapped["items"] = [_item_from_structured(item) for item in mapped["items"]]
+    return json.dumps(mapped)
