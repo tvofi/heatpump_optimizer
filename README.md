@@ -438,7 +438,7 @@ be added later from the options pages.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="./docs/img/readme/mermaid-setup-flow-dark.png">
-<img src="./docs/img/readme/mermaid-setup-flow.png" alt="The setup flow: basics, optional sensors, then a menu with Quick setup, Continue setup and Finish setup now, ending in a read-only review and confirm">
+<img src="./docs/img/readme/mermaid-setup-flow.png" alt="The setup flow: basics, optional sensors, then a menu with Quick setup, AI setup assistant, AI setup assistant with an AI Task entity (only when one can generate data), Continue setup and Finish setup now, ending in a read-only review and confirm">
 </picture>
 
 <details>
@@ -447,10 +447,14 @@ be added later from the options pages.
 ```mermaid
 flowchart TD
     A["1 · Basics<br/>name, price source (Tibber token or price entity),<br/>weather entity"] --> B["2 · Optional sensors<br/>temperatures, on/off switch, solar,<br/>tank probes, pump signals"]
-    B --> M{"3 · Finish setup now? A menu:<br/>Quick setup (recommended) ·<br/>Continue setup · Finish setup now"}
+    B --> M{"3 · Finish setup now? A menu:<br/>Quick setup (recommended) ·<br/>AI setup assistant ·<br/>AI setup assistant with an AI Task entity ·<br/>Continue setup · Finish setup now"}
     B -. "only if another entry turned the pre-fill<br/>offer on and a device qualifies" .-> P0["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
     P0 --> M
     M -- "Quick setup (recommended)" --> Q["Quick setup<br/>five house toggles and<br/>the building questionnaire"]
+    M -- "AI setup assistant" --> AI["AI setup assistant<br/>a pasted hpo-suggest/1 reply<br/>pre-fills Quick setup"]
+    M -. "AI setup assistant with an AI Task entity<br/>(only when one can generate data)" .-> AT["AI Task entity<br/>answers the same brief,<br/>pre-fills Quick setup"]
+    AI --> Q
+    AT --> Q
     Q --> P["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
     P -- "back to the menu,<br/>without Quick setup" --> M
     M -- "Finish setup now" --> R["Review and confirm<br/>(read-only summary)"]
@@ -491,6 +495,9 @@ returns to this menu; **AI setup assistant** exports a redacted setup brief
 and accepts an `hpo-suggest/1` reply to pre-fill **Quick setup** for review
 (comfort and hot-water temperatures are never proposed, and suggestions may be
 wrong); **Continue setup** walks the wizard screens below;
+**AI setup assistant with an AI Task entity**, a fifth choice shown only when
+an AI Task entity that can generate data exists, sends the same brief to that
+entity instead of the clipboard;
 **Finish setup now** goes straight to the review with shipped defaults you
 refine later in Options.
 
