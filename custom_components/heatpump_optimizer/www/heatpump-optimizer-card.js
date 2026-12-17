@@ -337,6 +337,9 @@ const STRINGS = {
     "setup.assistant_unchanged_head": "Already at suggested value",
     "setup.assistant_empty": "No changes to apply.",
     "setup.assistant_applied": "Proposal staged for 5 minutes. Opening settings — press Configure to review and save.",
+    "setup.assistant_ai_task_label": "Or ask an AI Task entity",
+    "setup.assistant_btn_ask": "Ask",
+    "setup.assistant_ai_task_disclaimer": "Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention.",
     "setup.assistant_err": "Could not run assistant action: {err}",
     "savings.col_month": "Month",
     "savings.col_baseline": "Baseline",
@@ -1317,6 +1320,9 @@ const STRINGS = {
     "setup.assistant_unchanged_head": "Redan som föreslaget",
     "setup.assistant_empty": "Inga ändringar att tillämpa.",
     "setup.assistant_applied": "Förslag förberett i 5 minuter. Öppnar inställningar — tryck på Konfigurera för att granska och spara.",
+    "setup.assistant_ai_task_label": "Eller fråga en AI Task-entitet",
+    "setup.assistant_btn_ask": "Fråga",
+    "setup.assistant_ai_task_disclaimer": "Home Assistant skickar texten som visas här till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid.",
     "setup.assistant_err": "Kunde inte köra assistentåtgärden: {err}",
     "savings.col_month": "Månad",
     "savings.col_baseline": "Referens",
@@ -2235,6 +2241,9 @@ const STRINGS = {
     "setup.assistant_unchanged_head": "Bereits wie vorgeschlagen",
     "setup.assistant_empty": "Keine Änderungen anzuwenden.",
     "setup.assistant_applied": "Vorschlag 5 Minuten vorgemerkt. Einstellungen werden geöffnet — tippen Sie auf Konfigurieren.",
+    "setup.assistant_ai_task_label": "Oder eine AI-Task-Entität fragen",
+    "setup.assistant_btn_ask": "Fragen",
+    "setup.assistant_ai_task_disclaimer": "Home Assistant sendet den hier gezeigten Text an die von Ihnen gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet eigene Aufbewahrungsfristen an.",
     "setup.assistant_err": "Assistentenaktion fehlgeschlagen: {err}",
     "savings.col_month": "Monat",
     "savings.col_baseline": "Referenz",
@@ -2983,6 +2992,9 @@ const STRINGS = {
     "setup.assistant_unchanged_head": "Jo ehdotetussa arvossa",
     "setup.assistant_empty": "Ei sovellettavia muutoksia.",
     "setup.assistant_applied": "Ehdotus valmisteltu 5 minuutiksi. Avataan asetukset — paina Määritä tarkistaaksesi ja tallentaaksesi.",
+    "setup.assistant_ai_task_label": "Tai kysy AI Task -entiteetiltä",
+    "setup.assistant_btn_ask": "Kysy",
+    "setup.assistant_ai_task_disclaimer": "Home Assistant lähettää tässä näytetyn tekstin valitsemallesi AI Task -entiteetille; sen palveluntarjoaja tai oma paikallinen mallisi vastaanottaa sen ja noudattaa omaa säilytysaikaansa.",
     "setup.assistant_err": "Avustajan toiminto epäonnistui: {err}",
     "savings.col_month": "Kuukausi",
     "savings.col_baseline": "Vertailukohta",
@@ -3722,6 +3734,9 @@ const STRINGS = {
     "setup.assistant_unchanged_head": "Allerede som foreslått",
     "setup.assistant_empty": "Ingen endringer å bruke.",
     "setup.assistant_applied": "Forslag klargjort i 5 minutter. Åpner innstillinger — trykk Konfigurer for å gjennomgå og lagre.",
+    "setup.assistant_ai_task_label": "Eller spør en AI Task-entitet",
+    "setup.assistant_btn_ask": "Spør",
+    "setup.assistant_ai_task_disclaimer": "Home Assistant sender teksten som vises her til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid.",
     "setup.assistant_err": "Kunne ikke kjøre assistenthandlingen: {err}",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Referanse",
@@ -4461,6 +4476,9 @@ const STRINGS = {
     "setup.assistant_unchanged_head": "Allerede som foreslået",
     "setup.assistant_empty": "Ingen ændringer at anvende.",
     "setup.assistant_applied": "Forslag klargjort i 5 minutter. Åbner indstillinger — tryk på Konfigurér for at gennemgå og gemme.",
+    "setup.assistant_ai_task_label": "Eller spørg en AI Task-entitet",
+    "setup.assistant_btn_ask": "Spørg",
+    "setup.assistant_ai_task_disclaimer": "Home Assistant sender teksten vist her til den AI Task-entitet, du vælger; dens udbyder, eller din egen lokale model, modtager den og anvender sin egen opbevaringstid.",
     "setup.assistant_err": "Kunne ikke køre assistenthandlingen: {err}",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Baseline",
@@ -14242,6 +14260,13 @@ const ASSISTANT_CSS = `
 .setup-assistant .asst-status { margin-top: 6px; font-size: var(--hpo-text-sm, 13px); color: var(--hpo-text, #212121); }
 `;
 
+function aiTaskEntities(hass) {
+  if (!hass || !hass.services || !hass.services.ai_task || !hass.services.ai_task.generate_data) return [];
+  return Object.keys(hass.states || {})
+    .filter((id) => id.startsWith("ai_task.") && (Number(hass.states[id].attributes?.supported_features) || 0) & 1)
+    .sort();
+}
+
 function setupAssistantHtml(host) {
   if (!isAdmin(host.hass)) return "";
   const res = host._asstResult;
@@ -14275,6 +14300,16 @@ function setupAssistantHtml(host) {
   const unchBlock = unchanged.length
     ? `<p class="asst-note"><strong>${escL("setup.assistant_unchanged_head")}:</strong> ${unchanged.map((k) => esc(String(k))).join(", ")}</p>`
     : "";
+  const aiEntities = aiTaskEntities(host.hass);
+  const aiBlock = aiEntities.length
+    ? `
+      <p class="asst-note">${escL("setup.assistant_ai_task_label")}</p>
+      <div class="asst-row">
+        <select class="asst-ai-entity">${aiEntities.map((id) => `<option value="${esc(id)}"${id === host._asstAiEntity ? " selected" : ""}>${esc(id)}</option>`).join("")}</select>
+        <button type="button" class="asst-btn asst-ask">${escL("setup.assistant_btn_ask")}</button>
+      </div>
+      <p class="asst-note">${escL("setup.assistant_ai_task_disclaimer")}</p>`
+    : "";
   const dark = Boolean(host.hass && host.hass.themes && host.hass.themes.darkMode);
   return `<style>${themeFallbacks(ASSISTANT_CSS, dark)}</style>
     <div class="setup-assistant">
@@ -14282,7 +14317,7 @@ function setupAssistantHtml(host) {
       <p class="asst-note">${escL("setup.assistant_disclaimer")}</p>
       <div class="asst-row">
         <button type="button" class="asst-btn asst-export">${escL("setup.assistant_btn_export")}</button>
-      </div>
+      </div>${aiBlock}
       ${host._asstPrompt ? `<pre class="asst-brief">${esc(host._asstPrompt)}</pre>` : ""}
       <textarea class="asst-answer" rows="5" placeholder="${escL("setup.assistant_answer_ph")}">${esc(host._asstAnswer || "")}</textarea>
       <div class="asst-row">
@@ -14307,6 +14342,7 @@ function attachSetupAssistant(host, root) {
   ta?.addEventListener("input", (ev) => {
     host._asstAnswer = (ev.target && ev.target.value) || "";
   });
+  const aiSel = box.querySelector(".asst-ai-entity");
   const call = async (svc, payload) => {
     const entryId = await configEntryId(host);
     const args = entryId ? { entry_id: entryId, ...payload } : payload;
@@ -14314,8 +14350,18 @@ function attachSetupAssistant(host, root) {
     return (res && res.response) || res || {};
   };
   const readAnswer = () => (ta && ta.value) || host._asstAnswer || "";
+  // Validate and Ask render the same result; the source decides what Apply re-sends.
+  const suggest = async (payload, source) => {
+    const out = await call("suggest_settings", payload);
+    host._asstResult = out;
+    host._asstSource = source;
+    host._asstStatus = (!(out.accepted || []).length && !(out.refused || []).length)
+      ? L("setup.assistant_empty") : "";
+    host._render();
+  };
   const runAction = async (ev, handler) => {
     stop(ev);
+    if (aiSel && aiSel.value) host._asstAiEntity = aiSel.value;
     try {
       await handler();
     } catch (err) {
@@ -14334,15 +14380,21 @@ function attachSetupAssistant(host, root) {
   wireAction(".asst-validate", async () => {
     const answer = readAnswer();
     host._asstAnswer = answer;
-    const out = await call("suggest_settings", { answer, stage: false });
-    host._asstResult = out;
-    host._asstStatus = (!(out.accepted || []).length && !(out.refused || []).length)
-      ? L("setup.assistant_empty") : "";
-    host._render();
+    await suggest({ answer, stage: false }, "paste");
+  });
+  wireAction(".asst-ask", async () => {
+    const entity = host._asstAiEntity || aiTaskEntities(host.hass)[0] || "";
+    await suggest({ ai_task_entity: entity, stage: false }, "ai_task");
   });
   if (host._asstResult && Array.isArray(host._asstResult.accepted) && host._asstResult.accepted.length) {
     box.querySelector(".asst-apply")?.addEventListener("click", (ev) => runAction(ev, async () => {
-      const out = await call("suggest_settings", { answer: readAnswer(), stage: true });
+      const answer = host._asstSource === "ai_task"
+        ? JSON.stringify({
+          format: "hpo-suggest/1",
+          items: host._asstResult.accepted.map((i) => ({ key: i.key, value: i.value, reason: i.reason })),
+        })
+        : readAnswer();
+      const out = await call("suggest_settings", { answer, stage: true });
       if (out && out.staged === false) {
         setStatus(L("setup.assistant_empty"));
         return;

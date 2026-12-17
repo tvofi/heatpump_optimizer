@@ -2,6 +2,7 @@
   "domain": "heatpump_optimizer",
   "name": "Heat Pump Cost Optimizer",
   "after_dependencies": [
+    "ai_task",
     "mqtt",
     "recorder"
   ],

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:OptionsAssistantMixin.async_step_assistant BOOLOP f98f574a",
+  "killed_by": "tests/assistant.py",
+  "old": "        if not answer and not entity:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not answer or not entity:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=11."
+}
