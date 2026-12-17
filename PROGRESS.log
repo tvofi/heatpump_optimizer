@@ -2,3 +2,4 @@
 1797480635 HB alive
 1797481104 CKPT mutants round 1 done: m3 m4 m7 m8 survive features_inputs/model; D12 row 11 slab_shunt untested; re-running survivors vs surface snapshot 3c79bf7c0f10
 1797481238 HB alive
+1797481612 DONE blocked c87d798fb6 class-open: axis d12 unenumerated; verdict at probe/rev-4301-75f256ff 4d4bb1618b
