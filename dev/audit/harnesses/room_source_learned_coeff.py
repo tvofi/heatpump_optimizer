@@ -2,9 +2,9 @@
 
     PYTHONPATH=tests/hastub:tests python3 -I dev/audit/harnesses/room_source_learned_coeff.py
 
-Drives part 1's fired-mass fixture (``plants.room_fired_mass_trace``, true coefficient 0.08 kW/K, tau 10 h)
-for seven days of 15-minute dark intervals through ``room_source.observe_cycle`` and the coordinator's
-house learner, and prints one row per start: house scale, learned coefficient, its samples, learned tau,
+Drives part 1's fired-mass fixture (``plants.room_fired_mass_trace``, true coefficient 0.08 kW/K, tau 10 h).
+Seven days of 15-minute dark intervals run through ``room_source.observe_cycle`` and the coordinator's
+house learner. Each start prints one row: house scale, learned coefficient, its samples, learned tau,
 its samples. Then the residual's regression slope on the surface excess at the true coefficient, with and
 without a firing flag: the identifiability the coefficient's surface-only gate rests on.
 """

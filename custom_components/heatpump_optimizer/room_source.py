@@ -526,9 +526,9 @@ def fold_coefficient(
 ) -> str | None:
     """Fold one slot's learned surface coefficient from the house learner's accepted residual (D3b).
 
-    The source heat the residual implies, its heat ``residual * capacity / dt`` plus the
-    coefficient's own release, is regressed on the slot's mean surface excess over a running
-    window: the slope is the coefficient, the intercept takes the house loss's error, so the
+    The source heat the residual implies is its heat ``residual * capacity / dt`` plus the
+    coefficient's own release. It is regressed on the slot's mean surface excess over a running
+    window. The slope is the coefficient and the intercept takes the house loss's error, so the
     two learners do not trade one residual. Only while one slot releases; returns the slot folded.
     """
     rows = _active_weighted(config, states, params)
@@ -708,9 +708,9 @@ def _restore_learned(rec: Mapping[str, Any]) -> dict[str, Any]:
     """:func:`_dump_learned`'s fields read back; a value out of its range is dropped with its count."""
     out: dict[str, Any] = {}
     if (coeff := _bounded_float(rec.get("surface_coeff"), *COEFF_RANGE_KW_PER_K)) is not None:
-        out |= {"coeff_kw_per_k": coeff, "coeff_samples": max(0, int(_bounded_float(rec.get("coeff_samples"), 0.0, 1e9) or 0))}
+        out |= {"coeff_kw_per_k": coeff, "coeff_samples": int(_bounded_float(rec.get("coeff_samples"), 0.0, 1e9) or 0)}
     if (tau := _bounded_float(rec.get("decay_hours"), *TAU_RANGE_H)) is not None:
-        out |= {"tau_h": tau, "tau_samples": max(0, int(_bounded_float(rec.get("tau_samples"), 0.0, 1e9) or 0))}
+        out |= {"tau_h": tau, "tau_samples": int(_bounded_float(rec.get("tau_samples"), 0.0, 1e9) or 0)}
     return out
 
 
@@ -735,7 +735,7 @@ def restore(states: dict[str, SlotState], config: Mapping[str, Any] | EntryConfi
         raw_lead = _bounded_float(rec.get("core_lead_kwh"), 0.0, ROOM_SOURCE_MAX_STORED_KWH)
         age_h = max(0.0, utc_elapsed_seconds(now, at) / 3600.0)
         learned = _restore_learned(rec)
-        tau = max(learned_spec(spec, SlotState(**learned)).decay_hours, 1e-3)
+        tau = learned_spec(spec, SlotState(**learned)).decay_hours  # both bounded: the option at 1e-3, the store at TAU_RANGE_H
         decay = math.exp(-age_h / tau)
         stored_val = (0.0 if raw_stored is None else raw_stored) * decay
         lead_val = (0.0 if raw_lead is None else raw_lead) * decay

@@ -6938,6 +6938,7 @@
    "dev/audit/harnesses/record_burst_replay.py",
    "dev/audit/harnesses/refresh_covering_reruns.py",
    "dev/audit/harnesses/room_lift_solve.py",
+   "dev/audit/harnesses/room_source_learned_coeff.py",
    "dev/audit/harnesses/roster_queue_stale_lint.py",
    "dev/audit/harnesses/sav_reasons_booking.py",
    "dev/audit/harnesses/scale_writer_seams.py",

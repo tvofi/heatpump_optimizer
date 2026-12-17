@@ -5216,7 +5216,8 @@ _lc_plain = _lc_rs.dump({"a": replace(_lc_learned, coeff_kw_per_k=None, tau_h=No
 R.check("store: learned coefficient and tau round-trip, out-of-range values drop, an unlearned slot writes the part-1 keys",
         (_lc_back["a"].coeff_kw_per_k, _lc_back["a"].coeff_samples, _lc_back["a"].tau_h, _lc_back["a"].tau_samples)
         == (0.11, 7, 8.5, 3)
-        and (_lc_bad["a"].coeff_kw_per_k, _lc_bad["a"].coeff_samples, _lc_bad["a"].tau_h) == (None, 0, None)
+        and (_lc_bad["a"].coeff_kw_per_k, _lc_bad["a"].coeff_samples, _lc_bad["a"].tau_h, _lc_bad["a"].tau_samples)
+        == (None, 0, None, 0)
         and set(_lc_plain["a"]) == {"stored_kwh", "core_lead_kwh", "firing_since", "ignition_surface_c", "at"},
         f"dump={_lc_dump} plain={_lc_plain}")
 # Restart decays the stored heat on the learned tau, not the preset's.
@@ -5232,7 +5233,7 @@ R.check("forecast: a learned 2 h tau ends the stored release at 6 h; with no lea
         int(np.count_nonzero(_lc_fc[2.0][:, 0])) == 24 and int(np.count_nonzero(_lc_fc[None][:, 0])) > 24,
         f"{[int(np.count_nonzero(v[:, 0])) for v in _lc_fc.values()]}")
 # An unreadable slot keeps what it learned across a save: its record writes no charge and the learned fields.
-_lc_unk = _lc_rs.dump({"a": replace(_lc_learned, unknown=True)}, _lc_cfg, _LC_T0)
+_lc_unk = _lc_rs.dump({"a": replace(_lc_learned, unknown=True, core_lead_kwh=3.0)}, _lc_cfg, _LC_T0)
 R.check("store: an unknown slot that has learned writes zero charge and keeps its learned fields; one that has not writes nothing",
         _lc_unk["a"]["stored_kwh"] == 0.0 and _lc_unk["a"]["core_lead_kwh"] == 0.0
         and _lc_unk["a"]["surface_coeff"] == 0.11 and _lc_unk["a"]["decay_hours"] == 8.5
