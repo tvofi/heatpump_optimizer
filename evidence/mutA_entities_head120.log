@@ -1,0 +1,120 @@
+
+=== Entities and platforms ===
+
+-- Platform registration
+  ok   PLATFORMS and PLATFORM_LIST agree
+  ok   every member of the test stub's Platform exists in Home Assistant's own
+  ok   every entry of PLATFORMS is a real Home Assistant platform
+  ok   every entry of PLATFORM_LIST is a real Home Assistant platform
+  ok   diagnostics.py exists
+  ok   diagnostics is NOT forwarded as a platform
+  ok   the binary_sensor platform is registered
+  ok   the binary_sensor module exists and sets up entries
+  ok   the button platform is registered
+  ok   the button module exists and sets up entries
+  ok   the sensor platform declares PARALLEL_UPDATES = 0
+  ok   the binary_sensor platform declares PARALLEL_UPDATES = 0
+  ok   the button platform declares PARALLEL_UPDATES = 0
+  ok   the climate platform declares PARALLEL_UPDATES = 1
+  ok   the switch platform declares PARALLEL_UPDATES = 1
+  ok   the datetime platform declares PARALLEL_UPDATES = 1
+
+-- Sensors
+  ok   all sensors are constructible
+  ok   a configured room list adds exactly the room average, spread and separability sensors; null control, the default roster with no list holds none of them
+  ok   the room sensors read the payload's rooms block: average in degC, spread in K, the dropped room and the coldest and warmest as attributes
+  ok   the pump duty option observe adds exactly the duty step sensor, diagnostic and unavailable before a step closes; null control, the default roster with the option off holds none
+  ok   hybrid_source_enabled adds HybridSourceSensor on modelled and refused layouts; null control holds none
+  ok   the spread sensor's lift attribute is the rooms block's lift: its size, room and gate; the average sensor carries none
+  ok   under the quorum both room sensors read unknown
+  ok   the README's sensors count is right
+  ok   the README's binary sensors count is right
+  ok   the README's binary sensors table lists every one of them
+  ok   the README's buttons count is right
+  ok   the README's buttons table lists every one of them
+  ok   the README's wood_cheaper notes name the billed-price gate
+  ok   the README's options-page count matches _OPTION_PAGES
+  ok   the README links the options-page table, and it names every options page by its real menu label
+  ok   the Modbus pre-fill page labels every suggested key as its own page does
+  ok   the README does not list Enable away mode as an options-page field
+  ok   the Quick start prose step numbers agree with the diagram's
+  ok   the diagram's 'how do you want to' step pairs with the prose's 'how to describe' step (#1535 label-wording gap)
+  ok   every Quick start prose heading number is used exactly once
+  ok   the configuration reference names every shipped options field
+  ok   only the unbounded cell keeps Cost Power Headroom unavailable
+  ok   automations.md names every state the Cost Power Headroom sensor publishes
+  ok   the README's total entity count covers every registered platform
+
+=== Stress and economics ===
+  ok   tests/README.md's stress annotation states the sweep's real size
+  ok   the stress annotation's edge-case count is the dict's real size
+  ok   env_drift's drift verdict is importable and judges a moved leaf (R9 D7-s1-02)
+  ok   stress.py's per-scenario budget verdict is importable and refuses a scenario over its own budget (R9 D7-s1-02)
+  ok   the validate annotation's scenario count is the module's real size
+  ok   tests/README.md's golden.py line names the run its default mode makes
+  ok   closures.json's comment discloses the differential guards' stub seconds
+  derived: package modules=124, importing homeassistant at module level=43, touching it anywhere=43, free of it=81
+  ok   architecture.md's opening share of homeassistant importers is the tree's
+  ok   architecture.md's module map lists every module in the package
+  ok   architecture.md's HA boundary names exactly the module-level importers
+  ok   architecture.md's function-level touchers are the tree's
+  ok   architecture.md's HA-free remainder is the tree's: every module but the named importers and the documented touchers
+  ok   architecture.md's option-page count matches _OPTION_PAGES
+  ok   architecture.md's __init__.py service count matches services.yaml
+  ok   architecture.md's services.py service count matches services.yaml
+  ok   architecture.md's services.yaml service count matches services.yaml
+  ok   architecture.md's sensor count matches the platform census
+  ok   architecture.md's switch.py names every entity it constructs
+  ok   architecture.md's binary_sensor.py names every entity it constructs
+  ok   architecture.md's entity diagram counts match the census
+  ok   every README mermaid fence sits inside <details>, so HACS shows a label rather than raw diagram source
+  ok   no README <img> carries a relative src, which HACS blanks
+  ok   no README image with a relative target wraps its alt text across lines, which stops HACS rewriting it and leaves the src blank
+  ok   every relative README image survives HACS's rewriter, judged in the span the rewriter's own global scan gives it: inline, that span's first '(' is the src's own, and no '.md' anywhere in it
+  ok   the README hero is the Playwright screenshot, not B4's interim SVG
+  ok   every sensor the platform builds has a row in the README, and every row is a sensor it builds
+  ok   no sensor is documented in two groups
+  ok   the sensor section is still split into labelled groups
+  ok   unique ids are unique
+  ok   the README has a Removal section, under Installation
+  ok   it names the standard delete path
+  ok   it says the card's Lovelace resource stays behind, and where to remove it
+  ok   it says the code is uninstalled through HACS or by deleting the folder
+  ok   the store files it says are left under .storage are exactly the ones the store registers
+  ok   every store key the coordinator and its factories build is one store.DOMAINS registers
+  ok   the README names the integration-wide scenario-offer file exactly when the store registers it
+  FAIL the README's store-file count is the census, not a carried word  [census is 21, README does not say 'in 21 files']
+  ok   the README's requirement line states the Home Assistant floor hacs.json declares
+  ok   and the README badge agrees
+  ok   hacs.json's Home Assistant floor is at least 2025.6.0 (its admin-service helper returns a response; earlier releases unmeasured)
+  ok   the README states the lowest Python version CI actually runs on
+  ok   the README names exactly the interpreters the SUITE runs on, neither more nor fewer
+  ok   the Python badge agrees with that floor
+  ok   the README carries a level-2 'Known limitations' section (#952)
+  ok   the Known limitations section describes constraints, not a heading with a caption
+  ok   the register's test-coverage row agrees with the recorded coverage floors
+  ok   the register's config-flow-test-coverage row agrees with the recorded config-flow floor
+  ok   the register's docs-examples row is done: the blueprints are listed in the home-assistant.io Blueprints Exchange
+  ok   the docs-examples row cites the listing in its resolving /t/ form
+  ok   README.md and docs/automations.md link the same blueprints
+  ok   neither coverage row quotes figures of its own
+  ok   the carried tier partition covers the register's rows exactly, once each
+  ok   the manifest declares the tier the register supports cumulatively
+  ok   the Measured Power sensor exists
+  ok   the Learning Observed COP sensor exists
+  ok   the Lifetime Space Heating Energy sensor exists
+  ok   the DHW Energy (lifetime) sensor exists
+  ok   the Lifetime Total Energy sensor exists
+  ok   the Lifetime Space Heating Cost sensor exists
+  ok   the DHW Cost (lifetime) sensor exists
+  ok   the Lifetime Total Heating Cost sensor exists
+  ok   the Prediction Accuracy sensor exists
+  ok   the Cost Monthly Peak Power sensor exists
+  ok   the Solar Surplus Forecast sensor exists
+  ok   the Thermal Battery Charge sensor exists
+  ok   the Thermal Battery Energy sensor exists
+  ok   the Learning Comfort Weight sensor exists
+  ok   measured power is distinguishable from recommended power
+  ok   measured power reads the measurement
+  ok   measured power keeps the commanded value alongside
+  ok   observed COP is published
