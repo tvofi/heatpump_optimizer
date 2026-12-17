@@ -5277,6 +5277,29 @@ R.check("heat price: the published space COP behind a throttling valve is the st
         _tt_spc == [_tt_spm.marginal_cop(-3.0, "buffer", t) for t in (35.0, 40.0, 45.0)]
         and _tt_spc[1] < _tt_spm.compute_cop(-3.0, flow_temp=40.0), f"{_tt_spc}")
 
+# Both scalar steps price the throttled tank at its outlet: a larger offset leaves the tank cooler.
+def _tt_step(two_zone, k):
+    m = _tt_model(cop_flow_carnot=True, charge_offset_space_k=k, mixing_valve_mode="manual", two_zone_enabled=two_zone)
+    st = ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-3.0,
+                      dhw_temperature=48.0, buffer_tank_temperature=45.0)
+    return float(m.simulate_step(st, 2.0, -3.0).buffer_tank_temperature)
+
+
+_tt_steps = {(z, k): _tt_step(z, k) for z in (False, True) for k in (0.0, 10.0)}
+R.check("single- and two-zone steps: a throttled tank charged at a higher outlet ends cooler",
+        _tt_steps[(False, 0.0)] > _tt_steps[(False, 10.0)] and _tt_steps[(True, 0.0)] > _tt_steps[(True, 10.0)],
+        f"{_tt_steps}")
+
+# The learning store: an unsampled holder writes the pre-change document; a window round-trips; one bad sample empties it.
+_tt_fb = _tt_fl.FlowCurveBias()
+_tt_doc0 = _tt_fb.as_dict()
+_tt_fb.charge_dhw.samples = [9.5, 10.5]
+_tt_back = _tt_fl.FlowCurveBias.from_dict(_tt_fb.as_dict())
+_tt_bad = _tt_fl.FlowCurveBias.from_dict({**_tt_fb.as_dict(), "charge_dhw": [9.5, -0.001]})
+R.check("store: no charge keys until sampled; a window round-trips; an out-of-domain sample empties it to the prior",
+        set(_tt_doc0) == {"bias_k", "samples"} and _tt_back.charge_dhw.samples == [9.5, 10.5]
+        and _tt_back.charge_space.samples == [] and _tt_bad.charge_dhw.samples == [], f"{_tt_fb.as_dict()}")
+
 # D12: no throttling valve -- the space COP ignores the buffer, so the offset changes nothing.
 R.check("D12 valve absent: the unthrottled space COP is the same at every charging offset",
         len({_tt_model(charge_offset_space_k=k).marginal_cop(-3.0, "buffer", 45.0) for k in (0.0, 5.0, 12.0)}) == 1)

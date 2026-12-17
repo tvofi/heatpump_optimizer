@@ -183,12 +183,14 @@ class ChargeOffset:
         return [round(x, 3) for x in self.samples]
 
     def restore(self, data: Any) -> None:
-        """Load a stored window; anything unusable leaves the learner empty."""
+        """Load a stored window whole; one sample non-finite or outside
+        [0, FLOW_SUPPLY_MAX_C] leaves the learner empty, at its prior."""
         try:
             got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
         except (TypeError, ValueError):
             return
-        self.samples = [x for x in got if np.isfinite(x)]
+        if all(0.0 <= x <= FLOW_SUPPLY_MAX_C for x in got):
+            self.samples = got
 
 
 @dataclass
@@ -344,9 +346,8 @@ class FlowCurveBias:
         return {
             "bias_k": round(float(self.bias_k), 4),
             "samples": int(self.samples),
-            "charge_space": self.charge_space.as_dict(),
-            "charge_dhw": self.charge_dhw.as_dict(),
-        }
+        } | {name: w.as_dict() for name, w in (("charge_space", self.charge_space), ("charge_dhw", self.charge_dhw))
+             if w.samples}
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> "FlowCurveBias":
