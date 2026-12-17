@@ -8546,6 +8546,50 @@ R.check(
     not _d12_bad,
     "; ".join(_d12_bad[:5]),
 )
+# The same census against LITERAL places and device classes, read from no
+# production table: the check above takes each place from topology._SLOTS, so
+# a row re-homed or re-classed there moves its own expectation with it.
+_ADDED_SLOT_WANT = {
+    const.CONF_FLOW_METER_ENTITY: ("heat_pump", "volume_flow_rate"),
+    const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: ("heat_pump", "temperature"),
+    const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: ("heat_pump", "temperature"),
+    const.CONF_THERMAL_POWER_ENTITY: ("heat_pump", "power"),
+    const.CONF_HEAT_PUMP_DUTY_ENTITY: ("heat_pump", None),
+    const.CONF_HOUSE_FLOW_METER_ENTITY: ("upper_zone", "volume_flow_rate"),
+    const.CONF_HOUSE_SUPPLY_TEMP_ENTITY: ("upper_zone", "temperature"),
+    const.CONF_HOUSE_RETURN_TEMP_ENTITY: ("upper_zone", "temperature"),
+    const.CONF_SPACE_PUMP_ENTITY: ("upper_zone", None),
+    const.CONF_MIXING_VALVE_WRITE_ENTITY: ("mixing_valve", None),
+    const.CONF_VVC_PUMP_ENTITY: ("dhw_tank", None),
+}
+_lit_bad: list[str] = []
+for _tz, _dhw, _vm, _wood, _buf, _emit, _coil in _d12_cells:
+    _slots = topology.describe_setup({
+        const.CONF_TWO_ZONE_MODE: _tz,
+        const.CONF_DHW_ENABLED: _dhw,
+        const.CONF_MIXING_VALVE_MODE: _vm,
+        const.CONF_WOOD_FURNACE_ENABLED: _wood,
+        const.CONF_BUFFER_TANK_VOLUME: _buf,
+        const.CONF_LOWER_EMITTER: _emit,
+        const.CONF_DHW_WOOD_COIL_ENABLED: _coil,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top" if _wood else None,
+    })["slots"]
+    for _key, (_place, _class) in _ADDED_SLOT_WANT.items():
+        _shown = {
+            "heat_pump": True,
+            "upper_zone": True,
+            "mixing_valve": _vm == mixing_valve.MODE_SMART_WRITE,
+            "dhw_tank": _dhw,
+        }[_place]
+        _got = [(sl["place"], sl["device_class"]) for sl in _slots if sl["key"] == _key]
+        if _got != ([(_place, _class)] if _shown else []):
+            _lit_bad.append(f"{_tz}/{_dhw}/{_vm}/{_wood}/{_buf}/{_emit}/{_coil}: {_key} {_got}")
+R.check(
+    f"each added slot sits at its literal place with its literal device class "
+    f"over all {len(_d12_cells)} D12 cells",
+    set(_ADDED_SLOT_WANT) == set(_ADDED_SLOT_KEYS) and not _lit_bad,
+    "; ".join(_lit_bad[:5]),
+)
 R.check(
     "the D12 cells reach every place an added slot is homed at, and its absence",
     {p for k, p, *_ in topology._SLOTS if k in _ADDED_SLOT_KEYS} <= _d12_places_seen
