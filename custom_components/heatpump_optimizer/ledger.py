@@ -708,6 +708,19 @@ def build_savings_row(
     }
 
 
+def withheld_reason(row: Mapping[str, Any]) -> str | None:
+    """Why ``build_savings_row`` states no saving on ``row``, ``None`` where it does.
+
+    The three causes it withholds on: ``old_basis``, ``below_meter_floor``, and
+    otherwise a fuel the month cannot price (``fuel_unpriced``: unpriced hours,
+    or a wood or hybrid month booked before its fuel basis)."""
+    if row.get("savings_sek") is not None:
+        return None
+    if row.get("old_basis"):
+        return "old_basis"
+    return "below_meter_floor" if row.get("below_meter_floor") else "fuel_unpriced"
+
+
 def billed_total(lines: Mapping[str, Mapping[str, float]]) -> tuple[float, list[str]]:
     """(total SEK, the billed lines it adds) of a receipt's published lines."""
     basis = [name for name in BILLED_LINES if name in lines]
