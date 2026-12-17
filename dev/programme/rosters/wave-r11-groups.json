@@ -20070,6 +20070,33 @@
     "From #0 (r11-replay-cost-class-rule), body item 1fc501c0: p2 of the approved design: (A) the nearest-outer-class fallback, (B) bounded per-class supersession, (C) the 3a96a0182a cut at factor 1.0912, and the controls. It lands without the harvest, under the D3 (i) ruling. It is a split part the approved plan names, `after:` this pull request. Its controls must kill the (B) mutants on a constructed table with post-anchor rows, never on the committed table, where they are vacuous (verdict note b-kills-under-d3i). It must also name the bound-class and final-band partitions apart at each call site (note bound-vs-band-partition). Lands in `dev/programme/rosters/wave-r11-groups.json`, group R11-REPLAY-COST-CLASS-RULE's `brief`. Carry: R11-REPLAY-COST-CLASS-RULE (items 1fc501c0) [implemented: 5d70fc9773fd0db5c7846595ab011c00f88266eb]",
     "From #0 (r11-replay-cost-class-rule), body item c3016add: fixer-step-5: contradiction: fixer.md step 5 asks for a split as \"a WIP handoff until p1 is on main\". This seat's brief deletes the step ref after the return, and it gives the seat one topic. So p2 is carried to its own group, for dispatch from main after this merges, rather than held as WIP. Carry: R11-REPLAY-COST-CLASS-RULE (items c3016add) [dismissed: records the reason p2 is its own group; the work is the 1fc501c0 carry, which PR #4317 (class rule p2) implements]"
    ]
+  },
+  {
+   "group": "R11-OUTSIDE-HYBRID-SOURCE-P5",
+   "lane": "C",
+   "kind": "fix",
+   "class": "product",
+   "severity": "medium",
+   "size": "S",
+   "source": "outside",
+   "issues": [
+    4001
+   ],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/hybrid_source.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/heat_price.py"
+   ],
+   "hot_files": [],
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "brief": "Carry fa94e1a9 from #4297, verified OPEN at main 2d8a4d093d: the hybrid sensor and the plan chart price pump heat with different COPs, so they can disagree on which source is cheaper on a step. The sensor side, hybrid_source.py near line 451, prices pump heat with derated_cops over _cops_at_tank (the planned tank temperature, with part-load derating) and feeds cheaper_steps; the chart side, coordinator.py near line 4941, prices space heat with heat_price.heat_prices over result.space_cop, which reads the tank temperature only in a throttling valve mode and applies no derating. Make one COP the single source for both (decide which is physically right and say why), and pin agreement with a test that fails when the two are priced differently on a step where the cheaper source flips (null control: the same test passes on a step where both prices agree by construction). Re-measure at your merge base; numbers here are snapshots.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null
+   }
   }
  ]
 }
