@@ -1657,6 +1657,11 @@ async def test_ai_task_transport() -> None:
     R.check("outcome: HomeAssistantError is failed", r["errors"] == {assistant.AI_TASK_FIELD: "assistant_ai_task_failed"} and untouched)
     r, f, untouched = await _page(_raise(ServiceValidationError("no")))
     R.check("outcome: upstream ServiceValidationError is unavailable", r["errors"] == {assistant.AI_TASK_FIELD: "assistant_ai_task_unavailable"} and untouched)
+    # Home Assistant 2025.7 registers generate_data without a structure key, and
+    # core re-raises the schema's vol.Invalid from async_call.
+    import voluptuous as vol
+    r, f, untouched = await _page(_raise(vol.MultipleInvalid([vol.Invalid("extra keys not allowed", path=["structure"])])))
+    R.check("outcome: a generate_data schema without structure is unavailable", r.get("errors") == {assistant.AI_TASK_FIELD: "assistant_ai_task_unavailable"} and untouched, str(r.get("errors")))
     r, f, _u = await _page("not a dict")
     R.check("outcome: data not a dict is unknown-format", r["errors"] == {"base": "assistant_bad_format"} and f._assistant_review is None, str(r["errors"]))
     two = {"format": "hpo-suggest/1", "items": [{"key": c.CONF_PRICE_WEIGHT, "reason": "w", "value_number": 3.0, "value_text": "x"}]}

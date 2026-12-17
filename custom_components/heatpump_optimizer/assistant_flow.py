@@ -113,7 +113,8 @@ async def async_answer_from_ai_task(
                 blocking=True,
                 return_response=True,
             )
-    except ServiceValidationError as err:
+    except (ServiceValidationError, vol.Invalid) as err:
+        # vol.Invalid: 2025.7's generate_data schema has no structure key.
         raise AssistantTransportError("unavailable") from err
     except (TimeoutError, HomeAssistantError) as err:
         raise AssistantTransportError("failed") from err

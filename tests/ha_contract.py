@@ -3160,8 +3160,7 @@ def _ai_task():
 )
 def _ai_task_domain():
     module = _ai_task()
-    if module is not None:
-        assert module.DOMAIN == "ai_task"
+    assert module is None or module.DOMAIN == "ai_task"
 
 
 @contract(
@@ -3171,8 +3170,7 @@ def _ai_task_domain():
 )
 def _ai_task_service():
     module = _ai_task()
-    if module is not None:
-        assert module.SERVICE_GENERATE_DATA == "generate_data"
+    assert module is None or module.SERVICE_GENERATE_DATA == "generate_data"
 
 
 @contract(
@@ -3182,9 +3180,8 @@ def _ai_task_service():
 )
 def _ai_task_feature():
     module = _ai_task()
-    if module is not None:
-        members = {m.name: int(m.value) for m in module.AITaskEntityFeature}
-        assert members == {"GENERATE_DATA": 1, "SUPPORT_ATTACHMENTS": 2, "GENERATE_IMAGE": 4, "EVALUATE": 8}
+    members = None if module is None else {m.name: int(m.value) for m in module.AITaskEntityFeature}
+    assert members is None or members == {"GENERATE_DATA": 1, "SUPPORT_ATTACHMENTS": 2, "GENERATE_IMAGE": 4, "EVALUATE": 8}
 
 
 @contract(
@@ -3260,6 +3257,11 @@ def _ai_task_structure_selectors():
     structures = (_suggest_structure(["a", "b"]), _suggest_structure(["x", "y", "z"]))
     selectors = list(chain.from_iterable(_selectors_of(s) for s in structures))
     assert len(selectors) == 14
+    if _ai_task() is None:
+        # No generate_data to send a structure to: the 2025.6.0 floor's object
+        # selector has no fields or multiple key, and nothing builds one there.
+        assert raises(lambda: selector.validate_selector(selectors[1]))
+        return
     for config in selectors:
         selector.validate_selector(config)
         selector.selector(config)
