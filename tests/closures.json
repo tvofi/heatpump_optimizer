@@ -4309,6 +4309,7 @@
    "custom_components/heatpump_optimizer/wear.py",
    "custom_components/heatpump_optimizer/whatif.py",
    "custom_components/heatpump_optimizer/wood_fuel.py",
+   "dev/audit/config/supported_installs.json",
    "tests/features_surface.py",
    "tests/fixtures/tuya_heat_pump_000004k4z6.json",
    "tests/golden.py",
@@ -4347,6 +4348,7 @@
    "tests/hastub/homeassistant/util/dt.py",
    "tests/plants.py",
    "tests/profiles.py",
+   "tools/audit/enumerate.py",
    "tools/devices/gen_device_fixtures.py"
   ],
   "tests/finite_boundary.py": [
