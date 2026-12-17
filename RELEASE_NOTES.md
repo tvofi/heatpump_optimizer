@@ -1,3 +1,19 @@
+## v10.4.15
+
+**Patch stamp: 4 merges since v10.4.14: the AI setup assistant's third part, which asks a Home Assistant AI Task entity for suggested settings (`#4325`), and the second heat source's fourth part, which settles hybrid fuel and savings (`#4295`).**
+
+No action is needed to update. The AI setup assistant stays opt-in and sends nothing until you choose an AI Task entity and ask it.
+
+### Integration changes
+
+- #4325 AI setup assistant, part 3: suggested settings from a Home Assistant AI Task entity, on the options page and as a setup step, beside part 2's copy and paste (`R11-AI-SETUP-ASSISTANT-P3`).
+- #4295 Second heat source, part 4: plans hybrid fuel at the active source's price and settles hybrid fuel and savings (`R11-OUTSIDE-HYBRID-SOURCE-P4`, #4001).
+
+### Evidence, tests and tooling
+
+- #4319 Replay cycle cost: loop-thread creep paid in code (`R11-HOTFIX-REPLAY-CYCLE-COST`).
+- #4323 Delivery rows for #4297 and #4320.
+
 ## v10.4.14
 
 **Patch stamp: 4 merges since v10.4.13: a second heat source sensor with diagnostics, a summary and a heat-price series (`#4297`).**
