@@ -5097,6 +5097,22 @@ def _r11_scen_surface_accounting() -> None:
                           1.0, 1.0, _settled, utc_now=_m_open)
     _prim_n11 = _led_n11.savings_months(_now)
     _scen_n11 = _ss.merge_scenario_rows(_prim_n11, _led_n11, _cfg_ext, _now)
+    # #4295 x this PR: a hybrid-configured month without its fuel basis states no
+    # scenario saving, as its primary row states none; unconfigured, it states one.
+    _led_hyb, _t_hyb = _ML(), _dt(2026, 1, 1, tzinfo=_utc)
+    for i in range(400):
+        _t = _t_hyb + _td(minutes=15 * i)
+        _s = _led_hyb.observe_spot_and_settle_savings(_t, 1.0, {"power": 1.6, "baseline_kw": 2.0, "grid_fee": 0.0, "scenario_price": 2.0}, 0.4, 0.25)
+        _ss.book_interval(_led_hyb, _t, _cfg_ext, {"grid_fee": 0.0, "baseline_kw": 2.0, "scenario_price": 2.0}, 0.4, 0.25, _s, utc_now=_t_hyb)
+    _now_hyb = _dt(2026, 2, 10, tzinfo=_utc)
+    _scen_hyb = {h: _ss.merge_scenario_rows(_led_hyb.savings_months(_now_hyb, hybrid_configured=h), _led_hyb, _cfg_ext,
+                                            _now_hyb, hybrid_configured=h)[0] for h in (False, True)}
+    R.check(
+        "R11-SCEN-HYB: scenario rows take the hybrid fuel basis the primary row takes",
+        _scen_hyb[False]["scenario_savings_sek"] is not None and _scen_hyb[True]["savings_sek"] is None
+        and _scen_hyb[True]["scenario_savings_sek"] is None,
+        f"rows={_scen_hyb!r}",
+    )
     R.check(
         "R11-SCEN-4 (N11+D2): open month with scenario_coverage=0.5 scales stored_heat_sek by factor, not factor/coverage",
         len(_scen_n11) == 1
