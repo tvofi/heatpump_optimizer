@@ -5365,6 +5365,25 @@ R.check(
     _pv_got_graphs == _pv_want,
     str({k: v for k, v in _pv_got_graphs.items() if v != _pv_want[k]}),
 )
+_pv_tank_draws = {
+    label: sorted(f"{p['side']} {p['from_port']} -> {p['to_port']}" for p in plant["pipes"]
+                  if p["from_port"].split(".")[0] in ("buffer_tank", "wood_tank"))
+    for label, plant in (
+        ("3-way, 300 L", _pv_topo.describe_setup({_pv_c.CONF_TOPOLOGY_LAYOUT: "single_tank_valve",
+                                                  _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0,
+                                                  _pv_c.CONF_MIXING_VALVE_MODE: "manual"})["plant"]),
+        ("4-way", _pv_graphs["two tank"]),
+    )
+}
+R.check(
+    "R11-OWNER-SETUP-PROCESS-VIEW P1: a 3-way valve draws a stored buffer from its top; only the 4-way draws each tank at mid",
+    _pv_tank_draws == {
+        "3-way, 300 L": ["return buffer_tank.bottom -> heat_pump.in", "supply buffer_tank.top -> mixing_valve.a"],
+        "4-way": ["return buffer_tank.bottom -> heat_pump.in", "supply buffer_tank.mid -> mixing_valve.b",
+                  "supply wood_tank.mid -> mixing_valve.a"],
+    },
+    str(_pv_tank_draws),
+)
 _pv_rooms = {
     label: _pv_topo.describe_setup({_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: value})["plant"]["rooms"]
     for label, value in (("list", ["sensor.r1", "", "sensor.r2"]), ("one", "sensor.r1"), ("none", None))
