@@ -1603,6 +1603,13 @@ async def test_ai_task_transport() -> None:
     box["v"] = _typed((c.CONF_TARGET_TEMP, 21.0, "R2"))
     out = await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "", assistant.AI_TASK_FIELD: GOOD})
     R.check("typed: setup refusal-only answer errors on base", out.get("step_id") == "assistant_setup_ai_task" and out["errors"] == {"base": "assistant_bad_format"}, str(out.get("errors")))
+    # Both arms of the refusal-only test: one accepted row beside a refused one
+    # pre-fills quick_setup with the accepted row alone, not an error.
+    setup._assistant_setup_suggestions = None
+    box["v"] = _typed(("two_zone", True, "2 floors"), (c.CONF_TARGET_TEMP, 21.0, "R2"))
+    out = await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "", assistant.AI_TASK_FIELD: GOOD})
+    R.check("typed: setup mixed answer pre-fills the accepted row", out.get("step_id") == "quick_setup"
+            and setup._assistant_setup_suggestions == {"two_zone": True}, str(out.get("step_id")) + str(out.get("errors")))
     box["v"] = _typed((c.CONF_PRICE_WEIGHT, 3.0, "w"))
     exported = await services.handle_export_tuning_brief(hass, SimpleNamespace(data={"entry_id": entry.entry_id}))
     n_before = len(calls)
