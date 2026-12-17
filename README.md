@@ -452,7 +452,7 @@ flowchart TD
     P0 --> M
     M -- "Quick setup (recommended)" --> Q["Quick setup<br/>five house toggles and<br/>the building questionnaire"]
     M -- "AI setup assistant" --> AI["AI setup assistant<br/>a pasted hpo-suggest/1 reply<br/>pre-fills Quick setup"]
-    M -. "AI setup assistant with an AI Task entity<br/>(only when one can generate data)" .-> AT["AI Task entity<br/>answers the same brief,<br/>pre-fills Quick setup"]
+    M -. "AI setup assistant with an AI Task entity" .-> AT["Only when an AI Task entity<br/>can generate data: it answers<br/>the same brief, pre-fills Quick setup"]
     AI --> Q
     AT --> Q
     Q --> P["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
