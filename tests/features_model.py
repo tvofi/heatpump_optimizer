@@ -4665,6 +4665,38 @@ R.check(
     f"view={_p3c_view}",
 )
 
+# R11-OUTSIDE-HYBRID-SOURCE-P5 (#4001, carry fa94e1a9): the sensor's pump heat
+# cost and the chart's heat price are one COP, the solve's space_cop derated at
+# the planned draw. Step 0 runs at 4 kW (factor 0.85 at derate 0.2): 0.40 over
+# the bare COP 2.7125 is 0.147 and over the derated one 0.173, so a 0.16 source
+# flips between them. Step 2 is off (factor 1.0): both prices agree by
+# construction, the null control.
+_p5_cfg = {**_HB_ON, _hb_c.CONF_HYBRID_SOURCE_COST: 0.16, _hb_c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: 0.2}
+_p5_c = _hy_coord_of(**_p5_cfg)
+_p5_c._optimization_result = replace(
+    _p3c_res, power_schedule=[4.0, 4.0, 0.0, 0.0],
+    space_cop=[2.7125, 2.5659924612139444, 2.5375, 2.45])
+_p5_d = _p5_c._build_data_dict()
+_p5_rows = (_p5_d.get("space_plan") or {}).get("forecast") or []
+_p5_hs = _p5_d.get("hybrid_source") or {}
+
+
+def _p5_agree(i):
+    row = _p5_rows[i] if i < len(_p5_rows) else {}
+    hc = (_p5_hs.get("pump_heat_cost") or [None] * 4)[i]
+    return (hc is not None and row.get("heat_price") == hc
+            and (_p5_hs.get("step_cheaper") or [None] * 4)[i] == _hy._step_label(row.get("heat_source_price"), row.get("heat_price")))
+
+
+R.check(
+    "hybrid sensor and plan chart price a step's pump heat at one COP, so they name the same cheaper "
+    "source on a step where the derate flips it (step 0) and on an off step where they agree by construction (step 2)",
+    len(_p5_rows) == 4 and _p5_agree(2) and _p5_agree(0)
+    and _p5_hs.get("step_cheaper", [None])[0] == "source" and _p5_hs.get("cheaper_steps", [None])[0] is True,
+    f"rows={[(r.get('heat_price'), r.get('heat_source_price')) for r in _p5_rows]} sensor={_p5_hs.get('pump_heat_cost')} "
+    f"labels={_p5_hs.get('step_cheaper')}",
+)
+
 R.check(
     "a coordinator that cannot be weakly referenced reads the default flags and observation, never a TypeError",
     _hy.observed(object()) == _hy.Observed() and _hy.flags_of(object()) == _HY_F(),
