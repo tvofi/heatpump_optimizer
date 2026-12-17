@@ -347,7 +347,7 @@ from .freq_control import (
     defrost_interval,
     resolve_reading,
 )
-from .flow_lift import FlowCurveBias, curve_supply_temp
+from .flow_lift import FlowCurveBias, charge_offset_priors, curve_supply_temp
 from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop
 from .power_guard import GuardState, has_lever, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
@@ -943,6 +943,21 @@ def _cop_fold_blocked(coord: Any) -> bool:
         coord._immersion_active
         or coord._pump_signals.electric_heat.compressor_draw_distorted
     )
+
+
+def _fold_charge(coord: Any, split: tuple[float, float]) -> None:
+    """The closing interval's charging-offset sample (R11-OWNER-TWO-TANK-COUPLING-COP), on the
+    flow-lift fold's running and distortion gates, at the probes the entry configures."""
+    ctx, cfg = getattr(coord, "_ctx", coord), coord.effective_config
+    a = heat_energy.meter_of(coord).attribution(split)
+    if split[0] + split[1] < draw_range.power_floor_kw(coord._accuracy.draw, ctx._thermal_params) \
+            or _cop_fold_blocked(coord) or a.space + a.dhw <= 1e-6:
+        return
+    st = ctx._current_state
+    coord._flow_bias.fold_charge(
+        heat_energy.dhw_share(a), coord._COP_CURVE_SHARE,
+        st.buffer_tank_temperature if cfg.get(CONF_BUFFER_TANK_TEMP_ENTITY) else None,
+        st.dhw_temperature if cfg.get(CONF_DHW_TEMP_ENTITY) else None, ctx._thermal_params.pump_max_outlet_c)
 
 
 def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> None:
@@ -4365,6 +4380,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # #1067: what a direct plant's priced flow is read against (inert off).
             "flow_curve_bias": self._flow_bias.bias_k,
             "flow_curve_indoor_target": self.target_temperature,
+            **self._flow_bias.charge_fields(charge_offset_priors(self.effective_config, ctx._thermal_params.pump_max_outlet_c)),
         }
 
     def _dhw_plan_fields(self, now: datetime) -> dict[str, Any]:
@@ -9753,6 +9769,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if pending is not None and pending.get("split") is not None and pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0):
             # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
             _fold_flow_lift(self, now, pending["split"])  # #1067: the closing interval's supply residual, on its split
+            _fold_charge(self, pending["split"])
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
                                                  evidence=_space_evidence(self, pending["split"], room_heat=learning_freeze.ROOM_HEAT_EXCLUDED))
             draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config)))

@@ -118,161 +118,6 @@ def curve_supply_temp(
     return curve if np.isfinite(curve) else None
 
 
-@dataclass
-class FlowCurveBias:
-    """The learned supply-vs-curve offset, and this cycle's readings.
-
-    Inert with zero evidence: ``bias_k`` is exactly 0.0 at zero samples, so an
-    install that never maps the supply slot gets a bias that changes nothing,
-    and every arithmetic downstream of it is the arithmetic that ran before
-    this existed.
-
-    The readings are the supply temperature and the flow meter's output.
-    They ride here rather than on the coordinator because they are this
-    feature's inputs and belong beside the thing they feed, and because
-    holding them in one place is what lets the fold be a single module-level
-    predicate.
-    They are deliberately NOT persisted -- see :meth:`as_dict`.
-    """
-
-    #: Measured supply minus curve supply, kelvin, from
-    #: -:data:`FLOW_BIAS_CLAMP_K` up to :data:`FLOW_SUPPLY_MAX_C` less the
-    #: curve. Positive means the plant runs HOTTER than the model's curve
-    #: asks for, which costs COP.
-    bias_k: float = 0.0
-    #: How many residuals have been folded. Zero is the inert state.
-    samples: int = 0
-    #: This cycle's supply reading in degC, or ``None`` when the slot is
-    #: unconfigured, unreadable or past its horizon. ``None`` acts on nothing,
-    #: exactly as an absent pump flag does (``pump_signals``).
-    last_supply_c: float | None = None
-    #: This cycle's thermal output in kW read off the flow meter, or
-    #: ``None`` (#2016). Set by ``observe_temps``; not persisted.
-    heat_output_kw: float | None = None
-    #: This cycle's COP sensor reading (#4002), or ``None``. Not persisted.
-    cop_reading: float | None = None
-    #: The counter span that closed this cycle: its sensor readings'
-    #: electric-weighted mean, or ``None`` (:meth:`observe_cop`). Not persisted.
-    span_cop: float | None = None
-    #: The open span's sensor COP x electricity and electricity, kWh. Not
-    #: persisted: a restart drops a partial span.
-    _span: tuple[float, float] = field(default=(0.0, 0.0), repr=False)
-    #: This cycle's house-circuit heat in kW (``flow_meter.read_house_heat_kw``),
-    #: or ``None``; the interval replay's emitter node. Not persisted.
-    house_heat_kw: float | None = None
-
-    def observe_temps(
-        self,
-        supply: float | None,
-        heat_output_kw: float | None = None,
-        house_heat_kw: float | None = None,
-    ) -> None:
-        """Record this cycle's readings, or clear them: the supply
-        water temperature and the flow meter's thermal output.
-
-        Called every cycle, with ``None`` for a slot that was unconfigured,
-        unavailable or stale. Clearing rather than keeping is the whole point:
-        a supply temperature from forty minutes ago describes a different
-        operating point, and "there is a fresh supply reading" is the gate the
-        bias fold is taken on.
-        """
-        self.last_supply_c = (
-            float(supply)
-            if supply is not None and np.isfinite(supply)
-            else None
-        )
-        self.heat_output_kw = heat_output_kw
-        self.house_heat_kw = house_heat_kw
-
-    @property
-    def observed(self) -> bool:
-        """This cycle read an observed figure: a heat output or a COP reading."""
-        return self.heat_output_kw is not None or self.cop_reading is not None
-
-    def observe_cop(self, cop: float | None, elec_kwh: float | None, turned: bool = False) -> None:
-        """Record this cycle's COP reading and weigh it into the open span by the
-        cycle's electricity (``None`` off a counter span, or unknown).
-
-        ``turned``: the span turned at this cycle's read, so this reading was
-        its last. Its figure, the sensor's heat over the span's electricity,
-        is :attr:`span_cop` for this cycle, and the next span starts empty,
-        whatever its learners make of it (closed, refused or frozen).
-        """
-        self.cop_reading, (weighted, elec) = cop, self._span
-        if cop is not None and elec_kwh is not None and elec_kwh > 0.0:
-            weighted, elec = weighted + cop * elec_kwh, elec + elec_kwh
-        self.span_cop = (weighted / elec if elec > 0.0 else None) if turned else None
-        self._span = (0.0, 0.0) if turned else (weighted, elec)
-
-    def observe(self, measured_supply: float, curve_supply: float) -> None:
-        """Fold one (measured, curve) pair into the bias."""
-        if not np.isfinite(measured_supply) or not np.isfinite(curve_supply):
-            return
-        if measured_supply > FLOW_SUPPLY_MAX_C:
-            return
-        residual = float(measured_supply) - float(curve_supply)
-        if self.samples < FLOW_BIAS_MIN_SAMPLES:
-            blended = (self.bias_k * self.samples + residual) / (
-                self.samples + 1
-            )
-        else:
-            blended = (
-                1.0 - FLOW_BIAS_ALPHA
-            ) * self.bias_k + FLOW_BIAS_ALPHA * residual
-        self.bias_k = float(
-            np.clip(
-                blended,
-                -FLOW_BIAS_CLAMP_K,
-                max(FLOW_SUPPLY_MAX_C - float(curve_supply), 0.0),
-            )
-        )
-        self.samples += 1
-
-    # -- persistence --------------------------------------------------------
-
-    def as_dict(self) -> dict[str, Any]:
-        """The learned state only.
-
-        The readings are absent on purpose. They are one cycle's
-        measurement of water that has since cooled, and restoring one hours
-        later would hand the bias fold a "fresh" supply temperature
-        that is nothing of the kind -- the exact failure the horizons in
-        ``INPUT_MAX_AGE_MINUTES`` exist to prevent.
-        """
-        return {
-            "bias_k": round(float(self.bias_k), 4),
-            "samples": int(self.samples),
-        }
-
-    @classmethod
-    def from_dict(cls, data: dict[str, Any] | None) -> "FlowCurveBias":
-        """Parse a stored dict; anything unusable restores to inert."""
-        learner = cls()
-        if not isinstance(data, dict):
-            return learner
-        try:
-            bias = float(data.get("bias_k", 0.0))
-            samples = int(data.get("samples", 0))
-        except (TypeError, ValueError, OverflowError):
-            return learner
-        if not np.isfinite(bias) or samples < 0:
-            return learner
-        # Zero samples is the inert state, whatever the stored bias says: a
-        # bias with no evidence behind it is exactly 0.0 (the class
-        # docstring's promise, and what W1067-G3 is told it may rely on).
-        if samples == 0:
-            return learner
-        # Re-clamped on load rather than trusted: a store written by a build
-        # with a wider clamp, or simply corrupt, must not reintroduce a bias
-        # this version would never have learned. No heating curve asks for
-        # water below 0 degC, so none learns a bias past the supply ceiling.
-        learner.bias_k = float(
-            np.clip(bias, -FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C)
-        )
-        learner.samples = samples
-        return learner
-
-
 #: The space charging offset's prior, K: the outlet over the buffer it charges,
 #: where a supply probe exists but has not yet given FLOW_BIAS_MIN_SAMPLES samples.
 #: With no supply probe the offset is 0 (the owner's ruling OD1): an unmeasured
@@ -344,3 +189,192 @@ class ChargeOffset:
         except (TypeError, ValueError):
             return
         self.samples = [x for x in got if np.isfinite(x)]
+
+
+@dataclass
+class FlowCurveBias:
+    """The learned supply-vs-curve offset, and this cycle's readings.
+
+    Inert with zero evidence: ``bias_k`` is exactly 0.0 at zero samples, so an
+    install that never maps the supply slot gets a bias that changes nothing,
+    and every arithmetic downstream of it is the arithmetic that ran before
+    this existed.
+
+    The readings are the supply temperature and the flow meter's output.
+    They ride here rather than on the coordinator because they are this
+    feature's inputs and belong beside the thing they feed, and because
+    holding them in one place is what lets the fold be a single module-level
+    predicate.
+    They are deliberately NOT persisted -- see :meth:`as_dict`.
+    """
+
+    #: Measured supply minus curve supply, kelvin, from
+    #: -:data:`FLOW_BIAS_CLAMP_K` up to :data:`FLOW_SUPPLY_MAX_C` less the
+    #: curve. Positive means the plant runs HOTTER than the model's curve
+    #: asks for, which costs COP.
+    bias_k: float = 0.0
+    #: How many residuals have been folded. Zero is the inert state.
+    samples: int = 0
+    #: This cycle's supply reading in degC, or ``None`` when the slot is
+    #: unconfigured, unreadable or past its horizon. ``None`` acts on nothing,
+    #: exactly as an absent pump flag does (``pump_signals``).
+    last_supply_c: float | None = None
+    #: This cycle's thermal output in kW read off the flow meter, or
+    #: ``None`` (#2016). Set by ``observe_temps``; not persisted.
+    heat_output_kw: float | None = None
+    #: This cycle's COP sensor reading (#4002), or ``None``. Not persisted.
+    cop_reading: float | None = None
+    #: The counter span that closed this cycle: its sensor readings'
+    #: electric-weighted mean, or ``None`` (:meth:`observe_cop`). Not persisted.
+    span_cop: float | None = None
+    #: The open span's sensor COP x electricity and electricity, kWh. Not
+    #: persisted: a restart drops a partial span.
+    _span: tuple[float, float] = field(default=(0.0, 0.0), repr=False)
+    #: This cycle's house-circuit heat in kW (``flow_meter.read_house_heat_kw``),
+    #: or ``None``; the interval replay's emitter node. Not persisted.
+    house_heat_kw: float | None = None
+    #: This cycle's return reading in degC, or ``None``; bounds the charging samples. Not persisted.
+    last_return_c: float | None = None
+    #: The pump's outlet over the buffer and over the hot-water tank it charges
+    #: (R11-OWNER-TWO-TANK-COUPLING-COP), persisted beside the bias.
+    charge_space: ChargeOffset = field(default_factory=lambda: ChargeOffset(CHARGE_OFFSET_SPACE_MAX_K))
+    charge_dhw: ChargeOffset = field(default_factory=lambda: ChargeOffset(CHARGE_OFFSET_DHW_MAX_K))
+
+    def observe_temps(
+        self,
+        supply: float | None,
+        heat_output_kw: float | None = None,
+        house_heat_kw: float | None = None,
+        returned: float | None = None,
+    ) -> None:
+        """Record this cycle's readings, or clear them: the supply
+        water temperature and the flow meter's thermal output.
+
+        Called every cycle, with ``None`` for a slot that was unconfigured,
+        unavailable or stale. Clearing rather than keeping is the whole point:
+        a supply temperature from forty minutes ago describes a different
+        operating point, and "there is a fresh supply reading" is the gate the
+        bias fold is taken on.
+        """
+        self.last_supply_c = (
+            float(supply)
+            if supply is not None and np.isfinite(supply)
+            else None
+        )
+        self.heat_output_kw = heat_output_kw
+        self.house_heat_kw = house_heat_kw
+        self.last_return_c = float(returned) if returned is not None and np.isfinite(returned) else None
+
+    @property
+    def observed(self) -> bool:
+        """This cycle read an observed figure: a heat output or a COP reading."""
+        return self.heat_output_kw is not None or self.cop_reading is not None
+
+    def observe_cop(self, cop: float | None, elec_kwh: float | None, turned: bool = False) -> None:
+        """Record this cycle's COP reading and weigh it into the open span by the
+        cycle's electricity (``None`` off a counter span, or unknown).
+
+        ``turned``: the span turned at this cycle's read, so this reading was
+        its last. Its figure, the sensor's heat over the span's electricity,
+        is :attr:`span_cop` for this cycle, and the next span starts empty,
+        whatever its learners make of it (closed, refused or frozen).
+        """
+        self.cop_reading, (weighted, elec) = cop, self._span
+        if cop is not None and elec_kwh is not None and elec_kwh > 0.0:
+            weighted, elec = weighted + cop * elec_kwh, elec + elec_kwh
+        self.span_cop = (weighted / elec if elec > 0.0 else None) if turned else None
+        self._span = (0.0, 0.0) if turned else (weighted, elec)
+
+    def observe(self, measured_supply: float, curve_supply: float) -> None:
+        """Fold one (measured, curve) pair into the bias."""
+        if not np.isfinite(measured_supply) or not np.isfinite(curve_supply):
+            return
+        if measured_supply > FLOW_SUPPLY_MAX_C:
+            return
+        residual = float(measured_supply) - float(curve_supply)
+        if self.samples < FLOW_BIAS_MIN_SAMPLES:
+            blended = (self.bias_k * self.samples + residual) / (
+                self.samples + 1
+            )
+        else:
+            blended = (
+                1.0 - FLOW_BIAS_ALPHA
+            ) * self.bias_k + FLOW_BIAS_ALPHA * residual
+        self.bias_k = float(
+            np.clip(
+                blended,
+                -FLOW_BIAS_CLAMP_K,
+                max(FLOW_SUPPLY_MAX_C - float(curve_supply), 0.0),
+            )
+        )
+        self.samples += 1
+
+    def charge_fields(self, priors: tuple[float, float]) -> dict[str, float]:
+        """The two charging offsets the model prices at, the priors standing in below enough samples."""
+        return {"charge_offset_space_k": self.charge_space.offset_k(priors[0]),
+                "charge_offset_dhw_k": self.charge_dhw.offset_k(priors[1])}
+
+    def fold_charge(self, dhw_share: float, share_limit: float, buffer_c: float | None,
+                    tank_c: float | None, ceiling_c: float | None) -> None:
+        """One running interval's charging sample: a space-dominant interval
+        samples supply over the buffer, a hot-water one supply over the tank
+        (``None`` where that probe is not configured). A supply not above the
+        store is no charge, so cooling and an approach not yet past the tank
+        give no sample."""
+        supply = self.last_supply_c
+        if supply is None:
+            return
+        if dhw_share <= share_limit:
+            if buffer_c is not None and supply > buffer_c:
+                self.charge_space.observe(supply, buffer_c, self.last_return_c)
+        elif dhw_share >= 1.0 - share_limit and tank_c is not None and supply > tank_c:
+            self.charge_dhw.observe(supply, tank_c, ceiling_c=ceiling_c)
+
+    # -- persistence --------------------------------------------------------
+
+    def as_dict(self) -> dict[str, Any]:
+        """The learned state only.
+
+        The readings are absent on purpose. They are one cycle's
+        measurement of water that has since cooled, and restoring one hours
+        later would hand the bias fold a "fresh" supply temperature
+        that is nothing of the kind -- the exact failure the horizons in
+        ``INPUT_MAX_AGE_MINUTES`` exist to prevent.
+        """
+        return {
+            "bias_k": round(float(self.bias_k), 4),
+            "samples": int(self.samples),
+            "charge_space": self.charge_space.as_dict(),
+            "charge_dhw": self.charge_dhw.as_dict(),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any] | None) -> "FlowCurveBias":
+        """Parse a stored dict; anything unusable restores to inert."""
+        learner = cls()
+        if not isinstance(data, dict):
+            return learner
+        learner.charge_space.restore(data.get("charge_space", ()))
+        learner.charge_dhw.restore(data.get("charge_dhw", ()))
+        try:
+            bias = float(data.get("bias_k", 0.0))
+            samples = int(data.get("samples", 0))
+        except (TypeError, ValueError, OverflowError):
+            return learner
+        if not np.isfinite(bias) or samples < 0:
+            return learner
+        # Zero samples is the inert state, whatever the stored bias says: a
+        # bias with no evidence behind it is exactly 0.0 (the class
+        # docstring's promise, and what W1067-G3 is told it may rely on).
+        if samples == 0:
+            return learner
+        # Re-clamped on load rather than trusted: a store written by a build
+        # with a wider clamp, or simply corrupt, must not reintroduce a bias
+        # this version would never have learned. No heating curve asks for
+        # water below 0 degC, so none learns a bias past the supply ceiling.
+        learner.bias_k = float(
+            np.clip(bias, -FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C)
+        )
+        learner.samples = samples
+        return learner
+

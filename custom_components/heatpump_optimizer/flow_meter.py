@@ -362,7 +362,7 @@ def observe_water(
     run = metered_run(running, duty, probe_install(config).heat_sees_dhw)
     bias.observe_temps(
         temps[0], heat_output_kw=read_heat_output_kw(reader, config, temps, run),
-        house_heat_kw=read_house_heat_kw(reader, config, cooling),
+        house_heat_kw=read_house_heat_kw(reader, config, cooling), returned=temps[1],
     )
     counter = meter is not None and meter.counter
     bias.observe_cop(read_cop(reader, config), meter.cycle_elec_kwh(power_kw) if counter else None,
