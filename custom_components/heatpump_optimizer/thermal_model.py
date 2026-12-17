@@ -2678,9 +2678,9 @@ def dhw_heat_kw(params: ThermalParameters, cop: Any, temp: Any, heat_per_cop: An
 
 def dhw_power_kw(params: ThermalParameters, temp: Any, heat_per_cop: Any) -> Any:
     """The inverse: the draw for a heat per unit of COP at ``temp``; asking past
-    the taper buys only the taper, so no plan books a charge that ends short."""
-    cap = dhw_cap_per_cop_kw(params, temp)
-    return power_for_heat_per_cop_kw(params, heat_per_cop if cap is None else np.minimum(heat_per_cop, cap))
+    the taper buys only the taper, so no plan books a charge that ends short.
+    The top-up from zero power: ``heat_per_cop_kw`` of 0 is 0."""
+    return dhw_added_power_kw(params, temp, 0.0, heat_per_cop)
 
 
 def dhw_added_power_kw(params: ThermalParameters, temp: Any, power_kw: Any, heat_per_cop: Any) -> Any:
