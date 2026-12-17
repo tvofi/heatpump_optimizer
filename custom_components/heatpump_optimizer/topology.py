@@ -28,6 +28,7 @@ from typing import Any, Final
 import numpy as np
 
 from . import hybrid_source, mixing_valve
+from .process_plant import describe_plant
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
@@ -1251,6 +1252,9 @@ def describe_setup(
         },
         "slots": slots,
         "sensor_gaps": rank_sensor_gaps(config, language=language),
+        # Additive (R11-OWNER-SETUP-PROCESS-VIEW): the plant as parts, ports
+        # and pipes, each pipe implementing one of ``edges``.
+        "plant": describe_plant(config, p, active_edges, zone_emitters),
     }
     # Published only where the install answered at least one emitter
     # question, so an install that never did describes itself exactly as

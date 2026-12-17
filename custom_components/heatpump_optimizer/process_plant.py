@@ -1,0 +1,269 @@
+"""The configured plant as parts, ports and pipes: the process view's vocabulary.
+
+R11-OWNER-SETUP-PROCESS-VIEW, P1. ``describe_setup`` publishes this as its
+``plant`` key, so the card's process view draws the hydraulic plant from one
+description instead of re-deriving it. Pure over the config and the model's
+own ``ThermalParameters``, free of Home Assistant imports, and holding no
+prose: every caption is the card's to translate.
+
+Every pipe implements one ``layout_edges`` edge, so the plant can never draw
+a connection the model does not run. A part no edge names (the diverter, a
+pump, the hybrid source) sits on a pipe of an edge that exists, or is hosted
+by a part that does.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from . import hybrid_source
+from .const import (
+    BUFFER_STORE_MIN_VOLUME,
+    COMBI_TANK_CUSTOM,
+    COMBI_TANK_PRESETS,
+    CONF_BUFFER_TANK_TEMP_ENTITY,
+    CONF_BUFFER_TANK_VOLUME,
+    CONF_DHW_COMBI_TANK_TYPE,
+    CONF_EXTERNAL_HEAT_ENABLED,
+    CONF_HEAT_METER_SEES_DHW,
+    CONF_HEAT_PUMP_MODE_ENTITY,
+    CONF_NO_COOLING_CIRCUIT,
+    CONF_PV_ENABLED,
+    CONF_ROOM_TEMPERATURE_ENTITIES,
+    DEFAULT_DHW_COMBI_TANK_TYPE,
+    TOPOLOGY_TWO_TANK_4WAY,
+    WATER_CP_KJ_PER_KG_K,
+    WATER_KG_PER_L,
+)
+from .thermal_model import ThermalParameters
+
+#: The four buffer presences, by the predicates of ``buffer_presence``.
+BUFFER_ABSENT = "absent"
+BUFFER_SMALL = "small"
+BUFFER_PASS_THROUGH = "pass_through"
+BUFFER_STORE = "store"
+
+_TANKS = ("buffer_tank", "wood_tank")
+_ZONES = ("upper_zone", "lower_zone")
+_VALVES = ("mixing_valve", "slab_shunt")
+
+
+def buffer_presence(config: Mapping[str, Any], p: ThermalParameters) -> str:
+    """How the buffer exists on this install.
+
+    Absent only when neither a volume nor a probe was ever configured: the
+    quick setup's "no buffer" writes no volume. A probe alone leaves the
+    model's default volume, which reads as small, never absent.
+    """
+    if config.get(CONF_BUFFER_TANK_VOLUME) is None and not config.get(CONF_BUFFER_TANK_TEMP_ENTITY):
+        return BUFFER_ABSENT
+    if p.buffer_tank_volume < BUFFER_STORE_MIN_VOLUME:
+        return BUFFER_SMALL
+    return BUFFER_STORE if p.buffer_is_store else BUFFER_PASS_THROUGH
+
+
+def _combi_type(config: Mapping[str, Any]) -> str:
+    """The combi store's exchanger type; an unknown answer is the default."""
+    value = config.get(CONF_DHW_COMBI_TANK_TYPE)
+    return value if value in COMBI_TANK_PRESETS or value == COMBI_TANK_CUSTOM else DEFAULT_DHW_COMBI_TANK_TYPE
+
+
+def _rooms(config: Mapping[str, Any]) -> list[str]:
+    value = config.get(CONF_ROOM_TEMPERATURE_ENTITIES) or []
+    if isinstance(value, str):
+        value = [value]
+    return [str(entity) for entity in value if entity]
+
+
+class _Builder:
+    """Accumulates parts, pipes and junctions in a stable order."""
+
+    def __init__(self, layout: str, edges: Sequence[Sequence[str]]) -> None:
+        self.layout = layout
+        self.edges = [(str(src), str(dst)) for src, dst in edges]
+        self.parts: dict[str, dict[str, Any]] = {}
+        self.pipes: list[dict[str, Any]] = []
+        self.junctions: list[dict[str, str]] = []
+
+    def part(self, part_id: str, kind: str, ports: Sequence[str], **fields: Any) -> None:
+        self.parts[part_id] = {"id": part_id, "kind": kind, "ports": list(ports), **fields}
+
+    def pipe(self, edge: tuple[str, str], side: str, start: str, end: str, via: Sequence[str] = (), **fields: Any) -> None:
+        self.pipes.append({"edge": list(edge), "side": side, "from_port": start, "to_port": end, "via": list(via), **fields})
+
+    def junction(self, junction_id: str, side: str) -> tuple[str, bool]:
+        """The T's id, and whether this call created it."""
+        if any(j["id"] == junction_id for j in self.junctions):
+            return junction_id, False
+        self.junctions.append({"id": junction_id, "side": side})
+        return junction_id, True
+
+
+def _tank_draw_port(b: _Builder, tank: str) -> str:
+    """The port a tank's hot water leaves by: the 4-way draws at mid."""
+    if b.parts[tank]["kind"] == "buffer" and b.parts[tank]["presence"] == BUFFER_ABSENT:
+        return f"{tank}.supply"
+    if b.layout == TOPOLOGY_TWO_TANK_4WAY and any(dst == "mixing_valve" for src, dst in b.edges if src == tank):
+        return f"{tank}.mid"
+    return f"{tank}.top"
+
+
+def _tank_return_port(b: _Builder, tank: str) -> str:
+    if b.parts[tank]["kind"] == "buffer" and b.parts[tank]["presence"] == BUFFER_ABSENT:
+        return f"{tank}.return"
+    return f"{tank}.bottom"
+
+
+def _valve_inlet(b: _Builder, valve: str, src: str) -> str:
+    """The valve port a source enters by: the 4-way takes wood on A, buffer on B."""
+    if b.parts[valve].get("ways") == 4:
+        return f"{valve}.a" if src == "wood_tank" else f"{valve}.b"
+    return f"{valve}.a"
+
+
+def _valve_return(b: _Builder, valve: str) -> str:
+    return f"{valve}.c" if b.parts[valve].get("ways") == 4 else f"{valve}.b"
+
+
+def _source_ports(b: _Builder, src: str) -> tuple[str, str]:
+    """(supply out, return in) of the part an edge leaves."""
+    if src == "heat_pump":
+        return "heat_pump.out", "heat_pump.in"
+    if src in _VALVES:
+        return f"{src}.ab", f"{src}.ab"
+    return _tank_draw_port(b, src), _tank_return_port(b, src)
+
+
+def _sink_ports(b: _Builder, src: str, dst: str) -> tuple[str, str]:
+    """(supply in, return out) of the part an edge enters."""
+    if dst in _ZONES:
+        return f"{dst}.in", f"{dst}.out"
+    if dst == "dhw_tank":
+        return "dhw_tank.coil_in", "dhw_tank.coil_out"
+    if dst in _VALVES:
+        return _valve_inlet(b, dst, src), _valve_return(b, dst)
+    port = "supply" if b.parts[dst].get("presence") == BUFFER_ABSENT else "top"
+    return f"{dst}.{port}", _tank_return_port(b, dst)
+
+
+def _add_parts(b: _Builder, config: Mapping[str, Any], p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> None:
+    places = {place for edge in b.edges for place in edge}
+    b.part("heat_pump", "heat_pump", ("out", "in"))
+    if hybrid_source.configured(config):
+        b.part("hybrid_source", "hybrid_source", ("in", "out"))
+    presence = buffer_presence(config, p)
+    b.part("buffer_tank", "buffer", ("supply", "return") if presence == BUFFER_ABSENT else ("top", "mid", "bottom"), presence=presence)
+    if "wood_tank" in places:
+        coil = ("coil_in", "coil_out") if ("wood_tank", "dhw_tank") in b.edges else ()
+        b.part("wood_tank", "wood_tank", ("top", "mid", "bottom", "back_top", "back_bottom", *coil))
+        b.part("wood_boiler", "wood_boiler", ("out", "in"), host="wood_tank")
+        b.part("pump_boiler", "pump", ("in", "out"), role="boiler_charging", host="wood_boiler")
+    if "mixing_valve" in places:
+        ways = 4 if b.layout == TOPOLOGY_TWO_TANK_4WAY else 3
+        b.part("mixing_valve", "mixing_valve", ("a", "b", "c", "ab") if ways == 4 else ("a", "b", "ab"), ways=ways)
+    if "slab_shunt" in places:
+        b.part("slab_shunt", "slab_shunt", ("a", "b", "ab"), ways=3)
+    if "dhw_tank" in places:
+        separate = not p.combi_tank_active
+        if separate:
+            b.part("diverter", "diverter", ("ab", "a", "b"))
+        b.part(
+            "dhw_tank", "dhw_tank", ("coil_in", "coil_out", "cold_in", "hot_out"),
+            variant="separate" if separate else _combi_type(config),
+            # No key answers jacket against coil yet: the separate tank reads
+            # the typical coil, and says so.
+            exchanger="coil" if separate else None,
+            typical=separate,
+            wood_coil=p.dhw_coil_active,
+        )
+        b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")
+    for zone in _ZONES:
+        if zone in places:
+            b.part(zone, "zone", ("in", "out"), emitter=zone_emitters.get(zone))
+    b.part("pump_space", "pump", ("in", "out"), role="space_circulation")
+    if config.get(CONF_EXTERNAL_HEAT_ENABLED) and "wood_tank" not in places:
+        b.part("room_heat_source", "room_heat_source", (), host="upper_zone")
+    if config.get(CONF_PV_ENABLED):
+        b.part("pv", "pv", (), host="heat_pump")
+    if config.get(CONF_HEAT_PUMP_MODE_ENTITY) and not config.get(CONF_NO_COOLING_CIRCUIT):
+        b.part("cooling", "cooling", (), host="heat_pump")
+
+
+def _add_pipes(b: _Builder) -> None:
+    fed = Counter(src for src, dst in b.edges if dst in _ZONES)
+    first_zone_edge = next((edge for edge in b.edges if edge[1] in _ZONES), None)
+    for edge in b.edges:
+        src, dst = edge
+        if edge == ("wood_tank", "dhw_tank"):
+            # The potable preheat coil: mains water through the wood tank's
+            # coil into the hot water tank's cold inlet. One way, no return.
+            b.pipe(edge, "potable", "wood_tank.coil_out", "dhw_tank.cold_in")
+            continue
+        out_port, return_in = _source_ports(b, src)
+        in_port, return_out = _sink_ports(b, src, dst)
+        via = [part for part in ("hybrid_source", "diverter") if src == "heat_pump" and part in b.parts]
+        if edge == first_zone_edge:
+            via.append("pump_space")
+        leg = {"leg": "b" if dst == "dhw_tank" else "a"} if "diverter" in via else {}
+        if dst in _ZONES and fed[src] > 1:
+            # Parallel zones: one T splits the supply, one T joins the returns.
+            supply_tee, new = b.junction(f"j_supply_{src}", "supply")
+            return_tee, _ = b.junction(f"j_return_{src}", "return")
+            if new:
+                b.pipe(edge, "supply", out_port, supply_tee, via)
+                if src not in _VALVES:
+                    b.pipe(edge, "return", return_tee, return_in)
+            b.pipe(edge, "supply", supply_tee, in_port)
+            b.pipe(edge, "return", return_out, return_tee)
+            continue
+        b.pipe(edge, "supply", out_port, in_port, via, **leg)
+        if src in _VALVES:
+            b.pipe(edge, "return", return_out, b.junction(f"j_return_{src}", "return")[0])
+        elif dst in _VALVES:
+            # Returns bypass the valve: its zones return to one T, which
+            # feeds the valve's return port and every source tank's bottom.
+            return_tee, new = b.junction(f"j_return_{dst}", "return")
+            if new:
+                b.pipe(edge, "return", return_tee, return_out)
+            b.pipe(edge, "return", return_tee, return_in)
+        else:
+            b.pipe(edge, "return", return_out, return_in, **leg)
+    if first_zone_edge is None:
+        del b.parts["pump_space"]
+
+
+def describe_plant(
+    config: Mapping[str, Any],
+    p: ThermalParameters,
+    edges: Sequence[Sequence[str]],
+    zone_emitters: Mapping[str, str | None],
+) -> dict[str, Any]:
+    """The plant the process view draws, from the layout's drawn ``edges``."""
+    b = _Builder(p.topology_layout, edges)
+    _add_parts(b, config, p, zone_emitters)
+    _add_pipes(b)
+    plant: dict[str, Any] = {
+        "parts": list(b.parts.values()),
+        "pipes": b.pipes,
+        "junctions": b.junctions,
+        "rooms": _rooms(config),
+        # The heat meter's leg: the common heat-pump supply when it sees hot
+        # water, else the space (A) leg. Read from the key, never stored again.
+        "meter_leg": "common" if config.get(CONF_HEAT_METER_SEES_DHW) else "a",
+        "estimate": {
+            "max_electrical_power_kw": p.max_electrical_power,
+            "cop_nominal": p.cop_nominal_floored,
+            "emitter_design_delta_t_k": p.emitter_design_delta_t_floored,
+            "radiator_power_fraction": p.radiator_power_fraction,
+            "water_cp_kj_per_kg_k": WATER_CP_KJ_PER_KG_K,
+            "water_kg_per_l": WATER_KG_PER_L,
+        },
+        "templates": {},
+    }
+    if p.topology_layout == TOPOLOGY_TWO_TANK_4WAY:
+        # No tank-coupling key exists yet (R11-OWNER-TWO-TANK-COUPLING-COP):
+        # a missing answer reads as separate tanks, and says it is typical.
+        plant["templates"]["coupling"] = {"tanks": "separate", "typical": True}
+    return plant
