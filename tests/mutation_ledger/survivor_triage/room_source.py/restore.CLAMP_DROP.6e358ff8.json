@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:restore CLAMP_DROP 6e358ff8",
-  "old": "        tau = max(spec.decay_hours, 1e-3)",
-  "reason": "Equivalent: restore iterates specs(config), whose decay_hours is _positive_or(decay, preset.tau_h, 1e-3): a user value above 1e-3 or a stored preset tau_h of at least 0.5 h (fireplace), so max(spec.decay_hours, 1e-3) never changes it. The same clamp in _stored_forecast, which takes a spec directly, is killed.",
-  "verdict": "equivalent"
-}
