@@ -5326,6 +5326,22 @@ _tt_mclim = _tt_tm.dhw_power_kw(_tt_mcm.params, _tt_mct[:-1], np.full(12, 1e3))
 R.check("min-cost plan: no step buys more than the taper at the tank temperature the plan itself reaches",
         _tt_mcplan is not None and bool(np.all(np.asarray(_tt_mcplan) <= _tt_mclim + 1e-9)),
         f"plan {np.round(_tt_mcplan, 3)} limit {np.round(_tt_mclim, 3)} temps {np.round(_tt_mct, 2)}")
+# Falling prices, a 40 C floor and one end target: above the 45 C knee the cheapest step alone cannot
+# carry it (its taper binds), below it the cheapest step does, priced at the COP of the refined trajectory.
+_tt_mcf = np.linspace(1.0, 0.2, 12)
+
+
+def _tt_mcend(end_c):
+    c = _tt_ctx(prices=_tt_mcf, outdoor=np.full(12, -5.0), n=12, dt=1.0, params=_tt_mcm.params, c_dhw=0.2, p_dhw_max=3.0)
+    return np.asarray(_tt_mcp._plan_dhw_min_cost(c, 45.0, np.r_[np.full(11, 40.0), end_c], np.zeros(12), np.full(12, 60.0)))
+
+
+_tt_mc54, _tt_mc53 = _tt_mcend(54.5), _tt_mcend(53.0)
+R.check("min-cost plan: an end target past the knee spreads the charge over the last two steps; one under it "
+        "is one buy in the cheapest step, at the refined trajectory's COP",
+        bool(np.all(_tt_mc54[:10] == 0.0) and np.all(_tt_mc54[10:] > 0.1)
+             and np.all(_tt_mc53[:11] == 0.0) and _tt_mc53[11] > 1.0),
+        f"54.5: {np.round(_tt_mc54, 4)} 53.0: {np.round(_tt_mc53, 4)}")
 
 # D12: no throttling valve -- the space COP ignores the buffer, so the offset changes nothing.
 R.check("D12 valve absent: the unthrottled space COP is the same at every charging offset",
