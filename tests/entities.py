@@ -17243,6 +17243,7 @@ async def _su_away_change():
     from types import SimpleNamespace
 
     from heatpump_optimizer import away as _su_away
+    from heatpump_optimizer.entry_config import EntryConfig
 
     hass, entry, held, calls = _StartupHass(), FakeEntry(), [], []
 
@@ -17252,8 +17253,11 @@ async def _su_away_change():
     saved = _su_away.async_track_state_change_event
     _su_away.async_track_state_change_event = lambda _h, _ids, cb: held.append(cb) or (lambda: None)
     try:
-        _su_away._watch(hass, entry, "person.someone", lambda _e, st: st, refresh)
-        held[0](SimpleNamespace(data={"old_state": "home", "new_state": "not_home"}))
+        _su_away.watch_away_inputs(hass, entry, EntryConfig.from_mapping(
+            {const.CONF_AWAY_PRESENCE_ENTITY: "person.someone"}), refresh)
+        held[0](SimpleNamespace(data={
+            "old_state": SimpleNamespace(state="home", attributes={}),
+            "new_state": SimpleNamespace(state="not_home", attributes={})}))
         await asyncio.gather(*hass.running)
     finally:
         _su_away.async_track_state_change_event = saved
