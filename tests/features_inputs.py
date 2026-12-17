@@ -927,6 +927,24 @@ R.check(
     and _in_obs("0.3", None, _IN_HEAT) == ((45.0, _in_hi), None),
     f"{_in_obs('0.3', True, _IN_DHWM)}",
 )
+from heatpump_optimizer.flow_lift import FlowCurveBias as _InFCB  # noqa: E402
+
+
+def _in_charge(ret):
+    """One space-charging sample through observe_water's real fold: supply 45 over a 41 C buffer."""
+    r, cfg = _in_reader({}, "0.3", ret=ret)
+    bias = _InFCB()
+    _in.observe_water(bias, r, cfg, True)
+    bias.fold_charge(0.0, 0.1, 41.0, None, None)
+    return bias.last_return_c, bias.charge_space.samples
+
+
+R.check(
+    "R11-OWNER-TWO-TANK-COUPLING-COP: observe_water passes the return probe on, so a supply not above "
+    "its return gives no space-charging sample; null: a return under the supply samples 45 - 41",
+    _in_charge("46.0") == (46.0, []) and _in_charge("40.0") == (40.0, [4.0]),
+    f"{_in_charge('46.0')} {_in_charge('40.0')}",
+)
 _in_role = {d: _in_obs("0.3", True, _IN_HEAT, duty=d) for d in ("dhw", "space", "idle", "defrost", None)}
 R.check(
     "carry 886c2ffb (#4243): the flow meter's run reads the actual-duty role before the mode select: a "
