@@ -8396,6 +8396,7 @@ _UNPUBLISHED_ROLES = {
     const.CONF_GRID_FEE_ENTITY: _TARIFF,
     const.CONF_PV_EXPORT_PRICE_ENTITY: _TARIFF,
     const.CONF_HYBRID_SOURCE_COST_ENTITY: _TARIFF,
+    const.CONF_SCENARIO_ENTITY: _TARIFF,
     const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY:
         "the hybrid source has no drawn place on any catalog layout",
     const.CONF_WEATHER_ENTITY: "a forecast service, not a probe on the plant",
