@@ -46656,10 +46656,10 @@ _R11_LOGGER_HANDOVERS = {
     # only on the success -> failure transition (its last_update_success
     # latch) and at INFO on recovery, so it cannot flood.
     ("coordinator.py", "_LOGGER -> super().__init__"): 1,
-    # The request-refresh debouncer built with the background flag: upstream's
-    # coordinator hands this same logger to the same class when none is passed,
-    # and helpers/debounce.py logs through it only an unexpected exception
-    # from the refresh job, which the coordinator's own refresh catches.
+    # The request-refresh debouncer built with the background flag. Upstream's
+    # coordinator hands this same logger to the same class when none is passed.
+    # helpers/debounce.py logs through it only an unexpected exception from the
+    # refresh job, which the coordinator's own refresh catches.
     ("coordinator.py", "_LOGGER -> Debouncer"): 1,
     # Prose docstrings that name a logger, each by the hash of its exact text,
     # so a reworded or replaced one is read again: none is a program any
