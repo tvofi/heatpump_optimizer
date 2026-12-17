@@ -3,10 +3,10 @@ r"""Code-scanning alerts #78 #80 #81 #82: each rewritten pattern against its ori
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/codescan_1217_regex.py
 
-The originals are literals below (main 99d5cea938); the rewrites are read from
-the tree (the `_PT_PROG` and nightly-ha `re.search` literals of tests/entities.py
-by AST, `seat_gen.SESSION_RE` and `standards_scorecard.write_blocks_in` by
-AST, its module importing a `d11lib` not beside it), so a revert of any site shows here. Prints, per site:
+Each original is its pattern literal at BASE (main before the rewrites), read by
+`git show` and AST; each rewrite is the same literal in the tree, and #82's the
+tree's `standards_scorecard.write_blocks_in`, read by AST (its module imports a
+`d11lib` not beside it); so a revert of any site shows here. Prints, per site:
 
   REAL <site> inputs=<n> matches_old=<n> matches_new=<n> mismatches=<n>
       over the repository's own inputs: every .github/workflows/*.yml text
@@ -30,7 +30,6 @@ tree and its TIME new line grows like its old line.
 from __future__ import annotations
 
 import ast
-import importlib.util
 import itertools
 import re
 import subprocess
@@ -40,24 +39,27 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 
-OLD = {
-    "78": re.compile(
-        r"(?:^(?:\S*/)?(?:claude|[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?)(?:\s|$)"
-        r"|^/(?:[^\s/]+/)*(?:Google\s+)?Antigravity\.app/Contents/(?:MacOS/\S+|Frameworks/(?:[^\n]+/)*MacOS/\S+|(?:\S+/)*(?:[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?))(?:\s|$))"
-    ),
-    "80": re.compile(r"(?:^|\s)(?:node|python3?)(?:\s+-\S+)*\s+([\w./-]+\.(?:mjs|py))", re.M),
-    "81": re.compile(r'git diff --quiet "\$BASE"\.\.\."\$HEAD" -- \\\n((?:\s+\S+ \\\n)*\s+\S+); then\n'
-                     r'\s+echo "nightly_ha=false"'),
-    "82": re.compile(r"permissions:\s*\n(?:\s+\S.*\n)*?\s+\S+:\s*write"),
+BASE = "99d5cea938fce3eb7836ee9f6c272274def7d642"  # main before the rewrites
+SITES = {  # site -> (file, a substring only that site's pattern literal holds)
+    "78": ("tools/audit/seat/seat_gen.py", "Antigravity"),
+    "80": ("tests/entities.py", "(?:node|python3?)"),
+    "81": ("tests/entities.py", "nightly_ha=false"),
+    "82": ("dev/audit/rounds/round4/D11/standards_scorecard.py", "permissions:\\s*\\n"),
 }
 
 
-def _load(path: Path, name: str):
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    sys.path.insert(0, str(path.parent))
-    spec.loader.exec_module(mod)
-    return mod
+def _pattern(site: str, rev: "str | None") -> "re.Pattern | None":
+    """The site's pattern literal in `re.compile/search/findall` at `rev` (None: the tree)."""
+    rel, key = SITES[site]
+    src = ((ROOT / rel).read_text(encoding="utf-8") if rev is None else
+           subprocess.run(["git", "-C", str(ROOT), "show", f"{rev}:{rel}"], capture_output=True,
+                          text=True, check=True).stdout)
+    for node in ast.walk(ast.parse(src)):
+        if (isinstance(node, ast.Call) and getattr(node.func, "attr", "") in ("compile", "search", "findall")
+                and node.args and isinstance(node.args[0], ast.Constant)
+                and isinstance(node.args[0].value, str) and key in node.args[0].value):
+            return re.compile(node.args[0].value, re.M if site == "80" else 0)
+    return None
 
 
 def _scorecard_fn():
@@ -71,23 +73,11 @@ def _scorecard_fn():
     return ns["write_blocks_in"]
 
 
-def _entities_literals():
-    tree = ast.parse((ROOT / "tests/entities.py").read_text(encoding="utf-8"))
-    pt = nha = None
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "_PT_PROG" for t in node.targets):
-            pt = re.compile(node.value.args[0].value, re.M)
-        if (isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "search" and node.args
-                and isinstance(node.args[0], ast.Constant) and "nightly_ha=false" in str(node.args[0].value)):
-            nha = re.compile(node.args[0].value)
-    if pt is None or nha is None:
-        raise SystemExit("codescan_1217_regex: a rewritten literal is gone from tests/entities.py")
-    return pt, nha
-
-
 def main() -> int:
-    pt, nha = _entities_literals()
-    sess = _load(ROOT / "tools/audit/seat/seat_gen.py", "seat_gen").SESSION_RE
+    OLD = {k: _pattern(k, BASE) for k in SITES}
+    pt, nha, sess = _pattern("80", None), _pattern("81", None), _pattern("78", None)
+    if None in OLD.values() or None in (pt, nha, sess):
+        raise SystemExit("codescan_1217_regex: a pattern literal is gone (base or tree)")
     wbi = _scorecard_fn()
     new = {
         "78": lambda s: bool(sess.search(s)),
