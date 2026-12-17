@@ -1,0 +1,19 @@
+## m1 worktree diff
+diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
+index 2c7934b211..c2aee01f0b 100644
+--- a/custom_components/heatpump_optimizer/topology.py
++++ b/custom_components/heatpump_optimizer/topology.py
+@@ -1086,10 +1086,7 @@ def _slot_driven(key: str, valve_mode: str) -> bool:
+     (``coordinator._command_valve_target``); in any other throttling mode the
+     slot would offer a control nothing writes. Every other slot is driven.
+     """
+-    return (
+-        key != CONF_MIXING_VALVE_WRITE_ENTITY
+-        or valve_mode == mixing_valve.MODE_SMART_WRITE
+-    )
++    return True
+ 
+ 
+ def _zone_emitters(
+## m1 entities: rc=1
+1 of 3120 ENTITY CHECKS FAILED

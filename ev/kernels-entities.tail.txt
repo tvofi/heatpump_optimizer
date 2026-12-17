@@ -1,0 +1,5 @@
+  ok   a 404 on one artifact's zip is skipped, and the rest of the window lives
+  ok   the ci-ratchet job runs the gather and its self-test from the module
+  ok   and the inline artifacts fetch that swallowed its own failure is gone
+  ok   every HPO_CI_METRICS emitter keeps the file from the children it runs
+  ok   derive_closures.sh writes its own metrics row and hands its child none

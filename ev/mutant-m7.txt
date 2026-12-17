@@ -1,0 +1,19 @@
+## m7 worktree diff
+diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
+index 2c7934b211..c85ed717a6 100644
+--- a/custom_components/heatpump_optimizer/topology.py
++++ b/custom_components/heatpump_optimizer/topology.py
+@@ -178,7 +178,7 @@ _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
+     # draws, rather than on the valve, which a direct-fed house does not have.
+     (CONF_HOUSE_FLOW_METER_ENTITY, "upper_zone", "House circuit flow",
+      _SENSOR, _FLOW),
+-    (CONF_HOUSE_SUPPLY_TEMP_ENTITY, "upper_zone", "House circuit supply",
++    (CONF_HOUSE_SUPPLY_TEMP_ENTITY, "mixing_valve", "House circuit supply",
+      _SENSOR, _TEMPERATURE),
+     (CONF_HOUSE_RETURN_TEMP_ENTITY, "upper_zone", "House circuit return",
+      _SENSOR, _TEMPERATURE),
+## m7 entities: rc=0
+ALL 3120 ENTITY CHECKS PASSED
+## m7 fs: rc=0
+ALL 768 FEATURE CHECKS (surface) PASSED
+## m7 card2: 

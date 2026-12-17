@@ -1,0 +1,16 @@
+## m8 worktree diff
+diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
+index 2c7934b211..3dc58f48e9 100644
+--- a/custom_components/heatpump_optimizer/topology.py
++++ b/custom_components/heatpump_optimizer/topology.py
+@@ -1088,7 +1088,7 @@ def _slot_driven(key: str, valve_mode: str) -> bool:
+     """
+     return (
+         key != CONF_MIXING_VALVE_WRITE_ENTITY
+-        or valve_mode == mixing_valve.MODE_SMART_WRITE
++        or valve_mode != mixing_valve.MODE_NONE
+     )
+ 
+ 
+## m8 entities: rc=1
+1 of 3120 ENTITY CHECKS FAILED

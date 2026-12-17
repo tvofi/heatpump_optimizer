@@ -1,0 +1,10 @@
+  FAIL the added slots follow their places over all 256 D12 cells  [off/False/manual/False/0/floor/False: mixing_valve_write_entity shown=True want=False; off/False/manual/False/0/floor/True: mixing_valve_write_entity shown=True want=False; off/False/manual/Fa
+  FAIL the added slots follow their places over all 256 D12 cells  [off/False/manual/False/0/floor/False: mixing_valve_write_entity shown=True want=False; off/False/manual/False/0/floor/True: mixing_valve_write_entity shown=True want=False; off/False/manual/Fa
+## m3.entities
+  FAIL the D12 cells reach every place an added slot is homed at, and its absence  [the census's own precondition: a matrix that never drew the hot-water tank, or never hid it, would pass its presence check vacuously]
+  FAIL a4:bridged  [last_update_success=False price_feed_stale_raised=True unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=False unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=['button.b', 'sensor.a']]
+## m6.fs
+  FAIL every D12 setup row reads the same plant in every language, with every slot label and summary heading translated  [full/sv: English labels ['heat_pump_thermal_power_entity']; full/sv: English phrases ['Heat output']; no buffer/sv: English labels ['heat_
+## base.fs

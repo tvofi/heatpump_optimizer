@@ -1,0 +1,2 @@
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e1, upper_floor_thermal_mass: stored on e1 only
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none

@@ -1,0 +1,16 @@
+## m6 worktree diff
+diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
+index 2c7934b211..0f2ac69869 100644
+--- a/custom_components/heatpump_optimizer/topology.py
++++ b/custom_components/heatpump_optimizer/topology.py
+@@ -249,7 +249,6 @@ _SV: dict[str, str] = {
+     "Heat pump loop flow": "Värmepumpskretsens flöde",
+     "Heat pump supply": "Värmepumpens framledning",
+     "Heat pump return": "Värmepumpens retur",
+-    "Heat output": "Avgiven värmeeffekt",
+     "Duty under way": "Pågående drift",
+     "House circuit flow": "Huskretsens flöde",
+     "House circuit supply": "Huskretsens framledning",
+## m6 entities: 
+## m6 fs: rc=1
+1 of 768 FEATURE CHECKS (surface) FAILED

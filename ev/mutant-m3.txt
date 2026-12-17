@@ -1,0 +1,18 @@
+## m3 worktree diff
+diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
+index 2c7934b211..3eb544a7eb 100644
+--- a/custom_components/heatpump_optimizer/topology.py
++++ b/custom_components/heatpump_optimizer/topology.py
+@@ -193,7 +193,7 @@ _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
+      ("number", "input_number", "climate"), None),
+     (CONF_DHW_TEMP_ENTITY, "dhw_tank", "Hot water temperature", _TEMP,
+      _TEMPERATURE),
+-    (CONF_VVC_PUMP_ENTITY, "dhw_tank", "Hot water circulation pump", _RELAY,
++    (CONF_VVC_PUMP_ENTITY, "heat_pump", "Hot water circulation pump", _RELAY,
+      None),
+     # A stove sensor is a thermometer on some installs and a contact on
+     # others, which is why it accepts four domains; ranking one of them would
+## m3 entities: rc=1
+1 of 3120 ENTITY CHECKS FAILED
+## m3 fs: rc=0
+ALL 768 FEATURE CHECKS (surface) PASSED

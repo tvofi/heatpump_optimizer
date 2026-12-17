@@ -1,0 +1,20 @@
+## m5 worktree diff
+diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
+index 2c7934b211..b5f7ed3dc4 100644
+--- a/custom_components/heatpump_optimizer/topology.py
++++ b/custom_components/heatpump_optimizer/topology.py
+@@ -165,7 +165,7 @@ _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
+     # what temperatures, what heat that carries, and which duty it is on
+     # (``pump_mode.served_duty``'s vocabulary).
+     (CONF_FLOW_METER_ENTITY, "heat_pump", "Heat pump loop flow", _SENSOR,
+-     _FLOW),
++     None),
+     (CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, "heat_pump", "Heat pump supply",
+      _SENSOR, _TEMPERATURE),
+     (CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, "heat_pump", "Heat pump return",
+## m5 entities: rc=0
+ALL 3120 ENTITY CHECKS PASSED
+## m5 fs: rc=0
+ALL 768 FEATURE CHECKS (surface) PASSED
+## m5 card2: rc=0
+ALL CARD CHECKS PASSED
