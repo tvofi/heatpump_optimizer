@@ -106252,7 +106252,7 @@ from heatpump_optimizer import topology as _pv_topo
 _PV_BUFFER = {
     "absent": {},
     "probe only": {_pv_c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.b"},
-    "small": {_pv_c.CONF_BUFFER_TANK_VOLUME: 35.0},
+    "small": {_pv_c.CONF_BUFFER_TANK_VOLUME: 50.0},
     "large": {_pv_c.CONF_BUFFER_TANK_VOLUME: 300.0},
 }
 _PV_DHW = {
@@ -106397,7 +106397,13 @@ def _pv_presence(config):
 _pv_rows = {
     "no volume, no probe": ({}, "absent"),
     "probe only (model default volume)": ({_pv_c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.b"}, "small"),
-    "35 L, valve": ({_pv_c.CONF_BUFFER_TANK_VOLUME: 35.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual"}, "small"),
+    # The options flow drops an untouched default volume, so storing the
+    # default reads exactly as never storing one.
+    "the default volume stored, no probe": ({_pv_c.CONF_BUFFER_TANK_VOLUME: _pv_c.DEFAULT_BUFFER_TANK_VOLUME}, "absent"),
+    "the default volume and a probe": ({_pv_c.CONF_BUFFER_TANK_VOLUME: _pv_c.DEFAULT_BUFFER_TANK_VOLUME,
+                                        _pv_c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.b"}, "small"),
+    "one litre over the default, valve": ({_pv_c.CONF_BUFFER_TANK_VOLUME: _pv_c.DEFAULT_BUFFER_TANK_VOLUME + 1,
+                                                  _pv_c.CONF_MIXING_VALVE_MODE: "manual"}, "small"),
     "just under the store minimum": ({_pv_c.CONF_BUFFER_TANK_VOLUME: _pv_c.BUFFER_STORE_MIN_VOLUME - 1}, "small"),
     "at the store minimum, no valve": ({_pv_c.CONF_BUFFER_TANK_VOLUME: _pv_c.BUFFER_STORE_MIN_VOLUME}, "pass_through"),
     "300 L, no valve": ({_pv_c.CONF_BUFFER_TANK_VOLUME: 300.0}, "pass_through"),

@@ -24,7 +24,6 @@ from .const import (
     COMBI_TANK_CUSTOM,
     COMBI_TANK_PRESETS,
     CONF_BUFFER_TANK_TEMP_ENTITY,
-    CONF_BUFFER_TANK_VOLUME,
     CONF_DHW_COMBI_TANK_TYPE,
     CONF_EXTERNAL_HEAT_ENABLED,
     CONF_HEAT_METER_SEES_DHW,
@@ -32,6 +31,7 @@ from .const import (
     CONF_NO_COOLING_CIRCUIT,
     CONF_PV_ENABLED,
     CONF_ROOM_TEMPERATURE_ENTITIES,
+    DEFAULT_BUFFER_TANK_VOLUME,
     DEFAULT_DHW_COMBI_TANK_TYPE,
     TOPOLOGY_TWO_TANK_4WAY,
     WATER_CP_KJ_PER_KG_K,
@@ -52,11 +52,13 @@ _VALVES = ("mixing_valve", "slab_shunt")
 def buffer_presence(config: Mapping[str, Any], p: ThermalParameters) -> str:
     """How the buffer exists on this install.
 
-    Absent only when neither a volume nor a probe was ever configured: the
-    quick setup's "no buffer" writes no volume. A probe alone leaves the
-    model's default volume, which reads as small, never absent.
+    Absent when no probe is configured and the volume is the model's
+    default: the quick setup's "no buffer" writes no volume, and the options
+    flow stores no default it was not given, so an unset volume and the
+    default one are the same stored state (``config_flow._ABSENT_FALLBACKS``).
+    A probe means a tank, which at that volume reads as small.
     """
-    if config.get(CONF_BUFFER_TANK_VOLUME) is None and not config.get(CONF_BUFFER_TANK_TEMP_ENTITY):
+    if p.buffer_tank_volume == DEFAULT_BUFFER_TANK_VOLUME and not config.get(CONF_BUFFER_TANK_TEMP_ENTITY):
         return BUFFER_ABSENT
     if p.buffer_tank_volume < BUFFER_STORE_MIN_VOLUME:
         return BUFFER_SMALL
@@ -65,7 +67,7 @@ def buffer_presence(config: Mapping[str, Any], p: ThermalParameters) -> str:
 
 def _combi_type(config: Mapping[str, Any]) -> str:
     """The combi store's exchanger type; an unknown answer is the default."""
-    value = config.get(CONF_DHW_COMBI_TANK_TYPE)
+    value = config.get(CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE)
     return value if value in COMBI_TANK_PRESETS or value == COMBI_TANK_CUSTOM else DEFAULT_DHW_COMBI_TANK_TYPE
 
 
