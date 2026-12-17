@@ -23,3 +23,4 @@
 1797502899 CKPT prepr clean at 889f7b57; vp PASS; waiting on last kernel snapshot 9af0e3bc7fd8
 1797503359 CKPT still waiting on last kernel run; handoff next snapshot 2b4f988b147e
 1797504095 CKPT kernels 3/4 green; waiting on the 4th snapshot 4bb8940b93fc
+1797504955 DONE returned: handoff/r11-hotfix-startup-tracked-refresh at 889f7b57, body 1226b771; prepr scoped clean
