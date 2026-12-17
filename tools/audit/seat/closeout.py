@@ -81,6 +81,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import gh_read  # noqa: E402
 import prune_refs  # noqa: E402
 import roster_lib  # noqa: E402
 
@@ -156,19 +157,22 @@ class Ctx:
                 for ln in out.splitlines() if "refs/heads/" in ln}
 
     # -- reads that a test replaces --------------------------------------
-    def gh_json(self, *args):
-        r = subprocess.run(["gh", *args], capture_output=True, text=True)
-        return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else None
+    #: REST only (`gh issue list` and `gh pr list` are GraphQL, which a cloud
+    #: seat's proxy refuses); an unread list is None, never empty.
+    gh_run = staticmethod(prune_refs._gh_run)
 
     def open_issues(self):
         if self.issues_file:
             return json.load(open(self.issues_file, encoding="utf-8"))
-        return self.gh_json("issue", "list", "--repo", self.repo, "--state", "open",
-                            "--limit", "1000", "--json", "number,title")
+        code, rows, _why = gh_read.read_pages(self.gh_run, f"repos/{self.repo}/issues?state=open")
+        return None if code else [{"number": r["number"], "title": r["title"]}
+                                  for r in rows if "pull_request" not in r]
 
     def open_prs(self):
-        return self.gh_json("pr", "list", "--repo", self.repo, "--state", "all",
-                            "--limit", "3000", "--json", "number,state,headRefName")
+        try:
+            return prune_refs.live_prs(self.repo, 3000, run=self.gh_run)
+        except RuntimeError:
+            return None
 
     def brief_lint(self):
         r = subprocess.run(["node", "tools/policy/brief_lint.mjs"], cwd=self.checkout,
@@ -497,6 +501,29 @@ def self_test() -> int:
     check("a round-11 roster proceeds past its own group and names R10's as a blocker",
           roster_blockers(r11, self_group_for("wave-r11-groups.json"))
           == ["R10-CLOSEOUT-CLEANUP"])
+    # The live readers go over REST (a cloud seat's proxy refuses GraphQL): an
+    # issue page's pull requests are dropped; a refused read is None, never [].
+    rd = Ctx.__new__(Ctx)
+    rd.repo, rd.issues_file, asked = "o/r", "", []
+
+    def rest(argv):
+        asked.append(argv)
+        if argv[1] != "api":
+            return 1, "GraphQL refused"
+        if "/issues?" in argv[2]:
+            return 0, ('{"number": 5, "title": "i"}\n'
+                       '{"number": 6, "title": "p", "pull_request": {}}\n')
+        return 0, '{"number": 6, "state": "open", "merged_at": null, "head": {"ref": "fix/p"}}\n'
+    rd.gh_run = rest
+    check("open_issues reads REST and drops pull requests",
+          rd.open_issues() == [{"number": 5, "title": "i"}])
+    check("open_prs reads REST in the gh pr list shape",
+          rd.open_prs() == [{"number": 6, "state": "OPEN", "headRefName": "fix/p"}])
+    check("no reader asks GraphQL (`gh issue` / `gh pr`)",
+          len(asked) == 2 and all(a[1] == "api" for a in asked))
+    rd.gh_run = lambda argv: (1, "HTTP 403")
+    check("a refused read is None for both lists, never empty",
+          rd.open_issues() is None and rd.open_prs() is None)
     try:
         self_group_for("notes.json")
         refused = False
