@@ -830,6 +830,22 @@ def _fit_stored_values(schema: Any) -> tuple[Any, list[str]]:
     return vol.Schema(fitted), widened
 
 
+def _surface_section_errors(schema: vol.Schema, errors: dict[str, str]) -> tuple[vol.Schema, dict[str, str]]:
+    """Expand each section holding a refused field and key its first code by the section's name too:
+    ``ha-form`` shows only errors keyed by a top-level item, and ``ha-form-expandable`` passes
+    none to its fields (R11-OWNER-COMFORT-HOLIDAY-BAND)."""
+    fields: dict[Any, Any] = {}
+    lifted = dict(errors)
+    for marker, value in schema.schema.items():
+        inner = _section_inner(value)
+        codes = [] if inner is None else [errors[str(m)] for m in inner.schema if str(m) in errors]
+        if codes:
+            value = section(inner, {**value.options, "collapsed": False})
+            lifted.setdefault(str(marker), codes[0])
+        fields[marker] = value
+    return (vol.Schema(fields), lifted) if lifted != errors else (schema, errors)
+
+
 class _StoredValuesAlwaysFit:
     """Mixin: a page can never be blocked by a value already on disk.
 
@@ -883,28 +899,11 @@ class _StoredValuesAlwaysFit:
                 # that has been sitting on disk for months.
                 shown.setdefault(field, ERROR_STORED_VALUE_OUT_OF_RANGE)
             forwarded["errors"] = shown
+        if forwarded.get("errors") and "data_schema" in forwarded:
+            forwarded["data_schema"], forwarded["errors"] = _surface_section_errors(
+                forwarded["data_schema"], forwarded["errors"])
         parent = cast(_ShowFormParent, super())
         return parent.async_show_form(**forwarded)
-
-
-def _band_errors(
-    candidate: dict[str, Any], current: dict[str, Any]
-) -> dict[str, str]:
-    """Comfort-band contradictions no single selector can catch.
-
-    Each violation lands on the field a user would naturally correct. The
-    optimizer treats these bounds as soft penalties, so an inverted band is
-    not rejected downstream — the plan just sits in permanent violation,
-    which is the same undiagnosable failure mode the DHW deadband check
-    exists for.
-
-    The rules themselves live in ``comfort_band`` (v5.1.7), because this form
-    stopped being the only way into these fields: the ``apply_schedule``
-    service writes ``comfort_temp_day`` and the climate entity's slider writes
-    ``target_temperature``, and both used to reach the config entry without
-    passing anything like this check. One rule set, three callers.
-    """
-    return comfort_band.errors(candidate, current)
 
 
 def _power_errors(
@@ -1012,7 +1011,7 @@ def _dhw_legionella_warning(
 
     Returns the placeholders for the ``dhw_legionella_above_setpoint`` notice
     (temperature, limit, and how often), or ``None`` when the pair says
-    nothing surprising. Shaped like ``_band_errors`` and ``_dhw_min_too_close``
+    nothing surprising. Shaped like ``comfort_band.errors`` and ``_dhw_min_too_close``
     beside it: judged on the pair a save would LEAVE IN FORCE, not on the
     half of it this page happens to carry.
     """
@@ -2053,8 +2052,7 @@ def _flatten_section_input(user_input: dict[str, Any]) -> dict[str, Any]:
 
 
 def _page_schema(
-    step: str, current: dict[str, Any], hass: HomeAssistant, *, include_after_save: bool = True,
-    errors: Mapping[str, str] | None = None,
+    step: str, current: dict[str, Any], hass: HomeAssistant, *, include_after_save: bool = True
 ) -> vol.Schema:
     """One option page's schema, queried from the registry.
 
@@ -2063,9 +2061,7 @@ def _page_schema(
     key would otherwise drop the fields already collected. A page whose
     rows carry no group stays flat. ``after_save`` is appended outside
     every section so it is never nested. Sections emit in first-seen
-    group order; fields inside a section keep table order. Every section
-    after the first renders collapsed, unless one of its fields carries an
-    entry of ``errors``: a refusal must be visible where it lands.
+    group order; fields inside a section keep table order.
     """
     buckets: dict[str | None, dict[Any, Any]] = {}
     order: list[str | None] = []
@@ -2086,36 +2082,12 @@ def _page_schema(
         if group is None:
             fields.update(bucket)
             continue
-        refused = any(_marker_key(marker) in (errors or {}) for marker in bucket)
         fields[group] = section(
             vol.Schema(bucket),
-            {"collapsed": emitted_group and not refused},
+            {"collapsed": emitted_group},
         )
         emitted_group = True
     return _options_schema(fields) if include_after_save else vol.Schema(fields)
-
-
-def _marker_key(marker: Any) -> str:
-    """The option key a voluptuous marker (or a bare section name) stands for."""
-    return str(getattr(marker, "schema", marker))
-
-
-def _section_errors(schema: vol.Schema, errors: dict[str, str]) -> dict[str, str]:
-    """``errors``, each section holding a refused field also keyed by its name.
-
-    The form's errors are flat while its fields nest: Home Assistant renders
-    an error beside the top-level item whose name keys it, so one keyed by a
-    field inside a ``section()`` reaches no item and the save fails silently
-    (R11-OWNER-COMFORT-HOLIDAY-BAND). The section's own key carries the first
-    such code, beside the field's, unless an error already holds that key.
-    """
-    lifted = dict(errors)
-    for marker, value in schema.schema.items():
-        inner = _section_inner(value)
-        codes = [errors[k] for k in map(_marker_key, inner.schema) if k in errors] if inner is not None else []
-        if codes:
-            lifted.setdefault(_marker_key(marker), codes[0])
-    return lifted
 
 
 def _prefill_row(key: str) -> _F:
@@ -3037,7 +3009,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         """Handle temperature configuration step."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = _band_errors(user_input, self._data)
+            errors = comfort_band.errors(user_input, self._data)
             if not errors:
                 self._data.update(user_input)
                 return await self.async_step_building()
@@ -3506,12 +3478,11 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             if not errors:
                 return await self._save_or_menu(saved)
             current = {**current, **saved}
-        schema = _page_schema(step_id, current, self.hass, errors=errors)
         return self.async_show_form(
             step_id=step_id,
-            errors=_section_errors(schema, errors),
+            errors=errors,
             description_placeholders=placeholders,
-            data_schema=schema,
+            data_schema=_page_schema(step_id, current, self.hass),
         )
 
     async def _thermal_model_page(
@@ -3727,7 +3698,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     async def _comfort_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
-        return _band_errors(submit, current)
+        return comfort_band.errors(submit, current)
 
     # When hot water is needed and how hot it has to be.
     async_step_hot_water = _registry_step("hot_water", lambda _hass, _stored: _WINDOW_PLACEHOLDERS)
