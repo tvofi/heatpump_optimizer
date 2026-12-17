@@ -503,6 +503,8 @@ def self_test() -> int:
           == ["R10-CLOSEOUT-CLEANUP"])
     # The live readers go over REST (a cloud seat's proxy refuses GraphQL): an
     # issue page's pull requests are dropped; a refused read is None, never [].
+    check("the live reader is prune_refs' REST runner",
+          getattr(Ctx, "gh_run", None) is prune_refs._gh_run)
     rd = Ctx.__new__(Ctx)
     rd.repo, rd.issues_file, asked = "o/r", "", []
 
