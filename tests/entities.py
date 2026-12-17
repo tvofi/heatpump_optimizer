@@ -14470,11 +14470,11 @@ for _sav_label, _sav_kwargs, _sav_cfg, _sav_reason in (
         f"waiting_for {_sav_attrs.get('waiting_for')!r} rows {_sav_rows!r}",
     )
 
-# Null controls: an unchanged basis states the open saving, identical across a
-# restart (the store round trip); a basis change between months withholds only
-# the old month, leaving the open saving the unchanged store's; a fresh install
-# stays unavailable naming settled_savings_month. A rollover with no open row
-# yet is available too, so the month just closed shows its row and receipt.
+# Null controls. An unchanged basis states the open saving, identical across a
+# restart (the store round trip). A basis change between months withholds only
+# the old month. A fresh install stays unavailable naming
+# settled_savings_month. A rollover with no open row yet is available too, so
+# the month just closed shows its row and receipt.
 _sav_rows_ok, _sav_ok = _sav_sensor_from(_sav_store())
 _sav_rows_restart, _sav_restart = _sav_sensor_from(
     _sav_ledger_mod.MonthlyLedger.from_dict(_sav_store().as_dict()))
