@@ -1923,6 +1923,18 @@ R.check(
     and _hdr_start_price(True)[0] == 0.0 and _hdr_start_price(True)[1] == 2.0,
     f"{_hdr_start_price(False)[:14]}",
 )
+_hdr_cap_rig = _hdr_rig(start=2.0)
+_hdr_cap_rig.planner.model.params.pump_max_outlet_c = 55.0  # R11-OWNER-TWO-TANK-COUPLING-COP: knee 45 C at the 10 K prior
+_hdr_cap_rig.planner.model.params.charge_offset_dhw_k = 10.0
+_hdr_cap = _hdr_dc._StoreProgram(_hdr_cap_rig.planner, _hdr_cap_rig.ctx, _hdr_p_plan, _hdr_cap_rig.tank,
+                                 (np.full(_HDR_N, 45.0), np.full(_HDR_N, 55.0)), None, _hdr_q_space)
+_hdr_cap_r = [float(_hdr_cap._rise(0, t, 4.8)) for t in (40.0, 50.0, 55.0)]
+R.check(
+    "R11-OWNER-TWO-TANK-COUPLING-COP: the store program's step rises through the charging law: full below "
+    "the knee, tapered past it, nothing at the pump's ceiling",
+    _hdr_cap_r[0] > _hdr_cap_r[1] > 0.0 == _hdr_cap_r[2],
+    f"{_hdr_cap_r}",
+)
 # A tank that starts over its ceiling coasts: the ceiling binds a charging
 # step only. A fill needs room: a tank already at its mark is not filled.
 _hdr_h_plan = np.zeros(_HDR_N)
