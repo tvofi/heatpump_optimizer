@@ -2,3 +2,4 @@
 1797537876 HB alive
 1797537882 INBOX acked through 1
 1797538486 HB alive
+1797538490 CKPT real-HA lane run on host at v10.4.16 (entry loaded; last_optimization em-dash: no solve within 240s); v10.4.15 control running snapshot 79a54f1db744
