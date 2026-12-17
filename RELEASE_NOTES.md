@@ -1,3 +1,40 @@
+## v10.4.13
+
+**Patch stamp: 4 merges since v10.4.12: the AI setup assistant's second part, which suggests settings from an exported brief (`#4314`), and the replay cost class rule's first part (`#4315`).**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4314 AI setup assistant, part 2: suggest settings from an exported brief (`R11-AI-SETUP-ASSISTANT-P2`).
+
+### Evidence, tests and tooling
+
+- #4315 Replay cost: the replay_cuts verdict substitutes the perturbed first cut (class rule p1, `R11-REPLAY-COST-CLASS-RULE`).
+- #4316, #4318 Absorb main's measured self-test reads.
+
+## v10.4.12
+
+**Patch stamp: 8 merges since v10.4.11: self-priced hot-water rounds for descended wood-tank coil arms (`#4296`), a barrier on unplanned hot-water learner consumers (`#4308`), refreshed card screenshots and docs (`#4307`), and Antigravity seat tooling (`#4302`).**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4296 Ship a self-priced hot-water round for descended wood-tank coil arms (`both`, `operand`, `unpriced`) without `_co_optimize` coil replans (`R11-ZERO-POWER-BUILDS-T3`).
+- #4308 Barrier unplanned hot-water learner consumers, with its root-cause analysis (`R11-N-CONFOUNDED-LEARNER`, #3760).
+
+### Documentation
+
+- #4307 Refresh card screenshots, SVGs and docs sizes (`R11-DOCS-SCREENSHOTS-CARD`).
+
+### Evidence, tests and tooling
+
+- #4302 Add generated Antigravity `.agents/` skills, the hooks bridge and policy wiring (`R11-ANTIGRAVITY-PORTS`).
+- #4312 Record the round-11 reintake judge register.
+- #4310, #4313 Absorb main's measured self-test reads.
+- #4311 Record delivery rows for #4307 and #4310 (autofix).
+
 ## v10.4.11
 
 **Patch stamp: 8 merges since v10.4.10: user solar forecast sensor option (`#4294`), two-zone lower-zone learner at rest (`#4290`), refreshed setup screenshots and docs (`#4304`), and Antigravity seat tooling (`#4300`, `#4299`, `#4306`).**

@@ -469,6 +469,7 @@ async def async_unload_entry(
         # Once more behind the released latch: a write that raced the first
         # pass armed again, and nothing can arm after it.
         await restore(hass, entry, coordinator.effective_config, final=final)
+    (await _async_lazy(hass, "assistant_flow")).clear_staged_proposal(hass, entry.entry_id)
 
     return unload_ok
 
@@ -480,6 +481,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     """
     _plan_handovers(hass).pop(entry.entry_id, None)
     _handover_stamps(hass).pop(entry.entry_id, None)
+    (await _async_lazy(hass, "assistant_flow")).clear_staged_proposal(hass, entry.entry_id)
     restore_mod = await _async_lazy(hass, "off_restore")
     await restore_mod.async_expire(hass, entry)
     await restore_mod.async_forget(hass, entry.entry_id)

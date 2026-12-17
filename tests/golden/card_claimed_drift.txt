@@ -19,11 +19,16 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.11
+# claims-for: 10.4.13
 #
-# v10.4.11: user solar forecast sensor option and two-zone lower-zone learner. The stamp empties the list; the
+# v10.4.13: AI setup assistant part 2. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+
+# R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, @Markus8510): third comparison heat-price
+# series (heat_source). Every rendered card state's <style> gains its colour token
+# (--hpo-series-heat_source); charts and chips are unchanged without heat_source_price
+# (hiddenByDefault + chipNeedsData). editor_schema adds the heat_source toggle, off.
 
 # R11-OUTSIDE-THERMAL-PRICE (#4167, requested by rasenschachmatt): the heat price
 # series heat_space and heat_dhw. Every state's <style> gains their two colour
@@ -841,3 +846,62 @@
 # (renderChart's laneCount) holds one lane fewer and the plot panels above it
 # re-flow taller. These two states are the ones whose topology publishes dhw
 # false under an editing chart; card_drift reports every other state identical.
+
+# R11-AI-SETUP-ASSISTANT-P2: the Setup page renders the admin-only AI setup
+# assistant section (.setup-assistant with Show what is sent, paste box,
+# Validate, Apply, disclaimer, and stage hint) at the end of _setupPageHtml
+# when setup topology is present. Exactly these six Setup-page states render
+# _setupPageHtml with topology (picker_open_filtered, layout_editing_*, and the
+# three setup_* states); setup_not_published and every other state render
+# byte-identically to origin/main. ADD-ONLY inside .setup-page.
+no_plan  # adds --hpo-series-heat_source colour token to <style>
+no_plan_expanded  # adds --hpo-series-heat_source colour token to <style>
+plan_inline  # adds --hpo-series-heat_source colour token to <style>
+plan_inline_sv  # adds --hpo-series-heat_source colour token to <style>
+plan_short_window  # adds --hpo-series-heat_source colour token to <style>
+custom_title_currency  # adds --hpo-series-heat_source colour token to <style>
+hidden_series  # adds --hpo-series-heat_source colour token to <style>
+score_open  # adds --hpo-series-heat_source colour token to <style>
+expanded_plan  # adds --hpo-series-heat_source colour token to <style>
+what_if_off  # adds --hpo-series-heat_source colour token to <style>
+expanded_zoomed  # adds --hpo-series-heat_source colour token to <style>
+draft_dirty_menu_open  # adds --hpo-series-heat_source colour token to <style>
+draft_mid_drag  # adds --hpo-series-heat_source colour token to <style>
+whatif_edited  # adds --hpo-series-heat_source colour token to <style>
+whatif_weekly  # adds --hpo-series-heat_source colour token to <style>
+override_active  # adds --hpo-series-heat_source colour token to <style>
+shared_steps  # adds --hpo-series-heat_source colour token to <style>
+shared_steps_hover  # adds --hpo-series-heat_source colour token to <style>
+tooltip_hover  # adds --hpo-series-heat_source colour token to <style>
+coarse_pointer  # adds --hpo-series-heat_source colour token to <style>
+reduced_motion  # adds --hpo-series-heat_source colour token to <style>
+setup_single_buffer  # adds --hpo-series-heat_source colour token to <style>
+setup_two_tank  # adds --hpo-series-heat_source colour token to <style>
+setup_coil  # adds --hpo-series-heat_source colour token to <style>
+advisor_page  # adds --hpo-series-heat_source colour token to <style>
+savings_page  # adds --hpo-series-heat_source colour token to <style>
+savings_empty  # adds --hpo-series-heat_source colour token to <style>
+health_page  # adds --hpo-series-heat_source colour token to <style>
+setup_not_published  # adds --hpo-series-heat_source colour token to <style>
+advisor_empty  # adds --hpo-series-heat_source colour token to <style>
+layout_editing_dragged  # adds --hpo-series-heat_source colour token to <style>
+layout_editing_tidy  # adds --hpo-series-heat_source colour token to <style>
+picker_open_filtered  # adds --hpo-series-heat_source colour token to <style>
+wood_alert  # adds --hpo-series-heat_source colour token to <style>
+wood_lane  # adds --hpo-series-heat_source colour token to <style>
+wood_whatif  # adds --hpo-series-heat_source colour token to <style>
+away_toggle  # adds --hpo-series-heat_source colour token to <style>
+away_return  # adds --hpo-series-heat_source colour token to <style>
+away_status  # adds --hpo-series-heat_source colour token to <style>
+boost_off  # adds --hpo-series-heat_source colour token to <style>
+boost_running  # adds --hpo-series-heat_source colour token to <style>
+boost_expiring  # adds --hpo-series-heat_source colour token to <style>
+boost_no_dhw  # adds --hpo-series-heat_source colour token to <style>
+boost_running_sv  # adds --hpo-series-heat_source colour token to <style>
+editor_schema  # adds the heat_source series toggle, off
+history_panned  # adds --hpo-series-heat_source colour token to <style>
+history_deep_panned  # adds --hpo-series-heat_source colour token to <style>
+history_no_power  # adds --hpo-series-heat_source colour token to <style>
+history_unavailable  # adds --hpo-series-heat_source colour token to <style>
+history_pending  # adds --hpo-series-heat_source colour token to <style>
+

@@ -4301,6 +4301,534 @@ R.check(
     "",
 )
 
+# ===========================================================================
+R.section("R11-N-CONFOUNDED-LEARNER: unplanned DHW charges guard interval heat, slab propagation, and accuracy refit")
+from heatpump_optimizer import accuracy as _nc_acc  # noqa: E402
+from heatpump_optimizer import heat_energy as _nc_he  # noqa: E402
+from heatpump_optimizer import hybrid_source as _nc_hs  # noqa: E402
+from heatpump_optimizer import learning_freeze as _nc_lf  # noqa: E402
+
+
+def _nc_tank(c, rise_k, *, dhw_kw=0.0, observed_space=False, observed_mixed=False):
+    """Arm one coordinator at _NL_T1 with ``rise_k`` across the DHW tank."""
+    _nc_he.meter_of(c).tank_c = (50.0, 50.0 + rise_k)
+    c._current_action = {"power": 2.0, "dhw_power": dhw_kw}
+    if observed_space or observed_mixed:
+        m, t0 = _nc_he.meter_of(c), _NL_T1 - timedelta(minutes=30)
+        m.dwell.observe(t0, _nc_he.SPACE, t0)
+        if observed_mixed:
+            m.dwell.observe(t0 + timedelta(minutes=15), _nc_he.DHW, t0 + timedelta(minutes=15))
+        m.cycle = (t0, _NL_T1)
+    return c
+
+
+def _nc_unmetered_heat(rise_k, *, dhw_kw=0.0, observed_space=False, observed_mixed=False):
+    """Unmetered switch+setpoint install with a heat meter seeing DHW."""
+    c = _t2_coord(
+        indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
+        heat_pump_switch_entity="switch.hp", space_setpoint_entity="number.flow_sp",
+        heat_pump_thermal_power_entity="sensor.heat", dhw_enabled=True, dhw_tank_volume=200.0,
+        dhw_temp_entity="sensor.dhw", heat_meter_sees_dhw=True,
+        two_zone_mode="always", upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0,
+        lower_floor_temp_entity="sensor.lower",
+    )
+    for eid in ("sensor.indoor", "sensor.outdoor", "sensor.lower"):
+        _tl_read(c, eid, 20.8 if eid != "sensor.outdoor" else 0.0)
+    _nc_tank(c, rise_k, dhw_kw=dhw_kw, observed_space=observed_space, observed_mixed=observed_mixed)
+    c._flow_bias.observe_temps(45.0, heat_output_kw=6.0)
+    st_open = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
+                      lower_floor_temperature=21.0, slab_temperature=25.0)
+    _nl_cm._ctx_of(c).publish(c, replace(st_open, room_temperature=20.8, upper_floor_temperature=20.8,
+                                          lower_floor_temperature=20.8))
+    iv = _nl_cm.FabricInterval(st_open, _NL_T1 - timedelta(minutes=30), _NL_T1, 0.5, 2.0)
+    imh = _nl_cm._interval_measured_heat_kw(c)
+    freeze = _nl_cm._replay_gate(c, iv, None, _nl_tm.UNMETERED_POWER_FREEZE)[2]
+    clean_low = _nl_at(c, lambda: _nl_aio.run(c._async_learn_lower_floor_loss(iv)))
+    clean_house = _nl_at(c, lambda: _nl_aio.run(c._async_learn_house_heat_loss(iv)))
+    return imh, c._house_heat_loss_samples, c._lower_floor_loss_samples, freeze, clean_house and clean_low
+
+
+_NC_RISE = _nc_he.UNPLANNED_CHARGE_RISE_K + 0.5
+_nc_unm = {
+    "unplanned": _nc_unmetered_heat(_NC_RISE),
+    "no_rise": _nc_unmetered_heat(0.0),
+    "planned_dhw": _nc_unmetered_heat(_NC_RISE, dhw_kw=0.5),
+    "observed_space": _nc_unmetered_heat(_NC_RISE, observed_space=True),
+    "observed_mixed": _nc_unmetered_heat(0.0, observed_mixed=True),
+}
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _interval_measured_heat_kw refuses an unplanned DHW charge so an unmetered "
+    "heat-metered install keeps house and lower-floor learners frozen; null controls fold on no rise or observed space (#3760)",
+    _nc_unm["unplanned"] == (None, 0, 0, _nl_tm.UNMETERED_POWER_FREEZE, True)
+    and _nc_unm["planned_dhw"] == (None, 0, 0, _nl_tm.UNMETERED_POWER_FREEZE, True)
+    and _nc_unm["observed_mixed"] == (None, 0, 0, _nl_tm.UNMETERED_POWER_FREEZE, True)
+    and _nc_unm["no_rise"] == (6.0, 1, 1, None, True)
+    and _nc_unm["observed_space"] == (6.0, 1, 1, None, True),
+    str(_nc_unm),
+)
+
+
+def _nc_slab(rise_k, *, power_kw=2.0, heat_kw=None, observed_space=False):
+    """Unsensed slab propagation after 30 min under power-only or heat-metered readings."""
+    cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+           "dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.dhw",
+           "heat_pump_power_entity": "sensor.power", "two_zone_mode": "always",
+           "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0}
+    if heat_kw is not None:
+        cfg["heat_pump_thermal_power_entity"] = "sensor.heat"
+        cfg["heat_meter_sees_dhw"] = True
+    c = _t2_coord(**cfg)
+    _nc_tank(c, rise_k, observed_space=observed_space)
+    if power_kw == 0.0:
+        c._current_action = {"power": 0.0, "dhw_power": 0.0}
+    c._measured_power = power_kw
+    if heat_kw is not None:
+        c._flow_bias.observe_temps(45.0, heat_output_kw=heat_kw)
+    prior = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
+                    lower_floor_temperature=21.0, slab_temperature=25.0)
+    _nl_cm._ctx_of(c).publish(c, prior)
+    return _nl_at(c, lambda: _nl_aio.run(_nl_cm._propagated_slab(c, prior, _NL_T1 - timedelta(minutes=30))))
+
+
+_nc_slabs = {
+    "unplanned_power": _nc_slab(_NC_RISE, power_kw=2.0),
+    "unplanned_heat": _nc_slab(_NC_RISE, power_kw=2.0, heat_kw=6.0),
+    "no_heat_null": _nc_slab(0.0, power_kw=0.0),
+    "space_power_null": _nc_slab(0.0, power_kw=2.0),
+    "observed_space_null": _nc_slab(_NC_RISE, power_kw=2.0, heat_kw=6.0, observed_space=True),
+}
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _propagated_slab books zero space heat on an unplanned DHW charge matching "
+    "passive cooling, while genuine space intervals warm the unsensed slab (null controls)",
+    abs(_nc_slabs["unplanned_power"] - _nc_slabs["no_heat_null"]) < 1e-6
+    and abs(_nc_slabs["unplanned_heat"] - _nc_slabs["no_heat_null"]) < 1e-6
+    and _nc_slabs["space_power_null"] > 25.0
+    and _nc_slabs["observed_space_null"] > 25.0,
+    str(_nc_slabs),
+)
+
+
+def _nc_hybrid(rise_k):
+    """Measured heat handed to _hybrid_replay during _observe_hybrid_interval."""
+    c = _t2_coord(**_HB_ON, dhw_enabled=True, dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw",
+                  heat_pump_thermal_power_entity="sensor.heat", heat_meter_sees_dhw=True)
+    _nc_tank(c, rise_k)
+    c._flow_bias.observe_temps(45.0, heat_output_kw=6.0)
+    seen, real = [], _nl_cm._hybrid_replay
+    iv = _nl_cm.FabricInterval(replace(_NL_STATE, buffer_tank_temperature=28.0),
+                               _NL_T1 - timedelta(minutes=30), _NL_T1, 0.5, 2.0)
+
+    def spy(model, *args):
+        seen.append(args[6])
+        return real(model, *args)
+
+    _nl_cm._hybrid_replay = spy
+    try:
+        _nl_at(c, lambda: _nl_aio.run(_nl_cm._observe_hybrid_interval(c, iv)))
+    finally:
+        _nl_cm._hybrid_replay = real
+    return seen, _nc_hs.observed(c).interval is not None
+
+
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _observe_hybrid_interval receives None (not DHW kW) on an unplanned charge, "
+    "and 6.0 kW with no tank rise (null control)",
+    _nc_hybrid(_NC_RISE) == ([None], True) and _nc_hybrid(0.0) == ([6.0], True),
+    f"{_nc_hybrid(_NC_RISE)} {_nc_hybrid(0.0)}",
+)
+
+
+def _nc_refit_record(rise_k, dhw_kw=0.0):
+    """_record_accuracy outcome (recorded AccuracySample count, dhw kWh) across an interval."""
+    c = _t2_coord(indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
+                  heat_pump_power_entity="sensor.power", dhw_enabled=True,
+                  dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw")
+    _tl_read(c, "sensor.indoor", 20.4)
+    _tl_read(c, "sensor.outdoor", 0.0)
+    _nl_cm._ctx_of(c).publish(c, replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
+                                          outdoor_temperature=0.0))
+    _nc_tank(c, rise_k, dhw_kw=dhw_kw)
+    c._measured_power = 2.0
+    c._pending_prediction = {
+        "when": _NL_T1 - timedelta(minutes=30), "split": (2.0, dhw_kw),
+        "power": 2.0 + dhw_kw, "space_power": 2.0, "dhw_power": dhw_kw,
+        "predicted_temp": 21.0, "outdoor": 0.0, "solar": 0.0,
+    }
+    _nl_at(c, c._record_accuracy)
+    return (
+        len(c._accuracy.samples),
+        round(c._energy_totals["dhw_energy_kwh"], 6),
+        round(c._energy_totals["space_energy_kwh"], 6),
+        _nc_acc.heat_loss_refit(c._accuracy.samples, current_scale=1.0, base_u=0.25, capacity=10.0,
+                                dt_hours=0.5, min_delta=6.0, max_residual=1.0,
+                                settle=timedelta(0), since=None)["pairs"],
+        _nc_lf.REASON_UNPLANNED_CHARGE,
+    )
+
+
+_nc_acc_rows = {
+    "unplanned": _nc_refit_record(_NC_RISE),
+    "no_rise_null": _nc_refit_record(0.0),
+    "planned_share_null": _nc_refit_record(_NC_RISE, dhw_kw=0.5),
+}
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _record_accuracy drops unplanned DHW charges from AccuracySample/heat_loss_refit "
+    "while keeping DHW energy totals; clean space and planned-share intervals record (null controls)",
+    _nc_acc_rows["unplanned"][:4] == (0, 1.0, 0.0, 0)
+    and _nc_acc_rows["no_rise_null"][:4] == (1, 0.0, 1.0, 1)
+    and _nc_acc_rows["planned_share_null"][:4] == (1, 0.2, 0.8, 1),
+    str(_nc_acc_rows),
+)
+
+
+
+def _nc_settle(rise_k, dhw_kw=0.0, *, observed_space=False, outdoor=2.0):
+    """Defrost derate folds and the diagnosis triple's space power for one settled frost-band interval."""
+    c = _t2_coord(indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
+                  heat_pump_power_entity="sensor.power", dhw_enabled=True,
+                  dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw")
+    _tl_read(c, "sensor.indoor", 20.4)
+    _tl_read(c, "sensor.outdoor", outdoor)
+    _nl_cm._ctx_of(c).publish(c, replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
+                                          outdoor_temperature=outdoor))
+    _nc_tank(c, rise_k, dhw_kw=dhw_kw, observed_space=observed_space)
+    c._measured_power = 3.0
+    c._pending_prediction = {
+        "when": _NL_T1 - timedelta(minutes=30), "split": (1.5, dhw_kw),
+        "power": 1.5 + dhw_kw, "space_power": 1.5, "dhw_power": dhw_kw,
+        "predicted_temp": 21.0, "outdoor": outdoor, "solar": 0.0,
+        "diag": {"state": {}, "planned": {}},
+    }
+    _nl_at(c, c._record_accuracy)
+    folds = sum(sum(row) for row in c._defrost.counts)
+    return folds, round(c._last_interval_record["realised"]["electrical_power"], 6)
+
+
+_nc_settles = {
+    "unplanned": _nc_settle(_NC_RISE),
+    "no_rise_null": _nc_settle(0.0),
+    "planned_share_null": _nc_settle(_NC_RISE, dhw_kw=0.5),
+    # D12 rows: a mode entity's dwell saw space alone over the rise (no unplanned charge), and a mild interval.
+    "observed_space_null": _nc_settle(_NC_RISE, observed_space=True),
+    "mild_unplanned": _nc_settle(_NC_RISE, outdoor=10.0),
+    "mild_no_rise_null": _nc_settle(0.0, outdoor=10.0),
+}
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _settle_defrost folds no delivered ratio from an unplanned DHW charge "
+    "(learning_freeze DELIVERED_RATIO refuses it); no rise and a planned charge fold as before (null controls)",
+    _nc_settles["unplanned"][0] == 0
+    and _nc_settles["no_rise_null"][0] == 1
+    and _nc_settles["planned_share_null"][0] == 1
+    and _nc_settles["observed_space_null"][0] == 1
+    and _nc_settles["mild_unplanned"][0] == 0 and _nc_settles["mild_no_rise_null"][0] == 0,
+    str(_nc_settles),
+)
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _settle_interval_diag books no space power from an unplanned DHW charge "
+    "(the meter's draw was the tank's); no rise books it all, a planned charge its space share (null controls)",
+    _nc_settles["unplanned"][1] == 0.0
+    and _nc_settles["no_rise_null"][1] == 3.0
+    and _nc_settles["planned_share_null"][1] == 2.25
+    and _nc_settles["observed_space_null"][1] == 3.0
+    and _nc_settles["mild_unplanned"][1] == 0.0 and _nc_settles["mild_no_rise_null"][1] == 3.0,
+    str(_nc_settles),
+)
+
+
+def _nc_flow_lift(closed, following, rise_k=0.0, observed_space=False, floor_frac=None):
+    """Flow-curve bias samples after _record_accuracy closes ``closed`` with ``following`` already commanded."""
+    c = _t2_coord(indoor_temp_entity="sensor.indoor", outdoor_temp_entity="sensor.outdoor",
+                  heat_pump_power_entity="sensor.power", dhw_enabled=True,
+                  dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw")
+    _tl_read(c, "sensor.indoor", 20.4)
+    _tl_read(c, "sensor.outdoor", 0.0)
+    _nl_cm._ctx_of(c).publish(c, replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
+                                          outdoor_temperature=0.0))
+    _nc_tank(c, rise_k, observed_space=observed_space)
+    _nc_he.meter_of(c).tank_c = (54.0, 54.0 + rise_k)
+    c._current_action = {"power": following[0], "dhw_power": following[1]}
+    c._flow_bias.observe_temps(55.0, heat_output_kw=None)
+    c._measured_power = 2.0
+    if floor_frac is not None:  # the closed space ask at a fraction of the running floor: at it folds, under it not
+        closed = (floor_frac * _nl_cm.draw_range.power_floor_kw(c._accuracy.draw, _nl_cm._ctx_of(c)._thermal_params), 0.0)
+    c._pending_prediction = {
+        "when": _NL_T1 - timedelta(minutes=30), "split": closed,
+        "power": sum(closed), "space_power": closed[0], "dhw_power": closed[1],
+        "predicted_temp": 21.0, "outdoor": 0.0, "solar": 0.0,
+    }
+    _nl_at(c, c._record_accuracy)
+    return c._flow_bias.samples
+
+
+_nc_lifts = {
+    "dhw_then_space": _nc_flow_lift((0.0, 2.0), (2.0, 0.0)),
+    "space_then_space_null": _nc_flow_lift((2.0, 0.0), (2.0, 0.0)),
+    "space_then_dhw_null": _nc_flow_lift((2.0, 0.0), (0.0, 2.0)),
+    # The closed space interval's tank rose: an unplanned charge by its split, whatever follows.
+    "unplanned_then_dhw": _nc_flow_lift((2.0, 0.0), (0.0, 2.0), rise_k=_NC_RISE),
+    # D12 mode-entity row: the dwell saw space alone through a planned charge, so the closed interval is space.
+    "observed_space_planned_dhw": _nc_flow_lift((0.0, 2.0), (0.0, 2.0), observed_space=True),
+    "at_floor_null": _nc_flow_lift((2.0, 0.0), (2.0, 0.0), floor_frac=1.0),
+    "under_floor": _nc_flow_lift((2.0, 0.0), (2.0, 0.0), floor_frac=0.5),
+}
+R.check(
+    "R11-N-CONFOUNDED-LEARNER: _fold_flow_lift reads the closed interval's split, so a hot-water interval "
+    "followed by a space ask, or an unplanned charge followed by a hot-water ask, folds no supply residual; "
+    "a space interval folds whatever follows (null controls)",
+    _nc_lifts == {"dhw_then_space": 0, "space_then_space_null": 1, "space_then_dhw_null": 1, "unplanned_then_dhw": 0,
+                  "observed_space_planned_dhw": 1, "at_floor_null": 1,
+                  "under_floor": 0},
+    str(_nc_lifts),
+)
+
+# R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, Markus8510): payload block, D7
+# published refusal, 9cdf6c3d freeze explanation, _whatif_solve source, dr3-loop.
+R.section("R11-OUTSIDE-HYBRID-SOURCE-P3C: payload block, whatif and dr3-loop")
+from heatpump_optimizer import (  # noqa: E402
+    flow_lift as _p3c_fl,
+    optimizer as _p3c_opt,
+    thermal_model as _p3c_tm,
+    wood_fuel as _p3c_wf,
+)
+from heatpump_optimizer.coordinator import _ctx_of as _p3c_ctx, _fold_flow_lift as _p3c_fold, _watch_lift as _p3c_wl  # noqa: E402
+
+_p3c_tp = _p3c_tm.ThermalParameters.from_config(_HB_ON)
+_p3c_model = _p3c_tm.ThermalModel(_p3c_tp)
+_p3c_res = _p3c_opt.OptimizationResult(
+    power_schedule=[1.2, 1.4, 0.0, 0.0],
+    room_temp_trajectory=[21.0] * 5,
+    slab_temp_trajectory=[22.0] * 5,
+    timestamps=[_HB_NEW + timedelta(minutes=15 * i) for i in range(4)],
+    prices=[0.40, 1.20, 0.30, 1.60],
+    predicted_cost=1.0,
+    baseline_cost=1.5,
+    predicted_savings=0.5,
+    savings_percentage=33.3,
+    optimal_setpoints=[21.0] * 4,
+    status="optimal",
+    outdoor_temps=[-2.0, -3.0, -4.0, -5.0],
+    heat_pump_on_schedule=[True, True, False, False],
+    dhw_power_schedule=[0.0, 0.0, 0.0, 0.0],
+    buffer_temp_trajectory=[34.0, 36.0, 35.0, 33.0, 32.0],
+    source_kw_schedule=[0.0, 0.0, 2.5, 3.0],
+    source_fuel_cost=0.6875,
+)
+_p3c_null_view = _hy.view_from_parts(
+    {**_HB_V, _hb_c.CONF_HYBRID_SOURCE_ENABLED: False},
+    flags=_HY_F(),
+    observed_state=_hy.Observed(),
+    thermal_params=_p3c_tp,
+    thermal_model=_p3c_model,
+    result=_p3c_res,
+)
+_p3c_c_off = _hy_coord_of(**_HB_V)
+_p3c_c_off._optimization_result = _p3c_res
+_p3c_d_off = _p3c_c_off._build_data_dict()
+R.check(
+    "null control: unconfigured hybrid mode returns empty view and omits hybrid_source from payload",
+    _p3c_null_view == {} and "hybrid_source" not in _p3c_d_off,
+    f"view={_p3c_null_view} keys={sorted(_p3c_d_off)}",
+)
+
+_p3c_view = _hy.view_from_parts(
+    {**_HB_ON, _hb_c.CONF_HYBRID_SOURCE_COST: 0.25},
+    flags=_HY_F(),
+    observed_state=_hy.Observed(interval=(1.375, 0.0)),
+    thermal_params=_p3c_tp,
+    thermal_model=_p3c_model,
+    result=_p3c_res,
+)
+# Pinned by value, not by re-running the formula (tests/README.md): price over
+# the pump COP at the planned tank temperature, part-load derated, recorded at
+# this fixture (COPs 2.7125, 2.566, 2.5375, 2.45). Step 1 alone runs below the
+# source's 0.25/kWh, so it is the one cheaper step.
+_p3c_want_costs = [0.147, 0.468, 0.118, 0.653]
+_p3c_want_cheap = [False, True, False, False]
+_p3c_c_on = _hy_coord_of(**{**_HB_ON, _hb_c.CONF_HYBRID_SOURCE_COST: 0.25})
+_p3c_c_on._optimization_result = _p3c_res
+_p3c_d_on = _p3c_c_on._build_data_dict()
+R.check(
+    "D9 payload block publishes status, cost, per-step tank-temp derated pump cost, reused cheaper_steps, "
+    "planned source kWh, fuel cost and source-alone cost, without multiplying by watch_lift",
+    _p3c_view.get("status") == "active"
+    and _p3c_view.get("cost_per_kwh") == 0.25
+    and _p3c_view.get("pump_heat_cost") == _p3c_want_costs
+    and _p3c_view.get("cheaper_steps") == _p3c_want_cheap
+    and _p3c_view.get("cheaper_hour_count") == sum(_p3c_want_cheap)
+    and _p3c_view.get("planned_source_kwh") == 1.375
+    and _p3c_view.get("fuel_cost") == 0.688
+    and (_p3c_view.get("source_alone_cost") or 0.0) > (_p3c_view.get("fuel_cost") or 0.0)
+    and _p3c_d_on.get("hybrid_source") == _hy.view_from_parts(
+        _p3c_ctx(_p3c_c_on)._config, flags=_HY_F(), observed_state=_hy.observed(_p3c_c_on),
+        thermal_params=_p3c_ctx(_p3c_c_on)._thermal_params, thermal_model=_p3c_c_on._thermal_model,
+        result=_p3c_res),
+    f"view={_p3c_view}",
+)
+
+R.check(
+    "a coordinator that cannot be weakly referenced reads the default flags and observation, never a TypeError",
+    _hy.observed(object()) == _hy.Observed() and _hy.flags_of(object()) == _HY_F(),
+    "WeakKeyDictionary.get raises TypeError on a key it cannot weakly reference",
+)
+
+# D7 refused stored mode + 9cdf6c3d learning-freeze reason
+_p3c_refused = {
+    "no_valve": (_hb_c.TOPOLOGY_NO_VALVE, {_hb_c.CONF_MIXING_VALVE_MODE: "none", **_HY_CFG}, "hybrid_needs_valve"),
+    "direct_slab": (_hb_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, {**_HB_TWO, _hb_c.CONF_TOPOLOGY_LAYOUT: _hb_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, **_HY_CFG}, "hybrid_direct_slab"),
+    "two_tank": (_hb_c.TOPOLOGY_TWO_TANK_4WAY, {**_HB_TWO, **_HB_WT, **_HY_CFG}, "hybrid_two_tank"),
+    "slab_shunt": (_hb_c.TOPOLOGY_SLAB_SHUNT, {**_HB_V, _hb_c.CONF_TOPOLOGY_LAYOUT: _hb_c.TOPOLOGY_SLAB_SHUNT, **_HY_CFG}, "hybrid_slab_shunt"),
+    "with_wood": ("wood", {**_HB_V, _hb_c.CONF_WOOD_FURNACE_ENABLED: True, **_HY_CFG}, "hybrid_with_wood"),
+}
+_p3c_ref_bad = {}
+for _name, (_tag, _cfg, _want_ref) in _p3c_refused.items():
+    _v_avail = _hy.view_from_parts(_cfg, flags=_HY_F(enabled=True), observed_state=_hy.Observed(),
+                                   thermal_params=_p3c_tp, thermal_model=_p3c_model, result=None)
+    _v_dis = _hy.view_from_parts(_cfg, flags=_HY_F(enabled=False), observed_state=_hy.Observed(),
+                                 thermal_params=_p3c_tp, thermal_model=_p3c_model, result=None)
+    if (_v_avail.get("status"), _v_avail.get("refusal"), _v_avail.get("space_learning_frozen"),
+        _v_avail.get("freeze_reason")) != ("refused", _want_ref, True, "refused_unmodelled"):
+        _p3c_ref_bad[f"{_name}:avail"] = _v_avail
+    if (_v_dis.get("status"), _v_dis.get("refusal"), _v_dis.get("space_learning_frozen"),
+        _v_dis.get("freeze_reason")) != ("refused", _want_ref, False, None):
+        _p3c_ref_bad[f"{_name}:disabled"] = _v_dis
+R.check(
+    "D7 stored mode on every refused layout publishes status='refused', its refusal key, and 9cdf6c3d's "
+    "freeze_reason='refused_unmodelled' while enabled and available (False/None when disabled)",
+    not _p3c_ref_bad,
+    repr(_p3c_ref_bad),
+)
+
+# 528634e4: _whatif_solve passes hybrid source just like _solve_record
+from heatpump_optimizer.plan_step import plan_step_start as _p3c_pss  # noqa: E402
+_p3c_now = _p3c_pss(_tr_dt.now())
+_p3c_z = np.zeros(8)
+_p3c_hz = _hy_cm.ForecastArrays(np.ones(8), _p3c_z, _p3c_z, _p3c_z, _p3c_z, np.ones(8, dtype=bool), _p3c_z)
+_p3c_live_fc = _p3c_c_on._solve_record(_p3c_now, _p3c_hz).inputs.forecast
+_p3c_ctx_on = _p3c_ctx(_p3c_c_on)
+_p3c_wi_fc = _p3c_c_on._whatif_solve(
+    {}, _p3c_ctx_on._opt_config, _p3c_ctx_on._thermal_params, _p3c_ctx_on._current_state, _p3c_hz, _p3c_now, False,
+)[1].forecast
+_p3c_ctx_off = _p3c_ctx(_p3c_c_off)
+_p3c_wi_null = _p3c_c_off._whatif_solve(
+    {}, _p3c_ctx_off._opt_config, _p3c_ctx_off._thermal_params, _p3c_ctx_off._current_state, _p3c_hz, _p3c_now, False,
+)[1].forecast
+R.check(
+    "528634e4: _whatif_solve forwards hybrid second_source and source_cost matching _solve_record; "
+    "unconfigured mode passes None (null control)",
+    _p3c_wi_fc.second_source is not None and _p3c_live_fc.second_source is not None
+    and np.array_equal(_p3c_wi_fc.second_source.capacity_kw, _p3c_live_fc.second_source.capacity_kw)
+    and np.array_equal(_p3c_wi_fc.source_cost, _p3c_live_fc.source_cost)
+    and _p3c_wi_null.second_source is None and _p3c_wi_null.source_cost is None,
+    f"wi={_p3c_wi_fc.second_source} live={_p3c_live_fc.second_source} null={_p3c_wi_null.second_source}",
+)
+
+# dr3-loop: _watch_lift unchanged and _fold_flow_lift frozen while source delivers
+_p3c_wl_c = {
+    deliv: _hy_coord_of(**{
+        **_HB_TWO, _hb_c.CONF_HYBRID_SOURCE_ENABLED: True, _hb_c.CONF_HYBRID_SOURCE_COST: 0.15,
+        _hb_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.sup", _hb_c.CONF_FLOW_CURVE_COP_ENABLED: True,
+    })
+    for deliv in (False, True)
+}
+for _deliv, _cc in _p3c_wl_c.items():
+    _cc._flow_bias.last_supply_c = 38.0
+    _cc._current_action = {"power": 2.5, "dhw_heating": False}
+    _cc._commanded_power = lambda: 2.5
+    _hy.observe(_cc, interval=(2.0, 0.0) if _deliv else (0.0, 0.0))
+    _p3c_fold(_cc, _HB_NEW, _cc._commanded_split())
+_p3c_wl0, _p3c_wl1 = _p3c_wl(_p3c_wl_c[False], False), _p3c_wl(_p3c_wl_c[True], False)
+R.check(
+    "dr3-loop: _watch_lift divisor is unchanged by source delivery and _fold_flow_lift stays frozen while delivering",
+    _p3c_wl0 == _p3c_wl1 and _p3c_wl_c[False]._flow_bias.samples == 1 and _p3c_wl_c[True]._flow_bias.samples == 0,
+    f"wl=({_p3c_wl0}, {_p3c_wl1}) samples=({_p3c_wl_c[False]._flow_bias.samples}, {_p3c_wl_c[True]._flow_bias.samples})",
+)
+
+def _p3c_unit_edges() -> bool:
+    """Exercise hybrid_source helper boundaries, guards, and extractors."""
+    from types import SimpleNamespace as _NS
+    from heatpump_optimizer import const as _c, hybrid_source as _hs, thermal_model as _tm
+    tp = _tm.ThermalParameters()
+    tm = _tm.ThermalModel(tp)
+    f_on, f_off, f_man = _hs.HybridFlags(True, False), _hs.HybridFlags(False, False), _hs.HybridFlags(True, True)
+    cfg_num = {**_HB_V, _c.CONF_HYBRID_SOURCE_ENABLED: True, _c.CONF_HYBRID_SOURCE_COST: 1.2346}
+    cfg_ent = {**cfg_num, _c.CONF_HYBRID_SOURCE_COST_ENTITY: "sensor.oil"}
+    cfg_av = {**cfg_num, _c.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "binary_sensor.oil"}
+    cost_rd = _NS(value=0.987, ok=True, stale=False)
+    rdr = _NS(read=lambda k: cost_rd if k == _c.CONF_HYBRID_SOURCE_COST_ENTITY else None)
+    rdr_none = _NS(read=lambda k: None)
+    if _hs._cost_reading(cfg_ent, rdr) is not cost_rd or _hs._cost_reading(cfg_num, rdr) is not None:
+        return False
+    if any(_hs.comparison_cost(c, fl, rdr_none, cooling=cl) is not None for c, fl, cl in (
+        ({}, f_on, False), (cfg_num, f_off, False), (cfg_num, f_man, False), (cfg_num, f_on, True),
+        ({**_HB_V, _c.CONF_HYBRID_SOURCE_ENABLED: True}, f_on, False),
+    )):
+        return False
+    if _hs.comparison_cost(cfg_num, f_on, rdr_none, cooling=False) != 1.235:
+        return False
+    cops = _hs._cops_at_tank(_NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[None]), tm, [50.0])
+    cops_none = _hs._cops_at_tank(_NS(outdoor_temps=[None, 2.0], buffer_temp_trajectory=[35.0, 45.0]), tm, None)
+    if len(cops) != 2 or not all(c > 0.0 for c in cops) or cops_none[0] != 0.0 or cops_none[1] <= 0.0:
+        return False
+    if (_hs._freeze_reason(False, None, None, None) is not None
+            or _hs._freeze_reason(True, "wood", None, None) != "refused_unmodelled"
+            or _hs._freeze_reason(True, None, "stale", None) != "stale"
+            or _hs._freeze_reason(True, None, "other", None) != "unreplayed"
+            or _hs._freeze_reason(True, None, None, None) != "unreplayed"
+            or _hs._freeze_reason(True, None, None, (0.0, 1.0)) != "delivering"):
+        return False
+    if ([_hs._step_label(a, b) for a, b in ((None, 0.2), (0.2, None), (0.1, 0.2), (0.2, 0.1), (0.2, 0.2))]
+            != [None, None, "source", "pump", "equal"]):
+        return False
+    if (_hs._pump_heat_costs([0.6], [3.0], True) != [None]
+            or _hs._pump_heat_costs([0.6, 0.9, 1.2], [3.0, 0.0], False) != [0.2, None, None]):
+        return False
+    res_base = _NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[35.0, 45.0], prices=[0.6, 1.8],
+                   heat_pump_on_schedule=[True, False], source_kw_schedule=[0.0, 4.0], power_schedule=[1.0, -1.0, 2.0])
+    res_fuel = _NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[35.0, 45.0], prices=[0.6, 1.8],
+                   heat_pump_on_schedule=[True, False], source_kw_schedule=[0.0, 4.0], power_schedule=[1.0, 2.0],
+                   source_fuel_cost=5.4326)
+    pm0 = _hs._plan_metrics(None, res_base, tp, tm, cooling=False, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason=None)
+    pm1 = _hs._plan_metrics(1.1, res_base, tp, tm, cooling=True, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason=None)
+    pm2 = _hs._plan_metrics(1.1, res_base, tp, tm, cooling=False, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason=None)
+    pm3 = _hs._plan_metrics(1.1, res_base, tp, tm, cooling=False, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason="stale")
+    pm4 = _hs._plan_metrics(1.1, res_fuel, tp, tm, cooling=False, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason="stale")
+    if (pm0["cheaper_steps"] or pm0["fuel_cost"] is not None or pm0["source_alone_cost"] is not None
+            or pm1["cheaper_steps"] or pm2["fuel_cost"] != 0.0 or pm3["fuel_cost"] is not None or pm4["fuel_cost"] != 5.433):
+        return False
+    if [_hs._view_status(r, a, c, k) for r, a, c, k in (
+        ("ref", None, 0.2, 1.0), (None, "stale", 0.2, 1.0), (None, None, None, 1.0),
+        (None, None, 0.2, 0.0), (None, None, 0.2, 0.1),
+    )] != ["refused", "stale", "no_cost", "standby", "active"]:
+        return False
+    ref_cfg = {**_HB_V, _c.CONF_MIXING_VALVE_MODE: "none", _c.CONF_HYBRID_SOURCE_ENABLED: True, _c.CONF_HYBRID_SOURCE_COST: 0.25}
+    v_ref = _hs.view_from_parts(ref_cfg, flags=f_on, observed_state=_hs.Observed(), thermal_params=tp, thermal_model=tm, result=res_fuel)
+    v_stale = _hs.view_from_parts(cfg_av, flags=f_on, observed_state=_hs.Observed(reading=_NS(flag=False, ok=True, stale=True)),
+                                  cost_reading=cost_rd, thermal_params=tp, thermal_model=tm, result=res_fuel)
+    v_ok = _hs.view_from_parts(cfg_av, flags=f_on, observed_state=_hs.Observed(reading=_NS(flag=True, ok=True, stale=False)),
+                               cost_reading=cost_rd, thermal_params=tp, thermal_model=tm, result=res_fuel)
+    if (_hs.view_from_parts({}, flags=f_on, observed_state=_hs.Observed(), thermal_params=tp, thermal_model=tm, result=res_fuel) != {}
+            or v_ref["planned_pump_heat_kwh"] != 0.0 or v_stale["available"] is not False or v_ok["available"] is not True):
+        return False
+    if _hs.step_price_field({}, f_on, None, lambda *a, **k: rdr, lambda: 0, cooling=False) != {}:
+        return False
+    if _hs.coordinator_payload({}, flags=f_on, observed_state=_hs.Observed(), reader_of=lambda: rdr,
+                               thermal_params=tp, thermal_model=tm, result=res_fuel,
+                               cooling=False, dt_hours=0.25) != {}:
+        return False
+    cp_ent = _hs.coordinator_payload(cfg_ent, flags=f_on, observed_state=_hs.Observed(),
+                                     reader_of=lambda: rdr, thermal_params=tp,
+                                     thermal_model=tm, result=res_fuel, cooling=False, dt_hours=0.25)
+    if cp_ent.get("hybrid_source", {}).get("cost_per_kwh") != 0.987:
+        return False
+    return (_hs.sensor_value({}) is None and _hs.sensor_value({"hybrid_source": {}}) is None
+            and _hs.sensor_value({"hybrid_source": {"status": "standby", "cost": 0.5}}) == "standby"
+            and _hs.sensor_attrs({}) == {}
+            and _hs.sensor_attrs({"hybrid_source": {"status": "standby", "cost": 0.5}}) == {"cost": 0.5})
+
+
+R.check("hybrid_source P3c unit edge checks cover metrics, freeze reasons, and extractors", _p3c_unit_edges())
+
+
 # ---------------------------------------------------------------------------
 
 
@@ -4360,6 +4888,7 @@ R.check(
     str(_rs_d_dhw.get("room_sources")),
 )
 
+R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the planner, the walks and the valve laws")
 # Room heat in the planner (#4301): horizon padding, deduction, settlement and buffer survival.
 _rs_hw = lambda rk, n=4: _tr_opt._horizon_weather(  # noqa: E731
     _tr_opt.ForecastSeries(prices=np.ones(6), outdoor_temps=np.zeros(6), room_heat_kw=rk), n).room_heat_kw

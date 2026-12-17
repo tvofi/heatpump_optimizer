@@ -2544,7 +2544,7 @@ def _rs_live(**extra):
 
 
 _rs_f = _rs_live()
-_rs_co._fold_flow_lift(_rs_f, _rs_t0)
+_rs_co._fold_flow_lift(_rs_f, _rs_t0, _rs_f._commanded_split())
 _rs_b = _rs_live()
 _rs_b._last_buffer_temp_sample, _rs_b._last_buffer_sample_time, _rs_b._buffer_heating_since_sample = 50.0, _rs_t0, False
 _wp_dt.freeze(_rs_t0 + timedelta(hours=1))
