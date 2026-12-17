@@ -605,7 +605,8 @@ class FakeEntry:
             target.close()
             return None
         else:
-            task = create(target)
+            # Upstream passes eager_start on; a deferred start stays deferred.
+            task = create(target) if eager_start else create(target, eager_start=False)
         if task is not None and hasattr(task, "cancel"):
             self.async_on_unload(lambda: task.cancel() and None)
         return task
