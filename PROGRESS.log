@@ -3,3 +3,4 @@
 1797491425 CKPT P1 module + features block committed snapshot 8f82dc433fd9
 1797491731 CKPT graph pins added; mutants rerunning snapshot d42c1d862538
 1797492196 CKPT cc refactor; structure ok snapshot 184ba065f40e
+1797492556 CKPT goldens spliced + claimed snapshot e4d0f4283dc8
