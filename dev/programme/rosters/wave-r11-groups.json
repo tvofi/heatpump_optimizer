@@ -19660,7 +19660,8 @@
    "issues": [],
    "fixes": [],
    "carry": [
-    "From r11-owner-topology-role-slots, body item 8c0e5004: Pre-existing, not moved by this diff: 17 of the 21 earlier slots accept more domains than their options picker offers. For example, temperature slots accept `number`/`input_number` and the picker only `sensor`; `heat_pump_switch_entity` accepts `input_boolean`/`climate` and the picker only `switch`. The card can assign what the options page never offers. Found by comparing `config_flow._OPTION_FIELDS` filters with `ASSIGNABLE_KEYS`. `tests/entities.py` now pins the picker set \u2286 the slot set, which holds. Carry: R11-OPTIONS-FLOW-CONSOLIDATION (items 8c0e5004)"
+    "From r11-owner-topology-role-slots, body item 8c0e5004: Pre-existing, not moved by this diff: 17 of the 21 earlier slots accept more domains than their options picker offers. For example, temperature slots accept `number`/`input_number` and the picker only `sensor`; `heat_pump_switch_entity` accepts `input_boolean`/`climate` and the picker only `switch`. The card can assign what the options page never offers. Found by comparing `config_flow._OPTION_FIELDS` filters with `ASSIGNABLE_KEYS`. `tests/entities.py` now pins the picker set \u2286 the slot set, which holds. Carry: R11-OPTIONS-FLOW-CONSOLIDATION (items 8c0e5004)",
+    "From r11-ai-setup-assistant-p3, body item 632d40ca: design/r11-options-flow-consolidation re-homes the options assistant page; whichever merges second re-runs the page-schema floor-vs-typed check (`tests/assistant.py` `test_ai_task_transport`) after its merge. Carry: R11-OPTIONS-FLOW-CONSOLIDATION (items 632d40ca)"
    ]
   },
   {
