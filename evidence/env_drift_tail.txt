@@ -1,0 +1,12 @@
+  may-drift valve_upper_direct_slab: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  ok    wide_band is byte-identical to 1a50e099de2c2955cd79d06721002e18b7d9e1fc here
+  ok    winter_single_dhw is byte-identical to 1a50e099de2c2955cd79d06721002e18b7d9e1fc here
+  ok    winter_single_no_dhw is byte-identical to 1a50e099de2c2955cd79d06721002e18b7d9e1fc here
+  may-drift winter_two_zone_dhw: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  may-drift winter_two_zone_no_dhw: did not move here (#1208 polish-every-candidate, owner)
+  may-drift wood_coil: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against 1a50e099de2c2955cd79d06721002e18b7d9e1fc
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes
