@@ -244,7 +244,7 @@ def _add_pipes(b: _Builder) -> None:
             # coil into the hot water tank's cold inlet. One way, no return.
             b.pipe(edge, "potable", "wood_tank.coil_out", "dhw_tank.cold_in")
             continue
-        via = [part for part in ("hybrid_source", "diverter") if src == "heat_pump" and part in b.parts]
+        via: list[str] = [part for part in ("hybrid_source", "diverter") if src == "heat_pump" and part in b.parts]
         if edge == first_zone_edge:
             via.append("pump_space")
         leg = {"leg": "b" if dst == "dhw_tank" else "a"} if "diverter" in via else {}
