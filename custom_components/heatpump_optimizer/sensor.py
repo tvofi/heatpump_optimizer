@@ -1627,7 +1627,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 ),
                 "wood_fuel": (self._data()).get("wood_fuel"),
                 # The card's "calculating the first plan", only while the payload carries it.
-                **{key: self._data()[key] for key in solve_gate.FIRST_SOLVE_PENDING_KEYS if key in self._data()},
+                **{key: v for key in solve_gate.FIRST_SOLVE_PENDING_KEYS if (v := self._data().get(key)) is not None},
             }
         slots = plan.get("slots", [])
         next_slot = _next_slot_start(plan, slots)

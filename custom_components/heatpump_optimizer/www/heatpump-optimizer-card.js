@@ -9458,12 +9458,17 @@ function startupPhase(host) {
     const a = st.attributes || {};
     const since = typeof a.first_solve_pending_since === "string" ? Date.parse(a.first_solve_pending_since) : NaN;
     const bound = a.first_solve_pending_bound_s;
-    return Number.isFinite(since) && finiteNum(bound) && bound > 0
+    return Number.isFinite(since) && finiteNum(bound)
       && Math.abs(Date.now() - since) < bound * 1000 ? "first_solve" : null;
   }
   const core = host.hass && host.hass.config && host.hass.config.state;
   return (!st || (st.attributes && st.attributes.restored === true))
     && (core === "NOT_RUNNING" || core === "STARTING") ? "ha_starting" : null;
+}
+
+/** `L(key)`, or the "waiting for the first plan" line while the first solve is due. */
+function startupText(plan, key) {
+  return L(startupPhase(plan) === "first_solve" ? "startup.page_waiting" : key);
 }
 
 /** The instant the first-solve marker stops holding, or null. */
@@ -13524,7 +13529,7 @@ function advisorRowHtml(host, row) {
   if (row.status !== "ready") {
     const text = row.status === "waiting"
       ? L("advisor.waiting", { reason: row.reason })
-      : L(startupPhase(host.plan) === "first_solve" ? "startup.page_waiting" : "advisor.unavailable");
+      : startupText(host.plan, "advisor.unavailable");
     return `<div class="fact-inbox-row fact-${row.status}"><span class="fact-text">${esc(text)}</span></div>`;
   }
   const value = row.value === null ? L("advisor.no_value")
@@ -13585,7 +13590,7 @@ function advisorInboxHtml(host) {
   return `<div class="fact-head"><span class="fact-title">${esc(L("advisor.inbox_heading"))}</span></div>
     ${(rows.length ? rows.map((r) => advisorRowHtml(host, r)).join("")
       : feedback.length ? ""
-        : `<div class="empty">${esc(L(startupPhase(host.plan) === "first_solve" ? "startup.page_waiting" : "advisor.inbox_empty"))}</div>`)
+        : `<div class="empty">${esc(startupText(host.plan, "advisor.inbox_empty"))}</div>`)
       + (feedback.length ? feedbackRowHtml(feedback) : "")}
     <div class="fact-head"><span class="fact-title">${esc(L("advisor.optin_heading"))}</span></div>
     ${optIn}`;
@@ -14311,7 +14316,7 @@ function advisorPageHtml(host) {
     // sensor is configured. Same shape as the savings page's empty copy
     // -- a page that explains itself rather than drawing an empty table.
     return `<div class="setup-page advisor-page">${inbox}<div class="empty">
-      ${esc(L(startupPhase(host.plan) === "first_solve" ? "startup.page_waiting" : "advisor.empty"))}</div>
+      ${esc(startupText(host.plan, "advisor.empty"))}</div>
       <div class="setup-result" role="status"></div></div>`;
   }
   const spread = (row) => {
@@ -19577,7 +19582,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       // The one empty-state shape the no-plan, setup and advisor pages
       // use (H3c).
       const emptyBanner = scenStatus ? `<style>${SCENARIO_SAVINGS_CSS}</style>${scenarioBannerHtml(scenStatus)}` : "";
-      return `${emptyBanner}<div class="empty">${esc(L(startupPhase(this.plan) === "first_solve" ? "startup.page_waiting" : "savings.empty"))}</div>`;
+      return `${emptyBanner}<div class="empty">${esc(startupText(this.plan, "savings.empty"))}</div>`;
     }
     // The rows come from the monthly savings sensor, so the unit they are
     // denominated in is that sensor's own declaration -- the rule the

@@ -46,6 +46,7 @@ from typing import Any
 from weakref import WeakKeyDictionary
 
 from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
+from .payload import Payload
 
 #: ``hass.data`` key, set when Home Assistant stops: a solve the reap breaks is
 #: neither a worker fault nor a solve failure (D1-s1-01).
@@ -82,9 +83,9 @@ _GATES: WeakKeyDictionary[Any, SolveGate] = WeakKeyDictionary()
 FIRST_SOLVE_PENDING_KEYS = ("first_solve_pending_since", "first_solve_pending_bound_s")
 
 
-def mark_first_solve_pending(payload: Mapping[str, Any], bound: timedelta) -> dict[str, Any]:
-    """``payload`` plus the first-solve marker: due since now, for at most ``bound``."""
-    return {**payload, "first_solve_pending_since": datetime.now(UTC), "first_solve_pending_bound_s": bound.total_seconds()}
+def mark_first_solve_pending(payload: Payload, bound: timedelta | None) -> Payload:
+    """``payload`` plus the first-solve marker: due since now, for at most ``bound`` (none: a zero bound, which holds for nothing)."""
+    return {**payload, "first_solve_pending_since": datetime.now(UTC), "first_solve_pending_bound_s": bound.total_seconds() if bound else 0.0}
 
 
 def gate_for(owner: Any) -> SolveGate:
