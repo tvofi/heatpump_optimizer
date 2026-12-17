@@ -14306,6 +14306,15 @@ function attachSetupAssistant(host, root) {
     return (res && res.response) || res || {};
   };
   const readAnswer = () => (ta && ta.value) || host._asstAnswer || "";
+  // Validate and Ask render the same result; the source decides what Apply re-sends.
+  const suggest = async (payload, source) => {
+    const out = await call("suggest_settings", payload);
+    host._asstResult = out;
+    host._asstSource = source;
+    host._asstStatus = (!(out.accepted || []).length && !(out.refused || []).length)
+      ? L("setup.assistant_empty") : "";
+    host._render();
+  };
   const runAction = async (ev, handler) => {
     stop(ev);
     if (aiSel && aiSel.value) host._asstAiEntity = aiSel.value;
@@ -14327,21 +14336,11 @@ function attachSetupAssistant(host, root) {
   wireAction(".asst-validate", async () => {
     const answer = readAnswer();
     host._asstAnswer = answer;
-    const out = await call("suggest_settings", { answer, stage: false });
-    host._asstResult = out;
-    host._asstSource = "paste";
-    host._asstStatus = (!(out.accepted || []).length && !(out.refused || []).length)
-      ? L("setup.assistant_empty") : "";
-    host._render();
+    await suggest({ answer, stage: false }, "paste");
   });
   wireAction(".asst-ask", async () => {
     const entity = host._asstAiEntity || aiTaskEntities(host.hass)[0] || "";
-    const out = await call("suggest_settings", { ai_task_entity: entity, stage: false });
-    host._asstResult = out;
-    host._asstSource = "ai_task";
-    host._asstStatus = (!(out.accepted || []).length && !(out.refused || []).length)
-      ? L("setup.assistant_empty") : "";
-    host._render();
+    await suggest({ ai_task_entity: entity, stage: false }, "ai_task");
   });
   if (host._asstResult && Array.isArray(host._asstResult.accepted) && host._asstResult.accepted.length) {
     box.querySelector(".asst-apply")?.addEventListener("click", (ev) => runAction(ev, async () => {
