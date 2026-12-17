@@ -1026,8 +1026,15 @@ async def _async_check_a16(checks: Checks, hass, entry) -> None:
 
 
 def _prod_mod(name: str):
-    """The installed package, then the host ``heatpump_optimizer`` import."""
-    for prefix in (f"{CONFIG_DIR_NAME}.{PACKAGE_NAME}", PACKAGE_NAME):
+    """The installed package, then the host ``heatpump_optimizer`` import.
+
+    A copy already loaded wins: importing the other prefix would load a
+    second package whose classes no loaded object is an instance of."""
+    prefixes = (f"{CONFIG_DIR_NAME}.{PACKAGE_NAME}", PACKAGE_NAME)
+    for prefix in prefixes:
+        if f"{prefix}.{name}" in sys.modules:
+            return sys.modules[f"{prefix}.{name}"]
+    for prefix in prefixes:
         try:
             return importlib.import_module(f"{prefix}.{name}")
         except ImportError:
