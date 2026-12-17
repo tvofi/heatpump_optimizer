@@ -41738,8 +41738,9 @@ R.check(
 
 
 def _coverage_revalidation(
-    floor_fails: bool, late: bool = False, wait_s: int = 300
-) -> tuple[dict, dict, str, dict, list, str]:
+    floor_fails: bool, late: bool = False, wait_s: int = 300,
+    lanes: str = "1", walls: str = "",
+) -> tuple[dict, dict, str, dict, list, str, str]:
     """coverage_tree.sh's reuse plan and floor re-validation under a stub
     interpreter: the first script is reused, the rest measured, and the stub
     grader reports a floor FAIL when asked to. Returns (non-reused metric
@@ -41747,7 +41748,9 @@ def _coverage_revalidation(
     ledger -- out/scripts.tsv and out/per/provenance.tsv -- the rows each
     script holds and how many of them say `reused`), then the scripts the
     stage recorded as `nodata` and the one script that, when ``late``, left a
-    descendant writing its coverage data two seconds after it returned."""
+    descendant writing its coverage data two seconds after it returned, and
+    the first unit the lanes' queue held (empty under one lane). ``walls`` is
+    the base's per/walls.tsv, the queue's order."""
     with _tempfile.TemporaryDirectory() as td:
         d = Path(td)
         stub = d / "py"
@@ -41778,11 +41781,12 @@ def _coverage_revalidation(
             "esac\n")
         stub.chmod(0o755)
         (d / "reuse").mkdir()
+        (d / "reuse" / "walls.tsv").write_text(walls)
         (d / "work").mkdir()
         (d / "late").mkdir()
         env = {**_os.environ, "PYTHON": str(stub), "W5P_WORK": str(d / "work"),
                "W5P_SCOPE": str(d / "scope.json"), "W5P_REUSE": str(d / "reuse"),
-               "W5P_LANES": "1", "HPO_CI_METRICS": str(d / "m.tsv"),
+               "W5P_LANES": lanes, "HPO_CI_METRICS": str(d / "m.tsv"),
                "CTR_RAN": str(d / "ran"), "W5P_DESCENDANT_WAIT": str(wait_s),
                "CTR_LATE": str(d / "late") if late else "",
                "CTR_FLOOR_FAIL": "1" if floor_fails else ""}
@@ -41803,6 +41807,8 @@ def _coverage_revalidation(
         nodata = sorted(p.name for p in (d / "work/out/per").glob("*.nodata"))
         who = (Path((d / "late/who").read_text().strip()).stem
                if (d / "late/who").is_file() else "")
+        first = d / "work" / "queue.taken" / "000001"
+        first_unit = first.read_text() if first.is_file() else ""
         ledgers: dict = {}
         for rel in ("out/scripts.tsv", "out/per/provenance.tsv"):
             f = d / "work" / rel
@@ -41815,11 +41821,11 @@ def _coverage_revalidation(
             ledgers[Path(rel).name] = {
                 "rows": per, "reused": sum(1 for r in rows if r[1:2] == ["reused"])}
     return (runs, ran, res.stdout[-400:] + res.stderr[-400:], ledgers, nodata,
-            who)
+            who, first_unit)
 
 
-_CRV_RUNS, _CRV_RAN, _CRV_OUT, _CRV_LEDGERS, _, _ = _coverage_revalidation(floor_fails=True)
-_CRV_NULL_RUNS, _CRV_NULL_RAN, _, _CRV_NULL_LEDGERS, _, _ = _coverage_revalidation(floor_fails=False)
+_CRV_RUNS, _CRV_RAN, _CRV_OUT, _CRV_LEDGERS, _, _, _ = _coverage_revalidation(floor_fails=True)
+_CRV_NULL_RUNS, _CRV_NULL_RAN, _, _CRV_NULL_LEDGERS, _, _, _ = _coverage_revalidation(floor_fails=False)
 R.check(
     "the coverage floor re-validation re-measures only the scripts it reused",
     len(_CRV_RUNS) >= 2 and set(_CRV_RUNS.values()) == {1}
@@ -41850,6 +41856,27 @@ R.check(
     f"floor FAIL: {_CRV_LEDGERS} (want each of {sorted(_CRV_RAN)} once, 0 "
     f"reused); floor met: {_CRV_NULL_LEDGERS} (want the same scripts once, 1 "
     "reused, the null control)",
+)
+
+# The lanes' shared queue (R11): under four lanes every script of the plan runs
+# exactly once, the floor re-validation included, and the unit the base's
+# walls.tsv times longest is queued first -- plan_view.py with doc_claims.py,
+# one unit in plan order, since the second reads the payload the first writes.
+# Null: with no walls.tsv the first unit is the plan's first line alone.
+_CRV_WALLS = "plan_view\t9000\nfeatures\t5\n"
+_CRV_Q = _coverage_revalidation(floor_fails=True, lanes="4", walls=_CRV_WALLS)
+_CRV_QO = _coverage_revalidation(floor_fails=False, lanes="4", walls=_CRV_WALLS)
+_CRV_Q_NULL = _coverage_revalidation(floor_fails=False, lanes="4")
+R.check(
+    "the coverage lanes' queue runs each script once, longest-timed unit first",
+    _CRV_Q[1] == _CRV_RAN and _CRV_Q[0] == _CRV_RUNS
+    and _CRV_QO[1] == _CRV_NULL_RAN == _CRV_Q_NULL[1]
+    and _CRV_QO[6].split() == ["measure", "doc_claims", "measure", "plan_view"]
+    and len(_CRV_Q_NULL[6].split()) == 2,
+    f"4 lanes, floor FAIL: executions {_CRV_Q[1]} (want {_CRV_RAN}); floor "
+    f"met: executions {_CRV_QO[1]} (want {_CRV_NULL_RAN}), first unit "
+    f"{_CRV_QO[6]!r} (want doc_claims then plan_view); no walls.tsv: first "
+    f"unit {_CRV_Q_NULL[6]!r} (want one plan line); output: {_CRV_Q[2]!r}",
 )
 
 # A measured script whose descendant writes its coverage data after the script

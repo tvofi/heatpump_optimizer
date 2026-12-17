@@ -1148,13 +1148,24 @@ jobs:
         with:
           python-version: "3.13"
 
-      # A missing artifact fails this step, so a measurement that never
-      # happened is a red here, never a green.
+      # A missing artifact is a red here, never a green: the next step fails
+      # it, naming why -- `coverage` cancelled or timed out before its upload
+      # (push run 50016699754) reads as that, not as a download error.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: covjson
         if: env.STAND_DOWN != 'true'
+        continue-on-error: true
         with:
           name: coverage-json
           path: ${{ runner.temp }}/coverage
+
+      - name: Refuse a measurement that never happened
+        if: env.STAND_DOWN != 'true' && steps.covjson.outcome != 'success'
+        env:
+          COVERAGE_RESULT: ${{ needs.coverage.result }}
+        run: |
+          echo "::error::coverage did not produce its artifact (coverage job: $COVERAGE_RESULT; cancelled or timed out before its upload): nothing to grade"
+          exit 1
 
       # PINNED (decision 0013): restored from the base, checked byte-identical
       # to the base's object, and run under `-I -S`, all in this one step.

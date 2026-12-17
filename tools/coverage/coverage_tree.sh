@@ -228,51 +228,61 @@ measure() {
   done <<< "$1"
 }
 
-# THE LANES (R9-F10.15, widened to three). The lanes only decide WHEN a
-# script runs: every script still runs with the same arguments under its own
+# THE LANES (R9-F10.15; a shared queue since R11). The lanes only decide WHEN
+# a script runs: every script still runs with the same arguments under its own
 # coveragerc, and the final combine below reads the same per/ directory
 # whichever order its files were written in, so coverage.json is the union it
 # was serially. W5P_LANES=1 is that serial run, kept as the reference the
-# byte-identity proof compares against. The default is 3, the R9 covfast
-# pre-study's (iv): features.py alone (995 s traced, the 2026-10-10 push
-# run), boost_drift_replay.py alone (2925 s traced there, 81% of the
-# two-lane rest lane -- the rest lane could never finish before it), and
-# everything else in the third (~700 s). Lane 2 (features / rest) is kept
-# for the two-lane comparisons that re-measure this split.
+# byte-identity proof compares against; the default is one lane per CPU.
+# The fixed three-lane split this replaces (features / boost_drift_replay /
+# the rest) was cut when boost_drift_replay took 2925 s; by 2026-12 it took
+# 340-780 s and the rest lane carried entities, features_plan and 25 more,
+# 85 of push run 49497018320's 87 minutes, while two of four CPUs idled.
+# Now every lane takes the next unit from one queue, longest first by the
+# wall seconds the base's per/walls.tsv recorded (a unit the base did not
+# time goes after the timed ones, in plan order), so the stage ends near
+# max(longest script, total / lanes) on whatever runner it draws.
 # plan_view.py writes the payload doc_claims.py reads (HPO_PLANDATA, one file
-# for the stage), so those two stay in one lane in plan order; features.py
-# and boost_drift_replay.py do not use it, and go alone.
+# for the stage), so those two are one unit, run in one lane in plan order.
 # Run the current $PLAN through the lanes. Factored out (R10) so the floor
 # re-validation below can re-run a full-measure plan the same way.
 run_plan() {
   [ -f "$OUT/scripts.tsv" ] || printf 'script\texit\twall_s\n' > "$OUT/scripts.tsv"
-  case "${W5P_LANES:-3}" in
-    1) measure "$PLAN" || exit 1 ;;
-    2)
-      FEAT=$(echo "$PLAN" | awk -F'\t' '$2=="features"')
-      REST=$(echo "$PLAN" | awk -F'\t' '$2!="features"')
-      measure "$FEAT" & lane_a=$!
-      measure "$REST" & lane_b=$!
-      rc=0
-      wait "$lane_a" || rc=1
-      wait "$lane_b" || rc=1
-      [ "$rc" -eq 0 ] || exit 1
-      ;;
-    3)
-      FEAT=$(echo "$PLAN" | awk -F'\t' '$2=="features"')
-      BOOST=$(echo "$PLAN" | awk -F'\t' '$2=="boost_drift_replay"')
-      REST=$(echo "$PLAN" | awk -F'\t' '$2!="features" && $2!="boost_drift_replay"')
-      measure "$FEAT" & lane_a=$!
-      measure "$BOOST" & lane_b=$!
-      measure "$REST" & lane_c=$!
-      rc=0
-      wait "$lane_a" || rc=1
-      wait "$lane_b" || rc=1
-      wait "$lane_c" || rc=1
-      [ "$rc" -eq 0 ] || exit 1
-      ;;
-    *) echo "W5P_LANES must be 1, 2 or 3" >&2; exit 2 ;;
-  esac
+  local lanes="${W5P_LANES:-$(nproc 2> /dev/null || echo 1)}" q="$WORK/queue" n=0 u rc=0 pids=""
+  case "$lanes" in ''|*[!0-9]*|0) echo "W5P_LANES must be a positive integer" >&2; exit 2 ;; esac
+  if [ "$lanes" -eq 1 ]; then measure "$PLAN" || exit 1; return; fi
+  rm -rf "$q" "$q.taken"; mkdir -p "$q" "$q.taken"
+  # One unit per line (its plan lines joined by \x1f, split again below),
+  # keyed by negated weight (an untimed unit keys 1, after every timed one),
+  # then plan position; the queue's file names sort into that order.
+  echo "$PLAN" | awk -F'\t' -v walls="${W5P_REUSE:-/nonexistent}/walls.tsv" '
+    BEGIN { while ((getline l < walls) > 0) { split(l, f, "\t"); if (f[2] ~ /^[0-9]+$/) w[f[1]] = f[2] } }
+    $2 == "" { next }
+    { k = ($2 == "plan_view" || $2 == "doc_claims") ? "plan_view+doc_claims" : $2
+      if (!(k in pos)) { pos[k] = ++n; wt[k] = -1 }
+      if ($2 in w) wt[k] = (wt[k] < 0 ? 0 : wt[k]) + w[$2]
+      body[k] = (k in body) ? body[k] "\x1f" $0 : $0 }
+    END { for (k in pos) printf "%d\t%d\t%s\n", (wt[k] < 0 ? 1 : -wt[k]), pos[k], body[k] }' \
+    | sort -t$'\t' -k1,1n -k2,2n | while IFS=$'\t' read -r _w _p rest; do
+        n=$((n + 1)); printf '%s\n' "$rest" | tr '\037' '\n' > "$q/$(printf '%06d' "$n")"
+      done
+  # A lane claims a unit by renaming it out of the queue: rename is atomic, so
+  # each unit runs exactly once, in the first free lane.
+  lane() {
+    local f
+    while :; do
+      for f in "$q"/[0-9]*; do
+        [ -e "$f" ] || return 0
+        mv "$f" "$q.taken/" 2> /dev/null || continue
+        measure "$(cat "$q.taken/${f##*/}")" || return 1
+        continue 2
+      done
+      return 0
+    done
+  }
+  for u in $(seq 1 "$lanes"); do lane "$u" & pids="$pids $!"; done
+  for u in $pids; do wait "$u" || rc=1; done
+  [ "$rc" -eq 0 ] || exit 1
 }
 run_plan
 
@@ -316,3 +326,12 @@ if [ -n "${W5P_REUSE:-}" ] && [ -s "$OUT/scripts.tsv" ] \
     echo "wrote $OUT/coverage.json (re-measured)"
   fi
 fi
+
+# The next run's queue order: each script's wall seconds, measured here or,
+# for a script this run reused, carried from the base, so the saved per/
+# always times every script either arm ran.
+awk -F'\t' -v walls="${W5P_REUSE:-/nonexistent}/walls.tsv" '
+  BEGIN { while ((getline l < walls) > 0) { split(l, f, "\t"); b[f[1]] = f[2] } }
+  FNR == 1 { next }
+  $2 == "reused" { if ($1 in b) print $1 "\t" b[$1]; next }
+  $3 ~ /^[0-9]+$/ { print $1 "\t" $3 }' "$OUT/scripts.tsv" > "$OUT/per/walls.tsv" 2> /dev/null || true
