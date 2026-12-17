@@ -1,14 +1,8 @@
-review_carry: ed94ab1ad -> e782404ea  main=origin/main
-  branch-only commits: 10
-  why: 479845e676b17d64c0b81fff5d4d5332c9a7479e is not the automatic merge of its parents
-  a0d1f3c13  ci: pin killed mutants
-  85bce141b  hybrid p4: bound the settlement span by the settlement's own pairing window (#4001)
-  45867f1d4  tests: hybrid p4 settlement across a gap the settlement pairs past the learners' window; the span's pairing domain and space power; take_settled books once (#4001)
-  d95418fcf  tests: a paired settlement whose opening is stamped now spans nothing (#4001)
-  8d66cad2f  hybrid p4: _settlement_span takes the pending settlement, not the coordinator; re-record class_excess_loc 16607->16600, improved (coord_footprint 2497->2493)
-  15b11fe25  mutation ledger: drop the stale pin of _settlement_span's old learners'-window guard, which this repair rewrote
-  7451d88f3  ci: merge main
-  1bd00f75d  Merge commit '15b11fe257c78a21286f7c6f524797560c020990' into fix/r11-outside-hybrid-source-p4
-  479845e67  Merge origin/main into R11-OUTSIDE-HYBRID-SOURCE-P4 (#4295)
-  e782404ea  Merge commit '479845e676b17d64c0b81fff5d4d5332c9a7479e' into fix/r11-outside-hybrid-source-p4
+review_carry: e782404ea -> 16567c7b2  main=origin/main
+  branch-only commits: 4
+  why: the branch's own commits 899cd3184 change its content: 16567c7b2afbd0290eab717575839be46c3a7fe8 is not the reviewed head e782404ea294355cec7b42bde3cbc2eeec47bee1 merged onto a4f1fc60c8d2616b9f907cb80559abdf926a13e3
+  dd0957341  ci: pin killed mutants
+  899cd3184  Triage the _hybrid_replayed except-arm RETURN_DEL as equivalent
+  65e64da03  Merge remote-tracking branch 'origin/main' into work
+  16567c7b2  Merge commit '65e64da0345c8c91601950a603d663253a7f88fd' into fix/r11-outside-hybrid-source-p4
 review_carry: FRESH-REVIEW
