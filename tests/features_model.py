@@ -5107,8 +5107,8 @@ R.check("emitter floor: a fired room source moves the unsensed slab estimate, a 
             for lay in ("slab_shunt", "valve_upper_direct_slab")), f"{_ef}")
 
 # R11-OWNER-TWO-TANK-COUPLING-COP part 1 (owner order 2026-12-15, design 62a8dc6759): one charging law
-# at the pump outlet -- a store is priced at store + charging offset, capped at the pump's maximum outlet,
-# and every hot-water power<->heat conversion runs through one forward/inverse pair bounded by the taper.
+# at the pump outlet. A store is priced at store + charging offset, capped at the pump's maximum outlet.
+# Every hot-water power<->heat conversion runs through one forward/inverse pair bounded by the taper.
 R.section("R11-OWNER-TWO-TANK-COUPLING-COP: the charging law at the pump outlet")
 from heatpump_optimizer import flow_lift as _tt_fl, thermal_model as _tt_tm  # noqa: E402
 from heatpump_optimizer import valve_store as _tt_vs  # noqa: E402
@@ -5225,9 +5225,9 @@ R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each st
         and _tt_hpc[0] < float(_tt_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_tt_hpc}")
 
 
-# r3-n2: a disinfection above the pump's ceiling. The taper stops the pump's charge at the ceiling, where
-# standby loss still runs, so no pump ramp reaches the top: the walk demands none (no floor the pump cannot
-# hold), and the cycle keeps its top for the disinfection element; without a ceiling the ramp is unchanged.
+# r3-n2: a disinfection above the pump's ceiling. The taper stops the pump's charge at the ceiling.
+# Standby loss still runs there, so no pump ramp reaches the top, and the walk demands none.
+# The cycle keeps its top for the disinfection element; without a ceiling the ramp is unchanged.
 def _tt_runup(ceiling):
     params = replace(_tr_params(None, dhw_enabled=True), charge_offset_dhw_k=10.0, pump_max_outlet_c=ceiling)
     planner = _tr_dp.DhwPlanner(_CmTM(params), _tr_opt.OptimizationConfig(horizon_hours=24, time_step_minutes=15))

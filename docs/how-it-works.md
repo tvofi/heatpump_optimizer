@@ -244,6 +244,17 @@ under-charging: the solver would store heat only when the price spread also
 covered a COP gap the physics never charged. The buffer derate is gated on `cop_flow_carnot`, so installs with
 no throttling valve return the plain curve bit for bit.
 
+**The charging outlet.** The pump's outlet runs above the store it charges. The
+plan prices a charge at that outlet: the store's temperature plus a charging
+offset. With a supply temperature sensor, the optimizer learns the offset as the
+median of supply minus store over recent charging intervals. A buffer starts at
+5 K and a hot-water tank at 10 K, or 5 K for a combi store, until enough
+samples arrive. Without a supply sensor both offsets are 0 and the plan is
+unchanged, except that an entered maximum outlet gives the hot water its
+default. If you enter the pump's maximum outlet temperature, a hot-water
+charge slows as the tank nears it and stops there. Measured evidence is still
+judged at the supply the pump actually ran at.
+
 **Settlement caps** stop the reverse error — being paid for heat nobody needs:
 
 - **Room** is capped at the comfort *target*, not the ceiling. A house sitting
