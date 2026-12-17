@@ -1,0 +1,4 @@
+
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against origin/main
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes
+VERSION/RELEASE_NOTES untouched
