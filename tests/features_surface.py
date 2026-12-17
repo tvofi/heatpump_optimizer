@@ -5212,6 +5212,69 @@ R.check(
     == [("separate", "coil", True), ("internal_coil", None, False)],
     str(_pv_exchanger),
 )
+# Each published field at each level of its D12 row: a zone's emitter at both
+# answers and none, the combi variant per type (an unknown one reads the
+# default), the wood coil off and on, and every hosted part's host and role.
+_pv_emitters = {
+    answers: [(p["id"], p["emitter"]) for p in _pv_topo.describe_setup({
+        _pv_c.CONF_TWO_ZONE_MODE: "on",
+        **({_pv_c.CONF_UPPER_EMITTER: answers[0], _pv_c.CONF_LOWER_EMITTER: answers[1]} if answers[0] else {}),
+    })["plant"]["parts"] if p["kind"] == "zone"]
+    for answers in (("radiators", "floor"), ("floor", "radiators"), (None, None))
+}
+R.check(
+    "R11-OWNER-SETUP-PROCESS-VIEW P1: each zone publishes its own emitter answer, radiators or floor, and None unanswered",
+    _pv_emitters == {
+        ("radiators", "floor"): [("upper_zone", "radiators"), ("lower_zone", "floor")],
+        ("floor", "radiators"): [("upper_zone", "floor"), ("lower_zone", "radiators")],
+        (None, None): [("upper_zone", None), ("lower_zone", None)],
+    },
+    str(_pv_emitters),
+)
+_pv_combi_kinds = (*_pv_c.COMBI_TANK_PRESETS, _pv_c.COMBI_TANK_CUSTOM)
+_pv_variants = {
+    kind: _pv_part({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+                    _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual",
+                    _pv_c.CONF_DHW_COMBI_TANK_TYPE: kind}, "dhw_tank")["variant"]
+    for kind in (*_pv_combi_kinds, "not_a_type")
+}
+R.check(
+    "R11-OWNER-SETUP-PROCESS-VIEW P1: a combi store's variant is its own type for every type, an unknown type the default",
+    _pv_variants == {**{kind: kind for kind in _pv_combi_kinds}, "not_a_type": _pv_c.DEFAULT_DHW_COMBI_TANK_TYPE}
+    and len(set(_pv_variants.values())) == len(_pv_combi_kinds) > 1,
+    str(_pv_variants),
+)
+_pv_wood_coil = {
+    flag: _pv_part({**_pv_two_tank, _pv_c.CONF_DHW_WOOD_COIL_ENABLED: flag}, "dhw_tank")["wood_coil"]
+    for flag in (False, True)
+}
+R.check(
+    "R11-OWNER-SETUP-PROCESS-VIEW P1: the two-tank cell's hot water tank publishes wood_coil off and on with its key",
+    _pv_wood_coil == {False: False, True: True},
+    str(_pv_wood_coil),
+)
+_pv_hosted = {
+    part["id"]: (part.get("host"), part.get("role"))
+    for config in (
+        {**_pv_two_tank, **_PV_TOGGLES["pv"], **_PV_TOGGLES["cooling"]},
+        _PV_TOGGLES["room heat"],
+    )
+    for part in _pv_topo.describe_setup(dict(config))["plant"]["parts"]
+    if "host" in part or "role" in part
+}
+R.check(
+    "R11-OWNER-SETUP-PROCESS-VIEW P1: each hosted part names its host, and each pump its role",
+    _pv_hosted == {
+        "wood_boiler": ("wood_tank", None),
+        "pump_boiler": ("wood_boiler", "boiler_charging"),
+        "pump_dhw": ("dhw_tank", "dhw_circulation"),
+        "pump_space": (None, "space_circulation"),
+        "pv": ("heat_pump", None),
+        "cooling": ("heat_pump", None),
+        "room_heat_source": ("upper_zone", None),
+    },
+    str(_pv_hosted),
+)
 _pv_templates = {
     layout: _pv_topo.describe_setup({**_pv_two_tank, _pv_c.CONF_TOPOLOGY_LAYOUT: layout})["plant"]["templates"]
     for layout in ("two_tank_4way", "single_tank_valve")
