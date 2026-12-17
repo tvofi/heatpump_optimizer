@@ -63987,6 +63987,28 @@ R.check(
     not (_r11_b.dhw_blocked or _r11_b.makes_no_dhw or _r11_c.dhw_blocked or _r11_c.makes_no_dhw),
 )
 
+
+def _r11_gate_writes(signals):
+    coord = _g5_control()
+    coord._pump_signals = signals
+    coord._current_action = {"dhw_reason": _LG_REASON}
+    for _ in range(3):
+        _asyncio.run(coord._legionella.async_track_cycle(50.0))
+        _asyncio.run(coord._legionella.follower.async_follow())
+    return _g5_writes(coord)
+
+
+R.check(
+    "R11: through the coordinator, an owned Heating mode (makes no hot water) blocks the commanded boost's ON",
+    _r11_gate_writes(_r11_a) == [],
+    f"writes={_r11_gate_writes(_r11_a)}",
+)
+R.check(
+    "R11 null control: through the coordinator, an owned Heating + DHW mode lets the commanded boost turn ON",
+    _r11_gate_writes(_r11_b) == [_ON],
+    f"writes={_r11_gate_writes(_r11_b)}",
+)
+
 # R11: the planned cycle is one contiguous block.
 from heatpump_optimizer.optimizer import (  # noqa: E402
     REASON_LEGIONELLA as _r11_LEG,
