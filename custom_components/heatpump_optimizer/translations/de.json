@@ -2713,6 +2713,44 @@
       },
       "indoor_temperature_predicted": {
         "name": "Innentemperatur (prognostiziert)"
+      },
+      "hybrid_source": {
+        "name": "Zweite Wärmequelle",
+        "state": {
+          "active": "Aktiv",
+          "standby": "Bereitschaft",
+          "no_cost": "Kein Preis",
+          "disabled": "Deaktiviert",
+          "manual": "Manuelle Steuerung",
+          "cooling": "Kühlbetrieb",
+          "off": "Für Saison aus",
+          "unknown": "Verfügbarkeit unbekannt",
+          "stale": "Verfügbarkeit veraltet",
+          "refused": "Mit Anlagenlayout unvereinbar"
+        },
+        "state_attributes": {
+          "refusal": {
+            "name": "Warum das Layout die Quelle nicht modelliert",
+            "state": {
+              "hybrid_needs_valve": "Erfordert ein drosselndes Mischventil",
+              "hybrid_direct_slab": "Untere Etage wird direkt ohne Mischventil versorgt",
+              "hybrid_two_tank": "Zweispeicher-Vierwegeventil-Layout wird nicht modelliert",
+              "hybrid_slab_shunt": "Separater Fußbodenmischer wird nicht modelliert",
+              "hybrid_with_wood": "Nicht mit einem Holzofen kombinierbar"
+            }
+          },
+          "freeze_reason": {
+            "name": "Warum die Raum-Lernfunktionen eingefroren sind",
+            "state": {
+              "delivering": "Eingefroren: Die Quelle hat im letzten Intervall Wärme geliefert",
+              "manual": "Eingefroren: Manuelle Steuerung ist aktiv, Quellenwärme unbekannt",
+              "unknown": "Eingefroren: Zustand des Saisonschalters ist unbekannt",
+              "stale": "Eingefroren: Zustand des Saisonschalters ist veraltet",
+              "unreplayed": "Eingefroren: Quelle ist verfügbar und das Intervall wurde noch nicht nachgespielt",
+              "refused_unmodelled": "Eingefroren: Gespeicherter Modus kann auf diesem Layout nicht modelliert werden, solange der Schalter ein und die Quelle verfügbar ist"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
