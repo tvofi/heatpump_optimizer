@@ -19,9 +19,10 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OPTIONS-FLOW-CONSOLIDATION (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-DOCS-TRUTH-AUDIT (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-CLOSEOUT-BRANCH-CLEANUP (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-OWNER-TOPOLOGY-ROLE-SLOTS (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-OWNER-TOPOLOGY-ROLE-SLOTS (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-OWNER-SETUP-PROCESS-VIEW (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-TWO-TANK-COUPLING-COP (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-OUTSIDE-HYBRID-SOURCE-P5 (stage in-progress): no branch pushed yet, so nothing to fetch
 
 Ready next (after-edges satisfied; nothing open constrains them): R11-CLOSEOUT-CLEANUP, R11-OUTSIDE-HYBRID-SOURCE-P5, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OWNER-SCENARIO-SAVINGS, R11-OWNER-TOPOLOGY-ROLE-SLOTS
 
