@@ -42279,9 +42279,9 @@ R.check(
 )
 
 # The lanes' shared queue (R11): under four lanes every script of the plan runs
-# exactly once, the floor re-validation included, and the unit the base's
-# walls.tsv times longest is queued first -- plan_view.py with doc_claims.py,
-# one unit in plan order, since the second reads the payload the first writes.
+# exactly once, the floor re-validation included. The unit the base's walls.tsv
+# times longest is queued first. plan_view.py and doc_claims.py are one unit, in
+# plan order, since the second reads the payload the first writes.
 # Null: with no walls.tsv the first unit is the plan's first line alone.
 _CRV_WALLS = "plan_view\t9000\nfeatures\t5\n"
 _CRV_Q = _coverage_revalidation(floor_fails=True, lanes="4", walls=_CRV_WALLS)
