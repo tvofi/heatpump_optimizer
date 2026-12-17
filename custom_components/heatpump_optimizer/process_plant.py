@@ -92,27 +92,25 @@ class _Builder:
     def pipe(self, edge: tuple[str, str], side: str, start: str, end: str, via: Sequence[str] = (), **fields: Any) -> None:
         self.pipes.append({"edge": list(edge), "side": side, "from_port": start, "to_port": end, "via": list(via), **fields})
 
-    def junction(self, junction_id: str, side: str) -> tuple[str, bool]:
-        """The T's id, and whether this call created it."""
-        if any(j["id"] == junction_id for j in self.junctions):
-            return junction_id, False
-        self.junctions.append({"id": junction_id, "side": side})
-        return junction_id, True
+    def tee(self, edge: tuple[str, str], side: str, tee_id: str, first: Sequence[tuple[str, str, Sequence[str]]] = (),
+            every: Sequence[tuple[str, str, Sequence[str]]] = ()) -> None:
+        """A T on ``side``: its ``first`` pipes when this call creates it, its ``every`` pipes on each call."""
+        new = all(j["id"] != tee_id for j in self.junctions)
+        if new:
+            self.junctions.append({"id": tee_id, "side": side})
+        for start, end, via in (*(first if new else ()), *every):
+            self.pipe(edge, side, start, end, via)
 
 
-def _tank_draw_port(b: _Builder, tank: str) -> str:
-    """The port a tank's hot water leaves by: the 4-way draws at mid."""
+def _tank_port(b: _Builder, tank: str, side: str) -> str:
+    """The port a tank's water leaves by (supply) or returns to; the 4-way draws at mid."""
     if b.parts[tank]["kind"] == "buffer" and b.parts[tank]["presence"] == BUFFER_ABSENT:
-        return f"{tank}.supply"
+        return f"{tank}.{side}"
+    if side == "return":
+        return f"{tank}.bottom"
     if b.layout == TOPOLOGY_TWO_TANK_4WAY and any(dst == "mixing_valve" for src, dst in b.edges if src == tank):
         return f"{tank}.mid"
     return f"{tank}.top"
-
-
-def _tank_return_port(b: _Builder, tank: str) -> str:
-    if b.parts[tank]["kind"] == "buffer" and b.parts[tank]["presence"] == BUFFER_ABSENT:
-        return f"{tank}.return"
-    return f"{tank}.bottom"
 
 
 def _valve_inlet(b: _Builder, valve: str, src: str) -> str:
@@ -132,7 +130,7 @@ def _source_ports(b: _Builder, src: str) -> tuple[str, str]:
         return "heat_pump.out", "heat_pump.in"
     if src in _VALVES:
         return f"{src}.ab", f"{src}.ab"
-    return _tank_draw_port(b, src), _tank_return_port(b, src)
+    return _tank_port(b, src, "supply"), _tank_port(b, src, "return")
 
 
 def _sink_ports(b: _Builder, src: str, dst: str) -> tuple[str, str]:
@@ -144,7 +142,7 @@ def _sink_ports(b: _Builder, src: str, dst: str) -> tuple[str, str]:
     if dst in _VALVES:
         return _valve_inlet(b, dst, src), _valve_return(b, dst)
     port = "supply" if b.parts[dst].get("presence") == BUFFER_ABSENT else "top"
-    return f"{dst}.{port}", _tank_return_port(b, dst)
+    return f"{dst}.{port}", _tank_port(b, dst, "return")
 
 
 def _add_sources(b: _Builder, config: Mapping[str, Any], p: ThermalParameters, places: set[str]) -> None:
@@ -213,14 +211,10 @@ def _add_parallel_zone(b: _Builder, edge: tuple[str, str], ports: tuple[str, str
     """Parallel zones: one T splits the feeder's supply, one T joins the returns."""
     src = edge[0]
     out_port, return_in, in_port, return_out = ports
-    supply_tee, new = b.junction(f"j_supply_{src}", "supply")
-    return_tee, _ = b.junction(f"j_return_{src}", "return")
-    if new:
-        b.pipe(edge, "supply", out_port, supply_tee, via)
-        if src not in _VALVES:
-            b.pipe(edge, "return", return_tee, return_in)
-    b.pipe(edge, "supply", supply_tee, in_port)
-    b.pipe(edge, "return", return_out, return_tee)
+    supply_tee, return_tee = f"j_supply_{src}", f"j_return_{src}"
+    b.tee(edge, "supply", supply_tee, first=[(out_port, supply_tee, via)], every=[(supply_tee, in_port, ())])
+    b.tee(edge, "return", return_tee, first=[] if src in _VALVES else [(return_tee, return_in, ())],
+          every=[(return_out, return_tee, ())])
 
 
 def _add_return(b: _Builder, edge: tuple[str, str], ports: tuple[str, str, str, str], leg: dict[str, str]) -> None:
@@ -228,14 +222,12 @@ def _add_return(b: _Builder, edge: tuple[str, str], ports: tuple[str, str, str, 
     src, dst = edge
     _out_port, return_in, _in_port, return_out = ports
     if src in _VALVES:
-        b.pipe(edge, "return", return_out, b.junction(f"j_return_{src}", "return")[0])
+        b.tee(edge, "return", f"j_return_{src}", every=[(return_out, f"j_return_{src}", ())])
     elif dst in _VALVES:
         # The valve's zones return to one T, which feeds the valve's return
         # port and every source tank's bottom.
-        return_tee, new = b.junction(f"j_return_{dst}", "return")
-        if new:
-            b.pipe(edge, "return", return_tee, return_out)
-        b.pipe(edge, "return", return_tee, return_in)
+        tee = f"j_return_{dst}"
+        b.tee(edge, "return", tee, first=[(tee, return_out, ())], every=[(tee, return_in, ())])
     else:
         b.pipe(edge, "return", return_out, return_in, **leg)
 

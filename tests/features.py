@@ -106510,7 +106510,9 @@ _pv_want = {
         "supply slab_shunt.ab -> lower_zone.in", "return lower_zone.out -> j_return_slab_shunt",
     ]),
 }
-_pv_got_graphs = {label: (_pv_valves(plant), _pv_runs(plant)) for label, plant in _pv_graphs.items()}
+# Pipe order carries no meaning: the runs compare as sets, sorted.
+_pv_want = {label: (valves, sorted(runs)) for label, (valves, runs) in _pv_want.items()}
+_pv_got_graphs = {label: (_pv_valves(plant), sorted(_pv_runs(plant))) for label, plant in _pv_graphs.items()}
 R.check(
     "R11-OWNER-SETUP-PROCESS-VIEW P1: each layout's pipe graph names its valve kind, ports and Ts as drawn",
     _pv_got_graphs == _pv_want,
