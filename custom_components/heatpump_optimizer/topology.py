@@ -40,37 +40,39 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY,
     TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
     topology_layout_valid,
-    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
-    CONF_HYBRID_SOURCE_CAPACITY_KW,
-    CONF_HYBRID_SOURCE_COST,
-    CONF_HYBRID_SOURCE_COST_ENTITY,
-    CONF_HYBRID_SOURCE_DESIGN_SPREAD,
-    CONF_HYBRID_SOURCE_ENABLED,
-    CONF_HYBRID_SOURCE_HOLD_TEMP,
-    CONF_HYBRID_SOURCE_OWNS_DHW,
-    DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
     CONF_ENERGY_ENTITY,
     CONF_EXTERNAL_HEAT_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
+    CONF_FLOW_METER_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
+    CONF_HEAT_PUMP_DUTY_ENTITY,
     CONF_HEAT_PUMP_FAULT_ENTITY,
     CONF_HEAT_PUMP_MODE_ENTITY,
     CONF_HEAT_PUMP_ONLINE_ENTITY,
+    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
+    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
     CONF_HEAT_PUMP_SWITCH_ENTITY,
+    CONF_HOUSE_FLOW_METER_ENTITY,
     CONF_HOUSE_POWER_ENTITY,
+    CONF_HOUSE_RETURN_TEMP_ENTITY,
+    CONF_HOUSE_SUPPLY_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_EMITTER,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET,
     CONF_MIXING_VALVE_TARGET_ENTITY,
+    CONF_MIXING_VALVE_WRITE_ENTITY,
     CONF_OUTDOOR_TEMP_ENTITY,
     CONF_POWER_ENTITY,
     CONF_PV_PRODUCTION_ENTITY,
     CONF_SOLAR_RADIATION_ENTITY,
+    CONF_SPACE_PUMP_ENTITY,
+    CONF_THERMAL_POWER_ENTITY,
     CONF_UPPER_EMITTER,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
+    CONF_VVC_PUMP_ENTITY,
     CONF_WOOD_TANK_BOTTOM_ENTITY,
     CONF_WOOD_TANK_TOP_ENTITY,
     CONF_WOOD_TANK_VOLUME,
@@ -126,6 +128,12 @@ _TEMPERATURE = "temperature"
 _POWER = "power"
 _ENERGY = "energy"
 _IRRADIANCE = "irradiance"
+_FLOW = "volume_flow_rate"
+# The readings below are each read as a plain sensor by their consumer, so
+# the slot accepts exactly the domains the options-flow picker for the same
+# key offers: one list, or the card would offer what the options page refuses.
+_SENSOR = ("sensor",)
+_RELAY = ("switch", "input_boolean")
 _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
     (CONF_OUTDOOR_TEMP_ENTITY, "outdoor", "Outdoor temperature", _TEMP,
      _TEMPERATURE),
@@ -151,12 +159,42 @@ _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
     (CONF_HEAT_PUMP_DEFROST_ENTITY, "heat_pump", "Defrosting", _FLAG, None),
     (CONF_HEAT_PUMP_ONLINE_ENTITY, "heat_pump", "Online status", _FLAG, None),
     (CONF_HEAT_PUMP_FAULT_ENTITY, "heat_pump", "Fault alarm", _FLAG, None),
+    # Owner order 2026-12-15: every optional role the integration has a key
+    # for is published, so a card or dashboard adopts the measured value the
+    # moment an install assigns it. The pump's own loop: what it moves, at
+    # what temperatures, what heat that carries, and which duty it is on
+    # (``pump_mode.served_duty``'s vocabulary).
+    (CONF_FLOW_METER_ENTITY, "heat_pump", "Heat pump loop flow", _SENSOR,
+     _FLOW),
+    (CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, "heat_pump", "Heat pump supply",
+     _SENSOR, _TEMPERATURE),
+    (CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, "heat_pump", "Heat pump return",
+     _SENSOR, _TEMPERATURE),
+    (CONF_THERMAL_POWER_ENTITY, "heat_pump", "Heat output", _SENSOR, _POWER),
+    (CONF_HEAT_PUMP_DUTY_ENTITY, "heat_pump", "Duty under way",
+     ("sensor", "select", "input_select"), None),
+    # The house circuit, on the emitters' water (``flow_meter``), and the pump
+    # that circulates it. Homed in the house box, the one place every layout
+    # draws, rather than on the valve, which a direct-fed house does not have.
+    (CONF_HOUSE_FLOW_METER_ENTITY, "upper_zone", "House circuit flow",
+     _SENSOR, _FLOW),
+    (CONF_HOUSE_SUPPLY_TEMP_ENTITY, "upper_zone", "House circuit supply",
+     _SENSOR, _TEMPERATURE),
+    (CONF_HOUSE_RETURN_TEMP_ENTITY, "upper_zone", "House circuit return",
+     _SENSOR, _TEMPERATURE),
+    (CONF_SPACE_PUMP_ENTITY, "upper_zone", "Space-heating circulation pump",
+     _RELAY, None),
     (CONF_BUFFER_TANK_TEMP_ENTITY, "buffer_tank", "Buffer tank temperature",
      _TEMP, _TEMPERATURE),
     (CONF_MIXING_VALVE_TARGET_ENTITY, "mixing_valve", "Valve target", _TEMP,
      _TEMPERATURE),
+    # The entity the valve's set-point is written to: writable domains only.
+    (CONF_MIXING_VALVE_WRITE_ENTITY, "mixing_valve", "Valve set-point control",
+     ("number", "input_number", "climate"), None),
     (CONF_DHW_TEMP_ENTITY, "dhw_tank", "Hot water temperature", _TEMP,
      _TEMPERATURE),
+    (CONF_VVC_PUMP_ENTITY, "dhw_tank", "Hot water circulation pump", _RELAY,
+     None),
     # A stove sensor is a thermometer on some installs and a contact on
     # others, which is why it accepts four domains; ranking one of them would
     # push the other three down for no reason.
@@ -207,6 +245,17 @@ _SV: dict[str, str] = {
     "Fault alarm": "Fellarm",
     "Buffer tank temperature": "Buffertankens temperatur",
     "Valve target": "Ventilens börvärde",
+    "Valve set-point control": "Ventilens börvärdesstyrning",
+    "Heat pump loop flow": "Värmepumpskretsens flöde",
+    "Heat pump supply": "Värmepumpens framledning",
+    "Heat pump return": "Värmepumpens retur",
+    "Heat output": "Avgiven värmeeffekt",
+    "Duty under way": "Pågående drift",
+    "House circuit flow": "Huskretsens flöde",
+    "House circuit supply": "Huskretsens framledning",
+    "House circuit return": "Huskretsens retur",
+    "Space-heating circulation pump": "Cirkulationspump för husvärme",
+    "Hot water circulation pump": "Varmvattencirkulationspump",
     "Hot water temperature": "Varmvattentemperatur",
     "Stove or flue sensor": "Kamin- eller rökgivare",
     "Wood tank top": "Vedtankens topp",
@@ -291,6 +340,17 @@ _SV: dict[str, str] = {
 
 #: German, keyed and falling back the same way (R10-I18N-DE).
 _DE: dict[str, str] = {
+    "Valve set-point control": "Sollwertsteuerung des Ventils",
+    "Heat pump loop flow": "Durchfluss im Wärmepumpenkreis",
+    "Heat pump supply": "Vorlauf der Wärmepumpe",
+    "Heat pump return": "Rücklauf der Wärmepumpe",
+    "Heat output": "Abgegebene Wärmeleistung",
+    "Duty under way": "Laufende Betriebsart",
+    "House circuit flow": "Durchfluss im Hauskreis",
+    "House circuit supply": "Vorlauf des Hauskreises",
+    "House circuit return": "Rücklauf des Hauskreises",
+    "Space-heating circulation pump": "Umwälzpumpe der Raumheizung",
+    "Hot water circulation pump": "Warmwasser-Zirkulationspumpe",
     "Outdoor temperature":
         "Außentemperatur",
     "Solar radiation":
@@ -417,6 +477,17 @@ _DE: dict[str, str] = {
 
 #: Finnish, keyed and falling back the same way (R11-OWNER-LANGUAGES).
 _FI: dict[str, str] = {
+    "Valve set-point control": "Venttiilin asetusarvon ohjaus",
+    "Heat pump loop flow": "Lämpöpumppupiirin virtaus",
+    "Heat pump supply": "Lämpöpumpun meno",
+    "Heat pump return": "Lämpöpumpun paluu",
+    "Heat output": "Luovutettu lämpöteho",
+    "Duty under way": "Käynnissä oleva toiminto",
+    "House circuit flow": "Talopiirin virtaus",
+    "House circuit supply": "Talopiirin meno",
+    "House circuit return": "Talopiirin paluu",
+    "Space-heating circulation pump": "Tilalämmityksen kiertovesipumppu",
+    "Hot water circulation pump": "Lämpimän käyttöveden kiertopumppu",
     "Outdoor temperature": "Ulkolämpötila",
     "Solar radiation": "Auringonsäteily",
     "PV production": "Aurinkopaneelien tuotanto",
@@ -494,6 +565,17 @@ _FI: dict[str, str] = {
 
 #: Norwegian Bokmål, keyed and falling back the same way (R11-OWNER-LANGUAGES).
 _NB: dict[str, str] = {
+    "Valve set-point control": "Ventilens settpunktstyring",
+    "Heat pump loop flow": "Varmepumpekretsens strømning",
+    "Heat pump supply": "Varmepumpens tur",
+    "Heat pump return": "Varmepumpens retur",
+    "Heat output": "Avgitt varmeeffekt",
+    "Duty under way": "Pågående drift",
+    "House circuit flow": "Huskretsens strømning",
+    "House circuit supply": "Huskretsens tur",
+    "House circuit return": "Huskretsens retur",
+    "Space-heating circulation pump": "Sirkulasjonspumpe for romoppvarming",
+    "Hot water circulation pump": "Sirkulasjonspumpe for varmtvann",
     "Outdoor temperature": "Utetemperatur",
     "Solar radiation": "Solinnstråling",
     "PV production": "Solcelleproduksjon",
@@ -572,6 +654,17 @@ _NB: dict[str, str] = {
 
 #: Danish, keyed and falling back the same way (R11-OWNER-LANGUAGES).
 _DA: dict[str, str] = {
+    "Valve set-point control": "Ventilens sætpunktsstyring",
+    "Heat pump loop flow": "Varmepumpekredsens gennemstrømning",
+    "Heat pump supply": "Varmepumpens fremløb",
+    "Heat pump return": "Varmepumpens retur",
+    "Heat output": "Afgivet varmeeffekt",
+    "Duty under way": "Igangværende drift",
+    "House circuit flow": "Huskredsens gennemstrømning",
+    "House circuit supply": "Huskredsens fremløb",
+    "House circuit return": "Huskredsens retur",
+    "Space-heating circulation pump": "Cirkulationspumpe til rumopvarmning",
+    "Hot water circulation pump": "Cirkulationspumpe til varmt vand",
     "Outdoor temperature": "Udetemperatur",
     "Solar radiation": "Solindstråling",
     "PV production": "Solcelleproduktion",
@@ -986,6 +1079,19 @@ def layout_edges(
     return edges
 
 
+def _slot_driven(key: str, valve_mode: str) -> bool:
+    """Whether a present place's slot has a consumer under this valve mode.
+
+    The valve's write target is driven only in smart-write mode
+    (``coordinator._command_valve_target``); in any other throttling mode the
+    slot would offer a control nothing writes. Every other slot is driven.
+    """
+    return (
+        key != CONF_MIXING_VALVE_WRITE_ENTITY
+        or valve_mode == mixing_valve.MODE_SMART_WRITE
+    )
+
+
 def _zone_emitters(
     config: Mapping[str, Any], *, two_zone: bool
 ) -> dict[str, str | None]:
@@ -1059,6 +1165,7 @@ def describe_setup(
         }
         for key, place, label, domains, device_class in _SLOTS
         if present.get(_place_home(place, two_tank=two_tank), True)
+        and _slot_driven(key, p.mixing_valve_mode)
     ]
     # The active layout's drawn edges, composed from the catalog — the card
     # draws these rather than hardcoding pipes, so drawing and physics can
@@ -1150,25 +1257,9 @@ def describe_setup(
     # before; the card reads an absent field as the positional picture.
     if any(zone_emitters.values()):
         setup["zone_emitters"] = zone_emitters
-    if config.get(CONF_HYBRID_SOURCE_ENABLED):
-        setup["hybrid_source"] = _hybrid_setup_summary(config, _tr("Second heat source", language))
+    if hybrid_source.configured(config):
+        setup["hybrid_source"] = hybrid_source.setup_summary(config, _tr("Second heat source", language))
     return setup
-
-
-def _hybrid_setup_summary(config: Mapping[str, Any], label: str) -> dict[str, Any]:
-    refuse = hybrid_source.refusal(config)
-    return {
-        "label": label,
-        "modelled": refuse is None,
-        "refusal": refuse,
-        "owns_dhw": bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),
-        "cost": finite_float(config.get(CONF_HYBRID_SOURCE_COST)),
-        "cost_entity": config.get(CONF_HYBRID_SOURCE_COST_ENTITY) or None,
-        "availability_entity": config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) or None,
-        "capacity_kw": finite_float(config.get(CONF_HYBRID_SOURCE_CAPACITY_KW)) or 0.0,
-        "hold_temp_c": finite_float(config.get(CONF_HYBRID_SOURCE_HOLD_TEMP)) or 0.0,
-        "design_spread_k": finite_float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD)) or DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
-    }
 
 
 def _slot_lines(setup: dict[str, Any], place: str) -> list[str]:
