@@ -3,3 +3,4 @@
 1797527593 CKPT failing test written, fix committed, real-HA lanes running snapshot 009055971e84
 1797527707 HB alive
 1797528312 HB alive
+1797528479 CKPT unit check + 4 hand mutants killed; stable base red, head green snapshot 44b63b4415d5
