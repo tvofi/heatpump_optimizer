@@ -49632,23 +49632,23 @@ from heatpump_optimizer.thermal_model import ThermalState as _SwState
 
 
 def _sw_run(two_zone, buf, base, cop=2.0, n=3, outdoor=0.0):
-    params = _sw_types_mod.SimpleNamespace(
+    params = _sw_types.SimpleNamespace(
         two_zone_enabled=two_zone, heat_loss_coefficient=0.2, internal_gains=0.5,
         lower_floor_heat_loss_learned=0.1, upper_floor_area_ratio=0.5,
     )
-    model = _sw_types_mod.SimpleNamespace(
+    model = _sw_types.SimpleNamespace(
         params=params, compute_cop=lambda out, humidity=None: cop,
         effective_heat_loss_coefficient=lambda u, w=0.0, p=0.0: u,
         compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0),
     )
-    opt = _sw_types_mod.SimpleNamespace(
-        model=model, config=_sw_types_mod.SimpleNamespace(target_temp=21.0),
+    opt = _sw_types.SimpleNamespace(
+        model=model, config=_sw_types.SimpleNamespace(target_temp=21.0),
         _stored_thermal_energy=lambda s: (
             s.room_temperature + 10 * s.slab_temperature + 100 * s.upper_floor_temperature
             + 1000 * s.lower_floor_temperature + 10000 * s.buffer_tank_temperature
         ),
     )
-    h = _sw_types_mod.SimpleNamespace(
+    h = _sw_types.SimpleNamespace(
         n_steps=n, humidity=None, comfort_targets=None, dt=0.5,
         initial_state=_SwState(
             room_temperature=1.0, slab_temperature=1.0, upper_floor_temperature=1.0,
@@ -65209,7 +65209,7 @@ def _chg_seq(temps, charged=True, start_hm=(8, 0), heated_at=(1,), saturday=Fals
     if saturday:
         start += timedelta(days=(5 - start.weekday()) % 7)
     clock = [start]
-    module.dt_util = _types_mod.SimpleNamespace(now=lambda: clock[0])
+    module.dt_util = _types.SimpleNamespace(now=lambda: clock[0])
     try:
         for i, temp in enumerate(temps):
             clock[0] = start + timedelta(minutes=step_min * i)
