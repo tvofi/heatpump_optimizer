@@ -147,8 +147,8 @@ def _sink_ports(b: _Builder, src: str, dst: str) -> tuple[str, str]:
     return f"{dst}.{port}", _tank_return_port(b, dst)
 
 
-def _add_parts(b: _Builder, config: Mapping[str, Any], p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> None:
-    places = {place for edge in b.edges for place in edge}
+def _add_sources(b: _Builder, config: Mapping[str, Any], p: ThermalParameters, places: set[str]) -> None:
+    """The heat pump, its series source, the buffer and the wood tank with its boiler."""
     b.part("heat_pump", "heat_pump", ("out", "in"))
     if hybrid_source.configured(config):
         b.part("hybrid_source", "hybrid_source", ("in", "out"))
@@ -159,35 +159,85 @@ def _add_parts(b: _Builder, config: Mapping[str, Any], p: ThermalParameters, zon
         b.part("wood_tank", "wood_tank", ("top", "mid", "bottom", "back_top", "back_bottom", *coil))
         b.part("wood_boiler", "wood_boiler", ("out", "in"), host="wood_tank")
         b.part("pump_boiler", "pump", ("in", "out"), role="boiler_charging", host="wood_boiler")
-    if "mixing_valve" in places:
-        ways = 4 if b.layout == TOPOLOGY_TWO_TANK_4WAY else 3
-        b.part("mixing_valve", "mixing_valve", ("a", "b", "c", "ab") if ways == 4 else ("a", "b", "ab"), ways=ways)
-    if "slab_shunt" in places:
-        b.part("slab_shunt", "slab_shunt", ("a", "b", "ab"), ways=3)
-    if "dhw_tank" in places:
-        separate = not p.combi_tank_active
-        if separate:
-            b.part("diverter", "diverter", ("ab", "a", "b"))
-        b.part(
-            "dhw_tank", "dhw_tank", ("coil_in", "coil_out", "cold_in", "hot_out"),
-            variant="separate" if separate else _combi_type(config),
-            # No key answers jacket against coil yet: the separate tank reads
-            # the typical coil, and says so.
-            exchanger="coil" if separate else None,
-            typical=separate,
-            wood_coil=p.dhw_coil_active,
-        )
-        b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")
-    for zone in _ZONES:
-        if zone in places:
-            b.part(zone, "zone", ("in", "out"), emitter=zone_emitters.get(zone))
-    b.part("pump_space", "pump", ("in", "out"), role="space_circulation")
+
+
+def _add_valves(b: _Builder, places: set[str]) -> None:
+    """The mixing valve (4-way on two tanks, else 3-way) and the slab shunt."""
+    for valve in _VALVES:
+        if valve in places:
+            four_way = valve == "mixing_valve" and b.layout == TOPOLOGY_TWO_TANK_4WAY
+            b.part(valve, valve, ("a", "b", "c", "ab") if four_way else ("a", "b", "ab"), ways=4 if four_way else 3)
+
+
+def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> None:
+    """The hot water tank, and the diverter a separate one is charged through."""
+    separate = not p.combi_tank_active
+    if separate:
+        b.part("diverter", "diverter", ("ab", "a", "b"))
+    b.part(
+        "dhw_tank", "dhw_tank", ("coil_in", "coil_out", "cold_in", "hot_out"),
+        variant="separate" if separate else _combi_type(config),
+        # No key answers jacket against coil yet: the separate tank reads
+        # the typical coil, and says so.
+        exchanger="coil" if separate else None,
+        typical=separate,
+        wood_coil=p.dhw_coil_active,
+    )
+    b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")
+
+
+def _add_hosted(b: _Builder, config: Mapping[str, Any], places: set[str]) -> None:
+    """Parts drawn at a host, with no pipe of their own."""
     if config.get(CONF_EXTERNAL_HEAT_ENABLED) and "wood_tank" not in places:
         b.part("room_heat_source", "room_heat_source", (), host="upper_zone")
     if config.get(CONF_PV_ENABLED):
         b.part("pv", "pv", (), host="heat_pump")
     if config.get(CONF_HEAT_PUMP_MODE_ENTITY) and not config.get(CONF_NO_COOLING_CIRCUIT):
         b.part("cooling", "cooling", (), host="heat_pump")
+
+
+def _add_parts(b: _Builder, config: Mapping[str, Any], p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> None:
+    places = {place for edge in b.edges for place in edge}
+    _add_sources(b, config, p, places)
+    _add_valves(b, places)
+    if "dhw_tank" in places:
+        _add_dhw(b, config, p)
+    for zone in _ZONES:
+        if zone in places:
+            b.part(zone, "zone", ("in", "out"), emitter=zone_emitters.get(zone))
+    b.part("pump_space", "pump", ("in", "out"), role="space_circulation")
+    _add_hosted(b, config, places)
+
+
+def _add_parallel_zone(b: _Builder, edge: tuple[str, str], ports: tuple[str, str, str, str], via: list[str]) -> None:
+    """Parallel zones: one T splits the feeder's supply, one T joins the returns."""
+    src = edge[0]
+    out_port, return_in, in_port, return_out = ports
+    supply_tee, new = b.junction(f"j_supply_{src}", "supply")
+    return_tee, _ = b.junction(f"j_return_{src}", "return")
+    if new:
+        b.pipe(edge, "supply", out_port, supply_tee, via)
+        if src not in _VALVES:
+            b.pipe(edge, "return", return_tee, return_in)
+    b.pipe(edge, "supply", supply_tee, in_port)
+    b.pipe(edge, "return", return_out, return_tee)
+
+
+def _add_return(b: _Builder, edge: tuple[str, str], ports: tuple[str, str, str, str], leg: dict[str, str]) -> None:
+    """An edge's return; returns bypass a valve through its one return T."""
+    src, dst = edge
+    _out_port, return_in, _in_port, return_out = ports
+    if src in _VALVES:
+        b.pipe(edge, "return", return_out, b.junction(f"j_return_{src}", "return")[0])
+    elif dst in _VALVES:
+        # The valve's zones return to one T, which feeds the valve's return
+        # port and every source tank's bottom.
+        return_tee, new = b.junction(f"j_return_{dst}", "return")
+        if new:
+            b.pipe(edge, "return", return_tee, return_out)
+        b.pipe(edge, "return", return_tee, return_in)
+    else:
+        b.pipe(edge, "return", return_out, return_in, **leg)
 
 
 def _add_pipes(b: _Builder) -> None:
@@ -200,35 +250,17 @@ def _add_pipes(b: _Builder) -> None:
             # coil into the hot water tank's cold inlet. One way, no return.
             b.pipe(edge, "potable", "wood_tank.coil_out", "dhw_tank.cold_in")
             continue
-        out_port, return_in = _source_ports(b, src)
-        in_port, return_out = _sink_ports(b, src, dst)
         via = [part for part in ("hybrid_source", "diverter") if src == "heat_pump" and part in b.parts]
         if edge == first_zone_edge:
             via.append("pump_space")
         leg = {"leg": "b" if dst == "dhw_tank" else "a"} if "diverter" in via else {}
+        # (supply out, return in) of the source, (supply in, return out) of the sink.
+        ports = (*_source_ports(b, src), *_sink_ports(b, src, dst))
         if dst in _ZONES and fed[src] > 1:
-            # Parallel zones: one T splits the supply, one T joins the returns.
-            supply_tee, new = b.junction(f"j_supply_{src}", "supply")
-            return_tee, _ = b.junction(f"j_return_{src}", "return")
-            if new:
-                b.pipe(edge, "supply", out_port, supply_tee, via)
-                if src not in _VALVES:
-                    b.pipe(edge, "return", return_tee, return_in)
-            b.pipe(edge, "supply", supply_tee, in_port)
-            b.pipe(edge, "return", return_out, return_tee)
+            _add_parallel_zone(b, edge, ports, via)
             continue
-        b.pipe(edge, "supply", out_port, in_port, via, **leg)
-        if src in _VALVES:
-            b.pipe(edge, "return", return_out, b.junction(f"j_return_{src}", "return")[0])
-        elif dst in _VALVES:
-            # Returns bypass the valve: its zones return to one T, which
-            # feeds the valve's return port and every source tank's bottom.
-            return_tee, new = b.junction(f"j_return_{dst}", "return")
-            if new:
-                b.pipe(edge, "return", return_tee, return_out)
-            b.pipe(edge, "return", return_tee, return_in)
-        else:
-            b.pipe(edge, "return", return_out, return_in, **leg)
+        b.pipe(edge, "supply", ports[0], ports[2], via, **leg)
+        _add_return(b, edge, ports, leg)
 
 
 def describe_plant(
