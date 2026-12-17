@@ -1,0 +1,29 @@
+A-max RED ['control:cycle_cost:runner_class_fallback'] cycle_cost: 20 total 46
+A-below-last RED ['control:cycle_cost:runner_class_fallback', 'control:cycle_cost:lane_prints_notice'] cycle_cost: 20 total 46
+A-above-strict CRASH KeyError: 'cpu_ratio'
+A-above-none CRASH KeyError: 'cpu_ratio'
+A-below-lte RED [] cycle_cost: 20 total 46
+B-inside-always RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+B-never RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+B-lo-strict RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+B-hi-strict RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+B-mean RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+B-bound-all RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+B-module-anchor RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+B-earliest-anchor RED ['control:cycle_cost:class_rule'] cycle_cost: 20 total 46
+B-post-strict RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+B-pre-incl RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+B-band-lo-incl RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+B-band-all RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+B-metric-fixed RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+derive-keep-all RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+derive-fallback-empty RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+offenders-keep-all RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+gap-ge-gt RED ['control:cycle_cost:supersession'] cycle_cost: 20 total 46
+bands-widen RED ['control:cycle_cost:class_rule'] cycle_cost: 20 total 46
+centre-nosqrt2 RED [] cycle_cost: 20 total 46
+cut-factor RED ['control:cycle_cost:class_rule'] cycle_cost: 20 total 46
+cut-drop RED [] cycle_cost: 20 total 46
+budget-ref53 RED ['control:cycle_cost:class_rule'] cycle_cost: 20 total 46
+drift-null-1 RED ['control:cycle_cost:lane_prints_notice'] cycle_cost: 20 total 46
+notice-class RED ['control:cycle_cost:lane_prints_notice'] cycle_cost: 20 total 46
