@@ -18260,9 +18260,9 @@
     "From #4273 (r11-outside-hybrid-source-p3b-4273-d12), body item 9cdf6c3d: Review a0466dec's residual: a stored mode on a layout D7 refuses, with the switch enabled and the source available, keeps `hybrid_source` frozen for every interval (`freeze_fields`: `interval is None` reads as delivered), pinned on purpose by the row \"no valve, available\"; nothing surfaces why space learning stays frozen until P3C's published reason lands. Code left as is. Carry: R11-OUTSIDE-HYBRID-SOURCE-P3C (items 9cdf6c3d)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": null,
+    "commit": "ecc4aef696ae84fb876d00e93b39f241019da8b4",
     "last_step": null,
     "next_step": "cloud fixer (opus) after R11-OUTSIDE-HYBRID-SOURCE-P3B merges",
     "note": "cut 2026-12-11 by standing-dispatch from the P3 fixer's split proposal (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B): P3 fixer split proposal handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a; part 3 exceeds the 400-line stop",
@@ -19863,11 +19863,11 @@
    "architect_note": "Owner order of 2026-12-15, folded into round 11, not started on folding. After R11-OPTIONS-FLOW-CONSOLIDATION because both change which optional entities the setup surfaces name and both touch the card. R11-OWNER-SETUP-PROCESS-VIEW depends on this group: the process view reads these slots.",
    "brief": "Owner order (2026-12-15, folded into round 11): publish every optional entity role the integration has a config key for in the setup_topology description, so the card and any dashboard can adopt a measured value the moment an install configures it. Today topology.describe_setup() lists only the _SLOTS subset, and the frontend has no other channel to the configuration (no websocket command; attributes only). Add a _SLOTS row (place, label, Swedish text in _SV, accepted domains, device class for ranking) for at least: flow_meter_entity (heat-pump loop flow), house_flow_meter_entity, house_return_temp_entity, heat_pump_duty_entity (the duty under way, pump_mode.served_duty vocabulary), space_circulation_pump_entity, vvc_pump_entity, mixing_valve_write_entity, heat_pump_supply_temp_entity, heat_pump_return_temp_entity and heat_pump_thermal_power_entity. Read const.py, flow_meter.py, pump_mode.py and mixing_valve.py for each key's meaning and domains. If the integration has, or this change finds it should have, a valve position feedback key, put it in the mixing-valve key family and name it for the position it reports (an owner dashboard already maps the snake-case form of mixing valve position entity). ASSIGNABLE_KEYS and POSITION_PLACES derive from _SLOTS, so the assign service and the picker follow; any new place must be one the card's setup page draws, or one that lands in its elsewhere group without breaking a saved position (issue 546's failure). Control: a test that every CONF_* optional entity key the coordinator reads either has a _SLOTS row or is listed, with a reason, as deliberately unpublished; perturbation: drop one row and the test goes red. Re-measure at your merge base.\n\nD12 GENERALIZATION (owner rule 2026-12-04: every feature brief carries a combination matrix and a null control). Before building, write the combination matrix over every D12 axis this change reaches (dev/governance/dimensions/D12.md; cells from python3 tools/audit/enumerate.py d12-cells): buffer (modelled store; small or absent); secondary heat (none; wood with a separate tank; wood coil; generic external heat; PV); mixing valve (throttling; absent); DHW (none; separate tank with diverter; combi store; wood coil); control surface (on/off; set-point or heat curve; frequency; power); each new optional slot present and absent; emitters (underfloor; radiators); zones (one; two); cooling (none; a circuit). Expected per row: a slot appears only where its place is present on that layout (describe_setup's present map), an absent entity publishes as an empty slot, never a fabricated one, and the setup page and assign service accept exactly the published domains. Name each axis the change does not reach as unreached with its reason, and pin the rows with tests. Null control: an install that configures none of the new keys publishes the same setup_topology as before, apart from the new empty slots, compared key by key.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
-    "pr": null,
+    "pr": 4321,
     "next_step": "fixer after R11-OPTIONS-FLOW-CONSOLIDATION merges",
     "note": "added 2026-12-15 on owner direction; folded in, not started; overlap admitted (R11-AI-SETUP-ASSISTANT-P3, R11-OPTIONS-FLOW-CONSOLIDATION, R11-DOCS-TRUTH-AUDIT): owner order 2026-12-15: fold in, not started"
    },
@@ -19976,8 +19976,9 @@
    "architect_note": "Cut 2026-12-15 by the orchestrator under mandate 7736121456 (scope all). A preserved worktree /Users/timmalmstrom/hpo-seats/r11/fix-replay-synthetic-creep holds a partial optimizer.py edit from an earlier attempt; the fixer decides whether it is real creep reduction or discards it.",
    "brief": "tests/replay.py's cycle_cost check fails one fixture at a time on the same SHA across reruns (see hotfix_by evidence); tests / nightly-status is also red on main (slow lane). Establish with numbers whether the offending ratios reflect real CPU creep from a merged change or runner variance the measurement cannot absorb. Fix the cause: reduce real cost, or make the measurement robust (e.g. repeat-and-take-min, more reference samples) without weakening the doubled-cost arms that prove the check detects a 2x regression. A budget raise in *_budgets.json needs the owner's confirmation before push (ratchet-budgets.md, 0013): stop and report if it is the only option. Failing test or measured null control first (fixer.md).",
    "resume": {
-    "stage": "not-started",
-    "branch": null
+    "stage": "in-progress",
+    "branch": null,
+    "pr": 4319
    },
    "carry": [
     "From r11-replay-cost-class-rule, body item 645c8049: Under D3 (i), the live lane reads 12 ref23 synthetic jobs (2026-12-13..16, the union above) over the flat `loop_cpu_ratio` 0.1527. ref28 and ref31 read over on `cpu_ratio`. The design measured only the `cpu_ratio` residual. The bisect that attributes the ref28/ref31 residual must also take the loop-thread share. It must not re-record the flat loop budget without an attributing step (the 2026-12-16 ruling). Re-measure with the harness above, at that stage's merge base. Lands in `dev/programme/rosters/wave-r11-groups.json`, group R11-HOTFIX-REPLAY-CYCLE-COST's `brief`. Carry: R11-HOTFIX-REPLAY-CYCLE-COST (items 645c8049)"
