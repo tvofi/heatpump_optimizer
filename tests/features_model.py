@@ -5300,6 +5300,31 @@ R.check("store: no charge keys until sampled; a window round-trips; an out-of-do
         set(_tt_doc0) == {"bias_k", "samples"} and _tt_back.charge_dhw.samples == [9.5, 10.5]
         and _tt_back.charge_space.samples == [] and _tt_bad.charge_dhw.samples == [], f"{_tt_fb.as_dict()}")
 
+# The setpoint sweep ranks hot water at the outlet it charges through: an entered ceiling's 10 K prior costs more.
+def _tt_sweep(**options):
+    coord = _tr_coord(None, f"ttsw{len(options)}", **options)
+    coord._thermal_params.dhw_enabled = True
+    coord._prices = [{"total": 1.0}] * 24
+    return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
+
+
+_tt_sw0, _tt_sw1 = _tt_sweep(), _tt_sweep(heat_pump_max_outlet_temp=61.0)
+R.check("setpoint sweep: each setpoint's daily cost is priced at tank + the charging offset",
+        len(_tt_sw0) == len(_tt_sw1) > 0 and all(b > a for a, b in zip(_tt_sw0, _tt_sw1)), f"{_tt_sw0} {_tt_sw1}")
+
+# The min-cost hot-water plan re-reads the taper at the trajectory it produces, not at its first guess.
+from plants import _dhw_ctx as _tt_ctx  # noqa: E402
+_tt_mcm = _tt_model(dhw_enabled=True, max_electrical_power=3.0, charge_offset_dhw_k=10.0, pump_max_outlet_c=55.0)
+_tt_mcp = _tr_dp.DhwPlanner(_tt_mcm, _tr_opt.OptimizationConfig())
+_tt_mcc = _tt_ctx(prices=np.full(12, 1.0), outdoor=np.full(12, -5.0), n=12, dt=1.0, params=_tt_mcm.params,
+                  c_dhw=0.2, p_dhw_max=3.0)
+_tt_mcplan = _tt_mcp._plan_dhw_min_cost(_tt_mcc, 45.0, np.full(12, 60.0), np.zeros(12), np.full(12, 60.0))
+_tt_mct = _tt_mcp._ctx_temps(_tt_mcc, 45.0, np.zeros(12), _tt_mcplan)
+_tt_mclim = _tt_tm.dhw_power_kw(_tt_mcm.params, _tt_mct[:-1], np.full(12, 1e3))
+R.check("min-cost plan: no step buys more than the taper at the tank temperature the plan itself reaches",
+        _tt_mcplan is not None and bool(np.all(np.asarray(_tt_mcplan) <= _tt_mclim + 1e-9)),
+        f"plan {np.round(_tt_mcplan, 3)} limit {np.round(_tt_mclim, 3)} temps {np.round(_tt_mct, 2)}")
+
 # D12: no throttling valve -- the space COP ignores the buffer, so the offset changes nothing.
 R.check("D12 valve absent: the unthrottled space COP is the same at every charging offset",
         len({_tt_model(charge_offset_space_k=k).marginal_cop(-3.0, "buffer", 45.0) for k in (0.0, 5.0, 12.0)}) == 1)
