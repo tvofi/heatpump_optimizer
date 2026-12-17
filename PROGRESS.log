@@ -15,3 +15,4 @@
 1797548170 CKPT prepr clean at 1ed6627e; waiting on mutation_table --pin-killed snapshot 521cde8bddcf
 1797548552 HB alive
 1797549156 HB alive
+1797549278 DONE handoff 1ed6627e; body 244317e0
