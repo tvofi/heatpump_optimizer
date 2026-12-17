@@ -2,3 +2,4 @@
 1797491824 HB alive
 1797492069 CKPT prune_refs --lossless built, self-test pass, wip pushed snapshot 0e68760b5693
 1797492428 HB alive
+1797492663 DONE blocked: body_push CARRY-LANDED; code 3c1ef70 on handoff/, body at handoff-wip/...-body 13d1a4a
