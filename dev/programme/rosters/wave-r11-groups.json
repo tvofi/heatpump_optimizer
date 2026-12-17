@@ -19740,7 +19740,8 @@
    "issues": [],
    "fixes": [],
    "carry": [
-    "From r11-options-flow-consolidation, body item e428384f: Card and setup screenshots in `docs/img/card/` and `docs/img/setup/` that show the old first menu or Advanced settings are not refreshed here (design section 7). Carry: R11-DOCS-TRUTH-AUDIT (items e428384f)"
+    "From r11-options-flow-consolidation, body item e428384f: Card and setup screenshots in `docs/img/card/` and `docs/img/setup/` that show the old first menu or Advanced settings are not refreshed here (design section 7). Carry: R11-DOCS-TRUTH-AUDIT (items e428384f)",
+    "From #4328 (r11-docs-truth-audit-4328-mm-1217), body item d4dc0a54: Carry 0 (item e428384f, the screenshot refresh carried from r11-options-flow-consolidation): `docs/img/setup/03-menu.png` and the other carried setup and card PNGs are not recaptured here. They need the post-consolidation HA UI from #4324, which has not merged. They belong to the final delta pass of this group, named in \u00a77 of the approved design. Carry: R11-DOCS-TRUTH-AUDIT (items d4dc0a54)"
    ]
   },
   {
