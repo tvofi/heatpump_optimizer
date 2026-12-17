@@ -16103,10 +16103,11 @@
    ],
    "brief": "Part 4 of the approved design design/r11-outside-hybrid-source (design-verdict b1dd93f5df): plug the hybrid source into the per-source fuel interface R11-OWNER-WOOD-COST-SAVING (#4067) builds with wood as its first supplier. Its planned heat enters planned-fuel-sek (the planned-fuel function #4067 adds) heat_kw dictionary; its settled heat and cost enter the snapshot fuel as {source: [kW, cost]}; its unpriced hours book as <source> unpriced-hours (the key #4067 adds); its refill cap is the refill face first supplier. Stamp a fuel basis for a hybrid month, and pin hybrid D7 refusal of the hybrid mode together with the wood furnace group (design note w6a) in tests/config_flow_steps.py once the hybrid mode exists. Starts after #4067 merges. Source: outside #4001.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
     "note": "cut 2026-12-09 by standing-dispatch-20261209 on the orchestrator ruling 3 (route #4067 carry 1199c51d by finding-propagation): R11-OUTSIDE-HYBRID-SOURCE is carries-open with no live seat; this group is the live owner of its part 4; overlap admitted (R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-no-indoor-lower-floor, R11-OUTSIDE-THERMAL-PRICE, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): carry 1199c51d from #4067 re-routed: R11-OUTSIDE-HYBRID-SOURCE carries-open with PR #4106 merged and no live owner (finding-propagation.md)",
-    "pr": 4295
+    "pr": 4295,
+    "commit": "2d8a4d093dd1c80de57d256f61254b739e57fd56"
    }
   },
   {
@@ -19728,7 +19729,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "pr": null,
+    "pr": 4328,
     "next_step": "multi-agent docs truth audit + fixer after R11-OPTIONS-FLOW-CONSOLIDATION and docs/feature groups merge",
     "note": "added 2026-12-14 on owner direction for Round 11 closure (full truth and completeness docs audit); overlap admitted (R11-DOCS-SCREENSHOTS, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2, R11-AI-SETUP-ASSISTANT-P3, R11-OPTIONS-FLOW-CONSOLIDATION): owner directive 2026-12-14: sequenced after options-flow and open feature/docs groups | set-files files ['README.md', 'docs/setup.md', 'docs/configuration.md', 'docs/dashboard-card.md', 'docs/how-it-works.md', 'docs/heat-curve.md', 'docs/ecl110.md', 'docs/automations.md', 'docs/architecture.md', 'docs/CONTRIBUTING.md', 'tests/doc_claims.py', 'dev/audit/config/supported_installs.json'] -> ['README.md', 'docs/setup.md', 'docs/configuration.md', 'docs/dashboard-card.md', 'docs/how-it-works.md', 'docs/heat-curve.md', 'docs/ecl110.md', 'docs/automations.md', 'docs/architecture.md', 'docs/CONTRIBUTING.md', 'tests/doc_claims.py', 'dev/audit/config/supported_installs.json', 'docs/index.html', 'DISCLAIMER.md', 'ROADMAP.md', 'blueprints/automation/charge_ev_from_grid_headroom.yaml', 'blueprints/automation/economy_mode_on_price_peak.yaml', 'blueprints/automation/notifications.yaml', 'blueprints/automation/notify_on_manual_plan.yaml', 'blueprints/automation/notify_wood_cheaper_window.yaml', 'tests/closures.json', 'tests/entities.py', 'docs/img/card/advisor-dark.png', 'docs/img/card/advisor-light.png', 'docs/img/card/setup-dark.png', 'docs/img/card/setup-light.png', 'docs/img/setup/01-first-screen.png', 'docs/img/setup/02-optional-sensors.png', 'docs/img/setup/03-menu.png', 'docs/img/setup/04-quick-setup.png', 'docs/img/setup/05-prefill-offer.png', 'docs/img/setup/06-prefill-result.png', 'docs/img/setup/07-wizard-temperatures.png', 'docs/img/setup/08-setup-overview.png'] (cite design-verdict/r11-docs-truth-audit@ea871f3405) | set-files files ['README.md', 'docs/setup.md', 'docs/configuration.md', 'docs/dashboard-card.md', 'docs/how-it-works.md', 'docs/heat-curve.md', 'docs/ecl110.md', 'docs/automations.md', 'docs/architecture.md', 'docs/CONTRIBUTING.md', 'tests/doc_claims.py', 'dev/audit/config/supported_installs.json', 'docs/index.html', 'DISCLAIMER.md', 'ROADMAP.md', 'blueprints/automation/charge_ev_from_grid_headroom.yaml', 'blueprints/automation/economy_mode_on_price_peak.yaml', 'blueprints/automation/notifications.yaml', 'blueprints/automation/notify_on_manual_plan.yaml', 'blueprints/automation/notify_wood_cheaper_window.yaml', 'tests/closures.json', 'tests/entities.py', 'docs/img/card/advisor-dark.png', 'docs/img/card/advisor-light.png', 'docs/img/card/setup-dark.png', 'docs/img/card/setup-light.png', 'docs/img/setup/01-first-screen.png', 'docs/img/setup/02-optional-sensors.png', 'docs/img/setup/03-menu.png', 'docs/img/setup/04-quick-setup.png', 'docs/img/setup/05-prefill-offer.png', 'docs/img/setup/06-prefill-result.png', 'docs/img/setup/07-wizard-temperatures.png', 'docs/img/setup/08-setup-overview.png'] -> ['README.md', 'docs/setup.md', 'docs/configuration.md', 'docs/dashboard-card.md', 'docs/how-it-works.md', 'docs/heat-curve.md', 'docs/ecl110.md', 'docs/automations.md', 'docs/architecture.md', 'docs/CONTRIBUTING.md', 'tests/doc_claims.py', 'dev/audit/config/supported_installs.json', 'docs/index.html', 'DISCLAIMER.md', 'ROADMAP.md', 'blueprints/automation/charge_ev_from_grid_headroom.yaml', 'blueprints/automation/economy_mode_on_price_peak.yaml', 'blueprints/automation/notifications.yaml', 'blueprints/automation/notify_on_manual_plan.yaml', 'blueprints/automation/notify_wood_cheaper_window.yaml', 'tests/closures.json', 'tests/entities.py', 'docs/img/card/advisor-dark.png', 'docs/img/card/advisor-light.png', 'docs/img/card/setup-dark.png', 'docs/img/card/setup-light.png', 'docs/img/setup/01-first-screen.png', 'docs/img/setup/02-optional-sensors.png', 'docs/img/setup/03-menu.png', 'docs/img/setup/04-quick-setup.png', 'docs/img/setup/05-prefill-offer.png', 'docs/img/setup/06-prefill-result.png', 'docs/img/setup/07-wizard-temperatures.png', 'docs/img/setup/08-setup-overview.png', 'dev/audit/rounds/round4/D6/claims.py', 'dev/audit/rounds/round4/D6/claims.json', 'dev/audit/rounds/round4/D6/claims.md']"
    },
@@ -19754,11 +19755,11 @@
    ],
    "brief": "Owner directive (2026-12-14): at Round 11 closure, after all other Round 11 pull requests have merged, clean up obsolete remote branches on origin so at most 4 branches remain (keeping main and at most 3 explicitly kept branches, pruning obsolete fix/*, handoff/*, handoff-wip/*, handoff-body/*, dispatch/*, verdict/*, probe/*, ciproxy/*, review/*, inbox/*, design/*, design-verdict/*, tokens/*, wip-sync/*, batch/*, claude/*, eval-review/*, survey/*, and plan-verdict/* branches after verifying nothing unmerged is lost). Record a reusable branch-pruning check under tools/audit/seat/ with --dry-run and --self-test, register it in `tools/audit/seat/INSTRUMENTS.md`, and verify the final remote branch count on origin is at most 4.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
-    "pr": null,
+    "pr": 4327,
     "next_step": "execute branch cleanup at Round 11 closeout once all other PRs are merged",
     "note": "added 2026-12-14 on owner direction for Round 11 closure (prune origin branches to <=4 kept)"
    },
