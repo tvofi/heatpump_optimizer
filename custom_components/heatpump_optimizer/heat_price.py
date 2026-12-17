@@ -8,8 +8,11 @@ They call the COP law the solve does, ``compute_cop`` and ``compute_cop_dhw``,
 behind which the nameplate law, a performance map and a learned scale all sit.
 The chart divides nothing, and nothing computes a second COP for it.
 
-The figure excludes the part-load derate (``heat_per_cop_kw``), which is
-undefined on a step the pump is not planned to run.
+Space heat is priced at ``space_heat_cops``: the COP times the part-load
+factor at the plan's total draw on the step, the heat the step buys, and the
+one COP the hybrid source sensor prices pump heat at. A step the plan leaves
+off draws nothing, so its factor is 1. Hot water keeps the bare ``dhw_cop``:
+its planner derates at its own level (``dhw_charges``), not the total draw.
 """
 
 from __future__ import annotations
@@ -20,6 +23,7 @@ from typing import Any
 import numpy as np
 
 from . import mixing_valve
+from .wood_fuel import derated_cops, plan_partload
 
 #: Decimal places a published heat price keeps, the price's own precision.
 HEAT_PRICE_DECIMALS = 3
@@ -70,6 +74,15 @@ def dhw_cops(
     if combi_dhw_fraction is not None or dhw_temps is None or len(dhw_temps) < n:
         return []
     return [float(c) for c in planner._dhw_cop_profile(outdoor_temps, dhw_temps[:n], humidity)]
+
+
+def space_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:
+    """Per step, the space-heating COP the plan buys heat at: the solve's
+    ``space_cop`` times ``plan_partload``'s factor at the step's planned total
+    draw. ``partload_at`` is ``thermal_model.partload_factor``, passed in as
+    ``plan_partload`` takes it. ``[]`` where the solve published no COP.
+    """
+    return derated_cops(list(result.space_cop or ()), plan_partload(thermal_params, result, partload_at))
 
 
 def heat_prices(

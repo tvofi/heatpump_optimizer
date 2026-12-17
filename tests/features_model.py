@@ -4591,6 +4591,7 @@ from heatpump_optimizer import (  # noqa: E402
     wood_fuel as _p3c_wf,
 )
 from heatpump_optimizer.coordinator import _ctx_of as _p3c_ctx, _fold_flow_lift as _p3c_fold, _watch_lift as _p3c_wl  # noqa: E402
+from heatpump_optimizer import heat_price as _hpr  # noqa: E402
 
 _p3c_tp = _p3c_tm.ThermalParameters.from_config(_HB_ON)
 _p3c_model = _p3c_tm.ThermalModel(_p3c_tp)
@@ -4610,6 +4611,9 @@ _p3c_res = _p3c_opt.OptimizationResult(
     heat_pump_on_schedule=[True, True, False, False],
     dhw_power_schedule=[0.0, 0.0, 0.0, 0.0],
     buffer_temp_trajectory=[34.0, 36.0, 35.0, 33.0, 32.0],
+    # The solve's space COPs at the planned tank temperature (heat_price.space_cops
+    # at this fixture's model, valve mode and tank trajectory), recorded.
+    space_cop=[2.7125, 2.5659924612139444, 2.5375, 2.45],
     source_kw_schedule=[0.0, 0.0, 2.5, 3.0],
     source_fuel_cost=0.6875,
 )
@@ -4618,7 +4622,6 @@ _p3c_null_view = _hy.view_from_parts(
     flags=_HY_F(),
     observed_state=_hy.Observed(),
     thermal_params=_p3c_tp,
-    thermal_model=_p3c_model,
     result=_p3c_res,
 )
 _p3c_c_off = _hy_coord_of(**_HB_V)
@@ -4635,11 +4638,10 @@ _p3c_view = _hy.view_from_parts(
     flags=_HY_F(),
     observed_state=_hy.Observed(interval=(1.375, 0.0)),
     thermal_params=_p3c_tp,
-    thermal_model=_p3c_model,
     result=_p3c_res,
 )
 # Pinned by value, not by re-running the formula (tests/README.md): price over
-# the pump COP at the planned tank temperature, part-load derated, recorded at
+# the solve's space COP (space_cop), part-load derated, recorded at
 # this fixture (COPs 2.7125, 2.566, 2.5375, 2.45). Step 1 alone runs below the
 # source's 0.25/kWh, so it is the one cheaper step.
 _p3c_want_costs = [0.147, 0.468, 0.118, 0.653]
@@ -4660,7 +4662,7 @@ R.check(
     and (_p3c_view.get("source_alone_cost") or 0.0) > (_p3c_view.get("fuel_cost") or 0.0)
     and _p3c_d_on.get("hybrid_source") == _hy.view_from_parts(
         _p3c_ctx(_p3c_c_on)._config, flags=_HY_F(), observed_state=_hy.observed(_p3c_c_on),
-        thermal_params=_p3c_ctx(_p3c_c_on)._thermal_params, thermal_model=_p3c_c_on._thermal_model,
+        thermal_params=_p3c_ctx(_p3c_c_on)._thermal_params,
         result=_p3c_res),
     f"view={_p3c_view}",
 )
@@ -4697,6 +4699,36 @@ R.check(
     f"labels={_p5_hs.get('step_cheaper')}",
 )
 
+# D12 matrix for P5: every valve mode x part-load derate x cooling. The sensor's
+# pump heat cost is the chart's heat price wherever the source is offered; the
+# no-valve layout is refused and publishes none; cooling prices nothing on
+# either side; at the default derate (0) the chart is the bare space_cop price,
+# as before (null control).
+_p5_mx_bad = {}
+for _mode in ("manual", "smart_read", "smart_write", "none"):
+    for _der in (0.0, 0.2):
+        for _cool in (False, True):
+            _cfg = {**_HB_ON, _hb_c.CONF_MIXING_VALVE_MODE: _mode, _hb_c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: _der}
+            _tp = _p3c_tm.ThermalParameters.from_config(_cfg)
+            _res = replace(_p3c_res, power_schedule=[4.0, 1.4, 0.0, 0.0], space_cop=_hpr.space_cops(
+                _p3c_tm.ThermalModel(_tp), np.array(_p3c_res.outdoor_temps), [None] * 4,
+                np.array(_p3c_res.buffer_temp_trajectory)))
+            _v = _hy.view_from_parts(_cfg, flags=_HY_F(), observed_state=_hy.Observed(), thermal_params=_tp,
+                                     result=_res, cooling=_cool)
+            _chart = _hpr.heat_prices(_res.prices, _hpr.space_heat_cops(_res, _tp, _p3c_tm.partload_factor), 4, _cool)
+            _bare = _hpr.heat_prices(_res.prices, _res.space_cop, 4, _cool)
+            _want = [] if _mode == "none" else _chart
+            if (_v.get("pump_heat_cost") != _want or (_cool and any(x is not None for x in _chart))
+                    or (not _cool and (_der == 0.0) != (_chart == _bare)) or ((_mode == "none") != (_v.get("status") == "refused"))):
+                _p5_mx_bad[(_mode, _der, _cool)] = (_v.get("status"), _v.get("pump_heat_cost"), _chart, _bare)
+R.check(
+    "D12 P5 matrix: valve mode (manual, smart_read, smart_write, none) x derate (0, 0.2) x cooling (off, on): "
+    "sensor pump heat cost equals the chart heat price where offered, none refused, cooling prices nothing, "
+    "derate 0 leaves the chart at the bare space_cop price",
+    not _p5_mx_bad,
+    repr(_p5_mx_bad),
+)
+
 R.check(
     "a coordinator that cannot be weakly referenced reads the default flags and observation, never a TypeError",
     _hy.observed(object()) == _hy.Observed() and _hy.flags_of(object()) == _HY_F(),
@@ -4714,9 +4746,9 @@ _p3c_refused = {
 _p3c_ref_bad = {}
 for _name, (_tag, _cfg, _want_ref) in _p3c_refused.items():
     _v_avail = _hy.view_from_parts(_cfg, flags=_HY_F(enabled=True), observed_state=_hy.Observed(),
-                                   thermal_params=_p3c_tp, thermal_model=_p3c_model, result=None)
+                                   thermal_params=_p3c_tp, result=None)
     _v_dis = _hy.view_from_parts(_cfg, flags=_HY_F(enabled=False), observed_state=_hy.Observed(),
-                                 thermal_params=_p3c_tp, thermal_model=_p3c_model, result=None)
+                                 thermal_params=_p3c_tp, result=None)
     if (_v_avail.get("status"), _v_avail.get("refusal"), _v_avail.get("space_learning_frozen"),
         _v_avail.get("freeze_reason")) != ("refused", _want_ref, True, "refused_unmodelled"):
         _p3c_ref_bad[f"{_name}:avail"] = _v_avail
@@ -4797,10 +4829,6 @@ def _p3c_unit_edges() -> bool:
         return False
     if _hs.comparison_cost(cfg_num, f_on, rdr_none, cooling=False) != 1.235:
         return False
-    cops = _hs._cops_at_tank(_NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[None]), tm, [50.0])
-    cops_none = _hs._cops_at_tank(_NS(outdoor_temps=[None, 2.0], buffer_temp_trajectory=[35.0, 45.0]), tm, None)
-    if len(cops) != 2 or not all(c > 0.0 for c in cops) or cops_none[0] != 0.0 or cops_none[1] <= 0.0:
-        return False
     if (_hs._freeze_reason(False, None, None, None) is not None
             or _hs._freeze_reason(True, "wood", None, None) != "refused_unmodelled"
             or _hs._freeze_reason(True, None, "stale", None) != "stale"
@@ -4814,16 +4842,16 @@ def _p3c_unit_edges() -> bool:
     if (_hs._pump_heat_costs([0.6], [3.0], True) != [None]
             or _hs._pump_heat_costs([0.6, 0.9, 1.2], [3.0, 0.0], False) != [0.2, None, None]):
         return False
-    res_base = _NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[35.0, 45.0], prices=[0.6, 1.8],
+    res_base = _NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[35.0, 45.0], space_cop=[3.0, 2.0], prices=[0.6, 1.8],
                    heat_pump_on_schedule=[True, False], source_kw_schedule=[0.0, 4.0], power_schedule=[1.0, -1.0, 2.0])
-    res_fuel = _NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[35.0, 45.0], prices=[0.6, 1.8],
+    res_fuel = _NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[35.0, 45.0], space_cop=[3.0, 2.0], prices=[0.6, 1.8],
                    heat_pump_on_schedule=[True, False], source_kw_schedule=[0.0, 4.0], power_schedule=[1.0, 2.0],
                    source_fuel_cost=5.4326)
-    pm0 = _hs._plan_metrics(None, res_base, tp, tm, cooling=False, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason=None)
-    pm1 = _hs._plan_metrics(1.1, res_base, tp, tm, cooling=True, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason=None)
-    pm2 = _hs._plan_metrics(1.1, res_base, tp, tm, cooling=False, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason=None)
-    pm3 = _hs._plan_metrics(1.1, res_base, tp, tm, cooling=False, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason="stale")
-    pm4 = _hs._plan_metrics(1.1, res_fuel, tp, tm, cooling=False, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason="stale")
+    pm0 = _hs._plan_metrics(None, res_base, tp, cooling=False, partload_at=None, dt_hours=0.25, avail_reason=None)
+    pm1 = _hs._plan_metrics(1.1, res_base, tp, cooling=True, partload_at=None, dt_hours=0.25, avail_reason=None)
+    pm2 = _hs._plan_metrics(1.1, res_base, tp, cooling=False, partload_at=None, dt_hours=0.25, avail_reason=None)
+    pm3 = _hs._plan_metrics(1.1, res_base, tp, cooling=False, partload_at=None, dt_hours=0.25, avail_reason="stale")
+    pm4 = _hs._plan_metrics(1.1, res_fuel, tp, cooling=False, partload_at=None, dt_hours=0.25, avail_reason="stale")
     if (pm0["cheaper_steps"] or pm0["fuel_cost"] is not None or pm0["source_alone_cost"] is not None
             or pm1["cheaper_steps"] or pm2["fuel_cost"] != 0.0 or pm3["fuel_cost"] is not None or pm4["fuel_cost"] != 5.433):
         return False
@@ -4833,23 +4861,23 @@ def _p3c_unit_edges() -> bool:
     )] != ["refused", "stale", "no_cost", "standby", "active"]:
         return False
     ref_cfg = {**_HB_V, _c.CONF_MIXING_VALVE_MODE: "none", _c.CONF_HYBRID_SOURCE_ENABLED: True, _c.CONF_HYBRID_SOURCE_COST: 0.25}
-    v_ref = _hs.view_from_parts(ref_cfg, flags=f_on, observed_state=_hs.Observed(), thermal_params=tp, thermal_model=tm, result=res_fuel)
+    v_ref = _hs.view_from_parts(ref_cfg, flags=f_on, observed_state=_hs.Observed(), thermal_params=tp, result=res_fuel)
     v_stale = _hs.view_from_parts(cfg_av, flags=f_on, observed_state=_hs.Observed(reading=_NS(flag=False, ok=True, stale=True)),
-                                  cost_reading=cost_rd, thermal_params=tp, thermal_model=tm, result=res_fuel)
+                                  cost_reading=cost_rd, thermal_params=tp, result=res_fuel)
     v_ok = _hs.view_from_parts(cfg_av, flags=f_on, observed_state=_hs.Observed(reading=_NS(flag=True, ok=True, stale=False)),
-                               cost_reading=cost_rd, thermal_params=tp, thermal_model=tm, result=res_fuel)
-    if (_hs.view_from_parts({}, flags=f_on, observed_state=_hs.Observed(), thermal_params=tp, thermal_model=tm, result=res_fuel) != {}
+                               cost_reading=cost_rd, thermal_params=tp, result=res_fuel)
+    if (_hs.view_from_parts({}, flags=f_on, observed_state=_hs.Observed(), thermal_params=tp, result=res_fuel) != {}
             or v_ref["planned_pump_heat_kwh"] != 0.0 or v_stale["available"] is not False or v_ok["available"] is not True):
         return False
     if _hs.step_price_field({}, f_on, None, lambda *a, **k: rdr, lambda: 0, cooling=False) != {}:
         return False
     if _hs.coordinator_payload({}, flags=f_on, observed_state=_hs.Observed(), reader_of=lambda: rdr,
-                               thermal_params=tp, thermal_model=tm, result=res_fuel,
+                               thermal_params=tp, result=res_fuel,
                                cooling=False, dt_hours=0.25) != {}:
         return False
     cp_ent = _hs.coordinator_payload(cfg_ent, flags=f_on, observed_state=_hs.Observed(),
                                      reader_of=lambda: rdr, thermal_params=tp,
-                                     thermal_model=tm, result=res_fuel, cooling=False, dt_hours=0.25)
+                                     result=res_fuel, cooling=False, dt_hours=0.25)
     if cp_ent.get("hybrid_source", {}).get("cost_per_kwh") != 0.987:
         return False
     return (_hs.sensor_value({}) is None and _hs.sensor_value({"hybrid_source": {}}) is None

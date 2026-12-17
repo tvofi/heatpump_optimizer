@@ -4938,7 +4938,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return values[index] if values and index < len(values) else fill
 
         source_field = hybrid_source.step_price_field(getattr(_ctx_of(self), "_config", None), hybrid_source.flags_of(self), getattr(self, "hass", None), entry_reader, dt_util.utcnow, cooling=cooling)
-        space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (result.space_cop, result.dhw_cop))
+        space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (heat_price.space_heat_cops(result, _ctx_of(self)._thermal_params, partload_factor), result.dhw_cop))
         space_forecast: list[SpaceForecastStep] = [
             {
                 "t": timestamps[i].isoformat(),
@@ -8058,7 +8058,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
             **hybrid_source.coordinator_payload(
                 ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
-                thermal_params=ctx._thermal_params, thermal_model=self._thermal_model, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours),
+                thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours),
         }
         # The date the lifetime accumulators started: a number that answers
         # to no stated period reads as "very high", and this is the since.
