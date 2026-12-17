@@ -829,3 +829,5 @@
 # the hot-water circulation pump where hot water is drawn), on both plan
 # sensors' copies: two leaves per fixture, every other leaf byte-identical
 # (tests/golden.py, GOLDEN_MODE=drift against the merge base).
+legionella_due  # R11 legionella block: dhw_reasons[0] dhw_preheat -> legionella, the cycle's run-up carries its reason
+legionella_due_low_setpoint  # R11 legionella block: dhw_reasons[0] dhw_preheat -> legionella, the cycle's run-up carries its reason

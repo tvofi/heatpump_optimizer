@@ -212,11 +212,8 @@ class LegionellaGuard:
         # #24: minutes the tank has HELD the disinfection temperature.
         self.hold_minutes: float = 0.0
         self.hold_last: datetime | None = None
-        # v5.1.10: the cycle the PLAN commanded, followed independently of
-        # whether the tank was ever seen at temperature. Without this the
-        # only way the timer could ever reset was an observation at
-        # ``legionella_temp - 1``, so a pump that cannot get there -- or a
-        # tank with no probe at all -- left the countdown running for ever.
+        # The cycle the PLAN commanded, followed whether or not the tank is
+        # ever seen hot, so a pump that cannot get there still moves the timer.
         self.boost_active: bool = False
         self.boost_peak: float | None = None
         self.boost_started: datetime | None = None
@@ -387,7 +384,7 @@ class LegionellaGuard:
             str(self._action().get("dhw_reason") or "") == REASON_LEGIONELLA
         )
         self.switch_latched = self.switch_latched and commanded
-        if commanded:
+        if commanded or self._program_held():
             if not self.boost_active:
                 self.boost_active = True
                 self.boost_started = now
@@ -434,17 +431,9 @@ class LegionellaGuard:
         self.boost_peak = None
         target = float(params.dhw_legionella_temp)
 
-        # Did the observer credit a completed cycle while this boost ran? That
-        # is the only evidence of success there is, and it is the same test on
-        # both sides of the free-disinfection flag. The peak against
-        # CREDIT_INSTANT_MARGIN_K disagreed with the hold rule: a cycle peaking
-        # in [59.0, 59.5) went uncredited, unrecorded and re-commanded per solve.
-        credited = (
-            self.last_cycle is not None
-            and started is not None
-            and utc_elapsed_seconds(self.last_cycle, started) >= 0
-        )
-        if credited:
+        # The observer's credit during the boost is the only evidence of
+        # success, the same test on both sides of the free-disinfection flag.
+        if self._credited(started):
             return
         pending = self._pending_attempt()
         if pending is not None and (
@@ -597,6 +586,17 @@ class LegionellaGuard:
         self.check_ceiling()
         self.check_overdue()
         return self.hours_since()
+
+    def _program_held(self) -> bool:
+        """Whether a boost whose switch holds ON waits, with a probe, for the
+        observer's credit: the plan's model may heat the tank in one step."""
+        switch = self.disinfect
+        return self.boost_active and switch.controlling and switch.memo is True and (
+            self._has_probe() and not self._credited(self.boost_started))
+
+    def _credited(self, started: datetime | None) -> bool:
+        """Whether the observer credited a cycle since ``started``."""
+        return self.last_cycle is not None and started is not None and utc_elapsed_seconds(self.last_cycle, started) >= 0
 
     def _has_probe(self) -> bool:
         """Whether a tank sensor is configured to verify a cycle at all."""
