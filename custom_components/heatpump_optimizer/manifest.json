@@ -2,6 +2,7 @@
   "domain": "heatpump_optimizer",
   "name": "Heat Pump Cost Optimizer",
   "after_dependencies": [
+    "ai_task",
     "mqtt",
     "recorder"
   ],
@@ -25,5 +26,5 @@
     "scipy>=1.10.0",
     "threadpoolctl>=3.5.0"
   ],
-  "version": "10.4.14"
+  "version": "10.4.15"
 }

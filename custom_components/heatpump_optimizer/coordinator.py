@@ -47,7 +47,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.event import async_track_state_change_event
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import REQUEST_REFRESH_DEFAULT_COOLDOWN, DataUpdateCoordinator, Debouncer, UpdateFailed
 from .entity import action_heating_channels
 from .payload import (
     AwayFold,
@@ -3650,6 +3650,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             update_interval=timedelta(
                 minutes=config.optimization_interval
             ),
+            request_refresh_debouncer=Debouncer(hass, _LOGGER, cooldown=REQUEST_REFRESH_DEFAULT_COOLDOWN, immediate=True, background=True),  # start-up waits on no requested solve
         )
 
         thermal_params, opt_config = self._init_model(config)
@@ -3702,7 +3703,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
-            hass.async_create_task(self.async_request_refresh()), 60.0 * config.optimization_interval)
+            entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
 
     @callback
     def _release_registrations(self) -> None:
@@ -3726,15 +3727,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if unsub is not None:
                 unsub()
 
-    def _spawn(self, coro: Any, **create: Any) -> Any:
+    def _spawn(self, coro: Any) -> Any:
         """Fire-and-forget a coroutine, but keep the task until it lands.
 
         Home Assistant tracks tasks itself; this set exists so ``async_shutdown``
         can let in-flight store writes finish rather than orphan them against a
-        torn-down entry; ``create`` goes to ``async_create_task`` (``eager_start``).
-        The bare test stub closes the coroutine and returns None -- nothing to track then.
+        torn-down entry. The bare test stub closes the coroutine and returns None.
         """
-        task = self.hass.async_create_task(coro, **create)
+        task = self.hass.async_create_task(coro)
         if task is None:
             return None
         self._background_tasks.add(task)
@@ -6064,7 +6064,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
                 await _best_effort_cycle_step(functools.partial(self._legionella.follower.async_follow_missed, pump_arbiter.state_for(self).tail_lock), "Disinfection follower skipped: %s")
             if solve_gate.take_trailing(solve_gate.gate_for(self)) and not self._entry_released:
-                self._spawn(self.async_refresh(), eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
+                self.entry.async_create_background_task(self.hass, self.async_refresh(), name=f"{DOMAIN}_refresh", eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
 
     async def _actuate_plan(self) -> None:
         """The cycle's and the duty toggle's writes: overlay on the plan base, action, then the step tail."""
