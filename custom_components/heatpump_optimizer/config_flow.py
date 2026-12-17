@@ -839,7 +839,7 @@ def _surface_section_errors(schema: vol.Schema, errors: dict[str, str]) -> tuple
     for marker, value in schema.schema.items():
         inner = _section_inner(value)
         codes = [] if inner is None else [errors[str(m)] for m in inner.schema if str(m) in errors]
-        if codes:
+        if inner is not None and codes:
             value = section(inner, {**value.options, "collapsed": False})
             lifted.setdefault(str(marker), codes[0])
         fields[marker] = value
