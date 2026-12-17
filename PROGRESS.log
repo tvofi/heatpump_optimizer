@@ -3,3 +3,4 @@
 1797550530 CKPT fix committed: mutant_run reader + scopes exclusion snapshot 4761bfd7bfb4
 1797550842 HB alive
 1797551446 HB alive
+1797551457 CKPT closure.py raw git init replaced; rerunning prepr self-test snapshot be1be34e6006
