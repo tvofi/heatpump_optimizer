@@ -20290,6 +20290,24 @@ R.check(
     and "23" not in _a5_steps_src,
     f"steps={_a5_derived} src_has_23={'23' in _a5_steps_src}",
 )
+# run.sh's PYTHONPATH ends in an empty entry, so the repository root is on
+# sys.path and custom_components is importable: _prod_mod then loaded a second
+# package copy whose Menu class no host node is an instance of. Made
+# importable here, so the check holds without run.sh's environment.
+_a5_path = list(sys.path)
+sys.path.insert(0, str(Path(_nightly.ROOT)))
+try:
+    _a5_mod = _nightly._prod_mod("settings_index")
+    _a5_steps_rooted = _nightly.option_step_ids(config_flow._MENU_NODES)
+finally:
+    sys.path[:] = _a5_path
+    for _a5_name in [m for m in sys.modules if m.split(".")[0] == "custom_components"]:
+        del sys.modules[_a5_name]
+R.check(
+    "_prod_mod returns the loaded package copy, not a second one off sys.path",
+    _a5_mod is settings_index and _a5_steps_rooted == _a5_derived,
+    f"mod={_a5_mod.__name__} steps={_a5_steps_rooted}",
+)
 _a8_cat = _nightly.documented_service_names(services)
 _a8_once_src = _inspect.getsource(_nightly.check_a8_register_once)
 R.check(
