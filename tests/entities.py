@@ -33736,7 +33736,7 @@ _PT_EXEMPT = {
         "every read pr-contract hands it needs `pull-requests: read` or `checks: read`, which "
         "graders-head-copy's `contents: read` lacks; its retry runs offline in --self-test",
 }
-_PT_PROG = re.compile(r"(?:^|\s)(?:node|python3?)(?:\s+-\S+)*\s+([\w./-]+\.(?:mjs|py))", re.M)
+_PT_PROG = re.compile(r"(?:^|\s)(?:node|python3?)(?:\s+-\S+)*\s+([\w./][\w./-]*\.(?:mjs|py))", re.M)
 
 
 def _pt_quoted_after(run: str, marker: str) -> "list[str]":
@@ -41056,7 +41056,7 @@ R.check(
     and "nightly_ha: ${{ steps.decide.outputs.nightly_ha }}" in _NHA_SCOPE,
     f"(event, nightly_ha, tests.yml arm ran, nightly.yml arm ran) wrong: {_NHA_REACH}",
 )
-_nha_spec_m = re.search(r'git diff --quiet "\$BASE"\.\.\."\$HEAD" -- \\\n((?:\s+\S+ \\\n)*\s+\S+); then\n'
+_nha_spec_m = re.search(r'git diff --quiet "\$BASE"\.\.\."\$HEAD" -- \\\n((?:[ \t]+\S+ \\\n)*[ \t]+\S+); then\n'
                         r'\s+echo "nightly_ha=false"', _NHA_SCOPE)
 _NHA_SPECS = _nha_spec_m.group(1).replace("\\", " ").split() if _nha_spec_m else []
 _NHA_ROOT = Path(__file__).resolve().parents[1]

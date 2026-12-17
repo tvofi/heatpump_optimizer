@@ -5577,11 +5577,13 @@ def _r11_scen_coverage_and_mutants() -> None:
     )
 
     # -- scenario_offer.py discovery, filtering, validation, scaling --------
+    from urllib.parse import urlsplit as _so_urlsplit
     _h_so = FakeHass()
     _h_so.config.components.add("hacs")
     _url_hacs = _so.install_url_for(_h_so)
     _h_so.config.components.discard("hacs")
     _url_gh = _so.install_url_for(_h_so)
+    _url_gh_parts = _so_urlsplit(_url_gh)
 
     _nw_entry = FakeEntry(entry_id="nw_cfg")
     _nw_entry.domain = "nuclear_whatif"
@@ -5648,7 +5650,8 @@ def _r11_scen_coverage_and_mutants() -> None:
     R.check(
         "R11-SCEN-COV-2: install urls, candidate/excluded filtering, validation & startup cancel",
         "hacs_repository" in _url_hacs
-        and "github.com/" in _url_gh
+        and _url_gh_parts.scheme == "https"
+        and _url_gh_parts.hostname == "github.com"
         and _ext_by_entry is True
         and "sensor.nw_diag" in _excl_list
         and _cand_fb == ["sensor.nw_fallback"]
