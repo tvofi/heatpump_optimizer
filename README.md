@@ -413,7 +413,9 @@ things are left behind on purpose, because deleting them is your call:
   `heatpump_optimizer_<entry id>_away`,
   `heatpump_optimizer_<entry id>_boost` and
   `heatpump_optimizer_<entry id>_hybrid_source` (written only with a hybrid
-  second heat source configured). Delete them by hand for a clean
+  second heat source configured), plus the integration-wide
+  `heatpump_optimizer_scenario_offer` store when optional scenario offers
+  have been accepted or declined. Delete them by hand for a clean
   slate; a re-added entry gets a new id and never reads them.
 - **The dashboard card.** The Lovelace resource the integration registered,
   `/heatpump_optimizer_static/heatpump-optimizer-card.js`, stays in
@@ -438,7 +440,7 @@ be added later from the options pages.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="./docs/img/readme/mermaid-setup-flow-dark.png">
-<img src="./docs/img/readme/mermaid-setup-flow.png" alt="The setup flow: basics, optional sensors, then a menu with Quick setup, Continue setup and Finish setup now, ending in a read-only review and confirm">
+<img src="./docs/img/readme/mermaid-setup-flow.png" alt="The setup flow: basics, optional sensors, then a menu with Quick setup, AI setup assistant, AI setup assistant with an AI Task entity (only when one can generate data), Continue setup and Finish setup now, ending in a read-only review and confirm">
 </picture>
 
 <details>
@@ -447,10 +449,14 @@ be added later from the options pages.
 ```mermaid
 flowchart TD
     A["1 · Basics<br/>name, price source (Tibber token or price entity),<br/>weather entity"] --> B["2 · Optional sensors<br/>temperatures, on/off switch, solar,<br/>tank probes, pump signals"]
-    B --> M{"3 · Finish setup now? A menu:<br/>Quick setup (recommended) ·<br/>Continue setup · Finish setup now"}
+    B --> M{"3 · Finish setup now? A menu:<br/>Quick setup (recommended) ·<br/>AI setup assistant ·<br/>AI setup assistant with an AI Task entity ·<br/>Continue setup · Finish setup now"}
     B -. "only if another entry turned the pre-fill<br/>offer on and a device qualifies" .-> P0["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
     P0 --> M
     M -- "Quick setup (recommended)" --> Q["Quick setup<br/>five house toggles and<br/>the building questionnaire"]
+    M -- "AI setup assistant" --> AI["AI setup assistant<br/>a pasted hpo-suggest/1 reply<br/>pre-fills Quick setup"]
+    M -. "AI setup assistant with an AI Task entity" .-> AT["Only when an AI Task entity<br/>can generate data: it answers<br/>the same brief, pre-fills Quick setup"]
+    AI --> Q
+    AT --> Q
     Q --> P["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
     P -- "back to the menu,<br/>without Quick setup" --> M
     M -- "Finish setup now" --> R["Review and confirm<br/>(read-only summary)"]
@@ -491,6 +497,9 @@ returns to this menu; **AI setup assistant** exports a redacted setup brief
 and accepts an `hpo-suggest/1` reply to pre-fill **Quick setup** for review
 (comfort and hot-water temperatures are never proposed, and suggestions may be
 wrong); **Continue setup** walks the wizard screens below;
+**AI setup assistant with an AI Task entity**, a fifth choice shown only when
+an AI Task entity that can generate data exists, sends the same brief to that
+entity instead of the clipboard;
 **Finish setup now** goes straight to the review with shipped defaults you
 refine later in Options.
 
@@ -958,7 +967,7 @@ Full theory, with every mechanism and its defaults:
 ## Changing settings after setup
 
 Open the integration and choose **Configure**. Instead of one long form you get a
-menu of 28 pages — 26 with fields to fill in plus two read-only pages, an
+menu of 29 pages — 27 with fields to fill in plus two read-only pages, an
 overview of your system and every setting as text — and each settings page
 saves independently. The pages you revisit sit at the top; everything you
 typically set once lives one click further, under **Advanced settings**.
@@ -1097,6 +1106,7 @@ Each clears itself once the cause is gone.
 - **Stored learning could not be read** — stored data from another version could not be read, so that part of what was learned starts again from defaults. The integration keeps running.
 - **Silent windows are not enforced** — the capacity-limited slot is not a switch the integration can hold. Assign the pump's own night-mode switch, or remove the silent windows.
 - **The heat pump cannot hold the hot water minimum** — You named a *Hot water start hysteresis* entity, and the hot water minimum sits above the temperature the pump starts a charge at (its hot water target less that hysteresis). The plan places no charge the pump would not start, so it shows the tank falling under the minimum before each charge. Lower the minimum to the start temperature or less, raise the hot water set-point, or reduce the hysteresis on the pump.
+- **Optional scenario source detected: ha-nuclear-whatif** — raised once when `ha-nuclear-whatif` is installed while optional Scenario savings is not yet enabled. Its repair flow lets you connect a hypothetical price sensor directly or decline the offer permanently.
 
 ## Heat-curve control
 
@@ -1146,6 +1156,12 @@ What leaves your Home Assistant, and what stays:
   Suggestions may be wrong, you review every change before saving, and comfort
   and hot-water temperatures are never proposed. An install that never opens the
   assistant exports or sends nothing.
+- **AI setup assistant** (AI Task entity, opt-in). When you pick an AI Task
+  entity, Home Assistant sends the prompt shown (and, at first setup, the
+  description you type) to that entity, one generate-data call per request with
+  a 60-second limit. Its provider, or your own local model, receives it and
+  applies its own retention. Nothing is sent unless you pick an entity and
+  submit.
 - **Stored locally.** The token and your settings live in the config entry;
   learned state and ledgers live in the files under `.storage/` listed in
   [Removal](#removal).
