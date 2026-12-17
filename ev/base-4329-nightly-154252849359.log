@@ -1,0 +1,930 @@
+﻿2026-12-17T11:04:46.7810455Z Current runner version: '2.338.2'
+2026-12-17T11:04:46.7829079Z ##[group]Runner Image Provisioner
+2026-12-17T11:04:46.7829656Z Hosted Compute Agent
+2026-12-17T11:04:46.7830085Z Version: 20261111.635
+2026-12-17T11:04:46.7830494Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-17T11:04:46.7830953Z Build Date: 2026-11-11T01:49:01Z
+2026-12-17T11:04:46.7831381Z Worker ID: {bd91a825-09ff-4084-b6dc-23ccff34af13}
+2026-12-17T11:04:46.7831797Z Region: centralus
+2026-12-17T11:04:46.7832164Z Cloud: Azure
+2026-12-17T11:04:46.7832526Z ##[endgroup]
+2026-12-17T11:04:46.7833341Z ##[group]Operating System
+2026-12-17T11:04:46.7833773Z Ubuntu
+2026-12-17T11:04:46.7834085Z 26.04.1
+2026-12-17T11:04:46.7834421Z LTS
+2026-12-17T11:04:46.7834762Z ##[endgroup]
+2026-12-17T11:04:46.7835082Z ##[group]Runner Image
+2026-12-17T11:04:46.7835499Z Image: ubuntu-26.04
+2026-12-17T11:04:46.7835843Z Version: 20261129.15.1
+2026-12-17T11:04:46.7836672Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-17T11:04:46.7837508Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-17T11:04:46.7838090Z ##[endgroup]
+2026-12-17T11:04:46.7838741Z ##[group]GITHUB_TOKEN Permissions
+2026-12-17T11:04:46.7840321Z Contents: read
+2026-12-17T11:04:46.7840668Z Metadata: read
+2026-12-17T11:04:46.7841045Z ##[endgroup]
+2026-12-17T11:04:46.7842420Z Secret source: Actions
+2026-12-17T11:04:46.7843018Z Cache mode: write
+2026-12-17T11:04:46.7843487Z Prepare workflow directory
+2026-12-17T11:04:46.8116847Z Prepare all required actions
+2026-12-17T11:04:46.8161744Z Getting action download info
+2026-12-17T11:04:47.1175597Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-17T11:04:47.2775328Z Uses: tvofi/heatpump_optimizer/.github/workflows/tests.yml@refs/pull/4329/merge (58661fc41bb6410ca8723453283dbba5732f3c18)
+2026-12-17T11:04:47.2780524Z ##[group] Inputs
+2026-12-17T11:04:47.2780991Z   gate_scope: auto
+2026-12-17T11:04:47.2781349Z   pr: 4329
+2026-12-17T11:04:47.2781677Z   base: main
+2026-12-17T11:04:47.2782069Z   head: eb6742a0c7e9c74457d2ba8ff38faa32b00619d8
+2026-12-17T11:04:47.2782562Z   recheck: 
+2026-12-17T11:04:47.2782968Z   no-skip: 
+2026-12-17T11:04:47.2783331Z   machinery: true
+2026-12-17T11:04:47.2783734Z   machinery_rowblind: true
+2026-12-17T11:04:47.2784181Z   light: false
+2026-12-17T11:04:47.2784565Z   stand_down: 
+2026-12-17T11:04:47.2784936Z   range_base: 
+2026-12-17T11:04:47.2785333Z   fast_shards: ["1/4","2/4","3/4","4/4"]
+2026-12-17T11:04:47.2791095Z   fast_plan: {"n":4,"s":{"tests/arch_score.py":3,"tests/arch_score_head.py":3,"tests/assistant.py":3,"tests/backtest.py":4,"tests/block_duty.py":2,"tests/boost_drift_replay.py":4,"tests/boost_duration.py":4,"tests/card.mjs":3,"tests/card_drift.mjs":3,"tests/case_select.py":4,"tests/closure.py":2,"tests/config_flow_steps.py":2,"tests/cycle_lane.py":3,"tests/debug_collect.py":2,"tests/deployment_shape.py":3,"tests/doc_claims.py":4,"tests/edge.py":3,"tests/entities.py":1,"tests/env_drift.py":3,"tests/features.py":3,"tests/features_actuation.py":4,"tests/features_cycle.py":2,"tests/features_inputs.py":4,"tests/features_model.py":2,"tests/features_plan.py":2,"tests/features_surface.py":4,"tests/finite_boundary.py":4,"tests/frontend.py":3,"tests/golden.py":3,"tests/guard_pins.py":4,"tests/ha_contract.py":3,"tests/harness_headers.py":2,"tests/layout.py":2,"tests/manual_plan.py":4,"tests/md_tables.mjs":3,"tests/open_meteo.py":3,"tests/optimality.py":4,"tests/plan_view.py":3,"tests/rolling.py":3,"tests/setup_qa_render.mjs":3,"tests/solar_alignment.py":2,"tests/stress.py":2,"tests/structure.py":4,"tests/typing_ruler.py":4,"tests/validate.py":3,"tests/wood_advisor.py":3}}
+2026-12-17T11:04:47.2794722Z ##[endgroup]
+2026-12-17T11:04:47.2795016Z Complete job name: tests / nightly-ha (stable)
+2026-12-17T11:04:47.3339807Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-17T11:04:47.3340345Z with:
+2026-12-17T11:04:47.3340810Z   repository: tvofi/heatpump_optimizer
+2026-12-17T11:04:47.3343038Z   token: ***
+2026-12-17T11:04:47.3343286Z   ssh-strict: true
+2026-12-17T11:04:47.3343541Z   ssh-user: git
+2026-12-17T11:04:47.3343796Z   persist-credentials: true
+2026-12-17T11:04:47.3344075Z   clean: true
+2026-12-17T11:04:47.3344331Z   sparse-checkout-cone-mode: true
+2026-12-17T11:04:47.3344634Z   fetch-depth: 1
+2026-12-17T11:04:47.3344882Z   fetch-tags: false
+2026-12-17T11:04:47.3345134Z   show-progress: true
+2026-12-17T11:04:47.3345394Z   lfs: false
+2026-12-17T11:04:47.3345630Z   submodules: false
+2026-12-17T11:04:47.3345888Z   set-safe-directory: true
+2026-12-17T11:04:47.3346180Z   allow-unsafe-pr-checkout: false
+2026-12-17T11:04:47.3346644Z env:
+2026-12-17T11:04:47.3346879Z   HPO_JOB_GRADES: nothing
+2026-12-17T11:04:47.3347146Z ##[endgroup]
+2026-12-17T11:04:47.5325866Z Syncing repository: tvofi/heatpump_optimizer
+2026-12-17T11:04:47.5326894Z ##[group]Getting Git version info
+2026-12-17T11:04:47.5327332Z Working directory is '/home/runner/work/heatpump_optimizer/heatpump_optimizer'
+2026-12-17T11:04:47.5327945Z [command]/usr/bin/git version
+2026-12-17T11:04:47.5334146Z git version 2.56.1
+2026-12-17T11:04:47.5345768Z ##[endgroup]
+2026-12-17T11:04:47.5352530Z Temporarily overriding HOME='/home/runner/work/_temp/91962322-05bb-4279-af1a-4f05f4ef8df7' before making global git config changes
+2026-12-17T11:04:47.5353314Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T11:04:47.5355610Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-17T11:04:47.5407335Z Deleting the contents of '/home/runner/work/heatpump_optimizer/heatpump_optimizer'
+2026-12-17T11:04:47.5409083Z ##[group]Determining repository object format
+2026-12-17T11:04:47.5410128Z ##[endgroup]
+2026-12-17T11:04:47.5410699Z ##[group]Initializing the repository
+2026-12-17T11:04:47.5412640Z [command]/usr/bin/git init /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-17T11:04:47.5490281Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-17T11:04:47.5491061Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-17T11:04:47.5491573Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-17T11:04:47.5492179Z hint: call:
+2026-12-17T11:04:47.5492406Z hint:
+2026-12-17T11:04:47.5492704Z hint: 	git config --global init.defaultBranch <name>
+2026-12-17T11:04:47.5493039Z hint:
+2026-12-17T11:04:47.5493361Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-17T11:04:47.5493874Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-17T11:04:47.5494396Z hint:
+2026-12-17T11:04:47.5494645Z hint: 	git branch -m <name>
+2026-12-17T11:04:47.5494911Z hint:
+2026-12-17T11:04:47.5495267Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-17T11:04:47.5499221Z Initialized empty Git repository in /home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/
+2026-12-17T11:04:47.5505313Z [command]/usr/bin/git remote add origin https://github.com/tvofi/heatpump_optimizer
+2026-12-17T11:04:47.5546590Z ##[endgroup]
+2026-12-17T11:04:47.5547028Z ##[group]Disabling automatic garbage collection
+2026-12-17T11:04:47.5548736Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-17T11:04:47.5575545Z ##[endgroup]
+2026-12-17T11:04:47.5576204Z ##[group]Setting up auth
+2026-12-17T11:04:47.5576673Z Removing SSH command configuration
+2026-12-17T11:04:47.5579541Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T11:04:47.5606201Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-17T11:04:47.5994750Z Removing HTTP extra header
+2026-12-17T11:04:47.5997935Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T11:04:47.6031285Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-17T11:04:47.6244654Z Removing includeIf entries pointing to credentials config files
+2026-12-17T11:04:47.6249763Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T11:04:47.6277672Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-17T11:04:47.6495306Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e18eeaff-a213-4b8a-bf97-920c238ef349.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-17T11:04:47.6526788Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path /home/runner/work/_temp/git-credentials-e18eeaff-a213-4b8a-bf97-920c238ef349.config
+2026-12-17T11:04:47.7617656Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e18eeaff-a213-4b8a-bf97-920c238ef349.config
+2026-12-17T11:04:47.7659494Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-e18eeaff-a213-4b8a-bf97-920c238ef349.config
+2026-12-17T11:04:47.7692261Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-e18eeaff-a213-4b8a-bf97-920c238ef349.config
+2026-12-17T11:04:47.7760157Z ##[endgroup]
+2026-12-17T11:04:47.7760665Z ##[group]Fetching the repository
+2026-12-17T11:04:47.7765024Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +58661fc41bb6410ca8723453283dbba5732f3c18:refs/remotes/pull/4329/merge
+2026-12-17T11:04:54.0468444Z From https://github.com/tvofi/heatpump_optimizer
+2026-12-17T11:04:54.0470195Z  * [new ref]           58661fc41bb6410ca8723453283dbba5732f3c18 -> pull/4329/merge
+2026-12-17T11:04:54.0473549Z ##[endgroup]
+2026-12-17T11:04:54.0474737Z ##[group]Determining the checkout info
+2026-12-17T11:04:54.0476051Z ##[endgroup]
+2026-12-17T11:04:54.0477029Z [command]/usr/bin/git sparse-checkout disable
+2026-12-17T11:04:54.0523287Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-17T11:04:54.0550090Z ##[group]Checking out the ref
+2026-12-17T11:04:54.0551928Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/4329/merge
+2026-12-17T11:04:55.0719623Z Updating files:  49% (10603/21363)
+2026-12-17T11:04:55.0795868Z Updating files:  50% (10682/21363)
+2026-12-17T11:04:55.1094952Z Updating files:  51% (10896/21363)
+2026-12-17T11:04:55.1343184Z Updating files:  52% (11109/21363)
+2026-12-17T11:04:55.1935769Z Updating files:  53% (11323/21363)
+2026-12-17T11:04:55.1991324Z Updating files:  54% (11537/21363)
+2026-12-17T11:04:55.2042798Z Updating files:  55% (11750/21363)
+2026-12-17T11:04:55.2091433Z Updating files:  56% (11964/21363)
+2026-12-17T11:04:55.2143290Z Updating files:  57% (12177/21363)
+2026-12-17T11:04:55.2203428Z Updating files:  58% (12391/21363)
+2026-12-17T11:04:55.2261079Z Updating files:  59% (12605/21363)
+2026-12-17T11:04:55.2311202Z Updating files:  60% (12818/21363)
+2026-12-17T11:04:55.2361466Z Updating files:  61% (13032/21363)
+2026-12-17T11:04:55.2411451Z Updating files:  62% (13246/21363)
+2026-12-17T11:04:55.2464008Z Updating files:  63% (13459/21363)
+2026-12-17T11:04:55.2523871Z Updating files:  64% (13673/21363)
+2026-12-17T11:04:55.2576974Z Updating files:  65% (13886/21363)
+2026-12-17T11:04:55.2625380Z Updating files:  66% (14100/21363)
+2026-12-17T11:04:55.2673996Z Updating files:  67% (14314/21363)
+2026-12-17T11:04:55.2722710Z Updating files:  68% (14527/21363)
+2026-12-17T11:04:55.2770601Z Updating files:  69% (14741/21363)
+2026-12-17T11:04:55.2817343Z Updating files:  70% (14955/21363)
+2026-12-17T11:04:55.2863336Z Updating files:  71% (15168/21363)
+2026-12-17T11:04:55.2908301Z Updating files:  72% (15382/21363)
+2026-12-17T11:04:55.2954228Z Updating files:  73% (15595/21363)
+2026-12-17T11:04:55.3001838Z Updating files:  74% (15809/21363)
+2026-12-17T11:04:55.3051367Z Updating files:  75% (16023/21363)
+2026-12-17T11:04:55.3099009Z Updating files:  76% (16236/21363)
+2026-12-17T11:04:55.3144829Z Updating files:  77% (16450/21363)
+2026-12-17T11:04:55.3193134Z Updating files:  78% (16664/21363)
+2026-12-17T11:04:55.3242472Z Updating files:  79% (16877/21363)
+2026-12-17T11:04:55.3292886Z Updating files:  80% (17091/21363)
+2026-12-17T11:04:55.3340243Z Updating files:  81% (17305/21363)
+2026-12-17T11:04:55.3388233Z Updating files:  82% (17518/21363)
+2026-12-17T11:04:55.3439802Z Updating files:  83% (17732/21363)
+2026-12-17T11:04:55.3485717Z Updating files:  84% (17945/21363)
+2026-12-17T11:04:55.3534835Z Updating files:  85% (18159/21363)
+2026-12-17T11:04:55.3580438Z Updating files:  86% (18373/21363)
+2026-12-17T11:04:55.3628821Z Updating files:  87% (18586/21363)
+2026-12-17T11:04:55.3677797Z Updating files:  88% (18800/21363)
+2026-12-17T11:04:55.3726082Z Updating files:  89% (19014/21363)
+2026-12-17T11:04:55.3775852Z Updating files:  90% (19227/21363)
+2026-12-17T11:04:55.3824658Z Updating files:  91% (19441/21363)
+2026-12-17T11:04:55.3873328Z Updating files:  92% (19654/21363)
+2026-12-17T11:04:55.3922523Z Updating files:  93% (19868/21363)
+2026-12-17T11:04:55.3970968Z Updating files:  94% (20082/21363)
+2026-12-17T11:04:55.4032137Z Updating files:  95% (20295/21363)
+2026-12-17T11:04:55.4164382Z Updating files:  96% (20509/21363)
+2026-12-17T11:04:55.4294515Z Updating files:  97% (20723/21363)
+2026-12-17T11:04:55.4477219Z Updating files:  98% (20936/21363)
+2026-12-17T11:04:55.4674755Z Updating files:  99% (21150/21363)
+2026-12-17T11:04:55.4675515Z Updating files: 100% (21363/21363)
+2026-12-17T11:04:55.4675716Z Updating files: 100% (21363/21363), done.
+2026-12-17T11:04:55.4790276Z Note: switching to 'refs/remotes/pull/4329/merge'.
+2026-12-17T11:04:55.4790432Z 
+2026-12-17T11:04:55.4790546Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-17T11:04:55.4790819Z changes and commit them, and you can discard any commits you make in this
+2026-12-17T11:04:55.4791074Z state without impacting any branches by switching back to a branch.
+2026-12-17T11:04:55.4791214Z 
+2026-12-17T11:04:55.4791315Z If you want to create a new branch to retain commits you create, you may
+2026-12-17T11:04:55.4791555Z do so (now or later) by using -c with the switch command. Example:
+2026-12-17T11:04:55.4791693Z 
+2026-12-17T11:04:55.4791757Z   git switch -c <new-branch-name>
+2026-12-17T11:04:55.4791858Z 
+2026-12-17T11:04:55.4791914Z Or undo this operation with:
+2026-12-17T11:04:55.4792007Z 
+2026-12-17T11:04:55.4792070Z   git switch -
+2026-12-17T11:04:55.4792143Z 
+2026-12-17T11:04:55.4792265Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-17T11:04:55.4792439Z 
+2026-12-17T11:04:55.4792638Z HEAD is now at 58661fc4 Merge eb6742a0c7e9c74457d2ba8ff38faa32b00619d8 into 2d8a4d093dd1c80de57d256f61254b739e57fd56
+2026-12-17T11:04:55.4860127Z ##[endgroup]
+2026-12-17T11:04:55.4904147Z [command]/usr/bin/git log -1 --format=%H
+2026-12-17T11:04:55.4925383Z 58661fc41bb6410ca8723453283dbba5732f3c18
+2026-12-17T11:04:55.5183667Z Prepare all required actions
+2026-12-17T11:04:55.5184031Z Getting action download info
+2026-12-17T11:04:55.7012286Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-17T11:04:55.7934270Z ##[group]Run ./.github/actions/nightly-ha
+2026-12-17T11:04:55.7934439Z with:
+2026-12-17T11:04:55.7934553Z   image: stable
+2026-12-17T11:04:55.7934674Z   resolve-only: false
+2026-12-17T11:04:55.7934795Z env:
+2026-12-17T11:04:55.7934909Z   HPO_JOB_GRADES: nothing
+2026-12-17T11:04:55.7935041Z ##[endgroup]
+2026-12-17T11:04:55.7972167Z ##[start-action display=Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0;id=__self.__actions_setup-python]
+2026-12-17T11:04:55.8030137Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-17T11:04:55.8030358Z with:
+2026-12-17T11:04:55.8030478Z   python-version: 3.13
+2026-12-17T11:04:55.8030600Z   cache: pip
+2026-12-17T11:04:55.8030774Z   cache-dependency-path: tests/requirements-*.txt
+2026-12-17T11:04:55.8030945Z   check-latest: false
+2026-12-17T11:04:55.8032417Z   token: ***
+2026-12-17T11:04:55.8032588Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-17T11:04:55.8032807Z   update-environment: true
+2026-12-17T11:04:55.8032944Z   allow-prereleases: false
+2026-12-17T11:04:55.8033069Z   freethreaded: false
+2026-12-17T11:04:55.8033185Z env:
+2026-12-17T11:04:55.8033295Z   HPO_JOB_GRADES: nothing
+2026-12-17T11:04:55.8033419Z ##[endgroup]
+2026-12-17T11:04:55.8833523Z ##[group]Installed versions
+2026-12-17T11:04:55.8913255Z Successfully set up CPython (3.13.18)
+2026-12-17T11:04:55.8913661Z ##[endgroup]
+2026-12-17T11:04:55.9486799Z [command]/opt/hostedtoolcache/Python/3.13.18/x64/bin/pip cache dir
+2026-12-17T11:04:57.5067995Z /home/runner/.cache/pip
+2026-12-17T11:04:57.6542742Z Cache hit for: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-2404d815cf0d1449c217e0351b2712cdc95a6e2bee19b2344ffcbabedd66bc60
+2026-12-17T11:04:58.6285977Z Received 59050411 of 59050411 (100.0%), 70.3 MBs/sec
+2026-12-17T11:04:58.6286426Z Cache Size: ~56 MB (59050411 B)
+2026-12-17T11:04:58.6365346Z [command]/usr/bin/tar -xf /home/runner/work/_temp/cb3bdeaf-442e-4a73-823e-3870ba0055e7/cache.tzst -P -C /home/runner/work/heatpump_optimizer/heatpump_optimizer --use-compress-program unzstd
+2026-12-17T11:04:58.6963439Z Cache restored successfully
+2026-12-17T11:04:58.6993618Z Cache restored from key: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-2404d815cf0d1449c217e0351b2712cdc95a6e2bee19b2344ffcbabedd66bc60
+2026-12-17T11:04:58.7111095Z ##[end-action id=__self.__actions_setup-python;outcome=success;conclusion=success;duration_ms=2913]
+2026-12-17T11:04:58.7113338Z ##[start-action display=Install pinned test dependencies;id=__self.__run]
+2026-12-17T11:04:58.7143783Z ##[group]Run pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt -r tests/requirements-nightly-ha.txt
+2026-12-17T11:04:58.7144466Z [36;1mpip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt -r tests/requirements-nightly-ha.txt[0m
+2026-12-17T11:04:58.7177037Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-17T11:04:58.7177230Z env:
+2026-12-17T11:04:58.7177351Z   HPO_JOB_GRADES: nothing
+2026-12-17T11:04:58.7177520Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:04:58.7177758Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-17T11:04:58.7177989Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:04:58.7178199Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:04:58.7178426Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:04:58.7178638Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-17T11:04:58.7178821Z ##[endgroup]
+2026-12-17T11:04:59.7930043Z Collecting aiohappyeyeballs==2.7.1 (from -r tests/requirements-ci.txt (line 28))
+2026-12-17T11:04:59.7938403Z   Using cached aiohappyeyeballs-2.7.1-py3-none-any.whl (15 kB)
+2026-12-17T11:05:00.0795921Z Collecting aiohttp==3.14.5 (from -r tests/requirements-ci.txt (line 31))
+2026-12-17T11:05:00.0807641Z   Using cached aiohttp-3.14.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.9 MB)
+2026-12-17T11:05:00.1032676Z Collecting aiosignal==1.4.0 (from -r tests/requirements-ci.txt (line 193))
+2026-12-17T11:05:00.1041727Z   Using cached aiosignal-1.4.0-py3-none-any.whl (7.5 kB)
+2026-12-17T11:05:00.1242351Z Collecting attrs==26.1.0 (from -r tests/requirements-ci.txt (line 196))
+2026-12-17T11:05:00.1251204Z   Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+2026-12-17T11:05:00.1690178Z Collecting frozenlist==1.8.0 (from -r tests/requirements-ci.txt (line 199))
+2026-12-17T11:05:00.1701560Z   Using cached frozenlist-1.8.0-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (234 kB)
+2026-12-17T11:05:00.1913095Z Collecting idna==3.21 (from -r tests/requirements-ci.txt (line 330))
+2026-12-17T11:05:00.1922147Z   Using cached idna-3.21-py3-none-any.whl (69 kB)
+2026-12-17T11:05:00.3888672Z Collecting multidict==7.2.1 (from -r tests/requirements-ci.txt (line 333))
+2026-12-17T11:05:00.3899618Z   Using cached multidict-7.2.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (516 kB)
+2026-12-17T11:05:00.5046120Z Collecting numpy==2.5.5 (from -r tests/requirements-ci.txt (line 485))
+2026-12-17T11:05:00.5057905Z   Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+2026-12-17T11:05:00.5687972Z Collecting propcache==0.5.4 (from -r tests/requirements-ci.txt (line 552))
+2026-12-17T11:05:00.5697415Z   Using cached propcache-0.5.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (234 kB)
+2026-12-17T11:05:00.6046586Z Collecting pyyaml==6.0.4 (from -r tests/requirements-ci.txt (line 691))
+2026-12-17T11:05:00.6054887Z   Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (838 kB)
+2026-12-17T11:05:00.6790150Z Collecting scipy==1.18.1 (from -r tests/requirements-ci.txt (line 767))
+2026-12-17T11:05:00.6800342Z   Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+2026-12-17T11:05:00.7376315Z Collecting threadpoolctl==3.8.0 (from -r tests/requirements-ci.txt (line 829))
+2026-12-17T11:05:00.7384639Z   Using cached threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+2026-12-17T11:05:00.7593863Z Collecting voluptuous==0.16.0 (from -r tests/requirements-ci.txt (line 832))
+2026-12-17T11:05:00.7602287Z   Using cached voluptuous-0.16.0-py3-none-any.whl (31 kB)
+2026-12-17T11:05:00.9235649Z Collecting yarl==1.25.1 (from -r tests/requirements-ci.txt (line 835))
+2026-12-17T11:05:00.9246283Z   Using cached yarl-1.25.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (117 kB)
+2026-12-17T11:05:00.9536124Z Collecting py-spy==0.4.4 (from -r tests/requirements-nightly-ha.txt (line 7))
+2026-12-17T11:05:01.0179187Z   Downloading py_spy-0.4.4-py2.py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl (3.0 MB)
+2026-12-17T11:05:01.1061274Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 53.8 MB/s  0:00:00
+2026-12-17T11:05:01.2816881Z Installing collected packages: py-spy, voluptuous, threadpoolctl, pyyaml, propcache, numpy, multidict, idna, frozenlist, attrs, aiohappyeyeballs, yarl, scipy, aiosignal, aiohttp
+2026-12-17T11:05:05.8723035Z 
+2026-12-17T11:05:05.8749470Z 
+2026-12-17T11:05:05.8750100Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+2026-12-17T11:05:05.8750511Z [notice] To update, run: pip install --upgrade pip
+2026-12-17T11:05:05.8751401Z Successfully installed aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 attrs-26.1.0 frozenlist-1.8.0 idna-3.21 multidict-7.2.1 numpy-2.5.5 propcache-0.5.4 py-spy-0.4.4 pyyaml-6.0.4 scipy-1.18.1 threadpoolctl-3.8.0 voluptuous-0.16.0 yarl-1.25.1
+2026-12-17T11:05:05.9726139Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=7261]
+2026-12-17T11:05:05.9729917Z ##[start-action display=Resolve the Home Assistant image tag;id=__self.tag]
+2026-12-17T11:05:05.9746280Z ##[group]Run if [ "$IMAGE" = floor ]; then
+2026-12-17T11:05:05.9746494Z [36;1mif [ "$IMAGE" = floor ]; then[0m
+2026-12-17T11:05:05.9746740Z [36;1m  tag=$(python3 -c 'import json; print(json.load(open("hacs.json"))["homeassistant"])')[0m
+2026-12-17T11:05:05.9746982Z [36;1m  version=$tag[0m
+2026-12-17T11:05:05.9747110Z [36;1melse[0m
+2026-12-17T11:05:05.9747281Z [36;1m  # A moving tag is pinned to the release it carries now, so the run[0m
+2026-12-17T11:05:05.9747680Z [36;1m  # tests the version the change gate recorded; unreadable, the arm[0m
+2026-12-17T11:05:05.9747937Z [36;1m  # runs the moving tag and the gate reads the version as unresolved.[0m
+2026-12-17T11:05:05.9748165Z [36;1m  version=$(docker buildx imagetools inspect \[0m
+2026-12-17T11:05:05.9748406Z [36;1m    "homeassistant/home-assistant:$IMAGE" --format '{{json .Image}}' \[0m
+2026-12-17T11:05:05.9748627Z [36;1m    2>/dev/null | python3 -c '[0m
+2026-12-17T11:05:05.9748780Z [36;1mimport json, sys[0m
+2026-12-17T11:05:05.9749115Z [36;1mimg = json.load(sys.stdin)[0m
+2026-12-17T11:05:05.9749319Z [36;1mimg = img.get("linux/amd64", img) if "config" not in img else img[0m
+2026-12-17T11:05:05.9749580Z [36;1mprint((img.get("config") or {}).get("Labels", {}).get("io.hass.version", ""))[0m
+2026-12-17T11:05:05.9749797Z [36;1m' 2>/dev/null || true)[0m
+2026-12-17T11:05:05.9749941Z [36;1m  tag=${version:-$IMAGE}[0m
+2026-12-17T11:05:05.9750081Z [36;1mfi[0m
+2026-12-17T11:05:05.9750212Z [36;1mecho "tag=$tag" >> "$GITHUB_OUTPUT"[0m
+2026-12-17T11:05:05.9750391Z [36;1mecho "version=$version" >> "$GITHUB_OUTPUT"[0m
+2026-12-17T11:05:05.9750640Z [36;1mecho "Home Assistant image for the $IMAGE arm: $tag (version ${version:-unresolved})"[0m
+2026-12-17T11:05:05.9777802Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-17T11:05:05.9777992Z env:
+2026-12-17T11:05:05.9778115Z   HPO_JOB_GRADES: nothing
+2026-12-17T11:05:05.9778287Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:05:05.9778525Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-17T11:05:05.9778757Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:05:05.9779048Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:05:05.9779265Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:05:05.9779485Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-17T11:05:05.9779663Z   IMAGE: stable
+2026-12-17T11:05:05.9779790Z ##[endgroup]
+2026-12-17T11:05:07.2374625Z Home Assistant image for the stable arm: 2026.12.2 (version 2026.12.2)
+2026-12-17T11:05:07.2395981Z ##[end-action id=__self.tag;outcome=success;conclusion=success;duration_ms=1266]
+2026-12-17T11:05:07.2399866Z ##[start-action display=Pull the Home Assistant image;id=__self.__run_2]
+2026-12-17T11:05:07.2427973Z ##[group]Run docker pull "homeassistant/home-assistant:2026.12.2"
+2026-12-17T11:05:07.2428241Z [36;1mdocker pull "homeassistant/home-assistant:2026.12.2"[0m
+2026-12-17T11:05:07.2472594Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-17T11:05:07.2472820Z env:
+2026-12-17T11:05:07.2472950Z   HPO_JOB_GRADES: nothing
+2026-12-17T11:05:07.2473132Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:05:07.2473382Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-17T11:05:07.2473616Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:05:07.2473845Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:05:07.2474060Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:05:07.2474282Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-17T11:05:07.2474466Z ##[endgroup]
+2026-12-17T11:05:07.7140720Z 2026.12.2: Pulling from homeassistant/home-assistant
+2026-12-17T11:05:07.9005122Z 58f8bbd667af: Pulling fs layer
+2026-12-17T11:05:07.9005788Z d2b3247c142d: Pulling fs layer
+2026-12-17T11:05:07.9006449Z c61f29d0cf9d: Pulling fs layer
+2026-12-17T11:05:07.9009872Z 485f847604dd: Pulling fs layer
+2026-12-17T11:05:07.9010229Z 5d3fb502462f: Pulling fs layer
+2026-12-17T11:05:07.9010499Z eada44f75bd5: Pulling fs layer
+2026-12-17T11:05:07.9010832Z 4baf59272ebf: Pulling fs layer
+2026-12-17T11:05:07.9011165Z 7912dfab5c78: Pulling fs layer
+2026-12-17T11:05:07.9011443Z 2c1ce468d9f3: Pulling fs layer
+2026-12-17T11:05:07.9011708Z 2c1ce468d9f3: Pulling fs layer
+2026-12-17T11:05:07.9011977Z 40fe0e668970: Pulling fs layer
+2026-12-17T11:05:07.9012518Z ac22de5c38e4: Pulling fs layer
+2026-12-17T11:05:07.9012857Z ebb9d8cd1105: Pulling fs layer
+2026-12-17T11:05:07.9013224Z cf3dc8b65610: Pulling fs layer
+2026-12-17T11:05:07.9013611Z 9e0f9e23266a: Pulling fs layer
+2026-12-17T11:05:07.9013913Z 97922b52c6bc: Pulling fs layer
+2026-12-17T11:05:07.9014194Z 954ffdb141ce: Pulling fs layer
+2026-12-17T11:05:07.9014461Z cee064b2b891: Pulling fs layer
+2026-12-17T11:05:07.9014761Z 67d737b13e10: Pulling fs layer
+2026-12-17T11:05:07.9015113Z 7b2afbe6e628: Pulling fs layer
+2026-12-17T11:05:07.9015452Z 6f6d00869972: Pulling fs layer
+2026-12-17T11:05:07.9015716Z 80f7fda3d5ea: Pulling fs layer
+2026-12-17T11:05:09.4778162Z d2b3247c142d: Download complete
+2026-12-17T11:05:09.4779522Z 5d3fb502462f: Download complete
+2026-12-17T11:05:09.4779805Z c61f29d0cf9d: Download complete
+2026-12-17T11:05:09.4780098Z 4baf59272ebf: Download complete
+2026-12-17T11:05:09.4782629Z cee064b2b891: Download complete
+2026-12-17T11:05:09.4784478Z 58f8bbd667af: Download complete
+2026-12-17T11:05:09.4786511Z 2c1ce468d9f3: Download complete
+2026-12-17T11:05:09.4787896Z 97922b52c6bc: Download complete
+2026-12-17T11:05:09.6775368Z 7912dfab5c78: Download complete
+2026-12-17T11:05:09.7771522Z 40fe0e668970: Download complete
+2026-12-17T11:05:09.7772471Z eada44f75bd5: Download complete
+2026-12-17T11:05:09.7776160Z 485f847604dd: Download complete
+2026-12-17T11:05:09.7777784Z 80f7fda3d5ea: Download complete
+2026-12-17T11:05:09.8791149Z cf3dc8b65610: Download complete
+2026-12-17T11:05:09.8795605Z 954ffdb141ce: Download complete
+2026-12-17T11:05:09.8798799Z 67d737b13e10: Download complete
+2026-12-17T11:05:09.9767312Z 6f6d00869972: Download complete
+2026-12-17T11:05:09.9768081Z 9e0f9e23266a: Download complete
+2026-12-17T11:05:09.9770121Z ac22de5c38e4: Download complete
+2026-12-17T11:05:10.1770968Z 44136fa355b3: Already exists
+2026-12-17T11:05:10.5775056Z ebb9d8cd1105: Download complete
+2026-12-17T11:05:10.5964913Z 6f6d00869972: Pull complete
+2026-12-17T11:05:10.6763649Z 1ca46e3264e0: Download complete
+2026-12-17T11:05:10.9774677Z d2b3247c142d: Pull complete
+2026-12-17T11:05:11.6840214Z 485f847604dd: Pull complete
+2026-12-17T11:05:13.1017294Z eada44f75bd5: Pull complete
+2026-12-17T11:05:13.1776185Z 7b2afbe6e628: Download complete
+2026-12-17T11:05:13.1800541Z cee064b2b891: Pull complete
+2026-12-17T11:05:13.1808455Z 58f8bbd667af: Pull complete
+2026-12-17T11:05:13.1843369Z 7912dfab5c78: Pull complete
+2026-12-17T11:05:13.1885596Z ac22de5c38e4: Pull complete
+2026-12-17T11:05:13.2789585Z 5d3fb502462f: Pull complete
+2026-12-17T11:05:13.2800581Z c61f29d0cf9d: Pull complete
+2026-12-17T11:05:13.2807065Z 4baf59272ebf: Pull complete
+2026-12-17T11:05:13.2820491Z 2c1ce468d9f3: Pull complete
+2026-12-17T11:05:13.2821836Z 97922b52c6bc: Pull complete
+2026-12-17T11:05:13.2828437Z 40fe0e668970: Pull complete
+2026-12-17T11:05:13.2845409Z cf3dc8b65610: Pull complete
+2026-12-17T11:05:14.2802602Z 9e0f9e23266a: Pull complete
+2026-12-17T11:05:14.2816517Z ebb9d8cd1105: Pull complete
+2026-12-17T11:05:22.4792367Z 7b2afbe6e628: Pull complete
+2026-12-17T11:05:26.9777730Z 80f7fda3d5ea: Pull complete
+2026-12-17T11:05:28.4769993Z 954ffdb141ce: Pull complete
+2026-12-17T11:05:28.5048761Z 67d737b13e10: Pull complete
+2026-12-17T11:05:28.5049318Z Digest: sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d
+2026-12-17T11:05:28.5050519Z Status: Downloaded newer image for homeassistant/home-assistant:2026.12.2
+2026-12-17T11:05:28.5057418Z docker.io/homeassistant/home-assistant:2026.12.2
+2026-12-17T11:05:28.5095076Z ##[end-action id=__self.__run_2;outcome=success;conclusion=success;duration_ms=21269]
+2026-12-17T11:05:28.5097981Z ##[start-action display=Run the integration inside Home Assistant;id=__self.__run_3]
+2026-12-17T11:05:28.5156028Z ##[group]Run python tests/nightly_ha.py \
+2026-12-17T11:05:28.5156331Z [36;1mpython tests/nightly_ha.py \[0m
+2026-12-17T11:05:28.5156631Z [36;1m  --image "homeassistant/home-assistant:2026.12.2"[0m
+2026-12-17T11:05:28.5192277Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-17T11:05:28.5192727Z env:
+2026-12-17T11:05:28.5192863Z   HPO_JOB_GRADES: nothing
+2026-12-17T11:05:28.5193159Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:05:28.5193449Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-17T11:05:28.5193769Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:05:28.5194134Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:05:28.5194476Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:05:28.5194834Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-17T11:05:28.5195150Z ##[endgroup]
+2026-12-17T11:05:30.3237437Z $ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v /tmp/nightly-ha-pjjvjz3j/config:/config -v /tmp/nightly-ha-pjjvjz3j/opt:/opt/hpo:ro --entrypoint python3 homeassistant/home-assistant:2026.12.2 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0
+2026-12-17T11:06:03.4191029Z $ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v /tmp/nightly-ha-a3e-vdihvn6d/config:/config -v /tmp/nightly-ha-a3e-vdihvn6d/opt:/opt/hpo:ro --entrypoint python3 homeassistant/home-assistant:2026.12.2 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --a3e-only
+2026-12-17T11:06:14.4092352Z $ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v /tmp/nightly-ha-hb-667b_9aj/config:/config -v /tmp/nightly-ha-hb-667b_9aj/opt:/opt/hpo:ro --cap-add SYS_PTRACE --entrypoint python3 homeassistant/home-assistant:2026.12.2 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+2026-12-17T11:06:41.5782012Z   ok   run:driver_reported  [1 result markers in the container's output]
+2026-12-17T11:06:41.5783999Z --- inside the container ---
+2026-12-17T11:06:41.5784450Z   ok   shape:package_at_config_path  [/config/custom_components/heatpump_optimizer is not an integration]
+2026-12-17T11:06:41.5785021Z   ok   shape:no_tests_sibling  [a tests/ sibling puts _worker_env on the branch no install takes]
+2026-12-17T11:06:41.5785615Z   ok   shape:inherited_pythonpath_cannot_mask  [inherited PYTHONPATH already resolves custom_components: []]
+2026-12-17T11:06:41.5785940Z   ok   contract:real_provider  [exit 0; ack
+2026-12-17T11:06:41.5786193Z   ok   helpers.entity.Entity: every platform entity base resolves entity_category
+2026-12-17T11:06:41.5786453Z   ok   walker refuses a NumberSelector built outside _number
+2026-12-17T11:06:41.5786655Z   ok   walker accepts _number and _widen_to_fit
+2026-12-17T11:06:41.5786834Z   ok   walker refuses _number that omits mode
+2026-12-17T11:06:41.5787020Z   ok   walker refuses description={advanced: True}
+2026-12-17T11:06:41.5787252Z   ok   contract:stub_provider  [exit 0; ator.REQUEST_REFRESH_DEFAULT_COOLDOWN
+2026-12-17T11:06:41.5787498Z   ok   walker refuses a NumberSelector built outside _number
+2026-12-17T11:06:41.5787694Z   ok   walker accepts _number and _widen_to_fit
+2026-12-17T11:06:41.5787874Z   ok   walker refuses _number that omits mode
+2026-12-17T11:06:41.5788060Z   ok   walker refuses description={advanced: True}
+2026-12-17T11:06:41.5788253Z   ok   the two reports are one stub run and one real run
+2026-12-17T11:06:41.5788550Z   ok   every member of components.binary_sensor.BinarySensorDeviceClass exists upstream with the same value
+2026-12-17T11:06:41.5789431Z   ok   every member of components.climate.ClimateEntityFeature exists upstream with the same value
+2026-12-17T11:06:41.5789778Z   ok   every member of components.climate.HVACAction exists upstream with the same value
+2026-12-17T11:06:41.5790087Z   ok   every member of components.climate.HVACMode exists upstream with the same value
+2026-12-17T11:06:41.5790361Z   ok   components.diagnostics.REDACTED equals upstream's
+2026-12-17T11:06:41.5790613Z   ok   every entry of components.sensor.DEVICE_CLASS_STATE_CLASSES matches upstream's
+2026-12-17T11:06:41.5790943Z   ok   every member of components.sensor.NON_NUMERIC_DEVICE_CLASSES exists upstream with the same value
+2026-12-17T11:06:41.5791416Z   ok   every member of components.sensor.SensorDeviceClass exists upstream with the same value
+2026-12-17T11:06:41.5791753Z   ok   every member of components.sensor.SensorStateClass exists upstream with the same value
+2026-12-17T11:06:41.5792075Z   ok   every member of config_entries.ConfigEntryState exists upstream with the same value
+2026-12-17T11:06:41.5792342Z   ok   config_entries.SOURCE_RECONFIGURE equals upstream's
+2026-12-17T11:06:41.5792571Z   ok   every member of const.Platform exists upstream with the same value
+2026-12-17T11:06:41.5792827Z   ok   every member of const.units exists upstream with the same value
+2026-12-17T11:06:41.5793089Z   ok   every member of core.SupportsResponse exists upstream with the same value
+2026-12-17T11:06:41.5793403Z   ok   every member of helpers.device_registry.DeviceEntryType exists upstream with the same value
+2026-12-17T11:06:41.5793731Z   ok   every member of helpers.entity.EntityCategory exists upstream with the same value
+2026-12-17T11:06:41.5794055Z   ok   every member of helpers.issue_registry.IssueSeverity exists upstream with the same value
+2026-12-17T11:06:41.5794434Z   ok   every member of helpers.selector.NumberSelectorMode exists upstream with the same value
+2026-12-17T11:06:41.5794773Z   ok   every member of helpers.selector.SelectSelectorMode exists upstream with the same value
+2026-12-17T11:06:41.5795108Z   ok   every member of helpers.selector.TextSelectorType exists upstream with the same value
+2026-12-17T11:06:41.5795402Z   ok   helpers.storage: how a stored document decodes equals upstream's
+2026-12-17T11:06:41.5795802Z   ok   contract:probes_agree  [exit 0; ity component. nightly_ha.py reaches it through the real package to resolve an entity object; no lane here needs one.
+2026-12-17T11:06:41.5796175Z   ok   ha:home_assistant_is_real  [bootstrap returned None]
+2026-12-17T11:06:41.5796376Z   ok   ha:core_running  [core state is RUNNING]
+2026-12-17T11:06:41.5796601Z   ok   entry:loaded  [entry state is ConfigEntryState.LOADED (reason: None)]
+2026-12-17T11:06:41.5796845Z   ok   a6:loaded  [entry loaded after corrupt stores]
+2026-12-17T11:06:41.5797031Z   ok   a6:list  [corrupt payload dropped]
+2026-12-17T11:06:41.5797198Z   ok   a6:string  [corrupt payload dropped]
+2026-12-17T11:06:41.5797364Z   ok   a6:number  [corrupt payload dropped]
+2026-12-17T11:06:41.5797542Z   ok   a12:migrates  [after=7 expected=7]
+2026-12-17T11:06:41.5797725Z   ok   a13:currency  [coordinator='EUR' instance='EUR']
+2026-12-17T11:06:41.5798045Z   ok   entities:registered  [56 enabled entities across ['binary_sensor', 'button', 'climate', 'datetime', 'sensor', 'switch']]
+2026-12-17T11:06:41.5798448Z   ok   entities:coordinator_healthy  [last_update_success is False: every entity is unavailable at once]
+2026-12-17T11:06:41.5798780Z   ..   84 registered, 28 disabled by default, 9 unavailable, 9 of those self-gated
+2026-12-17T11:06:41.5799266Z   ok   entities:none_unavailable_by_coordinator  [0 unavailable without gating themselves: []]
+2026-12-17T11:06:41.5799582Z   ok   a3:roster  [84 registered, 84 in the committed collect() roster; missing=[]; extra=[]]
+2026-12-17T11:06:41.5799830Z   ok   a3:orjson  [0 failed HA json_bytes]
+2026-12-17T11:06:41.5799995Z   ok   a3:finite  [0 non-finite]
+2026-12-17T11:06:41.5800174Z   ok   a3:device_class_state_class  [0 forbidden pair(s)]
+2026-12-17T11:06:41.5800484Z   ok   a10:no_credential  [no demanded token in payload]
+2026-12-17T11:06:41.5800697Z   ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
+2026-12-17T11:06:41.5800960Z   ok   a16:debug_inline  [the download 8063634B against the 8388608B cap; 63391 row(s) inline]
+2026-12-17T11:06:41.5801259Z   ok   a16:debug_capped  [bundle 9339595B against the 8388608B cap; the download 36778B]
+2026-12-17T11:06:41.5801533Z   ok   plan:optimization_result  [no solve completed; solve_failures=0]
+2026-12-17T11:06:41.5801846Z   ok   plan:last_optimization_published  [the payload's last_optimization is the repair notice's em-dash]
+2026-12-17T11:06:41.5803407Z   ok   plan:current_action_published  [current_action={'power': 0.5, 'setpoint': 19.0, 'mode': 'eco', 'price': 0.75, 'power_normalized': 0.0, 'heat_pump_on': True, 'displace_value': -3.3, 'space_reason': 'scheduled', 'dhw_reason': None, 'why_now': {'t': '2026-12-17T12:00:00+01:00', 'drivers': [{'code': 'price_rank', 'direction': 'run', 'weight': 100.0}, {'code': 'comfort_floor', 'direction': 'neutral', 'weight': 0.0}, {'code': 'mold_guard', 'direction': 'neutral', 'weight': 0.0}, {'code': 'away', 'direction': 'neutral', 'weight': 0.0}, {'code': 'forecast', 'direction': 'neutral', 'weight': 0.0}]}, 'upper_setpoint': 19.0, 'lower_setpoint': 19.0, 'solar_gain_kw': 0.0, 'stored_kw_th': -0.8750037599672851, 'comfort_kw': 0.00011452148437499485, 'steady_cop': 3.15, 'baseline_kw': 0.7824152942404473, 'solar_reduction_factor': np.float64(1.0), 'wind_anticipation_factor': 1.02, 'pre_heat_urgency': np.float64(0.07)}]
+2026-12-17T11:06:41.5805259Z   ok   plan:setpoints_non_empty  [96 setpoints in the plan]
+2026-12-17T11:06:41.5805767Z   ok   plan:no_solve_repair  [solve-route repairs raised: []; everything raised: ['lower_floor_modelled']]
+2026-12-17T11:06:41.5806337Z   ok   a4:bridged  [bridged: last_update_success=True, price_feed_stale raised, 47 entities available]
+2026-12-17T11:06:41.5806828Z   ok   a4:failed  [last_update_success=False]
+2026-12-17T11:06:41.5807097Z   ok   a4:unavailable  [56 unavailable]
+2026-12-17T11:06:41.5807361Z   ok   a4:buttons  [7 button(s) unavailable]
+2026-12-17T11:06:41.5807632Z   ok   a4:no_stale  [52 pre-break value(s) gone]
+2026-12-17T11:06:41.5807959Z   ok   a4:recovered  [recovered 47 after last_update_success=True]
+2026-12-17T11:06:41.5808338Z   ok   a5:pages_ok  [30 step(s) save-or-menu]
+2026-12-17T11:06:41.5808627Z   ok   a5:byte_unchanged  [5800B identical]
+2026-12-17T11:06:41.5809217Z   ok   a5:service_examples  [10 example(s) accepted]
+2026-12-17T11:06:41.5809516Z   ok   a5:service_bounds  [98 bound(s) accepted]
+2026-12-17T11:06:41.5809818Z   ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+2026-12-17T11:06:41.5810143Z   ok   a9:roster_unchanged  [84 id(s) unchanged]
+2026-12-17T11:06:41.5810501Z   FAIL a9:no_growth  [ceiling tasks=1 listeners=93 stop=57; max t/l/s=3/93/57]
+2026-12-17T11:06:41.5810850Z   ok   a11:invalid  [service raised]
+2026-12-17T11:06:41.5811099Z   ok   a11:no_entry  [service raised]
+2026-12-17T11:06:41.5811395Z   ok   a11:run_failed  [service raised]
+2026-12-17T11:06:41.5811739Z   ok   a8:already_configured  [duplicate setup aborted as 'already_configured']
+2026-12-17T11:06:41.5812207Z   ok   a8:register_once  [18 registered after two entries; catalog 18; extra=[]; missing=[]]
+2026-12-17T11:06:41.5812678Z   ok   a8:deregister  [18 registered after unload; catalog 18; extra=[]; missing=[]]
+2026-12-17T11:06:41.5812992Z   ok   a3:no_constructor_defaults  [0 constructor default(s) published as available]
+2026-12-17T11:06:41.5813243Z   ..   hb:positive_control| stall >= 252 ms; loop thread:
+2026-12-17T11:06:41.5813486Z   ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3723, in <module>
+2026-12-17T11:06:41.5813762Z   ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3719, in main
+2026-12-17T11:06:41.5814039Z   ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3106, in _run_inside
+2026-12-17T11:06:41.5814669Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+2026-12-17T11:06:41.5815198Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+2026-12-17T11:06:41.5815775Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+2026-12-17T11:06:41.5816385Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+2026-12-17T11:06:41.5816964Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2064, in _run_once
+2026-12-17T11:06:41.5817310Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/events.py", line 94, in _run
+2026-12-17T11:06:41.5817973Z   ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 2025, in _hb_spin
+2026-12-17T11:06:41.5818197Z   ..   hb:positive_control| sampler rc=0:
+2026-12-17T11:06:41.5818359Z   ..   hb:positive_control| Thread 53
+2026-12-17T11:06:41.5818615Z   ..   hb:positive_control|     _PollLikeSelector.select (/usr/local/lib/python3.14/selectors.py:398)
+2026-12-17T11:06:41.5819444Z   ..   hb:positive_control|     Popen._communicate (/usr/local/lib/python3.14/subprocess.py:2153)
+2026-12-17T11:06:41.5819951Z   ..   hb:positive_control|     Popen.communicate (/usr/local/lib/python3.14/subprocess.py:1221)
+2026-12-17T11:06:41.5820402Z   ..   hb:positive_control|     run (/usr/local/lib/python3.14/subprocess.py:557)
+2026-12-17T11:06:41.5820833Z   ..   hb:positive_control|     LoopHeartbeat.dump (/opt/hpo/nightly_ha.py:2093)
+2026-12-17T11:06:41.5821256Z   ..   hb:positive_control|     LoopHeartbeat._watch (/opt/hpo/nightly_ha.py:2078)
+2026-12-17T11:06:41.5821617Z   ..   hb:positive_control| Thread 41
+2026-12-17T11:06:41.5821879Z   ..   hb:positive_control| Thread 42
+2026-12-17T11:06:41.5822388Z   ..   hb:positive_control|     _ChannelShutdownManager._run_safe_shutdown_loop (/usr/local/lib/python3.14/site-packages/pycares/__init__.py:445)
+2026-12-17T11:06:41.5822823Z   ..   hb:positive_control| Thread 18
+2026-12-17T11:06:41.5823068Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5823383Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5823611Z   ..   hb:positive_control| Thread 17
+2026-12-17T11:06:41.5823846Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5824150Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5824378Z   ..   hb:positive_control| Thread 16
+2026-12-17T11:06:41.5824617Z   ..   hb:positive_control|     EpollSelector.select (/usr/local/lib/python3.14/selectors.py:452)
+2026-12-17T11:06:41.5824971Z   ..   hb:positive_control|     _reply_ready (/config/custom_components/heatpump_optimizer/coordinator.py:2017)
+2026-12-17T11:06:41.5825337Z   ..   hb:positive_control|     _read_reply (/config/custom_components/heatpump_optimizer/coordinator.py:2085)
+2026-12-17T11:06:41.5825708Z   ..   hb:positive_control|     _run_in_process (/config/custom_components/heatpump_optimizer/coordinator.py:2144)
+2026-12-17T11:06:41.5826077Z   ..   hb:positive_control|     WorkerContext.run (/usr/local/lib/python3.14/concurrent/futures/thread.py:73)
+2026-12-17T11:06:41.5826428Z   ..   hb:positive_control|     _WorkItem.run (/usr/local/lib/python3.14/concurrent/futures/thread.py:86)
+2026-12-17T11:06:41.5826767Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:119)
+2026-12-17T11:06:41.5827075Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5827299Z   ..   hb:positive_control| Thread 15
+2026-12-17T11:06:41.5827532Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5827843Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5828175Z   ..   hb:positive_control| Thread 14
+2026-12-17T11:06:41.5828411Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5828718Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5829077Z   ..   hb:positive_control| Thread 12
+2026-12-17T11:06:41.5829315Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5829619Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5829847Z   ..   hb:positive_control| Thread 11
+2026-12-17T11:06:41.5830163Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5830466Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5830691Z   ..   hb:positive_control| Thread 10
+2026-12-17T11:06:41.5830934Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5831238Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5831466Z   ..   hb:positive_control| Thread 9
+2026-12-17T11:06:41.5831721Z   ..   hb:positive_control|     QueueListener.dequeue (/usr/local/lib/python3.14/logging/handlers.py:1568)
+2026-12-17T11:06:41.5832085Z   ..   hb:positive_control|     QueueListener._monitor (/usr/local/lib/python3.14/logging/handlers.py:1622)
+2026-12-17T11:06:41.5832344Z   ..   hb:positive_control| Thread 8
+2026-12-17T11:06:41.5832580Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5832894Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5833119Z   ..   hb:positive_control| Thread 7
+2026-12-17T11:06:41.5833366Z   ..   hb:positive_control|     _PollLikeSelector.select (/usr/local/lib/python3.14/selectors.py:398)
+2026-12-17T11:06:41.5833711Z   ..   hb:positive_control|     BaseServer.serve_forever (/usr/local/lib/python3.14/socketserver.py:235)
+2026-12-17T11:06:41.5833973Z   ..   hb:positive_control| Thread 1
+2026-12-17T11:06:41.5834168Z   ..   hb:positive_control|     _hb_spin (/opt/hpo/nightly_ha.py:2022)
+2026-12-17T11:06:41.5834513Z   ok   hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+2026-12-17T11:06:41.5834921Z   ok   hb:untouched_exit  [max gap 1.9 ms over 2796 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+2026-12-17T11:06:41.5835284Z   ok   hb:changed_save  [max gap 21.9 ms over 4630 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+2026-12-17T11:06:41.5835628Z   ok   hb:menu_saves  [max gap 14.2 ms over 3688 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+2026-12-17T11:06:41.5835892Z   FAIL run:exit_status  [the container exited 1]
+2026-12-17T11:06:41.5836084Z   ok   log:no_module_not_found  [0 line(s)]
+2026-12-17T11:06:41.5836251Z   ok   log:no_worker_exit  [0 line(s)]
+2026-12-17T11:06:41.5836417Z   ok   log:no_deprecated_member  [0 line(s)]
+2026-12-17T11:06:41.5836639Z   ok   log:no_integration_traceback  [0 traceback(s) naming heatpump_optimizer]
+2026-12-17T11:06:41.5836916Z   ok   log:blocking_report_parsed  [0 report(s) blame this package, 0 unparsed]
+2026-12-17T11:06:41.5837166Z   ok   log:no_new_blocking_call  [0 offender(s) seen; new: []]
+2026-12-17T11:06:41.5837396Z   ok   log:blocking_pin_not_stale  [0 pinned; fixed but still pinned: []]
+2026-12-17T11:06:41.5837882Z   ok   log:blocking_positive_control  [1 report(s) inside the probe window: [('import_module', 'custom_components/heatpump_optimizer/__init__.py', 'return importlib.import_module(f".{module}", __package__)')]]
+2026-12-17T11:06:41.5838353Z   ok   run:all_checks_ran  [66 of 66 ran; missing: []; undeclared: []]
+2026-12-17T11:06:41.5838498Z 
+2026-12-17T11:06:41.5838565Z --- container output ---
+2026-12-17T11:06:41.5838811Z .heat_pump_optimizer_cost_baseline = 25.82
+2026-12-17T11:06:41.5839180Z        sensor.heat_pump_optimizer_cost_contract_comparison = <no state>
+2026-12-17T11:06:41.5839428Z        sensor.heat_pump_optimizer_cost_current_electricity_price = 0.75
+2026-12-17T11:06:41.5839665Z        sensor.heat_pump_optimizer_cost_monthly_peak_power = <no state>
+2026-12-17T11:06:41.5839899Z        sensor.heat_pump_optimizer_cost_power_headroom = <no state>
+2026-12-17T11:06:41.5840121Z        sensor.heat_pump_optimizer_cost_predicted = 9.23
+2026-12-17T11:06:41.5840322Z        sensor.heat_pump_optimizer_dhw_cost = <no state>
+2026-12-17T11:06:41.5840599Z        sensor.heat_pump_optimizer_dhw_energy = <no state>
+2026-12-17T11:06:41.5840812Z        sensor.heat_pump_optimizer_dhw_heating_cost = <no state>
+2026-12-17T11:06:41.5841043Z        sensor.heat_pump_optimizer_dhw_heating_schedule = <no state>
+2026-12-17T11:06:41.5841271Z        sensor.heat_pump_optimizer_dhw_heavy_day_demand = <no state>
+2026-12-17T11:06:41.5841497Z        sensor.heat_pump_optimizer_dhw_mixed_water = <no state>
+2026-12-17T11:06:41.5841717Z        sensor.heat_pump_optimizer_dhw_setpoint_advisor = <no state>
+2026-12-17T11:06:41.5841943Z        sensor.heat_pump_optimizer_dhw_temperature = <no state>
+2026-12-17T11:06:41.5842157Z        sensor.heat_pump_optimizer_ecl110_displace = <no state>
+2026-12-17T11:06:41.5842389Z        sensor.heat_pump_optimizer_ecl110_effective_displace = <no state>
+2026-12-17T11:06:41.5842647Z        sensor.heat_pump_optimizer_floor_heating_return_temperature = <no state>
+2026-12-17T11:06:41.5842891Z        sensor.heat_pump_optimizer_heat_pump_action = eco
+2026-12-17T11:06:41.5843123Z        sensor.heat_pump_optimizer_indoor_temperature_optimizer = unavailable
+2026-12-17T11:06:41.5843374Z        sensor.heat_pump_optimizer_indoor_temperature_predicted = 20.89
+2026-12-17T11:06:41.5843629Z        sensor.heat_pump_optimizer_last_optimization = 2026-12-17T11:05:48+00:00
+2026-12-17T11:06:41.5843875Z        sensor.heat_pump_optimizer_learning_comfort_weight = 5.0
+2026-12-17T11:06:41.5844098Z        sensor.heat_pump_optimizer_learning_estimated_cop = 3.15
+2026-12-17T11:06:41.5844320Z        sensor.heat_pump_optimizer_learning_model_status = learning
+2026-12-17T11:06:41.5844555Z        sensor.heat_pump_optimizer_learning_observed_cop = unavailable
+2026-12-17T11:06:41.5844787Z        sensor.heat_pump_optimizer_lifetime_cost_total_heating = 0.0
+2026-12-17T11:06:41.5845018Z        sensor.heat_pump_optimizer_lifetime_space_heating_cost = 0.0
+2026-12-17T11:06:41.5845248Z        sensor.heat_pump_optimizer_lifetime_space_heating_energy = 0.0
+2026-12-17T11:06:41.5845480Z        sensor.heat_pump_optimizer_lifetime_total_energy = 0.0
+2026-12-17T11:06:41.5845706Z        sensor.heat_pump_optimizer_lower_floor_temperature = <no state>
+2026-12-17T11:06:41.5845950Z        sensor.heat_pump_optimizer_measured_power = <no state>
+2026-12-17T11:06:41.5846165Z        sensor.heat_pump_optimizer_model_restart_advisor = 1.0
+2026-12-17T11:06:41.5846407Z        sensor.heat_pump_optimizer_next_optimization = 2026-12-17T11:35:48+00:00
+2026-12-17T11:06:41.5846644Z        sensor.heat_pump_optimizer_optimal_setpoint = 19.0
+2026-12-17T11:06:41.5846854Z        sensor.heat_pump_optimizer_optimization_mode = auto
+2026-12-17T11:06:41.5847072Z        sensor.heat_pump_optimizer_optimization_schedule = 96 steps
+2026-12-17T11:06:41.5847301Z        sensor.heat_pump_optimizer_optimization_schedule_steps = 96
+2026-12-17T11:06:41.5847531Z        sensor.heat_pump_optimizer_optimization_status = optimal
+2026-12-17T11:06:41.5847758Z        sensor.heat_pump_optimizer_outdoor_temperature_optimizer = 3.0
+2026-12-17T11:06:41.5847989Z        sensor.heat_pump_optimizer_plan_dhw_heating = <no state>
+2026-12-17T11:06:41.5848214Z        sensor.heat_pump_optimizer_plan_monthly_savings = unavailable
+2026-12-17T11:06:41.5848448Z        sensor.heat_pump_optimizer_plan_narrative = cheap_price
+2026-12-17T11:06:41.5848671Z        sensor.heat_pump_optimizer_plan_optimization_score = unknown
+2026-12-17T11:06:41.5849132Z        sensor.heat_pump_optimizer_plan_predicted_savings = 13.26
+2026-12-17T11:06:41.5849360Z        sensor.heat_pump_optimizer_plan_savings_percentage = 51.4
+2026-12-17T11:06:41.5849588Z        sensor.heat_pump_optimizer_plan_space_heating = heating now
+2026-12-17T11:06:41.5849817Z        sensor.heat_pump_optimizer_prediction_accuracy = unavailable
+2026-12-17T11:06:41.5850056Z        sensor.heat_pump_optimizer_predictive_optimization_insight = normal
+2026-12-17T11:06:41.5850288Z        sensor.heat_pump_optimizer_recommended_power = 0.5
+2026-12-17T11:06:41.5850496Z        sensor.heat_pump_optimizer_sensor_gap_advisor = 0.0
+2026-12-17T11:06:41.5850799Z        sensor.heat_pump_optimizer_slab_temperature_estimated = <no state>
+2026-12-17T11:06:41.5851024Z        sensor.heat_pump_optimizer_solar_heat_gain = 0.0
+2026-12-17T11:06:41.5851222Z        sensor.heat_pump_optimizer_solar_irradiance = 0.0
+2026-12-17T11:06:41.5851454Z        sensor.heat_pump_optimizer_solar_surplus_forecast = <no state>
+2026-12-17T11:06:41.5851690Z        sensor.heat_pump_optimizer_thermal_battery_charge = unavailable
+2026-12-17T11:06:41.5851927Z        sensor.heat_pump_optimizer_thermal_battery_energy = unavailable
+2026-12-17T11:06:41.5852163Z        sensor.heat_pump_optimizer_upper_floor_temperature = <no state>
+2026-12-17T11:06:41.5852413Z        sensor.heat_pump_optimizer_valve_target_recommendation = <no state>
+2026-12-17T11:06:41.5852655Z        sensor.heat_pump_optimizer_wood_burn_advisor = <no state>
+2026-12-17T11:06:41.5852854Z        switch.heat_pump_optimizer_away = off
+2026-12-17T11:06:41.5853046Z        switch.heat_pump_optimizer_block_dhw = <no state>
+2026-12-17T11:06:41.5853243Z        switch.heat_pump_optimizer_block_space = off
+2026-12-17T11:06:41.5853435Z        switch.heat_pump_optimizer_boost_space = off
+2026-12-17T11:06:41.5853628Z        switch.heat_pump_optimizer_dhw_boost = <no state>
+2026-12-17T11:06:41.5853844Z        switch.heat_pump_optimizer_external_heat_ignore_block = off
+2026-12-17T11:06:41.5854058Z        switch.heat_pump_optimizer_optimizer_active = on
+2026-12-17T11:06:41.5854322Z   ok   entities:none_unavailable_by_coordinator  [0 unavailable without gating themselves: []]
+2026-12-17T11:06:41.5854647Z   ok   a3:roster  [84 registered, 84 in the committed collect() roster; missing=[]; extra=[]]
+2026-12-17T11:06:41.5854896Z   ok   a3:orjson  [0 failed HA json_bytes]
+2026-12-17T11:06:41.5855064Z   ok   a3:finite  [0 non-finite]
+2026-12-17T11:06:41.5855239Z   ok   a3:device_class_state_class  [0 forbidden pair(s)]
+2026-12-17T11:06:41.5855438Z   ok   a10:no_credential  [no demanded token in payload]
+2026-12-17T11:06:41.5855654Z   ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
+2026-12-17T11:06:41.5855916Z   ok   a16:debug_inline  [the download 8063634B against the 8388608B cap; 63391 row(s) inline]
+2026-12-17T11:06:41.5856214Z   ok   a16:debug_capped  [bundle 9339595B against the 8388608B cap; the download 36778B]
+2026-12-17T11:06:41.5856538Z   a16: the download writer judged was diagnostics._async_get_json_file_response; 63391 row(s) inline
+2026-12-17T11:06:41.5856846Z   ok   plan:optimization_result  [no solve completed; solve_failures=0]
+2026-12-17T11:06:41.5857152Z   ok   plan:last_optimization_published  [the payload's last_optimization is the repair notice's em-dash]
+2026-12-17T11:06:41.5858754Z   ok   plan:current_action_published  [current_action={'power': 0.5, 'setpoint': 19.0, 'mode': 'eco', 'price': 0.75, 'power_normalized': 0.0, 'heat_pump_on': True, 'displace_value': -3.3, 'space_reason': 'scheduled', 'dhw_reason': None, 'why_now': {'t': '2026-12-17T12:00:00+01:00', 'drivers': [{'code': 'price_rank', 'direction': 'run', 'weight': 100.0}, {'code': 'comfort_floor', 'direction': 'neutral', 'weight': 0.0}, {'code': 'mold_guard', 'direction': 'neutral', 'weight': 0.0}, {'code': 'away', 'direction': 'neutral', 'weight': 0.0}, {'code': 'forecast', 'direction': 'neutral', 'weight': 0.0}]}, 'upper_setpoint': 19.0, 'lower_setpoint': 19.0, 'solar_gain_kw': 0.0, 'stored_kw_th': -0.8750037599672851, 'comfort_kw': 0.00011452148437499485, 'steady_cop': 3.15, 'baseline_kw': 0.7824152942404473, 'solar_reduction_factor': np.float64(1.0), 'wind_anticipation_factor': 1.02, 'pre_heat_urgency': np.float64(0.07)}]
+2026-12-17T11:06:41.5860385Z   ok   plan:setpoints_non_empty  [96 setpoints in the plan]
+2026-12-17T11:06:41.5860677Z   ok   plan:no_solve_repair  [solve-route repairs raised: []; everything raised: ['lower_floor_modelled']]
+2026-12-17T11:06:41.5861038Z   ok   a4:bridged  [bridged: last_update_success=True, price_feed_stale raised, 47 entities available]
+2026-12-17T11:06:41.5861305Z   ok   a4:failed  [last_update_success=False]
+2026-12-17T11:06:41.5861557Z   ok   a4:unavailable  [56 unavailable]
+2026-12-17T11:06:41.5861725Z   ok   a4:buttons  [7 button(s) unavailable]
+2026-12-17T11:06:41.5861905Z   ok   a4:no_stale  [52 pre-break value(s) gone]
+2026-12-17T11:06:41.5862116Z   ok   a4:recovered  [recovered 47 after last_update_success=True]
+2026-12-17T11:06:41.5862323Z   ok   a5:pages_ok  [30 step(s) save-or-menu]
+2026-12-17T11:06:41.5862493Z   ok   a5:byte_unchanged  [5800B identical]
+2026-12-17T11:06:41.5862677Z   ok   a5:service_examples  [10 example(s) accepted]
+2026-12-17T11:06:41.5862862Z   ok   a5:service_bounds  [98 bound(s) accepted]
+2026-12-17T11:06:41.5863056Z   ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+2026-12-17T11:06:41.5863248Z   ok   a9:roster_unchanged  [84 id(s) unchanged]
+2026-12-17T11:06:41.5863480Z   FAIL a9:no_growth  [ceiling tasks=1 listeners=93 stop=57; max t/l/s=3/93/57]
+2026-12-17T11:06:41.5863699Z   ok   a11:invalid  [service raised]
+2026-12-17T11:06:41.5863856Z   ok   a11:no_entry  [service raised]
+2026-12-17T11:06:41.5864016Z   ok   a11:run_failed  [service raised]
+2026-12-17T11:06:41.5864237Z   ok   a8:already_configured  [duplicate setup aborted as 'already_configured']
+2026-12-17T11:06:41.5864535Z   ok   a8:register_once  [18 registered after two entries; catalog 18; extra=[]; missing=[]]
+2026-12-17T11:06:41.5864833Z   ok   a8:deregister  [18 registered after unload; catalog 18; extra=[]; missing=[]]
+2026-12-17T11:06:41.5865075Z <<<nightly-ha-blocking-probe-begin>>>
+2026-12-17T11:06:41.5865251Z <<<nightly-ha-blocking-probe-end>>>
+2026-12-17T11:06:41.5865475Z   ok   a3:no_constructor_defaults  [0 constructor default(s) published as available]
+2026-12-17T11:06:41.5865722Z   ..   hb:positive_control| stall >= 252 ms; loop thread:
+2026-12-17T11:06:41.5865968Z   ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3723, in <module>
+2026-12-17T11:06:41.5866243Z   ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3719, in main
+2026-12-17T11:06:41.5866516Z   ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3106, in _run_inside
+2026-12-17T11:06:41.5866824Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+2026-12-17T11:06:41.5867156Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+2026-12-17T11:06:41.5867516Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+2026-12-17T11:06:41.5867890Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+2026-12-17T11:06:41.5868257Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2064, in _run_once
+2026-12-17T11:06:41.5868593Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/events.py", line 94, in _run
+2026-12-17T11:06:41.5869045Z   ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 2025, in _hb_spin
+2026-12-17T11:06:41.5869268Z   ..   hb:positive_control| sampler rc=0:
+2026-12-17T11:06:41.5869442Z   ..   hb:positive_control| Thread 53
+2026-12-17T11:06:41.5869692Z   ..   hb:positive_control|     _PollLikeSelector.select (/usr/local/lib/python3.14/selectors.py:398)
+2026-12-17T11:06:41.5870032Z   ..   hb:positive_control|     Popen._communicate (/usr/local/lib/python3.14/subprocess.py:2153)
+2026-12-17T11:06:41.5870452Z   ..   hb:positive_control|     Popen.communicate (/usr/local/lib/python3.14/subprocess.py:1221)
+2026-12-17T11:06:41.5870750Z   ..   hb:positive_control|     run (/usr/local/lib/python3.14/subprocess.py:557)
+2026-12-17T11:06:41.5871023Z   ..   hb:positive_control|     LoopHeartbeat.dump (/opt/hpo/nightly_ha.py:2093)
+2026-12-17T11:06:41.5871298Z   ..   hb:positive_control|     LoopHeartbeat._watch (/opt/hpo/nightly_ha.py:2078)
+2026-12-17T11:06:41.5871521Z   ..   hb:positive_control| Thread 41
+2026-12-17T11:06:41.5871678Z   ..   hb:positive_control| Thread 42
+2026-12-17T11:06:41.5872002Z   ..   hb:positive_control|     _ChannelShutdownManager._run_safe_shutdown_loop (/usr/local/lib/python3.14/site-packages/pycares/__init__.py:445)
+2026-12-17T11:06:41.5872468Z   ..   hb:positive_control| Thread 18
+2026-12-17T11:06:41.5872714Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5873026Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5873254Z   ..   hb:positive_control| Thread 17
+2026-12-17T11:06:41.5873491Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5873801Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5874032Z   ..   hb:positive_control| Thread 16
+2026-12-17T11:06:41.5874270Z   ..   hb:positive_control|     EpollSelector.select (/usr/local/lib/python3.14/selectors.py:452)
+2026-12-17T11:06:41.5874629Z   ..   hb:positive_control|     _reply_ready (/config/custom_components/heatpump_optimizer/coordinator.py:2017)
+2026-12-17T11:06:41.5874998Z   ..   hb:positive_control|     _read_reply (/config/custom_components/heatpump_optimizer/coordinator.py:2085)
+2026-12-17T11:06:41.5875368Z   ..   hb:positive_control|     _run_in_process (/config/custom_components/heatpump_optimizer/coordinator.py:2144)
+2026-12-17T11:06:41.5875737Z   ..   hb:positive_control|     WorkerContext.run (/usr/local/lib/python3.14/concurrent/futures/thread.py:73)
+2026-12-17T11:06:41.5876099Z   ..   hb:positive_control|     _WorkItem.run (/usr/local/lib/python3.14/concurrent/futures/thread.py:86)
+2026-12-17T11:06:41.5876431Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:119)
+2026-12-17T11:06:41.5876738Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5876974Z   ..   hb:positive_control| Thread 15
+2026-12-17T11:06:41.5877212Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5877521Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5877746Z   ..   hb:positive_control| Thread 14
+2026-12-17T11:06:41.5877989Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5878297Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5878522Z   ..   hb:positive_control| Thread 12
+2026-12-17T11:06:41.5878757Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5879236Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5879461Z   ..   hb:positive_control| Thread 11
+2026-12-17T11:06:41.5879698Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5880002Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5880236Z   ..   hb:positive_control| Thread 10
+2026-12-17T11:06:41.5880472Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5880863Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5881092Z   ..   hb:positive_control| Thread 9
+2026-12-17T11:06:41.5881349Z   ..   hb:positive_control|     QueueListener.dequeue (/usr/local/lib/python3.14/logging/handlers.py:1568)
+2026-12-17T11:06:41.5881707Z   ..   hb:positive_control|     QueueListener._monitor (/usr/local/lib/python3.14/logging/handlers.py:1622)
+2026-12-17T11:06:41.5881967Z   ..   hb:positive_control| Thread 8
+2026-12-17T11:06:41.5882208Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T11:06:41.5882513Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T11:06:41.5882819Z   ..   hb:positive_control| Thread 7
+2026-12-17T11:06:41.5883064Z   ..   hb:positive_control|     _PollLikeSelector.select (/usr/local/lib/python3.14/selectors.py:398)
+2026-12-17T11:06:41.5883412Z   ..   hb:positive_control|     BaseServer.serve_forever (/usr/local/lib/python3.14/socketserver.py:235)
+2026-12-17T11:06:41.5883663Z   ..   hb:positive_control| Thread 1
+2026-12-17T11:06:41.5883854Z   ..   hb:positive_control|     _hb_spin (/opt/hpo/nightly_ha.py:2022)
+2026-12-17T11:06:41.5884199Z   ok   hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+2026-12-17T11:06:41.5884603Z   ok   hb:untouched_exit  [max gap 1.9 ms over 2796 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+2026-12-17T11:06:41.5884953Z   ok   hb:changed_save  [max gap 21.9 ms over 4630 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+2026-12-17T11:06:41.5885291Z   ok   hb:menu_saves  [max gap 14.2 ms over 3688 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+2026-12-17T11:06:41.5896418Z <<<nightly-ha-json>>>{"shape:package_at_config_path": [true, "/config/custom_components/heatpump_optimizer is not an integration"], "shape:no_tests_sibling": [true, "a tests/ sibling puts _worker_env on the branch no install takes"], "shape:inherited_pythonpath_cannot_mask": [true, "inherited PYTHONPATH already resolves custom_components: []"], "contract:real_provider": [true, "exit 0; ack\n  ok   helpers.entity.Entity: every platform entity base resolves entity_category\n\nprobes written to /tmp/ha-contract-ljaitjsk/real.json\n\nALL 72 contracts PASSED\n\n=== #590 NumberSelector / advanced convention ===\n  ok   walker refuses a NumberSelector built outside _number\n  ok   walker accepts _number and _widen_to_fit\n  ok   walker refuses _number that omits mode\n  ok   walker refuses description={advanced: True}\n\nALL 4 convention checks PASSED\nError fetching contract data: source refused\nError fetching contract data: down\nAuthentication failed while fetching contract data: token refused"], "contract:stub_provider": [true, "exit 0; ator.REQUEST_REFRESH_DEFAULT_COOLDOWN\n       holder     homeassistant.util.dt.freeze\n\nprobes written to /tmp/ha-contract-ljaitjsk/stub.json\n\nALL 118 contracts PASSED\n\n=== #590 NumberSelector / advanced convention ===\n  ok   walker refuses a NumberSelector built outside _number\n  ok   walker accepts _number and _widen_to_fit\n  ok   walker refuses _number that omits mode\n  ok   walker refuses description={advanced: True}\n\nALL 4 convention checks PASSED\nError fetching contract data: source refused\nError fetching contract data: down\nAuthentication failed while fetching contract data: token refused"], "contract:probes_agree": [true, "exit 0; ity component. nightly_ha.py reaches it through the real package to resolve an entity object; no lane here needs one.\n       homeassistant.util.loop: Home Assistant's blocking-call detector. It fires TWICE on this integration at every setup and shutdown, and both warnings tell the user to file a bug here (#525) -- invisible to every lane in tests/, found only by the first green run of the real-Home-Assistant lane. Covered by nightly_ha.py's log:no_new_blocking_call, which pins the two known offenders and fails on a third.\n       real provider reported 21 probes\n\nALL 22 probe comparisons PASSED"], "ha:home_assistant_is_real": [true, "bootstrap returned None"], "ha:core_running": [true, "core state is RUNNING"], "entry:loaded": [true, "entry state is ConfigEntryState.LOADED (reason: None)"], "a6:loaded": [true, "entry loaded after corrupt stores"], "a6:list": [true, "corrupt payload dropped"], "a6:string": [true, "corrupt payload dropped"], "a6:number": [true, "corrupt payload dropped"], "a12:migrates": [true, "after=7 expected=7"], "a13:currency": [true, "coordinator='EUR' instance='EUR'"], "entities:registered": [true, "56 enabled entities across ['binary_sensor', 'button', 'climate', 'datetime', 'sensor', 'switch']"], "entities:coordinator_healthy": [true, "last_update_success is False: every entity is unavailable at once"], "entities:none_unavailable_by_coordinator": [true, "0 unavailable without gating themselves: []"], "a3:roster": [true, "84 registered, 84 in the committed collect() roster; missing=[]; extra=[]"], "a3:orjson": [true, "0 failed HA json_bytes"], "a3:finite": [true, "0 non-finite"], "a3:device_class_state_class": [true, "0 forbidden pair(s)"], "a10:no_credential": [true, "no demanded token in payload"], "a10:no_precise_location": [true, "0 coordinate(s) beyond 2 dp"], "a16:debug_inline": [true, "the download 8063634B against the 8388608B cap; 63391 row(s) inline"], "a16:debug_capped": [true, "bundle 9339595B against the 8388608B cap; the download 36778B"], "plan:optimization_result": [true, "no solve completed; solve_failures=0"], "plan:last_optimization_published": [true, "the payload's last_optimization is the repair notice's em-dash"], "plan:current_action_published": [true, "current_action={'power': 0.5, 'setpoint': 19.0, 'mode': 'eco', 'price': 0.75, 'power_normalized': 0.0, 'heat_pump_on': True, 'displace_value': -3.3, 'space_reason': 'scheduled', 'dhw_reason': None, 'why_now': {'t': '2026-12-17T12:00:00+01:00', 'drivers': [{'code': 'price_rank', 'direction': 'run', 'weight': 100.0}, {'code': 'comfort_floor', 'direction': 'neutral', 'weight': 0.0}, {'code': 'mold_guard', 'direction': 'neutral', 'weight': 0.0}, {'code': 'away', 'direction': 'neutral', 'weight': 0.0}, {'code': 'forecast', 'direction': 'neutral', 'weight': 0.0}]}, 'upper_setpoint': 19.0, 'lower_setpoint': 19.0, 'solar_gain_kw': 0.0, 'stored_kw_th': -0.8750037599672851, 'comfort_kw': 0.00011452148437499485, 'steady_cop': 3.15, 'baseline_kw': 0.7824152942404473, 'solar_reduction_factor': np.float64(1.0), 'wind_anticipation_factor': 1.02, 'pre_heat_urgency': np.float64(0.07)}"], "plan:setpoints_non_empty": [true, "96 setpoints in the plan"], "plan:no_solve_repair": [true, "solve-route repairs raised: []; everything raised: ['lower_floor_modelled']"], "a4:bridged": [true, "bridged: last_update_success=True, price_feed_stale raised, 47 entities available"], "a4:failed": [true, "last_update_success=False"], "a4:unavailable": [true, "56 unavailable"], "a4:buttons": [true, "7 button(s) unavailable"], "a4:no_stale": [true, "52 pre-break value(s) gone"], "a4:recovered": [true, "recovered 47 after last_update_success=True"], "a5:pages_ok": [true, "30 step(s) save-or-menu"], "a5:byte_unchanged": [true, "5800B identical"], "a5:service_examples": [true, "10 example(s) accepted"], "a5:service_bounds": [true, "98 bound(s) accepted"], "a9:reload_loaded": [true, "5 of 5 reload(s) loaded (need 5)"], "a9:roster_unchanged": [true, "84 id(s) unchanged"], "a9:no_growth": [false, "ceiling tasks=1 listeners=93 stop=57; max t/l/s=3/93/57"], "a11:invalid": [true, "service raised"], "a11:no_entry": [true, "service raised"], "a11:run_failed": [true, "service raised"], "a8:already_configured": [true, "duplicate setup aborted as 'already_configured'"], "a8:register_once": [true, "18 registered after two entries; catalog 18; extra=[]; missing=[]"], "a8:deregister": [true, "18 registered after unload; catalog 18; extra=[]; missing=[]"], "a3:no_constructor_defaults": [true, "0 constructor default(s) published as available"], "hb:positive_control": [true, "a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)"], "hb:untouched_exit": [true, "max gap 1.9 ms over 2796 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)"], "hb:changed_save": [true, "max gap 21.9 ms over 4630 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)"], "hb:menu_saves": [true, "max gap 14.2 ms over 3688 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)"]}
+2026-12-17T11:06:41.5907221Z 
+2026-12-17T11:06:41.5907331Z configured:indoor_temp_entity) (the open counter span is spoiled)
+2026-12-17T11:06:41.5907681Z 2026-12-17 12:06:12.419+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-17T11:06:41.5908316Z 2026-12-17 12:06:12.420+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-17T11:06:41.5908946Z 2026-12-17 12:06:12.420+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-17T11:06:41.5909828Z 2026-12-17 12:06:12.422+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-17T11:06:41.5910501Z 2026-12-17 12:06:12.457+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 1.399 seconds (success: False)
+2026-12-17T11:06:41.5910826Z 
+2026-12-17T11:06:41.5911282Z 2026-12-17 12:06:18.554+01:00 WARNING (asyncio_0) [homeassistant.loader] We found a custom integration heatpump_optimizer which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-12-17T11:06:41.5912013Z 2026-12-17 12:06:21.397+01:00 INFO (MainThread) [custom_components.heatpump_optimizer] Migrating Heat Pump Optimizer config entry from version 6.1 to 7.2
+2026-12-17T11:06:41.5912698Z 2026-12-17 12:06:21.397+01:00 WARNING (MainThread) [custom_components.heatpump_optimizer] Stored options that are not numbers: peak_tariff_window_minutes; numeric text is stored as its number, None is dropped and anything else is stored as its default
+2026-12-17T11:06:41.5913454Z 2026-12-17 12:06:21.420+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5914131Z 2026-12-17 12:06:21.420+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5914816Z 2026-12-17 12:06:21.420+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_legionella: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5915507Z 2026-12-17 12:06:21.420+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_thermal_learning: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5916190Z 2026-12-17 12:06:21.421+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_price_model: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5916863Z 2026-12-17 12:06:21.421+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_accuracy: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5917529Z 2026-12-17 12:06:21.421+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_energy: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5918272Z 2026-12-17 12:06:21.421+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5919008Z 2026-12-17 12:06:21.421+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_snapshots: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5919675Z 2026-12-17 12:06:21.421+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5920340Z 2026-12-17 12:06:21.421+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_away: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5921071Z 2026-12-17 12:06:21.423+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5921740Z 2026-12-17 12:06:21.424+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_slab_state: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5922448Z 2026-12-17 12:06:21.424+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: frozen (unavailable:indoor_temp_entity) (the open counter span is spoiled)
+2026-12-17T11:06:41.5923020Z 2026-12-17 12:06:21.437+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-17T11:06:41.5923565Z 2026-12-17 12:06:21.438+01:00 WARNING (MainThread) [custom_components.heatpump_optimizer.coordinator] Empty forecast returned for weather.ci_weather. Plans continue on the last forecast, marked stale.
+2026-12-17T11:06:41.5924206Z 2026-12-17 12:06:21.439+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh completed without a solve; the real solve follows in the background
+2026-12-17T11:06:41.5924812Z 2026-12-17 12:06:21.441+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.020 seconds (success: True)
+2026-12-17T11:06:41.5925443Z 2026-12-17 12:06:21.442+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_off_restore: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5926117Z 2026-12-17 12:06:21.445+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_notifier: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5926836Z 2026-12-17 12:06:21.447+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.frontend] Registered Heat Pump Optimizer card resource: /heatpump_optimizer_static/heatpump-optimizer-card.js?v=10.4.14
+2026-12-17T11:06:41.5927550Z 2026-12-17 12:06:21.494+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: frozen (unavailable:indoor_temp_entity) (the open counter span is spoiled)
+2026-12-17T11:06:41.5928126Z 2026-12-17 12:06:21.507+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-17T11:06:41.5928590Z 2026-12-17 12:06:21.507+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Weather forecast recovered after 1 failed cycle(s)
+2026-12-17T11:06:41.5929283Z 2026-12-17 12:06:21.508+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-17T11:06:41.5929843Z 2026-12-17 12:06:21.508+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-17T11:06:41.5930693Z 2026-12-17 12:06:21.511+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-17T11:06:41.5931537Z 2026-12-17 12:06:26.084+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=51.1%, cost=11.82, status=optimal, dhw_enabled=True, starts=9, peak=3.1 kW
+2026-12-17T11:06:41.5932334Z 2026-12-17 12:06:26.102+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 4.608 seconds (success: True)
+2026-12-17T11:06:41.5932943Z 2026-12-17 12:06:26.105+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Debouncer lock is already acquired, waiting
+2026-12-17T11:06:41.5933707Z 2026-12-17 12:06:26.106+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-17T11:06:41.5934443Z 2026-12-17 12:06:26.874+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-17T11:06:41.5935062Z 2026-12-17 12:06:26.874+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-17T11:06:41.5935718Z 2026-12-17 12:06:26.875+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-17T11:06:41.5936473Z 2026-12-17 12:06:26.879+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-17T11:06:41.5937223Z 2026-12-17 12:06:30.079+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 3.975 seconds (success: False)
+2026-12-17T11:06:41.5984845Z 2026-12-17 12:06:30.082+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5985634Z 2026-12-17 12:06:30.082+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5986316Z 2026-12-17 12:06:30.082+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5986987Z 2026-12-17 12:06:30.083+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5987623Z 2026-12-17 12:06:30.086+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-17T11:06:41.5988146Z 2026-12-17 12:06:30.086+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-17T11:06:41.5988656Z 2026-12-17 12:06:30.086+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-17T11:06:41.5989324Z 2026-12-17 12:06:30.086+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-17T11:06:41.5989900Z 2026-12-17 12:06:30.089+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5990559Z 2026-12-17 12:06:30.089+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-17T11:06:41.5991348Z 2026-12-17 12:06:30.089+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.006 seconds (success: True)
+2026-12-17T11:06:41.5992031Z 2026-12-17 12:06:30.112+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-17T11:06:41.5992640Z 2026-12-17 12:06:30.118+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-17T11:06:41.5993159Z 2026-12-17 12:06:30.118+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-17T11:06:41.5993801Z 2026-12-17 12:06:30.119+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-17T11:06:41.5994551Z 2026-12-17 12:06:30.123+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-17T11:06:41.5995259Z 2026-12-17 12:06:34.837+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=46.9%, cost=13.45, status=optimal, dhw_enabled=True, starts=6, peak=3.2 kW
+2026-12-17T11:06:41.5995888Z 2026-12-17 12:06:34.855+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 4.744 seconds (success: True)
+2026-12-17T11:06:41.5996453Z 2026-12-17 12:06:35.086+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer] Options saved without changes for 01JHPA9NGHTHACNTNR00000001; skipping reload
+2026-12-17T11:06:41.5997005Z 2026-12-17 12:06:35.087+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer] Options saved without changes for 01JHPA9NGHTHACNTNR00000001; skipping reload
+2026-12-17T11:06:41.5997619Z 2026-12-17 12:06:35.091+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5998291Z 2026-12-17 12:06:35.091+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5999099Z 2026-12-17 12:06:35.092+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.5999766Z 2026-12-17 12:06:35.093+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.6000359Z 2026-12-17 12:06:35.096+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-17T11:06:41.6000875Z 2026-12-17 12:06:35.096+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-17T11:06:41.6001385Z 2026-12-17 12:06:35.096+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-17T11:06:41.6001871Z 2026-12-17 12:06:35.096+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-17T11:06:41.6002436Z 2026-12-17 12:06:35.097+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.6003176Z 2026-12-17 12:06:35.097+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-17T11:06:41.6003789Z 2026-12-17 12:06:35.097+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.005 seconds (success: True)
+2026-12-17T11:06:41.6004466Z 2026-12-17 12:06:35.112+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-17T11:06:41.6005140Z 2026-12-17 12:06:35.114+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.004 seconds (success: False)
+2026-12-17T11:06:41.6005852Z 2026-12-17 12:06:35.116+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.6006532Z 2026-12-17 12:06:35.116+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.6007193Z 2026-12-17 12:06:35.116+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.6007863Z 2026-12-17 12:06:35.117+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.6008477Z 2026-12-17 12:06:35.121+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-17T11:06:41.6009136Z 2026-12-17 12:06:35.121+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-17T11:06:41.6009652Z 2026-12-17 12:06:35.121+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-17T11:06:41.6010138Z 2026-12-17 12:06:35.121+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-17T11:06:41.6010699Z 2026-12-17 12:06:35.121+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.6011349Z 2026-12-17 12:06:35.121+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-17T11:06:41.6011956Z 2026-12-17 12:06:35.121+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.005 seconds (success: True)
+2026-12-17T11:06:41.6012631Z 2026-12-17 12:06:35.136+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-17T11:06:41.6013307Z 2026-12-17 12:06:35.139+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.005 seconds (success: False)
+2026-12-17T11:06:41.6013937Z 2026-12-17 12:06:35.141+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_profile: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.6014608Z 2026-12-17 12:06:35.141+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_dhw_draws: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.6015354Z 2026-12-17 12:06:35.141+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_ledger: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.6016022Z 2026-12-17 12:06:35.143+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_manual_plan: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.6016615Z 2026-12-17 12:06:35.144+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned buffer_cooling_rate 0.396 (0 samples)
+2026-12-17T11:06:41.6017128Z 2026-12-17 12:06:35.144+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned house_heat_loss_scale 1.000 (0 samples)
+2026-12-17T11:06:41.6017643Z 2026-12-17 12:06:35.144+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned lower_floor_loss_ratio 1.000 (0 samples)
+2026-12-17T11:06:41.6018213Z 2026-12-17 12:06:35.144+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Loaded learned cop_scale 1.000 (0 samples)
+2026-12-17T11:06:41.6018787Z 2026-12-17 12:06:35.146+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.store] heatpump_optimizer_01JHPA9NGHTHACNTNR00000001_boost: 1 stored field(s) off their declared domain: ['']
+2026-12-17T11:06:41.6019570Z 2026-12-17 12:06:35.146+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] First refresh republishes the pre-reload plan; the real solve follows in the background
+2026-12-17T11:06:41.6020188Z 2026-12-17 12:06:35.146+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 0.005 seconds (success: True)
+2026-12-17T11:06:41.6020858Z 2026-12-17 12:06:35.160+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.learner_progress] No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)
+2026-12-17T11:06:41.6021453Z 2026-12-17 12:06:35.165+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 72 price entries
+2026-12-17T11:06:41.6021968Z 2026-12-17 12:06:35.166+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Fetched 48 weather forecast entries (full 24h+ trajectory: temp, wind, rain, solar)
+2026-12-17T11:06:41.6022529Z 2026-12-17 12:06:35.166+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Running heat pump optimization (predictive MPC)
+2026-12-17T11:06:41.6023202Z 2026-12-17 12:06:35.171+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Forecast data: 96 steps (96 from published prices), wind range=0.8-0.8 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+2026-12-17T11:06:41.6023908Z 2026-12-17 12:06:38.736+01:00 INFO (MainThread) [custom_components.heatpump_optimizer.coordinator] Optimization complete: savings=48.4%, cost=13.81, status=optimal, dhw_enabled=True, starts=7, peak=3.0 kW
+2026-12-17T11:06:41.6024546Z 2026-12-17 12:06:38.747+01:00 DEBUG (MainThread) [custom_components.heatpump_optimizer.coordinator] Finished fetching heatpump_optimizer data in 3.588 seconds (success: True)
+2026-12-17T11:06:41.6841065Z 
+2026-12-17T11:06:41.6841083Z 
+2026-12-17T11:06:41.6841329Z FAILED: 2 of 66 checks: ['a9:no_growth', 'run:exit_status']
+2026-12-17T11:06:41.7894541Z ##[error]Process completed with exit code 1.
+2026-12-17T11:06:41.7900766Z ##[end-action id=__self.__run_3;outcome=failure;conclusion=failure;duration_ms=73280]
+2026-12-17T11:06:41.7903871Z ##[start-action display=Verify the floor-names snapshot in Home Assistant itself;id=__self.__run_4]
+2026-12-17T11:06:41.7910365Z ##[end-action id=__self.__run_4;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-17T11:06:41.7912226Z ##[start-action display=Refuse a typing pin behind the stable release;id=__self.__run_5]
+2026-12-17T11:06:41.7931341Z ##[group]Run python tests/typing_ruler.py --stable-ha "$STABLE_HA"
+2026-12-17T11:06:41.7931617Z [36;1mpython tests/typing_ruler.py --stable-ha "$STABLE_HA"[0m
+2026-12-17T11:06:41.7958724Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-17T11:06:41.7959186Z env:
+2026-12-17T11:06:41.7959322Z   HPO_JOB_GRADES: nothing
+2026-12-17T11:06:41.7959497Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:06:41.7959737Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-17T11:06:41.7959971Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:06:41.7960191Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:06:41.7960405Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T11:06:41.7960620Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-17T11:06:41.7960912Z   STABLE_HA: 2026.12.2
+2026-12-17T11:06:41.7961046Z ##[endgroup]
+2026-12-17T11:06:41.8345180Z ok   the typing lock pins homeassistant 2026.12.2; the stable image runs 2026.12.2
+2026-12-17T11:06:41.8410839Z ##[end-action id=__self.__run_5;outcome=success;conclusion=success;duration_ms=49]
+2026-12-17T11:06:41.8524136Z Post job cleanup.
+2026-12-17T11:06:41.8526848Z ##[start-action display=Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0;id=__17067f7f-6acd-4877-ae0b-cd260e5c76d6.__actions_setup-python]
+2026-12-17T11:06:41.8528454Z ##[end-action id=__17067f7f-6acd-4877-ae0b-cd260e5c76d6.__actions_setup-python;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-17T11:06:41.8584345Z Post job cleanup.
+2026-12-17T11:06:41.9182021Z [command]/usr/bin/git version
+2026-12-17T11:06:41.9215270Z git version 2.56.1
+2026-12-17T11:06:41.9236831Z Temporarily overriding HOME='/home/runner/work/_temp/6ea45756-b488-4429-a71c-85b39c7781d6' before making global git config changes
+2026-12-17T11:06:41.9237473Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T11:06:41.9240183Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-17T11:06:41.9270466Z Removing SSH command configuration
+2026-12-17T11:06:41.9274357Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T11:06:41.9303711Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-17T11:06:41.9552693Z Removing HTTP extra header
+2026-12-17T11:06:41.9557149Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T11:06:41.9587667Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-17T11:06:41.9834689Z Removing includeIf entries pointing to credentials config files
+2026-12-17T11:06:41.9840120Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T11:06:41.9864017Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-17T11:06:41.9864590Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-17T11:06:41.9865024Z includeif.gitdir:/github/workspace/.git.path
+2026-12-17T11:06:41.9865356Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-17T11:06:41.9871276Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-17T11:06:41.9891721Z /home/runner/work/_temp/git-credentials-e18eeaff-a213-4b8a-bf97-920c238ef349.config
+2026-12-17T11:06:41.9901097Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e18eeaff\-a213\-4b8a\-bf97\-920c238ef349\.config
+2026-12-17T11:06:41.9944506Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-17T11:06:41.9967217Z /home/runner/work/_temp/git-credentials-e18eeaff-a213-4b8a-bf97-920c238ef349.config
+2026-12-17T11:06:41.9972986Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e18eeaff\-a213\-4b8a\-bf97\-920c238ef349\.config
+2026-12-17T11:06:42.0005758Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-17T11:06:42.0031343Z /github/runner_temp/git-credentials-e18eeaff-a213-4b8a-bf97-920c238ef349.config
+2026-12-17T11:06:42.0039717Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e18eeaff\-a213\-4b8a\-bf97\-920c238ef349\.config
+2026-12-17T11:06:42.0071295Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-17T11:06:42.0092932Z /github/runner_temp/git-credentials-e18eeaff-a213-4b8a-bf97-920c238ef349.config
+2026-12-17T11:06:42.0099489Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e18eeaff\-a213\-4b8a\-bf97\-920c238ef349\.config
+2026-12-17T11:06:42.0131874Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-17T11:06:42.0390377Z Removing credentials config '/home/runner/work/_temp/git-credentials-e18eeaff-a213-4b8a-bf97-920c238ef349.config'
+2026-12-17T11:06:42.0534526Z Cleaning up orphan processes
