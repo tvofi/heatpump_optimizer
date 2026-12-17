@@ -55,7 +55,7 @@ from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
 from .payload import Payload
-from .ledger import withheld_reason
+from .ledger import savings_wait_reason
 from .mixing_valve import is_throttling
 from .thermal_model import dhw_enabled_from_config, feedback_gaps
 from .wood_fuel import saving_includes_wood, saving_wood_cost
@@ -526,12 +526,6 @@ class PredictedSavingsSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 
 
 class MonthlySavingsSensor(HeatPumpOptimizerSensorBase):
-    """The open month's estimated saving; its attributes carry every month's
-    row and receipt. Available once the ledger publishes any row, so a
-    withheld or not-yet-covered open month keeps the closed months readable:
-    Home Assistant drops the attributes of an unavailable entity. The state is
-    then unknown and ``waiting_for`` names why."""
-
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
     # R9-UX-6: 24 receipts are about 30 KB, over the recorder's 16 KB
@@ -548,30 +542,20 @@ class MonthlySavingsSensor(HeatPumpOptimizerSensorBase):
         return rows if isinstance(rows, list) else []
 
     def _open_saving(self) -> float | None:
-        """The open month's estimated saving: the one number both the state and
-        the availability read (D8-s1-03), ``None`` while the ledger has no open
-        row or withholds its saving (``old_basis``, ``below_meter_floor``)."""
+        """The open month's saving, the one number state and ``_waiting_for`` read
+        (D8-s1-03); ``None`` with no open row or one ``savings_wait_reason`` names."""
         for row in self._rows():
             if isinstance(row, dict) and row.get("estimated"):
                 return payload_number(row.get("savings_sek"))
         return None
 
     @property
-    def available(self) -> bool:
+    def available(self) -> bool:  # HA drops an unavailable entity's rows and receipts
         return bool(super().available and self._rows())
 
     @property
     def _waiting_for(self) -> str | None:
-        """``None`` with an open saving; otherwise the open row's withholding
-        reason (``ledger.withheld_reason``), ``open_month_coverage`` while the
-        ledger holds the open month back below ``ledger.MIN_COVERAGE_HOURS``,
-        or ``settled_savings_month`` with no row at all."""
-        if self._open_saving() is not None:
-            return None
-        for row in self._rows():
-            if isinstance(row, dict) and row.get("estimated"):
-                return withheld_reason(row) or "open_month_coverage"
-        return "open_month_coverage" if self._rows() else "settled_savings_month"
+        return None if self._open_saving() is not None else savings_wait_reason(self._rows())
 
     @property
     def native_value(self) -> float | None:
