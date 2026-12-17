@@ -19947,9 +19947,10 @@
    "architect_note": "Cut 2026-12-15 by the orchestrator under mandate 7736121456 (scope all). A preserved worktree /Users/timmalmstrom/hpo-seats/r11/fix-replay-synthetic-creep holds a partial optimizer.py edit from an earlier attempt; the fixer decides whether it is real creep reduction or discards it.",
    "brief": "tests/replay.py's cycle_cost check fails one fixture at a time on the same SHA across reruns (see hotfix_by evidence); tests / nightly-status is also red on main (slow lane). Establish with numbers whether the offending ratios reflect real CPU creep from a merged change or runner variance the measurement cannot absorb. Fix the cause: reduce real cost, or make the measurement robust (e.g. repeat-and-take-min, more reference samples) without weakening the doubled-cost arms that prove the check detects a 2x regression. A budget raise in *_budgets.json needs the owner's confirmation before push (ratchet-budgets.md, 0013): stop and report if it is the only option. Failing test or measured null control first (fixer.md).",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "pr": 4319
+    "pr": 4319,
+    "commit": "29c5186b0f30fa451da15a2d73117184a0f45586"
    },
    "carry": [
     "From r11-replay-cost-class-rule, body item 645c8049: Under D3 (i), the live lane reads 12 ref23 synthetic jobs (2026-12-13..16, the union above) over the flat `loop_cpu_ratio` 0.1527. ref28 and ref31 read over on `cpu_ratio`. The design measured only the `cpu_ratio` residual. The bisect that attributes the ref28/ref31 residual must also take the loop-thread share. It must not re-record the flat loop budget without an attributing step (the 2026-12-16 ruling). Re-measure with the harness above, at that stage's merge base. Lands in `dev/programme/rosters/wave-r11-groups.json`, group R11-HOTFIX-REPLAY-CYCLE-COST's `brief`. Carry: R11-HOTFIX-REPLAY-CYCLE-COST (items 645c8049)"
