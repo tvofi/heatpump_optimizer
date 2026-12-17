@@ -28,3 +28,4 @@
 1797488815 HB alive
 1797488933 CKPT worktree cut from origin/main 173db735, predecessor #4321 head 64bd3ba2 merged snapshot ca0417e7792d
 1797489127 CKPT BLOCKED.md pushed: question, coupling keys absent snapshot 9ff526bf3d5f
+1797489130 DONE blocked: question pushed at eed8522fd9 (coupling-COP P2 keys absent)
