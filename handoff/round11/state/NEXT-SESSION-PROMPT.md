@@ -19,9 +19,8 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-AI-SETUP-ASSISTANT-P3 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OPTIONS-FLOW-CONSOLIDATION (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-TOPOLOGY-ROLE-SLOTS (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-HOTFIX-REPLAY-CYCLE-COST (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-AI-SETUP-ASSISTANT-P3, R11-CLOSEOUT-CLEANUP, R11-HOTFIX-REPLAY-CYCLE-COST, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OWNER-SCENARIO-SAVINGS, R11-OWNER-TOPOLOGY-ROLE-SLOTS
+Ready next (after-edges satisfied; nothing open constrains them): R11-AI-SETUP-ASSISTANT-P3, R11-CLOSEOUT-CLEANUP, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OWNER-SCENARIO-SAVINGS, R11-OWNER-TOPOLOGY-ROLE-SLOTS
 
 ## Resume steps
 
