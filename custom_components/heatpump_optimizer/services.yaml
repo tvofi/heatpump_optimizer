@@ -639,10 +639,13 @@ suggest_settings:
       selector:
         text: null
     answer:
-      required: true
       selector:
         text:
           multiline: true
+    ai_task_entity:
+      selector:
+        entity:
+          domain: ai_task
     stage:
       default: false
       selector:

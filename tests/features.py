@@ -15655,8 +15655,7 @@ R.check(
 )
 R.check(
     "the learning menu offers the reset, labelled by the translations",
-    "factory_reset" in _fr_flow.settings_index.menu_children(
-        _fr_flow._MENU_NODES, "menu_learning_system")
+    "factory_reset" in _fr_flow.settings_index.menu_children(_fr_flow._MENU_NODES, "menu_learning_system")
     and all(_fi_json.loads(_FrPath(p).read_text())["options"]["step"]["menu_learning_system"]["menu_options"].get("factory_reset")
             for p in ("custom_components/heatpump_optimizer/strings.json",
                       *(f"custom_components/heatpump_optimizer/{c}" for c in SHIPPED_CATALOGUES))),
@@ -42659,6 +42658,7 @@ _ET_KEYS = {
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
     "factory_reset_not_applied": {"entry_id"}, "boost_all_needs_block": set(), "block_length_needs_all": {"channel"},  # R11-OWNER-HEAT-BLOCK
     **{f"assistant_{k}": set() for k in ("entry_id_required", "brief_failed", "bad_format", "too_many")},  # R11-AI-SETUP-ASSISTANT-P2
+    **{f"assistant_{k}": set() for k in ("one_source", "ai_task_unavailable", "ai_task_failed")},  # R11-AI-SETUP-ASSISTANT-P3
 }
 
 
