@@ -7611,6 +7611,62 @@ R.check("the shortfall helper reads the planned steps alone and returns 0.0 for 
         f"shortfall {_cr_short}")
 
 
+# R11-OUTSIDE-HYBRID-SOURCE-P3C: third price-panel series field on space_plan.forecast
+R.section("R11-OUTSIDE-HYBRID-SOURCE-P3C: heat_source_price on space forecast")
+from heatpump_optimizer import coordinator as _p3c_p_cm, const as _p3c_p_c, hybrid_source as _p3c_p_hy, optimizer as _p3c_p_opt  # noqa: E402
+from harness import FakeEntry as _P3cEntry, FakeHass as _P3cHass  # noqa: E402
+
+
+def _p3c_plan_step(**cfg):
+    data = {"tibber_token": "x", "weather_entity": "weather.home",
+            _p3c_p_c.CONF_MIXING_VALVE_MODE: "manual", _p3c_p_c.CONF_BUFFER_TANK_VOLUME: 750.0, **cfg}
+    c = _p3c_p_cm.HeatPumpOptimizerCoordinator(_P3cHass(), _P3cEntry(data=data))
+    res = _p3c_p_opt.OptimizationResult(
+        timestamps=[datetime(2026, 2, 1, 0, 0, tzinfo=timezone.utc) + timedelta(minutes=15 * i) for i in range(4)],
+        prices=[0.4, 0.9, 1.2, 0.5],
+        outdoor_temps=[-2.0] * 4,
+        power_schedule=[1.0] * 4,
+        dhw_power_schedule=[0.0] * 4,
+        room_temp_trajectory=[21.0] * 5,
+        upper_temp_trajectory=[21.0] * 5,
+        lower_temp_trajectory=[21.0] * 5,
+        slab_temp_trajectory=[22.0] * 5,
+        buffer_temp_trajectory=[34.0] * 5,
+        dhw_temp_trajectory=[],
+        space_reasons=["scheduled"] * 4,
+        dhw_reasons=[],
+        pv_surplus=[0.0] * 4,
+        price_known=[True] * 4,
+        space_cop=[3.2] * 4,
+        dhw_cop=[],
+        predicted_cost=1.0,
+        baseline_cost=1.5,
+        predicted_savings=0.5,
+        savings_percentage=33.3,
+        optimal_setpoints=[21.0] * 4,
+        heat_pump_on_schedule=[True] * 4,
+        status="optimal",
+    )
+    view = c._build_plan_views(res, {"power": 1.0, "mode": "auto"}, cooling=bool(cfg.get("_cooling")))
+    return view["space_plan"]["forecast"][0]
+
+
+_p3c_sf_off = _p3c_plan_step()
+_p3c_sf_on = _p3c_plan_step(**{_p3c_p_c.CONF_HYBRID_SOURCE_ENABLED: True, _p3c_p_c.CONF_HYBRID_SOURCE_COST: 0.325})
+_p3c_sf_nocost = _p3c_plan_step(**{_p3c_p_c.CONF_HYBRID_SOURCE_ENABLED: True})
+_p3c_sf_ref = _p3c_plan_step(**{_p3c_p_c.CONF_MIXING_VALVE_MODE: "none", _p3c_p_c.CONF_HYBRID_SOURCE_ENABLED: True,
+                                 _p3c_p_c.CONF_HYBRID_SOURCE_COST: 0.325})
+R.check(
+    "space_plan.forecast includes heat_source_price when a valid non-refused hybrid source cost exists, "
+    "and omits it when mode is off, refused or has no cost (null control)",
+    "heat_source_price" not in _p3c_sf_off
+    and "heat_source_price" not in _p3c_sf_nocost
+    and "heat_source_price" not in _p3c_sf_ref
+    and _p3c_sf_on.get("heat_source_price") == 0.325,
+    f"off={_p3c_sf_off} on={_p3c_sf_on} ref={_p3c_sf_ref}",
+)
+
+
 # ---------------------------------------------------------------------------
 # R11-OUTSIDE-SOLAR-FORECAST-SENSOR: planner, meter, snow and summary paths
 # ---------------------------------------------------------------------------
