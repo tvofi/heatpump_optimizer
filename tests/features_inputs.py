@@ -2384,6 +2384,21 @@ R.check(
     f"s1={_rs_s1.stored_kwh:.3f} s2={_rs_s2.stored_kwh:.3f}",
 )
 
+# The observation step is capped at 4 h (#4301 review m4): a restart 10 h on decays the store as a 4 h step, not 10 h.
+def _rs_gap(dt_h):
+    c = _t2_coord(**{k: v for k, v in _rs_cfg_stored.items() if "surface_entity" not in k})
+    _rs_mod.states_for(c)["a"] = _rs_mod.SlotState(stored_kwh=20.0, release_kw=2.0, last_at=_rs_t0 - timedelta(hours=10))
+    r = _InReader(FakeHass({"binary_sensor.masonry_fire": FakeState("off", last_updated=_rs_t0)}), c._ctx._config, now=lambda: _rs_t0)
+    return _rs_mod.observe_cycle(_rs_mod.states_for(c), r, _rs_t0, 21.0, c._ctx._config, dt_h=dt_h)["a"].stored_kwh
+
+
+_rs_gap_e = {k: _rs_gap(v) for k, v in (("implicit", None), ("4h", 4.0), ("10h", 10.0))}
+R.check(
+    "a 10 h observation gap steps the store as 4 h: the implicit step equals dt_h=4 and not dt_h=10",
+    _rs_gap_e["implicit"] == _rs_gap_e["4h"] and abs(_rs_gap_e["4h"] - _rs_gap_e["10h"]) > 1.0,
+    str(_rs_gap_e),
+)
+
 # Combined surface + flag adds core_lead_kwh when burning faster than surface warms
 _rs_c_both = _t2_coord(**_rs_cfg_stored)
 _rs_rb0 = _InReader(FakeHass({"sensor.masonry_surf": FakeState("21.0", last_updated=_rs_t0), "binary_sensor.masonry_fire": FakeState("on", last_updated=_rs_t0)}), _rs_c_both._ctx._config, now=lambda: _rs_t0)
