@@ -9,3 +9,4 @@
 1797493959 CKPT waiting on features.py closure derive snapshot 6ad237293061
 1797495275 CKPT closure derived; prepr rerun with repaired body snapshot 9c152752a33b
 1797495840 CKPT re-deriving 30 closures one script at a time snapshot 5d9d5386fc69
+1797497858 CKPT buffer-absence fix committed; deriving entities.py snapshot c5fa6ec98c97
