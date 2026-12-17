@@ -110,7 +110,7 @@ def _tank_port(b: _Builder, tank: str, side: str) -> str:
         return f"{tank}.{side}"
     if side == "return":
         return f"{tank}.bottom"
-    if b.layout == TOPOLOGY_TWO_TANK_4WAY and any(dst == "mixing_valve" for src, dst in b.edges if src == tank):
+    if b.layout == TOPOLOGY_TWO_TANK_4WAY and True:
         return f"{tank}.mid"
     return f"{tank}.top"
 
