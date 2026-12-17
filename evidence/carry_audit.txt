@@ -1,0 +1,3 @@
+NOTE stale tree: bb6c3928622ca8c68cc9a8e8745a7169ccf7d84f lacks origin/main 5d70fc9773fd0db5c7846595ab011c00f88266eb; roster read at origin/main
+NOTE body item fa94e1a9: R11-OUTSIDE-HYBRID-SOURCE-P4: R11-OUTSIDE-HYBRID-SOURCE-P4 resolved on origin/handoff/audit-r11-roster
+CARRY-AUDIT: 1 finding item(s): 1 routed, 0 unrouted, 0 bad destination(s)
