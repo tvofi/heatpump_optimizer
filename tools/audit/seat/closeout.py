@@ -520,7 +520,8 @@ def self_test() -> int:
     check("open_issues reads REST and drops pull requests",
           rd.open_issues() == [{"number": 5, "title": "i"}])
     check("open_prs reads REST in the gh pr list shape",
-          rd.open_prs() == [{"number": 6, "state": "OPEN", "headRefName": "fix/p"}])
+          rd.open_prs() == [{"number": 6, "state": "OPEN", "headRefName": "fix/p",
+                             "baseRefName": None, "body": ""}])
     check("no reader asks GraphQL (`gh issue` / `gh pr`)",
           len(asked) == 2 and all(a[1] == "api" for a in asked))
     rd.gh_run = lambda argv: (1, "HTTP 403")
