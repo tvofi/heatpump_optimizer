@@ -1182,12 +1182,14 @@ def _self_test_live_prs(results: list) -> None:
         raised = True
     _check("live_prs: a failed read raises, never an empty list", raised, results)
     full = "".join(json.dumps(dict(rows[0], number=n)) + "\n" for n in range(100))
+    pages: list = []
     try:
-        live_prs("o/r", 100, run=lambda argv: (0, full))
+        live_prs("o/r", 100, run=lambda argv: (pages.append(argv), (0, full))[1])
         raised = False
     except RuntimeError:
         raised = True
-    _check("live_prs: more than `limit` pull requests raises, never truncates", raised, results)
+    _check("live_prs: more than `limit` pull requests raises after limit/100 pages, never truncates",
+           raised and len(pages) == 1, results)
     _check("null control: exactly `limit` on a short last page reads them all",
            len(live_prs("o/r", 200, run=lambda argv: (0, full if argv[2].endswith("page=1") else ""))) == 100,
            results)
