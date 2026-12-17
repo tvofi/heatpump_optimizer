@@ -4416,4 +4416,30 @@ R.check(
     f"{_rs_bhold}",
 )
 
+# The batch twin keeps the scalar step's ceilings: a wood tank charged hard at
+# or above its ceiling walks as the scalar walk does, and a zero step moves nothing.
+_wc_p = _tr_params(None, **_TR_PLANTS["two zones, valve, wood tank"])
+_wc_w = replace(_tr_weather, external_heat_kw=np.full(_TR_W, 30.0))
+_wc_res = {}
+for _wc_k, _wc_wood, _wc_buf, _wc_dt in (
+        ("wood at the ceiling", 94.5, 50.0, 0.25), ("wood above it", 97.0, 50.0, 0.25),
+        ("zero step, both at their ceilings", _tr_const.WOOD_TANK_MAX_TEMP, _wc_p.buffer_max_temp, 0.0)):
+    _wc_m = _CmTM(_wc_p)
+    _wc_s = replace(_tr_state(True), wood_tank_temperature=_wc_wood, buffer_tank_temperature=_wc_buf)
+    _wc_sc = _wc_m.simulate_trajectory(_wc_s, np.full(_TR_W, 3.0), _wc_w, dt_hours=_wc_dt)
+    _wc_b = _wc_m.simulate_trajectory_batch(_wc_s, np.full((1, _TR_W), 3.0), _wc_w, dt_hours=_wc_dt)
+    _wc_res[_wc_k] = (np.array_equal(_wc_sc[6], _wc_b["wood"][0]), np.array_equal(_wc_sc[4], _wc_b["buffer"][0])
+                      and np.array_equal(_wc_sc[5], _wc_b["refused"][0]),
+                      float(_wc_b["wood"].max()), bool(np.isfinite(_wc_b["buffer"]).all()))
+R.check("batch walk equals the scalar walk, wood and buffer, with the wood ceiling binding and a zero step",
+        all(a and b and c for a, b, _, c in _wc_res.values())
+        and _wc_res["wood at the ceiling"][2] <= _tr_const.WOOD_TANK_MAX_TEMP + 1e-9, f"{_wc_res}")
+
+# A slab fed direct holds the curve against the room heat too: the free heat lowers the flow it asks for.
+_vd_p = _hy_params(True)
+_vd_p.topology_layout_override = "valve_upper_direct_slab"
+_vd_f = [_tr_vs.valve_flow_set(_vd_p, None, -5.0, 0.3, _tr_vs.valve_ua(_vd_p), 0.2, rk) for rk in (None, (1.0, 1.0))]
+R.check("a direct-slab valve's flow set drops with the room heat: (1, 1) kW sits under none",
+        _vd_p.slab_fed_direct and _vd_f[1] < _vd_f[0], f"{_vd_f}")
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
