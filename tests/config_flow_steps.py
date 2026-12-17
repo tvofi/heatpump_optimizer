@@ -2915,6 +2915,109 @@ async def options_advanced_pages():
         and const.CONF_EXTERNAL_HEAT_DECAY_MINUTES in on_keys,
         f"keys={sorted(on_keys)}",
     )
+    # R11-OUTSIDE-HYBRID-SOURCE-P4 (design D7 / w6a): hybrid mode refuses
+    # wood furnace (explicit toggle or pre-toggle wood probe) and missing valve,
+    # and saves cleanly once wood is off and a throttling valve is present.
+    _hy_building = {
+        **BUILDING_PAGE_ANSWERS,
+        const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_MANUAL,
+        const.CONF_BUFFER_TANK_VOLUME: 750.0,
+        const.CONF_HYBRID_SOURCE_ENABLED: True,
+    }
+    flow, entry, _ = fresh_options()
+    await flow.async_step_building(None)
+    result = await submit(
+        flow,
+        "building",
+        {**_hy_building, const.CONF_WOOD_FURNACE_ENABLED: True},
+    )
+    check(
+        "opt_building",
+        "error",
+        "hybrid source with wood furnace enabled is refused without saving",
+        shows(result, "building")
+        and (result.get("errors") or {}).get(const.CONF_HYBRID_SOURCE_ENABLED)
+        == "hybrid_with_wood"
+        and const.CONF_HYBRID_SOURCE_ENABLED not in entry.options,
+        f"{result.get('errors')} opts={dict(entry.options)}",
+    )
+    _hy_saved = await recover(
+        flow,
+        "building",
+        {**_hy_building, const.CONF_WOOD_FURNACE_ENABLED: False, **SAVE_CLOSE},
+    )
+    flow_ok, entry_ok, _ = fresh_options()
+    await flow_ok.async_step_building(None)
+    _hy_menu = await submit(
+        flow_ok,
+        "building",
+        {**_hy_building, const.CONF_WOOD_FURNACE_ENABLED: False},
+    )
+    check(
+        "opt_building",
+        "happy",
+        "hybrid source with wood off and mixing valve saves",
+        (_hy_saved.get("data") or {}).get(const.CONF_HYBRID_SOURCE_ENABLED) is True
+        and shows_menu(_hy_menu, "advanced")
+        and entry_ok.options.get(const.CONF_HYBRID_SOURCE_ENABLED) is True,
+        f"data={(_hy_saved.get('data') or {}).get(const.CONF_HYBRID_SOURCE_ENABLED)!r} "
+        f"opts={entry_ok.options.get(const.CONF_HYBRID_SOURCE_ENABLED)!r}",
+    )
+    flow, entry, _ = fresh_options(
+        pre_options={const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top"}
+    )
+    await flow.async_step_building(None)
+    _hy_inferred = {
+        k: v for k, v in _hy_building.items() if k != const.CONF_WOOD_FURNACE_ENABLED
+    }
+    _hy_inferred[const.CONF_WOOD_TANK_TOP_ENTITY] = "sensor.wood_top"
+    result = await submit(flow, "building", _hy_inferred)
+    check(
+        "opt_building",
+        "error",
+        "hybrid source with inferred wood (stored top probe, toggle unset) is refused",
+        shows(result, "building")
+        and (result.get("errors") or {}).get(const.CONF_HYBRID_SOURCE_ENABLED)
+        == "hybrid_with_wood"
+        and const.CONF_HYBRID_SOURCE_ENABLED not in entry.options,
+        f"{result.get('errors')} opts={dict(entry.options)}",
+    )
+    await recover(
+        flow,
+        "building",
+        {
+            **_hy_building,
+            const.CONF_WOOD_FURNACE_ENABLED: False,
+            const.CONF_WOOD_TANK_TOP_ENTITY: None,
+            **SAVE_CLOSE,
+        },
+    )
+    flow, entry, _ = fresh_options()
+    await flow.async_step_building(None)
+    result = await submit(
+        flow,
+        "building",
+        {
+            **BUILDING_PAGE_ANSWERS,
+            const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_NONE,
+            const.CONF_HYBRID_SOURCE_ENABLED: True,
+        },
+    )
+    check(
+        "opt_building",
+        "error",
+        "hybrid source without mixing valve is refused as hybrid_needs_valve",
+        shows(result, "building")
+        and (result.get("errors") or {}).get(const.CONF_HYBRID_SOURCE_ENABLED)
+        == "hybrid_needs_valve"
+        and const.CONF_HYBRID_SOURCE_ENABLED not in entry.options,
+        f"{result.get('errors')} opts={dict(entry.options)}",
+    )
+    await recover(
+        flow,
+        "building",
+        {**_hy_building, const.CONF_WOOD_FURNACE_ENABLED: False, **SAVE_CLOSE},
+    )
     flow, entry, _ = fresh_options()
     shown = await flow.async_step_learning(None)
     learn_keys = schema_keys(shown)

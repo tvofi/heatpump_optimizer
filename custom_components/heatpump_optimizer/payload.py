@@ -319,6 +319,8 @@ class SavingsMonth(TypedDict, total=False):
     scenario_coverage: NotRequired[float]
     scenario_estimated: NotRequired[bool]
     scenario_other_basis: NotRequired[bool]
+    # On a hybrid month, "not_counted" where any hybrid heat/price was unpriced.
+    saving_hybrid_cost: NotRequired[str]
 
 
 class NarrativeItem(TypedDict):

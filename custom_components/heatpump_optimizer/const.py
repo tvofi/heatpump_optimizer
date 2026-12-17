@@ -1969,6 +1969,7 @@ CONF_HYBRID_SOURCE_CAPACITY_KW: Final = "hybrid_source_capacity_kw"
 CONF_HYBRID_SOURCE_HOLD_TEMP: Final = "hybrid_source_hold_temp"
 CONF_HYBRID_SOURCE_DESIGN_SPREAD: Final = "hybrid_source_design_spread"
 DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K: Final = 5.0  # an underfloor circuit's; radiators about 10
+HYBRID_SOURCE: Final = "hybrid"
 INPUT_MAX_AGE_MINUTES[CONF_HYBRID_SOURCE_COST_ENTITY] = 26 * 60.0  # a daily fuel price, plus two hours (D6)
 
 # The limits above are for a source that polls: one seen re-reporting an

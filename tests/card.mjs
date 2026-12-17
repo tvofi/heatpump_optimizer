@@ -3540,6 +3540,60 @@ check("the hand-scheduled reason has a label",
     rcpWoodGone[0] === rcpWoodUnEn.join("|") && rcpWoodGone[1] === rcpWoodEstEn.join("|") &&
     /Saved 148\.00 SEK/.test(rcpWood("en", "estimated", true)) && !/Saved [0-9.]+ SEK/.test(rcpWood("en", "not_counted", true)),
     rcpWoodGone.join(" || "));
+  // R11-OUTSIDE-HYBRID-SOURCE-P4 (p2-card / carry 2acc8dde): hybrid source
+  // cost note and badge on both the savings receipt and the monthly table.
+  const rcpHybrid = (lang, cost, removed = false) => {
+    const st = JSON.parse(JSON.stringify(rcpStates));
+    const savAttr = st["sensor.heat_pump_optimizer_monthly_savings"].attributes;
+    if (removed) delete savAttr.hybrid_source;
+    Object.assign(savAttr.savings_months[0], {
+      saving_hybrid_cost: cost,
+      savings_sek: cost === "not_counted" ? null : 148.0,
+      savings_pct: cost === "not_counted" ? null : 50.0,
+    });
+    const c = build(st);
+    c.hass = { states: st, language: lang };
+    c._onCardClick({});
+    c.dialog.page = "savings";
+    c._render();
+    return collect(c.shadowRoot).join("\n");
+  };
+  const rcpHybridNotes = (page) => [
+    (page.match(/receipt-hybrid-note">([^<]*)/) || [])[1] || "",
+    (page.match(/savings-hybrid-note"[^>]*>([^<]*)/) || [])[1] || "",
+    (page.match(/savings-hybrid">([^<]*)/) || [])[1] || "",
+  ];
+  const hyNoteEn = "The saving includes heat from the second heat source. Its cost is not counted: the price or the interval's modelled heat is missing.";
+  const hyNoteSv = "Sparandet inkluderar värme från den extra värmekällan. Dess kostnad räknas inte: priset eller intervallets modellerade värme saknas.";
+  const hyEstEn = "The saving subtracts the second heat source's fuel cost.";
+  const hyEstSv = "Sparandet drar av den extra värmekällans bränslekostnad.";
+  const rcpHyUnEn = rcpHybridNotes(rcpHybrid("en", "not_counted"));
+  const rcpHyUnSv = rcpHybridNotes(rcpHybrid("sv-SE", "not_counted"));
+  check("a hybrid month whose cost is not counted states no saving, is badged, and says why on the receipt and the table (en, sv)",
+    rcpHyUnEn.join("|") === `${hyNoteEn}|${hyNoteEn}|second source not counted` &&
+    rcpHyUnSv.join("|") === `${hyNoteSv}|${hyNoteSv}|extrakälla ej räknad` &&
+    !/Saved [0-9.]+ SEK/.test(rcpHybrid("en", "not_counted")),
+    `${rcpHyUnEn.join("|")} || ${rcpHyUnSv.join("|")}`);
+  const rcpHyEstEn = rcpHybridNotes(rcpHybrid("en", "estimated"));
+  const rcpHyEstSv = rcpHybridNotes(rcpHybrid("sv-SE", "estimated"));
+  check("a hybrid month with an estimated cost says on the receipt and the table that it subtracts fuel (en, sv), unbadged",
+    rcpHyEstEn.join("|") === `${hyEstEn}|${hyEstEn}|` &&
+    rcpHyEstSv.join("|") === `${hyEstSv}|${hyEstSv}|` &&
+    /Saved 148\.00 SEK/.test(rcpHybrid("en", "estimated")),
+    `${rcpHyEstEn.join("|")} || ${rcpHyEstSv.join("|")}`);
+  check("all 6 card languages translate hybrid savings strings cleanly",
+    ["en", "sv-SE", "de", "fi", "nb", "da"].every((lang) => {
+      const un = rcpHybridNotes(rcpHybrid(lang, "not_counted"));
+      const est = rcpHybridNotes(rcpHybrid(lang, "estimated"));
+      return un.every((s) => s.length > 0 && !s.startsWith("savings.")) && est[0].length > 0 && est[1].length > 0 && !est[0].startsWith("savings.");
+    }));
+  check("no hybrid note and no hybrid badge without hybrid",
+    rcpHybridNotes(rcpPage).join("") === "");
+  const rcpHyGone = ["not_counted", "estimated"].map((cost) => rcpHybridNotes(rcpHybrid("en", cost, true)).join("|"));
+  check("a month booked with hybrid keeps its note and badge once hybrid is removed, by its own row",
+    rcpHyUnEn[0].length > 0 && rcpHyGone[0] === rcpHyUnEn.join("|") && rcpHyGone[1] === rcpHyEstEn.join("|") &&
+    /Saved 148\.00 SEK/.test(rcpHybrid("en", "estimated", true)) && !/Saved [0-9.]+ SEK/.test(rcpHybrid("en", "not_counted", true)),
+    rcpHyGone.join(" || "));
   // R10-SAV-METER-FLOOR: a month whose booked reference fell under the meter
   // floor states no saving; the receipt and the table say why, in en and sv.
   // The null control is the page above: no row under the floor, no note.

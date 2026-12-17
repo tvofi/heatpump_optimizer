@@ -26,7 +26,7 @@ from typing import Any, Callable, Mapping, cast
 
 import numpy as np
 
-from .const import finite_float
+from .const import HYBRID_SOURCE, finite_float
 from .payload import (
     RESISTIVE_LINES,
     ContractComparison,
@@ -129,10 +129,37 @@ SCENARIO_LINE_PREFIX = "scenario_"
 #: snapshot: its wood line covers the month. A wood house's month without it
 #: was booked before the fuel line existed and states no saving.
 FUEL_BASIS_META = "fuel_basis"
+HYBRID_FUEL_BASIS_META = "hybrid_fuel_basis"
 
 #: Per source, the settled hours it heated with no estimable fuel figure:
 #: the source's name plus this suffix. A month holding any states no saving.
 UNPRICED_META_SUFFIX = "_unpriced_hours"
+
+
+def _has_hybrid_snapshot(pending: Mapping[str, Any]) -> bool:
+    return pending.get("hybrid_basis") is True or HYBRID_SOURCE in (pending.get("fuel") or {})
+
+
+def hybrid_month(month: Mapping[str, Any], hybrid_configured: bool = False) -> bool:
+    """Whether ``month`` has a hybrid source configured or recorded."""
+    meta = month.get("meta") or {}
+    lines = month.get("lines") or {}
+    return (
+        hybrid_configured
+        or HYBRID_FUEL_BASIS_META in meta
+        or (FUEL_LINE_PREFIX + HYBRID_SOURCE) in lines
+        or (HYBRID_SOURCE + UNPRICED_META_SUFFIX) in meta
+    )
+
+
+def _fuel_lines_sek(month: Mapping[str, Any], factor: float) -> dict[str, float]:
+    """Per-source SEK from a month's ``FUEL_LINE_PREFIX`` lines, scaled by ``factor``."""
+    lines = month.get("lines") or {}
+    return {
+        name.removeprefix(FUEL_LINE_PREFIX): float(entry.get("sek", 0.0)) * factor
+        for name in sorted(lines)
+        if name.startswith(FUEL_LINE_PREFIX) and isinstance(entry := lines[name], dict)
+    }
 
 #: Booked reference kWh over metered kWh below which a row states no saving.
 #: A thermostat that used under half the pump's metered energy over a month of
@@ -417,6 +444,8 @@ class MonthlyLedger:
             self._book_fuel(when, pending.get("fuel") or {}, dt)
             if first and pending.get("wood_heated") is not None:
                 self._entry(when, "meta", FUEL_BASIS_META, {"sum": 1.0, "count": 1})
+            if first and _has_hybrid_snapshot(pending):
+                self._entry(when, "meta", HYBRID_FUEL_BASIS_META, {"sum": 1.0, "count": 1})
         return settled
 
     def add_savings_settlement(
@@ -561,7 +590,9 @@ class MonthlyLedger:
             return None
         return self.line(month, actual_line)["kwh"] / plan_kwh
 
-    def savings_months(self, now: datetime, *, wood_configured: bool = False) -> list[SavingsMonth]:
+    def savings_months(
+        self, now: datetime, *, wood_configured: bool = False, hybrid_configured: bool = False,
+    ) -> list[SavingsMonth]:
         """Published rows: months that booked savings_baseline, oldest first."""
         rows: list[SavingsMonth] = []
         for key in sorted(self.months):
@@ -569,27 +600,25 @@ class MonthlyLedger:
             lines = month.get("lines") or {}
             if "savings_baseline" not in lines:
                 continue
-            row = build_savings_row(self, key, now, wood_configured=wood_configured)
+            row = build_savings_row(self, key, now, wood_configured=wood_configured, hybrid_configured=hybrid_configured)
             if row is not None:
                 rows.append(row)
         return rows
 
-    def _fuel_columns(self, key: str, factor: float, wood: bool) -> tuple[float, bool, SavingsMonth]:
-        """A row's fuel: the SEK its sources' fuel lines subtract, scaled by
-        ``factor`` and never by calibration."""
+    def _fuel_columns(self, key: str, factor: float, wood: bool, hybrid: bool = False
+                      ) -> tuple[float, bool, SavingsMonth]:
+        """A row's fuel SEK, unpriced status, and ``fuel_sek``/wood/hybrid labels."""
         month = self.months[key]
-        lines = month.get("lines") or {}
-        fuel = {
-            name.removeprefix(FUEL_LINE_PREFIX): float(entry.get("sek", 0.0)) * factor
-            for name in sorted(lines)
-            if name.startswith(FUEL_LINE_PREFIX) and isinstance(entry := lines[name], dict)
-        }
+        fuel = _fuel_lines_sek(month, factor)
         meta = month.get("meta") or {}
         unpriced = any(name.endswith(UNPRICED_META_SUFFIX) for name in meta) or (
-            wood and FUEL_BASIS_META not in meta)
-        extra: SavingsMonth = {"fuel_sek": {source: round(sek, 2) for source, sek in fuel.items()}} if fuel else {}
+            wood and FUEL_BASIS_META not in meta) or (
+            hybrid and HYBRID_FUEL_BASIS_META not in meta)
+        extra: SavingsMonth = {"fuel_sek": {s: round(sek, 2) for s, sek in fuel.items()}} if fuel else {}
         if wood:
             extra["saving_wood_cost"] = "not_counted" if unpriced else "estimated"
+        if hybrid:
+            extra["saving_hybrid_cost"] = "not_counted" if unpriced else "estimated"
         return sum(fuel.values()), unpriced, extra
 
     # -- persistence --------------------------------------------------------
@@ -612,11 +641,8 @@ class MonthlyLedger:
                     clean[str(key)] = month
                 dropped += 1 if month is None else lost
             if dropped:
-                _LOGGER.warning(
-                    "Quarantined %d malformed ledger month(s) or entries on load; "
-                    "the rest of the ledger was kept",
-                    dropped,
-                )
+                _LOGGER.warning("Quarantined %d malformed ledger month(s) or entries on load; "
+                                "the rest of the ledger was kept", dropped)
             ledger.months = clean
             ledger._prune()
         return ledger
@@ -628,6 +654,7 @@ def build_savings_row(
     now: datetime,
     *,
     wood_configured: bool = False,
+    hybrid_configured: bool = False,
     baseline_name: str = "savings_baseline",
     actual_name: str = "savings_actual",
     comfort_name: str = SAVINGS_COMFORT_LINE,
@@ -640,6 +667,7 @@ def build_savings_row(
     """
     month = ledger.months[key]
     wood = wood_month(month, wood_configured)
+    hybrid = hybrid_month(month, hybrid_configured)
     calibration, calibration_basis = applied_calibration(
         ledger.meter_calibration(key), ledger.meter_calibration(key, wood_free=True), wood)
     scale = 1.0 if calibration is None else calibration
@@ -657,7 +685,7 @@ def build_savings_row(
     baseline_sek = round(ledger.line(key, baseline_name)["sek"] * scale * line_factor + stored_sek * fuel_factor, 2)
     actual_sek = round(actual["sek"] * line_factor, 2)
     stored_sek, comfort_sek = stored_sek * fuel_factor, comfort_sek * line_factor
-    fuel_sek, unpriced, extra = ledger._fuel_columns(key, fuel_factor, wood)
+    fuel_sek, unpriced, extra = ledger._fuel_columns(key, fuel_factor, wood, hybrid)
     saved = round(baseline_sek - actual_sek - fuel_sek, 2)
     old_basis = ledger.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
     below_floor = not old_basis and below_meter_floor(
