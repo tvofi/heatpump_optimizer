@@ -1,3 +1,19 @@
+## v10.4.16
+
+**Patch stamp: 3 merges since v10.4.15: scenario savings, which tracks what an alternative tariff would have cost, with a backfill and an offer flow (`#4298`), setup topology role slots decoupled from controller roles (`#4321`), and a faster Home Assistant start-up that no longer waits on the first refresh (`#4329`).**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4298 Scenario savings: tracks what a counterfactual tariff would have cost against your actual cost, with a history backfill and an offer flow (`R11-OWNER-SCENARIO-SAVINGS`).
+- #4321 Setup topology: role slots decoupled from controller roles (`R11-OWNER-TOPOLOGY-ROLE-SLOTS`).
+- #4329 Home Assistant start-up no longer waits on the first refresh (`R11-HOTFIX-STARTUP-TRACKED-REFRESH`).
+
+### Evidence, tests and tooling
+
+- None beyond the integration changes above.
+
 ## v10.4.15
 
 **Patch stamp: 4 merges since v10.4.14: the AI setup assistant's third part, which asks a Home Assistant AI Task entity for suggested settings (`#4325`), and the second heat source's fourth part, which settles hybrid fuel and savings (`#4295`).**
