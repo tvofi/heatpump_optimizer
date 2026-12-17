@@ -5222,15 +5222,17 @@ def _selftest_recorded(pin) -> None:
             rc == 0 and "tests/gone.py" not in got and set(got) == set(expected)
             and got["tests/layout.py"] == {"seconds": 30.0, "rc": 0},
             f"rc={rc} {len(got)} of {len(expected)} gone={got.get('tests/gone.py')}")
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        for argv in (["init", "-q"], ["add", "-A"],
-                     ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "r"]):
+        sys.path.insert(0, str(ROOT / "tests"))
+        from throwaway_git import throwaway_git_environ, throwaway_git_init  # noqa: PLC0415
+        env = throwaway_git_init(td, "-q")
+        for argv in (["add", "-A"], ["commit", "-qm", "r"]):
             subprocess.run(["git", *argv], cwd=td, env=env, capture_output=True, check=True)
-        at = recorded_table_at("HEAD", cwd=td)
+        with throwaway_git_environ():
+            at = recorded_table_at("HEAD", cwd=td)
+            gone = recorded_table_at("no-such-ref", cwd=td)
         pin("recorded_table_at reads the committed recordings the work tree holds",
             at == recorded_table(out) and len(at) == 3, repr(at))
-        pin("recorded_table_at is None at a ref git cannot read",
-            recorded_table_at("no-such-ref", cwd=td) is None)
+        pin("recorded_table_at is None at a ref git cannot read", gone is None)
     live = recorded_table()
     pin("the tree's recordings are per-script files, each a script with seconds and rc",
         bool(live) and all((ROOT / s).is_file() and set(e) == {"seconds", "rc"}
