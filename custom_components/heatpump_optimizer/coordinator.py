@@ -1062,23 +1062,50 @@ def _replay_step(
     )
 
 
-async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None) -> None:
+async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None, opening: Any = None,
+                                   opening_at: datetime | None = None) -> None:
     """The executed interval replayed with the source it ran under, for the hybrid freeze rows
-    (design 558aa60aa6 section 4a); no replay leaves it unknown, which fails closed."""
-    ctx, replayed = _ctx_of(coord), None
+    (design 558aa60aa6 section 4a); no replay leaves it unknown, which fails closed.
+
+    The settlement's interval (``Observed.settled``) is the span since ``opening_at`` whatever the
+    fabric gates closed (a hot-water, short or unmetered one too), under the source its settlement
+    opened with, so the month's fuel is replayed, not left unpriced (#4001)."""
+    ctx = _ctx_of(coord)
     step = hybrid_source.source_step(ctx._config, hybrid_source.flags_of(coord), hybrid_source.observed(coord).reading,
                                      cooling=bool(coord._pump_signals.mode.cooling))
     room_kw = room_source.interval_kw(room_source.states_for(coord), ctx._config, ctx._thermal_params)
-    if step is not None and interval is not None:
-        try:
-            replayed = await _await_off_loop(
-                coord.hass, _hybrid_replay, coord._thermal_model, interval.state, interval.power,
-                interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
-                interval.start.hour + interval.start.minute / 60.0, _interval_measured_heat_kw(coord),
-                coord._flow_bias.house_heat_kw, step, *((room_kw,) if room_kw is not None else ()))
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Hybrid source learning simulation failed: %s", err)
-    hybrid_source.observe(coord, interval=replayed)
+    replayed = await _hybrid_replayed(coord, interval, step, _interval_measured_heat_kw(coord), room_kw)
+    settled_step = hybrid_source.settlement_step(ctx._config, coord._pending_prediction)
+    span = (interval or _settlement_span(coord._pending_prediction, opening, opening_at)) if settled_step else None
+    settled = replayed if interval is not None and settled_step == step else await _hybrid_replayed(
+        coord, span, settled_step, None, room_kw)
+    hybrid_source.observe(coord, interval=replayed, settled=settled)
+
+
+async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: Any,
+                           heat_kw: float | None, room_kw: tuple[float, float] | None) -> tuple[float, float] | None:
+    """``interval`` replayed with ``step``'s source and ``room_kw``, the room sources' ``(upper, lower)`` kW:
+    (source kWh, store charge kWh); ``None`` without either or on a failure."""
+    if step is None or interval is None:
+        return None
+    try:
+        return cast(tuple[float, float], await _await_off_loop(
+            coord.hass, _hybrid_replay, coord._thermal_model, interval.state, interval.power,
+            interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
+            interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step,
+            *((room_kw,) if room_kw is not None else ())))
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.debug("Hybrid source learning simulation failed: %s", err)
+        return None
+
+
+def _settlement_span(pending: dict[str, Any] | None, opening: Any, opening_at: datetime | None) -> FabricInterval | None:
+    """The settled interval the fabric gates did not close, from ``opening`` to now at ``pending``'s commanded
+    space power (the settlement's own fallback); ``None`` without an opening or where the settlement pairs none."""
+    now = dt_util.now()
+    if not pending or "when" not in pending or opening is None or opening_at is None or not pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= 0.0:
+        return None
+    return FabricInterval(opening, opening_at, now, dt_h, _planned_split(pending)[0])
 
 
 def _hybrid_replay(model: ThermalModel, *args: Any) -> tuple[float, float]:
@@ -3574,7 +3601,7 @@ def _freeze_facts(coord: Any) -> learning_freeze.Facts:
         away=bool(away.active),
         away_recovery=bool(away.recovery_active),
         **hybrid_source.freeze_fields(config, hybrid_source.flags_of(coord), cooling=bool(signals.mode.cooling),
-                                      **vars(hybrid_source.observed(coord))),
+                                      reading=(seen := hybrid_source.observed(coord)).reading, interval=seen.interval),
         **room_source.freeze_fields(room_source.states_for(coord), config),
     )
 
@@ -5793,9 +5820,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ``slab_unsensed``: the slab advanced from ``prior`` (`_propagated_slab`), else
         ``None``. A heat counter's span folds last, on every learner's gates (#2261).
         """
-        prior_at = self._last_house_sample_time
+        prior_at, opening = self._last_house_sample_time, self._last_house_sample
         interval = await _closed_carrying_lower_zone(self)
-        await _observe_hybrid_interval(self, interval)
+        await _observe_hybrid_interval(self, interval, opening, prior_at)
         clean = {"lower": await self._async_learn_lower_floor_loss(interval)}
         clean["house"] = await self._async_learn_house_heat_loss(interval)
 
@@ -7801,9 +7828,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 electric=install.cop_electric(), measured_heat=install.measured_heat,
                 estimated=install.cop_estimated, sensor=install.cop_sensor,
             ),
-            "defrost_derate": self._defrost.factor(
-                ctx._current_state.outdoor_temperature, self._current_humidity()
-            ),
+            "defrost_derate": self._defrost.factor(ctx._current_state.outdoor_temperature, self._current_humidity()),
             "defrost_samples": self._defrost.total_samples,
             # v5.3.0: how much of the derate rests on counted defrost time
             # rather than on the power-ratio inference, and — because a duty
@@ -7811,9 +7836,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # is therefore biased LOW — whether this install can measure it at
             # full resolution at all.
             "defrost_measured_samples": self._defrost.measured_samples,
-            "defrost_flag_configured": bool(
-                ctx._config.heat_pump_defrost_entity
-            ),
+            "defrost_flag_configured": bool(ctx._config.heat_pump_defrost_entity),
             "defrost_store_migrated": self._defrost.migrated,
             "defrost_buckets": self._defrost.summary(),
             "comfort_weight": ctx._opt_config.comfort_weight,
@@ -7912,7 +7935,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "peak_month": self._peak_tracker.month,
             "pv_enabled": _ctx_of(self)._config.pv_enabled,
             "pv": self._pv_summary,
-            "savings_months": self._ledger.savings_months(dt_util.now(), wood_configured=wood_furnace_on(_ctx_of(self)._config)),
+            "savings_months": self._ledger.savings_months(dt_util.now(),
+                wood_configured=wood_furnace_on(_ctx_of(self)._config), hybrid_configured=hybrid_source.offered(_ctx_of(self)._config)),
             "receipts": [self._month_reports[k] for k in sorted(self._month_reports)],
             "plan_replay": self._accuracy.replay(dt_util.now()),
         }
@@ -9867,6 +9891,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in SETTLEMENT_KEYS},
             # On a wood house, whether wood heats it and, where it does, its fuel.
             **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
+            **hybrid_source.pending_settlement(ctx._config, hybrid_source.flags_of(self),
+                entry_reader(self.hass, ctx._config, now=dt_util.utcnow), cooling=bool(self._pump_signals.mode.cooling)),
         }
     def _dhw_probe_temperature(self) -> float | None:
         """The tank's MEASURED temperature, or ``None`` when there is none.
@@ -10029,7 +10055,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         known_price = pending.get("price")
         price = float("nan") if known_price is None else float(known_price)
         planned_space, planned_dhw = _planned_split(pending)
-        planned_total = planned_space + planned_dhw
 
         when = pending.get("when") or dt_util.now()
         spot = finite_float(pending.get("spot_price"), float("nan"))
@@ -10044,11 +10069,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # sample; both book before the energy gate below.
         actual = sample.actual_power_kw
         if actual is None:
-            actual = planned_total
+            actual = planned_space + planned_dhw
         energy = max(0.0, actual * elapsed_hours)
         self._ledger.observe_spot_and_settle_savings(
-            when, spot, pending, energy, elapsed_hours
-        )
+            when, spot, {**pending, **hybrid_source.settled_snapshot(_ctx_of(self)._config, pending, hybrid_source.take_settled(self), elapsed_hours)}, energy, elapsed_hours)
         # T6 #65: the operation score's day book samples every interval
         # too — the flat-consumer baseline it replays against is the
         # time-mean spot price, idle hours included, but only hours whose
