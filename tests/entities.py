@@ -4018,6 +4018,8 @@ def _p2_registry(sources):
                  "wood_fuel.py::wood_fuel_sek_per_kwh":
                      "guarded: ANDed with wood_fuel_ready, which requires wood_furnace_on",
                  "quick_setup.py::stored_answers": answer,
+                "process_plant.py::_add_hosted":
+                    "not a decision: wood presence is the drawn edges', which describe_setup takes from wood_furnace_on",
              }),
         dict(fact="dhw_enabled", finding="D14-s2-01",
              match=_p2_match_proxy(px["dhw_enabled"]),
@@ -5331,6 +5333,7 @@ _EC_RESIDUAL = {
     "thermal_model.py": "ThermalParameters.from_config, the solver's own parsed object, "
                         "rebuilt only by set_thermal_params",
     "topology.py": "describe_setup and rank_sensor_gaps also describe the setup flow's answers",
+    "process_plant.py": "describe_plant reads the same mapping describe_setup is handed",
     "wood_fuel.py": "the wood readers also judge the options form's answers, and layer "
                     "the service's overrides on the mapping",
 }

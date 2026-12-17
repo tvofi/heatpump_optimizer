@@ -193,6 +193,8 @@ custom_components/heatpump_optimizer/
 ├── valve_store.py        # The store behind the valve: circuit draw, charge, a priced source's lift
 ├── topology.py           # One description of the configured system, shared by
 │                         #   every picture of it
+├── process_plant.py      # The plant as parts, ports and pipes: the process
+│                         #   view's vocabulary, published by describe_setup
 ├── pump_schedule.py      # Hot-water circulation and space pump windows
 │
 │   # Learning, evidence and self-checks

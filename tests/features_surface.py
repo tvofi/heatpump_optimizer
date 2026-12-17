@@ -4601,4 +4601,314 @@ R.check(
 )
 
 
+R.section("R11-OWNER-SETUP-PROCESS-VIEW P1: describe_setup's plant, the process view's vocabulary")
+
+# The cells: the product of the plant axes' levels below, plus one toggle per
+# hosted-part axis on two bases. Each cell's plant must be complete and
+# distinct, and every pipe must implement a drawn edge.
+import itertools as _pv_it
+
+from heatpump_optimizer import const as _pv_c
+from heatpump_optimizer import process_plant as _pv_plant
+from heatpump_optimizer import topology as _pv_topo
+
+_PV_BUFFER = {
+    "absent": {},
+    "probe only": {_pv_c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.b"},
+    "small": {_pv_c.CONF_BUFFER_TANK_VOLUME: 50.0},
+    "large": {_pv_c.CONF_BUFFER_TANK_VOLUME: 300.0},
+}
+_PV_DHW = {
+    "none": {},
+    "separate": {_pv_c.CONF_DHW_ENABLED: True},
+    "separate + wood coil": {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_WOOD_COIL_ENABLED: True},
+    **{
+        f"combi {kind}": {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+                          _pv_c.CONF_DHW_COMBI_TANK_TYPE: kind}
+        for kind in (*_pv_c.COMBI_TANK_PRESETS, _pv_c.COMBI_TANK_CUSTOM)
+    },
+}
+_PV_TOGGLES = {
+    "hybrid": {_pv_c.CONF_HYBRID_SOURCE_ENABLED: True},
+    "pv": {_pv_c.CONF_PV_ENABLED: True},
+    "cooling": {_pv_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", _pv_c.CONF_NO_COOLING_CIRCUIT: False},
+    "room heat": {_pv_c.CONF_EXTERNAL_HEAT_ENABLED: True, _pv_c.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.s",
+                  _pv_c.CONF_WOOD_FURNACE_ENABLED: False},
+    "meter sees dhw": {_pv_c.CONF_HEAT_METER_SEES_DHW: True},
+    "rooms": {_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1", "sensor.r2"]},
+}
+
+
+def _pv_cells():
+    for layout, zones, wood, dhw, buffer, valve in _pv_it.product(
+        [key for key, item in _pv_topo.LAYOUTS.items() if item.selectable],
+        (False, True), (False, True), _PV_DHW, _PV_BUFFER, (False, True),
+    ):
+        config = {_pv_c.CONF_TOPOLOGY_LAYOUT: layout, **_PV_BUFFER[buffer], **_PV_DHW[dhw]}
+        if zones:
+            config[_pv_c.CONF_TWO_ZONE_MODE] = "on"
+        if valve:
+            config[_pv_c.CONF_MIXING_VALVE_MODE] = "manual"
+        if wood:
+            config.update({_pv_c.CONF_WOOD_FURNACE_ENABLED: True, _pv_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.w"})
+        yield f"{layout}/zones={zones}/wood={wood}/dhw={dhw}/buffer={buffer}/valve={valve}", config
+    for base_label, base in (("minimal", {}), ("two tank", {
+        _pv_c.CONF_TOPOLOGY_LAYOUT: "two_tank_4way", _pv_c.CONF_TWO_ZONE_MODE: "on",
+        _pv_c.CONF_MIXING_VALVE_MODE: "manual", _pv_c.CONF_WOOD_FURNACE_ENABLED: True,
+        _pv_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.w", _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0,
+        _pv_c.CONF_DHW_ENABLED: True,
+    })):
+        yield base_label, dict(base)
+        for toggle, keys in _PV_TOGGLES.items():
+            yield f"{base_label} + {toggle}", {**base, **keys}
+
+
+def _pv_problems(config, setup):
+    """Every way `plant` is not distinct and complete against `edges`."""
+    plant = setup["plant"]
+    parts = {part["id"]: part for part in plant["parts"]}
+    junctions = {j["id"] for j in plant["junctions"]}
+    edges = [tuple(e) for e in setup["edges"]]
+    problems = []
+    if len(parts) != len(plant["parts"]) or len(junctions) != len(plant["junctions"]):
+        problems.append("duplicate part or junction id")
+
+    def endpoint_ok(ref):
+        if ref in junctions:
+            return True
+        part, _, port = ref.partition(".")
+        return part in parts and port in parts[part]["ports"]
+
+    runs = [(pipe["side"], pipe["from_port"], pipe["to_port"]) for pipe in plant["pipes"]]
+    if len(set(runs)) != len(runs):
+        problems.append("a pipe drawn twice")
+    placed = set()
+    for pipe in plant["pipes"]:
+        if tuple(pipe["edge"]) not in edges:
+            problems.append(f"pipe of an undrawn edge {pipe['edge']}")
+        for ref in (pipe["from_port"], pipe["to_port"]):
+            if not endpoint_ok(ref):
+                problems.append(f"unknown endpoint {ref}")
+            placed.add(ref.partition(".")[0])
+        for via in pipe["via"]:
+            if via not in parts:
+                problems.append(f"unknown via {via}")
+            placed.add(via)
+    for edge in edges:
+        sides = sorted({pipe["side"] for pipe in plant["pipes"] if tuple(pipe["edge"]) == edge})
+        want = ["potable"] if edge == ("wood_tank", "dhw_tank") else ["return", "supply"]
+        if sides != want:
+            problems.append(f"edge {edge} has sides {sides}")
+        for place in edge:
+            if place not in parts:
+                problems.append(f"place {place} has no part")
+    for part_id, part in parts.items():
+        if part_id not in placed and part.get("host") not in parts:
+            problems.append(f"part {part_id} has no place")
+    for j in junctions:
+        if not any(p["to_port"] == j for p in plant["pipes"]) or not any(p["from_port"] == j for p in plant["pipes"]):
+            problems.append(f"junction {j} is a dead end")
+    p = _pv_topo.ThermalParameters.from_config(config)
+    expected = {
+        "wood_tank": any("wood_tank" in e for e in edges),
+        "diverter": p.dhw_enabled and not p.combi_tank_active,
+        "hybrid_source": bool(config.get(_pv_c.CONF_HYBRID_SOURCE_ENABLED)),
+        "pv": bool(config.get(_pv_c.CONF_PV_ENABLED)),
+        "cooling": bool(config.get(_pv_c.CONF_HEAT_PUMP_MODE_ENTITY)) and not config.get(_pv_c.CONF_NO_COOLING_CIRCUIT),
+        "room_heat_source": bool(config.get(_pv_c.CONF_EXTERNAL_HEAT_ENABLED)) and not any("wood_tank" in e for e in edges),
+        "lower_zone": p.two_zone_enabled,
+        "wood_boiler": any("wood_tank" in e for e in edges),
+        "pump_boiler": any("wood_tank" in e for e in edges),
+        "pump_dhw": p.dhw_enabled,
+        "pump_space": True,
+    }
+    for part_id, want in expected.items():
+        if (part_id in parts) != want:
+            problems.append(f"part {part_id} present={part_id in parts}, expected {want}")
+    return problems
+
+
+_pv_failures = {}
+_pv_count = 0
+for _pv_label, _pv_config in _pv_cells():
+    _pv_count += 1
+    _pv_bad = _pv_problems(_pv_config, _pv_topo.describe_setup(dict(_pv_config)))
+    if _pv_bad:
+        _pv_failures[_pv_label] = _pv_bad
+# The catalog also draws layouts no install can store (the slab shunt): the
+# vocabulary covers every catalog edge set, not only the resolvable ones.
+_pv_two_zone = {_pv_c.CONF_TWO_ZONE_MODE: "on", _pv_c.CONF_MIXING_VALVE_MODE: "manual"}
+for _pv_layout in _pv_topo.LAYOUTS:
+    _pv_count += 1
+    _pv_edges = [list(e) for e in _pv_topo.layout_edges(_pv_layout, two_zone=True, wood=False)]
+    _pv_setup = {"edges": _pv_edges, "plant": _pv_plant.describe_plant(
+        _pv_two_zone, _pv_topo.ThermalParameters.from_config(_pv_two_zone), _pv_edges, {})}
+    _pv_bad = _pv_problems(_pv_two_zone, _pv_setup)
+    if _pv_bad:
+        _pv_failures[f"catalog {_pv_layout}"] = _pv_bad
+R.check(
+    f"R11-OWNER-SETUP-PROCESS-VIEW P1-a: every cell's plant is distinct and complete, each pipe a drawn edge ({_pv_count} cells)",
+    not _pv_failures and _pv_count > 0,
+    str(dict(list(_pv_failures.items())[:3])),
+)
+
+
+def _pv_presence(config):
+    return _pv_plant.buffer_presence(config, _pv_topo.ThermalParameters.from_config(config))
+
+
+_pv_rows = {
+    "no volume, no probe": ({}, "absent"),
+    "probe only (model default volume)": ({_pv_c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.b"}, "small"),
+    # The options flow drops an untouched default volume, so storing the
+    # default reads exactly as never storing one.
+    "the default volume stored, no probe": ({_pv_c.CONF_BUFFER_TANK_VOLUME: _pv_c.DEFAULT_BUFFER_TANK_VOLUME}, "absent"),
+    "the default volume and a probe": ({_pv_c.CONF_BUFFER_TANK_VOLUME: _pv_c.DEFAULT_BUFFER_TANK_VOLUME,
+                                        _pv_c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.b"}, "small"),
+    "one litre over the default, valve": ({_pv_c.CONF_BUFFER_TANK_VOLUME: _pv_c.DEFAULT_BUFFER_TANK_VOLUME + 1,
+                                                  _pv_c.CONF_MIXING_VALVE_MODE: "manual"}, "small"),
+    "just under the store minimum": ({_pv_c.CONF_BUFFER_TANK_VOLUME: _pv_c.BUFFER_STORE_MIN_VOLUME - 1}, "small"),
+    "at the store minimum, no valve": ({_pv_c.CONF_BUFFER_TANK_VOLUME: _pv_c.BUFFER_STORE_MIN_VOLUME}, "pass_through"),
+    "300 L, no valve": ({_pv_c.CONF_BUFFER_TANK_VOLUME: 300.0}, "pass_through"),
+    "300 L, valve": ({_pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual"}, "store"),
+}
+_pv_got = {label: _pv_presence(cfg) for label, (cfg, _want) in _pv_rows.items()}
+R.check(
+    "R11-OWNER-SETUP-PROCESS-VIEW P1-a: the buffer's presence follows its four predicates at each edge",
+    _pv_got == {label: want for label, (_cfg, want) in _pv_rows.items()},
+    str(_pv_got),
+)
+
+
+def _pv_part(config, part_id):
+    return next((p for p in _pv_topo.describe_setup(config)["plant"]["parts"] if p["id"] == part_id), None)
+
+
+_pv_two_tank = dict(next(cfg for label, cfg in _pv_cells() if label == "two tank"))
+_pv_exchanger = {
+    "separate": _pv_part({_pv_c.CONF_DHW_ENABLED: True}, "dhw_tank"),
+    "combi": _pv_part({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+                      _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual"}, "dhw_tank"),
+}
+R.check(
+    "R11-OWNER-SETUP-PROCESS-VIEW P1: a separate tank with no exchanger answer reads coil, typical; a combi store has no answer",
+    [(_pv_exchanger[k]["variant"], _pv_exchanger[k]["exchanger"], _pv_exchanger[k]["typical"]) for k in ("separate", "combi")]
+    == [("separate", "coil", True), ("internal_coil", None, False)],
+    str(_pv_exchanger),
+)
+_pv_templates = {
+    layout: _pv_topo.describe_setup({**_pv_two_tank, _pv_c.CONF_TOPOLOGY_LAYOUT: layout})["plant"]["templates"]
+    for layout in ("two_tank_4way", "single_tank_valve")
+}
+R.check(
+    "R11-OWNER-SETUP-PROCESS-VIEW P1: with no coupling key, two_tank_4way's template reads separate and typical; other layouts offer none",
+    _pv_templates == {"two_tank_4way": {"coupling": {"tanks": "separate", "typical": True}}, "single_tank_valve": {}},
+    str(_pv_templates),
+)
+_pv_legs = {
+    flag: _pv_topo.describe_setup({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_HEAT_METER_SEES_DHW: flag})["plant"]["meter_leg"]
+    for flag in (False, True)
+}
+_pv_hp_legs = sorted(
+    (tuple(p["edge"]), p["side"], p.get("leg"))
+    for p in _pv_topo.describe_setup({_pv_c.CONF_DHW_ENABLED: True})["plant"]["pipes"] if p["edge"][0] == "heat_pump"
+)
+R.check(
+    "R11-OWNER-SETUP-PROCESS-VIEW P1: meter_leg follows heat_meter_sees_dhw, and the diverter's legs are a (space) and b (hot water)",
+    _pv_legs == {False: "a", True: "common"} and _pv_hp_legs == [
+        (("heat_pump", "buffer_tank"), "return", "a"), (("heat_pump", "buffer_tank"), "supply", "a"),
+        (("heat_pump", "dhw_tank"), "return", "b"), (("heat_pump", "dhw_tank"), "supply", "b"),
+    ],
+    f"{_pv_legs} {_pv_hp_legs}",
+)
+
+
+def _pv_runs(plant):
+    return [f"{p['side']} {p['from_port']} -> {p['to_port']}" + (f" via {','.join(p['via'])}" if p["via"] else "")
+            for p in plant["pipes"]]
+
+
+def _pv_valves(plant):
+    return [(p["id"], p["ways"], p["ports"]) for p in plant["parts"] if "ways" in p]
+
+
+_pv_slab_config = {**_pv_two_zone, _pv_c.CONF_TOPOLOGY_LAYOUT: "valve_upper_direct_slab"}
+_pv_graphs = {
+    # Wood on the 4-way's A, the buffer on B, both drawn at mid; the zones in
+    # parallel behind one T, their returns joined at one T feeding C and both
+    # tank bottoms (the separate-tanks template).
+    "two tank": _pv_topo.describe_setup(_pv_two_tank)["plant"],
+    "no valve, two zones, no buffer": _pv_topo.describe_setup({_pv_c.CONF_TWO_ZONE_MODE: "on"})["plant"],
+    "valve upper, slab direct": _pv_topo.describe_setup(_pv_slab_config)["plant"],
+    "slab shunt (catalog only)": _pv_plant.describe_plant(
+        _pv_slab_config, _pv_topo.ThermalParameters.from_config(_pv_slab_config),
+        _pv_topo.layout_edges("slab_shunt", two_zone=True, wood=False), {}),
+}
+_pv_want = {
+    "two tank": ([("mixing_valve", 4, ["a", "b", "c", "ab"])], [
+        "supply heat_pump.out -> buffer_tank.top via diverter", "return buffer_tank.bottom -> heat_pump.in",
+        "supply buffer_tank.mid -> mixing_valve.b", "return j_return_mixing_valve -> mixing_valve.c",
+        "return j_return_mixing_valve -> buffer_tank.bottom", "supply wood_tank.mid -> mixing_valve.a",
+        "return j_return_mixing_valve -> wood_tank.bottom",
+        "supply mixing_valve.ab -> j_supply_mixing_valve via pump_space",
+        "supply j_supply_mixing_valve -> upper_zone.in", "return upper_zone.out -> j_return_mixing_valve",
+        "supply j_supply_mixing_valve -> lower_zone.in", "return lower_zone.out -> j_return_mixing_valve",
+        "supply heat_pump.out -> dhw_tank.coil_in via diverter", "return dhw_tank.coil_out -> heat_pump.in",
+    ]),
+    "no valve, two zones, no buffer": ([], [
+        "supply heat_pump.out -> buffer_tank.supply", "return buffer_tank.return -> heat_pump.in",
+        "supply buffer_tank.supply -> j_supply_buffer_tank via pump_space",
+        "return j_return_buffer_tank -> buffer_tank.return",
+        "supply j_supply_buffer_tank -> upper_zone.in", "return upper_zone.out -> j_return_buffer_tank",
+        "supply j_supply_buffer_tank -> lower_zone.in", "return lower_zone.out -> j_return_buffer_tank",
+    ]),
+    "valve upper, slab direct": ([("mixing_valve", 3, ["a", "b", "ab"])], [
+        "supply heat_pump.out -> buffer_tank.supply", "return buffer_tank.return -> heat_pump.in",
+        "supply buffer_tank.supply -> mixing_valve.a", "return j_return_mixing_valve -> mixing_valve.b",
+        "return j_return_mixing_valve -> buffer_tank.return",
+        "supply mixing_valve.ab -> upper_zone.in via pump_space", "return upper_zone.out -> j_return_mixing_valve",
+        "supply buffer_tank.supply -> lower_zone.in", "return lower_zone.out -> buffer_tank.return",
+    ]),
+    "slab shunt (catalog only)": ([("mixing_valve", 3, ["a", "b", "ab"]), ("slab_shunt", 3, ["a", "b", "ab"])], [
+        "supply heat_pump.out -> buffer_tank.supply", "return buffer_tank.return -> heat_pump.in",
+        "supply buffer_tank.supply -> mixing_valve.a", "return j_return_mixing_valve -> mixing_valve.b",
+        "return j_return_mixing_valve -> buffer_tank.return",
+        "supply mixing_valve.ab -> upper_zone.in via pump_space", "return upper_zone.out -> j_return_mixing_valve",
+        "supply buffer_tank.supply -> slab_shunt.a", "return j_return_slab_shunt -> slab_shunt.b",
+        "return j_return_slab_shunt -> buffer_tank.return",
+        "supply slab_shunt.ab -> lower_zone.in", "return lower_zone.out -> j_return_slab_shunt",
+    ]),
+}
+# Pipe order carries no meaning: the runs compare as sets, sorted.
+_pv_want = {label: (valves, sorted(runs)) for label, (valves, runs) in _pv_want.items()}
+_pv_got_graphs = {label: (_pv_valves(plant), sorted(_pv_runs(plant))) for label, plant in _pv_graphs.items()}
+R.check(
+    "R11-OWNER-SETUP-PROCESS-VIEW P1: each layout's pipe graph names its valve kind, ports and Ts as drawn",
+    _pv_got_graphs == _pv_want,
+    str({k: v for k, v in _pv_got_graphs.items() if v != _pv_want[k]}),
+)
+_pv_rooms = {
+    label: _pv_topo.describe_setup({_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: value})["plant"]["rooms"]
+    for label, value in (("list", ["sensor.r1", "", "sensor.r2"]), ("one", "sensor.r1"), ("none", None))
+}
+R.check(
+    "R11-OWNER-SETUP-PROCESS-VIEW P1: rooms are the configured room probes, one or many, blanks dropped",
+    _pv_rooms == {"list": ["sensor.r1", "sensor.r2"], "one": ["sensor.r1"], "none": []},
+    str(_pv_rooms),
+)
+_pv_params = _pv_topo.ThermalParameters.from_config({})
+R.check(
+    "R11-OWNER-SETUP-PROCESS-VIEW P1: the plant's estimate inputs are the model's own floored parameters",
+    _pv_topo.describe_setup({})["plant"]["estimate"] == {
+        "max_electrical_power_kw": _pv_params.max_electrical_power,
+        "cop_nominal": _pv_params.cop_nominal_floored,
+        "emitter_design_delta_t_k": _pv_params.emitter_design_delta_t_floored,
+        "radiator_power_fraction": _pv_params.radiator_power_fraction,
+        "water_cp_kj_per_kg_k": _pv_c.WATER_CP_KJ_PER_KG_K,
+        "water_kg_per_l": _pv_c.WATER_KG_PER_L,
+    },
+    str(_pv_topo.describe_setup({})["plant"]["estimate"]),
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
