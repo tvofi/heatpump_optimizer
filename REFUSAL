@@ -1,0 +1,2 @@
+body_push: REFUSE head-stale: ## Head does not name the handoff's code sha 15b11fe257c78a21286f7c6f524797560c020990; it names a0d1f3c13cb1d299b304f8ff1df64f53f7235d00
+exit 1
