@@ -5225,6 +5225,20 @@ _lc_rs.restore(_lc_aged, _lc_cfg, _lc_dump, _LC_T0 + timedelta(hours=8.5))
 R.check("restart decays stored heat by exp(-age / learned tau)",
         abs(_lc_aged["a"].stored_kwh - 12.0 * np.exp(-1.0)) < 1e-6, f"{_lc_aged['a'].stored_kwh}")
 
+# The plan's forecast decays on the learned tau: its horizon ends at 3 tau (2 h learned -> 6 h), not the preset's 24 h.
+_lc_fc = {t: _lc_rs.forecast({"a": replace(_lc_learned, tau_h=t, release_kw=12.0 / 10.0)}, _lc_cfg, _lc_TP(), 96, 0.25,
+                             cooling=False) for t in (2.0, None)}
+R.check("forecast: a learned 2 h tau ends the stored release at 6 h; with no learned tau the preset's 10 h runs on",
+        int(np.count_nonzero(_lc_fc[2.0][:, 0])) == 24 and int(np.count_nonzero(_lc_fc[None][:, 0])) > 24,
+        f"{[int(np.count_nonzero(v[:, 0])) for v in _lc_fc.values()]}")
+# An unreadable slot keeps what it learned across a save: its record writes no charge and the learned fields.
+_lc_unk = _lc_rs.dump({"a": replace(_lc_learned, unknown=True)}, _lc_cfg, _LC_T0)
+R.check("store: an unknown slot that has learned writes zero charge and keeps its learned fields; one that has not writes nothing",
+        _lc_unk["a"]["stored_kwh"] == 0.0 and _lc_unk["a"]["core_lead_kwh"] == 0.0
+        and _lc_unk["a"]["surface_coeff"] == 0.11 and _lc_unk["a"]["decay_hours"] == 8.5
+        and _lc_rs.dump({"a": replace(_lc_learned, unknown=True, coeff_kw_per_k=None, tau_h=None)}, _lc_cfg, _LC_T0) == {},
+        f"{_lc_unk}")
+
 # One owner for the heat: two releasing slots, or a source in the lower zone of a two-zone house
 # (whose heat the upper residual does not read), fold nothing.
 _lc_two = {**_LC_BASE, "room_source_b_kind": "stove", "room_source_b_surface_entity": "sensor.stove"}
