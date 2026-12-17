@@ -21,3 +21,13 @@ predecessor's head moves before it merges: the stacked fixer merges the new
 head in, as its brief says.
 
 Dispatched 2026-12-17T06:24Z, cloud fixers on opus.
+
+### Correction to (ae), 2026-12-17T07:00Z
+
+The table above names one edge for `R11-OWNER-SETUP-PROCESS-VIEW`. Its approved
+design f60a68b9 section 7 has two: `R11-OWNER-TOPOLOGY-ROLE-SLOTS` and
+`R11-OWNER-TWO-TANK-COUPLING-COP` P2. The fixer stopped on it before writing
+code. The group now runs the design's own section-1 split: P1 (M) stacked on
+#4321 now; P2 (L) after the two-tank group's coupling keys land. The two-tank
+group's first seat rotated at its context budget with P1 in progress and was
+resumed from its checkpoint.
