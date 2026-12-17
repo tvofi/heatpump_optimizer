@@ -11,6 +11,7 @@ planner's block of a cycle.
 from __future__ import annotations
 
 import asyncio as _asyncio
+import logging as _dh_logging
 import sys
 from datetime import timedelta
 from types import SimpleNamespace
@@ -151,6 +152,26 @@ R.check(
     and _dh_rv_sw.unhonoured,
     f"calls={len(_dh_rv.on_calls())} reverted={_dh_rv_sw.reverted} unhonoured={_dh_rv_sw.unhonoured}",
 )
+_dh_view = _dh_rv_sw.view()["dhw_disinfection_switch"]
+R.check(
+    "R11: the published view carries the reverted flag",
+    _dh_view["reverted"] is True,
+    f"{_dh_view}",
+)
+_dh_n = len(_dh_rv.on_calls())
+R.check(
+    "R11: past ON_ATTEMPTS_PER_BOOST turn_on reports False and writes nothing",
+    _asyncio.run(_dh_rv_sw.turn_on(dhw_blocked=False)) is False and len(_dh_rv.on_calls()) == _dh_n,
+    f"calls={len(_dh_rv.on_calls())}",
+)
+_dh_eb = _dh_dis.DisinfectionSwitch(dict(_DH_CFG), _DhService(), lambda _e: None)
+_dh_eb.memo, _dh_eb.on_attempts, _dh_eb.reverted = True, 2, True
+_dh_eb.end_boost()
+R.check(
+    "R11: end_boost clears the memo, the attempt count and the reverted flag",
+    _dh_eb.memo is None and _dh_eb.on_attempts == 0 and _dh_eb.reverted is False,
+    f"{_dh_eb.memo=} {_dh_eb.on_attempts=} {_dh_eb.reverted=}",
+)
 _dh_rv_sw.end_boost()
 _dh_rv_sw.observe(_DhReader(_dh_rv))
 _asyncio.run(_dh_rv_sw.turn_on(dhw_blocked=False))
@@ -158,6 +179,26 @@ R.check(
     "…and the next boost, after end_boost, may write again",
     len(_dh_rv.on_calls()) == 3 and not _dh_rv_sw.reverted and _dh_rv_sw.on_attempts == 1,
     f"calls={len(_dh_rv.on_calls())}",
+)
+class _DhCapture(_dh_logging.Handler):
+    def __init__(self):
+        super().__init__(_dh_logging.WARNING)
+        self.records = []
+
+    def emit(self, record):
+        self.records.append(record)
+
+
+_dh_cap = _DhCapture()
+_dh_dis._LOGGER.addHandler(_dh_cap)
+try:
+    _dh_drive(_DhService())
+finally:
+    _dh_dis._LOGGER.removeHandler(_dh_cap)
+R.check(
+    "R11: the revert warning is logged once over ten revert cycles",
+    len(_dh_cap.records) == 1,
+    f"warnings={len(_dh_cap.records)}",
 )
 _dh_ok = _DhService(keep=True)
 _dh_ok_sw = _dh_drive(_dh_ok)
@@ -219,6 +260,19 @@ R.check(
     _dh_block([False, True, True, True, False, True], 2) == range(1, 4)
     and len(_dh_block([False, True, True, True, False, True], 4)) == 0
     and len(_dh_block([False, True, True, True, False, True], None)) == 0,
+)
+R.check(
+    "R11: _legionella_block of a run that starts at step 0 is exactly that run",
+    _dh_block([True, True, True], 0) == range(0, 3) and _dh_block([True, True, True], 1) == range(0, 3)
+    and _dh_block([True, False, True], 0) == range(0, 1),
+)
+_dh_thr = _dh_classify(
+    np.array([2.0, 1.0, 2.0, 2.0, 2.0, 2.0]), np.zeros(6, dtype=bool), np.zeros(6), 0, 6, threshold=1.0,
+)
+R.check(
+    "R11: a step drawing exactly the threshold (above the default channel floor) is not powered, so it ends the legionella run",
+    _dh_thr[0] == _DH_LEG and _dh_thr[2] != _DH_LEG,
+    f"{_dh_thr}",
 )
 _dh_why = _dh_classify(
     np.array([0.0, 2.0, 2.0, 2.0, 0.0, 2.0]), np.zeros(6, dtype=bool), np.zeros(6), 2, 6,
@@ -359,5 +413,42 @@ R.check(
     f"seen={_dh_seen}",
 )
 
+
+# R11: the held switch is driven by the guard per boost; the refusal repair follows it.
+def _dh_boost_guard():
+    coord = _dh_control()
+    coord._current_action = {"dhw_reason": _DH_LEG}
+    return coord, coord._legionella
+
+
+_dh_co, _dh_gd = _dh_boost_guard()
+_dh_gd.disinfect.observe(_DhReader(SimpleNamespace(states={_DH_SWITCH: "off"})))
+_asyncio.run(_dh_gd._drive_switch(True))
+_asyncio.run(_dh_gd._drive_switch(False))
+_asyncio.run(_dh_gd._drive_switch(True))
+R.check(
+    "R11: a boost closed by the idle plan starts the next one clean, so its ON is written again",
+    _dh_writes(_dh_co).count(_DH_ON) == 2,
+    f"writes={_dh_writes(_dh_co)}",
+)
+_dh_co, _dh_gd = _dh_boost_guard()
+_dh_gd.disinfect.on_attempts = _dh_dis.ON_ATTEMPTS_PER_BOOST
+_dh_gd.disinfect.reverted = True
+_asyncio.run(_dh_gd._drive_switch(True))
+_dh_set = _dh_gd.reverted_notice
+_dh_gd.disinfect.memo = True
+_dh_gd.disinfect.reverted = False
+_asyncio.run(_dh_gd._drive_switch(True))
+R.check(
+    "R11: the refusal repair is recorded when raised and cleared once an ON holds",
+    _dh_set is True and _dh_gd.reverted_notice is False,
+    f"raised={_dh_set} after={_dh_gd.reverted_notice}",
+)
+_dh_t0 = _dh_dt.now()
+_dh_gd.last_cycle = _dh_t0
+R.check(
+    "R11: a credit at the boost-start instant counts; one before it does not",
+    _dh_gd._credited(_dh_t0) is True and _dh_gd._credited(_dh_t0 + timedelta(seconds=1)) is False,
+)
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
