@@ -1,3 +1,4 @@
 1797539494 INIT r11-closeout-branch-cleanup-4327-mm-1217
 1797539507 HB alive
 1797539575 CKPT merged origin/main, prune_refs live_prs resolved as union; fixing closeout open_prs shape test snapshot 8d7b8ffb589c
+1797540060 CKPT prepr scoped clean at 650c2cc0; awaiting instrument self-tests snapshot f98e71b33d6e
