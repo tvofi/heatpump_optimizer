@@ -3687,7 +3687,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             derived = quick_setup.derive(answers)
             if user_input.get(CONF_AFTER_SAVE) is not None:
                 derived[CONF_AFTER_SAVE] = user_input[CONF_AFTER_SAVE]
-            return await self._save_or_menu(derived, "quick_setup")
+            return await self._save_or_menu(derived)
         return self.async_show_form(
             step_id="quick_setup",
             data_schema=_options_schema(dict(_quick_setup_schema(self._current, suggest_stored=True).schema)),
@@ -4055,7 +4055,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         self._prefill_offer = None
         if matched_prefix is not None:
             saved[CONF_MODBUS_PREFILL_PREFIX] = matched_prefix
-        return await self._save_or_menu(saved, "modbus_prefill")
+        return await self._save_or_menu(saved)
 
 
 async def _pv_forecast_errors(flow: Any, submit: dict[str, Any], stored: dict[str, Any]) -> dict[str, str]:

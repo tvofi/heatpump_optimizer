@@ -851,9 +851,12 @@
 # byte-identically to origin/main. ADD-ONLY inside .setup-page.
 setup_single_buffer # admin Setup page gains .setup-assistant block at end of .setup-page
 setup_two_tank # admin Setup page gains .setup-assistant block at end of .setup-page
-setup_coil # admin Setup page gains .setup-assistant block at end of .setup-page
-layout_editing_dragged # admin Setup page gains .setup-assistant block at end of .setup-page
-layout_editing_tidy # admin Setup page gains .setup-assistant block at end of .setup-page
-picker_open_filtered # admin Setup page gains .setup-assistant block at end of .setup-page
-setup_single_buffer # R11-OPTIONS-FLOW-CONSOLIDATION: setup-dest names Find a setting (or the matching group) instead of Advanced settings
+setup_coil # admin Setup page gains .setup-assistant block at end of .setup-page; R11-OPTIONS-FLOW-CONSOLIDATION: Configure paths name the new menu groups (setup-dest: Find a setting or the matching group; advisor steps: full group paths)
+layout_editing_dragged # admin Setup page gains .setup-assistant block at end of .setup-page; R11-OPTIONS-FLOW-CONSOLIDATION: Configure paths name the new menu groups (setup-dest: Find a setting or the matching group; advisor steps: full group paths)
+layout_editing_tidy # admin Setup page gains .setup-assistant block at end of .setup-page; R11-OPTIONS-FLOW-CONSOLIDATION: Configure paths name the new menu groups (setup-dest: Find a setting or the matching group; advisor steps: full group paths)
+picker_open_filtered # admin Setup page gains .setup-assistant block at end of .setup-page; R11-OPTIONS-FLOW-CONSOLIDATION: Configure paths name the new menu groups (setup-dest: Find a setting or the matching group; advisor steps: full group paths)
+setup_single_buffer # R11-OPTIONS-FLOW-CONSOLIDATION: Configure paths name the new menu groups (setup-dest: Find a setting or the matching group; advisor steps: full group paths)
+setup_two_tank # R11-OPTIONS-FLOW-CONSOLIDATION: Configure paths name the new menu groups (setup-dest: Find a setting or the matching group; advisor steps: full group paths)
+advisor_page # R11-OPTIONS-FLOW-CONSOLIDATION: Configure paths name the new menu groups (setup-dest: Find a setting or the matching group; advisor steps: full group paths)
+advisor_empty # R11-OPTIONS-FLOW-CONSOLIDATION: Configure paths name the new menu groups (setup-dest: Find a setting or the matching group; advisor steps: full group paths)
 
