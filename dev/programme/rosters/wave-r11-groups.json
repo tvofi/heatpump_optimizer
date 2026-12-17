@@ -19854,7 +19854,7 @@
    "issues": [],
    "fixes": [],
    "carry": [
-    "From r11-options-flow-consolidation, body item 97efb1e4: From R11-OWNER-TOPOLOGY-ROLE-SLOTS (orchestrator NOTE 1): no mixing-valve position feedback option key exists; adding one is a new stored option key, which the decoupling ruling keeps out of this group. Carry: R11-OWNER-TOPOLOGY-ROLE-SLOTS (items 97efb1e4)",
+    "From r11-options-flow-consolidation, body item 97efb1e4: From R11-OWNER-TOPOLOGY-ROLE-SLOTS (orchestrator NOTE 1): no mixing-valve position feedback option key exists; adding one is a new stored option key, which the decoupling ruling keeps out of this group. Carry: R11-OWNER-TOPOLOGY-ROLE-SLOTS (items 97efb1e4) [moved: R11-OWNER-ROLE-SLOT-PICKERS]",
     "From r11-options-flow-consolidation, body item df55a259: Carry 0 (roster, from R11-OWNER-TOPOLOGY-ROLE-SLOTS body item 8c0e5004): 17 of 21 earlier slots accept more domains than their options picker offers (`_OPTION_FIELDS` selector filters against `ASSIGNABLE_KEYS`). Not built here: widening a picker changes which entities an options page offers, a selector decision this diff does not touch (every `_OPTION_FIELDS` row is unchanged, under the owner decoupling ruling 2026-12-16), and narrowing a slot removes a card assignment; either needs that seam\u2019s choice of direction. Carry: R11-OWNER-TOPOLOGY-ROLE-SLOTS (items df55a259)"
    ]
   },
