@@ -6979,6 +6979,7 @@
    "dev/audit/harnesses/r11_kernel_step_agree.py",
    "dev/audit/harnesses/r11_main_cancel_mutants.py",
    "dev/audit/harnesses/r11_money_currency_precedence.py",
+   "dev/audit/harnesses/r11_monthly_savings_sensor.py",
    "dev/audit/harnesses/r11_nightly_cold_rank_p2.py",
    "dev/audit/harnesses/r11_nightly_gate_block.py",
    "dev/audit/harnesses/r11_nightly_gate_replay.py",
