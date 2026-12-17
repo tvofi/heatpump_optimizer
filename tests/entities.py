@@ -4186,6 +4186,8 @@ def _p2_registry(sources):
                      "an options flow's result data is the entry's options, never its data",
                  "repairs.py::DhwSetpointRepairFlow.async_step_confirm":
                      "a repair flow's result, not an entry write",
+                 "repairs.py::ScenarioExternalOfferRepairFlow.async_step_confirm":
+                     "a repair flow's result, not an entry write",
              }),
         dict(fact="peak_tie_rule", finding="D7-s3-8x-tariff",
              match=_p2_match_node(
@@ -5341,7 +5343,8 @@ _EC_RESIDUAL = {
 #: not a loaded entry's configuration.
 _EC_NOT_ENTRY = {
     "config_flow.py", "quick_setup.py", "modbus_prefill.py", "services.py",
-    "device_prefill.py", "prefill_offer.py", "const.py", "assistant.py", "assistant_flow.py",
+    "device_prefill.py", "prefill_offer.py", "const.py", "repairs.py", "scenario_offer.py",
+    "assistant.py", "assistant_flow.py",
 }
 _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
@@ -5418,6 +5421,8 @@ P6_UPSTREAM_PROBES = {
     "last_reported", "isoformat", "temperature_unit",
     # SensorDeviceClass member since 2025.11.0, read above the hacs.json floor (D10-s2-04).
     "TEMPERATURE_DELTA",
+    # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.
+    "config_entries", "is_running", "entity_category", "config_entry_id",
 }
 #: Home Assistant's own climate presets (climate/const.py PRESET_*), which the
 #: climate component translates and icons itself.
@@ -8394,6 +8399,7 @@ _UNPUBLISHED_ROLES = {
     const.CONF_GRID_FEE_ENTITY: _TARIFF,
     const.CONF_PV_EXPORT_PRICE_ENTITY: _TARIFF,
     const.CONF_HYBRID_SOURCE_COST_ENTITY: _TARIFF,
+    const.CONF_SCENARIO_ENTITY: _TARIFF,
     const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY:
         "the hybrid source has no drawn place on any catalog layout",
     const.CONF_WEATHER_ENTITY: "a forecast service, not a probe on the plant",
@@ -45953,6 +45959,7 @@ _egb3_resolve = {
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
+    "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now())": ("scenario_offer", "grid_view_bundle"),
     "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, thermal_model=self._thermal_model, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
 _egb3_inline = {"two_tank", "view()", "data"}
@@ -49267,6 +49274,7 @@ _R11_CL_REGISTRY = {
     ('pump_mode.py', '_fold'): ('non_parameter', 'pump mode schedule transition state'),
     ('pump_signals.py', 'observed_duty'): ('non_parameter', 'pump duty reader; learns no parameter'),
     ('room_record.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('scenario_offer.py', 'async_save_offer_state'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('sensor.py', '_learner_row'): ('non_parameter', 'sensor entity row formatter; learns no parameter'),
     ('services.py', 'handle_factory_reset'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('services.py', 'handle_restore_snapshot'): ('non_parameter', _R11_CL_WHY["orch"]),
