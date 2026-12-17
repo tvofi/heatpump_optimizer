@@ -2997,7 +2997,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         answers store the same key, so a user who described their house
         that way is not offered a second questionnaire either.
         """
-        qs = {} if CONF_BUILDING_STRUCTURE in self._data else {"quick_setup": "Quick setup (recommended)", "assistant_setup": "AI setup assistant"}
+        qs = {} if CONF_BUILDING_STRUCTURE in self._data else {"quick_setup": "Quick setup (recommended)", "assistant_setup": "AI setup assistant", **({"assistant_setup_ai_task": "AI setup assistant with an AI Task entity"} if assistant_flow.ai_task_available(self.hass) else {})}
         return self.async_show_menu(step_id="finish_setup", menu_options=await settings_index.translated_menu(
             self.hass, "config", "finish_setup", {**qs, "temperature": "Continue setup", "finish_now": "Finish setup now"},
         ))
@@ -3005,6 +3005,10 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
     async def async_step_assistant_setup(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Render or process the AI setup assistant pre-fill step."""
         return await super().async_step_assistant_setup(user_input)
+
+    async def async_step_assistant_setup_ai_task(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Render or process the AI Task variant of the setup assistant."""
+        return await super().async_step_assistant_setup_ai_task(user_input)
 
     async def async_step_finish_now(
         self, user_input: dict[str, Any] | None = None

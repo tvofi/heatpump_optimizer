@@ -369,7 +369,8 @@ SERVICE_SCHEMA_EXPORT_TUNING_BRIEF = _entry_id_schema()
 SERVICE_SCHEMA_SUGGEST_SETTINGS = vol.Schema(
     {
         vol.Optional("entry_id"): cv.string,
-        vol.Required("answer"): cv.string,
+        vol.Optional("answer"): cv.string,
+        vol.Optional("ai_task_entity"): cv.entity_id,
         vol.Optional("stage", default=False): cv.boolean,
     }
 )
@@ -1599,14 +1600,37 @@ async def handle_export_tuning_brief(hass: HomeAssistant, call: ServiceCall) -> 
 async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Validate and optionally stage an assistant reply without writing options."""
     data = dict(call.data)
+    answer = data.get("answer")
+    entity = data.get("ai_task_entity")
+    if bool(answer) == bool(entity):
+        raise ServiceValidationError(
+            "Fill either the reply field or the AI Task entity, not both.",
+            translation_domain=DOMAIN,
+            translation_key="assistant_one_source",
+        )
     entry = _assistant_target_entry(hass, data.get("entry_id"))
     ctx = assistant_runtime()
     translations = await settings_index.load_translations(hass, "options")
-    catalog, brief, _prompt = _entry_brief(hass, entry, ctx, translations)
+    catalog, brief, prompt = _entry_brief(hass, entry, ctx, translations)
+    if entity:
+        try:
+            answer = await assistant_flow.async_answer_from_ai_task(hass, entity, prompt, tuple(catalog.items))
+        except assistant_flow.AssistantTransportError as err:
+            if err.kind == "unavailable":
+                raise ServiceValidationError(
+                    "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
+                    translation_domain=DOMAIN,
+                    translation_key="assistant_ai_task_unavailable",
+                ) from err
+            raise HomeAssistantError(
+                "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant.",
+                translation_domain=DOMAIN,
+                translation_key="assistant_ai_task_failed",
+            ) from err
 
     stored = ctx.in_force(entry)
     parsed = assistant.parse_tuning_answer(
-        data["answer"], catalog, stored, assistant_flow.shape_tuple
+        answer, catalog, stored, assistant_flow.shape_tuple
     )
     if parsed.error == "too-many-items":
         raise ServiceValidationError(

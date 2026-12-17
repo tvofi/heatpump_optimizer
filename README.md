@@ -1146,6 +1146,12 @@ What leaves your Home Assistant, and what stays:
   Suggestions may be wrong, you review every change before saving, and comfort
   and hot-water temperatures are never proposed. An install that never opens the
   assistant exports or sends nothing.
+- **AI setup assistant** (AI Task entity, opt-in). When you pick an AI Task
+  entity, Home Assistant sends the prompt shown (and, at first setup, the
+  description you type) to that entity, one generate-data call per request with
+  a 60-second limit. Its provider, or your own local model, receives it and
+  applies its own retention. Nothing is sent unless you pick an entity and
+  submit.
 - **Stored locally.** The token and your settings live in the config entry;
   learned state and ledgers live in the files under `.storage/` listed in
   [Removal](#removal).

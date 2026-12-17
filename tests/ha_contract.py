@@ -249,6 +249,28 @@ def H(why: str) -> Entry:
 # become something to route around rather than to satisfy.
 
 INVENTORY: dict[str, Entry] = {
+    # -- components.ai_task -------------------------------------------------
+    "homeassistant.components.ai_task.DOMAIN": F(
+        "the string upstream's ai_task/const.py declares; the module is absent "
+        "at the floor, so the contract states that absence there instead"
+    ),
+    "homeassistant.components.ai_task.SERVICE_GENERATE_DATA": F(
+        "the string upstream's ai_task/const.py declares; absent at the floor"
+    ),
+    "homeassistant.components.ai_task.AITaskEntityFeature": F(
+        "the four IntFlag members upstream's ai_task/const.py declares; the "
+        "integration reads only GENERATE_DATA, as the literal "
+        "AI_TASK_FEATURE_GENERATE_DATA, because the module is absent at the floor"
+    ),
+    "homeassistant.components.ai_task.GENERATE_DATA_SCHEMA": U(
+        "the six keys of upstream's generate_data schema (ai_task/services.py); "
+        "the stub's structure value is a plain dict, so upstream's per-field "
+        "selector validation is covered by the real-only selector contracts"
+    ),
+    "homeassistant.components.ai_task.async_setup_stub": H(
+        "a test-facing setup with no upstream counterpart: registers "
+        "generate_data and publishes the entities' states"
+    ),
     # -- components.binary_sensor ------------------------------------------
     "homeassistant.components.binary_sensor.BinarySensorDeviceClass": H(
         "string constants; every member is probed against the real enum"
@@ -3076,6 +3098,206 @@ def _entity_category_every_platform():
     ):
         probe = type("P", (base,), {"_attr_entity_category": EntityCategory.CONFIG})
         assert probe().entity_category == EntityCategory.CONFIG, base.__name__
+
+
+# -- components.ai_task -------------------------------------------------------
+# FLOOR FACT (Home Assistant 2025.6.0, wheel sha1 ab8e0f3e28de6588d37dac4a29c5fa9d57b573c9):
+# ai_task is not in the install, and listing it in manifest after_dependencies
+# does not fail setup. In bootstrap.py:799-801 after-dependencies resolve with
+# ignore_exceptions=True (loader.py:1579-1582 `if ignore_exceptions: continue`).
+# In bootstrap.py:865-867 they are intersected with the integrations being set up.
+# In setup.py:224-226 an after-dependency not in `to_be_loaded` is skipped. Production
+# therefore carries the upstream names as literals (const.AI_TASK_*), and the
+# literals are pinned to these contracts by tests/entities.py, offline.
+
+def _ai_task():
+    """The upstream constants module, or None where the integration does not exist.
+
+    Loaded from its own file: importing the package pulls in the conversation
+    stack, which a bare install lacks, and const.py needs none of it.
+    """
+    import importlib.util
+
+    spec = importlib.util.find_spec("homeassistant.components.ai_task")
+    if spec is None:
+        assert _release_order(upstream_version()) <= _release_order(UPSTREAM), (
+            "ai_task is missing from a Home Assistant newer than the floor"
+        )
+        return None
+    origin = Path(spec.origin)
+    if spec.submodule_search_locations:
+        origin = origin.parent / "const.py"
+    loaded = importlib.util.spec_from_file_location("_hpo_ai_task_const", origin)
+    module = importlib.util.module_from_spec(loaded)
+    loaded.loader.exec_module(module)
+    return module
+
+
+@contract(
+    "homeassistant.components.ai_task.DOMAIN",
+    "the domain is ai_task",
+    cite="components/ai_task/const.py -- DOMAIN: Final = 'ai_task'; absent at the 2025.6.0 floor",
+)
+def _ai_task_domain():
+    module = _ai_task()
+    if module is not None:
+        assert module.DOMAIN == "ai_task"
+
+
+@contract(
+    "homeassistant.components.ai_task.SERVICE_GENERATE_DATA",
+    "the generate-data service is generate_data",
+    cite="components/ai_task/const.py -- SERVICE_GENERATE_DATA = 'generate_data'",
+)
+def _ai_task_service():
+    module = _ai_task()
+    if module is not None:
+        assert module.SERVICE_GENERATE_DATA == "generate_data"
+
+
+@contract(
+    "homeassistant.components.ai_task.AITaskEntityFeature",
+    "GENERATE_DATA is bit 1 and the four members are 1, 2, 4, 8",
+    cite="components/ai_task/const.py -- class AITaskEntityFeature(IntFlag)",
+)
+def _ai_task_feature():
+    module = _ai_task()
+    if module is not None:
+        members = {m.name: int(m.value) for m in module.AITaskEntityFeature}
+        assert members == {"GENERATE_DATA": 1, "SUPPORT_ATTACHMENTS": 2, "GENERATE_IMAGE": 4, "EVALUATE": 8}
+
+
+@contract(
+    "homeassistant.components.ai_task.GENERATE_DATA_SCHEMA",
+    "task_name and instructions are required and an unknown key is refused",
+    cite="components/ai_task/services.py -- generate_data schema: Required task_name, "
+         "instructions; Optional entity_id, structure, attachments",
+    expect="stub",
+)
+def _ai_task_schema():
+    from homeassistant.components.ai_task import GENERATE_DATA_SCHEMA
+
+    good = {"task_name": "t", "instructions": "i"}
+    GENERATE_DATA_SCHEMA(good)
+    assert raises(lambda: GENERATE_DATA_SCHEMA({"instructions": "i"}))
+    assert raises(lambda: GENERATE_DATA_SCHEMA({"task_name": "t"}))
+    assert raises(lambda: GENERATE_DATA_SCHEMA({**good, "llm_api": "assist"}))
+
+
+# The structure assistant.suggest_structure(keys) hands generate_data, copied
+# because this file is mounted alone in the container and must not import the
+# package. The test tests/entities.py asserts the copy equals suggest_structure for both
+# key sets, so a change there is refused until this one follows.
+def _suggest_structure(keys):
+    return {
+        "format": {"required": True, "selector": {"select": {"options": ["hpo-suggest/1"]}}},
+        "items": {
+            "required": True,
+            "selector": {
+                "object": {
+                    "multiple": True,
+                    "fields": {
+                        "key": {"required": True, "selector": {"select": {"options": list(keys)}}},
+                        "reason": {"required": True, "selector": {"text": {}}},
+                        "value_number": {"selector": {"number": {}}},
+                        "value_boolean": {"selector": {"boolean": {}}},
+                        "value_text": {"selector": {"text": {}}},
+                    },
+                }
+            },
+        },
+    }
+
+
+def _selectors_of(structure) -> list:
+    found = []
+    for field in structure.values():
+        selector = field["selector"]
+        found.append(selector)
+        for sub in (next(iter(selector.values())) or {}).get("fields", {}).values():
+            found.append(sub["selector"])
+    return found
+
+
+# The ai_task_entity field of services.yaml suggest_settings. No
+# supported_features filter: at the floor its string names a module that is not
+# there and the selector is refused (see _ai_task_filter_needs_module).
+SERVICES_AI_TASK_SELECTOR = {"entity": {"domain": "ai_task"}}
+
+
+@contract(
+    "homeassistant.helpers.selector.validate_selector",
+    "every selector of the generate_data structure validates and builds",
+    cite="components/ai_task/services.py -- STRUCTURE_FIELD_SCHEMA: Required selector: "
+         "selector.validate_selector; helpers/selector.py -- validate_selector, selector",
+    expect="real",
+)
+def _ai_task_structure_selectors():
+    from homeassistant.helpers import selector
+
+    from itertools import chain
+
+    structures = (_suggest_structure(["a", "b"]), _suggest_structure(["x", "y", "z"]))
+    selectors = list(chain.from_iterable(_selectors_of(s) for s in structures))
+    assert len(selectors) == 14
+    for config in selectors:
+        selector.validate_selector(config)
+        selector.selector(config)
+
+
+def _services_yaml_selectors() -> list:
+    """Every ``fields.*.selector`` of the repository's services.yaml, or [] where it is not mounted."""
+    import yaml
+
+    path = Path(__file__).resolve().parent.parent / "custom_components" / "heatpump_optimizer" / "services.yaml"
+    if not path.is_file():
+        return []
+    catalog = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return [
+        spec["selector"]
+        for body in catalog.values()
+        for spec in (body.get("fields") or {}).values()
+        if spec and "selector" in spec
+    ]
+
+
+@contract(
+    "homeassistant.helpers.selector.validate_selector",
+    "the ai_task_entity selector and every selector in services.yaml validate",
+    cite="helpers/selector.py -- validate_selector; entity selector config, domain",
+    expect="real",
+)
+def _services_selectors_validate():
+    from homeassistant.helpers import selector
+
+    for config in [SERVICES_AI_TASK_SELECTOR, *_services_yaml_selectors()]:
+        selector.validate_selector(config)
+
+
+@contract(
+    "homeassistant.helpers.selector.validate_selector",
+    "a supported_features filter naming ai_task is refused exactly where the module cannot be imported",
+    cite="helpers/selector.py -- _validate_supported_feature imports the named module and "
+         "raises Invalid('Unknown supported feature ...') on failure",
+    expect="real",
+)
+def _ai_task_filter_needs_module():
+    import importlib
+
+    from homeassistant.helpers import selector
+
+    config = {
+        "entity": {
+            "domain": "ai_task",
+            "supported_features": ["ai_task.AITaskEntityFeature.GENERATE_DATA"],
+        }
+    }
+    try:
+        importlib.import_module("homeassistant.components.ai_task")
+        importable = True
+    except ImportError:
+        importable = False
+    assert raises(lambda: selector.validate_selector(config)) == (not importable)
 
 
 # ---------------------------------------------------------------------------

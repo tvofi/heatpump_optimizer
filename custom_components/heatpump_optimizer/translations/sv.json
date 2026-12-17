@@ -290,6 +290,7 @@
         "menu_options": {
           "quick_setup": "Snabb installation (rekommenderas)",
           "assistant_setup": "AI-installationsassistent",
+          "assistant_setup_ai_task": "AI-installationsassistent med en AI Task-entitet",
           "temperature": "Fortsätt installationen",
           "finish_now": "Avsluta installationen nu"
         }
@@ -387,6 +388,18 @@
         "data_description": {
           "assistant_answer": "Kopiera prompten ovan till din AI-assistent, klistra in dess JSON-svar i formatet hpo-suggest/1 här (högst 12 poster) och skicka för att förfylla Snabbinstallation. Lämna tomt för att gå tillbaka."
         }
+      },
+      "assistant_setup_ai_task": {
+        "title": "AI-installationsassistent via en entitet",
+        "description": "Förslagen kan vara felaktiga. Du granskar varje värde i nästa steg innan något sparas. Home Assistant skickar texten som visas här och beskrivningen du skriver till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid. Komfort- och varmvattentemperaturer föreslås aldrig.\n\n{summary}",
+        "data": {
+          "assistant_notes": "Beskriv ditt hus (valfritt)",
+          "ai_task_entity": "AI Task-entitet"
+        },
+        "data_description": {
+          "assistant_notes": "Fritext som läggs till i prompten ovan, till exempel våningar, uppvärmd yta, värmeavgivare. Sparas inte.",
+          "ai_task_entity": "Home Assistant skickar texten som visas här och beskrivningen du skriver till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid. Lämna tomt för att gå tillbaka."
+        }
       }
     },
     "error": {
@@ -411,7 +424,9 @@
       "prefill_device_unreadable": "Enheten kunde inte läsas. Dess integration har ingen mappning här ännu, eller så har ingen av dess entiteter något värde. Lämna enheten tom för att hoppa över förifyllningen och fortsätta installationen; vägen via Modbus-paketets prefix finns på sidan Inställningar, under Förifyll från en värmepumpsenhet.",
       "heat_curve_entity_in_use": "Entiteten för värmekurvans förskjutning skrivs redan av optimeraren för ett annat syfte (ett börvärde, ventilen, kompressorn eller driftläget). Välj en annan entitet för en av dem.",
       "assistant_bad_format": "Svaret kunde inte tolkas som ett hpo-suggest/1 JSON-objekt. Klistra in assistentens JSON-svar och försök igen, eller lämna fältet tomt för att gå tillbaka.",
-      "assistant_too_many": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen."
+      "assistant_too_many": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen.",
+      "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
+      "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten."
     },
     "abort": {
       "already_configured": "Den här integrationen är redan konfigurerad.",
@@ -647,6 +662,15 @@
     },
     "assistant_too_many": {
       "message": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen."
+    },
+    "assistant_one_source": {
+      "message": "Fyll i antingen svarsfältet eller AI Task-entiteten, inte båda."
+    },
+    "assistant_ai_task_unavailable": {
+      "message": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten."
+    },
+    "assistant_ai_task_failed": {
+      "message": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten."
     }
   },
   "options": {
@@ -1835,6 +1859,7 @@
         "description": "{stage_banner}\n\nFörslag kan vara felaktiga och du granskar varje ändring innan något sparas. Vid kopiera och klistra in lämnar endast den redigerade konfigurationstexten Home Assistant till den assistent du klistrar in den i. Komfort- och varmvattentemperaturer föreslås aldrig.\n\n{summary}",
         "data": {
           "assistant_answer": "Assistentens JSON-svar",
+          "ai_task_entity": "AI Task-entitet",
           "after_save": "Efter sparande",
           "dhw_daily_consumption": "Varmvatten per dygn",
           "dhw_cooling_rate": "Beredarens värmeförlust (inlärd)",
@@ -1889,6 +1914,7 @@
         },
         "data_description": {
           "assistant_answer": "Kopiera prompten ovan till din AI-assistent, klistra in dess JSON-svar i formatet hpo-suggest/1 här (högst 12 poster) och skicka för att granska föreslagna ändringar. Lämna tomt för att gå tillbaka.",
+          "ai_task_entity": "Välj en AI Task-entitet för att fråga direkt i stället för att klistra in. Home Assistant skickar texten som visas här till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid. Fyll i antingen detta eller svarsfältet, inte båda.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst.",
           "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
           "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar.",
@@ -2002,7 +2028,10 @@
       "pv_forecast_no_unit": "Prognosserien saknar en godkänd effekt- eller energienhet (W, kW, MW, mW, Wh, kWh eller MWh). Ange forecast_unit eller unit_of_measurement på sensorn.",
       "assistant_bad_format": "Svaret kunde inte tolkas som ett hpo-suggest/1 JSON-objekt. Klistra in assistentens JSON-svar och försök igen, eller lämna fältet tomt för att gå tillbaka.",
       "assistant_too_many": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen.",
-      "assistant_brief_failed": "Kunde inte skapa inställningsunderlaget för denna konfiguration; kontrollera sparade värden och försök igen."
+      "assistant_brief_failed": "Kunde inte skapa inställningsunderlaget för denna konfiguration; kontrollera sparade värden och försök igen.",
+      "assistant_one_source": "Fyll i antingen svarsfältet eller AI Task-entiteten, inte båda.",
+      "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
+      "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten."
     },
     "abort": {
       "factory_reset_done": "Återställningen är klar. Integrationen har laddats om och planerar igen. Kör åtgärden Återställ inlärd ögonblicksbild för att ångra återställningen.",
@@ -3284,7 +3313,11 @@
         },
         "answer": {
           "name": "Assistentens svar",
-          "description": "Assistentens JSON-svar i formatet hpo-suggest/1 (högst 12 inställningsposter)."
+          "description": "Assistentens JSON-svar i formatet hpo-suggest/1 (högst 12 inställningsposter). Ange exakt ett av answer och ai_task_entity."
+        },
+        "ai_task_entity": {
+          "name": "AI Task-entitet",
+          "description": "Fråga denna AI Task-entitet i stället för att ange ett svar. Ange exakt ett av answer och ai_task_entity. Home Assistant skickar texten som visas här till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid."
         },
         "stage": {
           "name": "Förbered för Konfigurera",
