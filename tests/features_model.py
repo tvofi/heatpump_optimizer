@@ -5262,6 +5262,15 @@ R.check("r3-n3: approach samples under the tank and a cooling interval are dropp
         (_tt_ap.charge_dhw.samples, _tt_ap.charge_space.samples, _tt_ap.charge_dhw.offset_k(10.0))
         == ([1.0, 6.0, 10.0, 11.0, 12.0, 12.0], [], 10.5), f"{_tt_ap.charge_dhw.samples}")
 
+# Section 5 sibling seam at the fix head: the hybrid comparison prices the pump's buffer charge at its outlet.
+from heatpump_optimizer import hybrid_source as _tt_hs  # noqa: E402
+_tt_hsm = _tt_model(cop_flow_carnot=True, charge_offset_space_k=6.0)
+_tt_hsc = _tt_hs._cops_at_tank(SimpleNamespace(outdoor_temps=[-3.0, -3.0], buffer_temp_trajectory=[40.0, None]),
+                               _tt_hsm, None)
+R.check("hybrid source: the pump's COP charging the planned tank is marginal_cop('buffer'), at tank + offset",
+        _tt_hsc == [_tt_hsm.marginal_cop(-3.0, "buffer", 40.0), _tt_hsm.compute_cop(-3.0)]
+        and _tt_hsc[0] < _tt_hsm.compute_cop(-3.0, flow_temp=40.0), f"{_tt_hsc}")
+
 # D12: no throttling valve -- the space COP ignores the buffer, so the offset changes nothing.
 R.check("D12 valve absent: the unthrottled space COP is the same at every charging offset",
         len({_tt_model(charge_offset_space_k=k).marginal_cop(-3.0, "buffer", 45.0) for k in (0.0, 5.0, 12.0)}) == 1)
