@@ -1,6 +1,6 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_observe_hybrid_interval GUARD_OFF 859d5af0",
+  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:settlement_step GUARD_OFF a41a9c5b",
   "killed_by": "tests/features_model.py",
-  "old": "    if step is not None and interval is not None:",
+  "old": "    if not offered(config) or not pending or not pending.get(\"hybrid_basis\"):",
   "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
 }
