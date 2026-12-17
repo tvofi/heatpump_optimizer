@@ -4,3 +4,4 @@
 1797496596 CKPT design: background debouncer + entry-background refresh seams; editing snapshot 87515e994eca
 1797496728 CKPT fix committed 7e0aed45, pushed to handoff-wip; running scoped scripts + base control snapshot 51a993dbf581
 1797496751 HB alive
+1797497186 CKPT failing test red at base (control), green at head 7e0aed45; structure paid at e23f354f snapshot 1991c14e0eb3
