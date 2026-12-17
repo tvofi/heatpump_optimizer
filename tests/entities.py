@@ -8390,6 +8390,10 @@ _MODE_BOUND = (
     "a control write target bound to the control mode chosen beside it on "
     "its options page, which assign_entity cannot set"
 )
+_ROOM_SIDE = (
+    "a room-side heat source outside the hydronic loop: no drawn place on "
+    "any catalog layout; its card is part 2 of #4244"
+)
 _UNPUBLISHED_ROLES = {
     const.CONF_PRICE_ENTITY: _TARIFF,
     const.CONF_GRID_FEE_ENTITY: _TARIFF,
@@ -8422,6 +8426,12 @@ _UNPUBLISHED_ROLES = {
     const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: _FANOUT,
     const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: _FANOUT,
     const.CONF_INDOOR_HUMIDITY_ENTITY: _FANOUT,
+    const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_A_POWER_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_B_FLAG_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_B_POWER_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: _ROOM_SIDE,
 }
 _role_pickers = {
     row.key
