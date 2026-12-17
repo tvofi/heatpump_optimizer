@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/payload.py:DisinfectionSwitch STMT_DEL 0d1a7b64",
-  "old": "    reverted: bool",
-  "reason": "`reverted: bool` is an annotation-only field of a `TypedDict(total=False)`: it is erased at runtime (no default, no validation), so deleting it changes no value any code path produces; the view() dict's `reverted` entry is pinned by its own check.",
-  "verdict": "equivalent"
-}
