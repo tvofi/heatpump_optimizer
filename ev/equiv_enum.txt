@@ -1,0 +1,2 @@
+combos 32 tank sources (excluding the wood->dhw coil edge) not feeding mixing_valve: 0
+null control no_valve tank sources not feeding mixing_valve: ['buffer_tank', 'buffer_tank']
