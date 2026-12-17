@@ -488,9 +488,8 @@ INERT = (
 #: Each script's recorded run ({seconds, rc}), one file per script under this
 #: directory beside the table, at `<script>.json` (R11-SHARED-LIST-FRAGMENTS
 #: K1). One shared `recorded` table in tests/closures.json put every branch
-#: that re-recorded any script on one block of one file: 54% of that file's
-#: merge-conflict blocks over 4,883 merges. A file per script keeps two
-#: branches recording different scripts on different paths, the
+#: that re-recorded any script on one block of one file; a file per script
+#: keeps two branches recording different scripts on different paths, the
 #: `UNIT_DIRS` ledger layout. `recorded_table` is the one reader and
 #: `write_recorded` the one writer.
 RECORDED_REL = "tests/closures_recorded/"
