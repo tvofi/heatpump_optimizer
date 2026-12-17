@@ -2,7 +2,7 @@ head=7f2fb81fcfd5f6461b08281472fe2dc09d6d097c
 target=7f2fb81fcfd5f6461b08281472fe2dc09d6d097c
 main=d42a3b30101a6147b61f17f05038748840878869
 merged-tree=5c9b4842b9b006cea724c8a253d6a93ce7d948ef
-run.sh rc=1 MODE: (line not found in log)
+run.sh rc=1 MODE: SCOPED -- 36 script(s) run, 6 scoped out.
 selftests rc=1 (83 scoped steps + launch + unread, replayed from the merged worktree; only prepr failed: 2 FAIL lines)
 structure rc=0
 policy_lint rc=0 brief_lint rc=1 (first run rc=124 under load at 220 s; re-run alone rc=1)
