@@ -49632,23 +49632,23 @@ from heatpump_optimizer.thermal_model import ThermalState as _SwState
 
 
 def _sw_run(two_zone, buf, base, cop=2.0, n=3, outdoor=0.0):
-    params = _sw_types.SimpleNamespace(
+    params = _sw_types_mod.SimpleNamespace(
         two_zone_enabled=two_zone, heat_loss_coefficient=0.2, internal_gains=0.5,
         lower_floor_heat_loss_learned=0.1, upper_floor_area_ratio=0.5,
     )
-    model = _sw_types.SimpleNamespace(
+    model = _sw_types_mod.SimpleNamespace(
         params=params, compute_cop=lambda out, humidity=None: cop,
         effective_heat_loss_coefficient=lambda u, w=0.0, p=0.0: u,
         compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0),
     )
-    opt = _sw_types.SimpleNamespace(
-        model=model, config=_sw_types.SimpleNamespace(target_temp=21.0),
+    opt = _sw_types_mod.SimpleNamespace(
+        model=model, config=_sw_types_mod.SimpleNamespace(target_temp=21.0),
         _stored_thermal_energy=lambda s: (
             s.room_temperature + 10 * s.slab_temperature + 100 * s.upper_floor_temperature
             + 1000 * s.lower_floor_temperature + 10000 * s.buffer_tank_temperature
         ),
     )
-    h = _sw_types.SimpleNamespace(
+    h = _sw_types_mod.SimpleNamespace(
         n_steps=n, humidity=None, comfort_targets=None, dt=0.5,
         initial_state=_SwState(
             room_temperature=1.0, slab_temperature=1.0, upper_floor_temperature=1.0,
@@ -63852,6 +63852,7 @@ R.check(
         "state": True,
         "turned_on_by_optimizer": False,
         "write_failed": False,
+        "reverted": False,
     },
     f"view={_g5_view!r}",
 )
@@ -63873,6 +63874,162 @@ R.check(
     and _g5_issue(_g5_c) == []
     and "dhw_disinfection_switch" not in _g5_c._dhw_view(),
     f"writes={_g5_writes(_g5_c)} keys={sorted(_g5_c._dhw_view())}",
+)
+
+# R11: a refused or reverted ON is retried a bounded number of times per boost.
+class _G5Reverting(_G5Service):
+    """A device that lands the write and then reverts it before the next read."""
+
+    def __init__(self, keep=False, fail=False):
+        super().__init__()
+        self.keep = keep
+        self.fail = fail
+
+    async def __call__(self, domain, service, data, blocking=False):
+        if self.fail and service == "turn_on":
+            self.calls.append((domain, service, dict(data)))
+            raise RuntimeError("device refuses")
+        await super().__call__(domain, service, data, blocking=blocking)
+
+    def revert(self):
+        if not self.keep:
+            self.states[_G5_SWITCH] = "off"
+
+
+class _G5Reader:
+    """The slice of the input reader ``observe`` uses, over the stub's states."""
+
+    def __init__(self, service):
+        self.service = service
+
+    def read_bool(self, _key, max_age_minutes=None, entity_id=None):
+        flag = self.service.states.get(entity_id) == "on"
+        return _types_mod.SimpleNamespace(flag=flag, ok=True, problem=None)
+
+
+def _g5_r11(service, cfg=_G5_CONTROL_CFG, cycles=10):
+    switch = _g5_dis.DisinfectionSwitch(dict(cfg), service, service.read_state)
+    for _ in range(cycles):
+        switch.observe(_G5Reader(service))
+        _asyncio.run(switch.turn_on(dhw_blocked=False))
+        service.revert()
+    switch.observe(_G5Reader(service))
+    return switch
+
+
+def _g5_on_calls(service):
+    return [c for c in service.calls if c[1] == "turn_on"]
+
+
+_g5_rv = _G5Reverting()
+_g5_rv_sw = _g5_r11(_g5_rv)
+R.check(
+    "R11: a switch the device reverts is written ON at most ON_ATTEMPTS_PER_BOOST times a boost",
+    len(_g5_on_calls(_g5_rv)) == _g5_dis.ON_ATTEMPTS_PER_BOOST == 2
+    and _g5_rv_sw.reverted
+    and _g5_rv_sw.unhonoured,
+    f"calls={len(_g5_on_calls(_g5_rv))} reverted={_g5_rv_sw.reverted} unhonoured={_g5_rv_sw.unhonoured}",
+)
+_g5_rv_sw.end_boost()
+_g5_rv_sw.observe(_G5Reader(_g5_rv))
+_asyncio.run(_g5_rv_sw.turn_on(dhw_blocked=False))
+R.check(
+    "…and the next boost, after end_boost, may write again",
+    len(_g5_on_calls(_g5_rv)) == 3 and not _g5_rv_sw.reverted and _g5_rv_sw.on_attempts == 1,
+    f"calls={len(_g5_on_calls(_g5_rv))}",
+)
+_g5_ok = _G5Reverting(keep=True)
+_g5_ok_sw = _g5_r11(_g5_ok)
+R.check(
+    "R11 null control: a device that keeps the switch on is written once and is not unhonoured",
+    len(_g5_on_calls(_g5_ok)) == 1 and not _g5_ok_sw.reverted and not _g5_ok_sw.unhonoured,
+    f"calls={len(_g5_on_calls(_g5_ok))}",
+)
+_g5_ob = _G5Reverting()
+_g5_r11(_g5_ob, cfg={_G5_ENTITY: _G5_SWITCH})
+R.check(
+    "R11 null control: observe mode writes nothing",
+    _g5_ob.calls == [],
+)
+_g5_fl = _G5Reverting(fail=True)
+_g5_fl_sw = _g5_r11(_g5_fl)
+R.check(
+    "R11: a device that raises on every ON is written ON_ATTEMPTS_PER_BOOST times, not every cycle",
+    len(_g5_on_calls(_g5_fl)) == 2 and _g5_fl_sw.unhonoured,
+    f"calls={len(_g5_on_calls(_g5_fl))}",
+)
+
+# R11: an owned "Heating" mode makes no hot water, whoever wrote it.
+from heatpump_optimizer import pump_mode as _r11_pm  # noqa: E402
+
+_r11_heat = _r11_pm.ModeCapability(key="heating", label="Heating", space_heat=True, dhw=False)
+_r11_both = _r11_pm.ModeCapability(key="both", label="Heating + DHW", space_heat=True, dhw=True)
+_r11_a = PumpSignals(mode=_r11_heat, mode_observed=True, mode_owned=True)
+_r11_b = PumpSignals(mode=_r11_both, mode_observed=True, mode_owned=True)
+_r11_c = PumpSignals(mode=_r11_heat, mode_observed=False, mode_owned=False)
+R.check(
+    "R11: an owned Heating mode is not the planner's block but does make no hot water",
+    not _r11_a.dhw_blocked and _r11_a.makes_no_dhw,
+    f"{_r11_a.dhw_blocked=} {_r11_a.makes_no_dhw=}",
+)
+R.check(
+    "R11 null controls: an owned DHW-capable mode, and an unobserved mode, make no block",
+    not (_r11_b.dhw_blocked or _r11_b.makes_no_dhw or _r11_c.dhw_blocked or _r11_c.makes_no_dhw),
+)
+
+# R11: the planned cycle is one contiguous block.
+from heatpump_optimizer.optimizer import (  # noqa: E402
+    REASON_LEGIONELLA as _r11_LEG,
+    _legionella_block as _r11_block,
+    classify_dhw_steps as _r11_classify,
+)
+
+R.check(
+    "R11: _legionella_block is the powered run holding the step; empty for an unpowered or absent step",
+    _r11_block([False, True, True, True, False, True], 2) == range(1, 4)
+    and len(_r11_block([False, True, True, True, False, True], 4)) == 0
+    and len(_r11_block([False, True, True, True, False, True], None)) == 0,
+)
+_r11_why = _r11_classify(
+    np.array([0.0, 2.0, 2.0, 2.0, 0.0, 2.0]), np.zeros(6, dtype=bool), np.zeros(6), 2, 6,
+)
+R.check(
+    "R11: classify_dhw_steps labels the whole powered run, and only it, as the legionella cycle",
+    [r == _r11_LEG for r in _r11_why] == [False, True, True, True, False, False],
+    f"{_r11_why}",
+)
+
+# R11: the judge does not call a refused switch a hardware shortfall.
+def _r11_judge(unhonoured):
+    coord = _lg_coord(**(_G5_CONTROL_CFG if unhonoured else {}))
+    guard = coord._legionella
+    for temp in (50.0, 52.0, 54.0):
+        coord._current_action = {"dhw_reason": _LG_REASON}
+        _asyncio.run(guard.async_track_cycle(temp))
+        if unhonoured:
+            guard.disinfect.on_attempts = _g5_dis.ON_ATTEMPTS_PER_BOOST
+            guard.disinfect.reverted = True
+    coord._current_action = {"dhw_reason": "idle"}
+    _asyncio.run(guard.async_track_cycle(54.0))
+    issues = [i[1] for i in getattr(coord.hass, "issues", [])]
+    return guard, issues
+
+
+_r11_g, _r11_iss = _r11_judge(True)
+R.check(
+    "R11: a refused switch raises the refusal notice and no 'cannot reach temperature' notice, "
+    "and the attempt is still recorded",
+    "dhw_legionella_unreachable" not in _r11_iss
+    and "dhw_disinfection_reverted" in _r11_iss
+    and _r11_g.attempt is not None
+    and _r11_g.attempt_peak == 54.0,
+    f"issues={_r11_iss}",
+)
+_r11_g, _r11_iss = _r11_judge(False)
+R.check(
+    "R11 null control: the same shortfall with the switch honoured still raises 'cannot reach temperature'",
+    "dhw_legionella_unreachable" in _r11_iss and "dhw_disinfection_reverted" not in _r11_iss,
+    f"issues={_r11_iss}",
 )
 
 # ---------------------------------------------------------------------------
@@ -65052,7 +65209,7 @@ def _chg_seq(temps, charged=True, start_hm=(8, 0), heated_at=(1,), saturday=Fals
     if saturday:
         start += timedelta(days=(5 - start.weekday()) % 7)
     clock = [start]
-    module.dt_util = _types.SimpleNamespace(now=lambda: clock[0])
+    module.dt_util = _types_mod.SimpleNamespace(now=lambda: clock[0])
     try:
         for i, temp in enumerate(temps):
             clock[0] = start + timedelta(minutes=step_min * i)

@@ -3887,7 +3887,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ctx._config,
             action=lambda: {} if self._mode == MODE_OFF else planned(),  # off writes nothing
             disinfect=_disinfection_switch(hass, ctx._config),
-            dhw_blocked=lambda: self._pump_signals.dhw_blocked,
+            dhw_blocked=lambda: self._pump_signals.makes_no_dhw,
         )
 
     def _init_thermal_learning(self, hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:

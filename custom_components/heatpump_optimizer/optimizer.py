@@ -2549,6 +2549,14 @@ class IdleContext:
     caps: np.ndarray | None = None
 
 
+def _legionella_block(powered: np.ndarray, step: int | None) -> range:
+    """The powered run holding ``step``: the run-up and hold are the cycle, so all carry its reason."""
+    if step is None or not 0 <= step < len(powered) or not powered[step]:
+        return range(0)
+    off = np.flatnonzero(~np.asarray(powered, dtype=bool))
+    return range(int(off[off < step].max(initial=-1)) + 1, int(off[off > step].min(initial=len(powered))))
+
+
 def classify_dhw_steps(
     power: np.ndarray,
     in_window: np.ndarray,
@@ -2560,9 +2568,7 @@ def classify_dhw_steps(
 ) -> list[str]:
     """Why each hot-water step is where it is.
 
-    Idle steps take the same sub-codes as space heating. A caller that passes
-    no ``idle`` context gets ``idle``, which is what a hot-water path with
-    none of those arrays in hand used to publish as an empty explanation.
+    Idle steps take space heating's sub-codes; with no ``idle`` context, ``idle``.
     """
     ctx = idle or IdleContext()
     reasons: list[str] = []
@@ -2571,11 +2577,12 @@ def classify_dhw_steps(
         n_steps, power, ctx.prices, ctx.level, ctx.floor, ctx.surplus,
         other, ctx.caps, threshold,
     )
+    legionella_block = _legionella_block(power[:n_steps] > threshold, legionella_step)
     for i in range(n_steps):
         if power[i] <= threshold:
             reasons.append(codes[i])
             continue
-        if legionella_step is not None and i == legionella_step:
+        if i in legionella_block:
             reasons.append(REASON_LEGIONELLA)
             continue
         if i < len(ready_temps) and ready_temps[i] > 0:
