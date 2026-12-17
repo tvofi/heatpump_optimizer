@@ -1,7 +1,22 @@
-CARRY-MISSING R11-DOCS-TRUTH-AUDIT body item e428384f: not in its brief or carries: '- Card and setup screenshots in `docs/img/card/` and `docs/img/setup/` that show the old first menu '
-CARRY-MISSING R11-OWNER-TOPOLOGY-ROLE-SLOTS body item 97efb1e4: not in its brief or carries: '- From R11-OWNER-TOPOLOGY-ROLE-SLOTS (orchestrator NOTE 1): no mixing-valve position feedback option'
-CARRY-MISSING R11-OWNER-TOPOLOGY-ROLE-SLOTS body item df55a259: not in its brief or carries: '- Carry 0 (roster, from R11-OWNER-TOPOLOGY-ROLE-SLOTS body item 8c0e5004): 17 of 21 earlier slots ac'
-CARRY-LANDED: 3 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 870a610b0192, and CI runs nothing on a conflict; merge the base first
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/assistant_flow.py:454 RETURN_DEL: return self._save({}) if after_save == AFTER_SAVE_CLOSE else
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/assistant_flow.py:466 RETURN_DEL: return await self._save_or_menu(to_write, back)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/assistant_flow.py:471 RETURN_DEL: return isinstance((review or {}).get("staged_at"), datetime)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3548 RETURN_DEL: return await settings_index.show_menu(self, _MENU_NODES, _IN
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3552 RETURN_DEL: return await settings_index.parent_menu(self, _MENU_NODES, s
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3686 RETURN_DEL: return await self._parent_menu("quick_setup")
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/settings_index.py:71 RETURN_DEL: return tuple(n for n in nodes if not isinstance(n, Menu))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/settings_index.py:78 RETURN_DEL: return labels if menu_id == INIT_STEP else {**labels, BACK_S
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/settings_index.py:83 RETURN_DEL: return next((n.menu for n in nodes if n.step == step_id), IN
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/settings_index.py:93 RETURN_DEL: return step
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/settings_index.py:106 GUARD_OFF: if (parent := parent_of(nodes, step_id)) == INIT_STEP:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/settings_index.py:108 RETURN_DEL: return await show_menu(flow, nodes, parent)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/settings_index.py:119 RETURN_DEL: return step
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/settings_index.py:276 RETURN_DEL: return " > ".join(reversed(names))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/settings_index.py:286 RETURN_DEL: return settings, {page.step: _trail(nodes, page.step, transl
+CI PREDICT: 15 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against 3c9e55217d20 -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
