@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant.py:_number_widget_spec BOOLOP d8fb35ac",
+  "killed_by": "tests/assistant.py",
+  "old": "    step = float(raw_step) if isinstance(raw_step, (int, float)) and raw_step > 0 else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`step = float(raw_step) if isinstance(raw_step, (int, float)) or raw_step > 0 else None`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+}

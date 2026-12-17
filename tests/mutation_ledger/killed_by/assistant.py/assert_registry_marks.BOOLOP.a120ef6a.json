@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant.py:assert_registry_marks BOOLOP a120ef6a",
+  "killed_by": "tests/assistant.py",
+  "old": "        assert row.widget is not by_hass_type and not isinstance(row.widget, by_hass_type), (",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`assert row.widget is not by_hass_type or not isinstance(row.widget, by_hass_type), (`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+}

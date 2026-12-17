@@ -327,6 +327,7 @@ function gridStates(plan) {
     // (R10-UX-SETUP).
     S("setup_unset_open", { states: setupStates(qaTopologies().coil), steps: [["cardClick"], ["page", "setup"], ["openUnset", "dhw_temp_entity"]] }),
     S("picker_twins", { states: setupStates(qaTopologies().base, twins()), steps: [["cardClick"], ["page", "setup"], ["picker", "example"]] }),
+    S("setup_assistant_brief", { states: setupStates(qaTopologies().base), service: "ok", ws: true, steps: [["cardClick"], ["page", "setup"], ["clickSel", ".asst-export"]] }),
   ];
 }
 
@@ -1789,7 +1790,7 @@ async function p9Grid({ browser, check, plan, cardSrc, log = () => {} }) {
           c.setConfig({ type: "custom:heatpump-optimizer-card", ...cfg });
           const hass = { states: states2, language: lang, themes: { darkMode: dark } };
           if (svc === "fail") hass.callService = async () => { throw new Error("Service call failed"); };
-          else if (svc) hass.callService = async () => ({ response: { results: {}, applied: { space: { expires_at: new Date(Date.now() + 5 * 3600000).toISOString() } } } });
+          else if (svc) hass.callService = async () => ({ response: { prompt: "Brief preview", results: {}, applied: { space: { expires_at: new Date(Date.now() + 5 * 3600000).toISOString() } } } });
           if (ws) hass.callWS = async (m) => ({ entity_id: m.entity_id, config_entry_id: "grid-entry" });
           c.hass = hass;
           document.body.appendChild(c);

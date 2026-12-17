@@ -289,6 +289,7 @@
         "description": "Ein Eintrag wird erst erstellt, wenn dieser Ablauf abgeschlossen ist. Du kannst hier aufhören und mit den mitgelieferten Standardwerten starten – Temperaturen, Gebäude, Warmwasser und Wetterempfindlichkeit lassen sich später in den Optionen festlegen – oder jetzt diese Bildschirme durchlaufen.",
         "menu_options": {
           "quick_setup": "Schnelleinrichtung (empfohlen)",
+          "assistant_setup": "KI-Einrichtungsassistent",
           "temperature": "Einrichtung fortsetzen",
           "finish_now": "Einrichtung jetzt abschließen"
         }
@@ -376,6 +377,16 @@
           "heat_pump_fault_entity": "Die Störungsmeldung der Wärmepumpe (Fault Alarm der Tuya-Integration, HP Alarm des GCHV-Pakets), nur vorgeschlagen, solange dieser Platz leer ist. Wird sie übernommen, pausiert der Optimierer sein Lernen, solange die Wärmepumpe eine Störung meldet, und verwirft eine Messung des Betriebswechsels mit einer Störung darin. Mit Störungspause ein (Standard) setzt eine Störung, die 10 Minuten lang ein ist, auch die Ansteuerung der Pumpe aus, bis sie vorbei ist. Die GCHV-Alarmregister melden auch nicht blockierende Warnungen, die hier ebenfalls als Störung gelten.",
           "heat_pump_fault_text_entities": "Der Störungsbeschreibungs-Sensor der Wärmepumpe (Fault Description der Tuya-Integration), nur vorgeschlagen, solange dieser Platz leer ist. Codes, Beginn und Ende jeder Störung werden dann für Diagnose herunterladen gespeichert."
         }
+      },
+      "assistant_setup": {
+        "title": "KI-Einrichtungsassistent",
+        "description": "Vorschläge können fehlerhaft sein. Sie prüfen jeden Wert im nächsten Schritt, bevor etwas gespeichert wird. Beim Kopieren und Einfügen verlässt nur die unten stehende anonymisierte Einrichtungszusammenfassung Home Assistant an den von Ihnen gewählten Assistenten; Komfort- und Warmwassertemperaturen werden niemals vorgeschlagen.\n\n{summary}",
+        "data": {
+          "assistant_answer": "JSON-Antwort des Assistenten"
+        },
+        "data_description": {
+          "assistant_answer": "Kopieren Sie die Eingabeaufforderung oben in Ihren KI-Assistenten, fügen Sie die JSON-Antwort im Format hpo-suggest/1 hier ein (höchstens 12 Einträge) und senden Sie sie ab, um die Schnelleinrichtung vorab auszufüllen. Leer lassen, um zurückzugehen."
+        }
       }
     },
     "error": {
@@ -398,7 +409,9 @@
       "stored_value_out_of_range": "Dieser Wert liegt außerhalb des Bereichs, den dieses Feld normalerweise akzeptiert. Der Bereich wurde erweitert, damit die Seite dennoch gespeichert werden kann – prüfe den Wert und korrigiere ihn, falls er falsch aussieht.",
       "flow_target_needs_two_zone": "„Vorlauftemperatur“ wird aus der eigenen Vorlaufkurve des Zwei-Zonen-Gebäudemodells abgeleitet, die bei diesem Eintrag nicht konfiguriert ist. Konfiguriere zuerst das Zwei-Zonen-Modell oder belasse dies auf „Innentemperatur“.",
       "prefill_device_unreadable": "Dieses Gerät konnte nicht gelesen werden. Seine Integration hat hier noch keine Zuordnung, oder keine seiner Entitäten enthält einen Wert. Lass das Gerät leer, um das Vorbefüllen zu überspringen und die Einrichtung fortzusetzen; der Weg über das Modbus-Paket-Präfix befindet sich auf der Optionsseite unter „Aus einem Wärmepumpengerät vorbefüllen“.",
-      "heat_curve_entity_in_use": "Die Offset-Entität der Heizkurve wird vom Optimierer bereits für einen anderen Zweck geschrieben (einen Sollwert, das Ventil, den Verdichter oder den Modus). Wähle für einen davon eine andere Entität."
+      "heat_curve_entity_in_use": "Die Offset-Entität der Heizkurve wird vom Optimierer bereits für einen anderen Zweck geschrieben (einen Sollwert, das Ventil, den Verdichter oder den Modus). Wähle für einen davon eine andere Entität.",
+      "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen.",
+      "assistant_too_many": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein."
     },
     "abort": {
       "already_configured": "Diese Integration ist bereits eingerichtet.",
@@ -622,6 +635,18 @@
     },
     "quiet_windows_overlap_silent": {
       "message": "Überlappende Ruhezeiten: Die Auszeit {window} überlappt die Ruhezeit {other} am {day}"
+    },
+    "assistant_entry_id_required": {
+      "message": "Es sind mehrere Heat-Pump-Optimizer-Einträge geladen; geben Sie entry_id an."
+    },
+    "assistant_brief_failed": {
+      "message": "Die Konfigurationszusammenfassung konnte nicht erstellt werden; prüfen Sie die gespeicherten Werte und versuchen Sie es erneut."
+    },
+    "assistant_bad_format": {
+      "message": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen."
+    },
+    "assistant_too_many": {
+      "message": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein."
     }
   },
   "options": {
@@ -663,6 +688,7 @@
           "grid_connection": "Sicherung und Spitzenwächter",
           "grid_fees": "Netzentgelte und Vertrag",
           "heat_curve": "Heizkurvensteuerung",
+          "assistant": "KI-Einrichtungsassistent",
           "factory_reset": "Auf Werkseinstellungen zurücksetzen"
         }
       },
@@ -1854,6 +1880,118 @@
           "scope": "Einstellungen, gelernte Werte oder beides.",
           "confirm": "Ohne Häkchen ändert sich nichts: Wird ohne Häkchen abgesendet, kehrt das Menü zurück."
         }
+      },
+      "assistant": {
+        "title": "KI-Einrichtungsassistent",
+        "description": "{stage_banner}\n\nVorschläge können fehlerhaft sein, und Sie prüfen jede Änderung vor dem Speichern selbst. Beim Kopieren und Einfügen verlässt nur die bereinigte Konfigurationszusammenfassung Home Assistant zu dem von Ihnen gewählten Assistenten. Komfort- und Warmwassertemperaturen werden niemals vorgeschlagen.\n\n{summary}",
+        "data": {
+          "assistant_answer": "JSON-Antwort des Assistenten",
+          "after_save": "Nach dem Speichern",
+          "dhw_daily_consumption": "Warmwasserverbrauch pro Tag",
+          "dhw_cooling_rate": "Wärmeverlust des Speichers (gelernt)",
+          "dhw_inlet_temp": "Temperatur des Kaltwasserzulaufs",
+          "dhw_inlet_seasonal_amplitude": "Jahreszeitliche Schwankung des Zulaufs",
+          "greywater_recovery_effectiveness": "Wirkungsgrad der Grauwasser-Wärmerückgewinnung",
+          "shower_flow_lpm": "Duschdurchfluss",
+          "vvc_lead_minutes": "Zirkulation vor einem Zeitfenster starten",
+          "flow_curve_cop_enabled": "Vorlauftemperaturanhebung bepreisen (kein Mischventil)",
+          "tank_room_temperature": "Temperatur im Speicherraum",
+          "combi_dhw_effectiveness": "Wirkungsgrad des Wärmeübertragers",
+          "external_heat_min_rise": "Temperaturanstieg, der als Hinweis gilt",
+          "external_heat_decay_minutes": "Wie lange nach dem Ende weiter von Fremdwärme ausgegangen wird",
+          "wood_furnace_efficiency": "Wirkungsgrad des Kessels",
+          "wood_lighting_lead_minutes": "Kessel so lange vor einem günstigeren Zeitfenster anfeuern",
+          "house_thermal_mass": "Thermische Masse des Hauses (kWh/°C)",
+          "house_heat_loss_coefficient": "Wärmeverlustkoeffizient (kW/°C)",
+          "slab_thermal_mass": "Thermische Masse des Estrichs (kWh/°C)",
+          "slab_heat_transfer": "Wärmeübergang Estrich–Raum (kW/°C)",
+          "upper_floor_thermal_mass": "Thermische Masse der oberen Etage (kWh/°C)",
+          "lower_floor_thermal_mass": "Thermische Masse der unteren Etage (kWh/°C)",
+          "upper_floor_heat_loss": "Wärmeverlust der oberen Etage (kW/°C)",
+          "lower_floor_heat_loss": "Wärmeverlust der unteren Etage (kW/°C)",
+          "inter_zone_heat_transfer": "Wärmeübertragung zwischen den Zonen (kW/°C)",
+          "radiator_power_fraction": "Wärmeanteil für Heizkörper",
+          "upper_floor_area_ratio": "Flächenanteil der oberen Etage",
+          "solar_orientation_factor": "Faktor der Sonnenausrichtung",
+          "price_weight": "Wie stark niedrigen Preisen nachgejagt wird",
+          "comfort_weight": "Wie streng die Temperatur gehalten wird",
+          "optimization_interval": "Neuberechnung alle",
+          "price_risk_lambda": "Vorsicht bei geschätzten Preisen",
+          "confidence_margins_enabled": "Sicherheitsmarge halten, wo das Modell unsicher ist",
+          "wear_autotune_enabled": "Tatsächlichen Verschleiß die Taktkosten einstellen lassen",
+          "price_tiles_enabled": "Preiskacheln nach jeder Berechnung aktualisieren",
+          "window_area": "Nach der Sonne ausgerichtete Fensterfläche",
+          "solar_heat_gain_coefficient": "Sonnendurchlässigkeit der Fenster",
+          "wind_sensitivity_factor": "Windempfindlichkeit",
+          "rain_heat_loss_multiplier": "Regenempfindlichkeit",
+          "pv_system_efficiency": "Gesamtwirkungsgrad der Anlage",
+          "comfort_learning_enabled": "Meine Komfortpräferenz aus Übersteuerungen lernen",
+          "system_identification_enabled": "Einmaliges Messexperiment zulassen",
+          "price_prior_enabled": "Preise über den veröffentlichten Horizont hinaus schätzen",
+          "outage_recovery_enabled": "Gestaffelte Wiederaufnahme nach Stromausfall",
+          "open_window_relax_enabled": "Heizung bei offenem Fenster drosseln",
+          "immersion_feedback_enabled": "Plan um den Heizstab-Einsatz herum erstellen",
+          "precip_type_enabled": "Schnee und Regen in der Prognose unterscheiden",
+          "snow_roof_factor_enabled": "Nach starkem Schneefall weniger Sonne annehmen",
+          "capacity_curve_enabled": "Plan innerhalb der gemessenen Wärmepumpenleistung",
+          "solar_aperture_learning_enabled": "Lernen, wie viel Sonne die Fenster wirklich durchlassen",
+          "internal_gains_learning_enabled": "Täglichen Wärmerhythmus des Haushalts lernen",
+          "curve_learning_enabled": "Korrektur der Heizkurve lernen"
+        },
+        "data_description": {
+          "assistant_answer": "Kopieren Sie die Eingabeaufforderung oben in Ihren KI-Assistenten, fügen Sie die JSON-Antwort im Format hpo-suggest/1 hier ein (höchstens 12 Einträge) und senden Sie sie ab, um jede vorgeschlagene Änderung zu prüfen. Leer lassen, um zurückzugehen.",
+          "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog danach führt.",
+          "dhw_daily_consumption": "Ungefähr wie viele Liter Warmwasser dein Haushalt pro Tag verbraucht. Damit wird berechnet, wie viel vor jedem Zeitraum gespeichert werden soll.",
+          "dhw_cooling_rate": "Wie schnell der Speicher abkühlt, wenn niemand Warmwasser nutzt, gemessen bei 45 °C in einem 20 °C warmen Raum. Das ist nur ein Startwert: Die Integration misst die tatsächliche Abkühlung deines Speichers und verfeinert ihn automatisch. Ein Speicher, der die Wärme gut hält, kann weiter im Voraus geladen werden, sodass mehr Heizenergie in günstige Stunden fällt.",
+          "dhw_inlet_temp": "Jahresmittel der Temperatur des Kaltwassers, das den Speicher auffüllt. Der schwedische Standardwert von 10 °C passt für die meisten Häuser; ändere ihn nur, wenn du deinen Wert gemessen hast.",
+          "dhw_inlet_seasonal_amplitude": "Um wie viele Grad das zulaufende Wasser im Jahresverlauf um diesen Mittelwert schwankt – am kältesten Ende Februar, am wärmsten im Spätsommer. Bei 0 wird der Wert als konstant behandelt.",
+          "greywater_recovery_effectiveness": "Wenn eine Abwasser-Wärmerückgewinnung das zulaufende Wasser vorwärmt, der Anteil der Abwasserwärme, den sie zurückgibt. 0 bedeutet, dass keine installiert ist.",
+          "shower_flow_lpm": "Durchfluss deines Duschkopfs. Wird nur verwendet, um den Speicherinhalt in Duschminuten auf dem Sensor „Warmwasser-Mischwasser“ umzurechnen.",
+          "vvc_lead_minutes": "Wie lange vor einem Warmwasser-Zeitfenster die Zirkulationspumpe startet, damit die Leitung bei Beginn des Zeitfensters schon heiß ist.",
+          "flow_curve_cop_enabled": "Standardmäßig aus. Für eine Anlage ohne Mischventil, bei der die Pumpe die Heizkörper oder Fußbodenheizkreise direkt speist. Wenn aktiviert, berücksichtigen Pläne und Kosten, dass die Pumpe für heißeres Wasser härter arbeitet: Die Vorlauftemperatur ergibt sich aus der eigenen Wetterkurve des Modells plus dem Versatz, der aus dem Vorlauftemperatursensor gelernt wird, falls vorhanden. Mit diesem Sensor beurteilt die Effizienzüberwachung die Pumpe zudem bei einer gemeinsamen Wassertemperatur, sodass ein heißerer Vorlauf nicht als defekter Verdichter gemeldet wird, und sie überspringt jedes Intervall, in dem der Sensor keinen frischen Wert hat; solange der Sensor nicht verfügbar ist, beurteilt die Überwachung die Raumheizung also gar nicht. Der gelernte Versatz kann den Vorlauf höchstens um 15 K unter die Kurve des Modells senken und höchstens auf einen Vorlauf von 75 °C anheben. Nicht verfügbar mit Mischventil, dessen Speichertemperatur den Preis bereits festlegt.",
+          "tank_room_temperature": "Mittlere Lufttemperatur um die Speicher (Warmwasser, Puffer, Holz und Kombispeicher gleichermaßen), an die sie Stillstandswärme verlieren. Behalte 20 °C für Speicher im Haus; trage den Jahresmittelwert eines unbeheizten Kellers, einer Garage oder eines Nebengebäudes ein, wenn deine dort stehen.",
+          "combi_dhw_effectiveness": "Wie nahe das Zapfwasser bei deiner üblichen Zapfmenge an die Speichertemperatur herankommt, von 0,1 bis 1: (Zapf − Kaltwasser) / (Speicher − Kaltwasser). Etwa 0,85 für eine Wendel, 0,95 für Tank-in-Tank und 0,75 für eine Frischwasserstation. Der Wirkungsgrad einer Station sinkt mit steigendem Durchfluss, daher ihre Tabelle beim typischen Durchfluss ablesen; Hersteller empfehlen höchstens 60 °C primärseitig gegen Verkalkung. So misst du deinen Wert: Lass das Warmwasser einige Minuten mit voller Zapfmenge laufen, mit einem Thermometer im Strahl, und lies dabei denselben Speicherfühler ab, den der Optimizer verwendet; tu das bei voll geladenem Speicher, denn ein oben wärmerer Speicher liefert höhere Werte; miss genauso das Kaltwasser und trage es unter Warmwasserspeicher und Zulauf → Temperatur des Kaltwasserzulaufs ein.",
+          "external_heat_min_rise": "Erhöhe den Wert, wenn der Normalbetrieb ihn auslöst. Ein verpasstes Feuer kostet einen unnötigen Heizzyklus; fälschlich eines anzunehmen kann dich ohne Warmwasser lassen.",
+          "external_heat_decay_minutes": "Wie lange erkannte Fremdwärme nach dem Abklingen des Hinweises weiter als Beitrag angenommen wird. Länger hält den Plan nach dem Herunterbrennen eines Feuers weiter zurück.",
+          "wood_furnace_efficiency": "Anteil der Holzenergie, der den Speicher erreicht, in Prozent.",
+          "wood_lighting_lead_minutes": "Wie lange vor einem Zeitfenster, in dem Holz günstiger als die Wärmepumpe ist, der Kessel angefeuert wird, damit er die Anlaufphase hinter sich hat und den Speicher lädt, wenn das Fenster beginnt. Legt das Anfeuerfenster am Sensor „Holz günstiger als Wärmepumpe“ fest.",
+          "house_thermal_mass": "Wie viel Wärme Raumluft, Einrichtung und leichte Bauteile pro Grad speichern – etwa 0,02 kWh/°C pro m² beheizter Fläche bei einem Holzhaus, 0,05 oder mehr bei Stein. In einem Haus mit Fußbodenheizung werden der schwere Boden und der beheizte Estrich separat unter „Thermische Masse des Estrichs“ erfasst, dieser Wert allein ist also nicht das ganze Gebäude. In einem Heizkörperhaus mit einer Zone wird der schwere Boden stattdessen zu diesem Wert addiert, weil der Heizkreis selbst fast keine Wärme speichert.",
+          "house_heat_loss_coefficient": "Wie schnell das Haus pro Grad Temperaturdifferenz zur Außenseite Wärme verliert. Multipliziere mit der Differenz zwischen Innen und Außen, um die nötige Heizleistung zu erhalten: 0,25 kW/°C bei 20 Grad Differenz ergeben etwa 5 kW.",
+          "slab_thermal_mass": "Pro Grad gespeicherte Wärme in dem, worüber die Wärme abgegeben wird: der Betonestrich eines Hauses mit Fußbodenheizung – der Puffer, der es erlaubt, den Boden in Preisspitzen abzuschalten – oder, bei Heizkörpern, das Wasser und der Stahl des Heizkörperkreises, der weit kleiner ist. Ein Haus mit Heizkörpern von 100 m² liegt bei etwa 0,2 kWh/°C, ein beheizter Estrich gleicher Größe bei etwa 10.",
+          "slab_heat_transfer": "Wie schnell Wärme aus diesem Speicher in den Raum gelangt. Niedrigere Werte bedeuten einen trägen Boden, der weiter im Voraus geladen werden muss. Ein Heizkörperkreis ist trotz seines niedrigeren Werts schneller, weil er weit weniger Wärme speichert: etwa 0,2 bei 100 m², gegenüber etwa 1 bei einem Boden gleicher Größe.",
+          "upper_floor_thermal_mass": "Nur für Zwei-Zonen-Systeme. Pro Grad gespeicherte Wärme in der über Heizkörper beheizten oberen Etage. Meist deutlich geringer als beim Estrich, daher reagiert diese Zone schneller.",
+          "lower_floor_thermal_mass": "Nur für Zwei-Zonen-Systeme. Pro Grad gespeicherte Wärme in der über den Estrich beheizten unteren Etage.",
+          "upper_floor_heat_loss": "Nur für Zwei-Zonen-Systeme. Wie schnell die obere Etage pro Grad Temperaturdifferenz zur Außenluft Wärme verliert.",
+          "lower_floor_heat_loss": "Nur für Zwei-Zonen-Systeme. Wie schnell die untere Etage pro Grad Temperaturdifferenz zur Außenluft Wärme verliert.",
+          "inter_zone_heat_transfer": "Wie viel Wärme zwischen den beiden Etagen wandert. Höhere Werte bedeuten, dass das Heizen einer Etage auch die andere erwärmt, typisch für ein offenes Treppenhaus.",
+          "radiator_power_fraction": "Nur für Zwei-Zonen-Systeme. 0 bedeutet, dass alle Wärme in den Estrich geht, 1, dass sie vollständig an die Heizkörper geht. 0.4 bedeutet 40 Prozent an die Heizkörper.",
+          "upper_floor_area_ratio": "Anteil der gesamten Wohnfläche, der im Obergeschoss liegt. 0.5 bedeutet, dass beide Etagen gleich groß sind.",
+          "solar_orientation_factor": "Wie gut die Fenster im Tagesverlauf zur Sonne zeigen. 1.0 passt zu überwiegend nach Süden gerichteter Verglasung; senke den Wert für Fenster nach Osten oder Westen, die nur einen Teil des Tages Sonne bekommen.",
+          "price_weight": "Höher bedeutet, dass der Optimierer sich stärker bemüht, Heizen in günstige Stunden zu verlegen, auf Kosten stärkerer Temperaturschwankungen.",
+          "comfort_weight": "Das Gegengewicht zur obigen Einstellung und der wirksamste Regler, den du hast. Er wird an dem Bereich gemessen, den du erlaubst; ein breiterer Bereich macht den Optimierer mutiger. Um 5 lässt das Haus innerhalb deines erlaubten Bereichs frei driften, für die größten Einsparungen; 10 hält es spürbar näher am Zielwert; 20 oder mehr verhält sich fast wie ein gewöhnlicher Thermostat.",
+          "optimization_interval": "Wie oft der Plan mit frischen Preisen und frischem Wetter neu berechnet wird. Häufiger reagiert schneller, bedeutet aber mehr Rechenaufwand.",
+          "price_risk_lambda": "Jenseits des veröffentlichten Horizonts werden Preise aus deinem gelernten Tagesverlauf geschätzt. Dies fügt diesen Schätzungen einen Aufschlag hinzu, proportional dazu, wie falsch sie tendenziell lagen, damit der Plan eine geschätzte günstige Nacht nicht mehr als sicher behandelt. 0 vertraut den Schätzungen unverändert.",
+          "confidence_margins_enabled": "Ein Plan, der zwölf Stunden im Voraus 19,0 °C zusagt, beruht auf einer Zwölf-Stunden-Prognose, und der Optimierer weiß aus seiner eigenen Historie, wie falsch diese werden. Ist dies aktiviert, steigt die Komfortuntergrenze um genau diesen erwarteten Fehler – begrenzt auf 0,8 °C und auf null schrumpfend, wenn die Genauigkeit steigt –, sodass tiefes, preisgetriebenes Auskühlen nur dort stattfindet, wo sich das Modell das Vertrauen verdient hat.",
+          "wear_autotune_enabled": "Wenn aktiviert, wird der Verschleißpreis pro Start (Tauschkosten geteilt durch Nennstarts) zur Untergrenze der Verdichter-Taktkosten oben, sodass Pläne keine Kosten mehr unterschätzen, die du ausdrücklich angegeben hast. Dies ist die einzige Einblick-Funktion, die Pläne verändert.",
+          "price_tiles_enabled": "Nach jeder planmäßigen Optimierung wird eine Was-wäre-wenn-Kachel bepreist – der Komfortplan ein Grad niedriger, ein Grad höher und die Leistung auf 75 % begrenzt, im Wechsel, jeweils über 30 Tage gemittelt. Standardmäßig aus, weil jede Kachel zusätzliche Berechnungen mit echter CPU-Last kostet: eine für eine Grad-Kachel, bis zu drei für die Leistungsgrenzen-Kachel.",
+          "window_area": "Quadratmeter Verglasung mit direkter Sonneneinstrahlung. Dient zur Vorhersage des kostenlosen solaren Wärmeeintrags.",
+          "solar_heat_gain_coefficient": "0,6 ist typisch für moderne Dreifachverglasung. Höhere Werte bedeuten mehr kostenlose Wärme an sonnigen Tagen.",
+          "wind_sensitivity_factor": "Wie viel zusätzliche Wärme das Haus pro m/s Wind verliert. Erhöhe den Wert, wenn das Haus an windigen Tagen spürbar auskühlt, damit der Optimierer vorher vorheizt.",
+          "rain_heat_loss_multiplier": "Zusätzlicher Wärmeverlust bei Regen. 1,0 bedeutet, dass Regen keinen Unterschied macht.",
+          "pv_system_efficiency": "Alles zwischen Sonnenlicht und Zähler: Wechselrichterverluste, Modultemperatur, Verschmutzung, Ausrichtung. 0,8 ist typisch.",
+          "comfort_learning_enabled": "Jedes Mal, wenn du die Temperatur übersteuerst, sagst du damit, dass der Plan in eine Richtung zu weit ging. Daraus wird die Komforteinstellung langsam angepasst. Der gelernte Wert wird in einem eigenen Sensor angezeigt, und es gibt eine Schaltfläche zum Zurücksetzen.",
+          "system_identification_enabled": "Lässt den Optimierer in einer milden, günstigen Nacht gezielte Heizexperimente ausführen, und nur nachdem du eine ihrer Schaltflächen gedrückt hast: einen Heizschritt, der dein Haus direkt vermisst, statt es über Wochen abzuleiten, einen Test, der die Wärmepumpe mit voller Leistung betreibt, um ihr tatsächliches Maximum zu messen, und einen Durchlauf, der die Wärmepumpe auf bis zu fünf Stufen über ihren Leistungsbereich hält. Der Hausschritt bleibt so klein, dass man ihn nicht bemerkt. Der Maximaltest und der Durchlauf fahren die Wärmepumpe bis zu zweieinhalb Stunden an die Enden ihres Leistungsbereichs und pausieren währenddessen das Warmwasser. Jedes Experiment wird abgebrochen, wenn die Raumtemperatur abdriftet.",
+          "price_prior_enabled": "Die Preise für morgen treffen gegen 13:00 Uhr ein. Bis dahin füllt dies den Rest des Horizonts aus deinem gelernten Tagespreisprofil auf, und der Plan kennzeichnet, welche Stunden geschätzt sind. Ist es ausgeschaltet, wiederholt der Rest des Horizonts den letzten Preis, was jede günstige Stunde im Voraus verdeckt.",
+          "outage_recovery_enabled": "Nach einem Ausfall läuft alles gleichzeitig wieder an – kaltes Haus, kalter Speicher, die ganze Nachbarschaft – und genau dann entsteht eine neue monatliche Leistungsspitze. Ist dies aktiviert, öffnet eine lange Lücke bei den Aktualisierungen ein zweistündiges Wiederanlauffenster, in dem der Leistungspreis vom ersten kW an ernst genommen wird und Warmwasser 45 Minuten hinter der Raumheizung ansteht, außer der Speicher ist wirklich knapp.",
+          "open_window_relax_enabled": "Die Erkennung offener Fenster pausiert das Lernen immer – das ist kostenlos und stets aktiv. Zusätzlich senkt diese Option die niedrigste Raumtemperatur, die der Plan zulässt, um 1 °C, nie unter 15 °C, solange ein Fenster offen zu sein scheint, damit die Wärmepumpe nicht dafür zahlt, den Garten zu heizen. Standardmäßig aus, weil sie echte Wärme verschiebt: Ein fälschlich erkanntes Fenster bedeutet ein etwas kühleres Haus.",
+          "immersion_feedback_enabled": "Wenn der elektrische Heizstab des Speichers immer wieder einspringt, erwärmt der Plan das Wasser nicht früh genug. Ist dies aktiviert, erhöht wiederholter Heizstab-Einsatz die Warmwasser-Planungsreserve, damit die Wärmepumpe zuerst da ist, und die Mehrkosten erscheinen als eigene Zeile im Einsparungsbuch.",
+          "precip_type_enabled": "Regen durchfeuchtet die Gebäudehülle und erhöht den Wärmeverlust; Schnee nicht. Ohne diese Option wird eine Schneeprognose wie Regen behandelt, und der Plan kauft Wärme für eine nasse Wand, die trocken bleibt. Benötigt die Open-Meteo-Verbindung für die Schneedaten.",
+          "snow_roof_factor_enabled": "Für zwei Tage nach starkem Schneefall wird der modellierte solare Wärmeeintrag halbiert – Schnee auf Dachfenstern und tiefen Winterscheiben blockiert die Sonne, mit der der Plan gerechnet hat. Bewusst grob: ein Faktor und eine Haltedauer, kein Schmelzmodell.",
+          "capacity_curve_enabled": "Das Maximum auf dem Typenschild ist ein Laborwert. Dies lernt, wie viel Wärme die Pumpe bei jeder Außentemperatur tatsächlich geliefert hat, und plant innerhalb davon, sodass ein Plan für eine Kältewelle keine Leistung mehr verspricht, die die Maschine nie erbracht hat. Es kann nur Optimismus beschneiden – mindestens 60 % des Typenschildwerts bleiben immer verfügbar.",
+          "solar_aperture_learning_enabled": "Fensterfläche und Verschattung sind konfigurierte Schätzungen. Dies vergleicht Vorhersagen für sonnige Stunden mit dem tatsächlichen Verlauf und skaliert den solaren Wärmeeintrag entsprechend, zwischen einem Drittel und dem Doppelten des konfigurierten Werts.",
+          "internal_gains_learning_enabled": "Menschen, Kochen und Geräte heizen das Haus in einem Tagesrhythmus, den die flache Konstante nicht sieht. Dies lernt ein Stundenprofil aus Vorhersagefehlern in den dunklen Stunden, sanft an den konfigurierten Wert gebunden, sodass es eine Verfeinerung bleibt und keine Neuschreibung wird.",
+          "curve_learning_enabled": "Die meisten Heizkurven wurden einmal vorsichtig von einem Installateur eingestellt, der nie wiederkam. Dies lernt eine dauerhafte Korrektur aus Tagen, an denen der Komfort mit Reserve gehalten wurde – höchstens sechs Zehntelgrad pro Woche kühler, und bei jeder Komfortverfehlung sofort zurück auf die Kurve des Installateurs. Es kann nur eine zu heiße Kurve abkühlen, nie erhöhen."
+        }
       }
     },
     "error": {
@@ -1914,7 +2052,10 @@
       "no_setting_found": "Keine Einstellung passt zu diesem Text. Versuche ein anderes Wort oder wähle eine aus der Liste.",
       "too_many_pv_forecast_entities": "Wählen Sie höchstens 8 PV-Prognosesensoren aus.",
       "pv_forecast_unreadable": "Dieser Sensor enthält keine lesbare Prognosereihe in seinen Attributen (forecast, detailedForecast, detailedHourly oder watts). Ein reiner Zustandssensor liefert keinen Prognosehorizont.",
-      "pv_forecast_no_unit": "Diese Prognosereihe hat keine erkannte Leistungs- oder Energieeinheit (W, kW, MW, mW, Wh, kWh oder MWh). Setzen Sie forecast_unit oder unit_of_measurement."
+      "pv_forecast_no_unit": "Diese Prognosereihe hat keine erkannte Leistungs- oder Energieeinheit (W, kW, MW, mW, Wh, kWh oder MWh). Setzen Sie forecast_unit oder unit_of_measurement.",
+      "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen.",
+      "assistant_too_many": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein.",
+      "assistant_brief_failed": "Die Konfigurationszusammenfassung konnte nicht erstellt werden; prüfen Sie die gespeicherten Werte und versuchen Sie es erneut."
     },
     "abort": {
       "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernten Snapshot wiederherstellen“ aus.",
@@ -2644,6 +2785,44 @@
       },
       "indoor_temperature_predicted": {
         "name": "Innentemperatur (prognostiziert)"
+      },
+      "hybrid_source": {
+        "name": "Zweite Wärmequelle",
+        "state": {
+          "active": "Aktiv",
+          "standby": "Bereitschaft",
+          "no_cost": "Kein Preis",
+          "disabled": "Deaktiviert",
+          "manual": "Manuelle Steuerung",
+          "cooling": "Kühlbetrieb",
+          "off": "Für Saison aus",
+          "unknown": "Verfügbarkeit unbekannt",
+          "stale": "Verfügbarkeit veraltet",
+          "refused": "Mit Anlagenlayout unvereinbar"
+        },
+        "state_attributes": {
+          "refusal": {
+            "name": "Warum das Layout die Quelle nicht modelliert",
+            "state": {
+              "hybrid_needs_valve": "Erfordert ein drosselndes Mischventil",
+              "hybrid_direct_slab": "Untere Etage wird direkt ohne Mischventil versorgt",
+              "hybrid_two_tank": "Zweispeicher-Vierwegeventil-Layout wird nicht modelliert",
+              "hybrid_slab_shunt": "Separater Fußbodenmischer wird nicht modelliert",
+              "hybrid_with_wood": "Nicht mit einem Holzofen kombinierbar"
+            }
+          },
+          "freeze_reason": {
+            "name": "Warum die Raum-Lernfunktionen eingefroren sind",
+            "state": {
+              "delivering": "Eingefroren: Die Quelle hat im letzten Intervall Wärme geliefert",
+              "manual": "Eingefroren: Manuelle Steuerung ist aktiv, Quellenwärme unbekannt",
+              "unknown": "Eingefroren: Zustand des Saisonschalters ist unbekannt",
+              "stale": "Eingefroren: Zustand des Saisonschalters ist veraltet",
+              "unreplayed": "Eingefroren: Quelle ist verfügbar und das Intervall wurde noch nicht nachgespielt",
+              "refused_unmodelled": "Eingefroren: Gespeicherter Modus kann auf diesem Layout nicht modelliert werden, solange der Schalter ein und die Quelle verfügbar ist"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -3192,6 +3371,34 @@
         "scope": {
           "name": "Umfang",
           "description": "Einstellungen, gelernte Werte oder beides."
+        }
+      }
+    },
+    "export_tuning_brief": {
+      "name": "KI-Konfigurationsbrief exportieren",
+      "description": "Gibt die bereinigte Konfigurationszusammenfassung und Eingabeaufforderung für einen KI-Assistenten zurück, ohne Optionen, Entitäten oder Speicher zu verändern. Nur ein Administrator darf diese Aktion ausführen.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Export auf einen Eintrag beschränken. Optional, wenn nur ein Eintrag geladen ist."
+        }
+      }
+    },
+    "suggest_settings": {
+      "name": "KI-Einstellungsvorschläge prüfen",
+      "description": "Liest und prüft eine hpo-suggest/1-Antwort gegen den aktiven Katalog und Anlagenschutz des Eintrags, ohne Optionen zu schreiben. Bei stage gleich wahr werden akzeptierte Änderungen fünf Minuten für Konfigurieren bereitgehalten. Nur ein Administrator darf diese Aktion ausführen.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Prüfung auf einen Eintrag beschränken. Optional, wenn nur ein Eintrag geladen ist."
+        },
+        "answer": {
+          "name": "Antwort des Assistenten",
+          "description": "Die hpo-suggest/1 JSON-Antwort des Assistenten (höchstens 12 Einträge)."
+        },
+        "stage": {
+          "name": "Für Konfigurieren vormerken",
+          "description": "Gültige Änderungen fünf Minuten im Speicher halten, sodass Konfigurieren das Prüfungsformular öffnet."
         }
       }
     }

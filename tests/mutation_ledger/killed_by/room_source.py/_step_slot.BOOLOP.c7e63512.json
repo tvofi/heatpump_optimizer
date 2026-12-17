@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:_step_slot BOOLOP c7e63512",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    accuracy = \"measured\" if (not spec.stored and pwr is not None) else \"estimated\"",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`accuracy = \"measured\" if (not spec.stored or pwr is not None) else \"estimated\"`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

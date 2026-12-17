@@ -337,6 +337,16 @@ def _published_sections(coord: Any, now: datetime) -> dict[str, Any]:
     }
 
 
+def redacted_published_sections(
+    hass: HomeAssistant, entry: Any, now: datetime
+) -> dict[str, Any]:
+    """Published coordinator sections filtered through diagnostics redaction."""
+    coord = getattr(entry, "runtime_data", None)
+    home = {"latitude": hass.config.latitude, "longitude": hass.config.longitude}
+    return redacted(_published_sections(coord, now), [dict(entry.data), dict(entry.options), home])
+
+
+
 def config_view(
     data: Mapping[str, Any], options: Mapping[str, Any]
 ) -> dict[str, Any]:

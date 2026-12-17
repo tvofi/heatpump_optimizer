@@ -18,7 +18,7 @@ the flow up to the curve), and the emitters' design flow-to-return spread
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any, TypeGuard
 from weakref import WeakKeyDictionary
@@ -42,9 +42,10 @@ from .const import (
     TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
 )
 from .inputs import UNBOUNDED
-from .thermal_model import ThermalParameters
+from .payload import HybridSource, HybridSourceView, SpaceForecastStep
+from .thermal_model import ThermalParameters, partload_factor
 from .valve_store import SecondSource, SourceStep
-from .wood_fuel import wood_furnace_on
+from .wood_fuel import cheaper_steps, derated_cops, plan_partload, wood_furnace_on
 
 #: D7: the series lift is modelled on ``single_tank_valve`` only; each other
 #: layout is refused with its own error key. ``slab_shunt`` never resolves (the
@@ -70,6 +71,33 @@ REASON_STALE = "stale"
 #: house-response learners idle (D8; the parent's carry r2).
 _UNMODELLED = frozenset({REASON_MANUAL, REASON_UNKNOWN, REASON_STALE})
 
+STATE_ACTIVE = "active"
+STATE_STANDBY = "standby"
+STATE_NO_COST = "no_cost"
+STATE_REFUSED = "refused"
+#: SensorDeviceClass.ENUM options for HybridSourceSensor; order is fixed.
+STATES: tuple[str, ...] = (
+    STATE_ACTIVE,
+    STATE_STANDBY,
+    STATE_NO_COST,
+    REASON_DISABLED,
+    REASON_MANUAL,
+    REASON_COOLING,
+    REASON_OFF,
+    REASON_UNKNOWN,
+    REASON_STALE,
+    STATE_REFUSED,
+)
+#: Why space learning stays frozen when ``freeze_fields()["hybrid_source"]`` is True.
+FREEZE_REASONS: tuple[str, ...] = (
+    "delivering",
+    REASON_MANUAL,
+    REASON_UNKNOWN,
+    REASON_STALE,
+    "unreplayed",
+    "refused_unmodelled",
+)
+
 
 @dataclass(frozen=True)
 class HybridFlags:
@@ -81,6 +109,7 @@ class HybridFlags:
     manual: bool = False
 
 
+_DEFAULT_FLAGS = HybridFlags()
 _FLAGS: WeakKeyDictionary[Any, HybridFlags] = WeakKeyDictionary()
 
 
@@ -94,6 +123,7 @@ class Observed:
     interval: tuple[float, float] | None = None
 
 
+_DEFAULT_OBSERVED = Observed()
 _OBSERVED: WeakKeyDictionary[Any, Observed] = WeakKeyDictionary()
 
 
@@ -104,7 +134,7 @@ def configured(config: Mapping[str, Any] | None) -> TypeGuard[Mapping[str, Any]]
 
 def flags_of(coord: Any) -> HybridFlags:
     """The live flags of ``coord``; the defaults before a write or a restore."""
-    return _FLAGS.get(coord, HybridFlags())
+    return _FLAGS.get(coord, _DEFAULT_FLAGS) if type(coord).__weakrefoffset__ else _DEFAULT_FLAGS
 
 
 def flags_from(raw: Mapping[str, Any] | None) -> HybridFlags:
@@ -129,7 +159,7 @@ def changed(flags: HybridFlags, enabled: bool | None, manual: bool | None) -> Hy
 
 def observed(coord: Any) -> Observed:
     """``coord``'s last reading and replayed interval."""
-    return _OBSERVED.get(coord, Observed())
+    return _OBSERVED.get(coord, _DEFAULT_OBSERVED) if type(coord).__weakrefoffset__ else _DEFAULT_OBSERVED
 
 
 def observe(coord: Any, **fields: Any) -> None:
@@ -265,3 +295,193 @@ def freeze_fields(
         "hybrid_store_charge": reason is None and charged > 0.0,
         "hybrid_owns_dhw": reason is None and bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),
     }
+
+
+def _cost_reading(config: Mapping[str, Any], reader: Any) -> Any:
+    """Read the mapped cost entity if configured, else ``None``."""
+    return reader.read(CONF_HYBRID_SOURCE_COST_ENTITY) if config.get(CONF_HYBRID_SOURCE_COST_ENTITY) else None
+
+
+def comparison_cost(
+    config: Mapping[str, Any] | None, flags: HybridFlags, reader: Any, *, cooling: bool,
+) -> float | None:
+    """Source cost per kWh of heat for the plan chart's third price-panel series, or ``None``."""
+    if not offered(config) or not flags.enabled or flags.manual or cooling:
+        return None
+    cost = cost_per_kwh(config, _cost_reading(config, reader))
+    return round(cost, 3) if cost is not None else None
+
+
+def _cops_at_tank(
+    result: Any, thermal_model: Any, humidity_of: Sequence[float | None] | None,
+) -> list[float]:
+    """Per-step pump COP at the planned tank temperature (not multiplied by watch lift)."""
+    outdoor, tank_temps = list(result.outdoor_temps or ()), list(result.buffer_temp_trajectory or ())
+    hum = list(humidity_of) if humidity_of is not None else [None] * len(outdoor)
+    out: list[float] = []
+    for i, temp in enumerate(outdoor):
+        try:
+            flow = float(tank_temps[i]) if i < len(tank_temps) and tank_temps[i] is not None else None
+            out.append(_finite(thermal_model.compute_cop(float(temp), humidity=hum[i] if i < len(hum) else None, flow_temp=flow)) or 0.0)
+        except (TypeError, ValueError):
+            out.append(0.0)
+    return out
+
+
+def _freeze_reason(
+    space_frozen: bool, refuse: str | None, avail_reason: str | None, interval: Any,
+) -> str | None:
+    """Why space learning stays frozen when ``hybrid_source`` freeze fact is True."""
+    if not space_frozen:
+        return None
+    if refuse is not None:
+        return FREEZE_REASONS[5]
+    if avail_reason in _UNMODELLED:
+        return avail_reason
+    return FREEZE_REASONS[4] if interval is None else FREEZE_REASONS[0]
+
+
+def _step_label(cost: float | None, pump_cost: float | None) -> str | None:
+    if cost is None or pump_cost is None:
+        return None
+    return "source" if cost < pump_cost else ("pump" if pump_cost < cost else "equal")
+
+
+def _pump_heat_costs(prices: list[Any], cops: list[float], cooling: bool) -> list[float | None]:
+    if cooling:
+        return [None] * len(prices)
+    return [
+        round(float(p) / cops[i], 3) if (i < len(cops) and cops[i] > 0.0 and p is not None) else None
+        for i, p in enumerate(prices)
+    ]
+
+
+def _planned_pump_kwh(p_sched: list[Any], cops: list[float], dt_hours: float) -> float:
+    return sum(max(0.0, float(p or 0.0)) * cops[i] * dt_hours for i, p in enumerate(p_sched) if i < len(cops))
+
+
+def _fuel_cost(result: Any, cost: float | None, avail_reason: str | None) -> float | None:
+    fuel_raw = getattr(result, "source_fuel_cost", None)
+    if fuel_raw is not None:
+        return round(float(fuel_raw), 3)
+    return 0.0 if (cost is not None and avail_reason is None) else None
+
+
+def _plan_metrics(
+    cost: float | None, result: Any, thermal_params: Any, thermal_model: Any,
+    *, cooling: bool, partload_at: Callable[[Any, float], float] | None,
+    dt_hours: float, humidity_of: Sequence[float | None] | None, avail_reason: str | None,
+) -> HybridSource:
+    prices = list(result.prices or ())
+    runs = list(result.heat_pump_on_schedule or ())
+    sched = list(result.source_kw_schedule or ())
+    p_sched = list(result.power_schedule or ())
+    cops = derated_cops(_cops_at_tank(result, thermal_model, humidity_of), plan_partload(thermal_params, result, partload_at))
+    pump_heat_cost = _pump_heat_costs(prices, cops, cooling)
+    cheap = cheaper_steps(cost, prices, cops, runs) if (cost is not None and not cooling) else []
+    planned_source_kwh = sum(float(x) for x in sched) * dt_hours
+    pump_kwh = _planned_pump_kwh(p_sched, cops, dt_hours)
+    return {
+        "pump_heat_cost": pump_heat_cost,
+        "cheaper_steps": cheap,
+        "cheaper_hour_count": sum(cheap),
+        "cheaper": bool(any(cheap)),
+        "step_cheaper": [_step_label(cost, hc) for hc in pump_heat_cost],
+        "planned_source_kwh": round(planned_source_kwh, 3),
+        "planned_pump_heat_kwh": round(pump_kwh, 3),
+        "fuel_cost": _fuel_cost(result, cost, avail_reason),
+        "source_alone_cost": round((pump_kwh + planned_source_kwh) * cost, 3) if cost is not None else None,
+    }
+
+
+def _view_status(
+    refuse: str | None, avail_reason: str | None, cost: float | None, planned_source_kwh: float,
+) -> str:
+    if refuse is not None:
+        return STATE_REFUSED
+    if avail_reason is not None:
+        return avail_reason
+    if cost is None:
+        return STATE_NO_COST
+    return STATE_ACTIVE if planned_source_kwh > 0.0 else STATE_STANDBY
+
+
+def view_from_parts(
+    config: Mapping[str, Any] | None, *, flags: HybridFlags, observed_state: Observed,
+    cost_reading: Any = None, thermal_params: Any, thermal_model: Any, result: Any,
+    cooling: bool = False, dt_hours: float = 0.25,
+) -> HybridSource:
+    """D9/D7 diagnostic payload block; empty when hybrid mode is unconfigured."""
+    if not configured(config):
+        return {}
+    refuse = refusal(config)
+    avail_reason = _reason(config, flags, cooling, observed_state.reading)
+    cost = cost_per_kwh(config, cost_reading)
+    facts = freeze_fields(config, flags, cooling=cooling, reading=observed_state.reading,
+                          interval=observed_state.interval)
+    space_frozen = bool(facts.get("hybrid_source"))
+    metrics: HybridSource = (
+        _plan_metrics(
+            cost, result, thermal_params, thermal_model, cooling=cooling,
+            partload_at=partload_factor, dt_hours=dt_hours, humidity_of=None,
+            avail_reason=avail_reason,
+        )
+        if result is not None and refuse is None
+        else {
+            "pump_heat_cost": [], "cheaper_steps": [], "cheaper_hour_count": 0, "cheaper": False,
+            "step_cheaper": [], "planned_source_kwh": 0.0, "planned_pump_heat_kwh": 0.0,
+            "fuel_cost": None, "source_alone_cost": None,
+        }
+    )
+    out: HybridSource = {
+        "status": _view_status(refuse, avail_reason, cost, metrics.get("planned_source_kwh", 0.0)),
+        "refusal": refuse,
+        "freeze_reason": _freeze_reason(space_frozen, refuse, avail_reason, observed_state.interval),
+        "space_learning_frozen": space_frozen,
+        "available": refuse is None and avail_reason is None,
+        "availability_reason": avail_reason,
+        "enabled": flags.enabled,
+        "manual": flags.manual,
+        "cost_per_kwh": cost,
+    }
+    out.update(metrics)
+    return out
+
+
+def step_price_field(
+    config: Mapping[str, Any] | None, flags: HybridFlags, hass: Any,
+    reader_fn: Callable[..., Any], now_fn: Callable[[], Any], *, cooling: bool,
+) -> SpaceForecastStep:
+    """Optional ``heat_source_price`` step field for coordinator plan views."""
+    if not configured(config):
+        return {}
+    p = comparison_cost(config, flags, reader_fn(hass, config, now=now_fn()), cooling=cooling)
+    return {"heat_source_price": p} if p is not None else {}
+
+
+def coordinator_payload(
+    config: Mapping[str, Any] | None, *, flags: HybridFlags, observed_state: Observed,
+    reader_of: Callable[[], Any], thermal_params: Any, thermal_model: Any,
+    result: Any, cooling: bool = False, dt_hours: float = 0.25,
+) -> HybridSourceView:
+    """Optional ``hybrid_source`` payload dict entry for coordinator data dicts."""
+    if not configured(config):
+        return {}
+    cost_rd = (reader_of().read(CONF_HYBRID_SOURCE_COST_ENTITY)
+               if config.get(CONF_HYBRID_SOURCE_COST_ENTITY) else None)
+    return {"hybrid_source": view_from_parts(
+        config, flags=flags, observed_state=observed_state, cost_reading=cost_rd,
+        thermal_params=thermal_params, thermal_model=thermal_model, result=result,
+        cooling=cooling, dt_hours=dt_hours,
+    )}
+
+
+def sensor_value(data: Mapping[str, Any]) -> str | None:
+    block = data.get("hybrid_source")
+    return str(block["status"]) if isinstance(block, Mapping) and block.get("status") else None
+
+
+def sensor_attrs(data: Mapping[str, Any]) -> dict[str, Any]:
+    block = data.get("hybrid_source")
+    return {k: v for k, v in block.items() if k != "status"} if isinstance(block, Mapping) else {}
+

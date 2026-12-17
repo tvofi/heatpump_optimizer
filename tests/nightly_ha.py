@@ -1252,7 +1252,7 @@ def option_resubmit(step: str, current: dict) -> dict:
     ``tests/config_flow_steps.py`` applies every page's shown schema to this
     payload, so a fifth such page fails there, not only here.
     """
-    if step in ("setup_overview", "factory_reset", "find_setting", "all_settings"):
+    if step in ("setup_overview", "factory_reset", "find_setting", "all_settings", "assistant"):
         return {}
     cf = _prod_mod("config_flow")
     const = _prod_mod("const")
