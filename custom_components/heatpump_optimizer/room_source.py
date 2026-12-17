@@ -64,6 +64,18 @@ FLAG_STALE_HOURS = 12.0
 FORECAST_HORIZON_CAP_HOURS = 24.0
 FORECAST_INSTANT_HOURS = 1.0
 FORECAST_ENERGY_FRACTION = 0.8
+# Part 2 (design D3b): the learned surface coefficient and decay time, used only
+# while the entered option is empty. A step is a fraction of the observed error.
+COEFF_ALPHA = 0.05
+COEFF_WINDOW_SAMPLES = 96
+COEFF_MIN_SAMPLES = 48
+COEFF_MIN_EXCESS_SPREAD_K = 3.0
+COEFF_RANGE_KW_PER_K = (0.005, 2.0)
+COEFF_MIN_EXCESS_K = 5.0
+COEFF_MIN_ZONE_WEIGHT = 0.25
+TAU_ALPHA = 0.05
+TAU_RANGE_H = (0.25, 48.0)
+TAU_MIN_EXCESS_K = 3.0
 
 _SLOT_FIELDS: Mapping[str, Mapping[str, str]] = {
     "a": {
@@ -148,6 +160,8 @@ class RoomSpec:
     decay_hours: float
     factor: float
     rated_kw: float
+    coeff_learned: bool = False
+    tau_learned: bool = False
 
 
 @dataclass(frozen=True)
@@ -165,8 +179,16 @@ class SlotState:
     delivered_kwh: float = 0.0
     accuracy: str = "estimated"
     last_at: datetime | None = None
+    excess_k: float | None = None
+    mean_excess_k: float = 0.0
+    coeff_kw_per_k: float | None = None
+    coeff_samples: int = 0
+    coeff_moments: tuple[float, float, float, float, float] | None = None
+    tau_h: float | None = None
+    tau_samples: int = 0
 
 
+_LEARNED_FIELDS = ("coeff_kw_per_k", "coeff_samples", "coeff_moments", "tau_h", "tau_samples")
 _STATES: WeakKeyDictionary[Any, dict[str, SlotState]] = WeakKeyDictionary()
 
 
@@ -248,8 +270,19 @@ def specs(config: Mapping[str, Any] | EntryConfig | None) -> tuple[RoomSpec, ...
             decay_hours=_positive_or(decay, preset.tau_h, 1e-3),
             factor=_nonneg_or(factor, preset.factor),
             rated_kw=_nonneg_or(rated, preset.rated_kw),
+            coeff_learned=preset.stored and bool(surf) and not flg and coeff is None,
+            tau_learned=preset.stored and bool(surf) and bool(flg) and decay is None,
         ))
     return tuple(out)
+
+
+def learned_spec(spec: RoomSpec, st: SlotState | None) -> RoomSpec:
+    """``spec`` with the slot's learned coefficient and decay time where the option is empty."""
+    if st is None:
+        return spec
+    coeff = st.coeff_kw_per_k if spec.coeff_learned and st.coeff_kw_per_k is not None else spec.surface_coeff
+    tau = st.tau_h if spec.tau_learned and st.tau_h is not None else spec.decay_hours
+    return replace(spec, surface_coeff=coeff, decay_hours=tau)
 
 
 def configured(config: Mapping[str, Any] | EntryConfig | None) -> bool:
@@ -383,7 +416,8 @@ def _step_stored(
             accuracy=accuracy, last_at=now,
         )
     surf_val = float(surf.value)
-    surface_stored = spec.surface_coeff * max(0.0, surf_val - room_temp) * tau
+    excess = max(0.0, surf_val - room_temp)
+    surface_stored = spec.surface_coeff * excess * tau
     core_lead = 0.0
     if flg is not None:
         if flg.flag and firing_since is not None:
@@ -396,10 +430,12 @@ def _step_stored(
     stored = surface_stored + core_lead
     release = stored / tau
     mean_kw = release if prev.last_at is None else 0.5 * (prev.release_kw + release)
+    mean_excess = excess if prev.excess_k is None else 0.5 * (prev.excess_k + excess)
     return SlotState(
         release_kw=release, stored_kwh=stored, core_lead_kwh=core_lead,
         firing_since=firing_since, ignition_surface_c=ignition_surf,
         mean_kw=mean_kw, delivered_kwh=mean_kw * dt_h, accuracy=accuracy, last_at=now,
+        excess_k=excess, mean_excess_k=mean_excess,
     )
 
 
@@ -451,7 +487,8 @@ def observe_cycle(
             min(4.0, max(1e-3, utc_elapsed_seconds(now, prev.last_at) / 3600.0))
             if prev.last_at is not None else default_dt
         )
-        nxt = _step_slot(spec, prev, reader, now, float(room_temp), step_dt)
+        nxt = _step_slot(learned_spec(spec, prev), prev, reader, now, float(room_temp), step_dt)
+        nxt = _fold_tau(spec, prev, replace(nxt, **{f: getattr(prev, f) for f in _LEARNED_FIELDS}), step_dt)
         warned = prev.unknown
         if nxt.unknown and not warned:
             _LOGGER.warning("Room source slot %s (%s) unreadable (%s); modelling zero release", spec.slot, spec.kind, nxt.unknown_reason)
@@ -461,6 +498,57 @@ def observe_cycle(
     states.clear()
     states.update(updated)
     return updated
+
+
+def _fold_tau(spec: RoomSpec, prev: SlotState, nxt: SlotState, dt_h: float) -> SlotState:
+    """Fold the decay time from the surface's log cooling slope over a flag-off interval (D3b)."""
+    if not spec.tau_learned or nxt.unknown or prev.unknown or prev.last_at is None:
+        return nxt
+    if prev.firing_since is not None or nxt.firing_since is not None:
+        return nxt
+    x0, x1 = prev.excess_k, nxt.excess_k
+    if x0 is None or x1 is None or min(x0, x1) < TAU_MIN_EXCESS_K or x1 >= x0 or dt_h <= 0.0:
+        return nxt
+    observed = min(TAU_RANGE_H[1], max(TAU_RANGE_H[0], dt_h / math.log(x0 / x1)))
+    tau = learned_spec(spec, prev).decay_hours
+    tau = min(TAU_RANGE_H[1], max(TAU_RANGE_H[0], tau + TAU_ALPHA * (observed - tau)))
+    return replace(nxt, tau_h=tau, tau_samples=prev.tau_samples + 1)
+
+
+def fold_coefficient(
+    states: dict[str, SlotState], config: Mapping[str, Any] | EntryConfig | None, params: Any,
+    residual_k: float, capacity_kwh_per_k: float, dt_h: float,
+) -> str | None:
+    """Fold one slot's learned surface coefficient from the house learner's accepted residual (D3b).
+
+    The source heat the residual implies, its heat ``residual * capacity / dt`` plus the
+    coefficient's own release, is regressed on the slot's mean surface excess over a running
+    window: the slope is the coefficient, the intercept takes the house loss's error, so the
+    two learners do not trade one residual. Only while one slot releases; returns the slot folded.
+    """
+    rows = _active_weighted(config, states, params)
+    if dt_h <= 0.0 or capacity_kwh_per_k <= 0.0 or not math.isfinite(residual_k):
+        return None
+    if sum(_is_releasing(st) for _spec, st, _wu, _wl in rows) != 1:
+        return None
+    two_zone = bool(getattr(params, "two_zone_enabled", False))
+    for spec, st, wu, _wl in rows:
+        weight = wu if two_zone else 1.0
+        if not (spec.coeff_learned and _is_releasing(st)) or st.mean_excess_k < COEFF_MIN_EXCESS_K or weight < COEFF_MIN_ZONE_WEIGHT:
+            continue
+        coeff, x = learned_spec(spec, st).surface_coeff, st.mean_excess_k
+        z = residual_k * capacity_kwh_per_k / dt_h / weight + coeff * x
+        n, mx, mz, mxx, mxz = st.coeff_moments or (0.0, 0.0, 0.0, 0.0, 0.0)
+        w = max(1.0 / (n + 1.0), 1.0 / COEFF_WINDOW_SAMPLES)
+        mx, mz, mxx, mxz = mx + w * (x - mx), mz + w * (z - mz), mxx + w * (x * x - mxx), mxz + w * (x * z - mxz)
+        var = mxx - mx * mx
+        if n + 1.0 >= COEFF_MIN_SAMPLES and var >= COEFF_MIN_EXCESS_SPREAD_K ** 2:
+            coeff += COEFF_ALPHA * ((mxz - mx * mz) / var - coeff)
+            coeff = min(COEFF_RANGE_KW_PER_K[1], max(COEFF_RANGE_KW_PER_K[0], coeff))
+        states[spec.slot] = replace(st, coeff_kw_per_k=coeff, coeff_samples=st.coeff_samples + 1,
+                                    coeff_moments=(n + 1.0, mx, mz, mxx, mxz))
+        return spec.slot
+    return None
 
 
 def _active_weighted(
@@ -477,7 +565,7 @@ def _active_weighted(
     for spec in active:
         if (st := states.get(spec.slot)) is not None and not st.unknown:
             wu, wl = _zone_weights(spec.zone, two_zone, upper_ratio)
-            out.append((spec, st, wu, wl))
+            out.append((learned_spec(spec, st), st, wu, wl))
     return out
 
 
@@ -586,15 +674,39 @@ def dump(states: Mapping[str, SlotState], config: Mapping[str, Any] | EntryConfi
     active = {spec.slot: spec for spec in specs(config)}
     out: dict[str, Any] = {}
     for s, spec in active.items():
-        if not spec.stored or (st := states.get(s)) is None or st.unknown:
+        if not spec.stored or (st := states.get(s)) is None:
+            continue
+        learned = _dump_learned(st)
+        if st.unknown and not learned:
             continue
         out[s] = {
-            "stored_kwh": round(max(0.0, float(st.stored_kwh)), 4),
-            "core_lead_kwh": round(max(0.0, float(st.core_lead_kwh)), 4),
+            "stored_kwh": 0.0 if st.unknown else round(max(0.0, float(st.stored_kwh)), 4),
+            "core_lead_kwh": 0.0 if st.unknown else round(max(0.0, float(st.core_lead_kwh)), 4),
             "firing_since": st.firing_since.isoformat() if st.firing_since is not None else None,
             "ignition_surface_c": None if st.ignition_surface_c is None else round(float(st.ignition_surface_c), 3),
             "at": (st.last_at or now).isoformat(),
+            **learned,
         }
+    return out
+
+
+def _dump_learned(st: SlotState) -> dict[str, Any]:
+    """The learned coefficient and decay time with their sample counts; empty while neither has folded."""
+    out: dict[str, Any] = {}
+    if st.coeff_kw_per_k is not None:
+        out |= {"surface_coeff": round(float(st.coeff_kw_per_k), 6), "coeff_samples": int(st.coeff_samples)}
+    if st.tau_h is not None:
+        out |= {"decay_hours": round(float(st.tau_h), 4), "tau_samples": int(st.tau_samples)}
+    return out
+
+
+def _restore_learned(rec: Mapping[str, Any]) -> dict[str, Any]:
+    """:func:`_dump_learned`'s fields read back; a value out of its range is dropped with its count."""
+    out: dict[str, Any] = {}
+    if (coeff := _bounded_float(rec.get("surface_coeff"), *COEFF_RANGE_KW_PER_K)) is not None:
+        out |= {"coeff_kw_per_k": coeff, "coeff_samples": max(0, int(_bounded_float(rec.get("coeff_samples"), 0.0, 1e9) or 0))}
+    if (tau := _bounded_float(rec.get("decay_hours"), *TAU_RANGE_H)) is not None:
+        out |= {"tau_h": tau, "tau_samples": max(0, int(_bounded_float(rec.get("tau_samples"), 0.0, 1e9) or 0))}
     return out
 
 
@@ -618,7 +730,8 @@ def restore(states: dict[str, SlotState], config: Mapping[str, Any] | EntryConfi
         raw_stored = _bounded_float(rec.get("stored_kwh"), 0.0, ROOM_SOURCE_MAX_STORED_KWH)
         raw_lead = _bounded_float(rec.get("core_lead_kwh"), 0.0, ROOM_SOURCE_MAX_STORED_KWH)
         age_h = max(0.0, utc_elapsed_seconds(now, at) / 3600.0)
-        tau = max(spec.decay_hours, 1e-3)
+        learned = _restore_learned(rec)
+        tau = max(learned_spec(spec, SlotState(**learned)).decay_hours, 1e-3)
         decay = math.exp(-age_h / tau)
         stored_val = (0.0 if raw_stored is None else raw_stored) * decay
         lead_val = (0.0 if raw_lead is None else raw_lead) * decay
@@ -632,6 +745,7 @@ def restore(states: dict[str, SlotState], config: Mapping[str, Any] | EntryConfi
             ignition_surface_c=ign_val,
             accuracy="estimated",
             last_at=now,
+            **learned,
         )
     if restored:
         states.update(restored)

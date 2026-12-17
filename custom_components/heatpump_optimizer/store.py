@@ -689,7 +689,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     },
     # slab_keep.py: the last slab estimate and the instant it held (#4239).
     "slab_state": {"slab_c": _R, "at": _AT},
-    # room_source.py: decayed stored mass heat and ignition clocks per slot (#4244).
+    # room_source.py: decayed stored mass heat and ignition clocks per slot (#4244), and the
+    # learned surface coefficient and decay time with their sample counts (D3b).
     "room_source": {
         **{f"{s}/{k}": v for s in ("a", "b") for k, v in {
             "stored_kwh": Domain("real", 0.0, 500.0),
@@ -697,6 +698,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "firing_since": _AT0,
             "ignition_surface_c": Domain("real", -20.0, 300.0, null=True),
             "at": _AT._replace(whole="bad room-source timestamp drops the slot's decayed charge"),
+            "surface_coeff": Domain("real", 0.005, 2.0),
+            "coeff_samples": Domain("int", 0, 10**9),
+            "decay_hours": Domain("real", 0.25, 48.0),
+            "tau_samples": Domain("int", 0, 10**9),
         }.items()},
     },
     # room_history.py: comma-joined centi-unit columns, one per room and field and

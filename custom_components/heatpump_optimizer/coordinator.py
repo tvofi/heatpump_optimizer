@@ -5771,6 +5771,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         target_scale, new_scale = step
         self._apply_house_heat_loss_scale(new_scale)
         self._house_heat_loss_samples += 1
+        room_source.fold_coefficient(room_source.states_for(self), ctx._config, params, residual, _zone_capacity(params), dt_h)
 
         _LOGGER.debug(
             "Learned house heat loss: residual %.3f°C over %.2fh at ΔT=%.1f°C "
