@@ -82,7 +82,7 @@ The view is two stacked blocks: the KPI strip (HTML), then the plant canvas (SVG
 - **Valve share**: f = (Tv−Tr)/(Tsrc−Tr) (calculated). Wood first, smoothed over 3 K.
 - **Boiler loop while burning** (`external_heat_entity` on): the design ṁ by (iii), assumed.
 - **Everything else**: by conservation at each T and tank (calculated).
-- **Dropped from the prototype**: the 0.25 kg/s house loop, `upper_share` 0.6, 5 K, the near_full spill, the boiler loop from `rise`, burn detection from history, `SLOT_PATTERNS` and `fallback_entities`, and the `known ? … : true` defaults. No `plant` means no view.
+- **Dropped from the prototype**: the fixed house-loop flow, the fixed upper-zone share, the fixed ΔT, the near_full spill, the boiler loop from `rise`, burn detection from history, `SLOT_PATTERNS` and `fallback_entities`, and the `known ? … : true` defaults. No `plant` means no view.
 - **Labels**: measured, set, assumed and calculated. `set` is used only for the commanded run state and for the valve position from `mixing_valve_write_entity`. A stopped loop is static. An unknown run state is static and labelled unknown. A pipe with no probe is not temperature-coloured (§2b). An absent optional entity shows the empty plate, never a number.
 
 
@@ -395,7 +395,7 @@ Perturbations, each turning (4) red:
 
 **Docs:** `README.md`, `docs/dashboard-card.md`, `docs/img/card/setup-dark.png` and `docs/img/card/setup-light.png`.
 
-**Privacy:** no install-specific value from the prototype or the mockups enters the tree. That covers entity ids, 47.97 kWh, 750 L, `house_ua_kw_k`, the BURN window and place names.
+**Privacy:** no install-specific value from the prototype or the mockups enters the tree. That covers, by kind: entity ids, the prototype's stored-energy figure, its tank volumes, its building-model constants, its burn-window times and any place name. The (a) null-control scan states these as kinds and loads any literal it needs from the out-of-tree reference at test time, so no literal is committed.
 
 ## 7. Hot files, order, and topology consumption
 
