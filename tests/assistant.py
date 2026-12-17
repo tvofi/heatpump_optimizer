@@ -1603,6 +1603,13 @@ async def test_ai_task_transport() -> None:
     box["v"] = _typed((c.CONF_TARGET_TEMP, 21.0, "R2"))
     out = await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "", assistant.AI_TASK_FIELD: GOOD})
     R.check("typed: setup refusal-only answer errors on base", out.get("step_id") == "assistant_setup_ai_task" and out["errors"] == {"base": "assistant_bad_format"}, str(out.get("errors")))
+    # Both arms of the refusal-only test: one accepted row beside a refused one
+    # pre-fills quick_setup with the accepted row alone, not an error.
+    setup._assistant_setup_suggestions = None
+    box["v"] = _typed(("two_zone", True, "2 floors"), (c.CONF_TARGET_TEMP, 21.0, "R2"))
+    out = await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "", assistant.AI_TASK_FIELD: GOOD})
+    R.check("typed: setup mixed answer pre-fills the accepted row", out.get("step_id") == "quick_setup"
+            and setup._assistant_setup_suggestions == {"two_zone": True}, str(out.get("step_id")) + str(out.get("errors")))
     box["v"] = _typed((c.CONF_PRICE_WEIGHT, 3.0, "w"))
     exported = await services.handle_export_tuning_brief(hass, SimpleNamespace(data={"entry_id": entry.entry_id}))
     n_before = len(calls)
@@ -1650,6 +1657,11 @@ async def test_ai_task_transport() -> None:
     R.check("outcome: HomeAssistantError is failed", r["errors"] == {assistant.AI_TASK_FIELD: "assistant_ai_task_failed"} and untouched)
     r, f, untouched = await _page(_raise(ServiceValidationError("no")))
     R.check("outcome: upstream ServiceValidationError is unavailable", r["errors"] == {assistant.AI_TASK_FIELD: "assistant_ai_task_unavailable"} and untouched)
+    # Home Assistant 2025.7 registers generate_data without a structure key, and
+    # core re-raises the schema's vol.Invalid from async_call.
+    import voluptuous as vol
+    r, f, untouched = await _page(_raise(vol.MultipleInvalid([vol.Invalid("extra keys not allowed", path=["structure"])])))
+    R.check("outcome: a generate_data schema without structure is unavailable", r.get("errors") == {assistant.AI_TASK_FIELD: "assistant_ai_task_unavailable"} and untouched, str(r.get("errors")))
     r, f, _u = await _page("not a dict")
     R.check("outcome: data not a dict is unknown-format", r["errors"] == {"base": "assistant_bad_format"} and f._assistant_review is None, str(r["errors"]))
     two = {"format": "hpo-suggest/1", "items": [{"key": c.CONF_PRICE_WEIGHT, "reason": "w", "value_number": 3.0, "value_text": "x"}]}
