@@ -1,0 +1,22 @@
+== mut1
+-            request_refresh_debouncer=Debouncer(hass, _LOGGER, cooldown=REQUEST_REFRESH_DEFAULT_COOLDOWN, immediate=True, background=True),  # start-up waits on no requested solve
++            request_refresh_debouncer=Debouncer(hass, _LOGGER, cooldown=REQUEST_REFRESH_DEFAULT_COOLDOWN, immediate=True, background=False),  # start-up waits on no requested solve
+== mut2
+-            entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
++            hass.async_create_task(self.async_request_refresh()), 60.0 * config.optimization_interval)
+== mut3
+-                self.entry.async_create_background_task(self.hass, self.async_refresh(), name=f"{DOMAIN}_refresh", eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
++                self.hass.async_create_task(self.async_refresh(), eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
+== mut4
+-            entry.async_create_background_task(hass, refresh(), name="heatpump_optimizer_away_refresh")
++            hass.async_create_task(refresh())
+== mut5
+ custom_components/heatpump_optimizer/away.py        |  7 +++----
+ custom_components/heatpump_optimizer/coordinator.py | 14 +++++++-------
+ 2 files changed, 10 insertions(+), 11 deletions(-)
+== mut6
+-                self.entry.async_create_background_task(self.hass, self.async_refresh(), name=f"{DOMAIN}_refresh", eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
++                self._spawn(self.async_refresh(), eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
+== mut7
+-        task = self.hass.async_create_task(coro)
++        task = self.hass.async_create_task(coro, **create)
