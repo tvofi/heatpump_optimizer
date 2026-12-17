@@ -5202,6 +5202,27 @@ def _selftest_recorded(pin) -> None:
             layout_errors(legacy) != [] and layout_errors(
                 {k: v for k, v in legacy.items() if k != "recorded"}) == [],
             repr(layout_errors(legacy)))
+        # A full fold re-times what it recorded and retires the rest.
+        full = td / "full" / "closures.json"
+        full.parent.mkdir()
+        full.write_text(json.dumps({"closures": {"tests/layout.py": ["tests/layout.py"],
+                                                 "tests/gone.py": ["tests/gone.py"]}}))
+        write_recorded(full, {"tests/layout.py": {"seconds": 9.0, "rc": 0},
+                              "tests/gone.py": {"seconds": 1.0, "rc": 0}})
+        rec = td / "full-rec"
+        rec.mkdir()
+        expected = [s for s in test_scripts() if Path(s).name not in SLOW_GATED]
+        for i, s in enumerate(expected):
+            (rec / f"{i:04d}.json").write_text(json.dumps({
+                "script": s, "rc": 0, "seconds": 30.0 if s == "tests/layout.py" else 1.0,
+                "files": [s]}))
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc = merge(rec, full, partial=False)
+        got = recorded_table(full)
+        pin("a full merge writes the recordings it took and retires every other",
+            rc == 0 and "tests/gone.py" not in got and set(got) == set(expected)
+            and got["tests/layout.py"] == {"seconds": 30.0, "rc": 0},
+            f"rc={rc} {len(got)} of {len(expected)} gone={got.get('tests/gone.py')}")
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         for argv in (["init", "-q"], ["add", "-A"],
                      ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "r"]):

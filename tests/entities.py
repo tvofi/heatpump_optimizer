@@ -22665,7 +22665,6 @@ with _tempfile.TemporaryDirectory() as _un_td:
     _un_out.write_text(json.dumps({
         "closures": {_un_script: ["VERSION", "tests/card.mjs",
                                   "custom_components/heatpump_optimizer/frontend.py"]},
-        "recorded": {},
     }))
     _un_rec = _un_root / "rec"
     _un_rec.mkdir()
@@ -24047,7 +24046,6 @@ with _tempfile.TemporaryDirectory() as _af_td:
     _af_script = "tests/open_meteo.py"
     _af_committed = {
         "closures": {_af_script: [_af_script, "tests/harness.py"]},
-        "recorded": {},
     }
     _af_closures = _af_root / "closures.json"
     _af_closures.write_text(json.dumps(_af_committed))
@@ -24077,7 +24075,7 @@ with _tempfile.TemporaryDirectory() as _af2_td:
     _af2_list = sorted([_af2_script, "tests/harness.py", "tests/run.sh"])
     _af2_closures = _af2_root / "closures.json"
     _af2_closures.write_text(_closure.canonical_text(
-        {"closures": {_af2_script: _af2_list}, "recorded": {}}))
+        {"closures": {_af2_script: _af2_list}}))
     _af2_rec = _af2_root / "rec"
     _af2_rec.mkdir()
     (_af2_rec / "open_meteo.json").write_text(json.dumps({
@@ -24117,7 +24115,7 @@ def _af_case(committed, records, check_txt=None, inert=()):
     _closure.is_inert = lambda rel: rel in inert or real_is_inert(rel)
     with _tempfile.TemporaryDirectory() as td:
         path = Path(td) / "closures.json"
-        before = json.dumps({"closures": committed, "recorded": {}})
+        before = json.dumps({"closures": committed})
         path.write_text(before)
         rec = Path(td) / "rec"
         rec.mkdir()
@@ -24159,7 +24157,7 @@ with _tempfile.TemporaryDirectory() as _af3u_td:
     _af3u_path = Path(_af3u_td) / "closures.json"
     _af3u_path.write_text(json.dumps({"closures": {
         "tests/open_meteo.py": ["tests/open_meteo.py"],
-        "tests/frontend.py": ["tests/frontend.py"]}, "recorded": {}}))
+        "tests/frontend.py": ["tests/frontend.py"]}}))
     _af3u_rec = Path(_af3u_td) / "rec"
     _af3u_rec.mkdir()
     for _i, _r in enumerate([
@@ -24374,7 +24372,6 @@ with _tempfile.TemporaryDirectory() as _af4_td:
     _af4_closures = _af4_root / "closures.json"
     _af4_before = json.dumps({
         "closures": {"tests/open_meteo.py": ["tests/open_meteo.py"]},
-        "recorded": {},
     })
     _af4_closures.write_text(_af4_before)
     _af4_rec = _af4_root / "rec"
@@ -24403,13 +24400,12 @@ R.check(
 # driven by a check that fails on its second call: the merge wrote real bytes
 # (the fold grew features.py's list), so the restore undoes a change, not a
 # no-op.
-def _af5_run(fail_second_check: bool) -> tuple[str, str, str]:
+def _af5_run(fail_second_check: bool) -> tuple[str, str, str, dict]:
     with _tempfile.TemporaryDirectory() as _td:
         _root = Path(_td)
         _closures = _root / "closures.json"
         _before = json.dumps({
             "closures": {"tests/features.py": ["tests/features.py"]},
-            "recorded": {},
         })
         _closures.write_text(_before)
         _rec = _root / "rec"
@@ -24417,6 +24413,12 @@ def _af5_run(fail_second_check: bool) -> tuple[str, str, str]:
         (_rec / "dst_checks.json").write_text(json.dumps({
             "script": "tests/dst_checks.py", "rc": 0,
             "files": ["tests/dst_checks.py", "tests/harness.py"],
+        }))
+        # The driver's own recording too, so the merge also writes a per-script
+        # recording (tests/closures_recorded/) the restore must remove.
+        (_rec / "features.json").write_text(json.dumps({
+            "script": "tests/features.py", "rc": 0, "seconds": 50.0,
+            "files": ["tests/features.py", "tests/harness.py"],
         }))
         _orig, _closure.CLOSURES = _closure.CLOSURES, _closures
         _real_check, _calls = _closure.check, []
@@ -24429,24 +24431,26 @@ def _af5_run(fail_second_check: bool) -> tuple[str, str, str]:
         _closure.check = _check
         try:
             _status = _closure.apply_under_scoped_recordings(_rec, partial=True)
-            return _status, _before, _closures.read_text()
+            return (_status, _before, _closures.read_text(),
+                    _closure.recorded_table(_closures))
         finally:
             _closure.CLOSURES, _closure.check = _orig, _real_check
 
 
-_af5_status, _af5_before, _af5_after = _af5_run(False)
+_af5_status, _af5_before, _af5_after, _af5_rec = _af5_run(False)
 R.check(
     "a driven child's recording repairs its driver's closure (R9-F10.9)",
     _af5_status == "changed"
     and {"tests/dst_checks.py", "tests/harness.py"}
-    <= set(json.loads(_af5_after)["closures"]["tests/features.py"]),
-    f"status={_af5_status}",
+    <= set(json.loads(_af5_after)["closures"]["tests/features.py"])
+    and _af5_rec == {"tests/features.py": {"seconds": 50.0, "rc": 0}},
+    f"status={_af5_status} recorded={_af5_rec}",
 )
-_af5_status, _af5_before, _af5_after = _af5_run(True)
+_af5_status, _af5_before, _af5_after, _af5_rec = _af5_run(True)
 R.check(
-    "a merge that still fails check is restored, not pushed",
-    _af5_status == "skip-still-fails" and _af5_after == _af5_before,
-    f"status={_af5_status}",
+    "a merge that still fails check is restored, not pushed: the table and its recordings",
+    _af5_status == "skip-still-fails" and _af5_after == _af5_before and _af5_rec == {},
+    f"status={_af5_status} recorded={_af5_rec}",
 )
 R.check(
     "a GITHUB_TOKEN autofix push must retrigger Tests",
