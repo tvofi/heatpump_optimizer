@@ -188,7 +188,6 @@ class SlotState:
     tau_samples: int = 0
 
 
-_LEARNED_FIELDS = ("coeff_kw_per_k", "coeff_samples", "coeff_moments", "tau_h", "tau_samples")
 _STATES: WeakKeyDictionary[Any, dict[str, SlotState]] = WeakKeyDictionary()
 
 
@@ -488,7 +487,10 @@ def observe_cycle(
             if prev.last_at is not None else default_dt
         )
         nxt = _step_slot(learned_spec(spec, prev), prev, reader, now, float(room_temp), step_dt)
-        nxt = _fold_tau(spec, prev, replace(nxt, **{f: getattr(prev, f) for f in _LEARNED_FIELDS}), step_dt)
+        nxt = _fold_tau(spec, prev, replace(
+            nxt, coeff_kw_per_k=prev.coeff_kw_per_k, coeff_samples=prev.coeff_samples,
+            coeff_moments=prev.coeff_moments, tau_h=prev.tau_h, tau_samples=prev.tau_samples,
+        ), step_dt)
         warned = prev.unknown
         if nxt.unknown and not warned:
             _LOGGER.warning("Room source slot %s (%s) unreadable (%s); modelling zero release", spec.slot, spec.kind, nxt.unknown_reason)
@@ -500,6 +502,10 @@ def observe_cycle(
     return updated
 
 
+def _clamp(value: float, bounds: tuple[float, float]) -> float:
+    return min(bounds[1], max(bounds[0], value))
+
+
 def _fold_tau(spec: RoomSpec, prev: SlotState, nxt: SlotState, dt_h: float) -> SlotState:
     """Fold the decay time from the surface's log cooling slope over a flag-off interval (D3b)."""
     if not spec.tau_learned or nxt.unknown or prev.unknown or prev.last_at is None:
@@ -509,9 +515,8 @@ def _fold_tau(spec: RoomSpec, prev: SlotState, nxt: SlotState, dt_h: float) -> S
     x0, x1 = prev.excess_k, nxt.excess_k
     if x0 is None or x1 is None or min(x0, x1) < TAU_MIN_EXCESS_K or x1 >= x0 or dt_h <= 0.0:
         return nxt
-    observed = min(TAU_RANGE_H[1], max(TAU_RANGE_H[0], dt_h / math.log(x0 / x1)))
     tau = learned_spec(spec, prev).decay_hours
-    tau = min(TAU_RANGE_H[1], max(TAU_RANGE_H[0], tau + TAU_ALPHA * (observed - tau)))
+    tau = _clamp(tau + TAU_ALPHA * (_clamp(dt_h / math.log(x0 / x1), TAU_RANGE_H) - tau), TAU_RANGE_H)
     return replace(nxt, tau_h=tau, tau_samples=prev.tau_samples + 1)
 
 
@@ -543,8 +548,7 @@ def fold_coefficient(
         mx, mz, mxx, mxz = mx + w * (x - mx), mz + w * (z - mz), mxx + w * (x * x - mxx), mxz + w * (x * z - mxz)
         var = mxx - mx * mx
         if n + 1.0 >= COEFF_MIN_SAMPLES and var >= COEFF_MIN_EXCESS_SPREAD_K ** 2:
-            coeff += COEFF_ALPHA * ((mxz - mx * mz) / var - coeff)
-            coeff = min(COEFF_RANGE_KW_PER_K[1], max(COEFF_RANGE_KW_PER_K[0], coeff))
+            coeff = _clamp(coeff + COEFF_ALPHA * ((mxz - mx * mz) / var - coeff), COEFF_RANGE_KW_PER_K)
         states[spec.slot] = replace(st, coeff_kw_per_k=coeff, coeff_samples=st.coeff_samples + 1,
                                     coeff_moments=(n + 1.0, mx, mz, mxx, mxz))
         return spec.slot

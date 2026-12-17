@@ -699,9 +699,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "ignition_surface_c": Domain("real", -20.0, 300.0, null=True),
             "at": _AT._replace(whole="bad room-source timestamp drops the slot's decayed charge"),
             "surface_coeff": Domain("real", 0.005, 2.0),
-            "coeff_samples": Domain("int", 0, 10**9),
             "decay_hours": Domain("real", 0.25, 48.0),
-            "tau_samples": Domain("int", 0, 10**9),
+            **{count: Domain("int", 0, 10**9) for count in ("coeff_samples", "tau_samples")},
         }.items()},
     },
     # room_history.py: comma-joined centi-unit columns, one per room and field and
