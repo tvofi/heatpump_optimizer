@@ -5136,9 +5136,11 @@ R.check("(b) the outlet: store plus offset, capped at the ceiling; under 0.5 K t
         (_tt_vs.charging_outlet_c(45.0, 4.1), _tt_vs.charging_outlet_c(45.0, 4.1, 47.0),
          _tt_vs.charging_outlet_c(45.0, 0.4, 40.0)) == (49.1, 47.0, 45.0))
 # OD1 (ruled): no supply probe prices the store; a probe takes the 5 K prior, and the hot water its own.
-_tt_pr = {name: _tt_fl.charge_offset_priors(cfg, ceil) for name, cfg, ceil in (
-    ("none", {}, None), ("supply", {"heat_pump_supply_temp_entity": "sensor.s"}, None),
-    ("ceiling", {}, 61.0), ("combi", {"dhw_combi_tank_enabled": True}, 61.0))}
+_tt_pr = {name: _tt_tm.ThermalParameters.from_config(cfg) for name, cfg in (
+    ("none", {}), ("supply", {"heat_pump_supply_temp_entity": "sensor.s"}),
+    ("ceiling", {"heat_pump_max_outlet_temp": 61.0}),
+    ("combi", {"dhw_combi_tank_enabled": True, "heat_pump_max_outlet_temp": 61.0}))}
+_tt_pr = {name: (p.charge_offset_space_k, p.charge_offset_dhw_k) for name, p in _tt_pr.items()}
 R.check("priors: no probe and no ceiling 0/0; a probe 5/10; a ceiling alone 0/10; a combi store 0/5",
         _tt_pr == {"none": (0.0, 0.0), "supply": (5.0, 10.0), "ceiling": (0.0, 10.0), "combi": (0.0, 5.0)},
         f"{_tt_pr}")

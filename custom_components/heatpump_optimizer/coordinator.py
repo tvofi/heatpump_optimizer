@@ -980,7 +980,7 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
     supply = coord._flow_bias.last_supply_c
     if supply is None:
         return
-    params, st, cfg = ctx._thermal_params, ctx._current_state, coord.effective_config
+    params, st, cfg = ctx._thermal_params, ctx._current_state, ctx._config
     if split[0] + split[1] < draw_range.power_floor_kw(coord._accuracy.draw, params) or _cop_fold_blocked(coord):
         return
     a = heat_energy.meter_of(coord).attribution(split)
@@ -988,8 +988,8 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
         return
     coord._flow_bias.fold_charge(
         heat_energy.dhw_share(a), coord._COP_CURVE_SHARE,
-        st.buffer_tank_temperature if cfg.get(CONF_BUFFER_TANK_TEMP_ENTITY) else None,
-        st.dhw_temperature if cfg.get(CONF_DHW_TEMP_ENTITY) else None, params.pump_max_outlet_c)
+        st.buffer_tank_temperature if cfg.buffer_tank_temp_entity else None,
+        st.dhw_temperature if cfg.dhw_temp_entity else None, params.pump_max_outlet_c)
     if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.two_zone_enabled:
         return
     # An unplanned charge runs the supply at the tank's charge temperature (#3760).
@@ -4372,7 +4372,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # #1067: what a direct plant's priced flow is read against (inert off).
             "flow_curve_bias": self._flow_bias.bias_k,
             "flow_curve_indoor_target": self.target_temperature,
-            **self._flow_bias.charge_fields(charge_offset_priors(self.effective_config, ctx._thermal_params.pump_max_outlet_c)),
+            **self._flow_bias.charge_fields(charge_offset_priors(
+                bool(ctx._config.heat_pump_supply_temp_entity), ctx._thermal_params.dhw_store.combi,
+                ctx._thermal_params.pump_max_outlet_c)),
         }
 
     def _dhw_plan_fields(self, now: datetime) -> dict[str, Any]:

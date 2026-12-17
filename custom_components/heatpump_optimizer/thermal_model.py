@@ -1129,7 +1129,8 @@ class ThermalParameters:
         values["two_zone_enabled"] = two_zone_from_config(config)
         values["pump_max_outlet_c"] = finite_float(config.get(const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP))
         values["charge_offset_space_k"], values["charge_offset_dhw_k"] = charge_offset_priors(
-            config, values["pump_max_outlet_c"])
+            bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
+            bool(config.get(const.CONF_DHW_COMBI_TANK_ENABLED, False)), values["pump_max_outlet_c"])
         values["dhw_enabled"] = dhw_enabled_from_config(config)
 
         # Demand windows: fall back to the default schedule when the stored

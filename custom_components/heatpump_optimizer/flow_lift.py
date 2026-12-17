@@ -37,7 +37,6 @@ from typing import Any
 import numpy as np
 
 from .const import (
-    CONF_DHW_COMBI_TANK_ENABLED,
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
 )
@@ -137,16 +136,15 @@ CHARGE_CEILING_BAND_K = 2.0
 CHARGE_OFFSET_WINDOW = 96
 
 
-def charge_offset_priors(config: Any, ceiling_c: float | None) -> tuple[float, float]:
-    """``(space, hot water)`` charging offsets, K, before any sample.
+def charge_offset_priors(supply: bool, combi: bool, ceiling_c: float | None) -> tuple[float, float]:
+    """``(space, hot water)`` charging offsets, K, before any sample, for an
+    install with (``supply``) or without a supply probe and a combi store or not.
 
     Both 0 with no supply probe, but a configured pump ceiling opts the hot
     water into the taper at its documented default."""
-    supply = bool(config.get(CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY))
     space = CHARGE_OFFSET_SPACE_PRIOR_K if supply else 0.0
     if not supply and ceiling_c is None:
         return space, 0.0
-    combi = bool(config.get(CONF_DHW_COMBI_TANK_ENABLED, False))
     return space, CHARGE_OFFSET_SPACE_PRIOR_K if combi else CHARGE_OFFSET_COIL_PRIOR_K
 
 

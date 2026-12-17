@@ -10348,6 +10348,8 @@ runtime_only = {
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
     "solar_aperture_scale",     # #36 learned, set per solve when gated on
     "flow_curve_bias",          # #1067 learned by flow_lift, set per solve
+    "charge_offset_space_k",    # R11-OWNER-TWO-TANK-COUPLING-COP: learned by flow_lift, pushed per cycle
+    "charge_offset_dhw_k",      # R11-OWNER-TWO-TANK-COUPLING-COP: learned by flow_lift, pushed per cycle
     "internal_gains_profile",   # #53 learned per-hour, set per solve
     "cop_scale",                # learned from measured power
     "cop_reference_temp",       # a property of the COP curve, not the house
@@ -48819,6 +48821,9 @@ def _tz_unchanged():
             topology_layout="valve_upper_direct_slab",
             wood_tank_top_entity=None, wood_tank_bottom_entity=None),
     }
+    # The replayed install maps a supply probe, so its buffer charges at the
+    # 5 K prior (R11-OWNER-TWO-TANK-COUPLING-COP); these bits are the store's.
+    _tz_cases["install direct slab"].charge_offset_space_k = 0.0
     _tz_out = {}
     for _tz_name, _tz_q in _tz_cases.items():
         _tz_m = ThermalModel(_tz_q)
@@ -70790,7 +70795,8 @@ R.check(
 # DESIGN CHOICE, stated: the consult's presence is checked, not that it
 # dominates the write -- the per-learner behaviour checks own that.
 _P5_READS = {"as_dict", "summary", "recommend", "evidence_exhausted",
-             "get", "items", "values", "isoformat"}
+             "get", "items", "values", "isoformat",
+             "charge_fields"}  # FlowCurveBias.charge_fields: the learned offsets, read
 _P5_DISPOSED = {
     "_adopt_system_identification": "consumes the result of the experiment "
     "_run_system_identification gated; it records no evidence",
@@ -71815,7 +71821,7 @@ _P3_FILES = (
 )
 _P3_ALLOWED = {
     # (file, function, callee, first argument): why the current humidity
-    ("coordinator.py", "_dhw_setpoint_sweep", "compute_cop_dhw", "outdoor"):
+    ("coordinator.py", "_dhw_setpoint_sweep", "marginal_cop", "outdoor"):
         "ranks setpoints at the current outdoor temperature",
     ("coordinator.py", "_max_pump_rise", "compute_cop",
      "ctx._current_state.outdoor_temperature"): "the pump's rise right now",
