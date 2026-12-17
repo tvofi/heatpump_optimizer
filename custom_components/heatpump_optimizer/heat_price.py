@@ -38,6 +38,7 @@ def space_cops(
     planned tank temperature at the step's start (``buffer_temps[i]``), as
     ``_simulate_step_single`` and ``_simulate_step_two_zone`` do; where
     ``_substeps_and_loss`` splits a step, this is its first sub-step's COP.
+    ``marginal_cop`` reads the tank at its charging outlet, as both steps do.
     A throttled plan without a tank trajectory to read returns ``[]``.
     """
     n = len(outdoor_temps)
@@ -47,7 +48,7 @@ def space_cops(
             return []
         flows = [float(t) for t in buffer_temps[:n]]
     return [
-        float(model.compute_cop(float(outdoor_temps[i]), humidity=humidity[i], flow_temp=flows[i]))
+        float(model.marginal_cop(float(outdoor_temps[i]), "buffer", flows[i], humidity[i]))
         for i in range(n)
     ]
 
