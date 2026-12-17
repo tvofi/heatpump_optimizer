@@ -40,6 +40,7 @@ from .const import (
     TOPOLOGY_SLAB_SHUNT,
     TOPOLOGY_TWO_TANK_4WAY,
     TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
+    finite_float,
 )
 from .inputs import UNBOUNDED
 from .payload import HybridSource, HybridSourceView, SpaceForecastStep
@@ -178,6 +179,23 @@ def refusal(config: Mapping[str, Any] | None) -> str | None:
     drawn = config.get(CONF_TOPOLOGY_LAYOUT)
     layout = drawn if drawn == TOPOLOGY_SLAB_SHUNT else ThermalParameters.from_config(dict(config)).topology_layout
     return _LAYOUT_REFUSALS.get(layout) or (REFUSED_WITH_WOOD if wood_furnace_on(config) else None)
+
+
+def setup_summary(config: Mapping[str, Any], label: str) -> dict[str, Any]:
+    """The configured mode as ``topology.describe_setup`` publishes it, under ``label``."""
+    refuse = refusal(config)
+    return {
+        "label": label,
+        "modelled": refuse is None,
+        "refusal": refuse,
+        "owns_dhw": bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),
+        "cost": finite_float(config.get(CONF_HYBRID_SOURCE_COST)),
+        "cost_entity": config.get(CONF_HYBRID_SOURCE_COST_ENTITY) or None,
+        "availability_entity": config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) or None,
+        "capacity_kw": finite_float(config.get(CONF_HYBRID_SOURCE_CAPACITY_KW)) or 0.0,
+        "hold_temp_c": finite_float(config.get(CONF_HYBRID_SOURCE_HOLD_TEMP)) or 0.0,
+        "design_spread_k": finite_float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD)) or DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+    }
 
 
 def offered(config: Mapping[str, Any] | None) -> TypeGuard[Mapping[str, Any]]:

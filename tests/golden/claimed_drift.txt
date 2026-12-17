@@ -67,6 +67,12 @@
 # v10.4.14: second heat source sensor with diagnostics, summary and heat-price series. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+coord_all_features  # setup_topology.slots 18 -> 28 entries, added slots empty
+coord_dhw  # setup_topology.slots 14 -> 24 entries, added slots empty
+coord_grid_fee  # setup_topology.slots 13 -> 22 entries, added slots empty
+coord_minimal  # setup_topology.slots 13 -> 22 entries, added slots empty
+coord_pv_forecast_sensor  # setup_topology.slots 13 -> 22 entries, added slots empty
+coord_two_zone  # setup_topology.slots 15 -> 24 entries, added slots empty
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -823,3 +829,9 @@
 # form schema (ADD-ONLY on those four leaves). Recorded in config_flow.json as
 # well as claimed; no solver, coordinator, or plan fixture changes.
 
+# R11-OWNER-TOPOLOGY-ROLE-SLOTS: ADD-ONLY, base -> head. setup_topology.slots
+# gains the empty slots the owner order of 2026-12-15 publishes (heat-pump loop
+# and duty at the heat pump, the house circuit and its pump in the house box,
+# the hot-water circulation pump where hot water is drawn), on both plan
+# sensors' copies: two leaves per fixture, every other leaf byte-identical
+# (tests/golden.py, GOLDEN_MODE=drift against the merge base).
