@@ -2,3 +2,4 @@
 1797502688 HB alive
 1797502912 CKPT merge resolved + settlement room-heat test, null control fails both ways snapshot 6d58eda98556
 1797503292 HB alive
+1797503364 CKPT features_model stub repaired; kernels running snapshot cf3440df97d4
