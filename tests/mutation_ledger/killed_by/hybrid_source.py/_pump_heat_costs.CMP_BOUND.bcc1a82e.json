@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:_pump_heat_costs CMP_BOUND bcc1a82e",
+  "killed_by": "tests/features_model.py",
+  "old": "        round(float(p) / cops[i], 3) if (i < len(cops) and cops[i] > 0.0 and p is not None) else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`round(float(p) / cops[i], 3) if (i <= len(cops) and cops[i] > 0.0 and p is not None) else None`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

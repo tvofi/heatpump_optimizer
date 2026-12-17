@@ -15610,11 +15610,11 @@ check("without an indoor reading the corner now label is absent",
   const clearStore = () => { for (const k of Object.keys(store)) delete store[k]; };
   const defs = vm.runInContext("SERIES_DEFS", ctx);
   const hp = defs.filter((d) => d.key === "heat_space" || d.key === "heat_dhw");
-  check("heat price: two price-panel series read heat_price from the space and the hot-water rows, hidden by default (#4167)",
+  check("heat price: two price-panel series read heat_price and one reads heat_source_price, hidden by default (#4167, #4001)",
     hp.length === 2 && hp.every((d) => d.axis === "price" && d.panel === "price" && d.field === "heat_price"
       && d.hiddenByDefault === true && d.chipNeedsData === true)
     && hp[0].sensor === "space" && hp[1].sensor === "dhw"
-    && defs.filter((d) => d.hiddenByDefault || d.chipNeedsData).length === 2,
+    && defs.filter((d) => d.hiddenByDefault || d.chipNeedsData).length === 3,
     JSON.stringify(hp));
   check("heat price: the fixture plan carries a heat price on both channels",
     plan.space_plan.forecast.some((r) => typeof r.heat_price === "number")
@@ -15733,6 +15733,73 @@ check("without an indoor reading the corner now label is absent",
     startOff && onSaved && onSaved.heat_space === true && onSaved.solar === false && !("heat_dhw" in onSaved)
     && !("price" in onSaved) && roundTrip && fired2 && fired2.series === undefined,
     JSON.stringify({ onSaved, after: fired2 && fired2.series }));
+}
+
+// ---------------------------------------------------------------------------
+// R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001): card-equal diagnostic block test and
+// price panel's third comparison series (heat_source) across all six languages.
+// ---------------------------------------------------------------------------
+console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel third series");
+{
+  const defs = vm.runInContext("SERIES_DEFS", ctx);
+  const hsDef = defs.find((d) => d.key === "heat_source");
+  check("SERIES_DEFS defines heat_source on price panel, heat_unit axis, hidden with chipNeedsData",
+    hsDef && hsDef.panel === "price" && hsDef.axis === "price" && hsDef.unitKey === "series.heat_unit"
+    && hsDef.sensor === "space" && hsDef.field === "heat_source_price"
+    && hsDef.hiddenByDefault === true && hsDef.chipNeedsData === true && Boolean(hsDef.dash),
+    JSON.stringify(hsDef));
+
+  const langs = ["en", "sv", "de", "fi", "nb", "da"];
+  const trAll = vm.runInContext("STRINGS", ctx);
+  const missingLangs = langs.filter((lg) => !trAll[lg] || !trAll[lg]["series.heat_source"] || !trAll[lg]["series.heat_source_note"]);
+  check("card STRINGS include series.heat_source and series.heat_source_note in all six languages",
+    missingLangs.length === 0, JSON.stringify(missingLangs));
+
+  const clearStore = () => { for (const k of Object.keys(store)) delete store[k]; };
+  const plainStates = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  const sp = plainStates["sensor.heat_pump_optimizer_plan_space_heating"];
+  const withDiagOnly = {
+    ...plainStates,
+    "sensor.heat_pump_optimizer_plan_space_heating": {
+      ...sp,
+      attributes: {
+        ...sp.attributes,
+        hybrid_source: { status: "active", cost_per_kwh: 0.35, planned_source_kwh: 2.0, fuel_cost: 0.7 },
+        setup_topology: { ...(sp.attributes.setup_topology || {}), hybrid_source: { modelled: true, cost: 0.35 } },
+      },
+    },
+  };
+  clearStore();
+  const cPlain = build(plainStates);
+  clearStore();
+  const cDiag = build(withDiagOnly);
+  const dumpPlain = collect(cPlain.shadowRoot).join("\n");
+  const dumpDiag = collect(cDiag.shadowRoot).join("\n");
+  check("card-equal: diagnostic hybrid_source block without heat_source_price renders identically",
+    dumpPlain === dumpDiag && expandedDump(cPlain) === expandedDump(cDiag),
+    `len plain=${dumpPlain.length} diag=${dumpDiag.length}`);
+
+  const withSeries = {
+    ...plainStates,
+    "sensor.heat_pump_optimizer_plan_space_heating": {
+      ...sp,
+      attributes: {
+        ...sp.attributes,
+        forecast: sp.attributes.forecast.map((step) => ({ ...step, heat_source_price: 0.35 })),
+      },
+    },
+  };
+  clearStore();
+  const cHas = build(withSeries, { series: { heat_source: true } });
+  const srcPaths = collect(cHas.shadowRoot).join("\n").match(/<path class="series" data-key="heat_source"[^>]*>/g) || [];
+  clearStore();
+  const dfltHas = build(withSeries);
+  const dDump = expandedDump(dfltHas);
+  const dChips = [...dDump.matchAll(/<button[^>]*class="(chip[^"]*)"[^>]*data-key="([^"]+)"/g)].map((m) => `${m[2]}:${m[1]}`);
+  check("price panel third series appears in dialog chips when heat_source_price exists and draws when enabled",
+    srcPaths.length > 0 && /stroke-dasharray/.test(srcPaths[0])
+    && dChips.includes("heat_source:chip off"),
+    JSON.stringify({ paths: srcPaths.length, dChips }));
 }
 
 // --- AI setup assistant section on Setup tab (R11-AI-SETUP-ASSISTANT-P2) ---
