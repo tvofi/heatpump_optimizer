@@ -704,17 +704,16 @@ def register_backfill_runtime(
         "on_refresh": lambda: spawn_fn(refresh_fn()),
     }
     on_unload = getattr(entry, "async_on_unload", None)
-    if on_unload is None:
-        return
+    if on_unload is not None:
 
-    @callback
-    def _drop() -> None:
-        # Returns None: HA schedules a truthy on_unload return as a task, and a
-        # non-coroutine one fails the unload (FAILED_UNLOAD, v10.4.16).
-        bucket.pop(eid, None)
-        _BACKFILL_TASKS.pop((id(hass), eid), None)
+        @callback
+        def _drop() -> None:
+            # Returns None: HA schedules a truthy on_unload return as a task, and a
+            # non-coroutine one fails the unload (FAILED_UNLOAD, v10.4.16).
+            bucket.pop(eid, None)
+            _BACKFILL_TASKS.pop((id(hass), eid), None)
 
-    on_unload(_drop)
+        on_unload(_drop)
 
 
 def on_ledger_loaded(
