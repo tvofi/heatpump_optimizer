@@ -19761,7 +19761,10 @@
     "note": "added 2026-12-14 on owner direction for Round 11 closure (prune origin branches to <=4 kept)"
    },
    "issues": [],
-   "fixes": []
+   "fixes": [],
+   "carry": [
+    "From r11-closeout-branch-cleanup-prep, body item 75c4ff91: The lossless rule cannot reach the \"at most 4 branches\" end state. After every round-11 PR merges, about 4000 refs will still be `keep-unproven-unmerged`. Most are orphan-commit families (`handoff-body`, `dispatch`, `verdict`, `tokens`, `inbox`, `probe`, `review`), whose tips share no history with main, so `merge_adds_nothing` can never prove them. The deletion seat needs an owner ruling on whether an archive tag at the tip counts as \"nothing unmerged is lost\", as the 2026-10-14 ruling held for R9. Without that ruling, the seat stops at roughly the kept count above. Re-measure the figure at the deletion seat's own head with the dry-run command above (null control: the same run without `--lossless`). Carry: R11-CLOSEOUT-BRANCH-CLEANUP (items 75c4ff91)"
+   ]
   },
   {
    "group": "R11-N-CONFOUNDED-LEARNER",
