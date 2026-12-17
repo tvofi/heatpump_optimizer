@@ -927,23 +927,24 @@ R.check(
     and _in_obs("0.3", None, _IN_HEAT) == ((45.0, _in_hi), None),
     f"{_in_obs('0.3', True, _IN_DHWM)}",
 )
-from heatpump_optimizer.flow_lift import FlowCurveBias as _InFCB  # noqa: E402
+class _InRet(_InBias):
+    def observe_temps(self, supply, heat_output_kw=None, house_heat_kw=None, returned=None):
+        self.seen = (supply, returned)
 
 
-def _in_charge(ret):
-    """One space-charging sample through observe_water's real fold: supply 45 over a 41 C buffer."""
+def _in_ret(ret):
+    """The (supply, return) observe_water hands the flow-bias holder: the charging fold's return bound."""
     r, cfg = _in_reader({}, "0.3", ret=ret)
-    bias = _InFCB()
+    bias = _InRet()
     _in.observe_water(bias, r, cfg, True)
-    bias.fold_charge(0.0, 0.1, 41.0, None, None)
-    return bias.last_return_c, bias.charge_space.samples
+    return bias.seen
 
 
 R.check(
-    "R11-OWNER-TWO-TANK-COUPLING-COP: observe_water passes the return probe on, so a supply not above "
-    "its return gives no space-charging sample; null: a return under the supply samples 45 - 41",
-    _in_charge("46.0") == (46.0, []) and _in_charge("40.0") == (40.0, [4.0]),
-    f"{_in_charge('46.0')} {_in_charge('40.0')}",
+    "R11-OWNER-TWO-TANK-COUPLING-COP: observe_water hands the return probe to the flow-bias holder beside the "
+    "supply, the bound a space-charging sample is judged against; null: an unreadable return hands None",
+    _in_ret("46.0") == (45.0, 46.0) and _in_ret("unavailable") == (45.0, None),
+    f"{_in_ret('46.0')} {_in_ret('unavailable')}",
 )
 _in_role = {d: _in_obs("0.3", True, _IN_HEAT, duty=d) for d in ("dhw", "space", "idle", "defrost", None)}
 R.check(

@@ -4904,4 +4904,38 @@ R.check(
     f"unconf={_rm_unconf_builds} saves=({_rm_throttled},{_rm_unthrottled},{_rm_empty_skip})",
 )
 
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP: the published heat price and the hybrid comparison at the charging outlet")
+import numpy as _tt_np  # noqa: E402
+from types import SimpleNamespace as _TtNs  # noqa: E402
+from heatpump_optimizer import dhw_planner as _tt_dp, heat_price as _tt_hp, hybrid_source as _tt_hs  # noqa: E402
+from heatpump_optimizer import optimizer as _tt_opt, thermal_model as _tt_tm  # noqa: E402
+
+
+def _tt_model(**over):
+    p = _tt_tm.ThermalParameters()
+    for k, v in over.items():
+        setattr(p, k, v)
+    return _tt_tm.ThermalModel(p)
+
+
+# (h) r2-n2: the published hot-water heat price follows the planner's profile, at tank + offset.
+_tt_hpm = _tt_model(dhw_enabled=True, charge_offset_dhw_k=8.0)
+_tt_hpt = _tt_np.array([40.0, 45.0, 50.0, 55.0])
+_tt_hpc = _tt_hp.dhw_cops(_tt_dp.DhwPlanner(_tt_hpm, _tt_opt.OptimizationConfig(horizon_hours=1, time_step_minutes=15)),
+                          _tt_np.full(4, -3.0), None, _tt_hpt, None)
+R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature",
+        _tt_hpc == [float(_tt_hpm.marginal_cop(-3.0, "dhw", float(t))) for t in _tt_hpt]
+        and _tt_hpc[0] < float(_tt_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_tt_hpc}")
+# Section 5 sibling seam at the fix head: the hybrid comparison prices the pump's buffer charge at its outlet.
+_tt_hsm = _tt_model(cop_flow_carnot=True, charge_offset_space_k=6.0)
+_tt_hsc = _tt_hs._cops_at_tank(_TtNs(outdoor_temps=[-3.0, -3.0], buffer_temp_trajectory=[40.0, None]), _tt_hsm, None)
+R.check("hybrid source: the pump's COP charging the planned tank is marginal_cop('buffer'), at tank + offset",
+        _tt_hsc == [_tt_hsm.marginal_cop(-3.0, "buffer", 40.0), _tt_hsm.compute_cop(-3.0)]
+        and _tt_hsc[0] < _tt_hsm.compute_cop(-3.0, flow_temp=40.0), f"{_tt_hsc}")
+_tt_spm = _tt_model(cop_flow_carnot=True, charge_offset_space_k=6.0, mixing_valve_mode="manual")
+_tt_spc = _tt_hp.space_cops(_tt_spm, _tt_np.full(3, -3.0), [None] * 3, _tt_np.array([35.0, 40.0, 45.0]))
+R.check("heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)",
+        _tt_spc == [_tt_spm.marginal_cop(-3.0, "buffer", t) for t in (35.0, 40.0, 45.0)]
+        and _tt_spc[1] < _tt_spm.compute_cop(-3.0, flow_temp=40.0), f"{_tt_spc}")
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))

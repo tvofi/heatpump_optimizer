@@ -5209,7 +5209,7 @@ R.check("HW-N3: a supply probe and no ceiling -- no taper; the COP moves to tank
         and _tt_n3.marginal_cop(-3.0, "dhw", 45.0) < _tt_n3.compute_cop_dhw(-3.0, 45.0))
 
 # (f) evidence is judged at the supply it ran at: the learned offset never enters a known water temperature.
-from heatpump_optimizer import flow_meter as _tt_fm, heat_price as _tt_hp  # noqa: E402
+from heatpump_optimizer import flow_meter as _tt_fm  # noqa: E402
 _tt_fmod = _tt_model(charge_offset_dhw_k=7.0, charge_offset_space_k=6.0, pump_max_outlet_c=60.0)
 R.check("(f) a measured supply S: the space reference is compute_cop_dhw(S), the hot-water reference temperature is S",
         _tt_fm.space_reference_cop(_tt_fmod, -3.0, True, 52.0) == _tt_fmod.compute_cop_dhw(-3.0, 52.0)
@@ -5220,15 +5220,6 @@ R.check("(f) unobserved, or no fresh supply: the hot-water reference is the outl
          _tt_fm.dhw_reference_temp(_tt_fmod.params, 48.0, True, None),
          _tt_fm.dhw_reference_temp(_tt_fmod.params, 57.0, False, None),
          _tt_fm.dhw_reference_temp(_tt_model().params, 48.0, False, None)) == (55.0, 55.0, 60.0, 48.0))
-
-# (h) r2-n2: the published hot-water heat price follows the planner's profile, at tank + offset.
-_tt_hpm = _tt_model(dhw_enabled=True, charge_offset_dhw_k=8.0)
-_tt_hpt = np.array([40.0, 45.0, 50.0, 55.0])
-_tt_hpc = _tt_hp.dhw_cops(_tr_dp.DhwPlanner(_tt_hpm, _tr_opt.OptimizationConfig(horizon_hours=1, time_step_minutes=15)),
-                          np.full(4, -3.0), None, _tt_hpt, None)
-R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature",
-        _tt_hpc == [float(_tt_hpm.marginal_cop(-3.0, "dhw", float(t))) for t in _tt_hpt]
-        and _tt_hpc[0] < float(_tt_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_tt_hpc}")
 
 
 # r3-n2: a disinfection above the pump's ceiling. The taper stops the pump's charge at the ceiling.
@@ -5263,21 +5254,6 @@ _tt_ap.fold_charge(0.0, 0.25, 24.0, None, None)  # cooling: supply under the buf
 R.check("r3-n3: approach samples under the tank and a cooling interval are dropped; the median is the charge's",
         (_tt_ap.charge_dhw.samples, _tt_ap.charge_space.samples, _tt_ap.charge_dhw.offset_k(10.0))
         == ([1.0, 6.0, 10.0, 11.0, 12.0, 12.0], [], 10.5), f"{_tt_ap.charge_dhw.samples}")
-
-# Section 5 sibling seam at the fix head: the hybrid comparison prices the pump's buffer charge at its outlet.
-from heatpump_optimizer import hybrid_source as _tt_hs  # noqa: E402
-_tt_hsm = _tt_model(cop_flow_carnot=True, charge_offset_space_k=6.0)
-_tt_hsc = _tt_hs._cops_at_tank(SimpleNamespace(outdoor_temps=[-3.0, -3.0], buffer_temp_trajectory=[40.0, None]),
-                               _tt_hsm, None)
-R.check("hybrid source: the pump's COP charging the planned tank is marginal_cop('buffer'), at tank + offset",
-        _tt_hsc == [_tt_hsm.marginal_cop(-3.0, "buffer", 40.0), _tt_hsm.compute_cop(-3.0)]
-        and _tt_hsc[0] < _tt_hsm.compute_cop(-3.0, flow_temp=40.0), f"{_tt_hsc}")
-
-_tt_spm = _tt_model(cop_flow_carnot=True, charge_offset_space_k=6.0, mixing_valve_mode="manual")
-_tt_spc = _tt_hp.space_cops(_tt_spm, np.full(3, -3.0), [None] * 3, np.array([35.0, 40.0, 45.0]))
-R.check("heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)",
-        _tt_spc == [_tt_spm.marginal_cop(-3.0, "buffer", t) for t in (35.0, 40.0, 45.0)]
-        and _tt_spc[1] < _tt_spm.compute_cop(-3.0, flow_temp=40.0), f"{_tt_spc}")
 
 # Both scalar steps price the throttled tank at its outlet: a larger offset leaves the tank cooler.
 def _tt_step(two_zone, k):
