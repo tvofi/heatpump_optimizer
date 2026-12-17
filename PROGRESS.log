@@ -19,3 +19,5 @@
 1797506514 HB alive
 1797507273 HB alive
 1797507875 CKPT BLOCKED: prepr merged-tree refusal, #4301's main conflict; Question pushed at e596f2499e snapshot 1d7c401574d7
+1797507877 HB alive
+1797507880 DONE blocked e596f2499e: merge main now or wait for #4301's repaired head
