@@ -941,6 +941,22 @@ async def test_hand_edit_equality_and_staging():
     R.check("staged review with no change returns to init",
             res.get("type") == "menu" and res.get("step_id") == "init", repr(res))
 
+    # A page whose parent is init returns to init, which opens a staged proposal.
+    await services.handle_suggest_settings(
+        hs,
+        SimpleNamespace(data={"entry_id": es.entry_id, "answer": _answer_json((c.CONF_PRICE_WEIGHT, 4.5, "fs")), "stage": True}),
+    )
+    fl_fs = config_flow.HeatPumpOptimizerOptionsFlow(es)
+    fl_fs.hass = hs
+    res = await fl_fs.async_step_find_setting({"setting": ""})
+    R.check("find_setting empty submit with staged proposal opens the staged review",
+            res.get("type") == "form" and res.get("step_id") == "assistant", repr(res))
+    fl_fn = config_flow.HeatPumpOptimizerOptionsFlow(es)
+    fl_fn.hass = hs
+    res = await fl_fn.async_step_find_setting({"setting": ""})
+    R.check("find_setting empty submit with nothing staged returns to init",
+            res.get("type") == "menu" and res.get("step_id") == "init", repr(res))
+
     fl_pn = _pasted_flow()
     await fl_pn.async_step_assistant(None)
     await fl_pn.async_step_assistant({assistant.ANSWER_FIELD: _answer_json((c.CONF_PRICE_WEIGHT, 3.0, "w"))})

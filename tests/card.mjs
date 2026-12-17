@@ -15152,7 +15152,23 @@ check("without an indoor reading the corner now label is absent",
       }
       return false;
     };
-    const initRe = new RegExp(",\\s*\\S+\\s+(?=" + Object.values(init).map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")");
+    // A second clause opens at ", <then-word> <first-level label>"; a comma
+    // inside a label ("Savings, grid & solar") opens none.
+    const firsts = Object.values(init);
+    const clauses = (text) => {
+      const out = [];
+      let start = 0;
+      for (let i = text.indexOf(","); i !== -1; i = text.indexOf(",", i + 1)) {
+        const rest = text.slice(i + 1).trimStart();
+        const sp = rest.indexOf(" ");
+        if (sp > 0 && firsts.some((v) => rest.slice(sp + 1).startsWith(v))) {
+          out.push(text.slice(start, i));
+          start = text.length - rest.length + sp + 1;
+        }
+      }
+      out.push(text.slice(start));
+      return out;
+    };
     for (const [key, text] of Object.entries(tbl[lang])) {
       if (key.startsWith("setup.page_")) {
         navSeen++;
@@ -15161,7 +15177,7 @@ check("without an indoor reading the corner now label is absent",
       } else if (key.startsWith("advisor.step_")) {
         navSeen++;
         const own = label(key.slice("advisor.step_".length));
-        const walks = text.split(initRe).map((c, i) => c.split("→").map((s) => s.trim()).slice(i === 0 ? 1 : 0));
+        const walks = clauses(text).map((c, i) => c.split("→").map((s) => s.trim()).slice(i === 0 ? 1 : 0));
         for (const w of walks) {
           if (!walkOk(w)) navBad.push(`${lang} ${key}: ${JSON.stringify(w)} is no menu path`);
         }
