@@ -1,112 +1,189 @@
-# STUDY: a "loading" state in the card during start-up and the first solve
+# DESIGN: R11-OWNER-CARD-STARTUP-LOADING, a "loading" state in the card during start-up and the first solve (re-cut 1)
 
-Tree: `origin/main` at `266f81f4cf` (v10.4.16). Every line number below is from that tree.
-The card is `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` (CARD below).
-Home Assistant (HA) sources read: the installed 2026.12 package (`~/.local/state/hpo/venv-ha`) and a 2026.2.3 package. The floor HA version (2025.6.0, `hacs.json`) was **not** read.
+Read at `origin/main` `99d5cea938` (v10.4.16). No predecessor handoff head exists, so this is the only base.
+`custom_components/` is byte-identical to `266f81f4cf`, the tree the first cut and verdict `a7126229b6` read, so every line number below holds at both.
+CARD is `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`.
+HA sources: package 2026.12.0 and the floor 2025.6.0 (`hacs.json`), both read for this re-cut. HA paths are relative to the `homeassistant` package.
+Evidence: owner report (no finder harness). §0-§2 of the first cut (`ccd50d0539`) stand as the inventory: the phase table P0-P3, every message site, and what HA exposes. This re-cut replaces §3-§5.
 
-## 0. What the start-up window looks like now
+## 1. Decisions
 
-`async_setup_entry` (`__init__.py:300-391`) builds the coordinator with `skip_first_solve=True` (`:327-331`) and awaits `async_config_entry_first_refresh()` (`:343`). That refresh is `_async_first_refresh_light` (`coordinator.py:5970-5975`, `6075-6118`). It does not solve, but it does read the sensors, fetch prices, weather and solar, and learn the price shape (`:6098-6102`). After that, setup forwards the platforms (`__init__.py:375`) and starts the real solve as an entry background task (`:384-388`). #4329 moved the remaining refresh paths onto background tasks and a background debouncer (`coordinator.py:3644`, `3697`, `6059`; away.py `_watch`). The effect is that HA's `async_start` no longer waits on the solve. HA waits on tracked tasks after `EVENT_HOMEASSISTANT_START` (HA `core.py:591-599`), so before #4329 the solve finished while HA was still "starting".
+- **Shape: A + E.** The backend publishes a payload-derived marker (A). The card reads HA's core state and the `restored` flag (E), and E is allowed only while HA is starting.
+- **D is out.** D read the config-entry state over the websocket and added the text "could not start yet: {reason}". The orchestrator ruled it out on 2026-12-17 under the owner's mandate. The reason is that the owner asked for "loading" in place of error messages, not for a new retry message. Without D the design has no websocket call, no cache, no subscription lifecycle and no `ha_contract` pin.
+- **The Setup page is dropped from the overrides.** `setup.not_published` shows only when `setup_topology` is absent. That happens only in P1, where the dialog cannot be opened (CARD `19206-19212`, N2). In phase 3 `setup_topology` is present. `_setupPageHtml` (CARD `19603`) is therefore not edited, which removes the overlap with process view P2 (§6).
 
-The card can therefore see up to four phases:
+## 2. Owning seam and shape
 
-| phase | HA core state | config entry | plan sensor state object |
-|---|---|---|---|
-| P0 | `NOT_RUNNING`/`STARTING` | `not_loaded` / `setup_in_progress` | **absent**: HA writes nothing for an entity no platform has added before START |
-| P1 | `STARTING`/`RUNNING` | `setup_in_progress`, or `setup_retry` | `unavailable` with **`restored: true`**. HA `entity_registry.py:3029-3039` writes this at START for every enabled registry entity not yet in the state machine; `write_unavailable_state` `:500-524` keeps only `restored`, capabilities, device_class, icon, friendly_name, supported_features and unit. **No `plan_kind`, no `setup_topology`** |
-| P2 | `RUNNING` | `loaded` | state `"no plan"` (`sensor.py:1560-1561`) with the no-plan attributes `plan_kind`, `setup_topology`, `sensor_advisor`, ... (`sensor.py:1580-1600`); `optimization_status` = `not_run` (`coordinator.py:3300`, `8084-8087`; `sensor.py:479-486`); `_last_optimization` = None (`coordinator.py:3812`) |
-| P3 | `RUNNING` | `loaded` | plan published |
+The coordinator's `core` seam (`tests/seam_map.json`: `_async_first_refresh_light`, `_async_update_data`) owns the fact "no plan yet, the first one is due". `solve_gate.py` holds the pure marker function. `sensor.py` and the card only read the fact, so this is one owner.
 
-**The owner's text puts the observation in P1, or in an own-entity outage.** `diagnose()` (CARD `9770-9789`) prints `errors.diag_unavailable` ("… is unavailable") only when the state object exists and is `unavailable`/`unknown` (`:9776`). In P2 it would print `errors.diag_no_forecast` instead ("has no forecast attribute yet. It appears after the first optimization run.", `:864-866`). Two causes can make the plan sensor `unavailable`:
-- (a) **registry-restored (P1).** The entry is not loaded yet: setup is in progress, or it is in `setup_retry`. HA logs `ConfigEntryNotReady` at **INFO** (HA `config_entries.py:848`) with backoff `min(2**tries*5, 600)` s (`:834`, `SETUP_RETRY_MAX_WAIT=600`). Before HA is running, the retry waits for STARTED. Both fit "a few minutes, recovers, no log entries" at the default log level.
-- (b) **our own entity with `coordinator.last_update_success` False.** A refresh raised `UpdateFailed`. This does log an ERROR (price outage: `issues.py:92`; DataUpdateCoordinator's own "Error fetching" log), so the owner's "no log entries" makes (a) the likelier cause.
+**Backend (A).** The lines below were spiked and measured in §5; the spike was not committed.
+- `solve_gate.mark_first_solve_pending(payload, bound: timedelta)` returns `{**payload, "first_solve_pending_since": datetime.now(UTC), "first_solve_pending_bound_s": bound.total_seconds()}`. It uses stdlib `datetime` and imports nothing from HA, so `solve_gate` stays out of the HA-glue layer.
+- Only the light branch of `_async_first_refresh_light` (`coordinator.py:6098-6110`) returns `solve_gate.mark_first_solve_pending(payload, self.update_interval)`. The handover branch (`:6089-6096`) does not add the marker.
+- Every full cycle (`:5979` on) builds a fresh `_build_data_dict()` without the key. Nothing can latch, and no attribute or `finally` is needed.
+- Both keys are declared in `payload.py` `AssemblerSlice` (`:802`), which keeps `untyped_payload_keys` flat.
+- `sensor.py` `_PlanSensorBase` no-plan branch (`:1583-1623`) passes the two keys through, and only when the payload carries them.
 
-This is not verified on the owner's install. **The fixer's first step is to capture the plan sensor's state object during the window and check for `restored: true`.** The study's design covers both causes either way.
+**The bound (change 1).** `first_solve_pending_bound_s` is the coordinator's own `update_interval`: one `optimization_interval` (default 30 min, 10-120 min, `config_flow.py:1793`). The coordinator schedules the next cycle one interval after the last. A first plan that has not landed within one interval is therefore not a normal first solve, and the card falls back to today's text.
 
-## 1. Every error, empty or unavailable message the card renders, and what triggers it
+**Card (E + A).** One classifier, `startupPhase(host)`, keys on the **space** plan sensor (`resolveEntity("space")`, as `configEntryId` CARD `13572` does, N6). Its two branches are disjoint by construction, because a restored state is never `"no plan"`:
+1. `first_solve`: the state is `"no plan"` and the marker is valid. Valid means `since` parses, `bound_s` is finite and > 0, and `|now - since| < bound_s`. This holds in any `hass.config.state`, since setup often finishes before RUNNING since #4329.
+2. `ha_starting`: the state object is absent or `restored: true`, **and** `hass.config.state` is exactly `"NOT_RUNNING"` or `"STARTING"`. The gate is an allow-list, not `!== "RUNNING"`. `STOPPING`, `FINAL_WRITE` and `STOPPED` also write restored-unavailable states at unload (HA `helpers/entity.py:1550`; 2025.6 `:1425`), and `undefined` falls to `null` as well.
+3. Otherwise `null`, which renders today's output byte for byte.
 
-### Card body and the dialog's Plan page
-| site | text (en key) | trigger |
+**Phase 1's bound is HA's.** It ends when HA sets RUNNING and fires `EVENT_CORE_CONFIG_UPDATE`. Before that point, bootstrap bounds stages 1, 2 and wrap-up with `STAGE_1_TIMEOUT` 120 s, `STAGE_2_TIMEOUT` 300 s and `WRAP_UP_TIMEOUT` 300 s, each with `COOLDOWN_TIME` 60 s. `async_start` then waits at most `TIMEOUT_EVENT_START` 15 s, and at 2026.12 also `TIMEOUT_STARTUP_JOBS` 15 s. Sources: 2026.12 `bootstrap.py:159-162`, `core.py:164-166`, `:589-626`; 2025.6 `bootstrap.py:141-145`, `core.py:195`, `:540-574`. HA leaves only the http, frontend and recorder sub-stages of stage 0 unbounded (2026.12 `bootstrap.py:196-208`), and during them HA itself reports not-running, so the text "Home Assistant is starting" is true.
+
+**What each phase shows.**
+- Phase 1, card body: "Home Assistant is starting…" replaces `errors.no_plan_data` and the space `diagnose` line. The DHW line is suppressed only when the DHW state is absent or restored too; otherwise it is today's line.
+- Phase 3, card body: "Calculating the first plan…" replaces those two. The DHW `diagnose` line is today's, verbatim (N6).
+- Phase 3, status pill: a neutral "Planning…" (tone `idle`) replaces the `crit` fallback (CARD `12900-12903`). Phase 1 keeps today's empty pill.
+- Phase 3, dialog: the `advisor.unavailable` rows (`advisorRow` `13296-13308`), `advisor.inbox_empty` (`13500`), `advisor.empty` (`14222`), the `HEALTH_WAITING` "Still learning" rows (`13604-13609`, `13737`, `13762`), the omitted Plan block (`13716`) and `savings.empty` (`19477`) read "waiting for the first plan".
+
+**Card plumbing.**
+- `noPlanHtml` consults `startupPhase` before it builds `errors.no_plan_data`, so `no_plan_data` is still built in exactly one place (`tests/card.mjs:4244`).
+- `_signature` (CARD `19066`) gains `startupPhase(host)` and `hass.config.state`.
+- In `first_solve` the card arms one re-render timer at `since + bound_s`. It is cleared on disconnect and re-armed on the next `set hass` (`18887`), so the bound fires without a state change.
+
+**About 5 new keys** (`startup.ha_starting`, `startup.first_solve`, `startup.pill_planning`, `startup.pill_planning_title`, `startup.page_waiting`), in all six `STRINGS` tables (en `48`, sv `1051`, de `1999`, fi `2761`, nb `3514`, da `4267`).
+
+```
+HA bootstrap ── restored-unavailable ─▶ card: ha_starting while NOT_RUNNING|STARTING
+async_setup_entry ─▶ first_refresh ─▶ _async_update_data ─▶ _async_first_refresh_light
+   light branch: mark_first_solve_pending(payload, update_interval) ─▶ sensor no-plan attrs ─▶ card: first_solve until since+bound
+   handover branch: payload as handed over (no new marker)
+background async_request_refresh ─▶ full cycle ─▶ fresh _build_data_dict() (no marker) ─▶ card: null (today's output)
+```
+
+**Invariants.**
+- Any doubt renders today's output.
+- No phase outlives a bound that HA or the backend owns.
+- The marker exists only in payloads descended from the light branch.
+
+## 3. Precedence and null controls (change 2; what replaces D)
+
+Without D the card cannot see a failed entry state, so precedence rests on three facts:
+- Phase 3 needs a live `"no plan"` state. Only a loaded entry has that, because our platform added it. A failed setup cannot produce one. An `UpdateFailed` makes the entity unavailable **without** `restored`, which gives `null`.
+- Phase 1 needs HA not to be RUNNING. Its bound is HA's own, as above.
+- A `setup_error`, `migration_error` or `setup_retry` during STARTING is therefore shown as "starting" only until RUNNING. That is at most HA's bootstrap bound, and HA logs its own ERROR for `setup_error`. At RUNNING, today's `diag_unavailable` returns.
+
+Each fixture below asserts today's text byte for byte and the absence of any loading text:
+- (a) RUNNING with a restored space state. This covers `setup_error`, `setup_retry`, `not_loaded` and a reload while RUNNING (N3).
+- (b) `STOPPING`, `FINAL_WRITE`, `STOPPED` or `config.state` undefined, each with a restored state.
+- (c) Loaded, with the space state `unavailable` and not restored.
+- (d) `"no plan"` with no marker: the crit fallback pill and `diag_no_forecast` remain.
+- (e) A marker past its bound; `since` malformed or `since` in the future by ≥ bound; `bound_s` 0, negative, `NaN` or a string.
+- (f) The space entity absent while RUNNING: `diag_not_found`.
+- (g) STARTING with a restored state, then `config.state` flips to RUNNING: the re-render shows today's text.
+- (h) A marker whose bound elapses with no new state: the timer re-render shows today's text.
+
+**Reverse direction.** Every phase-1 and phase-3 fixture must show its loading text, so a classifier stubbed to `null` fails them all.
+
+**Backend fixtures** (`tests/manual_plan.py`, which already calls `_async_first_refresh_light` at `:1729`):
+- The light branch carries both keys, with the bound equal to `update_interval`.
+- A full cycle carries neither.
+- The handover branch adds none.
+- A handover that already carries a marker (a reload before the first plan) keeps its original `since`, so the bound still runs from the first start and nothing latches.
+- `tests/entities.py:14975` `_EMPTY_PLAN_ATTRS` stays the set for a no-marker payload (null control). A third set pins it plus the two keys.
+
+**Sibling writers of `coordinator.data`.** Command: `grep -nE "_publish_uncycled|_build_data_dict\(\)|_async_first_refresh_light|_republish_handover_ages" custom_components/heatpump_optimizer/coordinator.py`. It finds three:
+- `_publish_uncycled(self)` at `:6068` rebuilds the payload without the marker. That drops the marker early and falls to today's text, the safe direction. It is unreachable before a plan, because `overlay_only` needs `plan_base`.
+- `:10414` copies `self.data`, which keeps a pending marker. That is correct.
+- The handover, as above.
+
+**Bug classes** (`dev/audit/config/bugclasses.json`) that apply to the card's read of the marker: `P1` (malformed `since` or `bound_s`), `P6` (the reader and producer key names are pinned by the backend fixture and the card fixture together), `N-future-instant` and `N-no-expiry` (fixture (e) and the bound), `P2` (one classifier), and `P11` (the hastub does not model restored states; the HA source above is the oracle, N4).
+
+## 4. D12 matrix (change 5)
+
+Axes come from `python3 tools/audit/enumerate.py d12-cells`: 88 axes and 6 surfaces at `99d5cea938`. Every axis is named in exactly one row, and axes that share a row have identical cells. The fixer's fixture loop iterates the command's output and asserts its row.
+
+**Phase 1** is the same in every row: the restored state carries no setup attributes, and the dialog cannot be opened (N2). The cell shows the starting text and today's empty pill.
+
+**After** is the same in every row: output byte-identical to today's. The first full cycle carries no marker, and `tests/golden/coord_*.json` cannot move, because `tests/golden.py:1015` builds the coordinator without `skip_first_solve`.
+
+Only phase 3 varies by row:
+
+| axis (row) | phase 3 |
+|---|---|
+| buffer: `layout`, `BUFFER_TANK_TEMP_ENTITY`, `BUFFER_ROOM_TEMP_ENTITY` | body and pill as §2. The gap-advisor row exists exactly when it does today, and its `unavailable` status reads waiting |
+| extra heat: `EXTERNAL_HEAT_ENTITY`, `HEAT_PUMP_BACKUP_HEATER_ENTITY`, `HYBRID_SOURCE_AVAILABILITY_ENTITY`, `HYBRID_SOURCE_COST_ENTITY`, `wood_type`, `wood_packing`, `WOOD_TANK_TOP_ENTITY`, `WOOD_TANK_BOTTOM_ENTITY` | as buffer. `wood_fuel` and `hybrid_source` are unchanged, and the wood advisor stays an opt-in row, never read |
+| mixing valve: `mixing_valve_mode`, `valve_write_target`, `MIXING_VALVE_TARGET_ENTITY`, `MIXING_VALVE_WRITE_ENTITY`, `VALVE_OUTLET_TEMP_ENTITY` | the valve advisor row (`_valve_target_recommendation`) exists as today, and its `unavailable` status reads waiting. With mode `none` it is unchanged |
+| DHW / diverter: `combi_tank`, `tank_volume`, `DHW_TEMP_ENTITY`, `DHW_SETPOINT_ENTITY`, `DHW_INLET_ENTITY`, `DHW_HYSTERESIS_ENTITY`, `DHW_DISINFECTION_SWITCH_ENTITY`, `HEAT_PUMP_DHW_BOOSTER_ENTITY`, `VVC_PUMP_ENTITY` | with DHW, the DHW line is today's `diag_no_forecast` and the DHW-advisor row reads waiting. With no DHW, the DHW line is today's `diag_not_found` and never says loading (N6) |
+| two zones: `two_zone_mode`, `LOWER_FLOOR_TEMP_ENTITY`, `FLOOR_RETURN_TEMP_ENTITY` | keyed on the space sensor only. Lower-zone surfaces are unchanged |
+| prices: `price_source`, `PRICE_ENTITY`, `price_shape`, `grid_fee_mode`, `GRID_FEE_ENTITY`, `PV_EXPORT_PRICE_ENTITY`, `SCENARIO_ENTITY` | a price outage raises `UpdateFailed` in the light branch, which leaves the entity unavailable and not restored: `null`. Otherwise as buffer |
+| `operation_mode` | the marker clears at the first full cycle in every mode, the fixed modes included (`boost.adopt_plan`) |
+| frontend: `language` | the new keys in all six tables |
+| HA version: `ha_version_floor`, `ha_version_typed` | `config.state` and `EVENT_CORE_CONFIG_UPDATE` at both (2025.6 `core.py:540-541`, `:574-575`) |
+| every other optional sensor (the remaining `*_ENTITY` and `*_ENTITIES` axes the command prints) | as buffer. Each changes only which gap-advisor rows exist, never the rule |
+| physics and units: `climate`, `compressor_modulation`, `emitter`, `energy_unit`, `era`, `flow_unit`, `foundation`, `heat_curve_target_kind`, `house_size`, `power_unit`, `pump_duty_mode`, `solar_source`, `space_setpoint_unit`, `structure`, `temperature_unit` | as buffer. No cell reads them |
+| surfaces: `card` and the 5 `blueprint`s | the card is the subject. No blueprint reads a marker key: `blueprints/automation/notify_on_manual_plan.yaml` triggers on the plan sensor's `manual_override` attribute alone (`:39`), which the marker never changes |
+
+**Unconfigured-keys null control.** An install whose card has no `space_entity` config and whose payload has no marker, RUNNING, gives today's output byte for byte on every page. So does a `DATA` fixture with no marker, for both plan sensors' attribute sets.
+
+## 5. Ratchet payment (change 3)
+
+At `99d5cea938`, `python3 tests/structure.py` passes with every metric at its budget. The payment is a spike in a scratch worktree (not committed), measured with the same command and with `python3 tools/audit/archscore/score.py --diff origin/main`:
+- **Share, coordinator.** The full cycle (`:5980-5994`) and the light branch (`:6099-6103`) read the same five inputs in the same order. They become one `core` method, `_async_read_inputs`, which takes the full cycle's comments and gets a `tests/seam_map.json` entry.
+- **Share, sensor.** The `projection` sentence is spelled twice in `_PlanSensorBase` (`sensor.py:1615`, `:1645`). It becomes one module constant.
+- **Move.** The marker function lives in `solve_gate.py` (197 lines, under `MODULE_LOC_LIMIT`), not in `coordinator.py`.
+
+Measured with the marker and the pass-through in place:
+
+| metric | before | after |
 |---|---|---|
-| CARD `9760-9764` `noPlanHtml()`, called at `19228` (card) and `19268` (dialog Plan page) | `errors.no_plan_data` "No plan data available yet." + `diagnose("space")` + `diagnose("dhw")` | `anyData` false (`19180`: no series has data). The forecast is read via `forecast()` `9601-9613`, which returns null for `unavailable`/`unknown` |
-| `diagnose` `9773-9775` | `errors.diag_not_found` "…no entity found. Looked for … set `<kind>_entity` in the card config" | state object absent: **P0**, and the DHW line on a no-DHW install (entity disabled by default, so HA writes no restored state) |
-| `9776-9781` | `errors.diag_unavailable` "{label}: {id} is {state}." | `unavailable` or `unknown`: **P1**, or cause (b) |
-| `9783-9785` | `errors.diag_no_forecast` | state present, no `forecast` attribute: **P2** |
-| `9786-9788` | `errors.diag_empty_forecast` / `9789` `errors.diag_out_of_window` | forecast `[]` / no point inside the chart window |
+| `class_excess_loc` | 16547 | 16543 |
+| `max_class_loc` | 7468 | 7464 |
+| `module_excess_loc` | 21600 | 21595 |
+| `coordinator_attrs` | 132 | 132 |
+| `seam_cut_total` | 416 | 416 |
 
-### Header
-- `statusPill` (CARD `12887-12922`): returns no pill when both plan sensors are `unavailable`/`unknown` (`12895-12899`), so P1 shows **no pill**. In **P2** every usable plan is `"no plan"`, so it shows `status.fallback` "Fallback: pump's own curve" with **tone `crit`** and the title "The integration has no plan yet, so the pump runs on its own curve." (`12900-12903`; strings `1024-1026`). This is a critical-toned badge during a normal first solve.
-- `healthPillHtml` (`13633-13645`): empty while `_input_problem` is unavailable or unknown.
-- Expandability (`19206-19211`): `expandable = anyData || anySetup`. `anySetup` needs `setup_topology`, which a restored state does not carry. **In P1 the dialog cannot be opened**, so "other tabs show various error messages" is P2, or a dialog that was already open.
+Every other metric is unchanged, and the archscore reads `dS +0.0006 IMPROVES` (`coord_footprint` 2493 to 2492).
 
-### Dialog pages
-| page | site | text | trigger in the window |
-|---|---|---|---|
-| Setup | `_setupPageHtml` `19603-19608` | `setup.not_published` "The setup description has not been published yet…" (`706-708`) | `setup_topology` absent (P1) |
-| Savings | `_savingsPageHtml` `19477-19492` | `savings.empty` "No settled savings months yet." (`360`); scenario banner if `scenario_savings.status` is `entity_unavailable` | `_plan_monthly_savings` unavailable. It is a `_WaitsForEvidenceMixin` sensor (`sensor.py:527`, `553-558`), and HA drops its attributes while it is unavailable |
-| Advisor | `advisorRow` `13296-13308` → `advisorRowHtml` `13446-13450` | `advisor.unavailable` "This advice is unavailable right now" (`277`); `advisor.waiting` when `unknown`+`waiting_for` | each `ADVISOR_SUFFIXES` sensor (`13271-13276`) is `unavailable`, or `unknown` with no `waiting_for` |
-| Advisor | `advisorInboxHtml` `13500-13513` | `advisor.inbox_empty` "Nothing to do: the plan is already as cheap as your settings allow." (`271`) | no rows and no feedback gaps. **Wrong before any plan exists** |
-| Advisor | `advisorPageHtml` `14222-14232` | `advisor.empty` "Every optional temperature sensor… is already set up" (`252`) | `sensor_advisor` absent, which is the P1 case (no attributes). **Wrong in P1** |
-| Health | `healthPlanHtml` `13716-13733` | (nothing: the Plan block is omitted) | `planAge` null (`12487-12490`) while `_last_optimization` is unknown |
-| Health | `healthLearningHtml` `13762-13766`, `healthWaiting` `13737-13740` | "Still learning …" rows | `HEALTH_WAITING` sensors (`13604-13609`) unavailable: true in the window for a different reason than learning |
-| Health | `healthInputsHtml` `13686-13714`, `healthModelHtml` `13884-13886` | (omitted) | `_input_problem` / `_learning_model_status` unavailable or unknown |
-| Health | `healthChecklistHtml` `13941-13958` | unchecked "prices", "weather" | status sensor attributes `{}` (`sensor.py:488-499`) |
-| Plan widgets | `13061-13064` | `whynow.no_data` | no `why_now` (before the first solve) |
-| What-if | `15059` | `stats.no_plan_to_compare` | no plan |
-| Slots | `15152` | `slots.no_plan_to_pin` | no plan |
-| History | `10310-10322` | `plan.history_unavailable` / `plan.history_loading` | recorder answer: independent of start-up |
+The first spike form was inadmissible: a `payload.update(...)` with computed arguments in the light branch read `coord_footprint` +1. The fixer keeps the call a plain delegation with simple arguments.
 
-The action errors (`errors.could_not_*`, `errors.no_answer`, `errors.not_connected`, `16848-17111`) and the config errors (`18717-18763`) fire only on a user action or a bad card config. They are outside the window.
+The fixer runs `python3 tests/structure.py --record` and states the moved rows in the commit message. No budget is raised.
 
-All of these strings live **inside the card**, in `STRINGS` for six languages: en `48`, sv `1051`, de `1999`, fi `2761`, nb `3514`, da `4267`. `tests/card.mjs:421-436` refuses a missing key in any language, with null controls.
+## 6. Evidence, hot files and serial position (change 6)
 
-## 2. What the backend and HA expose during the window
+**Failing test first** (`dev/governance/roles/fixer.md` steps 2-4): the phase-1 and phase-3 fixtures in `tests/card.mjs` (via `tests/card_rig.mjs`), and the backend fixtures in `tests/manual_plan.py`. The positive ones fail at base; the null controls pass at base and at head.
 
-- **Entity states.** P0: absent. P1: `unavailable` + `restored: true`, with no extra attributes (HA `entity_registry.py:500-524`). P2: plan sensors `"no plan"` with `plan_kind` and the configuration-derived attributes (`sensor.py:1580-1600`). `optimization_status` = `not_run` with `solve_time_ms 0`, `prices_available`, `weather_forecast_available` (`sensor.py:479-499`). `_last_optimization` unknown. The `_WaitsForEvidenceMixin` sensors are **unavailable** (`sensor.py:400-428`): `available = super().available and _waiting_for is None`. HA hides their `waiting_for` while they are unavailable; the mixin's docstring says so (`:412-417`). The score sensor is the one exception: it stays `unknown` with `waiting_for` (`sensor.py:2745-2765`). **`waiting_for` therefore cannot serve as a loading marker:** it is invisible on the unavailable sensors, and it means "no evidence yet", which also holds for weeks after a normal start.
-- **Coordinator flags.** `last_update_success` reaches the card only as availability: our entities go `unavailable` without `restored`. `_skip_solve_once` (`coordinator.py:3849`) is consumed by the light refresh (`:5972-5974`), so it is already False during P2. **No first-solve-in-progress marker exists.** `not_run` is not one either: `_apply_unsolved_payload` runs whenever `result` is falsy (`:8084-8087`), so a later cycle with no result also publishes `not_run`.
-- **HA core state.** HA fires `EVENT_CORE_CONFIG_UPDATE` on `starting` and on `running` (HA `core.py:589-591`, `626-628`), so the frontend's `hass.config.state` is live. This should be confirmed in the browser lane.
-- **Config entry state.** The websocket commands `config_entries/get` (domain filter) and `config_entries/subscribe` are **not** `require_admin` in 2026.12 (HA `components/config/config_entries.py:674-744`) or in 2026.2.3 (`:620`). They return `state` (`not_loaded`, `setup_in_progress`, `loaded`, `setup_retry`, `setup_error`, `migration_error`, `failed_unload`) and `reason` (HA `config_entries.py:702-720`). The floor (2025.6) was not checked; the fixer must confirm it with `tests/ha_floor.py` or by reading the 2025.6 source. The card already maps itself to its entry with `config/entity_registry/get` on its plan sensor (`configEntryId`, CARD `13571-13577`). That lookup works for a restored entity, because the registry entry exists.
+**Browser check.** `tests/card_browser.mjs` proves only that the card re-renders when `hass.config.state` changes (N4).
 
-## 3. Design options
+**Mutation proof (N5).**
+- Removing the light branch's marker call fails `tests/manual_plan.py`.
+- Adding the marker to the full cycle fails `tests/manual_plan.py`.
+- Stubbing `startupPhase` to `null` fails every phase fixture.
+- Dropping the `|now - since| < bound_s` test fails fixture (e).
+- Widening the allow-list to `!== "RUNNING"` fails fixture (b).
 
-| | option | changes | masks a real error? | D12 | cost |
-|---|---|---|---|---|---|
-| A | **Backend `first_solve: "pending"` attribute on both plan sensors** (no-plan attributes, `sensor.py:1580`), from coordinator construction until the first full refresh returns or raises, then cleared in a `finally`. Not set after a reload handover, which already publishes a plan | coordinator ~10 lines, sensor ~2; tests in `tests/entities.py`/`features.py`; no backend translations (attribute) | No: cleared on any outcome; an `UpdateFailed` makes the entity unavailable and the old text returns | identical on every setup (two plan sensors, both with the attribute; no-DHW DHW sensor stays unavailable/absent and its line keeps its own diagnosis) | S |
-| B | New `optimization_status` state `pending` instead of `not_run` until first solve | coordinator, sensor, `strings.json` + 6 `translations/*.json` state names; card reads status sensor | No, same as A | same | S-M; changes a public entity state automations may test, so A is cheaper |
-| C | Dedicated "loading"/status entity | new entity, registry classification in `tests/entities.py`, 6 translations, docs entity list | No | same | M; no information A lacks |
-| D | **Card reads entry state** via `config_entries/get` (or `subscribe`) for its own entry | card: one async read (or subscription) cached on the host, re-render on change; 6-language strings | No, if `setup_retry`/`setup_error`/`not_loaded`-while-running keep the old diagnosis (retry additionally shows HA's `reason`) | entry-level, setup-independent; multi-entry handled by `configEntryId` | M |
-| E | Card reads `restored: true` + `hass.config.state` (sync, no websocket) | card only | **Yes alone**: `restored` holds for in-progress, retry **and** setup_error/import failure alike. Usable only as the "HA not RUNNING" half, or gated by D | same | S |
-| F | Time since HA start (e.g. "loading" for N minutes) | card only | **Yes**: shows "loading" over a setup_error for N minutes; HA's own retry backoff runs up to 600 s per try (`SETUP_RETRY_MAX_WAIT`), so no N is both short enough and long enough. **Rejected** | n/a | S |
+**Goldens.** None move. No claim file is touched.
 
-## 4. Recommendation
+**Docs.** `docs/dashboard-card.md:73` (the pill table) gains the Planning row, and the advisor text at `:814` is updated. User-facing, so the docs-verify group runs after.
 
-**A + D, with E used only for P0.** All of it goes into one card classifier, `startupPhase(host)`. It is the single owner the empty state, `statusPill`, the Advisor and Health pages and the Setup page consult, which keeps `tests/card.mjs:4244`'s "built in exactly one place" rule. It returns:
+**Hot files.**
+- CARD: `STRINGS` (six tables), `noPlanHtml`/`diagnose` (`9760-9789`), `statusPill` (`12887`), the Advisor builders (`13296`, `13500`, `14222`), the Health builders (`13716-13766`), `_savingsPageHtml` (`19477`), `_signature` (`19066`) and `set hass` (`18887`).
+- Backend: `coordinator.py` (`_async_update_data`, `_async_first_refresh_light`), `solve_gate.py`, `payload.py` and `sensor.py` (`_PlanSensorBase`).
+- Tests and budgets: `tests/seam_map.json`, `tests/structure_budgets.json` (re-record at every rebase), `tests/card.mjs`, `tests/manual_plan.py` and `tests/entities.py` (`_EMPTY_PLAN_ATTRS`).
 
-1. `ha_starting`: `hass.config.state` is not `RUNNING` **and** the plan sensor is absent or `restored`. Text: "Home Assistant is starting…".
-2. `loading`: the entry state (D) is `setup_in_progress`, or `not_loaded` while (1) holds. Text: "Heat Pump Optimizer is loading…".
-3. `first_solve`: the entry is `loaded` and a plan sensor carries `first_solve === "pending"` (A). Text: "Calculating the first plan…". The status pill becomes a neutral "Planning…" (tone `idle`) instead of the `crit` fallback.
-4. `retrying`: the entry is `setup_retry`. Text: "Heat Pump Optimizer could not start yet: {reason}. Home Assistant retries automatically." **The old `diagnose` lines are kept under it.**
-5. Otherwise, including when the websocket refuses or fails: `null`, and **today's messages, unchanged**. A failure in this path must fall toward showing errors, never toward "loading".
+**Serial position.**
+- Against R11-OWNER-SETUP-PROCESS-VIEW P1, PR #4331 (on its head: `process_plant.py`, `topology.py`, the `coord_*` goldens, `tests/entities.py`, `tests/features_surface.py`): no shared production file. The one shared file is `tests/entities.py`, in disjoint regions (ours is `_EMPTY_PLAN_ATTRS`), so no edge is needed.
+- Against P2 (card, size L, not yet dispatched, `after` TOPOLOGY-ROLE-SLOTS and TWO-TANK P2): it shares CARD and `STRINGS` but not `_setupPageHtml` (§1). **Recommended edge: `R11-OWNER-SETUP-PROCESS-VIEW P2 after: R11-OWNER-CARD-STARTUP-LOADING`.** This group is small and has no unmet predecessor.
+- If P2 has dispatched first, the edge inverts. The two are never in flight on CARD together.
 
-While the phase is 1–3, the pages that currently claim something false say "loading" instead: Advisor (`advisor.empty`, `advisor.inbox_empty`, `advisor.unavailable`), Savings (`savings.empty`), Health ("Still learning" rows, the empty Plan block) and Setup (`setup.not_published`). About 5–6 new keys × 6 languages in `STRINGS`.
+**Carries.** None owed or received. No grader registers the new keys, so there is no p1/p2 split.
 
-### Null control the fixer must show (each a planted fixture with the old text asserted present and the loading text absent)
-- The entry is `setup_error` (or `not_loaded` with HA `RUNNING`) and the plan sensor is restored-unavailable: `errors.diag_unavailable` appears, no loading text.
-- The entry is `setup_retry` with reason "no price covers now": the retry text **and** `diag_unavailable` appear.
-- The entry is `loaded` and the plan sensor is `unavailable` without `restored` (coordinator `UpdateFailed`): old text only.
-- The entry is `loaded`, the plan is `"no plan"`, and there is **no** `first_solve` (the first solve ran and produced nothing, e.g. a missing input): `status.fallback` crit pill and `diag_no_forecast` remain.
-- The plan entity is absent with HA `RUNNING` (renamed or wrong config): `diag_not_found` remains.
-- `callWS` rejects: today's output, byte for byte.
-- Backend: the flag is cleared after a successful first solve, after `UpdateFailed`, after any other exception, and on unload or cancel. It is never set on a reload handover. A mutation that leaves it latched must fail a test.
+## 7. Fixer constraints (verdict N1-N6 and the binding constraints)
 
-Each quantified claim needs the reverse direction too. The loading text must appear in every phase 1–3 fixture, so that a classifier returning `null` always fails.
+- **N1.** First capture the space plan sensor's state object on the owner's install during the window, and record whether it is P1 (`restored: true`) or P2 (`no plan` with `plan_kind`). Since #4329, P2 is the likelier one. Record no entity id or value from it in the repo.
+- **N2.** No fixture opens the dialog in P1 and claims coverage. Dialog-page coverage is phase 3 only.
+- **N3.** Fixture (a): RUNNING, restored. Its output is today's, byte for byte.
+- **N4.** `tests/card_browser.mjs` proves the re-render only. HA's event comes from the HA sources cited above.
+- **N5.** The mutation proof in §6.
+- **N6.** Phase 1 and phase 3 key on the space sensor alone. Once the entry is loaded, the DHW `diag_not_found` line never says loading.
+- **One classifier.** `startupPhase(host)` is the only one, and `errors.no_plan_data` stays built in exactly one place.
+- **Doubt falls to today's output.** An unknown state, a missing or over-age marker and an unknown `config.state` each have a byte-for-byte fixture.
+- **Bounds and precedence.** No phase outlives an HA- or backend-owned bound (§2). A live or failed entry beats `ha_starting` once HA is RUNNING (§3).
+- **Marker and ratchet.** The marker is payload-derived and cannot latch. The ratchet stays green with the §5 payment named in the commit message, and no budget is raised.
+- **Six languages; no version files.** New keys go in all six `STRINGS` tables. No change to `VERSION`, the manifest or the `RELEASE_NOTES.md` heading.
+- **Fixtures for §4.** Every §4 row has a fixture, plus the unconfigured-keys null control.
+- **D is not built.** It is out by the §1 decision. Reopening it needs an owner ruling quoted on an approving verdict.
 
-### Tests that pin it
-- `tests/card.mjs` (Node vm, via `tests/card_rig.mjs`; `hass.callWS` is already stubbed at `card.mjs:4840`, `14030-14087`): the phase table above × every page, plus the six-language key check (`:421-436`).
-- `tests/card_browser.mjs`: one real-Chromium check that `hass.config.state` and the re-render on an entry-state change reach the card.
-- Backend: the flag's lifecycle against `tests/hastub` (`tests/entities.py` or `tests/features.py`, wherever the closure measures it). The hastub does not model registry-restored states or `config_entries/get`. Those stay card-fixture facts, and `tests/ha_contract.py` should pin that the two websocket commands exist and are non-admin at the floor.
-- **D12 matrix:** no DHW (the DHW line stays `diag_not_found`/unavailable and never says "loading" once the entry is loaded); two zones; wood and hybrid; no indoor sensor; entity-priced vs Tibber; two config entries, with each card bound to its own entry's state.
-
-## 5. Size and design
-
-**M.** About 15 backend lines and one card classifier with five call sites. Roughly 6 keys × 6 languages, and two test files plus a contract pin. Run `tests/structure.py` for the card's function-size and host-member metrics; no budget key names the card directly. M is below decision 0014's L/XL threshold (`dev/governance/decisions/0014-…md:29-35`), so **no designer is required**. The fixer's brief should still carry the D12 matrix and the null controls above. If the orchestrator rules this a new user-facing feature rather than a fix to an existing empty state, the standing "new feature: design first" ruling would apply instead; that ruling is the orchestrator's, not this study's.
+Size: **M**. Backend net lines are negative, the card has one classifier at about eight call sites, there are five keys × six languages, and three test files change.
