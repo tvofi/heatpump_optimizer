@@ -2487,13 +2487,9 @@ def classify_space_steps(
 ) -> list[str]:
     """Why each space-heating step is where it is.
 
-    The plan sensors published *which* slots were chosen but never *why*. A
-    slot could be cheapest-price, comfort-floor, weather pre-heat, terminal
-    value, solar self-consumption or simply scheduled, and nothing
-    distinguished them — so an unexpected slot was indistinguishable from a
-    bug. That makes the optimizer
-    hard to trust and hard to support, and it makes bug reports much weaker
-    than they could be.
+    A slot may be cheapest-price, comfort-floor, weather pre-heat, terminal
+    value, solar self-consumption or simply scheduled; the reason tells an
+    unexpected slot from a bug.
 
     The classification is a post-hoc reading of the solved plan rather than
     something the solver emits, because the objective is a single scalar and
@@ -2566,10 +2562,7 @@ def classify_dhw_steps(
     threshold: float = CHANNEL_ACTIVE_KW,
     idle: IdleContext | None = None,
 ) -> list[str]:
-    """Why each hot-water step is where it is.
-
-    Idle steps take space heating's sub-codes; with no ``idle`` context, ``idle``.
-    """
+    """Why each hot-water step is where it is; idle steps take space heating's sub-codes."""
     ctx = idle or IdleContext()
     reasons: list[str] = []
     power, other = _heating_draws(power, ctx.other)
@@ -2678,10 +2671,8 @@ def _dhw_reason_list(
 ) -> list[str]:
     """Hot-water reasons for a result, including when the caller has no windows.
 
-    The shared builder used to store an empty list and let only the DHW path
-    fill it, so any result that carried hot-water power without that second
-    assignment published no reason at all. Idle steps still get the sub-codes
-    when the caller has no demand windows to pass.
+    Any result carrying hot-water power publishes a reason; idle steps get the
+    sub-codes even with no demand windows to pass.
     """
     if dhw_power is None:
         return []
