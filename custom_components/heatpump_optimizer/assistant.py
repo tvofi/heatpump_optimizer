@@ -846,4 +846,4 @@ def answer_from_structured(data: Any) -> str:
     mapped = dict(data)
     if isinstance(mapped.get("items"), list):
         mapped["items"] = [_item_from_structured(item) for item in mapped["items"]]
-    return json.dumps(mapped, ensure_ascii=False)
+    return json.dumps(mapped)

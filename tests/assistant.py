@@ -1719,6 +1719,75 @@ async def test_ai_task_transport() -> None:
         pg = await f4.async_step_assistant(None)
     R.check("null 4: forcing availability shows the field with no service", assistant.AI_TASK_FIELD in _field_keys(pg))
 
+    # --- survivor kills: structure literal, item guard, availability, call flags, response guard, selector, errors ---
+    R.check("structure: suggest_structure is the full literal", assistant.suggest_structure(["a", "b"]) == {
+        "format": {"required": True, "selector": {"select": {"options": ["hpo-suggest/1"]}}},
+        "items": {"required": True, "selector": {"object": {"multiple": True, "fields": {
+            "key": {"required": True, "selector": {"select": {"options": ["a", "b"]}}},
+            "reason": {"required": True, "selector": {"text": {}}},
+            "value_number": {"selector": {"number": {}}},
+            "value_boolean": {"selector": {"boolean": {}}},
+            "value_text": {"selector": {"text": {}}}}}}}})
+    bad_item = assistant.parse_setup_answer(assistant.answer_from_structured({"format": "hpo-suggest/1", "items": ["x"]}))
+    R.check("item guard: non-dict item is malformed-item, no crash", bad_item.error == "malformed-item", str(bad_item.error))
+    both_val = assistant.parse_setup_answer(assistant.answer_from_structured({"format": "hpo-suggest/1", "items": [
+        {"key": "two_zone", "reason": "r", "value": True, "value_number": 2}]}))
+    R.check("item guard: value plus value_number is malformed-item", both_val.error == "malformed-item", str(both_val.error))
+
+    hass, entry, flow, _ = _mk(stub={})
+    hass.states.set("ai_task.nofeat", SimpleNamespace(state="unknown", attributes={}))
+    R.check("availability: entity without supported_features is unavailable", assistant_flow.ai_task_available(hass) is False)
+    R.check("availability: options page has no ai_task field", assistant.AI_TASK_FIELD not in _field_keys(await flow.async_step_assistant(None)))
+
+    hass, entry, flow, calls = _mk(stub={GOOD: 1})
+    page = await flow.async_step_assistant(None)
+    sel = {str(getattr(k, "schema", k)): v for k, v in page["data_schema"].schema.items()}[assistant.AI_TASK_FIELD]
+    R.check("selector: ai_task entity field is an EntitySelector on ai_task/GENERATE_DATA",
+            isinstance(sel, assistant_flow.selector.EntitySelector) and sel.config.get("domain") == "ai_task"
+            and list(sel.config.get("supported_features")) == ["ai_task.AITaskEntityFeature.GENERATE_DATA"], repr(sel))
+    await flow.async_step_assistant({assistant.AI_TASK_FIELD: GOOD})
+    R.check("call flags: generate_data is blocking with return_response", hass.services.call_flags[-1] == (True, True), str(hass.services.call_flags))
+
+    for label, bad in (("None", None), ("list", [1])):
+        async def _bad_call(domain, service, data=None, blocking=False, **kw):
+            return bad
+        hass.services.async_call = _bad_call
+        try:
+            await assistant_flow.async_answer_from_ai_task(hass, GOOD, "p", ("a",))
+            kind = None
+        except assistant_flow.AssistantTransportError as e:
+            kind = e.kind
+        R.check(f"response guard: {label} response is failed", kind == "failed", str(kind))
+        try:
+            await services.handle_suggest_settings(hass, SimpleNamespace(data={"entry_id": entry.entry_id, "ai_task_entity": GOOD}))
+            err = None
+        except HomeAssistantError as e:
+            err = e
+        R.check(f"response guard: action with {label} response raises assistant_ai_task_failed",
+                err is not None and err.translation_key == "assistant_ai_task_failed")
+
+    hass, entry, flow, calls = _mk(stub={GOOD: 1})
+    await flow.async_step_assistant(None)
+    with patch.object(assistant_flow, "build_entry_brief", side_effect=ValueError("x")):
+        res = await flow.async_step_assistant({assistant.AI_TASK_FIELD: GOOD})
+    R.check("brief failure: entity path errors assistant_brief_failed, no call",
+            res.get("errors") == {"base": "assistant_brief_failed"} and calls == [] and _ai_calls(hass) == [], str(res.get("errors")))
+
+    async def _setup_submit(value):
+        box["v"] = value
+        h, e, f, cl = _mk(stub={GOOD: 1})
+        s = config_flow.HeatPumpOptimizerConfigFlow()
+        s.hass = h
+        await s.async_step_user({"name": "N", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "weather.home"})
+        await s.async_step_user_sensors({})
+        return await s.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "", assistant.AI_TASK_FIELD: GOOD})
+    out = await _setup_submit(_raise(HomeAssistantError("boom")))
+    R.check("setup: transport error shows on the entity field", out.get("step_id") == "assistant_setup_ai_task"
+            and out["errors"] == {assistant.AI_TASK_FIELD: "assistant_ai_task_failed"}, str(out.get("errors")))
+    out = await _setup_submit("text")
+    R.check("setup: non-dict data stays on the step with assistant_bad_format", out.get("step_id") == "assistant_setup_ai_task"
+            and out["errors"] == {"base": "assistant_bad_format"}, str(out.get("step_id")) + str(out.get("errors")))
+
 
 def main() -> int:
     test_registry_and_assertions()

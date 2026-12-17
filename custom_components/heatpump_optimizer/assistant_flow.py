@@ -62,7 +62,6 @@ class AssistantTransportError(Exception):
     """The AI Task call gave no answer; ``kind`` is ``unavailable`` or ``failed``."""
 
     def __init__(self, kind: str) -> None:
-        super().__init__(kind)
         self.kind = kind
 
 

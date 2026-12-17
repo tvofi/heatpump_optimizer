@@ -272,12 +272,14 @@ class FakeServices:
 
     def __init__(self) -> None:
         self.calls = []
+        self.call_flags = []
         self._registry: dict[str, dict] = {}
         self._schemas: dict[tuple, object] = {}
         self.supports_response: dict[tuple, object] = {}
 
     async def async_call(self, domain, service, data=None, blocking=False, context=None, **kwargs):
         self.calls.append((domain, service, data))
+        self.call_flags.append((blocking, kwargs.get("return_response", False)))
         handler = self._registry.get(domain, {}).get(service)
         if handler is None:
             return None
