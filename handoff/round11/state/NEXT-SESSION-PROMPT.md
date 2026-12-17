@@ -14,9 +14,13 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-OUTSIDE-HYBRID-SOURCE-P4 (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-OUTSIDE-HYBRID-SOURCE-P3C (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-OUTSIDE-HYBRID-SOURCE-P3C (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-WOOD-MASONRY-HEATER (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-SCENARIO-SAVINGS (stage in-progress, branch `fix/r11-owner-scenario-savings`): `git fetch origin fix/r11-owner-scenario-savings && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-AI-SETUP-ASSISTANT-P3 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-OPTIONS-FLOW-CONSOLIDATION (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-OWNER-TOPOLOGY-ROLE-SLOTS (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-HOTFIX-REPLAY-CYCLE-COST (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-REPLAY-COST-CLASS-RULE (stage carries-open): no branch pushed yet, so nothing to fetch
 
 Ready next (after-edges satisfied; nothing open constrains them): R11-AI-SETUP-ASSISTANT-P3, R11-CLOSEOUT-CLEANUP, R11-HOTFIX-REPLAY-CYCLE-COST, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OWNER-SCENARIO-SAVINGS, R11-OWNER-TOPOLOGY-ROLE-SLOTS, R11-REPLAY-COST-CLASS-RULE
