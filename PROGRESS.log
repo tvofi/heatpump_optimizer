@@ -4,3 +4,4 @@
 1797492399 HB alive
 1797492822 CKPT dry plan taken; prepr scoped running snapshot 5f8e2d9694a0
 1797493003 HB alive
+1797493115 DONE handed off 8f9c77f1 (REST readers in closeout/prune_refs; dry plan in body, not applied)
