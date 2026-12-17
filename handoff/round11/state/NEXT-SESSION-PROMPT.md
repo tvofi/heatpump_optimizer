@@ -13,13 +13,14 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
-- R11-OUTSIDE-HYBRID-SOURCE-P4 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-OUTSIDE-HYBRID-SOURCE-P4 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-WOOD-MASONRY-HEATER (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-SCENARIO-SAVINGS (stage in-progress, branch `fix/r11-owner-scenario-savings`): `git fetch origin fix/r11-owner-scenario-savings && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-WOOD-MASONRY-HEATER-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-AI-SETUP-ASSISTANT-P3 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OPTIONS-FLOW-CONSOLIDATION (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-DOCS-TRUTH-AUDIT (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-CLOSEOUT-BRANCH-CLEANUP (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-TOPOLOGY-ROLE-SLOTS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-SETUP-PROCESS-VIEW (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-TWO-TANK-COUPLING-COP (stage in-progress): no branch pushed yet, so nothing to fetch
