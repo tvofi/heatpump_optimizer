@@ -290,6 +290,7 @@
         "menu_options": {
           "quick_setup": "Quick setup (recommended)",
           "assistant_setup": "AI setup assistant",
+          "assistant_setup_ai_task": "AI setup assistant with an AI Task entity",
           "temperature": "Continue setup",
           "finish_now": "Finish setup now"
         }
@@ -387,6 +388,18 @@
         "data_description": {
           "assistant_answer": "Copy the prompt above into your AI assistant, paste its hpo-suggest/1 JSON reply here (at most 12 items), and submit to pre-fill Quick setup. Leave empty to go back."
         }
+      },
+      "assistant_setup_ai_task": {
+        "title": "AI setup assistant via an entity",
+        "description": "Suggestions may be wrong. You review every value on the next step before anything is saved. Home Assistant sends the text shown here and the description you type to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention. Comfort and hot-water temperatures are never proposed.\n\n{summary}",
+        "data": {
+          "assistant_notes": "Describe your house (optional)",
+          "ai_task_entity": "AI Task entity"
+        },
+        "data_description": {
+          "assistant_notes": "Free text added to the prompt above, for example floors, heated area, emitters. Not stored.",
+          "ai_task_entity": "Home Assistant sends the text shown here and the description you type to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention. Leave empty to go back."
+        }
       }
     },
     "error": {
@@ -411,7 +424,9 @@
       "prefill_device_unreadable": "That device could not be read. Its integration has no mapping here yet, or none of its entities holds a value. Leave the device empty to skip the pre-fill and continue setup; the Modbus package prefix route is on the options page, under Pre-fill from a heat pump device.",
       "heat_curve_entity_in_use": "The heat-curve offset entity is already written by the optimizer for another purpose (a set-point, the valve, the compressor or the mode). Choose a different entity for one of them.",
       "assistant_bad_format": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back.",
-      "assistant_too_many": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again."
+      "assistant_too_many": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again.",
+      "assistant_ai_task_unavailable": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
+      "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant."
     },
     "abort": {
       "already_configured": "This integration is already set up.",
@@ -647,6 +662,15 @@
     },
     "assistant_too_many": {
       "message": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again."
+    },
+    "assistant_one_source": {
+      "message": "Fill either the reply field or the AI Task entity, not both."
+    },
+    "assistant_ai_task_unavailable": {
+      "message": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant."
+    },
+    "assistant_ai_task_failed": {
+      "message": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant."
     }
   },
   "options": {
@@ -1835,6 +1859,7 @@
         "description": "{stage_banner}\n\nSuggestions may be wrong, and every change is yours to review before anything is saved. When copying and pasting, only the redacted configuration brief leaves Home Assistant to whichever assistant you paste it into. Comfort and hot-water temperatures are never proposed.\n\n{summary}",
         "data": {
           "assistant_answer": "Assistant JSON reply",
+          "ai_task_entity": "AI Task entity",
           "after_save": "After saving",
           "dhw_daily_consumption": "Hot water used per day",
           "dhw_cooling_rate": "Tank heat loss (learned)",
@@ -1889,6 +1914,7 @@
         },
         "data_description": {
           "assistant_answer": "Copy the prompt above into your AI assistant, paste its hpo-suggest/1 JSON reply here (at most 12 items), and submit to review each proposed change. Leave empty to go back.",
+          "ai_task_entity": "Instead of pasting, pick an AI Task entity to ask directly. Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention. Fill either this or the reply field, not both.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next.",
           "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
           "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours.",
@@ -2002,7 +2028,10 @@
       "pv_forecast_no_unit": "That forecast series has no recognised power or energy unit (W, kW, MW, mW, Wh, kWh or MWh). Set forecast_unit or unit_of_measurement on the sensor.",
       "assistant_bad_format": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back.",
       "assistant_too_many": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again.",
-      "assistant_brief_failed": "Could not build the tuning brief for this configuration; verify stored values and try again."
+      "assistant_brief_failed": "Could not build the tuning brief for this configuration; verify stored values and try again.",
+      "assistant_one_source": "Fill either the reply field or the AI Task entity, not both.",
+      "assistant_ai_task_unavailable": "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
+      "assistant_ai_task_failed": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant."
     },
     "abort": {
       "factory_reset_done": "Reset done. The integration has reloaded and is planning again. To undo the reset, run the Restore learned snapshot action.",
@@ -3322,7 +3351,11 @@
         },
         "answer": {
           "name": "Assistant reply",
-          "description": "The assistant's hpo-suggest/1 JSON response (up to 12 setting items)."
+          "description": "The assistant's hpo-suggest/1 JSON response (up to 12 setting items). Give exactly one of answer and ai_task_entity."
+        },
+        "ai_task_entity": {
+          "name": "AI Task entity",
+          "description": "Ask this AI Task entity instead of passing an answer. Give exactly one of answer and ai_task_entity. Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention."
         },
         "stage": {
           "name": "Stage for Configure",

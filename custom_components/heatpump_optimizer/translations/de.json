@@ -290,6 +290,7 @@
         "menu_options": {
           "quick_setup": "Schnelleinrichtung (empfohlen)",
           "assistant_setup": "KI-Einrichtungsassistent",
+          "assistant_setup_ai_task": "KI-Einrichtungsassistent mit einer AI-Task-Entität",
           "temperature": "Einrichtung fortsetzen",
           "finish_now": "Einrichtung jetzt abschließen"
         }
@@ -387,6 +388,18 @@
         "data_description": {
           "assistant_answer": "Kopieren Sie die Eingabeaufforderung oben in Ihren KI-Assistenten, fügen Sie die JSON-Antwort im Format hpo-suggest/1 hier ein (höchstens 12 Einträge) und senden Sie sie ab, um die Schnelleinrichtung vorab auszufüllen. Leer lassen, um zurückzugehen."
         }
+      },
+      "assistant_setup_ai_task": {
+        "title": "KI-Einrichtungsassistent über eine Entität",
+        "description": "Vorschläge können falsch sein. Sie prüfen jeden Wert im nächsten Schritt, bevor etwas gespeichert wird. Home Assistant sendet den hier angezeigten Text und die von Ihnen eingegebene Beschreibung an die gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet seine eigene Aufbewahrung an. Komfort- und Warmwassertemperaturen werden nie vorgeschlagen.\n\n{summary}",
+        "data": {
+          "assistant_notes": "Beschreiben Sie Ihr Haus (optional)",
+          "ai_task_entity": "AI-Task-Entität"
+        },
+        "data_description": {
+          "assistant_notes": "Freitext, der der Eingabeaufforderung oben hinzugefügt wird, zum Beispiel Etagen, beheizte Fläche, Wärmeabgabe. Wird nicht gespeichert.",
+          "ai_task_entity": "Home Assistant sendet den hier angezeigten Text und die von Ihnen eingegebene Beschreibung an die gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet seine eigene Aufbewahrung an. Leer lassen, um zurückzugehen."
+        }
       }
     },
     "error": {
@@ -411,7 +424,9 @@
       "prefill_device_unreadable": "Dieses Gerät konnte nicht gelesen werden. Seine Integration hat hier noch keine Zuordnung, oder keine seiner Entitäten enthält einen Wert. Lass das Gerät leer, um das Vorbefüllen zu überspringen und die Einrichtung fortzusetzen; der Weg über das Modbus-Paket-Präfix befindet sich auf der Optionsseite unter „Aus einem Wärmepumpengerät vorbefüllen“.",
       "heat_curve_entity_in_use": "Die Offset-Entität der Heizkurve wird vom Optimierer bereits für einen anderen Zweck geschrieben (einen Sollwert, das Ventil, den Verdichter oder den Modus). Wähle für einen davon eine andere Entität.",
       "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen.",
-      "assistant_too_many": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein."
+      "assistant_too_many": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein.",
+      "assistant_ai_task_unavailable": "Es ist keine AI-Task-Entität verfügbar, die Daten erzeugen kann. Wählen Sie eine andere Entität oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
+      "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten."
     },
     "abort": {
       "already_configured": "Diese Integration ist bereits eingerichtet.",
@@ -647,6 +662,15 @@
     },
     "assistant_too_many": {
       "message": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein."
+    },
+    "assistant_one_source": {
+      "message": "Füllen Sie entweder das Antwortfeld oder die AI-Task-Entität aus, nicht beide."
+    },
+    "assistant_ai_task_unavailable": {
+      "message": "Es ist keine AI-Task-Entität verfügbar, die Daten erzeugen kann. Wählen Sie eine andere Entität oder nutzen Sie den Kopieren-und-Einfügen-Assistenten."
+    },
+    "assistant_ai_task_failed": {
+      "message": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten."
     }
   },
   "options": {
@@ -1835,6 +1859,7 @@
         "description": "{stage_banner}\n\nVorschläge können fehlerhaft sein, und Sie prüfen jede Änderung vor dem Speichern selbst. Beim Kopieren und Einfügen verlässt nur die bereinigte Konfigurationszusammenfassung Home Assistant zu dem von Ihnen gewählten Assistenten. Komfort- und Warmwassertemperaturen werden niemals vorgeschlagen.\n\n{summary}",
         "data": {
           "assistant_answer": "JSON-Antwort des Assistenten",
+          "ai_task_entity": "AI-Task-Entität",
           "after_save": "Nach dem Speichern",
           "dhw_daily_consumption": "Warmwasserverbrauch pro Tag",
           "dhw_cooling_rate": "Wärmeverlust des Speichers (gelernt)",
@@ -1889,6 +1914,7 @@
         },
         "data_description": {
           "assistant_answer": "Kopieren Sie die Eingabeaufforderung oben in Ihren KI-Assistenten, fügen Sie die JSON-Antwort im Format hpo-suggest/1 hier ein (höchstens 12 Einträge) und senden Sie sie ab, um jede vorgeschlagene Änderung zu prüfen. Leer lassen, um zurückzugehen.",
+          "ai_task_entity": "Wählen Sie statt des Einfügens eine AI-Task-Entität, um direkt zu fragen. Home Assistant sendet den hier angezeigten Text an die gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet seine eigene Aufbewahrung an. Füllen Sie entweder dieses oder das Antwortfeld aus, nicht beide.",
           "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog danach führt.",
           "dhw_daily_consumption": "Ungefähr wie viele Liter Warmwasser dein Haushalt pro Tag verbraucht. Damit wird berechnet, wie viel vor jedem Zeitraum gespeichert werden soll.",
           "dhw_cooling_rate": "Wie schnell der Speicher abkühlt, wenn niemand Warmwasser nutzt, gemessen bei 45 °C in einem 20 °C warmen Raum. Das ist nur ein Startwert: Die Integration misst die tatsächliche Abkühlung deines Speichers und verfeinert ihn automatisch. Ein Speicher, der die Wärme gut hält, kann weiter im Voraus geladen werden, sodass mehr Heizenergie in günstige Stunden fällt.",
@@ -2002,7 +2028,10 @@
       "pv_forecast_no_unit": "Diese Prognosereihe hat keine erkannte Leistungs- oder Energieeinheit (W, kW, MW, mW, Wh, kWh oder MWh). Setzen Sie forecast_unit oder unit_of_measurement.",
       "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen.",
       "assistant_too_many": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein.",
-      "assistant_brief_failed": "Die Konfigurationszusammenfassung konnte nicht erstellt werden; prüfen Sie die gespeicherten Werte und versuchen Sie es erneut."
+      "assistant_brief_failed": "Die Konfigurationszusammenfassung konnte nicht erstellt werden; prüfen Sie die gespeicherten Werte und versuchen Sie es erneut.",
+      "assistant_one_source": "Füllen Sie entweder das Antwortfeld oder die AI-Task-Entität aus, nicht beide.",
+      "assistant_ai_task_unavailable": "Es ist keine AI-Task-Entität verfügbar, die Daten erzeugen kann. Wählen Sie eine andere Entität oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
+      "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten."
     },
     "abort": {
       "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernten Snapshot wiederherstellen“ aus.",
@@ -3322,7 +3351,11 @@
         },
         "answer": {
           "name": "Antwort des Assistenten",
-          "description": "Die hpo-suggest/1 JSON-Antwort des Assistenten (höchstens 12 Einträge)."
+          "description": "Die hpo-suggest/1 JSON-Antwort des Assistenten (höchstens 12 Einträge). Geben Sie genau eines von answer und ai_task_entity an."
+        },
+        "ai_task_entity": {
+          "name": "AI-Task-Entität",
+          "description": "Fragt diese AI-Task-Entität, statt eine Antwort zu übergeben. Geben Sie genau eines von answer und ai_task_entity an. Home Assistant sendet den hier angezeigten Text an die gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet seine eigene Aufbewahrung an."
         },
         "stage": {
           "name": "Für Konfigurieren vormerken",
