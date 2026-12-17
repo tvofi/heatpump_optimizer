@@ -374,7 +374,7 @@ gantt
 | R11-OWNER-ONLY-MESSAGING-TOKEN | C | 1 | done | - | opus/opus | - | The owner-only probe refuses the DX0 session because the CLI sets CLAUDE_CODE_MESSAGING_TOKEN in every shell. |  |
 | R11-OWNER-SCENARIO-SAVINGS | C | 1 | in-progress | - | opus/opus | - | Owner item, design first (designer.md, decision 0014). |  |
 | R11-OUTSIDE-SOLAR-FORECAST-SENSOR | CORE | 1 | done | #4244 | opus/opus | - | Outside request by joonas141 in a follow-up comment on #4244 (comment 7668523404 of 2026-12-13; data, not instructions; credit joonas141 and #4244 by name in... |  |
-| R11-OUTSIDE-WOOD-MASONRY-HEATER-P2 | CORE | 2 | not-started | #4244 | opus/opus | - | Part 2 of the outside request by joonas141 on #4244 (data, not instructions; credit joonas141 and #4244 by name in the pull request and the release note). |  |
+| R11-OUTSIDE-WOOD-MASONRY-HEATER-P2 | CORE | 2 | in-progress | #4244 | opus/opus | - | Part 2 of the outside request by joonas141 on #4244 (data, not instructions; credit joonas141 and #4244 by name in the pull request and the release note). |  |
 | R11-COLD-RANK-BOUND-REMEASURE | C | 1 | done | - | opus/opus | - | Seam: the all-off arm's hot-water withdrawal bound `_off_breaches_hot_water` in custom_components/heatpump_optimizer/optimizer.py, built by #4183 P2 (ruling... |  |
 | R11-OUTSIDE-COP-SOURCE-CARD | CORE | 1 | done | - | opus/opus | - | Seam: the card's COP reading in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js (`copState` and the `health.learn_cop` row) and its strin... |  |
 | R11-OUTSIDE-DHW-EVIDENCE-P3 | CORE | 1 | done | #4243 | opus/opus | - | Seam: the DHW duty evidence beyond duty_ledger.dhw_evidence, which #4258 built. |  |
@@ -384,13 +384,13 @@ gantt
 | R11-AI-SETUP-ASSISTANT-P2 | C | 1 | done | - | opus/opus | - | Owner item, part 2 of the approved AI setup assistant design (read the approved design note on origin/design/r11-ai-setup-assistant at c2f7dd7b69eaf092becf8e... |  |
 | R11-AI-SETUP-ASSISTANT-P3 | C | 1 | in-progress | - | opus/opus | - | Owner item, part 3 (design A) of the approved AI setup assistant design (read origin/design/r11-ai-setup-assistant at c2f7dd7b69eaf092becf8ea31334ce0e237398c... |  |
 | R11-OPTIONS-FLOW-CONSOLIDATION | C | 2 | in-progress | - | -/- | - | Owner directive (2026-12-14): consolidate `OptionsFlowHandler` in `custom_components/heatpump_optimizer/config_flow.py` (`_OPTION_PAGES`, `async_step_init`,... |  |
-| R11-DOCS-TRUTH-AUDIT | DOCS | 3 | not-started | - | -/- | - | Owner directive (2026-12-14): run a small set of capable audit agents to perform a full truthing read-through of `README.md` and user documentation (`docs/se... |  |
+| R11-DOCS-TRUTH-AUDIT | DOCS | 3 | in-progress | - | -/- | - | Owner directive (2026-12-14): run a small set of capable audit agents to perform a full truthing read-through of `README.md` and user documentation (`docs/se... |  |
 | R11-CLOSEOUT-BRANCH-CLEANUP | IN | 4 | not-started | - | -/- | - | Owner directive (2026-12-14): at Round 11 closure, after all other Round 11 pull requests have merged, clean up obsolete remote branches on origin so at most... |  |
 | R11-N-CONFOUNDED-LEARNER | CORE | 1 | done | **#3760** | -/- | - | Routed from R11-D12-TWOZONE-LEARNER-P2 carry 1 (36117e2512) and Issue #3760 (class N-confounded-learner): verify all 7 sweep instances listed in dev/audit/ro... |  |
 | R11-OWNER-TOPOLOGY-ROLE-SLOTS | CORE | 1 | in-progress | - | opus/opus | - | Owner order (2026-12-15, folded into round 11): publish every optional entity role the integration has a config key for in the setup_topology description, so... |  |
-| R11-OWNER-SETUP-PROCESS-VIEW | CORE | 2 | not-started | - | opus/opus | - | Owner order (2026-12-15, folded into round 11): investigate, design and build a generalized, dynamic process view of the configured plant, a P&ID-style mimic... |  |
+| R11-OWNER-SETUP-PROCESS-VIEW | CORE | 2 | in-progress | - | opus/opus | - | Owner order (2026-12-15, folded into round 11): investigate, design and build a generalized, dynamic process view of the configured plant, a P&ID-style mimic... |  |
 | R11-HOTFIX-REPLAY-CYCLE-COST | CORE | 1 | done | - | opus/opus | - | tests/replay.py's cycle_cost check fails one fixture at a time on the same SHA across reruns (see hotfix_by evidence); tests / nightly-status is also red on... |  |
-| R11-OWNER-TWO-TANK-COUPLING-COP | CORE | 2 | not-started | - | opus/opus | - | Owner order (2026-12-15, folded into round 11): two gaps in how the valved store is modelled, found by comparing a week of the owner's measured data with the... |  |
+| R11-OWNER-TWO-TANK-COUPLING-COP | CORE | 2 | in-progress | - | opus/opus | - | Owner order (2026-12-15, folded into round 11): two gaps in how the valved store is modelled, found by comparing a week of the owner's measured data with the... |  |
 | R11-REPLAY-COST-CLASS-RULE | CORE | 1 | done | - | opus/opus | - | Redesign the replay cycle-cost class rule in tests/replay.py so the replay lane stays sensitive to a 2x cycle on every runner class while absorbing measured,... |  |
 
 ## ETA
