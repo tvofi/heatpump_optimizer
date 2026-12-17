@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:OptionsAssistantMixin.async_step_assistant GUARD_OFF 5a0235ab",
-  "killed_by": "tests/assistant.py",
-  "old": "        if not answer:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}
