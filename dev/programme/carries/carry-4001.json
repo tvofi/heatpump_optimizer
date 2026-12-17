@@ -1,0 +1,23 @@
+{
+  "_comment": [
+    "Carry destination for #4001 seams R11-OUTSIDE-HYBRID-SOURCE-P5 found outside its files. Shape: dev/governance/rules/finding-propagation.md; linted by tools/policy/brief_lint.mjs."
+  ],
+  "issue": 4001,
+  "stage": "the next fix of #4001's plan-step pump-heat pricing (wood fuel view and the chart's hot-water heat price)",
+  "carries": [
+    {
+      "from": "R11-OUTSIDE-HYBRID-SOURCE-P5 (handoff/r11-outside-hybrid-source-p5-1217): heat_price.space_heat_cops became the one COP the hybrid sensor and the chart's space heat price read",
+      "effect": "invalidates",
+      "control": "Measured at that head: wood_fuel.wood_fuel_from_parts prices pump heat at thermal_model compute_cop(outdoor) with no flow temperature and no humidity. With mixing_valve_mode manual (throttling), a 750 l buffer, outdoor [-2,-3,-4,-5] C and tank trajectory [34,36,35,33,32] C it reads [2.7125, 2.625, 2.5375, 2.45] where heat_price.space_cops reads [2.7125, 2.566, 2.5375, 2.45]. The null control is mixing_valve_mode none, where both read [2.7125, 2.625, 2.5375, 2.45].",
+      "remeasure": "The figures are snapshots at that head. Re-run the same comparison at your merge base: build ThermalParameters.from_config for a throttling and a non-throttling valve mode, then compare wood_fuel's compute_cop(outdoor) against heat_price.space_cops on one tank trajectory.",
+      "brief": "Route wood_fuel_from_parts's COP through heat_price.space_heat_cops, the solve's space_cop derated at the planned draw, so the wood view and the hybrid sensor price pump heat alike. Claim any wood golden that moves, and pin agreement with a step on which the cheaper fuel flips."
+    },
+    {
+      "from": "R11-OUTSIDE-HYBRID-SOURCE-P5 (handoff/r11-outside-hybrid-source-p5-1217)",
+      "effect": "narrows",
+      "control": "At that head the chart's space heat price is derated at the plan's total draw (plan_partload), while its hot-water heat price stays at the bare dhw_cop. dhw_charges derates hot-water heat at the hot-water level alone (heat_per_cop_kw(params, level)), not the total draw. The two series diverge only where cop_partload_derate > 0 (DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE is 0.0, under which both are bare).",
+      "remeasure": "Re-read heat_price.space_heat_cops, the coordinator's heat_prices call and dhw_charges at your merge base before deciding.",
+      "brief": "Decide which draw prices the hot-water heat the chart publishes: the hot-water level that dhw_charges uses, or the total draw that plan_partload uses. Derate dhw_cop to match, and pin it with a test at derate 0.2 that fails on the bare price."
+    }
+  ]
+}
