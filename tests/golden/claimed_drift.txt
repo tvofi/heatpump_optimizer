@@ -1,3 +1,7 @@
+# R11-OWNER-SETUP-PROCESS-VIEW P1: ADD-ONLY, base -> head. setup_topology gains
+# the `plant` key (describe_setup's parts, ports and pipes), config-derived, on
+# both plan sensors' copies of the same six coordinator captures; spliced into
+# the committed files with every pre-existing leaf unchanged (0 moved).
 # Scenarios this branch deliberately moves, one name per line, reason after
 # the hash. env_drift.py prints their diffs but does not fail on them; a
 # stale claim (a listed scenario that did not move) DOES fail, so entries
@@ -67,12 +71,12 @@
 # v10.4.14: second heat source sensor with diagnostics, summary and heat-price series. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-coord_all_features  # setup_topology.slots 18 -> 28 entries, added slots empty
-coord_dhw  # setup_topology.slots 14 -> 24 entries, added slots empty
-coord_grid_fee  # setup_topology.slots 13 -> 22 entries, added slots empty
-coord_minimal  # setup_topology.slots 13 -> 22 entries, added slots empty
-coord_pv_forecast_sensor  # setup_topology.slots 13 -> 22 entries, added slots empty
-coord_two_zone  # setup_topology.slots 15 -> 24 entries, added slots empty
+coord_all_features  # setup_topology.slots 18 -> 28 entries, added slots empty; setup_topology.plant added
+coord_dhw  # setup_topology.slots 14 -> 24 entries, added slots empty; setup_topology.plant added
+coord_grid_fee  # setup_topology.slots 13 -> 22 entries, added slots empty; setup_topology.plant added
+coord_minimal  # setup_topology.slots 13 -> 22 entries, added slots empty; setup_topology.plant added
+coord_pv_forecast_sensor  # setup_topology.slots 13 -> 22 entries, added slots empty; setup_topology.plant added
+coord_two_zone  # setup_topology.slots 15 -> 24 entries, added slots empty; setup_topology.plant added
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the

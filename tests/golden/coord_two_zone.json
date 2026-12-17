@@ -137,6 +137,7 @@
   "dhw_idle_min_temperature": 20.0,
   "dhw_in_demand_window": false,
   "dhw_inlet_temperature": 10.0,
+  "dhw_legionella_cycle_active": true,
   "dhw_legionella_due_in_hours": null,
   "dhw_legionella_enabled": true,
   "dhw_min_temperature": 45.0,
@@ -547,8 +548,7 @@
    "show_whatif": false,
    "slots": [],
    "type": null
-  },
-  "dhw_legionella_cycle_active": true
+  }
  },
  "forecast_outdoor": [
   -5.0,
@@ -1517,6 +1517,7 @@
       }
      ],
      "dhw": false,
+     "dhw_source": "tank",
      "dhw_wood_coil": false,
      "dhw_wood_coil_configured": false,
      "edges": [
@@ -1535,6 +1536,159 @@
      ],
      "language": "en",
      "layout": "no_valve",
+     "plant": {
+      "estimate": {
+       "cop_nominal": 3.5,
+       "emitter_design_delta_t_k": 15.0,
+       "max_electrical_power_kw": 5.0,
+       "radiator_power_fraction": 0.4,
+       "water_cp_kj_per_kg_k": 4.184369,
+       "water_kg_per_l": 0.998
+      },
+      "junctions": [
+       {
+        "id": "j_supply_buffer_tank",
+        "side": "supply"
+       },
+       {
+        "id": "j_return_buffer_tank",
+        "side": "return"
+       }
+      ],
+      "meter_leg": "a",
+      "parts": [
+       {
+        "id": "heat_pump",
+        "kind": "heat_pump",
+        "ports": [
+         "out",
+         "in"
+        ]
+       },
+       {
+        "id": "buffer_tank",
+        "kind": "buffer",
+        "ports": [
+         "supply",
+         "return"
+        ],
+        "presence": "absent"
+       },
+       {
+        "emitter": null,
+        "id": "upper_zone",
+        "kind": "zone",
+        "ports": [
+         "in",
+         "out"
+        ]
+       },
+       {
+        "emitter": null,
+        "id": "lower_zone",
+        "kind": "zone",
+        "ports": [
+         "in",
+         "out"
+        ]
+       },
+       {
+        "id": "pump_space",
+        "kind": "pump",
+        "ports": [
+         "in",
+         "out"
+        ],
+        "role": "space_circulation"
+       }
+      ],
+      "pipes": [
+       {
+        "edge": [
+         "heat_pump",
+         "buffer_tank"
+        ],
+        "from_port": "heat_pump.out",
+        "side": "supply",
+        "to_port": "buffer_tank.supply",
+        "via": []
+       },
+       {
+        "edge": [
+         "heat_pump",
+         "buffer_tank"
+        ],
+        "from_port": "buffer_tank.return",
+        "side": "return",
+        "to_port": "heat_pump.in",
+        "via": []
+       },
+       {
+        "edge": [
+         "buffer_tank",
+         "upper_zone"
+        ],
+        "from_port": "buffer_tank.supply",
+        "side": "supply",
+        "to_port": "j_supply_buffer_tank",
+        "via": [
+         "pump_space"
+        ]
+       },
+       {
+        "edge": [
+         "buffer_tank",
+         "upper_zone"
+        ],
+        "from_port": "j_return_buffer_tank",
+        "side": "return",
+        "to_port": "buffer_tank.return",
+        "via": []
+       },
+       {
+        "edge": [
+         "buffer_tank",
+         "upper_zone"
+        ],
+        "from_port": "j_supply_buffer_tank",
+        "side": "supply",
+        "to_port": "upper_zone.in",
+        "via": []
+       },
+       {
+        "edge": [
+         "buffer_tank",
+         "upper_zone"
+        ],
+        "from_port": "upper_zone.out",
+        "side": "return",
+        "to_port": "j_return_buffer_tank",
+        "via": []
+       },
+       {
+        "edge": [
+         "buffer_tank",
+         "lower_zone"
+        ],
+        "from_port": "j_supply_buffer_tank",
+        "side": "supply",
+        "to_port": "lower_zone.in",
+        "via": []
+       },
+       {
+        "edge": [
+         "buffer_tank",
+         "lower_zone"
+        ],
+        "from_port": "lower_zone.out",
+        "side": "return",
+        "to_port": "j_return_buffer_tank",
+        "via": []
+       }
+      ],
+      "rooms": [],
+      "templates": {}
+     },
      "positions": {},
      "sensor_gaps": [
       {
@@ -1747,8 +1901,7 @@
      "wood": {
       "present": false,
       "volume_l": 500.0
-     },
-     "dhw_source": "tank"
+     }
     },
     "wood_fuel": {
      "cheaper": false,
@@ -2464,6 +2617,7 @@
       }
      ],
      "dhw": false,
+     "dhw_source": "tank",
      "dhw_wood_coil": false,
      "dhw_wood_coil_configured": false,
      "edges": [
@@ -2482,6 +2636,159 @@
      ],
      "language": "en",
      "layout": "no_valve",
+     "plant": {
+      "estimate": {
+       "cop_nominal": 3.5,
+       "emitter_design_delta_t_k": 15.0,
+       "max_electrical_power_kw": 5.0,
+       "radiator_power_fraction": 0.4,
+       "water_cp_kj_per_kg_k": 4.184369,
+       "water_kg_per_l": 0.998
+      },
+      "junctions": [
+       {
+        "id": "j_supply_buffer_tank",
+        "side": "supply"
+       },
+       {
+        "id": "j_return_buffer_tank",
+        "side": "return"
+       }
+      ],
+      "meter_leg": "a",
+      "parts": [
+       {
+        "id": "heat_pump",
+        "kind": "heat_pump",
+        "ports": [
+         "out",
+         "in"
+        ]
+       },
+       {
+        "id": "buffer_tank",
+        "kind": "buffer",
+        "ports": [
+         "supply",
+         "return"
+        ],
+        "presence": "absent"
+       },
+       {
+        "emitter": null,
+        "id": "upper_zone",
+        "kind": "zone",
+        "ports": [
+         "in",
+         "out"
+        ]
+       },
+       {
+        "emitter": null,
+        "id": "lower_zone",
+        "kind": "zone",
+        "ports": [
+         "in",
+         "out"
+        ]
+       },
+       {
+        "id": "pump_space",
+        "kind": "pump",
+        "ports": [
+         "in",
+         "out"
+        ],
+        "role": "space_circulation"
+       }
+      ],
+      "pipes": [
+       {
+        "edge": [
+         "heat_pump",
+         "buffer_tank"
+        ],
+        "from_port": "heat_pump.out",
+        "side": "supply",
+        "to_port": "buffer_tank.supply",
+        "via": []
+       },
+       {
+        "edge": [
+         "heat_pump",
+         "buffer_tank"
+        ],
+        "from_port": "buffer_tank.return",
+        "side": "return",
+        "to_port": "heat_pump.in",
+        "via": []
+       },
+       {
+        "edge": [
+         "buffer_tank",
+         "upper_zone"
+        ],
+        "from_port": "buffer_tank.supply",
+        "side": "supply",
+        "to_port": "j_supply_buffer_tank",
+        "via": [
+         "pump_space"
+        ]
+       },
+       {
+        "edge": [
+         "buffer_tank",
+         "upper_zone"
+        ],
+        "from_port": "j_return_buffer_tank",
+        "side": "return",
+        "to_port": "buffer_tank.return",
+        "via": []
+       },
+       {
+        "edge": [
+         "buffer_tank",
+         "upper_zone"
+        ],
+        "from_port": "j_supply_buffer_tank",
+        "side": "supply",
+        "to_port": "upper_zone.in",
+        "via": []
+       },
+       {
+        "edge": [
+         "buffer_tank",
+         "upper_zone"
+        ],
+        "from_port": "upper_zone.out",
+        "side": "return",
+        "to_port": "j_return_buffer_tank",
+        "via": []
+       },
+       {
+        "edge": [
+         "buffer_tank",
+         "lower_zone"
+        ],
+        "from_port": "j_supply_buffer_tank",
+        "side": "supply",
+        "to_port": "lower_zone.in",
+        "via": []
+       },
+       {
+        "edge": [
+         "buffer_tank",
+         "lower_zone"
+        ],
+        "from_port": "lower_zone.out",
+        "side": "return",
+        "to_port": "j_return_buffer_tank",
+        "via": []
+       }
+      ],
+      "rooms": [],
+      "templates": {}
+     },
      "positions": {},
      "sensor_gaps": [
       {
@@ -2694,8 +3001,7 @@
      "wood": {
       "present": false,
       "volume_l": 500.0
-     },
-     "dhw_source": "tank"
+     }
     },
     "wood_fuel": {
      "cheaper": false,
