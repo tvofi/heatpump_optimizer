@@ -4,3 +4,4 @@
 1797541857 HB alive
 1797542117 CKPT entities union proven; structure/features_model/golden/prepr green; running mutation re-proofs snapshot 42fd2ca44731
 1797542461 HB alive
+1797542758 DONE handoff 08511a78: merged origin/main into #4330, entities.py union, scoped prepr clean
