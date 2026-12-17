@@ -1,3 +1,4 @@
 1797490677 INIT r11-options-flow-consolidation-4324-a5-1217
 1797490686 HB alive
 1797490817 CKPT fix committed f0e1b8f857 snapshot 513e5ef49ef9
+1797490989 CKPT entities proof runs + card regen in flight snapshot e924c15ed4da
