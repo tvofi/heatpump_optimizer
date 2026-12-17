@@ -10,11 +10,12 @@ sensor.MonthlySavingsSensor. Prints each check, then
 
   RESULT checks=<checks run> failed=<checks failed>
 
-EXPECTED RESULT checks=7
+EXPECTED RESULT checks=8
 EXPECTED RESULT failed=0
 
 Perturbation: point CUSTOM_COMPONENTS_DIR at a `git archive` of the merge
-base's custom_components; six checks fail, the unchanged-basis control holds.
+base's custom_components; it exits 1, its checks failing until the
+block reaches ``ledger.savings_wait_reason``, which the base lacks.
 """
 import os
 import sys

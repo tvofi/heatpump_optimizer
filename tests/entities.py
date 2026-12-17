@@ -14489,7 +14489,8 @@ R.check(
     and _sav_change.native_value == _sav_ok.native_value
     and _sav_rows_change[0]["old_basis"] and _sav_rows_change[0]["savings_sek"] is None
     and _sav_plain.native_value is not None and _sav_plain.native_value > 0
-    and _sav_plain.extra_state_attributes.get("waiting_for") is None,
+    and _sav_plain.extra_state_attributes.get("waiting_for") is None
+    and _sav_ledger_mod.savings_wait_reason(_sav_rows_ok) is None,
     f"{_sav_ok.native_value!r} / {_sav_restart.native_value!r} / {_sav_change.native_value!r} "
     f"/ {_sav_plain.native_value!r}",
 )
@@ -14502,6 +14503,13 @@ R.check(
     repr(_sav_roll.extra_state_attributes.get("waiting_for")),
 )
 
+_sav_fresh = sensor.MonthlySavingsSensor(FakeCoordinator({**DATA, "savings_months": []}), ENTRY)
+R.check(
+    "MonthlySavingsSensor is unavailable on a fresh install, waiting for settled_savings_month",
+    not _sav_fresh.available and _sav_fresh.native_value is None
+    and _sav_fresh.extra_state_attributes.get("waiting_for") == "settled_savings_month",
+    repr(_sav_fresh.extra_state_attributes.get("waiting_for")),
+)
 # <<< R11-MONTHLY-SAVINGS
 
 # The census the fact needs (sweep-P2 F18). Every waits-for-evidence sensor
