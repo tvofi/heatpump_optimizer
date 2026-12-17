@@ -21,10 +21,14 @@ tree's `standards_scorecard.write_blocks_in`, read by AST (its module imports a
       a blank one, which the original's `\s+` read as indented by the blank
       line's newline (a YAML block ends there).
   TIME <site> <old|new> n=<n> s=<seconds>
-      the pathological input at two sizes; old superlinear, new linear.
-  RESULT real_mismatches=<n> corpus_unclassified=<n>
+      the pathological input at two sizes, each in a forked child killed past
+      LIMIT_S; old superlinear for #78 (exponential) and #82 (quadratic).
+  RESULT real_mismatches=<n> corpus_unclassified=<n> over_ceiling_old=<n> over_ceiling_new=<n>
+      over_ceiling counts #78 and #82 whose larger input took over CEIL_S;
+      exit 1 on any mismatch, any unclassified, or any over_ceiling_new.
 
-EXPECTED (tolerance: exact): real_mismatches=0 corpus_unclassified=0. Perturbation: restore any original pattern in the
+EXPECTED (tolerance: exact): real_mismatches=0 corpus_unclassified=0
+over_ceiling_old=2 over_ceiling_new=0. Perturbation: restore any original pattern in the
 tree and its TIME new line grows like its old line.
 """
 from __future__ import annotations
@@ -38,6 +42,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+CEIL_S = 0.25  # a rewrite's larger pathological input; measured ~0.003 s at most
+LIMIT_S = 10.0
 
 BASE = "99d5cea938fce3eb7836ee9f6c272274def7d642"  # main before the rewrites
 SITES = {  # site -> (file, a substring only that site's pattern literal holds)
@@ -143,20 +149,46 @@ def main() -> int:
         print(f"CORPUS {k} size={len(items)} mismatches={len(bad)} stated_class={len(bad) - len(loose)} "
               f"unclassified={len(loose)}" + (f" first={loose[0]!r}" if loose else ""))
 
+    # #80 and #81 time linear before and after (no superlinear input found), so only
+    # #78 and #82 are held to the ceiling; their originals' lines are its null control.
     patho = {
-        "78": (lambda n: "/Antigravity.app/Contents/Frameworks/" + "//" * n + "!", (12, 16), (4000, 8000)),
+        "78": (lambda n: "/Antigravity.app/Contents/Frameworks/" + "//" * n + "!", (14, 18), (4000, 8000)),
         "80": (lambda n: " node -x" * n + "!", (2000, 4000), (2000, 4000)),
         "81": (lambda n: git81 + " a \\\n" * n + "!", (2000, 4000), (2000, 4000)),
-        "82": (lambda n: " permissions:\n" * n + "x", (2000, 4000), (2000, 4000)),
+        "82": (lambda n: " permissions:\n" * n + "x", (4000, 8000), (4000, 8000)),
     }
+    over = {"old": 0, "new": 0}
     for k, (gen, n_old, n_new) in patho.items():
         for side, fn, ns in (("old", old[k], n_old), ("new", new[k], n_new)):
             for n in ns:
-                t0 = time.perf_counter()
-                fn(gen(n))
-                print(f"TIME {k} {side} n={n} s={time.perf_counter() - t0:.4f}")
-    print(f"RESULT real_mismatches={real_mis} corpus_unclassified={cor_mis}")
-    return 0
+                secs = _timed(fn, gen(n))
+                print(f"TIME {k} {side} n={n} s=" + (f"{secs:.4f}" if secs is not None else f">{LIMIT_S}"))
+            if k in ("78", "82") and (secs is None or secs > CEIL_S):
+                over[side] += 1
+    print(f"RESULT real_mismatches={real_mis} corpus_unclassified={cor_mis} "
+          f"over_ceiling_old={over['old']} over_ceiling_new={over['new']}")
+    return 1 if real_mis or cor_mis or over["new"] else 0
+
+
+def _timed(fn, arg) -> "float | None":
+    """Seconds `fn(arg)` takes in a forked child, None past LIMIT_S (a reverted #78 never ends)."""
+    import multiprocessing
+    ctx = multiprocessing.get_context("fork")
+    out = ctx.Queue()
+
+    def run():
+        t0 = time.perf_counter()
+        fn(arg)
+        out.put(time.perf_counter() - t0)
+
+    child = ctx.Process(target=run)
+    child.start()
+    child.join(LIMIT_S)
+    if child.is_alive():
+        child.kill()
+        child.join()
+        return None
+    return out.get()
 
 
 if __name__ == "__main__":
