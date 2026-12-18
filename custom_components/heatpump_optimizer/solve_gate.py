@@ -100,7 +100,10 @@ def reads_ahead(published: Mapping[str, Any] | None, reading_ok: Mapping[str, bo
 
 def keep_first_solve_marker(published: Mapping[str, Any], payload: Payload) -> Payload:
     """``payload`` plus the first-solve marker ``published`` carries, unchanged."""
-    return {**payload, **{k: published[k] for k in FIRST_SOLVE_PENDING_KEYS if k in published}}  # type: ignore[typeddict-item]
+    if "first_solve_pending_since" not in published:
+        return payload
+    return {**payload, "first_solve_pending_since": published["first_solve_pending_since"],
+            "first_solve_pending_bound_s": published["first_solve_pending_bound_s"]}
 
 
 def gate_for(owner: Any) -> SolveGate:
