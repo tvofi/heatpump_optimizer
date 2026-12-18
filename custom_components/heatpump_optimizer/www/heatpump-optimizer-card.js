@@ -17697,10 +17697,10 @@ function processPlace(part) {
 
 /**
  * The plant as nodes and directed pipe segments. Each plant pipe becomes one
- * segment per hop through its via parts (a hop two pipes share is drawn
- * once); a boiler's loop through its host's back ports, the potable chain
- * from cold in to the taps, and on joined tanks the top pipe and the bottom
- * pipe's Ts are added from the plant's own parts and templates.
+ * segment per hop through its via parts, and a hop two pipes share is drawn
+ * once. The plant's own parts and templates add the rest: a boiler's loop
+ * through its host's back ports, the potable chain from cold in to the taps,
+ * and on joined tanks the top pipe and the bottom pipe's Ts.
  */
 function processNetwork(plant) {
   const parts = new Map(plant.parts.map((p) => [p.id, p]));
@@ -18213,9 +18213,9 @@ function processCross(a, b, c, d) {
 }
 
 /**
- * The text boxes, sized by the text they hold: each part's title (with the
- * longest status word its kind can show) inside its box's top band, or under
- * the box where its row says so, and its reading band inside the box.
+ * The text boxes, sized by the text they hold. A part's title sits in its
+ * box's top band, or under the box where its row says so. The longest status
+ * word its kind can show goes on the line below, and its readings inside.
  */
 function processLabelBoxes(plant, boxes) {
   const G = PROCESS_GRID;

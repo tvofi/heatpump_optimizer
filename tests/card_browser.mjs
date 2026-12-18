@@ -113,6 +113,11 @@ function gridStates(plan) {
     st[DEFAULT_DHW].attributes.dhw_windows = "06:00-08:30, 17:00-22:00";
     return st;
   };
+  // describe_setup's output for `cfg`, plant included, as the coordinator publishes it.
+  const processTopology = (cfg) => JSON.parse(execFileSync("python3", ["-c",
+    "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];"
+    + "from heatpump_optimizer.topology import describe_setup;print(json.dumps(describe_setup(json.loads(sys.argv[1]))))",
+    JSON.stringify(cfg)], { cwd: path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), encoding: "utf8" }));
   const setupStates = (topo, extra) => {
     const st = { ...planStates(plan), ...setupSensorStates(), ...(extra || {}) };
     st[DEFAULT_SPACE].attributes.setup_topology = topo;
@@ -298,6 +303,14 @@ function gridStates(plan) {
     S("away_return", { states: away({ sw: true }), steps: [["cardClick"]] }),
     S("away_status", { states: away({ resolved: true }), steps: [["cardClick"]] }),
     S("setup_two_tank", { states: setupStates(qaTopologies().twoTank), steps: [["cardClick"], ["page", "setup"]] }),
+    // The setup tab's Process mode (R11-OWNER-SETUP-PROCESS-VIEW): the owner's
+    // reference cell and the no-buffer cell, drawn from describe_setup's plant.
+    ...[["process_owner", { topology_layout: "two_tank_4way", two_zone_mode: "on", mixing_valve_mode: "manual",
+      wood_furnace_enabled: true, wood_tank_top_entity: "sensor.w", buffer_tank_volume: 300.0, dhw_enabled: true,
+      tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_wood_coil_enabled: true }],
+    ["process_no_buffer", { topology_layout: "no_valve", dhw_enabled: true }]].map(([name, cfg]) => S(name, {
+      states: setupStates(processTopology(cfg)),
+      steps: [["cardClick"], ["page", "setup"], ["clickSel", '[data-setup-view="process"]']] })),
     S("advisor_page", { states: advisor(), steps: [["cardClick"], ["page", "advisor"]] }),
     S("health_page", { states: healthPageStates(pageStates(plan), Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR),
       steps: [["cardClick"], ["page", "health"]] }),

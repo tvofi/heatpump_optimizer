@@ -1,10 +1,10 @@
 """The process view's population: every install whose plant the card draws.
 
 R11-OWNER-SETUP-PROCESS-VIEW. ``cells()`` yields ``(label, config)`` for each
-install the D12 enumerator generates (``enumerate.py d12-installs``), each
-selectable layout crossed with zones, wood, every hot-water kind, every buffer
-presence and the valve, and two bases crossed with each optional part and the
-two-tank plumbing answers. ``tests/features_surface.py`` checks each cell's
+install the D12 enumerator generates (``enumerate.py d12-installs``). Then
+each selectable layout crossed with zones, wood, every hot-water kind, every
+buffer presence and the valve. Then two bases crossed with each optional part
+and the two-tank plumbing answers. ``tests/features_surface.py`` checks each cell's
 ``plant`` against its ``edges``; ``tests/card.mjs`` draws each one, reading
 ``python3 tests/plant_cells.py`` (one JSON list of ``{label, config,
 setup_topology}``).
