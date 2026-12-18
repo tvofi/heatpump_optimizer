@@ -6,3 +6,4 @@
 1797568259 HB alive
 1797568275 CKPT delta read; verifying snapshot 3f14d8d107a8
 1797568431 CKPT mutants+probe done snapshot 7b962610950e
+1797568855 DONE verdict merge 3a69c3e1 pushed to probe/rev-4330-feb7d4cf (b38437ef)
