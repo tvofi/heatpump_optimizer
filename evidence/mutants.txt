@@ -1,0 +1,29 @@
+== fix-reverted: rc=1 fails=3
+    FAIL R11-HOTFIX-10416: scenario-savings entry first load: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime  [{'loaded': True, 'registered': True, 'ok': False, 'err': "Typ
+    FAIL R11-HOTFIX-10416: scenario-savings entry reload: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime  [{'loaded': True, 'registered': True, 'ok': False, 'err': "TypeErr
+    FAIL R11-HOTFIX-10416 class barrier: every on_unload registration returns None (or is an unsubscribe factory's result)  [scenario_offer.py:708 lambda body is not a call to a same-module function]
+== fix-reverted+base-harness: rc=1 fails=2
+    FAIL R11-HOTFIX-10416 harness fidelity: a truthy non-coroutine on_unload return raises TypeError, skips the earlier-registered callback and ends FAILED_UNLOAD  [None [1] ConfigEntryState.NOT_LOADED]
+    FAIL R11-HOTFIX-10416 class barrier: every on_unload registration returns None (or is an unsubscribe factory's result)  [scenario_offer.py:708 lambda body is not a call to a same-module function]
+== base-harness-only: rc=1 fails=1
+    FAIL R11-HOTFIX-10416 harness fidelity: a truthy non-coroutine on_unload return raises TypeError, skips the earlier-registered callback and ends FAILED_UNLOAD  [None [1] ConfigEntryState.NOT_LOADED]
+== CALL_DEL-713-bucket.pop: rc=1 fails=3
+    FAIL R11-HOTFIX-10416: scenario-savings entry first load: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime  [{'loaded': True, 'registered': True, 'ok': True, 'err': '', '
+    FAIL R11-HOTFIX-10416: scenario-savings entry reload: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime  [{'loaded': True, 'registered': True, 'ok': True, 'err': '', 'stat
+    FAIL R11-HOTFIX-10416 direct: the unload drops the entry from the runtime bucket  [(True, False)]
+== CALL_DEL-714-BACKFILL_TASKS.pop: rc=1 fails=1
+    FAIL R11-HOTFIX-10416 direct: the unload drops the entry's backfill task key  [(False, True)]
+== CALL_DEL-716-on_unload: rc=1 fails=5
+    FAIL R11-HOTFIX-10416: scenario-savings entry first load: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime  [{'loaded': True, 'registered': True, 'ok': True, 'err': '', '
+    FAIL R11-HOTFIX-10416: scenario-savings entry reload: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime  [{'loaded': True, 'registered': True, 'ok': True, 'err': '', 'stat
+    FAIL R11-HOTFIX-10416 direct: registering puts the entry in the runtime bucket and queues one on_unload callback (precondition)  [(True, True, 0)]
+    FAIL R11-HOTFIX-10416 direct: the unload drops the entry from the runtime bucket  [(True, True)]
+    FAIL R11-HOTFIX-10416 direct: the unload drops the entry's backfill task key  [(True, True)]
+== drop-returns-True: rc=1 fails=3
+    FAIL R11-HOTFIX-10416: scenario-savings entry first load: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime  [{'loaded': True, 'registered': True, 'ok': False, 'err': 'Typ
+    FAIL R11-HOTFIX-10416: scenario-savings entry reload: unload returns True, ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime  [{'loaded': True, 'registered': True, 'ok': False, 'err': 'TypeErr
+    FAIL R11-HOTFIX-10416 class barrier: every on_unload registration returns None (or is an unsubscribe factory's result)  [scenario_offer.py:717 _drop returns a value]
+== drop-@callback (equivalent?): rc=0 fails=0
+== lambda-calling-_drop (compliant form): rc=0 fails=0
+== harness-no-FAILED_UNLOAD: rc=1 fails=1
+    FAIL R11-HOTFIX-10416 harness fidelity: a truthy non-coroutine on_unload return raises TypeError, skips the earlier-registered callback and ends FAILED_UNLOAD  [TypeError('a coroutine was expected, go
