@@ -26,3 +26,4 @@
 1797595880 CKPT waiting on mutation_table --pin-killed (features.py per mutant) snapshot 1b69c48b01fc
 1797596830 CKPT pin-killed still running snapshot 6fdb84cc9074
 1797597789 CKPT pin-killed running snapshot 6e24f0fb7972
+1797598504 CKPT pin-killed running snapshot b2489a7f0189
