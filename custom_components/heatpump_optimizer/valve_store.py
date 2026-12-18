@@ -115,10 +115,14 @@ def wood_coupling_kw(
 ) -> float | None:
     """The measured plant's coupling flux, kW, for the wood ledger: None
     unless the two-tank model runs with joined tanks and every reading is known."""
-    if p is None or not (p.two_tank_modelled and tanks_coupled(p)) or None in (pump_heat_kw, buf_c, wood_c):
+    if p is None or not (p.two_tank_modelled and tanks_coupled(p)):
+        return None
+    if pump_heat_kw is None or buf_c is None or wood_c is None:
         return None
     caps = (buffer_capacity(p), p.wood_tank_thermal_mass)
-    return float(two_tank_coupling_kw(p, max(0.0, float(pump_heat_kw)), buf_c, wood_c, caps, dt_hours))
+    return float(coupling_flux_kw(
+        max(0.0, pump_heat_kw), buf_c, wood_c, p.charge_offset_space_k, coupling_phi(p, *caps), caps, dt_hours,
+        p.pump_max_outlet_c))
 
 
 def dhw_heat_cap_kw(full_kw: Any, temp_c: Any, offset_k: float, ceiling_c: float | None) -> Any | None:

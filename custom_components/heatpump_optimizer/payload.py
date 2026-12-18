@@ -610,6 +610,8 @@ class ExternalHeat(TypedDict, total=False):
     displacement: float
     free_heat_kw: float
     wood_energy_kwh: float
+    fire_share: float  # joined tanks only: the fire's share of the wood tank's energy
+    pump_origin_kwh: float
     block_ignored: bool
 
 

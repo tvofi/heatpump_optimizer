@@ -250,6 +250,7 @@ SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
 # table, because keying them off a label map is what made a dragged Outside
 # box unsaveable (#546). Free-form edges are never accepted anywhere, which
 # is the whole design.
+_PLUMBING_FIELDS: dict[Any, Any] = {vol.Optional(k): vol.In(v) for k, v in valve_store.PLUMBING_ANSWERS.items()}
 SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
     {
         vol.Required("layout"): vol.In(
@@ -265,7 +266,7 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
         vol.Optional("entry_id"): cv.string,
         vol.Optional("dhw"): cv.boolean,
         vol.Optional("wood"): cv.boolean,
-        **{vol.Optional(key): vol.In(values) for key, values in valve_store.PLUMBING_ANSWERS.items()},
+        **_PLUMBING_FIELDS,
     }
 )
 
