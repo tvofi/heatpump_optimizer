@@ -1,0 +1,134 @@
+Roster group R11-OWNER-ROLE-SLOT-PICKERS: each role slot's options picker offers the entity domains `topology.ASSIGNABLE_KEYS` gives that slot, which are also the domains the card's diagram and the `assign_entity` service accept. Direction (orchestrator ruling 2026-12-17, mandate 7761231887): pickers widen, slots never narrow. Built on #4324, which has merged as 2f8bf998 (tree identical to its handoff head e7d54695).
+
+**Part 1, the picker domains.** `_entity_of` now applies a device class only to the domains in `_DEVICE_CLASS_DOMAINS` (`sensor`, `binary_sensor`, `number`, `switch`). Any other domain (`input_number`, `input_boolean`, `climate`) goes in a second filter with no device class. Before, a device-class filter covering an `input_number` hid every one, because a helper never carries a device class. The 16 mismatched rows of `_OPTION_FIELDS` now use the form the matching rows already used, `_entity_of(list(topology.ASSIGNABLE_KEYS[KEY]), cls)`, each keeping its device class. The 16 rows whose picker already matched are byte-identical to before. `_room_thermometers` hand-built the same two-filter shape and is now one `_entity_of` call. The wizard renders these same row widgets (`_prefill_row`), so it widens too.
+
+**Part 2, mixing-valve position feedback: nothing built.** The brief says to add the key only if a role slot or the card reads such a position today. Nothing reads one: no `_SLOTS` row in `topology.py` is a valve position, and grepping `position|valve_position` across `custom_components/heatpump_optimizer/*.py` and `www/heatpump-optimizer-card.js` finds only layout drag positions, positional lists and `defrost.py`'s `_interp_position`. `mixing_valve.py`'s `smart_write` commands the valve through the write entity and reads back no feedback entity.
+
+Alternatives considered:
+- A separate `_slot_picker(key, cls)` helper. It was the first cut: correct, but it cost +23 `module_excess_loc` over budget. It also left `_entity_of`'s latent hiding of `input_*` under a device class in place for its other callers. Folding the rule into `_entity_of` fixes it once, with config_flow.py net zero against main.
+- Dropping the device class from widened pickers (`_entity_of(domains)` only). That un-narrows `sensor` on every widened slot, so a large install's picker would list every sensor. Rejected: the pickers that already matched keep their narrowing, and so do these.
+- Narrowing the slots. Refused by the ruling: it removes a card assignment a user may already hold.
+
+## Head
+
+e8d40d6a28634048805681c8a63b468a99692710, measured 2026-12-18T08:54Z on origin/main 2f8bf998816f4b9902052054afa004facd88423a (#4324 merged as 2f8bf998816f4b9902052054afa004facd88423a).
+
+- Re-measured the mismatch at this merge base (the carry's "17 of 21" was taken at an earlier base): 32 `_OPTION_FIELDS` entity-picker rows are role slots, 16 offered fewer domains than the slot accepts, and none is a slot with no picker row. Rule: `scratch probe` over `config_flow._OPTION_FIELDS` vs `topology.ASSIGNABLE_KEYS`. The probe is not in the tree; its in-tree form is the census `options_slot_pickers_offer_slot_domains` in `tests/config_flow_steps.py`.
+- Repairs at this head: rows widened; `_entity_of` split; `_room_thermometers` folded; config_flow golden re-recorded (float-free fixture); `docs/configuration.md` rows stating the old domains corrected.
+- Files #4324 owns that this diff touches: `custom_components/heatpump_optimizer/config_flow.py` (the 16 picker rows, `_entity_of`, `_room_thermometers`; no options page, menu or `_OPTION_PAGES` row changed), `tests/config_flow_steps.py` (one new census function and its call in `main`), `tests/golden/config_flow.json` (43 + 2 `filter` leaves), `docs/configuration.md` (domain words in 16 table rows).
+
+## Mutation proof
+
+Killing check for every mutant: `env PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py`.
+
+The fix's own revert, each widened row restored to its base text (`tools/audit/seat/mutant_run.py --spec <vacuous_probe.py --spec-out>`, the 16 LINE_REVERT sites rule C draws at this head):
+
+```
+SURVIVED NULL
+KILLED config_flow.py:1579:LINE_REVERT
+KILLED config_flow.py:1580:LINE_REVERT
+KILLED config_flow.py:1581:LINE_REVERT
+KILLED config_flow.py:1582:LINE_REVERT
+KILLED config_flow.py:1583:LINE_REVERT
+KILLED config_flow.py:1584:LINE_REVERT
+KILLED config_flow.py:1585:LINE_REVERT
+KILLED config_flow.py:1608:LINE_REVERT
+KILLED config_flow.py:1612:LINE_REVERT
+KILLED config_flow.py:1617:LINE_REVERT
+KILLED config_flow.py:1623:LINE_REVERT
+KILLED config_flow.py:1731:LINE_REVERT
+KILLED config_flow.py:1745:LINE_REVERT
+KILLED config_flow.py:1746:LINE_REVERT
+KILLED config_flow.py:1747:LINE_REVERT
+KILLED config_flow.py:1872:LINE_REVERT
+```
+
+- custom_components/heatpump_optimizer/config_flow.py:1579 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1580 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1581 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1582 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1583 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1584 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1585 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1608 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1612 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1617 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1623 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1731 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1745 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1746 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1747 LINE_REVERT: killed by tests/config_flow_steps.py
+- custom_components/heatpump_optimizer/config_flow.py:1872 LINE_REVERT: killed by tests/config_flow_steps.py
+
+Every drawn mutant of `_entity_of` and `_room_thermometers` (`mutant_run.py --probe --diff 2f8bf998...HEAD --mutant '<site>' --cmd '<killing check>'`):
+
+```
+PROOF custom_components/heatpump_optimizer/config_flow.py:1068 GUARD_OFF: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/config_flow.py:1069 CONST_SWAP: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/config_flow.py:1064 STMT_DEL: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/config_flow.py:1065 STMT_DEL: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/config_flow.py:1066 STMT_DEL: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/config_flow.py:1067 STMT_DEL: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/config_flow.py:1069 STMT_DEL: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/config_flow.py:1070 STMT_DEL: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/config_flow.py:1076 RETURN_DEL: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/config_flow.py:1076 CONST_SWAP: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit
+```
+
+At an earlier cut, `GUARD_OFF` on the device-class guard survived the domain census (it drops every class, and the census compared domains only). The census now also checks `_entity_of`'s split against literal expected filters (`a device class narrows exactly the domains that can carry one`), and that mutant is the first PROOF above.
+
+The ledger pin `killed_by/config_flow.py/_entity_of.GUARD_OFF.f46cba29.json` named `_entity_of`'s old `if device_class is not None:` line, which this diff rewrote, and `mutation_table.py --pin-killed` refused it as "disposition names no site the inventory generates". It is deleted; the new guard's GUARD_OFF is the PROOF above.
+
+## Null control
+
+- At the base (`2f8bf998`, production code unchanged, this diff's test copied in), the census fails `over 36 installs, every slot picker offers exactly the slot's domains`, listing the 16 slots, e.g. `indoor_temp_entity: (['sensor'], ['input_number', 'number', 'sensor'])` and `heat_pump_switch_entity: (['switch'], ['climate', 'input_boolean', 'switch'])`. At the head it passes, 1001/1001 checks.
+- Pickers that already matched are unchanged: the option-picker fingerprints (`config` of every `_OPTION_FIELDS` entity row) at base and head differ in exactly the 16 widened keys. The other 45 picker rows, including the 16 slot rows that already matched, compare equal. Rule: `json.dumps(row.widget.config, sort_keys=True)` per first row of each key, base vs head.
+- Golden `config_flow`: 45 leaves move (`GOLDEN_MODE=drift python3 tests/golden.py`: `DRIFT config_flow: 45 leaves moved vs origin/main`, claimed in `tests/golden/claimed_drift.txt`; `tests/env_drift.py --all origin/main`: `NO UNCLAIMED DRIFT: 57 scenario(s)`, `NO STALE FIXTURE`). 43 are `filter` leaves of the 16 widened keys (a walk over both JSONs found no moved leaf outside that set). 2 are `room_temperature_entities`, whose two filters swap order (sensor-with-class first) while offering the same entities. Nothing else moves.
+- Stored options read back unchanged: the census stores every slot key, each set to an entity of the slot's last accepted domain, saves each slot page untouched, and asserts every stored value reads back equal (check `every stored slot reads back unchanged after each slot page saves untouched`). No migration and no new option key.
+
+D12 matrix: the change reaches the options/wizard pickers only, never the model or a write. Each row is driven by the census over `d12_installs()` (golden coordinator scenarios plus `tools/audit/enumerate.py d12-installs`), the explicit setups below and a bare entry: 36 installs.
+
+| setup | pages rendered | result |
+|---|---|---|
+| single source, no tanks, valve off | every slot page | each picker = slot domains |
+| hybrid source | every slot page | each picker = slot domains |
+| wood heater (wood rows shown) | `building` wood section | `valve_outlet_temp`/`wood_tank_*` = `sensor, number, input_number` |
+| two tanks (buffer + hot water) | `entities` plant | buffer/DHW temp = slot domains |
+| mixing valve on (`number` write entity) | `building` valve | target = slot domains, write unchanged |
+| mixing valve off | `building` valve | same |
+| bare entry (no setup data) | every slot page | same |
+| two-zone, lower-floor sensor absent / mapped | `entities` plant | lower floor = slot domains |
+
+Precondition asserted: across the installs, every key of `topology.ASSIGNABLE_KEYS` was rendered on some page.
+
+## Figures
+
+- slot picker rows mismatched at the base: 16 of 32 (scratch probe; census check `over 36 installs, every slot picker offers exactly the slot's domains` red at base, green at head).
+- installs the census drives: 36 plus the bare entry (`d12_installs()` plus `_SLOT_PICKER_SETUPS`).
+- config_flow_steps checks: 1001 passed at head (`PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py`).
+- `module_excess_loc`: within budget at head (`python3 tests/structure.py`, all rows ok); config_flow.py added and deleted the same number of lines against 2f8bf998 (`git diff --shortstat 2f8bf998 -- custom_components/`). The first cut with a separate `_slot_picker` measured `FAIL module_excess_loc 21616 > 21593 (+23)`.
+- Scoped gate, measured against #4324's merge (`tests/closure.py select --diff 2f8bf998`): `MODE: SCOPED -- 21 script(s) run, 22 scoped out`. Run green at this head with `PYTHONPATH=tests/hastub`: config_flow_steps (1002 checks), env_drift `--all origin/main`, structure, typing_ruler, arch_score_head, assistant, block_duty, boost_duration, deployment_shape, doc_claims, entities, features, features_actuation, features_inputs, features_model. Left to CI: features_plan, features_surface, finite_boundary, harness_headers, manual_plan, golden (its drift arm is the env_drift run above). `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh`: rc=0.
+- Architecture score: `dS +0.0000 NULL` (`python3 tools/audit/archscore/score.py --diff 2f8bf998816f4b9902052054afa004facd88423a`).
+
+## Red checks
+
+none
+
+## Unpinned sites
+
+none: `tests/mutation_table.py --pin-killed --base origin/main` printed `PIN KILLED: 5 pinned, 0 left unpinned` (the 5 pins are committed under `tests/mutation_ledger/killed_by/config_flow.py/`), and every rule C line revert is KILLED above.
+
+## Forward-carry
+
+- Carry fbc87816 (refresh setup and card screenshots that show the old first menu or Advanced settings): this group changes no menu, page or label, only which entities a picker lists, so no screenshot it would refresh shows its change. Of the setup screenshots, `docs/img/setup/03-menu.png` and `07-wizard-temperatures.png` are the candidates. Only `01-first-screen.png` has a generator in the tree (`docs/img/setup/render_first_screen.mjs`), so the menu captures need a live flow, which this seat cannot drive. Carry: R11-OWNER-ROLE-SLOT-PICKERS (pending orchestrator ruling: menu screenshots with no in-tree generator need a live-flow capture seat; nothing in this diff changes what they show)
+- Carry c46a65ad (`scenario_entity` registered unpublished, not a `setup_topology` slot): a record, not a task. `scenario_entity` is not in `topology.ASSIGNABLE_KEYS`, so the census leaves it out by its rule, and this diff does not touch it. Carry: dismissed: a record of an earlier group's decision, which nothing here changes.
+- Carries 97efb1e4 / 7e3d8ff8 (valve position key) and df55a259 / c709805f (picker domains) are built or measured above (Part 2, Part 1). Carry: R11-OWNER-ROLE-SLOT-PICKERS
+
+## Friction
+
+none
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none

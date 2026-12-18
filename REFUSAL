@@ -1,0 +1,8 @@
+review_packet: REFUSE brief-carries: carry 0 is not named in the body (`Carry N`)
+review_packet: REFUSE brief-carries: carry 1 is not named in the body (`Carry N`)
+review_packet: REFUSE brief-carries: carry 2 is not named in the body (`Carry N`)
+review_packet: REFUSE brief-carries: carry 3 is not named in the body (`Carry N`)
+review-packet handoff: R11-OWNER-ROLE-SLOT-PICKERS at e8d40d6a2863, 4 live, 4 dispatched carries, 4 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
