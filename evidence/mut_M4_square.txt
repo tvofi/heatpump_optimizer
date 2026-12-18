@@ -253,12 +253,13 @@
 -- R11-OUTSIDE-HYBRID-SOURCE-P3C: payload block, whatif and dr3-loop
   ok   null control: unconfigured hybrid mode returns empty view and omits hybrid_source from payload
   ok   D9 payload block publishes status, cost, per-step tank-temp derated pump cost, reused cheaper_steps, planned source kWh, fuel cost and source-alone cost, without multiplying by watch_lift
-  FAIL hybrid sensor and plan chart price a step's pump heat at one COP, so they name the same cheaper source on a step where the derate flips it (step 0) and on an off step where they agree by construction (step 2)  [rows=[(0.147, 0.16), (0.468, 0.16), (0.118, 0.16), (0.653, 0.16)] sensor=[0.173, 0.55, 0.118, 0.653] labels=['source', 'source', 'pump', 'source']]
+  ok   hybrid sensor and plan chart price a step's pump heat at one COP, so they name the same cheaper source on a step where the derate flips it (step 0) and on an off step where they agree by construction (step 2)
   ok   D12 P5 matrix: valve mode (manual, smart_read, smart_write, none) x derate (0, 0.2) x cooling (off, on): sensor pump heat cost equals the chart heat price where offered, none refused, cooling prices nothing, derate 0 leaves the chart at the bare space_cop price
+  FAIL D12 P5 DHW axis: derate (0, 0.2) x hot-water draw (none, 3 kW on a space-on and a space-off step): the chart's space heat price and the sensor's pump heat cost are derated at the space draw alone  [{(0.2, (0.0, 0.0, 0.0, 0.0)): ([0.204, 0.487, 0.118, 0.653], [0.204, 0.487, 0.118, 0.653]), (0.2, (0.0, 3.0, 3.0, 0.0)): ([0.204, 0.487, 0.118, 0.653], [0.204, 0.487, 0.118, 0.653])}]
   ok   a coordinator that cannot be weakly referenced reads the default flags and observation, never a TypeError
   ok   D7 stored mode on every refused layout publishes status='refused', its refusal key, and 9cdf6c3d's freeze_reason='refused_unmodelled' while enabled and available (False/None when disabled)
   ok   528634e4: _whatif_solve forwards hybrid second_source and source_cost matching _solve_record; unconfigured mode passes None (null control)
   ok   dr3-loop: _watch_lift divisor is unchanged by source delivery and _fold_flow_lift stays frozen while delivering
   ok   hybrid_source P3c unit edge checks cover metrics, freeze reasons, and extractors
 
-1 of 232 FEATURE CHECKS (MODEL SEAM) FAILED
+1 of 233 FEATURE CHECKS (MODEL SEAM) FAILED

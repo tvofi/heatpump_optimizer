@@ -1,0 +1,3 @@
+NOTE body item a63e49ec: dismissed:closures-autofix covers the repair and the cost is this environment's task cap
+NOTE body item d705cdea: dismissed:one return, refs under the output section's topic
+CARRY-AUDIT: 4 finding item(s): 4 routed, 0 unrouted, 0 bad destination(s)
