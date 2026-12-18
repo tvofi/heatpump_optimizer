@@ -1,0 +1,5 @@
+head c9abe0422351510b88908cf83d506103f072b440, PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py
+M1 comfort_band.py violations(): floored=False -> floored=True: 4 of 1007 FAILED, incl. "raising the minimum above the holiday night temperature saves (R11-OWNER-COMFORT-HOLIDAY-BAND)"
+M2 config_flow.py: delete the _surface_section_errors call in _StoredValuesAlwaysFit.async_show_form: 4 of 1007 FAILED, incl. "a holiday above the ceiling is refused, and its section renders expanded with the code on it"
+M3 config_flow.py: lifted.setdefault(marker, codes[0]) -> unrelated key: 4 of 1007 FAILED (same holiday checks)
+all restored; git status clean
