@@ -1,0 +1,2 @@
+  FAIL R11-D3-PINS-solver e4affa9b holiday beats weekend
+  FAIL R11-D3-PINS-solver 8365c259 weekend day-end hour

@@ -1,4 +1,0 @@
-from_mapping sig: (config: 'Mapping[str, Any]') -> "'OptimizationConfig'"
-band violations at head: []
-holiday hour 3: comfort_target=18.0 temp_bounds=(19.0, 23.0)
-holiday hour 12: comfort_target=19.5 temp_bounds=(19.5, 23.0)

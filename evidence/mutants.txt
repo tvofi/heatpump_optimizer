@@ -1,5 +1,19 @@
-head c9abe0422351510b88908cf83d506103f072b440, PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py
-M1 comfort_band.py violations(): floored=False -> floored=True: 4 of 1007 FAILED, incl. "raising the minimum above the holiday night temperature saves (R11-OWNER-COMFORT-HOLIDAY-BAND)"
-M2 config_flow.py: delete the _surface_section_errors call in _StoredValuesAlwaysFit.async_show_form: 4 of 1007 FAILED, incl. "a holiday above the ceiling is refused, and its section renders expanded with the code on it"
-M3 config_flow.py: lifted.setdefault(marker, codes[0]) -> unrelated key: 4 of 1007 FAILED (same holiday checks)
-all restored; git status clean
+M1-drop-setback-floor: rc=1 KILLED fails=3
+    FAIL a holiday night is planned down to the saved 18 C setback under a 19.5 minimum, one zone and two; a mold floor above it holds, a room lift rides 
+    FAIL away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None with no holiday date (R11-OWNER-COMFORT-HOLIDAY
+    FAIL the curve learner's comfort floor is 18 at a holiday night hour and 19.0 on a working night (R11-OWNER-COMFORT-HOLIDAY-BAND)  [[19.0, 19.0]]
+M2-min-to-max: rc=1 KILLED fails=4
+    FAIL a holiday night is planned down to the saved 18 C setback under a 19.5 minimum, one zone and two; a mold floor above it holds, a room lift rides 
+    FAIL away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None with no holiday date (R11-OWNER-COMFORT-HOLIDAY
+    FAIL a holiday target above the floor leaves the floor: (19.5, 23.0) at a 21 C holiday noon (R11-OWNER-COMFORT-HOLIDAY-BAND)  [(21.0, 23.0)]
+    FAIL the curve learner's comfort floor is 18 at a holiday night hour and 19.0 on a working night (R11-OWNER-COMFORT-HOLIDAY-BAND)  [[19.0, 19.0]]
+M3-drop-holiday-date-test: rc=1 KILLED fails=2
+    FAIL away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None with no holiday date (R11-OWNER-COMFORT-HOLIDAY
+    FAIL the curve learner's comfort floor is 18 at a holiday night hour and 19.0 on a working night (R11-OWNER-COMFORT-HOLIDAY-BAND)  [[18.0, 18.0]]
+M4-swap-day-night-setback: rc=1 KILLED fails=3
+    FAIL a holiday night is planned down to the saved 18 C setback under a 19.5 minimum, one zone and two; a mold floor above it holds, a room lift rides 
+    FAIL away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None with no holiday date (R11-OWNER-COMFORT-HOLIDAY
+    FAIL the curve learner's comfort floor is 18 at a holiday night hour and 19.0 on a working night (R11-OWNER-COMFORT-HOLIDAY-BAND)  [[19.0, 19.0]]
+M5-coord-drop-when: rc=1 KILLED fails=1
+    FAIL the curve learner's comfort floor is 18 at a holiday night hour and 19.0 on a working night (R11-OWNER-COMFORT-HOLIDAY-BAND)  [[19.0, 19.0]]
+M6-comfort-pair-ignore-day-override: rc=0 SURVIVED fails=0
