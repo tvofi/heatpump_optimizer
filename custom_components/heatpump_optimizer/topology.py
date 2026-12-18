@@ -27,7 +27,7 @@ from typing import Any, Final
 
 import numpy as np
 
-from . import hybrid_source, mixing_valve
+from . import hybrid_source, mixing_valve, room_source
 from .process_plant import describe_plant
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
@@ -135,6 +135,13 @@ _FLOW = "volume_flow_rate"
 # key offers: one list, or the card would offer what the options page refuses.
 _SENSOR = ("sensor",)
 _RELAY = ("switch", "input_boolean")
+# Each room-source role's (label suffix, domains, device class): the domains
+# its options picker offers.
+_ROOM_ROLE: dict[str, tuple[str, tuple[str, ...], str | None]] = {
+    "surface": ("surface temperature", _SENSOR, _TEMPERATURE),
+    "power": ("power", _SENSOR, _POWER),
+    "flag": ("firing or on/off", _FLAG, None),
+}
 _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
     (CONF_OUTDOOR_TEMP_ENTITY, "outdoor", "Outdoor temperature", _TEMP,
      _TEMPERATURE),
@@ -213,6 +220,13 @@ _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
     # everywhere else.
     (CONF_VALVE_OUTLET_TEMP_ENTITY, "wood_valve", "Valve outlet temperature",
      _TEMP, _TEMPERATURE),
+) + tuple(
+    # The room-side heat sources (#4301 item 53f6faa5): drawn with the house
+    # they heat, keyed by ``room_source`` so this table reads none of its
+    # constants, and shown only where the model reads them (``describe_setup``).
+    (key, "upper_zone", f"Room heat source {slot.upper()} {_ROOM_ROLE[role][0]}",
+     *_ROOM_ROLE[role][1:])
+    for key, slot, role in room_source.ENTITY_ROLES
 )
 
 #: Every config key a diagram may assign, and the domains it accepts. The one
@@ -221,6 +235,7 @@ _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
 ASSIGNABLE_KEYS: dict[str, tuple[str, ...]] = {
     key: domains for key, _place, _label, domains, _class in _SLOTS
 }
+_ROOM_KEYS: frozenset[str] = frozenset(key for key, _slot, _role in room_source.ENTITY_ROLES)
 
 
 #: Swedish text for everything ``describe_setup`` and ``render_text_summary``
@@ -258,6 +273,12 @@ _SV: dict[str, str] = {
     "Space-heating circulation pump": "Cirkulationspump för husvärme",
     "Hot water circulation pump": "Varmvattencirkulationspump",
     "Hot water temperature": "Varmvattentemperatur",
+    "Room heat source A surface temperature": "Rumsvärmekälla A yttemperatur",
+    "Room heat source A power": "Rumsvärmekälla A effekt",
+    "Room heat source A firing or on/off": "Rumsvärmekälla A eldning eller på/av",
+    "Room heat source B surface temperature": "Rumsvärmekälla B yttemperatur",
+    "Room heat source B power": "Rumsvärmekälla B effekt",
+    "Room heat source B firing or on/off": "Rumsvärmekälla B eldning eller på/av",
     "Stove or flue sensor": "Kamin- eller rökgivare",
     "Wood tank top": "Vedtankens topp",
     "Wood tank bottom": "Vedtankens botten",
@@ -1138,6 +1159,7 @@ def describe_setup(
     # furnace verdict is the canonical predicate's (R9 D14-s2-01).
     two_tank = p.two_tank_modelled
     wood = wood_furnace_on(config)
+    room_keys = room_source.read_entity_keys(config)
     present = {
         "outdoor": True,
         "upper_zone": True,
@@ -1167,6 +1189,7 @@ def describe_setup(
         for key, place, label, domains, device_class in _SLOTS
         if present.get(_place_home(place, two_tank=two_tank), True)
         and _slot_driven(key, p.mixing_valve_mode)
+        and (key not in _ROOM_KEYS or key in room_keys)
     ]
     # The active layout's drawn edges, composed from the catalog — the card
     # draws these rather than hardcoding pipes, so drawing and physics can

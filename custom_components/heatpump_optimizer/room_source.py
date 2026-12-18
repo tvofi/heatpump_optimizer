@@ -257,6 +257,25 @@ def configured(config: Mapping[str, Any] | EntryConfig | None) -> bool:
     return bool(specs(config))
 
 
+#: Every room-source entity role, ``(config key, slot, role)`` in slot order:
+#: the rows ``topology`` publishes as setup slots, keyed from here so the
+#: slot table reads no room-source constant of its own.
+ENTITY_ROLES: tuple[tuple[str, str, str], ...] = tuple(
+    (_SLOT_CONF[s][role], s, role) for s in ROOM_SOURCE_SLOTS for role in ("surface", "power", "flag")
+)
+
+
+def read_entity_keys(config: Mapping[str, Any] | EntryConfig | None) -> frozenset[str]:
+    """The entity keys the model reads on ``config``: per configured slot, its
+    flag and the probe its kind runs on -- surface for a stored kind, power for
+    an instant one, the split ``specs`` applies. Empty with no slot configured."""
+    return frozenset(
+        _SLOT_CONF[spec.slot][role]
+        for spec in specs(config)
+        for role in ("flag", "surface" if spec.stored else "power")
+    )
+
+
 def slot_active(config: Mapping[str, Any] | EntryConfig | None, slot: str) -> bool:
     """Whether ``slot`` has an active kind set."""
     return slot in _SLOT_CONF and _slot_values(_as_entry_config(config), slot)[0] in _PRESETS
