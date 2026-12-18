@@ -5977,21 +5977,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # below, because on the inline path it is the CALLER's task (#533).
         self._refresh_task = asyncio.current_task()
         try:
-            await self._update_current_state()
-
-            # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
-            await self._fetch_tibber_prices()
-
-            await self._fetch_weather_forecast()
-
-            # Refresh Open-Meteo irradiance, if that is the selected source.
-            # Deliberately after the weather fetch: it overrides whatever
-            # irradiance the weather entity did or did not supply.
-            await self._fetch_solar_forecast()
-
-            # Fold any newly complete price day into the learned diurnal shape,
-            # which is what fills the horizon past the published data.
-            await self._async_learn_price_shape()
+            await self._async_read_inputs()
 
             if self._mode in (MODE_AUTO, MODE_ECONOMY):
                 solve_gate.gate_for(self).reason = await self.async_run_optimization()
@@ -6072,6 +6058,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if not solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):
             await super().async_request_refresh()
 
+    async def _async_read_inputs(self) -> None:
+        """Every refresh's reads, in order: sensors, prices, weather, irradiance, price shape."""
+        await self._update_current_state()
+        # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
+        await self._fetch_tibber_prices()
+        await self._fetch_weather_forecast()
+        # Open-Meteo irradiance, if selected. Deliberately after the weather
+        # fetch: it overrides whatever irradiance the weather entity supplied.
+        await self._fetch_solar_forecast()
+        # Fold any newly complete price day into the learned diurnal shape,
+        # which is what fills the horizon past the published data.
+        await self._async_learn_price_shape()
+
     async def _async_first_refresh_light(self) -> Payload:
         """The setup-time refresh: publish something valid without solving.
 
@@ -6084,7 +6083,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
           away override than the restored one: the reload cancelled that solve.
         * Otherwise the cheap reads run (sensors, prices, weather) and the payload
           is built without a plan, so the solve's dependents (actuation, accuracy
-          pairing, drift heartbeat) wait for the background refresh.
+          pairing, drift heartbeat) wait for the background refresh. It carries
+          the first-solve marker, bounded by one update interval (``solve_gate``).
         """
         handover, self._reload_handover = self._reload_handover, None
         await boost.session_restored(self)
@@ -6096,18 +6096,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return _republish_handover_ages(self, handover)
 
         try:
-            await self._update_current_state()
-            await self._fetch_tibber_prices()
-            await self._fetch_weather_forecast()
-            await self._fetch_solar_forecast()
-            await self._async_learn_price_shape()
+            await self._async_read_inputs()
             _LOGGER.debug(
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
             payload = self._build_data_dict()
             log_held(self.entry, _UPDATE_FAILED, False)
-            return payload
+            return solve_gate.mark_first_solve_pending(payload, self.update_interval)
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216, same as _async_update_data's wrapper: this path also
             # runs _fetch_tibber_prices, whose latch has already logged the
