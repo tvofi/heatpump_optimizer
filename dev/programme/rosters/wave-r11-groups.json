@@ -20108,9 +20108,10 @@
    "reviewerModel": "opus",
    "brief": "Carry fa94e1a9 from #4297, verified OPEN at main 2d8a4d093d: the hybrid sensor and the plan chart price pump heat with different COPs, so they can disagree on which source is cheaper on a step. The sensor side, hybrid_source.py near line 451, prices pump heat with derated_cops over _cops_at_tank (the planned tank temperature, with part-load derating) and feeds cheaper_steps; the chart side, coordinator.py near line 4941, prices space heat with heat_price.heat_prices over result.space_cop, which reads the tank temperature only in a throttling valve mode and applies no derating. Make one COP the single source for both (decide which is physically right and say why), and pin agreement with a test that fails when the two are priced differently on a step where the cheaper source flips (null control: the same test passes on a step where both prices agree by construction). Re-measure at your merge base; numbers here are snapshots.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "pr": 4330
+    "pr": 4330,
+    "commit": "fc92a3a72582446b94b8216d2fb34c7210848df7"
    }
   },
   {
