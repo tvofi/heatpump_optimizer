@@ -17634,7 +17634,7 @@ const PROCESS_GRID = {
 const PROCESS_PLACE = {
   wood_boiler: { col: 1, band: "A", dx: 1, dy: 2, w: 6, h: 7, ports: { out: ["right", 0.25], in: ["right", 0.75] },
     loop: { from: "out", to: "in", hostIn: "back_top", hostOut: "back_bottom" } },
-  hybrid_source: { col: 1, band: "B", dx: 1, dy: 1, w: 6, h: 6, ports: { in: ["right", 0.25], out: ["right", 0.75] },
+  hybrid_source: { col: 1, band: "B", dx: 0, dy: 1, w: 7, h: 6, title: "below", ports: { in: ["right", 0.25], out: ["right", 0.75] },
     through: { in: "in", out: "out" } },
   wood_tank: { col: 2, band: "A", dx: 1, dy: 1, w: 6, h: 14, front: "right", store: "secondary",
     ports: { top: ["front", 0.125], mid: ["front", 0.5], bottom: ["front", 0.875], back_top: ["back", 0.125],
@@ -17906,9 +17906,12 @@ function processRunState(plant, read, opts) {
   const meter = read.num("flow_meter_entity");
   const power = processKw(read, "heat_pump_power_entity");
   const heat = processKw(read, "heat_pump_thermal_power_entity");
+  // A meter on the space (A) leg reads zero while hot water charges, so only
+  // a meter that sees the whole heat-pump flow says the pump stopped.
+  const whole = plant.meter_leg === "common" || !plant.parts.some((p) => p.kind === "diverter");
   let hp = null;
   if (duty !== null) hp = duty;
-  else if (meter !== null) hp = meter > 0;
+  else if (meter !== null && (whole || meter > 0)) hp = meter > 0;
   else if (power !== null || heat !== null) hp = (power || 0) > 0 || (heat || 0) > 0;
   if (sw === false) hp = false;
   const pump = read.on("space_circulation_pump_entity");
@@ -18210,11 +18213,12 @@ function processLabelBoxes(plant, boxes) {
     if (!b) return;
     const row = processPlace(part);
     const zones = plant.parts.filter((p) => p.kind === part.kind);
+    if (row.valve) return;
     const chars = processTitle(part, zones.indexOf(part), plant).length;
     const below = row.title === "below";
     const tx = b.x + (below ? 0 : G.inset);
     const ty = below ? b.y + b.h + G.inset : b.y + G.inset;
-    out.push({ part: part.id, role: "title", x: tx, y: ty, w: chars * (row.valve ? G.capW : G.charW), h: G.title });
+    out.push({ part: part.id, role: "title", x: tx, y: ty, w: chars * G.charW, h: G.title });
     const words = (PROCESS_STATUS_WORDS[part.kind] || []).map((k) => L(k).length);
     if (words.length) out.push({ part: part.id, role: "status", x: tx, y: ty + G.title, w: Math.max(...words) * G.capW, h: G.reading });
     if (b.h >= G.title + G.reading + G.inset * 2) {
@@ -18358,7 +18362,7 @@ function processTankSvg(b, p, st) {
   const jacket = p.exchanger === "jacket"
     ? `<path class="pv-shell" d="M${b.x - 3} ${b.y + b.h / 3} V${b.y + b.h - r} M${b.x + b.w + 3} ${b.y + b.h / 3} V${b.y + b.h - r}" />` : "";
   const coil = p.exchanger === "coil" || p.wood_coil || (p.kind === "wood_tank" && p.ports.includes("coil_in"))
-    ? `<path class="pv-coil" d="M${b.x + b.w / 4} ${b.y + b.h * 0.8} l${b.w / 8} -6 l${b.w / 8} 6 l${b.w / 8} -6 l${b.w / 8} 6" />` : "";
+    ? `<path class="pv-coil" d="M${b.x + b.w / 4} ${b.y + b.h * 0.9} l${b.w / 8} -6 l${b.w / 8} 6 l${b.w / 8} -6 l${b.w / 8} 6" />` : "";
   return `<path class="pv-eq" d="${body}" />${bands.join("")}${jacket}${coil}${feet}`;
 }
 
@@ -18462,9 +18466,10 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
       running: p.kind === "pump" ? processPumpRunning(p, flows, net) : p.kind === "heat_pump" ? flows.run.hp === true : false,
       burning: read.on("external_heat_entity") === true };
     const status = processStatus(p, flows, read);
+    // A valve is named by its symbol and tag, as on a P&ID: its name is the tooltip.
     const tb = geom.labels.find((l) => l.part === p.id && l.role === "title");
-    const title = `<text class="${processPlace(p).valve ? "pv-cap" : "pv-title"}" x="${tb.x}" y="${tb.y + tb.h / 2}" dominant-baseline="central">`
-      + `${esc(processTitle(p, zoneIdx, plant))}</text>`
+    const title = !tb ? `<title>${esc(processTitle(p, zoneIdx, plant))}</title>`
+      : `<text class="pv-title" x="${tb.x}" y="${tb.y + tb.h / 2}" dominant-baseline="central">${esc(processTitle(p, zoneIdx, plant))}</text>`
       + (status ? `<text class="pv-cap pv-tone-${status.tone}" x="${tb.x}" y="${tb.y + tb.h + PROCESS_GRID.reading / 2}" dominant-baseline="central">${esc(L(status.key))}</text>` : "");
     let reading = "";
     if (keys[0] || p.kind === "zone") {

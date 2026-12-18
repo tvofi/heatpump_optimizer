@@ -14757,6 +14757,13 @@ check("without an indoor reading the corner now label is absent",
       // Zoomed, so the view-reset hint renders; a wood window added, so its
       // row's controls do.
       prep: (c) => { c.view.zoom(0.25); c._render(); press(c, ".wi-add-wood"); } },
+    // The setup tab's Setup | Process switch renders only with a plant.
+    { name: "setup+process", page: "setup", patch: (s) => {
+      s[DEFAULT_SPACE].attributes.setup_topology = JSON.parse(execFileSync("python3", ["-c",
+        "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];from heatpump_optimizer.topology import describe_setup;"
+        + "print(json.dumps(describe_setup({'topology_layout':'two_tank_4way','two_zone_mode':'on','dhw_enabled':True})))"],
+      { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
+    } },
     { name: "advisor+rows", page: "advisor",
       patch: (s) => {
         s[DEFAULT_SPACE].attributes.sensor_advisor = { basis: "history", candidates: [
@@ -16533,7 +16540,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       const svg = pvView(topo, states, {});
       for (const p of topo.plant.parts) {
         const at = svg.indexOf(`data-part="${p.id}"`);
-        const g = svg.slice(at, svg.indexOf("</g>", svg.indexOf("pv-title", at)));
+        const next = svg.indexOf('<g class="pv-part"', at);
+        const g = svg.slice(at, next < 0 ? svg.length : next);
         const valves = (g.match(/class="pv-valve"/g) || []).length;
         const ok = {
           mixing_valve: valves === (p.ways === 4 ? 4 : 3) && /pv-cap[^>]*>M</.test(g), slab_shunt: valves === 3, diverter: valves === 3,
@@ -16575,7 +16583,9 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       && Math.max(...bottom.flatMap(ys)) > Math.max(port("wood_tank.bottom")[1], port("buffer_tank.bottom")[1]);
     const tankPorts = net.segments.flatMap((s) => [s.from, s.to]).filter((r) => /^(wood_tank|buffer_tank)\.(top|mid|bottom)$/.test(r));
     out[2] = tankPorts.length > 0 && tankPorts.every((r) => port(r)[0] === (r.startsWith("wood") ? wood.x + wood.w : buf.x));
-    const zoneT = valveOut && net.junctions.find((j) => j.id === valveOut.to || net.segments.some((s) => s.from === valveOut.to && s.to === j.id));
+    // The valve's outlet reaches one T (through the circulation pump) that feeds both floors.
+    const pumped = valveOut && seg((s) => s.from === valveOut.to.replace(/\.in$/, ".out"));
+    const zoneT = valveOut && net.junctions.find((j) => j.id === valveOut.to || (pumped && pumped.to === j.id));
     out[3] = !!seg((s) => s.from === "wood_tank.mid" && s.to === "mixing_valve.a") && !!seg((s) => s.from === "buffer_tank.mid" && s.to === "mixing_valve.b")
       && !!seg((s) => lane(s.from) === "L" && s.to === "mixing_valve.c")
       && ["upper_zone.in", "lower_zone.in"].every((z) => seg((s) => s.to === z && s.from === (zoneT || {}).id));
@@ -16603,7 +16613,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     // The golden: the owner cell's process view, both themes, on synthetic states.
     const { topo, states } = pvRead(owner.setup_topology, PV_RUN.metered);
     const digest = [false, true].map((darkMode) => crypto.createHash("sha256").update(pvView(topo, states, { darkMode })).digest("hex").slice(0, 16));
-    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "PV_GOLDEN", digest.join(","));
+    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "6765ce96137195f6,d93895073e811a62", digest.join(","));
   }
   // (b2): the owner fixture is its enumerated cell, built from the same answers.
   {
@@ -16753,15 +16763,15 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     // The meter's leg: on the A leg it reads ~0 while hot water charges.
     const meterA = pvCells.find((c) => c.label === "two tank");
     const meterC = pvCells.find((c) => c.label === "two tank + meter sees dhw");
-    const legs = (cell) => {
-      const { topo, read } = pvRead(cell.setup_topology, { flow_meter_entity: "0", heat_pump_switch_entity: "on", heat_pump_power_entity: "2" });
+    const legs = (cell, meter) => {
+      const { topo, read } = pvRead(cell.setup_topology, { flow_meter_entity: meter, heat_pump_switch_entity: "on", heat_pump_power_entity: "2" });
       const net = pvNet(topo.plant);
       const f = pvFlows(topo.plant, net, read, { dhwActive: true });
       const of = (pred) => { const s = net.segments.find(pred); return [f.flows[s.id], f.labels[s.id]]; };
       return { a: of((s) => s.leg === "a"), b: of((s) => s.leg === "b"), common: of((s) => s.from === "heat_pump.out") };
     };
-    const la = legs(meterA);
-    const lc = legs(meterC);
+    const la = legs(meterA, "0");
+    const lc = legs(meterC, "12");
     check("process view meter leg: on the A leg the meter reads the A leg (~0, measured) while charging, B is estimated; on the common leg it measures the common",
       la.a[1] === "measured" && Math.abs(la.a[0]) < 1e-9 && la.b[1] !== "measured" && la.b[0] > 0 && lc.common[1] === "measured",
       JSON.stringify({ la, lc }));
