@@ -6,3 +6,4 @@
 1797552409 HB alive
 1797552669 DONE verdict pushed: blocked class-open d12 unenumerated (body-only rows), probe/rev-4324-ce6e68ac 523db855
 1797570751 HB alive
+1797570805 CKPT delta: only main merges + README resolution; D12 rows present snapshot fdfe2b7e959b
