@@ -2574,6 +2574,7 @@
    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
    "dev/audit/README.md",
    "dev/audit/config/ci_priority.json",
+   "dev/audit/config/objective.json",
    "dev/audit/config/scopes.json",
    "dev/audit/harnesses/dependabot_stale_hash.py",
    "dev/audit/harnesses/features_freeze.py",
@@ -8462,7 +8463,7 @@
    "seconds": 67.5
   },
   "tests/entities.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 3936.8
   },
   "tests/env_drift.py": {
