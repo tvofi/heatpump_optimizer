@@ -16653,6 +16653,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         pairs++;
         const [A, B] = [c, other].map((x) => pvGeom(x.setup_topology.plant, pvNet(x.setup_topology.plant)));
         const gone = Object.keys(A.cols).map(Number).filter((k) => !B.cols[k]);
+        // Removing the wood tank and its boiler collapses their two columns.
+        if (axis === "wood" && !(gone.includes(1) && gone.includes(2))) bad.push(`${c.label} -wood: columns ${gone} collapsed`);
         for (const [id, a] of Object.entries(A.boxes)) {
           const b = B.boxes[id];
           if (!b) continue;

@@ -18577,8 +18577,8 @@ function processTilesHtml(plant, flows, read, opts = {}) {
   const zones = plant.parts.filter((z) => z.kind === "zone");
   temp("indoor_temp_entity", L("process.tile_indoor"), zones.length > 1 ? L("process.zone_upper") : "");
   return `<div class="tiles pv-kpi">${tiles.map((t) => `<div class="tile"><span class="tile-k">${esc(t.label)}</span>`
-    + `<span class="tile-v"><span class="tile-n">${esc(t.value)}</span>${t.unit ? `<span class="tile-u">${esc(t.unit)}</span>` : ""}</span>`
-    + `${t.caption ? `<span class="tile-k">${esc(t.caption)}</span>` : ""}</div>`).join("")}</div>`;
+    + `<span class="tile-v"><span class="tile-n">${esc(t.value)}</span>`
+    + `${[t.unit, t.caption].filter(Boolean).map((u) => `<span class="tile-u">${esc(u)}</span>`).join("")}</span></div>`).join("")}</div>`;
 }
 
 /** The Stored tile: the heat above the house return in each store with a probe and a volume, or null. */

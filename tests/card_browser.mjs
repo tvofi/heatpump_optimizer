@@ -307,9 +307,14 @@ function gridStates(plan) {
     // reference cell and the no-buffer cell, drawn from describe_setup's plant.
     ...[["process_owner", { topology_layout: "two_tank_4way", two_zone_mode: "on", mixing_valve_mode: "manual",
       wood_furnace_enabled: true, wood_tank_top_entity: "sensor.w", buffer_tank_volume: 300.0, dhw_enabled: true,
-      tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_wood_coil_enabled: true }],
+      tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_wood_coil_enabled: true,
+      // Running, burning and pumping, so every state colour of the view is drawn.
+      heat_pump_switch_entity: "switch.pv_hp", heat_pump_power_entity: "sensor.pv_hp_power",
+      external_heat_entity: "binary_sensor.pv_burning", space_circulation_pump_entity: "switch.pv_pump" }],
     ["process_no_buffer", { topology_layout: "no_valve", dhw_enabled: true }]].map(([name, cfg]) => S(name, {
-      states: setupStates(processTopology(cfg)),
+      states: setupStates(processTopology(cfg), { "switch.pv_hp": { state: "on", attributes: {} },
+        "sensor.pv_hp_power": { state: "2.0", attributes: { unit_of_measurement: "kW" } },
+        "binary_sensor.pv_burning": { state: "on", attributes: {} }, "switch.pv_pump": { state: "on", attributes: {} } }),
       steps: [["cardClick"], ["page", "setup"], ["clickSel", '[data-setup-view="process"]']] })),
     S("advisor_page", { states: advisor(), steps: [["cardClick"], ["page", "advisor"]] }),
     S("health_page", { states: healthPageStates(pageStates(plan), Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR),
