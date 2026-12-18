@@ -217,6 +217,7 @@ class DisinfectionSwitch(TypedDict, total=False):
     state: bool | None
     turned_on_by_optimizer: bool
     write_failed: bool
+    reverted: bool
 
 
 class InputProblem(TypedDict, total=False):

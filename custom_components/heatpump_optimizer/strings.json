@@ -2449,6 +2449,10 @@
       "title": "The pump's disinfection switch could not be set",
       "description": "The anti-legionella cycle tried to set {entity_id}, and Home Assistant refused the call, so the pump's own disinfection program may not be running when the plan expects it to. The write is retried on every update, and this notice clears itself as soon as one goes through. Check that the entity exists and is available, or set the disinfection switch mode back to observe."
     },
+    "dhw_disinfection_reverted": {
+      "title": "Heat pump refuses the disinfection switch",
+      "description": "The optimizer turned on {entity_id} for an anti-legionella cycle, and the heat pump switched it back off or did not accept it, twice in this cycle. Many pumps only accept their disinfection program while their operating mode makes hot water. Check the pump's operating mode during the cycle; the optimizer will try again at the next cycle."
+    },
     "dhw_legionella_mode_blocked": {
       "title": "Hot water disinfection is overdue: the heat pump's mode blocks it",
       "description": "The anti-legionella cycle was due {overdue_days} day(s) ago, but the heat pump reports an operating mode that makes no hot water at all, so the plan has nowhere to put the cycle and is not scheduling it. Nothing is being changed on your behalf: hot water is never planned into a mode the pump cannot serve, because that would promise water the hardware refuses to heat. The tank is simply not being disinfected while the pump stays in this mode. Switch the pump to a mode that includes hot water, or turn the disinfection cycle off if that is deliberate. It normally runs every {interval_days} days, and this notice clears as soon as a cycle can be planned again."
