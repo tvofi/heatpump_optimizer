@@ -129,6 +129,10 @@ NOT_A_TEST = {
     # and the seam scripts both read, imported and never run. Measured through
     # the closure of each script importing it.
     "plants.py",
+    # The process view's population (R11-OWNER-SETUP-PROCESS-VIEW): the
+    # install cells features_surface.py imports and card.mjs runs for JSON.
+    # Measured through the closure of each script reading it.
+    "plant_cells.py",
     # The case runner and recorder (R11-CI-CASE-SELECT): a gate file below,
     # never a test of its own; tests/entities.py runs its self-test.
     "case_select.py",
