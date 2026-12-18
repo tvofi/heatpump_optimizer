@@ -1,2 +1,3 @@
 1797586972 INIT r11-friction-vocabulary-4345-r2
 1797587054 HB alive
+1797587201 CKPT reproduced: app_push self-test FAIL; cause = frictionResolves vocabulary empty in throwaway repo (no dev/governance) snapshot 5695bfdbecd5
