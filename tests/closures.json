@@ -3863,6 +3863,7 @@
    "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
+   "custom_components/heatpump_optimizer/room_source.py",
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
@@ -8634,7 +8635,7 @@
   },
   "tests/features_dhw.py": {
    "rc": 0,
-   "seconds": 1.1
+   "seconds": 3.3
   },
   "tests/features_inputs.py": {
    "rc": 0,
