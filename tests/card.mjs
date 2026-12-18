@@ -16931,10 +16931,16 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       joined.calls.length === 1 && joined.calls[0][0] === "heatpump_optimizer" && joined.calls[0][1] === "apply_topology"
       && JSON.stringify(joined.calls[0][2]) === JSON.stringify({ layout: "two_tank_4way", tank_coupling: "joined" })
       && /class="plumbing-save" disabled/.test(joined.after), JSON.stringify(joined.calls));
+    // The plant the coordinator publishes once the jacket answer is stored: the "two tank" cell's config plus the key.
+    const storedJacket = JSON.parse(execFileSync("python3", ["-c",
+      "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];from plant_cells import TWO_TANK;"
+      + "from heatpump_optimizer.topology import describe_setup;"
+      + "print(json.dumps(describe_setup({**TWO_TANK,'dhw_exchanger':'jacket'})))"],
+    { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
     const jacket = await edit(two, "dhw_exchanger", "jacket");
     check("(e) plumbing editor: the separate tank's exchanger, answered jacket, draws the jacket and saves dhw_exchanger",
       svgOf(jacket.edited) !== svgOf(jacket.before) && /pv-shell/.test(svgOf(jacket.edited))
-      && svgOf(jacket.edited) === svgOf(open(cellTopo("two tank + exchanger jacket"))._setupPageHtml())
+      && svgOf(jacket.edited) === svgOf(open(storedJacket)._setupPageHtml())
       && JSON.stringify(jacket.calls[0][2]) === JSON.stringify({ layout: "two_tank_4way", dhw_exchanger: "jacket" }),
       JSON.stringify(jacket.calls));
     const inlet = await edit(cellTopo("two tank + tanks joined, inlet buffer_bottom"), "pump_inlet", "joining_pipe");

@@ -24,7 +24,7 @@ for _path in (ROOT / "tests" / "hastub", ROOT / "custom_components"):
         sys.path.insert(0, str(_path))
 
 from heatpump_optimizer import const as c  # noqa: E402
-from heatpump_optimizer import process_plant, topology  # noqa: E402
+from heatpump_optimizer import topology  # noqa: E402
 
 BUFFER = {
     "absent": {},
@@ -51,7 +51,6 @@ TOGGLES = {
     "meter sees dhw": {c.CONF_HEAT_METER_SEES_DHW: True},
     "rooms": {c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1", "sensor.r2"]},
     "wood coil": {c.CONF_DHW_WOOD_COIL_ENABLED: True},
-    **{f"exchanger {kind}": {process_plant.CONF_DHW_EXCHANGER: kind} for kind in process_plant.DHW_EXCHANGERS},
     **{
         f"tanks {tanks}, inlet {inlet}{', wood coil' if coil else ''}": {
             c.CONF_TANK_COUPLING: tanks, c.CONF_PUMP_INLET: inlet, **({c.CONF_DHW_WOOD_COIL_ENABLED: True} if coil else {})}
