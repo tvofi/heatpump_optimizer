@@ -1735,6 +1735,7 @@ _walked_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
+    _boost_mod._room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
 # R11-DOCS-TRUTH-AUDIT: the census is store.DOMAINS, the registry each store's
 # load is checked against, not the walk above, which reaches only the stores the
@@ -4372,6 +4373,9 @@ def _p2_registry(sources):
                      "measured power: below it the ratio is noise, whatever the plan says",
                  "freq_control.py::FrequencyMap.observe":
                      "the frequency map's own no-evidence floor on a METERED draw",
+                 "room_source.py::_is_releasing":
+                     "room-source release floor (50 W) gating freeze and occupancy "
+                     "evidence of room-side heaters, not a heat-pump channel draw",
              }),
         # D7-s2-01 (R10-FREQ-DEFROST): a defrost interval is not the
         # compressor's own evidence -- the meter reads the cycle the pump runs
@@ -49576,6 +49580,11 @@ _R11_CL_REGISTRY = {
     ('boost.py', '_restore_settle'): ('non_parameter', 'restores a boost settle from its store; learns no parameter'),
     ('boost.py', 'learning_freeze'): ('non_parameter', 'predicate returning boost freeze reason; updates no learned parameter'),
     ('boost.py', 'persist'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('boost.py', 'persist_room_source'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('room_source.py', 'observe_cycle'): ('non_parameter', 'advances the room-source slots\' stored-energy estimate from this cycle\'s readings; learns no physical parameter'),
+    ('room_source.py', 'fold_coefficient'): ('guarded', ('!= 1', 'COEFF_MIN_ZONE_WEIGHT', 'COEFF_MIN_EXCESS_SPREAD_K'), 'features_inputs.py', 'coefficient folds only with one releasing slot'),
+    ('room_source.py', '_fold_tau'): ('guarded', ('firing_since is not None', 'TAU_MIN_EXCESS_K'), 'features_inputs.py', 'learned decay time converges'),
+    ('room_source.py', 'learned_spec'): ('non_parameter', 'read-only: the slot spec with its learned coefficient and decay time where the option is empty; folds nothing'),
     ('boost.py', 'set_hybrid_source'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('button.py', 'ForceOptimizationButton.async_press'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
@@ -49667,7 +49676,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
-    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split)', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
     ('coordinator.py', '_learned_pair'): ('non_parameter', 'stored parameter dict reader; updates no model parameter'),
     ('coordinator.py', '_observe_heat_energy'): ('non_parameter', 'HeatEnergyMeter cycle recorder feeding attribution upstream of learners'),

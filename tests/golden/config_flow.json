@@ -1561,6 +1561,36 @@
     "required": "str",
     "selector": "section"
    },
+   "room_source": {
+    "config": {
+     "collapsed": "True"
+    },
+    "default": null,
+    "fields": {
+     "room_source_a_kind": {
+      "config": {
+       "mode": "'dropdown'",
+       "options": "['none', 'masonry', 'stove', 'fireplace', 'other-stored', 'air-to-air', 'electric-panel', 'other-instant']",
+       "translation_key": "'room_source_kind'"
+      },
+      "default": "'none'",
+      "required": "Optional",
+      "selector": "SelectSelector"
+     },
+     "room_source_b_kind": {
+      "config": {
+       "mode": "'dropdown'",
+       "options": "['none', 'masonry', 'stove', 'fireplace', 'other-stored', 'air-to-air', 'electric-panel', 'other-instant']",
+       "translation_key": "'room_source_kind'"
+      },
+      "default": "'none'",
+      "required": "Optional",
+      "selector": "SelectSelector"
+     }
+    },
+    "required": "str",
+    "selector": "section"
+   },
    "valve": {
     "config": {
      "collapsed": "False"
@@ -4758,6 +4788,36 @@
      "default": "20.0",
      "required": "Optional",
      "selector": "NumberSelector"
+    }
+   },
+   "required": "str",
+   "selector": "section"
+  },
+  "room_source": {
+   "config": {
+    "collapsed": "True"
+   },
+   "default": null,
+   "fields": {
+    "room_source_a_kind": {
+     "config": {
+      "mode": "'dropdown'",
+      "options": "['none', 'masonry', 'stove', 'fireplace', 'other-stored', 'air-to-air', 'electric-panel', 'other-instant']",
+      "translation_key": "'room_source_kind'"
+     },
+     "default": "'none'",
+     "required": "Optional",
+     "selector": "SelectSelector"
+    },
+    "room_source_b_kind": {
+     "config": {
+      "mode": "'dropdown'",
+      "options": "['none', 'masonry', 'stove', 'fireplace', 'other-stored', 'air-to-air', 'electric-panel', 'other-instant']",
+      "translation_key": "'room_source_kind'"
+     },
+     "default": "'none'",
+     "required": "Optional",
+     "selector": "SelectSelector"
     }
    },
    "required": "str",

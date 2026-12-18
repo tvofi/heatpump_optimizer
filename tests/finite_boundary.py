@@ -306,6 +306,7 @@ def _healthy_payloads() -> dict[str, dict]:
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
     run(_save_slab_state(coord))
+    run(_save_room_source(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     from heatpump_optimizer import scenario_offer
@@ -548,6 +549,26 @@ async def _save_slab_state(coord):
     await coord.slab_keep.async_note_cycle(_coord_mod._ctx_of(coord)._current_state.slab_temperature, _dt_util.now())
 
 
+_ROOM_SOURCE_CFG = {
+    const.CONF_ROOM_SOURCE_A_KIND: "masonry",
+    const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.masonry_surf",
+    const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.masonry_fire",
+}
+
+
+async def _save_room_source(coord):
+    """Seed slot A's stored state and persist it to ``room_source`` store (#4244)."""
+    from heatpump_optimizer import boost, room_source
+    t0 = _dt_util.now()
+    room_source._STATES[coord] = {
+        "a": room_source.SlotState(
+            release_kw=1.5, stored_kwh=15.0, core_lead_kwh=2.0,
+            firing_since=t0 - _dt.timedelta(hours=1), ignition_surface_c=23.5, last_at=t0,
+        ),
+    }
+    await boost.persist_room_source(coord, {**coord._config, **_ROOM_SOURCE_CFG}, throttle=False)
+
+
 async def _save_fault_log(coord):
     """Seed every field: two closed rows (one late, one with no code), the tally and an open row."""
     from heatpump_optimizer import fault_log
@@ -594,6 +615,7 @@ LOADERS = {
     "fault_log": _load_fault_log,
     "slab_state": _load_slab_state,
     "scenario_offer": lambda c: __import__("heatpump_optimizer.scenario_offer", fromlist=["x"]).load_offer_state(c.hass),
+    "room_source": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}),
 }
 
 R.check(
@@ -1400,6 +1422,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
     run(_save_slab_state(coord))
+    run(_save_room_source(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     run(importlib.import_module("heatpump_optimizer.scenario_offer").async_mark_declined(coord.hass))
@@ -1675,6 +1698,7 @@ LEAD_OPT_OUTS = {
     "hybrid_source": "two user switches and no instant: nothing to bound",
     "notifier": "a manual plan's expiry, the owner's instant, is a key; bounding it rewrites the key",
     "scenario_offer": "three offer/decline booleans and no instant: nothing to bound",
+    "room_source": "stored thermal-mass energy and burn clock from last firing; stale timestamps decay exponentially",
 }
 
 
@@ -2091,6 +2115,7 @@ def _a6_savers():
         "scenario_offer": lambda c: mod("scenario_offer").async_save_offer_state(
             c.hass, c.hass.data.get(mod("scenario_offer")._CACHE_KEY)
         ),
+        "room_source": lambda c: mod("boost").persist_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}, throttle=False),
     }
 
 
