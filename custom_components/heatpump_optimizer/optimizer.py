@@ -3086,11 +3086,20 @@ class OptimizationConfig:
     def get_temp_bounds(
         self, hour: float, when: datetime | None = None
     ) -> tuple[float, float]:
-        """Get temperature bounds for a given hour."""
+        """Get temperature bounds for a given hour.
+
+        On a holiday date a saved holiday target below the everyday floor
+        lowers the floor to it: the setback is delivered, not held at the
+        floor of a lived-in house (R11-OWNER-COMFORT-HOLIDAY-BAND).
+        """
         _day, _night, start, end = self._comfort_pair(when)
-        if start <= hour < end:
-            return (self.min_temp, self.max_temp)
-        return (self.min_temp - 0.5, self.max_temp)
+        daytime = start <= hour < end
+        floor = self.min_temp if daytime else self.min_temp - 0.5
+        if when is not None and when.date() in self.holiday_dates:
+            setback = self.holiday_comfort_day if daytime else self.holiday_comfort_night
+            if setback is not None:
+                floor = min(floor, setback)
+        return (floor, self.max_temp)
 
     def baseline_load_array(self, n_steps: int) -> np.ndarray:
         """Per-step whole-house baseline load, padded or truncated to fit."""
