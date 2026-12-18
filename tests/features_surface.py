@@ -6695,9 +6695,9 @@ R.check(
     str(_pv_hosted),
 )
 
-# #4244 part 2 (roster carry from #4301, item 7f22d122): a room source set by its
-# kind key is the plant's room heat source, beside a wood tank too, and a source
-# heating only the lower floor is hosted there while the plant draws that zone.
+# #4244 part 2 (roster carry from #4301, item 7f22d122). A room source set by its
+# kind key is the plant's room heat source, beside a wood tank too. A source heating
+# only the lower floor is hosted there while the plant draws that zone.
 def _pv_room_host(config):
     hosts = [part.get("host") for part in _pv_topo.describe_setup(dict(config))["plant"]["parts"] if part["id"] == "room_heat_source"]
     return hosts[0] if hosts else None
