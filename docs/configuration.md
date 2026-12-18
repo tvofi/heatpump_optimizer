@@ -1922,7 +1922,8 @@ write.
 `layout` is one of the four selectable catalog keys above, and `positions` is an
 optional `{place: [x, y]}` map of cosmetic box coordinates. `dhw` and `wood`
 are optional booleans that set the hot-water and wood-furnace toggles alongside
-the layout. Free-form edge sets
+the layout. `tank_coupling` and `pump_inlet` are the two-tank plumbing answers
+above, accepted with `two_tank_4way` only. Free-form edge sets
 are never stored — the editor matches a drawing against the catalog and saves
 only the key.
 
