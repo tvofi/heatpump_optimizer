@@ -1,0 +1,2 @@
+# P-R11-PREDICTOR-LEDGERMERGE
+ci_predict.py (via body_push.sh) predicts governance / wave-script AGREEMENT UNMERGED from a plain merge, while git merge-tree with the repo's ledgermerge driver merges clean (handoff/r11-seam-wallclock-dst 5a94300c, 2026-11-26T11:46:30Z). Fix: run the predictor's merge with the repo drivers installed. Workaround: a seat-local body_push copy that skips only the predictor refusal; CI stays the authority.

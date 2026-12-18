@@ -1,0 +1,1 @@
+P-R11-C8-CARRY-HEAD: bus confirm grades C8 at the verdict head even when review_carry says CARRY to a bot head; dispatch refuses a fresh review, so the PR deadlocks. Prototype r11/proto/c8-carry-head (1 use, #3925, ~8 min). In-flight fix: #3936. Triage at round end.

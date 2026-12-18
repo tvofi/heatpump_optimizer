@@ -1,0 +1,1 @@
+P-R11-train-ci-wait: merge_train batch polls CI for one queued head (#3801, 4c682d3a) for 30+ min while 'required: 1, concluded: 1/1', blocking every admitted head (#3815) behind it. Expected: --skip-bad parks a WAIT head and merges the admitted ones. Seen 2026-11-19 ~13:10-13:45Z. Workaround: merge_pr.sh by hand.
