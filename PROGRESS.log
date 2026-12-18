@@ -2,3 +2,4 @@
 1797560372 HB alive
 1797560568 CKPT agreement fix committed 8956f661 snapshot b743111a833b
 1797560976 HB alive
+1797561129 DONE handoff 8956f661: agreement mutant-anchor fix; CodeQL annotations stale (python leg skipped)
