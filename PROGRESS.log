@@ -1,3 +1,4 @@
 1797564652 INIT r11-options-flow-4324-mm3
 1797564673 HB alive
 1797564820 CKPT merged origin/main edecd2c8 into 97d56bb7, 15 conflicts resolved -> fadc828c snapshot 90f0a1677233
+1797564936 CKPT STOP: BLOCKED.md 56defdd6 (start commit behind live PR head 65653bda) snapshot 69e179c325dd
