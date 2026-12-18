@@ -1735,6 +1735,7 @@ _walked_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
+    _boost_mod._room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
 # R11-DOCS-TRUTH-AUDIT: the census is store.DOMAINS, the registry each store's
 # load is checked against, not the walk above, which reaches only the stores the
@@ -4372,6 +4373,9 @@ def _p2_registry(sources):
                      "measured power: below it the ratio is noise, whatever the plan says",
                  "freq_control.py::FrequencyMap.observe":
                      "the frequency map's own no-evidence floor on a METERED draw",
+                 "room_source.py::_is_releasing":
+                     "room-source release floor (50 W) gating freeze and occupancy "
+                     "evidence of room-side heaters, not a heat-pump channel draw",
              }),
         # D7-s2-01 (R10-FREQ-DEFROST): a defrost interval is not the
         # compressor's own evidence -- the meter reads the cycle the pump runs
@@ -8441,6 +8445,10 @@ _MODE_BOUND = (
     "a control write target bound to the control mode chosen beside it on "
     "its options page, which assign_entity cannot set"
 )
+_ROOM_SIDE = (
+    "a room-side heat source outside the hydronic loop: no drawn place on "
+    "any catalog layout; its card is part 2 of #4244"
+)
 _UNPUBLISHED_ROLES = {
     const.CONF_PRICE_ENTITY: _TARIFF,
     const.CONF_GRID_FEE_ENTITY: _TARIFF,
@@ -8474,6 +8482,12 @@ _UNPUBLISHED_ROLES = {
     const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: _FANOUT,
     const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: _FANOUT,
     const.CONF_INDOOR_HUMIDITY_ENTITY: _FANOUT,
+    const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_A_POWER_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_B_FLAG_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_B_POWER_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: _ROOM_SIDE,
 }
 _role_pickers = {
     row.key
@@ -34690,6 +34704,14 @@ def _friction_none_fixture():
             "none_then_junk": "None\nthis line does not parse as an entry",
             "none_only": "None",
             "junk_only": "this line does not parse as an entry",
+            # #3766: an id `frictionKey` resolves to no policy file is a word
+            # no reader closes; a resolvable id is the null control.
+            "no_file_id": "no-such-rule-file: cost: the id names no policy file",
+            "file_id": "gate-scoping: cost: the id names .claude/rules/gate-scoping.md",
+            # carry_audit's NONE_ITEM: a `none` that goes on to say something
+            # is an item there, so it is no declaration here either (#2341).
+            "none_with_text": "none -- nothing to carry",
+            "none_with_text_then_entry": "none -- see below\n`CLAUDE.md`: cost: real",
         }.items():
             p.write_text(body(friction))
             r = subprocess.run(
@@ -34735,6 +34757,26 @@ R.check(
     and _FRICTION_PARSED.get("entry_only") == 1,
     f"none_only rc={_FN['none_only'][0]}, junk_only rc={_FN['junk_only'][0]}, "
     f"parsed={_FRICTION_PARSED}",
+)
+R.check(
+    "a `## Friction` id frictionKey resolves to no policy file is refused (#3766)",
+    _FN["no_file_id"][0] == 1 and "names no policy file" in _FN["no_file_id"][1],
+    f"rc={_FN['no_file_id'][0]}; an id no reader keys to a file was accepted. "
+    f"out={_FN['no_file_id'][1].strip()[-200:]!r}",
+)
+R.check(
+    "and an id that resolves to a policy file still passes (null control)",
+    _FN["file_id"][0] == 0,
+    f"rc={_FN['file_id'][0]} out={_FN['file_id'][1].strip()[-300:]!r}",
+)
+R.check(
+    "a `## Friction` `none` that goes on to record something is an entry, as carry_audit reads it",
+    _FN["none_with_text"][0] == 1 and "does not parse" in _FN["none_with_text"][1]
+    and _FN["none_with_text_then_entry"][0] == 1
+    and "does not parse" in _FN["none_with_text_then_entry"][1],
+    f"rc={_FN['none_with_text'][0]}; policy_lint read `none -- ...` as no entries "
+    f"while carry_audit's NONE_ITEM reads it as one; above an entry, rc="
+    f"{_FN['none_with_text_then_entry'][0]}. out={_FN['none_with_text'][1].strip()[-200:]!r}",
 )
 
 # The contract workflow is the ONE file that DEFINES the `pr-contract` job
@@ -49686,6 +49728,8 @@ _R11_CL_REGISTRY = {
     ('boost.py', '_restore_settle'): ('non_parameter', 'restores a boost settle from its store; learns no parameter'),
     ('boost.py', 'learning_freeze'): ('non_parameter', 'predicate returning boost freeze reason; updates no learned parameter'),
     ('boost.py', 'persist'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('boost.py', 'persist_room_source'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('room_source.py', 'observe_cycle'): ('non_parameter', 'advances the room-source slots\' stored-energy estimate from this cycle\'s readings; learns no physical parameter'),
     ('boost.py', 'set_hybrid_source'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('button.py', 'ForceOptimizationButton.async_press'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
@@ -49777,7 +49821,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
-    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split)', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
     ('coordinator.py', '_learned_pair'): ('non_parameter', 'stored parameter dict reader; updates no model parameter'),
     ('coordinator.py', '_observe_heat_energy'): ('non_parameter', 'HeatEnergyMeter cycle recorder feeding attribution upstream of learners'),
