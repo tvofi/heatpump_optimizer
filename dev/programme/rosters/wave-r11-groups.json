@@ -20344,6 +20344,46 @@
     "stage": "not-started",
     "branch": null
    }
+  },
+  {
+   "group": "R11-SETBACK-RUNTIME-RAILS",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "S",
+   "source": "audit",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/pump_schedule.py",
+    "custom_components/heatpump_optimizer/away.py"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "findings": [],
+   "architect_note": "",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "carry": [],
+   "brief": "Carry from the #4339 merge verdict (probe/rev-4339-12fcb162, Fix review: merge 1b55d6c2): two runtime rails compare the house against the plain configured minimum temperature while a holiday or away setback is delivered, so on a night planned down to the setback they act as if the house were below its floor. The space circulation pump rule (pump_schedule.space_pump_should_run called from coordinator.py with floor_temp set to the configured minimum) keeps the pump on, and the power-guard floor hold (_guard_floor_hold in coordinator.py) releases power-guard suppression. The away setback on main behaves the same: away.solve_bands lowers the minimum only inside the solve. Fix: both rails read the delivered floor for the current hour (the same floor get_temp_bounds gives the solve, holiday and away alike), with a failing-first test per rail under a holiday and an away setback, a null control with no setback (behaviour unchanged), mutation-pinned. Efficiency only, no comfort or safety change; production group, Home Assistant runtime.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null
+   }
   }
  ]
 }
