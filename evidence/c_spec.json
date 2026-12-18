@@ -1,0 +1,248 @@
+[
+ {
+  "name": "config_flow.py:1674:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    _F(\"entities_pump\", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED, _flag_entity()),",
+  "new": "    _F(\"entities_pump\", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),"
+ },
+ {
+  "name": "config_flow.py:1676:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    _F(\"entities_pump\", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED, _flag_entity()),",
+  "new": "    _F(\"entities_pump\", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),"
+ },
+ {
+  "name": "config_flow.py:1677:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    _F(\"entities_pump\", CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, _STORED, _flag_entity()),",
+  "new": "    _F(\"entities_pump\", CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),"
+ },
+ {
+  "name": "coordinator.py:979:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                              evidence=_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)) is not None:",
+  "new": "                              evidence=_space_evidence(coord, split)) is not None:"
+ },
+ {
+  "name": "coordinator.py:1086:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step, *((room_kw,) if room_kw is not None else ())))",
+  "new": "            interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step))"
+ },
+ {
+  "name": "coordinator.py:1146:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            heat_kw, coord._flow_bias.house_heat_kw, *((None, room_kw) if room_kw is not None else ()),",
+  "new": "            heat_kw, coord._flow_bias.house_heat_kw,"
+ },
+ {
+  "name": "coordinator.py:1351:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "    frozen = coord._learning_frozen(CONF_POWER_ENTITY, evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE)",
+  "new": "    frozen = coord._learning_frozen(CONF_POWER_ENTITY)"
+ },
+ {
+  "name": "coordinator.py:1693:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "               source: Mapping[str, Any] | None = None, room_heat_kw: np.ndarray | None = None) -> ForecastSeries:",
+  "new": "               source: Mapping[str, Any] | None = None) -> ForecastSeries:"
+ },
+ {
+  "name": "coordinator.py:1701:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            room_heat_kw=room_heat_kw, fuel_sek_per_kwh=fuel_sek_per_kwh, **(source or {}),",
+  "new": "            fuel_sek_per_kwh=fuel_sek_per_kwh, **(source or {}),"
+ },
+ {
+  "name": "coordinator.py:5263:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                                     if ctx._thermal_params.two_tank_modelled else None, now)[1],",
+  "new": "                                     if ctx._thermal_params.two_tank_modelled else None, dt_util.now())[1],"
+ },
+ {
+  "name": "coordinator.py:5612:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        frozen = self._learning_frozen(CONF_BUFFER_TANK_TEMP_ENTITY, evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE)",
+  "new": "        frozen = self._learning_frozen(CONF_BUFFER_TANK_TEMP_ENTITY)"
+ },
+ {
+  "name": "coordinator.py:6239:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}, source, room_heat_forecast),",
+  "new": "            forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}, source),"
+ },
+ {
+  "name": "coordinator.py:9750:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        power_frozen = self._learning_frozen(CONF_POWER_ENTITY, evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE)  # read once: the defrost settlement below gates on it too",
+  "new": "        power_frozen = self._learning_frozen(CONF_POWER_ENTITY)  # read once: the defrost settlement below gates on it too"
+ },
+ {
+  "name": "coordinator.py:9770:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        indoor_frozen = self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, evidence=learning_freeze.ACCOUNTED_ROOM_EVIDENCE)",
+  "new": "        indoor_frozen = self._learning_frozen(CONF_INDOOR_TEMP_ENTITY)"
+ },
+ {
+  "name": "optimizer.py:3401:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        humidity=humidity, external_heat_kw=external_heat_kw, room_heat_kw=room_heat_kw,",
+  "new": "        humidity=humidity, external_heat_kw=external_heat_kw,"
+ },
+ {
+  "name": "optimizer.py:3590:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            - params.internal_gains * (1.0 - params.upper_floor_area_ratio)",
+  "new": "            - params.internal_gains * (1.0 - params.upper_floor_area_ratio),"
+ },
+ {
+  "name": "optimizer.py:4034:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        caps = self._settlement_caps(outdoor_temps, humidity=humidity, room_heat_kw=room_heat_kw)",
+  "new": "        caps = self._settlement_caps(outdoor_temps, humidity=humidity)"
+ },
+ {
+  "name": "optimizer.py:5617:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            prices, outdoor_temps, h.solar_gains, h.humidity, end_price(h.second_source, h.source_cost), h.room_heat_kw)",
+  "new": "            prices, outdoor_temps, h.solar_gains, h.humidity, end_price(h.second_source, h.source_cost))"
+ },
+ {
+  "name": "optimizer.py:6119:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                outdoor_temps, dhw_cap=float(dhw_floor_temps[-1]), humidity=h.humidity, room_heat_kw=h.room_heat_kw,",
+  "new": "                outdoor_temps, dhw_cap=float(dhw_floor_temps[-1]), humidity=h.humidity"
+ },
+ {
+  "name": "optimizer.py:6204:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        humidity: np.ndarray | None = None, room_heat_kw: np.ndarray | None = None,",
+  "new": "        humidity: np.ndarray | None = None,"
+ },
+ {
+  "name": "optimizer.py:6247:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            ceiling = self._buffer_charge_ceiling(out_mean, _mean_humidity(humidity), room_pair)",
+  "new": "            ceiling = self._buffer_charge_ceiling(out_mean, _mean_humidity(humidity))"
+ },
+ {
+  "name": "optimizer.py:6315:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        q_house = _deduct_room_heat(u_house * (target - out_mean) - p.internal_gains, room_heat_kw)",
+  "new": "        q_house = max(0.0, u_house * (target - out_mean) - p.internal_gains)"
+ },
+ {
+  "name": "optimizer.py:6556:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity, room_heat_kw=h.room_heat_kw)",
+  "new": "        caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity)"
+ },
+ {
+  "name": "thermal_model.py:3828:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "            flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw)",
+  "new": "            flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower))"
+ },
+ {
+  "name": "thermal_model.py:3900:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "            q_floor_from_buf + src_floor, (u_upper, u_lower), solar_radiation, hour_of_day, room_heat_kw,",
+  "new": "            q_floor_from_buf + src_floor, u_upper, u_lower, solar_radiation, hour_of_day,"
+ },
+ {
+  "name": "thermal_model.py:3981:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "                measured_heat_kw, buffer_exo_kw, source, room_heat_kw=room_heat_kw))",
+  "new": "                measured_heat_kw, buffer_exo_kw, source))"
+ },
+ {
+  "name": "thermal_model.py:4014:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "                    _loss=(u_first, u_second), source=source, room_heat_kw=room_heat_kw,",
+  "new": "                    _loss=(u_first, u_second), source=source,"
+ },
+ {
+  "name": "thermal_model.py:4054:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "        thermal_power: Any, room_kw: tuple[float, float] | None = None,",
+  "new": "        thermal_power: Any,"
+ },
+ {
+  "name": "thermal_model.py:4061:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "            q_room = q_room + (room_kw[0] + room_kw[1])",
+  "new": "            (thermal_power - q_slab_to_room) / p.slab_thermal_mass,"
+ },
+ {
+  "name": "thermal_model.py:4080:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "        q_rad: Any, q_floor: Any, zone_loss: tuple[Any, Any],",
+  "new": "        q_rad: Any, q_floor: Any, u_upper: Any, u_lower: Any,"
+ },
+ {
+  "name": "thermal_model.py:4112:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "                                        0.0, 0.0, loss, state.solar_radiation, hour_of_day)[1])",
+  "new": "                                        0.0, 0.0, *loss, state.solar_radiation, hour_of_day)[1])"
+ },
+ {
+  "name": "thermal_model.py:4114:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "                                        0.0, 0.0, loss, state.solar_radiation, hour_of_day)[1])",
+  "new": "                                        0.0, 0.0, *loss, state.solar_radiation, hour_of_day)[1])"
+ },
+ {
+  "name": "thermal_model.py:4273:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "                source=lift[i], room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])),",
+  "new": "                source=lift[i],"
+ },
+ {
+  "name": "thermal_model.py:4465:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "                flow_set = valve_flow_set(p, vt, out_i, u_first, ua_rad + ua_floor, u_second, room_i)",
+  "new": "                flow_set = valve_flow_set(p, vt, out_i, u_first, ua_rad + ua_floor, u_second)"
+ },
+ {
+  "name": "thermal_model.py:4518:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "                        q_rad, q_floor, (u_upper, u_lower), sol_i, hour_i, room_i,",
+  "new": "                        q_rad, q_floor, u_upper, u_lower, sol_i, hour_i,"
+ },
+ {
+  "name": "thermal_model.py:4550:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "                            u_first, vt, dt, src_i, room_heat_kw=room_i,",
+  "new": "                            u_first, vt, dt, src_i,"
+ },
+ {
+  "name": "thermal_model.py:4561:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "                        q_slab_to_room, q_loss, q_internal, q_solar, thermal_power, room_i,",
+  "new": "                        q_slab_to_room, q_loss, q_internal, q_solar, thermal_power"
+ },
+ {
+  "name": "thermal_model.py:4628:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "         humidity, external_heat_kw, _, _, room_kw) = astuple(weather)",
+  "new": "         humidity, external_heat_kw, _, _) = astuple(weather)"
+ },
+ {
+  "name": "valve_store.py:127:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/valve_store.py",
+  "old": "    flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua, room_heat_kw=room_heat_kw)",
+  "new": "    flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua)"
+ },
+ {
+  "name": "valve_store.py:248:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/valve_store.py",
+  "old": "            ua_floor * (t_floor - x[2]), (u_upper, u_lower), solar_radiation, None))",
+  "new": "            ua_floor * (t_floor - x[2]), u_upper, u_lower, solar_radiation, None))"
+ },
+ {
+  "name": "valve_store.py:523:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/valve_store.py",
+  "old": "    return valve_flow_set(p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1], room_heat_kw)",
+  "new": "    return valve_flow_set(p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1])"
+ }
+]
