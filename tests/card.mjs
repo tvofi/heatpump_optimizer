@@ -16545,6 +16545,28 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     check("process view controls: C1 finds a label shifted onto a pipe, the balance a dropped segment flow",
       pvC1(topo, net, g).some((b) => b.startsWith("label")) && Object.values(pvBalance(net, dropped)).some((v) => Math.abs(v) > 1e-9));
   }
+  // C1 measures the text the SVG draws: every drawn title has a label box at
+  // its anchor, at least as wide as its text at the template's character width.
+  {
+    const charW = vm.runInContext("PROCESS_GRID", ctx).charW;
+    const short = [];
+    for (const lang of ["en", "fi"]) {
+      pvSetLang(lang);
+      for (const c of pvCells) {
+        const topo = c.setup_topology;
+        const net = pvNet(topo.plant);
+        const g = pvGeom(topo.plant, net);
+        const svg = pvView(topo, {}, {});
+        for (const m of svg.matchAll(/<text class="pv-title" x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)</g)) {
+          const [x, y, text] = [Number(m[1]), Number(m[2]), m[3].replace(/&amp;/g, "&")];
+          const box = g.labels.find((l) => l.role === "title" && l.x === x && y > l.y && y < l.y + l.h);
+          if (!box || box.w < text.length * charW) short.push(`${lang} ${c.label}: ${text}`);
+        }
+      }
+    }
+    pvSetLang("en");
+    check("process view C1's labels: every drawn title sits in a label box as wide as its text", short.length === 0, short.slice(0, 3).join(" | "));
+  }
   // Symbol presence: each kind draws its symbol (mock H's shapes).
   {
     const missing = [];
