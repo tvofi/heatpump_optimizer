@@ -14414,6 +14414,11 @@ def _attr_coordinator(data):
 
 _attr_base_coordinator = _attr_coordinator(DATA)
 _attr_rich_coordinator = _attr_coordinator(_ATTR_RICH)
+_attr_marker_coordinator = _attr_coordinator({
+    **DATA,
+    "first_solve_pending_since": datetime(2026, 1, 15, 9, 0, tzinfo=UTC),
+    "first_solve_pending_bound_s": 1800.0,
+})
 
 _empty_sav = sensor.MonthlySavingsSensor(
     FakeCoordinator({**DATA, "savings_months": []}), ENTRY
@@ -15103,6 +15108,9 @@ _EMPTY_PLAN_ATTRS = frozenset({
     "sensor_advisor", "setup_topology",
     "wood_fuel",
 })
+_EMPTY_PLAN_MARKER_ATTRS = _EMPTY_PLAN_ATTRS | {
+    "first_solve_pending_since", "first_solve_pending_bound_s",
+}
 _POPULATED_PLAN_ATTRS = frozenset({
     "active_now", "comfort_temp_day", "comfort_temp_night", "currency",
     "day_end_hour", "day_start_hour", "dhw_min_temperature",
@@ -15116,6 +15124,20 @@ _POPULATED_PLAN_ATTRS = frozenset({
 for _plan_cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor):
     _empty_keys = frozenset(
         _plan_cls(_attr_base_coordinator, ENTRY).extra_state_attributes
+    )
+    _marker_attrs = _plan_cls(
+        _attr_marker_coordinator, ENTRY
+    ).extra_state_attributes
+    _marker_keys = frozenset(_marker_attrs)
+    R.check(
+        f"{_plan_cls.__name__} publishes the first-solve markers, and only "
+        "them, on top of the empty-plan key set",
+        _marker_keys == _EMPTY_PLAN_MARKER_ATTRS
+        and _marker_attrs["first_solve_pending_since"]
+        == _attr_marker_coordinator.data["first_solve_pending_since"]
+        and _marker_attrs["first_solve_pending_bound_s"] == 1800.0,
+        f"removed {sorted(_EMPTY_PLAN_MARKER_ATTRS - _marker_keys)}; "
+        f"added {sorted(_marker_keys - _EMPTY_PLAN_MARKER_ATTRS)}",
     )
     _populated_keys = frozenset(
         _plan_cls(_attr_rich_coordinator, ENTRY).extra_state_attributes
@@ -46461,7 +46483,7 @@ _egb3_resolve = {
     "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now())": ("scenario_offer", "grid_view_bundle"),
     "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
-_egb3_inline = {"two_tank", "view()", "data"}
+_egb3_inline = {"two_tank", "view()", "data", "payload"}  # "payload": mark_first_solve_pending spreads _build_data_dict's dict
 
 
 def _egb3_energy():
@@ -46494,6 +46516,7 @@ def _egb3_published():
     for n in ast.walk(build):  # the views the assembler loops over
         if isinstance(n, ast.For) and isinstance(n.iter, ast.Tuple):
             roots += [_egb3_fn("coordinator", e.attr) for e in n.iter.elts]
+    roots.append(_egb3_fn("solve_gate", "mark_first_solve_pending"))  # the light first refresh returns payload plus two literal keys
     unresolved, keys = set(), set()
     for r in roots:
         keys |= _egb3_enumerate(r, unresolved)
