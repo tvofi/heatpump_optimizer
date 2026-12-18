@@ -2,3 +2,4 @@
 1797606869 HB alive
 1797606933 CKPT merged main, claim file candidate, drift run started snapshot d2145e1b8e14
 1797607473 HB alive
+1797608072 CKPT claim file resolved by measurement; re-running mutation proofs at merged head snapshot 96a6785bf70d
