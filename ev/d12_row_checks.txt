@@ -1,0 +1,16 @@
+1 | enabling the preset derives physics from the answers
+1 | the heat curve page saves its MQTT wiring
+1 | five fault-text entities are refused with their own error; null control, four save
+1 | a submitted list saves as the list
+1 | a location whose default cannot be recomputed is kept, not dropped
+1 | the grid page saves, converting the window dropdown to minutes
+1 | a catalog DSO product writes its own rules and mode over the page
+1 | a cleared silent-mode window saves as no window, on an ungrouped page
+1 | untouched False -> False options submit writes no scenario_offer store
+1 | the tuning page saves and returns to its menu
+1 | the learning page saves its watchdogs and does not carry detection
+1 | a valid comfort page saves and returns to its menu
+1 | the away page saves temperatures and keeps an optional person
+1 | re-submitting the derived values as they are keeps the preset armed
+1 | null control: no Modbus entities, no suggestions, and the save writes nothing
+0 | submitting writes quick_setup.derive's keys onto the entry's options and returns to the menu
