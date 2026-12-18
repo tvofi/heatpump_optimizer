@@ -4597,6 +4597,7 @@
    "tests/hastub/homeassistant/loader.py",
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
+   "tests/plant_cells.py",
    "tests/plants.py",
    "tests/profiles.py",
    "tools/audit/enumerate.py",

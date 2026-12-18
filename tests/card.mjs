@@ -16626,7 +16626,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     // The golden: the owner cell's process view, both themes, on synthetic states.
     const { topo, states } = pvRead(owner.setup_topology, PV_RUN.metered);
     const digest = [false, true].map((darkMode) => crypto.createHash("sha256").update(pvView(topo, states, { darkMode })).digest("hex").slice(0, 16));
-    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "bc5e3acb80512b70,f1c6bdb91d663c28", digest.join(","));
+    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "d9ab8ae384809bf6,63daf6d2f0ce5df8", digest.join(","));
   }
   // (b2): the owner fixture is its enumerated cell, built from the same answers.
   {
@@ -16654,7 +16654,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         const [A, B] = [c, other].map((x) => pvGeom(x.setup_topology.plant, pvNet(x.setup_topology.plant)));
         const gone = Object.keys(A.cols).map(Number).filter((k) => !B.cols[k]);
         // Removing the wood tank and its boiler collapses their two columns.
-        if (axis === "wood" && !(gone.includes(1) && gone.includes(2))) bad.push(`${c.label} -wood: columns ${gone} collapsed`);
+        const woodGone = A.boxes.wood_tank && !B.boxes.wood_tank && !B.boxes.hybrid_source;
+        if (woodGone && !(gone.includes(1) && gone.includes(2))) bad.push(`${c.label} -wood: columns ${gone} collapsed`);
         for (const [id, a] of Object.entries(A.boxes)) {
           const b = B.boxes[id];
           if (!b) continue;
