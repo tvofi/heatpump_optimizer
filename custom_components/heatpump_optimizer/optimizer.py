@@ -3049,30 +3049,21 @@ class OptimizationConfig:
     def _comfort_pair(
         self, when: datetime | None
     ) -> tuple[float, float, int, int]:
-        day = self.comfort_temp_day
-        night = self.comfort_temp_night
-        start = self.day_start_hour
-        end = self.day_end_hour
+        day, night = self.comfort_temp_day, self.comfort_temp_night
+        start, end = self.day_start_hour, self.day_end_hour
+        # A holiday profile wins over a weekend one; each unset field keeps the everyday value.
         if when is not None and when.date() in self.holiday_dates:
-            if self.holiday_comfort_day is not None:
-                day = self.holiday_comfort_day
-            if self.holiday_comfort_night is not None:
-                night = self.holiday_comfort_night
-            if self.holiday_day_start_hour is not None:
-                start = self.holiday_day_start_hour
-            if self.holiday_day_end_hour is not None:
-                end = self.holiday_day_end_hour
+            o_day, o_night, o_start, o_end = (
+                self.holiday_comfort_day, self.holiday_comfort_night,
+                self.holiday_day_start_hour, self.holiday_day_end_hour)
+        elif when is not None and when.weekday() >= 5:
+            o_day, o_night, o_start, o_end = (
+                self.comfort_temp_day_weekend, self.comfort_temp_night_weekend,
+                self.day_start_hour_weekend, self.day_end_hour_weekend)
+        else:
             return day, night, start, end
-        if when is not None and when.weekday() >= 5:
-            if self.comfort_temp_day_weekend is not None:
-                day = self.comfort_temp_day_weekend
-            if self.comfort_temp_night_weekend is not None:
-                night = self.comfort_temp_night_weekend
-            if self.day_start_hour_weekend is not None:
-                start = self.day_start_hour_weekend
-            if self.day_end_hour_weekend is not None:
-                end = self.day_end_hour_weekend
-        return day, night, start, end
+        return (day if o_day is None else o_day, night if o_night is None else o_night,
+                start if o_start is None else o_start, end if o_end is None else o_end)
 
     def get_comfort_temp(
         self, hour: float, when: datetime | None = None
@@ -3086,11 +3077,15 @@ class OptimizationConfig:
     def get_temp_bounds(
         self, hour: float, when: datetime | None = None
     ) -> tuple[float, float]:
-        """Get temperature bounds for a given hour."""
+        """Get temperature bounds for a given hour; on a holiday date a saved holiday target below
+        the floor is the floor, a setback delivered (R11-OWNER-COMFORT-HOLIDAY-BAND)."""
         _day, _night, start, end = self._comfort_pair(when)
-        if start <= hour < end:
-            return (self.min_temp, self.max_temp)
-        return (self.min_temp - 0.5, self.max_temp)
+        daytime = start <= hour < end
+        floor, setback = (
+            (self.min_temp, self.holiday_comfort_day) if daytime else (self.min_temp - 0.5, self.holiday_comfort_night))
+        if setback is not None and when is not None and when.date() in self.holiday_dates:
+            floor = min(floor, setback)
+        return (floor, self.max_temp)
 
     def baseline_load_array(self, n_steps: int) -> np.ndarray:
         """Per-step whole-house baseline load, padded or truncated to fit."""

@@ -185,7 +185,11 @@ def buffer(n: int) -> int:
 def production_cops(opt, res) -> list[float]:
     """The COP list the production advisor prices pump heat at on this plan:
     ``_cops`` alone where the tree has no ``_plan_partload`` (the merge
-    base), else derated as ``wood_fuel_from_parts`` derates it."""
+    base), else derated as ``wood_fuel_from_parts`` derates it; from #4001
+    carry 1 that is ``heat_price.space_heat_cops``, the space draw alone."""
+    if not hasattr(wood_fuel, "_cops"):
+        from heatpump_optimizer import heat_price
+        return heat_price.space_heat_cops(res, opt.model.params, partload_factor)
     lin = wood_fuel._cops(list(res.outdoor_temps), opt.model.compute_cop)
     plan = getattr(wood_fuel, "_plan_partload", None)
     if plan is None:
