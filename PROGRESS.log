@@ -6,3 +6,4 @@
 1797595821 CKPT freeze manifest lines re-recorded; entities rerun + scoped prepr running snapshot 3ee474dc3565
 1797596169 HB alive
 1797596774 HB alive
+1797597320 DONE handoff cc5cbbc53a: merged main, pruned phantom closure, re-recorded freeze lines; scoped prepr rc=0
