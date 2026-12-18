@@ -19736,7 +19736,7 @@
    ],
    "brief": "Owner directive (2026-12-14): run a small set of capable audit agents to perform a full truthing read-through of `README.md` and user documentation (`docs/setup.md`, `docs/configuration.md`, `docs/dashboard-card.md`, `docs/how-it-works.md`, `docs/heat-curve.md`, `docs/ecl110.md`, `docs/automations.md`, `docs/architecture.md`, `docs/CONTRIBUTING.md`) against the live implementation (`custom_components/heatpump_optimizer/config_flow.py`, `custom_components/heatpump_optimizer/const.py`, `custom_components/heatpump_optimizer/coordinator.py`, `custom_components/heatpump_optimizer/optimizer.py`, `custom_components/heatpump_optimizer/thermal_model.py`, `custom_components/heatpump_optimizer/fabric_learning.py`, `custom_components/heatpump_optimizer/services.yaml`, `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`, and entity platforms). Verify every documented claim is true and no user-facing function, service, entity, or configuration option is omitted; land all verified corrections and extend `tests/doc_claims.py` and `dev/audit/config/supported_installs.json` where warranted.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "commit": "322be4598abd43baeaf6696ffa1e404165b09233",
     "last_step": null,
@@ -19747,7 +19747,7 @@
    "issues": [],
    "fixes": [],
    "carry": [
-    "From r11-options-flow-consolidation, body item e428384f: Card and setup screenshots in `docs/img/card/` and `docs/img/setup/` that show the old first menu or Advanced settings are not refreshed here (design section 7). Carry: R11-DOCS-TRUTH-AUDIT (items e428384f)",
+    "From r11-options-flow-consolidation, body item e428384f: Card and setup screenshots in `docs/img/card/` and `docs/img/setup/` that show the old first menu or Advanced settings are not refreshed here (design section 7). Carry: R11-DOCS-TRUTH-AUDIT (items e428384f) [moved: R11-DOCS-TRUTH-DELTA]",
     "From #4328 (r11-docs-truth-audit-4328-mm-1217), body item d4dc0a54: Carry 0 (item e428384f, the screenshot refresh carried from r11-options-flow-consolidation): `docs/img/setup/03-menu.png` and the other carried setup and card PNGs are not recaptured here. They need the post-consolidation HA UI from #4324, which has not merged. They belong to the final delta pass of this group, named in \u00a77 of the approved design. Carry: R11-DOCS-TRUTH-AUDIT (items d4dc0a54) [moved: R11-DOCS-TRUTH-DELTA]"
    ]
   },
