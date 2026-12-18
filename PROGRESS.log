@@ -30,3 +30,4 @@
 1797599219 CKPT pin-killed running snapshot f5f8daad1ec2
 1797599934 CKPT pin-killed running snapshot 5fb725f712ed
 1797600968 CKPT prepr clean at f2277842d5; final entities run snapshot da807d6a9351
+1797601948 DONE returned: handoff/r11-holiday-band-4339-r2 f2277842d5, body 9b880e4e9a; wip ref delete refused by proxy (403)
