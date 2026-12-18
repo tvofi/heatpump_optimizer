@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:dump CLAMP_DROP af528176",
+  "killed_by": "tests/features_inputs.py",
+  "old": "            \"core_lead_kwh\": round(max(0.0, float(st.core_lead_kwh)), 4),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`\"core_lead_kwh\": round((0.0), 4),`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -105,7 +105,7 @@ topics at all.
 ## Options
 
 All eleven settings live on the options page **Heat curve control**, under
-*Advanced settings*: the eight below, and the three of the
+*Heating system & building*: the eight below, and the three of the
 [offset entity](#without-mqtt-a-number-entity). They are not asked during
 initial setup, because only owners of such a controller can answer them; installs that never open the
 page run no heat-curve surface at all — the topic options below suggest empty and

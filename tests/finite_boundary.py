@@ -249,6 +249,8 @@ def _healthy_payloads() -> dict[str, dict]:
     _when = _dt.datetime(2026, 1, 15, 12, 0, 0)
     coord._ledger.add(_when, "savings_baseline", kwh=2.0, sek=3.0)
     coord._ledger.observe_meta_mean(_when, "spot_price", 1.25)
+    coord._ledger.observe_meta_mean(_when, "scenario_live_start", float(_when.timestamp()))
+    coord._ledger.observe_meta_mean(_when, "scenario_backfill_basis", 123456.0)
     coord._dhw_learner.draw_stats.reservoirs["morning"] = [1.5, 2.5]
     run(coord._async_save_thermal_learning())
     run(coord._async_save_price_model())
@@ -304,8 +306,11 @@ def _healthy_payloads() -> dict[str, dict]:
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
     run(_save_slab_state(coord))
+    run(_save_room_source(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
+    from heatpump_optimizer import scenario_offer
+    run(scenario_offer.async_mark_declined(coord.hass))
     disk = {k: json.loads(v) for k, v in _storage._DISK.items()}
     _storage._DISK.clear()
     _storage.SAVE_COUNTS.clear()
@@ -544,6 +549,26 @@ async def _save_slab_state(coord):
     await coord.slab_keep.async_note_cycle(_coord_mod._ctx_of(coord)._current_state.slab_temperature, _dt_util.now())
 
 
+_ROOM_SOURCE_CFG = {
+    const.CONF_ROOM_SOURCE_A_KIND: "masonry",
+    const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.masonry_surf",
+    const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.masonry_fire",
+}
+
+
+async def _save_room_source(coord):
+    """Seed slot A's stored state and persist it to ``room_source`` store (#4244)."""
+    from heatpump_optimizer import boost, room_source
+    t0 = _dt_util.now()
+    room_source._STATES[coord] = {
+        "a": room_source.SlotState(
+            release_kw=1.5, stored_kwh=15.0, core_lead_kwh=2.0,
+            firing_since=t0 - _dt.timedelta(hours=1), ignition_surface_c=23.5, last_at=t0,
+        ),
+    }
+    await boost.persist_room_source(coord, {**coord._config, **_ROOM_SOURCE_CFG}, throttle=False)
+
+
 async def _save_fault_log(coord):
     """Seed every field: two closed rows (one late, one with no code), the tally and an open row."""
     from heatpump_optimizer import fault_log
@@ -554,6 +579,14 @@ async def _save_fault_log(coord):
         fault_log.note(rec.log, t, text, late=t == t0 + 40)
     rec.log.source = "text"
     await fault_log._save(rec)
+
+
+def _disk_store_name(key: str) -> str:
+    return _store.store_name(key) or key.replace(const.DOMAIN + "_" + ENTRY_ID + "_", "")
+
+
+def _disk_store_key(store: str) -> str:
+    return f"{const.DOMAIN}_scenario_offer" if store == "scenario_offer" else f"{const.DOMAIN}_{ENTRY_ID}_{store}"
 
 
 # The reach arm's wiring: which real loader consumes which store. This is the
@@ -581,6 +614,8 @@ LOADERS = {
     "room_history": lambda c: (lambda m: m._load(m._record_for(c)))(__import__("heatpump_optimizer.room_record", fromlist=["x"])),
     "fault_log": _load_fault_log,
     "slab_state": _load_slab_state,
+    "room_source": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}),
+    "scenario_offer": lambda c: __import__("heatpump_optimizer.scenario_offer", fromlist=["x"]).load_offer_state(c.hass),
 }
 
 R.check(
@@ -1309,6 +1344,8 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run = asyncio.run
     coord._ledger.add(t0, "savings_baseline", kwh=2.0, sek=3.0)
     coord._ledger.observe_meta_mean(t0, "spot_price", 1.25)
+    coord._ledger.observe_meta_mean(t0, "scenario_live_start", float(t0.timestamp()))
+    coord._ledger.observe_meta_mean(t0, "scenario_backfill_basis", 123456.0)
     coord._dhw_learner.draw_stats.reservoirs["morning"] = [1.5, 2.5]
     tariff = coord._capacity_tariff()
     for hour, kw in ((6, 9.0), (7, 8.0), (30, 7.0), (31, 3.0)):
@@ -1385,8 +1422,10 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
     run(_save_slab_state(coord))
+    run(_save_room_source(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
+    run(importlib.import_module("heatpump_optimizer.scenario_offer").async_mark_declined(coord.hass))
     disk = {k: json.loads(v) for k, v in _storage._DISK.items()}
     _storage._DISK.clear()
     return disk
@@ -1510,7 +1549,7 @@ def _a4_load(key: str, payload: dict) -> tuple[list[str], set]:
     _storage._DISK[key] = json.dumps(payload)
     coord = _build_coord()
     coord.entry.runtime_data = coord
-    loader = LOADERS[key.replace(const.DOMAIN + "_" + ENTRY_ID + "_", "")]
+    loader = LOADERS[_disk_store_name(key)]
     escapes: list[str] = []
     try:
         asyncio.run(loader(coord))
@@ -1551,7 +1590,7 @@ def _class_arm() -> None:
     try:
         disk = _a4_seed()
         empty = sorted(
-            f"{k.replace(const.DOMAIN + '_' + ENTRY_ID + '_', '')}:{'/'.join(map(str, p))}"
+            f"{_disk_store_name(k)}:{'/'.join(map(str, p))}"
             for k, v in disk.items() for p, c in _a4_seams(v)
             if p[:1] != ("<key>",) and isinstance(c, (dict, list)) and not c
         )
@@ -1562,7 +1601,7 @@ def _class_arm() -> None:
             for k, v in disk.items() if _sanitize(v) != v
         ]
         for key in sorted(disk):
-            store = key.replace(const.DOMAIN + "_" + ENTRY_ID + "_", "")
+            store = _disk_store_name(key)
             esc0, healthy = _a4_load(key, disk[key])
             if esc0 or _a4_verdict(healthy, healthy):
                 null_bad.append(f"{store}: {esc0}")
@@ -1658,6 +1697,8 @@ LEAD_OPT_OUTS = {
     "away": "the user-set return time; no system maximum exists",
     "hybrid_source": "two user switches and no instant: nothing to bound",
     "notifier": "a manual plan's expiry, the owner's instant, is a key; bounding it rewrites the key",
+    "room_source": "stored thermal-mass energy and burn clock from last firing; stale timestamps decay exponentially",
+    "scenario_offer": "three offer/decline booleans and no instant: nothing to bound",
 }
 
 
@@ -2071,12 +2112,16 @@ def _a6_savers():
         "room_history": lambda c: mod("room_record")._persist(mod("room_record")._record_for(c)),
         "fault_log": lambda c: mod("fault_log")._save(mod("fault_log")._RECORDS[c.entry]),
         "slab_state": _save_slab_state,
+        "room_source": lambda c: mod("boost").persist_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}, throttle=False),
+        "scenario_offer": lambda c: mod("scenario_offer").async_save_offer_state(
+            c.hass, c.hass.data.get(mod("scenario_offer")._CACHE_KEY)
+        ),
     }
 
 
 def _a6_roundtrip(store: str, payload, savers) -> tuple[object, list[str]]:
     """What ``store`` holds after its loader reads ``payload`` and its saver writes."""
-    key = const.DOMAIN + "_" + ENTRY_ID + "_" + store
+    key = _disk_store_key(store)
     _storage._DISK.clear()
     _storage._DISK[key] = json.dumps(payload)
     coord = _build_coord()
@@ -2094,7 +2139,7 @@ def _a6_roundtrip(store: str, payload, savers) -> tuple[object, list[str]]:
             asyncio.run(savers[name](coord))
     except Exception as exc:  # noqa: BLE001 -- the escape is the measurement
         escapes.append(type(exc).__name__)
-    after = {k.replace(const.DOMAIN + "_" + ENTRY_ID + "_", ""): json.loads(v)
+    after = {_disk_store_name(k): json.loads(v)
              for k, v in _storage._DISK.items()}
     _storage._DISK.clear()
     if store == "snapshots":
@@ -2674,7 +2719,7 @@ def _domain_arm() -> None:
     out = {"driven": 0, "refused": set(), "unreached": set(), "whole": {}, "cell": {}}
     try:
         disk = _a4_seed(enrich=_a6_enrich)
-        seeds = {k.replace(const.DOMAIN + "_" + ENTRY_ID + "_", ""): v for k, v in disk.items()}
+        seeds = {_disk_store_name(k): v for k, v in disk.items()}
         undeclared = sorted({o for s, v in seeds.items() for o in _a6_off(s, v)})
         # A document an earlier release wrote, before R10-HOTFIX-COP-UNMEASURED
         # renamed the COP watch's keys (85ee2bfb, shape kept), and the ring's
@@ -3537,7 +3582,7 @@ def _main() -> int:
     disk = _healthy_payloads()
     by_name = {}
     for k, v in disk.items():
-        by_name[k.replace(const.DOMAIN + "_" + ENTRY_ID + "_", "")] = (k, v)
+        by_name[_disk_store_name(k)] = (k, v)
 
     model_poison = 0
     published_poison = 0
@@ -3681,9 +3726,7 @@ def _main() -> int:
         _storage._DISK[key] = json.dumps(healthy)
         _storage.SAVE_COUNTS.clear()
         coord = _build_coord()
-        asyncio.run(LOADERS[
-            key.replace(const.DOMAIN + "_" + ENTRY_ID + "_", "")
-        ](coord))
+        asyncio.run(LOADERS[_disk_store_name(key)](coord))
         bad = _scan_model(coord)
         R.check(
             f"healthy payload {key!r} leaves the model finite (null control)",

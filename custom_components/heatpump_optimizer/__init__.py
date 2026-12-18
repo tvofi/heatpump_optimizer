@@ -386,6 +386,7 @@ async def async_setup_entry(
         coordinator.async_request_refresh(),
         name="heatpump_optimizer_first_solve",
     )
+    (await _async_lazy(hass, "scenario_offer")).schedule_offer_discovery(hass, entry)
 
     return True
 
@@ -460,6 +461,9 @@ async def async_unload_entry(
         restore = (await _async_lazy(hass, "off_restore")).async_unload
         await restore(hass, entry, coordinator.effective_config, final=final)
         await (await _async_lazy(hass, "room_record")).async_flush(coordinator)
+        await (await _async_lazy(hass, "boost")).persist_room_source(
+            coordinator, coordinator.effective_config, throttle=False,
+        )
         await coordinator.slab_keep.async_flush()
         await (await _async_lazy(hass, "fault_log")).async_close(entry)
         await coordinator.async_shutdown()

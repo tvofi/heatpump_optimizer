@@ -927,6 +927,7 @@ def _settlement_schedule(
         else np.asarray(h.humidity, dtype=float).tolist()
     )
     targets = _baseline_targets(h.comfort_targets, h.n_steps, opt.config.target_temp)
+    room_heat_series = getattr(h, "room_heat_kw", None)
     buffer = (
         buffer_temps if buffer_temps is not None and len(buffer_temps) > h.n_steps
         else None
@@ -977,13 +978,15 @@ def _settlement_schedule(
         if bufs is not None:
             state.buffer_tank_temperature = bufs[j]
         after = stored(state)
-        wind = winds[i]
-        prec = precs[i]
-        sun = suns[i]
+        wind, prec, sun = winds[i], precs[i], suns[i]
         delivered = 0.5 * (zone[i] + zone[j])
         u, ga, gb = _floor_demand_terms(model, wind, prec, sun)
-        d_t = u * (targets[i] - out) - ga - gb
-        d_d = u * (delivered - out) - ga - gb
+        room_step = 0.0
+        if room_heat_series is not None:
+            rk = room_heat_series[i]
+            room_step = float(rk[1]) if two_zone else float(rk[0] + rk[1])
+        d_t = u * (targets[i] - out) - ga - gb - room_step
+        d_d = u * (delivered - out) - ga - gb - room_step
         step: CurrentAction = {
             "stored_kw_th": (after - before) / dt,
             "comfort_kw": (max(d_t, 0.0) - max(d_d, 0.0)) / cop,
@@ -2487,13 +2490,9 @@ def classify_space_steps(
 ) -> list[str]:
     """Why each space-heating step is where it is.
 
-    The plan sensors published *which* slots were chosen but never *why*. A
-    slot could be cheapest-price, comfort-floor, weather pre-heat, terminal
-    value, solar self-consumption or simply scheduled, and nothing
-    distinguished them — so an unexpected slot was indistinguishable from a
-    bug. That makes the optimizer
-    hard to trust and hard to support, and it makes bug reports much weaker
-    than they could be.
+    A slot may be cheapest-price, comfort-floor, weather pre-heat, terminal
+    value, solar self-consumption or simply scheduled; the reason tells an
+    unexpected slot from a bug.
 
     The classification is a post-hoc reading of the solved plan rather than
     something the solver emits, because the objective is a single scalar and
@@ -2549,6 +2548,14 @@ class IdleContext:
     caps: np.ndarray | None = None
 
 
+def _legionella_block(powered: np.ndarray, step: int | None) -> range:
+    """The powered run holding ``step``: the run-up and hold are the cycle, so all carry its reason."""
+    if step is None or not 0 <= step < len(powered) or not powered[step]:
+        return range(0)
+    off = np.flatnonzero(~np.asarray(powered, dtype=bool))
+    return range(int(off[off < step].max(initial=-1)) + 1, int(off[off > step].min(initial=len(powered))))
+
+
 def classify_dhw_steps(
     power: np.ndarray,
     in_window: np.ndarray,
@@ -2558,12 +2565,7 @@ def classify_dhw_steps(
     threshold: float = CHANNEL_ACTIVE_KW,
     idle: IdleContext | None = None,
 ) -> list[str]:
-    """Why each hot-water step is where it is.
-
-    Idle steps take the same sub-codes as space heating. A caller that passes
-    no ``idle`` context gets ``idle``, which is what a hot-water path with
-    none of those arrays in hand used to publish as an empty explanation.
-    """
+    """Why each hot-water step is where it is; idle steps take space heating's sub-codes."""
     ctx = idle or IdleContext()
     reasons: list[str] = []
     power, other = _heating_draws(power, ctx.other)
@@ -2571,11 +2573,12 @@ def classify_dhw_steps(
         n_steps, power, ctx.prices, ctx.level, ctx.floor, ctx.surplus,
         other, ctx.caps, threshold,
     )
+    legionella_block = _legionella_block(power[:n_steps] > threshold, legionella_step)
     for i in range(n_steps):
         if power[i] <= threshold:
             reasons.append(codes[i])
             continue
-        if legionella_step is not None and i == legionella_step:
+        if i in legionella_block:
             reasons.append(REASON_LEGIONELLA)
             continue
         if i < len(ready_temps) and ready_temps[i] > 0:
@@ -2671,10 +2674,8 @@ def _dhw_reason_list(
 ) -> list[str]:
     """Hot-water reasons for a result, including when the caller has no windows.
 
-    The shared builder used to store an empty list and let only the DHW path
-    fill it, so any result that carried hot-water power without that second
-    assignment published no reason at all. Idle steps still get the sub-codes
-    when the caller has no demand windows to pass.
+    Any result carrying hot-water power publishes a reason; idle steps get the
+    sub-codes even with no demand windows to pass.
     """
     if dhw_power is None:
         return []
@@ -3197,6 +3198,7 @@ class _Horizon:
     #: and the reference thermostat is granted the same free heat rather than
     #: booking it as savings. ``None`` means none.
     external_heat_kw: np.ndarray | None = None
+    room_heat_kw: np.ndarray | None = None
     #: The priced source and its cost per kWh of heat per step
     #: (``valve_store.priced_source``, #4001); ``None`` off.
     second_source: SecondSource | None = None
@@ -3286,6 +3288,7 @@ class ForecastSeries:
     price_sigma: np.ndarray | None = None
     humidity: np.ndarray | None = None
     external_heat_kw: np.ndarray | None = None
+    room_heat_kw: np.ndarray | None = None
     #: A priced second heat source (R11-OUTSIDE-HYBRID-SOURCE-P2, #4001,
     #: Markus8510) and its fuel cost per step, money per kWh of heat. The
     #: source is planned only with a cost; ``None`` is off.
@@ -3381,10 +3384,21 @@ def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
         external_heat_kw = _padded_nonneg(external_heat_kw, n_steps)
         if not np.any(external_heat_kw > 0.0):
             external_heat_kw = None
+    room_heat_kw = getattr(series, "room_heat_kw", None)
+    if room_heat_kw is not None:
+        rk = np.asarray(room_heat_kw, dtype=float)
+        if rk.ndim == 2 and rk.shape[1] == 2:
+            if rk.shape[0] < n_steps:
+                rk = np.vstack([rk, np.zeros((n_steps - rk.shape[0], 2))])
+            room_heat_kw = np.maximum(0.0, rk[:n_steps])
+            if not np.any(room_heat_kw > 0.0):
+                room_heat_kw = None
+        else:
+            room_heat_kw = None
     return WeatherSeries(
         outdoor_temps=series.outdoor_temps[:n_steps], wind_speeds=wind_speeds[:n_steps],
         precipitation=precipitation[:n_steps], solar_radiation=solar_radiation[:n_steps],
-        humidity=humidity, external_heat_kw=external_heat_kw,
+        humidity=humidity, external_heat_kw=external_heat_kw, room_heat_kw=room_heat_kw,
         second_source=priced_source(series.second_source, series.source_cost, n_steps)[0],
     )
 
@@ -3405,10 +3419,16 @@ def _day_mean_weather(weather: WeatherSeries, n_steps: int) -> WeatherSeries:
         known = head[np.isfinite(head)]
         return np.full(n_steps, float(np.mean(known)) if known.size else np.nan)
 
+    rk_src = getattr(weather, "room_heat_kw", None)
+    rk_mean = (
+        None if rk_src is None
+        else np.column_stack([flat(rk_src[:, 0]), flat(rk_src[:, 1])])
+    )
     return WeatherSeries(
         outdoor_temps=flat(weather.outdoor_temps), wind_speeds=flat(weather.wind_speeds),
         precipitation=flat(weather.precipitation), solar_radiation=flat(weather.solar_radiation),
         humidity=flat(weather.humidity), external_heat_kw=flat(weather.external_heat_kw),
+        room_heat_kw=rk_mean,
     )
 
 
@@ -3520,8 +3540,18 @@ def stored_heat_survival(
     return float(math.exp(-min(0.5 * ua * span / demand, 700.0)))
 
 
+def _deduct_room_heat(
+    q_raw: float, room_heat_kw: tuple[float, float] | None, *, lower_only: bool = False,
+) -> float:
+    if room_heat_kw is not None:
+        gain = float(room_heat_kw[1]) if lower_only else float(room_heat_kw[0]) + float(room_heat_kw[1])
+        q_raw -= max(0.0, gain)
+    return max(0.0, q_raw)
+
+
 def slab_settlement_cap(
-    params: ThermalParameters, target: float, out_mean: float
+    params: ThermalParameters, target: float, out_mean: float,
+    room_heat_kw: tuple[float, float] | None = None,
 ) -> float:
     """The slab temperature above which stored heat is worth nothing.
 
@@ -3554,21 +3584,18 @@ def slab_settlement_cap(
         # the lower zone's share of the internal gains. Sizing it from
         # the whole house inflated the cap by the upper zone's demand
         # and over-valued hot-slab end states by exactly that much.
-        q_demand = max(
-            0.0,
+        q_raw = (
             params.lower_floor_heat_loss_learned * params.house_heat_loss_scale
             * (target - out_mean)
-            - params.internal_gains * (1.0 - params.upper_floor_area_ratio),
+            - params.internal_gains * (1.0 - params.upper_floor_area_ratio)
         )
+        q_demand = _deduct_room_heat(q_raw, room_heat_kw, lower_only=True)
     else:
         # D2-s2-01: the learned leakage scale, as the dynamics apply it; a
         # cap sized on the nameplate loss does not sustain the target.
         u_eff = params.heat_loss_coefficient * params.house_heat_loss_scale
-        q_demand = max(0.0, u_eff * (target - out_mean) - params.internal_gains)
-    return min(
-        target + q_demand / params.slab_heat_transfer_floored,
-        params.buffer_max_temp,
-    )
+        q_demand = _deduct_room_heat(u_eff * (target - out_mean) - params.internal_gains, room_heat_kw)
+    return min(target + q_demand / params.slab_heat_transfer_floored, params.buffer_max_temp)
 
 
 def _refill_price(prices: np.ndarray) -> float:
@@ -3919,6 +3946,7 @@ class HeatPumpOptimizer:
         outdoor_temps: np.ndarray,
         solar_gains: np.ndarray | None,
         cap: float | None,
+        room_heat_kw: np.ndarray | None = None,
     ) -> float:
         """The buffer tank's terminal-credit discount for this horizon.
 
@@ -3936,12 +3964,18 @@ class HeatPumpOptimizer:
             if solar_gains is not None and len(solar_gains)
             else 0.0
         )
+        room_mean = (
+            float(np.mean(room_heat_kw[:, 0] + room_heat_kw[:, 1]))
+            if room_heat_kw is not None and len(room_heat_kw) else 0.0
+        )
         demand = hold_demand_kw(
             params,
             self.config.target_temp,
             float(np.mean(outdoor_temps)),
             solar_mean,
         )
+        if room_mean > 0.0:
+            demand = max(0.0, demand - room_mean)
         return stored_heat_survival(
             params.buffer_tank_heat_loss_coefficient, float(cap), demand, params.buffer_room_temp,
         )
@@ -3953,6 +3987,7 @@ class HeatPumpOptimizer:
         solar_gains: np.ndarray | None = None,
         humidity: np.ndarray | None = None,
         source_price: float | None = None,
+        room_heat_kw: np.ndarray | None = None,
     ) -> tuple[Callable[..., float], Callable[[dict[str, np.ndarray]], np.ndarray]]:
         """Price the heat the plan leaves unstored at the end of the horizon.
 
@@ -3996,7 +4031,7 @@ class HeatPumpOptimizer:
         solver only stored when the price spread also covered a COP gap the
         physics never charged: systematic under-charging.
         """
-        caps = self._settlement_caps(outdoor_temps, humidity=humidity)
+        caps = self._settlement_caps(outdoor_temps, humidity=humidity, room_heat_kw=room_heat_kw)
         refill_price = _refill_price(prices) * self.config.price_weight
         # How much of what the tank holds the next window actually gets to
         # spend. Every building store settles at 1.0: their cap IS the comfort
@@ -4004,9 +4039,7 @@ class HeatPumpOptimizer:
         # directly, not speculative storage waiting for a demand that may not
         # come. Only the tank is an intermediate store, and only the tank can
         # be charged with no comfort consequence at all.
-        buffer_survival = self._buffer_survival(
-            outdoor_temps, solar_gains, caps.get("buffer")
-        )
+        buffer_survival = self._buffer_survival(outdoor_temps, solar_gains, caps.get("buffer"), room_heat_kw)
         out_mean = float(np.mean(outdoor_temps))
         hum_mean = _mean_humidity(humidity)
         cop_end = self.model.compute_cop(out_mean, humidity=hum_mean)
@@ -4807,6 +4840,7 @@ class HeatPumpOptimizer:
                 power_caps=power_caps,
                 power_caps_extra=caps_extra_arr,
                 external_heat_kw=external_heat_kw,
+                room_heat_kw=weather.room_heat_kw,
                 second_source=weather.second_source,
                 source_cost=priced_source(series.second_source, series.source_cost, n_steps)[1],
                 fuel_sek_per_kwh=series.fuel_sek_per_kwh,
@@ -5580,7 +5614,7 @@ class HeatPumpOptimizer:
         # a fixed quadratic penalty.
         comfort_band = np.maximum(comfort_targets - temp_min_bounds, 1.0)
         terminal_cost, terminal_cost_batch = self._terminal_cost(
-            prices, outdoor_temps, h.solar_gains, h.humidity, end_price(h.second_source, h.source_cost))
+            prices, outdoor_temps, h.solar_gains, h.humidity, end_price(h.second_source, h.source_cost), h.room_heat_kw)
         fuel_cost_of = None if h.source_cost is None else partial(fuel_cost, h.source_cost, dt=dt)
         capacity, capacity_batch = self._grid_terms(h.n_steps, dt, h.start_time)
         energy_cost_of = self._energy_cost_fn(prices, dt)
@@ -5883,28 +5917,16 @@ class HeatPumpOptimizer:
         bill = self._peak_billing(len(np.asarray(total_power)), dt, start_time)
         offset_steps, factors = bill.offset_steps, bill.window_factors
         if factors is None:
-            peak_kw = realised_peak(
-                total_power,
-                baseline_load,
-                bill.window_minutes,
-                dt,
-                offset_steps,
-            )
+            peak_kw = realised_peak(total_power, baseline_load, bill.window_minutes, dt, offset_steps)
         else:
             # Billed-equivalent projection when the #13 masks are active:
             # this figure is published beside the billed-equivalent threshold
             # and the peak cost, and a physical 8 kW above a half-rate 4 kW
             # threshold with zero cost read as three mutually contradictory
             # numbers. Unmasked, this is the physical window max, as always.
-            house = np.asarray(total_power, dtype=float) + np.asarray(
-                baseline_load, dtype=float
-            )
-            windows = metering_windows(
-                house, bill.window_minutes, dt, offset_steps
-            )
-            peak_kw = (
-                float(np.max(billed_windows(windows, factors))) if windows.size else 0.0
-            )
+            house = np.asarray(total_power, dtype=float) + np.asarray(baseline_load, dtype=float)
+            windows = metering_windows(house, bill.window_minutes, dt, offset_steps)
+            peak_kw = float(np.max(billed_windows(windows, factors))) if windows.size else 0.0
         return {
             "peak_kw": round(peak_kw, 3),
             "peak_cost": round(peak_cost(total_power, baseline_load, bill), 3),
@@ -5928,9 +5950,7 @@ class HeatPumpOptimizer:
         if self._pv_surplus is None or not np.any(self._pv_surplus > 1e-6):
             return 0.0
         n = min(len(power), len(self._pv_surplus))
-        served = np.minimum(
-            np.asarray(power[:n], dtype=float), self._pv_surplus[:n]
-        )
+        served = np.minimum(np.asarray(power[:n], dtype=float), self._pv_surplus[:n])
         return round(float(np.sum(served) * dt), 3)
 
     def _optimize_with_dhw(
@@ -6096,7 +6116,7 @@ class HeatPumpOptimizer:
             h, weather, comfort_targets, _sharing_wood_side(baseline_end, optimized_end), optimized_end,
             float(paid_cost_of(baseline_power)),
             dhw_caps=self._settlement_caps(
-                outdoor_temps, dhw_cap=float(dhw_floor_temps[-1]), humidity=h.humidity
+                outdoor_temps, dhw_cap=float(dhw_floor_temps[-1]), humidity=h.humidity, room_heat_kw=h.room_heat_kw,
             ),
         )
         fuel_cost = _planned_fuel_sek(h, source_kw)
@@ -6181,7 +6201,7 @@ class HeatPumpOptimizer:
 
     def _settlement_caps(
         self, outdoor_temps: np.ndarray, dhw_cap: float | None = None,
-        humidity: np.ndarray | None = None,
+        humidity: np.ndarray | None = None, room_heat_kw: np.ndarray | None = None,
     ) -> dict[str, float]:
         """Temperatures above which stored heat is worth nothing.
 
@@ -6193,9 +6213,12 @@ class HeatPumpOptimizer:
         requirement genuinely call for.
         """
         p = self.model.params
-        target = self.config.target_temp
-        out_mean = float(np.mean(outdoor_temps))
-        slab_cap = slab_settlement_cap(p, target, out_mean)
+        target, out_mean = self.config.target_temp, float(np.mean(outdoor_temps))
+        room_pair = (
+            (float(np.mean(room_heat_kw[:, 0])), float(np.mean(room_heat_kw[:, 1])))
+            if room_heat_kw is not None and len(room_heat_kw) else None
+        )
+        slab_cap = slab_settlement_cap(p, target, out_mean, room_pair)
         caps = {"room": target, "slab": slab_cap}
         # The buffer tank needs its own ceiling, and it is much higher than the
         # slab's.
@@ -6221,7 +6244,7 @@ class HeatPumpOptimizer:
             # 70 °C charged every plan for failing to hold a temperature no
             # plan could reach, an asymmetry the room cap (the target, not
             # the comfort ceiling) never had.
-            ceiling = self._buffer_charge_ceiling(out_mean, _mean_humidity(humidity))
+            ceiling = self._buffer_charge_ceiling(out_mean, _mean_humidity(humidity), room_pair)
             # Heat ALREADY in the tank above the charging ceiling is real:
             # it was paid for, and draining it displaces bought electricity
             # at the derated COP. Capping the value at the ceiling alone let
@@ -6258,7 +6281,8 @@ class HeatPumpOptimizer:
         return caps
 
     def _buffer_charge_ceiling(
-        self, out_mean: float, humidity: float | None = None
+        self, out_mean: float, humidity: float | None = None,
+        room_heat_kw: tuple[float, float] | None = None,
     ) -> float:
         """The tank temperature the pump can still charge past, °C.
 
@@ -6288,7 +6312,7 @@ class HeatPumpOptimizer:
         # What the valve keeps feeding the house while the tank charges: the
         # standing demand at the comfort target, the same steady-state frame
         # as the settlement caps themselves.
-        q_house = max(0.0, u_house * (target - out_mean) - p.internal_gains)
+        q_house = _deduct_room_heat(u_house * (target - out_mean) - p.internal_gains, room_heat_kw)
         ua_tank = p.buffer_tank_heat_loss_coefficient
 
         def net(temp: float) -> float:
@@ -6529,7 +6553,7 @@ class HeatPumpOptimizer:
         ``dhw_caps`` settles the tank at the end too; the start, holding the
         tanks as measured, is bounded by the house's end alone.
         """
-        caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity)
+        caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity, room_heat_kw=h.room_heat_kw)
         source_price = end_price(h.second_source, h.source_cost)
         house_end = self._deferred_energy_cost(
             baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
@@ -6565,10 +6589,8 @@ class HeatPumpOptimizer:
         ``source_price`` values it at the space source's price, as the end's.
         """
         held = _held_reference(self.model, initial_state, weather, comfort_targets, self.config.target_temp)
-        capped = self._deferred_energy_cost(
-            held, initial_state, prices, outdoor_temps, caps=caps, humidity=humidity, source_price=source_price)
-        uncapped = self._deferred_energy_cost(
-            held, initial_state, prices, outdoor_temps, caps=None, humidity=humidity, source_price=source_price)
+        capped, uncapped = (self._deferred_energy_cost(
+            held, initial_state, prices, outdoor_temps, caps=c, humidity=humidity, source_price=source_price) for c in (caps, None))
         displaced = max(0.0, space_baseline_cost) + max(0.0, -end_cost)
         return max(min(capped, uncapped), -displaced)
 
@@ -6640,8 +6662,9 @@ class HeatPumpOptimizer:
         state consistent with the model in both single and two-zone mode.
         ``weather`` is the plan's, its free heat and priced source included.
         """
-        outdoor_temps, external_heat_kw, humidity, second_source = (
-            weather.outdoor_temps, weather.external_heat_kw, weather.humidity, weather.second_source)
+        outdoor_temps, external_heat_kw, humidity, second_source, room_heat_kw = (
+            weather.outdoor_temps, weather.external_heat_kw, weather.humidity,
+            weather.second_source, getattr(weather, "room_heat_kw", None))
         wind_speeds, precipitation, solar_radiation = weather_or_calm(
             len(power_schedule), weather.wind_speeds, weather.precipitation, weather.solar_radiation)
         state = initial_state
@@ -6649,18 +6672,11 @@ class HeatPumpOptimizer:
             state = self.model.simulate_step(
                 state, float(power_schedule[i]), outdoor_temps[i],
                 wind_speeds[i], precipitation[i], solar_radiation[i], dt,
-                external_heat_kw=(
-                    float(external_heat_kw[i])
-                    if external_heat_kw is not None
-                    else 0.0
-                ),
-                valve_target=(
-                    float(valve_targets[i])
-                    if valve_targets is not None
-                    else None
-                ),
+                external_heat_kw=float(external_heat_kw[i]) if external_heat_kw is not None else 0.0,
+                valve_target=float(valve_targets[i]) if valve_targets is not None else None,
                 humidity=_step_humidity(humidity, i),
                 source=None if second_source is None else second_source.at(i),
+                room_heat_kw=None if room_heat_kw is None else (float(room_heat_kw[i, 0]), float(room_heat_kw[i, 1])),
             )
         return state
 

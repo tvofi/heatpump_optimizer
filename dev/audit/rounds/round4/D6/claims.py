@@ -51,8 +51,8 @@ against a document that is CORRECT.
     RESULT claims_false=0
     RESULT claims_stale=0
     RESULT claims_unverifiable=2    (1 with --links; the checker runs the default)
-    RESULT config_defaults_compared=98
-    RESULT config_ranges_compared=105
+    RESULT config_defaults_compared=104
+    RESULT config_ranges_compared=111
     RESULT arch_map_missing=0
     RESULT arch_map_phantom=0
     RESULT ha_importers_unnamed=0
@@ -568,8 +568,14 @@ eq("C25", "docs/configuration.md",
 # --- C26..C31 options pages ------------------------------------------------
 OPTIONS = config_flow.HeatPumpOptimizerOptionsFlow
 _opt_step = STRINGS["options"]["step"]
-_init_menu = [k for k in _opt_step["init"]["menu_options"] if k != "advanced"]
-_adv_menu = [k for k in _opt_step["advanced"]["menu_options"] if k != "advanced"]
+_init_menu = [k for k in _opt_step["init"]["menu_options"] if k != "back"]
+
+
+def _menu_depth(step_id):
+    """Levels of the options menu tree below ``step_id`` ("back" skipped), counting itself."""
+    kids = [k for k in _opt_step[step_id]["menu_options"]
+            if k != "back" and "menu_options" in _opt_step.get(k, {})]
+    return 1 + max((_menu_depth(k) for k in kids), default=0)
 # C26/C27/C29's labels are derived from the sentence each reads, on C28's
 # #1148 precedent: a literal count frozen at authoring time ("a menu of 22
 # pages") regenerated the register quoting a number the document no longer
@@ -586,7 +592,8 @@ eq("C27", "docs/configuration.md", f"There are {_cfg_pages.group(1)} pages", CMD
 # C28's `documented` side is RE-READ from the sentence, like C26/C27/C29 above
 # (#1148). It was the literal (6, 15), and a comparand frozen at authoring time
 # cannot go stale relative to itself: docs/configuration.md was CORRECTLY
-# updated to "six on the first menu, and sixteen more behind", and the row
+# updated to "six on the first menu, and sixteen more behind" (since replaced by
+# the three-level menu's own wording, re-read the same way), and the row
 # regenerated to `false` against a document that is RIGHT. Publishing that
 # would put a false accusation into D6's evidence of record, which a later seat
 # reads as established fact -- and nothing would have caught it, because the
@@ -597,17 +604,16 @@ _NUM_WORD = {
     "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
     "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
 }
-_menu = re.search(r"(\w+) on the first menu, and (\w+) more behind",
+_menu = re.search(r"in a (\w+)-level menu whose first level has (\w+)\s+entries",
                   DOCS["configuration.md"])
 eq("C28", "docs/configuration.md",
-   f"{_menu.group(1)} on the first menu and {_menu.group(2)} more behind "
-   "Advanced settings", CMD,
+   f"a {_menu.group(1)}-level menu whose first level has {_menu.group(2)} entries", CMD,
    (_NUM_WORD[_menu.group(1)], _NUM_WORD[_menu.group(2)]),
-   (len(_init_menu), len(_adv_menu)))
+   (_menu_depth("init"), len(_init_menu)))
 _arch_pages = re.search(r"plus (\d+) option pages", DOCS["architecture.md"])
 eq("C29", "docs/architecture.md:module map",
    f"config_flow.py -- Setup flow plus {_arch_pages.group(1)} option pages "
-   "behind two menus", CMD,
+   "in a three-level menu", CMD,
    int(_arch_pages.group(1)),
    len(config_flow._OPTION_PAGES),
    "config_flow._OPTION_PAGES holds {m} pages, and README.md/configuration.md "
@@ -1041,20 +1047,17 @@ claim("C81", "docs/ecl110.md", "both ECL110 sensors are disabled by default and 
           for n in _ecl_sensors) and len(_ecl_sensors) == 2 else "false")
 
 # --- C82..C95 storage, removal, card ---------------------------------------
-_STORE_SRC = "\n".join(
-    (PKG / f).read_text()
-    for f in ("away.py", "boost.py", "dhw_learning.py", "coordinator.py", "legionella.py")
-)
-_store_suffixes = sorted(
-    set(re.findall(r'f"\{DOMAIN\}_\{(?:coord\.entry\.entry_id|entry\.entry_id|entry_id)\}_([a-z_]+)"',
-                   _STORE_SRC))
-)
+from heatpump_optimizer import store as _store  # noqa: E402
+_store_suffixes = sorted(set(_store.DOMAINS) - {"scenario_offer"})
 _readme_stores = sorted(set(re.findall(r"heatpump_optimizer_<entry id>_([a-z_]+)", README)))
 _readme_count = re.search(r"learners and ledgers in (\w+) files", README).group(1)
-eq("C82", "README.md:Removal", f"every entry keeps its learners and ledgers in {_readme_count} "
-   "files under .storage/, named", CMD, _readme_stores, _store_suffixes)
+eq("C82", "README.md:Removal", "the integration keeps its learners and ledgers in "
+   f"{_readme_count} files under .storage/, named", CMD,
+   (_readme_stores, bool(re.search(r"\bheatpump_optimizer_scenario_offer\b", README))),
+   (_store_suffixes, "scenario_offer" in _store.DOMAINS))
 eq("C83", "README.md:Removal", f"the count in that sentence is {_readme_count}", CMD,
-   _NUM_WORD[_readme_count], len(_store_suffixes))
+   int(_readme_count) if _readme_count.isdigit() else _NUM_WORD[_readme_count],
+   len(_store_suffixes))  # per entry: the integration-wide scenario_offer is not one
 _frontend_src = (PKG / "frontend.py").read_text()
 from heatpump_optimizer import frontend as _frontend  # noqa: E402
 eq("C84", "README.md:Removal", "the registered Lovelace resource is "
