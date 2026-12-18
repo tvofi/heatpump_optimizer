@@ -381,8 +381,8 @@ gantt
 | R11-ANTIGRAVITY-PORTS | C | 1 | done | - | opus/opus | - | Owner directive (2026-12-14): port the Claude-specific policy, instrument, and local plugin orchestrator machinery into tracked repository files for Antigrav... |  |
 | R11-AI-SETUP-ASSISTANT-P2 | C | 1 | done | - | opus/opus | - | Owner item, part 2 of the approved AI setup assistant design (read the approved design note on origin/design/r11-ai-setup-assistant at c2f7dd7b69eaf092becf8e... |  |
 | R11-AI-SETUP-ASSISTANT-P3 | C | 1 | done | - | opus/opus | - | Owner item, part 3 (design A) of the approved AI setup assistant design (read origin/design/r11-ai-setup-assistant at c2f7dd7b69eaf092becf8ea31334ce0e237398c... |  |
-| R11-OPTIONS-FLOW-CONSOLIDATION | C | 2 | in-progress | - | -/- | - | Owner directive (2026-12-14): consolidate `OptionsFlowHandler` in `custom_components/heatpump_optimizer/config_flow.py` (`_OPTION_PAGES`, `async_step_init`,... |  |
-| R11-DOCS-TRUTH-AUDIT | DOCS | 3 | carries-open | - | -/- | - | Owner directive (2026-12-14): run a small set of capable audit agents to perform a full truthing read-through of `README.md` and user documentation (`docs/se... |  |
+| R11-OPTIONS-FLOW-CONSOLIDATION | C | 2 | carries-open | - | -/- | - | Owner directive (2026-12-14): consolidate `OptionsFlowHandler` in `custom_components/heatpump_optimizer/config_flow.py` (`_OPTION_PAGES`, `async_step_init`,... |  |
+| R11-DOCS-TRUTH-AUDIT | DOCS | 3 | in-progress | - | -/- | - | Owner directive (2026-12-14): run a small set of capable audit agents to perform a full truthing read-through of `README.md` and user documentation (`docs/se... |  |
 | R11-CLOSEOUT-BRANCH-CLEANUP | IN | 4 | in-progress | - | -/- | - | Owner directive (2026-12-14): at Round 11 closure, after all other Round 11 pull requests have merged, clean up obsolete remote branches on origin so at most... |  |
 | R11-N-CONFOUNDED-LEARNER | CORE | 1 | done | **#3760** | -/- | - | Routed from R11-D12-TWOZONE-LEARNER-P2 carry 1 (36117e2512) and Issue #3760 (class N-confounded-learner): verify all 7 sweep instances listed in dev/audit/ro... |  |
 | R11-OWNER-TOPOLOGY-ROLE-SLOTS | CORE | 1 | done | - | opus/opus | - | Owner order (2026-12-15, folded into round 11): publish every optional entity role the integration has a config key for in the setup_topology description, so... |  |
@@ -391,7 +391,7 @@ gantt
 | R11-OWNER-TWO-TANK-COUPLING-COP | CORE | 2 | in-progress | - | opus/opus | - | Owner order (2026-12-15, folded into round 11): two gaps in how the valved store is modelled, found by comparing a week of the owner's measured data with the... |  |
 | R11-REPLAY-COST-CLASS-RULE | CORE | 1 | done | - | opus/opus | - | Redesign the replay cycle-cost class rule in tests/replay.py so the replay lane stays sensitive to a 2x cycle on every runner class while absorbing measured,... |  |
 | R11-OUTSIDE-HYBRID-SOURCE-P5 | C | 1 | carries-open | #4001 | opus/opus | - | Carry fa94e1a9 from #4297, verified OPEN at main 2d8a4d093d: the hybrid sensor and the plan chart price pump heat with different COPs, so they can disagree o... |  |
-| R11-OWNER-ROLE-SLOT-PICKERS | CORE | 3 | not-started | - | opus/opus | - | Follow-on to R11-OWNER-TOPOLOGY-ROLE-SLOTS (merged as #4321), cut by the orchestrator under mandate 7761231887 because both of its pending carries arrived af... |  |
+| R11-OWNER-ROLE-SLOT-PICKERS | CORE | 3 | in-progress | - | opus/opus | - | Follow-on to R11-OWNER-TOPOLOGY-ROLE-SLOTS (merged as #4321), cut by the orchestrator under mandate 7761231887 because both of its pending carries arrived af... |  |
 
 ## ETA
 
