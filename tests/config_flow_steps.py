@@ -3822,6 +3822,111 @@ async def section_nesting_is_captured():
     )
 
 
+async def options_comfort_holiday_setback():
+    """R11-OWNER-COMFORT-HOLIDAY-BAND: a holiday is a setback, and a section's refusal is visible."""
+    R.section("options: the holiday pair is no floor on the everyday minimum")
+    holiday = {
+        const.CONF_HOLIDAY_COMFORT_DAY: 19.5,
+        const.CONF_HOLIDAY_COMFORT_NIGHT: 18.0,
+        const.CONF_HOLIDAY_DAY_START_HOUR: 7,
+        const.CONF_HOLIDAY_DAY_END_HOUR: 22,
+    }
+    raised = {**COMFORT_PAGE_ANSWERS, const.CONF_MIN_TEMP: 19.5, **SAVE_CLOSE}
+
+    # The owner's repro: minimum 18 -> 19.5 over a stored 18 / 19.5 holiday pair.
+    flow, entry, _ = fresh_options({**holiday, const.CONF_MIN_TEMP: 18.0})
+    result = await submit(flow, "comfort", {**raised, **holiday})
+    check(
+        "opt_comfort",
+        "happy",
+        "raising the minimum above the holiday night temperature saves (R11-OWNER-COMFORT-HOLIDAY-BAND)",
+        result.get("type") == "create_entry" and result["data"].get(const.CONF_MIN_TEMP) == 19.5
+        and result["data"].get(const.CONF_HOLIDAY_COMFORT_NIGHT) == 18.0,
+        f"{result.get('type')} {result.get('errors')}",
+    )
+
+    # Null control: no holiday configured saves the same submit, as before.
+    flow, entry, _ = fresh_options()
+    result = await submit(flow, "comfort", raised)
+    check(
+        "opt_comfort",
+        "happy",
+        "null control: with no holiday configured the same raise saves and stores no holiday key",
+        result.get("type") == "create_entry" and result["data"].get(const.CONF_MIN_TEMP) == 19.5
+        and not any(k.startswith("holiday_comfort") for k in result["data"]),
+        f"{result.get('type')} {sorted(result.get('data') or {})}",
+    )
+
+    # The weekend pair is everyday comfort and keeps the floor.
+    flow, entry, _ = fresh_options()
+    result = await submit(flow, "comfort", {
+        **raised, const.CONF_COMFORT_TEMP_DAY_WEEKEND: 21.0, const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 18.0,
+        const.CONF_DAY_START_HOUR_WEEKEND: 8, const.CONF_DAY_END_HOUR_WEEKEND: 23,
+    })
+    check(
+        "opt_comfort",
+        "error",
+        "a weekend night below the everyday minimum is still refused, on the weekend night",
+        shows(result, "comfort")
+        and (result.get("errors") or {}).get(const.CONF_COMFORT_TEMP_NIGHT_WEEKEND) == "comfort_outside_band",
+        str(result.get("errors")),
+    )
+
+    # On the floor itself the weekend pair saves (the edge is inclusive).
+    flow, entry, _ = fresh_options()
+    result = await submit(flow, "comfort", {
+        **raised, const.CONF_COMFORT_TEMP_DAY_WEEKEND: 19.5, const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 19.5,
+        const.CONF_DAY_START_HOUR_WEEKEND: 8, const.CONF_DAY_END_HOUR_WEEKEND: 23,
+    })
+    check(
+        "opt_comfort",
+        "happy",
+        "a weekend day and night exactly on the everyday minimum save",
+        result.get("type") == "create_entry",
+        f"{result.get('type')} {result.get('errors')}",
+    )
+
+    # The holiday pair keeps its top edge and night <= day; the refusal is
+    # visible: its section opens and carries the code under its own name.
+    for label, pair, field, code in (
+        ("above the ceiling", {const.CONF_HOLIDAY_COMFORT_DAY: 23.5}, const.CONF_HOLIDAY_COMFORT_DAY,
+         "comfort_outside_band"),
+        ("night above day", {const.CONF_HOLIDAY_COMFORT_NIGHT: 20.0}, const.CONF_HOLIDAY_COMFORT_NIGHT,
+         "night_above_day"),
+    ):
+        flow, entry, _ = fresh_options()
+        result = await submit(flow, "comfort", {**raised, **holiday, **pair})
+        errors = result.get("errors") or {}
+        sections = {
+            str(k): v.options.get("collapsed")
+            for k, v in (result.get("data_schema").schema.items() if result.get("data_schema") else ())
+            if config_flow._section_inner(v) is not None
+        }
+        check(
+            "opt_comfort",
+            "error",
+            f"a holiday {label} is refused, and its section renders expanded with the code on it",
+            shows(result, "comfort") and errors.get(field) == code and errors.get("holiday") == code
+            and sections.get("holiday") is False
+            and all(collapsed is True for name, collapsed in sections.items() if name not in {"holiday", "band"}),
+            f"{errors} {sections}",
+        )
+        check("opt_comfort", "error", f"and the holiday {label} stores nothing", not entry.options,
+              str(sorted(entry.options)))
+        await recover(flow, "comfort", {**raised, **holiday})
+
+    # The away setback was never a band input: below the minimum it saves.
+    flow, entry, _ = fresh_options({const.CONF_MIN_TEMP: 19.5})
+    result = await submit(flow, "away", {const.CONF_AWAY_TEMPERATURE: 12.0, **SAVE_CLOSE})
+    check(
+        "opt_away",
+        "happy",
+        "an away temperature below the everyday minimum saves",
+        result.get("type") == "create_entry" and result["data"].get(const.CONF_AWAY_TEMPERATURE) == 12.0,
+        f"{result.get('type')} {result.get('errors')}",
+    )
+
+
 async def options_error_branches():
     """Every per-page validation error, each on a fresh flow that must not save."""
     R.section("options: every page's validation errors")
@@ -3843,7 +3948,7 @@ async def options_error_branches():
         "error",
         "an inverted comfort band re-shows the page with min_above_target",
         shows(result, "comfort")
-        and result.get("errors") == {const.CONF_MIN_TEMP: "min_above_target"},
+        and result.get("errors") == {const.CONF_MIN_TEMP: "min_above_target", "band": "min_above_target"},
         str(result.get("errors")),
     )
     await recover(flow, "comfort", {**COMFORT_PAGE_ANSWERS, **SAVE_CLOSE})
@@ -9308,7 +9413,7 @@ async def options_cleared_price_entity_is_refused():
         "error",
         "clearing the stored price entity under an entity source is price_entity_required",
         shows(result, "entities")
-        and result.get("errors") == {const.CONF_PRICE_ENTITY: "price_entity_required"}
+        and result.get("errors") == {const.CONF_PRICE_ENTITY: "price_entity_required", "credentials": "price_entity_required"}
         and entry.options == stored,
         f"type={result.get('type')} errors={result.get('errors')} "
         f"stored={entry.options.get(const.CONF_PRICE_ENTITY)!r}",
@@ -10673,6 +10778,7 @@ async def main() -> int:
     await options_stored_entity_arm()
     await entity_clear_survives_the_flow_manager()
     await section_nesting_is_captured()
+    await options_comfort_holiday_setback()
     await options_error_branches()
     await residual_statement_branches()
     await options_seeded_prefill()
@@ -10737,7 +10843,10 @@ async def options_room_source_steps():
     flow, entry, _ = fresh_options()
     res = await submit(flow, "building", {const.CONF_ROOM_SOURCE_A_KIND: "masonry"})
     check("opt_building", "error", "active room source with neither probe nor flag returns room_source_needs_input",
-          shows(res, "building") and res.get("errors") == {const.CONF_ROOM_SOURCE_A_KIND: "room_source_needs_input"},
+          shows(res, "building") and res.get("errors") == {const.CONF_ROOM_SOURCE_A_KIND: "room_source_needs_input",
+                                                           "room_source": "room_source_needs_input"}
+          and res["data_schema"].schema[next(k for k in res["data_schema"].schema if str(k) == "room_source")]
+          .options.get("collapsed") is False,
           str(res.get("errors")))
     res_rec = await recover(flow, "building", {
         const.CONF_ROOM_SOURCE_A_KIND: "masonry",
