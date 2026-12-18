@@ -13,9 +13,10 @@ install.
 
 The Cost Power Headroom sensor (`sensor.heat_pump_optimizer_cost_power_headroom`) is
 `min(main fuse, capacity threshold) − current house draw`, clamped at zero, in
-kW — a number an EV charger can follow. It stays unavailable only while
-nothing bounds the house: set a main fuse size in the options, or enable a
-capacity tariff, and it appears — the fuse is unset by default, so a
+kW — a number an EV charger can follow. The sensor is disabled by default:
+enable it on the integration's device page. Once enabled, it stays unavailable
+only while nothing bounds the house: set a main fuse size in the options, or
+enable a capacity tariff, and it reports — the fuse is unset by default, so a
 tariff-only install has the sensor too. Until the month's first metering
 window closes there is no reference peak yet, so a tariff-only install then
 reads 0.0 kW — no kW is free while the month's peak is being set — and the
@@ -104,7 +105,7 @@ loaded entry fails with a validation error rather than doing nothing (see
 ## Automation example: know when a manual plan is pinned
 
 While an `apply_manual_plan` override is active, the plan sensors carry a
-`manual_override` attribute with the expiry time; the attribute is absent
+`manual_override` attribute with the expiry time; the attribute is null
 otherwise. This fires a notification when one appears:
 
 ```yaml
