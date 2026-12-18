@@ -2188,6 +2188,7 @@
    "tests/features.py",
    "tests/features_actuation.py",
    "tests/features_cycle.py",
+   "tests/features_dhw.py",
    "tests/features_inputs.py",
    "tests/features_model.py",
    "tests/features_plan.py",
@@ -2666,6 +2667,7 @@
    "tests/features.py",
    "tests/features_actuation.py",
    "tests/features_cycle.py",
+   "tests/features_dhw.py",
    "tests/features_frozen_budgets.json",
    "tests/features_inputs.py",
    "tests/features_model.py",
@@ -3833,6 +3835,7 @@
    "custom_components/heatpump_optimizer/presets.py",
    "custom_components/heatpump_optimizer/price_model.py",
    "custom_components/heatpump_optimizer/price_tiles.py",
+   "custom_components/heatpump_optimizer/process_plant.py",
    "custom_components/heatpump_optimizer/pump_arbiter.py",
    "custom_components/heatpump_optimizer/pump_mode.py",
    "custom_components/heatpump_optimizer/pump_schedule.py",
@@ -8526,7 +8529,7 @@
   },
   "tests/backtest.py": {
    "rc": 0,
-   "seconds": 201.8
+   "seconds": 78.9
   },
   "tests/block_duty.py": {
    "rc": 0,
@@ -8546,7 +8549,7 @@
   },
   "tests/card_drift.mjs": {
    "rc": 0,
-   "seconds": 12.8
+   "seconds": 5.2
   },
   "tests/config_flow_steps.py": {
    "rc": 0,
@@ -8577,7 +8580,7 @@
    "seconds": 67.5
   },
   "tests/entities.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 3936.8
   },
   "tests/env_drift.py": {
@@ -8590,7 +8593,7 @@
   },
   "tests/features_actuation.py": {
    "rc": 0,
-   "seconds": 27.0
+   "seconds": 5.1
   },
   "tests/features_cycle.py": {
    "rc": 0,
@@ -8602,11 +8605,11 @@
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 197.3
+   "seconds": 45.3
   },
   "tests/features_model.py": {
    "rc": 0,
-   "seconds": 99.7
+   "seconds": 22.5
   },
   "tests/features_plan.py": {
    "rc": 0,
@@ -8614,11 +8617,11 @@
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 112.6
+   "seconds": 46.8
   },
   "tests/finite_boundary.py": {
    "rc": 0,
-   "seconds": 322.3
+   "seconds": 142.9
   },
   "tests/frontend.py": {
    "rc": 0,
@@ -8630,7 +8633,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 109.0
+   "seconds": 21.4
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -8646,7 +8649,7 @@
   },
   "tests/manual_plan.py": {
    "rc": 0,
-   "seconds": 33.3
+   "seconds": 10.0
   },
   "tests/md_tables.mjs": {
    "rc": 0,
@@ -8662,7 +8665,7 @@
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 3.4
+   "seconds": 1.2
   },
   "tests/solar_alignment.py": {
    "rc": 0,
@@ -8678,7 +8681,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 46.6
+   "seconds": 0.6
   },
   "tests/validate.py": {
    "rc": 0,
