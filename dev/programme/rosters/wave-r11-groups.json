@@ -20204,6 +20204,33 @@
     "stage": "not-started",
     "branch": null
    }
+  },
+  {
+   "group": "R11-FRICTION-VOCABULARY",
+   "lane": "C",
+   "kind": "fix",
+   "class": "governance",
+   "severity": "low",
+   "size": "S",
+   "_size_why": "one checkPrBody refusal plus aligning two readers of the Friction id to one vocabulary",
+   "source": "audit",
+   "issues": [
+    3766
+   ],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "tools/policy/policy_lint.mjs",
+    ".github/PULL_REQUEST_TEMPLATE.md"
+   ],
+   "hot_files": [],
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "brief": "Owner ruling 2026-12-18 (tvofi: go with the orchestrator's recommendation on R11-CLOSEOUT-CLEANUP carries 25 and 26, class #3766 N-vocabulary-drift): make checkPrBody refuse a ## Friction id that frictionKey resolves to no file, and move both readers of a Friction line onto that one vocabulary, so a writer cannot emit a word no reader closes. It changes what a seat may write in ## Friction, so it is policy: the PR is approved under mandate 7761231887 after review. Take the carries' text verbatim from R11-CLOSEOUT-CLEANUP carries 25 and 26 on handoff/audit-r11-roster. Failing test first (a body with an unresolvable Friction id passes today), null control (a resolvable id still passes), mutation proof.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null
+   }
   }
  ]
 }
