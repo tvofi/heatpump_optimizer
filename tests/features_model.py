@@ -4729,6 +4729,29 @@ R.check(
     repr(_p5_mx_bad),
 )
 
+# D12 DHW axis for P5: space heat is priced at the space draw alone, as the
+# solve's simulation derates it. Hot water drawing on a space-on step (1) or a
+# space-off step (2) moves neither the chart nor the sensor. Pinned by value from partload_factor at 1-5 kW: 4 kW is 0.85, 1.4 kW
+# is 0.98, 0 kW is 1. At derate 0 every row is the bare price (null control).
+_p5_dhw_want = {0.2: [0.173, 0.477, 0.118, 0.653], 0.0: [0.147, 0.468, 0.118, 0.653]}
+_p5_dhw_bad = {}
+for _der, _want in _p5_dhw_want.items():
+    for _dhw in ([0.0, 0.0, 0.0, 0.0], [0.0, 3.0, 3.0, 0.0]):
+        _c = _hy_coord_of(**{**_p5_cfg, _hb_c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: _der})
+        _c._optimization_result = replace(_p5_c._optimization_result, power_schedule=[4.0, 1.4, 0.0, 0.0],
+                                          dhw_power_schedule=_dhw)
+        _d = _c._build_data_dict()
+        _chart = [r.get("heat_price") for r in (_d.get("space_plan") or {}).get("forecast") or []]
+        _sensor = (_d.get("hybrid_source") or {}).get("pump_heat_cost")
+        if _chart != _want or _sensor != _want:
+            _p5_dhw_bad[(_der, tuple(_dhw))] = (_chart, _sensor)
+R.check(
+    "D12 P5 DHW axis: derate (0, 0.2) x hot-water draw (none, 3 kW on a space-on and a space-off step): "
+    "the chart's space heat price and the sensor's pump heat cost are derated at the space draw alone",
+    not _p5_dhw_bad,
+    repr(_p5_dhw_bad),
+)
+
 R.check(
     "a coordinator that cannot be weakly referenced reads the default flags and observation, never a TypeError",
     _hy.observed(object()) == _hy.Observed() and _hy.flags_of(object()) == _HY_F(),

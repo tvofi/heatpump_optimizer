@@ -9,10 +9,11 @@ behind which the nameplate law, a performance map and a learned scale all sit.
 The chart divides nothing, and nothing computes a second COP for it.
 
 Space heat is priced at ``space_heat_cops``: the COP times the part-load
-factor at the plan's total draw on the step, the heat the step buys, and the
-one COP the hybrid source sensor prices pump heat at. A step the plan leaves
-off draws nothing, so its factor is 1. Hot water keeps the bare ``dhw_cop``:
-its planner derates at its own level (``dhw_charges``), not the total draw.
+factor at the step's planned space draw, the draw the solve's simulation
+derates space heat at, and the one COP the hybrid source sensor prices pump
+heat at. Hot water drawn on the step moves neither, and a step with no space
+draw keeps factor 1. Hot water keeps the bare ``dhw_cop``: its planner derates
+at its own level (``dhw_charges``).
 """
 
 from __future__ import annotations
@@ -23,7 +24,8 @@ from typing import Any
 import numpy as np
 
 from . import mixing_valve
-from .wood_fuel import derated_cops, plan_partload
+from .const import finite_float
+from .wood_fuel import derated_cops
 
 #: Decimal places a published heat price keeps, the price's own precision.
 HEAT_PRICE_DECIMALS = 3
@@ -78,11 +80,17 @@ def dhw_cops(
 
 def space_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:
     """Per step, the space-heating COP the plan buys heat at: the solve's
-    ``space_cop`` times ``plan_partload``'s factor at the step's planned total
-    draw. ``partload_at`` is ``thermal_model.partload_factor``, passed in as
-    ``plan_partload`` takes it. ``[]`` where the solve published no COP.
+    ``space_cop`` times ``partload_at`` at the step's planned space draw,
+    ``power_schedule``. The hot-water draw is not added: the simulation
+    derates each at its own draw. ``partload_at`` is
+    ``thermal_model.partload_factor``, passed in as ``wood_fuel.plan_partload``
+    takes it. The bare COP with no ``partload_at``; ``[]`` where the solve
+    published no COP.
     """
-    return derated_cops(list(result.space_cop or ()), plan_partload(thermal_params, result, partload_at))
+    cops = list(result.space_cop or ())
+    if partload_at is None:
+        return cops
+    return derated_cops(cops, [float(partload_at(thermal_params, finite_float(p, 0.0))) for p in result.power_schedule or ()])
 
 
 def heat_prices(
