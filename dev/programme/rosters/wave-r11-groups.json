@@ -19658,9 +19658,9 @@
    ],
    "brief": "Owner directive (2026-12-14): consolidate `OptionsFlowHandler` in `custom_components/heatpump_optimizer/config_flow.py` (`_OPTION_PAGES`, `async_step_init`, `_TOP_MENU`, and submenus) so the first-level options menu presents at most 7 high-level categories. Sub-levels and sub-sub-levels (where helpful to avoid crowded screens and keep navigation logical) must use very intuitive, self-explanatory groupings so every setting is easy for a homeowner to locate, with clean parent Back navigation (`_save_or_menu` and submenu back links). Every existing options page and setting must remain reachable through the hierarchy with zero orphaned options, no renamed stored option keys, preserved `_OPTIONAL_ENTITY_KEYS` clearing semantics, updated `custom_components/heatpump_optimizer/strings.json` and language translation JSON files under custom_components/heatpump_optimizer/translations/, updated `tests/config_flow_steps.py` and `tests/golden/config_flow.json` (claimed per `dev/governance/rules/claim-files.md`), and matching updates in `docs/configuration.md` and `docs/setup.md`. Because size is L, run designer and design-review to map the complete Level-1, Level-2, and optional Level-3 taxonomy before fixer implements it.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": null,
+    "commit": "2f8bf998816f4b9902052054afa004facd88423a",
     "last_step": null,
     "pr": 4324,
     "next_step": "designer after all open config_flow predecessors merge",
