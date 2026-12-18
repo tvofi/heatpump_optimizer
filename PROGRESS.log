@@ -3,3 +3,4 @@
 1797557568 CKPT test+fix committed, probe both ends, wip pushed snapshot 4ae2d75adac2
 1797559153 CKPT doc ratchet fixed; waiting pin-killed snapshot c85c5eece5ad
 1797559875 CKPT pin-killed running snapshot deb49080e31e
+1797560476 CKPT pin-killed driving 2 sites snapshot f6f7038765dd
