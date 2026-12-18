@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds CLAMP_DROP f93e3788",
+  "killed_by": "tests/entities.py",
+  "old": "            floor = min(floor, setback)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`floor = (floor)`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=4."
+}
