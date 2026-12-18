@@ -2377,6 +2377,10 @@
       "title": "Pumpens desinfektionskontakt kunne ikke indstilles",
       "description": "Anti-legionella-cyklussen forsøgte at indstille {entity_id}, og Home Assistant afviste kaldet, så pumpens eget desinfektionsprogram kører muligvis ikke, når planen forventer det. Skrivningen forsøges igen ved hver opdatering, og denne meddelelse forsvinder af sig selv, så snart en går igennem. Kontrollér, at entiteten findes og er tilgængelig, eller sæt tilstanden for desinfektionskontakten tilbage til observer."
     },
+    "dhw_disinfection_reverted": {
+      "title": "Varmepumpen afviser desinfektionskontakten",
+      "description": "Optimeringen tændte {entity_id} til en anti-legionella-cyklus, og varmepumpen slukkede den igen eller accepterede den ikke, to gange i denne cyklus. Mange pumper accepterer kun deres desinfektionsprogram, mens deres driftstilstand producerer varmt vand. Kontrollér pumpens driftstilstand under cyklussen; optimeringen prøver igen i næste cyklus."
+    },
     "dhw_legionella_mode_blocked": {
       "title": "Desinfektion af varmt vand er forsinket: varmepumpens tilstand blokerer den",
       "description": "Anti-legionella-cyklussen skulle have kørt for {overdue_days} dag(e) siden, men varmepumpen rapporterer en driftstilstand, der slet ikke laver varmt vand, så planen har ingen steder at lægge cyklussen og planlægger den ikke. Intet ændres på dine vegne: varmt vand planlægges aldrig i en tilstand, pumpen ikke kan levere, fordi det ville love vand, som hardwaren nægter at opvarme. Tanken desinficeres simpelthen ikke, mens pumpen forbliver i denne tilstand. Skift pumpen til en tilstand, der inkluderer varmt vand, eller slå desinfektionscyklussen fra, hvis det er bevidst. Den kører normalt hver {interval_days}. dag, og denne meddelelse forsvinder, så snart en cyklus igen kan planlægges."

@@ -13502,6 +13502,17 @@ check("without an indoor reading the corner now label is absent",
     && /Optimization score/.test(page));
   check("a sensor that has evidence is not listed as learning",
     !/Prediction accuracy/.test(page.slice(page.indexOf("health-learning"), page.indexOf("health-support"))));
+  // R11-OWNER-MONTHLY-SAVINGS-UNAVAILABLE: the savings sensor stays available
+  // with closed months' rows while the open saving waits; the row names why.
+  for (const [code, re] of [["fuel_unpriced", /fuel has no price/], ["old_basis", /earlier saving reference/],
+    ["below_meter_floor", /under half the metered energy/], ["open_month_coverage", /a day of this month/]]) {
+    const st = healthStates();
+    st[`${PFX}_plan_monthly_savings`] = { state: "unknown", last_updated: "t1",
+      attributes: { waiting_for: code, savings_months: [{ month: "2026-11", estimated: false, savings_sek: 50 }] } };
+    const learning = pageOf(mkHealth(st).html());
+    check(`the savings learning row names its wait reason (${code})`,
+      re.test(learning) && !/first month with a booked saving/i.test(learning), learning.slice(0, 400));
+  }
   const allDone = healthStates();
   for (const k of ["plan_monthly_savings", "learning_observed_cop", "plan_optimization_score"]) {
     allDone[`${PFX}_${k}`] = { state: "1", last_updated: "t1", attributes: {} };

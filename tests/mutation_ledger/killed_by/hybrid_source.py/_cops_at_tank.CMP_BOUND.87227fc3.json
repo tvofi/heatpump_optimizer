@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:_cops_at_tank CMP_BOUND 87227fc3",
-  "killed_by": "tests/features_model.py",
-  "old": "            flow = float(tank_temps[i]) if i < len(tank_temps) and tank_temps[i] is not None else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`flow = float(tank_temps[i]) if i <= len(tank_temps) and tank_temps[i] is not None else None`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

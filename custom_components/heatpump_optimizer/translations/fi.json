@@ -2377,6 +2377,10 @@
       "title": "Pumpun desinfiointikytkintä ei voitu asettaa",
       "description": "Legionellakierto yritti asettaa {entity_id}:n, ja Home Assistant kieltäytyi kutsusta, joten pumpun oma desinfiointiohjelma ei välttämättä käy, kun suunnitelma sitä odottaa. Kirjoitusta yritetään uudelleen jokaisella päivityksellä, ja tämä ilmoitus poistuu itsestään heti, kun yksi onnistuu. Tarkista, että entiteetti on olemassa ja saatavilla, tai aseta desinfiointikytkimen tila takaisin arvoon Tarkkaile."
     },
+    "dhw_disinfection_reverted": {
+      "title": "Lämpöpumppu hylkää desinfiointikytkimen",
+      "description": "Optimoija kytki päälle kohteen {entity_id} legionellasyklia varten, ja lämpöpumppu kytki sen takaisin pois tai ei hyväksynyt sitä, kahdesti tässä syklissä. Monet pumput hyväksyvät desinfiointiohjelmansa vain, kun niiden käyttötila tuottaa lämmintä käyttövettä. Tarkista pumpun käyttötila syklin aikana; optimoija yrittää uudelleen seuraavassa syklissä."
+    },
     "dhw_legionella_mode_blocked": {
       "title": "Lämpimän veden desinfiointi on myöhässä: lämpöpumpun tila estää sen",
       "description": "Legionellakierron olisi pitänyt ajaa {overdue_days} päivä(ä) sitten, mutta lämpöpumppu ilmoittaa toimintatilan, joka ei tee lämmintä vettä lainkaan, joten suunnitelmalla ei ole paikkaa kierrolle eikä sitä ajoiteta. Mitään ei muuteta puolestasi: lämmintä vettä ei koskaan suunnitella tilaan, jota pumppu ei voi palvella, koska se lupaisi vettä, jota laitteisto kieltäytyy lämmittämästä. Varaajaa ei yksinkertaisesti desinfioida, kun pumppu pysyy tässä tilassa. Vaihda pumppu tilaan, joka sisältää lämpimän veden, tai kytke desinfiointikierto pois, jos se on tarkoituksellista. Se ajetaan normaalisti {interval_days} päivän välein, ja tämä ilmoitus poistuu heti, kun kierto voidaan taas suunnitella."
