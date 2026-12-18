@@ -1,0 +1,5 @@
+NOTE stale tree: fbc3452a6167e928f2cf585b6e996ff7c31d3320 lacks origin/main 322be4598abd43baeaf6696ffa1e404165b09233; roster read at origin/main
+NOTE body item dc3bd297: #4001
+NOTE body item ed99a9c1: #4001
+NOTE body item a63e49ec: dismissed:closures-autofix covers the repair and the cost is this environment's task cap
+CARRY-AUDIT: 3 finding item(s): 3 routed, 0 unrouted, 0 bad destination(s)

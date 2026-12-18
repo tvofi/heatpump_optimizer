@@ -1,0 +1,9 @@
+
+=== Feature modules: the cycle seam ===
+
+-- D1-s1-02: the harness runs on_unload callbacks in Home Assistant's order
+  ok   the harness's unload runs on_unload callbacks last-registered first and awaits a returned coroutine, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryNotReady through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_RETRY, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryAuthFailed through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_ERROR, as Home Assistant does (D1-s1-02)
+
+ALL 3 FEATURE CHECKS (CYCLE SEAM) PASSED
