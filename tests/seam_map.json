@@ -28,6 +28,7 @@
   "_async_learn_interval": "learning",
   "_async_learn_lower_floor_loss": "learning",
   "_async_learn_price_shape": "learning",
+  "_async_read_inputs": "core",
   "_async_load_accuracy": "core",
   "_async_load_energy_totals": "core",
   "_async_load_ledger": "grid",

@@ -163,11 +163,13 @@ optimizer trusts its own model of the room, which drifts over time.
 ## The choice: three ways to finish
 
 After the two required screens the flow asks **Finish setup now?** — a menu
-with three answers:
+with up to five answers (Quick setup and both AI setup assistant entries are
+offered only until the house has been described, and the AI Task entry only when
+an AI Task entity can generate data):
 
 ![The finish-setup menu: Quick setup (recommended), Continue setup, Finish setup now](img/setup/03-menu.png)
 
-*Three answers, all of which end with a working entry.*
+*Every answer ends with a working entry; the AI setup assistant pre-fills Quick setup first.*
 
 | Menu entry | What it does |
 |---|---|
@@ -188,8 +190,7 @@ Two things worth knowing about this menu:
 - **It belongs to adding a new entry, and Quick setup also to changing one.**
   The menu itself appears only while setting the integration up, but the
   Quick setup questions are also reachable afterwards: open the integration
-  and choose **Configure**, where **Quick setup** is the last of the ten
-  pages on the first menu, just above **Advanced settings**. It asks the same questions over the entry's existing settings,
+  and choose **Configure**, where **System overview & setup → Quick setup** is the second page of the first group. It asks the same questions over the entry's existing settings,
   each pre-filled with the entry's own recorded answer: change an answer and
   submit, and the thermal model is re-derived from the questionnaire;
   submit without changing anything and nothing is written. The device
@@ -322,7 +323,7 @@ Everything the overview shows can be changed afterwards: open the integration
 and choose **Configure**, which presents the 29 options pages described in
 [configuration.md](configuration.md#changing-settings-later) — with **Quick
 setup** among the everyday pages, for an install that wants to answer the
-house questions now, and **AI setup assistant** under **Advanced settings** — and the
+house questions now, and **System overview & setup → AI setup assistant** — and the
 [README](../README.md#changing-settings-after-setup).
 
 ## Already have an entry?
@@ -332,8 +333,7 @@ The setup flow — including the finish-setup menu — runs when an entry is
 
 - **Configure** (Options) re-opens the settings pages: sensors, the building
   and questionnaire, hot water, tariffs, learning — everything the wizard
-  asked and more, one page at a time. **Quick setup** is here too, on the
-  first menu: the same house questions as at setup, each pre-filled with
+  asked and more, one page at a time. **System overview & setup → Quick setup** is here too: the same house questions as at setup, each pre-filled with
   the entry's own recorded answer — change one and submit to re-derive the
   thermal model, or submit untouched and nothing is written.
 - **Reconfigure** re-opens just the first screen — a rotated token, a renamed

@@ -22,7 +22,7 @@ import logging
 import math
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable, Mapping, cast
+from typing import Any, Callable, Mapping, Sequence, cast
 
 import numpy as np
 
@@ -706,6 +706,25 @@ def build_savings_row(
         "comfort_sek": round(comfort_sek, 2),
         **extra,
     }
+
+
+def savings_wait_reason(rows: Sequence[Any]) -> str | None:
+    """Why published ``rows`` state no open saving, ``None`` where they do.
+
+    With an open (``estimated``) row, which of ``build_savings_row``'s three
+    causes withholds it: ``old_basis``, ``below_meter_floor``, else
+    ``fuel_unpriced`` (unpriced fuel hours, or a wood or hybrid month booked
+    before its fuel basis). Without one, ``open_month_coverage`` while closed
+    months have rows (``MIN_COVERAGE_HOURS``), ``settled_savings_month`` with none.
+    """
+    row = next((r for r in rows if isinstance(r, dict) and r.get("estimated")), None)
+    if row is None:
+        return "open_month_coverage" if rows else "settled_savings_month"
+    if row.get("savings_sek") is not None:
+        return None
+    if row.get("old_basis"):
+        return "old_basis"
+    return "below_meter_floor" if row.get("below_meter_floor") else "fuel_unpriced"
 
 
 def billed_total(lines: Mapping[str, Mapping[str, float]]) -> tuple[float, list[str]]:

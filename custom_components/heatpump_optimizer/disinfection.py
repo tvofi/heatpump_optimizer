@@ -76,6 +76,10 @@ ReadState = Callable[[str], "str | None"]
 #: stalling the update cycle that awaits it.
 WRITE_TIMEOUT_S: float = 10.0
 
+#: ON writes per boost. One retry absorbs a transient fault; a third write to
+#: a device that refused twice is the flip storm.
+ON_ATTEMPTS_PER_BOOST: int = 2
+
 
 async def _no_persist() -> None:
     """The default persistence hook: nothing to save to."""
@@ -97,6 +101,10 @@ class DisinfectionSwitch:
         #: True once this boost's ON is satisfied (written, or found already
         #: on), so it is not re-sent every cycle.
         self.memo: bool | None = None
+        #: ON writes issued during the current boost.
+        self.on_attempts: int = 0
+        #: The device read OFF a switch this boost turned on.
+        self.reverted: bool = False
         #: True while the most recent write attempt raised, and to which switch.
         self.failed: bool = False
         self.failed_entity: str | None = None
@@ -151,6 +159,9 @@ class DisinfectionSwitch:
             # did not start is not claimed, so it is never switched off here.
             self.memo = True
             return True
+        if self.on_attempts >= ON_ATTEMPTS_PER_BOOST:
+            return False
+        self.on_attempts += 1
         claimed = entity_id not in self.owned
         if claimed:
             # The intent is on disk before the write, so a crash between the
@@ -164,6 +175,17 @@ class DisinfectionSwitch:
             return False
         self.memo = True
         return True
+
+    def end_boost(self) -> None:
+        """The boost is over: the next one starts with a clean attempt count."""
+        self.memo = None
+        self.on_attempts = 0
+        self.reverted = False
+
+    @property
+    def unhonoured(self) -> bool:
+        """Whether this boost's ON does not hold after a revert or the bound's last write."""
+        return self.memo is not True and (self.reverted or self.on_attempts >= ON_ATTEMPTS_PER_BOOST)
 
     async def release(self, now: datetime, *, keep: str | None = None) -> None:
         """Resolve every owned switch except ``keep`` against its reading.
@@ -259,6 +281,18 @@ class DisinfectionSwitch:
                 reading.problem,
             )
         self.observed = self._readings.get(self.entity_id or "", (None, None))[0]
+        if self.memo is True and self.entity_id in self.owned and self.observed is False:
+            # The device switched it back off (its sent-value cache expired):
+            # drop the memo so the ON is re-tried, within the bound.
+            if not self.reverted:
+                _LOGGER.warning(
+                    "The disinfection switch %s was switched back off by the "
+                    "device after the optimizer turned it on; the heat pump may "
+                    "only accept it in a hot-water mode",
+                    self.entity_id,
+                )
+            self.reverted = True
+            self.memo = None
 
     def view(self) -> DisinfectionView:
         """The published attributes: nothing at all when no switch is involved."""
@@ -272,5 +306,6 @@ class DisinfectionSwitch:
                 "state": self._readings.get(target, (None, None))[0],
                 "turned_on_by_optimizer": target in self.owned,
                 "write_failed": self.failed,
+                "reverted": self.reverted,
             }
         }
