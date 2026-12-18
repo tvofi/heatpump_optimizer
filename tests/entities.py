@@ -18217,10 +18217,11 @@ R.check(
 )
 
 # R11-OWNER-COMFORT-HOLIDAY-BAND: a holiday pair is a setback below the
-# everyday minimum, so a stored 18 / 19.5 holiday under a 19.5 minimum is no
-# contradiction on any entry point -- apply_schedule, the climate slider and
-# the repair audit -- on each D12 row the band reaches (hot water on and off,
-# one zone and two); a holiday above the ceiling still is (positive control).
+# everyday minimum. So a stored 18 / 19.5 holiday under a 19.5 minimum is no
+# contradiction on any entry point: apply_schedule, the climate slider and
+# the repair audit. This holds on each D12 row the band reaches: hot water on
+# and off, one zone and two. A holiday above the ceiling still is a
+# contradiction (positive control).
 _hol_bad = []
 for _hol_dhw in (True, False):
     for _hol_zones in (const.TWO_ZONE_MODE_OFF, const.TWO_ZONE_MODE_ON):
