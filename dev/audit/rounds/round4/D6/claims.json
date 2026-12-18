@@ -272,9 +272,9 @@
  {
   "id": "C31",
   "source": "docs/configuration.md",
-  "claim": "every documented Range (111 rows) is the NumberSelector min/max the rendered options page actually carries",
+  "claim": "every documented Range (110 rows) is the NumberSelector min/max the rendered options page actually carries",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "111 compared, mismatches=[]",
+  "result": "110 compared, mismatches=[]",
   "verdict": "true",
   "truth": ""
  },
@@ -731,18 +731,18 @@
  {
   "id": "C82",
   "source": "README.md:Removal",
-  "claim": "every entry keeps its learners and ledgers in fourteen files under .storage/, named",
+  "claim": "the integration keeps its learners and ledgers in 22 files under .storage/, named",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=['accuracy', 'away', 'boost', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'energy', 'hybrid_source', 'ledger', 'manual_plan', 'price_model', 'room_source', 'snapshots', 'thermal_learning'] measured=['accuracy', 'away', 'boost', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'energy', 'hybrid_source', 'ledger', 'manual_plan', 'price_model', 'room_source', 'snapshots', 'thermal_learning']",
+  "result": "documented=(['accuracy', 'away', 'boost', 'debug', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'duty_switch', 'energy', 'fault_log', 'hybrid_source', 'ledger', 'manual_plan', 'notifier', 'off_restore', 'price_model', 'pump_duty', 'room_history', 'room_source', 'slab_state', 'snapshots', 'thermal_learning'], True) measured=(['accuracy', 'away', 'boost', 'debug', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'duty_switch', 'energy', 'fault_log', 'hybrid_source', 'ledger', 'manual_plan', 'notifier', 'off_restore', 'price_model', 'pump_duty', 'room_history', 'room_source', 'slab_state', 'snapshots', 'thermal_learning'], True)",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C83",
   "source": "README.md:Removal",
-  "claim": "the count in that sentence is fourteen",
+  "claim": "the count in that sentence is 22",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=14 measured=14",
+  "result": "documented=22 measured=22",
   "verdict": "true",
   "truth": ""
  },
@@ -965,9 +965,9 @@
  {
   "id": "C108",
   "source": "README.md + docs/*.md",
-  "claim": "every relative link resolves (113 links)",
+  "claim": "every relative link resolves (114 links)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "113 links, broken=[], of which removed-by-the-export=[]",
+  "result": "114 links, broken=[], of which removed-by-the-export=[]",
   "verdict": "true",
   "truth": ""
  },
