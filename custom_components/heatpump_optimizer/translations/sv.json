@@ -2086,7 +2086,7 @@
           "curve_learning_enabled": "Lär en korrigering av värmekurvan"
         },
         "data_description": {
-          "assistant_answer": "Kopiera prompten ovan till din AI-assistent, klistra in dess JSON-svar i formatet hpo-suggest/1 här (högst 12 poster) och skicka för att granska föreslagna ändringar. Lämna tomt för att gå tillbaka.",
+          "assistant_answer": "Kopiera prompten ovan till din AI-assistent, klistra in dess JSON-svar i formatet hpo-suggest/1 här (högst 12 poster) och skicka för att granska föreslagna ändringar.",
           "ai_task_entity": "Välj en AI Task-entitet för att fråga direkt i stället för att klistra in. Home Assistant skickar texten som visas här till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid. Fyll i antingen detta eller svarsfältet, inte båda.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst.",
           "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",

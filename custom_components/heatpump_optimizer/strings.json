@@ -2086,7 +2086,7 @@
           "curve_learning_enabled": "Learn a correction to the heat curve"
         },
         "data_description": {
-          "assistant_answer": "Copy the prompt above into your AI assistant, paste its hpo-suggest/1 JSON reply here (at most 12 items), and submit to review each proposed change. Leave empty to go back.",
+          "assistant_answer": "Copy the prompt above into your AI assistant, paste its hpo-suggest/1 JSON reply here (at most 12 items), and submit to review each proposed change.",
           "ai_task_entity": "Instead of pasting, pick an AI Task entity to ask directly. Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention. Fill either this or the reply field, not both.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next.",
           "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",

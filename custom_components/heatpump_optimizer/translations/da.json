@@ -2086,7 +2086,7 @@
           "curve_learning_enabled": "Lær en korrektion af varmekurven"
         },
         "data_description": {
-          "assistant_answer": "Kopiér prompten ovenfor til din AI-assistent, indsæt dens hpo-suggest/1 JSON-svar her (højst 12 punkter), og indsend for at gennemgå foreslåede ændringer. Lad feltet stå tomt for at gå tilbage.",
+          "assistant_answer": "Kopiér prompten ovenfor til din AI-assistent, indsæt dens hpo-suggest/1 JSON-svar her (højst 12 punkter), og indsend for at gennemgå foreslåede ændringer.",
           "ai_task_entity": "Vælg en AI Task-entitet for at spørge direkte i stedet for at indsætte. Home Assistant sender teksten, der vises her, til den AI Task-entitet, du vælger; dens udbyder, eller din egen lokale model, modtager den og anvender sin egen opbevaring. Udfyld enten dette eller svarfeltet, ikke begge.",
           "after_save": "Gem skriver straks igennem; dette vælger, hvor dialogen går hen bagefter.",
           "dhw_daily_consumption": "Cirka hvor mange liter varmt vand din husstand bruger pr. dag. Bruges til at beregne, hvor meget der skal lagres før hver periode.",
