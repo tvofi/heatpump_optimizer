@@ -51,8 +51,8 @@ against a document that is CORRECT.
     RESULT claims_false=0
     RESULT claims_stale=0
     RESULT claims_unverifiable=2    (1 with --links; the checker runs the default)
-    RESULT config_defaults_compared=98
-    RESULT config_ranges_compared=105
+    RESULT config_defaults_compared=104
+    RESULT config_ranges_compared=111
     RESULT arch_map_missing=0
     RESULT arch_map_phantom=0
     RESULT ha_importers_unnamed=0
@@ -1041,20 +1041,17 @@ claim("C81", "docs/ecl110.md", "both ECL110 sensors are disabled by default and 
           for n in _ecl_sensors) and len(_ecl_sensors) == 2 else "false")
 
 # --- C82..C95 storage, removal, card ---------------------------------------
-_STORE_SRC = "\n".join(
-    (PKG / f).read_text()
-    for f in ("away.py", "boost.py", "dhw_learning.py", "coordinator.py", "legionella.py")
-)
-_store_suffixes = sorted(
-    set(re.findall(r'f"\{DOMAIN\}_\{(?:coord\.entry\.entry_id|entry\.entry_id|entry_id)\}_([a-z_]+)"',
-                   _STORE_SRC))
-)
+from heatpump_optimizer import store as _store  # noqa: E402
+_store_suffixes = sorted(set(_store.DOMAINS) - {"scenario_offer"})
 _readme_stores = sorted(set(re.findall(r"heatpump_optimizer_<entry id>_([a-z_]+)", README)))
 _readme_count = re.search(r"learners and ledgers in (\w+) files", README).group(1)
-eq("C82", "README.md:Removal", f"every entry keeps its learners and ledgers in {_readme_count} "
-   "files under .storage/, named", CMD, _readme_stores, _store_suffixes)
+eq("C82", "README.md:Removal", "the integration keeps its learners and ledgers in "
+   f"{_readme_count} files under .storage/, named", CMD,
+   (_readme_stores, bool(re.search(r"\bheatpump_optimizer_scenario_offer\b", README))),
+   (_store_suffixes, "scenario_offer" in _store.DOMAINS))
 eq("C83", "README.md:Removal", f"the count in that sentence is {_readme_count}", CMD,
-   _NUM_WORD[_readme_count], len(_store_suffixes))
+   int(_readme_count) if _readme_count.isdigit() else _NUM_WORD[_readme_count],
+   len(_store_suffixes))  # per entry: the integration-wide scenario_offer is not one
 _frontend_src = (PKG / "frontend.py").read_text()
 from heatpump_optimizer import frontend as _frontend  # noqa: E402
 eq("C84", "README.md:Removal", "the registered Lovelace resource is "

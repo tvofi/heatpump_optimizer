@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:scenario_label GUARD_OFF cd10cf5d",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if cfg.scenario_template == c.SCENARIO_TEMPLATE_ENTITY:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

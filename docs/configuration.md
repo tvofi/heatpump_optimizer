@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 28 options pages behind two menus
+- [Changing settings later](#changing-settings-later) — the 29 options pages behind two menus
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -54,6 +54,26 @@ reported as a connection problem rather than as a bad token.
 | Tibber API token | — (**required with the Tibber source**) | Reads your hourly electricity prices. Create one at developer.tibber.com. The field still shows when the price source is a price entity — not needed then, so leave it empty. |
 | Price sensor (Nord Pool or similar) | — (**required with the price-entity source**) | A `sensor` publishing the current electricity price, read instead of Tibber. |
 | Weather forecast | — (**required**) | A `weather` entity supplying outdoor temperature, wind and rain for the next 24 hours. The optimizer plans ahead, so a forecast is not optional. |
+| Configure optional scenario savings | off | Opens an optional screen right after this one to compare realized savings against a counterfactual price scenario (template or external integration). |
+
+### Scenario savings
+
+Shown only when **Configure optional scenario savings** is checked on Screen 1.
+Compares realized savings against an alternative electricity price scenario
+without affecting optimization, control, or primary savings ledgers; see
+[Scenario savings](#scenario-savings-1) under *Changing settings later* for the
+full field ranges.
+
+| Setting | Default | What it means |
+|---|---|---|
+| Enable scenario savings | off | Enables counterfactual scenario tracking for this entry. |
+| Scenario source | Template | Chooses a built-in price template or an external integration (`ha-nuclear-whatif`). |
+| Template mode | Flat price | Chooses flat price, scaled spot price, or an external sensor when using a template. |
+| Flat price | 1.0 per kWh | Constant counterfactual price before grid fees in flat mode. |
+| Price scale factor | 1.0 | Spot-price multiplier in scaled mode. |
+| Price offset | 0.0 per kWh | Fixed adder in feed currency per kWh after scaling in scaled mode. |
+| Scenario price entity | none | Sensor supplying counterfactual prices in sensor or external mode. |
+| Currency conversion factor | 1.0 | Multiplier converting the scenario entity's currency into the feed currency. |
 
 ### 2 · Optional sensors
 
@@ -275,7 +295,7 @@ the saving comes from.
 | Highest tank temperature to charge to | 55 °C | 40–65 | As on [Hot water](#hot-water). |
 | Hot water temperature you need | 45 °C | 35–55 | What the plan aims to reach inside the time frames below. Must be at least 5 °C below the charge limit, or the plan sits in permanent slight violation. |
 | Hot water used per day | 150 L/day | 50–1500 | As on [Hot water tank and inlet](#hot-water-tank-and-inlet). |
-| Tank heat loss | 0.3 °C/h | 0.05–3.0, 0.05 steps | As on [Hot water tank and inlet](#hot-water-tank-and-inlet). |
+| Tank heat loss (learned) | 0.3 °C/h | 0.05–3.0, 0.05 steps | As on [Hot water tank and inlet](#hot-water-tank-and-inlet). |
 | Only plan hot water for set times | on | on/off | As on [Hot water](#hot-water). |
 | When you need hot water | `06:00-08:30, 17:00-22:00` | 24-hour times, comma separated | The tank is heated in the cheapest hours before each period. Each period must be at least 15 minutes, and one starting between quarter hours applies from the quarter hour before it. A set time is written as a short period, as on [Hot water](#hot-water). Leave empty to let the integration learn your habits from actual usage. |
 | Let the tank cool to | 20 °C | 10–55 | As on [Hot water](#hot-water). |
@@ -320,13 +340,13 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **28 pages**: ten on the first menu, and eighteen more behind
+There are **29 pages**: ten on the first menu, and nineteen more behind
 **Advanced settings**. Three of the ten save nothing — *Your system, as
 configured* and *All settings as text* are read-only, and *Find a setting*
 only opens another page — and the last advanced page, *Reset to factory defaults*, is an
 action behind a confirmation rather than settings. Each page saves on its own, so changing one setting never touches
 another page's values. Every page also ends with one shared navigation
-control, described once here rather than twenty-three times below:
+control, described once here rather than twenty-four times below:
 
 | Setting | Default | Choices | What it means |
 |---|---|---|---|
@@ -362,6 +382,7 @@ control, described once here rather than twenty-three times below:
 | Advanced learning features | Outage recovery, weather/plant learners, curve learning |
 | Fuse and peak guards | Main fuse, the fuse cap, the live peak guard, the heat pump's silent mode |
 | Transfer fees and contract | DSO product, per-kWh fees, the fixed-contract comparison |
+| Scenario savings | Optional counterfactual savings comparison against a built-in template or external price integration |
 | Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
 | AI setup assistant | Copy a redacted brief to an external assistant, or ask an AI Task entity directly, and review the `hpo-suggest/1` suggestions before saving |
 | Reset to factory defaults | The settings, the learned values, or both, back to a fresh installation; undone by `restore_learned_snapshot` |
@@ -1301,11 +1322,11 @@ turning the preset on.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Derive thermal values from the building type | off | on/off | While this is on, **every save of this page** recalculates the ten derived values on *Thermal model (expert)* from your answers below and overwrites whatever is there. It never runs at any other time. Changing one of those values to a different number on *Thermal model (expert)* switches this back off, so your own number stays; re-saving *Thermal model (expert)* unchanged does not. |
-| The six questionnaire fields | as setup | see setup step 3 | Identical questions and choices; one field list serves both flows. |
+| The six questionnaire fields | as setup | see setup step 5 | Identical questions and choices; one field list serves both flows. |
 | Window area facing the sun | 10 m² | 0.01–50, 0.5 steps | Glazing that gets direct sun. Not derived by the preset. |
 | How much sunlight the windows let through | 0.7 | 0.1–1.0 | The glazing's solar heat gain coefficient. |
-| Wind sensitivity | 0.03 | 0.0–0.5 | As setup step 5. |
-| Rain sensitivity | 1.15 | 1.0–1.5 | As setup step 5. |
+| Wind sensitivity | 0.03 | 0.0–0.5 | As setup step 7. |
+| Rain sensitivity | 1.15 | 1.0–1.5 | As setup step 7. |
 
 ### Thermal model (expert)
 
@@ -1317,7 +1338,7 @@ the per-floor numbers live on **Two-zone model**.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| House thermal mass | the setup value | 0.5–80 kWh/°C | Heat stored per degree by the room air, furnishings and light fabric. |
+| House thermal mass | the setup value | 0.5–80 kWh/°C | Heat stored per degree by the room air, furnishings and light fabric. Not shown while the two-zone model is on, which uses each zone's own mass instead. |
 | Heat loss coefficient | the setup value | 0.01–1.0 kW/°C | Heat lost per degree of indoor-outdoor difference. Not shown while the two-zone model is on, which uses each zone's own heat loss instead. |
 | Slab floor thermal mass | the setup value | 0.1–60 kWh/°C | Heat stored per degree by the slab or the radiator circuit. |
 | Slab-to-room heat transfer | the setup value | 0.02–5.0 kW/°C | How fast that store gives its heat to the room. |
@@ -1449,7 +1470,7 @@ Tank size, daily draw, inlet water and the disinfection extras. The first-menu
 |---|---|---|---|
 | Hot water tank size | 200 L | 50–1500, 10 steps | A larger tank stores more cheap electricity and can skip more expensive hours. |
 | Hot water used per day | 150 L/day | 50–1500 | Roughly your household's daily draw. Used to size what to store before each period. |
-| Tank heat loss | 0.3 °C/h | 0.05–3.0, 0.05 steps | Standby cooling at 45 °C in a 20 °C room. A starting point only: the real rate is measured and refined. |
+| Tank heat loss (learned) | 0.3 °C/h | 0.05–3.0, 0.05 steps | Standby cooling at 45 °C in a 20 °C room. A starting point only: the real rate is measured and refined. |
 | Cold water inlet temperature | 10.0 °C | 2–25, 0.5 steps | Yearly average temperature of the water refilling the tank. Change it only if you have measured yours. |
 | Seasonal inlet swing | 0.0 °C | 0–8, 0.5 steps | How far the incoming water swings around that average over the year. 0 treats it as constant. |
 | Cold water inlet sensor | none | a temperature sensor | When set, its live reading replaces the model above. |
@@ -1510,8 +1531,9 @@ template:
 
 ### Self-learning and diagnostics
 
-The sensor watchdog is on by default and protects everything else. The three
-core learners are off until you turn them on. External-heat detection lives
+The sensor watchdog and the price estimate past the published horizon are on
+by default. Comfort learning, the measurement experiment and debug collection
+are off until you turn them on. External-heat detection lives
 on **Heating system and heat storage** with the wood group. The remaining
 opt-in learners are on **Advanced learning features**.
 
@@ -1557,12 +1579,30 @@ reads SEK, that is a label, not a constraint.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Swedish DSO tariff | None | Ellevio / Vattenfall / E.ON / Göteborg Energi (2026) | Writes transfer-fee rules, sets the grid transfer fee to Time-of-use rules, switches the peak tariff on and fills its fields. You can still edit the generated text. Dated Sweden-only table — verify against your bill. |
+| Swedish DSO tariff | None | Ellevio — villa effekt (to 2026-05-31) / Göteborg Energi — villa elnätsavgift (2026) | Writes transfer-fee rules, sets the grid transfer fee to Time-of-use rules, switches the peak tariff on and fills its fields. You can still edit the generated text. Dated Sweden-only table — verify against your bill. |
 | Grid transfer fee | None | None / Time-of-use rules / Live sensor | The fee your grid company adds per kWh. Spot prices do not include it, so with it configured the plan finally sees the whole marginal price. |
 | Fixed transfer fee | 0.0 per kWh | 0–5, 0.01 steps | A flat fee added in every hour, on top of the rules or the live sensor. Ignored while the grid transfer fee is None. |
 | Time-of-use fee rules | empty | one rule per line | For example `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`. Month, weekday and time parts are each optional; overlapping rules add together. A rate must be zero or above and at most 10 per kWh — a negative rate or one that size is refused when the page is saved, since the first is a sign slip and the second is öre typed where whole units were meant. |
 | Live fee sensor | none | a sensor | For grids with dynamic fees. Its value is added to every planned hour. |
 | Fixed contract price to compare | 0.0 per kWh | 0–10, 0.01 steps | If you could have a fixed-price contract, its price per kWh. The Cost Contract Comparison sensor then shows what this month would have cost on it. 0 leaves that column out. |
+
+### Scenario savings
+
+Optional counterfactual savings comparison against an alternative electricity
+price scenario (a built-in template or an external hypothetical price integration
+such as `ha-nuclear-whatif`). Leaving it off keeps optimization, control, primary
+savings ledgers, and store files unchanged.
+
+| Setting | Default | Choices / range | What it means |
+|---|---|---|---|
+| Enable scenario savings | off | on/off | Turns counterfactual scenario booking, D1 analytical/LTS backfill, and the optional card column on or off. |
+| Scenario source | Template | Template / External integration (`ha-nuclear-whatif`) | Selects a built-in price template or a separate counterfactual price integration (`nuclear_whatif`). |
+| Template mode | Flat price | Flat price / Scaled spot price / Price sensor | Selects how the Template source derives the counterfactual energy price before grid transfer fees. |
+| Flat price | 1.0 per kWh | 0–10, 0.01 steps | Constant counterfactual energy price in feed currency before grid fees when Template mode is Flat price. |
+| Price scale factor | 1.0 | 0–10, 0.05 steps | Multiplier applied to the spot price when Template mode is Scaled spot price. |
+| Price offset | 0.0 per kWh | -10–10, 0.01 steps | Fixed adder in feed currency per kWh added after scaling when Template mode is Scaled spot price. |
+| Scenario price entity | none | sensor entity | Price sensor providing counterfactual prices for the Price sensor template or the External integration source. |
+| Currency conversion factor | 1.0 | 0.001–1000, 0.01 steps | Multiplier converting the scenario entity's currency into the feed currency when they differ. |
 
 ### Heat curve control
 
@@ -1744,7 +1784,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `apply_topology` | `layout` (required), `positions`, `dhw`, `wood`, `entry_id` | optional |
 | `apply_manual_plan` | `space_slots`, `dhw_slots`, `expires_at`, `entry_id` | optional |
 | `clear_manual_plan` | `entry_id` | optional |
-| `restore_learned_snapshot` | `entry_id` | optional |
+| `restore_learned_snapshot` | `entry_id`, `source` (`snapshot` or `refit`, default `snapshot`) | optional |
 | `reset_heat_loss_learners` | `learners`, `entry_id` | optional |
 | `factory_reset` | `entry_id`, `scope` (both required) | optional |
 | `diagnose_interval` | `entry_id` | optional |
@@ -1888,7 +1928,9 @@ breach a hard floor, and the legionella clock is never skipped.
 weekly snapshot — the manual counterpart of the drift watchdog. When no
 snapshot qualifies (healthy inputs and in-band accuracy at capture time are
 required) the call fails with an error instead of answering with an empty
-restore. Until the next weekly snapshot after a factory reset, it undoes that
+restore. With `source: refit` it instead accepts the drift advisor's refit of
+the house heat-loss scale, offered while the drift alarm is raised and three
+settled days of evidence exist. Until the next weekly snapshot after a factory reset, it undoes that
 reset instead: every learned store and the dropped settings come back.
 **`reset_heat_loss_learners`** returns the learned house heat loss scale and the
 learned lower floor loss ratio to 1.0, so the plan uses the heat loss values in

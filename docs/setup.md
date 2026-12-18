@@ -144,6 +144,7 @@ answers of the whole flow.*
 | Tibber API token | Required only when the source is Tibber. Checked against Tibber before the flow continues — a network failure is reported as a connection problem, not as a bad token. |
 | Price sensor (Nord Pool or similar) | Required only when the source is an entity. |
 | Weather forecast | Required. Where the outdoor temperature, wind and rain forecast comes from. |
+| Configure optional scenario savings | Optional. When checked, inserts a `scenario_savings` step right after Screen 1 to configure counterfactual scenario comparisons (does not affect optimization or primary ledgers). |
 
 ## Screen 2 · Optional sensors
 
@@ -162,11 +163,13 @@ optimizer trusts its own model of the room, which drifts over time.
 ## The choice: three ways to finish
 
 After the two required screens the flow asks **Finish setup now?** — a menu
-with three answers:
+with up to five answers (Quick setup and both AI setup assistant entries are
+offered only until the house has been described, and the AI Task entry only when
+an AI Task entity can generate data):
 
 ![The finish-setup menu: Quick setup (recommended), Continue setup, Finish setup now](img/setup/03-menu.png)
 
-*Three answers, all of which end with a working entry.*
+*Every answer ends with a working entry; the AI setup assistant pre-fills Quick setup first.*
 
 | Menu entry | What it does |
 |---|---|
@@ -318,7 +321,7 @@ defaults once you confirm one last overview of what will be created:
 on purpose — it is a sensor this setup could use and does not have.*
 
 Everything the overview shows can be changed afterwards: open the integration
-and choose **Configure**, which presents the 28 options pages described in
+and choose **Configure**, which presents the 29 options pages described in
 [configuration.md](configuration.md#changing-settings-later) — with **Quick
 setup** among the everyday pages, for an install that wants to answer the
 house questions now, and **AI setup assistant** under **Advanced settings** — and the

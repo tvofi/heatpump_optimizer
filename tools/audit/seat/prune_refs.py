@@ -227,12 +227,25 @@ def read_prs_file(path: str) -> list:
         return json.load(fh)
 
 
-def live_prs(repo: str, limit: int) -> list:
-    out = subprocess.run(
-        ["gh", "pr", "list", "--repo", repo, "--state", "all",
-         "--limit", str(limit), "--json", "number,state,headRefName"],
-        check=True, capture_output=True, text=True).stdout
-    return json.loads(out)
+def _gh_run(argv: list) -> tuple:
+    r = subprocess.run(argv, capture_output=True, text=True)
+    return r.returncode, r.stdout if r.returncode == 0 else r.stderr
+
+
+def live_prs(repo: str, limit: int = 10000, run=_gh_run) -> list:
+    """Every pull request as `gh pr list --json number,state,headRefName` shapes
+    it, read over REST: a cloud seat's proxy refuses `gh pr list`'s GraphQL.
+    `gh_read.read_pages` owns the paging and refuses past `limit` rather than
+    truncate; a failed read raises, never an empty list (an empty list reads
+    every head as PR-less)."""
+    import gh_read
+    code, rows, why = gh_read.read_pages(run, f"repos/{repo}/pulls?state=all",
+                                         max_pages=-(-limit // gh_read.PER_PAGE))
+    if code:
+        raise RuntimeError(f"pull requests of {repo} unread: {why}")
+    return [{"number": r["number"], "headRefName": r["head"]["ref"],
+             "state": "OPEN" if r["state"] == "open"
+             else "MERGED" if r.get("merged_at") else "CLOSED"} for r in rows]
 
 
 def done_group_branches(roster_path: str) -> frozenset:
@@ -1137,8 +1150,54 @@ def _refused(fn, needle: str, exc=ValueError) -> bool:
     return False
 
 
+def _self_test_live_prs(results: list) -> None:
+    """live_prs reads REST pages: a cloud seat's proxy refuses `gh pr list`'s GraphQL."""
+    rows = [{"number": 1, "state": "open", "merged_at": None, "head": {"ref": "fix/o"}},
+            {"number": 2, "state": "closed", "merged_at": "2026-12-01T00:00:00Z",
+             "head": {"ref": "fix/m"}},
+            {"number": 3, "state": "closed", "merged_at": None, "head": {"ref": "fix/c"}}]
+    asked: list = []
+
+    def rest(argv):
+        asked.append(argv)
+        if argv[:2] == ["gh", "pr"]:
+            return 1, "GraphQL refused"
+        return 0, "".join(json.dumps(r) + "\n" for r in rows)
+
+    try:
+        got = live_prs("o/r", 3000, run=rest)
+    except Exception as e:  # noqa: BLE001  a crash is this arm's FAIL, not the run's
+        got = repr(e)
+    _check("live_prs: REST rows map to the gh pr list shape (OPEN, MERGED, CLOSED)",
+           got == [{"number": 1, "state": "OPEN", "headRefName": "fix/o"},
+                   {"number": 2, "state": "MERGED", "headRefName": "fix/m"},
+                   {"number": 3, "state": "CLOSED", "headRefName": "fix/c"}], results)
+    _check("live_prs: no `gh pr` (GraphQL) call, one REST page of state=all",
+           len(asked) == 1 and asked[0][:2] == ["gh", "api"]
+           and asked[0][2].startswith("repos/o/r/pulls?state=all&"), results)
+    try:
+        live_prs("o/r", 3000, run=lambda argv: (1, "HTTP 403"))
+        raised = False
+    except RuntimeError:
+        raised = True
+    _check("live_prs: a failed read raises, never an empty list", raised, results)
+    full = "".join(json.dumps(dict(rows[0], number=n)) + "\n" for n in range(100))
+    pages: list = []
+    try:
+        live_prs("o/r", 100, run=lambda argv: (pages.append(argv), (0, full))[1])
+        raised = False
+    except RuntimeError:
+        raised = True
+    _check("live_prs: more than `limit` pull requests raises after limit/100 pages, never truncates",
+           raised and len(pages) == 1, results)
+    _check("null control: exactly `limit` on a short last page reads them all",
+           len(live_prs("o/r", 200, run=lambda argv: (0, full if argv[2].endswith("page=1") else ""))) == 100,
+           results)
+
+
 def self_test() -> int:
     results: list = []
+    _self_test_live_prs(results)
     # tip_ages: one missing sha leaves only itself unread (carry 1cb52cd3); the
     # fake git fails a batch holding the missing sha, as `git log --no-walk` does.
     held = {"1" * 40: 1000, "2" * 40: 2000}
@@ -1354,7 +1413,8 @@ def main(argv: list) -> int:
     ap.add_argument("--topic", default="",
                     help="restrict to one topic's refs; refused whole when "
                          "its content is not on main or it has an open PR")
-    ap.add_argument("--prs-limit", type=int, default=3000)
+    ap.add_argument("--prs-limit", type=int, default=10000,
+                    help="refused, never truncated, past this many")
     ap.add_argument("--archive-scope", choices=("all", "orphans", "none"),
                     default="all")
     ap.add_argument("--keep-residue", action="store_true")
