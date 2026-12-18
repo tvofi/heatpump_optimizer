@@ -1,11 +1,11 @@
 """Firewood price and the cheaper-than-pump rule. Does not detect fires."""
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timedelta, tzinfo
-from itertools import zip_longest
 from typing import Any
 
+from . import heat_price
 from .drift import utc_elapsed_seconds, utc_instant
 from .entry_config import EntryConfig
 from .const import (
@@ -516,19 +516,6 @@ def detected_wood_slots(
     return out
 
 
-def _cops(outdoor: Iterable[object], cop_at: Callable[[float], object]) -> list[float]:
-    out: list[float] = []
-    for temp in outdoor:
-        if temp is None:
-            out.append(0.0)
-            continue
-        try:
-            out.append(finite_float(cop_at(finite_float(temp, 0.0)), 0.0))
-        except (TypeError, ValueError):
-            out.append(0.0)
-    return out
-
-
 def build_wood_fuel_view(
     config: Mapping[str, Any],
     *,
@@ -544,7 +531,7 @@ def build_wood_fuel_view(
     """Ready/cheaper/slots. cheaper is False when not ready.
 
     ``cops`` is the per-step COP the pump buys heat at, already derated at
-    the plan's own draw (``wood_fuel_from_parts``); the view only prices it.
+    the plan's space draw (``wood_fuel_from_parts``); the view only prices it.
 
     ``forecast_kw`` is the detector's free-heat forecast, empty while it is
     not suppressing, so detected slots exist only while it suppresses.
@@ -601,12 +588,6 @@ def build_wood_fuel_view(
         comfort_min,
     )
     return view
-
-
-def derated_cops(cops: list[float], partload: Sequence[float]) -> list[float]:
-    """``cops`` times each step's part-load factor; a step past ``partload``
-    (and every step, when it is empty) keeps its COP."""
-    return [c * f for c, f in zip(cops, partload, strict=False)] + cops[len(partload):]
 
 
 def _attach_windows(
@@ -676,7 +657,6 @@ def wood_fuel_from_parts(
     external_heat: Any,
     opt_config: Any,
     thermal_params: Any,
-    thermal_model: Any,
     current_state: Any,
     result: Any,
     local_tz: tzinfo,
@@ -685,8 +665,10 @@ def wood_fuel_from_parts(
     """The published wood-fuel view from the coordinator's parts (#1739).
 
     Every input is passed by the coordinator's one call site: the external
-    heat detector, the optimization and thermal parameters, the model's COP
-    curve, the thermal state and the plan. Nothing reaches a private.
+    heat detector, the optimization and thermal parameters, the thermal state
+    and the plan. Pump heat is priced at ``heat_price.space_heat_cops``, the
+    COP the hybrid source sensor and the chart's space heat price read.
+    Nothing reaches a private.
     ``local_tz`` has no default: without it "today" would be the UTC day.
     """
     n = len(result.timestamps) if result is not None else 0
@@ -702,11 +684,7 @@ def wood_fuel_from_parts(
     return build_wood_fuel_view(
         config,
         prices=list(result.prices) if result is not None else [],
-        cops=derated_cops(
-            _cops(result.outdoor_temps if result is not None else [],
-                  thermal_model.compute_cop),
-            plan_partload(thermal_params, result, partload_at),
-        ),
+        cops=heat_price.space_heat_cops(result, thermal_params, partload_at) if result is not None else [],
         runs=(
             list(result.heat_pump_on_schedule or []) if result is not None else []
         ),
@@ -717,24 +695,3 @@ def wood_fuel_from_parts(
         local_tz=local_tz,
     )
 
-
-def plan_partload(
-    thermal_params: Any, result: Any, partload_at: PartloadAt | None
-) -> list[float]:
-    """Per step, the COP multiplier at the plan's own total draw (space plus
-    hot water): a step's pump heat is bought at ``cop * partload_factor(P)``,
-    so pricing it at ``cop`` alone under-prices it by up to ``d / (1 - d)``
-    (R10-PARTLOAD-RESIDUE). ``partload_at`` is ``thermal_model.partload_factor``,
-    passed in because ``thermal_model`` imports this module. Empty with no
-    plan or no ``partload_at``; at a 0 derate every factor is exactly 1.0, so
-    the default prices every step bit for bit as before."""
-    if result is None or partload_at is None:
-        return []
-    return [
-        float(partload_at(thermal_params, finite_float(p, 0.0) + finite_float(h, 0.0)))
-        for p, h in zip_longest(
-            result.power_schedule or [],
-            getattr(result, "dhw_power_schedule", None) or [],
-            fillvalue=0.0,
-        )
-    ]
