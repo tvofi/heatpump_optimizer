@@ -5486,6 +5486,18 @@ R.check("CouplingShare: None below 5 samples, the clipped median from 5, and it 
         and _cp_fb.charge_fields((5.0, 5.0))["coupling_phi"] == _cp_sh.phi()
         and _tt_fl.FlowCurveBias.from_dict({"bias_k": 0.0, "samples": 0}).coupling.phi() is None,
         f"{_cp_four} {_cp_sh.phi()} {_cp_hi.phi()}")
+_cp_aw = _tt_fl.CouplingShare()
+_cp_aw_first = _cp_aw.advance_wood(0.0, 60.0)
+_cp_aw_in = _cp_aw.advance_wood(1800.0, 61.0)
+_cp_aw_gap = _cp_aw.advance_wood(1800.0 + 3600.0 * _tt_fl.COUPLING_ANCHOR_MAX_H + 1.0, 62.0)
+_cp_aw_edge = _cp_aw.advance_wood(1800.0 + 3600.0 * (2.0 * _tt_fl.COUPLING_ANCHOR_MAX_H) + 1.0, 63.0)
+_cp_aw_none = _cp_aw.advance_wood(1800.0 + 3600.0 * (2.0 * _tt_fl.COUPLING_ANCHOR_MAX_H) + 60.0, None)
+R.check("CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, None on the first reading, past the horizon, "
+        "or on a missing reading; the horizon itself is inside",
+        _cp_aw_first is None and _cp_aw_in == (0.5, 2.0) and _cp_aw_gap is None and _cp_aw.rate is None
+        and _cp_aw_edge is not None and abs(_cp_aw_edge[0] - _tt_fl.COUPLING_ANCHOR_MAX_H) < 1e-9
+        and _cp_aw_none is None and _cp_aw._anchor is None,
+        f"{_cp_aw_first} {_cp_aw_in} {_cp_aw_gap} {_cp_aw_edge} {_cp_aw_none}")
 
 R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: D12 rows of the coupling (layout, plumbing, pump off, fire, batch twin)")
 
@@ -5573,6 +5585,34 @@ def _tc_fold(heating, share=0.0):
 R.check("fold_coupling samples a space interval with the detector idle, and nothing while it heats or past the share",
         len(_tc_fold(False)) == 1 and _tc_fold(True) == [] and _tc_fold(False, share=0.5) == [],
         f"{_tc_fold(False)}")
+
+
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP: the published heat price at the charging outlet")
+import numpy as _hpo_np  # noqa: E402
+from heatpump_optimizer import dhw_planner as _hpo_dp, heat_price as _hpo_hp  # noqa: E402
+from heatpump_optimizer import optimizer as _hpo_opt, thermal_model as _hpo_tm  # noqa: E402
+
+
+def _hpo_model(**over):
+    p = _hpo_tm.ThermalParameters()
+    for k, v in over.items():
+        setattr(p, k, v)
+    return _hpo_tm.ThermalModel(p)
+
+
+# (h) r2-n2: the published hot-water heat price follows the planner's profile, at tank + offset.
+_hpo_hpm = _hpo_model(dhw_enabled=True, charge_offset_dhw_k=8.0)
+_hpo_hpt = _hpo_np.array([40.0, 45.0, 50.0, 55.0])
+_hpo_dpl = _hpo_dp.DhwPlanner(_hpo_hpm, _hpo_opt.OptimizationConfig(horizon_hours=1, time_step_minutes=15))
+_hpo_hpc = _hpo_hp.dhw_cops(_hpo_dpl, _hpo_np.full(4, -3.0), None, _hpo_hpt, None)
+R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature",
+        _hpo_hpc == [float(_hpo_hpm.marginal_cop(-3.0, "dhw", float(t))) for t in _hpo_hpt]
+        and _hpo_hpc[0] < float(_hpo_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_hpo_hpc}")
+_hpo_spm = _hpo_model(cop_flow_carnot=True, charge_offset_space_k=6.0, mixing_valve_mode="manual")
+_hpo_spc = _hpo_hp.space_cops(_hpo_spm, _hpo_np.full(3, -3.0), [None] * 3, _hpo_np.array([35.0, 40.0, 45.0]))
+R.check("heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)",
+        _hpo_spc == [_hpo_spm.marginal_cop(-3.0, "buffer", t) for t in (35.0, 40.0, 45.0)]
+        and _hpo_spc[1] < _hpo_spm.compute_cop(-3.0, flow_temp=40.0), f"{_hpo_spc}")
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
