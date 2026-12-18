@@ -3,3 +3,4 @@
 1797553457 CKPT three regex sites rewritten as string parses; harness nested=0 prev_mismatches=0; fixing seat_gen selftest mutants snapshot 978c9f1a77f9
 1797553472 HB alive
 1797554076 HB alive
+1797554580 DONE returned handoff/r11-hotfix-codescan-4335-redos 5d16784756b8 + body b3fae11f
