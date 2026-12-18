@@ -624,6 +624,59 @@ R.check(
 )
 
 
+# Wood provenance: with the tanks joined the pump's flow charges the wood tank, so part of its energy is not the fire's.
+from heatpump_optimizer.thermal_model import ThermalParameters as _WpTP  # noqa: E402
+
+_WP_JOINED = _WpTP(mixing_valve_mode="manual", two_zone_enabled=True, wood_tank_configured=True,
+                   topology_layout_override="two_tank_4way", wood_tank_volume=1000.0,
+                   tank_coupling="joined", pump_inlet="joining_pipe")
+
+
+def _wp_prov(plant, heat=6.0):
+    """A fire that ends (entity) and fades while the wood tank cools 1 K per 6 min, the pump charging an
+    80 C buffer at ``heat`` kW: (active, displacement, booked kW, fire share, as_dict) per update."""
+    det = ExternalHeatDetector(ExternalHeatConfig(enabled=True, wood_tank_volume_l=1000.0, decay_minutes=90.0))
+    out = []
+    for i in range(6):
+        top = 75.0 - i
+        out.append(det.update(ExternalHeatObservation(
+            now=_WP_T0 + timedelta(minutes=6 * i), override=(i == 0), outlet_temp=60.0, wood_top=top, wood_bottom=top,
+            hp_tank_temp=45.0, space_demand_kw=4.0, buffer_temp=80.0, plant=plant, pump_heat_kw=heat)))
+    return [(st.fading or st.active, st.displacement, st.free_heat_kw, st.fire_share, st.as_dict()) for st in out]
+
+
+_wp_p, _wp_p0 = _wp_prov(_WP_JOINED), _wp_prov(None)
+_wp_want = sum(d * 4.0 * f for _, d, _, f, _ in _wp_p)
+R.check(
+    "wood provenance (d): fading, joined, pump heat into the wood tank while it is debited: the booking is below the "
+    "f = 1 one and sums to the fire-origin share of the draws",
+    all(a for a, *_ in _wp_p) and all(p[2] <= q[2] + 1e-12 for p, q in zip(_wp_p, _wp_p0, strict=True))
+    and _wp_p[-1][3] < 1.0 and _wp_p[-1][2] < _wp_p0[-1][2]
+    and abs(sum(x[2] for x in _wp_p) - _wp_want) < 1e-6 and sum(x[2] for x in _wp_p) < sum(x[2] for x in _wp_p0),
+    repr([(x[2], x[3]) for x in _wp_p]),
+)
+R.check(
+    "wood provenance (d) perturbation: with no plant (separate tanks alike) the booking is today's f = 1, no provenance keys",
+    all(x[3] == 1.0 and x[2] == x[1] * 4.0 and "fire_share" not in x[4] and "pump_origin_kwh" not in x[4]
+        for x in _wp_p0) and "fire_share" in _wp_p[-1][4],
+    repr(_wp_p0[-1]),
+)
+_wp_sep = _wp_prov(_WpTP(mixing_valve_mode="manual", two_zone_enabled=True, wood_tank_configured=True,
+                          topology_layout_override="two_tank_4way", wood_tank_volume=1000.0,
+                          tank_coupling="separate", pump_inlet="joining_pipe"))
+R.check(
+    "wood provenance null control: separate tanks book exactly as with no plant (f = 1, identical dicts)",
+    [x[2:] for x in _wp_sep] == [x[2:] for x in _wp_p0], repr(_wp_sep[-1]),
+)
+_wp_fresh = ExternalHeatDetector(ExternalHeatConfig(enabled=True)).update(ExternalHeatObservation(
+    now=_WP_T0, override=True, outlet_temp=60.0, wood_top=75.0, hp_tank_temp=45.0, space_demand_kw=4.0))
+R.check(
+    "wood provenance (j): a freshly constructed detector (a restart) books at fire_share 1.0, no fire_share key",
+    _wp_fresh.fire_share == 1.0 and _wp_fresh.free_heat_kw == 2.0 and "fire_share" not in _wp_fresh.as_dict(),
+    repr(_wp_fresh.as_dict()),
+)
+
+
 def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinfect=None, steps=3):
     """A wood house's detector through the coordinator's own wiring: (active per step, last observation).
 
@@ -2558,6 +2611,58 @@ R.check(
     and _rs_unk_a == _rs_lf.REASON_ROOM_SOURCE_UNMODELLED and _rs_unk_u == _rs_lf.REASON_ROOM_SOURCE_UNMODELLED
     and _rs_unk_x is None and _rs_furn_beats == _rs_lf.REASON_EXTERNAL_HEAT,
     f"rel={_rs_ask_rel} meas={_rs_gains_meas} unk=({_rs_unk_a},{_rs_unk_u},{_rs_unk_x}) furn={_rs_furn_beats}",
+)
+
+# The same 17-caller table over each other slot shape (#4301 review): a surface-only and a flag-only stored
+# slot and an instant kind. A releasing slot freezes exactly the three U callers; a zero-release slot reads
+# the table of the unconfigured install, which is the null control.
+_rs_fz_sensors = dict(indoor_temp_entity="sensor.in", outdoor_temp_entity="sensor.out", power_entity="sensor.pwr", thermal_power_entity="sensor.th", lower_floor_temp_entity="sensor.lo", dhw_temp_entity="sensor.dhw", buffer_tank_temp_entity="sensor.buf")
+
+
+def _rs_freeze_table(slot_cfg, state):
+    c = _t2_coord(**_rs_fz_sensors, **slot_cfg)
+    if state is not None:
+        _rs_mod._STATES[c] = {"a": state}
+    ev_x, ev_a = _rs_lf.EXCLUDED_ROOM_EVIDENCE, _rs_lf.ACCOUNTED_ROOM_EVIDENCE
+    k_in, k_out, k_pwr = _in_const.CONF_INDOOR_TEMP_ENTITY, _in_const.CONF_OUTDOOR_TEMP_ENTITY, _in_const.CONF_POWER_ENTITY
+    f = c._learning_frozen
+    return {
+        "flow_lift(X)": f(k_out, sample=_rs_S.SPACE_HEAT, evidence=_rs_lf.Evidence(room_heat=_rs_lf.ROOM_HEAT_EXCLUDED)),
+        "ceiling(none)": f(k_pwr, sample=_rs_S.CEILING),
+        "freq(X)": f(k_pwr, evidence=ev_x),
+        "cop(X)": f(k_pwr, sample=_rs_S.SPACE_HEAT, evidence=ev_x),
+        "buffer(X)": f(_in_const.CONF_BUFFER_TANK_TEMP_ENTITY, evidence=ev_x),
+        "house(A)": f(k_in, sample=_rs_S.SPACE_HEAT, evidence=ev_a),
+        "lower(A)": f(k_in, sample=_rs_S.SPACE_HEAT, evidence=ev_a),
+        "curve(U)": f(k_in, sample=_rs_S.COMFORT),
+        "gains_est(U)": f(k_in, sample=_rs_S.OCCUPANCY, evidence=_rs_mod.occupancy_evidence(_rs_mod.states_for(c))),
+        "unhealthy(X)": f(k_in, evidence=ev_x),
+        "defrost(none)": f(sample=_rs_S.DELIVERED_RATIO),
+        "acc_pwr(X)": f(k_pwr, evidence=ev_x),
+        "acc_draw(X)": f(k_pwr, sample=_rs_S.SPACE_HEAT, evidence=ev_x),
+        "acc_lead(A)": f(k_in, evidence=ev_a),
+        "dhw(none)": f(_in_const.CONF_DHW_TEMP_ENTITY, sample=_rs_S.PLANT),
+        "quiet(X)": f(k_in, sample=_rs_S.OCCUPANCY, evidence=ev_x),
+        "sysid(U)": f(k_in, k_out, sample=_rs_S.SPACE_HEAT),
+    }
+
+
+_rs_fz_shapes = {
+    "surface-only": {k: v for k, v in _rs_cfg_stored.items() if "flag" not in k},
+    "flag-only": {k: v for k, v in _rs_cfg_stored.items() if "surface_entity" not in k},
+    "instant": {_in_const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", _in_const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.panel_on", _in_const.CONF_ROOM_SOURCE_A_RATED_KW: 1.5},
+}
+_rs_fz_unconf = _rs_freeze_table({}, None)
+_rs_fz_u = {"curve(U)", "gains_est(U)", "sysid(U)"}
+_rs_fz_rel = {n: _rs_freeze_table(cfg, _rs_mod.SlotState(release_kw=1.5, mean_kw=1.5, accuracy="estimated", last_at=_rs_t0)) for n, cfg in _rs_fz_shapes.items()}
+_rs_fz_zero = {n: _rs_freeze_table(cfg, _rs_mod.SlotState(release_kw=0.0, mean_kw=0.0, accuracy="estimated", last_at=_rs_t0)) for n, cfg in _rs_fz_shapes.items()}
+R.check(
+    "17-caller freeze table per slot shape (surface-only, flag-only, instant): releasing freezes only the U callers, "
+    "zero release equals the unconfigured install",
+    len(_rs_fz_unconf) == 17 and all(v is None for v in _rs_fz_unconf.values())
+    and all(t[k] == (_rs_lf.REASON_ROOM_SOURCE if k in _rs_fz_u else _rs_fz_unconf[k]) for t in _rs_fz_rel.values() for k in t)
+    and all(t == _rs_fz_unconf for t in _rs_fz_zero.values()),
+    f"unconf={_rs_fz_unconf} rel={_rs_fz_rel} zero={_rs_fz_zero}",
 )
 
 # #4301 call sites: each learner and each replay or solve step reaches the room source through its own line.

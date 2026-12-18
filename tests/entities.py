@@ -1702,7 +1702,7 @@ _store_holders = (
     _removal_coord._dhw_learner,
     _removal_coord._legionella,
 )
-_store_suffixes = {
+_walked_suffixes = {
     value._key.removeprefix(_store_prefix)
     for holder in _store_holders
     for value in vars(holder).values()
@@ -1714,25 +1714,42 @@ _store_suffixes = {
 # check enforce the README's omission (#837).
 from heatpump_optimizer import away as _away_mod
 from heatpump_optimizer import boost as _boost_mod
-_store_suffixes |= {
+_walked_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
+# R11-DOCS-TRUTH-AUDIT: the census is store.DOMAINS, the registry each store's
+# load is checked against, not the walk above, which reaches only the stores the
+# coordinator binds or a factory builds (13 of 21: it let the README omit 8).
+# The walk stays as the registry's null control: every key it does build is
+# registered. scenario_offer, when registered, is integration-wide: no entry id.
+from heatpump_optimizer import store as _store_mod
+_store_suffixes = set(_store_mod.DOMAINS) - {"scenario_offer"}
 _listed_suffixes = set(
     _re.findall(r"heatpump_optimizer_<entry id>_(\w+)", _removal_text)
 )
 R.check(
-    "the store files it says are left under .storage are exactly the ones the coordinator keeps",
+    "the store files it says are left under .storage are exactly the ones the store registers",
     _store_suffixes and _listed_suffixes == _store_suffixes,
     f"documented {sorted(_listed_suffixes)}, code keeps {sorted(_store_suffixes)}",
 )
-_store_count_word = {10: "ten", 12: "twelve", 13: "thirteen", 14: "fourteen"}.get(len(_store_suffixes), str(len(_store_suffixes)))
 R.check(
-    "the README's store-file count is the census, not a carried ten",
-    f"in {_store_count_word} files" in _removal_text,
-    f"census is {len(_store_suffixes)}, README does not say '{_store_count_word}'",
+    "every store key the coordinator and its factories build is one store.DOMAINS registers",
+    _walked_suffixes and _walked_suffixes <= _store_suffixes,
+    f"built but unregistered: {sorted(_walked_suffixes - _store_suffixes)}",
+)
+R.check(
+    "the README names the integration-wide scenario-offer file exactly when the store registers it",
+    bool(_re.search(r"\bheatpump_optimizer_scenario_offer\b", _removal_text))
+    == ("scenario_offer" in _store_mod.DOMAINS),
+    f"registered: {'scenario_offer' in _store_mod.DOMAINS}",
+)
+R.check(
+    "the README's per-entry store-file count is the census, not a carried word",
+    f"in {len(_store_suffixes)} files" in _removal_text,
+    f"census is {len(_store_suffixes)}, README does not say 'in {len(_store_suffixes)} files'",
 )
 _hacs_floor = json.loads(Path("hacs.json").read_text())["homeassistant"]
 R.check(
@@ -4019,6 +4036,8 @@ def _p2_registry(sources):
                  "wood_fuel.py::wood_fuel_sek_per_kwh":
                      "guarded: ANDed with wood_fuel_ready, which requires wood_furnace_on",
                  "quick_setup.py::stored_answers": answer,
+                "process_plant.py::_add_hosted":
+                    "not a decision: wood presence is the drawn edges', which describe_setup takes from wood_furnace_on",
              }),
         dict(fact="dhw_enabled", finding="D14-s2-01",
              match=_p2_match_proxy(px["dhw_enabled"]),
@@ -4186,6 +4205,8 @@ def _p2_registry(sources):
                  "config_flow.py::HeatPumpOptimizerOptionsFlow._save":
                      "an options flow's result data is the entry's options, never its data",
                  "repairs.py::DhwSetpointRepairFlow.async_step_confirm":
+                     "a repair flow's result, not an entry write",
+                 "repairs.py::ScenarioExternalOfferRepairFlow.async_step_confirm":
                      "a repair flow's result, not an entry write",
              }),
         dict(fact="peak_tie_rule", finding="D7-s3-8x-tariff",
@@ -5337,6 +5358,7 @@ _EC_RESIDUAL = {
     "thermal_model.py": "ThermalParameters.from_config, the solver's own parsed object, "
                         "rebuilt only by set_thermal_params",
     "topology.py": "describe_setup and rank_sensor_gaps also describe the setup flow's answers",
+    "process_plant.py": "describe_plant reads the same mapping describe_setup is handed",
     "wood_fuel.py": "the wood readers also judge the options form's answers, and layer "
                     "the service's overrides on the mapping",
 }
@@ -5344,7 +5366,8 @@ _EC_RESIDUAL = {
 #: not a loaded entry's configuration.
 _EC_NOT_ENTRY = {
     "config_flow.py", "quick_setup.py", "modbus_prefill.py", "services.py",
-    "device_prefill.py", "prefill_offer.py", "const.py", "assistant.py", "assistant_flow.py",
+    "device_prefill.py", "prefill_offer.py", "const.py", "repairs.py", "scenario_offer.py",
+    "assistant.py", "assistant_flow.py",
 }
 _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
@@ -5421,6 +5444,8 @@ P6_UPSTREAM_PROBES = {
     "last_reported", "isoformat", "temperature_unit",
     # SensorDeviceClass member since 2025.11.0, read above the hacs.json floor (D10-s2-04).
     "TEMPERATURE_DELTA",
+    # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.
+    "config_entries", "is_running", "entity_category", "config_entry_id",
 }
 #: Home Assistant's own climate presets (climate/const.py PRESET_*), which the
 #: climate component translates and icons itself.
@@ -8392,11 +8417,16 @@ _MODE_BOUND = (
     "a control write target bound to the control mode chosen beside it on "
     "its options page, which assign_entity cannot set"
 )
+_ROOM_SIDE = (
+    "a room-side heat source outside the hydronic loop: no drawn place on "
+    "any catalog layout; its card is part 2 of #4244"
+)
 _UNPUBLISHED_ROLES = {
     const.CONF_PRICE_ENTITY: _TARIFF,
     const.CONF_GRID_FEE_ENTITY: _TARIFF,
     const.CONF_PV_EXPORT_PRICE_ENTITY: _TARIFF,
     const.CONF_HYBRID_SOURCE_COST_ENTITY: _TARIFF,
+    const.CONF_SCENARIO_ENTITY: _TARIFF,
     const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY:
         "the hybrid source has no drawn place on any catalog layout",
     const.CONF_WEATHER_ENTITY: "a forecast service, not a probe on the plant",
@@ -8424,6 +8454,12 @@ _UNPUBLISHED_ROLES = {
     const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: _FANOUT,
     const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: _FANOUT,
     const.CONF_INDOOR_HUMIDITY_ENTITY: _FANOUT,
+    const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_A_POWER_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_B_FLAG_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_B_POWER_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: _ROOM_SIDE,
 }
 _role_pickers = {
     row.key
@@ -17601,6 +17637,277 @@ R.check(
 )
 
 
+# R11-HOTFIX-10416-FAILED-UNLOAD: an on_unload callback returning a truthy non-coroutine fails the entry's unload (FAILED_UNLOAD on v10.4.16).
+from heatpump_optimizer import scenario_offer as _r11ul_so
+from homeassistant.config_entries import ConfigEntryState as _r11ul_State
+
+
+async def _r11ul_cycle(hass):
+    """One setup then unload of an entry with scenario savings on."""
+    out = {}
+    entry = FakeEntry(data={
+        **_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home",
+        const.CONF_SCENARIO_SAVINGS_ENABLED: True}, entry_id="r11ul_entry")
+    await ha_setup_entry(integration, hass, entry)
+    out["loaded"] = entry.state == _r11ul_State.LOADED
+    out["registered"] = entry.entry_id in hass.data.get(_r11ul_so._RUNTIME_KEY, {})
+    try:
+        out["ok"] = await ha_unload_entry(integration, hass, entry)
+        out["err"] = ""
+    except Exception as err:  # FAILED_UNLOAD: the callbacks raised
+        out["ok"] = False
+        out["err"] = f"{type(err).__name__}: {err}"
+    out["state"] = entry.state
+    out["dropped"] = entry.entry_id not in hass.data.get(_r11ul_so._RUNTIME_KEY, {})
+    return out
+
+
+_r11ul_hass = FakeHass()
+_seed_prices(_r11ul_hass)
+for _r11ul_label in ("first load", "reload"):
+    _r11ul_res = asyncio.run(_r11ul_cycle(_r11ul_hass))
+    R.check(
+        f"R11-HOTFIX-10416: scenario-savings entry {_r11ul_label}: setup registers the "
+        "backfill runtime (precondition)",
+        _r11ul_res["loaded"] and _r11ul_res["registered"],
+        str(_r11ul_res),
+    )
+    R.check(
+        f"R11-HOTFIX-10416: scenario-savings entry {_r11ul_label}: unload returns True, "
+        "ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime",
+        _r11ul_res["ok"] is True and _r11ul_res["state"] == _r11ul_State.NOT_LOADED
+        and _r11ul_res["dropped"] and not _r11ul_res["err"],
+        str(_r11ul_res),
+    )
+
+
+class _r11ul_Integration:
+    async def async_unload_entry(self, hass, entry):
+        return True
+
+
+async def _r11ul_fidelity(second):
+    """Register an appender then ``second`` on a bare entry; unload it."""
+    entry, seen, awaited = FakeEntry(), [], []
+
+    async def _coro():
+        awaited.append(1)
+
+    entry.async_on_unload(lambda: seen.append(1))
+    entry.async_on_unload({"none": lambda: None, "tuple": lambda: (None, None),
+                           "coro": lambda: _coro()}[second])
+    try:
+        await ha_unload_entry(_r11ul_Integration(), FakeHass(), entry)
+        err = None
+    except Exception as exc:
+        err = exc
+    return err, seen, awaited, entry.state
+
+
+_r11ul_err, _r11ul_seen, _, _r11ul_st = asyncio.run(_r11ul_fidelity("tuple"))
+R.check(
+    "R11-HOTFIX-10416 harness fidelity: a truthy non-coroutine on_unload return raises "
+    "TypeError, skips the earlier-registered callback and ends FAILED_UNLOAD",
+    isinstance(_r11ul_err, TypeError) and _r11ul_seen == []
+    and _r11ul_st == _r11ul_State.FAILED_UNLOAD,
+    f"{_r11ul_err!r} {_r11ul_seen} {_r11ul_st}",
+)
+_r11ul_err, _r11ul_seen, _, _r11ul_st = asyncio.run(_r11ul_fidelity("none"))
+R.check(
+    "R11-HOTFIX-10416 harness fidelity control: a None return unloads, every callback runs",
+    _r11ul_err is None and len(_r11ul_seen) == 1 and _r11ul_st == _r11ul_State.NOT_LOADED,
+    f"{_r11ul_err!r} {_r11ul_seen} {_r11ul_st}",
+)
+_r11ul_err, _r11ul_seen, _r11ul_aw, _r11ul_st = asyncio.run(_r11ul_fidelity("coro"))
+R.check(
+    "R11-HOTFIX-10416 harness fidelity control: a coroutine return is awaited and unloads",
+    _r11ul_err is None and _r11ul_aw == [1] and _r11ul_st == _r11ul_State.NOT_LOADED,
+    f"{_r11ul_err!r} {_r11ul_aw} {_r11ul_st}",
+)
+
+# The class barrier: every on_unload registration in the package hands HA a
+# callback that returns None, or an unsubscribe factory's result.
+_R11UL_HA_UNSUB = {"async_listen_once", "add_update_listener", "async_add_listener",
+                   "async_track_time_interval", "async_track_state_change_event"}
+_R11UL_MIN_SITES = 10  # measured: 12 sites on this tree
+
+
+def _r11ul_defs(tree, name):
+    return [n for n in ast.walk(tree)
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name]
+
+
+def _r11ul_own_returns(fn):
+    stack, found = list(fn.body), []
+    while stack:
+        n = stack.pop()
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            continue
+        if isinstance(n, ast.Return):
+            found.append(n)
+        stack.extend(ast.iter_child_nodes(n))
+    return found
+
+
+def _r11ul_name(node):
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return None
+
+
+def _r11ul_is_site(n):
+    return isinstance(n, ast.Call) and bool(n.args) and (
+        (isinstance(n.func, ast.Attribute) and n.func.attr == "async_on_unload")
+        or (isinstance(n.func, ast.Name) and n.func.id == "on_unload"))
+
+
+def _r11ul_def_problem(tree, name):
+    defs = _r11ul_defs(tree, name)
+    if not defs:
+        return f"no same-module def named {name}"
+    for fn in defs:
+        if isinstance(fn, ast.AsyncFunctionDef):
+            return f"{name} is async"
+        if not (isinstance(fn.returns, ast.Constant) and fn.returns.value is None):
+            return f"{name} is not annotated -> None"
+        if any(r.value is not None and not (isinstance(r.value, ast.Constant)
+                                            and r.value.value is None)
+               for r in _r11ul_own_returns(fn)):
+            return f"{name} returns a value"
+    return None
+
+
+def _r11ul_violations(module_name, source):
+    tree, bad = ast.parse(source), []
+    for call in filter(_r11ul_is_site, ast.walk(tree)):
+        arg, why = call.args[0], None
+        if isinstance(arg, (ast.Name, ast.Attribute)):
+            why = _r11ul_def_problem(tree, _r11ul_name(arg))
+        elif isinstance(arg, ast.Lambda):
+            callee = _r11ul_name(arg.body.func) if isinstance(arg.body, ast.Call) else None
+            why = ("lambda body is not a call to a same-module function" if callee is None
+                   else _r11ul_def_problem(tree, callee))
+        elif isinstance(arg, ast.Call):
+            callee = _r11ul_name(arg.func)
+            defs = _r11ul_defs(tree, callee) if callee else []
+            if defs:
+                ann = {ast.unparse(d.returns) if d.returns else None for d in defs}
+                if not ann <= {"Callable[[], None]", "CALLBACK_TYPE"}:
+                    why = f"{callee} returns {sorted(map(str, ann))}"
+            elif callee not in _R11UL_HA_UNSUB:
+                why = f"unknown unsubscribe factory {callee}"
+        else:
+            why = f"unclassified argument {type(arg).__name__}"
+        if why:
+            bad.append(f"{module_name}:{call.lineno} {why}")
+    return bad
+
+
+_r11ul_pkg = Path(integration.__file__).parent
+_r11ul_sites, _r11ul_bad, _r11ul_pre_a, _r11ul_pre_b = 0, [], [], []
+for _r11ul_p in sorted(_r11ul_pkg.glob("*.py")):
+    _r11ul_src = _r11ul_p.read_text(encoding="utf-8")
+    _r11ul_tree = ast.parse(_r11ul_src)
+    _r11ul_bad += _r11ul_violations(_r11ul_p.name, _r11ul_src)
+    _r11ul_parents = {c: n for n in ast.walk(_r11ul_tree) for c in ast.iter_child_nodes(n)}
+    for _r11ul_n in ast.walk(_r11ul_tree):
+        _r11ul_sites += _r11ul_is_site(_r11ul_n)
+        _q = _r11ul_parents.get(_r11ul_n)
+        if isinstance(_r11ul_n, ast.Constant) and _r11ul_n.value == "async_on_unload":
+            _g = _r11ul_parents.get(_q)
+            if not (isinstance(_q, ast.Call) and _r11ul_name(_q.func) == "getattr"
+                    and _q.args[1:2] == [_r11ul_n] and isinstance(_g, ast.Assign)
+                    and [getattr(t, "id", None) for t in _g.targets] == ["on_unload"]):
+                _r11ul_pre_a.append(f"{_r11ul_p.name}:{_r11ul_n.lineno}")
+        elif isinstance(_r11ul_n, ast.Attribute) and _r11ul_n.attr == "async_on_unload":
+            if isinstance(_q, ast.Call) and _q.func is _r11ul_n:
+                continue
+            if not (isinstance(_q, ast.Call) and _r11ul_name(_q.func) == "arm" and (
+                    _r11ul_n in _q.args or any(k.value is _r11ul_n for k in _q.keywords))):
+                _r11ul_pre_b.append(f"{_r11ul_p.name}:{_r11ul_n.lineno}")
+_r11ul_arm = [a for a in ast.walk(ast.parse((_r11ul_pkg / "early_cutoff.py").read_text(
+    encoding="utf-8"))) if isinstance(a, ast.AsyncFunctionDef) and a.name == "arm"]
+R.check(
+    "R11-HOTFIX-10416 census precondition: every 'async_on_unload' string is a "
+    "getattr(entry, ..) assigned to on_unload",
+    not _r11ul_pre_a, str(_r11ul_pre_a),
+)
+R.check(
+    "R11-HOTFIX-10416 census precondition: every bare .async_on_unload reference is an "
+    "argument of early_cutoff's arm, which takes on_unload",
+    not _r11ul_pre_b and bool(_r11ul_arm)
+    and "on_unload" in {a.arg for a in _r11ul_arm[0].args.args},
+    f"{_r11ul_pre_b} arm_found={bool(_r11ul_arm)}",
+)
+R.check(
+    f"R11-HOTFIX-10416 census precondition: at least {_R11UL_MIN_SITES} registration sites found",
+    _r11ul_sites >= _R11UL_MIN_SITES, f"{_r11ul_sites} sites",
+)
+R.check(
+    "R11-HOTFIX-10416 class barrier: every on_unload registration returns None "
+    "(or is an unsubscribe factory's result)",
+    not _r11ul_bad, "; ".join(_r11ul_bad),
+)
+R.check(
+    "R11-HOTFIX-10416 census positive control: the classifier flags a tuple-returning lambda",
+    len(_r11ul_violations(
+        "synthetic", "def f(entry, a, b):\n    entry.async_on_unload(lambda: (a.pop(1), b.pop(2)))\n"))
+    == 1,
+)
+R.check(
+    "R11-HOTFIX-10416 census negative control: the classifier passes a None-returning callback",
+    _r11ul_violations(
+        "synthetic", "def f(entry):\n    def _d() -> None:\n        return\n    entry.async_on_unload(_d)\n")
+    == [],
+)
+
+
+# Part 4: the registered callback itself, driven directly (kills line-deletion mutants).
+async def _r11ul_direct(enabled):
+    from types import SimpleNamespace
+
+    hass, entry = FakeHass(), FakeEntry(entry_id="r11ul_direct")
+    _r11ul_so.register_backfill_runtime(
+        hass, entry, SimpleNamespace(scenario_savings_enabled=enabled),
+        object(), object(), lambda c: None, lambda: None)
+    key = (id(hass), "r11ul_direct")
+    _r11ul_so._BACKFILL_TASKS[key] = object()
+    pre = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
+           key in _r11ul_so._BACKFILL_TASKS, len(entry._on_unload))
+    await ha_unload_entry(_r11ul_Integration(), hass, entry)
+    post = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
+            key in _r11ul_so._BACKFILL_TASKS)
+    _r11ul_so._BACKFILL_TASKS.pop(key, None)
+    return pre, post, entry.state
+
+
+_r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(True))
+R.check(
+    "R11-HOTFIX-10416 direct: registering puts the entry in the runtime bucket and "
+    "queues one on_unload callback (precondition)",
+    _r11ul_pre == (True, True, 1), str(_r11ul_pre),
+)
+R.check(
+    "R11-HOTFIX-10416 direct: the unload ends NOT_LOADED",
+    _r11ul_st == _r11ul_State.NOT_LOADED, str(_r11ul_st),
+)
+R.check(
+    "R11-HOTFIX-10416 direct: the unload drops the entry from the runtime bucket",
+    _r11ul_post[0] is False, str(_r11ul_post),
+)
+R.check(
+    "R11-HOTFIX-10416 direct: the unload drops the entry's backfill task key",
+    _r11ul_post[1] is False, str(_r11ul_post),
+)
+_r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(False))
+R.check(
+    "R11-HOTFIX-10416 direct control: with scenario savings off nothing is registered",
+    _r11ul_pre == (False, True, 0), str(_r11ul_pre),
+)
+
+
 # ===========================================================================
 # Service handlers, dispatched through the registry
 # ===========================================================================
@@ -21189,6 +21496,112 @@ R.check(
     and "a9:no_growth" not in _a9_g_zero.failures(),
     f"neutered={_a9_g_neutered.results.get('a9:no_growth')} "
     f"shipped={_a9_g_shipped.results.get('a9:no_growth')}",
+)
+
+
+class _A9Hass:
+    """``_async_check_a9``'s hass, with upstream ``core.py``'s two task buckets.
+
+    ``async_block_till_done`` waits on ``_tasks`` only unless
+    ``wait_background_tasks``, then on ``_tasks | _background_tasks``, as
+    upstream does at the 2025.6.0 floor. Each reload starts one task of
+    ``spawn``'s choosing, standing for the entry's background first solve (#4329).
+    """
+
+    def __init__(self, spawn):
+        self._tasks: set = set()
+        self._background_tasks: set = set()
+        self.loop = asyncio.get_running_loop()
+        self._spawn = spawn
+        entry = type("E", (), {"entry_id": "a9", "state": "loaded"})()
+        hass = self
+
+        class _Entries:
+            def async_get_entry(self, entry_id):
+                return entry
+
+            async def async_reload(self, entry_id):
+                hass._spawn(hass)
+
+        class _Bus:
+            def async_listeners(self):
+                return {}
+
+        self.config_entries = _Entries()
+        self.bus = _Bus()
+        self.entry = entry
+
+    def background(self, coro):
+        task = self.loop.create_task(coro)
+        self._background_tasks.add(task)
+        task.add_done_callback(self._background_tasks.discard)
+
+    async def async_block_till_done(self, wait_background_tasks: bool = False) -> None:
+        await asyncio.sleep(0)
+        while pending := [
+            t
+            for t in (
+                self._tasks | self._background_tasks if wait_background_tasks else self._tasks
+            )
+            if not t.done()
+        ]:
+            await asyncio.wait(pending)
+
+
+def _a9_series(spawn, in_flight: int = 0) -> list:
+    """``a9:no_growth``'s result when each reload runs ``spawn``.
+
+    ``in_flight`` bounded background tasks are running when the check starts,
+    as setup's own solve can be.
+    """
+
+    async def _drive():
+        hass = _A9Hass(spawn)
+        for _ in range(in_flight):
+            hass.background(asyncio.sleep(0.02))
+        checks = _nightly.Checks()
+        await _nightly._async_check_a9(checks, hass, hass.entry)
+        for task in list(hass._background_tasks):
+            task.cancel()
+        return checks.results.get("a9:no_growth")
+
+    roster, counts = _nightly._owned_roster, _nightly._bus_listener_count
+    settle = getattr(_nightly, "A9_SETTLE_S", None)
+    _nightly._owned_roster = lambda hass, entry: ["sensor.a"]
+    _nightly._bus_listener_count = lambda hass, event=None: 1
+    _nightly.A9_SETTLE_S = 0.2
+    try:
+        return asyncio.run(_drive())
+    finally:
+        _nightly._owned_roster, _nightly._bus_listener_count = roster, counts
+        if settle is None:
+            del _nightly.A9_SETTLE_S
+        else:
+            _nightly.A9_SETTLE_S = settle
+
+
+async def _a9_never() -> None:
+    await asyncio.Event().wait()
+
+
+_a9_bounded = _a9_series(lambda h: h.background(asyncio.sleep(0.02)))
+_a9_leak_bg = _a9_series(lambda h: h.background(_a9_never()))
+_a9_leak_loop = _a9_series(lambda h: h.loop.create_task(_a9_never()))
+_a9_leak_busy = _a9_series(
+    lambda h: h.loop.create_task(_a9_never()), in_flight=_nightly.A9_RELOADS + 1
+)
+R.check(
+    "a9:no_growth samples after the reload's background work settles, and a leak still grows",
+    _a9_bounded is not None
+    and _a9_bounded[0]
+    and _a9_leak_bg is not None
+    and not _a9_leak_bg[0]
+    and _a9_leak_loop is not None
+    and not _a9_leak_loop[0]
+    and _a9_leak_busy is not None
+    and not _a9_leak_busy[0],
+    f"bounded solve={_a9_bounded} background leak={_a9_leak_bg} loop leak={_a9_leak_loop} "
+    f"leak under setup work in flight={_a9_leak_busy}",
 )
 R.check(
     "A9's growth ceiling is the first sample, not a hard zero",
@@ -45956,6 +46369,7 @@ _egb3_resolve = {
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
+    "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now())": ("scenario_offer", "grid_view_bundle"),
     "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, thermal_model=self._thermal_model, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
 _egb3_inline = {"two_tank", "view()", "data"}
@@ -49193,6 +49607,10 @@ _R11_CL_REGISTRY = {
     ('flow_lift.py', 'ChargeOffset.observe'): ('guarded', ('np.isfinite(supply)', 'supply > returned', 'CHARGE_CEILING_BAND_K'), 'features_model.py', 'ChargeOffset'),
     ('flow_lift.py', 'ChargeOffset.restore'): ('no_fold', _R11_CL_WHY["restore"]),
     ('flow_lift.py', 'FlowCurveBias.fold_charge'): ('guarded', ('dhw_share <= share_limit', 'supply > buffer_c', 'supply > tank_c'), 'features_model.py', 'fold_charge'),
+    ('flow_lift.py', 'CouplingShare.advance_wood'): ('guarded', ('COUPLING_ANCHOR_MAX_H',), 'features_model.py', 'advance_wood'),
+    ('flow_lift.py', 'CouplingShare.observe_share'): ('guarded', ('np.isfinite(sample)',), 'features_model.py', 'observe_share'),
+    ('flow_lift.py', 'CouplingShare.restore'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('flow_lift.py', 'FlowCurveBias.fold_coupling'): ('guarded', ('dhw_share > share_limit', 'detector.heating()'), 'features_model.py', 'fold_coupling'),
     ('flow_lift.py', 'FlowCurveBias.observe'): ('guarded', ('FLOW_SUPPLY_MAX_C', 'np.isfinite(measured_supply)'), 'features.py', 'FlowCurveBias'),
     ('flow_lift.py', 'FlowCurveBias.observe_cop'): ('guarded', ('elec_kwh',), 'features.py', 'observe_cop'),
     ('flow_lift.py', 'FlowCurveBias.observe_temps'): ('non_parameter', 'single-cycle supply/heat snapshot setter; bias learning is in FlowCurveBias.observe'),
@@ -49275,6 +49693,7 @@ _R11_CL_REGISTRY = {
     ('pump_mode.py', '_fold'): ('non_parameter', 'pump mode schedule transition state'),
     ('pump_signals.py', 'observed_duty'): ('non_parameter', 'pump duty reader; learns no parameter'),
     ('room_record.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('scenario_offer.py', 'async_save_offer_state'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('sensor.py', '_learner_row'): ('non_parameter', 'sensor entity row formatter; learns no parameter'),
     ('services.py', 'handle_factory_reset'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('services.py', 'handle_restore_snapshot'): ('non_parameter', _R11_CL_WHY["orch"]),

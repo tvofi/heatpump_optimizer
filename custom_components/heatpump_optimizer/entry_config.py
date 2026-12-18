@@ -152,6 +152,7 @@ class EntryConfig(Mapping[str, Any]):
     grid_fee_entity: str | None = _entity_slot()
     heat_pump_capacity_limited_entity: str | None = _entity_slot()
     heat_pump_defrost_entity: str | None = _entity_slot()
+    heat_pump_energy_entity: str | None = _entity_slot()
     heat_pump_fault_entity: str | None = _entity_slot()
     heat_pump_mode_entity: str | None = _entity_slot()
     heat_pump_power_entity: str | None = _entity_slot()
@@ -168,6 +169,7 @@ class EntryConfig(Mapping[str, Any]):
     price_entity: str | None = _entity_slot()
     pv_export_price_entity: str | None = _entity_slot()
     pv_production_entity: str | None = _entity_slot()
+    scenario_entity: str | None = _entity_slot()
     space_circulation_pump_entity: str | None = _entity_slot()
     space_hysteresis_entity: str | None = _entity_slot()
     space_setpoint_entity: str | None = _entity_slot()
@@ -210,6 +212,7 @@ class EntryConfig(Mapping[str, Any]):
     peak_tariff_weekdays_only: bool = _key(const.DEFAULT_PEAK_TARIFF_WEEKDAYS_ONLY, _flag)
     precip_type_enabled: bool = _key(const.DEFAULT_PRECIP_TYPE_ENABLED, _flag)
     room_lift_enabled: bool = _key(const.DEFAULT_ROOM_LIFT_ENABLED, _flag)
+    scenario_savings_enabled: bool = _key(const.DEFAULT_SCENARIO_SAVINGS_ENABLED, _flag)
     space_setpoint_power_feedback: bool = _key(const.DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK, _flag)
     price_prior_enabled: bool = _key(const.DEFAULT_PRICE_PRIOR_ENABLED, _flag)
     price_tiles_enabled: bool = _key(const.DEFAULT_PRICE_TILES_ENABLED, _flag)
@@ -344,6 +347,10 @@ class EntryConfig(Mapping[str, Any]):
     room_source_b_decay_hours: float | None = _key(None, finite_float)
     room_source_b_factor: float | None = _key(None, finite_float)
     room_source_b_rated_kw: float | None = _key(None, finite_float)
+    scenario_flat_price: float = _key(const.DEFAULT_SCENARIO_FLAT_PRICE, finite_float)
+    scenario_scale: float = _key(const.DEFAULT_SCENARIO_SCALE, finite_float)
+    scenario_offset: float = _key(const.DEFAULT_SCENARIO_OFFSET, finite_float)
+    scenario_currency_factor: float = _key(const.DEFAULT_SCENARIO_CURRENCY_FACTOR, _nonzero_number)
     # A fraction this version cannot read caps nothing: None, not the default.
     silent_mode_power_fraction: float | None = _key(const.DEFAULT_SILENT_MODE_FRACTION, _refused_number)
     space_setpoint_high_limit_c: float | None = _key(None, _refused_number)
@@ -393,6 +400,8 @@ class EntryConfig(Mapping[str, Any]):
     room_source_a_zone: str = _rs_zone_slot()
     room_source_b_kind: str = _rs_kind_slot()
     room_source_b_zone: str = _rs_zone_slot()
+    scenario_source: str = _key(const.DEFAULT_SCENARIO_SOURCE, _one_of(frozenset(const.SCENARIO_SOURCES)))
+    scenario_template: str = _key(const.DEFAULT_SCENARIO_TEMPLATE, _one_of(frozenset(const.SCENARIO_TEMPLATES)))
     @classmethod
     def from_mapping(cls, merged: Mapping[str, Any]) -> EntryConfig:
         """Parse ``merged``: an absent key is its default, a present one its parse.

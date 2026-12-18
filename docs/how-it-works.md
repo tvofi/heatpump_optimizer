@@ -1002,6 +1002,23 @@ model that reads high uncorrected. Without the probe, or
 while it is stale, the wood tank is not a store of its own: the model keeps the
 one buffer tank, and a burn is the bounded free heat described above.
 
+**Tanks joined by pipes.** Many installs join the two tanks with a top and a
+bottom pipe, and the heat pump draws its inlet water from the bottom pipe, so
+its flow charges the wood tank too. Tell the setup tab so (the tanks' plumbing
+on the two-tank layout), and the model moves heat from the buffer into the wood
+tank while the pump runs: a share of the pump's flow, times how far the pump's
+outlet is above the wood tank. That share is learned from the wood tank's own
+rise on runs with no fire, once five such intervals are in (a buffer
+temperature, a wood-tank probe and the pump's draw are needed); until then it
+is the wood tank's share of the two tanks' volume. The transfer never pushes the
+wood tank past the two tanks' common temperature in one step, and never above
+95 °C; it conserves energy, so the buffer charges more slowly than the pump's
+heat alone would say. Heat the pump puts into the wood tank this way is kept apart
+from the fire's: the wood heat the savings book is only the fire's share of what
+the wood tank delivers. An install that leaves the answer unset, or says the
+tanks are separate, plans with no transfer between them; after a restart the
+fire's share starts again at all of the wood tank.
+
 If your hot water tank refills **through a coil immersed in the wood tank**,
 enable that option on the **Heating system and heat storage** page: refill water then enters
 preheated whenever the modelled wood tank is warm, each draw costs less
@@ -1286,8 +1303,8 @@ comfort is a hard constraint (it aborts if the room drifts too far), and it will
 not repeat on a house that has already converged. It is off on a fresh install:
 switch on *Allow a one-off measurement experiment* under Advanced settings →
 Self-learning and diagnostics, and then trigger it with the **Run System
-Identification** button — until the option is on, that button does nothing but
-log that identification is disabled.
+Identification** button — until the option is on, a press on that button is
+refused with the message that system identification is turned off.
 
 **The ceiling probe.** While the pump's maximum is not learned yet, and after
 that once the house has converged or while the fit waits for its 30-day gap,
