@@ -192,13 +192,17 @@ the wider it is, the further the house may coast through an expensive hour.
 | Night-time comfort temperature | 19.5 °C | 15–24 | Preferred temperature overnight. A degree or two lower saves money and usually sleeps better. |
 | Day starts at | 07 | 00–23 | Hour the daytime temperature takes over. |
 | Day ends at | 22 | 01–24 | Hour the night temperature takes over. Must be after the start; 24 keeps the daytime temperature until midnight. |
-| Weekend daytime / night comfort | same as weekday | same ranges | Saturday and Sunday use this pair. Leave them at the weekday values if you do not want a weekend schedule. |
-| Holiday daytime / night comfort | same as weekday | same ranges | Used on days the holiday-profile calendar is on. Away setback still wins if away is active. |
 
-The form refuses four combinations that would leave the plan permanently in
+Weekend and holiday comfort are not asked here; set them later on
+[Comfort and temperatures](#comfort-and-temperatures).
+
+The form refuses the combinations that would leave the plan permanently in
 violation: a minimum above the target, a maximum below it, a night temperature
-above the day temperature, and a day window that never opens (start at or after
-end). The same checks run on the options page later.
+above the day temperature, a day window that never opens (start at or after
+end), and a daytime or night comfort temperature outside the coldest-to-warmest
+band. The same checks run on the options page later, where the weekend and
+holiday pairs get them too, except that a holiday pair may sit below the
+coldest acceptable temperature.
 
 ### 5 · Your building — two ways to answer
 
@@ -237,7 +241,7 @@ That is the whole questionnaire path — the two-zone and solar pages are skippe
 deliberately. Their fields, once written, are what switches the two-zone model
 on, and a fresh install should not be given a two-zone model it did not ask
 for. If your house does have two independently modelled floors, turn it on
-afterwards on **Heating system & building → Thermal model & zones (expert) → Thermal model (expert)**.
+afterwards on **Heating system & building → Thermal model & zones (expert) → Two-zone model**.
 
 #### Thermal model & optimization
 
@@ -253,7 +257,6 @@ declaration, and asks the model's own numbers:
 | Heat pump nominal COP | 3.5 | 1.5–6.0 | As above. |
 | Heat pump max power | 5.0 kW | 1–20 | As above. |
 | Heat pump min power | 1.0 kW | 0–10 | As above. |
-| Heat pump COP loss at max power | 0 | 0–0.5, 0.01 steps | The share of efficiency lost running at max power rather than at min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers, so the compressor's COP falls with its power; the model prices that as a linear fall across the modulation band, on the space-heating and the hot-water schedules alike. 0 leaves power out of the COP entirely, which is the default because no install without a heat meter can measure the slope; typical air-to-water units lose 0.05 to 0.15. The value must stay below band / (band + max power), band being max minus min power (0.44 for a 1–5 kW pump, 0.17 for a 4–5 kW one): at or above it more power would deliver less heat at the top of the band, so the options page refuses it and a stored one is read as 0. |
 | Recalculate every | 30 min | 10–120, 5 steps | How often the plan is re-solved against fresh prices and weather. |
 | How hard to chase low prices | 1.0 | 0.1–10, 0.1 steps | Higher moves more heating into cheap hours, at the cost of more temperature swing. |
 | How strictly to hold the temperature | 5.0 | 0.1–20, 0.1 steps | The counterweight. Around 5 lets the house drift freely inside your allowed range; 10 keeps it noticeably closer to target; 20 or more behaves like an ordinary thermostat. |
@@ -342,7 +345,7 @@ opens this screen. Enter a valid token and price updates resume.
 
 There are **29 pages** in a three-level menu whose first level has seven
 entries: six groups and *Find a setting*. A group opens a menu of its pages,
-and two groups hold a further group, so a page can sit two levels down; every
+and three groups hold a further group, so a page can sit two levels down; every
 menu below the first ends with a *Back* entry. Three of the pages save
 nothing — *Your system, as configured* and *All settings as text* are
 read-only, and *Find a setting* only opens another page — and one more,
@@ -389,7 +392,7 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 
 | Heating system & building | What lives there |
 |---|---|
-| Heating system and heat storage | Mixing valve, buffer tank, wood furnace, the heating circulation pump |
+| Heating system and heat storage | Mixing valve, buffer tank, the room the tanks stand in, combi tank, wood furnace, a second heat source, the heating circulation pump, and up to two room heat sources |
 | Building type and emitters | The questionnaire again, plus windows and weather sensitivity |
 | Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
 | Thermal model (expert) | Under **Thermal model & zones (expert)**. The raw single-zone masses, losses, COP and power limits |
@@ -1367,7 +1370,7 @@ the per-floor numbers live on **Two-zone model**.
 | Heat pump min power | the setup value | 0–10 kW | The lowest input the pump can hold without cycling. |
 | Heat pump maximum outlet temperature | empty | 40–85 °C | The hottest water the pump delivers. Leave it empty if you do not know it. When set, a hot-water charge slows as the tank nears this temperature and stops there, in the plan and in every refresh. |
 | Compressor runs below min power | Automatic | Automatic, No: on/off, Yes: modulating | **No: on/off** plans every step at 0 or between min and max power, hot water and space heating together. **Yes: modulating** plans a level below min power as an average the pump reaches by running part of the step. **Automatic** counts a power switch plus a setpoint with no frequency entity as on/off, anything else as modulating. |
-| Heat pump COP loss at max power | the setup value | 0–0.5 | The share of efficiency lost at max power rather than min power. See [the setup screen](#thermal-model--optimization) for the limit the page enforces. |
+| Heat pump COP loss at max power | 0 | 0–0.5, 0.01 steps | The share of efficiency lost running at max power rather than at min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers, so the compressor's COP falls with its power; the model prices that as a linear fall across the modulation band, on the space-heating and the hot-water schedules alike. 0 leaves power out of the COP entirely, which is the default because no install without a heat meter can measure the slope; typical air-to-water units lose 0.05 to 0.15. The value must stay below band / (band + max power), band being max minus min power (0.44 for a 1–5 kW pump, 0.17 for a 4–5 kW one): at or above it more power would deliver less heat at the top of the band, so this page refuses it and a stored one is read as 0. |
 | Heat pump performance map (COP) | empty (off) | 2–16 outdoor × 2–16 supply points | Your heat pump's own COP figures, which replace the nominal COP curve. See [Performance map](#performance-map) below. |
 | The map's values include defrost | on | on/off | On when the figures already carry defrost losses; then the learned defrost loss is not applied on top of the map. |
 | Learn the COP correction from measurements | on | on/off | Off: nothing is learned, and the plan prices the map, or the nominal COP, at the configured COP scale. Turning it back on starts the correction again from the configured value. |
@@ -1859,9 +1862,13 @@ block takes no length and is its switch's two hours.
 fields are optional and anything omitted is left alone; `entry_id` names the
 entry, and omitting it applies the call to every loaded entry. Unparseable `dhw_windows`
 frames are rejected — the call refuses rather than silently keeping the old
-windows. On an entry with no hot water, `dhw_windows` and `dhw_tank_volume`
-are validated but not stored, so the call never switches hot water on; that is
-`apply_topology`'s `dhw` field. The three quiet-window fields (`quiet_silent_windows`,
+windows. On an entry with no hot water, a call naming `dhw_windows` or
+`dhw_tank_volume` is refused with an error naming the entry, and nothing is
+written, so the call never switches hot water on; that is
+`apply_topology`'s `dhw` field. A field the entry's zone layout does not read is
+refused the same way: the per-floor and inter-zone fields where the entry would
+still run one zone with them, and the whole-house thermal mass or heat loss on
+an entry running two zones. The three quiet-window fields (`quiet_silent_windows`,
 `quiet_off_windows`, `silent_mode_power_fraction`) are configuration rather
 than physics: they are stored and take effect on the next solve, with the
 same overlap refusals `apply_schedule` applies. The ranges below are the

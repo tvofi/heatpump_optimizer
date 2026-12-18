@@ -604,7 +604,8 @@ Six passes, each fixing something the previous one cannot see:
    books any genuinely refused heat, so a repaired plan cannot overshoot where
    it matters.
 
-The tank is never planned above `min(70 °C, max(setpoint, legionella temp))`.
+Outside a legionella cycle the tank is never planned above `min(70 °C, setpoint)`;
+a cycle step may go up to `min(70 °C, max(setpoint, legionella temp))`.
 
 ### What a draw actually costs the tank
 
@@ -1058,6 +1059,11 @@ Recovery starts deliberately early: the ramp begins a full estimated recovery
 duration plus an hour's margin before the stated return, and the estimate is
 rounded up and capped at 24 hours. A wrong return time is a comfort failure you
 will notice; arriving to a house half a degree warm costs a little.
+
+The holiday-profile calendar is not a setback. On a day it is on, the plan
+uses the holiday daytime and night comfort temperatures, the holiday day hours
+and the holiday hot-water windows in place of the weekday or weekend ones; an
+active away setback still wins.
 
 A change of the away indicator, the away switch or the holiday calendar
 replans at once, not at the next optimization interval.

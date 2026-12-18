@@ -1027,7 +1027,7 @@ value before saving, and comfort and hot-water temperatures are never proposed.
 Everything the card lets you click is a real button: the legend chips, the
 Plan by reason and Why now headers (which announce whether they are expanded),
 the expand button in the header, the overlay's close button and its **Plan**,
-**Setup**, **Savings** and **Advisor** tabs, the zoom controls, and the
+**Setup**, **Savings**, **Advisor** and **Health** tabs, the zoom controls, and the
 buttons in the schedule editor. They
 take focus in reading order and carry spoken labels rather than relying on
 their glyphs — the zoom controls announce themselves as "Zoom out", "Zoom in"
@@ -1132,6 +1132,8 @@ The form offers every documented option:
 - **Hours to show**, as a number box stepping whole hours from 1 to 168.
 - **Show the schedule editor**, **Show the headline stats** and **Show the boost
   controls**, as toggles.
+- **Show scenario savings column**, as a toggle, offered only when scenario
+  savings is active or the key is already set in the card's config.
 - **Currency**, as a dropdown of the likely codes that still accepts any other
   ISO code typed in.
 - **Series shown by default**, as an expandable group of one toggle per
