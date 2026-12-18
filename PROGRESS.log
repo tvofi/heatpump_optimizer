@@ -1,3 +1,4 @@
 1797557322 INIT r11-hybrid-p5-4330-d12
 1797557429 CKPT decided: space price derates at space draw alone (solve's convention); writing failing DHW row snapshot 496f7b54a333
 1797557568 CKPT test+fix committed, probe both ends, wip pushed snapshot 4ae2d75adac2
+1797559153 CKPT doc ratchet fixed; waiting pin-killed snapshot c85c5eece5ad
