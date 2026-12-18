@@ -5355,10 +5355,12 @@ R.check("(a) joined, pump on, no fire: the wood tank warms where separate tanks 
 R.check("(a) joined: stored energy changes by pump heat minus delivery minus losses, to 1e-6",
         abs(_tc_join_res) < 1e-6 and abs(_tc_sep_res) < 1e-6, f"{_tc_join_res!r} {_tc_sep_res!r}")
 _tc_q = _tc_vs.coupling_flux_kw(6.0, 45.0, 30.0, 0.0, 0.5, (0.2, 0.6), 0.25)
-R.check("coupling flux: phi of the pump's flow across the outlet's lead, capped at the tanks' equilibrium",
+R.check("coupling flux: phi of the pump's flow across the outlet's lead, capped at the tanks' equilibrium; "
+        "none against a hotter wood tank or with no pump heat (cooling, off)",
         _tc_q == min(0.5 * 6.0 / _tc_vs.COUPLING_SPREAD_PRIOR_K * 15.0, 0.2 * 0.6 / 0.8 * 15.0 / 0.25)
         and _tc_vs.coupling_flux_kw(6.0, 45.0, 30.0, 0.0, 1.0, (0.2, 0.6), 1.0) == 0.2 * 0.6 / 0.8 * 15.0
         and _tc_vs.coupling_flux_kw(6.0, 45.0, 50.0, 0.0, 1.0, (0.2, 0.6), 1.0) == 0.0
+        and _tc_vs.coupling_flux_kw(-6.0, 45.0, 30.0, 0.0, 1.0, (0.2, 0.6), 1.0) == 0.0
         and _tc_vs.coupling_flux_kw(6.0, 96.0, 94.9, 0.0, 1.0, (0.2, 0.6), 1.0) < 0.6 * 0.2,
         f"{_tc_q}")
 
