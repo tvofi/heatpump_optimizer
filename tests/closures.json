@@ -2200,6 +2200,7 @@
    "tests/features.py",
    "tests/features_actuation.py",
    "tests/features_cycle.py",
+   "tests/features_dhw.py",
    "tests/features_inputs.py",
    "tests/features_model.py",
    "tests/features_plan.py",
@@ -2643,6 +2644,7 @@
    "dev/programme/carries/carry-1645.json",
    "dev/programme/carries/carry-3529.json",
    "dev/programme/carries/carry-3885.json",
+   "dev/programme/carries/carry-4001.json",
    "dev/programme/carries/carry-4239.json",
    "dev/programme/rosters/critical-path.json",
    "dev/programme/rosters/wave-r9-groups.json",
@@ -2679,6 +2681,7 @@
    "tests/features.py",
    "tests/features_actuation.py",
    "tests/features_cycle.py",
+   "tests/features_dhw.py",
    "tests/features_frozen_budgets.json",
    "tests/features_inputs.py",
    "tests/features_model.py",
@@ -3776,6 +3779,137 @@
    "tests/hastub/homeassistant/util/dt.py",
    "tests/plants.py",
    "tests/profiles.py"
+  ],
+  "tests/features_dhw.py": [
+   "custom_components/heatpump_optimizer/__init__.py",
+   "custom_components/heatpump_optimizer/accuracy.py",
+   "custom_components/heatpump_optimizer/approach.py",
+   "custom_components/heatpump_optimizer/arbiter_record.py",
+   "custom_components/heatpump_optimizer/away.py",
+   "custom_components/heatpump_optimizer/batchmath.py",
+   "custom_components/heatpump_optimizer/battery.py",
+   "custom_components/heatpump_optimizer/boost.py",
+   "custom_components/heatpump_optimizer/circulation.py",
+   "custom_components/heatpump_optimizer/comfort_band.py",
+   "custom_components/heatpump_optimizer/comfort_floor.py",
+   "custom_components/heatpump_optimizer/comfort_learning.py",
+   "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/cop_law.py",
+   "custom_components/heatpump_optimizer/currency.py",
+   "custom_components/heatpump_optimizer/curve_learning.py",
+   "custom_components/heatpump_optimizer/defrost.py",
+   "custom_components/heatpump_optimizer/dhw_approach.py",
+   "custom_components/heatpump_optimizer/dhw_charges.py",
+   "custom_components/heatpump_optimizer/dhw_draws.py",
+   "custom_components/heatpump_optimizer/dhw_learning.py",
+   "custom_components/heatpump_optimizer/dhw_planner.py",
+   "custom_components/heatpump_optimizer/dhw_schedule.py",
+   "custom_components/heatpump_optimizer/dhw_start.py",
+   "custom_components/heatpump_optimizer/diagnosis.py",
+   "custom_components/heatpump_optimizer/disinfection.py",
+   "custom_components/heatpump_optimizer/draw_range.py",
+   "custom_components/heatpump_optimizer/drift.py",
+   "custom_components/heatpump_optimizer/driving_grade.py",
+   "custom_components/heatpump_optimizer/duty_ledger.py",
+   "custom_components/heatpump_optimizer/duty_legs.py",
+   "custom_components/heatpump_optimizer/duty_switch.py",
+   "custom_components/heatpump_optimizer/early_cutoff.py",
+   "custom_components/heatpump_optimizer/entity.py",
+   "custom_components/heatpump_optimizer/entry_config.py",
+   "custom_components/heatpump_optimizer/external_heat.py",
+   "custom_components/heatpump_optimizer/fabric_learning.py",
+   "custom_components/heatpump_optimizer/fault_hold.py",
+   "custom_components/heatpump_optimizer/flow_anchor.py",
+   "custom_components/heatpump_optimizer/flow_lift.py",
+   "custom_components/heatpump_optimizer/flow_limit.py",
+   "custom_components/heatpump_optimizer/flow_meter.py",
+   "custom_components/heatpump_optimizer/freq_control.py",
+   "custom_components/heatpump_optimizer/frost_hold.py",
+   "custom_components/heatpump_optimizer/grid_fee.py",
+   "custom_components/heatpump_optimizer/heat_curve.py",
+   "custom_components/heatpump_optimizer/heat_energy.py",
+   "custom_components/heatpump_optimizer/heat_price.py",
+   "custom_components/heatpump_optimizer/hybrid_source.py",
+   "custom_components/heatpump_optimizer/inputs.py",
+   "custom_components/heatpump_optimizer/issues.py",
+   "custom_components/heatpump_optimizer/learner_progress.py",
+   "custom_components/heatpump_optimizer/learning_freeze.py",
+   "custom_components/heatpump_optimizer/ledger.py",
+   "custom_components/heatpump_optimizer/legionella.py",
+   "custom_components/heatpump_optimizer/log_latch.py",
+   "custom_components/heatpump_optimizer/manual_plan.py",
+   "custom_components/heatpump_optimizer/mixing_valve.py",
+   "custom_components/heatpump_optimizer/modbus_prefill.py",
+   "custom_components/heatpump_optimizer/narrative.py",
+   "custom_components/heatpump_optimizer/number_restore.py",
+   "custom_components/heatpump_optimizer/off_restore.py",
+   "custom_components/heatpump_optimizer/open_meteo.py",
+   "custom_components/heatpump_optimizer/optimizer.py",
+   "custom_components/heatpump_optimizer/payload.py",
+   "custom_components/heatpump_optimizer/plan_slots.py",
+   "custom_components/heatpump_optimizer/plan_step.py",
+   "custom_components/heatpump_optimizer/power_guard.py",
+   "custom_components/heatpump_optimizer/presets.py",
+   "custom_components/heatpump_optimizer/price_model.py",
+   "custom_components/heatpump_optimizer/price_tiles.py",
+   "custom_components/heatpump_optimizer/process_plant.py",
+   "custom_components/heatpump_optimizer/pump_arbiter.py",
+   "custom_components/heatpump_optimizer/pump_mode.py",
+   "custom_components/heatpump_optimizer/pump_schedule.py",
+   "custom_components/heatpump_optimizer/pump_signals.py",
+   "custom_components/heatpump_optimizer/pv.py",
+   "custom_components/heatpump_optimizer/quiet_windows.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
+   "custom_components/heatpump_optimizer/room_history.py",
+   "custom_components/heatpump_optimizer/room_record.py",
+   "custom_components/heatpump_optimizer/rooms.py",
+   "custom_components/heatpump_optimizer/running_signal.py",
+   "custom_components/heatpump_optimizer/runs.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
+   "custom_components/heatpump_optimizer/setpoint_check.py",
+   "custom_components/heatpump_optimizer/slab_keep.py",
+   "custom_components/heatpump_optimizer/slab_seed.py",
+   "custom_components/heatpump_optimizer/slot_drivers.py",
+   "custom_components/heatpump_optimizer/snapshots.py",
+   "custom_components/heatpump_optimizer/solve_gate.py",
+   "custom_components/heatpump_optimizer/store.py",
+   "custom_components/heatpump_optimizer/supply_hold.py",
+   "custom_components/heatpump_optimizer/sysid.py",
+   "custom_components/heatpump_optimizer/tariff.py",
+   "custom_components/heatpump_optimizer/thermal_model.py",
+   "custom_components/heatpump_optimizer/topology.py",
+   "custom_components/heatpump_optimizer/valve_store.py",
+   "custom_components/heatpump_optimizer/wear.py",
+   "custom_components/heatpump_optimizer/whatif.py",
+   "custom_components/heatpump_optimizer/wood_fuel.py",
+   "tests/features_dhw.py",
+   "tests/harness.py",
+   "tests/hastub/homeassistant/__init__.py",
+   "tests/hastub/homeassistant/components/__init__.py",
+   "tests/hastub/homeassistant/components/mqtt.py",
+   "tests/hastub/homeassistant/components/recorder/__init__.py",
+   "tests/hastub/homeassistant/components/recorder/statistics.py",
+   "tests/hastub/homeassistant/config_entries.py",
+   "tests/hastub/homeassistant/const.py",
+   "tests/hastub/homeassistant/core.py",
+   "tests/hastub/homeassistant/exceptions.py",
+   "tests/hastub/homeassistant/helpers/__init__.py",
+   "tests/hastub/homeassistant/helpers/aiohttp_client.py",
+   "tests/hastub/homeassistant/helpers/config_validation.py",
+   "tests/hastub/homeassistant/helpers/device_registry.py",
+   "tests/hastub/homeassistant/helpers/dispatcher.py",
+   "tests/hastub/homeassistant/helpers/entity.py",
+   "tests/hastub/homeassistant/helpers/entity_registry.py",
+   "tests/hastub/homeassistant/helpers/event.py",
+   "tests/hastub/homeassistant/helpers/issue_registry.py",
+   "tests/hastub/homeassistant/helpers/selector.py",
+   "tests/hastub/homeassistant/helpers/storage.py",
+   "tests/hastub/homeassistant/helpers/update_coordinator.py",
+   "tests/hastub/homeassistant/loader.py",
+   "tests/hastub/homeassistant/util/__init__.py",
+   "tests/hastub/homeassistant/util/dt.py"
   ],
   "tests/features_inputs.py": [
    "custom_components/heatpump_optimizer/__init__.py",
@@ -7044,6 +7178,7 @@
    "dev/audit/harnesses/r11_kernel_step_agree.py",
    "dev/audit/harnesses/r11_main_cancel_mutants.py",
    "dev/audit/harnesses/r11_money_currency_precedence.py",
+   "dev/audit/harnesses/r11_monthly_savings_sensor.py",
    "dev/audit/harnesses/r11_nightly_cold_rank_p2.py",
    "dev/audit/harnesses/r11_nightly_gate_block.py",
    "dev/audit/harnesses/r11_nightly_gate_replay.py",
@@ -8427,7 +8562,7 @@
   },
   "tests/backtest.py": {
    "rc": 0,
-   "seconds": 201.8
+   "seconds": 78.9
   },
   "tests/block_duty.py": {
    "rc": 0,
@@ -8447,7 +8582,7 @@
   },
   "tests/card_drift.mjs": {
    "rc": 0,
-   "seconds": 12.8
+   "seconds": 5.2
   },
   "tests/config_flow_steps.py": {
    "rc": 0,
@@ -8478,7 +8613,7 @@
    "seconds": 67.5
   },
   "tests/entities.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 3936.8
   },
   "tests/env_drift.py": {
@@ -8491,19 +8626,23 @@
   },
   "tests/features_actuation.py": {
    "rc": 0,
-   "seconds": 27.0
+   "seconds": 5.1
   },
   "tests/features_cycle.py": {
    "rc": 0,
    "seconds": 1.0
   },
+  "tests/features_dhw.py": {
+   "rc": 0,
+   "seconds": 1.1
+  },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 197.3
+   "seconds": 45.3
   },
   "tests/features_model.py": {
    "rc": 0,
-   "seconds": 99.7
+   "seconds": 22.5
   },
   "tests/features_plan.py": {
    "rc": 0,
@@ -8511,11 +8650,11 @@
   },
   "tests/features_surface.py": {
    "rc": 0,
-   "seconds": 112.6
+   "seconds": 46.8
   },
   "tests/finite_boundary.py": {
    "rc": 0,
-   "seconds": 322.3
+   "seconds": 142.9
   },
   "tests/frontend.py": {
    "rc": 0,
@@ -8527,7 +8666,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 109.0
+   "seconds": 21.4
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -8543,7 +8682,7 @@
   },
   "tests/manual_plan.py": {
    "rc": 0,
-   "seconds": 33.3
+   "seconds": 10.0
   },
   "tests/md_tables.mjs": {
    "rc": 0,
@@ -8559,7 +8698,7 @@
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 3.4
+   "seconds": 1.2
   },
   "tests/solar_alignment.py": {
    "rc": 0,
@@ -8575,7 +8714,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 46.6
+   "seconds": 0.6
   },
   "tests/validate.py": {
    "rc": 0,

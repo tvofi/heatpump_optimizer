@@ -2449,6 +2449,10 @@
       "title": "Pumpens desinfektionsbrytare kunde inte ställas",
       "description": "Legionellacykeln försökte ställa {entity_id}, men Home Assistant avvisade anropet, så pumpens eget desinfektionsprogram kanske inte körs när planen räknar med det. Skrivningen görs om vid varje uppdatering, och meddelandet försvinner av sig självt så snart en går igenom. Kontrollera att entiteten finns och är tillgänglig, eller ställ tillbaka desinfektionsbrytarens läge på observera."
     },
+    "dhw_disinfection_reverted": {
+      "title": "Värmepumpen avvisar desinfektionsbrytaren",
+      "description": "Optimeraren slog på {entity_id} för en anti-legionella-cykel, och värmepumpen slog av den igen eller godtog den inte, två gånger i denna cykel. Många pumpar godtar bara sitt desinfektionsprogram medan driftläget producerar varmvatten. Kontrollera pumpens driftläge under cykeln; optimeraren försöker igen i nästa cykel."
+    },
     "dhw_legionella_mode_blocked": {
       "title": "Desinfektionen av varmvattnet är försenad: värmepumpens driftläge blockerar den",
       "description": "Legionellacykeln skulle ha körts för {overdue_days} dygn sedan, men värmepumpen rapporterar ett driftläge som inte kan göra varmvatten alls, så planen har ingenstans att lägga cykeln och schemalägger den inte. Ingenting ändras åt dig: varmvatten planeras aldrig in i ett läge pumpen inte kan leverera, eftersom det skulle lova vatten som hårdvaran vägrar värma. Tanken desinficeras helt enkelt inte så länge pumpen står kvar i det här läget. Byt till ett driftläge som omfattar varmvatten, eller stäng av desinfektionscykeln om det är avsiktligt. Den körs normalt var {interval_days} dygn, och meddelandet försvinner så snart en cykel kan planeras igen."

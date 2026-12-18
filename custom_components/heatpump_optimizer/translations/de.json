@@ -2449,6 +2449,10 @@
       "title": "Der Desinfektionsschalter der Pumpe konnte nicht gesetzt werden",
       "description": "Der Legionellenzyklus wollte {entity_id} setzen, und Home Assistant hat den Aufruf abgelehnt, sodass das Desinfektionsprogramm der Pumpe möglicherweise nicht läuft, wenn der Plan es erwartet. Der Schreibvorgang wird bei jeder Aktualisierung wiederholt, und dieser Hinweis verschwindet von selbst, sobald einer durchgeht. Prüfe, ob die Entität existiert und verfügbar ist, oder stelle den Modus des Desinfektionsschalters wieder auf Beobachten."
     },
+    "dhw_disinfection_reverted": {
+      "title": "Wärmepumpe lehnt den Desinfektionsschalter ab",
+      "description": "Der Optimierer hat {entity_id} für einen Legionellen-Zyklus eingeschaltet, und die Wärmepumpe hat ihn wieder ausgeschaltet oder nicht angenommen, zweimal in diesem Zyklus. Viele Pumpen akzeptieren ihr Desinfektionsprogramm nur, solange ihre Betriebsart Warmwasser bereitet. Prüfen Sie die Betriebsart der Pumpe während des Zyklus; der Optimierer versucht es im nächsten Zyklus erneut."
+    },
     "dhw_legionella_mode_blocked": {
       "title": "Die Warmwasserdesinfektion ist überfällig: Der Modus der Wärmepumpe blockiert sie",
       "description": "Der Legionellenzyklus war vor {overdue_days} Tag(en) fällig, doch die Wärmepumpe meldet einen Betriebsmodus, der überhaupt kein Warmwasser erzeugt. Der Plan hat daher keine Stelle für den Zyklus und plant ihn nicht ein. In deinem Namen wird nichts geändert: Warmwasser wird nie in einen Modus geplant, den die Pumpe nicht bedienen kann, denn das würde Wasser versprechen, das die Hardware nicht erwärmt. Der Speicher wird einfach nicht desinfiziert, solange die Pumpe in diesem Modus bleibt. Schalte die Pumpe in einen Modus mit Warmwasser oder schalte den Desinfektionszyklus ab, falls das beabsichtigt ist. Er läuft normalerweise alle {interval_days} Tage, und dieser Hinweis verschwindet, sobald ein Zyklus wieder eingeplant werden kann."

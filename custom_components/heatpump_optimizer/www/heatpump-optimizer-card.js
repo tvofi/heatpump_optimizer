@@ -152,6 +152,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Wood tank top sensor",
     "health.learn_savings": "Savings this month",
     "health.learn_savings_why": "Waiting for the first month with a booked saving",
+    "health.savings_wait_open_month_coverage": "Waiting for a day of this month to settle",
+    "health.savings_wait_old_basis": "This month began on an earlier saving reference; next month states its saving",
+    "health.savings_wait_below_meter_floor": "This month's reference is under half the metered energy, so no saving is stated",
+    "health.savings_wait_fuel_unpriced": "A heat source's fuel has no price this month, so no saving is stated",
     "health.learn_cop": "Heat pump COP",
     "health.learn_accuracy": "Prediction accuracy",
     "health.learn_accuracy_why": "Waiting for the first scored interval",
@@ -1158,6 +1162,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Vedtankens toppgivare",
     "health.learn_savings": "Sparande den här månaden",
     "health.learn_savings_why": "Väntar på den första månaden med bokfört sparande",
+    "health.savings_wait_open_month_coverage": "Väntar på att ett dygn av månaden avräknas",
+    "health.savings_wait_old_basis": "Månaden började på en tidigare sparreferens; nästa månad anger sitt sparande",
+    "health.savings_wait_below_meter_floor": "Månadens referens är under halva den uppmätta energin, så inget sparande anges",
+    "health.savings_wait_fuel_unpriced": "En värmekällas bränsle saknar pris denna månad, så inget sparande anges",
     "health.learn_cop": "Värmepumpens COP",
     "health.learn_accuracy": "Prognosträffsäkerhet",
     "health.learn_accuracy_why": "Väntar på det första bedömda intervallet",
@@ -2112,6 +2120,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Fühler oben am Holzspeicher",
     "health.learn_savings": "Einsparungen diesen Monat",
     "health.learn_savings_why": "Wartet auf den ersten Monat mit verbuchter Einsparung",
+    "health.savings_wait_open_month_coverage": "Wartet, bis ein Tag dieses Monats abgerechnet ist",
+    "health.savings_wait_old_basis": "Der Monat begann mit einer früheren Spar-Referenz; der nächste Monat nennt seine Einsparung",
+    "health.savings_wait_below_meter_floor": "Die Referenz des Monats liegt unter der Hälfte der gemessenen Energie, daher keine Einsparung",
+    "health.savings_wait_fuel_unpriced": "Der Brennstoff einer Wärmequelle hat diesen Monat keinen Preis, daher keine Einsparung",
     "health.learn_cop": "COP der Wärmepumpe",
     "health.learn_accuracy": "Prognosegenauigkeit",
     "health.learn_accuracy_why": "Wartet auf das erste bewertete Intervall",
@@ -2880,6 +2892,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Puuvaraajan yläanturi",
     "health.learn_savings": "Säästöt tässä kuussa",
     "health.learn_savings_why": "Odotetaan ensimmäistä kuukautta, jolle on kirjattu säästöä",
+    "health.savings_wait_open_month_coverage": "Odotetaan, että kuukaudesta on tilitetty yksi vuorokausi",
+    "health.savings_wait_old_basis": "Kuukausi alkoi aiemmalla säästöviitteellä; seuraava kuukausi ilmoittaa säästönsä",
+    "health.savings_wait_below_meter_floor": "Kuukauden viite on alle puolet mitatusta energiasta, joten säästöä ei ilmoiteta",
+    "health.savings_wait_fuel_unpriced": "Lämmönlähteen polttoaineella ei ole hintaa tässä kuussa, joten säästöä ei ilmoiteta",
     "health.learn_cop": "Lämpöpumpun COP",
     "health.learn_accuracy": "Ennusteen tarkkuus",
     "health.learn_accuracy_why": "Odotetaan ensimmäistä pisteytettyä jaksoa",
@@ -3639,6 +3655,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Sensor øverst på vedtanken",
     "health.learn_savings": "Besparelse denne måneden",
     "health.learn_savings_why": "Venter på første måned med bokført besparelse",
+    "health.savings_wait_open_month_coverage": "Venter på at et døgn av måneden er avregnet",
+    "health.savings_wait_old_basis": "Måneden begynte på en tidligere sparereferanse; neste måned oppgir sin besparelse",
+    "health.savings_wait_below_meter_floor": "Månedens referanse er under halvparten av målt energi, så ingen besparelse oppgis",
+    "health.savings_wait_fuel_unpriced": "En varmekildes brensel har ingen pris denne måneden, så ingen besparelse oppgis",
     "health.learn_cop": "Varmepumpens COP",
     "health.learn_accuracy": "Prognosenøyaktighet",
     "health.learn_accuracy_why": "Venter på første vurderte intervall",
@@ -4398,6 +4418,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Sensor øverst i brændetanken",
     "health.learn_savings": "Besparelse denne måned",
     "health.learn_savings_why": "Venter på den første måned med bogført besparelse",
+    "health.savings_wait_open_month_coverage": "Venter på at et døgn af måneden er afregnet",
+    "health.savings_wait_old_basis": "Måneden begyndte på en tidligere sparereference; næste måned oplyser sin besparelse",
+    "health.savings_wait_below_meter_floor": "Månedens reference er under halvdelen af den målte energi, så ingen besparelse oplyses",
+    "health.savings_wait_fuel_unpriced": "En varmekildes brændsel har ingen pris denne måned, så ingen besparelse oplyses",
     "health.learn_cop": "Varmepumpens COP",
     "health.learn_accuracy": "Forudsigelsesnøjagtighed",
     "health.learn_accuracy_why": "Venter på det første bedømte interval",
@@ -13781,12 +13805,19 @@ function healthModelAttrs(plan) {
   return !st || st.state === "unavailable" || st.state === "unknown" ? null : st.attributes || {};
 }
 
+const SAVINGS_WAIT_CODES = ["open_month_coverage", "old_basis", "below_meter_floor", "fuel_unpriced"];
+
 /** Why a waiting sensor waits, in words: the COP from the one COP reading
  * both rows share, the score from its own sensor's code. */
 function healthWaitingWhy(plan, id) {
   if (id === "cop") {
     const cop = (healthModelAttrs(plan) || {}).cop;
     return cop ? copState(cop).reason : scoreReasonText("cop_watch_learning");
+  }
+  if (id === "savings") {
+    // The sensor stays available while it waits and names why (ledger.savings_wait_reason).
+    const code = (((plan.statEntity("_plan_monthly_savings") || {}).attributes) || {}).waiting_for;
+    if (SAVINGS_WAIT_CODES.includes(code)) return L(`health.savings_wait_${code}`);
   }
   if (id === "score") {
     const st = plan.statEntity("_plan_optimization_score");
