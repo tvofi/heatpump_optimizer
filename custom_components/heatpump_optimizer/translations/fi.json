@@ -492,6 +492,9 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} on {domain}-entiteetti; {key} hyväksyy: {domains}"
     },
+    "apply_topology_exchanger_tank": {
+      "message": "Käyttöveden lämmönsiirrin koskee vain erillistä käyttövesivaraajaa"
+    },
     "apply_topology_plumbing_layout": {
       "message": "Säiliöiden kytkentä koskee vain asettelua {layout}"
     },
@@ -3442,6 +3445,10 @@
         "pump_inlet": {
           "name": "Lämpöpumpun paluuliitäntä",
           "description": "Mistä lämpöpumppu ottaa paluuvetensä: puskurisäiliön pohjalta tai alemmasta yhdysputkesta."
+        },
+        "dhw_exchanger": {
+          "name": "Käyttöveden lämmönsiirrin",
+          "description": "Miten erillinen käyttövesivaraaja lämpenee: kierukka varaajan sisällä tai vaippa sen ympärillä. Vain erilliselle varaajalle. Jätä pois, niin se pysyy ennallaan."
         }
       }
     },

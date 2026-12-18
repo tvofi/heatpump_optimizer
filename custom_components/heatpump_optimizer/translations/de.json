@@ -492,6 +492,9 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} ist eine Entität der Domain {domain}; {key} akzeptiert {domains}"
     },
+    "apply_topology_exchanger_tank": {
+      "message": "Der Warmwasser-Wärmetauscher gilt nur für einen separaten Warmwasserspeicher"
+    },
     "apply_topology_plumbing_layout": {
       "message": "Die Verbindung der Speicher gilt nur für das Layout {layout}"
     },
@@ -3442,6 +3445,10 @@
         "pump_inlet": {
           "name": "Wärmepumpen-Rücklauf",
           "description": "Woher die Wärmepumpe ihr Rücklaufwasser bezieht: vom Boden des Pufferspeichers oder aus dem unteren Verbindungsrohr."
+        },
+        "dhw_exchanger": {
+          "name": "Warmwasser-Wärmetauscher",
+          "description": "Wie ein separater Warmwasserspeicher beheizt wird: eine Wendel im Speicher oder ein Mantel um ihn. Nur für einen separaten Speicher. Weglassen, um ihn unverändert zu lassen."
         }
       }
     },

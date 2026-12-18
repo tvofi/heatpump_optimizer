@@ -492,6 +492,9 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} er en {domain}-entitet; {key} godtar {domains}"
     },
+    "apply_topology_exchanger_tank": {
+      "message": "Varmtvannets varmeveksler gjelder bare en separat varmtvannstank"
+    },
     "apply_topology_plumbing_layout": {
       "message": "Tankenes kobling gjelder bare for oppsettet {layout}"
     },
@@ -3442,6 +3445,10 @@
         "pump_inlet": {
           "name": "Varmepumpens innløp",
           "description": "Hvor varmepumpen henter returvannet sitt: bunnen av buffertanken eller det nederste forbindelsesrøret."
+        },
+        "dhw_exchanger": {
+          "name": "Varmtvannsveksler",
+          "description": "Hvordan en separat varmtvannstank varmes: en spiral i tanken eller en kappe rundt den. Bare for en separat tank. Utelat for å la den være som den er."
         }
       }
     },

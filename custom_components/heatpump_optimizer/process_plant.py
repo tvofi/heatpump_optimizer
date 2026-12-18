@@ -26,6 +26,8 @@ from .const import (
     COMBI_TANK_PRESETS,
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_COMBI_TANK_TYPE,
+    CONF_DHW_EXCHANGER,
+    DHW_EXCHANGERS,
     CONF_EXTERNAL_HEAT_ENABLED,
     CONF_HEAT_METER_SEES_DHW,
     CONF_HEAT_PUMP_MODE_ENTITY,
@@ -173,15 +175,15 @@ def _add_valves(b: _Builder, places: set[str]) -> None:
 def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> None:
     """The hot water tank, and the diverter a separate one is charged through."""
     separate = not p.combi_tank_active
+    answered = separate and config.get(CONF_DHW_EXCHANGER) in DHW_EXCHANGERS
     if separate:
         b.part("diverter", "diverter", ("ab", "a", "b"))
     b.part(
         "dhw_tank", "dhw_tank", ("coil_in", "coil_out", "cold_in", "hot_out"),
         variant="separate" if separate else _combi_type(config),
-        # No key answers jacket against coil yet: the separate tank reads
-        # the typical coil, and says so.
-        exchanger="coil" if separate else None,
-        typical=separate,
+        # apply_topology's stored answer; unanswered, the typical coil, and says so.
+        exchanger=(config[CONF_DHW_EXCHANGER] if answered else DHW_EXCHANGERS[0]) if separate else None,
+        typical=separate and not answered,
         wood_coil=p.dhw_coil_active,
     )
     b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")

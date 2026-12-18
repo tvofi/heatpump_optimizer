@@ -49,6 +49,8 @@ from .const import (
     CONF_DAY_END_HOUR,
     CONF_DAY_START_HOUR,
     CONF_DHW_ENABLED,
+    CONF_DHW_EXCHANGER,
+    DHW_EXCHANGERS,
     CONF_DHW_MIN_TEMP,
     CONF_DHW_SETPOINT,
     CONF_DHW_TANK_VOLUME,
@@ -267,6 +269,7 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
         vol.Optional("dhw"): cv.boolean,
         vol.Optional("wood"): cv.boolean,
         **_PLUMBING_FIELDS,
+        vol.Optional(CONF_DHW_EXCHANGER): vol.In(DHW_EXCHANGERS),
     }
 )
 
@@ -1166,9 +1169,21 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
             translation_placeholders={"layout": topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label},
         )
 
+    if CONF_DHW_EXCHANGER in call.data:
+        plumbing[CONF_DHW_EXCHANGER] = call.data[CONF_DHW_EXCHANGER]
     for entry in targets:
         merged = {**entry.data, **entry.options}
         p = ThermalParameters.from_config(merged)
+        if CONF_DHW_EXCHANGER in plumbing:
+            # A jacket or a coil exists only on a separate tank, as this call leaves it.
+            tank = p if "dhw" not in call.data else ThermalParameters.from_config(
+                {**merged, CONF_DHW_ENABLED: bool(call.data["dhw"])})
+            if not tank.dhw_enabled or tank.combi_tank_active:
+                raise ServiceValidationError(
+                    "The hot-water exchanger applies only to a separate hot-water tank",
+                    translation_domain=DOMAIN,
+                    translation_key="apply_topology_exchanger_tank",
+                )
         if not topology_layout_valid(
             key,
             two_zone=p.two_zone_enabled,

@@ -6845,5 +6845,51 @@ _tc_half = _tc_tm.ThermalParameters.from_config({"tank_coupling": "joined", "pum
 R.check("joined tanks with the inlet at the buffer's bottom: no coupling (the inlet gate)",
         _tc_half.tank_coupling == "joined" and not _tc_vs.tanks_coupled(_tc_half), f"{_tc_half.pump_inlet}")
 
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP P3: apply_topology stores the hot-water exchanger answer (carry 3)")
+from heatpump_optimizer import const as _hx_c  # noqa: E402
+
+_HX_SEP = {_hx_c.CONF_DHW_ENABLED: True}
+_HX_COMBI = {_hx_c.CONF_DHW_ENABLED: True, _hx_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+             _hx_c.CONF_BUFFER_TANK_VOLUME: 300.0}
+_HX_KEY = _hx_c.CONF_DHW_EXCHANGER
+
+
+def _hx_part(config):
+    """The plant's hot-water tank part for one stored configuration, or None."""
+    parts = _tc_topo.describe_setup(config)["plant"]["parts"]
+    return next((x for x in parts if x["id"] == "dhw_tank"), None)
+
+
+_hx_w, _hx_err = _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}, options=_HX_SEP)
+R.check("(g) apply_topology stores the separate tank's exchanger answer, and the plant draws it answered",
+        _hx_err is None and _hx_w and _hx_w[-1].get(_HX_KEY) == "jacket"
+        and _hx_part({**_TC_CFG, **_hx_w[-1]}) is not None
+        and _hx_part({**_TC_CFG, **_hx_w[-1]})["exchanger"] == "jacket"
+        and _hx_part({**_TC_CFG, **_hx_w[-1]})["typical"] is False, f"{_hx_w} {_hx_err!r}")
+_hx_w1, _hx_err1 = _tc_apply("single_tank_valve", {_HX_KEY: "coil"}, options=_HX_SEP)
+R.check("(g) the exchanger answer is the hot-water tank's, not the two-tank layout's: stored on single_tank_valve",
+        _hx_err1 is None and _hx_w1 and _hx_w1[-1].get(_HX_KEY) == "coil", f"{_hx_w1} {_hx_err1!r}")
+_hx_refusals = {
+    "combi store": _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}, options=_HX_COMBI),
+    "no hot-water tank": _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}),
+    "the same call switches the tank off": _tc_apply("two_tank_4way", {"dhw": False, _HX_KEY: "coil"}, options=_HX_SEP),
+}
+R.check("(g) the exchanger answer is refused on every tank but a separate one, and nothing is written",
+        all(err is not None and getattr(err, "translation_key", None) == "apply_topology_exchanger_tank" and not w
+            for w, err in _hx_refusals.values()), f"{_hx_refusals}")
+_hx_w2, _hx_err2 = _tc_apply("two_tank_4way", {"dhw": True, _HX_KEY: "jacket"})
+R.check("(g) a call that switches the separate tank on may answer its exchanger in the same write",
+        _hx_err2 is None and _hx_w2 and _hx_w2[-1].get(_HX_KEY) == "jacket"
+        and _hx_w2[-1].get(_hx_c.CONF_DHW_ENABLED) is True, f"{_hx_w2} {_hx_err2!r}")
+_hx_w3, _hx_err3 = _tc_apply("two_tank_4way", {}, options=_HX_SEP)
+R.check("(g) null control: a save naming no exchanger writes no exchanger key; the plant reads the typical coil",
+        _hx_err3 is None and _hx_w3 and _HX_KEY not in _hx_w3[-1]
+        and {k: _hx_part({**_TC_CFG, **_hx_w3[-1]})[k] for k in ("exchanger", "typical")}
+        == {"exchanger": "coil", "typical": True}, f"{_hx_w3} {_hx_err3!r}")
+R.check("an unrecognised stored exchanger reads as the typical coil; a combi store draws none",
+        {k: _hx_part({**_TC_CFG, **_HX_SEP, _HX_KEY: "bogus"})[k] for k in ("exchanger", "typical")}
+        == {"exchanger": "coil", "typical": True}
+        and _hx_part({**_TC_CFG, **_HX_COMBI, _HX_KEY: "jacket"})["exchanger"] is None)
+
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
