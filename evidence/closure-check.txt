@@ -1,0 +1,4 @@
+note: tests/card.mjs lists 128 file(s) this run did not touch (safe: over-scoped)
+note: tests/manual_plan.py lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/plan_view.py lists 4 file(s) this run did not touch (safe: over-scoped)
+closure: committed closures cover every file this run touched
