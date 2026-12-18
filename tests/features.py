@@ -10338,6 +10338,7 @@ declared = {
 }
 # Fields that are deliberately not user-configurable.
 runtime_only = {
+    "coupling_phi",             # learned from the wood tank's rise (flow_lift.CouplingShare)
     "dhw_hourly_draw_pattern",  # learned from observed draws
     "defrost_derate",           # learned per temperature/humidity bucket
     "ambient_humidity",         # current conditions, set per update
@@ -10366,7 +10367,7 @@ runtime_only = {
 # Fields that *are* configurable but cannot be probed by substituting a
 # sentinel, because the mapping validates them. They get an explicit check
 # below instead of being quietly exempted.
-validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map"}  # cop_map: tests/features_model.py
+validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet"}  # cop_map: tests/features_model.py
 
 def reachable(name: str) -> str | None:
     """Find a config key that actually changes ``name``, or None.
@@ -42619,6 +42620,7 @@ _ET_KEYS = {
     "assign_entity_missing": {"entity_id"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
     "apply_topology_unsupported": {"layout", "requirement"},
+    "apply_topology_plumbing_layout": {"layout"},
     # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
     **{f"windows_{r}": {"token"} for r in ("invalid_time", "invalid_minute", "invalid_hour",
                                            "selector_without_range", "invalid_range", "empty_range")},

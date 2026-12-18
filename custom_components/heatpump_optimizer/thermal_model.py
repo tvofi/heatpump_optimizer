@@ -2617,7 +2617,8 @@ def pump_heat_now_kw(
         return measured_kw
     if power_kw is None:
         return None
-    return float(model.compute_cop(outdoor_c) * heat_per_cop_kw(model.params, power_kw))
+    return float(model.compute_cop(outdoor_c, humidity=model.params.ambient_humidity)
+                 * heat_per_cop_kw(model.params, power_kw))
 
 
 def power_for_heat_per_cop_kw(

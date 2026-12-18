@@ -5464,4 +5464,9 @@ R.check("the step's wood draw and loss (the coupling estimator's inputs) clear o
         f"{_tc_d1}")
 
 
+_tc_bad = _hm_tm.ThermalParameters.from_config({"tank_coupling": "bogus", "pump_inlet": 1.0})
+R.check("an unknown plumbing answer is dropped to None (unanswered: separate tanks), never carried",
+        (_tc_bad.tank_coupling, _tc_bad.pump_inlet) == (None, None))
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
