@@ -10747,7 +10747,10 @@ async def options_room_source_steps():
     flow, entry, _ = fresh_options()
     res = await submit(flow, "building", {const.CONF_ROOM_SOURCE_A_KIND: "masonry"})
     check("opt_building", "error", "active room source with neither probe nor flag returns room_source_needs_input",
-          shows(res, "building") and res.get("errors") == {const.CONF_ROOM_SOURCE_A_KIND: "room_source_needs_input"},
+          shows(res, "building") and res.get("errors") == {const.CONF_ROOM_SOURCE_A_KIND: "room_source_needs_input",
+                                                           "room_source": "room_source_needs_input"}
+          and res["data_schema"].schema[next(k for k in res["data_schema"].schema if str(k) == "room_source")]
+          .options.get("collapsed") is False,
           str(res.get("errors")))
     res_rec = await recover(flow, "building", {
         const.CONF_ROOM_SOURCE_A_KIND: "masonry",
