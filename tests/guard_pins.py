@@ -5648,11 +5648,11 @@ def _act_pin_69b933a6():
 
 
 def _srr_coord(setback, *, two_zone, mold, outdoor=5.0, room=18.0):
-    """R11-SETBACK-RUNTIME-RAILS: a coordinator at 06:00 with the configured
-    floor 19.0, the room (two-zone: the upper floor, the room and lower floor
-    at 21.0) at ``room``, the space pump present and the plan idle, under
-    ``setback`` None, "holiday" (a holiday date whose saved targets are 15.0)
-    or "away" (a setback to 15.0); ``mold`` the mold guard's floor now, or
+    """R11-SETBACK-RUNTIME-RAILS: a coordinator at 06:00, the configured floor
+    19.0, the space pump present and the plan idle. The room is at ``room``
+    (two-zone: the upper floor is, the room and lower floor at 21.0).
+    ``setback`` is None, "holiday" (a holiday date, saved targets 15.0) or
+    "away" (a setback to 15.0). ``mold`` is the mold guard's floor now, or
     None with the guard off. Returns (the coordinator, the patches to enter)."""
     zone = room  # two-zone: the room warm, so only the upper floor can hold
     room = 21.0 if two_zone else room
@@ -5706,10 +5706,10 @@ def _srr_pin_setback(setback):
 
 
 def _srr_pin_mold(setback):
-    """A mold floor of 18.5 under ``setback`` keeps both rails on an 18.0 room
-    (the setback never reads below it), one at 17.0 lowers them to the setback;
-    an unknown outdoor reading, which prices no mold floor, lowers nothing; a
-    mold floor of 20.0 never lifts the rails above the configured 19.0 (19.5 room)."""
+    """Under ``setback``, a mold floor of 18.5 keeps both rails on for an 18.0
+    room: the setback never reads below it. One at 17.0 lowers them to the
+    setback. An unknown outdoor reading, which prices no mold floor, lowers
+    nothing. A mold floor of 20.0 never lifts them above the configured 19.0."""
     return all(
         _srr_rails(setback, two_zone=tz, mold=18.5) == (True, _ACT_SPACE_ON)
         and _srr_rails(setback, two_zone=tz, mold=17.0) == (False, _SRR_OFF)

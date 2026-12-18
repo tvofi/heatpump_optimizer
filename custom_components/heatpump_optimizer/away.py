@@ -392,11 +392,11 @@ def delivered_floor_c(
     mold_series: Callable[[np.ndarray], np.ndarray | None],
 ) -> float:
     """The comfort floor the space pump's and the power guard's rails hold at
-    ``when``, °C: the configured minimum, lowered only by a setback the solve
-    delivers -- away's (``solve_bands``) or a holiday date's saved target
-    below it (``OptimizationConfig.holiday_setback``) -- and never below the
-    mold guard's floor at ``outdoor_c`` (``mold_series``; None: no guard). An
-    unknown outdoor reading lowers nothing; economy's and an open window's
+    ``when``, °C. It is the configured minimum, lowered only by a setback the
+    solve delivers: away's (``solve_bands``), or a holiday date's saved target
+    (``OptimizationConfig.holiday_setback``). It never reads below the mold
+    guard's floor at ``outdoor_c`` (``mold_series``; None: no guard). An
+    unknown outdoor reading lowers nothing. Economy's and an open window's
     widening stay inside the solve."""
     if outdoor_c is None:
         return opt_config.min_temp
