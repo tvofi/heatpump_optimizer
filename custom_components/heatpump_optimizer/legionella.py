@@ -188,12 +188,14 @@ class LegionellaGuard:
         #: edges in control mode and only read in observe mode.
         self.disinfect = disinfect
         disinfect.persist = self.async_save
-        #: Whether the pump's mode blocks hot water, read live on THIS cycle.
-        #: The last solve's reading (``check_mode_block``) lags a mode change
-        #: until the next solve, and the ON edge must not.
+        #: Whether the pump's live mode makes no hot water, owned or not, read
+        #: on THIS cycle. The last solve's reading (``check_mode_block``) lags
+        #: a mode change until the next solve, and the ON edge must not.
         self._dhw_blocked = dhw_blocked
         #: Whether the switch's write-failure repair is currently raised.
         self.write_failed_notice: bool = False
+        #: Whether the refused-switch repair is currently raised.
+        self.reverted_notice: bool = False
         #: Set when the bound closed a boost the plan still commands; the
         #: switch is not turned back on until the plan stops commanding it.
         self.switch_latched: bool = False
@@ -210,11 +212,8 @@ class LegionellaGuard:
         # #24: minutes the tank has HELD the disinfection temperature.
         self.hold_minutes: float = 0.0
         self.hold_last: datetime | None = None
-        # v5.1.10: the cycle the PLAN commanded, followed independently of
-        # whether the tank was ever seen at temperature. Without this the
-        # only way the timer could ever reset was an observation at
-        # ``legionella_temp - 1``, so a pump that cannot get there -- or a
-        # tank with no probe at all -- left the countdown running for ever.
+        # The cycle the PLAN commanded, followed whether or not the tank is
+        # ever seen hot, so a pump that cannot get there still moves the timer.
         self.boost_active: bool = False
         self.boost_peak: float | None = None
         self.boost_started: datetime | None = None
@@ -385,7 +384,7 @@ class LegionellaGuard:
             str(self._action().get("dhw_reason") or "") == REASON_LEGIONELLA
         )
         self.switch_latched = self.switch_latched and commanded
-        if commanded:
+        if commanded or self._program_held():
             if not self.boost_active:
                 self.boost_active = True
                 self.boost_started = now
@@ -405,11 +404,8 @@ class LegionellaGuard:
             if not expired:
                 await self._drive_switch(True)
                 return
-            # Still commanded after half a day. A cycle the tank cannot
-            # finish is re-commanded on every solve, so waiting for the boost
-            # to end is waiting for something that never happens: the window
-            # is closed here instead and judged on what it managed, which is
-            # what lets the retry be spaced and the user be told.
+            # Still commanded after the bound: a cycle the tank cannot finish
+            # never ends by itself, so it is closed and judged here.
             _LOGGER.warning(
                 "DHW anti-legionella boost has been commanded for %.0f h "
                 "without completing; recording what it achieved",
@@ -423,7 +419,10 @@ class LegionellaGuard:
             return
 
         # The boost window closed — either the plan moved on, or it outlasted
-        # the bound above. Decide what it achieved.
+        # the bound above. Decide what it achieved. A controlled switch whose
+        # ON does not hold at the close (refused, reverted, or the mode made no
+        # hot water) is read BEFORE the close resets it: no hardware shortfall.
+        unhonoured = self.disinfect.controlling and self.disinfect.memo is not True
         await self._drive_switch(False)
         started = self.boost_started
         self.boost_active = False
@@ -432,17 +431,9 @@ class LegionellaGuard:
         self.boost_peak = None
         target = float(params.dhw_legionella_temp)
 
-        # Did the observer credit a completed cycle while this boost ran? That
-        # is the only evidence of success there is, and it is the same test on
-        # both sides of the free-disinfection flag. The peak against
-        # CREDIT_INSTANT_MARGIN_K disagreed with the hold rule: a cycle peaking
-        # in [59.0, 59.5) went uncredited, unrecorded and re-commanded per solve.
-        credited = (
-            self.last_cycle is not None
-            and started is not None
-            and utc_elapsed_seconds(self.last_cycle, started) >= 0
-        )
-        if credited:
+        # The observer's credit during the boost is the only evidence of
+        # success, the same test on both sides of the free-disinfection flag.
+        if self._credited(started):
             return
         pending = self._pending_attempt()
         if pending is not None and (
@@ -455,14 +446,9 @@ class LegionellaGuard:
             return
 
         if not self._has_probe():
-            # No way to verify, ever. What is recorded is an ATTEMPT, not a
-            # completion: nothing observed the tank, and this integration
-            # publishes a plan — the actuation may be an external automation
-            # that never ran. An attempt already drives `hours_since` from
-            # 192 h to 0 exactly as a completion would, because
-            # `hours_since` counts attempts too, so claiming
-            # success bought no scheduling benefit at all and cost the ability
-            # to say the cycle is unverified. It is said instead.
+            # No way to verify, ever: an ATTEMPT, never a completion. It
+            # spaces ``hours_since`` exactly as a completion would, so claiming
+            # success would buy nothing and hide that the cycle is unverified.
             self.hold_minutes = 0.0
             self.attempt = now
             self.attempt_peak = None
@@ -477,9 +463,7 @@ class LegionellaGuard:
             return
 
         if peak is None:
-            # A probe exists but said nothing for the whole boost. Nothing was
-            # observed, so nothing is claimed — but the retry is still spaced
-            # by ``DHW_LEGIONELLA_RETRY_HOURS``, not repeated on every solve.
+            # A silent probe: nothing claimed, the retry still spaced.
             self.attempt = now
             self.attempt_peak = None
             _LOGGER.warning(
@@ -492,14 +476,17 @@ class LegionellaGuard:
         self.attempt = now
         self.attempt_peak = float(peak)
         if peak >= target - 1.0:
-            # It got to temperature but the completion was never credited —
-            # under the free-disinfection flag that means the hold was not
-            # observed for long enough. The retry is spaced by ``hours_since``,
-            # and no "cannot reach temperature" notice is raised, because the
-            # tank plainly can.
+            # At temperature but never credited (under free disinfection, a
+            # hold too short): retried, and no unreachable notice.
             _LOGGER.warning(
                 "DHW anti-legionella cycle reached %.1f °C but the completion "
                 "could not be confirmed; it will be retried within a day",
+                peak,
+            )
+        elif unhonoured:
+            _LOGGER.warning(
+                "DHW anti-legionella cycle reached only %.1f °C with its "
+                "disinfection switch not on; retried within a day",
                 peak,
             )
         else:
@@ -537,7 +524,7 @@ class LegionellaGuard:
             await switch.turn_on(dhw_blocked=self._dhw_blocked())
             await switch.release(now, keep=switch.entity_id)
         else:
-            switch.memo = None
+            switch.end_boost()
             await switch.release(now)
         if (tuple(switch.owned), self.switch_latched) != self._switch_saved:
             await self.async_save()
@@ -554,6 +541,17 @@ class LegionellaGuard:
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="dhw_disinfection_switch_lost",
                 translation_placeholders={"entity_id": entity_id},
+            )
+        # Raised once the device reverted the ON or refused the bound's last
+        # write; cleared when an ON holds or control stops.
+        refused = switch.controlling and switch.unhonoured
+        if refused != self.reverted_notice and (refused or switch.memo is True or not switch.controlling):
+            self.reverted_notice = refused
+            set_issue(
+                self.hass,
+                "dhw_disinfection_reverted",
+                refused,
+                placeholders={"entity_id": str(switch.entity_id)},
             )
         if switch.failed == self.write_failed_notice:
             return
@@ -589,6 +587,17 @@ class LegionellaGuard:
         self.check_overdue()
         return self.hours_since()
 
+    def _program_held(self) -> bool:
+        """Whether a boost whose switch holds ON waits, with a probe, for the
+        observer's credit: the plan's model may heat the tank in one step."""
+        switch = self.disinfect
+        return self.boost_active and switch.controlling and switch.memo is True and (
+            self._has_probe() and not self._credited(self.boost_started))
+
+    def _credited(self, started: datetime | None) -> bool:
+        """Whether the observer credited a cycle since ``started``."""
+        return self.last_cycle is not None and started is not None and utc_elapsed_seconds(self.last_cycle, started) >= 0
+
     def _has_probe(self) -> bool:
         """Whether a tank sensor is configured to verify a cycle at all."""
         return bool(EntryConfig.from_mapping(self._config).dhw_temp_entity)
@@ -608,14 +617,8 @@ class LegionellaGuard:
         params = self._params()
         legionella = float(params.dhw_legionella_temp)
         setpoint = float(params.dhw_setpoint)
-        # The stock pair says nothing. `dhw_enabled=True` alone gives 55/60,
-        # both straight from DEFAULT_*, so raising a WARNING-severity,
-        # non-fixable Repairs card on it put a permanent card on every fresh
-        # install — one whose own text reads "That is allowed and nothing is
-        # wrong", which is not what a Repairs card is for. Nothing about the
-        # stock pair is a surprise the user needs telling; a pair they edited
-        # to differ still is. The config flow logs the same fact at save time
-        # for anyone who does set it up that way.
+        # The stock pair (both DEFAULT_*) says nothing: a card on it sat on
+        # every fresh install. A pair the user edited to differ still does.
         stock = (
             legionella == float(DEFAULT_DHW_LEGIONELLA_TEMP)
             and setpoint == float(DEFAULT_DHW_SETPOINT)
@@ -675,12 +678,8 @@ class LegionellaGuard:
     def raise_unverified_issue(self, target: float) -> None:
         """Say that the cycle was commanded but nothing confirmed it ran.
 
-        This integration publishes a plan; whether the pump obeyed it is
-        something only a tank temperature can answer. Without one, a
-        commanded cycle is a request, not a disinfection — and telling the
-        user their water is being disinfected weekly when nothing checked is
-        the one failure mode worth a notice all by itself. Persistent,
-        because the fact survives a restart.
+        Only a tank temperature says whether the pump obeyed the plan.
+        Persistent, because the fact survives a restart.
         """
         set_issue(
             self.hass,
