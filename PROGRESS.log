@@ -6,3 +6,4 @@
 1797576933 CKPT golden config_flow re-recorded, docs updated; ba1b957265 snapshot cfca5b8e8650
 1797576938 INBOX acked through 1
 1797576962 HB alive
+1797577212 CKPT merged origin/main (carries #4324 2f8bf99); census 1001/1001; e02d8c1213 snapshot c755a4a519fb
