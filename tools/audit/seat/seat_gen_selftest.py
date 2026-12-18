@@ -222,9 +222,9 @@ MUTANTS = {
     "lock_dead_caller": ("    if mine <= 0 or not command(mine) or my_start <= 0:", "    if False:",
                          "lock: dead caller pid fails closed with UNREADABLE"),
     "session_re_antigravity": (
-        '_SESSION_NAME = re.compile(r"claude|[Aa]ntigravity|[Aa]ntigravity-(?:ide|cli|server|agent)"\n'
+        'r"claude|[Aa]ntigravity|[Aa]ntigravity-(?:ide|cli|server|agent)"\n'
         '                           r"|language_server|language_server_[A-Za-z0-9_.-]+")',
-        '_SESSION_NAME = re.compile(r"claude")',
+        'r"claude")',
         "session_pid: finds antigravity host binary"),
     "session_re_macos_helper": ('    if tail.startswith("Frameworks/"):', '    if False:',
                                 "session_pid: finds macOS Antigravity.app helper binary outside Contents/MacOS/"),
