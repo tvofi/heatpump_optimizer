@@ -5675,9 +5675,9 @@ def _srr_coord(setback, *, two_zone, mold, outdoor=5.0, room=18.0):
     return coord, (mock.patch.object(coordinator_mod.away_mode, "holiday_dates", lambda *a: holidays),)
 
 
-def _srr_rails(setback, *, two_zone=False, mold=None, outdoor=5.0):
+def _srr_rails(setback, *, two_zone=False, mold=None, outdoor=5.0, room=18.0):
     """(power-guard floor hold, space-pump service calls) at 06:00 under ``_srr_coord``."""
-    coord, patches = _srr_coord(setback, two_zone=two_zone, mold=mold, outdoor=outdoor)
+    coord, patches = _srr_coord(setback, two_zone=two_zone, mold=mold, outdoor=outdoor, room=room)
     with contextlib.ExitStack() as stack:
         for p in patches:
             stack.enter_context(p)
@@ -5708,11 +5708,13 @@ def _srr_pin_setback(setback):
 def _srr_pin_mold(setback):
     """A mold floor of 18.5 under ``setback`` keeps both rails on an 18.0 room
     (the setback never reads below it), one at 17.0 lowers them to the setback;
-    an unknown outdoor reading, which prices no mold floor, lowers nothing."""
+    an unknown outdoor reading, which prices no mold floor, lowers nothing; a
+    mold floor of 20.0 never lifts the rails above the configured 19.0 (19.5 room)."""
     return all(
         _srr_rails(setback, two_zone=tz, mold=18.5) == (True, _ACT_SPACE_ON)
         and _srr_rails(setback, two_zone=tz, mold=17.0) == (False, _SRR_OFF)
         and _srr_rails(setback, two_zone=tz, outdoor=None)[0] is True
+        and _srr_rails(setback, two_zone=tz, mold=20.0, room=19.5) == (False, _SRR_OFF)
         for tz in (False, True))
 
 
