@@ -683,20 +683,22 @@ async def ha_setup_entry(integration, hass, entry) -> bool:
 
 async def _process_on_unload(entry) -> None:
     """``ConfigEntry._async_process_on_unload``: pop each ``async_on_unload``
-    callback LIFO, schedule an awaitable it returns as an eager task, and await
-    those tasks before returning. Upstream bounds the wait at 10 s and logs a
-    failure; this raises it, which no passing upstream unload can trip."""
+    callback LIFO, schedule any truthy value it returns as an eager task, and
+    await those tasks before returning. Upstream's ``if job := ...():`` hands
+    every truthy return to ``async_create_task``, whose ``asyncio.Task`` raises
+    ``TypeError`` on a non-coroutine: the callbacks still queued are skipped
+    and the entry ends FAILED_UNLOAD (the v10.4.16 defect). Upstream bounds the
+    wait at 10 s and logs a failure; this raises it, which no passing upstream
+    unload can trip."""
     on_unload = getattr(entry, "_on_unload", None)
     loop = asyncio.get_running_loop()
     tasks = []
     while on_unload:
-        job = on_unload.pop()()
-        if job is not None and inspect.isawaitable(job):
+        if job := on_unload.pop()():
             # ``loop=`` as ``homeassistant.util.async_.create_eager_task``
             # passes it: on 3.13 an eager ``Task`` built without one reads
             # ``None.is_running()`` and raises (the coverage lane's floor).
-            tasks.append(asyncio.Task(job, loop=loop, eager_start=True)
-                         if inspect.iscoroutine(job) else asyncio.ensure_future(job))
+            tasks.append(asyncio.Task(job, loop=loop, eager_start=True))
     if tasks:
         await asyncio.gather(*tasks)
 
@@ -713,7 +715,13 @@ async def ha_unload_entry(integration, hass, entry) -> bool:
     """
     ok = await integration.async_unload_entry(hass, entry)
     if ok:
-        await _process_on_unload(entry)
+        try:
+            await _process_on_unload(entry)
+        except Exception:
+            # Upstream catches, logs and sets FAILED_UNLOAD; re-raised here so
+            # a test unloading without reading the state still goes red.
+            entry.state = ConfigEntryState.FAILED_UNLOAD
+            raise
         if hasattr(entry, "runtime_data"):
             delattr(entry, "runtime_data")
         entry.state = ConfigEntryState.NOT_LOADED
