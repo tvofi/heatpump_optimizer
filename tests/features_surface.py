@@ -6846,12 +6846,12 @@ R.check("joined tanks with the inlet at the buffer's bottom: no coupling (the in
         _tc_half.tank_coupling == "joined" and not _tc_vs.tanks_coupled(_tc_half), f"{_tc_half.pump_inlet}")
 
 R.section("R11-OWNER-TWO-TANK-COUPLING-COP P3: apply_topology stores the hot-water exchanger answer (carry 3)")
-from heatpump_optimizer import const as _hx_c  # noqa: E402
+from heatpump_optimizer import const as _hx_c, process_plant as _hx_pp  # noqa: E402
 
 _HX_SEP = {_hx_c.CONF_DHW_ENABLED: True}
 _HX_COMBI = {_hx_c.CONF_DHW_ENABLED: True, _hx_c.CONF_DHW_COMBI_TANK_ENABLED: True,
              _hx_c.CONF_BUFFER_TANK_VOLUME: 300.0}
-_HX_KEY = _hx_c.CONF_DHW_EXCHANGER
+_HX_KEY = _hx_pp.CONF_DHW_EXCHANGER
 
 
 def _hx_part(config):

@@ -501,6 +501,18 @@ const STRINGS = {
     "setup.tanks": "Tanks",
     "setup.tank_dhw": "DHW tank",
     "setup.tank_wood": "Wood tank",
+    "setup.plumbing": "Plumbing",
+    "setup.plumbing_tank_coupling": "How the tanks are joined",
+    "setup.plumbing_pump_inlet": "Heat pump inlet",
+    "setup.plumbing_dhw_exchanger": "Hot-water exchanger",
+    "setup.plumbing_separate": "separate",
+    "setup.plumbing_joined": "joined top and bottom",
+    "setup.plumbing_buffer_bottom": "buffer bottom",
+    "setup.plumbing_joining_pipe": "bottom joining pipe",
+    "setup.plumbing_coil": "coil",
+    "setup.plumbing_jacket": "jacket",
+    "setup.plumbing_typical": "typical",
+    "setup.save_plumbing": "Save plumbing",
     // The extra traces inside the house-temperature series. They are drawn
     // dashed in the same colour, and before v5.1.7 nothing named them: one
     // legend chip and one tooltip row said "House temperature" for all
@@ -1556,6 +1568,18 @@ const STRINGS = {
     "setup.tanks": "Tankar",
     "setup.tank_dhw": "Varmvattentank",
     "setup.tank_wood": "Vedtank",
+    "setup.plumbing": "Rördragning",
+    "setup.plumbing_tank_coupling": "Hur tankarna är kopplade",
+    "setup.plumbing_pump_inlet": "Värmepumpens inlopp",
+    "setup.plumbing_dhw_exchanger": "Varmvattenväxlare",
+    "setup.plumbing_separate": "separata",
+    "setup.plumbing_joined": "kopplade upptill och nedtill",
+    "setup.plumbing_buffer_bottom": "buffertens botten",
+    "setup.plumbing_joining_pipe": "nedre kopplingsröret",
+    "setup.plumbing_coil": "slinga",
+    "setup.plumbing_jacket": "mantel",
+    "setup.plumbing_typical": "typisk",
+    "setup.save_plumbing": "Spara rördragning",
     "series.upper_floor": "Övre plan",
     "series.lower_floor": "Nedre plan",
     "series.lower_floor_modelled": "Nedre plan (modellerad)",
@@ -2550,6 +2574,18 @@ const STRINGS = {
     "setup.tanks": "Speicher",
     "setup.tank_dhw": "Warmwasserspeicher",
     "setup.tank_wood": "Holzspeicher",
+    "setup.plumbing": "Verrohrung",
+    "setup.plumbing_tank_coupling": "Wie die Speicher verbunden sind",
+    "setup.plumbing_pump_inlet": "Wärmepumpen-Rücklauf",
+    "setup.plumbing_dhw_exchanger": "Warmwasser-Wärmetauscher",
+    "setup.plumbing_separate": "getrennt",
+    "setup.plumbing_joined": "oben und unten verbunden",
+    "setup.plumbing_buffer_bottom": "Pufferboden",
+    "setup.plumbing_joining_pipe": "unteres Verbindungsrohr",
+    "setup.plumbing_coil": "Wendel",
+    "setup.plumbing_jacket": "Mantel",
+    "setup.plumbing_typical": "typisch",
+    "setup.save_plumbing": "Verrohrung speichern",
     "series.upper_floor": "Obergeschoss",
     "series.lower_floor": "Untergeschoss",
     "series.lower_floor_modelled": "Untergeschoss (modelliert)",
@@ -3372,6 +3408,18 @@ const STRINGS = {
     "setup.tanks": "Varaajat",
     "setup.tank_dhw": "Käyttövesivaraaja",
     "setup.tank_wood": "Puuvaraaja",
+    "setup.plumbing": "Putkitus",
+    "setup.plumbing_tank_coupling": "Miten varaajat on yhdistetty",
+    "setup.plumbing_pump_inlet": "Lämpöpumpun paluu",
+    "setup.plumbing_dhw_exchanger": "Käyttöveden lämmönsiirrin",
+    "setup.plumbing_separate": "erilliset",
+    "setup.plumbing_joined": "yhdistetty ylhäältä ja alhaalta",
+    "setup.plumbing_buffer_bottom": "puskurin pohja",
+    "setup.plumbing_joining_pipe": "alempi yhdysputki",
+    "setup.plumbing_coil": "kierukka",
+    "setup.plumbing_jacket": "vaippa",
+    "setup.plumbing_typical": "tyypillinen",
+    "setup.save_plumbing": "Tallenna putkitus",
     "series.upper_floor": "Yläkerta",
     "series.lower_floor": "Alakerta",
     "series.lower_floor_modelled": "Alakerta (mallinnettu)",
@@ -4187,6 +4235,18 @@ const STRINGS = {
     "setup.tanks": "Tanker",
     "setup.tank_dhw": "Varmtvannsbereder",
     "setup.tank_wood": "Vedtank",
+    "setup.plumbing": "Rørføring",
+    "setup.plumbing_tank_coupling": "Hvordan tankene er koblet",
+    "setup.plumbing_pump_inlet": "Varmepumpens innløp",
+    "setup.plumbing_dhw_exchanger": "Varmtvannsveksler",
+    "setup.plumbing_separate": "separate",
+    "setup.plumbing_joined": "koblet oppe og nede",
+    "setup.plumbing_buffer_bottom": "bufferens bunn",
+    "setup.plumbing_joining_pipe": "nedre koblingsrør",
+    "setup.plumbing_coil": "spiral",
+    "setup.plumbing_jacket": "kappe",
+    "setup.plumbing_typical": "typisk",
+    "setup.save_plumbing": "Lagre rørføring",
     "series.upper_floor": "Øvre etasje",
     "series.lower_floor": "Nedre etasje",
     "series.lower_floor_modelled": "Nedre etasje (modellert)",
@@ -5002,6 +5062,18 @@ const STRINGS = {
     "setup.tanks": "Beholdere",
     "setup.tank_dhw": "Varmtvandsbeholder",
     "setup.tank_wood": "Brændetank",
+    "setup.plumbing": "Rørføring",
+    "setup.plumbing_tank_coupling": "Hvordan beholderne er forbundet",
+    "setup.plumbing_pump_inlet": "Varmepumpens indløb",
+    "setup.plumbing_dhw_exchanger": "Varmtvandsveksler",
+    "setup.plumbing_separate": "separate",
+    "setup.plumbing_joined": "forbundet foroven og forneden",
+    "setup.plumbing_buffer_bottom": "bufferens bund",
+    "setup.plumbing_joining_pipe": "nederste forbindelsesrør",
+    "setup.plumbing_coil": "spiral",
+    "setup.plumbing_jacket": "kappe",
+    "setup.plumbing_typical": "typisk",
+    "setup.save_plumbing": "Gem rørføring",
     "series.upper_floor": "Øverste etage",
     "series.lower_floor": "Underetage",
     "series.lower_floor_modelled": "Underetage (modelleret)",
@@ -18637,9 +18709,66 @@ function attachProcessSwitch(host, dlg) {
   });
 }
 
+/** The setup tab's plumbing answers, apply_topology's keys and values (valve_store.PLUMBING_ANSWERS,
+ * const.DHW_EXCHANGERS); the first value of each is the typical one. */
+const PLUMBING_CHOICES = {
+  tank_coupling: ["separate", "joined"],
+  pump_inlet: ["buffer_bottom", "joining_pipe"],
+  dhw_exchanger: ["coil", "jacket"],
+};
+
+/** The answers this plant offers, as the coordinator published them: the coupling's only where it
+ * publishes a coupling template (two_tank_4way), the exchanger only on a separate hot-water tank. */
+function plumbingAnswers(plant) {
+  const out = {};
+  const coupling = (plant.templates || {}).coupling;
+  if (coupling) {
+    out.tank_coupling = { value: coupling.tanks, typical: !!coupling.typical };
+    out.pump_inlet = { value: coupling.inlet || PLUMBING_CHOICES.pump_inlet[0], typical: !("inlet" in coupling) };
+  }
+  const tank = plant.parts.find((p) => p.kind === "dhw_tank" && p.exchanger);
+  if (tank) out.dhw_exchanger = { value: tank.exchanger, typical: !!tank.typical };
+  return out;
+}
+
+/** The plant with the unsaved answers drawn in; the published plant itself while nothing is changed. */
+function plumbingDrawn(plant, draft) {
+  if (!Object.keys(draft).length) return plant;
+  const coupling = (plant.templates || {}).coupling;
+  const templates = { ...(plant.templates || {}) };
+  if (coupling) {
+    templates.coupling = { ...coupling, tanks: draft.tank_coupling || coupling.tanks };
+    if (draft.tank_coupling) templates.coupling.typical = false;
+    if (draft.pump_inlet) templates.coupling.inlet = draft.pump_inlet;
+  }
+  const parts = plant.parts.map((p) => (p.kind === "dhw_tank" && p.exchanger && draft.dhw_exchanger
+    ? { ...p, exchanger: draft.dhw_exchanger, typical: false } : p));
+  return { ...plant, templates, parts };
+}
+
+/** The editor row: one button group per offered answer, the typical one marked, and Save. */
+function plumbingBarHtml(plant, draft) {
+  const answers = plumbingAnswers(plant);
+  const keys = Object.keys(answers);
+  if (!keys.length) return "";
+  const groups = keys.map((key) => {
+    const shown = draft[key] || answers[key].value;
+    const typical = answers[key].typical && !draft[key] ? ` (${esc(L("setup.plumbing_typical"))})` : "";
+    const buttons = PLUMBING_CHOICES[key].map((v) => `<button type="button" class="${shown === v ? "layout-edit-toggle on" : ""}"`
+      + ` data-plumbing="${key}" data-value="${v}" aria-pressed="${shown === v}">${esc(L(`setup.plumbing_${v}`))}</button>`).join("");
+    return `<span class="plumbing-group" role="group" aria-label="${esc(L(`setup.plumbing_${key}`))}">`
+      + `${esc(L(`setup.plumbing_${key}`))}${typical}: ${buttons}</span>`;
+  }).join(" ");
+  const dirty = Object.keys(draft).length > 0;
+  return `<div class="layout-bar plumbing-bar" role="group" aria-label="${esc(L("setup.plumbing"))}">${groups}`
+    + ` <button type="button" class="plumbing-save"${dirty ? "" : " disabled"}>${esc(L("setup.save_plumbing"))}</button></div>`;
+}
+
 class SetupPage {
   constructor(host) {
     this.host = host;
+    // The plumbing answers changed on the Process view and not yet saved.
+    this.plumbingDraft = {};
     // The picker's per-visit state: which slot is open, what has been typed
     // into its filter, which entity is chosen (null = "whatever the slot
     // already holds"), whether it was opened from the keyboard (focus goes
@@ -19035,6 +19164,29 @@ class SetupPage {
       </div>`;
   }
 
+  /** The Process view's plumbing editor; it writes the topology (`apply_topology`), an admin action. */
+  plumbingHtml(topo) {
+    if (!isAdmin(this.host.hass) || !topo.plant) return "";
+    return plumbingBarHtml(topo.plant, this.plumbingDraft);
+  }
+
+  /** Save the changed answers with the stored layout, the one path the layout and the tanks take. */
+  async persistPlumbing() {
+    const hass = this.host.hass;
+    const topo = this.host.plan.attrRaw("setup_topology", null) || {};
+    if (!hass || typeof hass.callService !== "function" || !topo.layout) return;
+    try {
+      await hass.callService("heatpump_optimizer", "apply_topology", { layout: topo.layout, ...this.plumbingDraft });
+      this.plumbingDraft = {};
+      this.note = L("setup.saved_reloading", { label: L("setup.plumbing") });
+    } catch (err) {
+      this.note = L("errors.could_not_save_layout", { err: serviceFailureText(hass, err) });
+    }
+    this.host.render();
+    const note = this.host.shadowRoot && this.host.shadowRoot.querySelector(".setup-result");
+    if (note) note.textContent = this.note || "";
+  }
+
   async persistTanks(dhw, wood) {
     const hass = this.host.hass;
     if (!hass || typeof hass.callService !== "function") return;
@@ -19085,6 +19237,19 @@ class SetupPage {
         const wood = !!(topo.wood && topo.wood.present);
         if (btn.dataset.tank === "dhw") this.persistTanks(!dhw, wood);
         else this.persistTanks(dhw, !wood);
+      });
+    });
+    root.querySelectorAll("[data-plumbing]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this.plumbingDraft = { ...this.plumbingDraft, [btn.dataset.plumbing]: btn.dataset.value };
+        this.host.render();
+      });
+    });
+    root.querySelectorAll(".plumbing-save").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        return this.persistPlumbing();
       });
     });
     // The diagram's own controls first: the folded unset-inputs block, whose
@@ -21130,10 +21295,11 @@ class HeatpumpOptimizerCard extends HTMLElement {
     const modeSwitch = topo.plant ? processSwitchHtml(mode) : "";
     if (mode === "process") {
       const hass = this.hass || {};
-      return `<div class="setup-page process">${modeSwitch}${processViewHtml(topo, hass.states, {
+      const drawn = { ...topo, plant: plumbingDrawn(topo.plant, this.setup.plumbingDraft) };
+      return `<div class="setup-page process">${modeSwitch}${this.setup.plumbingHtml(topo)}${processViewHtml(drawn, hass.states, {
         darkMode: !!(hass.themes && hass.themes.darkMode), reducedMotion: _reducedMotion(),
         dhwActive: this.plan.attr("dhw_heating_active", false), dhwSetpoint: this.plan.attr("dhw_setpoint", null),
-      })}</div>`;
+      })}<div class="setup-result" role="status"></div></div>`;
     }
     const editing = this.layoutEditor.editing();
     const drawn = this.setup.svg(topo, { editing, edit: this.layoutEditor.edit });

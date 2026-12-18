@@ -458,11 +458,6 @@ PUMP_INLET_BUFFER_BOTTOM: Final = "buffer_bottom"
 PUMP_INLET_JOINING_PIPE: Final = "joining_pipe"
 TANK_COUPLINGS: Final = (TANK_COUPLING_SEPARATE, TANK_COUPLING_JOINED)
 PUMP_INLETS: Final = (PUMP_INLET_BUFFER_BOTTOM, PUMP_INLET_JOINING_PIPE)
-# The separate hot-water tank's heat exchanger, a setup-tab plumbing answer that
-# apply_topology stores only while hot water is a separate tank; a missing answer
-# is the first value, the typical coil.
-CONF_DHW_EXCHANGER: Final = "dhw_exchanger"
-DHW_EXCHANGERS: Final = ("coil", "jacket")
 
 
 def topology_layout_valid(

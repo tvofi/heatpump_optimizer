@@ -30,7 +30,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
 
-from . import assistant, assistant_flow
+from . import assistant, assistant_flow, process_plant
 from . import away as away_mode
 from . import boost
 from . import comfort_band
@@ -49,8 +49,6 @@ from .const import (
     CONF_DAY_END_HOUR,
     CONF_DAY_START_HOUR,
     CONF_DHW_ENABLED,
-    CONF_DHW_EXCHANGER,
-    DHW_EXCHANGERS,
     CONF_DHW_MIN_TEMP,
     CONF_DHW_SETPOINT,
     CONF_DHW_TANK_VOLUME,
@@ -252,7 +250,8 @@ SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
 # table, because keying them off a label map is what made a dragged Outside
 # box unsaveable (#546). Free-form edges are never accepted anywhere, which
 # is the whole design.
-_PLUMBING_FIELDS: dict[Any, Any] = {vol.Optional(k): vol.In(v) for k, v in valve_store.PLUMBING_ANSWERS.items()}
+_PLUMBING_ANSWERS = {**valve_store.PLUMBING_ANSWERS, **process_plant.DHW_ANSWERS}
+_PLUMBING_FIELDS: dict[Any, Any] = {vol.Optional(k): vol.In(v) for k, v in _PLUMBING_ANSWERS.items()}
 SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
     {
         vol.Required("layout"): vol.In(
@@ -269,7 +268,6 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
         vol.Optional("dhw"): cv.boolean,
         vol.Optional("wood"): cv.boolean,
         **_PLUMBING_FIELDS,
-        vol.Optional(CONF_DHW_EXCHANGER): vol.In(DHW_EXCHANGERS),
     }
 )
 
@@ -1141,6 +1139,23 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
         result["manual_setpoint"] = float(setpoint)
     return result
 
+def _refuse_plumbing(layout: str, answers: Mapping[str, Any], config: Mapping[str, Any], dhw: bool | None) -> None:
+    """Refuse a plumbing answer the layout or the hot-water tank, as this write leaves them, has no pipe for."""
+    if answers.keys() & valve_store.PLUMBING_ANSWERS.keys() and layout != valve_store.PLUMBING_LAYOUT:
+        # The joining pipes exist only between the two tanks of two_tank_4way.
+        raise ServiceValidationError(
+            f"How the tanks are joined applies only to the "
+            f"{topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label} layout",
+            translation_domain=DOMAIN,
+            translation_key="apply_topology_plumbing_layout",
+            translation_placeholders={"layout": topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label},
+        )
+    if process_plant.dhw_answers_refused(answers, config, dhw):
+        raise ServiceValidationError(
+            "The hot-water exchanger applies only to a separate hot-water tank",
+            translation_domain=DOMAIN, translation_key="apply_topology_exchanger_tank")
+
+
 async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Store the layout the card's editor snapped to (v3.16.0).
 
@@ -1158,32 +1173,11 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
 
     targets = _loaded_entries(hass, target_entry)
 
-    plumbing = {k: call.data[k] for k in valve_store.PLUMBING_ANSWERS if k in call.data}
-    if plumbing and key != valve_store.PLUMBING_LAYOUT:
-        # The joining pipes exist only between the two tanks of two_tank_4way.
-        raise ServiceValidationError(
-            f"How the tanks are joined applies only to the "
-            f"{topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label} layout",
-            translation_domain=DOMAIN,
-            translation_key="apply_topology_plumbing_layout",
-            translation_placeholders={"layout": topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label},
-        )
-
-    if CONF_DHW_EXCHANGER in call.data:
-        plumbing[CONF_DHW_EXCHANGER] = call.data[CONF_DHW_EXCHANGER]
+    plumbing = {k: call.data[k] for k in _PLUMBING_ANSWERS if k in call.data}
     for entry in targets:
         merged = {**entry.data, **entry.options}
+        _refuse_plumbing(key, plumbing, merged, call.data.get("dhw"))
         p = ThermalParameters.from_config(merged)
-        if CONF_DHW_EXCHANGER in plumbing:
-            # A jacket or a coil exists only on a separate tank, as this call leaves it.
-            tank = p if "dhw" not in call.data else ThermalParameters.from_config(
-                {**merged, CONF_DHW_ENABLED: bool(call.data["dhw"])})
-            if not tank.dhw_enabled or tank.combi_tank_active:
-                raise ServiceValidationError(
-                    "The hot-water exchanger applies only to a separate hot-water tank",
-                    translation_domain=DOMAIN,
-                    translation_key="apply_topology_exchanger_tank",
-                )
         if not topology_layout_valid(
             key,
             two_zone=p.two_zone_enabled,

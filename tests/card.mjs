@@ -14774,6 +14774,13 @@ check("without an indoor reading the corner now label is absent",
         + "print(json.dumps(describe_setup({'topology_layout':'two_tank_4way','two_zone_mode':'on','dhw_enabled':True})))"],
       { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
     } },
+    // The Process view itself, where the plumbing editor (P3) renders its answers and Save.
+    { name: "setup+process_view", page: "setup", patch: (s) => {
+      s[DEFAULT_SPACE].attributes.setup_topology = JSON.parse(execFileSync("python3", ["-c",
+        "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];from heatpump_optimizer.topology import describe_setup;"
+        + "print(json.dumps(describe_setup({'topology_layout':'two_tank_4way','two_zone_mode':'on','dhw_enabled':True})))"],
+      { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
+    }, prep: (c) => { c.setupView = "process"; c._render(); } },
     { name: "advisor+rows", page: "advisor",
       patch: (s) => {
         s[DEFAULT_SPACE].attributes.sensor_advisor = { basis: "history", candidates: [
@@ -16884,6 +16891,86 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       /data-setup-view="setup"[^>]*>/.test(setupHtml) && /dlg-tab active[^>]*data-setup-view="setup"/.test(setupHtml)
       && setupHtml.replace(/<div class="dlg-tabs pv-switch"[\s\S]*?<\/button><\/div>/, "") === without && !/pv-switch/.test(without));
     check("process view switch: Process draws the KPI strip and the plant", /class="tiles pv-kpi"/.test(proc) && /class="pv-svg"/.test(proc) && !/setup-svg/.test(proc));
+  }
+  // (e) The setup tab's plumbing editor (R11-OWNER-TWO-TANK-COUPLING-COP P3): an answer changed on the
+  // Process view redraws the plant at once, and Save sends it through apply_topology with the stored layout.
+  {
+    const cellTopo = (label) => pvCells.find((c) => c.label === label).setup_topology;
+    const clickOn = (el) => (el._listeners.click || []).map((f) => f({ stopPropagation() {}, preventDefault() {} }));
+    const open = (topo, admin = true) => {
+      const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+      st[DEFAULT_SPACE].attributes.setup_topology = topo;
+      const p = build(st);
+      if (!admin) p._hass.user = { is_admin: false };
+      p._onCardClick({});
+      p.dialog.page = "setup";
+      p.setupView = "process";
+      p._render();
+      return p;
+    };
+    const svgOf = (html) => (html.match(/<svg[^>]*class="pv-svg"[\s\S]*?<\/svg>/) || [""])[0];
+    const edit = async (topo, key, value) => {
+      const p = open(topo);
+      const before = p._setupPageHtml();
+      const calls = [];
+      p._hass.callService = async (domain, service, data) => { calls.push([domain, service, data]); };
+      const answer = [...p.shadowRoot.querySelectorAll("[data-plumbing]")]
+        .find((b) => b.dataset.plumbing === key && b.dataset.value === value);
+      await Promise.all(clickOn(answer));
+      const edited = p._setupPageHtml();
+      await Promise.all(clickOn(p.shadowRoot.querySelector(".plumbing-save")));
+      return { before, edited, calls, after: p._setupPageHtml() };
+    };
+    const two = cellTopo("two tank");
+    const joined = await edit(two, "tank_coupling", "joined");
+    check("(e) plumbing editor: joining the tanks redraws the plant as the stored answer will, before the save",
+      svgOf(joined.before) !== "" && svgOf(joined.edited) !== svgOf(joined.before)
+      && svgOf(joined.edited) === svgOf(open(cellTopo("two tank + tanks joined, inlet buffer_bottom"))._setupPageHtml()),
+      `${svgOf(joined.edited).length} ${svgOf(joined.before).length}`);
+    check("(e) plumbing editor: Save calls apply_topology with the stored layout and only the changed answer, then clears the edit",
+      joined.calls.length === 1 && joined.calls[0][0] === "heatpump_optimizer" && joined.calls[0][1] === "apply_topology"
+      && JSON.stringify(joined.calls[0][2]) === JSON.stringify({ layout: "two_tank_4way", tank_coupling: "joined" })
+      && /class="plumbing-save" disabled/.test(joined.after), JSON.stringify(joined.calls));
+    const jacket = await edit(two, "dhw_exchanger", "jacket");
+    check("(e) plumbing editor: the separate tank's exchanger, answered jacket, draws the jacket and saves dhw_exchanger",
+      svgOf(jacket.edited) !== svgOf(jacket.before) && /pv-shell/.test(svgOf(jacket.edited))
+      && svgOf(jacket.edited) === svgOf(open(cellTopo("two tank + exchanger jacket"))._setupPageHtml())
+      && JSON.stringify(jacket.calls[0][2]) === JSON.stringify({ layout: "two_tank_4way", dhw_exchanger: "jacket" }),
+      JSON.stringify(jacket.calls));
+    const inlet = await edit(cellTopo("two tank + tanks joined, inlet buffer_bottom"), "pump_inlet", "joining_pipe");
+    check("(e) plumbing editor: moving the inlet to the joining pipe draws the inlet tee and saves pump_inlet",
+      svgOf(inlet.edited) === svgOf(open(cellTopo("two tank + tanks joined, inlet joining_pipe"))._setupPageHtml())
+      && svgOf(inlet.edited) !== svgOf(inlet.before)
+      && JSON.stringify(inlet.calls[0][2]) === JSON.stringify({ layout: "two_tank_4way", pump_inlet: "joining_pipe" }),
+      JSON.stringify(inlet.calls));
+    // Every cell: the editor offers the coupling answers only on two_tank_4way and the exchanger only on a
+    // separate hot-water tank; an unanswered answer is shown as its typical value, and marked typical.
+    const answersOf = vm.runInContext("plumbingAnswers", ctx);
+    const drawnOf = vm.runInContext("plumbingDrawn", ctx);
+    const offerBad = [];
+    for (const c of pvCells) {
+      const topo = c.setup_topology;
+      if (!topo.plant) continue;
+      const got = Object.keys(answersOf(topo.plant)).sort().join(",");
+      const tank = topo.plant.parts.find((x) => x.kind === "dhw_tank");
+      const want = [...(topo.layout === "two_tank_4way" ? ["pump_inlet", "tank_coupling"] : []),
+        ...(tank && tank.variant === "separate" ? ["dhw_exchanger"] : [])].sort().join(",");
+      if (got !== want) offerBad.push(`${c.label}: ${got} != ${want}`);
+      if (drawnOf(topo.plant, {}) !== topo.plant) offerBad.push(`${c.label}: an empty edit redraws`);
+    }
+    check(`(e) plumbing editor census: over ${pvCells.length} cells, the answers offered are exactly the layout's and the tank's, and an unedited plant is drawn as published`,
+      pvCells.length > 0 && offerBad.length === 0, offerBad.slice(0, 4).join(" | "));
+    const typ = answersOf(two.plant);
+    check("(e) plumbing editor: an unanswered install shows separate tanks, the buffer-bottom inlet and the coil, each typical",
+      JSON.stringify(typ) === JSON.stringify({ tank_coupling: { value: "separate", typical: true },
+        pump_inlet: { value: "buffer_bottom", typical: true }, dhw_exchanger: { value: "coil", typical: true } }),
+      JSON.stringify(typ));
+    const single = pvCells.find((c) => c.setup_topology.plant && c.setup_topology.layout !== "two_tank_4way"
+      && !c.setup_topology.plant.parts.some((x) => x.kind === "dhw_tank"));
+    const viewer = open(two, false)._setupPageHtml();
+    check("(e) plumbing editor: absent on a layout with no answer to give, and for a non-admin; the drawing is the admin's",
+      !/data-plumbing=/.test(open(single.setup_topology)._setupPageHtml()) && !/plumbing-bar/.test(viewer)
+      && svgOf(viewer) === svgOf(joined.before), single.label);
   }
 }
 
