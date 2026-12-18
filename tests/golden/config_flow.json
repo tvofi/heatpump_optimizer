@@ -360,7 +360,7 @@
    },
    "wood_tank_bottom_entity": {
     "config": {
-     "filter": "[{'domain': ['sensor']}]"
+     "filter": "[{'domain': ['sensor', 'number', 'input_number']}]"
     },
     "default": null,
     "required": "Optional",
@@ -368,7 +368,7 @@
    },
    "wood_tank_top_entity": {
     "config": {
-     "filter": "[{'domain': ['sensor']}]"
+     "filter": "[{'domain': ['sensor', 'number', 'input_number']}]"
     },
     "default": null,
     "required": "Optional",
@@ -636,7 +636,7 @@
     "fields": {
      "indoor_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": null,
       "required": "Optional",
@@ -644,7 +644,7 @@
      },
      "outdoor_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": null,
       "required": "Optional",
@@ -662,7 +662,7 @@
     "fields": {
      "buffer_tank_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": null,
       "required": "Optional",
@@ -670,7 +670,7 @@
      },
      "dhw_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": null,
       "required": "Optional",
@@ -678,7 +678,7 @@
      },
      "floor_return_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": null,
       "required": "Optional",
@@ -718,7 +718,7 @@
      },
      "heat_pump_switch_entity": {
       "config": {
-       "filter": "[{'domain': ['switch']}]"
+       "filter": "[{'domain': ['switch', 'input_boolean', 'climate']}]"
       },
       "default": null,
       "required": "Optional",
@@ -726,7 +726,7 @@
      },
      "lower_floor_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": null,
       "required": "Optional",
@@ -762,7 +762,7 @@
      },
      "solar_radiation_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor']}]"
+       "filter": "[{'domain': ['sensor', 'number', 'input_number']}]"
       },
       "default": null,
       "required": "Optional",
@@ -1597,7 +1597,7 @@
      },
      "mixing_valve_target_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": "'sensor.seed_mixing_valve_target_entity'",
       "required": "Optional",
@@ -1677,7 +1677,7 @@
      },
      "valve_outlet_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor']}]"
+       "filter": "[{'domain': ['sensor', 'number', 'input_number']}]"
       },
       "default": "'sensor.seed_valve_outlet_temp_entity'",
       "required": "Optional",
@@ -1737,7 +1737,7 @@
      },
      "wood_tank_bottom_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor']}]"
+       "filter": "[{'domain': ['sensor', 'number', 'input_number']}]"
       },
       "default": "'sensor.seed_wood_tank_bottom_entity'",
       "required": "Optional",
@@ -1745,7 +1745,7 @@
      },
      "wood_tank_top_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor']}]"
+       "filter": "[{'domain': ['sensor', 'number', 'input_number']}]"
       },
       "default": "'sensor.seed_wood_tank_top_entity'",
       "required": "Optional",
@@ -2309,7 +2309,7 @@
      },
      "indoor_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": "'sensor.seed_indoor_temp_entity'",
       "required": "Optional",
@@ -2317,7 +2317,7 @@
      },
      "outdoor_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": "'sensor.seed_outdoor_temp_entity'",
       "required": "Optional",
@@ -2353,7 +2353,7 @@
     "fields": {
      "buffer_tank_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": "'sensor.seed_buffer_tank_temp_entity'",
       "required": "Optional",
@@ -2361,7 +2361,7 @@
      },
      "dhw_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": "'sensor.seed_dhw_temp_entity'",
       "required": "Optional",
@@ -2369,7 +2369,7 @@
      },
      "floor_return_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": "'sensor.seed_floor_return_temp_entity'",
       "required": "Optional",
@@ -2377,7 +2377,7 @@
      },
      "heat_pump_switch_entity": {
       "config": {
-       "filter": "[{'domain': ['switch']}]"
+       "filter": "[{'domain': ['switch', 'input_boolean', 'climate']}]"
       },
       "default": "'sensor.seed_heat_pump_switch_entity'",
       "required": "Optional",
@@ -2385,7 +2385,7 @@
      },
      "lower_floor_temp_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
       },
       "default": "'sensor.seed_lower_floor_temp_entity'",
       "required": "Optional",
@@ -2537,7 +2537,7 @@
      },
      "heat_pump_energy_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['energy']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['energy']}, {'domain': ['input_number']}]"
       },
       "default": "'sensor.seed_heat_pump_energy_entity'",
       "required": "Optional",
@@ -2553,7 +2553,7 @@
      },
      "heat_pump_power_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['power']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['power']}, {'domain': ['input_number']}]"
       },
       "default": "'sensor.seed_heat_pump_power_entity'",
       "required": "Optional",
@@ -2589,7 +2589,7 @@
      },
      "house_power_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor'], 'device_class': ['power']}]"
+       "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['power']}, {'domain': ['input_number']}]"
       },
       "default": "'sensor.seed_house_power_entity'",
       "required": "Optional",
@@ -2625,7 +2625,7 @@
      },
      "solar_radiation_entity": {
       "config": {
-       "filter": "[{'domain': ['sensor']}]"
+       "filter": "[{'domain': ['sensor', 'number', 'input_number']}]"
       },
       "default": "'sensor.seed_solar_radiation_entity'",
       "required": "Optional",
@@ -3901,7 +3901,7 @@
    },
    "wood_tank_bottom_entity": {
     "config": {
-     "filter": "[{'domain': ['sensor']}]"
+     "filter": "[{'domain': ['sensor', 'number', 'input_number']}]"
     },
     "default": "'sensor.seed_wood_tank_bottom_entity'",
     "required": "Optional",
@@ -3909,7 +3909,7 @@
    },
    "wood_tank_top_entity": {
     "config": {
-     "filter": "[{'domain': ['sensor']}]"
+     "filter": "[{'domain': ['sensor', 'number', 'input_number']}]"
     },
     "default": "'sensor.seed_wood_tank_top_entity'",
     "required": "Optional",
@@ -4095,7 +4095,7 @@
    },
    "pv_production_entity": {
     "config": {
-     "filter": "[{'domain': ['sensor'], 'device_class': ['power']}]"
+     "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['power']}, {'domain': ['input_number']}]"
     },
     "default": "'sensor.seed_pv_production_entity'",
     "required": "Optional",
@@ -4799,7 +4799,7 @@
     },
     "mixing_valve_target_entity": {
      "config": {
-      "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+      "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
      },
      "default": null,
      "required": "Optional",
@@ -5357,7 +5357,7 @@
    "fields": {
     "indoor_temp_entity": {
      "config": {
-      "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+      "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
      },
      "default": null,
      "required": "Optional",
@@ -5365,7 +5365,7 @@
     },
     "outdoor_temp_entity": {
      "config": {
-      "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+      "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
      },
      "default": null,
      "required": "Optional",
@@ -5401,7 +5401,7 @@
    "fields": {
     "buffer_tank_temp_entity": {
      "config": {
-      "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+      "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
      },
      "default": null,
      "required": "Optional",
@@ -5409,7 +5409,7 @@
     },
     "dhw_temp_entity": {
      "config": {
-      "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+      "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
      },
      "default": null,
      "required": "Optional",
@@ -5417,7 +5417,7 @@
     },
     "floor_return_temp_entity": {
      "config": {
-      "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+      "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
      },
      "default": null,
      "required": "Optional",
@@ -5425,7 +5425,7 @@
     },
     "heat_pump_switch_entity": {
      "config": {
-      "filter": "[{'domain': ['switch']}]"
+      "filter": "[{'domain': ['switch', 'input_boolean', 'climate']}]"
      },
      "default": null,
      "required": "Optional",
@@ -5433,7 +5433,7 @@
     },
     "lower_floor_temp_entity": {
      "config": {
-      "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+      "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['temperature']}, {'domain': ['input_number']}]"
      },
      "default": null,
      "required": "Optional",
@@ -5569,7 +5569,7 @@
     },
     "heat_pump_energy_entity": {
      "config": {
-      "filter": "[{'domain': ['sensor'], 'device_class': ['energy']}]"
+      "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['energy']}, {'domain': ['input_number']}]"
      },
      "default": null,
      "required": "Optional",
@@ -5585,7 +5585,7 @@
     },
     "heat_pump_power_entity": {
      "config": {
-      "filter": "[{'domain': ['sensor'], 'device_class': ['power']}]"
+      "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['power']}, {'domain': ['input_number']}]"
      },
      "default": null,
      "required": "Optional",
@@ -5621,7 +5621,7 @@
     },
     "house_power_entity": {
      "config": {
-      "filter": "[{'domain': ['sensor'], 'device_class': ['power']}]"
+      "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['power']}, {'domain': ['input_number']}]"
      },
      "default": null,
      "required": "Optional",
@@ -5657,7 +5657,7 @@
     },
     "solar_radiation_entity": {
      "config": {
-      "filter": "[{'domain': ['sensor']}]"
+      "filter": "[{'domain': ['sensor', 'number', 'input_number']}]"
      },
      "default": null,
      "required": "Optional",
@@ -6837,7 +6837,7 @@
   },
   "wood_tank_bottom_entity": {
    "config": {
-    "filter": "[{'domain': ['sensor']}]"
+    "filter": "[{'domain': ['sensor', 'number', 'input_number']}]"
    },
    "default": null,
    "required": "Optional",
@@ -6845,7 +6845,7 @@
   },
   "wood_tank_top_entity": {
    "config": {
-    "filter": "[{'domain': ['sensor']}]"
+    "filter": "[{'domain': ['sensor', 'number', 'input_number']}]"
    },
    "default": null,
    "required": "Optional",
@@ -7031,7 +7031,7 @@
   },
   "pv_production_entity": {
    "config": {
-    "filter": "[{'domain': ['sensor'], 'device_class': ['power']}]"
+    "filter": "[{'domain': ['sensor', 'number'], 'device_class': ['power']}, {'domain': ['input_number']}]"
    },
    "default": null,
    "required": "Optional",
