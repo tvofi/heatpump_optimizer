@@ -1799,6 +1799,11 @@ async def test_ai_task_transport() -> None:
         R.check(f"sources: an empty submit ({label}) is assistant_no_source on the page, no call",
                 empty.get("step_id") == "assistant" and empty.get("errors") == {"base": "assistant_no_source"}
                 and calls == [] and flow._assistant_review is None, str(empty.get("errors")))
+    hass, entry, flow, calls = _mk(stub={GOOD: 1})
+    hass.services.has_service = lambda domain, service: False
+    no_svc_page = await flow.async_step_assistant(None)
+    R.check("sources: a capable entity without the generate_data service is no entity at all",
+            assistant_flow.ai_task_entity_ids(hass) == [] and _suggested(no_svc_page) == "absent")
     hass, entry, flow, calls = _mk()
     floor_page = await flow.async_step_assistant(None)
     R.check("sources: without the ai_task service there is no entity field to preselect", _suggested(floor_page) == "absent")
