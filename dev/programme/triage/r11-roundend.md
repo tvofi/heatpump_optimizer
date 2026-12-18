@@ -432,3 +432,383 @@ Binding: the orchestrator confirms where the base-freshness check landed or re-i
 root-cause route; the class-open recurrence and the harness-class share go to the round-end
 family RCA (L8), which names the state (a) to (d) and strengthens the check or records a refusal
 with numbers.
+
+## Delta pass (2026-12-18)
+
+Inputs: the 13 groups at `resume.stage: deferred` on `handoff/audit-r11-roster` at 8d28d48e18
+(`jq '.groups[] | select(.resume.stage=="deferred")'` on `dev/programme/rosters/wave-r11-groups.json`
+prints exactly these 13), and five proposals filed after 9c8b3a9c33. `dispatch/r11-roundend-proposals`
+still points at 9c8b3a9c33 (`git ls-remote`), so the texts of P-R11-PRUNE-LIVE-REF-FILTER and
+P-R11-STRESS-SWEEP-MARGIN were not on it; P830 and P831 rule them from their dispatch summaries and
+the tree. Every "on main" line below is a `git grep`, `git ls-files` or `git log` at origin/main
+3f85f410e7 (past 860a9d61), read 2026-12-18T12:13Z.
+
+State of the bars at 3f85f410e7:
+- Kill criterion: `python3 tools/audit/seat/loop_ledger.py` prints `k none (no countermeasure)` and
+  hotfix share 0 of 23, 1 of 105, 5 of 61, 0 of 12 for W48 to W51. Neither arm is met.
+- `python3 tools/audit/machinery_ratchet.py --measure`: nonproduction_merges 412, target 406,
+  merges_past_anchor 308. Still over target, so no verdict here adds a non-production merge: every
+  build below is an item of a round-12 group P805 to P810 already priced.
+- Card L5, `git log --first-parent --since=2026-11-15 --format=%h origin/main -- <file> | wc -l`:
+  prepr.sh 19, merge_train.py 18, roster_lib.py 16, cloud_dispatch.py 13, beat_jobs.py 13, bus.sh 11,
+  policy_lint.mjs 10, ci_predict.py 8, check_scopes.py 8, mutation_table.py 7, stress.py 6, beatd.py 5,
+  round_metrics.py 5, review_packet.py 5, prune_refs.py 4, brief_lint.mjs 4; under four: structure.py 3,
+  mutant_run.py 3, carry_audit.py 2, record_row.py 1, failure_logs.sh 0, tmp_paths.py 0,
+  gh_read_run.py 0. A file at four or more takes retire, simplify, redesign or leave.
+- `policy_lint.mjs --stats --since 2d1d24a48c` printed `could not fetch pull-request bodies and
+  comments ... Printing no histogram` again, so L8's friction families are still unread; P827
+  carries that.
+
+## P817: the git-transport classifier half of the GitHub-read retry
+
+Verdict: REJECT, as "leave" by card L5.
+
+Source: roster group R11-GH-READ-PRCONTRACT-WIRE (resume.next_step: "14 merge_train seams plus
+app_approve").
+
+Instances:
+- Half 1 is on main: `.github/workflows/pr-contract.yml` line 170 runs `gh_read_run.py gh api`
+  (merged as #4021, 82fac11706); `merge_train.py` `_reads_retried` (line 2516) returns
+  `gh_read.run_git_retry` (line 2524).
+- Issue #2731, the group's only issue, closed 2026-12-14T00:20Z (`gh api .../issues/2731`).
+- `git ls-files tools/audit/seat/app_approve.sh` prints nothing, so one of the named seams is gone.
+- The rest lands in `merge_train.py`, 18 changes this round.
+
+Cost: nothing built.
+
+Binding: re-filed only on a merge_train git-transport failure dated after 3f85f410e7, as input to
+that instrument's next redesign.
+
+Roster: R11-GH-READ-PRCONTRACT-WIRE -> refused
+
+## P818: the held toolchain carries
+
+Verdict: LOG.
+
+Source: roster group R11-CARRY-TOOLCHAIN-HELD, its three carries (R11-DISPATCH-STOP-TEXT carries 4,
+5 and 6 at roster c7f250bd5b).
+
+Instances:
+- Carry 4 (PC-1113-06, the fix pipeline and sweeps as workflow scripts): design input waiting on
+  the owner's decision; P772 already DEFERred it to a token-ledger pricing that no input here holds.
+  It blocks no production merge.
+- Carries 5 and 6 (D (vi), a per-carry weight as a roster `kind: text` mark): the change is a roster
+  schema field read by `roster_lib.py` (16 changes) and `brief_lint.mjs`; no orchestrator ruling
+  was recorded for it between 2026-12-05 and 8d28d48e18.
+
+Cost: nothing built.
+
+Binding: carry 4 is re-read by round 12's round-end triage once the owner decides on workflow
+scripts; carries 5 and 6 are dismissed: a roster schema change on `roster_lib.py` waits for that
+file's redesign.
+
+Roster: R11-CARRY-TOOLCHAIN-HELD -> refused
+Carries: 4 dismissed (LOG by P818: owner decision on workflow scripts pending); 5 and 6 dismissed
+(REJECT by P818: roster_lib.py past its third change, no ruling).
+
+## P819: beat residue
+
+Verdict: LOG.
+
+Source: roster group R11-BEAT-RESIDUE-P2, carries 0, 1 and 2.
+
+Instances:
+- Carry 1 (class lock) is on main: `tools/audit/seat/beatd.jobs.json` line 3 reads
+  `"class_wait_s": 900`.
+- Carry 0 (record_beat posts nothing when issue 201 already carries the sha): one instance, a record
+  path; blocks no production merge.
+- Carry 2 (record-autofix automerge against the 2026-11-15 hold-delivery-rows ruling):
+  `record_row.py` line 825 defines `automerge_check` and `.github/workflows/nightly.yml` line 1317
+  calls `--automerge-check`; `RECORD-OWED` is at `beat_jobs.py` line 187 (13 changes). Record
+  pull requests carry no production code.
+
+Cost: nothing built.
+
+Binding: carry 2 is the owner's ruling against two instruments, so its next instance goes to the
+orchestrator as a ruling question, not a patch; the next round-end triage re-reads the three.
+
+Roster: R11-BEAT-RESIDUE-P2 -> refused
+
+## P820: round-metrics records and the pickup refusal
+
+Verdict: LOG.
+
+Source: roster group R11-ROUND-METRICS-RECORDS (decision 0018 records; escapes_hand.tsv reader;
+round-start pickup refusal).
+
+Instances: `git grep -n -i -e escapes_hand -e denominator -- tools/audit/seat/round_metrics.py` and
+`git grep -n -i pickup -- tools/audit/check_scopes.py` print nothing, so both are still open. Both
+are audit-round instruments (round_metrics.py 5 changes, check_scopes.py 8) and block no production
+merge.
+
+Cost: nothing built.
+
+Binding: round 12's phase 12b (`dev/audit/README.md`) reads them as instrument input, with the null
+control the brief states (an off-cadence dimension reads 0).
+
+Roster: R11-ROUND-METRICS-RECORDS -> refused
+
+## P821: the Friction vocabulary carries
+
+Verdict: REJECT, answered by 860a9d61 (#4345).
+
+Source: roster group R11-POLICY-FRICTION-VOCABULARY, carries 0 (f41e005c) and 1 (d560cae7).
+
+Instances (the diff of 860a9d61 against its first parent):
+- f41e005c: `policy_lint.mjs` adds `frictionResolves` and the error "`## Friction` id ... names no
+  policy file", so `checkPrBody` refuses an id `frictionKey` resolves to no file.
+- d560cae7: `FRICTION_NONE_RE` (`^\W*(?:none|n\/a)\W*$|^\W*n\/a\s*:`) is now the Friction reader's
+  `none`, the same pattern as `NONE_ITEM` in `tools/audit/carry_audit.py` line 126; `isNone` stays
+  for Forward-carry only.
+
+Cost: nothing built.
+
+Binding: none.
+
+Roster: R11-POLICY-FRICTION-VOCABULARY -> refused
+
+## P822: predictor and bus.sh residue
+
+Verdict: REJECT, as "leave" by card L5.
+
+Source: roster group R11-CARRY-PREDICT-P3, carries 0 to 3.
+
+Instances:
+- Carry 1 (c11bee85) is on main: `bus.sh` line 2635 checks the sentinel with
+  `re.fullmatch(r.GROUP_NAME, ...)`.
+- Carry 2 (9bcd3cc2): `bus.sh` line 2633 still sets the literal `sentinel_tok=R10-LIVE_x`.
+- Carry 3 (a1da47c6): `prepr.sh` line 1528 defaults the settle window to 3600 s, under the 4637 s
+  gap measured on fc11b95d8a.
+- Carry 0 item 5: `ci_predict.py` line 11 still names the `INERT READS` label; the import case was
+  not re-driven in this pass.
+- Each lands in an instrument past its third change: bus.sh 11, prepr.sh 19, ci_predict.py 8.
+
+Cost: nothing built.
+
+Binding: carry 3 is input to R12-INSTR-PREPR-SIMPLIFY (P806), which owns prepr.sh's step list next
+round; the others need an instance after 3f85f410e7.
+
+Roster: R11-CARRY-PREDICT-P3 -> refused
+
+## P823: dispatch stop-text residue
+
+Verdict: REJECT, ruled by P818.
+
+Source: roster group R11-DISPATCH-STOP-TEXT-P2, carries 0 to 2: verbatim copies of
+R11-CARRY-TOOLCHAIN-HELD carries 4, 5 and 6 (the same items PC-1113-06, d1174520, 71e596d4).
+
+Cost: nothing built.
+
+Binding: P818's.
+
+Roster: R11-DISPATCH-STOP-TEXT-P2 -> refused
+
+## P824: failure_logs pagination and tmp_paths in a required job
+
+Verdict: LOG.
+
+Source: roster group R11-INSTR-RESIDUE-P2 (fba77d2f; 7bef7da0).
+
+Instances:
+- `tools/audit/seat/failure_logs.sh` line 125 reads one `check-runs?per_page=100` page. At
+  0aceafdc the check-run listing holds 53 runs (`gh api .../check-runs?per_page=100`), so no red is
+  hidden there; the carry's two-page case has no instance in the inputs.
+- `governance.yml` lines 841 and 842 run `tmp_paths.py --self-test` and `--check`;
+  `git grep -n tmp_paths -- tools/policy/field_coverage.mjs` prints nothing, so it is not yet a
+  pinned grader. Neither blocks a production merge.
+- A new instance in this pass: `failure_logs.sh 4344` exited 2 at its `gh pr view` read (line 118)
+  in a cloud seat where only `gh api` works.
+
+Cost: nothing built.
+
+Binding: the next round-end triage re-reads them with any instance of a hidden red or a temp path
+on main.
+
+Roster: R11-INSTR-RESIDUE-P2 -> refused
+
+## P825: tracked-file listing growth
+
+Verdict: LOG.
+
+Source: roster group R11-REPO-LISTING-GROWTH (R11-RCA-ENOBUFS forward-carry).
+
+Instances: `git ls-files | wc -c` at 3f85f410e7 prints 1496935 (21672 files), against 1033586 in
+the carry; the record's reopen trigger is 16 MiB or a second ENOBUFS, and neither holds.
+
+Cost: nothing built.
+
+Binding: the RCA's trigger stands.
+
+Roster: R11-REPO-LISTING-GROWTH -> refused
+
+## P826: a new ratchet row in its own pull request
+
+Verdict: ACCEPT, as an item of R12-RATCHET-LOCAL-ROWS (P808), no new group or merge.
+
+Source: roster group R11-RATCHET-NEW-ROW-OWN-PR (2252fa00, P-R11-99).
+
+Instances: the same RCA and figures as P808; `git grep -n -i own_delta -- tests/structure.py`
+prints nothing at 3f85f410e7, so the delta rule is not on main.
+
+Cost: inside P808's.
+
+Binding: P808's group also answers the record's open question, whether the other budget-table
+checkers compare absolutely, with the count.
+
+Roster: R11-RATCHET-NEW-ROW-OWN-PR -> refused (accepted for round 12 by P826)
+
+## P827: governance-cron friction issues after #4081
+
+Verdict: LOG.
+
+Source: roster group R11-GOV-CRON-FRICTION-REPAIRS (carry 37 of R11-CLOSEOUT-CLEANUP).
+
+Instances: #3313, #3314, #3369, #3637, #3656, #3706, #3922 and #3961 are all open
+(`gh api .../issues/<n>`). The per-key figure the carry asks for comes from the friction histogram,
+which `policy_lint.mjs --stats` did not print (rate limit, above), so no key is measured.
+
+Cost: nothing built.
+
+Binding: each issue stays open; the next round-end triage measures each key against #4081's
+repair and closes or routes it with the figure.
+
+Roster: R11-GOV-CRON-FRICTION-REPAIRS -> refused
+
+## P828: orchestrator live checks on a test fork
+
+Verdict: LOG.
+
+Source: roster group R11-ORCH-LIVE-CHECKS (cf83cdac, 06edb152, cc644803).
+
+Instances: cc644803 is moot: #3529 closed 2026-11-18T11:32Z. The three live checks (update-branch
+identity, `app_approve` end to end, class-O `commit_id`) need an App key and a fork pull request,
+an orchestrator act that blocks no production merge; `app_approve.sh` is no longer tracked.
+
+Cost: nothing built.
+
+Binding: an orchestrator act, run when it next holds the key; not a group.
+
+Roster: R11-ORCH-LIVE-CHECKS -> refused
+
+## P829: mutation instrument fidelity
+
+Verdict: LOG; carry 13 (mutation-vacuous) keeps its root-cause route, as P816.
+
+Source: roster group R11-MUTATION-INSTRUMENT-FIDELITY, carries 0, 1, 2, 6, 8, 9, 11, 12, 13, 14.
+
+Instances:
+- Carry 11: `_NUM` at `tests/mutation_table.py` line 109 is unchanged; 3 of 310 CONST mutants do not
+  compile (the carry's count).
+- Carry 0: `git grep -n max_unpinned_sites -- .github/workflows` prints nothing.
+- Carry 1: `git grep -n tree_refusals -- tools/pr tools/audit/seat` prints nothing.
+- Carry 14: `source_swapped` is on main (`tests/closure.py` line 668), so a re-drive is possible.
+- Carry 13: the round note of 2026-12-05 measures mutation-vacuous at 31% of review blocks; an
+  audit class owes a barrier on the root-cause route.
+- Carries 2, 8, 9 and 12 record one-off costs (a 35-minute `--single` recording, a repair done twice).
+- mutation_table.py has 7 changes and ci_predict.py 8, so a patch is refused; mutant_run.py has 3.
+
+Cost: nothing built.
+
+Binding: carry 13 goes to the round-end family RCA with P816's class-open share; the rest are
+re-read by the next round-end triage, or by mutation_table.py's redesign.
+
+Roster: R11-MUTATION-INSTRUMENT-FIDELITY -> refused
+
+## P830: prune_refs needs a live-ref filter
+
+Verdict: DEFER.
+
+Source: P-R11-PRUNE-LIVE-REF-FILTER (2026-12-18T10:13Z).
+
+Instances: the text is not on `dispatch/r11-roundend-proposals`; its summary reads 4512 of 4530
+refs archive-deleted in a dry run. `tools/audit/seat/prune_refs.py` lines 64 to 69 hold keep guards
+(a live `claude/*` session, a tip younger than 6 h); prune_refs.py has 4 changes.
+
+Cost: unmeasured.
+
+Binding: what changes it: the dry-run command and its ref list, read against those keep guards. A
+dry run naming any `handoff*/` or `dispatch/` ref of a live roster group makes it a red on the
+programme's own refs, which skips the machinery bar.
+
+## P831: stress sweep margin on a host-relative budget
+
+Verdict: DEFER, to R12-CI-STRESS-SCOPE (P807), which owns `tests/stress.py` next round.
+
+Source: P-R11-STRESS-SWEEP-MARGIN (2026-12-18T10:34Z).
+
+Instances: `tests/stress.py` line 296 sets `SWEEP_BUDGET_RATIO` to 68.54 (env `STRESS_SWEEP_RATIO`);
+one ciproxy run read 71.98x while the summary's interleaved A/B read solver CPU B/A 1.003. The text
+is not on the dispatch branch.
+
+Cost: unmeasured; one instance.
+
+Binding: what changes it: a second over-budget read on a head whose A/B reads noise; P807's group
+then takes the margin as an item.
+
+## P832: mint loop refuses a short reviewed-head at start
+
+Verdict: LOG.
+
+Source: proposal of 2026-12-18T10:18Z.
+
+Instances: `git ls-files | grep -i mint_loop` prints nothing: the loop is out-of-tree orchestrator
+hosting; one instance.
+
+Cost: nothing built.
+
+Binding: P815's.
+
+## P833: a silent mint-loop exit on a review_packet REFUSE
+
+Verdict: ACCEPT, as a design input of R12-DESIGN-REVIEW-READINESS (P810); no new group or merge.
+
+Source: proposal of 2026-12-18 (#4332 unminted 06:21Z to 10:22Z).
+
+Instances: about 4 h from head to reviewer on one pull request, the measure P810's design is
+re-scored on (head-to-reviewer median).
+
+Cost: inside P810's.
+
+Binding: the design states what the reviewer-mint path raises on a refusal (a board line), with a
+self-test arm.
+
+## P834: a green gate does not mint while a ciproxy reads FAIL
+
+Verdict: ACCEPT, as a design input of R12-DESIGN-REVIEW-READINESS (P810); no new group or merge.
+
+Source: proposal of 2026-12-18 (#4301 at 05c53c4a).
+
+Instances: `gate` success 09:13Z, ciproxy FAIL 09:23Z on `tests/stress.py` only; P810 already lists
+#4301's ciproxy FAIL as its null control, and P831 is the host-relative budget behind it.
+
+Cost: inside P810's.
+
+Binding: the design's one readiness verdict says which source wins when a required GitHub check and
+a ciproxy result at the same head disagree.
+
+## Round-12 build list
+
+R12-INSTR-REF-PRIVACY-ATTRIB (P805), R12-INSTR-PREPR-SIMPLIFY (P806, with P811 and P822 carry 3),
+R12-CI-STRESS-SCOPE (P807, P831 deferred to it), R12-RATCHET-LOCAL-ROWS (P808, with R11-RATCHET-NEW-ROW-OWN-PR
+by P826), R12-INSTR-OWED-LINES (P809), R12-DESIGN-REVIEW-READINESS (P810, with P833 and P834).
+
+```ROSTER-EDITS
+python3 tools/audit/seat/roster_edit.py set-stage R11-GH-READ-PRCONTRACT-WIRE refused
+python3 tools/audit/seat/roster_edit.py mark-carry R11-CARRY-TOOLCHAIN-HELD --match "carry 4 (0-based at roster c7f250bd5b)" dismissed "LOG by P818: owner decision on workflow scripts pending"
+python3 tools/audit/seat/roster_edit.py mark-carry R11-CARRY-TOOLCHAIN-HELD --match "carry 5 (0-based at roster c7f250bd5b)" dismissed "REJECT by P818: roster_lib.py past its third change, no ruling"
+python3 tools/audit/seat/roster_edit.py mark-carry R11-CARRY-TOOLCHAIN-HELD --match "carry 6 (0-based at roster c7f250bd5b)" dismissed "REJECT by P818: roster_lib.py past its third change, no ruling"
+python3 tools/audit/seat/roster_edit.py set-stage R11-CARRY-TOOLCHAIN-HELD refused
+python3 tools/audit/seat/roster_edit.py set-stage R11-BEAT-RESIDUE-P2 refused
+python3 tools/audit/seat/roster_edit.py set-stage R11-ROUND-METRICS-RECORDS refused
+python3 tools/audit/seat/roster_edit.py set-stage R11-POLICY-FRICTION-VOCABULARY refused
+python3 tools/audit/seat/roster_edit.py set-stage R11-CARRY-PREDICT-P3 refused
+python3 tools/audit/seat/roster_edit.py set-stage R11-DISPATCH-STOP-TEXT-P2 refused
+python3 tools/audit/seat/roster_edit.py set-stage R11-INSTR-RESIDUE-P2 refused
+python3 tools/audit/seat/roster_edit.py set-stage R11-REPO-LISTING-GROWTH refused
+python3 tools/audit/seat/roster_edit.py set-stage R11-RATCHET-NEW-ROW-OWN-PR refused
+python3 tools/audit/seat/roster_edit.py set-stage R11-GOV-CRON-FRICTION-REPAIRS refused
+python3 tools/audit/seat/roster_edit.py set-stage R11-ORCH-LIVE-CHECKS refused
+python3 tools/audit/seat/roster_edit.py set-stage R11-MUTATION-INSTRUMENT-FIDELITY refused
+```
+
+proposals filed after 2026-12-18T12:13Z: none
