@@ -472,9 +472,13 @@ def plan(refs: dict, prs: dict, main_reachable: set, *, archive_scope: str,
          keep_residue: bool, verdicts_drained: bool,
          done_branches: frozenset = frozenset(),
          open_groups: frozenset = frozenset(),
-         ages: "dict | None" = None, named: frozenset = frozenset(),
-         lossless: bool = False, on_main=None) -> dict:
+         ages: "dict | None" = None, named: frozenset,
+         lossless: bool, on_main=None) -> dict:
     """The ordered action list for a ref set, or raise on a refused plan.
+
+    `named` (`named_refs`) and `lossless` have no default: every caller --
+    `main`, `plan_topic`, `closeout.plan_refs` -- states both, so no planner
+    of ref deletion can drop the named keep or the lossless rule by omission.
 
     Returns {"rows": [(name, sha, family, rule, action)], "actions":
     [(verb, arg, sha)]} where verb is "tag" or "delete". Raises ValueError when
@@ -774,12 +778,13 @@ def cherry_plus(main: str, sha: str, git=subprocess.run) -> bool:
 
 
 def plan_topic(refs: dict, prs: dict, topic: str, main: str,
-               main_reachable: set, git=subprocess.run) -> dict:
+               main_reachable: set, git=subprocess.run, *, named: frozenset) -> dict:
     """The plan for one topic, or ValueError naming why it is refused.
 
     Refused whole -- nothing scheduled -- when no ref carries the topic, when
-    any of its refs has an open pull request, or when any tip has a `+` cherry
-    line against `main`. Otherwise every topic ref is archived, then deleted.
+    any of its refs has an open pull request or is `named` (`named_refs`), or
+    when any tip has a `+` cherry line against `main`. Otherwise every topic
+    ref is archived, then deleted.
     """
     mine = {n: s for n, s in refs.items() if n != MAIN_REF and topic_matches(n, topic)}
     if not mine:
@@ -787,6 +792,10 @@ def plan_topic(refs: dict, prs: dict, topic: str, main: str,
     opened = sorted(n for n in mine if (prs.get(n) or {}).get("open"))
     if opened:
         raise ValueError(f"topic {topic!r} has an open pull request on {opened[0]}")
+    cited = sorted(set(mine) & set(named))
+    if cited:
+        raise ValueError(f"topic {topic!r} has {cited[0]} named by an open pull "
+                         f"request or a live group")
     # only a code ref (`handoff/`, `-rN`) is content-checked: a handoff-body or
     # dispatch ref is an orphan commit carrying a body or brief, never a patch
     ahead = sorted(n for n, s in mine.items()
@@ -795,8 +804,10 @@ def plan_topic(refs: dict, prs: dict, topic: str, main: str,
     if ahead:
         raise ValueError(f"topic {topic!r} is not on main: {ahead[0]} has a '+' "
                          f"cherry line ({len(ahead)} ref(s))")
+    # nothing is named and every code ref is proved on main above: the plan
+    # below only orders the archive tags before the deletes
     p = plan(mine, {}, set(), archive_scope="all", keep_residue=False,
-             verdicts_drained=False)
+             verdicts_drained=False, named=frozenset(), lossless=False)
     # every topic ref was proved on main above, so each is archive-delete
     # whatever rule the classifier gave it
     p["rows"] = [(n, s, f, r, "archive-delete") for n, s, f, r, _a in p["rows"]]
@@ -860,6 +871,68 @@ def _self_test_keeps(results: list) -> None:
                topic_matches(name, topic) is want, results)
 
 
+def _self_test_cli(results: list) -> None:
+    """`main()` over --refs-file/--prs-file/--roster-file: the CLI wiring."""
+    import contextlib
+    import io
+    import shutil
+    import tempfile
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import roster_lib
+    g = {"group": "G-LIVE-CLI", "resume": {"stage": "not-started"},
+         "brief": "after it, read dispatch/other."}
+    own = roster_lib.branch_of(g)
+    _check("named_refs: a live group's composed branch and a ref its brief cites, apart",
+           named_refs({own, "dispatch/other", "fix/b"}, [], {"groups": [g]})
+           == {own, "dispatch/other"}, results)
+    d = Path(tempfile.mkdtemp(prefix="prune_refs_cli."))
+    (d / "refs").write_text(f"{'c' * 40}\trefs/heads/dispatch/cited\n"
+                            f"{'d' * 40}\trefs/heads/fix/orphan\n")
+    (d / "prs").write_text(json.dumps([{"number": 1, "state": "OPEN", "headRefName": "fix/h",
+                                        "baseRefName": "main",
+                                        "body": "rides on `dispatch/cited`"}]))
+    (d / "roster").write_text(json.dumps({"groups": []}))
+    files = ["--refs-file", str(d / "refs"), "--prs-file", str(d / "prs")]
+    saved = globals()["refs_reachable_from_main"]
+    globals()["refs_reachable_from_main"] = lambda _m: set()   # no checkout read
+
+    def run(*argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = main([*files, *argv])
+        return rc, out.getvalue(), err.getvalue()
+    try:
+        rc, out, _e = run("--json")
+        acts = {r["ref"]: (r["rule"], r["action"]) for r in json.loads(out)["rows"]}
+        _check("cli: a ref an open PR's body cites is kept by main()'s named keep",
+               rc == 0 and acts["dispatch/cited"] == (KEEP_NAMED, "keep"), results)
+        _check("null: the uncited residue ref is archive-deleted in the same run",
+               acts["fix/orphan"] == (RESIDUE_NONE, "archive-delete"), results)
+        rc, out, _e = run()
+        lines = out.splitlines()
+        _check("cli: one summary line per family, deletions counted",
+               f"{'dispatch':16} refs=   1 delete=   0 keep={KEEP_NAMED}:1" in lines
+               and f"{'fix':16} refs=   1 delete=   1 keep=-" in lines, results)
+        rc, _o, err = run("--topic", "cited")
+        _check("cli: --topic refuses a topic whose ref an open PR's body cites",
+               rc == 2 and "named by an open pull request" in err, results)
+        rc, _o, err = run("--lossless")
+        _check("cli: --lossless without --roster-file refuses (rc 2)",
+               rc == 2 and "REFUSED: --lossless needs --roster-file" in err, results)
+        rc, out, _e = run("--lossless", "--roster-file", str(d / "roster"), "--json")
+        acts = {r["ref"]: r["action"] for r in json.loads(out)["rows"]}
+        _check("null: with --roster-file, --lossless runs and keeps the unproven ref",
+               rc == 0 and acts["fix/orphan"] == "keep", results)
+        (d / "prs").write_text(json.dumps([{"number": 1, "state": "OPEN",
+                                            "headRefName": "fix/h", "body": ""}]))
+        rc, out, _e = run("--topic", "cited")
+        _check("null: uncited, the same --topic plans the ref (dry run, rc 0)",
+               rc == 0 and "would-delete   dispatch/cited@" in out, results)
+    finally:
+        globals()["refs_reachable_from_main"] = saved
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def _self_test_lossless(results: list) -> None:
     """--lossless proofs, the named-ref keep and the token matcher (pure)."""
     in_main, orphan = "a" * 40, "b" * 40
@@ -877,14 +950,14 @@ def _self_test_lossless(results: list) -> None:
                results)
     refs = {"main": in_main, "handoff/x": orphan, "ci-probe/p": orphan, "fix/m": in_main}
     pl = plan(refs, {"handoff/x": {"merged": [2]}}, reach, archive_scope="all",
-              keep_residue=False, verdicts_drained=False, lossless=True, on_main=no)
+              keep_residue=False, verdicts_drained=False, lossless=True, on_main=no, named=frozenset())
     acts = {n: a for n, _s, _f, _r, a in pl["rows"]}
     _check("lossless: an unmerged handoff ref of a merged PR and a ci-probe ref are kept",
            acts["handoff/x"] == "keep" and acts["ci-probe/p"] == "keep", results)
     _check("lossless: the tip in main still deletes, main never acts",
            acts["fix/m"] == "archive-delete" and acts["main"] == "keep", results)
     pd = plan(refs, {"handoff/x": {"merged": [2]}}, reach, archive_scope="all",
-              keep_residue=False, verdicts_drained=False)
+              keep_residue=False, verdicts_drained=False, named=frozenset(), lossless=False)
     _check("null control: the default plan deletes both of those refs",
            all(r[4] == "archive-delete" for r in pd["rows"] if r[0] in ("handoff/x", "ci-probe/p")),
            results)
@@ -1007,7 +1080,7 @@ def _self_test_git(results: list) -> None:
         # --topic: a topic fully on main is archived, then deleted
         before = heads()
         topic_prs = {"handoff/t-open": {"open": [3]}}
-        p = plan_topic(before, {}, "t-ok", "main", main_reach, runner)
+        p = plan_topic(before, {}, "t-ok", "main", main_reach, runner, named=frozenset())
         _check("topic on main: plans its handoff, body and dispatch refs, tags first",
                p["tags"] == 3 and p["deletes"] == 3 and
                [a[0] for a in p["actions"]] == ["tag"] * 3 + ["delete"] * 3, results)
@@ -1031,19 +1104,26 @@ def _self_test_git(results: list) -> None:
         _check("a handoff-body ref's own unique content is not a cherry refusal",
                not cherry_plus("main", ok_tip, runner)
                and plan_topic({"handoff/t-ok": ok_tip, "handoff-body/t-ok": plus_tip},
-                              {}, "t-ok", "main", main_reach, runner)["deletes"] == 2,
+                              {}, "t-ok", "main", main_reach, runner,
+                              named=frozenset())["deletes"] == 2,
                results)
         _check("a topic with a '+' cherry line is refused and nothing is touched",
-               _refused(lambda: plan_topic(heads(), {}, "t-plus", "main", main_reach, runner),
+               _refused(lambda: plan_topic(heads(), {}, "t-plus", "main", main_reach, runner,
+                                           named=frozenset()),
                         "not on main") and heads() == after, results)
         _check("null: the refusal reads the cherry, not the name (t-ok passed above)",
                cherry_plus("main", plus_tip, runner) and not cherry_plus("main", ok_tip, runner),
                results)
         _check("a topic with an open PR is refused",
                _refused(lambda: plan_topic(heads(), topic_prs, "t-open", "main", main_reach,
-                                           runner), "open pull request"), results)
+                                           runner, named=frozenset()), "open pull request"), results)
+        _check("a topic with a ref an open PR or live group names is refused, nothing touched",
+               _refused(lambda: plan_topic(after, {}, "t-plus", "main", main_reach, runner,
+                                           named=frozenset({"handoff/t-plus"})), "named by")
+               and heads() == after, results)
         _check("a topic with no ref is refused",
-               _refused(lambda: plan_topic(heads(), {}, "nope", "main", main_reach, runner),
+               _refused(lambda: plan_topic(heads(), {}, "nope", "main", main_reach, runner,
+                                           named=frozenset()),
                         "no ref"), results)
 
         # the push arm refuses a delete whose tag is missing, before any delete
@@ -1154,7 +1234,7 @@ def _self_test_git(results: list) -> None:
         pl = plan({"main": g("rev-parse", "main"), "handoff/t-ok": ok_tip,
                    "handoff/t-plus": plus_tip}, closed, main_reach,
                   archive_scope="all", keep_residue=False, verdicts_drained=False,
-                  lossless=True, on_main=lambda sha: merge_adds_nothing("main", sha, runner))
+                  lossless=True, on_main=lambda sha: merge_adds_nothing("main", sha, runner), named=frozenset())
         rules = {n: r for n, _s, _f, r, _a in pl["rows"]}
         _check("lossless keeps the unmerged-commit branch and deletes the one on main",
                rules["handoff/t-plus"] == KEEP_UNPROVEN
@@ -1162,7 +1242,7 @@ def _self_test_git(results: list) -> None:
                and [a[1] for a in pl["actions"] if a[0] == "delete"] == ["handoff/t-ok"],
                results)
         pd = plan({"handoff/t-plus": plus_tip}, closed, main_reach, archive_scope="all",
-                  keep_residue=False, verdicts_drained=False)
+                  keep_residue=False, verdicts_drained=False, named=frozenset(), lossless=False)
         _check("null control: without --lossless the same unmerged branch is archive-deleted",
                pd["rows"][0][4] == "archive-delete", results)
     finally:
@@ -1497,7 +1577,7 @@ def self_test() -> int:
     refs = {"main": main_sha, "fix/x": merged_sha, "handoff/x": orphan_sha}
     prs = {"handoff/x": {"open": [], "merged": [7], "closed": []}}
     plan_all = plan(refs, prs, reachable, archive_scope="all",
-                    keep_residue=False, verdicts_drained=True)
+                    keep_residue=False, verdicts_drained=True, named=frozenset(), lossless=False)
     verbs = [a[0] for a in plan_all["actions"]]
     _check("planner tags before deletes",
            verbs == sorted(verbs, key=lambda v: 0 if v == "tag" else 1)
@@ -1507,7 +1587,7 @@ def self_test() -> int:
 
     # --archive-scope orphans skips a tag for a main-reachable tip
     plan_orphans = plan(refs, prs, reachable, archive_scope="orphans",
-                        keep_residue=False, verdicts_drained=True)
+                        keep_residue=False, verdicts_drained=True, named=frozenset(), lossless=False)
     tagged = {a[1] for a in plan_orphans["actions"] if a[0] == "tag"}
     _check("orphans scope tags only unmerged tips",
            archive_tag("handoff/x") in tagged and
@@ -1518,14 +1598,14 @@ def self_test() -> int:
 
     # --archive-scope none deletes nothing (the unarchived tip is un-undoable)
     plan_none = plan(refs, prs, reachable, archive_scope="none",
-                     keep_residue=False, verdicts_drained=True)
+                     keep_residue=False, verdicts_drained=True, named=frozenset(), lossless=False)
     _check("archive-scope none deletes nothing",
            not any(a[0] == "delete" for a in plan_none["actions"]), results)
 
     # --keep-residue keeps the residue
     refs2 = dict(refs, **{"verdict/1": orphan_sha})
     plan_keep = plan(refs2, prs, reachable, archive_scope="all",
-                     keep_residue=True, verdicts_drained=True)
+                     keep_residue=True, verdicts_drained=True, named=frozenset(), lossless=False)
     _check("keep-residue keeps a no-PR ref",
            "verdict/1" not in {a[1] for a in plan_keep["actions"]}, results)
 
@@ -1541,7 +1621,7 @@ def self_test() -> int:
     _check("null: a probe/ ref (cloud_relay's) is not the ci-probe family",
            classify("probe/a", orphan_sha, {}, reachable) == RESIDUE_NONE, results)
     plan_probe = plan({"ci-probe/a": orphan_sha, "ci-probe/b": orphan_sha}, {"ci-probe/b": {"open": [4]}},
-                      reachable, archive_scope="all", keep_residue=True, verdicts_drained=False)
+                      reachable, archive_scope="all", keep_residue=True, verdicts_drained=False, named=frozenset(), lossless=False)
     _check("the planner deletes the closed probe ref untagged and keeps the open one, even with --keep-residue",
            plan_probe["actions"] == [("delete", "ci-probe/a", orphan_sha)], results)
 
@@ -1549,7 +1629,7 @@ def self_test() -> int:
     raised = False
     try:
         plan({"verdict/1": orphan_sha}, {}, reachable, archive_scope="all",
-             keep_residue=False, verdicts_drained=False)
+             keep_residue=False, verdicts_drained=False, named=frozenset(), lossless=False)
     except ValueError:
         raised = True
     _check("refuses an undrained verdict ref", raised, results)
@@ -1561,7 +1641,7 @@ def self_test() -> int:
     raised = False
     try:
         plan({"main": main_sha}, {}, reachable, archive_scope="all",
-             keep_residue=False, verdicts_drained=True)
+             keep_residue=False, verdicts_drained=True, named=frozenset(), lossless=False)
     except ValueError:
         raised = True
     finally:
@@ -1573,17 +1653,18 @@ def self_test() -> int:
     raised = ""
     try:
         plan({leaky: orphan_sha}, {}, reachable, archive_scope="all",
-             keep_residue=False, verdicts_drained=True)
+             keep_residue=False, verdicts_drained=True, named=frozenset(), lossless=False)
     except ValueError as e:
         raised = str(e)
     _check("refuses an archive tag naming a host path, without echoing it",
            "#2310" in raised and leaky not in raised, results)
     _check("and plans the same tip under a clean name (the null control)",
            plan({"wip-sync/ext-x-0123abcd": orphan_sha}, {}, reachable, archive_scope="all",
-                keep_residue=False, verdicts_drained=True)["tags"] == 1, results)
+                keep_residue=False, verdicts_drained=True, named=frozenset(), lossless=False)["tags"] == 1, results)
 
     _self_test_keeps(results)
     _self_test_lossless(results)
+    _self_test_cli(results)
     _self_test_git(results)
     _self_test_receipts(results)
 
@@ -1669,7 +1750,7 @@ def main(argv: list) -> int:
     try:
         if args.topic:
             p = plan_topic(refs, index_prs(prs_list), args.topic, args.main,
-                           main_reachable)
+                           main_reachable, named=named)
         else:
             p = plan(refs, index_prs(prs_list), main_reachable,
                      archive_scope=args.archive_scope,

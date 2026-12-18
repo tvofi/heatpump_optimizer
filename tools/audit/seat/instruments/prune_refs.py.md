@@ -34,9 +34,13 @@
   main, or a pull request from it merged or closed and
   `git merge-tree --write-tree main <tip>` returns main's own tree. Every
   other ref is kept as `keep-unproven-unmerged`; it requires `--roster-file`.
-  In every mode a ref an open pull request names (head, base, a body token)
-  or a live roster group names (`branch_of`, a token of its record) is kept as
-  `keep-named-by-open-pr-or-group`. The text output ends with one line per
+  A ref an open pull request names (head, base, a body token) or a live
+  roster group names (`branch_of`, a token of its record) is kept as
+  `keep-named-by-open-pr-or-group` by every planner: `plan` takes `named` and
+  `lossless` with no default, so the default and `--lossless` arms,
+  `closeout.py`'s ref step (always lossless) and `--topic` (refused whole when
+  a topic ref is named) each state both. `--prepr-receipts` deletes only
+  `refs/prepr-receipts/*`, never a branch. The text output ends with one line per
   family: its refs, its deletions and each keep rule's count. The closeout
   dry run is `prune_refs.py --lossless --dry-run --roster-file <roster>
   --prs-file <prs.json>`, its PR file carrying `state`, `headRefName`,
