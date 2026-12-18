@@ -4759,6 +4759,8 @@ R.check(
 # 1.20 over the tank-flow space_cop 2.566 is 0.468 (wood cheaper), over the
 # outdoor-only COP 2.625 it is 0.457 (pump cheaper). With no valve the two COPs
 # are one and wood is cheaper nowhere (null control).
+from types import SimpleNamespace as _NS_P6  # noqa: E402
+
 _P6_WOOD = {"wood_tank_top_entity": "sensor.wood_tank_top", "external_heat_detection_enabled": True,
             "wood_type": "mixed", "wood_packing": "packed", "wood_price_sek_m3": 589.05,
             "wood_furnace_efficiency": 75.0}
@@ -4826,6 +4828,20 @@ for _mode in ("manual", "smart_read", "smart_write", "none"):
                 if (len(_sp) != 4 or _wf.get("ready") is not _wood or _wf.get("cheaper_hour_count") != _want_n
                         or _hw != _want_hw):
                     _p6_bad[(_mode, any(_dhw), _wood, _der)] = (_sp, _hw, _wf.get("ready"), _wf.get("cheaper_hour_count"))
+
+# The draw read's edges. A non-finite draw is 0 kW, which keeps factor 1 at a
+# 0.5-3 kW band (1 kW would read 0.96 at derate 0.1). A plan that published no
+# COP list (None) prices nothing, with or without a part-load law.
+_p6_tp = _p3c_tm.ThermalParameters(min_electrical_power=0.5, max_electrical_power=3.0, cop_partload_derate=0.1)
+_p6_nan = _NS_P6(space_cop=[3.0], power_schedule=[float("nan")], dhw_cop=None, dhw_power_schedule=None)
+_p6_edges = [_hpr.space_heat_cops(_p6_nan, _p6_tp, _p3c_tm.partload_factor),
+             _hpr.dhw_heat_cops(_p6_nan, _p6_tp, _p3c_tm.partload_factor), _hpr.dhw_heat_cops(_p6_nan, _p6_tp, None)]
+R.check(
+    "a non-finite draw prices at 0 kW (factor 1, the bare COP 3.0), and a plan with no COP list prices nothing "
+    "with or without the part-load law",
+    _p6_edges == [[3.0], [], []],
+    repr(_p6_edges),
+)
 R.check(
     "D12 P6 matrix: valve mode (manual, smart_read, smart_write, none) x hot water x wood x derate: the wood "
     "advisor counts the running steps the chart prices above wood, and the hot-water price is dhw_cop at "
