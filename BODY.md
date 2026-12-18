@@ -17,6 +17,8 @@
 
 ## Head
 
+`c61608198765ebd96a7cc877d91595376959d3d8` is this PR's head, unchanged: its code was already in it and main merged cleanly, so the orchestrator's script set this body without a push.
+
 Measured at 97ee8f2163cd2a0c2aff1f73569a747cb3d3c786, cut from origin/main 2d8a4d093dd1c80de57d256f61254b739e57fd56. Local figures were taken 2026-12-17 between 11:45Z and 15:00Z on a 4-CPU container (`nproc` 4).
 
 ## Mutation proof
@@ -64,7 +66,15 @@ The diff adds no `.py` line outside `tests/`, so `prepr.sh`'s mutant draw is emp
 
 ## Red checks
 
-none
+- `governance / policy-docs` (head 46536c96, run 50083157063): "REFUSED: 1 file(s) a workflow executes or loads carry no CODEOWNERS owner; own each above, or restore it from the base before every PR-reachable job runs it, or the pull request can change the check it is graded by (#1515)", listing `UNCOVERED tests/coverage_ratchet.py`. Cause: the log's own: a script the workflow executes, `tests/coverage_ratchet.py`, had no CODEOWNERS owner and was not restored from the base. Introduced on this branch by its `tests.yml` change; commit c528b77b ("refuse a missing artifact after the pinned grader, not before it") edited `tests.yml` again, and the check is green at the head. Cheaper detector: `python3 -I dev/audit/rounds/round6/D11/fix/codeowners_gap.py --check` run locally after any `.github/workflows/` edit; standing cost about 2 s (its CI step ran 15:05:37 to 15:05:39) plus one line in the fixer's pre-handoff list.
+- `tests / fast (3.14, 3/4)` (head 46536c96, run 50083157063): "FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE tests/entities.py: long units 405 -> 406; new: \"The lanes' shared queue (R11): under four lanes every script of the ...\"; REFUSE scope total: long units 2259 -> 2260]", `>>> FAILED: python3 tests/doc_claims.py`. Cause: a comment this PR added to `tests/entities.py` held a sentence over 40 words. Introduced and fixed on this branch: commit c528b77b edited `tests/entities.py`, and the shard is green at the head. Cheaper detector: run `python3 tests/doc_claims.py` locally before handoff; standing cost 266 s on CI (its measured wall), once per handoff.
+- `tests / nightly-status` (head 46536c96 and head c6160819): "NIGHTLY FAILED: mutation-ledger-plan, mutation-ledger-push, slow failed last night." Cause: the job grades main's nightly lanes (`mutation-ledger-plan`, `mutation-ledger-push`, `slow`), not this diff. Finding: no cheaper detector exists for this pull request, since the failure is not in its diff; it stays red until the nightly lanes pass on main.
+- `code-scanning alert 78 (py/redos)`: open on `refs/heads/main` before this branch and in no file this diff touches; this PR did not cause it. #4335 (R11-HOTFIX-CODESCAN) closes it. The cheaper detector: the same CodeQL query runs only in CI's CodeQL workflow; a local run needs the CodeQL CLI and a database build, minutes per push. Carry: R11-HOTFIX-CODESCAN
+- `code-scanning alert 80 (py/redos)`: open on `refs/heads/main` before this branch and in no file this diff touches; this PR did not cause it. #4335 (R11-HOTFIX-CODESCAN) closes it. The cheaper detector: the same CodeQL query runs only in CI's CodeQL workflow; a local run needs the CodeQL CLI and a database build, minutes per push. Carry: R11-HOTFIX-CODESCAN
+- `code-scanning alert 81 (py/redos)`: open on `refs/heads/main` before this branch and in no file this diff touches; this PR did not cause it. #4335 (R11-HOTFIX-CODESCAN) closes it. The cheaper detector: the same CodeQL query runs only in CI's CodeQL workflow; a local run needs the CodeQL CLI and a database build, minutes per push. Carry: R11-HOTFIX-CODESCAN
+- `code-scanning alert 82 (py/redos)`: open on `refs/heads/main` before this branch and in no file this diff touches; this PR did not cause it. #4335 (R11-HOTFIX-CODESCAN) closes it. The cheaper detector: the same CodeQL query runs only in CI's CodeQL workflow; a local run needs the CodeQL CLI and a database build, minutes per push. Carry: R11-HOTFIX-CODESCAN
+- `code-scanning alert 83 (py/incomplete-url-substring-sanitization)`: open on `refs/heads/main` before this branch and in no file this diff touches; this PR did not cause it. #4335 (R11-HOTFIX-CODESCAN) closes it. The cheaper detector: the same CodeQL query runs only in CI's CodeQL workflow; a local run needs the CodeQL CLI and a database build, minutes per push. Carry: R11-HOTFIX-CODESCAN
+- `pr-contract / pr-contract` (head c6160819, runs at 2026-12-17T23:38Z and 2026-12-18T02:04Z): "check `governance / policy-docs` is red and `## Red checks` does not name it", then the same for `code-scanning alert 78 (py/redos)`. Cause: this body lacked those lines at the time; both are named above now, and the later pr-contract run at this head passed. The cheaper detector exists: `node tools/policy/policy_lint.mjs --pr-body` run before the body push, which open_pr.sh and update_pr.sh already run; this red came from alerts and reds that arrived after the push. Carry: dismissed: answered here, no action owed
 
 ## Forward-carry
 
@@ -80,3 +90,6 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
+
+
