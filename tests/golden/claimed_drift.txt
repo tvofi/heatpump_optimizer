@@ -65,14 +65,12 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.4.16
+# claims-for: 10.4.17
+config_flow  # role-slot pickers widened to the slot's domains; room thermometer filters reordered
 #
-# v10.4.16: scenario savings, topology role slots and a faster start-up. The stamp empties the list; the
+# v10.4.17: room-side heat sources, consolidated settings menu, card startup loading, legionella, monthly savings and unload fixes. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-config_flow  # role-slot pickers widened to the slot's domains; room thermometer filters reordered
-legionella_due  # R11 legionella block: dhw_reasons[0] dhw_preheat -> legionella, the cycle's run-up carries its reason
-legionella_due_low_setpoint  # R11 legionella block: dhw_reasons[0] dhw_preheat -> legionella, the cycle's run-up carries its reason
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
