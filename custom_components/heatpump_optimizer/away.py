@@ -242,18 +242,19 @@ def watch_away_inputs(
     }
     for entity_id, read in reads.items():
         if entity_id:
-            on_unload(_watch(hass, entity_id, read, refresh))
+            on_unload(_watch(hass, entry, entity_id, read, refresh))
 
 
 def _watch(
-    hass: Any, entity_id: str, read: Callable[[str, Any], object],
+    hass: Any, entry: Any, entity_id: str, read: Callable[[str, Any], object],
     refresh: Callable[[], Awaitable[None]],
 ) -> Callable[[], None]:
     @callback
     def _changed(event: Any) -> None:
         data = getattr(event, "data", {})
         if read(entity_id, data.get("old_state")) != read(entity_id, data.get("new_state")):
-            hass.async_create_task(refresh())
+            # A background task: Home Assistant's start-up never waits on the solve it runs.
+            entry.async_create_background_task(hass, refresh(), name="heatpump_optimizer_away_refresh")
 
     return async_track_state_change_event(hass, [entity_id], _changed)
 

@@ -217,6 +217,7 @@ class DisinfectionSwitch(TypedDict, total=False):
     state: bool | None
     turned_on_by_optimizer: bool
     write_failed: bool
+    reverted: bool
 
 
 class InputProblem(TypedDict, total=False):
@@ -311,6 +312,16 @@ class SavingsMonth(TypedDict, total=False):
     # With wood configured, ``wood_fuel.saving_wood_cost``'s answer for the
     # row: "not_counted" where the month holds unpriced wood hours.
     saving_wood_cost: NotRequired[str]
+    # Opt-in counterfactual Scenario savings (R11-OWNER-SCENARIO-SAVINGS); absent when off.
+    scenario_baseline_sek: NotRequired[float | None]
+    scenario_actual_sek: NotRequired[float | None]
+    scenario_savings_sek: NotRequired[float | None]
+    scenario_savings_pct: NotRequired[float | None]
+    scenario_coverage: NotRequired[float]
+    scenario_estimated: NotRequired[bool]
+    scenario_other_basis: NotRequired[bool]
+    # On a hybrid month, "not_counted" where any hybrid heat/price was unpriced.
+    saving_hybrid_cost: NotRequired[str]
 
 
 class NarrativeItem(TypedDict):
@@ -810,6 +821,9 @@ class AssemblerSlice(TypedDict, total=False):
     # where not estimable (``wood_fuel.wood_fuel_price``); absent without wood.
     wood_fuel_sek_per_kwh: NotRequired[float | None]
     manual_plan: ManualPlan
+    # Only on the setup-time refresh's payload (``solve_gate.mark_first_solve_pending``).
+    first_solve_pending_since: NotRequired[datetime]
+    first_solve_pending_bound_s: NotRequired[float]
 
 
 class PlanSettingsView(TypedDict, total=False):
@@ -927,6 +941,13 @@ class MeasurementView(TypedDict, total=False):
     measured_heat_output_kw: float | None
 
 
+class ScenarioSavings(TypedDict):
+    source: str
+    template: str
+    label: str
+    status: str
+
+
 class GridView(TypedDict, total=False):
     current_price: float | None
     recent_kwh_price: float | None
@@ -950,6 +971,7 @@ class GridView(TypedDict, total=False):
     pv_enabled: bool
     pv: Pv
     savings_months: list[SavingsMonth]
+    scenario_savings: ScenarioSavings
     # R9-UX-6: every receipt kept, oldest first (ledger.freeze_month_report),
     # and yesterday's plan against what was measured (AccuracyTracker.replay).
     receipts: list[dict[str, object]]

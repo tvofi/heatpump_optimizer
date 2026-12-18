@@ -1,5 +1,5 @@
 <!-- `pr-contract` requires every heading below; each but the licence is content
-or an explicit `n/a: <reason>`. Run `tools/pr/prepr.sh <this body>` first. -->
+or an explicit `n/a: <reason>`; a Friction line is `<policy file>: <unclear|contradiction|unenforced|stale|cost>: <evidence> Carry: <dest>`. Run `tools/pr/prepr.sh <this body>` first. -->
 
 Why this change, and what it measures.
 
@@ -34,7 +34,7 @@ the cheaper detector and its standing cost, or the finding that none exists.
 
 ## Friction
 
-`none`, or one line per event: `<rule_id>: <unclear|contradiction|unenforced|stale|cost>: <evidence> Carry: <dest>`.
+`none`
 
 ## Contribution licence
 

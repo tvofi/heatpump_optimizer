@@ -25,6 +25,7 @@ from weakref import WeakKeyDictionary
 
 import numpy as np
 
+from . import heat_price
 from .const import (
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
     CONF_HYBRID_SOURCE_CAPACITY_KW,
@@ -36,16 +37,18 @@ from .const import (
     CONF_HYBRID_SOURCE_OWNS_DHW,
     CONF_TOPOLOGY_LAYOUT,
     DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+    HYBRID_SOURCE,
     TOPOLOGY_NO_VALVE,
     TOPOLOGY_SLAB_SHUNT,
     TOPOLOGY_TWO_TANK_4WAY,
     TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
+    finite_float,
 )
 from .inputs import UNBOUNDED
 from .payload import HybridSource, HybridSourceView, SpaceForecastStep
 from .thermal_model import ThermalParameters, partload_factor
 from .valve_store import SecondSource, SourceStep
-from .wood_fuel import cheaper_steps, derated_cops, plan_partload, wood_furnace_on
+from .wood_fuel import cheaper_steps, wood_furnace_on
 
 #: D7: the series lift is modelled on ``single_tank_valve`` only; each other
 #: layout is refused with its own error key. ``slab_shunt`` never resolves (the
@@ -117,10 +120,13 @@ _FLAGS: WeakKeyDictionary[Any, HybridFlags] = WeakKeyDictionary()
 class Observed:
     """What the coordinator last read for the mode: the availability entity's
     reading at the last solve, and the executed interval's modelled source kWh
-    and store charge kWh from its replay (``None``: not replayed)."""
+    and store charge kWh from its replay (``None``: not replayed). ``settled`` is
+    the same for the interval the settlement closes, replayed whatever the fabric
+    learners' gates, under the source its settlement opened with; read once."""
 
     reading: Any = None
     interval: tuple[float, float] | None = None
+    settled: tuple[float, float] | None = None
 
 
 _DEFAULT_OBSERVED = Observed()
@@ -167,6 +173,13 @@ def observe(coord: Any, **fields: Any) -> None:
     _OBSERVED[coord] = replace(observed(coord), **fields)
 
 
+def take_settled(coord: Any) -> tuple[float, float] | None:
+    """``coord``'s settled interval replay, cleared: booked once, so a cycle that replays none settles none."""
+    settled = observed(coord).settled
+    observe(coord, settled=None)
+    return settled
+
+
 def refusal(config: Mapping[str, Any] | None) -> str | None:
     """D7: why a configured mode cannot run on this plant, as an error key; ``None`` where it can.
 
@@ -178,6 +191,23 @@ def refusal(config: Mapping[str, Any] | None) -> str | None:
     drawn = config.get(CONF_TOPOLOGY_LAYOUT)
     layout = drawn if drawn == TOPOLOGY_SLAB_SHUNT else ThermalParameters.from_config(dict(config)).topology_layout
     return _LAYOUT_REFUSALS.get(layout) or (REFUSED_WITH_WOOD if wood_furnace_on(config) else None)
+
+
+def setup_summary(config: Mapping[str, Any], label: str) -> dict[str, Any]:
+    """The configured mode as ``topology.describe_setup`` publishes it, under ``label``."""
+    refuse = refusal(config)
+    return {
+        "label": label,
+        "modelled": refuse is None,
+        "refusal": refuse,
+        "owns_dhw": bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),
+        "cost": finite_float(config.get(CONF_HYBRID_SOURCE_COST)),
+        "cost_entity": config.get(CONF_HYBRID_SOURCE_COST_ENTITY) or None,
+        "availability_entity": config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) or None,
+        "capacity_kw": finite_float(config.get(CONF_HYBRID_SOURCE_CAPACITY_KW)) or 0.0,
+        "hold_temp_c": finite_float(config.get(CONF_HYBRID_SOURCE_HOLD_TEMP)) or 0.0,
+        "design_spread_k": finite_float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD)) or DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+    }
 
 
 def offered(config: Mapping[str, Any] | None) -> TypeGuard[Mapping[str, Any]]:
@@ -204,10 +234,38 @@ def source_step(config: Mapping[str, Any] | None, flags: HybridFlags, reading: A
     """The source as the kernel takes it; ``None`` unless :func:`offered` and available on ``reading``."""
     if not offered(config) or _reason(config, flags, cooling, reading) is not None:
         return None
+    return _available_step(config)
+
+
+def settlement_step(config: Mapping[str, Any] | None, pending: Mapping[str, Any] | None) -> SourceStep | None:
+    """The source an interval's settlement opened with (:func:`pending_settlement`): its step where
+    available and priced then, ``None`` where the snapshot books no replayed kWh."""
+    if not offered(config) or not pending or not pending.get("hybrid_basis"):
+        return None
+    if pending.get("hybrid_reason") is not None or pending.get("hybrid_cost") is None:
+        return None
+    return _available_step(config)
+
+
+def _available_step(config: Mapping[str, Any]) -> SourceStep:
     capacity, hold = (_finite(config.get(key, 0.0)) or 0.0 for key in (CONF_HYBRID_SOURCE_CAPACITY_KW,
                                                                       CONF_HYBRID_SOURCE_HOLD_TEMP))
     return SourceStep(capacity if capacity > 0.0 else math.inf, hold if hold > 0.0 else None,
                       float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K)))
+
+
+def _read_inputs(config: Mapping[str, Any], reader: Any) -> tuple[Any, float | None]:
+    avail, priced = config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY), config.get(CONF_HYBRID_SOURCE_COST_ENTITY)
+    reading = reader.read_bool(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, max_age_minutes=UNBOUNDED) if avail else None
+    cost = cost_per_kwh(config, reader.read(CONF_HYBRID_SOURCE_COST_ENTITY) if priced else None)
+    return reading, cost
+
+
+def _reading_reason(config: Mapping[str, Any], flags: HybridFlags, reading: Any, *, cooling: bool) -> str | None:
+    mapped = bool(config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY))
+    state = None if reading is None or not reading.ok else reading.flag
+    stale = False if reading is None else bool(reading.stale)
+    return availability_reason(flags, cooling=cooling, mapped=mapped, state=state, stale=stale)
 
 
 def forecast(config: Mapping[str, Any], flags: HybridFlags, reader: Any, n_steps: int, *,
@@ -218,15 +276,48 @@ def forecast(config: Mapping[str, Any], flags: HybridFlags, reader: Any, n_steps
     its age is no staleness, as the fault flag's is not."""
     if not configured(config):
         return {}, None
-    avail, priced = config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY), config.get(CONF_HYBRID_SOURCE_COST_ENTITY)
-    reading = reader.read_bool(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, max_age_minutes=UNBOUNDED) if avail else None
-    cost = cost_per_kwh(config, reader.read(CONF_HYBRID_SOURCE_COST_ENTITY) if priced else None)
+    reading, cost = _read_inputs(config, reader)
     step = source_step(config, flags, reading, cooling=cooling)
     if step is None or cost is None:
         return {}, reading
     return {"second_source": SecondSource(capacity_kw=np.full(n_steps, step.capacity_kw),
                                           hold_temp_c=step.hold_temp_c, design_spread_k=step.design_spread_k),
             "source_cost": np.full(n_steps, cost)}, reading
+
+
+def pending_settlement(
+    config: Mapping[str, Any], flags: HybridFlags, reader: Any, *, cooling: bool,
+) -> dict[str, Any]:
+    """Capture interval-start hybrid availability reason, fuel price, and basis for settlement."""
+    if not offered(config):
+        return {}
+    reading, cost = _read_inputs(config, reader)
+    return {
+        "hybrid_basis": True,
+        "hybrid_reason": _reading_reason(config, flags, reading, cooling=cooling),
+        "hybrid_cost": cost,
+    }
+
+
+def settled_snapshot(
+    config: Mapping[str, Any],
+    pending: Mapping[str, Any],
+    interval: tuple[float, float] | None,
+    dt_h: float,
+) -> dict[str, Any]:
+    """Turn interval-start capture and replayed ``(source_kwh, charged_kwh)`` into ledger snapshot."""
+    if not offered(config):
+        return {}
+    reason = pending.get("hybrid_reason")
+    if reason in (REASON_DISABLED, REASON_OFF, REASON_COOLING):
+        return {"hybrid_basis": True}
+    cost = pending.get("hybrid_cost")
+    if reason is not None or interval is None or dt_h <= 0.0:
+        return {"hybrid_basis": True, "fuel": {HYBRID_SOURCE: [None, cost]}}
+    source_kwh = interval[0]
+    if source_kwh <= 0.0:
+        return {"hybrid_basis": True}
+    return {"hybrid_basis": True, "fuel": {HYBRID_SOURCE: [source_kwh / dt_h, cost]}}
 
 
 def replay_kwh(step: Callable[..., Any], model: Any, *args: Any) -> tuple[float, float]:
@@ -312,22 +403,6 @@ def comparison_cost(
     return round(cost, 3) if cost is not None else None
 
 
-def _cops_at_tank(
-    result: Any, thermal_model: Any, humidity_of: Sequence[float | None] | None,
-) -> list[float]:
-    """Per-step pump COP at the planned tank temperature (not multiplied by watch lift)."""
-    outdoor, tank_temps = list(result.outdoor_temps or ()), list(result.buffer_temp_trajectory or ())
-    hum = list(humidity_of) if humidity_of is not None else [None] * len(outdoor)
-    out: list[float] = []
-    for i, temp in enumerate(outdoor):
-        try:
-            flow = float(tank_temps[i]) if i < len(tank_temps) and tank_temps[i] is not None else None
-            out.append(_finite(thermal_model.compute_cop(float(temp), humidity=hum[i] if i < len(hum) else None, flow_temp=flow)) or 0.0)
-        except (TypeError, ValueError):
-            out.append(0.0)
-    return out
-
-
 def _freeze_reason(
     space_frozen: bool, refuse: str | None, avail_reason: str | None, interval: Any,
 ) -> str | None:
@@ -368,15 +443,15 @@ def _fuel_cost(result: Any, cost: float | None, avail_reason: str | None) -> flo
 
 
 def _plan_metrics(
-    cost: float | None, result: Any, thermal_params: Any, thermal_model: Any,
+    cost: float | None, result: Any, thermal_params: Any,
     *, cooling: bool, partload_at: Callable[[Any, float], float] | None,
-    dt_hours: float, humidity_of: Sequence[float | None] | None, avail_reason: str | None,
+    dt_hours: float, avail_reason: str | None,
 ) -> HybridSource:
     prices = list(result.prices or ())
     runs = list(result.heat_pump_on_schedule or ())
     sched = list(result.source_kw_schedule or ())
     p_sched = list(result.power_schedule or ())
-    cops = derated_cops(_cops_at_tank(result, thermal_model, humidity_of), plan_partload(thermal_params, result, partload_at))
+    cops = heat_price.space_heat_cops(result, thermal_params, partload_at)
     pump_heat_cost = _pump_heat_costs(prices, cops, cooling)
     cheap = cheaper_steps(cost, prices, cops, runs) if (cost is not None and not cooling) else []
     planned_source_kwh = sum(float(x) for x in sched) * dt_hours
@@ -408,7 +483,7 @@ def _view_status(
 
 def view_from_parts(
     config: Mapping[str, Any] | None, *, flags: HybridFlags, observed_state: Observed,
-    cost_reading: Any = None, thermal_params: Any, thermal_model: Any, result: Any,
+    cost_reading: Any = None, thermal_params: Any, result: Any,
     cooling: bool = False, dt_hours: float = 0.25,
 ) -> HybridSource:
     """D9/D7 diagnostic payload block; empty when hybrid mode is unconfigured."""
@@ -422,8 +497,8 @@ def view_from_parts(
     space_frozen = bool(facts.get("hybrid_source"))
     metrics: HybridSource = (
         _plan_metrics(
-            cost, result, thermal_params, thermal_model, cooling=cooling,
-            partload_at=partload_factor, dt_hours=dt_hours, humidity_of=None,
+            cost, result, thermal_params, cooling=cooling,
+            partload_at=partload_factor, dt_hours=dt_hours,
             avail_reason=avail_reason,
         )
         if result is not None and refuse is None
@@ -461,7 +536,7 @@ def step_price_field(
 
 def coordinator_payload(
     config: Mapping[str, Any] | None, *, flags: HybridFlags, observed_state: Observed,
-    reader_of: Callable[[], Any], thermal_params: Any, thermal_model: Any,
+    reader_of: Callable[[], Any], thermal_params: Any,
     result: Any, cooling: bool = False, dt_hours: float = 0.25,
 ) -> HybridSourceView:
     """Optional ``hybrid_source`` payload dict entry for coordinator data dicts."""
@@ -471,7 +546,7 @@ def coordinator_payload(
                if config.get(CONF_HYBRID_SOURCE_COST_ENTITY) else None)
     return {"hybrid_source": view_from_parts(
         config, flags=flags, observed_state=observed_state, cost_reading=cost_rd,
-        thermal_params=thermal_params, thermal_model=thermal_model, result=result,
+        thermal_params=thermal_params, result=result,
         cooling=cooling, dt_hours=dt_hours,
     )}
 

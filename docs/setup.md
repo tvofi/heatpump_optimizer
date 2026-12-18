@@ -144,6 +144,7 @@ answers of the whole flow.*
 | Tibber API token | Required only when the source is Tibber. Checked against Tibber before the flow continues — a network failure is reported as a connection problem, not as a bad token. |
 | Price sensor (Nord Pool or similar) | Required only when the source is an entity. |
 | Weather forecast | Required. Where the outdoor temperature, wind and rain forecast comes from. |
+| Configure optional scenario savings | Optional. When checked, inserts a `scenario_savings` step right after Screen 1 to configure counterfactual scenario comparisons (does not affect optimization or primary ledgers). |
 
 ## Screen 2 · Optional sensors
 
@@ -162,28 +163,34 @@ optimizer trusts its own model of the room, which drifts over time.
 ## The choice: three ways to finish
 
 After the two required screens the flow asks **Finish setup now?** — a menu
-with three answers:
+with up to five answers (Quick setup and both AI setup assistant entries are
+offered only until the house has been described, and the AI Task entry only when
+an AI Task entity can generate data):
 
 ![The finish-setup menu: Quick setup (recommended), Continue setup, Finish setup now](img/setup/03-menu.png)
 
-*Three answers, all of which end with a working entry.*
+*Every answer ends with a working entry; the AI setup assistant pre-fills Quick setup first.*
 
 | Menu entry | What it does |
 |---|---|
 | **Quick setup (recommended)** | One page of questions about the house, then a page where you can pick the heat pump's device and check the settings read from its entities (leave it empty to skip). See [below](#quick-setup-recommended). |
 | **AI setup assistant** | Copy a redacted setup prompt/brief into an external AI assistant and paste its `hpo-suggest/1` JSON reply to pre-fill **Quick setup** with suggested values. Suggestions may be wrong, you review every value before saving, only the anonymized brief leaves Home Assistant to whichever assistant you paste it into, and comfort and hot-water temperatures are never proposed. |
+| **AI setup assistant with an AI Task entity** | Shown only when Home Assistant has an AI Task entity that supports Generate data. Pick it instead of pasting and its reply pre-fills **Quick setup**. Suggestions may be wrong and you review every value before saving. Home Assistant sends the prompt shown and the description you type to that entity; its provider, or your own local model, receives it and applies its own retention. The entity must honour a structured output, and each request has a 60-second limit. |
 | **Continue setup** | The full wizard: temperatures, the building, the heat pump, hot water, weather sensitivity. See [below](#continue-setup--the-full-wizard). |
 | **Finish setup now** | Go straight to the review screen, then create the entry with shipped defaults; refine everything later in Options. |
 
 As cited capability guidance (estimated, not a measured floor in this repository): any assistant capable of emitting one `hpo-suggest/1` JSON object works for copy and paste; for self-hosted or local models, aim for at least an 8k-token context window (sized for the 12 kB prompt-plus-brief cap at an estimated ~3 bytes per token) and roughly ~7B-parameter class or larger for reliable JSON schema adherence.
+
+### AI setup assistant via an entity
+
+The menu entry **AI setup assistant with an AI Task entity** (above) opens this screen; its fields are listed in [the configuration reference](configuration.md#ai-setup-assistant-via-an-entity).
 
 Two things worth knowing about this menu:
 
 - **It belongs to adding a new entry, and Quick setup also to changing one.**
   The menu itself appears only while setting the integration up, but the
   Quick setup questions are also reachable afterwards: open the integration
-  and choose **Configure**, where **Quick setup** is the last of the ten
-  pages on the first menu, just above **Advanced settings**. It asks the same questions over the entry's existing settings,
+  and choose **Configure**, where **System overview & setup → Quick setup** is the second page of the first group. It asks the same questions over the entry's existing settings,
   each pre-filled with the entry's own recorded answer: change an answer and
   submit, and the thermal model is re-derived from the questionnaire;
   submit without changing anything and nothing is written. The device
@@ -313,10 +320,10 @@ defaults once you confirm one last overview of what will be created:
 on purpose — it is a sensor this setup could use and does not have.*
 
 Everything the overview shows can be changed afterwards: open the integration
-and choose **Configure**, which presents the 28 options pages described in
+and choose **Configure**, which presents the 29 options pages described in
 [configuration.md](configuration.md#changing-settings-later) — with **Quick
 setup** among the everyday pages, for an install that wants to answer the
-house questions now, and **AI setup assistant** under **Advanced settings** — and the
+house questions now, and **System overview & setup → AI setup assistant** — and the
 [README](../README.md#changing-settings-after-setup).
 
 ## Already have an entry?
@@ -326,8 +333,7 @@ The setup flow — including the finish-setup menu — runs when an entry is
 
 - **Configure** (Options) re-opens the settings pages: sensors, the building
   and questionnaire, hot water, tariffs, learning — everything the wizard
-  asked and more, one page at a time. **Quick setup** is here too, on the
-  first menu: the same house questions as at setup, each pre-filled with
+  asked and more, one page at a time. **System overview & setup → Quick setup** is here too: the same house questions as at setup, each pre-filled with
   the entry's own recorded answer — change one and submit to re-derive the
   thermal model, or submit untouched and nothing is written.
 - **Reconfigure** re-opens just the first screen — a rotated token, a renamed

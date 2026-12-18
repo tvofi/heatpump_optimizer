@@ -39,125 +39,51 @@ class _ShowFormParent(Protocol):
     ) -> ConfigFlowResult: ...
 
 from .const import (
-    FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION,
-    CONF_TIBBER_TOKEN, CONF_PRICE_SOURCE, CONF_PRICE_ENTITY, CONF_PRICE_VAT, CONF_PRICE_SURCHARGE,
-    DEFAULT_PRICE_SOURCE, DEFAULT_PRICE_VAT, DEFAULT_PRICE_SURCHARGE, PRICE_SOURCE_ENTITY, PRICE_SOURCES,
-    CONF_WEATHER_ENTITY, CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY,
-    CONF_HEAT_PUMP_SWITCH_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_DEFROST_ENTITY,
-    CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_HEAT_PUMP_FAULT_ENTITY, CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
-    FAULT_TEXT_ENTITIES_MAX, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, CONF_HEAT_PUMP_DUTY_ENTITY,
-    CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
-    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
-    CONF_SOLAR_RADIATION_ENTITY, CONF_SOLAR_FORECAST_SOURCE, CONF_SOLAR_LOCATION,
-    DEFAULT_SOLAR_FORECAST_SOURCE, SOLAR_SOURCES, CONF_FLOOR_RETURN_TEMP_ENTITY,
-    CONF_BUFFER_MAX_TEMP, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_ROOM_TEMPERATURE_ENTITIES,
-    CONF_ROOM_LIFT_ENABLED, DEFAULT_ROOM_LIFT_ENABLED,
-    CONF_MIXING_VALVE_MODE, CONF_MIXING_VALVE_TARGET, CONF_MIXING_VALVE_TARGET_ENTITY,
-    CONF_MIXING_VALVE_WRITE_ENTITY, CONF_MIXING_VALVE_WRITE_TARGET_KIND,
+    FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
+    CONF_PRICE_SOURCE, CONF_PRICE_ENTITY, CONF_PRICE_VAT, CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SOURCE,
+    DEFAULT_PRICE_VAT, DEFAULT_PRICE_SURCHARGE, PRICE_SOURCE_ENTITY, PRICE_SOURCES, CONF_WEATHER_ENTITY,
+    CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SWITCH_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY,
+    CONF_HEAT_PUMP_DEFROST_ENTITY, CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_HEAT_PUMP_FAULT_ENTITY,
+    CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, FAULT_TEXT_ENTITIES_MAX, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+    CONF_HEAT_PUMP_DUTY_ENTITY, CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_SOLAR_RADIATION_ENTITY,
+    CONF_SOLAR_FORECAST_SOURCE, CONF_SOLAR_LOCATION, DEFAULT_SOLAR_FORECAST_SOURCE, SOLAR_SOURCES,
+    CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_BUFFER_MAX_TEMP, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_ROOM_TEMPERATURE_ENTITIES,
+    CONF_ROOM_LIFT_ENABLED, DEFAULT_ROOM_LIFT_ENABLED, CONF_MIXING_VALVE_MODE, CONF_MIXING_VALVE_TARGET,
+    CONF_MIXING_VALVE_TARGET_ENTITY, CONF_MIXING_VALVE_WRITE_ENTITY, CONF_MIXING_VALVE_WRITE_TARGET_KIND,
     DEFAULT_BUFFER_MAX_TEMP, DEFAULT_TANK_ROOM_TEMP, DEFAULT_MIXING_VALVE_TARGET,
     DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED,
-    CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY,
-    CONF_ECL110_COMMAND_TOPIC, CONF_ECL110_DISPLACE_SET_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY,
-    CONF_HEAT_CURVE_OFFSET_BAND_K, CONF_HEAT_CURVE_PERSISTENT_BAND_K,
-    CONF_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES,
-    CONF_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY,
-    CONF_HEAT_CURVE_TARGET_KIND,
-    DEFAULT_HEAT_CURVE_OFFSET_BAND_K,
-    DEFAULT_HEAT_CURVE_PERSISTENT_BAND_K,
-    DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES,
-    DEFAULT_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY,
-    DEFAULT_HEAT_CURVE_TARGET_KIND,
-    HEAT_CURVE_KIND_PERSISTENT,
-    HEAT_CURVE_OFFSET_BAND_RANGE_K,
-    HEAT_CURVE_PERSISTENT_BAND_RANGE_K,
-    HEAT_CURVE_PERSISTENT_MIN_DWELL_RANGE_MINUTES,
-    HEAT_CURVE_PERSISTENT_WRITES_PER_DAY_RANGE,
-    HEAT_CURVE_TARGET_KINDS,
-    CONF_ECL110_STATE_TOPIC,
-    CONF_ECL110_QOS,
-    CONF_ECL110_RETAIN,
-    CONF_ECL110_DISPLACE_MIN,
-    CONF_ECL110_DISPLACE_MAX,
-    CONF_ECL110_PID_TIME_CONSTANT,
-    CONF_TARGET_TEMP,
-    CONF_MIN_TEMP,
-    CONF_MAX_TEMP,
-    CONF_COMFORT_TEMP_DAY,
-    CONF_COMFORT_TEMP_NIGHT,
-    CONF_COMFORT_TEMP_DAY_WEEKEND,
-    CONF_COMFORT_TEMP_NIGHT_WEEKEND,
-    CONF_DAY_START_HOUR_WEEKEND,
-    CONF_DAY_END_HOUR_WEEKEND,
-    CONF_HOLIDAY_CALENDAR_ENTITY,
-    CONF_HOLIDAY_DHW_WINDOWS,
-    CONF_HOLIDAY_COMFORT_DAY,
-    CONF_HOLIDAY_COMFORT_NIGHT,
-    CONF_HOLIDAY_DAY_START_HOUR,
-    CONF_HOLIDAY_DAY_END_HOUR,
-    AFTER_SAVE_CLOSE,
-    AFTER_SAVE_MENU,
-    CONF_AFTER_SAVE,
-    COMFORT_TEMP_DAY_SELECTOR_MAX,
-    COMFORT_TEMP_DAY_SELECTOR_MIN,
-    COMFORT_TEMP_NIGHT_SELECTOR_MAX,
-    COMFORT_TEMP_NIGHT_SELECTOR_MIN,
-    CONF_DAY_START_HOUR,
-    CONF_DAY_END_HOUR,
-    CONF_HOUSE_THERMAL_MASS,
-    CONF_HOUSE_HEAT_LOSS_COEFFICIENT,
-    CONF_SLAB_THERMAL_MASS,
-    CONF_SLAB_HEAT_TRANSFER,
-    CONF_HEAT_PUMP_COP_NOMINAL,
-    CONF_COP_ENTITY,
-    CONF_COP_LEARNING_ENABLED,
-    CONF_COP_MAP,
-    CONF_COP_SEES_DHW,
-    CONF_COP_SOURCE,
-    DEFAULT_COP_LEARNING_ENABLED,
-    CONF_COP_MAP_INCLUDES_DEFROST,
-    DEFAULT_COP_MAP,
-    DEFAULT_COP_MAP_INCLUDES_DEFROST,
-    CONF_HEAT_PUMP_MAX_POWER,
-    CONF_HEAT_PUMP_MIN_POWER,
-    CONF_HEAT_PUMP_COP_PARTLOAD_DERATE,
-    CONF_UPPER_FLOOR_THERMAL_MASS,
-    CONF_LOWER_FLOOR_THERMAL_MASS,
-    CONF_UPPER_FLOOR_HEAT_LOSS,
-    CONF_LOWER_FLOOR_HEAT_LOSS,
-    CONF_INTER_ZONE_TRANSFER,
-    CONF_RADIATOR_POWER_FRACTION,
-    CONF_UPPER_FLOOR_AREA_RATIO,
-    CONF_BUFFER_TANK_VOLUME,
-    CONF_TANK_ROOM_TEMP,
-    CONF_BUFFER_ROOM_TEMP_ENTITY,
-    COMBI_TANK_CUSTOM,
-    COMBI_TANK_PRESETS,
-    CONF_COMBI_DHW_EFFECTIVENESS,
-    CONF_COMBI_POTABLE_VOLUME_L,
-    CONF_DHW_COMBI_LEGIONELLA_FORCE,
-    CONF_DHW_COMBI_TANK_ENABLED,
-    CONF_DHW_COMBI_TANK_TYPE,
-    DEFAULT_COMBI_DHW_EFFECTIVENESS,
-    DEFAULT_COMBI_POTABLE_VOLUME_L,
-    DEFAULT_DHW_COMBI_LEGIONELLA_FORCE,
-    DEFAULT_DHW_COMBI_TANK_ENABLED,
-    DEFAULT_DHW_COMBI_TANK_TYPE,
-    CONF_WINDOW_AREA,
-    POSITIVE_PARAM_FLOOR,
-    CONF_SOLAR_ORIENTATION_FACTOR,
-    CONF_SOLAR_HEAT_GAIN_COEFF,
-    CONF_DHW_TANK_VOLUME,
-    CONF_DHW_SETPOINT,
-    CONF_DHW_SETPOINT_ENTITY,
-    CONF_DHW_MIN_TEMP,
-    CONF_DHW_DAILY_CONSUMPTION,
-    CONF_DHW_COOLING_RATE,
-    CONF_DHW_SCHEDULE_ENABLED,
-    CONF_DHW_WINDOWS,
-    CONF_DHW_WINDOWS_BY_DAY,
-    CONF_DHW_WINDOWS_DAY,
-    CONF_DHW_IDLE_MIN_TEMP,
-    CONF_DHW_LEGIONELLA_ENABLED,
+    CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_ECL110_COMMAND_TOPIC, CONF_ECL110_DISPLACE_SET_TOPIC,
+    CONF_HEAT_CURVE_DISPLACE_ENTITY, CONF_HEAT_CURVE_OFFSET_BAND_K, CONF_HEAT_CURVE_PERSISTENT_BAND_K,
+    CONF_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, CONF_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY,
+    CONF_HEAT_CURVE_TARGET_KIND, DEFAULT_HEAT_CURVE_OFFSET_BAND_K, DEFAULT_HEAT_CURVE_PERSISTENT_BAND_K,
+    DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, DEFAULT_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY,
+    DEFAULT_HEAT_CURVE_TARGET_KIND, HEAT_CURVE_KIND_PERSISTENT, HEAT_CURVE_OFFSET_BAND_RANGE_K,
+    HEAT_CURVE_PERSISTENT_BAND_RANGE_K, HEAT_CURVE_PERSISTENT_MIN_DWELL_RANGE_MINUTES,
+    HEAT_CURVE_PERSISTENT_WRITES_PER_DAY_RANGE, HEAT_CURVE_TARGET_KINDS, CONF_ECL110_STATE_TOPIC,
+    CONF_ECL110_QOS, CONF_ECL110_RETAIN, CONF_ECL110_DISPLACE_MIN, CONF_ECL110_DISPLACE_MAX,
+    CONF_ECL110_PID_TIME_CONSTANT, CONF_TARGET_TEMP, CONF_MIN_TEMP, CONF_MAX_TEMP, CONF_COMFORT_TEMP_DAY,
+    CONF_COMFORT_TEMP_NIGHT, CONF_COMFORT_TEMP_DAY_WEEKEND, CONF_COMFORT_TEMP_NIGHT_WEEKEND,
+    CONF_DAY_START_HOUR_WEEKEND, CONF_DAY_END_HOUR_WEEKEND, CONF_HOLIDAY_CALENDAR_ENTITY,
+    CONF_HOLIDAY_DHW_WINDOWS, CONF_HOLIDAY_COMFORT_DAY, CONF_HOLIDAY_COMFORT_NIGHT,
+    CONF_HOLIDAY_DAY_START_HOUR, CONF_HOLIDAY_DAY_END_HOUR, AFTER_SAVE_CLOSE, AFTER_SAVE_MENU,
+    CONF_AFTER_SAVE, COMFORT_TEMP_DAY_SELECTOR_MAX, COMFORT_TEMP_DAY_SELECTOR_MIN,
+    COMFORT_TEMP_NIGHT_SELECTOR_MAX, COMFORT_TEMP_NIGHT_SELECTOR_MIN, CONF_DAY_START_HOUR,
+    CONF_DAY_END_HOUR, CONF_HOUSE_THERMAL_MASS, CONF_HOUSE_HEAT_LOSS_COEFFICIENT, CONF_SLAB_THERMAL_MASS,
+    CONF_SLAB_HEAT_TRANSFER, CONF_HEAT_PUMP_COP_NOMINAL, CONF_COP_ENTITY, CONF_COP_LEARNING_ENABLED, CONF_COP_MAP,
+    CONF_COP_SEES_DHW, CONF_COP_SOURCE, DEFAULT_COP_LEARNING_ENABLED, CONF_COP_MAP_INCLUDES_DEFROST,
+    DEFAULT_COP_MAP, DEFAULT_COP_MAP_INCLUDES_DEFROST, CONF_HEAT_PUMP_MAX_POWER, CONF_HEAT_PUMP_MIN_POWER,
+    CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, CONF_UPPER_FLOOR_THERMAL_MASS, CONF_LOWER_FLOOR_THERMAL_MASS,
+    CONF_UPPER_FLOOR_HEAT_LOSS, CONF_LOWER_FLOOR_HEAT_LOSS, CONF_INTER_ZONE_TRANSFER,
+    CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_BUFFER_TANK_VOLUME, CONF_TANK_ROOM_TEMP,
+    CONF_BUFFER_ROOM_TEMP_ENTITY, COMBI_TANK_CUSTOM, COMBI_TANK_PRESETS, CONF_COMBI_DHW_EFFECTIVENESS,
+    CONF_COMBI_POTABLE_VOLUME_L, CONF_DHW_COMBI_LEGIONELLA_FORCE, CONF_DHW_COMBI_TANK_ENABLED,
+    CONF_DHW_COMBI_TANK_TYPE, DEFAULT_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_POTABLE_VOLUME_L,
+    DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_TYPE,
+    CONF_WINDOW_AREA, POSITIVE_PARAM_FLOOR, CONF_SOLAR_ORIENTATION_FACTOR, CONF_SOLAR_HEAT_GAIN_COEFF,
+    CONF_DHW_TANK_VOLUME, CONF_DHW_SETPOINT, CONF_DHW_SETPOINT_ENTITY, CONF_DHW_MIN_TEMP,
+    CONF_DHW_DAILY_CONSUMPTION, CONF_DHW_COOLING_RATE, CONF_DHW_SCHEDULE_ENABLED, CONF_DHW_WINDOWS,
+    CONF_DHW_WINDOWS_BY_DAY, CONF_DHW_WINDOWS_DAY, CONF_DHW_IDLE_MIN_TEMP, CONF_DHW_LEGIONELLA_ENABLED,
     CONF_DHW_LEGIONELLA_TEMP,
     CONF_DHW_LEGIONELLA_INTERVAL_DAYS,
     CONF_DHW_INLET_TEMP,
@@ -410,6 +336,11 @@ from .const import (
     ROOM_SOURCE_KINDS, ROOM_SOURCE_KIND_NONE, ROOM_SOURCE_SLOTS, ROOM_SOURCE_ZONES, ROOM_SOURCE_ZONE_BOTH,
     CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_A_FLAG_ENTITY,
     CONF_ROOM_SOURCE_B_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY, CONF_ROOM_SOURCE_B_FLAG_ENTITY,
+    CONF_SCENARIO_SAVINGS_ENABLED, DEFAULT_SCENARIO_SAVINGS_ENABLED, CONF_SCENARIO_SOURCE,
+    DEFAULT_SCENARIO_SOURCE, SCENARIO_SOURCES, CONF_SCENARIO_TEMPLATE, DEFAULT_SCENARIO_TEMPLATE,
+    SCENARIO_TEMPLATES, CONF_SCENARIO_FLAT_PRICE, DEFAULT_SCENARIO_FLAT_PRICE, CONF_SCENARIO_SCALE,
+    DEFAULT_SCENARIO_SCALE, CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, CONF_SCENARIO_ENTITY,
+    CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR,
 )
 from . import heat_curve
 from .inputs import number_reading
@@ -465,6 +396,7 @@ from .dhw_schedule import (
     spec_problem as dhw_spec_problem,
 )
 from .freq_control import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE
+from . import scenario_offer
 
 # What the hot-water pages' error text quotes (audit D4-08, #171): the
 # shortest time frame the form accepts, which is one planning step.
@@ -1470,6 +1402,12 @@ class _ByHass(NamedTuple):
     of: Callable[[HomeAssistant, Mapping[str, Any]], Any]
 
 
+class _EntityByHass(NamedTuple):
+    """An entity-selector widget built dynamically from hass and the current config."""
+
+    of: Callable[[HomeAssistant, Mapping[str, Any]], Any]
+
+
 class _P(NamedTuple):
     """One option page: its fallback menu label, and which menu shows it."""
 
@@ -1499,63 +1437,65 @@ class _F(NamedTuple):
     suggest: bool = False
 
 
-#: The pages a household actually revisits come first; everything else moves
-#: behind one extra click so the first menu reads as questions a user has, not
-#: as a map of the integration's internals. ``menu`` is the whole of that
-#: decision -- the two menus are a query over this column, in this order, and
-#: a page in neither would be unreachable.
-#:
-#: A submenu, not ``section()``: that groups fields inside one page and is a
-#: different question from this column. ``section()`` membership is the
-#: registry's ``group`` column, consumed by ``_page_schema``. The golden
-#: capture (#568) and the assertion walks that cover a grouped page both
-#: recurse, so a field inside a section stays visible to the fingerprint
-#: and to the selectors / bounds / submission helpers.
-_TOP: Final = "top"
-_ADVANCED: Final = "advanced"
+#: The options menus and their pages, each under the menu listing it, in
+#: display order: at most seven entries on ``init``, each a question a
+#: household has; a third level only where a submenu would crowd. Every menu
+#: is a query over ``menu``, so an unreachable page cannot be written. A
+#: submenu, not ``section()``, which groups fields inside one page (the
+#: ``group`` column). A step key never changes with its place: renaming one
+#: orphans the stored options of every entry that answered the page.
+_M = settings_index.Menu
+_INIT: Final = settings_index.INIT_STEP
+_OVERVIEW, _COMFORT, _HOT_WATER_KIT = "menu_overview_setup", "menu_comfort_hot_water", "menu_hot_water_hardware"
+_SAVINGS, _GRID, _HEATING = "menu_savings_energy", "menu_grid", "menu_heating_building"
+_THERMAL, _SENSORS, _LEARNING = "menu_thermal_model", "menu_sensors", "menu_learning_system"
 
-_OPTION_PAGES: Final[tuple[_P, ...]] = (
-    _P("setup_overview", "Your system, as configured", _TOP),
-    # #4244: a setting found without knowing its page, and every setting as text.
-    _P("find_setting", "Find a setting", _TOP),
-    _P("all_settings", "All settings as text", _TOP),
-    _P("comfort", "Comfort and temperatures", _TOP),
-    _P("hot_water", "Hot water", _TOP),
-    _P("tuning", "Savings vs comfort", _TOP),
-    _P("grid", "Grid peak tariff", _TOP),
-    _P("away", "Away and holiday mode", _TOP),
-    # The pre-fill reads a heat pump DEVICE -- a Tuya integration's device is
-    # the primary source, the Modbus package the secondary one -- so it sits
-    # on the everyday menu, between the settings and the one-shot pages. The
-    # step key stays ``modbus_prefill``: renaming it would orphan the stored
-    # options of every entry that answered this page.
-    _P("modbus_prefill", "Pre-fill from a heat pump device", _TOP),
-    # #1258: the one-page house questions, reachable from Configure. Last of
-    # the top pages on purpose -- it is a deliberate re-answer of the whole
-    # questionnaire rather than a setting to revisit, so it sits at the end of
-    # the everyday menu rather than at its head.
-    _P("quick_setup", "Quick setup", _TOP),
-    _P("entities", "Sensors and entities", _ADVANCED),
-    _P("entities_metering", "Power and solar sensors", _ADVANCED),
-    _P("entities_pump", "Heat pump telemetry", _ADVANCED),
-    _P("rooms", "Room thermometers", _ADVANCED),
-    _P("building", "Heating system and heat storage", _ADVANCED),
-    _P("building_preset", "Building type and emitters", _ADVANCED),
-    _P("thermal_model", "Thermal model (expert)", _ADVANCED),
-    _P("thermal_model_zones", "Two-zone model", _ADVANCED),
-    _P("hot_water_tank", "Hot water tank and inlet", _ADVANCED),
-    _P("hot_water_pumps", "Hot water circulation", _ADVANCED),
-    _P("solar_pv", "Solar panels", _ADVANCED),
-    _P("learning", "Self-learning and diagnostics", _ADVANCED),
-    _P("learning_features", "Advanced learning features", _ADVANCED),
-    _P("grid_connection", "Fuse and peak guards", _ADVANCED),
-    _P("grid_fees", "Transfer fees and contract", _ADVANCED),
-    _P("heat_curve", "Heat curve control", _ADVANCED),
-    _P("assistant", "AI setup assistant", _ADVANCED),
+_MENU_NODES: Final[tuple[_P | settings_index.Menu, ...]] = (
+    _M(_OVERVIEW, "System overview & setup", _INIT),
+    # #4244: a setting found without knowing its page, one click from the top.
+    _P("find_setting", "Find a setting", _INIT),
+    _M(_COMFORT, "Comfort & hot water", _INIT),
+    _M(_SAVINGS, "Savings, grid & solar", _INIT),
+    _M(_HEATING, "Heating system & building", _INIT),
+    _M(_SENSORS, "Sensors & heat pump", _INIT),
+    _M(_LEARNING, "Learning, diagnostics & reset", _INIT),
+    _P("setup_overview", "Your system, as configured", _OVERVIEW),
+    # #1258: the one-page house questions, a deliberate re-answer of the
+    # whole questionnaire rather than a setting to revisit.
+    _P("quick_setup", "Quick setup", _OVERVIEW),
+    _P("modbus_prefill", "Pre-fill from a heat pump device", _OVERVIEW),
+    _P("assistant", "AI setup assistant", _OVERVIEW),
+    _P("all_settings", "All settings as text", _OVERVIEW),
+    _P("comfort", "Comfort and temperatures", _COMFORT),
+    _P("away", "Away and holiday mode", _COMFORT),
+    _P("rooms", "Room thermometers", _COMFORT),
+    _P("hot_water", "Hot water", _COMFORT),
+    _M(_HOT_WATER_KIT, "Hot water tank & circulation", _COMFORT),
+    _P("hot_water_tank", "Hot water tank and inlet", _HOT_WATER_KIT),
+    _P("hot_water_pumps", "Hot water circulation", _HOT_WATER_KIT),
+    _P("tuning", "Savings vs comfort", _SAVINGS),
+    _M(_GRID, "Grid tariffs & fuse protection", _SAVINGS),
+    _P("grid", "Grid peak tariff", _GRID),
+    _P("grid_fees", "Transfer fees and contract", _GRID),
+    _P("grid_connection", "Fuse and peak guards", _GRID),
+    _P("solar_pv", "Solar panels", _SAVINGS),
+    _P("scenario_savings", "Scenario savings", _SAVINGS),
+    _P("building", "Heating system and heat storage", _HEATING),
+    _P("building_preset", "Building type and emitters", _HEATING),
+    _P("heat_curve", "Heat curve control", _HEATING),
+    _M(_THERMAL, "Thermal model & zones (expert)", _HEATING),
+    _P("thermal_model", "Thermal model (expert)", _THERMAL),
+    _P("thermal_model_zones", "Two-zone model", _THERMAL),
+    _P("entities", "Sensors and entities", _SENSORS),
+    _P("entities_metering", "Power and solar sensors", _SENSORS),
+    _P("entities_pump", "Heat pump telemetry", _SENSORS),
+    _P("learning", "Self-learning and diagnostics", _LEARNING),
+    _P("learning_features", "Advanced learning features", _LEARNING),
     # R10-FACTORY-RESET: an action behind a confirmation, not a settings page;
     # last, so no one meets it on the way to a setting.
-    _P("factory_reset", "Reset to factory defaults", _ADVANCED),
+    _P("factory_reset", "Reset to factory defaults", _LEARNING),
 )
+_OPTION_PAGES: Final = settings_index.pages_of(_MENU_NODES)
 
 
 def _heat_curve_persistent(config: Mapping[str, Any]) -> bool:
@@ -1643,6 +1583,7 @@ def _room_source_fields() -> tuple[_F, ...]:
 #: The heating ceiling and the manual high limit: one water set-point range, °C.
 _WATER_LIMIT_C: Final = _number(FLOW_LIMIT_C_MIN, FLOW_HEAT_C_MAX, 0.5, '°C')
 
+
 #: Every field the options flow presents, in the order each page renders them.
 _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # -- entities
@@ -1688,7 +1629,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities_metering", CONF_POWER_ENTITY, _STORED, _entity_of('sensor', 'power'), group="meters"),
     # Meter, vendor estimate, or read from the entity's id (R10-HOTFIX-COP-UNMEASURED).
     _F("entities_metering", CONF_POWER_SOURCE, DEFAULT_METER_SOURCE, _select(_METER_SOURCES, "meter_source"), group="meters"),
-    _F("entities_metering", CONF_THERMAL_POWER_ENTITY, _STORED, _entity_of('sensor', 'power'), group="meters"),
+    _F("entities_metering", CONF_THERMAL_POWER_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_THERMAL_POWER_ENTITY]), 'power'), group="meters"),
     _F("entities_metering", CONF_THERMAL_POWER_SOURCE, DEFAULT_METER_SOURCE, _select(_METER_SOURCES, "meter_source"), group="meters"),
     _F("entities_metering", CONF_ENERGY_ENTITY, _STORED, _entity_of('sensor', 'energy'), group="meters"),
     _F("entities_metering", CONF_HEAT_ENERGY_ENTITY, _STORED, _entity_of('sensor', 'energy'), group="meters"),
@@ -1699,11 +1640,11 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities_metering", CONF_HOUSE_POWER_ENTITY, _STORED, _entity_of('sensor', 'power'), group="meters"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY, _STORED, _entity_of('number'), group="compressor"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_SENSOR, _STORED, _entity_of('sensor', 'frequency'), group="compressor"),
-    _F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of('sensor'), group="compressor"),
+    _F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_FLOW_METER_ENTITY])), group="compressor"),
     # The house circuit's meter, on the emitters' water; its probes pre-fill from that water's (flow_meter).
-    _F("entities_metering", CONF_HOUSE_FLOW_METER_ENTITY, _STORED, _entity_of('sensor'), group="compressor"),
-    _F("entities_metering", CONF_HOUSE_SUPPLY_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="compressor"),
-    _F("entities_metering", CONF_HOUSE_RETURN_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="compressor"),
+    _F("entities_metering", CONF_HOUSE_FLOW_METER_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HOUSE_FLOW_METER_ENTITY])), group="compressor"),
+    _F("entities_metering", CONF_HOUSE_SUPPLY_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HOUSE_SUPPLY_TEMP_ENTITY]), 'temperature'), group="compressor"),
+    _F("entities_metering", CONF_HOUSE_RETURN_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HOUSE_RETURN_TEMP_ENTITY]), 'temperature'), group="compressor"),
     # Two words, not a toggle: "control" is the moment actuation begins (T7 #61).
     _F("entities_metering", CONF_FREQ_CONTROL_MODE, DEFAULT_FREQ_CONTROL_MODE, _select([FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL], "freq_control_mode"), group="compressor"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ, _number(1, 250, 1, 'Hz'), group="compressor"),
@@ -1726,24 +1667,19 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # by ``fault_log``; options-only like the flags below.
     _F("entities_pump", CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, _STORED, _entity_of(['sensor', 'text', 'input_text'], multiple=True)),
     _F("entities_pump", CONF_FAULT_HOLD, DEFAULT_FAULT_HOLD, selector.BooleanSelector()),
-    # The pump's own electric heat and its night mode. Options-only, with no
-    # row in ``topology._SLOTS`` -- the precedent is the compressor-frequency
-    # pair above, which is options-only for the same reason: they are not
-    # places on the plant diagram, and adding them would change the 21
-    # assignable keys `assign_entity` and docs/configuration.md both name.
-    # So the domain list comes from ``topology.FLAG_DOMAINS`` directly, which
-    # is the same tuple the card slots' flags are built from.
+    # The pump's own electric heat, its tank booster and its capacity limit:
+    # no row in ``topology._SLOTS`` (tests/entities.py's unpublished register
+    # names why), so the domain list comes from ``topology.FLAG_DOMAINS``
+    # directly, the same tuple the card slots' flags are built from.
     _F("entities_pump", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED, _flag_entity()),
-    _F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED, _entity_of(["sensor", "select", "input_select"])),
+    _F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_DUTY_ENTITY]))),
     _F("entities_pump", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED, _flag_entity()),
     _F("entities_pump", CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, _STORED, _flag_entity()),
-    # The water the pump is moving (#1067). Options-only for the same reason
-    # the three flags above are: they are readings off the pump, not places
-    # on the plant diagram, and ``ASSIGNABLE_KEYS`` is the documented set the
-    # card and `assign_entity` share. A temperature device class each, the
-    # same picker every other water temperature on the plant uses.
-    _F("entities_pump", CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature')),
-    _F("entities_pump", CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature')),
+    # The water the pump is moving (#1067): card slots at the heat pump, so
+    # the domains are the slot's, narrowed to thermometers like every other
+    # water temperature on the plant.
+    _F("entities_pump", CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY]), 'temperature')),
+    _F("entities_pump", CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_RETURN_TEMP_ENTITY]), 'temperature')),
     # -- rooms: a list, cleared to None like an entity slot when emptied.
     _F("rooms", CONF_ROOM_TEMPERATURE_ENTITIES, _STORED, _room_thermometers()),
     _F("rooms", CONF_ROOM_LIFT_ENABLED, DEFAULT_ROOM_LIFT_ENABLED, bool),
@@ -1804,13 +1740,13 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("hot_water_tank", CONF_DHW_DISINFECTION_MODE, DEFAULT_DHW_DISINFECTION_MODE, _select([FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL], 'dhw_disinfection_mode'), group="disinfection"),
     _F("hot_water_tank", CONF_SHOWER_FLOW_LPM, DEFAULT_SHOWER_FLOW_LPM, _number(4, 20, 0.5, 'L/min'), group="tank", suggest=True),
     # -- hot_water_pumps
-    _F("hot_water_pumps", CONF_VVC_PUMP_ENTITY, _STORED, _entity_of(['switch', 'input_boolean'])),
+    _F("hot_water_pumps", CONF_VVC_PUMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_VVC_PUMP_ENTITY]))),
     _F("hot_water_pumps", CONF_VVC_LEAD_MINUTES, DEFAULT_VVC_LEAD_MINUTES, _number(0, 120, 5, 'min', slider=True), suggest=True),
     # -- building
     _F("building", CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE, _select(list(mixing_valve.SELECTABLE_MODES), 'mixing_valve_mode'), group="valve"),
     _F("building", CONF_MIXING_VALVE_TARGET, DEFAULT_MIXING_VALVE_TARGET, _number(0, 30, 0.5, '°C'), group="valve"),
     _F("building", CONF_MIXING_VALVE_TARGET_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="valve"),
-    _F("building", CONF_MIXING_VALVE_WRITE_ENTITY, _STORED, _entity_of(['number', 'input_number', 'climate']), group="valve"),
+    _F("building", CONF_MIXING_VALVE_WRITE_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_MIXING_VALVE_WRITE_ENTITY])), group="valve"),
     _F("building", CONF_MIXING_VALVE_WRITE_TARGET_KIND, DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _select(list(mixing_valve.WRITE_TARGET_KINDS), 'mixing_valve_write_target_kind'), group="valve"),
     _F("building", CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED, selector.BooleanSelector(), group="valve", suggest=True),
     _F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),
@@ -1846,7 +1782,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, _number(2, 30, 0.5, 'K'), when=hy.configured, group="hybrid"),
     _F("building", CONF_HYBRID_SOURCE_OWNS_DHW, False, bool, when=hy.configured, group="hybrid"),
     *_room_source_fields(),
-    _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(['switch', 'input_boolean']), group="circulation"),
+    _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_SPACE_PUMP_ENTITY])), group="circulation"),
     # -- thermal_model
     _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone, suggest=True),
     _F("thermal_model", CONF_HOUSE_HEAT_LOSS_COEFFICIENT, _SUGGESTED, _number(*RANGE_HOUSE_HEAT_LOSS, 0.01, 'kW/°C'), when=_single_zone, suggest=True),
@@ -1936,6 +1872,15 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("grid_fees", CONF_GRID_FEE_RULES, DEFAULT_GRID_FEE_RULES, _multiline_text()),
     _F("grid_fees", CONF_GRID_FEE_ENTITY, _STORED, _entity_of('sensor')),
     _F("grid_fees", CONF_CONTRACT_FIXED_PRICE, DEFAULT_CONTRACT_FIXED_PRICE, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh"))),
+    # -- scenario_savings
+    _F("scenario_savings", CONF_SCENARIO_SAVINGS_ENABLED, DEFAULT_SCENARIO_SAVINGS_ENABLED, bool),
+    _F("scenario_savings", CONF_SCENARIO_SOURCE, DEFAULT_SCENARIO_SOURCE, _select(list(SCENARIO_SOURCES), "scenario_source")),
+    _F("scenario_savings", CONF_SCENARIO_TEMPLATE, DEFAULT_SCENARIO_TEMPLATE, _select(list(SCENARIO_TEMPLATES), "scenario_template")),
+    _F("scenario_savings", CONF_SCENARIO_FLAT_PRICE, DEFAULT_SCENARIO_FLAT_PRICE, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh"))),
+    _F("scenario_savings", CONF_SCENARIO_SCALE, DEFAULT_SCENARIO_SCALE, _number(0, 10, 0.05)),
+    _F("scenario_savings", CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, _ByHass(lambda hass, cur: _number(-10 * money_scale(figure_currency(hass, price_feed(cur))), 10 * money_scale(figure_currency(hass, price_feed(cur))), 0.01, f"{figure_currency(hass, price_feed(cur))}/kWh"))),
+    _F("scenario_savings", CONF_SCENARIO_ENTITY, _STORED, _EntityByHass(lambda hass, cur: scenario_offer.entity_selector(hass, cur))),
+    _F("scenario_savings", CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR, _number(0.001, 1000, 0.01)),
     # -- solar_pv
     _F("solar_pv", CONF_PV_ENABLED, DEFAULT_PV_ENABLED, bool),
     _F("solar_pv", CONF_PV_PEAK_KW, DEFAULT_PV_PEAK_KW, _number(0, 100, 0.1, 'kWp')),
@@ -2127,7 +2072,7 @@ def _flatten_section_input(user_input: dict[str, Any]) -> dict[str, Any]:
 
 
 def _page_schema(
-    step: str, current: dict[str, Any], hass: HomeAssistant
+    step: str, current: dict[str, Any], hass: HomeAssistant, *, include_after_save: bool = True
 ) -> vol.Schema:
     """One option page's schema, queried from the registry.
 
@@ -2148,7 +2093,7 @@ def _page_schema(
         if row.default is _DYNAMIC:
             buckets[group].update(row.widget(current))
             continue
-        widget = row.widget.of(hass, current) if isinstance(row.widget, _ByHass) else row.widget
+        widget = row.widget.of(hass, current) if isinstance(row.widget, (_ByHass, _EntityByHass)) else row.widget
         buckets[group][_field_marker(row, current, hass)] = widget
     fields: dict[Any, Any] = {}
     emitted_group = False
@@ -2162,7 +2107,7 @@ def _page_schema(
             {"collapsed": emitted_group},
         )
         emitted_group = True
-    return _options_schema(fields)
+    return _options_schema(fields) if include_after_save else vol.Schema(fields)
 
 
 def _prefill_row(key: str) -> _F:
@@ -2796,8 +2741,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                 if not user_input.get(CONF_PRICE_ENTITY):
                     errors[CONF_PRICE_ENTITY] = "price_entity_required"
                 else:
-                    self._data.update(user_input)
-                    return await self.async_step_user_sensors()
+                    return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, user_input))
             else:
                 token = user_input.get(CONF_TIBBER_TOKEN)
                 if not token:
@@ -2809,10 +2753,12 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                     elif verdict != "ok":
                         errors[CONF_TIBBER_TOKEN] = "cannot_connect"
                     else:
-                        self._data.update(user_input)
-                        return await self.async_step_user_sensors()
+                        return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, user_input))
 
-        schema = vol.Schema(_user_credentials_fields())
+        fields = _user_credentials_fields()
+        if self._reconfigure_entry is None:
+            fields[vol.Optional(CONF_SCENARIO_SAVINGS_ENABLED, default=False)] = bool
+        schema = vol.Schema(fields)
         if self._reconfigure_entry is not None:
             schema = self.add_suggested_values_to_schema(
                 schema, _in_force(self._reconfigure_entry)
@@ -2822,6 +2768,12 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
             data_schema=schema,
             errors=errors,
         )
+
+    async def async_step_scenario_savings(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Optional setup wizard step for counterfactual Scenario savings."""
+        return cast("ConfigFlowResult", await scenario_offer.run_config_scenario_step(self, user_input, _flatten_section_input, _page_schema))
 
     async def async_step_user_sensors(
         self, user_input: dict[str, Any] | None = None
@@ -3011,7 +2963,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         answers store the same key, so a user who described their house
         that way is not offered a second questionnaire either.
         """
-        qs = {} if CONF_BUILDING_STRUCTURE in self._data else {"quick_setup": "Quick setup (recommended)", "assistant_setup": "AI setup assistant"}
+        qs = {} if CONF_BUILDING_STRUCTURE in self._data else {"quick_setup": "Quick setup (recommended)", "assistant_setup": "AI setup assistant", **({"assistant_setup_ai_task": "AI setup assistant with an AI Task entity"} if assistant_flow.ai_task_available(self.hass) else {})}
         return self.async_show_menu(step_id="finish_setup", menu_options=await settings_index.translated_menu(
             self.hass, "config", "finish_setup", {**qs, "temperature": "Continue setup", "finish_now": "Finish setup now"},
         ))
@@ -3445,25 +3397,16 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     own validation, its error text and where it returns after a save.
     """
 
-    # Three views of ``_OPTION_PAGES``, kept under the names the suite reads:
-    # the flat roster of every leaf page, and the two menus that partition it.
-    # A page in neither menu is unreachable and a page in both renders twice,
-    # and deriving all three from one ``menu`` column is what makes those
-    # impossible rather than merely asserted. The synthetic ``advanced`` entry
-    # is deliberately not a member: it opens the second menu, not a form.
+    # Views of ``_MENU_NODES`` under the names the suite reads: every leaf
+    # page's fallback label, and the first menu.
     _MENU_LABELS = {page.step: page.label for page in _OPTION_PAGES}
-    _TOP_MENU = tuple(page.step for page in _OPTION_PAGES if page.menu == _TOP)
-    _ADVANCED_MENU = tuple(
-        page.step for page in _OPTION_PAGES if page.menu == _ADVANCED
-    )
+    _TOP_MENU = tuple(settings_index.menu_children(_MENU_NODES, _INIT))
 
     # Every entity slot offered with the two-armed default, and so exactly the
     # slots some page's save may clear. Derived rather than listed: the
     # hand-kept roster this replaces named ``away_return_entity``, which no
     # option page has ever offered.
     _OPTIONAL_ENTITY_KEYS = _FLOW_OPTIONAL_ENTITY_KEYS
-
-    _ADVANCED_LABEL = "Advanced settings"
 
     def __init__(self, config_entry: HeatPumpOptimizerConfigEntry) -> None:
         """Initialize options flow."""
@@ -3487,7 +3430,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             self.hass.config_entries.async_update_entry(self._entry, **identity)
         return self.async_create_entry(title="", data=options)
 
-    async def _save_or_menu(self, user_input: dict[str, Any]) -> ConfigFlowResult:
+    async def _save_or_menu(self, user_input: dict[str, Any], step_id: str | None = None) -> ConfigFlowResult:
         """Persist one page, then stay in the dialog or close it (#100).
 
         The default is the section menu: changing settings in two sections
@@ -3501,10 +3444,9 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         was rejected).
 
         The after-save choice is read here and stripped before the merge,
-        so it can never persist. ``cur_step`` -- set by
-        ``async_show_form`` on every render -- says which section's menu
-        to come back to, so the advanced pages return to the advanced
-        menu rather than the top one.
+        so it can never persist. The page returns to the menu listing it:
+        ``step_id``, else ``cur_step`` -- set by ``async_show_form`` on
+        every render -- names the page.
         """
         user_input = _omit_unstored_defaults(
             _omit_unstored_computed(
@@ -3525,10 +3467,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             options=options,
             **identity_update(self.hass, self._entry, options=options),
         )
-        step_id = (getattr(self, "cur_step", None) or {}).get("step_id")
-        if step_id in self._ADVANCED_MENU:
-            return await self.async_step_advanced()
-        return await self.async_step_init()
+        return await settings_index.parent_menu(
+            self, _MENU_NODES, step_id or (getattr(self, "cur_step", None) or {}).get("step_id"))
 
     async def _page(
         self, step_id: str, user_input: dict[str, Any] | None, *, placeholders: Mapping[str, str] | None = None
@@ -3544,7 +3484,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         if user_input is not None:
             errors, saved = await _SAVES[step_id](self, step_id, _flatten_section_input(user_input), current)
             if not errors:
-                return await self._save_or_menu(saved)
+                return await self._save_or_menu(saved, step_id)
             current = {**current, **saved}
         return self.async_show_form(
             step_id=step_id,
@@ -3562,12 +3502,6 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         return await self._page(step_id, user_input, placeholders={
             "preset_warning": _building_preset_warning(self.hass, self._current)})
 
-    async def _menu(self, step_id: str, steps: tuple[str, ...], **extra: str) -> ConfigFlowResult:
-        """One of the two menus over ``_OPTION_PAGES``, labels translated."""
-        labels = {**{step: self._MENU_LABELS[step] for step in steps}, **extra}
-        return self.async_show_menu(step_id=step_id, menu_options=await settings_index.translated_menu(
-            self.hass, "options", step_id, labels))
-
     @property
     def _assistant_ctx(self) -> assistant_flow.FlowContext:
         return assistant_runtime()
@@ -3576,15 +3510,27 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         """Show the top-level options menu, or open a staged assistant proposal."""
         if user_input is None and (staged := self._pop_staged()) is not None:
             return await self._open_staged_assistant(staged)
-        return await self._menu("init", self._TOP_MENU, advanced=self._ADVANCED_LABEL)
+        return await settings_index.show_menu(self, _MENU_NODES, _INIT)
 
-    async def async_step_advanced(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Show the advanced submenu of set-once pages."""
-        return await self._menu("advanced", self._ADVANCED_MENU)
+    async def _parent_menu(self, step_id: str) -> ConfigFlowResult:
+        """The menu listing ``step_id``: where a page left unsaved returns."""
+        return await settings_index.parent_menu(self, _MENU_NODES, step_id)
+
+    # One step per submenu of ``_MENU_NODES``, and the Back entry they end with.
+    async_step_menu_overview_setup = settings_index.menu_step(_MENU_NODES, _OVERVIEW)
+    async_step_menu_comfort_hot_water = settings_index.menu_step(_MENU_NODES, _COMFORT)
+    async_step_menu_hot_water_hardware = settings_index.menu_step(_MENU_NODES, _HOT_WATER_KIT)
+    async_step_menu_savings_energy = settings_index.menu_step(_MENU_NODES, _SAVINGS)
+    async_step_menu_grid = settings_index.menu_step(_MENU_NODES, _GRID)
+    async_step_menu_heating_building = settings_index.menu_step(_MENU_NODES, _HEATING)
+    async_step_menu_thermal_model = settings_index.menu_step(_MENU_NODES, _THERMAL)
+    async_step_menu_sensors = settings_index.menu_step(_MENU_NODES, _SENSORS)
+    async_step_menu_learning_system = settings_index.menu_step(_MENU_NODES, _LEARNING)
+    async_step_back = settings_index.back_step(_MENU_NODES)
 
     # #4244: the cross-page view of these pages is ``settings_index``'s.
     async_step_find_setting = settings_index.find_step(_OPTION_PAGES, _page_schema)
-    async_step_all_settings = settings_index.text_step(_OPTION_PAGES, _page_schema)
+    async_step_all_settings = settings_index.text_step(_MENU_NODES, _page_schema)
 
     async def async_step_setup_overview(
         self, user_input: dict[str, Any] | None = None
@@ -3601,7 +3547,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         recommends.
         """
         if user_input is not None:
-            return await self.async_step_init()
+            return await self._parent_menu("setup_overview")
         # Read-only: no after-save choice, because this page saves nothing
         # -- offering the choice here would be a button that lies. It carries
         # no registry rows for the same reason.
@@ -3619,7 +3565,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         if user_input is None:
             return self.async_show_form(step_id="factory_reset", data_schema=_FACTORY_RESET_SCHEMA)
         if not user_input.get("confirm"):
-            return await self.async_step_advanced()
+            return await self._parent_menu("factory_reset")
         if (coord := getattr(self._entry, "runtime_data", None)) is None:
             return self.async_abort(reason="factory_reset_not_loaded")
         from .coordinator import async_factory_reset
@@ -3702,7 +3648,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
                 # dialog simply goes where the after-save choice sends it.
                 if user_input.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE:
                     return self._save({})
-                return await self.async_step_init()
+                return await self._parent_menu("quick_setup")
             derived = quick_setup.derive(answers)
             if user_input.get(CONF_AFTER_SAVE) is not None:
                 derived[CONF_AFTER_SAVE] = user_input[CONF_AFTER_SAVE]
@@ -3944,6 +3890,12 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             errors[CONF_GRID_FEE_RULES] = fee_problem
         return errors
 
+    async def async_step_scenario_savings(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show and persist the counterfactual Scenario savings options page."""
+        return cast("ConfigFlowResult", await scenario_offer.run_options_scenario_step(self, user_input, _flatten_section_input))
+
     async_step_solar_pv = _registry_step("solar_pv")
 
     async_step_away = _registry_step("away")
@@ -4101,6 +4053,7 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "grid": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._peak_tariff_errors, finish=_peak_window_as_int),
     "grid_connection": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._silent_window_errors),
     "grid_fees": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._grid_fee_errors, finish=_apply_dso_catalog),
+    "scenario_savings": partial(_registry_save, check=lambda flow, submit, stored: scenario_offer.async_validate_scenario_input(flow, submit, stored)),
     "solar_pv": partial(_registry_save, check=_pv_forecast_errors),
     "away": _registry_save,
     "learning": _registry_save,

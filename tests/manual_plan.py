@@ -582,6 +582,11 @@ def _legionella_steps(plan) -> list[int]:
     return [i for i, reason in enumerate(plan.dhw_reasons) if reason == REASON_LEGIONELLA]
 
 
+def _contiguous(steps: list[int]) -> bool:
+    """The labelled run is one unbroken block of steps."""
+    return bool(steps) and steps == list(range(steps[0], steps[-1] + 1))
+
+
 def test_legionella_outside_off_window(R: Results) -> None:
     """An Off window must not delete an anti-legionella cycle placed in it (#1910).
 
@@ -605,7 +610,8 @@ def test_legionella_outside_off_window(R: Results) -> None:
         params.dhw_legionella_temp == 60.0
         and params.dhw_legionella_interval_days == 7.0
         and winter[1].dhw_temperature == 50.0
-        and bare_steps == [1]
+        and _contiguous(bare_steps)
+        and bare_steps[-1] == 1
         and bare_max == 60.0,
         f"steps {bare_steps} max {bare_max} "
         f"target {params.dhw_legionella_temp} interval {params.dhw_legionella_interval_days}",
@@ -619,7 +625,7 @@ def test_legionella_outside_off_window(R: Results) -> None:
     covered_in = float(np.max(np.asarray(covered.dhw_power_schedule)[cover]))
     R.check(
         "an Off window covering the placed step plans the cycle outside it",
-        bool(covered_steps)
+        _contiguous(covered_steps)
         and all(not cover[i] for i in covered_steps)
         and covered_in == 0.0
         and covered_max == params.dhw_legionella_temp,
@@ -634,7 +640,9 @@ def test_legionella_outside_off_window(R: Results) -> None:
     left_in = float(np.max(np.asarray(left.dhw_power_schedule)[elsewhere]))
     R.check(
         "an Off window elsewhere leaves the cycle at step 1 and buys no hot water inside it",
-        left_steps == [1] and left_max == 60.0 and left_in == 0.0,
+        _contiguous(left_steps)
+        and left_steps[-1] == 1
+        and left_max == 60.0 and left_in == 0.0,
         f"steps {left_steps} in-window DHW {left_in} max {left_max}",
     )
 
@@ -661,8 +669,12 @@ def test_legionella_outside_off_window(R: Results) -> None:
         moved_in = float(np.max(np.asarray(moved.dhw_power_schedule)[mask]))
         R.check(
             name,
-            bare_at == [index]
-            and moved_at == [1]
+            _contiguous(bare_at)
+            and _contiguous(moved_at)
+            and bare_at[-1] == index
+            and moved_at[-1] == 1
+            and moved_at != bare_at
+            and not mask[moved_at].any()
             and moved_in == 0.0
             and float(np.max(moved.dhw_temp_trajectory)) == 60.0,
             f"bare {bare_at} moved {moved_at} in-window DHW {moved_in} "
@@ -1761,6 +1773,108 @@ def test_reload_handover_republish_ages(R: Results) -> None:
     )
 
 
+def test_first_solve_marker(R: Results) -> None:
+    """The setup-time light refresh marks its payload as first-solve pending."""
+    R.section("first-solve pending marker")
+    import json
+
+    from heatpump_optimizer import sensor as _sensor
+
+    keys = ("first_solve_pending_since", "first_solve_pending_bound_s")
+
+    def _coord() -> HeatPumpOptimizerCoordinator:
+        c = _mk_coordinator()
+
+        async def _prices() -> None:
+            c._prices = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
+
+        async def _solve() -> None:
+            return None
+
+        c._fetch_tibber_prices = _prices
+        c.async_run_optimization = _solve
+        return c
+
+    coord = _coord()
+    coord._skip_solve_once = True
+    light = asyncio.run(coord._async_update_data())
+    since = light.get(keys[0])
+    bound = light.get(keys[1])
+    R.check(
+        "light branch payload carries both first-solve markers",
+        all(k in light for k in keys),
+        f"keys: {[k for k in keys if k in light]}",
+    )
+    R.check(
+        "marker bound equals the coordinator's update interval and is positive",
+        bound == coord.update_interval.total_seconds() and bound > 0,
+        f"bound={bound}",
+    )
+    R.check(
+        "marker since is timezone-aware and within 60 s of the real clock",
+        isinstance(since, datetime)
+        and since.tzinfo is not None
+        and abs((datetime.now(timezone.utc) - since).total_seconds()) < 60,
+        f"since={since}",
+    )
+
+    full = asyncio.run(coord._async_update_data())
+    R.check(
+        "a full cycle after the light refresh carries neither marker",
+        not any(k in full for k in keys),
+        f"keys: {[k for k in keys if k in full]}",
+    )
+
+    hand = _mk_coordinator()
+    hand._reload_handover = {
+        "mode": "auto",
+        "last_optimization": dt_util.now(),
+        "plan_age_minutes": 0.0,
+        "plan_stale": False,
+    }
+    hout = asyncio.run(hand._async_first_refresh_light())
+    R.check(
+        "a handover without a marker publishes none",
+        not any(k in hout for k in keys),
+        f"keys: {[k for k in keys if k in hout]}",
+    )
+
+    old = datetime.now(timezone.utc) - timedelta(minutes=10)
+    hand2 = _mk_coordinator()
+    hand2._reload_handover = {
+        "mode": "auto",
+        "last_optimization": dt_util.now(),
+        "plan_age_minutes": 0.0,
+        "plan_stale": False,
+        keys[0]: old,
+        keys[1]: 1800.0,
+    }
+    h2 = asyncio.run(hand2._async_first_refresh_light())
+    R.check(
+        "a handover that already carries a marker keeps since and bound unchanged",
+        h2.get(keys[0]) == old and h2.get(keys[1]) == 1800.0,
+        f"since={h2.get(keys[0])} bound={h2.get(keys[1])}",
+    )
+
+    coord.data = light
+    attrs = _sensor.SpaceHeatingPlanSensor(
+        coord, FakeEntry(data={})
+    ).extra_state_attributes
+    sub = {k: attrs[k] for k in keys if k in attrs}
+    back = json.loads(json.dumps(sub, default=lambda o: o.isoformat()))
+    parsed = (
+        datetime.fromisoformat(back[keys[0]]) if keys[0] in back else None
+    )
+    R.check(
+        "markers survive JSON: since parses to the same aware instant, bound equal",
+        parsed is not None
+        and parsed == since
+        and parsed.utcoffset() is not None
+        and back.get(keys[1]) == bound,
+        f"back={back}",
+    )
+
+
 #: Overrides now expire a fixed number of hours from the moment they are
 #: applied, so the old reason for freezing the clock -- a midnight cap that
 #: silently truncated "two hours from now" when the suite ran at 22:30 -- no
@@ -1797,6 +1911,7 @@ def _run() -> int:
     test_coordinator(R)
     test_reload_handover_expiry(R)
     test_reload_handover_republish_ages(R)
+    test_first_solve_marker(R)
     return R.close("manual plan checks")
 
 

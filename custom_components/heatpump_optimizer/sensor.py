@@ -22,7 +22,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import duty_ledger, duty_switch, hybrid_source, narrative, pump_arbiter, room_history, room_record
+from . import duty_ledger, duty_switch, hybrid_source, narrative, pump_arbiter, room_history, room_record, solve_gate
 from . import topology
 from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE, COP_REFUSED_LEARNING_OFF
 from .const import (
@@ -55,6 +55,7 @@ from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
 from .payload import Payload
+from .ledger import savings_wait_reason
 from .mixing_valve import is_throttling
 from .thermal_model import dhw_enabled_from_config, feedback_gaps
 from .wood_fuel import saving_includes_wood, saving_wood_cost
@@ -524,13 +525,13 @@ class PredictedSavingsSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
         return {"stat_kind": "predicted_savings"}
 
 
-class MonthlySavingsSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
+class MonthlySavingsSensor(HeatPumpOptimizerSensorBase):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
     # R9-UX-6: 24 receipts are about 30 KB, over the recorder's 16 KB
     # attribute limit, and the replay is restated daily: the Savings tab
     # reads both live, and history has the ledger's own months.
-    _unrecorded_attributes = frozenset({"receipts", "plan_replay"})
+    _unrecorded_attributes = frozenset({"receipts", "plan_replay", "scenario_savings"})
 
     def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
         super().__init__(coordinator, entry, "monthly_savings", "plan_monthly_savings")
@@ -541,21 +542,20 @@ class MonthlySavingsSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
         return rows if isinstance(rows, list) else []
 
     def _open_saving(self) -> float | None:
-        """The open month's estimated saving: the one number both the state and
-        the availability read (D8-s1-03), ``None`` while the ledger has no open
-        row or withholds its saving (``old_basis``, ``below_meter_floor``)."""
+        """The open month's saving, the one number state and ``_waiting_for`` read
+        (D8-s1-03); ``None`` with no open row or one ``savings_wait_reason`` names."""
         for row in self._rows():
             if isinstance(row, dict) and row.get("estimated"):
                 return payload_number(row.get("savings_sek"))
         return None
 
     @property
+    def available(self) -> bool:  # HA drops an unavailable entity's rows and receipts
+        return bool(super().available and self._rows())
+
+    @property
     def _waiting_for(self) -> str | None:
-        # Closed months and no open saving: the ledger holds the open month
-        # back until it has covered ``ledger.MIN_COVERAGE_HOURS``.
-        if self._open_saving() is not None:
-            return None
-        return "open_month_coverage" if self._rows() else "settled_savings_month"
+        return None if self._open_saving() is not None else savings_wait_reason(self._rows())
 
     @property
     def native_value(self) -> float | None:
@@ -576,6 +576,8 @@ class MonthlySavingsSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
         }
         if (wood_cost := saving_wood_cost(data)) is not None:
             attrs["saving_wood_cost"] = wood_cost
+        if (scen_meta := data.get("scenario_savings")) is not None:
+            attrs["scenario_savings"] = scen_meta
         waiting = self._waiting_for
         if waiting is not None:
             attrs["waiting_for"] = waiting
@@ -1503,6 +1505,15 @@ def _next_slot_start(plan: dict[str, Any], slots: list[Any]) -> str | None:
     return slots[1 if opens else 0].get("start") if len(slots) > opens else None
 
 
+#: Projection, not history: what the CURRENT plan is expected to use and cost
+#: over the horizon, so the plan sensors and the lifetime accumulators (DHW Cost
+#: (lifetime) and friends) cannot be read as one number with two magnitudes.
+_PROJECTION = (
+    "planned for the optimization horizon ahead; recomputed on "
+    "every replan. Not a measurement and not accumulated."
+)
+
+
 class _PlanSensorBase(HeatPumpOptimizerSensorBase):
     """Shared behaviour for the two full-horizon plan sensors.
 
@@ -1610,14 +1621,13 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 # The projection statement rides the empty path too: the
                 # period question is about what the numbers MEAN, and it has
                 # the same answer before the first plan as after it.
-                "projection": (
-                    "planned for the optimization horizon ahead; recomputed "
-                    "on every replan. Not a measurement and not accumulated."
-                ),
+                "projection": _PROJECTION,
                 "horizon_hours": float(
                     (self._data()).get("horizon_hours", 24.0)
                 ),
                 "wood_fuel": (self._data()).get("wood_fuel"),
+                # The card's "calculating the first plan", only while the payload carries it.
+                **{key: v for key in solve_gate.FIRST_SOLVE_PENDING_KEYS if (v := self._data().get(key)) is not None},
             }
         slots = plan.get("slots", [])
         next_slot = _next_slot_start(plan, slots)
@@ -1635,15 +1645,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             "forecast": plan.get("forecast", []),
             "slots": slots,
             "slot_count": len(slots),
-            # Projection, not history: these are what the CURRENT plan is
-            # expected to use and cost over the horizon, recomputed on every
-            # replan. Stated so the plan sensors and the lifetime
-            # accumulators (DHW Cost (lifetime) and friends) cannot be
-            # read as the same number with different magnitudes.
-            "projection": (
-                "planned for the optimization horizon ahead; recomputed on "
-                "every replan. Not a measurement and not accumulated."
-            ),
+            "projection": _PROJECTION,
             "horizon_hours": float((self._data()).get("horizon_hours", 24.0)),
             "total_energy_kwh": plan.get("total_energy_kwh", 0.0),
             "total_cost": plan.get("total_cost", 0.0),

@@ -2541,6 +2541,58 @@ R.check(
     f"rel={_rs_ask_rel} meas={_rs_gains_meas} unk=({_rs_unk_a},{_rs_unk_u},{_rs_unk_x}) furn={_rs_furn_beats}",
 )
 
+# The same 17-caller table over each other slot shape (#4301 review): a surface-only and a flag-only stored
+# slot and an instant kind. A releasing slot freezes exactly the three U callers; a zero-release slot reads
+# the table of the unconfigured install, which is the null control.
+_rs_fz_sensors = dict(indoor_temp_entity="sensor.in", outdoor_temp_entity="sensor.out", power_entity="sensor.pwr", thermal_power_entity="sensor.th", lower_floor_temp_entity="sensor.lo", dhw_temp_entity="sensor.dhw", buffer_tank_temp_entity="sensor.buf")
+
+
+def _rs_freeze_table(slot_cfg, state):
+    c = _t2_coord(**_rs_fz_sensors, **slot_cfg)
+    if state is not None:
+        _rs_mod._STATES[c] = {"a": state}
+    ev_x, ev_a = _rs_lf.EXCLUDED_ROOM_EVIDENCE, _rs_lf.ACCOUNTED_ROOM_EVIDENCE
+    k_in, k_out, k_pwr = _in_const.CONF_INDOOR_TEMP_ENTITY, _in_const.CONF_OUTDOOR_TEMP_ENTITY, _in_const.CONF_POWER_ENTITY
+    f = c._learning_frozen
+    return {
+        "flow_lift(X)": f(k_out, sample=_rs_S.SPACE_HEAT, evidence=_rs_lf.Evidence(room_heat=_rs_lf.ROOM_HEAT_EXCLUDED)),
+        "ceiling(none)": f(k_pwr, sample=_rs_S.CEILING),
+        "freq(X)": f(k_pwr, evidence=ev_x),
+        "cop(X)": f(k_pwr, sample=_rs_S.SPACE_HEAT, evidence=ev_x),
+        "buffer(X)": f(_in_const.CONF_BUFFER_TANK_TEMP_ENTITY, evidence=ev_x),
+        "house(A)": f(k_in, sample=_rs_S.SPACE_HEAT, evidence=ev_a),
+        "lower(A)": f(k_in, sample=_rs_S.SPACE_HEAT, evidence=ev_a),
+        "curve(U)": f(k_in, sample=_rs_S.COMFORT),
+        "gains_est(U)": f(k_in, sample=_rs_S.OCCUPANCY, evidence=_rs_mod.occupancy_evidence(_rs_mod.states_for(c))),
+        "unhealthy(X)": f(k_in, evidence=ev_x),
+        "defrost(none)": f(sample=_rs_S.DELIVERED_RATIO),
+        "acc_pwr(X)": f(k_pwr, evidence=ev_x),
+        "acc_draw(X)": f(k_pwr, sample=_rs_S.SPACE_HEAT, evidence=ev_x),
+        "acc_lead(A)": f(k_in, evidence=ev_a),
+        "dhw(none)": f(_in_const.CONF_DHW_TEMP_ENTITY, sample=_rs_S.PLANT),
+        "quiet(X)": f(k_in, sample=_rs_S.OCCUPANCY, evidence=ev_x),
+        "sysid(U)": f(k_in, k_out, sample=_rs_S.SPACE_HEAT),
+    }
+
+
+_rs_fz_shapes = {
+    "surface-only": {k: v for k, v in _rs_cfg_stored.items() if "flag" not in k},
+    "flag-only": {k: v for k, v in _rs_cfg_stored.items() if "surface_entity" not in k},
+    "instant": {_in_const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", _in_const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.panel_on", _in_const.CONF_ROOM_SOURCE_A_RATED_KW: 1.5},
+}
+_rs_fz_unconf = _rs_freeze_table({}, None)
+_rs_fz_u = {"curve(U)", "gains_est(U)", "sysid(U)"}
+_rs_fz_rel = {n: _rs_freeze_table(cfg, _rs_mod.SlotState(release_kw=1.5, mean_kw=1.5, accuracy="estimated", last_at=_rs_t0)) for n, cfg in _rs_fz_shapes.items()}
+_rs_fz_zero = {n: _rs_freeze_table(cfg, _rs_mod.SlotState(release_kw=0.0, mean_kw=0.0, accuracy="estimated", last_at=_rs_t0)) for n, cfg in _rs_fz_shapes.items()}
+R.check(
+    "17-caller freeze table per slot shape (surface-only, flag-only, instant): releasing freezes only the U callers, "
+    "zero release equals the unconfigured install",
+    len(_rs_fz_unconf) == 17 and all(v is None for v in _rs_fz_unconf.values())
+    and all(t[k] == (_rs_lf.REASON_ROOM_SOURCE if k in _rs_fz_u else _rs_fz_unconf[k]) for t in _rs_fz_rel.values() for k in t)
+    and all(t == _rs_fz_unconf for t in _rs_fz_zero.values()),
+    f"unconf={_rs_fz_unconf} rel={_rs_fz_rel} zero={_rs_fz_zero}",
+)
+
 # #4301 call sites: each learner and each replay or solve step reaches the room source through its own line.
 from heatpump_optimizer import coordinator as _rs_co  # noqa: E402
 from heatpump_optimizer.plan_step import plan_step_start as _rs_pss  # noqa: E402
@@ -2606,6 +2658,31 @@ R.check(
     "the hybrid replay step carries the room source's interval heat as its last argument",
     len(_rs_hk) == 1 and _rs_ikw is not None and _rs_hk[0][-1] == _rs_ikw and _rs_hk[0][-2] == "STEP",
     f"args tail {[a[-2:] for a in _rs_hk]}, interval_kw {_rs_ikw}",
+)
+
+# The settlement replay (#4295) runs the span since the previous house sample, the window
+# ``room_source.observe_cycle`` averages ``mean_kw`` over, so it carries the same room heat:
+# a fabric interval under another settled source, and the span the fabric gates left open.
+_rs_sk = {}
+_rs_real = (_rs_co._hybrid_replay, _rs_co.hybrid_source.source_step, _rs_co.hybrid_source.settlement_step,
+            _rs_co._settlement_span)
+_rs_span = SimpleNamespace(state=_rs_h._current_state, power=2.0, dt_h=0.5, start=_rs_t0)
+_rs_co.hybrid_source.source_step = lambda *a, **k: "STEP"
+_rs_co.hybrid_source.settlement_step = lambda *a, **k: "SETTLE"
+_rs_co._settlement_span = lambda *a, **k: _rs_span
+try:
+    for _rs_case, _rs_iv in (("interval", _rs_span), ("span", None)):
+        _rs_sk[_rs_case] = []
+        _rs_co._hybrid_replay = lambda *a, _l=_rs_sk[_rs_case]: _l.append(a) or (0.0, 0.0)
+        asyncio.run(_rs_co._observe_hybrid_interval(_rs_h, _rs_iv, _rs_h._current_state, _rs_t0))
+finally:
+    (_rs_co._hybrid_replay, _rs_co.hybrid_source.source_step, _rs_co.hybrid_source.settlement_step,
+     _rs_co._settlement_span) = _rs_real
+_rs_tails = {k: [a[-2:] for a in v] for k, v in _rs_sk.items()}
+R.check(
+    "the settlement replay carries the room source's interval heat, on a fabric interval and on the open span",
+    _rs_tails == {"interval": [("STEP", _rs_ikw), ("SETTLE", _rs_ikw)], "span": [("SETTLE", _rs_ikw)]},
+    f"args tails {_rs_tails}, interval_kw {_rs_ikw}",
 )
 
 _rs_arr = np.array([[0.5, 0.25]] * 4)

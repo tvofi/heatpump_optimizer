@@ -277,7 +277,7 @@ async def _dr3_season(two_zone: bool, mode_on: bool, deliver: bool):
         _flow_meter.observe_water(c._flow_bias, reader, c.effective_config, running=True,
                                   signals=c._pump_signals, meter=_heat_energy.meter_of(c),
                                   power_kw=2.5, cooling=False)
-        _fold_flow_lift(c, ts)
+        _fold_flow_lift(c, ts, c._commanded_split())
         wl = _watch_lift(c, False)
         fr = reader.read(_c.CONF_FLOOR_RETURN_TEMP_ENTITY)
         vo = reader.read(_c.CONF_VALVE_OUTLET_TEMP_ENTITY)
@@ -310,3 +310,65 @@ async def _print_dr3():
 
 _asyncio.run(_print_dr3())
 
+# -- settled: part 4's planned fuel, refill cap and settled savings.
+from heatpump_optimizer.inputs import InputReader as _P4Reader  # noqa: E402
+from heatpump_optimizer.ledger import (  # noqa: E402
+    HYBRID_FUEL_BASIS_META as _P4_META,
+    MonthlyLedger as _P4Ledger,
+    hybrid_month as _p4_hybrid_month,
+)
+
+for cost in (None, 0.0, 0.3, 1.0):
+    p = params(False)
+    opt = om.HeatPumpOptimizer(ThermalModel(p), om.OptimizationConfig())
+    src = None if cost is None else vs.SecondSource(capacity_kw=np.full(N, 5.0), design_spread_k=5.0)
+    st = ThermalState(room_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=35.0,
+                      outdoor_temperature=OUT)
+    res = opt.optimize(inputs=om.SolveInputs(
+        state=st, start_time=datetime(2026, 1, 10, tzinfo=timezone.utc),
+        forecast=om.ForecastSeries(prices=np.full(N, 1.0), outdoor_temps=np.full(N, OUT),
+                                   second_source=src,
+                                   source_cost=None if cost is None else np.full(N, cost))))
+    assert res.fuel_cost == ({} if cost is None else {_hy.HYBRID_SOURCE: res.source_fuel_cost})
+    print(f"part4 planned cost={'off' if cost is None else cost}: "
+          f"fuel_cost={res.fuel_cost} source_fuel_cost={res.source_fuel_cost} "
+          f"predicted_savings={res.predicted_savings:.4f}")
+
+_p4_cfg = {
+    _c.CONF_HYBRID_SOURCE_ENABLED: True,
+    _c.CONF_MIXING_VALVE_MODE: "manual",
+    _c.CONF_BUFFER_TANK_VOLUME: 750.0,
+    _c.CONF_HYBRID_SOURCE_COST: 0.5,
+}
+_p4_now = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc)
+_p4_p_ok = _hy.pending_settlement(_p4_cfg, _hy.HybridFlags(), _P4Reader(_FakeHass(), _p4_cfg, now=_p4_now), cooling=False)
+_p4_p_nocost = _hy.pending_settlement(
+    {k: v for k, v in _p4_cfg.items() if k != _c.CONF_HYBRID_SOURCE_COST},
+    _hy.HybridFlags(), _P4Reader(_FakeHass(), _p4_cfg, now=_p4_now), cooling=False)
+_p4_s_ok = _hy.settled_snapshot(_p4_cfg, _p4_p_ok, (0.5, 0.0), 0.25)
+_p4_s_unpriced = _hy.settled_snapshot(_p4_cfg, _p4_p_nocost, (0.5, 0.0), 0.25)
+_p4_s_disabled = _hy.settled_snapshot(
+    _p4_cfg,
+    _hy.pending_settlement(_p4_cfg, _hy.HybridFlags(enabled=False), _P4Reader(_FakeHass(), _p4_cfg, now=_p4_now), cooling=False),
+    (0.5, 0.0), 0.25)
+_p4_s_unoffered = _hy.settled_snapshot({}, {}, (0.5, 0.0), 0.25)
+assert _p4_s_ok == {"hybrid_basis": True, "fuel": {_hy.HYBRID_SOURCE: [2.0, 0.5]}}
+assert _p4_s_unpriced == {"hybrid_basis": True, "fuel": {_hy.HYBRID_SOURCE: [2.0, None]}}
+assert _p4_s_disabled == {"hybrid_basis": True}
+assert _p4_s_unoffered == {}
+_p4_led = _P4Ledger()
+for _i in range(400):
+    _p4_led.observe_spot_and_settle_savings(
+        datetime(2026, 1, 1, tzinfo=timezone.utc) + _timedelta(minutes=15 * _i),
+        1.0, {"power": 1.6, "baseline_kw": 2.0, **_p4_s_ok}, 0.4, 0.25)
+_p4_row_on = _p4_led.savings_months(datetime(2026, 2, 10, tzinfo=timezone.utc), hybrid_configured=True)[0]
+_p4_row_off = _p4_led.savings_months(datetime(2026, 2, 10, tzinfo=timezone.utc), hybrid_configured=False)[0]
+assert _p4_hybrid_month(_p4_led.months["2026-01"]) is True
+assert _P4_META in (_p4_led.months["2026-01"].get("meta") or {})
+assert _p4_row_on["fuel_sek"] == {_hy.HYBRID_SOURCE: 100.0} and _p4_row_off["fuel_sek"] == {_hy.HYBRID_SOURCE: 100.0}
+_p4_led.observe_spot_and_settle_savings(
+    datetime(2026, 1, 20, tzinfo=timezone.utc), 1.0, {"power": 1.6, "baseline_kw": 2.0, **_p4_s_unpriced}, 0.4, 0.25)
+assert (_p4_led.months["2026-01"].get("meta") or {}).get("hybrid_unpriced_hours", {}).get("sum") == 0.25
+_p4_row_unp = _p4_led.savings_months(datetime(2026, 2, 10, tzinfo=timezone.utc), hybrid_configured=True)[0]
+assert _p4_row_unp["savings_sek"] is None and _p4_row_unp["saving_hybrid_cost"] == "not_counted"
+print(f"part4 settled: snap={_p4_s_ok} row_on={_p4_row_on['savings_sek']} row_off={_p4_row_off['savings_sek']} unp={_p4_row_unp['saving_hybrid_cost']}")

@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.4.14";
+const CARD_VERSION = "10.4.16";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -139,6 +139,7 @@ const STRINGS = {
     "health.input_room_source_b_flag_entity": "Source B firing or on/off sensor",
     "health.input_room_source_b_power_entity": "Source B electrical power sensor",
     "health.input_room_source_b_surface_entity": "Source B surface temperature sensor",
+    "health.input_scenario_entity": "Scenario price entity",
     "health.input_solar_radiation_entity": "Solar radiation sensor",
     "health.input_space_circulation_pump_entity": "Heating circulation pump switch",
     "health.input_space_setpoint_entity": "Space-heating set-point entity",
@@ -151,6 +152,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Wood tank top sensor",
     "health.learn_savings": "Savings this month",
     "health.learn_savings_why": "Waiting for the first month with a booked saving",
+    "health.savings_wait_open_month_coverage": "Waiting for a day of this month to settle",
+    "health.savings_wait_old_basis": "This month began on an earlier saving reference; next month states its saving",
+    "health.savings_wait_below_meter_floor": "This month's reference is under half the metered energy, so no saving is stated",
+    "health.savings_wait_fuel_unpriced": "A heat source's fuel has no price this month, so no saving is stated",
     "health.learn_cop": "Heat pump COP",
     "health.learn_accuracy": "Prediction accuracy",
     "health.learn_accuracy_why": "Waiting for the first scored interval",
@@ -315,10 +320,10 @@ const STRINGS = {
     "advisor.optin_frequency": "Compressor frequency",
     "advisor.optin_sensor_off": "then turn on its sensor in the entity settings: it is off by default",
     // The options-flow step each opt-in is turned on in (ADVISOR_OPT_IN_STEP).
-    "advisor.step_tuning": "Configure → Savings vs comfort",
-    "advisor.step_building": "Configure → Advanced settings → Heating system and heat storage",
-    "advisor.step_grid": "Configure → Grid peak tariff, then Advanced settings → Fuse and peak guards",
-    "advisor.step_metering": "Configure → Advanced settings → Power and solar sensors",
+    "advisor.step_tuning": "Configure → Savings, grid & solar → Savings vs comfort",
+    "advisor.step_building": "Configure → Heating system & building → Heating system and heat storage",
+    "advisor.step_grid": "Configure → Savings, grid & solar → Grid tariffs & fuse protection → Grid peak tariff, then Savings, grid & solar → Grid tariffs & fuse protection → Fuse and peak guards",
+    "advisor.step_metering": "Configure → Sensors & heat pump → Power and solar sensors",
     // The feedback-sensor recommendation (R9-UX-9, #1956).
     "advisor.feedback_title": "Add a heat pump power, energy, frequency or flow sensor",
     "advisor.feedback_detail":
@@ -343,6 +348,9 @@ const STRINGS = {
     "setup.assistant_unchanged_head": "Already at suggested value",
     "setup.assistant_empty": "No changes to apply.",
     "setup.assistant_applied": "Proposal staged for 5 minutes. Opening settings — press Configure to review and save.",
+    "setup.assistant_ai_task_label": "Or ask an AI Task entity",
+    "setup.assistant_btn_ask": "Ask",
+    "setup.assistant_ai_task_disclaimer": "Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention.",
     "setup.assistant_err": "Could not run assistant action: {err}",
     "savings.col_month": "Month",
     "savings.col_baseline": "Baseline",
@@ -356,7 +364,18 @@ const STRINGS = {
     "savings.meter_floor_note": "No saving is stated for a month whose baseline used under half the energy the meter recorded: a baseline that low is a fault, not a saving.",
     "savings.wood_note": "The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.",
     "savings.wood_estimated": "The saving subtracts an estimated firewood cost.",
+    "savings.hybrid_not_counted": "second source not counted",
+    "savings.hybrid_note": "The saving includes heat from the second heat source. Its cost is not counted: the price or the interval's modelled heat is missing.",
+    "savings.hybrid_estimated": "The saving subtracts the second heat source's fuel cost.",
     "savings.empty": "No settled savings months yet.",
+    "savings.col_scenario_savings": "Scenario savings",
+    "savings.toggle_scenario": "Show scenario",
+    "savings.scenario_estimated": "partial ({pct}%)",
+    "savings.scenario_other_basis": "other scenario",
+    "savings.scenario_counterfactual_note": "Scenario figures are hypothetical and counterfactual comparisons against {label}.",
+    "savings.scenario_external_attribution": "Source: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
+    "savings.scenario_unavailable": "Scenario price entity is currently unavailable.",
+    "savings.scenario_currency_mismatch": "Scenario entity currency differs from the price feed currency — set a currency conversion factor.",
     "receipt.closed": "{month} \u00b7 closed",
     "receipt.saved": "Saved {amount} {unit} ({pct}) against a plain thermostat",
     "receipt.col_line": "Line",
@@ -792,8 +811,8 @@ const STRINGS = {
     "setup.configure_dest":
       "Configure opens this integration in Settings → Devices & services. " +
       "Home Assistant has no link into an options page, so from there " +
-      "choose Configure → {advanced} → the page named on the button.",
-    "setup.page_advanced": "Advanced settings",
+      "choose Configure → {find} (or the matching group) → the page named on the button.",
+    "setup.page_find_setting": "Find a setting",
     "setup.type_outside": "outside air",
     "setup.type_heat_source": "heat source",
     "setup.type_valve": "mixing valve",
@@ -847,6 +866,11 @@ const STRINGS = {
     "errors.diag_space": "Space heating",
     "errors.diag_dhw": "DHW",
     "errors.no_plan_data": "No plan data available yet.",
+    "startup.ha_starting": "Home Assistant is starting…",
+    "startup.first_solve": "Calculating the first plan…",
+    "startup.pill_planning": "Planning…",
+    "startup.pill_planning_title": "The first plan is being calculated; it normally lands within one optimization interval.",
+    "startup.page_waiting": "Waiting for the first plan.",
     "errors.diag_not_found":
       "{label}: no entity found. Looked for <code>{id}</code>. Check the " +
       "entity id in Developer Tools &gt; States and set " +
@@ -885,6 +909,7 @@ const STRINGS = {
       "heatpump-optimizer-card: 'show_stats' must be true or false",
     "errors.cfg_show_boost":
       "heatpump-optimizer-card: 'show_boost' must be true or false",
+    "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' must be true or false",
 
     // headline stats row
     "headline.savings": "Projected savings",
@@ -1033,6 +1058,7 @@ const STRINGS = {
     "editor.what_if": "Show the schedule editor",
     "editor.show_stats": "Show the headline stats",
     "editor.show_boost": "Show the boost controls",
+    "editor.show_scenario_savings": "Show scenario savings column",
     "editor.currency": "Currency",
     "editor.series": "Series shown by default",
   },
@@ -1128,6 +1154,7 @@ const STRINGS = {
     "health.input_room_source_b_flag_entity": "Källa B eldnings- eller driftgivare",
     "health.input_room_source_b_power_entity": "Källa B effektmätare",
     "health.input_room_source_b_surface_entity": "Källa B yttemperaturgivare",
+    "health.input_scenario_entity": "Scenarioprissensor",
     "health.input_solar_radiation_entity": "Solinstrålningsgivare",
     "health.input_space_circulation_pump_entity": "Brytare för värmesystemets cirkulationspump",
     "health.input_space_setpoint_entity": "Börvärdesenhet för rumsuppvärmning",
@@ -1140,6 +1167,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Vedtankens toppgivare",
     "health.learn_savings": "Sparande den här månaden",
     "health.learn_savings_why": "Väntar på den första månaden med bokfört sparande",
+    "health.savings_wait_open_month_coverage": "Väntar på att ett dygn av månaden avräknas",
+    "health.savings_wait_old_basis": "Månaden började på en tidigare sparreferens; nästa månad anger sitt sparande",
+    "health.savings_wait_below_meter_floor": "Månadens referens är under halva den uppmätta energin, så inget sparande anges",
+    "health.savings_wait_fuel_unpriced": "En värmekällas bränsle saknar pris denna månad, så inget sparande anges",
     "health.learn_cop": "Värmepumpens COP",
     "health.learn_accuracy": "Prognosträffsäkerhet",
     "health.learn_accuracy_why": "Väntar på det första bedömda intervallet",
@@ -1299,10 +1330,10 @@ const STRINGS = {
     "advisor.optin_fuse": "Huvudsäkring",
     "advisor.optin_frequency": "Kompressorfrekvens",
     "advisor.optin_sensor_off": "slå sedan på dess sensor i entitetsinställningarna: den är avstängd från början",
-    "advisor.step_tuning": "Konfigurera → Besparing kontra komfort",
-    "advisor.step_building": "Konfigurera → Avancerade inställningar → Värmesystem och värmelagring",
-    "advisor.step_grid": "Konfigurera → Effekttariff, sedan Avancerade inställningar → Säkring och effekttak",
-    "advisor.step_metering": "Konfigurera → Avancerade inställningar → Effekt- och solgivare",
+    "advisor.step_tuning": "Konfigurera → Besparing, elnät och sol → Besparing kontra komfort",
+    "advisor.step_building": "Konfigurera → Värmesystem och byggnad → Värmesystem och värmelagring",
+    "advisor.step_grid": "Konfigurera → Besparing, elnät och sol → Elnätstariffer och säkringsskydd → Effekttariff, sedan Besparing, elnät och sol → Elnätstariffer och säkringsskydd → Säkring och effekttak",
+    "advisor.step_metering": "Konfigurera → Givare och värmepump → Effekt- och solgivare",
     "advisor.feedback_title": "Lägg till en givare för värmepumpens effekt, energi, frekvens eller flöde",
     "advisor.feedback_detail":
       "Utan en kan planeraren inte se vad pumpen faktiskt drar, och ingen pålitlig uppskattning finns utan den. En räcker: {list}.",
@@ -1326,6 +1357,9 @@ const STRINGS = {
     "setup.assistant_unchanged_head": "Redan som föreslaget",
     "setup.assistant_empty": "Inga ändringar att tillämpa.",
     "setup.assistant_applied": "Förslag förberett i 5 minuter. Öppnar inställningar — tryck på Konfigurera för att granska och spara.",
+    "setup.assistant_ai_task_label": "Eller fråga en AI Task-entitet",
+    "setup.assistant_btn_ask": "Fråga",
+    "setup.assistant_ai_task_disclaimer": "Home Assistant skickar texten som visas här till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid.",
     "setup.assistant_err": "Kunde inte köra assistentåtgärden: {err}",
     "savings.col_month": "Månad",
     "savings.col_baseline": "Referens",
@@ -1339,7 +1373,18 @@ const STRINGS = {
     "savings.meter_floor_note": "Inget sparande anges för en månad vars referens använde under hälften av den energi mätaren registrerade: en så låg referens är ett fel, inte ett sparande.",
     "savings.wood_note": "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte: dess pris eller givarna som uppskattar den saknas.",
     "savings.wood_estimated": "Sparandet drar av en uppskattad vedkostnad.",
+    "savings.hybrid_not_counted": "extrakälla ej räknad",
+    "savings.hybrid_note": "Sparandet inkluderar värme från den extra värmekällan. Dess kostnad räknas inte: priset eller intervallets modellerade värme saknas.",
+    "savings.hybrid_estimated": "Sparandet drar av den extra värmekällans bränslekostnad.",
     "savings.empty": "Inga avräknade sparandemånader ännu.",
+    "savings.col_scenario_savings": "Scenariobesparing",
+    "savings.toggle_scenario": "Visa scenario",
+    "savings.scenario_estimated": "delvis ({pct}%)",
+    "savings.scenario_other_basis": "annat scenario",
+    "savings.scenario_counterfactual_note": "Scenariosiffror är hypotetiska och kontrafaktiska jämförelser mot {label}.",
+    "savings.scenario_external_attribution": "Källa: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
+    "savings.scenario_unavailable": "Scenarioprissensorn är för närvarande otillgänglig.",
+    "savings.scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från prisflödets valuta — ange en valutaomräkningsfaktor.",
     "receipt.closed": "{month} \u00b7 avslutad",
     "receipt.saved": "Sparade {amount} {unit} ({pct}) mot en vanlig termostat",
     "receipt.col_line": "Post",
@@ -1743,9 +1788,9 @@ const STRINGS = {
     "setup.configure_dest":
       "Konfigurera öppnar integrationen under Inställningar → Enheter och " +
       "tjänster. Home Assistant har ingen länk direkt till en " +
-      "alternativsida, så välj därifrån Konfigurera → {advanced} → sidan " +
+      "alternativsida, så välj därifrån Konfigurera → {find} (eller motsvarande grupp) → sidan " +
       "som knappen namnger.",
-    "setup.page_advanced": "Avancerade inställningar",
+    "setup.page_find_setting": "Hitta en inställning",
     "setup.type_outside": "uteluft",
     "setup.type_heat_source": "värmekälla",
     "setup.type_valve": "shuntventil",
@@ -1797,6 +1842,11 @@ const STRINGS = {
     "errors.diag_space": "Uppvärmning",
     "errors.diag_dhw": "Varmvatten",
     "errors.no_plan_data": "Ingen plandata tillgänglig ännu.",
+    "startup.ha_starting": "Home Assistant startar…",
+    "startup.first_solve": "Beräknar den första planen…",
+    "startup.pill_planning": "Planerar…",
+    "startup.pill_planning_title": "Den första planen beräknas; den kommer normalt inom ett optimeringsintervall.",
+    "startup.page_waiting": "Väntar på den första planen.",
     "errors.diag_not_found":
       "{label}: ingen entitet hittades. Letade efter <code>{id}</code>. " +
       "Kontrollera entitets-id:t under Utvecklarverktyg &gt; Tillstånd " +
@@ -1839,6 +1889,7 @@ const STRINGS = {
       "heatpump-optimizer-card: 'show_stats' måste vara true eller false",
     "errors.cfg_show_boost":
       "heatpump-optimizer-card: 'show_boost' måste vara true eller false",
+    "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' måste vara true eller false",
 
     "headline.savings": "Beräknad besparing",
     "headline.savings_title":
@@ -1970,6 +2021,7 @@ const STRINGS = {
     "editor.what_if": "Visa schemaredigeraren",
     "editor.show_stats": "Visa nyckeltalsraden",
     "editor.show_boost": "Visa boostkontrollerna",
+    "editor.show_scenario_savings": "Visa kolumnen scenariobesparing",
     "editor.currency": "Valuta",
     "editor.series": "Serier som visas som standard",
   },
@@ -2065,6 +2117,7 @@ const STRINGS = {
     "health.input_room_source_b_flag_entity": "Betriebs- oder Abbrandsensor Quelle B",
     "health.input_room_source_b_power_entity": "Leistungsmesser Quelle B",
     "health.input_room_source_b_surface_entity": "Oberflächentemperatursensor Quelle B",
+    "health.input_scenario_entity": "Szenario-Preissensor",
     "health.input_solar_radiation_entity": "Sensor für Sonneneinstrahlung",
     "health.input_space_circulation_pump_entity": "Schalter der Heizungsumwälzpumpe",
     "health.input_space_setpoint_entity": "Sollwert-Entität der Raumheizung",
@@ -2077,6 +2130,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Fühler oben am Holzspeicher",
     "health.learn_savings": "Einsparungen diesen Monat",
     "health.learn_savings_why": "Wartet auf den ersten Monat mit verbuchter Einsparung",
+    "health.savings_wait_open_month_coverage": "Wartet, bis ein Tag dieses Monats abgerechnet ist",
+    "health.savings_wait_old_basis": "Der Monat begann mit einer früheren Spar-Referenz; der nächste Monat nennt seine Einsparung",
+    "health.savings_wait_below_meter_floor": "Die Referenz des Monats liegt unter der Hälfte der gemessenen Energie, daher keine Einsparung",
+    "health.savings_wait_fuel_unpriced": "Der Brennstoff einer Wärmequelle hat diesen Monat keinen Preis, daher keine Einsparung",
     "health.learn_cop": "COP der Wärmepumpe",
     "health.learn_accuracy": "Prognosegenauigkeit",
     "health.learn_accuracy_why": "Wartet auf das erste bewertete Intervall",
@@ -2221,10 +2278,10 @@ const STRINGS = {
     "advisor.optin_fuse": "Sicherungsgröße",
     "advisor.optin_frequency": "Verdichterfrequenz",
     "advisor.optin_sensor_off": "dann seinen Sensor in den Entitätseinstellungen aktivieren: er ist standardmäßig deaktiviert",
-    "advisor.step_tuning": "Konfigurieren → Einsparung oder Komfort",
-    "advisor.step_building": "Konfigurieren → Erweiterte Einstellungen → Heizsystem und Wärmespeicher",
-    "advisor.step_grid": "Konfigurieren → Lastspitzentarif des Netzes, dann Erweiterte Einstellungen → Sicherung und Spitzenwächter",
-    "advisor.step_metering": "Konfigurieren → Erweiterte Einstellungen → Leistungs- und Solarsensoren",
+    "advisor.step_tuning": "Konfigurieren → Einsparung, Netz & Solar → Einsparung oder Komfort",
+    "advisor.step_building": "Konfigurieren → Heizsystem & Gebäude → Heizsystem und Wärmespeicher",
+    "advisor.step_grid": "Konfigurieren → Einsparung, Netz & Solar → Netztarife & Sicherungsschutz → Lastspitzentarif des Netzes, dann Einsparung, Netz & Solar → Netztarife & Sicherungsschutz → Sicherung und Spitzenwächter",
+    "advisor.step_metering": "Konfigurieren → Sensoren & Wärmepumpe → Leistungs- und Solarsensoren",
     "advisor.feedback_title": "Leistungs-, Energie-, Frequenz- oder Durchflusssensor der Wärmepumpe hinzufügen",
     "advisor.feedback_detail": "Ohne einen solchen Sensor kann der Planer nicht sehen, was die Pumpe tatsächlich aufnimmt, und ohne ihn gibt es keine verlässliche Schätzung. Einer genügt: {list}.",
     "advisor.feedback_power": "Leistung",
@@ -2247,6 +2304,9 @@ const STRINGS = {
     "setup.assistant_unchanged_head": "Bereits wie vorgeschlagen",
     "setup.assistant_empty": "Keine Änderungen anzuwenden.",
     "setup.assistant_applied": "Vorschlag 5 Minuten vorgemerkt. Einstellungen werden geöffnet — tippen Sie auf Konfigurieren.",
+    "setup.assistant_ai_task_label": "Oder eine AI-Task-Entität fragen",
+    "setup.assistant_btn_ask": "Fragen",
+    "setup.assistant_ai_task_disclaimer": "Home Assistant sendet den hier gezeigten Text an die von Ihnen gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet eigene Aufbewahrungsfristen an.",
     "setup.assistant_err": "Assistentenaktion fehlgeschlagen: {err}",
     "savings.col_month": "Monat",
     "savings.col_baseline": "Referenz",
@@ -2262,7 +2322,18 @@ const STRINGS = {
     "savings.wood_note": "Die Einsparung enthält Wärme aus Holz. Die Kosten für das Brennholz sind nicht berücksichtigt: Preis oder Sensoren für die Schätzung fehlen.",
     "savings.wood_estimated": "Die Einsparung zieht geschätzte Brennholzkosten ab.",
     "savings.wood_not_counted": "Brennholz nicht berücksichtigt",
+    "savings.hybrid_not_counted": "Zweitquelle nicht gezählt",
+    "savings.hybrid_note": "Die Einsparung enthält Wärme des zweiten Wärmeerzeugers. Seine Kosten werden nicht gezählt: Preis oder modellierte Intervallwärme fehlen.",
+    "savings.hybrid_estimated": "Die Einsparung zieht die Brennstoffkosten des zweiten Wärmeerzeugers ab.",
     "savings.empty": "Noch keine abgeschlossenen Einsparungsmonate.",
+    "savings.col_scenario_savings": "Szenario-Einsparung",
+    "savings.toggle_scenario": "Szenario anzeigen",
+    "savings.scenario_estimated": "teilweise ({pct}%)",
+    "savings.scenario_other_basis": "anderes Szenario",
+    "savings.scenario_counterfactual_note": "Szenario-Werte sind hypothetische und kontrafaktische Vergleiche gegen {label}.",
+    "savings.scenario_external_attribution": "Quelle: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
+    "savings.scenario_unavailable": "Der Szenario-Preissensor ist derzeit nicht verfügbar.",
+    "savings.scenario_currency_mismatch": "Die Währung der Szenario-Entität weicht von der Preisfeed-Währung ab – setze einen Umrechnungsfaktor.",
     "receipt.closed": "{month} · abgeschlossen",
     "receipt.saved": "{amount} {unit} ({pct}) gegenüber einem einfachen Thermostat gespart",
     "receipt.col_line": "Posten",
@@ -2561,8 +2632,8 @@ const STRINGS = {
     "setup.fold_hide": "Die {n} nicht gesetzten Eingänge ausblenden",
     "setup.configure": "Konfigurieren",
     "setup.configure_page": "Konfigurieren: {page}",
-    "setup.configure_dest": "„Konfigurieren“ öffnet diese Integration unter Einstellungen → Geräte & Dienste. Home Assistant hat keinen Link direkt auf eine Optionsseite, wähle dort daher Konfigurieren → {advanced} → die auf der Schaltfläche genannte Seite.",
-    "setup.page_advanced": "Erweiterte Einstellungen",
+    "setup.configure_dest": "„Konfigurieren“ öffnet diese Integration unter Einstellungen → Geräte & Dienste. Home Assistant hat keinen Link direkt auf eine Optionsseite, wähle dort daher Konfigurieren → {find} (oder die passende Gruppe) → die auf der Schaltfläche genannte Seite.",
+    "setup.page_find_setting": "Einstellung finden",
     "setup.type_outside": "Außenluft",
     "setup.type_heat_source": "Wärmequelle",
     "setup.type_valve": "Mischventil",
@@ -2607,6 +2678,11 @@ const STRINGS = {
     "errors.diag_space": "Raumheizung",
     "errors.diag_dhw": "Warmwasser",
     "errors.no_plan_data": "Noch keine Plandaten verfügbar.",
+    "startup.ha_starting": "Home Assistant startet…",
+    "startup.first_solve": "Der erste Plan wird berechnet…",
+    "startup.pill_planning": "Plane…",
+    "startup.pill_planning_title": "Der erste Plan wird berechnet; er liegt normalerweise innerhalb eines Optimierungsintervalls vor.",
+    "startup.page_waiting": "Warte auf den ersten Plan.",
     "errors.diag_not_found": "{label}: keine Entität gefunden. Gesucht wurde <code>{id}</code>. Prüfe die Entitäts-ID unter Entwicklerwerkzeuge &gt; Zustände und setze <code>{kind}_entity</code> in der Kartenkonfiguration.",
     "errors.diag_unavailable": "{label}: <code>{id}</code> ist {state}.",
     "errors.diag_no_forecast": "{label}: <code>{id}</code> hat noch kein Prognose-Attribut. Es erscheint nach dem ersten Optimierungslauf.",
@@ -2624,6 +2700,7 @@ const STRINGS = {
     "errors.cfg_series_visibility": "heatpump-optimizer-card: Sichtbarkeit der Serie '{k}' muss true oder false sein",
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' muss true oder false sein",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' muss true oder false sein",
+    "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' muss true oder false sein",
     "headline.savings": "Voraussichtliche Einsparung",
     "headline.savings_title": "Geschätzte Einsparung des aktuellen Plans gegenüber unoptimiertem Heizen.",
     "headline.savings_caveat": "ggü. unoptimiertem Heizen",
@@ -2721,6 +2798,7 @@ const STRINGS = {
     "editor.what_if": "Zeitplan-Editor anzeigen",
     "editor.show_stats": "Kennzahlen im Kopfbereich anzeigen",
     "editor.show_boost": "Boost-Steuerung anzeigen",
+    "editor.show_scenario_savings": "Spalte Szenario-Einsparung anzeigen",
     "editor.currency": "Währung",
     "editor.series": "Standardmäßig angezeigte Serien",
   },
@@ -2816,6 +2894,7 @@ const STRINGS = {
     "health.input_room_source_b_flag_entity": "Lähteen B poltto- tai käyntianturi",
     "health.input_room_source_b_power_entity": "Lähteen B tehoanturi",
     "health.input_room_source_b_surface_entity": "Lähteen B pintalämpötila-anturi",
+    "health.input_scenario_entity": "Skenaariohinta-anturi",
     "health.input_solar_radiation_entity": "Auringonsäteilyanturi",
     "health.input_space_circulation_pump_entity": "Lämmityksen kiertopumpun kytkin",
     "health.input_space_setpoint_entity": "Tilalämmityksen asetusarvoentiteetti",
@@ -2828,6 +2907,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Puuvaraajan yläanturi",
     "health.learn_savings": "Säästöt tässä kuussa",
     "health.learn_savings_why": "Odotetaan ensimmäistä kuukautta, jolle on kirjattu säästöä",
+    "health.savings_wait_open_month_coverage": "Odotetaan, että kuukaudesta on tilitetty yksi vuorokausi",
+    "health.savings_wait_old_basis": "Kuukausi alkoi aiemmalla säästöviitteellä; seuraava kuukausi ilmoittaa säästönsä",
+    "health.savings_wait_below_meter_floor": "Kuukauden viite on alle puolet mitatusta energiasta, joten säästöä ei ilmoiteta",
+    "health.savings_wait_fuel_unpriced": "Lämmönlähteen polttoaineella ei ole hintaa tässä kuussa, joten säästöä ei ilmoiteta",
     "health.learn_cop": "Lämpöpumpun COP",
     "health.learn_accuracy": "Ennusteen tarkkuus",
     "health.learn_accuracy_why": "Odotetaan ensimmäistä pisteytettyä jaksoa",
@@ -2972,10 +3055,10 @@ const STRINGS = {
     "advisor.optin_fuse": "Sulakekoko",
     "advisor.optin_frequency": "Kompressorin taajuus",
     "advisor.optin_sensor_off": "ota sitten sen anturi käyttöön entiteettiasetuksissa: se on oletuksena pois päältä",
-    "advisor.step_tuning": "Määritä → Säästö vs. mukavuus",
-    "advisor.step_building": "Määritä → Lisäasetukset → Lämmitysjärjestelmä ja lämmönvarastointi",
-    "advisor.step_grid": "Määritä → Verkon huipputariffi, sitten Lisäasetukset → Sulake ja huippusuojat",
-    "advisor.step_metering": "Määritä → Lisäasetukset → Teho- ja aurinkoanturit",
+    "advisor.step_tuning": "Määritä → Säästö, sähköverkko ja aurinko → Säästö vs. mukavuus",
+    "advisor.step_building": "Määritä → Lämmitysjärjestelmä ja rakennus → Lämmitysjärjestelmä ja lämmönvarastointi",
+    "advisor.step_grid": "Määritä → Säästö, sähköverkko ja aurinko → Sähköverkkotariffit ja sulakesuojaus → Verkon huipputariffi, sitten Säästö, sähköverkko ja aurinko → Sähköverkkotariffit ja sulakesuojaus → Sulake ja huippusuojat",
+    "advisor.step_metering": "Määritä → Anturit ja lämpöpumppu → Teho- ja aurinkoanturit",
     "advisor.feedback_title": "Lisää lämpöpumpun teho-, energia-, taajuus- tai virtausanturi",
     "advisor.feedback_detail": "Ilman sitä suunnittelija ei näe, mitä pumppu todella ottaa, eikä luotettavaa arviota ole olemassa. Yksi riittää: {list}.",
     "advisor.feedback_power": "teho",
@@ -2998,6 +3081,9 @@ const STRINGS = {
     "setup.assistant_unchanged_head": "Jo ehdotetussa arvossa",
     "setup.assistant_empty": "Ei sovellettavia muutoksia.",
     "setup.assistant_applied": "Ehdotus valmisteltu 5 minuutiksi. Avataan asetukset — paina Määritä tarkistaaksesi ja tallentaaksesi.",
+    "setup.assistant_ai_task_label": "Tai kysy AI Task -entiteetiltä",
+    "setup.assistant_btn_ask": "Kysy",
+    "setup.assistant_ai_task_disclaimer": "Home Assistant lähettää tässä näytetyn tekstin valitsemallesi AI Task -entiteetille; sen palveluntarjoaja tai oma paikallinen mallisi vastaanottaa sen ja noudattaa omaa säilytysaikaansa.",
     "setup.assistant_err": "Avustajan toiminto epäonnistui: {err}",
     "savings.col_month": "Kuukausi",
     "savings.col_baseline": "Vertailukohta",
@@ -3011,7 +3097,18 @@ const STRINGS = {
     "savings.wood_not_counted": "polttopuuta ei laskettu",
     "savings.wood_note": "Säästö sisältää puusta saadun lämmön. Polttopuun kustannusta ei lasketa: sen hinta tai sitä arvioivat anturit puuttuvat.",
     "savings.wood_estimated": "Säästöstä vähennetään arvioitu polttopuukustannus.",
+    "savings.hybrid_not_counted": "toista lähdettä ei laskettu",
+    "savings.hybrid_note": "Säästö sisältää toisen lämmönlähteen lämmön. Sen kustannusta ei lasketa: hinta tai välin mallinnettu lämpö puuttuu.",
+    "savings.hybrid_estimated": "Säästöstä vähennetään toisen lämmönlähteen polttoainekustannus.",
     "savings.empty": "Ei vielä päättyneitä säästökuukausia.",
+    "savings.col_scenario_savings": "Skenaariosäästö",
+    "savings.toggle_scenario": "Näytä skenaario",
+    "savings.scenario_estimated": "osittainen ({pct}%)",
+    "savings.scenario_other_basis": "eri skenaario",
+    "savings.scenario_counterfactual_note": "Skenaarioluvut ovat hypoteettisia ja kontrafaktuaalisia vertailuja kohteeseen {label}.",
+    "savings.scenario_external_attribution": "Lähde: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
+    "savings.scenario_unavailable": "Skenaariohinta-anturi ei ole juuri nyt käytettävissä.",
+    "savings.scenario_currency_mismatch": "Skenaarioentiteetin valuutta eroaa hintasyötteen valuutasta — aseta valuuttakerroin.",
     "receipt.closed": "{month} · suljettu",
     "receipt.saved": "Säästetty {amount} {unit} ({pct}) tavalliseen termostaattiin verrattuna",
     "receipt.col_line": "Rivi",
@@ -3310,8 +3407,8 @@ const STRINGS = {
     "setup.fold_hide": "Piilota {n} asettamatonta syötettä",
     "setup.configure": "Määritä",
     "setup.configure_page": "Määritä: {page}",
-    "setup.configure_dest": "Määritä avaa tämän integraation kohdassa Asetukset → Laitteet ja palvelut. Home Assistantissa ei ole suoraa linkkiä asetussivulle, joten valitse sieltä Määritä → {advanced} → painikkeessa mainittu sivu.",
-    "setup.page_advanced": "Lisäasetukset",
+    "setup.configure_dest": "Määritä avaa tämän integraation kohdassa Asetukset → Laitteet ja palvelut. Home Assistantissa ei ole suoraa linkkiä asetussivulle, joten valitse sieltä Määritä → {find} (tai vastaava ryhmä) → painikkeessa mainittu sivu.",
+    "setup.page_find_setting": "Etsi asetus",
     "setup.type_outside": "ulkoilma",
     "setup.type_heat_source": "lämmönlähde",
     "setup.type_valve": "sekoitusventtiili",
@@ -3356,6 +3453,11 @@ const STRINGS = {
     "errors.diag_space": "Tilojen lämmitys",
     "errors.diag_dhw": "Käyttövesi",
     "errors.no_plan_data": "Suunnitelmatietoja ei ole vielä saatavilla.",
+    "startup.ha_starting": "Home Assistant käynnistyy…",
+    "startup.first_solve": "Lasketaan ensimmäistä suunnitelmaa…",
+    "startup.pill_planning": "Suunnitellaan…",
+    "startup.pill_planning_title": "Ensimmäistä suunnitelmaa lasketaan; se valmistuu yleensä yhden optimointivälin kuluessa.",
+    "startup.page_waiting": "Odotetaan ensimmäistä suunnitelmaa.",
     "errors.diag_not_found": "{label}: entiteettiä ei löytynyt. Etsittiin tunnusta <code>{id}</code>. Tarkista entiteetin tunnus kohdassa Kehittäjätyökalut &gt; Tilat ja aseta <code>{kind}_entity</code> kortin asetuksissa.",
     "errors.diag_unavailable": "{label}: <code>{id}</code> on {state}.",
     "errors.diag_no_forecast": "{label}: kohteella <code>{id}</code> ei ole vielä forecast-attribuuttia. Se ilmestyy ensimmäisen optimointiajon jälkeen.",
@@ -3373,6 +3475,7 @@ const STRINGS = {
     "errors.cfg_series_visibility": "heatpump-optimizer-card: sarjan '{k}' näkyvyyden on oltava true tai false",
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' on oltava true tai false",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' on oltava true tai false",
+    "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' on oltava true tai false",
     "headline.savings": "Ennakoidut säästöt",
     "headline.savings_title": "Nykyisen suunnitelman arvioitu säästö optimoimattomaan lämmitykseen verrattuna.",
     "headline.savings_caveat": "optimoimattomaan lämmitykseen verrattuna",
@@ -3463,6 +3566,7 @@ const STRINGS = {
     "editor.what_if": "Näytä aikataulueditori",
     "editor.show_stats": "Näytä tunnusluvut",
     "editor.show_boost": "Näytä tehostuksen ohjaimet",
+    "editor.show_scenario_savings": "Näytä skenaariosäästösarake",
     "editor.currency": "Valuta",
     "editor.series": "Oletuksena näytettävät sarjat",
   },
@@ -3558,6 +3662,7 @@ const STRINGS = {
     "health.input_room_source_b_flag_entity": "Kilde B fyrings- eller på/av-sensor",
     "health.input_room_source_b_power_entity": "Kilde B effektmåler",
     "health.input_room_source_b_surface_entity": "Kilde B overflatetemperatursensor",
+    "health.input_scenario_entity": "Scenarioprissensor",
     "health.input_solar_radiation_entity": "Solstrålingssensor",
     "health.input_space_circulation_pump_entity": "Bryter for sirkulasjonspumpen til oppvarmingen",
     "health.input_space_setpoint_entity": "Settpunkt-entitet for romoppvarming",
@@ -3570,6 +3675,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Sensor øverst på vedtanken",
     "health.learn_savings": "Besparelse denne måneden",
     "health.learn_savings_why": "Venter på første måned med bokført besparelse",
+    "health.savings_wait_open_month_coverage": "Venter på at et døgn av måneden er avregnet",
+    "health.savings_wait_old_basis": "Måneden begynte på en tidligere sparereferanse; neste måned oppgir sin besparelse",
+    "health.savings_wait_below_meter_floor": "Månedens referanse er under halvparten av målt energi, så ingen besparelse oppgis",
+    "health.savings_wait_fuel_unpriced": "En varmekildes brensel har ingen pris denne måneden, så ingen besparelse oppgis",
     "health.learn_cop": "Varmepumpens COP",
     "health.learn_accuracy": "Prognosenøyaktighet",
     "health.learn_accuracy_why": "Venter på første vurderte intervall",
@@ -3714,10 +3823,10 @@ const STRINGS = {
     "advisor.optin_fuse": "Hovedsikring",
     "advisor.optin_frequency": "Kompressorfrekvens",
     "advisor.optin_sensor_off": "slå deretter på sensoren i entitetsinnstillingene: den er av som standard",
-    "advisor.step_tuning": "Konfigurer → Besparelse mot komfort",
-    "advisor.step_building": "Konfigurer → Avanserte innstillinger → Varmesystem og varmelager",
-    "advisor.step_grid": "Konfigurer → Effekttopp i nettleien, deretter Avanserte innstillinger → Sikring og effektvakter",
-    "advisor.step_metering": "Konfigurer → Avanserte innstillinger → Effekt- og solsensorer",
+    "advisor.step_tuning": "Konfigurer → Besparelse, strømnett og sol → Besparelse mot komfort",
+    "advisor.step_building": "Konfigurer → Varmesystem og bygning → Varmesystem og varmelager",
+    "advisor.step_grid": "Konfigurer → Besparelse, strømnett og sol → Nettleietariffer og sikringsvern → Effekttopp i nettleien, deretter Besparelse, strømnett og sol → Nettleietariffer og sikringsvern → Sikring og effektvakter",
+    "advisor.step_metering": "Konfigurer → Sensorer og varmepumpe → Effekt- og solsensorer",
     "advisor.feedback_title": "Legg til en sensor for varmepumpens effekt, energi, frekvens eller flyt",
     "advisor.feedback_detail": "Uten en kan planleggeren ikke se hva pumpen faktisk trekker, og ingen pålitelig estimering finnes uten den. Én er nok: {list}.",
     "advisor.feedback_power": "effekt",
@@ -3740,6 +3849,9 @@ const STRINGS = {
     "setup.assistant_unchanged_head": "Allerede som foreslått",
     "setup.assistant_empty": "Ingen endringer å bruke.",
     "setup.assistant_applied": "Forslag klargjort i 5 minutter. Åpner innstillinger — trykk Konfigurer for å gjennomgå og lagre.",
+    "setup.assistant_ai_task_label": "Eller spør en AI Task-entitet",
+    "setup.assistant_btn_ask": "Spør",
+    "setup.assistant_ai_task_disclaimer": "Home Assistant sender teksten som vises her til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid.",
     "setup.assistant_err": "Kunne ikke kjøre assistenthandlingen: {err}",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Referanse",
@@ -3753,7 +3865,18 @@ const STRINGS = {
     "savings.wood_not_counted": "ved ikke regnet med",
     "savings.wood_note": "Besparelsen inkluderer varme fra ved. Vedens kostnad er ikke regnet med: prisen eller sensorene som anslår den mangler.",
     "savings.wood_estimated": "Besparelsen trekker fra en anslått vedkostnad.",
+    "savings.hybrid_not_counted": "ekstrakilde ikke regnet",
+    "savings.hybrid_note": "Besparelsen inkluderer varme fra den ekstra varmekilden. Kostnaden regnes ikke med: pris eller intervallets modellerte varme mangler.",
+    "savings.hybrid_estimated": "Besparelsen trekker fra brenselkostnaden til den ekstra varmekilden.",
     "savings.empty": "Ingen avregnede besparelsesmåneder ennå.",
+    "savings.col_scenario_savings": "Scenariobesparelse",
+    "savings.toggle_scenario": "Vis scenario",
+    "savings.scenario_estimated": "delvis ({pct}%)",
+    "savings.scenario_other_basis": "annet scenario",
+    "savings.scenario_counterfactual_note": "Scenariotall er hypotetiske og kontrafaktiske sammenligninger mot {label}.",
+    "savings.scenario_external_attribution": "Kilde: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
+    "savings.scenario_unavailable": "Scenarioprissensoren er for øyeblikket utilgjengelig.",
+    "savings.scenario_currency_mismatch": "Scenarioentitetens valuta avviker fra prisstrømmens valuta — angi en valutaomregningsfaktor.",
     "receipt.closed": "{month} · avsluttet",
     "receipt.saved": "Sparte {amount} {unit} ({pct}) mot en vanlig termostat",
     "receipt.col_line": "Post",
@@ -4052,8 +4175,8 @@ const STRINGS = {
     "setup.fold_hide": "Skjul de {n} usatte inngangene",
     "setup.configure": "Konfigurer",
     "setup.configure_page": "Konfigurer: {page}",
-    "setup.configure_dest": "Konfigurer åpner denne integrasjonen under Innstillinger → Enheter og tjenester. Home Assistant har ingen lenke rett til en alternativside, så velg derfra Konfigurer → {advanced} → siden som er navngitt på knappen.",
-    "setup.page_advanced": "Avanserte innstillinger",
+    "setup.configure_dest": "Konfigurer åpner denne integrasjonen under Innstillinger → Enheter og tjenester. Home Assistant har ingen lenke rett til en alternativside, så velg derfra Konfigurer → {find} (eller den aktuelle gruppen) → siden som er navngitt på knappen.",
+    "setup.page_find_setting": "Finn en innstilling",
     "setup.type_outside": "uteluft",
     "setup.type_heat_source": "varmekilde",
     "setup.type_valve": "shuntventil",
@@ -4098,6 +4221,11 @@ const STRINGS = {
     "errors.diag_space": "Romoppvarming",
     "errors.diag_dhw": "Varmtvann",
     "errors.no_plan_data": "Ingen plandata tilgjengelig ennå.",
+    "startup.ha_starting": "Home Assistant starter…",
+    "startup.first_solve": "Beregner den første planen…",
+    "startup.pill_planning": "Planlegger…",
+    "startup.pill_planning_title": "Den første planen beregnes; den kommer normalt innen ett optimeringsintervall.",
+    "startup.page_waiting": "Venter på den første planen.",
     "errors.diag_not_found": "{label}: ingen entitet funnet. Lette etter <code>{id}</code>. Sjekk entitets-ID-en under Utviklerverktøy &gt; Tilstander og sett <code>{kind}_entity</code> i kortets konfigurasjon.",
     "errors.diag_unavailable": "{label}: <code>{id}</code> er {state}.",
     "errors.diag_no_forecast": "{label}: <code>{id}</code> har ingen forecast-attributt ennå. Den vises etter den første optimaliseringskjøringen.",
@@ -4115,6 +4243,7 @@ const STRINGS = {
     "errors.cfg_series_visibility": "heatpump-optimizer-card: synligheten til serien '{k}' må være true eller false",
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' må være true eller false",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' må være true eller false",
+    "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' må være true eller false",
     "headline.savings": "Beregnet besparelse",
     "headline.savings_title": "Anslått besparelse for gjeldende plan sammenlignet med uoptimalisert oppvarming.",
     "headline.savings_caveat": "mot uoptimalisert oppvarming",
@@ -4205,6 +4334,7 @@ const STRINGS = {
     "editor.what_if": "Vis timeplanredigereren",
     "editor.show_stats": "Vis nøkkeltallene",
     "editor.show_boost": "Vis boostkontrollene",
+    "editor.show_scenario_savings": "Vis kolonnen for scenariobesparelse",
     "editor.currency": "Valuta",
     "editor.series": "Serier som vises som standard",
   },
@@ -4300,6 +4430,7 @@ const STRINGS = {
     "health.input_room_source_b_flag_entity": "Kilde B fyrings- eller til/fra-sensor",
     "health.input_room_source_b_power_entity": "Kilde B effektmåler",
     "health.input_room_source_b_surface_entity": "Kilde B overfladetemperatursensor",
+    "health.input_scenario_entity": "Scenarieprissensor",
     "health.input_solar_radiation_entity": "Sensor for solstråling",
     "health.input_space_circulation_pump_entity": "Kontakt til varmekredsens cirkulationspumpe",
     "health.input_space_setpoint_entity": "Setpunktentitet for rumopvarmning",
@@ -4312,6 +4443,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Sensor øverst i brændetanken",
     "health.learn_savings": "Besparelse denne måned",
     "health.learn_savings_why": "Venter på den første måned med bogført besparelse",
+    "health.savings_wait_open_month_coverage": "Venter på at et døgn af måneden er afregnet",
+    "health.savings_wait_old_basis": "Måneden begyndte på en tidligere sparereference; næste måned oplyser sin besparelse",
+    "health.savings_wait_below_meter_floor": "Månedens reference er under halvdelen af den målte energi, så ingen besparelse oplyses",
+    "health.savings_wait_fuel_unpriced": "En varmekildes brændsel har ingen pris denne måned, så ingen besparelse oplyses",
     "health.learn_cop": "Varmepumpens COP",
     "health.learn_accuracy": "Forudsigelsesnøjagtighed",
     "health.learn_accuracy_why": "Venter på det første bedømte interval",
@@ -4456,10 +4591,10 @@ const STRINGS = {
     "advisor.optin_fuse": "Sikringsstørrelse",
     "advisor.optin_frequency": "Kompressorfrekvens",
     "advisor.optin_sensor_off": "slå derefter dens sensor til i entitetsindstillingerne: den er slået fra som standard",
-    "advisor.step_tuning": "Konfigurer → Besparelse eller komfort",
-    "advisor.step_building": "Konfigurer → Avancerede indstillinger → Varmesystem og varmelager",
-    "advisor.step_grid": "Konfigurer → Spidstarif på nettet, derefter Avancerede indstillinger → Sikring og spidsbeskyttelse",
-    "advisor.step_metering": "Konfigurer → Avancerede indstillinger → Effekt- og solsensorer",
+    "advisor.step_tuning": "Konfigurer → Besparelse, elnet og sol → Besparelse eller komfort",
+    "advisor.step_building": "Konfigurer → Varmesystem og bygning → Varmesystem og varmelager",
+    "advisor.step_grid": "Konfigurer → Besparelse, elnet og sol → Nettariffer og sikringsbeskyttelse → Spidstarif på nettet, derefter Besparelse, elnet og sol → Nettariffer og sikringsbeskyttelse → Sikring og spidsbeskyttelse",
+    "advisor.step_metering": "Konfigurer → Sensorer og varmepumpe → Effekt- og solsensorer",
     "advisor.feedback_title": "Tilføj en sensor til varmepumpens effekt, energi, frekvens eller flow",
     "advisor.feedback_detail": "Uden en kan planlæggeren ikke se, hvad pumpen faktisk trækker, og uden den findes der intet pålideligt estimat. Én er nok: {list}.",
     "advisor.feedback_power": "effekt",
@@ -4482,6 +4617,9 @@ const STRINGS = {
     "setup.assistant_unchanged_head": "Allerede som foreslået",
     "setup.assistant_empty": "Ingen ændringer at anvende.",
     "setup.assistant_applied": "Forslag klargjort i 5 minutter. Åbner indstillinger — tryk på Konfigurér for at gennemgå og gemme.",
+    "setup.assistant_ai_task_label": "Eller spørg en AI Task-entitet",
+    "setup.assistant_btn_ask": "Spørg",
+    "setup.assistant_ai_task_disclaimer": "Home Assistant sender teksten vist her til den AI Task-entitet, du vælger; dens udbyder, eller din egen lokale model, modtager den og anvender sin egen opbevaringstid.",
     "setup.assistant_err": "Kunne ikke køre assistenthandlingen: {err}",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Baseline",
@@ -4495,7 +4633,18 @@ const STRINGS = {
     "savings.wood_not_counted": "brænde ikke medregnet",
     "savings.wood_note": "Besparelsen omfatter varme fra brænde. Brændets omkostning er ikke medregnet: prisen eller sensorerne, der anslår den, mangler.",
     "savings.wood_estimated": "Besparelsen fratrækker en anslået brændeomkostning.",
+    "savings.hybrid_not_counted": "ekstrakilde ikke talt",
+    "savings.hybrid_note": "Besparelsen inkluderer varme fra den ekstra varmekilde. Dens omkostning tælles ikke med: pris eller intervallets modellerede varme mangler.",
+    "savings.hybrid_estimated": "Besparelsen trækker brændstofomkostningen for den ekstra varmekilde fra.",
     "savings.empty": "Endnu ingen afsluttede besparelsesmåneder.",
+    "savings.col_scenario_savings": "Scenariebesparelse",
+    "savings.toggle_scenario": "Vis scenarie",
+    "savings.scenario_estimated": "delvis ({pct}%)",
+    "savings.scenario_other_basis": "andet scenarie",
+    "savings.scenario_counterfactual_note": "Scenarietal er hypotetiske og kontrafaktiske sammenligninger mod {label}.",
+    "savings.scenario_external_attribution": "Kilde: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
+    "savings.scenario_unavailable": "Scenarieprissensoren er i øjeblikket utilgængelig.",
+    "savings.scenario_currency_mismatch": "Scenarieentitetens valuta adskiller sig fra prisfeedets valuta — angiv en valutaomregningsfaktor.",
     "receipt.closed": "{month} · afsluttet",
     "receipt.saved": "Sparet {amount} {unit} ({pct}) i forhold til en almindelig termostat",
     "receipt.col_line": "Linje",
@@ -4794,8 +4943,8 @@ const STRINGS = {
     "setup.fold_hide": "Skjul de {n} usatte input",
     "setup.configure": "Konfigurer",
     "setup.configure_page": "Konfigurer: {page}",
-    "setup.configure_dest": "Konfigurer åbner denne integration i Indstillinger → Enheder og tjenester. Home Assistant har intet link ind til en indstillingsside, så vælg derfra Konfigurer → {advanced} → den side, der er nævnt på knappen.",
-    "setup.page_advanced": "Avancerede indstillinger",
+    "setup.configure_dest": "Konfigurer åbner denne integration i Indstillinger → Enheder og tjenester. Home Assistant har intet link ind til en indstillingsside, så vælg derfra Konfigurer → {find} (eller den tilsvarende gruppe) → den side, der er nævnt på knappen.",
+    "setup.page_find_setting": "Find en indstilling",
     "setup.type_outside": "udeluft",
     "setup.type_heat_source": "varmekilde",
     "setup.type_valve": "blandeventil",
@@ -4840,6 +4989,11 @@ const STRINGS = {
     "errors.diag_space": "Rumopvarmning",
     "errors.diag_dhw": "Varmt brugsvand",
     "errors.no_plan_data": "Der er endnu ingen plandata.",
+    "startup.ha_starting": "Home Assistant starter…",
+    "startup.first_solve": "Beregner den første plan…",
+    "startup.pill_planning": "Planlægger…",
+    "startup.pill_planning_title": "Den første plan beregnes; den kommer normalt inden for ét optimeringsinterval.",
+    "startup.page_waiting": "Venter på den første plan.",
     "errors.diag_not_found": "{label}: ingen entitet fundet. Ledte efter <code>{id}</code>. Tjek entitets-id'et under Udviklerværktøjer &gt; Tilstande, og angiv <code>{kind}_entity</code> i kortets konfiguration.",
     "errors.diag_unavailable": "{label}: <code>{id}</code> er {state}.",
     "errors.diag_no_forecast": "{label}: <code>{id}</code> har endnu ingen prognoseattribut. Den vises efter den første optimeringskørsel.",
@@ -4857,6 +5011,7 @@ const STRINGS = {
     "errors.cfg_series_visibility": "heatpump-optimizer-card: synligheden for serien '{k}' skal være true eller false",
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' skal være true eller false",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' skal være true eller false",
+    "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' skal være true eller false",
     "headline.savings": "Forventet besparelse",
     "headline.savings_title": "Estimeret besparelse ved den nuværende plan i forhold til uoptimeret opvarmning.",
     "headline.savings_caveat": "i forhold til uoptimeret opvarmning",
@@ -4947,6 +5102,7 @@ const STRINGS = {
     "editor.what_if": "Vis tidsplaneditoren",
     "editor.show_stats": "Vis nøgletallene",
     "editor.show_boost": "Vis boost-knapperne",
+    "editor.show_scenario_savings": "Vis kolonnen scenariebesparelse",
     "editor.currency": "Valuta",
     "editor.series": "Serier, der vises som standard",
   },
@@ -9352,6 +9508,47 @@ function bandRow(s, t, unit) {
 // they publish, and the memos that make asking cheap. Reads `host.hass` and
 // `host.config` and nothing else on the host; owns no DOM and renders
 // nothing. The first collaborator out of the god class (PR 1 of #136).
+/** Where the card is in start-up, from the space plan sensor alone: "first_solve"
+ * (setup done, the first plan due within the marker's bound), "ha_starting"
+ * (Home Assistant itself is not running yet) or null (today's output). Every
+ * doubt is null. `host` is the PlanSource. */
+function startupPhase(host) {
+  const st = host.stateOf(host.resolveEntity("space"));
+  if (st && st.state === "no plan") {
+    const a = st.attributes || {};
+    const since = typeof a.first_solve_pending_since === "string" ? Date.parse(a.first_solve_pending_since) : NaN;
+    const bound = a.first_solve_pending_bound_s;
+    return Number.isFinite(since) && finiteNum(bound)
+      && Math.abs(Date.now() - since) < bound * 1000 ? "first_solve" : null;
+  }
+  const core = host.hass && host.hass.config && host.hass.config.state;
+  return (!st || (st.attributes && st.attributes.restored === true))
+    && (core === "NOT_RUNNING" || core === "STARTING") ? "ha_starting" : null;
+}
+
+/** `L(key)`, or the "waiting for the first plan" line while the first solve is due. */
+function startupText(plan, key) {
+  return L(startupPhase(plan) === "first_solve" ? "startup.page_waiting" : key);
+}
+
+/** The instant the first-solve marker stops holding, or null. */
+function startupDeadline(host) {
+  if (startupPhase(host) !== "first_solve") return null;
+  const a = host.stateOf(host.resolveEntity("space")).attributes;
+  return Date.parse(a.first_solve_pending_since) + a.first_solve_pending_bound_s * 1000;
+}
+
+/** In the first-solve phase, one re-render at the marker's bound, so the text
+ * falls back to today's without any state change. Re-armed on every hass. */
+function armStartupTimer(card) {
+  clearTimeout(card._startupTimer);
+  card._startupTimer = null;
+  const at = card.plan && card._hass && card._config ? startupDeadline(card.plan) : null;
+  if (at !== null) {
+    card._startupTimer = setTimeout(() => card._maybeRender(false), Math.max(0, at - Date.now()) + 1);
+  }
+}
+
 class PlanSource {
   constructor(host) {
     this.host = host;
@@ -9692,6 +9889,14 @@ class PlanSource {
    * kind. One owner, because the two call sites used to spell the same three
    * lines twice (ARCH2-s5 C4). */
   noPlanHtml() {
+    const phase = startupPhase(this);
+    if (phase) {
+      const dhw = this.stateOf(this.resolveEntity("dhw"));
+      const hideDhw = phase === "ha_starting"
+        && (!dhw || (dhw.attributes && dhw.attributes.restored === true));
+      return `<div class="empty">${L(`startup.${phase}`)}${hideDhw ? "" : `<br>
+      ${this.diagnose("dhw")}`}</div>`;
+    }
     return `<div class="empty">${L("errors.no_plan_data")}<br>
       ${this.diagnose("space")}<br>
       ${this.diagnose("dhw")}</div>`;
@@ -12832,6 +13037,10 @@ function statusPill(plan, now) {
   const plans = [space, dhw].filter(Boolean);
   if (!plans.length) return null;
   if (plans.every((st) => st.state === "no plan")) {
+    if (startupPhase(plan) === "first_solve") {
+      return { key: "planning", tone: "idle", text: L("startup.pill_planning"),
+        title: L("startup.pill_planning_title") };
+    }
     return { key: "fallback", tone: "crit", text: L("status.fallback"),
       title: L("status.fallback_title") };
   }
@@ -13380,7 +13589,7 @@ function advisorRowHtml(host, row) {
   if (row.status !== "ready") {
     const text = row.status === "waiting"
       ? L("advisor.waiting", { reason: row.reason })
-      : L("advisor.unavailable");
+      : startupText(host.plan, "advisor.unavailable");
     return `<div class="fact-inbox-row fact-${row.status}"><span class="fact-text">${esc(text)}</span></div>`;
   }
   const value = row.value === null ? L("advisor.no_value")
@@ -13441,7 +13650,7 @@ function advisorInboxHtml(host) {
   return `<div class="fact-head"><span class="fact-title">${esc(L("advisor.inbox_heading"))}</span></div>
     ${(rows.length ? rows.map((r) => advisorRowHtml(host, r)).join("")
       : feedback.length ? ""
-        : `<div class="empty">${esc(L("advisor.inbox_empty"))}</div>`)
+        : `<div class="empty">${esc(startupText(host.plan, "advisor.inbox_empty"))}</div>`)
       + (feedback.length ? feedbackRowHtml(feedback) : "")}
     <div class="fact-head"><span class="fact-title">${esc(L("advisor.optin_heading"))}</span></div>
     ${optIn}`;
@@ -13649,7 +13858,11 @@ function healthInputsHtml(plan) {
 
 function healthPlanHtml(plan) {
   const age = planAge(plan, Date.now());
-  if (!age) return "";
+  if (!age) {
+    return startupPhase(plan) === "first_solve"
+      ? `<h3 class="health-h">${esc(L("health.plan"))}</h3><div class="health-plan">${healthRow("", L("startup.page_waiting"), "", "")}</div>`
+      : "";
+  }
   const next = plan.statEntity("_next_optimization");
   const due = next ? (Date.parse(next.state) - Date.now()) / 60000 : NaN;
   const steps = plan.forecast(plan.resolveEntity("space")) || plan.forecast(plan.resolveEntity("dhw"));
@@ -13679,12 +13892,19 @@ function healthModelAttrs(plan) {
   return !st || st.state === "unavailable" || st.state === "unknown" ? null : st.attributes || {};
 }
 
+const SAVINGS_WAIT_CODES = ["open_month_coverage", "old_basis", "below_meter_floor", "fuel_unpriced"];
+
 /** Why a waiting sensor waits, in words: the COP from the one COP reading
  * both rows share, the score from its own sensor's code. */
 function healthWaitingWhy(plan, id) {
   if (id === "cop") {
     const cop = (healthModelAttrs(plan) || {}).cop;
     return cop ? copState(cop).reason : scoreReasonText("cop_watch_learning");
+  }
+  if (id === "savings") {
+    // The sensor stays available while it waits and names why (ledger.savings_wait_reason).
+    const code = (((plan.statEntity("_plan_monthly_savings") || {}).attributes) || {}).waiting_for;
+    if (SAVINGS_WAIT_CODES.includes(code)) return L(`health.savings_wait_${code}`);
   }
   if (id === "score") {
     const st = plan.statEntity("_plan_optimization_score");
@@ -13695,7 +13915,8 @@ function healthWaitingWhy(plan, id) {
 
 function healthLearningHtml(plan) {
   const rows = HEALTH_WAITING.filter(([, sfx]) => healthWaiting(plan.statEntity(sfx)))
-    .map(([id]) => healthRow("", L(`health.learn_${id}`), healthWaitingWhy(plan, id), ""));
+    .map(([id]) => healthRow("", L(`health.learn_${id}`),
+      startupPhase(plan) === "first_solve" ? L("startup.page_waiting") : healthWaitingWhy(plan, id), ""));
   return rows.length ? `<div class="health-learning"><h3 class="health-h">${esc(L("health.learning"))}</h3>${rows.join("")}</div>` : "";
 }
 
@@ -14020,14 +14241,12 @@ const RECEIPT_CSS = `
 
 const finiteNum = (n) => typeof n === "number" && Number.isFinite(n);
 
-/** The note a wood house's month carries, by its own row's saving_wood_cost
- * (ledger _fuel_columns), never the price in force now: the estimated firewood
- * cost subtracted, or the cost not counted, where the row states no saving;
- * "" without wood. */
-function woodNoteKey(row) {
-  const cost = row ? row.saving_wood_cost : undefined;
-  if (cost === "estimated") return "savings.wood_estimated";
-  return cost === "not_counted" ? "savings.wood_note" : "";
+/** The note a fuel source's month carries, by its own row's saving_<source>_cost
+ * (ledger _fuel_columns), never the price in force now: the fuel cost subtracted,
+ * or the cost not counted, where the row states no saving; "" without that source. */
+function sourceNoteKey(row, source) {
+  const cost = row ? row[`saving_${source}_cost`] : undefined;
+  return cost === "estimated" ? `savings.${source}_estimated` : cost === "not_counted" ? `savings.${source}_note` : "";
 }
 
 /** The latest receipt's lines, its total and where its spot money went. */
@@ -14053,19 +14272,18 @@ function receiptHtml(st, rows, cur) {
     lines.push(tr(L("receipt.line_wear"), starts, L("receipt.not_priced")));
   }
   const row = rows.find((x) => x && x.month === r.month);
-  const wood = woodNoteKey(row);
+  const fuelNotes = ["wood", "hybrid"].map((s) => {
+    const k = sourceNoteKey(row, s);
+    return k ? `<div class="receipt-sub receipt-${s}-note">${esc(L(k))}</div>` : "";
+  }).join("");
   const saved = row && finiteNum(row.savings_sek)
     ? `<div>${esc(L("receipt.saved", {
         amount: row.savings_sek.toFixed(2), unit: cur,
         pct: finiteNum(row.savings_pct) ? `${row.savings_pct.toFixed(0)} %` : "—",
-      }))}</div>${wood
-        ? `<div class="receipt-sub receipt-wood-note">${esc(L(wood))}</div>`
-        : ""}`
+      }))}</div>${fuelNotes}`
     : row && row.below_meter_floor
       ? `<div class="receipt-sub receipt-floor-note">${esc(L("savings.meter_floor_note"))}</div>`
-      : wood
-        ? `<div class="receipt-sub receipt-wood-note">${esc(L(wood))}</div>`
-        : "";
+      : fuelNotes;
   const covers = basis.map((n) => L(`receipt.line_${n}`).toLowerCase()).join(", ");
   const reasons = Object.entries(r.reasons || {})
     .filter(([, e]) => e && finiteNum(e.sek) && e.sek > 0)
@@ -14165,7 +14383,7 @@ function advisorPageHtml(host) {
     // sensor is configured. Same shape as the savings page's empty copy
     // -- a page that explains itself rather than drawing an empty table.
     return `<div class="setup-page advisor-page">${inbox}<div class="empty">
-      ${esc(L("advisor.empty"))}</div>
+      ${esc(startupText(host.plan, "advisor.empty"))}</div>
       <div class="setup-result" role="status"></div></div>`;
   }
   const spread = (row) => {
@@ -14263,6 +14481,13 @@ const ASSISTANT_CSS = `
 .setup-assistant .asst-status { margin-top: 6px; font-size: var(--hpo-text-sm, 13px); color: var(--hpo-text, #212121); }
 `;
 
+function aiTaskEntities(hass) {
+  if (!hass || !hass.services || !hass.services.ai_task || !hass.services.ai_task.generate_data) return [];
+  return Object.keys(hass.states || {})
+    .filter((id) => id.startsWith("ai_task.") && (Number(hass.states[id].attributes?.supported_features) || 0) & 1)
+    .sort();
+}
+
 function setupAssistantHtml(host) {
   if (!isAdmin(host.hass)) return "";
   const res = host._asstResult;
@@ -14296,6 +14521,16 @@ function setupAssistantHtml(host) {
   const unchBlock = unchanged.length
     ? `<p class="asst-note"><strong>${escL("setup.assistant_unchanged_head")}:</strong> ${unchanged.map((k) => esc(String(k))).join(", ")}</p>`
     : "";
+  const aiEntities = aiTaskEntities(host.hass);
+  const aiBlock = aiEntities.length
+    ? `
+      <p class="asst-note">${escL("setup.assistant_ai_task_label")}</p>
+      <div class="asst-row">
+        <select class="asst-ai-entity">${aiEntities.map((id) => `<option value="${esc(id)}"${id === host._asstAiEntity ? " selected" : ""}>${esc(id)}</option>`).join("")}</select>
+        <button type="button" class="asst-btn asst-ask">${escL("setup.assistant_btn_ask")}</button>
+      </div>
+      <p class="asst-note">${escL("setup.assistant_ai_task_disclaimer")}</p>`
+    : "";
   const dark = Boolean(host.hass && host.hass.themes && host.hass.themes.darkMode);
   return `<style>${themeFallbacks(ASSISTANT_CSS, dark)}</style>
     <div class="setup-assistant">
@@ -14303,7 +14538,7 @@ function setupAssistantHtml(host) {
       <p class="asst-note">${escL("setup.assistant_disclaimer")}</p>
       <div class="asst-row">
         <button type="button" class="asst-btn asst-export">${escL("setup.assistant_btn_export")}</button>
-      </div>
+      </div>${aiBlock}
       ${host._asstPrompt ? `<pre class="asst-brief">${esc(host._asstPrompt)}</pre>` : ""}
       <textarea class="asst-answer" rows="5" placeholder="${escL("setup.assistant_answer_ph")}">${esc(host._asstAnswer || "")}</textarea>
       <div class="asst-row">
@@ -14328,6 +14563,7 @@ function attachSetupAssistant(host, root) {
   ta?.addEventListener("input", (ev) => {
     host._asstAnswer = (ev.target && ev.target.value) || "";
   });
+  const aiSel = box.querySelector(".asst-ai-entity");
   const call = async (svc, payload) => {
     const entryId = await configEntryId(host);
     const args = entryId ? { entry_id: entryId, ...payload } : payload;
@@ -14335,8 +14571,18 @@ function attachSetupAssistant(host, root) {
     return (res && res.response) || res || {};
   };
   const readAnswer = () => (ta && ta.value) || host._asstAnswer || "";
+  // Validate and Ask render the same result; the source decides what Apply re-sends.
+  const suggest = async (payload, source) => {
+    const out = await call("suggest_settings", payload);
+    host._asstResult = out;
+    host._asstSource = source;
+    host._asstStatus = (!(out.accepted || []).length && !(out.refused || []).length)
+      ? L("setup.assistant_empty") : "";
+    host._render();
+  };
   const runAction = async (ev, handler) => {
     stop(ev);
+    if (aiSel && aiSel.value) host._asstAiEntity = aiSel.value;
     try {
       await handler();
     } catch (err) {
@@ -14355,15 +14601,21 @@ function attachSetupAssistant(host, root) {
   wireAction(".asst-validate", async () => {
     const answer = readAnswer();
     host._asstAnswer = answer;
-    const out = await call("suggest_settings", { answer, stage: false });
-    host._asstResult = out;
-    host._asstStatus = (!(out.accepted || []).length && !(out.refused || []).length)
-      ? L("setup.assistant_empty") : "";
-    host._render();
+    await suggest({ answer, stage: false }, "paste");
+  });
+  wireAction(".asst-ask", async () => {
+    const entity = host._asstAiEntity || aiTaskEntities(host.hass)[0] || "";
+    await suggest({ ai_task_entity: entity, stage: false }, "ai_task");
   });
   if (host._asstResult && Array.isArray(host._asstResult.accepted) && host._asstResult.accepted.length) {
     box.querySelector(".asst-apply")?.addEventListener("click", (ev) => runAction(ev, async () => {
-      const out = await call("suggest_settings", { answer: readAnswer(), stage: true });
+      const answer = host._asstSource === "ai_task"
+        ? JSON.stringify({
+          format: "hpo-suggest/1",
+          items: host._asstResult.accepted.map((i) => ({ key: i.key, value: i.value, reason: i.reason })),
+        })
+        : readAnswer();
+      const out = await call("suggest_settings", { answer, stage: true });
       if (out && out.staged === false) {
         setStatus(L("setup.assistant_empty"));
         return;
@@ -14388,6 +14640,70 @@ function openSetupSlot(host, key, ev) {
   host.dialog.page = "setup";
   host.dialog.scroll = 0;
   host._render();
+}
+
+const SCENARIO_SAVINGS_CSS = `
+  .savings-scenario-toolbar { display:flex; justify-content:flex-end; margin:0 0 8px; }
+  .savings-scenario-chip { border:1px solid var(--divider-color, rgba(127,127,127,0.3)); border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:12px; padding:3px 10px; cursor:pointer; }
+  .savings-scenario-chip.active { background:var(--primary-color, #03a9f4); border-color:var(--primary-color, #03a9f4); color:#fff; }
+  .savings-scenario-banner { margin:0 0 10px; padding:8px 10px; border-radius:8px; background:rgba(255,152,0,0.12); color:inherit; font-size:12px; }
+  .savings-scenario-note { margin-top:8px; font-size:12px; opacity:0.8; }
+  .savings-other { opacity:0.8; }
+`;
+
+function scenarioShown(host) {
+  const cfg = host && host.config;
+  let shown = !cfg || cfg.show_scenario_savings !== false;
+  try {
+    if (typeof localStorage !== "undefined" && cfg && host.legend) {
+      const saved = localStorage.getItem(`${host.legend.storageKey(cfg)}:scenario`);
+      if (saved === "true") shown = true;
+      else if (saved === "false") shown = false;
+    }
+  } catch (e) {
+    /* ignore storage error */
+  }
+  return shown;
+}
+
+function scenarioBannerHtml(status) {
+  if (status === "currency_mismatch") {
+    return `<div class="savings-scenario-banner">${esc(L("savings.scenario_currency_mismatch"))}</div>`;
+  }
+  if (status === "entity_unavailable") {
+    return `<div class="savings-scenario-banner">${esc(L("savings.scenario_unavailable"))}</div>`;
+  }
+  return "";
+}
+
+function attachScenarioToggle(host, root) {
+  const btn = root && root.querySelector("[data-scenario-toggle]");
+  if (!btn) return;
+  btn.addEventListener("click", (ev) => {
+    stop(ev);
+    const next = !scenarioShown(host);
+    try {
+      if (typeof localStorage !== "undefined" && host.config && host.legend) {
+        localStorage.setItem(`${host.legend.storageKey(host.config)}:scenario`, next ? "true" : "false");
+      }
+    } catch (e) {
+      /* ignore storage error */
+    }
+    host._sig = null;
+    host._render();
+  });
+}
+
+function editorHasScenarioSavings(hass, cfg) {
+  if (cfg && cfg.show_scenario_savings !== undefined) return true;
+  const states = hass && hass.states;
+  if (!states) return false;
+  return Object.values(states).some((st) => {
+    const a = st && st.attributes;
+    if (!a) return false;
+    if (a.scenario_savings && typeof a.scenario_savings === "object") return true;
+    return Array.isArray(a.savings_months) && a.savings_months.some((r) => r && "scenario_savings_sek" in r);
+  });
 }
 
 /** The inbox's actions, each through a lane the card already owns: the
@@ -18575,6 +18891,9 @@ function parseConfig(config) {
   if (typeof cfg.show_boost !== "boolean") {
     throw new Error(L("errors.cfg_show_boost"));
   }
+  if (config.show_scenario_savings !== undefined && typeof config.show_scenario_savings !== "boolean") {
+    throw new Error(L("errors.cfg_show_scenario_savings"));
+  }
   const hours = Number(cfg.hours);
   // The bound the message states and the editor's number selector pins
   // (`min: 1` in `_schema`). R7-D5-02 (#1458): `hours <= 0` admitted 0.5,
@@ -18735,6 +19054,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       Promise.resolve(hass.loadBackendTranslation("exceptions", "heatpump_optimizer"))
         .catch(() => {});
     }
+    armStartupTimer(this);
     this._maybeRender(false);
   }
 
@@ -18866,6 +19186,8 @@ class HeatpumpOptimizerCard extends HTMLElement {
   }
 
   disconnectedCallback() {
+    clearTimeout(this._startupTimer);
+    this._startupTimer = null;
     // Nothing of this card may outlive it on the document.
     this._teardown();
     // A slot drag or a pan in flight parked handlers on `window`, and the
@@ -18929,6 +19251,8 @@ class HeatpumpOptimizerCard extends HTMLElement {
       // plan data changing, so both belong in the signature.
       ACTIVE_LANG,
       this.plan.currency(),
+      startupPhase(this.plan),
+      this._hass && this._hass.config ? this._hass.config.state : "-",
       // The headline reads its own sensors; leaving them out would freeze
       // the row at whatever the first render saw. The tile row reads the
       // indoor sensor and the clock, and the pill the clock (R9-UI-3).
@@ -19197,6 +19521,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
         this.setup.attach(dlg, { layoutEditing: () => this.layoutEditor.editing() });
         this.setup.applyNote(dlg);
         attachAdvisorPage(this, dlg);
+        attachScenarioToggle(this, dlg);
         attachSetupAssistant(this, dlg);
       },
       // Leaving the setup page abandons a half-made assignment rather than
@@ -19314,10 +19639,17 @@ class HeatpumpOptimizerCard extends HTMLElement {
     const rows = st && st.attributes && Array.isArray(st.attributes.savings_months)
       ? st.attributes.savings_months
       : [];
+    const scenMeta = st && st.attributes && st.attributes.scenario_savings && typeof st.attributes.scenario_savings === "object"
+      ? st.attributes.scenario_savings
+      : null;
+    const scenStatus = scenMeta && (scenMeta.status === "entity_unavailable" || scenMeta.status === "currency_mismatch")
+      ? scenMeta.status
+      : null;
     if (!rows.length) {
       // The one empty-state shape the no-plan, setup and advisor pages
       // use (H3c).
-      return `<div class="empty">${esc(L("savings.empty"))}</div>`;
+      const emptyBanner = scenStatus ? `<style>${SCENARIO_SAVINGS_CSS}</style>${scenarioBannerHtml(scenStatus)}` : "";
+      return `${emptyBanner}<div class="empty">${esc(startupText(this.plan, "savings.empty"))}</div>`;
     }
     // The rows come from the monthly savings sensor, so the unit they are
     // denominated in is that sensor's own declaration -- the rule the
@@ -19331,6 +19663,14 @@ class HeatpumpOptimizerCard extends HTMLElement {
     // counts, by its own month row's saving_wood_cost (owner ruling, 2026-12-02).
     const drawn = `${receiptHtml(st, rows, cur)}${replayHtml(st, cur)}`;
     const top = drawn ? `<style>${RECEIPT_CSS}</style>${drawn}` : "";
+    const hasScenarioRows = rows.some((r) => r && ("scenario_savings_sek" in r || "scenario_coverage" in r || "scenario_other_basis" in r));
+    const hasScenario = hasScenarioRows || !!(scenMeta && scenMeta.status === "ok");
+    const showScen = hasScenario && scenarioShown(this);
+    const scenStyle = hasScenario || scenStatus ? `<style>${SCENARIO_SAVINGS_CSS}</style>` : "";
+    const scenToolbar = hasScenario
+      ? `<div class="savings-scenario-toolbar"><button type="button" class="savings-scenario-chip${showScen ? " active" : ""}" data-scenario-toggle="1" aria-pressed="${showScen}">${esc(L("savings.toggle_scenario"))}</button></div>`
+      : "";
+    const scenTop = `${scenStyle}${scenarioBannerHtml(scenStatus)}${scenToolbar}`;
     const money = (n) => (finiteNum(n) ? n.toFixed(2) : "—");
     const pct = (n) => (finiteNum(n) ? `${n.toFixed(0)}%` : "—");
     const amount = (n) => (finiteNum(n) ? Math.abs(n) : 0);
@@ -19354,40 +19694,65 @@ class HeatpumpOptimizerCard extends HTMLElement {
       const floor = row.below_meter_floor
         ? ` <span class="savings-est savings-floor">${esc(L("savings.below_meter_floor"))}</span>`
         : "";
-      const unpriced = row.saving_wood_cost === "not_counted"
-        ? ` <span class="savings-est savings-wood">${esc(L("savings.wood_not_counted"))}</span>`
-        : "";
+      const fuelBadges = [["wood", "savings-wood"], ["hybrid", "savings-hybrid"]]
+        .map(([s, cls]) => row[`saving_${s}_cost`] === "not_counted"
+          ? ` <span class="savings-est ${cls}">${esc(L(`savings.${s}_not_counted`))}</span>`
+          : "")
+        .join("");
+      let scenTd = "";
+      if (showScen) {
+        if (row.scenario_other_basis) {
+          scenTd = `\n        <td class="num"><span class="savings-est savings-other">${esc(L("savings.scenario_other_basis"))}</span></td>`;
+        } else {
+          const scEst = row.scenario_estimated && finiteNum(row.scenario_coverage) && row.scenario_coverage >= 0.5 && row.scenario_coverage < 1.0
+            ? ` <span class="savings-est">${esc(L("savings.scenario_estimated", { pct: Math.round(row.scenario_coverage * 100) }))}</span>`
+            : "";
+          const scPct = finiteNum(row.scenario_savings_pct)
+            ? ` <span class="sv-pct">(${pct(row.scenario_savings_pct)})</span>`
+            : "";
+          scenTd = `\n        <td class="num">${money(row.scenario_savings_sek)}${scPct}${scEst}</td>`;
+        }
+      }
       return `<tr class="${row.estimated ? "estimated" : ""}">
-        <td>${esc(String(row.month || ""))}${est}${old}${floor}${unpriced}</td>
+        <td>${esc(String(row.month || ""))}${est}${old}${floor}${fuelBadges}</td>
         <td class="num">${money(row.baseline_sek)}</td>
         <td class="num">${money(row.actual_sek)}</td>
         <td class="num">${mag(row.savings_sek)}<span class="sv-val">${money(row.savings_sek)}</span></td>
-        <td class="num">${pct(row.savings_pct)}</td>
+        <td class="num">${pct(row.savings_pct)}</td>${scenTd}
       </tr>`;
     };
     // The currency is named once per column rather than once per cell: it is
     // the same unit down the whole column, and repeating it is what pushed
     // the decimal points out of line.
     const head = (key) => `${esc(L(key))} (${esc(cur)})`;
+    const scenTh = showScen ? `\n        <th class="num">${head("savings.col_scenario_savings")}</th>` : "";
     // One note per label the rows carry, each month badged by its own.
-    const woodNote = ["estimated", "not_counted"]
-      .filter((cost) => rows.some((r) => r && r.saving_wood_cost === cost))
-      .map((cost) => `<div class="savings-wood-note">${esc(L(woodNoteKey({ saving_wood_cost: cost })))}</div>`)
+    const fuelNotes = [["wood", "savings-wood-note"], ["hybrid", "savings-floor-note savings-hybrid-note"]]
+      .flatMap(([s, cls]) => ["estimated", "not_counted"]
+        .filter((cost) => rows.some((r) => r && r[`saving_${s}_cost`] === cost))
+        .map((cost) => `<div class="${cls}">${esc(L(sourceNoteKey({ [`saving_${s}_cost`]: cost }, s)))}</div>`))
       .join("");
     // R10-SAV-METER-FLOOR: a month withheld under the meter floor says why.
     const floorNote = rows.some((r) => r && r.below_meter_floor)
       ? `<div class="savings-floor-note">${esc(L("savings.meter_floor_note"))}</div>`
       : "";
-    return `${top}<table class="savings-table">
+    const scenLabel = (scenMeta && scenMeta.label) || "";
+    const scenAttr = scenMeta && scenMeta.source === "external_integration"
+      ? ` ${L("savings.scenario_external_attribution")}`
+      : "";
+    const scenNote = showScen
+      ? `<div class="savings-scenario-note">${esc(L("savings.scenario_counterfactual_note", { label: scenLabel }) + scenAttr)}</div>`
+      : "";
+    return `${top}${scenTop}<table class="savings-table">
       <thead><tr>
         <th>${esc(L("savings.col_month"))}</th>
         <th class="num">${head("savings.col_baseline")}</th>
         <th class="num">${head("savings.col_actual")}</th>
         <th class="num">${head("savings.col_savings")}</th>
-        <th class="num">${esc(L("savings.col_pct"))}</th>
+        <th class="num">${esc(L("savings.col_pct"))}</th>${scenTh}
       </tr></thead>
       <tbody>${rows.map(tr).join("")}</tbody>
-    </table>${woodNote}${floorNote}`;
+    </table>${fuelNotes}${floorNote}${scenNote}`;
   }
 
   // The sensor advisor page's renderer and wiring live at module level
@@ -19412,7 +19777,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       ${this.layoutEditor.barHtml(topo)}
       ${this.setup.tankBarHtml(topo)}
       <p class="setup-dest">${esc(L("setup.configure_dest",
-        { advanced: L("setup.page_advanced") }))}</p>
+        { find: L("setup.page_find_setting") }))}</p>
       <div class="setup-canvas">${drawn.html}</div>
       ${this.setup.pickerHtml(topo)}
       <div class="setup-hint">${
@@ -19737,7 +20102,7 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
     const planEntity = {
       entity: { integration: "heatpump_optimizer", domain: "sensor" },
     };
-    return [
+    const fields = [
       { name: "title", selector: { text: {} } },
       { name: "space_entity", selector: planEntity },
       { name: "dhw_entity", selector: planEntity },
@@ -19754,6 +20119,11 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
       { name: "what_if", selector: { boolean: {} } },
       { name: "show_stats", selector: { boolean: {} } },
       { name: "show_boost", selector: { boolean: {} } },
+    ];
+    if (editorHasScenarioSavings(this._hass, this._config)) {
+      fields.push({ name: "show_scenario_savings", selector: { boolean: {} } });
+    }
+    fields.push(
       {
         name: "currency",
         selector: {
@@ -19772,7 +20142,8 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
           selector: { boolean: {} },
         })),
       },
-    ];
+    );
+    return fields;
   }
 
   /** What the form shows: the config with every default filled in, so a
@@ -19785,7 +20156,11 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
         ? !!(cfg.series && cfg.series[d.key] === true)
         : !(cfg.series && cfg.series[d.key] === false);
     }
-    return { ...DEFAULTS, ...cfg, series };
+    const out = { ...DEFAULTS, ...cfg, series };
+    if (editorHasScenarioSavings(this._hass, cfg) && out.show_scenario_savings === undefined) {
+      out.show_scenario_savings = true;
+    }
+    return out;
   }
 
   /** Create the form once, then keep its inputs current. */
@@ -19824,7 +20199,7 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
     config.type = config.type || `custom:${CARD_TAG}`;
     for (const key of [
       "title", "space_entity", "dhw_entity", "solar_entity",
-      "hours", "what_if", "show_stats", "show_boost", "currency",
+      "hours", "what_if", "show_stats", "show_boost", "show_scenario_savings", "currency",
     ]) {
       // `title` is the one key where "" is a legitimate stored value (it
       // renders no header text), so an explicitly configured empty title
@@ -19837,6 +20212,11 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
         } else {
           config.title = v.title;
         }
+        continue;
+      }
+      if (key === "show_scenario_savings") {
+        if (v[key] === undefined || v[key] === true) delete config[key];
+        else config[key] = v[key];
         continue;
       }
       // An emptied or default-restating field means "back to the default",
