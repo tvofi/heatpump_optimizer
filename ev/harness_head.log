@@ -1,0 +1,39 @@
+NESTED 78 regexes=1 nested=0
+NESTED 80 regexes=1 nested=0
+NESTED 81 regexes=0 nested=0
+NESTED 82 regexes=2 nested=0
+REAL 78 inputs=100 matches_old=7 matches_new=7 mismatches=0
+REAL 80 inputs=10187 matches_old=280 matches_new=280 mismatches=0
+REAL 81 inputs=1 matches_old=1 matches_new=1 mismatches=0
+REAL 82 inputs=20 matches_old=10 matches_new=10 mismatches=0
+CORPUS 78 size=30133 mismatches=0 stated_class=0 unclassified=0
+CORPUS 80 size=11558 mismatches=42 stated_class=42 unclassified=0
+CORPUS 81 size=8209 mismatches=93 stated_class=93 unclassified=0
+CORPUS 82 size=37449 mismatches=2742 stated_class=2742 unclassified=0
+PREV 78 inputs=30233 prev_mismatches=0
+PREV 80 inputs=21745 prev_mismatches=0
+PREV 81 inputs=8210 prev_mismatches=0
+TIME 78 old n=14 s=0.0756
+TIME 78 old n=18 s=3.6047
+TIME 78 new n=4000 s=0.0006
+TIME 78 new n=8000 s=0.0013
+TIME 80 old n=2000 s=0.0013
+TIME 80 old n=4000 s=0.0018
+TIME 80 new n=2000 s=0.0013
+TIME 80 new n=4000 s=0.0040
+TIME 81 old n=2000 s=0.0015
+TIME 81 old n=4000 s=0.0033
+TIME 81 new n=2000 s=0.0009
+TIME 81 new n=4000 s=0.0014
+TIME 82 old n=4000 s=1.0884
+TIME 82 old n=8000 s=4.4673
+TIME 82 new n=4000 s=0.0048
+TIME 82 new n=8000 s=0.0115
+TIME 78 pump x='\x7f' n=50000 s=0.0063
+TIME 78 pump x='x7f' n=50000 s=0.0120
+TIME 80 pump x='\x7f' n=50000 s=0.0003
+TIME 80 pump x='x7f' n=50000 s=0.0006
+TIME 81 pump x='\x7f' n=50000 s=0.0249
+TIME 81 pump x='x7f' n=50000 s=0.0420
+RESULT nested=0 real_mismatches=0 corpus_unclassified=0 prev_mismatches=0 over_ceiling_old=2 over_ceiling_new=0
+rc=0

@@ -1,0 +1,55 @@
+154973145947	sweep-self	skipped
+154972528842	hassfest	skipped
+154972511245	kernel-points	skipped
+154972461698	pr-contract	skipped
+154972460507	tests	skipped
+154972460365	governance	skipped
+154972460306	arch-score / arch-score	success
+154972460274	validate	skipped
+154972460156	budget-raise-gate / budget-raise-gate	success
+154972460018	codeql	skipped
+154972459865	prelude	success
+154972459402	gate	failure
+154972459164	cancel-superseded	success
+154972225360	sweep-self	skipped
+154971591188	gate	failure
+154970501586	pr-contract / pr-contract	success
+154969774299	tests / ci-ratchet	skipped
+154969770824	tests / lane-proofs	success
+154969770813	tests / coverage-ratchet	success
+154969770810	tests / graders-head-copy	success
+154961158900	tests / closures-autofix	skipped
+154949749088	tests / claims-autofix	skipped
+154939028403	tests / replay	skipped
+154939028225	tests / nightly-ha	skipped
+154939025659	tests / fast (3.14, 4/4)	success
+154939025586	tests / fast (3.14, 2/4)	success
+154939025546	tests / fast (3.14, 1/4)	success
+154939025528	tests / closures	success
+154939025504	tests / arch-instrument	success
+154939025442	tests / fast (3.14, 3/4)	success
+154939025402	tests / coverage	success
+154939025371	tests / typing	success
+154939025349	tests / browser	success
+154938867953	tests / mutation-autofix	skipped
+154938866651	tests / mutation-pins	skipped
+154938493883	CodeQL	failure
+154938362545	kernel-points	skipped
+154938361571	governance / record	skipped
+154938360164	governance / env-matrix	success
+154938360151	codeql / Analyze (python)	success
+154938360121	budget-raise-gate / budget-raise-gate	success
+154938360118	tests / closure-scope	success
+154938360104	governance / wave-script	success
+154938360094	tests / mutation	success
+154938360081	governance / policy-docs	failure
+154938360069	codeql / Analyze (javascript-typescript)	success
+154938360065	arch-score / arch-score	success
+154938360062	governance / instrument-self-tests	success
+154938360056	validate / validate-hacs	success
+154938360050	tests / nightly-status	failure
+154938360042	tests / briefs	success
+154938360032	codeql / Analyze (actions)	success
+154938359979	hassfest / hassfest	success
+154937929407	cancel-superseded	success
+154937929201	prelude	success

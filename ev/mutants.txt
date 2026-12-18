@@ -1,0 +1,16 @@
+Hand mutants at head 78097f66e18e0a0c71ef2883bfc0b4599c601559 (driver ev/mut.sh: git-archive copy, one replace, harness + seat_gen --self-test for seat_gen.py)
+null (no-op)              harness rc=0  RESULT nested=0 ... prev_mismatches=0
+m80_opt1  drop len>1      harness rc=1  CORPUS 80 unclassified=92 first='node - a.py.x'                         KILLED
+m81_noecho_ws             harness rc=1  CORPUS 81 unclassified=104                                            KILLED
+m78_claude                harness rc=1  CORPUS 78 unclassified=164; selftest 63 checks, 1 failed             KILLED
+m78_where                 harness rc=1  CORPUS 78 unclassified=40;  selftest 1 failed                         KILLED
+m78_i2  i>=2 -> i>=1      harness rc=1  CORPUS 78 unclassified=20                                             KILLED
+m78_dirsempty             harness rc=1  CORPUS 78 unclassified=590                                            KILLED
+m78_nlsplit               harness rc=1  CORPUS 78 unclassified=8                                              KILLED
+m78_macos_tok             harness rc=1  CORPUS 78 unclassified=234                                            KILLED
+M2c (prior residual)      harness rc=1  CORPUS 82 unclassified=1658 first='permissions: read-all\n  c: write\n' KILLED
+M2d (prior residual)      harness rc=1  CORPUS 82 unclassified=1475 first='permissions:\nc: write\n'         KILLED
+m80_noskip  drop `i = j`  harness rc=0  SURVIVED - equivalent (an option/path word is never node/python)
+m78_google  drop `bare != head and`               harness rc=0, selftest 0 failed  SURVIVED (semantic)
+m78_start1  find(_APP,1) if startswith('/') -> find(_APP,0)  harness rc=0, selftest 0 failed  SURVIVED (semantic)
+m81_nolead  drop `if word == line: break`         harness rc=0  SURVIVED (semantic)
