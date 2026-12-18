@@ -17394,7 +17394,8 @@
    "resume": {
     "stage": "deferred",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); deferred to the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round"
+    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); deferred to the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round",
+    "pr": 4345
    }
   },
   {
