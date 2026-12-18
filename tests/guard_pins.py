@@ -5647,8 +5647,81 @@ def _act_pin_69b933a6():
     return _act_shutdown(5.0) == (False, 1)
 
 
+def _srr_coord(setback, *, two_zone, mold, outdoor=5.0, room=18.0):
+    """R11-SETBACK-RUNTIME-RAILS: a coordinator at 06:00 with the configured
+    floor 19.0, the room (two-zone: the upper floor, the room and lower floor
+    at 21.0) at ``room``, the space pump present and the plan idle, under
+    ``setback`` None, "holiday" (a holiday date whose saved targets are 15.0)
+    or "away" (a setback to 15.0); ``mold`` the mold guard's floor now, or
+    None with the guard off. Returns (the coordinator, the patches to enter)."""
+    zone = room  # two-zone: the room warm, so only the upper floor can hold
+    room = 21.0 if two_zone else room
+    states = {"sensor.indoor": FakeState(str(room)), "sensor.outdoor": FakeState(str(outdoor)),
+              "switch.space": FakeState("off")}
+    extra = {"space_circulation_pump_entity": "switch.space", "mold_guard_enabled": mold is not None}
+    if two_zone:
+        extra.update(upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+    coord = _crp_coord(states, **extra)
+    coord._plan_is_stale = lambda: False
+    coord._opt_config.min_temp = 19.0
+    coord._opt_config.holiday_comfort_day = coord._opt_config.holiday_comfort_night = 15.0
+    if setback == "away":
+        coord._away_state = replace(coord._away_state, active=True, target_temperature=15.0)
+    holidays = frozenset({_ACT_T0.date()}) if setback == "holiday" else frozenset()
+    coord._mold_floor_series = lambda outdoor_c, target_cap=None: None if mold is None else np.array([mold])
+    coord._current_state = replace(
+        coord._current_state, room_temperature=room, outdoor_temperature=outdoor,
+        upper_floor_temperature=zone, lower_floor_temperature=21.0)
+    return coord, (mock.patch.object(coordinator_mod.away_mode, "holiday_dates", lambda *a: holidays),)
+
+
+def _srr_rails(setback, *, two_zone=False, mold=None, outdoor=5.0):
+    """(power-guard floor hold, space-pump service calls) at 06:00 under ``_srr_coord``."""
+    coord, patches = _srr_coord(setback, two_zone=two_zone, mold=mold, outdoor=outdoor)
+    with contextlib.ExitStack() as stack:
+        for p in patches:
+            stack.enter_context(p)
+        try:
+            dt_util.freeze(_ACT_T0)
+            coord._optimization_result = SimpleNamespace(
+                timestamps=[dt_util.now()], power_schedule=list(_ACT_OFF), dhw_power_schedule=[])
+            hold = bool(coord._guard_floor_hold())
+            asyncio.run(coord._async_drive_pumps())
+        finally:
+            dt_util.freeze(None)
+    return hold, _act_calls(coord)
+
+
+_SRR_OFF = [("turn_off", "switch.space")]
+
+
+def _srr_pin_setback(setback):
+    """Under ``setback`` an 18.0 room is above the delivered 15.0 floor: no
+    floor hold and the idle pump off, one zone and two; the null control (no
+    setback) holds the floor and runs the pump for the configured 19.0."""
+    return all(
+        _srr_rails(setback, two_zone=tz) == (False, _SRR_OFF)
+        and _srr_rails(None, two_zone=tz) == (True, _ACT_SPACE_ON)
+        for tz in (False, True))
+
+
+def _srr_pin_mold(setback):
+    """A mold floor of 18.5 under ``setback`` keeps both rails on an 18.0 room
+    (the setback never reads below it), one at 17.0 lowers them to the setback;
+    a mold guard with the outdoor reading unknown lowers nothing."""
+    return all(
+        _srr_rails(setback, two_zone=tz, mold=18.5) == (True, _ACT_SPACE_ON)
+        and _srr_rails(setback, two_zone=tz, mold=17.0) == (False, _SRR_OFF)
+        and _srr_rails(setback, two_zone=tz, mold=17.0, outdoor=None)[0] is True
+        for tz in (False, True))
+
+
 def _act_actuation_pins() -> dict[str, bool]:
     return {
+        "srr-holiday rails read the holiday setback floor": _crp_safe(lambda: _srr_pin_setback("holiday")),
+        "srr-away rails read the away setback floor": _crp_safe(lambda: _srr_pin_setback("away")),
+        "srr-mold-holiday rails never read below the mold floor": _crp_safe(lambda: _srr_pin_mold("holiday")),
+        "srr-mold-away rails never read below the mold floor": _crp_safe(lambda: _srr_pin_mold("away")),
         "cd1d099e space pump follows the plan step it is in": _crp_safe(_act_pin_cd1d099e),
         "47350804 plan step index is the elapsed share of the plan": _crp_safe(_act_pin_47350804),
         "ad8a02e5 two-zone cold floor runs the space pump": _crp_safe(_act_pin_ad8a02e5),
@@ -6642,7 +6715,7 @@ def _mpc_floor_hold(tank_c):
     host = SimpleNamespace(
         _thermal_params=SimpleNamespace(dhw_enabled=True, dhw_min_temp=45.0, two_zone_enabled=False),
         _current_state=SimpleNamespace(dhw_temperature=tank_c, room_temperature=21.0),
-        _opt_config=SimpleNamespace(min_temp=19.0))
+        _delivered_floor=lambda now: 19.0)
     return _MPC._guard_floor_hold(host)
 
 

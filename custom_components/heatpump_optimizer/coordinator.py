@@ -4609,18 +4609,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 abs(finite_float(action.get("displace_value"), 0.0)) > 0.01
             )
             state = _ctx_of(self)._current_state  # after the await above
-            zones = [state.room_temperature]
-            if params.two_zone_enabled:
-                zones += [
-                    state.upper_floor_temperature,
-                    state.lower_floor_temperature,
-                ]
             on, reason = pump_schedule.space_pump_should_run(
                 plan_heat_now=heat_now,
                 plan_heat_next=heat_next,
                 curve_driven=curve_driven,
-                zone_temps=[z for z in zones if z is not None],
-                floor_temp=float(ctx._opt_config.min_temp),
+                zone_temps=pump_schedule.zone_temps(state, params.two_zone_enabled),
+                floor_temp=self._delivered_floor(now),
                 outdoor_temp=state.outdoor_temperature,
             )
             await circulation.command(self.hass, self.entry, ctx._config, circulation.SPACE, on, reason)
@@ -8614,14 +8608,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         state = ctx._current_state
         if params.dhw_enabled and state.dhw_temperature < params.dhw_min_temp:
             return True
-        floor = float(ctx._opt_config.min_temp)
-        temps = [state.room_temperature]
-        if params.two_zone_enabled:
-            temps += [
-                state.upper_floor_temperature,
-                state.lower_floor_temperature,
-            ]
-        return any(t is not None and float(t) < floor for t in temps)
+        floor = self._delivered_floor(dt_util.now())
+        return any(t < floor for t in pump_schedule.zone_temps(state, params.two_zone_enabled))
+
+    def _delivered_floor(self, now: datetime) -> float:
+        """The floor the space-pump and power-guard rails hold now (``away.delivered_floor_c``)."""
+        ctx = getattr(self, "_ctx", self)
+        outdoor = ctx._current_state.outdoor_temperature
+        mold = (np.array([np.inf]) if ctx._config.mold_guard_enabled else None) if outdoor is None else (
+            self._mold_floor_series(np.array([float(outdoor)])))
+        return away_mode.delivered_floor_c(ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
+            self.hass, ctx._config.holiday_calendar_entity, now), None if mold is None else float(mold[0]))
     async def _async_peak_guard_transition(self) -> None:
         """Actuate one suppression transition — and only transitions.
 
