@@ -10085,6 +10085,8 @@ _presence_quad = (
     const.CONF_INTER_ZONE_TRANSFER,
     const.CONF_RADIATOR_POWER_FRACTION,
 )
+from nightly_ha import empty_submit_refused as _empty_submit_refused  # noqa: E402
+
 _saved_pages: list[str] = []
 _menu_pages: list[str] = []
 _unwritten_menus: list[str] = []
@@ -10111,7 +10113,7 @@ for _step in options._MENU_LABELS:
             getattr(_sf, f"async_step_{_step}")(_sschema(empty_section_payload(_sschema)))
         )
     _kind = _sresult.get("type")
-    if _nightly.empty_submit_refused(_step, _sresult):
+    if _empty_submit_refused(_step, _sresult):
         # R11-HOTFIX-AI-ASK-SILENT: refused on the page, nothing written.
         _menu_pages.append(_step)
         if _sf._entry.options or _sf.hass.config_entries.updated:
@@ -10689,7 +10691,7 @@ for _step in options._MENU_LABELS:
         _rt_result = asyncio.run(
             getattr(_rt_flow, f"async_step_{_step}")(_rt_schema(_submission(_rt_schema)))
         )
-    if _nightly.empty_submit_refused(_step, _rt_result):
+    if _empty_submit_refused(_step, _rt_result):
         pass  # The assistant page shows no setting to accept; its empty submit is refused on the page.
     elif _rt_result.get("type") not in ("create_entry", "menu"):
         _rejected.append(f"{_step}: submit returned {_rt_result.get('type')}")
