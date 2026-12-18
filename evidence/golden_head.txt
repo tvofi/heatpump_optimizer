@@ -1,0 +1,25 @@
+=== Golden characterization ===
+
+  GOLDEN_MODE=drift (unset, defaulting to drift)   GOLDEN_REF=origin/main (unset, defaulting to the fork point)
+
+  /opt/hpo/venv-ci/bin/python3 tests/env_drift.py --all origin/main
+
+==========================================================================
+DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing origin/main from scratch
+  key       c5eb9d98409f52a3d69256a930648a74c36a3f6e8ed04d8fa3f07f6d37003e3b
+  entry     /root/.cache/heatpump_optimizer/drift-baseline/c5eb9d98409f52a3d69256a930648a74c36a3f6e8ed04d8fa3f07f6d37003e3b.json
+    baseline_commit  586e8d63b37c
+    baseline_tree    7872b867e060
+    cache_format     391552c099c1
+    driver_sha256    948cdb945bd6
+    environment      6c0b911d7e89
+    interpreter      2c0d5a52c59a
+    mode             5cf7504d9781
+    numeric_probe    554d2f4cd907
+    numpy_build      706d9da04a53
+    packages         805216f11c05
+    platform         9e840c081387
+    sensitive        541346c5f2b4
+==========================================================================
+  captured 57 scenarios from branch
+rc=124
