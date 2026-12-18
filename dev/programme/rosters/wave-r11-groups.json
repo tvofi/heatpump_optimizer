@@ -3071,8 +3071,8 @@
     "From #4329, body item 0a7807da: Follow-up: the real-Home-Assistant lane `tests / nightly-ha (floor)` and `(stable)` are red at this head on `a9:no_growth` (`ceiling tasks=1 ...; max t/l/s=3/47/19`). On PR #4324's head 2b6a7aaf the same check reads `max t/l/s=1/47/19`, ok. The likely mechanism is the one this PR introduces. `_async_check_a9` samples `asyncio.all_tasks` after `async_reload` plus `hass.async_block_till_done()`, which waits on tracked tasks only. The reloaded entry's first solve (an entry background task, plus the debouncer's background job) is now still in flight when the sample is taken, where before the tracked job was awaited first. A bounded in-flight solve (+2) fits this better than a leak, which would grow with each of the 5 reloads. I could not see the per-sample series; it is not in the log, only its max. `nightly-ha` is not in `merge_train.py owed-reds`, so it neither blocks nor owes an answer. Once this merges, main's Nightly runs the lane and will go red unless the lane waits for background tasks before sampling (for example `async_block_till_done(wait_background_tasks=True)` at the a9 samples), or unless it counts only the integration's tracked tasks. Control to carry: the lane's a9 must stay red under a planted per-reload task leak after the change. Carry: R11-CLOSEOUT-CLEANUP (items 0a7807da)"
    ],
    "resume": {
-    "stage": "in-progress",
-    "commit": "66464081cbb2fb07db21bf3be5dbd23a74affdd4",
+    "stage": "carries-open",
+    "commit": "312b6f720b28030db33081c2e17f271ad1d9e32b",
     "branch": "fix/r11-closeout-cleanup-p2",
     "last_step": null,
     "next_step": "part 2 of 3, at round end after every other round-11 group is closed: its pending carries (the closeout carries the recut of 2026-12-02 left here, the class-issue re-run among them), then the closeout instrument run its brief names",
