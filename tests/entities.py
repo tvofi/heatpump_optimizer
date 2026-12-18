@@ -21190,6 +21190,112 @@ R.check(
     f"neutered={_a9_g_neutered.results.get('a9:no_growth')} "
     f"shipped={_a9_g_shipped.results.get('a9:no_growth')}",
 )
+
+
+class _A9Hass:
+    """``_async_check_a9``'s hass, with upstream ``core.py``'s two task buckets.
+
+    ``async_block_till_done`` waits on ``_tasks`` only unless
+    ``wait_background_tasks``, then on ``_tasks | _background_tasks``, as
+    upstream does at the 2025.6.0 floor. Each reload starts one task of
+    ``spawn``'s choosing, standing for the entry's background first solve (#4329).
+    """
+
+    def __init__(self, spawn):
+        self._tasks: set = set()
+        self._background_tasks: set = set()
+        self.loop = asyncio.get_running_loop()
+        self._spawn = spawn
+        entry = type("E", (), {"entry_id": "a9", "state": "loaded"})()
+        hass = self
+
+        class _Entries:
+            def async_get_entry(self, entry_id):
+                return entry
+
+            async def async_reload(self, entry_id):
+                hass._spawn(hass)
+
+        class _Bus:
+            def async_listeners(self):
+                return {}
+
+        self.config_entries = _Entries()
+        self.bus = _Bus()
+        self.entry = entry
+
+    def background(self, coro):
+        task = self.loop.create_task(coro)
+        self._background_tasks.add(task)
+        task.add_done_callback(self._background_tasks.discard)
+
+    async def async_block_till_done(self, wait_background_tasks: bool = False) -> None:
+        await asyncio.sleep(0)
+        while pending := [
+            t
+            for t in (
+                self._tasks | self._background_tasks if wait_background_tasks else self._tasks
+            )
+            if not t.done()
+        ]:
+            await asyncio.wait(pending)
+
+
+def _a9_series(spawn, in_flight: int = 0) -> list:
+    """``a9:no_growth``'s result when each reload runs ``spawn``.
+
+    ``in_flight`` bounded background tasks are running when the check starts,
+    as setup's own solve can be.
+    """
+
+    async def _drive():
+        hass = _A9Hass(spawn)
+        for _ in range(in_flight):
+            hass.background(asyncio.sleep(0.02))
+        checks = _nightly.Checks()
+        await _nightly._async_check_a9(checks, hass, hass.entry)
+        for task in list(hass._background_tasks):
+            task.cancel()
+        return checks.results.get("a9:no_growth")
+
+    roster, counts = _nightly._owned_roster, _nightly._bus_listener_count
+    settle = getattr(_nightly, "A9_SETTLE_S", None)
+    _nightly._owned_roster = lambda hass, entry: ["sensor.a"]
+    _nightly._bus_listener_count = lambda hass, event=None: 1
+    _nightly.A9_SETTLE_S = 0.2
+    try:
+        return asyncio.run(_drive())
+    finally:
+        _nightly._owned_roster, _nightly._bus_listener_count = roster, counts
+        if settle is None:
+            del _nightly.A9_SETTLE_S
+        else:
+            _nightly.A9_SETTLE_S = settle
+
+
+async def _a9_never() -> None:
+    await asyncio.Event().wait()
+
+
+_a9_bounded = _a9_series(lambda h: h.background(asyncio.sleep(0.02)))
+_a9_leak_bg = _a9_series(lambda h: h.background(_a9_never()))
+_a9_leak_loop = _a9_series(lambda h: h.loop.create_task(_a9_never()))
+_a9_leak_busy = _a9_series(
+    lambda h: h.loop.create_task(_a9_never()), in_flight=_nightly.A9_RELOADS + 1
+)
+R.check(
+    "a9:no_growth samples after the reload's background work settles, and a leak still grows",
+    _a9_bounded is not None
+    and _a9_bounded[0]
+    and _a9_leak_bg is not None
+    and not _a9_leak_bg[0]
+    and _a9_leak_loop is not None
+    and not _a9_leak_loop[0]
+    and _a9_leak_busy is not None
+    and not _a9_leak_busy[0],
+    f"bounded solve={_a9_bounded} background leak={_a9_leak_bg} loop leak={_a9_leak_loop} "
+    f"leak under setup work in flight={_a9_leak_busy}",
+)
 R.check(
     "A9's growth ceiling is the first sample, not a hard zero",
     "series[0]" in _inspect.getsource(_nightly.series_grew)
