@@ -4729,10 +4729,9 @@ R.check(
     repr(_p5_mx_bad),
 )
 
-# D12 DHW axis for P5: space heat is priced at the space draw alone, the draw
-# the solve's simulation derates space heat at, so hot water drawing on a
-# space-on step (1) or a space-off step (2) moves neither the chart nor the
-# sensor. Pinned by value from partload_factor at 1-5 kW: 4 kW is 0.85, 1.4 kW
+# D12 DHW axis for P5: space heat is priced at the space draw alone, as the
+# solve's simulation derates it. Hot water drawing on a space-on step (1) or a
+# space-off step (2) moves neither the chart nor the sensor. Pinned by value from partload_factor at 1-5 kW: 4 kW is 0.85, 1.4 kW
 # is 0.98, 0 kW is 1. At derate 0 every row is the bare price (null control).
 _p5_dhw_want = {0.2: [0.173, 0.477, 0.118, 0.653], 0.0: [0.147, 0.468, 0.118, 0.653]}
 _p5_dhw_bad = {}

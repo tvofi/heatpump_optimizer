@@ -80,11 +80,12 @@ def dhw_cops(
 
 def space_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:
     """Per step, the space-heating COP the plan buys heat at: the solve's
-    ``space_cop`` times ``partload_at`` (``thermal_model.partload_factor``,
-    passed in as ``wood_fuel.plan_partload`` takes it) at the step's planned
-    space draw, ``power_schedule``; the hot-water draw is not added, as the
-    simulation derates each at its own draw. The bare COP with no
-    ``partload_at``; ``[]`` where the solve published no COP.
+    ``space_cop`` times ``partload_at`` at the step's planned space draw,
+    ``power_schedule``. The hot-water draw is not added: the simulation
+    derates each at its own draw. ``partload_at`` is
+    ``thermal_model.partload_factor``, passed in as ``wood_fuel.plan_partload``
+    takes it. The bare COP with no ``partload_at``; ``[]`` where the solve
+    published no COP.
     """
     cops = list(result.space_cop or ())
     if partload_at is None:
