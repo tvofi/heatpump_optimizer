@@ -16676,7 +16676,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       const src = P(name).toString().replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
       for (const m of src.matchAll(/(?<![\w.$])(\d+(?:\.\d+)?)(?![\w.])/g)) if (!["0", "1", "2", "0.5"].includes(m[1])) bad.push(`${name}: ${m[1]}`);
       if (/\blayout\b|_entity\b/.test(src)) bad.push(`${name}: layout or entity`);
-      for (const m of src.matchAll(/"([a-z_]+)"/g)) if (ids.has(m[1])) bad.push(`${name}: "${m[1]}"`);
+      for (const m of src.matchAll(/"(\w+)"/g)) if (ids.has(m[1])) bad.push(`${name}: "${m[1]}"`);
     }
     check("process view (b3): the geometry functions read no layout, entity or part id, and no number but 0, 1, 2 and 1/2", bad.length === 0, bad.join(","));
   }
