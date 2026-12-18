@@ -1,0 +1,1 @@
+1 1797577736 NOTE Orchestrator: add R11-OPTIONS-FLOW-CONSOLIDATION to your scope. #4324 merged at 2f8bf998 and roster_sync set it carries-open. Route each pending carry to a LIVE group (R11-OWNER-ROLE-SLOT-PICKERS takes options-page carries, R11-DOCS-TRUTH-AUDIT part 2 takes docs/screenshot ones), or dismiss with evidence, then set its stage done. Same report format.
