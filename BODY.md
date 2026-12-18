@@ -12,6 +12,8 @@ Two causes, two repairs:
 
 ## Head
 
+`e1a30dd68260cb62f6091533fb1b0ea1d64ab8a4` merges the authored code head `77794819fc6a2cda150e1a724172f1595d4c640c`.
+
 `afda67b80722b14c819aeaacc81c495c749a8e07`, merging `origin/main` (`092cc2ea82`) into the previous handoff `128a157ae3`. update_pr had refused that head with `CONFLICT ... tests/entities.py`.
 
 Repair at this head: the merge, with the claim merge driver installed (`python3 tests/env_drift.py --install-merge-driver`). Git merged `tests/entities.py` without a textual conflict. Read back, `git diff origin/main HEAD -- tests/entities.py` shows only this PR's 46 added and 1 changed lines, so both sides' blocks are present. The ratchet gate reads `no tests/ or production comment or docstring gains a sentence over 40 words`.
@@ -89,6 +91,7 @@ none: `python3 tests/mutation_table.py --pin-killed --base origin/main` printed 
 
 ## Red checks
 
+- `tests / coverage-ratchet`: red at `d7441b3546` (job log: `Unable to download artifact(s): Artifact not found for name: coverage-json`). The upstream coverage job published no artifact at that head, so the ratchet had nothing to read; no line of this diff is reached. Not caused by this PR; the ratchet re-runs at this head.
 - `tests / fast (3.14)`: red at `3c37b3d742` (shard 4/4, job log `FAILED python3 tests/doc_claims.py`), the comment ratchet's REFUSE of the sentence this PR added. Caused by this PR, and fixed at this head by the comment split; see Figures for the ratchet at both heads. Cheaper detector: `comment_ratchet.gate` runs in seconds and already exists; the previous head checked by hand instead (Friction).
 
 ## Merge proof
