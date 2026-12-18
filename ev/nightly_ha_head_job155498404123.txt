@@ -1,0 +1,7 @@
+2026-12-18T22:17:06.8242373Z   ok   a5:pages_ok  [39 step(s) save-or-menu]
+2026-12-18T22:17:06.8279315Z   FAIL hb:menu_saves  [max gap 0.5 ms over 0 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want True); raised InvalidData: Schema validation failed at 'next_step_id']
+2026-12-18T22:17:06.8279893Z   FAIL run:exit_status  [the container exited 1]
+2026-12-18T22:17:06.8321916Z   ok   a5:pages_ok  [39 step(s) save-or-menu]
+2026-12-18T22:17:06.8359122Z   FAIL hb:menu_saves  [max gap 0.5 ms over 0 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want True); raised InvalidData: Schema validation failed at 'next_step_id']
+2026-12-18T22:17:06.8373920Z <<<nightly-ha-json>>>{"shape:package_at_config_path": [true, "/config/custom_components/heatpump_optimizer is not an integration"], "shape:no_tests_sibling": [true, "a tests/ sibling puts _worker_env on the branch no install takes"], "shape:inherited_pythonpath_cannot_ma
+2026-12-18T22:17:06.8497825Z FAILED: 2 of 66 checks: ['hb:menu_saves', 'run:exit_status']

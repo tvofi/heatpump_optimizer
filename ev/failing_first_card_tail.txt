@@ -1,0 +1,40 @@
+  ok    heat price: with no heat price on any row (cooling) neither chip nor line is drawn, even when asked for
+  ok    heat price: the unit is the price's currency per kWh of heat
+  ok    heat price: every language the card carries names both series, the note and the unit
+  ok    heat price editor: toggles start off, on stores true and survives a round trip, off stores nothing
+  ok    R11-SCEN card null: inactive install keeps 5-col table, zero scenario chip or note
+  ok    R11-SCEN editor null (N2): inactive omits show_scenario_savings from editor schema & data
+  ok    R11-SCEN card active: 6 columns, chip present, partial(67%), other_basis, counterfactual note & attribution
+  ok    R11-SCEN toggle: clicking chip hides 6th col and persists under storageKey:scenario
+  ok    R11-SCEN parseConfig (N14): non-boolean show_scenario_savings throws localized error
+  ok    R11-SCEN editor active: includes show_scenario_savings boolean
+  ok    R11-SCEN status banner: currency_mismatch warning renders
+  ok    R11-SCEN STRINGS parity: all 6 languages carry every scenario savings key
+
+-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel third series
+  ok    SERIES_DEFS defines heat_source on price panel, heat_unit axis, hidden with chipNeedsData
+  ok    card STRINGS include series.heat_source and series.heat_source_note in all six languages
+  ok    card-equal: diagnostic hybrid_source block without heat_source_price renders identically
+  ok    price panel third series appears in dialog chips when heat_source_price exists and draws when enabled
+  ok    setup assistant section is hidden from non-admin users
+  ok    setup assistant section renders for admins with export, validate, apply
+  ok    Show what is sent calls export_tuning_brief and HTML-escapes prompt
+  ok    validate renders table and enables apply button
+  ok    apply calls suggest_settings with stage true
+  ok    AI Task picker hidden without the ai_task generate_data service
+  ok    AI Task picker hidden with entities but no ai_task service
+  ok    AI Task picker hidden with the service but no entity supporting generate data
+  ok    AI Task picker shown with service and capable entities, sorted, incapable omitted
+  ok    Ask calls suggest_settings with exactly entry_id, ai_task_entity, stage false
+  ok    Ask renders the result and enables Apply
+  ok    Apply after Ask sends the accepted items as answer text, stage true, no entity
+  ok    a paste Validate after Ask returns Apply to the paste path
+  FAIL  Ask in progress: every assistant button and the picker are disabled
+        asst-btn asst-export=undefined,asst-btn asst-ask=undefined,asst-btn asst-validate=undefined,asst-btn asst-apply=undefined,asst-ai-entity=undefined
+  FAIL  Ask in progress: the Ask button says it is working and the status names the entity
+Warning: Detected unsettled top-level await at file:///tmp/claude-0/-home-user-heatpump-optimizer/d2852ade-d4a3-596c-b70f-b4e412b86dcc/scratchpad/ff/tests/card.mjs:16246
+  await fire(askEl);
+  ^
+
+
+
