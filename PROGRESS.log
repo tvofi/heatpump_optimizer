@@ -4,3 +4,4 @@
 1797604979 HB alive
 1797605000 CKPT rule-C probes answered (vp PASS) snapshot ed43e1e4dfc2
 1797605583 HB alive
+1797606266 CKPT waiting on mutation_table --pin-killed snapshot 5a8470f21098
