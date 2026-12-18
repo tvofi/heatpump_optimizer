@@ -20341,8 +20341,9 @@
    "carry": [],
    "brief": "Cut by the orchestrator under mandate 7761231887 for one carry whose seam owner, R11-OWNER-ROLE-SLOT-PICKERS, is frozen at handoff with PR #4347 open, so it cannot receive carries (dev/governance/rules/finding-propagation.md). Owns #4301 body item 53f6faa5 (owner order 2026-12-15: every optional entity role published as a `setup_topology` slot), carried forward by the R11-OUTSIDE-WOOD-MASONRY-HEATER-P2 body, Forward-carry item fc939598 (refused under its earlier id 6865b2e1 while it named R11-OWNER-ROLE-SLOT-PICKERS). Starts from main once #4347 merges, since that group edits the slot table and pickers this one extends. The work: publish the room-source roles `room_source_{a,b}_{flag,power,surface}_entity` as `setup_topology` slots by adding their `_SLOTS` rows and places in custom_components/heatpump_optimizer/topology.py, and remove them from `_UNPUBLISHED_ROLES` (the `_ROOM_SIDE` reason) in tests/entities.py. Precondition the fixer must hold: a slot whose place is `upper_zone` shows on every install, so publishing them would move `setup_topology` for installs that set no room-source key unless each slot is gated on `room_source.specs` (custom_components/heatpump_optimizer/room_source.py). The const fan-out cap noted in entities.py's `_FANOUT` reason prices any const import move; re-measure it and `_UNPUBLISHED_ROLES` at your merge base, never carry a figure from this brief. Failing test first: a check that each room-source role appears in `setup_topology` slots exactly when its room source is configured. D12 matrix: no room source, room source A only, A and B, each with and without a wood tank, single and two-tank layouts. Null control: an install that sets no room-source key reads a `setup_topology` byte-identical to main's.",
    "resume": {
-    "stage": "not-started",
-    "branch": null
+    "stage": "in-progress",
+    "branch": null,
+    "pr": 4353
    }
   },
   {
@@ -20381,8 +20382,9 @@
    "carry": [],
    "brief": "Carry from the #4339 merge verdict (probe/rev-4339-12fcb162, Fix review: merge 1b55d6c2): two runtime rails compare the house against the plain configured minimum temperature while a holiday or away setback is delivered, so on a night planned down to the setback they act as if the house were below its floor. The space circulation pump rule (pump_schedule.space_pump_should_run called from coordinator.py with floor_temp set to the configured minimum) keeps the pump on, and the power-guard floor hold (_guard_floor_hold in coordinator.py) releases power-guard suppression. The away setback on main behaves the same: away.solve_bands lowers the minimum only inside the solve. Fix: both rails read the delivered floor for the current hour (the same floor get_temp_bounds gives the solve, holiday and away alike), with a failing-first test per rail under a holiday and an away setback, a null control with no setback (behaviour unchanged), mutation-pinned. Efficiency only, no comfort or safety change; production group, Home Assistant runtime.",
    "resume": {
-    "stage": "not-started",
-    "branch": null
+    "stage": "in-progress",
+    "branch": null,
+    "pr": 4354
    }
   }
  ]
