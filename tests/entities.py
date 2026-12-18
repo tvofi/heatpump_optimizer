@@ -1702,7 +1702,7 @@ _store_holders = (
     _removal_coord._dhw_learner,
     _removal_coord._legionella,
 )
-_store_suffixes = {
+_walked_suffixes = {
     value._key.removeprefix(_store_prefix)
     for holder in _store_holders
     for value in vars(holder).values()
@@ -1714,24 +1714,41 @@ _store_suffixes = {
 # check enforce the README's omission (#837).
 from heatpump_optimizer import away as _away_mod
 from heatpump_optimizer import boost as _boost_mod
-_store_suffixes |= {
+_walked_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
+# R11-DOCS-TRUTH-AUDIT: the census is store.DOMAINS, the registry each store's
+# load is checked against, not the walk above, which reaches only the stores the
+# coordinator binds or a factory builds (13 of 21: it let the README omit 8).
+# The walk stays as the registry's null control: every key it does build is
+# registered. scenario_offer, when registered, is integration-wide: no entry id.
+from heatpump_optimizer import store as _store_mod
+_store_suffixes = set(_store_mod.DOMAINS) - {"scenario_offer"}
 _listed_suffixes = set(
     _re.findall(r"heatpump_optimizer_<entry id>_(\w+)", _removal_text)
 )
 R.check(
-    "the store files it says are left under .storage are exactly the ones the coordinator keeps",
+    "the store files it says are left under .storage are exactly the ones the store registers",
     _store_suffixes and _listed_suffixes == _store_suffixes,
     f"documented {sorted(_listed_suffixes)}, code keeps {sorted(_store_suffixes)}",
 )
-_store_count_word = {10: "ten", 12: "twelve", 13: "thirteen"}.get(len(_store_suffixes), str(len(_store_suffixes)))
 R.check(
-    "the README's store-file count is the census, not a carried ten",
-    f"in {_store_count_word} files" in _removal_text,
-    f"census is {len(_store_suffixes)}, README does not say '{_store_count_word}'",
+    "every store key the coordinator and its factories build is one store.DOMAINS registers",
+    _walked_suffixes and _walked_suffixes <= _store_suffixes,
+    f"built but unregistered: {sorted(_walked_suffixes - _store_suffixes)}",
+)
+R.check(
+    "the README names the integration-wide scenario-offer file exactly when the store registers it",
+    bool(_re.search(r"\bheatpump_optimizer_scenario_offer\b", _removal_text))
+    == ("scenario_offer" in _store_mod.DOMAINS),
+    f"registered: {'scenario_offer' in _store_mod.DOMAINS}",
+)
+R.check(
+    "the README's per-entry store-file count is the census, not a carried word",
+    f"in {len(_store_suffixes)} files" in _removal_text,
+    f"census is {len(_store_suffixes)}, README does not say 'in {len(_store_suffixes)} files'",
 )
 _hacs_floor = json.loads(Path("hacs.json").read_text())["homeassistant"]
 R.check(
@@ -4018,6 +4035,8 @@ def _p2_registry(sources):
                  "wood_fuel.py::wood_fuel_sek_per_kwh":
                      "guarded: ANDed with wood_fuel_ready, which requires wood_furnace_on",
                  "quick_setup.py::stored_answers": answer,
+                "process_plant.py::_add_hosted":
+                    "not a decision: wood presence is the drawn edges', which describe_setup takes from wood_furnace_on",
              }),
         dict(fact="dhw_enabled", finding="D14-s2-01",
              match=_p2_match_proxy(px["dhw_enabled"]),
@@ -5333,6 +5352,7 @@ _EC_RESIDUAL = {
     "thermal_model.py": "ThermalParameters.from_config, the solver's own parsed object, "
                         "rebuilt only by set_thermal_params",
     "topology.py": "describe_setup and rank_sensor_gaps also describe the setup flow's answers",
+    "process_plant.py": "describe_plant reads the same mapping describe_setup is handed",
     "wood_fuel.py": "the wood readers also judge the options form's answers, and layer "
                     "the service's overrides on the mapping",
 }
@@ -21189,6 +21209,112 @@ R.check(
     and "a9:no_growth" not in _a9_g_zero.failures(),
     f"neutered={_a9_g_neutered.results.get('a9:no_growth')} "
     f"shipped={_a9_g_shipped.results.get('a9:no_growth')}",
+)
+
+
+class _A9Hass:
+    """``_async_check_a9``'s hass, with upstream ``core.py``'s two task buckets.
+
+    ``async_block_till_done`` waits on ``_tasks`` only unless
+    ``wait_background_tasks``, then on ``_tasks | _background_tasks``, as
+    upstream does at the 2025.6.0 floor. Each reload starts one task of
+    ``spawn``'s choosing, standing for the entry's background first solve (#4329).
+    """
+
+    def __init__(self, spawn):
+        self._tasks: set = set()
+        self._background_tasks: set = set()
+        self.loop = asyncio.get_running_loop()
+        self._spawn = spawn
+        entry = type("E", (), {"entry_id": "a9", "state": "loaded"})()
+        hass = self
+
+        class _Entries:
+            def async_get_entry(self, entry_id):
+                return entry
+
+            async def async_reload(self, entry_id):
+                hass._spawn(hass)
+
+        class _Bus:
+            def async_listeners(self):
+                return {}
+
+        self.config_entries = _Entries()
+        self.bus = _Bus()
+        self.entry = entry
+
+    def background(self, coro):
+        task = self.loop.create_task(coro)
+        self._background_tasks.add(task)
+        task.add_done_callback(self._background_tasks.discard)
+
+    async def async_block_till_done(self, wait_background_tasks: bool = False) -> None:
+        await asyncio.sleep(0)
+        while pending := [
+            t
+            for t in (
+                self._tasks | self._background_tasks if wait_background_tasks else self._tasks
+            )
+            if not t.done()
+        ]:
+            await asyncio.wait(pending)
+
+
+def _a9_series(spawn, in_flight: int = 0) -> list:
+    """``a9:no_growth``'s result when each reload runs ``spawn``.
+
+    ``in_flight`` bounded background tasks are running when the check starts,
+    as setup's own solve can be.
+    """
+
+    async def _drive():
+        hass = _A9Hass(spawn)
+        for _ in range(in_flight):
+            hass.background(asyncio.sleep(0.02))
+        checks = _nightly.Checks()
+        await _nightly._async_check_a9(checks, hass, hass.entry)
+        for task in list(hass._background_tasks):
+            task.cancel()
+        return checks.results.get("a9:no_growth")
+
+    roster, counts = _nightly._owned_roster, _nightly._bus_listener_count
+    settle = getattr(_nightly, "A9_SETTLE_S", None)
+    _nightly._owned_roster = lambda hass, entry: ["sensor.a"]
+    _nightly._bus_listener_count = lambda hass, event=None: 1
+    _nightly.A9_SETTLE_S = 0.2
+    try:
+        return asyncio.run(_drive())
+    finally:
+        _nightly._owned_roster, _nightly._bus_listener_count = roster, counts
+        if settle is None:
+            del _nightly.A9_SETTLE_S
+        else:
+            _nightly.A9_SETTLE_S = settle
+
+
+async def _a9_never() -> None:
+    await asyncio.Event().wait()
+
+
+_a9_bounded = _a9_series(lambda h: h.background(asyncio.sleep(0.02)))
+_a9_leak_bg = _a9_series(lambda h: h.background(_a9_never()))
+_a9_leak_loop = _a9_series(lambda h: h.loop.create_task(_a9_never()))
+_a9_leak_busy = _a9_series(
+    lambda h: h.loop.create_task(_a9_never()), in_flight=_nightly.A9_RELOADS + 1
+)
+R.check(
+    "a9:no_growth samples after the reload's background work settles, and a leak still grows",
+    _a9_bounded is not None
+    and _a9_bounded[0]
+    and _a9_leak_bg is not None
+    and not _a9_leak_bg[0]
+    and _a9_leak_loop is not None
+    and not _a9_leak_loop[0]
+    and _a9_leak_busy is not None
+    and not _a9_leak_busy[0],
+    f"bounded solve={_a9_bounded} background leak={_a9_leak_bg} loop leak={_a9_leak_loop} "
+    f"leak under setup work in flight={_a9_leak_busy}",
 )
 R.check(
     "A9's growth ceiling is the first sample, not a hard zero",
