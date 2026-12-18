@@ -1101,13 +1101,17 @@ def layout_edges(
     return edges
 
 
-def _slot_driven(key: str, valve_mode: str) -> bool:
-    """Whether a present place's slot has a consumer under this valve mode.
+def _slot_driven(key: str, valve_mode: str, room_keys: frozenset[str]) -> bool:
+    """Whether a present place's slot has a consumer on this install.
 
     The valve's write target is driven only in smart-write mode
     (``coordinator._command_valve_target``); in any other throttling mode the
-    slot would offer a control nothing writes. Every other slot is driven.
+    slot would offer a control nothing writes. A room-source role is read only
+    where ``room_keys`` (``room_source.read_entity_keys``) holds it. Every
+    other slot is driven.
     """
+    if key in _ROOM_KEYS:
+        return key in room_keys
     return (
         key != CONF_MIXING_VALVE_WRITE_ENTITY
         or valve_mode == mixing_valve.MODE_SMART_WRITE
@@ -1188,8 +1192,7 @@ def describe_setup(
         }
         for key, place, label, domains, device_class in _SLOTS
         if present.get(_place_home(place, two_tank=two_tank), True)
-        and _slot_driven(key, p.mixing_valve_mode)
-        and (key not in _ROOM_KEYS or key in room_keys)
+        and _slot_driven(key, p.mixing_valve_mode, room_keys)
     ]
     # The active layout's drawn edges, composed from the catalog — the card
     # draws these rather than hardcoding pipes, so drawing and physics can
