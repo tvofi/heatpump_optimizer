@@ -10111,6 +10111,12 @@ for _step in options._MENU_LABELS:
             getattr(_sf, f"async_step_{_step}")(_sschema(empty_section_payload(_sschema)))
         )
     _kind = _sresult.get("type")
+    if _nightly.empty_submit_refused(_step, _sresult):
+        # R11-HOTFIX-AI-ASK-SILENT: refused on the page, nothing written.
+        _menu_pages.append(_step)
+        if _sf._entry.options or _sf.hass.config_entries.updated:
+            _unwritten_menus.append(_step)
+        continue
     if _kind == "create_entry":
         # The explicit close choice (#100). Untouched submissions default
         # to the menu, so an untouched run never lands here -- a page that
@@ -10683,7 +10689,9 @@ for _step in options._MENU_LABELS:
         _rt_result = asyncio.run(
             getattr(_rt_flow, f"async_step_{_step}")(_rt_schema(_submission(_rt_schema)))
         )
-    if _rt_result.get("type") not in ("create_entry", "menu"):
+    if _nightly.empty_submit_refused(_step, _rt_result):
+        pass  # The assistant page shows no setting to accept; its empty submit is refused on the page.
+    elif _rt_result.get("type") not in ("create_entry", "menu"):
         _rejected.append(f"{_step}: submit returned {_rt_result.get('type')}")
     elif _rt_result.get("type") == "menu" and not _rt_result.get("menu_options"):
         # A menu hand-back must actually be the menu; anything else is a
@@ -21231,6 +21239,25 @@ _nightly.check_a5_pages(
     _a5_pages_bad,
     [{"step": "learning", "kind": "raise", "raised": True, "detail": "KeyError"}],
     _a5_derived,
+)
+_a5_refused = {}
+for _a5_who in ("assistant", "learning"):
+    _a5_c = _nightly.Checks()
+    _nightly.check_a5_pages(
+        _a5_c,
+        [{"step": s, "kind": "refused" if s == _a5_who else ("menu" if s in ("init", *_SUBMENU_IDS) else "save")}
+         for s in _a5_derived],
+        _a5_derived,
+    )
+    _a5_refused[_a5_who] = "a5:pages_ok" in _a5_c.failures()
+_a5_form = {"type": "form", "step_id": "assistant", "errors": {"base": "assistant_no_source"}}
+R.check(
+    "a5:pages_ok accepts an empty-submit refusal only on a page registered for it, with its own error",
+    _a5_refused == {"assistant": False, "learning": True}
+    and _nightly.empty_submit_refused("assistant", _a5_form)
+    and not _nightly.empty_submit_refused("assistant", {**_a5_form, "errors": {"base": "assistant_one_source"}})
+    and not _nightly.empty_submit_refused("learning", {**_a5_form, "step_id": "learning"}),
+    str(_a5_refused),
 )
 R.check(
     "a5:pages_ok fails a raise or a short walk, and passes a complete save-or-menu walk",

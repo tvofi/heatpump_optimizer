@@ -5176,7 +5176,7 @@ async def options_cross_page_save_scope():
             # still editing nothing.
             result = await submit(flow, page, {})
         recovered = False
-        if page == "assistant" and result.get("errors") == {"base": "assistant_no_source"}:
+        if _nightly.empty_submit_refused(page, result):
             # R11-HOTFIX-AI-ASK-SILENT: the assistant page offers no setting and
             # refuses an empty submit on the page; the user pastes a reply and
             # saves its review, on the same flow.

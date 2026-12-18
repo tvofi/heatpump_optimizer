@@ -1222,8 +1222,21 @@ def check_a5_byte_unchanged(checks: Checks, before: dict, after: dict) -> None:
     checks.check("a5:byte_unchanged", False, detail)
 
 
+# Options pages whose untouched submit is refused on the page with the named
+# error, nothing written (R11-HOTFIX-AI-ASK-SILENT): the assistant page offers
+# no setting, and an empty submit says what to fill instead of leaving silently.
+EMPTY_SUBMIT_REFUSED: dict[str, str] = {"assistant": "assistant_no_source"}
+
+
+def empty_submit_refused(step: str, result) -> bool:
+    """True when ``result`` is ``step``'s own form refusing an empty submit with its registered error."""
+    want = EMPTY_SUBMIT_REFUSED.get(step)
+    m = _flow_mapping(result) if want else {}
+    return bool(want) and _flow_kind(result) == "form" and (m.get("errors") or {}) == {"base": want}
+
+
 def check_a5_pages(checks: Checks, results: list, expected: tuple[str, ...] | list[str]) -> None:
-    """Every walked step saved or returned a menu; none raised; the set is complete."""
+    """Every walked step saved, returned a menu, or was a registered empty-submit refusal; none raised; the set is complete."""
     kinds = []
     raised = []
     walked = []
@@ -1236,7 +1249,11 @@ def check_a5_pages(checks: Checks, results: list, expected: tuple[str, ...] | li
             raised.append(f"{step}:{row.get('detail') or kind}")
     missing = [step for step in expected if step not in walked]
     extra = [step for step in walked if step not in expected]
-    bad_kind = [item for item in kinds if not item.endswith(":save") and not item.endswith(":menu")]
+    bad_kind = [
+        item for item in kinds
+        if not item.endswith((":save", ":menu"))
+        and not (item.endswith(":refused") and item.rsplit(":", 1)[0] in EMPTY_SUBMIT_REFUSED)
+    ]
     checks.check(
         "a5:pages_ok",
         bool(results)
@@ -1848,6 +1865,7 @@ def _flow_mapping(result) -> dict:
         "flow_id": getattr(result, "flow_id", None),
         "reason": getattr(result, "reason", None),
         "step_id": getattr(result, "step_id", None),
+        "errors": getattr(result, "errors", None),
     }
 
 
@@ -1957,7 +1975,7 @@ async def _async_check_a5_options(checks: Checks, hass, entry) -> None:
                     result = await hass.config_entries.options.async_configure(
                         _flow_id(result), payload
                     )
-                    kind = _flow_kind(result)
+                    kind = "refused" if empty_submit_refused(step, result) else _flow_kind(result)
                     if kind != "form":
                         break
                 await hass.async_block_till_done()
