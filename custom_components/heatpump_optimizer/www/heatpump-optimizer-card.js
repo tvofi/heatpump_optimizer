@@ -14636,7 +14636,6 @@ function attachSetupAssistant(host, root) {
   // the host, so a render while the call runs keeps it.
   const runAction = async (ev, cls, handler, busyText) => {
     stop(ev);
-    if (host._asstBusy) return;
     if (aiSel && aiSel.value) host._asstAiEntity = aiSel.value;
     host._asstAnswer = readAnswer();
     host._asstBusy = cls;
