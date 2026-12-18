@@ -492,6 +492,9 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} er en {domain}-entitet; {key} accepterer {domains}"
     },
+    "apply_topology_plumbing_layout": {
+      "message": "Tankenes forbindelse gælder kun for layoutet {layout}"
+    },
     "apply_topology_unsupported": {
       "message": "Dette system kan ikke bruge layoutet {layout}: det kræver {requirement}"
     },
@@ -3362,6 +3365,14 @@
         "wood": {
           "name": "Brændetank",
           "description": "Når den er sat, slås brænde-/eksternvarmetanken til eller fra for dette system: brænderåd og registrering af ekstern varme kører, og tanken tegnes i systembilledet, kun mens den er slået til. Udelad for at lade tanken være, som den er."
+        },
+        "tank_coupling": {
+          "name": "Tankforbindelse",
+          "description": "Hvordan de to tanke er forbundet: adskilte, eller forbundet med et top- og et bundrør."
+        },
+        "pump_inlet": {
+          "name": "Varmepumpens indløb",
+          "description": "Hvor varmepumpen trækker sit returvand fra: buffertankens bund eller det nederste forbindelsesrør."
         }
       }
     },

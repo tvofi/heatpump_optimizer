@@ -497,6 +497,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # The charging offsets' windows (supply over the store, K), written only once sampled.
         "flow_bias/charge_space": _ABSENT, "flow_bias/charge_space/#": _CHARGE_SAMPLE,
         "flow_bias/charge_dhw": _ABSENT, "flow_bias/charge_dhw/#": _CHARGE_SAMPLE,
+        "flow_bias/coupling": _ABSENT, "flow_bias/coupling/#": Domain(
+            "real", 0.0, 1.0, whole="the coupling share's window is one median: an unreadable sample empties it to the prior"),
         "updated_at": _AT,
     },
     "price_model": {

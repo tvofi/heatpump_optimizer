@@ -492,6 +492,9 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} er en {domain}-entitet; {key} godtar {domains}"
     },
+    "apply_topology_plumbing_layout": {
+      "message": "Tankenes kobling gjelder bare for oppsettet {layout}"
+    },
     "apply_topology_unsupported": {
       "message": "Dette systemet kan ikke bruke oppsettet {layout}: det trenger {requirement}"
     },
@@ -3362,6 +3365,14 @@
         "wood": {
           "name": "Vedtank",
           "description": "Når den er satt, slå ved-/ekstern varme-tanken på eller av for dette systemet: vedråd og oppdagelse av ekstern varme kjører, og tanken tegnes i systembildet, bare mens det er på. Utelat for å la tanken stå som den er."
+        },
+        "tank_coupling": {
+          "name": "Tankforbindelse",
+          "description": "Hvordan de to tankene er koblet: separate, eller koblet med et topp- og et bunnrør."
+        },
+        "pump_inlet": {
+          "name": "Varmepumpens innløp",
+          "description": "Hvor varmepumpen henter returvannet sitt: bunnen av buffertanken eller det nederste forbindelsesrøret."
         }
       }
     },

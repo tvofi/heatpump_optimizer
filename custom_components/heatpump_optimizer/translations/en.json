@@ -492,6 +492,9 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} is a {domain} entity; {key} accepts {domains}"
     },
+    "apply_topology_plumbing_layout": {
+      "message": "How the tanks are joined applies only to the {layout} layout"
+    },
     "apply_topology_unsupported": {
       "message": "This system cannot use the {layout} layout: it needs {requirement}"
     },
@@ -3362,6 +3365,14 @@
         "wood": {
           "name": "Wood tank",
           "description": "When set, switch the wood / external-heat tank on or off for this system: wood advice and external-heat detection run, and the tank is drawn in the system picture, only while it is on. Omit to leave the tank as it is."
+        },
+        "tank_coupling": {
+          "name": "Tank coupling",
+          "description": "How the two tanks of the two_tank_4way layout are joined: separate, or joined by a top and a bottom pipe. Omit to leave it as it is."
+        },
+        "pump_inlet": {
+          "name": "Heat pump inlet",
+          "description": "Where the heat pump draws its inlet water: the buffer tank's bottom, or the bottom joining pipe. Omit to leave it as it is."
         }
       }
     },

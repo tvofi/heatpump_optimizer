@@ -447,6 +447,17 @@ CONF_TOPOLOGY_LAYOUT: Final = "topology_layout"
 # affects physics; free-form edges are never stored — snapping means the
 # drawn edge set is matched against the catalog and only the KEY is saved.
 CONF_TOPOLOGY_POSITIONS: Final = "topology_positions"
+# Two-tank plumbing answers from the setup tab (R11-OWNER-TWO-TANK-COUPLING-COP),
+# stored by apply_topology for two_tank_4way only; a missing answer is the
+# first value of each pair, separate tanks, today's model.
+CONF_TANK_COUPLING: Final = "tank_coupling"
+TANK_COUPLING_SEPARATE: Final = "separate"
+TANK_COUPLING_JOINED: Final = "joined"
+CONF_PUMP_INLET: Final = "pump_inlet"
+PUMP_INLET_BUFFER_BOTTOM: Final = "buffer_bottom"
+PUMP_INLET_JOINING_PIPE: Final = "joining_pipe"
+TANK_COUPLINGS: Final = (TANK_COUPLING_SEPARATE, TANK_COUPLING_JOINED)
+PUMP_INLETS: Final = (PUMP_INLET_BUFFER_BOTTOM, PUMP_INLET_JOINING_PIPE)
 
 
 def topology_layout_valid(

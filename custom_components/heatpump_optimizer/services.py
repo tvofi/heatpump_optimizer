@@ -38,7 +38,7 @@ from . import debugger
 from . import mixing_valve
 from . import quiet_windows
 from . import settings_index
-from . import topology
+from . import topology, valve_store
 from .accuracy import REFIT_SETTLED_DAYS
 from .drift import utc_shift
 from .const import (
@@ -265,6 +265,7 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
         vol.Optional("entry_id"): cv.string,
         vol.Optional("dhw"): cv.boolean,
         vol.Optional("wood"): cv.boolean,
+        **{vol.Optional(key): vol.In(values) for key, values in valve_store.PLUMBING_ANSWERS.items()},
     }
 )
 
@@ -1153,6 +1154,17 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
 
     targets = _loaded_entries(hass, target_entry)
 
+    plumbing = {k: call.data[k] for k in valve_store.PLUMBING_ANSWERS if k in call.data}
+    if plumbing and key != valve_store.PLUMBING_LAYOUT:
+        # The joining pipes exist only between the two tanks of two_tank_4way.
+        raise ServiceValidationError(
+            f"How the tanks are joined applies only to the "
+            f"{topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label} layout",
+            translation_domain=DOMAIN,
+            translation_key="apply_topology_plumbing_layout",
+            translation_placeholders={"layout": topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label},
+        )
+
     for entry in targets:
         merged = {**entry.data, **entry.options}
         p = ThermalParameters.from_config(merged)
@@ -1175,7 +1187,7 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
             )
 
     for entry in targets:
-        options = {**dict(entry.options), CONF_TOPOLOGY_LAYOUT: key}
+        options = {**dict(entry.options), CONF_TOPOLOGY_LAYOUT: key, **plumbing}
         if positions is not None:
             options[CONF_TOPOLOGY_POSITIONS] = {
                 place: [float(x), float(y)]

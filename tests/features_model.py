@@ -5325,4 +5325,81 @@ _rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
 _rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
 R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
 
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: the joined tanks' coupling flux")
+from heatpump_optimizer import valve_store as _tc_vs  # noqa: E402
+
+
+def _tc_step(coupled, dt=0.05, **over):
+    """One single-substep two-tank step, pump heat measured at 6 kW, no fire."""
+    p = _hm_tm.ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+        topology_layout_override="two_tank_4way", wood_tank_volume=500.0,
+        tank_coupling="joined" if coupled else None, pump_inlet="joining_pipe", **over)
+    m = _hm_tm.ThermalModel(p)
+    s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                            buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=30.0)
+    o = m.simulate_step(s, 2.0, 0.0, dt_hours=dt, measured_heat_kw=6.0)
+    c_buf, c_w = _tc_vs.buffer_capacity(p), p.wood_tank_thermal_mass
+    d_e = c_buf * (o.buffer_tank_temperature - 45.0) + c_w * (o.wood_tank_temperature - 30.0)
+    loss = (p.buffer_tank_heat_loss_coefficient * (45.0 - p.buffer_room_temp)
+            + p.wood_tank_heat_loss_coefficient * (30.0 - p.tank_room_temp)) * dt
+    return o, d_e - (6.0 * dt - m._step_emitter_kwh - loss)
+
+
+_tc_sep, _tc_sep_res = _tc_step(False)
+_tc_join, _tc_join_res = _tc_step(True)
+R.check("(a) joined, pump on, no fire: the wood tank warms where separate tanks let it only cool",
+        _tc_join.wood_tank_temperature > 30.0 > _tc_sep.wood_tank_temperature
+        and _tc_join.buffer_tank_temperature < _tc_sep.buffer_tank_temperature,
+        f"wood {_tc_sep.wood_tank_temperature:.4f} -> {_tc_join.wood_tank_temperature:.4f}")
+R.check("(a) joined: stored energy changes by pump heat minus delivery minus losses, to 1e-6",
+        abs(_tc_join_res) < 1e-6 and abs(_tc_sep_res) < 1e-6, f"{_tc_join_res!r} {_tc_sep_res!r}")
+_tc_q = _tc_vs.coupling_flux_kw(6.0, 45.0, 30.0, 0.0, 0.5, (0.2, 0.6), 0.25)
+R.check("coupling flux: phi of the pump's flow across the outlet's lead, capped at the tanks' equilibrium",
+        _tc_q == min(0.5 * 6.0 / _tc_vs.COUPLING_SPREAD_PRIOR_K * 15.0, 0.2 * 0.6 / 0.8 * 15.0 / 0.25)
+        and _tc_vs.coupling_flux_kw(6.0, 45.0, 30.0, 0.0, 1.0, (0.2, 0.6), 1.0) == 0.2 * 0.6 / 0.8 * 15.0
+        and _tc_vs.coupling_flux_kw(6.0, 45.0, 50.0, 0.0, 1.0, (0.2, 0.6), 1.0) == 0.0
+        and _tc_vs.coupling_flux_kw(6.0, 96.0, 94.9, 0.0, 1.0, (0.2, 0.6), 1.0) < 0.6 * 0.2,
+        f"{_tc_q}")
+
+_cp_p = _hm_tm.ThermalParameters(
+    mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+    topology_layout_override="two_tank_4way", wood_tank_volume=500.0, tank_coupling="joined",
+    pump_inlet="joining_pipe", coupling_phi=0.3, charge_offset_space_k=20.0)
+_cp_m = _hm_tm.ThermalModel(_cp_p)
+_cp_s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                            buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+_cp_o = _cp_m.simulate_step(_cp_s, 2.0, 0.0, dt_hours=0.05, measured_heat_kw=6.0)
+_cp_args = (_cp_p.wood_tank_thermal_mass, (_cp_o.wood_tank_temperature - 60.0) / 0.05,
+            _cp_p.wood_tank_heat_loss_coefficient * (60.0 - _cp_p.tank_room_temp))
+_cp_tail = (6.0, _tc_vs.COUPLING_SPREAD_PRIOR_K if _cp_p.charge_offset_space_k < _tc_vs.CHARGE_OFFSET_MIN_K
+            else _cp_p.charge_offset_space_k,
+            _tc_vs.charging_outlet_c(45.0, _cp_p.charge_offset_space_k, _cp_p.pump_max_outlet_c), 60.0)
+_cp_hit = _tt_fl.coupling_phi_sample(*_cp_args, _cp_m._step_wood_draw_kw, *_cp_tail)
+_cp_no = _tt_fl.coupling_phi_sample(*_cp_args, 0.0, *_cp_tail)
+R.check("the phi estimator is unbiased on a wood-first fixture",
+        _cp_m._step_wood_draw_kw > 0.0 and _cp_hit is not None and abs(_cp_hit - 0.3) < 1e-9,
+        f"draw {_cp_m._step_wood_draw_kw} sample {_cp_hit}")
+R.check("perturbation: without the wood draw the same sample is off by more than 0.01",
+        _cp_no is not None and abs(_cp_no - 0.3) > 0.01, f"{_cp_no}")
+_cp_sh = _tt_fl.CouplingShare()
+for _cp_x in (0.2, 1.4, 0.3, 0.25):
+    _cp_sh.observe_share(_cp_x)
+_cp_four = _cp_sh.phi()
+_cp_sh.observe_share(0.35)
+_cp_hi = _tt_fl.CouplingShare()
+for _cp_x in (1.5,) * 5:
+    _cp_hi.observe_share(_cp_x)
+_cp_re = _tt_fl.CouplingShare()
+_cp_re.restore(_cp_sh.as_dict())
+_cp_fb = _tt_fl.FlowCurveBias()
+_cp_fb.coupling = _cp_sh
+R.check("CouplingShare: None below 5 samples, the clipped median from 5, and it round-trips",
+        _cp_four is None and abs(_cp_sh.phi() - 0.3) < 1e-9 and _cp_hi.phi() == 1.0
+        and _cp_re.phi() == _cp_sh.phi()
+        and _tt_fl.FlowCurveBias.from_dict(_cp_fb.as_dict()).coupling.phi() == _cp_sh.phi()
+        and _cp_fb.charge_fields((5.0, 5.0))["coupling_phi"] == _cp_sh.phi()
+        and _tt_fl.FlowCurveBias.from_dict({"bias_k": 0.0, "samples": 0}).coupling.phi() is None,
+        f"{_cp_four} {_cp_sh.phi()} {_cp_hi.phi()}")
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

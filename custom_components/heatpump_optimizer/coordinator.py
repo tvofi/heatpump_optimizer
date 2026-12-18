@@ -385,6 +385,7 @@ from .thermal_model import (
     flow_setpoint_driven, probe_install,
     partload_factor,
     power_for_heat_per_cop_kw,
+    pump_heat_now_kw,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -962,14 +963,13 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
     sample past the first, second and fourth gates and the attribution: a hot-water
     interval and a valve's tank charge are the samples they learn from.
 
-    ``now`` is unused and taken anyway: ``_record_accuracy``'s per-cycle block,
-    the one place a cycle's observations are booked, gives every observer the
-    cycle's timestamp so none can disagree about when "this cycle" was.
+    ``now`` is the cycle's timestamp (``_record_accuracy``'s per-cycle block gives it to
+    every observer): only the wood-tank rate of the coupling share is time-weighted.
 
     ``split``: the closed interval's plan split, which the supply describes, not the plan in force (#3760).
     """
-    del now  # the fold is not time-weighted; see the docstring
     ctx = getattr(coord, "_ctx", coord)
+    coord._flow_bias.advance_coupling(now, ctx._current_state.wood_tank_temperature)
     supply = coord._flow_bias.last_supply_c
     if supply is None:
         return
@@ -979,10 +979,15 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
     a = heat_energy.meter_of(coord).attribution(split)
     if a.space + a.dhw <= 1e-6:
         return
+    share = heat_energy.dhw_share(a)
     coord._flow_bias.fold_charge(
-        heat_energy.dhw_share(a), coord._COP_CURVE_SHARE,
+        share, coord._COP_CURVE_SHARE,
         st.buffer_tank_temperature if cfg.buffer_tank_temp_entity else None,
         st.dhw_temperature if cfg.dhw_temp_entity else None, params.pump_max_outlet_c)
+    measured = _interval_measured_heat_kw(coord)
+    heat = pump_heat_now_kw(coord._thermal_model, measured, st.outdoor_temperature, coord._measured_power)
+    coord._flow_bias.fold_coupling(share, coord._COP_CURVE_SHARE, (params, coord._thermal_model), st,
+                                   coord._measured_power, heat, coord._external_heat.state)
     if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.two_zone_enabled:
         return
     # An unplanned charge runs the supply at the tank's charge temperature (#3760).
@@ -5270,7 +5275,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             wood_bottom=reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value,
             hp_tank_temp=tank_levels(ctx._thermal_params.combi_tank_active, dhw, buffer, self._optimization_result
                                      if ctx._thermal_params.two_tank_modelled else None, now)[1],
-            space_demand_kw=self._space_demand_kw(),
+            space_demand_kw=self._space_demand_kw(), plant=ctx._thermal_params,
+            pump_heat_kw=pump_heat_now_kw(self._thermal_model, _interval_measured_heat_kw(self),
+                                          ctx._current_state.outdoor_temperature, self._measured_power),
             # The pump's own heat and a cooling mode move a tank with the compressor off (W6).
             **extheat.refused_rises(self._pump_signals, reader.read_bool(
                 CONF_DHW_DISINFECTION_SWITCH_ENTITY, max_age_minutes=UNBOUNDED).flag),

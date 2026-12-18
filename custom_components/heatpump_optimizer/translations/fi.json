@@ -492,6 +492,9 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} on {domain}-entiteetti; {key} hyväksyy: {domains}"
     },
+    "apply_topology_plumbing_layout": {
+      "message": "Säiliöiden kytkentä koskee vain asettelua {layout}"
+    },
     "apply_topology_unsupported": {
       "message": "Tämä järjestelmä ei voi käyttää asettelua {layout}: se vaatii {requirement}"
     },
@@ -3362,6 +3365,14 @@
         "wood": {
           "name": "Puuvaraaja",
           "description": "Kun asetettu, kytke puu-/ulkoisen lämmön varaaja päälle tai pois tälle järjestelmälle: puuneuvonta ja ulkoisen lämmön tunnistus toimivat, ja varaaja piirretään järjestelmäkuvaan, vain sen ollessa päällä. Jätä pois, jos haluat jättää varaajan ennalleen."
+        },
+        "tank_coupling": {
+          "name": "Säiliöiden kytkentä",
+          "description": "Miten kaksi säiliötä on kytketty: erilliset, tai yhdistetty ylä- ja alaputkella."
+        },
+        "pump_inlet": {
+          "name": "Lämpöpumpun paluuliitäntä",
+          "description": "Mistä lämpöpumppu ottaa paluuvetensä: puskurisäiliön pohjalta tai alemmasta yhdysputkesta."
         }
       }
     },

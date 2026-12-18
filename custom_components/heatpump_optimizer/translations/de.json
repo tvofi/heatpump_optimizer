@@ -492,6 +492,9 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} ist eine Entität der Domain {domain}; {key} akzeptiert {domains}"
     },
+    "apply_topology_plumbing_layout": {
+      "message": "Die Verbindung der Speicher gilt nur für das Layout {layout}"
+    },
     "apply_topology_unsupported": {
       "message": "Dieses System kann das Layout {layout} nicht verwenden: Es benötigt {requirement}"
     },
@@ -3362,6 +3365,14 @@
         "wood": {
           "name": "Holzspeicher",
           "description": "Wenn gesetzt, wird der Holz-/Fremdwärmespeicher für diese Anlage ein- oder ausgeschaltet: Holzempfehlungen und Fremdwärmeerkennung laufen, und der Speicher wird im Anlagenbild gezeigt, nur im eingeschalteten Zustand. Weglassen, um den Speicher unverändert zu lassen."
+        },
+        "tank_coupling": {
+          "name": "Speicherverbindung",
+          "description": "Wie die beiden Speicher verbunden sind: getrennt oder über ein oberes und ein unteres Rohr verbunden."
+        },
+        "pump_inlet": {
+          "name": "Wärmepumpen-Rücklauf",
+          "description": "Woher die Wärmepumpe ihr Rücklaufwasser bezieht: vom Boden des Pufferspeichers oder aus dem unteren Verbindungsrohr."
         }
       }
     },

@@ -6856,4 +6856,48 @@ R.check(
 )
 
 
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: apply_topology stores the two-tank plumbing answers")
+from heatpump_optimizer import thermal_model as _tc_tm, valve_store as _tc_vs  # noqa: E402
+
+
+def _tc_apply(layout, extra, options=None):
+    """Run handle_apply_topology on one fake entry; return (written options, refusal or None)."""
+    import asyncio as _aio
+    from types import SimpleNamespace as _Ns
+    from heatpump_optimizer import services as _svc
+    from homeassistant.exceptions import ServiceValidationError as _SVE
+    entry = _Ns(entry_id="tc", data={"mixing_valve_mode": "manual", "two_zone_mode": "on",
+                                     "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt"},
+                options=dict(options or {}))
+    written = []
+    hass = _Ns(config_entries=_Ns(async_update_entry=lambda e, options: written.append(dict(options))))
+    saved = _svc._loaded_entries
+    _svc._loaded_entries = lambda h, target_entry=None: [entry]
+    try:
+        _aio.run(_svc.handle_apply_topology(hass, _Ns(data={"layout": layout, **extra})))
+    except _SVE as err:
+        return written, err
+    finally:
+        _svc._loaded_entries = saved
+    return written, None
+
+
+_tc_w, _tc_err = _tc_apply("two_tank_4way", {"tank_coupling": "joined", "pump_inlet": "joining_pipe"})
+R.check("(g) apply_topology stores both answers in the entry options, and the model reads them back",
+        _tc_err is None and _tc_w and _tc_w[-1].get("tank_coupling") == "joined"
+        and _tc_w[-1].get("pump_inlet") == "joining_pipe"
+        and _tc_vs.tanks_coupled(_tc_tm.ThermalParameters.from_config(_tc_w[-1])), f"{_tc_w} {_tc_err!r}")
+_tc_w2, _tc_err2 = _tc_apply("single_tank_valve", {"tank_coupling": "joined"})
+R.check("(g) the plumbing answers are refused outside two_tank_4way, and nothing is written",
+        _tc_err2 is not None and getattr(_tc_err2, "translation_key", None) == "apply_topology_plumbing_layout"
+        and not _tc_w2, f"{_tc_w2} {_tc_err2!r}")
+_tc_w3, _tc_err3 = _tc_apply("two_tank_4way", {}, options={"topology_layout": "two_tank_4way"})
+R.check("(g) null control: a save naming no plumbing answer writes no plumbing key; the model reads separate tanks",
+        _tc_err3 is None and _tc_w3 and "tank_coupling" not in _tc_w3[-1] and "pump_inlet" not in _tc_w3[-1]
+        and not _tc_vs.tanks_coupled(_tc_tm.ThermalParameters.from_config(_tc_w3[-1])), f"{_tc_w3} {_tc_err3!r}")
+_tc_half = _tc_tm.ThermalParameters.from_config({"tank_coupling": "joined", "pump_inlet": "buffer_bottom"})
+R.check("joined tanks with the inlet at the buffer's bottom: no coupling (the inlet gate)",
+        _tc_half.tank_coupling == "joined" and not _tc_vs.tanks_coupled(_tc_half), f"{_tc_half.pump_inlet}")
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
