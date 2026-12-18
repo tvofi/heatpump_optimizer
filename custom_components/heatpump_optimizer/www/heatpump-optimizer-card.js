@@ -19170,38 +19170,32 @@ class SetupPage {
     return plumbingBarHtml(topo.plant, this.plumbingDraft);
   }
 
-  /** Save the changed answers with the stored layout, the one path the layout and the tanks take. */
-  async persistPlumbing() {
-    const hass = this.host.hass;
-    const topo = this.host.plan.attrRaw("setup_topology", null) || {};
-    if (!hass || typeof hass.callService !== "function" || !topo.layout) return;
-    try {
-      await hass.callService("heatpump_optimizer", "apply_topology", { layout: topo.layout, ...this.plumbingDraft });
-      this.plumbingDraft = {};
-      this.note = L("setup.saved_reloading", { label: L("setup.plumbing") });
-    } catch (err) {
-      this.note = L("errors.could_not_save_layout", { err: serviceFailureText(hass, err) });
-    }
-    this.host.render();
-    const note = this.host.shadowRoot && this.host.shadowRoot.querySelector(".setup-result");
-    if (note) note.textContent = this.note || "";
+  /** Save the changed plumbing answers with the stored layout. */
+  persistPlumbing() {
+    const layout = this.storedLayout();
+    if (!layout) return undefined;
+    return this.applyTopology({ layout, ...this.plumbingDraft }, "setup.plumbing", () => { this.plumbingDraft = {}; });
   }
 
-  async persistTanks(dhw, wood) {
+  persistTanks(dhw, wood) {
+    return this.applyTopology({ layout: this.storedLayout() || "single_tank_valve", dhw, wood }, "setup.tanks");
+  }
+
+  /** The layout key the coordinator published, or undefined. */
+  storedLayout() {
+    return (this.host.plan.attrRaw("setup_topology", null) || {}).layout;
+  }
+
+  /** The tab's one write: `apply_topology` with `data`, the outcome on the status line. */
+  async applyTopology(data, labelKey, onSaved = () => {}) {
     const hass = this.host.hass;
     if (!hass || typeof hass.callService !== "function") return;
-    const topo = this.host.plan.attrRaw("setup_topology", null) || {};
     try {
-      await hass.callService("heatpump_optimizer", "apply_topology", {
-        layout: topo.layout || "single_tank_valve",
-        dhw,
-        wood,
-      });
-      this.note = L("setup.saved_reloading", { label: L("setup.tanks") });
+      await hass.callService("heatpump_optimizer", "apply_topology", data);
+      onSaved();
+      this.note = L("setup.saved_reloading", { label: L(labelKey) });
     } catch (err) {
-      this.note = L("errors.could_not_save_layout", {
-        err: serviceFailureText(hass, err),
-      });
+      this.note = L("errors.could_not_save_layout", { err: serviceFailureText(hass, err) });
     }
     this.host.render();
     const note = this.host.shadowRoot && this.host.shadowRoot.querySelector(".setup-result");
@@ -19239,19 +19233,15 @@ class SetupPage {
         else this.persistTanks(dhw, !wood);
       });
     });
-    root.querySelectorAll("[data-plumbing]").forEach((btn) => {
-      btn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this.plumbingDraft = { ...this.plumbingDraft, [btn.dataset.plumbing]: btn.dataset.value };
+    // The Process view's plumbing answers: a click is an unsaved edit, Save writes them.
+    for (const answer of root.querySelectorAll("[data-plumbing]")) {
+      answer.addEventListener("click", (ev) => {
+        stop(ev);
+        this.plumbingDraft = { ...this.plumbingDraft, [answer.dataset.plumbing]: answer.dataset.value };
         this.host.render();
       });
-    });
-    root.querySelectorAll(".plumbing-save").forEach((btn) => {
-      btn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        return this.persistPlumbing();
-      });
-    });
+    }
+    for (const save of root.querySelectorAll(".plumbing-save")) save.addEventListener("click", (ev) => { stop(ev); return this.persistPlumbing(); });
     // The diagram's own controls first: the folded unset-inputs block, whose
     // line opens that box's unset rows in place, and its Configure chip,
     // which is the ONE route out of the card to the options flow that owns
