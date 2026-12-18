@@ -1,0 +1,10 @@
+L720 BOOLOP: rc=1 RESULT checks=8 failed=6
+L721 GUARD_OFF: rc=1 CRASH AttributeError: 'NoneType' object has no attribute 'get'
+L722 coverage->settled: rc=1 RESULT checks=8 failed=1
+L723 GUARD_OFF: rc=1 RESULT checks=8 failed=1
+L725 GUARD_OFF: rc=1 RESULT checks=8 failed=1
+L727 below_floor->fuel: rc=1 RESULT checks=8 failed=1
+L727 fuel->below_floor: rc=1 RESULT checks=8 failed=3
+available BOOLOP: rc=1 RESULT checks=8 failed=1
+available drop rows: rc=1 RESULT checks=8 failed=1
+_waiting_for drop open_saving guard: rc=0 RESULT checks=8 failed=0
