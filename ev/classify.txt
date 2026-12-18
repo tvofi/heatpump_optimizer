@@ -1,0 +1,6 @@
+WAIT 10f49e533e0946ab6fce69d53cbc8d13343bb45e pending: gate red: none
+exit=3
+RED 10f49e533e0946ab6fce69d53cbc8d13343bb45e pending: none red: gate
+exit=1
+RED 10f49e533e0946ab6fce69d53cbc8d13343bb45e pending: none red: gate
+exit=1

@@ -1,0 +1,25 @@
+Fix review: merge 10f49e533e0946ab6fce69d53cbc8d13343bb45e
+
+bus-nonce: d3cbafc73e496a70279efb5228f22f3d
+
+## Scope
+
+This is the resolution-delta round: orchestrator.md section 7, fix-review.md step 12. The earlier verdict `Fix review: merge e45f735d36fc095ebfae5601c12d128e686007ac` (probe/rev-4347-d35db40c) still covers the PR's change. This round reviews only the hand-resolved merge of origin/main (the v10.4.17 stamp and #4348) at 10f49e533e0946ab6fce69d53cbc8d13343bb45e.
+
+## Evidence
+
+- Claim resolution. `git diff e45f735d 10f49e53 -- tests/golden/` touches only the two claim files. Every other golden diff of the branch is byte-identical between the two heads.
+- claimed_drift.txt at 10f49e53 is main's file at c98544d02, with `claims-for: 10.4.17` and an empty inherited list. The PR's 3-line `R11-OWNER-ROLE-SLOT-PICKERS` header and its one claim line `config_flow  # role-slot pickers widened to the slot's domains; room thermometer filters reordered` are re-applied verbatim, compared against the branch's own diff at e45f735d.
+- The old head dropped claims of the 10.4.16 era (coord_* plant, the older config_flow line). At the new head none of them comes back, which is correct after the stamp emptied the list. card_claimed_drift.txt equals main's: the branch's own diff of it is empty at both heads.
+- Own diff otherwise unchanged. `git diff $(merge-base) <head> --stat` is identical at e45f735d and 10f49e53 except for claimed_drift.txt (15 lines changed vs 8): ev/stat_old.txt, ev/stat_new.txt. There is still the same set of 12 files.
+- env_drift at the head, run in a detached worktree at 10f49e53. `PYTHONPATH=tests/hastub python3 tests/env_drift.py --claims-only c98544d02` gives `claims hygiene: ... ok`, exit 0. `--all c98544d02` gives `CLAIMED config_flow: 45 leaves moved`, `NO UNCLAIMED DRIFT: 57 scenario(s)`, `NO STALE FIXTURE: 57 committed fixture(s)`, exit 0. Files: ev/env_drift_claims_only.txt, ev/env_drift_all.txt.
+- Interaction with #4348. #4348 changes coordinator.py (the cops selection), heat_price.py, wood_fuel.py and their tests. It touches none of config_flow.py, topology.py (the source of `ASSIGNABLE_KEYS`, which the pickers read), tests/config_flow_steps.py or tests/golden/config_flow.json. The production delta e45f735d..10f49e53 is only main's: those three modules, the stamp's manifest version and the card version. It contains no `_entity_of`, `ASSIGNABLE` or entity-picker line, so nothing widens this round.
+- `tests/config_flow_steps.py` at 10f49e53: `ALL 1027 checks PASSED`, exit 0 (ev/config_flow_steps.txt).
+- `git merge-tree --write-tree origin/main 10f49e53` exits 0: no conflict (ev/merge_tree.txt).
+- VERSION, the manifest version and the notes heading are untouched by the branch's own diff. The manifest line in e45f735d..10f49e53 is main's stamp.
+- `review_carry.py e45f735d 10f49e53` prints FRESH-REVIEW, because the claim file differs from main's on a hand-resolved merge. This round answers that (ev/review_carry.txt).
+- Head moved during the review. The live PR head is now 269295ca8b31791102495b1e61062c5a9248f14b ("ci: merge main", which brings in #4339). `review_carry.py 10f49e53 269295ca` prints `CARRY` ("0 of 1 branch-only commit(s) are non-merge"). The own-diff stat is identical. The own diff differs only in hunk line numbers in config_flow.py and config_flow_steps.py, plus the `module_excess_loc` line of structure_budgets.json, which was re-based on the new main: 21508->21503 became 21502->21497, the same -5 (ev/owndiff_delta.txt, ev/review_carry_newhead.txt). Every figure above was measured at 10f49e53, and none was re-taken at 269295ca.
+- CI. The cloud CI ref ciproxy/4347-10f49e53 RESULT.md reads `VERDICT: PASS` at exactly 10f49e53. Per the owner ruling of 2026-12-16, it is read in place of the GitHub gate. `merge_train.py classify 10f49e53 --pr 4347` printed WAIT once, then `RED ... red: gate` twice (ev/classify.txt). On 10f49e53 the check run `gate` has two entries. The failure (run 50366821171, "CI edit", 19:05) logs `FAIL run(s) [50366818537] at this head are still being judged; their gate decides`: a deferral to the other run, not a test failure. That other run's own `gate` job (run 50366818537, "CI code") completed `success` at 20:27:03Z (ev/gate_checkrun.txt, ev/gate_edit_run.log). Run 50366818537's remaining failures are `tests / nightly-status` and `tests / nightly-ha (floor|stable)`, none of them in the `owed-reds` set (ev/failing_jobs.txt, ev/owed_reds.txt). No owed red belongs to the PR, so none is answered. A relay keyed on classify may still see `red: gate` from the superseded deferral run.
+- review_packet.py render printed `REFUSE head-ready` (classify unreadable: GraphQL 403 from this session) and `REFUSE moved-head` (the live head 269295ca). Both are covered above. The packet was still written (ev/review_packet_render.txt).
+- This is round 2 of this PR's review: no re-cut is owed.
+- Not re-run in this round: the mutation proof, the finder's harness and the D12 matrix. They belong to the PR's change, which the earlier verdict covers, and the delta adds no production line of this PR.
