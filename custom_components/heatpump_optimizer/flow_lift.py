@@ -247,7 +247,7 @@ class CouplingShare:
     #: The previous fold's ``(timestamp s, wood tank degC)``; not persisted.
     _anchor: tuple[float, float] | None = field(default=None, repr=False)
     #: The closing interval's ``(dt hours, wood K per hour)``, or None; not persisted.
-    rate: tuple[float, float] | None = field(default=None, repr=False)
+    rate: tuple[float, float] | None = None
 
     def advance_wood(self, ts: float, wood_c: float | None) -> tuple[float, float] | None:
         """Move the anchor to this reading; ``(dt hours, K per hour)`` since the
