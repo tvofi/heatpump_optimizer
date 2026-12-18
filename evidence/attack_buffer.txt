@@ -1,0 +1,3 @@
+  ok   a coordinator that cannot be weakly referenced reads the default flags and observation, never a TypeError
+REVIEWER-ATTACK buffer rows 64 bad {}
+ALL 256 FEATURE CHECKS (MODEL SEAM) PASSED
