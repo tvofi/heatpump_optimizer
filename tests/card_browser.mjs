@@ -768,6 +768,30 @@ async function themeLiveSwitch({ browser, check, plan }) {
  * same sweep without the rules. The static class-name check in
  * tests/card.mjs is the cheap barrier; this is the rendered proof. */
 const BLOCKER_HIDE_RULES = ["##.adv-text", "##.adv-label"];
+// R11-OWNER-CARD-STARTUP-LOADING (N4): the card re-renders when only
+// hass.config.state changes. Home Assistant's own event is not simulated.
+async function startupRerender({ browser, check }) {
+  const page = await (await browser.newContext({ viewport: { width: 900, height: 700 } })).newPage();
+  await page.setContent("<!doctype html><html><head></head><body></body></html>");
+  await page.addScriptTag({ path: CARD_SRC });
+  const [before, after] = await page.evaluate(() => {
+    const gone = { state: "unavailable", attributes: { restored: true } };
+    const states = { "sensor.heat_pump_optimizer_plan_space_heating": gone, "sensor.heat_pump_optimizer_plan_dhw_heating": gone };
+    const card = document.createElement("heatpump-optimizer-card");
+    document.body.appendChild(card);
+    card.setConfig({ type: "custom:heatpump-optimizer-card" });
+    card.hass = { states, language: "en", config: { state: "STARTING" } };
+    const text = () => card.shadowRoot.querySelector(".empty").textContent;
+    const first = text();
+    card.hass = { states, language: "en", config: { state: "RUNNING" } };
+    return [first, text()];
+  });
+  check("startup: the card re-renders when hass.config.state goes STARTING -> RUNNING",
+    before.includes("Home Assistant is starting") && !after.includes("starting") && after.includes("No plan data"),
+    JSON.stringify([before, after]));
+  await page.context().close();
+}
+
 async function blockerHide({ browser, check, plan }) {
   const FROZEN = Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR;
   const st = pageStates(plan);
@@ -3482,6 +3506,7 @@ try {
   // Carry 0: the default theme switched live, both directions, dialog open.
   await themeLiveSwitch({ browser, check, plan });
   await blockerHide({ browser, check, plan });
+  await startupRerender({ browser, check });
 
   // R9-UX-8: the narrative rows lay out on a phone and on a desktop.
   await narrativeLayout({ browser, check, plan, out: process.env.HPO_NL_OUT });

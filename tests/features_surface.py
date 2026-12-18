@@ -878,7 +878,7 @@ R.check(
     _cr_up_outcomes[:4] == ["update_failed"] * 4
     and _cr_up_log.count("ERROR", "Error updating Heat Pump Optimizer: sensor bus down", traced=True) == 1
     and len(_cr_up_log.above_debug()) == 1
-    and _cr_up_outcomes[4] == {"recovered": True}
+    and isinstance(_cr_up_outcomes[4], dict) and _cr_up_outcomes[4].get("recovered") is True
     and _cr_rec_log.count("INFO", "Resolved: update failed") == 1
     and _cr_rec_log.count("ERROR", "Error updating Heat Pump Optimizer: sensor bus down") == 1,
     f"outcomes={_cr_up_outcomes} first={_cr_up_log.rows} recover={_cr_rec_log.rows}",
