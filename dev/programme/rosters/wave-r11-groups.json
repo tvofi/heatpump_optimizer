@@ -20163,7 +20163,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "pr": null,
+    "pr": 4347,
     "next_step": "fixer after R11-OPTIONS-FLOW-CONSOLIDATION merges",
     "note": "cut 2026-12-17 by the orchestrator under mandate 7761231887 to receive R11-OWNER-TOPOLOGY-ROLE-SLOTS carries 0 and 1 (items 97efb1e4, df55a259)"
    },
@@ -20201,8 +20201,9 @@
    "reviewerModel": "opus",
    "brief": "Build both carries of dev/programme/carries/carry-4001.json (from #4330, R11-OUTSIDE-HYBRID-SOURCE-P5), re-measured OPEN at main 2f8bf99881 by the carry-routing seat: (1) wood_fuel.wood_fuel_from_parts prices pump heat at thermal_model compute_cop(outdoor) while heat_price.space_heat_cops is the one COP the hybrid sensor and the chart's space heat price read; under mixing_valve_mode manual they disagree, under none they agree (the carry's own control and null control, re-run once per mode). (2) the chart's hot-water heat price reads the bare dhw_cop where the DHW plan prices at the level's COP. Make each read site use the one COP its sibling reads, failing test first, the carry's control as the harness at both ends, the null control kept equal. On merge, empty carry-4001.json's carries or delete the file, as brief_lint.mjs allows.",
    "resume": {
-    "stage": "not-started",
-    "branch": null
+    "stage": "in-progress",
+    "branch": null,
+    "pr": 4348
    }
   },
   {
@@ -20228,8 +20229,9 @@
    "reviewerModel": "opus",
    "brief": "Owner ruling 2026-12-18 (tvofi: go with the orchestrator's recommendation on R11-CLOSEOUT-CLEANUP carries 25 and 26, class #3766 N-vocabulary-drift): make checkPrBody refuse a ## Friction id that frictionKey resolves to no file, and move both readers of a Friction line onto that one vocabulary, so a writer cannot emit a word no reader closes. It changes what a seat may write in ## Friction, so it is policy: the PR is approved under mandate 7761231887 after review. Take the carries' text verbatim from R11-CLOSEOUT-CLEANUP carries 25 and 26 on handoff/audit-r11-roster. Failing test first (a body with an unresolvable Friction id passes today), null control (a resolvable id still passes), mutation proof.",
    "resume": {
-    "stage": "not-started",
-    "branch": null
+    "stage": "in-progress",
+    "branch": null,
+    "pr": 4345
    }
   },
   {
@@ -20252,8 +20254,9 @@
    "reviewerModel": "opus",
    "brief": "Owner ruling 2026-12-18: the round-11 round-end proposal triage gets its own group. A proposal-triage seat (dev/governance/roles/proposal-triage.md) rules every round-11 proposal once on cost/benefit: the orchestrator's proposal files and round-end list (handed over in the dispatch, out of tree), every round-11 Friction and Forward-carry line marked for round-end triage, and the instrument carries routed to the round-end triage. Duplicates merged, uses and cost summed; ACCEPT is built at round 12's start, others refused with numbers. First pass now; a final delta pass at round end rules only proposals added since. The ruling lands under dev/programme/triage/. Must finish before R11-CLOSEOUT-BRANCH-CLEANUP.",
    "resume": {
-    "stage": "not-started",
-    "branch": null
+    "stage": "in-progress",
+    "branch": null,
+    "pr": 4344
    }
   }
  ]
