@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:_step_stored CLAMP_DROP 31fbc58c",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    surface_stored = spec.surface_coeff * max(0.0, surf_val - room_temp) * tau",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`surface_stored = spec.surface_coeff * (0.0) * tau`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+}
