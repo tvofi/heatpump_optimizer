@@ -6779,8 +6779,9 @@ const isBareNa = (text) => {
 }
 
 // THE ONE FRICTION GRAMMAR. `.github/PULL_REQUEST_TEMPLATE.md` prescribes
-// `none`, or one line per event: `<rule_id>: <unclear|contradiction|unenforced|
-// stale|cost>: <evidence>`. `checkPrBody` refuses against this and the `--stats`
+// `none`, or one line per event: `<policy file>: <unclear|contradiction|
+// unenforced|stale|cost>: <evidence>`, the id one `frictionResolves`
+// accepts. `checkPrBody` refuses against this and the `--stats`
 // histogram keys against it, through this one function, because two readings
 // of the same section disagreed in silence (the measurement is at
 // `frictionIds`).
