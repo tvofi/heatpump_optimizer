@@ -1,0 +1,11 @@
+phase-null: 30
+allowlist-widen: 5
+timer-no-clear: 3
+timer-not-armed: 3
+signature-drop: 0
+disconnect-no-clear: 1
+abs-drop: 2
+deadline-zero: 3
+restored
+
+[exited with code 0]
