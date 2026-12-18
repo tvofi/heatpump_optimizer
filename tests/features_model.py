@@ -5451,4 +5451,17 @@ R.check("D12 joined with a fire: the batch twin still equals the scalar step, an
         and _tc_traj("two_tank_4way", _TC_J, _tc_fire)[0][1][-1] > _tc_jt[0][1][-1])
 
 
+_tc_pm = _hm_tm.ThermalModel(_hm_tm.ThermalParameters(
+    mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+    topology_layout_override="two_tank_4way", wood_tank_volume=500.0))
+_tc_ps = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                             buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+_tc_pm.simulate_step(_tc_ps, 2.0, 0.0, dt_hours=0.05)
+_tc_d1 = (_tc_pm._step_wood_draw_kw, _tc_pm._step_wood_loss_kw)
+_tc_pm.simulate_step(_hm_tm.replace(_tc_ps, wood_tank_temperature=None), 2.0, 0.0, dt_hours=0.05)
+R.check("the step's wood draw and loss (the coupling estimator's inputs) clear on a step without the wood tank",
+        _tc_d1[0] > 0.0 and _tc_d1[1] > 0.0 and (_tc_pm._step_wood_draw_kw, _tc_pm._step_wood_loss_kw) == (0.0, 0.0),
+        f"{_tc_d1}")
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
