@@ -20264,6 +20264,36 @@
     "branch": null,
     "pr": 4344
    }
+  },
+  {
+   "group": "R11-DOCS-TRUTH-DELTA",
+   "lane": "DOCS",
+   "size": "S",
+   "source": "user",
+   "after": [
+    "R11-OUTSIDE-WOOD-MASONRY-HEATER-P2",
+    "R11-OWNER-TWO-TANK-COUPLING-COP",
+    "R11-OWNER-ROLE-SLOT-PICKERS"
+   ],
+   "files": [
+    "README.md",
+    "docs/setup.md",
+    "docs/configuration.md",
+    "docs/dashboard-card.md",
+    "docs/how-it-works.md",
+    "docs/index.html",
+    "docs/img/setup/03-menu.png",
+    "docs/img/card/setup-dark.png",
+    "docs/img/card/setup-light.png",
+    "docs/img/card/pages.json"
+   ],
+   "brief": "Final docs-truth delta check over the diffs merged since #4328's merge commit (322be4598abd43baeaf6696ffa1e404165b09233); read-through of changed docs sentences only, never a second full pass. Carries routed from R11-DOCS-TRUTH-AUDIT (items e428384f, d4dc0a54), measured at origin/main 88f91c73b8: (1) `docs/img/setup/03-menu.png` and its alt text in `docs/setup.md` and `docs/index.html` show three entries, but the finish-setup menu (`custom_components/heatpump_optimizer/strings.json` finish_setup.menu_options, `custom_components/heatpump_optimizer/config_flow.py`) now also offers the AI setup assistant entries, added by bf28e7c788 after the screenshot d05bfb887a: recapture it and correct the alt text; (2) `docs/img/card/setup-dark.png` and `docs/img/card/setup-light.png` still draw the card hint `Configure -> Advanced settings ->`, which #4324 replaced (card string setup.configure_dest): re-render both from the shipped card. The other carried setup PNGs need no recapture: #4324 changed no setup-flow screen.",
+   "issues": [],
+   "fixes": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": null
+   }
   }
  ]
 }
