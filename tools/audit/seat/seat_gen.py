@@ -14,7 +14,7 @@ SUPERSEDED, so a superseded seat's lingering job cannot write. An unset `HPO_SEA
 before: the orchestrator's own calls carry none. Killing the old task is an agent tool, not scriptable here.
 
 `lock` records the session binary's pid -- `--pid N`, non-empty `HPO_SESSION_PID`, or the first ancestor
-whose command matches SESSION_RE (`claude`, `antigravity`, `language_server`), never `$PPID`, which dies
+whose command `is_session` accepts (`claude`, `antigravity`, `language_server`), never `$PPID`, which dies
 with the call -- and its process start time (`ps -o lstart=` under LC_ALL=C, as a local-time epoch; 0 if
 ps cannot say) in `$HPO_STATE_DIR/session.lock`. A holder pid that is alive AND whose `ps -p <pid> -o command=`
 matches the session binary with matching start time, and is not the caller's own session, refuses (exit 1,
@@ -31,10 +31,51 @@ import sys
 import time
 from pathlib import Path
 
-SESSION_RE = re.compile(
-    r"(?:^(?:\S*/)?(?:claude|[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?)(?:\s|$)"
-    r"|^/(?:[^\s/]+/)*(?:Google\s+)?Antigravity\.app/Contents/(?:MacOS/\S+|Frameworks/(?:[^\n]+/)?MacOS/\S+|(?:\S+/)?(?:[Aa]ntigravity(?:-(?:ide|cli|server|agent))?|language_server(?:_[A-Za-z0-9_.-]+)?))(?:\s|$))"
-)  # the session binary's command, as ps prints it
+_SESSION_NAME = re.compile(r"claude|[Aa]ntigravity|[Aa]ntigravity-(?:ide|cli|server|agent)"
+                           r"|language_server|language_server_[A-Za-z0-9_.-]+")
+_APP = "Antigravity.app/Contents/"
+
+
+def _token(s: str) -> str:
+    """`s` up to its first whitespace."""
+    return s[:next((i for i, c in enumerate(s) if c.isspace()), len(s))]
+
+
+def _dirs(s: str) -> bool:
+    """`s` is empty or whole `<dir>/` segments, each non-empty and without whitespace."""
+    return not s or (s.endswith("/") and all(d and _token(d) == d for d in s[:-1].split("/")))
+
+
+def _app_binary(head: str, tail: str) -> bool:
+    """`/<head>Antigravity.app/Contents/<tail>`: `head` is `<dir>/` segments and an optional `Google `;
+    `tail` is a binary under `MacOS/`, under a `Frameworks/` helper's `MacOS/`, or a session name."""
+    bare = head.rstrip()
+    if not (_dirs(head) or (bare != head and bare.endswith("Google") and _dirs(bare[:-6]))):
+        return False
+    if tail.startswith("MacOS/") and _token(tail[6:]):
+        return True
+    if tail.startswith("Frameworks/"):
+        line = tail[11:].split("\n", 1)[0]
+        i = line.find("MacOS/")
+        while i != -1:
+            if (i == 0 or (i >= 2 and line[i - 1] == "/")) and _token(line[i + 6:]):
+                return True
+            i = line.find("MacOS/", i + 1)
+    where, slash, name = _token(tail).rpartition("/")
+    return name != "claude" and bool(_SESSION_NAME.fullmatch(name)) and (bool(where) or not slash)
+
+
+def is_session(command: str) -> bool:
+    """The session binary's command, as ps prints it: a session name as the first word's last path
+    segment, or a binary inside an absolute `Antigravity.app` bundle (string parsing, no nested quantifier)."""
+    if _SESSION_NAME.fullmatch(_token(command).rpartition("/")[2]):
+        return True
+    j = command.find(_APP, 1) if command.startswith("/") else -1
+    while j != -1:
+        if _app_binary(command[1:j], command[j + len(_APP):]):
+            return True
+        j = command.find(_APP, j + 1)
+    return False
 
 
 def state_dir() -> Path:
@@ -121,7 +162,7 @@ def session_pid(start: int, command=ps_command, parent=ppid_of) -> "int | None":
     pid, seen = start, set()
     while pid > 1 and pid not in seen:
         seen.add(pid)
-        if SESSION_RE.search(command(pid)):
+        if is_session(command(pid)):
             return pid
         pid = parent(pid)
     return None
@@ -141,7 +182,7 @@ def lock(sd: Path, mine: int, command=ps_command, start=ps_start) -> "tuple[int,
             held_start = int(parts[1])
         except (OSError, ValueError, IndexError):
             held = 0
-        if held and held != mine and SESSION_RE.search(command(held)):
+        if held and held != mine and is_session(command(held)):
             cur_start = start(held)
             if cur_start > 0 and cur_start == held_start:
                 return 1, f"seat_gen: REFUSED session lock held by pid {held} (this session is pid {mine}); stop and dispatch nothing"

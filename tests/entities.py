@@ -33736,7 +33736,24 @@ _PT_EXEMPT = {
         "every read pr-contract hands it needs `pull-requests: read` or `checks: read`, which "
         "graders-head-copy's `contents: read` lacks; its retry runs offline in --self-test",
 }
-_PT_PROG = re.compile(r"(?:^|\s)(?:node|python3?)(?:\s+-\S+)*\s+([\w./][\w./-]*\.(?:mjs|py))", re.M)
+_PT_PROG_PATH = re.compile(r"[\w./][\w./-]*\.(?:mjs|py)")
+
+
+def _pt_progs(run: str) -> "list[str]":
+    """The script each `node`/`python`/`python3` word in `run` names, past its `-x` options (word parsing,
+    no nested quantifier: code-scanning #80)."""
+    words, out, i = run.split(), [], 0
+    while i < len(words):
+        j = i + 1
+        if words[i] in ("node", "python", "python3"):
+            while j < len(words) and len(words[j]) > 1 and words[j][0] == "-":
+                j += 1
+            m = _PT_PROG_PATH.match(words[j]) if j < len(words) else None
+            if m:
+                out.append(m.group())
+                i = j
+        i += 1
+    return out
 
 
 def _pt_quoted_after(run: str, marker: str) -> "list[str]":
@@ -33759,7 +33776,7 @@ def _pt_seams(docs: dict) -> "set[str]":
             for _s in _steps:
                 if not {"GITHUB_TOKEN", "GH_TOKEN"} & set(_s.get("env") or {}):
                     continue
-                out |= {_layout_canon(_g) for _g in _PT_PROG.findall(str(_s.get("run") or ""))
+                out |= {_layout_canon(_g) for _g in _pt_progs(str(_s.get("run") or ""))
                         if any(_pt_fnmatch.fnmatch(_g, _p) or _g.startswith(_p + "/") for _p in _pins)}
     return out
 
@@ -41056,9 +41073,34 @@ R.check(
     and "nightly_ha: ${{ steps.decide.outputs.nightly_ha }}" in _NHA_SCOPE,
     f"(event, nightly_ha, tests.yml arm ran, nightly.yml arm ran) wrong: {_NHA_REACH}",
 )
-_nha_spec_m = re.search(r'git diff --quiet "\$BASE"\.\.\."\$HEAD" -- \\\n((?:[ \t]+\S+ \\\n)*[ \t]+\S+); then\n'
-                        r'\s+echo "nightly_ha=false"', _NHA_SCOPE)
-_NHA_SPECS = _nha_spec_m.group(1).replace("\\", " ").split() if _nha_spec_m else []
+
+
+def _nha_spec_lines(scope: str) -> "str | None":
+    """The pathspec lines continuing `nightly_ha`'s `git diff --quiet` up to `; then`, when the next line
+    echoes `nightly_ha=false` (line parsing, no nested quantifier: code-scanning #81)."""
+    head = 'git diff --quiet "$BASE"..."$HEAD" -- \\\n'
+    at = scope.find(head)
+    while at != -1:
+        start = pos = at + len(head)
+        while (nl := scope.find("\n", pos)) != -1:
+            line = scope[pos:nl]
+            word = line.lstrip(" \t")
+            if word == line:
+                break
+            if word.endswith(" \\") and word[:-2] and word[:-2].split() == [word[:-2]]:
+                pos = nl + 1
+                continue
+            rest = scope[nl + 1:]
+            if (word.endswith("; then") and word[:-6] and word[:-6].split() == [word[:-6]]
+                    and rest.lstrip() != rest and rest.lstrip().startswith('echo "nightly_ha=false"')):
+                return scope[start:pos + len(line) - 6]
+            break
+        at = scope.find(head, at + 1)
+    return None
+
+
+_nha_spec_text = _nha_spec_lines(_NHA_SCOPE)
+_NHA_SPECS = _nha_spec_text.replace("\\", " ").split() if _nha_spec_text is not None else []
 _NHA_ROOT = Path(__file__).resolve().parents[1]
 _nha_reads: set = set()
 _nha_on = [False]
