@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._program_held BOOLOP 62d79fe8",
+  "killed_by": "tests/features.py",
+  "old": "            self._has_probe() and not self._credited(self.boost_started))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self._has_probe() or not self._credited(self.boost_started))`) took tests/features.py from rc=0 failed=0 to rc=1 failed=6."
+}
