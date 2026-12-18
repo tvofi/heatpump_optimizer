@@ -1,0 +1,19 @@
+MUTANT B1-flag-only-dropped (tests/features_inputs.py) rc=1
+MUTANT B2-surface-only-dropped (tests/features_inputs.py) rc=1
+MUTANT B3-instant-dropped (tests/features_inputs.py) rc=1
+MUTANT C-zero-release-releases (tests/features_inputs.py) rc=1
+  FAIL 17-caller freeze table per slot shape (surface-only, flag-only, instant): releasing freezes only the U callers, zero release equals the unconfigured install  [unconf={'flow_lift(X)': None, 'cei
+  FAIL room-source slot_forecast: an unknown slot or a zero step is None for both kinds; releasing needs mean power above 0.05 kW; freeze fields are empty when unconfigured
+2 of 144 FEATURE CHECKS (inputs) FAILED
+MUTANT A-observe-writes (tests/features_actuation.py) rc=1
+  FAIL pump_duty_mode observe and off: a releasing room source writes nothing, as the no-source install; control writes the step's mode either way  [{('observe', False): (False, [('select', 'select_op
+1 of 206 FEATURE CHECKS (ACTUATION SEAM) FAILED
+MUTANT B4-freeze-needs-surface rc=1
+  FAIL 17-caller freeze table per slot shape (surface-only, flag-only, instant): releasing freezes only the U callers, zero release equals the unconfigured install  [unco
+1 of 144 FEATURE CHECKS (inputs) FAILED
+MUTANT B5-freeze-needs-flag rc=1
+  FAIL 17-caller freeze table per slot shape (surface-only, flag-only, instant): releasing freezes only the U callers, zero release equals the unconfigured install  [unco
+1 of 144 FEATURE CHECKS (inputs) FAILED
+MUTANT B6-freeze-stored-only rc=1
+  FAIL 17-caller freeze table per slot shape (surface-only, flag-only, instant): releasing freezes only the U callers, zero release equals the unconfigured install  [unco
+1 of 144 FEATURE CHECKS (inputs) FAILED
