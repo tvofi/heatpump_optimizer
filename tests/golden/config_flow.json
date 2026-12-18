@@ -3935,7 +3935,7 @@
    },
    "room_temperature_entities": {
     "config": {
-     "filter": "[{'domain': ['climate']}, {'domain': ['sensor'], 'device_class': ['temperature']}]",
+     "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}, {'domain': ['climate']}]",
      "multiple": "True"
     },
     "default": "'sensor.seed_room_temperature_entities'",
@@ -6871,7 +6871,7 @@
   },
   "room_temperature_entities": {
    "config": {
-    "filter": "[{'domain': ['climate']}, {'domain': ['sensor'], 'device_class': ['temperature']}]",
+    "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}, {'domain': ['climate']}]",
     "multiple": "True"
    },
    "default": null,

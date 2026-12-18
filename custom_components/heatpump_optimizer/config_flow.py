@@ -1043,10 +1043,15 @@ def _dhw_legionella_warning(
     }
 
 
+#: The picked domains that may carry a device class; ``input_*`` and ``climate`` carry none.
+_DEVICE_CLASS_DOMAINS: Final = frozenset({"sensor", "binary_sensor", "number", "switch"})
+
+
 def _entity_of(
     domain: str | list[str], device_class: str | None = None, *, multiple: bool = False
 ) -> selector.EntitySelector:
-    """An entity picker, optionally narrowed to a device class.
+    """An entity picker; a device class narrows only ``_DEVICE_CLASS_DOMAINS``,
+    any other domain is offered in a second filter, unnarrowed.
 
     The filter is expressed under ``filter`` rather than as top-level
     ``domain``/``device_class`` keys. Those top-level keys are the legacy form:
@@ -1056,47 +1061,19 @@ def _entity_of(
     resolve a single helper domain, and submits the creation without a name —
     which surfaces to the user as "required key not provided @ data['name']".
     """
-    entity_filter: selector.EntityWithDeviceFilterSelectorConfig = {
-        "domain": [domain] if isinstance(domain, str) else list(domain)
-    }
-    if device_class is not None:
+    domains = [domain] if isinstance(domain, str) else list(domain)
+    plain = [d for d in domains if device_class is not None and d not in _DEVICE_CLASS_DOMAINS]
+    classed = [d for d in domains if d not in plain]
+    entity_filter: selector.EntityWithDeviceFilterSelectorConfig = {"domain": classed or plain}
+    if device_class is not None and classed:
         entity_filter["device_class"] = [device_class]
-    config = selector.EntitySelectorConfig(filter=[entity_filter])
+    config = selector.EntitySelectorConfig(filter=[entity_filter, *([{"domain": plain}] if plain and classed else [])])
     return selector.EntitySelector({**config, "multiple": True} if multiple else config)
 
 
-#: The domains in which Home Assistant lets an entity carry a device class,
-#: of those any role slot accepts. ``input_*`` helpers and ``climate`` carry
-#: none, so a device-class filter over them would hide every one.
-_DEVICE_CLASS_DOMAINS: Final = frozenset({"sensor", "binary_sensor", "number", "switch"})
-
-
-def _slot_picker(key: str, device_class: str | None = None) -> selector.EntitySelector:
-    """The picker for a role slot: exactly the domains ``topology.ASSIGNABLE_KEYS``
-    gives ``key``, so the options page offers what the diagram may assign.
-
-    ``device_class`` narrows only the domains that can carry one; the rest
-    are offered in a second filter, unnarrowed.
-    """
-    domains = list(topology.ASSIGNABLE_KEYS[key])
-    plain = [d for d in domains if d not in _DEVICE_CLASS_DOMAINS]
-    if device_class is None or not plain:
-        return _entity_of(domains, device_class)
-    classed = [d for d in domains if d in _DEVICE_CLASS_DOMAINS]
-    return selector.EntitySelector(selector.EntitySelectorConfig(filter=[
-        {"domain": classed, "device_class": [device_class]}, {"domain": plain},
-    ]))
-
-
 def _room_thermometers() -> selector.EntitySelector:
-    """A list of room thermometers (#3616): room thermostats, or temperature
-    sensors. ``_entity_of``'s ``filter`` form, two filters, any number picked."""
-    return selector.EntitySelector(
-        selector.EntitySelectorConfig(
-            filter=[{"domain": ["climate"]}, {"domain": ["sensor"], "device_class": ["temperature"]}],
-            multiple=True,
-        )
-    )
+    """A list of room thermometers (#3616): temperature sensors, or room thermostats."""
+    return _entity_of(["sensor", "climate"], "temperature", multiple=True)
 
 
 def _multiline_text() -> selector.TextSelector:
@@ -1599,13 +1576,13 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities", CONF_PRICE_VAT, DEFAULT_PRICE_VAT, _number(0.0, 2.0, 0.01), group="credentials"),
     _F("entities", CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SURCHARGE, _number(0.0, 2.0, 0.01), group="credentials"),
     _F("entities", CONF_WEATHER_ENTITY, '', _entity_of('weather'), required=True, group="credentials"),
-    _F("entities", CONF_INDOOR_TEMP_ENTITY, _STORED, _slot_picker(CONF_INDOOR_TEMP_ENTITY, 'temperature'), group="indoor"),
-    _F("entities", CONF_OUTDOOR_TEMP_ENTITY, _STORED, _slot_picker(CONF_OUTDOOR_TEMP_ENTITY, 'temperature'), group="indoor"),
-    _F("entities", CONF_HEAT_PUMP_SWITCH_ENTITY, _STORED, _slot_picker(CONF_HEAT_PUMP_SWITCH_ENTITY), group="plant"),
-    _F("entities", CONF_DHW_TEMP_ENTITY, _STORED, _slot_picker(CONF_DHW_TEMP_ENTITY, 'temperature'), group="plant"),
-    _F("entities", CONF_BUFFER_TANK_TEMP_ENTITY, _STORED, _slot_picker(CONF_BUFFER_TANK_TEMP_ENTITY, 'temperature'), group="plant"),
-    _F("entities", CONF_FLOOR_RETURN_TEMP_ENTITY, _STORED, _slot_picker(CONF_FLOOR_RETURN_TEMP_ENTITY, 'temperature'), group="plant"),
-    _F("entities", CONF_LOWER_FLOOR_TEMP_ENTITY, _STORED, _slot_picker(CONF_LOWER_FLOOR_TEMP_ENTITY, 'temperature'), group="plant"),
+    _F("entities", CONF_INDOOR_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_INDOOR_TEMP_ENTITY]), 'temperature'), group="indoor"),
+    _F("entities", CONF_OUTDOOR_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_OUTDOOR_TEMP_ENTITY]), 'temperature'), group="indoor"),
+    _F("entities", CONF_HEAT_PUMP_SWITCH_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_SWITCH_ENTITY])), group="plant"),
+    _F("entities", CONF_DHW_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_DHW_TEMP_ENTITY]), 'temperature'), group="plant"),
+    _F("entities", CONF_BUFFER_TANK_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_BUFFER_TANK_TEMP_ENTITY]), 'temperature'), group="plant"),
+    _F("entities", CONF_FLOOR_RETURN_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_FLOOR_RETURN_TEMP_ENTITY]), 'temperature'), group="plant"),
+    _F("entities", CONF_LOWER_FLOOR_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_LOWER_FLOOR_TEMP_ENTITY]), 'temperature'), group="plant"),
     _F("entities", CONF_SPACE_SETPOINT_ENTITY, _STORED, _entity_of(['number', 'input_number', 'climate']), group="indoor"),
     _F("entities", CONF_SPACE_SETPOINT_UNIT, DEFAULT_SPACE_SETPOINT_UNIT, _select(list(SPACE_SETPOINT_UNITS), 'space_setpoint_unit'), group="indoor"),
     # The two ends of the heating flow the arbiter writes (#1955,
@@ -1628,22 +1605,22 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities", CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY, _STORED, _entity_of('sensor', 'temperature'), when=_water_space_setpoint, group="indoor"),
     _F("entities", CONF_SPACE_SETPOINT_HIGH_LIMIT_C, _STORED, _WATER_LIMIT_C, when=_water_space_setpoint, group="indoor"),
     # -- entities_metering
-    _F("entities_metering", CONF_SOLAR_RADIATION_ENTITY, _STORED, _slot_picker(CONF_SOLAR_RADIATION_ENTITY), group="solar"),
+    _F("entities_metering", CONF_SOLAR_RADIATION_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_SOLAR_RADIATION_ENTITY])), group="solar"),
     # An explicit source, never "Open-Meteo when no sensor": an external call is the user's decision.
     _F("entities_metering", CONF_SOLAR_FORECAST_SOURCE, DEFAULT_SOLAR_FORECAST_SOURCE, _select(list(SOLAR_SOURCES), "solar_forecast_source"), group="solar"),
     _F("entities_metering", CONF_SOLAR_LOCATION, _Computed(lambda cur, hass: _default_location(hass, cur)), _solar_location_selector(), group="solar"),
-    _F("entities_metering", CONF_POWER_ENTITY, _STORED, _slot_picker(CONF_POWER_ENTITY, 'power'), group="meters"),
+    _F("entities_metering", CONF_POWER_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_POWER_ENTITY]), 'power'), group="meters"),
     # Meter, vendor estimate, or read from the entity's id (R10-HOTFIX-COP-UNMEASURED).
     _F("entities_metering", CONF_POWER_SOURCE, DEFAULT_METER_SOURCE, _select(_METER_SOURCES, "meter_source"), group="meters"),
     _F("entities_metering", CONF_THERMAL_POWER_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_THERMAL_POWER_ENTITY]), 'power'), group="meters"),
     _F("entities_metering", CONF_THERMAL_POWER_SOURCE, DEFAULT_METER_SOURCE, _select(_METER_SOURCES, "meter_source"), group="meters"),
-    _F("entities_metering", CONF_ENERGY_ENTITY, _STORED, _slot_picker(CONF_ENERGY_ENTITY, 'energy'), group="meters"),
+    _F("entities_metering", CONF_ENERGY_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_ENERGY_ENTITY]), 'energy'), group="meters"),
     _F("entities_metering", CONF_HEAT_ENERGY_ENTITY, _STORED, _entity_of('sensor', 'energy'), group="meters"),
     _F("entities_metering", CONF_HEAT_METER_SEES_DHW, DEFAULT_HEAT_METER_SEES_DHW, selector.BooleanSelector(), group="meters"),
     _F("entities_metering", CONF_COP_ENTITY, _STORED, _entity_of('sensor'), group="meters"),  # #4002: the COP evidence alone
     _F("entities_metering", CONF_COP_SOURCE, DEFAULT_METER_SOURCE, _select(_METER_SOURCES, "meter_source"), when=lambda c: bool(c.get(CONF_COP_ENTITY)), group="meters"),
     _F("entities_metering", CONF_COP_SEES_DHW, _Computed(lambda cur, hass: cur.get(CONF_HEAT_METER_SEES_DHW, DEFAULT_HEAT_METER_SEES_DHW)), selector.BooleanSelector(), when=lambda c: bool(c.get(CONF_COP_ENTITY)), group="meters"),
-    _F("entities_metering", CONF_HOUSE_POWER_ENTITY, _STORED, _slot_picker(CONF_HOUSE_POWER_ENTITY, 'power'), group="meters"),
+    _F("entities_metering", CONF_HOUSE_POWER_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HOUSE_POWER_ENTITY]), 'power'), group="meters"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY, _STORED, _entity_of('number'), group="compressor"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_SENSOR, _STORED, _entity_of('sensor', 'frequency'), group="compressor"),
     _F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_FLOW_METER_ENTITY])), group="compressor"),
@@ -1751,7 +1728,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # -- building
     _F("building", CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE, _select(list(mixing_valve.SELECTABLE_MODES), 'mixing_valve_mode'), group="valve"),
     _F("building", CONF_MIXING_VALVE_TARGET, DEFAULT_MIXING_VALVE_TARGET, _number(0, 30, 0.5, '°C'), group="valve"),
-    _F("building", CONF_MIXING_VALVE_TARGET_ENTITY, _STORED, _slot_picker(CONF_MIXING_VALVE_TARGET_ENTITY, 'temperature'), group="valve"),
+    _F("building", CONF_MIXING_VALVE_TARGET_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_MIXING_VALVE_TARGET_ENTITY]), 'temperature'), group="valve"),
     _F("building", CONF_MIXING_VALVE_WRITE_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_MIXING_VALVE_WRITE_ENTITY])), group="valve"),
     _F("building", CONF_MIXING_VALVE_WRITE_TARGET_KIND, DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _select(list(mixing_valve.WRITE_TARGET_KINDS), 'mixing_valve_write_target_kind'), group="valve"),
     _F("building", CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED, selector.BooleanSelector(), group="valve", suggest=True),
@@ -1765,9 +1742,9 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_COMBI_POTABLE_VOLUME_L, DEFAULT_COMBI_POTABLE_VOLUME_L, _number(0, 500, 1, 'L'), group="combi"),
     _F("building", CONF_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, selector.BooleanSelector(), group="combi"),
     _F("building", CONF_WOOD_FURNACE_ENABLED, _Computed(lambda cur, hass: wood_furnace_on(cur)), bool, group="wood"),
-    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _slot_picker(CONF_VALVE_OUTLET_TEMP_ENTITY), when=wood_furnace_on, group="wood"),
-    _F("building", CONF_WOOD_TANK_TOP_ENTITY, _STORED, _slot_picker(CONF_WOOD_TANK_TOP_ENTITY), when=wood_furnace_on, group="wood"),
-    _F("building", CONF_WOOD_TANK_BOTTOM_ENTITY, _STORED, _slot_picker(CONF_WOOD_TANK_BOTTOM_ENTITY), when=wood_furnace_on, group="wood"),
+    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP_ENTITY])), when=wood_furnace_on, group="wood"),
+    _F("building", CONF_WOOD_TANK_TOP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_WOOD_TANK_TOP_ENTITY])), when=wood_furnace_on, group="wood"),
+    _F("building", CONF_WOOD_TANK_BOTTOM_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_WOOD_TANK_BOTTOM_ENTITY])), when=wood_furnace_on, group="wood"),
     _F("building", CONF_WOOD_TANK_VOLUME, DEFAULT_WOOD_TANK_VOLUME, _number(50, 3000, 50, 'L', slider=True), when=wood_furnace_on, group="wood"),
     _F("building", CONF_DHW_WOOD_COIL_ENABLED, DEFAULT_DHW_WOOD_COIL_ENABLED, bool, when=wood_furnace_on, group="wood"),
     _F("building", CONF_EXTERNAL_HEAT_ENABLED, DEFAULT_EXTERNAL_HEAT_ENABLED, bool, when=wood_furnace_on, group="wood"),
@@ -1892,7 +1869,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("solar_pv", CONF_PV_EFFICIENCY, DEFAULT_PV_EFFICIENCY, _number(0.3, 1.0, 0.01, slider=True), suggest=True),
     _F("solar_pv", CONF_PV_EXPORT_PRICE, DEFAULT_PV_EXPORT_PRICE, _number(0, 10, 0.01)),
     _F("solar_pv", CONF_PV_EXPORT_PRICE_ENTITY, _STORED, _entity_of('sensor')),
-    _F("solar_pv", CONF_PV_PRODUCTION_ENTITY, _STORED, _slot_picker(CONF_PV_PRODUCTION_ENTITY, 'power')),
+    _F("solar_pv", CONF_PV_PRODUCTION_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_PV_PRODUCTION_ENTITY]), 'power')),
     _F("solar_pv", CONF_PV_FORECAST_ENTITIES, _STORED, _entity_of('sensor', multiple=True)),
     # -- away
     _F("away", CONF_AWAY_PRESENCE_ENTITY, _STORED, _entity_of(['person', 'device_tracker', 'calendar', 'binary_sensor'])),
