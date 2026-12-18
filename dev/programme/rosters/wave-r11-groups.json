@@ -19731,7 +19731,7 @@
    ],
    "brief": "Owner directive (2026-12-14): run a small set of capable audit agents to perform a full truthing read-through of `README.md` and user documentation (`docs/setup.md`, `docs/configuration.md`, `docs/dashboard-card.md`, `docs/how-it-works.md`, `docs/heat-curve.md`, `docs/ecl110.md`, `docs/automations.md`, `docs/architecture.md`, `docs/CONTRIBUTING.md`) against the live implementation (`custom_components/heatpump_optimizer/config_flow.py`, `custom_components/heatpump_optimizer/const.py`, `custom_components/heatpump_optimizer/coordinator.py`, `custom_components/heatpump_optimizer/optimizer.py`, `custom_components/heatpump_optimizer/thermal_model.py`, `custom_components/heatpump_optimizer/fabric_learning.py`, `custom_components/heatpump_optimizer/services.yaml`, `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`, and entity platforms). Verify every documented claim is true and no user-facing function, service, entity, or configuration option is omitted; land all verified corrections and extend `tests/doc_claims.py` and `dev/audit/config/supported_installs.json` where warranted.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
     "commit": "322be4598abd43baeaf6696ffa1e404165b09233",
     "last_step": null,
