@@ -14454,6 +14454,11 @@ def _attr_coordinator(data):
 
 _attr_base_coordinator = _attr_coordinator(DATA)
 _attr_rich_coordinator = _attr_coordinator(_ATTR_RICH)
+_attr_marker_coordinator = _attr_coordinator({
+    **DATA,
+    "first_solve_pending_since": datetime(2026, 1, 15, 9, 0, tzinfo=UTC),
+    "first_solve_pending_bound_s": 1800.0,
+})
 
 _empty_sav = sensor.MonthlySavingsSensor(
     FakeCoordinator({**DATA, "savings_months": []}), ENTRY
@@ -15143,6 +15148,9 @@ _EMPTY_PLAN_ATTRS = frozenset({
     "sensor_advisor", "setup_topology",
     "wood_fuel",
 })
+_EMPTY_PLAN_MARKER_ATTRS = _EMPTY_PLAN_ATTRS | {
+    "first_solve_pending_since", "first_solve_pending_bound_s",
+}
 _POPULATED_PLAN_ATTRS = frozenset({
     "active_now", "comfort_temp_day", "comfort_temp_night", "currency",
     "day_end_hour", "day_start_hour", "dhw_min_temperature",
@@ -15156,6 +15164,20 @@ _POPULATED_PLAN_ATTRS = frozenset({
 for _plan_cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor):
     _empty_keys = frozenset(
         _plan_cls(_attr_base_coordinator, ENTRY).extra_state_attributes
+    )
+    _marker_attrs = _plan_cls(
+        _attr_marker_coordinator, ENTRY
+    ).extra_state_attributes
+    _marker_keys = frozenset(_marker_attrs)
+    R.check(
+        f"{_plan_cls.__name__} publishes the first-solve markers, and only "
+        "them, on top of the empty-plan key set",
+        _marker_keys == _EMPTY_PLAN_MARKER_ATTRS
+        and _marker_attrs["first_solve_pending_since"]
+        == _attr_marker_coordinator.data["first_solve_pending_since"]
+        and _marker_attrs["first_solve_pending_bound_s"] == 1800.0,
+        f"removed {sorted(_EMPTY_PLAN_MARKER_ATTRS - _marker_keys)}; "
+        f"added {sorted(_marker_keys - _EMPTY_PLAN_MARKER_ATTRS)}",
     )
     _populated_keys = frozenset(
         _plan_cls(_attr_rich_coordinator, ENTRY).extra_state_attributes
@@ -34298,7 +34320,24 @@ _PT_EXEMPT = {
         "every read pr-contract hands it needs `pull-requests: read` or `checks: read`, which "
         "graders-head-copy's `contents: read` lacks; its retry runs offline in --self-test",
 }
-_PT_PROG = re.compile(r"(?:^|\s)(?:node|python3?)(?:\s+-\S+)*\s+([\w./-]+\.(?:mjs|py))", re.M)
+_PT_PROG_PATH = re.compile(r"[\w./][\w./-]*\.(?:mjs|py)")
+
+
+def _pt_progs(run: str) -> "list[str]":
+    """The script each `node`/`python`/`python3` word in `run` names, past its `-x` options (word parsing,
+    no nested quantifier: code-scanning #80)."""
+    words, out, i = run.split(), [], 0
+    while i < len(words):
+        j = i + 1
+        if words[i] in ("node", "python", "python3"):
+            while j < len(words) and len(words[j]) > 1 and words[j][0] == "-":
+                j += 1
+            m = _PT_PROG_PATH.match(words[j]) if j < len(words) else None
+            if m:
+                out.append(m.group())
+                i = j
+        i += 1
+    return out
 
 
 def _pt_quoted_after(run: str, marker: str) -> "list[str]":
@@ -34321,7 +34360,7 @@ def _pt_seams(docs: dict) -> "set[str]":
             for _s in _steps:
                 if not {"GITHUB_TOKEN", "GH_TOKEN"} & set(_s.get("env") or {}):
                     continue
-                out |= {_layout_canon(_g) for _g in _PT_PROG.findall(str(_s.get("run") or ""))
+                out |= {_layout_canon(_g) for _g in _pt_progs(str(_s.get("run") or ""))
                         if any(_pt_fnmatch.fnmatch(_g, _p) or _g.startswith(_p + "/") for _p in _pins)}
     return out
 
@@ -41618,9 +41657,34 @@ R.check(
     and "nightly_ha: ${{ steps.decide.outputs.nightly_ha }}" in _NHA_SCOPE,
     f"(event, nightly_ha, tests.yml arm ran, nightly.yml arm ran) wrong: {_NHA_REACH}",
 )
-_nha_spec_m = re.search(r'git diff --quiet "\$BASE"\.\.\."\$HEAD" -- \\\n((?:\s+\S+ \\\n)*\s+\S+); then\n'
-                        r'\s+echo "nightly_ha=false"', _NHA_SCOPE)
-_NHA_SPECS = _nha_spec_m.group(1).replace("\\", " ").split() if _nha_spec_m else []
+
+
+def _nha_spec_lines(scope: str) -> "str | None":
+    """The pathspec lines continuing `nightly_ha`'s `git diff --quiet` up to `; then`, when the next line
+    echoes `nightly_ha=false` (line parsing, no nested quantifier: code-scanning #81)."""
+    head = 'git diff --quiet "$BASE"..."$HEAD" -- \\\n'
+    at = scope.find(head)
+    while at != -1:
+        start = pos = at + len(head)
+        while (nl := scope.find("\n", pos)) != -1:
+            line = scope[pos:nl]
+            word = line.lstrip(" \t")
+            if word == line:
+                break
+            if word.endswith(" \\") and word[:-2] and word[:-2].split() == [word[:-2]]:
+                pos = nl + 1
+                continue
+            rest = scope[nl + 1:]
+            if (word.endswith("; then") and word[:-6] and word[:-6].split() == [word[:-6]]
+                    and rest.lstrip() != rest and rest.lstrip().startswith('echo "nightly_ha=false"')):
+                return scope[start:pos + len(line) - 6]
+            break
+        at = scope.find(head, at + 1)
+    return None
+
+
+_nha_spec_text = _nha_spec_lines(_NHA_SCOPE)
+_NHA_SPECS = _nha_spec_text.replace("\\", " ").split() if _nha_spec_text is not None else []
 _NHA_ROOT = Path(__file__).resolve().parents[1]
 _nha_reads: set = set()
 _nha_on = [False]
@@ -46521,7 +46585,7 @@ _egb3_resolve = {
     "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now())": ("scenario_offer", "grid_view_bundle"),
     "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
-_egb3_inline = {"two_tank", "view()", "data"}
+_egb3_inline = {"two_tank", "view()", "data", "payload"}  # "payload": mark_first_solve_pending spreads _build_data_dict's dict
 
 
 def _egb3_energy():
@@ -46554,6 +46618,7 @@ def _egb3_published():
     for n in ast.walk(build):  # the views the assembler loops over
         if isinstance(n, ast.For) and isinstance(n.iter, ast.Tuple):
             roots += [_egb3_fn("coordinator", e.attr) for e in n.iter.elts]
+    roots.append(_egb3_fn("solve_gate", "mark_first_solve_pending"))  # the light first refresh returns payload plus two literal keys
     unresolved, keys = set(), set()
     for r in roots:
         keys |= _egb3_enumerate(r, unresolved)
