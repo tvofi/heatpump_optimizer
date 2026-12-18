@@ -1,3 +1,30 @@
+## v10.4.17
+
+**Patch stamp: 15 merges since v10.4.16: room-side masonry and stove heat sources (`#4301`), one consolidated settings menu (`#4324`), a card loading state while the integration starts (`#4341`), the legionella cycle completing and being recorded (`#4343`), the monthly savings sensor no longer reporting unavailable (`#4340`), integration unload no longer failing after a setup that did not finish (`#4338`), and one COP pricing pump heat in the hybrid source, wood advisor and plan chart (`#4330`, `#4348`).**
+
+No action is needed to update. Option keys and leaf setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4301 Room-side heat sources, part 1: two independent masonry or stove heat source slots outside the hydronic loop, with their own options (`R11-OUTSIDE-WOOD-MASONRY-HEATER`, #4244).
+- #4324 Options flow: the two settings menus become one navigable index of submenus and pages, with Back on every submenu (`R11-OPTIONS-FLOW-CONSOLIDATION`).
+- #4331 Setup description: gains a plant model of parts, ports and pipes, as an additive `plant` key (`R11-OWNER-SETUP-PROCESS-VIEW`, part 1).
+- #4341 The card shows "Home Assistant is starting..." and "Calculating the first plan..." instead of error text while the integration starts (`R11-OWNER-CARD-STARTUP-LOADING`).
+- #4343 The legionella cycle completes and is recorded on a pump that honours its disinfection switch only in a hot-water mode (`R11-OWNER-LEGIONELLA-NEVER-COMPLETES`).
+- #4340 The monthly savings sensor keeps its attributes and closed-month rows instead of reporting unavailable while the open month states no saving (`R11-OWNER-MONTHLY-SAVINGS-UNAVAILABLE`).
+- #4338 Unloading the integration no longer leaves the config entry in a failed-unload state when scenario savings is enabled (`R11-HOTFIX-10416-FAILED-UNLOAD`).
+- #4330 The hybrid source sensor and the plan chart price pump heat at one COP, so both name the same cheaper source on a step (`R11-OUTSIDE-HYBRID-SOURCE-P5`).
+- #4348 The wood fuel advisor and the chart's hot-water heat price use the solve's derated COP (`R11-OUTSIDE-HYBRID-SOURCE-P6`, #4001).
+
+### Evidence, tests and tooling
+
+- #4328 User docs, blueprints and README re-verified against the code, with false or stale claims corrected (`R11-DOCS-TRUTH-AUDIT`).
+- #4335 The five open code-scanning alerts fixed at their root in test and instrument code (`R11-HOTFIX-CODESCAN-1217`).
+- #4345 `checkPrBody` refuses a Friction id that resolves to no policy file, and one Friction vocabulary is read by both checks (`R11-FRICTION-VOCABULARY`).
+- #4326 The closeout instrument's dry plan reads pull requests and issues over REST, so it runs in a cloud seat (`R11-CLOSEOUT-CLEANUP`).
+- #4334 The real-Home-Assistant nightly lane's A9 check waits for background tasks before sampling (`R11-CLOSEOUT-CLEANUP`, part 2).
+- #4342 Delivery rows for #4324, #4326, #4328, #4330, #4331, #4334, #4335, #4338, #4340, #4341 and #4343.
+
 ## v10.4.16
 
 **Patch stamp: 3 merges since v10.4.15: scenario savings, which tracks what an alternative tariff would have cost, with a backfill and an offer flow (`#4298`), setup topology role slots decoupled from controller roles (`#4321`), and a faster Home Assistant start-up that no longer waits on the first refresh (`#4329`).**
