@@ -1,6 +1,16 @@
-R11-OWNER-TWO-TANK-COUPLING-COP part P2 (design 62a8dc6759, sections 3 and 7; design verdict ba5e80c4 approve): the pipe coupling between the two tanks of `two_tank_4way`, and the wood ledger's provenance. P1 (the charging law, #4333) is this part's base; P3 (the setup-tab editor and test (e)) is the design's named later part and is not in this pull request. Stacked on P1's newest head 5902606f52 (handoff 9a5286a91c plus its relay's merge of origin/main), with #4301's repair handoff 082a7f7a28 and origin/main edecd2c82e merged; opened only after #4333 merges.
+R11-OWNER-TWO-TANK-COUPLING-COP parts P1 and P2 in one pull request (design 62a8dc6759, sections 3 and 7; design verdict ba5e80c4 approve). P1 is one charging law at the pump outlet: a store is priced at store + charging offset, capped at the pump's maximum outlet, and every hot-water power<->heat conversion runs through one forward/inverse pair, bounded by the taper above ceiling − offset. P2 is the pipe coupling between the two tanks of `two_tank_4way`, and the wood ledger's provenance. P3 (the setup-tab editor and test (e)) is the design's named later part and is not in this pull request; it stacks on this head. The orchestrator carries P1 and P2 here under mandate 7761231887 (ruled 2026-12-18T11:53Z, a workaround that merges stacked parts). P2's handoff ba2494d8d8 descends from P1's head 5902606f52, so the update is a fast-forward of this branch. Stacked on #4301 (R11-OUTSIDE-WOOD-MASONRY-HEATER); merges after #4301.
 
-What changed, by owner seam:
+What changed, by owner seam, P1 (the charging law):
+- `valve_store.py`: `charging_outlet_c`, `dhw_heat_cap_kw`, `CHARGE_OFFSET_MIN_K` (pure).
+- `thermal_model.py`: `ThermalParameters.charge_offset_space_k` / `charge_offset_dhw_k` / `pump_max_outlet_c` (from_config: the ceiling key and `flow_lift.charge_offset_priors`); `marginal_cop` applies the outlet for `"buffer"` and `"dhw"`; both scalar steps and `optimizer._reference_cop` route through `marginal_cop`; `_batch_cop` applies the helper to the tank; the hot-water law `dhw_cap_per_cop_kw` / `dhw_heat_kw` (forward) / `dhw_added_power_kw` (inverse; `dhw_power_kw` is its top-up from zero power); `dhw_charge_kw` and `extend_dhw_temps` call the forward law; `simulate_dhw_step` clips the pump's heat at the ceiling.
+- `dhw_planner.py`, `dhw_charges.py`: every section-5 TT/T site through the law.
+- `flow_lift.py`: priors, the `ChargeOffset` learner, `FlowCurveBias.charge_space` / `charge_dhw` (persisted in the flow-bias store), `fold_charge`; `flow_meter.observe_water` passes the return; `flow_meter.dhw_reference_temp` (the hot-water evidence temperature).
+- `coordinator.py`: the charging sample folded inside `_fold_flow_lift`, past its shared gates; the offsets pushed per cycle; the setpoint ranking and the hot-water COP reference through the law.
+- `heat_price.space_cops`, `hybrid_source._cops_at_tank`: priced through `marginal_cop("buffer", ...)` (section 5 siblings found at the fix head).
+- `config_flow.py` + 7 translation files: the pump's maximum outlet temperature on the options flow's thermal-model page.
+- Docs: `docs/how-it-works.md` (the charging outlet), `docs/configuration.md` (the option row).
+
+What changed, by owner seam, P2 (coupling and provenance):
 - `valve_store.py` (the coupling's owner, pure): `coupling_flux_kw` (Q_x = phi·(Q_pump/s)·(T_out − T_wood), clipped at 0, at the two tanks' equilibrium C_eq·lead/dt and at the wood tank's 95 °C ceiling; elementwise), `coupling_phi` (learned, else V_w/(V_w+V_buf) as the capacity share), `tanks_coupled` (the gate: joined **and** inlet on the joining pipe), `two_tank_coupling_kw` (the model's call: None for separate tanks), `wood_coupling_kw` (the runtime ledger's call, same flux), `PLUMBING_ANSWERS` / `PLUMBING_LAYOUT` (the stored vocabulary).
 - `thermal_model.py`: `ThermalParameters.tank_coupling` / `pump_inlet` (read from the entry options, an unknown value dropped to None) and `coupling_phi`; `_two_tank_rates` takes `q_x` (absent, not + 0.0, for separate tanks); the scalar two-zone step and its batch twin compute it once each from the step's own pump heat (the metered heat where a flow meter reads it); `pump_heat_now_kw` (metered, else the model's at the draw); the step records the wood draw and loss it used.
 - `flow_lift.py`: `coupling_phi_sample`, `coupling_sample` (the wood tank's measured rate against the model's own draw and loss at the measured state, on a copy of the model), `CouplingShare` (windowed median, clipped to [0, 1], None below `FLOW_BIAS_MIN_SAMPLES`), persisted as `FlowCurveBias.coupling` under the flow-bias store's `coupling` key (absent restores empty); `FlowCurveBias.advance_coupling` / `fold_coupling`; `charge_fields` pushes `coupling_phi`. `store.py`: the key's schema.
@@ -13,11 +23,37 @@ What changed, by owner seam:
 
 ## Head
 
+The head is P2's handoff ba2494d8d898797c910a9229a35c97800921bf7a, a fast-forward over P1's head 5902606f52. A remerge with #4301's live head and origin/main follows; it is described in this section when it lands.
+
+### P2's own delta (e15d24e1ba..ba2494d8d8)
+
 ba2494d8d898797c910a9229a35c97800921bf7a, measured on origin/main edecd2c82e02044f1836a99e06e00ba6779c11cf, stamped 2026-12-18T05:03Z; origin/main has since moved to 7aa72eeb80, and `git merge-tree --write-tree origin/main HEAD` against it exits 0 (no conflict), so no re-merge (brief). This part's own delta is e15d24e1ba..ba2494d8d8 (twelve commits, no rebase). e15d24e1ba is two merges over P1's newest head 5902606f52:
 - c86be07532 merges #4301's repair handoff 082a7f7a28 (PR #4301's head 81616905e6 does not contain it). Conflicts, each read in the merged artifact: `config_flow.py` (the const import block: #4301's reflowed list taken, P1's `CONF_HEAT_PUMP_MAX_OUTLET_TEMP` re-added); `tests/features_surface.py` (both sides appended a section at the end; both kept, P1's first); `tests/golden/config_flow.json` (the find_setting option list: #4301's scenario-savings rows taken, P1's `heat_pump_max_outlet_temp` row kept at its place, both hunks); `tests/golden/claimed_drift.txt` (the merge driver refused, `CONFLICTING CLAIMS`; resolved as the union, then corrected in c73060dbec after `GOLDEN_MODE=drift` read the six coordinator lines stale, `6 STALE CLAIM(S) vs origin/main`, the fixtures byte-identical to main: those lines are now main's text, and the file differs from main's only by the stack's `config_flow` claim and #4301's note).
 - e15d24e1ba merges origin/main edecd2c82e, no conflict, `env_drift.py --install-merge-driver` installed.
 
+### P1 (head 5902606f52 and before)
+
+`8418b03f68791edfe96e077df030090ddc348b0c` adds one commit to the previous head, containing only this PR's own row, `dev/programme/delivery/4333.md`. The authored code head is `9a5286a91c4d17bba3f1e859c22b7f5828edb12c`.
+
+`ba703f11ee193aa4637e555f6e8adfbc985bdbcf` merges origin/main `1a50e099de` into the authored code head `9a5286a91c4d17bba3f1e859c22b7f5828edb12c` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below).
+
+9a5286a91c4d17bba3f1e859c22b7f5828edb12c, measured on origin/main d42a3b30101a6147b61f17f05038748840878869; stamped 2026-12-17T13:20Z; checks finished and prepr.sh (`PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`) clean, `PRE-PR: 9a5286a91c4d 00000000000000000 rc=0`, at 2026-12-17T14:31Z against origin/main d42a3b3010; origin/main has since moved to 1a50e099de, and `git merge-tree --write-tree origin/main HEAD` against it exits 0 (no conflict), so no re-merge (brief). Two merges over the previous code tip ad84a19b0f (merges, no rebase):
+- c1bf18dbcb merges #4301's repaired head f9d80df3c7 (which carries origin/main 2d8a4d093d). One conflict, `tests/features_model.py`: both sides appended a section at the file's end (this part's charging-law section, #4301's "room heat in the walks and the valve laws"); both kept, in that order.
+- 9a5286a91c merges origin/main d42a3b3010 (#4325, the v10.4.15 stamp, #4321), with `env_drift.py --install-merge-driver` installed. Conflicts: `config_flow.py`, two hunks: main's #4321 slot-domain selectors (duty, supply, return, space pump from `topology.ASSIGNABLE_KEYS`) taken whole, with #4301's `_flag_entity()` kept on the three flag rows and #4301's `*_room_source_fields()` row kept before the space-pump row; `tests/golden/claimed_drift.txt` (the merge driver refused it across the 10.4.14/10.4.15 stamps): main's `claims-for: 10.4.15` and #4321's six `coord_*` claims kept, this stack's one `config_flow` claim and #4301's prose block added. `tests/structure_budgets.json` resolved by the ledger driver.
+- Stack base for this part's own figures: c85c64dcc1, a local merge of f9d80df3c7 into origin/main d42a3b3010 with the same two resolutions (not pushed). `git diff --stat 7920f64265 ad84a19b0f -- custom_components` and `git diff --stat c85c64dcc1 9a5286a91c -- custom_components` both print `21 files changed, 311 insertions(+), 98 deletions(-)`: the part's production diff came through both merges unchanged.
+
+Repairs the previous seat made over the checkpoint d3742dbf4f (test and ledger files only; no production line moved):
+- `tests/entities.py`: the `dhw_enabled` P2 owners entry dispositions `coordinator.py::_fold_flow_lift` (probe presence: the charging sample needs a tank reading); the confounded-learner registry lists `ChargeOffset.observe` and `FlowCurveBias.fold_charge` as guarded and `ChargeOffset.restore` as the census's `no_fold` restore kind.
+- `tests/features.py`: this part's five added lines compacted to net 0 against 7920f64265 (the runtime-only offsets share `flow_curve_bias`'s row; `dataclasses.replace` for the replayed slab; `charge_fields` on the `_P5_READS` row); no budget moved.
+- `tests/mutation_ledger/`: 14 marks whose sites this diff rewrote, named by `mutation_table.py --pin-killed`'s refusal (`disposition names no site the inventory generates`), removed.
+- Killing checks for the four rule-C survivors: `features_model.py` (min-cost plan either side of the knee), `features_plan.py` (store program's step rise at the ceiling), `features_inputs.py` (`observe_water` hands the return on).
+- Seam homes: the heat-price and hybrid checks moved to `features_surface.py`.
+
+`git merge-tree --write-tree origin/main HEAD` at d42a3b3010: rc 0, and `git merge-base --is-ancestor origin/main HEAD` holds (the conflict the previous seat stopped on was #4301's and is resolved by its repaired head, merged here).
+
 ## Mutation proof
+
+### P2
 
 Each line is the fix's own revert, `mutant_run.py --probe --diff e15d24e1ba...HEAD --mutant '<file>:<line> LINE_REVERT' --cmd 'python3 tests/<script>.py'` (`PYTHONPATH=tests/hastub`); `services.py:1191` and the three `thermal_model.py` lines 3929, 3950 and 4581 re-ran at the head ba2494d8d8 (renumbered by one since their first runs at e84bfd3d3f and 9f4e4c98f7); `external_heat.py:496` ran at e84bfd3d3f and `thermal_model.py:51` and `:2525` at c73060dbec, each line's text unchanged since:
 - `PROOF custom_components/heatpump_optimizer/thermal_model.py:3950 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit` (the scalar step without `q_x`: test (a)'s wood tank cools, red).
@@ -29,7 +65,58 @@ Each line is the fix's own revert, `mutant_run.py --probe --diff e15d24e1ba...HE
 - `PROOF custom_components/heatpump_optimizer/thermal_model.py:3929 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit` (the step's wood draw and loss not cleared: it first SURVIVED, and the check "the step's wood draw and loss ... clear on a step without the wood tank" was added to kill it).
 - `coordinator.py:984 LINE_REVERT` (the vacuous probe's rule C line, `heat_energy.dhw_share(a), coord._COP_CURVE_SHARE,` restored): equivalent, not run: the line now passes `share`, a local bound one line above to the same `heat_energy.dhw_share(a)`, so the revert computes the identical value and no check can kill it.
 
+### P1 (run at P1's code head 9a5286a91c)
+
+Fix-line reverts, taken by the previous seat at ad84a19b0f (`mutant_run.py --probe --diff 7920f64265...HEAD --mutant '<file>:<line> LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_model.py'`):
+
+- `thermal_model.py` `extend_dhw_temps` forward call (`dhw_power_thermal=dhw_heat_kw(...)` → `cop * heat_per_cop[i]`): PROOF custom_components/heatpump_optimizer/thermal_model.py:3690 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+- `dhw_planner.py` `_clamp_dhw_to_capacity` forward call: PROOF custom_components/heatpump_optimizer/dhw_planner.py:1892 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+- `dhw_planner.py` LP power through the inverse: PROOF custom_components/heatpump_optimizer/dhw_planner.py:1516 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+- `dhw_planner.py` legionella run-up through the forward law: PROOF custom_components/heatpump_optimizer/dhw_planner.py:730 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+- `thermal_model.py` `_simulate_step_two_zone` through `marginal_cop`: PROOF custom_components/heatpump_optimizer/thermal_model.py:3840 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+- `coordinator.py` `_dhw_setpoint_sweep` at the outlet: PROOF custom_components/heatpump_optimizer/coordinator.py:4552 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+- `hybrid_source.py` `_cops_at_tank` through `marginal_cop`: PROOF custom_components/heatpump_optimizer/hybrid_source.py:415 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
+- `dhw_planner.py` `_plan_dhw_min_cost` LP energy bound through the forward law: PROOF custom_components/heatpump_optimizer/dhw_planner.py:1453 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+- `dhw_planner.py` `_plan_dhw_min_cost` refined cap temperatures (`cop, cop_temps = refined, temps[:-1]` -> `cop = refined`): PROOF custom_components/heatpump_optimizer/dhw_planner.py:1525 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+- `flow_meter.py` `observe_water` passing the return probe: PROOF custom_components/heatpump_optimizer/flow_meter.py:375 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+- `dhw_charges.py` `_StoreProgram._rise` through the forward law: PROOF custom_components/heatpump_optimizer/dhw_charges.py:177 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+
+The vacuous probe's rule-C sites at this head, re-run after the two merges. Probe: `vacuous_probe.py --repo . --head <S> --base c85c64dcc1 --spec-out <spec>`, where S is a synthetic commit holding this head's tree on the stack base (`git commit-tree 9a5286a91c^{tree} -p c85c64dcc1`). It draws 20 LINE_REVERT sites, the same 20 as at ad84a19b0f, plus one HAND-OWED: `hybrid_source.py:415`, whose base text calls `compute_cop`, gone at the head. That hand mutant restores the base line verbatim. Each site was run with `mutant_run.py --spec <spec> --timeout <s> --cmd 'env PYTHONPATH=tests/hastub python3 tests/<seam>.py'`, one run per seam; every run's NULL mutant SURVIVED (the null control):
+
+- custom_components/heatpump_optimizer/coordinator.py:983 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/coordinator.py:984 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/coordinator.py:4552 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_planner.py:464 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_planner.py:730 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_planner.py:1453 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_planner.py:1516 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_planner.py:1525 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_planner.py:1744 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_planner.py:1745 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_planner.py:1757 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_planner.py:1758 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_planner.py:1892 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_planner.py:2169 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/thermal_model.py:51 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/thermal_model.py:3691 LINE_REVERT: killed by tests/features_model.py
+- custom_components/heatpump_optimizer/thermal_model.py:3841 LINE_REVERT: killed by tests/features_model.py
+- SURVIVED under tests/features_model.py, each killed by its own seam below: dhw_charges.py:177, flow_meter.py:375, heat_price.py:51, hybrid_source.py:415.
+- custom_components/heatpump_optimizer/flow_meter.py:375 LINE_REVERT: killed by tests/features_inputs.py
+- custom_components/heatpump_optimizer/heat_price.py:51 LINE_REVERT: killed by tests/features_surface.py
+- custom_components/heatpump_optimizer/hybrid_source.py:415 HAND_REVERT (base text `thermal_model.compute_cop(float(temp), humidity=..., flow_temp=flow)`): killed by tests/features_surface.py
+- custom_components/heatpump_optimizer/dhw_charges.py:177 LINE_REVERT: killed by tests/features_plan.py
+
+Added lines, mutated by hand in a detached copy of the head (`/root/hand.py` pattern: one exact-string replacement, `tests/features_model.py`, restore), each red:
+- `marginal_cop` dhw helper call removed (tank instead of outlet): KILLED, 2 reds — `HW-N3 ...`, `(h) r2-n2 ...`.
+- `marginal_cop` buffer helper call removed: KILLED, 2 reds — `(b) a throttled buffer's COP falls ...`, `(b) the batch twin prices each tank ...`.
+- `_batch_cop` helper line → `pass`: KILLED, 1 red — `(b) the batch twin prices each tank ...`.
+- forward law's cap min dropped (`cop * heat_per_cop`): KILLED, 1 red — `r3-n2: a ceiling under the disinfection top demands no pump run-up ...`.
+- inverse min dropped (`dhw_added_power_kw`'s clip → `pass`): KILLED, 1 red — `(c) inverse leg ...`.
+- `simulate_dhw_step` ceiling clip → `if False:`: KILLED, 1 red — `r3-n2: the pump adds no heat to a tank at or above its ceiling ...`.
+
 ## Unpinned sites
+
+The list is P2's, predicted at this head ba2494d8d8 against origin/main edecd2c82e. It includes P1's and #4301's unmerged sites, so it supersedes P1's list at 5902606f52.
 
 `mutation_table.py --pin-killed --base origin/main` was not run by this seat (P1's seat met the harness's 2-hour ceiling on it over the same stack); each site below is the set prepr.sh's step 6d prints at this head (`ci_predict.py`, against origin/main edecd2c82e, so P1's (#4333) and #4301's unmerged sites count beside this part's). Each is dispositioned "pinned by mutation-autofix" (`ci-autofix.md`; its lane mutates `custom_components/`, which every site is in). This part's fix-line reverts are killed above (`## Mutation proof`); its learner (`flow_lift.coupling_sample`, `CouplingShare`, `coupling_phi_sample`) is driven by test (i), unbiased to 1e-9 at phi 0.3 and off by more than 0.01 with the draw dropped; its coordinator delegations call only functions pinned above.
 
@@ -191,13 +278,23 @@ Each line is the fix's own revert, `mutant_run.py --probe --diff e15d24e1ba...HE
 
 ## Null control
 
+### P2
+
 - No answer stored (every install today): `tanks_coupled` is False, `_two_tank_rates` takes `q_x=None` and returns the expression it had, so separate tanks keep their floats; checked bit for bit (`np.array_equal`) over a 12-step trajectory for `two_tank_4way` with `separate`, and with `joined` plus the inlet at the buffer's bottom, against the unanswered plan; `single_tank_valve` and `valve_upper_direct_slab` with the joined answers against none (features_model.py, section "D12 rows of the coupling").
 - The pump-off row of a joined plan equals the unanswered plan bit for bit (Q_x is 0 with no pump heat, and `x − 0.0 == x`).
 - The ledger: with no plant, and with separate tanks, the detector books today's `displacement × demand` exactly and publishes no `fire_share` / `pump_origin_kwh` key (features_inputs.py).
 - `apply_topology` naming no answer writes no plumbing key (test (g)); the process view's unanswered template equals P1's `{"tanks": "separate", "typical": true}`.
 - Goldens: no golden install sets either key; `tests/golden/claimed_drift.txt` names no fixture for this part (the union below is the stack's).
 
+### P1
+
+- HW-N1 (no supply probe, no ceiling): offsets 0, no taper, the hot-water trajectory bit for bit the pre-change law's (`tests/features_model.py`, check `HW-N1`).
+- `GOLDEN_MODE=drift PYTHONPATH=tests/hastub python3 tests/golden.py` at this head 9a5286a91c: `NO UNCLAIMED DRIFT: 57 scenario(s) checked against origin/main` and `NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes`. Only `config_flow` is claimed by this stack (float-free, ADD-ONLY: the one options row), joining #4301's claim on the same fixture; main's #4321 `coord_*` claims are main's, kept by the merge.
+- Every new check fails at the pre-change behaviour: the hand mutants above are those perturbations; (f)'s perturbation, the offset inside `compute_cop_dhw`, is the check's equality with the default-offset model.
+
 ## D12 matrix
+
+### P2 (coupling)
 
 Axes reached (`python3 -I tools/audit/enumerate.py d12-cells`'s axes, design section 6), each row's expected behaviour and its test:
 
@@ -219,7 +316,35 @@ Axes reached (`python3 -I tools/audit/enumerate.py d12-cells`'s axes, design sec
 
 Not reached: DHW (none, separate tank, combi store, wood coil: the coupling acts on the space store only; P1 owns the hot-water law), emitters (the coupling sits between the tanks, upstream of the valve), control surface (no write added), `price_shape`, `grid_fee_mode`, the unit axes, `era`, `language`, the room-source slots: none reads an input this part touches.
 
+### P1 (charging law)
+
+Axes this diff reaches (design section 6 rows; P2's coupling rows are P2's). Each row's test is a named check in `tests/features_model.py`'s section "R11-OWNER-TWO-TANK-COUPLING-COP".
+
+| axis, level | behaviour | test |
+|---|---|---|
+| `mixing_valve_mode` throttling | the buffer COP at tank + offset, scalar and batch bit for bit | `(b)` ×2 |
+| `mixing_valve_mode` absent | `compute_cop` ignores the flow; the offset changes nothing | `D12 valve absent ...` |
+| supply absent (space) | offset_space 0 (OD1), whole plan identical | `priors ...`, `HW-N1`, golden drift |
+| supply present (space) | plan at buffer + offset (5 K prior, learned median); evidence at the supply | `priors ...`, `learner ...`, `(f)` |
+| return present / absent | a supply not above the return gives no space sample; absent, no bound | `learner ...` |
+| flow meter / COP sensor present | evidence judged at the supply it ran at | `(f)` ×2 |
+| DHW none | the law is never called; no hot-water sample | `HW-N1` (`dhw_enabled` False default), golden drift |
+| DHW separate tank × supply absent × ceiling absent | whole plan identical | `HW-N1` |
+| DHW separate tank × supply present × ceiling absent | COP at tank + 10 K; no taper (OD2) | `HW-N3` |
+| DHW separate tank × ceiling present × setpoint below ceiling − offset | full heat, the cap never binds | `HW-N2` |
+| DHW separate tank × ceiling present × setpoint above the knee | the charge slows, then stops, in the plan and every refresh; the inverse buys only the taper | `(c)` ×3 |
+| DHW separate tank × ceiling under the disinfection top | no pump run-up demanded; the cycle keeps its top (r3-n2) | `r3-n2` ×2 |
+| DHW combi store | 5 K default; same law | `priors ...` (combi row) |
+| DHW wood coil | only the pump's share is clipped at the ceiling | `r3-n2: the pump adds no heat ...` |
+| hot-water approach (supply under the tank) | no sample until the supply passes the tank (r3-n3) | `r3-n3` |
+| cooling | supply under the store: no sample | `r3-n3` (cooling leg) |
+| secondary heat: hybrid source | the comparison prices the pump's charge at the outlet | `hybrid source ...` |
+| published heat price | space at the outlet; hot water follows the planner's profile (r2-n2) | `heat price ...`, `(h) r2-n2` |
+| control surface, zones, emitters | values only; no new write | n/a: no actuator path in this diff |
+
 ## Figures
+
+### P2
 
 - `python3 tests/structure.py` at the head: `STRUCTURE RATCHET PASSED` after the re-records in 0b70558a09 and ba2494d8d8 (`git diff e15d24e1ba -- tests/structure_budgets.json`): class_excess_loc 16433 → 16457, max_class_loc 7451 → 7453, module_excess_loc 21562 → 21614; the merged base e15d24e1ba measures class_excess_loc 16434 (the +1 inherited from the stack's merges). See the raise justification section.
 - `python3 tools/audit/archscore/score.py --diff e15d24e1ba` at the head: `Architecture score: dS +0.0000 NULL` (admissible: no metric rose). Before the payments it read `dS -8.6303 WORSENS (inadmissible: shared_inplace_writes 1->5; coord_footprint 2524->2530)`, then `dS -0.0265 WORSENS (inadmissible: literal_clone_copies 107->109)`.
@@ -230,7 +355,35 @@ Not reached: DHW (none, separate tank, combi store, wood coil: the coupling acts
 - Test (a)'s energy residual (`_tc_step`, one sub-step of 0.05 h, metered 6 kW): below 1e-6 joined and separate (−1.0e-15 and −5.3e-16 at the measurement); the wood tank 30 → 30.67 °C joined, 30 → 29.56 °C separate.
 - Section 5 / coupling-site enumerator at the head (`git grep -n "_two_tank_rates\|two_tank_active(\|free_heat_kw\|wood_energy_kwh\|two_tank_coupling_kw\|coupling_flux_kw\|wood_coupling_kw" -- custom_components/`): every rate call passes `q_x` (the scalar step and the batch twin, the two only callers); `free_heat_kw` is assigned in one place, × `fire_share`; the runtime ledger and the model both reach `coupling_flux_kw` (via `wood_coupling_kw` and `two_tank_coupling_kw`).
 
+### P1
+
+- Section 5 enumerator at the head (`git grep -nwE "compute_cop|compute_cop_dhw|marginal_cop|_batch_cop|lift_factor|flow_lift_factor|_dhw_cop_profile|dhw_charge_kw|extend_dhw_temps|simulate_dhw_only|heat_per_cop_kw|power_for_heat_per_cop_kw|added_power_for_heat_per_cop_kw|delivered_heat_kw|dhw_power_thermal|refill_power_kwh|_refill_law|_bought_back|dhw_heat_kw|dhw_power_kw|dhw_added_power_kw|dhw_cap_per_cop_kw|charging_outlet_c|dhw_reference_temp" -- 'custom_components/*.py' | wc -l`): 185 lines; the design's word list plus r3-n1's three names plus the law's six. Disposition by kind (each line classified by its enclosing function against section 5's table): D 100, TT 22, T 13, S 17, O 5, N 18, V 10 (V: the buy-back sites of r3-n1, the tank loop and the setpoint sweep's daily inverse). Two lines read open at the head and are closed here: `heat_price.space_cops` and `hybrid_source._cops_at_tank` (both a direct `compute_cop(flow_temp=tank)` → `marginal_cop("buffer", tank)`). The setpoint sweep's daily inverse (`coordinator.py`, `_dhw_setpoint_sweep`'s `power_for_heat_per_cop_kw(..., hours=24.0)`) is a day's energy, class V below, not a step charge.
+- `python3 tests/structure.py` at the head against the stack base c85c64dcc1 (each the metric its `ok` line prints): class_excess_loc 16469 → 16476, max_class_loc 7468 → 7470, module_excess_loc 21556 → 21599 (raised; see `## Raise justification`). Against origin/main d42a3b3010 all three fall (16598 → 16476, 7487 → 7470, 21641 → 21599: `git diff origin/main -- tests/structure_budgets.json`), because the ledger driver re-recorded the merged file. `STRUCTURE RATCHET PASSED`.
+- `python3 tools/audit/archscore/score.py --diff c85c64dcc1` at the head: `Architecture score: dS -0.0017 WORSENS (inadmissible: coord_footprint 2521->2524)`; the same +3 as at ad84a19b0f against 7920f64265 (2514 -> 2517).
+- `PYTHONPATH=tests/hastub python3 tests/features_model.py` at the head: `ALL 271 FEATURE CHECKS (MODEL SEAM) PASSED` (this part's section plus #4301's merged room-heat section).
+- Scoped gate (`python3 tests/closure.py select --diff $(git merge-base origin/main HEAD)`, merge base d42a3b3010, so #4301's files count): `MODE: SCOPED -- 39 script(s) run, 3 scoped out`. Run at this head (`PYTHONPATH=tests/hastub`): `features.py` (`ALL 6489 FEATURE CHECKS PASSED`), `features_model.py` (`ALL 271`), `features_plan.py` (`ALL 355 FEATURE CHECKS (PLAN SEAM) PASSED`), `features_surface.py` (`ALL 787 FEATURE CHECKS (surface) PASSED`), `features_inputs.py` (`ALL 144 FEATURE CHECKS (inputs) PASSED`), `optimality.py` (`ALL 97 OPTIMALITY CHECKS PASSED`), `doc_claims.py` (`ALL 474 checks PASSED`, the 40-word comment ratchet included), `structure.py` (`STRUCTURE RATCHET PASSED`), `entities.py` (`1 of 3128 ENTITY CHECKS FAILED`, the stack's, see `## Red checks`). The rest of the 39 is left to CI.
+- Vacuous probe at this head (`python3 vacuous_probe.py --repo . --head <S> --base c85c64dcc1 --body BODY.md`, S and the stack base as under `## Head`): before this body's re-run `VACUOUS-PROBE: FAIL -- 14 changed production file(s); rule A 0, B 0, C 2 (20 line revert(s), 1 hand-owed)`, the two being coordinator.py:4552 (renumbered from 4528 by the merges) and the hand-owed hybrid_source.py:415 (325 before the merges). Each of the 21 sites was re-run here (`## Mutation proof`). With this body: `VACUOUS-PROBE: PASS -- 14 changed production file(s); rule A 0, B 0, C 0 (20 line revert(s), 1 hand-owed)`. Control: with `--base` the main merge base instead of the stack base, the probe draws #4301's lines too (`rule A 0, B 0, C 42 (57 line revert(s), 1 hand-owed)`, 19 files).
+- `features_freeze.home` (dev/audit/harnesses/features_freeze.py) at the head: the charging-law span in `features_model.py` reads `model` (flow_lift, thermal_model against one each of dhw, inputs, plan, surface); the moved span in `features_surface.py` reads `surface` (heat_price, hybrid_source); the `features_inputs.py` flow-heat span reads `inputs`. Null control: at the checkpoint the first read `surface` (3 surface modules against 2 model), and the flow-lift import this seat first added moved the inputs span to `model`.
+
+## r2-n1 restatement
+
+Each `marginal_cop` call that predates this change passes a tank temperature, never an outlet, so the offset is applied once, inside `marginal_cop`: `dhw_planner.py` `_repair_dhw_floor` (`temps[j]`, the tank trajectory); `optimizer.py` the cap-or-trajectory `marginal_cop("buffer", ...)` sites in the settlement and stored-heat terms (cap or `buffer_tank_temperature`); `optimizer.py` the tank loop over `("buffer", "dhw")` (the tank's cap, the setpoint, or the end temperature).
+
+## r3-n1: the buy-back valuation
+
+`refill_power_kwh`, `_refill_law`, `_bought_back` (optimizer.py) turn stored heat over COP into the electricity that buys it back, at the COP from the tank loop's `marginal_cop(store, ...)` (now at the outlet). Classified V with that loop: an untapered stored-kWh valuation. The taper bounds the charge's rate near the ceiling, not the energy a kWh of stored heat costs at a COP, so the valuation pays no taper.
+
+## Design departures
+
+1. The taper's full heat is `params.max_electrical_power` (heat per COP at the pump's full draw), not `p_dhw_max`: the forward law has no `p_dhw_max` in reach, and in the per-COP form the COP cancels.
+2. Hot-water offset samples are gated by the interval's attribution (`dhw_share >= 1 − _COP_CURVE_SHARE`) and supply above the tank, not by the `dhw_approach.Episode` window (verdict r3-n3): the episode's pass is the supply passing the tank, which this gate tests directly per sample. Pinned by `r3-n3` (a long approach gives no sample until the pass).
+3. The ceiling clip is applied to the pump's heat in `simulate_dhw_step`, not to the store's rating: a rating clip would stop an immersion disinfection above the ceiling.
+4. r3-n2: the run-up walk is unchanged. Starting it at the ceiling was built and measured: at the ceiling the taper's heat is 0 while standby loss runs, so the walk demanded floors above the ceiling (55.1–55.9 °C under a 55 °C ceiling) the pump cannot hold. The pinned behaviour: no pump ramp is demanded; the cycle step keeps its top for the disinfection element.
+5. The charging sample rides inside `_fold_flow_lift` after its supply, running-floor, distortion and attribution gates, rather than in a parallel coordinator function; the flow-lift fold's own gates (valve, freeze, space share) follow it, reordered only among side-effect-free returns.
+
 ## Raise justification
+
+### P2
 
 Budgets raised: class_excess_loc +24, max_class_loc +2, module_excess_loc +52 (`git show 0b70558a09`, and `git show ba2494d8d8` for the last +1: the typed plumbing-field map `mypy --strict` needs in `services.py`).
 Payments tried: six, each measured with `tests/structure.py` and `archscore/score.py --diff e15d24e1ba` before and after:
@@ -242,7 +395,26 @@ Payments tried: six, each measured with `tests/structure.py` and `archscore/scor
 - The learner's methods named uniquely (`name_kept_members` 39 → 37, the base); one `field()` spec, not two (`literal_clone_copies` 109 → 107, the base).
 Not taken: moving the rate change out of `thermal_model.py` (the rate expression is the step's own, shared by its batch twin by construction); splitting `ExternalHeatDetector` (a mechanical split, refused by fixer.md step 17).
 This part alone (`score.py --diff e15d24e1ba` at the head): dS +0.0000 NULL, every score metric the work moved back at the base; three-dot against origin/main the stack's rises remain, answered under `## Architecture score`.
+
+### P1
+
+Mandate 7761231887 (scope all).
+Payments tried: the four law functions into `valve_store.py` (refused, an import cycle); a new module for the law (refused, a move that improves nothing, fixer.md step 17). Payments taken: the charging fold merged into `_fold_flow_lift` (one gate set and one attribution instead of a parallel `_fold_charge`; module −8, class −1); the hot-water evidence temperature moved out of the coordinator class into `flow_meter.dhw_reference_temp` beside `space_reference_cop` (module −2, class −1); `dhw_power_kw` collapsed onto `dhw_added_power_kw` at zero power (one inverse clip, measured bit for bit: `heat_per_cop_kw(params, 0.0)` is 0.0). The import cycle: `heat_per_cop_kw` lives in `thermal_model.py`, which imports `valve_store`. The remainder is the feature's own law, parameters and options row.
+
+Combined: `score.py --diff origin/main` at ba2494d8d8 prints the stack's two rises (coord_footprint 2493->2524; params_over_10 6->8), as P2 measured. Each part's own delta is answered above (P2 alone: dS +0.0000 NULL; P1 alone: dS -0.0017 against its stack base). The remerge re-measures at the new head.
+
 Architecture score: dS +0.8867 WORSENS
+
+## Architecture score
+
+### P2
+
+- `coord_footprint` 2493 -> 2524: the stack's, P1's (#4333) charging-law folds and #4301's room-source wiring; this part's own delta holds it at 2524 (its two feeds are delegations).
+- `params_over_10` 6 -> 8: the stack's (#4333, #4301); this part adds no function over ten parameters (`FlowCurveBias.fold_coupling` takes eight).
+
+### P1
+
+- `coord_footprint` 2521 -> 2524 (2514 -> 2517 before the merges): the charging sample's one fold call and its two probe reads inside `_fold_flow_lift`, and the hot-water reference's observed flag; the separate `_fold_charge(coord, ...)` the previous WIP carried (2514 → 2520) is gone.
 
 ## Group carries
 
@@ -256,24 +428,33 @@ The six carries on this group in `dev/programme/rosters/wave-r11-groups.json` (`
 
 ## Red checks
 
+Read at this pull request's previous head 5902606f52 (`gate`, `arch-score / arch-score`, `pr-contract / pr-contract`, `tests / coverage-ratchet`, `tests / fast (3.14, 1/4)`, `tests / fast (3.14, 2/4)`, `tests / mutation` concluded red; `tests / nightly-status` is non-required). The new head is fast-forwarded and remerged; each line below is re-read at that head.
+
+- `gate`: red as the roll-up of the required lanes named below, and of the content conflict with main (12 files at 5902606f52). The remerge with #4301's live head and origin/main resolves the conflict. No cheaper detector: `git merge-tree --write-tree origin/main HEAD` already names the conflict locally before the push.
+
+- `pr-contract / pr-contract`: red at 5902606f52 on this body's previous text. This body is rewritten for the combined head, and `node tools/policy/policy_lint.mjs --pr-body` prints 0 errors on it. No cheaper detector: that lint is the local twin of the check.
+
 - `budget-raise-gate`: red by design until the owner's approving review at the head, because this pull request raises three structure caps (`tests/structure_budgets.json`, commit 0b70558a09; the raise justification section), under mandate 7761231887 (scope all). Not a defect: no cheaper detector is owed; the raise was measured before the push by `tests/structure.py`, whose run is the gate's own input, at no standing cost added.
 - `tests / mutation`: predicted red on the added sites listed under `## Unpinned sites` until `mutation-autofix` pins them (`ci-autofix.md`); the fix lines' own reverts are killed (`## Mutation proof`). No cheaper detector: prepr.sh's step 6d already predicts this red locally before the push, at its existing cost.
 - `arch-score / arch-score`: inherited from P1 (#4333), red at its head 5902606f52 with `dS +0.8867 WORSENS (inadmissible: coord_footprint 2493->2524; params_over_10 6->8)`; `score.py --diff origin/main` at this head prints the same two rises, the same figures, and `--diff e15d24e1ba` (this part alone) prints `dS +0.0000 NULL`. Each rise is answered under `## Architecture score`. No cheaper detector: the score is already run locally (`score.py --diff`) before the push.
 - `tests / coverage-ratchet`: red at #4333's head 5902606f52 (`FAIL every module >= 95.0 %  (1 below)`), before this part; not re-measured locally (the coverage lane is CI-only here). Whether this part moves the module below is read from CI at this head; this part's new functions are each driven by a check listed under `## D12 matrix`.
 - `tests / fast (3.14)`: red at #4333's head on `stress.py` (`heavy_old/winter: 1333570 production calls against the baseline's 1258743 = 1.059x`, P1's charging law; this part adds no call on a separate-tanks plan, `## Null control`) and on `entities.py` (`AttributeError: 'FakeCoordinator' object has no attribute 'entry'`, the stack's). Both are #4333's to repair; this head inherits them.
 
-## Architecture score
-
-- `coord_footprint` 2493 -> 2524: the stack's, P1's (#4333) charging-law folds and #4301's room-source wiring; this part's own delta holds it at 2524 (its two feeds are delegations).
-- `params_over_10` 6 -> 8: the stack's (#4333, #4301); this part adds no function over ten parameters (`FlowCurveBias.fold_coupling` takes eight).
+- `tests / coverage-ratchet`: red on #4301's commit 01d0862e04 (run 49982575584), an ancestor of this head through both merges: `Unable to download artifact(s): Artifact not found for name: coverage-json`, because that run's `tests / fast (3.14, 1/4)` failed before uploading it. No run of this head exists yet. Not this part's: the red is #4301's earlier head, read through the stack's ancestry. Cheaper detector: none; the ratchet only consumes the artifact of the job that failed, and that job's red is the earlier signal. Carry: dismissed: #4301's earlier head, superseded by f9d80df3c7
+- `tests / mutation`: predicted red by prepr.sh's step 6d (`ci_predict.py`) for the 78 unpinned added sites listed under `## Unpinned sites`; no CI run exists yet for this head. Answer: mutation-autofix pins killed mutants of `custom_components/` on the pull request (`ci-autofix.md`). Cheaper detector: prepr.sh's step 6d, which already predicted it locally at no standing cost beyond the run itself; nothing further to build. Carry: dismissed: mutation-autofix's lane covers it
+- `tests / fast (3.14)` (predicted, through `tests/entities.py`): at this head `1 of 3128 ENTITY CHECKS FAILED`, the check `every optional entity role is a setup slot or deliberately unpublished  [unplaced: ['room_source_a_flag_entity', 'room_source_a_power_entity', 'room_source_a_surface_entity', 'room_source_b_flag_entity', 'room_source_b_power_entity', 'room_source_b_surface_entity']; stale: []]`. The six keys are #4301's room-source options; the check is main's #4321 (merged at d42a3b3010). At the stack base c85c64dcc1 (main d42a3b3010 + #4301's f9d80df3c7, no line of this part) the same check fails with the same six keys: `1 of 3128 ENTITY CHECKS FAILED` (`PYTHONPATH=tests/hastub python3 tests/entities.py` in a worktree at c85c64dcc1). Not this part's: it lands on #4301 at its next merge of main. The two failures the previous seat named (the features-freeze span home, `_PaCoord`) no longer print. Carry: dismissed: #4301's head against main's #4321, under #4301's own repair seat
 
 ## Forward-carry
 
-none
+- P3 (setup-tab editor, test (e), roster carry 3) after P2, stacked on this head; its fixer is dispatched (dispatch/fixer-r11-owner-two-tank-coupling-cop-p3). Lands in `dev/programme/rosters/wave-r11-groups.json` on `handoff/audit-r11-roster`, group R11-OWNER-TWO-TANK-COUPLING-COP, carry 5 (item 7667dca2). Carry: R11-OWNER-TWO-TANK-COUPLING-COP
 
 ## Friction
 
-- frugal-routing: cost: the routing guard refused inline reads past five per prompt for the whole session (a read of a file just edited counted), so discovery and three implementation slices went to subagents whose code then needed the structural payments above. Carry: dismissed: a session-environment guard, not a repository rule.
+- dev/governance/roles/fixer.md: cost: (P2) the seat's routing guard refused inline reads past five per prompt for the whole session (a read of a file just edited counted), so discovery and three implementation slices went to subagents whose code then needed the structural payments under `## Raise justification`. Carry: dismissed: a session-environment guard, not a repository rule.
+- dev/governance/rules/gate-scoping.md: cost: (P1) prepr.sh ran with `PREPR_SKIP_CLOSURES=1` (owner ruling, round note); closures-autofix covers the pull request. Carry: dismissed: the standing ruling, no finding
+- dev/governance/roles/fixer.md: cost: (P1) `features.py`, `entities.py` and `mutation_table.py --pin-killed` were stopped at the harness's 30-minute background default on a 4-core host and re-run with a 2-hour bound; the figures above are the re-runs'. Carry: dismissed: the seat's own environment, no tree change
+- dev/governance/roles/fixer.md: cost: (P1) the first `mutant_run.py --spec` with one command chaining four seam scripts printed `UNMEASURED NULL` (the unedited tree passed 600 s under the concurrent check suite); re-run per seam with `--timeout`, the results above. Carry: dismissed: the seat's own environment, no tree change
+- CLAUDE.md: contradiction: (P1) the fire body pinned `git config user.name hpo-fixer`, the brief's standing terms said `tvofi`; commits carry hpo-fixer, the fire body's newer explicit line. Carry: dismissed: identity of the seat's commits only, the App authors the pull request
 
 ## Contribution licence
 
