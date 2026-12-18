@@ -20039,7 +20039,8 @@
     "From r11-owner-setup-process-view-p1, body item c1896141: The stored hot-water exchanger answer (jacket | coil, separate tank only, missing = coil), its `apply_topology` refusal on other tanks, and `plant`'s reading of it: the design's own carry item dhw-exchanger-answer. `plant` reads the missing default until it lands. Carry: R11-OWNER-TWO-TANK-COUPLING-COP (items c1896141)",
     "From r11-owner-two-tank-coupling-cop-r4-1217, body item c43bbab5: P2 (coupling keys, provenance; the group's brief in `dev/programme/rosters/wave-r11-groups.json` on `handoff/audit-r11-roster`) reads `charge_offset_space_k`; it starts from this part's merge. Carry: R11-OWNER-TWO-TANK-COUPLING-COP (items c43bbab5)",
     "From r11-owner-two-tank-coupling-cop-r4-1217, body item 7667dca2: P3 (setup-tab editor) after P2. Carry: R11-OWNER-TWO-TANK-COUPLING-COP (items 7667dca2)",
-    "From r11-owner-two-tank-coupling-cop-4333-c-1218, body item 9e904ff8: P3 (setup-tab editor) after P2; lands in `dev/programme/rosters/wave-r11-groups.json` on `handoff/audit-r11-roster`. Carry: R11-OWNER-TWO-TANK-COUPLING-COP (items 9e904ff8)"
+    "From r11-owner-two-tank-coupling-cop-4333-c-1218, body item 9e904ff8: P3 (setup-tab editor) after P2; lands in `dev/programme/rosters/wave-r11-groups.json` on `handoff/audit-r11-roster`. Carry: R11-OWNER-TWO-TANK-COUPLING-COP (items 9e904ff8)",
+    "From r11-owner-two-tank-coupling-cop-4333-mm-1218, body item 6d0132a6: P3 (setup-tab editor, test (e), roster carry 3) after P2, stacked on this head; its fixer is dispatched (dispatch/fixer-r11-owner-two-tank-coupling-cop-p3). Lands in `dev/programme/rosters/wave-r11-groups.json` on `handoff/audit-r11-roster`, group R11-OWNER-TWO-TANK-COUPLING-COP, carry 5 (item 7667dca2). Carry: R11-OWNER-TWO-TANK-COUPLING-COP (items 6d0132a6)"
    ]
   },
   {
