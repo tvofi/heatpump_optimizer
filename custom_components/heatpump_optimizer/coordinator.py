@@ -347,8 +347,8 @@ from .freq_control import (
     defrost_interval,
     resolve_reading,
 )
-from .flow_lift import FlowCurveBias, curve_supply_temp
-from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop
+from .flow_lift import FlowCurveBias, charge_offset_priors, curve_supply_temp
+from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop, dhw_reference_temp
 from .power_guard import GuardState, has_lever, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import HELD_BY, Freeze, FreezeRecord, LearnerInputs, log_skip, learner_progress, snapshot_rates
@@ -385,6 +385,7 @@ from .thermal_model import (
     flow_setpoint_driven, probe_install,
     partload_factor,
     power_for_heat_per_cop_kw,
+    pump_heat_now_kw,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -958,30 +959,42 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
       interval runs the supply at the tank's charge temperature;
     * no throttling valve on a single-zone house: its supply is the valve's tank charge.
 
-    ``now`` is unused and taken anyway: ``_record_accuracy``'s per-cycle block,
-    the one place a cycle's observations are booked, gives every observer the
-    cycle's timestamp so none can disagree about when "this cycle" was.
+    The charging offsets (R11-OWNER-TWO-TANK-COUPLING-COP) take this interval's
+    sample past the first, second and fourth gates and the attribution: a hot-water
+    interval and a valve's tank charge are the samples they learn from.
+
+    ``now`` is the cycle's timestamp (``_record_accuracy``'s per-cycle block gives it to
+    every observer): only the wood-tank rate of the coupling share is time-weighted.
 
     ``split``: the closed interval's plan split, which the supply describes, not the plan in force (#3760).
     """
-    del now  # the fold is not time-weighted; see the docstring
     ctx = getattr(coord, "_ctx", coord)
+    coord._flow_bias.advance_coupling(now, ctx._current_state.wood_tank_temperature)
     supply = coord._flow_bias.last_supply_c
     if supply is None:
         return
-    params = ctx._thermal_params
-    if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.two_zone_enabled:
+    params, st, cfg = ctx._thermal_params, ctx._current_state, ctx._config
+    if split[0] + split[1] < draw_range.power_floor_kw(coord._accuracy.draw, params) or _cop_fold_blocked(coord):
         return
-    if split[0] + split[1] < draw_range.power_floor_kw(coord._accuracy.draw, params):
+    a = heat_energy.meter_of(coord).attribution(split)
+    if a.space + a.dhw <= 1e-6:
+        return
+    share = heat_energy.dhw_share(a)
+    coord._flow_bias.fold_charge(
+        share, coord._COP_CURVE_SHARE,
+        st.buffer_tank_temperature if cfg.buffer_tank_temp_entity else None,
+        st.dhw_temperature if cfg.dhw_temp_entity else None, params.pump_max_outlet_c)
+    measured = _interval_measured_heat_kw(coord)
+    heat = pump_heat_now_kw(coord._thermal_model, measured, st.outdoor_temperature, coord._measured_power)
+    coord._flow_bias.fold_coupling(share, coord._COP_CURVE_SHARE, (params, coord._thermal_model), st,
+                                   coord._measured_power, heat, coord._external_heat.state)
+    if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.two_zone_enabled:
         return
     # An unplanned charge runs the supply at the tank's charge temperature (#3760).
     if coord._learning_frozen(CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
                               evidence=_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)) is not None:
         return
-    if _cop_fold_blocked(coord):
-        return
-    a = heat_energy.meter_of(coord).attribution(split)
-    if a.space + a.dhw <= 1e-6 or heat_energy.dhw_share(a) > coord._COP_CURVE_SHARE:
+    if heat_energy.dhw_share(a) > coord._COP_CURVE_SHARE:
         return
     curve = curve_supply_temp(
         coord._thermal_model,
@@ -1079,6 +1092,7 @@ async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: An
     """``interval`` replayed with ``step``'s source: (source kWh, store charge kWh); ``None`` without either or on a failure."""
     if step is None or interval is None:
         return None
+    room_kw = room_source.interval_kw(room_source.states_for(coord), (ctx := _ctx_of(coord))._config, ctx._thermal_params)
     try:
         return cast(tuple[float, float], await _await_off_loop(
             coord.hass, _hybrid_replay, coord._thermal_model, interval.state, interval.power,
@@ -4383,6 +4397,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # #1067: what a direct plant's priced flow is read against (inert off).
             "flow_curve_bias": self._flow_bias.bias_k,
             "flow_curve_indoor_target": self.target_temperature,
+            **self._flow_bias.charge_fields(charge_offset_priors(bool(ctx._config.heat_pump_supply_temp_entity), ctx._thermal_params.dhw_store.combi, ctx._thermal_params.pump_max_outlet_c)),
         }
 
     def _dhw_plan_fields(self, now: datetime) -> dict[str, Any]:
@@ -4535,7 +4550,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 * max(0.5 * (t + params.dhw_min_temp) - params.dhw_store.ambient_c, 0.0)
                 * 24.0
             )
-            cop = max(float(self._thermal_model.compute_cop_dhw(outdoor, t)), 0.5)
+            cop = max(float(self._thermal_model.marginal_cop(outdoor, "dhw", t)), 0.5)
             cost_day = mean_price * power_for_heat_per_cop_kw(
                 params, (standby_kwh + draw_day_kwh) / cop, hours=24.0)
             # Can a tank at this setpoint cover the heaviest window from
@@ -5262,7 +5277,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             wood_bottom=reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value,
             hp_tank_temp=tank_levels(ctx._thermal_params.combi_tank_active, dhw, buffer, self._optimization_result
                                      if ctx._thermal_params.two_tank_modelled else None, now)[1],
-            space_demand_kw=self._space_demand_kw(),
+            space_demand_kw=self._space_demand_kw(), plant=ctx._thermal_params,
+            pump_heat_kw=pump_heat_now_kw(self._thermal_model, _interval_measured_heat_kw(self),
+                                          ctx._current_state.outdoor_temperature, self._measured_power),
             # The pump's own heat and a cooling mode move a tank with the compressor off (W6).
             **extheat.refused_rises(self._pump_signals, reader.read_bool(
                 CONF_DHW_DISINFECTION_SWITCH_ENTITY, max_age_minutes=UNBOUNDED).flag),
@@ -5327,16 +5344,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         outdoor = ctx._current_state.outdoor_temperature
         bias = self._flow_bias
         heat_kw, a = span or (bias.heat_output_kw, heat_energy.meter_of(self).attribution(self._commanded_split()))
-        space_ref = (space_reference_cop(self._thermal_model, outdoor, heat_kw is not None or bias.cop_reading is not None,
-                                         bias.last_supply_c), False, None)
+        observed = heat_kw is not None or bias.cop_reading is not None
+        space_ref = (space_reference_cop(self._thermal_model, outdoor, observed, bias.last_supply_c), False, None)
         if not self._pump_signals.mode_observed:
             return space_ref
         duty = heat_energy.cop_duty(a, self._COP_CURVE_SHARE)
         if duty == heat_energy.SPACE:
             return space_ref
         if duty == heat_energy.DHW:
-            tank = float(ctx._current_state.dhw_temperature)
-            return self._thermal_model.compute_cop_dhw(outdoor, tank), True, tank
+            at = dhw_reference_temp(self._thermal_model.params, float(ctx._current_state.dhw_temperature),
+                                    observed, bias.last_supply_c)
+            return self._thermal_model.compute_cop_dhw(outdoor, at), True, at
         return None, False, None
     def _learn_measured_cop(self, draw: draw_range.DrawRange | None = None) -> None:
         """Fold this interval into the COP learner (``draw``: the running-draw evidence), unless it is turned

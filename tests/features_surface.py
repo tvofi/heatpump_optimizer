@@ -5308,6 +5308,41 @@ R.check(
     f"unconf={_rm_unconf_builds} saves=({_rm_throttled},{_rm_unthrottled},{_rm_empty_skip})",
 )
 
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP: the published heat price and the hybrid comparison at the charging outlet")
+import numpy as _tt_np  # noqa: E402
+from types import SimpleNamespace as _TtNs  # noqa: E402
+from heatpump_optimizer import dhw_planner as _tt_dp, heat_price as _tt_hp, hybrid_source as _tt_hs  # noqa: E402
+from heatpump_optimizer import optimizer as _tt_opt, thermal_model as _tt_tm  # noqa: E402
+
+
+def _tt_model(**over):
+    p = _tt_tm.ThermalParameters()
+    for k, v in over.items():
+        setattr(p, k, v)
+    return _tt_tm.ThermalModel(p)
+
+
+# (h) r2-n2: the published hot-water heat price follows the planner's profile, at tank + offset.
+_tt_hpm = _tt_model(dhw_enabled=True, charge_offset_dhw_k=8.0)
+_tt_hpt = _tt_np.array([40.0, 45.0, 50.0, 55.0])
+_tt_hpc = _tt_hp.dhw_cops(_tt_dp.DhwPlanner(_tt_hpm, _tt_opt.OptimizationConfig(horizon_hours=1, time_step_minutes=15)),
+                          _tt_np.full(4, -3.0), None, _tt_hpt, None)
+R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature",
+        _tt_hpc == [float(_tt_hpm.marginal_cop(-3.0, "dhw", float(t))) for t in _tt_hpt]
+        and _tt_hpc[0] < float(_tt_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_tt_hpc}")
+# Section 5 sibling seam at the fix head: the hybrid comparison prices the pump's buffer charge at its outlet.
+_tt_hsm = _tt_model(cop_flow_carnot=True, charge_offset_space_k=6.0)
+_tt_hsc = _tt_hs._cops_at_tank(_TtNs(outdoor_temps=[-3.0, -3.0], buffer_temp_trajectory=[40.0, None]), _tt_hsm, None)
+R.check("hybrid source: the pump's COP charging the planned tank is marginal_cop('buffer'), at tank + offset",
+        _tt_hsc == [_tt_hsm.marginal_cop(-3.0, "buffer", 40.0), _tt_hsm.compute_cop(-3.0)]
+        and _tt_hsc[0] < _tt_hsm.compute_cop(-3.0, flow_temp=40.0), f"{_tt_hsc}")
+_tt_spm = _tt_model(cop_flow_carnot=True, charge_offset_space_k=6.0, mixing_valve_mode="manual")
+_tt_spc = _tt_hp.space_cops(_tt_spm, _tt_np.full(3, -3.0), [None] * 3, _tt_np.array([35.0, 40.0, 45.0]))
+R.check("heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)",
+        _tt_spc == [_tt_spm.marginal_cop(-3.0, "buffer", t) for t in (35.0, 40.0, 45.0)]
+        and _tt_spc[1] < _tt_spm.compute_cop(-3.0, flow_temp=40.0), f"{_tt_spc}")
+
+
 R.section("R11-OWNER-SCENARIO-SAVINGS: counterfactual price resolution, D1/D2 accounting, and backfill")
 
 
@@ -6819,6 +6854,58 @@ R.check(
     },
     str(_pv_topo.describe_setup({})["plant"]["estimate"]),
 )
+
+
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: apply_topology stores the two-tank plumbing answers")
+from heatpump_optimizer import thermal_model as _tc_tm, valve_store as _tc_vs  # noqa: E402
+
+
+def _tc_apply(layout, extra, options=None):
+    """Run handle_apply_topology on one fake entry; return (written options, refusal or None)."""
+    import asyncio as _aio
+    from types import SimpleNamespace as _Ns
+    from heatpump_optimizer import services as _svc
+    from homeassistant.exceptions import ServiceValidationError as _SVE
+    entry = _Ns(entry_id="tc", data={"mixing_valve_mode": "manual", "two_zone_mode": "on",
+                                     "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt"},
+                options=dict(options or {}))
+    written = []
+    hass = _Ns(config_entries=_Ns(async_update_entry=lambda e, options: written.append(dict(options))))
+    saved = _svc._loaded_entries
+    _svc._loaded_entries = lambda h, target_entry=None: [entry]
+    try:
+        _aio.run(_svc.handle_apply_topology(hass, _Ns(data={"layout": layout, **extra})))
+    except _SVE as err:
+        return written, err
+    finally:
+        _svc._loaded_entries = saved
+    return written, None
+
+
+_tc_w, _tc_err = _tc_apply("two_tank_4way", {"tank_coupling": "joined", "pump_inlet": "joining_pipe"})
+R.check("(g) apply_topology stores both answers in the entry options, and the model reads them back",
+        _tc_err is None and _tc_w and _tc_w[-1].get("tank_coupling") == "joined"
+        and _tc_w[-1].get("pump_inlet") == "joining_pipe"
+        and _tc_vs.tanks_coupled(_tc_tm.ThermalParameters.from_config(_tc_w[-1])), f"{_tc_w} {_tc_err!r}")
+_tc_w2, _tc_err2 = _tc_apply("single_tank_valve", {"tank_coupling": "joined"})
+R.check("(g) the plumbing answers are refused outside two_tank_4way, and nothing is written",
+        _tc_err2 is not None and getattr(_tc_err2, "translation_key", None) == "apply_topology_plumbing_layout"
+        and not _tc_w2, f"{_tc_w2} {_tc_err2!r}")
+_tc_w3, _tc_err3 = _tc_apply("two_tank_4way", {}, options={"topology_layout": "two_tank_4way"})
+R.check("(g) null control: a save naming no plumbing answer writes no plumbing key; the model reads separate tanks",
+        _tc_err3 is None and _tc_w3 and "tank_coupling" not in _tc_w3[-1] and "pump_inlet" not in _tc_w3[-1]
+        and not _tc_vs.tanks_coupled(_tc_tm.ThermalParameters.from_config(_tc_w3[-1])), f"{_tc_w3} {_tc_err3!r}")
+from heatpump_optimizer import topology as _tc_topo  # noqa: E402
+
+_TC_CFG = {"mixing_valve_mode": "manual", "two_zone_mode": "on", "wood_furnace_enabled": True,
+           "wood_tank_top_entity": "sensor.wt", "topology_layout": "two_tank_4way"}
+R.check("process view: the coupling template reads the stored answers; unanswered it is P1's typical separate tanks",
+        _tc_topo.describe_setup(_TC_CFG)["plant"]["templates"]["coupling"] == {"tanks": "separate", "typical": True}
+        and _tc_topo.describe_setup({**_TC_CFG, "tank_coupling": "joined", "pump_inlet": "joining_pipe"})["plant"][
+            "templates"]["coupling"] == {"tanks": "joined", "typical": False, "inlet": "joining_pipe"})
+_tc_half = _tc_tm.ThermalParameters.from_config({"tank_coupling": "joined", "pump_inlet": "buffer_bottom"})
+R.check("joined tanks with the inlet at the buffer's bottom: no coupling (the inlet gate)",
+        _tc_half.tank_coupling == "joined" and not _tc_vs.tanks_coupled(_tc_half), f"{_tc_half.pump_inlet}")
 
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

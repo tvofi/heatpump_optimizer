@@ -1241,10 +1241,7 @@ def _reference_cop(
     """The COP the reference's step prices its draw at, as the step does:
     behind a valve the tank is the flow temperature."""
     valved = mixing_valve.is_throttling(model.params.mixing_valve_mode)
-    return model.compute_cop(
-        outdoor_temp, humidity=humidity,
-        flow_temp=state.buffer_tank_temperature if valved else None,
-    )
+    return model.marginal_cop(outdoor_temp, "buffer", state.buffer_tank_temperature if valved else None, humidity)
 
 
 def _thermostat_demand_two_zone(
@@ -6589,10 +6586,8 @@ class HeatPumpOptimizer:
         ``source_price`` values it at the space source's price, as the end's.
         """
         held = _held_reference(self.model, initial_state, weather, comfort_targets, self.config.target_temp)
-        capped = self._deferred_energy_cost(
-            held, initial_state, prices, outdoor_temps, caps=caps, humidity=humidity, source_price=source_price)
-        uncapped = self._deferred_energy_cost(
-            held, initial_state, prices, outdoor_temps, caps=None, humidity=humidity, source_price=source_price)
+        capped, uncapped = (self._deferred_energy_cost(
+            held, initial_state, prices, outdoor_temps, caps=c, humidity=humidity, source_price=source_price) for c in (caps, None))
         displaced = max(0.0, space_baseline_cost) + max(0.0, -end_cost)
         return max(min(capped, uncapped), -displaced)
 

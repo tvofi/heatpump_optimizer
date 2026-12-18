@@ -4207,6 +4207,18 @@
     "required": "Optional",
     "selector": "NumberSelector"
    },
+   "heat_pump_max_outlet_temp": {
+    "config": {
+     "max": "85",
+     "min": "40",
+     "mode": "'box'",
+     "step": "'any'",
+     "unit_of_measurement": "'\u00b0C'"
+    },
+    "default": null,
+    "required": "Optional",
+    "selector": "NumberSelector"
+   },
    "heat_pump_max_power": {
     "config": {
      "max": "20",
@@ -7168,6 +7180,18 @@
     "min": "0",
     "mode": "'box'",
     "step": "'any'"
+   },
+   "default": null,
+   "required": "Optional",
+   "selector": "NumberSelector"
+  },
+  "heat_pump_max_outlet_temp": {
+   "config": {
+    "max": "85",
+    "min": "40",
+    "mode": "'box'",
+    "step": "'any'",
+    "unit_of_measurement": "'\u00b0C'"
    },
    "default": null,
    "required": "Optional",

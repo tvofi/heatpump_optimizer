@@ -141,6 +141,7 @@ class EntryConfig(Mapping[str, Any]):
     away_presence_entity: str | None = _entity_slot()
     away_return_entity: str | None = _entity_slot()
     buffer_room_temp_entity: str | None = _entity_slot()
+    buffer_tank_temp_entity: str | None = _entity_slot()
     compressor_freq_entity: str | None = _entity_slot()
     compressor_freq_sensor: str | None = _entity_slot()
     dhw_disinfection_switch_entity: str | None = _entity_slot()
@@ -304,6 +305,7 @@ class EntryConfig(Mapping[str, Any]):
     heat_pump_cop_nominal: float = _key(const.DEFAULT_HEAT_PUMP_COP_NOMINAL, finite_float)
     heat_pump_cop_partload_derate: float = _key(const.DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE, finite_float)
     heat_pump_max_power: float = _key(const.DEFAULT_HEAT_PUMP_MAX_POWER, finite_float)
+    heat_pump_max_outlet_temp: float | None = _key(None, finite_float)
     heat_pump_min_power: float = _key(const.DEFAULT_HEAT_PUMP_MIN_POWER, finite_float)
     heated_area_m2: float = _key(const.DEFAULT_HEATED_AREA, finite_float)
     house_heat_loss_coefficient: float = _key(const.DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT, finite_float)
@@ -333,11 +335,6 @@ class EntryConfig(Mapping[str, Any]):
     hybrid_source_capacity_kw: float = _key(0.0, finite_float)
     hybrid_source_hold_temp: float = _key(0.0, finite_float)
     hybrid_source_design_spread: float = _key(const.DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, finite_float)
-    scenario_flat_price: float = _key(const.DEFAULT_SCENARIO_FLAT_PRICE, finite_float)
-    scenario_scale: float = _key(const.DEFAULT_SCENARIO_SCALE, finite_float)
-    scenario_offset: float = _key(const.DEFAULT_SCENARIO_OFFSET, finite_float)
-    scenario_currency_factor: float = _key(const.DEFAULT_SCENARIO_CURRENCY_FACTOR, _nonzero_number)
-
     room_source_a_surface_coeff: float | None = _key(None, finite_float)
     room_source_a_firing_kwh: float | None = _key(None, finite_float)
     room_source_a_burn_hours: float | None = _key(None, finite_float)
@@ -350,6 +347,10 @@ class EntryConfig(Mapping[str, Any]):
     room_source_b_decay_hours: float | None = _key(None, finite_float)
     room_source_b_factor: float | None = _key(None, finite_float)
     room_source_b_rated_kw: float | None = _key(None, finite_float)
+    scenario_flat_price: float = _key(const.DEFAULT_SCENARIO_FLAT_PRICE, finite_float)
+    scenario_scale: float = _key(const.DEFAULT_SCENARIO_SCALE, finite_float)
+    scenario_offset: float = _key(const.DEFAULT_SCENARIO_OFFSET, finite_float)
+    scenario_currency_factor: float = _key(const.DEFAULT_SCENARIO_CURRENCY_FACTOR, _nonzero_number)
     # A fraction this version cannot read caps nothing: None, not the default.
     silent_mode_power_fraction: float | None = _key(const.DEFAULT_SILENT_MODE_FRACTION, _refused_number)
     space_setpoint_high_limit_c: float | None = _key(None, _refused_number)
@@ -395,13 +396,12 @@ class EntryConfig(Mapping[str, Any]):
     solar_forecast_source: str = _key(const.DEFAULT_SOLAR_FORECAST_SOURCE, _text)
     solar_location: Any = _key(None, _as_stored)
     space_setpoint_unit: str = _key(const.DEFAULT_SPACE_SETPOINT_UNIT, _one_of(frozenset(const.SPACE_SETPOINT_UNITS)))
-    scenario_source: str = _key(const.DEFAULT_SCENARIO_SOURCE, _one_of(frozenset(const.SCENARIO_SOURCES)))
-    scenario_template: str = _key(const.DEFAULT_SCENARIO_TEMPLATE, _one_of(frozenset(const.SCENARIO_TEMPLATES)))
-
     room_source_a_kind: str = _rs_kind_slot()
     room_source_a_zone: str = _rs_zone_slot()
     room_source_b_kind: str = _rs_kind_slot()
     room_source_b_zone: str = _rs_zone_slot()
+    scenario_source: str = _key(const.DEFAULT_SCENARIO_SOURCE, _one_of(frozenset(const.SCENARIO_SOURCES)))
+    scenario_template: str = _key(const.DEFAULT_SCENARIO_TEMPLATE, _one_of(frozenset(const.SCENARIO_TEMPLATES)))
     @classmethod
     def from_mapping(cls, merged: Mapping[str, Any]) -> EntryConfig:
         """Parse ``merged``: an absent key is its default, a present one its parse.

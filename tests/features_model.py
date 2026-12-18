@@ -4971,7 +4971,7 @@ R.check(
     str(_rs_d_dhw.get("room_sources")),
 )
 
-R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the planner, the walks and the valve laws")
+R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the planner, its caps and the emitter floor")
 # Room heat in the planner (#4301): horizon padding, deduction, settlement and buffer survival.
 _rs_hw = lambda rk, n=4: _tr_opt._horizon_weather(  # noqa: E731
     _tr_opt.ForecastSeries(prices=np.ones(6), outdoor_temps=np.zeros(6), room_heat_kw=rk), n).room_heat_kw
@@ -5028,32 +5028,6 @@ R.check(
     f"{_rs_bhold}",
 )
 
-# The batch twin keeps the scalar step's ceilings: a wood tank charged hard at
-# or above its ceiling walks as the scalar walk does, and a zero step moves nothing.
-_wc_p = _tr_params(None, **_TR_PLANTS["two zones, valve, wood tank"])
-_wc_w = replace(_tr_weather, external_heat_kw=np.full(_TR_W, 30.0))
-_wc_res = {}
-for _wc_k, _wc_wood, _wc_buf, _wc_dt in (
-        ("wood at the ceiling", 94.5, 50.0, 0.25), ("wood above it", 97.0, 50.0, 0.25),
-        ("zero step, both at their ceilings", _tr_const.WOOD_TANK_MAX_TEMP, _wc_p.buffer_max_temp, 0.0)):
-    _wc_m = _CmTM(_wc_p)
-    _wc_s = replace(_tr_state(True), wood_tank_temperature=_wc_wood, buffer_tank_temperature=_wc_buf)
-    _wc_sc = _wc_m.simulate_trajectory(_wc_s, np.full(_TR_W, 3.0), _wc_w, dt_hours=_wc_dt)
-    _wc_b = _wc_m.simulate_trajectory_batch(_wc_s, np.full((1, _TR_W), 3.0), _wc_w, dt_hours=_wc_dt)
-    _wc_res[_wc_k] = (np.array_equal(_wc_sc[6], _wc_b["wood"][0]), np.array_equal(_wc_sc[4], _wc_b["buffer"][0])
-                      and np.array_equal(_wc_sc[5], _wc_b["refused"][0]),
-                      float(_wc_b["wood"].max()), bool(np.isfinite(_wc_b["buffer"]).all()))
-R.check("batch walk equals the scalar walk, wood and buffer, with the wood ceiling binding and a zero step",
-        all(a and b and c for a, b, _, c in _wc_res.values())
-        and _wc_res["wood at the ceiling"][2] <= _tr_const.WOOD_TANK_MAX_TEMP + 1e-9, f"{_wc_res}")
-
-# A slab fed direct holds the curve against the room heat too: the free heat lowers the flow it asks for.
-_vd_p = _hy_params(True)
-_vd_p.topology_layout_override = "valve_upper_direct_slab"
-_vd_f = [_tr_vs.valve_flow_set(_vd_p, None, -5.0, 0.3, _tr_vs.valve_ua(_vd_p), 0.2, rk) for rk in (None, (1.0, 1.0))]
-R.check("a direct-slab valve's flow set drops with the room heat: (1, 1) kW sits under none",
-        _vd_p.slab_fed_direct and _vd_f[1] < _vd_f[0], f"{_vd_f}")
-
 # Every call site that carries the room heat (#4301): each check drives the function holding the line, with 0.8 kW a zone.
 _rh = np.full((96, 2), 0.8)
 _rh_cold = np.full(96, -5.0)
@@ -5094,7 +5068,8 @@ R.check("the hot-water solve settles against caps that room heat lowers: the sla
 
 
 def _rh_settle(rk):
-    h = SimpleNamespace(outdoor_temps=_rh_cold, humidity=None, room_heat_kw=rk, money_prices=None, initial_state=None)
+    h = SimpleNamespace(outdoor_temps=_rh_cold, humidity=None, room_heat_kw=rk, money_prices=None, initial_state=None,
+                        second_source=None, source_cost=None)
     with mock.patch.object(_rh_o, "_deferred_energy_cost", lambda *a, caps, **k: caps["slab"]), \
             mock.patch.object(_rh_o, "_start_gap_cost", lambda *a, **k: 0.0):
         return _rh_o._settle_horizon(h, None, None, None, None, 0.0)
@@ -5111,33 +5086,6 @@ with mock.patch.object(_rh_bo.model, "marginal_cop", lambda *a, store_temp, **k:
     _rh_ceil_own = [_rh_bo._buffer_charge_ceiling(5.0, None, rk) for rk in (None, (3.0, 3.0))]
 R.check("room heat raises the buffer's charge ceiling, in the settlement caps and in the ceiling itself",
         _rh_ceil[1] > _rh_ceil[0] + 1.0 and _rh_ceil_own[1] > _rh_ceil_own[0] + 1.0, f"{_rh_ceil} {_rh_ceil_own}")
-
-# Scalar and batch walks agree with room heat, at one sub-step and at many, and the room ends warmer for it.
-_rh_bad, _rh_warm = [], []
-for _rh_plant in ("one zone, valve", "two zones, valve"):
-    for _rh_dt in (0.25, 4.0):
-        _rh_m, _rh_pw = _CmTM(_tr_params(None, **_TR_PLANTS[_rh_plant])), np.full(_TR_W, 3.0)
-        _rh_w = replace(_tr_weather, room_heat_kw=np.full((_TR_W, 2), 0.8))
-        _rh_sc = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _rh_w, dt_hours=_rh_dt)
-        _rh_b = _rh_m.simulate_trajectory_batch(_tr_state(False), _rh_pw[None], _rh_w, dt_hours=_rh_dt)
-        _rh_none = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _tr_weather, dt_hours=_rh_dt)
-        _rh_bad += [(_rh_plant, _rh_dt, k) for i, k in enumerate(("room", "slab", "upper", "lower", "buffer", "refused"))
-                    if not np.array_equal(_rh_sc[i], _rh_b[k][0])]
-        _rh_warm.append(_rh_sc[0][-1] > _rh_none[0][-1] + 1e-3 and (_rh_m._substeps_and_loss(0.0, 0.0, _rh_dt)[0] > 1) == (_rh_dt > 1.0))
-R.check("with room heat the scalar walk equals the batch walk, valved one and two zones, one sub-step and many",
-        not _rh_bad and all(_rh_warm), f"{_rh_bad} {_rh_warm}")
-
-# A metered step and the single-zone valve law take the room heat too.
-_rh_mm = _CmTM(_tr_params(None, **_TR_PLANTS["two zones, valve"]))
-_rh_met = [_rh_mm.simulate_step(_tr_state(False), 3.0, -5.0, 0.0, 0.0, 0.0, 0.25, house_heat_kw=1.0, room_heat_kw=rk)
-           for rk in (None, (0.8, 0.8))]
-R.check("a metered step still warms the zones with room heat",
-        _rh_met[1].upper_floor_temperature + _rh_met[1].lower_floor_temperature
-        > _rh_met[0].upper_floor_temperature + _rh_met[0].lower_floor_temperature + 1e-3,
-        f"{[(s.upper_floor_temperature, s.lower_floor_temperature) for s in _rh_met]}")
-_rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
-_rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
-R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
 
 # Two-zone (#4301 review, D12 row two_zone_mode x zone): only the lower column relieves the slab, at both planner sites.
 _tz_p = _tr_params(None, **_TR_PLANTS["two zones, valve"])
@@ -5188,5 +5136,443 @@ R.check("emitter floor: a fired room source moves the unsensed slab estimate, a 
         all(_ef[(lay, "removed")] == _ef[(lay, "unset")] and _ef[(lay, "fired")] is not None
             and abs(_ef[(lay, "fired")] - _ef[(lay, "removed")]) > 1e-6
             for lay in ("slab_shunt", "valve_upper_direct_slab")), f"{_ef}")
+
+# R11-OWNER-TWO-TANK-COUPLING-COP part 1 (owner order 2026-12-15, design 62a8dc6759): one charging law
+# at the pump outlet. A store is priced at store + charging offset, capped at the pump's maximum outlet.
+# Every hot-water power<->heat conversion runs through one forward/inverse pair bounded by the taper.
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP: the charging law at the pump outlet")
+from heatpump_optimizer import flow_lift as _tt_fl, thermal_model as _tt_tm  # noqa: E402
+from heatpump_optimizer import valve_store as _tt_vs  # noqa: E402
+
+
+def _tt_model(**over):
+    p = _tt_tm.ThermalParameters()
+    for k, v in over.items():
+        setattr(p, k, v)
+    return _tt_tm.ThermalModel(p)
+
+
+# (b) the COP of a throttled buffer falls as the charging offset rises; perturbation: price at the tank.
+_tt_b = [_tt_model(cop_flow_carnot=True, charge_offset_space_k=k).marginal_cop(-3.0, "buffer", 45.0)
+         for k in (0.0, 4.1, 10.0)]
+R.check("(b) a throttled buffer's COP falls as the measured supply-over-tank offset rises",
+        _tt_b[0] > _tt_b[1] > _tt_b[2], f"{_tt_b}")
+_tt_bm = _tt_model(cop_flow_carnot=True, charge_offset_space_k=7.0, pump_max_outlet_c=50.0)
+_tt_bt = np.array([30.0, 41.0, 45.0, 60.0])
+R.check("(b) the batch twin prices each tank at the scalar step's outlet, bit for bit, the ceiling included",
+        [float(x) for x in _tt_bm._batch_cop(-3.0, None, _tt_bt, True)]
+        == [_tt_bm.marginal_cop(-3.0, "buffer", float(t)) for t in _tt_bt],
+        f"{_tt_bm._batch_cop(-3.0, None, _tt_bt, True)}")
+R.check("(b) the outlet: store plus offset, capped at the ceiling; under 0.5 K the store itself",
+        (_tt_vs.charging_outlet_c(45.0, 4.1), _tt_vs.charging_outlet_c(45.0, 4.1, 47.0),
+         _tt_vs.charging_outlet_c(45.0, 0.4, 40.0)) == (49.1, 47.0, 45.0))
+# OD1 (ruled): no supply probe prices the store; a probe takes the 5 K prior, and the hot water its own.
+_tt_pr = {name: _tt_tm.ThermalParameters.from_config(cfg) for name, cfg in (
+    ("none", {}), ("supply", {"heat_pump_supply_temp_entity": "sensor.s"}),
+    ("ceiling", {"heat_pump_max_outlet_temp": 61.0}),
+    ("combi", {"dhw_combi_tank_enabled": True, "heat_pump_max_outlet_temp": 61.0}))}
+_tt_pr = {name: (p.charge_offset_space_k, p.charge_offset_dhw_k) for name, p in _tt_pr.items()}
+R.check("priors: no probe and no ceiling 0/0; a probe 5/10; a ceiling alone 0/10; a combi store 0/5",
+        _tt_pr == {"none": (0.0, 0.0), "supply": (5.0, 10.0), "ceiling": (0.0, 10.0), "combi": (0.0, 5.0)},
+        f"{_tt_pr}")
+_tt_lo = _tt_fl.ChargeOffset(max_k=25.0)
+for _tt_s in (55.0, 56.0, 50.0, 60.5, 57.0, 58.0, 59.0):  # tank 46; the 60.5 sits in the ceiling band
+    _tt_lo.observe(_tt_s, 46.0, ceiling_c=62.0)
+_tt_lo.observe(52.0, 46.0, returned=53.0)  # supply not above the return: dropped
+R.check("learner: the median of supply - tank, the ceiling band and a supply below its return dropped, prior below 5",
+        (_tt_fl.ChargeOffset(max_k=25.0).offset_k(10.0), len(_tt_lo.samples), _tt_lo.offset_k(10.0)) == (10.0, 6, 10.5),
+        f"{_tt_lo.samples}")
+
+# (c) a jacket tank with a ceiling: the rise slows above ceiling - offset and stops at the ceiling.
+_tt_kw = dict(dhw_enabled=True, max_electrical_power=2.0, charge_offset_dhw_k=10.0)
+_tt_n = 48
+_tt_sched, _tt_out, _tt_draw = np.full(_tt_n, 2.0), np.full(_tt_n, -3.0), np.zeros(_tt_n)
+_tt_cap = _tt_model(pump_max_outlet_c=55.0, **_tt_kw)  # below the 60 C rating
+_tt_free = _tt_model(**_tt_kw)
+_tt_ct = _tt_cap.simulate_dhw_only(30.0, _tt_sched, _tt_out, _tt_draw)
+_tt_ft = _tt_free.simulate_dhw_only(30.0, _tt_sched, _tt_out, _tt_draw)
+_tt_rise = np.diff(_tt_ct)
+_tt_knee = int(np.argmax(_tt_ct[:-1] > 45.0))
+R.check("(c) below the knee the capped tank rises as the uncapped one; above it the rise slows and stops under the ceiling",
+        np.allclose(_tt_ct[:_tt_knee + 1], _tt_ft[:_tt_knee + 1]) and _tt_rise[_tt_knee + 1] < _tt_rise[_tt_knee - 1]
+        and float(np.max(_tt_ct)) <= 55.0 + 1e-9 and float(np.max(_tt_ft)) > 55.0 and _tt_rise[-1] < 0.25,
+        f"knee={_tt_knee} temps={np.round(_tt_ct, 2)}")
+_tt_k = _tt_knee - 2
+_tt_ref = _tt_ct.copy()
+_tt_ref[_tt_k + 1:] = 0.0
+_tt_cap.extend_dhw_temps(_tt_ref, _tt_k, _tt_sched, _tt_out, _tt_draw)
+_tt_walk = [30.0]
+for _i in range(_tt_n):  # the forward law step by step, as the plan's clamp steps it
+    _tt_walk.append(_tt_cap.simulate_dhw_step(
+        _tt_walk[-1], _tt_tm.dhw_charge_kw(_tt_cap, _tt_walk[-1], 2.0, -3.0), 0.0, draw_power=0.0))
+R.check("(c) refresh leg: the refresh from mid-horizon and the published trajectory equal the forward law's walk",
+        float(np.max(np.abs(_tt_ref - np.array(_tt_walk)))) < 1e-9 and float(np.max(np.abs(_tt_ct - np.array(_tt_walk)))) < 1e-9,
+        f"{np.max(np.abs(_tt_ref - np.array(_tt_walk)))}")
+_tt_cop = _tt_cap.marginal_cop(-3.0, "dhw", 52.0)
+_tt_capc = _tt_tm.dhw_cap_per_cop_kw(_tt_cap.params, 52.0)
+_tt_pw = _tt_tm.dhw_power_kw(_tt_cap.params, 52.0, 2.0 * _tt_capc)
+R.check("(c) inverse leg: asking past the taper buys the power that delivers exactly the taper",
+        abs(float(_tt_tm.dhw_heat_kw(_tt_cap.params, _tt_cop, 52.0, _tt_tm.heat_per_cop_kw(_tt_cap.params, _tt_pw)))
+            - _tt_cop * _tt_capc) < 1e-12 and _tt_pw < 2.0
+        and _tt_pw == _tt_tm.power_for_heat_per_cop_kw(_tt_cap.params, _tt_capc)
+        and _tt_tm.dhw_added_power_kw(_tt_cap.params, 52.0, 0.1, 2.0 * _tt_capc)
+        == _tt_tm.added_power_for_heat_per_cop_kw(_tt_cap.params, 0.1, _tt_capc - _tt_tm.heat_per_cop_kw(_tt_cap.params, 0.1)),
+        f"{_tt_pw}")
+
+# (h) null controls HW-N1/N2/N3 (design section 8).
+_tt_n1 = _tt_tm.ThermalModel(_tt_tm.ThermalParameters.from_config({}))
+_tt_n1t = _tt_n1.simulate_dhw_only(30.0, _tt_sched, _tt_out, _tt_draw)
+_tt_old = [30.0]
+for _i in range(_tt_n):  # the law before this change: the tank's own COP at full pump heat
+    _tt_old.append(_tt_n1.simulate_dhw_step(_tt_old[-1], _tt_n1.compute_cop_dhw(-3.0, _tt_old[-1])
+                                            * _tt_tm.heat_per_cop_kw(_tt_n1.params, 2.0), 0.0, draw_power=0.0))
+R.check("HW-N1: no supply probe and no ceiling -- offsets 0, no taper, the trajectory bit for bit the old law's",
+        (_tt_n1.params.charge_offset_dhw_k, _tt_n1.params.charge_offset_space_k, _tt_n1.params.pump_max_outlet_c,
+         _tt_tm.dhw_cap_per_cop_kw(_tt_n1.params, 50.0)) == (0.0, 0.0, None, None)
+        and [float(x) for x in _tt_n1t] == _tt_old, f"{_tt_n1t[:4]} {_tt_old[:4]}")
+_tt_n2 = _tt_model(pump_max_outlet_c=61.0, **_tt_kw)
+R.check("HW-N2: with a ceiling, a tank at or below ceiling - offset charges at full pump heat (the cap never binds)",
+        all(float(_tt_tm.dhw_heat_kw(_tt_n2.params, 2.5, t, 2.0)) == 2.5 * 2.0 for t in (30.0, 45.0, 51.0)))
+_tt_n3 = _tt_model(**_tt_kw)
+R.check("HW-N3: a supply probe and no ceiling -- no taper; the COP moves to tank + offset (OD2)",
+        _tt_tm.dhw_cap_per_cop_kw(_tt_n3.params, 58.0) is None
+        and _tt_n3.marginal_cop(-3.0, "dhw", 45.0) == _tt_n3.compute_cop_dhw(-3.0, 55.0)
+        and _tt_n3.marginal_cop(-3.0, "dhw", 45.0) < _tt_n3.compute_cop_dhw(-3.0, 45.0))
+
+# (f) evidence is judged at the supply it ran at: the learned offset never enters a known water temperature.
+from heatpump_optimizer import flow_meter as _tt_fm  # noqa: E402
+_tt_fmod = _tt_model(charge_offset_dhw_k=7.0, charge_offset_space_k=6.0, pump_max_outlet_c=60.0)
+R.check("(f) a measured supply S: the space reference is compute_cop_dhw(S), the hot-water reference temperature is S",
+        _tt_fm.space_reference_cop(_tt_fmod, -3.0, True, 52.0) == _tt_fmod.compute_cop_dhw(-3.0, 52.0)
+        == _tt_model().compute_cop_dhw(-3.0, 52.0)
+        and _tt_fm.dhw_reference_temp(_tt_fmod.params, 48.0, True, 52.0) == 52.0)
+R.check("(f) unobserved, or no fresh supply: the hot-water reference is the outlet the plan priced, ceiling included",
+        (_tt_fm.dhw_reference_temp(_tt_fmod.params, 48.0, False, 52.0),
+         _tt_fm.dhw_reference_temp(_tt_fmod.params, 48.0, True, None),
+         _tt_fm.dhw_reference_temp(_tt_fmod.params, 57.0, False, None),
+         _tt_fm.dhw_reference_temp(_tt_model().params, 48.0, False, None)) == (55.0, 55.0, 60.0, 48.0))
+
+
+# r3-n2: a disinfection above the pump's ceiling. The taper stops the pump's charge at the ceiling.
+# Standby loss still runs there, so no pump ramp reaches the top, and the walk demands none.
+# The cycle keeps its top for the disinfection element; without a ceiling the ramp is unchanged.
+def _tt_runup(ceiling):
+    params = replace(_tr_params(None, dhw_enabled=True), charge_offset_dhw_k=10.0, pump_max_outlet_c=ceiling)
+    planner = _tr_dp.DhwPlanner(_CmTM(params), _tr_opt.OptimizationConfig(horizon_hours=24, time_step_minutes=15))
+    horizon = SimpleNamespace(n_steps=96, dt=0.25, outdoor_temps=np.zeros(96), humidity=None)
+    res = planner._dhw_legionella_ceilings(
+        horizon, params=params, draw_rates=np.zeros(96), floor_temps=np.full(96, 40.0), p_dhw_run=2.0,
+        legionella_due=True, legionella_hour=12.0, legionella_step=48)
+    return np.asarray(res.runup_temps[:48], dtype=float), float(res.max_temp[48])
+
+
+_tt_ru55, _tt_ru = _tt_runup(55.0), _tt_runup(None)
+R.check("r3-n2: a ceiling under the disinfection top demands no pump run-up; the cycle keeps its top; no ceiling ramps",
+        not np.any(_tt_ru55[0]) and _tt_ru55[1] == _tt_ru[1] > 55.0 and float(_tt_ru[0][47]) > 55.0,
+        f"ceil {_tt_ru55[0][40:48]} free {_tt_ru[0][40:48]} top {_tt_ru55[1]}")
+R.check("r3-n2: the pump adds no heat to a tank at or above its ceiling (only the pump's share is clipped)",
+        _tt_cap.simulate_dhw_step(56.0, 2.0, 0.0, draw_power=0.0)
+        == _tt_cap.simulate_dhw_step(56.0, 0.0, 0.0, draw_power=0.0)
+        < _tt_free.simulate_dhw_step(56.0, 2.0, 0.0, draw_power=0.0))
+
+# r3-n3: a long approach (supply still under the tank) and cooling give no sample; only a charge past the tank does.
+_tt_ap = _tt_fl.FlowCurveBias()
+for _tt_sup in (30.0, 35.0, 40.0, 44.0, 45.9, 47.0, 52.0, 56.0, 57.0, 58.0, 58.0):
+    _tt_ap.observe_temps(_tt_sup)
+    _tt_ap.fold_charge(1.0, 0.25, None, 46.0, None)
+_tt_ap.observe_temps(20.0)
+_tt_ap.fold_charge(0.0, 0.25, 24.0, None, None)  # cooling: supply under the buffer
+R.check("r3-n3: approach samples under the tank and a cooling interval are dropped; the median is the charge's",
+        (_tt_ap.charge_dhw.samples, _tt_ap.charge_space.samples, _tt_ap.charge_dhw.offset_k(10.0))
+        == ([1.0, 6.0, 10.0, 11.0, 12.0, 12.0], [], 10.5), f"{_tt_ap.charge_dhw.samples}")
+
+# Both scalar steps price the throttled tank at its outlet: a larger offset leaves the tank cooler.
+def _tt_step(two_zone, k):
+    m = _tt_model(cop_flow_carnot=True, charge_offset_space_k=k, mixing_valve_mode="manual", two_zone_enabled=two_zone)
+    st = ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-3.0,
+                      dhw_temperature=48.0, buffer_tank_temperature=45.0)
+    return float(m.simulate_step(st, 2.0, -3.0).buffer_tank_temperature)
+
+
+_tt_steps = {(z, k): _tt_step(z, k) for z in (False, True) for k in (0.0, 10.0)}
+R.check("single- and two-zone steps: a throttled tank charged at a higher outlet ends cooler",
+        _tt_steps[(False, 0.0)] > _tt_steps[(False, 10.0)] and _tt_steps[(True, 0.0)] > _tt_steps[(True, 10.0)],
+        f"{_tt_steps}")
+
+# The learning store: an unsampled holder writes the pre-change document; a window round-trips; one bad sample empties it.
+_tt_fb = _tt_fl.FlowCurveBias()
+_tt_doc0 = _tt_fb.as_dict()
+_tt_fb.charge_dhw.samples = [9.5, 10.5]
+_tt_back = _tt_fl.FlowCurveBias.from_dict(_tt_fb.as_dict())
+_tt_bad = _tt_fl.FlowCurveBias.from_dict({**_tt_fb.as_dict(), "charge_dhw": [9.5, -0.001]})
+R.check("store: no charge keys until sampled; a window round-trips; an out-of-domain sample empties it to the prior",
+        set(_tt_doc0) == {"bias_k", "samples"} and _tt_back.charge_dhw.samples == [9.5, 10.5]
+        and _tt_back.charge_space.samples == [] and _tt_bad.charge_dhw.samples == [], f"{_tt_fb.as_dict()}")
+
+# The setpoint sweep ranks hot water at the outlet it charges through: an entered ceiling's 10 K prior costs more.
+def _tt_sweep(**options):
+    coord = _tr_coord(None, f"ttsw{len(options)}", **options)
+    coord._thermal_params.dhw_enabled = True
+    coord._prices = [{"total": 1.0}] * 24
+    return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
+
+
+_tt_sw0, _tt_sw1 = _tt_sweep(), _tt_sweep(heat_pump_max_outlet_temp=61.0)
+R.check("setpoint sweep: each setpoint's daily cost is priced at tank + the charging offset",
+        len(_tt_sw0) == len(_tt_sw1) > 0 and all(b > a for a, b in zip(_tt_sw0, _tt_sw1)), f"{_tt_sw0} {_tt_sw1}")
+
+# The min-cost hot-water plan re-reads the taper at the trajectory it produces, not at its first guess.
+from plants import _dhw_ctx as _tt_ctx  # noqa: E402
+_tt_mcm = _tt_model(dhw_enabled=True, max_electrical_power=3.0, charge_offset_dhw_k=10.0, pump_max_outlet_c=55.0)
+_tt_mcp = _tr_dp.DhwPlanner(_tt_mcm, _tr_opt.OptimizationConfig())
+_tt_mcc = _tt_ctx(prices=np.full(12, 1.0), outdoor=np.full(12, -5.0), n=12, dt=1.0, params=_tt_mcm.params,
+                  c_dhw=0.2, p_dhw_max=3.0)
+_tt_mcplan = _tt_mcp._plan_dhw_min_cost(_tt_mcc, 45.0, np.full(12, 60.0), np.zeros(12), np.full(12, 60.0))
+_tt_mct = _tt_mcp._ctx_temps(_tt_mcc, 45.0, np.zeros(12), _tt_mcplan)
+_tt_mclim = _tt_tm.dhw_power_kw(_tt_mcm.params, _tt_mct[:-1], np.full(12, 1e3))
+R.check("min-cost plan: no step buys more than the taper at the tank temperature the plan itself reaches",
+        _tt_mcplan is not None and bool(np.all(np.asarray(_tt_mcplan) <= _tt_mclim + 1e-9)),
+        f"plan {np.round(_tt_mcplan, 3)} limit {np.round(_tt_mclim, 3)} temps {np.round(_tt_mct, 2)}")
+# Falling prices, a 40 C floor and one end target: above the 45 C knee the cheapest step alone cannot
+# carry it (its taper binds), below it the cheapest step does, priced at the COP of the refined trajectory.
+_tt_mcf = np.linspace(1.0, 0.2, 12)
+
+
+def _tt_mcend(end_c):
+    c = _tt_ctx(prices=_tt_mcf, outdoor=np.full(12, -5.0), n=12, dt=1.0, params=_tt_mcm.params, c_dhw=0.2, p_dhw_max=3.0)
+    return np.asarray(_tt_mcp._plan_dhw_min_cost(c, 45.0, np.r_[np.full(11, 40.0), end_c], np.zeros(12), np.full(12, 60.0)))
+
+
+_tt_mc54, _tt_mc53 = _tt_mcend(54.5), _tt_mcend(53.0)
+R.check("min-cost plan: an end target past the knee spreads the charge over the last two steps; one under it "
+        "is one buy in the cheapest step, at the refined trajectory's COP",
+        bool(np.all(_tt_mc54[:10] == 0.0) and np.all(_tt_mc54[10:] > 0.1)
+             and np.all(_tt_mc53[:11] == 0.0) and _tt_mc53[11] > 1.0),
+        f"54.5: {np.round(_tt_mc54, 4)} 53.0: {np.round(_tt_mc53, 4)}")
+
+# D12: no throttling valve -- the space COP ignores the buffer, so the offset changes nothing.
+R.check("D12 valve absent: the unthrottled space COP is the same at every charging offset",
+        len({_tt_model(charge_offset_space_k=k).marginal_cop(-3.0, "buffer", 45.0) for k in (0.0, 5.0, 12.0)}) == 1)
+
+R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the walks and the valve laws")
+# The batch twin keeps the scalar step's ceilings: a wood tank charged hard at
+# or above its ceiling walks as the scalar walk does, and a zero step moves nothing.
+_wc_p = _tr_params(None, **_TR_PLANTS["two zones, valve, wood tank"])
+_wc_w = replace(_tr_weather, external_heat_kw=np.full(_TR_W, 30.0))
+_wc_res = {}
+for _wc_k, _wc_wood, _wc_buf, _wc_dt in (
+        ("wood at the ceiling", 94.5, 50.0, 0.25), ("wood above it", 97.0, 50.0, 0.25),
+        ("zero step, both at their ceilings", _tr_const.WOOD_TANK_MAX_TEMP, _wc_p.buffer_max_temp, 0.0)):
+    _wc_m = _CmTM(_wc_p)
+    _wc_s = replace(_tr_state(True), wood_tank_temperature=_wc_wood, buffer_tank_temperature=_wc_buf)
+    _wc_sc = _wc_m.simulate_trajectory(_wc_s, np.full(_TR_W, 3.0), _wc_w, dt_hours=_wc_dt)
+    _wc_b = _wc_m.simulate_trajectory_batch(_wc_s, np.full((1, _TR_W), 3.0), _wc_w, dt_hours=_wc_dt)
+    _wc_res[_wc_k] = (np.array_equal(_wc_sc[6], _wc_b["wood"][0]), np.array_equal(_wc_sc[4], _wc_b["buffer"][0])
+                      and np.array_equal(_wc_sc[5], _wc_b["refused"][0]),
+                      float(_wc_b["wood"].max()), bool(np.isfinite(_wc_b["buffer"]).all()))
+R.check("batch walk equals the scalar walk, wood and buffer, with the wood ceiling binding and a zero step",
+        all(a and b and c for a, b, _, c in _wc_res.values())
+        and _wc_res["wood at the ceiling"][2] <= _tr_const.WOOD_TANK_MAX_TEMP + 1e-9, f"{_wc_res}")
+
+# A slab fed direct holds the curve against the room heat too: the free heat lowers the flow it asks for.
+_vd_p = _hy_params(True)
+_vd_p.topology_layout_override = "valve_upper_direct_slab"
+_vd_f = [_tr_vs.valve_flow_set(_vd_p, None, -5.0, 0.3, _tr_vs.valve_ua(_vd_p), 0.2, rk) for rk in (None, (1.0, 1.0))]
+R.check("a direct-slab valve's flow set drops with the room heat: (1, 1) kW sits under none",
+        _vd_p.slab_fed_direct and _vd_f[1] < _vd_f[0], f"{_vd_f}")
+
+# Scalar and batch walks agree with room heat, at one sub-step and at many, and the room ends warmer for it.
+_rh_bad, _rh_warm = [], []
+for _rh_plant in ("one zone, valve", "two zones, valve"):
+    for _rh_dt in (0.25, 4.0):
+        _rh_m, _rh_pw = _CmTM(_tr_params(None, **_TR_PLANTS[_rh_plant])), np.full(_TR_W, 3.0)
+        _rh_w = replace(_tr_weather, room_heat_kw=np.full((_TR_W, 2), 0.8))
+        _rh_sc = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _rh_w, dt_hours=_rh_dt)
+        _rh_b = _rh_m.simulate_trajectory_batch(_tr_state(False), _rh_pw[None], _rh_w, dt_hours=_rh_dt)
+        _rh_none = _rh_m.simulate_trajectory(_tr_state(False), _rh_pw, _tr_weather, dt_hours=_rh_dt)
+        _rh_bad += [(_rh_plant, _rh_dt, k) for i, k in enumerate(("room", "slab", "upper", "lower", "buffer", "refused"))
+                    if not np.array_equal(_rh_sc[i], _rh_b[k][0])]
+        _rh_warm.append(_rh_sc[0][-1] > _rh_none[0][-1] + 1e-3 and (_rh_m._substeps_and_loss(0.0, 0.0, _rh_dt)[0] > 1) == (_rh_dt > 1.0))
+R.check("with room heat the scalar walk equals the batch walk, valved one and two zones, one sub-step and many",
+        not _rh_bad and all(_rh_warm), f"{_rh_bad} {_rh_warm}")
+
+# A metered step and the single-zone valve law take the room heat too.
+_rh_mm = _CmTM(_tr_params(None, **_TR_PLANTS["two zones, valve"]))
+_rh_met = [_rh_mm.simulate_step(_tr_state(False), 3.0, -5.0, 0.0, 0.0, 0.0, 0.25, house_heat_kw=1.0, room_heat_kw=rk)
+           for rk in (None, (0.8, 0.8))]
+R.check("a metered step still warms the zones with room heat",
+        _rh_met[1].upper_floor_temperature + _rh_met[1].lower_floor_temperature
+        > _rh_met[0].upper_floor_temperature + _rh_met[0].lower_floor_temperature + 1e-3,
+        f"{[(s.upper_floor_temperature, s.lower_floor_temperature) for s in _rh_met]}")
+_rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
+_rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
+R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
+
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: the joined tanks' coupling flux")
+from heatpump_optimizer import valve_store as _tc_vs  # noqa: E402
+
+
+def _tc_step(coupled, dt=0.05, **over):
+    """One single-substep two-tank step, pump heat measured at 6 kW, no fire."""
+    p = _hm_tm.ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+        topology_layout_override="two_tank_4way", wood_tank_volume=500.0,
+        tank_coupling="joined" if coupled else None, pump_inlet="joining_pipe", **over)
+    m = _hm_tm.ThermalModel(p)
+    s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                            buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=30.0)
+    o = m.simulate_step(s, 2.0, 0.0, dt_hours=dt, measured_heat_kw=6.0)
+    c_buf, c_w = _tc_vs.buffer_capacity(p), p.wood_tank_thermal_mass
+    d_e = c_buf * (o.buffer_tank_temperature - 45.0) + c_w * (o.wood_tank_temperature - 30.0)
+    loss = (p.buffer_tank_heat_loss_coefficient * (45.0 - p.buffer_room_temp)
+            + p.wood_tank_heat_loss_coefficient * (30.0 - p.tank_room_temp)) * dt
+    return o, d_e - (6.0 * dt - m._step_emitter_kwh - loss)
+
+
+_tc_sep, _tc_sep_res = _tc_step(False)
+_tc_join, _tc_join_res = _tc_step(True)
+R.check("(a) joined, pump on, no fire: the wood tank warms where separate tanks let it only cool",
+        _tc_join.wood_tank_temperature > 30.0 > _tc_sep.wood_tank_temperature
+        and _tc_join.buffer_tank_temperature < _tc_sep.buffer_tank_temperature,
+        f"wood {_tc_sep.wood_tank_temperature:.4f} -> {_tc_join.wood_tank_temperature:.4f}")
+R.check("(a) joined: stored energy changes by pump heat minus delivery minus losses, to 1e-6",
+        abs(_tc_join_res) < 1e-6 and abs(_tc_sep_res) < 1e-6, f"{_tc_join_res!r} {_tc_sep_res!r}")
+_tc_q = _tc_vs.coupling_flux_kw(6.0, 45.0, 30.0, 0.0, 0.5, (0.2, 0.6), 0.25)
+R.check("coupling flux: phi of the pump's flow across the outlet's lead, capped at the tanks' equilibrium; "
+        "none against a hotter wood tank or with no pump heat (cooling, off)",
+        _tc_q == min(0.5 * 6.0 / _tc_vs.COUPLING_SPREAD_PRIOR_K * 15.0, 0.2 * 0.6 / 0.8 * 15.0 / 0.25)
+        and _tc_vs.coupling_flux_kw(6.0, 45.0, 30.0, 0.0, 1.0, (0.2, 0.6), 1.0) == 0.2 * 0.6 / 0.8 * 15.0
+        and _tc_vs.coupling_flux_kw(6.0, 45.0, 50.0, 0.0, 1.0, (0.2, 0.6), 1.0) == 0.0
+        and _tc_vs.coupling_flux_kw(-6.0, 45.0, 30.0, 0.0, 1.0, (0.2, 0.6), 1.0) == 0.0
+        and _tc_vs.coupling_flux_kw(6.0, 96.0, 94.9, 0.0, 1.0, (0.2, 0.6), 1.0) < 0.6 * 0.2,
+        f"{_tc_q}")
+
+_cp_p = _hm_tm.ThermalParameters(
+    mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+    topology_layout_override="two_tank_4way", wood_tank_volume=500.0, tank_coupling="joined",
+    pump_inlet="joining_pipe", coupling_phi=0.3, charge_offset_space_k=20.0)
+_cp_m = _hm_tm.ThermalModel(_cp_p)
+_cp_s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                            buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+_cp_o = _cp_m.simulate_step(_cp_s, 2.0, 0.0, dt_hours=0.05, measured_heat_kw=6.0)
+_cp_args = (_cp_p.wood_tank_thermal_mass, (_cp_o.wood_tank_temperature - 60.0) / 0.05,
+            _cp_p.wood_tank_heat_loss_coefficient * (60.0 - _cp_p.tank_room_temp))
+_cp_tail = (6.0, _tc_vs.COUPLING_SPREAD_PRIOR_K if _cp_p.charge_offset_space_k < _tc_vs.CHARGE_OFFSET_MIN_K
+            else _cp_p.charge_offset_space_k,
+            _tc_vs.charging_outlet_c(45.0, _cp_p.charge_offset_space_k, _cp_p.pump_max_outlet_c), 60.0)
+_cp_hit = _tt_fl.coupling_phi_sample(*_cp_args, _cp_m._step_wood_draw_kw, *_cp_tail)
+_cp_no = _tt_fl.coupling_phi_sample(*_cp_args, 0.0, *_cp_tail)
+R.check("the phi estimator is unbiased on a wood-first fixture",
+        _cp_m._step_wood_draw_kw > 0.0 and _cp_hit is not None and abs(_cp_hit - 0.3) < 1e-9,
+        f"draw {_cp_m._step_wood_draw_kw} sample {_cp_hit}")
+R.check("perturbation: without the wood draw the same sample is off by more than 0.01",
+        _cp_no is not None and abs(_cp_no - 0.3) > 0.01, f"{_cp_no}")
+_cp_sh = _tt_fl.CouplingShare()
+for _cp_x in (0.2, 1.4, 0.3, 0.25):
+    _cp_sh.observe_share(_cp_x)
+_cp_four = _cp_sh.phi()
+_cp_sh.observe_share(0.35)
+_cp_hi = _tt_fl.CouplingShare()
+for _cp_x in (1.5,) * 5:
+    _cp_hi.observe_share(_cp_x)
+_cp_re = _tt_fl.CouplingShare()
+_cp_re.restore(_cp_sh.as_dict())
+_cp_fb = _tt_fl.FlowCurveBias()
+_cp_fb.coupling = _cp_sh
+R.check("CouplingShare: None below 5 samples, the clipped median from 5, and it round-trips",
+        _cp_four is None and abs(_cp_sh.phi() - 0.3) < 1e-9 and _cp_hi.phi() == 1.0
+        and _cp_re.phi() == _cp_sh.phi()
+        and _tt_fl.FlowCurveBias.from_dict(_cp_fb.as_dict()).coupling.phi() == _cp_sh.phi()
+        and _cp_fb.charge_fields((5.0, 5.0))["coupling_phi"] == _cp_sh.phi()
+        and _tt_fl.FlowCurveBias.from_dict({"bias_k": 0.0, "samples": 0}).coupling.phi() is None,
+        f"{_cp_four} {_cp_sh.phi()} {_cp_hi.phi()}")
+
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: D12 rows of the coupling (layout, plumbing, pump off, fire, batch twin)")
+
+
+def _tc_traj(layout, answers, ext=None, batch=False):
+    """A 12-step two-zone trajectory: (buffer, wood) rows, the scalar path or the batch twin's three rows."""
+    p = _hm_tm.ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True,
+        wood_tank_configured=layout == "two_tank_4way", topology_layout_override=layout,
+        wood_tank_volume=500.0, charge_offset_space_k=4.0, **answers)
+    m = _hm_tm.ThermalModel(p)
+    s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                            buffer_tank_temperature=45.0, upper_floor_temperature=20.0,
+                            wood_tank_temperature=30.0 if layout == "two_tank_4way" else None)
+    w = _hm_tm.WeatherSeries(outdoor_temps=np.full(12, -3.0), external_heat_kw=ext)
+    rows = np.array([[2.0, 0.0, 3.0, 1.5] * 3, [1.0] * 12, [0.0] * 12])
+    if batch:
+        b = m.simulate_trajectory_batch(s, rows, w)
+        return [(b["buffer"][r], b["wood"][r] if b.get("wood") is not None else None) for r in range(3)]
+    return [(t[4], t[6]) for t in (m.simulate_trajectory(s, rows[r], w) for r in range(3))]
+
+
+def _tc_same(a, b):
+    return all(np.array_equal(x[0], y[0]) and (x[1] is None and y[1] is None or np.array_equal(x[1], y[1]))
+               for x, y in zip(a, b, strict=True))
+
+
+_TC_J = {"tank_coupling": "joined", "pump_inlet": "joining_pipe"}
+for _tc_lay in ("single_tank_valve", "valve_upper_direct_slab"):
+    R.check(f"D12 layout {_tc_lay}: joined answers move nothing (no wood tank, no coupling)",
+            _tc_same(_tc_traj(_tc_lay, _TC_J), _tc_traj(_tc_lay, {})))
+R.check("D12 two_tank_4way, separate tanks or the inlet at the buffer's bottom: bit for bit the unanswered plan",
+        _tc_same(_tc_traj("two_tank_4way", {"tank_coupling": "separate", "pump_inlet": "joining_pipe"}),
+                 _tc_traj("two_tank_4way", {}))
+        and _tc_same(_tc_traj("two_tank_4way", {"tank_coupling": "joined", "pump_inlet": "buffer_bottom"}),
+                     _tc_traj("two_tank_4way", {})))
+_tc_jt, _tc_jb = _tc_traj("two_tank_4way", _TC_J), _tc_traj("two_tank_4way", _TC_J, batch=True)
+_tc_un = _tc_traj("two_tank_4way", {})
+R.check("D12 joined: the pump-on rows warm the wood tank, the pump-off row is the unanswered plan bit for bit",
+        _tc_jt[0][1][-1] > _tc_un[0][1][-1] and _tc_jt[1][1][-1] > _tc_un[1][1][-1] and _tc_same(_tc_jt[2:], _tc_un[2:]),
+        f"{_tc_jt[0][1][-1]:.3f} vs {_tc_un[0][1][-1]:.3f}")
+R.check("D12 joined: the batch twin is the scalar step bit for bit, every row", _tc_same(_tc_jt, _tc_jb))
+_tc_fire = np.array([0, 0, 0, 0, 5, 5, 5, 0, 0, 0, 0, 0.0])
+R.check("D12 joined with a fire: the batch twin still equals the scalar step, and the fire adds to the coupling",
+        _tc_same(_tc_traj("two_tank_4way", _TC_J, _tc_fire), _tc_traj("two_tank_4way", _TC_J, _tc_fire, batch=True))
+        and _tc_traj("two_tank_4way", _TC_J, _tc_fire)[0][1][-1] > _tc_jt[0][1][-1])
+
+
+_tc_pm = _hm_tm.ThermalModel(_hm_tm.ThermalParameters(
+    mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+    topology_layout_override="two_tank_4way", wood_tank_volume=500.0))
+_tc_ps = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                             buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+_tc_pm.simulate_step(_tc_ps, 2.0, 0.0, dt_hours=0.05)
+_tc_d1 = (_tc_pm._step_wood_draw_kw, _tc_pm._step_wood_loss_kw)
+_tc_pm.simulate_step(_hm_tm.replace(_tc_ps, wood_tank_temperature=None), 2.0, 0.0, dt_hours=0.05)
+R.check("the step's wood draw and loss (the coupling estimator's inputs) clear on a step without the wood tank",
+        _tc_d1[0] > 0.0 and _tc_d1[1] > 0.0 and (_tc_pm._step_wood_draw_kw, _tc_pm._step_wood_loss_kw) == (0.0, 0.0),
+        f"{_tc_d1}")
+
+
+_tc_bad = _hm_tm.ThermalParameters.from_config({"tank_coupling": "bogus", "pump_inlet": 1.0})
+R.check("an unknown plumbing answer is dropped to None (unanswered: separate tanks), never carried",
+        (_tc_bad.tank_coupling, _tc_bad.pump_inlet) == (None, None))
+
+
+from heatpump_optimizer import flow_lift as _tc_fl  # noqa: E402
+from types import SimpleNamespace as _TcNs  # noqa: E402
+
+
+def _tc_fold(heating, share=0.0):
+    """fold_coupling on a joined wood-first plant with a closed interval's rate: the samples it took."""
+    b = _tc_fl.FlowCurveBias()
+    b.coupling.rate = (0.05, 1.0)
+    p = _hm_tm.ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+        topology_layout_override="two_tank_4way", wood_tank_volume=500.0, tank_coupling="joined",
+        pump_inlet="joining_pipe", charge_offset_space_k=20.0)
+    st = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                             buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+    b.fold_coupling(share, 0.2, (p, _hm_tm.ThermalModel(p)), st, 2.0, 6.0, _TcNs(heating=lambda: heating))
+    return b.coupling.samples
+
+
+R.check("fold_coupling samples a space interval with the detector idle, and nothing while it heats or past the share",
+        len(_tc_fold(False)) == 1 and _tc_fold(True) == [] and _tc_fold(False, share=0.5) == [],
+        f"{_tc_fold(False)}")
+
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

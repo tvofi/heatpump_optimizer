@@ -403,6 +403,22 @@ def comparison_cost(
     return round(cost, 3) if cost is not None else None
 
 
+def _cops_at_tank(
+    result: Any, thermal_model: Any, humidity_of: Sequence[float | None] | None,
+) -> list[float]:
+    """Per-step pump COP charging the planned tank (at its charging outlet; not multiplied by watch lift)."""
+    outdoor, tank_temps = list(result.outdoor_temps or ()), list(result.buffer_temp_trajectory or ())
+    hum = list(humidity_of) if humidity_of is not None else [None] * len(outdoor)
+    out: list[float] = []
+    for i, temp in enumerate(outdoor):
+        try:
+            flow = float(tank_temps[i]) if i < len(tank_temps) and tank_temps[i] is not None else None
+            out.append(_finite(thermal_model.marginal_cop(float(temp), "buffer", flow, hum[i] if i < len(hum) else None)) or 0.0)
+        except (TypeError, ValueError):
+            out.append(0.0)
+    return out
+
+
 def _freeze_reason(
     space_frozen: bool, refuse: str | None, avail_reason: str | None, interval: Any,
 ) -> str | None:
