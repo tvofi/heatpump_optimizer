@@ -3075,7 +3075,7 @@
     "commit": "312b6f720b28030db33081c2e17f271ad1d9e32b",
     "branch": "fix/r11-closeout-cleanup-p2-c43-1217",
     "last_step": null,
-    "next_step": "part 2 of 3, at round end after every other round-11 group is closed: its pending carries (the closeout carries the recut of 2026-12-02 left here, the class-issue re-run among them), then the closeout instrument run its brief names",
+    "next_step": "round-end closeout run (dry plan, then --apply after every other round-11 group closes); remaining carries 16,20,21,24,25,26,31,40,41 are closeout-run, operator or owner-ruling steps, no fixer part",
     "note": "created 2026-11-15 by the round-11 orchestrator on tvofi's ruling; supersedes R10-CLOSEOUT-CLEANUP | set-files files ['tools/audit/seat/closeout.py', 'tools/audit/seat/prune_refs.py'] -> ['tools/audit/seat/closeout.py', 'tools/audit/seat/prune_refs.py', 'tools/audit/seat/round_metrics.py', 'tools/audit/seat/round_metrics_selftest.py', 'tools/audit/seat/loop_ledger.py', 'tools/audit/check_scopes.py', 'dev/governance/decisions/0018-objective-function.md']",
     "pr": 4334
    }
