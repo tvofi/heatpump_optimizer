@@ -1118,3 +1118,67 @@ def _wf_lowest_spy(*a, **k):
     out = _wf_real_lowest(*a, **k)
     _wf_shipped.append(out)
     return out
+
+
+def room_fired_mass_trace(
+    days: int = 7,
+    firing_kwh: float = 40.0,
+    tau_h: float = 10.0,
+    fire_hour: float = 7.0,
+    burn_h: float = 1.5,
+    surface_coeff: float = 0.08,
+    dt_h: float = 0.25,
+    room_c: float = 21.0,
+) -> list[dict[str, float | bool]]:
+    """Daily fired thermal-mass trace (dE/dt = charge - E/tau) over ``days``."""
+    steps = int(round(days * 24.0 / dt_h))
+    rows: list[dict[str, float | bool]] = []
+    stored = 0.0
+    for i in range(steps):
+        t = i * dt_h
+        tod = t % 24.0
+        on = firing_kwh > 0.0 and fire_hour <= tod < fire_hour + burn_h
+        charge = (firing_kwh / burn_h) if on else 0.0
+        decay = float(np.exp(-dt_h / tau_h))
+        stored_next = charge * tau_h + (stored - charge * tau_h) * decay
+        delivered = charge * dt_h + stored - stored_next
+        mean_kw = max(0.0, delivered / dt_h)
+        stored = max(0.0, stored_next)
+        release_kw = stored / tau_h
+        rows.append({
+            "t_h": t,
+            "flag": on,
+            "surface_c": room_c + release_kw / surface_coeff,
+            "release_kw": release_kw,
+            "mean_kw": mean_kw,
+            "stored_kwh": stored,
+        })
+    return rows
+
+
+def room_instant_trace(
+    days: int = 7,
+    rated_kw: float = 1.0,
+    duty: float = 0.15,
+    period_min: float = 40.0,
+    factor: float = 1.0,
+    dt_h: float = 0.25,
+) -> list[dict[str, float | bool]]:
+    """Modulated/cycled instant room-source trace over ``days``."""
+    steps = int(round(days * 24.0 / dt_h))
+    sub = 60
+    rows: list[dict[str, float | bool]] = []
+    for i in range(steps):
+        on_frac = sum(
+            ((i * dt_h * 60.0 + m * (dt_h * 60.0 / sub)) % period_min) < duty * period_min
+            for m in range(sub)
+        ) / sub
+        power_kw = rated_kw * on_frac
+        rows.append({
+            "t_h": i * dt_h,
+            "flag": on_frac >= 0.5,
+            "power_w": power_kw * 1000.0,
+            "release_kw": power_kw * factor,
+        })
+    return rows
+
