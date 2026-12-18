@@ -1897,7 +1897,7 @@ def test_reads_publish_before_slow_solve(R: Results) -> None:
 
     def _cycle(indoor_at_setup: bool, key: str = "indoor_temp_entity",
                configured: bool = True, after: bool = True,
-               mode: str = "") -> tuple[list, list, dict, dict]:
+               mode: str = "", then_drop: bool = False) -> tuple[list, list, dict, dict]:
         hass = FakeHass()
         data = {"tibber_token": "x", "weather_entity": "weather.home"}
         if configured:
@@ -1926,6 +1926,12 @@ def test_reads_publish_before_slow_solve(R: Results) -> None:
         c.data = light
         hass.states.set("sensor.probe", probe if after else FakeState("unavailable"))
         full = asyncio.run(c._async_update_data())
+        if then_drop:  # a steady cycle: published without the marker, then the input drops
+            c.data = full
+            hass.states.set("sensor.probe", FakeState("unavailable"))
+            seen.clear()
+            pushes.clear()
+            full = asyncio.run(c._async_update_data())
         return seen, pushes, light, full
 
     seen, pushes, light, full = _cycle(indoor_at_setup=False)
@@ -1978,6 +1984,13 @@ def test_reads_publish_before_slow_solve(R: Results) -> None:
         f"every reading source ({len(rows)}) returning or dropping publishes ahead; unconfigured publishes nothing",
         len(rows) == len(set(READING_SOURCES.values())) >= 6 and all(all(r[1:]) for r in rows),
         f"rows={[r for r in rows if not all(r[1:])]}",
+    )
+    steady = _cycle(True, then_drop=True)
+    R.check(
+        "a steady cycle's dropped input publishes ahead, with no marker to keep",
+        len(steady[1]) == 1 and steady[0][0]["reading_ok"]["upper_floor_temperature"] is False
+        and not any(k in steady[0][0] for k in keys),
+        f"pushes={len(steady[1])} at solve={[(d['reading_ok']['upper_floor_temperature'], [k for k in keys if k in d]) for d in steady[0]]}",
     )
     from heatpump_optimizer.const import MODE_COMFORT, MODE_ECONOMY
     eco = _cycle(False, mode=MODE_ECONOMY)
