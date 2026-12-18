@@ -8793,11 +8793,11 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-svg { display: block; max-width: none; font-variant-numeric: tabular-nums; }
       .pv-bg { fill: var(--hpo-surface); }
       .pv-house { fill: var(--hpo-surface-2); stroke: var(--hpo-divider); stroke-width: 1; }
-      .pv-halo { fill: none; stroke: var(--hpo-surface); stroke-width: 14; }
-      .pv-pipe { fill: none; stroke: var(--hpo-ink-2); stroke-width: 8; stroke-linejoin: round; }
+      .pv-halo { fill: none; stroke: var(--hpo-surface); stroke-width: ${PROCESS_STROKES.halo}; }
+      .pv-pipe { fill: none; stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.pipe}; stroke-linejoin: round; }
       .pv-pipe.est { stroke-dasharray: 12 6; }
       .pv-pipe.still { opacity: 0.35; }
-      .pv-dots { fill: none; stroke: var(--hpo-surface); stroke-width: 3; stroke-dasharray: 0 16;
+      .pv-dots { fill: none; stroke: var(--hpo-surface); stroke-width: ${PROCESS_STROKES.dots}; stroke-dasharray: 0 16;
         stroke-linecap: round; animation: pv-flow linear infinite; }
       @keyframes pv-flow { to { stroke-dashoffset: -16; } }
       @media (prefers-reduced-motion: reduce) { .pv-dots { animation: none; } }
@@ -14153,7 +14153,7 @@ function healthInputsHtml(plan) {
   const problems = Array.isArray(a.problems) ? a.problems : [];
   const bad = new Set(problems.map((p) => p.input));
   const topo = plan.attrRaw("setup_topology", null);
-  const entityOf = (key) => ((((topo && topo.slots) || []).find((s) => s.key === key)) || {}).entity || "";
+  const entityOf = (key) => (topoSlot(topo, key) || {}).entity || "";
   const pill = (tone, text) => `<span class="status-pill tone-${tone}">${esc(text)}</span>`;
   // A key the table does not name says "Input" and leads with its entity id.
   const row = (key, entityId, tone, parts, word) => {
@@ -17676,6 +17676,16 @@ const PROCESS_LANE = { coupling: "U", return: "R", supply: "S", potable: "W", bo
 const PROCESS_FLOW_UNITS = { "L/min": 1 / 60, "l/min": 1 / 60, "L/h": 1 / 3600, "l/h": 1 / 3600,
   "m³/h": 1000 / 3600, "m3/h": 1000 / 3600, "L/s": 1, "l/s": 1 };
 
+/** The `setup_topology` slot keyed `key`, or null. */
+function topoSlot(topo, key) {
+  return ((topo && topo.slots) || []).find((s) => s.key === key) || null;
+}
+
+/** The plant's first part of `kind`, or undefined. */
+function processPart(plant, kind) {
+  return plant.parts.find((p) => p.kind === kind);
+}
+
 /** A part's place: its kind's row, a pump's by role, the 3-way ports on a 3-way valve. */
 function processPlace(part) {
   const row = part.kind === "pump" ? PROCESS_PUMPS[part.role] : PROCESS_PLACE[part.kind];
@@ -17803,7 +17813,7 @@ function processOn(st) {
  * assigned at all.
  */
 function processReader(topo, states) {
-  const entityOf = (key) => (((topo && topo.slots) || []).find((s) => s.key === key) || {}).entity || "";
+  const entityOf = (key) => (topoSlot(topo, key) || {}).entity || "";
   const state = (key) => {
     const id = entityOf(key);
     return id && states ? states[id] || null : null;
@@ -17814,6 +17824,18 @@ function processReader(topo, states) {
     on: (key) => processOn(state(key)),
     unit: (key) => ((state(key) || {}).attributes || {}).unit_of_measurement || "",
   };
+}
+
+/** The heat pump's supply-minus-return lift when both probes read and it is at least 2 K, else null. */
+function processLift(read) {
+  const sup = read.num("heat_pump_supply_temp_entity");
+  const ret = read.num("heat_pump_return_temp_entity");
+  return sup === null || ret === null || sup - ret < 2 ? null : sup - ret;
+}
+
+/** `v` when it is a positive reading, else null. */
+function processPositive(v) {
+  return v !== null && v > 0 ? v : null;
 }
 
 /** A power reading in kW: a W unit divides by 1000. */
@@ -17835,7 +17857,7 @@ function processFlows(plant, net, read, opts = {}) {
   const clampM = (m) => Math.min(1.5, Math.max(0.03, m));
   const segs = net.segments;
   const first = (pred) => segs.find(pred) || null;
-  const hpPart = plant.parts.find((p) => p.kind === "heat_pump");
+  const hpPart = processPart(plant, "heat_pump");
   const hpOut = hpPart ? first((s) => s.from === `${hpPart.id}.out`) : null;
   const legSeg = (leg) => first((s) => s.leg === leg);
   const run = processRunState(plant, read, opts);
@@ -17845,17 +17867,14 @@ function processFlows(plant, net, read, opts = {}) {
   // The heat pump's flow by §2a: the meter on its leg, else Q over cp dT,
   // else the nominal COP's Q, clamped.
   const q = processKw(read, "heat_pump_thermal_power_entity");
-  const tSup = read.num("heat_pump_supply_temp_entity");
-  const tRet = read.num("heat_pump_return_temp_entity");
-  const dt = tSup !== null && tRet !== null ? tSup - tRet : null;
   let hpM = null;
   let hpLabel = "assumed";
-  if (q !== null && q > 0) {
-    hpM = clampM(q / (cp * (dt !== null && dt >= 2 ? dt : designDt)));
+  if (processPositive(q) !== null) {
+    hpM = clampM(q / (cp * (processLift(read) ?? designDt)));
     hpLabel = "calculated";
   } else {
     const p = processKw(read, "heat_pump_power_entity");
-    hpM = clampM(((p !== null && p > 0 ? p : est.max_electrical_power_kw) * est.cop_nominal) / (cp * designDt));
+    hpM = clampM(((processPositive(p) ?? est.max_electrical_power_kw) * est.cop_nominal) / (cp * designDt));
   }
   const meter = read.num("flow_meter_entity");
   const meterM = meter === null ? null : Math.max(0, meter) * (PROCESS_FLOW_UNITS[read.unit("flow_meter_entity")] || 1 / 60) * est.water_kg_per_l;
@@ -17931,7 +17950,7 @@ function processRunState(plant, read, opts) {
 
 /** The valve inlets' flows from its outflow and the share its probes give; none without the probes. */
 function processValveShare(plant, net, read, sol) {
-  const valve = plant.parts.find((p) => p.kind === "mixing_valve");
+  const valve = processPart(plant, "mixing_valve");
   if (!valve) return [];
   const out = net.segments.find((s) => s.from === `${valve.id}.ab`);
   const v = out ? sol.flows[out.id] : null;
@@ -18030,18 +18049,6 @@ function processSolve(net, knowns) {
     labels[s.id] = own ? own.label : deps.length && deps.every((kn) => kn.label === "assumed") ? "assumed" : "calculated";
   });
   return { flows, labels, dropped };
-}
-
-/** Each node's net inflow under `flows` (the mass-balance control's reading). */
-function processBalance(net, flows) {
-  const sums = {};
-  for (const s of net.segments) {
-    for (const [ref, sign] of [[s.from, -1], [s.to, 1]]) {
-      const node = processNode(net, ref);
-      if (node) sums[node] = (sums[node] || 0) + sign * (flows[s.id] || 0);
-    }
-  }
-  return sums;
 }
 
 /**
@@ -18167,11 +18174,16 @@ function processSimplify(pts) {
   return out;
 }
 
+/** The drawn segments in draw order: by rank, then as the network lists them. */
+function processOrder(net, paths) {
+  return net.segments.filter((s) => paths[s.id])
+    .sort((a, b) => PROCESS_RANK[a.side] - PROCESS_RANK[b.side] || net.segments.indexOf(a) - net.segments.indexOf(b));
+}
+
 /** Every point where two segments cross away from a shared end: the later rank bridges the earlier. */
 function processCrossings(net, paths, jpos) {
   const pieces = (id) => (paths[id] || []).slice(1).map((p, i) => [paths[id][i], p]);
-  const order = [...net.segments].filter((s) => paths[s.id])
-    .sort((a, b) => PROCESS_RANK[a.side] - PROCESS_RANK[b.side] || net.segments.indexOf(a) - net.segments.indexOf(b));
+  const order = processOrder(net, paths);
   const out = [];
   order.forEach((under, i) => {
     for (const over of order.slice(i + 1)) {
@@ -18242,8 +18254,7 @@ function processRamp(t, darkMode, tMax) {
     const lit = darkMode ? tok.dark : tok.light;
     return [1, 3, 5].map((i) => parseInt(lit.slice(i, i + 2), 16));
   };
-  const lo = hex("--hpo-series-outdoor");
-  const hi = hex("--hpo-heat");
+  const [lo, hi] = ["--hpo-series-outdoor", "--hpo-heat"].map(hex);
   const f = Math.min(1, Math.max(0, (t - 10) / Math.max(1, tMax - 10)));
   const c = lo.map((v, i) => Math.round(v + (hi[i] - v) * f));
   return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
@@ -18370,13 +18381,13 @@ function processValveSvg(b, ways, actuator) {
   const cx = b.x + b.w / 2;
   const cy = b.y + b.h * 0.62;
   const s = Math.min(b.w, b.h) / 5;
-  const tri = { left: `M${cx} ${cy} L${cx - 2 * s} ${cy - s} V${cy + s} Z`, right: `M${cx} ${cy} L${cx + 2 * s} ${cy - s} V${cy + s} Z`,
-    bottom: `M${cx} ${cy} L${cx - s} ${cy + 2 * s} H${cx + s} Z`, top: `M${cx} ${cy} L${cx - s} ${cy - 2 * s} H${cx + s} Z` };
-  const faces = ways === 4 ? ["left", "right", "bottom", "top"] : ["left", "right", "bottom"];
+  // Each port's triangle, apex at the centre, by the unit vector toward its face.
+  const tri = ([x, y]) => `M${cx} ${cy} L${cx + 2 * s * x - s * y} ${cy + 2 * s * y - s * x} L${cx + 2 * s * x + s * y} ${cy + 2 * s * y + s * x} Z`;
+  const faces = [[-1, 0], [1, 0], [0, 1], [0, -1]].slice(0, ways);
   const act = actuator
     ? `<path class="pv-line" d="M${cx} ${cy} V${cy - 2 * s}" /><rect class="pv-eq" x="${cx + s}" y="${cy - 3 * s}" width="${2 * s}" height="${2 * s}" />`
       + `<text class="pv-cap" x="${cx + 2 * s}" y="${cy - 2 * s}" text-anchor="middle" dominant-baseline="central">${esc(L("process.actuator"))}</text>` : "";
-  return `${faces.map((f) => `<path class="pv-valve" data-ways="${ways}" d="${tri[f]}" />`).join("")}${act}`;
+  return faces.map((f) => `<path class="pv-valve" data-ways="${ways}" d="${tri(f)}" />`).join("") + act;
 }
 
 function processPumpSvg(b, running) {
@@ -18437,9 +18448,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
   const tMax = opts.tMax || 60;
   const ramp = (t) => processRamp(t, !!opts.darkMode, tMax);
   const motion = !opts.reducedMotion;
-  const order = [...net.segments].filter((s) => geom.paths[s.id])
-    .sort((a, b) => PROCESS_RANK[a.side] - PROCESS_RANK[b.side] || net.segments.indexOf(a) - net.segments.indexOf(b));
-  const pipes = order.map((s) => {
+  const pipes = processOrder(net, geom.paths).map((s) => {
     const d = `M${geom.paths[s.id].map((p) => p.join(" ")).join(" L")}`;
     const m = flows.flows[s.id] || 0;
     const label = flows.labels[s.id];
@@ -18541,17 +18550,14 @@ function processTilesHtml(plant, flows, read, opts = {}) {
       caption: v === null ? L("setup.not_configured") : caption });
   };
   temp("outdoor_temp_entity", L("process.tile_outdoor"), "");
-  const hp = plant.parts.find((p) => p.kind === "heat_pump");
+  const hp = processPart(plant, "heat_pump");
   const hpOut = hp ? flows.segments.find((s) => s.from === `${hp.id}.out`) : null;
   const q = processKw(read, "heat_pump_thermal_power_entity");
   let qLabel = "measured";
   let qv = q;
   const est = plant.estimate || {};
   if (qv === null && hpOut && flows.flows[hpOut.id] > 0) {
-    const tSup = read.num("heat_pump_supply_temp_entity");
-    const tRet = read.num("heat_pump_return_temp_entity");
-    const dt = tSup !== null && tRet !== null && tSup - tRet >= 2 ? tSup - tRet : est.emitter_design_delta_t_k;
-    qv = flows.flows[hpOut.id] * est.water_cp_kj_per_kg_k * dt;
+    qv = flows.flows[hpOut.id] * est.water_cp_kj_per_kg_k * (processLift(read) ?? est.emitter_design_delta_t_k);
     qLabel = flows.labels[hpOut.id] === "assumed" ? "assumed" : "calculated";
   }
   if (hp) {
@@ -18559,14 +18565,14 @@ function processTilesHtml(plant, flows, read, opts = {}) {
       caption: qv === null ? L("setup.not_configured") : L(`process.label_${qLabel}`) });
   }
   const p = processKw(read, "heat_pump_power_entity");
-  if (hp && p !== null && p > 0 && qv !== null && qLabel !== "assumed") {
+  if (hp && processPositive(p) !== null && qv !== null && qLabel !== "assumed") {
     tiles.push({ label: L("process.tile_cop"), value: (qv / p).toFixed(1), unit: "", caption: L("process.label_calculated") });
   }
   const stored = processStored(plant, read, opts.topo);
   if (stored) tiles.push(stored);
   if (has("dhw_tank")) {
     const set = opts.dhwSetpoint;
-    temp("dhw_temp_entity", L("process.tile_hot_water"), set === null || set === undefined ? "" : L("process.set_n", { n: fmtTemp(set) }));
+    temp("dhw_temp_entity", L("process.tile_hot_water"), Number.isFinite(set) ? L("process.set_n", { n: fmtTemp(set) }) : "");
   }
   const zones = plant.parts.filter((z) => z.kind === "zone");
   temp("indoor_temp_entity", L("process.tile_indoor"), zones.length > 1 ? L("process.zone_upper") : "");
@@ -18580,7 +18586,7 @@ function processStored(plant, read, topo) {
   const tr = read.num("house_return_temp_entity");
   const est = plant.estimate || {};
   const stores = [];
-  const buf = plant.parts.find((p) => p.kind === "buffer");
+  const buf = processPart(plant, "buffer");
   if (buf && buf.presence !== "absent" && topo && topo.buffer && topo.buffer.volume_l) {
     stores.push({ v: Number(topo.buffer.volume_l), t: read.num("buffer_tank_temp_entity"), name: L("process.part.buffer") });
   }
@@ -18663,7 +18669,7 @@ class SetupPage {
   openSlot() {
     if (!this.pickerKey) return null;
     const topo = this.host.plan.attrRaw("setup_topology", null);
-    return ((topo && topo.slots) || []).find((s) => s.key === this.pickerKey) || null;
+    return topoSlot(topo, this.pickerKey);
   }
 
   /** Put the status line back after a rebuild replaced its element. */

@@ -16438,8 +16438,21 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
 // is tests/plant_cells.py, every install whose plant describe_setup publishes.
 {
   const P = (name) => fn(name);
-  const [pvNet, pvFlows, pvGeom, pvBalance, pvReader, pvSvg, pvTiles, pvView, pvRamp] = ["processNetwork", "processFlows",
-    "processGeometry", "processBalance", "processReader", "processSvgHtml", "processTilesHtml", "processViewHtml", "processRamp"].map(P);
+  const [pvNet, pvFlows, pvGeom, pvNode, pvReader, pvTiles, pvView, pvRamp] = ["processNetwork", "processFlows",
+    "processGeometry", "processNode", "processReader", "processTilesHtml", "processViewHtml", "processRamp"].map(P);
+  // The mass-balance control's reading: each node's net inflow under `flows`.
+  /** Each node's net inflow under `flows` (the mass-balance control's reading). */
+  const pvBalance = (net, flows) => {
+    const sums = {};
+  for (const s of net.segments) {
+    for (const [ref, sign] of [[s.from, -1], [s.to, 1]]) {
+      const node = pvNode(net, ref);
+      if (node) sums[node] = (sums[node] || 0) + sign * (flows[s.id] || 0);
+    }
+  }
+  return sums;
+};
+
   const pvCells = JSON.parse(execFileSync("python3", ["tests/plant_cells.py"], { cwd: path.join(testsDir, ".."), encoding: "utf8",
     maxBuffer: 1 << 30 }));
   const pvSetLang = (lang) => vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
@@ -16613,7 +16626,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     // The golden: the owner cell's process view, both themes, on synthetic states.
     const { topo, states } = pvRead(owner.setup_topology, PV_RUN.metered);
     const digest = [false, true].map((darkMode) => crypto.createHash("sha256").update(pvView(topo, states, { darkMode })).digest("hex").slice(0, 16));
-    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "6765ce96137195f6,d93895073e811a62", digest.join(","));
+    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "bc5e3acb80512b70,f1c6bdb91d663c28", digest.join(","));
   }
   // (b2): the owner fixture is its enumerated cell, built from the same answers.
   {
@@ -16666,7 +16679,9 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   }
   // Control (4): paint, type, strokes, motion and background, over the view's CSS and every cell's SVG.
   {
-    const css = cardSrc.slice(cardSrc.indexOf("/* The setup tab's process view"), cardSrc.indexOf(".dlg-tabs {", cardSrc.indexOf("/* The setup tab's process view")));
+    const strokes = vm.runInContext("PROCESS_STROKES", ctx);
+    const cssSrc = cardSrc.replace(/\$\{PROCESS_STROKES\.(\w+)\}/g, (_, k) => String(strokes[k]));
+    const css = cssSrc.slice(cssSrc.indexOf("/* The setup tab's process view"), cssSrc.indexOf(".dlg-tabs {", cssSrc.indexOf("/* The setup tab's process view")));
     const known = new Set([...Object.keys(vm.runInContext("CARD_TOKENS", ctx)), ...Object.keys(vm.runInContext("CARD_SCALE_TOKENS", ctx))]);
     const bad = [];
     for (const m of css.matchAll(/([.\w\s,-]+)\{([^}]*)\}/g)) {
