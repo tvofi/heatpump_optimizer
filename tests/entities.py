@@ -42160,7 +42160,7 @@ R.check(
 def _coverage_revalidation(
     floor_fails: bool, late: bool = False, wait_s: int = 300,
     lanes: str = "1", walls: str = "",
-) -> tuple[dict, dict, str, dict, list, str, str]:
+) -> tuple[dict, dict, str, dict, list, str, str, dict]:
     """coverage_tree.sh's reuse plan and floor re-validation under a stub
     interpreter: the first script is reused, the rest measured, and the stub
     grader reports a floor FAIL when asked to. Returns (non-reused metric
@@ -42169,8 +42169,11 @@ def _coverage_revalidation(
     script holds and how many of them say `reused`), then the scripts the
     stage recorded as `nodata` and the one script that, when ``late``, left a
     descendant writing its coverage data two seconds after it returned, and
-    the first unit the lanes' queue held (empty under one lane). ``walls`` is
-    the base's per/walls.tsv, the queue's order."""
+    the first unit the lanes' queue held (empty under one lane), and what the
+    stage left: its exit status, whether it wrote coverage.json, the
+    per/walls.tsv it wrote, the walls scripts.tsv measured, and the scripts
+    provenance.tsv calls `reused`. ``walls`` is the base's per/walls.tsv, the
+    queue's order."""
     with _tempfile.TemporaryDirectory() as td:
         d = Path(td)
         stub = d / "py"
@@ -42240,12 +42243,23 @@ def _coverage_revalidation(
                 per[r[0]] = per.get(r[0], 0) + 1
             ledgers[Path(rel).name] = {
                 "rows": per, "reused": sum(1 for r in rows if r[1:2] == ["reused"])}
+            if rel == "out/scripts.tsv":
+                measured_walls = {r[0]: r[2] for r in rows
+                                  if len(r) > 2 and r[1] != "reused"}
+            else:
+                reused = sorted(r[0] for r in rows if r[1:2] == ["reused"])
+        wf = d / "work" / "out" / "per" / "walls.tsv"
+        left = {"rc": res.returncode,
+                "coverage_json": (d / "work" / "out" / "coverage.json").is_file(),
+                "walls": dict(r.split("\t", 1) for r in (
+                    wf.read_text().splitlines() if wf.is_file() else []) if r),
+                "measured_walls": measured_walls, "reused": reused}
     return (runs, ran, res.stdout[-400:] + res.stderr[-400:], ledgers, nodata,
-            who, first_unit)
+            who, first_unit, left)
 
 
-_CRV_RUNS, _CRV_RAN, _CRV_OUT, _CRV_LEDGERS, _, _, _ = _coverage_revalidation(floor_fails=True)
-_CRV_NULL_RUNS, _CRV_NULL_RAN, _, _CRV_NULL_LEDGERS, _, _, _ = _coverage_revalidation(floor_fails=False)
+_CRV_RUNS, _CRV_RAN, _CRV_OUT, _CRV_LEDGERS, _, _, _, _ = _coverage_revalidation(floor_fails=True)
+_CRV_NULL_RUNS, _CRV_NULL_RAN, _, _CRV_NULL_LEDGERS, _, _, _, _ = _coverage_revalidation(floor_fails=False)
 R.check(
     "the coverage floor re-validation re-measures only the scripts it reused",
     len(_CRV_RUNS) >= 2 and set(_CRV_RUNS.values()) == {1}
@@ -42301,6 +42315,27 @@ R.check(
     f"unit {_CRV_Q_NULL[6]!r} (want one plan line); output: {_CRV_Q[2]!r}",
 )
 
+# The per/walls.tsv the stage writes is the next run's queue order: each
+# measured script's wall from scripts.tsv, and each reused script's wall
+# carried from the base's walls.tsv. The reused script is given a base wall
+# (4321) no stub run measures, so a writer that drops the reused rows, or
+# writes no file, reads differently.
+_CRV_WR = _CRV_QO[7]["reused"]
+_CRV_WB = {**{r: "4321" for r in _CRV_WR}, "plan_view": "9000"}
+_CRV_W = _coverage_revalidation(
+    floor_fails=False, lanes="4",
+    walls="".join(f"{k}\t{v}\n" for k, v in _CRV_WB.items()))[7]
+R.check(
+    "the coverage stage's per/walls.tsv times every measured script and "
+    "carries each reused script's base wall",
+    bool(_CRV_WR) and _CRV_W["reused"] == _CRV_WR
+    and len(_CRV_W["measured_walls"]) >= 2
+    and _CRV_W["walls"] == {**_CRV_W["measured_walls"],
+                            **{r: _CRV_WB[r] for r in _CRV_WR}},
+    f"walls.tsv {_CRV_W['walls']} (want the measured {_CRV_W['measured_walls']} "
+    f"plus the reused {_CRV_WR} at the base's 4321)",
+)
+
 # A measured script whose descendant writes its coverage data after the script
 # returned (#2632: features.py left 740 live workers). The stage waits for the
 # descendant, so the script is recorded as measured, not `nodata`. Null: with
@@ -42309,14 +42344,35 @@ R.check(
 # record the missing data as `nodata` in silence.
 _CRV_LATE = _coverage_revalidation(floor_fails=False, late=True)
 _CRV_LATE_REFUSED = _coverage_revalidation(floor_fails=False, late=True, wait_s=0)
+# The same under four lanes, the default on a multi-CPU runner: a lane whose
+# script refused must fail the stage, which then writes no coverage.json for
+# CI's `|| true` caller to grade as a union missing that script. Null: the
+# waited-for late writer under four lanes exits 0 and writes it.
+_CRV_LATE4 = _coverage_revalidation(floor_fails=False, late=True, lanes="4")
+_CRV_LATE4_REFUSED = _coverage_revalidation(floor_fails=False, late=True,
+                                            wait_s=0, lanes="4")
 R.check(
     "a measured script's late-writing descendant is waited for, not recorded as nodata",
     bool(_CRV_LATE[5]) and f"{_CRV_LATE[5]}.nodata" not in _CRV_LATE[4]
     and "left descendants still running" not in _CRV_LATE[2]
     and "left descendants still running" in _CRV_LATE_REFUSED[2]
-    and f"{_CRV_LATE_REFUSED[5]}.nodata" not in _CRV_LATE_REFUSED[4],
+    and f"{_CRV_LATE_REFUSED[5]}.nodata" not in _CRV_LATE_REFUSED[4]
+    and _CRV_LATE_REFUSED[7]["rc"] != 0,
     f"waiting: late script {_CRV_LATE[5]!r}, nodata {_CRV_LATE[4]}; bound 0: "
-    f"{_CRV_LATE_REFUSED[2]!r}",
+    f"rc {_CRV_LATE_REFUSED[7]['rc']}, {_CRV_LATE_REFUSED[2]!r}",
+)
+R.check(
+    "under four lanes a lane's refused script fails the coverage stage before "
+    "it writes coverage.json",
+    _CRV_LATE4[7]["rc"] == 0 and _CRV_LATE4[7]["coverage_json"]
+    and "left descendants still running" not in _CRV_LATE4[2]
+    and "left descendants still running" in _CRV_LATE4_REFUSED[2]
+    and _CRV_LATE4_REFUSED[7]["rc"] != 0
+    and not _CRV_LATE4_REFUSED[7]["coverage_json"],
+    f"bound 0: rc {_CRV_LATE4_REFUSED[7]['rc']}, coverage.json "
+    f"{_CRV_LATE4_REFUSED[7]['coverage_json']} (want non-zero, none); waited: "
+    f"rc {_CRV_LATE4[7]['rc']}, coverage.json {_CRV_LATE4[7]['coverage_json']} "
+    f"(want 0, written, the null control); output: {_CRV_LATE4_REFUSED[2]!r}",
 )
 
 # The recorded budget is the every-script-measured-once count: the closures
