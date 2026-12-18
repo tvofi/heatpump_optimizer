@@ -17,14 +17,13 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OUTSIDE-WOOD-MASONRY-HEATER (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-WOOD-MASONRY-HEATER-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OPTIONS-FLOW-CONSOLIDATION (stage carries-open): no branch pushed yet, so nothing to fetch
-- R11-DOCS-TRUTH-AUDIT (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-DOCS-TRUTH-AUDIT (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-CLOSEOUT-BRANCH-CLEANUP (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-SETUP-PROCESS-VIEW (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-OWNER-TWO-TANK-COUPLING-COP (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-OUTSIDE-HYBRID-SOURCE-P5 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-OWNER-ROLE-SLOT-PICKERS (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CLOSEOUT-CLEANUP, R11-OUTSIDE-HYBRID-SOURCE-P5, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OWNER-SETUP-PROCESS-VIEW
+Ready next (after-edges satisfied; nothing open constrains them): R11-CLOSEOUT-CLEANUP, R11-FRICTION-VOCABULARY, R11-OUTSIDE-HYBRID-SOURCE-P6, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OWNER-SETUP-PROCESS-VIEW
 
 ## Resume steps
 
