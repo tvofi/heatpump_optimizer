@@ -1,0 +1,13 @@
+diff --git a/tools/pr/app_push.sh b/tools/pr/app_push.sh
+index 2d684d54a0..304713bb2a 100644
+--- a/tools/pr/app_push.sh
++++ b/tools/pr/app_push.sh
+@@ -272,7 +272,7 @@ row_only_checks() { # worktree body head title -> rc 0 when both checks pass
+       || { rm -f "$p" "$e"; echo "the changed-path list did not derive from $base...HEAD" >&2; exit 1; }
+     lint=tools/policy/policy_lint.mjs; test -f .claude/workflows/policy_lint.mjs && lint=.claude/workflows/policy_lint.mjs
+     tok=${GITHUB_TOKEN:-${GH_TOKEN:-}}; [ -n "$tok" ] || tok=$(gh auth token 2>/dev/null) || tok=""
+-    GH_TOKEN=$tok node "$lint" --pr-body "$2" --head "$3" --title "$4" --paths-file "$p" --existing-file "$e" --base "$base"; rc=$?
++    GH_TOKEN=$tok node "$lint" --pr-body "$2" --head "$3" --title "$4" --paths-file "$p" --existing-file "$e"; rc=$?
+     rm -f "$p" "$e"; [ "$rc" = 0 ] || exit "$rc"
+     python3 -I tools/audit/carry_audit.py check --body "$2" )
+ }
