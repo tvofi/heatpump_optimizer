@@ -1,0 +1,12 @@
+mutant_run: per-mutant timeout 107s = max(60, 3 x max(tests/features_model.py recorded 22s, this host's baseline 35.7s))
+SURVIVED NULL
+KILLED optimizer.py:3401:LINE_REVERT
+KILLED optimizer.py:3590:LINE_REVERT
+KILLED optimizer.py:4034:LINE_REVERT
+KILLED optimizer.py:5617:LINE_REVERT
+KILLED optimizer.py:6119:LINE_REVERT
+KILLED optimizer.py:6204:LINE_REVERT
+KILLED optimizer.py:6247:LINE_REVERT
+KILLED optimizer.py:6315:LINE_REVERT
+KILLED optimizer.py:6556:LINE_REVERT
+rc=0

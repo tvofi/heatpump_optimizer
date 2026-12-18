@@ -1,6 +1,19 @@
-m4 room_source.py x1: features_inputs rc=1   FAIL a 10 h observation gap steps the store as 4 h: the implicit step equals dt_h=4 and not dt_h=10  [{'implicit': 7.357588823428847, '4h': 13.406400920712787, '10h': 7.357588823428847}] | 1 of 143 FEATURE CHECKS (inputs) FAILED
-m7 optimizer.py x1: features_model rc=1   FAIL two zones: the floor-demand walk ignores upper-only room heat and subtracts lower heat from step 0's demand  [{'none': [0.050000000000000044, -0.1499999999999999, -0.55], 'upper': [0.025000000000000133, -0.1499999999999999, -0.55], 'lower': [0.025000000000000133, -0.1499999999999999, -0.55]}] | 1 of 249 FEATURE CHECKS (MODEL SEAM) FAILED
-m8 optimizer.py x1: features_model rc=1   FAIL two zones: upper-only room heat leaves the slab settlement cap where None leaves it; lower or both lower it  [{'none': 23.0875, 'upper': 21.0, 'lower': 21.0, 'both': 21.0}] | 1 of 249 FEATURE CHECKS (MODEL SEAM) FAILED
-m12 coordinator.py x1: features_inputs rc=1   FAIL the hybrid replay step carries the room source's interval heat as its last argument  [args tail [(None, 'STEP')], interval_kw (0.75, 0.75)] |   FAIL the settlement replay carries the room source's interval heat, on a fabric interval and on the open span  [args tails {'interval': [(None, 'STEP'), (None, 'SETTLE')], 'span': [(None, 'SETTLE')]}, interval_kw (0.75, 0.75)] | 2 of 143 FEATURE CHECKS (inputs) FAILED
-m13 coordinator.py x1: features_model rc=1   FAIL replay arguments match baseline identically when no room source releases, and put room_heat_kw after house_heat_kw when active  [none=9 zero=9 act=[None]] |   FAIL emitter floor: a fired room source moves the unsensed slab estimate, a removed release equals no source exactly  [{('slab_shunt', 'unset'): 24.812590168801293, ('slab_shunt', 'removed'): 24.812590168801293, ('slab_shunt', 'fired'): 24.812590168801293, ('valve_upper_direct_slab', 'unset'): 25.510562304559894, ('valve_upper_direc
-m14 coordinator.py x1: features_inputs rc=1   FAIL the hybrid replay step carries the room source's interval heat as its last argument  [args tail [('STEP', (0.0, 0.0))], interval_kw (0.75, 0.75)] |   FAIL the settlement replay carries the room source's interval heat, on a fabric interval and on the open span  [args tails {'interval': [('STEP', (0.0, 0.0)), ('SETTLE', (0.0, 0.0))], 'span': [('SETTLE', (0.0, 0.0))]}, interval_kw (0.75, 0.75)] | 2 of 143 FEATURE CHECKS (inputs) FAILED
+MUTANT B1-flag-only-dropped (tests/features_inputs.py) rc=1
+MUTANT B2-surface-only-dropped (tests/features_inputs.py) rc=1
+MUTANT B3-instant-dropped (tests/features_inputs.py) rc=1
+MUTANT C-zero-release-releases (tests/features_inputs.py) rc=1
+  FAIL 17-caller freeze table per slot shape (surface-only, flag-only, instant): releasing freezes only the U callers, zero release equals the unconfigured install  [unconf={'flow_lift(X)': None, 'cei
+  FAIL room-source slot_forecast: an unknown slot or a zero step is None for both kinds; releasing needs mean power above 0.05 kW; freeze fields are empty when unconfigured
+2 of 144 FEATURE CHECKS (inputs) FAILED
+MUTANT A-observe-writes (tests/features_actuation.py) rc=1
+  FAIL pump_duty_mode observe and off: a releasing room source writes nothing, as the no-source install; control writes the step's mode either way  [{('observe', False): (False, [('select', 'select_op
+1 of 206 FEATURE CHECKS (ACTUATION SEAM) FAILED
+MUTANT B4-freeze-needs-surface rc=1
+  FAIL 17-caller freeze table per slot shape (surface-only, flag-only, instant): releasing freezes only the U callers, zero release equals the unconfigured install  [unco
+1 of 144 FEATURE CHECKS (inputs) FAILED
+MUTANT B5-freeze-needs-flag rc=1
+  FAIL 17-caller freeze table per slot shape (surface-only, flag-only, instant): releasing freezes only the U callers, zero release equals the unconfigured install  [unco
+1 of 144 FEATURE CHECKS (inputs) FAILED
+MUTANT B6-freeze-stored-only rc=1
+  FAIL 17-caller freeze table per slot shape (surface-only, flag-only, instant): releasing freezes only the U callers, zero release equals the unconfigured install  [unco
+1 of 144 FEATURE CHECKS (inputs) FAILED
