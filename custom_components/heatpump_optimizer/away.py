@@ -400,8 +400,10 @@ def delivered_floor_c(
     widening stay inside the solve."""
     if outdoor_c is None:
         return opt_config.min_temp
-    config = replace(opt_config, **_setback_fields(opt_config, state), holiday_dates=holidays)
-    floor = config.min_temp
+    bands = _setback_fields(opt_config, state)
+    config = replace(opt_config, holiday_dates=holidays, holiday_comfort_day=bands.get("holiday_comfort_day"),
+                     holiday_comfort_night=bands.get("holiday_comfort_night"))
+    floor = bands["min_temp"]
     if (setback := config.holiday_setback(when.hour + when.minute / 60.0, when)) is not None:
         floor = min(floor, setback)
     if (mold := mold_series(np.array([float(outdoor_c)]))) is not None:
