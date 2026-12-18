@@ -34630,6 +34630,7 @@ def _friction_none_fixture():
             # carry_audit's NONE_ITEM: a `none` that goes on to say something
             # is an item there, so it is no declaration here either (#2341).
             "none_with_text": "none -- nothing to carry",
+            "none_with_text_then_entry": "none -- see below\n`CLAUDE.md`: cost: real",
         }.items():
             p.write_text(body(friction))
             r = subprocess.run(
@@ -34689,9 +34690,12 @@ R.check(
 )
 R.check(
     "a `## Friction` `none` that goes on to record something is an entry, as carry_audit reads it",
-    _FN["none_with_text"][0] == 1 and "does not parse" in _FN["none_with_text"][1],
+    _FN["none_with_text"][0] == 1 and "does not parse" in _FN["none_with_text"][1]
+    and _FN["none_with_text_then_entry"][0] == 1
+    and "does not parse" in _FN["none_with_text_then_entry"][1],
     f"rc={_FN['none_with_text'][0]}; policy_lint read `none -- ...` as no entries "
-    f"while carry_audit's NONE_ITEM reads it as one. out={_FN['none_with_text'][1].strip()[-200:]!r}",
+    f"while carry_audit's NONE_ITEM reads it as one; above an entry, rc="
+    f"{_FN['none_with_text_then_entry'][0]}. out={_FN['none_with_text'][1].strip()[-200:]!r}",
 )
 
 # The contract workflow is the ONE file that DEFINES the `pr-contract` job
