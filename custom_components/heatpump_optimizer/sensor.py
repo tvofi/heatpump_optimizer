@@ -55,6 +55,7 @@ from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
 from .payload import Payload
+from .ledger import savings_wait_reason
 from .mixing_valve import is_throttling
 from .thermal_model import dhw_enabled_from_config, feedback_gaps
 from .wood_fuel import saving_includes_wood, saving_wood_cost
@@ -524,7 +525,7 @@ class PredictedSavingsSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
         return {"stat_kind": "predicted_savings"}
 
 
-class MonthlySavingsSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
+class MonthlySavingsSensor(HeatPumpOptimizerSensorBase):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 2
     # R9-UX-6: 24 receipts are about 30 KB, over the recorder's 16 KB
@@ -541,21 +542,20 @@ class MonthlySavingsSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):
         return rows if isinstance(rows, list) else []
 
     def _open_saving(self) -> float | None:
-        """The open month's estimated saving: the one number both the state and
-        the availability read (D8-s1-03), ``None`` while the ledger has no open
-        row or withholds its saving (``old_basis``, ``below_meter_floor``)."""
+        """The open month's saving, the one number state and ``_waiting_for`` read
+        (D8-s1-03); ``None`` with no open row or one ``savings_wait_reason`` names."""
         for row in self._rows():
             if isinstance(row, dict) and row.get("estimated"):
                 return payload_number(row.get("savings_sek"))
         return None
 
     @property
+    def available(self) -> bool:  # HA drops an unavailable entity's rows and receipts
+        return bool(super().available and self._rows())
+
+    @property
     def _waiting_for(self) -> str | None:
-        # Closed months and no open saving: the ledger holds the open month
-        # back until it has covered ``ledger.MIN_COVERAGE_HOURS``.
-        if self._open_saving() is not None:
-            return None
-        return "open_month_coverage" if self._rows() else "settled_savings_month"
+        return None if self._open_saving() is not None else savings_wait_reason(self._rows())
 
     @property
     def native_value(self) -> float | None:
