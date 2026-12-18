@@ -394,9 +394,9 @@ gantt
 | R11-REPLAY-COST-CLASS-RULE | CORE | 1 | done | - | opus/opus | - | Redesign the replay cycle-cost class rule in tests/replay.py so the replay lane stays sensitive to a 2x cycle on every runner class while absorbing measured,... |  |
 | R11-OUTSIDE-HYBRID-SOURCE-P5 | C | 1 | done | #4001 | opus/opus | - | Carry fa94e1a9 from #4297, verified OPEN at main 2d8a4d093d: the hybrid sensor and the plan chart price pump heat with different COPs, so they can disagree o... |  |
 | R11-OWNER-ROLE-SLOT-PICKERS | CORE | 3 | in-progress | - | opus/opus | - | Follow-on to R11-OWNER-TOPOLOGY-ROLE-SLOTS (merged as #4321), cut by the orchestrator under mandate 7761231887 because both of its pending carries arrived af... |  |
-| R11-OUTSIDE-HYBRID-SOURCE-P6 | C | 1 | not-started | #4001 | opus/opus | - | Build both carries of dev/programme/carries/carry-4001.json (from #4330, R11-OUTSIDE-HYBRID-SOURCE-P5), re-measured OPEN at main 2f8bf99881 by the carry-rout... |  |
-| R11-FRICTION-VOCABULARY | C | 1 | not-started | #3766 | opus/opus | - | Owner ruling 2026-12-18 (tvofi: go with the orchestrator's recommendation on R11-CLOSEOUT-CLEANUP carries 25 and 26, class #3766 N-vocabulary-drift): make ch... |  |
-| R11-ROUNDEND-PROPOSAL-TRIAGE | C | 1 | not-started | - | opus/opus | - | Owner ruling 2026-12-18: the round-11 round-end proposal triage gets its own group. |  |
+| R11-OUTSIDE-HYBRID-SOURCE-P6 | C | 1 | in-progress | #4001 | opus/opus | - | Build both carries of dev/programme/carries/carry-4001.json (from #4330, R11-OUTSIDE-HYBRID-SOURCE-P5), re-measured OPEN at main 2f8bf99881 by the carry-rout... |  |
+| R11-FRICTION-VOCABULARY | C | 1 | in-progress | #3766 | opus/opus | - | Owner ruling 2026-12-18 (tvofi: go with the orchestrator's recommendation on R11-CLOSEOUT-CLEANUP carries 25 and 26, class #3766 N-vocabulary-drift): make ch... |  |
+| R11-ROUNDEND-PROPOSAL-TRIAGE | C | 1 | in-progress | - | opus/opus | - | Owner ruling 2026-12-18: the round-11 round-end proposal triage gets its own group. |  |
 
 ## ETA
 
