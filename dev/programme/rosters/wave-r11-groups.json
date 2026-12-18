@@ -20167,9 +20167,9 @@
    ],
    "brief": "Follow-on to R11-OWNER-TOPOLOGY-ROLE-SLOTS (merged as #4321), cut by the orchestrator under mandate 7761231887 because both of its pending carries arrived after its handoff and every live group on the setup-topology seam had already handed off. Starts from main once R11-OPTIONS-FLOW-CONSOLIDATION (#4324) merges, since that group rewrites the options pages this one edits. Part 1, the picker domains: some role slots in topology.py accept more entity domains than the options picker in config_flow.py offers for the same key, because the picker rows in `_OPTION_FIELDS` filter against a narrower domain list than `ASSIGNABLE_KEYS` gives that slot. Re-measure the mismatched slots at your merge base (derive the count, never carry the one in the carry text). Direction, decided by the orchestrator under the mandate: widen each picker to the slot's accepted domains, never narrow a slot, because narrowing removes an assignment a user may already hold while widening only adds choices. Part 2, the mixing-valve position feedback: the carry records that no stored option key exists for a mixing-valve position feedback entity. Add one only if a role slot or the card reads such a position today; if nothing reads it, the fixer records that measurement in the body and builds nothing. A new key is optional, has no default and needs no migration. D12 matrix: run the picker check across every setup the topology describes (single source, hybrid source, wood heater, two tanks, mixing valve on and off). Null control: every stored option of an existing entry reads back unchanged after the change, and a slot whose picker already matched its domains shows an identical picker.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": null,
+    "commit": "841de52392807b9a74aca70757083f19e16c72f6",
     "last_step": null,
     "pr": 4347,
     "next_step": "fixer after R11-OPTIONS-FLOW-CONSOLIDATION merges",
