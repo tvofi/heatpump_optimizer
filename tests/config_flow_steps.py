@@ -5175,6 +5175,17 @@ async def options_cross_page_save_scope():
             # pre-fill) saves on the preview's submit: press Save there too,
             # still editing nothing.
             result = await submit(flow, page, {})
+        recovered = False
+        if page == "assistant" and result.get("errors") == {"base": "assistant_no_source"}:
+            # R11-HOTFIX-AI-ASK-SILENT: the assistant page offers no setting and
+            # refuses an empty submit on the page; the user pastes a reply and
+            # saves its review, on the same flow.
+            from heatpump_optimizer import assistant as _assistant_mod
+            reply = json.dumps({"format": "hpo-suggest/1", "items": [
+                {"key": const.CONF_PRICE_WEIGHT, "value": 2.5, "reason": "r"}]})
+            result = await recover(flow, page, {_assistant_mod.ANSWER_FIELD: reply}, rest=(
+                (page, {const.CONF_PRICE_WEIGHT: 2.5, const.CONF_AFTER_SAVE: config_flow.AFTER_SAVE_CLOSE}),))
+            recovered = result.get("type") == "create_entry"
         clobbered = {
             key: entry.options.get(key)
             for key, value in CROSS_PAGE_SEED.items()
@@ -5184,7 +5195,7 @@ async def options_cross_page_save_scope():
             f"opt_{page}",
             "happy",
             f"a no-op save on the {page} page leaves keys it never offered alone",
-            result.get("type") == "menu" and not unseeded and not clobbered,
+            (result.get("type") == "menu" or recovered) and not unseeded and not clobbered,
             f"saved={result.get('type')}/{result.get('step_id')} "
             f"offered={len(offered)} unseeded_before={unseeded} "
             f"clobbered={clobbered}",
