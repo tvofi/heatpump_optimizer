@@ -1,0 +1,1 @@
+TOKENS input_tokens=78 output_tokens=13538 cache_creation_input_tokens=104247 cache_read_input_tokens=3857410 turns=41
