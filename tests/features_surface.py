@@ -6452,73 +6452,14 @@ R.section("R11-OWNER-SETUP-PROCESS-VIEW P1: describe_setup's plant, the process 
 # The cells: the product of the plant axes' levels below, plus one toggle per
 # hosted-part axis on two bases. Each cell's plant must be complete and
 # distinct, and every pipe must implement a drawn edge.
-import itertools as _pv_it
 
 from heatpump_optimizer import const as _pv_c
 from heatpump_optimizer import process_plant as _pv_plant
 from heatpump_optimizer import topology as _pv_topo
 
-_PV_BUFFER = {
-    "absent": {},
-    "probe only": {_pv_c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.b"},
-    "small": {_pv_c.CONF_BUFFER_TANK_VOLUME: 50.0},
-    "large": {_pv_c.CONF_BUFFER_TANK_VOLUME: 300.0},
-}
-_PV_DHW = {
-    "none": {},
-    "separate": {_pv_c.CONF_DHW_ENABLED: True},
-    "separate + wood coil": {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_WOOD_COIL_ENABLED: True},
-    **{
-        f"combi {kind}": {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
-                          _pv_c.CONF_DHW_COMBI_TANK_TYPE: kind}
-        for kind in (*_pv_c.COMBI_TANK_PRESETS, _pv_c.COMBI_TANK_CUSTOM)
-    },
-}
-_PV_TOGGLES = {
-    "hybrid": {_pv_c.CONF_HYBRID_SOURCE_ENABLED: True},
-    "pv": {_pv_c.CONF_PV_ENABLED: True},
-    "cooling": {_pv_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", _pv_c.CONF_NO_COOLING_CIRCUIT: False},
-    "room heat": {_pv_c.CONF_EXTERNAL_HEAT_ENABLED: True, _pv_c.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.s",
-                  _pv_c.CONF_WOOD_FURNACE_ENABLED: False},
-    "meter sees dhw": {_pv_c.CONF_HEAT_METER_SEES_DHW: True},
-    "rooms": {_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1", "sensor.r2"]},
-}
+from plant_cells import TOGGLES as _PV_TOGGLES, installs as _pv_installs_of, cells as _pv_cells  # noqa: E402
 
-
-# Carry 0's population: every install the D12 enumerator generates.
-import subprocess as _pv_sp
-
-_pv_installs = _fl_json.loads(_pv_sp.run(
-    [sys.executable, "tools/audit/enumerate.py", "d12-installs", "--installs"],
-    capture_output=True, text=True, check=True,
-    cwd=_fl_pathlib.Path(__file__).resolve().parent.parent,
-).stdout)
-
-
-def _pv_cells():
-    for install in _pv_installs:
-        yield f"d12-installs {install['name']}", dict(install["config"])
-    for layout, zones, wood, dhw, buffer, valve in _pv_it.product(
-        [key for key, item in _pv_topo.LAYOUTS.items() if item.selectable],
-        (False, True), (False, True), _PV_DHW, _PV_BUFFER, (False, True),
-    ):
-        config = {_pv_c.CONF_TOPOLOGY_LAYOUT: layout, **_PV_BUFFER[buffer], **_PV_DHW[dhw]}
-        if zones:
-            config[_pv_c.CONF_TWO_ZONE_MODE] = "on"
-        if valve:
-            config[_pv_c.CONF_MIXING_VALVE_MODE] = "manual"
-        if wood:
-            config.update({_pv_c.CONF_WOOD_FURNACE_ENABLED: True, _pv_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.w"})
-        yield f"{layout}/zones={zones}/wood={wood}/dhw={dhw}/buffer={buffer}/valve={valve}", config
-    for base_label, base in (("minimal", {}), ("two tank", {
-        _pv_c.CONF_TOPOLOGY_LAYOUT: "two_tank_4way", _pv_c.CONF_TWO_ZONE_MODE: "on",
-        _pv_c.CONF_MIXING_VALVE_MODE: "manual", _pv_c.CONF_WOOD_FURNACE_ENABLED: True,
-        _pv_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.w", _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0,
-        _pv_c.CONF_DHW_ENABLED: True,
-    })):
-        yield base_label, dict(base)
-        for toggle, keys in _PV_TOGGLES.items():
-            yield f"{base_label} + {toggle}", {**base, **keys}
+_pv_installs = _pv_installs_of()
 
 
 def _pv_problems(config, setup):

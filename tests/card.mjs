@@ -16427,5 +16427,370 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   }
 }
 
+// R11-OWNER-SETUP-PROCESS-VIEW P2: the setup tab's process view. Its population
+// is tests/plant_cells.py, every install whose plant describe_setup publishes.
+{
+  const P = (name) => fn(name);
+  const [pvNet, pvFlows, pvGeom, pvBalance, pvReader, pvSvg, pvTiles, pvView, pvRamp] = ["processNetwork", "processFlows",
+    "processGeometry", "processBalance", "processReader", "processSvgHtml", "processTilesHtml", "processViewHtml", "processRamp"].map(P);
+  const pvCells = JSON.parse(execFileSync("python3", ["tests/plant_cells.py"], { cwd: path.join(testsDir, ".."), encoding: "utf8",
+    maxBuffer: 1 << 30 }));
+  const pvSetLang = (lang) => vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
+  // A reader over synthetic states: `vals` maps slot keys to states, every other slot unassigned.
+  const pvRead = (topo, vals, attrs = {}) => {
+    const states = {};
+    const slots = topo.slots.map((s) => ({ ...s, entity: s.key in vals ? `sensor.pv_${s.key}` : null }));
+    for (const [k, v] of Object.entries(vals)) states[`sensor.pv_${k}`] = { state: v, attributes: attrs[k] || {} };
+    return { topo: { ...topo, slots }, states, read: pvReader({ ...topo, slots }, states) };
+  };
+  const PV_RUN = {
+    none: {},
+    power: { heat_pump_power_entity: "2.0", heat_pump_switch_entity: "on", space_circulation_pump_entity: "on" },
+    stopped: { heat_pump_switch_entity: "off", space_circulation_pump_entity: "off", external_heat_entity: "off" },
+    metered: { flow_meter_entity: "12", house_flow_meter_entity: "10", heat_pump_switch_entity: "on", external_heat_entity: "on",
+      heat_pump_supply_temp_entity: "40", heat_pump_return_temp_entity: "34", house_supply_temp_entity: "35",
+      house_return_temp_entity: "30", valve_outlet_temp_entity: "35", buffer_tank_temp_entity: "45", wood_tank_top_entity: "70",
+      heat_pump_thermal_power_entity: "6" },
+  };
+  // C1's three properties of one geometry: no label on a pipe (each pipe
+  // sampled every 3 units against label boxes widened by 2), no part box
+  // overlapping another, and the drawn edge set equal to layout_edges.
+  const pvSample = (pts) => {
+    const out = [];
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1], pts[i]];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      for (let t = 0; t <= len; t += 3) out.push([a[0] + ((b[0] - a[0]) * t) / len, a[1] + ((b[1] - a[1]) * t) / len]);
+    }
+    return out;
+  };
+  const pvC1 = (topo, net, g) => {
+    const bad = [];
+    for (const [id, pts] of Object.entries(g.paths)) {
+      for (const l of g.labels) {
+        if (pvSample(pts).some(([x, y]) => x > l.x - 2 && x < l.x + l.w + 2 && y > l.y - 2 && y < l.y + l.h + 2)) {
+          bad.push(`label ${l.part}/${l.role} on ${id}`);
+        }
+      }
+    }
+    const boxes = Object.values(g.boxes);
+    boxes.forEach((A, i) => boxes.slice(i + 1).forEach((B) => {
+      if (A.x < B.x + B.w && B.x < A.x + A.w && A.y < B.y + B.h && B.y < A.y + A.h) bad.push(`overlap ${A.id}/${B.id}`);
+    }));
+    const drawn = new Set(net.segments.filter((s) => s.edge && g.paths[s.id]).map((s) => s.edge.join(">")));
+    const want = new Set(topo.edges.map((e) => e.join(">")));
+    if (drawn.size !== want.size || [...want].some((e) => !drawn.has(e))) bad.push(`edges ${[...drawn]} != ${[...want]}`);
+    for (const s of net.segments) if (!g.paths[s.id]) bad.push(`no path ${s.from}>${s.to}`);
+    for (const p of topo.plant.parts) if (!g.boxes[p.id]) bad.push(`no box ${p.id}`);
+    return bad;
+  };
+  const c1Bad = [];
+  const balBad = [];
+  const measuredBad = [];
+  for (const lang of ["en", "sv", "de", "fi", "nb", "da"]) {
+    pvSetLang(lang);
+    for (const c of pvCells) {
+      const topo = c.setup_topology;
+      const net = pvNet(topo.plant);
+      const bad = pvC1(topo, net, pvGeom(topo.plant, net));
+      if (bad.length) c1Bad.push(`${lang} ${c.label}: ${bad.slice(0, 3).join("; ")}`);
+      if (lang !== "en") continue;
+      for (const [run, vals] of Object.entries(PV_RUN)) {
+        for (const dhwActive of [false, true]) {
+          const f = pvFlows(topo.plant, net, pvRead(topo, vals).read, { dhwActive });
+          const off = Object.entries(pvBalance(net, f.flows)).filter(([, v]) => Math.abs(v) > 1e-9);
+          if (off.length) balBad.push(`${c.label} ${run} dhw=${dhwActive}: ${JSON.stringify(off)}`);
+          if (run === "none" && Object.values(f.labels).includes("measured")) measuredBad.push(c.label);
+        }
+      }
+    }
+  }
+  pvSetLang("en");
+  check(`process view C1: every cell (${pvCells.length}) in six languages has no label on a pipe, no part overlap, and draws exactly layout_edges`,
+    pvCells.length > 0 && c1Bad.length === 0, c1Bad.slice(0, 4).join(" | "));
+  check("process view mass balance: every junction, tank and part sums to zero in every cell and run state",
+    balBad.length === 0, balBad.slice(0, 3).join(" | "));
+  check("process view null control: a cell with no optional sensor has zero measured labels", measuredBad.length === 0, measuredBad.slice(0, 3).join(","));
+  const owner = pvCells.find((c) => c.label === "two tank + tanks joined, inlet joining_pipe, wood coil");
+  {
+    // The checks' own controls: a label moved onto a pipe, and one segment's flow dropped, are found.
+    const topo = owner.setup_topology;
+    const net = pvNet(topo.plant);
+    const g = pvGeom(topo.plant, net);
+    const at = Object.values(g.paths)[0][1];
+    g.labels[0] = { ...g.labels[0], x: at[0] - 4, y: at[1] - 4 };
+    const f = pvFlows(topo.plant, net, pvRead(topo, PV_RUN.metered).read, {});
+    const moving = net.segments.find((s) => Math.abs(f.flows[s.id]) > 0.05);
+    const dropped = { ...f.flows, [moving.id]: 0 };
+    check("process view controls: C1 finds a label shifted onto a pipe, the balance a dropped segment flow",
+      pvC1(topo, net, g).some((b) => b.startsWith("label")) && Object.values(pvBalance(net, dropped)).some((v) => Math.abs(v) > 1e-9));
+  }
+  // Symbol presence: each kind draws its symbol (mock H's shapes).
+  {
+    const missing = [];
+    for (const c of pvCells) {
+      const { topo, states } = pvRead(c.setup_topology, PV_RUN.metered);
+      const svg = pvView(topo, states, {});
+      for (const p of topo.plant.parts) {
+        const at = svg.indexOf(`data-part="${p.id}"`);
+        const g = svg.slice(at, svg.indexOf("</g>", svg.indexOf("pv-title", at)));
+        const valves = (g.match(/class="pv-valve"/g) || []).length;
+        const ok = {
+          mixing_valve: valves === (p.ways === 4 ? 4 : 3) && /pv-cap[^>]*>M</.test(g), slab_shunt: valves === 3, diverter: valves === 3,
+          pump: /<circle class="pv-eq"/.test(g) && /class="pv-pump/.test(g),
+          buffer: p.presence === "absent" ? /stroke-dasharray="4 3"/.test(g) : (g.match(/pv-strata/g) || []).length >= 4,
+          wood_tank: (g.match(/pv-strata/g) || []).length >= 4, dhw_tank: (g.match(/pv-strata/g) || []).length >= 4,
+          wood_boiler: /pv-window/.test(g) && /height="10"/.test(g), heat_pump: /pv-grille/.test(g),
+          zone: /pv-emit/.test(g) && (p.emitter === "underfloor" ? /h[\d.]+ v-8/.test(g) : /pv-eq/.test(g)),
+        }[p.kind];
+        if (ok === false) missing.push(`${c.label}:${p.id}`);
+      }
+    }
+    check("process view symbols: every valve draws its 3- or 4-way, every pump its circle and triangle, every tank strata, the boiler its flue and window, the heat pump its grille, each emitter its own",
+      missing.length === 0, missing.slice(0, 5).join(","));
+  }
+  // Acceptance (a): the owner's reference plant, as its cell, read on the geometry's pipe graph.
+  const pvOwnerChecks = (cell) => {
+    const topo = cell.setup_topology;
+    const net = pvNet(topo.plant);
+    const g = pvGeom(topo.plant, net);
+    const seg = (pred) => net.segments.find(pred);
+    const port = (ref) => {
+      const [id] = ref.split(".");
+      const s = seg((x) => x.from === ref || x.to === ref);
+      if (!s) return null;
+      return s.from === ref ? g.paths[s.id][0] : g.paths[s.id][g.paths[s.id].length - 1];
+    };
+    const lane = (j) => (net.junctions.find((x) => x.id === j) || {}).lane;
+    const top = seg((s) => s.side === "coupling");
+    const bottom = net.segments.filter((s) => lane(s.from) === "L" || lane(s.to) === "L");
+    const ys = (s) => g.paths[s.id].map((p) => p[1]);
+    const wood = g.boxes.wood_tank;
+    const buf = g.boxes.buffer_tank;
+    const valveOut = seg((s) => s.from === "mixing_valve.ab");
+    const out = {};
+    out[1] = !!top && top.from === "wood_tank.top" && top.to === "buffer_tank.top"
+      && Math.min(...ys(top)) < Math.min(port("wood_tank.top")[1], port("buffer_tank.top")[1])
+      && bottom.some((s) => s.to === "wood_tank.bottom") && bottom.some((s) => s.to === "buffer_tank.bottom")
+      && Math.max(...bottom.flatMap(ys)) > Math.max(port("wood_tank.bottom")[1], port("buffer_tank.bottom")[1]);
+    const tankPorts = net.segments.flatMap((s) => [s.from, s.to]).filter((r) => /^(wood_tank|buffer_tank)\.(top|mid|bottom)$/.test(r));
+    out[2] = tankPorts.length > 0 && tankPorts.every((r) => port(r)[0] === (r.startsWith("wood") ? wood.x + wood.w : buf.x));
+    const zoneT = valveOut && net.junctions.find((j) => j.id === valveOut.to || net.segments.some((s) => s.from === valveOut.to && s.to === j.id));
+    out[3] = !!seg((s) => s.from === "wood_tank.mid" && s.to === "mixing_valve.a") && !!seg((s) => s.from === "buffer_tank.mid" && s.to === "mixing_valve.b")
+      && !!seg((s) => lane(s.from) === "L" && s.to === "mixing_valve.c")
+      && ["upper_zone.in", "lower_zone.in"].every((z) => seg((s) => s.to === z && s.from === (zoneT || {}).id));
+    out[4] = !!seg((s) => s.from === "diverter.a" && /^buffer_tank\.(top|mid)$/.test(s.to)) && !!seg((s) => s.from === "diverter.b" && s.to === "dhw_tank.coil_in");
+    out[5] = !!seg((s) => s.to === "heat_pump.in" && lane(s.from) === "L");
+    out[6] = ["upper_zone.out", "lower_zone.out"].every((z) => seg((s) => s.from === z && lane(s.to) === "L"));
+    out[7] = !!seg((s) => s.from === "cold" && s.to === "wood_tank.coil_in") && !!seg((s) => s.from === "wood_tank.coil_out" && s.to === "dhw_tank.cold_in")
+      && !!seg((s) => s.from === "dhw_tank.hot_out" && s.to === "taps");
+    out[8] = !!seg((s) => s.from === "wood_boiler.out" && s.to === "pump_boiler.in") && !!seg((s) => s.from === "pump_boiler.out" && s.to === "wood_tank.back_top")
+      && !!seg((s) => s.from === "wood_tank.back_bottom" && s.to === "wood_boiler.in");
+    out[9] = !!top && g.crossings.some((x) => x.under === top.id && x.over === (valveOut || {}).id)
+      && g.crossings.every((x) => !Object.values(g.junctions).some((j) => j.x === x.x && j.y === x.y));
+    return out;
+  };
+  {
+    const got = pvOwnerChecks(owner);
+    const failed = Object.entries(got).filter(([, v]) => !v).map(([k]) => k);
+    check("process view (a): the owner's reference plant draws every hydraulics bullet (1-9)", failed.length === 0, failed.join(","));
+    const perturbed = [["two tank + tanks joined, inlet buffer_bottom, wood coil", 5], ["two tank + tanks separate, inlet joining_pipe, wood coil", 1],
+      ["two tank + tanks joined, inlet joining_pipe", 7]];
+    const notRed = perturbed.filter(([label, n]) => pvOwnerChecks(pvCells.find((c) => c.label === label))[n]);
+    check("process view (a) perturbations: inlet at the buffer bottom fails 5, separate tanks 1, no wood coil 7", notRed.length === 0, JSON.stringify(notRed));
+    const leak = JSON.stringify(owner.setup_topology.plant).match(/"(sensor|switch|binary_sensor|number)\.[a-z0-9_]+"/g) || [];
+    check("process view (a) null control: the owner plant holds no entity id", leak.length === 0, leak.join(","));
+    // The golden: the owner cell's process view, both themes, on synthetic states.
+    const { topo, states } = pvRead(owner.setup_topology, PV_RUN.metered);
+    const digest = [false, true].map((darkMode) => crypto.createHash("sha256").update(pvView(topo, states, { darkMode })).digest("hex").slice(0, 16));
+    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "PV_GOLDEN", digest.join(","));
+  }
+  // (b2): the owner fixture is its enumerated cell, built from the same answers.
+  {
+    const cfg = { topology_layout: "two_tank_4way", two_zone_mode: "on", mixing_valve_mode: "manual", wood_furnace_enabled: true,
+      wood_tank_top_entity: "sensor.w", buffer_tank_volume: 300.0, dhw_enabled: true, tank_coupling: "joined",
+      pump_inlet: "joining_pipe", dhw_wood_coil_enabled: true };
+    const built = JSON.parse(execFileSync("python3", ["-c", "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];"
+      + "from heatpump_optimizer.topology import describe_setup;print(json.dumps(describe_setup(json.loads(sys.argv[1])),sort_keys=True))",
+    JSON.stringify(cfg)], { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
+    const gOf = (plant) => JSON.stringify(pvGeom(plant, pvNet(plant)));
+    check("process view (b2): the owner fixture's geometry equals its enumerated cell's, byte for byte",
+      gOf(built.plant) === gOf(owner.setup_topology.plant) && JSON.stringify(built.plant) === JSON.stringify(owner.setup_topology.plant));
+  }
+  // (b1) locality: two cells one part kind apart move only what the collapsed column moves.
+  {
+    const byLabel = new Map(pvCells.map((c) => [c.label, c]));
+    const bad = [];
+    let pairs = 0;
+    for (const c of pvCells) {
+      for (const [axis, on, off] of [["wood", "wood=True", "wood=False"], ["dhw", "dhw=separate/", "dhw=none/"], ["zones", "zones=True", "zones=False"]]) {
+        if (!c.label.includes(on)) continue;
+        const other = byLabel.get(c.label.replace(on, off));
+        if (!other) continue;
+        pairs++;
+        const [A, B] = [c, other].map((x) => pvGeom(x.setup_topology.plant, pvNet(x.setup_topology.plant)));
+        const gone = Object.keys(A.cols).map(Number).filter((k) => !B.cols[k]);
+        for (const [id, a] of Object.entries(A.boxes)) {
+          const b = B.boxes[id];
+          if (!b) continue;
+          const shift = gone.filter((k) => k < a.col).reduce((s, k) => s + A.cols[k].w, 0);
+          if (b.y !== a.y || b.w !== a.w || b.h !== a.h || a.x - b.x !== shift) bad.push(`${c.label} -${axis}: ${id}`);
+        }
+      }
+    }
+    check(`process view (b1) locality: over ${pairs} cell pairs one part apart, every other box is identical or shifted by exactly the collapsed columns' width`,
+      pairs > 0 && bad.length === 0, bad.slice(0, 4).join(" | "));
+  }
+  // (b3): the geometry reads the plant and the template only.
+  {
+    const names = ["processGeometry", "processLabelBoxes", "processSimplify", "processCrossings", "processCross"];
+    const ids = new Set(pvCells.flatMap((c) => c.setup_topology.plant.parts.map((p) => p.id)));
+    const bad = [];
+    for (const name of names) {
+      const src = P(name).toString().replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+      for (const m of src.matchAll(/(?<![\w.$])(\d+(?:\.\d+)?)(?![\w.])/g)) if (!["0", "1", "2", "0.5"].includes(m[1])) bad.push(`${name}: ${m[1]}`);
+      if (/\blayout\b|_entity\b/.test(src)) bad.push(`${name}: layout or entity`);
+      for (const m of src.matchAll(/"([a-z_]+)"/g)) if (ids.has(m[1])) bad.push(`${name}: "${m[1]}"`);
+    }
+    check("process view (b3): the geometry functions read no layout, entity or part id, and no number but 0, 1, 2 and 1/2", bad.length === 0, bad.join(","));
+  }
+  // Control (4): paint, type, strokes, motion and background, over the view's CSS and every cell's SVG.
+  {
+    const css = cardSrc.slice(cardSrc.indexOf("/* The setup tab's process view"), cardSrc.indexOf(".dlg-tabs {", cardSrc.indexOf("/* The setup tab's process view")));
+    const known = new Set([...Object.keys(vm.runInContext("CARD_TOKENS", ctx)), ...Object.keys(vm.runInContext("CARD_SCALE_TOKENS", ctx))]);
+    const bad = [];
+    for (const m of css.matchAll(/([.\w\s,-]+)\{([^}]*)\}/g)) {
+      const sel = m[1].trim();
+      for (const decl of m[2].split(";").map((d) => d.trim()).filter(Boolean)) {
+        const [prop, ...rest] = decl.split(":");
+        const val = rest.join(":").trim();
+        if (/^(fill|stroke|color)$/.test(prop.trim())) {
+          const v = /^var\((--hpo-[\w-]+)/.exec(val);
+          if (!(val === "none" || (v && known.has(v[1])))) bad.push(`${sel} ${decl}`);
+        }
+        if (/#[0-9a-f]{3,6}\b|rgb|hsl/i.test(val) || prop.trim() === "font-family") bad.push(`${sel} ${decl}`);
+        if (prop.trim() === "font-size" && !/^(11px|12px|13px|18px|var\(--hpo-text-[\w-]+(, \d+px)?\))$/.test(val)) bad.push(`${sel} ${decl}`);
+        if (prop.trim() === "font-weight" && !["400", "500", "600"].includes(val)) bad.push(`${sel} ${decl}`);
+        if (prop.trim() === "stroke-width") {
+          const ok = ["1", "1.5", "1.8", "3.5"].includes(val) || (val === "8" && sel === ".pv-pipe") || (val === "3" && sel === ".pv-dots")
+            || (val === "14" && sel === ".pv-halo");
+          if (!ok) bad.push(`${sel} ${decl}`);
+        }
+        if (prop.trim() === "stroke-dasharray" && !((val === "12 6" && sel === ".pv-pipe.est") || (val === "0 16" && sel === ".pv-dots"))) bad.push(`${sel} ${decl}`);
+        if (prop.trim() === "animation" && !sel.endsWith(".pv-dots") && val !== "none") bad.push(`${sel} ${decl}`);
+      }
+    }
+    const frames = [...cardSrc.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]).filter((k) => k.startsWith("pv"));
+    if (frames.join() !== "pv-flow") bad.push(`keyframes ${frames}`);
+    const words = new Set();
+    for (const lang of ["en", "sv", "de", "fi", "nb", "da"]) {
+      const d = vm.runInContext("STRINGS", ctx)[lang];
+      for (const [k, v] of Object.entries(d)) if (k.startsWith("process.") || k.startsWith("setup.")) words.add(v);
+    }
+    const svgBad = [];
+    for (const c of pvCells) {
+      for (const darkMode of [false, true]) {
+        const { topo, states, read } = pvRead(c.setup_topology, PV_RUN.metered);
+        const svg = pvView(topo, states, { darkMode });
+        const tMax = vm.runInContext("processMaxTemp", ctx)(topo);
+        for (const m of svg.matchAll(/style="(fill|stroke):([^"]+)" data-ramp="([\d.e-]+)"/g)) {
+          if (m[2] !== pvRamp(Number(m[3]), darkMode, tMax)) svgBad.push(`${c.label}: ${m[2]}`);
+        }
+        for (const m of svg.matchAll(/style="(?:fill|stroke):(?![^"]*data-ramp)/g)) void m;
+        if (/<pattern|class="[^"]*grid/.test(svg) || (svg.match(/class="pv-bg"/g) || []).length !== 1) svgBad.push(`${c.label}: background`);
+        for (const m of svg.matchAll(/<text[^>]*>([^<]*)</g)) {
+          const t = m[1].replace(/&amp;/g, "&");
+          if (t && !words.has(t) && !/^(-?[\d.]+ °C|—)$/.test(t)) svgBad.push(`${c.label}: text "${t}"`);
+        }
+        if (/animation/.test(svg.replace(/<path class="pv-dots"[^>]*>/g, ""))) svgBad.push(`${c.label}: animation off the dots`);
+        void read;
+      }
+    }
+    // Contrast: 11 ramp samples per theme against --hpo-surface reach 3:1 (non-text).
+    const lum = (rgb) => {
+      const [r, g, b] = rgb.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const toks = vm.runInContext("CARD_TOKENS", ctx);
+    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const lows = [];
+    for (const darkMode of [false, true]) {
+      const surf = lum(hex(darkMode ? toks["--hpo-surface"].dark : toks["--hpo-surface"].light));
+      for (let i = 0; i <= 10; i++) {
+        const c = pvRamp(10 + (i * 50) / 10, darkMode, 60).match(/\d+/g).map(Number);
+        const l = lum(c);
+        const ratio = (Math.max(l, surf) + 0.05) / (Math.min(l, surf) + 0.05);
+        if (ratio < 3) lows.push(`${darkMode ? "dark" : "light"} ${i}: ${ratio.toFixed(2)}`);
+      }
+    }
+    check("process view control (4): the view's CSS paints only --hpo tokens, its type, strokes, dashes and motion are the card's",
+      bad.length === 0, bad.slice(0, 5).join(" | "));
+    check("process view control (4): every cell's SVG paints the ramp only as the ramp, has one background and no grid, every text is a translated string, nothing but the dots animates",
+      svgBad.length === 0, svgBad.slice(0, 5).join(" | "));
+    check("process view control (4): 11 ramp samples per theme reach 3:1 against --hpo-surface", lows.length === 0, lows.join(", "));
+  }
+  // The KPI strip's rows.
+  {
+    const two = pvCells.find((c) => c.label === "two tank");
+    const tiles = (vals, opts = {}) => {
+      const { topo, read } = pvRead(two.setup_topology, vals);
+      const net = pvNet(topo.plant);
+      const f = { ...pvFlows(topo.plant, net, read, {}), segments: net.segments };
+      return pvTiles(topo.plant, f, read, { topo, ...opts });
+    };
+    const assumed = tiles({ heat_pump_power_entity: "2", heat_pump_switch_entity: "on" });
+    const calc = tiles({ heat_pump_power_entity: "2", heat_pump_switch_entity: "on", heat_pump_thermal_power_entity: "6" });
+    check("process view KPI: COP now is omitted when Q is assumed, shown when Q is measured", !/COP now/.test(assumed) && /COP now/.test(calc) && /3\.0/.test(calc));
+    const noReturn = tiles({ buffer_tank_temp_entity: "45" });
+    const stored = tiles({ buffer_tank_temp_entity: "45", house_return_temp_entity: "30" });
+    check("process view KPI: Stored is omitted without the return probe, and sums the stores above it",
+      !/Stored/.test(noReturn) && /Stored/.test(stored));
+    const bare = tiles({});
+    check("process view KPI: a configured part whose probe is absent reads — and not configured, never a figure",
+      /Hot water<\/span><span class="tile-v"><span class="tile-n">—/.test(bare) && /not configured/.test(bare) && /Outdoor/.test(bare) && /Indoor/.test(bare));
+    const set = tiles({ dhw_temp_entity: "50" }, { dhwSetpoint: 55 });
+    check("process view KPI: Hot water carries the published set-point", /set 55/.test(set));
+    // The meter's leg: on the A leg it reads ~0 while hot water charges.
+    const meterA = pvCells.find((c) => c.label === "two tank");
+    const meterC = pvCells.find((c) => c.label === "two tank + meter sees dhw");
+    const legs = (cell) => {
+      const { topo, read } = pvRead(cell.setup_topology, { flow_meter_entity: "0", heat_pump_switch_entity: "on", heat_pump_power_entity: "2" });
+      const net = pvNet(topo.plant);
+      const f = pvFlows(topo.plant, net, read, { dhwActive: true });
+      const of = (pred) => { const s = net.segments.find(pred); return [f.flows[s.id], f.labels[s.id]]; };
+      return { a: of((s) => s.leg === "a"), b: of((s) => s.leg === "b"), common: of((s) => s.from === "heat_pump.out") };
+    };
+    const la = legs(meterA);
+    const lc = legs(meterC);
+    check("process view meter leg: on the A leg the meter reads the A leg (~0, measured) while charging, B is estimated; on the common leg it measures the common",
+      la.a[1] === "measured" && Math.abs(la.a[0]) < 1e-9 && la.b[1] !== "measured" && la.b[0] > 0 && lc.common[1] === "measured",
+      JSON.stringify({ la, lc }));
+  }
+  // The switch: Setup is the default and unchanged; Process draws the view.
+  {
+    const topo = owner.setup_topology;
+    const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    st[DEFAULT_SPACE].attributes.setup_topology = topo;
+    const p = build(st);
+    p._onCardClick({});
+    p.dialog.page = "setup";
+    p._render();
+    const setupHtml = p._setupPageHtml();
+    const bare = { ...topo };
+    delete bare.plant;
+    st[DEFAULT_SPACE].attributes.setup_topology = bare;
+    p._render();
+    const without = p._setupPageHtml();
+    st[DEFAULT_SPACE].attributes.setup_topology = topo;
+    p.setupView = "process";
+    p._render();
+    const proc = p._setupPageHtml();
+    check("process view switch: Setup is the default, and its page is the page without a plant plus the switch",
+      /data-setup-view="setup"[^>]*>/.test(setupHtml) && /dlg-tab active[^>]*data-setup-view="setup"/.test(setupHtml)
+      && setupHtml.replace(/<div class="dlg-tabs pv-switch"[\s\S]*?<\/button><\/div>/, "") === without && !/pv-switch/.test(without));
+    check("process view switch: Process draws the KPI strip and the plant", /class="tiles pv-kpi"/.test(proc) && /class="pv-svg"/.test(proc) && !/setup-svg/.test(proc));
+  }
+}
+
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
 process.exit(fails?1:0);
