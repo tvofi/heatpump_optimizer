@@ -20038,7 +20038,8 @@
     "From r11-owner-setup-process-view-p1, body item 53bfc958: Carry 1 (owner ruling 2026-12-15, plumbing answers on the setup tab): not built here; the approved design gives it to the coupling group (section 7, \"Carry 1 goes to R11-OWNER-TWO-TANK-COUPLING-COP\"), and P1 reads its missing-answer defaults (`templates.coupling`, `exchanger: coil, typical`). Carry: R11-OWNER-TWO-TANK-COUPLING-COP (items 53bfc958)",
     "From r11-owner-setup-process-view-p1, body item c1896141: The stored hot-water exchanger answer (jacket | coil, separate tank only, missing = coil), its `apply_topology` refusal on other tanks, and `plant`'s reading of it: the design's own carry item dhw-exchanger-answer. `plant` reads the missing default until it lands. Carry: R11-OWNER-TWO-TANK-COUPLING-COP (items c1896141)",
     "From r11-owner-two-tank-coupling-cop-r4-1217, body item c43bbab5: P2 (coupling keys, provenance; the group's brief in `dev/programme/rosters/wave-r11-groups.json` on `handoff/audit-r11-roster`) reads `charge_offset_space_k`; it starts from this part's merge. Carry: R11-OWNER-TWO-TANK-COUPLING-COP (items c43bbab5)",
-    "From r11-owner-two-tank-coupling-cop-r4-1217, body item 7667dca2: P3 (setup-tab editor) after P2. Carry: R11-OWNER-TWO-TANK-COUPLING-COP (items 7667dca2)"
+    "From r11-owner-two-tank-coupling-cop-r4-1217, body item 7667dca2: P3 (setup-tab editor) after P2. Carry: R11-OWNER-TWO-TANK-COUPLING-COP (items 7667dca2)",
+    "From r11-owner-two-tank-coupling-cop-4333-c-1218, body item 9e904ff8: P3 (setup-tab editor) after P2; lands in `dev/programme/rosters/wave-r11-groups.json` on `handoff/audit-r11-roster`. Carry: R11-OWNER-TWO-TANK-COUPLING-COP (items 9e904ff8)"
    ]
   },
   {
