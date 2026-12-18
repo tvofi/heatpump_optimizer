@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:_is_releasing CMP_BOUND a44cd930",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return st is not None and not st.unknown and st.mean_kw > 0.05",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return st is not None and not st.unknown and st.mean_kw >= 0.05`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

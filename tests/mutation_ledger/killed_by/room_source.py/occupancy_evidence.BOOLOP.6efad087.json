@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:occupancy_evidence BOOLOP 6efad087",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if releasing and all(st.accuracy == \"measured\" for st in releasing):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if releasing or all(st.accuracy == \"measured\" for st in releasing):`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
