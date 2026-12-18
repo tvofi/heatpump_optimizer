@@ -1,0 +1,13 @@
+diff --git a/tools/pr/app_push.sh b/tools/pr/app_push.sh
+index 2d684d54a0..8c9944444d 100644
+--- a/tools/pr/app_push.sh
++++ b/tools/pr/app_push.sh
+@@ -1202,7 +1202,7 @@ Z="$W/rbase"
+ throwaway_git_init "$Z/wt" -q -b main && (cd "$Z/wt" && mkdir -p tests tools/audit && cp -R "$(dirname -- "$SELF")/../policy" tools/ \
+   && cp "$W/tool-wt/tests/layout.py" "$W/tool-wt/tests/layout.json" "$(dirname -- "$SELF")/../../tests/structure_budgets.json" tests/ \
+   && cp "$W/tool-wt/tools/audit/carry_audit.py" tools/audit/ \
+-  && git -C "$(dirname -- "$SELF")/../.." archive HEAD CLAUDE.md dev/governance | tar -x && rgit add -A && rgit commit -qm base && rgit update-ref refs/remotes/origin/main HEAD)
++  && rgit add -A && rgit commit -qm base && rgit update-ref refs/remotes/origin/main HEAD)
+ zcap() { # max_cc delta -> rc and the contract's output of row_only_checks on a branch moving that cap
+   (cd "$Z/wt" && rgit checkout -q -B fix origin/main && python3 -c 'import json, sys
+ p = "tests/structure_budgets.json"; d = json.load(open(p)); d["max_cc"] += int(sys.argv[1]); open(p, "w").write(json.dumps(d, indent=2) + "\n")' "$1" \
