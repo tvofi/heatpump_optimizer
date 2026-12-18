@@ -1,0 +1,7 @@
+78 'GoogleAntigravity.app/Contents/MacOS/x' old False new False
+78 '/GoogleAntigravity.app/Contents/MacOS/x' old False new False
+78 'Antigravity.app/Contents/MacOS/x' old False new False
+78 'xAntigravity.app/Contents/MacOS/x' old False new False
+78 '/a/Google  Antigravity.app/Contents/MacOS/x' old True new True
+81 'a \\\n  b; then\n  echo "nightly_ha=false"' old None new None
+81 '  a \\\nb; then\n  echo "nightly_ha=false"' old None new None
