@@ -1895,14 +1895,18 @@ def test_reads_publish_before_slow_solve(R: Results) -> None:
     R.section("reads publish before a slow solve")
     keys = ("first_solve_pending_since", "first_solve_pending_bound_s")
 
-    def _cycle(indoor_at_setup: bool) -> tuple[list, list, dict, dict]:
+    def _cycle(indoor_at_setup: bool, key: str = "indoor_temp_entity",
+               configured: bool = True, after: bool = True,
+               mode: str = "") -> tuple[list, list, dict, dict]:
         hass = FakeHass()
-        c = HeatPumpOptimizerCoordinator(hass, FakeEntry(data={
-            "tibber_token": "x", "weather_entity": "weather.home",
-            "indoor_temp_entity": "sensor.indoor"}))
-        indoor = FakeState("21.3", unit="°C", last_updated=dt_util.utcnow())
+        data = {"tibber_token": "x", "weather_entity": "weather.home"}
+        if configured:
+            data[key] = "sensor.probe"
+        c = HeatPumpOptimizerCoordinator(hass, FakeEntry(data=data))
+        c._mode = mode or c._mode
+        probe = FakeState("21.3", unit="°C", last_updated=dt_util.utcnow())
         if indoor_at_setup:
-            hass.states.set("sensor.indoor", indoor)
+            hass.states.set("sensor.probe", probe)
 
         async def _prices() -> None:
             c._prices = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
@@ -1920,7 +1924,7 @@ def test_reads_publish_before_slow_solve(R: Results) -> None:
         c._skip_solve_once = True
         light = asyncio.run(c._async_update_data())
         c.data = light
-        hass.states.set("sensor.indoor", indoor)
+        hass.states.set("sensor.probe", probe if after else FakeState("unavailable"))
         full = asyncio.run(c._async_update_data())
         return seen, pushes, light, full
 
@@ -1954,6 +1958,35 @@ def test_reads_publish_before_slow_solve(R: Results) -> None:
         "null control: reads that change nothing publish nothing before the solve",
         len(seen0) == 1 and seen0[0] == light0 and pushes0 == [],
         f"pushes={len(pushes0)} same={bool(seen0) and seen0[0] == light0}",
+    )
+
+    # D12 census: every input READING_SOURCES gates on, each configured and
+    # returning, configured and dropping out, and unconfigured.
+    from heatpump_optimizer.coordinator import READING_SOURCES
+    rows = []
+    for key in sorted(set(READING_SOURCES.values())):
+        fields = [f for f, k in READING_SOURCES.items() if k == key]
+        back = _cycle(False, key)
+        gone = _cycle(True, key, after=False)
+        unset = _cycle(False, key, configured=False)
+        rows.append((key,
+                     len(back[1]) == 1 and all(back[0][0]["reading_ok"][f] for f in fields),
+                     len(gone[1]) == 1 and not any(gone[0][0]["reading_ok"][f] for f in fields)
+                     and all(gone[2]["reading_ok"][f] for f in fields),
+                     unset[1] == [] and unset[0][0] == unset[2]))
+    R.check(
+        f"every reading source ({len(rows)}) returning or dropping publishes ahead; unconfigured publishes nothing",
+        len(rows) == len(set(READING_SOURCES.values())) >= 6 and all(all(r[1:]) for r in rows),
+        f"rows={[r for r in rows if not all(r[1:])]}",
+    )
+    from heatpump_optimizer.const import MODE_COMFORT, MODE_ECONOMY
+    eco = _cycle(False, mode=MODE_ECONOMY)
+    fixed = _cycle(False, mode=MODE_COMFORT)
+    R.check(
+        "economy publishes ahead; a fixed mode, which solves nothing, publishes once at its end",
+        len(eco[1]) == 1 and fixed[0] == [] and fixed[1] == []
+        and fixed[3]["reading_ok"]["upper_floor_temperature"] is True,
+        f"economy pushes={len(eco[1])} comfort solves={len(fixed[0])} pushes={len(fixed[1])}",
     )
 
 
