@@ -1,0 +1,141 @@
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 88962284d8fd, and CI runs nothing on a conflict; merge the base first
+PREDICT tests / closures UNDER-SCOPED custom_components/heatpump_optimizer/room_source.py: read by 1 script(s) whose closure omits it (tests/features_dhw.py), a new import from custom_components/heatpump_optimizer/boost.py, custom_components/heatpump_optimizer/coordinator.py
+PREDICT tests / closures UNDER-SCOPED tests/plant_cells.py: read by 2 script(s) whose closure omits it (tests/doc_claims.py, tests/entities.py), a new import from tests/features_surface.py
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:977 CMP_BOUND: if split[0] + split[1] < draw_range.power_floor_kw(coord._ac
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:980 CMP_BOUND: if a.space + a.dhw <= 1e-6:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:980 GUARD_OFF: if a.space + a.dhw <= 1e-6:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:997 CMP_BOUND: if heat_energy.dhw_share(a) > coord._COP_CURVE_SHARE:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:997 GUARD_OFF: if heat_energy.dhw_share(a) > coord._COP_CURVE_SHARE:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:4551 CLAMP_DROP: cop = max(float(self._thermal_model.marginal_cop(outdoor, "d
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5355 RETURN_DEL: return self._thermal_model.compute_cop_dhw(outdoor, at), Tru
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:1415 CLAMP_DROP: cop_temps = np.maximum(requirement, ctx.store.store_temp_for
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:1453 CLAMP_DROP: energy_max = np.maximum(dhw_heat_kw(params, cop, cop_temps, 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:1745 CLAMP_DROP: params, float(temps[j]), plan[j], float(deficit[b]) * c_dhw 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/dhw_planner.py:1758 CLAMP_DROP: params, float(temps[j]), plan[j], float(room_c[j_local]) * c
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:43 GUARD_OFF: if TYPE_CHECKING:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:176 CMP_BOUND*2: if prev_e is not None and 0.0 < prev_e and e < prev_e:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:176 GUARD_OFF: if prev_e is not None and 0.0 < prev_e and e < prev_e:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:178 CLAMP_DROP*2: return min(max(prev_kwh + coupling_kw * dt_h, 0.0), e)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:178 RETURN_DEL: return min(max(prev_kwh + coupling_kw * dt_h, 0.0), e)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:183 CLAMP_DROP*2: return min(max(1.0 - pump_origin_kwh / e, 0.0), 1.0) if e > 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:183 CMP_BOUND: return min(max(1.0 - pump_origin_kwh / e, 0.0), 1.0) if e > 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:183 RETURN_DEL: return min(max(1.0 - pump_origin_kwh / e, 0.0), 1.0) if e > 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:279 CMP_BOUND: if self.fire_share < 1.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:279 GUARD_OFF: if self.fire_share < 1.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:293 CMP_BOUND*2: if not 0.0 < dt_h <= 1.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:293 GUARD_OFF: if not 0.0 < dt_h <= 1.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:297 GUARD_OFF: if coupling is None or e is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:300 RETURN_DEL: return origin, fire_share_of(origin, e), anchor
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:46 GUARD_OFF: if TYPE_CHECKING:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:132 CONST: CHARGE_OFFSET_SPACE_PRIOR_K = 5.0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:138 CONST: CHARGE_OFFSET_SPACE_MAX_K = 15.0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:139 CONST: CHARGE_OFFSET_DHW_MAX_K = 25.0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:142 CONST: CHARGE_CEILING_BAND_K = 2.0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:144 CONST: CHARGE_OFFSET_WINDOW = 96
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:154 BOOLOP: if not supply and ceiling_c is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:154 GUARD_OFF: if not supply and ceiling_c is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:156 RETURN_DEL: return space, CHARGE_OFFSET_SPACE_PRIOR_K if combi else CHAR
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:173 GUARD_OFF: if supply is None or store is None or not np.isfinite(supply
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:175 BOOLOP: if returned is not None and not supply > returned:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:175 CMP_BOUND: if returned is not None and not supply > returned:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:175 GUARD_OFF: if returned is not None and not supply > returned:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:177 CMP_BOUND: if ceiling_c is not None and supply >= ceiling_c - CHARGE_CE
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:177 GUARD_OFF: if ceiling_c is not None and supply >= ceiling_c - CHARGE_CE
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:183 CMP_BOUND: if len(self.samples) < FLOW_BIAS_MIN_SAMPLES:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:185 CLAMP_DROP: return float(np.clip(np.median(self.samples), 0.0, self.max_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:185 RETURN_DEL: return float(np.clip(np.median(self.samples), 0.0, self.max_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:189 RETURN_DEL: return [round(x, 3) for x in self.samples]
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:198 CMP_BOUND*2: if all(0.0 <= x <= FLOW_SUPPLY_MAX_C for x in got):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:209 GUARD_OFF: if not all(np.isfinite(args)):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:212 CMP_BOUND: if not denom > 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:212 GUARD_OFF: if not denom > 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:214 RETURN_DEL: return float((c_w_kwh_k * d_wood_k_per_h + q_wood_loss_kw + 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:225 BOOLOP: if not (tanks_coupled(p) and p.two_tank_modelled) or state.w
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:225 GUARD_OFF: if not (tanks_coupled(p) and p.two_tank_modelled) or state.w
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:233 CMP_BOUND: offset if offset >= CHARGE_OFFSET_MIN_K else COUPLING_SPREAD
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:237 CONST: COUPLING_ANCHOR_MAX_H = 1.0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:256 BOOLOP: prev, self._anchor = self._anchor, (ts, float(wood_c)) if wo
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:257 GUARD_OFF: if prev is None or self._anchor is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:260 CMP_BOUND*2: if not 0.0 < dt_h <= COUPLING_ANCHOR_MAX_H:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:260 GUARD_OFF: if not 0.0 < dt_h <= COUPLING_ANCHOR_MAX_H:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:263 RETURN_DEL: return self.rate
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:267 BOOLOP: if sample is not None and np.isfinite(sample):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:267 GUARD_OFF: if sample is not None and np.isfinite(sample):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:268 CLAMP_DROP: self.samples = (self.samples + [float(np.clip(sample, 0.0, 1
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:272 CMP_BOUND: if len(self.samples) < FLOW_BIAS_MIN_SAMPLES:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:272 GUARD_OFF: if len(self.samples) < FLOW_BIAS_MIN_SAMPLES:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:274 CLAMP_DROP: return float(np.clip(np.median(self.samples), 0.0, 1.0))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:274 RETURN_DEL: return float(np.clip(np.median(self.samples), 0.0, 1.0))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:278 RETURN_DEL: return [round(x, 4) for x in self.samples]
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:286 CMP_BOUND*2: if all(0.0 <= x <= 1.0 for x in got):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:286 GUARD_OFF: if all(0.0 <= x <= 1.0 for x in got):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:425 GUARD_OFF: if supply is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:427 CMP_BOUND: if dhw_share <= share_limit:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:427 GUARD_OFF: if dhw_share <= share_limit:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:428 BOOLOP: if buffer_c is not None and supply > buffer_c:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:428 CMP_BOUND: if buffer_c is not None and supply > buffer_c:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:428 GUARD_OFF: if buffer_c is not None and supply > buffer_c:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:430 CMP_BOUND*2: elif dhw_share >= 1.0 - share_limit and tank_c is not None a
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:443 CMP_BOUND: if rate is None or dhw_share > share_limit or power_kw is No
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:443 GUARD_OFF: if rate is None or dhw_share > share_limit or power_kw is No
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:459 GUARD_OFF: if self.charge_space.samples:  # written only once sampled: 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:461 GUARD_OFF: if self.charge_dhw.samples:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:463 GUARD_OFF: if self.coupling.samples:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:465 RETURN_DEL: return out
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_meter.py:351 BOOLOP: if observed and supply_c is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_meter.py:351 GUARD_OFF: if observed and supply_c is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/flow_meter.py:353 RETURN_DEL: return float(charging_outlet_c(tank_c, params.charge_offset_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1244 RETURN_DEL: return model.marginal_cop(outdoor_temp, "buffer", state.buff
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/process_plant.py:294 GUARD_OFF: if p.pump_inlet is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/services.py:1159 BOOLOP: if plumbing and key != valve_store.PLUMBING_LAYOUT:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/services.py:1159 GUARD_OFF: if plumbing and key != valve_store.PLUMBING_LAYOUT:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2271 RETURN_DEL: return float(dhw_heat_kw(model.params, cop, temp, heat_per_c
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2535 GUARD_OFF: if q_x is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2616 GUARD_OFF: if measured_kw is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2618 GUARD_OFF: if power_kw is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2694 GUARD_OFF: if params.pump_max_outlet_c is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2705 CLAMP_DROP: return cop * (heat_per_cop if cap is None else np.minimum(he
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2705 RETURN_DEL: return cop * (heat_per_cop if cap is None else np.minimum(he
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2712 RETURN_DEL: return dhw_added_power_kw(params, temp, 0.0, heat_per_cop)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2719 GUARD_OFF: if cap is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2720 CLAMP_DROP*2: heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - hea
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2721 RETURN_DEL: return added_power_for_heat_per_cop_kw(params, power_kw, hea
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:3400 BOOLOP: if store == "buffer" and store_temp is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:3400 GUARD_OFF: if store == "buffer" and store_temp is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:3658 BOOLOP: if ceiling is not None and dhw_power_thermal > 0.0:  # the p
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:3658 CMP_BOUND: if ceiling is not None and dhw_power_thermal > 0.0:  # the p
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:3658 GUARD_OFF: if ceiling is not None and dhw_power_thermal > 0.0:  # the p
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:3659 CLAMP_DROP: dhw_power_thermal = min(dhw_power_thermal, max(ceiling - dhw
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:3660 CLAMP_DROP: * store.capacity_kwh_per_c / max(dt_hours, 1e-6))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:4384 GUARD_OFF: if flow_carnot_eligible:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:38 CONST: CHARGE_OFFSET_MIN_K = 0.5
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:46 CMP_BOUND: if not offset_k >= CHARGE_OFFSET_MIN_K:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:46 GUARD_OFF: if not offset_k >= CHARGE_OFFSET_MIN_K:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:49 CLAMP_DROP: return outlet if ceiling_c is None else np.minimum(outlet, c
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:49 RETURN_DEL: return outlet if ceiling_c is None else np.minimum(outlet, c
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:55 CONST: COUPLING_SPREAD_PRIOR_K = 5.0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:70 CMP_BOUND: spread = offset_k if offset_k >= CHARGE_OFFSET_MIN_K else CO
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:75 BOOLOP: if np.ndim(flux) == 0 and np.ndim(wood_c) == 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:75 GUARD_OFF: if np.ndim(flux) == 0 and np.ndim(wood_c) == 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:76 CLAMP_DROP*2: return max(min(flux, bound, room), 0.0)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:77 CLAMP_DROP*3: return np.maximum(np.minimum(np.minimum(flux, bound), room),
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:77 RETURN_DEL: return np.maximum(np.minimum(np.minimum(flux, bound), room),
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:83 RETURN_DEL: return p.coupling_phi if p.coupling_phi is not None else c_w
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:96 BOOLOP: return p.tank_coupling == TANK_COUPLING_JOINED and p.pump_in
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:96 RETURN_DEL: return p.tank_coupling == TANK_COUPLING_JOINED and p.pump_in
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:105 GUARD_OFF: if not tanks_coupled(p):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:118 BOOLOP: if p is None or not (p.two_tank_modelled and tanks_coupled(p
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:118 GUARD_OFF: if p is None or not (p.two_tank_modelled and tanks_coupled(p
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:120 GUARD_OFF: if pump_heat_kw is None or buf_c is None or wood_c is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:124 CLAMP_DROP: max(0.0, pump_heat_kw), buf_c, wood_c, p.charge_offset_space
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:136 CMP_BOUND: if ceiling_c is None or not offset_k >= CHARGE_OFFSET_MIN_K:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:136 GUARD_OFF: if ceiling_c is None or not offset_k >= CHARGE_OFFSET_MIN_K:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:138 CLAMP_DROP: return np.maximum(full_kw * (ceiling_c - temp_c) / offset_k,
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:138 RETURN_DEL: return np.maximum(full_kw * (ceiling_c - temp_c) / offset_k,
+CI PREDICT: 131 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: tests/derive_closures.sh --single tests/doc_claims.py; tests/derive_closures.sh --single tests/entities.py; tests/derive_closures.sh --single tests/features_dhw.py (CI's last recordings of the 3 took 4155 s in all)
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 3 predicted red(s) on governance / wave-script, tests / closures against 4c2abc55d1e0 -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
