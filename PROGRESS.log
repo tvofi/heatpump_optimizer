@@ -13,3 +13,4 @@
 1797621316 CKPT test moved to features_surface; proofs + scoped rerun running snapshot 10ce51286da0
 1797621799 HB alive
 1797622010 HB alive
+1797622558 CKPT merged #4347 head 10f49e53; re-running scoped + proofs snapshot 4179f7e2001c
