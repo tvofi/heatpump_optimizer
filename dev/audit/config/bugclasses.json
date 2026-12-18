@@ -5990,6 +5990,22 @@
       "doc": [
         "dev/audit/rca/r11-rca-metric-gamed.md"
       ]
+    },
+    "R11-N-unload-return": {
+      "class": "N-unload-return",
+      "level": "instance-and-class",
+      "subject": "v10.4.16 config entry left FAILED_UNLOAD by a tuple-returning on_unload lambda (scenario_offer.register_backfill_runtime)",
+      "trigger": "1 (release)",
+      "date": "2026-12-17",
+      "status": "done",
+      "parts_missing": [],
+      "process_state": "(c)",
+      "countermeasure": "faithful tests/harness.py _process_on_unload plus the _r11ul_violations census in tests/entities.py",
+      "landed": null,
+      "doc": [
+        "dev/audit/rca/R11-N-unload-return.md"
+      ],
+      "in_tree_home": "dev/audit/rca/R11-N-unload-return.md"
     }
   },
   "N-registry-leak": {
@@ -8000,6 +8016,39 @@
       "cross_round": true,
       "barriered_any": false,
       "class_rca_on_record": true
+    }
+  },
+  "N-unload-return": {
+    "kind": "production",
+    "mechanism": "An async_on_unload callback returns a truthy non-coroutine; Home Assistant schedules every truthy return as a task, raises TypeError, skips the callbacks still queued and leaves the entry FAILED_UNLOAD",
+    "rounds": [
+      11
+    ],
+    "instances": [
+      "R11 sw:custom_components/heatpump_optimizer/scenario_offer.py::register_backfill_runtime"
+    ],
+    "per_round": {
+      "R11": 1
+    },
+    "total": 1,
+    "max_per_round": 1,
+    "detector": null,
+    "barrier": "The R11 N-unload-return census in tests/entities.py (_r11ul_violations): every async_on_unload / on_unload registration in custom_components/heatpump_optimizer/ must register a sync def annotated -> None returning no value, a lambda calling one, or an HA unsubscribe factory's result; it asserts its alias preconditions and refuses its planted lambda-tuple control; tests/harness.py _process_on_unload schedules every truthy return as upstream does, so each unload test also fails on the class.",
+    "status": "barriered",
+    "nearest_existing": "N-registry-leak",
+    "mechanism_difference": "the unload runs and fails loudly on a callback's return value, rather than completing while a registry entry survives it",
+    "minted": "R11",
+    "aliases": [],
+    "rca": [
+      "R11-N-unload-return"
+    ],
+    "rules": [],
+    "rca_planned": [],
+    "trigger": {
+      "per_round": false,
+      "cross_round": false,
+      "barriered_any": true,
+      "class_rca_on_record": false
     }
   }
 }
