@@ -1,0 +1,4 @@
+gate	completed	success	2026-12-18T20:25:59Z	2026-12-18T20:27:03Z			https://github.com/tvofi/heatpump_optimizer/actions/runs/50366818537/job/155435114285
+gate	completed	failure	2026-12-18T19:05:26Z	2026-12-18T19:06:25Z			https://github.com/tvofi/heatpump_optimizer/actions/runs/50366821171/job/155385329182
+budget-raise-gate / budget-raise-gate	completed	success	2026-12-18T19:03:21Z	2026-12-18T19:04:42Z			https://github.com/tvofi/heatpump_optimizer/actions/runs/50366818537/job/155383990138
+budget-raise-gate / budget-raise-gate	completed	success	2026-12-18T19:03:08Z	2026-12-18T19:04:18Z			https://github.com/tvofi/heatpump_optimizer/actions/runs/50366821171/job/155383860061

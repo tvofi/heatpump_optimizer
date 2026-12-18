@@ -1100,7 +1100,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
 
 -- options: each role slot's picker offers the slot's domains (R11-OWNER-ROLE-SLOT-PICKERS, D12)
   ok   every role slot is rendered on some options page of some install
-  FAIL over 36 installs, every slot picker offers exactly the slot's domains  [{'heat_pump_switch_entity': (['switch'], ['climate', 'input_boolean', 'switch'])}]
+  ok   over 36 installs, every slot picker offers exactly the slot's domains
   ok   no device-class filter covers a domain that cannot carry a device class
   ok   no slot picker filter is empty or narrows to a missing device class
   ok   a device class narrows exactly the domains that can carry one
@@ -1189,7 +1189,7 @@ Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected
 RESULT flow_error_triples=75
 RESULT unrecovered_flow_error_triples=0
 
-RESULT flow_checks_covered=805/806 checks
+RESULT flow_checks_covered=806/806 checks
 RESULT step_user happy=7/7 error_branches=11/11
 RESULT step_user_sensors happy=2/2 error_branches=0/0
 RESULT step_finish_setup happy=5/5 error_branches=0/0
@@ -1237,4 +1237,5 @@ RESULT reconfigure_round_trips=1
 RESULT options_close_round_trips=1
 RESULT duplicate_aborts=1
 
-1 of 1027 checks FAILED
+ALL 1027 checks PASSED
+exit=0

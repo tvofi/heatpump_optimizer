@@ -1,0 +1,13 @@
+ .../heatpump_optimizer/config_flow.py              | 65 +++++++--------
+ dev/programme/delivery/4347.md                     |  1 +
+ docs/configuration.md                              | 34 ++++----
+ tests/config_flow_steps.py                         | 96 ++++++++++++++++++++++
+ tests/golden/claimed_drift.txt                     | 15 +---
+ tests/golden/config_flow.json                      | 90 ++++++++++----------
+ .../config_flow.py/_entity_of.BOOLOP.1cfc7b18.json |  6 ++
+ .../config_flow.py/_entity_of.BOOLOP.382e4467.json |  6 ++
+ .../config_flow.py/_entity_of.BOOLOP.9220ae54.json |  6 ++
+ .../_entity_of.GUARD_OFF.1cfc7b18.json             |  6 ++
+ .../_entity_of.GUARD_OFF.f46cba29.json             |  6 --
+ tests/structure_budgets.json                       |  4 +-
+ 12 files changed, 219 insertions(+), 116 deletions(-)
