@@ -1,0 +1,20 @@
+M1 plain nproc: KILLED
+    FAIL the coverage lanes' queue runs each script once, longest-timed unit first  [4 lanes, floor FAIL: executions {'doc_claims': 1, 'features_plan': 1, 'features_surface': 1, 'features_inputs': 1, 'plan_view': 1, 'features_model': 1, 'features_actuation': 1, 'features_cycle': 1, 'entities': 1, 'boost
+M2 sort by plan position only: KILLED
+    FAIL the coverage lanes' queue runs each script once, longest-timed unit first  [4 lanes, floor FAIL: executions {'features_plan': 1, 'features_surface': 1, 'features_model': 1, 'features_inputs': 1, 'features_actuation': 1, 'features_cycle': 1, 'entities': 1, 'block_duty': 1, 'boost_duration': 1, '
+M3 no plan_view+doc_claims unit: KILLED
+    FAIL the coverage lanes' queue runs each script once, longest-timed unit first  [4 lanes, floor FAIL: executions {'plan_view': 1, 'features_plan': 1, 'features_surface': 1, 'features_inputs': 1, 'features_model': 1, 'features_actuation': 1, 'features_cycle': 1, 'entities': 1, 'block_duty': 1, 'boost
+M4 delete walls.tsv writer: SURVIVED
+M5 drop reused walls carry: SURVIVED
+M6 non-atomic claim (cp): KILLED
+M7 untimed before timed: KILLED
+    FAIL the coverage lanes' queue runs each script once, longest-timed unit first  [4 lanes, floor FAIL: executions {'features_plan': 1, 'features_surface': 1, 'features_inputs': 1, 'features_model': 1, 'features_actuation': 1, 'features_cycle': 1, 'block_duty': 1, 'entities': 1, 'boost_duration': 1, '
+M8 serial when lanes>1 ignored queue (lanes forced 1): KILLED
+    FAIL the coverage lanes' queue runs each script once, longest-timed unit first  [4 lanes, floor FAIL: executions {'features_plan': 1, 'features_surface': 1, 'features_inputs': 1, 'features_model': 1, 'features_actuation': 1, 'features_cycle': 1, 'entities': 1, 'block_duty': 1, 'boost_duration': 1, '
+M7 untimed before timed: KILLED
+    FAIL the coverage lanes' queue runs each script once, longest-timed unit first  [4 lanes, floor FAIL: executions {'features_plan': 1, 'features_inputs': 1, 'features_surface': 1, 'features_model': 1, 'features_cycle': 1, 'features_actuation': 1, 'entities'
+M8 serial when lanes>1 ignored queue (lanes forced 1): KILLED
+    FAIL the coverage lanes' queue runs each script once, longest-timed unit first  [4 lanes, floor FAIL: executions {'features_plan': 1, 'features_surface': 1, 'features_inputs': 1, 'features_model': 1, 'features_actuation': 1, 'features_cycle': 1, 'entities'
+M9 lane failure ignored: SURVIVED
+M10 wait rc ignored: SURVIVED
+M6 (cp instead of mv): the lanes never drain the queue; the stage loops until killed (harness subprocess hung; killed by PID). Read as killed: entities.py's 180 s timeout would fire.
