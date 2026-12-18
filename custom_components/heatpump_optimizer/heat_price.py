@@ -84,11 +84,13 @@ def derated_cops(cops: list[float], partload: Sequence[float]) -> list[float]:
     return [c * f for c, f in zip(cops, partload, strict=False)] + cops[len(partload):]
 
 
-def _heat_cops(cops: Any, draws: Any, thermal_params: Any, partload_at: Any) -> list[float]:
-    cops = list(cops or ())
+def _heat_cops(
+    cops: Sequence[float] | None, draws: Sequence[object] | None, thermal_params: Any, partload_at: Any,
+) -> list[float]:
+    out = list(cops or ())
     if partload_at is None:
-        return cops
-    return derated_cops(cops, [float(partload_at(thermal_params, finite_float(p, 0.0))) for p in draws or ()])
+        return out
+    return derated_cops(out, [float(partload_at(thermal_params, finite_float(p, 0.0))) for p in draws or ()])
 
 
 def space_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:
