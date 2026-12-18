@@ -416,6 +416,8 @@ _BUCKET = "a bucket's value and its sample count are one entry: an unreadable ha
 _UNMEASURED = "an earlier release's COP watch, no sample of it measured: the loader reads only the _measured keys"
 _READING = "the measurement is one reading: an unreadable time, COP or tank temperature drops it whole"
 _FLOW_STATE = "the bias and its sample count are one estimator state: an unreadable half restarts the learner"
+_CHARGE_SAMPLE = Domain("real", 0.0, FLOW_SUPPLY_MAX_C,
+                        whole="a charging offset's window is one median: an unreadable sample empties it to the prior")
 #: ``debugger._repair`` keeps a stored cycle row whole or drops it: one bad
 #: cell leaves a row no single cycle wrote.
 _CYCLE_ROW = "a row with a cell outside its domain is dropped whole (debugger._repair)"
@@ -492,6 +494,11 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # no estimate, so an unreadable half restarts the inert learner.
         "flow_bias/bias_k": Domain("real", -FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C, whole=_FLOW_STATE),
         "flow_bias/samples": _COUNT._replace(whole=_FLOW_STATE),
+        # The charging offsets' windows (supply over the store, K), written only once sampled.
+        "flow_bias/charge_space": _ABSENT, "flow_bias/charge_space/#": _CHARGE_SAMPLE,
+        "flow_bias/charge_dhw": _ABSENT, "flow_bias/charge_dhw/#": _CHARGE_SAMPLE,
+        "flow_bias/coupling": _ABSENT, "flow_bias/coupling/#": Domain(
+            "real", 0.0, 1.0, whole="the coupling share's window is one median: an unreadable sample empties it to the prior"),
         "updated_at": _AT,
     },
     "price_model": {
@@ -689,6 +696,16 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     },
     # slab_keep.py: the last slab estimate and the instant it held (#4239).
     "slab_state": {"slab_c": _R, "at": _AT},
+    # room_source.py: decayed stored mass heat and ignition clocks per slot (#4244).
+    "room_source": {
+        **{f"{s}/{k}": v for s in ("a", "b") for k, v in {
+            "stored_kwh": Domain("real", 0.0, 500.0),
+            "core_lead_kwh": Domain("real", 0.0, 500.0),
+            "firing_since": _AT0,
+            "ignition_surface_c": Domain("real", -20.0, 300.0, null=True),
+            "at": _AT._replace(whole="bad room-source timestamp drops the slot's decayed charge"),
+        }.items()},
+    },
     # room_history.py: comma-joined centi-unit columns, one per room and field and
     # one per house field; ``room_history.loaded`` checks each cell's range and length.
     "room_history": {

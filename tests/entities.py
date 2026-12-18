@@ -1718,6 +1718,7 @@ _walked_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
+    _boost_mod._room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
 # R11-DOCS-TRUTH-AUDIT: the census is store.DOMAINS, the registry each store's
 # load is checked against, not the walk above, which reaches only the stores the
@@ -4046,6 +4047,8 @@ def _p2_registry(sources):
                      "probe presence, not the hot-water fact",
                  "coordinator.py::HeatPumpOptimizerCoordinator._dhw_probe_temperature":
                      "probe presence",
+                 "coordinator.py::_fold_flow_lift":
+                     "probe presence, not the hot-water fact: the charging sample needs a tank reading",
                  "topology.py::rank_sensor_gaps": "probe presence",
                  "services.py::handle_set_thermal_params": "service data write",
                  "services.py::handle_apply_topology": "service data write",
@@ -4355,6 +4358,9 @@ def _p2_registry(sources):
                      "measured power: below it the ratio is noise, whatever the plan says",
                  "freq_control.py::FrequencyMap.observe":
                      "the frequency map's own no-evidence floor on a METERED draw",
+                 "room_source.py::_is_releasing":
+                     "room-source release floor (50 W) gating freeze and occupancy "
+                     "evidence of room-side heaters, not a heat-pump channel draw",
              }),
         # D7-s2-01 (R10-FREQ-DEFROST): a defrost interval is not the
         # compressor's own evidence -- the meter reads the cycle the pump runs
@@ -8411,6 +8417,10 @@ _MODE_BOUND = (
     "a control write target bound to the control mode chosen beside it on "
     "its options page, which assign_entity cannot set"
 )
+_ROOM_SIDE = (
+    "a room-side heat source outside the hydronic loop: no drawn place on "
+    "any catalog layout; its card is part 2 of #4244"
+)
 _UNPUBLISHED_ROLES = {
     const.CONF_PRICE_ENTITY: _TARIFF,
     const.CONF_GRID_FEE_ENTITY: _TARIFF,
@@ -8444,6 +8454,12 @@ _UNPUBLISHED_ROLES = {
     const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: _FANOUT,
     const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: _FANOUT,
     const.CONF_INDOOR_HUMIDITY_ENTITY: _FANOUT,
+    const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_A_POWER_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_B_FLAG_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_B_POWER_ENTITY: _ROOM_SIDE,
+    const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: _ROOM_SIDE,
 }
 _role_pickers = {
     row.key
@@ -49514,6 +49530,8 @@ _R11_CL_REGISTRY = {
     ('boost.py', '_restore_settle'): ('non_parameter', 'restores a boost settle from its store; learns no parameter'),
     ('boost.py', 'learning_freeze'): ('non_parameter', 'predicate returning boost freeze reason; updates no learned parameter'),
     ('boost.py', 'persist'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('boost.py', 'persist_room_source'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('room_source.py', 'observe_cycle'): ('non_parameter', 'advances the room-source slots\' stored-energy estimate from this cycle\'s readings; learns no physical parameter'),
     ('boost.py', 'set_hybrid_source'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('button.py', 'ForceOptimizationButton.async_press'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
@@ -49605,7 +49623,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
-    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split)', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
     ('coordinator.py', '_learned_pair'): ('non_parameter', 'stored parameter dict reader; updates no model parameter'),
     ('coordinator.py', '_observe_heat_energy'): ('non_parameter', 'HeatEnergyMeter cycle recorder feeding attribution upstream of learners'),
@@ -49676,6 +49694,13 @@ _R11_CL_REGISTRY = {
     ('fabric_learning.py', 'fold_internal_gains'): ('guarded', ('np.isfinite(y)', 'capacity <= 1e-06'), 'features.py', 'fold_internal_gains'),
     ('fabric_learning.py', 'learned_zone_temperature'): ('non_parameter', 'zone baseline temperature state selector; learns no parameter'),
     ('fault_log.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('flow_lift.py', 'ChargeOffset.observe'): ('guarded', ('np.isfinite(supply)', 'supply > returned', 'CHARGE_CEILING_BAND_K'), 'features_model.py', 'ChargeOffset'),
+    ('flow_lift.py', 'ChargeOffset.restore'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('flow_lift.py', 'FlowCurveBias.fold_charge'): ('guarded', ('dhw_share <= share_limit', 'supply > buffer_c', 'supply > tank_c'), 'features_model.py', 'fold_charge'),
+    ('flow_lift.py', 'CouplingShare.advance_wood'): ('guarded', ('COUPLING_ANCHOR_MAX_H',), 'features_model.py', 'advance_wood'),
+    ('flow_lift.py', 'CouplingShare.observe_share'): ('guarded', ('np.isfinite(sample)',), 'features_model.py', 'observe_share'),
+    ('flow_lift.py', 'CouplingShare.restore'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('flow_lift.py', 'FlowCurveBias.fold_coupling'): ('guarded', ('dhw_share > share_limit', 'detector.heating()'), 'features_model.py', 'fold_coupling'),
     ('flow_lift.py', 'FlowCurveBias.observe'): ('guarded', ('FLOW_SUPPLY_MAX_C', 'np.isfinite(measured_supply)'), 'features.py', 'FlowCurveBias'),
     ('flow_lift.py', 'FlowCurveBias.observe_cop'): ('guarded', ('elec_kwh',), 'features.py', 'observe_cop'),
     ('flow_lift.py', 'FlowCurveBias.observe_temps'): ('non_parameter', 'single-cycle supply/heat snapshot setter; bias learning is in FlowCurveBias.observe'),

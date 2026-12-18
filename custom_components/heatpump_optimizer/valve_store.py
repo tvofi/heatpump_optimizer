@@ -16,6 +16,10 @@ from typing import TYPE_CHECKING, Any, Callable, NamedTuple, cast
 import numpy as np
 
 from . import mixing_valve
+from .const import (
+    CONF_PUMP_INLET, CONF_TANK_COUPLING, PUMP_INLET_JOINING_PIPE, PUMP_INLETS, TANK_COUPLING_JOINED, TANK_COUPLINGS,
+    TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP,
+)
 
 if TYPE_CHECKING:
     from .thermal_model import ThermalModel, ThermalParameters, ThermalState
@@ -26,6 +30,112 @@ def buffer_capacity(p: ThermalParameters) -> float:
     c_buf = p.buffer_tank_thermal_mass
     return 0.04 if c_buf < 1e-6 else c_buf
 
+
+
+#: A charging offset below this, kelvin, prices the store itself: a learner
+#: with no evidence, or an install with no supply probe, reads 0 and every
+#: price is the one before the outlet law existed (R11-OWNER-TWO-TANK-COUPLING-COP).
+CHARGE_OFFSET_MIN_K = 0.5
+
+
+def charging_outlet_c(store_c: Any, offset_k: float, ceiling_c: float | None = None) -> Any:
+    """The pump's outlet while it charges a store at ``store_c``, degC:
+    the store plus the charging offset, never above the pump's maximum
+    outlet where one is configured. Elementwise, so the batch twin's rows
+    take the scalar step's own float."""
+    if not offset_k >= CHARGE_OFFSET_MIN_K:
+        return store_c
+    outlet = store_c + offset_k
+    return outlet if ceiling_c is None else np.minimum(outlet, ceiling_c)
+
+
+#: The pump's charging spread, kelvin, where no offset is learned: the
+#: coupling flux's divisor while the tanks are joined, never 0 (the space
+#: offset's documented prior, ``flow_lift.charge_offset_priors``).
+COUPLING_SPREAD_PRIOR_K = 5.0
+
+
+def coupling_flux_kw(
+    pump_heat_kw: Any, buf_c: Any, wood_c: Any, offset_k: float, phi: float,
+    capacities_kwh_k: tuple[float, float], dt_hours: float, ceiling_c: float | None = None,
+) -> Any:
+    """Heat the pump's flow carries from the buffer side into the wood tank
+    through the joining pipes, kW (R11-OWNER-TWO-TANK-COUPLING-COP).
+
+    ``phi`` of the pump's flow, ``pump_heat_kw / spread``, crosses at the
+    outlet's lead over the wood tank. It is never negative and never above
+    the wood tank's ceiling. In one step it never passes the two tanks'
+    equilibrium (``C_eq = C_buf C_w / (C_buf + C_w)``). Elementwise for the batch twin."""
+    c_buf, c_w = capacities_kwh_k
+    spread = offset_k if offset_k >= CHARGE_OFFSET_MIN_K else COUPLING_SPREAD_PRIOR_K
+    lead = charging_outlet_c(buf_c, offset_k, ceiling_c) - wood_c
+    flux = phi * (pump_heat_kw / spread) * lead
+    bound = c_buf * c_w / (c_buf + c_w) * lead / dt_hours
+    room = (WOOD_TANK_MAX_TEMP - wood_c) * c_w / dt_hours
+    if np.ndim(flux) == 0 and np.ndim(wood_c) == 0:
+        return max(min(flux, bound, room), 0.0)
+    return np.maximum(np.minimum(np.minimum(flux, bound), room), 0.0)
+
+
+def coupling_phi(p: ThermalParameters, c_buf: float, c_w: float) -> float:
+    """The coupling's share: the learned one, else the wood tank's share of
+    the two tanks' capacity."""
+    return p.coupling_phi if p.coupling_phi is not None else c_w / (c_buf + c_w)
+
+
+#: The setup tab's two-tank plumbing answers: each option key apply_topology
+#: stores, with the values it accepts, for this one layout only.
+PLUMBING_LAYOUT = TOPOLOGY_TWO_TANK_4WAY
+PLUMBING_ANSWERS: dict[str, tuple[str, ...]] = {CONF_TANK_COUPLING: TANK_COUPLINGS, CONF_PUMP_INLET: PUMP_INLETS}
+
+
+def tanks_coupled(p: ThermalParameters) -> bool:
+    """The tanks joined top and bottom with the pump's inlet on the bottom
+    pipe, so its flow charges the wood tank too; any other answer, or none,
+    is separate tanks."""
+    return p.tank_coupling == TANK_COUPLING_JOINED and p.pump_inlet == PUMP_INLET_JOINING_PIPE
+
+
+def two_tank_coupling_kw(
+    p: ThermalParameters, pump_heat_kw: Any, buf_c: Any, wood_c: Any,
+    capacities_kwh_k: tuple[float, float], dt_hours: float,
+) -> Any | None:
+    """This step's coupling flux for the configured plumbing, kW; None for
+    separate tanks, so their rates keep the floats from before the term."""
+    if not tanks_coupled(p):
+        return None
+    return coupling_flux_kw(
+        pump_heat_kw, buf_c, wood_c, p.charge_offset_space_k, coupling_phi(p, *capacities_kwh_k),
+        capacities_kwh_k, dt_hours, p.pump_max_outlet_c)
+
+
+def wood_coupling_kw(
+    p: ThermalParameters | None, pump_heat_kw: float | None, buf_c: float | None, wood_c: float | None,
+    dt_hours: float,
+) -> float | None:
+    """The measured plant's coupling flux, kW, for the wood ledger: None
+    unless the two-tank model runs with joined tanks and every reading is known."""
+    if p is None or not (p.two_tank_modelled and tanks_coupled(p)):
+        return None
+    if pump_heat_kw is None or buf_c is None or wood_c is None:
+        return None
+    caps = (buffer_capacity(p), p.wood_tank_thermal_mass)
+    return float(coupling_flux_kw(
+        max(0.0, pump_heat_kw), buf_c, wood_c, p.charge_offset_space_k, coupling_phi(p, *caps), caps, dt_hours,
+        p.pump_max_outlet_c))
+
+
+def dhw_heat_cap_kw(full_kw: Any, temp_c: Any, offset_k: float, ceiling_c: float | None) -> Any | None:
+    """The most heat a hot-water charge puts into a tank at ``temp_c``, kW.
+
+    A heat exchanger of conductance ``full_kw / offset_k`` (the pump's full
+    heat across its charging offset) between the tank and an outlet held at
+    the ceiling: the charge slows above ``ceiling - offset`` and stops at the
+    ceiling. ``full_kw`` may be the heat per unit of COP, which the taper
+    scales alike. ``None`` with no ceiling or no offset: nothing tapers."""
+    if ceiling_c is None or not offset_k >= CHARGE_OFFSET_MIN_K:
+        return None
+    return np.maximum(full_kw * (ceiling_c - temp_c) / offset_k, 0.0)
 
 
 def valve_ua(p: ThermalParameters) -> float:
@@ -41,6 +151,7 @@ def valve_flow_set(
     p: ThermalParameters, valve_target: float | None, outdoor_temp: float,
     heat_loss_coefficient: float, emitter_ua: float,
     lower_heat_loss_coefficient: float = 0.0,
+    room_heat_kw: tuple[float, float] | None = None,
 ) -> float:
     """The flow temperature the valve regulates to this step. A per-step
     ``valve_target`` (how a commanded valve holds its charge) beats the
@@ -59,8 +170,12 @@ def valve_flow_set(
         k_slab = p.slab_heat_transfer_floored
         emitter_ua = emitter_ua * k_slab / (emitter_ua + k_slab)
         free_heat_kw = p.internal_gains
+        if room_heat_kw is not None:
+            free_heat_kw += room_heat_kw[0] + room_heat_kw[1]
     elif p.slab_fed_direct:
         heat_loss_coefficient += lower_heat_loss_coefficient
+        if room_heat_kw is not None:
+            free_heat_kw = room_heat_kw[0] + room_heat_kw[1]
     else:
         r, c, k_slab = p.upper_floor_area_ratio, p.inter_zone_transfer, p.slab_heat_transfer_floored
         ua_rad = p.radiator_power_fraction * emitter_ua
@@ -70,6 +185,8 @@ def valve_flow_set(
         w_lower = r * c + (1.0 - r) * (ua_rad + heat_loss_coefficient + c)
         w_sum = w_upper + w_lower
         free_heat_kw = (w_upper * r + w_lower * (1.0 - r)) * p.internal_gains / w_sum
+        if room_heat_kw is not None:
+            free_heat_kw += (w_upper * room_heat_kw[0] + w_lower * room_heat_kw[1]) / w_sum
         emitter_ua = (w_upper * ua_rad + w_lower * ua_slab) / w_sum
         heat_loss_coefficient = (
             w_upper * heat_loss_coefficient + w_lower * lower_heat_loss_coefficient) / w_sum
@@ -103,6 +220,7 @@ def single_valve_rates(
     p: ThermalParameters, T_buf: Any, T_slab: Any, thermal_power: Any,
     outdoor_temp: float, u_eff: float, valve_target: float | None,
     dt_hours: float, source: SourceStep | None = None, *, emitter_factor: float = 1.0,
+    room_heat_kw: tuple[float, float] | None = None,
 ) -> tuple[Any, Any, Any, Any]:
     """The single-zone tank behind a valve: (slab delivery kW, dT_buf K/h,
     refused kW, second-source kW), floats or batch arrays through one
@@ -116,7 +234,7 @@ def single_valve_rates(
     """
     ua = valve_ua(p)
     c_buf = buffer_capacity(p)
-    flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua)
+    flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua, room_heat_kw=room_heat_kw)
     q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
         T_buf - p.buffer_room_temp
     )
@@ -237,7 +355,7 @@ def valve_top_equilibrium(
     def rates(x: np.ndarray) -> np.ndarray:
         return np.array(model._two_zone_rates(
             x[0], x[1], x[2], outdoor_temp, ua_rad * (t_rad - x[0]),
-            ua_floor * (t_floor - x[2]), u_upper, u_lower, solar_radiation, None))
+            ua_floor * (t_floor - x[2]), (u_upper, u_lower), solar_radiation, None))
 
     x0 = np.array([state.upper_floor_temperature, state.lower_floor_temperature, state.slab_temperature])
     at_x0 = rates(x0)
@@ -505,13 +623,14 @@ def two_tank_active(p: ThermalParameters, state: ThermalState) -> bool:
 
 def two_zone_flow_set(
     p: ThermalParameters, valve_target: float | None, outdoor_temp: float, zone_loss: tuple[float, float],
+    room_heat_kw: tuple[float, float] | None = None,
 ) -> Any:
     """The curve the two-zone valve holds this step, which the store law and
     the source's lift both read. The plan lowers it between charging and the
     price peak so the tank keeps its heat for when it is worth most, which a
     fixed target physically cannot do."""
     ua_rad, ua_floor = two_zone_uas(p)
-    return valve_flow_set(p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1])
+    return valve_flow_set(p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1], room_heat_kw)
 
 
 def lift_delivery(

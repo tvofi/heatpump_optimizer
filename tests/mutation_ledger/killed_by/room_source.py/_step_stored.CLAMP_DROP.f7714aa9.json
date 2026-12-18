@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:_step_stored CLAMP_DROP f7714aa9",
+  "killed_by": "tests/features_surface.py",
+  "old": "            rise = max(0.0, surf_val - (room_temp if ignition_surf is None else ignition_surf))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`rise = (0.0)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

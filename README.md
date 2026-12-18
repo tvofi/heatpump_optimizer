@@ -402,7 +402,7 @@ things are left behind on purpose, because deleting them is your call:
   removal: a heat-curve entity is the one exception, written back when the
   integration unloads (0 for an offset, the value it held before the first
   write for a stored parameter).
-- **The learned state.** Every entry keeps its learners and ledgers in 21 files under `.storage/`
+- **The learned state.** Every entry keeps its learners and ledgers in 22 files under `.storage/`
   in your configuration directory, and Home Assistant does not delete an
   integration's store files with the entry:
   `heatpump_optimizer_<entry id>_thermal_learning`,
@@ -434,6 +434,8 @@ things are left behind on purpose, because deleting them is your call:
   estimate),
   `heatpump_optimizer_<entry id>_room_history` (14 days of room temperatures,
   written only with room sensors configured),
+  `heatpump_optimizer_<entry id>_room_source` (written only when a stored room
+  heat source is configured),
   `heatpump_optimizer_<entry id>_fault_log` (the heat pump's faults, written
   only with a fault sensor configured) and
   `heatpump_optimizer_<entry id>_debug` (the debug collector's week of records,
