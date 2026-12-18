@@ -5,3 +5,4 @@
 1797570261 CKPT stress alone at head a2d5603c+D6: 68.73x FAIL; base control running snapshot 9425b856a89d
 1797570662 HB alive
 1797571266 HB alive
+1797571582 DONE handoff 1d8b636bb4: D6 register regenerated; stress red is main's (base 69.64x vs head 68.73x)
