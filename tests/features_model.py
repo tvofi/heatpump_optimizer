@@ -4785,12 +4785,12 @@ R.check(
     repr(_p6_flip),
 )
 
-# carry 2: the chart's hot-water heat price is dhw_cop derated at the hot-water
-# draw alone, as dhw_charges prices a level. dhw_cop 2.0, 3 kW of hot water on
-# steps 1 and 2: partload_factor at 1-5 kW and derate 0.2 is 0.9 there, 1 on the
-# undrawn steps. Pinned by value: 1.20 / 1.8 = 0.667, 0.30 / 1.8 = 0.167; at
-# derate 0 every step is the bare price (null control), and a plan with no
-# hot-water COP publishes none.
+# Carry 2. The chart's hot-water heat price is dhw_cop derated at the hot-water
+# draw alone, as dhw_charges prices a level. The fixture: dhw_cop 2.0 and 3 kW
+# of hot water on steps 1 and 2. The factor at 1-5 kW and derate 0.2 is 0.9
+# there and 1 on the undrawn steps. Pinned by value: 1.20 / 1.8 = 0.667 and
+# 0.30 / 1.8 = 0.167. At derate 0 every step is the bare price (null control).
+# A plan with no hot-water COP publishes none.
 _p6_dhw = {
     _der: [r.get("heat_price") for r in ((_p6_data("manual", _der, [0.0, 3.0, 3.0, 0.0], False, [2.0] * 4)
                                           .get("dhw_plan") or {}).get("forecast") or [])]
