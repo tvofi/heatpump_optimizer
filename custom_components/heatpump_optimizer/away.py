@@ -25,6 +25,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any, Protocol
 
+import numpy as np
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
@@ -387,21 +388,24 @@ def _setback_fields(opt_config: _SetbackConfig, state: AwayState | None) -> dict
 
 def delivered_floor_c(
     opt_config: OptimizationConfig, state: AwayState | None, when: datetime,
-    holidays: frozenset[date], mold_floor_c: float | None,
+    holidays: frozenset[date], outdoor_c: float | None,
+    mold_series: Callable[[np.ndarray], np.ndarray | None],
 ) -> float:
     """The comfort floor the space pump's and the power guard's rails hold at
     ``when``, °C: the configured minimum, lowered only by a setback the solve
     delivers -- away's (``solve_bands``) or a holiday date's saved target
-    below it (``OptimizationConfig.holiday_setback``) -- and never below
-    ``mold_floor_c``, the mold guard's floor now (None: no guard; +inf:
-    unknowable, so nothing is lowered). Economy's and an open window's
+    below it (``OptimizationConfig.holiday_setback``) -- and never below the
+    mold guard's floor at ``outdoor_c`` (``mold_series``; None: no guard). An
+    unknown outdoor reading lowers nothing; economy's and an open window's
     widening stay inside the solve."""
+    if outdoor_c is None:
+        return opt_config.min_temp
     config = replace(opt_config, **_setback_fields(opt_config, state), holiday_dates=holidays)
     floor = config.min_temp
     if (setback := config.holiday_setback(when.hour + when.minute / 60.0, when)) is not None:
         floor = min(floor, setback)
-    if mold_floor_c is not None:
-        floor = max(floor, mold_floor_c)
+    if (mold := mold_series(np.array([float(outdoor_c)]))) is not None:
+        floor = max(floor, float(mold[0]))
     return min(floor, opt_config.min_temp)
 
 

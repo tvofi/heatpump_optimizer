@@ -5708,11 +5708,11 @@ def _srr_pin_setback(setback):
 def _srr_pin_mold(setback):
     """A mold floor of 18.5 under ``setback`` keeps both rails on an 18.0 room
     (the setback never reads below it), one at 17.0 lowers them to the setback;
-    a mold guard with the outdoor reading unknown lowers nothing."""
+    an unknown outdoor reading, which prices no mold floor, lowers nothing."""
     return all(
         _srr_rails(setback, two_zone=tz, mold=18.5) == (True, _ACT_SPACE_ON)
         and _srr_rails(setback, two_zone=tz, mold=17.0) == (False, _SRR_OFF)
-        and _srr_rails(setback, two_zone=tz, mold=17.0, outdoor=None)[0] is True
+        and _srr_rails(setback, two_zone=tz, outdoor=None)[0] is True
         for tz in (False, True))
 
 

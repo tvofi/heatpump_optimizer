@@ -8614,11 +8614,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _delivered_floor(self, now: datetime) -> float:
         """The floor the space-pump and power-guard rails hold now (``away.delivered_floor_c``)."""
         ctx = getattr(self, "_ctx", self)
-        outdoor = ctx._current_state.outdoor_temperature
-        mold = (np.array([np.inf]) if ctx._config.mold_guard_enabled else None) if outdoor is None else (
-            self._mold_floor_series(np.array([float(outdoor)])))
         return away_mode.delivered_floor_c(ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
-            self.hass, ctx._config.holiday_calendar_entity, now), None if mold is None else float(mold[0]))
+            self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature,
+            self._mold_floor_series)
     async def _async_peak_guard_transition(self) -> None:
         """Actuate one suppression transition — and only transitions.
 
