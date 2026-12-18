@@ -18748,6 +18748,16 @@ R.check(
     and _hs_drops(_hs_cfg(False), _hs_np.array([4.0]), [datetime(2026, 12, 25, 4, 0)], None) is None,
     f"{_hs_drop}",
 )
+# A holiday target above the floor leaves it: a 21 C holiday day at noon keeps
+# the 19.5 floor, never raises it to the target.
+_hs_warm = _HsCfg(min_temp=19.5, max_temp=23.0, holiday_comfort_day=21.0, holiday_dates=_HS_HOL)
+_hs_warm_b = _hs_warm.get_temp_bounds(12.0, when=datetime(2026, 12, 25, 12, 0))
+R.check(
+    "a holiday target above the floor leaves the floor: (19.5, 23.0) at a 21 C holiday noon "
+    "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    _hs_warm_b == (19.5, 23.0),
+    f"{_hs_warm_b}",
+)
 # The curve learner's comfort evidence reads the floor the solve held at that
 # instant: 18 at a holiday 04:00, so a delivered setback is no comfort miss;
 # 19.0 at 04:00 on a working day (null control).
