@@ -8,8 +8,8 @@ request may touch and how it is reviewed.
 
 The shape is a thin Home Assistant layer wrapped around a much larger core that
 knows nothing about Home Assistant: fewer than half of the modules import the
-`homeassistant` package at module level, one more touches it inside a single
-function, and the rest take numbers in and give numbers back. The glue reads
+`homeassistant` package at module level, and the rest take numbers in and give
+numbers back. The glue reads
 entity states, writes actuators and persists learned state. Keeping those two
 apart is what lets the model and the optimizer be driven directly by the test
 suite, with no Home Assistant running.
@@ -302,7 +302,8 @@ custom_components/heatpump_optimizer/
 ├── binary_sensor.py      # Away Mode, External Heat Source, Input Problem,
 │                         #   Mold Floor Breach, Open Window Detected,
 │                         #   Wood Cheaper Than Heat Pump
-├── button.py             # Optimize now, run identification, reset comfort
+├── button.py             # Optimize now, run identification, arm the
+│                         #   power-response sweep, reset comfort
 │                         #   weight, reset heat loss, diagnose last interval;
 │                         #   finalize the debug collection while that option
 │                         #   is on
