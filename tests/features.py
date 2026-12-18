@@ -50617,6 +50617,7 @@ _wf_result = _WfOR(
     outdoor_temps=[-5.0],
     dhw_power_schedule=[0.0],
     dhw_temp_trajectory=[50.0, 50.0],
+    space_cop=[3.0],  # the solve's, which the wood advisor prices (#4001)
 )
 _wf_ready_coord = HeatPumpOptimizerCoordinator(
     FakeHass(),
@@ -50663,7 +50664,7 @@ def _wf_windows_at(zone):
         optimal_setpoints=[21.0, 21.0],
         outdoor_temps=[-5.0, -5.0],
         dhw_power_schedule=[0.0, 0.0],
-        dhw_temp_trajectory=[50.0] * 3,
+        dhw_temp_trajectory=[50.0] * 3, space_cop=[3.0, 3.0],
     )
     _real_zone = _dt_wf.DEFAULT_TIME_ZONE
     try:
@@ -50711,7 +50712,7 @@ R.check(
 # same plan at derate 0 counts no cheaper step.
 _wf_tp = _wf_ready_coord._thermal_params
 _wf_sek = _wf_pub["wood_fuel"]["sek_per_kwh"]
-_wf_cop = float(_wf_ready_coord._thermal_model.compute_cop(-5.0))
+_wf_cop = _wf_result.space_cop[0]
 _wf_ready_coord._optimization_result = _wf_replace(
     _wf_result, prices=[0.98 * _wf_sek * _wf_cop],
     power_schedule=[_wf_tp.max_electrical_power])
@@ -50747,6 +50748,7 @@ _wf_idle = _WfOR(
     outdoor_temps=[-5.0],
     dhw_power_schedule=[0.0],
     dhw_temp_trajectory=[50.0, 50.0],
+    space_cop=[3.0],
 )
 _wf_ready_coord._optimization_result = _wf_idle
 try:
@@ -50839,13 +50841,12 @@ _wf_probe_coord = _WfNS(
     _external_heat=ExternalHeatDetector(),
     _opt_config=_WfNS(min_temp=19.0, dt_hours=1.0),
     _thermal_params=_WfNS(two_tank_modelled=False),
-    _thermal_model=_WfNS(compute_cop=lambda _t: 3.0),
     _current_state=_WfNS(wood_tank_temperature=34.2),
 )
 _wf_probe_result = _WfNS(
     timestamps=_wf_stamps,
     prices=_wf_cheap_night,
-    outdoor_temps=[0.0] * 48,
+    space_cop=[3.0] * 48,
     power_schedule=[0.0] * 48,
     dhw_power_schedule=[0.0] * 48,
     heat_pump_on_schedule=[False] * 48,
@@ -50855,7 +50856,6 @@ _wf_from_probes = _wf_from_coord(
     external_heat=_wf_probe_coord._external_heat,
     opt_config=_wf_probe_coord._opt_config,
     thermal_params=_wf_probe_coord._thermal_params,
-    thermal_model=_wf_probe_coord._thermal_model,
     current_state=_wf_probe_coord._current_state,
     result=_wf_probe_result,
     local_tz=_tz_wf.utc,
@@ -50871,7 +50871,6 @@ _wf_from_empty = _wf_from_coord(
     external_heat=_wf_probe_coord._external_heat,
     opt_config=_wf_probe_coord._opt_config,
     thermal_params=_wf_probe_coord._thermal_params,
-    thermal_model=_wf_probe_coord._thermal_model,
     current_state=_wf_probe_coord._current_state,
     result=_wf_probe_result,
     local_tz=_tz_wf.utc,
@@ -60011,22 +60010,7 @@ R.check(
 )
 
 
-# -- _cops and wood_sek_per_kwh --------------------------------------------
-def _g8_cop_at(temp):
-    if temp < -10.0:
-        raise ValueError("below the curve")
-    return 3.0 + temp / 10.0
-
-
-_g8_cops = _g8_wf._cops([0.0, 5.0, None, -20.0, "warm"], _g8_cop_at)
-R.check(
-    "a COP the curve cannot produce becomes zero, per step, not per plan",
-    _g8_cops == [3.0, 3.5, 0.0, 0.0, 3.0],
-    f"{_g8_cops!r} from [0, 5, None, -20, 'warm'] -- the None step and the "
-    "step the curve raises on both read 0.0, which prices the heat pump out "
-    "of that hour rather than out of the whole plan; 'warm' coerces to 0 °C "
-    "through `_force_float`, which is the same choice one level down",
-)
+# -- wood_sek_per_kwh --------------------------------------------------------
 _g8_wsek = _g8_wf.wood_sek_per_kwh(1200.0, "birch", "packed", 75.0)
 _g8_wsek_zero = _t6_call(_g8_wf.wood_sek_per_kwh, 1200.0, "birch", "packed", 0.0)
 R.check(

@@ -4941,7 +4941,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return values[index] if values and index < len(values) else fill
 
         source_field = hybrid_source.step_price_field(getattr(_ctx_of(self), "_config", None), hybrid_source.flags_of(self), getattr(self, "hass", None), entry_reader, dt_util.utcnow, cooling=cooling)
-        space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (heat_price.space_heat_cops(result, _ctx_of(self)._thermal_params, partload_factor), result.dhw_cop))
+        space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (cops(result, _ctx_of(self)._thermal_params, partload_factor) for cops in (heat_price.space_heat_cops, heat_price.dhw_heat_cops)))
         space_forecast: list[SpaceForecastStep] = [
             {
                 "t": timestamps[i].isoformat(),
@@ -8064,7 +8064,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         data["insight"], data["freq_control"], data["currency"] = self._insight_view(), self._freq_view(), self.currency
         data["wood_fuel"] = wood_fuel_from_parts(
             ctx._config, external_heat=self._external_heat, opt_config=ctx._opt_config, thermal_params=ctx._thermal_params,
-            thermal_model=self._thermal_model, current_state=ctx._current_state, result=result,
+            current_state=ctx._current_state, result=result,
             local_tz=dt_util.DEFAULT_TIME_ZONE, partload_at=partload_factor,
         )
         if (room_view := room_source.view(room_source.states_for(self), ctx._config)) is not None:
