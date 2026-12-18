@@ -6895,6 +6895,14 @@ _tc_w3, _tc_err3 = _tc_apply("two_tank_4way", {}, options={"topology_layout": "t
 R.check("(g) null control: a save naming no plumbing answer writes no plumbing key; the model reads separate tanks",
         _tc_err3 is None and _tc_w3 and "tank_coupling" not in _tc_w3[-1] and "pump_inlet" not in _tc_w3[-1]
         and not _tc_vs.tanks_coupled(_tc_tm.ThermalParameters.from_config(_tc_w3[-1])), f"{_tc_w3} {_tc_err3!r}")
+from heatpump_optimizer import topology as _tc_topo  # noqa: E402
+
+_TC_CFG = {"mixing_valve_mode": "manual", "two_zone_mode": "on", "wood_furnace_enabled": True,
+           "wood_tank_top_entity": "sensor.wt", "topology_layout": "two_tank_4way"}
+R.check("process view: the coupling template reads the stored answers; unanswered it is P1's typical separate tanks",
+        _tc_topo.describe_setup(_TC_CFG)["plant"]["templates"]["coupling"] == {"tanks": "separate", "typical": True}
+        and _tc_topo.describe_setup({**_TC_CFG, "tank_coupling": "joined", "pump_inlet": "joining_pipe"})["plant"][
+            "templates"]["coupling"] == {"tanks": "joined", "typical": False, "inlet": "joining_pipe"})
 _tc_half = _tc_tm.ThermalParameters.from_config({"tank_coupling": "joined", "pump_inlet": "buffer_bottom"})
 R.check("joined tanks with the inlet at the buffer's bottom: no coupling (the inlet gate)",
         _tc_half.tank_coupling == "joined" and not _tc_vs.tanks_coupled(_tc_half), f"{_tc_half.pump_inlet}")
