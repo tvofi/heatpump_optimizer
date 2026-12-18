@@ -461,7 +461,7 @@ Re-read at 64588a885d. No CI run of this head exists yet. Each line states the l
 
 ## Forward-carry
 
-- P3 (setup-tab editor) after P2, in `dev/programme/rosters/wave-r11-groups.json` on `handoff/audit-r11-roster`. Carry: R11-OWNER-TWO-TANK-COUPLING-COP
+- P3 (setup-tab editor) after P2. Carry: R11-OWNER-TWO-TANK-COUPLING-COP
 
 ## Friction
 
