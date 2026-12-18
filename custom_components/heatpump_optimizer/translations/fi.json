@@ -2205,12 +2205,13 @@
       "too_many_pv_forecast_entities": "Valitse enintään 8 aurinkotuotannon ennusteanturia.",
       "pv_forecast_unreadable": "Anturin attribuuteissa ei ole luettavaa ennustesarjaa (forecast, detailedForecast, detailedHourly tai watts). Pelkän tilan näyttävä anturi ei anna ennustejaksoa.",
       "pv_forecast_no_unit": "Ennustesarjalla ei ole tunnistettavaa teho- tai energiayksikköä (W, kW, MW, mW, Wh, kWh tai MWh). Aseta anturille forecast_unit tai unit_of_measurement.",
-      "assistant_bad_format": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen tai jätä kenttä tyhjäksi palataksesi.",
+      "assistant_bad_format": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen.",
       "assistant_too_many": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen.",
       "assistant_brief_failed": "Tiivistelmää ei voitu muodostaa tälle kokoonpanolle; tarkista tallennetut arvot ja yritä uudelleen.",
       "assistant_one_source": "Täytä joko vastauskenttä tai AI Task -entiteetti, älä molempia.",
       "assistant_ai_task_unavailable": "Dataa tuottamaan kykenevää AI Task -entiteettiä ei ole saatavilla. Valitse toinen entiteetti tai käytä kopioi ja liitä -avustajaa.",
-      "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa."
+      "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa.",
+      "assistant_no_source": "Liitä avustajan vastaus tai valitse AI Task -entiteetti ja lähetä sitten."
     },
     "abort": {
       "factory_reset_done": "Palautus tehty. Integraatio on ladattu uudelleen ja suunnittelee taas. Peruuttaaksesi palautuksen suorita toiminto Palauta opittu tilannekuva.",

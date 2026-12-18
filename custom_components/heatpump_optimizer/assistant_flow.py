@@ -65,12 +65,26 @@ class AssistantTransportError(Exception):
         self.kind = kind
 
 
+def ai_task_entity_ids(hass: HomeAssistant) -> list[str]:
+    """The AI Task entities that can generate data, sorted; none without the service."""
+    if not hass.services.has_service(AI_TASK_DOMAIN, AI_TASK_SERVICE_GENERATE_DATA):
+        return []
+    return sorted(
+        state.entity_id
+        for state in hass.states.async_all(AI_TASK_DOMAIN)
+        if int(state.attributes.get("supported_features") or 0) & AI_TASK_FEATURE_GENERATE_DATA
+    )
+
+
 def ai_task_available(hass: HomeAssistant) -> bool:
     """True when generate_data is registered and an AI Task entity supports it."""
-    return hass.services.has_service(AI_TASK_DOMAIN, AI_TASK_SERVICE_GENERATE_DATA) and any(
-        int(state.attributes.get("supported_features") or 0) & AI_TASK_FEATURE_GENERATE_DATA
-        for state in hass.states.async_all(AI_TASK_DOMAIN)
-    )
+    return bool(ai_task_entity_ids(hass))
+
+
+def sole_ai_task_entity(hass: HomeAssistant) -> str | None:
+    """The one capable AI Task entity the page preselects, or ``None`` for zero or several."""
+    ids = ai_task_entity_ids(hass)
+    return ids[0] if len(ids) == 1 else None
 
 
 def ai_task_entity_selector() -> selector.EntitySelector:
@@ -444,10 +458,13 @@ class OptionsAssistantMixin(_OptionsFlowBase):
 
         answer = str(user_input.get(assistant.ANSWER_FIELD) or "").strip()
         entity = str(user_input.get(assistant.AI_TASK_FIELD) or "").strip()
+        if answer and entity and entity == sole_ai_task_entity(self.hass):
+            # The page preselected the only entity; a pasted reply is the choice made.
+            entity = ""
         if answer and entity:
             return await self._render_assistant_export(ctx, errors={"base": "assistant_one_source"})
         if not answer and not entity:
-            return await self._parent_menu("assistant")
+            return await self._render_assistant_export(ctx, errors={"base": "assistant_no_source"})
 
         err_field = assistant.ANSWER_FIELD
         if not entity:
@@ -486,7 +503,13 @@ class OptionsAssistantMixin(_OptionsFlowBase):
             errors = {**(errors or {}), "base": "assistant_brief_failed"}
         schema = _answer_schema(ctx.multiline_text)
         if ai_task_available(self.hass):
-            schema = schema.extend({vol.Optional(assistant.AI_TASK_FIELD): ai_task_entity_selector()})
+            sole = sole_ai_task_entity(self.hass)
+            field = (
+                vol.Optional(assistant.AI_TASK_FIELD, description={"suggested_value": sole})
+                if sole
+                else vol.Optional(assistant.AI_TASK_FIELD)
+            )
+            schema = schema.extend({field: ai_task_entity_selector()})
         return self.async_show_form(
             step_id="assistant",
             data_schema=schema,

@@ -2205,12 +2205,13 @@
       "too_many_pv_forecast_entities": "Velg høyst 8 prognosesensorer for solproduksjon.",
       "pv_forecast_unreadable": "Sensoren har ingen lesbar prognoseserie i attributtene sine (forecast, detailedForecast, detailedHourly eller watts). En sensor med bare nåverdi kan ikke gi en prognosehorisont.",
       "pv_forecast_no_unit": "Prognoseserien mangler en gjenkjent effekt- eller energienhet (W, kW, MW, mW, Wh, kWh eller MWh). Sett forecast_unit eller unit_of_measurement på sensoren.",
-      "assistant_bad_format": "Svaret kunne ikke leses som et hpo-suggest/1 JSON-objekt. Lim inn assistentens JSON-svar på nytt, eller la feltet stå tomt for å gå tilbake.",
+      "assistant_bad_format": "Svaret kunne ikke leses som et hpo-suggest/1 JSON-objekt. Lim inn assistentens JSON-svar på nytt.",
       "assistant_too_many": "Svaret inneholder flere enn 12 punkter. Be assistenten om høyst 12 innstillinger og lim inn på nytt.",
       "assistant_brief_failed": "Kunne ikke lage konfigurasjonssammendraget for gjeldende oppsett; kontroller lagrede verdier og prøv igjen.",
       "assistant_one_source": "Fyll ut enten svarfeltet eller AI Task-entiteten, ikke begge.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generere data er tilgjengelig. Velg en annen entitet eller bruk kopier-og-lim-inn-assistenten.",
-      "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten."
+      "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten.",
+      "assistant_no_source": "Lim inn assistentens svar eller velg en AI Task-entitet, og send deretter."
     },
     "abort": {
       "factory_reset_done": "Tilbakestillingen er ferdig. Integrasjonen har lastet på nytt og planlegger igjen. For å angre tilbakestillingen, kjør handlingen Gjenopprett lært øyeblikksbilde.",
