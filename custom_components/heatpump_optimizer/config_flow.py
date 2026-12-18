@@ -1071,11 +1071,6 @@ def _entity_of(
     return selector.EntitySelector({**config, "multiple": True} if multiple else config)
 
 
-def _room_thermometers() -> selector.EntitySelector:
-    """A list of room thermometers (#3616): temperature sensors, or room thermostats."""
-    return _entity_of(["sensor", "climate"], "temperature", multiple=True)
-
-
 def _multiline_text() -> selector.TextSelector:
     """A free-text field of several lines: the grid-fee rules, the performance map."""
     return selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT, multiline=True))
@@ -1664,7 +1659,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities_pump", CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY]), 'temperature')),
     _F("entities_pump", CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, _STORED, _entity_of(list(topology.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_RETURN_TEMP_ENTITY]), 'temperature')),
     # -- rooms: a list, cleared to None like an entity slot when emptied.
-    _F("rooms", CONF_ROOM_TEMPERATURE_ENTITIES, _STORED, _room_thermometers()),
+    _F("rooms", CONF_ROOM_TEMPERATURE_ENTITIES, _STORED, _entity_of(["sensor", "climate"], "temperature", multiple=True)),  # #3616
     _F("rooms", CONF_ROOM_LIFT_ENABLED, DEFAULT_ROOM_LIFT_ENABLED, bool),
     # -- comfort
     _F("comfort", CONF_TARGET_TEMP, DEFAULT_TARGET_TEMP, _number(15, 28, 0.5, '°C', slider=True), required=True, group="band"),
