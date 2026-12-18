@@ -16,3 +16,15 @@ Not done, and owed before a clean handoff if the raise stands:
 - `mutation_table.py --pin-killed --base origin/main` had not finished after 75 min (143 new sites to drive); nothing is pinned.
 - vacuous_probe.py (round note) prints 42 rule-C LINE-REVERT UNMEASURED lines at fe07bec5 that the body does not answer.
 - scoped prepr.sh has not run.
+
+## body_push: REFUSED CARRY-LANDED (relay folds the carry and re-runs body_push.sh)
+
+    $ bash tools/audit/seat/body_push.sh r11-owner-two-tank-coupling-cop-4333-mm-1218 BODY.md
+    review-packet handoff: no group at 64588a885df7, 0 live, 0 dispatched carries, 0 refused
+    CARRY-MISSING R11-OWNER-TWO-TANK-COUPLING-COP body item 6d0132a6: not in its brief or carries: '- P3 (setup-tab editor, test (e), roster carry 3) after P2, stacked on this head; its fixer is dispa'
+    CARRY-LANDED: 1 missing
+    body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+    body_push: REFUSED CARRY-LANDED
+    body_push: refused body kept at handoff-wip/r11-owner-two-tank-coupling-cop-4333-mm-1218-body 1c5701b3058de675146a18c5ac88bbfc3b94fd91
+
+The code is at handoff/r11-owner-two-tank-coupling-cop-4333-mm-1218 = 64588a885d. The body is the refused one kept above, and it lints with 0 errors (`policy_lint.mjs --pr-body`).
