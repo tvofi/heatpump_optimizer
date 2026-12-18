@@ -14,3 +14,4 @@
 1797631297 HB alive
 1797631902 HB alive
 1797632027 DONE handoff 246fafe542 + body pushed
+1797632089 DONE returned: handoff 246fafe542 + body aa6bcefe; step ref delete refused by env
