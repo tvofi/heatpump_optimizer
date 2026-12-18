@@ -19,3 +19,4 @@
 1797612321 HB alive
 1797612926 HB alive
 1797613777 CKPT mutation_table killed at 2h harness cap; relaunched detached snapshot 0a9c2b905114
+1797615639 CKPT waiting on detached mutation_table snapshot 60116d341d65
