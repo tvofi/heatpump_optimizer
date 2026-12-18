@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/const.py:buffer_cooling_rate_bounds RETURN_DEL c70a439b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return (BUFFER_INSULATION_U_BEST * area * to_rate, BUFFER_INSULATION_U_WORST * area * to_rate)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
