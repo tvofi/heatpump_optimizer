@@ -1064,10 +1064,10 @@ def _entity_of(
     domains = [domain] if isinstance(domain, str) else list(domain)
     plain = [d for d in domains if device_class is not None and d not in _DEVICE_CLASS_DOMAINS]
     classed = [d for d in domains if d not in plain]
-    entity_filter: selector.EntityWithDeviceFilterSelectorConfig = {"domain": classed or plain}
+    filters: list[selector.EntityWithDeviceFilterSelectorConfig] = [{"domain": classed or plain}]
     if device_class is not None and classed:
-        entity_filter["device_class"] = [device_class]
-    config = selector.EntitySelectorConfig(filter=[entity_filter, *([{"domain": plain}] if plain and classed else [])])
+        filters[0]["device_class"] = [device_class]
+    config = selector.EntitySelectorConfig(filter=filters + ([{"domain": plain}] if plain and classed else []))
     return selector.EntitySelector({**config, "multiple": True} if multiple else config)
 
 
