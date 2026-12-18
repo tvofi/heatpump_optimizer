@@ -14467,23 +14467,112 @@ R.check(
     == _ATTR_RICH["savings_months"],
     repr(_ready_sav.native_value),
 )
-# D8-s1-03: availability and state read the same row. At a month rollover
-# (only the settled month booked) and on an open row whose saving the ledger
-# withholds (old_basis, below_meter_floor: savings_sek None) the sensor was
-# available with state unknown.
-for _sav_label, _sav_rows in (
-    ("rollover: only the settled month", [{"month": "2026-01", "estimated": False, "savings_sek": 80.0}]),
-    ("open row withheld", [{"month": "2026-01", "estimated": False, "savings_sek": 80.0},
-                           {"month": "2026-02", "estimated": True, "savings_sek": None}]),
+# >>> R11-MONTHLY-SAVINGS: dev/audit/harnesses/r11_monthly_savings_sensor.py execs this block.
+# D8-s1-03 made a sensor with no open saving unavailable; Home Assistant then
+# drops every attribute, so the Savings tab lost each closed month's row and
+# receipt while the open month waited, and the withholding reason was
+# unreadable (R11-OWNER-MONTHLY-SAVINGS-UNAVAILABLE). The rows are built by the
+# ledger itself from a synthetic store: a closed month and an open month.
+from heatpump_optimizer import ledger as _sav_ledger_mod  # noqa: E402
+
+
+def _sav_store(*, wood=True, wood_basis=True, priced=True, hybrid_unpriced=False,
+               open_baseline_kw=2.0, open_basis=None, closed_basis=None):
+    """A ledger with 48 settled hours in November and in December 2026."""
+    led = _sav_ledger_mod.MonthlyLedger()
+    pending = {"baseline_kw": 2.0, "power": 1.0, "stored_kw_th": 0.0, "comfort_kw": 0.0,
+               "steady_cop": 3.0, **({"wood_heated": False} if wood else {})}
+    for start in (datetime(2026, 11, 10), datetime(2026, 12, 1)):
+        for hour in range(48):
+            snap = dict(pending)
+            if start.month == 12:
+                snap["baseline_kw"] = open_baseline_kw
+            if wood and not wood_basis and start.month == 12 and hour == 0:
+                snap.pop("wood_heated")  # booked by a release before the fuel basis
+            if not priced and start.month == 12 and hour == 5:
+                snap.update(wood_heated=True, fuel={"wood": [None, None]})
+            if hybrid_unpriced:
+                unpriced = start.month == 12 and hour == 5
+                snap.update(hybrid_basis=True, fuel={"hybrid": [None if unpriced else 0.0, 1.0]})
+            led.observe_spot_and_settle_savings(start + timedelta(hours=hour), 1.0, snap, 1.2, 1.0)
+    for key, basis in (("2026-11", closed_basis), ("2026-12", open_basis)):
+        if basis is not None:
+            led.months[key]["meta"][_sav_ledger_mod.REFERENCE_BASIS_META] = {"sum": float(basis), "count": 1}
+    return led
+
+
+_SAV_NOW = datetime(2026, 12, 3)
+
+
+def _sav_sensor_from(led, wood=True, hybrid=False):
+    rows = led.savings_months(_SAV_NOW, wood_configured=wood, hybrid_configured=hybrid)
+    return rows, sensor.MonthlySavingsSensor(FakeCoordinator({**DATA, "savings_months": rows}), ENTRY)
+
+
+# D12 rows: wood (basis missing, unpriced), a hybrid source unpriced, and no
+# secondary heat (old reference basis, the meter floor).
+for _sav_label, _sav_kwargs, _sav_cfg, _sav_reason in (
+    ("wood: open month booked before its fuel basis", {"wood_basis": False}, {}, "fuel_unpriced"),
+    ("wood: open month with unpriced wood hours", {"priced": False}, {}, "fuel_unpriced"),
+    ("hybrid: open month with unpriced hybrid hours", {"wood": False, "hybrid_unpriced": True},
+     {"wood": False, "hybrid": True}, "fuel_unpriced"),
+    ("no secondary heat: open month on an old reference basis", {"wood": False, "open_basis": 4},
+     {"wood": False}, "old_basis"),
+    ("no secondary heat: open month under the meter floor", {"wood": False, "open_baseline_kw": 0.2},
+     {"wood": False}, "below_meter_floor"),
 ):
-    _sav_w = sensor.MonthlySavingsSensor(FakeCoordinator({**DATA, "savings_months": _sav_rows}), ENTRY)
+    _sav_rows, _sav_w = _sav_sensor_from(_sav_store(**_sav_kwargs), **_sav_cfg)
+    _sav_attrs = _sav_w.extra_state_attributes
     R.check(
-        f"MonthlySavingsSensor is unavailable, never unknown, with no open saving ({_sav_label}; D8-s1-03)",
-        not _sav_w.available and _sav_w.native_value is None
-        and _sav_w.extra_state_attributes.get("waiting_for") == "open_month_coverage",
+        f"MonthlySavingsSensor stays available naming why the open saving is withheld ({_sav_label})",
+        _sav_w.available and _sav_w.native_value is None
+        and _sav_attrs.get("waiting_for") == _sav_reason
+        and [r["month"] for r in _sav_attrs.get("savings_months")] == ["2026-11", "2026-12"]
+        and _sav_attrs["savings_months"][0]["savings_sek"] is not None,
         f"available {_sav_w.available} value {_sav_w.native_value!r} "
-        f"waiting_for {_sav_w.extra_state_attributes.get('waiting_for')!r}",
+        f"waiting_for {_sav_attrs.get('waiting_for')!r} rows {_sav_rows!r}",
     )
+
+# Null controls. An unchanged basis states the open saving, identical across a
+# restart (the store round trip). A basis change between months withholds only
+# the old month. A fresh install stays unavailable naming
+# settled_savings_month. A rollover with no open row yet is available too, so
+# the month just closed shows its row and receipt.
+_sav_rows_ok, _sav_ok = _sav_sensor_from(_sav_store())
+_sav_rows_restart, _sav_restart = _sav_sensor_from(
+    _sav_ledger_mod.MonthlyLedger.from_dict(_sav_store().as_dict()))
+_sav_rows_change, _sav_change = _sav_sensor_from(_sav_store(closed_basis=4))
+_sav_rows_plain, _sav_plain = _sav_sensor_from(_sav_store(wood=False), wood=False)
+R.check(
+    "MonthlySavingsSensor states the open saving on an unchanged basis, the same after a restart and a basis change",
+    _sav_ok.available and _sav_ok.native_value is not None and _sav_ok.native_value > 0
+    and _sav_ok.extra_state_attributes.get("waiting_for") is None
+    and _sav_rows_restart == _sav_rows_ok and _sav_restart.native_value == _sav_ok.native_value
+    and _sav_change.native_value == _sav_ok.native_value
+    and _sav_rows_change[0]["old_basis"] and _sav_rows_change[0]["savings_sek"] is None
+    and _sav_plain.native_value is not None and _sav_plain.native_value > 0
+    and _sav_plain.extra_state_attributes.get("waiting_for") is None
+    and _sav_ledger_mod.savings_wait_reason(_sav_rows_ok) is None,
+    f"{_sav_ok.native_value!r} / {_sav_restart.native_value!r} / {_sav_change.native_value!r} "
+    f"/ {_sav_plain.native_value!r}",
+)
+_sav_roll = sensor.MonthlySavingsSensor(FakeCoordinator(
+    {**DATA, "savings_months": [{"month": "2026-01", "estimated": False, "savings_sek": 80.0}]}), ENTRY)
+R.check(
+    "MonthlySavingsSensor stays available with only a closed month, waiting for open_month_coverage",
+    _sav_roll.available and _sav_roll.native_value is None
+    and _sav_roll.extra_state_attributes.get("waiting_for") == "open_month_coverage",
+    repr(_sav_roll.extra_state_attributes.get("waiting_for")),
+)
+
+_sav_fresh = sensor.MonthlySavingsSensor(FakeCoordinator({**DATA, "savings_months": []}), ENTRY)
+R.check(
+    "MonthlySavingsSensor is unavailable on a fresh install, waiting for settled_savings_month",
+    not _sav_fresh.available and _sav_fresh.native_value is None
+    and _sav_fresh.extra_state_attributes.get("waiting_for") == "settled_savings_month",
+    repr(_sav_fresh.extra_state_attributes.get("waiting_for")),
+)
+# <<< R11-MONTHLY-SAVINGS
 
 # The census the fact needs (sweep-P2 F18). Every waits-for-evidence sensor
 # the platform builds is available exactly when it has a value, on the empty,
@@ -46416,7 +46505,7 @@ _egb3_resolve = {
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
     "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now())": ("scenario_offer", "grid_view_bundle"),
-    "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, thermal_model=self._thermal_model, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
+    "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
 _egb3_inline = {"two_tank", "view()", "data"}
 
@@ -47452,7 +47541,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
-        ("legionella.py", "async_track_cycle"): 5, ("pump_arbiter.py", "_not_held"): 1,
+        ("legionella.py", "async_track_cycle"): 6, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
         ("curve_learning.py", "record_miss"): 1,
     },
     "once per event by the function's own state (a refit, an issue raised, a "
@@ -49177,7 +49266,8 @@ R.check(
 # The mixin's contract for a subclass that names no precondition: it fails
 # loud on `available` rather than reading as available with no evidence. A
 # subclass is a reachable input (the mixin is a base every waits-for-evidence
-# sensor builds on); every in-tree one overrides `_waiting_for`.
+# sensor builds on); every in-tree one overrides `_waiting_for`. Six since
+# MonthlySavingsSensor left the mixin: it stays available while it waits.
 class _MpNoWaitingFor(sensor._WaitsForEvidenceMixin, sensor.HeatPumpOptimizerSensorBase):
     _key, _attr_translation_key = "mp_no_waiting_for", "plan_narrative"
 
@@ -49193,7 +49283,7 @@ _mp_wfe_inherit = sorted(
 R.check(
     "mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, "
     "and every in-tree subclass overrides it",
-    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 7 and not _mp_wfe_inherit,
+    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 6 and not _mp_wfe_inherit,
     f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
 )
 

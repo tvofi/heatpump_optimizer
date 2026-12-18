@@ -2442,6 +2442,10 @@
       "title": "Pumpens desinfeksjonsbryter kunne ikke settes",
       "description": "Antilegionella-syklusen prøvde å sette {entity_id}, og Home Assistant avviste kallet, så pumpens eget desinfeksjonsprogram kjører kanskje ikke når planen forventer det. Skrivingen prøves på nytt ved hver oppdatering, og dette varselet fjernes av seg selv så snart en går gjennom. Sjekk at entiteten finnes og er tilgjengelig, eller sett modusen for desinfeksjonsbryteren tilbake til observer."
     },
+    "dhw_disinfection_reverted": {
+      "title": "Varmepumpen avviser desinfeksjonsbryteren",
+      "description": "Optimaliseringen slo på {entity_id} for en anti-legionella-syklus, og varmepumpen slo den av igjen eller godtok den ikke, to ganger i denne syklusen. Mange pumper godtar bare desinfeksjonsprogrammet sitt mens driftsmodusen lager varmtvann. Sjekk pumpens driftsmodus under syklusen; optimaliseringen prøver igjen i neste syklus."
+    },
     "dhw_legionella_mode_blocked": {
       "title": "Varmtvannsdesinfeksjon er forsinket: varmepumpens modus blokkerer den",
       "description": "Antilegionella-syklusen skulle vært kjørt for {overdue_days} dag(er) siden, men varmepumpen melder en driftsmodus som ikke lager varmtvann i det hele tatt, så planen har ingen plass å legge syklusen og planlegger den ikke. Ingenting endres på dine vegne: varmtvann planlegges aldri inn i en modus pumpen ikke kan betjene, fordi det ville love vann maskinvaren nekter å varme. Tanken desinfiseres rett og slett ikke så lenge pumpen blir i denne modusen. Bytt pumpen til en modus som inkluderer varmtvann, eller slå av desinfeksjonssyklusen hvis det er med vilje. Den kjører normalt hver {interval_days}. dag, og dette varselet fjernes så snart en syklus kan planlegges igjen."

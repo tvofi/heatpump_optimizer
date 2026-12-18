@@ -349,6 +349,14 @@ class PumpSignals:
         """Whether the plan must not promise hot water."""
         return self.mode_observed and not self.mode_owned and not self.mode.dhw
 
+    @property
+    def makes_no_dhw(self) -> bool:
+        """Whether the pump's live mode makes no hot water, whoever wrote it.
+
+        ``dhw_blocked`` stays the planner's limit, which an owned mode is not.
+        """
+        return self.mode_observed and not self.mode.dhw
+
     def as_dict(self) -> HeatPumpSignals:
         """The diagnostics view."""
         return {
