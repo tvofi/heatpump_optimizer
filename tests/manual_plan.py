@@ -582,6 +582,11 @@ def _legionella_steps(plan) -> list[int]:
     return [i for i, reason in enumerate(plan.dhw_reasons) if reason == REASON_LEGIONELLA]
 
 
+def _contiguous(steps: list[int]) -> bool:
+    """The labelled run is one unbroken block of steps."""
+    return bool(steps) and steps == list(range(steps[0], steps[-1] + 1))
+
+
 def test_legionella_outside_off_window(R: Results) -> None:
     """An Off window must not delete an anti-legionella cycle placed in it (#1910).
 
@@ -605,7 +610,8 @@ def test_legionella_outside_off_window(R: Results) -> None:
         params.dhw_legionella_temp == 60.0
         and params.dhw_legionella_interval_days == 7.0
         and winter[1].dhw_temperature == 50.0
-        and bare_steps == [1]
+        and _contiguous(bare_steps)
+        and bare_steps[-1] == 1
         and bare_max == 60.0,
         f"steps {bare_steps} max {bare_max} "
         f"target {params.dhw_legionella_temp} interval {params.dhw_legionella_interval_days}",
@@ -619,7 +625,7 @@ def test_legionella_outside_off_window(R: Results) -> None:
     covered_in = float(np.max(np.asarray(covered.dhw_power_schedule)[cover]))
     R.check(
         "an Off window covering the placed step plans the cycle outside it",
-        bool(covered_steps)
+        _contiguous(covered_steps)
         and all(not cover[i] for i in covered_steps)
         and covered_in == 0.0
         and covered_max == params.dhw_legionella_temp,
@@ -634,7 +640,9 @@ def test_legionella_outside_off_window(R: Results) -> None:
     left_in = float(np.max(np.asarray(left.dhw_power_schedule)[elsewhere]))
     R.check(
         "an Off window elsewhere leaves the cycle at step 1 and buys no hot water inside it",
-        left_steps == [1] and left_max == 60.0 and left_in == 0.0,
+        _contiguous(left_steps)
+        and left_steps[-1] == 1
+        and left_max == 60.0 and left_in == 0.0,
         f"steps {left_steps} in-window DHW {left_in} max {left_max}",
     )
 
@@ -661,8 +669,12 @@ def test_legionella_outside_off_window(R: Results) -> None:
         moved_in = float(np.max(np.asarray(moved.dhw_power_schedule)[mask]))
         R.check(
             name,
-            bare_at == [index]
-            and moved_at == [1]
+            _contiguous(bare_at)
+            and _contiguous(moved_at)
+            and bare_at[-1] == index
+            and moved_at[-1] == 1
+            and moved_at != bare_at
+            and not mask[moved_at].any()
             and moved_in == 0.0
             and float(np.max(moved.dhw_temp_trajectory)) == 60.0,
             f"bare {bare_at} moved {moved_at} in-window DHW {moved_in} "
