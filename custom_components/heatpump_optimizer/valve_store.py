@@ -63,9 +63,9 @@ def coupling_flux_kw(
     through the joining pipes, kW (R11-OWNER-TWO-TANK-COUPLING-COP).
 
     ``phi`` of the pump's flow, ``pump_heat_kw / spread``, crosses at the
-    outlet's lead over the wood tank; never negative, never past the two
-    tanks' equilibrium in one step (``C_eq = C_buf C_w / (C_buf + C_w)``),
-    never above the wood tank's ceiling. Elementwise for the batch twin."""
+    outlet's lead over the wood tank. It is never negative and never above
+    the wood tank's ceiling. In one step it never passes the two tanks'
+    equilibrium (``C_eq = C_buf C_w / (C_buf + C_w)``). Elementwise for the batch twin."""
     c_buf, c_w = capacities_kwh_k
     spread = offset_k if offset_k >= CHARGE_OFFSET_MIN_K else COUPLING_SPREAD_PRIOR_K
     lead = charging_outlet_c(buf_c, offset_k, ceiling_c) - wood_c

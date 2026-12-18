@@ -1016,8 +1016,8 @@ wood tank past the two tanks' common temperature in one step, and never above
 heat alone would say. Heat the pump puts into the wood tank this way is kept apart
 from the fire's: the wood heat the savings book is only the fire's share of what
 the wood tank delivers. An install that leaves the answer unset, or says the
-tanks are separate, plans exactly as before; so does a restart, which starts the
-fire's share again at all of the wood tank.
+tanks are separate, plans with no transfer between them; after a restart the
+fire's share starts again at all of the wood tank.
 
 If your hot water tank refills **through a coil immersed in the wood tank**,
 enable that option on the **Heating system and heat storage** page: refill water then enters

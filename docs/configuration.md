@@ -1750,7 +1750,7 @@ plumbed, saved by the `apply_topology` service with the layout:
 | Where the heat pump draws its inlet (`pump_inlet`) | `buffer_bottom`, `joining_pipe` | buffer bottom | Only the bottom joining pipe couples the tanks |
 
 Both are refused on every other layout. Unset, the two tanks are modelled as
-separate, as before.
+separate.
 
 ---
 
@@ -1792,7 +1792,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `simulate_plan` | 19 optional comfort, wood and quiet-window fields | always |
 | `apply_schedule` | 10 optional schedule fields + `entry_id` | optional |
 | `assign_entity` | `key`, `entity_id` (both required) + `manual_setpoint`, `entry_id` | optional |
-| `apply_topology` | `layout` (required), `positions`, `dhw`, `wood`, `entry_id` | optional |
+| `apply_topology` | `layout` (required), `positions`, `dhw`, `wood`, `tank_coupling`, `pump_inlet`, `entry_id` | optional |
 | `apply_manual_plan` | `space_slots`, `dhw_slots`, `expires_at`, `entry_id` | optional |
 | `clear_manual_plan` | `entry_id` | optional |
 | `restore_learned_snapshot` | `entry_id`, `source` (`snapshot` or `refit`, default `snapshot`) | optional |

@@ -5469,4 +5469,27 @@ R.check("an unknown plumbing answer is dropped to None (unanswered: separate tan
         (_tc_bad.tank_coupling, _tc_bad.pump_inlet) == (None, None))
 
 
+from heatpump_optimizer import flow_lift as _tc_fl  # noqa: E402
+from types import SimpleNamespace as _TcNs  # noqa: E402
+
+
+def _tc_fold(heating, share=0.0):
+    """fold_coupling on a joined wood-first plant with a closed interval's rate: the samples it took."""
+    b = _tc_fl.FlowCurveBias()
+    b.coupling.rate = (0.05, 1.0)
+    p = _hm_tm.ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+        topology_layout_override="two_tank_4way", wood_tank_volume=500.0, tank_coupling="joined",
+        pump_inlet="joining_pipe", charge_offset_space_k=20.0)
+    st = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                             buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+    b.fold_coupling(share, 0.2, (p, _hm_tm.ThermalModel(p)), st, 2.0, 6.0, _TcNs(heating=lambda: heating))
+    return b.coupling.samples
+
+
+R.check("fold_coupling samples a space interval with the detector idle, and nothing while it heats or past the share",
+        len(_tc_fold(False)) == 1 and _tc_fold(True) == [] and _tc_fold(False, share=0.5) == [],
+        f"{_tc_fold(False)}")
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
