@@ -16955,7 +16955,7 @@ _empty_opts = _b3_submit(
 R.check(
     "an empty day reaches comfort_band on the options page as day_window_empty",
     _empty_opts.get("type") == "form"
-    and _empty_opts.get("errors") == {const.CONF_DAY_END_HOUR: "day_window_empty"},
+    and _empty_opts.get("errors") == {const.CONF_DAY_END_HOUR: "day_window_empty", "schedule": "day_window_empty"},
     f"type {_empty_opts.get('type')}, errors {_empty_opts.get('errors')}",
 )
 _empty_setup = _b3_submit(
@@ -18664,6 +18664,146 @@ R.check(
     "a target inside the band is stored as before",
     _svc_coord._opt_config.target_temp == 22.0
     and _svc_entry.options.get(const.CONF_TARGET_TEMP) == 22.0,
+)
+
+# R11-OWNER-COMFORT-HOLIDAY-BAND: a holiday pair is a setback below the
+# everyday minimum. A stored 18 / 19.5 holiday under a 19.5 minimum is no
+# contradiction on any entry point: apply_schedule, the climate slider and the
+# repair audit. This holds on each D12 row the band reaches (hot water on and
+# off, one zone and two). A holiday above the ceiling still is one (positive
+# control).
+_hol_bad = []
+for _hol_dhw in (True, False):
+    for _hol_zones in (const.TWO_ZONE_MODE_OFF, const.TWO_ZONE_MODE_ON):
+        for _hol_day, _hol_ok in ((19.5, True), (23.5, False)):
+            _hol_hass = FakeHass()
+            _seed_prices(_hol_hass)
+            _hol_entry = FakeEntry(data={
+                **_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home",
+                const.CONF_DHW_ENABLED: _hol_dhw, const.CONF_TWO_ZONE_MODE: _hol_zones})
+            _hol_entry.options = {
+                const.CONF_MIN_TEMP: 19.5, const.CONF_HOLIDAY_COMFORT_DAY: _hol_day,
+                const.CONF_HOLIDAY_COMFORT_NIGHT: 18.0}
+            asyncio.run(ha_setup_entry(integration, _hol_hass, _hol_entry))
+            _hol_row = f"dhw={_hol_dhw} zones={_hol_zones} holiday_day={_hol_day}"
+            try:
+                asyncio.run(_hol_hass.services.async_call(
+                    const.DOMAIN, const.SERVICE_APPLY_SCHEDULE, {"comfort_temp_day": 21.5}))
+                _hol_sched = _hol_entry.options.get(const.CONF_COMFORT_TEMP_DAY) == 21.5
+            except ServiceValidationError:
+                _hol_sched = False
+            _hol_coord = _hol_entry.runtime_data
+            try:
+                asyncio.run(_hol_coord.async_set_target_temperature(21.5))
+                _hol_slider = _hol_entry.options.get(const.CONF_TARGET_TEMP) == 21.5
+            except ServiceValidationError:
+                _hol_slider = False
+            asyncio.run(_hol_coord._update_current_state())
+            _hol_issue = any(i[1] == "comfort_band_contradiction" for i in getattr(_hol_hass, "issues", []))
+            # apply_schedule refuses only what it introduces, so it saves on both.
+            _hol_want = (True, _hol_ok, not _hol_ok)
+            if (_hol_sched, _hol_slider, _hol_issue) != _hol_want:
+                _hol_bad.append(f"{_hol_row}: got {(_hol_sched, _hol_slider, _hol_issue)} want {_hol_want}")
+R.check(
+    "a holiday setback below the minimum passes apply_schedule, the slider and the repair audit on every "
+    "hot-water and zone row; a holiday above the ceiling is still a contradiction (R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    not _hol_bad,
+    "; ".join(_hol_bad),
+)
+
+# The solve delivers that setback (repair (a)): the owner's numbers, minimum
+# 19.5 and a holiday pair of 19.5 day / 18 night, on a fast house that can
+# cool to it overnight. One row per D12 axis the floor reaches: one zone, two
+# zones (the coldest zone), a mold floor of 18.6 (held above the setback) and a
+# 0.5 K room lift (rides on it). The null control is the same horizon with no
+# holiday date, which keeps the everyday floor. Each is read over the second
+# holiday night, 02:00-06:00 on 26 December.
+import numpy as _hs_np
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _HsOpt, OptimizationConfig as _HsCfg
+from heatpump_optimizer.slot_drivers import away_floor_drops as _hs_drops
+from heatpump_optimizer.thermal_model import ThermalModel as _HsModel, ThermalParameters as _HsParams
+from profiles import solve_inputs as _hs_inputs
+from unittest import mock as _hs_mock
+
+_HS_START, _HS_N = datetime(2026, 12, 24, 12, 0), 192
+_HS_HOL = frozenset({datetime(2026, 12, 25).date(), datetime(2026, 12, 26).date()})
+
+
+def _hs_cfg(holiday=True):
+    return _HsCfg(
+        horizon_hours=48, time_step_minutes=15, target_temp=21.0, min_temp=19.5, max_temp=23.0,
+        comfort_temp_day=21.0, comfort_temp_night=19.5, holiday_comfort_day=19.5,
+        holiday_comfort_night=18.0, holiday_dates=_HS_HOL if holiday else frozenset())
+
+
+def _hs_night(two_zone=False, holiday=True, **limits):
+    params = _HsParams(
+        two_zone_enabled=two_zone, room_thermal_mass=2.0, slab_thermal_mass=1.0,
+        heat_loss_coefficient=0.3, upper_floor_thermal_mass=1.0, lower_floor_thermal_mass=2.0,
+        upper_floor_heat_loss=0.15, lower_floor_heat_loss=0.15)
+    plan = _HsOpt(_HsModel(params), _hs_cfg(holiday)).optimize(inputs=_hs_inputs(
+        initial_state=ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=-5.0),
+        prices=_hs_np.ones(_HS_N), outdoor_temps=_hs_np.full(_HS_N, -5.0), start_time=_HS_START, **limits))
+    zones = (plan.upper_temp_trajectory, plan.lower_temp_trajectory) if two_zone else (plan.room_temp_trajectory,)
+    return round(min(min(z[152:168]) for z in zones), 2)
+
+
+_hs_rows = {
+    "one zone": (_hs_night(), 18.0, 18.2),
+    "two zones": (_hs_night(two_zone=True), 18.0, 18.2),
+    "mold floor 18.6": (_hs_night(min_temp_floors=_hs_np.full(_HS_N, 18.6)), 18.55, 18.7),
+    "room lift 0.5": (_hs_night(min_temp_margins=_hs_np.full(_HS_N, 0.5)), 18.45, 18.7),
+    "no holiday (null control)": (_hs_night(holiday=False), 19.0, 19.5),
+}
+R.check(
+    "a holiday night is planned down to the saved 18 C setback under a 19.5 minimum, one zone and two; "
+    "a mold floor above it holds, a room lift rides on it, and a working night keeps the everyday floor "
+    "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    all(lo <= got <= hi for got, lo, hi in _hs_rows.values()),
+    f"{ {k: v[0] for k, v in _hs_rows.items()} }",
+)
+# The why-now attribution names the floor the setback took off: 1.0 K at a
+# holiday 04:00 (19.0 everyday night floor less 18), 0 at a holiday noon
+# (19.5 both), none on a working day.
+_hs_drop = _hs_drops(
+    _hs_cfg(), _hs_np.array([4.0, 12.0]), [datetime(2026, 12, 25, 4, 0), datetime(2026, 12, 25, 12, 0)], None)
+R.check(
+    "away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None "
+    "with no holiday date (R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    _hs_drop is not None and list(_hs_drop) == [1.0, 0.0]
+    and _hs_drops(_hs_cfg(False), _hs_np.array([4.0]), [datetime(2026, 12, 25, 4, 0)], None) is None,
+    f"{_hs_drop}",
+)
+# A holiday target above the floor leaves it: a 21 C holiday day at noon keeps
+# the 19.5 floor, never raises it to the target.
+_hs_warm = _HsCfg(min_temp=19.5, max_temp=23.0, holiday_comfort_day=21.0, holiday_dates=_HS_HOL)
+_hs_warm_b = _hs_warm.get_temp_bounds(12.0, when=datetime(2026, 12, 25, 12, 0))
+R.check(
+    "a holiday target above the floor leaves the floor: (19.5, 23.0) at a 21 C holiday noon "
+    "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    _hs_warm_b == (19.5, 23.0),
+    f"{_hs_warm_b}",
+)
+# The curve learner's comfort evidence reads the floor the solve held at that
+# instant: 18 at a holiday 04:00, so a delivered setback is no comfort miss;
+# 19.0 at 04:00 on a working day (null control).
+_hs_floors = []
+_hs_coord = HeatPumpOptimizerCoordinator(
+    FakeHass({"sensor.indoor": FakeState("18.0", unit="°C")}),
+    FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home",
+                    "indoor_temp_entity": "sensor.indoor", "curve_learning_enabled": True,
+                    "ecl110_displace_set_topic": "ecl/set"}))
+_hs_coord._opt_config = _hs_cfg()
+with _hs_mock.patch.object(coordinator_module, "worst_zone_margin_k", lambda temps, floor: _hs_floors.append(floor)), \
+     _hs_mock.patch.object(_hs_coord, "_learning_frozen", lambda *a, **k: None), \
+     _hs_mock.patch.object(coordinator_module, "learner_room_unread", lambda cfg, whole=None: None):
+    for _hs_at in (datetime(2026, 12, 25, 4, 0, tzinfo=UTC), datetime(2026, 12, 23, 4, 0, tzinfo=UTC)):
+        _hs_coord._track_curve_comfort(_hs_at)
+R.check(
+    "the curve learner's comfort floor is 18 at a holiday night hour and 19.0 on a working night "
+    "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    _hs_floors == [18.0, 19.0],
+    f"{_hs_floors}",
 )
 
 _svc_call(
