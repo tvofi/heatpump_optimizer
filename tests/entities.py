@@ -18687,10 +18687,10 @@ R.check(
 
 # The solve delivers that setback (repair (a)): the owner's numbers, minimum
 # 19.5 and a holiday pair of 19.5 day / 18 night, on a fast house that can
-# cool to it overnight. Row by D12 axis the floor reaches: one zone, two zones
-# (the coldest zone), a mold floor of 18.6 (held, safety above the setback),
-# a 0.5 K room lift (rides on the setback), and the null control: the same
-# horizon with no holiday date keeps the everyday floor. Read over the second
+# cool to it overnight. One row per D12 axis the floor reaches: one zone, two
+# zones (the coldest zone), a mold floor of 18.6 (held above the setback) and a
+# 0.5 K room lift (rides on it). The null control is the same horizon with no
+# holiday date, which keeps the everyday floor. Each is read over the second
 # holiday night, 02:00-06:00 on 26 December.
 import numpy as _hs_np
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _HsOpt, OptimizationConfig as _HsCfg
