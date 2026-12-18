@@ -2790,6 +2790,16 @@ function frictionKey(id) {
   return bare
 }
 
+// THE ID VOCABULARY IS THE KEYER'S (#3766). An id is accepted only when
+// `frictionKey` resolves it to a policy file, so the word a seat writes is one
+// the histogram files under a document a disposer opens; an id it leaves
+// verbatim (`frictionKey`'s no-guess rule) would be counted under a key no
+// file closes, which was 105 of 174 entries in the round-11 D13 window.
+function frictionResolves(id) {
+  POLICY_KEY_INDEX ??= policyKeyIndex()
+  return new Set(POLICY_KEY_INDEX.values()).has(frictionKey(id))
+}
+
 function frictionIds(body) {
   const section = sections(String(body ?? '')).get('Friction') ?? ''
   return frictionEntries(section).map((e) => frictionKey(e.id ?? FRICTION_UNLABELLED))
@@ -3812,7 +3822,7 @@ const REQUIRED_ROT = {
     ],
   },
   'pr-body': {
-    count: 8,
+    count: 9,
     must: [
       'section. Every one is content',   // a heading that is missing outright
       'no `## Figures` section',         // the figures section specifically, pinned by name
@@ -3822,6 +3832,7 @@ const REQUIRED_ROT = {
       'does not parse',                  // an unreadable friction line
       'does not parse: "- a second bullet',  // a bullet after a labelled entry opens an entry; it is not folded
       'does not parse: "`budgets`: `annoying`',  // a class outside the five is refused, not read as an id
+      'id `budgets` names no policy file',  // a parsed id no policy file closes (#3766)
       'is red and',                      // a red check the body never names
       "carries a tool's attribution",    // a footer or session link (R10-FLY-NO-FOOTERS)
     ],
@@ -6827,9 +6838,18 @@ const FRICTION_BULLET_RE = /^[-*]\s/
 const FRICTION_TRAILER_RE =
   /^[-*]?\s*(?:(?:🤖\s*)?generated with\b|co-authored-by:\s|(?:closes?|closed|fixes?|fixed|resolves?|resolved|reverts?|refs|part of|supersedes)\s+#\d+\b|<?https:\/\/claude\.ai\/code\/session_[A-Za-z0-9]+>?\s*$)/i
 
+// A `## Friction` `none` IS `none` only when nothing follows it: the
+// vocabulary of `tools/audit/carry_audit.py`'s `NONE_ITEM` (#2341), the other
+// reader of this section, so `none -- nothing to carry` is one entry to both
+// rather than no entry here and an unrouted item there (#3766). `isNone`'s
+// wider shape stays for the `Forward-carry` read, which carry_audit does not
+// share with this one.
+const FRICTION_NONE_RE = /^\W*(?:none|n\/a)\W*$|^\W*n\/a\s*:/i
+const isFrictionNone = (text) => FRICTION_NONE_RE.test(text)
+
 function frictionEntries(text) {
   const section = String(text ?? '').trim()
-  if (!section || isNone(section)) return []
+  if (!section || isFrictionNone(section)) return []
   const lines = []
   for (const raw of section.split('\n').map((l) => l.trim()).filter(Boolean)) {
     // A `none`/`n/a` line that is not the whole section is a DECLARATION, not
@@ -6837,7 +6857,7 @@ function frictionEntries(text) {
     // case returned above, so reaching here means entries follow; reading the
     // declaration as one unparseable entry would refuse a body whose entries
     // are well-formed, and dropping the section instead lost them (#1139).
-    if (isNone(raw)) continue
+    if (isFrictionNone(raw)) continue
     if (FRICTION_TRAILER_RE.test(raw)) continue
     const opens = FRICTION_BULLET_RE.test(raw) || FRICTION_OPENS_RE.test(raw) || FRICTION_NEAR_MISS_RE.test(raw)
     if (opens || !lines.length) lines.push(raw)
@@ -7582,9 +7602,14 @@ function checkPrBody(bodyPath, { base = '', head = '', title = '', red = [], pat
   // an entry that does not parse. Merged bodies are never re-read: this runs
   // on `pull_request` events only.
   for (const e of frictionEntries(secs.get('Friction'))) {
+    if (e.id && !frictionResolves(e.id)) {
+      out.push({ severity: 'error', check: 'pr-body', where: bodyPath,
+        message: `\`## Friction\` id \`${e.id}\` names no policy file. Name one \`--normalize-friction-keys\` resolves: CLAUDE.md, a \`dev/governance/\` role or rule, a skill.` })
+      continue
+    }
     if (e.id) continue
     out.push({ severity: 'error', check: 'pr-body', where: bodyPath,
-      message: `\`## Friction\` line does not parse: ${JSON.stringify(e.line.slice(0, 50))}. Write \`none\`, or \`<rule_id>: <${FRICTION_EVENTS.join('|')}>: <evidence>\`.` })
+      message: `\`## Friction\` line does not parse: ${JSON.stringify(e.line.slice(0, 50))}. Write \`none\`, or \`<policy file>: <${FRICTION_EVENTS.join('|')}>: <evidence>\`.` })
   }
 
   // A red check the body does not name is a red check nobody answered. The
@@ -8337,7 +8362,7 @@ function main() {
 // asymmetry rather than assuming the two modes agree on both shapes.
 export { mergedPRsFromWindow, enumerateMerges, resolvePrFromCommit, rulePaths }
 
-export { CORPUS_CHECK_NAMES, LOOP_CHECK_NAMES, assertAcceptance, derivations, frictionEntries, AUTOFIX_BOT_COMMITS, figureBlockProblems }
+export { CORPUS_CHECK_NAMES, LOOP_CHECK_NAMES, assertAcceptance, derivations, frictionEntries, frictionResolves, AUTOFIX_BOT_COMMITS, figureBlockProblems }
 
 // For policy_lint_mutants.mjs's record-known-bad arm (#2408): the reseed's
 // writer, driven with its write captured, because the default run and its
