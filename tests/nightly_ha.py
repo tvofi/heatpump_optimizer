@@ -274,6 +274,9 @@ A6_STORE_CASES = (
 )
 # The issue's trial count, not a derived population.
 A9_RELOADS = 5
+# Upper bound, in seconds, on one A9 settle. A leaked task that never ends
+# holds the wait to this bound and is still counted.
+A9_SETTLE_S = 60.0
 A8_SECOND_ENTRY_ID = "01JHPA9NGHTHACNTNR00000002"
 
 # A15 (#1758): the loop-stall heartbeat over the options round-trips. Its own
@@ -1970,19 +1973,35 @@ async def _async_check_a5(checks: Checks, hass, entry) -> None:
     await _async_check_a5_services(checks, hass)
 
 
+async def _async_settle(hass) -> None:
+    """Wait for tracked and background tasks, at most ``A9_SETTLE_S``.
+
+    ``async_block_till_done()`` waits on tracked tasks only; a reload's first
+    solve runs as a background task (#4329), so a sample taken after it alone
+    counts the solve in flight as growth.
+    """
+    try:
+        await asyncio.wait_for(
+            hass.async_block_till_done(wait_background_tasks=True), A9_SETTLE_S
+        )
+    except asyncio.TimeoutError:
+        pass
+
+
 async def _async_check_a9(checks: Checks, hass, entry):
     tasks = []
     listeners = []
     stop = []
     states = []
     before = _owned_roster(hass, entry)
+    await _async_settle(hass)
     snap = _growth_snapshot(hass)
     tasks.append(snap[0])
     listeners.append(snap[1])
     stop.append(snap[2])
     for _ in range(A9_RELOADS):
         await hass.config_entries.async_reload(entry.entry_id)
-        await hass.async_block_till_done()
+        await _async_settle(hass)
         entry = hass.config_entries.async_get_entry(entry.entry_id)
         states.append(getattr(entry, "state", None) if entry is not None else None)
         snap = _growth_snapshot(hass)
