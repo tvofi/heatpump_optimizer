@@ -263,18 +263,18 @@
  {
   "id": "C30",
   "source": "docs/configuration.md",
-  "claim": "every documented Default (102 rows) is the default the rendered options page actually carries",
+  "claim": "every documented Default (104 rows) is the default the rendered options page actually carries",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "102 compared, mismatches=[]",
+  "result": "104 compared, mismatches=[]",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C31",
   "source": "docs/configuration.md",
-  "claim": "every documented Range (109 rows) is the NumberSelector min/max the rendered options page actually carries",
+  "claim": "every documented Range (111 rows) is the NumberSelector min/max the rendered options page actually carries",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "109 compared, mismatches=[]",
+  "result": "111 compared, mismatches=[]",
   "verdict": "true",
   "truth": ""
  },
@@ -731,18 +731,18 @@
  {
   "id": "C82",
   "source": "README.md:Removal",
-  "claim": "every entry keeps its learners and ledgers in fourteen files under .storage/, named",
+  "claim": "the integration keeps its learners and ledgers in 21 files under .storage/, named",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=['accuracy', 'away', 'boost', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'energy', 'hybrid_source', 'ledger', 'manual_plan', 'price_model', 'room_source', 'snapshots', 'thermal_learning'] measured=['accuracy', 'away', 'boost', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'energy', 'hybrid_source', 'ledger', 'manual_plan', 'price_model', 'room_source', 'snapshots', 'thermal_learning']",
+  "result": "documented=(['accuracy', 'away', 'boost', 'debug', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'duty_switch', 'energy', 'fault_log', 'hybrid_source', 'ledger', 'manual_plan', 'notifier', 'off_restore', 'price_model', 'pump_duty', 'room_history', 'slab_state', 'snapshots', 'thermal_learning'], True) measured=(['accuracy', 'away', 'boost', 'debug', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'duty_switch', 'energy', 'fault_log', 'hybrid_source', 'ledger', 'manual_plan', 'notifier', 'off_restore', 'price_model', 'pump_duty', 'room_history', 'slab_state', 'snapshots', 'thermal_learning'], True)",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C83",
   "source": "README.md:Removal",
-  "claim": "the count in that sentence is fourteen",
+  "claim": "the count in that sentence is 21",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=14 measured=14",
+  "result": "documented=21 measured=21",
   "verdict": "true",
   "truth": ""
  },
