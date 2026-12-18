@@ -1,8 +1,0 @@
-base=88f91c73b84722dd7296e08ee3b7695c35e15279
-version-files-diff-end
-
-STRUCTURE RATCHET PASSED
-#   1. The `claims-for:` line below is machine-read and MUST equal the
-# `claims-for:` stamp below.
-# claims-for: 10.4.16
-10.4.16

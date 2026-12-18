@@ -1,0 +1,4 @@
+review_packet: REFUSE head-ready: not ready at stage review: unread: classify unreadable (rc 2): REFUSE head: could not read #4347's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).
+review_packet: REFUSE moved-head: the pull request's head is 269295ca8b31791102495b1e61062c5a9248f14b, not the dispatched 10f49e533e0946ab6fce69d53cbc8d13343bb45e
+review-packet: ~/review-packet.md
+rc=1
