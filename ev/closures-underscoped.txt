@@ -1,0 +1,40 @@
+[36;1m# base's closure.py, and reddens where this one printed UNDER-SCOPED[0m
+[36;1m# and that one did not (#1846).[0m
+[36;1mset -o pipefail[0m
+[36;1mif [ "$SCOPE_CASE" = "scoped" ]; then[0m
+[36;1m  python -u tests/closure.py check --in-dir "$RUNNER_TEMP/closures" --partial 2>&1 | tee "$RUNNER_TEMP/closures/check.txt"[0m
+[36;1melse[0m
+[36;1m  python -u tests/closure.py check --in-dir "$RUNNER_TEMP/closures" 2>&1 | tee "$RUNNER_TEMP/closures/check.txt"[0m
+[36;1mfi[0m
+shell: /usr/bin/bash -e {0}
+env:
+  DOCS_ONLY_FAST: false
+  MACHINERY_IDLE: false
+  pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+--
+UNDER-SCOPED: tests/card.mjs really reads 14 file(s) the committed closure does not list:
+    blueprints/automation/charge_ev_from_grid_headroom.yaml
+    blueprints/automation/economy_mode_on_price_peak.yaml
+    blueprints/automation/notifications.yaml
+    blueprints/automation/notify_on_manual_plan.yaml
+    blueprints/automation/notify_wood_cheaper_window.yaml
+    custom_components/heatpump_optimizer/config_flow.py
+    dev/audit/config/objective.json
+    hacs.json
+    tests/requirements-typing.txt
+    tools/audit/check_scopes.py
+    tools/audit/enumerate.py
+    tools/audit/seat/roster_lib.py
+    tools/audit/seat/topic_grammar.py
+    tools/audit/text_ledger.py
+--
+UNDER-SCOPED: tests/manual_plan.py really reads 1 file(s) the committed closure does not list:
+    custom_components/heatpump_optimizer/process_worker.py
+
+2 closure(s) are stale. Re-derive the named script:
+    ./tests/derive_closures.sh --single <script>
+and commit tests/closures.json. A full derive_closures.sh off
