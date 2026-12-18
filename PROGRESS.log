@@ -26,3 +26,4 @@
 1797627450 HB alive
 1797628044 CKPT scoped green at merged head; pin-killed running snapshot 64e42324c9d3
 1797628054 HB alive
+1797628576 CKPT prepr: closures re-derive + pin-killed running snapshot 666a5653f503
