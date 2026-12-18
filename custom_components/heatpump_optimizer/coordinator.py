@@ -9000,7 +9000,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # the floor inside the solve as a cushion against model error,
             # but eating into that cushion is not a comfort miss — only
             # dipping under the floor the user actually configured is.
-            floor_c = float(ctx._opt_config.get_temp_bounds(hour)[0])
+            floor_c = float(ctx._opt_config.get_temp_bounds(hour, when=now)[0])
         except Exception:  # noqa: BLE001 - evidence, never operations
             _LOGGER.debug("Curve comfort not tracked this cycle", exc_info=True)
             return
