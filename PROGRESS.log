@@ -10,3 +10,4 @@
 1797592442 HB alive
 1797592960 DONE ciproxy 4341 PASS pushed
 1797593026 DONE ciproxy 4341 PASS pushed
+1797593040 DONE ciproxy 4341: result ref already pushed by another seat (PASS); mine also PASS, not pushed
