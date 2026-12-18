@@ -9,3 +9,10 @@ The arm: PREDICT tests / closures UNDER-SCOPED tests/plant_cells.py: read by 1 s
 
 Why not repaired here: tests/plant_cells.py changes three-dot through the process-view P2 (this part leaves it byte-identical to its merged base d53c2abbf1). tests/entities.py fails 3 of 3222 checks (the R11 N-confounded-learner barrier census and two controls) at the merged base d53c2abbf1 exactly as at the head, so ./tests/derive_closures.sh --single tests/entities.py refuses the failed run, closure.py autofix --partial prints AUTOFIX: skip-failed-recording, and a --record-only + merge --partial run moved the closure 666 -> 1043 files and inert reads 108 -> 11071 (not committed). The tests/doc_claims.py half of the same arm is repaired (44fbb4109e).
 Code: handoff/r11-owner-two-tank-coupling-cop-p3; body: handoff-body/r11-owner-two-tank-coupling-cop-p3.
+
+body_push.sh r11-owner-two-tank-coupling-cop-p3 BODY.md refuses on the same arm:
+  CI PREDICT: an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: tests/derive_closures.sh --single tests/entities.py (CI's last recordings of the 1 took 3937 s in all)
+  CI PREDICT: 1 predicted red(s) on tests / closures against 3f85f410e7b9 -- repair before the handoff; the lines above name each arm's repair
+  body_push: REFUSED PREDICTOR
+  body_push: refused body kept at handoff-wip/r11-owner-two-tank-coupling-cop-p3-body 983b166deb91e3fdd7c9eb09bac689b808f6649f
+So handoff-body/r11-owner-two-tank-coupling-cop-p3 was not written; the body is on the -body step ref above, the code at handoff/r11-owner-two-tank-coupling-cop-p3 cc2ccc3f4f.
