@@ -14385,6 +14385,15 @@ R.check(
     and _rss_slot.get("device_class") == "temperature",
     f"{_rss_slot}",
 )
+_rss_both = {**_full_cfg, "room_source_a_kind": "masonry", "room_source_b_kind": "air-to-air"}
+_rss_en = {s["key"]: s["label"] for s in _topo.describe_setup(_rss_both)["slots"] if s["key"] in _rss_roles}
+_rss_sv = {s["key"]: s["label"] for s in _topo.describe_setup(_rss_both, "sv")["slots"] if s["key"] in _rss_roles}
+R.check(
+    "every published room-source slot label is translated on a Swedish install",
+    len(_rss_en) == 4 and _rss_sv.keys() == _rss_en.keys()
+    and all(_rss_sv[k] != _rss_en[k] for k in _rss_en),
+    f"en={_rss_en} sv={_rss_sv}",
+)
 
 R.section("R9 N-language: setup text takes the install's language (D4-s2-81)")
 _sv_full = _topo.describe_setup(_full_cfg, "sv")
