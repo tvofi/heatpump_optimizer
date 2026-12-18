@@ -19158,7 +19158,8 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OUTSIDE-SOLAR-FORECAST-SENSOR): design approve 4c09497f (ce705deb) splits R11-OUTSIDE-WOOD-MASONRY-HEATER: part 2 (D3b learned coefficient and tau, M) after part 1; orchestrator order 2026-12-13"
+    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OUTSIDE-SOLAR-FORECAST-SENSOR): design approve 4c09497f (ce705deb) splits R11-OUTSIDE-WOOD-MASONRY-HEATER: part 2 (D3b learned coefficient and tau, M) after part 1; orchestrator order 2026-12-13",
+    "pr": 4349
    }
   },
   {
@@ -20208,9 +20209,10 @@
    "reviewerModel": "opus",
    "brief": "Build both carries of dev/programme/carries/carry-4001.json (from #4330, R11-OUTSIDE-HYBRID-SOURCE-P5), re-measured OPEN at main 2f8bf99881 by the carry-routing seat: (1) wood_fuel.wood_fuel_from_parts prices pump heat at thermal_model compute_cop(outdoor) while heat_price.space_heat_cops is the one COP the hybrid sensor and the chart's space heat price read; under mixing_valve_mode manual they disagree, under none they agree (the carry's own control and null control, re-run once per mode). (2) the chart's hot-water heat price reads the bare dhw_cop where the DHW plan prices at the level's COP. Make each read site use the one COP its sibling reads, failing test first, the carry's control as the harness at both ends, the null control kept equal. On merge, empty carry-4001.json's carries or delete the file, as brief_lint.mjs allows.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "pr": 4348
+    "pr": 4348,
+    "commit": "54c3ed19a12a3594fc52aa2c725807990a65001a"
    }
   },
   {
