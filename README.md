@@ -550,10 +550,10 @@ one keeps the house near the setpoint.
 
 Both paths land on the same model, and every value either one sets can be edited
 afterwards — though not all on one page. The single-zone masses, losses and the
-power limits are on **Advanced settings → Thermal model (expert)**; the
+power limits are on **Heating system & building → Thermal model & zones (expert) → Thermal model (expert)**; the
 two-zone split — per-floor masses and losses, inter-zone transfer, the
-radiator power fraction and the orientation factor — is on **Advanced settings
-→ Two-zone model**; buffer tank volume is on **Heating system and heat
+radiator power fraction and the orientation factor — is on **Heating system & building →
+Thermal model & zones (expert) → Two-zone model**; buffer tank volume is on **Heating system and heat
 storage**; window area and SHGC are on **Building type and emitters**.
 
 **6 · Hot water.** First tick **The house has a hot water tank**: left unticked,
@@ -585,7 +585,7 @@ Every field and its range is documented in
   optimization interval (30 minutes by default). Add the dashboard card and you
   can see what it intends to do.
 - **Day one.** If you want the commissioning step test, first switch on *Allow a
-  one-off measurement experiment* under **Advanced settings → Self-learning and
+  one-off measurement experiment* under **Learning, diagnostics & reset → Self-learning and
   diagnostics**: it is off on a fresh install, and until it is on, **Run System
   Identification** refuses a press with an error telling you to turn it on. With the
   option enabled, press the button and the test arms itself and runs on the next
@@ -663,7 +663,7 @@ group it is in.
 | Cost Predicted | CUR | Cost of the optimized 24 h plan | |
 | Cost Baseline | CUR | Cost of the baseline over the same 24 h | |
 | DHW Heating Cost (next 24 h) | CUR | Estimated cost of the planned hot water | On a combi tank, the `dhw_split` attribute says this is counted by use: the tap's share of the heat the plan draws from the tank, with space heat drawn from the tank counted as space heating |
-| Plan Monthly Savings | CUR | Estimated savings for the open month, with the settled and in-progress months in attributes; `saving_includes_wood` is `true` where wood is configured, because the saving then includes wood's heat and not firewood's cost | Unavailable until at least one month row exists |
+| Plan Monthly Savings | CUR | Estimated savings for the open month, with the settled and in-progress months in attributes; `saving_includes_wood` is `true` where wood is configured, because the saving then includes wood's heat and not firewood's cost | Unavailable until at least one month row exists; while the open month states no saving the state is unknown and `waiting_for` names why |
 | Cost Contract Comparison | CUR/kWh | How far below the month's flat-consumer average the shifting landed; the three settled totals — hourly spot, monthly-average spot, fixed price — ride in attributes | Diagnostic; disabled by default; needs a configured contract comparison |
 | Lifetime Space Heating Cost | CUR | Accumulating cost | |
 | DHW Cost (lifetime) | CUR | Accumulating cost | On a combi tank, the `dhw_split` attribute says this is counted by use: the tap's share of the heat the plan draws from the tank, with space heat drawn from the tank counted as space heating |
@@ -767,7 +767,7 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Button | What it does |
 |---|---|
 | Optimize Now | Force an optimization run. Unavailable while one is in flight |
-| Learning Run System Identification | Arm the commissioning step test for the next mild, cheap night. Refuses a press with an error until *Allow a one-off measurement experiment* is enabled on Advanced settings → Self-learning and diagnostics, which is off by default |
+| Learning Run System Identification | Arm the commissioning step test for the next mild, cheap night. Refuses a press with an error until *Allow a one-off measurement experiment* is enabled on Learning, diagnostics & reset → Self-learning and diagnostics, which is off by default |
 | Learning Measure Power Response | Arm the power-response sweep for the next mild, cheap night: after an hour's settle the heat pump is held at up to five levels across its power range, half an hour each, and the metered draw at each held set-point is recorded. Hot water pauses meanwhile unless the tank falls below the pump's own start temperature. Needs Pump duty control set to Control, a flow or return set-point and a power meter, and the same option as the step test. It changes no setting; the result is in Download diagnostics |
 | Learning Reset Comfort Weight | Undo the revealed-preference tuning |
 | Learning Reset Heat Loss | Return the learned house heat loss scale and lower floor loss ratio to 1.0, so the plan uses the heat loss values in the settings; learning starts again from there. The other learners are left alone |
@@ -1002,12 +1002,11 @@ Full theory, with every mechanism and its defaults:
 
 Open the integration and choose **Configure**. Instead of one long form you get a
 menu of 29 pages — 27 with fields to fill in plus two read-only pages, an
-overview of your system and every setting as text — and each settings page
-saves independently. The pages you revisit sit at the top; everything you
-typically set once lives one click further, under **Advanced settings**.
-**Find a setting** opens the page a setting lives on from a word of its name,
-so you need not know which page holds it. **AI setup assistant** under **Advanced
-settings** lets you copy a redacted brief to an external assistant and paste
+overview of your system and every setting as text — in a three-level menu: seven
+entries on the first level, six groups of pages and **Find a setting**, and each
+settings page saves independently. **Find a setting** opens the page a setting
+lives on from a word of its name, so you need not know which page holds it.
+**System overview & setup → AI setup assistant** lets you copy a redacted brief to an external assistant and paste
 back up to 12 `hpo-suggest/1` suggestions to review before saving (comfort and
 hot-water temperatures are never proposed, and suggestions may be wrong).
 
@@ -1120,6 +1119,7 @@ Each clears itself once the cause is gone.
 - **Heat pump operating mode entity is not reporting** — the plan stops being held to the last mode it read. Check the entity, or clear the slot.
 - **The pump's disinfection switch may still be on** — a disinfection switch the optimizer turned on cannot be read any more. Check the pump and turn the switch off by hand.
 - **The pump's disinfection switch could not be set** — Home Assistant refused the write. It is retried on every update; check the entity, or set the switch mode back to observe.
+- **Heat pump refuses the disinfection switch** — the optimizer turned the switch on for an anti-legionella cycle and the pump switched it back off or refused it, twice in that cycle. Many pumps accept their disinfection program only while their operating mode makes hot water; check the mode during the cycle. The next cycle tries again.
 - **Hot water disinfection is overdue: the heat pump's mode blocks it** — the pump reports a mode that makes no hot water, so the cycle cannot be scheduled. Change the pump's mode.
 - **Hot water has not been disinfected for N days** — no cycle has been confirmed at temperature within the interval. An immersion heater for the last few degrees, or a disinfection temperature the system can hold, is the usual answer.
 - **Hot water is not reaching the disinfection temperature** — the cycle ran and the tank fell short. Same remedies as above; the cycle is retried about a day later.

@@ -2487,13 +2487,9 @@ def classify_space_steps(
 ) -> list[str]:
     """Why each space-heating step is where it is.
 
-    The plan sensors published *which* slots were chosen but never *why*. A
-    slot could be cheapest-price, comfort-floor, weather pre-heat, terminal
-    value, solar self-consumption or simply scheduled, and nothing
-    distinguished them — so an unexpected slot was indistinguishable from a
-    bug. That makes the optimizer
-    hard to trust and hard to support, and it makes bug reports much weaker
-    than they could be.
+    A slot may be cheapest-price, comfort-floor, weather pre-heat, terminal
+    value, solar self-consumption or simply scheduled; the reason tells an
+    unexpected slot from a bug.
 
     The classification is a post-hoc reading of the solved plan rather than
     something the solver emits, because the objective is a single scalar and
@@ -2549,6 +2545,14 @@ class IdleContext:
     caps: np.ndarray | None = None
 
 
+def _legionella_block(powered: np.ndarray, step: int | None) -> range:
+    """The powered run holding ``step``: the run-up and hold are the cycle, so all carry its reason."""
+    if step is None or not 0 <= step < len(powered) or not powered[step]:
+        return range(0)
+    off = np.flatnonzero(~np.asarray(powered, dtype=bool))
+    return range(int(off[off < step].max(initial=-1)) + 1, int(off[off > step].min(initial=len(powered))))
+
+
 def classify_dhw_steps(
     power: np.ndarray,
     in_window: np.ndarray,
@@ -2558,12 +2562,7 @@ def classify_dhw_steps(
     threshold: float = CHANNEL_ACTIVE_KW,
     idle: IdleContext | None = None,
 ) -> list[str]:
-    """Why each hot-water step is where it is.
-
-    Idle steps take the same sub-codes as space heating. A caller that passes
-    no ``idle`` context gets ``idle``, which is what a hot-water path with
-    none of those arrays in hand used to publish as an empty explanation.
-    """
+    """Why each hot-water step is where it is; idle steps take space heating's sub-codes."""
     ctx = idle or IdleContext()
     reasons: list[str] = []
     power, other = _heating_draws(power, ctx.other)
@@ -2571,11 +2570,12 @@ def classify_dhw_steps(
         n_steps, power, ctx.prices, ctx.level, ctx.floor, ctx.surplus,
         other, ctx.caps, threshold,
     )
+    legionella_block = _legionella_block(power[:n_steps] > threshold, legionella_step)
     for i in range(n_steps):
         if power[i] <= threshold:
             reasons.append(codes[i])
             continue
-        if legionella_step is not None and i == legionella_step:
+        if i in legionella_block:
             reasons.append(REASON_LEGIONELLA)
             continue
         if i < len(ready_temps) and ready_temps[i] > 0:
@@ -2671,10 +2671,8 @@ def _dhw_reason_list(
 ) -> list[str]:
     """Hot-water reasons for a result, including when the caller has no windows.
 
-    The shared builder used to store an empty list and let only the DHW path
-    fill it, so any result that carried hot-water power without that second
-    assignment published no reason at all. Idle steps still get the sub-codes
-    when the caller has no demand windows to pass.
+    Any result carrying hot-water power publishes a reason; idle steps get the
+    sub-codes even with no demand windows to pass.
     """
     if dhw_power is None:
         return []

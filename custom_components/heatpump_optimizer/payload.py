@@ -217,6 +217,7 @@ class DisinfectionSwitch(TypedDict, total=False):
     state: bool | None
     turned_on_by_optimizer: bool
     write_failed: bool
+    reverted: bool
 
 
 class InputProblem(TypedDict, total=False):
@@ -822,6 +823,9 @@ class AssemblerSlice(TypedDict, total=False):
     # where not estimable (``wood_fuel.wood_fuel_price``); absent without wood.
     wood_fuel_sek_per_kwh: NotRequired[float | None]
     manual_plan: ManualPlan
+    # Only on the setup-time refresh's payload (``solve_gate.mark_first_solve_pending``).
+    first_solve_pending_since: NotRequired[datetime]
+    first_solve_pending_bound_s: NotRequired[float]
 
 
 class PlanSettingsView(TypedDict, total=False):

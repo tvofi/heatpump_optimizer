@@ -15598,7 +15598,7 @@ R.check(
     "the options step shows the scope and the confirmation; unconfirmed, nothing changes (null control)",
     _fr_cancel[0]["type"] == "form" and _fr_cancel[0]["step_id"] == "factory_reset"
     and set(map(str, _fr_cancel[0]["data_schema"].schema)) == {"scope", "confirm"}
-    and _fr_cancel[1]["type"] == "menu" and _fr_cancel[1]["step_id"] == "advanced"
+    and _fr_cancel[1]["type"] == "menu" and _fr_cancel[1]["step_id"] == "menu_learning_system"
     and _fr_cancel[2] == (False, False) and _fr_cancel[3].unloaded == [] and _fr_cancel[3].set_up == [],
     f"{_fr_cancel[1]}, changed {_fr_cancel[2]}",
 )
@@ -15654,9 +15654,9 @@ R.check(
     f"{_fr_off[1]}, changed {_fr_off[2]}",
 )
 R.check(
-    "the advanced menu offers the reset, labelled by the translations",
-    "factory_reset" in _fr_flow.HeatPumpOptimizerOptionsFlow._ADVANCED_MENU
-    and all(_fi_json.loads(_FrPath(p).read_text())["options"]["step"]["advanced"]["menu_options"].get("factory_reset")
+    "the learning menu offers the reset, labelled by the translations",
+    "factory_reset" in _fr_flow.settings_index.menu_children(_fr_flow._MENU_NODES, "menu_learning_system")
+    and all(_fi_json.loads(_FrPath(p).read_text())["options"]["step"]["menu_learning_system"]["menu_options"].get("factory_reset")
             for p in ("custom_components/heatpump_optimizer/strings.json",
                       *(f"custom_components/heatpump_optimizer/{c}" for c in SHIPPED_CATALOGUES))),
 )
@@ -63166,8 +63166,10 @@ def _g5_restart(old, **over):
     return coord
 
 
-def _g5_tick(coord, reason):
+def _g5_tick(coord, reason, credit=False):
     """One observation cycle through the coordinator's own update path."""
+    if credit:  # the observer credits the cycle first: the boost close is the credited one
+        coord._legionella.last_cycle = dt_util.now()
     coord._current_action = {"dhw_reason": reason}
     async def _cycle():
         await coord._update_current_state()
@@ -63220,7 +63222,7 @@ R.check(
     _g5_restart(_g5_c)._legionella.disinfect.owned == [_G5_SWITCH],
 )
 for _ in range(3):
-    _g5_tick(_g5_c, "idle")
+    _g5_tick(_g5_c, "idle", credit=True)
 R.check(
     "…and the boost close turns it OFF exactly once, and ownership ends when it reads off",
     _g5_writes(_g5_c) == [_ON, _OFF]
@@ -63252,9 +63254,7 @@ R.check(
     _g5_writes(_g5_c) == [_ON, _OFF] and _g5_c._legionella.boost_active is False,
     f"writes={_g5_writes(_g5_c)} active={_g5_c._legionella.boost_active}",
 )
-# The bound's close holds: the same stale command re-opens the boost window on
-# the next cycle, and the switch must stay off until the plan moves on. Once it
-# has, a new commanded boost turns the switch on again (the latch's null).
+# The bound's close holds: the stale command re-opens the window, the switch stays off until the plan moves on.
 _g5_tick(_g5_c, _LG_REASON)
 _g5_after_reopen = _g5_writes(_g5_c)
 _g5_tick(_g5_c, "idle")
@@ -63438,7 +63438,7 @@ R.check(
 _g5_c = _g5_control()
 _g5_tick(_g5_c, _LG_REASON)
 _g5_c.hass.services.async_register("homeassistant", "turn_off", _g5_refuse)
-_g5_tick(_g5_c, "idle")
+_g5_tick(_g5_c, "idle", credit=True)
 _g5_off_raised = _g5_issue(_g5_c)
 _g5_hardware(_g5_c.hass)
 for _ in range(3):
@@ -63465,7 +63465,7 @@ async def _g5_ignore(call):
 
 
 _g5_c.hass.services.async_register("homeassistant", "turn_off", _g5_ignore)
-_g5_tick(_g5_c, "idle")
+_g5_tick(_g5_c, "idle", credit=True)
 _g5_tick(_g5_c, "idle")
 _g5_dropped = _g5_writes(_g5_c)
 _g5_hardware(_g5_c.hass)
@@ -63483,7 +63483,7 @@ R.check(
 _g5_c = _g5_control()
 _g5_tick(_g5_c, _LG_REASON)
 _g5_c.hass.states.set(_G5_SWITCH, FakeState("unavailable"))
-_g5_tick(_g5_c, "idle")
+_g5_tick(_g5_c, "idle", credit=True)
 _g5_tick(_g5_c, "idle")
 _g5_unavail = (_g5_writes(_g5_c), list(_g5_c._legionella.disinfect.owned))
 _g5_c.hass.states.set(_G5_SWITCH, FakeState("on"))
@@ -63609,7 +63609,7 @@ _g5_r.hass.states._states.pop(_G5_SWITCH)
 _g5_r.hass.states.set(_G5_OTHER, FakeState("off"))
 _g5_tick(_g5_r, "idle")
 _g5_tick(_g5_r, _LG_REASON)
-_g5_tick(_g5_r, "idle")
+_g5_tick(_g5_r, "idle", credit=True)
 _g5_tick(_g5_r, "idle")
 R.check(
     "deleted switch, new one configured: a boost drives the new switch on and off "
@@ -63747,8 +63747,7 @@ R.check(
     f"disk={_g5_storage._DISK.get(_g5_c._legionella.store._key)}",
 )
 
-# The bound's latch survives a restart: the stale plan still commands the
-# cycle after it, and the switch stays off until the plan moves on.
+# The bound's latch survives a restart: the stale plan's command leaves the switch off until it moves on.
 _g5_c = _g5_control()
 _g5_tick(_g5_c, _LG_REASON)
 _g5_c._legionella.boost_started = dt_util.now() - timedelta(hours=_G5_MAX_H + 0.1)
@@ -63852,6 +63851,7 @@ R.check(
         "state": True,
         "turned_on_by_optimizer": False,
         "write_failed": False,
+        "reverted": False,
     },
     f"view={_g5_view!r}",
 )

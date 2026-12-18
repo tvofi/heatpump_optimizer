@@ -59,6 +59,22 @@ def score(std, crit, verdict, reason):
     print(f"SCORE {std}/{crit} {verdict} -- {reason}")
 
 
+def write_blocks_in(text):
+    """Count the `permissions:` blocks holding an indented `<scope>: write` line.
+
+    One pass over lines: a regex scanning forward from every `permissions:`
+    was quadratic in the indented lines after it (code-scanning #82)."""
+    count, open_block = 0, False
+    for line in text.split("\n"):
+        if open_block and re.match(r"\s+\S+:\s*write", line):
+            count, open_block = count + 1, False
+        elif open_block and line.strip() and not line[:1].isspace():
+            open_block = False
+        if re.search(r"permissions:\s*$", line):
+            open_block = True
+    return count
+
+
 def main():
     rs = L.api(f"repos/{L.REPO}/rulesets/{L.RULESET_ID}") or {}
     rules = {r["type"] for r in rs.get("rules", [])}
@@ -111,8 +127,7 @@ def main():
 
     toplevel_ro = sum(1 for t in texts.values()
                       if re.search(r"^permissions:\n\s+contents: read\s*$", t, re.M))
-    write_blocks = sum(len(re.findall(r"permissions:\s*\n(?:\s+\S.*\n)*?\s+\S+:\s*write", t))
-                       for t in texts.values())
+    write_blocks = sum(write_blocks_in(t) for t in texts.values())
     score("Scorecard", "Token-Permissions", "PASS",
           f"{toplevel_ro} of {len(texts)} workflows declare a read-only top-level "
           f"`permissions:`; release.yml declares `contents: write` at the top level "
