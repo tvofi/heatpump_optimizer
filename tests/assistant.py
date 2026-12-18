@@ -903,6 +903,72 @@ async def test_hand_edit_equality_and_staging():
     unl_res = await flow_unl.async_step_init(None)
     R.check("unload clears staged slot", unl_res.get("type") == "menu")
 
+    # Return target: a staged review goes back to init, a pasted one to the menu listing the page.
+    async def _staged_flow(val):
+        await services.handle_suggest_settings(
+            hs,
+            SimpleNamespace(data={"entry_id": es.entry_id, "answer": _answer_json((c.CONF_PRICE_WEIGHT, val, "ret")), "stage": True}),
+        )
+        fl = config_flow.HeatPumpOptimizerOptionsFlow(es)
+        fl.hass = hs
+        opened = await fl.async_step_init(None)
+        assert opened.get("step_id") == "assistant", opened
+        return fl
+
+    def _pasted_flow():
+        hp, ep = _new_entry(_base_config(), {c.CONF_PRICE_WEIGHT: 1.0})
+        fp = config_flow.HeatPumpOptimizerOptionsFlow(ep)
+        fp.hass = hp
+        return fp
+
+    fl_empty = _pasted_flow()
+    await fl_empty.async_step_assistant(None)
+    res = await fl_empty.async_step_assistant({assistant.ANSWER_FIELD: "  "})
+    R.check("empty answer returns to menu_overview_setup",
+            res.get("type") == "menu" and res.get("step_id") == "menu_overview_setup", repr(res))
+
+    fl_pk = _pasted_flow()
+    await fl_pk.async_step_assistant(None)
+    await fl_pk.async_step_assistant({assistant.ANSWER_FIELD: _answer_json((c.CONF_PRICE_WEIGHT, 3.0, "w"))})
+    res = await fl_pk.async_step_assistant({c.CONF_PRICE_WEIGHT: 3.0})
+    R.check("pasted review saved returns to menu_overview_setup",
+            res.get("type") == "menu" and res.get("step_id") == "menu_overview_setup", repr(res))
+
+    fl_sk = await _staged_flow(3.5)
+    res = await fl_sk.async_step_assistant({c.CONF_PRICE_WEIGHT: 3.5})
+    R.check("staged review saved returns to init",
+            res.get("type") == "menu" and res.get("step_id") == "init", repr(res))
+
+    fl_sn = await _staged_flow(4.0)
+    res = await fl_sn.async_step_assistant({})
+    R.check("staged review with no change returns to init",
+            res.get("type") == "menu" and res.get("step_id") == "init", repr(res))
+
+    # A page whose parent is init returns to init, which opens a staged proposal.
+    await services.handle_suggest_settings(
+        hs,
+        SimpleNamespace(data={"entry_id": es.entry_id, "answer": _answer_json((c.CONF_PRICE_WEIGHT, 4.5, "fs")), "stage": True}),
+    )
+    fl_fs = config_flow.HeatPumpOptimizerOptionsFlow(es)
+    fl_fs.hass = hs
+    fl_fs.cur_step = {"step_id": "menu_sensors"}
+    res = await fl_fs.async_step_back(None)
+    R.check("Back to the first menu with staged proposal opens the staged review",
+            res.get("type") == "form" and res.get("step_id") == "assistant", repr(res))
+    fl_fn = config_flow.HeatPumpOptimizerOptionsFlow(es)
+    fl_fn.hass = hs
+    fl_fn.cur_step = {"step_id": "menu_sensors"}
+    res = await fl_fn.async_step_back(None)
+    R.check("Back to the first menu with nothing staged returns to init",
+            res.get("type") == "menu" and res.get("step_id") == "init", repr(res))
+
+    fl_pn = _pasted_flow()
+    await fl_pn.async_step_assistant(None)
+    await fl_pn.async_step_assistant({assistant.ANSWER_FIELD: _answer_json((c.CONF_PRICE_WEIGHT, 3.0, "w"))})
+    res = await fl_pn.async_step_assistant({})
+    R.check("pasted review with no change returns to menu_overview_setup",
+            res.get("type") == "menu" and res.get("step_id") == "menu_overview_setup", repr(res))
+
     # First-time setup assistant pre-fills quick_setup.
     h_setup = FakeHass()
     setup_flow = config_flow.HeatPumpOptimizerConfigFlow()
@@ -1630,7 +1696,33 @@ async def test_ai_task_transport() -> None:
     await flow.async_step_assistant(None)
     hass.states._states.pop(GOOD)
     res = await flow.async_step_assistant({assistant.AI_TASK_FIELD: GOOD})
-    R.check("presence: entity removed before submit is unavailable", res["errors"] == {assistant.AI_TASK_FIELD: "assistant_ai_task_unavailable"} and calls == [])
+    R.check("presence: last entity removed before submit errors on base, the field gone",
+            res["errors"] == {"base": "assistant_ai_task_unavailable"} and calls == []
+            and assistant.AI_TASK_FIELD not in _field_keys(res), str(res.get("errors")))
+    # Null control: another capable entity remains, so the field is still shown and keeps the error.
+    hass, entry, flow, calls = _mk(stub={GOOD: 1, "ai_task.other": 1})
+    await flow.async_step_assistant(None)
+    hass.states._states.pop(GOOD)
+
+    def _gone(_data):
+        raise ServiceValidationError("entity not found")
+    box["v"] = _gone
+    res = await flow.async_step_assistant({assistant.AI_TASK_FIELD: GOOD})
+    box["v"] = _typed((c.CONF_PRICE_WEIGHT, 3.0, "w"))
+    R.check("presence: entity removed while another remains keeps the error on the shown field",
+            res["errors"] == {assistant.AI_TASK_FIELD: "assistant_ai_task_unavailable"}
+            and assistant.AI_TASK_FIELD in _field_keys(res), str(res.get("errors")))
+    hass, entry, flow, calls = _mk(stub={GOOD: 1})
+    s3 = config_flow.HeatPumpOptimizerConfigFlow()
+    s3.hass = hass
+    await s3.async_step_user({"name": "N", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "weather.home"})
+    await s3.async_step_user_sensors({})
+    await s3.async_step_assistant_setup_ai_task(None)
+    hass.states._states.pop(GOOD)
+    res = await s3.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "", assistant.AI_TASK_FIELD: GOOD})
+    R.check("presence: setup entity removed before submit errors on base, the field gone",
+            res.get("step_id") == "assistant_setup_ai_task" and res["errors"] == {"base": "assistant_ai_task_unavailable"}
+            and assistant.AI_TASK_FIELD not in _field_keys(res) and calls == [], str(res.get("errors")))
 
     # --- outcomes (page and action) ---
     async def _page(value, **patches):
