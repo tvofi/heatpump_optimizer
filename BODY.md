@@ -74,6 +74,14 @@ Repairs the previous seat made over the checkpoint d3742dbf4f (test and ledger f
 
 ## Mutation proof
 
+Rule-C line reverts the vacuous probe (`proto/vacuous-probe`, `--base 88f91c73`) listed as unmeasured at 707b584dbe, each run by this seat at that head: `mutant_run.py --probe --diff 88f91c73b8...HEAD --mutant '<file>:<line> LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_model.py'` (the earlier PROOF lines below name the same sites at their pre-merge line numbers):
+- `PROOF custom_components/heatpump_optimizer/coordinator.py:4551 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit` (the setpoint sweep back on `compute_cop_dhw`, not the outlet).
+- `PROOF custom_components/heatpump_optimizer/heat_price.py:57 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit` (the published space COP back on `compute_cop`: "the published heat price at the charging outlet", red).
+- `PROOF custom_components/heatpump_optimizer/thermal_model.py:3722 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit` (`extend_dhw_temps` without the forward law's taper).
+- `PROOF custom_components/heatpump_optimizer/thermal_model.py:3872 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit` (the single-zone step priced at the flow, not the outlet).
+- `PROOF custom_components/heatpump_optimizer/coordinator.py:976 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit` (the fold without `st` and `cfg`: the script stops on `NameError: name 'cfg' is not defined` at the charging sample's call, a crash rather than an assertion, read in a git-archive copy).
+- `PROOF custom_components/heatpump_optimizer/coordinator.py:977 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit` (the fold's gate back to the pre-merge throttling test: `R11-N-CONFOUNDED-LEARNER: _fold_flow_lift reads the closed interval's split ...` FAILS, `1 of 292 FEATURE CHECKS (MODEL SEAM) FAILED`, read in a git-archive copy).
+
 ### P2
 
 Each line is the fix's own revert, `mutant_run.py --probe --diff e15d24e1ba...HEAD --mutant '<file>:<line> LINE_REVERT' --cmd 'python3 tests/<script>.py'` (`PYTHONPATH=tests/hastub`); `services.py:1191` and the three `thermal_model.py` lines 3929, 3950 and 4581 re-ran at the head ba2494d8d8 (renumbered by one since their first runs at e84bfd3d3f and 9f4e4c98f7); `external_heat.py:496` ran at e84bfd3d3f and `thermal_model.py:51` and `:2525` at c73060dbec, each line's text unchanged since:
@@ -457,6 +465,7 @@ Re-read at 64588a885d. No CI run of this head exists yet. Each line states the l
 
 ## Friction
 
+- dev/governance/roles/fixer.md: cost: (d-1218) `mutation_table.py --pin-killed` was stopped at the harness's 30-minute background default and re-run with a 2-hour bound, as in P1; the seat also restarted it once after detaching its own worktree mid-run. Carry: dismissed: the seat's own environment, no tree change
 - dev/governance/roles/fixer.md: cost: (P2) the seat's routing guard refused inline reads past five per prompt for the whole session (a read of a file just edited counted), so discovery and three implementation slices went to subagents whose code then needed the structural payments under `## Raise justification`. Carry: dismissed: a session-environment guard, not a repository rule.
 - dev/governance/rules/gate-scoping.md: cost: (P1) prepr.sh ran with `PREPR_SKIP_CLOSURES=1` (owner ruling, round note); closures-autofix covers the pull request. Carry: dismissed: the standing ruling, no finding
 - dev/governance/roles/fixer.md: cost: (P1) `features.py`, `entities.py` and `mutation_table.py --pin-killed` were stopped at the harness's 30-minute background default on a 4-core host and re-run with a 2-hour bound; the figures above are the re-runs'. Carry: dismissed: the seat's own environment, no tree change
