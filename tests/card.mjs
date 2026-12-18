@@ -3540,6 +3540,60 @@ check("the hand-scheduled reason has a label",
     rcpWoodGone[0] === rcpWoodUnEn.join("|") && rcpWoodGone[1] === rcpWoodEstEn.join("|") &&
     /Saved 148\.00 SEK/.test(rcpWood("en", "estimated", true)) && !/Saved [0-9.]+ SEK/.test(rcpWood("en", "not_counted", true)),
     rcpWoodGone.join(" || "));
+  // R11-OUTSIDE-HYBRID-SOURCE-P4 (p2-card / carry 2acc8dde): hybrid source
+  // cost note and badge on both the savings receipt and the monthly table.
+  const rcpHybrid = (lang, cost, removed = false) => {
+    const st = JSON.parse(JSON.stringify(rcpStates));
+    const savAttr = st["sensor.heat_pump_optimizer_monthly_savings"].attributes;
+    if (removed) delete savAttr.hybrid_source;
+    Object.assign(savAttr.savings_months[0], {
+      saving_hybrid_cost: cost,
+      savings_sek: cost === "not_counted" ? null : 148.0,
+      savings_pct: cost === "not_counted" ? null : 50.0,
+    });
+    const c = build(st);
+    c.hass = { states: st, language: lang };
+    c._onCardClick({});
+    c.dialog.page = "savings";
+    c._render();
+    return collect(c.shadowRoot).join("\n");
+  };
+  const rcpHybridNotes = (page) => [
+    (page.match(/receipt-hybrid-note">([^<]*)/) || [])[1] || "",
+    (page.match(/savings-hybrid-note"[^>]*>([^<]*)/) || [])[1] || "",
+    (page.match(/savings-hybrid">([^<]*)/) || [])[1] || "",
+  ];
+  const hyNoteEn = "The saving includes heat from the second heat source. Its cost is not counted: the price or the interval's modelled heat is missing.";
+  const hyNoteSv = "Sparandet inkluderar värme från den extra värmekällan. Dess kostnad räknas inte: priset eller intervallets modellerade värme saknas.";
+  const hyEstEn = "The saving subtracts the second heat source's fuel cost.";
+  const hyEstSv = "Sparandet drar av den extra värmekällans bränslekostnad.";
+  const rcpHyUnEn = rcpHybridNotes(rcpHybrid("en", "not_counted"));
+  const rcpHyUnSv = rcpHybridNotes(rcpHybrid("sv-SE", "not_counted"));
+  check("a hybrid month whose cost is not counted states no saving, is badged, and says why on the receipt and the table (en, sv)",
+    rcpHyUnEn.join("|") === `${hyNoteEn}|${hyNoteEn}|second source not counted` &&
+    rcpHyUnSv.join("|") === `${hyNoteSv}|${hyNoteSv}|extrakälla ej räknad` &&
+    !/Saved [0-9.]+ SEK/.test(rcpHybrid("en", "not_counted")),
+    `${rcpHyUnEn.join("|")} || ${rcpHyUnSv.join("|")}`);
+  const rcpHyEstEn = rcpHybridNotes(rcpHybrid("en", "estimated"));
+  const rcpHyEstSv = rcpHybridNotes(rcpHybrid("sv-SE", "estimated"));
+  check("a hybrid month with an estimated cost says on the receipt and the table that it subtracts fuel (en, sv), unbadged",
+    rcpHyEstEn.join("|") === `${hyEstEn}|${hyEstEn}|` &&
+    rcpHyEstSv.join("|") === `${hyEstSv}|${hyEstSv}|` &&
+    /Saved 148\.00 SEK/.test(rcpHybrid("en", "estimated")),
+    `${rcpHyEstEn.join("|")} || ${rcpHyEstSv.join("|")}`);
+  check("all 6 card languages translate hybrid savings strings cleanly",
+    ["en", "sv-SE", "de", "fi", "nb", "da"].every((lang) => {
+      const un = rcpHybridNotes(rcpHybrid(lang, "not_counted"));
+      const est = rcpHybridNotes(rcpHybrid(lang, "estimated"));
+      return un.every((s) => s.length > 0 && !s.startsWith("savings.")) && est[0].length > 0 && est[1].length > 0 && !est[0].startsWith("savings.");
+    }));
+  check("no hybrid note and no hybrid badge without hybrid",
+    rcpHybridNotes(rcpPage).join("") === "");
+  const rcpHyGone = ["not_counted", "estimated"].map((cost) => rcpHybridNotes(rcpHybrid("en", cost, true)).join("|"));
+  check("a month booked with hybrid keeps its note and badge once hybrid is removed, by its own row",
+    rcpHyUnEn[0].length > 0 && rcpHyGone[0] === rcpHyUnEn.join("|") && rcpHyGone[1] === rcpHyEstEn.join("|") &&
+    /Saved 148\.00 SEK/.test(rcpHybrid("en", "estimated", true)) && !/Saved [0-9.]+ SEK/.test(rcpHybrid("en", "not_counted", true)),
+    rcpHyGone.join(" || "));
   // R10-SAV-METER-FLOOR: a month whose booked reference fell under the meter
   // floor states no saving; the receipt and the table say why, in en and sv.
   // The null control is the page above: no row under the floor, no note.
@@ -13708,7 +13762,7 @@ check("without an indoor reading the corner now label is absent",
         for (const [k, v] of Object.entries(n)) {
           if (k === "data" && v && typeof v === "object") {
             for (const [f, l] of Object.entries(v)) {
-              if (f.endsWith("_entity") && typeof l === "string") (fields[f] ||= []).push([path.concat(k), l]);
+              if (f.endsWith("_entity") && f !== "ai_task_entity" && typeof l === "string") (fields[f] ||= []).push([path.concat(k), l]);
             }
           }
           walk(v, path.concat(k));
@@ -14717,6 +14771,17 @@ check("without an indoor reading the corner now label is absent",
     { name: "health+debug_off", page: "health", prep: (c) => { c._debug = null; c._debugAt = Date.now(); c._render(); } },
     { name: "setup+picker", page: "setup", prep: (c) => press(c, ".setup-hit") },
     { name: "setup+layout", page: "setup", prep: (c) => press(c, ".layout-edit-toggle") },
+    { name: "savings+scenario", page: "savings",
+      patch: (s) => {
+        s["sensor.heat_pump_optimizer_monthly_savings"] = {
+          state: "300.0",
+          attributes: {
+            unit_of_measurement: "SEK",
+            savings_months: [{ month: "2026-10", baseline_sek: 1000, actual_sek: 700, savings_sek: 300, savings_pct: 30, estimated: false, scenario_baseline_sek: 1200, scenario_actual_sek: 840, scenario_savings_sek: 360, scenario_savings_pct: 30, scenario_coverage: 1, scenario_estimated: false, scenario_other_basis: false }],
+            scenario_savings: { source: "template", template: "flat", label: "1.0 SEK/kWh", status: "ok" },
+          },
+        };
+      } },
     { name: "setup+assistant_proposal", page: "setup", prep: (c) => {
       c._asstAnswer = "{\"format\":\"hpo-suggest/1\",\"items\":[{\"key\":\"price_weight\",\"value\":1.5,\"reason\":\"test\"}]}";
       c._asstResult = { accepted: [{ key: "price_weight", current: 1.0, value: 1.5, reason: "test" }], refused: [] };
@@ -15780,6 +15845,137 @@ check("without an indoor reading the corner now label is absent",
     JSON.stringify({ onSaved, after: fired2 && fired2.series }));
 }
 
+// --- R11-OWNER-SCENARIO-SAVINGS ---------------------------------------------------------
+{
+  const clearStore = () => { for (const k of Object.keys(store)) delete store[k]; };
+  clearStore();
+  const baseSt = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  const plainRows = [
+    { month: "2026-10", baseline_sek: 1000.0, actual_sek: 700.0, savings_sek: 300.0, savings_pct: 30, estimated: false },
+  ];
+  const offSt = {
+    ...baseSt,
+    "sensor.heat_pump_optimizer_monthly_savings": { state: "300.0", attributes: { unit_of_measurement: "SEK", savings_months: plainRows } },
+  };
+  const offCard = build(offSt, { title: "scen-off" });
+  offCard.dialog.open();
+  offCard.dialog.page = "savings";
+  offCard._sig = null;
+  offCard._render();
+  const offHtml = offCard.shadowRoot.innerHTML;
+  check("R11-SCEN card null: inactive install keeps 5-col table, zero scenario chip or note",
+    offCard.shadowRoot.querySelectorAll(".savings-table thead th").length === 5
+    && !/data-scenario-toggle/.test(offHtml)
+    && !/savings-scenario-note/.test(offHtml),
+    offHtml.slice(0, 200));
+
+  // Editor null control (N2): inactive omits show_scenario_savings from schema and data
+  const edOff = new (ctx.customElements.get("heatpump-optimizer-card-editor"))();
+  edOff.hass = { states: offSt, language: "en" };
+  edOff.setConfig(Card.getStubConfig());
+  const edOffForm = edOff.querySelector("ha-form");
+  check("R11-SCEN editor null (N2): inactive omits show_scenario_savings from editor schema & data",
+    !edOffForm.schema.some((s) => s.name === "show_scenario_savings")
+    && !("show_scenario_savings" in edOffForm.data));
+
+  // Active scenario rows: 6th column, toggle chip persisted to localStorage, D2 partial badge, other_basis, counterfactual note + attribution
+  const activeRows = [
+    {
+      month: "2026-09", baseline_sek: 800.0, actual_sek: 600.0, savings_sek: 200.0, savings_pct: 25, estimated: false,
+      scenario_baseline_sek: null, scenario_actual_sek: null, scenario_savings_sek: null, scenario_savings_pct: null,
+      scenario_coverage: 0.3, scenario_estimated: false, scenario_other_basis: true,
+    },
+    {
+      month: "2026-10", baseline_sek: 1000.0, actual_sek: 700.0, savings_sek: 300.0, savings_pct: 30, estimated: false,
+      scenario_baseline_sek: 1200.0, scenario_actual_sek: 840.0, scenario_savings_sek: 360.0, scenario_savings_pct: 30,
+      scenario_coverage: 0.67, scenario_estimated: true, scenario_other_basis: false,
+    },
+  ];
+  const onSt = {
+    ...baseSt,
+    "sensor.heat_pump_optimizer_monthly_savings": {
+      state: "300.0",
+      attributes: {
+        unit_of_measurement: "SEK",
+        savings_months: activeRows,
+        scenario_savings: { source: "external_integration", template: "flat", label: "ha-nuclear-whatif", status: "ok" },
+      },
+    },
+  };
+  const onCard = build(onSt, { title: "scen-on" });
+  onCard.dialog.open();
+  onCard.dialog.page = "savings";
+  onCard._sig = null;
+  onCard._render();
+  const onHtml = onCard.shadowRoot.innerHTML;
+  const ths = [...onCard.shadowRoot.querySelectorAll(".savings-table thead th")];
+  check("R11-SCEN card active: 6 columns, chip present, partial(67%), other_basis, counterfactual note & attribution",
+    ths.length === 6
+    && /Scenario savings \(SEK\)/.test(ths[5].textContent)
+    && /data-scenario-toggle/.test(onHtml)
+    && /partial \(67%\)/.test(onHtml)
+    && /other scenario/.test(onHtml)
+    && /hypothetical and counterfactual/i.test(onHtml)
+    && /ha-nuclear-whatif/.test(onHtml),
+    `ths=${ths.length}`);
+
+  // Toggle chip hides 6th col & persists to localStorage `${storageKey}:scenario`
+  onCard.shadowRoot.querySelector("[data-scenario-toggle]").dispatchEvent({ type: "click", stopPropagation() {} });
+  const hiddenCard = build(onSt, { title: "scen-on" });
+  hiddenCard.dialog.open();
+  hiddenCard.dialog.page = "savings";
+  hiddenCard._sig = null;
+  hiddenCard._render();
+  check("R11-SCEN toggle: clicking chip hides 6th col and persists under storageKey:scenario",
+    hiddenCard.shadowRoot.querySelectorAll(".savings-table thead th").length === 5
+    && store[`${hiddenCard.legend.storageKey(hiddenCard.config)}:scenario`] === "false");
+  clearStore();
+
+  // parseConfig validates show_scenario_savings (N14)
+  let badCfgErr = "";
+  try { build(onSt, { show_scenario_savings: "yes" }); } catch (e) { badCfgErr = e.message; }
+  check("R11-SCEN parseConfig (N14): non-boolean show_scenario_savings throws localized error",
+    /show_scenario_savings/.test(badCfgErr), badCfgErr);
+
+  // Editor active exposes show_scenario_savings (N2)
+  const edOn = new (ctx.customElements.get("heatpump-optimizer-card-editor"))();
+  edOn.hass = { states: onSt, language: "en" };
+  edOn.setConfig(Card.getStubConfig());
+  check("R11-SCEN editor active: includes show_scenario_savings boolean",
+    edOn.querySelector("ha-form").schema.some((s) => s.name === "show_scenario_savings"));
+
+  // Warning status banner when unavailable/currency_mismatch even if savings_months is empty
+  const warnSt = {
+    ...baseSt,
+    "sensor.heat_pump_optimizer_monthly_savings": {
+      state: "unavailable",
+      attributes: {
+        savings_months: [],
+        scenario_savings: { source: "external_integration", template: "flat", label: "ha-nuclear-whatif", status: "currency_mismatch" },
+      },
+    },
+  };
+  const warnCard = build(warnSt, { title: "scen-warn" });
+  warnCard.dialog.open();
+  warnCard.dialog.page = "savings";
+  warnCard._sig = null;
+  warnCard._render();
+  check("R11-SCEN status banner: currency_mismatch warning renders",
+    /currency differs/i.test(warnCard.shadowRoot.innerHTML));
+
+  // 6-language STRINGS parity for all 10 new keys
+  const tables = vm.runInContext("STRINGS", ctx);
+  const scenKeys = [
+    "savings.col_scenario_savings", "savings.toggle_scenario", "savings.scenario_estimated",
+    "savings.scenario_other_basis", "savings.scenario_counterfactual_note",
+    "savings.scenario_external_attribution", "savings.scenario_unavailable",
+    "savings.scenario_currency_mismatch", "editor.show_scenario_savings", "errors.cfg_show_scenario_savings",
+  ];
+  check("R11-SCEN STRINGS parity: all 6 languages carry every scenario savings key",
+    ["en", "sv", "de", "fi", "nb", "da"].every((l) => tables[l] && scenKeys.every((k) => typeof tables[l][k] === "string" && tables[l][k].length > 0)),
+    Object.keys(tables).join(","));
+}
+
 // ---------------------------------------------------------------------------
 // R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001): card-equal diagnostic block test and
 // price panel's third comparison series (heat_source) across all six languages.
@@ -15909,6 +16105,82 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   await Promise.all((applyBtn._listeners.click || []).map((f) => f({ stopPropagation() {}, preventDefault() {} })));
   check("apply calls suggest_settings with stage true",
     calls.some(([, svc, d]) => svc === "suggest_settings" && d.stage === true));
+}
+
+// --- AI setup assistant: AI Task entity picker (R11-AI-SETUP-ASSISTANT-P3) ---
+{
+  const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  st[DEFAULT_SPACE].attributes.setup_topology = {
+    layout: "single_buffer",
+    slots: [{ key: "indoor_temp_entity", label: "Indoor", role: "sensor", entity_id: "sensor.in" }],
+  };
+  const stub = { stopPropagation() {}, preventDefault() {} };
+  const fire = (el) => Promise.all((el._listeners.click || []).map((f) => f(stub)));
+  const mk = (states, services) => {
+    const calls = [];
+    const c = new Card();
+    c.setConfig({ type: "custom:heatpump-optimizer-card" });
+    c.hass = {
+      states, services, user: { is_admin: true },
+      callWS: async () => ({ config_entry_id: "01JASSISTANTENTRY" }),
+      callService: async (domain, svc, data) => {
+        calls.push([domain, svc, data]);
+        return { response: {
+          accepted: [{ key: "price_weight", current: 1.0, value: 1.5, reason: "ok" }],
+          refused: [], unchanged: [], staged: Boolean(data.stage) } };
+      },
+    };
+    c._onCardClick({});
+    c.dialog.page = "setup";
+    c._render();
+    return { c, calls };
+  };
+  const withAi = { ...st,
+    "ai_task.b": { state: "unknown", attributes: { supported_features: 1 } },
+    "ai_task.a": { state: "unknown", attributes: { supported_features: 3 } },
+    "ai_task.img": { state: "unknown", attributes: { supported_features: 4 } } };
+  const svc = { ai_task: { generate_data: {} } };
+
+  const none = mk(st, {});
+  check("AI Task picker hidden without the ai_task generate_data service",
+    !none.c.shadowRoot.querySelector(".asst-ai-entity") && !none.c.shadowRoot.querySelector(".asst-ask"));
+  const noSvc = mk(withAi, {});
+  check("AI Task picker hidden with entities but no ai_task service",
+    !noSvc.c.shadowRoot.querySelector(".asst-ask"));
+  const noBit = mk({ ...st, "ai_task.img": withAi["ai_task.img"] }, svc);
+  check("AI Task picker hidden with the service but no entity supporting generate data",
+    !noBit.c.shadowRoot.querySelector(".asst-ask"));
+
+  const { c, calls } = mk(withAi, svc);
+  const sel = c.shadowRoot.querySelector(".asst-ai-entity");
+  const html = collect(c.shadowRoot).join("\n");
+  check("AI Task picker shown with service and capable entities, sorted, incapable omitted",
+    Boolean(sel && c.shadowRoot.querySelector(".asst-ask") && c.shadowRoot.querySelector(".asst-note"))
+    && html.indexOf("ai_task.a") !== -1 && html.indexOf("ai_task.a") < html.indexOf("ai_task.b")
+    && !html.includes("ai_task.img"));
+
+  await fire(c.shadowRoot.querySelector(".asst-ask"));
+  const ask = calls.filter(([, s]) => s === "suggest_settings");
+  check("Ask calls suggest_settings with exactly entry_id, ai_task_entity, stage false",
+    ask.length === 1 && JSON.stringify(Object.keys(ask[0][2]).sort()) === '["ai_task_entity","entry_id","stage"]'
+    && ask[0][2].ai_task_entity === "ai_task.a" && ask[0][2].stage === false && !("answer" in ask[0][2]));
+  check("Ask renders the result and enables Apply",
+    Boolean(c.shadowRoot.querySelector(".asst-table"))
+    && c.shadowRoot.querySelector(".asst-apply").getAttribute("disabled") == null);
+
+  await fire(c.shadowRoot.querySelector(".asst-apply"));
+  const ap = calls.filter(([, s, d]) => s === "suggest_settings" && d.stage === true);
+  const parsed = ap.length === 1 && JSON.parse(ap[0][2].answer);
+  check("Apply after Ask sends the accepted items as answer text, stage true, no entity",
+    ap.length === 1 && !("ai_task_entity" in ap[0][2]) && parsed.format === "hpo-suggest/1"
+    && JSON.stringify(parsed.items) === JSON.stringify([{ key: "price_weight", value: 1.5, reason: "ok" }]));
+
+  c._asstAnswer = '{"format":"hpo-suggest/1","items":[]}';
+  await fire(c.shadowRoot.querySelector(".asst-validate"));
+  await fire(c.shadowRoot.querySelector(".asst-apply"));
+  const ap2 = calls.filter(([, s, d]) => s === "suggest_settings" && d.stage === true);
+  check("a paste Validate after Ask returns Apply to the paste path",
+    ap2.length === 2 && ap2[1][2].answer === c._asstAnswer && !("ai_task_entity" in ap2[1][2]));
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

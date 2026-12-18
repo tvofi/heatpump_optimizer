@@ -23,6 +23,7 @@ What this catches that nothing else does:
 """
 from __future__ import annotations
 
+import itertools
 import subprocess
 import ast
 import asyncio
@@ -113,6 +114,7 @@ from heatpump_optimizer import (
     button,
     config_flow,
     const,
+    mixing_valve,
     sensor,
     settings_index,
     topology,
@@ -1717,7 +1719,7 @@ _store_holders = (
     _removal_coord._dhw_learner,
     _removal_coord._legionella,
 )
-_store_suffixes = {
+_walked_suffixes = {
     value._key.removeprefix(_store_prefix)
     for holder in _store_holders
     for value in vars(holder).values()
@@ -1729,24 +1731,41 @@ _store_suffixes = {
 # check enforce the README's omission (#837).
 from heatpump_optimizer import away as _away_mod
 from heatpump_optimizer import boost as _boost_mod
-_store_suffixes |= {
+_walked_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
+# R11-DOCS-TRUTH-AUDIT: the census is store.DOMAINS, the registry each store's
+# load is checked against, not the walk above, which reaches only the stores the
+# coordinator binds or a factory builds (13 of 21: it let the README omit 8).
+# The walk stays as the registry's null control: every key it does build is
+# registered. scenario_offer, when registered, is integration-wide: no entry id.
+from heatpump_optimizer import store as _store_mod
+_store_suffixes = set(_store_mod.DOMAINS) - {"scenario_offer"}
 _listed_suffixes = set(
     _re.findall(r"heatpump_optimizer_<entry id>_(\w+)", _removal_text)
 )
 R.check(
-    "the store files it says are left under .storage are exactly the ones the coordinator keeps",
+    "the store files it says are left under .storage are exactly the ones the store registers",
     _store_suffixes and _listed_suffixes == _store_suffixes,
     f"documented {sorted(_listed_suffixes)}, code keeps {sorted(_store_suffixes)}",
 )
-_store_count_word = {10: "ten", 12: "twelve", 13: "thirteen"}.get(len(_store_suffixes), str(len(_store_suffixes)))
 R.check(
-    "the README's store-file count is the census, not a carried ten",
-    f"in {_store_count_word} files" in _removal_text,
-    f"census is {len(_store_suffixes)}, README does not say '{_store_count_word}'",
+    "every store key the coordinator and its factories build is one store.DOMAINS registers",
+    _walked_suffixes and _walked_suffixes <= _store_suffixes,
+    f"built but unregistered: {sorted(_walked_suffixes - _store_suffixes)}",
+)
+R.check(
+    "the README names the integration-wide scenario-offer file exactly when the store registers it",
+    bool(_re.search(r"\bheatpump_optimizer_scenario_offer\b", _removal_text))
+    == ("scenario_offer" in _store_mod.DOMAINS),
+    f"registered: {'scenario_offer' in _store_mod.DOMAINS}",
+)
+R.check(
+    "the README's per-entry store-file count is the census, not a carried word",
+    f"in {len(_store_suffixes)} files" in _removal_text,
+    f"census is {len(_store_suffixes)}, README does not say 'in {len(_store_suffixes)} files'",
 )
 _hacs_floor = json.loads(Path("hacs.json").read_text())["homeassistant"]
 R.check(
@@ -4033,6 +4052,8 @@ def _p2_registry(sources):
                  "wood_fuel.py::wood_fuel_sek_per_kwh":
                      "guarded: ANDed with wood_fuel_ready, which requires wood_furnace_on",
                  "quick_setup.py::stored_answers": answer,
+                "process_plant.py::_add_hosted":
+                    "not a decision: wood presence is the drawn edges', which describe_setup takes from wood_furnace_on",
              }),
         dict(fact="dhw_enabled", finding="D14-s2-01",
              match=_p2_match_proxy(px["dhw_enabled"]),
@@ -4198,6 +4219,8 @@ def _p2_registry(sources):
                  "config_flow.py::HeatPumpOptimizerOptionsFlow._save":
                      "an options flow's result data is the entry's options, never its data",
                  "repairs.py::DhwSetpointRepairFlow.async_step_confirm":
+                     "a repair flow's result, not an entry write",
+                 "repairs.py::ScenarioExternalOfferRepairFlow.async_step_confirm":
                      "a repair flow's result, not an entry write",
              }),
         dict(fact="peak_tie_rule", finding="D7-s3-8x-tariff",
@@ -5346,6 +5369,7 @@ _EC_RESIDUAL = {
     "thermal_model.py": "ThermalParameters.from_config, the solver's own parsed object, "
                         "rebuilt only by set_thermal_params",
     "topology.py": "describe_setup and rank_sensor_gaps also describe the setup flow's answers",
+    "process_plant.py": "describe_plant reads the same mapping describe_setup is handed",
     "wood_fuel.py": "the wood readers also judge the options form's answers, and layer "
                     "the service's overrides on the mapping",
 }
@@ -5353,7 +5377,8 @@ _EC_RESIDUAL = {
 #: not a loaded entry's configuration.
 _EC_NOT_ENTRY = {
     "config_flow.py", "quick_setup.py", "modbus_prefill.py", "services.py",
-    "device_prefill.py", "prefill_offer.py", "const.py", "assistant.py", "assistant_flow.py",
+    "device_prefill.py", "prefill_offer.py", "const.py", "repairs.py", "scenario_offer.py",
+    "assistant.py", "assistant_flow.py",
 }
 _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
@@ -5430,6 +5455,8 @@ P6_UPSTREAM_PROBES = {
     "last_reported", "isoformat", "temperature_unit",
     # SensorDeviceClass member since 2025.11.0, read above the hacs.json floor (D10-s2-04).
     "TEMPERATURE_DELTA",
+    # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.
+    "config_entries", "is_running", "entity_category", "config_entry_id",
 }
 #: Home Assistant's own climate presets (climate/const.py PRESET_*), which the
 #: climate component translates and icons itself.
@@ -8290,20 +8317,16 @@ _SIGNAL_KEYS = (
 )
 # #1067: three more, on the same page and just as optional -- the pump's own
 # electric backup heater, its hot-water tank booster, and night (silent) mode.
-# They are OPTIONS-ONLY: deliberately absent from ``topology._SLOTS``, on the
-# precedent of the compressor-frequency keys, because they are not places on
-# the plant diagram. That is what keeps ``ASSIGNABLE_KEYS`` at the size
-# ``assign_entity`` and docs/configuration.md both document, so the checks
-# below that read ``ASSIGNABLE_KEYS`` run over the card-slot subset only.
+# They have no row in ``topology._SLOTS``: the unpublished register below
+# names why, so their pickers read the shared flag domains directly.
 _PUMP_ONLY_KEYS = (
     const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
     const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
 )
 # #1067 again, with the group's second half: the pump's own supply (flow) and
-# return water. Options-only for the same reason -- a reading off the machine
-# is not a place on the plant diagram -- but a TEMPERATURE picker rather than
-# a flag one, so they get their own loop below.
+# return water -- card slots too, but a TEMPERATURE picker rather than a flag
+# one, so they get their own loop below.
 _PUMP_TEMP_KEYS = (
     const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
     const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
@@ -8339,10 +8362,9 @@ for _key in _PUMP_PAGE_KEYS:
         config_flow._clear_absent({}, "entities_pump", {_key: "sensor.stored"}).get(_key, "kept") is None,
         "options merge over setup data, so an absent key restores the old value",
     )
-# The card-slot subset: these four have a row in ``topology._SLOTS``, so the
-# picker and the assign service must offer one list rather than two spellings
-# of it.
-for _key in _SIGNAL_KEYS:
+# The keys on this page with a row in ``topology._SLOTS``: the picker and
+# the assign service must offer one list rather than two spellings of it.
+for _key in _SIGNAL_KEYS + _PUMP_TEMP_KEYS:
     R.check(
         f"{_key} is a topology slot, so the card and the service agree",
         _key in topology.ASSIGNABLE_KEYS,
@@ -8353,16 +8375,13 @@ for _key in _SIGNAL_KEYS:
         and _pump_domains(_key) == list(topology.ASSIGNABLE_KEYS[_key]),
         "one list, or the diagram offers what the service would refuse",
     )
-# The options-only three have no slot to agree with, so what they owe instead
-# is that they are NOT assignable -- adding them would change the documented
-# key list `assign_entity` publishes -- and that their pickers still come from
+# The three flags have no slot to agree with; their pickers still come from
 # the one flag-domain tuple rather than a repeated literal.
 for _key in _PUMP_ONLY_KEYS:
     R.check(
-        f"{_key} is options-only, not a card slot",
+        f"{_key} is not a card slot",
         _key not in topology.ASSIGNABLE_KEYS,
-        "assign_entity's key list and docs/configuration.md document a fixed "
-        "set of assignable slots; these three are not places on the diagram",
+        "the unpublished register below names why",
     )
     R.check(
         f"the picker for {_key} offers the shared flag domains",
@@ -8374,12 +8393,6 @@ for _key in _PUMP_ONLY_KEYS:
 # temperature picker owes that a flag picker does not: a device class, so the
 # list a user scrolls is thermometers rather than every sensor in the house.
 for _key in _PUMP_TEMP_KEYS:
-    R.check(
-        f"{_key} is options-only, not a card slot",
-        _key not in topology.ASSIGNABLE_KEYS,
-        "a reading off the pump is not a place on the plant diagram, and "
-        "adding it would change the documented assignable key list",
-    )
     R.check(
         f"the picker for {_key} is a temperature sensor picker",
         _pump_domains(_key) == ["sensor"]
@@ -8408,10 +8421,251 @@ R.check(
     "copy, comparing against it would prove nothing",
 )
 
+# Owner order 2026-12-15: every optional entity role the integration has a key
+# for is published as a slot of ``setup_topology``, so a card or dashboard can
+# adopt the reading the moment an install assigns it. The roles are the union
+# of two rules -- every entity picker the options flow draws, and every
+# ``const.CONF_*_ENTITY``/``_ENTITIES`` name -- and each is a ``_SLOTS`` row or
+# listed here with the reason it is deliberately unpublished. A row dropped
+# from ``_SLOTS`` leaves its key in neither and turns this red.
+_TARIFF = "a price input, not a reading of the plant: no place on any layout"
+_LIST = "a list of entities; a slot holds exactly one"
+_HOUSEHOLD = "the household's plans, not a reading of the plant"
+_FANOUT = (
+    "a reading the owner order reaches and this group left unplaced: "
+    "topology.py would read more than the const fan-out cap "
+    "(structure.py const_modules_over_50); moving the slot table to a module "
+    "of its own is the payment that publishes it"
+)
+_MODE_BOUND = (
+    "a control write target bound to the control mode chosen beside it on "
+    "its options page, which assign_entity cannot set"
+)
+_UNPUBLISHED_ROLES = {
+    const.CONF_PRICE_ENTITY: _TARIFF,
+    const.CONF_GRID_FEE_ENTITY: _TARIFF,
+    const.CONF_PV_EXPORT_PRICE_ENTITY: _TARIFF,
+    const.CONF_HYBRID_SOURCE_COST_ENTITY: _TARIFF,
+    const.CONF_SCENARIO_ENTITY: _TARIFF,
+    const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY:
+        "the hybrid source has no drawn place on any catalog layout",
+    const.CONF_WEATHER_ENTITY: "a forecast service, not a probe on the plant",
+    const.CONF_PV_FORECAST_ENTITIES: _LIST,
+    const.CONF_ROOM_TEMPERATURE_ENTITIES: _LIST,
+    const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: _LIST,
+    const.CONF_HOLIDAY_CALENDAR_ENTITY: _HOUSEHOLD,
+    const.CONF_AWAY_PRESENCE_ENTITY: _HOUSEHOLD,
+    const.CONF_AWAY_RETURN_ENTITY: _HOUSEHOLD,
+    const.CONF_SPACE_SETPOINT_ENTITY: _MODE_BOUND,
+    const.CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY: _MODE_BOUND,
+    const.CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY: _MODE_BOUND,
+    const.CONF_DHW_SETPOINT_ENTITY: _MODE_BOUND,
+    const.CONF_SPACE_HYSTERESIS_ENTITY: _MODE_BOUND,
+    const.CONF_DHW_HYSTERESIS_ENTITY: _MODE_BOUND,
+    const.CONF_HEAT_CURVE_DISPLACE_ENTITY: _MODE_BOUND,
+    const.CONF_COMPRESSOR_FREQ_ENTITY: _MODE_BOUND,
+    const.CONF_BUFFER_ROOM_TEMP_ENTITY: _FANOUT,
+    const.CONF_COMPRESSOR_FREQ_SENSOR: _FANOUT,
+    const.CONF_COP_ENTITY: _FANOUT,
+    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY: _FANOUT,
+    const.CONF_DHW_INLET_ENTITY: _FANOUT,
+    const.CONF_HEAT_ENERGY_ENTITY: _FANOUT,
+    const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: _FANOUT,
+    const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: _FANOUT,
+    const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: _FANOUT,
+    const.CONF_INDOOR_HUMIDITY_ENTITY: _FANOUT,
+}
+_role_pickers = {
+    row.key
+    for row in config_flow._OPTION_FIELDS
+    if isinstance(row.widget, config_flow.selector.EntitySelector)
+}
+_role_consts = {
+    getattr(const, _n)
+    for _n in dir(const)
+    if _n.startswith("CONF_")
+    and (_n.endswith("_ENTITY") or _n.endswith("_ENTITIES"))
+}
+_roles = _role_pickers | _role_consts
+R.check(
+    "the role census sees both rules' members",
+    const.CONF_COMPRESSOR_FREQ_SENSOR in _role_pickers
+    and const.CONF_AWAY_RETURN_ENTITY in _role_consts
+    and len(_role_pickers) > len(topology.ASSIGNABLE_KEYS),
+    "the census's own precondition: a rule that returned nothing would make "
+    "every check below vacuous",
+)
+R.check(
+    "every optional entity role is a setup slot or deliberately unpublished",
+    _roles == set(topology.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES),
+    f"unplaced: {sorted(_roles - set(topology.ASSIGNABLE_KEYS) - set(_UNPUBLISHED_ROLES))}; "
+    f"stale: {sorted((set(topology.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES)) - _roles)}",
+)
+R.check(
+    "no role is both a slot and listed as unpublished",
+    not (set(topology.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES)),
+    f"{sorted(set(topology.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES))}",
+)
+R.check(
+    "every slot's options picker reads the slot's own domains or a narrower set",
+    all(
+        set(row.widget.config["filter"][0]["domain"])
+        <= set(topology.ASSIGNABLE_KEYS[row.key])
+        for row in config_flow._OPTION_FIELDS
+        if row.key in topology.ASSIGNABLE_KEYS
+        and isinstance(row.widget, config_flow.selector.EntitySelector)
+    ),
+    "a picker offering a domain the assign service refuses is two lists",
+)
+
+# The D12 matrix for the slots the owner order added (R11-OWNER-TOPOLOGY-ROLE-
+# SLOTS): over every layout cell describe_setup's place map reads -- zones,
+# hot water, every valve mode, wood furnace, buffer store or none, each
+# emitter, the wood coil -- each added slot appears exactly where a slot that
+# predates it shares its place (the place is drawn), the valve's write target
+# only in smart-write mode, empty when unassigned and never fabricated, with
+# its slot's domains. Null control: assigning every added key changes nothing
+# but those slots' own entity fields.
+_ADDED_SLOT_KEYS = (
+    const.CONF_FLOW_METER_ENTITY, const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
+    const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, const.CONF_THERMAL_POWER_ENTITY,
+    const.CONF_HEAT_PUMP_DUTY_ENTITY,
+    const.CONF_HOUSE_FLOW_METER_ENTITY, const.CONF_HOUSE_SUPPLY_TEMP_ENTITY,
+    const.CONF_HOUSE_RETURN_TEMP_ENTITY, const.CONF_SPACE_PUMP_ENTITY,
+    const.CONF_MIXING_VALVE_WRITE_ENTITY, const.CONF_VVC_PUMP_ENTITY,
+)
+R.check(
+    "every added slot key is a slot",
+    set(_ADDED_SLOT_KEYS) <= set(topology.ASSIGNABLE_KEYS)
+    and len(set(_ADDED_SLOT_KEYS)) == len(_ADDED_SLOT_KEYS),
+)
+_d12_cells = list(itertools.product(
+    (const.TWO_ZONE_MODE_OFF, const.TWO_ZONE_MODE_ON),
+    (False, True),  # hot water
+    tuple(mixing_valve.SELECTABLE_MODES),
+    (False, True),  # wood furnace
+    (0, 500),  # buffer litres: none, a store
+    ("floor", "radiators"),  # lower-zone emitter
+    (False, True),  # wood coil
+))
+_d12_bad: list[str] = []
+_d12_places_seen: set[str] = set()
+for _tz, _dhw, _vm, _wood, _buf, _emit, _coil in _d12_cells:
+    _cfg = {
+        const.CONF_TWO_ZONE_MODE: _tz,
+        const.CONF_DHW_ENABLED: _dhw,
+        const.CONF_MIXING_VALVE_MODE: _vm,
+        const.CONF_WOOD_FURNACE_ENABLED: _wood,
+        const.CONF_BUFFER_TANK_VOLUME: _buf,
+        const.CONF_LOWER_EMITTER: _emit,
+        const.CONF_DHW_WOOD_COIL_ENABLED: _coil,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top" if _wood else None,
+    }
+    _cell = f"{_tz}/{_dhw}/{_vm}/{_wood}/{_buf}/{_emit}/{_coil}"
+    _bare = topology.describe_setup(_cfg)
+    _old = [sl for sl in _bare["slots"] if sl["key"] not in _ADDED_SLOT_KEYS]
+    _drawn = {sl["place"] for sl in _old}
+    _d12_places_seen |= _drawn
+    for _key, _place, _label, _domains, _class in topology._SLOTS:
+        if _key not in _ADDED_SLOT_KEYS:
+            continue
+        _got = [sl for sl in _bare["slots"] if sl["key"] == _key]
+        _want = _place in _drawn and (
+            _key != const.CONF_MIXING_VALVE_WRITE_ENTITY
+            or _vm == mixing_valve.MODE_SMART_WRITE
+        )
+        if bool(_got) != _want:
+            _d12_bad.append(f"{_cell}: {_key} shown={bool(_got)} want={_want}")
+        elif _got and (
+            _got[0]["entity"] is not None
+            or _got[0]["domains"] != list(topology.ASSIGNABLE_KEYS[_key])
+            or _got[0]["place"] != _place
+        ):
+            _d12_bad.append(f"{_cell}: {_key} published {_got[0]}")
+    _full = topology.describe_setup(
+        {**_cfg, **{k: f"sensor.{k}" for k in _ADDED_SLOT_KEYS}}
+    )
+    _strip = lambda d: {  # noqa: E731
+        **d,
+        "slots": [
+            {**sl, "entity": None} if sl["key"] in _ADDED_SLOT_KEYS else sl
+            for sl in d["slots"]
+        ],
+    }
+    if _strip(_full) != _bare:
+        _d12_bad.append(f"{_cell}: assigning the added keys moved more than their slots")
+    for sl in _full["slots"]:
+        if sl["key"] in _ADDED_SLOT_KEYS and sl["entity"] != f"sensor.{sl['key']}":
+            _d12_bad.append(f"{_cell}: {sl['key']} lost its assignment")
+R.check(
+    f"the added slots follow their places over all {len(_d12_cells)} D12 cells",
+    not _d12_bad,
+    "; ".join(_d12_bad[:5]),
+)
+# The same census against LITERAL places and device classes, read from no
+# production table: the check above takes each place from topology._SLOTS, so
+# a row re-homed or re-classed there moves its own expectation with it.
+_ADDED_SLOT_WANT = {
+    const.CONF_FLOW_METER_ENTITY: ("heat_pump", "volume_flow_rate"),
+    const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: ("heat_pump", "temperature"),
+    const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: ("heat_pump", "temperature"),
+    const.CONF_THERMAL_POWER_ENTITY: ("heat_pump", "power"),
+    const.CONF_HEAT_PUMP_DUTY_ENTITY: ("heat_pump", None),
+    const.CONF_HOUSE_FLOW_METER_ENTITY: ("upper_zone", "volume_flow_rate"),
+    const.CONF_HOUSE_SUPPLY_TEMP_ENTITY: ("upper_zone", "temperature"),
+    const.CONF_HOUSE_RETURN_TEMP_ENTITY: ("upper_zone", "temperature"),
+    const.CONF_SPACE_PUMP_ENTITY: ("upper_zone", None),
+    const.CONF_MIXING_VALVE_WRITE_ENTITY: ("mixing_valve", None),
+    const.CONF_VVC_PUMP_ENTITY: ("dhw_tank", None),
+}
+_lit_bad: list[str] = []
+for _tz, _dhw, _vm, _wood, _buf, _emit, _coil in _d12_cells:
+    _slots = topology.describe_setup({
+        const.CONF_TWO_ZONE_MODE: _tz,
+        const.CONF_DHW_ENABLED: _dhw,
+        const.CONF_MIXING_VALVE_MODE: _vm,
+        const.CONF_WOOD_FURNACE_ENABLED: _wood,
+        const.CONF_BUFFER_TANK_VOLUME: _buf,
+        const.CONF_LOWER_EMITTER: _emit,
+        const.CONF_DHW_WOOD_COIL_ENABLED: _coil,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top" if _wood else None,
+    })["slots"]
+    for _key, (_place, _class) in _ADDED_SLOT_WANT.items():
+        _shown = {
+            "heat_pump": True,
+            "upper_zone": True,
+            "mixing_valve": _vm == mixing_valve.MODE_SMART_WRITE,
+            "dhw_tank": _dhw,
+        }[_place]
+        _got = [(sl["place"], sl["device_class"]) for sl in _slots if sl["key"] == _key]
+        if _got != ([(_place, _class)] if _shown else []):
+            _lit_bad.append(f"{_tz}/{_dhw}/{_vm}/{_wood}/{_buf}/{_emit}/{_coil}: {_key} {_got}")
+R.check(
+    f"each added slot sits at its literal place with its literal device class "
+    f"over all {len(_d12_cells)} D12 cells",
+    set(_ADDED_SLOT_WANT) == set(_ADDED_SLOT_KEYS) and not _lit_bad,
+    "; ".join(_lit_bad[:5]),
+)
+R.check(
+    "the D12 cells reach every place an added slot is homed at, and its absence",
+    {p for k, p, *_ in topology._SLOTS if k in _ADDED_SLOT_KEYS} <= _d12_places_seen
+    and any(
+        sl["key"] == const.CONF_VVC_PUMP_ENTITY
+        for sl in topology.describe_setup({const.CONF_DHW_ENABLED: True})["slots"]
+    )
+    and not any(
+        sl["key"] == const.CONF_VVC_PUMP_ENTITY
+        for sl in topology.describe_setup({const.CONF_DHW_ENABLED: False})["slots"]
+    ),
+    "the census's own precondition: a matrix that never drew the hot-water "
+    "tank, or never hid it, would pass its presence check vacuously",
+)
+
 # #1067 W1067-G5: the pump's own disinfection switch and its observe/control
-# mode, on the hot_water_tank page. Options-only on the same precedent as the
-# pump slots above; the picker offers the two writable flag domains, not the
-# read-only ones, because control mode turns it on and off.
+# mode, on the hot_water_tank page. Neither is a card slot (the unpublished
+# register below names why for the switch); the picker offers the two
+# writable flag domains, not the read-only ones, because control mode turns
+# it on and off.
 _dis_flow = options(FakeEntry(options={const.CONF_TIBBER_TOKEN: "t"}))
 _dis_flow.hass = FakeHass()
 _dis_schema = asyncio.run(_dis_flow.async_step_hot_water_tank(None))["data_schema"]
@@ -11535,7 +11789,13 @@ for _row in config_flow._OPTION_FIELDS:
              str(getattr(_k, "schema", _k)))
         )
 _setup_render_errors = []
-for _name, _handler in sorted(vars(config_flow.HeatPumpOptimizerConfigFlow).items()):
+# Every step the integration defines, on the flow class or a mixin of this package
+# (assistant_flow.ConfigAssistantMixin), never Home Assistant's own base steps.
+_setup_steps = {
+    _n: _h for _klass in reversed(config_flow.HeatPumpOptimizerConfigFlow.__mro__)
+    if _klass.__module__.startswith("heatpump_optimizer") for _n, _h in vars(_klass).items()
+}
+for _name, _handler in sorted(_setup_steps.items()):
     if not _name.startswith("async_step_") or _name == "async_step_reconfigure":
         continue
     _lflow = config_flow.HeatPumpOptimizerConfigFlow()
@@ -11766,6 +12026,64 @@ _ut_planted["set_thermal_parameters"]["fields"]["house_thermal_mass"]["selector"
 _ut_planted["simulate_plan"]["fields"]["planted_field"] = {"selector": {"text": None}}
 R.check("null control: a planted out-of-range selector max and a planted field no schema names are both refused",
         len(_ut_bad := _ut_field_findings(_ut_planted)) == 2, repr(_ut_bad))
+
+
+def _ai_filter_findings(catalog: dict, answers: dict) -> list[str]:
+    """Entity-selector ``supported_features`` strings that name a domain whose module the floor does not record as
+    present. At 2025.6.0 such a string fails to import and the whole services.yaml loses its descriptions."""
+    out = []
+
+    def walk(node, where):
+        if isinstance(node, dict):
+            entity = node.get("entity")
+            for feature in (entity.get("supported_features") or []) if isinstance(entity, dict) else []:
+                domain = str(feature).split(".", 1)[0]
+                if answers.get(f"module:homeassistant.components.{domain}") is not True:
+                    out.append(f"{where}: {feature} names a module the floor is not recorded to have")
+            for key, child in node.items():
+                walk(child, f"{where}.{key}")
+        elif isinstance(node, list):
+            for index, child in enumerate(node):
+                walk(child, f"{where}[{index}]")
+
+    walk(catalog, "services")
+    return out
+
+
+_ai_answers = _p11_snap["answers"]
+R.check("no services.yaml entity selector filters on a supported_features string whose module the 2025.6.0 floor "
+        "lacks (the ai_task_entity selector carries no filter)",
+        not (_ai_bad := _ai_filter_findings(services, _ai_answers)), repr(_ai_bad))
+_ai_planted = json.loads(json.dumps(services))
+_ai_planted["suggest_settings"]["fields"]["ai_task_entity"]["selector"]["entity"]["supported_features"] = [
+    "ai_task.AITaskEntityFeature.GENERATE_DATA"]
+R.check("null control: a planted supported_features filter naming ai_task is refused while the floor records no "
+        "ai_task module, and accepted once it records one",
+        len(_ai_filter_findings(_ai_planted, _ai_answers)) == 1
+        and not _ai_filter_findings(
+            _ai_planted, {**_ai_answers, "module:homeassistant.components.ai_task": True}),
+        repr(_ai_filter_findings(_ai_planted, _ai_answers)))
+
+import homeassistant.components.ai_task as _ai_up
+from heatpump_optimizer import assistant as _ai_assistant, assistant_flow as _ai_const
+
+R.check("assistant_flow's AI_TASK_* literals equal the upstream names the stub carries and tests/ha_contract.py pins at "
+        "real Home Assistant (the module is absent at the floor, so they are not imported)",
+        (_ai_const.AI_TASK_DOMAIN, _ai_const.AI_TASK_SERVICE_GENERATE_DATA, _ai_const.AI_TASK_FEATURE_GENERATE_DATA)
+        == (_ai_up.DOMAIN, _ai_up.SERVICE_GENERATE_DATA, int(_ai_up.AITaskEntityFeature.GENERATE_DATA)))
+_ai_contract_src = pathlib.Path("tests/ha_contract.py").read_text()
+_ai_ns: dict = {}
+exec(ast.get_source_segment(_ai_contract_src, next(
+    n for n in ast.parse(_ai_contract_src).body if isinstance(n, ast.FunctionDef) and n.name == "_suggest_structure")),
+    _ai_ns)
+R.check("tests/ha_contract.py's inlined structure equals assistant.suggest_structure for a pair of keys and for the "
+        "setup catalog, so the selectors it validates upstream are the ones sent",
+        all(_ai_ns["_suggest_structure"](keys) == _ai_assistant.suggest_structure(keys)
+            for keys in (["a", "b"], _ai_assistant.SETUP_KEYS)))
+R.check("services.yaml suggest_settings.ai_task_entity is an entity selector on domain ai_task, exactly the selector "
+        "ha_contract validates upstream, and the manifest lists ai_task among after_dependencies",
+        services["suggest_settings"]["fields"]["ai_task_entity"]["selector"] == {"entity": {"domain": "ai_task"}}
+        and "ai_task" in json.loads((ROOT / "manifest.json").read_text())["after_dependencies"])
 try:
     _UT_SCHEMAS["set_thermal_parameters"]({"planted_probe": 1.0})
     _ut_probe_refused = False
@@ -13337,6 +13655,68 @@ R.check(
     and _arr_scrubbed == [[1.5, None], [None, 2.0]]
     and not _numpy_leaves(_arr_scrubbed),
     repr(_arr_scrubbed),
+)
+# R11-HOTFIX-REPLAY-CYCLE-COST: the scrub walks every published attribute on
+# every write, on the event loop, and was the largest share of a replay
+# cycle's loop-thread CPU. Plain values are matched by exact type before the
+# isinstance chain. The domain below is each arm's exact type and a subclass
+# of it, so a subclass that the exact match must not catch still maps as the
+# chain maps it.
+
+
+class _FloatSub(float):
+    pass
+
+
+class _StrSub(str):
+    pass
+
+
+class _DictSub(dict):
+    pass
+
+
+class _ListSub(list):
+    pass
+
+
+_scrub_domain = [
+    (1.5, 1.5, float), (float("inf"), None, type(None)), (float("-inf"), None, type(None)),
+    (float("nan"), None, type(None)), (_FloatSub("inf"), None, type(None)),
+    (_FloatSub(2.5), 2.5, _FloatSub), (_np.float64(_np.inf), None, type(None)),
+    (_np.float64(2.0), 2.0, float), (_np.bool_(True), True, bool), (True, True, bool),
+    (3, 3, int), ("x", "x", str), (_StrSub("y"), "y", _StrSub), (None, None, type(None)),
+    ((1.5, float("nan")), (1.5, None), tuple),
+    (_DictSub(k=float("inf")), {"k": None}, dict), (_ListSub([float("nan")]), [None], list),
+    ({"a": [1, {"b": float("inf")}]}, {"a": [1, {"b": None}]}, dict),
+]
+_scrub_wrong = [
+    repr(given)
+    for given, want, kind in _scrub_domain
+    if not (_entity_base._finite(given) == want and type(_entity_base._finite(given)) is kind)
+]
+R.check(
+    "the finite scrub maps each exact type and a subclass of it as the isinstance chain does",
+    not _scrub_wrong,
+    ", ".join(_scrub_wrong),
+)
+_scrub_isinstance: list[int] = [0]
+
+
+def _count_isinstance(frame, event, arg):
+    if event == "c_call" and arg is isinstance:
+        _scrub_isinstance[0] += 1
+
+
+sys.setprofile(_count_isinstance)
+try:
+    _entity_base._finite({"a": [1.5, 2, "x", None, True, {"b": float("inf")}]})
+finally:
+    sys.setprofile(None)
+R.check(
+    "the finite scrub reaches no isinstance for plain floats, ints, strings, None, dicts and lists",
+    _scrub_isinstance[0] == 0,
+    f"{_scrub_isinstance[0]} isinstance call(s)",
 )
 
 # --- D8-03 (#174): one object-id prefix for the hot-water domain -----------
@@ -17132,6 +17512,134 @@ R.check(
     _reg_entry.background_tasks == ["heatpump_optimizer_first_solve"],
     str(_reg_entry.background_tasks),
 )
+class _StartupHass(FakeHass):
+    """Upstream's two task buckets (core.py ``_async_add_hass_job``): start-up
+    waits on ``_tasks`` and never on ``_background_tasks``. A tracked task is
+    recorded by its coroutine's name and closed, as FakeHass closes it; a
+    background one is recorded and run, so the job it awaits is seen."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.tracked: list[str] = []
+        self.background: list[str] = []
+        self.names: list[str] = []
+        self.running: list = []
+
+    def async_create_task(self, coro, name=None, eager_start=True):
+        self.tracked.append(coro.__qualname__)
+        coro.close()
+        return None
+
+    def async_create_background_task(self, coro, name, eager_start=True):
+        self.background.append(coro.__qualname__)
+        self.names.append(name)
+        task = asyncio.get_running_loop().create_task(coro)
+        self.running.append(task)
+        return task
+
+    def async_run_hass_job(self, job, background=False):
+        coro = job.target()
+        if background:
+            return self.async_create_background_task(coro, "job")
+        self.async_create_task(coro)
+        return None
+
+
+async def _startup_setup():
+    """Set an entry up and let every background task it launched land; then an
+    input returning, and a request landing on a running solve (its trailing
+    refresh), each while Home Assistant is still starting."""
+    from heatpump_optimizer import solve_gate as _su_gate
+
+    hass = _StartupHass()
+    entry = FakeEntry(data={**_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home"})
+    _seed_prices(hass)
+
+    async def settle():
+        while any(not t.done() for t in hass.running):
+            await asyncio.gather(*hass.running, return_exceptions=True)
+
+    await ha_setup_entry(integration, hass, entry)
+    light = entry.runtime_data.data is not None and not hass.background[1:]
+    await settle()
+    coord, steps = entry.runtime_data, {}
+    mark = len(hass.names)
+    coord._input_returns.request()
+    await settle()
+    steps["input return"] = hass.names[mark:]
+    mark = len(hass.names)
+    coord._refresh_task = asyncio.current_task()
+    await coord.async_request_refresh()  # lands on a running solve: absorbed
+    coord._refresh_task = None
+    await coord.async_refresh()  # that solve ends; the trailing refresh follows it
+    await settle()
+    steps["trailing"] = hass.names[mark:]
+    await ha_unload_entry(integration, hass, entry)
+    return hass, light, steps
+
+
+_su_hass, _su_light, _su_steps = asyncio.run(_startup_setup())
+_su_refresh = ("async_refresh", "_async_refresh", "async_request_refresh", "_handle_timer_finish")
+R.check(
+    "HOTFIX-STARTUP-TRACKED: setting an entry up schedules no refresh among the tasks "
+    "Home Assistant's start-up waits on; the deferred first solve's debounced job "
+    "runs as a background task",
+    not [q for q in _su_hass.tracked if q.rsplit(".", 1)[-1] in _su_refresh]
+    and "DataUpdateCoordinator.async_refresh" in _su_hass.background,
+    f"tracked={_su_hass.tracked} background={_su_hass.background}",
+)
+R.check(
+    "HOTFIX-STARTUP-TRACKED: an input returning while Home Assistant starts asks for its "
+    "refresh through an entry background task",
+    _su_steps["input return"][:1] == ["heatpump_optimizer_refresh"],
+    str(_su_steps),
+)
+R.check(
+    "HOTFIX-STARTUP-TRACKED: a request landing on a running solve is followed by one "
+    "trailing refresh, launched as an entry background task",
+    _su_steps["trailing"] == ["heatpump_optimizer_refresh"],
+    str(_su_steps),
+)
+async def _su_away_change():
+    """A presence entity changing what it means, through the away watch's listener."""
+    from types import SimpleNamespace
+
+    from heatpump_optimizer import away as _su_away
+    from heatpump_optimizer.entry_config import EntryConfig
+
+    hass, entry, held, calls = _StartupHass(), FakeEntry(), [], []
+
+    async def refresh():
+        calls.append(1)
+
+    saved = _su_away.async_track_state_change_event
+    _su_away.async_track_state_change_event = lambda _h, _ids, cb: held.append(cb) or (lambda: None)
+    try:
+        _su_away.watch_away_inputs(hass, entry, EntryConfig.from_mapping(
+            {const.CONF_AWAY_PRESENCE_ENTITY: "person.someone"}), refresh)
+        held[0](SimpleNamespace(data={
+            "old_state": SimpleNamespace(state="home", attributes={}),
+            "new_state": SimpleNamespace(state="not_home", attributes={})}))
+        await asyncio.gather(*hass.running)
+    finally:
+        _su_away.async_track_state_change_event = saved
+    return hass.tracked, hass.names, calls
+
+
+R.check(
+    "HOTFIX-STARTUP-TRACKED: a presence change asks for its refresh through an entry "
+    "background task, never a tracked one",
+    asyncio.run(_su_away_change()) == ([], ["heatpump_optimizer_away_refresh"], [1]),
+    str(asyncio.run(_su_away_change())),
+)
+
+R.check(
+    "HOTFIX-STARTUP-TRACKED null control: the light first refresh is still awaited "
+    "by setup, which returns with its payload published and the solve not yet started",
+    _su_light,
+    f"background={_su_hass.background}",
+)
+
 R.check(
     "an entry's setup registers nothing and replaces no handler",
     dict(_reg_hass.services.async_services().get(const.DOMAIN, {}))
@@ -17154,6 +17662,277 @@ R.check(
     "a call with no loaded entry is refused, naming the reason",
     _no_entry_outcome.startswith("refused") and "loaded" in _no_entry_outcome,
     _no_entry_outcome,
+)
+
+
+# R11-HOTFIX-10416-FAILED-UNLOAD: an on_unload callback returning a truthy non-coroutine fails the entry's unload (FAILED_UNLOAD on v10.4.16).
+from heatpump_optimizer import scenario_offer as _r11ul_so
+from homeassistant.config_entries import ConfigEntryState as _r11ul_State
+
+
+async def _r11ul_cycle(hass):
+    """One setup then unload of an entry with scenario savings on."""
+    out = {}
+    entry = FakeEntry(data={
+        **_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home",
+        const.CONF_SCENARIO_SAVINGS_ENABLED: True}, entry_id="r11ul_entry")
+    await ha_setup_entry(integration, hass, entry)
+    out["loaded"] = entry.state == _r11ul_State.LOADED
+    out["registered"] = entry.entry_id in hass.data.get(_r11ul_so._RUNTIME_KEY, {})
+    try:
+        out["ok"] = await ha_unload_entry(integration, hass, entry)
+        out["err"] = ""
+    except Exception as err:  # FAILED_UNLOAD: the callbacks raised
+        out["ok"] = False
+        out["err"] = f"{type(err).__name__}: {err}"
+    out["state"] = entry.state
+    out["dropped"] = entry.entry_id not in hass.data.get(_r11ul_so._RUNTIME_KEY, {})
+    return out
+
+
+_r11ul_hass = FakeHass()
+_seed_prices(_r11ul_hass)
+for _r11ul_label in ("first load", "reload"):
+    _r11ul_res = asyncio.run(_r11ul_cycle(_r11ul_hass))
+    R.check(
+        f"R11-HOTFIX-10416: scenario-savings entry {_r11ul_label}: setup registers the "
+        "backfill runtime (precondition)",
+        _r11ul_res["loaded"] and _r11ul_res["registered"],
+        str(_r11ul_res),
+    )
+    R.check(
+        f"R11-HOTFIX-10416: scenario-savings entry {_r11ul_label}: unload returns True, "
+        "ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime",
+        _r11ul_res["ok"] is True and _r11ul_res["state"] == _r11ul_State.NOT_LOADED
+        and _r11ul_res["dropped"] and not _r11ul_res["err"],
+        str(_r11ul_res),
+    )
+
+
+class _r11ul_Integration:
+    async def async_unload_entry(self, hass, entry):
+        return True
+
+
+async def _r11ul_fidelity(second):
+    """Register an appender then ``second`` on a bare entry; unload it."""
+    entry, seen, awaited = FakeEntry(), [], []
+
+    async def _coro():
+        awaited.append(1)
+
+    entry.async_on_unload(lambda: seen.append(1))
+    entry.async_on_unload({"none": lambda: None, "tuple": lambda: (None, None),
+                           "coro": lambda: _coro()}[second])
+    try:
+        await ha_unload_entry(_r11ul_Integration(), FakeHass(), entry)
+        err = None
+    except Exception as exc:
+        err = exc
+    return err, seen, awaited, entry.state
+
+
+_r11ul_err, _r11ul_seen, _, _r11ul_st = asyncio.run(_r11ul_fidelity("tuple"))
+R.check(
+    "R11-HOTFIX-10416 harness fidelity: a truthy non-coroutine on_unload return raises "
+    "TypeError, skips the earlier-registered callback and ends FAILED_UNLOAD",
+    isinstance(_r11ul_err, TypeError) and _r11ul_seen == []
+    and _r11ul_st == _r11ul_State.FAILED_UNLOAD,
+    f"{_r11ul_err!r} {_r11ul_seen} {_r11ul_st}",
+)
+_r11ul_err, _r11ul_seen, _, _r11ul_st = asyncio.run(_r11ul_fidelity("none"))
+R.check(
+    "R11-HOTFIX-10416 harness fidelity control: a None return unloads, every callback runs",
+    _r11ul_err is None and len(_r11ul_seen) == 1 and _r11ul_st == _r11ul_State.NOT_LOADED,
+    f"{_r11ul_err!r} {_r11ul_seen} {_r11ul_st}",
+)
+_r11ul_err, _r11ul_seen, _r11ul_aw, _r11ul_st = asyncio.run(_r11ul_fidelity("coro"))
+R.check(
+    "R11-HOTFIX-10416 harness fidelity control: a coroutine return is awaited and unloads",
+    _r11ul_err is None and _r11ul_aw == [1] and _r11ul_st == _r11ul_State.NOT_LOADED,
+    f"{_r11ul_err!r} {_r11ul_aw} {_r11ul_st}",
+)
+
+# The class barrier: every on_unload registration in the package hands HA a
+# callback that returns None, or an unsubscribe factory's result.
+_R11UL_HA_UNSUB = {"async_listen_once", "add_update_listener", "async_add_listener",
+                   "async_track_time_interval", "async_track_state_change_event"}
+_R11UL_MIN_SITES = 10  # measured: 12 sites on this tree
+
+
+def _r11ul_defs(tree, name):
+    return [n for n in ast.walk(tree)
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name]
+
+
+def _r11ul_own_returns(fn):
+    stack, found = list(fn.body), []
+    while stack:
+        n = stack.pop()
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            continue
+        if isinstance(n, ast.Return):
+            found.append(n)
+        stack.extend(ast.iter_child_nodes(n))
+    return found
+
+
+def _r11ul_name(node):
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return None
+
+
+def _r11ul_is_site(n):
+    return isinstance(n, ast.Call) and bool(n.args) and (
+        (isinstance(n.func, ast.Attribute) and n.func.attr == "async_on_unload")
+        or (isinstance(n.func, ast.Name) and n.func.id == "on_unload"))
+
+
+def _r11ul_def_problem(tree, name):
+    defs = _r11ul_defs(tree, name)
+    if not defs:
+        return f"no same-module def named {name}"
+    for fn in defs:
+        if isinstance(fn, ast.AsyncFunctionDef):
+            return f"{name} is async"
+        if not (isinstance(fn.returns, ast.Constant) and fn.returns.value is None):
+            return f"{name} is not annotated -> None"
+        if any(r.value is not None and not (isinstance(r.value, ast.Constant)
+                                            and r.value.value is None)
+               for r in _r11ul_own_returns(fn)):
+            return f"{name} returns a value"
+    return None
+
+
+def _r11ul_violations(module_name, source):
+    tree, bad = ast.parse(source), []
+    for call in filter(_r11ul_is_site, ast.walk(tree)):
+        arg, why = call.args[0], None
+        if isinstance(arg, (ast.Name, ast.Attribute)):
+            why = _r11ul_def_problem(tree, _r11ul_name(arg))
+        elif isinstance(arg, ast.Lambda):
+            callee = _r11ul_name(arg.body.func) if isinstance(arg.body, ast.Call) else None
+            why = ("lambda body is not a call to a same-module function" if callee is None
+                   else _r11ul_def_problem(tree, callee))
+        elif isinstance(arg, ast.Call):
+            callee = _r11ul_name(arg.func)
+            defs = _r11ul_defs(tree, callee) if callee else []
+            if defs:
+                ann = {ast.unparse(d.returns) if d.returns else None for d in defs}
+                if not ann <= {"Callable[[], None]", "CALLBACK_TYPE"}:
+                    why = f"{callee} returns {sorted(map(str, ann))}"
+            elif callee not in _R11UL_HA_UNSUB:
+                why = f"unknown unsubscribe factory {callee}"
+        else:
+            why = f"unclassified argument {type(arg).__name__}"
+        if why:
+            bad.append(f"{module_name}:{call.lineno} {why}")
+    return bad
+
+
+_r11ul_pkg = Path(integration.__file__).parent
+_r11ul_sites, _r11ul_bad, _r11ul_pre_a, _r11ul_pre_b = 0, [], [], []
+for _r11ul_p in sorted(_r11ul_pkg.glob("*.py")):
+    _r11ul_src = _r11ul_p.read_text(encoding="utf-8")
+    _r11ul_tree = ast.parse(_r11ul_src)
+    _r11ul_bad += _r11ul_violations(_r11ul_p.name, _r11ul_src)
+    _r11ul_parents = {c: n for n in ast.walk(_r11ul_tree) for c in ast.iter_child_nodes(n)}
+    for _r11ul_n in ast.walk(_r11ul_tree):
+        _r11ul_sites += _r11ul_is_site(_r11ul_n)
+        _q = _r11ul_parents.get(_r11ul_n)
+        if isinstance(_r11ul_n, ast.Constant) and _r11ul_n.value == "async_on_unload":
+            _g = _r11ul_parents.get(_q)
+            if not (isinstance(_q, ast.Call) and _r11ul_name(_q.func) == "getattr"
+                    and _q.args[1:2] == [_r11ul_n] and isinstance(_g, ast.Assign)
+                    and [getattr(t, "id", None) for t in _g.targets] == ["on_unload"]):
+                _r11ul_pre_a.append(f"{_r11ul_p.name}:{_r11ul_n.lineno}")
+        elif isinstance(_r11ul_n, ast.Attribute) and _r11ul_n.attr == "async_on_unload":
+            if isinstance(_q, ast.Call) and _q.func is _r11ul_n:
+                continue
+            if not (isinstance(_q, ast.Call) and _r11ul_name(_q.func) == "arm" and (
+                    _r11ul_n in _q.args or any(k.value is _r11ul_n for k in _q.keywords))):
+                _r11ul_pre_b.append(f"{_r11ul_p.name}:{_r11ul_n.lineno}")
+_r11ul_arm = [a for a in ast.walk(ast.parse((_r11ul_pkg / "early_cutoff.py").read_text(
+    encoding="utf-8"))) if isinstance(a, ast.AsyncFunctionDef) and a.name == "arm"]
+R.check(
+    "R11-HOTFIX-10416 census precondition: every 'async_on_unload' string is a "
+    "getattr(entry, ..) assigned to on_unload",
+    not _r11ul_pre_a, str(_r11ul_pre_a),
+)
+R.check(
+    "R11-HOTFIX-10416 census precondition: every bare .async_on_unload reference is an "
+    "argument of early_cutoff's arm, which takes on_unload",
+    not _r11ul_pre_b and bool(_r11ul_arm)
+    and "on_unload" in {a.arg for a in _r11ul_arm[0].args.args},
+    f"{_r11ul_pre_b} arm_found={bool(_r11ul_arm)}",
+)
+R.check(
+    f"R11-HOTFIX-10416 census precondition: at least {_R11UL_MIN_SITES} registration sites found",
+    _r11ul_sites >= _R11UL_MIN_SITES, f"{_r11ul_sites} sites",
+)
+R.check(
+    "R11-HOTFIX-10416 class barrier: every on_unload registration returns None "
+    "(or is an unsubscribe factory's result)",
+    not _r11ul_bad, "; ".join(_r11ul_bad),
+)
+R.check(
+    "R11-HOTFIX-10416 census positive control: the classifier flags a tuple-returning lambda",
+    len(_r11ul_violations(
+        "synthetic", "def f(entry, a, b):\n    entry.async_on_unload(lambda: (a.pop(1), b.pop(2)))\n"))
+    == 1,
+)
+R.check(
+    "R11-HOTFIX-10416 census negative control: the classifier passes a None-returning callback",
+    _r11ul_violations(
+        "synthetic", "def f(entry):\n    def _d() -> None:\n        return\n    entry.async_on_unload(_d)\n")
+    == [],
+)
+
+
+# Part 4: the registered callback itself, driven directly (kills line-deletion mutants).
+async def _r11ul_direct(enabled):
+    from types import SimpleNamespace
+
+    hass, entry = FakeHass(), FakeEntry(entry_id="r11ul_direct")
+    _r11ul_so.register_backfill_runtime(
+        hass, entry, SimpleNamespace(scenario_savings_enabled=enabled),
+        object(), object(), lambda c: None, lambda: None)
+    key = (id(hass), "r11ul_direct")
+    _r11ul_so._BACKFILL_TASKS[key] = object()
+    pre = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
+           key in _r11ul_so._BACKFILL_TASKS, len(entry._on_unload))
+    await ha_unload_entry(_r11ul_Integration(), hass, entry)
+    post = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
+            key in _r11ul_so._BACKFILL_TASKS)
+    _r11ul_so._BACKFILL_TASKS.pop(key, None)
+    return pre, post, entry.state
+
+
+_r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(True))
+R.check(
+    "R11-HOTFIX-10416 direct: registering puts the entry in the runtime bucket and "
+    "queues one on_unload callback (precondition)",
+    _r11ul_pre == (True, True, 1), str(_r11ul_pre),
+)
+R.check(
+    "R11-HOTFIX-10416 direct: the unload ends NOT_LOADED",
+    _r11ul_st == _r11ul_State.NOT_LOADED, str(_r11ul_st),
+)
+R.check(
+    "R11-HOTFIX-10416 direct: the unload drops the entry from the runtime bucket",
+    _r11ul_post[0] is False, str(_r11ul_post),
+)
+R.check(
+    "R11-HOTFIX-10416 direct: the unload drops the entry's backfill task key",
+    _r11ul_post[1] is False, str(_r11ul_post),
+)
+_r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(False))
+R.check(
+    "R11-HOTFIX-10416 direct control: with scenario savings off nothing is registered",
+    _r11ul_pre == (False, True, 0), str(_r11ul_pre),
 )
 
 
@@ -20763,6 +21542,112 @@ R.check(
     and "a9:no_growth" not in _a9_g_zero.failures(),
     f"neutered={_a9_g_neutered.results.get('a9:no_growth')} "
     f"shipped={_a9_g_shipped.results.get('a9:no_growth')}",
+)
+
+
+class _A9Hass:
+    """``_async_check_a9``'s hass, with upstream ``core.py``'s two task buckets.
+
+    ``async_block_till_done`` waits on ``_tasks`` only unless
+    ``wait_background_tasks``, then on ``_tasks | _background_tasks``, as
+    upstream does at the 2025.6.0 floor. Each reload starts one task of
+    ``spawn``'s choosing, standing for the entry's background first solve (#4329).
+    """
+
+    def __init__(self, spawn):
+        self._tasks: set = set()
+        self._background_tasks: set = set()
+        self.loop = asyncio.get_running_loop()
+        self._spawn = spawn
+        entry = type("E", (), {"entry_id": "a9", "state": "loaded"})()
+        hass = self
+
+        class _Entries:
+            def async_get_entry(self, entry_id):
+                return entry
+
+            async def async_reload(self, entry_id):
+                hass._spawn(hass)
+
+        class _Bus:
+            def async_listeners(self):
+                return {}
+
+        self.config_entries = _Entries()
+        self.bus = _Bus()
+        self.entry = entry
+
+    def background(self, coro):
+        task = self.loop.create_task(coro)
+        self._background_tasks.add(task)
+        task.add_done_callback(self._background_tasks.discard)
+
+    async def async_block_till_done(self, wait_background_tasks: bool = False) -> None:
+        await asyncio.sleep(0)
+        while pending := [
+            t
+            for t in (
+                self._tasks | self._background_tasks if wait_background_tasks else self._tasks
+            )
+            if not t.done()
+        ]:
+            await asyncio.wait(pending)
+
+
+def _a9_series(spawn, in_flight: int = 0) -> list:
+    """``a9:no_growth``'s result when each reload runs ``spawn``.
+
+    ``in_flight`` bounded background tasks are running when the check starts,
+    as setup's own solve can be.
+    """
+
+    async def _drive():
+        hass = _A9Hass(spawn)
+        for _ in range(in_flight):
+            hass.background(asyncio.sleep(0.02))
+        checks = _nightly.Checks()
+        await _nightly._async_check_a9(checks, hass, hass.entry)
+        for task in list(hass._background_tasks):
+            task.cancel()
+        return checks.results.get("a9:no_growth")
+
+    roster, counts = _nightly._owned_roster, _nightly._bus_listener_count
+    settle = getattr(_nightly, "A9_SETTLE_S", None)
+    _nightly._owned_roster = lambda hass, entry: ["sensor.a"]
+    _nightly._bus_listener_count = lambda hass, event=None: 1
+    _nightly.A9_SETTLE_S = 0.2
+    try:
+        return asyncio.run(_drive())
+    finally:
+        _nightly._owned_roster, _nightly._bus_listener_count = roster, counts
+        if settle is None:
+            del _nightly.A9_SETTLE_S
+        else:
+            _nightly.A9_SETTLE_S = settle
+
+
+async def _a9_never() -> None:
+    await asyncio.Event().wait()
+
+
+_a9_bounded = _a9_series(lambda h: h.background(asyncio.sleep(0.02)))
+_a9_leak_bg = _a9_series(lambda h: h.background(_a9_never()))
+_a9_leak_loop = _a9_series(lambda h: h.loop.create_task(_a9_never()))
+_a9_leak_busy = _a9_series(
+    lambda h: h.loop.create_task(_a9_never()), in_flight=_nightly.A9_RELOADS + 1
+)
+R.check(
+    "a9:no_growth samples after the reload's background work settles, and a leak still grows",
+    _a9_bounded is not None
+    and _a9_bounded[0]
+    and _a9_leak_bg is not None
+    and not _a9_leak_bg[0]
+    and _a9_leak_loop is not None
+    and not _a9_leak_loop[0]
+    and _a9_leak_busy is not None
+    and not _a9_leak_busy[0],
+    f"bounded solve={_a9_bounded} background leak={_a9_leak_bg} loop leak={_a9_leak_loop} "
+    f"leak under setup work in flight={_a9_leak_busy}",
 )
 R.check(
     "A9's growth ceiling is the first sample, not a hard zero",
@@ -45530,6 +46415,7 @@ _egb3_resolve = {
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
+    "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now())": ("scenario_offer", "grid_view_bundle"),
     "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, thermal_model=self._thermal_model, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
 _egb3_inline = {"two_tank", "view()", "data"}
@@ -46532,6 +47418,11 @@ _R11_LOGGER_HANDOVERS = {
     # only on the success -> failure transition (its last_update_success
     # latch) and at INFO on recovery, so it cannot flood.
     ("coordinator.py", "_LOGGER -> super().__init__"): 1,
+    # The request-refresh debouncer built with the background flag. Upstream's
+    # coordinator hands this same logger to the same class when none is passed.
+    # helpers/debounce.py logs through it only an unexpected exception from the
+    # refresh job, which the coordinator's own refresh catches.
+    ("coordinator.py", "_LOGGER -> Debouncer"): 1,
     # Prose docstrings that name a logger, each by the hash of its exact text,
     # so a reworded or replaced one is read again: none is a program any
     # evaluator runs (R11 #3729 round 6).
@@ -48839,6 +49730,7 @@ _R11_CL_REGISTRY = {
     ('pump_mode.py', '_fold'): ('non_parameter', 'pump mode schedule transition state'),
     ('pump_signals.py', 'observed_duty'): ('non_parameter', 'pump duty reader; learns no parameter'),
     ('room_record.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('scenario_offer.py', 'async_save_offer_state'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('sensor.py', '_learner_row'): ('non_parameter', 'sensor entity row formatter; learns no parameter'),
     ('services.py', 'handle_factory_reset'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('services.py', 'handle_restore_snapshot'): ('non_parameter', _R11_CL_WHY["orch"]),

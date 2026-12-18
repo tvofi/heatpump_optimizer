@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:build_wood_fuel_view GUARD_OFF 87c0fb6f",
+  "killed_by": "tests/wood_advisor.py",
+  "old": "    if ready and sek is not None:",
+  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/wood_advisor.py from rc=0 failed=0 to rc=1 failed=9."
+}

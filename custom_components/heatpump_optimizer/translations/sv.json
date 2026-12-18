@@ -9,14 +9,40 @@
           "tibber_token": "Tibber API-token",
           "weather_entity": "Väderprognos",
           "price_source": "Elpriskälla",
-          "price_entity": "Prissensor (Nord Pool eller liknande)"
+          "price_entity": "Prissensor (Nord Pool eller liknande)",
+          "scenario_savings_enabled": "Konfigurera valfri scenariobesparing"
         },
         "data_description": {
           "name": "Titeln på den här posten under Enheter och tjänster. Entiteternas namn använder det fasta enhetsnamnet Heat Pump Optimizer.",
           "tibber_token": "Används för att läsa dina timpriser på el. Skapa en på developer.tibber.com. Lämna som den är om den inte har ändrats. Krävs inte när priskällan är en entitet.",
           "weather_entity": "Härifrån hämtas prognos för utomhustemperatur, vind och regn. Optimeringen planerar 24 timmar framåt och kräver därför en prognos.",
           "price_source": "Tibber använder din API-token. Entitet läser en Home Assistant-prissensor, till exempel Nord Pool.",
-          "price_entity": "Krävs när priskällan är en entitet. Typiska attribut är raw_today och raw_tomorrow."
+          "price_entity": "Krävs när priskällan är en entitet. Typiska attribut är raw_today och raw_tomorrow.",
+          "scenario_savings_enabled": "Valfritt: jämför mot ett kontrafaktiskt elprisscenario efter den inledande konfigurationen."
+        }
+      },
+      "scenario_savings": {
+        "title": "Scenariobesparing",
+        "description": "Valfri kontrafaktisk besparingsjämförelse mot ett alternativt elprisscenario (valuta: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Aktivera scenariobesparing",
+          "scenario_source": "Scenariokälla",
+          "scenario_template": "Malläge",
+          "scenario_flat_price": "Fast pris",
+          "scenario_scale": "Prisskalningsfaktor",
+          "scenario_offset": "Pristillägg",
+          "scenario_entity": "Scenarioprissensor",
+          "scenario_currency_factor": "Valutaomräkningsfaktor"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Jämför uppnådd optimeringsbesparing mot ett kontrafaktiskt prisscenario.",
+          "scenario_source": "Välj en inbyggd prismall eller en extern kontrafaktisk prisintegration.",
+          "scenario_template": "Hur den inbyggda mallen beräknar det kontrafaktiska energipriset före nätavgift.",
+          "scenario_flat_price": "Konstant kontrafaktiskt energipris i {currency}/kWh före nätavgift (när Fast pris används).",
+          "scenario_scale": "Multiplikator som appliceras på spotpriset (när Skalat spotpris används).",
+          "scenario_offset": "Fast tillägg i {currency}/kWh efter skalning av spotpriset (när Skalat spotpris används).",
+          "scenario_entity": "Prissensor med tim- eller kvartspriser (används för Prissensormall eller Extern integration).",
+          "scenario_currency_factor": "Omräkningsfaktor från scenarioentitetens valuta till {currency} (lämna 1.0 vid samma valuta)."
         }
       },
       "temperature": {
@@ -290,6 +316,7 @@
         "menu_options": {
           "quick_setup": "Snabb installation (rekommenderas)",
           "assistant_setup": "AI-installationsassistent",
+          "assistant_setup_ai_task": "AI-installationsassistent med en AI Task-entitet",
           "temperature": "Fortsätt installationen",
           "finish_now": "Avsluta installationen nu"
         }
@@ -387,6 +414,18 @@
         "data_description": {
           "assistant_answer": "Kopiera prompten ovan till din AI-assistent, klistra in dess JSON-svar i formatet hpo-suggest/1 här (högst 12 poster) och skicka för att förfylla Snabbinstallation. Lämna tomt för att gå tillbaka."
         }
+      },
+      "assistant_setup_ai_task": {
+        "title": "AI-installationsassistent via en entitet",
+        "description": "Förslagen kan vara felaktiga. Du granskar varje värde i nästa steg innan något sparas. Home Assistant skickar texten som visas här och beskrivningen du skriver till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid. Komfort- och varmvattentemperaturer föreslås aldrig.\n\n{summary}",
+        "data": {
+          "assistant_notes": "Beskriv ditt hus (valfritt)",
+          "ai_task_entity": "AI Task-entitet"
+        },
+        "data_description": {
+          "assistant_notes": "Fritext som läggs till i prompten ovan, till exempel våningar, uppvärmd yta, värmeavgivare. Sparas inte.",
+          "ai_task_entity": "Home Assistant skickar texten som visas här och beskrivningen du skriver till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid. Lämna tomt för att gå tillbaka."
+        }
       }
     },
     "error": {
@@ -410,8 +449,14 @@
       "flow_target_needs_two_zone": "\"Framledningstemperatur\" beräknas från tvåzonsmodellens egen flödeskurva, som denna anläggning inte har konfigurerad. Konfigurera tvåzonsmodellen först, eller lämna detta på \"Inomhustemperatur\".",
       "prefill_device_unreadable": "Enheten kunde inte läsas. Dess integration har ingen mappning här ännu, eller så har ingen av dess entiteter något värde. Lämna enheten tom för att hoppa över förifyllningen och fortsätta installationen; vägen via Modbus-paketets prefix finns på sidan Inställningar, under Förifyll från en värmepumpsenhet.",
       "heat_curve_entity_in_use": "Entiteten för värmekurvans förskjutning skrivs redan av optimeraren för ett annat syfte (ett börvärde, ventilen, kompressorn eller driftläget). Välj en annan entitet för en av dem.",
+      "scenario_entity_required": "Välj en scenarioprissensor när en entitet eller extern scenariokälla används.",
+      "scenario_entity_not_price": "Den valda entiteten tillhandahåller inte hypotetiska scenariopriser.",
+      "scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från prisflödets valuta — ange en valutaomräkningsfaktor skild från 1.0.",
+      "scenario_invalid_number": "Ange ett giltigt ändligt scenariovärde inom tillåtet intervall.",
       "assistant_bad_format": "Svaret kunde inte tolkas som ett hpo-suggest/1 JSON-objekt. Klistra in assistentens JSON-svar och försök igen, eller lämna fältet tomt för att gå tillbaka.",
-      "assistant_too_many": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen."
+      "assistant_too_many": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen.",
+      "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
+      "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten."
     },
     "abort": {
       "already_configured": "Den här integrationen är redan konfigurerad.",
@@ -647,6 +692,15 @@
     },
     "assistant_too_many": {
       "message": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen."
+    },
+    "assistant_one_source": {
+      "message": "Fyll i antingen svarsfältet eller AI Task-entiteten, inte båda."
+    },
+    "assistant_ai_task_unavailable": {
+      "message": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten."
+    },
+    "assistant_ai_task_failed": {
+      "message": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten."
     }
   },
   "options": {
@@ -704,6 +758,7 @@
           "tuning": "Besparing kontra komfort",
           "menu_grid": "Elnätstariffer och säkringsskydd",
           "solar_pv": "Solceller",
+          "scenario_savings": "Scenariobesparing",
           "back": "Tillbaka"
         }
       },
@@ -1729,6 +1784,32 @@
           "dso_product": "En daterad tabell bara för Sverige. Ett val skriver överföringsavgifter och effekttariff som du sedan kan redigera, ställer in överföringsavgiften på Tidsregler och slår på effekttariffen. Kontrollera mot fakturan: en produkt fortsätter skriva sina värden efter slutdatumet. En produkt som tabellen inte känner till skriver inget."
         }
       },
+      "scenario_savings": {
+        "title": "Scenariobesparing",
+        "description": "Valfri kontrafaktisk besparingsjämförelse mot ett alternativt elprisscenario (valuta: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Aktivera scenariobesparing",
+          "scenario_source": "Scenariokälla",
+          "scenario_template": "Malläge",
+          "scenario_flat_price": "Fast pris",
+          "scenario_scale": "Prisskalningsfaktor",
+          "scenario_offset": "Pristillägg",
+          "scenario_entity": "Scenarioprissensor",
+          "scenario_currency_factor": "Valutaomräkningsfaktor",
+          "after_save": "Efter sparande"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Jämför uppnådd optimeringsbesparing mot ett kontrafaktiskt prisscenario.",
+          "scenario_source": "Välj en inbyggd prismall eller en extern kontrafaktisk prisintegration.",
+          "scenario_template": "Hur den inbyggda mallen beräknar det kontrafaktiska energipriset före nätavgift.",
+          "scenario_flat_price": "Konstant kontrafaktiskt energipris i {currency}/kWh före nätavgift (när Fast pris används).",
+          "scenario_scale": "Multiplikator som appliceras på spotpriset (när Skalat spotpris används).",
+          "scenario_offset": "Fast tillägg i {currency}/kWh efter skalning av spotpriset (när Skalat spotpris används).",
+          "scenario_entity": "Prissensor med tim- eller kvartspriser (används för Prissensormall eller Extern integration).",
+          "scenario_currency_factor": "Omräkningsfaktor från scenarioentitetens valuta till {currency} (lämna 1.0 vid samma valuta).",
+          "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
+        }
+      },
       "learning_features": {
         "title": "Avancerade inlärningsfunktioner",
         "description": "Planpåverkande inlärning som flyttar verklig värme eller fysik.",
@@ -1900,6 +1981,7 @@
         "description": "{stage_banner}\n\nFörslag kan vara felaktiga och du granskar varje ändring innan något sparas. Vid kopiera och klistra in lämnar endast den redigerade konfigurationstexten Home Assistant till den assistent du klistrar in den i. Komfort- och varmvattentemperaturer föreslås aldrig.\n\n{summary}",
         "data": {
           "assistant_answer": "Assistentens JSON-svar",
+          "ai_task_entity": "AI Task-entitet",
           "after_save": "Efter sparande",
           "dhw_daily_consumption": "Varmvatten per dygn",
           "dhw_cooling_rate": "Beredarens värmeförlust (inlärd)",
@@ -1954,6 +2036,7 @@
         },
         "data_description": {
           "assistant_answer": "Kopiera prompten ovan till din AI-assistent, klistra in dess JSON-svar i formatet hpo-suggest/1 här (högst 12 poster) och skicka för att granska föreslagna ändringar. Lämna tomt för att gå tillbaka.",
+          "ai_task_entity": "Välj en AI Task-entitet för att fråga direkt i stället för att klistra in. Home Assistant skickar texten som visas här till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid. Fyll i antingen detta eller svarsfältet, inte båda.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst.",
           "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
           "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar.",
@@ -2062,12 +2145,19 @@
       "hybrid_slab_shunt": "Den extra värmekällan modelleras inte med en shunt på golvkretsen. Välj layouten med en tank och ventil eller stäng av källan.",
       "hybrid_with_wood": "Den extra värmekällan och vedpannan kan inte båda vara på. Stäng av en av dem.",
       "no_setting_found": "Ingen inställning matchar texten. Prova ett annat ord, eller välj en i listan.",
+      "scenario_entity_required": "Välj en scenarioprissensor när en entitet eller extern scenariokälla används.",
+      "scenario_entity_not_price": "Den valda entiteten tillhandahåller inte hypotetiska scenariopriser.",
+      "scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från prisflödets valuta — ange en valutaomräkningsfaktor skild från 1.0.",
+      "scenario_invalid_number": "Ange ett giltigt ändligt scenariovärde inom tillåtet intervall.",
       "too_many_pv_forecast_entities": "Välj högst 8 prognossensorer för solproduktion.",
       "pv_forecast_unreadable": "Sensorn saknar en läsbar prognosserie i sina attribut (forecast, detailedForecast, detailedHourly eller watts). En sensor med bara aktuellt värde kan inte ge en prognoshorisont.",
       "pv_forecast_no_unit": "Prognosserien saknar en godkänd effekt- eller energienhet (W, kW, MW, mW, Wh, kWh eller MWh). Ange forecast_unit eller unit_of_measurement på sensorn.",
       "assistant_bad_format": "Svaret kunde inte tolkas som ett hpo-suggest/1 JSON-objekt. Klistra in assistentens JSON-svar och försök igen, eller lämna fältet tomt för att gå tillbaka.",
       "assistant_too_many": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen.",
-      "assistant_brief_failed": "Kunde inte skapa inställningsunderlaget för denna konfiguration; kontrollera sparade värden och försök igen."
+      "assistant_brief_failed": "Kunde inte skapa inställningsunderlaget för denna konfiguration; kontrollera sparade värden och försök igen.",
+      "assistant_one_source": "Fyll i antingen svarsfältet eller AI Task-entiteten, inte båda.",
+      "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
+      "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten."
     },
     "abort": {
       "factory_reset_done": "Återställningen är klar. Integrationen har laddats om och planerar igen. Kör åtgärden Återställ inlärd ögonblicksbild för att ångra återställningen.",
@@ -2237,6 +2327,25 @@
       "options": {
         "offset": "Förskjutning (0 är neutral, flyktig)",
         "persistent": "Beständig (lagras av styrningen, återställs vid avstängning)"
+      }
+    },
+    "scenario_source": {
+      "options": {
+        "template": "Mall",
+        "external_integration": "Extern integration (ha-nuclear-whatif)"
+      }
+    },
+    "scenario_template": {
+      "options": {
+        "flat": "Fast pris",
+        "scaled": "Skalat spotpris",
+        "price_entity": "Prissensor"
+      }
+    },
+    "scenario_offer_action": {
+      "options": {
+        "connect": "Anslut ha-nuclear-whatif",
+        "decline": "Avböj (visa inte igen)"
       }
     }
   },
@@ -2468,6 +2577,34 @@
     "dhw_minimum_above_start": {
       "title": "Värmepumpen kan inte hålla varmvattenminimum",
       "description": "Varmvattenminimum är {floor} °C, men med en starthysteres på {hysteresis} K startar värmepumpen en laddning först när tanken ligger under {start} °C (dess mål på {target} °C minus hysteresen). Planen lägger ingen laddning som pumpen inte skulle starta, så den visar tanken falla under minimum före varje laddning. Sänk varmvattenminimum till {start} °C eller lägre, höj varmvattenbörvärdet eller minska hysteresen på värmepumpen."
+    },
+    "scenario_external_offer": {
+      "title": "Valfri scenariokälla upptäckt: ha-nuclear-whatif",
+      "fix_flow": {
+        "flow_title": "Valfri scenariokälla: ha-nuclear-whatif",
+        "step": {
+          "confirm": {
+            "title": "Anslut eller avböj ha-nuclear-whatif",
+            "description": "ha-nuclear-whatif upptäcktes. Anslut en hypotetisk prissensor för valfri kontrafaktisk Scenariobesparing (flödesvaluta: {currency}), eller avböj detta meddelande.",
+            "data": {
+              "offer_action": "Åtgärd",
+              "scenario_entity": "Scenarioprissensor",
+              "scenario_currency_factor": "Valutaomräkningsfaktor"
+            },
+            "data_description": {
+              "offer_action": "Aktivera Scenariobesparing med ha-nuclear-whatif, eller avvisa detta erbjudande permanent.",
+              "scenario_entity": "Hypotetisk prissensor från ha-nuclear-whatif.",
+              "scenario_currency_factor": "Omräkningsfaktor från scenarioentitetens valuta till {currency} (t.ex. EUR till SEK)."
+            }
+          }
+        },
+        "error": {
+          "scenario_entity_required": "Välj en scenarioprissensor.",
+          "scenario_entity_not_price": "Den valda entiteten tillhandahåller inte hypotetiska scenariopriser.",
+          "scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från {currency} — ange en valutaomräkningsfaktor skild från 1.0.",
+          "scenario_invalid_number": "Ange en valutaomräkningsfaktor mellan 0.001 och 1000."
+        }
+      }
     }
   },
   "entity": {
@@ -3387,7 +3524,11 @@
         },
         "answer": {
           "name": "Assistentens svar",
-          "description": "Assistentens JSON-svar i formatet hpo-suggest/1 (högst 12 inställningsposter)."
+          "description": "Assistentens JSON-svar i formatet hpo-suggest/1 (högst 12 inställningsposter). Ange exakt ett av answer och ai_task_entity."
+        },
+        "ai_task_entity": {
+          "name": "AI Task-entitet",
+          "description": "Fråga denna AI Task-entitet i stället för att ange ett svar. Ange exakt ett av answer och ai_task_entity. Home Assistant skickar texten som visas här till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid."
         },
         "stage": {
           "name": "Förbered för Konfigurera",

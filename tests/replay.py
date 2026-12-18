@@ -536,10 +536,16 @@ COST_DETECTION = 2.0
 #: 653.4-867.5, and sqrt(2) x its geometric midpoint is 1064.7 (floor 532.3);
 #: ``loop_cpu_ratio`` stays 0.2275. Job 146685971237's draw, before this
 #: cut's ``from``, projects to 798.6: inside that span, so the same two.
+#: Both ``loop_cpu_ratio`` budgets re-derived by the same rule for the loop
+#: thread's creep the cuts ``LOOP_CREEP_STEPS`` declare, measured with
+#: ``entity._finite``'s exact-type fast path applied: synthetic 0.1527 ->
+#: 0.1838 (floor 0.0919), owner 0.2275 -> 0.2503 (floor 0.1252). CI's clean
+#: draws of 2026-12-13..16, before the fast path, read synthetic 0.1100-0.1724
+#: and owner 0.1512-0.2423 on the job's loop ruler: inside both.
 COST_BUDGETS: dict[str, dict[str, float]] = {
-    "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
+    "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1838},
     "install-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
-                                   "loop_cpu_ratio": 0.2275},
+                                   "loop_cpu_ratio": 0.2503},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
 #: fixture's runs in one job, its clean run and its three doubled arms
@@ -694,6 +700,54 @@ COST_CUTS: tuple[dict, ...] = (
                   "replay at 18a60ea5f6 against 689f33e265 (#3736) reads 1.0062 on the "
                   "box, so no synthetic cut is declared for it"},
 )
+#: The loop thread's creep as declared cuts (R11-HOTFIX-REPLAY-CYCLE-COST),
+#: from 6715d97332, where the flat synthetic ``loop_cpu_ratio`` was recorded,
+#: to 7c4763c024. A row is a named merge, its merge time, and the loop-span
+#: calls before and after it. Both trees carry ``entity._finite``'s exact-type
+#: fast path (``dev/audit/harnesses/r11_replay_loop_span.py count``). No single
+#: step separates on one box: each merge timed against its parent read inside
+#: the A/A spread. A step's factor is therefore its fixture's interleaved total
+#: over the whole range, fast path applied at both ends. That total is
+#: apportioned by the step's share of the listed steps' span-call growth
+#: (``loop_cut_factor``). Merges under 15000 calls each are not listed.
+#: Their growth is spread over the listed steps pro rata, so the steps'
+#: product is the measured total. Neither is merge 98541868ad listed: with
+#: the fast path its span calls fall (2659384 -> 2650312).
+LOOP_CREEP_STEPS: tuple[tuple[str, str, int, int], ...] = (
+    ("5bc009bc82", "2026-11-08T05:21:09Z", 2188850, 2295122),  # #3274 why-now widget
+    ("3231c071b2", "2026-11-09T06:28:23Z", 2301410, 2518000),  # #3291 partload residue
+    ("ebf90bd27f", "2026-11-09T16:24:34Z", 2522110, 2537758),  # #3331
+    ("4ebd430fbf", "2026-11-21T22:33:24Z", 2565083, 2581695),  # #3728
+    ("d664525864", "2026-11-26T13:48:59Z", 2619605, 2650492),  # #3835
+    ("aab57f4d16", "2026-12-01T06:59:30Z", 2666593, 2705648),  # #3930
+    ("78efa66b59", "2026-12-06T16:49:58Z", 2766399, 2783969),  # #3907
+    ("ed1cfa11e5", "2026-12-10T18:30:52Z", 2806201, 2882905),  # #4201 outside thermal price
+)
+#: Per fixture, its loop-thread CPU (``loop_cpu_ratio`` x ``loop_ref_ms``)
+#: at 7c4763c024 over 6715d97332, both with the fast path, medians on one
+#: 4-core Linux box. Synthetic: 10 interleaved pairs, 11.04 -> 13.38 ms, every
+#: post run over every pre run (pre 9.65-12.21, post 12.24-15.89); the same
+#: tree against itself read 0.9315. Owner: two concurrent pairs of the
+#: recorded replay, the pre tree's fixture under its earlier name.
+LOOP_CREEP_TOTAL: dict[str, float] = {"synthetic-dhw-only.json": 1.2128,
+                                      "install-away.json": 1.2095}
+
+
+def loop_cut_factor(total: float, before: int, after: int) -> float:
+    """One step's share of ``total``: ``total`` raised to the step's log
+    span-call growth over the sum of every listed step's (4 decimals)."""
+    whole = sum(math.log(b / a) for _, _, a, b in LOOP_CREEP_STEPS)
+    return round(total ** (math.log(after / before) / whole), 4)
+
+
+COST_CUTS += tuple(
+    {"commit": commit, "fixture": fixture, "metric": "loop_cpu_ratio", "from": at,
+      "factor": loop_cut_factor(total, before, after),
+      "evidence": "loop-span calls with entity._finite's fast path applied "
+                  f"{before} -> {after} across the merge; the fixture's total, "
+                  "LOOP_CREEP_TOTAL, apportioned by that growth"}
+    for fixture, total in LOOP_CREEP_TOTAL.items()
+    for commit, at, before, after in LOOP_CREEP_STEPS)
 #: A class border is a gap of at least this between two consecutive job
 #: rulers. On the draws of ``COST_DRAWS`` the largest step the rule leaves
 #: inside a class is 1.70 ms (job 126631977357 to 127046649273) and the
