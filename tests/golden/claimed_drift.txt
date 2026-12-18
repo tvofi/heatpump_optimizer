@@ -77,7 +77,7 @@ coord_grid_fee  # setup_topology.plant added
 coord_minimal  # setup_topology.plant added
 coord_pv_forecast_sensor  # setup_topology.plant added
 coord_two_zone  # setup_topology.plant added
-config_flow  # R11-OUTSIDE-WOOD-MASONRY-HEATER (#4244, joonas141): building room_source section & find_setting options ; R11-OWNER-TWO-TANK-COUPLING-COP P1: thermal_model page gains heat_pump_max_outlet_temp (ADD-ONLY)
+config_flow  # R11-OUTSIDE-WOOD-MASONRY-HEATER (#4244, joonas141): building room_source section & find_setting options; R11-OPTIONS-FLOW-CONSOLIDATION: _menu is init (7 entries) plus 9 submenus ending in back, advanced removed; find_setting options reordered to the tree's page order, same set ; R11-OWNER-TWO-TANK-COUPLING-COP P1: thermal_model page gains heat_pump_max_outlet_temp (ADD-ONLY)
 legionella_due  # R11 legionella block: dhw_reasons[0] dhw_preheat -> legionella, the cycle's run-up carries its reason
 legionella_due_low_setpoint  # R11 legionella block: dhw_reasons[0] dhw_preheat -> legionella, the cycle's run-up carries its reason
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25

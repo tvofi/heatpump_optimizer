@@ -3878,6 +3878,7 @@
    "custom_components/heatpump_optimizer/replay_doc.py",
    "custom_components/heatpump_optimizer/room_history.py",
    "custom_components/heatpump_optimizer/room_record.py",
+   "custom_components/heatpump_optimizer/room_source.py",
    "custom_components/heatpump_optimizer/rooms.py",
    "custom_components/heatpump_optimizer/running_signal.py",
    "custom_components/heatpump_optimizer/runs.py",
@@ -6861,6 +6862,7 @@
    "dev/audit/harnesses/classify_busy_domain.py",
    "dev/audit/harnesses/climate_native_alias_realcore.py",
    "dev/audit/harnesses/closing_keyword_ownership.py",
+   "dev/audit/harnesses/codescan_1217_regex.py",
    "dev/audit/harnesses/coil_wood_pairing.py",
    "dev/audit/harnesses/cop_dither_fabric.py",
    "dev/audit/harnesses/cop_duty_floor.py",
@@ -8651,7 +8653,7 @@
   },
   "tests/features_dhw.py": {
    "rc": 0,
-   "seconds": 1.1
+   "seconds": 3.3
   },
   "tests/features_inputs.py": {
    "rc": 0,
