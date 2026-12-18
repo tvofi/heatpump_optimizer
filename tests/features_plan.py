@@ -4942,7 +4942,7 @@ _CL_BASE = {"target_temperature": 21.0, "min_temperature": 19.0, "max_temperatur
             "comfort_temp_day": 21.0, "comfort_temp_night": 19.0, "day_start_hour": 6, "day_end_hour": 22}
 _cl_wk = {_cl_const.CONF_COMFORT_TEMP_DAY_WEEKEND: 25.0, _cl_const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 26.0,
           _cl_const.CONF_DAY_START_HOUR_WEEKEND: 9, _cl_const.CONF_DAY_END_HOUR_WEEKEND: 8}
-_cl_hol = {_cl_const.CONF_HOLIDAY_COMFORT_DAY: 18.0, _cl_const.CONF_HOLIDAY_COMFORT_NIGHT: 17.0,
+_cl_hol = {_cl_const.CONF_HOLIDAY_COMFORT_DAY: 24.0, _cl_const.CONF_HOLIDAY_COMFORT_NIGHT: 17.0,
            _cl_const.CONF_HOLIDAY_DAY_START_HOUR: 7, _cl_const.CONF_HOLIDAY_DAY_END_HOUR: 21}
 _CL_BAND_CASES = (
     ("weekday min above target", {"min_temperature": 22.0}, ("min_above_target", {"minimum": "22", "target": "21"})),
@@ -4954,7 +4954,7 @@ _CL_BAND_CASES = (
     ("weekday night outside", {"comfort_temp_night": 18.0, "min_temperature": 18.5, "target_temperature": 21.0},
      ("night_outside_band", {"value": "18", "minimum": "18.5", "maximum": "23"})),
     ("weekend pair", _cl_wk, ("night_above_day", {"night": "26", "day": "25"})),
-    ("holiday pair", _cl_hol, ("day_outside_band", {"value": "18", "minimum": "19", "maximum": "23"})),
+    ("holiday pair", _cl_hol, ("day_outside_band", {"value": "24", "minimum": "19", "maximum": "23"})),
 )
 _cl_band_bad, _cl_band_counts = [], {}
 for _cl_label, _cl_upd, (_cl_var, _cl_nums) in _CL_BAND_CASES:
