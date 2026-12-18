@@ -35,9 +35,12 @@ shows here. Prints, per site:
   TIME <site> <old|new> n=<n> s=<seconds>
       the pathological input at two sizes, each in a forked child killed past
       LIMIT_S; old superlinear for #78 (exponential) and #82 (quadratic).
+  TIME <site> pump x=<'\x7f'|'x7f'> n=<PUMP_N> s=<seconds>
+      the tree's implementation on CodeQL's own pump string for #78 #80 #81,
+      PUMP_N repetitions, its `x7f` read as DEL and as the letters.
   RESULT nested=<n> real_mismatches=<n> corpus_unclassified=<n> prev_mismatches=<n> over_ceiling_old=<n> over_ceiling_new=<n>
       over_ceiling counts #78 and #82 whose larger input took over CEIL_S (and,
-      for new, any CodeQL pump over it); exit 1 on any nested, mismatch,
+      for new, any CodeQL pump over PUMP_CEIL_S); exit 1 on any nested, mismatch,
       unclassified, prev mismatch, or over_ceiling_new.
 
 EXPECTED (tolerance: exact): nested=0 real_mismatches=0 corpus_unclassified=0
@@ -72,6 +75,8 @@ def repo_root(start):
 ROOT = repo_root(__file__)
 CEIL_S = 0.25  # a rewrite's larger pathological input; measured ~0.003 s at most
 LIMIT_S = 10.0
+PUMP_N = 50_000  # repetitions of CodeQL's pump, the size the 4335-r3 brief names
+PUMP_CEIL_S = 0.1  # each pump's ceiling at PUMP_N
 
 BASE = "99d5cea938fce3eb7836ee9f6c272274def7d642"  # main before the rewrites
 PREV = "ecf6a9340e729cdb9aaa868eec7ffad7196acab3"  # the first rewrite, still flagged for #78 #80 #81
@@ -281,9 +286,10 @@ def main() -> int:
             if k in ("78", "82") and (secs is None or secs > CEIL_S):
                 over[side] += 1
     for k, g in pumps.items():
-        secs = _timed(new[k], g(8000, "\x7f") + "!")
-        print(f"TIME {k} pump n=8000 s=" + (f"{secs:.4f}" if secs is not None else f">{LIMIT_S}"))
-        over["new"] += secs is None or secs > CEIL_S
+        for x in ("\x7f", "x7f"):
+            secs = _timed(new[k], g(PUMP_N, x) + "!")
+            print(f"TIME {k} pump x={x!r} n={PUMP_N} s=" + (f"{secs:.4f}" if secs is not None else f">{LIMIT_S}"))
+            over["new"] += secs is None or secs > PUMP_CEIL_S
     print(f"RESULT nested={nested} real_mismatches={real_mis} corpus_unclassified={cor_mis} prev_mismatches={prev_mis} "
           f"over_ceiling_old={over['old']} over_ceiling_new={over['new']}")
     return 1 if nested or real_mis or cor_mis or prev_mis or over["new"] else 0
