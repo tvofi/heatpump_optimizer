@@ -1,0 +1,115 @@
+Fixes the five open code-scanning alerts (owner order 2026-12-17, group R11-HOTFIX-CODESCAN-1217), each at its root, none dismissed. All five sit in test or instrument code reading this repository's own files; nothing under `custom_components/` or `www/` moves, so no D12 matrix is owed.
+
+- **#83 `py/incomplete-url-substring-sanitization`**, `tests/features_surface.py` R11-SCEN-COV-2: `"github.com/" in _url_gh` becomes `urlsplit(_url_gh)` with `scheme == "https"` and `hostname == "github.com"`, so it still checks that the manual-install link is a GitHub page, and now checks the host instead of a substring.
+- **#78 `py/redos`**, `tools/audit/seat/seat_gen.py`: `SESSION_RE` is gone. `is_session(command)` parses the command as strings: the first word's last path segment must fullmatch the flat `_SESSION_NAME` alternation, or the command must be a binary inside an absolute `Antigravity.app/Contents/` bundle (`_dirs`, `_app_binary`). The first rewrite (`X*` to `X?`) was still flagged at `ecf6a934`, on `(?:\S+/)?` (pump `!/`). Its only callers are `session_pid` and `lock`. The self-test's mutant sites now name the new lines, and one mutant was added (`session_app_named`).
+- **#82 `py/redos`**, `dev/audit/rounds/round4/D11/standards_scorecard.py`: the write-block count is now `write_blocks_in`, a one-pass line parser. The `findall` it replaces rescanned forward from every `permissions:`, which is quadratic.
+- **#80 `py/redos`**, `tests/entities.py`: `_PT_PROG` is gone. `_pt_progs(run)` splits `run` into words, skips the `-x` options after each `node`/`python`/`python3` word, and matches the next word against `_PT_PROG_PATH`, which has one quantifier. The first rewrite (`[\w./]` first char) was still flagged at `ecf6a934`, on `(?:\s+-\S+)*` (pump `!\x7f-`).
+- **#81 `py/redos`**, `tests/entities.py`: the nightly-ha `re.search` is gone. `_nha_spec_lines(scope)` walks the lines after the `git diff --quiet` marker: each continuation is one indented word plus ` \\`, the last is one word plus `; then`, and the next line must be an indented `echo "nightly_ha=false"`. It has no regex. The first rewrite (`[ \t]+` indent) was still flagged at `ecf6a934`, on `(?:[ \t]+\S+ \\\n)*` (pump `\t\x7f! \\\n`).
+
+Why CodeQL's model no longer applies: `py/redos` reports a regex in which a repeated sub-pattern can match one span two ways, which needs a quantifier inside a quantified group. No regex left at the three sites has one. `codescan_1217_regex.py`'s `NESTED` rows parse every regex each site's implementation compiles with `re._parser` and count repeats inside repeats: `nested=0` at this head, `nested=11` at `ecf6a934` (78: 7, 80: 2, 81: 2).
+
+Alternatives considered: dismissing #80/#81/#78-rewrite as false positives (Python's `re` is linear on all three CodeQL pumps, see Figures). Not taken: the owner ordered fixes. Disjoint regexes were tried first, and CodeQL flagged them anyway. Possessive or atomic groups (`*+`, `(?>…)`, Python 3.11+) were not taken: whether CodeQL's model reads them is unverified. A string parse leaves the model nothing to flag. For #82, an anchored regex was also considered: any regex run by `findall` from each `permissions:` stays O(n²) on stacked indented `permissions:` lines, and the parser is O(n).
+
+## Head
+
+`5d16784756b8daf941b459af4d0a816eacb67767` (one commit on `ecf6a9340e729cdb9aaa868eec7ffad7196acab3`, merge base `99d5cea938fce3eb7836ee9f6c272274def7d642`; `git merge-tree --write-tree origin/main HEAD` clean at origin/main `d04a1285eaab`, 2026-12-18T00:40Z). Repairs for the reviewer's block at `ecf6a934` (probe/rev-4335-ec503eae):
+
+- #78, #80, #81: each flagged regex is replaced by a string parse, as above. Every result matches the `ecf6a934` rewrite (`PREV … prev_mismatches=0`).
+- `dev/audit/harnesses/codescan_1217_regex.py`: new `NESTED` rows (the structural property), `PREV` rows (tree vs the `ecf6a934` literals over corpus and real inputs), CodeQL's three pumps in each corpus and timed at n=8000, seam tokens for each parse, and #81's stated class widened to indentation holding `\r`/`\v`. The widening is needed because the first rewrite's `[ \t]+` stopped reading those as indentation, and the new tokens expose it.
+- #82 residual: CORPUS 82 gains `permissions: read-all\n` and `c: write\n`, which kill M2c and M2d.
+
+## Mutation proof
+
+`mutant_run.py --list` draws none of these lines (`tests/` and `dev/` are out of its draw, and `seat_gen.py:36` is a continuation line it refuses). Each one is hand-mutated in a `git archive` copy of the head:
+
+- #78: `seat_gen.py` reverted to base. `codescan_1217_regex.py` rc=1: `TIME 78 new n=4000 s=>10.0`, `over_ceiling_new=1`. Head: rc=0, `TIME 78 new n=8000 s=0.0009`.
+- #82: `write_blocks_in` body replaced by the original `re.findall` count. Harness rc=1: `TIME 82 new n=4000 s=1.0022`, `n=8000 s=3.7757`, `over_ceiling_new=1`. Head: rc=0, `n=8000 s=0.0076`.
+- #83: production `install_url_for` changed to return `https://evil.example/github.com/{EXTERNAL_REPO}#installation`. `tests/features_surface.py` at head: rc=1, `FAIL R11-SCEN-COV-2`, `1 of 803 FEATURE CHECKS (surface) FAILED`. The same mutant at base: rc=0 (`ALL 803 ... PASSED`). The old substring check passed that URL.
+- #78 self-test: before the site update, `seat_gen.py --self-test` read `62 checks, 2 failed` (`mutant session_re_antigravity` / `session_re_macos_helper: its site appears 0 times`). After it: `62 checks, 0 failed`.
+- #78, #80, #81 reverted to the `ecf6a934` regex: the tree at `ecf6a934` with this head's harness gives `RESULT nested=11 …`, rc=1. The harness falls back to a site's pattern literal when its function is gone, so a revert reads `nested>0`.
+- Hand mutants of the parses, each in a copy of the working tree, harness rc=1 each: `seat_gen` `i >= 2` to `i >= 1` (`prev_mismatches=20`, first `'/Antigravity.app/Contents/Frameworks//MacOS//'`); `(bool(where) or not slash)` to `True` (`prev_mismatches=40`); `_pt_progs` dropping `len(words[j]) > 1` (`prev_mismatches=92`, first `'node - a.py.x'`); `_nha_spec_lines` dropping the echo-indent test (`prev_mismatches=122`).
+- #82 M2c (`permissions:\s*$` to `permissions:`): harness rc=1, `CORPUS 82 … unclassified=1658`, first `'permissions: read-all\n  c: write\n'`. M2d (`\s+\S+:` to `\s*\S+:`): rc=1, `unclassified=1475`, first `'permissions:\nc: write\n'`. Both read rc=0 on the `ecf6a934` corpus (reviewer's verdict).
+- `seat_gen.py --self-test` at this head: `63 checks, 0 failed`. That covers each mutant site (`session_re_antigravity`, `session_re_macos_helper`, `session_app_named`, `lock_no_command_match`, `lock_own_pid`, `session_ppid`) killed by its named case. Before the site update it read `62 checks, 5 failed` (`its site appears 0 times`).
+
+## Unpinned sites
+
+none: #80 and #81 are now pinned in the harness, by `NESTED` (a revert reads `nested>0`) and by the `PREV` comparison (a parse mutant reads `prev_mismatches>0`, Mutation proof). The earlier claim that they were "pinned by CodeQL's py/redos query" is withdrawn: that query fired on the rewrite too, so it could not tell a revert from a fix.
+
+## Null control
+
+All rows come from `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/codescan_1217_regex.py` at this head. BASE and PREV are read by `git show` and AST, never copied.
+
+- Structure: `nested=0` here against `nested=11` on the `ecf6a934` tree (Mutation proof). `NESTED 82` reads 0 at both ends.
+- Behaviour: `prev_mismatches=0` here against 20, 40, 92 and 122 under the four parse mutants (Mutation proof).
+- Time: the originals measured by the same ceiling give `over_ceiling_old=2`. The rewrites and the three CodeQL pumps give `over_ceiling_new=0`.
+
+## Figures
+
+Harness output at `5d16784756b8daf941b459af4d0a816eacb67767`, rc=0 (the rule behind each row is in the harness docstring):
+
+```
+NESTED 78 regexes=1 nested=0
+NESTED 80 regexes=1 nested=0
+NESTED 81 regexes=0 nested=0
+NESTED 82 regexes=2 nested=0
+REAL 78 inputs=116 matches_old=7 matches_new=7 mismatches=0
+REAL 80 inputs=10187 matches_old=280 matches_new=280 mismatches=0
+REAL 81 inputs=1 matches_old=1 matches_new=1 mismatches=0
+REAL 82 inputs=20 matches_old=10 matches_new=10 mismatches=0
+CORPUS 78 size=30133 mismatches=0 stated_class=0 unclassified=0
+CORPUS 80 size=11558 mismatches=42 stated_class=42 unclassified=0
+CORPUS 81 size=8209 mismatches=93 stated_class=93 unclassified=0
+CORPUS 82 size=37449 mismatches=2742 stated_class=2742 unclassified=0
+PREV 78 inputs=30249 prev_mismatches=0
+PREV 80 inputs=21745 prev_mismatches=0
+PREV 81 inputs=8210 prev_mismatches=0
+TIME 78 old n=14 s=0.0553
+TIME 78 old n=18 s=2.5108
+TIME 78 new n=4000 s=0.0005
+TIME 78 new n=8000 s=0.0008
+TIME 80 old n=2000 s=0.0005
+TIME 80 old n=4000 s=0.0011
+TIME 80 new n=2000 s=0.0009
+TIME 80 new n=4000 s=0.0017
+TIME 81 old n=2000 s=0.0009
+TIME 81 old n=4000 s=0.0024
+TIME 81 new n=2000 s=0.0005
+TIME 81 new n=4000 s=0.0011
+TIME 82 old n=4000 s=0.8357
+TIME 82 old n=8000 s=3.2680
+TIME 82 new n=4000 s=0.0030
+TIME 82 new n=8000 s=0.0055
+TIME 78 pump n=8000 s=0.0009
+TIME 80 pump n=8000 s=0.0000
+TIME 81 pump n=8000 s=0.0024
+RESULT nested=0 real_mismatches=0 corpus_unclassified=0 prev_mismatches=0 over_ceiling_old=2 over_ceiling_new=0
+```
+
+- Corpora are enumerated over each site's delimiter alphabet, plus seam tokens for each parse and CodeQL's pumps at n ∈ {1,2,3,8}, with `x7f` read both as DEL and as the letters. Mismatches against BASE fall in each site's stated class: #80 a path beginning with `-`; #81 a blank or whitespace-only line, or `\r`/`\v` indentation; #82 `write` on the line after its `<scope>:`, or an unindented line after a blank one.
+- `NESTED` counts, per site, the repeats (`*` `+` `?` `{m,n}`) whose body holds another repeat, in every regex literal the site's tree implementation passes to `re`. Run on the `ecf6a934` tree it reads 78 `nested=7`, 80 `nested=2`, 81 `nested=2`, 82 `nested=0`.
+- Scoped gate, `tests/closure.py select --diff 99d5cea938`: `MODE: SCOPED -- 4 script(s) run` (`doc_claims`, `entities`, `features_surface`, `harness_headers`). Results at this head: `tests/doc_claims.py` `ALL 473 checks PASSED`, `tests/harness_headers.py` `ALL 112 HARNESS HEADER CHECKS PASSED`, `tests/entities.py` `ALL 3135 ENTITY CHECKS PASSED`, `tests/features_surface.py` `ALL 803 FEATURE CHECKS (surface) PASSED`.
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`. `tests/closure.py no-copies`: `no test file defines a symbol production also defines`. `tests/mutation_table.py --pin-killed --base origin/main`: `PIN KILLED: nothing to pin`. `vacuous_probe.py`: `PASS -- 0 changed production file(s); rule A 0, B 0, C 0`.
+- The scorecard's own run (`standards_scorecard.py`) is not executable in the tree, at base or at head: it imports `d11lib`, which lives at `tools/audit/round4/D11/d11lib.py` and is not beside it. The harness therefore reads `write_blocks_in` by AST.
+
+## Red checks
+
+- `governance / policy-docs` (run 50168046910, head `ecf6a9340e72`): the step `Refuse a window of merges past the machinery caps` failed with `FAIL target nonproduction_merges 419 <= 406 + band 5 (296 merge(s) past anchor 95e30c6d40ec, 48 down per 290)` and `machinery_ratchet: refused; pay by landing production work, record an exemption the change earns (ratchet-budgets.md), or ask the owner for a raise`. This PR did not cause it: the check grades the candidate merge on its base (`#4335 as the candidate on 99d5cea938fc`), counts merges across the whole 580-merge window (161 production, 369 machinery, 50 record), and this PR adds one non-production merge to a window already past the target trajectory; the same step printed `ok   nonproduction_merges 419 <= 454 + band 5` against the standing cap. The cheaper detector exists and is the same check: `python3 -I tools/audit/machinery_ratchet.py --check-event` is offline, reads git history only and runs in seconds, so it could run before the push; its standing cost is one local command per push that this seat did not run, and nothing about a single non-production PR changes the window except by landing. The remedy is the ratchet's own (land production work, an exemption, or an owner raise), not a change to this diff.
+- `gate` (head `ecf6a9340e72`): this check only aggregates the red above; it printed `FAIL run(s) [50168046910] at this head are still being judged; their gate decides` and no other check failed. This PR did not cause it and no other check contributed: the cause is the `governance / policy-docs` machinery_ratchet `nonproduction_merges` window answered above. The cheaper detector is the same as the policy-docs entry: `python3 -I tools/audit/machinery_ratchet.py --check-event`, offline, seconds, one local command per push. The remedy is the ratchet's own, not a change to this diff.
+
+## Forward-carry
+
+none
+
+## Friction
+
+closure.py: unclear: the brief names `tests/closure.py check`, which requires `--in-dir` (recorded traces) and was not run; `closures.json` is unmoved by this head and `no-copies` ran. Carry: dismissed: closures-autofix and CI's closure job cover the recorded closures
+dispatch: unclear: the brief's per-PR task says to hand off on topic `r11-hotfix-codescan-1217`, while its output section names `r11-hotfix-codescan-4335-redos` for every return ref; this head is on the latter. Carry: dismissed: the relay reads the topic the seat's output section names
+fixer.md: unclear: mutant_run.py refuses LINE_REVERT on every site of this diff (tests/ and dev/ are outside its draw, and seat_gen.py:36 is a continuation line), so every proof here is a hand mutant. Carry: dismissed: the contract's HAND-OWED clause covers it
+standards_scorecard.py: stale: the round-4 harness cannot run in the tree (d11lib is not beside it, and its COMMAND names tools/audit/round4/D11/), so its own run could not be made as the brief asked. Carry: dismissed: round-4 evidence outside this hotfix; the touched function runs in the new harness
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: `none`.
+
+
