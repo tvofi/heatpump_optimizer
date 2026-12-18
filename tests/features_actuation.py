@@ -3327,7 +3327,7 @@ R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: a releasing room source writes nothi
 # One arbitration pass and the step-derived writers (_async_step_tail: frequency in observe, valve, pumps)
 # per pump_duty_mode, with a releasing masonry slot and with none. The null arm is the no-source install;
 # the control arm is the recorder's own control: it writes the step's mode, source or not. Each arm has its
-# own select, because a mode write is deduplicated per entity across coordinators.
+# own entry id: the pump's duty record is kept per entry, and a shared one carries the last arm's write.
 from heatpump_optimizer import room_source as _rsp_rs  # noqa: E402
 
 _RSP_T0 = datetime(2026, 2, 1, 6, 0, tzinfo=UTC)
@@ -3345,7 +3345,7 @@ async def _rsp_pass(duty, source, arm):
     src = {"room_source_a_kind": "masonry", "room_source_a_surface_entity": "sensor.ms"} if source else {}
     c = Coord(hass, FakeEntry(data={
         **_LC_DATA, "heat_pump_switch_entity": "switch.hp", "heat_pump_mode_entity": select, "pump_duty_mode": duty,
-        "compressor_freq_entity": "number.freq", "freq_control_mode": "observe", **src}))
+        "compressor_freq_entity": "number.freq", "freq_control_mode": "observe", **src}, entry_id=f"rsp_{arm}"))
     c._mode = "auto"
     c._optimization_result = SimpleNamespace(
         timestamps=[_RSP_T0 + timedelta(minutes=15 * i) for i in range(4)],
