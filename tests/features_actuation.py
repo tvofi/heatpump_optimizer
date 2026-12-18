@@ -3320,4 +3320,64 @@ for _ml_name, _ml_site, _ml_modes in _ML_SITES:
             f"{sorted(_ml_en)[:2]}")
 
 
+R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: a releasing room source writes nothing in observe and off")
+# Design row "compressor_modulation, pump_duty_mode ...: observe and off write nothing" (#4301 review).
+# The design names features_plan.py; the features.py freeze homes a span by its production modules, here the
+# pump arbiter's, so it runs in this seam script.
+# One arbitration pass and the step-derived writers (_async_step_tail: frequency in observe, valve, pumps)
+# per pump_duty_mode, with a releasing masonry slot and with none. The null arm is the no-source install;
+# the control arm is the recorder's own control: it writes the step's mode, source or not. Each arm has its
+# own select, because a mode write is deduplicated per entity across coordinators.
+from heatpump_optimizer import room_source as _rsp_rs  # noqa: E402
+
+_RSP_T0 = datetime(2026, 2, 1, 6, 0, tzinfo=UTC)
+_RSP_OPTS = ["Heating", "DHW (Hot Water)", "Heating + DHW"]
+
+
+async def _rsp_pass(duty, source, arm):
+    select = f"select.hp_mode_{arm}"
+    hass = FakeHass({
+        "switch.hp": FakeState("on", last_updated=_RSP_T0 - timedelta(hours=1)),
+        "sensor.ms": FakeState("35.0", last_updated=_RSP_T0),
+        "number.freq": FakeState("40", last_updated=_RSP_T0, attributes={"min": 20, "max": 90, "step": 1}),
+        select: FakeState("DHW (Hot Water)", last_updated=_RSP_T0 - timedelta(hours=1), attributes={"options": _RSP_OPTS}),
+    })
+    src = {"room_source_a_kind": "masonry", "room_source_a_surface_entity": "sensor.ms"} if source else {}
+    c = Coord(hass, FakeEntry(data={
+        **_LC_DATA, "heat_pump_switch_entity": "switch.hp", "heat_pump_mode_entity": select, "pump_duty_mode": duty,
+        "compressor_freq_entity": "number.freq", "freq_control_mode": "observe", **src}))
+    c._mode = "auto"
+    c._optimization_result = SimpleNamespace(
+        timestamps=[_RSP_T0 + timedelta(minutes=15 * i) for i in range(4)],
+        power_schedule=[2.0] * 4, dhw_power_schedule=[0.0] * 4, optimal_setpoints=[21.0] * 4)
+
+    async def _sel(call):
+        return None
+
+    hass.services.async_register("select", "select_option", _sel)
+    _ca_dt.freeze(_RSP_T0)
+    try:
+        await c._update_current_state()
+        if source:
+            _rsp_rs._STATES[c] = {"a": _rsp_rs.SlotState(release_kw=2.5, stored_kwh=25.0, mean_kw=2.5, last_at=_RSP_T0)}
+        releasing = _rsp_rs.freeze_fields(_rsp_rs.states_for(c), c._ctx._config).get("room_source_releasing", False)
+        await _ca_pa.apply(c, _RSP_T0)
+        await c._async_step_tail()
+    finally:
+        _ca_dt.freeze(None)
+    return releasing, [(d, s, (data or {}).get("option")) for d, s, data, *_ in hass.services.calls]
+
+
+_rsp_got = {}
+for _rsp_i, (_rsp_duty, _rsp_src) in enumerate((d, s) for d in ("observe", "off", "control") for s in (False, True)):
+    _rsp_got[(_rsp_duty, _rsp_src)] = _asyncio.run(_rsp_pass(_rsp_duty, _rsp_src, _rsp_i))
+R.check(
+    "pump_duty_mode observe and off: a releasing room source writes nothing, as the no-source install; "
+    "control writes the step's mode either way",
+    all(_rsp_got[(d, True)][0] and not _rsp_got[(d, False)][0] for d in ("observe", "off", "control"))
+    and all(_rsp_got[(d, s)][1] == [] for d in ("observe", "off") for s in (False, True))
+    and _rsp_got[("control", False)][1] == _rsp_got[("control", True)][1] == [("select", "select_option", "Heating")],
+    str(_rsp_got),
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
