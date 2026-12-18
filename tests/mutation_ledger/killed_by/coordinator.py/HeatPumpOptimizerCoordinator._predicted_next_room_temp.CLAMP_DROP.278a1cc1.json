@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._predicted_next_room_temp CLAMP_DROP 278a1cc1",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                    / max(ctx._opt_config.time_step_minutes, 1.0)",
+  "reason": "CLAMP_DROP (`/ (ctx._opt_config.time_step_minutes)`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator 278a1cc1 the next-room read floors the step at 1 min' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

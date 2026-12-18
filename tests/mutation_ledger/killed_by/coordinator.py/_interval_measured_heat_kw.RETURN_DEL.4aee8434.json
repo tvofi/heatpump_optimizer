@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_interval_measured_heat_kw RETURN_DEL 4aee8434",
+  "killed_by": "tests/features_model.py",
+  "old": "    return heat_energy.meter_of(coord).interval_space_heat_kw(coord._flow_bias.heat_output_kw, coord._commanded_split())",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
+}

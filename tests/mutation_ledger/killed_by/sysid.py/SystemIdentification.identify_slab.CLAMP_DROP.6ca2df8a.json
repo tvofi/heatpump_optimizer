@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify_slab CLAMP_DROP 6ca2df8a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                    np.log(max(ua0, 1e-3)),",
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`np.log((ua0)),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

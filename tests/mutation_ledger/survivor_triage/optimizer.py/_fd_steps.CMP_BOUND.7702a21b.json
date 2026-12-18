@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_fd_steps CMP_BOUND 7702a21b",
+  "old": "    sign_x0 = (x0 >= 0).astype(float) * 2 - 1",
+  "reason": "`sign_x0 = (x0 > 0)` differs from `(x0 >= 0)` only at x0 == 0, and sign_x0 is read only where `(x0 + h) - x0 == 0`. At x0 == 0 that is `h == 0`, and h is `eps` there: `_fd_steps`'s one caller (`_batch_fd_gradient`) passes `_LBFGSB_FD_EPS` = 1e-4 (or 2e-4 under that constant's own CONST mutant), never 0. So at x0 == 0 the probe is 1e-4, the fallback branch of `np.where` is discarded, and the returned steps are bit-identical. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}

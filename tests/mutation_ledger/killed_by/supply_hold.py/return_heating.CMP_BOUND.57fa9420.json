@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/supply_hold.py:return_heating CMP_BOUND 57fa9420",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if last is not None and not held.return_unheld and now - last >= timedelta(seconds=ECHO_GRACE_S):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if last is not None and not held.return_unheld and now - last > timedelta(seconds=ECHO_GRACE_S):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

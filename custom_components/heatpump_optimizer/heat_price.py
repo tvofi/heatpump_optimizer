@@ -1,0 +1,114 @@
+"""The thermal energy price of each plan step (#4167, requested by rasenschachmatt).
+
+A step's heat price is the electricity price the plan priced the step at,
+divided by the COP the plan priced its heat at: currency per kWh of heat. The
+COPs are the solver's own, published on the result
+(``OptimizationResult.space_cop`` and ``dhw_cop``) by the two functions below.
+They call the COP law the solve does, ``compute_cop`` and ``compute_cop_dhw``,
+behind which the nameplate law, a performance map and a learned scale all sit.
+The chart divides nothing, and nothing computes a second COP for it.
+
+Space heat is priced at ``space_heat_cops``: the COP times the part-load
+factor at the step's planned space draw, the draw the solve's simulation
+derates space heat at, and the one COP the hybrid source sensor prices pump
+heat at. Hot water drawn on the step moves neither, and a step with no space
+draw keeps factor 1. Hot water keeps the bare ``dhw_cop``: its planner derates
+at its own level (``dhw_charges``).
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Any
+
+import numpy as np
+
+from . import mixing_valve
+from .const import finite_float
+from .wood_fuel import derated_cops
+
+#: Decimal places a published heat price keeps, the price's own precision.
+HEAT_PRICE_DECIMALS = 3
+
+
+def space_cops(
+    model: Any,
+    outdoor_temps: np.ndarray,
+    humidity: list[float | None],
+    buffer_temps: np.ndarray | None,
+) -> list[float]:
+    """Per step, the space-heating COP at the step's start, as the simulator prices it, at
+    ``humidity[i]``, the step's humidity as the solve resolves it (``None``: the ambient).
+
+    Behind a throttling valve the tank is the flow, so the law reads the
+    planned tank temperature at the step's start (``buffer_temps[i]``), as
+    ``_simulate_step_single`` and ``_simulate_step_two_zone`` do; where
+    ``_substeps_and_loss`` splits a step, this is its first sub-step's COP.
+    A throttled plan without a tank trajectory to read returns ``[]``.
+    """
+    n = len(outdoor_temps)
+    flows: list[float | None] = [None] * n
+    if mixing_valve.is_throttling(model.params.mixing_valve_mode):
+        if buffer_temps is None or len(buffer_temps) < n:
+            return []
+        flows = [float(t) for t in buffer_temps[:n]]
+    return [
+        float(model.compute_cop(float(outdoor_temps[i]), humidity=humidity[i], flow_temp=flows[i]))
+        for i in range(n)
+    ]
+
+
+def dhw_cops(
+    planner: Any,
+    outdoor_temps: np.ndarray,
+    humidity: np.ndarray | None,
+    dhw_temps: np.ndarray | None,
+    combi_dhw_fraction: float | None,
+) -> list[float]:
+    """Per step, the hot-water COP the planner prices the published tank trajectory at.
+
+    ``DhwPlanner._dhw_cop_profile`` at the trajectory's start-of-step
+    temperatures, the profile its refine settles on. ``[]`` on a combi store,
+    whose hot water is drawn from the space store and priced there, or
+    without a trajectory.
+    """
+    n = len(outdoor_temps)
+    if combi_dhw_fraction is not None or dhw_temps is None or len(dhw_temps) < n:
+        return []
+    return [float(c) for c in planner._dhw_cop_profile(outdoor_temps, dhw_temps[:n], humidity)]
+
+
+def space_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:
+    """Per step, the space-heating COP the plan buys heat at: the solve's
+    ``space_cop`` times ``partload_at`` at the step's planned space draw,
+    ``power_schedule``. The hot-water draw is not added: the simulation
+    derates each at its own draw. ``partload_at`` is
+    ``thermal_model.partload_factor``, passed in as ``wood_fuel.plan_partload``
+    takes it. The bare COP with no ``partload_at``; ``[]`` where the solve
+    published no COP.
+    """
+    cops = list(result.space_cop or ())
+    if partload_at is None:
+        return cops
+    return derated_cops(cops, [float(partload_at(thermal_params, finite_float(p, 0.0))) for p in result.power_schedule or ()])
+
+
+def heat_prices(
+    prices: list[float], cops: list[float], n: int, cooling: bool,
+) -> list[float | None]:
+    """Per step of ``n``, ``prices[i] / cops[i]`` rounded to ``HEAT_PRICE_DECIMALS``, else ``None``.
+
+    ``None`` where the price is missing, the COP list is short, the COP is
+    not finite or not positive, and on every step while the pump reads
+    cooling, where a heating price would describe heat nobody buys. A zero
+    or negative price divides as is, its sign kept.
+    """
+    out: list[float | None] = []
+    for i in range(n):
+        price = prices[i] if i < len(prices) else None
+        cop = cops[i] if i < len(cops) else None
+        if cooling or price is None or cop is None or not math.isfinite(cop) or cop <= 0:
+            out.append(None)
+        else:
+            out.append(round(float(price) / cop, HEAT_PRICE_DECIMALS))
+    return out

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:interval_boosted CMP_BOUND 5c2f3d1f",
+  "killed_by": "tests/boost_drift_replay.py",
+  "old": "    return utc_elapsed_seconds(held.overlay_start(end), now) < 0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return utc_elapsed_seconds(held.overlay_start(end), now) <= 0`) took tests/boost_drift_replay.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -1,0 +1,35 @@
+{
+ "key": "bed063118e10d683",
+ "function": "learner_newton_step",
+ "baseline_line": 3073,
+ "head_span": [
+  3060,
+  3118
+ ],
+ "head_lines_matching_old": [
+  3100
+ ],
+ "site": "moved",
+ "head_line": 3100,
+ "runs": {
+  "tests/guard_pins.py": {
+   "rc": 0,
+   "fail_lines": [],
+   "summary": [
+    "ALL 251 GUARD PIN CHECKS PASSED"
+   ],
+   "wall_s": 5.7,
+   "load1": 1.0
+  },
+  "tests/finite_boundary.py": {
+   "rc": 0,
+   "fail_lines": [],
+   "summary": [
+    "ALL 123 FINITE BOUNDARY CHECKS PASSED"
+   ],
+   "wall_s": 104.3,
+   "load1": 1.0
+  }
+ },
+ "killed_by": []
+}

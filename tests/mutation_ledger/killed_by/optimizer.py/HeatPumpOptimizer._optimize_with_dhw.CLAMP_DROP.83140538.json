@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw CLAMP_DROP 83140538",
+  "killed_by": "tests/features_plan.py",
+  "old": "        init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights, p_min * 0.5, p_max * 0.8)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`init_base = (p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights)`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

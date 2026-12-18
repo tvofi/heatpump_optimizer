@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:SensorGapAdvisorSensor.native_value BOOLOP eb2894b7",
+  "old": "        gaps = [g for g in self._gaps() if g.get(\"empty\") and g.get(\"sek_per_month\")]",
+  "reason": "`topology.rank_sensor_gaps` gives every configured (non-empty) row `sek_per_month` 0.0 and every empty row `max(0.0, ...)`, sorted descending. `empty and sek` and `empty or sek` therefore lead with the same row whenever any row is above 0.0 (configured rows are excluded by both, their 0.0 being falsy), and both give 0.0 otherwise (the original's empty list, the mutant's leading 0.0 row). `native_value` returns only that number; the top_slot attribute is the separately pinned site in extra_state_attributes. A row that separates them needs a negative or a non-empty non-zero row, which production cannot produce (R11-MUTPIN-sensor, design 1c3e7482).",
+  "verdict": "equivalent"
+}

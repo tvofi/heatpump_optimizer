@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory CLAMP_DROP d283bb4f",
+  "old": "        n_12h = min(int(12 / dt_hours), n)",
+  "reason": "`n_12h = int(12 / dt_hours)` without `min(..., n)` is read only as the slice end `solar_gains_kw[n_6h:n_12h]`, and numpy clamps a slice end to the array length, so the slice holds the same elements. n_12h is read nowhere else (grep). Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}

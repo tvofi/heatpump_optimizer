@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_hybrid_replayed RETURN_DEL d7923b87#2",
+  "old": "        return None",
+  "reason": "Equivalent (RETURN_DEL, `return None` -> `pass`): the statement ends _hybrid_replayed's `except Exception` arm, which is the last statement of the function, so deleting it lets the function fall off its own end and return None -- the same value on the same path (the signature's `| None`; settled_snapshot books `[None, cost]` either way). Measured by the R11-OUTSIDE-HYBRID-SOURCE-P4 round-4 delta review: the mutant SURVIVED the surface suite; the arm's own behaviour (a raised replay is unpriced hours, not zero) is pinned by the GUARD of the call above it, and no test can tell a returned None from a fallen-off one.",
+  "verdict": "equivalent"
+}

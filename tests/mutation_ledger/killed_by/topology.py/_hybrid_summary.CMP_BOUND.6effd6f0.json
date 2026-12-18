@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/topology.py:_hybrid_summary CMP_BOUND 6effd6f0",
+  "killed_by": "tests/features_surface.py",
+  "old": "    cap_txt = f\"{cap_kw:g} kW\" if cap_kw > 0 else t(\"unlimited\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`cap_txt = f\"{cap_kw:g} kW\" if cap_kw >= 0 else t(\"unlimited\")`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

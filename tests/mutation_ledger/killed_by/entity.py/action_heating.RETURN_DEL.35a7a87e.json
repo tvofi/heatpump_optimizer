@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:action_heating RETURN_DEL 35a7a87e",
+  "killed_by": "tests/plan_view.py",
+  "old": "    return float(action.get(\"power_normalized\") or 0.0) > 0.1 or bool(action.get(\"heat_pump_on\"))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=8."
+}

@@ -1,0 +1,158 @@
+[
+ {
+  "name": "b25e80c59b31c20d",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "        forced_off: np.ndarray | None = None\n        if dhw_pins is not None:\n",
+  "new": "        forced_off: np.ndarray | None = None\n        if False:\n"
+ },
+ {
+  "name": "6999e2dab9790b53",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            mask[: pins_arr.size] = ~np.isnan(pins_arr) & (pins_arr < 0.5)\n",
+  "new": "            mask[: pins_arr.size] = ~np.isnan(pins_arr) & (pins_arr <= 0.5)\n"
+ },
+ {
+  "name": "cd7bc939ea82fecd",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            if mask.any():\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "7f026b4dd7d44269",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "        max_lead_steps = max(1, min(n_steps, int(np.ceil(max_lead_hours / dt))))\n",
+  "new": "        max_lead_steps = max(1, (n_steps))\n"
+ },
+ {
+  "name": "a1576c7241b67401",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            covered = free_temps[1:] >= requirement - 0.5\n",
+  "new": "            covered = free_temps[1:] > requirement - 0.5\n"
+ },
+ {
+  "name": "8fa714bbb756e11e",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            horizon = min(n_steps, max(1, int(round(2.0 / max(dt, 1e-6)))))\n",
+  "new": "            horizon = min(n_steps, (1))\n"
+ },
+ {
+  "name": "c1d6f40c74ee74ad",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "        influence = np.where(lag >= 0, np.power(decay, np.maximum(lag, 0)) / c_dhw, 0.0)\n",
+  "new": "        influence = np.where(lag >= 0, np.power(decay, (lag)) / c_dhw, 0.0)\n"
+ },
+ {
+  "name": "b1a8d3056bf42597",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            demand = np.clip(np.asarray(space_demand, dtype=float), 0.0, None)\n",
+  "new": "            demand = (np.asarray(space_demand, dtype=float))\n"
+ },
+ {
+  "name": "ddf4602569b157b1",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            spare = demand < p_total_max - 1e-6\n",
+  "new": "            spare = demand <= p_total_max - 1e-6\n"
+ },
+ {
+  "name": "247372989ae65baa",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            window = max(1, int(round(_DHW_REFILL_WINDOW_HOURS / max(dt, 1e-6))))\n",
+  "new": "            window = max(1, int(round(_DHW_REFILL_WINDOW_HOURS / (dt))))\n"
+ },
+ {
+  "name": "b1074e70396100d8",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "                lo = max(0, j - window)\n",
+  "new": "                lo = (0)\n"
+ },
+ {
+  "name": "b7a6f145165338bf",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "                _LOGGER.debug(\"DHW cost LP raised %s; using greedy planner\", err)\n                return best\n",
+  "new": "                _LOGGER.debug(\"DHW cost LP raised %s; using greedy planner\", err)\n                pass\n"
+ },
+ {
+  "name": "2074f3eefe8521aa",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            if not result.success:\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "64576dd552491452",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            if np.allclose(refined, cop, rtol=0.02):\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "be95c184bf4746ff",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if n == 0:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "e53563e772b70dbc",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        solar_peak_mask = solar_radiation > 200.0\n",
+  "new": "        solar_peak_mask = solar_radiation >= 200.0\n"
+ },
+ {
+  "name": "7f048d7823b17826",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            solar_fraction = min(future_solar_6_12h / max(typical_heat_loss * 6, 0.1), 1.0)\n",
+  "new": "            solar_fraction = min(future_solar_6_12h / (typical_heat_loss * 6), 1.0)\n"
+ },
+ {
+  "name": "4c7e296370fc452d",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if avg_future_precip > 0.1:\n",
+  "new": "        if avg_future_precip >= 0.1:\n"
+ },
+ {
+  "name": "9644a454ac8f288b",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            rain_intensity = min(avg_future_precip / 2.0, 1.0)\n",
+  "new": "            rain_intensity = (avg_future_precip / 2.0)\n"
+ },
+ {
+  "name": "f56e3474baa75dc5",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                if space_pins is not None:\n",
+  "new": "                if False:\n"
+ },
+ {
+  "name": "1721e50b7537a426",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                if dhw_pins is not None:\n",
+  "new": "                if False:\n"
+ },
+ {
+  "name": "2693e4fc04518cbf",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                            if not _pin_is_free(value) and value < 0.5:\n",
+  "new": "                            if not _pin_is_free(value) or value < 0.5:\n"
+ },
+ {
+  "name": "deb281264473bdd6",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        dhw_active_steps = int(np.sum(optimal_dhw > 0.1))\n",
+  "new": "        dhw_active_steps = int(np.sum(optimal_dhw >= 0.1))\n"
+ },
+ {
+  "name": "a66e107749d0ae11",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                    float(max(dhw_floor_temps[0], dhw_ready_temps[0]))\n",
+  "new": "                    float((dhw_floor_temps[0]))\n"
+ },
+ {
+  "name": "4e5a67b907d13871",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                    for idx in np.where(optimal_dhw > 0.1)[0][:48].tolist()\n",
+  "new": "                    for idx in np.where(optimal_dhw >= 0.1)[0][:48].tolist()\n"
+ },
+ {
+  "name": "ed5e3ec5b879ed90",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                    float(np.sum((optimal_dhw > 0.1) & ~in_demand_window) * dt), 2\n",
+  "new": "                    float(np.sum((optimal_dhw >= 0.1) & ~in_demand_window) * dt), 2\n"
+ }
+]
