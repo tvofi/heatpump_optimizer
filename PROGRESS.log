@@ -5,3 +5,4 @@
 1797608072 CKPT claim file resolved by measurement; re-running mutation proofs at merged head snapshot 96a6785bf70d
 1797608077 HB alive
 1797608681 HB alive
+1797609129 DONE returned: handoff 592fa960, body cdef42b8; claim file resolved by measurement, prepr scoped rc=0
