@@ -10584,6 +10584,18 @@ async def options_slot_pickers_offer_slot_domains():
     check("opt_slot_pickers", "happy", "no slot picker filter is empty or narrows to a missing device class",
           not broken and bool(seen), str(broken))
 
+    # The split itself, by literal: the class stays on the domains that can
+    # carry one, and a domain list with none of them is offered unnarrowed.
+    split = {
+        ("sensor", "number", "input_number"): [{"domain": ["sensor", "number"], "device_class": ["temperature"]},
+                                               {"domain": ["input_number"]}],
+        ("sensor",): [{"domain": ["sensor"], "device_class": ["temperature"]}],
+        ("input_number",): [{"domain": ["input_number"]}],
+    }
+    off = {d: config_flow._entity_of(list(d), "temperature").config["filter"] for d in split}
+    check("opt_slot_pickers", "happy", "a device class narrows exactly the domains that can carry one",
+          all(off[d] == split[d] for d in split), str(off))
+
     # Null control: an entry holding every slot, each in its slot's last
     # domain, reads back unchanged after each page is saved untouched.
     stored = {key: f"{domains[-1]}.slot_{i}" for i, (key, domains) in enumerate(sorted(topology.ASSIGNABLE_KEYS.items()))}
