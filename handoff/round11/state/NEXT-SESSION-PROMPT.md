@@ -14,7 +14,7 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-CLOSEOUT-CLEANUP (stage carries-open, branch `fix/r11-closeout-cleanup-p2-c43-1217`): `git fetch origin fix/r11-closeout-cleanup-p2-c43-1217 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-OUTSIDE-WOOD-MASONRY-HEATER (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-OUTSIDE-WOOD-MASONRY-HEATER (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-WOOD-MASONRY-HEATER-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-DOCS-TRUTH-AUDIT (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-CLOSEOUT-BRANCH-CLEANUP (stage in-progress): no branch pushed yet, so nothing to fetch
