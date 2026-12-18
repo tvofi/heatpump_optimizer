@@ -1,0 +1,3 @@
+== production revert (base custom_components, head tests)
+  FAIL the wood advisor prices pump heat at the chart's space COP: behind the manual valve wood at 0.462 is cheaper on step 1 (0.468 at the tank-flow COP), with no valve on none (null control)  [[0, 0]]
+  FAIL the chart's hot-water heat price is dhw_cop derated at the hot-water draw alone: derate 0.2 reads [0.2, 0.667, 0.167, 0.8], derate 0 the bare [0.2, 0.6, 0.15, 0.8], no dhw_cop none  [({0.2: [0.2, 0.6, 0.15, 0.8], 0.0: [0.2, 0.6, 0.15, 0.8]}, [None, None, None, None])]
