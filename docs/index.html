@@ -433,7 +433,7 @@ footer a { padding-block: 9px }
     <div class="sec-head" style="margin:0"><span class="eyebrow">The dashboard card</span><h2 id="card-h">See what it intends to do, and change it</h2>
       <p data-src="README.md#dashboard-card">Each series has a legend chip in the enlarged view that toggles it, the plan's breakdown by reason and the reasons behind the current hour fold open under the headline, hovering a slot shows why it was planned, and the stretch of the horizon whose prices are estimated rather than published is shaded. Click the card to enlarge it: the plan becomes two editable lanes you can drag, stretch, add to and remove from, with a running total and an Apply this plan button that pins your arrangement.</p></div>
     <div style="display:grid;gap:10px">
-      <p class="muted" data-src="README.md#dashboard-card">The integration serves and registers the card automatically. Add it with:</p>
+      <p class="muted" data-src="README.md#dashboard-card">The integration serves the card file and, with dashboards in the default storage mode, registers it as a dashboard resource automatically.</p>
       <pre class="yaml" data-copy><span class="k">type</span>: custom:heatpump-optimizer-card</pre>
       <p class="muted" data-copy>Options and interactions: <a href="dashboard-card.html">the dashboard card documentation</a></p>
     </div>
@@ -459,7 +459,7 @@ footer a { padding-block: 9px }
     <figure role="tabpanel" id="p-adv" aria-labelledby="t-adv" style="margin:0">
       <div class="stage"><picture>
         <source media="(prefers-color-scheme: dark)" srcset="img/card/advisor-dark.png" data-theme-src="dark" data-repo="docs/img/card/advisor-dark.png">
-        <img src="img/card/advisor-light.png" data-repo="docs/img/card/advisor-light.png" width="1056" height="716" loading="lazy" alt="The card's Advisor tab: a Worth doing section of ranked rows, each with one button, a More advice section of advisors that are off by default, then the ranking of sensors that would tighten the model">
+        <img src="img/card/advisor-light.png" data-repo="docs/img/card/advisor-light.png" width="1056" height="730" loading="lazy" alt="The card's Advisor tab: a Worth doing section of ranked rows, each with one button, a More advice section of advisors that are off by default, then the ranking of sensors that would tighten the model">
       </picture></div>
       <figcaption data-src="docs/dashboard-card.md#the-advisor-page">The Advisor tab is an inbox: what the integration would change to make your plan cheaper, ranked by what each change is worth per month.</figcaption>
     </figure>
@@ -563,7 +563,7 @@ footer a { padding-block: 9px }
   <h3 style="margin-top:44px" data-copy>Your first week</h3>
   <ol class="week rv" data-src="README.md#your-first-week">
     <li><h4>Immediately.</h4><p>The first plan is solved within one optimization interval (30 minutes by default). Add the dashboard card and you can see what it intends to do.</p></li>
-    <li><h4>Day one.</h4><p>If you want the commissioning step test, first switch on Allow a one-off measurement experiment under Advanced settings → Self-learning and diagnostics</p></li>
+    <li><h4>Day one.</h4><p>If you want the commissioning step test, first switch on Allow a one-off measurement experiment under Learning, diagnostics &amp; reset → Self-learning and diagnostics</p></li>
     <li><h4>The first days.</h4><p>The heat-loss scale, tank cooling rates and the COP curve start correcting themselves as soon as there is data to correct them with.</p></li>
     <li><h4>The first weeks.</h4><p>Hot-water draw quantiles and the heavy-day demand sensor need weeks of observation before they mean anything, and stay unavailable until they do.</p></li>
   </ol>

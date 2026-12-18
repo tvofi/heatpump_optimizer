@@ -8,8 +8,8 @@ request may touch and how it is reviewed.
 
 The shape is a thin Home Assistant layer wrapped around a much larger core that
 knows nothing about Home Assistant: fewer than half of the modules import the
-`homeassistant` package at module level, one more touches it inside a single
-function, and the rest take numbers in and give numbers back. The glue reads
+`homeassistant` package at module level, and the rest take numbers in and give
+numbers back. The glue reads
 entity states, writes actuators and persists learned state. Keeping those two
 apart is what lets the model and the optimizer be driven directly by the test
 suite, with no Home Assistant running.
@@ -120,7 +120,7 @@ custom_components/heatpump_optimizer/
 │                         #   and one coercion per key
 ├── store.py              # The store-load boundary: a Store whose loads refuse
 │                         #   non-finite numeric leaves
-├── config_flow.py        # Setup flow plus 29 option pages behind two menus
+├── config_flow.py        # Setup flow plus 29 option pages in a three-level menu
 ├── assistant.py          # Pure AI setup assistant core: catalog projection,
 │                         #   shape guard, redacted brief table, hpo-suggest/1 parser
 ├── assistant_flow.py     # Flow mixins and 5-minute single-use staging slot
@@ -194,6 +194,8 @@ custom_components/heatpump_optimizer/
 ├── valve_store.py        # The store behind the valve: circuit draw, charge, a priced source's lift
 ├── topology.py           # One description of the configured system, shared by
 │                         #   every picture of it
+├── process_plant.py      # The plant as parts, ports and pipes: the process
+│                         #   view's vocabulary, published by describe_setup
 ├── pump_schedule.py      # Hot-water circulation and space pump windows
 │
 │   # Learning, evidence and self-checks
@@ -300,7 +302,8 @@ custom_components/heatpump_optimizer/
 ├── binary_sensor.py      # Away Mode, External Heat Source, Input Problem,
 │                         #   Mold Floor Breach, Open Window Detected,
 │                         #   Wood Cheaper Than Heat Pump
-├── button.py             # Optimize now, run identification, reset comfort
+├── button.py             # Optimize now, run identification, arm the
+│                         #   power-response sweep, reset comfort
 │                         #   weight, reset heat loss, diagnose last interval;
 │                         #   finalize the debug collection while that option
 │                         #   is on

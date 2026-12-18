@@ -618,6 +618,10 @@ lane_units() {
   # dev/audit/harnesses/features_freeze.py names for a span naming no
   # production module but const, coordinator and the package.
   run "$PYTHON" tests/features_cycle.py
+  # The dhw seam script (R11-OWNER-FEATURES-SPLIT), the seam
+  # dev/audit/harnesses/features_freeze.py names for a span over the
+  # legionella cycle, the disinfection switch and the planner's block.
+  run "$PYTHON" tests/features_dhw.py
   run "$PYTHON" tests/entities.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired

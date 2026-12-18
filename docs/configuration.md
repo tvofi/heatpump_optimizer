@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 29 options pages behind two menus
+- [Changing settings later](#changing-settings-later) — the 29 options pages in a three-level menu
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -237,7 +237,7 @@ That is the whole questionnaire path — the two-zone and solar pages are skippe
 deliberately. Their fields, once written, are what switches the two-zone model
 on, and a fresh install should not be given a two-zone model it did not ask
 for. If your house does have two independently modelled floors, turn it on
-afterwards on **Advanced settings → Thermal model (expert)**.
+afterwards on **Heating system & building → Thermal model & zones (expert) → Thermal model (expert)**.
 
 #### Thermal model & optimization
 
@@ -295,7 +295,7 @@ the saving comes from.
 | Highest tank temperature to charge to | 55 °C | 40–65 | As on [Hot water](#hot-water). |
 | Hot water temperature you need | 45 °C | 35–55 | What the plan aims to reach inside the time frames below. Must be at least 5 °C below the charge limit, or the plan sits in permanent slight violation. |
 | Hot water used per day | 150 L/day | 50–1500 | As on [Hot water tank and inlet](#hot-water-tank-and-inlet). |
-| Tank heat loss | 0.3 °C/h | 0.05–3.0, 0.05 steps | As on [Hot water tank and inlet](#hot-water-tank-and-inlet). |
+| Tank heat loss (learned) | 0.3 °C/h | 0.05–3.0, 0.05 steps | As on [Hot water tank and inlet](#hot-water-tank-and-inlet). |
 | Only plan hot water for set times | on | on/off | As on [Hot water](#hot-water). |
 | When you need hot water | `06:00-08:30, 17:00-22:00` | 24-hour times, comma separated | The tank is heated in the cheapest hours before each period. Each period must be at least 15 minutes, and one starting between quarter hours applies from the quarter hour before it. A set time is written as a short period, as on [Hot water](#hot-water). Leave empty to let the integration learn your habits from actual usage. |
 | Let the tank cool to | 20 °C | 10–55 | As on [Hot water](#hot-water). |
@@ -340,51 +340,71 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **29 pages**: ten on the first menu, and nineteen more behind
-**Advanced settings**. Three of the ten save nothing — *Your system, as
-configured* and *All settings as text* are read-only, and *Find a setting*
-only opens another page — and the last advanced page, *Reset to factory defaults*, is an
-action behind a confirmation rather than settings. Each page saves on its own, so changing one setting never touches
+There are **29 pages** in a three-level menu whose first level has seven
+entries: six groups and *Find a setting*. A group opens a menu of its pages,
+and two groups hold a further group, so a page can sit two levels down; every
+menu below the first ends with a *Back* entry. Three of the pages save
+nothing — *Your system, as configured* and *All settings as text* are
+read-only, and *Find a setting* only opens another page — and one more,
+*Reset to factory defaults*, is an action behind a confirmation rather than
+settings. Each page saves on its own, so changing one setting never touches
 another page's values. Every page also ends with one shared navigation
 control, described once here rather than twenty-four times below:
 
 | Setting | Default | Choices | What it means |
 |---|---|---|---|
-| After saving | Menu | Menu / Close | Saving writes through immediately; this chooses where the dialog goes next. *Menu* returns to the section menu — the advanced menu on the advanced pages — so you can change settings on several pages without reopening the dialog. *Close* saves and closes. The choice itself is never stored. |
+| After saving | Menu | Menu / Close | Saving writes through immediately; this chooses where the dialog goes next. *Menu* returns to the menu the page belongs to, so you can change settings on several pages without reopening the dialog. *Close* saves and closes. The choice itself is never stored. |
 
-| First menu | What lives there |
+Each first-level entry and the pages it opens (a page two levels down is noted in its description as sitting under its group):
+
+| System overview & setup | What lives there |
 |---|---|
 | Your system, as configured | A read-only picture of your setup, drawn from the same description the card's setup tab uses |
-| Find a setting | Opens the page a setting lives on, picked from a list or matched from a word of its name or description |
-| All settings as text | Every current setting, one line each, to read or copy |
-| Comfort and temperatures | The temperature band, the heating day, weekend and holiday profiles, and the mold guard |
-| Hot water | Time frames, the temperatures the tank is held to, and anti-legionella |
-| Savings vs comfort | The weights, the interval, what a compressor start costs, and caution with guessed prices |
-| Grid peak tariff | The monthly capacity charge and the clock it is measured on |
-| Away and holiday mode | An occupancy source, a holiday calendar, and the two setback temperatures |
-| Pre-fill from a heat pump device | Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved |
 | Quick setup | The one-page house questions from [initial setup](#initial-setup), pre-filled with this entry's own answers: change one and submit to re-derive the thermal model; untouched, nothing is written |
+| Pre-fill from a heat pump device | Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved |
+| AI setup assistant | Copy a redacted brief to an external assistant, or ask an AI Task entity directly, and review the `hpo-suggest/1` suggestions before saving |
+| All settings as text | Every current setting, one line each, to read or copy |
 
-| Advanced settings | What lives there |
+| Find a setting | What lives there |
+|---|---|
+| Find a setting | Opens the page a setting lives on, picked from a list or matched from a word of its name or description |
+
+| Comfort & hot water | What lives there |
+|---|---|
+| Comfort and temperatures | The temperature band, the heating day, weekend and holiday profiles, and the mold guard |
+| Away and holiday mode | An occupancy source, a holiday calendar, and the two setback temperatures |
+| Room thermometers | Optional room thermostats or temperature sensors: their average and spread, and whether a cold room raises the planned minimum |
+| Hot water | Time frames, the temperatures the tank is held to, and anti-legionella |
+| Hot water tank and inlet | Under **Hot water tank & circulation**. Volume, daily draw, inlet water, greywater, disinfection extras |
+| Hot water circulation | Under **Hot water tank & circulation**. The DHW loop pump and its lead time |
+
+| Savings, grid & solar | What lives there |
+|---|---|
+| Savings vs comfort | The weights, the interval, what a compressor start costs, and caution with guessed prices |
+| Grid peak tariff | Under **Grid tariffs & fuse protection**. The monthly capacity charge and the clock it is measured on |
+| Transfer fees and contract | Under **Grid tariffs & fuse protection**. DSO product, per-kWh fees, the fixed-contract comparison |
+| Fuse and peak guards | Under **Grid tariffs & fuse protection**. Main fuse, the fuse cap, the live peak guard, the heat pump's silent mode |
+| Solar panels | Array size, efficiency, export compensation |
+| Scenario savings | Optional counterfactual savings comparison against a built-in template or external price integration |
+
+| Heating system & building | What lives there |
+|---|---|
+| Heating system and heat storage | Mixing valve, buffer tank, wood furnace, the heating circulation pump |
+| Building type and emitters | The questionnaire again, plus windows and weather sensitivity |
+| Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
+| Thermal model (expert) | Under **Thermal model & zones (expert)**. The raw single-zone masses, losses, COP and power limits |
+| Two-zone model | Under **Thermal model & zones (expert)**. The two-zone switch and the per-floor numbers |
+
+| Sensors & heat pump | What lives there |
 |---|---|
 | Sensors and entities | Price source, weather, room and tank sensors, the on/off switch |
 | Power and solar sensors | Irradiance, the three power/energy meters, compressor frequency |
 | Heat pump telemetry | Mode, defrost, online, fault |
-| Room thermometers | Optional room thermostats or temperature sensors: their average and spread, and whether a cold room raises the planned minimum |
-| Heating system and heat storage | Mixing valve, buffer tank, wood furnace, the heating circulation pump |
-| Building type and emitters | The questionnaire again, plus windows and weather sensitivity |
-| Thermal model (expert) | The raw single-zone masses, losses, COP and power limits |
-| Two-zone model | The two-zone switch and the per-floor numbers |
-| Hot water tank and inlet | Volume, daily draw, inlet water, greywater, disinfection extras |
-| Hot water circulation | The DHW loop pump and its lead time |
-| Solar panels | Array size, efficiency, export compensation |
+
+| Learning, diagnostics & reset | What lives there |
+|---|---|
 | Self-learning and diagnostics | The staleness watchdog, comfort learning, identification, the price prior and a week of debug data |
 | Advanced learning features | Outage recovery, weather/plant learners, curve learning |
-| Fuse and peak guards | Main fuse, the fuse cap, the live peak guard, the heat pump's silent mode |
-| Transfer fees and contract | DSO product, per-kWh fees, the fixed-contract comparison |
-| Scenario savings | Optional counterfactual savings comparison against a built-in template or external price integration |
-| Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
-| AI setup assistant | Copy a redacted brief to an external assistant, or ask an AI Task entity directly, and review the `hpo-suggest/1` suggestions before saving |
 | Reset to factory defaults | The settings, the learned values, or both, back to a fresh installation; undone by `restore_learned_snapshot` |
 
 ### Your system, as configured
@@ -458,9 +478,9 @@ Four mold-guard fields complete the page:
 
 ### Hot water
 
-The first-menu page is the schedule and the temperatures the tank is held
-to. Tank size, inlet water and the circulation pumps live on their own
-advanced pages.
+This page, under **Comfort & hot water**, is the schedule and the temperatures
+the tank is held to. Tank size, inlet water and the circulation pumps live on
+their own pages under **Comfort & hot water → Hot water tank & circulation**.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
@@ -552,7 +572,7 @@ warmth.
 The monthly capacity charge. Many grid companies bill on your highest hours,
 which means stacking hot water and space heating into the same cheap hour can
 cost more than it saves. Transfer fees, the main fuse and the live peak guard
-are on their own advanced pages.
+are on their own pages under **Savings, grid & solar → Grid tariffs & fuse protection**.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
@@ -1295,11 +1315,11 @@ turning the preset on.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Derive thermal values from the building type | off | on/off | While this is on, **every save of this page** recalculates the ten derived values on *Thermal model (expert)* from your answers below and overwrites whatever is there. It never runs at any other time. Changing one of those values to a different number on *Thermal model (expert)* switches this back off, so your own number stays; re-saving *Thermal model (expert)* unchanged does not. |
-| The six questionnaire fields | as setup | see setup step 3 | Identical questions and choices; one field list serves both flows. |
+| The six questionnaire fields | as setup | see setup step 5 | Identical questions and choices; one field list serves both flows. |
 | Window area facing the sun | 10 m² | 0.01–50, 0.5 steps | Glazing that gets direct sun. Not derived by the preset. |
 | How much sunlight the windows let through | 0.7 | 0.1–1.0 | The glazing's solar heat gain coefficient. |
-| Wind sensitivity | 0.03 | 0.0–0.5 | As setup step 5. |
-| Rain sensitivity | 1.15 | 1.0–1.5 | As setup step 5. |
+| Wind sensitivity | 0.03 | 0.0–0.5 | As setup step 7. |
+| Rain sensitivity | 1.15 | 1.0–1.5 | As setup step 7. |
 
 ### Thermal model (expert)
 
@@ -1311,7 +1331,7 @@ the per-floor numbers live on **Two-zone model**.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| House thermal mass | the setup value | 0.5–80 kWh/°C | Heat stored per degree by the room air, furnishings and light fabric. |
+| House thermal mass | the setup value | 0.5–80 kWh/°C | Heat stored per degree by the room air, furnishings and light fabric. Not shown while the two-zone model is on, which uses each zone's own mass instead. |
 | Heat loss coefficient | the setup value | 0.01–1.0 kW/°C | Heat lost per degree of indoor-outdoor difference. Not shown while the two-zone model is on, which uses each zone's own heat loss instead. |
 | Slab floor thermal mass | the setup value | 0.1–60 kWh/°C | Heat stored per degree by the slab or the radiator circuit. |
 | Slab-to-room heat transfer | the setup value | 0.02–5.0 kW/°C | How fast that store gives its heat to the room. |
@@ -1435,14 +1455,14 @@ energy meter beside it, which the page checks.
 
 ### Hot water tank and inlet
 
-Tank size, daily draw, inlet water and the disinfection extras. The first-menu
-**Hot water** page is the schedule and the hold temperatures.
+Tank size, daily draw, inlet water and the disinfection extras. The
+**Comfort & hot water → Hot water** page is the schedule and the hold temperatures.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Hot water tank size | 200 L | 50–1500, 10 steps | A larger tank stores more cheap electricity and can skip more expensive hours. |
 | Hot water used per day | 150 L/day | 50–1500 | Roughly your household's daily draw. Used to size what to store before each period. |
-| Tank heat loss | 0.3 °C/h | 0.05–3.0, 0.05 steps | Standby cooling at 45 °C in a 20 °C room. A starting point only: the real rate is measured and refined. |
+| Tank heat loss (learned) | 0.3 °C/h | 0.05–3.0, 0.05 steps | Standby cooling at 45 °C in a 20 °C room. A starting point only: the real rate is measured and refined. |
 | Cold water inlet temperature | 10.0 °C | 2–25, 0.5 steps | Yearly average temperature of the water refilling the tank. Change it only if you have measured yours. |
 | Seasonal inlet swing | 0.0 °C | 0–8, 0.5 steps | How far the incoming water swings around that average over the year. 0 treats it as constant. |
 | Cold water inlet sensor | none | a temperature sensor | When set, its live reading replaces the model above. |
@@ -1503,8 +1523,9 @@ template:
 
 ### Self-learning and diagnostics
 
-The sensor watchdog is on by default and protects everything else. The three
-core learners are off until you turn them on. External-heat detection lives
+The sensor watchdog and the price estimate past the published horizon are on
+by default. Comfort learning, the measurement experiment and debug collection
+are off until you turn them on. External-heat detection lives
 on **Heating system and heat storage** with the wood group. The remaining
 opt-in learners are on **Advanced learning features**.
 
@@ -1550,7 +1571,7 @@ reads SEK, that is a label, not a constraint.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Swedish DSO tariff | None | Ellevio / Vattenfall / E.ON / Göteborg Energi (2026) | Writes transfer-fee rules, sets the grid transfer fee to Time-of-use rules, switches the peak tariff on and fills its fields. You can still edit the generated text. Dated Sweden-only table — verify against your bill. |
+| Swedish DSO tariff | None | Ellevio — villa effekt (to 2026-05-31) / Göteborg Energi — villa elnätsavgift (2026) | Writes transfer-fee rules, sets the grid transfer fee to Time-of-use rules, switches the peak tariff on and fills its fields. You can still edit the generated text. Dated Sweden-only table — verify against your bill. |
 | Grid transfer fee | None | None / Time-of-use rules / Live sensor | The fee your grid company adds per kWh. Spot prices do not include it, so with it configured the plan finally sees the whole marginal price. |
 | Fixed transfer fee | 0.0 per kWh | 0–5, 0.01 steps | A flat fee added in every hour, on top of the rules or the live sensor. Ignored while the grid transfer fee is None. |
 | Time-of-use fee rules | empty | one rule per line | For example `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`. Month, weekday and time parts are each optional; overlapping rules add together. A rate must be zero or above and at most 10 per kWh — a negative rate or one that size is refused when the page is saved, since the first is a sign slip and the second is öre typed where whole units were meant. |
@@ -1615,7 +1636,7 @@ Copies a redacted configuration brief and prompt for an external AI assistant an
 
 | Setting | Default | What it means |
 |---|---|---|
-| Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON object from your external AI assistant (at most 12 items) and submit to review each proposed change. Leave empty to return to Advanced settings. |
+| Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON object from your external AI assistant (at most 12 items) and submit to review each proposed change. Leave empty to return to **System overview & setup**. |
 | AI Task entity | *(empty)* | Shown only when Home Assistant has an AI Task entity that supports Generate data. Pick one instead of pasting to ask it directly; fill either this or the reply field, not both. The same review follows. |
 
 As cited capability guidance (estimated, not a measured floor in this repository): any assistant producing one `hpo-suggest/1` JSON object works for copy/paste; for local or self-hosted models, size at least an 8k-token context window (estimated at ~3 bytes per token for the 12 kB prompt-plus-brief cap) and ~7B-parameter class or larger for JSON schema reliability. An AI Task entity must support Generate data and honour a structured output, and each request has a 60-second limit; the context and model-size figures remain estimates.
@@ -1755,7 +1776,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `apply_topology` | `layout` (required), `positions`, `dhw`, `wood`, `entry_id` | optional |
 | `apply_manual_plan` | `space_slots`, `dhw_slots`, `expires_at`, `entry_id` | optional |
 | `clear_manual_plan` | `entry_id` | optional |
-| `restore_learned_snapshot` | `entry_id` | optional |
+| `restore_learned_snapshot` | `entry_id`, `source` (`snapshot` or `refit`, default `snapshot`) | optional |
 | `reset_heat_loss_learners` | `learners`, `entry_id` | optional |
 | `factory_reset` | `entry_id`, `scope` (both required) | optional |
 | `diagnose_interval` | `entry_id` | optional |
@@ -1899,7 +1920,9 @@ breach a hard floor, and the legionella clock is never skipped.
 weekly snapshot — the manual counterpart of the drift watchdog. When no
 snapshot qualifies (healthy inputs and in-band accuracy at capture time are
 required) the call fails with an error instead of answering with an empty
-restore. Until the next weekly snapshot after a factory reset, it undoes that
+restore. With `source: refit` it instead accepts the drift advisor's refit of
+the house heat-loss scale, offered while the drift alarm is raised and three
+settled days of evidence exist. Until the next weekly snapshot after a factory reset, it undoes that
 reset instead: every learned store and the dropped settings come back.
 **`reset_heat_loss_learners`** returns the learned house heat loss scale and the
 learned lower floor loss ratio to 1.0, so the plan uses the heat loss values in
