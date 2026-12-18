@@ -19,13 +19,13 @@ at its own level (``dhw_charges``).
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
 
 from . import mixing_valve
 from .const import finite_float
-from .wood_fuel import derated_cops
 
 #: Decimal places a published heat price keeps, the price's own precision.
 HEAT_PRICE_DECIMALS = 3
@@ -78,19 +78,38 @@ def dhw_cops(
     return [float(c) for c in planner._dhw_cop_profile(outdoor_temps, dhw_temps[:n], humidity)]
 
 
+def derated_cops(cops: list[float], partload: Sequence[float]) -> list[float]:
+    """``cops`` times each step's part-load factor; a step past ``partload``
+    (and every step, when it is empty) keeps its COP."""
+    return [c * f for c, f in zip(cops, partload, strict=False)] + cops[len(partload):]
+
+
+def _heat_cops(cops: Any, draws: Any, thermal_params: Any, partload_at: Any) -> list[float]:
+    cops = list(cops or ())
+    if partload_at is None:
+        return cops
+    return derated_cops(cops, [float(partload_at(thermal_params, finite_float(p, 0.0))) for p in draws or ()])
+
+
 def space_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:
     """Per step, the space-heating COP the plan buys heat at: the solve's
     ``space_cop`` times ``partload_at`` at the step's planned space draw,
     ``power_schedule``. The hot-water draw is not added: the simulation
     derates each at its own draw. ``partload_at`` is
-    ``thermal_model.partload_factor``, passed in as ``wood_fuel.plan_partload``
-    takes it. The bare COP with no ``partload_at``; ``[]`` where the solve
-    published no COP.
+    ``thermal_model.partload_factor``, passed in because ``thermal_model``
+    imports ``wood_fuel``, which imports this module. The bare COP with no
+    ``partload_at``; ``[]`` where the solve published no COP.
     """
-    cops = list(result.space_cop or ())
-    if partload_at is None:
-        return cops
-    return derated_cops(cops, [float(partload_at(thermal_params, finite_float(p, 0.0))) for p in result.power_schedule or ()])
+    return _heat_cops(result.space_cop, result.power_schedule, thermal_params, partload_at)
+
+
+def dhw_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:
+    """Per step, the hot-water COP the plan buys heat at: ``dhw_cop`` times
+    ``partload_at`` at the step's hot-water draw alone, ``dhw_power_schedule``,
+    as ``dhw_charges`` prices a level (``heat_per_cop_kw``). Otherwise as
+    ``space_heat_cops``.
+    """
+    return _heat_cops(result.dhw_cop, getattr(result, "dhw_power_schedule", None), thermal_params, partload_at)
 
 
 def heat_prices(
