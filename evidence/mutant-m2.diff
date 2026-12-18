@@ -1,0 +1,13 @@
+diff --git a/tools/policy/policy_lint.mjs b/tools/policy/policy_lint.mjs
+index 1330297e1a..9ac06622da 100644
+--- a/tools/policy/policy_lint.mjs
++++ b/tools/policy/policy_lint.mjs
+@@ -6850,7 +6850,7 @@ const isFrictionNone = (text) => FRICTION_NONE_RE.test(text)
+ 
+ function frictionEntries(text) {
+   const section = String(text ?? '').trim()
+-  if (!section || isFrictionNone(section)) return []
++  if (!section || isNone(section)) return []
+   const lines = []
+   for (const raw of section.split('\n').map((l) => l.trim()).filter(Boolean)) {
+     // A `none`/`n/a` line that is not the whole section is a DECLARATION, not

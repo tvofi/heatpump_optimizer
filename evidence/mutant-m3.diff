@@ -1,0 +1,13 @@
+diff --git a/tools/policy/policy_lint.mjs b/tools/policy/policy_lint.mjs
+index 1330297e1a..a41b8c8792 100644
+--- a/tools/policy/policy_lint.mjs
++++ b/tools/policy/policy_lint.mjs
+@@ -6858,7 +6858,7 @@ function frictionEntries(text) {
+     // case returned above, so reaching here means entries follow; reading the
+     // declaration as one unparseable entry would refuse a body whose entries
+     // are well-formed, and dropping the section instead lost them (#1139).
+-    if (isFrictionNone(raw)) continue
++    if (isNone(raw)) continue
+     if (FRICTION_TRAILER_RE.test(raw)) continue
+     const opens = FRICTION_BULLET_RE.test(raw) || FRICTION_OPENS_RE.test(raw) || FRICTION_NEAR_MISS_RE.test(raw)
+     if (opens || !lines.length) lines.push(raw)
