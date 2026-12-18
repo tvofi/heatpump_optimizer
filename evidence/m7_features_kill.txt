@@ -1,1 +1,0 @@
-  FAIL the options step shows the scope and the confirmation; unconfirmed, nothing changes (null control)  [{'type': 'menu', 'step_id': 'init', 'menu_options': {'menu_overview_setup': 'System overview & setup', 'find_setting': 'Find a setting', 'menu_comfort_hot_water': 'Comfort & hot water', 'menu_
