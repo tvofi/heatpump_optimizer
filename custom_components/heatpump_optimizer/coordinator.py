@@ -852,6 +852,13 @@ async def _publish_uncycled(coord: Any, data: Payload | None = None) -> None:
     coord.async_update_listeners()
 
 
+async def _publish_reads_ahead(coord: Any) -> None:
+    """Publish the cycle's fresh reads before its solve when they change which readings stand (``solve_gate``)."""
+    if solve_gate.reads_ahead(coord.data, coord._thermal_view()["reading_ok"]):
+        payload = await _with_sensor_advisor(coord, coord._build_data_dict())
+        await _publish_uncycled(coord, solve_gate.keep_first_solve_marker(coord.data, payload))
+
+
 def _republish_handover_ages(coord: Any, handover: Payload) -> Payload:
     """Overwrite frozen plan_age_minutes / plan_stale / next_optimization on a reload handover."""
     last = handover.get("last_optimization")
@@ -5988,6 +5995,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._async_read_inputs()
 
             if self._mode in (MODE_AUTO, MODE_ECONOMY):
+                await _publish_reads_ahead(self)
                 solve_gate.gate_for(self).reason = await self.async_run_optimization()
             elif self._mode in (MODE_COMFORT, MODE_BOOST, MODE_OFF):
                 boost.adopt_plan(self, self._fixed_mode_action())
