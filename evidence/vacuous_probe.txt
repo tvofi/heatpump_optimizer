@@ -1,0 +1,3 @@
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/config_flow.py:3013 -- no result in the body for the line restored to its base text ('errors = _band_errors(user_input, self._data)'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/config_flow.py:3696 -- no result in the body for the line restored to its base text ('return _band_errors(submit, current)'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE: FAIL -- 2 changed production file(s); rule A 0, B 0, C 2 (3 line revert(s), 0 hand-owed)
