@@ -1883,6 +1883,80 @@ def test_first_solve_marker(R: Results) -> None:
 #: changed rather than that the suite ran at an awkward time.
 _TEST_CLOCK = datetime(2026, 1, 15, 9, 0, 0)
 
+def test_reads_publish_before_slow_solve(R: Results) -> None:
+    """A cycle whose reads change which readings stand publishes them before its solve.
+
+    Field case (2026-12-18): the indoor sensor was missing at the setup-time
+    light refresh, so the climate published unavailable; the first full cycle
+    read it fresh but published only once its 808 s solve ended. The solve
+    hook below stands in for that solve and records what was published while
+    it is in flight; a solve that returns at once would hide the defect.
+    """
+    R.section("reads publish before a slow solve")
+    keys = ("first_solve_pending_since", "first_solve_pending_bound_s")
+
+    def _cycle(indoor_at_setup: bool) -> tuple[list, list, dict, dict]:
+        hass = FakeHass()
+        c = HeatPumpOptimizerCoordinator(hass, FakeEntry(data={
+            "tibber_token": "x", "weather_entity": "weather.home",
+            "indoor_temp_entity": "sensor.indoor"}))
+        indoor = FakeState("21.3", unit="°C", last_updated=dt_util.utcnow())
+        if indoor_at_setup:
+            hass.states.set("sensor.indoor", indoor)
+
+        async def _prices() -> None:
+            c._prices = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
+
+        seen: list = []
+        pushes: list = []
+
+        async def _slow_solve() -> None:
+            seen.append(dict(c.data))
+            return None
+
+        c._fetch_tibber_prices = _prices
+        c.async_run_optimization = _slow_solve
+        c.async_update_listeners = lambda: pushes.append(dict(c.data))
+        c._skip_solve_once = True
+        light = asyncio.run(c._async_update_data())
+        c.data = light
+        hass.states.set("sensor.indoor", indoor)
+        full = asyncio.run(c._async_update_data())
+        return seen, pushes, light, full
+
+    seen, pushes, light, full = _cycle(indoor_at_setup=False)
+    R.check(
+        "setup without the indoor sensor publishes it unread",
+        light["reading_ok"]["upper_floor_temperature"] is False,
+        f"light reading_ok={light['reading_ok']['upper_floor_temperature']}",
+    )
+    R.check(
+        "the returned indoor reading is published before the solve runs",
+        len(seen) == 1 and seen[0]["reading_ok"]["upper_floor_temperature"] is True
+        and len(pushes) == 1,
+        f"at solve={[d['reading_ok']['upper_floor_temperature'] for d in seen]} "
+        f"pushes={len(pushes)}",
+    )
+    R.check(
+        "the early publish keeps the setup refresh's first-solve marker",
+        len(seen) == 1 and all(seen[0].get(k) == light[k] for k in keys),
+        f"at solve={[{k: d.get(k) for k in keys} for d in seen]}",
+    )
+    R.check(
+        "the cycle's own payload still carries no marker",
+        not any(k in full for k in keys)
+        and full["reading_ok"]["upper_floor_temperature"] is True,
+        f"keys={[k for k in keys if k in full]}",
+    )
+
+    seen0, pushes0, light0, _ = _cycle(indoor_at_setup=True)
+    R.check(
+        "null control: reads that change nothing publish nothing before the solve",
+        len(seen0) == 1 and seen0[0] == light0 and pushes0 == [],
+        f"pushes={len(pushes0)} same={bool(seen0) and seen0[0] == light0}",
+    )
+
+
 
 def main() -> int:
     _dt_stub.freeze(_TEST_CLOCK)
@@ -1912,6 +1986,7 @@ def _run() -> int:
     test_reload_handover_expiry(R)
     test_reload_handover_republish_ages(R)
     test_first_solve_marker(R)
+    test_reads_publish_before_slow_solve(R)
     return R.close("manual plan checks")
 
 
