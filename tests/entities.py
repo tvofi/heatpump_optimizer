@@ -18697,6 +18697,7 @@ from heatpump_optimizer.optimizer import HeatPumpOptimizer as _HsOpt, Optimizati
 from heatpump_optimizer.slot_drivers import away_floor_drops as _hs_drops
 from heatpump_optimizer.thermal_model import ThermalModel as _HsModel, ThermalParameters as _HsParams
 from profiles import solve_inputs as _hs_inputs
+from unittest import mock as _hs_mock
 
 _HS_START, _HS_N = datetime(2026, 12, 24, 12, 0), 192
 _HS_HOL = frozenset({datetime(2026, 12, 25).date(), datetime(2026, 12, 26).date()})
@@ -18757,9 +18758,9 @@ _hs_coord = HeatPumpOptimizerCoordinator(
                     "indoor_temp_entity": "sensor.indoor", "curve_learning_enabled": True,
                     "ecl110_displace_set_topic": "ecl/set"}))
 _hs_coord._opt_config = _hs_cfg()
-with mock.patch.object(coordinator_module, "worst_zone_margin_k", lambda temps, floor: _hs_floors.append(floor)), \
-     mock.patch.object(_hs_coord, "_learning_frozen", lambda *a, **k: None), \
-     mock.patch.object(coordinator_module, "learner_room_unread", lambda cfg, whole=None: None):
+with _hs_mock.patch.object(coordinator_module, "worst_zone_margin_k", lambda temps, floor: _hs_floors.append(floor)), \
+     _hs_mock.patch.object(_hs_coord, "_learning_frozen", lambda *a, **k: None), \
+     _hs_mock.patch.object(coordinator_module, "learner_room_unread", lambda cfg, whole=None: None):
     for _hs_at in (datetime(2026, 12, 25, 4, 0, tzinfo=UTC), datetime(2026, 12, 23, 4, 0, tzinfo=UTC)):
         _hs_coord._track_curve_comfort(_hs_at)
 R.check(
