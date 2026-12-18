@@ -1,0 +1,13 @@
+review_carry: 0f3081820 -> 5b052582e  main=origin/main
+  branch-only commits: 9
+  why: 6cb2dfebe3903cc2fd228188cfc89eb2a172c2c6 is not the automatic merge of its parents
+  b072e51d9  ci: pin killed mutants
+  8c7179fd5  test(features_surface): pin the plant's published fields at each D12 level
+  4336b69e8  test(features_surface): split the plant-field comment under the 40-word ratchet
+  cd583d667  Merge commit 'b072e51d' into HEAD
+  bd17be1f3  test(features_surface): a 3-way valve draws a stored buffer from its top
+  99fc11315  test(mutation): pin process_plant.py:113 BOOLOP and :242 GUARD_OFF
+  6cb2dfebe  Merge remote-tracking branch 'origin/main' into HEAD
+  8db24c077  Merge commit '6cb2dfebe3903cc2fd228188cfc89eb2a172c2c6' into fix/r11-owner-setup-process-view-p1-mm-1217
+  5b052582e  Merge remote-tracking branch 'origin/main' into fix/r11-owner-setup-process-view-p1-mm-1217
+review_carry: FRESH-REVIEW
