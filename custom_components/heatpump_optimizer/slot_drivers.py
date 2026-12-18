@@ -47,10 +47,10 @@ def away_floor_drops(
     """Per step, the floor the away setback and the holiday profile took off.
 
     The setback arrives as one figure (``SolveLimits.away_floor_drop_c``).
-    The holiday calendar reaches the solve through ``get_temp_bounds``, which
-    keys the day/night split on the holiday profile's hours; its drop is that
-    floor against the one the same instant has on a working day. None when
-    neither applies.
+    The holiday calendar reaches the solve through ``get_temp_bounds``. It
+    keys the day/night split on the holiday profile's hours and lowers the
+    floor to a holiday target below it. Its drop is that floor against the
+    one the same instant has on a working day. None when neither applies.
     """
     hol = config.holiday_dates
     on_holiday = [bool(hol) and t.date() in hol for t in times]
