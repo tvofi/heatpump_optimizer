@@ -87,6 +87,23 @@ def sole_ai_task_entity(hass: HomeAssistant) -> str | None:
     return ids[0] if len(ids) == 1 else None
 
 
+def assistant_source(user_input: Mapping[str, Any], sole_entity: str | None) -> tuple[str, str, str | None]:
+    """The reply and entity one export-page submit chose, or the error key refusing it.
+
+    The page preselects ``sole_entity``, so a reply pasted beside that
+    preselection is the source chosen; any other entity beside a reply is two.
+    """
+    answer = str(user_input.get(assistant.ANSWER_FIELD) or "").strip()
+    entity = str(user_input.get(assistant.AI_TASK_FIELD) or "").strip()
+    if answer and entity == sole_entity:
+        entity = ""
+    if answer and entity:
+        return answer, entity, "assistant_one_source"
+    if not answer and not entity:
+        return answer, entity, "assistant_no_source"
+    return answer, entity, None
+
+
 def ai_task_entity_selector() -> selector.EntitySelector:
     """Entity picker for AI Task entities that can generate data.
 
@@ -456,15 +473,9 @@ class OptionsAssistantMixin(_OptionsFlowBase):
         if user_input is None:
             return await self._render_assistant_export(ctx)
 
-        answer = str(user_input.get(assistant.ANSWER_FIELD) or "").strip()
-        entity = str(user_input.get(assistant.AI_TASK_FIELD) or "").strip()
-        if answer and entity and entity == sole_ai_task_entity(self.hass):
-            # The page preselected the only entity; a pasted reply is the choice made.
-            entity = ""
-        if answer and entity:
-            return await self._render_assistant_export(ctx, errors={"base": "assistant_one_source"})
-        if not answer and not entity:
-            return await self._render_assistant_export(ctx, errors={"base": "assistant_no_source"})
+        answer, entity, source_err = assistant_source(user_input, sole_ai_task_entity(self.hass))
+        if source_err:
+            return await self._render_assistant_export(ctx, errors={"base": source_err})
 
         err_field = assistant.ANSWER_FIELD
         if not entity:
