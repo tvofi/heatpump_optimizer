@@ -1,0 +1,9 @@
+  MODE: SCOPED -- 5 script(s) run, 37 scoped out.
+  changed files (3), measured against the recorded closures in tests/closures.json:
+      dev/programme/delivery/4334.md
+      tests/entities.py
+      tests/nightly_ha.py
+
+      RUN   tests/config_flow_steps.py
+      RUN   tests/debug_collect.py
+      RUN   tests/doc_claims.py

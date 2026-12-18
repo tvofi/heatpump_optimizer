@@ -1,0 +1,652 @@
+﻿2026-12-17T18:07:28.8495103Z Current runner version: '2.338.2'
+2026-12-17T18:07:28.8522198Z ##[group]Runner Image Provisioner
+2026-12-17T18:07:28.8523065Z Hosted Compute Agent
+2026-12-17T18:07:28.8523810Z Version: 20261207.648
+2026-12-17T18:07:28.8524513Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-17T18:07:28.8525301Z Build Date: 2026-12-07T12:11:09Z
+2026-12-17T18:07:28.8526015Z Worker ID: {d31e195b-cc8c-4ba8-bf82-282266098507}
+2026-12-17T18:07:28.8526745Z Region: eastus
+2026-12-17T18:07:28.8527366Z Cloud: Azure
+2026-12-17T18:07:28.8527906Z ##[endgroup]
+2026-12-17T18:07:28.8530409Z ##[group]Operating System
+2026-12-17T18:07:28.8531283Z Ubuntu
+2026-12-17T18:07:28.8531868Z 26.04.1
+2026-12-17T18:07:28.8532445Z LTS
+2026-12-17T18:07:28.8532998Z ##[endgroup]
+2026-12-17T18:07:28.8533592Z ##[group]Runner Image
+2026-12-17T18:07:28.8534225Z Image: ubuntu-26.04
+2026-12-17T18:07:28.8534834Z Version: 20261214.36.1
+2026-12-17T18:07:28.8536138Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-17T18:07:28.8537705Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-17T18:07:28.8539058Z ##[endgroup]
+2026-12-17T18:07:28.8540145Z ##[group]GITHUB_TOKEN Permissions
+2026-12-17T18:07:28.8542785Z Contents: read
+2026-12-17T18:07:28.8543390Z Metadata: read
+2026-12-17T18:07:28.8544053Z ##[endgroup]
+2026-12-17T18:07:28.8546195Z Secret source: Actions
+2026-12-17T18:07:28.8547235Z Cache mode: write
+2026-12-17T18:07:28.8548158Z Prepare workflow directory
+2026-12-17T18:07:28.8962666Z Prepare all required actions
+2026-12-17T18:07:28.9036350Z Getting action download info
+2026-12-17T18:07:29.1527678Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-17T18:07:29.3725895Z Uses: tvofi/heatpump_optimizer/.github/workflows/tests.yml@refs/pull/4334/merge (311c0d51c2c87b4a018a78bcf433b6e4cfd13021)
+2026-12-17T18:07:29.3731224Z ##[group] Inputs
+2026-12-17T18:07:29.3732214Z   gate_scope: auto
+2026-12-17T18:07:29.3732953Z   pr: 4334
+2026-12-17T18:07:29.3733423Z   base: main
+2026-12-17T18:07:29.3733949Z   head: 016bf854da142bd1a98ce85a2825371d5f2c5b14
+2026-12-17T18:07:29.3734576Z   recheck: 
+2026-12-17T18:07:29.3735033Z   no-skip: 
+2026-12-17T18:07:29.3735487Z   machinery: true
+2026-12-17T18:07:29.3735977Z   machinery_rowblind: true
+2026-12-17T18:07:29.3736487Z   light: true
+2026-12-17T18:07:29.3737011Z   stand_down: browser hassfest typing validate
+2026-12-17T18:07:29.3737654Z   range_base: 
+2026-12-17T18:07:29.3738150Z   fast_shards: ["1/3","2/3","3/3"]
+2026-12-17T18:07:29.3744675Z   fast_plan: {"n":3,"s":{"tests/arch_score.py":3,"tests/arch_score_head.py":3,"tests/assistant.py":3,"tests/backtest.py":3,"tests/block_duty.py":3,"tests/boost_drift_replay.py":3,"tests/boost_duration.py":3,"tests/card.mjs":3,"tests/card_drift.mjs":3,"tests/case_select.py":3,"tests/closure.py":3,"tests/config_flow_steps.py":2,"tests/cycle_lane.py":3,"tests/debug_collect.py":3,"tests/deployment_shape.py":3,"tests/doc_claims.py":2,"tests/edge.py":3,"tests/entities.py":1,"tests/env_drift.py":2,"tests/features.py":3,"tests/features_actuation.py":3,"tests/features_cycle.py":3,"tests/features_inputs.py":3,"tests/features_model.py":3,"tests/features_plan.py":3,"tests/features_surface.py":3,"tests/finite_boundary.py":3,"tests/frontend.py":3,"tests/golden.py":3,"tests/guard_pins.py":3,"tests/ha_contract.py":3,"tests/harness_headers.py":3,"tests/layout.py":2,"tests/manual_plan.py":3,"tests/md_tables.mjs":3,"tests/open_meteo.py":3,"tests/optimality.py":3,"tests/plan_view.py":3,"tests/rolling.py":3,"tests/setup_qa_render.mjs":3,"tests/solar_alignment.py":3,"tests/stress.py":3,"tests/structure.py":3,"tests/typing_ruler.py":3,"tests/validate.py":3,"tests/wood_advisor.py":3}}
+2026-12-17T18:07:29.3751683Z ##[endgroup]
+2026-12-17T18:07:29.3752238Z Complete job name: tests / nightly-ha (stable)
+2026-12-17T18:07:29.4707782Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-17T18:07:29.4709417Z with:
+2026-12-17T18:07:29.4709936Z   repository: tvofi/heatpump_optimizer
+2026-12-17T18:07:29.4713859Z   token: ***
+2026-12-17T18:07:29.4714352Z   ssh-strict: true
+2026-12-17T18:07:29.4714832Z   ssh-user: git
+2026-12-17T18:07:29.4715310Z   persist-credentials: true
+2026-12-17T18:07:29.4715841Z   clean: true
+2026-12-17T18:07:29.4716339Z   sparse-checkout-cone-mode: true
+2026-12-17T18:07:29.4716896Z   fetch-depth: 1
+2026-12-17T18:07:29.4717371Z   fetch-tags: false
+2026-12-17T18:07:29.4717860Z   show-progress: true
+2026-12-17T18:07:29.4718473Z   lfs: false
+2026-12-17T18:07:29.4718940Z   submodules: false
+2026-12-17T18:07:29.4719437Z   set-safe-directory: true
+2026-12-17T18:07:29.4719991Z   allow-unsafe-pr-checkout: false
+2026-12-17T18:07:29.4720893Z env:
+2026-12-17T18:07:29.4721379Z   HPO_JOB_GRADES: nothing
+2026-12-17T18:07:29.4721909Z ##[endgroup]
+2026-12-17T18:07:29.5733515Z Syncing repository: tvofi/heatpump_optimizer
+2026-12-17T18:07:29.5735703Z ##[group]Getting Git version info
+2026-12-17T18:07:29.5736719Z Working directory is '/home/runner/work/heatpump_optimizer/heatpump_optimizer'
+2026-12-17T18:07:29.5738099Z [command]/usr/bin/git version
+2026-12-17T18:07:29.5743024Z git version 2.56.1
+2026-12-17T18:07:29.5796902Z ##[endgroup]
+2026-12-17T18:07:29.5808495Z Temporarily overriding HOME='/home/runner/work/_temp/7d560fd4-87b2-4594-91aa-e87a72152de0' before making global git config changes
+2026-12-17T18:07:29.5810669Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T18:07:29.5813764Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-17T18:07:29.5887054Z Deleting the contents of '/home/runner/work/heatpump_optimizer/heatpump_optimizer'
+2026-12-17T18:07:29.5890033Z ##[group]Determining repository object format
+2026-12-17T18:07:29.5891919Z ##[endgroup]
+2026-12-17T18:07:29.5893040Z ##[group]Initializing the repository
+2026-12-17T18:07:29.5895786Z [command]/usr/bin/git init /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-17T18:07:29.6038518Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-17T18:07:29.6040457Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-17T18:07:29.6042257Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-17T18:07:29.6043313Z hint: call:
+2026-12-17T18:07:29.6043902Z hint:
+2026-12-17T18:07:29.6044592Z hint: 	git config --global init.defaultBranch <name>
+2026-12-17T18:07:29.6045776Z hint:
+2026-12-17T18:07:29.6046547Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-17T18:07:29.6047795Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-17T18:07:29.6049247Z hint:
+2026-12-17T18:07:29.6049882Z hint: 	git branch -m <name>
+2026-12-17T18:07:29.6050516Z hint:
+2026-12-17T18:07:29.6051363Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-17T18:07:29.6054936Z Initialized empty Git repository in /home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/
+2026-12-17T18:07:29.6065641Z [command]/usr/bin/git remote add origin https://github.com/tvofi/heatpump_optimizer
+2026-12-17T18:07:29.6124628Z ##[endgroup]
+2026-12-17T18:07:29.6125600Z ##[group]Disabling automatic garbage collection
+2026-12-17T18:07:29.6128092Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-17T18:07:29.6164538Z ##[endgroup]
+2026-12-17T18:07:29.6165417Z ##[group]Setting up auth
+2026-12-17T18:07:29.6166058Z Removing SSH command configuration
+2026-12-17T18:07:29.6169961Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T18:07:29.6208686Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-17T18:07:29.6672657Z Removing HTTP extra header
+2026-12-17T18:07:29.6677676Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T18:07:29.6711403Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-17T18:07:29.6991076Z Removing includeIf entries pointing to credentials config files
+2026-12-17T18:07:29.6997056Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T18:07:29.7033739Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-17T18:07:29.7310991Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-a68d5851-3111-47aa-8a57-20c56aeeaa51.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-17T18:07:29.7351353Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path /home/runner/work/_temp/git-credentials-a68d5851-3111-47aa-8a57-20c56aeeaa51.config
+2026-12-17T18:07:29.7383084Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-a68d5851-3111-47aa-8a57-20c56aeeaa51.config
+2026-12-17T18:07:29.7420096Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-a68d5851-3111-47aa-8a57-20c56aeeaa51.config
+2026-12-17T18:07:29.7453069Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-a68d5851-3111-47aa-8a57-20c56aeeaa51.config
+2026-12-17T18:07:29.7482883Z ##[endgroup]
+2026-12-17T18:07:29.7484298Z ##[group]Fetching the repository
+2026-12-17T18:07:29.7490972Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +311c0d51c2c87b4a018a78bcf433b6e4cfd13021:refs/remotes/pull/4334/merge
+2026-12-17T18:07:35.7575823Z From https://github.com/tvofi/heatpump_optimizer
+2026-12-17T18:07:35.7588639Z  * [new ref]           311c0d51c2c87b4a018a78bcf433b6e4cfd13021 -> pull/4334/merge
+2026-12-17T18:07:35.7592581Z ##[endgroup]
+2026-12-17T18:07:35.7594049Z ##[group]Determining the checkout info
+2026-12-17T18:07:35.7595691Z ##[endgroup]
+2026-12-17T18:07:35.7606563Z [command]/usr/bin/git sparse-checkout disable
+2026-12-17T18:07:35.7658012Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-17T18:07:35.7690750Z ##[group]Checking out the ref
+2026-12-17T18:07:35.7694062Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/4334/merge
+2026-12-17T18:07:36.8514939Z Updating files:  33% (7226/21392)
+2026-12-17T18:07:36.8753179Z Updating files:  34% (7274/21392)
+2026-12-17T18:07:36.8950029Z Updating files:  35% (7488/21392)
+2026-12-17T18:07:36.9096227Z Updating files:  36% (7702/21392)
+2026-12-17T18:07:36.9255712Z Updating files:  37% (7916/21392)
+2026-12-17T18:07:36.9897376Z Updating files:  38% (8129/21392)
+2026-12-17T18:07:37.0177617Z Updating files:  39% (8343/21392)
+2026-12-17T18:07:37.0374535Z Updating files:  40% (8557/21392)
+2026-12-17T18:07:37.0473228Z Updating files:  41% (8771/21392)
+2026-12-17T18:07:37.0576977Z Updating files:  42% (8985/21392)
+2026-12-17T18:07:37.0676861Z Updating files:  43% (9199/21392)
+2026-12-17T18:07:37.0784498Z Updating files:  44% (9413/21392)
+2026-12-17T18:07:37.0887620Z Updating files:  45% (9627/21392)
+2026-12-17T18:07:37.1013404Z Updating files:  46% (9841/21392)
+2026-12-17T18:07:37.1116761Z Updating files:  47% (10055/21392)
+2026-12-17T18:07:37.1226396Z Updating files:  48% (10269/21392)
+2026-12-17T18:07:37.1340259Z Updating files:  49% (10483/21392)
+2026-12-17T18:07:37.1464945Z Updating files:  50% (10696/21392)
+2026-12-17T18:07:37.1921382Z Updating files:  51% (10910/21392)
+2026-12-17T18:07:37.2376275Z Updating files:  52% (11124/21392)
+2026-12-17T18:07:37.3050747Z Updating files:  53% (11338/21392)
+2026-12-17T18:07:37.3125623Z Updating files:  54% (11552/21392)
+2026-12-17T18:07:37.3196286Z Updating files:  55% (11766/21392)
+2026-12-17T18:07:37.3272304Z Updating files:  56% (11980/21392)
+2026-12-17T18:07:37.3348261Z Updating files:  57% (12194/21392)
+2026-12-17T18:07:37.3422983Z Updating files:  58% (12408/21392)
+2026-12-17T18:07:37.3497997Z Updating files:  59% (12622/21392)
+2026-12-17T18:07:37.3572635Z Updating files:  60% (12836/21392)
+2026-12-17T18:07:37.3648030Z Updating files:  61% (13050/21392)
+2026-12-17T18:07:37.3721832Z Updating files:  62% (13264/21392)
+2026-12-17T18:07:37.3795792Z Updating files:  63% (13477/21392)
+2026-12-17T18:07:37.3869543Z Updating files:  64% (13691/21392)
+2026-12-17T18:07:37.3940530Z Updating files:  65% (13905/21392)
+2026-12-17T18:07:37.4013193Z Updating files:  66% (14119/21392)
+2026-12-17T18:07:37.4087406Z Updating files:  67% (14333/21392)
+2026-12-17T18:07:37.4161269Z Updating files:  68% (14547/21392)
+2026-12-17T18:07:37.4233250Z Updating files:  69% (14761/21392)
+2026-12-17T18:07:37.4303713Z Updating files:  70% (14975/21392)
+2026-12-17T18:07:37.4372488Z Updating files:  71% (15189/21392)
+2026-12-17T18:07:37.4440613Z Updating files:  72% (15403/21392)
+2026-12-17T18:07:37.4509670Z Updating files:  73% (15617/21392)
+2026-12-17T18:07:37.4580376Z Updating files:  74% (15831/21392)
+2026-12-17T18:07:37.4652613Z Updating files:  75% (16044/21392)
+2026-12-17T18:07:37.4723926Z Updating files:  76% (16258/21392)
+2026-12-17T18:07:37.4791708Z Updating files:  77% (16472/21392)
+2026-12-17T18:07:37.4863518Z Updating files:  78% (16686/21392)
+2026-12-17T18:07:37.4937611Z Updating files:  79% (16900/21392)
+2026-12-17T18:07:37.5011772Z Updating files:  80% (17114/21392)
+2026-12-17T18:07:37.5082795Z Updating files:  81% (17328/21392)
+2026-12-17T18:07:37.5153977Z Updating files:  82% (17542/21392)
+2026-12-17T18:07:37.5230416Z Updating files:  83% (17756/21392)
+2026-12-17T18:07:37.5299583Z Updating files:  84% (17970/21392)
+2026-12-17T18:07:37.5370771Z Updating files:  85% (18184/21392)
+2026-12-17T18:07:37.5439226Z Updating files:  86% (18398/21392)
+2026-12-17T18:07:37.5510943Z Updating files:  87% (18612/21392)
+2026-12-17T18:07:37.5580804Z Updating files:  88% (18825/21392)
+2026-12-17T18:07:37.5649624Z Updating files:  89% (19039/21392)
+2026-12-17T18:07:37.5722949Z Updating files:  90% (19253/21392)
+2026-12-17T18:07:37.5799057Z Updating files:  91% (19467/21392)
+2026-12-17T18:07:37.5870788Z Updating files:  92% (19681/21392)
+2026-12-17T18:07:37.5942969Z Updating files:  93% (19895/21392)
+2026-12-17T18:07:37.6013856Z Updating files:  94% (20109/21392)
+2026-12-17T18:07:37.6102056Z Updating files:  95% (20323/21392)
+2026-12-17T18:07:37.6287292Z Updating files:  96% (20537/21392)
+2026-12-17T18:07:37.6471376Z Updating files:  97% (20751/21392)
+2026-12-17T18:07:37.6719988Z Updating files:  98% (20965/21392)
+2026-12-17T18:07:37.6988545Z Updating files:  99% (21179/21392)
+2026-12-17T18:07:37.6989852Z Updating files: 100% (21392/21392)
+2026-12-17T18:07:37.6990556Z Updating files: 100% (21392/21392), done.
+2026-12-17T18:07:37.7185960Z Note: switching to 'refs/remotes/pull/4334/merge'.
+2026-12-17T18:07:37.7186721Z 
+2026-12-17T18:07:37.7187330Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-17T18:07:37.7189132Z changes and commit them, and you can discard any commits you make in this
+2026-12-17T18:07:37.7190688Z state without impacting any branches by switching back to a branch.
+2026-12-17T18:07:37.7191568Z 
+2026-12-17T18:07:37.7192011Z If you want to create a new branch to retain commits you create, you may
+2026-12-17T18:07:37.7192927Z do so (now or later) by using -c with the switch command. Example:
+2026-12-17T18:07:37.7193446Z 
+2026-12-17T18:07:37.7193645Z   git switch -c <new-branch-name>
+2026-12-17T18:07:37.7193987Z 
+2026-12-17T18:07:37.7194170Z Or undo this operation with:
+2026-12-17T18:07:37.7194483Z 
+2026-12-17T18:07:37.7194642Z   git switch -
+2026-12-17T18:07:37.7195327Z 
+2026-12-17T18:07:37.7195758Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-17T18:07:37.7196545Z 
+2026-12-17T18:07:37.7197240Z HEAD is now at 311c0d51 Merge 016bf854da142bd1a98ce85a2825371d5f2c5b14 into 1a50e099de2c2955cd79d06721002e18b7d9e1fc
+2026-12-17T18:07:37.7260270Z ##[endgroup]
+2026-12-17T18:07:37.7306118Z [command]/usr/bin/git log -1 --format=%H
+2026-12-17T18:07:37.7344955Z 311c0d51c2c87b4a018a78bcf433b6e4cfd13021
+2026-12-17T18:07:37.7720831Z Prepare all required actions
+2026-12-17T18:07:37.7721495Z Getting action download info
+2026-12-17T18:07:37.9545421Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-17T18:07:38.0777567Z ##[group]Run ./.github/actions/nightly-ha
+2026-12-17T18:07:38.0777874Z with:
+2026-12-17T18:07:38.0778066Z   image: stable
+2026-12-17T18:07:38.0778272Z   resolve-only: false
+2026-12-17T18:07:38.0778671Z env:
+2026-12-17T18:07:38.0778863Z   HPO_JOB_GRADES: nothing
+2026-12-17T18:07:38.0779089Z ##[endgroup]
+2026-12-17T18:07:38.0838841Z ##[start-action display=Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0;id=__self.__actions_setup-python]
+2026-12-17T18:07:38.0940898Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-17T18:07:38.0941279Z with:
+2026-12-17T18:07:38.0941485Z   python-version: 3.13
+2026-12-17T18:07:38.0941699Z   cache: pip
+2026-12-17T18:07:38.0941985Z   cache-dependency-path: tests/requirements-*.txt
+2026-12-17T18:07:38.0942293Z   check-latest: false
+2026-12-17T18:07:38.0944766Z   token: ***
+2026-12-17T18:07:38.0945085Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-17T18:07:38.0945488Z   update-environment: true
+2026-12-17T18:07:38.0945732Z   allow-prereleases: false
+2026-12-17T18:07:38.0945964Z   freethreaded: false
+2026-12-17T18:07:38.0946381Z env:
+2026-12-17T18:07:38.0946706Z   HPO_JOB_GRADES: nothing
+2026-12-17T18:07:38.0947096Z ##[endgroup]
+2026-12-17T18:07:38.2124625Z ##[group]Installed versions
+2026-12-17T18:07:38.2241126Z Successfully set up CPython (3.13.18)
+2026-12-17T18:07:38.2242084Z ##[endgroup]
+2026-12-17T18:07:38.2756339Z [command]/opt/hostedtoolcache/Python/3.13.18/x64/bin/pip cache dir
+2026-12-17T18:07:39.5948603Z /home/runner/.cache/pip
+2026-12-17T18:07:39.6876293Z Cache hit for: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-2404d815cf0d1449c217e0351b2712cdc95a6e2bee19b2344ffcbabedd66bc60
+2026-12-17T18:07:40.1266993Z Received 59050411 of 59050411 (100.0%), 149.8 MBs/sec
+2026-12-17T18:07:40.1268085Z Cache Size: ~56 MB (59050411 B)
+2026-12-17T18:07:40.1306048Z [command]/usr/bin/tar -xf /home/runner/work/_temp/ce92853d-d74f-4f2d-a927-5e8702c07f3c/cache.tzst -P -C /home/runner/work/heatpump_optimizer/heatpump_optimizer --use-compress-program unzstd
+2026-12-17T18:07:40.2232851Z Cache restored successfully
+2026-12-17T18:07:40.2265788Z Cache restored from key: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-2404d815cf0d1449c217e0351b2712cdc95a6e2bee19b2344ffcbabedd66bc60
+2026-12-17T18:07:40.2449890Z ##[end-action id=__self.__actions_setup-python;outcome=success;conclusion=success;duration_ms=2160]
+2026-12-17T18:07:40.2453300Z ##[start-action display=Install pinned test dependencies;id=__self.__run]
+2026-12-17T18:07:40.2496169Z ##[group]Run pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt -r tests/requirements-nightly-ha.txt
+2026-12-17T18:07:40.2497453Z [36;1mpip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt -r tests/requirements-nightly-ha.txt[0m
+2026-12-17T18:07:40.2543519Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-17T18:07:40.2543902Z env:
+2026-12-17T18:07:40.2544112Z   HPO_JOB_GRADES: nothing
+2026-12-17T18:07:40.2544431Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:07:40.2544913Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-17T18:07:40.2545384Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:07:40.2545999Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:07:40.2546423Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:07:40.2546848Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-17T18:07:40.2547200Z ##[endgroup]
+2026-12-17T18:07:41.5037233Z Collecting aiohappyeyeballs==2.7.1 (from -r tests/requirements-ci.txt (line 28))
+2026-12-17T18:07:41.5050504Z   Using cached aiohappyeyeballs-2.7.1-py3-none-any.whl (15 kB)
+2026-12-17T18:07:41.9943255Z Collecting aiohttp==3.14.5 (from -r tests/requirements-ci.txt (line 31))
+2026-12-17T18:07:41.9957109Z   Using cached aiohttp-3.14.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.9 MB)
+2026-12-17T18:07:42.0084786Z Collecting aiosignal==1.4.0 (from -r tests/requirements-ci.txt (line 193))
+2026-12-17T18:07:42.0095612Z   Using cached aiosignal-1.4.0-py3-none-any.whl (7.5 kB)
+2026-12-17T18:07:42.0205931Z Collecting attrs==26.1.0 (from -r tests/requirements-ci.txt (line 196))
+2026-12-17T18:07:42.0217058Z   Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+2026-12-17T18:07:42.0776210Z Collecting frozenlist==1.8.0 (from -r tests/requirements-ci.txt (line 199))
+2026-12-17T18:07:42.0789100Z   Using cached frozenlist-1.8.0-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (234 kB)
+2026-12-17T18:07:42.0905764Z Collecting idna==3.21 (from -r tests/requirements-ci.txt (line 330))
+2026-12-17T18:07:42.0916695Z   Using cached idna-3.21-py3-none-any.whl (69 kB)
+2026-12-17T18:07:42.3571559Z Collecting multidict==7.2.1 (from -r tests/requirements-ci.txt (line 333))
+2026-12-17T18:07:42.3585542Z   Using cached multidict-7.2.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (516 kB)
+2026-12-17T18:07:42.5467268Z Collecting numpy==2.5.5 (from -r tests/requirements-ci.txt (line 485))
+2026-12-17T18:07:42.5481333Z   Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+2026-12-17T18:07:42.6355545Z Collecting propcache==0.5.4 (from -r tests/requirements-ci.txt (line 552))
+2026-12-17T18:07:42.6369837Z   Using cached propcache-0.5.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (234 kB)
+2026-12-17T18:07:42.6777516Z Collecting pyyaml==6.0.4 (from -r tests/requirements-ci.txt (line 691))
+2026-12-17T18:07:42.6790475Z   Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (838 kB)
+2026-12-17T18:07:42.7984093Z Collecting scipy==1.18.1 (from -r tests/requirements-ci.txt (line 767))
+2026-12-17T18:07:42.7997609Z   Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+2026-12-17T18:07:42.8637097Z Collecting threadpoolctl==3.8.0 (from -r tests/requirements-ci.txt (line 829))
+2026-12-17T18:07:42.8648306Z   Using cached threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+2026-12-17T18:07:42.8753907Z Collecting voluptuous==0.16.0 (from -r tests/requirements-ci.txt (line 832))
+2026-12-17T18:07:42.8765424Z   Using cached voluptuous-0.16.0-py3-none-any.whl (31 kB)
+2026-12-17T18:07:43.1316658Z Collecting yarl==1.25.1 (from -r tests/requirements-ci.txt (line 835))
+2026-12-17T18:07:43.1329710Z   Using cached yarl-1.25.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (117 kB)
+2026-12-17T18:07:43.1591140Z Collecting py-spy==0.4.4 (from -r tests/requirements-nightly-ha.txt (line 7))
+2026-12-17T18:07:43.1886454Z   Downloading py_spy-0.4.4-py2.py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl (3.0 MB)
+2026-12-17T18:07:43.2287203Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 121.7 MB/s  0:00:00
+2026-12-17T18:07:43.4387511Z Installing collected packages: py-spy, voluptuous, threadpoolctl, pyyaml, propcache, numpy, multidict, idna, frozenlist, attrs, aiohappyeyeballs, yarl, scipy, aiosignal, aiohttp
+2026-12-17T18:07:50.4057869Z 
+2026-12-17T18:07:50.4085085Z Successfully installed aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 attrs-26.1.0 frozenlist-1.8.0 idna-3.21 multidict-7.2.1 numpy-2.5.5 propcache-0.5.4 py-spy-0.4.4 pyyaml-6.0.4 scipy-1.18.1 threadpoolctl-3.8.0 voluptuous-0.16.0 yarl-1.25.1
+2026-12-17T18:07:50.5607247Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=10315]
+2026-12-17T18:07:50.5612220Z ##[start-action display=Resolve the Home Assistant image tag;id=__self.tag]
+2026-12-17T18:07:50.5635285Z ##[group]Run if [ "$IMAGE" = floor ]; then
+2026-12-17T18:07:50.5635698Z [36;1mif [ "$IMAGE" = floor ]; then[0m
+2026-12-17T18:07:50.5636253Z [36;1m  tag=$(python3 -c 'import json; print(json.load(open("hacs.json"))["homeassistant"])')[0m
+2026-12-17T18:07:50.5636802Z [36;1m  version=$tag[0m
+2026-12-17T18:07:50.5637066Z [36;1melse[0m
+2026-12-17T18:07:50.5637430Z [36;1m  # A moving tag is pinned to the release it carries now, so the run[0m
+2026-12-17T18:07:50.5638019Z [36;1m  # tests the version the change gate recorded; unreadable, the arm[0m
+2026-12-17T18:07:50.5638925Z [36;1m  # runs the moving tag and the gate reads the version as unresolved.[0m
+2026-12-17T18:07:50.5639478Z [36;1m  version=$(docker buildx imagetools inspect \[0m
+2026-12-17T18:07:50.5640003Z [36;1m    "homeassistant/home-assistant:$IMAGE" --format '{{json .Image}}' \[0m
+2026-12-17T18:07:50.5640477Z [36;1m    2>/dev/null | python3 -c '[0m
+2026-12-17T18:07:50.5640782Z [36;1mimport json, sys[0m
+2026-12-17T18:07:50.5641061Z [36;1mimg = json.load(sys.stdin)[0m
+2026-12-17T18:07:50.5641466Z [36;1mimg = img.get("linux/amd64", img) if "config" not in img else img[0m
+2026-12-17T18:07:50.5642016Z [36;1mprint((img.get("config") or {}).get("Labels", {}).get("io.hass.version", ""))[0m
+2026-12-17T18:07:50.5642470Z [36;1m' 2>/dev/null || true)[0m
+2026-12-17T18:07:50.5642756Z [36;1m  tag=${version:-$IMAGE}[0m
+2026-12-17T18:07:50.5643042Z [36;1mfi[0m
+2026-12-17T18:07:50.5643288Z [36;1mecho "tag=$tag" >> "$GITHUB_OUTPUT"[0m
+2026-12-17T18:07:50.5643645Z [36;1mecho "version=$version" >> "$GITHUB_OUTPUT"[0m
+2026-12-17T18:07:50.5644175Z [36;1mecho "Home Assistant image for the $IMAGE arm: $tag (version ${version:-unresolved})"[0m
+2026-12-17T18:07:50.5684012Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-17T18:07:50.5684407Z env:
+2026-12-17T18:07:50.5684638Z   HPO_JOB_GRADES: nothing
+2026-12-17T18:07:50.5684989Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:07:50.5685501Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-17T18:07:50.5685994Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:07:50.5686440Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:07:50.5686876Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:07:50.5687331Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-17T18:07:50.5687699Z   IMAGE: stable
+2026-12-17T18:07:50.5687933Z ##[endgroup]
+2026-12-17T18:07:54.7265680Z Home Assistant image for the stable arm: 2026.12.2 (version 2026.12.2)
+2026-12-17T18:07:54.7292274Z ##[end-action id=__self.tag;outcome=success;conclusion=success;duration_ms=4167]
+2026-12-17T18:07:54.7297473Z ##[start-action display=Pull the Home Assistant image;id=__self.__run_2]
+2026-12-17T18:07:54.7362114Z ##[group]Run docker pull "homeassistant/home-assistant:2026.12.2"
+2026-12-17T18:07:54.7362629Z [36;1mdocker pull "homeassistant/home-assistant:2026.12.2"[0m
+2026-12-17T18:07:54.7399655Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-17T18:07:54.7400053Z env:
+2026-12-17T18:07:54.7400283Z   HPO_JOB_GRADES: nothing
+2026-12-17T18:07:54.7400615Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:07:54.7401114Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-17T18:07:54.7401595Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:07:54.7402029Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:07:54.7402474Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:07:54.7403144Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-17T18:07:54.7403515Z ##[endgroup]
+2026-12-17T18:07:55.0876728Z 2026.12.2: Pulling from homeassistant/home-assistant
+2026-12-17T18:07:55.1852352Z 6f6d00869972: Pulling fs layer
+2026-12-17T18:07:55.1853225Z d2b3247c142d: Pulling fs layer
+2026-12-17T18:07:55.1854371Z cee064b2b891: Pulling fs layer
+2026-12-17T18:07:55.1855842Z 67d737b13e10: Pulling fs layer
+2026-12-17T18:07:55.1856991Z 485f847604dd: Pulling fs layer
+2026-12-17T18:07:55.1857929Z 58f8bbd667af: Pulling fs layer
+2026-12-17T18:07:55.1858583Z 97922b52c6bc: Pulling fs layer
+2026-12-17T18:07:55.1859089Z ebb9d8cd1105: Pulling fs layer
+2026-12-17T18:07:55.1859542Z eada44f75bd5: Pulling fs layer
+2026-12-17T18:07:55.1859958Z 9e0f9e23266a: Pulling fs layer
+2026-12-17T18:07:55.1860374Z 5d3fb502462f: Pulling fs layer
+2026-12-17T18:07:55.1860780Z 7912dfab5c78: Pulling fs layer
+2026-12-17T18:07:55.1861193Z 7b2afbe6e628: Pulling fs layer
+2026-12-17T18:07:55.1861610Z 4baf59272ebf: Pulling fs layer
+2026-12-17T18:07:55.1862044Z 2c1ce468d9f3: Pulling fs layer
+2026-12-17T18:07:55.1862455Z 80f7fda3d5ea: Pulling fs layer
+2026-12-17T18:07:55.1862868Z 2c1ce468d9f3: Pulling fs layer
+2026-12-17T18:07:55.1863454Z ac22de5c38e4: Pulling fs layer
+2026-12-17T18:07:55.1864031Z 954ffdb141ce: Pulling fs layer
+2026-12-17T18:07:55.1864453Z 40fe0e668970: Pulling fs layer
+2026-12-17T18:07:55.1864881Z cf3dc8b65610: Pulling fs layer
+2026-12-17T18:07:55.1865303Z c61f29d0cf9d: Pulling fs layer
+2026-12-17T18:07:55.3178872Z 2c1ce468d9f3: Download complete
+2026-12-17T18:07:55.3231773Z 58f8bbd667af: Download complete
+2026-12-17T18:07:55.3253823Z 4baf59272ebf: Download complete
+2026-12-17T18:07:55.3302657Z 9e0f9e23266a: Download complete
+2026-12-17T18:07:55.3313698Z cf3dc8b65610: Download complete
+2026-12-17T18:07:55.3321625Z ac22de5c38e4: Download complete
+2026-12-17T18:07:55.3328673Z cee064b2b891: Download complete
+2026-12-17T18:07:55.3337552Z 67d737b13e10: Download complete
+2026-12-17T18:07:55.3349038Z 97922b52c6bc: Download complete
+2026-12-17T18:07:55.3364256Z 5d3fb502462f: Download complete
+2026-12-17T18:07:55.4206141Z 6f6d00869972: Download complete
+2026-12-17T18:07:55.4223298Z 7912dfab5c78: Download complete
+2026-12-17T18:07:55.4289059Z c61f29d0cf9d: Download complete
+2026-12-17T18:07:55.4328499Z 44136fa355b3: Already exists
+2026-12-17T18:07:55.5283264Z 40fe0e668970: Download complete
+2026-12-17T18:07:55.5294146Z 1ca46e3264e0: Download complete
+2026-12-17T18:07:55.5699531Z 6f6d00869972: Pull complete
+2026-12-17T18:07:55.6190191Z d2b3247c142d: Download complete
+2026-12-17T18:07:55.7200646Z 485f847604dd: Download complete
+2026-12-17T18:07:55.8168906Z 954ffdb141ce: Download complete
+2026-12-17T18:07:55.9167782Z 80f7fda3d5ea: Download complete
+2026-12-17T18:07:56.0192082Z eada44f75bd5: Download complete
+2026-12-17T18:07:56.0515543Z d2b3247c142d: Pull complete
+2026-12-17T18:07:56.2147604Z ebb9d8cd1105: Download complete
+2026-12-17T18:07:56.8383556Z 485f847604dd: Pull complete
+2026-12-17T18:07:57.3443014Z eada44f75bd5: Pull complete
+2026-12-17T18:07:57.9301752Z 7912dfab5c78: Pull complete
+2026-12-17T18:07:58.3144937Z 7b2afbe6e628: Download complete
+2026-12-17T18:07:58.3159059Z 2c1ce468d9f3: Pull complete
+2026-12-17T18:07:58.3174876Z 58f8bbd667af: Pull complete
+2026-12-17T18:07:58.3188609Z 4baf59272ebf: Pull complete
+2026-12-17T18:07:58.3233669Z ac22de5c38e4: Pull complete
+2026-12-17T18:07:58.3247309Z cee064b2b891: Pull complete
+2026-12-17T18:07:58.3308241Z 5d3fb502462f: Pull complete
+2026-12-17T18:07:58.3321712Z c61f29d0cf9d: Pull complete
+2026-12-17T18:07:58.4177271Z cf3dc8b65610: Pull complete
+2026-12-17T18:07:58.4208925Z 97922b52c6bc: Pull complete
+2026-12-17T18:07:58.4223357Z 40fe0e668970: Pull complete
+2026-12-17T18:07:59.8160357Z 9e0f9e23266a: Pull complete
+2026-12-17T18:07:59.8209621Z ebb9d8cd1105: Pull complete
+2026-12-17T18:08:11.6246563Z 7b2afbe6e628: Pull complete
+2026-12-17T18:08:18.2199908Z 80f7fda3d5ea: Pull complete
+2026-12-17T18:08:19.9154124Z 67d737b13e10: Pull complete
+2026-12-17T18:08:19.9187501Z 954ffdb141ce: Pull complete
+2026-12-17T18:08:19.9262061Z Digest: sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d
+2026-12-17T18:08:19.9262982Z Status: Downloaded newer image for homeassistant/home-assistant:2026.12.2
+2026-12-17T18:08:19.9268263Z docker.io/homeassistant/home-assistant:2026.12.2
+2026-12-17T18:08:19.9307391Z ##[end-action id=__self.__run_2;outcome=success;conclusion=success;duration_ms=25200]
+2026-12-17T18:08:19.9311715Z ##[start-action display=Run the integration inside Home Assistant;id=__self.__run_3]
+2026-12-17T18:08:19.9349362Z ##[group]Run python tests/nightly_ha.py \
+2026-12-17T18:08:19.9349795Z [36;1mpython tests/nightly_ha.py \[0m
+2026-12-17T18:08:19.9350174Z [36;1m  --image "homeassistant/home-assistant:2026.12.2"[0m
+2026-12-17T18:08:19.9402399Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-17T18:08:19.9402777Z env:
+2026-12-17T18:08:19.9403148Z   HPO_JOB_GRADES: nothing
+2026-12-17T18:08:19.9403503Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:08:19.9404263Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-17T18:08:19.9404850Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:08:19.9405309Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:08:19.9405948Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:08:19.9406562Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-17T18:08:19.9407048Z ##[endgroup]
+2026-12-17T18:08:22.1165794Z $ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v /tmp/nightly-ha-vswzpigv/config:/config -v /tmp/nightly-ha-vswzpigv/opt:/opt/hpo:ro --entrypoint python3 homeassistant/home-assistant:2026.12.2 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0
+2026-12-17T18:09:38.7905956Z $ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v /tmp/nightly-ha-a3e-1f4c5al7/config:/config -v /tmp/nightly-ha-a3e-1f4c5al7/opt:/opt/hpo:ro --entrypoint python3 homeassistant/home-assistant:2026.12.2 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --a3e-only
+2026-12-17T18:09:54.2395755Z $ docker run --rm --add-host api.tibber.com:127.0.0.1 -e TZ=Europe/Stockholm -v /tmp/nightly-ha-hb-sx39h4yt/config:/config -v /tmp/nightly-ha-hb-sx39h4yt/opt:/opt/hpo:ro --cap-add SYS_PTRACE --entrypoint python3 homeassistant/home-assistant:2026.12.2 /opt/hpo/nightly_ha.py --inside --plan-budget 240.0 --heartbeat-only
+2026-12-17T18:10:36.6557907Z   ok   run:driver_reported  [1 result markers in the container's output]
+2026-12-17T18:10:36.6559203Z --- inside the container ---
+2026-12-17T18:10:36.6560056Z   ok   shape:package_at_config_path  [/config/custom_components/heatpump_optimizer is not an integration]
+2026-12-17T18:10:36.6561543Z   ok   shape:no_tests_sibling  [a tests/ sibling puts _worker_env on the branch no install takes]
+2026-12-17T18:10:36.6563007Z   ok   shape:inherited_pythonpath_cannot_mask  [inherited PYTHONPATH already resolves custom_components: []]
+2026-12-17T18:10:36.6564748Z   ok   contract:real_provider  [exit 0; features filter naming ai_task is refused exactly where the module cannot be imported
+2026-12-17T18:10:36.6566121Z   ok   walker refuses a NumberSelector built outside _number
+2026-12-17T18:10:36.6566972Z   ok   walker accepts _number and _widen_to_fit
+2026-12-17T18:10:36.6567669Z   ok   walker refuses _number that omits mode
+2026-12-17T18:10:36.6568532Z   ok   walker refuses description={advanced: True}
+2026-12-17T18:10:36.6569367Z   ok   contract:stub_provider  [exit 0; ator.REQUEST_REFRESH_DEFAULT_COOLDOWN
+2026-12-17T18:10:36.6570146Z   ok   walker refuses a NumberSelector built outside _number
+2026-12-17T18:10:36.6570766Z   ok   walker accepts _number and _widen_to_fit
+2026-12-17T18:10:36.6571321Z   ok   walker refuses _number that omits mode
+2026-12-17T18:10:36.6571877Z   ok   walker refuses description={advanced: True}
+2026-12-17T18:10:36.6572497Z   ok   the two reports are one stub run and one real run
+2026-12-17T18:10:36.6573491Z   ok   every member of components.binary_sensor.BinarySensorDeviceClass exists upstream with the same value
+2026-12-17T18:10:36.6575203Z   ok   every member of components.climate.ClimateEntityFeature exists upstream with the same value
+2026-12-17T18:10:36.6576338Z   ok   every member of components.climate.HVACAction exists upstream with the same value
+2026-12-17T18:10:36.6577598Z   ok   every member of components.climate.HVACMode exists upstream with the same value
+2026-12-17T18:10:36.6578734Z   ok   components.diagnostics.REDACTED equals upstream's
+2026-12-17T18:10:36.6579563Z   ok   every entry of components.sensor.DEVICE_CLASS_STATE_CLASSES matches upstream's
+2026-12-17T18:10:36.6580676Z   ok   every member of components.sensor.NON_NUMERIC_DEVICE_CLASSES exists upstream with the same value
+2026-12-17T18:10:36.6581855Z   ok   every member of components.sensor.SensorDeviceClass exists upstream with the same value
+2026-12-17T18:10:36.6582979Z   ok   every member of components.sensor.SensorStateClass exists upstream with the same value
+2026-12-17T18:10:36.6584058Z   ok   every member of config_entries.ConfigEntryState exists upstream with the same value
+2026-12-17T18:10:36.6584934Z   ok   config_entries.SOURCE_RECONFIGURE equals upstream's
+2026-12-17T18:10:36.6585671Z   ok   every member of const.Platform exists upstream with the same value
+2026-12-17T18:10:36.6586495Z   ok   every member of const.units exists upstream with the same value
+2026-12-17T18:10:36.6587361Z   ok   every member of core.SupportsResponse exists upstream with the same value
+2026-12-17T18:10:36.6588683Z   ok   every member of helpers.device_registry.DeviceEntryType exists upstream with the same value
+2026-12-17T18:10:36.6589796Z   ok   every member of helpers.entity.EntityCategory exists upstream with the same value
+2026-12-17T18:10:36.6590872Z   ok   every member of helpers.issue_registry.IssueSeverity exists upstream with the same value
+2026-12-17T18:10:36.6591994Z   ok   every member of helpers.selector.NumberSelectorMode exists upstream with the same value
+2026-12-17T18:10:36.6593128Z   ok   every member of helpers.selector.SelectSelectorMode exists upstream with the same value
+2026-12-17T18:10:36.6594228Z   ok   every member of helpers.selector.TextSelectorType exists upstream with the same value
+2026-12-17T18:10:36.6595184Z   ok   helpers.storage: how a stored document decodes equals upstream's
+2026-12-17T18:10:36.6596502Z   ok   contract:probes_agree  [exit 0; ity component. nightly_ha.py reaches it through the real package to resolve an entity object; no lane here needs one.
+2026-12-17T18:10:36.6597646Z   ok   ha:home_assistant_is_real  [bootstrap returned None]
+2026-12-17T18:10:36.6598242Z   ok   ha:core_running  [core state is RUNNING]
+2026-12-17T18:10:36.6599086Z   ok   entry:loaded  [entry state is ConfigEntryState.LOADED (reason: None)]
+2026-12-17T18:10:36.6599824Z   ok   a6:loaded  [entry loaded after corrupt stores]
+2026-12-17T18:10:36.6600362Z   ok   a6:list  [corrupt payload dropped]
+2026-12-17T18:10:36.6600861Z   ok   a6:string  [corrupt payload dropped]
+2026-12-17T18:10:36.6601369Z   ok   a6:number  [corrupt payload dropped]
+2026-12-17T18:10:36.6601853Z   ok   a12:migrates  [after=7 expected=7]
+2026-12-17T18:10:36.6602382Z   ok   a13:currency  [coordinator='EUR' instance='EUR']
+2026-12-17T18:10:36.6603371Z   ok   entities:registered  [56 enabled entities across ['binary_sensor', 'button', 'climate', 'datetime', 'sensor', 'switch']]
+2026-12-17T18:10:36.6604680Z   ok   entities:coordinator_healthy  [last_update_success is False: every entity is unavailable at once]
+2026-12-17T18:10:36.6605742Z   ..   84 registered, 28 disabled by default, 9 unavailable, 9 of those self-gated
+2026-12-17T18:10:36.6606718Z   ok   entities:none_unavailable_by_coordinator  [0 unavailable without gating themselves: []]
+2026-12-17T18:10:36.6607752Z   ok   a3:roster  [84 registered, 84 in the committed collect() roster; missing=[]; extra=[]]
+2026-12-17T18:10:36.6608848Z   ok   a3:orjson  [0 failed HA json_bytes]
+2026-12-17T18:10:36.6609350Z   ok   a3:finite  [0 non-finite]
+2026-12-17T18:10:36.6610311Z   ok   a3:device_class_state_class  [0 forbidden pair(s)]
+2026-12-17T18:10:36.6610980Z   ok   a10:no_credential  [no demanded token in payload]
+2026-12-17T18:10:36.6611567Z   ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
+2026-12-17T18:10:36.6612653Z   ok   a16:debug_inline  [the download 8063657B against the 8388608B cap; 63391 row(s) inline]
+2026-12-17T18:10:36.6613664Z   ok   a16:debug_capped  [bundle 9339597B against the 8388608B cap; the download 36799B]
+2026-12-17T18:10:36.6614602Z   ok   plan:optimization_result  [no solve completed; solve_failures=0]
+2026-12-17T18:10:36.6615683Z   ok   plan:last_optimization_published  [the payload's last_optimization is the repair notice's em-dash]
+2026-12-17T18:10:36.6620981Z   ok   plan:current_action_published  [current_action={'power': 0.0, 'setpoint': 19.0, 'mode': 'off', 'price': 1.15, 'power_normalized': 0.0, 'heat_pump_on': False, 'displace_value': -3.3, 'space_reason': 'idle_dearer', 'dhw_reason': None, 'why_now': {'t': '2026-12-17T19:00:00+01:00', 'drivers': [{'code': 'price_rank', 'direction': 'idle', 'weight': -82.2}, {'code': 'forecast', 'direction': 'run', 'weight': 17.8}, {'code': 'comfort_floor', 'direction': 'neutral', 'weight': 0.0}, {'code': 'mold_guard', 'direction': 'neutral', 'weight': 0.0}, {'code': 'away', 'direction': 'neutral', 'weight': 0.0}]}, 'upper_setpoint': 19.0, 'lower_setpoint': 19.0, 'solar_gain_kw': 0.0, 'stored_kw_th': -2.464608176857382, 'comfort_kw': 0.00011452148437499485, 'steady_cop': 3.15, 'baseline_kw': 0.7824152942404473, 'solar_reduction_factor': np.float64(1.0), 'wind_anticipation_factor': 1.02, 'pre_heat_urgency': np.float64(0.07)}]
+2026-12-17T18:10:36.6625860Z   ok   plan:setpoints_non_empty  [96 setpoints in the plan]
+2026-12-17T18:10:36.6626772Z   ok   plan:no_solve_repair  [solve-route repairs raised: []; everything raised: ['lower_floor_modelled']]
+2026-12-17T18:10:36.6627990Z   ok   a4:bridged  [bridged: last_update_success=True, price_feed_stale raised, 47 entities available]
+2026-12-17T18:10:36.6629123Z   ok   a4:failed  [last_update_success=False]
+2026-12-17T18:10:36.6629744Z   ok   a4:unavailable  [56 unavailable]
+2026-12-17T18:10:36.6630258Z   ok   a4:buttons  [7 button(s) unavailable]
+2026-12-17T18:10:36.6630814Z   ok   a4:no_stale  [52 pre-break value(s) gone]
+2026-12-17T18:10:36.6631472Z   ok   a4:recovered  [recovered 47 after last_update_success=True]
+2026-12-17T18:10:36.6632136Z   ok   a5:pages_ok  [30 step(s) save-or-menu]
+2026-12-17T18:10:36.6632697Z   ok   a5:byte_unchanged  [5800B identical]
+2026-12-17T18:10:36.6633235Z   ok   a5:service_examples  [10 example(s) accepted]
+2026-12-17T18:10:36.6633814Z   ok   a5:service_bounds  [98 bound(s) accepted]
+2026-12-17T18:10:36.6634419Z   ok   a9:reload_loaded  [5 of 5 reload(s) loaded (need 5)]
+2026-12-17T18:10:36.6635027Z   ok   a9:roster_unchanged  [84 id(s) unchanged]
+2026-12-17T18:10:36.6635736Z   ok   a9:no_growth  [ceiling tasks=1 listeners=93 stop=57; max t/l/s=1/93/57]
+2026-12-17T18:10:36.6636445Z   ok   a11:invalid  [service raised]
+2026-12-17T18:10:36.6636918Z   ok   a11:no_entry  [service raised]
+2026-12-17T18:10:36.6637406Z   ok   a11:run_failed  [service raised]
+2026-12-17T18:10:36.6638236Z   ok   a8:already_configured  [duplicate setup aborted as 'already_configured']
+2026-12-17T18:10:36.6639406Z   ok   a8:register_once  [18 registered after two entries; catalog 18; extra=[]; missing=[]]
+2026-12-17T18:10:36.6640339Z   ok   a8:deregister  [18 registered after unload; catalog 18; extra=[]; missing=[]]
+2026-12-17T18:10:36.6641286Z   ok   a3:no_constructor_defaults  [0 constructor default(s) published as available]
+2026-12-17T18:10:36.6642106Z   ..   hb:positive_control| stall >= 272 ms; loop thread:
+2026-12-17T18:10:36.6642844Z   ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3742, in <module>
+2026-12-17T18:10:36.6643746Z   ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3738, in main
+2026-12-17T18:10:36.6644618Z   ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 3125, in _run_inside
+2026-12-17T18:10:36.6645912Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+2026-12-17T18:10:36.6646975Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+2026-12-17T18:10:36.6648710Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707, in run_until_complete
+2026-12-17T18:10:36.6650081Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678, in run_forever
+2026-12-17T18:10:36.6651121Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2064, in _run_once
+2026-12-17T18:10:36.6652185Z   ..   hb:positive_control|   File "/usr/local/lib/python3.14/asyncio/events.py", line 94, in _run
+2026-12-17T18:10:36.6653099Z   ..   hb:positive_control|   File "/opt/hpo/nightly_ha.py", line 2044, in _hb_spin
+2026-12-17T18:10:36.6653812Z   ..   hb:positive_control| sampler rc=0:
+2026-12-17T18:10:36.6654334Z   ..   hb:positive_control| Thread 53
+2026-12-17T18:10:36.6655081Z   ..   hb:positive_control|     _PollLikeSelector.select (/usr/local/lib/python3.14/selectors.py:398)
+2026-12-17T18:10:36.7223920Z   ..   hb:positive_control|     Popen._communicate (/usr/local/lib/python3.14/subprocess.py:2153)
+2026-12-17T18:10:36.7225059Z   ..   hb:positive_control|     Popen.communicate (/usr/local/lib/python3.14/subprocess.py:1221)
+2026-12-17T18:10:36.7225991Z   ..   hb:positive_control|     run (/usr/local/lib/python3.14/subprocess.py:557)
+2026-12-17T18:10:36.7226782Z   ..   hb:positive_control|     LoopHeartbeat.dump (/opt/hpo/nightly_ha.py:2112)
+2026-12-17T18:10:36.7227576Z   ..   hb:positive_control|     LoopHeartbeat._watch (/opt/hpo/nightly_ha.py:2097)
+2026-12-17T18:10:36.7228173Z   ..   hb:positive_control| Thread 41
+2026-12-17T18:10:36.7229409Z   ..   hb:positive_control| Thread 42
+2026-12-17T18:10:36.7230342Z   ..   hb:positive_control|     _ChannelShutdownManager._run_safe_shutdown_loop (/usr/local/lib/python3.14/site-packages/pycares/__init__.py:445)
+2026-12-17T18:10:36.7231342Z   ..   hb:positive_control| Thread 18
+2026-12-17T18:10:36.7232014Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T18:10:36.7232926Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T18:10:36.7233544Z   ..   hb:positive_control| Thread 17
+2026-12-17T18:10:36.7234196Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T18:10:36.7235062Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T18:10:36.7235687Z   ..   hb:positive_control| Thread 16
+2026-12-17T18:10:36.7236344Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T18:10:36.7237201Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T18:10:36.7237828Z   ..   hb:positive_control| Thread 15
+2026-12-17T18:10:36.7238680Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T18:10:36.7239561Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T18:10:36.7240173Z   ..   hb:positive_control| Thread 14
+2026-12-17T18:10:36.7240822Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T18:10:36.7241713Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T18:10:36.7242335Z   ..   hb:positive_control| Thread 12
+2026-12-17T18:10:36.7242981Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T18:10:36.7243849Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T18:10:36.7244456Z   ..   hb:positive_control| Thread 11
+2026-12-17T18:10:36.7245457Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T18:10:36.7246309Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T18:10:36.7246914Z   ..   hb:positive_control| Thread 10
+2026-12-17T18:10:36.7247762Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T18:10:36.7248775Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T18:10:36.7249385Z   ..   hb:positive_control| Thread 9
+2026-12-17T18:10:36.7250085Z   ..   hb:positive_control|     QueueListener.dequeue (/usr/local/lib/python3.14/logging/handlers.py:1568)
+2026-12-17T18:10:36.7251111Z   ..   hb:positive_control|     QueueListener._monitor (/usr/local/lib/python3.14/logging/handlers.py:1622)
+2026-12-17T18:10:36.7251834Z   ..   hb:positive_control| Thread 8
+2026-12-17T18:10:36.7252467Z   ..   hb:positive_control|     _worker (/usr/local/lib/python3.14/concurrent/futures/thread.py:116)
+2026-12-17T18:10:36.7253334Z   ..   hb:positive_control|     Thread.run (/usr/local/lib/python3.14/threading.py:1025)
+2026-12-17T18:10:36.7253947Z   ..   hb:positive_control| Thread 7
+2026-12-17T18:10:36.7254606Z   ..   hb:positive_control|     _PollLikeSelector.select (/usr/local/lib/python3.14/selectors.py:398)
+2026-12-17T18:10:36.7255595Z   ..   hb:positive_control|     BaseServer.serve_forever (/usr/local/lib/python3.14/socketserver.py:235)
+2026-12-17T18:10:36.7256302Z   ..   hb:positive_control| Thread 1
+2026-12-17T18:10:36.7256803Z   ..   hb:positive_control|     _hb_spin (/opt/hpo/nightly_ha.py:2041)
+2026-12-17T18:10:36.7257747Z   ok   hb:positive_control  [a 600 ms spin read as 600.4 ms; dump names the spin: True; sampler rc=0 names it: True; try 1 of 1 (at most 3)]
+2026-12-17T18:10:36.7259114Z   ok   hb:untouched_exit  [max gap 1.9 ms over 2771 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want False)]
+2026-12-17T18:10:36.7260147Z   ok   hb:changed_save  [max gap 28.0 ms over 8223 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+2026-12-17T18:10:36.7261112Z   ok   hb:menu_saves  [max gap 23.9 ms over 7745 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+2026-12-17T18:10:36.7261823Z   ok   run:exit_status  [the container exited 0]
+2026-12-17T18:10:36.7262304Z   ok   log:no_module_not_found  [0 line(s)]
+2026-12-17T18:10:36.7262729Z   ok   log:no_worker_exit  [0 line(s)]
+2026-12-17T18:10:36.7263145Z   ok   log:no_deprecated_member  [0 line(s)]
+2026-12-17T18:10:36.7263746Z   ok   log:no_integration_traceback  [0 traceback(s) naming heatpump_optimizer]
+2026-12-17T18:10:36.7264537Z   ok   log:blocking_report_parsed  [0 report(s) blame this package, 0 unparsed]
+2026-12-17T18:10:36.7265217Z   ok   log:no_new_blocking_call  [0 offender(s) seen; new: []]
+2026-12-17T18:10:36.7265848Z   ok   log:blocking_pin_not_stale  [0 pinned; fixed but still pinned: []]
+2026-12-17T18:10:36.7267311Z   ok   log:blocking_positive_control  [1 report(s) inside the probe window: [('import_module', 'custom_components/heatpump_optimizer/__init__.py', 'return importlib.import_module(f".{module}", __package__)')]]
+2026-12-17T18:10:36.7268847Z   ok   run:all_checks_ran  [66 of 66 ran; missing: []; undeclared: []]
+2026-12-17T18:10:36.7269298Z 
+2026-12-17T18:10:36.7269453Z ALL 66 checks PASSED
+2026-12-17T18:10:36.8303878Z ##[end-action id=__self.__run_3;outcome=success;conclusion=success;duration_ms=136899]
+2026-12-17T18:10:36.8306886Z ##[start-action display=Verify the floor-names snapshot in Home Assistant itself;id=__self.__run_4]
+2026-12-17T18:10:36.8319445Z ##[end-action id=__self.__run_4;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-17T18:10:36.8322580Z ##[start-action display=Refuse a typing pin behind the stable release;id=__self.__run_5]
+2026-12-17T18:10:36.8348644Z ##[group]Run python tests/typing_ruler.py --stable-ha "$STABLE_HA"
+2026-12-17T18:10:36.8349166Z [36;1mpython tests/typing_ruler.py --stable-ha "$STABLE_HA"[0m
+2026-12-17T18:10:36.8385434Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-17T18:10:36.8385857Z env:
+2026-12-17T18:10:36.8386095Z   HPO_JOB_GRADES: nothing
+2026-12-17T18:10:36.8386468Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:10:36.8387002Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-17T18:10:36.8387696Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:10:36.8388172Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:10:36.8388823Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-17T18:10:36.8389304Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-17T18:10:36.8389711Z   STABLE_HA: 2026.12.2
+2026-12-17T18:10:36.8389973Z ##[endgroup]
+2026-12-17T18:10:36.8973357Z ok   the typing lock pins homeassistant 2026.12.2; the stable image runs 2026.12.2
+2026-12-17T18:10:36.9057407Z ##[end-action id=__self.__run_5;outcome=success;conclusion=success;duration_ms=73]
+2026-12-17T18:10:36.9220776Z Post job cleanup.
+2026-12-17T18:10:36.9225023Z ##[start-action display=Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0;id=__f0a0f867-8f6b-4453-ae25-412cfb9ac1f6.__actions_setup-python]
+2026-12-17T18:10:36.9296612Z Post job cleanup.
+2026-12-17T18:10:37.0485424Z Cache hit occurred on the primary key setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-2404d815cf0d1449c217e0351b2712cdc95a6e2bee19b2344ffcbabedd66bc60, not saving cache.
+2026-12-17T18:10:37.0570105Z ##[end-action id=__f0a0f867-8f6b-4453-ae25-412cfb9ac1f6.__actions_setup-python;outcome=success;conclusion=success;duration_ms=134]
+2026-12-17T18:10:37.0658935Z Post job cleanup.
+2026-12-17T18:10:37.1565621Z [command]/usr/bin/git version
+2026-12-17T18:10:37.1607809Z git version 2.56.1
+2026-12-17T18:10:37.1645852Z Temporarily overriding HOME='/home/runner/work/_temp/a9095576-0c34-4618-bc57-0eb002c7eab5' before making global git config changes
+2026-12-17T18:10:37.1647233Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T18:10:37.1652624Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-17T18:10:37.1686722Z Removing SSH command configuration
+2026-12-17T18:10:37.1692973Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T18:10:37.1754923Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-17T18:10:37.2091660Z Removing HTTP extra header
+2026-12-17T18:10:37.2099091Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T18:10:37.2138872Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-17T18:10:37.2455912Z Removing includeIf entries pointing to credentials config files
+2026-12-17T18:10:37.2465815Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T18:10:37.2498252Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-17T18:10:37.2499730Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-17T18:10:37.2500772Z includeif.gitdir:/github/workspace/.git.path
+2026-12-17T18:10:37.2501587Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-17T18:10:37.2510391Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-17T18:10:37.2538671Z /home/runner/work/_temp/git-credentials-a68d5851-3111-47aa-8a57-20c56aeeaa51.config
+2026-12-17T18:10:37.2552978Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-a68d5851\-3111\-47aa\-8a57\-20c56aeeaa51\.config
+2026-12-17T18:10:37.2601887Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-17T18:10:37.2637681Z /home/runner/work/_temp/git-credentials-a68d5851-3111-47aa-8a57-20c56aeeaa51.config
+2026-12-17T18:10:37.2651489Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-a68d5851\-3111\-47aa\-8a57\-20c56aeeaa51\.config
+2026-12-17T18:10:37.2695652Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-17T18:10:37.2731823Z /github/runner_temp/git-credentials-a68d5851-3111-47aa-8a57-20c56aeeaa51.config
+2026-12-17T18:10:37.2742212Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-a68d5851\-3111\-47aa\-8a57\-20c56aeeaa51\.config
+2026-12-17T18:10:37.2790415Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-17T18:10:37.2817890Z /github/runner_temp/git-credentials-a68d5851-3111-47aa-8a57-20c56aeeaa51.config
+2026-12-17T18:10:37.2827436Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a68d5851\-3111\-47aa\-8a57\-20c56aeeaa51\.config
+2026-12-17T18:10:37.2869793Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-17T18:10:37.3203168Z Removing credentials config '/home/runner/work/_temp/git-credentials-a68d5851-3111-47aa-8a57-20c56aeeaa51.config'
+2026-12-17T18:10:37.3374783Z Cleaning up orphan processes
