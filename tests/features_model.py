@@ -5402,4 +5402,51 @@ R.check("CouplingShare: None below 5 samples, the clipped median from 5, and it 
         and _tt_fl.FlowCurveBias.from_dict({"bias_k": 0.0, "samples": 0}).coupling.phi() is None,
         f"{_cp_four} {_cp_sh.phi()} {_cp_hi.phi()}")
 
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: D12 rows of the coupling (layout, plumbing, pump off, fire, batch twin)")
+
+
+def _tc_traj(layout, answers, ext=None, batch=False):
+    """A 12-step two-zone trajectory: (buffer, wood) rows, the scalar path or the batch twin's three rows."""
+    p = _hm_tm.ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True,
+        wood_tank_configured=layout == "two_tank_4way", topology_layout_override=layout,
+        wood_tank_volume=500.0, charge_offset_space_k=4.0, **answers)
+    m = _hm_tm.ThermalModel(p)
+    s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                            buffer_tank_temperature=45.0, upper_floor_temperature=20.0,
+                            wood_tank_temperature=30.0 if layout == "two_tank_4way" else None)
+    w = _hm_tm.WeatherSeries(outdoor_temps=np.full(12, -3.0), external_heat_kw=ext)
+    rows = np.array([[2.0, 0.0, 3.0, 1.5] * 3, [1.0] * 12, [0.0] * 12])
+    if batch:
+        b = m.simulate_trajectory_batch(s, rows, w)
+        return [(b["buffer"][r], b["wood"][r] if b.get("wood") is not None else None) for r in range(3)]
+    return [(t[4], t[6]) for t in (m.simulate_trajectory(s, rows[r], w) for r in range(3))]
+
+
+def _tc_same(a, b):
+    return all(np.array_equal(x[0], y[0]) and (x[1] is None and y[1] is None or np.array_equal(x[1], y[1]))
+               for x, y in zip(a, b, strict=True))
+
+
+_TC_J = {"tank_coupling": "joined", "pump_inlet": "joining_pipe"}
+for _tc_lay in ("single_tank_valve", "valve_upper_direct_slab"):
+    R.check(f"D12 layout {_tc_lay}: joined answers move nothing (no wood tank, no coupling)",
+            _tc_same(_tc_traj(_tc_lay, _TC_J), _tc_traj(_tc_lay, {})))
+R.check("D12 two_tank_4way, separate tanks or the inlet at the buffer's bottom: bit for bit the unanswered plan",
+        _tc_same(_tc_traj("two_tank_4way", {"tank_coupling": "separate", "pump_inlet": "joining_pipe"}),
+                 _tc_traj("two_tank_4way", {}))
+        and _tc_same(_tc_traj("two_tank_4way", {"tank_coupling": "joined", "pump_inlet": "buffer_bottom"}),
+                     _tc_traj("two_tank_4way", {})))
+_tc_jt, _tc_jb = _tc_traj("two_tank_4way", _TC_J), _tc_traj("two_tank_4way", _TC_J, batch=True)
+_tc_un = _tc_traj("two_tank_4way", {})
+R.check("D12 joined: the pump-on rows warm the wood tank, the pump-off row is the unanswered plan bit for bit",
+        _tc_jt[0][1][-1] > _tc_un[0][1][-1] and _tc_jt[1][1][-1] > _tc_un[1][1][-1] and _tc_same(_tc_jt[2:], _tc_un[2:]),
+        f"{_tc_jt[0][1][-1]:.3f} vs {_tc_un[0][1][-1]:.3f}")
+R.check("D12 joined: the batch twin is the scalar step bit for bit, every row", _tc_same(_tc_jt, _tc_jb))
+_tc_fire = np.array([0, 0, 0, 0, 5, 5, 5, 0, 0, 0, 0, 0.0])
+R.check("D12 joined with a fire: the batch twin still equals the scalar step, and the fire adds to the coupling",
+        _tc_same(_tc_traj("two_tank_4way", _TC_J, _tc_fire), _tc_traj("two_tank_4way", _TC_J, _tc_fire, batch=True))
+        and _tc_traj("two_tank_4way", _TC_J, _tc_fire)[0][1][-1] > _tc_jt[0][1][-1])
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

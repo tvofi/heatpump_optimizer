@@ -1741,6 +1741,17 @@ feeding the buffer tank — its heat is folded in rather than stored separately.
 | Valve on the radiators, slab fed direct | Only the radiator circuit sits behind the valve; the slab drinks raw tank water | a throttling valve, two zones, and no wood-tank probe | yes |
 | Separate slab shunt | A second shunt on the slab circuit | — | **no** — recorded as a known layout, not selectable until physics exists for it |
 
+On **Two tanks, one 4-way valve**, the setup tab also asks how the tanks are
+plumbed, saved by the `apply_topology` service with the layout:
+
+| Answer | Values | Default | Effect |
+|---|---|---|---|
+| How the tanks are joined (`tank_coupling`) | `separate`, `joined` (a top and a bottom pipe) | separate | With `joined` and the inlet on the joining pipe, the pump's flow charges the wood tank too ([how it works](how-it-works.md)) |
+| Where the heat pump draws its inlet (`pump_inlet`) | `buffer_bottom`, `joining_pipe` | buffer bottom | Only the bottom joining pipe couples the tanks |
+
+Both are refused on every other layout. Unset, the two tanks are modelled as
+separate, as before.
+
 ---
 
 ## Services
