@@ -14,3 +14,4 @@
 1797579014 HB alive
 1797579619 HB alive
 1797580224 HB alive
+1797580777 DONE blocked: stacked base conflicts with main on predecessors' config_flow golden/claims; P2 code at handoff 8d7ac4a0, body kept at -body ref
