@@ -10534,11 +10534,13 @@ _SLOT_PICKER_SETUPS = {
 
 
 def _picker_domains(widget):
-    """(every domain the picker offers, the domains a device-class filter narrows)."""
+    """(every domain the picker offers, the domains a device-class filter
+    narrows, the filters that offer nothing or narrow to no device class)."""
     filters = (getattr(widget, "config", None) or {}).get("filter") or []
     offered = {d for f in filters for d in f.get("domain", [])}
     narrowed = {d for f in filters if f.get("device_class") for d in f.get("domain", [])}
-    return offered, narrowed
+    malformed = [f for f in filters if not f.get("domain") or None in (f.get("device_class") or [])]
+    return offered, narrowed, malformed
 
 
 async def options_slot_pickers_offer_slot_domains():
@@ -10549,7 +10551,7 @@ async def options_slot_pickers_offer_slot_domains():
     R.section("options: each role slot's picker offers the slot's domains (R11-OWNER-ROLE-SLOT-PICKERS, D12)")
     installs = {**d12_installs(), **{f"setup {k}": v for k, v in _SLOT_PICKER_SETUPS.items()}}
     pages = sorted({r.step for r in config_flow._OPTION_FIELDS if r.key in topology.ASSIGNABLE_KEYS})
-    seen, wrong, hidden, raised = set(), {}, {}, []
+    seen, wrong, hidden, broken, raised = set(), {}, {}, {}, []
     for name, cfg in [*installs.items(), ("bare_options", None)]:
         flow = bare_options() if cfg is None else fresh_options(pre_options=cfg)[0]
         for page in pages:
@@ -10563,7 +10565,9 @@ async def options_slot_pickers_offer_slot_domains():
                 if key not in topology.ASSIGNABLE_KEYS:
                     continue
                 seen.add(key)
-                offered, narrowed = _picker_domains(widget)
+                offered, narrowed, malformed = _picker_domains(widget)
+                if malformed:
+                    broken[key] = malformed
                 if offered != set(topology.ASSIGNABLE_KEYS[key]):
                     wrong[key] = (sorted(offered), sorted(topology.ASSIGNABLE_KEYS[key]))
                 if narrowed - config_flow._DEVICE_CLASS_DOMAINS:
@@ -10576,6 +10580,9 @@ async def options_slot_pickers_offer_slot_domains():
           not wrong and bool(seen), str(wrong))
     check("opt_slot_pickers", "happy", "no device-class filter covers a domain that cannot carry a device class",
           not hidden and bool(seen), str(hidden))
+
+    check("opt_slot_pickers", "happy", "no slot picker filter is empty or narrows to a missing device class",
+          not broken and bool(seen), str(broken))
 
     # Null control: an entry holding every slot, each in its slot's last
     # domain, reads back unchanged after each page is saved untouched.
