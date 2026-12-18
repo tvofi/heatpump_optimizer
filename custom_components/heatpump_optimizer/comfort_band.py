@@ -146,6 +146,8 @@ def _pair_violations(
     night_default: float,
     start_default: float,
     end_default: float,
+    *,
+    floored: bool = True,
 ) -> None:
     if not any(
         key in candidate or key in current
@@ -176,7 +178,9 @@ def _pair_violations(
                 {"start": str(pair_start), "end": str(pair_end)},
             )
         )
-    if pair_day < minimum or pair_day > maximum:
+    # A setback pair (``floored`` false) is bounded by the band's top edge
+    # alone; the message still quotes the everyday band.
+    if (floored and pair_day < minimum) or pair_day > maximum:
         found.append(
             BandViolation(
                 day_key,
@@ -187,7 +191,7 @@ def _pair_violations(
             )
         )
     pair_night_low = (
-        pair_night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX
+        floored and pair_night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX
     )
     if pair_night_low or pair_night > maximum:
         found.append(
@@ -324,6 +328,9 @@ def violations(
         night,
         start,
         end,
+        # A holiday is a deliberate setback: the everyday minimum, the floor
+        # of a lived-in house, does not bound it from below.
+        floored=False,
     )
     return found
 

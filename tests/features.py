@@ -34447,7 +34447,7 @@ from heatpump_optimizer import config_flow as _cf_mod  # noqa: E402
 
 R.check(
     "the config flow's errors are the shared rules",
-    _cf_mod._band_errors({"min_temperature": 22.0}, {})
+    _fi_aio.run(_cf_mod.HeatPumpOptimizerOptionsFlow._comfort_errors(None, {"min_temperature": 22.0}, {}))
     == _cb.errors({"min_temperature": 22.0}, {}),
 )
 R.check(
