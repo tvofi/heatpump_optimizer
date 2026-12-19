@@ -190,12 +190,17 @@ class FrequencyMap:
     def recommend(
         self, target_kw: float, hz_min: float, hz_max: float
     ) -> float | None:
-        """The lowest evidenced frequency that delivers the target power.
+        """The lowest frequency the evidence predicts delivers the target power.
 
-        Lowest on purpose — an inverter runs most efficiently slow. Above
-        every evidenced bucket's reach the answer is the highest evidenced
-        frequency (run flat out); with no evidence, or nothing to deliver,
-        there is no answer, and None must never be turned into a write.
+        Lowest on purpose — an inverter runs most efficiently slow. Between
+        two evidenced bucket mids the answer is where the line joining their
+        predicted kW first crosses the target: the first mid reaching it
+        alone over-delivers by up to one decile on every step (D16-k2-8).
+        At or below the lowest evidenced mid's kW the answer is that mid,
+        the evidence's floor. Above every evidenced bucket's reach the
+        answer is the entity's maximum (run flat out); with no evidence, or
+        nothing to deliver, there is no answer, and None must never be
+        turned into a write.
         """
         # "Nothing to deliver" is the plan's own running rule (D8-s1-01):
         # a target the plan calls off asks no frequency of the compressor.
@@ -204,9 +209,11 @@ class FrequencyMap:
         candidates = self._evidenced(hz_min, hz_max)
         if not candidates:
             return None
+        below: tuple[float, float] | None = None  # the last evidenced (mid, kW) short of the target
         for mid, predicted in candidates:
-            if predicted >= target_kw:
-                return round(mid, 1)
+            if predicted >= target_kw:  # below[1] < target_kw <= predicted: the division is by a positive
+                return round(mid if below is None else below[0] + (target_kw - below[1]) * (mid - below[0]) / (predicted - below[1]), 1)
+            below = (mid, predicted)
         # Above every evidenced bucket's reach: TRUE flat out — the
         # entity's own maximum, not the highest evidenced mid. This both
         # delivers what can be delivered and generates the high-frequency
