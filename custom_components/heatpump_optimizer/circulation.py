@@ -4,9 +4,9 @@ The hot-water circulation pump follows the user's hot-water windows and the
 space circulation pump the plan (``pump_schedule`` decides both; the
 coordinator hands the decision here). Each is commanded once per state
 change. Every write arms :mod:`off_restore` first, which captures the pump's
-state before the first one, so the pump is returned to that state when the
-optimizer lets go: on Off and on unload (hacs/default#14201: a pump the user
-had switched off stays off). The space pump, whose command is cut from the
+state before the first one. The pump is returned to that state when the
+optimizer lets go, on Off and on unload, so a pump the user had switched off
+stays off (hacs/default#14201). The space pump, whose command is cut from the
 plan, is returned for a stale plan too. A state that is neither on nor off, and
 a record an earlier release armed with no state captured, restore on, that
 release's fixed hand-back. A restore that lands empties the record, so the
