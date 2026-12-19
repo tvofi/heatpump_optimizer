@@ -1729,6 +1729,115 @@ def fresh_options(pre_options=None, entry_id="opts-1"):
     return flow, entry, hass
 
 
+def _price_series_hass():
+    """A hass holding one readable price entity and three unreadable ones."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    hass = FakeHass()
+    start = dt_util.now().replace(minute=0, second=0, microsecond=0)
+    hass.states.set("sensor.prices_ok", FakeState("0.5", attributes={"raw_today": [
+        {"start": (start + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)
+    ]}))
+    hass.states.set("sensor.indoor_temp", FakeState("21.5", unit="°C"))
+    hass.states.set("sensor.price_dead", FakeState("unavailable"))
+    return hass
+
+
+# Each unreadable price-entity answer, and the form error it must show: the
+# reader setup uses (price_model.prices_from_entity_state) yields a
+# PriceFailure for each, so an entry created from it never sets up (#4463).
+_UNREADABLE_PRICE_ENTITIES = (
+    ("sensor.not_there", "price_entity_unavailable"),
+    ("sensor.price_dead", "price_entity_unavailable"),
+    ("sensor.indoor_temp", "price_entity_no_series"),
+)
+
+
+async def price_entity_is_read_before_it_is_saved():
+    """#4463: an entity price source is read before the entry is created.
+
+    The user step tested a Tibber token but accepted any price entity, so an
+    absent, unavailable or plain numeric sensor created an entry that raised
+    ConfigEntryNotReady at every setup. Both seams -- the user step and the
+    options entities page -- now read the entity with the setup's own reader.
+    """
+    R.section("config + options: an unreadable price entity is refused")
+    hass = _price_series_hass()
+    base = {
+        "name": "x",
+        const.CONF_WEATHER_ENTITY: "weather.home",
+        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+    }
+    for entity_id, key in _UNREADABLE_PRICE_ENTITIES:
+        result = await submit(fresh_flow(hass), "user", {**base, const.CONF_PRICE_ENTITY: entity_id})
+        check(
+            "user",
+            "error",
+            f"an unreadable price entity ({entity_id}) is {key}",
+            shows(result, "user")
+            and result.get("errors", {}).get(const.CONF_PRICE_ENTITY) == key,
+            f"type={result.get('type')} step={result.get('step_id')} errors={result.get('errors')}",
+        )
+    # Null control: the readable series moves on to the sensors page.
+    result = await submit(fresh_flow(hass), "user", {**base, const.CONF_PRICE_ENTITY: "sensor.prices_ok"})
+    check(
+        "user",
+        "happy",
+        "a readable price entity moves on to user_sensors",
+        shows(result, "user_sensors") and not result.get("errors"),
+        f"type={result.get('type')} step={result.get('step_id')} errors={result.get('errors')}",
+    )
+
+    tibber = {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER, const.CONF_TIBBER_TOKEN: "tok"}
+    for entity_id, key in _UNREADABLE_PRICE_ENTITIES:
+        entry = FakeEntry(data={}, options=dict(tibber))
+        flow = options_over(entry, hass)
+        await flow.async_step_entities(None)
+        result = await submit(flow, "entities", {
+            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+            const.CONF_PRICE_ENTITY: entity_id,
+        })
+        check(
+            "opt_entities",
+            "error",
+            f"switching to an unreadable price entity ({entity_id}) is {key} and saves nothing",
+            shows(result, "entities")
+            and (result.get("errors") or {}).get(const.CONF_PRICE_ENTITY) == key
+            and entry.options == tibber,
+            f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
+        )
+    entry = FakeEntry(data={}, options=dict(tibber))
+    flow = options_over(entry, hass)
+    await flow.async_step_entities(None)
+    result = await submit(flow, "entities", {
+        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+        const.CONF_PRICE_ENTITY: "sensor.prices_ok",
+    })
+    check(
+        "opt_entities",
+        "happy",
+        "switching to a readable price entity saves it",
+        not result.get("errors") and entry.options.get(const.CONF_PRICE_ENTITY) == "sensor.prices_ok",
+        f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
+    )
+    # Design choice, as a new Tibber token alone is tested: a stored entity
+    # that is down for the moment does not block saving the page unchanged.
+    stored = {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY, const.CONF_PRICE_ENTITY: "sensor.price_dead"}
+    entry = FakeEntry(data={}, options=dict(stored))
+    flow = options_over(entry, hass)
+    await flow.async_step_entities(None)
+    result = await submit(flow, "entities", dict(stored))
+    check(
+        "opt_entities",
+        "happy",
+        "an unchanged stored price entity is not re-read on save",
+        not result.get("errors"),
+        f"type={result.get('type')} errors={result.get('errors')}",
+    )
+
+
 async def options_room_list():
     """#3616 R11-OUTSIDE-ROOMS-P1: the room-thermometer page, a list of entities."""
     R.section("options: the room list page saves, clears, and stores nothing untouched")
@@ -10821,6 +10930,7 @@ async def main() -> int:
     await setup_widgets_are_the_registry_rows()
     await options_rejected_page_rerenders_the_clear()
     await options_cleared_price_entity_is_refused()
+    await price_entity_is_read_before_it_is_saved()
     await options_room_list()
     await options_fault_text_list()
     await options_pv_forecast_list()
