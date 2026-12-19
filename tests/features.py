@@ -14795,11 +14795,11 @@ R.check(
 )
 
 # Physical bounds, like every other learner here.
-_clamp = _two_zone_learner(lower_entity="sensor.lower", ratio=99.0)
+_tz_ratio_clamp = _two_zone_learner(lower_entity="sensor.lower", ratio=99.0)
 R.check(
     "the split is clamped to a physical range",
-    _clamp._lower_floor_loss_ratio == hp_const.LOWER_FLOOR_LOSS_RATIO_MAX,
-    f"got {_clamp._lower_floor_loss_ratio}",
+    _tz_ratio_clamp._lower_floor_loss_ratio == hp_const.LOWER_FLOOR_LOSS_RATIO_MAX,
+    f"got {_tz_ratio_clamp._lower_floor_loss_ratio}",
 )
 
 # External heat means the house is being warmed by something the model cannot
