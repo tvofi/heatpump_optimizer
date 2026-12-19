@@ -93837,8 +93837,8 @@ R.check(
 )
 R.check(
     "item 29: the accessor is the median, not an upper quantile -- nine intervals at "
-    "3.0 kW and three at 4.0 kW give 3.0, where the 90th percentile is 4.0",
-    _cp_store([3.0] * 9 + [4.0] * 3).learned_max_kw(_CP_NOW) == 3.0,
+    "3.0 kW and three at 3.4 kW (within AGREE_TOLERANCE of it: D2-k3-14) give 3.0, where the 90th percentile is 3.4",
+    _cp_store([3.0] * 9 + [3.4] * 3).learned_max_kw(_CP_NOW) == 3.0,
 )
 R.check(
     "the top lapses 45 days after the newest sample, and a sample stamped ahead of "
@@ -94553,7 +94553,7 @@ R.check(
     "carry 6: each pump_max_power source and reason code has its user string in "
     "strings.json, en and sv (null: the rule table's codes are the set checked)",
     not _cpd_tr_missing
-    and {b.reason for b in (_cpd_eleven, _cpd_twelve, _cpd_lapsed, _cpd_agree, _cpd_echo)}
+    and {b.reason for b in (_cpd_eleven, _cpd_twelve, _cpd_lapsed, _cpd_agree, _cpd_echo, _cpd_band([3.0] * 9 + [4.0] * 3))}
     == _cpd_codes["pump_max_power_reason"]
     and {b.source for b in (_cpd_eleven, _cpd_twelve)} == _cpd_codes["pump_max_power_source"],
     f"missing {_cpd_tr_missing}",
@@ -105527,12 +105527,9 @@ from heatpump_optimizer.coordinator import _ceiling_frozen as _cf_ask  # noqa: E
 
 def _cf_coord_ask(drawn):
     c = _t2_coord()
-    p = getattr(c, "_ctx", c)._thermal_params
-    # floor_kw is keyed to config (DrawRange.observe): a learned floor belongs to a keyed window.
-    c._accuracy.draw.config = (float(p.min_electrical_power), float(p.max_electrical_power))
-    c._accuracy.draw.floor_kw = 1.5
+    c._accuracy.draw.config, c._accuracy.draw.floor_kw = (1.0, 6.0), 1.5  # a learned floor is keyed, as observe keys it
     c._measured_power = drawn
-    return _cf_ask(c, p)
+    return _cf_ask(c, _CF_P)
 
 
 _cf_asks = {k: _cf_coord_ask(v) for k, v in {"floor": 1.5, "top_4": 4.0, "unread": None}.items()}
@@ -105541,77 +105538,6 @@ R.check(
     "and an unread one (null controls)",
     _cf_asks == {"floor": True, "top_4": False, "unread": False},
     f"{_cf_asks}",
-)
-
-
-# D2-k3-14 (#4670): a floor-censored ceiling draw never becomes the learned top.
-# Seam (a): a store-only record (no window, so no ``config``) reads the live
-# configured minimum as its floor. Seams (b), (c): a draw the house's load
-# bounded below the top -- under an understated configured minimum, or
-# modulating just above the floor -- is told by the store itself: every store
-# sample is a lower bound on the top, so CEILING_OVERDRAWS samples above the
-# median by AGREE_TOLERANCE contradict it and no top is learned.
-def _k3_store(draws, t0_s=1.7e9):
-    d = _cf_dr.DrawRange()
-    for i, kw in enumerate(draws):
-        d.observe_ceiling(kw, t0_s + 900.0 * i)
-    return d
-
-
-from heatpump_optimizer.thermal_model import probe_install as _k3_probe  # noqa: E402
-
-_K3_NOW = 1.7e9 + 900.0 * 20
-_K3_P = dataclasses.replace(ThermalParameters(), min_electrical_power=1.5, max_electrical_power=6.0)
-_k3_reconf = _cf_dr.DrawRange()
-_cf_dr.fold(_k3_reconf, 3.0, (3.0, 0.0), _CF_P, frozen=False, distorted=False, defrost=False)  # keyed (1.0, 6.0)
-_k3_floor = {
-    "store_only": _cf_dr.at_running_floor(_cf_dr.DrawRange(), 1.5, 1.5),
-    "store_only_top": _cf_dr.at_running_floor(_cf_dr.DrawRange(), 5.0, 1.5),
-    "reconfigured": _cf_dr.at_running_floor(_k3_reconf, 1.5, 1.5),
-    "keyed": _cf_dr.at_running_floor(_k3_reconf, 1.5, 1.0),
-    "unset_min": _cf_dr.at_running_floor(_cf_dr.DrawRange(), 0.0, 0.0),
-}
-R.check(
-    "D2-k3-14 seam (a): a store-only record and a window keyed to another range read the live "
-    "configured minimum as the running floor; a 5.0 kW draw, a draw above the keyed window's "
-    "floor and an unset minimum are not at it (null controls)",
-    _k3_floor == {"store_only": True, "store_only_top": False, "reconfigured": True,
-                  "keyed": False, "unset_min": False},
-    f"{_k3_floor}",
-)
-_k3_rows = {
-    name: (d.learned_max_kw(_K3_NOW), (b := _cf_dr.solve_band(d, _K3_P, _k3_probe({}), _K3_NOW)).max_kw, b.reason)
-    for name, d in {
-        "censored_floor": _k3_store([1.5] * 8 + [5.0] * 4),
-        "censored_partial": _k3_store([1.8] * 8 + [5.0] * 4),
-        "censored_near": _k3_store([3.0] * 8 + [4.0] * 4),
-        "uncensored": _k3_store([5.0] * 12),
-        "one_spike": _k3_store([3.0] * 11 + [5.0]),
-        "minority_low": _k3_store([1.5] * 4 + [5.0] * 8),
-        "tolerance_edge": _k3_store([2.0] * 10 + [(1.0 + _cf_dr.AGREE_TOLERANCE) * 2.0] * 2),
-        "lapsed": _k3_store([5.0] * 12, 1.7e9 - (_cf_dr.CEILING_LAPSE_DAYS + 1.0) * 86400.0),
-        "awaiting": _k3_store([1.5] * 6 + [5.0] * 5),
-    }.items()
-}
-R.check(
-    "D2-k3-14 seams (b), (c): a store whose samples above its median contradict it (8 at the floor "
-    "or 1.2 x floor, 4 at the 5.0 kW top; 8 at 3.0, 4 at a 4.0 kW top) learns no top and books "
-    "the configured 6.0 kW, reason "
-    "contradicted; 12 at 5.0, one spike over eleven at 3.0, a low minority, and two samples "
-    "exactly AGREE_TOLERANCE above the median (the band is closed) keep the median, and a lapsed "
-    "store reads lapsed, and an eleven-sample one, contradicted or not, awaiting_probe (null controls)",
-    _k3_rows == {
-        "censored_floor": (None, 6.0, "contradicted"),
-        "censored_partial": (None, 6.0, "contradicted"),
-        "censored_near": (None, 6.0, "contradicted"),
-        "uncensored": (5.0, 5.0, "measured_below_configured"),
-        "one_spike": (3.0, 3.0, "measured_below_configured"),
-        "minority_low": (5.0, 5.0, "measured_below_configured"),
-        "tolerance_edge": (2.0, 2.0, "measured_below_configured"),
-        "lapsed": (None, 6.0, "lapsed"),
-        "awaiting": (None, 6.0, "awaiting_probe"),
-    },
-    f"{_k3_rows}",
 )
 
 

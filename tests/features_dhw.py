@@ -451,4 +451,104 @@ R.check(
     _dh_gd._credited(_dh_t0) is True and _dh_gd._credited(_dh_t0 + timedelta(seconds=1)) is False,
 )
 
+
+R.section("D2-k3-14: a floor-censored ceiling draw never becomes the learned top")
+# Issue #4670. Seam (a): a store-only record has no window, so no ``config``.
+# It reads the live configured minimum as its running floor. Seams (b), (c):
+# the house's load bounded the draw below the top, under an understated
+# configured minimum or modulating just above the floor. The store tells it
+# itself: every store sample is a lower bound on the top. CEILING_OVERDRAWS
+# samples above the median by AGREE_TOLERANCE contradict the median, and no
+# top is learned.
+from heatpump_optimizer import draw_range as _k3_dr  # noqa: E402
+from plants import _t2_coord as _k3_coord  # noqa: E402
+
+_K3_CAP = SimpleNamespace(plan_writes_power=lambda: False)
+_K3_P = SimpleNamespace(min_electrical_power=1.5, max_electrical_power=6.0)
+_K3_NOW = 1.7e9 + 900.0 * 20
+
+
+def _k3_store(draws, t0_s=1.7e9):
+    d = _k3_dr.DrawRange()
+    for i, kw in enumerate(draws):
+        d.observe_ceiling(kw, t0_s + 900.0 * i)
+    return d
+
+
+_k3_keyed = _k3_dr.DrawRange()
+_k3_keyed.observe(3.0, 3.0, 1.0, 6.0)  # keys the window to (1.0, 6.0)
+_k3_floor = {
+    "store_only": _k3_dr.at_running_floor(_k3_dr.DrawRange(), 1.5, 1.5),
+    "store_only_top": _k3_dr.at_running_floor(_k3_dr.DrawRange(), 5.0, 1.5),
+    "reconfigured": _k3_dr.at_running_floor(_k3_keyed, 1.5, 1.5),
+    "keyed": _k3_dr.at_running_floor(_k3_keyed, 1.5, 1.0),
+    "unset_min": _k3_dr.at_running_floor(_k3_dr.DrawRange(), 0.0, 0.0),
+}
+R.check(
+    "D2-k3-14 seam (a): a store-only record and a window keyed to another range read the live "
+    "configured minimum as the running floor; a 5.0 kW draw, a draw above the keyed window's "
+    "floor and an unset minimum are not at it (null controls)",
+    _k3_floor == {"store_only": True, "store_only_top": False, "reconfigured": True,
+                  "keyed": False, "unset_min": False},
+    f"{_k3_floor}",
+)
+_k3_rows = {
+    name: (d.learned_max_kw(_K3_NOW), (b := _k3_dr.solve_band(d, _K3_P, _K3_CAP, _K3_NOW)).max_kw, b.reason)
+    for name, d in {
+        "censored_floor": _k3_store([1.5] * 8 + [5.0] * 4),
+        "censored_partial": _k3_store([1.8] * 8 + [5.0] * 4),
+        "censored_near": _k3_store([3.0] * 8 + [4.0] * 4),
+        "uncensored": _k3_store([5.0] * 12),
+        "one_spike": _k3_store([3.0] * 11 + [5.0]),
+        "minority_low": _k3_store([1.5] * 4 + [5.0] * 8),
+        "tolerance_edge": _k3_store([2.0] * 10 + [(1.0 + _k3_dr.AGREE_TOLERANCE) * 2.0] * 2),
+        "lapsed": _k3_store([5.0] * 12, 1.7e9 - (_k3_dr.CEILING_LAPSE_DAYS + 1.0) * 86400.0),
+        "awaiting": _k3_store([1.5] * 6 + [5.0] * 5),
+    }.items()
+}
+R.check(
+    "D2-k3-14 seams (b), (c): a store its own samples contradict learns no top and books the "
+    "configured 6.0 kW, reason contradicted (8 at the floor or 1.2 x floor, 4 at a 5.0 kW top; "
+    "8 at 3.0, 4 at a 4.0 kW top). Null controls keep the median: 12 at 5.0, one spike over "
+    "eleven at 3.0, a low minority, two samples exactly AGREE_TOLERANCE above it (the band is "
+    "closed). A lapsed store reads lapsed; an eleven-sample one reads awaiting_probe",
+    _k3_rows == {
+        "censored_floor": (None, 6.0, "contradicted"),
+        "censored_partial": (None, 6.0, "contradicted"),
+        "censored_near": (None, 6.0, "contradicted"),
+        "uncensored": (5.0, 5.0, "measured_below_configured"),
+        "one_spike": (3.0, 3.0, "measured_below_configured"),
+        "minority_low": (5.0, 5.0, "measured_below_configured"),
+        "tolerance_edge": (2.0, 2.0, "measured_below_configured"),
+        "lapsed": (None, 6.0, "lapsed"),
+        "awaiting": (None, 6.0, "awaiting_probe"),
+    },
+    f"{_k3_rows}",
+)
+
+
+def _k3_cycle(drawn):
+    """One experiment interval at the ceiling set-point through the coordinator's own cycle
+    (``_record_accuracy``): the ceiling store after it, on a store-only record."""
+    c = _k3_coord()
+    c._current_action = {"power": 6.0, "dhw_power": 0.0}
+    c._record_accuracy()
+    pend = c._pending_prediction
+    pend["mode"] = "system_identification"
+    pend["flow_command"] = SimpleNamespace(written_c=55.0, gate_c=20.0, ceiling_c=55.0)
+    pend["when"] = pend["when"] - timedelta(minutes=30)
+    c._measured_power = drawn
+    c._record_accuracy()
+    return [kw for kw, *_ in c._accuracy.draw.ceiling]
+
+
+_k3_min = float(_k3_coord()._ctx._thermal_params.min_electrical_power)
+_k3_cycles = {"floor": _k3_cycle(_k3_min), "top": _k3_cycle(5.0)}
+R.check(
+    "D2-k3-14 through the coordinator's cycle: a store-only record refuses an experiment draw at "
+    "the live configured minimum, and stores a 5.0 kW one (null control)",
+    _k3_min > 0.0 and _k3_cycles == {"floor": [], "top": [5.0]},
+    f"min {_k3_min} {_k3_cycles}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
