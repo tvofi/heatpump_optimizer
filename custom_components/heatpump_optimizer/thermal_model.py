@@ -2697,6 +2697,14 @@ def dhw_cap_per_cop_kw(params: ThermalParameters, temp: Any) -> Any | None:
                            params.charge_offset_dhw_k, params.pump_max_outlet_c)
 
 
+def dhw_charge_is_tank(params: ThermalParameters) -> bool:
+    """Whether the hot-water charge law is the identity: no ceiling tapers the
+    charge (:func:`dhw_cap_per_cop_kw`) and no offset lifts the pump's outlet off
+    the tank (``valve_store.charging_outlet_c``, asked at 0 degC), so the tank's own
+    COP times the heat per COP is :func:`dhw_heat_kw`'s float bit for bit."""
+    return params.pump_max_outlet_c is None and charging_outlet_c(0.0, params.charge_offset_dhw_k) == 0.0
+
+
 def dhw_heat_kw(params: ThermalParameters, cop: Any, temp: Any, heat_per_cop: Any) -> Any:
     """The forward hot-water charge law: the heat ``heat_per_cop`` puts into a
     tank at ``temp`` at ``cop``, bounded by the taper; ``cop * heat_per_cop`` bit
@@ -3714,12 +3722,18 @@ class ThermalModel:
         draws = np.asarray(draw_rates, dtype=float)
         temp = float(temps[from_step])
         simulate_step = self.simulate_dhw_step
-        store = self.params.dhw_store
+        p = self.params
+        store = p.dhw_store
+        tank_law = dhw_charge_is_tank(p)
         for i in range(from_step, heat_per_cop.size):
-            cop = self.marginal_cop(outdoor[i], "dhw", temp, None if humidity is None else humidity[i])
+            h = None if humidity is None else humidity[i]
+            if tank_law:  # the law's own float, without its two calls a step
+                q = self.compute_cop_dhw(outdoor[i], temp, humidity=h) * heat_per_cop[i]
+            else:
+                q = dhw_heat_kw(p, self.marginal_cop(outdoor[i], "dhw", temp, h), temp, heat_per_cop[i])
             temp = simulate_step(
                 dhw_temp=temp,
-                dhw_power_thermal=dhw_heat_kw(self.params, cop, temp, heat_per_cop[i]),
+                dhw_power_thermal=q,
                 hour_of_day=0.0,
                 dt_hours=dt_hours,
                 draw_power=draws[i],
@@ -3771,8 +3785,8 @@ class ThermalModel:
         # precomputed COP cannot stand in; unvalved it is the caller's.
         cop = _cop
         if throttled or cop is None:
-            cop = self.marginal_cop(
-                outdoor_temp, "buffer", state.buffer_tank_temperature if throttled else None, humidity)
+            cop = (self.marginal_cop(outdoor_temp, "buffer", state.buffer_tank_temperature, humidity)
+                   if throttled else self.compute_cop(outdoor_temp, humidity=humidity))
         # Free thermal input (a wood furnace, item 28) joins the pump's output
         # at the hydronic mix. It is heat, not electricity, so it never touches
         # the COP and costs the plan nothing. The pump's own term is measured
@@ -3869,7 +3883,8 @@ class ThermalModel:
         # In the two-tank model this is the HP tank's own temperature — the
         # fix issue #40 exists for: a wood burn heats the *wood* tank, so it
         # can no longer penalize the modelled COP or eat cap headroom.
-        cop = self.marginal_cop(outdoor_temp, "buffer", state.buffer_tank_temperature if throttled else None, humidity)
+        cop = (self.marginal_cop(outdoor_temp, "buffer", state.buffer_tank_temperature, humidity)
+               if throttled else self.compute_cop(outdoor_temp, humidity=humidity))
         # Free thermal input (a wood furnace, item 28) joins the pump's output
         # at the hydronic mix — into the tank when a valve exists, straight to
         # the emitters when not, exactly like the pump's own heat. It is heat,
