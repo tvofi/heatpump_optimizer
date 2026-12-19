@@ -3151,15 +3151,18 @@ def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
     """48 constant hourly rows from a weather entity's current attributes.
 
     What a failed first fetch plans on, converted like a fetched forecast
-    (#1513): the temperature in degC, 5.0 when it will not parse, and the
-    wind in m/s. The wind used to be scaled here and again in
-    ``_forecast_arrays``, so a km/h entity was planned at 1/3.6 of it.
+    (#1513): the temperature in degC and the wind in m/s. The wind used to
+    be scaled here and again in ``_forecast_arrays``, so a km/h entity was
+    planned at 1/3.6 of it.
 
     Windowed like a fetched forecast too (round-9 D1-s2-02): these rows are
     built from a live entity's attributes, the same class of input, so an
-    absurd one drops to ``None`` here and takes the fallback below -- 5.0 C
-    for the temperature, the consumers' 0.0 for the wind -- instead of
-    reaching the solve.
+    absurd one drops to ``None`` here instead of reaching the solve. A wind
+    takes the consumers' 0.0. A temperature that is missing, unparseable or
+    absurd -- an unavailable entity carries none -- leaves nothing to
+    fabricate from, so no rows come back and ``_weather_series`` plans on the
+    measured outdoor temperature. Those rows used to carry an invented 5.0 C
+    for the whole horizon (#4492, D1-k2-13).
     """
     attrs = getattr(state, "attributes", None) or {}
     start = dt_util.now()
@@ -3172,7 +3175,7 @@ def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
         }
         for i in range(48)
     ]))
-    return [r if r["temperature"] is not None else {**r, "temperature": 5.0} for r in rows]
+    return [r for r in rows if r["temperature"] is not None]
 
 
 def _liquid_fraction(
@@ -6853,7 +6856,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ``weather_forecast_stale_hours``) and the outage logs once, not
         per cycle. The fabricated constant trajectory is only built when
         nothing better exists -- a first fetch failure with no prior
-        forecast -- and it is stale from birth.
+        forecast and an entity temperature to build it from (#4492) -- and
+        it is stale from birth.
         """
         weather_entity = getattr(self, "_ctx", self)._config.weather_entity
         if not weather_entity:
@@ -6908,7 +6912,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # on it discloses what it is standing on.
                 try:
                     self._weather_forecast = _fabricated_forecast(state)
-                    self._solar_radiation_forecast = [0.0] * 48
+                    self._solar_radiation_forecast = [0.0] * len(self._weather_forecast)
                 except (ValueError, TypeError):
                     pass
 
