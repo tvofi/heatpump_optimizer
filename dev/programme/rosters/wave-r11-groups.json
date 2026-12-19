@@ -20501,10 +20501,11 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
     "note": "overlap admitted (R11-OWNER-ROLE-SLOT-PICKERS-P2): P2 handed off at 817cc9d6 (test pin only, no production file touched) and opens as its own PR; P3 nests above it on the same seam",
-    "pr": 4374
+    "pr": 4374,
+    "commit": "346ae68de9e2cdf7ddaffe199717bb5b7afb1b34"
    }
   },
   {
