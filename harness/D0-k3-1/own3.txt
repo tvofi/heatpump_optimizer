@@ -1,0 +1,10 @@
+winter_extreme/shoulder/single-zone/dhw/wood/6h house_cw01 floorcfg=(17.0, 19.5, 21.0) ds=7 tailmin_margin +4.302->+4.031 tail_breach 0.0000->0.0000 plan_breach 0.0000->0.0000 tail_kwh 6.000->0.000
+winter_extreme/shoulder/single-zone/dhw/wood/6h shipped_cw01 floorcfg=(19.0, 19.5, 21.0) ds=7 tailmin_margin +2.301->+2.031 tail_breach 0.0000->0.0000 plan_breach 0.0000->0.0000 tail_kwh 6.000->0.000
+winter_moderate/shoulder/single-zone/no-dhw/wood/24h house_cw01 floorcfg=(17.0, 19.5, 21.0) ds=7 tailmin_margin +4.003->+3.877 tail_breach 0.0000->0.0000 plan_breach 0.0000->0.0000 tail_kwh 11.681->0.000
+winter_moderate/shoulder/single-zone/no-dhw/wood/24h shipped_cw01 floorcfg=(19.0, 19.5, 21.0) ds=7 tailmin_margin +2.001->+1.877 tail_breach 0.0000->0.0000 plan_breach 0.0000->0.0000 tail_kwh 11.682->0.000
+winter_typical/shoulder/two-zone/no-dhw/manual-valve-buffer/24h house_cw01 floorcfg=(17.0, 19.5, 21.0) ds=7 tailmin_margin +3.917->+2.448 tail_breach 0.0000->0.0000 plan_breach 0.0000->0.0000 tail_kwh 4.532->0.000
+winter_typical/shoulder/two-zone/no-dhw/manual-valve-buffer/24h shipped_cw01 floorcfg=(19.0, 19.5, 21.0) ds=7 tailmin_margin +1.862->+0.555 tail_breach 0.0000->0.0000 plan_breach 0.0000->0.0000 tail_kwh 4.544->0.000
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h house_cw01 floorcfg=(17.0, 19.5, 21.0) ds=7 tailmin_margin +0.565->-0.301 tail_breach 0.0000->0.9328 plan_breach 0.0000->1.7230 tail_kwh 6.000->0.000
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h shipped_cw01 floorcfg=(19.0, 19.5, 21.0) ds=7 tailmin_margin -0.044->-0.468 tail_breach 0.0696->2.0136 plan_breach 0.4808->3.6502 tail_kwh 6.000->0.000
+winter_typical/winter_cold/single-zone/no-dhw/plain/6h house_cw01 floorcfg=(17.0, 19.5, 21.0) ds=7 tailmin_margin +3.625->+2.277 tail_breach 0.0000->0.0000 plan_breach 0.0000->0.0000 tail_kwh 0.000->0.000
+winter_typical/winter_cold/single-zone/no-dhw/plain/6h shipped_cw01 floorcfg=(19.0, 19.5, 21.0) ds=7 tailmin_margin +1.625->+0.277 tail_breach 0.0000->0.0000 plan_breach 0.0000->0.0000 tail_kwh 0.000->0.000
