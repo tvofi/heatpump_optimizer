@@ -44417,7 +44417,7 @@ def _ghc_coord(unit="K", lo=-20.0, hi=20.0, step=0.5, value="0", entity=_GHC_ENT
         attrs["min"] = lo
     if hi is not None:
         attrs["max"] = hi
-    hass = hass or _ghc_hass()
+    hass = hass or _ghc_hass({e: _ghc_state("0") for e in ("number.space_setpoint", "number.flaky")})  # stand-ins exist
     if value is not None:
         hass.states.set(_GHC_ENT, _ghc_state(value, unit=unit, attributes=attrs))
     cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
@@ -67198,7 +67198,7 @@ def _r11ar_unit(stale_a=False, stale_b=False, entry_id=None):
     _r11ar_or.register_consumer("_r11ar_a", factory("number.a"), stale=stale_a)
     _r11ar_or.register_consumer("_r11ar_b", factory("number.b"), stale=stale_b)
     entry = _r11ar_Entry(data={}, entry_id=entry_id or f"r11ar_unit_{next(_R11AR_IDS)}")
-    return FakeHass(), entry, order
+    return FakeHass({"number.a": FakeState("0"), "number.b": FakeState("0")}), entry, order  # entities HA delivers to
 
 
 def _r11ar_unregister(*keys):
@@ -67570,7 +67570,7 @@ async def _r11ar_twice_scn(concurrent):
         writes.append(entity_id)
         await _r11ar_aio.sleep(0.01)
     _r11ar_or.register_consumer("_r11ar_slow", lambda _cfg: _r11ar_or.Restorer("number.slow", write, neutral=1.0))
-    hass, entry = FakeHass(), _r11ar_Entry(data={}, entry_id=f"r11ar_twice_{next(_R11AR_IDS)}")
+    hass, entry = FakeHass({"number.slow": FakeState("0")}), _r11ar_Entry(data={}, entry_id=f"r11ar_twice_{next(_R11AR_IDS)}")
     await _r11ar_or.async_arm(hass, entry, {}, "_r11ar_slow")
     if concurrent:
         sent = sum(await _r11ar_aio.gather(*(_r11ar_or.async_restore(hass, entry, {}, "mode_off") for _ in range(2))))
