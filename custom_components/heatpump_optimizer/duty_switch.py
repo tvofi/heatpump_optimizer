@@ -766,11 +766,11 @@ def _kept_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: dateti
                   late_min: float = 0.0) -> float:
     """Minutes the plan keeps ``duty`` from ``now``, idle continuing it; unbounded past the plan's end.
 
-    Up to ``late_min`` of the run already elapsed counts too (never before
-    ``start``, where ``legs`` begin): a pass lands up to one arbiter tick
-    after the leg it serves begins, and a leg the plan sized exactly to its
-    minimum would otherwise read short by those seconds and never be entered
-    (#4401). A pass later than that is judged on what is left.
+    Up to ``late_min`` of the run already elapsed counts too, never before
+    ``start``, where ``legs`` begin. A pass lands up to one arbiter tick after
+    the leg it serves begins. A leg the plan sized exactly to its minimum
+    would otherwise read short by those seconds and never be entered (#4401).
+    A pass later than that is judged on what is left.
     """
     elapsed, at, begun = utc_elapsed_seconds(now, start) / 60.0, 0.0, None
     for leg, minutes in (leg for step in legs for leg in step):

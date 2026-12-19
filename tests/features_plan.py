@@ -729,11 +729,11 @@ R.check(
     _ml_zero == ["space", "space"],
     str(_ml_zero),
 )
-# #4401 (D16-k1-2): an isolated both step (space 2.5, hot water 2.0 kW: a 6.67-min hot-water share) under the
-# default 10/10 minimum legs is lengthened by R1 to hot water 10, heating 5, exactly SPLIT_MIN_MINUTES, which is
-# not under it, so the step splits at every index of a 96-step horizon. The run minutes are differences of a
-# cumulative sum, so before the fix the comparison read float noise and 44 of the 96 indices served whole hot
-# water. Null control: with the hot-water minimum at 12 the heating leg is 3 and every index serves whole hot water.
+# #4401 (D16-k1-2): an isolated both step has space 2.5 and hot water 2.0 kW, a 6.67-min hot-water share. Under
+# 10/10 minimum legs R1 lengthens it to hot water 10, heating 5. That is exactly SPLIT_MIN_MINUTES, not under it,
+# so the step splits at every index of a 96-step horizon. Run minutes are differences of a cumulative sum. Before
+# the fix the comparison read float noise, and 44 of the 96 indices served whole hot water. Null control: with the
+# hot-water minimum at 12 the heating leg is 3, and every index serves whole hot water.
 _ml_iso = []
 for _ml_m in (10, 12):
     _ml_kinds = set()
@@ -749,12 +749,12 @@ R.check(
     _ml_iso == [{("dhw", "space")}, {("dhw",)}],
     str(_ml_iso),
 )
-# #4401: the other leg-minute comparisons against SPLIT_MIN_MINUTES read the same tolerance. A share that is
-# 5 min but computes 4.999999999999999 (space 1.6, hot water 0.8) or leaves heating 4.999999999999998 (space 0.35,
-# hot water 0.7) still splits, and a second share of 7.5 against SPLIT_MIN_MINUTES plus a 2.5-min off time
-# (space = hot water 0.7, the next step heating) is not merged. Null controls: a 4-min share goes to heating, a
-# 4-min heating remainder to hot water, and a 6-min second share is merged onto the first leg. ``under`` itself:
-# a shortfall of half the tolerance is none, of twice it is one, and exactly the tolerance is none.
+# #4401: the other leg-minute comparisons against SPLIT_MIN_MINUTES read the same tolerance. Space 1.6 and hot
+# water 0.8 give a 5-min share that computes 4.999999999999999; it still splits. Space 0.35 and hot water 0.7
+# leave heating 4.999999999999998; it still splits. A second share of 7.5 is not merged against SPLIT_MIN_MINUTES
+# plus a 2.5-min off time (space = hot water 0.7, the next step heating). Null controls: a 4-min share goes to
+# heating, a 4-min heating remainder to hot water, and a 6-min second share is merged onto the first leg. For
+# ``under`` itself, half the tolerance short is no shortfall, twice it is one, and exactly the tolerance is none.
 _ml_tie = (
     [[d for d, _ in st] for st in _ds_legs.plan_legs([1.6, 2.2], [0.8, 0.0])][0],
     [[d for d, _ in st] for st in _ds_legs.plan_legs([0.35000000000000003, 2.2], [0.7000000000000001, 0.0])][0],
@@ -775,10 +775,10 @@ R.check(
     str(_ml_tie),
 )
 # #4401: _kept_minutes' run bounds. Plan (space first): step 0 space 10 then hot water 5, step 1 hot water, step 2
-# heating, step 3 hot water, step 4 heating. With no lateness allowed it reads what is left from now: 20 min
-# exactly at minute 10, 0 exactly at minute 30 (the run's end), 14.5 at minute 45.5. Allowed one minute late, the
-# pass at 45.5 is credited the half minute of step 3's run already past (15), not a minute of the earlier run, and
-# a pass at minute 12 two minutes into the run is credited one (19).
+# heating, step 3 hot water, step 4 heating. With no lateness allowed it reads what is left from now. That is 20
+# min exactly at minute 10, 0 exactly at minute 30 (the run's end), and 14.5 at minute 45.5. Allowed one minute
+# late, the pass at 45.5 is credited the half minute of step 3's run already past (15). It is not credited a
+# minute of the earlier run. A pass at minute 12, two minutes into the run, is credited one (19).
 _ml_kr_plan = _ds_legs.plan_legs([2.0, 0.0, 1.0, 0.0, 1.0], [1.0, 1.0, 0.0, 1.0, 0.0],
                                  rule=_ds_legs.LegRule("space", None))
 _ml_kr = [_ds_mod._kept_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=m), "dhw", late)
@@ -789,12 +789,12 @@ R.check(
     _ml_kr == [20.0, 0.0, 14.5, 15.0, 19.0],
     f"{_ml_kr} {_ml_kr_plan}",
 )
-# #4401 (D16-k2-9): a both step after a heating step, its hot-water leg stretched by R1 to the 10-min minimum, is
-# entered from the heating leg by a pass landing 5 s into the step, at every index 1..95 of a 96-step plan, when
-# the pass may land up to the arbiter's one-minute tick late: those 5 s of the leg count, and the comparison holds
-# within LEG_TOLERANCE_MINUTES (the stretched leg reads 9.999999999999996 min at some indices). Null controls:
-# with no lateness allowed no index enters it; a plan whose hot-water leg is 6.67 min (minimum legs off in the
-# plan) is entered at none; a pass 2 min into the step, one minute later than a tick, is refused at every index.
+# #4401 (D16-k2-9): a both step follows a heating step, its hot-water leg stretched by R1 to the 10-min minimum.
+# A pass landing 5 s into the step enters it from the heating leg, at every index 1..95 of a 96-step plan, when a
+# pass may land up to the arbiter's one-minute tick late. Those 5 s of the leg count, and the comparison holds
+# within LEG_TOLERANCE_MINUTES; the stretched leg reads 9.999999999999996 min at some indices. Null controls: with
+# no lateness allowed no index enters it. A plan whose hot-water leg is 6.67 min (minimum legs off in the plan) is
+# entered at none. A pass 2 min into the step, a minute later than a tick, is refused at every index.
 _ml_hb_rec = _ds_mod._Record(None, None, leg=(_ML_H, _DS_T0, None))
 _ml_hb = {"fixed": set(), "no lateness": set(), "short plan": set(), "2 min in": set()}
 for _ml_i in range(1, 96):

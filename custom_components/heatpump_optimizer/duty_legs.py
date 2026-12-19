@@ -35,10 +35,10 @@ from .thermal_model import MIN_RUNNING_DRAW_KW
 SPLIT_MIN_MINUTES = 5.0
 
 #: Leg minutes closer than this compare equal. A leg's minutes are sums and
-#: differences of float shares (a run is a difference of a cumulative sum), so
-#: a leg sized exactly to a bound would otherwise fall either side of it by
-#: rounding alone, depending on the step's index (#4401). A millionth of a
-#: minute is far below a pass's resolution and far above that rounding.
+#: differences of float shares; a run is a difference of a cumulative sum. A
+#: leg sized exactly to a bound would otherwise fall either side of it by
+#: rounding, depending on the step's index (#4401). A millionth of a minute is
+#: far below a pass's resolution and far above that rounding.
 LEG_TOLERANCE_MINUTES = 1e-6
 
 #: Leg codes of :func:`leg_ends`.
