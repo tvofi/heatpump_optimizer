@@ -3380,4 +3380,55 @@ R.check(
     str(_rsp_got),
 )
 
+
+R.section("D10-k1-4: an unloaded entry's coordinator is not held by the arbiter's supply wiring (#4462)")
+# ``arbiter_record.STATES`` is weak-keyed by the coordinator; ``note_supply``
+# stores a ``SupplyWiring`` of the coordinator's bound methods on its value
+# every applied cycle. Unless ``pump_arbiter.release`` drops it, the value
+# reaches its own key and every reload keeps one coordinator graph alive.
+# Each arm drives the real setup, one cycle, unload and the unload grace's
+# expiry (tests/harness.py's manager halves), then counts the set-up
+# coordinators the garbage collector can still reach: a census over every
+# weak-keyed side table that cycle writes, not only the arbiter's.
+
+
+async def _rr_cycle(applied):
+    import weakref
+    hass = _r11ar_hass()
+    _rb_prices(hass)
+    entry = FakeEntry(data=_rb_cfg(), entry_id=f"rr_{next(_R11AR_IDS)}")
+    await _rb_setup(_rb_integ, hass, entry)
+    c = entry.runtime_data
+    held = _ca_pa.state_for(c)
+    if applied:
+        await _rb_pass(c, "ssssssss", "plan")
+    wired = held.wiring is not None
+    _r11ar_settle(hass)
+    await _rb_unload(_rb_integ, hass, entry)
+    _r11ar_settle(hass)
+    await _rb_or.async_expire(hass, entry)
+    _ca_dt.freeze(None)
+    return wired, held.wiring is None, weakref.ref(c)
+
+
+def _rr_alive(applied, n=2):
+    import gc
+    out = [_asyncio.run(_rr_cycle(applied)) for _ in range(n)]
+    gc.collect()
+    return [w for w, _d, _r in out], [d for _w, d, _r in out], sum(r() is not None for _w, _d, r in out)
+
+
+_rr_wired, _rr_dropped, _rr_live = _rr_alive(True)
+R.check(
+    "after an applied cycle, unload drops the arbiter's supply wiring and frees each reload's coordinator",
+    all(_rr_wired) and all(_rr_dropped) and _rr_live == 0,
+    f"wired {_rr_wired}, dropped {_rr_dropped}, coordinators alive {_rr_live}",
+)
+_rr_nwired, _rr_ndropped, _rr_nlive = _rr_alive(False)
+R.check(
+    "control: with no applied cycle the wiring is never set and the coordinators are freed alike",
+    not any(_rr_nwired) and all(_rr_ndropped) and _rr_nlive == 0,
+    f"wired {_rr_nwired}, coordinators alive {_rr_nlive}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
