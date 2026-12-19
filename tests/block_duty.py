@@ -895,8 +895,9 @@ def main() -> int:
         and arb._without_block(c, None, NOW) == "dhw",
     )
     check(
-        "a DHW block turns both into space",
-        lambda: arb._without_block(dhw_only_block, "both", NOW) == "space",
+        "a DHW block turns both and the baseline into space",
+        lambda: arb._without_block(dhw_only_block, "both", NOW) == "space"
+        and arb._without_block(dhw_only_block, None, NOW) == "space",
     )
     # #4458: the step's duty stays idle for the ledger, but the pass serves the
     # unblocked duty's row, so the mode the block's own duty left is gated off.
