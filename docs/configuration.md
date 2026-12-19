@@ -192,13 +192,17 @@ the wider it is, the further the house may coast through an expensive hour.
 | Night-time comfort temperature | 19.5 °C | 15–24 | Preferred temperature overnight. A degree or two lower saves money and usually sleeps better. |
 | Day starts at | 07 | 00–23 | Hour the daytime temperature takes over. |
 | Day ends at | 22 | 01–24 | Hour the night temperature takes over. Must be after the start; 24 keeps the daytime temperature until midnight. |
-| Weekend daytime / night comfort | same as weekday | same ranges | Saturday and Sunday use this pair. Leave them at the weekday values if you do not want a weekend schedule. |
-| Holiday daytime / night comfort | same as weekday | same ranges | Used on days the holiday-profile calendar is on. Away setback still wins if away is active. |
 
-The form refuses four combinations that would leave the plan permanently in
+Weekend and holiday comfort are not asked here; set them later on
+[Comfort and temperatures](#comfort-and-temperatures).
+
+The form refuses the combinations that would leave the plan permanently in
 violation: a minimum above the target, a maximum below it, a night temperature
-above the day temperature, and a day window that never opens (start at or after
-end). The same checks run on the options page later.
+above the day temperature, a day window that never opens (start at or after
+end), and a daytime or night comfort temperature outside the coldest-to-warmest
+band. The same checks run on the options page later, where the weekend and
+holiday pairs get them too, except that a holiday pair may sit below the
+coldest acceptable temperature.
 
 ### 5 · Your building — two ways to answer
 
@@ -237,7 +241,7 @@ That is the whole questionnaire path — the two-zone and solar pages are skippe
 deliberately. Their fields, once written, are what switches the two-zone model
 on, and a fresh install should not be given a two-zone model it did not ask
 for. If your house does have two independently modelled floors, turn it on
-afterwards on **Heating system & building → Thermal model & zones (expert) → Thermal model (expert)**.
+afterwards on **Heating system & building → Thermal model & zones (expert) → Two-zone model**.
 
 #### Thermal model & optimization
 
@@ -253,7 +257,6 @@ declaration, and asks the model's own numbers:
 | Heat pump nominal COP | 3.5 | 1.5–6.0 | As above. |
 | Heat pump max power | 5.0 kW | 1–20 | As above. |
 | Heat pump min power | 1.0 kW | 0–10 | As above. |
-| Heat pump COP loss at max power | 0 | 0–0.5, 0.01 steps | The share of efficiency lost running at max power rather than at min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers, so the compressor's COP falls with its power; the model prices that as a linear fall across the modulation band, on the space-heating and the hot-water schedules alike. 0 leaves power out of the COP entirely, which is the default because no install without a heat meter can measure the slope; typical air-to-water units lose 0.05 to 0.15. The value must stay below band / (band + max power), band being max minus min power (0.44 for a 1–5 kW pump, 0.17 for a 4–5 kW one): at or above it more power would deliver less heat at the top of the band, so the options page refuses it and a stored one is read as 0. |
 | Recalculate every | 30 min | 10–120, 5 steps | How often the plan is re-solved against fresh prices and weather. |
 | How hard to chase low prices | 1.0 | 0.1–10, 0.1 steps | Higher moves more heating into cheap hours, at the cost of more temperature swing. |
 | How strictly to hold the temperature | 5.0 | 0.1–20, 0.1 steps | The counterweight. Around 5 lets the house drift freely inside your allowed range; 10 keeps it noticeably closer to target; 20 or more behaves like an ordinary thermostat. |
@@ -342,7 +345,7 @@ opens this screen. Enter a valid token and price updates resume.
 
 There are **29 pages** in a three-level menu whose first level has seven
 entries: six groups and *Find a setting*. A group opens a menu of its pages,
-and two groups hold a further group, so a page can sit two levels down; every
+and three groups hold a further group, so a page can sit two levels down; every
 menu below the first ends with a *Back* entry. Three of the pages save
 nothing — *Your system, as configured* and *All settings as text* are
 read-only, and *Find a setting* only opens another page — and one more,
@@ -389,7 +392,7 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 
 | Heating system & building | What lives there |
 |---|---|
-| Heating system and heat storage | Mixing valve, buffer tank, wood furnace, the heating circulation pump |
+| Heating system and heat storage | Mixing valve, buffer tank, the room the tanks stand in, combi tank, wood furnace, a second heat source, the heating circulation pump, and up to two room heat sources |
 | Building type and emitters | The questionnaire again, plus windows and weather sensitivity |
 | Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
 | Thermal model (expert) | Under **Thermal model & zones (expert)**. The raw single-zone masses, losses, COP and power limits |
@@ -462,8 +465,8 @@ weekday plan.
 | Weekend night-time comfort | weekday night-time value | 15–24, 0.5 steps | Preferred temperature overnight on Saturday and Sunday. |
 | Weekend day starts at | the weekday start | 00–23 | Hour the weekend daytime temperature takes over. |
 | Weekend day ends at | the weekday end | 01–24 | Hour the weekend night temperature takes over. 24 keeps the daytime temperature until midnight. |
-| Holiday daytime comfort | weekday daytime value | 16–26, 0.5 steps | Daytime comfort on days the holiday-profile calendar is on. Away setback still wins if away is active. |
-| Holiday night-time comfort | weekday night-time value | 15–24, 0.5 steps | Overnight comfort on holiday-calendar days. |
+| Holiday daytime comfort | weekday daytime value | 16–26, 0.5 steps | Daytime comfort on days the holiday-profile calendar is on. Away setback still wins if away is active. A value below your minimum temperature lowers the floor to it on those days. |
+| Holiday night-time comfort | weekday night-time value | 15–24, 0.5 steps | Overnight comfort on holiday-calendar days. A value below your minimum temperature lowers the floor to it on those days. |
 | Holiday day starts at | the weekday start | 00–23 | Hour the holiday daytime temperature takes over. |
 | Holiday day ends at | the weekday end | 01–24 | Hour the holiday night temperature takes over. |
 
@@ -717,8 +720,8 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
 | Heat pump thermal power meter | none | a `power` sensor in W or kW | The heat the pump delivers, from a heat meter. Published as `measured_heat_output_kw` on the Recommended Power sensor. With the power meter, COP is measured (heat over electricity) rather than inferred from the commanded draw, and the efficiency scale is judged at the supply temperature the pump actually ran at when a supply sensor is mapped, so it stops absorbing weather-driven lift as wear. The house heat-loss and lower-floor learners replay the measured heat for a space-heating interval, and the capacity curve takes it at every load as a floor (it may raise a bucket; only near-nameplate intervals count towards capping). When set it replaces the water flow sensor's estimate, also in a cycle where its own reading is unusable, and an unusable reading pauses the learners that read it. |
 | Heat pump power meter: meter or estimate (`heat_pump_power_source`) | auto | auto, meter or estimate | Whether the power meter measures or is the pump's own estimate (an "Estimated Power Draw" sensor). Auto reads an entity whose id contains `estimat` as an estimate. An estimate trains every learner as a meter does, but heat over estimated power is the vendor model's COP, so no COP is shown as measured and the heat pump is not graded. |
 | Heat pump thermal power meter: meter or estimate (`heat_pump_thermal_power_source`) | auto | auto, meter or estimate | The same answer for the thermal power meter (an "Estimated Heating Output" sensor is an estimate). |
-| Heat pump energy meter | none | an `energy` sensor | A cumulative kWh meter of the pump's electricity: the electricity side of the efficiency measured with the heat energy meter, and the `energy_meter` attribute of the Measured Power sensor. On its own it changes no plan. |
-| Heat pump heat energy meter | none | an `energy` `sensor` or `number`, or an `input_number`, in Wh, kWh or MWh | A cumulative kWh meter of the heat the pump delivers. It is read over each span of about an hour, so short compressor runs count, and when set it is used instead of the thermal power meter and the water flow sensor. With the energy meter on the same read instants, efficiency is measured as heat over electricity for the span; the house heat-loss learner replays the heat that was delivered. A span whose counter went backwards (a meter reset), jumped past the pump's nameplate, or whose counter resolution is too coarse for the heat expected in it is not learned from. A meter that also counts hot water is split by the operating mode entity, by the time the pump spent in each mode; without that entity, or in a combined mode, the split falls back to the plan's, and an hour that heated the tank is not read as space heating. |
+| Heat pump energy meter | none | an `energy` `sensor` or `number`, or an `input_number` | A cumulative kWh meter of the pump's electricity: the electricity side of the efficiency measured with the heat energy meter, and the `energy_meter` attribute of the Measured Power sensor. On its own it changes no plan. |
+| Heat pump heat energy meter | none | an `energy` `sensor`, in Wh, kWh or MWh | A cumulative kWh meter of the heat the pump delivers. It is read over each span of about an hour, so short compressor runs count, and when set it is used instead of the thermal power meter and the water flow sensor. With the energy meter on the same read instants, efficiency is measured as heat over electricity for the span; the house heat-loss learner replays the heat that was delivered. A span whose counter went backwards (a meter reset), jumped past the pump's nameplate, or whose counter resolution is too coarse for the heat expected in it is not learned from. A meter that also counts hot water is split by the operating mode entity, by the time the pump spent in each mode; without that entity, or in a combined mode, the split falls back to the plan's, and an hour that heated the tank is not read as space heating. |
 | Heat reading (meter or flow sensor) covers hot water (`heat_meter_sees_dhw`) | off | on or off | Turn on only if the heat reading also measures the heat sent to the hot-water tank: the heat energy meter, else the thermal power meter, else the water flow sensor, placed ahead of the diverter valve. Off, a hot-water interval records no measured COP. A measured COP, and the heat pump grade, need metered heat over metered power; without a heat reading at all the Health tab says COP cannot be measured on this install. |
 | Heat pump COP sensor (`heat_pump_cop_entity`) | empty (off) | any sensor | A sensor carrying the pump's instantaneous COP, such as a helper dividing a heat meter by a power meter. It must be the COP right now, not a daily or cumulative figure. See [COP sensor](#cop-sensor) below. |
 | Heat pump COP sensor: meter or estimate (`heat_pump_cop_source`) | auto | auto, meter or estimate | Shown with a COP sensor set. Whether its figure comes from real meters or is the pump's own estimate; an estimate still trains the COP correction but is not graded as a measured COP. |
@@ -1265,7 +1268,7 @@ catalog below keys off.
 | Price per cubic metre | none | 0–10 000, 10 steps | What you pay per billed cubic metre. **Empty keeps the cheaper-than-pump sensor unavailable — there is no silent default.** |
 | Furnace efficiency | 75 % | 10–95 | Share of the wood's energy that reaches the tank. |
 | Light the furnace this long before a cheaper window | 60 min | 0–240, 15 steps | How far ahead of today's first cheaper window the recommended lighting window opens: a batch boiler spends roughly half an hour to an hour going from kindling to a full burn with its water hot enough for the load valve to charge the tank. The window closes as the cheaper window opens, and never opens before now. |
-| Heating circulation pump switch | none | `switch` / `input_boolean` | Paused only in slots that are provably idle and warm — it always runs when heat is planned, when it is freezing outside, or when any room is near its comfort floor. |
+| Heating circulation pump switch | none | `switch` / `input_boolean` | Paused only in slots that are provably idle and warm — it always runs when heat is planned, when it is freezing outside, or when any room is within 0.3 °C of the floor the plan currently holds (your minimum, or a lower away or holiday setback while one applies). |
 
 The four fuel-price fields and the external-heat detection group render only
 while **Wood furnace** is on. The
@@ -1306,7 +1309,7 @@ hold their values, so on a house the boiler heats most of the winter they
 learn only in the hours the heat pump carries alone. Under cooling the source
 is not planned.
 
-**Room heat sources.** Up to two heat sources that warm room air directly outside the hydronic loop — a masonry or soapstone heater, wood stove, fireplace, air-to-air heat pump or electric panel. Stored kinds integrate firing heat and exponentially decay over time (pre-filled defaults: masonry `10 h` decay / `30 kWh` / `2 h` burn / `0.08 kW/°C`, stove `1.5 h` / `8 kWh` / `1.5 h`, fireplace `0.5 h` / `5 kWh` / `1.5 h`, other stored `4 h` / `15 kWh` / `1.5 h`), bounded to `80 %` of remaining stored heat and at most the shorter of `3` time constants or `24 h` (saved across restarts with decay). Instantaneous kinds (`air-to-air` factor `3.0` / `2.0 kW`, `electric-panel` or `other-instant` factor `1.0` / `1.0 kW`) project at most `1 h` ahead from the power meter or rated output. A room source never heats hot water, projects `0 kW` under cooling, and pauses learning as `room_source_unmodelled` if its numeric sensor goes stale past `60 min` or an on/off flag stays on past `12 h`. While a healthy release runs, the house and lower-floor heat-loss learners and lead-time accuracy continue folding using the modelled room heat; occupancy internal-gains learning folds only while all releasing slots are power-metered; heat-curve bias learning and active system identification stand down and hold their last values until release ends, because neither model has a room-heat term. A stored source can learn two of its own numbers when you leave them empty: the surface heat-release coefficient, on a slot with a surface sensor and no firing sensor, from the part of the house's temperature error that rises and falls with the surface excess (about a week of daily firings settles it); and the decay time constant, on a slot with both a surface sensor and a firing sensor, from how fast the surface cools while the flag is off. With a firing sensor the coefficient is not learned: the firing energy then fixes how much heat the model releases, so the house's response says nothing about the coefficient. An entered value is always used as given, and the learned values are saved across restarts. Because the savings baseline excludes room-source heat (matching the wood furnace reference rule), the reported saving includes the heat-pump electricity displaced by the stove, fireplace or panel rather than isolating optimiser-only scheduling gains.
+**Room heat sources.** Up to two heat sources that warm room air directly outside the hydronic loop — a masonry or soapstone heater, wood stove, fireplace, air-to-air heat pump or electric panel. Stored kinds integrate firing heat and exponentially decay over time (pre-filled defaults: masonry `10 h` decay / `30 kWh` / `2 h` burn / `0.08 kW/°C`, stove `1.5 h` / `8 kWh` / `1.5 h`, fireplace `0.5 h` / `5 kWh` / `1.5 h`, other stored `4 h` / `15 kWh` / `1.5 h`), bounded to `80 %` of remaining stored heat and at most the shorter of `3` time constants or `24 h` (saved across restarts with decay). Instantaneous kinds (`air-to-air` factor `3.0` / `2.0 kW`, `electric-panel` or `other-instant` factor `1.0` / `1.0 kW`) project at most `1 h` ahead from the power meter or rated output. A room source never heats hot water, projects `0 kW` under cooling, and pauses learning as `room_source_unmodelled` if its numeric sensor goes stale past `60 min` or an on/off flag stays on past `12 h`. While a healthy release runs, the house and lower-floor heat-loss learners and lead-time accuracy continue folding using the modelled room heat; occupancy internal-gains learning folds only while all releasing slots are power-metered; heat-curve bias learning and active system identification stand down and hold their last values until release ends, because neither model has a room-heat term. A stored source can learn two of its own numbers when you leave them empty: the surface heat-release coefficient, on a slot with a surface sensor and no firing sensor, from the part of the house's temperature error that rises and falls with the surface excess (about a week of daily firings settles it); and the decay time constant, on a slot with both a surface sensor and a firing sensor, from how fast the surface cools while the flag is off. With a firing sensor the coefficient is not learned: the firing energy then fixes how much heat the model releases, so the house's response says nothing about the coefficient. An entered value is always used as given, and the learned values are saved across restarts. Picking a kind stores its preset in each empty field; clear a field and save again to have it learned. Because the savings baseline excludes room-source heat (matching the wood furnace reference rule), the reported saving includes the heat-pump electricity displaced by the stove, fireplace or panel rather than isolating optimiser-only scheduling gains.
 
 | Setting | Default | Range | What it does |
 |---|---|---|---|
@@ -1314,7 +1317,7 @@ is not planned.
 | Source A heated zone | Both floors | Both floors · Upper floor · Lower floor | Assigns slot A's release to a zone in two-zone houses; ignored on single-zone layouts. |
 | Source A surface temperature sensor (optional) | none | `sensor` (`temperature`) | Reads a masonry or stove surface probe to estimate stored heat and track releases. |
 | Source A electrical power sensor (optional) | none | `sensor` (`power`) | Reads power draw of an air-to-air unit or panel; multiplied by the factor below as measured heat. |
-| Source A firing or on/off sensor (optional) | none | `binary_sensor` / `switch` / `input_boolean` | Signals an active fire or run; trusted for up to `12 h` continuously before failing closed. |
+| Source A firing or on/off sensor (optional) | none | `binary_sensor`, `switch`, `input_boolean` or `sensor` | Signals an active fire or run; trusted for up to `12 h` continuously before failing closed. |
 | Source A surface heat-release coefficient | preset default, learned when empty | 0–2.0 kW/°C | Converts surface-to-room temperature excess into thermal output (`kW`). Left empty on a slot with a surface sensor and no firing sensor, it is learned from the house's response. |
 | Source A typical firing energy | preset default | 0.5–200 kWh | Typical batch heat energy added per firing when using a flag or core-lead compensation. |
 | Source A burn duration | preset default | 0.1–12 h | Typical combustion length of one firing batch while the flag stays on. |
@@ -1325,7 +1328,7 @@ is not planned.
 | Source B heated zone | Both floors | Both floors · Upper floor · Lower floor | Assigns slot B's release in two-zone houses. |
 | Source B surface temperature sensor (optional) | none | `sensor` (`temperature`) | Surface temperature probe for slot B. |
 | Source B electrical power sensor (optional) | none | `sensor` (`power`) | Electrical power meter for slot B. |
-| Source B firing or on/off sensor (optional) | none | `binary_sensor` / `switch` / `input_boolean` | Firing or run switch for slot B. |
+| Source B firing or on/off sensor (optional) | none | `binary_sensor`, `switch`, `input_boolean` or `sensor` | Firing or run switch for slot B. |
 | Source B surface heat-release coefficient | preset default, learned when empty | 0–2.0 kW/°C | Surface heat-release coefficient for slot B. |
 | Source B typical firing energy | preset default | 0.5–200 kWh | Typical firing batch energy for slot B. |
 | Source B burn duration | preset default | 0.1–12 h | Typical burn duration for slot B. |
@@ -1366,7 +1369,7 @@ the per-floor numbers live on **Two-zone model**.
 | Heat pump max power | the setup value | 1–20 kW | Electrical input at full output. |
 | Heat pump min power | the setup value | 0–10 kW | The lowest input the pump can hold without cycling. |
 | Compressor runs below min power | Automatic | Automatic, No: on/off, Yes: modulating | **No: on/off** plans every step at 0 or between min and max power, hot water and space heating together. **Yes: modulating** plans a level below min power as an average the pump reaches by running part of the step. **Automatic** counts a power switch plus a setpoint with no frequency entity as on/off, anything else as modulating. |
-| Heat pump COP loss at max power | the setup value | 0–0.5 | The share of efficiency lost at max power rather than min power. See [the setup screen](#thermal-model--optimization) for the limit the page enforces. |
+| Heat pump COP loss at max power | zero (no loss) | 0–0.5, 0.01 steps | The share of efficiency lost running at max power rather than at min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers, so the compressor's COP falls with its power; the model prices that as a linear fall across the modulation band, on the space-heating and the hot-water schedules alike. 0 leaves power out of the COP entirely, which is the default because no install without a heat meter can measure the slope; typical air-to-water units lose 0.05 to 0.15. The value must stay below band / (band + max power), band being max minus min power (0.44 for a 1–5 kW pump, 0.17 for a 4–5 kW one): at or above it more power would deliver less heat at the top of the band, so this page refuses it and a stored one is read as 0. |
 | Heat pump performance map (COP) | empty (off) | 2–16 outdoor × 2–16 supply points | Your heat pump's own COP figures, which replace the nominal COP curve. See [Performance map](#performance-map) below. |
 | The map's values include defrost | on | on/off | On when the figures already carry defrost losses; then the learned defrost loss is not applied on top of the map. |
 | Learn the COP correction from measurements | on | on/off | Off: nothing is learned, and the plan prices the map, or the nominal COP, at the configured COP scale. Turning it back on starts the correction again from the configured value. |
@@ -1663,8 +1666,8 @@ Copies a redacted configuration brief and prompt for an external AI assistant an
 
 | Setting | Default | What it means |
 |---|---|---|
-| Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON object from your external AI assistant (at most 12 items) and submit to review each proposed change. Leave empty to return to **System overview & setup**. |
-| AI Task entity | *(empty)* | Shown only when Home Assistant has an AI Task entity that supports Generate data. Pick one instead of pasting to ask it directly; fill either this or the reply field, not both. The same review follows. |
+| Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON object from your external AI assistant (at most 12 items) and submit to review each proposed change. Submitting with both this field and the AI Task entity empty is refused with an error; close the dialog to leave. |
+| AI Task entity | *(empty)* | Shown only when Home Assistant has an AI Task entity that supports Generate data. Pick one instead of pasting to ask it directly; with a single capable entity it is preselected, and a reply you paste beside it is used instead; choosing a different entity as well as pasting a reply is refused. The same review follows. |
 
 As cited capability guidance (estimated, not a measured floor in this repository): any assistant producing one `hpo-suggest/1` JSON object works for copy/paste; for local or self-hosted models, size at least an 8k-token context window (estimated at ~3 bytes per token for the 12 kB prompt-plus-brief cap) and ~7B-parameter class or larger for JSON schema reliability. An AI Task entity must support Generate data and honour a structured output, and each request has a 60-second limit; the context and model-size figures remain estimates.
 
@@ -1847,9 +1850,13 @@ block takes no length and is its switch's two hours.
 fields are optional and anything omitted is left alone; `entry_id` names the
 entry, and omitting it applies the call to every loaded entry. Unparseable `dhw_windows`
 frames are rejected — the call refuses rather than silently keeping the old
-windows. On an entry with no hot water, `dhw_windows` and `dhw_tank_volume`
-are validated but not stored, so the call never switches hot water on; that is
-`apply_topology`'s `dhw` field. The three quiet-window fields (`quiet_silent_windows`,
+windows. On an entry with no hot water, a call naming `dhw_windows` or
+`dhw_tank_volume` is refused with an error naming the entry, and nothing is
+written, so the call never switches hot water on; that is
+`apply_topology`'s `dhw` field. A field the entry's zone layout does not read is
+refused the same way: the per-floor thermal masses, the inter-zone transfer and the radiator share where the entry would
+still run one zone with them, and the whole-house thermal mass or heat loss on
+an entry running two zones. The three quiet-window fields (`quiet_silent_windows`,
 `quiet_off_windows`, `silent_mode_power_fraction`) are configuration rather
 than physics: they are stored and take effect on the next solve, with the
 same overlap refusals `apply_schedule` applies. The ranges below are the
