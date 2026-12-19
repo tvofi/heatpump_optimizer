@@ -1,0 +1,68 @@
+{
+ "dimension": "D12",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "judge_started": "2026-12-19T17:59Z",
+ "security_privacy_dropped": 0,
+ "rulings": [
+  {
+   "id": "D12-k1-1",
+   "ruling": "real",
+   "issue": "[D12] Sensor advisor lists lower-floor and hot-water probes on plants lacking them",
+   "verdict": "weakened(low)",
+   "stop_rule_class": "bug",
+   "reason": "Judge re-run: phantom_rows 10 -> 0 under --gate, two_zone_dhw null 0, thread_factor 1.000. Votes confirm/confirm/confirm. Display-only consequence: low."
+  },
+  {
+   "id": "D12-k2-1",
+   "ruling": "duplicate-of",
+   "duplicate_of": {
+    "dimension": "D17",
+    "title": "[D17] Options Quick setup ignores answers changed toward no or cleared"
+   },
+   "stop_rule_class": "bug",
+   "reason": "Same mechanism (options quick_setup baseline refill of stored wood probes + derive writing probes only when truthy). Judge re-ran both: D12 m2_flow qs_clear_stale 2 -> 0 under qs_baseline; D17 quick_setup_e2e ignored 4 -> 1 under its perturbation, which writes an absent/cleared probe as cleared, and its 'wood top probe cleared' case is this finding. The D17 fix covers both probes."
+  },
+  {
+   "id": "D12-k2-2",
+   "ruling": "real",
+   "issue": "[D12] Displace command and ecl110_* attributes published with no heat-curve surface",
+   "verdict": "verified(low)",
+   "stop_rule_class": "hygiene",
+   "reason": "Judge re-run: lever_claims 3 -> 2 under honest_publish, ref 0. Grouped with D12-k3-3: one seam (displace values published without the commanded() gate), one fix. Not a duplicate of D16 'publish answers True on a failed send': that perturbation (False on a failed arm) leaves the no-arm case True."
+  },
+  {
+   "id": "D12-k2-3",
+   "ruling": "real",
+   "issue": "[D12] smart_write with no valve write entity plans and counts an unactuated valve hold",
+   "verdict": "verified(medium)",
+   "stop_rule_class": "bug",
+   "reason": "Judge re-run: nowrite_adopted_cycles 3 -> 0, savings 33.154 -> 32.272 under gate; write-arm null unchanged."
+  },
+  {
+   "id": "D12-k3-1",
+   "ruling": "real",
+   "issue": "[D12] Unseen DHW charge on a counter-metered pump is booked as space heat",
+   "verdict": "verified(medium)",
+   "stop_rule_class": "bug",
+   "reason": "Judge re-run: absorbed_kw 4.000 -> -0.217 under the ModeDwell patch; null arms 0.000 / -0.283 / 0.000. Downstream scale effect on two-zone plants only (L2, L3)."
+  },
+  {
+   "id": "D12-k3-2",
+   "ruling": "real",
+   "issue": "[D12] Switch-only plant under auto modulation plans switched-on steps below p_min",
+   "verdict": "verified(medium)",
+   "stop_rule_class": "bug",
+   "reason": "Judge re-run: switch_only cold/mild 2/4 steps -> 0/0 under all three perturbations; null 0. Formal property in the finding is stated in the reverse direction (L2); the behaviour stands."
+  },
+  {
+   "id": "D12-k3-3",
+   "ruling": "real",
+   "issue": "[D12] Displace command and ecl110_* attributes published with no heat-curve surface",
+   "verdict": "verified(low)",
+   "stop_rule_class": "hygiene",
+   "reason": "Judge re-run: fabricated_fields 6 -> 0 under --perturb=gate, null 0. --perturb=surface is tautological and not relied on. Grouped with D12-k2-2."
+  }
+ ],
+ "void": [],
+ "notes": "No finding was refuted or voided by a verifier; every finding's harness and perturbation were re-run by the judge at the baseline."
+}
