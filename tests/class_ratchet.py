@@ -4,8 +4,8 @@
 Each class in `dev/audit/config/class_ratchet.json` has an enumerator under
 `tools/audit/classes/` that lists every seam of the class's shapes in the tree.
 This script runs every enumerator and refuses a count above the recorded one,
-printing each residual seam by name: the count is the class barrier
-(defect-root-cause.md, "Except an audit class"), and the seams it lists are what
+printing each residual seam by name. The count is the class barrier
+(defect-root-cause.md, "Except an audit class"). The seams it lists are what
 the barrier still holds open. One-sided: a count below its record passes and
 asks for a re-record (lower `count` in the same pull request), so the ratchet
 only ever tightens. A count the enumerator does not print at all is a refusal:
@@ -13,8 +13,8 @@ an enumerator that went silent would otherwise read as a pass.
 
 Each class whose `gate_self_test` is true also runs its null control (a
 known-clean input reads 0) and its perturbation (one planted instance moves the
-count by exactly one) here, so a harness that stopped detecting fails the gate
-instead of freezing a blind count; `--self-test` runs every class's controls,
+count by exactly one) here. A harness that stopped detecting then fails the gate
+instead of freezing a blind count. `--self-test` runs every class's controls,
 the slow ones included.
 
   PYTHONPATH=tests/hastub python3 tests/class_ratchet.py [--self-test] [CLASS ...]
@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "tools" / "audit" / "classes"))
 import ratchet  # noqa: E402
 
 
-def judge(cid: str, entry: dict, got: int | None) -> tuple[bool, str]:
+def judge_count(cid: str, entry: dict, got: int | None) -> tuple[bool, str]:
     """(passes, verdict line) for one class's tree count against its record."""
     rec = entry["count"]
     if got is None:
@@ -49,7 +49,7 @@ def judge_controls() -> list[str]:
     e = {"count": 5, "key": "seams", "issue": 0}
     want = {6: False, None: False, 5: True, 4: True}
     return [f"FAIL judge: {e['key']}={got} against {e['count']} read {'pass' if not ok else 'fail'}"
-            for got, ok in want.items() if judge("X", e, got)[0] != ok]
+            for got, ok in want.items() if judge_count("X", e, got)[0] != ok]
 
 
 def main(argv: list[str]) -> int:
@@ -75,7 +75,7 @@ def main(argv: list[str]) -> int:
         got, seams, _out = counts[cid]
         for s in seams:
             print(f"SEAM {cid} {s}")
-        ok, line = judge(cid, classes[cid], got)
+        ok, line = judge_count(cid, classes[cid], got)
         print(line)
         bad += not ok
         if got is not None and len(seams) != got:
