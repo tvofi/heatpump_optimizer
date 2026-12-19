@@ -1,0 +1,6 @@
+== docs/zz-null-control-nonexistent.md base=      23 head=      23 added:  dropped: 
+== custom_components/heatpump_optimizer/room_source.py base=      23 head=      24 added:  run regret-oracle  dropped: 
+== tests/hastub/homeassistant/helpers/selector.py base=      24 head=      25 added:  run regret-oracle  dropped: 
+== tools/policy/fixtures/policy-rot/prepr/friction-no-file.md base=      26 head=      26 added:  dropped: 
+== tests/mutation_ledger/killed_by/scenario_offer.py base=      24 head=      24 added:  dropped: 
+== tests/mutation_ledger/survivor_triage/room_source.py base=      24 head=      24 added:  dropped: 
