@@ -6437,6 +6437,7 @@ import itertools as _pv_it
 
 from heatpump_optimizer import const as _pv_c
 from heatpump_optimizer import process_plant as _pv_plant
+from heatpump_optimizer import room_source as _pv_room_source
 from heatpump_optimizer import topology as _pv_topo
 
 _PV_BUFFER = {
@@ -6461,6 +6462,9 @@ _PV_TOGGLES = {
     "cooling": {_pv_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", _pv_c.CONF_NO_COOLING_CIRCUIT: False},
     "room heat": {_pv_c.CONF_EXTERNAL_HEAT_ENABLED: True, _pv_c.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.s",
                   _pv_c.CONF_WOOD_FURNACE_ENABLED: False},
+    "masonry heater": {_pv_c.CONF_ROOM_SOURCE_A_KIND: "masonry", _pv_c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.m"},
+    "masonry heater, lower zone": {_pv_c.CONF_ROOM_SOURCE_A_KIND: "masonry", _pv_c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.m",
+                                   _pv_c.CONF_ROOM_SOURCE_A_ZONE: "lower"},
     "meter sees dhw": {_pv_c.CONF_HEAT_METER_SEES_DHW: True},
     "rooms": {_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1", "sensor.r2"]},
 }
@@ -6554,7 +6558,7 @@ def _pv_problems(config, setup):
         "hybrid_source": bool(config.get(_pv_c.CONF_HYBRID_SOURCE_ENABLED)),
         "pv": bool(config.get(_pv_c.CONF_PV_ENABLED)),
         "cooling": bool(config.get(_pv_c.CONF_HEAT_PUMP_MODE_ENTITY)) and not config.get(_pv_c.CONF_NO_COOLING_CIRCUIT),
-        "room_heat_source": bool(config.get(_pv_c.CONF_EXTERNAL_HEAT_ENABLED)) and not any("wood_tank" in e for e in edges),
+        "room_heat_source": bool(_pv_room_source.specs(config)) or (bool(config.get(_pv_c.CONF_EXTERNAL_HEAT_ENABLED)) and not any("wood_tank" in e for e in edges)),
         "lower_zone": p.two_zone_enabled,
         "wood_boiler": any("wood_tank" in e for e in edges),
         "pump_boiler": any("wood_tank" in e for e in edges),
@@ -6696,6 +6700,48 @@ R.check(
         "room_heat_source": ("upper_zone", None),
     },
     str(_pv_hosted),
+)
+
+# #4244 part 2 (roster carry from #4301, item 7f22d122). A room source set by its
+# kind key is the plant's room heat source, beside a wood tank too. A source heating
+# only the lower floor is hosted there while the plant draws that zone.
+def _pv_room_host(config):
+    hosts = [part.get("host") for part in _pv_topo.describe_setup(dict(config))["plant"]["parts"] if part["id"] == "room_heat_source"]
+    return hosts[0] if hosts else None
+
+
+_pv_room_hosts = {
+    label: _pv_room_host(config)
+    for label, config in (
+        ("masonry, minimal", _PV_TOGGLES["masonry heater"]),
+        ("masonry lower, minimal", _PV_TOGGLES["masonry heater, lower zone"]),
+        ("masonry, two tank", {**_pv_two_tank, **_PV_TOGGLES["masonry heater"]}),
+        ("masonry lower, two tank", {**_pv_two_tank, **_PV_TOGGLES["masonry heater, lower zone"]}),
+        ("no source, two tank", _pv_two_tank),
+    )
+}
+R.check(
+    "#4244 part 2: a room source's kind key places the room heat source, at its zone where the plant draws it",
+    _pv_room_hosts == {
+        "masonry, minimal": "upper_zone",
+        "masonry lower, minimal": "upper_zone",
+        "masonry, two tank": "upper_zone",
+        "masonry lower, two tank": "lower_zone",
+        "no source, two tank": None,
+    },
+    str(_pv_room_hosts),
+)
+# Two slots on the zones axis (D12): the source is hosted at the lower zone only when every slot
+# heats it; one upper slot beside a lower one puts it at the upper zone.
+_pv_slot_b = {_pv_c.CONF_ROOM_SOURCE_B_KIND: "stove", _pv_c.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: "sensor.s"}
+_pv_two_slot_hosts = {
+    label: _pv_room_host({**_pv_two_tank, **_PV_TOGGLES["masonry heater, lower zone"], **_pv_slot_b, **b_zone})
+    for label, b_zone in (("b upper", {}), ("b lower", {_pv_c.CONF_ROOM_SOURCE_B_ZONE: "lower"}))
+}
+R.check(
+    "#4244 part 2: two room-source slots, one lower and one upper, host the room heat source at the upper zone; both lower, the lower",
+    _pv_two_slot_hosts == {"b upper": "upper_zone", "b lower": "lower_zone"},
+    str(_pv_two_slot_hosts),
 )
 _pv_templates = {
     layout: _pv_topo.describe_setup({**_pv_two_tank, _pv_c.CONF_TOPOLOGY_LAYOUT: layout})["plant"]["templates"]
