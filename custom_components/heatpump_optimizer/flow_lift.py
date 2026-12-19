@@ -194,7 +194,7 @@ class ChargeOffset:
         try:
             got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
         except (TypeError, ValueError):
-            return
+            pass
         if all(0.0 <= x <= FLOW_SUPPLY_MAX_C for x in got):
             self.samples = got
 
