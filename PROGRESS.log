@@ -1,3 +1,4 @@
 1797664700 INIT r11-rev-4333
 1797664837 CKPT setup ok; merge-tree conflict tests/features_surface.py snapshot bbb625dd3649
 1797665170 CKPT vacuous probe PASS; structure re-derived; mutants running snapshot 1c1da0d77376
+1797666033 DONE blocked 9b06298b merge-conflict tests/features_surface.py; verdict at probe/rev-4333-1cbfa70b 0cbefec0
