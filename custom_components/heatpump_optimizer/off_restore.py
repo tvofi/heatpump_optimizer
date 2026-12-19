@@ -201,8 +201,8 @@ class _Held:
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     #: Keys whose restore is in flight: not restored twice, and not written over.
     busy: set[str] = field(default_factory=set)
-    #: Key -> one event per write in flight on it (:func:`writing`) -> the task that opened it.
-    writing: dict[str, dict[asyncio.Event, asyncio.Task[Any] | None]] = field(default_factory=dict)
+    #: Key -> one event per write in flight on it (:func:`writing`), set as it ends.
+    writing: dict[str, set[asyncio.Event]] = field(default_factory=dict)
     #: Keys an unload deferred (:func:`async_unload`), persisted as ``deferred``.
     deferred: set[str] = field(default_factory=set)
     #: The deferral's timer cancel, its config and the runtime the unload let go of.
@@ -264,17 +264,17 @@ async def writing(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key:
 
     A restore of ``key`` waits until every such block on it has ended, so a
     write armed before the restore lands before the restore's own write, never
-    over it (D1-k1-1). A block opened by the restoring task itself is not
-    waited for: that is the restore's own write.
+    over it (D1-k1-1). Nothing inside a block restores, so no block waits on
+    itself; a release's own writes open one after its restore's wait has passed.
     """
     held = await _armed_record(hass, entry)
     done = asyncio.Event()
-    marks = held.writing.setdefault(key, {})
-    marks[done] = asyncio.current_task()
+    marks = held.writing.setdefault(key, set())
+    marks.add(done)
     try:
         yield
     finally:
-        marks.pop(done, None)
+        marks.discard(done)
         if not marks and held.writing.get(key) is marks:
             held.writing.pop(key)
         done.set()
@@ -287,10 +287,9 @@ async def in_flight(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, ke
 
 
 async def _landed(held: _Held, key: str) -> None:
-    """Wait until no write is in flight on ``key`` but the current task's own."""
-    me = asyncio.current_task()
-    while waits := [ev for ev, task in held.writing.get(key, {}).items() if task is not me]:
-        await waits[0].wait()
+    """Wait until no write is in flight on ``key``."""
+    while marks := held.writing.get(key):
+        await next(iter(marks)).wait()
 
 
 async def async_arm(
