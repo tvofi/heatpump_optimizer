@@ -18097,47 +18097,6 @@ R.check(
     abs(_dec_sched.current_fee(_winter_day) - 0.45) < 1e-9,
     f"fee {_dec_sched.current_fee(_winter_day)}, rules {len(_dec_sched.rules)}",
 )
-# --- #4439: a newline or `;` always separates rules ---------------------------
-# The decimal-comma guard above reads a digit on both sides of a comma. A
-# newline or `;` is never a decimal mark, so a rule ending in a digit and a
-# next line starting with a time ("= 0.07" / "06:00-22:00 = 0.25") is two
-# rules. Corpus: four base+surcharge pairs, each line valid alone, times five
-# line separators; every one must parse to exactly the pair's two rates,
-# pass spec_problem, and price their sum where both apply.
-_nl_pairs = (
-    ("= 0.07", "06:00-22:00 = 0.25", (0.07, 0.25)),
-    ("= 0,23", "07:00-20:00 = 0,10", (0.23, 0.10)),
-    ("Jan = 0.1", "06:00-22:00 = 0.2", (0.1, 0.2)),
-    ("Nov-Mar = 0.05", "06:00-09:00 = 0.4", (0.05, 0.4)),
-)
-_nl_seps = ("\n", "\r\n", ";", "; ", "\n\n")
-_nl_bad = []
-for _nl_a, _nl_b, _nl_want in _nl_pairs:
-    for _nl_sep in _nl_seps:
-        _nl_spec = _nl_a + _nl_sep + _nl_b
-        try:
-            _nl_got = tuple(round(r.rate, 9) for r in _gf.parse_rules(_nl_spec))
-        except _gf.GridFeeError as _nl_err:
-            _nl_got = repr(_nl_err)
-        _nl_problem = _gf.spec_problem(_nl_spec)
-        _nl_fee = _gf.GridFeeSchedule.from_config(
-            {
-                hp_const.CONF_GRID_FEE_MODE: _gf.MODE_RULES,
-                hp_const.CONF_GRID_FEE_RULES: _nl_spec,
-                hp_const.CONF_GRID_FEE_FIXED: 0.0,
-            }
-        ).current_fee(datetime(2026, 1, 15, 7, 0))
-        if (
-            _nl_got != _nl_want
-            or _nl_problem is not None
-            or abs(_nl_fee - sum(_nl_want)) > 1e-9
-        ):
-            _nl_bad.append((_nl_spec, _nl_got, _nl_problem, _nl_fee))
-R.check(
-    "a newline or ';' between rules always separates them (#4439)",
-    not _nl_bad,
-    f"{len(_nl_bad)}/{len(_nl_pairs) * len(_nl_seps)} misparsed: {_nl_bad[:3]!r}",
-)
 # The `== 2` this loop carried from #967 was a snapshot of the catalog that
 # branch was cut against: four invented base+surcharge rows, two rules each.
 # #968 (merged five minutes earlier, b9f31c5) replaced them with two sourced

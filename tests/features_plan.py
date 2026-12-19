@@ -22,6 +22,9 @@ The spans here:
   and placeholder values, through ``price_model``, ``comfort_band`` and
   ``solve_gate`` (with the store's and the pump arbiter's repairs).
 
+- #4439: a newline or ``;`` always separates two ``grid_fee`` rules, so a
+  rate ending in a digit never joins a next line starting with a time.
+
 The span 'R11 seam actuation writes' (#3897) drives each write rail the step
 tick added, at its own branch, through ``pump_arbiter`` and ``freq_control``.
 """
@@ -40,9 +43,11 @@ from harness import FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC
 from profiles import solve_inputs
 
 from heatpump_optimizer import boost as boost_mod
+from heatpump_optimizer import const as _nl_const
 from heatpump_optimizer import duty_legs as _ds_legs
 from heatpump_optimizer import duty_switch as _ds_mod
 from heatpump_optimizer import frost_hold as _ml_frost_hold
+from heatpump_optimizer import grid_fee as _nl_gf
 from heatpump_optimizer import optimizer as _dsp_om
 from heatpump_optimizer import pump_arbiter as _sa_pa
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
@@ -7890,6 +7895,48 @@ R.check(
     f"opt={_pvp_res_hi.pv_self_consumed_kwh}/{_pvp_res_lo.pv_self_consumed_kwh} "
     f"nobuf={_pvp_nb_hi.pv_self_consumed_kwh}/{_pvp_nb_lo.pv_self_consumed_kwh} "
     f"dhw_px={_pvp_dhw_prices_hi[0]}/{_pvp_dhw_prices_lo[0]}",
+)
+
+R.section("#4439: a newline or ';' between grid-fee rules always separates them")
+# parse_rules' decimal-comma guard (#929) reads a digit on both sides of a
+# comma. A newline or `;` is never a decimal mark, so a rule ending in a
+# digit and a next line starting with a time ("= 0.07" / "06:00-22:00 =
+# 0.25") is two rules. Corpus: four base+surcharge pairs, each line valid alone, times five
+# line separators; every one must parse to exactly the pair's two rates,
+# pass spec_problem, and price their sum where both apply.
+_nl_pairs = (
+    ("= 0.07", "06:00-22:00 = 0.25", (0.07, 0.25)),
+    ("= 0,23", "07:00-20:00 = 0,10", (0.23, 0.10)),
+    ("Jan = 0.1", "06:00-22:00 = 0.2", (0.1, 0.2)),
+    ("Nov-Mar = 0.05", "06:00-09:00 = 0.4", (0.05, 0.4)),
+)
+_nl_seps = ("\n", "\r\n", ";", "; ", "\n\n")
+_nl_bad = []
+for _nl_a, _nl_b, _nl_want in _nl_pairs:
+    for _nl_sep in _nl_seps:
+        _nl_spec = _nl_a + _nl_sep + _nl_b
+        try:
+            _nl_got = tuple(round(r.rate, 9) for r in _nl_gf.parse_rules(_nl_spec))
+        except _nl_gf.GridFeeError as _nl_err:
+            _nl_got = repr(_nl_err)
+        _nl_problem = _nl_gf.spec_problem(_nl_spec)
+        _nl_fee = _nl_gf.GridFeeSchedule.from_config(
+            {
+                _nl_const.CONF_GRID_FEE_MODE: _nl_gf.MODE_RULES,
+                _nl_const.CONF_GRID_FEE_RULES: _nl_spec,
+                _nl_const.CONF_GRID_FEE_FIXED: 0.0,
+            }
+        ).current_fee(datetime(2026, 1, 15, 7, 0))
+        if (
+            _nl_got != _nl_want
+            or _nl_problem is not None
+            or abs(_nl_fee - sum(_nl_want)) > 1e-9
+        ):
+            _nl_bad.append((_nl_spec, _nl_got, _nl_problem, _nl_fee))
+R.check(
+    "a newline or ';' between rules always separates them (#4439)",
+    not _nl_bad,
+    f"{len(_nl_bad)}/{len(_nl_pairs) * len(_nl_seps)} misparsed: {_nl_bad[:3]!r}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
