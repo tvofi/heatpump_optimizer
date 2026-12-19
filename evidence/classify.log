@@ -1,0 +1,5 @@
+18:04:54 rc=3 WAIT feac594d306dbf0c94ae9e445fcbe66b5b8e996e pending: gate red: none
+18:06:11 rc=3 WAIT feac594d306dbf0c94ae9e445fcbe66b5b8e996e pending: gate red: none
+18:07:28 rc=3 WAIT feac594d306dbf0c94ae9e445fcbe66b5b8e996e pending: gate red: none
+18:08:45 rc=3 WAIT feac594d306dbf0c94ae9e445fcbe66b5b8e996e pending: gate red: none
+18:10:01 rc=0 GREEN feac594d306dbf0c94ae9e445fcbe66b5b8e996e pending: none red: none
