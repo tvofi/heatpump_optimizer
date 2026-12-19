@@ -1022,21 +1022,24 @@ the wood boiler and its charging pump, the 3-way and 4-way valves and the
 diverter as valve symbols, the pumps, and the house on the right with one
 floor per zone and its radiators or underfloor loop. The drawing is derived
 from your configuration, so it fits any supported installation: a missing
-buffer is drawn as a header pair captioned "no buffer configured", two tanks
+buffer is drawn as one dashed header captioned "no buffer configured", two tanks
 joined by a top and a bottom pipe are drawn joined only when you set that
-plumbing, and anything you have not configured reads "typical plumbing (not
-configured)".
+plumbing, and while any plumbing answer is unset and drawn in its typical
+form the legend adds "typical plumbing (not configured)".
 
 Pipes are coloured by the temperature their sensor reads (grey without one).
-A solid pipe is measured by a flow meter; a dashed pipe is estimated, from
-the heat pump's thermal power, its electrical power and nominal COP, or by
-balancing the flows at each junction. Moving dots show the flow direction and
+A solid pipe is measured by a flow meter; a dashed pipe is estimated: from the heat pump's thermal power, its electrical
+power and nominal COP, by balancing the flows at each junction, or, where
+nothing measures it, from a design flow, the radiators' share of the heat or
+the valve's mixing share. Moving dots show the flow direction and
 speed and stop when nothing flows; with reduced motion turned on in your
 system they stay still. A strip of figures above the plant shows outdoor
 temperature, heat output, the COP right now (only where heat output is not a
 guess), the heat stored above the house return, hot water with its set-point,
 and indoor temperature. A sensor you have not assigned shows "—" and "not
-configured", never a made-up value. On a phone the plant keeps its size and
+configured", never a made-up value; the stored-heat tile is left out without
+a house return sensor or a store with a volume, and the COP tile without an
+electrical power sensor. On a phone the plant keeps its size and
 scrolls sideways.
 
 Administrators also see an **AI setup assistant** section below the diagram:

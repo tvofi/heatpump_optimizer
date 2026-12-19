@@ -1778,9 +1778,8 @@ separate.
 On any layout with a separate hot-water tank (not a combi store), the setup tab
 also asks how that tank is heated: `dhw_exchanger` is `coil` (a coil inside the
 tank, the default) or `jacket` (a jacket around it). It is drawn on the Process
-view and refused while hot water is off or is the combi store. The setup tab
-shows each unanswered answer as its typical value and sends only the answers
-you change, with **Save plumbing**.
+view and refused while hot water is off or is the combi store. The setup tab's Process view shows an administrator each unanswered answer as
+its typical value and sends only the answers you change, with **Save plumbing**.
 
 ---
 

@@ -1013,9 +1013,9 @@ tank while the pump runs: a share of the pump's flow, times how far the pump's
 outlet is above the wood tank. That share is learned from the wood tank's own
 rise on runs with no fire, once five such intervals are in (a buffer
 temperature, a wood-tank probe and the pump's draw are needed); until then it
-is the wood tank's share of the two tanks' volume. The transfer never pushes the
-wood tank past the two tanks' common temperature in one step, and never above
-95 °C; it conserves energy, so the buffer charges more slowly than the pump's
+is the wood tank's share of the two tanks' volume. In one step the transfer never pushes the wood tank past the temperature the
+two tanks would share were the buffer at the pump's outlet temperature, and
+never above 95 °C; it conserves energy, so the buffer charges more slowly than the pump's
 heat alone would say. Heat the pump puts into the wood tank this way is kept apart
 from the fire's: the wood heat the savings book is only the fire's share of what
 the wood tank delivers. An install that leaves the answer unset, or says the
