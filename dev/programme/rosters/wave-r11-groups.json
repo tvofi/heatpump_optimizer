@@ -20543,6 +20543,42 @@
     "stage": "not-started",
     "branch": null
    }
+  },
+  {
+   "group": "R11-ROUNDEND-FRICTION-RCA",
+   "lane": "CORE",
+   "kind": "instrument",
+   "class": "machinery",
+   "severity": "low",
+   "size": "M",
+   "source": "user",
+   "seam": "friction families",
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [],
+   "hot_files": [],
+   "files": [
+    "dev/audit/rca/"
+   ],
+   "brief": "Cut by the orchestrator on 2026-12-19 under mandate 7761231887 for closure plan action A8 (loop card L8: machinery friction is counted by family and analysed once at round end, defect-root-cause.md). One root-cause record per open [policy] recurring friction family (#3922, #3656, #3637, #3313, #3314, #3961, #3369, #3706): named cause, process state (a-d), cost test with numbers and a countermeasure proposal or a recorded refusal; the kill criterion is read first. Records only: no production, instrument or policy file changes; countermeasures go to proposals for round-end triage.",
+   "carry": [],
+   "issues": [],
+   "fixes": [],
+   "resume": {
+    "stage": "in-review",
+    "branch": "handoff/r11-friction-rca-1219"
+   }
   }
  ]
 }
