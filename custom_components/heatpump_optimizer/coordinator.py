@@ -4315,41 +4315,24 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """The user's configured target: never a solve's away setback (D1-s3-04)."""
         return EntryConfig.from_mapping({**self.entry.data, **self.entry.options}).target_temperature
 
-    async def async_set_target_temperature(
-        self, temperature: float, *, override: bool = False
-    ) -> None:
-        """Change the comfort target and persist it across restarts.
+    async def async_set_target_temperature(self, temperature: float, *, override: bool = False) -> None:
+        """Check the target against the comfort band, then persist it in the entry options.
 
-        ``override``: the thermostat's user move, which is also the comfort
-        learner's evidence. It is recorded only once the band accepted the
-        target, and saved BEFORE the options write: that write fires the
-        update listener's reload, which tears this coordinator down without
-        saving its learners, so an override left in memory never reached the
-        successor (#4457).
-
-        Writing it back to the entry options is what makes the change survive
-        a reload; updating only the in-memory optimizer config meant the value
-        silently reverted the next time the entry was reloaded.
-
-        Checked against the comfort band first (v5.1.7). This is a write to the
-        same config entry the options flow guards, and it used to arrive with
-        nothing checking it at all — the thermostat's own slider ran to
-        ``max_temp + 1``, so its top notch stored a target above the ceiling by
-        construction. A band the plan can never satisfy is not rejected
-        downstream, because the bounds are priced rather than fenced; it just
-        plans in permanent violation.
+        The band runs first (v5.1.7): its bounds are priced, not fenced, so a
+        target outside it would plan in permanent violation. The options write
+        reloads the entry, and the reload saves no learner, so a thermostat
+        ``override`` is recorded once the band accepts it and saved before that
+        write (#4457); in memory alone it was gone with this coordinator.
         """
         ctx = getattr(self, "_ctx", self)
-        found = comfort_band.violations(
-            {CONF_TARGET_TEMP: float(temperature)}, ctx._config
-        )
+        found = comfort_band.violations({CONF_TARGET_TEMP: float(temperature)}, ctx._config)
         if found:
             raise ServiceValidationError(
                 comfort_band.describe(found), translation_domain=DOMAIN,
                 translation_key=f"comfort_band_{found[0].variant}",
                 translation_placeholders=comfort_band.numbers(found))
         CoordinatorContext.publish_config(_ctx_of(self), self, target_temp=temperature)
-        if override and ctx._config.comfort_learning_enabled:
+        if override:  # the learner's own gate refuses it with learning off
             self.record_setpoint_override(float(temperature))
             await self._async_save_accuracy()
         self.hass.config_entries.async_update_entry(
