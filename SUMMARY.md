@@ -1,17 +1,20 @@
-STATUS: PARTIAL
+STATUS: FINAL
 # D5 verifier, lens 2 of 3 (V2 independent), R12 pre-intake
 Baseline 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674. Input: r12pre/find/D5-k1 (51), -k2 (45), -k3 (178) = 274 findings.
-Started 2026-12-19 16:21 UTC; this push 2026-12-19 16:32 UTC.
+Started 2026-12-19 16:21 UTC; this push 2026-12-19 16:39 UTC.
 
 Method per finding: finder harness re-run at baseline and under its own perturbation in a detached worktree (both readings quoted in verdicts.jsonl), null control checked, plus an independent measurement written by the verifier against the code (metric definition per row). Verdict: confirm / refute (to the judge) / void (harness does not move under its own perturbation, or cannot run).
 
-Verdicts recorded: 257 of 274; security/privacy findings dropped: 0; not yet verdicted: 17.
-Totals: confirm=251, refute=6
-- k1: confirm=40
-- k2: confirm=39, refute=2
-- k3: confirm=172, refute=4
+Verdicts recorded: 274 of 274; security/privacy findings dropped: 0; not yet verdicted: 0.
+Totals: confirm=268, refute=6
+- k1: confirm=51
+- k2: confirm=43, refute=2
+- k3: confirm=174, refute=4
 
-Not verdicted: D5-k1-41 D5-k1-42 D5-k1-43 D5-k1-44 D5-k1-45 D5-k1-46 D5-k1-47 D5-k1-48 D5-k1-49 D5-k1-50 D5-k1-51 D5-k2-21 D5-k2-22 D5-k2-23 D5-k2-45 D5-k3-177 D5-k3-178
+## Cross-cutting
+- C5 counts depend on the word rule and the sentence splitter. The finder splitters in k3 (c5count.py) split only before an uppercase letter or a quote, and several count bare `--`, `...`, `/`, `+` as words. Each batch's own counter (letter-or-digit words; split at .!? + whitespace) is named in its rows. Named units that fail under it are listed per row; 3 of the 6 refutes (k3-34, k3-130, plus the k3-125 rider) rest on this.
+- The finder branches are missing some files their harnesses name: k3 tmp-c5/cov.json, tmp-c5/pert/entities.py, harnesses/chunks/c7_units.tsv. Those inputs were rebuilt or bypassed as each row records.
+- No void: every finder harness reproduced its stated baseline reading and moved under its own perturbation (k1-13, k3-77 needed double backticks; k3-60 was edited in place).
 
 ## Notes for the judge (per batch)
 - k3-b4: D5-k3-93 refute (sweep.py docstring lists all 7 pinned units code_red reads; finder counted 17 pinned graders repo-wide). k3-110: 2 of 6 named C5 units are 39/37 words (finder splitter joins `# --- section ---` divider into prose).
@@ -20,3 +23,8 @@ Not verdicted: D5-k1-41 D5-k1-42 D5-k1-43 D5-k1-44 D5-k1-45 D5-k1-46 D5-k1-47 D5
 - k3-b3: D5-k3-85 C2 refute (cited DESIGN.md rules 6.4/B3/B11/B13 resolve at origin tag archive/handoff/orch-machinery = 09174d94; finder harness reads only the local clone); its C5 part stands 8/9. k3-83 C2 sub-claim false (gen_table_rev3.py exists at tag archive/handoff/audit-r9-alt), C1 headline holds. k3-77 stated perturbation uses single backticks, file has double; as written it matches nothing. Near-miss C5 units (39-40 words, finder counts `--`/`...` as words or misses lowercase-led sentence): k3-73, 82, 83, 84, 85.
 - k3-b1: 30 confirm. Named C5 units failing only under a letter-or-digit word rule (41-42 tokens incl. dashes): defrost.py L84, L623 (k3-15); dhw_learning.py L711 (k3-18); draw_range.py L102 (k3-24); dhw_planner.py L125 (k3-19). k3-16 is also a behaviour defect (two-integration device labels both roles tuya_local while tuya_local resolves {}). k3-7/8/9: ADR numbers resolve only to one-line roster summaries, no tracked decision text.
 - k1-b1: 26 confirm. k1-13 stated perturbation omits double backticks (applied with them, moves). k1-2 part 3 (wood-tank rows) weaker: the Wood furnace row states it hides the probes; parts 1-2 hold. k1-18: 8 issue keys counted vs finder's 9, both above the stated three.
+- k2-b2: D5-k2-43 refute (all 5 how-it-works figures state a measured basis with a unit, as the doc's own promise at how-it-works.md:9-11 asks; no unresolved path; residual is a C5 undefined reference for Savings %). k2-28 is also a code defect (--grace-hours parsed, never passed to Tick). k2-44 harness counts 29 sentences inside table cells it says it excludes (200 vs 229; verifier splitter 197). k2-40 cited :108 is at :110; k2-43 cited :105 at :106. k2-38 ecl110.md is a deliberate Moved stub (55b537cf5f), no broken link.
+- k3-b6: 28 confirm. k3-172..176 harness arg `--only harnesses/chunks/c7_units.tsv` is absent from the finder branch; run whole-file, counts matched, perturbation moved. Null controls of k3-167/168 NOT re-run (finder number taken; gap). C5 named-unit lists overstated under the letter-or-digit word rule: 153 (5/9), 154 (14/16), 155 (31/32), 156 (3/5), 157 (54 vs 61), 162 (11/13), 166 (10/14), 167 (30/35), 172 (3/4). k3-177 harness 14 vs claim 15.
+- k2-b1: D5-k2-18 refute (comment sits on a summer test setup with no room temperature; model gives tank_room_temp=buffer_room_temp=20.0, so "fixed 20 °C" is true of the test). k2-10: statement R3 is a harness false positive (config_flow.py:347-353 imports grid_fee in a multi-line `from . import (...)`); 5 of 6 hold. k2-1: eight unresolved names over seven files (finder says seven). k2-23 undercounts (bus.sh:2219-2221, :2225 repeat the stale claim). Null-control files of k2-9, 10, 15, 19 not re-run by the batch agent (see re-run below).
+- Null-control re-runs by the lens-2 seat itself: k2-9 holds (c2_all.sh lists 13 unresolved rows, none in dst_checks/debug_collect/coverage_ratchet/deployment_shape/cycle_lane/comment_ratchet/derive_closures.sh/dom_stub.mjs); k2-15 holds (git show at dc0facbae7/7544061f puts `def wood_mean_temperature(` at external_heat.py:79 and :47, and the two_tank_modelled read at coordinator.py:6586); k2-19 holds (features_cycle.py and features_dhw.py each have 1 R.section); k3-167 holds (c2paths.py over tests/typing_ruler.py prints 0); k3-168 holds (stress.py:328 "STAYS AT 3.0", default "3.0" at :355). k2-10's all-corrected copy not rebuilt; its six single-statement edits each move the count by one.
+- k1-b2: 25 confirm. k1-29: cited tools/audit/round3/D2/window_size_sweep.py does not resolve, but the file is tracked at dev/audit/rounds/round3/D2/window_size_sweep.py (finder's "no file of that name exists" is false; its fix target is wrong). k1-28: the false identity occurs only for a floor <= 0.1 kW (code's strict `>`). k1-51: 9 of 10 units hold; L222 first sentence is exactly 40 words. k1-34 bundles 13 sub-findings (each harness moved by 1). Ledger-only extras in k1-39 and k1-44 not re-checked.
