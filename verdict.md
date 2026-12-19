@@ -1,0 +1,18 @@
+Fix review: merge 3b975923fabf980c0f27c13ce89fa40fe84353ca
+
+bus-nonce: f02a7cbec19d263325a474771ef9c85b
+
+Round: second. This is a delta review against the round-1 verdict probe/rev-4332-385bb765 (blocked at c61608198765ebd96a7cc877d91595376959d3d8, mutation-vacuous: M4, M5, M9, M10).
+
+## Findings
+
+- Note: harness-platform: the late-descendant checks in tests/entities.py, the one-lane check and the new four-lane check, call `coverage_tree.sh`'s `wait_descendants`. That function scans `/proc` and returns 0 off Linux, so on macOS both checks FAIL on the unmutated head (`rc 0, coverage.json True`). This is not a guard. The one-lane check's "left descendants still running" assertion already behaved this way at c6160819. CI runs Linux, and the CI gate and ciproxy are both green. Carry: dismissed: Linux-only by the instrument's own stated design (gate-scoping.md), and CI is the authority
+- Note: harness-builder: the mutants were run with a reviewer-built harness, not a finder's. The round-1 slice ended before the late-descendant block, so I extended it to the "# The recorded budget" anchor. On macOS I also added a shim (ev/macshim.py) that replaces only `wait_descendants`' `/proc` environ scan with the stub's own late-writer marker. The timeout, the message, `return 1` and every caller are the head's. The body discloses the same slice gap and the fixer's companion slice. Carry: dismissed: disclosed here; the instrument lives in ev/
+
+## Evidence
+
+- RESULT: delta. ebabef2cb4 (c6160819 plus one commit) changes only tests/entities.py, by +64/-8: a walls.tsv check, a four-lane late-refusal check with a null control, and an rc assertion on the one-lane refused run. No production or instrument line changed. c63c4430 and 3b975923 are merges: the branch's 6 files at the head differ from ebabef2 only by main's own content (ev/delta-stat.txt). No `custom_components/` delta, so the review does not widen.
+- RESULT: the unmutated head plus the shim passes all 6 slice checks. With the mutants applied, M4, M5, M9 and M10 are all KILLED. M4 and M5 fail "the coverage stage's per/walls.tsv times every measured script and carries each reused script's base wall". M9 and M10 fail "under four lanes a lane's refused script fails the coverage stage before it writes coverage.json" (`bound 0: rc 0, coverage.json True`). The round-1 survivors are resolved. The earlier mutants M1, M2, M3, M7 and M8 are still KILLED (ev/mutants.txt).
+- RESULT: the body's figures are consistent with the head. Its 2351 s / 1065 s at 46536c96 and the sha1s match the machinery_budgets.json exemption entry and dev/audit/rounds/round11/evidence/4332-ci-time.md. Its mutation-proof claims match my re-run. The 13:03Z body says `3b975923fabf980c0f27c13ce89fa40fe84353ca` is the head, the same as the PR's live headRefOid. Not re-derived: the ci_time walls, which take about an hour of two-instrument runs.
+- RESULT: `node tools/policy/policy_lint.mjs --pr-body` on the live body prints `PR-BODY: 0 error(s)`, rc 0 (ev/policy_lint.txt). `git merge-tree --write-tree origin/main 3b975923fabf980c0f27c13ce89fa40fe84353ca` exits 0 (ev/merge-tree.txt). VERSION, the manifest and RELEASE_NOTES.md are untouched in the three-dot diff. dev/governance/roles/ shows no change between the merge base and origin/main.
+- RESULT: CI. `merge_train.py classify --pr 4332` prints `GREEN 3b975923fabf980c0f27c13ce89fa40fe84353ca pending: none red: none`, rc 0 (ev/classify.txt). ciproxy/4332-3b975923 RESULT.md reads `VERDICT: PASS` with run.sh `MODE: FULL` rc 0 at target 3b975923fabf980c0f27c13ce89fa40fe84353ca (ev/ciproxy-RESULT.md).
