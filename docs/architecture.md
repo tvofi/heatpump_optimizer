@@ -194,6 +194,8 @@ custom_components/heatpump_optimizer/
 ├── valve_store.py        # The store behind the valve: circuit draw, charge, a priced source's lift
 ├── topology.py           # One description of the configured system, shared by
 │                         #   every picture of it
+├── setup_slots.py        # Every optional entity role a setup picture may show:
+│                         #   place, label, domains; the assign service's list
 ├── process_plant.py      # The plant as parts, ports and pipes: the process
 │                         #   view's vocabulary, published by describe_setup
 ├── pump_schedule.py      # Hot-water circulation and space pump windows
@@ -435,7 +437,7 @@ says `requires-python = ">=3.13.2"`, still inside the declared Python 3.13.
 away from the measurement.
 
 One consequence: config-flow `section()` grouping was rejected in part because
-the floor predated it. Since the 2025.2.0 floor that objection is gone. The compatibility
+the floor predated it. Since the 2025.2.0 floor, and so under the current 2025.6.0 one, that objection is gone. The compatibility
 shims written for older releases are left in place — removing them is a
 separate change.
 

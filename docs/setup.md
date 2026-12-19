@@ -20,7 +20,7 @@ and the options pages you return to later — see
 - [Adding the integration](#adding-the-integration)
 - [Screen 1 · Price source and weather](#screen-1--price-source-and-weather)
 - [Screen 2 · Optional sensors](#screen-2--optional-sensors)
-- [The choice: three ways to finish](#the-choice-three-ways-to-finish)
+- [The choice: how to finish](#the-choice-how-to-finish)
 - [Quick setup (recommended)](#quick-setup-recommended)
 - [Continue setup — the full wizard](#continue-setup--the-full-wizard)
 - [Finish setup now](#finish-setup-now)
@@ -160,14 +160,14 @@ tank probes, and the pump's mode, defrost, online and fault signals. The
 indoor temperature sensor is the one worth finding first: without it the
 optimizer trusts its own model of the room, which drifts over time.
 
-## The choice: three ways to finish
+## The choice: how to finish
 
 After the two required screens the flow asks **Finish setup now?** — a menu
 with up to five answers (Quick setup and both AI setup assistant entries are
 offered only until the house has been described, and the AI Task entry only when
 an AI Task entity can generate data):
 
-![The finish-setup menu: Quick setup (recommended), Continue setup, Finish setup now](img/setup/03-menu.png)
+![The finish-setup menu: Quick setup (recommended), AI setup assistant, AI setup assistant with an AI Task entity, Continue setup, Finish setup now](img/setup/03-menu.png)
 
 *Every answer ends with a working entry; the AI setup assistant pre-fills Quick setup first.*
 
@@ -268,7 +268,11 @@ where nothing is published, from the entity names — so check each before
 keeping it. The page itself says which is which: any role it filled from a
 name is listed under the form, as `role → friendly name (entity id)`, so a
 name-matched suggestion can be checked against the entity you recognise.
-The fields are the pump's own settings:
+Which fields appear depends on what the entities can answer: a device can also
+suggest the compressor frequency sensor and the pump's fault alarm, and the
+Modbus register package can also suggest hot-water windows and temperatures,
+the legionella settings, the night-mode schedule and maximum power. The usual
+six are the pump's own settings:
 
 | Field | What it fills |
 |---|---|
