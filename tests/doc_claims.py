@@ -485,8 +485,11 @@ def check_initial_setup_menu() -> None:
     )
     import asyncio
 
-    from harness import FakeHass
+    from datetime import timedelta
+
+    from harness import FakeHass, FakeState
     from heatpump_optimizer import config_flow, const
+    from homeassistant.util import dt as dt_util
 
     text = DOCS["configuration.md"]
     section = _section(text, "## Initial setup", "\n## ", "configuration.md")
@@ -496,6 +499,10 @@ def check_initial_setup_menu() -> None:
     async def _first_two_screens():
         flow = config_flow.HeatPumpOptimizerConfigFlow()
         flow.hass = FakeHass()
+        # The price entity is read before it is accepted (#4463): one series.
+        hour = dt_util.now().replace(minute=0, second=0, microsecond=0)
+        rows = [{"start": (hour + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]
+        flow.hass.states.set("sensor.nordpool", FakeState("0.5", attributes={"raw_today": rows}))
         first = await flow.async_step_user(
             {
                 "name": "Heat Pump Optimizer",
