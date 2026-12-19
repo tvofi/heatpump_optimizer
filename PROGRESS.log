@@ -24,3 +24,4 @@
 1797694392 HB alive
 1797694997 HB alive
 1797695120 CKPT handoff code ref pushed af0444be; body_push next snapshot 74c5e602c84b
+1797695366 DONE returned: handoff/r11-owner-two-tank-coupling-cop-p3-rm-1219 af0444be + body 4123053b; closures arm repaired, prepr rc=0
