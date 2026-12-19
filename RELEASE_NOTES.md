@@ -1,3 +1,13 @@
+## v10.4.20
+
+**Patch stamp: 1 merge since v10.4.19: the space circulation pump and the power guard follow a delivered holiday or away setback (`#4354`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4354 While a holiday or away setback is delivered, the space circulation pump rule and the power-guard floor hold compare the house against the setback floor instead of the configured minimum, so a night planned down to the setback no longer keeps the pump on or releases the power guard; with no setback in force both behave as before, and the frost rail still turns the pump on at freezing outdoor temperatures (`R11-SETBACK-RUNTIME-RAILS`).
+
 ## v10.4.19
 
 **Patch stamp: 1 merge since v10.4.18: the AI setup assistant answers visibly again (`#4352`).**
