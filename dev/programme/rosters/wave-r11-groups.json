@@ -3046,7 +3046,7 @@
     "Moved from R11-OUTSIDE-HONEST-DHW-RUNS carry 3 (0-based at roster 931b10aa78) by the plan-repair seat 2026-11-30 (mandate 6893738184): no live receivable owner on the candidate stage seam (R11-OUTSIDE-HONEST-STARTS-RUNS-P2 and -P3 are done; design/R11-OUTSIDE-HONEST-DHW-RUNS Decisions: a group of their own on that seam, design first, first step the measurement); a new part group is owed. Text verbatim:\n\nFrom r11-outside-honest-dhw-runs, body item b2ce461c: The settle and the unengaged combi double heating are not built (the note's routing: a group of their own on the candidate stage's seam). `combi` arm: after B the engaged combi fixture ships no combined step under the floor; the unengaged one ships 1, as the base does. Carry: R11-OUTSIDE-HONEST-DHW-RUNS (decision: orchestrator, the note's Decisions routed) (items b2ce461c) [moved: R11-DHW-CANDIDATE-STAGE]",
     "Moved from R11-OUTSIDE-HONEST-DHW-RUNS carry 4 (0-based at roster 931b10aa78) by the plan-repair seat 2026-11-30 (mandate 6893738184): owner decision owed (design/R11-OUTSIDE-HONEST-DHW-RUNS Decisions: decision owner, the clamped tail after test 7 figures); no live group holds it. Text verbatim:\n\nFrom r11-outside-honest-dhw-runs, body item d364f59d: The clamped tail, test 7's figures (`tail` arm): the start count of the combined draw is the same with the tail allowed and refused on all three installs and the combi fixture, so it saves no start there. Carry: R11-OUTSIDE-HONEST-DHW-RUNS (decision: owner, the note's Decisions routed) (items d364f59d) [moved: R11-DHW-CANDIDATE-STAGE]",
     "Split from R11-CLOSEOUT-CLEANUP carry 7 (0-based at roster dc7849173d), items (5) and (6), closeout work, by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184); the other items went to the groups that carry's own dismissal names. Item verbatim:\n\n(5) PR 3608, item 595a0eab: dev/programme/HANDOVER.md carries running-session state that writing-for-agents.md keeps on the record issue, and a quoted ruling to confirm. (6) PR 3690, items 48e005c9 and abc1a7ec: the evaluation's D16 escape-row count and the round-start card record owe a correction in the next evaluation revision. Re-measure each at your own base; drop what main already answers.",
-    "Added by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184): the class issues this group holds for the round's closeout, every group that held a finding of each being merged or this group: #3744, #3748, #3749, #3756, #3757, #3758, #3761, #3762, #3764, #3768, #3770, #3771, #3774, #3777, #3783, #3784, #3785, #3787, #3788, #3789, #3790, #3794, #3796, #3800. For each, at main: run the enumerator its issue body names (most live on handoff/audit-r11-register, not on main; run them from that ref against a main checkout), with the controls the body names. A class reading 0 with its controls holding closes once its root-cause record exists where the body says RCA: owed (dev/governance/rules/defect-root-cause.md); a class reading above 0 routes each residual instance to the live group of its seam, or to a new group of this round, never to round 12. The code each issue's groups delivered is in their merged pull requests (3897 for the actuation classes, 3930 and 4005 for the input classes, 3736 for 3771 and 3785). Carry: R11-CLOSEOUT-CLEANUP",
+    "Added by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184): the class issues this group holds for the round's closeout, every group that held a finding of each being merged or this group: #3744, #3748, #3749, #3756, #3757, #3758, #3761, #3762, #3764, #3768, #3770, #3771, #3774, #3777, #3783, #3784, #3785, #3787, #3788, #3789, #3790, #3794, #3796, #3800. For each, at main: run the enumerator its issue body names (most live on handoff/audit-r11-register, not on main; run them from that ref against a main checkout), with the controls the body names. A class reading 0 with its controls holding closes once its root-cause record exists where the body says RCA: owed (dev/governance/rules/defect-root-cause.md); a class reading above 0 routes each residual instance to the live group of its seam, or to a new group of this round, never to round 12. The code each issue's groups delivered is in their merged pull requests (3897 for the actuation classes, 3930 and 4005 for the input classes, 3736 for 3771 and 3785). Carry: R11-CLOSEOUT-CLEANUP [moved: R11-CLASS-RATCHET]",
     "Moved from R11-INTAKE-R10-RESIDUE carry 141 (0-based, round-11 roster on handoff/audit-r10-roster): that carry is marked moved to this group but no copy was ever appended here (carry census 2026-11-21). Text, from r10-closure-record-2, body item 1cb52cd3: tools/audit/seat/prune_refs.py `tip_ages` reads a whole batch of tips per one `git log --no-walk=unsorted` call, which exits 128 and prints nothing when any one sha is missing from the checkout, so one unfetched tip leaves its whole batch unread and every ref in it is kept as a young tip; the closeout's dry pass then hides bare citations from its in-main step. Cure used in round 10: fetch every head before each dry pass. The fix reads ages per sha, or drops the missing shas before the batch call, with a self-test arm holding one missing sha; null control: a batch with every sha present reads the same ages as before. Re-measure at your merge base before the apply run. Carry: R11-CLOSEOUT-CLEANUP (items 1cb52cd3) [implemented: 66464081]",
     "Moved from R11-PRE-MACHINERY-LIMITER carry 13 (0-based, round-11 roster on handoff/audit-r10-roster): that carry is marked moved to this group but no copy was ever appended here, and the limiter merged without it (carry census 2026-11-21). Round-end triage ruling P793 (ACCEPT; dev/programme/triage/r10-round-end.md#P793), homed by tvofi 2026-11-15: the closure runbook scripts get a safe default for their orch-root argument, so a script run without it refuses rather than acting on another session's state directory. At origin/main the closeout instrument tools/audit/seat/closeout.py still defaults --orch-root to the operator's home state directory instead of refusing. Build only that default and its refusal before this group's apply run, with a null control: a run that names the root behaves as before. Re-measure at your own base which scripts take the argument. Carry: R11-CLOSEOUT-CLEANUP [implemented: 66464081]",
     "From r11-carry-merge-train-p2, body item 70f7e7b6: Carry 0's benchmark run, which now has its recorder: on the host holding the train log, `merge_train.py green-at <file> <the window's merged PRs>` and then `merge_throughput.py flow --bench-green <file> --bench-since .. --train-log ..`. Per the design it runs once over round 11's window, and its result is triaged at round end. It reads only where the train log lives (ruling C9). Carry: R11-CLOSEOUT-CLEANUP (items 70f7e7b6)",
@@ -20497,6 +20497,47 @@
     "stage": "not-started",
     "branch": null,
     "note": "overlap admitted (R11-OWNER-ROLE-SLOT-PICKERS-P2): P2 handed off at 817cc9d6 (test pin only, no production file touched) and opens as its own PR; P3 nests above it on the same seam"
+   }
+  },
+  {
+   "group": "R11-CLASS-RATCHET",
+   "lane": "CORE",
+   "kind": "instrument",
+   "class": "production",
+   "severity": "low",
+   "size": "M",
+   "source": "user",
+   "seam": "audit classes",
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [],
+   "hot_files": [],
+   "files": [
+    "tools/audit/classes/",
+    "tests/class_ratchet.py",
+    "dev/audit/config/class_ratchet.json",
+    "dev/audit/bugclasses.json"
+   ],
+   "brief": "Cut by the orchestrator on 2026-12-19 under mandate 7761231887 and the owner's order of 13:18Z to close round 11 today with reasonably safe workarounds, as a recorded deviation from carry 21's routing: R11-CLOSEOUT-CLEANUP is carries-open and cannot build. The round-11 class issues of carry 21 (moved here) are measured at main by stand-in enumerators recovered from local sweep refs (the orchestrator's local measurement report of 2026-12-19): 13 read above 0, 1 reads 0, 10 have no runnable enumerator. Land each class's enumerator in the tree with its null control and perturbation, void a class whose harness does not move under its own perturbation (judge.md), and freeze each live count as a one-sided ratchet CI refuses to grow: the ratchet is the class barrier, the residual seams it holds are listed by name. Rebuild a missing enumerator from its sweep document where that document states it; where it cannot be rebuilt, say so for an owner ruling. Never touch production code.",
+   "carry": [
+    "Added by the round-11 recut of 2026-12-02 (architect-planner seat, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12; mandate 6893738184): the class issues this group holds for the round's closeout, every group that held a finding of each being merged or this group: #3744, #3748, #3749, #3756, #3757, #3758, #3761, #3762, #3764, #3768, #3770, #3771, #3774, #3777, #3783, #3784, #3785, #3787, #3788, #3789, #3790, #3794, #3796, #3800. For each, at main: run the enumerator its issue body names (most live on handoff/audit-r11-register, not on main; run them from that ref against a main checkout), with the controls the body names. A class reading 0 with its controls holding closes once its root-cause record exists where the body says RCA: owed (dev/governance/rules/defect-root-cause.md); a class reading above 0 routes each residual instance to the live group of its seam, or to a new group of this round, never to round 12. The code each issue's groups delivered is in their merged pull requests (3897 for the actuation classes, 3930 and 4005 for the input classes, 3736 for 3771 and 3785). Carry: R11-CLOSEOUT-CLEANUP"
+   ],
+   "issues": [],
+   "fixes": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": null
    }
   }
  ]
