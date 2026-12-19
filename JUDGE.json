@@ -1,0 +1,16 @@
+{
+  "dimension": "D15",
+  "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+  "inputs": {
+    "find/D15-k1": "c974552601bcc55865430f89381cd47b87532e68",
+    "find/D15-k2": "c56ebb12ae34875829068a41f5e2484a43ad8983",
+    "find/D15-k3": "061599d7d3b2397a2e4d52477e9ac916065df71f",
+    "verify/D15-L1": "878a24f9489eaf205318d3e2dec814e17035726c",
+    "verify/D15-L2": "c7b25a5bc9d50bc9857358d2ea6aba4b20a1af25",
+    "verify/D15-L3": "a31fe9ffbbb2bfc07109d0ed459d8ef9c360ec19"
+  },
+  "findings": [],
+  "rulings": {},
+  "counts": {"received": 0, "real": 0, "void": 0, "duplicate": 0, "security_privacy_dropped": 0, "issues": 0},
+  "note": "All three finder slices hold 0 findings (findings.jsonl 0 bytes each) and all three verifier lenses hold 0 verdicts. Universe re-measured at baseline: tools/audit/enumerate.py d15-installs prints install-1 2026-10-14 (rc 0); no real diagnostics bundle is present on this box (/mnt/attach and /mnt/user-data/uploads empty; filesystem search finds none), so D15.md admits no finding. Synthetic-only leads carry no harness and are not ruled."
+}
