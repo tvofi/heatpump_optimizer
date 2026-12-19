@@ -117,6 +117,7 @@ from heatpump_optimizer import (
     mixing_valve,
     sensor,
     settings_index,
+    setup_slots,
     topology,
 )
 from golden import (  # noqa: E402
@@ -8371,12 +8372,12 @@ for _key in _PUMP_PAGE_KEYS:
 for _key in _SIGNAL_KEYS + _PUMP_TEMP_KEYS:
     R.check(
         f"{_key} is a topology slot, so the card and the service agree",
-        _key in topology.ASSIGNABLE_KEYS,
+        _key in setup_slots.ASSIGNABLE_KEYS,
     )
     R.check(
         f"the picker for {_key} offers exactly its slot's domains",
         _pump_fields[_key] is not None
-        and _pump_domains(_key) == list(topology.ASSIGNABLE_KEYS[_key]),
+        and _pump_domains(_key) == list(setup_slots.ASSIGNABLE_KEYS[_key]),
         "one list, or the diagram offers what the service would refuse",
     )
 # The three flags have no slot to agree with; their pickers still come from
@@ -8384,13 +8385,13 @@ for _key in _SIGNAL_KEYS + _PUMP_TEMP_KEYS:
 for _key in _PUMP_ONLY_KEYS:
     R.check(
         f"{_key} is not a card slot",
-        _key not in topology.ASSIGNABLE_KEYS,
+        _key not in setup_slots.ASSIGNABLE_KEYS,
         "the unpublished register below names why",
     )
     R.check(
         f"the picker for {_key} offers the shared flag domains",
-        _pump_domains(_key) == list(topology.FLAG_DOMAINS),
-        f"{_pump_domains(_key)} against {list(topology.FLAG_DOMAINS)} -- one "
+        _pump_domains(_key) == list(setup_slots.FLAG_DOMAINS),
+        f"{_pump_domains(_key)} against {list(setup_slots.FLAG_DOMAINS)} -- one "
         "tuple, not a second spelling of it",
     )
 # The two water slots owe the same "not a card slot", plus the one thing a
@@ -8419,8 +8420,8 @@ R.check(
 )
 R.check(
     "and the flag-domain tuple really is the one the card slots use",
-    list(topology.ASSIGNABLE_KEYS[const.CONF_HEAT_PUMP_FAULT_ENTITY])
-    == list(topology.FLAG_DOMAINS),
+    list(setup_slots.ASSIGNABLE_KEYS[const.CONF_HEAT_PUMP_FAULT_ENTITY])
+    == list(setup_slots.FLAG_DOMAINS),
     "the null control for the check above: if FLAG_DOMAINS were a private "
     "copy, comparing against it would prove nothing",
 )
@@ -8479,28 +8480,28 @@ R.check(
     "the role census sees both rules' members",
     const.CONF_COMPRESSOR_FREQ_SENSOR in _role_pickers
     and const.CONF_AWAY_RETURN_ENTITY in _role_consts
-    and len(_role_pickers) > len(topology.ASSIGNABLE_KEYS),
+    and len(_role_pickers) > len(setup_slots.ASSIGNABLE_KEYS),
     "the census's own precondition: a rule that returned nothing would make "
     "every check below vacuous",
 )
 R.check(
     "every optional entity role is a setup slot or deliberately unpublished",
-    _roles == set(topology.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES),
-    f"unplaced: {sorted(_roles - set(topology.ASSIGNABLE_KEYS) - set(_UNPUBLISHED_ROLES))}; "
-    f"stale: {sorted((set(topology.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES)) - _roles)}",
+    _roles == set(setup_slots.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES),
+    f"unplaced: {sorted(_roles - set(setup_slots.ASSIGNABLE_KEYS) - set(_UNPUBLISHED_ROLES))}; "
+    f"stale: {sorted((set(setup_slots.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES)) - _roles)}",
 )
 R.check(
     "no role is both a slot and listed as unpublished",
-    not (set(topology.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES)),
-    f"{sorted(set(topology.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES))}",
+    not (set(setup_slots.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES)),
+    f"{sorted(set(setup_slots.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES))}",
 )
 R.check(
     "every slot's options picker reads the slot's own domains or a narrower set",
     all(
         set(row.widget.config["filter"][0]["domain"])
-        <= set(topology.ASSIGNABLE_KEYS[row.key])
+        <= set(setup_slots.ASSIGNABLE_KEYS[row.key])
         for row in config_flow._OPTION_FIELDS
-        if row.key in topology.ASSIGNABLE_KEYS
+        if row.key in setup_slots.ASSIGNABLE_KEYS
         and isinstance(row.widget, config_flow.selector.EntitySelector)
     ),
     "a picker offering a domain the assign service refuses is two lists",
@@ -8594,7 +8595,7 @@ _ADDED_SLOT_KEYS = (
 )
 R.check(
     "every added slot key is a slot",
-    set(_ADDED_SLOT_KEYS) <= set(topology.ASSIGNABLE_KEYS)
+    set(_ADDED_SLOT_KEYS) <= set(setup_slots.ASSIGNABLE_KEYS)
     and len(set(_ADDED_SLOT_KEYS)) == len(_ADDED_SLOT_KEYS),
 )
 _d12_cells = list(itertools.product(
@@ -8636,7 +8637,7 @@ for _tz, _dhw, _vm, _wood, _buf, _emit, _coil in _d12_cells:
             _d12_bad.append(f"{_cell}: {_key} shown={bool(_got)} want={_want}")
         elif _got and (
             _got[0]["entity"] is not None
-            or _got[0]["domains"] != list(topology.ASSIGNABLE_KEYS[_key])
+            or _got[0]["domains"] != list(setup_slots.ASSIGNABLE_KEYS[_key])
             or _got[0]["place"] != _place
         ):
             _d12_bad.append(f"{_cell}: {_key} published {_got[0]}")
@@ -8827,7 +8828,7 @@ for _key in (const.CONF_DHW_DISINFECTION_SWITCH_ENTITY, const.CONF_DHW_DISINFECT
     )
     R.check(
         f"{_key} is options-only, not a card slot",
-        _key not in topology.ASSIGNABLE_KEYS,
+        _key not in setup_slots.ASSIGNABLE_KEYS,
     )
 R.check(
     "the disinfection switch can be cleared again once set",
