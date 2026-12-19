@@ -1473,11 +1473,9 @@ def ran_kw(inp: ArbiterInputs) -> float:
 
 
 def _leased(inp: ArbiterInputs, held: ArbiterState, served: str | None, now: datetime) -> str | None:
-    """``served``, or ``None`` once a hot-water-only stretch outlives its lease (:func:`_lapsed`).
+    """``served`` (:func:`_served`'s duty: a both step's hot-water leg counts), or ``None`` past the lease (:func:`_lapsed`).
 
-    ``served`` is the duty the pass serves (:func:`_served`), so the hot-water
-    leg of a both step counts as hot water only, as the pump runs it. An idle
-    step keeps whatever mode is on the pump, so it keeps counting.
+    An idle step keeps whatever mode is on the pump, so it keeps counting.
     """
     if served != "dhw" and (served != "idle" or held.dhw_since is None):
         held.dhw_since = None
@@ -1487,11 +1485,10 @@ def _leased(inp: ArbiterInputs, held: ArbiterState, served: str | None, now: dat
 
 
 def _lapsed(inp: ArbiterInputs, held: ArbiterState, now: datetime) -> bool:
-    """Whether the hot-water-only stretch :func:`_leased` counts has outlived its lease, the room under the plan."""
+    """Whether :func:`_leased`'s hot-water-only stretch has outlived its lease, the room under the plan."""
     if held.dhw_since is None:
         return False
-    cold = float(inp.state.outdoor_temperature) < COLD_RAIL_C
-    cap = COLD_LEASE_MINUTES if cold else LEASE_MINUTES
+    cap = COLD_LEASE_MINUTES if float(inp.state.outdoor_temperature) < COLD_RAIL_C else LEASE_MINUTES
     return now - held.dhw_since > timedelta(minutes=cap) and _below_plan(inp, inp.plan, now)
 
 
@@ -1901,7 +1898,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
             await _persist(coord)
         if inp.mode == MODE_OFF:
             return
-    duty = _step_duty(coord, held, inp, now)
+    duty = _step_duty(coord, inp, now)
     closed = _observe(held, inp, _ledger_duty(held, inp, duty, now), now, faulted)
     await _save_closed_row(held, coord.hass, coord.entry, closed)
     await duty_switch.note_pass(duty_switch.record_for(coord), now, _switch_context(boost.held_for(coord), held, inp, now))
@@ -1933,24 +1930,23 @@ def _fault_stands(hass: Any, held: ArbiterState, faulted: bool) -> bool:
     return faulted
 
 
-def _step_duty(coord: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime) -> str | None:
+def _step_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
     """The step's duty after the block: what :func:`_served` splits and leases."""
     return _without_block(coord, _planned_duty(coord, inp, now), now)
 
 
 def _ledger_duty(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
-    """The step's ``duty`` as the ledger plans it: a hot-water-only or idle step past
-    its lease is the baseline (``None``) that :func:`_served` writes for it."""
+    """``duty`` as the ledger plans it: a hot-water or idle step past its lease is the baseline (``None``)."""
     return None if duty in ("dhw", "idle") and _lapsed(inp, held, now) else duty
 
 
 def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
     """The duty this pass serves: a both step's share, its block dropped again; a frost
-    hold is space past any block (it protects the unit); a sweep's hot-water stand-down keeps ``duty`` (#3859).
-    The hot-water lease (:func:`_leased`, which this advances) runs on that served duty."""
+    hold is space past any block (it protects the unit); a sweep's hot-water stand-down keeps ``duty`` (#3859);
+    the hot-water lease (:func:`_leased`) runs on that served duty, its expiry blocked again."""
     held = state_for(coord)
-    return _leased(inp, held, "space" if held.frost_holding else _without_block(
-        coord, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now), now)
+    return _leased(inp, held, "space", now) if held.frost_holding else _without_block(coord, _leased(
+        inp, held, _without_block(coord, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now), now), now)
 
 
 async def _lead_mode(coord: Any, on: bool) -> None:
@@ -1971,7 +1967,7 @@ async def _lead_mode(coord: Any, on: bool) -> None:
         inp = coord.arbiter_inputs()
         if inp.entry_released or inp.mode == MODE_OFF or not _pump_off(inp, held) or fault_hold.held(coord.entry):
             return
-        duty = _step_duty(coord, held, inp, now)
+        duty = _step_duty(coord, inp, now)
         # A select moved while off drops the record; an unreadable one keeps it (D16-s2-03).
         observed, recorded = _observed(inp, "mode"), held.written.get("mode")
         if observed is not None and recorded is not None and _differs("mode", observed, recorded[0]):
@@ -2246,8 +2242,7 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
     degC), so nothing is compared or written until it is on again; then a
     reset that is still there is rewritten like any other difference, and
     never adopted as a person's edit: the space reading before the next
-    write is forgotten here (:func:`_edited`), and so is the hot-water lease
-    (:func:`_leased`): a pump switched off serves no hot water.
+    write is forgotten here (:func:`_edited`), and the hot-water lease with it.
     """
     off = getattr(supply_switch(inp), "state", None) == "off"
     held.space_before = None if off else held.space_before
