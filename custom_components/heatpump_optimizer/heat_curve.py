@@ -99,8 +99,8 @@ class HeatCurveState:
     misses: int = 0
     #: Monotonic stamps of the writes in the last 24 h (W4).
     writes: deque[float] = field(default_factory=deque)
-    #: Whether the last service call of either kind's arm raised; :func:`publish`
-    #: clears it before the arm runs, so it reads this publish's send alone.
+    #: Set when a service call of either kind's arm raised; :func:`publish`
+    #: takes and clears it after the arm, so it reads that publish's send alone.
     send_failed: bool = False
 
 
@@ -329,10 +329,10 @@ async def publish(
     )
     if config.heat_curve_displace_entity and not mode_off:
         persistent = config.heat_curve_target_kind == HEAT_CURVE_KIND_PERSISTENT
-        held = state_for(entry)
-        held.send_failed = False
         await (write_persistent if persistent else write_displace)(hass, entry, config, displace_int)
-        sent = sent and not held.send_failed
+        held = state_for(entry)
+        failed, held.send_failed = held.send_failed, False
+        sent = sent and not failed
     return sent
 
 
@@ -440,7 +440,6 @@ async def _send(hass: Any, entry: Any, entity_id: str, target: float) -> bool:
         held.send_failed = True
         log_held(entry, "heat_curve_write", True, "Heat-curve entity %s write failed: %s", entity_id, err)
         return False
-    held.send_failed = False
     log_held(entry, "heat_curve_write", False)
     return True
 

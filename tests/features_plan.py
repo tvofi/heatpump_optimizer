@@ -1198,13 +1198,14 @@ R.check(
 )
 
 # #4406 over that dedup: a boundary displace an arm failed to take was never in
-# force, so heat_curve.publish answers False and the next boundary re-sends it.
-# Null control: with no failure the same boundary value is sent once.
+# force, so heat_curve.publish answers False and the next boundary re-sends it;
+# once taken, the third is deduplicated. Null control: with no failure the same
+# boundary value is sent once.
 _RB_HC_ENT = "number.hc_offset"
 
 
 def _rb_arm_seq(fail):
-    """(MQTT payloads, entity values) that landed when ``fail``'s arm raises once at the first boundary."""
+    """(MQTT payloads, entity values) that landed over three boundaries when ``fail``'s arm raises once at the first."""
     hc = FakeState("0", unit="K", attributes={"step": 0.5, "min": -20.0, "max": 20.0})
     c = _rb_coord({_RB_HC_ENT: hc}, **{_rb_set_key: "ecl110/displace/set", "heat_curve_displace_entity": _RB_HC_ENT})
     real, armed = c.hass.services.async_call, {"on": False}
@@ -1216,10 +1217,10 @@ def _rb_arm_seq(fail):
         return await real(domain, service, data, **kw)
 
     c.hass.services.async_call = flaky
-    _rb_asyncio.run(c.async_publish_ecl110_command(5.0, True))
+    _rb_asyncio.run(c.async_publish_ecl110_command(1.0, True))
     armed["on"] = fail is not None
-    _rb_asyncio.run(c.async_publish_ecl110_command(6.0, True, boundary=True))
-    _rb_asyncio.run(c.async_publish_ecl110_command(6.0, True, boundary=True))
+    for _ in range(3):
+        _rb_asyncio.run(c.async_publish_ecl110_command(2.0, True, boundary=True))
     calls = c.hass.services.calls
     return ([d["payload"] for dom, svc, d in calls if (dom, svc) == ("mqtt", "publish")],
             [d["value"] for _dom, svc, d in calls if svc == "set_value"])
@@ -1229,8 +1230,8 @@ _rb_arm = {fail: _rb_arm_seq(fail) for fail in (None, "mqtt", "entity")}
 R.check(
     "a boundary displace whose MQTT or entity arm raised is re-sent at the next boundary, the arm that took it "
     "not rewritten; null control, with no failure the same boundary value is sent once and then deduplicated",
-    _rb_arm == {None: (["5", "6"], [5.0, 6.0]), "mqtt": (["5", "6"], [5.0, 6.0]),
-                "entity": (["5", "6", "6"], [5.0, 6.0])},
+    _rb_arm == {None: (["1", "2"], [1.0, 2.0]), "mqtt": (["1", "2"], [1.0, 2.0]),
+                "entity": (["1", "2", "2"], [1.0, 2.0])},
     repr(_rb_arm),
 )
 
