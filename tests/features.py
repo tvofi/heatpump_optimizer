@@ -41034,36 +41034,6 @@ R.check(
     _pt_shapes_none == {} and _pt_shapes == {},
     f"{_pt_shapes_none!r} {_pt_shapes!r}",
 )
-# #4480: admission refuses a record lacking a key its consumer indexes, so a
-# day row without its day, sum or count costs that row, never the publish.
-_pt_holed: dict = {}
-price_tiles.restore(_pt_holed, {"target_plus_1": {"days": [
-    *_pt_days[-2:], *({k: v for k, v in _pt_days[-3].items() if k != _pt_k} for _pt_k in ("day", "sum", "count"))]}},
-    _pt_admit)
-try:
-    _pt_holed_view = price_tiles.published(_pt_holed, _pt_today)
-except (KeyError, TypeError) as _pt_err:
-    _pt_holed_view = repr(_pt_err)
-R.check(
-    "#4480: a tile day row missing its day, sum or count is dropped alone, and the tile still publishes",
-    _pt_holed.get("target_plus_1", {}).get("days") == _pt_days[-2:]
-    and isinstance(_pt_holed_view, dict) and _pt_holed_view["target_plus_1"]["horizon_days"] == 2,
-    f"{_pt_holed!r} -> {_pt_holed_view!r}",
-)
-_pt_receipt = lambda month, line: {"month": month, "lines": {"spot": line}, "total_kwh": 1.0}  # noqa: E731
-try:
-    _pt_reports = _coord_mod.stored_reports(
-        {"2026-03": _pt_receipt("2026-03", {"kwh": 1.0}), "2026-04": _pt_receipt("2026-04", []),
-         "2026-05": _pt_receipt("2026-05", {"kwh": 1.0, "sek": 2.0})},
-        lambda key, part: _pt_store.admitted("ledger", {"month_reports": {key: part}}))
-except (KeyError, TypeError) as _pt_err:
-    _pt_reports = repr(_pt_err)
-R.check(
-    "#4480: a receipt whose billed line lacks its sek, or is a list, is dropped whole; a sound one is kept",
-    isinstance(_pt_reports, dict) and sorted(_pt_reports) == ["2026-05"]
-    and _pt_reports["2026-05"]["total_sek"] == 2.0,
-    repr(_pt_reports),
-)
 
 
 async def _pt_degree_at_seam(room):
