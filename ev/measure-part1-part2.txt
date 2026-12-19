@@ -1,0 +1,46 @@
+$ git grep -nicE "valve.{0,40}(position|opening|percent|stroke)" -- custom_components/ (at base 82fd691f)
+82fd691f54742ebb498b9e79363e1ec14a6a2eda:custom_components/heatpump_optimizer/mixing_valve.py:1
+82fd691f54742ebb498b9e79363e1ec14a6a2eda:custom_components/heatpump_optimizer/mixing_valve.py:33:# rely on the valve position or merely observe it.
+$ null control (target)
+25 files, 278 lines
+$ const valve keys
+['CONF_MIXING_VALVE_MODE', 'CONF_MIXING_VALVE_TARGET', 'CONF_MIXING_VALVE_TARGET_ENTITY', 'CONF_MIXING_VALVE_WRITE_ENTITY', 'CONF_MIXING_VALVE_WRITE_TARGET_KIND', 'CONF_VALVE_OUTLET_TEMP_ENTITY'] []
+$ scenario_entity occurrences
+custom_components/heatpump_optimizer/config_flow.py:342:    DEFAULT_SCENARIO_SCALE, CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, CONF_SCENARIO_ENTITY,
+custom_components/heatpump_optimizer/config_flow.py:1876:    _F("scenario_savings", CONF_SCENARIO_ENTITY, _STORED, _EntityByHass(lambda hass, cur: scenario_offer.entity_selector(hass, cur))),
+custom_components/heatpump_optimizer/const.py:574:CONF_SCENARIO_ENTITY: Final = "scenario_entity"
+custom_components/heatpump_optimizer/entry_config.py:171:    scenario_entity: str | None = _entity_slot()
+custom_components/heatpump_optimizer/repairs.py:20:    CONF_SCENARIO_ENTITY,
+custom_components/heatpump_optimizer/repairs.py:78:        entity_id = user_input.get(CONF_SCENARIO_ENTITY)
+custom_components/heatpump_optimizer/repairs.py:92:                CONF_SCENARIO_ENTITY: entity_id,
+custom_components/heatpump_optimizer/repairs.py:104:        default_ent = given.get(CONF_SCENARIO_ENTITY) or (cands[0] if cands else None)
+custom_components/heatpump_optimizer/repairs.py:116:                    CONF_SCENARIO_ENTITY,
+custom_components/heatpump_optimizer/scenario_offer.py:46:    c.CONF_SCENARIO_ENTITY,
+custom_components/heatpump_optimizer/scenario_offer.py:205:        return {c.CONF_SCENARIO_ENTITY: "scenario_entity_required"}
+custom_components/heatpump_optimizer/scenario_offer.py:211:            return {c.CONF_SCENARIO_ENTITY: "scenario_entity_not_price"}
+custom_components/heatpump_optimizer/scenario_offer.py:213:            return {c.CONF_SCENARIO_ENTITY: "scenario_entity_not_price"}
+custom_components/heatpump_optimizer/scenario_offer.py:222:    """Build EntitySelector for ``scenario_entity`` based on ``scenario_source``."""
+custom_components/heatpump_optimizer/scenario_offer.py:286:    ent_id = merged.get(c.CONF_SCENARIO_ENTITY)
+custom_components/heatpump_optimizer/scenario_offer.py:386:    ent_id = cfg.scenario_entity
+custom_components/heatpump_optimizer/scenario_offer.py:463:    scen_ent_id = cfg.scenario_entity
+custom_components/heatpump_optimizer/scenario_savings.py:78:        "entity": cfg.scenario_entity or "",
+custom_components/heatpump_optimizer/scenario_savings.py:88:        return cfg.scenario_entity or "ha-nuclear-whatif"
+custom_components/heatpump_optimizer/scenario_savings.py:92:        return cfg.scenario_entity or "price_entity"
+custom_components/heatpump_optimizer/strings.json:34:          "scenario_entity": "Scenario price entity",
+custom_components/heatpump_optimizer/strings.json:44:          "scenario_entity": "Price sensor with hourly/quarter-hourly prices (used for Price sensor template or External integration).",
+custom_components/heatpump_optimizer/strings.json:452:      "scenario_entity_required": "Select a scenario price entity when using an entity or external scenario source.",
+custom_components/heatpump_optimizer/strings.json:453:      "scenario_entity_not_price": "The selected entity does not provide hypothetical scenario prices.",
+custom_components/heatpump_optimizer/strings.json:1848:          "scenario_entity": "Scenario price entity",
+custom_components/heatpump_optimizer/strings.json:1859:          "scenario_entity": "Price sensor with hourly/quarter-hourly prices (used for Price sensor template or External integration).",
+custom_components/heatpump_optimizer/strings.json:2201:      "scenario_entity_required": "Select a scenario price entity when using an entity or external scenario source.",
+custom_components/heatpump_optimizer/strings.json:2202:      "scenario_entity_not_price": "The selected entity does not provide hypothetical scenario prices.",
+custom_components/heatpump_optimizer/strings.json:2668:              "scenario_entity": "Scenario price entity",
+custom_components/heatpump_optimizer/strings.json:2673:              "scenario_entity": "Hypothetical price sensor from ha-nuclear-whatif.",
+custom_components/heatpump_optimizer/strings.json:2679:          "scenario_entity_required": "Select a scenario price entity.",
+custom_components/heatpump_optimizer/strings.json:2680:          "scenario_entity_not_price": "The selected entity does not provide hypothetical scenario prices.",
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:142:    "health.input_scenario_entity": "Scenario price entity",
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:1163:    "health.input_scenario_entity": "Scenarioprissensor",
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:2132:    "health.input_scenario_entity": "Szenario-Preissensor",
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:2915:    "health.input_scenario_entity": "Skenaariohinta-anturi",
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:3689:    "health.input_scenario_entity": "Scenarioprissensor",
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:4463:    "health.input_scenario_entity": "Scenarieprissensor",

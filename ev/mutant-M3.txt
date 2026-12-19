@@ -1,0 +1,47 @@
+ custom_components/heatpump_optimizer/strings.json | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+diff --git a/custom_components/heatpump_optimizer/strings.json b/custom_components/heatpump_optimizer/strings.json
+index 55b6357dfb..871a0a4bd3 100644
+--- a/custom_components/heatpump_optimizer/strings.json
++++ b/custom_components/heatpump_optimizer/strings.json
+@@ -1823,7 +1823,8 @@
+           "grid_fee_rules": "Time-of-use fee rules",
+           "grid_fee_entity": "Live fee sensor (optional)",
+           "contract_fixed_price": "Fixed contract price to compare",
+-          "after_save": "After saving"
++          "after_save": "After saving",
++          "scenario_entity": "Scenario price entity"
+         },
+         "data_description": {
+           "dso_product": "A dated Sweden-only table. Selecting a product writes transfer-fee rules and peak-tariff fields you can still edit, switches the transfer fee to Time-of-use rules and turns the peak tariff on. Verify against your bill: a product keeps writing its values after its end date. A product the table does not know writes nothing.",
+--- run: PYTHONPATH=tests/hastub python3 tests/entities.py (stopped after the new block reports)
+631:  FAIL the scenario price input is offered on the scenario-savings page only  [['config/scenario_savings', 'options/grid_fees', 'options/scenario_savings', 'picker/scenario_savings']]
+632:  ok   and the page rule tells pages apart: the buffer probe is offered elsewhere
+633:  ok   the scenario matrix reaches the no-valve, one-tank and two-tank layouts
+634:  ok   the scenario price input draws nothing over all 32 setups
+--- run log tail
+-- Hot water entities exist only where there is hot water
+
+-- Waiting for evidence is not the same as broken
+
+-- A failed refresh reaches every entity
+
+-- No published attribute is non-finite, in any configuration
+
+-- Power headroom survives the turn of the month
+
+-- Device classes on the three that were bare
+
+-- The one device is a service device
+
+-- Binary sensors
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-12-19T16:07:30.811289+00:00 is ahead of the clock; bounded to 2026-01-15 06:07:00+00:00
+
+-- Buttons
+
+-- Options flow
+  FAIL the scenario price input is offered on the scenario-savings page only  [['config/scenario_savings', 'options/grid_fees', 'options/scenario_savings', 'picker/scenario_savings']]
+
+-- Tibber Pulse auto-bind (#703)
+
+-- Nord Pool / price entity (#701)

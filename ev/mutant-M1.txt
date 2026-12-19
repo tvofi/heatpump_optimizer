@@ -1,0 +1,46 @@
+ custom_components/heatpump_optimizer/config_flow.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index 865fe51285..8bf464bef8 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -1873,7 +1873,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("scenario_savings", CONF_SCENARIO_FLAT_PRICE, DEFAULT_SCENARIO_FLAT_PRICE, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh"))),
+     _F("scenario_savings", CONF_SCENARIO_SCALE, DEFAULT_SCENARIO_SCALE, _number(0, 10, 0.05)),
+     _F("scenario_savings", CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, _ByHass(lambda hass, cur: _number(-10 * money_scale(figure_currency(hass, price_feed(cur))), 10 * money_scale(figure_currency(hass, price_feed(cur))), 0.01, f"{figure_currency(hass, price_feed(cur))}/kWh"))),
+-    _F("scenario_savings", CONF_SCENARIO_ENTITY, _STORED, _EntityByHass(lambda hass, cur: scenario_offer.entity_selector(hass, cur))),
++    _F("grid_fees", CONF_SCENARIO_ENTITY, _STORED, _EntityByHass(lambda hass, cur: scenario_offer.entity_selector(hass, cur))),
+     _F("scenario_savings", CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR, _number(0.001, 1000, 0.01)),
+     # -- solar_pv
+     _F("solar_pv", CONF_PV_ENABLED, DEFAULT_PV_ENABLED, bool),
+--- run: PYTHONPATH=tests/hastub python3 tests/entities.py (stopped after the new block reports)
+631:  FAIL the scenario price input is offered on the scenario-savings page only  [['config/scenario_savings', 'options/scenario_savings', 'picker/grid_fees']]
+632:  ok   and the page rule tells pages apart: the buffer probe is offered elsewhere
+633:  ok   the scenario matrix reaches the no-valve, one-tank and two-tank layouts
+634:  ok   the scenario price input draws nothing over all 32 setups
+--- run log tail
+-- P6: every read has a producer (round-9 class barrier)
+
+-- P11: every Home Assistant name production reaches exists at the floor
+
+-- Hot water entities exist only where there is hot water
+
+-- Waiting for evidence is not the same as broken
+
+-- A failed refresh reaches every entity
+
+-- No published attribute is non-finite, in any configuration
+
+-- Power headroom survives the turn of the month
+
+-- Device classes on the three that were bare
+
+-- The one device is a service device
+
+-- Binary sensors
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-12-19T16:02:19.682973+00:00 is ahead of the clock; bounded to 2026-01-15 06:07:00+00:00
+
+-- Buttons
+
+-- Options flow
+  FAIL the scenario price input is offered on the scenario-savings page only  [['config/scenario_savings', 'options/scenario_savings', 'picker/grid_fees']]
