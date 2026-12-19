@@ -63599,6 +63599,19 @@ def _g5_lost_run():
     return coord, on_state
 
 
+def _g5_count_saves(coord):
+    """Count the guard's store writes from here on; returns the counter."""
+    guard, saves = coord._legionella, []
+    save = guard.async_save
+
+    async def counted():
+        saves.append(1)
+        await save()
+
+    guard.async_save = counted
+    return saves
+
+
 def _g5_restart_keeping_issues(old, **over):
     """A restart on which Home Assistant restores the persistent repairs."""
     coord = _g5_restart(old, **over)
@@ -63610,33 +63623,38 @@ def _g5_restart_keeping_issues(old, **over):
 # no longer describes the install and goes. While it still has none, the
 # repair stands -- the null control.
 _g5_r, _ = _g5_lost_run()
+_g5_saves = _g5_count_saves(_g5_r)
 for _ in range(3):
     _g5_tick(_g5_r, "idle")
 _g5_still_missing = len(_g5_lost(_g5_r))
+_g5_steady_saves = len(_g5_saves)
 _g5_r.hass.states.set(_G5_SWITCH, FakeState("off"))
 _g5_tick(_g5_r, "idle")
 R.check(
     "a lost switch that reads off again takes its persistent repair down; "
     "while it has no state the repair stands",
     _g5_still_missing == 1
+    and _g5_steady_saves == 0
+    and len(_g5_saves) == 1
     and _g5_lost(_g5_r) == []
     and _g5_r._legionella.disinfect.lost_standing == []
     and _g5_r._legionella.disinfect.owned == []
     and _g5_writes(_g5_r) == [],
-    f"missing={_g5_still_missing} lost={_g5_lost(_g5_r)} "
+    f"missing={_g5_still_missing} saves={_g5_steady_saves}/{len(_g5_saves)} lost={_g5_lost(_g5_r)} "
     f"standing={_g5_r._legionella.disinfect.lost_standing} writes={_g5_writes(_g5_r)}",
 )
 
 # Across a restart: the repair is persistent, so the record of it is too.
 _g5_r, _ = _g5_lost_run()
 _g5_r2 = _g5_restart_keeping_issues(_g5_r, **{_G5_ENTITY: _G5_OTHER, _G5_MODE: _G5_CONTROL})
+_g5_saves = _g5_count_saves(_g5_r2)
 _g5_tick(_g5_r2, "idle")
-_g5_after_restart = (len(_g5_lost(_g5_r2)), list(_g5_r2._legionella.disinfect.lost_standing))
+_g5_after_restart = (len(_g5_lost(_g5_r2)), list(_g5_r2._legionella.disinfect.lost_standing), len(_g5_saves))
 _g5_r2.hass.states.set(_G5_SWITCH, FakeState("off"))
 _g5_tick(_g5_r2, "idle")
 R.check(
     "…and after a restart the stored record still takes the repair down once it reads off",
-    _g5_after_restart == (1, [_G5_SWITCH])
+    _g5_after_restart == (1, [_G5_SWITCH], 0)
     and _g5_lost(_g5_r2) == []
     and _g5_restart(_g5_r2, **{_G5_ENTITY: _G5_OTHER, _G5_MODE: _G5_CONTROL})
     ._legionella.disinfect.lost_standing == [],
