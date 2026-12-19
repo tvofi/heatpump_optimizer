@@ -89613,6 +89613,41 @@ R.check(
 )
 
 
+def _he_unseen_spans(moved, charge_kwh=4.0, gap_kwh=1.5):
+    """Three one-hour spans of half-hour reads on a pump reading ``heat`` throughout,
+    3 kW of space heat. Between reads 3 and 4 the counter steps ``gap_kwh`` plus
+    ``charge_kwh``; with ``moved`` the mode's ``last_changed`` moves inside that gap,
+    an unseen excursion (#4587). Each span's close, as the coordinator reads it."""
+    m, heat, elec, out = _he.HeatEnergyMeter(), 100.0, 50.0, []
+    for i in range(7):
+        at = NOW + timedelta(minutes=30 * i)
+        heat += 0.0 if i == 0 else (gap_kwh + charge_kwh if i == 3 else 1.5)
+        elec += 0.0 if i == 0 else (0.5 + charge_kwh / 3.0 if i == 3 else 0.5)
+        changed = NOW - timedelta(hours=3) if not moved or i < 3 else NOW + timedelta(minutes=83)
+        m.observe_mode(at, pump_mode.MODE_HEAT, True, changed)
+        m.observe_counters(at, heat, elec, configured=True, cadence_h=0.5, bounds_h=(0.5, 1.2), max_heat_kw=30.0)
+        close = _he.close_span(m, {"house": True, "lower": True, "cop": True}, (3.0, 0.0), "s", at, 3.0,
+                               "u", lambda *a: "iv", "b")
+        out += [close] if close is not _he.NO_SPAN else []
+    return [(c.space_kw, c.house, c.lower, c.cop, c.refusal) for c in out]
+
+
+_he_unseen = {k: _he_unseen_spans(*k) for k in ((True,), (True, 0.0, 0.0), (False, 0.0), (True, 0.0))}
+R.check(
+    "a span whose counter stepped inside an unseen excursion (the mode left 'heat' and came "
+    "back between two reads, its last_changed moved) reads no space figure and refuses the "
+    "COP fold as a duty mix, where the plan's whole-unit rule read a 4 kWh charge as 7 kW of "
+    "space heat; the spans either side read their 3 kW (null controls: the same reads with "
+    "last_changed unmoved, the excursion with the counter flat through it, and no charge)",
+    _he_unseen[(True,)] == [(3.0, True, True, True, None), (None, False, False, True, "b"),
+                            (3.0, True, True, True, None)]
+    and _he_unseen[(False, 0.0)] == [(3.0, True, True, True, None)] * 3
+    and _he_unseen[(True, 0.0, 0.0)][1] == (1.5, True, True, True, None)
+    and _he_unseen[(True, 0.0)][1][:2] == (None, False),
+    f"{_he_unseen}",
+)
+
+
 # The earned basis. A thermal-power install's first replay of a measured heat
 # earns ``measured_heat``: the void path resets the scale before that fold, the
 # basis is saved, and a later fold does not void again. A flow meter with both
@@ -89833,7 +89868,7 @@ def _he_close(quantum):
                           _he.Attribution(1.0, 0.0, True))
     meter = SimpleNamespace(settle=lambda *_a: ev)
     return _he_try(lambda: _he.close_span(meter, {}, (1.0, 0.0), "s", NOW, 3.0, "u",
-                                          lambda *a: "iv"))
+                                          lambda *a: "iv", "b"))
 
 
 _he_coarse, _he_fine = (
@@ -97657,13 +97692,13 @@ _p3_he_was = _p3_he_log.level
 _p3_he_log.addHandler(_p3_cap)
 _p3_he_log.setLevel(_p3_logging.DEBUG)
 try:
-    _p3_no_counter = _p3_he.close_span(_p3_he.HeatEnergyMeter(), {}, (1.0, 0.0), "s", NOW, 3.0, "u", lambda *a: "iv")
+    _p3_no_counter = _p3_he.close_span(_p3_he.HeatEnergyMeter(), {}, (1.0, 0.0), "s", NOW, 3.0, "u", lambda *a: "iv", "b")
     _p3_quiet = list(_p3_cap.lines)
     _p3_ev = _p3_he.SpanEvidence(_p3_he.SpanEnergy(NOW, NOW, 1.0, 3.0, 1.0, None), None, "s", NOW,
                                  {"house": True, "lower": False, "cop": True}, (1.0, 0.0),
                                  _p3_he.Attribution(1.0, 0.0, True))
     _p3_he.close_span(_p3_ns(settle=lambda *_a: _p3_ev, refusal=None), {}, (1.0, 0.0), "s", NOW, 3.0, "u",
-                      lambda *a: "iv")
+                      lambda *a: "iv", "b")
 finally:
     _p3_he_log.removeHandler(_p3_cap)
     _p3_he_log.setLevel(_p3_he_was)
@@ -97704,9 +97739,9 @@ _p3_he_log.addHandler(_p3_cap2)
 try:
     _p3_he_log.setLevel(_p3_logging.DEBUG)
     _p3_refused = _p3_he.close_span(_p3_ns(settle=lambda *_a: None, refusal="unaligned"), {}, (1.0, 0.0), "s",
-                                    NOW, 3.0, "u", lambda *a: "iv")
+                                    NOW, 3.0, "u", lambda *a: "iv", "b")
     _p3_he.close_span(_p3_ns(settle=lambda *_a: None, refusal=None), {}, (1.0, 0.0), "s", NOW, 3.0, "u",
-                      lambda *a: "iv")
+                      lambda *a: "iv", "b")
     _p3_he_log.setLevel(_p3_logging.WARNING)
     try:
         _p3_he.log_close(_p3_ns(energy=_p3_ns(hours=_P3BoomFmt()), refusal=None),
@@ -105414,7 +105449,7 @@ def _uc_span(per_cycle_k, cycles=4):
                         30.0, (0.5, 2.0), prm, 50.0 + per_cycle_k * i)
         cycle_evidence.append(m.unplanned_charge((2.0, 0.0)))
         close = _uc_he.close_span(m, {"cop": True, "house": True, "lower": False}, (2.0, 0.0), "state", at,
-                                  3.0, "unaligned", lambda *a: a)
+                                  3.0, "unaligned", lambda *a: a, "blended")
         if close is not _uc_he.NO_SPAN:
             closes.append(close.unplanned_charge)
     return closes, any(cycle_evidence)
