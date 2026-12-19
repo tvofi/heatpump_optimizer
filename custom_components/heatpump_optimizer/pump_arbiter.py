@@ -1517,7 +1517,11 @@ def _observed(inp: ArbiterInputs, slot: str) -> Any:
     if slot == "mode":
         return raw if pump_mode.resolve(raw) is not None else None
     if slot == "silent":
-        return {"on": True, "off": False}.get(raw)
+        if raw == "on":
+            return True
+        if raw == "off":
+            return False
+        return None
     return read_setpoint(inp.hass, entity)
 
 
@@ -2095,9 +2099,8 @@ def cycle_supply(inp: ArbiterInputs, boosts: Any, on: bool, now: datetime | None
 class SupplyWiring:
     """What the step tick reads and writes through; built by :func:`note_supply`.
 
-    Plain values, as ``early_cutoff`` takes them: the coordinator's
-    published ``arbiter_inputs`` builder, its boost record and its gated
-    switch write, never the coordinator itself.
+    The coordinator's ``arbiter_inputs`` builder, boost record and gated switch
+    write, as ``early_cutoff`` takes them; they reach it, so :func:`release` drops this.
     """
 
     inputs: Callable[[], ArbiterInputs]
