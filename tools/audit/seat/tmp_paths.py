@@ -15,7 +15,8 @@ WHAT IT SCANS, at <ref> (default HEAD) through `git grep`, so a ref can be
 graded without a checkout: `.github/workflows/*.yml`, `dev/governance/decisions/*.md`
 (and `docs/decisions/*.md`, their home before the lift),
 `.claude/settings.json` (its hooks run commands), and every `.sh .py .mjs .js
-.cjs` under `tools/`, `tests/` and `.claude/` plus the seat shims, except the
+.cjs` under `tools/`, `tests/`, `.claude/` and `dev/audit/harnesses/` plus the
+seat shims, except the
 write-once round evidence under `dev/audit/rounds/` and `dev/audit/waves/`, and
 under their homes before the move (the pattern in `scope` below), which records
 where things were. Policy prose (briefs,
@@ -133,6 +134,28 @@ ALLOW = (
      "the plan payload named per checkout by a hash, overridable by HPO_PLANDATA (dev/audit/README.md)"),
     ("tools/audit/seat/ci_probe.py", '"see /tmp/" + "claude-1000/x"',
      "a self-test fixture: the dismissal message whose session scratch path ci_probe must refuse"),
+    ("dev/audit/harnesses/ci3885_queue.py", "(default $TMPDIR/ci3885_queue)",
+     "the docstring of the cache default below"),
+    ("dev/audit/harnesses/ci3885_queue.py", 'os.path.join(os.environ.get("TMPDIR", "/tmp"), "ci3885_queue")',
+     "a disposable API-response cache, overridable by --cache; losing it costs a re-fetch, not state"),
+    ("dev/audit/harnesses/r10_card_evidence_kinds.py", 'CIT = re.compile(r"((?:/home/user/[^/\\s]+/)?',
+     "a citation pattern matching the cloud checkout prefix, which resolve() strips; no path is opened"),
+    ("dev/audit/harnesses/r10_card_evidence_kinds.py", 'p = re.sub(r"^/home/user/[^/]+/", "", p)',
+     "strips that prefix from a citation; no path is opened"),
+    ("dev/audit/harnesses/r10_fly_nightly_hb.py", "c=/tmp/hpo-spy-calls;",
+     "a wrapper script run inside the throwaway HA container, whose /tmp dies with it (as a runner's)"),
+    ("dev/audit/harnesses/r10_fly_nightly_hb.py", "c=/tmp/hpo-side-calls;",
+     "a wrapper script run inside the throwaway HA container, whose /tmp dies with it (as a runner's)"),
+    ("dev/audit/harnesses/r10_nightly_pyspy_retry.py", "c=/tmp/hpo-pyspy-calls",
+     "a wrapper script run inside the throwaway HA container, whose /tmp dies with it (as a runner's)"),
+    ("dev/audit/harnesses/r10_raise_paths.sh", "pr-contract's blocks write /tmp/pr-*, as on a runner.",
+     "the comment over the two lines below"),
+    ("dev/audit/harnesses/r10_raise_paths.sh", "cp \"$body\" /tmp/pr-body.md && printf 'hpo-author[bot]' > /tmp/pr-author.txt && : > /tmp/pr-reds.txt",
+     "the inputs pr-contract.yml's extracted run blocks read at their runner-fixed names"),
+    ("dev/audit/harnesses/r10_raise_paths.sh", "rm -f /tmp/pr-title.txt",
+     "the input pr-contract.yml's extracted run blocks read at its runner-fixed name"),
+    ("dev/audit/harnesses/r11_why_hover_fit.mjs", 'path.join("/tmp", `plandata-${createHash("sha256")',
+     "the plan payload tests/plan_view.py writes, named per checkout by a hash, overridable by HPO_PLANDATA"),
     (SELF, "", "this file names every class in its own patterns, docstring and fixtures"),
 )
 
@@ -202,9 +225,10 @@ def classify(lines: list[tuple[str, int, str]], allow=ALLOW) -> tuple[list[str],
 
 
 def grep(ref: str, root: Path = ROOT) -> list[tuple[str, int, str]]:
+    """Every candidate line in the tree at <ref>. No pathspec: scope() is the one
+    owner of what is scanned, so a root it admits cannot go unread (#4598)."""
     r = subprocess.run(
-        ["git", "grep", "-n", "-I", "-E", r"/tmp|/Users/|/home/|~/|\$HOME/|\$\{HOME\}/|TMPDIR|gettempdir", ref, "--",
-         ".github/workflows", "docs/decisions", "dev/governance/decisions", "tools", "tests", ".claude"],
+        ["git", "grep", "-n", "-I", "-E", r"/tmp|/Users/|/home/|~/|\$HOME/|\$\{HOME\}/|TMPDIR|gettempdir", ref],
         cwd=root, capture_output=True, text=True)
     if r.returncode not in (0, 1):
         raise SystemExit(f"tmp_paths: git grep failed: {r.stderr.strip()}")
