@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/root/mut-place/custom_components/heatpump_optimizer/store.py", line 962, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 962, in save_held
     await save()
-  File "/root/mut-place/tests/features_surface.py", line 498, in async_save
+  File "/root/wt/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -1087,7 +1087,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
 
 -- Setup text in every language over the D12 setup rows (R11-OWNER-LANGUAGES)
-  ok   every D12 setup row reads the same plant in every language, with every slot label and summary heading translated
+  FAIL every D12 setup row reads the same plant in every language, with every slot label and summary heading translated  [room sources A stored, B instant/de: English labels ['room_source_a_surface_entity']; room sources A stored, B instant/de: English phrases ['Room heat source A surface temperature']]
   ok   and each dropped or added axis moves the English text its row describes (perturbation)
   ok   a radiator lower zone names the loop probe 'Radiator loop return'; an underfloor or upper-zone answer, or one zone, relabels nothing (null control)
 
@@ -1240,7 +1240,7 @@ No weather forecast available — using current conditions. Predictive optimizat
 
 -- R11-ROOM-SOURCE-ROLE-SLOTS: room-source roles as setup slots
   ok   room-source roles are setup slots exactly when the model reads them
-  FAIL a published room-source slot carries its entity, place, domains and class  [{'key': 'room_source_a_surface_entity', 'label': 'Room heat source A surface temperature', 'place': 'lower_zone', 'entity': 'sensor.surface', 'domains': ['sensor'], 'device_class': 'temperature'}]
+  ok   a published room-source slot carries its entity, place, domains and class
   ok   every published room-source slot label is translated on a Swedish install
 
 1 of 826 FEATURE CHECKS (surface) FAILED
