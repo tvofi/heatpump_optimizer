@@ -23,7 +23,7 @@
       },
       "scenario_savings": {
         "title": "Skenaariosäästö",
-        "description": "Valinnainen kontrafaktuaalinen säästövertailu vaihtoehtoista sähköhintaskenaariota vasten (valuutta: {currency}).{external_offer}",
+        "description": "Valinnainen kontrafaktuaalinen säästövertailu vaihtoehtoista sähköhintaskenaariota vasten (valuutta: {currency}).",
         "data": {
           "scenario_savings_enabled": "Ota skenaariosäästö käyttöön",
           "scenario_source": "Skenaariolähde",
@@ -1837,7 +1837,7 @@
       },
       "scenario_savings": {
         "title": "Skenaariosäästö",
-        "description": "Valinnainen kontrafaktuaalinen säästövertailu vaihtoehtoista sähköhintaskenaariota vasten (valuutta: {currency}).{external_offer}",
+        "description": "Valinnainen kontrafaktuaalinen säästövertailu vaihtoehtoista sähköhintaskenaariota vasten (valuutta: {currency}).",
         "data": {
           "scenario_savings_enabled": "Ota skenaariosäästö käyttöön",
           "scenario_source": "Skenaariolähde",

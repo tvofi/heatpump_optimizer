@@ -3,11 +3,14 @@
 The hot-water circulation pump follows the user's hot-water windows and the
 space circulation pump the plan (``pump_schedule`` decides both; the
 coordinator hands the decision here). Each is commanded once per state
-change. An off write arms :mod:`off_restore` first, so the pump is switched
-back on when the optimizer lets go: on Off and on unload. The space pump,
-whose command is cut from the plan, is switched back on for a stale plan too. A
-restore that lands empties the record, so the first command after it is sent
-whatever was last sent.
+change. Every write arms :mod:`off_restore` first, which captures the pump's
+state before the first one, so the pump is returned to that state when the
+optimizer lets go: on Off and on unload (hacs/default#14201: a pump the user
+had switched off stays off). The space pump, whose command is cut from the
+plan, is returned for a stale plan too. A state that is neither on nor off, and
+a record an earlier release armed with no state captured, restore on, that
+release's fixed hand-back. A restore that lands empties the record, so the
+first command after it is sent whatever was last sent.
 
 The record is kept per config entry, as :mod:`off_restore` keys everything,
 so the restore reaches it with no coordinator.
@@ -51,14 +54,14 @@ async def command(hass: HomeAssistant, entry: Any, config: Any, pump: str, on: b
 
     Recorded only after the call succeeded: a command that failed (entity
     briefly unavailable) is sent again on the next cycle, not remembered as
-    done. An off write the restore cannot be armed for is not sent.
+    done. A write the restore cannot be armed for is not sent.
     """
     entity_id = _ENTITY_OF[pump](EntryConfig.from_mapping(config))
     record = commanded(entry)
     if not entity_id or record.get(entity_id) == on or not delivers_to(hass.states.get(entity_id)):
         return
     try:
-        if not on and not await off_restore.async_arm(hass, entry, config, pump):
+        if not await off_restore.async_arm(hass, entry, config, pump):
             return
         await _send(hass, entity_id, on)
     except Exception as err:  # noqa: BLE001 - a pump must never kill the cycle
@@ -68,15 +71,22 @@ async def command(hass: HomeAssistant, entry: Any, config: Any, pump: str, on: b
     record[entity_id] = on
 
 
+def _reading(hass: HomeAssistant, entity_id: str) -> float | None:
+    """The pump's state as a restore value: 1.0 on, 0.0 off, None for any other state."""
+    return {"on": 1.0, "off": 0.0}.get(str(getattr(hass.states.get(entity_id), "state", "")))
+
+
 def _pump_restored(entry: Any, entity_id: str, _value: float) -> None:
-    """The restore switched the pump on: the record of it goes."""
+    """The restore returned the pump to its prior state: the record of it goes."""
     commanded(entry).pop(entity_id, None)
 
 
 def _register(pump: str, stale: bool, cooling: bool) -> None:
     def restorer(config: Any) -> off_restore.Restorer | None:
         entity_id = _ENTITY_OF[pump](EntryConfig.from_mapping(config))
-        return off_restore.Restorer(str(entity_id), _send, neutral=1.0, restored=_pump_restored) if entity_id else None
+        return off_restore.Restorer(
+            str(entity_id), _send, baseline_of=_reading, restored=_pump_restored, write_unread=True, unread_value=1.0,
+        ) if entity_id else None
 
     off_restore.register_consumer(pump, restorer, stale=stale, cooling=cooling)
 
